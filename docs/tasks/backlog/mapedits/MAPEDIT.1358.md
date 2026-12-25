@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1358"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "ab2df29ba8fef3ed4a5e7c2f70ac97d2"
 requested_at: "2026-12-05T01:08:58Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1358 — the door does not quite fit the opening
@@ -125,3 +127,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. 5089 has one door, NORTH (plank 2.1x3.15, look/rough gate); no west door Owed: a picture after the next bake (capture side:north (not west)).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1240"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "36bd3100170c 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 23a9b519 (Antigravity subagent)", "day": "2026-12-19", "sha": "36bd310017", "verdict": "land", "check": ["dome_ceiling_smoke"], "source": "reviewer's own transcript, Antigravity session 23a9b519 (verdict PASS); it judged the diff of 36bd310017, compared line by line on 2026-12-22", "landed": "36bd3100170c 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["d2764da16b56e0e4d6839b1e5f9b3642", "ce6d3cf5e61881332e271c2afd0b6d1b", "7a92a1752df7f8b45328ffac13f9612b"]
-stage: "shots"
-stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1240 — A bar splits domed and vaulted ceilings down their middle, and a dome's picture is stretched with no dome mapping (119746, 103161, 37253)
@@ -94,3 +94,9 @@ the request's words, room and day are this ticket's own; the intake held it for 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the domed or vaulted ceilings the words name: the player shots look level at walls/columns in the dark, the -down shots look straight down at the floor, and the overviews are top-down maps, so the splitting middle bar and the dome's stretched texture mapping cannot be seen or judged
 Missing view: rooms 119746, 103161, 37253: view up at the dome/vaulted ceiling from inside at eye height (119746's dome with its rosette, 103161's sun dome, 37253's columned hall ceiling)
 Capture plan: 9b8c1c0fe206322475b63a1953a89237a3b829f5340dae8b416f31ab1397c89b
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

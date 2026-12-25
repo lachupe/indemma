@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.769"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,7 +12,8 @@ implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
 asked_user: "2026-12-24 65489570f3c4 95747d4c54b174df the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.769 — WTF happened here? The cliffs should be raising up, not this room dropping like 100m down all at onc
@@ -93,3 +94,9 @@ Block B7 (ground: the planes solve). Floors on today's bake: Greenway 120469 at 
 ## Canyon rule 2026-12-21
 
 The user decided the default: a walked path across a canyon goes down some, not much, and is never its deepest room (ADR 0451, built by FIX.1400). The hand lines in the map-edit package of 2026-12-21 stay for this place.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

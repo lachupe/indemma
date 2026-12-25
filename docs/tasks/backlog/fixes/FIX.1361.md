@@ -1,7 +1,7 @@
 ---
 id: "FIX.1361"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "bake verification of the landing package"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
 landed: "0dfc909690c3 2026-12-24"
 review: {"reviewer": "independent Opus review of the corrections, fresh context", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "663aeeb65ae9", "verdict": "land", "check": ["path_walk_smoke"], "remaining": "picture m1134 106087", "source": "<storage>/mapedit-batch/1223/reports/review3-corrections.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "0dfc909690c3 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: picture m1134 106087 \u00b7 planned: scenario \u00b7 Two made-up rooms joined by two exits: each walk uses the path of the exit that was walked"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1361 — The walk between two rooms joined twice takes the other exit's path
@@ -84,3 +84,9 @@ Blockers / unverified: see the proof levels under Cause
 - remaining: picture m1134 106087
 - source: <storage>/mapedit-batch/1223/reports/review3-corrections.md
 - recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

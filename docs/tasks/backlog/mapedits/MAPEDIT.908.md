@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.908"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "8fc9c4d98febae48f4cbc7f7b9316a6d"
 requested_at: "2026-11-17T13:44:09Z"
 implementers: ["997e6c1d-8d96-4914-9164-2685af0e3db0", "mapedit-908"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.908 — west is not yet marked as exit? A door? A door archway? May be even add text stating where it leads?
@@ -123,3 +125,9 @@ Asked whether ways out of a place should carry a small '→ A Hidden Trail' labe
 ## Outcome 2026-12-24: met
 
 The label at a way out is FEAT.325, on main as 95d38da78b. On main since b0bf5cc589 or later (checked 2026-12-24). Waits for a picture of this place.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

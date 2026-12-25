@@ -1,11 +1,13 @@
 ---
 id: "MAPEDIT.84"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.84"
 owner: "unassigned"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.84 — Great Gates (16350, 17903): the south face looks box-like and straight
@@ -55,3 +57,9 @@ Triage 2026-11-07 (map-edit coordinator): another track's: FIX.268 (done)/FEAT.9
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. 16350:south draws 17 ice/rock/stone pieces, 17903:south 20; pieces climb 60.3-66. Taste, data cannot decide. guard: none Owed: a picture after the next bake (Recommend: show one before/now picture of the south face and accept it if it reads as wandering rock. Capture MAPEDIT_84:16350:side:south).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

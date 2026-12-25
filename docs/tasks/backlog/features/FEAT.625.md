@@ -1,7 +1,7 @@
 ---
 id: "FEAT.625"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "presentation/graphics"
 renamed_from: []
@@ -12,9 +12,8 @@ topic_plan: "docs/plan/visuals-track.md"
 fast_check: "graphics_settings_smoke and lighting_smoke"
 deep_check: "Compare fixed Bree rooms, active settings and GPU cost by renderer"
 landed: "122348bc15ec 2026-12-15"
-stage: "live"
-branch: "feat/advanced-lighting"
-stage_note: "Coordinator \u00b7 scenario \u00b7 Switch presets and independent effects in Graphics, reopen and check active values, costs and dependencies."
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.625 — Lighting and shadows — reconcile atmosphere, terrain, bounce light and graphics costs
@@ -51,3 +50,9 @@ The first off-screen performance probe took the manual layout path and reported 
 December 15, runtime at 122348bc15. All six Godot checks passed, including 604 graphics checks, 358 lighting checks and 49 launcher checks. The registry check caught the missing generated architecture table update, now regenerated. [Screenshot key and measurement method](../../../plan/graphics-techniques.md#reading-the-evidence). The Forward+ probe exercised the actual controls and captured the four named rooms plus the menu. Sunlight visibly shapes the porch, screen reflections made little difference in this street view. Treat the cost descriptions as relative. Another package started during the run, restored GPU medians varied from 5.9 to 12.2 ms and the runner reported 15 ObjectDB instances at shutdown. Repeat the performance pass in isolation. No new bake or visual approval is implied.
 
 2026-12-15. [Isolated Forward+ repeat and performance guidance](../../../plan/graphics-techniques.md#isolated-lighting-repeat) at f2f3a2fc2f. The menu changed the active effects. Restored daylight GPU medians ran from 5.66 to 6.11 ms. Captures and the shutdown warning are recorded there. Renderer comparisons and independent verification remain open.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

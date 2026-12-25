@@ -1,7 +1,7 @@
 ---
 id: "FIX.1556"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["4bda539e-949c-4e9a-bdae-ecdf05800a6b", "Fix 1580 and 1556"]
 landed: "f0d2a81af70c 2026-12-24"
 landed_work: "f0d2a81af70c"
 review: {"reviewer": "independent Opus review agent aae3a34d", "model": "opus", "day": "2026-12-23", "sha": "8cd6f1330b33", "verdict": "land", "check": ["test_building_rooms.py"], "remaining": "space_shell_smoke is green only after a bake with this change", "source": "storage/topics/stabilize-1223/review-FIX.1556.md", "topic": {}, "recorded_by": "4bda539e-949c-4e9a-bdae-ecdf05800a6b", "landed": "f0d2a81af70c 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: space_shell_smoke is green only after a bake with this change \u00b7 planned: scenario \u00b7 space_shell_smoke green on main's map"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1556 — One of the guard tower's own walls draws from outside, at the East Gate (space_shell_smoke)
@@ -99,3 +99,9 @@ Measured with the committed inside_only() on the real per-storey results of the 
 ## Hand-over asked 2026-12-23
 
 fix/1556-tower-wall-1223 ＠ f0d2a81af70cf0b9a33449beff13bab0e09c4f23 for the bake AFTER tonight's. NOT passed by handover_check: gate red on space_shell_smoke alone, seven walls that only a bake brings back; green on a corrected map copy; main has no stored map-tier result at this base (newest 12-21). Review LAND (judged at 8cd6f1330b; only a generated docs page changed since). The coordinator was asked to decide: take it into that package as it is, or record main's map tier after tonight's bake, then merge and gate again.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

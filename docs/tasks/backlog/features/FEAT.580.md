@@ -1,7 +1,7 @@
 ---
 id: "FEAT.580"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "tests/client_scripts_smoke.gd"
 deep_check: "quick_gate; #script on and the manual's two scripts in a live session"
 implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client"]
 landed: "89e996d09242 2026-12-22"
-stage: "live"
-stage_note: "Coordinator \u00b7 scenario \u00b7 Off, nothing runs; on, the manual's scripts run; an include's or import's script rule is left out"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.580 — Scripting: GDScript from the player's own folder, run by a command
@@ -60,3 +60,9 @@ Verbatim: "Attached session is allowed to drive whatever is needed. Player scrip
 ## The user on the attach sending to MUME, 2026-12-22
 
 Asked whether driving includes sending commands to MUME as the character, verbatim: "Yes! Attached can do anything". So no separate send switch; the developer options open it. Player scripts stays required for running code.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

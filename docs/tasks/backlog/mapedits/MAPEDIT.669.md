@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.669"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "cc5ac1e5d753c3822148441eb1441fce"
 requested_at: "2026-11-13T21:02:38Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.669 — entrances, openings etc job is done, but there is no archway. Missing states ther eshould be one, bu
@@ -99,3 +101,9 @@ Waits on model: module:timber-archway-burnt
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. edge 3425:south|4590:north arch kind timber from the reading; thickets leave a 3.8 unit gap at the middle. guard: none Owed: a picture after the next bake (picture MAPEDIT_669:3425:side:south; burnt look is a model: module:timber-archway-burnt (P3)).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

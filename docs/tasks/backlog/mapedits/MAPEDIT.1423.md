@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1423"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "c3531f2cbf94490ee3c39b1d96f82622"
 requested_at: "2026-12-10T21:47:52Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1423 — the way west from the bridge needs to be improved. I would argue we need a 3-way bridge here
@@ -136,3 +138,9 @@ lhun1423.png (<storage>/topics/feat-633/review-43/claude-1221/pictures-bake2/sec
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. three-way arm from FIX.752 (guard bridge_placeholders_smoke); NOT checked: ladders at 667, floor under 13669; model review is open Owed: a picture after the next bake (keep open for the other bridge asks; MODEL for better bridge shapes).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

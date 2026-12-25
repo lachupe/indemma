@@ -1,7 +1,7 @@
 ---
 id: "FIX.1543"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "18281949d3a7 2026-12-23"
 landed_work: "18281949d3a7"
 implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
 review: {"reviewer": "reviewer", "model": "sonnet", "day": "2026-12-23", "sha": "18281949d3a7", "verdict": "land", "check": ["warm_kinds_smoke"], "remaining": "no play run with a real wall painting", "source": "/home/aza/mume/storage/topics/shaders-1221/landed-1223-review.md", "landed": "18281949d3a7 2026-12-23", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: no play run with a real wall painting"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1543 — Wall paintings laid on a wall draw a shader pipeline the warm-up does not hold
@@ -68,3 +68,9 @@ Fresh review 12-23 (Opus): LAND once warm_kinds_smoke is green; no defects. Bran
 - remaining: no play run with a real wall painting
 - source: /home/aza/mume/storage/topics/shaders-1221/landed-1223-review.md
 - recorded_by: a0f3e61f-8aa3-52d3-afe6-f36ffda03312
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

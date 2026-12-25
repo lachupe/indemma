@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.875"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,8 @@ request_id: "4647897e03ae9e21b0d437511d631865"
 requested_at: "2026-11-16T21:06:50Z"
 landed: "65489570f3c4 2026-12-22"
 asked_user: "2026-12-24 65489570f3c4 0a818e645fddc7bf the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.875 — why is north some strange model?
@@ -119,3 +120,9 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 - Outcome above: it stood as a Mannish Moss_Cottage inside elven kit walls; it is now res://assets/town/meshy-elven/Rivendell_House.glb (tools/place_by_hand/hand_20261116_rivendell.json) and legend homes under a whole model get no kit walls (src/runtime/rooms/legend_house.gd).
 - Acceptance 2026-11-17: "Still a model. Because it says laboratory?" Reply: no, it is a model because it is a legend home with a hand house_model, not because of the name; the verifier 2026-11-27 saw "an ornate building model", which is that house.
 - Kazadoe's Praying Room 101329 north (MAPEDIT.776) is a door only; the lane is inconsistent. One decision for both is in QA-ASK-USER.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

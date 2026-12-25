@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1410"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "39ce63726f2415b135e3abf8602d7b84"
 requested_at: "2026-12-08T22:03:10Z"
 landed: "62ba87491e16 2026-12-09"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1410 — wtf is this quare block again? The door is stickywebs
@@ -137,3 +139,9 @@ The cause is not a placement on the map. FIX.1199 covers it; this place is in it
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. 106590 E: leaf cloth 4.0x4.4 (webs) with shell cover while unfound; landed ece4ca4536 after the words Owed: a picture after the next bake (FIX.1199; m1410:106590:side:east).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

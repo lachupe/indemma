@@ -1,7 +1,7 @@
 ---
 id: "BAKE.166"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.166"]
@@ -14,8 +14,8 @@ implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake", "mume-18"]
 landed: "8a419f706a85 2026-12-22"
 landed_work: "8a419f706a85"
 review: {"reviewer": "a fresh review agent (REVIEW-165-166, REVIEW-1401)", "day": "2026-12-22", "sha": "8a419f706a", "verdict": "land", "check": ["test_land_mask.py"], "measured": "one blade band of the land: 64.5 s before, 2.4 s after, the same land byte for byte", "remaining": "the seconds of the blade pass in the next cold land bake (299 to 341 s before)", "source": "<storage>/bake-review-1221/checks/review/REVIEW-165-166.md, and REVIEW-1401.md for the last commit", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1", "landed": "8a419f706a85 2026-12-22"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the seconds of the blade pass in the next cold land bake (299 to 341 s before) \u00b7 planned: measurement \u00b7 The blades: line of a cold step 5 is under 60 s where it was 299 to 341 s on 2026-12-21, and the land files are the same"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # BAKE.166 — Land written through a mask scans the whole band for a handful of points: 5 minutes of every land bake
@@ -73,3 +73,9 @@ another change of the land the land files must come out equal byte for byte.
 - remaining: the seconds of the blade pass in the next cold land bake (299 to 341 s before)
 - source: <storage>/bake-review-1221/checks/review/REVIEW-165-166.md, and REVIEW-1401.md for the last commit
 - recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

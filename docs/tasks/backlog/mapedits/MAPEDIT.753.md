@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.753"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,7 +12,8 @@ implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
 asked_user: "2026-12-24 65489570f3c4 2492921bc77fb719 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.753 — There are walls on the west. City walls. or house walls, hanging in the air. This needs to be fixed 
@@ -95,3 +96,9 @@ Covered by FIX.792 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Map-edit package 2026-12-21
 
 A cause outside the map data is filed as FIX.1371 (Wall blocks named by one edge spread to the natural sides of the same run).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

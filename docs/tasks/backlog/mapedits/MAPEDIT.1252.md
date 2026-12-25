@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1252"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "482caa8c10ac6415c4023dc39ed3acee"
 requested_at: "2026-11-28T00:08:45Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1252 — caves terrain broken and door north has no wall around it
@@ -125,3 +127,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. 110040 is drawn by the cave shell (no side pieces); FIX.794 is in this bake Owed: a picture after the next bake (look: burrow:110040:side:north).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

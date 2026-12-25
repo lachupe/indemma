@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.712"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,7 +12,8 @@ implementers: ["9202837a-7f98-4ace-89b0-73fb3700c7aa", "920c6d17-8ad0-4929-8bcc-
 landed: "c143702180a0 2026-12-24"
 landed_work: "fd3899faa2c9"
 asked_user: "2026-12-24 c143702180a0 88789439693987d4 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.712 — exit to the north is just plain, non numenorean archway, without wall.
@@ -138,3 +139,9 @@ New per-side hand line doorway_kits (bake/edges/kit_face.py stated_kit()); 3777 
 - remaining: bake, then the pictures m712hall and m712cave: doorway colour against the hall, the block seen from the cave
 - source: <storage>/mapedit-batch/1223/sessions/review-712.md
 - recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

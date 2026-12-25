@@ -1,7 +1,7 @@
 ---
 id: "FIX.1317"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "tests/finger_curl_smoke.gd --model=<a Tripo body>"
 deep_check: "tests/finger_curl_smoke.gd over every body; animation lab captures on the test machine"
 implementers: ["754a4724-25dd-4a82-a797-f9d1e4c29da5", "Player bodies: fingers stay open in game clips", "Tripo finger curl"]
 landed: "be6f62fd3a4e 2026-12-20"
-stage: "live"
-stage_note: "Coordinator \u00b7 measurement \u00b7 tests/finger_curl_smoke.gd: every body with finger bones within 12 degrees of the library's finger bends in its hand; animation lab captures show fists in Idle, Walk and Punch_Cross"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1317 — Tripo bodies' fingers sweep sideways instead of curling in the library's clips: hand roll not matched at rest
@@ -79,3 +79,9 @@ Weapons in hand not captured after the change: weapon_props.gd reads the hand fr
 ## Left open by the review 2026-12-22
 
 The finger curl is good in the captures and the smoke. Missing: the one capture this record asks for, a Tripo body holding a sword; no weapon smoke uses such a body. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

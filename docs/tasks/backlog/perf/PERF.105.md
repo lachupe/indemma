@@ -1,7 +1,7 @@
 ---
 id: "PERF.105"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -12,9 +12,8 @@ fast_check: "Compare baked and live kit batches and check repeated decorative ge
 deep_check: "Compare room nodes and draw calls on the Halls loop and time arrival in Bree with the new pack."
 implementers: ["01a27600-f831-7392-80c3-94078c569be0", "31406a2e-7fe1-4496-9608-1f40045aaa57", "coordinator-85f0ef5cd1ff"]
 landed: "796826e35863 2026-12-16"
-stage: "live"
-branch: "records/landed-trailers-1216"
-stage_note: "Coordinator \u00b7 scenario \u00b7 Visibility, edit fallback and per-item detail survive batching."
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.105 — Repeated props drawn as one batch per kind and room (torches, lanterns, columns, clutter)
@@ -101,3 +100,9 @@ check true by construction.
 ## Independent review
 
 Reviewer: a read-only Claude subagent, 2026-12-16. Judged SHA: e032032e2c. That is older than what landed: the landed commit 796826e358 was made on top of it. Verdict: LAND, two points to fix. Original: <storage>/reviews/perf105-review.md.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

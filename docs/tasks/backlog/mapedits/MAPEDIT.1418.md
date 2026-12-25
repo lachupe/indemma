@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1418"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "7572c13127c6774fb088c530b39929f5"
 requested_at: "2026-12-09T23:24:53Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1418 — this flying platform looks silly
@@ -125,3 +127,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. platform source not found in 1165 data (flowers, bush only); FIX.1120 needs verification Owed: a picture after the next bake (1165:eyes:210.9:0.15 and 1165:orbit:200:0.4:48).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

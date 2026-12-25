@@ -1,7 +1,7 @@
 ---
 id: "FEAT.749"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
 landed: "2fb7ca921e4d 2026-12-24"
 landed_work: "2fb7ca921e4d"
 review: {"reviewer": "Exit line reviewer, wrote no code, 2026-12-24", "model": "sonnet", "day": "2026-12-24", "sha": "ea8dcde1d0fd", "verdict": "land", "check": ["window_light_smoke"], "remaining": "Door light and the lamp shadow trial, not started. The smoke misses the one-second timer, the line that adds Night, and SmallTown.panes().", "source": "<storage>/topics/bree-finish/1223/evening-windows-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "landed": "2fb7ca921e4d 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Door light and the lamp shadow trial, not started. The smoke misses the one-second timer, the line that adds Night, and SmallTown.panes().; a review of what landed (1 commit(s) with changes after the judged ea8dcde1d0fd) \u00b7 planned: scenario \u00b7 At dusk ground floors are mostly lit, upper floors few and dim; late at night homes are dark, inns and the watch lit"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.749 — Bree's evening: windows lit by floor and use, restrained light at doors, late hours, a trial of lamp shadows
@@ -102,3 +102,9 @@ Landing gate on arch PASSED at bf5722229a; PLEASE LAND sent.
 - remaining: Door light and the lamp shadow trial, not started. The smoke misses the one-second timer, the line that adds Night, and SmallTown.panes().
 - source: <storage>/topics/bree-finish/1223/evening-windows-review.md
 - recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

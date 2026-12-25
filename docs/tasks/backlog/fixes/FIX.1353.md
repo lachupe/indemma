@@ -1,7 +1,7 @@
 ---
 id: "FIX.1353"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,7 +12,8 @@ fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "76766a4e4085 2026-12-22"
-stage: "live"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1353 — A dry room over a water room in the same cell counts as two rooms in one cell
@@ -90,3 +91,9 @@ The landing 89cca6448a11 names it in a `Fixes:` trailer, but its rooms (110713) 
 ## Note 2026-12-23
 
 The fix (401875d6f2) is on main. It changes a layout warning and the editor's clash list, never a room, so the unchanged print of 110713 says nothing about it; bake1300 did bake, so the print rule alone cannot tell (FIX.1571). Checks: test_layout_spaces.py passed on 2026-12-23; layout_order_smoke, clashes_smoke. No review is on the record. That 110713 and 110704 share the cell comes with MAPEDIT.1460 (branch mapedit/1222-pier-cavern-1222).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

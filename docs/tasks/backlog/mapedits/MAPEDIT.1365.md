@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1365"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,7 +12,8 @@ implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
 asked_user: "2026-12-24 65489570f3c4 daecab2ac103f7b5 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1365 — this shelf or ledge room should be lower, like at the middle below the bridge
@@ -135,3 +136,9 @@ SPEC READY, not applied. The complaint still holds on the baked world: the ledge
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the ledge's height against the bridge: bridge 8088's deck is in no picture (in 8207-play-south only a small dark slab with a label is at the upper right, and the pale rectangle over the river in 8207-down, 8207-close and 8207-play-north is not readable as a deck), and every view is from high above. The comparison with the request picture uses a different frame size, so 'slightly lower' cannot be read from it
 Missing view: room 8207 and bridge 8088 from across the gorge at eye height (or from the river), showing the deck above, the ledge, and the water below, so 'at the middle below the bridge' can be judged
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

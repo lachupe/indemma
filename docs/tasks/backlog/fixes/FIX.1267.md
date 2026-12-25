@@ -1,7 +1,7 @@
 ---
 id: "FIX.1267"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "fe4a66cf8337 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer afd5ee2e (Antigravity subagent)", "day": "2026-12-18", "sha": "fe4a66cf83", "verdict": "land", "check": ["hud_lower_right_smoke"], "source": "reviewer's own transcript, Antigravity session afd5ee2e (verdict PASS at fe4a66cf83)", "landed": "fe4a66cf8337 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["b4f37c372eb13f813dcfa2ed43b9ef63"]
-stage: "shots"
-stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1267 — Lower-right effect notifications do not recognize effects cast on player
@@ -84,3 +84,9 @@ the request's words, room and day are this ticket's own; the intake held it for 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): stills cannot show this: no picture shows the lower-right effect-notification area or an effect being cast on the player; 117080-player and 117080-overview only show the room and contain no UI overlay
 Missing view: room 117080, the lower-right effect-notification overlay while an effect is cast on the player, at eye height/play time
 Capture plan: 9059f62a03d1f4191f728f3c2f2c5ef41a934c4ac1e2c42bea44d95434ed78bf
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

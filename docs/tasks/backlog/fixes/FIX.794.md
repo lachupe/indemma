@@ -1,15 +1,15 @@
 ---
 id: "FIX.794"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "d85ed13fc05e 2026-12-21"
-stage: "live"
-stage_note: "Coordinator \u00b7 landed, pending independent verification against the released world"
 requests: ["790399e5cc1651055158061546597860", "b2c3627c9e6d80fa79032e129c7b2f78", "93ae0373b8fafaa83a74bc5d49c12f70", "7153c78f4def6548bae84f539b35b1e4", "48f4c0bdf73b4f7c0c43a2751879211e", "0be411b0ad3b098bb5a777b0940ea8a7", "2423da008013b520866ff3779418e0a6", "5cf51dfb998c842f921a17b0a095bd5a", "1a0c1b056688ac130ce53b31667374a7", "bea571ecb6baa3e0406156d2c7e6b51c", "07f4b7ee7c92bb0b456c838a38e7204a", "49aec538768a3bef6ac0bd1626b95132", "f3e5ca718eaa9fb895d2058bb33b0661", "f9346ea307b4804831ae38a85f7b99c1", "956ec68d27fd66efa188b347dcf20bd6"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.794 — One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are one object (root cause 2026-12-02)
@@ -414,3 +414,9 @@ the ticket's own covered reports; the intake held each request for this ticket, 
 ## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
 
 NOT-FIXED fix: d85ed13fc05e and later; check: door smokes why: record 2026-12-21 "Steps 5 and 6 remain, including five door_leaves entries and wall support"; its package note says 3777 north (MAPEDIT.712) "still open in the data". Request also stores a camera. not checked: each of the 15 linked requests.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

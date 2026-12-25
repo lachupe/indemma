@@ -1,7 +1,7 @@
 ---
 id: "FIX.1560"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 verification: {}
 landed: "83be8706abf1 2026-12-23"
 review: {"reviewer": "fresh subagent abdcd6af206f05160", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "3dbdd711d156", "verdict": "land", "check": ["start_ladder_smoke", "start_pick_smoke", "launcher_graphics_smoke", "warmup_default_smoke"], "remaining": "tools/lib/surface_rises.gd WAIT_MOST_MS still a flat 420 s; no laptop start of this code yet", "source": "review hand-back in the session of 2026-12-23, re-judged at the tip", "topic": {}, "recorded_by": "1f10acee-1e61-4d44-8c73-c32b8deb5c17", "landed": "83be8706abf1 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: tools/lib/surface_rises.gd WAIT_MOST_MS still a flat 420 s; no laptop start of this code yet; the builder's name, to know the review is independent (ticket_review.py attribute FIX.1560 --session=NAME)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1560 — The shader warm-up stays on: only the launcher turns it off
@@ -57,3 +57,9 @@ Deep: one start on the laptop that logs warm-up=on.
 - remaining: tools/lib/surface_rises.gd WAIT_MOST_MS still a flat 420 s; no laptop start of this code yet
 - source: review hand-back in the session of 2026-12-23, re-judged at the tip
 - recorded_by: 1f10acee-1e61-4d44-8c73-c32b8deb5c17
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

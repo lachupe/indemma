@@ -1,14 +1,14 @@
 ---
 id: "FEAT.274"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "d85ed13fc05e 2026-12-21"
-stage: "live"
-stage_note: "Coordinator \u00b7 landed, pending independent verification against the released world"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.274 — S1 Words-first look resolver: one order for every look choice (room name, room words, instance reading, door name, culture, terrain fallback)
@@ -48,3 +48,9 @@ First implementation slice pushed to feat/model-evidence-274 @ ac48c279853b74c8f
 ## 2026-12-20 Settlement icons
 
 Pushed feat/model-evidence-274 @40077a490049395ce33478ed7e5418b51580fb48. Stored generic icons outranked the room guess and the layout never consulted the instance reading. Cobblestone Road and Fording the Isen illustrate the two paths. Full layout and both local portal rebuilds use trusted whole-space evidence over house/hut only. Village uses village, town/city use town, fort uses keep/gate. Preserve authored choices, specialised shapes and mixed sites. House Kit notified. DeepSeek readers traced selection and reviewed wiring. git diff --check clean. General test freeze holds tests/test_edges_portals.py, layout and portal tests, fact checks, fresh review and post-bake FEAT.275 comparison.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

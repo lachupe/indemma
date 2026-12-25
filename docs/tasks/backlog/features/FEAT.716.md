@@ -1,7 +1,7 @@
 ---
 id: "FEAT.716"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["3b786bc1-5468-50ca-bf93-782cf7ba770d", "Graphics"]
 landed: "76090ff62bf5 2026-12-24"
 landed_work: "32b54d64554b"
 review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-23", "sha": "d153c871e113", "verdict": "land", "check": ["room_materials_smoke", "hidden_house_side_smoke"], "remaining": "The last small round after the review (one rule for fans between open rooms) was tested, not reviewed again; not measured on the laptop", "source": "storage/topics/bree-finish/1223/ground-look-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "landed": "76090ff62bf5 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: The last small round after the review (one rule for fans between open rooms) was tested, not reviewed again; not measured on the laptop; a review of what landed (2 commit(s) with changes after the judged d153c871e113); camera unclear: the text of FEAT.716 names FEAT.703; say whose request it is with task_index.py set FEAT.716 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.716 — Bree's ground looks walked on from the play camera: dirt at walls and doors, worn grass, broken edges between grounds
@@ -97,3 +97,9 @@ The user, 2026-12-23 about 21:17, in the Graphics session, after the before and 
 - remaining: The last small round after the review (one rule for fans between open rooms) was tested, not reviewed again; not measured on the laptop
 - source: storage/topics/bree-finish/1223/ground-look-review.md
 - recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

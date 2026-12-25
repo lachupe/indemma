@@ -1,7 +1,7 @@
 ---
 id: "FIX.1653"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worke
 landed: "f72801f81c5e 2026-12-25"
 landed_work: "47237ae19ac8"
 review: {"reviewer": "fresh reviewer FIX.1653", "day": "2026-12-24", "sha": "f72801f81c5e", "verdict": "land", "check": ["dressing_roofed_keep_out_smoke"], "source": "storage/topics/bugfixing-1223/review-1653.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "f72801f81c5e 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (3 commit(s) with changes after the judged f72801f81c5e)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1653 — Crowns of trees outside come through the walls of a small house: hut 104736, north wall
@@ -76,3 +76,9 @@ Capture rooms: 104736
 ## Note 2026-12-24
 
 Finished for the next bake, in fix/bugfixing-bake-b-1224. Census: 313 trees dropped (157 full kit, 156 light), hut 104736 from 11 crowns to 0, 8 crowns left at 692 under 707 that end below the house, no worded tree room empties, +2.9% time. The house counts as one storey: a tree rooted above that span would be missed, none is known. After the bake look at 104736 north and 106412.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

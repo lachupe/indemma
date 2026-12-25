@@ -1,7 +1,7 @@
 ---
 id: "FIX.1396"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "Made-up rooms: a refused model line gives kit walls under the kit r
 deep_check: "Replay over the baked rooms with a house_model line: every reader answers from the standing model, the rooms listed with what stands there"
 implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
 landed: "cc159cf77cc9 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1396 names MAPEDIT.1419, MAPEDIT.1420; say whose request it is with task_index.py set FIX.1396 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 At ruin 1020 and at every room whose asked model does not stand, roof and walls stand together or neither does, and the room is lit as what stands"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1396 — A house whose model is refused still counts as that model for some readers: a roof hangs over the ruin 1020 with no walls
@@ -81,3 +81,9 @@ Blockers / unverified: which drawer leaves the walls out
 ## Note 2026-12-21
 
 Lead, 2026-12-21: branch fix/house-issues-1221 @ c86c1e32e0 lays no lid where no walls stand. 24 open-world houses would then show nothing, so it lands only together with whole kit houses for them (goal 4, a plan with a doorway on every exit side), in one package.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

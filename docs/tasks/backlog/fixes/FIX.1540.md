@@ -1,7 +1,7 @@
 ---
 id: "FIX.1540"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,6 +14,8 @@ implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
 landed: "7917ebb153c8 2026-12-23"
 landed_work: "7917ebb153c8"
 review: {"reviewer": "Shaders fresh reviewer", "model": "sonnet", "day": "2026-12-23", "sha": "7917ebb153c8", "verdict": "land", "check": ["view_modes_smoke"], "source": "storage topics/shaders-1221/1540-review.md round 2", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "landed": "7917ebb153c8 2026-12-23"}
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1540 — A profile's high view farther out than 400 comes back at 400
@@ -84,3 +86,9 @@ Request: the 400 cut in CameraController.restore_view() goes; the open world get
 - check: view_modes_smoke
 - source: storage topics/shaders-1221/1540-review.md round 2
 - recorded_by: a0f3e61f-8aa3-52d3-afe6-f36ffda03312
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

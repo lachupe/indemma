@@ -1,7 +1,7 @@
 ---
 id: "FIX.1284"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,11 +12,10 @@ fast_check: "Focused MapProps/Discovery clearance smoke test"
 deep_check: "quick_gate --landing + visual check"
 implementers: ["agy-ca702afd"]
 landed: "ee0039e6177a 2026-12-20"
-stage: "shots"
-branch: "fix/1284-props-clear-secret-exits-1219@ee0039e6177a4fa4b6e210154e7e6b4db5408a6c"
-stage_note: "Verifier \u00b7 visual \u00b7 Props and dressing keep secret doorway ways clear regardless of Discovery (3029/1930) \u00b7 capture --queue"
 requests: ["MAPEDIT.1385"]
 dropped_requests: ["FIX.1199", "FIX.928"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1284 — A room's props stand where an unfound secret door's way runs, and move away once it is found (3029 north / 1930 south: a barn in the doorway)
@@ -68,3 +67,9 @@ the user's report at 3029: the slab to the north was found to be this ticket's b
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the secret 3029 north / 1930 south unfound: every picture draws the gate in the bale wall (3029-side-north, 1930-side-south, 3029-player), the found or Discovery-off state, where the barn already stood aside before the fix. The complaint (the barn centred behind the hidden doorway) appears only with the secret unfound, so these pictures cannot tell fixed from unfixed
 Missing view: room 3029 toward north and room 1930 toward south, eye height and close from above, once with '#discovery unfound' (cover drawn) and once with '#discovery found', same camera; the doorway's way behind the cover clear of the barn in both, the props in the same places
 Capture plan: d42f44173b56a75789e718f7b235c2d34348afe2baa973ff68fc8e49819ce754
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

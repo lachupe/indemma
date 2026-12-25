@@ -1,15 +1,15 @@
 ---
 id: "PERF.135"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "33aefbd5db1d 2026-12-17"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute PERF.135 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.135 — Releases bake the Mobile renderer's shaders as well as Forward+
@@ -53,3 +53,9 @@ Validation: test_release_packer 20 OK; two release exports on the test machine (
   files, 230 MB before compression (Forward+ alone about 154 MB, ADR 0269); each export about 4-7 min
 Next action: none (lands with the branch); a GitHub macOS runner trial for Metal is the user's call
 Blockers / unverified: a full release build (signing, upload) not run; Metal for macOS not tried
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

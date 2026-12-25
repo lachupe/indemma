@@ -1,7 +1,7 @@
 ---
 id: "FEAT.681"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "gameplay/group"
 renamed_from: []
@@ -12,9 +12,8 @@ fast_check: "tests/follow_protect_smoke.gd"
 deep_check: "ctest in indemma-libs"
 implementers: ["0de121d9-d16e-46da-8f0c-a10920a0c98e", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
 landed: "401977190360 2026-12-20"
-stage: "live"
-branch: "feat/681-677-group-leader-after-effects-1219@2dc7fc7720"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.681 — Group leader from MUME's group sentences: MMapper reads 'You are now a member of X's group.' and the leadership transfer lines
@@ -62,3 +61,9 @@ Blockers / unverified: no live capture; MUME's answer to `group X remove` still 
 indemma-libs: https://github.com/lachupe/indemma-libs.git feat/681-679-677-mmapper-1219 9bb2206 (32/32 ctest, clang-format clean)
 MMapper: https://github.com/lachupe/MMapper.git feat/681-679-677-libs-1219 873286ac
 MMapper notes: submodule at 9bb2206; 24/24 ctest
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

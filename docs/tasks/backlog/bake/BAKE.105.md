@@ -1,7 +1,7 @@
 ---
 id: "BAKE.105"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.173"]
@@ -14,8 +14,8 @@ implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 landed: "e98e9e220e4b 2026-12-23"
 landed_work: "e98e9e220e4b"
 review: {"reviewer": "Fresh reviewer of the laptop session (final branch)", "model": "opus", "day": "2026-12-22", "sha": "c33611c25b", "verdict": "land", "remaining": "by reading only; the merged branch's Python modules, rehearsal and bake follow", "source": "<storage>/bake-review-1221/checks/night/FINAL-REVIEW.md", "topic": {}, "recorded_by": "unregistered", "landed": "e98e9e220e4b 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: by reading only; the merged branch's Python modules, rehearsal and bake follow; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 steps woken by a changed footprint, comment and look in data/props/imported_pieces.json in a normal bake, against all readers of the file before"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # BAKE.105 — One number in the prop rules wakes eleven bake steps: every reader is keyed by the whole file
@@ -85,3 +85,9 @@ FIX.1402 (unwatched layers) declares parts of hand layers as <file>#<part> with 
 - remaining: by reading only; the merged branch's Python modules, rehearsal and bake follow
 - source: <storage>/bake-review-1221/checks/night/FINAL-REVIEW.md
 - recorded_by: unregistered
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

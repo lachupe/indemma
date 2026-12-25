@@ -1,14 +1,15 @@
 ---
 id: "MAPEDIT.1364"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 landed: "1bc7c073af01 2026-12-22"
 asked_user: "2026-12-24 1bc7c073af01 59ecb9ecfe915c3d the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1364 — 4602 In Front of a Big Cliff: no cliff; the road above is lower; the hidden north door drawn as a thicket
@@ -98,3 +99,9 @@ Blockers / unverified: none
 ## The door in the cliff, 2026-12-22
 
 The user asked for the cliff ("And our map has no cliff :("). It is in the 13:00 bake of 2026-12-22: 3431 stands 6.0 over 4602. That the hidden way north is a door in the rock was our own reading, not the user's words. Its row door_looks north=rockdoor on 4602 is taken out again (1bc7c073af), because step 7s stopped on it (T8, seat unlaid). Bake's explanation: the leaf stays a thicket, because the door's word "bushes" is read before the hand's look; the door's front was taken as 3431, the cliff's top, not 4602 at its foot; and no rock face is seated in the land for a way between two outdoor rooms. That needs code and is FIX.1522. So this ticket does NOT stay open for the door: it waits only for the landing and for pictures that show the cliff from 4602.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

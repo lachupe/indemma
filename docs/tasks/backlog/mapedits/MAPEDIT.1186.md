@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1186"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,8 @@ request_id: "22325971e99c2d7cee2cc281eb15369b"
 requested_at: "2026-11-25T22:34:16Z"
 landed: "369596246582 2026-12-21"
 asked_user: "2026-12-24 369596246582 c4dcadf708c2cd21 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1186 — i guess the hills may be a bit lower. like twice lower.
@@ -132,3 +133,9 @@ No question needed (2026-12-11): the user already answered today (Answer 2026-12
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows what the user's answer of 2026-12-11 names: the temple standing on its own hill with the land north, north-east and east of it lower. The views are high overheads from 5703 only, and 'twice lower' cannot be measured in them
 Missing view: eye height from Withered Forest 5703 looking south at the temple, and from On the Ridge of Hills 5718 looking west at the temple (also Edge of the Forest 5719 looking south-west)
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

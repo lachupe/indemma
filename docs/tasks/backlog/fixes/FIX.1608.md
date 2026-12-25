@@ -1,7 +1,7 @@
 ---
 id: "FIX.1608"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,8 +10,8 @@ verification: {}
 landed: "d7b61a05b2c8 2026-12-24"
 implementers: ["House kit"]
 review: {"reviewer": "agent a669954669be1d1bd", "day": "2026-12-24", "sha": "b0bf5cc589", "verdict": "land", "check": ["test_gate_of_its_wall.py"], "remaining": "119734 south: FEAT.745; slabs and slit: FIX.1669", "source": "storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md", "landed": "d7b61a05b2c8 2026-12-24", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: 119734 south: FEAT.745; slabs and slit: FIX.1669"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1608 — Eight gates between two separately built areas still wear the cave arch: each side needs its own arch
@@ -83,3 +83,9 @@ Fresh independent review (Sonnet, high effort) of 75ba9703bb: LAND, nothing to m
 ## Closing review 2026-12-25
 
 Held (records only). The code is whole: test_gate_of_its_wall.py 14 pass. Missing: the moved part. FEAT.745 never named 119734 south, a narrow arched leaf in a wide open gap with sky each side; FEAT.745 now names it (note of 2026-12-25). Cheapest proof: a picture of 119734 south after the fix. Template acceptance still to fill.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

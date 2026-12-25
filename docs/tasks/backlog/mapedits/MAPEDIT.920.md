@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.920"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "e64c3c93a94d7510c3a16329d7197b36"
 requested_at: "2026-11-17T14:16:55Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.920 — also, to the south there is some strange building. Fake one, it does not belong to the city, remove 
@@ -86,3 +88,9 @@ Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, no
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. no room, house entry, alley front or street plot found for the cell south; source not identifiable from data Owed: a picture after the next bake (MAPEDIT_920:11509:orbit:180:0.6:50).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

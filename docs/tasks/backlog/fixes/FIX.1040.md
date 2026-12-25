@@ -1,11 +1,13 @@
 ---
 id: "FIX.1040"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1040 — Thin dark lines draw a rectangle on the ground at 97453 (new on the 12-09 bake)
@@ -62,3 +64,9 @@ Verification. No fix of its own: the 2026-12-17 check found no plate rect for 97
 so the lines are not a plate cut. Bakes have run since (release bake of bake1218b (b8e0ca24d7, 2026-12-18 11:53)). Look at: 97453 play-north, no thin dark rectangle on the ground. No
 `landed:`: capture by id.
 Capture rooms: 97453
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

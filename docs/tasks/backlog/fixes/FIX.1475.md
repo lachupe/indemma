@@ -1,7 +1,7 @@
 ---
 id: "FIX.1475"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "044298aaec36 2026-12-23"
 landed_work: "18281949d3a7"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shader", "Shaders track", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
 review: {"reviewer": "reviewer", "model": "sonnet", "day": "2026-12-23", "sha": "18281949d3a7", "verdict": "land", "check": ["test_land_bind.py"], "remaining": "ticket-1 captures pinA/pinA2 (capture_diff --threshold=0) and ticket-2 the user's look of the far sea", "source": "/home/aza/mume/storage/topics/shaders-1221/landed-1223-review.md", "landed": "044298aaec36 2026-12-23", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: ticket-1 captures pinA/pinA2 (capture_diff --threshold=0) and ticket-2 the user's look of the far sea \u00b7 planned: measurement \u00b7 two captures of one list on one commit with far land and sea in view after a camera move: every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1475 — The far land's shader clock runs on real time: captures of far land and sea differ between runs
@@ -68,3 +68,9 @@ Blockers / unverified: why the far land has its own clock and not TIME (the land
 - remaining: ticket-1 captures pinA/pinA2 (capture_diff --threshold=0) and ticket-2 the user's look of the far sea
 - source: /home/aza/mume/storage/topics/shaders-1221/landed-1223-review.md
 - recorded_by: a0f3e61f-8aa3-52d3-afe6-f36ffda03312
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

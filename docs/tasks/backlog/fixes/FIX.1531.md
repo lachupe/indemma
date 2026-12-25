@@ -1,7 +1,7 @@
 ---
 id: "FIX.1531"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 verification: {}
 implementers: ["House kit"]
 review: {"reviewer": "agent a669954669be1d1bd", "day": "2026-12-24", "sha": "b0bf5cc589", "verdict": "land", "check": ["test_edges_houses.py"], "source": "storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1531 — Spider web tunnels in the tree tops get a house roof (42 rooms)
@@ -65,3 +67,9 @@ Correction 20:10 (House kit f25ee9cf25f5): the right cure is in pkg/house-b-1222
 - check: test_edges_houses.py
 - source: storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

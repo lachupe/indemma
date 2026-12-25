@@ -1,7 +1,7 @@
 ---
 id: "FIX.1367"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "920c6d17-8ad0-4929-8bcc-
 landed: "b2e4ce73c243 2026-12-25"
 landed_work: "47237ae19ac8"
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "b2e4ce73c243", "verdict": "land", "check": ["test_building_fronts.py"], "source": "<storage>/topics/bugfixing-1223/review-1367.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "b2e4ce73c243 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (8 commit(s) with changes after the judged b2e4ce73c243); camera unclear: the text of FIX.1367 names MAPEDIT.1354; say whose request it is with task_index.py set FIX.1367 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1367 — The land rises under a room up a tree, so a branch stands on a hill
@@ -116,3 +116,9 @@ Reviewed LAND at b2e4ce73c2. Before the final gate: merge main with House kit's 
 ## Note 2026-12-24
 
 Smokes 5 of 5 PASSED at b2e4ce73c2 on the rented machine (building_fronts, building_front_row, ground_model_fixture, placement_contract, rules_build), 2026-12-24. Lands after feat/house-kit-all-1223.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

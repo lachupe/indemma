@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1290"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "33e2862a2c446348af3bce4e478a6e7b"
 requested_at: "2026-11-28T01:07:12Z"
 implementers: ["432b166b-41e1-4a6d-b3e7-1eeddedad4ea", "mapedit-1290"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1290 — this room in the room w s w is strange. why do we have it?
@@ -158,3 +160,9 @@ Answer: w, s, w of 13404 is Worn Stairs 13408, a real tunnel room with stairs up
 ## Status 2026-12-23
 
 Worked on today, see the outcome noted above. Owed: a picture after the next bake.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

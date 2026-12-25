@@ -1,7 +1,7 @@
 ---
 id: "FIX.1338"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "A bake test fails for any doored way given to a model whose measure
 deep_check: "All doored rows of the baked world: the drawer is a model only where data/model_doors.json gives that face a leaf"
 implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
 landed: "cc159cf77cc9 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 From outside 21052, 21107 and 98306 a shut door shows one leaf and blocks, and it opens"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1338 — Three houses have no door outside: the model that draws the way carries no leaf (21052 north, 21107 north, 98301 north)
@@ -63,3 +63,9 @@ Independent review 2026-12-21: HOLD. 21052 and 21107 north seat the leaf behind 
 ## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
 
 NOT-FIXED (partly: the three reported houses are fixed) fix: 6ac1dfd3fc, cbd36dee8b; check: test_edges_sides (ran), test_way_window_gates (ran), test_leaf_seat (ran); baked rows 21052, 21107, 98301 now draw way_object. why: acceptance line 1 (a model draws only where its face has a leaf) was done for one-frame doors only (bake/edges/way_sides.py:281). Commit 6ac1dfd3fc: "39 ways of that kind have a model with no measured leaf and need pictures first". A HOLD note of 2026-12-21 stands in the record (its point is addressed by cbd36dee8b). Suggest: split the cross-frame doors into a new ticket, then close. not checked: which of the cross-frame model rows really look doorless (my own wider count was not reliable).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

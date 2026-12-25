@@ -1,7 +1,7 @@
 ---
 id: "FEAT.700"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ fast_check: "cover_plan_smoke and cover_cells_smoke, inspect 2234 against 2229"
 deep_check: "Compare oblique and overhead views across adjoining crops, orchard and wasteland"
 implementers: ["01a2944b-bd5a-7442-af5b-d60c47aa7963", "Land improvement"]
 landed: "d85ed13fc05e 2026-12-21"
-stage: "live"
-stage_note: "Coordinator \u00b7 landed, pending independent verification against the released world"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.700 — Shire farmland — connected wheat, field margins and orchard groups
@@ -65,3 +65,9 @@ The user asked on 2026-12-20 “Go on with bushes while testing is frozen. You r
 ## First wheat look and bush review
 
 2026-12-21. User on seeing the eye-level wheat comparison “This looks great.” The user asked if anything had landed. Six commits remain on feat/shire-meadow-698 at 26a8a441ed. DeepSeek corrected bush leaf normals and reduced anchor selection to one scan. Independent static review cleared the change. cover_plan_smoke 10587, cover_cells_smoke 14 and active_area_smoke 3253 passed, with existing unbaked fixture diagnostics in active area. Twelve views captured in <storage>/land698/bush/after. Knee-high wheat fills the middle, marked crossing stays clear. Visible furrows remain from above. Bush comparison and timing pending. No acceptance inferred for bushes or wider rollout.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

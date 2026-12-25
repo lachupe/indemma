@@ -1,7 +1,7 @@
 ---
 id: "PERF.179"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -16,7 +16,8 @@ dropped_requests: ["FIX.1415"]
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "984a432a7690 2026-12-23"
 landed_work: "c67119419145"
-stage: "live"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.179 — Ground shaders compile code they can never run: ring 0's snapping in the land bake, river, gravel and sea-bottom code in terrain_land, 67 stone copies in terrain
@@ -121,3 +122,9 @@ FIX.1415 is a dependency and a quoted source, not a request with a camera (reque
 ## Note 2026-12-22
 
 2026-12-22 17:17 lead: lands in a BAKE package by hand: land_vertex.gdshaderinc is in world_terrain_bake's include closure (far step wakes); landing_kind says runtime only until FIX.1419 lands. Out of the 22:00 bake (Shader 15:34); proof pinC after the coordinator's GO.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

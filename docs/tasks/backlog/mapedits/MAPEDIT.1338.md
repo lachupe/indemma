@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1338"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "b0348d768d82289d882fe09efe722244"
 requested_at: "2026-12-01T21:30:56Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1338 — the fence south should cover the WHOLE side. The room must be like 0.5 - 1 m HIGHER and not covered 
@@ -145,3 +147,9 @@ HS.1063 now states 11897's own floor, 1.9: 0.86 over the 1.04 the user saw (aske
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. floor 1.90 (+0.86), river -0.26, deck 11924 2.40, south side 7 fence + 6 thicket + 4 tuft. Height and water met in data; fence length and landing need a look. Guard none Owed: a picture after the next bake (look: m1338:11897:side:south and m1338:11897:orbit:90:0.5:30; FIX.1347 branch touches water).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

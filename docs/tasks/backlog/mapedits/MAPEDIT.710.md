@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.710"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "0e683d913ad132e004b99b3532a98c53"
 requested_at: "2026-11-13T22:03:49Z"
 implementers: ["2e41063a-4e31-462d-821c-c668be47cf7c", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-710"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.710 — character sinks in the ground when coming from above
@@ -85,3 +87,9 @@ Cause: not the footing (FIX.366 is fine here: 16350 floor 60.35, marble stair fo
 ## Outcome 2026-12-24: met
 
 On main since package nb1233 (b0bf5cc589, 2026-12-24). Commit f018c5d04e, a way over the ground is stepped off past its end. Waits for a picture.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

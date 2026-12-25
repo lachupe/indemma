@@ -1,7 +1,7 @@
 ---
 id: "FIX.1204"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,9 @@ fast_check: "test_dressing_field_variety"
 deep_check: "capture of 120512 after landing"
 implementers: ["60a59fa4", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "9ede0b25-0325-42b0-b190-0bb62d02a354", "Laptop stabilization"]
 landed: "29f0ce902b17 2026-12-20"
-stage: "live"
-stage_note: "Coordinator \u00b7 scenario \u00b7 the dressing field variety rule check passes: no dense field repeats one model past the stated share unless the words name it"
 requests: ["de023230bdde834165d6e9763aeff632"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1204 — Dressing props repeat one identical model in dense fields (the grey cones at Greenway): find their source and give the field the variety and count the room's words ask
@@ -62,3 +62,9 @@ Look from the south at the field of grey cones.
 ## Request link 2026-12-22
 
 the cones half of the request is this ticket; the horse half was filed as MAPEDIT.1458 (requests de023230bdde834165d6e9763aeff632)
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.890"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,8 @@ request_id: "c6e3a0cbb89a7b8ac46d8291c4a5f96d"
 requested_at: "2026-11-16T21:17:53Z"
 landed: "0b5f16233bb8 2026-12-19"
 asked_user: "2026-12-24 0b5f16233bb8 db456c340fa6e461 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.890 — north needs a huge tree icon
@@ -114,3 +115,9 @@ The user's words (tools/accept.py, 2026-12-17-2251.json):
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): The huge trunk is visible, but the views do not show where the north boundary runs beneath its footprint. The eye-height north view clips the model.
 Missing view: Room 121458 from above with north up and the outlines of 121458 and north neighbor 121459 visible, plus an eye-height northward view from the south half of 121458.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

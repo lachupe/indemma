@@ -1,7 +1,7 @@
 ---
 id: "FIX.1617"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "tests/ground_base_wait_smoke.gd"
 deep_check: "the frames of the next play session on the laptop"
 implementers: ["07c3dd08-f294-4b79-8931-6232011552d1", "Performance"]
 landed: "18649ea037fd 2026-12-24"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: measurement \u00b7 After the world opens on the laptop, land.base holds no frame over 50 ms and the main thread never waits on a land job"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1617 — The game freezes 12 to 17 s once after the world opens: the land's base mask waits for every queued land job
@@ -53,3 +53,9 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1424"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -11,8 +11,8 @@ topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "A made-up room with a thick wall: PropPlan.placement in the bake keeps a bed clear of the wall face"
 deep_check: "Replay all rooms: props moved at load before and after"
 landed: "04366cd1c0f1 2026-12-23"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 The baked place of every prop is the place the game draws; the game's own search for a place counts zero in Bree \u00b7 name the builder with ticket_review.py attribute FIX.1424 --session=ID"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1424 — The bake places furniture through walls and the game moves it at load (the bed of 117660, about 65 pieces in 56 Bree rooms)
@@ -54,3 +54,9 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,11 +1,13 @@
 ---
 id: "MAPEDIT.842"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.842 — 108027 west: a hollow oak trunk lying on the ground, its open ends in two rooms
@@ -74,3 +76,9 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/batch-834 gone (2026-12-01)
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. now trunk_outside icons_hollow_oak_trunk_fallen_span (32 m) over 109118/109119 (FEAT.657); 108027 and 109115 carry a log prop toward it; end rooms sit in other frames/places (109115 world, 108027 miniature), so a join is not proven; guard tests/test_cave_shell_trunk.py (reading only) Owed: a picture after the next bake (look: oak:108027:orbit:270:0.7:60 and oak-w:109115:side:east; FEAT.657 owns what is missing).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

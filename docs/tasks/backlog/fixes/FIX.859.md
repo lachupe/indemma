@@ -1,7 +1,7 @@
 ---
 id: "FIX.859"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,10 +10,10 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfi
 landed: "a4b8f7e515bd 2026-12-24"
 landed_work: "a4b8f7e515bd"
 review: {"reviewer": "fresh reviewer of the staircase hole", "model": "opus", "day": "2026-12-24", "sha": "3412b878cded", "verdict": "land", "check": ["land_holes_smoke"], "source": "<storage>/topics/bugfixing-1223/review-859.md, second look", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "a4b8f7e515bd 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: camera unclear: the text of FIX.859 names FIX.795; say whose request it is with task_index.py set FIX.859 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
 requests: []
 dropped_requests: ["FIX.795"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.859 — Natural Staircase 105603: the cavern below shows through a wide gap in the floor, its stair to 105602 not drawn from above
@@ -75,3 +75,9 @@ Pictures of main 4dcbcb31f4 looked at 2026-12-24 (storage/rented/results/picture
 ## Request link 2026-12-24
 
 FIX.795 is only quoted as the trial in which this was found; the hole over the staircase is this ticket's own find (requests none. dropped FIX.795, which held requests of its own that are not settled there)
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

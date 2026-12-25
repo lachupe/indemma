@@ -1,7 +1,7 @@
 ---
 id: "FEAT.669"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -12,9 +12,8 @@ fast_check: "tests/startup_monitor_smoke.gd, tests/startup_in_game_smoke.gd"
 deep_check: "tools/quick_gate.sh --landing"
 implementers: ["side-tickets-f34ea953"]
 landed: "4d4a5b467a20 2026-12-19"
-stage: "live"
-branch: "feat/669-startup-details"
-stage_note: "Coordinator \u00b7 scenario \u00b7 StartupDetails highlights the running step, shows inline short description and hint per step, live counts, and upcoming steps below"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.669 — Improve startup details: highlight current step, inline short description and hint, live progress and next steps
@@ -76,3 +75,9 @@ Blockers / unverified: none
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-19. Handed over at 4d4a5b467a; the message names no separate SHA for the review. That is the landed commit. Verdict: LAND. Original: status board, message d7cbcaf7885e, from side-tickets-f34ea953.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

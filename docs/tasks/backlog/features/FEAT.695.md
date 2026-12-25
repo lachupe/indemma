@@ -1,7 +1,7 @@
 ---
 id: "FEAT.695"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "run_report_smoke: isolate runs, bound samples and payload, exclude 
 deep_check: "Exercise the settings action, cancellation, offline queue and Worker validation"
 implementers: ["01a29315-33ed-7ed0-974d-c043744e6aee", "Run diagnostics"]
 landed: "2b6335fbb2c4 2026-12-20"
-stage: "live"
-stage_note: "Coordinator \u00b7 scenario \u00b7 Settings sends only confirmed current run reports with timings and system settings"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.695 — Let testers send a performance report about this run from the client
@@ -44,3 +44,9 @@ User: A summary of the entire run plus detailed samples of the slowest frames, u
 ## Local verification 2026-12-20
 
 2b6335fbb2. Godot 4.7.2 headless. 13 run report checks, 47 existing sharing checks, 17 Python intake tests passed. Real client confirmation through loopback requests Worker registration and POST to finds.pull returned one 50-frame report, zero pictures or map requests, cleared from Worker after storage. No production upload. Visible layout still needs a look.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

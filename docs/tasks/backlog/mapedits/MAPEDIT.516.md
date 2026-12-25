@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.516"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "fea8234d7f89ca8432b94f3714e0275f"
 requested_at: "2026-11-07T17:48:28Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.516 — this is not a legendhome! exit west is missing, there is a door
@@ -91,3 +93,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. No longer a legend home (space:the-catacombs, portal). West door is baked as a furniture leaf "statue" 0.6 wide x 2.6, no arch; wall pieces leave about 3.8 units open. Whether a statue in a gap reads as a door is not in the data. guard: none Owed: a picture after the next bake (MAPEDIT_516:17847:side:west).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

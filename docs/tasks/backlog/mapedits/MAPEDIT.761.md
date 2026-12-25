@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.761"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,8 @@ request_id: "bd8138e5a24f282115e1176d2b3201ac"
 requested_at: "2026-11-14T18:20:33Z"
 landed: "0b5f16233bb8 2026-12-19"
 asked_user: "2026-12-24 0b5f16233bb8 f706f184c50af3c5 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.761 — Where is out L generated model for the causeway???
@@ -106,3 +107,9 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Map-edit package 2026-12-21
 
 It waits for a model. 12133. Row building:dwarven-causeway-whole, owners FEAT.255 and FEAT.120.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

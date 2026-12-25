@@ -1,7 +1,7 @@
 ---
 id: "FIX.887"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,8 +10,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "mume-9f"]
 landed: "17163155bc3c 2026-12-24"
 landed_work: "17163155bc3c"
 review: {"reviewer": "independent reviewer", "day": "2026-12-24", "sha": "17163155bc3c", "verdict": "land", "check": ["path_walk_smoke"], "remaining": "No 0.5 s delta test and no 10 repeated under_bridge runs: the test reads the whole walk line instead, which holds at every frame length. The new point was not seen on the real bridge 5012.", "source": "storage/topics/bugfixing-1223/review-887.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "17163155bc3c 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: No 0.5 s delta test and no 10 repeated under_bridge runs: the test reads the whole walk line instead, which holds at every frame length. The new point was not seen on the real bridge 5012."
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.887 — A walking figure dips 0.11 under a bridge deck at a long frame (under_bridge_smoke red 1 run in 4, bake1204)
@@ -103,3 +103,9 @@ Cause proved 2026-12-24 on the rented machine: Walker.ground_path() sampled the 
 - remaining: No 0.5 s delta test and no 10 repeated under_bridge runs: the test reads the whole walk line instead, which holds at every frame length. The new point was not seen on the real bridge 5012.
 - source: storage/topics/bugfixing-1223/review-887.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1677"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfi
 landed: "fbb5442bd16e 2026-12-25"
 landed_work: "fbb5442bd16e"
 review: {"reviewer": "Bugfixing", "day": "2026-12-25", "sha": "fbb5442bd16e", "verdict": "land", "check": ["stairs_smoke", "model_levels_smoke"], "source": "storage/topics/bugfixing-1223/b6-1677-findings.md; whole diff read by Bugfixing 2026-12-24, gate storage/topics/bugfixing-1224b/gate-1677.log", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "fbb5442bd16e 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: a review by someone who did not implement it \u00b7 planned: scenario \u00b7 no double-sided model is drawn with a negative scale"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1677 — Stairs and slopes going down, and the left-turning causeway corner, are lit from the wrong side: a mirrored double-sided model has its normals turned inward
@@ -67,3 +67,9 @@ Blockers / unverified: <explicit, or none>
 - check: stairs_smoke, model_levels_smoke
 - source: storage/topics/bugfixing-1223/b6-1677-findings.md; whole diff read by Bugfixing 2026-12-24, gate storage/topics/bugfixing-1224b/gate-1677.log
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

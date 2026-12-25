@@ -1,7 +1,7 @@
 ---
 id: "PERF.190"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "a8027fccbe12 2026-12-23"
 landed_work: "4fc79a2a1eaa"
 review: {"reviewer": "agent ad16e598 (fresh, second look)", "model": "opus xhigh", "day": "2026-12-22", "sha": "adcb004d3e", "verdict": "land", "check": ["warm_pick_smoke", "lighting_smoke", "variance_smoke"], "remaining": "none of the smokes run yet (bake freeze); the census (tools/warm_kinds.sh write and --check, warm_kinds_smoke) in the same branch after PERF.126's census; the measured number: one first start per land light on the test machine, pipeline compiles counted", "source": "<storage>/topics/shaders-1221/190-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "landed": "a8027fccbe12 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: none of the smokes run yet (bake freeze); the census (tools/warm_kinds.sh write and --check, warm_kinds_smoke) in the same branch after PERF.126's census; the measured number: one first start per land light on the test machine, pipeline compiles counted; a review of what landed (8 commit(s) with changes after the judged adcb004d3e); the measured number"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.190 — Every first start compiles both outdoor lands and draws one: each land gets a feature from the effective land light
@@ -68,3 +68,9 @@ Who writes warm_kinds.json's needs: the census, from each owner's warm_drawn() e
 ## Reviews 2026-12-22
 
 Fixer a68f24ab: d9ffaef37e, fix round adcb004d3e. Review r1 (Opus high, agent a1a42f24) and r2 (Opus xhigh fresh, agent ad16e598): FIX FIRST on d9ffaef37e (warm_pick_smoke failed headless; F1 the first Graphics change after a start was released, not held, a hole for water and atmosphere since PERF.133; F3 a preset clearing the land under a held atmosphere drew the other land; A rings built unlit then swapped), LAND on adcb004d3e. Known, not blocking: N1 (r1) MapLighting lives from boot, so a Graphics change in the menu before the first map load is held and that start may compile both lands (no compile in play). Owed before hand-over: the census in this branch after PERF.126's, one run of warm_pick_smoke, lighting_smoke, variance_smoke, warm_kinds_smoke, and the measured number (one first start per land light, pipeline compiles counted). Merge onto FIX.1418: one generated-table conflict (python3 tools/facts.py table --write).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

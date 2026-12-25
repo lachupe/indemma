@@ -1,7 +1,7 @@
 ---
 id: "FEAT.670"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -12,9 +12,8 @@ fast_check: "last_teller_smoke"
 deep_check: "client_bindings_smoke (migration); quick_gate --landing"
 implementers: ["14989315-757d-4c8e-b754-f2ecd2226a98"]
 landed: "1d0b164e3516 2026-12-19"
-stage: "live"
-branch: "feat/ctrl-keys-prompt-1219@c5d90c0205"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.670 — Default keys by modifier (Ctrl sets, letters act, Alt alternates); tells as #prompt with $tell/$tellers
@@ -73,3 +72,9 @@ Implemented: see Key moves
 Validation: pending
 Next action: tests on the test machine, gate, hand-over
 Blockers / unverified: none
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1467"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
 landed: "9d70c90d2934 2026-12-24"
 landed_work: "9d70c90d2934"
 review: {"reviewer": "Exit line reviewer, 2026-12-24", "model": "sonnet", "day": "2026-12-24", "sha": "3bc80cd34c1f", "verdict": "land", "check": ["exit_lines_smoke", "named_house_lid_smoke"], "remaining": "A room wider than about three cells can still be crossed at its far end; cost of the turf picture on a Shire view not measured.", "source": "<storage>/topics/sheet-speckle-1467/review-lines.md, Final look", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "landed": "9d70c90d2934 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: A room wider than about three cells can still be crossed at its far end; cost of the turf picture on a Shire view not measured. \u00b7 planned: scenario \u00b7 No flat green sheet on turf hills and no white bar through the Mathom-house 17700"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1467 — A large smooth untextured grey-green sheet stands west of 2226 beside a turf-roofed stone house, and a thin white line runs through a small house north-west of it
@@ -90,3 +90,9 @@ Exit line part reviewed (<storage>/topics/sheet-speckle-1467/review-lines.md), f
 - remaining: A room wider than about three cells can still be crossed at its far end; cost of the turf picture on a Shire view not measured.
 - source: <storage>/topics/sheet-speckle-1467/review-lines.md, Final look
 - recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

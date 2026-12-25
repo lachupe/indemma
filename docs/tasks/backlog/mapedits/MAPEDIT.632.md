@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.632"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "45b8c8d20f4ae2e50287ccb35edff8a6"
 requested_at: "2026-11-13T19:58:18Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.632 — East is a cliff! And there is a hut on it (not the one in the room). This hut IS already in the east
@@ -104,3 +106,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. after the rejection: 117144/45/46 share 4.38 (HS.673), west side open; hut 117162 at 9.11 on the east, land rises 4.4 to 9.1 within half a cell (HS.666). East face is the hut timber wall, no rock pieces; never accepted by the user. heights.json unmet has neither statement Owed: a picture after the next bake (picture MAPEDIT_632:117145:orbit:90:0.4:50).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

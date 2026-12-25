@@ -1,7 +1,7 @@
 ---
 id: "FIX.1268"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ requests: ["369f64885e955f6e9b420192bdb87190", "851f8fdb845ef97698936dbf56345700
 landed: "329682fa9c20 2026-12-22"
 implementers: ["96ff51b8-285d-54ed-8f78-e3f52b4c9a1c", "Game UX/UI", "agy-ca702afd"]
 review: {"reviewer": "fresh reviewer agent (indemma-reviewer)", "model": "opus", "day": "2026-12-22", "sha": "7c984eceeaa7", "verdict": "land", "check": ["log_hookup_smoke", "wave4_text_core_smoke"], "source": "side-session notes, review-six-tips-1222.md, 2026-12-22; restored 2026-12-23, wiped by the void print check (FIX.1571)", "landed": "329682fa9c20 2026-12-22", "topic": {}, "recorded_by": "10891b12-1c87-4741-ab79-29a7d9ac4a96"}
-stage: "live"
-stage_note: "Missing to close: camera unknown: request 369f64885e955f6e9b420192bdb87190 cannot be read on this machine; camera unknown: request 851f8fdb845ef97698936dbf56345700 cannot be read on this machine"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1268 — Group tells do not appear in log or communications group tab
@@ -126,3 +126,9 @@ The 'Verification 2026-12-22: failed' above is void. It came only from an unchan
 - check: log_hookup_smoke, wave4_text_core_smoke
 - source: side-session notes, review-six-tips-1222.md, 2026-12-22; restored 2026-12-23, wiped by the void print check (FIX.1571)
 - recorded_by: 10891b12-1c87-4741-ab79-29a7d9ac4a96
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

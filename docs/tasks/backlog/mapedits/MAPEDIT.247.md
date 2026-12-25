@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.247"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,8 @@ request_id: "184e571237f0e9223ef31134765a60e7"
 requested_at: "2026-10-31T22:56:06Z"
 landed: "0b5f16233bb8 2026-12-19"
 asked_user: "2026-12-24 0b5f16233bb8 1e8a3a78e07ea769 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.247 — this house to the west, i mean the instance entrance, may also take much more space. there is at lea
@@ -106,3 +107,9 @@ The user, 2026-10-31, from room 1358: "same with the second entrance to the west
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows which building is the instance entrance or that it takes a full room west: the spec (tools/place_by_hand/mapedit39_farmhouse.json) puts the farmhouse over two cells (62,-81) and (63,-81) as the Cozy_Cottage model with its front at 1358 west, but the plain hipped-roof box ahead in 108301-play-west is about one cell across and half a cell deep, and the dormered house to its left could equally be the farmhouse; nothing marks either. The carried-over MAPEDIT.248 ask (1358's west door) has no picture at all
 Missing view: room 1358 (An Open Courtyard) at eye height facing west at the farmhouse front; room 108301 facing south and south-west at eye height toward the house wall; an overview with the farmhouse's two cells (62,-81),(63,-81) marked so its width can be seen
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

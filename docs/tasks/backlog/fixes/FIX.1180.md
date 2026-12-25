@@ -1,7 +1,7 @@
 ---
 id: "FIX.1180"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "After the bake land and water files are byte-equal to the last rele
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "516e10dfbc3d 2026-12-22"
 landed_work: "4fbc762fd7e1"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1180 — The planes' forked tiles lose part of their code record, and borrowed surface objects skip the code check
@@ -83,3 +83,9 @@ Blockers / unverified: until fixed, the landing bake of feat/517-mask-needles-12
 ## Handoff 2026-12-21
 
 Branch fix/1180-piece-code-keys-1221 @ 691edfa8a9, pushed, three commits. Ran: the Python tests by module (all green), no gate, no Godot, no bake. settle() costs about 0.17-0.23 s a tile and 0.04-0.06 s a window on the made-up map (1.1 s and 1.0 s before the parent closed its record ahead of the forks). Waits: quick_gate --landing, one independent review, the bake and its byte comparison. The older Handoff / resume section below predates this work.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

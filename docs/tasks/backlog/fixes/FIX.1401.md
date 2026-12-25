@@ -1,7 +1,7 @@
 ---
 id: "FIX.1401"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 landed: "c431bd3cc362 2026-12-22"
 landed_work: "c431bd3cc362"
 review: {"reviewer": "a fresh review agent (REVIEW-1401)", "day": "2026-12-22", "sha": "c431bd3cc3", "verdict": "land", "check": ["test_layout_layers.py", "test_layout_seat.py", "test_layout_as_drawn.py", "test_specs_apply.py", "test_bake_recipe.py"], "remaining": "after the bake: spaces_two_places2.py prints 0, and the eleven places are looked at in the game", "source": "<storage>/bake-review-1221/checks/review/REVIEW-1401.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1", "landed": "c431bd3cc362 2026-12-22"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: after the bake: spaces_two_places2.py prints 0, and the eleven places are looked at in the game \u00b7 planned: scenario \u00b7 Every nested space both layouts hold has the same frame, scale and centre in the layout the ways and sides were decided on and in the drawn one; the garden mume:13286071 stands at [178, -69, 0] in every step"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1401 — Eleven nested spaces stand in the game where the bake did not decide their ways: step 8 lays the map out by other rules than 8s
@@ -107,3 +107,9 @@ Replaces the plan of the two notes before (the edited file last, for every reade
 - remaining: after the bake: spaces_two_places2.py prints 0, and the eleven places are looked at in the game
 - source: <storage>/bake-review-1221/checks/review/REVIEW-1401.md
 - recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

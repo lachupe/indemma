@@ -1,7 +1,7 @@
 ---
 id: "FIX.1310"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "After landing, one map-tier run on the GODOT_SLOTS=1 laptop: peaks 
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "43dd80cfeb61 2026-12-22"
 landed_work: "1565c3f21482"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 With one empty slot a run starts only when MemAvailable less PLAYER_RESERVE_GB holds its measured charge; measurement \u00b7 On the laptop the map-tier peaks in runs.log stay within the admitted charge"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1310 — The Godot slot counts Godots, not memory: one map-tier shared runner peaked at 8 GB against GODOT_SLOT_GB=4.5 and swapped out the player's game
@@ -86,3 +86,9 @@ Built on fix/1310-slot-memory-1221b @ 4c9522d6ae. The user: "only when play". to
 ## Note 2026-12-23
 
 2026-12-23, Tools sweep laptop: fix/1310-slot-memory-1221b @ 4c9522d6ae holds nothing that main lacks. It landed squashed as 1d4f55d898 in 43dd80cfeb; merging the branch into main 5152721b2c changes no file. Nothing to land. The ticket still lacks its independent review with a named check, and the laptop's map-tier run.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

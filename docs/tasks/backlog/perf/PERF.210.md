@@ -1,7 +1,7 @@
 ---
 id: "PERF.210"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Claude fixer PERF.210", "bcaf5a46-2a75-4946-8be9-16358f6f6873", 
 landed: "b2166f42e263 2026-12-23"
 landed_work: "1a5b159c281a"
 review: {"reviewer": "indemma-reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-23", "sha": "5d0787e61bf9", "verdict": "land", "check": ["round_segments_smoke"], "measured": "bread shelf 84576, 5216 triangles", "source": "delta review of ded17248af..5d0787e61b", "topic": {}, "recorded_by": "worker-reviewer-PERF.210-d230037e", "landed": "b2166f42e263 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 5d0787e61bf9)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.210 — Code-made props use Godot's default spheres and rings: a bread shelf is 84,480 triangles
@@ -147,3 +147,9 @@ Gate: quick_gate --landing on the tip: Godot 6 of 6 (cached from the same tree a
 Next action: Performance decides about the records red, then PLEASE LAND. Bake: no.
 Review notes, not blocking: the fallback blob in portal_icon.gd goes from 64 to 32 segments, about 1 cm off the circle where it is stretched to 2 m radius; the bond ring's tube goes from 32 to 12 segments and the stand-in body shapes are coarser.
 Blockers / unverified: no picture taken; prop_tops_ahead_smoke.gd not run; no frame time measured
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

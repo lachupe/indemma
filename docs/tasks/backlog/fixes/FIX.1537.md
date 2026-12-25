@@ -1,7 +1,7 @@
 ---
 id: "FIX.1537"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,9 +14,9 @@ deep_check: "none: the rule test covers every icon kind with a porch lantern"
 landed: "fbea63fa065c 2026-12-23"
 landed_work: "6f62fa46b17e"
 review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-23", "sha": "fbea63fa065c", "verdict": "land", "check": ["portal_icons_smoke"], "source": "subagent report 2026-12-23, session Fix 1537 and 1131 white ball, drips", "topic": {}, "recorded_by": "4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "landed": "fbea63fa065c 2026-12-23"}
-stage: "shots"
-stage_note: "landed 2026-12-23; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 A house, hut or tower icon that is seen through shows no porch glow, and shows it again when solid"
 implementers: ["4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "FIX.1537, 1131: white ball on the jetty, drips outdoors", "Fix 1537 and 1131 white ball, drips"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1537 — A plain white ball hangs beside the player on Windblown Jetty (1732)
@@ -91,3 +91,9 @@ Done when: no unexplained white ball stands or floats on the jetty.
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the place in the light that makes the ball: the ball was the lighthouse porch lantern's glow (night_only in PropLights.attach_porch), and both pictures are in daylight, where that glow is never drawn, faded or not; the request was at night
 Missing view: room 1732 at night, the request camera 229bb890 (looking north along the jetty, the lighthouse behind the camera and faded)
 Capture plan: 1d9ab7dd889201439a85c08b78c819da885fff7596525e621ecaeaf4033f90e6
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

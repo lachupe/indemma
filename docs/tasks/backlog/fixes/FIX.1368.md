@@ -1,7 +1,7 @@
 ---
 id: "FIX.1368"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "the rule test on the made-up case in Acceptance"
 deep_check: "bake verification of the landing package"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session", "Mapedits"]
 landed: "c526d13d126b 2026-12-24"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A made-up front on water with another room's land behind it is seated in its own water room"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1368 — A house over the water stands on its side line and over the lawn behind, not inside its water room
@@ -102,3 +102,9 @@ Branch mapedit/hythe-boathouse-1223. The model's own size (9.56 deep) still cove
 - remaining: bake, pictures of 21446 east and 21725 west
 - source: <storage>/mapedit-batch/1223/reports/review-1368.md
 - recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

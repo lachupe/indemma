@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.719"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,7 +12,8 @@ implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session"
 landed: "f11de92fdf61 2026-12-24"
 landed_work: "e9c17b066986"
 asked_user: "2026-12-24 f11de92fdf61 b26470ec23c9e512 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.719 — we need a path or a valley leading to a proper icon of a village on the other side, replacing curren
@@ -114,3 +115,9 @@ Waits on model: building:village-entrance-icon
 ## Aligned with House kit 2026-12-24
 
 Mapedits may do it; keep off Bree's new hedge, dyke and gates.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

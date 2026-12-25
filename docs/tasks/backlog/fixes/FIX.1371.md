@@ -1,7 +1,7 @@
 ---
 id: "FIX.1371"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfi
 landed: "28759f700208 2026-12-25"
 landed_work: "47237ae19ac8"
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "28759f700208", "verdict": "land", "check": ["test_side_compose.py"], "remaining": "pictures of 15267 north, 15279 north and 12848 south after the bake", "source": "<storage>/topics/bugfixing-1223/review-1371.md; review started by the Bugfixing session", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "28759f700208 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures of 15267 north, 15279 north and 12848 south after the bake; a review of what landed (8 commit(s) with changes after the judged 28759f700208)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1371 — Wall blocks named by one edge spread to the natural sides of the same run
@@ -93,3 +93,9 @@ Reviewed LAND at 28759f7002. Waits for tonight's bake: then one branch with FIX.
 ## Note 2026-12-24
 
 House kit, 2026-12-24 (9ff3d8fcfdb7): no clash, take all 193. Conditions: merge main after feat/house-kit-all-1223 landed (conflict in side_compose.py) and make the list again; send them any room of Fornost, Grey Havens, Rivendell, Bree or Tharbad on it; after the bake look at 15120 (wears their crown) and the building_back ones 103416, 514, 86.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

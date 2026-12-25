@@ -1,7 +1,7 @@
 ---
 id: "FIX.1541"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["819225f0-1274-4b78-b599-2859edf6bafd", "Tests role: wrap up and 
 landed: "5b6f7efd7d4a 2026-12-24"
 landed_work: "cdb2cb0ed243"
 review: {"reviewer": "indemma-reviewer ae7316d081d062ffb", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "5b6f7efd7d", "verdict": "land", "check": ["test_ground_owners.py", "drawn_ground_smoke"], "remaining": "drawn_ground_smoke must be green on the world of the next bake; the reviewer did not see its result", "source": "side-session note fix1541-review-1223.md (report of the review agent)", "topic": {}, "recorded_by": "819225f0-1274-4b78-b599-2859edf6bafd", "landed": "5b6f7efd7d4a 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: drawn_ground_smoke must be green on the world of the next bake; the reviewer did not see its result; a review of what landed (1 commit(s) with changes after the judged 5b6f7efd7d)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1541 — The land is cut under a room that a tree or tower model hides: nothing is drawn there (22618, the big oak)
@@ -77,3 +77,9 @@ Branch fix/1541-land-under-place-models-1223 @ 896ea9cc3f. On a trial folder (th
 ## Handed to the coordinator 2026-12-24
 
 In merge/next-bake-1224 @ cdb2cb0ed243. After the bake drawn_ground_smoke must be green (0 points at 22618). On the user's word the coordinator finds someone if it fails; the Tests role session ends.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

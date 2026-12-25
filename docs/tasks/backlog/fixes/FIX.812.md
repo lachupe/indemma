@@ -1,14 +1,15 @@
 ---
 id: "FIX.812"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "ed7966f6c531 2026-12-17"
-stage: "shots"
 implementers: ["old bugs pass 2026-12-17"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.812 — MMapper test TestClient::defaultCharacterEncodingIsUtf8 reads the real user config (~/.config/MUME); a test must not
@@ -83,3 +84,9 @@ MMapper `lachupe/mume3d` holds the commit of the `MMapper:` line. The verdict "f
 ## Sweep 2026-12-24
 
 Fixed: MMapper a7ca8abe39 on the branch mume3d gives every test settings of its own (tests/CMakeLists.txt:628-638). The failed verdict of 2026-12-19 judged an old line. <storage>/topics/bugfixing-1223/sweep-oldest-50.md
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

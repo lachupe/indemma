@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.475"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "b0f0c94d63110ccc49a7e44f15871b27"
 requested_at: "2026-11-07T17:13:53Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.475 — this and thje whole like n, 2n, s somehow drowned in gray padding for the zone or something
@@ -86,3 +88,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. Not decidable. Suspect: 11511 east side lays 55 grey "block" pieces about 0.6 high (rgb ~95,90,80), the likely grey padding if it still shows. Gate tower work of 12-22/23 is nearby. guard: none Owed: a picture after the next bake (MAPEDIT_475:11511:orbit:0:0.8:50; if grey, FIX for the ruined-wall block course along instance sides).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

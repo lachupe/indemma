@@ -1,7 +1,7 @@
 ---
 id: "FIX.94"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.94"
@@ -10,8 +10,8 @@ source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1440-1444"
 landed: "d10b4f147166 2026-12-17"
-stage: "shots"
-stage_note: "landed 2026-12-17; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.94 An angular shard at the elven gate's right jamb
@@ -138,3 +138,9 @@ Reviewer: a fresh reviewer, third round, 2026-12-17. Judged SHA: 3704ec55af. It 
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): No picture shows the elven gate's right jamb close at eye height: 1607-play-north, 1607-play-south, 1607-overview and 1607-close are all high aerial/overhead views of the town, and 1607-close only shows the dark gate/wall from above at the right edge, not the jamb close-up from inside or outside that the previous retake asked for. The angular shard at the elven gate's right jamb cannot be judged from these views.
 Missing view: room 1607, the east gate, close at eye height from inside on the gate's right jamb, and the same jamb from outside
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

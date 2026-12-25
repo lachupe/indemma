@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1325"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "d2712727d0391267492f5f1eab84793d"
 requested_at: "2026-12-01T22:43:50Z"
 implementers: ["7efc2913-f89c-4ce1-85a8-acf7a77cad71", "mapedit-1325"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1325 — western room needs to block exitns north and south. This is an instance icon, it has to take care of
@@ -133,3 +135,9 @@ Already met in baked data, no change. 'Western room' = 12970 (13143 has all four
 ## Status 2026-12-23
 
 Worked on today, see the outcome noted above. Owed: a picture after the next bake.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "BAKE.169"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.180"]
@@ -14,8 +14,8 @@ implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 landed: "648e173fdf53 2026-12-22"
 landed_work: "648e173fdf53"
 review: {"reviewer": "Fresh reviewer of the portal shortcut", "day": "2026-12-22", "sha": "c9964c4033", "verdict": "land", "check": ["test_step_folders.py"], "measured": "declared piece kinds of steps 7, 7k, 8 and 8t: 97 before, 66 after; 44 files, 145 lines added, 1,877 removed; ways and gates of the whole map 24 of 24 sums equal, 3,012 rooms' tiles equal byte for byte", "remaining": "the files of the next bake equal but for what other branches explain", "source": "<storage>/bake-review-1221/checks/review/REVIEW-180.md; its two small deletions stand in 2f22570835 and 66f449c682", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1", "landed": "648e173fdf53 2026-12-22"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the files of the next bake equal but for what other branches explain \u00b7 planned: measurement \u00b7 lines of the bake's code and declared kinds of steps 7, 7k, 8 and 8t before and after; the files of the next bake equal but for what other branches explain"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # BAKE.169 — The bake's shortcut for one moved portal goes: about 900 lines that no release bake used
@@ -69,3 +69,9 @@ Blockers / unverified: none
 - remaining: the files of the next bake equal but for what other branches explain
 - source: <storage>/bake-review-1221/checks/review/REVIEW-180.md; its two small deletions stand in 2f22570835 and 66f449c682
 - recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

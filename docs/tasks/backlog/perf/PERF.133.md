@@ -1,7 +1,7 @@
 ---
 id: "PERF.133"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -11,9 +11,9 @@ topic_plan: "docs/plan/shader-track.md"
 fast_check: "tests/warm_pick_smoke.gd and tests/lighting_smoke.gd: off choice left out at start, a switch held at the old look until FeatureWarm is through"
 deep_check: "On screen, switch water, clouds and atmosphere in play and read the long-frame log: no pipeline compiled at a draw"
 implementers: ["2eb98d2d-f630-56c4-9051-db246642b678", "bd5b4bb8-3ae3-5b43-b4f3-73012f7f6485"]
-stage: "live"
 landed: "53e9a60b43 2026-12-18"
-stage_note: "landed in 53e9a60b43; awaiting on-screen Forward+/Mobile proof tour (review F6)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.133 — Graphics rows that swap shaders (water, clouds, atmosphere, land) compile the chosen look at start and another before it shows on Apply
@@ -96,3 +96,9 @@ Cleared deleted branch `perf/133-rows-apply-1217` and stale `gate`: `53e9a60b43`
 ## Independent review
 
 Reviewer: a fresh indemma-reviewer session, 2026-12-17. Judged SHA: 139cc36288. That is older than what landed: the landed commit 53e9a60b43 was made on top of it. Verdict: LAND-WITH-NOTES, after FIX-FIRST. Original: <storage>/reviews/perf133-1217.md.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

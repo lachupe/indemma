@@ -1,7 +1,7 @@
 ---
 id: "FIX.1312"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "transcript key smoke"
 deep_check: "user play check"
 implementers: ["174c063e-383c-400e-b8fe-65f24f85a6a7", "Laptop performance and shader tracks"]
 landed: "1afe53b156cd 2026-12-20"
-stage: "live"
-stage_note: "Coordinator \u00b7 scenario \u00b7 in the real HUD a Ctrl+T=#cycle view press and Ctrl release goes world to transcript and back; Ctrl+L the same; the chip and the menu leave Transcript mode"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1312 — Transcript view stuck: Ctrl+T (#cycle view, the user's own key) opened the transcript and could not switch back
@@ -58,3 +58,9 @@ The stuck view was never reproduced and transcript_key_smoke passed before the c
 ## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
 
 NEEDS-TEST fix: 368b1e341b, 1afe53b156; check: tests/transcript_key_smoke.gd (read only) why: the stuck view was never reproduced (commit says cause not proven); the smoke proves the key migration, not the user's "got stuck in transcript". Write: a transcript_key_smoke case where the Ctrl+T taps arrive during multi-second frames (tap while Ctrl still held) and the view still returns. Else the user's play check. not checked: user's play check.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1591"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Road into Bree", "worker
 landed: "87b343a3b7e3 2026-12-24"
 landed_work: "87b343a3b7e3"
 review: {"reviewer": "fresh reviewer of the Graphics session", "day": "2026-12-23", "sha": "87b343a3b7e3", "verdict": "land", "check": ["test_town_roads.py", "test_paint_stage.py"], "remaining": "The bake (5, 7, 7p, 7c, 7s): code and new world data land together; pictures of 117097 and 117063 after it", "source": "storage/topics/bree-finish/1223/road-into-bree-review-2.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "landed": "87b343a3b7e3 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: The bake (5, 7, 7p, 7c, 7s): code and new world data land together; pictures of 117097 and 117063 after it \u00b7 planned: scenario \u00b7 The roads of 117097 and 117063 run unbroken and at full width to the entrance of Bree's miniature and are the most worn track there"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1591 — The Old East Road stops in the grass before Bree's miniature (117097 east): a road that leads into a town runs up to its gate, as the most used track
@@ -63,3 +63,9 @@ The branch removes small_town.gd's bare earth strip before the hedge, so the pai
 - remaining: The bake (5, 7, 7p, 7c, 7s): code and new world data land together; pictures of 117097 and 117063 after it
 - source: storage/topics/bree-finish/1223/road-into-bree-review-2.md
 - recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

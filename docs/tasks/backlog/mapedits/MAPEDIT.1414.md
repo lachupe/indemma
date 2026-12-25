@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1414"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,7 +12,8 @@ implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
 asked_user: "2026-12-24 65489570f3c4 a026dcfefc1a1503 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1414 — please, remove this entrance icon. It is ugly
@@ -138,3 +139,9 @@ The user's words (tools/accept.py, 2026-12-17-2224.json):
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): the ugly icon is gone (2423-player, 2423-close, 2423-overview), but the user's last 'broken' asks for SOME instance entrance, and no picture shows the new way in as an entrance: from above, 2423-close and 2423-play-north show one tree with its roots at the south end standing in the gap of the low white wall, not readable as an arch to walk through, and no picture looks west at eye height
 Missing view: room 2423 Hobbiton Village, eye height facing west at the gap in the low stone wall, showing the living-tree arch (Grown_Arch_Living) as the way into Farthing Lane
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

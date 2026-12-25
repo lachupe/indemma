@@ -1,7 +1,7 @@
 ---
 id: "FIX.1600"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["5c706dba-8892-4335-afe1-17812ce98dea", "FIX.1579 1600 ladder and
 landed: "e218f31a205a 2026-12-24"
 landed_work: "e218f31a205a"
 review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-23", "sha": "e218f31a205a", "verdict": "land", "check": ["test_side_compose.py"], "remaining": "a bake, then a look in the game at the five ways", "source": "reviewer agent's report in session fix-1579-1600-43ced8, 2026-12-23", "topic": {}, "recorded_by": "5c706dba-8892-4335-afe1-17812ce98dea", "landed": "e218f31a205a 2026-12-24"}
-stage: "shots"
-stage_note: "landed 2026-12-24; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: a bake, then a look in the game at the five ways; the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 3028 east has no arch in the side plan and exits whose words name one keep theirs"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1600 — An exit through a fence gets the jambs of an arch nobody named (3028 east)
@@ -86,3 +86,9 @@ Cause: the props reading of 3028 guesses 'exit east (doorway)' from the name of 
 - remaining: a bake, then a look in the game at the five ways
 - source: reviewer agent's report in session fix-1579-1600-43ced8, 2026-12-23
 - recorded_by: 5c706dba-8892-4335-afe1-17812ce98dea
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

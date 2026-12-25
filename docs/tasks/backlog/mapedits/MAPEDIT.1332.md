@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1332"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,7 +12,8 @@ implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
 asked_user: "2026-12-24 65489570f3c4 171bb4170e6b3c97 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1332 — move the room next to its western room. also it must be in the same instance as western room
@@ -126,3 +127,9 @@ Giant Pile of Garbage 114101 moves from (483,-155) to (481,-154), storey 0, one 
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): the move landed (data/overlays/layout_hand.json puts 114101 at 481,-154 next to 114102 at 480,-154; room_changes: changed), but no picture shows the room borders: the 'garbage' label is a prop's label, not the room, and in 114101-play-west (top = west) it is on the north fence, not the east; nothing shows which ground is Labour Yard 114102, and 114101-side-west (the view west) is too dark (mean 16 of 255). Instance membership cannot be seen in stills
 Missing view: room 114101 at eye height in daylight looking west toward Labour Yard 114102, room labels or borders on, showing the two rooms touching; the same from 114102 looking east
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

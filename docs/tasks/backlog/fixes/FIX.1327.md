@@ -1,7 +1,7 @@
 ---
 id: "FIX.1327"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,9 +13,9 @@ deep_check: "Sample every same-frame model-drawn way with a door on main (84 row
 implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
 landed: "1f264223cd0c 2026-12-22"
 landed_work: "1f264223cd0c"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 From inside each house whose model draws the way, a shut door shows one leaf and blocks, an open door shows the same leaf swung and lets the body pass, and both sides agree after crossing and returning"
 track: "House kit track"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1327 — A house's own door is neither drawn nor blocking from inside (84 ways, Tharbad sentry first)
@@ -71,3 +71,9 @@ Scope: acceptance point 5 covers every way this branch decides. The three rows w
 ## Note 2026-12-21
 
 Branch fix/house-inside-doors-1327 @ 1f264223cd, reviewed twice. Laptop: both smokes rc 0; probe: sentry clean on both faces (main: 7 failures). Of 93 faces that gain an owner, 1 hangs off its frame (21424 south, bake cause FIX.1341), 2 cannot be judged from data (2224|2227, 9117|9188). Decision by the House kit lead: do not land alone; it joins the next shared package with FIX.1341 and FIX.1338, one gate for all.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

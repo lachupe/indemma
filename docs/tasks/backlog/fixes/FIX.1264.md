@@ -1,7 +1,7 @@
 ---
 id: "FIX.1264"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "a4463354da62 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer c9693a93 (Antigravity subagent)", "day": "2026-12-18", "sha": "a4463354da", "verdict": "land", "check": ["examine_popup_smoke"], "source": "reviewer's own transcript, Antigravity session c9693a93 (verdict PASS at a4463354da)", "landed": "a4463354da62 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["128622edb3f87a4529ffeada2b119900"]
-stage: "shots"
-stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1264 — Clicking a mob opens two examine windows and big window distorts right-side text vertically
@@ -95,3 +95,9 @@ the request's words, room and day are this ticket's own; the intake held it for 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): No examine window is visible in 117610-player or 117610-overview: they show only the inn room with the player and mobs (Storyteller, Clint, Barliman Butterbur, Mountain mules, Pack horse, Nob the Hobbit, Pony, Mercenary), and the request picture shows the same room with no examine window either. The result of clicking a mob (whether one or two examine windows open, and whether the big window distorts the right-side text vertically) is not shown, so the fix cannot be judged.
 Missing view: room 117610, player eye height, the examine window state after clicking a mob: the examine window(s) open, including the big window's right-side text, with the UI visible
 Capture plan: ad80d857012d0d8f23119ab3b820f84db4bf19cd4b570bbb577d0686fc632890
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

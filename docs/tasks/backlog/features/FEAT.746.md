@@ -1,7 +1,7 @@
 ---
 id: "FEAT.746"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "tools/assets.py made and used on the test machine: no model without
 implementers: ["48cde4bb-6fba-4600-ae52-31e5d94541ca", "TripoAI creature bodies batch"]
 landed: "e664ee2d0751 2026-12-24"
 landed_work: "f5bc8895ccfc"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.746 — Inventory and search over everything we ever generated: plain words, state and use for each model
@@ -56,3 +56,9 @@ hand-over.
 ## Note 2026-12-24
 
 2026-12-24: the user: 'Yes, delete them'. The original Silverleaf and Stone Guardian downloads and their two rigged copies are deleted from keep/ on arch (73 MB); nothing in the game used them.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

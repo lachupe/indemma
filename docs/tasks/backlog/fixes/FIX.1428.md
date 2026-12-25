@@ -1,7 +1,7 @@
 ---
 id: "FIX.1428"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worke
 landed: "b49f78aa0c95 2026-12-25"
 landed_work: "47237ae19ac8"
 review: {"reviewer": "fresh reviewer of the joint branch", "day": "2026-12-24", "sha": "fae5ed46e419", "verdict": "land", "check": ["test_door_fit.py"], "source": "storage/topics/bugfixing-1223/review-joint.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "b49f78aa0c95 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (3 commit(s) with changes after the judged fae5ed46e419) \u00b7 planned: measurement \u00b7 model_doors.py --check exits 0 on the current store"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1428 — data/model_doors.json lacks rows for installed models: model_doors.py --check fails
@@ -61,3 +61,9 @@ Built on fix/1428-model-doors-rows-1224 @ b49f78aa0c: 76 rows added, one correct
 - check: test_door_fit.py
 - source: storage/topics/bugfixing-1223/review-joint.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

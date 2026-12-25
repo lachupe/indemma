@@ -1,11 +1,13 @@
 ---
 id: "MAPEDIT.524"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.524 — Greenway temple (MAPEDIT.363 follow-up): the footing is a flat grey slab sticking out beyond the temple model, not draped on the ground
@@ -59,3 +61,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. Land under and around 120738 is flat 18.7 to x 201.5, falling to 15 west; portal model Temple_Ancient_Stone. Slab absence rests on code reading only. guard: none Owed: a picture after the next bake (MAPEDIT_524:120738:orbit:270:0.5:45).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

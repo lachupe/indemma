@@ -1,7 +1,7 @@
 ---
 id: "PERF.147"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -12,9 +12,8 @@ fast_check: "unit test named in Validation"
 deep_check: "laptop run read back with the commit"
 implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
 landed: "8a59ba589c80 2026-12-18"
-stage: "live"
-branch: "fix/pointer-1217"
-stage_note: "Coordinator \u00b7 measurement \u00b7 numbers in the acceptance read back from the laptop log"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.147 — The explorer pointer costs 12.5 ms in 437 of 449 frames on the laptop
@@ -58,3 +57,9 @@ Implemented: the hover picks objects only (fix/pointer-1217)
 Validation: arch before and after above; keeper_in_view_smoke and wave5_ux_smoke pass
 Next action: the laptop 60 s walk with the pointer probe's PART lines, read back against the acceptance
 Blockers / unverified: the laptop numbers
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

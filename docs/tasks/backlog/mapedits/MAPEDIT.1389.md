@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1389"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "9004a3104b9072058165014774b9c786"
 requested_at: "2026-12-08T21:19:52Z"
 landed: "62ba87491e16 2026-12-09"
 implementers: ["b221754f-a65c-4ac3-ac4e-51e38d9e0832", "mapedit-1389"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1389 — same story, broken exit out. Also does not move on open exit
@@ -143,3 +145,9 @@ Likely already met, no code change. The way north is a rock door, a 2.7 wide bou
 ## Status 2026-12-23
 
 Worked on today, see the outcome noted above. Owed: a picture after the next bake.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1421"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "7d5df614d6d2cb9caa5740b405bd0697"
 requested_at: "2026-12-09T23:26:06Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1421 — and looks like this from the inside
@@ -125,3 +127,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. 1020 is a ruined house-kit model (front/back/right open, sky open); no 1221 change and no ticket owns it Owed: a picture after the next bake (look: 1020 eyes view; if roof slabs still float, a house-kit fix ticket).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

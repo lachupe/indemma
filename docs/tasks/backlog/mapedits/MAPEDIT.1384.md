@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1384"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "cb0271e351758992fd7bda687e597b53"
 requested_at: "2026-12-08T21:17:04Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1384 — what is with the ground, house in the eastern room. Why are there city walls, opening in the eastern
@@ -133,3 +135,9 @@ Looked into today; it waits on FIX.1600 (an arch in a fence nobody named). 3028 
 ## Outcome 2026-12-24: met
 
 The arch in the fence was FIX.1600. On main since b0bf5cc589 or later (checked 2026-12-24). Waits for a picture of this place.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

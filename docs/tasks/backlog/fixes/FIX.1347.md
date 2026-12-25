@@ -1,7 +1,7 @@
 ---
 id: "FIX.1347"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["2941fd78-ba72-4842-a59e-624eee509d69", "509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization", "Wrapping up"]
 landed: "4350ccc8f3af 2026-12-24"
 review: {"reviewer": "review agent ace99a8a, fresh, did not build it", "model": "claude-opus-5-6", "day": "2026-12-23", "sha": "5e8859dd10", "verdict": "land", "check": ["test_dry_ground.py", "test_hand_receipts.py", "dry_ground_smoke"], "remaining": "After the bake: no reach names 11897, the pair 11924-11897 in deck_ends, pictures of 119632, 11897 and 11924; the east end of the deck may still overhang (11897 fills half its cell)", "source": "storage/wrap-up-1222/review-FIX.1347-5e8859dd10.md on the laptop; the agent was started and its verdict entered by the builder's session Wrapping up", "topic": {}, "recorded_by": "2941fd78-ba72-4842-a59e-624eee509d69", "landed": "4350ccc8f3af 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: After the bake: no reach names 11897, the pair 11924-11897 in deck_ends, pictures of 119632, 11897 and 11924; the east end of the deck may still overhang (11897 fills half its cell); a review of what landed (6 commit(s) with changes after the judged 5e8859dd10); camera unclear: the text of FIX.1347 names MAPEDIT.1338; say whose request it is with task_index.py set FIX.1347 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 A room stated dry has no water and is a bank for a bridge"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1347 — Rooms whose words say dry land or a dry bed are still laid as water, and a bridge gets no bank there
@@ -157,3 +157,9 @@ Combined with the bake group: merge/water-1347-on-bake153-1223 @ 240a21927b0a429
 ## Note 2026-12-23
 
 2026-12-23 evening, replaces the note on 240a21927b (withdrawn, do not land). Now merge/water-1347-on-bake153-1223 @ 4350ccc8f3. Two faults found on the real map and cured: (1) 7658 A Washed-out Trail, stated by no line, was dried too and stopped step 5h; only the seven rooms with a water_dry line are dried now, 7658 keeps SHALLOW, and a relief reading is compared with the map's own terrain (map_terrain). The older lines here that count 7658 among the dried rooms no longer hold. (2) 104349, dried, fell out of the shuffled list of river rooms the fit of Arda draws its points from, so 2166 floors moved by over 0.3 and the way 14076-14143 became 4.81; mmapper_cells() now gives the fit the map's terrain. Proof on the real map against bf1b677627: steps 3 to 7y pass, 286 floors move, 57 over 0.3, all beside dried rooms (110939 +2.10, 6787 +1.63); 14076-14143 is 4.03; no reach names a dried room; 11924-11897 is in deck_ends. Fresh review at 4350ccc8f3: LAND (storage/wrap-up-1222/review-FIX.1347-4350ccc8f3.md on the laptop). Bake decided: first in the next bake, not in tonight's. Look after it at 7658 (sides west and north may show a hedge), 119632, 11897 with 11924, 110939, 6787, 104349, 11873, 12595.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

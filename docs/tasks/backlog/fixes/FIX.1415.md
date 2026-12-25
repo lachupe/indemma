@@ -1,7 +1,7 @@
 ---
 id: "FIX.1415"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ worker_size: "medium"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "66e5f57e599a 2026-12-22"
 landed_work: "66e5f57e599a"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1415 names FIX.1242; say whose request it is with task_index.py set FIX.1415 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 The land shows ground texture when the view opens, on the desktop and the laptop"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1415 — The land stays a flat blur for minutes: its detail waits for every other compile, and the only stand-in is 2 units a texel
@@ -74,3 +74,9 @@ Read only, no run: <storage>/topics/shaders-1221/fix1415-reading.md. The land's 
 ## Note 2026-12-22
 
 2026-12-22 05:10 review r2 (fresh, high effort; <storage>/topics/shaders-1221/1415-review-r2.md): FAIL/HOLD. R1 blocker: land_bake.gd declared warmed() twice (no overloading in GDScript: the script would not parse; from round 1, missed by review r1). Lead decision R2: two rounds of through() on every start, the stamp way deleted: the stamp cannot see shader edits in a checkout (releases are covered: pack_loader.gd sets application/config/version per release, which is in the stamp), and one round could then freeze a frame; two rounds cost tens of ms on a warm start. R3 (let-go markers collected without a main-thread wait), R4, R5 fixed in round 3.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

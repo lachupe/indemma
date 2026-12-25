@@ -1,7 +1,7 @@
 ---
 id: "PERF.132"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -12,9 +12,8 @@ fast_check: "tests/graphics_settings_smoke.gd tests/lighting_smoke.gd tests/shad
 deep_check: "tools/feature_probe.gd --at=feature_warm on the GPU"
 implementers: ["2eb98d2d-f630-56c4-9051-db246642b678"]
 landed: "f1de3e2ca282 2026-12-18"
-stage: "live"
-branch: "perf/132-let-me-in"
-stage_note: "Coordinator \u00b7 scenario \u00b7 A cold start shows Let me in on the loading panel; pressed, the world opens; switching SSAO on in play shows the compiling note and no long frame; SDFGI says after a restart"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.132 — Shaders compiled for every graphics feature the player has on, and again on Apply; a LET ME IN button while they compile
@@ -197,3 +196,9 @@ The user, 2026-12-17: "Disable the LET ME IN button, just hide it." After a star
 ## Rescued 2026-12-22 (Orga)
 
 Rescued from branch review/perf-132-1216 @ dc68163d17. The record held only the first review (HOLD @ 2e57a46dab). Two re-reviews by the same independent reviewer (claude-opus) followed, both LAND: - 2026-12-16 @ 81e36ad199: findings 1-6 pass. Finding 2 (the note in the Graphics dialog) passes in code only; its picture was still pending, and all three rows of the normal-roughness group say "Compiling" even if one is on (cosmetic). Finding 3 passes as a boundary: the rows that swap shaders are PERF.133. shader_warmup_smoke 95 checks, lighting_smoke 363 checks ok. - 2026-12-17 @ c8916d6962: the ARCH.27 fix (FeatureWarm.seen is an instance variable) changes no behaviour. architecture_smoke 46 checks ok on the merged tree. Remaining from the reviews: a picture of the compiling note in the dialog. The LET ME IN button needs none (ADR 0429 hides it).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

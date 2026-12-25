@@ -1,7 +1,7 @@
 ---
 id: "FIX.1270"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "f1bef829a7f0 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 0316dbaf (Antigravity subagent)", "day": "2026-12-19", "sha": "f1bef829a7", "verdict": "land", "check": ["climb_way_animation_smoke"], "source": "reviewer's own transcript, Antigravity session 0316dbaf (verdict PASS); it judged the diff of f1bef829a7, compared line by line on 2026-12-22", "landed": "f1bef829a7f0 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["ac3f7dd036dced66463ed08839c2b2c2"]
-stage: "shots"
-stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1270 — Severe animation stutter when moving down from Passage through the Trees (614)
@@ -75,3 +75,9 @@ Reopened 2026-12-22: request camera in request ac3f7dd036dced66463ed08839c2b2c2 
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests ac3f7dd036dced66463ed08839c2b2c2)
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

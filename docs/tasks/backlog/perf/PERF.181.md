@@ -1,7 +1,7 @@
 ---
 id: "PERF.181"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "5615 picture pair for the user's look; glbench before and after"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shader", "Shaders track", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
 landed: "770b303793ed 2026-12-24"
 landed_work: "ec19341589c5"
-stage: "live"
-stage_note: "Missing to close: an independent review; the measured number"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.181 — Rock floor: 55 noises a pixel replaced by one prepared noise tile
@@ -58,3 +58,9 @@ Branch perf/181-rock-floor-1222 @ d11b362b74 (on PERF.191's tip 76d710a063; land
 
 - The design round (<storage>/topics/shaders-1221/181-design.md) rejected the ground-array layer: Compatibility has no ground arrays, the store dependence leaves a flat rock without them, the plates repeat, and a ground layer wakes the bake. It chose one prepared noise tile; review r1 then moved it from a project global to a material uniform bound by one maker (the launcher export packs a fixed list).
 - The session "Shader", 2026-12-22 07:2x, verbatim: "OK on PERF.181 in its present form: one prepared noise tile, one new material sampler on the two floor shaders, no project global. I looked at the previews: same character, no repetition I can see near or far. It is what the user asked ("may this be simplified or pre-calculated somehow?"), so reword the title and acceptance as you propose and keep his words in the ticket." and "It still waits for his look. For that: 5615 before and after at play distance and from above, plus one large cave or hall floor, since repetition shows on a large area first. Put the pair in one folder, 'for-user/', with one line on what to judge."
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

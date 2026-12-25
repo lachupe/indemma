@@ -1,14 +1,15 @@
 ---
 id: "FEAT.664"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "93254969d9 2026-12-18"
-stage: "live"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.664 — Rooms as baked chunks: every room's static parts made once (bake or Loading), kept in RAM, a ring handed to the renderer; nothing about rooms built on the main thread in play
@@ -262,3 +263,9 @@ A headless start with all switches holds 41.0 M live allocations: 6,681 MB of he
 ## Independent review
 
 Reviewer: a fresh reviewer, 2026-12-19. Handed over at 0ecb187073; the message names no separate SHA for the review. It contains the landed commit 93254969d9. Verdict: PASS. The branch is the one with the performance switches; earlier slices are not named in it. Original: status board, message a7406b34616b, from agy-perf-1219.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

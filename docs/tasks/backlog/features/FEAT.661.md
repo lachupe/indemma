@@ -1,7 +1,7 @@
 ---
 id: "FEAT.661"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "tools/blender/facing.py at install"
 deep_check: "animation lab captures on the test machine"
 implementers: ["Tripo player model regeneration", "bbcfe8b8-ab60-40a9-9f3a-90e70c5e5d35"]
 landed: "bbbea378de1a 2026-12-20"
-stage: "live"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.661"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.661 — Replace the broken player bodies with new Tripo bodies: no stretched short arms, finger bones in every rig, enough polygons, 4K masters
@@ -87,3 +87,9 @@ Validation: none
 Next action (2026-12-19): the user makes the 37 bodies in Studio from tripo-input/; when the user says "pb04 is in", install it with tools/images/tripo_install.py (skill indemma-tripo-bodies: 4K master to
 keep/, tiers 1K/2K/4K, no arm stretching), check the arm span (at least 0.92) and the finger bones, show one sheet; then the other 11
 Blockers / unverified: the credits per Tripo body (image to model with texture and rig) to measure on the first job
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

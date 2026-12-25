@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1493"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,8 +16,8 @@ track: "House kit track"
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "98eadd96-ad25-5797-8023-ee0843e66119", "House Kit", "House kit", "Tickets Verification", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "75eaca60e239 2026-12-25"
 landed_work: "7b89bb9e8399"
-stage: "shots"
-stage_note: "landed 2026-12-25: its rooms changed in the package of FEAT.633 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1493 — Where is the dike, though?
@@ -191,3 +191,9 @@ b3af351791 as written would also draw natural river banks brown in every frame, 
 ## House kit, 2026-12-24: cure built
 
 Built on feat/city-miniatures-1224 @ 84cee714ba: dry dug dike ground has a face family of its own (dike) and is drawn as bare earth; natural banks unchanged. Python tests pass, the new test fails without the change. No Godot, no picture yet. Needs the land step of the next bake; then pictures at 117068 and 117067.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

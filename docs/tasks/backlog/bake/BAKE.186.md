@@ -1,7 +1,7 @@
 ---
 id: "BAKE.186"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
 landed: "411fc4c6ff85 2026-12-25"
 landed_work: "e85c5c84b823"
 review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-24", "sha": "411fc4c6ff85", "verdict": "land", "check": ["far_open_water_smoke", "test_atlas_wood_cue.py", "test_far_roads.py"], "remaining": "Lands with its bake (8g, 8f, 9 to 12), never with --defer-bake; pictures of Bree and the towns far out", "source": "storage/topics/bree-finish/1223/bake-186-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "landed": "411fc4c6ff85 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Lands with its bake (8g, 8f, 9 to 12), never with --defer-bake; pictures of Bree and the towns far out \u00b7 planned: scenario \u00b7 Secondary roads are whole lines and marsh water reads as marsh while rivers, lakes and sea stay blue, on every far level"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # BAKE.186 — Atlas look: secondary roads break into dots, and shallow marsh is counted as open water: the baked far levels need whole roads and an open-water share
@@ -78,3 +78,9 @@ From FEAT.626, for a later bake. (1) Secondary map roads are drawn 1 pixel wide 
 ## Note 2026-12-24
 
 Sent to the Bake session at e85c5c84b8 for the bake after the coming one. Gate reds: warm_kinds_smoke (main's stale list) and test_bake_manifest CodeKey (FIX.1612, clock).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

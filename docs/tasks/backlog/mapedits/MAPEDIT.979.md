@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.979"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "8303e8ecb5f44ec2f69ed3b39498ed2f"
 requested_at: "2026-11-17T22:24:00Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.979 — north is not blocked
@@ -120,3 +122,9 @@ This ticket waits for FIX.375 (sides without an exit look open), not for FIX.135
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. 14517 N: 100% closed at 1.7, no gap (was 81% at 1.0, two gaps of 3.0); rocks Owed: a picture after the next bake (FIX.375 (confirm m979:14517:side:north)).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

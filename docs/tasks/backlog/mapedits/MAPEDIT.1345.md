@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1345"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "f3ea1614ade3ca27015b2a23ea9f1ad5"
 requested_at: "2026-12-01T22:32:32Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1345 — platform has to be higher, like twice
@@ -129,3 +131,9 @@ The cause is not a placement on the map. It is filed as FIX.1354 (A room stacked
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. 14631 36.69 over 14702 32.09 = 4.6 (was 1.34), FIX.1354 in bake. Guard: bake/tools/verify.py storey_seats Owed: a picture after the next bake (look: tree:14631:orbit:165:0.36:30).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

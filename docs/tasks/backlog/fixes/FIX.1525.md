@@ -1,7 +1,7 @@
 ---
 id: "FIX.1525"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "elven_lids_map_smoke; after the export test_house_drawers_ratchet"
 requests: ["FEAT.692"]
 implementers: ["House kit", "f75f28e2-2317-46df-9c3d-43c53271f2f3"]
 landed: "680ce4f1d783 2026-12-23"
-stage: "live"
-stage_note: "Missing to close: an independent review; through FEAT.692: camera unclear: the text of FEAT.692 names FEAT.690, FEAT.691, MAPEDIT.1453, FIX.793; say whose request it is with task_index.py set FEAT.692 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1525 — A known elven house shows by its missing eave that an unknown room stands beside it
@@ -68,3 +68,9 @@ Tip now 3645d011e8: House kit's points on FIX.1524 and the joins in one commit o
 ## Note 2026-12-22
 
 Last review's points mended on fix/named-openings-1532-1222 @ 680ce4f1d7. Nothing run. Then the export and the tests.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

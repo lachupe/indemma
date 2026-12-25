@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1230"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,8 @@ request_id: "846b6a6412a57e477e8cdc15ce8f33d7"
 requested_at: "2026-11-25T23:49:32Z"
 landed: "65489570f3c4 2026-12-22"
 asked_user: "2026-12-24 65489570f3c4 ac410b7d7d905236 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1230 — the house here is not proper thing, this are ruins. add some rubble and ruined walls or something li
@@ -100,3 +101,9 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 - Existing models checked: assets.py find ruin house: houses_ruined_stone_cottage (a roofless fieldstone cottage, walls broken), p1_house_ruined, mapedit_models_ruined_village_street; ruin-wall-mannish kit installed 2026-11-19 (unplaced); prop:rubble-heap-dressed installed
 - Verdict: READY/FIT: no new model. Place the roofless ruined stone cottage plus rubble instead of the whole house; the down way is another track (FIX.797 hand row).
 - Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1394"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session"
 landed: "da75c39d2bd2 2026-12-24"
 landed_work: "aa7dcdc0a350"
 review: {"reviewer": "wave 2b reviewer (read-only agent, wrote none of the code)", "model": "Opus 5.6", "day": "2026-12-24", "sha": "aa7dcdc0a350", "verdict": "land", "check": ["test_side_strewn.py"], "remaining": "Picture of 15161 south after the bake. First review held at da75c39d2b; its four faults are met.", "source": "<storage>/mapedit-batch/1223/reports/review-relook-1224.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "da75c39d2bd2 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Picture of 15161 south after the bake. First review held at da75c39d2b; its four faults are met."
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1394 — Boulders named on a slope stop at the room's edge and do not lie on the land beyond
@@ -90,3 +90,9 @@ Capture rooms: 15161, 106332
 - remaining: Picture of 15161 south after the bake. First review held at da75c39d2b; its four faults are met.
 - source: <storage>/mapedit-batch/1223/reports/review-relook-1224.md
 - recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.798"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -11,6 +11,8 @@ topic_plan: "self"
 fast_check: "Run tests/test_cover_stage.py and active_area_smoke for tree readings and placement"
 deep_check: "Verify the package bake at forest, sparse and mountain sites and check paths, heights and ground cover"
 implementers: ["01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "01a292c6-c934-7aa3-b948-b9415db90fe7", "Caves"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.798 — Land and growth follow the room's words: every read land word is an ask the bake meets or lists (root cause 2026-12-02)
@@ -511,3 +513,9 @@ Capture lines: `m959:111644:side:north`, `rim:6057:orbit:0:0.7:60`
 ## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
 
 NOT-FIXED fix: partial (f2aef37242, 3695962465); check: test_landform_field etc (not read) why: record: 403 of 668 summit floors met, 7776-7778 walk gradients follow-up, MAPEDIT.959 rock peak before 111644's north exit still in the data ("Do not close without it"). No `landed:`; request links unclear. not checked: growth half.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

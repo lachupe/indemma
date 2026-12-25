@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1324"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,7 +13,8 @@ landed: "fc4958d1341c 2026-12-24"
 landed_work: "fc4958d1341c"
 review: {"reviewer": "wave 2b reviewer (read-only agent, wrote none of the code)", "model": "Opus 5.6", "day": "2026-12-24", "sha": "b9a8766d3c", "verdict": "land", "check": ["test_side_small.py"], "remaining": "Its one finding, four doubled sides (106628 E, 111354 W, 115363 E, 14674 E), is met in fc4958d134, read by the lead; no other side changes against b9a8766d3c. Pictures after the bake.", "source": "<storage>/mapedit-batch/1223/reports/review-wave2b.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "fc4958d1341c 2026-12-24"}
 asked_user: "2026-12-24 fc4958d1341c 80739843ab22c33c the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1324 — Still no walls covering space left and right from this entrance into the cave
@@ -151,3 +152,9 @@ Looked into today; it waits on FIX.793, House kit: the knob beside a mouth.
 - remaining: Its one finding, four doubled sides (106628 E, 111354 W, 115363 E, 14674 E), is met in fc4958d134, read by the lead; no other side changes against b9a8766d3c. Pictures after the bake.
 - source: <storage>/mapedit-batch/1223/reports/review-wave2b.md
 - recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

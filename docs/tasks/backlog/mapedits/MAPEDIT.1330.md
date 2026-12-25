@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1330"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "c521d06ecc502a2793e307ff2dcad891"
 requested_at: "2026-12-01T20:53:24Z"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1330 — this room must ne higher and actually above previous, its a tower
@@ -152,3 +154,9 @@ The user, 2026-12-23, asked roof or open top at Atop the Tower 11450: "1 keep th
 ## Outcome 2026-12-24: met
 
 On main since package nb1233 (b0bf5cc589, 2026-12-24). Commit 9dbcddf7d1, the tower top's walls; the roof stays as the user said. Waits for a picture.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

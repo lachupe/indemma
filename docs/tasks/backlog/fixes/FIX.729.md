@@ -1,12 +1,14 @@
 ---
 id: "FIX.729"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.729 — 118889: its side passage sits behind a rock overhang since the s1129q shell changes (B1/B2/FIX.655)
@@ -85,3 +87,9 @@ Left to close: one independent review of what landed (rooms.py walking_path(), w
 ## Sweep 2026-12-24
 
 Fixed on main: the pictures of 2026-12-24 passed, and an independent reading of walking_path() and way_leg() in bake/cave_shell/rooms.py found no defect (tests.test_cave_shell, 80 tests OK). <storage>/topics/bugfixing-1223/sweep-oldest-50.md
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

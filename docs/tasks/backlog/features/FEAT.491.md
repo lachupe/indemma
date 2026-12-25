@@ -1,15 +1,14 @@
 ---
 id: "FEAT.491"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "0deee6a01d58 2026-12-19"
-stage: "shots"
-branch: "feat/526-491-info-window-1219@0deee6a01d"
-stage_note: "landed 2026-12-19; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.491 — Transcript settings: show boards, show stat, show descriptions (off where the client shows them elsewhere)
@@ -53,3 +52,9 @@ menu entry `view.transcript_boards`. The stat box is FEAT.679.
 Validation: see the branch's hand-over (info_window_smoke, menu_smoke, log_settings_smoke on the test machine)
 Next action: land with FEAT.526
 Blockers / unverified: a player's earlier user-file choice of descriptions is not carried into the profile
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

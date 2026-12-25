@@ -1,7 +1,7 @@
 ---
 id: "FIX.1311"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "back-of-head render in the body check"
 deep_check: "animation lab captures on the test machine"
 implementers: ["Tripo player model regeneration", "bbcfe8b8-ab60-40a9-9f3a-90e70c5e5d35"]
 landed: "09ce18823420 2026-12-20"
-stage: "live"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1311"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1311 — Player bodies show a second face on the back of the head: side views went into Tripo's left and right slots swapped
@@ -55,3 +55,9 @@ Blockers / unverified: the 23 Tripo rebuilds running
 ## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
 
 NEEDS-TEST fix: d621974843, 09ce188234; check: none why: assets remade and the slot rule written into the body skills; no test on main looks at it. Write: a check that renders/records the back-of-head result for every installed remade body (test_player_bodies: each body in body-plan.json has a passed back-of-head entry). Or the user's word. not checked: the back-of-head renders.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

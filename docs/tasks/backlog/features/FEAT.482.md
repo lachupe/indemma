@@ -1,14 +1,14 @@
 ---
 id: "FEAT.482"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "gameplay/group"
 renamed_from: []
 owner: "unassigned"
 landed: "4a88bf687272 2026-12-20"
-stage: "live"
-stage_note: "Landed 9f36876955, 13 Godot smokes and 7 Python modules passed. A real-group session needs to exercise the follow button and member menu actions."
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.482 — Group management: a group button on a player who starts following, and remove, leave, disband and transfer leadership
@@ -125,3 +125,9 @@ Blockers / unverified: the look in play; MUME's exact answers to remove, leave a
 ## Audit 2026-12-20
 
 Moved from stale `baking` (`nobake1219zi`, no package running) to `gate`.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

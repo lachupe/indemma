@@ -1,16 +1,15 @@
 ---
 id: "FIX.928"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-branch: "main"
-stage_note: "checked 2026-12-19: main has no door at 6919 west; the picture showed 116313 west's true door; shoot from 116313"
 landed: "926ecf006f8a 2026-12-19"
 requests: ["MAPEDIT.1362"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.928 — A door needs both faces (or a one-way's one face): a door flagged on one face of a two-way passage is no door (6919 west; 56 sides)
@@ -115,3 +114,9 @@ the user's report this ticket answers (west of 6919 has no door) (requests MAPED
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): the check says the rule holds on main and nothing needed to change, and the pictures agree: 116313-side-west shows the secret rock door (labelled '◇ rock') on 116313 west toward 6921, a true two-faced door, not on 6919 west; no picture shows 6919's west opening at eye height or 116313's east side toward 6919, and the room did not change in the landing so a pass is refused.
 Missing view: room 116313, east side at eye height facing 6919 (open, no door), and room 6919's west opening at eye height, in light
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

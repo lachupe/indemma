@@ -1,7 +1,7 @@
 ---
 id: "FIX.1418"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "a8027fccbe12 2026-12-23"
 landed_work: "4fc79a2a1eaa"
 review: {"reviewer": "a169527f", "model": "Claude Opus 5.5", "day": "2026-12-22", "sha": "218fdf9e26", "verdict": "land", "check": ["test_release_packer.py", "test_shader_materials.py"], "remaining": "ticket-1 and ticket-3 are proven only after the package's export, by the coordinator: the audit's unpack_spirv.py and match.py on the pck, and a first start with --verbose on Forward+ and Mobile with no cache miss of ours; at the merge rerun tools/shader_materials.py (FEAT.723 removed sky_volumetric) and facts.py table --write", "source": "<storage>/topics/shaders-1221/1418-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "landed": "a8027fccbe12 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: ticket-1 and ticket-3 are proven only after the package's export, by the coordinator: the audit's unpack_spirv.py and match.py on the pck, and a first start with --verbose on Forward+ and Mobile with no cache miss of ours; at the merge rerun tools/shader_materials.py (FEAT.723 removed sky_volumetric) and facts.py table --write; a review of what landed (3 commit(s) with changes after the judged 218fdf9e26) \u00b7 planned: scenario \u00b7 see the ticket's acceptance"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1418 — Release 0.3.0 bakes none of our floors, palette or house walls and about 305 copies of the standard material; the release check must fail on a drawn shader missing from the bake
@@ -84,3 +84,9 @@ Round 1 @ 487a3a090b: (a) data/render/shader_materials + tools/shader_materials.
 - remaining: ticket-1 and ticket-3 are proven only after the package's export, by the coordinator: the audit's unpack_spirv.py and match.py on the pck, and a first start with --verbose on Forward+ and Mobile with no cache miss of ours; at the merge rerun tools/shader_materials.py (FEAT.723 removed sky_volumetric) and facts.py table --write
 - source: <storage>/topics/shaders-1221/1418-review-r2.md
 - recorded_by: 6046e22c-8cfd-419c-b4c0-1a2dccc455f2
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

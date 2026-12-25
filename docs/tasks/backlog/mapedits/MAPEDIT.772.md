@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.772"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "65c2a302a9992a79481d4a787c77c92b"
 requested_at: "2026-11-14T18:49:11Z"
 implementers: ["4b0ba05b-a3a2-46b7-b932-d955ed75fcac", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-772"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.772 — the up / down ledge here is however completelly broken. Part of it is in the upper room, part lies i
@@ -99,3 +101,9 @@ Cause (read in the baked records and reproduced on the baked land, not seen in a
 ## Outcome 2026-12-24: met
 
 On main since package nb1233 (b0bf5cc589, 2026-12-24). Commit 33a6618a9b, the climb stands at the fall. Waits for a picture.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

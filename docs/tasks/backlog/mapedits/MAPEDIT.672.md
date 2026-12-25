@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.672"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "766a9607297fdf753cb298bc333a21df"
 requested_at: "2026-11-13T21:06:06Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.672 — this should be ruins of a citadel.
@@ -109,3 +111,9 @@ The user, 2026-11-17: "still, no ruins? Citadel?"
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. layout_hand 4574 hand prop citadel_ruins (the fort model, 7.9 m), added after the complaint; way down is space:cellar-of-a-citadel. tests/test_specs_apply.py (hand line only) Owed: a picture after the next bake (picture mapedit672:4574:orbit:225:0.5:22).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

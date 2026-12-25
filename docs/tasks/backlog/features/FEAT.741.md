@@ -1,7 +1,7 @@
 ---
 id: "FEAT.741"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "tests/test_status_board.py"
 deep_check: "tests/test_status_board.py, test_status_page.py, test_godot_slot.py, test_status_store.py"
 landed: "7d5f770d5944 2026-12-24"
 review: {"reviewer": "claude-reviewer-741b", "model": "claude-opus-5-5", "day": "2026-12-23", "sha": "abf6bdeecae9", "verdict": "land", "check": ["test_status_run_records.py", "test_godot_slot.py"], "remaining": "the rented machine's storage/rented/remote.sh writes no run records; the ssh-reported card is not yet shown live", "source": "<storage>/review-741-1223/findings.md", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "landed": "7d5f770d5944 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the rented machine's storage/rented/remote.sh writes no run records; the ssh-reported card is not yet shown live; a review of what landed (7 commit(s) with changes after the judged abf6bdeecae9); the builder's name, to know the review is independent (ticket_review.py attribute FEAT.741 --session=NAME)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.741 — Status board: each machine's script reports its slots and what runs in them right now
@@ -68,3 +68,9 @@ Request, the user 2026-12-23: "Status tool does not show properly, what exactly 
 - remaining: the rented machine's storage/rented/remote.sh writes no run records; the ssh-reported card is not yet shown live
 - source: <storage>/review-741-1223/findings.md
 - recorded_by: 927ad807-151c-5fc8-8bcf-b5815dc2ebac
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

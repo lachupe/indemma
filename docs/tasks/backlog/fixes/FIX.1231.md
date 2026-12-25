@@ -1,7 +1,7 @@
 ---
 id: "FIX.1231"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "tests/murals_smoke.gd tests/test_lab_town.py"
 deep_check: "tools/quick_gate.sh --landing + post-bake visual check of mural rooms"
 implementers: ["01a29441-bbf4-7c72-bbb1-c6cbe8893473", "174c063e-383c-400e-b8fe-65f24f85a6a7", "463dedd3-6e37-4dea-8700-09130f7a0ea1", "Laptop performance and shader tracks"]
 landed: "8f304ccc3c69 2026-12-23"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Wall murals hang one real picture per wall bay at proper aspect ratio without tiling or covering doors/windows"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1231 — Wall art repeats one picture along a whole wall, and small art is one metre
@@ -81,3 +81,9 @@ Decision of the user, kept here because the branch that carried it is replaced: 
 ## Pictures judged 2026-12-23 (House kit)
 
 13353 hangs one square picture in the middle of a wall about five times as wide, though the words say 'Large murals cover the north and south walls' (<storage>/topics/feat-633/review-43/claude-1221/pictures-bake2/second/hall-long-n.png). One picture a wall is the rule in force, but a whole_wall fresco on a long wall wants a wide picture or two or three different ones side by side; see that before this closes.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

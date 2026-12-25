@@ -1,7 +1,7 @@
 ---
 id: "FIX.1590"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,9 +14,9 @@ deep_check: "off-screen pictures of 37879 north, 1496 north and other kits on th
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 landed: "45ceeea9b8dd 2026-12-24"
 landed_work: "45ceeea9b8dd"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 track: "House kit track"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1590 — A stair up or down in a built opening is narrower than the opening: black gaps left and right of it (Moria 37879 north)
@@ -79,3 +79,9 @@ Parked (status unchanged, in verification). On main; m37879-side-north.png shows
 ## Closing review 2026-12-25
 
 Held. The rising flight at 37879 north is shown, jamb to jamb in kit stone with rails. Missing: the down flight in a built room. 119969 south is a natural-rock room; its flight is the old plank passage (far_ways.gd build_passage), so it does not prove the built flight. Cheapest proof: eyes and side view at the lower end of the 37597 west stair (partner 37598, east side), if that room is built, or a recorded far_ways_smoke run on main.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

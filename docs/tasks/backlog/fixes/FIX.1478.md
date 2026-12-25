@@ -1,7 +1,7 @@
 ---
 id: "FIX.1478"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "pinA and pinA2: one list twice on one commit, every view max 0 or a
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "Shaders track"]
 landed: "896efd0f5a8c 2026-12-23"
 landed_work: "81210ec176a1"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: measurement \u00b7 two captures of one list on one commit with @hide figure,particles,boats (FIX.1474 and FIX.1475 applied): every view max 0 or a scattered 1 step (tools/capture_diff.py --threshold=0)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1478 — Captures with the player's figure or particles in view differ between runs: the figure fidgets on the wall clock and its loops start at a load-dependent frame; particles have no fixed seed
@@ -73,3 +73,9 @@ Blockers / unverified: whether any of the 34 views shows particles or a flickeri
 ## Note 2026-12-22
 
 2026-12-22 23:45 coordinator: NOT on main. Merged into package h, then reverted out before it landed as efd2add370: capture_console_smoke '#discovery keeps the view and every character setting' red alone; first-parent bisect: first bad = merge of FIX.1474 (e95d44c037); 1478/1484/1493 build on it. The 'landed' line comes from old trailers and is wrong. Needs a new PLEASE LAND with new commits (Shader told).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

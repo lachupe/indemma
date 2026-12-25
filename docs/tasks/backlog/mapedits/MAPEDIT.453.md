@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.453"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "beecaadc1e5f201f8d54344b437e34ee"
 requested_at: "2026-11-01T11:58:05Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.453 — Well, more then one thing - this room states state the water in this rooms "lies undisturbed by the 
@@ -96,3 +98,9 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/older-448-480 gone (2026-12
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. side_pieces east of 16462/16463/16464: 6/5/4 trees plus thickets at z 66+, no tree prop in the rooms. guard: none Owed: a picture after the next bake (close on picture m453:16463:eyes:90).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

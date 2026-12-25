@@ -1,7 +1,7 @@
 ---
 id: "FIX.1502"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,7 +12,8 @@ fast_check: "far_levels_smoke"
 deep_check: "cover_plan_smoke"
 implementers: ["Cover bias", "Vegetation"]
 landed: "b93a4a6085cf 2026-12-23"
-stage: "live"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1502 — Bushes of the ground cover are drawn in their coarsest shape even close up, on every graphics setting
@@ -136,3 +137,9 @@ The landing 4b3e58667068 names it in a `Fixes:` trailer, but its rooms (21662 72
 ## Note 2026-12-23
 
 The section 'Verification 2026-12-23: failed' is void: the automatic room check counted unchanged rooms of a landing that baked nothing (FIX.1571, repaired). The change is on main since b93a4a6085cf. The independent review of 2026-12-22 stands as written above. Still open: the look and the frame rate in play.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

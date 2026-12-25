@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1098"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "addb8bce7a4b98aa44a6ffbf5ed7b2ee"
 requested_at: "2026-11-19T23:39:03Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1098 — elven bed is like 0.5m long
@@ -99,3 +101,9 @@ Linked 2026-11-21 (coordinator): furniture off size (elven bed 0.5 m): the class
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. room culture mannish, bed rule gives 2.0 m; drawn size not in data Owed: a picture after the next bake (MAPEDIT_1098:110721:orbit:30:0.6:12).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

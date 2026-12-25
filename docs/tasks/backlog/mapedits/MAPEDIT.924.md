@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.924"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "e0c8fcb72d6d42372c5156fcb7e532bb"
 requested_at: "2026-11-17T14:23:49Z"
 implementers: ["75445278-6c3c-41e9-bb69-b3ba2dc3a467", "mapedit-924"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.924 — when going down in this room, the char goes into the lower room, but from its SOUTHERN exit leading 
@@ -159,3 +161,9 @@ ALREADY MET on main @ 240a21927b, no code change. Cause of the complaint: the bo
 ## Status 2026-12-23
 
 Worked on today, see the outcome noted above. Owed: a picture after the next bake.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

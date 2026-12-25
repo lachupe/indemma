@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1467"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,8 +16,9 @@ landed: "94919b793685 2026-12-20"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "remaining": "whether it reads as a fortress is the user's call", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "94919b793685 2026-12-20", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 asked_user: "2026-12-24 94919b793685 76c4e92d5bcdbf84 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
 track: "House kit track"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1467 — East has to be a full room tower, with a normal entrance. This is our MORIA WEST GATE entrance. How 
@@ -162,3 +163,9 @@ The user, 2026-12-24: all Moria tickets belong to the House kit session.
 ## Parked 2026-12-24
 
 Parked (status unchanged: waiting on the user). The plan holds this is not a Moria ticket: the tower at 9096 is the entrance of a flooded escape tunnel, not of Moria; the words probably mean the look of the entrance. Give it back to Mapedits; fortress matters are FIX.1364's. Head ticket: FEAT.451 (hand-over for a fresh agent; plan and readings in the knowledge repo, readings/moria-hall-or-cavern-2026-12-24/plan/).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

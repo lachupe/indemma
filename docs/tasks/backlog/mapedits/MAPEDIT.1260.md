@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1260"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "82f51062428b39d06825566ceb6afed8"
 requested_at: "2026-11-28T00:26:14Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1260 — the arrow down disappeared below the rock, most of the time, because the exit from D did not reach o
@@ -156,3 +158,9 @@ Looked into today; it waits on FIX.1381 (a pit always in the corner).
 ## Outcome 2026-12-24: met
 
 Not reproducible on main: the arrow in 118893 is seen from all 24 turns (FIX.1381). Needs a picture: 118893 down.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

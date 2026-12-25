@@ -1,7 +1,7 @@
 ---
 id: "BAKE.138"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: ["FIX.1003"]
@@ -12,9 +12,8 @@ fast_check: "the tests named in this record"
 deep_check: "one bake or live check named in this record"
 implementers: ["01ab0d71-576f-5153-9bbd-647eddb114b5"]
 landed: "20c47b71bee3 2026-12-16"
-stage: "live"
-branch: "fix/1003-task-store-1216"
-stage_note: "Coordinator \u00b7 scenario \u00b7 The branch's own tests and proof named in this record pass on current main"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # BAKE.138 — The bake's task cache is keyed by the checkout folder: every new worktree rebuilds the cave shell
@@ -78,3 +77,9 @@ TaskStorePortableTest. Left: the coordinator's bake in a second worktree reads b
 ## Left open by the review 2026-12-22
 
 The unit tests are right. Missing: acceptance 1, one step7k.log from a second worktree that says the cave shell's tasks were read back; all kept bake logs come from one worktree. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

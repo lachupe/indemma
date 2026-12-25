@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1447"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "c9555d01c7f862d25e6504e084bfc2e2"
 requested_at: "2026-12-12T02:18:17Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1447 — the icon also should be bigger. the whole tower with the dome is like 2x my height
@@ -127,3 +129,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. portal size 1x1 (16 m); East_Priest_Temple is 0.96x0.59x0.88 natural, so about 10 m tall if filled; not proven how it is fitted Owed: a picture after the next bake (look: temple:103154:side:east with the player in view).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

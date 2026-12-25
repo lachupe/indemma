@@ -1,12 +1,14 @@
 ---
 id: "PERF.208"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.208 — The words and held sizes are worked out again in every settled frame (explorer.dial)
@@ -43,3 +45,9 @@ Built on perf/208-dial-dirty-1223 @ 9276a8129a (pushed, not handed over): words 
 ## Note 2026-12-23
 
 Landed: 9276a8129a is on main through the merge 40d1367f30 (2026-12-23 18:32). Still open: the ms saved in a drawn run, whether the skip really happens in play, and mounted riders. To be measured together with PERF.212.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

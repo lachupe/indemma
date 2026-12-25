@@ -1,7 +1,7 @@
 ---
 id: "FIX.379"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "map"
 renamed_from: []
@@ -10,8 +10,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfi
 landed: "22cdb4efee38 2026-12-25"
 landed_work: "47237ae19ac8"
 review: {"reviewer": "fresh reviewer of the dam", "model": "opus", "day": "2026-12-24", "sha": "22cdb4efee38", "verdict": "land", "check": ["test_water_held_updown.py"], "source": "<storage>/topics/bugfixing-1223/review-379.md, three rounds", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "22cdb4efee38 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (8 commit(s) with changes after the judged 22cdb4efee38)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.379 — Dam on the Greyflood: up/down and west both lead to water, bridge-and-below heights wrong (MAPEDIT.405)
@@ -95,3 +95,9 @@ Review 2026-12-24 at 547ed00c8e: hold. Rework running: 11275 would stand above 1
 ## Note 2026-12-24
 
 Ready for the bake after 2026-12-24's: fix/379-dam-water-step-b-1224 @ 22cdb4efee38d63727692a60dfc939c02f960706, review LAND. Meadow 11409 raised by hand to 0.9 (HS.1087), decided by the Bugfixing session from the user's "This room and western are on one height". The older named check "no water reason in unmet" is replaced by the acceptance of today. Merge: keep both sides in data/overlays/heights_hand.json. What the bake must show and the pictures to take: end of storage/topics/bugfixing-1223/review-379.md. The user has not seen it yet.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

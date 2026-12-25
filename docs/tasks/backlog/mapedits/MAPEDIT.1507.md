@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1507"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,8 +16,8 @@ track: "House kit track"
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "98eadd96-ad25-5797-8023-ee0843e66119", "House Kit", "House kit", "Tickets Verification", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "75eaca60e239 2026-12-25"
 landed_work: "7b89bb9e8399"
-stage: "shots"
-stage_note: "landed 2026-12-25: its rooms changed in the package of FEAT.633 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1507 — The worst city gate ever, i guess
@@ -186,3 +186,9 @@ Branch mapedit/refix-c-1224 @0bc5fe5862. Gate door: the gatehouse's oak leaves, 
 ## Note 2026-12-24
 
 The user to the verification session, 2026-12-24, on the road question: "Also House kit, tharbad is under construction". House kit decides. Work so far, unrun: mapedit/refix-c-1224 @ 0bc5fe5862 (great gate in the arch; same branch holds the MAPEDIT.1291 arrow) and mapedit/1507-road-1224 @ 4aac8f0a53 (road out across the frame land, a general rule that shows at 36 ways out).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

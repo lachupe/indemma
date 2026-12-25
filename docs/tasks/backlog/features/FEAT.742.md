@@ -1,7 +1,7 @@
 ---
 id: "FEAT.742"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "tests/test_status_page.py, test_status_board.py, test_status_accept
 implementers: ["c330392c-783d-5c80-969b-fa34620089c6"]
 landed: "47319cc89990 2026-12-24"
 landed_work: "47319cc89990"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.742 — Status board: only machines, queues, landings, tracks, tickets, decisions and sessions; provider and limit info goes
@@ -71,3 +71,9 @@ session as well". Words: storage/status-page-742/users-words-orga.md. Where they
 (provider and session limits stay gone). Queue layout: "Keep bake queue separate from the normal queue. normal and bake queues next to each
 other. Bake split in two parts - waiting and next bake. Then machines with what is running where. And then landed list." Then: "On the overview
 page, pull the tickets states above". Open: what "Proposals as well" asks for (asked 2026-12-23); "needs my input" among blockers is a text rule.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.485"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,8 @@ request_id: "6dfce02987854e5509819fed292fd4fd"
 requested_at: "2026-11-07T17:21:00Z"
 landed: "73933b27c102 2026-12-23"
 asked_user: "2026-12-24 73933b27c102 c1a71bc34ebb88b6 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.485 — actually this whole room may be replaced by the model we use for the gateway. I mean, make it bigger
@@ -100,3 +101,9 @@ Asked "Tharbad's north gate: the big gate tower as the whole room?", with a sket
 tower at two thirds, the south gate's gatehouse), the user answered: "Yes, big tower". So `Tharbad_Gate_Tower` stands as room
 11543 at its own size, unscaled, centred on the gate line, see-through while the character stands in it, with a timber gate in
 its passage. It was missing because the ring's rule named 11215, the room outside, and the gate's row is 11543.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

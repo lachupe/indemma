@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.260"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "6a7729a0b3d182d5df806cdc59f0e457"
 requested_at: "2026-10-31T23:09:14Z"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.260 — the ship looks amazing, but this square water piece and esp. the land around is strange.
@@ -93,3 +95,9 @@ The cause is not a placement on the map. It is filed as FIX.1376 (The sea bed ov
 ## Outcome 2026-12-24: met
 
 Its cause was FIX.1376, whose fix is on main (package nb1233 or before, checked 2026-12-24). Waits for a picture of this place.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

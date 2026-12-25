@@ -1,7 +1,7 @@
 ---
 id: "FEAT.634"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "presentation/graphics"
 renamed_from: []
@@ -13,7 +13,8 @@ deep_check: "Bree at walking and playing distance, square, rain, zoom and GPU te
 implementers: ["01a27933-e09a-7701-89c7-569e1def750d"]
 landed: "a280824d171e 2026-12-16"
 visual_proof: {"landed": "a280824d171e 2026-12-16", "pictures": ["<keep>/finds/after-pictures/FEAT.634/f7dc49d1248a198904600bd7de3c76cd4f19d011f10c92c2ff324667caafeb15-2026-12-19-117089-play-north.png", "<keep>/finds/after-pictures/FEAT.634/4afd803239bc8af8616911f59f84b5024cbf21c34c46a190c11e216a18b67c6f-2026-12-19-117089-play-south.png", "<keep>/finds/after-pictures/FEAT.634/7ba72557c799bf8f00abcfb2ae3b4e7901827e38e274b98e3d41c2ad9fe13cf8-2026-12-19-117089-overview.png", "<keep>/finds/after-pictures/FEAT.634/cb7a71972f5c183619b1fed4518e1a2d309821b511359eee9237ff1f18b6ce71-2026-12-19-117089-close.png", "<keep>/finds/after-pictures/FEAT.634/7c21ec7eb964f07e9278e92fe8c463b32ae6df046311dc35e550d48c7715c878-2026-12-19-117078-play-north.png", "<keep>/finds/after-pictures/FEAT.634/44d42d870c35239b799a735743db044d14eb7a4db30f505caf930cd8d29a0709-2026-12-19-117078-play-south.png", "<keep>/finds/after-pictures/FEAT.634/063b567c9b67faea7c9d007117043b46bffda100357388c8db4f24ef149f308d-2026-12-19-117078-overview.png", "<keep>/finds/after-pictures/FEAT.634/0339749e778a0ce4aa324ece5aac8f659055f97de1168c60f2c93093204ffdf3-2026-12-19-117078-close.png"], "scope": "022f3d76159a4cb58968b91fd290fb90e1859e20c1d263217f1e3b823f049701", "condition": "Street flags look smaller against the same person and buildings, with distinct joints and relief.", "head": "4f5aab19aeafeeb2743d05c18a6aaffc008c9e26", "reason": "yes: in Bree 117089 (117089-close) and 117078 (117078-close) the street flags are small against the figure (about four flags to its height) and the lamp posts, with clear joints and some relief; the overviews show the same fine paving against the houses"}
-stage: "live"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.634 — Scale town paving to people and buildings
@@ -105,3 +106,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 ## Independent review
 
 Reviewer: session 01a27bd1-c990-7730-b2b5-88691f389d0b, 2026-12-15. Judged SHA: a280824d17. That is the landed commit. Verdict: PASS before the bake; shimmer in motion, room-to-land travel and a low-end run stay open. Original: status board, message 680d767e58d3, from the reviewer.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

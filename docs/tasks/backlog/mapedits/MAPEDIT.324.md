@@ -1,11 +1,13 @@
 ---
 id: "MAPEDIT.324"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.324 — Chieftain's lodge (13764): an instance, not a miniature; bridge over a stream; earth drips into the rooms
@@ -73,3 +75,9 @@ Pictures:
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. space:a-space-in-dunland-1 is display instance, rooms at full 1x1, front 13696 west; inner rules miniature turned down after the rejection (FIX.593). tests/local_spaces_smoke.gd. Bridge stream seen by the 12-01 verifier, not re-checked. Owed: a picture after the next bake (picture 13764 from inside).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

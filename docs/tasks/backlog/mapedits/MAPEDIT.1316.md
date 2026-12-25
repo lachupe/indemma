@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1316"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,8 +10,8 @@ request_id: "0f2b0c9024f1bdb4de68794ec61c77bd"
 requested_at: "2026-11-29T11:40:02Z"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "MAPEDIT.1316 session", "Mapedit workers session", "Mapedits", "dca08138-426f-4641-b46f-a10c7f579837"]
 landed: "3bf1707416f3 2026-12-24"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1316 — something, unseen mobs, need an extra model
@@ -128,3 +128,9 @@ On the pictures of the grey beast (beside a farmer, with a rider, in a dark cave
 - remaining: A dead beast sinks into the floor; a body hand-picked for a revealed Something applies to every Something
 - source: storage/mapedit-batch/1223/reports/review-1316.md
 - recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

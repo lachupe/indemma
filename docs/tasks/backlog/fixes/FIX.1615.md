@@ -1,7 +1,7 @@
 ---
 id: "FIX.1615"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session"
 landed: "5fe096406b2e 2026-12-24"
 landed_work: "6b324ee12228"
 review: {"reviewer": "wave 2b reviewer (read-only agent, wrote none of the code)", "model": "Opus 5.6", "day": "2026-12-24", "sha": "3c430cb817a3", "verdict": "land", "check": ["test_no_arch_front.py"], "remaining": "Pictures of 5426 W, 5427 E and 117006 S after the bake. 117006 S is a high palisade with gate posts but no gate leaf (MUME has no door there): open point before the ticket closes. First review held; its other faults are met.", "source": "<storage>/mapedit-batch/1223/reports/review-relook-1224.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "5fe096406b2e 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Pictures of 5426 W, 5427 E and 117006 S after the bake. 117006 S is a high palisade with gate posts but no gate leaf (MUME has no door there): open point before the ticket closes. First review held; its other faults are met.; a review of what landed (2 commit(s) with changes after the judged 3c430cb817a3)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1615 — Four places' way in stands a lone arch model in the open
@@ -56,3 +56,9 @@ Capture rooms: 117802, 18265, 117006, 116934
 - remaining: Pictures of 5426 W, 5427 E and 117006 S after the bake. 117006 S is a high palisade with gate posts but no gate leaf (MUME has no door there): open point before the ticket closes. First review held; its other faults are met.
 - source: <storage>/mapedit-batch/1223/reports/review-relook-1224.md
 - recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

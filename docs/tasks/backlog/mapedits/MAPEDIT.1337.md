@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1337"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,7 +12,8 @@ implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
 asked_user: "2026-12-24 65489570f3c4 a4e1ed959602998e the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1337 — move this room a bit to the north. Like leave 0.5 in this room and 0.5 on the northern
@@ -133,3 +134,9 @@ SPEC READY (branch mapedit/1221-crack-valley). tools/place_by_hand/mapedit_20261
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): stills cannot show this without the room grid: a half-cell move north is not visible in any picture; 8553-player, 8553-close and 8553-overview show the pool and its north shore but no cell lines, and there is no before picture to compare
 Missing view: room 8553 top-down with the room grid shown (as in the map editor), the north side: the room straddling its old cell and the cell north of it, half in each
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

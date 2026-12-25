@@ -1,7 +1,7 @@
 ---
 id: "FEAT.453"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "caves"
 renamed_from: []
@@ -11,6 +11,8 @@ topic_plan: "self"
 fast_check: "Run tests/test_cave_shell.py for formation choice, clearance and excluded cave forms"
 deep_check: "Check the baked mixed hollow and named ceiling and floor formations from the walking line"
 implementers: ["01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "Caves"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.453 — Cave and tunnel surfaces from the game's words: mixed surfaces in one hollow, earth and burrows, granite, marble, basalt and the rest
@@ -234,3 +236,9 @@ Formations, mushrooms and roots landed with win2200 on main 3695962465. Awaiting
 ## Rescued 2026-12-22 (Orga)
 
 Rescued from branch records/unfinished-tickets-1218 @ fea275eb60 (2026-12-18, hand-over of the closed topic "Finish the unfinished topics"). Its next action was step 5 (the rocks step 4 missed) and then the roof cap from the review. Checked against main 9bb3d5e71c: both are done. Step 5 landed in d00fcdb9de; the roof stays under a built room since e217ba0a04 (headroom() in bake/cave_shell/mesh.py). Still true: nobody has looked at pictures of the step 4 and 5 rock rooms. The hand-over names 119886, 9260, 115690, 115686, 109703 and the slate rooms; they belong in the picture list beside the step 4 rooms. Not checked: the smaller findings 7-10 of <storage>/reviews/claude/feat-453-step4-rocks.md, for example the water lines cut in the wall (8) and obsidian drawn as a rough rock (10).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

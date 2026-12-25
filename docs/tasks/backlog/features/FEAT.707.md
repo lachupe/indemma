@@ -1,7 +1,7 @@
 ---
 id: "FEAT.707"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -15,8 +15,8 @@ landed: "7ac2d86d2d69 2026-12-22"
 landed_work: "5f11c2decacd"
 implementers: ["MUME Testing", "Play server", "f7d77709-2335-5778-a06a-3cdd0d7d5def"]
 review: {"reviewer": "indemma-reviewer, fresh subagent of 2026-12-22", "model": "claude-sonnet-5-6", "day": "2026-12-22", "sha": "5f11c2deca", "verdict": "land", "check": ["test_play_server.py", "test_status_play.py"], "remaining": "on the real MUME: the look-only refusal and one login with the player attending in their own terminal (put off by the player)", "source": "report to session 930ca363 of 2026-12-22 on 5f11c2deca; earlier looks in <storage>/play-server/review/findings.md", "landed": "7ac2d86d2d69 2026-12-22", "topic": {}, "recorded_by": "930ca363-2328-486c-9f19-35345df82498"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: on the real MUME: the look-only refusal and one login with the player attending in their own terminal (put off by the player) \u00b7 planned: scenario \u00b7 tools/play_server.py check passes with the real client against the stand-in and nobody present, and a look-only session on mume.org refuses name, login and commands; live \u00b7 one login with the player attending in their own terminal is recorded; when they leave the record says so and only the way out passes"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.707 — Play test server: test the game, the interface and the talk with MUME without the user
@@ -106,3 +106,9 @@ Review of 5f11c2deca (Sonnet, reading only): LAND. Small points left: relay.py:1
 - remaining: on the real MUME: the look-only refusal and one login with the player attending in their own terminal (put off by the player)
 - source: report to session 930ca363 of 2026-12-22 on 5f11c2deca; earlier looks in <storage>/play-server/review/findings.md
 - recorded_by: 930ca363-2328-486c-9f19-35345df82498
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

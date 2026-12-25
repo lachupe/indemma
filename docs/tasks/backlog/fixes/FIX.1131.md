@@ -1,7 +1,7 @@
 ---
 id: "FIX.1131"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ implementers: ["4e7c202e-c3e2-4c76-894c-5ab01f42c2c0", "Fix 1537 and 1131 white 
 landed: "9a1a57c08b3a 2026-12-24"
 landed_work: "9a1a57c08b3a"
 review: {"reviewer": "indemma-reviewer (fresh agent)", "model": "opus", "day": "2026-12-23", "sha": "9a1a57c08b", "verdict": "land", "check": ["test_trickling_not_ceiling_drips.py"], "source": "subagent report 2026-12-23, session Fix 1537 and 1131 white ball, drips", "topic": {}, "recorded_by": "unregistered", "landed": "9a1a57c08b3a 2026-12-24"}
-stage: "shots"
-stage_note: "landed 2026-12-24; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: camera unclear: the text of FIX.1131 names request 5cc8a92d469a6fcc388b220857616197; say whose request it is with task_index.py set FIX.1131 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; the picture check (the request stores a camera)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1131 — Outdoor rooms with trickling water render ceiling drips from above
@@ -106,3 +106,9 @@ The reopening of 2026-12-22 was wrong, and so was this session's word that it wa
 - check: test_trickling_not_ceiling_drips.py
 - source: subagent report 2026-12-23, session Fix 1537 and 1131 white ball, drips
 - recorded_by: unregistered
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "FEAT.704"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "cover_plan_smoke and ground_field_window_smoke"
 deep_check: "Compare 2226, 2234, planted edges and bush lineup"
 implementers: ["01a2944b-bd5a-7442-af5b-d60c47aa7963"]
 landed: "57f9723bfc4a 2026-12-21"
-stage: "shots"
-stage_note: "Coordinator \u00b7 manual visual check without request camera \u00b7 independent review required"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.704 — Shire release vegetation — fuller meadow, knee-high grain on walks and leafy shrubs
@@ -62,3 +62,9 @@ Reviewer: an independent reviewer (not named), 2026-12-21. The source names no S
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the grain or meadow at the height the words name: all 24 views are high top-down. In 2234-close, 2230-close and 2239-close the player stands in the grain fields on flat painted yellow-green stripes with only scattered wheat clumps (one clump in 2239-close); no standing grain is seen around the player on the walk, and knee height cannot be read from above. 2226-close shows green turf with sparse blades, not a visibly fuller meadow. The green shrubs (2234-close, 2230-close, 2226-play-north) are small in frame; their close leaf sprays are not readable.
 Missing view: rooms 2234 and 2239, eye height standing on the walk inside the grain field, looking along the rows (grain at the knee, marked ways still visible); room 2226, eye height across the meadow walk; a close eye-height view of the green shrubs by the fields in 2234
 Capture plan: f8c1cb41d9cfa8dacd4be368f82df6761e88683a5c8c69dba96c0dbf6b705352
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

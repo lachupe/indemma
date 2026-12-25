@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1263"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "befb16b1d65eef873d57b039b2f359bc"
 requested_at: "2026-11-28T00:29:10Z"
 covered_by: "FIX.791"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1263 — this room should be 1w, then the exit down may be a slope or stair going D E
@@ -103,3 +105,9 @@ Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. ways now hold ground stairs, rise 4.6 over 6 m (FIX.795 done, after the rejection) Owed: a picture after the next bake (119256:side:west and 119261:orbit:90:0.9:24).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

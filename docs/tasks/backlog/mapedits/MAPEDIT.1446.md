@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1446"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "1eefc66a3b25d5b156472615fb4baa76"
 requested_at: "2026-12-12T02:17:52Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1446 — The height is still wrong. eastern room must be raise, room E S lowered. They should be SAME HEIGHT
@@ -133,3 +135,9 @@ The cause is not a placement on the map. It is filed as FIX.1349 (A house's open
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. same data: temple cell 7.1 = 5705 floor 7.15; 103154 (4.5) climbs to it at its east edge, as FIX.1349 intends Owed: a picture after the next bake (look: temple:103154:orbit:0:0.6:40).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

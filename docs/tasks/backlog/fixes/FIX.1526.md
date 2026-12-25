@@ -1,7 +1,7 @@
 ---
 id: "FIX.1526"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 verification: {}
 implementers: ["House kit"]
 review: {"reviewer": "claude-1221", "day": "2026-12-25", "sha": "75eaca60e2", "verdict": "land", "check": ["test_broken_roofs.py"], "source": "storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1526 — A house whose text says its roof has fallen in stands under a whole roof (Fornost 18841, 3858, 3859)
@@ -80,3 +82,9 @@ House kit takes this ticket (agreed with Laptop Stabilization and Mapedits on th
 - check: test_broken_roofs.py
 - source: storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

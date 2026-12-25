@@ -1,7 +1,7 @@
 ---
 id: "FIX.375"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "map"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "bake, whole-map count of closed sides, pictures"
 implementers: ["Mapedits", "c6c9811a-82aa-45a9-bad3-5069b77dd55f", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "c68fc8108cc3 2026-12-23"
 review: {"reviewer": "fix375-review-5", "model": "opus", "day": "2026-12-22", "sha": "a16eab64f86f", "verdict": "land", "check": ["test_closed_sides_look.py"], "remaining": "11435 south and 117141 west are not cured; 5443 north and 5444 south were not looked at; stouter fence posts need a model; pictures after the bake", "source": "arch: storage/mapedit-batch/1221/wave3/fix375/REVIEW-5.md; it said FIX FIRST for one test limit only, no new review needed; that limit was changed in d303cbfbbc by the user's word", "topic": {}, "recorded_by": "c6c9811a-82aa-45a9-bad3-5069b77dd55f", "landed": "c68fc8108cc3 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: 11435 south and 117141 west are not cured; 5443 north and 5444 south were not looked at; stouter fence posts need a model; pictures after the bake; a review of what landed (it judged a16eab64f86f, the work is c68fc8108cc3)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.375 — Sides without an exit look open and walkable (Greenway hills, the Greyflood fields; MAPEDIT.345, 349, 369, 382, 403, 406, 407, 410, 411)
@@ -128,3 +128,9 @@ Asked whether the lower limit of low closed sides (d_soft_closed in tests/doors_
 - remaining: 11435 south and 117141 west are not cured; 5443 north and 5444 south were not looked at; stouter fence posts need a model; pictures after the bake
 - source: arch: storage/mapedit-batch/1221/wave3/fix375/REVIEW-5.md; it said FIX FIRST for one test limit only, no new review needed; that limit was changed in d303cbfbbc by the user's word
 - recorded_by: c6c9811a-82aa-45a9-bad3-5069b77dd55f
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

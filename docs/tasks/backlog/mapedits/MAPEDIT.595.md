@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.595"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "edfc30362227235aef5a13821fc2ab7d"
 requested_at: "2026-11-12T22:41:34Z"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.595 — is that shallow ditch that curves to the north and blocks the travel or is it a row of rocks?
@@ -97,3 +99,9 @@ One part belongs to FIX.375; see its note of 2026-12-21.
 ## Outcome 2026-12-24: met
 
 On main since package nb1233 (b0bf5cc589, 2026-12-24). Commit 49154fa128, a hand line lays the ditch; FIX.375 landed too. Waits for a picture.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "BAKE.168"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.174"]
@@ -14,8 +14,8 @@ implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 landed: "18ab57e2c18a 2026-12-22"
 landed_work: "18ab57e2c18a"
 review: {"reviewer": "Fresh reviewer of four tickets", "day": "2026-12-22", "sha": "49b6781bc8", "verdict": "land", "check": ["test_far_levels.py", "test_step_folders.py", "test_cover_field.py"], "measured": "plant cover of 678 far tiles 352 s on one core before, 149.9 s on two workers after; compression 33.3 s, packing 61.6 s; 678 of 678 tiles byte-equal", "remaining": "8f's log of the next bake that draws all 678 tiles, against 405 and 498 s before", "source": "<storage>/bake-review-1221/checks/review/REVIEW-FOUR.md; its condition, eleven Godot tests, green at 08:05", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1", "landed": "18ab57e2c18a 2026-12-22"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: 8f's log of the next bake that draws all 678 tiles, against 405 and 498 s before \u00b7 planned: measurement \u00b7 step 8f's log of the next bake that draws all 678 far tiles: its seconds against 405 and 498 before, with cover fields, drawing and packing on lines of their own"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # BAKE.168 — The far view works out its plant cover on one core: 352 of 405 seconds, logged as drawing
@@ -94,3 +94,9 @@ The user left the question of kept pictures to the Bake session ('Ok, your decis
 ## Red in the 13:00 bake, repaired
 
 2026-12-22 16:47: step 8f stopped because its worker pool keeps its measured memory in a folder the box around Godot steps held read-only. Repaired in 1eb3c98599 (fix/bake1300-peaks-box-1222, taken into bake1300 at 16:53) with a test in the real box. Independent review: LAND; it followed 8f, 8g and 8t to their ends and found no other blocked write (<storage>/bake-review-1221/checks/review/REVIEW-peaks.md). Not yet run: 8f itself with the repair.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

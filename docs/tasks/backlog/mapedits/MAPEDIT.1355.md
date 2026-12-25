@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1355"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,6 +13,8 @@ topic_plan: "self"
 fast_check: "tests of its branch"
 deep_check: "bake verification of the landing package"
 implementers: ["6bd2ed2f-cb51-4eaf-9630-40f07216241b", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-1352"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1355 — things are still floating. this rocks left and right of the entrance. THe entrance also has a huge s
@@ -159,3 +161,9 @@ Capture rooms: 116749
 ## Outcome 2026-12-24: met
 
 On main: 5901dc5bdf, a door in a cave mouth stands inside the rock arch. It does not change whether the leaf swings, and floating rocks were not reproduced. Waits for a picture of 116749 east, shut and open.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,13 +1,15 @@
 ---
 id: "FEAT.771"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 review: {"reviewer": "claude-reviewer", "model": "claude-sonnet-5-5", "day": "2026-12-24", "sha": "9b6fb9c06e", "verdict": "land", "check": ["test_timeline_writers.py", "test_status_timeline.py", "test_status_topic.py"], "remaining": "F5: extra() still runs one git log per open ticket branch on a cache miss (now at most once per 5 minutes); not measured", "source": "review of f3c1c87f21..9b6fb9c06e, 85 tests pass", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.771 — Status board: a topic's page draws a timeline of its tickets, step by step, from the records and events
@@ -66,3 +68,9 @@ Blockers / unverified: pictures not redrawn; README numbers of other topics not 
 ## Landed, 2026-12-24
 
 On main as 7202cb304f, live on the board. The remaining point F5 is measured: the whole page builds in 18.4 s against 15.2 s before, on the real store; accepted. Later: a run's end and exit, the start of a dependency wait.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

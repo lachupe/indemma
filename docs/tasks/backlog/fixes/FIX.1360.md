@@ -1,7 +1,7 @@
 ---
 id: "FIX.1360"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "house roof smoke"
 deep_check: "picture of 707 after landing"
 implementers: ["91013d92-6920-40ba-89b2-c14c56704d00", "House kit"]
 landed: "cc159cf77cc9 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1360 names FIX.1203; say whose request it is with task_index.py set FIX.1360 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 Standing in 707 and inside it, the house round the player keeps its walls and floor when it fades"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1360 — A house drawn round the player fades out whole, so its inside looks like an open floor
@@ -71,3 +71,9 @@ Blockers / unverified: see the proof levels under Cause
 ## Note 2026-12-21
 
 707 is one of 55 rooms whose `look` names a model while the standing model in `rooms.json.gz` is empty (FIX.1396). Check first whether the cabin is a model or a kit house in the bake.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

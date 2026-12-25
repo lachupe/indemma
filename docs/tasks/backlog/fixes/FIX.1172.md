@@ -1,7 +1,7 @@
 ---
 id: "FIX.1172"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -12,11 +12,10 @@ fast_check: "Compare five room rectangles and side owners with the street openin
 deep_check: "Walk in and out, check roof cutaway and a cramped miniature"
 implementers: ["a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "4a73611598d4 2026-12-16"
-stage: "live"
-branch: "fix/1172-pony-in-bree"
-stage_note: "Coordinator \u00b7 scenario \u00b7 Walk the five rooms and return at town scale"
 requests: ["58af840149f616f500ed6ef091120bc2"]
 dropped_requests: ["MAPEDIT.1450"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1172 — Bree, Prancing Pony — restore five rooms at town scale and one exterior wall per edge
@@ -61,3 +60,9 @@ the ticket's own request: its goal quotes it as the user request and the intake 
 ## Request link 2026-12-22
 
 MAPEDIT.1450 is named for the layout only (requests 58af840149f616f500ed6ef091120bc2. dropped MAPEDIT.1450, which held camera in room 117612 at 3466.5:43.5:1219.52:3.1:50.4)
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

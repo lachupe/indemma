@@ -1,7 +1,7 @@
 ---
 id: "BAKE.151"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "bake"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["1708b84f-ec70-4bdd-97e1-36ae2ff2e0e8", "2745cdd2-aab8-5221-8987-
 landed: "95ea5aae9224 2026-12-23"
 landed_work: "95ea5aae9224"
 review: {"reviewer": "Fresh reviewer of the laptop session (final branch)", "model": "opus", "day": "2026-12-22", "sha": "c33611c25b", "verdict": "land", "remaining": "by reading only; the merged branch's Python modules, rehearsal and bake follow", "source": "<storage>/bake-review-1221/checks/night/FINAL-REVIEW.md", "topic": {}, "recorded_by": "unregistered", "landed": "95ea5aae9224 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: by reading only; the merged branch's Python modules, rehearsal and bake follow; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 planned: measurement \u00b7 seconds of a cold run of 7k and its longest task, before and after"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # BAKE.151 — The cave shell (7k) reads the land point by point: 345 seconds of a cold run for two minutes of work
@@ -81,3 +81,9 @@ Blockers / unverified: none
 - remaining: by reading only; the merged branch's Python modules, rehearsal and bake follow
 - source: <storage>/bake-review-1221/checks/night/FINAL-REVIEW.md
 - recorded_by: unregistered
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

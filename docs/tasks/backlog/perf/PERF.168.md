@@ -1,7 +1,7 @@
 ---
 id: "PERF.168"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ worker_size: "large"
 implementers: ["322bf818-f7b5-4065-90c1-64f059a67986", "4f4a5afe-0022-41a6-8fa0-daefc59ac77b", "Claude fixer PERF.168", "a536ce7e-3d90-481f-becc-8c64663e9101", "worker-fixer-PERF.168-16169cfb", "worker-fixer-PERF.168-a91bff25", "worker-fixer-PERF.168-f385f1c5"]
 landed: "725d1e55eda9 2026-12-24"
 review: {"reviewer": "sonnet-reviewer", "model": "sonnet", "day": "2026-12-23", "sha": "3c41f5e466cf", "verdict": "land", "check": ["room_table_smoke", "room_table_parts_smoke", "test_map_table.py", "test_room_table_readers.py"], "measured": "map stage 497/525 to 378/348 ms and load peak 400 to 75 MB against main 89cca6448a", "remaining": "Needs a bake (step 8m) and the landing gate; topic lines (six tips, Mobile East of Bree walk, hand check) are outside this slice; map.var carries no rules version (manual rerun of 8m after a parser or door-rule change, a bake reruns it); the _far_held fix has no deterministic test", "source": "<storage>/perf/world-store-1221/perf168/review-land.md", "topic": {}, "recorded_by": "worker-reviewer-PERF.168-3d6bddbe", "landed": "725d1e55eda9 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Needs a bake (step 8m) and the landing gate; topic lines (six tips, Mobile East of Bree walk, hand check) are outside this slice; map.var carries no rules version (manual rerun of 8m after a parser or door-rule change, a bake reruns it); the _far_held fix has no deterministic test; a review of what landed (17 commit(s) with changes after the judged 3c41f5e466cf) \u00b7 planned: measurement \u00b7 Heap and map stage before and after, every room equal to the seed"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.168 — The room table as one packed file behind the typed readers (ADR world store, step 2)
@@ -260,3 +260,9 @@ The user: 'This was not only ram work, you said packed tables allow faster acces
 - remaining: Needs a bake (step 8m) and the landing gate; topic lines (six tips, Mobile East of Bree walk, hand check) are outside this slice; map.var carries no rules version (manual rerun of 8m after a parser or door-rule change, a bake reruns it); the _far_held fix has no deterministic test
 - source: <storage>/perf/world-store-1221/perf168/review-land.md
 - recorded_by: worker-reviewer-PERF.168-3d6bddbe
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

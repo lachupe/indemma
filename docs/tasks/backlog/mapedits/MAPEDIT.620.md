@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.620"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,8 @@ request_id: "75c9054d42c86c7eca88cd33b94b1181"
 requested_at: "2026-11-13T19:33:21Z"
 landed: "65489570f3c4 2026-12-22"
 asked_user: "2026-12-24 65489570f3c4 5e4a181b6d7585b3 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.620 — place some sort of entrance with crack type entrance in the NORTH WEST corner of the room. Keep the 
@@ -116,3 +117,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. It is filed as FIX.1363 (A hand's open cave mouth stays covered with boulders when the map hides its door), and this ticket waits for it.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

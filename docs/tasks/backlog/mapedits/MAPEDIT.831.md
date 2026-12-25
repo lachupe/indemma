@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.831"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "2e5529c0b4d4b04f710ad57a0cc1a641"
 requested_at: "2026-11-15T01:06:06Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.831 — wtf is this block in from of the door?
@@ -88,3 +90,9 @@ The cause is not a placement on the map. FIX.794 covers it; this place is in its
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. 12549 W: hidden rock-boulder leaf 2.7x3.4, shell cover, leaf stands 0.92 into the room (window near); kit walls hewn along the side; no gate-rock piece in the side layer. Whether the leaf/cover is the block: not provable from data Owed: a picture after the next bake (FIX.794; tunnel-slit:12549:eyes:270).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

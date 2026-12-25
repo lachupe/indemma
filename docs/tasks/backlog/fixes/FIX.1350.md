@@ -1,7 +1,7 @@
 ---
 id: "FIX.1350"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "76766a4e4085 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 A side closed by a drop carries a standing course that reads closed from the room"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1350 — A side closed by a drop looks open from above: give its rim a standing course
@@ -87,3 +87,9 @@ Blockers / unverified: see the proof levels under Cause
 ## Handoff 2026-12-22
 
 Built on fix/1350-drop-rim-1222 @ 0c7a384fe1, base 5527da52b4; not baked. 69 sides get a course on the rim (58 by words, 11 by hand lines; list: <storage>/topics/stabilize-1221/plans2/FIX.1350-result.tsv). Laid by the stage's code on the shipped world, older than the branch's base: 107778 west 38% -> 100% closed at 1.0 over the floor, 113176 north 0% -> 66%, 118012 north 0% -> 69%, 5245 south 62% -> 94%. Over the 69: none read closed (90%) before, 32 after; 50 were under half, 4 after. Left as they are because the land falls inside the room before the rim's reach: 11781 west, 2162 east, 20288 west (land stage). Not covered: 113774 north (a chasm under a rope bridge; the user complained of boulders there, MAPEDIT.233). Open: baked props do not read the side courses; in the 69 rooms 29 of 75 prop places meet a rim piece, 10 met the old course. Next: bake step 7s, then pictures by the capture lines.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

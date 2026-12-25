@@ -1,7 +1,7 @@
 ---
 id: "PERF.192"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ worker_size: "medium"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "e944d4d1bab0 2026-12-23"
 landed_work: "c27b3b0e4b41"
-stage: "live"
-stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 pixel difference 0 against main at a bare cave wall, a wall with each overlay (moss, dirt, slime, fungus, crust, crystal) and a cave floor, in game views and the GPU kit; ns per pixel before and after on the weak stand-in and the RTX (glbench)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.192 — Cave walls work out moss, slime, fungus, crust and crystal noise where there is none
@@ -63,3 +63,9 @@ Fresh review r1 (Opus, high effort; storage topics/shaders-1221/192-review-r1.md
 ## Note 2026-12-22
 
 2026-12-22 05:43, lead: count_ref, main bce1b9c746 -> d16e58bda9. cave_shell_top fragment, left after spirv-opt: 6,012 -> 6,059 (+0.8 %, the gates); texture reads 18 -> 18; the other 59 shaders are unchanged. FIX.1436 on top of that: 6,059 -> 6,073. Files: <storage>/topics/shaders-1221/192/counts-perf.md and counts-fix.md.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

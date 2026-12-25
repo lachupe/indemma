@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1491"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -15,8 +15,8 @@ deep_check: "Revisit 117075 at the reported camera and from adjacent rooms after
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "98eadd96-ad25-5797-8023-ee0843e66119", "House Kit", "House kit", "Tickets Verification", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 landed: "75eaca60e239 2026-12-25"
 landed_work: "7b89bb9e8399"
-stage: "shots"
-stage_note: "landed 2026-12-25: its rooms changed in the package of FEAT.633 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1491 — This terrain looks very plain from far away. As well as the on S E
@@ -162,3 +162,9 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Note 2026-12-24
 
 Re-fix 2026-12-24, branch mapedit/refix-a-1224 @ 2c4d3b4f28. Cause: the land round the Bree frame is frame land, which gets soil noise only and no scatter. Change: src/runtime/world/frame_fields.gd adds field parcels (tints), hedges and trees where at least a quarter of nearby rooms are FIELD. No paths added. UNVERIFIED: GDScript not parsed or run; no gate, tests (frame_land, warm) or pictures.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

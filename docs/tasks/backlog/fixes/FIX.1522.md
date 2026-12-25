@@ -1,7 +1,7 @@
 ---
 id: "FIX.1522"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worke
 landed: "dc15b13954bd 2026-12-25"
 landed_work: "47237ae19ac8"
 review: {"reviewer": "fresh reviewer FIX.1522", "day": "2026-12-24", "sha": "dc15b13954bd", "verdict": "land", "check": ["test_leaf_seat.py", "test_edges_door_look.py"], "source": "storage/topics/bugfixing-1223/review-1522.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "dc15b13954bd 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (8 commit(s) with changes after the judged dc15b13954bd)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1522 — A hand's rock door between two rooms of the land has no rock face: 4602 In Front of a Big Cliff
@@ -80,3 +80,9 @@ Finished for the next bake: in the joint branch fix/bugfixing-bake-b-1224. After
 ## Note 2026-12-24
 
 2026-12-24: review of the found tool's mirror, low finding, left open: boundary.stated_side() works the side out again from room == rid, so a side that leads back to its own room with only the opposite side stated would raise KeyError. No such row in the data.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

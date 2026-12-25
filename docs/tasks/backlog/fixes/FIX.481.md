@@ -1,12 +1,14 @@
 ---
 id: "FIX.481"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.481 — Piers and docks under water or missing pillars: 709 On a Dock, 99150 Receding Pier (5 rectangular pillars on an S line); class: decks above their water, pillar count from the words
@@ -86,3 +88,9 @@ Capture lines: `receding-pier:99150:orbit:90:0.5:40`, `pier-posts:99152:orbit:90
 ## Outcome 2026-12-24: met
 
 On main since package nb1233 (b0bf5cc589, 2026-12-24). Commits a03f833114 and fcbe8dc47e, pillars in their stated number, beside the ways. Waits for a picture.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "FEAT.672"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -12,9 +12,8 @@ fast_check: "tests/test_bridge_walk.py"
 deep_check: "bridge_deck_crowd_smoke"
 implementers: ["49575fe3-9902-4571-8172-26105700b251"]
 landed: "df3fdc3b635f 2026-12-20"
-stage: "live"
-branch: "claude/feat-673-672-walkable-2c0312@df3fdc3b63"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.672 — Narrow bridge models: the walkable area read from the model's own roadway (width between parapets, arch), people in files on it
@@ -64,3 +63,9 @@ Validation: plain quick_gate PASSED on the laptop; bridge_deck_crowd_smoke run: 
 Next action: land; then MAPEDIT.1476 (three models short of the 2.5 m clearance below, 5549 newly by 0.04 m).
 Blockers / unverified: walking an arch's own curve (people only on its level part today; the profile is recorded, unused);
 no pictures taken.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

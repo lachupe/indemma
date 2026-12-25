@@ -1,7 +1,7 @@
 ---
 id: "FIX.1238"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "ea5f662b15b6 2026-12-19"
 implementers: ["agy-ca702afd", "db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
 review: {"reviewer": "fresh reviewer e68e2747 (Antigravity subagent)", "day": "2026-12-19", "sha": "ea5f662b15", "verdict": "land", "check": ["door_over_zone_smoke"], "source": "reviewer's own transcript, Antigravity session e68e2747 (verdict PASS at ea5f662b15)", "landed": "ea5f662b15b6 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["9a6da16ab024d823fb290aa494be9bb4"]
-stage: "shots"
-stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1238 — In an instance, a click on a door picks the region label (Lhun Valley) behind it; region marks stay drawn while zoomed well in
@@ -112,3 +112,9 @@ the request's words, room and day are this ticket's own; the intake held it for 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): stills cannot show this: the ask includes a click on the scree door selecting the door instead of the Lhun Valley region label, and no picture shows a click, cursor, selected target or its result. The two stills do show 891 zoomed in with no region mark drawn, but the click-target outcome is not shown.
 Missing view: room 891, zoomed in, a captured click/hover on the scree door showing the door selected (not Lhun Valley), plus zoomed well in showing no region marks
 Capture plan: 858c321c370caafe28f8019b37c79a86fdb4e882414c88a16629a618387d4708
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.411"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,7 +12,8 @@ covered_by: "FIX.375"
 landed: "be9342e04fb9 2026-12-23"
 landed_work: "1df67937b98f"
 asked_user: "2026-12-24 be9342e04fb9 1a5809c85bb49223 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.411 — no exit south and west
@@ -140,3 +141,9 @@ Moved misfiled `owner: FIX.375` (status `open`) to `covered_by` and reset `owner
 ## Map-edit package 2026-12-21
 
 The cause is not a placement on the map. FIX.375 covers it; this place is in its note of 2026-12-21.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

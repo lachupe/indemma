@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1445"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "04c4f7207a4e98457c225f0e0c0b6b7b"
 requested_at: "2026-12-12T02:16:17Z"
 implementers: ["51ffb73f-aefd-443b-9b0b-b3c8e25b0cea", "mapedit-1445"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1445 — And current roofs also do not fit, there is a gap between roofs and the walls
@@ -134,3 +136,9 @@ Already met by later landings, from data only: the 12-12 gap was the old floatin
 ## Status 2026-12-23
 
 Worked on today, see the outcome noted above. Owed: a picture after the next bake.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

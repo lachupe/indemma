@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.509"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "fc879690841b37dd66bc926328f24c7f"
 requested_at: "2026-11-07T17:44:29Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.509 — draw this room above souther one
@@ -91,3 +93,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. 110064 z0 stands over 17496 (z-1, its north exit leads to 110064) in the same cell; 110062 z+1 above. tests/test_specs_apply.py (hand line only) Owed: a picture after the next bake (hatch/Well question stays in the ticket).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

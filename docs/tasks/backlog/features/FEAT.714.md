@@ -1,7 +1,7 @@
 ---
 id: "FEAT.714"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "The start of the PERF.167 worker"
 implementers: ["Performance", "b14c3282-4367-48a0-b439-d38e65fc583f"]
 landed: "af0b7d0aa386 2026-12-22"
 landed_work: "af0b7d0aa386"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.714 — The typed worker launcher takes a model and an effort
@@ -43,3 +43,9 @@ Implemented: nothing
 Validation: none
 Next action: gate and hand over
 Blockers / unverified: none
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

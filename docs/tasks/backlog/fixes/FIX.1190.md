@@ -1,7 +1,7 @@
 ---
 id: "FIX.1190"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,10 +12,9 @@ fast_check: "Enter 102596 headless and read the wall views drawn on the first se
 deep_check: "Enter two other instances cold and warm and check the walls are drawn on arrival"
 implementers: ["60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
 landed: "f3768fcbd35d 2026-12-19"
-stage: "shots"
-branch: "main"
-stage_note: "Verifier \u00b7 visual \u00b7 Entering an instance draws its walls with its floor, never a bare floor \u00b7 capture --queue"
 requests: ["6fcf809765c418fcd728598e81e095dd"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1190 — An instance's walls are not drawn for 15 seconds or more after entering (A Nice Garden 102596)
@@ -81,3 +80,9 @@ The code and the smoke are right by reading. Missing: the picture of 102596 on a
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 6fcf809765c418fcd728598e81e095dd)
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

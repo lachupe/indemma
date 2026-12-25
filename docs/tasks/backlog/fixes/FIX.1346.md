@@ -1,7 +1,7 @@
 ---
 id: "FIX.1346"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["20fc4e28-ddee-4260-b159-8c08b483f308", "3b786bc1-5468-50ca-bf93-
 landed: "41d0abe10a69 2026-12-23"
 landed_work: "8029ebd0711c"
 review: {"reviewer": "Crown merge look 2026-12-22", "model": "sonnet", "day": "2026-12-22", "sha": "8029ebd071", "verdict": "land", "check": ["shader_compile_smoke", "foliage_clear_rules_smoke", "closer_sight_smoke"], "remaining": "Not looked at: a climb, Mobile. Trunks, walls and props keep the old pattern: FIX.1489.", "source": "<storage>/topics/bree-finish/crown-review.md; merge look by a fresh reader, 2026-12-22", "topic": {}, "recorded_by": "20fc4e28-ddee-4260-b159-8c08b483f308", "landed": "41d0abe10a69 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Not looked at: a climb, Mobile. Trunks, walls and props keep the old pattern: FIX.1489."
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1346 — Opened tree crowns show as a dot grid in forests instead of fading out
@@ -93,3 +93,9 @@ Pictures of 81b788b1ad taken: no dot grid in the 13 looked at, the character sta
 ## Evidence check 2026-12-23 (Stabilize, Sonnet reviewer; read on main 53801977dd)
 
 NEEDS-TEST fix: 81b788b1ad, 8029ebd071 (shader only); why: the named smokes (shader_compile, foliage_clear_rules, closer_sight) got no case for it and would pass with the 4x4 pattern. Test: render an opened crown at share 0.45 and fail if the holes repeat on a 4x4 screen grid (needs Godot with a renderer). Review also left: climb, Mobile not looked at; trunks/walls are FIX.1489.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

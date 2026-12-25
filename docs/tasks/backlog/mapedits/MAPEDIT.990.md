@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.990"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "818b1190bb1efe26b846412aec60aaad"
 requested_at: "2026-11-18T21:43:38Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.990 — previously it was possible to actually go 1N from the southern room and actually stand on the ledge.
@@ -86,3 +88,9 @@ Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: "Above the Clouds"
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. 38005 floor 190 flat, N/E/W open, no wall pieces; snow cover and south neighbour's tower model could overhang Owed: a picture after the next bake (MAPEDIT_990:38008:orbit:0:0.4:60, eyes from 38005 at 90 and 270).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

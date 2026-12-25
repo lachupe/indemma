@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1214"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,7 +12,8 @@ implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
 asked_user: "2026-12-24 65489570f3c4 950c0d036419d0f3 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1214 — and place this one above down exit too, or rather U N of the down exit
@@ -94,3 +95,9 @@ Track: FEAT.272 (ways up and down, 2026-11-29)
 ## Map-edit batch 2026-12-01 (mapedit/place-exits-1201)
 
 Grown past a map-edit batch: the Trollshaws space (space:the-trollshaws, 170 rooms) has 18 ways up or down whose rooms stand 4-9 cells apart (geo query space, 2026-12-01: e.g. 109757 down to 109755 offset (4,2), 109828 down to 109832 (9,7), 109835 down to 109834 (8,5), 109780 up to 109786 (8,1)); the relax solver measures compass ways only and leaves them. One job: lay the troll caves out storey by storey so every up/down pair stacks (MAPEDIT.1213, 1214, 1221 with it). Not staged.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

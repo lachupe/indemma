@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1142"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "e0719365937404e2780bca3f359ac9a1"
 requested_at: "2026-11-20T01:21:20Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1142 — rise the level of this room, like higher then southern one at least
@@ -163,3 +165,9 @@ Covered by FIX.798 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. 15279 floor 119 vs 15257 115.75; HS.707 Owed: a picture after the next bake (guard: statement HS.707 only).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1299"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -11,7 +11,8 @@ requested_at: "2026-11-28T11:36:38Z"
 covered_by: "FIX.794"
 landed: "d85ed13fc05e 2026-12-21"
 asked_user: "2026-12-24 d85ed13fc05e 4f768ecc18d28453 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1299 — well, this is an instance with two entrances, but right now it looks iglz. replace it with ONE icon,
@@ -145,3 +146,9 @@ Covered by FIX.794 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows whether the one cabin stands in the middle between the two rooms (the user's last 'broken': 'Not in the middle'); room 11473 is in no picture, 11794-side-west looks away from the cabin and shows no building, and the dark arched slab on the cabin's west face (11794-player, 11794-play-west) is seen only from high above, not as a usable west exit at eye height
 Missing view: the cabin on the 11794/11473 border: eye height from 11794 toward the cabin's west face (its door), and from 11473 toward west, both showing where the cabin stands between the two rooms
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

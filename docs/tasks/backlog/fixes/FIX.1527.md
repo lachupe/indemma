@@ -1,7 +1,7 @@
 ---
 id: "FIX.1527"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,9 @@ fast_check: "tests/test_layout_land_ground.py"
 deep_check: "height_invariants_smoke and ground_height_smoke on the baked world"
 landed: "6b677f5919f8 2026-12-23"
 review: {"reviewer": "Fresh reader of the slab fact (Bake workers, laptop)", "model": "opus", "day": "2026-12-22", "sha": "6b677f5919", "verdict": "land", "check": ["test_layout_land_ground.py", "ground_height_smoke"], "measured": "ground_height_smoke and 8 modules green on the merged branch; DeepSeek's LAND AFTER the GDScript copy is met by this commit", "remaining": "the floor of 93651 in the next baked world", "source": "<storage>/bake-review-1221/checks/slab/REVIEW.md", "topic": {}, "recorded_by": "unregistered", "landed": "6b677f5919f8 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the floor of 93651 in the next baked world; the builder's name, to know the review is independent (ticket_review.py attribute FIX.1527 --session=NAME) \u00b7 planned: scenario \u00b7 In the world bake2 makes, the floor of 93651 is its slab's, about 2.10, not the river bed's 0.28; height_invariants_smoke is green on that world"
 track: "House kit track"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1527 — The sentry house 93651 of Tharbad stands on the river bed: the layout does not read its slab floor
@@ -74,3 +74,9 @@ Reviewed on 2026-12-22 (<storage>/bake-review-1221/checks/review/REVIEW-slab.md)
 - remaining: the floor of 93651 in the next baked world
 - source: <storage>/bake-review-1221/checks/slab/REVIEW.md
 - recorded_by: unregistered
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

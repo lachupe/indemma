@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.249"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "4ba88374a1ee929785d402edd187e2e5"
 requested_at: "2026-10-31T22:58:38Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.249 — why are this wall with windows? This is underground isnt it? The room description says there are pil
@@ -86,3 +88,9 @@ Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, no
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. kit dwarven_ruined, sky underground; side pieces are dwarven wall/corner/ruined only, no window file; column and rubble props. tests/test_cave_owner_census.py (predicate only) Owed: a picture after the next bake (general rule FEAT.176 open).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

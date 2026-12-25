@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.728"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "e055d4646007873d381736d86211b8ea"
 requested_at: "2026-11-14T16:03:15Z"
 implementers: ["c0c31201-2451-4d52-9b47-d9b1917d38ce", "mapedit-728"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.728 — the openings somehow stopped working properly. There is an archway - a great one! But there is no wa
@@ -99,3 +101,9 @@ Looked into today; it waits on FIX.1548 (a hand-lined side near a town).
 ## Outcome 2026-12-24: met
 
 The bare gate side was FIX.1548. On main since b0bf5cc589 or later (checked 2026-12-24). Waits for a picture of this place.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

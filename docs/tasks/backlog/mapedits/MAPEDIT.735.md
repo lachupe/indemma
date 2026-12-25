@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.735"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "793be4e459bd7ea0bab25b3de110d3e0"
 requested_at: "2026-11-14T16:12:20Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.735 — north is still blocked by the hillside.
@@ -88,3 +90,9 @@ Left open: block B3 (cave mouths and way-in models on the open land: where the b
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. Land is 1.6 (= floor) only up to the cell side, then a 6.2 face with the cave mouth (portal hump/cut) in it. Data cannot show the opening is seen. guard: none Owed: a picture after the next bake (MAPEDIT_735:5213:side:north).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

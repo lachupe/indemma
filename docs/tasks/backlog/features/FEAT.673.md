@@ -1,7 +1,7 @@
 ---
 id: "FEAT.673"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -12,9 +12,8 @@ fast_check: "crowd_smoke"
 deep_check: "bridge_deck_crowd_smoke"
 implementers: ["49575fe3-9902-4571-8172-26105700b251"]
 landed: "df3fdc3b635f 2026-12-20"
-stage: "live"
-branch: "claude/feat-673-672-walkable-2c0312@df3fdc3b63"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.673 — Crowds on a small playable area: scale or tighten the figures instead of overflow rows off the floor (narrow bridges first)
@@ -65,3 +64,9 @@ Blockers / unverified: not seen in play; the shrink's look (0.6 s ease) not insp
 ## Carried over from FEAT.444 (2026-12-21)
 
 The user, 2026-12-01: "scaling of players should be applied when it gets too crowded. Automatically. We dont have it yet", for cities and Moria. Open taste question for the live look: threshold and smallest size (today 0.75); the user answered "haven't seen it yet".
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.916"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet worker of the Bugfixing session"]
 landed: "5766f654bf30 2026-12-24"
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "f924287deb", "verdict": "land", "check": ["test_statement_intent.py"], "remaining": "after the next bake: a count band for deck_end_sides", "source": "<storage>/topics/bugfixing-1223/review-916.md; review started by the Bugfixing session", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "5766f654bf30 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: after the next bake: a count band for deck_end_sides; camera unclear: the text of FIX.916 names FIX.798; say whose request it is with task_index.py set FIX.916 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.916 — Deck ends: settle.deck_ends() rule read back from the final floors as a story guarantee; unmet list reported; bank's other sides checked
@@ -101,3 +101,9 @@ The wait is over: FIX.462 (decks close over the water) landed as 22f90e8e69, 202
 - remaining: after the next bake: a count band for deck_end_sides
 - source: <storage>/topics/bugfixing-1223/review-916.md; review started by the Bugfixing session
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

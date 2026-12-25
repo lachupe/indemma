@@ -1,7 +1,7 @@
 ---
 id: "FIX.1534"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "tools/quick_gate.sh --landing"
 landed: "7b5b5bfcce8b 2026-12-24"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a Sonnet worker led by the Bugfixing session, which wrote the last commits", "mume-9f"]
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-24", "sha": "0786aa6219ee", "verdict": "land", "check": ["drag_release_smoke"], "source": "<storage>/topics/bugfixing-1223/review-landed-1224.md; judged as landed; started by the Bugfixing session", "landed": "7b5b5bfcce8b 2026-12-24", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 Releasing the left button anywhere (over a window, outside the game, after focus loss) ends the drag"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1534 — Left mouse button stays held: in high view every mouse move pans the map
@@ -97,3 +97,9 @@ Reading only, cause NOT proven (side session, stood down): left-button state is 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): stills cannot show this: releasing the left mouse button ending a drag is an input and timing behaviour; the stills show only the map view, not mouse-button state or panning
 Missing view: runtime play in high view: mouse-button hold/release and mouse movement, not a still picture
 Capture plan: bedacad464a8ef60f155e33edc42405f57821fb366a1883b2803dd3583b1686f
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

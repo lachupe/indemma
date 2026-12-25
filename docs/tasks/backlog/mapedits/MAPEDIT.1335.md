@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1335"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "553498d634ba13a51d43e435c4d8af8d"
 requested_at: "2026-12-01T21:14:23Z"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "e68d552e-e3dc-45c1-812c-64d79604dbf4", "mapedit-1335"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1335 — may be move this room next to the rooms with exit D into it and just lower it a little bit. Like pla
@@ -140,3 +142,9 @@ Cause: the hand line of MAPEDIT.1048 holds 109292 a storey under 109291, so rock
 ## Outcome 2026-12-24: met
 
 On main since package nb1233 (b0bf5cc589, 2026-12-24). Commit 3b362d979e, 109292 beside the rooms that lead down to it. Waits for a picture.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

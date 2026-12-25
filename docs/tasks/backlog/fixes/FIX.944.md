@@ -1,11 +1,13 @@
 ---
 id: "FIX.944"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/layout"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.944 — A squeezed miniature room keeps its walls: Under the Barn 18762 drawn 0.19 x 0.096 cell
@@ -58,3 +60,9 @@ an instance) made the Decaying Barn an instance frame (`space:decaying-barn`): p
 thinner than a course) is left by the same decision: no general rule over the 200+ miniatures, too-small ones (Fornost,
 possibly Hobbiton) stay open under FIX.380.
 Picture wanted on today's main: 18762 eyes facing south (and north): closed on every side, floor clear of stones.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,14 +1,15 @@
 ---
 id: "FEAT.655"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "881bebc593 2026-12-18"
-stage: "live"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.655 — Whole world as baked chunks, side tiles first: posed in the bake per 64-unit tile with change detection, all in RAM, a ring handed to the renderer
@@ -160,3 +161,9 @@ Laptop check: tiles in reach are complete when the view opens, at start and afte
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-17. Judged SHA: bb2fe872b4. That is older than what landed: the landed commit 881bebc593 was made on top of it. Verdict: LAND, subject to the package bake with the three side and variance smokes green; after a HOLD. A board message of 2026-12-18 calls a later port new since this review. Original: <storage>/reviews/feat655-rereview.md.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

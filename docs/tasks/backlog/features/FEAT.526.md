@@ -1,15 +1,14 @@
 ---
 id: "FEAT.526"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "0deee6a01d58 2026-12-19"
-stage: "shots"
-branch: "feat/526-491-info-window-1219@0deee6a01d"
-stage_note: "landed 2026-12-19; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.526 — The information output window
@@ -62,3 +61,9 @@ Validation: info_window_smoke, wave4_dialogs_smoke, wave4_text_core_smoke on the
 Next action: land; the user's look in play
 Blockers / unverified: watching from a watch tower has no row (no capture); not tried against live MUME; whether
 MMapper tags every reply line `text` alone (track lines are, by the log rules; locate's map and who are not checked)
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1569"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worke
 landed: "694ad32b46e2 2026-12-25"
 landed_work: "47237ae19ac8"
 review: {"reviewer": "fresh reviewer hand values", "day": "2026-12-24", "sha": "694ad32b46e2", "verdict": "land", "check": ["test_room_materials.py", "test_keyed_table.py", "test_road_surfaces.py"], "source": "<storage>/topics/bugfixing-1223/review-1569.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "694ad32b46e2 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (8 commit(s) with changes after the judged 694ad32b46e2) \u00b7 planned: scenario \u00b7 every reader answers the hand value for a room that has one"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1569 — A hand value for a room's floor or state is lost: bake readers take it from different overlay layers
@@ -74,3 +74,9 @@ Request: MAPEDIT.1188, room 5765: "this one is desolated. a bit of wheat, but mo
 ## Note 2026-12-24
 
 For the joint Bugfixing bake branch after nb1233: fix/1569-hand-values-count-b-1224 @ 694ad32b46e2766c57748b53f0f1f4b306a8f6f8, review LAND. House kit agreed to the 93 streets (board 1e7ec433a567). In the joint branch: add 121484's state to its spec hand_20261107_greenway.json, regenerate the facts table after fix/house-tickets-1224. Rooms changed: 46 and the 93 streets. Capture rooms: 5765 north and east, 1681 north, 25 west, 121484 south, 8062 west.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

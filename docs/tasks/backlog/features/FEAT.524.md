@@ -1,7 +1,7 @@
 ---
 id: "FEAT.524"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -10,8 +10,8 @@ landed: "40e23593a32b 2026-12-23"
 landed_work: "030d5665f738"
 implementers: ["02a725fe-e164-4782-b5b4-03d9faa32d39", "Skills and animations"]
 review: {"reviewer": "indemma-reviewer (fresh subagents)", "model": "claude-opus-5-6 to 40e23593a3, claude-sonnet for f1db403c06", "day": "2026-12-22", "sha": "f1db403c0624", "verdict": "land", "check": ["skill_acts_smoke"], "remaining": "the user's look at the skill animations in play is outstanding", "source": "feat524-review-fading.md in the side-session notes; the fix f1db403c06 read by a second reviewer; recorded again because the hand-over of the fading dropped the first record", "landed": "40e23593a32b 2026-12-23", "topic": {}, "recorded_by": "02a725fe-e164-4782-b5b4-03d9faa32d39"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the user's look at the skill animations in play is outstanding"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.524 — Skills through animation-library clips, and stealth
@@ -161,3 +161,9 @@ Shown the two pictures (player hidden, another sneaking in, about 30 % see-throu
 - remaining: the user's look at the skill animations in play is outstanding
 - source: feat524-review-fading.md in the side-session notes; the fix f1db403c06 read by a second reviewer; recorded again because the hand-over of the fading dropped the first record
 - recorded_by: 02a725fe-e164-4782-b5b4-03d9faa32d39
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

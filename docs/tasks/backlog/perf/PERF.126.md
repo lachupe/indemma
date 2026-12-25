@@ -1,7 +1,7 @@
 ---
 id: "PERF.126"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ worker_size: "large"
 implementers: ["2eb98d2d-f630-56c4-9051-db246642b678", "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "a8027fccbe12 2026-12-23"
 landed_work: "4fc79a2a1eaa"
-stage: "live"
-stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: scenario \u00b7 tools/warm_kinds.sh --check prints 0 spatial shader files on no format; a walk kind unseen in 3 walks is gone after the next walk; a start reads and writes no user://warm_kinds.json and logs a drawn-but-not-held kind once with its count; measurement \u00b7 the warm-cache Bree tour compiles no pipeline in play and counts 0 drawn but not held (the track's proof step, coordinator)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.126 — Warm-up held set: hold the 17 unheld shader files, expire walk kinds, stop the per-machine record feeding
@@ -144,3 +144,9 @@ Reviewer: indemma-reviewer (Claude Opus 5.5), 2026-12-17. Judged SHA: 1a7423ac75
 ## Step 1 plan 2026-12-22 (Shaders track)
 
 Design attacked by a Fable adviser; final plan <storage>/topics/shaders-1221/step1-plan.md (advice: step1-advice.md). This ticket is hand-over 1a: one ShaderCatalogue from the tree (WarmMaterials' folder list deleted), the gate fails on an unheld file or a stale held set (ratchet file deleted, 0 is the rule), the house owners declare warm_drawn(), every warm-up stage piece drawn faded on Forward+ (W7: a surface made unfaded has no alpha-pass pipelines; render_forward_clustered.cpp:4818-4831) kept only if the cold pass costs under a tenth more, else a fade field on the kind, the land bake's kinds need a RenderingDevice and OpenGL warms only pick()'s kinds (W4). The run-time counter and guard are PERF.18 (hand-over 1b); the contracts on material makers and global pipeline features are hand-over 1c. Limits stated plainly: a new shader's own compile cannot be kept off the render thread in Godot 4.7.2 (material_storage.cpp:2423-2440), only the static rules stop it.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

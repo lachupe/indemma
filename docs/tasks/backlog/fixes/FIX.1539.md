@@ -1,7 +1,7 @@
 ---
 id: "FIX.1539"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 verification: {}
 requests: ["68390e639d1fb94caf5f4d9c131aed4c"]
 landed: "18b3b6e49189 2026-12-23"
-stage: "live"
-stage_note: "Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 name the builder with ticket_review.py attribute FIX.1539 --session=ID"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1539 — Tranquil Grassy Park: the north door and the size of the house are still broken (117087)
@@ -64,3 +64,9 @@ Done when: the house north of 117087 has a believable size and its door sits in 
 ## Size of the home, decided 2026-12-22
 
 The user, asked whether the home becomes a hill one room wide: "May we, if needed, put a smaller house on a 1 room hill? I dont know the situation too much. Up to you". Decided by Claude, the user left it open: a grassy hill house one room wide, as 117696 and 117697. The full hill fits, so no smaller house. For this home only it replaces the user's words of 2026-10-07 ("some very small very cozy model"), which answered a mound of grey rock; the cap on hobbit houses elsewhere stays. Built on `feat/park-hill-1539-1222`; not baked, not seen in the game.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

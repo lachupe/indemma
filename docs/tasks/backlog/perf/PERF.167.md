@@ -1,7 +1,7 @@
 ---
 id: "PERF.167"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "Heap before and after, one matched picture pair"
 worker_size: "medium"
 implementers: ["4b264ec4-43a0-4acb-ab21-a0cbe0678741", "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "Claude fixer PERF.167", "ed07d78a-8b54-41cf-815d-2f5246df9365", "worker-fixer-PERF.167-6924c485", "worker-fixer-PERF.167-afc257e3"]
 landed: "b883fb9cc37a 2026-12-23"
-stage: "live"
-stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 The heap with every switch on falls by about 560 MB, every room answers the same and room building is not slower"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.167 — The wall facts of every room as shared records and packed columns (ADR world store, step 1)
@@ -102,3 +102,9 @@ Hold lifted. 400 rooms walked from room 6321, headless, arch, alternating, one G
 ## Note 2026-12-22
 
 2026-12-22 23:45 coordinator: NOT on main: reverted out of no-bake package h (efd2add370) because its world_rows.gd change reruns bake steps 8f/8g/8t. Goes into the next bake as new commits (revert-of-revert or cherry-pick). The 'landed' line from old trailers is wrong.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

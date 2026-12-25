@@ -1,7 +1,7 @@
 ---
 id: "FIX.1305"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ fast_check: "test_ground_ways, test_ground_ways_verified, test_ledge_points, tes
 deep_check: "verify_ground_ways on the bake: no notch lost, the ways without a course listed by key"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "c1e8b6ec21dc 2026-12-23"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1305 — Ledges drawn as ladders: 42 of 46 shipped ledge courses are 'notch lost' because the planes stage rewrites the land after the notch
@@ -138,3 +138,9 @@ Branch fix/1305-ledge-notch-1221 at 972869b8db, pushed, not gated, not handed ov
 ## Note 2026-12-25
 
 Verify's ledge check knows a ledge between two waters (d50b4ff33a, in the night's bake); reviewed: LAND. Follow-up for the next bake branch, not blocking: water_ends() uses way_rules.waterside() with the surfaces the way_records check reads, so one rule holds the least rise of 1.2 and the room's floor; tests for a pair under 1.2 apart, a lifted upper end and the 0.01 tolerance.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

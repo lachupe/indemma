@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.206"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "421eb835581ad6dfc350887f56856b57"
 requested_at: "2026-10-31T12:54:40Z"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.206 — this is a tree-top outpost, i guess similar to that one we created for east of lorien location
@@ -94,3 +96,9 @@ The landing 89cca6448a11 names it in a `Fixes:` trailer, but its rooms (111024) 
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. layout.var space:tree-top-outpost front 111023 up, stairwell_model Treehouse.glb, height 11.73. The 12-22 "failed: room unchanged" is a false negative: the model hangs on the space record, drawn from 111023, and only 111024 was fingerprinted. Guard: none for the model Owed: a picture after the next bake (look: tree:111023:orbit:30:0.3:26).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

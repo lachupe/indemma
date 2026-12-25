@@ -1,7 +1,7 @@
 ---
 id: "FIX.1427"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Sonnet worker of the Bug
 landed: "0fea387d4f3d 2026-12-24"
 landed_work: "c1f8fc92f97a"
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "3ba8f5ad5738", "verdict": "land", "check": ["test_layout_spaces.py"], "source": "<storage>/topics/bugfixing-1223/review-1427.md; review started by the Bugfixing session, which led the builder", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "0fea387d4f3d 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: camera unclear: the text of FIX.1427 names FIX.1353; say whose request it is with task_index.py set FIX.1427 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1427 — The shared-cell warning stops excusing rooms by the word bridge in their names
@@ -54,3 +54,9 @@ tests/test_layout_spaces.py, tests/layout_order_smoke.gd, tests/big_places_smoke
 - check: test_layout_spaces.py
 - source: <storage>/topics/bugfixing-1223/review-1427.md; review started by the Bugfixing session, which led the builder
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

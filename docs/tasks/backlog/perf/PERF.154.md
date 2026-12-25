@@ -1,15 +1,15 @@
 ---
 id: "PERF.154"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "1ee489c18f28 2026-12-19"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute PERF.154 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.154 — Blank-screen stalls at login and when leaving the Blue Mountains instance for the real world
@@ -89,3 +89,9 @@ world-streaming doc; tests/start_place_smoke.gd (map tier).
 Next action: on the test machine tools/worktree_setup.sh (the .uid of start_place.gd and the smoke), run start_place_smoke,
 start_screen_smoke, arrival_hold_smoke, offline_start_smoke, account_screen_smoke; write the ADR (the user's words of
 2026-12-18); quick_gate --landing, handover_check, PLEASE LAND; report the start place's time from the smoke's line.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

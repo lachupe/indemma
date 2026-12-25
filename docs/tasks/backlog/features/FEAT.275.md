@@ -1,14 +1,14 @@
 ---
 id: "FEAT.275"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "d85ed13fc05e 2026-12-21"
-stage: "live"
-stage_note: "Coordinator \u00b7 landed, pending independent verification against the released world"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.275 — S2 Fallback census with a ratchet, and 'fallback' shown in the room panel's Drawn line
@@ -46,3 +46,9 @@ Pushed feat/fallback-275 @ 1498b83189. Standalone room_record.py fallbacks and D
 ## 2026-12-21 Shared walls and model fit
 
 Engine follow-up. feat/fallback-275 @9cc93bea5fbdffc7283972c7705cd1c33dcbba0a keeps explicitly uncut natural interiors when adjoining worked walls win ownership. Existing edge 110062 north is the example, not a room override. feat/model-evidence-274 @4a823b2dd882873068695b1fdb7c9a30a059805b builds on settlement and entrance evidence. In-place selection and doorway replacements use storey fit, roof and edges share standing_for, and turned fronts take the actual exit. House Kit notified about seven named inns lacking a one-storey piece. Two branches pushed. Static git diff checks clean. Testing held. Run test_edges_kits, test_edges_houses, test_edges_portals, layout, model pool, facts, gate, and fresh review after thaw. Recount against new bake before adjusting any ceiling.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

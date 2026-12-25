@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1219"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,8 @@ request_id: "9a6c63c7fbbae1af8ff2b9dd97cbe1f4"
 requested_at: "2026-11-25T23:30:55Z"
 landed: "83f9b6ab6dbc 2026-12-19"
 asked_user: "2026-12-24 83f9b6ab6dbc 601b7ebbd25bc31a the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1219 — we need better, much better models of the cobwebs
@@ -105,3 +106,9 @@ Verification captures run as one detached job on the laptop (tools/job.sh verify
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): all four pictures are nearly black (mean brightness 5-7 of 255): small pale web shapes show but the models cannot be judged
 Missing view: room 109826, eye height inside the corridor, lit brightly enough to see the cobweb models
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

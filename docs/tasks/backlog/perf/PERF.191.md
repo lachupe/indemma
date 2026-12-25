@@ -1,7 +1,7 @@
 ---
 id: "PERF.191"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -13,7 +13,8 @@ deep_check: "the pixel-difference views and glbench"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "a4dcdfa2f596 2026-12-23"
 landed_work: "a4dcdfa2f596"
-stage: "live"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.191 — Room land works out road, ice, soak and still-water noise where its weight is 0
@@ -65,3 +66,9 @@ GPU kit on the weak chip (radeonsi), 05:00-05:15, tip 76d710a063 against 984a432
 ## Note 2026-12-22
 
 2026-12-22 05:43, lead: count_ref, 984a432a76 -> 76d710a063. Instructions left after spirv-opt: terrain 60,733 -> 60,768, terrain_land 36,076 -> 36,099 (+0.06 %). Texture reads unchanged; the other 58 shaders are unchanged. File: <storage>/topics/shaders-1221/191/counts.md.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

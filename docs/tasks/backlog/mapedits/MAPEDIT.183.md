@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.183"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "f48b28e4153740d641bbc72219811576"
 requested_at: "2026-10-31T12:00:00Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.183 — This rooms are part of the blue mountains complex, add them to the instance. Actually I think this i
@@ -102,3 +104,9 @@ The user, 2026-10-31, from room 17262: "yes, this is one big legendhome. Merge a
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. space:durin-s-hall-home is a legendhome of all 14 rooms reachable west of 17262, front 17262 west, no house baked. tests/test_specs_apply.py (hand line only) Owed: a picture after the next bake (none).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

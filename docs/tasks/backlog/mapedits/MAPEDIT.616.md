@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.616"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "e7f9997c940e9f2be56237606fdf0e38"
 requested_at: "2026-11-13T19:22:50Z"
 implementers: ["2daaccdb-286e-4226-b5c9-2e67ec1c36b9", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-616"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.616 — this room should be styled as a balcony
@@ -93,3 +95,9 @@ The 12-21 hand parapet (east, south, west) is on main; the north side drew nothi
 ## Outcome 2026-12-24: met
 
 On main since package nb1233 (b0bf5cc589, 2026-12-24). Commit 0265cf482b, the tower wall behind the balcony. Plank floor and depth not changed. Waits for a picture.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

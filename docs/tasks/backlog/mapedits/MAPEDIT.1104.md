@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1104"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "4e060fb459eced1d67b062285a43a8e4"
 requested_at: "2026-11-20T00:00:47Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1104 — no exit east, lacks a side
@@ -149,3 +151,9 @@ The cause is not a placement on the map. FIX.375 covers it; this place is in its
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. 99326 E: 100% at 1.0, 52% at 1.7 (gap 4.0), rocks in water Owed: a picture after the next bake (FIX.375 (says it may already read closed); m1104:99326:side:east).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

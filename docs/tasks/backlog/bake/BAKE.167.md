@@ -1,7 +1,7 @@
 ---
 id: "BAKE.167"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.170"]
@@ -14,8 +14,8 @@ implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 landed: "ab09a0b14442 2026-12-22"
 landed_work: "ab09a0b14442"
 review: {"reviewer": "a fresh review agent (REVIEW-170)", "day": "2026-12-22", "sha": "ab09a0b144", "verdict": "land", "check": ["test_step_folders.py"], "measured": "one pass over the land: 77.7 s before, 28.6 s after", "remaining": "the gain of a whole step 5 and 7, read from the step seconds of the next bake", "source": "<storage>/bake-review-1221/checks/review/REVIEW-170.md", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1", "landed": "ab09a0b14442 2026-12-22"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: the gain of a whole step 5 and 7, read from the step seconds of the next bake \u00b7 planned: measurement \u00b7 The next bake runs its steps with numpy's wish for huge pages off, and the system seconds of steps 5 and 7 stand in their records"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # BAKE.167 — The bake's large arrays fight for huge pages: a pass over the land spends 67 of its 77 seconds getting memory
@@ -98,3 +98,9 @@ new test would not notice one of two workers missing from the seconds.
 - remaining: the gain of a whole step 5 and 7, read from the step seconds of the next bake
 - source: <storage>/bake-review-1221/checks/review/REVIEW-170.md
 - recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

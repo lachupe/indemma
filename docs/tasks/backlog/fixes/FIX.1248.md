@@ -1,7 +1,7 @@
 ---
 id: "FIX.1248"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "555788ae0b0f 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 79c72b9a (Antigravity subagent)", "day": "2026-12-19", "sha": "555788ae0b", "verdict": "land", "check": ["test_ground_ways.py", "way_records_smoke"], "source": "reviewer's own transcript, Antigravity session 79c72b9a (verdict PASS); it judged the diff of 555788ae0b, compared line by line on 2026-12-22", "landed": "555788ae0b0f 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["680ce309e92b31aedd22e55b0da7dc03", "ab56e06e6b77f9cd6539f116db46e23d"]
-stage: "shots"
-stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1248 — A Creaking Bridge (8537): its ladder sinks into the rock, and the figure stands in the air when coming up
@@ -83,3 +83,9 @@ the request's words, room and day are this ticket's own; the intake held it for 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): the ladder half is met: 8537-player and 8537-player2 show the whole ladder hanging from the bridge's east end against free air down to the rock and water, no longer sunk into the rock. The second ask ("When coming from down, the char floats in the air") is not shown: every picture has the figure at the deck's centre, the room's own spot, none after climbing up the ladder.
 Missing view: room 8537, the request camera of ab56e06e (pose 6896.79:92.24:179.53:334.8:29), taken right after going up from the room below, the figure at the ladder head
 Capture plan: 1bdd7b8d859c73712cf0cda0db7c7f275e4b887642ede6e3dac818e917a221cb
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

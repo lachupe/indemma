@@ -1,11 +1,13 @@
 ---
 id: "MAPEDIT.1147"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1147 — The Last Bridge 5549 drawn by its own model again: shorter, turned, east bank raised, the room below set down
@@ -105,3 +107,9 @@ Pipeline 2026-12-01 (ticket cleanup): branch fix/ground-2 gone (2026-12-01); bac
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. 5550 4.977 = deck; model scale 0.81 yaw 5; 11-22 verifier's pale slab past the deck's south end unchecked. 5774 is 4.4 under Owed: a picture after the next bake (MAPEDIT_1147:5549:orbit:90:0.4:40; guards bridge_deck_crowd_smoke.gd, under_bridge_smoke.gd).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

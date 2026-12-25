@@ -1,7 +1,7 @@
 ---
 id: "FIX.1631"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
 landed: "2a756297ce05 2026-12-25"
 landed_work: "47237ae19ac8"
 review: {"reviewer": "independent reviewer", "day": "2026-12-24", "sha": "2a756297ce05", "verdict": "land", "check": ["indoor_bridge_ground_smoke"], "source": "storage/topics/bugfixing-1223/review-1631.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "2a756297ce05 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (8 commit(s) with changes after the judged 2a756297ce05)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1631 — Indoor bridge rooms lay paving below the bridge where the words name none (5110 Bridge across the Fissure)
@@ -77,3 +77,9 @@ Built 2026-12-24: fix/1631-no-ground-below-indoor-bridges-1224 @ 7f37ea39569f2f7
 ## Note 2026-12-24
 
 Ready for the bake after 2026-12-24's: fix/1631-no-ground-below-indoor-bridges-1224 @ 2a756297ce0569b91598902528a92bbb3c484de4, 4 of 4 smokes. 29 rooms underground lose the floor; 7 keep it by `below`. 110131 Plank stays a dark drop: its words name water and darkness below, the floor drawn there was neither. Not checked: dry_span() (instance_surround.gd, frame_land.gd) for a changed room standing in a land frame.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

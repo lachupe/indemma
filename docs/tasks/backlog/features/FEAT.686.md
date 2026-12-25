@@ -1,7 +1,7 @@
 ---
 id: "FEAT.686"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -12,9 +12,8 @@ fast_check: "tests/request_picture_smoke.gd"
 deep_check: "finds_share_smoke, menu_smoke; live #createticket on a drawn screen"
 implementers: ["aa8fe95b-af56-4d9b-9b64-e42ee5f1d3e9"]
 landed: "8313b4a9e1a3 2026-12-20"
-stage: "live"
-branch: "feat/686-hud-pictures-1220"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.686 — Request pictures show the whole screen, HUD included
@@ -73,3 +72,9 @@ Blockers / unverified: the picture on a real drawn screen is not seen yet (live 
 ## Left open by the review 2026-12-22
 
 The user's request pictures of 2026-12-20 18:22 to 18:24 UTC (MAPEDIT.1517, 1518, 1519), about 19 hours after the landing, show no HUD; which build he ran is not recorded. Missing: one #createticket on a drawn screen of today's main with the HUD in the picture. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

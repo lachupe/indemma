@@ -1,7 +1,7 @@
 ---
 id: "FIX.1566"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "in-memory before/after of all gate records, then the bake after ton
 implementers: ["5c4aacbd-5676-4829-8155-3c6621f6a0bb", "Claude fixer FIX.1566", "FIX.1566 fixer (ordered by session Bake)", "ccb6bc85-b4b5-479e-b349-abeeb8a1fc49", "e97c497d-a07b-4967-8c31-6a895e4825b7", "worker-fixer-FIX.1566-951af775", "worker-fixer-FIX.1566-ead62f6f", "worker-fixer-FIX.1566-f7767179"]
 landed: "c95820a0b9ce 2026-12-24"
 landed_work: "1af6e2f8f739"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1566 — Five dwarven gates are drawn half a unit clear of their own wall (96472 north, 96684 south, 37879 north, 37881 north, 102725 south)
@@ -75,3 +75,9 @@ Fixes after the review (fix/1566-gates-on-kit-1223 @ 45bb7ffbd1, pushed; not bak
 ## Note 2026-12-23
 
 2026-12-23, after the second review (fixer, not the user's words): a fourth commit on fix/1566-gates-on-kit-1223, 3632ca663f, pushed. Split way with a rock face keeps its arch (one today, 38055:north|38120:south, now in FIX.1608); the standing wall's own kit is asked; a raised door gate follows the lifted course; facts row and tests mended. In memory only 38055:north and 38120:south differ from 45bb7ffbd1, and those two do not differ from dfe86627bd. Bake: kit_face.py and wall_kits.py are step 3 code, so the gate change wakes step 3 and what reads its pieces (3l 5 6e 6c 6w 7 7p 7c 7s 7k 8s 8w 8 and on), not only 7s on; step 3 now also imports side_portals. bake.needs in this worktree cannot isolate it (data/world older than the base). The Changelog line of the new commit replaces that of c95820a0b9. Not reviewed again, not landed, not baked, no picture.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

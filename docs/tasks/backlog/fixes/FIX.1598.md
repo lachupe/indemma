@@ -1,7 +1,7 @@
 ---
 id: "FIX.1598"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedit workers session"
 landed: "fb7375b9462f 2026-12-24"
 landed_work: "bb2bcc57de04"
 review: {"reviewer": "wave 2 reviewer (fresh read-only agent)", "model": "Opus 5.6", "day": "2026-12-24", "sha": "a6ac31c8d48e", "verdict": "land", "check": ["test_wayin_drawn.py", "cave_mouths_smoke"], "remaining": "The review was ordered by the ticket's lead session; the reviewer wrote none of the code. Pictures of 3157 N, 3166 E and 14674 E after the bake; the secret leaf 18161 N stands at the water level (follow-up). After the review one line changed: the height goes through Placement (c8be64efc7), read by the lead.", "source": "reports/review-wave2.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "fb7375b9462f 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: The review was ordered by the ticket's lead session; the reviewer wrote none of the code. Pictures of 3157 N, 3166 E and 14674 E after the bake; the secret leaf 18161 N stands at the water level (follow-up). After the review one line changed: the height goes through Placement (c8be64efc7), read by the lead.; a review of what landed (1 commit(s) with changes after the judged a6ac31c8d48e)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1598 — A way in from an underwater room stands on the pond's surface instead of under it (3166 east)
@@ -74,3 +74,9 @@ Capture rooms: 3166, 3157, 18161, 14674
 - remaining: The review was ordered by the ticket's lead session; the reviewer wrote none of the code. Pictures of 3157 N, 3166 E and 14674 E after the bake; the secret leaf 18161 N stands at the water level (follow-up). After the review one line changed: the height goes through Placement (c8be64efc7), read by the lead.
 - source: reports/review-wave2.md
 - recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1241"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,10 +12,9 @@ fast_check: "tests/test_never_a_lone_arch.py and tests/test_props_bake.py"
 deep_check: "after the bake: LONE_MOST 0 and a picture of 5621 Dark Hallway with no free arch"
 implementers: ["db542ac0-5eb8-5e4d-b6e7-e5644d9a611e"]
 landed: "5c999d3f6f05 2026-12-18"
-stage: "live"
-branch: "fix/1241-no-single-arch-1217"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
 requests: ["0093f4e6a524eeb6219f54fd97c0b2bd"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1241 — Never a single archway: a lone archway frame stands free in a room, on no wall (5621 Dark Hallway; the user's hard rule)
@@ -149,3 +148,9 @@ Today's world holds 0 loose arches, but LONE_MOST in tests/test_never_a_lone_arc
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 0093f4e6a524eeb6219f54fd97c0b2bd)
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

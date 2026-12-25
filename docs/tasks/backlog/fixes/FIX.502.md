@@ -1,7 +1,7 @@
 ---
 id: "FIX.502"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,8 +10,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfi
 landed: "478db73fe56d 2026-12-25"
 landed_work: "47237ae19ac8"
 review: {"reviewer": "independent reviewer", "day": "2026-12-24", "sha": "478db73fe56d", "verdict": "land", "check": ["found_merge_local_smoke"], "source": "storage/topics/bugfixing-1223/review-502.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "478db73fe56d 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (8 commit(s) with changes after the judged 478db73fe56d)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.502 — Found rules' keep/cave merge ("one place found in 2 pieces") flips on unrelated hand edits
@@ -92,3 +92,9 @@ then bisecting which claim input the far display change reaches); left for a wor
 ## Note 2026-12-24
 
 Reviewed LAND 2026-12-24 at fix/502-found-merge-local-1224 @ 478db73fe56d034e49ad1e5dca615126ada66165, for the bake after tonight's, never the code alone: it goes into one branch with FIX.1371, 1453 and before FIX.1367. On the merged tree: tools/found_refresh.sh, review the four changed entries (dark-entryway 10 to 15 rooms, flooded-basement gone, the-last-bridge-fortress 32 to 54, ruined-tower gone), accept, commit; keep RULES_VERSION 16 and recompute RULES_CODE when FIX.1367 joins. Smokes: found_merge_local, found_run_apart, space_schema_predicates, rules_hash, space_rules_cache, then found_fresh with --map and found_equivalence. Look after the bake: 116953 west, 5567 to 5579 and the fortress tower rooms.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

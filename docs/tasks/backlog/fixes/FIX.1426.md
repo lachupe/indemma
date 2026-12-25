@@ -1,7 +1,7 @@
 ---
 id: "FIX.1426"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ fast_check: "tests/test_ground_ways.py PierWays"
 deep_check: "a picture of 110713 after the bake with the pier edit"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "76766a4e4085 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1426 names MAPEDIT.1409, MAPEDIT.1460; say whose request it is with task_index.py set FIX.1426 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1426 — A deck less than 1.0 over its water gets a short ladder reaching into the water, not only an arrow
@@ -56,3 +56,9 @@ Capture rooms: 110713
 ## Handoff 2026-12-22
 
 Implemented on fix/1353-pier-over-water-1222 @ 5be167571e, second commit. Shipped world: 23 deck pairs, none changes; the one other deck under 1.0 is Wooden Landing 13452 (0.5 over 13448), whose words name a hatch, so no ladder is asked. With the pier edit and its deck at 0.5: ladder at the west end, way 0.5 to 0.0, base -0.5, bed -0.92 on the shipped land. Heights: <storage>/topics/stabilize-1221/runs/fix1353impl/decks-base.txt. Not run: way_builder_smoke, way_records_smoke; no picture, no bake.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

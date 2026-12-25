@@ -1,7 +1,7 @@
 ---
 id: "FIX.637"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,9 +9,9 @@ owner: "unassigned"
 landed: "cada5a351b6f 2026-12-23"
 landed_work: "cada5a351b6f"
 review: {"reviewer": "independent reviewer agent (opus)", "model": "opus", "day": "2026-12-23", "sha": "cada5a351b6f", "verdict": "land", "check": ["twilight_light_smoke"], "remaining": "pictures at 2434 and 3373 at hours 5.2 and 19.2; the lit horizon on the sun's side at 5.2 (it lifts evenly), unless the user's 'Add blue hour' replaces that line", "source": "reviewer agent's report of 2026-12-23, first HOLD at bb212dadbf mended; summary in the ticket's notes", "topic": {}, "recorded_by": "fd712138-7c73-4c6f-90d3-3db67da0901c", "landed": "cada5a351b6f 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: pictures at 2434 and 3373 at hours 5.2 and 19.2; the lit horizon on the sun's side at 5.2 (it lifts evenly), unless the user's 'Add blue hour' replaces that line"
 implementers: ["FIX.637, 638: twilight, stray lines in the sky", "Fix 637 twilight", "fd712138-7c73-4c6f-90d3-3db67da0901c"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.637 — No twilight: dawn (hour 5.2) and dusk (19.2) look like full night
@@ -104,3 +104,9 @@ The lead, 2026-12-23: the user was not asked about the sun's side, so "Add blue 
 ## Note 2026-12-23
 
 Handed over in the bundle land/small-fixes-1223 @ cbf4099e53, gate 18 of 18 green (2026-12-23)
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

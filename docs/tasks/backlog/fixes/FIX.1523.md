@@ -1,7 +1,7 @@
 ---
 id: "FIX.1523"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -16,8 +16,8 @@ proven: "5ac364e77a0f 2026-12-23 test_perf_tour.py"
 proof_landing: "d74fa36f7196 2026-12-23"
 implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312", "mume-14"]
 review: {"reviewer": "reviewer", "model": "sonnet", "day": "2026-12-23", "sha": "18281949d3a7", "verdict": "land", "check": ["test_perf_tour.py"], "remaining": "one real perf tour on the test machine", "source": "/home/aza/mume/storage/topics/shaders-1221/landed-1223-review.md", "landed": "d74fa36f7196 2026-12-23", "topic": {}, "recorded_by": "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: one real perf tour on the test machine"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1523 — A model read after Play never fails a tour: perf_tour.sh keeps a hand list of line kinds that leaves out MODELS_LATE
@@ -84,3 +84,9 @@ Blockers / unverified: <explicit, or none>
 - remaining: one real perf tour on the test machine
 - source: /home/aza/mume/storage/topics/shaders-1221/landed-1223-review.md
 - recorded_by: a0f3e61f-8aa3-52d3-afe6-f36ffda03312
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

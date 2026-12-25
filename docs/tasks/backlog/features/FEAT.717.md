@@ -1,7 +1,7 @@
 ---
 id: "FEAT.717"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["20fc4e28-ddee-4260-b159-8c08b483f308", "3b786bc1-5468-50ca-bf93-
 landed: "1dc369037b14 2026-12-23"
 landed_work: "9c174d8e91db"
 review: {"reviewer": "Named trees on House V, merge review 2026-12-23", "model": "sonnet", "day": "2026-12-23", "sha": "9c174d8e91", "verdict": "land", "check": ["named_trees_smoke"], "remaining": "Judges the merges with House V cb358e8e31 and Vegetation cb1609414a only, by reading; the feature was reviewed on 1dc369037b. No picture taken: 21988, 21462. Not checked: warm-up of the crown materials. bake/props/decide.py turns a row none into a tree (6972, 99113).", "source": "<storage>/topics/bree-finish/trees-bake2v-review.md", "topic": {}, "recorded_by": "20fc4e28-ddee-4260-b159-8c08b483f308", "landed": "1dc369037b14 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Judges the merges with House V cb358e8e31 and Vegetation cb1609414a only, by reading; the feature was reviewed on 1dc369037b. No picture taken: 21988, 21462. Not checked: warm-up of the crown materials. bake/props/decide.py turns a row none into a tree (6972, 99113)."
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.717 — Trees named in a room's text get the size, place and kind the words give
@@ -134,3 +134,9 @@ Reworked after the HOLD: feat/named-trees-717 @ e9cbe6f699. Four smokes pass on 
 ## Landed 2026-12-23
 
 On main with bake2, be9342e04f. No picture yet; the user allowed one small Bree set on 2026-12-23 (street, square, oak crossing, by day and at dusk). Open faults: FIX.1546. The worktree on the test machine is removed.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "PERF.157"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "warm kinds census test"
 deep_check: "laptop tour through the screenshots session"
 implementers: ["174c063e-383c-400e-b8fe-65f24f85a6a7", "Laptop performance and shader tracks"]
 landed: "4adea6f1db3d 2026-12-20"
-stage: "live"
-stage_note: "Coordinator \u00b7 measurement \u00b7 a laptop run with containers and a corpse logs no features.container_view long frame and no 'drawn but not held' line"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.157 — Room contents view: a 30 s main-thread wait stopped the game; its fade-ring materials miss shader warm-up
@@ -48,3 +48,9 @@ remove its class at the source, no timeout or retry).
 
 Census: tools/warm_kinds.sh lists the container view's kinds; a laptop run with containers shows no
 features.container_view long frame over the budget and no "drawn but not held" line.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

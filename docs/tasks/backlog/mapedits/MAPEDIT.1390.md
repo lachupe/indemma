@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1390"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "17002a51030c46ed254d9a8eac26fda2"
 requested_at: "2026-12-08T21:21:05Z"
 landed: "62ba87491e16 2026-12-09"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1390 — again, broken ground under the huts. This time in an instance
@@ -132,3 +134,9 @@ The user's words (tools/accept.py, 2026-12-17-2224-2.json):
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. FIX.1289 says the cause (cut-through cell) was cured by 881040ae51 of 12-18, after those words; in this bake Owed: a picture after the next bake (look: 13228:orbit:180:0.6:40 and 13230:orbit:0:0.7:40).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

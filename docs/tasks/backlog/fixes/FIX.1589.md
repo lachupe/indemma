@@ -1,7 +1,7 @@
 ---
 id: "FIX.1589"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,9 @@ fast_check: "tests/test_built_floor.py"
 deep_check: "built_floor_smoke, terrain_smoke, drawn_height_smoke, native_bands_smoke"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 landed: "5f9e243109de 2026-12-24"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 track: "House kit track"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1589 — Built floors bend like rubber: a hall's or paved road's tiled floor swings up and down in waves between rooms of different height (Moria 96472)
@@ -62,3 +62,9 @@ Parked (status unchanged, in verification). On main and in the bake of 24 Dec; a
 ## Closing review 2026-12-25
 
 Held (narrow). Same gap as FIX.1585: the straight ramp in a real lower room is not shown. One proof closes both: a floor-level side view along the ramp in 34387 west or 37883 east, or the calculated height from the nb1224c layout.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

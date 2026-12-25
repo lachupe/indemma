@@ -1,7 +1,7 @@
 ---
 id: "FEAT.698"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -13,8 +13,8 @@ fast_check: "cover_plan_smoke and active_area_smoke, compare 2226 and 2043"
 deep_check: "Cross grass fade in both directions and compare near and normal preset costs"
 implementers: ["01a2944b-bd5a-7442-af5b-d60c47aa7963", "Land improvement"]
 landed: "d85ed13fc05e 2026-12-21"
-stage: "live"
-stage_note: "Coordinator \u00b7 landed, pending independent verification against the released world"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.698 — Shire meadow — layered grass from the player's feet to the next slope
@@ -69,3 +69,9 @@ Much better. Go on with another iteration. Richer grass in the foreground, more 
 ## Third meadow comparison
 
 DeepSeek V4.1 Flash third grass pass at e4ab3a0424. Independent Codex review cleared the nested distance meshes and the grass-only grade after a correction for crop layers. Eight views including overcast under <storage>/land698/third/grass. Natural olive and green swaths improved on Far Downs. The mapped wasteland remains sparse. Existing far bake unchanged. Same nine-step walk on near median/p95 167.85/228.55 ms vs 163.47/217.37, normal 141.16/182.43 vs 165.27/238.94 and 165.80/206.42. Opening scene primitives near 582522 vs 970937 and normal 785829 vs 1831476. Opening render time rose from 20.68/20.38 to 24.35/29.62 ms. Peak static near/normal 5507/5636 MB vs 5519/5654. Ending 1949 near identical, normal 11278 vs 15028 and 11700. Median settle frames 0. Single runs with differing visible counts do not establish a general frame-time improvement. Same allocator message at exit. Measurements before crop changes.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

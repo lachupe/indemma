@@ -1,7 +1,7 @@
 ---
 id: "FIX.1297"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ deep_check: "tests/test_hand_receipts_baked.py after a bake, tests/hand_edits_ho
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "516e10dfbc3d 2026-12-22"
 landed_work: "4fbc762fd7e1"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py or *_smoke that proves it)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1297 — Way fields answer in the receipt book: way_models, ways, climb, path_course, trodden, road_style, streets, up_a_tree (FIX.832 child 4)
@@ -61,3 +61,9 @@ Blockers / unverified: <explicit, or none>
 ## Handoff 2026-12-21
 
 Branch fix/1297-way-receipts-1221 @ ca77b9422f7c7caa3844fbc7d7efb7e12c369780 (pushed, base f8f05de054). Implemented: bake/ways/way_receipts.py, called by step 8w; seven fields moved to receipt, open fields 66 to 59. Ran, all exit 0: the Python modules test_way_receipts, test_bake_recipe, test_step_folders, test_way_records_contract, test_hand_field_answers, test_hand_receipts, test_one_canopy_rule, test_bake_folders, test_bake_import_contracts, test_fact_owners and other covering ones; tools/facts.py check. Read-only trial on the worktree's baked world: 40 lines, 40 receipts (36 taken, 2 moved, 2 waiting). test_hand_receipts_baked skipped: no baked hand_receipts.json yet. Not run: bake, Godot, quick_gate, an independent review. NEEDS BAKE (step 8w), then test_hand_receipts_baked, tests/hand_edits_hold_smoke.gd and the landing gate. For review: tests/test_one_canopy_rule.py allows two exact lines of way_receipts.py that name the up_a_tree field to compare it, not to decide it.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

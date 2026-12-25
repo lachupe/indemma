@@ -1,7 +1,7 @@
 ---
 id: "FIX.1567"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
 landed: "b2c047bd5dfa 2026-12-24"
 landed_work: "cbf62e313cba"
 review: {"reviewer": "fresh indemma-reviewer subagent, wrote no code", "day": "2026-12-23", "sha": "b2c047bd5d", "verdict": "land", "check": ["instance_floors_smoke"], "source": "storage/topics/bree-finish/1223/land-over-floors-review.md", "topic": {}, "recorded_by": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "landed": "b2c047bd5dfa 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: camera unclear: the text of FIX.1567 names FEAT.716; say whose request it is with task_index.py set FIX.1567 --request=ID, or --drop-request=ID --note=WHY where it is only quoted"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1567 — Instance rooms larger than one cell: the frame's land stands above the room's relief floor and cuts it in smooth curves (Bree 117669, 117090, 117663, 117660, 117077)
@@ -76,3 +76,9 @@ The user, 2026-12-23 about 21:17, in the Graphics session, after the before and 
 - check: instance_floors_smoke
 - source: storage/topics/bree-finish/1223/land-over-floors-review.md
 - recorded_by: 8a4720e5-4b8c-5511-b19f-daf42d23a017
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

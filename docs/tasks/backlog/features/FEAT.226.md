@@ -1,14 +1,14 @@
 ---
 id: "FEAT.226"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "bake/land"
 renamed_from: []
 owner: "unassigned"
 landed: "d85ed13fc05e 2026-12-21"
-stage: "live"
-stage_note: "Coordinator \u00b7 landed, pending independent verification against the released world"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.226 — Landform field: hills, perches and cave-mouth humps from compiled objects
@@ -207,3 +207,9 @@ Pushed feat/hill-faces-226 @ a6c1a7d4b3. Closed hill bands now enter the held se
 ## 2026-12-21 Hill classification and rendering
 
 Pushed feat/hill-faces-226 @97c30000973df8fbc1b6602f2c4452064ad0e12d on main f2aef37242. Horizontal one-way exits, local gentle slopes and named blockers excluded from forced hill faces. Full-strength hold only. Fix narrow ridge drop, crossing cut axis and order-dependent side materials. Two DeepSeek readers. Static git diff checks clean. Testing held. Reconcile FIX.798 level_pairs after package lands, check focused landform_field, face_kinds, abrupt_face and planes_keep tests, trial bake, check walk deltas, faceless ratchet and pictures before review.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

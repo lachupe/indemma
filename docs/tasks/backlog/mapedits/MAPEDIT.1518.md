@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1518"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,7 +16,8 @@ landed: "cc159cf77cc9 2026-12-22"
 review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["room_windows_smoke"], "remaining": "no picture of the window", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "cc159cf77cc9 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 implementers: ["House kit"]
 asked_user: "2026-12-24 cc159cf77cc9 aa920af9e096b5ac the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1518 — double window, lower right window on the frontal side
@@ -160,3 +161,9 @@ Capture plan: 019a6bd0c7f56a8d22d63e0edd26e2617efbad464ece4ce9d76329b4eb76d198
 - remaining: no picture of the window
 - source: <storage>/verify-queue/review-accept-1224.md
 - recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

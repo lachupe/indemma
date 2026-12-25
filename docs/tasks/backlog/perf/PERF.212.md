@@ -1,7 +1,7 @@
 ---
 id: "PERF.212"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 verification: {}
 worker_size: "medium"
 landed: "9cadeaaf146d 2026-12-23"
-stage: "live"
-stage_note: "Missing to close: an independent review; the measured number \u00b7 name the builder with ticket_review.py attribute PERF.212 --session=ID"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.212 — Per-frame main-thread scans run again although nothing changed (filler, storey cuts, land keys, character sheet, inspector)
@@ -53,3 +53,9 @@ everything is freed), space_shell_smoke (guard-tower walls).
 Gate: tools/quick_gate.sh --landing passed on the rented machine for this commit (8 of 8, 6 cached); handover_check ok, bake fresh.
 Next action: the coordinator lands.
 Blockers / unverified: no saving in ms measured; no pictures; the character sheet item has no test of its own.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

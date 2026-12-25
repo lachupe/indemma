@@ -1,7 +1,7 @@
 ---
 id: "FIX.1379"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,6 +14,8 @@ requests: ["MAPEDIT.1257"]
 landed: "00fee9da0fae 2026-12-22"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Mapedits", "Tickets Verification", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 review: {"reviewer": "verify-reviewer-1224", "model": "sonnet", "day": "2026-12-24", "sha": "b252bf33cf02", "verdict": "land", "check": ["lighting_smoke"], "remaining": "the user's yes on one picture at 101448", "source": "<storage>/verify-queue/review-green-1224.md", "landed": "00fee9da0fae 2026-12-22", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1379 — The light the player carries is too weak under rock
@@ -117,3 +119,9 @@ Shown room 101448 on that day's main (<storage>/verify-queue/plan-1224/FIX.1379/
 - remaining: the user's yes on one picture at 101448
 - source: <storage>/verify-queue/review-green-1224.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

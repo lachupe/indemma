@@ -1,14 +1,14 @@
 ---
 id: "FIX.1000"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "8e5511ecf13b 2026-12-20"
-stage: "shots"
-stage_note: "landed 2026-12-20; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1000 — 10037: the way up is drawn as a rock column with a timber slab and a plank frame floating in the air above it, from a record that reads hole although the room's words describe a massive rock with a steep face
@@ -192,3 +192,9 @@ NOT-FIXED fix: 8e5511ecf1; check: open_air_climb_smoke why: verification 2026-12
 ## Note 2026-12-23
 
 Stage shots is right. The failed pictures of 2026-12-20 (16:34) show 25fad6c085; the landed 8e5511ecf1 was committed after them (17:43: a lit, uneven rock with readable ledges) and has not been pictured. So the 'no later fix found' of the evidence check of 2026-12-23 does not hold. Missing: new pictures of 10037 on main and a verdict, an independent review on the record, the question's section marked answered (the user answered on 2026-12-17).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.111"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.111"
 owner: "unassigned"
 request_id: "ba00796d2625f3605791d7ea725f6baa"
 requested_at: "2026-10-25T21:23:09Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.111 — In this room exits east and south are blocked, but this is totally invisible. Also the water is sqau
@@ -143,3 +145,9 @@ FIX.1610 takes the gateway away; then a picture of 7013 decides whether 7014's n
 ## Outcome 2026-12-24: met
 
 The gateway was FIX.1610; the picture also decides whether 7014's natural bridge needs a model. On main since b0bf5cc589 or later (checked 2026-12-24). Waits for a picture of this place.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

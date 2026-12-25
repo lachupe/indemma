@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.683"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "0801de21c085f149303ef11ed5addf6f"
 requested_at: "2026-11-13T21:23:56Z"
 implementers: ["76f6b76b-fe9c-4e47-9024-81dfa08b8711", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-683"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.683 — This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origi
@@ -148,3 +150,9 @@ Yard 5047: ruin walls (hand line mapedit728-old-castle-ruin-walls), two rubble h
 ## Outcome 2026-12-24: met
 
 On main since package nb1233 (b0bf5cc589, 2026-12-24). Commit 054a0d5961, ruined parapet and rubble on the castle walls. Waits for a picture.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

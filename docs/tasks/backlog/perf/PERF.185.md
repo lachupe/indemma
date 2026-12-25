@@ -1,7 +1,7 @@
 ---
 id: "PERF.185"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -12,7 +12,8 @@ fast_check: "shader_compile_smoke on the three renderers; count_ref.py --compare
 deep_check: "the pixel-difference views and glbench"
 implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "71c6da012e96 2026-12-23"
-stage: "live"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.185 — Water works out its waves where they are faded to nothing: far water and the shore's broken line
@@ -75,3 +76,9 @@ The landing 5e8290b9a6e2 names it in a `Fixes:` trailer, but its rooms (110683) 
 ## Note 2026-12-23: the failed verification above is void
 
 FIX.1571: the room check counted landings that baked nothing, so 'Verification 2026-12-23: failed' says nothing about this ticket.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

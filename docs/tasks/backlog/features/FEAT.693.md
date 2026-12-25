@@ -1,7 +1,7 @@
 ---
 id: "FEAT.693"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "python3 -m unittest tests.test_task_index tests.test_status_board t
 deep_check: "Full landing gate covers 23 affected Python unit tests, agent_types check, and skills check; no world bake needed."
 implementers: ["Ticket stages and backlog audit", "agy-20c1b974"]
 landed: "a49d2c669475 2026-12-20"
-stage: "live"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.693 — Explicit in-progress and handed-over ticket stages, pickup metadata, and script-only ticket workflow
@@ -74,3 +74,9 @@ Implemented: canonical `in-progress`/`handed-over` stages with legacy aliases, `
 Validation: pending full unittest + `quick_gate.sh --landing`.
 Next action: land branch, then migrate active `fixing`/`gate` records on `ledger` to `in-progress`/`handed-over`.
 Blockers / unverified: none
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

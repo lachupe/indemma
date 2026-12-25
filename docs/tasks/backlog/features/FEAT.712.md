@@ -1,7 +1,7 @@
 ---
 id: "FEAT.712"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["20fc4e28-ddee-4260-b159-8c08b483f308", "3b786bc1-5468-50ca-bf93-
 landed: "e7f8ece94e0f 2026-12-22"
 landed_work: "65604dfe613f"
 review: {"reviewer": "Daylight review 2026-12-22", "model": "opus", "day": "2026-12-22", "sha": "65604dfe61", "verdict": "land", "check": ["lighting_smoke"], "remaining": "Not looked at after the fix: dusk ramp, cloud at noon, prop shadows on rock while crossing a mouth.", "source": "<storage>/topics/light712/review-half.md; last look: test-only change, equivalent", "topic": {}, "recorded_by": "20fc4e28-ddee-4260-b159-8c08b483f308", "landed": "e7f8ece94e0f 2026-12-22"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Not looked at after the fix: dusk ramp, cloud at noon, prop shadows on rock while crossing a mouth."
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.712 — Daylight uses its full brightness range: sun, fill, land and water recalibrated together, judged from five places
@@ -88,3 +88,9 @@ The user chose "Half" on 2026-12-22 (asked in the pictures session, board 1b4ea3
 - remaining: Not looked at after the fix: dusk ramp, cloud at noon, prop shadows on rock while crossing a mouth.
 - source: <storage>/topics/light712/review-half.md; last look: test-only change, equivalent
 - recorded_by: 20fc4e28-ddee-4260-b159-8c08b483f308
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

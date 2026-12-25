@@ -1,7 +1,7 @@
 ---
 id: "FIX.1328"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfi
 landed: "531aea15c279 2026-12-25"
 landed_work: "47237ae19ac8"
 review: {"reviewer": "fresh reviewer b6-bake", "day": "2026-12-24", "sha": "531aea15c279", "verdict": "land", "check": ["test_readings_ground.py"], "source": "storage/topics/bugfixing-1223/review-b6-bake.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "531aea15c279 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (9 commit(s) with changes after the judged 531aea15c279) \u00b7 planned: scenario \u00b7 a plain regeneration changes nothing"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1328 — readings_ground.json is out of step with its tool: a plain regeneration drops the ground cover of four rooms
@@ -68,3 +68,9 @@ Found by the FIX.1131 worker: tools/readings_ground.py run on f8f05de054 no long
 - check: test_readings_ground.py
 - source: storage/topics/bugfixing-1223/review-b6-bake.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

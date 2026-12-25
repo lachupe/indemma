@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.893"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "77384cb242bcb4006d6f772a5916fdde"
 requested_at: "2026-11-16T21:20:31Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.893 — south is only covered with this supposedly earth thing. But there is no exit. Its too low, should ne
@@ -94,3 +96,9 @@ The cause is not a placement on the map. FIX.375 covers it; this place is in its
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. 11031 S: 100% closed at 1.0 and at 1.7 (was 96%/43%); 34 block + 19 thicket pieces Owed: a picture after the next bake (FIX.375 (confirm m893:11031:side:south)).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

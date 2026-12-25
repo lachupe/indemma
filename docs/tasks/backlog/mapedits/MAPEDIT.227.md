@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.227"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "690e96d72b83359214ee68482addeea7"
 requested_at: "2026-10-31T14:29:24Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.227 — this should be a normal room, not a miniature. Normal room taking place on top of the hill, or its w
@@ -113,3 +115,9 @@ Capture room 113001 looking west. What is left is the height of the entrance.
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. 113001 floor 1.55; all 13 entrance pieces of 113001:west sit at z 1.28-2.59, entrance kind doorway (side_pieces.bin). 113726 is a world room at 9.96. Guard: verify.py doors.faults() Owed: a picture after the next bake (close on picture MAPEDIT_227:113001:side:west).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

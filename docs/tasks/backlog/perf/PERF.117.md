@@ -1,7 +1,7 @@
 ---
 id: "PERF.117"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -12,9 +12,8 @@ fast_check: "Side tile worker fixture covers cold and warm dispatch, change inva
 deep_check: "Compare actual Bree tiles and walk on the edit machine with the same pack"
 implementers: ["01a27600-f831-7392-80c3-94078c569be0", "31406a2e-7fe1-4496-9608-1f40045aaa57", "coordinator-85f0ef5cd1ff"]
 landed: "796826e35863 2026-12-16"
-stage: "live"
-branch: "records/landed-trailers-1216"
-stage_note: "Coordinator \u00b7 scenario \u00b7 Cold tiles resolve variants on the first worker pass and keep the same transforms on return"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.117 — Prepare nearby terrain incrementally and share immutable side tile inputs
@@ -113,3 +112,9 @@ The Python index probe used existing records in a disposable pack. Run the norma
 side bake for the new index. Old packs retain the scan path. Still open are
 rendered current-room detail latency on the laptop, terrain preparation and review.
 Evidence is in storage/perf/assembly-1216/RESULTS.md.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

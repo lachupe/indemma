@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1438"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "4045e5125adc3b7097d9ca5fc4f8dcbc"
 requested_at: "2026-12-11T12:21:57Z"
 landed: "24d2ebd8d58d 2026-12-12"
 implementers: ["23f713ed-0ef4-4437-8807-9cd312b29c30", "mapedit-1438"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1438 — and PLEASE remove the archway standing at the side. It is either an archweay in the WALL to the sout
@@ -143,3 +145,9 @@ Already met in the data of 2026-12-23, not seen in a picture. 5621's south way h
 ## Status 2026-12-23
 
 Worked on today, see the outcome noted above. Owed: a picture after the next bake.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.319"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,8 @@ implementers: ["5bc737cf-c625-47d2-a772-5654c3b5afdc", "Mapedits"]
 landed: "fb7375b9462f 2026-12-24"
 landed_work: "bb2bcc57de04"
 asked_user: "2026-12-24 fb7375b9462f 0642c14b47528423 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.319 — Door of 3166 Inside a Pond stands far from its water: read the room text, then lower the door or keep it under water
@@ -65,3 +66,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Status 2026-12-23
 
 Looked into today; it waits on FIX.1598 (a way in from an underwater room). Threshold room floor 8.92 = pond water level 8.92 (heights.json, water.json); bed 7.3; so the mouth stands ON the surface, not under it. Refutes the 11-07 note "drawn below the surface". Read in data; drawn mouth not seen. guard: none
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

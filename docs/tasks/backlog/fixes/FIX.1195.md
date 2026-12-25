@@ -1,15 +1,15 @@
 ---
 id: "FIX.1195"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "74d760c5b58f 2026-12-23"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1195 names FIX.793; say whose request it is with task_index.py set FIX.1195 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.1195 --session=ID"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1195 — A doorway's arch is centred on the one wall of its stretch, not on the side line
@@ -55,3 +55,9 @@ Ready. The one-wall slice it waits for is on main (70a2129752, 2026-12-17); both
 ## Check 2026-12-22 (House kit)
 
 Checked at f2ebdd82b3: still real, the gate piece is centred on the line and the wall is not, 0.35 m proud. Taken with FIX.1221 on fix/kit-wall-depth-1222.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

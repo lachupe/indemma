@@ -1,7 +1,7 @@
 ---
 id: "FEAT.632"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "presentation/graphics"
 renamed_from: []
@@ -12,9 +12,8 @@ fast_check: "Shader and lighting checks with unchanged sampler inventory"
 deep_check: "Compare the same street at walking and playing distance in clear weather and rain, and toggle contact shadows in the square"
 implementers: ["01a27933-e09a-7701-89c7-569e1def750d"]
 landed: "3d4c274443de 2026-12-16"
-stage: "shots"
-branch: "feat/paving-wear-dec15"
-stage_note: "Verifier \u00b7 visual \u00b7 Broken stones leave uneven pockets and grounded scenery keeps legible bases in Bree daylight without a dark rim \u00b7 capture --queue"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.632 — Worn paving gaps and contact shadows beneath scenery
@@ -94,3 +93,9 @@ Reviewer: session 01a27bd1-c990-7730-b2b5-88691f389d0b, 2026-12-15. Judged SHA: 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows 117078 at low eye height looking across the paving in daylight; all eight pictures are top-down/overhead views, so the requested walking-level view of worn paving gaps and daylight contact shadows is absent
 Missing view: 117078 at low eye height, close to the fountain and the lamp post by the long house, looking across the paving in daylight
 Capture plan: 9cc4a57bf81fc096f22788b13215d5e4e50d28aad3cc9977b3bfac70c1f18c1f
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "BAKE.165"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.165"]
@@ -14,8 +14,8 @@ implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake", "mume-18"]
 landed: "99e80a7f6d2c 2026-12-22"
 landed_work: "99e80a7f6d2c"
 review: {"reviewer": "a fresh review agent (REVIEW-165-166)", "day": "2026-12-22", "sha": "99e80a7f6d", "verdict": "land", "check": ["test_piece_runner.py", "test_runner_reads.py"], "measured": "the count of a worker's pages: 11.57 ms an item before, 0.35 ms after", "remaining": "side_land's seconds in a real bake; a pool of one worker still notes its parent's pages (PERF.171)", "source": "<storage>/bake-review-1221/checks/review/REVIEW-165-166.md: land with the repair and two small conditions, both met in 99e80a7f6d and the ticket", "topic": {}, "recorded_by": "2745cdd2-aab8-5221-8987-7075e448bfa1", "landed": "99e80a7f6d2c 2026-12-22"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: side_land's seconds in a real bake; a pool of one worker still notes its parent's pages (PERF.171) \u00b7 planned: measurement \u00b7 side_land.apply in the 'clock join' line of step 5's log is under 100 s in the next bake that grades all ways (965, 980 and 1,023 s on 2026-12-21, 32 s where they were read back)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # BAKE.165 — Bake pools: every task paid for a walk over its worker's whole memory, and every worker copied its parent's heap
@@ -90,3 +90,9 @@ not edges, frame_storeys and rooms: their numbers stand three to five times over
 - remaining: side_land's seconds in a real bake; a pool of one worker still notes its parent's pages (PERF.171)
 - source: <storage>/bake-review-1221/checks/review/REVIEW-165-166.md: land with the repair and two small conditions, both met in 99e80a7f6d and the ticket
 - recorded_by: 2745cdd2-aab8-5221-8987-7075e448bfa1
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

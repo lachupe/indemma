@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1256"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -11,6 +11,8 @@ requested_at: "2026-11-28T00:20:11Z"
 covered_by: "FIX.793"
 landed: "97fcf0ea9d09 2026-12-18"
 implementers: ["5425ff1c-ac38-4fb9-bb71-3142f3401341", "920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "mapedit-1256"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1256 — this probably is hewn stone, but it needs a better texture then
@@ -161,3 +163,9 @@ Cause (read in code): baked side pieces are drawn by SideKitDraw, which never as
 ## Outcome 2026-12-24: met
 
 On main since package nb1233 (b0bf5cc589, 2026-12-24). Commit 766c52e428, the baked hewn wall is drawn in the hewn stone. Waits for a picture.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

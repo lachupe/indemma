@@ -1,7 +1,7 @@
 ---
 id: "FEAT.684"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -12,9 +12,8 @@ fast_check: "tests/window_move_resize_smoke.gd: move, resize, least size, reopen
 deep_check: "Room Details and Field Intel smokes on the shared frame"
 implementers: ["3998b205-81cc-50a1-b751-3a9f4c397f13"]
 landed: "398fc2b7cc88 2026-12-20"
-stage: "live"
-branch: "feat/hud-movable-windows-1219@398fc2b7cc"
-stage_note: "Coordinator \u00b7 scenario \u00b7 A window dragged and resized in the HUD stands where left after its settings are read back"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.684 — Game windows move, resize and keep their place between starts
@@ -70,3 +69,9 @@ log_settings, group_window, loot_dialog, window_frame, account_screen, character
 smokes. window_region_smoke fails on main as well (FIX.1290), not from this branch.
 Next action: land; then the user moves and resizes windows in play and restarts (live check).
 Blockers / unverified: not yet tried in the live game; UI-scale changes between starts keep the place in HUD units.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

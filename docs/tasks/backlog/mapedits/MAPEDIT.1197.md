@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1197"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,8 @@ request_id: "505b619ff335cddfab519cf67f1d766c"
 requested_at: "2026-11-25T22:45:06Z"
 landed: "982c0ce6798b 2026-12-21"
 asked_user: "2026-12-24 982c0ce6798b ea419a82b83e3c3a the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1197 — hmmm, gravel! we missed this floor type
@@ -124,3 +125,9 @@ The water shore and ground field checks passed (18 + 40). In <storage>/ticket-sh
 ## 2026-12-21 matched views
 
 Final 0fa5a4683c captured 4/4 in <storage>/ticket-shots/gravel3-1221/MAPEDIT.1197. Red, brown and gold stones read in 5939-close and both play directions. At overview distance the bed blends into the water. The rectangular ground gap near the building in play-south predates the gravel change and was reported to the coordinator. A static view cannot confirm stability while moving. The coordinator confirmed the post-bake runtime package (8e63c9dc61c0). Verify on main after integration.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

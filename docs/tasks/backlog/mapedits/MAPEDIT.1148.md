@@ -1,11 +1,13 @@
 ---
 id: "MAPEDIT.1148"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1148 — Emyn-nu-Fuin heart: 27 rooms in the gap, the rest split into instances, each canyon its own
@@ -139,3 +141,9 @@ slot lies east to west (the readings give "north-south" for the Gully and the Bl
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. canyon instances exist; spec hand_20261122_emyn_heart places 27 rooms. Three long exit lines remain in the 7-room upper pass Owed: a picture after the next bake (guard tests/test_specs_apply.py).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

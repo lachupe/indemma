@@ -1,15 +1,15 @@
 ---
 id: "FIX.1221"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "74d760c5b58f 2026-12-23"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 name the builder with ticket_review.py attribute FIX.1221 --session=ID"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1221 — A doorway piece several kits lay is fitted to one kit's wall, and stands proud of the thinner walls
@@ -55,3 +55,9 @@ FIX.94 (the shard at the elven gate) has landed: d10b4f1471, 2026-12-17, not ver
 ## Check 2026-12-22 (House kit)
 
 Checked at f2ebdd82b3: still real for the elven gate only, 1.0 m deep in 0.6 m walls, about 107 places. Taken with FIX.1195 on fix/kit-wall-depth-1222.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

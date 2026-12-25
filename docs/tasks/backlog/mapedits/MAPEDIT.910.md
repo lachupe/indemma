@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.910"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "ed2316fe5d31a88ea6bd2bd230d23702"
 requested_at: "2026-11-17T13:46:05Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.910 — hmm, this room looks full open from the outside. How do we solve this usually? I hesitate to put it 
@@ -104,3 +106,9 @@ The user, 2026-12-11: keep open, narrowed to a cover for the room: 3129 is a wal
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. 3129 is still a cave instance (world_caves, FEAT.212, older than the 12-11 decision) Owed: a picture after the next bake (MAPEDIT_910:3130:orbit:90:0.5:25 plus an inside view of 3129).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

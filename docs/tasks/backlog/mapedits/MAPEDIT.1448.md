@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1448"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "7aa302c3473f69f62e892d3ea065cc2f"
 requested_at: "2026-12-12T02:20:09Z"
 follows: "MAPEDIT.1431"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1448 — Oh, that square thingie and the others are stalactites and stalagmites?!
@@ -132,3 +134,9 @@ A fresh picture comes first; no fix is filed yet. 5609, 2026-12-12: "Oh, that sq
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. code unchanged: cave_formation_draw.make_shapes() appends each shape once, stand-in or not (code read only) Owed: a picture after the next bake (cold-start mapedit1448:5609:eyes:0; if squares remain file a FIX).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1102"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -12,7 +12,8 @@ implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
 asked_user: "2026-12-24 65489570f3c4 2b97defd409c021e the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1102 — this rooms belong to be ABOVE the forest, above the exit down. This is like storey or two storey hig
@@ -89,3 +90,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Outcome 2026-12-21
 
 Spec ready 2026-12-21 (batch 1221, branch mapedit/1221-tree-village): tools/place_by_hand/mapedit_20261221_tree_village.json, not applied yet. The 15 rooms up in the trees (11311-11322, 11324-11326) become one instance, space:tree-village, entered up from Large Tree 11304; Village Clothery 11323 keeps its own house inside it. An instance and not a storey of the world: the user allowed it here, and ADR 0203 waits for FEAT.445. This is newer than the user's word of 2026-11-15 on MAPEDIT.390 ("NOT an instance and fits well"), which still holds for the forest floor. Undo: drop the ticket's lines from the spec and the hand layer. Godot checks owed. Visual acceptance: pending.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

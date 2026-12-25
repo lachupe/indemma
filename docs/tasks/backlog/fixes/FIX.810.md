@@ -1,7 +1,7 @@
 ---
 id: "FIX.810"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 implementers: ["Vegetation", "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24"]
 landed: "9c3bb752d8f5 2026-12-22"
 landed_work: "9c3bb752d8f5"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.810 names FIX.798; say whose request it is with task_index.py set FIX.810 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.810 — How tall a tree stands: one size table per growth class, not six ranges
@@ -95,3 +95,9 @@ Built: data/tree_heights.json is the one table of tree heights per growth class.
 ## Note 2026-12-22
 
 2026-12-22: reviewed LAND after the gate; repaired round 2 @ 9c3bb752d8; handed to the coordinator for the combined gate. Before/after pictures of the named rooms are still owed for the acceptance (no visible change expected).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

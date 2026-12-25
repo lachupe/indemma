@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1525"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -18,7 +18,8 @@ landed: "b869df02b1c5 2026-12-24"
 landed_work: "87f6f9163f47"
 review: {"reviewer": "wave 3 reviewer (fresh read-only agent)", "model": "Sonnet 5.6", "day": "2026-12-24", "sha": "b869df02b1c5", "verdict": "land", "check": ["offline_world_smoke"], "remaining": "The user's look in the game. With no place picture the row can overlap what stands below the minimap, as before this change.", "source": "<storage>/mapedit-batch/1223/reports/review-wave3.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "b869df02b1c5 2026-12-24"}
 asked_user: "2026-12-24 b869df02b1c5 e730f95aae292456 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1525 — align the buttons
@@ -158,3 +159,9 @@ The user, 2026-12-24, asked which buttons should line up: "Noon/Clear/Dry row".
 - remaining: The user's look in the game. With no place picture the row can overlap what stands below the minimap, as before this change.
 - source: <storage>/mapedit-batch/1223/reports/review-wave3.md
 - recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

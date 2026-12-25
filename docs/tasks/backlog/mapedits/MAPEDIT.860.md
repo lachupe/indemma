@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.860"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "7f606cb9ece414e8d8a64ee26a2fcfee"
 requested_at: "2026-11-16T21:02:41Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.860 — west rooms flicker like hell.This probably shouild not be a miniature
@@ -102,3 +104,9 @@ A fresh picture comes first. FIX.571 (props flush with the floor) was closed on 
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. still one miniature (ADR 0406 keeps one instance); FIX.571 closed without a picture Owed: a picture after the next bake (two angles: 105219:orbit:0:0.7:30 and :orbit:90:0.7:30; reopen FIX.571 if it flickers).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

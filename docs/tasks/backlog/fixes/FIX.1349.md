@@ -1,7 +1,7 @@
 ---
 id: "FIX.1349"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "76766a4e4085 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1349 names MAPEDIT.1446, MAPEDIT.1426, MAPEDIT.1463; say whose request it is with task_index.py set FIX.1349 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 A house's opening is levelled to the ground room it stands on"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1349 — A house's opening is levelled to its room's own floor, not to the ground room it stands on
@@ -85,3 +85,9 @@ Blockers / unverified: see the proof levels under Cause
 ## Handoff 2026-12-22, implemented
 
 Branch fix/1349-opening-ground-1222 @ 3251b88f36. No bake, no Godot run. - One opening of the world changes: 103154 east, 4.56 to 7.20. 5567 east (same space, no cells on the footprint), 11262 east and 93651 west keep theirs. One pass top's stub leaves a footprint: 5718 west. - Run on the baked tile with the real opening, crest, hold() and lay() (runs/fix1349/impl/sim.py in the topic folder): the cell 7.15 to 7.20 whole, the climb inside 103154 4.5, 5.85, 7.15 over 4 units, the chapel seated at 7.15 (row's rise 2.6377), no door fault. The tile solve, the banks and the pits were not run. - hold() and lay() over the whole baked map, old code against new without a ground room: equal land and rows. With it: 118 points, all in x 324 to 326, y -75 to -73. - Pictures decide the east and south-east edge of the pad over 5718 and 5706 (2.5 to 5 down). - Say to the user with the picture: chapel and courtyard are level at 7.15; if the hill still reads as a second layer, 5705 and the chapel come down together by a hand line (about 1.0). - Left alone, a small ticket of its own (editing spaces.py wakes about 14 steps): bake/inputs/spaces.py picks the first stated ground room in spaces_of() and the last in space_levels; land_lay.py lays the footprint at the ground room's coarse height (6.2) before the planes end it at 7.15.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

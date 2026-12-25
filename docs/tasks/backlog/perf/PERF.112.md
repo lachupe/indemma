@@ -1,7 +1,7 @@
 ---
 id: "PERF.112"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
@@ -12,9 +12,8 @@ fast_check: "frame_budget_smoke and room_ladder_smoke with pressure and deadline
 deep_check: "Match pack and settings on the Bree arrival, recording text latency and missing detail"
 implementers: ["01a27600-f831-7392-80c3-94078c569be0", "31406a2e-7fe1-4496-9608-1f40045aaa57", "coordinator-85f0ef5cd1ff"]
 landed: "796826e35863 2026-12-16"
-stage: "live"
-branch: "records/landed-trailers-1216"
-stage_note: "Coordinator \u00b7 scenario \u00b7 Quiet catch-up yields immediately to input and combat and restores the regular ceiling as nearby work drains"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.112 — Share frame time fairly between loaded models, rooms and nearby terrain
@@ -214,3 +213,9 @@ and 196 to 48 us with one changed texel. Keep timing advisory. The headless rend
 reported dummy resource errors in both versions. These are scene and queue timings.
 Check actual visibility, tree and prop replacements, ground and text latency on a
 rendered laptop run. No reduction in GPU cost is claimed.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

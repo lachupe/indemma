@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1052"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "4bb26e75d4b4f81f2e829c46c73fee87"
 requested_at: "2026-11-19T00:14:46Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1052 — likely can be an instance too
@@ -92,3 +94,9 @@ Its last outcome said "Not done.", yet it was closed as done. A ticket that was 
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. space:a-tunnel-under-the-forest-108895 is a portal instance, front 106433 west Owed: a picture after the next bake (guard tests/test_specs_apply.py).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

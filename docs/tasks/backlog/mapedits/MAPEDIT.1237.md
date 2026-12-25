@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1237"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "285b43c26fb9cc5bf9be0ea855ec4258"
 requested_at: "2026-11-26T00:00:31Z"
 implementers: ["9bf6695e-0156-4aee-ac21-2d436372b403", "mapedit-1236"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1237 — flickers. i guess this whole area is standing on the bridges, causeways etc
@@ -101,3 +103,9 @@ Found (read in code): the game laid the deck's stated planks on the dry bed 4.5 
 ## Outcome 2026-12-24: met
 
 Partly on main since b0bf5cc589: the bed under the dry bridge 118677 no longer takes the plank floor. The flicker's cause was not found; a slow camera move at 118677 has to show whether it is still there. The raised walkways are MAPEDIT.1236, now with House kit.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

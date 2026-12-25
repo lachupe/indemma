@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1426"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "0dffbaccde40f4dd406a733aa320c5ba"
 requested_at: "2026-12-11T12:14:52Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1426 — this does not work north has to be at least about as high as this room. Or this room should be lower
@@ -132,3 +134,9 @@ The cause is not a placement on the map. It is filed as FIX.1349 (A house's open
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. height_fine: temple cell (325,-74) flat 7.1; 5705 6.1-9.0 (floor 7.15). FIX.1349 in bake. Guard tests/test_front_ground_room.py, tests/test_footprint_levels.py Owed: a picture after the next bake (look: ruins:5705:side:north).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

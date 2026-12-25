@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.9"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "MAPEDIT.9"
@@ -10,6 +10,8 @@ source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "452-482"
 implementers: ["1336db07-7756-4416-bf6a-30b07d0239d6", "Mapedits"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.9 The Redhorn Pass drawn as a round rock dome, not a pass
@@ -99,3 +101,9 @@ Looked into today; it waits on FIX.1394 (boulders on a slope). side 15161:south 
 ## Outcome 2026-12-24: met
 
 Its cause was FIX.1394, whose fix is on main (package nb1233 or before, checked 2026-12-24). Waits for a picture of this place.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

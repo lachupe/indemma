@@ -1,7 +1,7 @@
 ---
 id: "FIX.1573"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "picture check in the next capture round"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 landed: "b5c060398d0a 2026-12-24"
 landed_work: "b5c060398d0a"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 117087 looking north shows 117659 with a whole plank front and a grassy hill over and beside it"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1573 — Bree 117659, the hobbit home north of the park: its turf hill is plain green sheets that cut through the plank front (117087 north)
@@ -67,3 +67,9 @@ Held. Bullets 1 to 3 are shown (whole plank front, arched door in it, hill under
 ## Closing review 2026-12-25
 
 Room 117659 north (Bree): the stone course along the head of the plank front is very thick, about a quarter of the wall height, and plain. Missing with bullet 4 above; the same low orbit from 117087 north shows it. Review: storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

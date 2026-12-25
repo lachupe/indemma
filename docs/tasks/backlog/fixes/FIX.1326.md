@@ -1,7 +1,7 @@
 ---
 id: "FIX.1326"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worke
 landed: "fe89a73e2b63 2026-12-25"
 landed_work: "47237ae19ac8"
 review: {"reviewer": "fresh reviewer FIX.1326", "day": "2026-12-24", "sha": "fe89a73e2b63", "verdict": "land", "check": ["test_hand_receipts.py"], "source": "<storage>/topics/bugfixing-1223/review-1326.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "fe89a73e2b63 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (8 commit(s) with changes after the judged fe89a73e2b63) \u00b7 planned: scenario \u00b7 no hand road style of the map draws nothing without a receipt saying why"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1326 — A hand's paved road style at 5635 and 5637 draws nothing: no exit of either room is a road
@@ -76,3 +76,9 @@ The two road_style lines came with MAPEDIT.16 (spec tools/place_by_hand/lastbrid
 ## Tests 2026-12-24
 
 Rented machine, fe89a73e2b: 138 Python tests OK (test_hand_receipts, test_specs_apply, test_place_by_hand and five more; results fix-1326-hand-road-style-1224-1224-154810-3806693). place_by_hand.py check of the fort's spec names 4 exits that do not meet (5579, 5567, 5598, 5599); not touched by this ticket. Joins the next bake's joint branch; after that bake: test_hand_receipts_baked.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

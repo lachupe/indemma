@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.987"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "029ccf2a4907a7dffebcdcd6ef3d62d0"
 requested_at: "2026-11-18T21:41:42Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.987 — this bridge has to have north exit too
@@ -89,3 +91,9 @@ Cause is a rule, filed as FIX.752: a deck room with a way across its span (here 
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. FIX.752 (done, in bake): arm and rail opening for a way across the span. Guard tests/bridge_placeholders_smoke.gd, tests/bridge_deck_crowd_smoke.gd Owed: a picture after the next bake (look: 37896:orbit:0:0.6:30).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

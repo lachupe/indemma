@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1456"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "e6af049246623a2320c3d29a1becfbdd"
 requested_at: "2026-12-16T17:09:24Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1456 — The exits down in miniatures often do that. Make this small place an instance. Why is it a miniature
@@ -137,3 +139,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. 102650-102652 in instance space:an-elegant-kitchen; FIX.1192 needs verification for the way's look Owed: a picture after the next bake (guard tests/test_specs_apply.py).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

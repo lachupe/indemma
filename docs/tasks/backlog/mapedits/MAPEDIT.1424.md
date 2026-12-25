@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1424"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "9da4e0204ca5ec3bce5c8364aeaf3343"
 requested_at: "2026-12-10T21:49:31Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1424 — mossdoor is flying, it has to be below, closing the entrance to the cave
@@ -130,3 +132,9 @@ A drawing fault: FIX.1061 (branch fix/temple-doors-1210): the side row's window 
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. FIX.1061 done; 5706 west portal in cliff_face course Owed: a picture after the next bake (capture pose from list-A.tsv).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

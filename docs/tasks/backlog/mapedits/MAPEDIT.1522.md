@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1522"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -11,9 +11,9 @@ requested_at: "2026-12-22T19:35:38Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 landed: "73933b27c102 2026-12-23"
 review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_gate_tower.py", "gate_tower_smoke"], "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "73933b27c102 2026-12-23", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
-stage: "live"
-stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute MAPEDIT.1522 --session=NAME); the picture check (the request stores a camera)"
 implementers: ["feat/tharbad-gate-tower-1222 session"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1522 — This does not look like a city gate
@@ -163,3 +163,9 @@ The independent reviewer replaced the empty Acceptance line with bullets from th
 - check: test_gate_tower.py, gate_tower_smoke
 - source: <storage>/verify-queue/review-accept-1224.md
 - recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

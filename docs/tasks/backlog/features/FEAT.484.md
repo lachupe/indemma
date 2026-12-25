@@ -1,15 +1,14 @@
 ---
 id: "FEAT.484"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "ui/console"
 renamed_from: []
 owner: "unassigned"
 landed: "9f12c40c15ba 2026-12-19"
-stage: "shots"
-branch: "feat/484-comms-chips-1219@9f12c40c15"
-stage_note: "landed 2026-12-19; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.484 — Communications reader: tells, group, say, narrate, sing, pray and the rest filtered, with short timestamps and channel switches
@@ -185,3 +184,9 @@ player's first line in the room may be the emote itself.
 ## The user's answer 2026-12-19 (tabs or chips)
 
 Asked whether the Communications window keeps single-choice channel tabs (All, Tells, Group, Room, Tales, Songs, Yells, Prayers, Watched) or switches to on/off chips as this ticket asked, the user answered: "On/off chips". Several channels can be shown at once; the follow-up slice replaces the tabs with chips, keeping what FIX.1268 built on the Group tab.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

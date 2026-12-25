@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1010"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,7 +10,8 @@ request_id: "4966601ab10a8a83b4414a1097c87460"
 requested_at: "2026-11-18T23:26:44Z"
 landed: "65489570f3c4 2026-12-22"
 asked_user: "2026-12-24 65489570f3c4 9a5371e188b4b0e9 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1010 — ah cmon! North got to be a way nices cave! Render an entrance, if needed! Place proper ground here!
@@ -87,3 +88,9 @@ Outcome / batch / undo / visual acceptance: pending.
 ## After bake1300, 2026-12-22
 
 Landed in main 89cca6448a without an independent review that names it; stays open until its picture is judged.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

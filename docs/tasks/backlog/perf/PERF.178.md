@@ -1,7 +1,7 @@
 ---
 id: "PERF.178"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "tests/filler_dial_smoke.gd and tests/graphics_settings_smoke.gd"
 implementers: ["Vegetation", "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24"]
 landed: "9f4fe07c0b21 2026-12-22"
 landed_work: "2613c95e8008"
-stage: "live"
-stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: measurement \u00b7 pending"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.178 — The detail level of dialled plants follows the size the distance dial draws them at: Godot takes a tree shrunk to 0.35 for a full-sized one and keeps up to three times too much detail
@@ -78,3 +78,9 @@ Blockers / unverified: everything in the engine; the triangle numbers are calcul
 ## Measured on arch 2026-12-22
 
 Full preset, Old Forest room 8778, levels on against off inside one run: GPU 15.64 to 12.15 ms at zoom 300, 14.36 to 13.75 ms at zoom 110, unchanged at zoom 40. Room 117089 (open land) and the Laptop preset: no gain beyond noise. Pictures on and off differ in under 0.04 % of pixels. Worst recount frame no worse than with levels off. Logs: <storage>/topics/vegetation-1221/dial-measure.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1370"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["House kit worker"]
 landed: "15a9340bf147 2026-12-23"
 landed_work: "15a9340bf147"
 review: {"reviewer": "indemma-reviewer", "model": "Claude Sonnet 5.5 (Medium)", "day": "2026-12-23", "sha": "aecfe6da12", "verdict": "land", "check": ["test_named_walls.py"], "remaining": "120206 and 11404 on pictures after the next bake", "source": "subagent review e180159d-2655-4227-80c2-488d9e1b3e7e", "topic": {}, "recorded_by": "unregistered", "landed": "15a9340bf147 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: 120206 and 11404 on pictures after the next bake; a review of what landed (1 commit(s) with changes after the judged aecfe6da12)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1370 — Barns and the insides of trees are drawn with the town's stone kit
@@ -84,3 +84,9 @@ Blockers / unverified: see the proof levels under Cause
 - remaining: 120206 and 11404 on pictures after the next bake
 - source: subagent review e180159d-2655-4227-80c2-488d9e1b3e7e
 - recorded_by: unregistered
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

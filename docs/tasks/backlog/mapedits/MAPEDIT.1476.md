@@ -1,12 +1,14 @@
 ---
 id: "MAPEDIT.1476"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1476 — Three bridge models short of 2.5 m clearance over the room below now that the roadway is measured (5549, 12156, 12637)
@@ -76,3 +78,9 @@ ticket's evidence, undo and visual status distinct; headless green alone is not 
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. deck minus floor below: 12156 4.0, 12637 3.5, 5549 4.4 (deck thickness not subtracted) Owed: a picture after the next bake (run tests/bridge_deck_crowd_smoke.gd (check_under) instead of a picture).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

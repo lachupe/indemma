@@ -1,7 +1,7 @@
 ---
 id: "PERF.194"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "perf"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 verification: {}
 topic_plan: "docs/plan/shader-track.md"
 landed: "394de09af9be 2026-12-24"
-stage: "live"
-stage_note: "Missing to close: an independent review; the measured number \u00b7 name the builder with ticket_review.py attribute PERF.194 --session=ID"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.194 — Water works out six noises with slopes for its waves: one prepared tiling picture instead
@@ -42,3 +42,9 @@ Deep: the views on the laptop (pictures only) and glbench.
 Updated: 2026-12-22
 Next action: after PERF.185 and the user's answer on PERF.181.
 Blockers / unverified: the audit's numbers come from its own test versions, not from a branch.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

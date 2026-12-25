@@ -1,7 +1,7 @@
 ---
 id: "FIX.1205"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,9 @@ fast_check: "rock meshes closed check"
 deep_check: "capture of 120520 after landing"
 implementers: ["60a59fa4", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f", "9ede0b25-0325-42b0-b190-0bb62d02a354", "Laptop stabilization"]
 landed: "4100114ff182 2026-12-20"
-stage: "live"
-stage_note: "Coordinator \u00b7 scenario \u00b7 the rock mesh rule check passes: every mesh of the drawer is closed and faces outward"
 requests: ["4e62b9498f2905f0d842b017cd9fa0b9"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1205 — Black triangles on the rock models above Greenway: holes or back faces in the drawn rock
@@ -64,3 +64,9 @@ Look from the south at the rock in the upper part.
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests 4e62b9498f2905f0d842b017cd9fa0b9)
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

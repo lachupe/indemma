@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1242"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "498a34e20b07ded98564e3dc00d6a103"
 requested_at: "2026-11-26T21:42:37Z"
 covered_by: "FIX.794"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1242 — exit north has no walls, only an arch
@@ -112,3 +114,9 @@ Covered by FIX.794 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. today 3857 north: kit walls (wall, wall-half, corner) flank the 4 m arch; 3859 is roofed with four kit walls. Changed after the rejection Owed: a picture after the next bake (guard: none; confirm with MAPEDIT_1242:3857:side:north).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

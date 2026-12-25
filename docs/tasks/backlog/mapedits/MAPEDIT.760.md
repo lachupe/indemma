@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.760"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "387a0d936c694ad68327b6d07b18195c"
 requested_at: "2026-11-14T18:17:03Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.760 — southern wall, its right part in this room is half-transparent. What are this flying pieces??
@@ -90,3 +92,9 @@ Covered by FIX.792 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. 13463 south: earth gate plus walls, all 9 pieces at z 0.0 (FIX.792). guard: none Owed: a picture after the next bake (picture).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

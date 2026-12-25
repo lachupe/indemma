@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1403"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "01e0e776f70495badc3046ad64a9e80b"
 requested_at: "2026-12-08T21:47:02Z"
 landed: "62ba87491e16 2026-12-09"
 implementers: ["33677f42-2ced-4501-9766-3a1a2a0fdd44", "mapedit-1403"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1403 — this exit north is problematic to recognise from south. 9209 should not draw any walls for open exit
@@ -149,3 +151,9 @@ Already met in data, not yet seen in a picture. The user's 'Still exactly the sa
 ## Status 2026-12-23
 
 Worked on today, see the outcome noted above. Owed: a picture after the next bake.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

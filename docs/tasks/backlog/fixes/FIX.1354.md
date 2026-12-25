@@ -1,7 +1,7 @@
 ---
 id: "FIX.1354"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "The made-up case of the acceptance as a rule test"
 deep_check: "The ticket's rooms after the bake or in play"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "Big Stabilization"]
 landed: "76766a4e4085 2026-12-22"
-stage: "live"
-stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1354 names MAPEDIT.1345; say whose request it is with task_index.py set FIX.1354 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py or *_smoke that proves it) \u00b7 planned: scenario \u00b7 A room stacked over another counts its storey from the floor under it"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1354 — A room stacked over another counts its storey from the ground, not from the floor under it
@@ -94,3 +94,9 @@ Blockers / unverified: see the proof levels under Cause
 ## Implemented 2026-12-22
 
 Branch fix/1354-storey-from-floor-1222 @ b7fa3d3b61, on base/stab2-1222; not baked. The planes stage seats the stacked rooms again on the final floors (story.reseat_storeys()). 110713 Narrow Pier is left at its height on purpose, 17804 Out on a Limb by the same rule. Still to prove at the bake: height_fine.bin, water.bin and ledges.json byte-equal to the base, verify storey_seats, pictures of 14631, 22735 and 95121.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1362"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "00fee9da0fae 2026-12-22"
 landed_work: "d893412e0ced"
 review: {"reviewer": "client-bundle-review-4", "model": "opus", "day": "2026-12-22", "sha": "d893412e0ced", "verdict": "land", "check": ["sign_kit_smoke", "prop_prefabs_smoke"], "remaining": "Pictures of 9581 and 117078; whether the symbols read at play distance", "source": "arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md", "topic": {}, "recorded_by": "c6c9811a-82aa-45a9-bad3-5069b77dd55f", "landed": "00fee9da0fae 2026-12-22"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Pictures of 9581 and 117078; whether the symbols read at play distance"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1362 — Every sign in the game is a modern diamond board: use the installed medieval sign models
@@ -86,3 +86,9 @@ Blockers / unverified: see the proof levels under Cause
 - remaining: Pictures of 9581 and 117078; whether the symbols read at play distance
 - source: arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md
 - recorded_by: c6c9811a-82aa-45a9-bad3-5069b77dd55f
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

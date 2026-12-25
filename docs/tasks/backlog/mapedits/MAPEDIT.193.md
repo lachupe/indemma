@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.193"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "8522854ac32a58d2deec3c4d06b85ef7"
 requested_at: "2026-10-31T12:09:03Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.193 — where is the sarcophagus? It is mentioned in the description. It's an important piece of room and us
@@ -95,3 +97,9 @@ Triage 2026-11-07 (map-edit coordinator): another track's: FEAT.166.
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. rooms.json 798 baked_props sarcophagus@south plus 2 statue@south; rules.json draws m3_dwarven_sarcophagus for dwarven. guard: none Owed: a picture after the next bake (container actions and the double listing stay with FEAT.166 (open)).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

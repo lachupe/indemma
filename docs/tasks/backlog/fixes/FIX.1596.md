@@ -1,7 +1,7 @@
 ---
 id: "FIX.1596"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "warm_kinds_smoke, tools/warm_kinds.sh --check"
 implementers: ["Shader", "a0f3e61f-8aa3-52d3-afe6-f36ffda03312"]
 landed: "d580a3dedc0e 2026-12-24"
 landed_work: "b03f239a6a0a"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1596 — A hidden or sneaking figure compiles a shader in play: the veil's depth pass is held on no skinned format; close the gap for every state of a figure
@@ -62,3 +62,9 @@ Implemented: the rule, the owners' declarations, the test, 19 rows
 Validation: Python tests, gdlint and the facts check only; no Godot run
 Next action: run the smokes above and `tools/warm_kinds.sh --check` on the branch
 Blockers / unverified: the json's text, the new smoke green here and red on the old code, the counter in play
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

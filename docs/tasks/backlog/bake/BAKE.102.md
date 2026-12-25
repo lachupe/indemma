@@ -1,7 +1,7 @@
 ---
 id: "BAKE.102"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.177"]
@@ -14,8 +14,8 @@ implementers: ["2745cdd2-aab8-5221-8987-7075e448bfa1", "Bake"]
 landed: "47c3e158bf5a 2026-12-23"
 landed_work: "47c3e158bf5a"
 review: {"reviewer": "Fresh reader of the land laid once", "day": "2026-12-22", "sha": "47c3e158bf", "verdict": "land", "check": ["test_step_folders.py", "test_answered_sides.py", "test_land_hand_over.py", "found_equivalence_smoke"], "measured": "2 of 2 conditions met: merged with FIX.1305 with both red tests repaired, and every named Godot smoke green, found_equivalence last (732 s, 910aeb59db)", "remaining": "step 5 whole on the real map: its time and memory at the hand-over", "source": "<storage>/bake-review-1221/checks/review/REVIEW-102.md", "topic": {}, "recorded_by": "unregistered", "landed": "47c3e158bf5a 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: step 5 whole on the real map: its time and memory at the hand-over \u00b7 planned: measurement \u00b7 seconds of steps 5 and 7 and of the whole bake before and after; the land differs from the last world with the pass only at the points the pass had moved"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # BAKE.102 — Step 7 lays the whole land a second time: the pass goes, a small step keeps what it really gives
@@ -80,3 +80,9 @@ Agreed that part b moves here, no code exists for it. (1) tools/world_bake.py:35
 - remaining: step 5 whole on the real map: its time and memory at the hand-over
 - source: <storage>/bake-review-1221/checks/review/REVIEW-102.md
 - recorded_by: unregistered
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

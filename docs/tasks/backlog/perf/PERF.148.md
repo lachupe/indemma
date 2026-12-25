@@ -1,7 +1,7 @@
 ---
 id: "PERF.148"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -11,8 +11,8 @@ topic_plan: "self"
 fast_check: "unit test named in Validation"
 deep_check: "laptop run read back with the commit"
 landed: "cd76e324a4e4 2026-12-18"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute PERF.148 --session=ID \u00b7 Coordinator \u00b7 measurement \u00b7 numbers in the acceptance read back from the laptop log"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.148 — The land fill ran 4.7 s of the 2.0 s it is allowed on the laptop
@@ -67,3 +67,9 @@ Blockers / unverified: moved to FEAT.664: item 3 (no frame from the fill over 10
 ## Independent review
 
 Reviewer: an independent reviewer (not named), 2026-12-18. Judged SHA: 302d91cf56. It contains the landed commit cd76e324a4. Verdict: LAND, confirming review. Original: <storage>/reviews/perf148-confirm.md.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

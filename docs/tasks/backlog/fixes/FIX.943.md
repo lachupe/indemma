@@ -1,7 +1,7 @@
 ---
 id: "FIX.943"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Sonne
 landed: "16f4a5bfeae9 2026-12-25"
 landed_work: "16f4a5bfeae9"
 review: {"reviewer": "fresh Opus reviewer, 24 Dec", "day": "2026-12-24", "sha": "16f4a5bfeae9", "verdict": "land", "check": ["test_floor_guarantees.py"], "remaining": "after the bake: no channel pair rises; look at 116451|11873 and 11862|11877", "source": "storage/topics/bugfixing-1223/review-943.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "16f4a5bfeae9 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: after the bake: no channel pair rises; look at 116451|11873 and 11862|11877 \u00b7 planned: measurement \u00b7 FLOW pairs of a channel that rise downstream, before and after"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.943 — Nine river FLOW pairs rise downstream in the solve's final heights: the knowledge layer's area solves and the canyons' sink and clamps undo the channel cut
@@ -153,3 +153,9 @@ The user's rule of 17 December is on main (670ce80bb9): none of the ticket's nin
 - remaining: after the bake: no channel pair rises; look at 116451|11873 and 11862|11877
 - source: storage/topics/bugfixing-1223/review-943.md
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

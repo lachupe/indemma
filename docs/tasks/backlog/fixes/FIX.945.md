@@ -1,11 +1,13 @@
 ---
 id: "FIX.945"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "look/doors"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.945 — A forest door's leaf drawn as a flat untextured slab with no frame (111448 S)
@@ -60,3 +62,9 @@ Verification. No fix of its own: since the 12-05 picture the way stands in a cli
 FIX.794 and FIX.1199 changed how a leaf is seated and covered; bakes have run since (release bake of bake1218b (b8e0ca24d7, 2026-12-18 11:53)). A picture decides whether it is still real.
 Look at: 111448 eyes facing south, the closed door reads as a framed door in the cliff, not a flat untextured slab. No `landed:`:
 capture by id.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

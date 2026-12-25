@@ -1,7 +1,7 @@
 ---
 id: "BAKE.117"
 kind: "bake"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: ["PERF.146"]
@@ -12,9 +12,8 @@ fast_check: "python3 -m unittest tests.test_keyed_table"
 deep_check: "python3 -m bake.tools.part_wakes_proof --rev 6cc0c80734 --record data/world/manifest.json after the next bake"
 implementers: ["2f38e15c-1f93-4e48-81cd-b178ea3db05b"]
 landed: "9305a8a0ddd6 2026-12-20"
-stage: "live"
-branch: "claude/fix-1287-perf-146-4be020"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # BAKE.117 — A model swap re-bakes the world: bake steps key on the whole imported_pieces.json, not on what they read
@@ -221,3 +220,9 @@ Reviewer: Claude (indemma-reviewer), 2026-12-17. Judged SHA: ff1f9bcbab. That is
 ## Found 2026-12-21: three steps still follow the whole file
 
 The rows layout_rooms (3l), edge_land (6e) and layout (8) of bake/folders.json still name data/props/imported_pieces.json whole. A whole-file name counts beside the parts a run recorded, so any change of the file still wakes these three. PERF.173 takes the names out, together with the same adapter for the prop rules.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

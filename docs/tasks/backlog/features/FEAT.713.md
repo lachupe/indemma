@@ -1,7 +1,7 @@
 ---
 id: "FEAT.713"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -12,9 +12,9 @@ fast_check: "tests/test_status_page.py"
 deep_check: "tests/test_status_priority.py, test_status_topic.py, test_status_board.py, test_status_accept.py, test_status_messages.py"
 implementers: ["Orga", "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"]
 landed: "071d3a53379c 2026-12-22"
-stage: "shots"
-stage_note: "landed 2026-12-22, test-only: python3 tools/verify_tickets.py prove FEAT.713 (no pictures)"
 prove_by: "test_status_accept.py,test_status_board.py,test_status_messages.py,test_status_page.py,test_status_priority.py,test_status_topic.py"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.713 — Status page: short texts, a light page and a calm layout
@@ -58,3 +58,9 @@ Blockers / unverified: none
 ## Review and proof 2026-12-21
 
 Second review by a fresh Claude context at c9376dda96: LAND. Its finding on Mark read is fixed at 071d3a5337 with a test. Browser run on live data (headless Chrome, before 071d3a5337): older list 52, after more 84, search FIX.1212 8 results, list and search kept after a refresh and after a whole-page replacement, Reply opens the form. Gate quick_gate --landing passed at 071d3a5337, 16 Python modules, no Godot tests.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

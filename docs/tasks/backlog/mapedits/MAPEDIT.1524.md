@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1524"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -15,8 +15,8 @@ deep_check: "quick_gate --landing"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "MAPEDIT.1524 session", "Mapedit workers session", "Mapedits", "ef7026b0-e5cf-4325-81eb-8e74d7d84378"]
 landed: "81c8f7b3f120 2026-12-24"
 review: {"reviewer": "fresh review agent", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "397b94796dca", "verdict": "land", "check": ["place_cover_smoke"], "remaining": "Patches can reach up to about 3 units past their room, hang over drops, and be drawn for rooms hidden under a miniature's shell; the glacier look of 119318 is not done", "source": "storage/mapedit-batch/1223/reports/review-1524.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "81c8f7b3f120 2026-12-24"}
-stage: "shots"
-stage_note: "landed 2026-12-24; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the rest of the work: Patches can reach up to about 3 units past their room, hang over drops, and be drawn for rooms hidden under a miniature's shell; the glacier look of 119318 is not done; the picture check (the request stores a camera)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1524 — Mmmm, why is terrain like this in the mountains? What is it?
@@ -152,3 +152,9 @@ A glacier room (its words: glacier, blocks of ice) is drawn as cracked brown mud
 - remaining: Patches can reach up to about 3 units past their room, hang over drops, and be drawn for rooms hidden under a miniature's shell; the glacier look of 119318 is not done
 - source: storage/mapedit-batch/1223/reports/review-1524.md
 - recorded_by: 920c6d17-8ad0-4929-8bcc-6df922eaad44
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

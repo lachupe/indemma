@@ -1,7 +1,7 @@
 ---
 id: "FIX.1457"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worke
 landed: "f1efd0d7b0a6 2026-12-25"
 landed_work: "47237ae19ac8"
 review: {"reviewer": "fresh reviewer ground room", "day": "2026-12-24", "sha": "f1efd0d7b0a6", "verdict": "land", "check": ["test_bake_spaces.py"], "source": "<storage>/topics/bugfixing-1223/review-1457.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "f1efd0d7b0a6 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (8 commit(s) with changes after the judged f1efd0d7b0a6) \u00b7 planned: scenario \u00b7 both readers agree for every space of the map"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1457 — Two readers pick a different ground room for a space with several portals (spaces.py first, the other last)
@@ -73,3 +73,9 @@ ADVICE2.md on FIX.1349; also land_lay lays a footprint at the coarse height. Wak
 ## Note 2026-12-24
 
 For the bake after nb1233, in the joint Bugfixing bake branch: fix/1457-one-ground-room-1224 @ f1efd0d7b0a64ae7bf84ade7d1fe45abbeb26ce6, review LAND. No space of today's map has two such portals, so no room changes. land_lay's coarse footprint height is by design (review, point 6).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

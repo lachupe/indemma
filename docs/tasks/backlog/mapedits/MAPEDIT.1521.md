@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1521"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "d048dcfa941db7d2f59e17ccdd1692a6"
 requested_at: "2026-12-22T19:23:31Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1521 — This shrub is too primitive
@@ -137,3 +139,9 @@ Same shrub, sent a second time (request 0f652eeac1139eb33322ebde56c7d1cf, room 1
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. baked row: bush (living_wood) from "bushes and tall grasses"; data/props/rules.json kind bush picks by seed among plant, rustic_bush_a-f and tevy shrubs; which piece stands at 106 not determined offline. FIX.1544 (three dome bushes out) came after the report; good replacements FEAT.736 Owed: a picture after the next bake (capture shrub:106:orbit:96:0.5:20, name the piece, then drop it from the bush list (rules.json) or model).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

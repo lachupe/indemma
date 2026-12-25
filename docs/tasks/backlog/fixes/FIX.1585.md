@@ -1,7 +1,7 @@
 ---
 id: "FIX.1585"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,8 +12,8 @@ fast_check: "tests/test_built_floor.py"
 deep_check: "built_floor_smoke, terrain_smoke, drawn_height_smoke, native_bands_smoke"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
 landed: "5f9e243109de 2026-12-24"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1585 — Dwarven kit walls hang over a lower floor: a slit under the wall shows the void or the lava behind (37879 north, 96472 north)
@@ -61,3 +61,9 @@ The session 'Bake and house workers' has a reader on the cause together with FIX
 ## Closing review 2026-12-25
 
 Held (narrow). 96472 foot north is shown: floor flat to the wall, no slit. Missing: the straight ramp in a real lower room; 34387 west is a flat dark road and 37883 east cannot show the slope. Cheapest proof: a side camera at floor level along the ramp in 34387 west or 37883 east, or the height calculated from the nb1224c layout.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

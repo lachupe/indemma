@@ -1,7 +1,7 @@
 ---
 id: "PERF.176"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "Shaders track"]
 landed: "9c9ab8682a92 2026-12-22"
 landed_work: "6f7f8e80c692"
 review: {"reviewer": "fresh reviewer aee8a0e7 (Claude Opus, xhigh, clean context, not the builder)", "model": "opus", "day": "2026-12-22", "sha": "6d45eed82bf9", "verdict": "land", "check": ["test_fact_owners.py"], "measured": "new makers caught before landing: 0 of 22 plants before (no rows on main), 22 of 22 after; main and set-up checkouts with store packs: 0 red (466 rows); facts check 48 s, as main's", "source": "<storage>/topics/shaders-1221/176-review-r2.md", "topic": {}, "recorded_by": "6046e22c-8cfd-419c-b4c0-1a2dccc455f2", "landed": "9c9ab8682a92 2026-12-22"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged 6d45eed82bf9) \u00b7 planned: scenario \u00b7 A plant of each forbidden pattern turns the contract check red naming file, line and row"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.176 — Contracts keep shader compiles out of play: base materials only from MaterialLibrary, global pipeline features only from their owners
@@ -77,3 +77,9 @@ removed: no problem
 - measured: new makers caught before landing: 0 of 22 plants before (no rows on main), 22 of 22 after; main and set-up checkouts with store packs: 0 red (466 rows); facts check 48 s, as main's
 - source: <storage>/topics/shaders-1221/176-review-r2.md
 - recorded_by: 6046e22c-8cfd-419c-b4c0-1a2dccc455f2
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

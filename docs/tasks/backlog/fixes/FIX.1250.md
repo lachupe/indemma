@@ -1,7 +1,7 @@
 ---
 id: "FIX.1250"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "c6bf362d3b42 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer efd3ca70 (Antigravity subagent)", "day": "2026-12-19", "sha": "c6bf362d3b", "verdict": "land", "check": ["foot_ground_owned_smoke"], "source": "reviewer's own transcript, Antigravity session efd3ca70 (verdict PASS); it judged the diff of c6bf362d3b, compared line by line on 2026-12-22", "landed": "c6bf362d3b42 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["cb052f8805159900282258f4cb780567"]
-stage: "shots"
-stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1250 — End of the Path (8344): the west side flickers
@@ -79,3 +79,9 @@ Reopened 2026-12-22: request camera in request cb052f8805159900282258f4cb780567 
 ## Request link 2026-12-22
 
 the request's words, room and day are this ticket's own; the intake held it for this ticket (requests cb052f8805159900282258f4cb780567)
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

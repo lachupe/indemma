@@ -1,12 +1,14 @@
 ---
 id: "FIX.809"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 review: {"reviewer": "Bugfixing sweep 2026-12-24", "day": "2026-12-24", "sha": "589c48a028ba", "verdict": "land", "check": ["room_chars_smoke"], "source": "storage/topics/bugfixing-1223/sweep-oldest-50.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5"}
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.809 — Word and marker size on screen: one pixels-per-unit formula, not seven
@@ -86,3 +88,9 @@ Landed 2026-12-17: 589c48a028. In docs/contracts/facts.json `label.screen_size` 
 ## Sweep 2026-12-24
 
 Fixed on main by 589c48a028: label_kinds.gd:265 is the only projection among the readers and the fact's list of known copies is empty. The before and after pictures of labels were never made. <storage>/topics/bugfixing-1223/sweep-oldest-50.md
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

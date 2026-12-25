@@ -1,15 +1,16 @@
 ---
 id: "FIX.957"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "f14cde95f6 2026-12-18"
-stage: "shots"
 requests: []
 dropped_requests: ["FIX.951"]
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.957 — Open sides of model-building rooms whose kit pieces stand on another floor (storeys, cellars, towers)
@@ -117,3 +118,9 @@ found by a census while building FIX.951; no player reported it (requests none. 
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): Room 6169's four pictures are all too dark to judge its sides (mean brightness 6-20 of 255): play-north, play-south and overview are almost black with only the lit floor patch faintly readable, and close crops off the south wall and is still dim. No eye-height views from inside any of the three rooms' sides were supplied (all pictures are overhead/play/overview/close shots), and the fix note itself asks for 6169:eyes:0, 14411:eyes:0 and 17768:eyes:0. 14411 and 17768 look enclosed from above, but 6169 cannot be judged and the whole-room eye-height views are missing.
 Missing view: rooms 6169, 14411 and 17768, all sides at eye height from inside, in full light: 6169:eyes:0 (cellar, bright enough to read the walls), 14411:eyes:0 (tower) and 17768:eyes:0 (storey)
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

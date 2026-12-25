@@ -1,7 +1,7 @@
 ---
 id: "FIX.1144"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "Sonnet work
 landed: "9d6b12f2d4a7 2026-12-24"
 landed_work: "5e1ee50d3782"
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "5e1ee50d3782", "verdict": "land", "check": ["test_space_dump_overlay.py"], "source": "<storage>/topics/bugfixing-1223/review-small2.md; judged as 007dbd5d92, own lines unchanged by the merge of main", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "9d6b12f2d4a7 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: camera unclear: the text of FIX.1144 names MAPEDIT.1328; say whose request it is with task_index.py set FIX.1144 --request=ID, or --drop-request=ID --note=WHY where it is only quoted \u00b7 planned: scenario \u00b7 space_dump.gd --all --overlay completes and names the moved rooms with --against"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1144 — space_dump.gd --overlay fails on main: fixture bake failed, front stair records do not fit this map
@@ -95,3 +95,9 @@ Full-map proof: two dumps of all 30057 rooms; with one room moved in the hand la
 - check: test_space_dump_overlay.py
 - source: <storage>/topics/bugfixing-1223/review-small2.md; judged as 007dbd5d92, own lines unchanged by the merge of main
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "FEAT.667"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "09cdf2d2c954 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer f41356e4 (Antigravity subagent)", "day": "2026-12-18", "sha": "09cdf2d2c9", "verdict": "land", "check": ["wave4_dialogs_smoke"], "source": "reviewer's own transcript, Antigravity session f41356e4 (verdict PASS at 09cdf2d2c9)", "landed": "09cdf2d2c954 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["5ed7e355e9b587c0220cab2af31089e7"]
-stage: "shots"
-stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.667 — Global reader full vertical height with margins and auto-load default option
@@ -87,3 +87,9 @@ the request's words, room and day are this ticket's own; the intake held it for 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): No global reader is visible in 117088-player or 117088-overview: both show only the building exterior/town from outside with no reader panel, and the request picture shows only the night cobblestone street with no reader. The full-viewport-height reader, its top/bottom margins and the auto-loaded default entry are not shown.
 Missing view: room 117088, player eye height, with the global reader panel open on screen: full viewport height, sane top and bottom margins, default entry loaded on open
 Capture plan: cb78a9c9fc6a9e4b83ea267e2ed993ab4556d37e7fc7add43f01338c3418b069
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

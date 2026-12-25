@@ -1,7 +1,7 @@
 ---
 id: "FEAT.740"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "feature"
 renamed_from: []
@@ -15,8 +15,8 @@ implementers: ["927ad807-151c-5fc8-8bcf-b5815dc2ebac", "FEAT.740 worker (Opus)"]
 landed: "11454f548ffe 2026-12-24"
 landed_work: "11454f548ffe"
 review: {"reviewer": "fresh indemma-reviewer-large subagent", "model": "sonnet", "day": "2026-12-23", "sha": "11454f548f", "verdict": "land", "check": ["test_release_delta.py", "test_release_publish.py", "test_releases_worker.py", "launcher_install_smoke"], "remaining": "ADR 0537 is proposed: the user accepts the one-time launcher refresh and the two-step transition update; F5b: Worker cache checked at read-back, after the switch; deploy the releases Worker before the first per-platform publish", "source": "storage/feat740/review.md", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "landed": "11454f548ffe 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: ADR 0537 is proposed: the user accepts the one-time launcher refresh and the two-step transition update; F5b: Worker cache checked at read-back, after the switch; deploy the releases Worker before the first per-platform publish \u00b7 planned: scenario \u00b7 delta, publish and worker tests and the launcher smokes pass: a partial delta writes only the named platforms' manifests, publish refuses a partial release without a per-platform-aware manifest.json, the launcher reads manifest-<platform>.json and ignores a delta not for its platform"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.740 — Publish a release per platform: some platforms update while the others stay on their version and keep working
@@ -142,3 +142,9 @@ The user, 2026-12-23, about 18:30 (relayed by the coordinator): "We need to be a
 - remaining: ADR 0537 is proposed: the user accepts the one-time launcher refresh and the two-step transition update; F5b: Worker cache checked at read-back, after the switch; deploy the releases Worker before the first per-platform publish
 - source: storage/feat740/review.md
 - recorded_by: 927ad807-151c-5fc8-8bcf-b5815dc2ebac
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

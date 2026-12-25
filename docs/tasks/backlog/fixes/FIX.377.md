@@ -1,11 +1,13 @@
 ---
 id: "FIX.377"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "map"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.377 — Goat trail zigzag ledge goes back up the same way, then drops without a ledge (MAPEDIT.348)
@@ -74,3 +76,9 @@ Capture lines: `m348:110245:side:east`
 ## Sweep 2026-12-24
 
 The fault is gone in today's data: data/world/ledges.json (bake 2026-12-24 00:30) has 110245 to 110346 as one lane rising 6.321 to 9.883, and none of the 121 courses falls on its way up (rule test 34a0e8dd9e; the cause went with FIX.1305). Left: a look at 110245 east. <storage>/topics/bugfixing-1223/sweep-oldest-50.md
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

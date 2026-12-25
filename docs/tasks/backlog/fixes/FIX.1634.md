@@ -1,7 +1,7 @@
 ---
 id: "FIX.1634"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "landing gate"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "worker FIX.1634"]
 landed: "7b89bb9e8399 2026-12-25"
 review: {"reviewer": "fresh reviewer FIX.1634", "day": "2026-12-24", "sha": "38e602c44a88", "verdict": "land", "check": ["test_readings_stale.py", "test_gate_lists.py"], "source": "storage/topics/bugfixing-1223/review-1634.md", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "7b89bb9e8399 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (14 commit(s) with changes after the judged 38e602c44a88) \u00b7 planned: scenario \u00b7 no reading is out of date and a map edit that makes one so is red"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1634 — A map edit leaves readings out of date and nobody is told: 33 rooms to read again, and the shipped layers differ from a plain run of their tools
@@ -72,3 +72,9 @@ Decided by the Bugfixing session, 2026-12-24: the acceptance line that a plain r
 ## Note 2026-12-24
 
 Finished for the next bake, in fix/bugfixing-bake-b-1224 (brings FIX.1328 along). After the bake look at Damp Tunnel mm:112398, west, for the ceiling drips.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

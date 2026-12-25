@@ -1,11 +1,13 @@
 ---
 id: "MAPEDIT.322"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.322 — 8555 Mountain Stream is a small L-shaped pond with a hut: make it a stream in a rocky gorge, no hut
@@ -123,3 +125,9 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/322-stream gone (2026-12-01
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. rock on 8555 south/east; water 70.75 vs 8556 70.25; the hut is now the instance door at 8557 (453.25,-44) after MAPEDIT.1309/1312 Owed: a picture after the next bake (look: m322:8555:orbit:0:0.7:60).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

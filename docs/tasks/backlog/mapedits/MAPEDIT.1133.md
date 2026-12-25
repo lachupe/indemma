@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1133"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "d351625c45fe40b4f32266f60ef77109"
 requested_at: "2026-11-20T00:58:29Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1133 — and the boulder does not move
@@ -94,3 +96,9 @@ The cause is not a placement on the map. It is filed as FIX.1351 (A round-boulde
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. roll fix 46746ed86a is on main (client only) Owed: a picture after the next bake (FIX.1351; open the door at 108901 N: m1133:108901:side:north).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

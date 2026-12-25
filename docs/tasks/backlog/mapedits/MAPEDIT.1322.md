@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1322"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -10,6 +10,8 @@ request_id: "971eef0a15f1ffbfc7636a631d7922e6"
 requested_at: "2026-12-01T20:32:07Z"
 landed: "9035bd75911a 2026-12-03"
 covered_by: "FIX.793"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1322 — there is no exit north
@@ -185,3 +187,9 @@ One part belongs to FIX.375; see its note of 2026-12-21.
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. 116659 and 116657 both 11.13 (HS.1064); north 10 thicket + 6 tuft over 16 m; FIX.375 in bake; the gappy course was FIX.793 (open) Owed: a picture after the next bake (look: m1322:116659:side:north).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

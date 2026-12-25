@@ -1,7 +1,7 @@
 ---
 id: "FIX.1413"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -13,8 +13,8 @@ deep_check: "far_levels_smoke builds each piece with authored levels; the line-u
 implementers: ["Vegetation", "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24"]
 landed: "471a154972b8 2026-12-23"
 landed_work: "cb1609414a29"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Every piece with authored levels draws those levels and no other, and each level covers the full model's outline"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1413 — Hazel and juniper shrubs fall apart into loose shards in the far distance: the automatic outline level draws a hull through a see-through leaf sheet
@@ -78,3 +78,9 @@ The 15 % brightness line is missed at 25 pixels: bilberry up to 1.37 and heather
 ## Line-up in the game and the dark far cards 2026-12-22
 
 Import green, far_levels_smoke and stand_ins_smoke green at d7c6aaca8c; overlay_provenance_smoke fails two checks on room colour layers, which this branch does not touch (parked test). Line-up in Godot, mean grey level before / far: hazel 34 / 36, bilberry 53 / 52, juniper 48 / 39, heather 45 / 28. Cause: the game lights a leaf's back with the author's normal (palette_cutout.gdshader turns it back after Godot turned it), the card maker cloud.py baked it turned; share of the card pictures from leaf backs: juniper .73, heather .58, hazel .04, bilberry .04. Heather's cards also came from too fine a mip. New far cards for these two, same card layout, no brightening; expected far / full at 150, 66, 25 px: heather .96 .99 1.72, juniper 1.00 1.04 1.28. At 25 px both miss the 15 % line; accepted by Vegetation until the game picture, because heather's full model itself goes dark there when its flowers fall out of the cut. Evidence: storage/topics/vegetation-1221/fix1413/game-look/cause.md. Next: after_bake_shrubs.sh there, look, store push, hand over.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

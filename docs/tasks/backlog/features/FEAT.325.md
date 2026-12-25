@@ -1,7 +1,7 @@
 ---
 id: "FEAT.325"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "FEAT.325 session", "Mapedit workers session", "ac7b675e-7371-4a46-bb32-2f5e4b57dea3", "feat325-way-labels"]
 landed: "a27e38081f77 2026-12-24"
 review: {"reviewer": "independent reviewer", "model": "Opus 5.6", "day": "2026-12-24", "sha": "a27e38081f", "verdict": "land", "check": ["way_out_labels_smoke", "way_object_smoke"], "remaining": "none", "source": "<storage>/mapedit-batch/1223/reports/review-325-final.md", "topic": {}, "recorded_by": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "landed": "a27e38081f77 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: none"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.325 — Ways out of a place marked inside: an archway in the wall and a small label naming where it leads (MAPEDIT.487, 491, 908)
@@ -107,3 +107,9 @@ claude/feat-325-fact-owner @ a64abab5c2: the way-out arrow turns with the camera
 ## Note 2026-12-24
 
 claude/feat-325-fact-owner @ a27e38081f: one arrow per exit (up/down and one-way names go on the drawn arrow; a way drawn over a wall adds no second marker); a crowded name is measured in place. 929: only Basement moves to a drawn arrow; Overgrown Farmlands is the north doorway, the stairs lead inside the house. 9 of 9 smokes and 6 pictures on the rented machine, looked at by the author. 111990 north and 18816 south not pictured.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1555"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ implementers: ["1f10acee-1e61-4d44-8c73-c32b8deb5c17", "Laptops mume3d main sync
 landed: "30970a10325e 2026-12-23"
 landed_work: "30970a10325e"
 review: {"reviewer": "Fresh Sonnet reviewer for FIX.1555", "model": "Claude Sonnet", "day": "2026-12-23", "sha": "30970a10325e", "verdict": "land", "check": ["subviewport_jobs_smoke"], "remaining": "a laptop Mobile start log at render scale 0.7", "source": "reviewer's report to the session Laptops mume3d main sync, 2026-12-23", "topic": {}, "recorded_by": "1f10acee-1e61-4d44-8c73-c32b8deb5c17", "landed": "30970a10325e 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: a laptop Mobile start log at render scale 0.7 \u00b7 planned: scenario \u00b7 At render scales 0.5 to 1 both warm-up views hold the mips their glow reads, and a Mobile start at 0.7 logs no mip error"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1555 — Mobile with a render scale under 1: the warm-up's views are still too small for the glow, every warm-up frame fails
@@ -52,3 +52,9 @@ Fast: tests/subviewport_jobs_smoke.gd at every render scale; it fails before the
 - remaining: a laptop Mobile start log at render scale 0.7
 - source: reviewer's report to the session Laptops mume3d main sync, 2026-12-23
 - recorded_by: 1f10acee-1e61-4d44-8c73-c32b8deb5c17
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

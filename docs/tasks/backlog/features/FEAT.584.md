@@ -1,15 +1,15 @@
 ---
 id: "FEAT.584"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 implementers: ["fdac586b-80ce-54e8-b504-721b8751231e", "mume-d5"]
 landed: "5a766bb330b2 2026-12-25"
-stage: "live"
-stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.584 — Skill sounds: bash, kick, backstab, rescue, track and the other skills sound when used, on you and on others
@@ -131,3 +131,9 @@ The user: "impact sound, aftereffects and reverbs afterwards. Quick, impressive.
 ## Spell sounds built 2026-12-24
 
 Built on feat/spell-sounds-1224: 40 landings made by tools/sound_spells.py (reproduces the chosen wavs, bit-identical; none over 2.5 s), the carrier silent, one landing sound per spell (own, else group, else spell.land), lost armour, shield and sanctuary through effect.spell.lost.*. Python tests pass (test_spell_sounds_table, test_sound_levels, test_sound_catalogue). Not run: any Godot smoke test (spell_shots_smoke, spell_sounds_smoke updated unrun), the gate, the sounds pack push and data/store.json, listening in the game.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

@@ -1,7 +1,7 @@
 ---
 id: "FEAT.668"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -14,8 +14,8 @@ landed: "b699fdec848d 2026-12-19"
 implementers: ["agy-ca702afd"]
 review: {"reviewer": "fresh reviewer 4ee6e93f (Antigravity subagent)", "day": "2026-12-19", "sha": "b699fdec84", "verdict": "land", "check": ["thing_card_smoke", "keeper_card_smoke"], "source": "reviewer's own transcript, Antigravity session 4ee6e93f (verdict PASS at b699fdec84)", "landed": "b699fdec848d 2026-12-19", "topic": {}, "recorded_by": "de1f7735-7aa1-43a8-b8e6-bbcdf0609d17"}
 requests: ["87b56c54177ea871accdbee7e639eb40"]
-stage: "shots"
-stage_note: "waits for the picture from its request's camera, table picture-orders-1222.md"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.668 — Add group action to player and mob context menus
@@ -87,3 +87,9 @@ the request's words, room and day are this ticket's own; the intake held it for 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): No context menu is visible in 117080-player or 117080-overview: 117080-player shows the room with the player and labelled mobs (Nob the Hobbit, Clint, Barliman Butterbur, Pack horse, Mountain mules) but no opened menu, and the request picture shows the room with Woden and Barliman but no menu either. The group action on player and mob context menus is not shown.
 Missing view: room 117080, player eye height, the context menu opened on a player and on a mob with the Group action item visible
 Capture plan: 892e39d68ac6ecb609f63b3591f7370cee58b6b460ebaace99f18f01c92abb9d
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

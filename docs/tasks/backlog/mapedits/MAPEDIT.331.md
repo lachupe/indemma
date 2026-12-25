@@ -1,11 +1,13 @@
 ---
 id: "MAPEDIT.331"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.331 — Above a Waterfall (8469): on the valley's west side with 8470 and 8471; the waterfall is the river falling, one unbroken river
@@ -63,3 +65,9 @@ Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01)
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. later words (MAPEDIT.1119, 12-01/02: move it one west of 8467) applied: 8469 (455.8,-52.9) on the row of 8467 (457,-52.9), no longer north of it. tests/test_specs_apply.py (hand line only); hand_edits_hold_smoke Owed: a picture after the next bake (none).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

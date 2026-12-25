@@ -1,11 +1,13 @@
 ---
 id: "MAPEDIT.330"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.330 — Blue Mountains gate (Marble Staircase 86): the gate front sits in a tall dark slot cut into the mountain; the watchtower stands on a dark block at the river
@@ -116,3 +118,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. 86 floor 41, mountain face to 82 one cell west; no door at 86 W in MUME (iron doors are 85 W). Last word was a reject; the slot fix came after it. guard: none Owed: a picture after the next bake (Recommend: accept the dark arch with no leaf at 86 W if the picture shows the gate set in rock. Capture MAPEDIT_330:86:orbit:270:0.35:48).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

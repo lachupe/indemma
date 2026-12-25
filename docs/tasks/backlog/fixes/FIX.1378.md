@@ -1,7 +1,7 @@
 ---
 id: "FIX.1378"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,8 +14,8 @@ requests: ["MAPEDIT.1425"]
 landed: "00fee9da0fae 2026-12-22"
 implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 review: {"reviewer": "client-bundle-review-4", "model": "opus", "day": "2026-12-22", "sha": "d893412e0ced", "verdict": "land", "check": ["inventory_layout_smoke"], "source": "arch: storage/mapedit-batch/1221/wave3/client/REVIEW-4.md; restored 2026-12-23, wiped by the void print check (FIX.1571)", "landed": "00fee9da0fae 2026-12-22", "topic": {}, "recorded_by": "10891b12-1c87-4741-ab79-29a7d9ac4a96"}
-stage: "shots"
-stage_note: "Missing to close: the picture check (the request stores a camera) \u00b7 planned: scenario \u00b7 At 1280x800 and 1920x1080 the ground takes 30 to 36 percent on opening, the window reaches lower, and a split moved by hand is kept"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1378 — Inventory window: the ground list opens too small, and the window should reach lower
@@ -100,3 +100,9 @@ The 'Verification 2026-12-22: failed' above is void. It came only from an unchan
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): no picture shows the inventory window: both pictures show only the room and the HUD hotbar, so the ground list's share of the split and the window's lower reach cannot be judged.
 Missing view: room 3854, player view with the inventory window open at 1280x800 and 1920x1080, showing the ground list's share and the window's lower edge
 Capture plan: 3adb7ba5346c6854676ab192d079b735d61e389547a52fcf5005c50829371356
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

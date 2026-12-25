@@ -1,15 +1,15 @@
 ---
 id: "PERF.155"
 kind: "perf"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
 verification: {}
 landed: "8e8eb864baa3 2026-12-18"
-stage: "live"
-stage_note: "Coordinator \u00b7 identify builder with ticket_review.py attribute PERF.155 --session=ID \u00b7 Coordinator \u00b7 blocked \u00b7 set a verification method and pass condition with task_index.py route"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # PERF.155 — Every drawer declares its shader kinds; a shader known only from a walk fails the census
@@ -60,3 +60,9 @@ quick_gate --landing +warm_kinds_smoke +shader_warmup_smoke PASSED (6 of 6, pyth
 Next action: land. Still open from Acceptance: a walk printing "drawn but not held" failing the tour; the laptop
 cave/Bree/river walk without a compile freeze (needs the user's eye after landing).
 Blockers / unverified: none.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

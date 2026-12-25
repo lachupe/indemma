@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.373"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "24e133b3011fc00022ea95239d337a84"
 requested_at: "2026-11-07T00:46:57Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.373 — this should be a hill, a proper hill. Why isnt it???
@@ -100,3 +102,9 @@ Moved misfiled `owner: FIX.376` (status `superseded`) out of `owner` and reset `
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. 120978 floor 17.2: +4.3 over 120955 (west), +3.5 over south, but 120977 east is 19.9 and the land north rises to 21: it is a shoulder of the neighbour hill, not a crest. Land words are FIX.798 (needs-verification). guard: none Owed: a picture after the next bake (MAPEDIT_373:120978:orbit:180:0.45:70. If it reads as a slope, propose height statement: 120978 above 120977 by at least 1 (not written; raises the nest hill ove).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

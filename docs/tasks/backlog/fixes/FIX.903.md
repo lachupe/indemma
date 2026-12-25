@@ -1,14 +1,14 @@
 ---
 id: "FIX.903"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "ba26f6cf5f85 2026-12-20"
-stage: "shots"
-stage_note: "landed 2026-12-20; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.903 — Tree ways drawn as miniatures: a trunk with its door (the user: "Trunk with its door")
@@ -75,3 +75,9 @@ look; musical-garden and cobblestone-street may be no trees (check their words f
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): the four 1891 pictures are night shots and nearly black (taken at 22:00). 1891-close and 1891-play-north dimly show a pale dead tree trunk with an opening and a light at its foot north of the path, but whether it is the trunk with its door at the way cannot be judged in this dark.
 Missing view: room 1891, north side, eye height from the path toward the tree trunk and its opening, at noon
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

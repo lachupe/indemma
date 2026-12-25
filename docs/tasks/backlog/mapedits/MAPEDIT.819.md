@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.819"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "6e538527cbaff269d665bc476047a64d"
 requested_at: "2026-11-15T00:59:51Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.819 — when drawin a room below, for some reason its a square with paved road. Should be just water
@@ -92,3 +94,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. 11595 floor WATER, over_water, built false, river ground, storey -1; 11530 bridge deck with flagstones. guard tests/bank_storey_smoke.gd (FIX.908) Owed: a picture after the next bake (MAPEDIT_819:11530:orbit:0:0.6:36 and MAPEDIT_819_2:11595:orbit:0:0.6:36).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

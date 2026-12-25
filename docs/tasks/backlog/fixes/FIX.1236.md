@@ -1,7 +1,7 @@
 ---
 id: "FIX.1236"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -12,9 +12,8 @@ fast_check: "unit test named in Validation"
 deep_check: "laptop run read back with the commit"
 implementers: ["f0ffa217-da62-406a-9669-09db27bf1a09"]
 landed: "466a7d58c21b 2026-12-18"
-stage: "live"
-branch: "fix/sound-preload-1217"
-stage_note: "Coordinator \u00b7 measurement \u00b7 numbers in the acceptance read back from the laptop log"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1236 — Sound beds and points are read after the Loading step: missing from the ADR 0404 preload list
@@ -61,3 +60,9 @@ Implemented: none (record only)
 Validation: none yet
 Next action: Find where the Loading list is built (kit_load.gd) and add the sound rows.
 Blockers / unverified: none
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

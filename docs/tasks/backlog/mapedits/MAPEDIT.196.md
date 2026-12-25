@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.196"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "3328c66a48e624b91a8059282511689b"
 requested_at: "2026-10-31T12:20:16Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.196 — this dock is still blinking like crazy, because it touches the ground below it. Most proper decision
@@ -84,3 +86,9 @@ Triage 2026-11-07 (map-edit coordinator): another track's: BAKE.5/FIX.246.
 ## Status 2026-12-23
 
 Checked in the baked data of today: it looks met. deck 21.31, water 20.81; land under the deck cell 20.5 (20.9 at the east root), nowhere within 0.4 of the planks. tests/test_water_verdict.py (dock faults clear/dry). Flicker not looked at. Owed: a picture after the next bake (close on picture).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

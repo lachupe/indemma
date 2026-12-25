@@ -1,7 +1,7 @@
 ---
 id: "FEAT.370"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "hud"
 renamed_from: []
@@ -10,8 +10,8 @@ implementers: ["8cebbf57-8189-506f-ad28-233e17b8a30d", "Client", "Client session
 landed: "24bb7177b000 2026-12-23"
 landed_work: "f7f6e15f43fe"
 review: {"reviewer": "fresh reviewer agents (indemma-reviewer), several rounds", "model": "opus,sonnet", "day": "2026-12-23", "sha": "ae736ceacd5a", "verdict": "land", "check": ["quick_places_smoke", "quick_buttons_smoke"], "remaining": "QuickStrip and SmartPanel's ranking remain: the place buttons replace SmartPanel in the band form only", "source": "side-session notes 2026-12-22 and 23: review-final-ux-1222.md, review-deltas-1222.md", "topic": {}, "recorded_by": "f708b176-5c50-4943-8d0a-8f53ec85d8a5", "landed": "24bb7177b000 2026-12-23"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: QuickStrip and SmartPanel's ranking remain: the place buttons replace SmartPanel in the band form only"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.370 — Client language 5: place actions (room, mob, item) in the quick panel
@@ -134,3 +134,9 @@ The user looked at the seven Client pictures (New profile form, setup page, alia
 - remaining: QuickStrip and SmartPanel's ranking remain: the place buttons replace SmartPanel in the band form only
 - source: side-session notes 2026-12-22 and 23: review-final-ux-1222.md, review-deltas-1222.md
 - recorded_by: f708b176-5c50-4943-8d0a-8f53ec85d8a5
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

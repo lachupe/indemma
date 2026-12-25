@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.992"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "f1985baa7ab13f23cadf4b3a98c797bf"
 requested_at: "2026-11-18T21:46:28Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.992 — what is this strange formation to the north of me. It feels like there WAS some zone, everything was
@@ -102,3 +104,9 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 ## Decision 2026-12-11 (mapedit-decide-1211)
 
 The user, 2026-12-11: add to acceptance; the user rechecks Mountain Trail 15327 and either sends a screenshot or closes it. No change made to the land.
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

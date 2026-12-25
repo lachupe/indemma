@@ -1,7 +1,7 @@
 ---
 id: "FIX.1098"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,8 +9,8 @@ owner: "unassigned"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bugfixing", "a DeepSeek and a Sonnet worker led by the Bugfixing session", "mume-9f"]
 landed: "7b5b5bfcce8b 2026-12-24"
 review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "opus", "day": "2026-12-23", "sha": "066daced9bf8", "verdict": "land", "check": ["test_stale_imports.py"], "remaining": "Temple_Column_3's old import (.scn, .md5) must be deleted and imported again in the main checkout and 50 worktrees; then stale_imports.py --scenes exits 0 and a Godot run shows no UID warning", "source": "<storage>/topics/bugfixing-1223/review-tools3.md; review started by the Bugfixing session, which led the builders", "topic": {}, "recorded_by": "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "landed": "7b5b5bfcce8b 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Temple_Column_3's old import (.scn, .md5) must be deleted and imported again in the main checkout and 50 worktrees; then stale_imports.py --scenes exits 0 and a Godot run shows no UID warning; a review of what landed (2 commit(s) with changes after the judged 066daced9bf8)"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FIX.1098 — Temple column texture variants carry a stale image UID (Temple_Column_3 low variant)
@@ -61,3 +61,9 @@ The low texture variant keeps a UID its image no longer has: the variant maker m
 - remaining: Temple_Column_3's old import (.scn, .md5) must be deleted and imported again in the main checkout and 50 worktrees; then stale_imports.py --scenes exits 0 and a Godot run shows no UID warning
 - source: <storage>/topics/bugfixing-1223/review-tools3.md; review started by the Bugfixing session, which led the builders
 - recorded_by: 8b106d6d-3a5f-5385-ba46-db3b17e390f5
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

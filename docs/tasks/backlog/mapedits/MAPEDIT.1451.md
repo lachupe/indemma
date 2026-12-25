@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1451"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -17,7 +17,8 @@ landed: "b38fc745f364 2026-12-22"
 review: {"reviewer": "bake1300-two-heights-review", "model": "opus", "day": "2026-12-22", "sha": "b38fc745f364", "verdict": "land", "check": ["test_house_waves.py", "test_mouth_off_line.py"], "remaining": "Pictures after the bake at 1940 and 3233, 3248, 17330 and the rooms named in the layout note", "source": "arch: storage/mapedit-batch/1221/bake1300-fix/REVIEW.md", "topic": {}, "recorded_by": "c6c9811a-82aa-45a9-bad3-5069b77dd55f", "landed": "b38fc745f364 2026-12-22"}
 visual_proof: {"landed": "b38fc745f364 2026-12-22", "scope": "1f98240caca2c8a1393acd5d381a9ba9d96dbee325f16b133c38c61b78170cb3", "cameras": ["1940|2743.74:58.88:671.38:352.7:57.9"], "pictures": ["<keep>/finds/after-pictures/MAPEDIT.1451/a688e66c81c768cf46a6a8444edae37aa89130e3404b875696294be4ec34998d-2026-12-24-1940-player.png", "<keep>/finds/after-pictures/MAPEDIT.1451/5c993a23dd9de7bdadf5f60cefa8850e2ad8cfea0db71a25c54a69df45b8a1e6-2026-12-24-1940-side-south.png", "<keep>/finds/after-pictures/MAPEDIT.1451/3a7e8f2db81faa7c8ad8becf4b572e4985c6f8c8868397352131b196e068c47e-2026-12-24-1940-up.png", "<keep>/finds/after-pictures/MAPEDIT.1451/9725945d3d282e424bfd93cb1f95a5feebaed052dfdc8d3404102474fbe5b3d9-2026-12-24-1940-overview.png"], "condition": "Room 1940 and room up re-laid out cleanly", "head": "8cbc59f499b7aeb78846c4bc0c247c001f502750", "reason": "yes: the room up (3233, On Top of a Sloping Bank) stands directly south (1S) of room 1940 across the road, and the moved Old Forest/Barrow-downs block is re-laid out south of the Old East Road with hills, paths and woods in place."}
 asked_user: "2026-12-24 b38fc745f364 4a0321a6ea391109 the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1451 — the room up is literally 1S of this room. Try to re-layout
@@ -173,3 +174,9 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/MAPEDIT.1451/5c993a23dd9de7bdadf5f60cefa8850e2ad8cfea0db71a25c54a69df45b8a1e6-2026-12-24-1940-side-south.png
 - <keep>/finds/after-pictures/MAPEDIT.1451/3a7e8f2db81faa7c8ad8becf4b572e4985c6f8c8868397352131b196e068c47e-2026-12-24-1940-up.png
 - <keep>/finds/after-pictures/MAPEDIT.1451/9725945d3d282e424bfd93cb1f95a5feebaed052dfdc8d3404102474fbe5b3d9-2026-12-24-1940-overview.png
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

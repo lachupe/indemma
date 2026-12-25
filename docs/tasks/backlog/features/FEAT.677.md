@@ -1,7 +1,7 @@
 ---
 id: "FEAT.677"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
@@ -12,9 +12,8 @@ fast_check: "tests/test_message_places.py"
 deep_check: "ctest in indemma-libs; tools/messages_census.py"
 implementers: ["0de121d9-d16e-46da-8f0c-a10920a0c98e", "60a59fa4-9e14-4e7b-9232-08bcdf18b42f"]
 landed: "401977190360 2026-12-20"
-stage: "live"
-branch: "feat/681-677-group-leader-after-effects-1219@2dc7fc7720"
-stage_note: "Coordinator \u00b7 test-only proof unavailable, check scope and named tests in Validation"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # FEAT.677 — After-effects: one game line ends one effect and starts the next (haste recovery, winded, faded senses, faded dark aura)
@@ -69,3 +68,9 @@ MMapper notes: submodule at 9bb2206; 24/24 ctest
 ## Left open by the review 2026-12-22
 
 test_message_places.py proves only the place table; the after-effect events are tested in indemma-libs (TestCombatLines, TestMumeCore). Missing: a test in this repository that turns red when AFTER_LINE breaks, or the user's own word. (Orga reviewer subsession; <storage>/orga-audit-1221/review-30.md)
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.

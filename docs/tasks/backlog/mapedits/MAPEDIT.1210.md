@@ -1,13 +1,15 @@
 ---
 id: "MAPEDIT.1210"
 kind: "mapedit"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "d8488f38050083afcc82df368dedabc0"
 requested_at: "2026-11-25T23:25:45Z"
+user_word: {"quote": "Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.", "day": "2026-12-25", "source": "chat with the verify-overwatch session, 2026-12-25", "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+closed: "2026-12-25"
 ---
 
 # MAPEDIT.1210 — the door north hier does not cover the whole opening or tunnel
@@ -88,3 +90,9 @@ The cause is not a placement on the map. FIX.794 covers it; this place is in its
 ## Status 2026-12-23
 
 Checked in the baked data of today: the data cannot decide it. 109510 N: rock kit leaf 2.0x3.65 equals gate-rock opening 2.0x3.65 Owed: a picture after the next bake (FIX.794/FIX.1239; grotto-door:109510:side:north).
+
+## Closed by the user, 2026-12-25
+
+> Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
+
+Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.
