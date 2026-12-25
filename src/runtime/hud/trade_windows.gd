@@ -206,7 +206,10 @@ func open_shop(keeper: String) -> void:
 
 func open_guild(keeper: String) -> void:
 	var target: GuildWindowScript = ensure_guild()
-	room_key = current_room()
+	var here: String = current_room()
+	if here != room_key:
+		state.reset_guild()
+	room_key = here
 	target.open_for(keeper)
 	on_top(target)
 	target.ask("guild.list", {}, AutoCommands.SOURCE_GUILD, "prac")

@@ -684,14 +684,21 @@ static func row_done(row: Dictionary) -> bool:
 
 # -- The inn, the trophies and the skills -------------------------------------------------
 
-## The character entered the room `key` (TradeWindows.on_position()): another visit begins, and what the inn of the
-## room left behind offered is dropped.
+func reset_guild() -> void:
+	var had: bool = not teachers.is_empty() or not last_teacher.is_empty()
+	teachers.clear()
+	last_teacher = ""
+	last_practised = {}
+	if had:
+		teacher_changed.emit()
+
 func entered(key: String) -> void:
 	if key == room:
 		return
 	room = key
 	visit += 1
 	unclear_buy = {}
+	reset_guild()
 	if not inn_offer.is_empty():
 		inn_offer = {}
 		inn_offer_changed.emit()
@@ -836,13 +843,10 @@ static func whole(value: Variant, fallback: int = -1) -> int:
 static func words(value: Variant) -> String:
 	return "" if value == null or value is bool else str(value)
 
-## The link went away: nothing observed outlives it, and nothing is on its way any more.
 func clear() -> void:
 	reset_shop()
 	receipts.clear()
-	teachers.clear()
-	last_teacher = ""
-	last_practised = {}
+	reset_guild()
 	if not inn_offer.is_empty():
 		inn_offer = {}
 		inn_offer_changed.emit()
@@ -858,7 +862,6 @@ func clear() -> void:
 		operation_changed.emit(op)
 	unclear_buy = {}
 	current = ""
-	# The next MMapper may be another build: it says again what it offers.
 	supported = false
 	unsupported.clear()
 	viewer = ""
