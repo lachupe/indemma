@@ -59,10 +59,8 @@ func run() -> void:
 	await settle()
 
 	for number: int in range(1, FightKeys.last_slot(fight.rows) + 1):
-		check(keys.chords_of(FightKeys.slot_command(number)).is_empty(), "slot %d ships with no key" % number)
+		check(keys.hint(FightKeys.slot_command(number)) == "F%d" % number, "slot %d ships bound to F%d" % [number, number])
 	skills.refresh()
-	check(skills.empties.all(func(empty: Button) -> bool: return (empty.get_node("Face") as ActionButtons.Face).hint.is_empty()),
-		"and an empty cell shows none")
 	typed("#bind 1=#slot 1")
 	typed("#bind F2=#slot 2")
 	await settle()

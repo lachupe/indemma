@@ -337,10 +337,11 @@ func answer(text: String, command: String) -> void:
 	# An edited button given another label: the old one goes.
 	var label: String = CommandEngine.split_assignment(text)[0]
 	if client[0] == "button" and not _editing_button.is_empty() and label != _editing_button and not engine.stopped():
-		# The icon goes with the button to its new label (the Prompted field asks only label=command).
 		for layer: InputProfile in [engine.core, engine.character]:
 			if layer.buttons.has(label) and layer.button_icons.has(_editing_button) and not layer.button_icons.has(label):
 				layer.button_icons[label] = layer.button_icons[_editing_button]
+			if layer.buttons.has(label) and layer.button_slots.has(_editing_button) and not layer.button_slots.has(label):
+				layer.button_slots[label] = layer.button_slots[_editing_button]
 		engine.run_client("unbutton", client[1].trim_suffix("$0") + _editing_button)
 	_editing_button = ""
 
@@ -1458,9 +1459,11 @@ func import_file(args: String) -> void:
 	into.actions.merge(trial.actions, true)
 	for label: String in trial.buttons:
 		into.button_icons.erase(label)
+		into.button_slots.erase(label)
 	into.buttons.merge(trial.buttons, true)
 	into.quicks.merge(trial.quicks, true)
 	into.button_icons.merge(trial.button_icons, true)
+	into.button_slots.merge(trial.button_slots, true)
 	for named: String in trial.includes:
 		if named != ConfigTree.CORE and not into.includes.has(named):
 			into.includes[named] = -1
