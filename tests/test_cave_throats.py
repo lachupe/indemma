@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import mesh, outline  # noqa: E402
+from bake.cave_shell import mesh, outline, untangle  # noqa: E402
 from bake.cave_shell import rooms as R, ways  # noqa: E402
 from bake.cave_shell.field import RIB_HALF, StoreyField, nearest, rect_rows  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
@@ -134,7 +134,7 @@ class Split(unittest.TestCase):
             made, faces, _cell, loops, parents = outline.split(pts, tri, cell, [loop], lambda x, y, length: x + y < reach)
             np.testing.assert_allclose(made[len(pts):], (made[parents[:, 0]] + made[parents[:, 1]]) / 2.0)
             x, y = made[faces, 0], made[faces, 1]
-            twice = mesh.areas(x, y)
+            twice = untangle.areas(x, y)
             self.assertGreater(float(twice.min()), 0.0, reach)
             self.assertAlmostEqual(float(twice.sum()) / 2.0, 12.0, msg=reach)
             sides = [(int(t[i]), int(t[(i + 1) % 3])) for t in faces for i in range(3)]

@@ -7,7 +7,7 @@ from __future__ import annotations
 import numpy as np
 
 from bake.side_pieces.walk_step import WALK_STEP
-from bake.cave_shell import aprons, field as fields, joins, outline, rooms
+from bake.cave_shell import aprons, field as fields, joins, outline, rooms, untangle
 from bake.shared.noise import value_noise
 
 BAND_ROWS = 7
@@ -1290,7 +1290,7 @@ DRAG = 1.0     # units past a wall's lean over which the floor's and the ceiling
 def hollow(f, pts, tri, loops, feet, heads, seed):
     """((points, triangles) of the floor, (points, triangles) of the roof: ceiling and dark sheet) on outline.cells()' triangles: the grid's
     points inside at the ground's and the roof's height, the outline's points where the walls' foot and head stand (walls()), shared with
-    them. A grid point near a wall follows its lean and bump (drag()), so that no cell folds back behind it."""
+    them. A grid point near a wall follows its lean and bump (drag()), and the cells that turns over are turned back (untangle.py)."""
     if not len(tri):
         empty = (np.zeros((0, 3)), np.zeros((0, 3), int))
         return empty, empty
@@ -1301,7 +1301,7 @@ def hollow(f, pts, tri, loops, feet, heads, seed):
     for edge, height in ((feet, "ground"), (heads, "roof")):
         to = np.concatenate(edge) if edge else np.zeros((0, 3))
         px, py = drag(pts, inner, line, to)
-        px, py = relaxed(pts, tri, inner, px, py)
+        px, py = untangle.untangled(pts, tri, inner, px, py)
         F = f(px, py)
         if height == "ground":
             h = floor_field(f, px, py, F, seed)
@@ -1309,65 +1309,15 @@ def hollow(f, pts, tri, loops, feet, heads, seed):
             h = roof_field(f, px, py, F, heights(f, px, py)[1], seed)
         v = np.stack([px, h, -py], axis=1)
         v[line] = to
-        out.append((v, tri[:, ::-1] if height == "ground" else tri))     # counterclockwise in plan faces down: the floor turns it up
+        out.append((v, tri[:, ::-1] if height == "ground" else tri))
     return out[0], out[1]
-
-
-RELAX = 60     # passes evening out how far the floor's and the ceiling's points near the walls moved (relaxed())
-UNTURN = 200
-
-
-def relaxed(pts, tri, inner, px, py):
-    """(x, y) of the inner points with their moves (from `pts` to (px, py), drag()) evened out over their neighbours, RELAX passes, the
-    outline's points and the points drag() left in place held: a move read off the nearest outline point jumps where the nearest changes
-    (round a corner, between two walls leaning in), and the cells there turned over (FIX.796 step 3: a ceiling showing its back). Then each
-    inner point of a cell still turned over goes to the middle of its neighbours where that leaves the worst of its cells better, UNTURN
-    passes at most: where no place turns them all back, going there all the same drew the points together, and the roof welded to itself."""
-    mx, my = px - pts[:, 0], py - pts[:, 1]
-    free = inner & ((mx != 0) | (my != 0))
-    e = np.unique(np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1), axis=0)
-    a, b = np.concatenate([e[:, 0], e[:, 1]]), np.concatenate([e[:, 1], e[:, 0]])
-    count = np.maximum(np.bincount(a, minlength=len(pts)), 1)
-    for _ in range(RELAX):
-        sx, sy = np.bincount(a, mx[b], len(pts)) / count, np.bincount(a, my[b], len(pts)) / count
-        mx, my = np.where(free, sx, mx), np.where(free, sy, my)
-    qx, qy = pts[:, 0] + mx, pts[:, 1] + my
-    order = np.random.RandomState(1).permutation(len(pts))
-    for _ in range(UNTURN):
-        area = areas(qx[tri], qy[tri])
-        turned = np.zeros(len(pts), bool)
-        turned[tri[area <= 0].reshape(-1)] = True
-        turned &= inner
-        if not turned.any():
-            break
-        sx, sy = np.bincount(a, qx[b], len(pts)) / count, np.bincount(a, qy[b], len(pts)) / count
-        worst, then = np.full(len(pts), np.inf), np.full(len(pts), np.inf)
-        for corner in range(3):
-            x, y = qx[tri], qy[tri]
-            x[:, corner], y[:, corner] = sx[tri[:, corner]], sy[tri[:, corner]]
-            np.minimum.at(worst, tri[:, corner], area)
-            np.minimum.at(then, tri[:, corner], areas(x, y))
-        better = turned & (then > worst)
-        rank = np.where(better, order, -1)
-        top = np.full(len(pts), -1)
-        np.maximum.at(top, a, rank[b])
-        better &= rank > top
-        if not better.any():
-            break
-        qx, qy = np.where(better, sx, qx), np.where(better, sy, qy)
-    return qx, qy
-
-
-def areas(x, y):
-    """Twice the signed plan area of each triangle of corners (x, y) [(triangles, 3)]: none or under, turned over."""
-    return (x[:, 1] - x[:, 0]) * (y[:, 2] - y[:, 0]) - (x[:, 2] - x[:, 0]) * (y[:, 1] - y[:, 0])
 
 
 def drag(pts, inner, line, to, chunk=4096):
     """(x, y) of `pts` with the outline's points where the walls stand (`to`), and each inner point near the outline moved as its nearest
     outline point moved (from its plan point to `to`, the
-    wall's), by a share that falls to 0 at twice that move and DRAG: monotonic along the way in, so no cell turns over, and a point next to the
-    outline keeps at least half its way off it."""
+    wall's), by a share that falls to 0 at twice that move and DRAG: monotonic along the way in, and a point next to the
+    outline keeps at least half its way off it. Where the nearest outline point changes the move jumps, and cells there turn over."""
     px, py = pts[:, 0].copy(), pts[:, 1].copy()
     if not len(line):
         return px, py
