@@ -144,7 +144,7 @@
 				"118836: planks of wood and all manner of other types of foliage have been tightly bound together to create this bridge"
 			],
 			"shapes": [
-				{"file": "loseithel-guardroom", "kind": "pontoon_guardroom", "plinth": [{"box": [-2.7, 2.7, -2.5, 2.5]}], "across": 4.8, "deep": 4.4, "high": 3.05, "door": {"wide": 1.15, "tall": 2.15, "leaf": true}}
+				{"file": "loseithel-guardroom", "kind": "pontoon_guardroom", "plinth": [{"box": [-2.7, 2.7, -2.5, 2.5], "material": "earth", "colour": "6f624d", "top": -0.04}], "across": 4.8, "deep": 4.4, "high": 3.05, "door": {"wide": 1.15, "tall": 2.15, "y": 0.54, "leaf": true}}
 			]
 		},
 		"space:fortress": {
@@ -171,7 +171,7 @@
 				"8236: inside, a small fireplace stands cold"
 			],
 			"shapes": [
-				{"file": "crude-camp", "kind": "crude_camp", "plinth": [{"box": [-2.7, 2.7, -2.1, 2.4]}], "across": 4.6, "deep": 4.0, "high": 2.35}
+				{"file": "crude-camp", "kind": "crude_camp", "plinth": [{"box": [-2.7, 2.7, -2.1, 2.4], "material": "earth", "colour": "6f624d", "top": -0.04}], "across": 4.6, "deep": 4.0, "high": 2.35}
 			]
 		},
 		"space:broken-hilltop": {
@@ -184,7 +184,7 @@
 				"113201: oak poles and posts support a thick canvas roof and sides"
 			],
 			"shapes": [
-				{"file": "broken-hilltop", "kind": "bandit_hilltop", "plinth": [{"box": [-4.4, 4.4, -4.0, 3.8]}]}
+				{"file": "broken-hilltop", "kind": "bandit_hilltop", "plinth": [{"box": [-4.4, 4.4, -4.0, 3.8], "material": "earth", "colour": "6f624d", "top": -0.04}]}
 			]
 		},
 		"space:middle-of-a-camp": {
@@ -197,7 +197,7 @@
 				"118490: old and collapsed part of a building ... pinewood logs stretched between the walls and the gaps have been sealed with tar"
 			],
 			"shapes": [
-				{"file": "middle-of-a-camp", "kind": "fenced_camp", "plinth": [{"box": [-5.2, 5.2, -4.6, 4.6]}], "across": 9.8, "deep": 8.6}
+				{"file": "middle-of-a-camp", "kind": "fenced_camp", "plinth": [{"box": [-5.2, 5.2, -4.6, 4.6], "material": "earth", "colour": "6f624d", "top": -0.04}], "across": 9.8, "deep": 8.6}
 			]
 		}
 	}

@@ -102,19 +102,19 @@
   },
   "fort_loseithel_guardroom": {
    "files": ["fort/loseithel-guardroom"], "made": [5.7, 3.182, 5.84], "hold": [0.0, 0.0, 0.0], "size": [[5.7, 3.182, 5.84], [5.7, 3.182, 5.84]], "takes": ["fort_loseithel_guardroom"],
-   "surfaces": {"body": {"material": "timber"}, "trim": {"material": "oak", "colour": "624b36"}, "accent": {"material": "oak", "colour": "7d6247"}}
+   "surfaces": {"body": {"material": "timber"}, "trim": {"material": "timber", "colour": "624b36"}, "accent": {"material": "timber", "colour": "7d6247"}}
   },
   "fort_trollshaws_fortress": {
    "files": ["fort/trollshaws-fortress"], "made": [9.331, 6.107, 9.708], "hold": [0.0, 0.0, 0.0], "size": [[9.331, 6.107, 9.708], [9.331, 6.107, 9.708]], "takes": ["fort_trollshaws_fortress"],
    "surfaces": {"body": {"material": "ashlar", "colour": "c6c2b4"}}
   },
   "fort_crude_camp": {
-   "files": ["fort/crude-camp"], "made": [5.3, 2.733, 4.808], "hold": [0.0, 0.0, 0.0], "size": [[5.3, 2.733, 4.808], [5.3, 2.733, 4.808]], "takes": ["fort_crude_camp"],
-   "surfaces": {"body": {"material": "rock", "colour": "8c8f92"}, "trim": {"material": "home_thatch", "colour": "8d7756"}, "accent": {"material": "oak", "colour": "6f553c"}}
+   "files": ["fort/crude-camp"], "made": [5.3, 2.927, 5.382], "hold": [0.0, 0.0, 0.0], "size": [[5.3, 2.927, 5.382], [5.3, 2.927, 5.382]], "takes": ["fort_crude_camp"],
+   "surfaces": {"body": {"material": "rock", "colour": "8c8f92"}, "trim": {"material": "thatch", "colour": "b8a47c"}, "accent": {"material": "timber", "colour": "6f553c"}}
   },
   "fort_broken_hilltop": {
    "files": ["fort/broken-hilltop"], "made": [8.36, 3.42, 7.223], "hold": [0.0, 0.0, 0.0], "size": [[8.36, 3.42, 7.223], [8.36, 3.42, 7.223]], "takes": ["fort_broken_hilltop"],
-   "surfaces": {"trim": {"material": "plaster", "colour": "c9bea6"}, "accent": {"material": "oak", "colour": "6d5a42"}}
+   "surfaces": {"trim": {"material": "plaster", "colour": "c9bea6"}, "accent": {"material": "timber", "colour": "78634a"}}
   },
   "fort_middle_of_a_camp": {
    "files": ["fort/middle-of-a-camp"], "made": [9.96, 3.3, 8.76], "hold": [0.0, 0.0, 0.0], "size": [[9.96, 3.3, 8.76], [9.96, 3.3, 8.76]], "takes": ["fort_middle_of_a_camp"],

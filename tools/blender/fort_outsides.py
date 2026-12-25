@@ -1331,28 +1331,32 @@ def crude_camp(part, spec):
         faces = [(k, (k + 1) % 4, 4 + (k + 1) % 4, 4 + k) for k in range(4)] + [(0, 1, 2, 3), (7, 6, 5, 4)]
         part.solid(ring_a + ring_b, faces, "accent", MIDDLE, (0.34, 0.26, 0.18))
     part.solid([
-        (-hw - 0.18, high * 0.68, -hd - 0.05), (hw + 0.18, high * 0.68, -hd - 0.05),
-        (hw + 0.24, high + 0.06, hd + 0.24), (-hw - 0.24, high + 0.06, hd + 0.24),
-        (-hw - 0.18, high * 0.68 + 0.18, -hd - 0.05), (hw + 0.18, high * 0.68 + 0.18, -hd - 0.05),
-        (hw + 0.24, high + 0.24, hd + 0.24), (-hw - 0.24, high + 0.24, hd + 0.24),
-    ], HEXA, "trim", CORE, (0.56, 0.48, 0.34))
-    bundles = 9
-    step = (2 * hw + 0.54) / bundles
-    for i in range(bundles):
-        x0 = -hw - 0.27 + i * step + rng.uniform(-0.04, 0.04)
-        x1 = x0 + step + rng.uniform(0.02, 0.12)
-        y_f = high * 0.68 + rng.uniform(-0.05, 0.06)
-        y_b = high + 0.08 + rng.uniform(-0.04, 0.07)
-        zf = -hd - rng.uniform(0.06, 0.42)
-        zb = hd + rng.uniform(0.14, 0.42)
-        th = rng.uniform(0.14, 0.26)
-        tint = times((0.58, 0.49, 0.35), rng.uniform(0.76, 1.12))
-        part.solid([
-            (x0, y_f, zf), (x1, y_f + rng.uniform(-0.03, 0.03), zf + rng.uniform(-0.08, 0.08)),
-            (x1, y_b, zb), (x0, y_b + rng.uniform(-0.03, 0.03), zb + rng.uniform(-0.08, 0.08)),
-            (x0 + 0.04, y_f + th, zf + 0.08), (x1 - 0.04, y_f + th, zf + 0.08),
-            (x1 - 0.04, y_b + th, zb - 0.06), (x0 + 0.04, y_b + th, zb - 0.06),
-        ], HEXA, "trim", MIDDLE, tint)
+        (-hw - 0.16, high * 0.68, -hd - 0.02), (hw + 0.16, high * 0.68, -hd - 0.02),
+        (hw + 0.2, high + 0.04, hd + 0.2), (-hw - 0.2, high + 0.04, hd + 0.2),
+        (-hw - 0.12, high * 0.68 + 0.16, -hd + 0.1), (hw + 0.12, high * 0.68 + 0.16, -hd + 0.1),
+        (hw + 0.16, high + 0.22, hd + 0.14), (-hw - 0.16, high + 0.22, hd + 0.14),
+    ], HEXA, "trim", CORE, (0.64, 0.56, 0.39))
+    for f_lo, f_hi, lift in ((0.0, 0.58, 0.0), (0.44, 1.04, 0.1)):
+        clumps = 8
+        step = (2 * hw + 0.6) / clumps
+        for i in range(clumps):
+            x0 = -hw - 0.3 + i * step + rng.uniform(-0.07, 0.07)
+            x1 = x0 + step * rng.uniform(0.85, 1.25)
+            z0 = -hd - 0.42 + (2 * hd + 0.8) * f_lo + rng.uniform(-0.22, 0.16)
+            z1 = -hd - 0.3 + (2 * hd + 0.72) * f_hi + rng.uniform(-0.14, 0.22)
+            t0 = (z0 + hd) / (2 * hd)
+            t1 = (z1 + hd) / (2 * hd)
+            y0 = high * 0.68 + (high + 0.06 - high * 0.68) * t0 + lift + rng.uniform(-0.04, 0.05)
+            y1 = high * 0.68 + (high + 0.06 - high * 0.68) * t1 + lift + rng.uniform(-0.04, 0.06)
+            th0 = rng.uniform(0.18, 0.3)
+            th1 = rng.uniform(0.14, 0.24)
+            tint = times((0.68, 0.59, 0.42), rng.uniform(0.74, 1.12))
+            part.solid([
+                (x0, y0, z0), (x1, y0 + rng.uniform(-0.04, 0.04), z0 + rng.uniform(-0.14, 0.14)),
+                (x1 - 0.06, y1, z1), (x0 + 0.06, y1 + rng.uniform(-0.04, 0.04), z1 + rng.uniform(-0.1, 0.1)),
+                (x0 + 0.09, y0 + th0, z0 + 0.16), (x1 - 0.09, y0 + th0, z0 + 0.16),
+                (x1 - 0.12, y1 + th1, z1 - 0.08), (x0 + 0.12, y1 + th1, z1 - 0.08),
+            ], HEXA, "trim", MIDDLE, tint)
     for i in range(7):
         a = math.tau * i / 7
         part.boulder((math.cos(a) * 0.45, 0.08, -0.35 + math.sin(a) * 0.45), 0.16, FINE, (0.42, 0.41, 0.39), flat=0.55)
