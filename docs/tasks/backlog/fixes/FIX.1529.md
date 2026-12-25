@@ -60,3 +60,7 @@ Kept open. The full-size houses are whole. The ticket is about the miniature of 
 ## Capture rooms (House kit, 2026-12-24)
 
 Capture rooms: 117718, 119723, 117097, 117063
+
+## Closing review 2026-12-25
+
+Held. The code is on main (small_town.gd, small_town_smoke). Missing: the Bree bullet; the pictures are far landscape and Bree is a label with no readable houses. Cheapest proof: a close high orbit centred on 117718, then 119723.
