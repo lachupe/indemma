@@ -11,12 +11,12 @@ verification: {"visual": "93651 from the west: no hobbit front stands free besid
 topic_plan: "self"
 fast_check: "the whole-map check of entrance fronts"
 deep_check: "landing gate and the picture or count named in the verification"
-stage: "in-progress"
-branch: "fix/1730-stray-front-1225"
-worktree: "mume3d-bf-1730"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1730", "branch": "fix/1730-stray-front-1225", "started": "2026-12-25T13:07:48Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "bf6cdabed49b", "verdict": "land", "check": ["house_parts_smoke"], "remaining": "pictures of 93651 right after the start and settled", "source": "storage/topics/bugfixing-1224b/review-independent-1730.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-ready-1225i"
+worktree: "mume3d-bf-1730"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1730", "branch": "fix/bugfixing-ready-1225i", "started": "2026-12-25T16:02:53Z"}
 ---
 
 # FIX.1730 — A hobbit front with a round green door stands alone on the ground beside the stone sentry house at Tharbad's north gate (93651, by 11214 east)
