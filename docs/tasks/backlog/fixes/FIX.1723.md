@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-25
+
+Found by the review of FIX.1678: fix/1678b-1225 @ d7bbd20e8c declares an instance uniform in palette_both.gdshader, forbidden by window.storey_rendering and shader_compile_smoke, and its landing gate passed. Source: storage/topics/bugfixing-1224b/review-independent-1678.md
