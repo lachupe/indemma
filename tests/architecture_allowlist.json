@@ -512,6 +512,7 @@
 			"res://src/runtime/hud/xp_bar.gd": 4
 		},
 		"hud_colour_const": {},
+		"net_edge": {},
 		"net_casts": {
 			"res://src/runtime/features/collector.gd": 2,
 			"res://src/runtime/hud/account_screen.gd": 1,

@@ -158,9 +158,12 @@ func answers(folder: String) -> void:
 	records_answer(share, 200, json, '["%s"]' % ids[0])
 	check(share.outbox().size() == 2, "a JSON list, not an object: nothing taken")
 	# AUDIT C1: fields of the wrong type are no script error, and a 200 naming none of the records is no "send at once".
-	records_answer(share, 200, json, '{"accepted":{"x":1},"duplicate":"no","rejected":7}')
+	records_answer(share, 200, json, '{"ok":true,"accepted":{"x":1},"duplicate":"no","rejected":7}')
 	check(share.outbox().size() == 2 and share.said[-1].contains("no word on the records sent") and share.wait >= FindsShare.BACKOFF[0],
 		"fields of the wrong type: the batch waits with a back-off, never re-sent at once: %s" % share.said[-1])
+	records_answer(share, 200, json, '{"accepted":["%s"],"duplicate":["%s"]}' % ids)
+	check(share.outbox().size() == 2 and share.said[-1].contains("not ok") and share.wait >= FindsShare.BACKOFF[0],
+		"a 2xx answer that does not say ok takes nothing: %s" % share.said[-1])
 	# Success, JSON.
 	records_answer(share, 200, json, '{"ok":true,"accepted":["%s"],"duplicate":["%s"],"rejected":[]}' % ids)
 	check(share.outbox().is_empty() and share.said[-1] == "the Indemma project answers again: 2 find(s) sent.",
