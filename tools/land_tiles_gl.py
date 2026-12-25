@@ -1,5 +1,4 @@
 import ctypes as C
-import json
 import os
 import re
 import subprocess
@@ -34,7 +33,7 @@ class GL:
             g=C.CDLL('libgbm.so.1'); g.gbm_create_device.restype=C.c_void_p; d=gd(0x31D7,g.gbm_create_device(os.open('/dev/dri/renderD129',os.O_RDWR)),None)
         if not fn('eglInitialize','I','PPP')(d,None,None): raise SystemExit('egl init failed')
         fn('eglBindAPI','I','I')(0x30A2); at=(C.c_int*5)(0x3098,4,0x30FB,5,0x3038)
-        x=fn('eglCreateContext','P','PPPP')(d,None,None,C.addressof(at)); 
+        x=fn('eglCreateContext','P','PPPP')(d,None,None,C.addressof(at))
         if not x or not fn('eglMakeCurrent','I','PPPP')(d,None,None,x): raise SystemExit('context failed')
         s.name=s.GetString(0x1F01).decode(); va=C.c_uint(); s.CreateVertexArrays(1,C.addressof(va)); s.BindVertexArray(va.value); s.tg={}
         q=C.c_uint(); s.GenQueries(1,C.addressof(q)); s.q=q.value
@@ -97,10 +96,10 @@ class GL:
     def ns(s,P,W=1280,H=720,N=40,warm=.9):
         fb,_,_=s.target(W,H); s.BindFramebuffer(0x8D40,fb); s.Viewport(0,0,W,H); s.UseProgram(P['id']); t=time.time()
         while time.time()-t<warm:
-            for i in range(4): s.DrawArrays(4,0,3)
+            for _ in range(4): s.DrawArrays(4,0,3)
             s.Finish()
         m=[]
-        for i in range(N):
+        for _ in range(N):
             s.BeginQuery(0x88BF,s.q); s.DrawArrays(4,0,3); s.EndQuery(0x88BF); r=C.c_uint64(); s.GetQueryObjectui64v(s.q,0x8866,C.addressof(r)); m.append(r.value)
         return min(m)/(W*H),sorted(m)[N//2]/(W*H)
 
@@ -115,7 +114,7 @@ def convert(flat,scene,stage):
     t=re.sub(r'^\s*(shader_type|render_mode|stencil_mode)\b[^;]*;','',flat,flags=re.M)
     t=re.sub(r'^\s*group_uniforms[^;]*;','',t,flags=re.M)
     for a,b in scene.get('sub',[]):
-        t,n=re.subn(a,lambda m:b,t,flags=re.S|re.M)
+        t,n=re.subn(a,lambda m,b=b:b,t,flags=re.S|re.M)
         if not n: raise SystemExit('substitution found nothing: '+a)
     sets=dict(scene.get('set',{})); known=set()
     def uni(m):
@@ -197,7 +196,7 @@ void main() {
 
 def swap(text, pairs):
     for a, b in pairs:
-        text, n = re.subn(a, lambda m: b, text, count=1, flags=re.S | re.M)
+        text, n = re.subn(a, lambda m, b=b: b, text, count=1, flags=re.S | re.M)
         if n != 1:
             raise SystemExit("not found: " + a)
     return text
@@ -216,8 +215,9 @@ def program(g, name, pairs=(), defs=(), keep=None, edit=None):
     copies = re.search(r"void main\(\)\{ (.*?) mat4 cam=", f[cut:], re.S)[1]
     f = f[:cut] + FRAG % copies
     if keep:
-        open(keep + ".vert", "w").write(v)
-        open(keep + ".frag", "w").write(f)
+        for end, code in ((".vert", v), (".frag", f)):
+            with open(keep + end, "w") as handle:
+                handle.write(code)
     p = g.link(v, f, name)
     print("linked", name, round(p["link"], 1), "s", flush=True)
     return p

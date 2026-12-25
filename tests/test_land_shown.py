@@ -8,6 +8,7 @@ import zlib
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import numpy as np  # noqa: E402
+
 from bake.far import land_shown  # noqa: E402
 
 CASE = os.path.join(ROOT, "tests", "fixtures", "land_band.json")
@@ -81,7 +82,7 @@ class Classes(unittest.TestCase):
         self.assertTrue(np.array_equal(out[..., 1:], self.classes[..., 1:]))
         self.assertEqual(out[28, 12, 0], self.classes[28, 12, 0])
         rows, columns = np.nonzero(out[..., 0] != self.classes[..., 0])
-        self.assertLessEqual({(c // 2, 19 - r // 2) for r, c in zip(rows, columns)}, set(self.band))
+        self.assertLessEqual({(c // 2, 19 - r // 2) for r, c in zip(rows, columns, strict=True)}, set(self.band))
 
     def test_a_miniature_lays_its_own_ground_under_it_and_nothing_past_its_ring(self):
         foot = land_shown.Footprint("space:a", (7.5, 7.5, 2.0, 2.0), "FOREST")

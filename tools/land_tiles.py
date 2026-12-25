@@ -206,7 +206,8 @@ def dds_array(chains, encode):
     struct.pack_into("<IIIII", header, 128, DXGI_BC7, 3, 0, len(chains), 1)
     body = bytearray()
     for chain in chains:
-        assert len(chain) == mips and chain[0].shape[0] == side
+        assert len(chain) == mips
+        assert chain[0].shape[0] == side
         for level in chain:
             data = encode(level)
             assert len(data) == block_count(level.shape[0]) * BLOCK, (level.shape, len(data))
@@ -228,7 +229,7 @@ def write_raw(land, out, json_path):
     raw = os.path.join(out, "raw")
     os.makedirs(raw, exist_ok=True)
     for n, (look, slope) in enumerate(land.layers):
-        for m, (a, b) in enumerate(zip(look, slope)):
+        for m, (a, b) in enumerate(zip(look, slope, strict=True)):
             names = raw_names(n, m)
             Image.fromarray(a, "RGBA").save(os.path.join(raw, names[0] + ".png"))
             Image.fromarray(b, "RGBA").save(os.path.join(raw, names[1] + ".png"))
@@ -275,6 +276,7 @@ def main():
         print(row)
         return 0
     import land_tiles_set as made
+
     from bake.inputs import regions
     from bake.land_inputs import land_inputs
     noise = np.fromfile(args.noise, np.uint8)

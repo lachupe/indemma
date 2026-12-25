@@ -207,7 +207,7 @@ def rooms_patch_of(owner, near_bare, far_bare, near, far, codec=TONE_CODEC):
     said = (owner > 0)[..., None]
     told = frame_of(np.ascontiguousarray(owner, np.uint8).tobytes())
     whole = webp_of(np.where(said.repeat(2, 0).repeat(2, 1), near_bare, near), codec or 1, ROOMS_QUALITY, ROOMS_PACKING)
-    coarse = webp_of(np.where(said, far_bare, far), codec or 1, ROOMS_QUALITY, ROOMS_PACKING)
+    coarse = webp_of(np.where(said, far_bare, far), codec or 1)
     return Patch(ROOMS, 0, (0, 0, POINTS, POINTS), sealed(ROOMS_HEAD.pack(len(told), len(whole)) + told + whole + coarse), ROOMS_RAW)
 
 

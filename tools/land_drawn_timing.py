@@ -13,10 +13,11 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from land_drawn_probe import counts_of, far_key_near  # noqa: E402
+
 from bake.far import far_levels, land_drawn  # noqa: E402
 from bake.shared import world_io  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
-from land_drawn_probe import counts_of, far_key_near  # noqa: E402
 
 BASE = (13, 4)
 CHEAP = {"N3": 0.125, "N4": 0.125}
@@ -192,9 +193,10 @@ def main():
             if item == "godot.log":
                 os.makedirs(args.out, exist_ok=True)
                 shutil.copyfile(os.path.join(root, item), os.path.join(args.out, "godot.log"))
-                for line in open(os.path.join(root, item), errors="replace"):
-                    if re.search(r"far_tiles|SCRIPT ERROR|shader", line, re.I):
-                        say(line.rstrip())
+                with open(os.path.join(root, item), errors="replace") as told:
+                    for line in told:
+                        if re.search(r"far_tiles|SCRIPT ERROR|shader", line, re.I):
+                            say(line.rstrip())
     for label, data in held.items():
         say("finished file %s: %d bytes" % (label, len(data)))
     pairs = {"base": ("base_c", "base_f"), "wild": ("wild_c", "wild_f"), "water": ("water_c", "water_f"), "full": ("full_c", "full_f")}

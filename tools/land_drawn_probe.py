@@ -181,9 +181,10 @@ def main():
             if item == "godot.log":
                 os.makedirs(args.out, exist_ok=True)
                 shutil.copyfile(os.path.join(root, item), os.path.join(args.out, "godot.log"))
-                for line in open(os.path.join(root, item), errors="replace"):
-                    if re.search(r"far_tiles:|ERROR|SCRIPT ERROR|shader", line, re.I):
-                        say(line.rstrip())
+                with open(os.path.join(root, item), errors="replace") as told:
+                    for line in told:
+                        if re.search(r"far_tiles:|ERROR|SCRIPT ERROR|shader", line, re.I):
+                            say(line.rstrip())
 
     if raw_seen:
         try:

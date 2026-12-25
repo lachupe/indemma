@@ -17,6 +17,7 @@ MEAN_STEP = 2.0
 WITHIN = 8
 WITHIN_SHARE = 0.99
 SHARE_WITHIN = 32
+SHARE_MEAN = 5.0
 REACH_WITHIN = 16
 SMALL_SPOT = 64
 OPPOSITE = {"east": "west", "south": "north"}
@@ -33,13 +34,20 @@ def line_of(grounds, spots, layers, side, sheer=None):
         inner = slice(lpf.APRON, lpf.WHOLE - lpf.APRON)
         return (values[inner, part] if side in ("east", "west") else values[part, inner]).astype(np.int16)
 
+    def middle(values):
+        part = slice(lpf.APRON // 2, -lpf.APRON // 2)
+        return values[:, part] if side in ("east", "west") else values[part]
+
     shares = {layer: end(layers[n // 4, :, :, n % 4], WIDE) for n, layer in enumerate(grounds)}
     spot_parts = lpf.quadrants(layers[lpf.SPOTS])
     spot_shares = {kind: end(spot_parts[n // 4][..., n % 4], WIDE // 2) for n, kind in enumerate(spots)}
     parts = [end(layers[lpf.FACTS], WIDE)]
     parts += [end(part, WIDE // 2) for part in (*lpf.quadrants(layers[lpf.WAYS]), spot_parts[3])]
     tones = [whole_end(lpf.near_crop(layers, (0, 0), (lpf.WHOLE, lpf.WHOLE))), end(layers[lpf.FAR, ..., :3], WIDE), end(layers[lpf.CLIFF, ..., :3], WIDE)]
-    return shares, spot_shares, parts, tones, None if sheer is None else end(sheer, WIDE) > 0
+    if sheer is None:
+        return shares, spot_shares, parts, tones, None
+    tones[-1] = middle(tones[-1])
+    return shares, spot_shares, parts, tones, middle(end(sheer, WIDE)) > 0
 
 
 def tone_figures(a, b):
@@ -49,8 +57,21 @@ def tone_figures(a, b):
 
 
 def past(apart, within):
-    count = int((apart > within).sum())
-    return count if count > max((1 - WITHIN_SHARE) * apart.size, SMALL_SPOT) else 0
+    return int((apart > within).sum())
+
+
+def tone_faults(a, b):
+    figures = tone_figures(a, b)
+    if figures["mean"] <= MEAN_STEP and figures["within"] >= WITHIN_SHARE:
+        return 0
+    return max(1, past(np.abs(a - b).max(-1), WITHIN))
+
+
+def share_faults(moved):
+    count = past(moved, SHARE_WITHIN)
+    if moved.mean() > SHARE_MEAN:
+        return max(1, count)
+    return count if count > SMALL_SPOT else 0
 
 
 def line_parts(here, there, lossy=False):
@@ -60,20 +81,17 @@ def line_parts(here, there, lossy=False):
         if sample is not None:
             none = np.zeros_like(sample)
             apart = [np.abs(held.get(kind, none) - other.get(kind, none)) for kind in {*held, *other}]
-            found[name] = past(sum(apart) // 2, SHARE_WITHIN) if lossy else sum(int((one > 1).sum()) for one in apart)
+            found[name] = share_faults(sum(apart) // 2) if lossy and name == "materials" else sum(past(one, 1) for one in apart)
     for name, a, b in zip(PARTS, here[2], there[2], strict=True):
-        found[name] = past(np.abs(a - b).max(-1), REACH_WITHIN) if lossy and name == PARTS[-1] else int((np.abs(a - b) > 1).any(-1).sum())
+        found[name] = past(np.abs(a - b).max(-1), REACH_WITHIN if lossy and name == PARTS[-1] else 1)
     for name, a, b in zip(TONES, here[3], there[3], strict=True):
         if name == TONES[-1] and here[4] is not None and there[4] is not None:
             shown = here[4] & there[4]
             a, b = a[shown], b[shown]
-        if not lossy:
-            found[name] = int((np.abs(a - b) > 1).any(-1).sum())
-        elif name == TONES[-1]:
-            found[name] = past(np.abs(a - b).max(-1), WITHIN)
+        if lossy and name != TONES[-1]:
+            found[name] = tone_faults(a, b)
         else:
-            figures = tone_figures(a, b)
-            found[name] = int((np.abs(a - b).max(-1) > WITHIN).sum()) if figures["mean"] > MEAN_STEP or figures["within"] < WITHIN_SHARE else 0
+            found[name] = past(np.abs(a - b).max(-1), WITHIN if lossy else 1)
     return {name: count for name, count in found.items() if count}
 
 
@@ -139,9 +157,10 @@ def faults(folder, store):
         mine = owned_points(owned, box, key)
         blank = homes.blank(key)
         sheer = sheers.get(name)
-        sheer = np.zeros((lpf.SIDE, lpf.SIDE), np.uint8) if sheer is None else sheer
-        for state, laid in (("bare", frozenset()), ("all laid", subjects)):
-            layers = lpf.compose(doc, key, laid)
+        if sheer is None:
+            out["store"].append("%s: no sheer ground drawn" % name)
+        for state, laid, lit in (("bare", frozenset(), None), ("all laid", subjects, None), ("no room lit", frozenset(), ())):
+            layers = lpf.compose(doc, key, laid, lit)
             for side in ("east", "west", "south", "north"):
                 lines[key, state, side] = line_of(tile.grounds, tile.spots, layers, side, sheer)
             if state == "bare":

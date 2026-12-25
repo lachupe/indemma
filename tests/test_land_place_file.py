@@ -8,8 +8,9 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bake.far import land_place_file as lpf  # noqa: E402
 from land_place_fixture import made_up_file  # noqa: E402
+
+from bake.far import land_place_file as lpf  # noqa: E402
 
 SPACE = "space:hall"
 PAIR = ("9", "10")

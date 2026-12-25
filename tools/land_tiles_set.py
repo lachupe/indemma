@@ -8,9 +8,10 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bake.shared import cover_codecs as cc  # noqa: E402
 import land_tiles as lt  # noqa: E402
 import land_tiles_rows as tr  # noqa: E402
+
+from bake.shared import cover_codecs as cc  # noqa: E402
 
 REMOVED = ("granite", "layered_rock", "dark_rock", "flagstones", "cobbles", "tiles", "marble", "planks", "elven_paving", "cave_rock", "snow")
 KEPT = tuple(k for k, name in enumerate(cc.LAYERS) if name not in REMOVED)
@@ -144,7 +145,7 @@ def crop_pictures(look, colours, flat, size, period):
         count = int(round(period / spacing))
         v = (np.arange(size) + 0.5) / size * count
         wide = count / size
-        pulse = lambda x: np.floor(x) * share + np.minimum(x - np.floor(x), share)
+        pulse = lambda x, share=share: np.floor(x) * share + np.minimum(x - np.floor(x), share)
         ridge = np.clip((pulse(v + wide / 2) - pulse(v - wide / 2)) / wide, 0, 1)[:, None, None]
         bed = colours.cover_colour(bed_at) * bases[cc.B[name]][2:5] * look[bed_at][..., :3] / lt.LOOK_SPAN
         row = colours.cover_colour(layer) * table[k][3:6] * look[layer][..., :3] / lt.LOOK_SPAN

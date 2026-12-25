@@ -9,8 +9,9 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bake.shared import cover_codecs as cc  # noqa: E402
 from land_tiles import table_of  # noqa: E402
+
+from bake.shared import cover_codecs as cc  # noqa: E402
 
 LUMA = np.array([0.2126, 0.7152, 0.0722])
 ROAD_STONES = "src/shared/world/shaders/road_stones.gdshaderinc"

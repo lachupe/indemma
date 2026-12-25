@@ -5,19 +5,19 @@ import sys
 import tempfile
 import unittest
 import zlib
-from types import SimpleNamespace
+from types import MappingProxyType, SimpleNamespace
 from unittest import mock
 
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from land_place_fixture import PAIR, TILES, Land, blank_at, blank_mask, composed, made_up_file, mini, no_home, other_ground, painted, points_at, summaries_of, weaker_far, write_made_up_file  # noqa: E402
+
 from bake.far import far_geometry, far_rasters, land_drawn, land_place, land_place_check  # noqa: E402
 from bake.far import land_place_file as lpf  # noqa: E402
 from bake.paint import paint_tiles, secret_walks, surface_paint  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
-from land_place_fixture import (  # noqa: E402
-    PAIR, TILES, Land, blank_at, blank_mask, composed, made_up_file, mini, no_home, other_ground, painted, points_at, summaries_of, weaker_far, write_made_up_file)
 
 WEST_TILE, EAST_TILE = (0, 0), (1, 0)
 BOX = {"west": -4, "north": 4, "east": 35, "south": -35}
@@ -108,7 +108,7 @@ class Palette(unittest.TestCase):
 
 
 class Spots(unittest.TestCase):
-    LOOK = {1: (0, (1.0, 0.0, 0.0)), 2: (0, (0.0, 0.0, 1.0)), 3: (2, (0.0, 0.0, 0.9)), 4: (1, (0.5, 0.5, 0.5))}
+    LOOK = MappingProxyType({1: (0, (1.0, 0.0, 0.0)), 2: (0, (0.0, 0.0, 1.0)), 3: (2, (0.0, 0.0, 0.9)), 4: (1, (0.5, 0.5, 0.5))})
 
     def test_a_left_out_kind_goes_to_the_nearest_held_one(self):
         spots = {kind: np.full((2, 2), 40, np.uint8) for kind in self.LOOK}
@@ -173,14 +173,18 @@ class Edges(unittest.TestCase):
     def test_a_seam_past_the_limits_of_the_packed_pictures_is_told(self):
         doc, pictures = composed(Land())
         one, two = doc.tiles[WEST_TILE], doc.tiles[EAST_TILE]
-        first = land_place_check.line_of(one.grounds, one.spots, pictures[WEST_TILE], "east")
-        for layer, name in ((lpf.FAR, "far"), (lpf.CLIFF, "cliff"), (0, "materials")):
-            for rows, told in ((2, False), (80, True)):
+        sheer = np.ones((lpf.SIDE, lpf.SIDE), np.uint8)
+        first = land_place_check.line_of(one.grounds, one.spots, pictures[WEST_TILE], "east", sheer)
+        whole, near = slice(None), slice(lpf.NEAR, lpf.NEAR + lpf.SQUARES)
+        for layer, name, rows, step, told in ((lpf.FAR, "far", slice(20, 22), 90, False), (lpf.FAR, "far", slice(20, 100), 90, True), (lpf.FAR, "far", whole, 5, True),
+                                              (near, "near", whole, 5, True), (lpf.CLIFF, "cliff", slice(20, 21), 90, True), (0, "materials", slice(20, 24), 90, False),
+                                              (0, "materials", slice(20, 40), 90, True), (0, "materials", whole, 12, True)):
+            with self.subTest(name=name, rows=rows, step=step):
                 moved = pictures[EAST_TILE].copy()
-                there = moved[layer, 20:20 + rows, :, :3].astype(int)
-                moved[layer, 20:20 + rows, :, :3] = np.where(there < 128, there + 90, there - 90)
-                found = land_place_check.line_parts(first, land_place_check.line_of(two.grounds, two.spots, moved, "west"), True)
-                self.assertEqual(name in found, told, (name, rows, found))
+                there = moved[layer][..., rows, :, :3].astype(int)
+                moved[layer][..., rows, :, :3] = np.where(there < 128, there + step, there - step)
+                found = land_place_check.line_parts(first, land_place_check.line_of(two.grounds, two.spots, moved, "west", sheer), True)
+                self.assertEqual(name in found, told, found)
 
     def test_the_squares_are_cut_from_the_one_whole_near_picture(self):
         land = Land()

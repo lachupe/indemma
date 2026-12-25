@@ -751,7 +751,7 @@
    "record": "the piece store's land_place.tile, exported to data/world/land_place.bin (bake/far/land_place_file.py)",
    "readers": [
     "bake/far/land_place_check.py",
-    "src/shared/map/land_place_file.gd",
+    "src/runtime/world/land_place_file.gd",
     "src/runtime/world/land_place.gd"
    ],
    "mirrors": [],

@@ -21,6 +21,7 @@ import land_tiles_gl  # noqa: E402
 import land_tiles_rows as rows  # noqa: E402
 import land_tiles_set as made  # noqa: E402
 import numpy as np  # noqa: E402
+
 from bake.shared import cover_codecs as cc  # noqa: E402
 
 SIZE = 32
@@ -63,7 +64,8 @@ class Set(unittest.TestCase):
 
     def test_the_rock_row_is_the_one_land_materials_names(self):
         import re
-        source = open(os.path.join(ROOT, "src/runtime/world/land_materials.gd"), encoding="utf-8").read()
+        with open(os.path.join(ROOT, "src/runtime/world/land_materials.gd"), encoding="utf-8") as handle:
+            source = handle.read()
         named = int(re.search(r"^const ROCK_TILE: int = (\d+)$", source, re.M).group(1))
         self.assertEqual(named, self.land.rock)
         self.assertEqual(named, made.GROUND_ROWS + len(cc.CROP_KINDS))
@@ -154,10 +156,13 @@ class Set(unittest.TestCase):
                         with open(os.path.join(out, "encoded", name + ".bc7"), "wb") as handle:
                             handle.write(bytes(land_tiles.block_count(SIZE >> m) * 16))
             land_tiles.pack(out, os.path.join(out, "look.dds"), os.path.join(out, "slope.dds"))
-            data = open(os.path.join(out, "look.dds"), "rb").read()
+            with open(os.path.join(out, "look.dds"), "rb") as handle:
+                data = handle.read()
+            with open(os.path.join(out, "land_tiles.json"), encoding="utf-8") as handle:
+                told = json.load(handle)
             self.assertEqual(struct.unpack_from("<I", data, 140)[0], 37)
             self.assertEqual(len(data), 148 + 37 * sum(land_tiles.block_count(SIZE >> m) for m in range(6)) * 16)
-            self.assertEqual(json.load(open(os.path.join(out, "land_tiles.json")))["flat"], self.tables["flat"])
+            self.assertEqual(told["flat"], self.tables["flat"])
 
 
 if __name__ == "__main__":

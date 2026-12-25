@@ -1,7 +1,10 @@
 """togl.py SHADER.gdshader RENDERER OUTDIR SCENES.json : the shader's own vertex()+fragment() as plain OpenGL 4.5 (no engine lighting), one .vert/.frag per scene.
 `sub` [[regex, text]] changes the source first (before/after tests). A scene is {"name":{"px":metres per pixel,"set":{uniform:glsl text},"v":{"attribute":glsl text}}}. The full-screen triangle is a flat floor seen from above
 (object space x,z metres round 0; y 0). The camera hangs `eye` metres above. Built-ins become globals; outputs go to two targets."""
-import re,sys,os,json
+import os
+import re
+import sys
+
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 BI_V='''float fake_d(float x){return x;} vec2 fake_d(vec2 x){return x;} vec3 fake_d(vec3 x){return x;}
 vec3 VERTEX=vec3(0),NORMAL=vec3(0,1,0),TANGENT=vec3(1,0,0),BINORMAL=vec3(0,0,1); vec2 UV=vec2(0),UV2=vec2(0); vec4 COLOR=vec4(1),CUSTOM0=vec4(0),CUSTOM1=vec4(0),CUSTOM2=vec4(0),CUSTOM3=vec4(0),INSTANCE_CUSTOM=vec4(0),POSITION=vec4(0);
@@ -13,7 +16,7 @@ def convert(flat,scene,stage):
     t=re.sub(r'^\s*(shader_type|render_mode|stencil_mode)\b[^;]*;','',flat,flags=re.M)
     t=re.sub(r'^\s*group_uniforms[^;]*;','',t,flags=re.M)
     for a,b in scene.get('sub',[]):
-        t,n=re.subn(a,lambda m:b,t,flags=re.S|re.M)
+        t,n=re.subn(a,lambda m,b=b:b,t,flags=re.S|re.M)
         if not n: raise SystemExit('substitution found nothing: '+a)
     sets=dict(scene.get('set',{})); known=set()
     def uni(m):
