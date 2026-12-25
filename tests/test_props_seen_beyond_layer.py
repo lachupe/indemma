@@ -40,7 +40,7 @@ class SeenBeyondLayer(unittest.TestCase):
             for item in (layer['rooms'].get(key) or {}).get('baked_props', []):
                 kind = pb.kind_of(item['prop'])
                 spec = kinds.get(kind, {})
-                if spec.get('landmark') or spec.get('place') in pb.LANDMARK_PLACES and int(spec.get('max', 0)) == 1:
+                if spec.get('landmark') or (spec.get('place') in pb.LANDMARK_PLACES and int(spec.get('max', 0)) == 1):
                     out.setdefault(kind, []).append(where_of(item.get('where', ''), False)[0])
             return out
         twice = []
