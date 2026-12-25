@@ -928,7 +928,25 @@ static func arch_of(reading: Dictionary, culture: String, side_kit: String, grow
 	var kit: String = side_kit if WallKits.has_piece(side_kit, "gate") and WallKits.base(side_kit) == "worked" else ""
 	return {"kind": "kit", "kit": kit, "bars": bars}
 
+const ARCH_FORMS: Array[Array] = [["small", "\\b(?:small|low)\\s+arch(?:way)?\\b"],
+	["carved", "\\barch(?:way)?\\b[^.;]{0,60}\\bcarv\\w*|\\bcarv\\w*[^.;]{0,60}\\barch(?:way)?\\b"]]
 const OPEN_SIDE_WORDS: Array[String] = ["open (?:to|onto|towards?|on|air|side|edge)", "rails?", "railings?", "balustrades?", "parapets?", "unwalled"]
+
+static func arch_form(texts: Array) -> String:
+	for entry: Array in ARCH_FORMS:
+		var rx: RegEx = RegEx.create_from_string(str(entry[1]))
+		for text: Variant in texts:
+			if rx.search(str(text).replace("\n", " ").to_lower()) != null:
+				return str(entry[0])
+	return ""
+
+static func with_form(arch: Dictionary, texts: Array) -> Dictionary:
+	if arch.is_empty() or str(arch.get("kind", "")) != "elven_open" or not str(arch.get("form", "")).is_empty():
+		return arch
+	var form: String = arch_form(texts)
+	if not form.is_empty():
+		arch["form"] = form
+	return arch
 
 static func elven_open(facts: Dictionary) -> Dictionary:
 	var kit: String = str(facts.get("kit", ""))

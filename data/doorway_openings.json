@@ -171,9 +171,21 @@
    "shape": "arch",
    "width": 1.7
   },
+  "house_parts/grey_havens/gate-small": {
+   "depth": 1.2,
+   "height": 2.4,
+   "shape": "arch",
+   "width": 1.8
+  },
   "house_parts/rivendell/gate": {
    "depth": 1.2,
    "height": 3.6,
+   "shape": "arch",
+   "width": 1.7
+  },
+  "house_parts/rivendell/gate-carved": {
+   "depth": 1.2,
+   "height": 3.3,
    "shape": "arch",
    "width": 1.7
   },

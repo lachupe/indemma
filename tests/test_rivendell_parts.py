@@ -16,7 +16,8 @@ from tools.house_lab import part_mesh
 FOLDER = Path(__file__).resolve().parents[1] / "assets" / "house_parts" / "rivendell"
 HAVENS = FOLDER.with_name("grey_havens")
 DOOR_PARTS = ("corner", "gate", "door-leaf", "pillar-foot", "pillar-shaft", "pillar-head")
-HAVENS_PARTS = ("bay-plain", "bay-half", "bay-window", "balustrade-run", "balustrade-post", *DOOR_PARTS)
+LEVELS = ("",)
+HAVENS_PARTS = ("bay-plain", "bay-half", "bay-window", "balustrade-run", "balustrade-post", *DOOR_PARTS, *("gate-small" + level for level in LEVELS))
 GREEN = FOLDER.with_name("rivendell_green")
 GREEN_CAP, GREEN_PICTURE = 500, "leaves.png"
 GREEN_BOXES = {
@@ -35,8 +36,9 @@ GREEN_BOXES = {
 }
 CAPS = {"bay-plain": 400, "bay-window": 900, "pier": 600, "arch": 1400, "balustrade-run": 600, "balustrade-post": 600, "panel": 420, "panel-window": 430,
         "bay-half": 400, "panel-half": 400, "band": 600, "band-corner": 200, "eave-strut": 300,
-        "corner": 700, "gate": 1604, "door-leaf": 400, "pillar-foot": 600, "pillar-shaft": 112, "pillar-head": 600}
+        "corner": 700, "gate": 1604, "gate-small": 1999, "gate-carved": 1999, "door-leaf": 400, "pillar-foot": 600, "pillar-shaft": 112, "pillar-head": 600}
 BOXES = {
+    **{"gate-carved" + level: ((-2.2, 0.0, -0.7), (2.2, 4.15, 0.7)) for level in LEVELS},
     "bay-plain": ((-2.0, 0.0, -0.6), (2.0, 4.15, 0.0)), "bay-window": ((-2.0, 0.0, -0.6), (2.0, 4.15, 0.0)),
     "panel": ((-2.0, 0.0, -0.15), (2.0, 4.15, 0.0)), "panel-window": ((-2.0, 0.0, -0.15), (2.0, 4.15, 0.0)),
     "pier": ((-0.3, 0.0, -0.3), (0.3, 4.15, 0.3)), "arch": ((-2.0, 1.83, -0.3), (2.0, 4.15, 0.3)),
@@ -46,10 +48,13 @@ BOXES = {
     "corner": ((-1.15, 0.0, -1.15), (0.15, 4.15, 0.15)), "gate": ((-2.2, 0.0, -0.7), (2.2, 4.15, 0.7)), "door-leaf": ((-0.41, 0.0, -0.06), (0.41, 3.6, 0.06)),
     "pillar-foot": ((-0.882, 0.0, -0.861), (0.882, 0.75, 0.861)), "pillar-shaft": ((-0.362, 0.0, -0.362), (0.362, 2.0, 0.362)), "pillar-head": ((-0.655, 0.0, -0.655), (0.655, 0.9, 0.655)),
 }
+GATE_BOX = ((-2.2, 0.0, -0.7), (2.2, 4.15, 0.7))
+SMALL_BOXES = {"gate-small" + level: GATE_BOX for level in LEVELS}
 RAISED_BY_THE_USER = {"panel": 420, "panel-window": 430}
 FAMILIES = (("bay-plain", "bay-window", "bay-half"), ("panel", "panel-window", "panel-half"), ("band",))
 OLD_KIT = "wallkits/elven/"
-KITS = {"rivendell_house": "rivendell", "rivendell_panel": "rivendell", "havens_house": "grey_havens"}
+KITS = {"rivendell_house": "rivendell", "rivendell_panel": "rivendell", "havens_house": "grey_havens", "rivendell_wall": "rivendell",
+        "havens_wall": "grey_havens"}
 OPENINGS = {"bay-window": (-0.41, -0.26), "panel-window": None}
 HALF, SILL, SPRING = 0.9, 1.1, 2.2
 NEAR = 0.005
@@ -178,7 +183,7 @@ class HavensParts(unittest.TestCase):
         meshes = {path.stem: part_mesh.read(path) for path in HAVENS.glob("*.glb")}
         self.assertEqual(set(meshes), set(HAVENS_PARTS))
         for name, mesh in meshes.items():
-            for found, wanted in zip(part_mesh.bounds(mesh), BOXES[name], strict=True):
+            for found, wanted in zip(part_mesh.bounds(mesh), (BOXES | SMALL_BOXES)[name], strict=True):
                 self.assertTrue(np.allclose(found, wanted, rtol=0.0, atol=NEAR), (name, found, wanted))
             self.assertEqual((part_mesh.open_edges(mesh), part_mesh.turned_away(mesh)), (0, 0), name)
             self.assertLessEqual(part_mesh.triangles(mesh), CAPS[name], name)
@@ -201,6 +206,30 @@ class DoorsAndPosts(unittest.TestCase):
         for folder in set(KITS.values()):
             self.assertEqual(openings["openings"]["house_parts/%s/gate" % folder], openings["openings"][OLD_KIT + "gate-open"])
             self.assertEqual(openings["leaves"]["house_parts/%s/door-leaf" % folder], openings["leaves"][OLD_KIT + "door-leaf"])
+
+
+class Arches(unittest.TestCase):
+    CLEAR = {"gate-small": (HAVENS, 1.8, 2.4), "gate-carved": (FOLDER, 1.7, 3.3)}
+
+    def test_each_arch_is_one_light_part_the_import_makes_its_levels_of(self):
+        for name, (folder, _, _) in self.CLEAR.items():
+            self.assertLess(part_mesh.triangles(part_mesh.read(folder / (name + ".glb"))), 2000, name)
+            self.assertFalse(list(folder.glob(name + "-*.glb")), name)
+
+    def test_every_level_cuts_the_same_opening_the_table_has(self):
+        openings = json.loads((FOLDER.parents[2] / "data" / "doorway_openings.json").read_text(encoding="utf-8"))["openings"]
+        for name, (folder, width, height) in self.CLEAR.items():
+            for level in LEVELS:
+                found = openings["house_parts/%s/%s%s" % (folder.name, name, level)]
+                self.assertEqual((found["width"], found["height"], found["shape"]), (width, height, "arch"), name + level)
+
+    def test_the_city_wall_kits_take_the_arch_of_their_words(self):
+        rows = wall_kits.table()["kits"]
+        self.assertTrue(rows["havens_wall"]["files"]["gate_small"].endswith("grey_havens/gate-small"))
+        self.assertTrue(rows["rivendell_wall"]["files"]["gate_carved"].endswith("rivendell/gate-carved"))
+        for kit in ("rivendell_wall", "havens_wall"):
+            self.assertEqual(rows[kit]["files"]["wall_detail"], rows[kit]["files"]["wall"])
+            self.assertNotIn("front", rows[kit])
 
 
 class RivendellGreen(unittest.TestCase):

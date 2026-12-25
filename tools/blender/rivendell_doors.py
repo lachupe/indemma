@@ -58,7 +58,7 @@ def depth_at(y):
 def outer_shares():
     lines = [ARCH.share(y, WIDE) for y, _ in FRONT if SPRING < y < ARCH.at(1.0, WIDE)[1]]
     plain = [i / STEPS for i in range(STEPS + 1)]
-    return sorted(lines + [s for s in plain if s in (0.0, 1.0) or min(abs(s - line) for line in lines) > NEAR])
+    return sorted(lines + [s for s in plain if s in (0.0, 1.0) or min((abs(s - line) for line in lines), default=1.0) > NEAR])
 
 
 def ringed(share, out):

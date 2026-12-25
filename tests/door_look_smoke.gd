@@ -278,6 +278,13 @@ func run() -> void:
 	check(DoorLook.arch_of({}, "", "", false).is_empty(), "no word, no arch")
 	check(str(DoorLook.arch_of(said, "elven", "", false)["kind"]) == "elven_open", "an elven room: the elven open arch")
 	check(str(DoorLook.arch_of(said, "", "elven", false)["kit"]) == "elven", "a side in the elven kit: the elven archway")
+	var small_words: Array = ["A small archway leads north into the yard."]
+	var carved_words: Array = ["A carved arch of white stone spans the stair."]
+	var formed: Dictionary = DoorLook.with_form(DoorLook.arch_of(said, "elven", "", false), small_words)
+	check(str(formed.get("form", "")) == "small" and str(DoorLook.with_form(formed, carved_words).get("form", "")) == "small", "a small arch words: the small form, set once")
+	check(str(DoorLook.with_form(DoorLook.arch_of(said, "elven", "", false), carved_words).get("form", "")) == "carved", "a carved arch words: the carved form")
+	check(not DoorLook.with_form(DoorLook.arch_of(said, "elven", "", false), ["An arch of stone."]).has("form"), "plain words: no form, the plain gate")
+	check(not DoorLook.with_form(DoorLook.arch_of({"word": "arch", "wood": true}, "elven", "", false), small_words).has("form"), "a timber arch takes no form")
 	check(str(DoorLook.arch_of({"word": "arch", "ruin": true}, "elven", "", false)["kind"]) == "ruin", "a ruin wins over the culture")
 	check(str(DoorLook.arch_of({"word": "arch", "wood": true}, "elven", "", false)["kind"]) == "timber", "a wooden arch is the timber kit's")
 	check(str(DoorLook.arch_of(said, "", "", true)["kind"]) == "growth", "an arch in a barrier of growth is grown of it")
