@@ -149,6 +149,10 @@ func plans() -> void:
 		["packs/props.pck"], "a delta naming this platform is laid over the base")
 	check(not ReleaseManifest.parse("{\"schema\": 1, \"platforms\": \"linux.x86_64\"}").problems.is_empty(),
 		"platforms that are not a list are a problem of the manifest")
+	check(not ReleaseManifest.parse_bytes(PackedByteArray([0xFF, 0xFE])).problems.is_empty(),
+		"invalid UTF-8 bytes are a problem of the manifest")
+	check(ReleaseManifest.parse_bytes("{\"schema\": 1}".to_utf8_buffer()).problems.is_empty(),
+		"valid UTF-8 bytes parse as a manifest")
 	check_eq(LauncherPlan.delta_manifest(PLATFORM), "manifest-linux.x86_64.json", "each platform reads its own delta")
 	var refresh: ReleaseManifest = ReleaseManifest.parse(JSON.stringify({"schema": 1, "release": "r1", "base": "r1",
 		"kind": "delta", "serial": 20, "platforms": [PLATFORM, "windows.x86_64"], "launcher_refresh": true,

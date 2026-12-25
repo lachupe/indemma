@@ -483,7 +483,7 @@ func load_record() -> void:
 		var line: String = file.get_line().strip_edges()
 		if line.is_empty():
 			continue
-		var parsed: Variant = JSON.parse_string(line)
+		var parsed: Variant = JsonFile.parse_quiet(line)
 		if parsed is Dictionary and not str((parsed as Dictionary).get("key", "")).is_empty():
 			var record: Dictionary = parsed
 			# JSON gives every number back as a float.
