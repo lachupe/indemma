@@ -100,7 +100,6 @@ func made_up() -> void:
 	check(layout.cell_of("19") == Vector3i(16, 0, 0) and layout.cell_of("18") == Vector3i(16, 0, 0), "The lean-to stands in the last room's cell")
 	check(layout.cell_of("7") == Vector3i(6, 0, 0) and layout.cell_of("11") == Vector3i(9, 0, 0), "The two streets stay where they were drawn")
 	check(layout.cell_of("30") == Vector3i(3, 6, 0), "The knoll is kept where it was drawn")
-	print("PROBE ", layout.warnings)
 	var report: Dictionary = MapMeasures.measure(catalogue, layout, overlay)
 	var totals: Dictionary = report["totals"]
 	var expected: Dictionary = {"rooms": 32, "jumps": 2, "jump_exits": 4, "jumps_one_way": 0, "jumps_special": 0,
