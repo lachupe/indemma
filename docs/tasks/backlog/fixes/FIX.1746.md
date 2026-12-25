@@ -14,10 +14,10 @@ deep_check: "No extra deep check beyond test_play_server and plan execution"
 track: "Testing track"
 review: {"reviewer": "indemma-reviewer subagent 1e60d3c5", "day": "2026-12-25", "sha": "d0e4338b41b9", "verdict": "land", "check": ["test_play_server.py"], "source": "subagent 1e60d3c5-fc81-4a33-b77f-a7ac971b4362", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Testing track", "fix-1746", "indemma-fixer subagent afe3177c"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1746-play-server-life-pictures@d0e4338b41b94cf3691dbf3c794e55aaca208b64"
 worktree: "mume3d-fix-1746"
-stage_note: "ready for coordinator; review LAND (test_play_server.py) recorded"
+stage_note: "package nl1925"
 assignment: {"session": "fix-1746", "name": "fix-1746", "machine": "archalpha", "worktree": "mume3d-fix-1746", "branch": "fix/1746-play-server-life-pictures@d0e4338b41b94cf3691dbf3c794e55aaca208b64", "started": "2026-12-25T18:13:30Z"}
 ---
 
