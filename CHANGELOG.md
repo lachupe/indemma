@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — Creatures that leave a room and return, or come out of a fight, stand where their kind stood before.
+
 ## 2026-12-25 — The game gives memory it no longer needs back to the system once it has started.
 
 ## 2026-12-25 — Sped up the quick-gate, cache, verifier, slot, lease, job-wait and landing test suites.
@@ -294,5 +296,3 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-25 — The river below the dam on the Greyflood lies a step lower than the dam, and the pool behind the dam stands nearly as high as it.
 
 ## 2026-12-25 — The reeds along room borders are now the same reed plant as the reeds inside rooms, not flat green blades.
-
-## 2026-12-25 — Bridges over chasms inside caves and halls no longer have a paved floor hanging below them.
