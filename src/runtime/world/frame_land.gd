@@ -765,7 +765,7 @@ static func mark_masonry(masonry: Dictionary[int, Vector2], verts: PackedVector3
 		masonry[index] = Vector2(2.0 if body == DRY_RETAINING else 1.0, verts[index].y - level)
 		cols[index] = Color(0.48, 0.47, 0.43)
 
-static func mesh_of(arrays: Array, masonry: Dictionary = {}, held: bool = false) -> ArrayMesh:
+static func mesh_of(arrays: Array, masonry: Dictionary = {}, kept: bool = false) -> ArrayMesh:
 	if (arrays[0] as PackedVector3Array).is_empty():
 		return null
 	var mesh := ArrayMesh.new()
@@ -779,8 +779,8 @@ static func mesh_of(arrays: Array, masonry: Dictionary = {}, held: bool = false)
 	for index: int in masonry:
 		uvs[index] = masonry[index]
 	surface[Mesh.ARRAY_TEX_UV] = uvs
-	if held:
-		GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, surface)
+	if kept:
+		GpuReadback.add_surface(mesh, Mesh.PRIMITIVE_TRIANGLES, surface)
 	else:
 		GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, surface)
 	return mesh
