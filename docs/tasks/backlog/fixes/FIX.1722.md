@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Small fixes"
 verification: {"test": "tests/test_headless_gpu_run.py: unattended runs name the silent audio driver"}
 topic_plan: "self"
 fast_check: "tests/test_headless_gpu_run.py"
 deep_check: "tests/test_play_server.py"
+implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
+stage: "in-progress"
+branch: "fix/1722-1225"
+worktree: "mume3d-silent-runs"
+assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-silent-runs", "branch": "fix/1722-1225", "started": "2026-12-25T09:44:49Z"}
 ---
 
 # FIX.1722 — Unattended runs play the game's sound on the desktop
