@@ -75,3 +75,7 @@ Left over from FIX.1667, filed by Bugfixing 2026-12-25. 1,823 rooms are roofed; 
 - source: storage/topics/bugfixing-1224b/review-independent-1680.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Capture
+
+Capture rooms: 101639, 101442
