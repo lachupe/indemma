@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Ceilings of their place"
 track: "House kit"
 verification: {"scenario": "Eyes-up views of elven, Men, hobbit, orc, cave and dwarven rooms show a ceiling of their place"}
 topic_plan: "self"
 fast_check: "tests/ceilings_smoke.gd by culture"
 deep_check: "eyes-up shots in 14 rooms"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "Ceilings of their place"]
+stage: "in-progress"
+branch: "fix/ceilings-of-their-place-1225"
+worktree: "mume3d-ceilings"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "Ceilings of their place", "machine": "archalpha", "worktree": "mume3d-ceilings", "branch": "fix/ceilings-of-their-place-1225", "started": "2026-12-25T01:13:51Z"}
 ---
 
 # FIX.1688 — Ceilings follow their place: elven, Men, hobbit, orc and cave rooms no longer share the dwarven stone-block vault
