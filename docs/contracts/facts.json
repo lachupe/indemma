@@ -10056,6 +10056,26 @@
    "state": "open"
   },
   {
+   "id": "frame.land_cut",
+   "sees": "where an instance's land above the storey shown is cut down to that storey's cut level: only over a room at or under the shown storey; where no room lies under it the higher ground stands at its full height with a face, though it may hide rooms behind it",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/frame_land.gd:drawn_heights",
+   "record": "",
+   "readers": [
+    "src/runtime/world/instance_surround.gd",
+    "src/runtime/world/surround_mesh.gd",
+    "tools/bree_houses_probe.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/frame_land_made_up_smoke.gd"
+   ],
+   "drawn_check": "tests/frame_land_made_up_smoke.gd check_cut (every storey of a made-up land with rooms under none, part and all of it)",
+   "ticket": "FIX.711",
+   "state": "settled"
+  },
+  {
    "id": "frame.land_rock",
    "sees": "whether the ground of an instance's frame past its rooms is open land (to the far plane at its border) or rock: in a frame the cave shell draws, a point whose land comes from a room on a storey with no room under the open sky is rock; a storey with one is a surface place, whatever cellars the shell draws beside it; the shell's own points are its rock (SHELL), on the storey of the room the land comes from (frame_land.storey_rock(), the shell plane's own rule), so a cave a storey over or under never takes a footing room's land. While a storey is shown, land over that storey's floor which that storey's shell plane owns is the shell's rock and no land (FrameLandFile.kinds_on(), hill_as_rock()): a hill stands whole over a cave while the ground is shown and is never drawn through the cave while the cave is. In a frame with land the surround's rock stands exactly where these kinds say, past the land's border as its border says; only a frame with no land is the surround's nearer-of-rock-and-ground rule",
    "stage": "3 bake Python",
