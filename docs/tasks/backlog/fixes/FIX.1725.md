@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "116587 north and 38534 south: the doorway shows the dark way in, no earth or land in its opening"}
+topic_plan: "self"
+fast_check: "a rule test of the land at an underground doorway"
+deep_check: "landing gate; pictures where a room is named"
 ---
 
 # FIX.1725 — Underground doorways filled with orange earth: the surrounding land of the place stands on the doorway's plane (10 of 34 checked, e.g. 116587 north, 38534 south)
