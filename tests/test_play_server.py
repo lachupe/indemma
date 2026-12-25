@@ -34,6 +34,9 @@ def small_world():
         room(stand_in.START_ROOM, "The Inn", [Exit("east", [("to", "2")]), Exit("north", [("to", "3")] + door)], ["RENT"]),
         room(2, "The Street", [Exit("west", [("to", str(stand_in.START_ROOM))])]),
         room(3, "The Yard", [Exit("south", [("to", str(stand_in.START_ROOM))])]),
+        room(4, "The Armoury", [], ["ARMOUR_SHOP"]),
+        room(5, "Warriors' Guild", [], ["WARRIOR_GUILD"]),
+        room(6, "Mages' Guild", [], ["MAGE_GUILD"]),
     ]
     with mock.patch.object(map_seed, "read", return_value=seed):
         return stand_in.StandIn("unused")
@@ -657,6 +660,123 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         await client.until("Replayed line.")
         self.assertEqual(client.last.get("Char.Vitals"), {"hp": 42})
         self.assertNotIn("look", client.text)
+
+    async def test_stand_in_inn_offer_in_rent_vs_non_rent_room(self):
+        one = await self.run_server("inn-offer", "stand-in", small_world())
+        client = await (await Client(one.game_port).open()).log_in()
+        client.send("play tester")
+        await client.until("The Inn")
+        client.send("offer")
+        await client.until("per day.'")
+        self.assertIn("An old innkeeper tells you 'It will cost you ", client.text)
+        self.assertIn("You have enough money for ", client.text)
+        client.send("east")
+        await client.until("The Street")
+        client.send("offer")
+        await client.until("There is no innkeeper here.")
+
+    async def test_stand_in_shop_commands_in_shop_and_outside(self):
+        one = await self.run_server("shop-ops", "stand-in", small_world())
+        client = await (await Client(one.game_port).open()).log_in()
+        client.send("play tester")
+        await client.until("The Inn")
+        client.send("list")
+        await client.until("There is no shopkeeper here.")
+        self.assertTrue((await one.answer({"command": "world room 4"}))["ok"])
+        await client.until("The Armoury")
+        client.send("list")
+        await client.until("102. four great helms")
+        self.assertIn("You can buy:", client.text)
+        self.assertIn("-----", client.text)
+        client.send("list helm")
+        await client.until("great helms")
+        self.assertNotIn("broadswords", client.text)
+        client.send("list dragon")
+        await client.until("There are no such things for sale.")
+        client.send("show 102")
+        await client.until("An armourer shows you a great helm.")
+        client.send("buy 102")
+        await client.until("You now have a great helm.")
+        self.assertIn("An armourer tells you 'That'll be 4 gold 17 silver, please.'", client.text)
+        client.send("buy 999")
+        await client.until("There is no such thing for sale.")
+        client.send("value helm")
+        await client.until("An armourer tells you 'Well ... I wouldn't give more than ")
+        client.send("sell helm")
+        await client.until("You sell a great helm.")
+        self.assertIn("An armourer tells you 'Here you have ", client.text)
+        self.assertTrue((await one.answer({"command": "world room 2"}))["ok"])
+        await client.until("The Street")
+        self.assertTrue((await one.answer({"command": "world person travelling merchant"}))["ok"])
+        await client.until("Travelling merchant has arrived")
+        client.send("list")
+        await client.until("You can buy:")
+
+    async def test_stand_in_guild_prac_vs_general_prac(self):
+        one = await self.run_server("guild-prac", "stand-in", small_world())
+        client = await (await Client(one.game_port).open()).log_in()
+        client.send("play tester")
+        await client.until("The Inn")
+        client.send("prac")
+        await client.until("Parry")
+        self.assertIn("Skill             Knowledge  Difficulty  Class", client.text)
+        self.assertTrue((await one.answer({"command": "world room 5"}))["ok"])
+        await client.until("Warriors' Guild")
+        client.send("prac")
+        await client.until("Glorfindel can teach you the skills below.")
+        self.assertIn("Skill         Sessions  Knowledge  Difficulty  Advice", client.text)
+        self.assertIn("Bash", client.text)
+        client.send("prac bash")
+        await client.until("You took 2 out of 11 sessions in this skill. Your knowledge is now 40%.")
+        client.send("prac")
+        await client.until("You have 4 practice sessions left.")
+        self.assertTrue((await one.answer({"command": "world room 6"}))["ok"])
+        await client.until("Mages' Guild")
+        client.send("prac")
+        await client.until("Erestor can teach you the spells below.")
+        client.send("prac detect")
+        await client.until("You took 2 out of 8 sessions in this spell. Your knowledge is now 66%.")
+
+    async def test_stand_in_trophies_and_news(self):
+        one = await self.run_server("trop-news", "stand-in", small_world())
+        client = await (await Client(one.game_port).open()).log_in()
+        client.send("play tester")
+        await client.until("The Inn")
+        client.send("trop")
+        await client.until("Total kills: 7 (4 distinct).")
+        self.assertIn("*** TROPHY *** (Kills, Knowledge, Name)", client.text)
+        self.assertIn("#Ugluk", client.text)
+        client.send("trophy wolf")
+        await client.until("Total matching kills: 2 (1 distinct).")
+        client.send("news")
+        await client.until("21003* : Winter roads in Eriador (Estel)")
+        self.assertIn("News of Arda", client.text)
+        self.assertIn("21002* : Bree market hours (Manwe)", client.text)
+        self.assertNotIn("21000-", client.text)
+        client.send("news tail 20")
+        await client.until("21000- : Welcome to Arda (Varda)")
+        client.send("news whole")
+        await client.until("21001+ : Ranger patrols along the Greenway (Elrond)")
+        client.send("news 21002")
+        await client.until("shops of Bree-town")
+        client.send("news search ranger")
+        await client.until("21001+ : Ranger patrols along the Greenway (Elrond)")
+        self.assertNotIn("21002*", client.text)
+
+    def test_mov_replay_skips_nul_padding_lines(self):
+        path = os.path.join(self.folder, "padded.log")
+        with open(path, "wb") as handle:
+            handle.write(
+                b"\x00\x00\x00\x00\n"
+                b"\x00\x00of Middle-earth. May your visit here be... interesting.\n"
+                b"\x00\x00line First line\r\n"
+                b"\x00\x00\x00\r\n"
+                b"sleep 100\n"
+                b"\x00prompt > \n"
+                b"\x00\x00"
+            )
+        self.assertTrue(replay.is_mov(path))
+        self.assertEqual(replay.parse_mov(path), [("line", "First line"), ("sleep", 100), ("prompt", "> ")])
 
 
 class Game:
