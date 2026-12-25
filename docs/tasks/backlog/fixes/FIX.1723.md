@@ -1,21 +1,20 @@
 ---
 id: "FIX.1723"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "A branch that changes a shader runs shader_compile_smoke and the facts check at landing"}
 topic_plan: "self"
 fast_check: "the tests of the gate's lists"
 deep_check: "landing gate and the picture or count named in the verification"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-ready-1225h"
-worktree: "mume3d-bf-ready"
-stage_note: "package nl1515"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-ready", "branch": "fix/bugfixing-ready-1225h", "started": "2026-12-25T13:08:57Z"}
+landed: "4335a89f5da6 2026-12-25"
+landed_work: "3147217ec4eb"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A branch that changes a shader runs shader_compile_smoke and the facts check at landing"
 ---
 
 # FIX.1723 — The landing gate lets a forbidden shader form through: shader_compile_smoke is not in the landing set for a changed .gdshader, and tools/facts.py never scans shader files

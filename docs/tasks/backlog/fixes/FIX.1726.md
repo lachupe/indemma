@@ -1,21 +1,20 @@
 ---
 id: "FIX.1726"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"scenario": "tools/facts.py check is red on a planted pattern that matches no file"}
 topic_plan: "self"
 fast_check: "test_fact_owners.py"
 deep_check: "landing gate and the picture or count named in the verification"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-ready-1225h"
-worktree: "mume3d-bf-ready"
-stage_note: "package nl1515"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-ready", "branch": "fix/bugfixing-ready-1225h", "started": "2026-12-25T13:09:08Z"}
+landed: "c351e83bf5a1 2026-12-25"
+landed_work: "3147217ec4eb"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 tools/facts.py check is red on a planted pattern that matches no file"
 ---
 
 # FIX.1726 — About 40 path patterns in the facts registry match no file, nearly all tests/*: those halves of the rules guard nothing

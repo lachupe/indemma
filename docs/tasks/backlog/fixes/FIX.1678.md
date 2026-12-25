@@ -1,22 +1,21 @@
 ---
 id: "FIX.1678"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 track: "Bugfixing"
 verification: {"visual": "113746 opened: no half of the floor is black"}
 topic_plan: "self"
 fast_check: "named_house_lid_smoke"
 deep_check: "landing gate and the picture"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "baking"
-branch: "fix/bugfixing-ready-1225h"
-worktree: "mume3d-bf-ready"
-stage_note: "package nl1515"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-ready", "branch": "fix/bugfixing-ready-1225h", "started": "2026-12-25T13:10:27Z"}
+landed: "b1a71bf21135 2026-12-25"
+landed_work: "3147217ec4eb"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1678 — Ruined Farmhouse 113746: the near half of the ruin's floor is black, with grass growing out of it

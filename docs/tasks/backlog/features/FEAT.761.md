@@ -1,22 +1,20 @@
 ---
 id: "FEAT.761"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Graphics"
+owner: "unassigned"
 verification: {"visual": "106309's floor reads as woven branches and web"}
 topic_plan: "self"
 fast_check: "cave surface tests"
 deep_check: "landing gate"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "day": "2026-12-25", "sha": "06fe628355", "verdict": "land", "check": ["test_cave_shell.py"], "source": "<storage>/topics/webbed-floor-761/review.md, Second review", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "79917765-c8e9-44ab-adaa-a9dacae0def8", "Graphics"]
-stage: "baking"
-branch: "feat/webbed-floor-761-1224"
-worktree: "mume3d-floor761"
-stage_note: "package nl1515"
-assignment: {"session": "79917765-c8e9-44ab-adaa-a9dacae0def8", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-floor761", "branch": "feat/webbed-floor-761-1224", "started": "2026-12-25T12:19:30Z"}
+landed: "21cbf5a18ab9 2026-12-25"
+landed_work: "21cbf5a18ab9"
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "day": "2026-12-25", "sha": "06fe628355", "verdict": "land", "check": ["test_cave_shell.py"], "source": "<storage>/topics/webbed-floor-761/review.md, Second review", "topic": {}, "recorded_by": "unregistered", "landed": "21cbf5a18ab9 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FEAT.761 — Webbed tunnels among boughs: a floor of woven branches and web in place of the giant bark (106309)
