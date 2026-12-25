@@ -168,3 +168,7 @@ MAPEDIT.1451 asked for 1940 and its room up (3233); the hunting places only went
 | ways inside the block | meet | meet |
 
 The house now stands on half-width rooms (0.5 x 1) over 17336, 3275 and 3304; the stair 3275 up to 17338 meets. The five ways in from the zone stay portals between frames and are the only lines `check` still lists.
+
+## Garden gate, lot and smoke (25 Dec 2026)
+
+The way in at 3268 south keeps the house model and states the room's door look `fence` (a post-and-rail fence with a timber field gate, a real way door: it opens and shuts and takes hover, click and the label). The lot is two cells wide and three deep, with no outside room in it; the test reads the space's front and portals and asserts that. Space number 1840. Chimney smoke: no house model draws any, nothing in the game makes it, so it is out of scope here and not invented.
