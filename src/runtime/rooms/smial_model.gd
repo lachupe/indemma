@@ -76,6 +76,51 @@ const OWN_FLOORS: Dictionary[String, float] = {
 	"res://assets/props/meshy-moria-gate/Durins_Tower.glb": 0.153,
 }
 
+const FLOOR_PLATES: Dictionary[String, Rect2] = {
+	"res://assets/props/meshy-houses/House_Ruined.glb": Rect2(-4.16, -3.76, 7.65, 6.24),
+	"res://assets/props/meshy-moria-gate/Durins_Tower.glb": Rect2(-0.48, -0.5, 1.06, 1.0),
+}
+
+static var _file_bounds: Dictionary[String, AABB] = {}
+
+static func own_floor_area(catalogue: MapCatalogue, id: String) -> Rect2:
+	if catalogue.layout == null:
+		return Rect2()
+	var cluster: Dictionary = BuildingIndex.cluster_of(catalogue, id)
+	var roof: Dictionary = TypedRead.dict(cluster, "roof")
+	var named: String = MapRoof.named_model_of(cluster)
+	if not FLOOR_PLATES.has(named) or not TypedRead.flag(roof, "keeps_inside") or not TypedRead.flag(roof, "model_over"):
+		return Rect2()
+	if not _file_bounds.has(named):
+		_file_bounds[named] = MapRoof.bounds_of(MapRoof.file_parts(named))
+	var bounds: AABB = _file_bounds[named]
+	if not bounds.has_volume():
+		return Rect2()
+	var rooms: Array = cluster["rooms"]
+	var cells: Array = cluster["cells"]
+	var anchor: Vector3i = cells[maxi(rooms.find(str(cluster["anchor"])), 0)]
+	var covered: Array[Vector3i] = []
+	var present: Dictionary[Vector3i, bool] = {}
+	var drawn := Rect2()
+	for cell: Vector3i in cells:
+		covered.append(cell)
+		present[cell] = true
+		var middle := Vector2(cell.x - anchor.x, anchor.y - cell.y) * Grid.SIZE
+		var area: Rect2 = named_area(named, catalogue, rooms, cells, cell, anchor, Rect2(middle - Vector2.ONE * Grid.SIZE * 0.5, Vector2.ONE * Grid.SIZE))
+		drawn = area if drawn.size == Vector2.ZERO else drawn.merge(area)
+	var front: Array = TypedRead.dict(roof, "house").get("front", [])
+	if front.is_empty():
+		front = MapRoof.guessed_front(covered, present)
+	var normal: Vector3 = MapRoof.front_normal(int(front[1]))
+	var sideways: bool = absf(normal.x) > 0.5
+	var scale: float = named_fit(drawn.size.y if sideways else drawn.size.x, drawn.size.x if sideways else drawn.size.y, bounds.size)
+	var seat: Transform3D = MapRoof.model_seat(normal, Vector3(drawn.get_center().x, 0.0, drawn.get_center().y), bounds.position, bounds.end, scale)
+	var plate: Rect2 = FLOOR_PLATES[named]
+	var placed: AABB = seat * AABB(Vector3(plate.position.x, 0.0, plate.position.y), Vector3(plate.size.x, 0.0, plate.size.y))
+	var own: Vector2 = catalogue.layout.rect_of(id).get_center()
+	var shift: Vector2 = Vector2(anchor.x - own.x, own.y - anchor.y) * Grid.SIZE
+	return Rect2(Vector2(placed.position.x, placed.position.z) + shift, Vector2(placed.size.x, placed.size.z))
+
 static func floor_sink(named: String, scale: float) -> float:
 	return maxf(OWN_FLOORS.get(named, 0.0) * scale - SurfaceRank.offset(SurfaceRank.Layer.COVER), 0.0)
 

@@ -278,7 +278,7 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 			var box := AABB(Vector3(rect.position.x, level, rect.position.y), Vector3(rect.size.x, Smial.TOP_HEIGHT, rect.size.y))
 			turf_extent = box if turf_extent.size.is_zero_approx() else turf_extent.merge(box)
 		return
-	var normal: Vector3 = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK][int(door_side[1])]
+	var normal: Vector3 = front_normal(int(door_side[1]))
 	var door_at: Vector3 = offset((door_side[0] as Vector3i) - anchor) + normal * (Grid.SIZE / 2.0 + Smial.FACE_OUT)
 	door_at.y = 0.0
 	_front_at = door_at
@@ -420,10 +420,7 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 			low = HouseKitCrown.plan_box(plan).position
 			high = HouseKitCrown.plan_box(plan).end
 		else:
-			var bounds := AABB()
-			for part: Array in parts:
-				var box: AABB = (part[1] as Transform3D) * (part[0] as Mesh).get_aabb()
-				bounds = box if bounds.size == Vector3.ZERO else bounds.merge(box)
+			var bounds: AABB = bounds_of(parts)
 			low = bounds.position
 			high = bounds.end
 		var size: Vector3 = high - low
@@ -438,11 +435,8 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 		var scale: float = SmialModel.house_scale(maxf(wide, long), size.y) if named_model.is_empty() else SmialModel.named_fit(drawn_across, drawn_deep, size)
 		if named_model.is_empty() and scale < maxf(wide, long) * SmialModel.HOUSE_COVER:
 			continue
-		var turn := Basis(Vector3.UP, atan2(normal.x, normal.z))
-		var middle := Vector3((low.x + high.x) * 0.5, low.y, (low.z + high.z) * 0.5)
 		var foot: float = level - (SmialModel.floor_sink(named_model, scale) if keeps_inside else 0.0)
-		var seat := Transform3D(turn.scaled(Vector3.ONE * scale), Vector3(area.get_center().x, foot, area.get_center().y)
-			- turn * (middle * scale))
+		var seat: Transform3D = model_seat(normal, Vector3(area.get_center().x, foot, area.get_center().y), low, high, scale)
 		turf_extent = AABB()
 		for part: Array in parts:
 			add_mesh(part[0], both_faces(part[2] as Material), TURF_MODEL)
@@ -582,11 +576,29 @@ func entrance(catalogue: MapCatalogue, covered: Array[Vector3i], present: Dictio
 				for target: String in catalogue.room_table.leads(room, way):
 					if not target in rooms:
 						return []
+	return guessed_front(covered, present)
+
+static func guessed_front(covered: Array[Vector3i], present: Dictionary[Vector3i, bool]) -> Array:
 	for cell: Vector3i in covered:
 		for side: int in [3, 2, 0, 1]:
 			if not present.has(cell + Grid.OFFSETS[side]):
 				return [cell, side]
 	return [covered[0], 3]
+
+static func front_normal(side: int) -> Vector3:
+	return [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK][side]
+
+static func bounds_of(parts: Array[Array]) -> AABB:
+	var bounds := AABB()
+	for part: Array in parts:
+		var box: AABB = (part[1] as Transform3D) * (part[0] as Mesh).get_aabb()
+		bounds = box if bounds.size == Vector3.ZERO else bounds.merge(box)
+	return bounds
+
+static func model_seat(normal: Vector3, centre: Vector3, low: Vector3, high: Vector3, scale: float) -> Transform3D:
+	var turn := Basis(Vector3.UP, atan2(normal.x, normal.z))
+	var middle := Vector3((low.x + high.x) * 0.5, low.y, (low.z + high.z) * 0.5)
+	return Transform3D(turn.scaled(Vector3.ONE * scale), centre - turn * (middle * scale))
 
 func refresh_extent() -> void:
 	if covering == "turf" and not turf_extent.size.is_zero_approx():

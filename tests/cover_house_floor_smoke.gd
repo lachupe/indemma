@@ -2,7 +2,8 @@
 extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
-const HOUSES: Array[String] = ["17823", "93651"]
+const RUIN: String = "113746"
+const HOUSES: Array[String] = ["17823", "93651", RUIN]
 const MODEL_HOUSES: Array[String] = ["7574", "17700"]
 const AROUND: float = 8.0
 const INSIDE: float = 0.02
@@ -51,7 +52,7 @@ func model_over(settle: CoverSettle, made: Array, shift: Vector3, rect: Rect2, w
 	return [depth, low] if depth > 0.0 else []
 
 func floor_of(hook: Node, id: String) -> Rect2:
-	var floor_rect: Rect2 = hook.roofed_floor(app.catalogue, id)
+	var floor_rect: Rect2 = hook.floor_under(app.catalogue, id)
 	if not floor_rect.has_area():
 		return Rect2()
 	var middle: Vector2 = app.catalogue.layout.rect_of(id).get_center()
@@ -129,6 +130,21 @@ func drawn_box(id: String) -> AABB:
 		out = box if out.size == Vector3.ZERO else out.merge(box)
 	return out
 
+func check_ruin_floor(floor_rect: Rect2) -> void:
+	var room: Vector2 = app.catalogue.layout.dims_of(RUIN) * Grid.SIZE
+	check(floor_rect.size.x * floor_rect.size.y < room.x * room.y * 0.75, "the ruin's floor is its model's, not the whole room")
+	var drawn := Rect2()
+	for found: Node in window.find_children("*", "MeshInstance3D", true, false):
+		var mesh := found as MeshInstance3D
+		if not mesh.has_meta(MapRoof.MODEL_FOOT):
+			continue
+		var box: AABB = mesh.global_transform * mesh.get_aabb()
+		var flat := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
+		if flat.intersects(floor_rect):
+			drawn = flat if drawn.size == Vector2.ZERO else drawn.merge(flat)
+	check(drawn.grow(0.1).encloses(floor_rect), "the floor %s lies under the model as drawn %s" % [floor_rect, drawn])
+	check(floor_rect.size.x * floor_rect.size.y > drawn.size.x * drawn.size.y * 0.45, "the floor fills the model's middle")
+
 func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
@@ -156,7 +172,9 @@ func run() -> void:
 		print("wall top %.2f" % MapRoof.wall_height())
 		for hook: Node in hooks:
 			var floor_rect: Rect2 = floor_of(hook, id)
-			check(floor_rect.has_area(), "%s is a roofed room" % id)
+			check(floor_rect.has_area(), "%s has a floor" % id)
+			if id == RUIN:
+				check_ruin_floor(floor_rect)
 			var got: Dictionary = stood(hook, {id: floor_rect})[id]
 			var near: Array = got["near"]
 			near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
@@ -196,7 +214,7 @@ func count_all() -> void:
 		var before: Array = floors.keys().filter(func(id: String) -> bool: return got[id]["before"] > 0)
 		var after: Array = floors.keys().filter(func(id: String) -> bool: return got[id]["after"] > 0)
 		before.sort_custom(func(a: String, b: String) -> bool: return got[a]["before"] > got[b]["before"])
-		print("COUNT %s: %d roofed open-world rooms, blades over the floor in %d before, %d after" % [hook.layer, floors.size(), before.size(), after.size()])
+		print("COUNT %s: %d open-world rooms with a floor, blades over the floor in %d before, %d after" % [hook.layer, floors.size(), before.size(), after.size()])
 		print("COUNT %s most: %s" % [hook.layer, before.slice(0, 12).map(func(id: String) -> String: return "%s=%d" % [id, got[id]["before"]])])
 		print("COUNT %s left: %s" % [hook.layer, after.slice(0, 12)])
 		for side: String in ["models_before", "models"]:
