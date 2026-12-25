@@ -13,7 +13,7 @@ fast_check: "tests/trade_windows_smoke.gd"
 deep_check: "Stand-in play test moving between guild rooms; no extra deep check needed beyond trade_windows_smoke once TradeState clears teachers on room change and GuildWindow stops falling back to an unrelated teacher"
 track: "Testing track"
 implementers: ["59a33874-7d2c-4e6a-a373-bb80c91712bb", "Testing track", "fix-1731"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/1731-guild-old-teacher"
 worktree: "mume3d-fix-1731"
 assignment: {"session": "59a33874-7d2c-4e6a-a373-bb80c91712bb", "name": "fix-1731", "machine": "archalpha", "worktree": "mume3d-fix-1731", "branch": "fix/1731-guild-old-teacher", "started": "2026-12-25T12:44:07Z"}
