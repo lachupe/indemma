@@ -391,12 +391,14 @@ func due_rules(terrain: Node, bake: Node, level: RefCounted, key: Vector2i) -> v
 	bake.warm_stage = 2
 	bake.water = terrain.water
 	level.queue.clear()
+	terrain.visible = true
 	check(bake.idle() and bake.stale_held() == 0, "a bake with nothing queued and no levels to come is idle")
 	terrain.water.wanted.assign([key])
 	check(not bake.idle(), "a bake is not idle while water levels are still to be published")
 	terrain.visible = false
 	check(bake.idle(), "a hidden land, whose water is not followed, does not keep the bake waiting")
 	terrain.visible = true
+	check(not bake.idle(), "the land shown again waits for them")
 	terrain.water.wanted.clear()
 	level.queue[level.held.values()[0]] = false
 	check(bake.stale_held() == 1, "a held tile awaiting its redraw is counted")
