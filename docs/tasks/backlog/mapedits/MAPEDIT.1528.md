@@ -153,3 +153,18 @@ Assigned to House kit. Waits for one answer of the user: does the flower garden 
 ## The user's answer, 25 Dec 2026
 
 Asked: should the flower garden go inside with the house (rooms 3273, 3274, 17333, 17334)? The user: "Yes". So Tom Bombadil's house, stall and flower garden become one instance; the ways out are the garden gate north to the bean field path 3268, the creek 3276 west and the hunting places 3303 and 3300. The surrounding zone is then joined more simply, as the ticket asks.
+
+## Block 3298 to 3303 moves one cell north, before and after (25 Dec 2026)
+
+MAPEDIT.1451 asked for 1940 and its room up (3233); the hunting places only went along. Replaced through the tool's own supersede way (spec mapedit-20261225-tom-block, naming MAPEDIT.1528). 1940, 3233, 3295, 3296 and every other 1451 room are unchanged. 3298 stretches over two cells so that its way west to 3296 still meets.
+
+| Way | Before | After |
+|---|---|---|
+| 3300 east to 17381 | diagonal, does not meet | straight, meets |
+| 3301 east to 17381 | dx 1, dy 2 | dx 1, dy 1 |
+| 3302 north to 3276 | dx 2, dy 2 | dx 2, dy 1 |
+| 3302 west to 3277 | dx 3, dy 2 | dx 3, dy 1 |
+| 3298 west to 3296 | meets | meets |
+| ways inside the block | meet | meet |
+
+The house now stands on half-width rooms (0.5 x 1) over 17336, 3275 and 3304; the stair 3275 up to 17338 meets. The five ways in from the zone stay portals between frames and are the only lines `check` still lists.
