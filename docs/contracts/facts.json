@@ -5905,7 +5905,7 @@
   },
   {
    "id": "figure.spot",
-   "sees": "where a mob or person stands on a room's floor, and a keeper at its counter (S6)",
+   "sees": "where a mob or person stands on a room's floor (on a bridge without a measured zone, its whole deck), and a keeper at its counter (S6)",
    "stage": "game runtime",
    "owner": "src/runtime/world/figure_floor.gd:allows",
    "record": "",
@@ -18581,6 +18581,80 @@
    ],
    "drawn_check": "tests/crowd_smoke.gd (26 and 52 on decks 2.0 and 1.4 wide, a ledge, an L and a cluttered room: everyone on the floor, nobody inside another, smaller only once the spacing is at its tightest; 14 stay at full size whichever way the player faces; few stand where the unshrunk layout puts them; one coming and going leaves the size alone); tests/fight_wells_smoke.gd (the player and the camera follow the crowd's drawn size and go back with it); tests/combat_smoke.gd (so does the fight's camera, and the player's own zoom is kept)",
    "ticket": "FEAT.757",
+   "state": "open"
+  },
+  {
+   "id": "figure.width",
+   "sees": "how much floor a figure's body takes in a fight's lines: a person's width, half the height of one taller than TALL_HEIGHT (a troll), half the length of a long beast (a bear), as the body is drawn; a mount with a rider keeps MOUNT_ROOM",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/entity_view.gd:body_width",
+   "record": "",
+   "readers": [
+    "src/runtime/world/room_occupants_fight.gd:room_of"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/crowd_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd big_bodies() (trolls among people, in a room and on a bridge: any two stand apart by their widths)",
+   "ticket": "FEAT.756",
+   "state": "open"
+  },
+  {
+   "id": "fight.side",
+   "sees": "which side of a fight a person stands on: the player's company is ours; working outwards along the blows, whoever fights the company or is fought by it stands opposite and whoever fights one of those with us, whatever the database says of him (an ungrouped ally's charmed troll fighting an orc stands on our half); where the company is not in it, the known sides (FriendRules.whose) stand and of two of one known side the lower id keeps his and the other stands on the flank; somebody of no known side stands opposite whom he fights, and sides given without facts are worked out anew when the company joins in; one who trades blows with both sides on a flank; the same room asked again gives the same answer, whatever the order of the list",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/friend_rules.gd:whose",
+   "record": "RoomOccupantsLine.camps, for the length of the fight",
+   "readers": [
+    "src/runtime/world/combat_director.gd:whose_side",
+    "src/runtime/world/room_occupants_line.gd:known"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/crowd_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd battle_lines() (13 against 13 in a room and on a deck 2.0 wide, both views: nobody in the other side's half but for the front rows; a third side beside or beyond both, never between), shapes() (on a bridge 7 by 8 with the player in the middle too: nobody shrinks, the front clear of the back line by more than between rows, both sides on the player's axis, an unhit player's back line at both sides of him and behind him, a third side together)",
+   "ticket": "FEAT.756",
+   "state": "open"
+  },
+  {
+   "id": "fight.knot",
+   "sees": "who stands together in a fight: everybody linked by blows, chains and rings included, for 10 s after the last blow at that target; the knot decides only where along the lines its people stand, clear of the next knot and near the place across from whom they hit and who hits them (the user, 2026-12-25: \"A hits B, B hits C, C hits D, D hits A\" are one group)",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/room_occupants_line.gd:tie_knots",
+   "record": "RoomOccupantsLine.knots, for the length of the fight",
+   "readers": [
+    "src/runtime/world/room_occupants_fight.gd"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/crowd_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd knots() (a ring of four stands together, two duels stand apart, a chain across three sides, a change of target moves only the knots concerned)",
+   "ticket": "FEAT.756",
+   "state": "open"
+  },
+  {
+   "id": "fight.line",
+   "sees": "who stands in his side's front line and who behind: in front whoever somebody's `fighting` names or a blow is aimed at, and 10 s after the last of either, the player by the same rule; behind everybody else, whatever his class and whatever he does; a rescued one goes behind at once and the rescuer to the front; a side where nobody is hit sends one forward, and when nobody of it is hit any more the last one who stood in front stays its one man forward while he is there and not rescued (the user, 2026-12-24: \"This is not class dependent. Everyone may be in the backline.\"); the one exception is a short deck, where a hit player with no floor behind him for his side has his line before him (118738); a bash or a backstab on somebody counts as a blow on him, a bash that misses as a miss does",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/room_occupants_line.gd:stands_first",
+   "record": "",
+   "readers": [
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/world/room_occupants_fight.gd",
+    "src/runtime/world/combat_states.gd:on_rescue",
+    "src/runtime/world/combat_director.gd"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/crowd_smoke.gd",
+    "tests/fight_wells_smoke.gd",
+    "tests/combat_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd battle_lines() (everyone hits and only two are hit: those two stand in front; hitting, disengaging and hitting again moves nobody; the hold runs out; a rescue swaps the two; one coming or going moves only whose row changed; on foot and mounted, both views); tests/combat_smoke.gd (a rescue told by MUME's text puts the rescuer between the player and the foe)",
+   "ticket": "FEAT.756",
    "state": "open"
   },
   {
