@@ -111,7 +111,7 @@ class Context:
         self.solve = {"first": beside.first, "owner": beside.owner, "flows": beside.flows, "flagged": beside.flagged}
         self.pass_name = ("trial-a" if trial else "real") if kept else None
         self.height_report = {"table": [1, 2], "corridor_cells": "the solve's", "rivers": {"flow_exits": 2}, "steps": {"over": 0}}
-        self.fit_report, self.started, self.marks, self.area_reports = beside.arda["fit_report"], time.time(), []
+        self.fit_report, self.started, self.marks = beside.arda["fit_report"], time.time(), []
         self.hand = {"rivers": beside.hand_courses, "summits": beside.hand_summits, "horns": beside.hand_horns}
         self.args = argparse.Namespace(map="a made-up map")
         for name in SET:
