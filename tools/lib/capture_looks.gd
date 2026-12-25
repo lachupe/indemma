@@ -270,7 +270,7 @@ func dump_openings() -> PackedStringArray:
 	var sides: int = 0
 	var rooms: int = 0
 	for id: String in catalogue.layout.room_table.ids():
-		var steps: Array = MapRoomView.steps_of(catalogue, null, id, false, false)[0]
+		var steps: Array = MapRoomView.steps_of(catalogue, app.window.overlay, id, false, false)[0]
 		var here: int = 0
 		for side: int in range(4):
 			if (steps[side] as Dictionary).has("openings"):
