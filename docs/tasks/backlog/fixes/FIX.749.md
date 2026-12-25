@@ -66,3 +66,7 @@ Close when both are clean.
 ## Note 2026-12-24
 
 Pictures of main 4dcbcb31f4 looked at 2026-12-24 (storage/rented/results/pictures-bugfixing-c-1224-1224-031912-526599/pics/r14677-orbit.png, r14679-e180.png). 14677: no black square; the dark slits by the cliff are the shaded sides of rock columns. 14679: no stump and no rocks overhead. Not clean: the big boulder left of the way shows its underside over the slope, so it may not be seated. Open for that boulder alone.
+
+## Look 2026-12-25
+
+The black square at 14677 is gone (a cleft with a small seated door stands there) and nothing floats over 14679's walk. Still wrong, seen by Bugfixing in storage/rented/results/tmp-look-1225-1225-103229-3585921/pics/r14677-orbit.png: pale egg-shaped boulders stick to the steep cliff behind 14677 (about x 380 y 80, x 925 y 40, x 890 y 200). Goes on with FIX.1352's worker.
