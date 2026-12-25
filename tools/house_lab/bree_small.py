@@ -16,15 +16,14 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 CELL = 16.0
 STEEP = 1.4
-RISE = 6.5
+RISE = 2.8
 LIFT = 0.03
 EAVES = 1.7
 ROOMY = 0.15
 BED_HALF = 5.35
-NORTH_REACH = 7.6
 RIM_INNER = 3.2
 RIM_OUTER = 5.2
-SLOPE_FADE_IN = 4.2
+SLOPE_FADE_IN = 3.8
 SLOPE_FADE_OUT = 5.3
 LAND_GAIN = 1.05
 BED_LEVEL = 4.97265625
@@ -181,8 +180,8 @@ def load_world_height_fine(world_dir: Path) -> dict:
 
 def sample_world_height(wh: dict, cell_x: float, cell_y: float) -> float:
     h, w = wh["h"].shape
-    u = (cell_x - wh["west"]) * wh["ppc"]
-    v = (wh["north"] - cell_y) * wh["ppc"]
+    u = (cell_x - (wh["west"] - 0.5)) * wh["ppc"] - 0.5
+    v = ((wh["north"] + 0.5) - cell_y) * wh["ppc"] - 0.5
     i0 = max(0, min(w - 2, int(math.floor(u))))
     j0 = max(0, min(h - 2, int(math.floor(v))))
     fx = max(0.0, min(1.0, u - i0))
@@ -194,8 +193,8 @@ def sample_world_height(wh: dict, cell_x: float, cell_y: float) -> float:
 
 def sample_world_ground(wg: dict, cell_x: float, cell_y: float) -> np.ndarray:
     h, w, _ = wg["rgb"].shape
-    u = (cell_x - wg["west"]) * wg["tpr"]
-    v = (wg["north"] - cell_y) * wg["tpr"]
+    u = (cell_x - (wg["west"] - 0.5)) * wg["tpr"] - 0.5
+    v = ((wg["north"] + 0.5) - cell_y) * wg["tpr"] - 0.5
     i0 = max(0, min(w - 2, int(math.floor(u))))
     j0 = max(0, min(h - 2, int(math.floor(v))))
     fx = max(0.0, min(1.0, u - i0))
@@ -519,22 +518,15 @@ def town_to_bed(data: dict, tx: float, tz: float) -> tuple[float, float]:
 
 
 def ground_height(data: dict, bx: float, bz: float) -> float:
+    if bz < -BED_HALF:
+        cell_x = float(data["gem"]["cells"][0][0]) + bx / CELL
+        cell_y = float(data["gem"]["cells"][0][1]) - bz / CELL
+        return max(0.0, sample_world_height(data["wh"], cell_x, cell_y) - BED_LEVEL)
     tx, tz = bed_to_town(data, bx, bz)
     fl_h, _ = sample_frame_land(data["fl"], tx, tz)
-    town_climb = max(0.0, (fl_h - data["base_floor"]) * data["scale"] * RISE + LIFT)
-    cell_x = float(data["gem"]["cells"][0][0]) + bx / CELL
-    cell_y = float(data["gem"]["cells"][0][1]) - bz / CELL
-    real_hill = max(0.0, sample_world_height(data["wh"], cell_x, cell_y) - BED_LEVEL)
-    north_climb = max(0.0, (-bz + 1.5) * 0.44 + max(0.0, bx) * 0.07)
-    inside = max(town_climb, north_climb)
-    if bz < -3.5:
-        hill_t = smoothstep(3.5, 7.2, -bz)
-        inside = inside * (1.0 - hill_t) + real_hill * hill_t
-    side_fade = 1.0 - smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, abs(bx))
-    south_fade = 1.0 - smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, bz)
-    north_w = smoothstep(-0.5, 2.5, -bz)
-    outer_h = real_hill * north_w
-    return max(0.0, (inside * side_fade + outer_h * (1.0 - side_fade)) * south_fade)
+    raw = max(0.0, (fl_h - data["base_floor"]) * data["scale"] * RISE + LIFT)
+    fade = 1.0 - smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, max(abs(bx), abs(bz)))
+    return max(0.0, raw * fade)
 
 
 def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
@@ -569,7 +561,7 @@ def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
 
 def add_ground_grid(builder: MeshBuilder, data: dict, steps: int) -> None:
     xs = np.linspace(-BED_HALF, BED_HALF, steps + 1)
-    zs = np.linspace(-NORTH_REACH, BED_HALF, steps + 1)
+    zs = np.linspace(-BED_HALF, BED_HALF, steps + 1)
     n = steps + 1
     hs = np.zeros((n, n), dtype=np.float64)
     cols = np.zeros((n, n, 3), dtype=np.float64)
@@ -578,14 +570,13 @@ def add_ground_grid(builder: MeshBuilder, data: dict, steps: int) -> None:
             hs[j, i] = ground_height(data, float(xs[i]), float(zs[j]))
             cols[j, i] = ground_colour(data, float(xs[i]), float(zs[j]))
     norms = np.zeros((n, n, 3), dtype=np.float64)
-    step_x = (2.0 * BED_HALF) / steps
-    step_z = (BED_HALF + NORTH_REACH) / steps
+    step = (2.0 * BED_HALF) / steps
     for j in range(n):
         for i in range(n):
             il, ir = max(0, i - 1), min(n - 1, i + 1)
             ju, jd = max(0, j - 1), min(n - 1, j + 1)
-            dx = (hs[j, il] - hs[j, ir]) / max((ir - il) * step_x, 1e-6)
-            dz = (hs[ju, i] - hs[jd, i]) / max((jd - ju) * step_z, 1e-6)
+            dx = (hs[j, il] - hs[j, ir]) / max((ir - il) * step, 1e-6)
+            dz = (hs[ju, i] - hs[jd, i]) / max((jd - ju) * step, 1e-6)
             nv = np.array([dx, 1.0, dz], dtype=np.float64)
             norms[j, i] = nv / np.linalg.norm(nv)
     for j in range(steps):
@@ -598,11 +589,20 @@ def add_ground_grid(builder: MeshBuilder, data: dict, steps: int) -> None:
             builder.add_tri(p01, p10, p00, cols[j + 1, i], cols[j, i + 1], cols[j, i], norms[j + 1, i], norms[j, i + 1], norms[j, i])
 
 
+def hill_place(bx: float, bz: float) -> tuple[float, float]:
+    if bz < -2.3:
+        return bx * 1.45 + 0.8, -9.6 + (bz + 2.3) * 2.4
+    if bz < -0.5:
+        return bx, -0.5 + (bz + 0.5) * 1.45
+    return bx, bz
+
+
 def crown_pose(data: dict, crown: dict) -> tuple[float, float, float]:
     anchor = data["by_id"][crown["rooms"][0]]
     tx = 0.5 * (anchor["x0"] + anchor["x1"])
     tz = 0.5 * (anchor["z0"] + anchor["z1"])
     bx, bz = town_to_bed(data, tx, tz)
+    bx, bz = hill_place(bx, bz)
     by = ground_height(data, bx, bz)
     return bx, by, bz
 
@@ -730,7 +730,8 @@ def crown_summary(data: dict, anchor: str, crown: dict) -> dict:
         ground_height(data, x0, z1),
         ground_height(data, x1, z1),
     )
-    y0 = max(0.0, min_g - 0.08)
+    pad_sink = 0.55 if bz < -BED_HALF else 0.08
+    y0 = max(0.0, min_g - pad_sink)
     ymax = max(ys) if ys else by + 0.5
     yeave = by + max(ymax - by, 0.2) * 0.55
     return {

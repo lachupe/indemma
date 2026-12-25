@@ -14885,9 +14885,9 @@
 				"res://assets/house_parts/small_towns/bree_LOD1.glb",
 				"res://assets/house_parts/small_towns/bree_LOD2.glb"
 			],
-			"width": 10.7,
-			"depth": 12.95,
-			"height": 4.384,
+			"width": 20.788,
+			"depth": 20.788,
+			"height": 6.271,
 			"centre": false,
 			"kit": "small-towns-1225",
 			"item": 1,
