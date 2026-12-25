@@ -15,7 +15,7 @@ from land_tiles import table_of  # noqa: E402
 LUMA = np.array([0.2126, 0.7152, 0.0722])
 ROAD_STONES = "src/shared/world/shaders/road_stones.gdshaderinc"
 GROUND_PICTURES = "src/shared/world/shaders/ground_pictures.gdshaderinc"
-STONE_SIZE = {"paved": 0.27, "cobbles": 0.27, "flagstones": 0.267, "broken": 0.267, "dwarven_tiles": 0.46, "setts": 0.2, "gravel": 0.085, "stony": 0.42}
+STONE_SIZE = {"paved": 0.27, "cobbles": 0.27, "flagstones": 0.267, "broken": 0.267, "dwarven_tiles": 0.46, "setts": 0.2, "dark_setts": 0.2, "gravel": 0.085, "stony": 0.42}
 WET = {"mud": (0.45, 0.6, 0.55), "rutted": (0.0, 0.35, 0.3), "broken": (0.08, 0.0, 0.15)}
 KERB = (1.0, 0.92, 0.6, 0.5)
 FLOWERS = (1, 3)
@@ -88,7 +88,8 @@ def over(row):
 def street_stone():
     return {"flagstones": np.array(shader_constant(ROAD_STONES, "STREET_FLAGS_SRGB")),
             "setts": np.array(shader_constant(ROAD_STONES, "STREET_SETTS_SRGB")),
-            "dwarven_tiles": np.array(shader_constant(ROAD_STONES, "STREET_DWARVEN_SRGB"))}
+            "dwarven_tiles": np.array(shader_constant(ROAD_STONES, "STREET_DWARVEN_SRGB")),
+            "dark_setts": np.array(shader_constant(ROAD_STONES, "STREET_DARK_SETTS_SRGB"))}
 
 
 def way_rows(colours, rows_of):

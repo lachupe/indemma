@@ -134,6 +134,8 @@ vec4 road_paint_one(vec3 ground_colour, vec2 xz, float d, float track_d, float h
 		stone ? COVER_ROAD_STONE_LIGHT_HI : COVER_ROAD_LIGHT_HI) * tint * pic.rgb;
 	if (s == COVER_ROAD_FLAGSTONES || s == COVER_ROAD_SETTS) {
 		laid = street_stone_srgb(stones_kind) * street_mottle(xz) * stones.rgb;
+	} else if (s == COVER_ROAD_DARK_SETTS) {
+		laid = STREET_DARK_SETTS_SRGB * street_mottle(xz) * stones.rgb;
 	} else if (s == COVER_ROAD_DWARVEN_TILES) {
 		laid = STREET_DWARVEN_SRGB * street_mottle(xz) * mix(vec3(1.0), stones.rgb, 0.55);
 	}

@@ -44,6 +44,7 @@ const float STREET_FLAG_RATIO = 0.58;
 const vec3 STREET_FLAGS_SRGB = vec3(0.455, 0.442, 0.41);
 const vec3 STREET_SETTS_SRGB = vec3(0.45, 0.437, 0.405);
 const vec3 STREET_DWARVEN_SRGB = vec3(0.383, 0.373, 0.354);
+const vec3 STREET_DARK_SETTS_SRGB = vec3(0.173, 0.162, 0.137);
 vec3 street_stone_srgb(int kind) {
 	return kind == ROAD_STONES_COBBLES ? STREET_SETTS_SRGB : STREET_FLAGS_SRGB;
 }

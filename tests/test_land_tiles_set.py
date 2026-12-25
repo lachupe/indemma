@@ -68,7 +68,7 @@ class Set(unittest.TestCase):
         named = int(re.search(r"^const ROCK_TILE: int = (\d+)$", source, re.M).group(1))
         self.assertEqual(named, self.land.rock)
         self.assertEqual(named, made.GROUND_ROWS + len(cc.CROP_KINDS))
-        self.assertEqual([len(self.tables[k]) for k in ("tiles", "means", "spots", "ways", "bases", "flat")], [64, 64, 75, 360, 6, 2])
+        self.assertEqual([len(self.tables[k]) for k in ("tiles", "means", "spots", "ways", "bases", "flat")], [64, 64, 75, len(cc.ROAD_SURFACES) * 24, 6, 2])
 
     def test_grounds_keep_mean_one_at_every_mip(self):
         for n in range(len(made.KEPT)):
@@ -113,23 +113,23 @@ class Set(unittest.TestCase):
         self.assertAlmostEqual(1 / white[1], 14.0)
 
     def test_every_way_names_a_row(self):
-        ways = np.array(self.tables["ways"]).reshape(15, 4, 6, 4)
+        ways = np.array(self.tables["ways"]).reshape(len(cc.ROAD_SURFACES), 4, 6, 4)
         count = len(self.land.rows)
-        for s in range(15):
+        for s in range(len(cc.ROAD_SURFACES)):
             for c in range(4):
                 self.assertLess(ways[s, c, 0, 0], count)
                 self.assertGreaterEqual(ways[s, c, 0, 0], made.CROP_ROW_FIRST)
         self.assertEqual(len(self.land.stone_row), 14)
 
     def test_json_shapes(self):
-        shapes = {"tiles": (64, 4), "means": (64, 4), "spots": (75, 4), "ways": (360, 4), "bases": (6, 4), "flat": (2,)}
+        shapes = {"tiles": (64, 4), "means": (64, 4), "spots": (75, 4), "ways": (len(cc.ROAD_SURFACES) * 24, 4), "bases": (6, 4), "flat": (2,)}
         for key, shape in shapes.items():
             self.assertEqual(np.array(self.tables[key]).shape, shape, key)
         json.dumps(self.tables)
 
     def test_street_stone_colours_follow_the_one_constant(self):
         flags = np.array(rows.shader_constant(rows.ROAD_STONES, "STREET_FLAGS_SRGB"))
-        ways = np.array(self.tables["ways"]).reshape(15, 4, 6, 4)
+        ways = np.array(self.tables["ways"]).reshape(len(cc.ROAD_SURFACES), 4, 6, 4)
         s = cc.ROAD_SURFACES.index("flagstones")
         light = ways[s, 0, 1, 3]
         self.assertAlmostEqual(light, float(flags @ rows.LUMA), places=4)
@@ -143,6 +143,16 @@ class Set(unittest.TestCase):
             drawn = row[:3] * row[3]
             self.assertTrue(np.allclose(drawn, floor, atol=0.01), name)
             self.assertGreater(drawn.mean(), 0.3, name)
+
+    def test_dark_setts_are_the_setts_as_they_were_drawn_dark_at_the_same_size(self):
+        ways = np.array(self.tables["ways"]).reshape(len(cc.ROAD_SURFACES), 4, 6, 4)
+        dark, setts = cc.ROAD_SURFACES.index("dark_setts"), cc.ROAD_SURFACES.index("setts")
+        row = ways[dark, 0, 1]
+        self.assertTrue(np.allclose(row[:3] * row[3], [0.173, 0.162, 0.137], atol=0.002))
+        self.assertTrue(np.allclose(row[:3] * row[3], np.array(rows.shader_constant(rows.ROAD_STONES, "STREET_SETTS_SRGB")) ** 2.2, atol=0.002))
+        for c in range(4):
+            self.assertEqual(ways[dark, c, 0, 0], ways[setts, c, 0, 0])
+            self.assertEqual(ways[dark, c, 5, 1], ways[setts, c, 5, 1])
 
     def test_cover_mean_drawn_is_the_shaders(self):
         colours = self.land.colours
