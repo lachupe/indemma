@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Seen 2026-12-25
+
+Picture t-105228-west.png (run fix-roof-spire-1496-1225-1225-032711-3263114, 105228 looking west): a full stone wall hangs with its foot in the air beside the high bridge. The words of 105228: "a high, white bridge . this high bridge is very narrow and seems fragile although neither your feet nor the winds seem to be able to shake it in the slightest way. the banisters have been carefully carved over years - or even decades - to show times and events of old. on the banisters stand narrow flowerboxes of clay in which countless well-smelling herbs of healing or appeal grow." Banisters carved, with flowerboxes on them: no stone wall. The room is a half-size bridge 4.6 m up (bridge:marble@east, MAPEDIT.33 step 2, MAPEDIT.72). Cause not proved; it does not come from FIX.1496 (that touches lid eaves and ceiling skirts only); whether main shows it the same was not compared. Check first which piece draws the wall (a wall kit side of 105228 or of the room below, 105220/105221) before changing anything.
