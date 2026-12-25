@@ -1,13 +1,16 @@
 ---
 id: "FIX.1703"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "8b0f1a9b4f2c", "verdict": "land", "check": ["native_bands_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1703.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "0941843c8a7f 2026-12-25"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "8b0f1a9b4f2c", "verdict": "land", "check": ["native_bands_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1703.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "0941843c8a7f 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1703 --session=NAME)"
 ---
 
 # FIX.1703 — Dead band code: RoomBands.build_band and the BandSite jobs only it creates
