@@ -20,11 +20,9 @@ The tool and its rules: [play tests](../manual/live-play.md). Nobody logs in to 
 
 A proposed order; the user has not set one. Each step files tickets only for what it finds.
 
-1. **Look at what landed unseen.** The line above the bottom bars and the client's messages in the Log (FIX.1643), the
-   guild window opened right after Info (FIX.1645), the room header after a reconnect (FIX.1647), the key names at
-   1280x720 (FIX.1648). Stand-in session, few pictures. Long messages on the line at 1280x720 are the open risk.
-2. **What the first round did not test.** Completing a log off, Keymap, News, Trading, Inn, saving a key binding through
-   the dialog, then reopening it.
+1. **Look at what landed unseen.** Done 2026-12-25 ([handover](testing-handover-1225.md)).
+2. **What the first round did not test.** Done 2026-12-25: log off, Keymap, Inn, saving a key binding, a first play.
+   Left: Trading and News with real content (the stand-in gives none).
 3. **The test tool.** `type` fills one-line fields only; `press Info` presses "Room info settings"; menu items cannot be
    pressed by name; `check windows --pictures` saves none; a client lives 15 minutes including the world load.
 4. **Layout at several screen sizes**, window by window, for clipped or overlapping panels.
