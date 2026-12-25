@@ -112,6 +112,23 @@ func cave_webs(map: MapCatalogue, overlay: MapOverlay, make: Callable) -> Array[
 		every.append_array(webs_in(map, overlay, id, make.call()))
 	return every
 
+func probe_cave(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var view := MapRoomView.new()
+	root.add_child(view)
+	view.build_map_room(map, overlay, "5")
+	CaveRoomField.attach(view, ring_field(6.0, false))
+	var spec: Dictionary = PropNames.kind_row("cobweb")
+	var taken: Array[Vector3] = []
+	for side: int in range(4):
+		var normal: Vector3 = view.normals[side]
+		var slot: Dictionary = PropSlots.wall_slot(view, normal, 0.0, PropSlots.WALL_INSET, {"side": side})
+		if slot.is_empty():
+			print("probe side %d: no wall slot" % side)
+			continue
+		print("probe side %d: at %s walled %s ends %s held %s usable %s" % [side, slot["position"], MapProps.walled_slot(view, slot),
+			CaveRoomField.rock_at_ends(view, slot, MapProps.HELD_ENDS), MapProps.held_at(view, slot), PropSlots.usable(view, slot, spec, taken)])
+	view.free()
+
 func check_built_cave(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var ringed: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return ring_field(6.0, false))
 	var cornered: int = 0
@@ -233,5 +250,6 @@ func run() -> void:
 		joint_high += int((joint_web["box"] as AABB).end.y > float(joint_web["ceiling"]) - 0.3)
 	check(joint_high > 0, "The words name the ceiling beams, so webs hang high at the wall and ceiling joint: %d" % joint_high)
 	check_cave_rock()
+	probe_cave(map, overlay)
 	check_built_cave(map, overlay)
 	end_test(1 if failed else 0)
