@@ -66,3 +66,7 @@ Review: LAND AFTER the murals pack. Branch fix/mural-mipmaps-1470-1224 @ 6932954
 ## Note 2026-12-24
 
 Branch fix/mural-mipmaps-1470-1224 @ ea09d152e9 has the pack with mipmaps. Bake (24ae8bfcad1d, 2026-12-24) pushed another murals pack for tonight's bake (two east-temple-floor import files). After that bake has landed: merge main, tools/store.sh pull, texture_imports.py fix, push the pack again, then the landing gate.
+
+## Note 2026-12-25
+
+fix/mural-mipmaps-1470-1224@c17dd48e95: main merged, murals pack rebuilt on the east temple's and pushed (store 46506dd1); waits for packs, then gate
