@@ -47,13 +47,13 @@ func _init() -> void:
 			reveals.append(AABB(Vector3(centre - SLIT.x * 0.5, SILL, z - WALL - 0.01), Vector3(SLIT.x, SLIT.y, 0.04)))
 			trim.append(AABB(Vector3(centre - 0.3, SILL - 0.12, z - 0.24), Vector3(0.6, 0.12, 0.31)))
 		walls.append(AABB(Vector3(cursor, SILL, z - WALL), Vector3(start + run - cursor, SLIT.y, WALL)))
-	HouseKitCrown.add_course(self, "Masonry", walls, HouseKitCrown.material_for("stone"))
-	HouseKitCrown.add_course(self, "Coping", trim, HouseKitCrown.material_for("rubble"))
+	HouseKitCrown.add_course(self, "Masonry", walls, HouseScans.material_for("stone"))
+	HouseKitCrown.add_course(self, "Coping", trim, HouseScans.material_for("rubble"))
 	HouseKitCrown.add_course(self, "Slits", reveals, MaterialLibrary.standard(Color("211e1a"), 0.9))
 	add_child(roof(out, eave, top))
 	var oak: Array[AABB] = [AABB(Vector3(0, 0, -depth * 0.5), Vector3(width, height, depth))]
 	var leaf := str(front["leaves"][0])
-	HouseKitCrown.add_course(self, leaf, oak, HouseKitCrown.material_for("oak"))
+	HouseKitCrown.add_course(self, leaf, oak, HouseScans.material_for("oak"))
 	(get_node(NodePath(leaf)) as Node3D).position = Vector3(-half, 0, z - depth * 0.5)
 
 static func roof(out: Vector2, eave: float, top: float) -> MeshInstance3D:
@@ -70,6 +70,6 @@ static func roof(out: Vector2, eave: float, top: float) -> MeshInstance3D:
 	var slates := MeshInstance3D.new()
 	slates.name = "Roof"
 	slates.mesh = GpuReadback.made(tool)
-	slates.material_override = HouseKitCrown.material_for("slate")
+	slates.material_override = HouseScans.material_for("slate")
 	slates.set_meta("opaque_material", slates.material_override)
 	return slates

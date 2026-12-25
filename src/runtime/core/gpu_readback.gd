@@ -24,7 +24,7 @@ const SINGLES: StringName = &"gpu_readback_singles"
 ## worker. Never reset: count() is read as a difference (the tests, the long-frame probe). (A RefCounted tally in
 ## Engine's meta crashed Godot on exit.)
 static var _lock := Mutex.new()
-static var _tally: PackedInt64Array = PackedInt64Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+static var _tally: PackedInt64Array = PackedInt64Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
 
 ## Set to 1, every read back is printed ("READBACK mesh|image <resource> ... frame=N"): what still waits for the GPU.
 const LOG_ENV: String = "INDEMMA_READBACK_LOG"
@@ -695,7 +695,7 @@ static func gpu_bytes() -> int:
 
 ## Bytes of GPU memory made under each owner since the start (charge()): the long-frame probe's upload ledger, kept in
 ## the tally after the read backs (CHARGED: an owner's place), on the main thread.
-const CHARGED: Dictionary[StringName, int] = {&"room.dressing": 4, &"kit.mesh": 5, &"kit.load": 6, &"kit.mesh.barrier": 7}
+const CHARGED: Dictionary[StringName, int] = {&"room.dressing": 4, &"kit.mesh": 5, &"kit.load": 6, &"kit.mesh.barrier": 7, &"floor.picture": 19}
 static func charge(owner: StringName, bytes: int) -> void:
 	if CHARGED.has(owner):
 		_lock.lock()

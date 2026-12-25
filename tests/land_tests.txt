@@ -12,7 +12,7 @@ overlay_compiled_smoke    overlay_merge
 test_agent_skills.py            any
 test_project_audit.py           any
 test_tiers_declared.py          gd
-test_made_things.py             data,assets,py
+test_made_things.py             made,assets
 test_place_reading.py           data,bake
 test_bake_folders.py            bake
 test_bake_call_arity.py         bake
