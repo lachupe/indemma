@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "at 37392 north and 37927 north the opening is clear and at 9204 east no black slit"}
+topic_plan: "self"
+fast_check: "tests/test_side_closers.py"
+deep_check: "a bake and the three captures"
 ---
 
 # FIX.1669 — A door slab fills half the opening at 37392 north and 37927 north; a black slit in the wall at 9204 east
