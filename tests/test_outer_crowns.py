@@ -5,10 +5,11 @@ import os
 import tempfile
 import unittest
 from dataclasses import replace
+from pathlib import Path
 
 from bake.ways import way_records
 from tools import house_drawers
-from tools.house_lab import homes
+from tools.house_lab import home_site, homes, outer_homes
 from tools.house_lab import outer_crowns as outer
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -217,7 +218,7 @@ class OuterCrownsTest(unittest.TestCase):
             leaf, = [p for p in held["placements"] if p["part"] == "door_leaf"]
             self.assertTrue(all(part <= whole for part, whole in zip(leaf["size"][:2], held["way_opening"], strict=True)), space)
 
-    def test_the_outer_open_homes_match_the_rule_and_overlap_nothing(self):
+    def test_the_outer_homes_fit_their_ways_door_sides_and_sites(self):
         path = os.path.join(ROOT, "data", "house_kit", "outer", "homes.json")
         with open(path, encoding="utf-8") as handle:
             spaces = json.load(handle)["spaces"]
@@ -236,6 +237,33 @@ class OuterCrownsTest(unittest.TestCase):
                 self.assertEqual(len([p for p in held["placements"] if p["part"] == "door_leaf"]), 1)
                 expected = json.loads(json.dumps(made["placements"]))
             self.assertEqual(expected, held["placements"])
+        ways_path = way_records.path_in(outer.EDGES_PATH.parent)
+        if not os.path.exists(ways_path):
+            return
+        world = house_drawers.Baked(ROOT)
+        rows = way_records.read_sides(ways_path)
+        ground = home_site.read(Path(ROOT) / "data" / "world", world.spaces)
+        for space, held in spaces.items():
+            record = world.spaces[space]
+            members = [str(room) for room in record.get("claimed") or record["members"]]
+            key, face, row = outer_homes._single_entry(space, members, rows)
+            self.assertEqual(held["door_side"], face["dir"], space)
+            if held["leaf_kind"] == "none":
+                self.assertEqual(row["leaf"]["kind"], "none", space)
+            else:
+                self.assertEqual(held["way"], key, space)
+                self.assertIn("closed", row["states"], space)
+                for end in row["faces"].values():
+                    self.assertEqual(held["way_opening"], [end["window"]["width"], end["window"]["height"]], space)
+                leaf, = [p for p in held["placements"] if p["part"] == "door_leaf"]
+                self.assertTrue(all(part <= whole for part, whole in zip(leaf["size"][:2], held["way_opening"], strict=True)), space)
+            outside = next(h for h in row["faces"].values() if h["room"] == face["far"])
+            fit = record["front_fit"]
+            door = tuple(at * home_site.CELL_UNITS + toward + along for at, toward, along in zip(fit["at"], fit["toward"], outside["window"]["at"], strict=True))
+            site = home_site.Site(space, door, face["dir"], record["land"])
+            look = homes.Look(**{k: tuple(v) if isinstance(v, list) else v for k, v in held["look"].items() if k != "seed"})
+            near = replace(ground, homes={k: r for k, r in ground.homes.items() if k != space})
+            self.assertEqual(home_site.problem(site, look, near), "", space)
 
 
 if __name__ == "__main__":

@@ -330,7 +330,7 @@ class Build:
         self.hall(side, at, wide, high)
         if look.porch:
             self.lay("door/porch", "home_porch", self.on(side, at, 0.0, SKIN[look.wall]), SIDES[side], material="home_stone")
-        elif look.door == "home":
+        elif look.door == "home" and look.kind in ("hut", "cabin"):
             self.beam("door-hood", side, (at - wide * 0.72, high + 0.14), (at + wide * 0.72, high + 0.14), 0.24, 0.28, SKIN[look.wall] + 0.14)
 
     def hall(self, side: str, at: float, wide: float, high: float) -> None:
