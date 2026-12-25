@@ -90,6 +90,12 @@ class GateListRules(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
+    def test_a_changed_shader_picks_the_compile_smoke_and_the_facts_check_at_landing(self):
+        for path in ("src/runtime/world/shaders/made_up.gdshader", "src/shared/world/shaders/made_up.gdshaderinc"):
+            self.assertIn("shader_compile_smoke", gate_lists.select([path], "land", "godot", REAL)[0], path)
+            self.assertIn("tests.test_fact_owners", gate_lists.select([path], "land", "python", REAL)[0], path)
+        self.assertNotIn("shader_compile_smoke", gate_lists.select(["src/runtime/world/made_up.gd"], "land", "godot", REAL)[0])
+
     def test_deferred_headers_wait_for_landing(self):
         self.write("tests/quick_tests.txt", "test_fast.py py\n")
         self.write("tests/land_tests.txt", "test_world.py py\n")
