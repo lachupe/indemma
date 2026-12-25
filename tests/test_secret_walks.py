@@ -201,6 +201,19 @@ class Rule(unittest.TestCase):
     def pairs(self, faces, doors):
         return secret_walks.secret_pairs(secret_walks.secret_answers(faces, doors), ROOMS)
 
+    def test_the_secret_answer_is_the_games(self):
+        def games(face, door):
+            if face is not None:
+                return face
+            return bool(door)
+
+        for face in (None, False, True):
+            for door in (None, False, True):
+                faces = {} if face is None else {("9", "north"): face}
+                doors = {} if door is None else {("9", "north"): door}
+                said = secret_walks.secret_answers(faces, doors)
+                self.assertEqual(said.get(("9", "north"), False), games(face, door), (face, door))
+
     def test_the_face_of_a_side_answers_before_the_door(self):
         self.assertEqual(self.pairs({("9", "north"): False}, {("9", "north"): True}), {})
 
