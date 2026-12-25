@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Small fixes"
 verification: {"test": "item_notes_smoke: key uses and herb names show on item card/tooltip from data/items/item_notes.json, spell words named in Log from data/spells/spells.json, core.txt cleaned"}
 topic_plan: "self"
 fast_check: "tests/item_notes_smoke.gd"
 deep_check: "tests/item_stats_smoke.gd"
+implementers: ["Small fixes"]
+stage: "in-progress"
+branch: "feat/587-reading-aids-1225"
+worktree: "mume3d-reading-aids-587"
+stage_note: "Dedicated worker for FEAT.587"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-reading-aids-587", "branch": "feat/587-reading-aids-1225", "started": "2026-12-25T23:00:55Z"}
 ---
 
 # FEAT.587 — Reading aids move from the core template into the game: key uses and herb names on the item card, spell words named in the Log
