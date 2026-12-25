@@ -30,6 +30,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_cache import (  # noqa: E402
     DEPS_VERSION,
+    HANDLE,
     ROOT,
     Keys,
     below,
@@ -251,6 +252,9 @@ class Trace:
         if not match or match[2]:
             raise Unproved("a path the trace does not give in full")
         path = os.path.join(folder or self.folders[pid][0], plain(match[1]))
+        handle = HANDLE.fullmatch(path)
+        if handle and handle[1]:
+            raise Unproved(f"it reads through a handle of a process ({path})")
         if "/../" in path + "/":
             path = os.path.join(os.path.realpath(os.path.dirname(path)), os.path.basename(path))
         return "/" + os.path.normpath(path).lstrip("/")
@@ -276,6 +280,10 @@ class Trace:
             raise Unproved("it asks how much room the disk has")
         listed = opened and (done is not False) and ("O_DIRECTORY" in words or os.path.isdir(path))
         self.enter("d" if listed else "f", path, done, said)
+        label = re.match(r"<((?:[^\\>]|\\.)*)>", said) if opened and done else None
+        real = plain(label[1]).removesuffix(" (deleted)") if label else ""
+        if real != self.root and below(real, self.root) and real != self.resolve(path):
+            self.enter("d" if listed else "f", real, None, said)
 
     def linked(self, path: str) -> str:
         cut = ""
@@ -340,8 +348,6 @@ class Trace:
             return
         if any(below(path, folder) for folder in self.git_dirs):
             raise Unproved("it reads git")
-        if re.match(r"/dev/fd/\d+/.", path):
-            raise Unproved(f"it reads through a handle of a process ({path})")
         if below(path, "/dev") and not path.startswith("/dev/shm/"):
             return
         if below(path, "/proc") or below(path, "/sys"):
@@ -460,7 +466,7 @@ def moved(root: Path, entries: dict[tuple[str, str], bool | None], began_ns: int
 
 
 def mounts() -> str:
-    return file_digest(Path(MOUNTS)) if os.path.isfile(MOUNTS) else "none"
+    return file_digest(Path(os.path.realpath(MOUNTS))) if os.path.isfile(MOUNTS) else "none"
 
 
 def keep(root: Path, name: str, command: str, entries: dict[tuple[str, str], bool | None], seconds: float, began_ns: int,
@@ -505,7 +511,7 @@ def mark_bare(root: Path, name: str, why: str) -> None:
     mark = sealed_dir(root) / name / "bare"
     with contextlib.suppress(OSError):
         mark.parent.mkdir(parents=True, exist_ok=True)
-        mark.write_text(f"{bare_digest(root, name)}\n{why}\n")
+        mark.write_text(f"{bare_digest(root, name)}\n{why}\n", errors="backslashreplace")
 
 
 def switched_on() -> bool:

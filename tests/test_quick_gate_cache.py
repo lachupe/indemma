@@ -461,7 +461,7 @@ class Trace(Scratch):
         self.assertEqual(pick_tests.touched(text, root), [("f", "x.json")])
 
     def test_a_read_through_a_handle_of_a_process_is_unrecorded(self):
-        for path in ("/proc/self/fd/5/x.json", "/proc/self/cwd/x.json", "/proc/77/root/x.json", "/dev/fd/5/x.json"):
+        for path in ("/proc/self/fd/5/x.json", "/proc/self/cwd/x.json", "/proc/77/root/x.json", "/proc/self/cwd/../x.json", "/dev/fd/5/x.json"):
             with self.subTest(path):
                 root, text = self.reading(f'openat(AT_FDCWD, "{path}", O_RDONLY) = 3')
                 with self.assertRaises(ValueError):
@@ -469,6 +469,25 @@ class Trace(Scratch):
         root, text = self.reading('openat(AT_FDCWD, "/proc/self/fd", O_RDONLY|O_DIRECTORY) = 3', 'readlink("/proc/self/fd/5", "x", 9) = 1',
                                   'openat(AT_FDCWD, "/proc/self/maps", O_RDONLY) = 3', 'openat(AT_FDCWD, "/dev/fd/63", O_RDONLY) = 3')
         self.assertEqual(pick_tests.touched(text, root), [])
+
+    def test_an_open_counts_for_the_file_the_kernel_names_whatever_way_led_there(self):
+        for line in ('openat(AT_FDCWD</>, "/scratch/gone/x.json", O_RDONLY) = 3<ROOT/data/x.json>',
+                     'open("/scratch/gone/../x.json", O_RDONLY) = 3<ROOT/data/x.json>(deleted)'):
+            with self.subTest(line):
+                root, text = self.reading(line)
+                self.assertEqual(pick_tests.touched(text, root), [("f", "data/x.json")])
+        root, text = self.reading('openat(AT_FDCWD</>, "/proc/self/cwd", O_RDONLY|O_DIRECTORY) = 3<ROOT/data>',
+                                  'openat(AT_FDCWD</>, "/scratch/a", O_RDONLY <unfinished ...>', '<... openat resumed>) = 4<ROOT/x.json>',
+                                  'openat(AT_FDCWD</>, "/scratch/b", O_RDONLY) = 5</scratch/b>')
+        self.assertEqual(pick_tests.touched(text, root), [("d", "data"), ("f", "x.json")])
+        root, text = self.reading('openat(AT_FDCWD</>, "/scratch/a", O_RDONLY) = 3<ROOT/.git/HEAD>')
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+
+    def test_a_second_name_for_a_file_of_the_repository_is_unrecorded(self):
+        root, text = self.reading('link("ROOT/x.json", "/scratch/a") = 0')
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
 
     def test_a_path_that_turns_back_behind_a_link_is_unrecorded(self):
         root, text = self.reading('openat(AT_FDCWD, "ROOT/turn/../x.json", O_RDONLY) = 3')

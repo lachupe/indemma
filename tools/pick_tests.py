@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_cache import below, listable, plain, pyc_source  # noqa: E402
+from test_cache import HANDLE, below, listable, plain, pyc_source  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CORE_FILES = {
@@ -130,7 +130,8 @@ OPENS = {"open", "openat", "openat2", "execve", "execveat"}
 ASKS = {"stat", "lstat", "newfstatat", "statx", "access", "faccessat", "faccessat2", "readlink", "readlinkat"}
 LINKS = re.compile(r"^(?:\[pid\s+\d+\]\s+|\d+\s+)?(symlink|symlinkat|link|linkat|rename|renameat|renameat2)\((.*)$")
 NAMED = re.compile(r'(?:(AT_FDCWD|-?\d+)(?:<((?:[^\\>]|\\.)*)>)?(?:\(deleted\))?,\s*)?"((?:[^"\\]|\\.)*)"')
-HANDLE = re.compile(r"/(?:proc/(?:self|thread-self|\d+)(?:/task/\d+)?/(?:cwd|root|fd/\d+|map_files/[^/]+)|dev/fd/\d+)(/.*)?")
+OPENED = re.compile(r"^(?:\[pid\s+\d+\]\s+|\d+\s+)?(?:(?:open|openat|openat2|creat)\(|<\.\.\. (?:open|openat|openat2|creat) resumed>)"
+                    r".*\)\s+= \d+<((?:[^\\>]|\\.)*)>(?:\(deleted\))?$")
 DEPS_VERSION = "2"
 CALLED = re.compile(r"^(?:\[pid\s+\d+\]\s+|(\d+)\s+)?(?:(\w+)\(|<\.\.\. \w+ resumed>|(\+\+\+ (?:exited|killed)\b)|---)")
 FINISHED = re.compile(r"\)\s+=\s+(?:-?\d+|\?)\b|<unfinished \.\.\.>$|\+\+\+|^\S*\s*---")
@@ -187,6 +188,8 @@ def through_links(line: str, base: str, links: set[str], away: bool) -> None:
     if len(names) != 2:
         raise ValueError(f"a trace line that cannot be read: {line[:80]}")
     old, new = names
+    if call.startswith("link") and below(old, base):
+        raise ValueError(f"it gives a file of the repository a second name: {line[:80]}")
     if call.startswith("symlink"):
         links.add(new)
     else:
@@ -222,6 +225,24 @@ def touched(text: str, root: Path = ROOT) -> list[tuple[str, str]]:
     late: set[str] = set()
     strayed = False
     links: set[str] = set()
+    ground = os.path.realpath(base)
+
+    def note(path: str, call: str, rest: str, kind: str) -> None:
+        if not listable(path):
+            raise ValueError(f"a path no list can hold: {path!r}")
+        if path.split("/", 1)[0] == ".git":
+            raise ValueError(f"it reads the git state: {path}")
+        if path.split("/", 1)[0] == ".godot":
+            return
+        if "__pycache__" in path.split("/"):
+            source = pyc_read(path, call, rest, base)
+            if source:
+                kinds.setdefault(source, set()).add("f")
+            return
+        kinds.setdefault(path, set()).add(kind)
+        if kind == "f" and path.endswith(".import"):
+            kinds.setdefault(path[:-len(".import")], set()).add("f")
+
     for line in text.splitlines():
         pid = re.match(r"(?:\[pid\s+)?(\d*)", line)[1]
         if strayed and pid not in known:
@@ -239,6 +260,10 @@ def touched(text: str, root: Path = ROOT) -> list[tuple[str, str]]:
                 away.add(pid)
         strayed = strayed or bool(away)
         through_links(line, base, links, bool(away) or pid in late)
+        opened = OPENED.match(line)
+        real = plain(opened[1]).removesuffix(" (deleted)") if opened else ""
+        if real != ground and below(real, ground):
+            note(real[len(ground) + 1:], "openat", line, "d" if os.path.isdir(real) else "f")
         net = CONNECTS.match(line)
         if net and "sa_family=" in net[2] and "sa_family=AF_UNIX" not in net[2]:
             raise ValueError("it reads the network")
@@ -271,28 +296,14 @@ def touched(text: str, root: Path = ROOT) -> list[tuple[str, str]]:
                 raise ValueError(f"a relative path while the working directory is changed: {line[:80]}")
             else:
                 path = os.path.join(base, path)
-        handle = HANDLE.fullmatch(os.path.normpath(path))
+        handle = HANDLE.fullmatch(path)
         if handle and handle[1]:
             raise ValueError(f"it reads through a handle of a process: {path}")
-        if any(below(os.path.normpath(path), link) for link in links):
+        if any(below(path, link) or below(os.path.normpath(path), link) for link in links):
             raise ValueError(f"it reads through a link it made: {path}")
         path = inside(base, path)
-        if path is None:
-            continue
-        if not listable(path):
-            raise ValueError(f"a path no list can hold: {path!r}")
-        if path.split("/", 1)[0] == ".git":
-            raise ValueError(f"it reads the git state: {path}")
-        if path.split("/", 1)[0] == ".godot":
-            continue
-        if "__pycache__" in path.split("/"):
-            source = pyc_read(path, call, rest, base)
-            if source:
-                kinds.setdefault(source, set()).add("f")
-            continue
-        kinds.setdefault(path, set()).add(kind)
-        if kind == "f" and path.endswith(".import"):
-            kinds.setdefault(path[:-len(".import")], set()).add("f")
+        if path is not None:
+            note(path, call, rest, kind)
     entries: list[tuple[str, str]] = []
     for path, found in kinds.items():
         if "f" in found or "d" in found:

@@ -109,6 +109,9 @@ NOISE = (".import", ".uid")
 PYC = re.compile(r"^(.*)/__pycache__/([A-Za-z_][A-Za-z_0-9-]*)\.[a-z]+-[0-9]+(?:\.opt-[12])?\.pyc$")
 
 
+HANDLE = re.compile(r"/(?:proc/(?:self|thread-self|\d+)(?:/task/\d+)?/(?:cwd|root|fd/\d+|map_files/[^/]+)|dev/fd/\d+)(/.*)?")
+
+
 def plain(text: str) -> str:
     return os.fsdecode(codecs.escape_decode(text.encode())[0])
 
@@ -321,7 +324,7 @@ class Keys:
                 names = sorted(n for n in os.listdir(full) if n != "__pycache__")
             except OSError:
                 return "gone"
-            return hashlib.sha1("\0".join(names).encode()).hexdigest()
+            return hashlib.sha1(os.fsencode("\0".join(names))).hexdigest()
         if path.endswith(NOISE):
             # The importer rewrites these in every checkout: only what is committed counts.
             return self.blobs.get(path, "not committed")

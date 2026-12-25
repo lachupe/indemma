@@ -517,6 +517,22 @@ class Reader(unittest.TestCase):
 1 openat(AT_FDCWD, "/tmp/x/a/one.json", O_RDONLY) = -1 ENOENT (No such file or directory)""")
         self.assertEqual(found, {})
 
+    def test_an_open_counts_for_the_file_the_kernel_names_whatever_way_led_there(self):
+        self.assertIn(("f", "data/x.json"), self.read('1 openat(AT_FDCWD</repo>, "/srv/link/x", O_RDONLY) = 3</repo/data/x.json>'))
+        self.assertEqual(self.read('1 openat(AT_FDCWD</repo>, "/repo/x", O_RDONLY) = 3</repo/x>'), {("f", "x"): True})
+        for path in ("/dev/fd/5/x", "/proc/self/cwd/../x", "/proc/self/fd/5/../x"):
+            with self.subTest(path):
+                self.refused(f'1 openat(AT_FDCWD, "{path}", O_RDONLY) = -1 ENOENT (No such file or directory)', "a handle of a process")
+
+    @unittest.skipUnless(shutil.which("bwrap"), "bwrap is not installed")
+    def test_the_mount_table_is_told_apart_by_a_mount(self):
+        say = [sys.executable, "-c", "import sys; sys.path.insert(0, 'tools'); import part_cache; print(part_cache.mounts())"]
+        box = ["bwrap", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev"]
+        found = [subprocess.run([*box, *more, *say], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+                 for more in ((), (), ("--tmpfs", "/mnt"))]
+        self.assertEqual(found[0], found[1])
+        self.assertNotEqual(found[0], found[2])
+
     def test_a_mount_made_while_the_part_runs_keeps_no_list(self):
         entries = {("f", part_cache.MOUNTS): True}
         with tempfile.TemporaryDirectory(prefix="mount-test-") as folder, unittest.mock.patch.object(part_cache, "Parts"), \
