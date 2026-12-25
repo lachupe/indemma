@@ -624,7 +624,7 @@ func set_lying(circles: Array[Vector3]) -> void:
 	relayout(true)
 
 func take_listing(listed: bool, lay: Callable) -> void:
-	_at_once = listed and _unlisted
+	_at_once = false
 	_unlisted = false
 	lay.call()
 	_at_once = false
