@@ -22,6 +22,7 @@ func run() -> void:
 	for tile: Vector2i in Made.TILES:
 		check_every_layer(folder.path_join(Made.LOSSLESS), lossless, tile)
 		check_cut_squares(folder.path_join(Made.LOSSLESS), lossless, tile)
+		check_strip(lossless, tile)
 		check_lossy(folder.path_join(Made.LOSSY), lossy, tile)
 	print("Land place agree smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -65,3 +66,27 @@ func check_lossy(folder: String, file: LandPlaceFile, tile: Vector2i) -> void:
 		worst = Vector2(maxf(worst.x, gap.x), maxf(worst.y, gap.y))
 	print("land place agree: tile %s lossy decode differs from the Python decode by at most %d, mean %.4f" % [tile, int(worst.x), worst.y])
 	check(worst.y <= LOSSY_MEAN_MOST, "tile %s: the lossy layers agree with the Python decode on average" % tile)
+
+func check_strip(file: LandPlaceFile, tile: Vector2i) -> void:
+	var laid: PackedInt32Array = Made.all_laid(file, tile)
+	var half: PackedByteArray = Made.lit_all(false)
+	for n: int in range(half.size()):
+		half[n] = 1 if (n % LandPlaceRooms.LIT_SIDE) % 2 == 0 else 0
+	var lit: Array[Image] = file.composed(tile, laid, Made.lit_all(true))
+	var dark: Array[Image] = file.composed(tile, laid, Made.lit_all(false))
+	var mixed: Array[Image] = file.composed(tile, laid, half)
+	for layer: int in [LandPlaceTile.FAR, LandPlaceTile.NEAR]:
+		var a: PackedByteArray = lit[layer].get_data()
+		var d: PackedByteArray = dark[layer].get_data()
+		var m: PackedByteArray = mixed[layer].get_data()
+		var outside: int = 0
+		var between: int = 0
+		for n: int in range(a.size()):
+			if n % 4 == 3:
+				continue
+			if m[n] < mini(a[n], d[n]) or m[n] > maxi(a[n], d[n]):
+				outside += 1
+			elif m[n] != a[n] and m[n] != d[n]:
+				between += 1
+		check_eq(outside, 0, "tile %s layer %d: a half-lit tile never leaves the range between all lit and none lit" % [tile, layer])
+		check(between > 0, "tile %s layer %d: the strip along a border keeps part of the unmet room's tint" % [tile, layer])

@@ -95,7 +95,7 @@ func run() -> void:
 	check_eq(laid(), PackedInt32Array([pair_index]), "a secret found from its own side lays the pair")
 	await settle()
 	check_eq(shown(), PackedInt32Array([pair_index]), "the found pair is shown")
-	check_eq(place.tiles.pushed_total - before, 1, "a change that touches only pairs uploads one layer")
+	check_eq(place.tiles.pushed_total - before, Made.tiles_with(place.file, LandPlaceFile.KIND_PAIR), "a change that touches only pairs uploads one layer a tile")
 
 	policy.configure(map, ProfileKnowledge.new().data, true)
 	place.learn(map)
@@ -110,7 +110,7 @@ func run() -> void:
 	place.learn(map)
 	check_eq(laid(), PackedInt32Array([pair_index, mini_index]), "a miniature is laid once a room of its space is mapped")
 	await settle()
-	check_eq(place.tiles.pushed_total - before, Made.LAYERS, "a miniature uploads all the layers of its tile")
+	check_eq(place.tiles.pushed_total - before, Made.LAYERS * Made.tiles_with(place.file, LandPlaceFile.KIND_MINIATURE), "a miniature uploads all the layers of its tile")
 
 	policy.configure(map, ProfileKnowledge.new().data, true)
 	place.learn(map)
@@ -135,6 +135,7 @@ func run() -> void:
 	check(not shown().has(mini_index), "a miniature that moved is not shown")
 
 	place.release()
+	place = null
 	print("Land place discovery smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 

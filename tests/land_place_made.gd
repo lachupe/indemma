@@ -62,3 +62,12 @@ static func bytes_of(images: Array[Image]) -> PackedByteArray:
 	for image: Image in images:
 		out.append_array(image.get_data())
 	return out
+
+static func tiles_with(file: LandPlaceFile, kind: int) -> int:
+	var found: int = 0
+	for tile: Vector2i in TILES:
+		for patch: LandPlaceFile.Patch in file.patches_of(tile):
+			if patch.kind == kind:
+				found += 1
+				break
+	return found

@@ -67,11 +67,12 @@ func check_states(folder: String) -> void:
 	var worst: int = 0
 	var slot: int = place.tiles.slot_index(Vector2i(0, 0))
 	for n: int in range(800):
+		var held_before: int = place.tiles.held
 		place.step()
 		worst = maxi(worst, place.tiles.last_pushed)
 		if place.tiles.uploading():
 			seen_upload = true
-			held_early = held_early or (place.tiles.held & (1 << slot)) != 0
+			held_early = held_early or place.tiles.held != held_before
 		if place.settled():
 			break
 		await process_frame
