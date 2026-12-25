@@ -34,7 +34,9 @@ def wanted_of(text):
 
 
 def painted_apart(secret_walks_in, store, copy, work):
-    done = subprocess.run([sys.executable, "-m", "bake.paint.paint_stage", "--in", secret_walks_in, "--out", os.path.join(work, "7p")], check=False)
+    out = os.path.join(work, "7p")
+    os.makedirs(out, exist_ok=True)
+    done = subprocess.run([sys.executable, "-m", "bake.paint.paint_stage", "--in", secret_walks_in, "--out", out], check=False)
     if done.returncode == 0:
         return True
     say("land place trial: THE PAINT STEP FAILED (exit %d): the store's own paint is drawn and NO SECRET PAIRS are written" % done.returncode)
