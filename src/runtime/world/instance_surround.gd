@@ -481,7 +481,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 				if not drawn.is_empty():
 					hole["drawn_relief"] = drawn
 			if bool(state["land"]) and known and overlay != null:
-				var doorways: Array[Dictionary] = doorways_of(catalogue, overlay, id, rect, floor_y)
+				var doorways: Array[Dictionary] = doorways_of(catalogue, id, rect, floor_y)
 				if not doorways.is_empty():
 					hole["doorways"] = doorways
 			if not bool(state["land"]) and BakedRooms.flag(catalogue, id, "open_water"):
@@ -520,17 +520,19 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 	state["at"] = at
 	return at >= rooms.size()
 
-static func doorways_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, rect: Rect2, floor_y: float) -> Array[Dictionary]:
+static func doorways_of(catalogue: MapCatalogue, id: String, rect: Rect2, floor_y: float) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var layout: MapLayout = catalogue.layout
 	if layout.ground.surfaced(id):
 		return out
-	var steps: Array = MapRoomView.steps_of(catalogue, overlay, id, layout.realised(id), BakedRooms.flag(catalogue, id, "aloft"))[0]
-	for side: int in range(4):
+	var steps: Array[Dictionary] = MapRoomView.steps_across(catalogue, id, layout.realised(id))
+	for side: int in range(steps.size()):
 		var step: Dictionary = steps[side]
 		if not bool(step.get("face", false)):
 			continue
-		for opening: Vector3 in step.get("openings", []):
+		for opening: Vector3 in MapRoomView.step_openings(catalogue, id, side, step):
+			if opening.z <= 0.0:
+				continue
 			var middle: float = (rect.get_center().x if side % 2 == 1 else rect.get_center().y) + opening.x
 			out.append({"axis": side % 2, "plane": [rect.position.x, rect.position.y, rect.end.x, rect.end.y][side],
 				"from": middle - opening.y, "to": middle + opening.y, "low": floor_y, "high": floor_y + opening.z})
