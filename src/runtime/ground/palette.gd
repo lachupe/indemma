@@ -421,4 +421,4 @@ static func warm_drawn() -> Array[Dictionary]:
 	var plain: ShaderMaterial = shade(null, Color.WHITE, 1.0)
 	var on: Array[String] = [SHADER.resource_path]
 	return [{"material": shade(cut_mat, Color.WHITE), "on": on}, {"material": canopy(plain), "on": on}, {"material": both(plain), "on": on},
-		{"material": cut(plain, 4.5), "on": on}, {"material": faded(plain), "on": [SHADER.resource_path, ROCK_SHADER.resource_path, SHELL_SHADER.resource_path]}]
+		{"material": cut(plain, 4.5), "on": on}, {"material": faded(plain), "on": [SHADER.resource_path, ROCK_SHADER.resource_path]}]
