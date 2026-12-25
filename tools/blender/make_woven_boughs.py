@@ -119,7 +119,7 @@ def curves(name, items, side, material, rounds):
         line = data.splines.new("NURBS")
         line.points.add(len(spots) - 1)
         line.use_endpoint_u, line.order_u = True, 3
-        for point, spot, r in zip(line.points, spots, radii):
+        for point, spot, r in zip(line.points, spots, radii, strict=True):
             point.co, point.radius = (*spot, 1.0), r
     data.materials.append(material)
     bpy.context.scene.collection.objects.link(bpy.data.objects.new(name, data))
