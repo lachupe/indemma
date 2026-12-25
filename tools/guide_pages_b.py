@@ -33,7 +33,7 @@ def the_built_in_client(shots_dir, _by_cmd):
     if src:
         g.pin(s, src, (660, 120, 1916, 940), 316, 44, 690, 452, 0.7, "Settings > Client Settings", 2, true_colour=True)
     g.note(s, (42, 76), "Bindings, Aliases,\nActions, Gags,\nVars & Slots", 25, 1.5)
-    g.arrow(s, (268, 150), (418, 250), -18, 3)
+    g.arrow(s, (268, 124), (470, 134), -16, 3)
     g.note(s, (42, 340), "shared across\ncharacters, or\nper character", 24, -1.5)
     g.note(s, (1046, 146), "type #help\non the line\nfor every\ncommand", 24, 1.5)
     g.mascot(s, 1136, 550, 0.95, "point", seed=4)
@@ -91,15 +91,15 @@ def what_you_carry(shots_dir, by_cmd):
     k_inv = g.key_for_command(by_cmd, lambda c: c == "#window inventory", "I")
     src = shot_path(shots_dir, "inventory.png")
     if src:
-        g.pin(s, src, (260, 110, 1660, 970), 300, 36, 700, 430, -0.6, "worn, carried, containers and the room", 2, true_colour=True)
+        g.pin(s, src, (670, 126, 1912, 926), 296, 44, 710, 458, -0.6, "worn, carried, containers and the room", 2, true_colour=True)
     b_i = g.key_combo(s, 56, 62, k_inv, size=50, seed=3)
     g.note(s, (b_i[2] + 16, 72), "opens inventory", 24, 1.2)
     g.note(s, (42, 186), "what you wear:\ndrag onto a slot\nto equip", 24, -1.5)
-    g.arrow(s, (240, 240), (390, 210), -18, 4)
+    g.arrow(s, (240, 240), (430, 240), -18, 4)
     g.note(s, (42, 396), "containers open\nas their own tabs", 24, 1.5)
-    g.arrow(s, (248, 424), (390, 380), 16, 5)
+    g.arrow(s, (248, 424), (430, 396), 16, 5)
     g.note(s, (1040, 136), "drag to drop,\ntake or give\n(each sends\nMUME's command)", 23, -1.2)
-    g.arrow(s, (1030, 216), (920, 250), 16, 6)
+    g.arrow(s, (1030, 216), (860, 240), 16, 6)
     return s
 
 
@@ -107,9 +107,9 @@ def keepers_and_teachers(shots_dir, _by_cmd):
     s = g.blank(65)
     src = shot_path(shots_dir, "shop-keeper.png")
     if src:
-        g.pin(s, src, (360, 110, 1580, 960), 320, 36, 660, 460, 0.7, "a shop window: browse before you buy", 2, true_colour=True)
+        g.pin(s, src, (670, 126, 1912, 926), 296, 44, 700, 452, 0.7, "a shop window: browse before you buy", 2, true_colour=True)
     g.note(s, (42, 92), "click a keeper\nfor Trade,\nPractise or Rent", 25, 1.5)
-    g.arrow(s, (246, 160), (370, 190), -14, 3)
+    g.arrow(s, (246, 160), (390, 190), -14, 3)
     g.note(s, (42, 342), "nothing is bought\nuntil you press\nBuy", 24, -1.5)
     g.note(s, (1026, 210), "shops, guilds\nand inns all\nopen cleanly", 24, 1.5)
     g.mascot(s, 1126, 550, 0.95, "wave", seed=4)
@@ -128,7 +128,7 @@ def panels_and_the_map(shots_dir, by_cmd):
     b_m = g.key_combo(s, 456, 304, k_map, size=50, seed=5)
     g.note(s, (b_m[2] + 16, 314), "large map", 25, 1.2)
     g.note(s, (446, 398), "double click the\nminimap to come\nback to you", 24, -1.0)
-    g.arrow(s, (656, 434), (824, 344), -16, 6)
+    g.arrow(s, (656, 424), (960, 250), -18, 6)
     return s
 
 
@@ -142,7 +142,7 @@ def actions_make_buttons(_shots_dir, by_cmd):
     g.note(s, (70, 214), "your action hears it:", 26, -1.5)
     s.rrect((70, 264, 930, 336), 8, fill=g.DARK, seed=3)
     s.text((90, 290), "#action ^&1 raises $2 hand=#quick -for 30 Group $1=group $1", g.MONO, 18, g.GOLD)
-    g.arrow(s, (310, 174), (310, 256), 12, 4)
+    g.arrow(s, (460, 174), (460, 256), 14, 4)
 
     bx, by = 520, 490
     g.slots(s, bx, by + 64)
