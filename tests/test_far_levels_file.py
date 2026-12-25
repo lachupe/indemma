@@ -10,6 +10,7 @@ import numpy as np  # noqa: E402
 import far_levels_sample  # noqa: E402
 from bake.far import far_levels_file as flf, far_packed
 from bake.shared import bc3  # noqa: E402
+from tests.test_far_roads import SEEN  # noqa: E402
 
 
 class Bc3(unittest.TestCase):
@@ -53,7 +54,7 @@ class FarLevelsFile(unittest.TestCase):
         drawn = np.random.default_rng(7).integers(0, 256, (side, side, 4), dtype=np.uint8)
         chain = far_packed.mip_chain(shape, drawn)
         self.assertEqual([len(m) for m in chain], flf.mip_sides(shape))
-        for above, below in zip(chain, chain[1:]):
+        for above, below in zip(chain, chain[1:], strict=False):
             sums = above.astype(int).reshape(len(below), 2, len(below), 2, 4).sum((1, 3))
             self.assertTrue((below.astype(int) == (sums + 2) // 4).all())
         y, x = np.mgrid[0:side, 0:side]
@@ -61,9 +62,30 @@ class FarLevelsFile(unittest.TestCase):
         chain = far_packed.mip_chain(shape, drawn)
         data = far_packed.encode_pass(shape, drawn)
         self.assertEqual(len(data), flf.pass_bytes(shape))
-        for made, back in zip(chain, flf.mips_in(shape, data)):
+        for made, back in zip(chain, flf.mips_in(shape, data), strict=True):
             self.assertEqual(back.shape, made.shape)
             self.assertLessEqual(int(np.abs(back.astype(int) - made.astype(int)).max()), 8)
+
+    def test_a_road_one_texel_wide_stays_seen_on_every_mip(self):
+        shape = flf.level(8, 64, 3, 4)
+        side = flf.side_of(shape)
+        across = np.arange(side)
+        down = np.round(20 + 0.4 * across).astype(int)
+        drawn = np.zeros((3, side, side, 4), np.uint8)
+        drawn[2, down, across, 1] = 230
+        data = flf.passes_of(shape, far_packed.pack_drawn(shape, drawn.tobytes()))[2]
+        for mip, back in enumerate(flf.mips_in(shape, data)):
+            self.assertGreater(int(back[down >> mip, across >> mip, 1].min()), SEEN * 255, "mip %d" % mip)
+
+    def test_all_but_the_road_share_is_the_box_on_every_mip(self):
+        shape = flf.level(8, 64, 3, 4)
+        side = flf.side_of(shape)
+        drawn = np.random.default_rng(11).integers(0, 256, (3, side, side, 4), dtype=np.uint8)
+        for boxed, mip in zip(far_packed.mip_chain(shape, drawn[2]), far_packed.mip_chain(shape, drawn[2], 1), strict=True):
+            np.testing.assert_array_equal(mip[..., [0, 2, 3]], boxed[..., [0, 2, 3]])
+            self.assertTrue((mip[..., 1] >= boxed[..., 1]).all())
+        plain = b"".join(far_packed.encode_pass(shape, drawn[k]) for k in (0, 1))
+        self.assertTrue(b"".join(flf.passes_of(shape, far_packed.pack_drawn(shape, drawn.tobytes()))[:2]) == plain)
 
     def test_a_mip_of_a_side_off_the_blocks_takes_whole_blocks(self):
         shape = flf.level(2, 8, 1, 2)

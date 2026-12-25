@@ -316,7 +316,6 @@ func apply_profile(chosen: Dictionary) -> void:
 	ports.ui.viewport().get_window().title = "%s · %s" % [str(ProjectSettings.get_setting("application/config/name", "MUME")), ProfileStore.label_of(ports.session.profile())]
 	main_menu.keys_for_profile()
 	check_observed()
-	ports.ui.tell("Playing as %s." % ProfileStore.label_of(ports.session.profile()))
 
 func on_profile_edited(saved: Dictionary) -> void:
 	if saved.get("slug", "") != ports.session.profile().get("slug", ""):

@@ -286,6 +286,8 @@ func _ready() -> void:
 	ui.context_providers = context_providers
 	ui.flag_sources = flag_sources
 	ui.console = console
+	ui.status.told.connect(console.write_status)
+	ui.status.told.connect(hud.show_status)
 	ui.host_discovery_enabled = discovery.discovery_enabled
 	ui.host_trade_windows = func() -> Object: return trade_windows
 	ui._add_feature = add_feature
@@ -654,7 +656,7 @@ func update_room_details(away_first: bool = false) -> void:
 				suffix = " · one way"
 			var road: Dictionary = KnownExits.road(catalogue, body_view.current, direction)
 			suffix += " · " + str(road["classification"]) if not road.is_empty() else ""
-			if DiscoveryPolicy.secret_of(catalogue, body_view.current, direction):
+			if KnownWays.secret_of(catalogue, body_view.current, direction):
 				suffix += " · hidden door"
 			var destination: String = target
 			var way: String = direction

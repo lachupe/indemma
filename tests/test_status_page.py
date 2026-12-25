@@ -203,7 +203,7 @@ class Page(unittest.TestCase):
         records = [{"id": i, "kind": "fix", "status": st, "priority": pr, "title": f"{i} — t"} for i, st, pr in rows]
         text = status_page.page({**board(), "records": records}, NOW)
         table = text.split('<section id="tickets"', 1)[1].split("</tbody>", 1)[0]
-        self.assertRegex(table, r'fixes</th><td class="number">2</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number"[^>]*>2</td>')
+        self.assertRegex(table, r'fixes</th><td class="number">2</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number"[^>]*>2</td>')
         listed = text[text.index("Open tickets"):]
         self.assertIn("fixes: 2 open (P0 1, P2 1)", listed)
         self.assertLess(listed.index("FIX.2"), listed.index("FIX.1"))
