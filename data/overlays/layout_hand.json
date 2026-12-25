@@ -6617,6 +6617,10 @@
 			"position": {"at": [447.0, -51.0, 0.0], "evidence": "MAPEDIT.53 L1 second correction (2026-10-18): 116257 At the Top the whole cell (447,-51), the full top room where the summit LH.1 was; the user, 2026-10-18: \"Another issue :( i am sorry, but i misread the dangerous climb descriptions. It seems i used mgoto to the top and read and pasted descriptions of the lower rooms, not the top one. So, the last room of the dangerous climb must be at the top. Can you edit it again? It is like this - 3 rooms space for the peak, current height is ok and 4 rooms. We probably want full top room and full room below the top, the first two share room. Biggest jump in height should happen between top, third and second rooms.\" (bake5 for the coordinator)", "origin": "hand", "was": [443.0, -48.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.53 L1 second correction (2026-10-18): a whole cell; the size its position's evidence gives", "origin": "hand"}
 		},
+		"mume:279151": {
+			"position": {"at": [386.0, -74.833333, 0.0], "evidence": "High Moor 119699 north of Rivendell's miniature cell (386,-76): 386, -75, 1x1 -> 386, -74.833, 1x0.667, the south edge a third of a cell north, the north edge kept, so the valley takes a third of a room on this side; it keeps touching 120218 (north) and 6977 (west). The user, 2026-12-25: \"I'd prefer to extend north and south at the same time and at best 1/3 of the room size\". Undo: drop this line. (the user, 2026-12-25, asked: \"One square is one full room size? I'd prefer to extend north and south at the same time and at best 1/3 of the room size\") (tools/place_by_hand.py, rivendell-soft-valley)", "origin": "hand", "was": [386.0, -75.0, 0.0]},
+			"size": {"cells": [1.0, 0.666667], "evidence": "High Moor 119699 north of Rivendell's miniature cell (386,-76); the size its position's evidence gives (tools/place_by_hand.py, rivendell-soft-valley)", "origin": "hand"}
+		},
 		"mume:2816981": {
 			"position": {"at": [229.0, -61.0, 0.0], "evidence": "MAPEDIT.28 (\"moved where they belong on the map\"): Wild Gully east of Brushy Creekbed (117816), its way west; undo: remove this line from tools/place_by_hand/mapedit28_decaying_tower.json and apply it again (the user, 2026-10-11, MAPEDIT.28: \"117950 is a tower, some small, decayed tower and it should be squeezed into 117943. rooms from 117803 to 117935 should be a miniature. 117815 and its adjacent rooms, up to 117818 should be just moved where they belong on the map, without the arrow. Then everything should fit.\"; reading C, the camp, chosen by the user) (tools/place_by_hand.py, mapedit28-decaying-tower)", "origin": "hand", "was": [235.0, -51.0, 0.0]}
 		},
@@ -7177,6 +7181,10 @@
 			"dressed": true,
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished elven stonework, no bare cut rock: part of the hall of Hall of the Mirdain 13348, whose words are \"Where the arched ceiling meets the smooth granite columns are elaborate etchings\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
+		"mume:3527910": {
+			"position": {"at": [386.0, -77.166667, 0.0], "evidence": "High Moors 7487 south of Rivendell's miniature cell (386,-76): 386, -77, 1x1 -> 386, -77.167, 1x0.667, the north edge a third of a cell south, the south edge kept, so the valley takes a third of a room on this side; it keeps touching 7492 (south) and 7488 (east). The user, 2026-12-25: \"I'd prefer to extend north and south at the same time and at best 1/3 of the room size\". Undo: drop this line. (the user, 2026-12-25, asked: \"One square is one full room size? I'd prefer to extend north and south at the same time and at best 1/3 of the room size\") (tools/place_by_hand.py, rivendell-soft-valley)", "origin": "hand", "was": [386.0, -77.0, 0.0]},
+			"size": {"cells": [1.0, 0.666667], "evidence": "High Moors 7487 south of Rivendell's miniature cell (386,-76); the size its position's evidence gives (tools/place_by_hand.py, rivendell-soft-valley)", "origin": "hand"}
 		},
 		"mume:3533200": {
 			"elevation": 6.0,
