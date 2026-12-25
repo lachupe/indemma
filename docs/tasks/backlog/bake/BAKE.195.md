@@ -12,36 +12,27 @@ verification: {}
 # BAKE.195 — Five bake test modules take 447 seconds: make the same checks in a quarter of that
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25: "work on raw power - less tests, faster tests, more stable tests. Raw performance of the baking."
+Outcome: test_lab_town.py (129 s), test_bake_recipe.py (124), test_floor_pictures_step.py (90), test_far_levels.py (55) and test_step_folders.py (49) make the same
+checks in a quarter of the time. Together 447 s; test_bake_recipe.py alone about 13 machine hours of gates in two weeks.
+Look first at: one fixture built again for each test function, whole tables or maps read where a made-up small one asks the same rule, a process started where
+a call would do, one input asked by two tests.
+Constraints: docs/contracts/bake-rules.md; tests guard rules, not map state. Bake code changes only where a test needs a seam, and wakes no bake step
+(python3 -m bake.needs says so).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The five modules together at most 115 s on the machine that gave 447 s, measured there again first.
+- No check is lost: a table in the ticket names each test function of the old module and where its assertion lives now, or why it guarded nothing. A planted
+  fault that turned the old test red still turns the new one red, shown for at least three per module.
+- No loosened limit, no retry, no skip, no new cache. Seconds before and after, each run three times alone on the same machine.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The changed modules or smokes themselves, tests/test_tools_conventions.py, python3 tools/ruff_check.py check. No bake. Then one independent review (the Bake session starts it).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Filed 2026-12-25 by the Bake session for the board session "bake worker".

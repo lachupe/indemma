@@ -12,36 +12,28 @@ verification: {}
 # BAKE.194 — Tests of the landing tools spend their time waiting: eight Python modules take 510 seconds of every full run
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25: "work on raw power - less tests, faster tests, more stable tests. Raw performance of the baking."
+Outcome: test_godot_slot.py (157 s), test_landing.py (74), test_land_package.py (62), test_quick_gate_gate.py (51), test_machine_lease.py (50),
+test_quick_gate_cache.py (48), test_quick_gate_verifier.py (38) and test_jobs_wait.py (30) make the same checks in a quarter of the time. Together 510 s of run
+time; in the gates of the last two weeks about 50 machine hours (runs counted in .git/gate-results, times from .git/python-durations).
+Look first at: real sleeps and polling steps in the scripts under test (tests/test_godot_slot.py has 190 lines naming sleep, wait or timeout), a new scratch
+repository made for every test function, the same script started many times for one answer each.
+Constraints: the scripts' behaviour for people and landings does not change; a waiting time a test shortens is a setting the script already reads, or becomes one.
+Excluded: tests/part_cache.py's own files on tools/bake-171-switch-on-1225, which waits for its landing.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The eight modules together at most 130 s on the machine that gave 510 s, measured there again first.
+- No check is lost: a table in the ticket names each test function of the old module and where its assertion lives now, or why it guarded nothing. A planted
+  fault that turned the old test red still turns the new one red, shown for at least three per module.
+- No loosened limit, no retry, no skip, no new cache. Seconds before and after, each run three times alone on the same machine.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The changed modules or smokes themselves, tests/test_tools_conventions.py, python3 tools/ruff_check.py check. No bake. Then one independent review (the Bake session starts it).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Filed 2026-12-25 by the Bake session for the board session "bake worker".

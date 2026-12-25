@@ -12,36 +12,26 @@ verification: {}
 # BAKE.197 — warm_kinds_smoke takes 80 seconds and ran 868 times in two weeks, more machine time than any other test
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25: "work on raw power - less tests, faster tests, more stable tests. Raw performance of the baking."
+Outcome: warm_kinds_smoke makes its checks in at most 20 s, or is asked only by a change that can move its answer.
+Measured: 80 s in .git/test-durations and 868 gate runs in two weeks, about 19 machine hours, more than any other test; red nine times.
+It makes the census of every figure, catalogue and owner anew and compares it with data/render/warm_kinds.json. Look first at where the 80 s go (a time per part of
+tools/warm_kinds_census.gd), then at which changes pick it (tools/gate_lists.py ASSETS_RE, tools/pick_tests.py).
+Constraints: a wrong or stale warm_kinds.json must still be red before it lands: a missed kind is a hitch in the game. A narrower choice of changes needs the
+nine reds of the last two weeks as proof: each would still have been asked.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Seconds by part before and after, three runs each; the hours it would have cost over the same 868 runs.
+- The nine red runs named, and each still caught.
+- No check of the test is lost.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The changed modules or smokes themselves, tests/test_tools_conventions.py, python3 tools/ruff_check.py check. No bake. Then one independent review (the Bake session starts it).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Filed 2026-12-25 by the Bake session for the board session "bake worker".

@@ -9,39 +9,28 @@ owner: "unassigned"
 verification: {}
 ---
 
-# BAKE.196 — A gate result does not name the Python modules that failed, so nobody can count flaky ones
+# BAKE.196 — space_shell_smoke goes red on a busy machine: "The window settled" waits by the clock or a frame count, not for the thing itself
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25: "work on raw power - less tests, faster tests, more stable tests. Raw performance of the baking."
+Outcome: the test, and every other that waits the same way, waits for the state it needs and is red only when that state is wrong.
+Evidence: 2026-12-25 on vast-3990x, tools/bake-171-switch-on-1225, bake/tools/verify.py and docs/COORDINATOR.md changed by one empty line: red once with "The window
+settled" (178 s), green in four other runs of the same day (<storage>/rented/results/tools-bake-171-switch-on-1225-1225-164904-3999467/plain-2 is the red one).
+The cause is not proven: read the log first and say what had not settled.
+Constraints: no longer timeout and no second try as the cure (AGENTS.md, no quick fixes). If the client itself is at fault, stop and report that.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The cause is named with its proof, and made to happen at will (a slowed frame or a loaded machine), red before the cure and green after it.
+- A list of the other tests that wait by a fixed number of frames or seconds for the same kind of state, each cured by the same helper or named as different.
+- space_shell_smoke green ten times in a row on a loaded machine, and no slower than before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The changed modules or smokes themselves, tests/test_tools_conventions.py, python3 tools/ruff_check.py check. No bake. Then one independent review (the Bake session starts it).
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Filed 2026-12-25 by the Bake session for the board session "bake worker".
