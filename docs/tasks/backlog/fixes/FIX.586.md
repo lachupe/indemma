@@ -6,12 +6,13 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/586-specks-1225"
 worktree: "mume3d-bf-586"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-586", "branch": "fix/586-specks-1225", "started": "2026-12-25T07:27:09Z"}
 track: "Bugfixing"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "64533715d5b3", "verdict": "land", "check": ["foliage_level_smoke"], "remaining": "hedges only: the rocks' dark tone far off is unchanged", "source": "storage/topics/bugfixing-1224b/review-independent-586.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.586 — Black specks scattered over open land far off (Bree 117098, Hobbiton 2492, zoom 140-300)
@@ -65,3 +66,15 @@ Look from the south over open land.
 Still present: the 2026-12-15 atlas trial (FEAT.626) shows the specks around Bree with the atlas off too
 (storage/visuals-poc/atlas626/world1/before.png). Next step stays the ticket's: captures with each drawing layer isolated at
 zoom 170 and at the atlas distance, to name the class; a worker without captures cannot.
+
+## Independent review 2026-12-25 · 64533715d5b3 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 64533715d5b3
+- verdict: land
+- check: foliage_level_smoke
+- remaining: hedges only: the rocks' dark tone far off is unchanged
+- source: storage/topics/bugfixing-1224b/review-independent-586.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
