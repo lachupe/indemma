@@ -109,10 +109,12 @@ class Slots extends RefCounted:
 	var taken: PackedByteArray = PackedByteArray()
 	var person: float = 0.0
 	var air: float = 0.0
+	var reach: float = 0.0
 
-	func _init(least_room: float, between_bodies: float) -> void:
+	func _init(least_room: float, between_bodies: float, felt: float) -> void:
 		person = least_room
 		air = between_bodies
+		reach = felt
 
 	func add(point: Vector3, x: float, away: float, price: float) -> void:
 		points.append(point)
@@ -130,7 +132,11 @@ class Slots extends RefCounted:
 		var own: float = half + person * 0.5
 		own = (minf(own, maxf(foe_room, own - air)) if foe else own) - 0.001
 		for index: int in range(points.size()):
-			var distance: float = Vector2(points[index].x - circle.x, points[index].z - circle.y).length()
+			var x: float = points[index].x - circle.x
+			var z: float = points[index].z - circle.y
+			if x > reach or x < -reach or z > reach or z < -reach:
+				continue
+			var distance: float = sqrt(x * x + z * z)
 			if distance < own:
 				taken[index] = 1
 			elif foe:
@@ -161,7 +167,7 @@ class Slots extends RefCounted:
 		return found
 
 	func round_about(centre: Vector3) -> Slots:
-		var twin := Slots.new(person, air)
+		var twin := Slots.new(person, air, reach)
 		twin.points = points
 		twin.across = across
 		twin.depth = depth
@@ -216,6 +222,7 @@ class Muster extends RefCounted:
 	var foes: Dictionary[int, int] = {}
 	var corpses: Array[Vector3] = []
 	var line: RoomOccupantsLine
+	var most_missing: int = 0
 	var whole: bool = false
 	var edges: Dictionary[Vector4, float] = {}
 
@@ -239,6 +246,7 @@ static func fight_places(occ: RoomOccupants, laid: Array[int], taken: Array[Vect
 	var ways: Array[Vector3] = ways_by_player(occ, deck) if by_player else ways_apart(occ, muster, deck)
 	var base: Vector3 = occ.viewer if by_player else ground_between(occ, muster)
 	muster.whole = not spill
+	muster.most_missing = 1 if not spill else muster.units.size() + 1
 	var best: Stand = null
 	var on: Field = null
 	for one: Try in tries_of(occ, deck, ways, by_player, spill, relevelled):
@@ -255,6 +263,8 @@ static func fight_places(occ: RoomOccupants, laid: Array[int], taken: Array[Vect
 		if best == null or stand.missing.size() < best.missing.size():
 			best = stand
 			on = field
+			if spill:
+				muster.most_missing = best.missing.size()
 	if not spill:
 		return false
 	if best == null:
@@ -265,6 +275,7 @@ static func fight_places(occ: RoomOccupants, laid: Array[int], taken: Array[Vect
 		on.dense = true
 		on.close = PACKED
 		best = lay_lines(occ, muster, on, null)
+	muster.most_missing = muster.units.size() + 1
 	squeeze_in(occ, muster, on, best)
 	take_stand(occ, muster, on, best, taken)
 	return best.missing.is_empty()
@@ -275,7 +286,7 @@ static func tries_of(occ: RoomOccupants, deck: Deck, ways: Array[Vector3], by_pl
 	if deck != null:
 		for shift: int in range(2 if by_player and spill else 1):
 			for way: Vector3 in ways:
-				for close: int in [0, 2, PACKED]:
+				for close: int in [0, PACKED - 1, PACKED]:
 					tries.append(Try.new(way, close, shift))
 	else:
 		for way: Vector3 in ways:
@@ -486,7 +497,7 @@ static func edge_needed(occ: RoomOccupants, muster: Muster, field: Field, camp: 
 	if muster.edges.has(key):
 		return muster.edges[key]
 	var towards: float = 1.0 if camp == Camp.OURS else -1.0
-	var slots := Slots.new(occ.person_room(), air_of(occ))
+	var slots := slots_of(occ)
 	for spot: Vector3 in field.deck.spots:
 		var along: float = field.along(spot) * towards
 		slots.add(spot, field.across(spot), along, along)
@@ -534,7 +545,7 @@ static func lay_lines(occ: RoomOccupants, muster: Muster, field: Field, ideal: S
 			var people: Array[int] = muster.members(camp, first)
 			if not people.is_empty():
 				place_line(occ, muster, field, stand, camp, people, first, ideal)
-			if muster.whole and not stand.missing.is_empty():
+			if stand.missing.size() >= muster.most_missing:
 				return stand
 	if not muster.of_camp(Camp.THIRD).is_empty():
 		place_flank(occ, muster, field, stand, ideal)
@@ -548,9 +559,36 @@ static func place_line(occ: RoomOccupants, muster: Muster, field: Field, stand: 
 		base = deepest + line_gap(occ, field)
 		if beside_player(field, camp) and field.shift == 0:
 			base = maxf(field.front, deepest + occ.spacing())
-	var slots: Slots = deck_slots(occ, field, camp, base) if field.deck != null \
-		else ranks_of(occ, field, camp, base, people.size(), half_width(occ, muster, first), first)
-	place_all(occ, muster, field, stand, camp, people, first, ideal, slots, base)
+	if field.deck != null:
+		place_all(occ, muster, field, stand, camp, people, first, ideal, deck_slots(occ, field, camp, base), base)
+		return
+	var half: float = half_width(occ, muster, first)
+	var small: Array[int] = people.filter(func(unit: int) -> bool: return not is_big(occ, unit))
+	if not small.is_empty():
+		place_all(occ, muster, field, stand, camp, small, first, ideal, ranks_of(occ, field, camp, base, small.size(), half, first), base)
+	if small.size() == people.size() or stand.missing.size() >= muster.most_missing:
+		return
+	var big: Array[int] = people.filter(func(unit: int) -> bool: return is_big(occ, unit))
+	var slots: Slots = ranks_of(occ, field, camp, base, people.size(), half, first)
+	add_wide_ranks(occ, field, stand, slots, camp, base, big, half, first)
+	place_all(occ, muster, field, stand, camp, big, first, ideal, slots, base)
+
+static func is_big(occ: RoomOccupants, unit: int) -> bool:
+	return occ.fight_rooms[unit] > occ.person_room() + 0.001
+
+static func add_wide_ranks(occ: RoomOccupants, field: Field, stand: Stand, slots: Slots, camp: Camp, base: float, big: Array[int], half: float,
+		first: bool) -> void:
+	var room: float = 0.0
+	for unit: int in big:
+		room = maxf(room, occ.fight_rooms[unit])
+	var deepest: Dictionary[Camp, float] = stand.deepest if first else stand.deepest_back
+	var from: float = deepest[camp] + (room + occ.person_room()) * 0.5 if deepest.has(camp) else base
+	var most: int = floori(half / room + 0.001)
+	for rank: int in range(big.size()):
+		var depth: float = from + float(rank) * room
+		for index: int in range(-most, most + 1):
+			var x: float = float(index) * room
+			add_slot(occ, field, slots, field.at(x, field.line(camp, depth)), x, depth, camp == Camp.OURS and field.by_player)
 
 static func beside_player(field: Field, camp: Camp) -> bool:
 	return camp == Camp.OURS and field.by_player and not field.player_first and field.deck == null
@@ -559,7 +597,7 @@ static func small_first(occ: RoomOccupants, people: Array[int]) -> Array[int]:
 	var small: Array[int] = []
 	var big: Array[int] = []
 	for unit: int in people:
-		if occ.fight_rooms[unit] > occ.person_room() + 0.001:
+		if is_big(occ, unit):
 			big.append(unit)
 		else:
 			small.append(unit)
@@ -594,7 +632,7 @@ static func place_all(occ: RoomOccupants, muster: Muster, field: Field, stand: S
 		var index: int = slots.best(room, foe_room, want, weight, footing(occ, field, camp, unit))
 		if index < 0:
 			stand.missing.append(unit)
-			if muster.whole:
+			if stand.missing.size() >= muster.most_missing:
 				return
 			continue
 		var point: Vector3 = slots.points[index]
@@ -688,6 +726,9 @@ static func free_at(occ: RoomOccupants, stand: Stand, unit: int, camp: Camp, at:
 			return false
 	return true
 
+static func slots_of(occ: RoomOccupants) -> Slots:
+	return Slots.new(occ.person_room(), air_of(occ), WELL_APART * occ.unit())
+
 static func air_of(occ: RoomOccupants) -> float:
 	return occ.person_room() - BODY_APART * occ.unit()
 
@@ -695,7 +736,7 @@ static func foe_apart(occ: RoomOccupants, apart: float) -> float:
 	return minf(apart, maxf(FOE_ROOM * occ.spacing(), apart - air_of(occ)))
 
 static func deck_slots(occ: RoomOccupants, field: Field, camp: Camp, base: float) -> Slots:
-	var slots := Slots.new(occ.person_room(), air_of(occ))
+	var slots := slots_of(occ)
 	for spot: Vector3 in field.deck.spots:
 		var depth: float = field.depth(camp, field.along(spot))
 		if depth >= base - 0.001:
@@ -706,7 +747,7 @@ static func file_cost(field: Field, spot: Vector3) -> float:
 	return HALF_FILE_COST if not field.dense and field.deck.between_files(spot) else 0.0
 
 static func ranks_of(occ: RoomOccupants, field: Field, camp: Camp, base: float, count: int, half: float, first: bool) -> Slots:
-	var slots := Slots.new(occ.person_room(), air_of(occ))
+	var slots := slots_of(occ)
 	var file: float = FILE_PITCH * occ.spacing()
 	var in_view: int = 0
 	var staggered: int = 0 if first or (camp == Camp.OURS and field.by_player and not field.player_first) else 1
@@ -779,13 +820,13 @@ static func gather(occ: RoomOccupants, muster: Muster, field: Field, stand: Stan
 		var index: int = slots.best(room, FOE_ROOM * occ.spacing(), 0.0, 0.0, footing(occ, field, Camp.THIRD, unit))
 		if index < 0:
 			stand.missing.append(unit)
-			if muster.whole:
+			if stand.missing.size() >= muster.most_missing:
 				return
 			continue
 		stand_at(occ, stand, slots, unit, Camp.THIRD, slots.points[index], muster.line.stands_first(unit), 0.0)
 
 static func free_floor(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand) -> Slots:
-	var slots := Slots.new(occ.person_room(), air_of(occ))
+	var slots := slots_of(occ)
 	for place: Vector3 in (field.deck.spots if field.deck != null else occ.legal_places()):
 		slots.add(place, field.across(place), field.along(place), 0.0)
 	fold_all(occ, muster, stand, Camp.THIRD, slots)
@@ -834,7 +875,7 @@ static func together(occ: RoomOccupants, stand: Stand) -> bool:
 	return true
 
 static func flank_slots(occ: RoomOccupants, field: Field, stand: Stand, way: float, count: int, base: float) -> Slots:
-	var slots := Slots.new(occ.person_room(), air_of(occ))
+	var slots := slots_of(occ)
 	var edge: float = 0.0
 	if field.deck != null:
 		edge = field.front + field.gap

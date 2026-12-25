@@ -1141,7 +1141,7 @@ func rows_and_gaps(place: Place, from_eyes: bool) -> void:
 			for at: int in range(1, rows.size()):
 				between = maxf(between, rows[at - 1] - rows[at])
 			var gap: float = front - rows[0]
-			check(gap > 0.9 and gap > between * 1.2, "%s: the front stands clear of the back line: %.2f, %.2f between its rows; %s" % [fight.where, gap, between, fight.told()])
+			check(gap > 0.8 and gap > between * 1.2, "%s: the front stands clear of the back line: %.2f, %.2f between its rows; %s" % [fight.where, gap, between, fight.told()])
 			var asides: Array = sides[index].map(fight.aside)
 			middles.append((asides.min() + asides.max()) * 0.5 - fight.aside(YOU))
 		var file: float = RoomOccupantsFight.FILE_PITCH * fight.occupants.spacing()

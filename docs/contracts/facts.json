@@ -17968,6 +17968,23 @@
    "state": "open"
   },
   {
+   "id": "figure.width",
+   "sees": "how much floor a figure's body takes in a fight's lines: a person's width, half the height of one taller than TALL_HEIGHT (a troll), half the length of a long beast (a bear), as the body is drawn; a mount with a rider keeps MOUNT_ROOM",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/entity_view.gd:body_width",
+   "record": "",
+   "readers": [
+    "src/runtime/world/room_occupants_fight.gd:room_of"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/crowd_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd big_bodies() (trolls among people, in a room and on a bridge: any two stand apart by their widths)",
+   "ticket": "FEAT.756",
+   "state": "open"
+  },
+  {
    "id": "fight.side",
    "sees": "which side of a fight a person stands on: the player's company is ours; working outwards along the blows, whoever fights the company or is fought by it stands opposite and whoever fights one of those with us, whatever the database says of him (an ungrouped ally's charmed troll fighting an orc stands on our half); where the company is not in it, the known sides (FriendRules.whose) stand and of two of one known side the lower id keeps his and the other stands on the flank; somebody of no known side stands opposite whom he fights, and sides given without facts are worked out anew when the company joins in; one who trades blows with both sides on a flank; the same room asked again gives the same answer, whatever the order of the list",
    "stage": "game runtime",
@@ -17981,7 +17998,7 @@
    "guards": [
     "tests/crowd_smoke.gd"
    ],
-   "drawn_check": "tests/crowd_smoke.gd battle_lines() (13 against 13 in a room and on a deck 2.0 wide, both views: nobody in the other side's half but for the front rows; a third side beside or beyond both, never between)",
+   "drawn_check": "tests/crowd_smoke.gd battle_lines() (13 against 13 in a room and on a deck 2.0 wide, both views: nobody in the other side's half but for the front rows; a third side beside or beyond both, never between), shapes() (on a bridge 7 by 8 with the player in the middle too: nobody shrinks, the front clear of the back line by more than between rows, both sides on the player's axis, an unhit player's back line at both sides of him and behind him, a third side together)",
    "ticket": "FEAT.756",
    "state": "open"
   },

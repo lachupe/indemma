@@ -67,6 +67,8 @@ func stage_room(link: OfflineLink, id: String, out: String) -> void:
 				link.feed([[Protocol.ROOM_CHARS_UPDATE, {"id": THEIRS_FROM + index, "fighting": OURS_FROM + 1}]])
 		await rested()
 		tell(id, stage)
+		if stage == "lines":
+			floor_told(id)
 		if drawing:
 			await pictures("%s/%s-%s" % [out, id, stage])
 
@@ -113,6 +115,15 @@ func tell(id: String, stage: String) -> void:
 		rows.append("%d %s" % [figure, told(occupants, figure, occupants.stand_point(figure, occupants.mob_of(figure)))])
 	print("BATTLE %s %s size %.2f spacing %.2f gap %.2f floor %d: %s" % [id, stage, occupants.crowd_scale, occupants.crowd_pitch,
 		RoomOccupantsFight.line_gap(occupants, occupants.field), occupants.legal_places().size(), "; ".join(rows)])
+
+func floor_told(id: String) -> void:
+	var occupants: RoomOccupants = app.occupants
+	for ahead: int in range(9, -9, -1):
+		var row: String = ""
+		for aside: int in range(-8, 9):
+			var at: Vector3 = occupants.field.at(float(aside), float(ahead))
+			row += "#" if not occupants.legal(at) else ("." if RoomOccupantsFloor.in_sight(occupants, at) else "o")
+		print("FLOOR %s %3d %s" % [id, ahead, row])
 
 func told(occupants: RoomOccupants, figure: int, at: Vector3) -> String:
 	var axis: Vector3 = occupants.field.axis
