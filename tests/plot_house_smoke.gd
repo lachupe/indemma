@@ -27,10 +27,10 @@ func run() -> void:
 		if row.size() < 2:
 			row.append({"crown": elven[room], "shift": Vector3(Grid.SIZE * row.size(), 0.0, 0.0)})
 	await laid_in_steps(HouseDraft.new("two elven roofs in a row", row, true))
-	for folder: String in HouseKitCrown.PLAN_FOLDERS:
-		for file: String in DirAccess.get_files_at(folder):
+	for plans: String in HouseKitCrown.PLAN_FOLDERS:
+		for file: String in DirAccess.get_files_at(plans):
 			if file.get_extension() == "json":
-				await laid_in_steps(HouseDraft.new(file, HouseKitCrown.plan_walls(TypedRead.dict_of(JsonFile.fixed(folder + file))), false))
+				await laid_in_steps(HouseDraft.new(file, HouseKitCrown.plan_walls(TypedRead.dict_of(JsonFile.fixed(plans + file))), false))
 	print("the longest main-thread step of one house: %.1f ms, %s; the longest house built at once: %.1f ms" % [longest / 1000.0, slowest, at_once / 1000.0])
 	if longest > FrameBudget.SLICE_CAP_USEC:
 		push_warning("one step of the house %s held the main thread %.1f ms, longer than a frame's slice" % [slowest, longest / 1000.0])
