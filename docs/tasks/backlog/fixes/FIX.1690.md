@@ -12,36 +12,27 @@ verification: {}
 # FIX.1690 — Old Orc Caves torture chamber 15290: the cover of the hidden door named rack is a bright bookcase; it should be a torture rack or rock and not draw the eye
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found in the orc caves study (FEAT.776), pictures of 2026-12-25 on main 525c8f09f3; not a user request.
+Seen: in room 15290 the north side's hidden door "rack" is covered by a bright bookcase, the clearest thing in a dark room.
+Outcome: the cover fits a torture chamber and does not draw the eye: a torture rack ("different devices of the precise purpose of which you are unsure") or plain rock. The hidden door stays hidden and is never named or lit up.
+Depends on: nothing. Related: FEAT.776.
+Constraints: hidden doors stay hidden; orc caves are cave rock with orc parts as dressing (ADR 0095).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- From inside 15290 looking north no bookcase shows; the cover is a torture device or rock, no brighter than the wall beside it.
+- A found door still opens as before.
+- Check whether other hidden doors named "rack" get the same bookcase, and settle them by their room's words.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Not chosen yet. A look at 15290 north, before and after, is required.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Picture before: arch `storage/topics/orc-caves/today/ooc-torture.png`.
+- Guess, not checked: the cover is chosen from the door's name, where "rack" was read as a shelf.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25
