@@ -59,3 +59,7 @@ Blockers / unverified: the 42-point count is from synthetic cuts; real maps' rat
 ## Note 2026-12-24
 
 Branch fix/1439-refix-1224 @ e2bfc04ef3, pushed, not handed over. Changed: ground_height.gd takes the quads in the shader's order (cell, -x, -y, -xy), uses its 1e-4 slack and its reach of 1.4144 steps, reads a ring0_step that WorldTerrain.ring0_cut_frame copies from the land material, and frozen() keeps ring0_tiled and ring0_step; the Python stand-in of GroundChoice (bake/layout_py/map_layout.py) has the new field. Unrun: everything (no Godot, tests, imports, gate, bake or screenshots), so wake steps were not computed either (bake/layout_py changed; ground_height.gd may reach Godot bake steps). Not done: the zero-tolerance parity test and the mirror row in facts.json the constraints ask for. Still differs: the GDScript computes in doubles (GPU float32), land_at_point floors without the shader's 1e-4 slack, and the CPU copy does not follow near_cuts_on / split_on. Live check at 5939 on land_mesh 1 open.
+
+## Note 2026-12-25
+
+Review 2026-12-25 of e2bfc04ef3, left out of the bake: HOLD. The parity test and the facts.json mirror row the acceptance asks for do not exist. It bakes nothing, so it can land by itself.
