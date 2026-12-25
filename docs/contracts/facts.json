@@ -17969,13 +17969,13 @@
   },
   {
    "id": "fight.side",
-   "sees": "which side of a fight a person stands on: the player's company and whoever is the player's side's (FriendRules.whose) on the player's half, its enemies opposite, somebody of no known side opposite whom they fight, one who trades blows with both sides on a flank; kept until the fight is over",
+   "sees": "which side of a fight a person stands on: the player's company is ours; working outwards along the blows, whoever fights the company or is fought by it stands opposite and whoever fights one of those with us, whatever the database says of him (an ungrouped ally's charmed troll fighting an orc stands on our half); where the company is not in it, the known sides (FriendRules.whose) stand and of two of one known side the lower id keeps his and the other stands on the flank; somebody of no known side stands opposite whom he fights, and sides given without facts are worked out anew when the company joins in; one who trades blows with both sides on a flank; the same room asked again gives the same answer, whatever the order of the list",
    "stage": "game runtime",
    "owner": "src/runtime/session/friend_rules.gd:whose",
    "record": "RoomOccupantsLine.camps, for the length of the fight",
    "readers": [
-    "src/runtime/app/session_controller.gd",
-    "src/runtime/world/room_occupants_line.gd:take_sides"
+    "src/runtime/world/combat_director.gd:whose_side",
+    "src/runtime/world/room_occupants_line.gd:known"
    ],
    "mirrors": [],
    "guards": [
@@ -17987,7 +17987,7 @@
   },
   {
    "id": "fight.line",
-   "sees": "who stands in his side's front line and who behind: in front whoever somebody's `fighting` names or a blow is aimed at, and 10 s after the last of either, the player by the same rule; behind everybody else, whatever his class and whatever he does; a rescued one goes behind at once and the rescuer to the front; a side where nobody is hit sends one forward (the user, 2026-12-24: \"This is not class dependent. Everyone may be in the backline.\")",
+   "sees": "who stands in his side's front line and who behind: in front whoever somebody's `fighting` names or a blow is aimed at, and 10 s after the last of either, the player by the same rule; behind everybody else, whatever his class and whatever he does; a rescued one goes behind at once and the rescuer to the front; a side where nobody is hit sends one forward, and when nobody of it is hit any more the last one who stood in front stays its one man forward while he is there and not rescued (the user, 2026-12-24: \"This is not class dependent. Everyone may be in the backline.\"); the one exception is a short deck, where a hit player with no floor behind him for his side has his line before him (118738); a bash or a backstab on somebody counts as a blow on him, a bash that misses as a miss does",
    "stage": "game runtime",
    "owner": "src/runtime/world/room_occupants_line.gd:stands_first",
    "record": "",

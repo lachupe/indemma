@@ -247,13 +247,18 @@ A place once given is kept while its holder stays; whoever moves walks.
 **The battle line** (FEAT.756, facts `fight.side` and `fight.line`). A fight is laid as lines. `RoomOccupantsLine` decides
 two things about everybody in it, and `RoomOccupantsFight.fight_places()` only finds the places:
 
-- **Side** (`camp_of()`): the player's company and whoever `FriendRules.whose()` says is ours stand on our half, its
-  enemies on the other. Somebody of no known side stands opposite whom he fights; one who trades blows with both sides
-  is the third side, on a flank. People of a known side who take no part stand in their side's back line; people of no
-  side who take no part keep the crowd's places, off the lines. A side once taken is kept until the fight is over.
+- **Side** (`camp_of()`): the player's company is ours. Working outwards along the blows (`settle()`), whoever fights
+  the company or is fought by it stands opposite and whoever fights one of those stands with us, whatever
+  `FriendRules.whose()` says of him, so an ungrouped ally's charmed troll fighting an orc stands on our half; the known
+  sides decide only where the company is not in the fight, where of two of one known side the lower id keeps his and the
+  other stands on the flank. Somebody of no known side stands opposite whom he fights; one who trades blows with both
+  sides is the third side, on a flank. Sides given without facts are worked out anew when the company joins in. Nothing
+  depends on the order of the list. People of a known side who take no part stand in their side's back line; people of
+  no side who take no part keep the crowd's places, off the lines.
 - **Line** (`stands_first()`): in front whoever is being hit: somebody's `fighting` names him or a blow is aimed at him,
   and for `HOLD_MSEC` (10 s) after the last of either. Everybody else stands behind, whatever his class and whatever he
-  does to others. A side where nobody is hit still sends one man forward (`leads`), so that a fight is within reach.
+  does to others. A side where nobody is hit still sends one man forward (`leads`), so that a fight is within reach;
+  the last one who stood in front stays that man while he is there and not rescued.
 - **A rescue** (`rescued()`) puts the rescued one behind at once and the rescuer in front. With only one of the two
   known, that one moves. Whom the rescued one's attackers were still named as fighting does not count until MUME says
   something new of them. Without the text, `fighting` alone brings the rescuer forward and the rescued one falls back
