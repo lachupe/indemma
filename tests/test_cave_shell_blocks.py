@@ -45,6 +45,7 @@ def storey():
     """A place whose storey 0 holds every kind of shape the field reads."""
     shell = [room(1, 10, 10, shape="circle"), room(2, 11, 10), room(3, 11, 11), room(4, 10, 11), room(5, 12, 10, "rough", False, rock="basalt"),
              room(6, 12, 11, "finished", False), room(9, 9, 11, "rough", False), room(10, 10, 12, hall="h", reach={"n": 24.0, "w": 24.0})]
+    shell[0].art_sides = ("west",)
     p = R.Place("test", {r.id: r for r in shell})
     joined = (("1", "2"), ("2", "3"), ("3", "4"), ("4", "1"), ("2", "5"))
     p.links += [(a, b, "open", R.walking_path(p.rooms[a], p.rooms[b])) for a, b in joined]
@@ -97,7 +98,7 @@ class Blocks(unittest.TestCase):
 
     def test_the_storey_holds_every_kind_of_shape(self):
         f, patch = StoreyField(self.p, 0), patch_of(self.p)
-        for kind in ("links", "stubs", "ribs", "blocks", "kept_seats", "collars", "kept_collars", "passages", "necks", "prepared", "built", "open", "void_ledges",
+        for kind in ("links", "stubs", "ribs", "blocks", "kept_seats", "collars", "kept_collars", "passages", "necks", "prepared", "framed_overhead", "built", "open", "void_ledges",
                      "mouths", "openings", "way_ends", "reaching"):
             self.assertTrue(getattr(f, kind), kind)
         self.assertTrue(any(windows for _side, windows, _half in f.necks))
@@ -137,7 +138,8 @@ class Blocks(unittest.TestCase):
         def read():
             f = StoreyField(self.p, 0)
             f.prepared = []
-            return f, f.blended(X, Y, "soft"), mesh.blended(f, X, Y)[0]
+            with mock.patch.object(field, "frame_hold", side_effect=np.zeros_like):
+                return f, f.blended(X, Y, "soft"), mesh.blended(f, X, Y)[0]
 
         f, soft, floor = read()
         sums = np.zeros((4,) + X.shape)

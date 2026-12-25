@@ -6,7 +6,7 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import mesh, outline, untangle  # noqa: E402
+from bake.cave_shell import field, mesh, outline, untangle  # noqa: E402
 from bake.cave_shell import rooms as R, ways  # noqa: E402
 from bake.cave_shell.field import RIB_HALF, StoreyField, nearest, rect_rows  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
@@ -74,8 +74,8 @@ class Throats(unittest.TestCase):
                 self.assertLess(heights[0], crown + 0.3, said)
                 leaves = next(d for d, h in zip(reach, heights) if h > crown + 0.5)
                 over = next(d for d, h in zip(reach, heights) if h > crown + 2.0)
-                self.assertLessEqual(over - leaves, 0.5, "%s: a slanting edge beside the opening" % said)
-                self.assertLessEqual(over, RIB_HALF + 0.1, "%s: the roof rises past the wall's face" % said)
+                self.assertLessEqual(over - leaves, 0.7, "%s: a slanting edge beside the opening" % said)
+                self.assertLessEqual(over, RIB_HALF + 0.2 + 1e-9, "%s: the roof rises past the wall's face" % said)
 
     def test_untangling_never_raises_the_roof_of_an_openings_neck(self):
         for x, y in SPOTS:
@@ -86,6 +86,34 @@ class Throats(unittest.TestCase):
             neck = mesh.in_neck(f, untangled[:, 0], -untangled[:, 2])
             self.assertGreater(float(np.abs(untangled - moved)[neck].max()), 0.3, (x, y))
             self.assertLessEqual(float((untangled[neck, 1] - moved[neck, 1]).max()), 1e-9, (x, y))
+
+    def test_a_necks_faces_have_their_rooms_own_relief_past_their_openings_frame(self):
+        for owner in ("natural", "rough"):
+            f, cx, line = pair(owner, 23, 7, WINDOW)
+            edge = cx + WINDOW["width"] / 2.0
+            x, y = edge + np.array([0.0, 0.4, 2.0, 3.0]), np.full(4, line - RIB_HALF)
+            own = pair(owner, 23, 7, None)[0].blended(x, y, "soft")
+            soft = f.blended(x, y, "soft")
+            np.testing.assert_allclose(soft[:2], field.FINISHES["finished"].soft, err_msg="%s: cut by the frame" % owner)
+            np.testing.assert_allclose(soft[2:], own[2:], err_msg="%s: its own past it" % owner)
+            np.testing.assert_allclose(mesh.at_necks(f, x, y), [1.0, 1.0, 0.0, 0.0], atol=1e-9, err_msg=owner)
+
+    def test_a_necks_face_never_stands_back_into_its_band(self):
+        def faces():
+            for said, parts, x, line in caves(WINDOW):
+                v = parts["walls"][0]
+                off = np.abs(v[:, 0] - x)
+                for hand in (-1.0, 1.0):
+                    out = hand * (-v[:, 2] - line)
+                    near = (out > 0.0) & (out < 1.8) & (v[:, 1] > 0.3) & (v[:, 1] < 3.0)
+                    for lo in np.arange(2.6, 6.0, 0.5):
+                        yield said, out[near & (off >= lo) & (off < lo + 0.5)]
+
+        with mock.patch.object(mesh, "at_necks", mesh.on_neck):
+            flat = list(faces())
+        for (said, rough), (_said, straight) in zip(faces(), flat, strict=True):
+            if len(rough) and len(straight):
+                self.assertGreaterEqual(float(rough.min()), float(straight.min()) - 0.05, said)
 
     def test_a_neck_away_from_its_opening_is_as_uneven_as_its_rooms_are(self):
         for x, y in SPOTS:

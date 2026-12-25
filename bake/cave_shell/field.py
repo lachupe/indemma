@@ -106,6 +106,7 @@ MOUTH_REACH = MASSIF_GROW + EDGE_OUT
 OPEN_CORNER = 2.0
 PREPARED_REACH = 2.4            # units round the middle of a side bearing wall art over which the rock is dressed flat (a prepared face)
 PREPARED_SPAN = 0.7             # the share of the side it runs along
+FRAME_NEAR, FRAME_FADE = 0.5, 1.5
 VAST_KEEP = 2.5                 # units of rock a vast hollow keeps round a room not of its place
 VAST_MELT = 4.0
 VAST_WANDER, VAST_FINE = 7.0, 2.2  # units of the far outline's large and small bays
@@ -565,6 +566,12 @@ def framed_stretches(side, windows):
     return [(max(w[0] - FRAME_PAST, x0), y0, min(w[2] + FRAME_PAST, x1), y1) for w in windows]
 
 
+def frame_hold(off):
+    """How much of a framed opening's frame holds at `off` from its window: 1 within FRAME_NEAR, where the rock is cut straight for the
+    frame to sit in, falling to 0 FRAME_FADE farther, where the rock is the room's own."""
+    return np.clip(1.0 - (off - FRAME_NEAR) / FRAME_FADE, 0.0, 1.0)
+
+
 CROWN_LEAST = 2.6
 CROWN_SLOPE = 10.0
 LINTEL_IN = 0.5
@@ -792,6 +799,7 @@ class Shapes:
         self.inner = columns([(*r.centre, r.half[0] * 0.6, r.half[1] * 0.6) for r in members], 4)
         self.columnar = any(FINISHES[r.form].column for r in members)
         self.lines, self.prepared, self.guarded = segments(f.lines), segments(f.prepared), segments(f.guarded())
+        self.framed_overhead = segments(f.framed_overhead)
         links = [(path, *link_radius(rooms[a], rooms[b])) for a, b, _way, path in f.links]
         self.links = Hollows([(path, radius, square, None) for path, radius, _melt, square in links])
         self.link_melts = [melt for _path, _radius, melt, _square in links]
@@ -869,7 +877,7 @@ class StoreyField:
         self.necks = necks(place, storey)
         self.crowns = crowns(place, storey)
         self.prepared = [prepared_side(r, side) for r in self.members if r.owner == "natural" for side in r.art_sides]
-        self.prepared += [stretch for side, windows, _half in self.necks for stretch in framed_stretches(side, windows)]
+        self.framed_overhead = [stretch for side, windows, _half in self.necks for stretch in framed_stretches(side, windows)]
         self.secret_lines = [line for k, d, _, _ in place.secrets if k in ids for line in stub_lines(place.rooms[k], d)]
         self.cuts = [(place.rooms[k], d, "secret", o) for k, d, o in cut[0]] if cut is not None else []
         self.cut_box, self.cut_far = (cut[1], cut[2]) if cut is not None else (None, None)
@@ -927,18 +935,22 @@ class StoreyField:
         """A Finish field `name` at plan points: the nearest rooms' finishes, blended over a few units."""
         return self.blends(px, py, (name,))[0]
 
-    def blends(self, px, py, names):
-        """blended() of each of `names`, a row each."""
-        return in_blocks(lambda x, y: self.finishes(x, y, names), px, py)
+    def blends(self, px, py, names, overhead=False):
+        """blended() of each of `names`, a row each; `overhead` for the floor and the ceiling."""
+        return in_blocks(lambda x, y: self.finishes(x, y, names, overhead), px, py)
 
-    def finishes(self, x, y, names):
+    def finishes(self, x, y, names, overhead=False):
         """blends() of a block of points."""
         weights = 1.0 / (self.apart(x, y) ** 4 + 1.0)
         total = running(weights)
         out = [running(weights * self.kept(("finish", name), lambda name=name: columns([getattr(FINISHES[r.form], name) for r in self.members], 1)[0])) / total
                for name in names]
-        if self.prepared:
-            share = np.exp(-(nearest(segment_rows, self.shapes.prepared, x, y) / PREPARED_REACH) ** 2)
+        boxes = [] if overhead else [box for _side, windows, _half in self.necks for box in windows]
+        stretches = [self.shapes.prepared] if self.prepared else []
+        stretches += [self.shapes.framed_overhead] if overhead and self.framed_overhead else []
+        if stretches or boxes:
+            shares = [np.exp(-(nearest(segment_rows, rows, x, y) / PREPARED_REACH) ** 2) for rows in stretches]
+            share = np.maximum.reduce(shares + [frame_hold(outline_rect(x, y, *box)) for box in boxes] + [np.zeros(np.shape(x))])
             out = [value * (1.0 - share) + share * getattr(FINISHES["finished"], name) for value, name in zip(out, names, strict=True)]
         return np.stack(out)
 

@@ -336,7 +336,7 @@ def floor_field(f, X, Y, CF, seed):
     if lines:
         level = level * np.clip(f.near_lines(X, Y, lines) / OPEN_LEVEL, 0.0, 1.0)
     free = free * level
-    soft = f.blended(X, Y, "soft")
+    soft = f.blends(X, Y, ("soft",), overhead=True)[0]
     roll = (value_noise(X / 3.7 + seed, Y / 3.7) * 0.34 + value_noise(X / 11.0, Y / 11.0 + seed) * 0.5
             + value_noise(X / 1.7 - seed, Y / 1.7 + 3.3) * FLOOR_GRAIN) * soft
     foot = np.clip(1.0 - np.maximum(-CF, 0.0) / FOOT_WIDTH, 0.0, 1.0) ** 2 * (FOOT_RISE * soft + 0.08)
@@ -485,7 +485,7 @@ def seed_of(f):
 def roof_field(f, X, Y, F, base, seed):
     """The cave's rough ceiling over `base`: it rises away from the walls, as much as the rooms' forms let it (Finish.rise), lumpy by their
     Finish.lump, broken up into fallen-out slabs by their Finish.slab (a collapsed hollow's). What hangs from it reads this same height."""
-    soft, rise, lump, slab = f.blends(X, Y, ("soft", "rise", "lump", "slab"))
+    soft, rise, lump, slab = f.blends(X, Y, ("soft", "rise", "lump", "slab"), overhead=True)
     away = np.clip(-F, 0, 6)
     roof = base + soft * (away * 0.22 * rise + lump * ((value_noise(X / 5.3 + seed, Y / 5.3) - 0.5) * 1.1
                                                       + (value_noise(X / 2.4, Y / 2.4 + 4.4) - 0.5) * 0.35)) \
@@ -720,19 +720,28 @@ def arch_push(px, py, h, fl, tall, half, seed):
     return np.minimum(crown + ragged, clear)
 
 
-FRAME_NEAR, FRAME_FADE = 0.4, 1.0
+def neck_faces(f, px, py):
+    """(1 on the faces of a neck's band (fields.necks()), falling to 0 END_NEAR out from them, a row a neck; how far each row's openings are)."""
+    swell = f.neck_swell(px, py) if len(getattr(f, "necks", [])) else 0.0
+    out = []
+    for side, windows, half in getattr(f, "necks", []):
+        on = np.clip(1.0 - (f.near_lines(px, py, [side]) - half - swell) / END_NEAR, 0.0, 1.0)
+        off = np.min([fields.outline_rect(px, py, *box) for box in windows], axis=0) if windows else np.full(np.shape(px), np.inf)
+        out.append((on, off))
+    return out
+
+
+def on_neck(f, px, py):
+    """1 on a face of a neck's band: there the rock's relief stands out from the band and never into it, so the band is never thinner than its
+    frame asks (RIB_HALF either side of its line at the least)."""
+    return np.maximum.reduce([on for on, _off in neck_faces(f, px, py)] + [np.zeros(np.shape(px))])
 
 
 def at_necks(f, px, py):
-    """1 round the openings of a neck's band (fields.necks()), falling to 0 at END_NEAR from the band and FRAME_FADE along it past FRAME_NEAR
-    from the opening: the wall there stands upright, never leaning over the window its frame fills; farther along it is rough rock as any
-    wall. Its rim stays, the band's top."""
-    out = np.zeros(np.shape(px))
-    for side, windows, half in getattr(f, "necks", []):
-        on = np.clip(1.0 - (f.near_lines(px, py, [side]) - half) / END_NEAR, 0.0, 1.0)
-        off = np.min([fields.outline_rect(px, py, *box) for box in windows], axis=0) if windows else np.full(np.shape(px), np.inf)
-        out = np.maximum(out, on * np.clip(1.0 - (off - FRAME_NEAR) / FRAME_FADE, 0.0, 1.0))
-    return out
+    """1 on a neck's faces by its openings (fields.frame_hold()): the wall there stands upright, never leaning over the window its frame
+    fills; past that it has its room's own relief. Its rim stays, the band's top."""
+    return np.maximum.reduce([on * fields.frame_hold(off) for on, off in neck_faces(f, px, py)]
+                             + [np.zeros(np.shape(px))])
 
 
 def lean_off_arrows(f, px, py):
@@ -1124,6 +1133,7 @@ def walls(f, loops, own, seed):
         tall = ce - fl
         rim_kept = (1.0 - by_void(f, px, py)) * (1.0 - at_way_ends(f, px, py))
         kept = rim_kept * (1.0 - at_necks(f, px, py)) * (1.0 - upright_by_opening(f, px, py))
+        face = on_neck(f, px, py)
         gap = open_at(f, px, py)
         arch = at_openings(f, px, py, nx, ny) * rim_kept * (1.0 - upright_by_opening(f, px, py))
         clear = np.minimum(lean_off_arrows(f, px, py), lean_off_collars(f, px, py))
@@ -1136,6 +1146,7 @@ def walls(f, loops, own, seed):
             bump = (value_noise(px / 2.9 + h * 0.21 + seed, py / 2.9 - h * 0.17) - 0.5) * 1.6 \
                 + (value_noise(px / 1.1 + 5.3, py / 1.1 + h * 0.6) - 0.5) * 0.5
             push = (lean + rough * (bump + shelf(px, py, h) * SHELF_DEPTH) * (0.4 + 0.6 * np.sin(np.pi * t)) - notch * water_lines(h - fl)) * kept
+            push = push + face * (np.abs(push) - push)
             up = np.clip((t - TUNNEL_SPRING) / (1.0 - TUNNEL_SPRING), 0.0, 1.0)
             push = drawn_in(push, half * TUNNEL_CURVE * (1.0 - np.sqrt(1.0 - up * up)), tunnel * kept)
             push = drawn_in(push, arch_push(px, py, h, fl, tall, room / LEAN_SHARE, seed), arch)
