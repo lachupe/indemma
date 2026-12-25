@@ -43,3 +43,7 @@ Implemented: nothing yet
 Validation: none
 Next action: the board session "Bake worker" builds it
 Blockers / unverified: none
+
+## Note 2026-12-26
+
+Branch perf/bake-204-1225 @ 59ce9c57cf8ced110b4a1fb7577cf59fff6cc01a (base 7f443584cd; 0 woken bake steps). Mapping tables (187/187 checks kept, 0 deleted) & 25/25 planted-fault proofs verified RED & restored: <storage>/bake-review-1221/bake-204-part1.md (85 checks, 12 faults) and bake-204-part2.md (102 checks, 13 faults). Single nice arch timings (before -> after): test_family_parts 155.10 -> 18.04s, test_floor_tiles 78.18 -> 10.17s, test_readings_shipped_plain_run 81.69 -> 20.16s, test_map_rekey 1.25 -> 0.43s, test_task_index 74.86 -> 1.93s, test_house_framing 49.61 -> 5.92s, test_bree_crowns 83.90 -> 2.45s, test_bake_manifest 45.90 -> 8.97s. Total all 8: 570.49s (ticket baseline 534s) -> 68.07s (8.4x, target <= 134s).
