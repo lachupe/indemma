@@ -45,3 +45,7 @@ Implemented: nothing yet
 Validation: none
 Next action: the board session "Bake worker" builds it
 Blockers / unverified: none
+
+## Note 2026-12-25
+
+Branch perf/bake-203-1225 @ 9c1a341b9557c8354730d84458739ea323ebcdce (base 5369099a27). Per-check timing table & 8/8 planted-fault proofs: <storage>/bake-review-1221/bake-203-profile.md. 1-core nice -n 10 timings on arch (3 runs): 7y wall 61.71/58.76/110.73s (med 61.71s) -> 39.56/40.31/66.94s (med 40.31s, -34.7%; CPU 58.24 -> 38.17s, -34.5%); 8y wall 51.01/42.33/50.14s (med 50.14s) -> 42.79/28.59/22.73s (med 28.59s, -43.0%; CPU 41.92 -> 24.40s, -41.8%). Byte-for-byte parity: 7y stdout 19,532 B identical, 312/312 verify.sheet.window identical, 35/35 records+out identical; 8y stdout 2,412 B identical, 8/8 verify_pieces_verdict identical; 1 vs 4 worker determinism tested in test_verify_pieces; 4/12 worker full-map wall timings deferred while 0.4.0 runs.
