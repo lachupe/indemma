@@ -25,7 +25,7 @@ func _initialize() -> void:
 		if not FileAccess.file_exists(path):
 			failures.append("%s is not in the pack" % path)
 	for path: String in PATHS.slice(0, 2):
-		var array: Texture2DArray = load(path) as Texture2DArray if ResourceLoader.exists(path) else null
+		var array: Texture2DArray = KitLoad.loaded(path) as Texture2DArray
 		if array == null:
 			failures.append("%s does not load as a Texture2DArray" % path)
 			continue
@@ -44,8 +44,7 @@ func _bound() -> PackedStringArray:
 	var failures: PackedStringArray = []
 	var shader := Shader.new()
 	shader.code = SHADER
-	var material := ShaderMaterial.new()
-	material.shader = shader
+	var material: ShaderMaterial = MaterialLibrary.of_shader(shader, {}) as ShaderMaterial
 	var materials: Array[ShaderMaterial] = [material]
 	LandMaterials.bind(materials)
 	var sizes: Dictionary[StringName, int] = {&"land_tile": 64, &"land_mean": 64, &"spot_row": 75, &"way_row": 360, &"kerb_base": 2}
