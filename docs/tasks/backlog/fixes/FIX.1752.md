@@ -13,7 +13,7 @@ fast_check: "tests/window_place_popup_smoke.gd"
 deep_check: "No extra deep check beyond window_place_popup_smoke"
 track: "Testing track"
 implementers: ["Testing track", "fix-1752"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/1752-popup-autowrap-size"
 worktree: "mume3d-fix-1752"
 assignment: {"session": "fix-1752", "name": "fix-1752", "machine": "archalpha", "worktree": "mume3d-fix-1752", "branch": "fix/1752-popup-autowrap-size", "started": "2026-12-25T22:04:59Z"}
