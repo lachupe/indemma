@@ -61,10 +61,27 @@
  "family": "mob",
  "id": "mob:beechbone-the-ent",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Beechbone_Elder_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "beechbone",
+    "ent",
+    "treant",
+    "tree man"
+   ],
+   "picture": "inventory-1223/beechbone-elder-tripo",
+   "shows": "Beechbone the ent: broad beech-trunk man with beard and orange leaves",
+   "source": "tripo-studio/supermobs-1119/beechbone",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "beechbone the ent"

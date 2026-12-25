@@ -59,7 +59,7 @@ const POOLS: Dictionary = {
 	"stones": ["rock_small", "rock_small_a", "rock_flat", "cobble_a", "stones"],
 	"scree": ["scree", "rock_flat", "rock_small_flat", "slab", "rock_small_c", "cathead_a"],
 	"shingle": ["pebble_a", "pebble_b", "pebble_c", "pebble_d", "pebble_e", "pebble_h", "cobble_a"],
-	"reeds": ["reed"],
+	"reeds": [NatureKit.SHORT_REED],
 }
 
 ## A room's face side `side` (0..3) as the bake wrote it: {"family", "variant"}, or {} where the side is no face of the bake's.
@@ -163,7 +163,7 @@ static func dress(view: MapRoomView, surface: Node3D, side: int, plane: Vector3)
 			continue
 		RoomBorders.scratch(node)
 		var s: float = NatureKit.scale_for(name, float(piece["tall"]))
-		var reach: float = NatureKit.radius_of(name) * s
+		var reach: float = NatureMeshes.drawn_radius_of(name) * s
 		node.scale = Vector3.ONE * s
 		node.rotation = Vector3(0.0, float(piece["turn"]), 0.0)
 		var depth: float = piece["depth"]

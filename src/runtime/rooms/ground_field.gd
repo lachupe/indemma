@@ -15,8 +15,8 @@ extends RefCounted
 #   room      the room's id, "" on the land.
 # Where the water is painted is worked out from the same inputs the floor's shader paints from -- the uniforms of the
 # floor's own material (course, pool, map_origin, room_scale, cell_grounds, ...) -- by a copy of the shader's math
-# (water_margin(): terrain_body.gdshaderinc pool_margin(), course_reach's channel); tests/ground_field_smoke.gd holds
-# the copy to the shader's constants and formula.
+# (water_margin(): the pool_margin() and course_reach() of the water floors' old shader, now drawn offline into the floor
+# pictures' shore); tests/ground_field_smoke.gd holds the copy to its constants and formula.
 #
 # The copy is the river branch of the shader's fragment() whole (river_margin()): the bank along a side the land lies
 # across or a side kept straight (a quay, a wall), a quay's corner, the shore of a lake or a wide river off a course
@@ -36,10 +36,10 @@ const DECK: String = "deck"
 const UNDER_DECK: String = "under_deck"
 
 ## How far inside a river course's painted channel its water is waded rather than swum: the shader paints the open
-## water from a margin of -0.25 to 0.15 and its depth over 3.4 (terrain_body's `open`, `depth`).
+## water from a margin of -0.25 to 0.15 and its depth over 3.4 (the water sheet's `open`, `depth`).
 const WADE_REACH: float = 1.0
 
-# --- The shader's constants (terrain_body.gdshaderinc); the test reads them out of the shader's source. ---
+# --- The shore's constants (the water floors' old shader, drawn offline into the floor pictures). ---
 const POOL_RUN: float = 5.2
 const RIVER_NARROW: float = 3.5
 const RIVER_WIDE: float = 4.7
@@ -167,10 +167,8 @@ func stand_y(x: float, z: float, y_hint: float, otherwise: float, reach: float =
 	var y: float = float(found["ground_y"])
 	return otherwise if is_nan(y) else y
 
-## The kind of water (or none) at `at`, the floor's own units about its middle, in the room of `room`.
 func water_at(room: MapRoomView, at: Vector2) -> String:
 	var inputs: Dictionary = inputs_of(room)
-	# The room's own record of its pool where the material was given none (MapTerrain.build()).
 	if not inputs.has("pool") and room.has_meta("pool"):
 		inputs["pool"] = room.get_meta("pool")
 	var margin: float = water_margin(inputs, at)
@@ -179,14 +177,12 @@ func water_at(room: MapRoomView, at: Vector2) -> String:
 	var kind: String
 	var terrain: int = int(inputs.get("terrain_type", -1))
 	if Vector4(inputs.get("pool", Vector4.ZERO)) != Vector4.ZERO:
-		# A pool or a creek's short run, painted on the floor with no depth under it: waded (FIX.45).
 		kind = SHALLOW if margin > 0.0 else BANK
 	elif on_course(inputs) or (swum == "swim" and (terrain == 4 or terrain == 6)):
-		# A river's course, and a lake's or a wide river's water within its painted shore.
 		kind = BANK if margin <= 0.0 else SHALLOW if margin < WADE_REACH else OPEN
 	elif swum == "swim":
 		kind = OPEN
-	elif int(inputs.get("terrain_type", -1)) == 5 or (catalogue != null and catalogue.rooms.has(room.id) and BakedRooms.water_terrain(catalogue, room.id) == "SHALLOW"):
+	elif int(inputs.get("terrain_type", -1)) == 5 or (catalogue != null and catalogue.room_table.has(room.id) and BakedRooms.water_terrain(catalogue, room.id) == "SHALLOW"):
 		kind = SHALLOW
 	else:
 		kind = LAND
@@ -194,22 +190,16 @@ func water_at(room: MapRoomView, at: Vector2) -> String:
 		kind = UNDER_DECK
 	return kind
 
-## The shader's inputs for a room's floor: the uniforms of the floor's material (RoomFloor.lay()), {} where it
-## has none built.
-static func inputs_of(room: Node) -> Dictionary:
-	var floor_view: MeshInstance3D = room.get_node_or_null("Ground/TerrainSurface") as MeshInstance3D
-	if floor_view == null or not (floor_view.material_override is ShaderMaterial):
-		return {}
-	var material: ShaderMaterial = floor_view.material_override
+static func inputs_of(room: MapRoomView) -> Dictionary:
 	var result: Dictionary = {}
 	for name: String in ["terrain_type", "course", "pool", "map_origin", "room_scale", "cell_blend", "world_grid", "rect_count", "cell_grounds",
 			"water_edges", "land_sides", "land_spanned", "land_spans", "land_round", "quay_corners", "land_cells", "water_near", "grid_shift"]:
-		var value: Variant = material.get_shader_parameter(name)
+		var value: Variant = room.floor_inputs.get(name)
 		if value != null:
 			result[name] = value
 	return result
 
-## Whether the shader draws the room's water as a river's course (terrain_body's `on_course`).
+## Whether the shader draws the room's water as a river's course (the old water floor's `on_course`).
 static func on_course(inputs: Dictionary) -> bool:
 	var terrain: int = int(inputs.get("terrain_type", 0))
 	var river: bool = terrain == 4 or terrain == 6
@@ -224,7 +214,7 @@ static func paints_line(inputs: Dictionary) -> bool:
 	return Vector4(inputs.get("pool", Vector4.ZERO)) != Vector4.ZERO or terrain == 4 or terrain == 6
 
 ## How far inside the painted water of a pool or a river's course the point `q` (the floor's own units) lies, negative
-## outside it; 100 where the room paints neither (open water throughout, or none). terrain_body.gdshaderinc's
+## outside it; 100 where the room paints neither (open water throughout, or none). the old water floor shader's
 ## pool_margin() and the course's `reach` in fragment().
 static func water_margin(inputs: Dictionary, q: Vector2) -> float:
 	var origin: Vector2 = inputs.get("map_origin", Vector2.ZERO)
@@ -333,7 +323,7 @@ static func river_margin(inputs: Dictionary, q: Vector2, p: Vector2) -> float:
 		margin = minf(margin, water_shore(grounds, land_cells, q, Vector4.ZERO) - (0.15 + wobble * 1.35))
 	return margin
 
-# --- The copy of terrain_body.gdshaderinc ---------------------------------------------------------------------------
+# --- The copy of the old water floor shader ---------------------------------------------------------------------------
 
 ## The shader's noise(): cell_hash() (ValueHash.cell()) of the lattice's corners moved by (7919, 4099), smoothed.
 ## The move is made on the corners' whole numbers, as the shader does, not on the point: added to the point in 32-bit
@@ -711,12 +701,8 @@ func level_room(point: Vector3) -> MapRoomView:
 			best = view
 	return best
 
-## How far the drawn floor of a room whose floor is level stands off the view (a river's floor laid a step under it).
-## A bridge's room is walked on its deck, at the view's own height: the water its floor lays under the deck (MapTerrain
-## .build(), from BRIDGE_SHEET to 4.5 under it) is not what stands on it, and a crowd on a bridge whose sheet lay within
-## half a storey sank to the water.
 static func floor_offset(view: Node3D) -> float:
 	if view is MapRoomView and (view as MapRoomView).bridge:
 		return 0.0
-	var floor_view: Node3D = view.get_node_or_null("Ground/TerrainSurface") as Node3D
-	return floor_view.position.y if floor_view != null else 0.0
+	var held: MapRoomView = view as MapRoomView
+	return held.floor_transform.origin.y if held != null and held.floor_laid else 0.0

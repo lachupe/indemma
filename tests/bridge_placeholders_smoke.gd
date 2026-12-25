@@ -138,7 +138,7 @@ const MADE_UP_DECKS: Array[Array] = [
 	["a way west back into the room itself", {"west_room": "1"}, [2]],
 	["no known way west", {"west_room": ""}, [2]],
 	["a road that arches", {"arch": 2.0}, []],
-	["a stone model fitted as an arch", {"catalogued": {"model": "br1219_stone_arch", "kind": "stone_arch", "role": "span"}}, []],
+	["a stone model fitted as an arch", {"catalogued": {"model": "br1219_stone_arch", "kind": "stone_arch", "role": "span"}}, [0, 2]],
 	["a model with its own landings", {"catalogued": {"built_model": "mud_boardwalk"}}, []],
 	["a model of a level trunk", {"catalogued": {"model": "br1219_fallen_trunk"}}, [0, 2]],
 	["a landing stage", {"deck_facts": {"waterfront_deck": {"kind": "pier", "deck": "planks"}}}, []],
@@ -158,7 +158,7 @@ func armed_sides(given: Dictionary) -> Array:
 	if given.has("catalogued"):
 		var key: String = catalogued_key(given["catalogued"])
 		check(not key.is_empty(), "the bridge catalogue has a room with %s" % [given["catalogued"]])
-		map.rooms["1"]["server_id"] = RoomKey.server_id_of(key)
+		map.room_table.set_server("1", RoomKey.server_id_of(key))
 	if given.has("arch"):
 		var surface: WorldSurfaceScript = WorldSurfaceScript.new()
 		surface.room_fixed = {"1": {"arch": given["arch"]}}
@@ -179,7 +179,7 @@ func armed_sides(given: Dictionary) -> Array:
 	return armed
 
 func catalogued_key(wanted: Dictionary) -> String:
-	var catalogue: Dictionary = JsonFile.read(PropLooks.BRIDGE_CATALOGUE)
+	var catalogue: Dictionary = JsonFile.read(RoomFloor.BRIDGES)
 	var rooms: Dictionary = catalogue["rooms"]
 	for key: String in rooms:
 		if RoomKey.kind_of(key) == RoomKey.Kind.SERVER and wanted.keys().all(func(name: String) -> bool: return rooms[key].get(name) == wanted[name]):
@@ -350,7 +350,7 @@ func check_model_walks() -> void:
 
 ## The catalogue's kinds pick their stand-ins by the room's key; the looks that are builds of their own stay.
 func check_picks() -> void:
-	var catalogue: Variant = JSON.parse_string(FileAccess.get_file_as_string(PropLooks.BRIDGE_CATALOGUE))
+	var catalogue: Variant = JSON.parse_string(FileAccess.get_file_as_string(RoomFloor.BRIDGES))
 	check(catalogue is Dictionary, "the bridge catalogue reads")
 	if not catalogue is Dictionary:
 		return

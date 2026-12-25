@@ -47,8 +47,7 @@ review, verification and user decisions. Add checks in proportion to impact and 
 
 ## Agent efficiency
 
-Open **Machines and tickets → Agent efficiency** on the live board for the last 24 hours, or run
-`python3 tools/agent_efficiency.py --since=7d`. Add `--json` for ticket IDs, coverage and missing data.
+Run `python3 tools/agent_efficiency.py --since=7d`. Add `--json` for ticket IDs, coverage and missing data.
 The report reads the local Codex index and usage events on demand, including archived project sessions.
 It does not publish prompts or write to the board. The command uses the local origin/main ref without fetching.
 
@@ -78,7 +77,7 @@ AGENTS.md principles 3 and 4. Each skill's
 | An independent judgement: the indemma-verify-tickets verifier (every picture against the user's words), a review, an adviser | a fresh agent given the evidence, not your conclusion | Opus, high effort; Fable for a call that would stop a ticket, a disputed room, or a special-place prompt before money is spent |
 | Briefed, checkable work: a whole-backlog prioritize pass, a large apply-finds, a map-edit batch, fix-models, blender, tripo-bodies, rig-and-animate, import-meshy-kit, place-assets, curate-rooms (a place's models), new-map-intake, profiling (a measured before/after), a known-cause test fix, records, mechanical edits | a subsession in its own worktree; it may start quick Sonnet workers | Opus, medium effort |
 | Unknown-cause diagnosis, cross-system refactors, bake code | a subsession (code and hand-over; the coordinator bakes) | Opus, higher effort where it needs refinement |
-| research | a fresh adviser for the design or review half; the counts and reads in this session | A fresh available reviewer (ADR 0371), never Codex. Check `tools/status.py capacity`. |
+| research | a fresh adviser for the design or review half; the counts and reads in this session | A fresh available reviewer (ADR 0371), never Codex. |
 | picture-batches, create-models: prompts and the look of pictures (the user takes part) | this session; a Sonnet worker only for bulk mechanical steps; Codex renders the pictures | the session's / Sonnet |
 | Many reads by a model (readings, write-ups, gem studies) | the Batch API (`tools/claude_batch.py`), not agents; priced first | as the run's job.json |
 

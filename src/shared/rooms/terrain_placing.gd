@@ -345,11 +345,11 @@ static func clean_top(name: String) -> bool:
 	return WordLists.rx("terrain_dressing.CLEAN_TOP").search(name) != null
 
 static func words_rock_is_a_top(catalogue: MapCatalogue, id: String) -> bool:
-	if clean_top(str(catalogue.rooms.get(id, {}).get("name", ""))):
+	if clean_top(catalogue.room_table.name_of(id)):
 		return true
 	for direction: String in catalogue.exits_of(id):
-		for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
-			if clean_top(str(catalogue.rooms.get(target, {}).get("name", ""))):
+		for target: String in catalogue.room_table.leads(id, direction):
+			if clean_top(catalogue.room_table.name_of(target)):
 				return true
 	return false
 
@@ -385,7 +385,8 @@ static func thicket(groups: Dictionary[String, Array], site: DressingSite, rng: 
 		if absf(point.x) > 7.6 or absf(point.z) > 7.6 or KeptClear.in_wells(site.wells, point, 0.3):
 			continue
 		var kind: String = str(kinds[(first + i) % kinds.size()]) if dealt else str(kinds[mini(int(pow(rng.randf(), 1.7) * kinds.size()), kinds.size() - 1)])
-		var size: float = height * rng.randf_range(0.7, 1.3) * (1.0 - 0.4 * reach / maxf(spread, 0.01))
+		var drawn: float = 0.0 if lying else NatureKit.drawn_height(kind, site.light)
+		var size: float = (drawn if drawn > 0.0 else height) * rng.randf_range(0.7, 1.3) * (1.0 - 0.4 * reach / maxf(spread, 0.01))
 		if lying:
 			strew(groups, site, kind, point, size * 2.0, rng.randf_range(0.0, TAU))
 		else:
@@ -413,7 +414,7 @@ static func add(groups: Dictionary[String, Array], site: DressingSite, kind: Str
 	if not stands(site.area, site.roads, site.side, kind, point, size, footprint, site.light):
 		return false
 	if not groups.has(kind): groups[kind] = []
-	groups[kind].append(Transform3D(Basis(Vector3.UP, yaw).scaled(size), point))
+	groups[kind].append(Transform3D(Basis(Vector3.UP, yaw).scaled(size), NatureKit.rooted(kind, point, size.y, site.light)))
 	return true
 
 static func stands(area: ActiveArea, roads: Dictionary, side: SideDressing.Wood, kind: String, point: Vector3, size: Vector3,
@@ -441,10 +442,11 @@ static func reed_beds(groups: Dictionary[String, Array], site: DressingSite, rng
 			var point: Vector3 = middle + Vector3(cos(angle), 0.0, sin(angle)) * reach
 			if absf(point.x) > Grid.SIZE * 0.47 or absf(point.z) > Grid.SIZE * 0.47 or KeptClear.in_wells(site.wells, point, 0.2):
 				continue
-			var before: int = (groups.get("reed", []) as Array).size()
-			add(groups, site, "reed", point, Vector3.ONE * NatureKit.scale_for("reed", REED_BED_TALL * rng.randf_range(0.7, 1.3), site.light),
-				rng.randf_range(0, TAU), REED_STALK)
-			if (groups.get("reed", []) as Array).size() > before:
+			var tall: float = REED_BED_TALL * rng.randf_range(0.7, 1.3)
+			var reed: String = NatureKit.ordinary_reed(tall, site.light)
+			var before: int = (groups.get(reed, []) as Array).size()
+			add(groups, site, reed, point, Vector3.ONE * NatureKit.scale_for(reed, tall, site.light), rng.randf_range(0, TAU), REED_STALK)
+			if (groups.get(reed, []) as Array).size() > before:
 				laid += 1
 
 static func plant(groups: Dictionary[String, Array], site: DressingSite, piece: String, point: Vector3,

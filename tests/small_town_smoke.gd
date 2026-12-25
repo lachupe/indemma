@@ -39,6 +39,7 @@ func run() -> void:
 		entry_meets_gate(map, row)
 		await through_gem_stand(map, row)
 		await late_arrival(map, row)
+		quit_unfinished(map, row)
 	end_test(1 if failed else 0)
 
 func drawable_by_its_plans(map: MapCatalogue) -> void:
@@ -46,7 +47,7 @@ func drawable_by_its_plans(map: MapCatalogue) -> void:
 	var seen: Dictionary[String, bool] = {}
 	for plot: Variant in BakedEdges.plots_on(map):
 		var rooms := TypedRead.arr(TypedRead.dict_of(plot), "rooms")
-		if rooms.is_empty() or not map.layout.rooms.has(str(rooms[0])):
+		if rooms.is_empty() or not map.room_table.has(str(rooms[0])):
 			continue
 		var frame := str(map.layout.frame_of(str(rooms[0])))
 		if frame == str(MapLayout.WORLD) or seen.has(frame):
@@ -192,7 +193,7 @@ func upstairs(layout: MapLayout, space: StringName, crowns: Dictionary, room: St
 	var tall := RectIndex.room_transform(layout, room, space).origin.y
 	for anchor: String in crowns:
 		for below: String in TypedRead.arr(TypedRead.dict(crowns, anchor), "rooms"):
-			if below == room or not layout.rooms.has(below) or layout.frame_of(below) != layout.frame_of(room) or layout.cell_of(below) != layout.cell_of(room):
+			if below == room or not layout.room_table.has(below) or layout.frame_of(below) != layout.frame_of(room) or layout.cell_of(below) != layout.cell_of(room):
 				continue
 			if RectIndex.room_transform(layout, below, space).origin.y < tall:
 				return true
@@ -225,6 +226,16 @@ func late_arrival(map: MapCatalogue, row: Dictionary) -> void:
 	check(parts > 0, "%s stands in the room that waited" % name)
 	check(draws.all(func(draw: Callable) -> bool: return not draw.call(stayed)) and holder.get_child_count() == parts, "%s is drawn once however often it arrives" % name)
 	stayed.free()
+
+func quit_unfinished(map: MapCatalogue, row: Dictionary) -> void:
+	var asked := row.duplicate()
+	asked["id"] = TypedRead.text(row, "id") + " at quit"
+	var plan := SmallTown.plan_of(map, asked)
+	plan.start()
+	var task := plan.task
+	Workers.end_all()
+	check(Workers.was_waited(task), "a plan unfinished at the quit is collected by it")
+	plan.finish()
 
 func waiting_room(draws: Array[Callable]) -> MapRoomView:
 	var room := MapRoomView.new()

@@ -3,7 +3,7 @@
 "four road looks meet at one crossing"). Reads the map and the overlay layers only (no bake, no Godot): seconds.
 
 A street's look is what its floor is drawn in, as MaterialRule.street_floor() resolves it for a room of terrain CITY:
-the room's hand `streets`, else its words' `materials.floor` (readings_materials.json: earth, sand, gravel, cobbles, broken; a
+the room's hand `streets`, else its words' `materials.floor` (the highest overlay layer's, bake/inputs/room_materials.py: earth, sand, gravel, cobbles, broken; a
 floor of other stone is the paving, "flags"), else its area's `streets`, else earth for a timber culture, else flags.
 The road ribbon follows it (MaterialRule.STREET_ROADS: earth a dirt road, sand and gravel a gravel road, else the paved road).
 
@@ -27,6 +27,7 @@ import json
 import os
 import sys
 
+from bake.inputs import room_materials
 from bake.inputs import room_reading as rr
 from bake.shared import paths as store_paths
 from bake.surface import road_surfaces
@@ -57,14 +58,14 @@ def neighbours(mm, i):
 
 
 def census(mm, keys, regions, materials):
+    """`materials`: room_materials.resolve()'s {key: materials row}."""
     hand = regions.get('rooms', {})
     areas = regions.get('areas', {})
-    mats = materials.get('rooms', {})
     city = [i for i, r in mm.items() if r['terrain'] == 'CITY']
     look = {}
     for i in city:
         key = keys.get(i, '')
-        look[i] = look_of(i, (mats.get(key) or {}).get('materials') or {})
+        look[i] = look_of(i, materials.get(key) or {})
     joined = collections.defaultdict(set)
     for i in city:
         for t in neighbours(mm, i):
@@ -114,7 +115,7 @@ def census(mm, keys, regions, materials):
 def run(map_path=None):
     mm = rr.load(map_path or store_paths.map_path())
     keys, _ = rr.by_key(mm)
-    return mm, census(mm, keys, _rooms('regions.json'), _rooms('readings_materials.json'))
+    return mm, census(mm, keys, _rooms('regions.json'), room_materials.resolve())
 
 
 def main():

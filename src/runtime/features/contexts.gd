@@ -16,7 +16,6 @@ var ui := UiContext.new()
 var commands := Commands.new()
 var map := MapContext.new()
 var start := StartContext.new()
-var editor := EditorContext.new()
 var body_view := BodyView.new()
 var host_persist: Callable
 
@@ -280,8 +279,6 @@ class UiContext extends RefCounted:
 	var results: OptionButton = null
 	var search: LineEdit = null
 	var map_picker: FileDialog = null
-	var overlay_picker: FileDialog = null
-	var save_picker: FileDialog = null
 	var lighting: MapLighting = null
 	var ground_cover: GroundCover = null
 	var host_remember_settings: Callable
@@ -539,128 +536,4 @@ class MapContext extends RefCounted:
 		return host_loading.is_valid() and bool(host_loading.call())
 
 	func room_key(id: String) -> String:
-		return RoomKey.memory(str(catalogue().rooms[id]["server_id"]), id)
-
-class EditorContext extends RefCounted:
-	var host_catalogue: Callable
-	var host_overlay: Callable
-	var host_window: Callable
-	var host_current: Callable
-	var host_body_room: Callable
-	var host_loading: Callable
-	var host_overlay_path: Callable
-	var host_map_path: Callable
-	var host_camera: Callable
-	var host_room_at_screen: Callable
-	var host_mouse_position: Callable
-	var host_developer: Callable
-	var host_write_notice: Callable
-	var host_echo: Callable
-	var host_notice: Callable
-	var host_set_notice: Callable
-	var host_disk_changed: Callable
-	var host_save_overlay: Callable
-	var host_room_changed: Callable
-	var host_reload_from_disk: Callable
-	var host_keep_unsaved: Callable
-	var host_popup_save_picker: Callable
-	var host_can_navigate: Callable
-	var host_request_room: Callable
-	var host_focus_room: Callable
-	var host_show_minimap: Callable
-	var host_has_session: Callable
-	var host_run_line: Callable
-
-	func catalogue() -> MapCatalogue:
-		return host_catalogue.call()
-
-	func overlay() -> MapOverlay:
-		return host_overlay.call()
-
-	func window() -> MapWindow:
-		return host_window.call()
-
-	func layout() -> MapLayout:
-		var catalogue: MapCatalogue = host_catalogue.call()
-		return catalogue.layout if catalogue != null else null
-
-	func current() -> String:
-		return host_current.call()
-
-	func body_room() -> String:
-		return host_body_room.call()
-
-	func loading() -> bool:
-		return host_loading.call()
-
-	func overlay_path() -> String:
-		return host_overlay_path.call()
-
-	func map_path() -> String:
-		return host_map_path.call()
-
-	func camera() -> Camera3D:
-		return host_camera.call()
-
-	func room_at_screen(point: Vector2) -> String:
-		return host_room_at_screen.call(point)
-
-	func mouse_position() -> Vector2:
-		return host_mouse_position.call()
-
-	func developer() -> bool:
-		return host_developer.call()
-
-	func write_notice(text: String, colour: String = "") -> void:
-		if colour.is_empty():
-			host_write_notice.call(text)
-		else:
-			host_write_notice.call(text, colour)
-
-	func echo(text: String) -> void:
-		host_echo.call(text)
-
-	func notice() -> String:
-		return host_notice.call()
-
-	func set_notice(text: String) -> void:
-		host_set_notice.call(text)
-
-	func disk_changed() -> Dictionary:
-		return host_disk_changed.call()
-
-	func save_overlay(path: String) -> bool:
-		return bool(host_save_overlay.call(path))
-
-	func room_changed(id: String) -> void:
-		host_room_changed.call(id)
-
-	func reload_overlay_from_disk() -> void:
-		host_reload_from_disk.call()
-
-	func keep_unsaved_overlay() -> void:
-		host_keep_unsaved.call()
-
-	func popup_save_picker() -> void:
-		host_popup_save_picker.call()
-
-	func can_navigate() -> bool:
-		return host_can_navigate.is_valid() and bool(host_can_navigate.call())
-
-	func request_room(id: String, relocate: bool = false) -> bool:
-		return host_request_room.is_valid() and bool(host_request_room.call(id, relocate))
-
-	func focus_room() -> void:
-		if host_focus_room.is_valid():
-			host_focus_room.call()
-
-
-	func show_minimap() -> void:
-		if host_show_minimap.is_valid():
-			host_show_minimap.call()
-
-	func has_session() -> bool:
-		return host_has_session.is_valid() and bool(host_has_session.call())
-
-	func run_line(text: String, echo_it: bool = true) -> void:
-		host_run_line.call(text, echo_it)
+		return RoomKey.memory(catalogue().room_table.server_of(id), id)

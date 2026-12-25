@@ -77,6 +77,7 @@ from bake.land.land_blend import blend, carve_coast, clear_footprint_classes, wa
 from bake.land import arda_rivers
 from bake.land import arda_cache
 from bake.inputs import miniature_levels
+from bake.room_rules import aloft_tree
 from bake.shared import land_codecs  # noqa: E402
 from bake.land import water_falls
 from bake.sockets import gem_fronts
@@ -393,7 +394,7 @@ def fine_field_stage(ctx):
               "steps": [(u, l, e["need"]) for (u, l), e in story["needs"].items()],
               "entrances": surface_entrances(spaces), "land_cells": land_cells(spaces), "room_cells": arda_cache.room_cells(rooms),
               "falls": water_falls.bake_water_falls(rooms, overlay_ids(rooms, args.map)),
-              "land_rooms": land_kept(spaces_source),
+              "land_rooms": land_kept(spaces_source), "aloft": sorted(aloft_tree.found_aloft()),
               "miniatures": surface_resume.miniatures_of(spaces), "levels": {"rooms": spaces_source.get("levels") or {}, "spaces": spaces_source.get("space_levels") or {}}}
     detail = float(heights.get("detail", 1.0))
     fine, fine_rooms, fine_overlaps, fine_report, fine_extra, for_surface = fine_stage(
@@ -404,7 +405,7 @@ def fine_field_stage(ctx):
         fine = fine_extra["surface"]["fine"]
     log("  the fine grid: %d rooms stamped, %d overlaps (%.0fs)" % (fine_report["rooms"], len(fine_overlaps), time.time() - started)); clock.lap("fine_stage (stamp, surface)")  # noqa: E702
     mark("fine_field")
-    finished = story_finish(story, rooms, fine, fine_rooms, box, fine_extra["fixed"])
+    finished = story_finish(story, rooms, fine, fine_rooms, box, fine_extra["fixed"], fine_extra.get("reach_levels"))
     if os.path.exists(os.path.join(args.out, "edges.json.gz")):
         realised, levels = spaces_source.get("realised") or {}, spaces_source.get("levels") or {}
         off_storey = miniature_levels.off_storey_rows(realised, levels, lambda east, north: ground_at(fine, box, east, north), fine_rooms, under_water_of(rooms, in_spaces, realised))
@@ -469,11 +470,11 @@ def write_stage(ctx):
                            "its floor, its four sides' kinds in the order n, e, s, w (F flat, S slope, T steep, C cliff), the points of "
                            "its flat core [i0, i1, j0, j1] (half open, of height_fine.bin) and the band widths [n, e, s, w]; "
                            "overlaps: [smaller, larger] rects that share points, the smaller wins; fixed: the floors of rooms the grid does not "
-                           "hold (a bridge's deck, settle_surface()), {room: {floor, kind, water (a deck that is its river's own cell: "
-                           "the water under it)}}; a room of water's floor is its reach's level (water.json), written by water_verdict.levels(); deck_ends: {pairs: [[deck, bank]] settle.deck_banks()'s, unmet: [{deck, bank, gap, why}] the banks settle.deck_ends() listed}; a row with `bed` (a negative id, no room of the map) is an AWAY gem's bed as the solve placed it (bake/sockets/gem_nodes.py).",
+                           "hold (a bridge's deck, settle_surface(); a room up a tree's, kind `aloft`), {room: {floor, kind, rect (kind `aloft`: the deck's cells [west, south, width, height]), water (a deck that is its river's own cell: "
+                           "the water under it)}}; a room of water's floor is its reach's level (water.json), written by water_verdict.levels(); deck_ends: {pairs: [[deck, bank]] settle.deck_banks()'s, unmet: [{deck, bank, gap, why}] the banks settle.bank_steps() listed, sides: [[bank, other]] settle.moved_bank_sides()'s}; a row with `bed` (a negative id, no room of the map) is an AWAY gem's bed as the solve placed it (bake/sockets/gem_nodes.py).",
                    "fixed": dict(sorted(fine_extra["fixed"].items(), key=lambda kv: int(kv[0]))),
                    "hand_floors": fine_extra.get("hand_floors") or [],
-                   "deck_ends": fine_extra.get("deck_ends") or {"pairs": [], "unmet": []},
+                   "deck_ends": fine_extra.get("deck_ends") or {"pairs": [], "unmet": [], "sides": []},
                    dry_ground.RECORD: dry_ground.record_of(rooms),
                    "vacated": [list(c) for c in sorted(vacated_cells(rooms, ctx.spaces, spaces_source.get("realised", {})))],
                    **house_solve.record(solve["house_rooms"], rooms, ctx.all_spaces, spaces_source.get("realised", {})), "report": fine_report, "overlaps": fine_overlaps,
@@ -592,6 +593,7 @@ def hand_over(ctx):
     ways and the layout, the surface's inputs, world.json and surface.json for the paint, the cover and the sides, the story's receipt book, the
     ground and the coarse marks for step 7's side plan). The files another step writes leave the folder: the edge table and the side plan the land
     was laid by (step 7's), the corridors (7p's) and world.json with its twin (7c's)."""
+    from bake.rooms import room_floors
     from bake.shared import land_surface_pieces, world_io
     from bake.shared.store import Store
     from bake.surface import constraint_pieces
@@ -616,12 +618,14 @@ def hand_over(ctx):
         hand_receipts.put_book(store, book, stage)
         world_io.put_files(store, files, stage)
         ground = side_ground.put(store, ctx.side_ground, marks)
+        with open(os.path.join(out, room_floors.FILE), encoding="utf-8") as handle:
+            named = room_floors.put(store, json.load(handle))
     finally:
         store.close()
     for name in (world_io.META, godot_variant.twin_name(world_io.META)):
         os.remove(os.path.join(out, name))
-    log("  handed over: the surface's inputs (%d MB, %s), the receipt book (%d receipts), the side plan's ground (%d rooms, %d coarse marks; %d pieces changed)" % (
-        moved["bytes"] >> 20, "changed" if moved["changed"] else "the same", len(book), len(ctx.side_ground), len(marks), ground["changed"]))
+    log("  handed over: the surface's inputs (%d MB, %s), the receipt book (%d receipts), the side plan's ground (%d rooms, %d coarse marks; %d pieces changed), the floors the rooms' words name (%d pieces changed)" % (
+        moved["bytes"] >> 20, "changed" if moved["changed"] else "the same", len(book), len(ctx.side_ground), len(marks), ground["changed"], named["changed"]))
     return 0
 
 

@@ -230,7 +230,7 @@ class SettlementEvidence(unittest.TestCase):
                 step = entered_world(rows={"1": [way_in]})
                 with mock.patch.object(portal_look, "installed", return_value=[]):
                     portal = emitted(step)["1:east|2:west"]["portal"]
-                self.assertEqual(portal["piece"], icon)
+                self.assertEqual(portal["piece"], portal_look.PIECE_SIDE if icon == "gate" else icon)
 
     def test_forest_does_not_replace_a_fort_gate(self):
         record = {"entry": {}, "name": "The Ford", "forest_way": True}

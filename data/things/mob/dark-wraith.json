@@ -94,7 +94,24 @@
  "family": "mob",
  "id": "mob:dark-wraith",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Red_Eyed_Shroud_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "wraith",
+    "ghost",
+    "shade",
+    "undead"
+   ],
+   "picture": "things/mob/dark-wraith-model",
+   "shows": "wraith in torn black shroud",
+   "source": "tripo-studio/people-1/dark-wraith",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "people-1",
@@ -112,7 +129,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "dark wraith"

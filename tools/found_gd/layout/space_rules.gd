@@ -93,9 +93,10 @@ var _own_ids: Dictionary = {}
 var apart_by_stored_id: Array[String] = []
 
 ## The ids of the overlay's space entries that S-18 never merges: those turned down (`state: rejected`) and those whose
-## rooms a hand chose (`rooms`, `add`, `remove`). Not in fingerprint(): a hand's new rejection would otherwise send every
-## load of an edited overlay down the live-area path; the found tool reads the shipped layers' at its next run, and
-## until then a load reads found.json, where the space is as the last run left it.
+## rooms a hand lists or cuts (`rooms`, `remove`). An `add` only says more rooms belong, so its place still merges
+## (SpaceIds.holds_apart()). Not in fingerprint(): a hand's new rejection would otherwise send every load of an edited
+## overlay down the live-area path; the found tool reads the shipped layers' at its next run, and until then a load
+## reads found.json, where the space is as the last run left it.
 static func apart_ids(data: Dictionary) -> Dictionary[String, bool]:
 	var ids: Dictionary[String, bool] = {}
 	var section: Variant = data.get("spaces", {})
@@ -103,7 +104,7 @@ static func apart_ids(data: Dictionary) -> Dictionary[String, bool]:
 		return ids
 	for id: Variant in section:
 		var entry: Variant = section[id]
-		if SpaceIds.is_rejected(entry) or SpaceIds.names_members(entry):
+		if SpaceIds.holds_apart(entry):
 			ids[str(id)] = true
 	return ids
 
@@ -189,8 +190,7 @@ func _init(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	settings = RuleSettings.of_map(catalogue) if catalogue != null else RuleSettings.new()
 	if catalogue == null:
 		return
-	_rooms = catalogue.rooms
-	_cells = catalogue.cells
+	_rooms = catalogue.room_table
 	var data: Dictionary = overlay.data if overlay != null else {}
 	_stated = data
 	_apart_ids = apart_ids(data)
@@ -642,11 +642,6 @@ func name_space(record: Dictionary) -> void:
 static func area_title(area: String) -> String:
 	return area.substr(0, 1).to_upper() + area.substr(1) if area.begins_with("the ") else area
 
-## The kind of place a space is (KINDS), from the words of its entrance, its front room, the door
-## between them and its rooms, with the rules' own say: a tower rule's space is likelier a tower, a
-## cave's a cave, a town's a gate. Entered by a way up or down, it is a stair or a shaft, whatever
-## the place below or above; a gate in rock is a cave mouth; a tower of evil rooms or with dark
-## words is a dark tower.
 func kind_of(record: Dictionary) -> void:
 	var rooms: PackedInt32Array = record["own"]
 	var count: int = maxi(1, rooms.size())
@@ -654,7 +649,6 @@ func kind_of(record: Dictionary) -> void:
 	var entrance: int = int(record.get("front_to", -1))
 	var crossing_exit: int = int(record.get("crossing_exit", -1))
 	var entrance_kinds: int = kinds_in(name_words(entrance)) if entrance >= 0 else 0
-	# The space's own name, an area's often ("the Barrow-downs"), says what it is as an entrance does.
 	var own_kinds: int = kinds_in(normalize(str(record.get("name", ""))))
 	var front_kinds: int = kinds_in(name_words(front_index)) if front_index >= 0 else 0
 	var front_said_kinds: int = kinds_in(text_of(front_index)) if front_index >= 0 else 0
@@ -667,22 +661,16 @@ func kind_of(record: Dictionary) -> void:
 	var said: PackedInt32Array = []
 	named.resize(settings.kinds.size())
 	said.resize(settings.kinds.size())
-	# The words of a large place are read from a sample of its rooms: they only weigh as a share.
 	var stride: int = maxi(1, rooms.size() / settings.space_text_sample)
 	var read: int = 0
 	for n: int in range(rooms.size()):
 		var room: int = rooms[n]
 		skies[sky(room)] += 1
-		# A cellar: a room a layer states under the ground AND a room of its building (a place reading's line for a cellar
-		# the text names). It is under rock for the light and the walls, and a room of the house for what the place is: a
-		# house whose rooms are mostly cellar is still a house from outside (the user's cellars, 2026-10-08; three such
-		# houses and a keep were drawn as caves).
 		if sky(room) == SKY_ROCK and stated(room, "building") == "true":
 			cellars += 1
 		if _terrain[room] == "CITY" or _terrain[room] == "ROAD":
 			streets += 1
-		var fields: Dictionary = _rooms[_ids[room]]["fields"]
-		if fields.has("align") and str(fields["align"][0]) == "EVIL":
+		if _rooms.field(_ids[room], "align") == "EVIL":
 			evil += 1
 		var in_name: int = kinds_in(name_words(room))
 		var in_text: int = kinds_in(text_of(room)) if n % stride == 0 else 0
@@ -726,7 +714,6 @@ func kind_of(record: Dictionary) -> void:
 		widest = maxi(widest, levels[level])
 	if levels.size() >= 3 and widest <= 2:
 		scores["tower"] = scores.get("tower", 0.0) + 1.5
-	# A large open place drawn elsewhere: a town, with its streets and houses, or else open country.
 	var town: bool = streets + skies[SKY_ROOFED] >= settings.town_share * rooms.size()
 	var open_place: bool = record["rule"] in ["displaced", "special", "compact"] and rooms.size() >= 12 and skies[SKY_OPEN] * 2 > rooms.size()
 	if open_place:
@@ -747,8 +734,6 @@ func kind_of(record: Dictionary) -> void:
 		order.append(str(entry[0]))
 	order.append("door")
 	order.append("path")
-	# A stair or a shaft is the head of a way up or down: only a space entered by one is drawn as it, whatever the words of a place entered
-	# across say (a hobbit hole, a roasting pit, a descending corridor), which is then what else its words and rooms say it is.
 	for candidate: String in order:
 		if candidate in ["stair", "shaft"] and not vertical:
 			continue
@@ -771,7 +756,6 @@ func kind_of(record: Dictionary) -> void:
 	if vertical:
 		way = "up" if int(record["front_side"]) == UP else "down"
 	record["front_stair"] = way
-	# Entered by a way up or down, the model is the head of that way: a stair where the words say stairs, else a shaft (a cave up out of water aside).
 	var icon: String = str(KIND_ICON.get(kind, "house"))
 	if vertical:
 		icon = "stair" if kind == "stair" or scores.get("stair", 0.0) >= scores.get("shaft", 0.0) else "shaft"
@@ -781,9 +765,6 @@ func kind_of(record: Dictionary) -> void:
 		icon = SpaceKind.settlement_icon(str(record["name"]), rooms.size(), open_place and town, settings)
 	elif kind == "keep" and not vertical:
 		icon = keep_icon(rules, levels.size(), widest, evil * 3 >= rooms.size() or scores.get("dark tower", 0.0) > 0.0)
-	# FIX.64b: a space drawn as its door (a temple's, a barrow's, the door its rooms are entered by) whose rooms are a
-	# building is drawn as one: most of its rooms roofed, and a temple by its words or a name (the space's, its
-	# entrance's, a room's) saying a house, a hall, a temple, a condo (RuleSettings.building_look_names).
 	if icon == "door":
 		var named_building: bool = kind == "temple"
 		var look_words: RegEx = settings.regex("building_look_names")
@@ -795,8 +776,6 @@ func kind_of(record: Dictionary) -> void:
 		icon = building_icon(kind, skies[SKY_ROOFED], rooms.size(), levels.size(), named_building)
 		if icon != "door":
 			record["look"] = "building"
-	# A house or a hut whose name says village or town is that (SpaceKind.named_over(), the one name rule: the stored icon is
-	# what the layout draws, FIX.797).
 	record["icon"] = SpaceKind.named_over(str(record["name"]), icon)
 	record["dark"] = evil * 3 >= rooms.size() or "dark" in str(record["name"]).to_lower() or "black" in str(record["name"]).to_lower()
 	record["skies"] = {"open": skies[SKY_OPEN], "roofed": skies[SKY_ROOFED], "underground": skies[SKY_ROCK]}
@@ -873,21 +852,11 @@ func flag(index: int) -> void:
 
 # --- What is handed on ---------------------------------------------------------------------------
 
-## Every space found, as an entry in the shape of a found space of schema 4 (FEAT.83 step 4, DESIGN 2.1 and 2.4; the
-## layout reads it back through SpaceSchema.read_front() until step 5): its name (one made up where the rules find none,
-## "a cave in the Misty Mountains #12"), `family`, `members`, `front`, the way the front room choice settled on ("<outside
-## room> <direction>"; none for a space entered from nowhere), `frame`, its numbers seeded from the room that way leads
-## into (or the room it is shown from), and `into` only where the map would give another room inside. No Portal set: the
-## layout derives the Portals from the members. Keyed by an id minted from the name (SpaceIds.mint()), the spaces
-## taken in the order of their sorted member keys so that suffixes and made-up numbers come out the same on every run;
-## the matcher (FoundMatch.match_ids()) gives a space found.json holds its stored id by its members. No id is minted over
-## one of the overlay's own spaces (hand_own_ids()).
 func emit() -> void:
 	var order: Array[int] = []
 	for index: int in range(_spaces.size()):
 		if not bool(_spaces[index].get("dead", false)):
 			order.append(index)
-	# Outermost first: the order the entries are handed on in (from_found() keeps it too).
 	order.sort_custom(func(a: int, b: int) -> bool:
 		var depth_a: int = depth_of(a)
 		var depth_b: int = depth_of(b)
@@ -933,14 +902,7 @@ func emit() -> void:
 		keys[index] = StringName(id)
 	var counts: Dictionary[String, int] = {}
 	var targets: Callable = func(room: String, direction: String) -> Array:
-		var result: Array = []
-		var exit: Dictionary = (_rooms[room]["exits"] as Dictionary).get(direction, {}) if _rooms.has(room) else {}
-		if not (exit.get("flags", []) as Array).has("EXIT"):
-			return result
-		for target: Variant in exit["outgoing"]:
-			if _rooms.has(str(target)):
-				result.append(str(target))
-		return result
+		return _rooms.leads(room, direction)
 	var cell_of: Callable = func(room: String) -> Variant:
 		return Vector3i(_x[_index[room]], _y[_index[room]], _z[_index[room]]) if _index.has(room) else null
 	for index: int in order:
@@ -951,9 +913,6 @@ func emit() -> void:
 		for room: int in record["own"]:
 			own.append(_ids[room])
 			own_names.append(_name[room])
-		# What kind of space it is, stored with it (FEAT.83): read from here on by `family`, never from the id. A house's own words may
-		# make it a den, a grave's cave, a perch or a patch (FoundFamily, FIX.664): `family_read` is what they said, which the matcher
-		# reads too (FoundMatch.same_family()), so the place keeps its id.
 		var said: Dictionary = FoundFamily.read(names[index], own_names)
 		var entry := {"name": names[index], "family": FoundFamily.refine(prefix, str(said.get("family", ""))),
 			"family_read": str(said.get("family", "")), "rule": record["rule"], "rules": record["rules"], "members": members_of[index],
@@ -966,8 +925,6 @@ func emit() -> void:
 			SpaceIds.put_front(entry, _ids[int(record["front_room"])], DIRECTIONS[side] if side >= 0 and side <= DOWN else "",
 				_ids[int(record["front_to"])], targets, cell_of)
 		elif not own.is_empty():
-			# With no way in, the room it is shown from when a body turns up in it is its own lowest,
-			# never one a space nested in it holds.
 			SpaceIds.put_front(entry, "", "", own[0], targets, cell_of)
 		entry["evidence"] = evidence(index)
 		entries[keys[index]] = entry
@@ -1003,9 +960,8 @@ func depth_of(index: int) -> int:
 		depth += 1
 	return depth
 
-## The overlay's key for a room: its MUME id where it has one, else its map id.
 func key_of(i: int) -> String:
-	return RoomKey.memory(str(_rooms[_ids[i]].get("server_id", "")), _ids[i])
+	return RoomKey.memory(_rooms.server_of(_ids[i]), _ids[i])
 
 ## Why a space exists, in words: the numbers that met its rule, and what else had a say.
 func evidence(index: int) -> String:

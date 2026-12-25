@@ -36,7 +36,7 @@ INDOORS, CAVERN or TUNNEL has walls; a cave's (CAVERN, TUNNEL) walls are never t
 a cave floor of rock and an outdoor floor of natural ground (grass, dirt, rock) are the terrain's own and not
 written -- but a room of water (WATER, SHALLOW, RAPIDS) keeps a bed of sand or gravel its words name (the water.bed fact: else
 the terrain's own silt), and a town's street (terrain CITY under the sky), whose terrain is paving, keeps earth, sand and gravel, and broken paving where its words say so (FIX.116: MaterialRule.street_floor() reads it). An indoor room with no walls of its own takes the nearest stated walls of its building (rooms joined
-through exits, all with walls, in one area, within three steps). Culture and state are written only for a room with
+through exits, all with walls, in one area, within three steps; never down into a cellar, basement or room beneath, whose dug walls are not the house's). Culture and state are written only for a room with
 something built (walls or a floor of a built kind, or a `built` row); guesses are dropped.
 
 Each room's `materials` carries its own `evidence` (the quotes behind each field). MapOverlay.DEFAULTS lays the layer
@@ -80,6 +80,7 @@ BUILDING_FLOOR_TERRAINS = ('INDOORS', 'CITY', 'ROAD')
 STRUCTURAL_FLOORS = {'flagstones', 'cobbles', 'tiles', 'marble', 'planks'}
 BUILT_FLOORS = {'flagstones', 'cobbles', 'tiles', 'marble', 'planks', 'rushes', 'carpet', 'broken'}
 BUILDING_STEPS = 3
+CELLAR_NAME = re.compile(r'\b(?:cellar|basement|undercroft|beneath|underneath)\b', re.I)
 ROOF_WORDS = os.path.join(rr.ROOT, 'data', 'vocab', 'roof_words.json')
 ROOFS = ('timber', 'stone')
 # The roof (roof_plan()): how many rooms of its building a silent room asks, and how clearly its area's rooms must say
@@ -637,6 +638,8 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
                 for d in rr.exit_dirs(mm[at]):
                     for t in mm[at]['exs'][d]:
                         if t in seen or t not in mm or not walled.get(t):
+                            continue
+                        if d == 'd' and CELLAR_NAME.search(mm[t].get('name') or ''):
                             continue
                         theirs = mm[t].get('area') or ''
                         if theirs and home and theirs != home:

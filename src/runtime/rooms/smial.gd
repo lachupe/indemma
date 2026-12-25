@@ -91,7 +91,7 @@ static func build(pieces: Array[Dictionary], door_at: Vector3, door_out: Vector3
 	var tint: Color = (look.get("tint", Palette.COUNTRY) as Color).lerp(Color.WHITE, 0.4)
 	var parts: Array[Array] = []
 	var turf: Color = look.get("turf", TURF)
-	parts.append([hill_mesh(pieces, edges, level), Palette.shade(null, turf, 1.0, 0.0, Palette.DETAIL_NONE), "Turf"])
+	parts.append([hill_mesh(pieces, edges, level), turf_material(turf), "Turf"])
 	var front := front_mesh(pieces, edges, level, false)
 	if front != null:
 		parts.append([front, Palette.shade(null, tint * FIELDSTONE, 1.0, 0.0, Palette.DETAIL_ROCK), "Front"])
@@ -618,8 +618,21 @@ static func turf_material(colour: Color) -> ShaderMaterial:
 	var picture := Color(mean[0], mean[1], mean[2]).srgb_to_linear()
 	var wanted := colour.srgb_to_linear()
 	var tint := Color(wanted.r / picture.r, wanted.g / picture.g, wanted.b / picture.b).linear_to_srgb()
-	return MaterialLibrary.shaded_with(HouseKitCrown.RELIEF_SHADER, {"albedo_height": albedo, "normal_rough": normals,
+	return MaterialLibrary.shaded_with(HouseScans.RELIEF_SHADER, {"albedo_height": albedo, "normal_rough": normals,
 		"layer": float(CoverCodecs.LAYER_GRASS_SHORT), "metres": TURF_METRES, "tint": tint})
+
+static func warm_drawn() -> Array[Dictionary]:
+	var reach := {"front": Vector3.ONE * EAVES_OUT, "back": Vector3.ONE * 1.7, "ends": [1.7, 1.7]}
+	var beds := {"front": Vector3(-0.3, -0.3, -0.3), "back": Vector3(-1.6, -1.6, -1.6), "ends": [0.0, -1.0]}
+	var hill := ridge(2, [0.4, INF], beds, reach, 0.0, "warm")
+	var drawn: Array[Dictionary] = []
+	var skins: Array[Material] = [turf_material(Color("6f8a4a")), HouseScans.material_for("stone"), HouseScans.material_for("stone")]
+	for index: int in hill.size():
+		var view := MeshInstance3D.new()
+		view.mesh = hill[index]
+		view.material_override = skins[index]
+		drawn.append({"piece": view})
+	return drawn
 
 static func banked(end: float, reach: float) -> bool:
 	return not is_finite(end) and reach > WALL_OUT

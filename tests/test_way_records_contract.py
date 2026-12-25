@@ -312,10 +312,10 @@ class ShippedRecords(unittest.TestCase):
         ends["1"]["up"]["way"] = "slope"
         self.assertEqual(way_rules.kind_faults([edge], ends), ["1 up: the edge a stairs, the record a slope", "2 down: the edge a stairs, the record a trapdoor"])
 
-    def ground(self, **change):
+    def ground(self, surfaces=None, **change):
         way = dict({"a": (0.0, 1.0, -7.0), "b": (16.0, 4.0, -7.0), "lo": "1", "hi": "2", "rise": 3.0, "land": True}, **change)
         ends = {"1": {"up": {"at": [0.0, 7.0, 0.0], "far": "2", "ground": True, "place": way_encode.gd_native({"ground_way": way})}}}
-        return way_rules.ground_faults(ends, self.RECTS, lambda points: np.where(points[:, 0] < 8.0, 1.0, 4.0))
+        return way_rules.ground_faults(ends, self.RECTS, lambda points: np.where(points[:, 0] < 8.0, 1.0, 4.0), surfaces)
 
     def test_a_way_over_the_ground_runs_between_its_two_rooms_on_the_land(self):
         self.assertEqual(self.ground(), [])
@@ -324,6 +324,16 @@ class ShippedRecords(unittest.TestCase):
         self.assertEqual(self.ground(a=(0.0, 1.5, -7.0), rise=2.5), ["1 up: ends at 1.50, the land at 1.00"])
         self.assertEqual(self.ground(a=(0.0, 1.5, -7.0), rise=2.5, land=False), [], "a way off the land stands on its rooms' floors")
         self.assertEqual(self.ground(a=(0.0, 1.0, -8.5)), ["1 up: stands at [0.0, 7.0], its way ends at [0.0, 8.5]", "1 up: ends 0.50 past its room's line"])
+
+    def test_a_way_between_two_waters_ends_on_the_water_over_the_bed(self):
+        two = {"1": (1, 1.5), "2": (2, 4.0)}
+        on_water = {"a": (0.0, 1.5, -7.0), "rise": 2.5}
+        self.assertEqual(self.ground(two, **on_water), [])
+        self.assertEqual(self.ground(two), ["1 up: ends at 1.00, the water at 1.50"], "an end on the bed under the water")
+        self.assertEqual(self.ground(two, a=(0.0, 1.7, -7.0), rise=2.3), ["1 up: ends at 1.70, the water at 1.50"])
+        for other in ({"1": (1, 1.5), "2": (1, 4.0)}, {"1": (1, 1.5), "2": (2, 2.0)}, {"1": (1, 1.5)}):
+            self.assertEqual(self.ground(other, **on_water), ["1 up: ends at 1.50, the land at 1.00"], "one water, a small step or a dry room: the land")
+        self.assertEqual(self.ground({"1": (1, 0.5), "2": (2, 4.0)}), [], "ground over the water is the end")
 
     def test_a_lid_lies_at_the_lowest_land_of_its_opening(self):
         end = {"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "hole", "foot_by": "land", "floor_rise": 0.5,

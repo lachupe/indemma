@@ -29,7 +29,7 @@ static func resolve_body(overlay: MapOverlay, catalogue: MapCatalogue, id: Strin
 	var area_patch: Variant = overlay.data["areas"].get(area)
 	var street: String = MaterialRule.street_floor(terrain, area_patch, room_patch, read_builders)
 	var rural: String = "|rural" if bool(facts[2]) else ""
-	var complex: String = ComplexRule.culture_of(area_patch) if Vocab.has_terrain("walled", terrain) and catalogue.rooms.has(id) else ""
+	var complex: String = ComplexRule.culture_of(area_patch) if Vocab.has_terrain("walled", terrain) and catalogue.room_table.has(id) else ""
 	var key: String = "%s|%s|%s|%s" % [id, builders, read_builders, street] if room_patch != null or not complex.is_empty() or not house.is_empty() \
 		else "%s|%s|%s|%s|%s|%s%s" % [terrain, region, area, builders, read_builders, street, rural]
 	return overlay.remembered_look(catalogue, key, [terrain_patch, region_patch, room_patch],
@@ -46,11 +46,11 @@ static func compose(overlay: MapOverlay, catalogue: MapCatalogue, id: String, te
 		overlay.merge_patch(result, patch)
 	var merged_masonry: String = str(result.get("masonry", ""))
 	var before_lay: Variant = result.get("materials")
-	var description: String = catalogue.field(id, "description", "") if catalogue.rooms.has(id) else ""
+	var description: String = catalogue.field(id, "description", "") if catalogue.room_table.has(id) else ""
 	var stated: String = str((room_patch as Dictionary).get("masonry", "")) if room_patch is Dictionary else ""
 	var found: Dictionary = {}
 	if not complex.is_empty():
-		found = ComplexRule.verdict(complex, terrain, str(catalogue.rooms[id].get("name", "")), description, result.get("materials"),
+		found = ComplexRule.verdict(complex, terrain, catalogue.room_table.name_of(id), description, result.get("materials"),
 			stated, read_builders)
 		if not house.is_empty() and str(found["wears"]) == ComplexRule.NATURAL:
 			found = {}
@@ -61,7 +61,7 @@ static func compose(overlay: MapOverlay, catalogue: MapCatalogue, id: String, te
 		(room_patch as Dictionary).get("materials") if room_patch is Dictionary else null, before_lay, description,
 		CaveRule.applies_to(terrain) or region_states, found, complex, builders, read_builders,
 		MasonryRule.in_rock(terrain, not complex.is_empty() or region_states,
-			str(catalogue.rooms[id].get("name", "")) if catalogue.rooms.has(id) else ""))
+			catalogue.room_table.name_of(id) if catalogue.room_table.has(id) else ""))
 	if not house.is_empty() and str(found.get("wears", ComplexRule.OWN)) != ComplexRule.COMPLEX:
 		masonry = {"masonry": "worked", "hewn": false, "cut_kit": "", "stated": "worked"}
 	if str(masonry["masonry"]).is_empty():
@@ -85,13 +85,12 @@ static func compose(overlay: MapOverlay, catalogue: MapCatalogue, id: String, te
 	var said: Variant = result.get("materials")
 	var kit: String = WallKitRule.kit_for(str(result.get("culture", "")),
 		str((said as Dictionary).get("state", "")) if said is Dictionary else "",
-		str(result.get("masonry", CaveRule.default_family(terrain, str(result.get("look_sky", result.get("sky", ""))),
-			CaveRule.applies_to(terrain) and RoomFacts.up_a_tree(catalogue, overlay, id)))),
+		CaveRule.family_of(result, terrain, RoomFacts.up_a_tree(catalogue, overlay, id)),
 		WallKitRule.roofed(terrain, result),
 		MaterialRule.wall_look(said), str((said as Dictionary).get("walls", "")) if said is Dictionary else "")
 	if not cut_kit.is_empty():
 		kit = cut_kit
-	kit = WallKitRule.rural_kit(kit, str(catalogue.rooms[id].get("name", "")) if catalogue.rooms.has(id) else "", terrain)
+	kit = WallKitRule.rural_kit(kit, catalogue.room_table.name_of(id) if catalogue.room_table.has(id) else "", terrain)
 	if kit.is_empty() and bool(result.get("hewn", false)):
 		kit = WallKitRule.hewn_kit(str(result.get("culture", "")))
 	if not kit.is_empty():
@@ -104,7 +103,7 @@ static func map_facts(overlay: MapOverlay, catalogue: MapCatalogue, id: String) 
 static func read_map_facts(catalogue: MapCatalogue, id: String) -> Array:
 	var terrain: String = PlaceFloor.terrain_of(catalogue, id)
 	return [terrain, catalogue.field(id, "area", ""),
-		WallKitRule.rural(str(catalogue.rooms[id].get("name", "")) if catalogue.rooms.has(id) else "", terrain)]
+		WallKitRule.rural(catalogue.room_table.name_of(id) if catalogue.room_table.has(id) else "", terrain)]
 
 static func open_skies(overlay: MapOverlay) -> Dictionary:
 	var result: Dictionary = {}

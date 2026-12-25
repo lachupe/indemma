@@ -29,7 +29,7 @@ FLOOR_MATERIAL_WORDS = {
     'carpet': r'rug|carpet|fur|\bmats?\b|tapestr|pelt|skins?\b|velvet|blanket|cloth', 'rock': r'rock|stone|hewn|cave|granite|basalt', 'sand': r'sand|gravel|pebbl|grit|crushed|beach',
     'broken': r'broken|crack|heav|rubble|uneven|crumbl|shatter|debris|fallen|decay', 'mud': r'mud|slime|puddle|muck|wet|mire|damp|sogg|mush|silt|murky', 'filth': r'bone|refuse|dung|filth|offal|garbage|trash|waste|litter|dropping|remains|stink'}
 FLOOR_MATERIAL = tuple(FLOOR_MATERIAL_WORDS) + ('unknown',)
-# Who built the place (people names of tools/place_culture.py, CULTURE_OF). A people needs its word in the quote.
+# Who built the place (people names). A people needs its word in the quote.
 BUILDER_WORDS = {
     'elven': r'\belf|\belves|elven|elvish|eldar|noldor|sindar|silvan|galadhrim', 'dwarven': r'dwar|khazad|naugrim',
     'mannish': r'\bm[ae]n\b|mannish|human|bree|rohirrim|dunland|dunlend|beorn|woodm[ae]n|hillm[ae]n',

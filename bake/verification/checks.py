@@ -561,7 +561,7 @@ def _verify_fine(folder, pieces, exported=False):
     run("planes_tiles", lambda: verify_planes_tiles(folder, expect))
     run("canyon_exits", lambda: verify_canyon_exits(folder, expect))
     run("ground", lambda: verify_ground(folder, expect))
-    run("ground_ways", lambda: verify_ground_ways(folder, w.fine(), w.world(), expect))
+    run("ground_ways", lambda: verify_ground_ways(folder, w.fine(), w.world(), expect, w.water()))
     run("seats", lambda: verify_seats(folder, expect))
     run("layout_pieces", lambda: verify_layout_pieces(folder, expect, exported), lambda: layouts_code(exported, pieces))
     run("land_faces", lambda: verify_land_faces(folder, w.world(), expect))
@@ -650,7 +650,8 @@ def verify_way_records(w, expect):
     expect(not faults, told("a way's kind is its edge's, at both its ends", faults), "way_kinds", len(faults))
     faults = way_rules.record_faults(ends, exits) + way_rules.no_exit(ends, exits)
     expect(not faults, told("every exit up or down has its way record, and no record stands where the map holds no exit (NO_EXIT)", faults), "way_records", len(faults))
-    faults = way_rules.ground_faults(ends, rects, land_at)
+    surfaces = {room: (reach, float(floors[room]["floor"])) for room, reach in w.water().get("rooms", {}).items() if room in floors}
+    faults = way_rules.ground_faults(ends, rects, land_at, surfaces)
     expect(not faults, told("a way over the ground runs between its two rooms on the land", faults), "ways_on_ground", len(faults))
     faults = way_rules.stand_faults(ends)
     expect(not faults, told("a way in its room stands on its floor, a storey long", faults), "ways_stand", len(faults))
@@ -816,7 +817,7 @@ def verify_water_spikes(w, expect):
 
 EDGE_FILE, WAY_FILE = "edges.json.gz", way_records.NAME
 SHIPPED = (
-    ("way_records", (WAY_FILE, EDGE_FILE, "heights.json"), verify_way_records), ("way_sides", (WAY_FILE, EDGE_FILE, "cave_shell.bin"), verify_way_sides),
+    ("way_records", (WAY_FILE, EDGE_FILE, "heights.json", "water.json"), verify_way_records), ("way_sides", (WAY_FILE, EDGE_FILE, "cave_shell.bin"), verify_way_sides),
     ("edge_table", (EDGE_FILE,), verify_edge_table), ("side_letters", ("heights.json",), verify_side_letters),
     ("footprint_levels", ("heights.json", "planes_faces.json"), verify_footprint_levels), ("frame_water", ("frame_land.bin", EDGE_FILE), verify_frame_water),
     ("hand_receipts", (hand_receipts.FILE,), verify_hand_receipts), ("secret_faces", ("side_pieces.bin", EDGE_FILE), verify_secret_faces),
@@ -1075,7 +1076,7 @@ def statement_faults(folder, tolerance=STATEMENT_SHORT):
 
 
 def deck_end_faults(heights, step=STEP_MAX, tolerance=STATEMENT_SHORT):
-    """bridge.deck_end's read-back (FIX.798 step 5): every (deck, bank) pair settle.deck_ends() held (heights.json `deck_ends.pairs`) read
+    """bridge.deck_end's read-back (FIX.798 step 5): every (deck, bank) pair settle.bank_steps() held (heights.json `deck_ends.pairs`) read
     against the floors the bake wrote last (`fixed` for the deck, `rooms` for the bank), so a later pass that moves a bank or a deck past a
     walkable step of the other is a line here. A pair the rule listed (`deck_ends.unmet`: a built bank, a deathtrap, two decks too far apart)
     is not counted; a pair whose floors the bake no longer writes is unread. Returns (faults [(deck, bank, gap)], held, unread)."""
@@ -1097,6 +1098,30 @@ def deck_end_faults(heights, step=STEP_MAX, tolerance=STATEMENT_SHORT):
         else:
             held += 1
     return faults, held, unread
+
+
+def deck_side_faults(heights, step=STEP_MAX, tolerance=STATEMENT_SHORT):
+    """The sides a moved bank left level (heights.json `deck_ends.sides`, settle.moved_bank_sides()) read against the floors the bake wrote
+    last: a side more than a walkable step apart now is a cliff the move or a later pass made, unless a hand statement of a kind that asks
+    for a height (not `level`, not `share`) names both rooms. A side whose floors the bake no longer writes is unread.
+    Returns (faults [(bank, other, gap)], held, unread, excepted)."""
+    floors = {k: float(v["floor"]) for k, v in (heights.get("rooms") or {}).items() if "floor" in v}
+    floors.update({k: float(v["floor"]) for k, v in (heights.get("fixed") or {}).items() if "floor" in v})
+    asked = [set(map(str, row.get("rooms") or ())) for row in heights.get("statements") or () if row.get("kind") not in ("level", "share")]
+    faults, held, unread, excepted = [], 0, 0, 0
+    for bank, other in (heights.get("deck_ends") or {}).get("sides") or ():
+        bank, other = str(bank), str(other)
+        if bank not in floors or other not in floors:
+            unread += 1
+            continue
+        gap = floors[other] - floors[bank]
+        if abs(gap) <= step + tolerance:
+            held += 1
+        elif any(bank in rooms and other in rooms for rooms in asked):
+            excepted += 1
+        else:
+            faults.append((bank, other, round(gap, 2)))
+    return faults, held, unread, excepted
 
 
 def deck_passage_faults(heights, water, slack=1e-3):
@@ -1133,11 +1158,18 @@ def verify_deck_passage(heights, water, expect):
 def verify_deck_ends(heights, expect):
     """deck_end_faults() as a count (data/count_bands.json `deck_ends`): a pair off the step and a pair whose floors the bake no longer
     writes both count; a heights.json without the record fails (`deck_ends_record`)."""
-    expect("deck_ends" in heights, "heights.json records the deck ends settle.deck_ends() held", "deck_ends_record")
+    expect("deck_ends" in heights, "heights.json records the deck ends settle.bank_steps() held", "deck_ends_record")
     faults, held, unread = deck_end_faults(heights)
     faults.sort(key=lambda row: -abs(row[2]))
     expect.count("deck_ends", len(faults) + unread, "deck ends: every bridge's end within %.1f of its bank's floor: %d held, %d off %s, %d unread" % (
         STEP_MAX, held, len(faults), faults[:6], unread))
+    if "sides" not in (heights.get("deck_ends") or {}):
+        expect.note("deck_end_sides", "deck ends: not checked, a heights.json without the banks' sides", held=0, cliffs=0, checked=False)
+        return
+    sides, kept, unread_sides, excepted = deck_side_faults(heights)
+    sides.sort(key=lambda row: -abs(row[2]))
+    expect.note("deck_end_sides", "deck ends: a moved bank's level sides stay within %.1f: %d held, %d cliffs %s, %d unread, %d excepted by a statement" % (
+        STEP_MAX, kept, len(sides), sides, unread_sides, excepted), held=kept, cliffs=len(sides), unread=unread_sides, excepted=excepted, checked=True)
 
 
 def guarantee_faults(folder, tolerance=STATEMENT_SHORT):
@@ -1377,7 +1409,18 @@ def path_climbs(folder):
     return found
 
 
-def verify_ground_ways(folder, fine, world, expect):
+def water_ends(way, water):
+    """{end of the way: the level it stands at} of a way between two waters of different levels, whose ends leave the water at its surface
+    (bake/ways/ground_ends.py over_the_water()); empty of every other way."""
+    rooms = water.get("rooms") or {}
+    reaches = [rooms.get(str(way.get(end))) for end in ("lo", "hi")]
+    if None in reaches or reaches[0] == reaches[1]:
+        return {}
+    levels = {r["id"]: float(r["level"]) for r in water.get("reaches") or ()}
+    return {tuple(way[end]): levels[reach] for end, reach in zip(("a", "b"), reaches, strict=True)}
+
+
+def verify_ground_ways(folder, fine, world, expect, water=None):
     from bake.shared import land_samples
     from bake.shared.grid import CELL_UNITS
     from bake.ways import ground_between, ledge_course
@@ -1415,7 +1458,10 @@ def verify_ground_ways(folder, fine, world, expect):
             doors = {tuple(way["profile"][0]), tuple(way["profile"][-1])}
             if not ledge_course.holds(at, course, legs, 0.01) or {tuple(leg[0]) for leg in legs} != doors:
                 broken.append(key)
-            points += [course[0], course[-1]] if course else []
+            ends = [tuple(course[0]), tuple(course[-1])] if course else []
+            levels = water_ends(way, water or {})
+            wet = [p for p in ends if p in levels and abs(p[1] - levels[p]) <= 0.01 and at(p[0], p[2]) <= p[1]]
+            points += [p for p in ends if p not in wet]
         elif way.get("course") or way.get("legs"):
             stray.append((key, way.get("piece")))
         elif way.get("chosen_by") == ground_between.NO_COURSE:

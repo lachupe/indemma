@@ -2,11 +2,14 @@
 server answering with the page, and a message the user sends from it reaching the receiver's inbox."""
 import datetime
 import http.client
+import http.server
 import io
 import json
 import re
+import socket
 import sys
 import threading
+import time
 import unittest
 import urllib.parse
 from contextlib import closing
@@ -18,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import status_board  # noqa: E402
 import status_messages  # noqa: E402
+import status_overview  # noqa: E402
 import status_page  # noqa: E402
 import status_store  # noqa: E402
 
@@ -43,7 +47,7 @@ class Page(unittest.TestCase):
         data = dict(board(), events=events, records=[dict(id="FIX.1", title="Mine cart", status="done")])
         text = status_page.status_overview.issues(data, NOW, True)
         self.assertNotIn('id="team-followup"', text)
-        self.assertIn("0 new · 0 open", text)
+        self.assertEqual(text, "")
         for value in ("Coordinator integration.", "Internal gate note", "Mine cart review", "0 open · 1 complete"):
             self.assertNotIn(value, text)
         journal = status_page.status_worker_ui.journal(data)
@@ -58,20 +62,19 @@ class Page(unittest.TestCase):
         events.append(dict(base, kind="message_state", of="a", state="done"))
         self.assertNotIn("Internal gate note", status_page.status_overview.issues(data, NOW))
 
-    def test_agent_and_model_follow_current_sessions_without_changing_message_addresses(self):
+    def test_the_page_shows_no_provider_or_model_reading_and_keeps_message_addresses(self):
         rows = [{"id": "native", "name": "Run", "harness": "codex", "model": "model-<a>"},
                 {"id": "idle", "name": "Small arch", "harness": "claude", "status": "idle", "live_idle": True},
                 {"id": "old", "name": "Finished", "harness": "codex", "model": "past", "status": "closed"}]
         event = {"kind": "session", "machine": "one", "at": NOW.strftime(status_store.STAMP), "session": "lead",
                  "harness_session": "native", "state": "working", "name": "Coordinator"}
         data = {**board(), "machines": [{"machine": "one", "at": NOW.strftime(status_store.STAMP), "sessions": rows}], "events": [event]}
-        text = status_page.sessions(data, NOW, live=True)
-        self.assertIn("Codex · model-&lt;a&gt;", text)
-        self.assertIn(">Claude</span>", text)
-        self.assertNotIn("past", text)
-        self.assertIn('data-to="lead"', text)
-        self.assertNotIn('data-to="native"', text)
-        self.assertEqual(text.count('class="dim session-agent"'), 2)
+        text = status_page.page(data, NOW, token="t")
+        for gone in ("Codex", "Claude", "model-", "past", "session-agent"):
+            self.assertNotIn(gone, text)
+        receivers = dict(status_page.receivers_of(data, NOW))
+        self.assertIn("lead", receivers)
+        self.assertNotIn("native", receivers)
 
 
     def test_idle_offline_machine_is_quiet_but_missing_work_or_service_is_visible(self):
@@ -100,11 +103,15 @@ class Page(unittest.TestCase):
         events.append({**base, "kind": "message_state", "of": "a", "state": "blocked", "text": "Needs a merge"})
         data["service"] = {"state": "degraded", "coordinator": {"failed": True}}
         text = status_page.page(data, NOW)
-        self.assertIn("<strong>3</strong> issues", text)
-        self.assertIn("3 new · 3 open", text)
-        self.assertIn("Needs a merge", text.split('id="issues"', 1)[1].split("</section>", 1)[0])
+        self.assertEqual(len(status_board.attention(data, NOW)), 3)
+        self.assertNotIn('id="issues"', text)
+        events.append({**base, "kind": "message_state", "of": "a", "state": "blocked", "text": "Needs the user's choice of texture"})
+        text = panels(status_page.page(data, NOW))["acceptance"]["text"]
+        self.assertIn("1 new · 1 open", text)
+        self.assertIn("the user&#x27;s choice", text.split('id="issues"', 1)[1].split("</section>", 1)[0])
         events.append({**base, "kind": "message_state", "of": "a", "state": "done"})
         self.assertEqual(len(status_board.attention(data, NOW)), 2)
+        self.assertNotIn('id="issues"', status_page.page(data, NOW))
 
 
     def test_only_confirmed_sessions_count_in_the_overview_cards_and_topics(self):
@@ -115,59 +122,88 @@ class Page(unittest.TestCase):
         data = {**board(), "machines": [{"machine": "one", "at": "2026-12-09T11:59:00Z",
                                          "sessions": [dict(row, topics=["Track"]) for row in rows]}]}
         text = status_page.page(data, NOW)
-        self.assertIn("<strong>2</strong> sessions · 1 working", text)
-        self.assertIn("Sessions: 2 open, 1 working", text)
-        self.assertIn("Unconfirmed sessions (1)", text)
-        self.assertIn("Archived sessions (1)", text)
+        self.assertIn("2 open · 1 working", text)
+        self.assertIn("1 unconfirmed · 1 archived", text)
+        self.assertNotIn("Unconfirmed sessions", text)
         track = next(row for row in status_board.topic_reports(data, NOW) if row["name"] == "Track")
         self.assertEqual({row["id"] for row in track["sessions"]}, {"idle", "busy"})
 
     def test_the_page_draws_its_sections_and_none_of_the_removed_ones(self):
         text = status_page.page(board(), NOW)
-        for name in ("machines", "waits-on-you", "tickets", "landing", "sessions", "tracks", "landings"):
+        for name in ("machines", "accept", "tickets", "landing", "machine-board", "work", "session-stats", "ticket-states", "tracks", "landings"):
             self.assertIn(f'id="{name}"', text)
         for gone in ("slices in flight", "Topics (led", "lost?", "since "):
             self.assertNotIn(gone, text)
+        for gone in ("Accounts", "5h", "weekly", "capacity"):
+            self.assertNotIn(gone, text)
         self.assertIn("origin could not be fetched", text)
 
-    def test_the_queue_shows_waiting_then_in_progress_then_landed(self):
+    def test_the_landings_tab_shows_the_two_queues_then_machines_then_landed(self):
         text = status_page.page(board(), NOW)
-        self.assertLess(text.index("<h3>waiting"), text.index("<h3>in progress"))
-        self.assertLess(text.index("<h3>in progress"), text.index("<h3>landed"))
+        self.assertLess(text.index('id="landing"'), text.index('id="machine-board"'))
+        self.assertLess(text.index('id="machine-board"'), text.index('id="landings"'))
+        landing = text.split('<section id="landing"', 1)[1].split("</section>", 1)[0]
+        self.assertIn('<div class="queues">', landing)
+        self.assertLess(landing.index('id="normal-queue"'), landing.index('id="bake-queue"'))
+        self.assertIn("Without a bake", landing)
+        self.assertIn("Next bake", landing)
+        self.assertIn("Waiting", landing)
 
-    def test_a_session_card_holds_its_place_three_items_and_the_whole_backlog_behind_a_click(self):
-        records = [{"id": f"FIX.{n}", "kind": "fix", "status": "open", "priority": "P1", "owner": "Caves", "title": f"FIX.{n} — item {n}"}
-                   for n in range(1, 6)]
-        machines = [{"machine": "one", "place": "the edit machine", "at": "2026-12-09T11:59:00Z", "sessions": [{"id": "s1", "name": "Caves", "status": "idle", "updated": NOW.timestamp()}]}]
-        text = status_page.page({**board(), "records": records, "machines": machines}, NOW)
-        card = text[text.index('<section id="sessions"'):]
-        summary, whole = card.split("</summary>", 1)
-        self.assertIn("the edit machine", summary)
-        self.assertEqual(summary.count("item "), 0)
-        self.assertIn("5 tickets", summary)
-        self.assertIn("whole backlog", whole)
-        self.assertEqual(whole.split("</details>", 1)[0].count("item "), 5)
+    def test_the_overview_lists_work_by_track_and_topic_once_with_state_since_and_detail(self):
+        goals = ("| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 1 | **Stabilize** | FIX.1, FIX.2, FIX.3, FIX.4, FIX.5 | Caves |\n\n"
+                 "| Topic | What is still open | Tickets | Who |\n|---|---|---|---|\n| Caves | ways | FIX.1 | Caves |\n")
+        records = [
+            {"id": "FIX.1", "kind": "fix", "status": "open", "stage": "in-progress", "priority": "P1", "owner": "Caves",
+             "title": "FIX.1 — doorway", "branch": "fix/1", "assignment": {"session": "s1", "name": "Caves", "started": "2026-12-09T10:00:00Z"}},
+            {"id": "FIX.2", "kind": "fix", "status": "open", "stage": "handed-over", "priority": "P2", "owner": "Doors", "title": "FIX.2 — frame"},
+            {"id": "FIX.3", "kind": "fix", "status": "open", "stage": "user", "priority": "P2", "owner": "Doors", "title": "FIX.3 — portrait"},
+            {"id": "FIX.4", "kind": "fix", "status": "open", "stage": "in-progress", "priority": "P3", "owner": "Caves",
+             "title": "FIX.4 — oven", "branch": "fix/4"},
+            {"id": "FIX.5", "kind": "fix", "status": "open", "stage": "in-progress", "priority": "P3", "owner": "Caves",
+             "title": "FIX.5 — turnstile", "branch": "fix/5"},
+        ]
+        events = [{"kind": "stage", "ticket": ident, "stage": row["stage"], "branch": row.get("branch", ""),
+                   "at": "2026-12-09T11:00:00Z", "machine": "one"} for ident, row in zip(("FIX.2", "FIX.3"), records[1:3], strict=True)]
+        machines = [{"machine": "one", "at": "2026-12-09T11:59:00Z",
+                     "sessions": [{"id": "s1", "name": "Caves", "status": "working", "updated": NOW.timestamp()},
+                                  {"id": "s2", "name": "Loose", "status": "working", "updated": NOW.timestamp()}],
+                     "runs": [{"kind": "gate", "seconds": 120, "branches": ["fix/1"], "session": "s1"},
+                              {"kind": "bake", "seconds": 60, "branches": ["fix/4"], "session": "s1"},
+                              {"kind": "gate", "seconds": 30, "branches": ["fix/5"], "session": "s1", "for": "a gate token, 2 ahead",
+                               "wait_seconds": 30}]}]
+        workers = {"settings": {"limit": 1}, "jobs": [{"ticket": "FIX.1", "state": "running", "topic": "Caves"}]}
+        data = {**board(), "records": records, "goals": goals, "machines": machines, "events": events, "workers": workers}
+        text = status_page.page(data, NOW, token="t")
+        work = text.split('<section id="work"', 1)[1].split("</section>", 1)[0]
+        self.assertIn("Stabilize · Caves", work)
+        self.assertIn("Stabilize", work)
+        for title in ("doorway", "frame", "portrait", "oven", "turnstile"):
+            self.assertEqual(work.count(title), 1, title)
+        for state in ("testing", "waiting to land", "waits on the user", "baking", "waiting for a gate"):
+            self.assertIn(state, work)
+        self.assertIn("since", work)
+        self.assertNotIn("session Caves", work)
+        self.assertIn("worker running", work)
+        self.assertNotIn("data-prio", work)
+        self.assertNotIn("Sessions:", text)
+        self.assertNotIn("Loose", panels(text)["overview"]["text"])
 
-    def test_long_provider_titles_are_compact_and_the_send_route_remains_the_session_id(self):
+    def test_the_send_route_remains_the_session_id_without_a_session_card(self):
         title = "Provider prompt " * 40
         machines = [{"machine": "one", "place": "the test machine", "at": "2026-12-09T11:59:00Z",
                      "sessions": [{"id": "s1", "name": title, "status": "idle", "updated": NOW.timestamp(), "topics": ["Bake track"]}]}]
         data = {**board(), "machines": machines}
-        text = status_page.sessions(data, NOW, live=True)
-        summary = text.split("</summary>", 1)[0]
-        self.assertIn("Bake track · s1", summary)
-        self.assertNotIn(title, summary)
-        self.assertIn('data-to="s1"', text)
         receivers = dict(status_page.receivers_of(data, NOW))
         self.assertIn("s1", receivers)
         self.assertNotIn(title, receivers)
+        self.assertNotIn('class="quick"', status_page.page(data, NOW, token="t"))
 
     def test_tickets_nobody_works_on_are_counted_apart_from_set_aside_ones_and_listed_by_priority(self):
         rows = [("FIX.1", "open", "P2"), ("FIX.2", "open", "P0"), ("FIX.3", "parked", "P1"), ("FIX.4", "needs-verification", "P1")]
         records = [{"id": i, "kind": "fix", "status": st, "priority": pr, "title": f"{i} — t"} for i, st, pr in rows]
         text = status_page.page({**board(), "records": records}, NOW)
         table = text.split('<section id="tickets"', 1)[1].split("</tbody>", 1)[0]
-        self.assertRegex(table, r'fixes</th><td class="number">2</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number"[^>]*>2</td>')
+        self.assertRegex(table, r'fixes</th><td class="number">2</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number">0</td><td class="number"[^>]*>2</td>')
         listed = text[text.index("Open tickets"):]
         self.assertIn("fixes: 2 open (P0 1, P2 1)", listed)
         self.assertLess(listed.index("FIX.2"), listed.index("FIX.1"))
@@ -188,6 +224,75 @@ class Page(unittest.TestCase):
         self.assertNotIn('data-kind="reply"', text)
         self.assertIn('data-respond="reply" data-parent="m9"', text)
         self.assertNotIn('class="inline"', status_page.page({**board(), "events": [ask]}, NOW))
+
+    def test_an_old_snapshot_with_capacity_and_without_runs_does_not_crash(self):
+        machine = {"machine": "old", "place": "the edit machine", "at": "2026-12-09T11:59:00Z",
+                   "capacity": {"codex": {"installed": True, "windows": {"5h": {"used": 10, "reset": 9999999999, "at": 1}}}},
+                   "slots": {"limit": 2, "occupied": 1, "held": [1], "waiting": 0, "longest_wait": 0,
+                             "holders": [{"slot": 1, "seconds": 30, "what": "old run"}]},
+                   "jobs": [{"name": "gate-a", "minutes": 1, "what": "tools/quick_gate.sh"}],
+                   "sessions": [{"id": "s1", "name": "Caves", "status": "idle", "updated": NOW.timestamp()}]}
+        text = status_page.page({**board(), "machines": [machine]}, NOW)
+        self.assertIn("the edit machine", text)
+        self.assertIn("not reported", text)
+        for gone in ("5h", "weekly", "Codex", "CLI", "capacity"):
+            self.assertNotIn(gone, text)
+
+    def test_the_layout_editor_is_a_served_button_that_starts_it_only_by_post(self):
+        self.assertNotIn('<button type="button" data-layout-editor>', status_page.page(board(), NOW))
+        live = status_page.page(board(), NOW, token="t")
+        self.assertIn('<button type="button" data-layout-editor>', live)
+        self.assertNotIn('href="/layout-editor"', live)
+        with mock.patch.object(status_page, "launch_layout_editor", return_value="http://127.0.0.1:8765/") as launch:
+            source = status_page.Source(collect=board, say=lambda: None)
+            served = status_page.server(source, "127.0.0.1", 0)
+            thread = threading.Thread(target=served.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
+            thread.start()
+            self.addCleanup(served.server_close)
+            self.addCleanup(served.shutdown)
+            port = served.server_address[1]
+            with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=2)) as connection:
+                connection.request("GET", "/layout-editor", headers={"Host": f"127.0.0.1:{port}"})
+                reply = connection.getresponse()
+                self.assertEqual(reply.status, 405)
+                reply.read()
+            launch.assert_not_called()
+            def post(token, headers=None):
+                body = json.dumps({"token": token})
+                head = {"Content-Type": "application/json", "Host": f"127.0.0.1:{port}", **(headers or {})}
+                with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=2)) as connection:
+                    connection.request("POST", "/layout-editor", body, head)
+                    reply = connection.getresponse()
+                    return reply.status, reply.getheader("Location"), reply.read().decode()
+            self.assertEqual(post("wrong")[0], 403)
+            self.assertEqual(post(source.token, headers={"Origin": "http://evil.example"})[0], 403)
+            self.assertEqual(post(source.token, headers={"Sec-Fetch-Site": "cross-site"})[0], 403)
+            self.assertEqual(post(source.token, headers={"Host": "evil.example"})[0], 403)
+            launch.assert_not_called()
+            self.assertEqual(post(source.token, headers={"Origin": f"http://127.0.0.1:{port}", "Sec-Fetch-Site": "same-origin"}),
+                             (200, None, "http://127.0.0.1:8765/"))
+            launch.assert_called_once_with()
+
+    def test_a_failed_layout_editor_start_is_a_plain_error_not_a_redirect(self):
+        with mock.patch.object(status_page, "launch_layout_editor",
+                               side_effect=status_page.LayoutEditorError("Layout editor did not start on port 8765.")):
+            source = status_page.Source(collect=board, say=lambda: None)
+            served = status_page.server(source, "127.0.0.1", 0)
+            thread = threading.Thread(target=served.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
+            thread.start()
+            self.addCleanup(served.server_close)
+            self.addCleanup(served.shutdown)
+            port = served.server_address[1]
+            body = json.dumps({"token": source.token})
+            with closing(http.client.HTTPConnection("127.0.0.1", port, timeout=2)) as connection:
+                connection.request("POST", "/layout-editor", body,
+                                   {"Content-Type": "application/json", "Host": f"127.0.0.1:{port}"})
+                reply = connection.getresponse()
+                said = reply.read().decode()
+                self.assertEqual(reply.status, 503)
+                self.assertIsNone(reply.getheader("Location"))
+                self.assertTrue(reply.getheader("Content-Type").startswith("text/plain"))
+                self.assertEqual(said, "Layout editor did not start on port 8765.")
 
     def test_legacy_multi_recipient_messages_have_unique_disclosure_ids(self):
         event = {"kind": "message", "machine": "one", "at": "2026-12-09T11:00:00Z", "id": "legacy", "text": "Long message " * 100}
@@ -216,7 +321,8 @@ class Page(unittest.TestCase):
             message("reaction", "50", type="reply", parent="news", name="Tools", text="Following up"),
         ]
         text = status_page.page({**board(), "events": events}, NOW)
-        waiting, history = text.split('<section id="comms">', 1)
+        waiting = text.split('<section id="waits-on-you"', 1)[1].split('</section>', 1)[0]
+        history = text.split('<section id="comms">', 1)[1].split('<div class="tab-panel" id="panel-acceptance"', 1)[0]
         self.assertLess(waiting.index("Open question?"), waiting.index("More context"))
         self.assertLess(waiting.index("First &lt;pick&gt; <b>Recommended"), waiting.index("Second"))
         self.assertNotIn("Earlier question?", waiting)
@@ -237,10 +343,77 @@ class Page(unittest.TestCase):
         text = status_page.page({**board(), "events": events}, NOW)
         waiting = text.split('<section id="waits-on-you"', 1)[1].split('</section>', 1)[0]
         communications = text.split('<section id="comms"', 1)[1].split('</section>', 1)[0]
-        self.assertIn("Questions 1", waiting)
+        self.assertIn('<h2>Questions from sessions</h2><span class="dim">1</span>', waiting)
         self.assertIn("A question for the user?", waiting)
         self.assertNotIn("A question from the user?", waiting)
         self.assertIn("A question from the user?", communications)
+
+
+class WorkOverview(unittest.TestCase):
+    def test_machine_jobs_waiting_for_a_slot_are_not_waiting_to_land(self):
+        records = [{"id": f"FIX.{n}", "kind": "fix", "title": f"FIX.{n} — title", "status": "open", "priority": "P2"}
+                   for n in range(1, 5)]
+        events = [
+            {"at": "2026-12-09T11:00:00Z", "machine": "one", "kind": "queue", "package": "p", "branches": ["fix/a"],
+             "name": "Caves", "session": "s1"},
+            {"at": "2026-12-09T11:00:00Z", "machine": "one", "kind": "stage", "ticket": "FIX.1", "branch": "fix/a",
+             "stage": "handed-over"},
+            {"at": "2026-12-09T11:00:00Z", "machine": "one", "kind": "stage", "ticket": "FIX.2", "branch": "fix/b",
+             "stage": "gate"},
+            {"at": "2026-12-09T11:00:00Z", "machine": "one", "kind": "stage", "ticket": "FIX.3", "branch": "fix/c",
+             "stage": "gate"},
+            {"at": "2026-12-09T11:00:00Z", "machine": "one", "kind": "stage", "ticket": "FIX.4", "branch": "feat/d",
+             "stage": "package"},
+        ]
+        machine = {"machine": "one", "at": "2026-12-09T11:59:00Z", "queue": ["p fix/a"], "sessions": [],
+                   "jobs": [
+                       {"name": "gate-b", "what": "tools/quick_gate.sh", "minutes": 5, "branch": "fix/b", "session": "s1",
+                        "waiting": True, "wait_seconds": 300},
+                       {"name": "bake-c", "what": "bake/release.sh", "minutes": 2, "branch": "fix/c", "session": "s1"},
+                       {"name": "package-p", "what": "tools/land_package.sh p feat/d", "phase": "Testing · Godot checks",
+                        "minutes": 1, "branch": "feat/d", "session": "s1"},
+                   ]}
+        data = {**board(), "records": records, "events": events, "machines": [machine]}
+        found = status_overview.ticket_work(data, NOW)
+        self.assertEqual(found["FIX.1"]["state"], "waiting to land")
+        self.assertEqual(found["FIX.2"]["state"], "waiting for a slot")
+        self.assertEqual(found["FIX.3"]["state"], "baking")
+        self.assertEqual(found["FIX.4"]["state"], "testing")
+
+    def test_a_ticket_queued_for_a_managed_worker_is_listed_as_work(self):
+        records = [{"id": "FIX.1", "kind": "fix", "title": "FIX.1 — title", "status": "open", "priority": "P2"}]
+        workers = {"jobs": [{"ticket": "FIX.1", "state": "queued", "topic": "Doors", "queued": NOW.timestamp() - 600}]}
+        data = {**board(), "records": records, "workers": workers}
+        found = status_overview.ticket_work(data, NOW)
+        self.assertIn("FIX.1", found)
+        self.assertEqual(found["FIX.1"]["state"], "waiting for a worker")
+        self.assertIn("worker queued", found["FIX.1"]["details"])
+        self.assertEqual(found["FIX.1"]["since"], NOW - datetime.timedelta(seconds=600))
+        text = status_page.page(data, NOW)
+        work = text.split('<section id="work"', 1)[1].split("</section>", 1)[0]
+        self.assertIn("FIX.1", work)
+        self.assertIn("worker queued", work)
+
+    def test_a_session_mentions_only_whole_ticket_ids(self):
+        records = [{"id": "FIX.1", "kind": "fix", "title": "FIX.1 — title", "status": "open",
+                    "stage": "in-progress", "priority": "P2"}]
+        machines = [{"machine": "one", "at": "2026-12-09T11:59:00Z",
+                     "sessions": [{"id": "s1", "name": "Worker", "status": "working", "updated": NOW.timestamp(),
+                                   "doing": "FIX.12 — another ticket"}]}]
+        data = {**board(), "records": records, "machines": machines}
+        found = status_overview.ticket_work(data, NOW)
+        self.assertNotIn("session Worker", found["FIX.1"]["details"])
+
+    def test_a_ticket_waiting_on_an_open_question_is_since_that_question(self):
+        records = [{"id": "FIX.1", "kind": "fix", "title": "FIX.1 — title", "status": "open", "priority": "P2"}]
+        question = {"kind": "message", "machine": "one", "at": "2026-12-09T10:00:00Z", "id": "q1",
+                    "type": "question", "to": "user", "session": "s1", "name": "Caves", "text": "Which door?",
+                    "about": "FIX.1"}
+        data = {**board(), "records": records, "events": [question],
+                "created": {"FIX.1": status_store.moment("2026-12-09T08:00:00Z").timestamp()}}
+        found = status_overview.ticket_work(data, NOW)
+        self.assertEqual(found["FIX.1"]["state"], "waits on the user")
+        self.assertEqual(found["FIX.1"]["since"], status_store.moment("2026-12-09T10:00:00Z"))
 
 
 class TicketsAndSessions(unittest.TestCase):
@@ -253,11 +426,11 @@ class TicketsAndSessions(unittest.TestCase):
                    {"id": "FIX.3", "kind": "fix", "status": "open", "priority": "P1", "owner": "Caves", "title": "FIX.3 — no room"}]
         machines = [{"machine": "one", "place": "the edit machine", "at": "2026-12-09T11:59:00Z", "sessions": [{"id": "s1", "name": "Caves", "status": "idle", "updated": NOW.timestamp()}]}]
         text = status_page.page({**board(), "records": records, "goals": goals, "machines": machines}, NOW)
-        for part in ('<section id="tracks"', '<section id="sessions"'):
+        for part in ('<section id="tracks"', '<section id="work"'):
             section = text[text.index(part):].split("</section>", 1)[0]
             self.assertIn('data-copy="#goto 105752"', section)
             self.assertIn('data-copy="#goto 105754"', section)
-            self.assertIn('src="/pic/FIX.2/0"', section)
+            self.assertIn('src="/pic/FIX.2/0?thumb', section)
             self.assertEqual(section.count('data-copy="#goto'), 2 * section.count('data-copy="#goto 105752"'))
         self.assertNotIn("/pic/FIX.3/", text)
 
@@ -286,7 +459,7 @@ class TicketsAndSessions(unittest.TestCase):
         self.assertNotIn("gone-role", receivers)
         text = status_page.page(full, NOW)
         self.assertIn("from long ago", text)
-        self.assertNotIn("Oldie</b>", text[text.index('<section id="sessions"'):])
+        self.assertNotIn("Oldie", panels(text)["overview"]["text"])
 
     def test_sessions_and_senders_carry_their_machine_tag_and_the_user_is_you(self):
         machines = [{"machine": "lap", "place": "the edit machine", "at": "2026-12-09T11:59:00Z", "sessions": [{"id": "s1", "name": "Caves", "status": "idle", "updated": NOW.timestamp()}]},
@@ -296,23 +469,10 @@ class TicketsAndSessions(unittest.TestCase):
                   {"kind": "message", "machine": "lap", "at": "2026-12-09T11:20:00Z", "id": "m2", "actor": "user", "name": "someone",
                    "to": "Bake", "text": "from the user"}]
         text = status_page.page({**board(), "machines": machines, "events": events}, NOW, token="t")
-        cards = text[text.index('<section id="sessions"'):]
-        self.assertIn('<span class="tag">laptop</span> <b>Caves</b>', cards)
-        self.assertIn('<span class="tag">arch</span> <b>Bake</b>', cards)
         comms = text[text.index('<section id="comms"'):]
         self.assertIn('<span><span class="tag">arch</span> Bake → Caves</span>', comms)
         self.assertIn("<span>you → Bake</span>", comms)
         self.assertIn('label="laptop · Caves"', comms)
-
-    def test_a_served_session_card_opens_its_output_only_by_a_session_id(self):
-        ident = "0123abcd-0000-4000-8000-00000000beef"
-        machines = [{"machine": "box", "place": "the test machine", "at": "2026-12-09T11:59:00Z",
-                     "sessions": [{"id": ident, "name": "Caves", "status": "idle", "updated": NOW.timestamp()}, {"id": "s1\"><x", "name": "Odd"}]}]
-        served = status_page.page({**board(), "machines": machines}, NOW, token="t")
-        self.assertIn(f'<a class="output" href="/session/{ident}" target="_blank" rel="noopener">Output</a>', served)
-        self.assertEqual(served.count('class="output"'), 1)
-        self.assertIn(f'<form class="quick" data-to="{ident}"', served)
-        self.assertNotIn('class="output"', status_page.page({**board(), "machines": machines}, NOW))
 
     def test_the_sessions_a_session_view_finds_are_live_and_fresh_like_the_page(self):
         ident = "0123abcd-0000-4000-8000-00000000beef"
@@ -351,13 +511,21 @@ class Tabs(unittest.TestCase):
         self.assertEqual([name for name, one in found.items() if not one["hidden"]], ["overview"])
         for name in found:
             self.assertIn(f'href="#{name}"', text)
-        where = {"overview": ("waits-on-you", "machines", "sessions", "issues", "summary-reports"), "acceptance": ("accept",), "communication": ("comms",),
-                 "landed": ("tickets-summary", "landings", "landing"), "topics": ("tickets", "tracks", "topics-reports")}
+        where = {"overview": ("project-pulse", "machines", "work", "ticket-states", "session-stats"), "acceptance": ("accept",), "communication": ("comms",),
+                 "landed": ("tickets-summary", "landing", "machine-board", "landings"), "topics": ("tickets", "tracks", "topics-reports")}
         self.assertNotIn("operations", found)
+        for gone in ('id="issues"', 'id="waits-on-you"', 'id="work-requests"', 'class="quick"'):
+            self.assertNotIn(gone, found["overview"]["text"])
         for name, sections in where.items():
             for section in sections:
                 self.assertIn(f'<section id="{section}"', found[name]["text"])
         self.assertEqual(len(re.findall(r' id="([^"]+)"', text)), len(set(re.findall(r' id="([^"]+)"', text))))
+
+    def test_the_tickets_block_leads_the_landings_tab(self):
+        found = panels(status_page.page(board(), NOW))
+        landed = found["landed"]["text"]
+        self.assertLess(landed.index('id="tickets-summary"'), landed.index('id="landing"'))
+        self.assertNotIn('id="tickets-summary"', found["topics"]["text"])
 
     def test_topics_show_only_the_current_handoff_and_escape_its_words(self):
         data = board()
@@ -677,9 +845,10 @@ class Drawn(unittest.TestCase):
         machines = [{"machine": "one", "at": "2026-12-09T11:59:00Z", "package": "p: baking", "queue": ["q fix/c"], "memory_free_gb": 2,
                      "memory_total_gb": 30, "disk_free_gb": 90, "disk_total_gb": 900, "load": 3.0, "cores": 12,
                      "sessions": [{"id": "s1", "name": "Caves", "status": "busy"}],
-                     "godots": [{"kind": "screenshots", "folder": "mume3d-caves", "what": "capture.gd", "minutes": 4, "gb": 6.8}] * 2,
-                     "slots": {"limit": 2, "occupied": 1, "waiting": 3, "longest_wait": 11,
-                               "holders": [{"minutes": 12, "gb": 12.0, "what": "godot_slot.sh run_all.sh"}]},
+                     "runs": [{"kind": "screenshots", "branches": ["fix/c"], "session": "s1", "seconds": 300,
+                               "slots": [{"folder": "", "slot": 1, "what": "capture.gd", "seconds": 240, "gb": 6.8}]}],
+                     "slots": {"limit": 2, "occupied": 1, "held": [1], "waiting": 3, "longest_wait": 11,
+                               "folders": [{"name": "", "limit": 2, "held": [1]}]},
                      "jobs": [{"name": "gate-a", "minutes": 2, "what": "quick_gate", "session": "s1"}]}]
         full = {**board(), "events": events, "branches": branches, "machines": machines}
         found = status_board.queue(full, NOW)
@@ -687,10 +856,30 @@ class Drawn(unittest.TestCase):
                          (["gate-a: quick_gate"], ["handed over fix/a @ aaaaaaaaaa"]))
         self.assertEqual([i["what"] for i in found["job queue"]], ["queued package q fix/c"])
         text = status_page.page(full, NOW)
-        for expected in ("<b>Testing</b>", ">Caves</a>", "queued package q fix/c", "<b>Waiting</b> for the coordinator to take it", "memory low", "Sessions: 1 open, 1 working", "1 of 2 slots, 3 waiting for one",
-                         "<b>screenshots</b> mume3d-caves", "<b>job</b> gate-a",
-                         "3 wait for a slot, the longest 11 min, and 1 of 2 are unoccupied", "<b>holds a slot</b> 12 min, 12.0 GB", "last event: handover fix/a"):
+        for expected in ("Packages queued here · 1", "<b>Waiting</b> for the coordinator to take it", "memory low",
+                         "1 of 2 slots, 3 waiting for one", "1 running, 0 waiting, 1 package queued, a package runs",
+                         "Waiting to land · 1", "What runs here",
+                         "<b>slot 1</b> free",
+                         '<span class="job-kind screenshots">Screenshots</span><b>slot 2</b> fix/c · Caves · capture.gd · 4 min · 6.8 GB',
+                         '<span class="job-kind landing">Landing</span><b>queued</b> q fix/c',
+                         '<span class="job-kind landing">Landing</span><b>running</b> p: baking',
+                         '<span class="job-kind landing">Landing</span><b>Waiting</b>',
+                         "3 wait for a slot, the longest 11 min, and 1 of 2 are unoccupied"):
             self.assertIn(expected, text)
+        board_text = text.split('<section id="machine-board"', 1)[1].split("</section>", 1)[0]
+        self.assertLess(board_text.index("<b>slot 2</b>"), board_text.index("Packages queued here · 1"))
+
+    def test_a_landing_shows_where_it_landed_how_long_it_took_and_its_failures(self):
+        sha = "b" * 40
+        package = lambda at, step: {"at": at, "machine": "box", "kind": "package", "package": "nb9", "step": step}
+        events = [package("2026-12-09T10:00:00Z", "STARTED nb9 (2 branches)"), package("2026-12-09T10:05:00Z", "FAILED: preflight"),
+                  package("2026-12-09T10:20:00Z", f"LANDED {sha[:10]}")]
+        landings = [{"package": "nb9", "branches": ["fix/a", "fix/b"], "tickets": ["FIX.1"], "changes": ["Doors open."],
+                     "at": int(NOW.timestamp()) - 3600, "sha": sha, "shots": False}]
+        machines = [{"machine": "box", "place": "the rented machine", "at": "2026-12-09T11:59:00Z"}]
+        text = status_page.landed_list({**board(), "events": events, "landings": landings, "machines": machines}, NOW, 12)
+        for mark in ("the rented machine", "2 branches", "1 ticket", "took 20m 00s", "failed 1\u00d7 and resumed", "Doors open."):
+            self.assertIn(mark, text)
 
 
 class WorkLines(unittest.TestCase):
@@ -740,6 +929,152 @@ class WorkLines(unittest.TestCase):
         for expected in ("FIX.9 — doors", "P1", "handed-over", "Assigned", "Caves", "wt-caves", "fix/9", "gated", "# FIX.9 &lt;body&gt;"):
             self.assertIn(expected, page)
         self.assertIsNone(status_page.ticket_page({"records": records, "events": []}, "FIX.10"))
+
+
+class LayoutEditorLaunch(unittest.TestCase):
+    def free_port(self):
+        with closing(socket.socket()) as listener:
+            listener.bind(("127.0.0.1", 0))
+            return listener.getsockname()[1]
+
+    def handler(self, payload):
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                body = json.dumps(payload).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+        return Handler
+
+    def serve(self, port, payload):
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", port), self.handler(payload))
+        threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return server
+
+    def test_an_existing_layout_editor_is_reused(self):
+        port = self.free_port()
+        self.serve(port, {"editor": "layout-editor"})
+        with mock.patch("subprocess.Popen") as spawn:
+            self.assertEqual(status_page.launch_layout_editor(port=port, timeout=0.2), f"http://127.0.0.1:{port}/")
+        spawn.assert_not_called()
+
+    def test_an_unrelated_listener_is_not_taken_for_the_layout_editor(self):
+        port = self.free_port()
+        self.serve(port, {"editor": "other"})
+        with mock.patch("subprocess.Popen") as spawn, \
+                self.assertRaisesRegex(status_page.LayoutEditorError, "something other than the layout editor"):
+            status_page.launch_layout_editor(layout=ROOT / "layout.json", port=port, timeout=0.2)
+        spawn.assert_not_called()
+
+    def test_launch_waits_until_the_started_editor_answers(self):
+        port = self.free_port()
+        holder = {}
+        class FakeProcess:
+            def poll(self):
+                return None
+        def spawn(argv, **kwargs):
+            self.assertIn(f"--port={port}", argv)
+            handler = self.handler({"editor": "layout-editor"})
+            def run():
+                time.sleep(0.1)
+                server = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
+                holder["server"] = server
+                server.serve_forever(poll_interval=0.01)
+            threading.Thread(target=run, daemon=True).start()
+            return FakeProcess()
+        with mock.patch("subprocess.Popen", side_effect=spawn):
+            started = time.monotonic()
+            self.assertEqual(status_page.launch_layout_editor(layout=ROOT / "layout.json", port=port, timeout=2),
+                             f"http://127.0.0.1:{port}/")
+            self.assertGreaterEqual(time.monotonic() - started, 0.09)
+        server = holder["server"]
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+
+    def test_a_start_that_never_listens_is_a_plain_error(self):
+        port = self.free_port()
+        class FakeProcess:
+            terminated = False
+            killed = False
+            def poll(self):
+                return None
+            def terminate(self):
+                self.terminated = True
+            def wait(self, timeout=None):
+                return 0
+            def kill(self):
+                self.killed = True
+        process = FakeProcess()
+        with mock.patch("subprocess.Popen", return_value=process), \
+                self.assertRaisesRegex(status_page.LayoutEditorError, f"did not start on port {port}"):
+            status_page.launch_layout_editor(layout=ROOT / "layout.json", port=port, timeout=0.15)
+        self.assertTrue(process.terminated)
+
+
+class Overview(unittest.TestCase):
+    def test_ticket_states_are_fix_perf_mapedit_and_bake(self):
+        records = [{"id": f"{kind.upper()}.1", "kind": kind, "status": "open", "priority": "P2", "title": "x"}
+                   for kind in status_board.KINDS]
+        text = panels(status_page.page({**board(), "records": records}, NOW))["overview"]["text"]
+        states = text.split('<section id="ticket-states"', 1)[1].split("</section>", 1)[0]
+        self.assertEqual(re.findall(r'<th scope="row">([^<]+)</th>', states),
+                         [status_board.KINDS[name] for name in status_page.OVERVIEW_KINDS])
+        order = [text.index(f'<section id="{name}"') for name in ("machines", "ticket-states", "work", "session-stats")]
+        self.assertEqual(order, sorted(order))
+
+    def test_session_stats_count_by_machine_and_state_without_naming_a_session(self):
+        rows = [{"id": "a", "name": "Caves", "status": "working", "updated": NOW.timestamp()},
+                {"id": "b", "name": "Doors", "status": "idle", "live_idle": True, "updated": NOW.timestamp()},
+                {"id": "c", "name": "Gone", "status": "closed", "updated": NOW.timestamp()}]
+        data = {**board(), "machines": [{"machine": "one", "place": "the test machine", "at": "2026-12-09T11:59:00Z", "sessions": rows}]}
+        text = status_page.status_overview.session_stats(data, NOW)
+        row = text.split('<th scope="row">the test machine</th>', 1)[1].split("</tr>", 1)[0]
+        self.assertEqual(re.findall(r'<td class="number">(?:<b>)?(\d+)', row), ["1", "0", "0", "1", "2"])
+        self.assertIn("1 archived", text)
+        for name in ("Caves", "Doors", "Gone"):
+            self.assertNotIn(name, text)
+
+
+class ForYou(unittest.TestCase):
+    def test_the_for_you_refresh_reads_the_last_board_and_the_events_written_since(self):
+        calls = []
+        source = status_page.Source(collect=board, live=lambda data: calls.append(1) or data, say=lambda: None, quick=0,
+                                    writer=lambda kind, fields, **named: {"kind": kind, **fields})
+        source.text()
+        built = len(calls)
+        source.write("message", {"machine": "one", "at": "2026-12-09T11:50:00Z", "id": "late", "type": "question",
+                                 "to": "user", "session": "s1", "text": "Asked after the board was built?"})
+        self.assertIn("Asked after the board was built?", json.loads(source.for_you())["html"])
+        self.assertEqual(len(calls), built)
+
+    def test_only_a_blocker_that_waits_on_the_user_reaches_for_you(self):
+        for text, wanted in (("FEAT.453 needs a user decision: new textures or tints", True),
+                             ("Waiting on the user's question 2c8efcf8bc39.", True), ("User: Freesound previews yes or no", True),
+                             ("The user, 2026-12-22: the code stays, probably continued later", False),
+                             ("Worker capacity is available. The launcher stops before pickup", False)):
+            self.assertEqual(status_page.status_overview.needs_user({"text": text}), wanted, text)
+
+    def test_the_for_you_part_is_the_panel_alone_with_its_count(self):
+        events = [{"kind": "message", "machine": "one", "at": "2026-12-09T11:50:00Z", "id": "ask", "type": "question",
+                   "to": "user", "session": "s1", "text": "Tints or new textures?"}]
+        part = json.loads(status_page.for_you_part({**board(), "events": events}, NOW, "t"))
+        self.assertEqual({"html", "count"}, set(part))
+        self.assertEqual(part["count"], 1)
+        self.assertIn("Tints or new textures?", part["html"])
+        self.assertNotIn("<main", part["html"])
+
+    def test_the_send_dialog_sits_outside_the_swapped_main(self):
+        text = status_page.page(board(), NOW, token="t")
+        self.assertLess(text.index("</main>"), text.index('<dialog class="send-dialog"'))
+        self.assertIn("data-compose", text)
+        self.assertNotIn('<dialog class="send-dialog"', status_page.page(board(), NOW))
 
 
 class Connection:
@@ -816,6 +1151,10 @@ class Served(unittest.TestCase):
 
     def test_any_other_path_is_not_found(self):
         self.get("/events", status=404)
+
+    def test_the_removed_usage_and_efficiency_pages_are_not_found(self):
+        self.get("/usage", status=404)
+        self.get("/efficiency", status=404)
 
 
 if __name__ == "__main__":

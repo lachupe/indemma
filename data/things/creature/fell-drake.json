@@ -1,0 +1,45 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:fell-drake",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Fell_Drake_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "fell drake",
+    "drake",
+    "dragon",
+    "lizard"
+   ],
+   "picture": "inventory-1223/fell-drake-tripo",
+   "shows": "grey wingless drake with horned head and long spiny tail",
+   "source": "tripo-studio/tc1221/finished/050-fell-drake.glb",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "drake",
+    "fell drake",
+    "dragon",
+    "lizard beast"
+   ],
+   "picture": "tripo/felldrake-p1/model-rendered.webp",
+   "shows": "dark wingless drake with horns, spine ridge and long tail",
+   "source": "tripo/felldrake-p1",
+   "take_of": "tripo-studio/tc1221/finished/050-fell-drake.glb",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

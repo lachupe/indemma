@@ -64,7 +64,7 @@ func stamps_of(ids: Array) -> Dictionary:
 	var knowledge := RecordingKnowledge.new()
 	var out: Dictionary = {}
 	for id: String in ids:
-		var room: Dictionary = RoomEmit.entry(catalogue, overlay, id, knowledge, {})
+		var room: Dictionary = RoomEmit.entry(catalogue, overlay, id, knowledge, {}, {})
 		for family: String in room.get("families", {}):
 			out[id + "|" + family] = room["families"][family]["stamp"]
 	return out
@@ -135,7 +135,7 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 	var knowledge := RecordingKnowledge.new()
 	for id: String in chosen:
 		made[id] = ground_of(id)
-		var room: Dictionary = RoomEmit.entry(catalogue, overlay, id, knowledge, {})
+		var room: Dictionary = RoomEmit.entry(catalogue, overlay, id, knowledge, {}, {})
 		check(not room.is_empty() and (room["families"] as Dictionary).has(RoomEmit.GROUND), "%s (%s): the bake's producer emits the room" % [id, chosen[id]])
 		if STOOD.has(id):
 			stand_otherwise(made[id], room["families"][RoomEmit.GROUND], STOOD[id])
@@ -247,8 +247,11 @@ func fill_keeps_every_tile(store: TileStore, chosen: Dictionary, policy: Discove
 		check_eq(sink.floors.size(), grounds.size(), "%s: every ground batch has a ready floor" % id)
 		var again: RoomSink = RoomTiles.sink_of(catalogue, id, overlay, policy)
 		for k: int in mini(sink.floors.size(), again.floors.size()):
+			var record: Dictionary = grounds[k]["record"]
+			var unseen: bool = bool(record.get("hidden", false)) and not bool(record.get("relief", false))
+			check((sink.floors[k] == null) == unseen, "%s: a flat hidden floor has no mesh, every other floor has one" % id)
 			check(sink.floors[k] == again.floors[k], "%s: a floor is made once and kept" % id)
-			check(sink.floors[k].get_surface_count() <= 1, "%s: a floor is one surface at most" % id)
+			check(sink.floors[k] == null or sink.floors[k].get_surface_count() <= 1, "%s: a floor is one surface at most" % id)
 	fill_makes_every_dressing(fill, chosen, policy)
 	fill_prepares_shell_facts(fill, chosen, policy)
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
@@ -339,10 +342,7 @@ func secret_corridor() -> MapCatalogue:
 	for id: String in ways:
 		LayoutOrder.add_room(map, id, Vector3i(id.to_int(), 0, 0), "CAVERN", ways[id])
 	for hidden: Array in [["2", "east"], ["3", "west"]]:
-		var entry: Dictionary = map.rooms[hidden[0]]["exits"][hidden[1]]
-		entry["flags"] = ["EXIT", "DOOR"]
-		entry["door_flags"] = ["HIDDEN"]
-		entry["door_name"] = "slab"
+		map.room_table.change_exit(hidden[0], hidden[1], {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "slab"})
 	check_eq(BakedFixture.layout(map, overlay), "", "the corridor's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the corridor's edges and ways are baked")
 	return map
@@ -355,7 +355,7 @@ func finds_change_the_facts() -> void:
 		policy.visit(id)
 	var fill := RoomFill.new()
 	fill.prepare_walls = true
-	var ids: Array = map.rooms.keys()
+	var ids: Array = map.room_table.ids()
 	walls_answer(fill, ids, "with a room not entered", map)
 	policy.visit("3")
 	var produced: int = fill.closures_produced
@@ -386,7 +386,7 @@ func some_walls(kind: String, across: String) -> RoomWalls:
 
 func columns_hold_changed_rooms() -> void:
 	var columns := WallColumns.new()
-	columns.lay_out({"30": {}, "4": {}, "200": {}})
+	columns.lay_out(["30", "4", "200"])
 	for id: String in ["200", "4", "30"]:
 		check(not columns.has(id) and columns.walls(id) == null, "%s: no answer before it is made" % id)
 		columns.keep(id, some_walls("stone", id))
@@ -554,6 +554,14 @@ static func nodes_of(view: MapRoomView) -> Array[Dictionary]:
 		var material := node.material_override as ShaderMaterial
 		found.append({"transform": node.transform, "visible": node.visible, "box": node.mesh.get_aabb(),
 			"shader": material.shader if material != null else null, "material": material, "floor": view.has_meta("floor_mesh") and view.get_meta("floor_mesh") == node.mesh})
+	if found.is_empty() and view.floor_undrawn and view.room_sink != null:
+		var batches: Array[Dictionary] = view.room_sink.of_part(RoomSink.GROUND)
+		if not batches.is_empty():
+			var held: Variant = view.get_meta("floor_mesh") if view.has_meta("floor_mesh") else null
+			var mesh: ArrayMesh = held as ArrayMesh if held != null else (view.room_sink.floors[0] if not view.room_sink.floors.is_empty() and view.room_sink.floors[0] != null else RoomFill.make_floor(batches[0]))
+			var drawn: ShaderMaterial = RoomAttach.ground_material(null, view.floor_inputs)
+			found.append({"transform": view.floor_transform, "visible": false, "box": mesh.get_aabb(), "shader": drawn.shader, "material": drawn,
+				"floor": held != null and held == mesh})
 	return found
 
 func same_ground(id: String, kind: String, made: Dictionary, stored: Dictionary) -> void:

@@ -32,7 +32,8 @@ advisory only. Never stash, reset, `git add -A`, or touch another session's work
 old task views dropped and rebuilt, `tests/architecture_allowlist.json` merged three-way by `tools/merge_allowlist.py`),
 brings what the merge changed into the worktree (`tools/sync_checkout.sh`), gates, writes the CHANGELOG entry, pushes
 fast-forward only, brings the shared checkout along, and with `--cleanup` removes the worktree and branch once the branch
-is on main. The coordinator lands batches through `tools/land_package.sh`, which calls land.sh (skill indemma-run-batch); land.sh
+is on main. After every landing, each branch on GitHub whose tip the landing brought to main is deleted there; a branch
+with newer commits stays, and so do `release` and `ledger`. The coordinator lands batches through `tools/land_package.sh`, which calls land.sh (skill indemma-run-batch); land.sh
 alone is for a single branch or text only.
 
 ```
@@ -129,6 +130,14 @@ takes the smokes and their headers from the index, so a smoke that only lies in 
 is dropped from `tests/tiers.txt` whatever the folder holds, and one tracked but missing from the folder stays listed. The facts table
 reads only `docs/contracts/facts.json` and the page, so it has no such choice. A generator that fails stops the landing (land.sh exit 1,
 before any lock or push; a package fails, naming the generator and `regenerate.log`). It prints one line when it committed.
+
+**After the bake: every test once, then the failed ones alone** (the user, 2026-12-24: "We do bake, we run tests. All tests. Then we see
+which tests failed, we fix them once by one, see if this is a small fix, neglectible or may be postponed. Then we rerun SINGLE TESTS and
+land it"; the checks before the bake stay as they are). A package whose tests failed names them and stops; nothing restarts by itself. Fix
+each, then `tools/land_package.sh --resume NAME fix/BRANCH`: when no bake is needed, `land.sh --gate --retest` reruns only the tests
+that failed in the package's own last whole gate of this same baked world and have not passed since (`tools/gate_retest.py` names them), with the compile test and the lint checks, and lands. `--tests=a,b`
+adds some, `--all-tests` runs every one, `--postpone=TEST:TICKET,...` lands with that test red, only by the user's word. A new bake, or a gate that did not
+finish, means every test again.
 
 **Resume (FEAT.326).** A failed package keeps `land/NAME`, its worktree and its bake (a failed run commits tracked leftovers there as
 a WIP commit, so the next package cannot reset them). `tools/land_package.sh --resume NAME [BRANCH...]` continues it instead of starting
@@ -270,6 +279,7 @@ python3 tools/task_index.py list --kind=mapedit --priority=P0  # filtered, tab s
 python3 tools/task_index.py find "Bree"                        # id, status, path: ids, former ids, titles, bodies
 python3 tools/task_index.py new --kind=mapedit --title="Bree gate, closer to the road"   # WRITES a record; reserves the ID on origin
 python3 tools/task_index.py set FIX.12 needs-verification      # status (clears the owner of a finished record); `done` is refused with what is missing (ADR 0521)
+python3 tools/task_index.py assign FIX.12 --track="House kit"  # the track that owns the ticket; `--clear` removes it; the assigned category is derived
 python3 tools/task_index.py close FIX.12 --quote="WORDS" --day=2026-12-21 --source="chat"   # the user's own word closes it, never a session's opinion
 python3 tools/ticket_review.py closing                         # read only: every landed ticket still open, `closes` or what is missing
 python3 tools/accept.py [IDS...]                               # the user's Done/Broken/Skip page (stage `user` only); then `accept.py apply RESULTS.json` (written on the records branch at once); a ticket with a `## Cases to check` table opens at any stage and lists its rooms
@@ -300,6 +310,7 @@ python3 tools/task_index.py check                              # "Records checke
   it (exit 5, before the merge; `--sha` and text-only landings too) and land_package.sh drops it before merging it. Fix it
   with the trailer, or move the record back to `fixing` when the branch does not finish the ticket.
 - A task's remaining scope and status say what is left; set `needs-verification` for finished work; it closes by the rule of ADR 0521.
+- `assigned` is a derived category: an `open` ticket with no pipeline stage and a track (the `track` field, a goals or bake-track listing, or owner/assignment). Never write `status: "assigned"` into a record; old checkouts reject unknown statuses. `assign ID [ID...] --track=NAME` writes the optional `track` field, which old checkouts ignore.
 
 ## Screenshot check
 

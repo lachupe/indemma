@@ -68,7 +68,7 @@ static func t3(app: Node, fade: bool) -> Dictionary:
 	var hill_sides: int = 0
 	var hill_open: int = 0
 	var hill_gaps: Array[float] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD:
 			continue
 		var view := MapRoomView.new()
@@ -154,7 +154,7 @@ func probe_hill_volume() -> void:
 	var whole: float = 0.0
 	var rooms: int = 0
 	var touched: int = 0
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or not catalogue.field(id, "terrain", "") in ["HILLS", "MOUNTAINS"]:
 			continue
 		var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, id, true)
@@ -186,7 +186,7 @@ func probe_t9() -> void:
 	var sized: int = 0
 	var ends: Array = [[0, 2], [0, 1], [1, 3], [2, 3]]
 	var facing: Array = [[1, 3], [2, 3], [0, 2], [0, 1]]
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.field(id, "terrain", "") != "UNDERWATER":
 			continue
 		if layout.dims_of(id) != Vector2.ONE or RectIndex.size_offset(layout, id) != Vector3.ZERO:
@@ -541,7 +541,7 @@ static func room_tag(layout: MapLayout, view: MapRoomView) -> String:
 	return ""
 
 static func room_text(catalogue: MapCatalogue, id: String) -> String:
-	return "%s %s" % [id, str(catalogue.rooms.get(id, {}).get("name", "")).left(26)]
+	return "%s %s" % [id, catalogue.room_table.name_of(id).left(26)]
 
 
 static func audit_pieces(audit: Audit, catalogue: MapCatalogue, index: Dictionary, land: LandHeight, view: MapRoomView, pieces: Array) -> void:
@@ -950,7 +950,7 @@ static func audit_sources(audit: Audit, catalogue: MapCatalogue, index: Dictiona
 static func round_order(catalogue: MapCatalogue, band: int = 5) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
 	var ids: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or not catalogue.drawn(id) or not catalogue.mapped(id) \
 				or MapPresentation.is_deathtrap(catalogue, id):
 			continue
@@ -1137,7 +1137,7 @@ static func root_frame(layout: MapLayout, root: LocalSpaceRoot) -> StringName:
 static func scaled_cliff_rooms(app: Node3D, audit: Audit) -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if ReliefScale.of(layout, id) >= 1.0:
 			continue
 		audit.seen("i", "(relief-scaled rooms)")
@@ -1193,7 +1193,7 @@ static func land_curtain(app: Node3D, audit: Audit) -> void:
 	var h: int = heights.get_height()
 	var at := func(x: int, y: int) -> float:
 		return heights.get_pixel(clampi(x, 0, w - 1), clampi(y, 0, h - 1)).r
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0 or not MapLayout.unit_room(layout, id):
 			continue
 		var cell: Vector3i = layout.cell_of(id)

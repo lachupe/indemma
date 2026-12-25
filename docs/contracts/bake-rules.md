@@ -275,6 +275,15 @@ The house of a legend's home seen from the street asks the same rules. No code n
 *Held by* `tests/test_wall_wear.py`, `tests/test_layout_facts.py`, `tests/test_edges_kits.py`, `tests/test_battlements.py`.
 *From* 0174, FEAT.407.
 
+**5.15 A window stands only where there is open air before it.** What stands before a stretch of wall is one fact
+(wall.stands_before, `bake/inputs/open_air.py`): another closed room, rock, raised earth, the town's wall or a lane's house within three units,
+judged at the window's own height over the whole three units. A wall between a closed room and an open one is asked from the closed room; a yard's own wall from the yard. The side step lays the same kit's plain wall there and the edge step names the plot house whose wall is blank there;
+neither has a rule of its own. Three units, because everything that blocks a window stands within 2.2 (touching, or the town's wall outside its
+rooms) and the next thing out is an alley of 3.3 a player walks. A gallery, a balcony or a window the rooms' own words give is air. The rule never
+reads ways or secrets, so no window tells of a hidden one.
+*Held by* `tests/test_open_air.py`; `tools/windows_census.py` measures the baked windows.
+*From* FIX.1638.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,
@@ -345,7 +354,7 @@ takes the whole map.
 | `3r` | decides the facts of a room that the game reads: sky, ground, ways | room |
 | `3y` | judges the edges and the doors and stops the bake on a fault | check |
 | `5h` | solves the height of every room and lays the coarse land | room |
-| `5` | lays the land on those heights: water, cliffs, and the floors in the ground | tile |
+| `5` | lays the land on those heights: water, cliffs, and the floors in the ground (the deck of a room up a tree is a fixed floor and lays no ground: the land under it is the land round it; a building entered off that deck stands on that land, its way in at the deck: `bake/planes/aloft_fronts.py`) | tile |
 | `6e` | answers the sides that step 3 left open because they depend on the land | side |
 | `6c` | names the rooms and frames that belong to a cave shell | cave |
 | `6w` | decides how every way climbs on the land and where it ends | room |
@@ -367,11 +376,14 @@ takes the whole map.
 | `8y` | judges the ways, the hand edits and the layout, and stops the bake on a fault | check |
 | `8g` | draws the ground and cover pictures for the far view, in Godot | picture |
 | `8f` | draws the far view, in Godot | tile |
-| `8t` | makes ground, trees and props of every room, in Godot | room |
+| `8t` | makes ground, trees and props of every room, and the floor numbers of the drawn rooms that need a floor picture (a road, a border, a shore, or a water floor of terrain 4 to 6; a sea bottom needs none), taken from the ground record before any dressing, with the kind the floor is drawn with (a floor the room's words name is CITY on land: the names are the store pieces `room_floor`, put by step 5 from `room_floors.json`, and a changed name wakes that room alone), and without relief, with the open ground, the floor kind and the culture floor of the room (`FloorLook`, shared with the game; false or 0 left out), in Godot | room |
 | `8tp` | packs the room tiles that changed | tile |
 | `8te` | writes the room tiles as one file | file |
+| `8u` | draws where the grounds, roads and shores of a room floor lie, as one small picture | picture |
+| `8ue` | writes the floor pictures as one file | file |
 | `8c` | packs the side pieces that changed into tiles | tile |
 | `8ce` | writes the side tiles as one file | file |
+| `8m` | writes the rooms of the map as one table for the game | file |
 | `9` | lists every file with what it was made from | file |
 | `10` | judges the far view and the list of files, reads every earlier verdict back, and stops the bake on a fault | check |
 | `11` | puts the release into `data/world/` | file |
@@ -396,8 +408,9 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 2.5 | `world.json` and its piece `world_meta` hold the hash of the map and the sum of `found.json` | FEAT.586 |
 | 2.5 | `mountain_block` of `5` holds two clocks; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdict `layout_pieces` of `8y` holds the sum of the piece of `8x`, and every kept verdict holds full paths | FEAT.586 |
 | 2.5 | `room_tiles.bin` of `8te` holds the sums of the scripts that made it | BAKE.104 |
+| 2.5 | `map.var` of `8m` holds the hash of the map, by which the game knows whether the file is of the map it reads | BAKE.155 |
 | 2.6 | Ten steps from `7p` to `8t` read files of other steps | FEAT.586 |
-| 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5h`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g` and `8t` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | BAKE.109 |
+| 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5h`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g`, `8t` and `8m` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | BAKE.109 |
 | 3.3 | `world_edges`, `surface_doc`, `world_meta`, `surface_inputs` and the two of `heights_objects` are documents about the whole map, each in one piece | FEAT.586 |
 | 3.5 | The passes of step 5 after its tiles run over the whole map, on one core | BAKE.164 |
 | 3.7 | `6e`, `6c`, `7p`, `7c`, `7s`, `8i`, `8tp` and `8c` have no test of their own, only the rehearsal bake, whose differences warn; `8t` has neither | FEAT.586 |

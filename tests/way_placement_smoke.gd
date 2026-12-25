@@ -175,9 +175,9 @@ func lean_checks(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			and is_zero_approx(wrapf(float(cellar["facing"]) - RoomWays.facing_to("up", side), -180.0, 180.0)),
 			"and its back is against it, facing away from it: back %s, the wall at %s" % [back, spot])
 	var meadow: Dictionary = RoomLayout.resolve(catalogue, overlay, "100", ["up"])["exit:up"]
-	check(not str(meadow["way"]) in WayRules.CLIMBS and str(meadow.get("branch", "")) == "no support"
-		and str((meadow.get("support", {}) as Dictionary).get("kind", "")) == "none" and str(meadow.get("climbed", "")) != "",
-		"A climb with nothing in its room to lean on stands free, a walked kind: %s %s (%s)" % [meadow["way"], meadow.get("branch", ""), meadow.get("climbed", "")])
+	check(str(meadow["way"]) in WayRules.CLIMBS and str(meadow.get("branch", "")) == "free"
+		and str((meadow.get("support", {}) as Dictionary).get("kind", "")) == "none" and not meadow.has("climbed"),
+		"A climb with nothing in its room to lean on stands free as its own climbed kind, as the bake's way_lean.stand_free(): %s %s" % [meadow["way"], meadow.get("branch", "")])
 
 func side_passage_checks() -> void:
 	var catalogue := MapCatalogue.new()
@@ -270,9 +270,9 @@ func floor_step_checks() -> void:
 		{"id": 200, "open": true, "step": STEP, "flag": "", "back": true, "said": "A low cavern."},
 		{"id": 210, "open": false, "step": 0.0, "flag": "", "back": true, "said": "A low cavern."},
 		{"id": 220, "open": false, "step": STEP, "flag": "DOOR", "back": true, "said": "A low cavern."},
-		{"id": 230, "open": false, "step": STEP, "flag": "CLIMB", "back": true, "said": "A low cavern."},
-		{"id": 240, "open": false, "step": STEP, "flag": "", "back": false, "said": "A low cavern."},
-		{"id": 250, "open": false, "step": 4.6, "flag": "", "back": true, "said": "A ladder leads down."}]
+		{"id": 230, "open": false, "climb": true, "step": STEP, "flag": "CLIMB", "back": true, "said": "A low cavern."},
+		{"id": 240, "open": false, "climb": true, "step": STEP, "flag": "", "back": false, "said": "A low cavern."},
+		{"id": 250, "open": false, "climb": true, "step": 4.6, "flag": "", "back": true, "said": "A ladder leads down."}]
 	WayRules.shell_rooms = {}
 	for one: Dictionary in cases:
 		var at: int = int(one["id"])
@@ -296,6 +296,12 @@ func floor_step_checks() -> void:
 			and absf(layout.ground.stand_height(high) - layout.ground.stand_height(low) - float(one["step"])) < 0.01,
 			"%s: one storey, %.1f between the floors: %.2f" % [name, float(one["step"]), layout.ground.stand_height(high) - layout.ground.stand_height(low)])
 		var upper: Dictionary = RoomLayout.resolve(catalogue, overlay, high, ["down"])["exit:down"]
+		if bool(one.get("climb", false)):
+			var lower_end: Dictionary = RoomLayout.resolve(catalogue, overlay, low, ["up"])["exit:up"]
+			check(str(upper.get("branch", "")) == "climb at side" and str(upper.get("placed_by", "")) == "shell"
+				and str(lower_end.get("branch", "")) == "climb at side" and not upper.has("passage"),
+				"%s climbs at its side: %s / %s" % [name, upper.get("branch", "none"), lower_end.get("branch", "none")])
+			continue
 		if not bool(one["open"]):
 			check(not str(upper.get("branch", "")) in ["side passage", "climb at side"] and not upper.has("passage"),
 				"%s keeps its plain way: %s" % [name, upper.get("branch", "none")])
@@ -369,7 +375,7 @@ func well_checks() -> void:
 	check(middle["exit:up"]["placed_by"] == "hand" and middle["exit:down"]["placed_by"] == "linked"
 		and not bool(middle["exit:up"].get("well", false)),
 		"A way up placed by hand and a way down linked below both stay: %s / %s" % [middle["exit:up"]["placed_by"], middle["exit:down"]["placed_by"]])
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	var differ: Array[String] = same_with_cache(catalogue, overlay, ids)
 	check(differ.is_empty(), "The per-pass cache gives the same places as no cache: %s differ" % [differ])
@@ -432,7 +438,7 @@ func map_checks() -> void:
 	var plate_south: Array[String] = []
 	var columns: int = 0
 	var columns_apart: Array[String] = []
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		var ways: Array[String] = []
@@ -457,7 +463,7 @@ func map_checks() -> void:
 				if not under.is_empty():
 					var lower_end: Dictionary = (records.rooms.get(under, {}) as Dictionary).get("up", {})
 					var partner: Dictionary = RoomAnchors.placed_ways(catalogue, under).get("up", {})
-					if partner.is_empty() or not layout.rooms.has(under):
+					if partner.is_empty() or not layout.room_table.has(under):
 						columns_apart.append("%s down: missing way up in %s" % [id, under])
 					elif not shell_or_spiral(end) and not shell_or_spiral(lower_end):
 						columns += 1
@@ -532,7 +538,7 @@ func ground_pair_checks(catalogue: MapCatalogue, ids: Array) -> void:
 			var b: Vector3 = mine["b"]
 			var lower: String = str(mine["lo"] if a.y <= b.y else mine["hi"])
 			var higher: String = far if lower == id else id
-			if lower not in [id, far] or not layout.rooms.has(lower) or not layout.rooms.has(higher):
+			if lower not in [id, far] or not layout.room_table.has(lower) or not layout.room_table.has(higher):
 				ground_bad.append("%s %s / %s: plan names the wrong endpoints" % [id, direction, far])
 				continue
 			var builder: String = GroundWays.drawer(layout, lower, higher)
@@ -542,7 +548,7 @@ func ground_pair_checks(catalogue: MapCatalogue, ids: Array) -> void:
 			if not ground_draws_as_planned(here, id, builder):
 				ground_bad.append("%s %s / %s: the end disagrees with its plan's drawer" % [id, direction, far])
 			var back_direction: String = MapPresentation.opposite(direction)
-			if id not in ExitRule.of_room(catalogue.rooms, far, back_direction):
+			if id not in catalogue.room_table.leads(far, back_direction):
 				continue
 			var there: Dictionary = RoomAnchors.placed_ways(catalogue, far).get(back_direction, {})
 			if str(there.get("placed_by", "")) == "ground":
@@ -585,7 +591,7 @@ func map_well_and_cache_checks(catalogue: MapCatalogue, overlay: MapOverlay, ids
 			overlapping.append("%s %s/%s" % [id, up["placed_by"], down["placed_by"]])
 	print("Rooms with a way up and a way down: %d; one well %d; apart %d, by up/down rule %s; overlapping %s" % [both, shared,
 		both - shared, apart_by, overlapping])
-	if catalogue.rooms.has("37199"):
+	if catalogue.room_table.has("37199"):
 		var two: Dictionary = RoomLayout.resolve(catalogue, overlay, "37199", ["up", "down"])
 		print("37199: up %s %s at %s, down %s %s at %s" % [two["exit:up"]["way"], two["exit:up"]["placed_by"], two["exit:up"]["at"],
 			two["exit:down"]["way"], two["exit:down"]["placed_by"], two["exit:down"]["at"]])
@@ -611,7 +617,7 @@ func map_well_and_cache_checks(catalogue: MapCatalogue, overlay: MapOverlay, ids
 
 func border_checks(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var layout: MapLayout = catalogue.layout
-	if catalogue.rooms.has("8238") and catalogue.rooms.has("8258"):
+	if catalogue.room_table.has("8238") and catalogue.room_table.has("8258"):
 		var border: Dictionary = LandRead.border_way(layout, "8238", "down")
 		var bend: Dictionary = RoomLayout.resolve(catalogue, overlay, "8238", ["down"])["exit:down"]
 		if border.is_empty():

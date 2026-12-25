@@ -44,14 +44,13 @@ func option_checks() -> void:
 	var odd: Dictionary = DiscoveryOptions.merged(DiscoveryOptions.DEFAULTS, {"minimap": "sideways", "deathtraps": "yes", "signs_early": true})
 	check(odd["minimap"] == "discovered" and bool(odd["deathtraps"]) and bool(odd["signs_early"]), "values an option cannot take are refused: %s" % [odd])
 
-## Rooms 1 and 2 side by side, 1 entered.
 func two_rooms() -> MapCatalogue:
 	var map := MapCatalogue.new()
 	for id: String in ["1", "2"]:
 		map.index_room({"room_id": id, "server_id": str(100 + int(id)), "name": "Room " + id, "description": "A plain room.",
 			"map_position_enu": [int(id), 0, 0], "fields": {"terrain": ["FIELD"]}, "exits": {}})
-	map.rooms["1"]["exits"]["east"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]}
-	map.rooms["2"]["exits"]["west"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]}
+	map.room_table.set_exit("1", "east", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]})
+	map.room_table.set_exit("2", "west", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]})
 	DiscoveryPolicy.of(map).configure(map, {"rooms": {"mume:101": {"src": "live", "last": 1}}}, true)
 	return map
 

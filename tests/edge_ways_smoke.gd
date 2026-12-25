@@ -76,7 +76,7 @@ func builders_once() -> void:
 	var owner: BakedEdges = BakedEdges.of(map)
 	var leaves: Dictionary[String, Array] = {}
 	for round: int in range(2):
-		for id: Variant in map.rooms:
+		for id: Variant in map.room_table.ids():
 			var view := MapRoomView.new()
 			root.add_child(view)
 			view.build_map_room(map, overlay, str(id))

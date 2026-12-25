@@ -67,7 +67,24 @@
  "family": "mob",
  "id": "mob:experienced-dunadan-officer",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Star_Captain_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "dunadan",
+    "officer",
+    "captain",
+    "soldier"
+   ],
+   "picture": "things/mob/experienced-dunadan-officer-model",
+   "shows": "Dunadan officer, helmet, dark blue-grey tunic with stars, cloak",
+   "source": "tripo-studio/people-2/experienced-dunadan-officer",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "people-2",
@@ -85,7 +102,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "experienced dúnadan officer"

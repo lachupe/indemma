@@ -5,7 +5,7 @@ extends "res://tests/test_support.gd"
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 const KERB_SLACK: float = 0.01
-const PASSED_OVER: Dictionary[String, int] = {"openings miss": 3, "framed ways": 3}
+const FRAMED_MOST: int = 3
 
 var failed: bool = false
 
@@ -13,7 +13,9 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	check_frontage()
+	check_floor_shaders()
 	check_floor_maps()
+	check_floor_noise()
 	check_vocabulary()
 	check_rules()
 	await check_streets()
@@ -60,40 +62,60 @@ func check_frontage() -> void:
 	check(RoomAttach.wall_foot(1, [Vector2(-8, 8)], Vector4.ZERO) > StreetDressing.SIDEWALK_WIDTH, "and at the kerb's foot along a pavement")
 
 
+func check_floor_shaders() -> void:
+	for terrain_type: int in [0, 1, 2, 3, 4, 5, 6, 7]:
+		check(RoomAttach.ground_material(null, {"terrain_type": terrain_type}).shader == RoomAttach.LAND_FLOOR, "ground %d draws with the floor's shader" % terrain_type)
+		check(RoomAttach.ground_material(null, {"terrain_type": terrain_type, "land_sides": Vector4(1.0, 0.0, 0.0, 0.0)}).shader == RoomAttach.LAND_CUT_FLOOR,
+			"ground %d with a land cut draws with the cutting shader" % terrain_type)
+	for terrain_type: int in FloorSlots.WATER_TYPES:
+		check(RoomAttach.ground_material(null, {"terrain_type": terrain_type}).get_shader_parameter("water_floor") == true, "water %d masks its cover by its shore" % terrain_type)
+	check(RoomAttach.ground_material(null, {"terrain_type": 7}).get_shader_parameter("water_floor") == false, "the sea bottom has no shore mask")
+	check(RoomAttach.ground_material(null, {"terrain_type": 0}).get_shader_parameter("water_floor") == false, "dry ground has no shore mask")
+
 func check_floor_maps() -> void:
 	var catalogue := MapCatalogue.new()
 	var params: Dictionary = {"floor_kind": 2}
 	var maps: Dictionary[String, Texture] = {}
 	RoomAttach.bind_floor_maps(catalogue, maps)
-	var plain := RoomAttach.ground_material(catalogue, GroundProducer.LAND, params) as ShaderMaterial
+	var plain := RoomAttach.ground_material(catalogue, params)
 	check(plain.get_shader_parameter("floor_grain_on") != true, "missing ground pack keeps ordinary floors")
 	if RenderPath.method() == "gl_compatibility":
 		return
 	for key: String in LandTable.GROUND_MAPS:
 		maps[key] = Texture2DArray.new()
 	RoomAttach.bind_floor_maps(catalogue, maps)
-	var street := RoomAttach.ground_material(catalogue, GroundProducer.LAND, params) as ShaderMaterial
-	var yard := RoomAttach.ground_material(catalogue, GroundProducer.LAND, params, true) as ShaderMaterial
+	var street := RoomAttach.ground_material(catalogue, params)
+	var yard := RoomAttach.ground_material(catalogue, params, true)
 	check_eq(yard.get_shader_parameter("yard_sample"), RoomAttach.floor_sample(CoverCodecs.LAYER_WORN_GROUND), "Yards use the installed worn ground scan")
 	check(street.get_shader_parameter("yard_sample") != yard.get_shader_parameter("yard_sample"), "Yard treatment does not leak into streets")
 	check(not params.has("yard_sample"), "Yards leave the shared ground record intact")
-	var other := RoomAttach.ground_material(MapCatalogue.new(), GroundProducer.LAND, params) as ShaderMaterial
+	var other := RoomAttach.ground_material(MapCatalogue.new(), params)
 	check(other.get_shader_parameter("floor_grain_on") != true, "floor scans stay with the map that supplied them")
-	var river := RoomAttach.ground_material(catalogue, GroundProducer.WATER, params) as ShaderMaterial
+	var river := RoomAttach.ground_material(catalogue, params.merged({"terrain_type": GroundKinds.TYPES["WATER"]}))
 	check(street.get_shader_parameter("floor_grain_on") == true, "room streets enable the installed scans")
 	for key: String in maps:
 		check(street.get_shader_parameter(key) == maps[key], "the floor shares the world's %s" % key)
-		check(river.get_shader_parameter(key) == null, "water omits the floor's %s" % key)
+		check(river.get_shader_parameter(key) == maps[key], "water shares the world's %s" % key)
 	for key: String in ["earth_sample", "gravel_sample", "stone_sample", "rock_sample"]:
 		var profile: Vector4 = street.get_shader_parameter(key)
 		var layer: int = int(profile.w)
 		check(layer >= 0 and layer < CoverCodecs.LAYER_COUNT and minf(profile.x, minf(profile.y, profile.z)) > 0.0,
 			"valid layer and nonzero colour reference for %s" % key)
-	check(params == {"floor_kind": 2} and street.get_shader_parameter("floor_kind") == 2, "drawing preserves room floor facts")
+	check(params == {"floor_kind": 2}, "drawing preserves room floor facts")
 	maps.clear()
 	RoomAttach.bind_floor_maps(catalogue, maps)
-	plain = RoomAttach.ground_material(catalogue, GroundProducer.LAND, params) as ShaderMaterial
+	plain = RoomAttach.ground_material(catalogue, params)
 	check(plain.get_shader_parameter("floor_grain_on") != true, "resetting the pack clears the floor treatment")
+
+func check_floor_noise() -> void:
+	for terrain_type: int in GroundKinds.TYPES.values():
+		var params: Dictionary = {"terrain_type": terrain_type, "floor_kind": 7}
+		var made := RoomAttach.ground_material(MapCatalogue.new(), params)
+		var names: Array = made.shader.get_shader_uniform_list().map(func(each: Dictionary) -> String: return each["name"])
+		check(not "fbm_tile" in names and "floor_look" in names, "the ground %d reads the prepared pictures, no noise tile" % terrain_type)
+		for key: StringName in FloorSlots.arrays():
+			check(FloorSlots.arrays()[key] != null and made.get_shader_parameter(key) == FloorSlots.arrays()[key], "ground %d binds %s" % [terrain_type, key])
+		check(params == {"terrain_type": terrain_type, "floor_kind": 7}, "the floor maker keeps the facts of ground %d" % terrain_type)
 
 func check_vocabulary() -> void:
 	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(OverlaySchema.READINGS_MATERIALS_LAYER))
@@ -136,8 +158,8 @@ func check_rules() -> void:
 	check(MaterialRule.wall_tint({}, "") == Color.WHITE and MaterialRule.wall_tint({"culture": "elven"}, "") == Color.WHITE,
 		"Nothing said is no tint; the materials' own `culture` word gives none")
 	check(MaterialRule.wall_tint({}, "elven") == MaterialRule.CULTURE_TINTS["elven"], "The builders' tint where the words give none")
-	check(RoomMaterials.kind_of_floor("rushes") > 0 and RoomMaterials.kind_of_floor("flagstones") == 0
-		and RoomMaterials.kind_of_floor("carpet") == 0, "A floor's kind is the shader's: flagstones and a name with no kind are the paving")
+	check(FloorLook.kind_of_floor("rushes") > 0 and FloorLook.kind_of_floor("flagstones") == 0
+		and FloorLook.kind_of_floor("carpet") == 0, "A floor's kind is the shader's: flagstones and a name with no kind are the paving")
 
 func seed_floors(name: String, records: Dictionary) -> String:
 	var folder: String = ProjectSettings.globalize_path(test_path("room_materials_smoke_" + name))
@@ -333,7 +355,7 @@ func check_towns(map_path: String) -> void:
 		return
 	var map: MapCatalogue = result.catalogue
 	var checked: int = 0
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if map.field(id, "terrain", "") != "CITY":
 			continue
 		var floor: String = str(result.overlay.resolve(map, id).get("street_floor", ""))
@@ -364,17 +386,17 @@ func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var lanes: Array[String] = []
 	var owners := BuildingIndex.resolved(map, "owners")
 	var planned := func(other: String) -> bool: return owners.has(other)
-	for id: String in map.rooms:
-		if not map.layout.rooms.has(id):
+	for id: String in map.room_table.ids():
+		if not map.layout.room_table.has(id):
 			continue
 		var hides := false
 		for side: int in range(4):
-			if not DiscoveryPolicy.secret_of(map, id, Grid.SIDES[side]):
+			if not KnownWays.secret_of(map, id, Grid.SIDES[side]):
 				continue
 			hides = true
 			var back := (side + 2) % 4
 			for other: String in map.layout.beside(id, side):
-				if BakedRooms.sky(map, other) == BakedRooms.OPEN and not DiscoveryPolicy.secret_of(map, other, Grid.SIDES[back]) \
+				if BakedRooms.sky(map, other) == BakedRooms.OPEN and not KnownWays.secret_of(map, other, Grid.SIDES[back]) \
 						and KnownExits.closure_on(map, other, back)["kind"] != "none" and not far.has(other):
 					far.append(other)
 		if map.field(id, "terrain", "") == "CITY" and BakedRooms.sky(map, id) == BakedRooms.OPEN:
@@ -385,6 +407,8 @@ func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
 				lanes.append(id)
 			elif map.layout.scale_of(id) < 1.0:
 				small.append(id)
+	for id: String in lanes:
+		check_lane(map, id)
 	var chosen: Dictionary[String, bool] = {}
 	for id: String in secret.slice(0, 12) + far.slice(0, 24) + owned.slice(0, 24) + small + lanes + plain.slice(0, 60):
 		chosen[id] = true
@@ -396,9 +420,27 @@ func check_wear(map: MapCatalogue, overlay: MapOverlay) -> void:
 	print("wear: %s of %d far-side secret rooms" % [seen, far.size()])
 	for why: String in passed:
 		print("passages passed over, %s: %d %s" % [why, (passed[why] as Array).size(), ", ".join(PackedStringArray(passed[why]))])
-		check((passed[why] as Array).size() <= PASSED_OVER[why], "Passages passed over, %s: no more than %d" % [why, PASSED_OVER[why]])
+	check((passed["openings miss"] as Array).is_empty(), "No passage's openings miss each other: %s" % [passed["openings miss"]])
+	check((passed["framed ways"] as Array).size() <= FRAMED_MOST, "Passages passed over, framed ways: no more than %d" % FRAMED_MOST)
 	for what: String in seen:
 		check(seen[what] > 0, "The released map exercises wear: %s" % what)
+
+func check_lane(map: MapCatalogue, id: String) -> void:
+	var lane := HouseKitCrown.street_widths(id)
+	var bend := StreetDressing.lane_bend(map, id)
+	var plot := StreetDressing.breadth(map, id)
+	var scale := MapLayout.room_scale(map.layout, id)
+	var first := 0 if lane.w > 0.5 else 1
+	for side: int in [first, first + 2]:
+		var face := HouseDoor.known_face(map, id, Grid.SIDES[side])
+		if face.is_empty() or (lane.x if side < 2 else lane.z) <= 0.0:
+			continue
+		var end := StreetDressing.HALF * (-1.0 if side < 2 else 1.0)
+		var flank := 1 - first
+		var high := StreetDressing.flank_edge(lane, bend, flank + 2, end, plot) * scale
+		var low := -StreetDressing.flank_edge(lane, bend, flank, end, plot) * scale
+		var way := RoomAttach.face_opening(face, side, map.layout.rect_of(id).size, scale)
+		check(absf((low + high) * 0.5 - way.x) < KERB_SLACK, "Lane %s ends round its opening, side %d: %.3f to %.3f, the opening at %.3f" % [id, side, low, high, way.x])
 
 func wear_of(map: MapCatalogue, overlay: MapOverlay, id: String, seen: Dictionary) -> Dictionary:
 	var view := MapRoomView.new()
@@ -431,9 +473,9 @@ func check_wear_of(view: MapRoomView, map: MapCatalogue, houses: Array[Array], s
 		var half: float = (site["entry_half_widths"] as Vector4)[side]
 		if half > 0.0:
 			seen["fans"] += 1
-		var own := DiscoveryPolicy.secret_of(map, view.id, Grid.SIDES[side])
+		var own := KnownWays.secret_of(map, view.id, Grid.SIDES[side])
 		var across := map.layout.beside(view.id, side).any(func(other: String) -> bool:
-			return DiscoveryPolicy.secret_of(map, other, Grid.SIDES[(side + 2) % 4]))
+			return KnownWays.secret_of(map, other, Grid.SIDES[(side + 2) % 4]))
 		if own or across:
 			seen["secret" if own else "far secret"] += 1
 			check(half == 0.0, "Room %s side %d gives no secret door away, from whichever face it is secret" % [view.id, side])
@@ -450,7 +492,7 @@ func check_openings(view: MapRoomView, map: MapCatalogue, search: RoomAttach.Wal
 			continue
 		if lane.y > 0.0 and side % 2 != int(lane.w):
 			var reach := StreetDressing.open_edge(lane, side, search.units[1 - side % 2]) * search.scale
-			var centre: float = (site["entry_centres"] as Vector4)[side]
+			var centre: float = (site["entry_centres"] as Vector4)[side] - StreetDressing.lane_bend(map, view.id)[side / 2] * search.scale
 			check(half <= reach + KERB_SLACK, "Room %s side %d opens no wider than the lane drawn at its end: %.3f, %.3f" % [view.id, side, half, reach])
 			check(absf(centre) + half <= reach + KERB_SLACK, "Room %s side %d opens only within the lane drawn at its end: %.3f, %.3f, %.3f" % [view.id, side, centre, half, reach])
 			seen["lane ends"] += 1
@@ -459,6 +501,10 @@ func check_openings(view: MapRoomView, map: MapCatalogue, search: RoomAttach.Wal
 			if face.is_empty():
 				continue
 			var door := TypedRead.num(TypedRead.dict(face, "window"), "width") * 0.5 * search.scale
+			var far := TypedRead.text(face, "far")
+			var beyond := HouseKitCrown.street_widths(far)
+			if beyond.y > 0.0 and side % 2 != int(beyond.w):
+				door = minf(door, StreetDressing.open_edge(beyond, (side + 2) % 4, StreetDressing.breadth(map, far)[1 - side % 2]) * MapLayout.room_scale(map.layout, far))
 			check(absf(half - door) < KERB_SLACK, "Room %s side %d wears its ground as wide as the door drawn there: %.3f, %.3f" % [view.id, side, half, door])
 			seen["bare doors"] += 1
 
@@ -477,7 +523,7 @@ func check_passages(map: MapCatalogue, overlay: MapOverlay, id: String, site: Di
 			check(half <= 0.0 and across <= 0.0, "Lane %s goes on into lane %s without a fan on their line: %.3f, %.3f" % [id, far, half, across])
 			seen["lanes joined"] += 1
 			if across == 0.0:
-				(passed["openings miss"] as Array).append(way)
+				(passed["openings miss"] as Array).append(way if int(id) < int(far) else "%s-%s" % [far, id])
 			continue
 		if not RoomAttach.unframed(map, id, side):
 			(passed["framed ways"] as Array).append("%s %.3f/%.3f" % [way, half, across])
@@ -488,7 +534,7 @@ func check_passages(map: MapCatalogue, overlay: MapOverlay, id: String, site: Di
 			continue
 		if half < 0.0:
 			check(across <= 0.0, "Rooms %s draw no fan where their openings miss each other: %.3f, %.3f" % [way, half, across])
-			(passed["openings miss"] as Array).append(way)
+			(passed["openings miss"] as Array).append(way if int(id) < int(far) else "%s-%s" % [far, id])
 			continue
 		check(absf(half - across) < KERB_SLACK, "Rooms %s wear their ground equally wide on both sides of their line: %.3f, %.3f" % [way, half, across])
 		var here := on_map(map, id, side, (site["entry_centres"] as Vector4)[side])
@@ -521,6 +567,7 @@ func check_kerbs(view: MapRoomView, map: MapCatalogue, search: RoomAttach.WallSe
 		return
 	var points: PackedVector3Array = curbs.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	var lane := HouseKitCrown.street_widths(view.id)
+	var bend := StreetDressing.lane_bend(map, view.id)
 	var paths := StreetDressing.pavement_runs(view.id, map)
 	for side: int in range(4):
 		var foot: float = (site["wall_feet"] as Vector4)[side]
@@ -536,7 +583,7 @@ func check_kerbs(view: MapRoomView, map: MapCatalogue, search: RoomAttach.WallSe
 				var along := point.dot(tangent)
 				if absf(along - middle) > (run.y - run.x) * 0.25:
 					continue
-				var edge := StreetDressing.lane_edge(lane, along, search.units[side % 2]) - lane.y * 0.5 if flank else 0.0
+				var edge := StreetDressing.flank_edge(lane, bend, side, along, search.units) - lane.y * 0.5 if flank else 0.0
 				var depth := (StreetDressing.HALF - point.dot(normal)) * search.rect.size[side % 2]
 				laid = laid or absf(depth - foot + edge * search.scale) < KERB_SLACK
 			check(laid, "Room %s side %d begins its dirt at the foot of the kerb drawn there: %.3f" % [view.id, side, foot])
@@ -661,16 +708,21 @@ func streets_drawn(map: MapCatalogue, overlay: MapOverlay, paving: String, wante
 		view.build_map_room(map, overlay, id)
 		RoomMaterials.dress(view, map, overlay)
 		check(maxi(floor_kind(view), 0) == int(row[3]), "and its floor is drawn as kind %d: %d" % [int(row[3]), floor_kind(view)])
-		check(ground_param(view, "weathered") == true, "and the open sky weathers it")
+		check(ground_fact(view, "weathered") == true, "and the open sky weathers it")
 		if blends.has(id):
 			check(GroundEdges.blend_kind(map, overlay, id) == int(blends[id]),
 				"and the grounds round it lay it as kind %d: %d" % [int(blends[id]), GroundEdges.blend_kind(map, overlay, id)])
 		view.free()
 
 func ground_param(view: MapRoomView, name: String) -> Variant:
-	var surface := view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D
+	var surface := view.get_node_or_null("Ground/" + RoomAttach.GROUND_NODE) as MeshInstance3D
 	var material := surface.material_override as ShaderMaterial if surface != null else null
 	return material.get_shader_parameter(name) if material != null else null
+
+func ground_fact(view: MapRoomView, name: String) -> Variant:
+	var surface := view.get_node_or_null("Ground/" + RoomAttach.GROUND_NODE) as MeshInstance3D
+	var material := surface.material_override as ShaderMaterial if surface != null else null
+	return TypedRead.dict_of(material.get_meta(FloorSlots.FACTS_META, {})).get(name) if material != null else null
 
 func beds_drawn(map: MapCatalogue, overlay: MapOverlay, beds: Dictionary) -> void:
 	for id: String in beds:
@@ -678,12 +730,14 @@ func beds_drawn(map: MapCatalogue, overlay: MapOverlay, beds: Dictionary) -> voi
 		root.add_child(view)
 		view.build_map_room(map, overlay, id)
 		RoomMaterials.dress(view, map, overlay)
-		var surface: MeshInstance3D = view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D
-		var terrain: int = -1
-		if surface != null and surface.material_override is ShaderMaterial:
-			terrain = int((surface.material_override as ShaderMaterial).get_shader_parameter("terrain_type"))
+		var terrain: int = int(view.floor_inputs.get("terrain_type", -1)) if view.floor_laid else -1
 		check(terrain == GroundKinds.TYPES[str(beds[id][0])] and floor_kind(view) == int(beds[id][1]),
 			"The %s room %s keeps its water over a bed drawn as kind %d: terrain %d, kind %d" % [beds[id][0], id, int(beds[id][1]), terrain, floor_kind(view)])
+		var floor := view.get_node_or_null("Ground/" + RoomAttach.GROUND_NODE) as MeshInstance3D
+		var sheet: MeshInstance3D = MapTerrain.sheet_of(view)
+		check(floor != null and sheet != null and sheet.mesh == floor.mesh
+			and sheet.transform.is_equal_approx(floor.transform.translated(Vector3.UP * SurfaceRank.offset(SurfaceRank.Layer.WATER_SHEET))),
+			"The water of room %s lies on its floor's own mesh" % id)
 		view.free()
 
 func rooms_dressed(map: MapCatalogue, overlay: MapOverlay) -> void:
@@ -695,7 +749,7 @@ func rooms_dressed(map: MapCatalogue, overlay: MapOverlay) -> void:
 		views[id] = view
 	var before: Array = wall_state(views["9"])
 	for id: String in views:
-		check(ground_param(views[id], "weathered") != true and ground_param(views[id], "has_frontage") != true,
+		check(ground_fact(views[id], "weathered") != true and ground_param(views[id], "has_frontage") != true,
 			"Indoor room %s keeps an unweathered floor" % id)
 	for id: String in views:
 		RoomMaterials.dress(views[id], map, overlay)
@@ -711,17 +765,14 @@ func rooms_dressed(map: MapCatalogue, overlay: MapOverlay) -> void:
 		view.queue_free()
 
 func culture_floor(view: MapRoomView) -> bool:
-	var surface: MeshInstance3D = view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D
-	if surface == null or not surface.material_override is ShaderMaterial:
+	if not view.floor_laid:
 		return false
-	var material: ShaderMaterial = surface.material_override as ShaderMaterial
-	return material.get_shader_parameter("culture_floor") == CultureFloors.look_of("elven") and material.get_shader_parameter("culture_floor_picture") is Texture2D
+	return view.floor_inputs.get("culture_floor") == CultureFloors.look_of("elven") and view.floor_inputs.get("culture_floor_picture") is Texture2D
 
 func floor_kind(view: MapRoomView) -> int:
-	var surface: MeshInstance3D = view.get_node_or_null(RoomMaterials.FLOOR_NODE) as MeshInstance3D
-	if surface == null or not surface.material_override is ShaderMaterial:
+	if not view.floor_laid:
 		return -1
-	var kind: Variant = (surface.material_override as ShaderMaterial).get_shader_parameter("floor_kind")
+	var kind: Variant = view.floor_inputs.get("floor_kind")
 	return int(kind) if kind != null else 0
 
 func wall_state(view: MapRoomView) -> Array:

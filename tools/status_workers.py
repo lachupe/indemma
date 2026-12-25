@@ -9,7 +9,6 @@ import time
 import uuid
 
 import status_board
-import status_capacity
 import status_dispatch
 import status_messages
 import status_providers
@@ -105,6 +104,8 @@ def readiness(ticket, records, events):
         return "held", "Check decisions and dependencies first"
     if row.get("owner") not in ("unassigned", None, ""):
         return "assigned", "Ticket already has an owner"
+    if track := task_index.explicit_track(row):
+        return "assigned", f"Ticket belongs to track {track}"
     if status_reconcile.handoff_hold(ticket, events):
         return "held", "Handover hold"
     if status_reconcile.held(row, events):
@@ -250,7 +251,7 @@ def external_workers(machines, now):
 def tick(root, capacity=None):
     now = time.time()
     if capacity is None:
-        capacity = status_capacity.snapshot(status_store.ours)
+        capacity = status_providers.scan()
     free = shutil.disk_usage(root).free / 1e9
     machines = status_store.read_machines()
     external = external_workers(machines, status_store.now())

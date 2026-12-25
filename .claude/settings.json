@@ -1,8 +1,4 @@
 {
-  "statusLine": {
-    "type": "command",
-    "command": "python3 \"$CLAUDE_PROJECT_DIR/tools/status_capacity.py\""
-  },
   "permissions": {
     "allow": [
       "Bash(git -C * log *)",

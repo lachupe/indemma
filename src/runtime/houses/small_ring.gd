@@ -25,7 +25,7 @@ static func of(space: StringName) -> Dictionary:
 
 
 static func tone(paint: Array) -> Color:
-	return HouseKitCrown.mean_tone(TypedRead.text_of(paint[0]), TypedRead.text_of(paint[1]))
+	return HouseScans.mean_tone(TypedRead.text_of(paint[0]), TypedRead.text_of(paint[1]))
 
 
 static func point_of(raw: Variant) -> Vector2:

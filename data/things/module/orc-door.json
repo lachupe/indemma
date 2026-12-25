@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:orc-door",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/orcish/door-leaf.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc door",
+    "iron door",
+    "door"
+   ],
+   "shows": "black iron orc door leaf with a red painted eye and jagged edges",
+   "source": "meshy/kit-orcish/door-leaf",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

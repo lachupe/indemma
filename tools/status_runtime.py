@@ -7,6 +7,8 @@ STATES = {"working", "waiting", "blocked", "idle", "closed", "unknown"}
 TOPIC_STATES = STATES | {"done"}
 WAKE = {"manual", "poll", "adapter"}
 FRESH_MINUTES = 30
+SAID_HOURS = 6
+SAID = ("doing", "next")
 FIELDS = ("name", "role", "topics", "state", "doing", "next", "blocked", "harness", "wake")
 
 
@@ -55,6 +57,10 @@ def sessions(events: list[dict], machine: str, discovered: list[dict], now: date
         if event["kind"] in ("hello", "session"):
             if event.get("state") in ("working", "waiting", "idle", "closed"):
                 row.pop("blocked", None)
+            if any(key in event for key in SAID):
+                for key in SAID:
+                    row.pop(key, None)
+                row["said_at"] = event["at"]
             row.update({key: event[key] for key in FIELDS if key in event and
                         (key != "name" or event[key] != ident[:8] or not row.get("name"))})
             row["reported_at"] = event["at"]
@@ -63,6 +69,10 @@ def sessions(events: list[dict], machine: str, discovered: list[dict], now: date
         if event.get("name") and (event["name"] != ident[:8] or not row.get("name")):
             row["name"] = event["name"]
     for row in found.values():
+        said = row.get("said_at")
+        if not said or now - status_store.moment(said) > datetime.timedelta(hours=SAID_HOURS):
+            for key in SAID:
+                row.pop(key, None)
         seen = float(row.get("updated") or 0)
         if row.get("state") and row.get("reported_at"):
             seen = status_store.moment(row["reported_at"]).timestamp()

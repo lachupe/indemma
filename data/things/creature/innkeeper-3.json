@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:innkeeper-3",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Tharbad_Host_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "innkeeper",
+    "host",
+    "barman",
+    "man",
+    "tharbad"
+   ],
+   "picture": "inventory-1223/tharbad-host-tripo",
+   "shows": "thin moustached balding innkeeper in maroon waistcoat and grey apron",
+   "source": "tripo-studio/tc1223/finished/G12.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -31,6 +31,7 @@ import sys
 import zlib
 from collections import Counter, defaultdict
 
+from bake.inputs import side_words
 from bake.shared import vocab
 from bake.ways import way_records
 from bake.land import landform_field, side_ground
@@ -108,6 +109,9 @@ CATALOGUE = {
     "rapids":         ("water", 1.0, True,  "rocks across the river (a hand line's only, side_water.HAND_WET_KINDS)")}
 LAND_FAMILIES, SLOPE = ("rock", "bank", "water"), "steep_hillside"
 BUILT = ("hedgerow", "drystone_wall", "ruined_wall", "fence")
+COURSES = BUILT + ("field_fence", "broken_wall")
+JOIN_COURSES = COURSES + ("building_back",)
+CORNER_CLOSERS = ("ridge", "steep_hillside")
 FIELD_WALL = "drystone_wall"
 FIELD_BUILT = ("drystone_wall", "ruined_wall")
 FOREST_CONTACT = {"forest_edge": 6.0, "deadfall": 1.0}
@@ -212,6 +216,8 @@ ARCH_NAMED_COURSE = ("hedge", "fence")
 ARCH_FLANK = 2.5
 GATE_SAID = re.compile(r"\b(?:gates?|wickets?)\b")
 STILE_SAID = re.compile(r"\bstiles?\b")
+HIGH_FENCE_SAID = re.compile(r"\b(?:high|tall)\s+(?:wooden|timber)\s+fence\b")
+BARE_GATES = ("rock", "bank")
 ARCH_SAID = re.compile(r"\b(?:arch\w*|gateways?)\b")
 DOORWAY_SAID = re.compile(r"\b(?:door\w*|portals?)\b")
 FREE_SAID = re.compile(r"\b(?:free-?\s?standing|stands? (?:alone|free|by itself|on its own)|alone|by itself|on its own)\b")
@@ -301,7 +307,7 @@ def sentences_for(room, side):
     """The room's words about `side`, lower case (cb.side_sentences(): of a sentence naming it, only the clauses that do), and the sentences that
     say what encloses the whole place ("A six feet high stone wall completes the enclosure", 110450's court): they name every side (a farm court
     is one walled place, not a side of each kind)."""
-    return pw.side_sentences(room.get("text"), side, ENCLOSING)
+    return side_words.side_sentences(room.get("text"), side, ENCLOSING)
 
 
 def opposite(side):
@@ -329,7 +335,8 @@ def words_of(world, e):
     for _, room, side in faces_of(world, e):
         side_text.append(sentences_for(room, side))
         whole.append((room.get("text") or "").lower())
-    side_text, whole = " ".join(side_text), " ".join(whole)
+    side_text.append((e.get("portal") or {}).get("told") or "")
+    side_text, whole = " ".join(side_text).strip(), " ".join(whole)
     found = {}
     for i, (kind, rx) in enumerate(WORD_RES):
         if rx.search(side_text):
@@ -958,7 +965,7 @@ def compose(world, edges):
             for kind, wt in weights.items():
                 total[kind] += wt / norm
         main = pick({k: v for k, v in total.items() if k not in SECONDARY_ONLY}, rid, "main") or FALLBACKS[0]
-        pool = small.course_pool(main, total, [ctx["cands"][k][1] for k in keys], BUILT + ("field_fence", "broken_wall"))
+        pool = small.course_pool(main, total, [ctx["cands"][k][1] for k in keys], COURSES)
         stretches = stretches_of(rid, length, main, pool)
         depth = DEPTH[0] + unit(rid, "depth") * (DEPTH[1] - DEPTH[0])
         runs[rid] = {"edges": keys, "length": length, "ring": ring, "main": main, "stretches": stretches, "course": run_course(rid, len(order), depth)}
@@ -1017,7 +1024,7 @@ def compose(world, edges):
             for st in stretches:
                 a0, a1 = max(st["from"], lo), min(st["to"], hi)
                 if a1 - a0 > 1e-6 and st["kind"] != kind and st["kind"] in CATALOGUE and fits(st["kind"], avail, drop, plate) and not plate \
-                        and by != "hand" and not (st["kind"] in MOUND_KINDS and st["kind"] not in weights) and not (by in ("words", "place", "stone_side", "town_edge", "plate_course") and kind in BUILT) and by != "aloft" and not sm.skips(st["kind"], weights, world, faces_of(world, e)):
+                        and by != "hand" and not (st["kind"] in MOUND_KINDS + COURSES and st["kind"] not in weights) and not (by in ("words", "place", "stone_side", "town_edge", "plate_course") and kind in BUILT) and by != "aloft" and not sm.skips(st["kind"], weights, world, faces_of(world, e)):
                     pair = (a0 - lo, a1 - lo) if forward else (hi - a1, hi - a0)
                     sec.append({"kind": st["kind"], "from": round(pair[0], 2), "to": round(pair[1], 2)})
             sec.sort(key=lambda d: d["from"])
@@ -1180,6 +1187,11 @@ def model_bodies(rooms, edges):
             and rooms.get(f["room"], {}).get("terrain") in WATER_GROUND}
 
 
+def closes_corner(kind):
+    """True for a high rock side (the catalogue's rock family, a ridge, a steep hillside): the corner is shut by the land itself, so an opening's built course hung on it would stand in the air."""
+    return CATALOGUE.get(kind, ("",))[0] == "rock" or kind in CORNER_CLOSERS
+
+
 def plan_openings(world, edges, sides, placed, ends, reasons):
     rooms, drops = world["rooms"], fc.drop_sides(edges, lambda e: faces_of(world, e))
     bodies = model_bodies(rooms, edges)
@@ -1217,7 +1229,12 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                     neighbours.append(sides[k])
         family, by = sm.enclosure(world, faces_of(world, e), *enclosure_family(world, e, neighbours), ROCK_WORDS)
         hand = hand_of(world.get("hand_sides"), faces_of(world, e)) if by == HAND_BY else None
-        wk = e.get("way_kind") or ""
+        drawn_here = (e.get("portal") or {}).get("piece") == side_miniature.SIDE
+        if drawn_here and by not in ("words", HAND_BY) and not e.get("door"):
+            sides[e["key"]] = {"reason": "open_way"}
+            reasons["open_way"] += 1
+            continue
+        wk = "gap" if drawn_here else e.get("way_kind") or ""
         door = e.get("door") or {}
         flags = door.get("flags") or []
         secret = any(portals.covered_on(e, k) for k in "ab") if door.get("secret") else bool((e.get("discovery") or {}).get("secret"))
@@ -1239,6 +1256,8 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
             unnamed = unnamed_arch(world, e, etype, family, said)
             etype = "gap" if unnamed else etype
             etype, state, family, flank = entrance_rule(etype, state, family, said, words_of(world, e)[0], kinds, by)
+            if drawn_here and before in BARE_GATES:
+                etype, family = "gap", before
             terr = terrain_pair(world, e)
             if etype in ARCH_TYPES and all(k == "none" for k in kinds) and len(terr) == 2 and all(t == "CITY" for t in terr):
                 flank, free = None, True
@@ -1249,6 +1268,8 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
         if said_wall:
             etype, state, family, by, flank = said_wall[0], "none", CATALOGUE[said_wall[1]][0] if said_wall[1] in CATALOGUE else "wall", "words", None
         kind = hand[0] if hand else said_wall[1] if said_wall else sm.kind(world, faces_of(world, e), family, FAMILY_KIND)
+        if drawn_here and family == "fence" and HIGH_FENCE_SAID.search(e["portal"].get("told") or ""):
+            kind = fr.PALISADE
         holed = dug_front(e) and family in WALL_COURSE_FAMILIES and by != "words"
         bare = walled != "lay" and not said_wall and not hand and not secret and (holed or (not door and side_miniature.open_out(world, e) and not is_land(kind)))
         if bare:
@@ -1281,7 +1302,10 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
                 if n["family"] != family:
                     joined = {"edge": k, "end": name, "kind": sm.kind(world, faces_of(world, e), family, FAMILY_KIND), "units": JOIN_UNITS}
                     joins.append(joined)
-                    n.setdefault("joins", []).append({"opening": e["key"], "corner": list(c), "kind": small.join_kind(n["blocker"], sm.kind(world, faces_of(world, e), family, FAMILY_KIND), BUILT + ("field_fence", "broken_wall", "building_back")), "units": JOIN_UNITS})
+                    taken = small.join_kind(n["blocker"], sm.kind(world, faces_of(world, e), family, FAMILY_KIND), JOIN_COURSES)
+                    if taken in JOIN_COURSES and taken != "hedgerow" and closes_corner(n["blocker"]):
+                        continue
+                    n.setdefault("joins", []).append({"opening": e["key"], "corner": list(c), "kind": taken, "units": JOIN_UNITS})
                 else:
                     joins.append({"edge": k, "end": name, "kind": n["blocker"], "units": 0.0})
         rec = {"kind": e["kind"], "enclosure": {"family": family, "kind": kind, "by": by, "gaps": 1,

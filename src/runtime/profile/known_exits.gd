@@ -12,7 +12,7 @@ static func drawn(catalogue: MapCatalogue, id: String, direction: String) -> boo
 
 static func entry(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
 	if covered(catalogue, id, direction):
-		return TypedRead.dict(TypedRead.dict(catalogue.rooms[id], "exits"), direction)
+		return catalogue.room_table.exit_of(id, direction)
 	return named(catalogue, id, direction, TypedRead.dict(catalogue.exits_of(id), direction))
 
 static func target(catalogue: MapCatalogue, id: String, direction: String) -> String:
@@ -47,7 +47,7 @@ static func named(catalogue: MapCatalogue, id: String, direction: String, entry:
 	return copy
 
 static func secret_known(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return DiscoveryPolicy.secret_of(catalogue, id, direction) and not _unknown(catalogue, id, direction)
+	return KnownWays.secret_of(catalogue, id, direction) and not _unknown(catalogue, id, direction)
 
 static func entry_on(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
 	var entry: Dictionary = BakedEdges.entry_on(catalogue, id, side)
@@ -61,6 +61,10 @@ static func entry_on(catalogue: MapCatalogue, id: String, side: int) -> Dictiona
 	unnamed["door_name"] = ""
 	unnamed["label"] = ""
 	return unnamed
+
+static func sides_baked(catalogue: MapCatalogue, id: String) -> bool:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	return ways != null and ways.rows != null and BakedRooms.holds(catalogue, id)
 
 static func closure_on(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
 	var ways: BakedEdges = BakedEdges.of(catalogue)

@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:wooden-stairs",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "wooden stairs",
+    "stairs",
+    "steps"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-escalera-de-madera",
+   "shows": "straight wooden stair with a branch handrail",
+   "source": "meshy/shortlist-2026-10-07/escalera-de-madera",
+   "take_of": "meshy/single-wooden-stair",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

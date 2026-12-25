@@ -19,7 +19,7 @@ class JobsWait(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="jobs-test-"))
         self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
-        self.env = dict(os.environ, JOBS_DIR=str(self.tmp))
+        self.env = dict(os.environ, JOBS_DIR=str(self.tmp), MUME_RUN_RECORDS_DIR=str(self.tmp / "run-records"))
 
     def tool(self, name, *args, timeout=30):
         done = subprocess.run([str(ROOT / "tools" / name), *args], env=self.env, capture_output=True, text=True, timeout=timeout)
@@ -212,7 +212,8 @@ class WhenFree(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp(prefix="jobs-queue-test-"))
         self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
         (self.tmp / "slots").mkdir()
-        self.env = dict(os.environ, JOBS_DIR=str(self.tmp), JOB_QUEUE_POLL="0.1", GODOT_SLOT_DIR=str(self.tmp / "slots"),
+        self.env = dict(os.environ, JOBS_DIR=str(self.tmp), MUME_RUN_RECORDS_DIR=str(self.tmp / "run-records"),
+                        JOB_QUEUE_POLL="0.1", GODOT_SLOT_DIR=str(self.tmp / "slots"),
                         GODOT_SLOT_PRESSURE=str(self.tmp / "no-pressure-file"))
 
     def job(self, *args):

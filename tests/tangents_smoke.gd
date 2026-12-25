@@ -172,8 +172,7 @@ func fade_twins() -> void:
 	bumped.normal_texture = ImageTexture.create_from_image(image)
 	var palette_mapped: ShaderMaterial = Palette.shade(bumped, Color.WHITE)
 	check(bool(palette_mapped.get_shader_parameter("use_normal_map")), "The made-up palette material carries a normal map")
-	var ground := ShaderMaterial.new()
-	ground.shader = MapTerrain.GROUND_SHADER
+	var ground := RoomAttach.ground_material(null, {})
 	var normal_mapped := StandardMaterial3D.new()
 	normal_mapped.normal_enabled = true
 	var opaque: Array[Material] = [Palette.shade(null, Color.WHITE), palette_mapped, ground, StandardMaterial3D.new(), normal_mapped]
@@ -215,7 +214,6 @@ func warm_up_shipped() -> void:
 	check(warmup.shipped_count > 0 and wrong.is_empty(), "The shipped warm-up set (%d kinds and twins) draws nothing that asks for tangents without them: %s" % [all.size(), wrong])
 	warmup.free()
 
-## The world at the start and at each visit.
 func real_map() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -232,7 +230,7 @@ func real_map() -> void:
 	var all: Dictionary[String, int] = {}
 	report("the start", all)
 	for id: String in VISITS:
-		if not app.catalogue.rooms.has(id):
+		if not app.catalogue.room_table.has(id):
 			check(false, "Room %s is on the map" % id)
 			continue
 		app.navigator.request_room(id, true)

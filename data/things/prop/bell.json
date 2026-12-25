@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bell",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "bell",
+    "fallen bell",
+    "bronze bell",
+    "temple"
+   ],
+   "picture": "inventory-1223/m75-fallen-bell",
+   "shows": "large fallen bronze bell with sun emblem, lying on its side",
+   "source": "meshy/m75-fallen-bell",
+   "take_of": "meshy/east-temple-temple-fallen-bell",
+   "verdict": "candidate",
+   "why": "later take (meshy-7.5) of meshy/east-temple-temple-fallen-bell, whose take is the installed one; this one is not installed"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

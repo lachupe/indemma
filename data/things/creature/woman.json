@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:woman",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Man_Caster_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "woman",
+    "healer",
+    "caster",
+    "breelander"
+   ],
+   "picture": "inventory-1223/man-caster-female-meshy",
+   "shows": "dark-haired woman in blue robe, dark shoulder hood, belt pouches and satchel",
+   "source": "meshy/bree-figures-man-caster-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

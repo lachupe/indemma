@@ -26,6 +26,7 @@ const NAMED: Array[String] = [WORLD, HEIGHTS, MASSIFS, SEA_MASK]
 
 const CAVE_SHELL: String = "cave_shell.bin"
 const ROOM_TILES: String = "room_tiles.bin"
+const FLOOR_PICTURES: String = "floor_pictures.bin"
 const WAYS: String = "ways.json.gz"
 const FRONT_STAIRS: String = "front_stairs.json"
 const MOUTH_SEATS: String = "mouth_seats.json"
@@ -41,6 +42,7 @@ const FEATURES: String = "features.json.gz"
 const ROOM_NOTES: String = "room_notes.json.gz"
 const LAYOUT: String = "layout.var"
 const OVERLAY: String = "overlay.var"
+const MAP_TABLE: String = "map.var"
 const MAP_FILES: Array[String] = [CAVE_SHELL, WAYS, FRONT_STAIRS, MOUTH_SEATS, ROOM_FLOORS, FRAME_LAND, PEOPLE, EDGES, SIDE_PIECES, SIDE_WAYS,
 	ROOMS, PLAY_ZONES, FEATURES, ROOM_NOTES, LAYOUT, OVERLAY]
 

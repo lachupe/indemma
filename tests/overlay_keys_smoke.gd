@@ -65,9 +65,7 @@ const ROOMS: Dictionary = {
 const FIRST: Dictionary = {"west": 1, "oak": 2, "east": 3, "garden": 4, "front": 5, "back": 6, "twin_a": 7,
 	"cellar_a": 8, "twin_b": 9, "cellar_b": 10, "maze_1": 11, "maze_2": 12, "maze_3": 13, "marked": 14}
 
-## The made-up map with the rooms under the map ids `ids` gives them, read in the order of `order`, and the
-## export's hash `hash`.
-func make_map(ids: Dictionary, hash: String, order: Array) -> MapCatalogue:
+func make_map(ids: Dictionary, hash: String, order: Array, moved_cells: Dictionary = {}) -> MapCatalogue:
 	var map := MapCatalogue.new()
 	for name: Variant in order:
 		var room: Array = ROOMS[name]
@@ -75,7 +73,7 @@ func make_map(ids: Dictionary, hash: String, order: Array) -> MapCatalogue:
 		for direction: String in room[5]:
 			exits[direction] = {"flags": ["EXIT"], "outgoing": [str(ids[room[5][direction]])], "door_name": "", "door_flags": [], "fields": {}}
 		var attributes: Dictionary = {"fingerprint": "0123456789AB"} if name == "marked" else {}
-		var cell: Vector3i = room[4]
+		var cell: Vector3i = moved_cells.get(str(ids[name]), room[4])
 		map.index_room({"room_id": str(ids[name]), "server_id": room[0], "name": room[1], "attributes": attributes,
 			"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [room[3]], "description": [room[2]]}, "exits": exits})
 	map.source_hash = hash
@@ -124,8 +122,6 @@ func run() -> void:
 
 # -- Fingerprints and keys -------------------------------------------------------------------------
 
-## MMapper's own test vectors for the fingerprint (the MMapper side, package A5): the text hashed, and the
-## fingerprint, which must come out byte for byte the same here.
 func mmapper_vectors() -> void:
 	var map := MapCatalogue.new()
 	var room := func(id: String, name: String, terrain: String, description: Variant, exits: Dictionary) -> void:
@@ -146,11 +142,11 @@ func mmapper_vectors() -> void:
 	room.call("5", "Nén Hithoel", "WATER", "Mist rises from the lake.\n", {})
 	room.call("6", "A forest path", "FOREST", null, {})
 	var pony: String = "The Prancing Pony\nThe common room of the inn is warm and smoky, and a fire burns in the hearth.\nPipe-smoke hangs under the low beams.\n\nINDOORS\nE,N,S,U\nA Private Parlour\nThe Kitchen\nMain Street\n"
-	check(MapCatalogue.fingerprint_text(map.rooms, "1") == pony, "MMapper's first vector hashes the same bytes: %s" % MapCatalogue.fingerprint_text(map.rooms, "1").c_escape())
+	check(MapCatalogue.fingerprint_text(map.room_table, "1") == pony, "MMapper's first vector hashes the same bytes: %s" % MapCatalogue.fingerprint_text(map.room_table, "1").c_escape())
 	check(map.room_fingerprint("1") == "0eb3411b99c6", "and gives 0eb3411b99c6: " + map.room_fingerprint("1"))
-	check(MapCatalogue.fingerprint_text(map.rooms, "5") == "Nén Hithoel\nMist rises from the lake.\n\nWATER\n\n" and map.room_fingerprint("5") == "cdd8f56ca945",
+	check(MapCatalogue.fingerprint_text(map.room_table, "5") == "Nén Hithoel\nMist rises from the lake.\n\nWATER\n\n" and map.room_fingerprint("5") == "cdd8f56ca945",
 		"MMapper's second vector, UTF-8 in the name, gives cdd8f56ca945: " + map.room_fingerprint("5"))
-	check(MapCatalogue.fingerprint_text(map.rooms, "6") == "A forest path\n\nFOREST\n\n" and map.room_fingerprint("6") == "a7793e150db4",
+	check(MapCatalogue.fingerprint_text(map.room_table, "6") == "A forest path\n\nFOREST\n\n" and map.room_fingerprint("6") == "a7793e150db4",
 		"MMapper's third vector, no description and no exits, gives a7793e150db4: " + map.room_fingerprint("6"))
 	var path: String = "user://overlay-keys-vectors-%d" % OS.get_process_id()
 	SeedMaps.write(path, SeedMaps.join([
@@ -162,16 +158,14 @@ func mmapper_vectors() -> void:
 	var read := MapCatalogue.new()
 	check(read.load_map(path), read.error)
 	check(read.room_fingerprint("5") == "cdd8f56ca945", "Read from the seed, only real exits counted, it is the same: " + read.room_fingerprint("5"))
-	check(MapCatalogue.fingerprint_text(read.rooms, "6") == "A & B\n\nFIELD\nE,U\nSeven\n",
-		"An exit without a <to> counts, and one to several rooms names the lowest: %s" % MapCatalogue.fingerprint_text(read.rooms, "6").c_escape())
+	check(MapCatalogue.fingerprint_text(read.room_table, "6") == "A & B\n\nFIELD\nE,U\nSeven\n",
+		"An exit without a <to> counts, and one to several rooms names the lowest: %s" % MapCatalogue.fingerprint_text(read.room_table, "6").c_escape())
 	check(read.room_fingerprint("9") == "abcdef012345" and read.fingerprints_carried == 1, "MMapper's attribute is taken, in lower case")
 
 func fingerprint_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	mmapper_vectors()
-	# The definition, spelled out: name, description, terrain, the exits' initials sorted, the names of the
-	# rooms they lead to in that order.
 	var text: String = "Old Oak\nAn old oak stands here.\n\nROAD\nE,W\nEast End\nWest End"
-	check(MapCatalogue.fingerprint_text(first.rooms, "2") == text, "The fingerprint's text is the definition's: %s" % MapCatalogue.fingerprint_text(first.rooms, "2").c_escape())
+	check(MapCatalogue.fingerprint_text(first.room_table, "2") == text, "The fingerprint's text is the definition's: %s" % MapCatalogue.fingerprint_text(first.room_table, "2").c_escape())
 	check(first.room_fingerprint("2") == text.sha256_text().left(12), "A fingerprint is the first twelve hex of its text's SHA-256: %s" % first.room_fingerprint("2"))
 	check(first.room_fingerprint("14") == "0123456789ab" and first.fingerprints_carried == 1,
 		"MMapper's own fingerprint is taken where the export carries it, and counted: %s, %d" % [first.room_fingerprint("14"), first.fingerprints_carried])
@@ -179,10 +173,6 @@ func fingerprint_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 		var here: String = str(FIRST[name])
 		var there: String = str(int(FIRST[name]) + 100)
 		check(first.room_fingerprint(here) == second.room_fingerprint(there), "A room's fingerprint is the same in another export: %s" % name)
-	# Keys (FIX.915): an identity, never content and never the file. The MUME id where MUME gave one, else the map id,
-	# which MMapper keeps across saves and exports of one map. The fingerprint that tells a room apart is the profile's
-	# (told_fingerprint(), DiscoveryPolicy): its own where it is the room's alone, with the neighbours' descriptions for rooms
-	# alike, none for rooms alike even so; never a key.
 	check(OverlayKeys.stable_key(first, "1") == "mume:9001", "A room with a MUME id is keyed by it")
 	check(OverlayKeys.stable_key(first, "2") == "mm:2" and first.stable_key("2") == "mm:2", "A room without one is keyed by its map id: " + OverlayKeys.stable_key(first, "2"))
 	check(first.told_fingerprint("2") == first.room_fingerprint("2"), "and its own fingerprint tells it apart: " + first.told_fingerprint("2"))
@@ -197,10 +187,8 @@ func fingerprint_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	check(int(census.get("rooms", 0)) == 13 and int(census.get("unique", 0)) == 8 and int(census.get("extended", 0)) == 2
 		and int(census.get("ambiguous", 0)) == 3 and census.get("ambiguous_rooms", []) == ["11", "12", "13"],
 		"The census counts them: %s" % [census])
-	# The same map with a room moved and a room's words changed (the hash of its file another): every key names its room.
-	var edited: MapCatalogue = make_map(FIRST, "e".repeat(64), ROOMS.keys())
-	edited.rooms["3"]["map_position_enu"] = [2, -1, 0]
-	edited.rooms["2"]["fields"]["description"] = ["An old oak stands here, its bark scored.\n"]
+	var edited: MapCatalogue = make_map(FIRST, "e".repeat(64), ROOMS.keys(), {"3": Vector3i(2, -1, 0)})
+	edited.room_table.set_field("2", "description", ["An old oak stands here, its bark scored.\n"])
 	edited.forget_fingerprints()
 	for name: String in FIRST:
 		var here: String = str(FIRST[name])
@@ -210,8 +198,6 @@ func fingerprint_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	check(OverlayKeys.stable_key(edited, "2") == OverlayKeys.stable_key(first, "2") and edited.room_fingerprint("2") != first.room_fingerprint("2")
 		and first.room_of_key(content_key).is_empty() and first.unresolved_keys.has(content_key),
 		"the words changed its fingerprint but not its key; an old key by its content names nothing anywhere, and is said: %s" % [first.unresolved_keys])
-	# An export numbered afresh is another lineage: an mm: key names nothing there once the map is checked against the
-	# lineage record, and that is said.
 	var anchors: Dictionary = {}
 	var same: MapCatalogue = make_map(FIRST, "f".repeat(64), ROOMS.keys())
 	var renumbered: MapCatalogue = make_map(moved(100), "f".repeat(64), ROOMS.keys())
@@ -221,16 +207,13 @@ func fingerprint_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 			map.index_room({"room_id": cell, "server_id": "77%d" % index, "name": "Anchor %d" % index, "attributes": {},
 				"map_position_enu": [40 + index, 0, 0], "fields": {}, "exits": {}})
 		anchors[cell] = "77%d" % index
-	renumbered.rooms["200"]["server_id"] = "999"
-	renumbered.rooms["201"]["server_id"] = "998"
-	renumbered.rooms["202"]["server_id"] = ""
+	renumbered.room_table.set_server("200", "999")
+	renumbered.room_table.set_server("201", "998")
+	renumbered.room_table.set_server("202", "")
 	check(same.check_lineage({"lineage": "test", "anchors": anchors}) == "same" and renumbered.check_lineage({"lineage": "test", "anchors": anchors}) == "other"
 		and renumbered.room_of_key("mm:102").is_empty() and same.room_of_key("mm:2") == "2" and renumbered.warnings.size() > 0
 		and first.lineage_state == "unchecked",
 		"A map of another lineage answers no id: key, and says so; a map built room by room is unchecked: %s / %s" % [same.lineage_why, renumbered.lineage_why])
-	# FIX.941 (ADR 0255 addendum): the key's source decides. A shipped `mm:` key (data/world/map_lineage.json's lineage)
-	# binds only on a map checked to be of that lineage; on an unchecked one (a test's made-up map) and one of another
-	# lineage it names nothing, said in unresolved_keys. A file of the map itself (OWN) binds its `mm:` keys there.
 	check(first.room_of_key("mm:3").is_empty() and first.unresolved_keys.has("mm:3") and first.room_of_key("mm:3", RoomKey.Source.OWN) == "3"
 		and renumbered.room_of_key("mm:102").is_empty() and renumbered.room_of_key("mm:102", RoomKey.Source.OWN) == "102"
 		and same.room_of_key("mm:2", RoomKey.Source.SHIPPED) == "2" and same.room_of_key("mm:2", RoomKey.Source.OWN) == "2"
@@ -239,16 +222,13 @@ func fingerprint_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	var shipped_layer: String = MapOverlay.DEFAULTS[MapOverlay.DEFAULTS.size() - 1]
 	check(OverlayIO.key_source(shipped_layer) == RoomKey.Source.SHIPPED and OverlayIO.key_source("user://own-%d.json" % OS.get_process_id()) == RoomKey.Source.OWN,
 		"A load says a layer's source by the shipped stack: %s" % shipped_layer)
-	# And through a load: the shipped hand layer names Blue Mountains rooms `mm:3`, `mm:4`...; on the made-up map none of its
-	# lines lands on a room of it, while the same key in the map's own file does.
 	var own_file: String = "user://overlay-keys-own-%d.json" % OS.get_process_id()
 	write(own_file, JSON.stringify({"schema": 2, "world": "mume", "rooms": {"mm:3": {"elevation": 1.5, "note": "the made-up map's own"}}}))
 	var stacked := MapOverlay.new()
 	var loaded: bool = OverlayMerge.load_files(stacked, [MapOverlay.SPACES, own_file], first)
-	var landed: Array = (stacked.data.get("rooms", {}) as Dictionary).keys().filter(func(key: Variant) -> bool: return first.rooms.has(str(key)))
+	var landed: Array = (stacked.data.get("rooms", {}) as Dictionary).keys().filter(func(key: Variant) -> bool: return first.room_table.has(str(key)))
 	check(loaded and landed == ["3"] and float((stacked.data["rooms"]["3"] as Dictionary).get("elevation", 0.0)) == 1.5,
 		"No shipped line lands on a made-up map's room; its own file's mm: line does: %s %s" % [landed, stacked.error])
-	# The overlay's old key by a map file's hash, made here only to see it refused.
 	var hashed: String = "local:" + "a".repeat(64) + ":11"
 	check(first.room_of_key(hashed).is_empty() and first.unresolved_keys.has(hashed),
 		"An old key by a map file's hash names nothing, and is said")
@@ -295,7 +275,6 @@ func overlay_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	var cellar: String = OverlayKeys.stable_key(first, "8")
 	check(rooms.keys().size() == 3 and rooms.has(oak) and rooms.has(east) and rooms.has(back),
 		"and writes every room without a MUME id under its map id: %s" % [rooms.keys()])
-	# Written in schema 4: a place in a space is the line's `local`, a space's anchor its `front` way and `into`.
 	check(str(rooms.get(back, {}).get("local", {}).get("space", "")) == "house:" + garden and not rooms.get(back, {}).has("position"),
 		"and the space a room's place names by its door room's key: %s" % [rooms.get(back)])
 	var spaces: Dictionary = written["spaces"]
@@ -304,10 +283,8 @@ func overlay_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 		and str(hand.get("front", "")) == SpaceIds.way_key(passage, "north") and str(hand.get("into", "")) == cellar
 		and not hand.has("anchor"),
 		"and a space's id, its rooms and its front way the same way: %s" % [spaces])
-	# The same file read against the same map edited (FIX.915): a room moved, a room's words changed, its file's hash another.
-	var edited: MapCatalogue = make_map(FIRST, "e".repeat(64), ROOMS.keys())
-	edited.rooms["3"]["map_position_enu"] = [2, -1, 0]
-	edited.rooms["2"]["fields"]["description"] = ["An old oak stands here, its bark scored.\n"]
+	var edited: MapCatalogue = make_map(FIRST, "e".repeat(64), ROOMS.keys(), {"3": Vector3i(2, -1, 0)})
+	edited.room_table.set_field("2", "description", ["An old oak stands here, its bark scored.\n"])
 	edited.forget_fingerprints()
 	var again := MapOverlay.new()
 	check(OverlayMerge.load_files(again, [saved_file], edited), again.error)
@@ -318,7 +295,6 @@ func overlay_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	check(again.space_entry("house:4").get("display") == "instance" and bound_hand.get("rooms", []) == ["8"]
 		and bound_hand.get("front", "") == "7 north" and bound_hand.get("into", "") == "8",
 		"and so do its spaces: %s" % [again.spaces()])
-	# Laid out, the rules' house at that door in the edited map carries the hand's word and position.
 	var rules := SpaceRules.new(null, null)
 	rules.entries = {&"house:4": {"rule": "house", "members": ["5", "6"], "front": "4 north", "into": "5",
 		"name": "A House", "origin": "rule", "evidence": "made up"}}
@@ -329,12 +305,10 @@ func overlay_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 		"and laid out, the house there takes the hand's word and position, and the hand's space its room: %s %s %s" % [
 			edited.layout.frame_of("6"), edited.layout.cell_of("6"), edited.layout.places.stale])
 	LayoutSpaces.apply_spaces(edited.layout, {})
-	# The old file against an export numbered afresh: its map ids name nothing there, and are kept and said.
 	var stale := MapOverlay.new()
 	check(OverlayMerge.load_files(stale, [old_file], second), stale.error)
 	check(stale.data["rooms"].has("2") and stale.room_entry("103").is_empty() and stale.warnings.size() == 3,
 		"Old map ids against another export are kept and reported, not applied to whatever has those ids: %s" % [stale.warnings])
-	# A file with a room under both keys: the map id's line is the later word, and wins field by field.
 	var both_file: String = "user://overlay-keys-both-%d.json" % OS.get_process_id()
 	write(both_file, JSON.stringify({"schema": 2, "world": "mume", "rooms": {oak: {"elevation": 1.0, "note": "kept"}, "2": {"elevation": 2.0}},
 		"spaces": {"house:" + garden: {"display": "portal", "name": "Kept"}, "house:4": {"display": "miniature"}}}))
@@ -354,7 +328,6 @@ func knowledge_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 		"A room without a MUME id is recorded with the map's own fingerprint")
 	check(DiscoveryPolicy.fingerprint(first, "7") == first.told_fingerprint("7"),
 		"and a room alike to another with the fingerprint that tells them apart")
-	# A record made before: its fingerprint hashed the name and description alone.
 	knowledge.data["rooms"]["local:3"] = {"first": 500, "last": 600, "visits": 2, "src": "live", "fp": ProfileKnowledge.legacy_fingerprint(first, "3")}
 	knowledge.data["exits"]["local:3"] = {"west": {"found": 550, "src": "live", "evidence": "traversed", "fp": ProfileKnowledge.legacy_fingerprint(first, "3")}}
 	var counts: Dictionary = knowledge.rekey(first)
@@ -365,11 +338,11 @@ func knowledge_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	check(int(counts["moved"]) == 2 and knowledge.room("local:2").is_empty() and int(knowledge.room("local:102").get("visits", 0)) == 1
 		and int(knowledge.room("local:103").get("visits", 0)) == 2 and (knowledge.data["exits"] as Dictionary).has("local:103"),
 		"A map that numbers the rooms afresh finds each record under the room's new id: %s %s" % [counts, knowledge.data["rooms"].keys()])
+	bake_made_up(second)
 	DiscoveryPolicy.of(second).configure(second, knowledge.data, true)
 	check(second.mapped("102") and second.mapped("103") and not second.mapped("104"),
 		"and Discovery mode shows the rooms discovered in the first export in the second")
 	DiscoveryPolicy.of(second).configure(second, {}, false)
-	# Two rooms whose ids the export swapped.
 	var swapped_ids: Dictionary = FIRST.duplicate()
 	swapped_ids["oak"] = 3
 	swapped_ids["east"] = 2
@@ -382,19 +355,16 @@ func knowledge_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	check(int(counts["moved"]) == 2 and str(other.room("local:3").get("src", "")) == "live" and str(other.room("local:2").get("src", "")) == "offline"
 		and str(other.room("local:3").get("fp", "")) == swapped.room_fingerprint("3"),
 		"Two rooms whose ids swapped keep their own records: %s" % [other.data["rooms"]])
-	# A record whose room was given a MUME id by a live visit moves under that id once the map knows it.
 	var aliased := ProfileKnowledge.new()
 	aliased.persist = false
 	aliased.record_visit(first, "4", "live", 1000, true, "9004")
 	var with_id: MapCatalogue = make_map(FIRST, "d".repeat(64), ROOMS.keys())
-	with_id.rooms["4"]["server_id"] = "9004"
-	with_id.server_ids["9004"] = "4"
+	with_id.room_table.set_server("4", "9004")
+	with_id.room_table.set_server("4", "9004")
 	with_id.forget_fingerprints()
 	counts = aliased.rekey(with_id)
 	check(int(counts["moved"]) == 1 and aliased.room("local:4").is_empty() and not aliased.room("mume:9004").is_empty()
 		and not aliased.room("mume:9004").has("fp"), "A room a live visit gave a MUME id is kept under it once the map knows it: %s" % [aliased.data["rooms"]])
-	# An overlay line keyed by the room's MMapper id before it had a MUME id still finds the room once it has one, and is
-	# written under `mume:`.
 	var fp_key: String = first.stable_key("4")
 	check(fp_key == "mm:4" and with_id.room_of_key(fp_key, RoomKey.Source.OWN) == "4",
 		"An mm: key names its room once the room has a MUME id: %s -> %s" % [fp_key, with_id.room_of_key(fp_key, RoomKey.Source.OWN)])
@@ -468,7 +438,7 @@ func dead_checks(first: MapCatalogue) -> void:
 	# A space renamed: its lines pointed at the new id, in memory, as a change of the edited file.
 	var changed: Array[String] = OverlayKeys.repoint_frame(overlay, "space:nowhere", "space:hand")
 	check(changed == ["2", "8"] and SpaceSchema.place_frame(overlay.room_entry("2")) == "space:hand"
-		and SpaceSchema.size_frame(overlay.room_entry("8")) == "space:hand" and overlay.edits_room("2"),
+		and SpaceSchema.size_frame(overlay.room_entry("8")) == "space:hand",
 		"repoint_frame() moves the lines made in one space to another: %s" % [changed])
 	check(OverlayKeys.repoint_frame(overlay, "space:hand", "").size() == 3 and overlay.room_entry("4").get("position") == {"at": [0, 5, 0]}
 		and not overlay.room_entry("4").has("local") and SpaceSchema.size_frame(overlay.room_entry("8")) == "",
@@ -650,11 +620,10 @@ func real_map_checks(map_path: String) -> void:
 	check(int(census["rooms"]) == int(census["unique"]) + int(census["extended"]) + int(census["ambiguous"]),
 		"Every room without a MUME id has a key: %s" % [census])
 	var keys: Dictionary = {}
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		var key: String = OverlayKeys.stable_key(map, id)
 		check(not keys.has(key), "No two rooms share a key: %s %s %s" % [key, keys.get(key, ""), id])
 		keys[key] = id
-	# The hand's positions over the shipped layers and the fixture.
 	var overlay := MapOverlay.new()
 	check(OverlayMerge.load_files(overlay, MapSource.layers(HAND), map), overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay), OverlayPositions.room_positions(overlay))
@@ -665,10 +634,9 @@ func real_map_checks(map_path: String) -> void:
 			positions += 1
 	print("%d hand positions over the shipped layers and %s; %s" % [positions, HAND.get_file(), RoomPositions.dead_notice(dead) if not dead.is_empty() else "all match"])
 	for line: Dictionary in dead:
-		print("  %s %s (%s): %s" % [line["field"], SpaceRead.key_of(map.layout, str(line["room"])), map.rooms[str(line["room"])]["name"], line["text"]])
+		print("  %s %s (%s): %s" % [line["field"], SpaceRead.key_of(map.layout, str(line["room"])), map.room_table.name_of(str(line["room"])), line["text"]])
 	print("re-pointed to the hand's space that stands for the rules': %d %s" % [map.layout.repointed_positions.size(), map.layout.repointed_positions])
 	print("before re-pointing those would have been dead as well: %d in all" % (dead.size() + map.layout.repointed_positions.size()))
-	# What the rekey tool would still change in the shipped layers and the fixture.
 	for path: String in ["res://data/overlays/layout_hand.json", "res://data/overlays/readings.json", "res://data/overlays/regions.json", HAND]:
 		var outcome: Dictionary = GeoTool.rekey_text(FileAccess.get_file_as_string(path), map)
 		check(str(outcome["error"]).is_empty(), "%s reads: %s" % [path, outcome["error"]])

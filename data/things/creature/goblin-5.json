@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:goblin-5",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Ragged_Gobbo_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "goblin",
+    "orc",
+    "snaga"
+   ],
+   "picture": "inventory-1223/ragged-gobbo-tripo",
+   "shows": "small scrawny goblin with big ears, ragged leather vest, bone trinkets",
+   "source": "tripo-studio/tc1222t/finished/T4-goblin.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

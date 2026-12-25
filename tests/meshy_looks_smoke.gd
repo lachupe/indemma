@@ -186,6 +186,7 @@ func check_put_to_use() -> void:
 	check_statues()
 	check_from_images()
 	check_downloads_1011()
+	check_drawn_plants()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -244,9 +245,9 @@ func check_from_images() -> void:
 	for model: String in made:
 		check(NatureKit.has(model) and NatureMeshes.mesh(model) != null, "The model %s is installed and loads" % model)
 	var pool: Node3D = stood("pool", "")
-	check(pieces_of(pool, ["img_pool_rock_rim"]).size() == 1 and pieces_of(pool, ["reed"]).size() == 2
+	check(pieces_of(pool, ["img_pool_rock_rim"]).size() == 1 and pieces_of(pool, ["tevy_sedge_tuft"]).size() == 2
 		and pieces_of(pool, ["tevy_water_lily_pads"]).size() == 1 and pieces_of(pool, ["rustic_grass_tuft_large"]).size() == 1,
-		"A pool is the rock-rimmed water with two reed clumps, a tuft and a lily bed: %s" % str(pieces_of(pool, ["img_pool_rock_rim", "reed", "tevy_water_lily_pads", "rustic_grass_tuft_large"])))
+		"A pool is the rock-rimmed water with two sedge tufts, a grass tuft and a lily bed: %s" % str(pieces_of(pool, ["img_pool_rock_rim", "tevy_sedge_tuft", "tevy_water_lily_pads", "rustic_grass_tuft_large"])))
 	check(pool.find_children("*", "RoomObjectView", true, false).is_empty(), "and no built pool beside it")
 	var rim: AABB = model_box(pool, "img_pool_rock_rim")
 	check(absf(maxf(rim.size.x, rim.size.z) - 2.2) < 0.03 and rim.end.y > 0.35 and rim.end.y < 0.65 and rim.position.y < -0.15,
@@ -258,13 +259,12 @@ func check_from_images() -> void:
 	murky.get_parent().free()
 	var frozen: Node3D = stood("pool", "frozen")
 	var ice: Array[Node] = frozen.find_children("*", "RoomObjectView", true, false)
-	check(ice.size() == 1 and (ice[0] as RoomObjectView).shape_kind == "pool" and pieces_of(frozen, ["img_pool_rock_rim", "reed"]).is_empty()
+	check(ice.size() == 1 and (ice[0] as RoomObjectView).shape_kind == "pool" and pieces_of(frozen, ["img_pool_rock_rim", "tevy_cattail_clump_sparse", "tevy_sedge_tuft"]).is_empty()
 		and box_of(frozen).position.y > -0.1, "A frozen pool is the built grey ice alone, on the ground (not sunk as the model is): %.2f" % box_of(frozen).position.y)
 	frozen.get_parent().free()
-	# A spring: a small one among its stones and reeds.
 	var spring: Node3D = stood("spring", "")
 	var small: AABB = model_box(spring, "img_pool_rock_rim")
-	check(absf(maxf(small.size.x, small.size.z) - 1.3) < 0.03 and pieces_of(spring, ["reed"]).size() == 2, "A spring is a pool 1.3 across with its reeds: %s" % str(small.size))
+	check(absf(maxf(small.size.x, small.size.z) - 1.3) < 0.03 and pieces_of(spring, ["tevy_sedge_tuft"]).size() == 2, "A spring is a pool 1.3 across with its sedge: %s" % str(small.size))
 	spring.get_parent().free()
 	# Crops: six patches of wheat about 0.8 high and a stook, none of the nature kit's toy wheat; corn the corn.
 	var crops: Node3D = stood("crops", "")
@@ -465,10 +465,6 @@ func hand_scale(resolved: Dictionary, prop: String) -> float:
 			most = maxf(most, float(line.get("scale", 1.0)))
 	return most if most > 0.0 else 1.0
 
-## On the map: every memorial that is done draws its own model (or its people's common statue, for a name the text
-## gives no look), on the ground or in its fountain, at its stated height, inside its room; none is the built capsule
-## and none is left in the hand's "built" list; the rooms that only see one hold none; a huge one's ceiling is raised
-## over it and no building's lid shrinks it; and the way through the tomb's colossus (119186 to 119187) is clear.
 func check_memorials(map_path: String) -> void:
 	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, preload("res://tests/map_source.gd").layers())
 	check(result.error.is_empty(), "The map loads: %s" % result.error)
@@ -479,7 +475,7 @@ func check_memorials(map_path: String) -> void:
 	var waiting: Dictionary = PropNames.kind_row("statue")["facets"]["rooms"]
 	for id: String in MEMORIALS:
 		var want: Dictionary = MEMORIALS[id]
-		var label: String = "%s (%s)" % [id, map.rooms[id].get("name", "")]
+		var label: String = "%s (%s)" % [id, map.room_table.name_of(id)]
 		check(not waiting.has(OverlayKeys.stable_key(map, id)), "%s is done, so it has left the list of statues kept as the built shape" % label)
 		var view := MapRoomView.new()
 		root.add_child(view)
@@ -495,8 +491,6 @@ func check_memorials(map_path: String) -> void:
 		check(found.size() == int(want.get("count", 1)) and built == 0, "%s draws %s, %d of it, and no built or nameless statue: %d, %d" % [label, want["prop"], int(want.get("count", 1)), found.size(), built])
 		check(not view.lidded, "%s is under no building's lid, so nothing shrinks its statue" % label)
 		var tallest: float = 0.0
-		# A look with several models (rules.json's `any`: the dwarven statue's are FEAT.17's king statues too) stands
-		# one of them, picked by its room and place (PropLooks.any_piece()).
 		var models: Array[String] = [str(want["model"])]
 		var prop: PackedStringArray = str(want["prop"]).split(":")
 		var look: Dictionary = (PropNames.kind_row(prop[0]).get("appearances", {}) as Dictionary).get(prop[1], {})
@@ -506,12 +500,10 @@ func check_memorials(map_path: String) -> void:
 			check(pieces_of(holder, models).size() == 1, "%s stands the model %s, one of %s" % [label, want["model"], str(models)])
 			var box: AABB = holder.transform * box_of(holder)
 			tallest = maxf(tallest, box.size.y)
-			# On the floor under it: a room of the cave shell stands its props on the shell's own floor (CaveRoomField), which rolls.
 			var ground: float = DrawnGround.in_room(view, holder.position) if CaveRoomField.of(view) != null else 0.0
 			check(absf(box.position.y - ground) < 0.12, "%s stands on the ground: %.2f over its floor at %.2f" % [label, box.position.y - ground, ground])
 			check(box.position.x > -8.0 and box.end.x < 8.0 and box.position.z > -8.0 and box.end.z < 8.0, "%s stands inside its room: %s to %s" % [label, str(box.position), str(box.end)])
 			if want.has("on"):
-				# In the fountain: the statue's foot inside the basin's rim, its middle over the basin's.
 				var basin: AABB = AABB()
 				var statue: AABB = AABB()
 				for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
@@ -530,8 +522,6 @@ func check_memorials(map_path: String) -> void:
 		if want.has("rise"):
 			var ceiling: MeshInstance3D = RoomCeiling.build(view, map, overlay)
 			var plan: Dictionary = ceiling.get_meta("ceiling_plan")
-			# Since FEAT.18's step 2 a said rise lifts the walls and the ceiling's edge and only a share of it is the vault's
-			# own form (RoomCeiling.VAULT_SHARE): the crown, edge and form together, stands over the statue's head.
 			var said: float = float(overlay.resolve(map, id).get("ceiling_rise", 0.0))
 			check(is_equal_approx(said, float(want["rise"])) and float(plan["edge"]) + float(plan["rise"]) >= float(want["height"]) - 0.05,
 				"%s: a rise of %.1f is said and the ceiling's crown stands over a statue of %.1f: its edge at %.2f, its form %.2f more" % [label, said, float(want["height"]), float(plan["edge"]), float(plan["rise"])])
@@ -544,9 +534,7 @@ func check_memorials(map_path: String) -> void:
 		var seen: int = 0
 		for name: String in overlay.room_props(map, id):
 			seen += int(PropNames.kind_of(name) == "statue")
-		check(seen == 0 and not waiting.has(OverlayKeys.stable_key(map, id)), "%s (%s) only sees the statue beside it and holds none: %d" % [id, map.rooms[id].get("name", ""), seen])
-	# One raised vault over the hall: its nine rooms stand at one height, edge and form (since FEAT.18's step 2 a hall's
-	# rooms stand at the hall's height whatever stands over one of them), and that crown is over the bearer's slab.
+		check(seen == 0 and not waiting.has(OverlayKeys.stable_key(map, id)), "%s (%s) only sees the statue beside it and holds none: %d" % [id, map.room_table.name_of(id), seen])
 	var crowns: Dictionary = {}
 	for id: String in BLACKENED_HALL:
 		var outline: Dictionary = RoomCeiling.outline_of(map, overlay, id)
@@ -557,9 +545,6 @@ func check_memorials(map_path: String) -> void:
 ## The rooms of Durin's Chimney that stood its central tower by hand, one a level of the chasm, until MAPEDIT.22.
 const CHIMNEY_TOWER_ROOMS: Array[String] = ["37216", "37771", "37521", "37452", "34315", "37894", "37960"]
 
-## The Chimney's central tower is drawn once, in the shaft (MAPEDIT.22; the user, 2026-10-15: "the tower drawn ONCE in
-## the shaft's middle, seen from every level"; src/runtime/world/chimney_shaft.gd, checked drawn by tests/chimney_shaft_smoke.gd):
-## none of the seven rooms that stood a section of it by hand stands one now, and none is lidded.
 func check_chimney_tower(map: MapCatalogue, overlay: MapOverlay) -> void:
 	for id: String in CHIMNEY_TOWER_ROOMS:
 		var view := MapRoomView.new()
@@ -570,7 +555,7 @@ func check_chimney_tower(map: MapCatalogue, overlay: MapOverlay) -> void:
 		for child: Node in (view.get_node("Props").get_children() if view.has_node("Props") else []):
 			if str(child.get_meta("kind", "")) == "chimney_tower":
 				towers.append(child as Node3D)
-		var label: String = "%s (%s)" % [id, map.rooms[id].get("name", "")]
+		var label: String = "%s (%s)" % [id, map.room_table.name_of(id)]
 		check(towers.is_empty() and not view.lidded, "%s stands no tower of its own: the shaft draws it once: %d" % [label, towers.size()])
 		view.free()
 
@@ -662,6 +647,33 @@ func check_statues() -> void:
 				check(box.size.y < box_of(whole).size.y - 0.3, "%s is lower than the whole statue" % look)
 				whole.get_parent().free()
 		statue.get_parent().free()
+
+func check_drawn_plants() -> void:
+	var drawn: Dictionary = ImportedPieces.column("drawn")
+	check(not drawn.is_empty(), "some plants state the height they are drawn at")
+	for piece: String in drawn:
+		var own: float = NatureKit.drawn_height(piece)
+		var one: MeshInstance3D = MapProps.kit_piece({"piece": piece, "height": own * 3.0, "widest": NatureKit.width_of(piece) * 0.01}, null)
+		if one == null:
+			check(false, "%s loads" % piece)
+			continue
+		var tall: float = one.position.y + first_level_box(one.mesh).end.y * one.scale.y
+		check(absf(tall - own) < 0.01, "%s stands as high above the ground as its row says, whatever the rule: %.3f of %.3f" % [piece, tall, own])
+		one.free()
+		var spec: Dictionary = {"models": [piece], "height": [own, own]}
+		var per: PackedFloat32Array = CoverSettle.look_facts(spec)["per"]
+		for reduced: bool in [false, true]:
+			var above: float = first_level_box(NatureMeshes.mesh(piece, reduced)).end.y - NatureKit.base_of(piece)
+			var covered: float = per[0] * own * CoverCodecs.LAND_DETAIL_SCALE * above
+			var leeway: float = own * LOWER_LEVEL_SHARE if reduced else 0.01
+			check(absf(covered - own) < leeway, "%s in the cover, %s level first, stands as high above the ground as its row says: %.3f of %.3f"
+				% [piece, "middle" if reduced else "full", covered, own])
+	var box := PiecePlacer.area_of(Rect2(-8, -8, 16, 16))
+	var bunch: Dictionary = {"least": 2, "most": 3, "apart": 0.4}
+	for i: int in range(12):
+		var lone: Array = [[Vector2(i * 0.7 - 4.0, 0.0), 0.0, 1.0, 0.0, 0, 1.0]]
+		var stood: int = CoverPlan.bunched(lone, bunch, box, []).size()
+		check(stood >= 2 and stood <= 3, "a bunched plant stands two or three where one was placed: %d" % stood)
 
 ## The user's Meshy downloads of 2026-10-11 (data/props/meshy_kits/singles-2026-10-11.json, entrances-2026-10-11.json,
 ## imported 2026-10-16): each loads, joins its kind where its catalogue puts it, and stands at the kind's size.

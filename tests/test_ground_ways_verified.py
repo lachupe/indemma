@@ -20,7 +20,7 @@ from tests.test_ledge_points import DOORS, Grid, rows_of, sheer  # noqa: E402
 
 
 class GroundWaysVerified(unittest.TestCase):
-    def verdict(self, way, climb=None):
+    def verdict(self, way, climb=None, water=None):
         grid, said = Grid(rows_of(sheer)), []
         ends = [("1", "up", way)] if way else []
         folder = tempfile.TemporaryDirectory()
@@ -32,7 +32,7 @@ class GroundWaysVerified(unittest.TestCase):
                 mock.patch.object(way_records, "ground_way", lambda end: end), mock.patch.object(land_samples, "load_cuts", return_value=None), \
                 mock.patch.object(land_samples, "sample_drawn", lambda _f, _c, _b, x, y: grid.at(x * 16.0, -y * 16.0)), \
                 mock.patch.object(land_samples, "sample_drawn_many", lambda _f, _c, _b, xs, ys: [grid.at(x * 16.0, -y * 16.0) for x, y in zip(xs, ys, strict=True)]):
-            checks.verify_ground_ways(folder.name, None, {"box": {}}, lambda good, text, *_rest: said.append((bool(good), text)))
+            checks.verify_ground_ways(folder.name, None, {"box": {}}, lambda good, text, *_rest: said.append((bool(good), text)), water)
         self.assertEqual(len(said), 1)
         return said[0]
 
@@ -70,6 +70,30 @@ class GroundWaysVerified(unittest.TestCase):
         way = self.ledge()
         ground_between.as_piece(way, "arrow", "water")
         self.assertTrue(self.verdict(way)[0])
+
+    def test_a_ledge_between_two_waters_leaves_the_lower_one_at_its_surface(self):
+        way = self.ledge()
+        end, other = ("a", "b") if way["a"][1] <= way["b"][1] else ("b", "a")
+        low = "ab".index(end)
+        foot = way["course"][0]
+        surface = foot[1] + 0.07
+        way[end] = (foot[0], surface, foot[2])
+        way["course"] = [way[end], *way["course"][1:]]
+
+        def waters(level, rooms=("1", "2")):
+            levels = [level, way[other][1]] if low == 0 else [way[other][1], level]
+            return {"rooms": {room: 10 + i for i, room in enumerate(("1", "2")) if room in rooms},
+                    "reaches": [{"id": 10 + i, "level": level} for i, level in enumerate(levels)]}
+
+        self.assertTrue(self.verdict(way, water=waters(surface))[0])
+        one_water = dict(waters(surface), rooms={"1": 10 + low, "2": 10 + low})
+        for word, water in (("no water", None), ("another level", waters(surface - 0.03)), ("one room dry", waters(surface, (str(low + 1),))), ("one water", one_water)):
+            good, text = self.verdict(way, water=water)
+            self.assertFalse(good, word)
+            self.assertIn("1 off the land", text, word)
+        under = (foot[0], foot[1] - 0.07, foot[2])
+        sunk = dict(way, course=[under, *way["course"][1:]], **{end: under})
+        self.assertFalse(self.verdict(sunk, water=waters(under[1]))[0], "under the land")
 
     def test_a_steep_paths_climb_is_judged_as_a_way_is(self):
         good, text = self.verdict(self.ledge(), self.ledge())

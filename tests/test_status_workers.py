@@ -45,7 +45,6 @@ class Workers(unittest.TestCase):
     def test_unlimited_default_still_meters_and_obeys_timeout(self):
         data = workers.read()
         self.assertEqual(data["settings"]["budget"], 0)
-        self.assertIn('<option value="0" selected>No limit</option>', status_page.status_worker_ui.panel(dict(workers=data), True))
         data["jobs"].append(dict(state="review", finished=self.now, allowance=0, metered=True, tokens=300000))
         self.assertEqual(workers.consumed(data["jobs"], self.now), 300000)
         self.assertEqual(workers.admission(data, self.capacity, self.now, 40)[0], "codex")
@@ -57,19 +56,15 @@ class Workers(unittest.TestCase):
         for bad in (-1, False, 9999):
             self.assertFalse(workers.valid(dict(workers.DEFAULT, budget=bad)))
 
-    def test_running_worker_identity_is_visible_before_settings(self):
+    def test_a_running_worker_is_only_a_ticket_detail_without_accounts_or_limits(self):
         data = workers.read()
-        ui = status_page.status_worker_ui
-        self.assertIn("No workers running", ui.panel(dict(workers=data), True))
         data["jobs"].append(dict(id="abc", state="running", topic="Doors", ticket="FIX.1",
                                  nickname="Small Arch", provider="prclaude", model="sonnet", started=self.now))
-        page = ui.panel(dict(workers=data), True)
-        top = page.split("Parallel workers")[0]
-        self.assertIn("Small Arch · running", top)
-        self.assertIn('href="#assignment-abc"', top)
-        self.assertIn('id="assignment-abc"', page)
-        self.assertIn("worker-abc", top)
-        self.assertNotIn("No workers running", top)
+        board = {**self.board, "workers": data, "records": [{**self.board["records"][0], "stage": "in-progress"}]}
+        page = status_page.page(board, status_store.now(), token="test")
+        self.assertIn("worker running", page)
+        for gone in ("Small Arch", "prclaude", "Parallel workers", "No limit", "assignment-abc"):
+            self.assertNotIn(gone, page)
 
     def test_idle_approval_and_budget(self):
         data = workers.read()
@@ -108,12 +103,7 @@ class Workers(unittest.TestCase):
         self.assertEqual(data["settings"], workers.DEFAULT)
         data["jobs"].append(dict(id="test", ticket="FIX.1", state="reviewed", topic="Doors",
                                  provider="claude", nickname="Arch", model="sonnet", started=self.now, finished=self.now))
-        panel = status_page.status_worker_ui.panel(dict(workers=data), True)
-        self.assertIn("Small Arch</b> (claude)", panel)
-        self.assertIn("Arch (claude) · sonnet", panel)
-        self.assertIn('data-nickname="prclaude" value="Arch"', panel)
         self.assertEqual(save(2, claude='Arch <"test">'), 200)
-        self.assertIn("Arch &lt;&quot;test&quot;&gt;", status_page.status_worker_ui.providers(workers.read(), True, self.now, {}))
 
     def test_configuration_is_atomic_and_does_not_opt_in_to_routing_on_other_edits(self):
         providers = workers.status_providers
@@ -150,12 +140,6 @@ class Workers(unittest.TestCase):
         self.assertNotIn("routing", data)
         self.assertEqual(data["allowances"], limits)
         self.assertIsNone(workers.admission(data, self.capacity, self.now, 40)[0])
-        panel = status_page.status_worker_ui.panel(dict(workers=data), True)
-        self.assertIn('data-account="codex" aria-label="Codex Starts / 5h" value="4"', panel)
-        self.assertEqual(panel.count("Save changes"), 1)
-        self.assertEqual(panel.count('class="provider"'), 4)
-        self.assertNotIn("Save priorities", panel)
-        self.assertIn("Queue worker", panel)
 
     def test_account_fallback_topics_and_expiry(self):
         providers = workers.status_providers
@@ -292,12 +276,16 @@ class Workers(unittest.TestCase):
         self.board["events"].append(dict(kind="message_state", of="a", state="superseded", at=status_store.stamp()))
         self.assertFalse(workers.authorized(workers.read()["jobs"][0], self.board["events"]))
 
+    def test_a_ticket_with_a_track_field_is_assigned_not_ready(self):
+        row = {**self.board["records"][0], "track": "House kit"}
+        self.assertEqual(workers.readiness("FIX.1", {"FIX.1": row}, []), ("assigned", "Ticket belongs to track House kit"))
+
     def test_supervisor_does_not_duplicate_a_running_worker_or_restart_a_lost_one(self):
         workers.control(self.queue, self.board)
         workers.control({**self.queue, "ticket": "FIX.2", "revision": 1}, self.board)
         def launch(root, job):
             job.update(pid=99, process_start="abc")
-        with patch.object(workers.status_capacity, "snapshot", return_value=self.capacity), \
+        with patch.object(workers.status_providers, "scan", return_value=self.capacity), \
                 patch.object(workers.status_service, "health", return_value=dict(automatic_wake=True, state="online")), \
                 patch.object(workers, "board_at", return_value=self.board), \
                 patch.object(workers.shutil, "disk_usage", return_value=type("Disk", (), {"free": 50e9})), \
@@ -416,15 +404,12 @@ print(json.dumps(dict(type='turn.completed',usage=dict(input_tokens=20,cached_in
         self.assertNotIn('data-tab="workers"', html)
         self.assertNotIn('id="panel-workers"', html)
         self.assertNotIn('<a href="#workers">Controls</a>', html)
-        self.assertIn("FIX.2 · Codex &lt;active&gt; · running", html)
         self.assertNotIn('href="#workers"', html)
         self.assertNotIn("Ready &lt;test&gt;", html)
         self.assertNotIn("estimate 12 min", html)
         self.assertNotIn('data-worker="configure"', html)
-        panel = status_page.status_worker_ui.panel({"workers": workers.read()}, True)
-        self.assertIn("Ready &lt;test&gt;", panel)
-        self.assertIn("estimate 12 min", panel)
-        self.assertIn('data-worker="configure"', panel)
+        for gone in ("Codex", "Parallel workers", "No limit"):
+            self.assertNotIn(gone, html)
 
     def test_a_run_that_changed_nothing_frees_its_ticket_when_it_ends(self):
         events = []

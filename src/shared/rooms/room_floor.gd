@@ -4,6 +4,7 @@ extends RefCounted
 const GROUND_TUCK: float = 0.05
 const STAMP_LENGTH: int = 24
 const LAVA: Color = Color(0.72, 0.24, 0.07)
+const BRIDGES: String = "res://data/props/bridges.json"
 
 var catalogue: MapCatalogue
 var overlay: MapOverlay
@@ -77,7 +78,7 @@ func stair_hole(patch: Dictionary) -> Rect2:
 
 func space_head(direction: String) -> bool:
 	var layout: MapLayout = catalogue.layout
-	for target: Variant in (catalogue.exits_of(id).get(direction, {}) as Dictionary).get("outgoing", []):
+	for target: Variant in catalogue.known_outgoing(id, direction):
 		var space: StringName = layout.space_of(str(target))
 		var front: Dictionary = layout.front_way(space)
 		if not str(layout.space(space).get("stairwell_model", "")).is_empty() and str(front.get("room", "")) == id \
@@ -96,6 +97,12 @@ static func bridge_bed(map: MapCatalogue, room: String) -> Bed:
 		return Bed.WATER
 	return Bed.DRY
 
+static func bridge_row(room_key: String) -> Dictionary:
+	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.cached(BRIDGES)), "rooms"), room_key)
+
+func hollow_below() -> bool:
+	return indoor and sky == BakedRooms.UNDERGROUND and str(bridge_row(OverlayKeys.stable_key(catalogue, id)).get("below", "")).is_empty()
+
 static func straight_span(sides: Array[int]) -> Vector2:
 	if sides.size() != 2 or absi(sides[0] - sides[1]) != 2:
 		return Vector2.ZERO
@@ -110,7 +117,7 @@ static func dry_span(map: MapCatalogue, room: String) -> Vector2:
 		var side := Grid.SIDES.find(direction)
 		if side < 0:
 			return Vector2.ZERO
-		var targets := ExitRule.of_room(map.rooms, room, direction)
+		var targets := map.room_table.leads(room, direction)
 		if targets.size() != 1 or not targets[0] in map.layout.beside(room, side):
 			return Vector2.ZERO
 		sides.append(side)
@@ -140,7 +147,7 @@ func ground() -> void:
 		if bed == Bed.LAVA_FLOW:
 			lay(LAVA, GroundKinds.TYPES["WATER"], -2.5, false)
 			return
-		if bed == Bed.EXISTING:
+		if bed == Bed.EXISTING or (bed == Bed.DRY and hollow_below()):
 			return
 		var water := bed == Bed.WATER
 		var level: float = layout.deck_water(id)
@@ -584,7 +591,7 @@ static func sea_code(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -
 	return 1.0 if sea_look(catalogue, id, overlay) else 0.0
 
 static func sea_look(catalogue: MapCatalogue, id: String, overlay: MapOverlay, sky: String = "") -> bool:
-	if BakedRooms.water_terrain(catalogue, id) != "WATER" or not catalogue.rooms.has(id):
+	if BakedRooms.water_terrain(catalogue, id) != "WATER" or not catalogue.room_table.has(id):
 		return false
 	var layout: MapLayout = catalogue.layout
 	if layout.frame_of(id) != MapLayout.WORLD:

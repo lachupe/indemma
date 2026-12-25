@@ -72,8 +72,6 @@ var initial_reference: String = ""
 var search := LineEdit.new()
 var results := OptionButton.new()
 var map_picker := FileDialog.new()
-var overlay_picker := FileDialog.new()
-var save_picker := FileDialog.new()
 var hud := Hud.new()
 var link := MumeLink.new()
 var lifecycle := SessionLifecycle.new()
@@ -125,7 +123,6 @@ var room_context := PopupMenu.new()
 var thing_card := ThingCard.new()
 var ground_loot := GroundLoot.new()
 var examine_popup := ExaminePopup.new()
-var editor := OverlayEditor.new()
 var props_report := AcceptDialog.new()
 
 var features: Array[Node] = []
@@ -289,6 +286,8 @@ func _ready() -> void:
 	ui.context_providers = context_providers
 	ui.flag_sources = flag_sources
 	ui.console = console
+	ui.status.told.connect(console.write_status)
+	ui.status.told.connect(hud.show_status)
 	ui.host_discovery_enabled = discovery.discovery_enabled
 	ui.host_trade_windows = func() -> Object: return trade_windows
 	ui._add_feature = add_feature
@@ -303,8 +302,6 @@ func _ready() -> void:
 	ui.results = results
 	ui.search = search
 	ui.map_picker = map_picker
-	ui.overlay_picker = overlay_picker
-	ui.save_picker = save_picker
 	ui.lighting = lighting
 	ui.ground_cover = ground_cover
 	ui.host_remember_settings = remember_settings
@@ -339,7 +336,6 @@ func _ready() -> void:
 	contexts.ui.sound = SoundEngine.new(SoundSettings.new(GraphicsSettings.CFG, persist_settings))
 	contexts.ui.host_flash = flash
 	contexts.ui.host_update_room_details = update_room_details
-	_fill_editor_context(contexts.editor)
 	ExplorerRoot.wire_controllers(self)
 	window.budget.play_source = play_snapshot
 	window.budget.history.source = render_snapshot
@@ -413,9 +409,6 @@ func _ready() -> void:
 	session_controller.setup_link()
 	lifecycle.on_session_state(SessionLifecycle.Stage.CONTROL, startup_watch.note_session)
 	FrameBudget.end(&"boot.link")
-	editor.bind_contexts(contexts)
-	editor.recovery_path = OverlayEditor.RECOVERY if persist_settings else ""
-	add_child(editor)
 	FrameBudget.begin(&"boot.features")
 	ExplorerRoot.add_features(self)
 	FrameBudget.end(&"boot.features")
@@ -452,47 +445,6 @@ func _ready() -> void:
 	lighting.settings_changed.connect(remember_settings)
 	combat.fx.settings_changed.connect(remember_settings)
 	hud.frame.show_vitals(vitals)
-
-func _fill_editor_context(ed: Contexts.EditorContext) -> void:
-	ed.host_catalogue = func() -> MapCatalogue: return catalogue
-	ed.host_overlay = func() -> MapOverlay: return overlay
-	ed.host_window = func() -> MapWindow: return window
-	ed.host_current = func() -> String: return body_view.current
-	ed.host_body_room = func() -> String: return body_view.body_room
-	ed.host_loading = func() -> bool: return loading
-	ed.host_overlay_path = func() -> String: return overlay_path
-	ed.host_map_path = func() -> String: return map_path
-	ed.host_camera = func() -> Camera3D: return rig.camera if rig != null else null
-	ed.host_room_at_screen = func(point: Vector2) -> String: return room_menu.room_at_screen(point)
-	ed.host_mouse_position = func() -> Vector2: return get_viewport().get_mouse_position()
-	ed.host_developer = func() -> bool: return hud == null or hud.menu == null or hud.menu.registry.developer
-	ed.host_write_notice = func(text: String, colour: String = "") -> void:
-		if console != null:
-			if colour.is_empty():
-				console.write_notice(text)
-			else:
-				console.write_notice(text, colour)
-	ed.host_echo = func(text: String) -> void:
-		if console != null:
-			console.echo(text)
-	ed.host_notice = func() -> String: return contexts.ui.notice()
-	ed.host_set_notice = func(text: String) -> void:
-		contexts.ui.tell(text)
-	ed.host_disk_changed = func() -> Dictionary: return document.disk_changed if document != null else {}
-	ed.host_save_overlay = func(path: String) -> bool: return document.save_overlay(path)
-	ed.host_room_changed = func(id: String) -> void: document.room_changed(id)
-	ed.host_reload_from_disk = func() -> void: document.reload_overlay_from_disk()
-	ed.host_keep_unsaved = func() -> void: document.keep_unsaved_overlay()
-	ed.host_popup_save_picker = func() -> void: save_picker.popup_centered_ratio(0.7)
-	ed.host_can_navigate = func() -> bool: return navigator != null
-	ed.host_request_room = func(id: String, relocate: bool) -> bool: return navigator.request_room(id, relocate)
-	ed.host_focus_room = func() -> void: camera_controller.reset_view()
-	ed.host_show_minimap = func() -> void:
-		var candidates: Array[Dictionary] = StartupWatch.place_candidates(catalogue, LandmarkRegistry.read())
-		take_places(candidates)
-		hud.minimap.show_map(catalogue, overlay, candidates)
-	ed.host_has_session = func() -> bool: return session_controller != null
-	ed.host_run_line = func(text: String, echo_it: bool) -> void: session_controller.run_line(text, echo_it)
 
 func add_feature(node: Node) -> void:
 	if node.has_method("bind_contexts"):
@@ -598,8 +550,6 @@ func set_theory_mobs(on: bool) -> void:
 func theory_mobs() -> bool:
 	return window.mobs != null
 
-var document: OverlayDocument = OverlayDocument.new(contexts)
-
 func flash(text: String) -> void:
 	contexts.ui.tell(text)
 	hud.info.show_notice(text)
@@ -607,8 +557,7 @@ func flash(text: String) -> void:
 func _art_for_room(id: String) -> Dictionary:
 	if catalogue == null or id.is_empty():
 		return {}
-	var room: Dictionary = catalogue.rooms.get(id, {})
-	var server_id: String = str(room.get("server_id", ""))
+	var server_id: String = catalogue.room_table.server_of(id)
 	var area_key: String = ZoneBook.key_of(catalogue.field(id, "area", ""))
 	return hud.info.place_art.for_room(id, server_id, zones.book if zones != null else null, area_key)
 
@@ -619,7 +568,7 @@ func _attach_art(dossier: Dictionary, id: String) -> Dictionary:
 	return dossier
 
 func open_room_details_for(id: String) -> void:
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return
 	var dossier: Dictionary = _attach_art(RoomDossier.build(dossier_sources(), id), id)
 	hud.info.open_details_for(dossier)
@@ -635,7 +584,7 @@ func _on_info_exit_clicked(direction: String, _door_name: String, is_door: bool,
 		commands.run_bound(direction)
 
 func update_room_details(away_first: bool = false) -> void:
-	var no_room: bool = catalogue == null or body_view.current.is_empty() or not catalogue.rooms.has(body_view.current)
+	var no_room: bool = catalogue == null or body_view.current.is_empty() or not catalogue.room_table.has(body_view.current)
 	if not game_away.is_empty() and (away_first or no_room):
 		var words: Array = AwayWords.of(game_away)
 		show_card(str(words[0]), str(words[1]))
@@ -654,15 +603,15 @@ func update_room_details(away_first: bool = false) -> void:
 		hud.info.show_place_art({})
 		main_menu.exit_entries = []
 		return
-	var room: Dictionary = catalogue.rooms[body_view.current]
+	var room_exits: Dictionary = catalogue.room_table.exits(body_view.current)
 	var shown_exits: Dictionary = catalogue.exits_of(body_view.current)
 	DiscoveryPolicy.of(catalogue).found_doors_only = discovery.found_doors_only()
 	var unfound: Dictionary = {}
 	if DiscoveryPolicy.of(catalogue).enabled and not DiscoveryPolicy.of(catalogue).found_doors_only:
 		shown_exits = shown_exits.duplicate()
-		for direction: String in room["exits"]:
+		for direction: String in room_exits:
 			if DiscoveryPolicy.of(catalogue).way_unknown(catalogue, body_view.current, direction):
-				shown_exits[direction] = room["exits"][direction]
+				shown_exits[direction] = room_exits[direction]
 				unfound[direction] = true
 	var exits: Array[Dictionary] = []
 	var entries: Array[Array] = []
@@ -684,7 +633,7 @@ func update_room_details(away_first: bool = false) -> void:
 			continue
 		if not DiscoveryPolicy.of(catalogue).exit_said(catalogue, body_view.current, direction):
 			continue
-		var targets: Array[String] = ExitRule.of_room(catalogue.rooms, body_view.current, direction)
+		var targets: Array[String] = catalogue.room_table.leads(body_view.current, direction)
 		var flags: PackedStringArray = ExitSigns.flag_words(catalogue, body_view.current, direction)
 		if targets.is_empty():
 			if BakedRooms.visible(catalogue, body_view.current, direction) and direction in order:
@@ -707,11 +656,11 @@ func update_room_details(away_first: bool = false) -> void:
 				suffix = " · one way"
 			var road: Dictionary = KnownExits.road(catalogue, body_view.current, direction)
 			suffix += " · " + str(road["classification"]) if not road.is_empty() else ""
-			if DiscoveryPolicy.secret_of(catalogue, body_view.current, direction):
+			if KnownWays.secret_of(catalogue, body_view.current, direction):
 				suffix += " · hidden door"
 			var destination: String = target
 			var way: String = direction
-			entries.append([direction.capitalize() + " → " + str(catalogue.rooms[target]["name"]) + suffix,
+			entries.append([direction.capitalize() + " → " + catalogue.room_table.name_of(target) + suffix,
 				func() -> void: navigator.follow_exit(way, destination)])
 		exits.append({"direction": direction, "door": "DOOR" in entry["flags"],
 			"door_name": KnownExits.door_name(catalogue, body_view.current, direction) if "DOOR" in entry["flags"] \
@@ -719,7 +668,8 @@ func update_room_details(away_first: bool = false) -> void:
 			"flags": flags,
 			"open": get_node_or_null("DoorState") != null and TypedRead.flag_of(get_node("DoorState").call("is_open",
 				DoorStateScript.key_of(catalogue, body_view.current), direction))})
-	hud.info.show_room(str(room["name"]), catalogue.field(body_view.current, "description"), body_view.current, str(room.get("server_id", "")))
+	hud.info.show_room(catalogue.room_table.name_of(body_view.current), catalogue.field(body_view.current, "description"), body_view.current,
+		catalogue.room_table.server_of(body_view.current))
 	var place: Array = DrawnPlace.place_of(catalogue.layout, body_view.current)
 	var place_kind: String = place[0]
 	var place_mmapper: Vector3i = place[1]
@@ -822,6 +772,7 @@ func refresh_present() -> void:
 		return
 	if mume_room().is_empty() and (body_view.current != body_view.body_room or not (navigator.body_observed() or not game_away.is_empty())):
 		hud.info.show_present(PackedStringArray(), PackedStringArray(), false)
+		hud.info.show_undrawn(0)
 		return
 	var people: Array[Dictionary] = []
 	var opponent: int = combat.targets.opponent_id()
@@ -839,6 +790,7 @@ func refresh_present() -> void:
 		for name: String in room_objects.items:
 			objects.append({"name": name})
 	hud.info.show_present_entries(people, room_objects.fixed.without_inert(objects), true, contents == null or contents.seen)
+	hud.info.show_undrawn(RoomOccupantsDrawn.undrawn(occupants))
 
 func keeper_role(id: int, mob: Dictionary) -> String:
 	var roles: Array[String] = keeper_roles(id, mob)
@@ -874,7 +826,6 @@ func _process(delta: float) -> void:
 
 func process_frame_work(delta: float) -> void:
 	sweep_rock(delta)
-	document.watch_overlay(delta)
 	if loading and worker != null and not worker.is_alive() and startup.may_open_view():
 		var result: Dictionary = worker.wait_to_finish()
 		worker = null
@@ -962,6 +913,8 @@ func _exit_tree() -> void:
 	if not KitLoad.close():
 		push_warning("KitLoad: the model reader was still in a read at exit; it is left to end with the process")
 	zones.finish()
+	if not QuitExit.planned():
+		Workers.end_all()
 	if _error_ring_added:
 		OS.remove_logger(error_ring)
 		_error_ring_added = false
@@ -998,7 +951,6 @@ func setup_ui() -> void:
 	hud.bind_console(func() -> bool: return link.is_open())
 	hud.add_overlay(loading_panel)
 	loading_panel.bind(startup)
-	hud.add_left_panel(editor.panel)
 	hud.windows_resized.connect(remember_settings)
 	hud.view_kept.connect(remember_settings)
 	hud.dock_resized.connect(func(_share: float) -> void: remember_settings())
@@ -1049,22 +1001,12 @@ func setup_ui() -> void:
 			DisplayServer.clipboard_set(props_report.dialog_text)
 			flash("The props report is copied."))
 	add_child(props_report)
-	for picker: FileDialog in [map_picker, overlay_picker, save_picker]:
-		picker.access = FileDialog.ACCESS_FILESYSTEM
-		picker.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-		add_child(picker)
+	map_picker.access = FileDialog.ACCESS_FILESYSTEM
+	add_child(map_picker)
 	var popup: PopupMenu = results.get_popup()
 	popup.window_input.connect(input_controller.popup_input.bind(popup))
 	map_picker.file_mode = FileDialog.FILE_MODE_OPEN_DIR
-	overlay_picker.filters = PackedStringArray(["*.json ; Visual overlay"])
-	save_picker.filters = overlay_picker.filters
-	save_picker.file_mode = FileDialog.FILE_MODE_SAVE_FILE
-	save_picker.current_file = "mume-overlay.json"
-	map_picker.dir_selected.connect(func(path: String) -> void:
-		editor.confirm_discard(func() -> void: startup_watch.begin_load(path, overlay_path), "load another map"))
-	overlay_picker.file_selected.connect(func(path: String) -> void:
-		editor.confirm_discard(func() -> void: document.load_overlay(path), "load another overlay"))
-	save_picker.file_selected.connect(document.save_overlay)
+	map_picker.dir_selected.connect(func(path: String) -> void: startup_watch.begin_load(path, overlay_path))
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST and not _quitting:
@@ -1072,30 +1014,27 @@ func _notification(what: int) -> void:
 		QuitClock.mark_freed(self, "the playground's nodes and data are freed")
 		QuitClock.mark_freed(window, "the window's nodes are freed (the cached frames' among them)")
 		QuitClock.mark_freed(get_tree().root, "the tree is freed")
-		var leave := func() -> void:
-			QuitClock.mark("quit asked (the close handlers have run)")
-			_quitting = true
-			if QuitExit.plan():
-				QuitClock.mark("the quit ends without the free (--verbose or INDEMMA_FREE_AT_EXIT=1 frees everything)")
-			if DisplayServer.get_name() != "headless":
-				get_window().mode = Window.MODE_MINIMIZED
-				DisplayServer.force_process_and_drop_events()
-				QuitClock.mark("the window is minimized (the rest goes on out of sight)")
-			KitLoad.close()
-			while KitLoad.reading():
-				await get_tree().process_frame
-			QuitClock.mark("the model reader stopped")
-			while QuitExit.planned() and startup_watch.warmup.keeps_compiled():
-				await get_tree().process_frame
-			QuitClock.mark("the shader warm-up's pipelines are kept")
-			get_tree().quit()
-		editor.confirm_discard(leave, "quit")
+		QuitClock.mark("quit asked (the close handlers have run)")
+		_quitting = true
+		if QuitExit.plan():
+			QuitClock.mark("the quit ends without the free (--verbose or INDEMMA_FREE_AT_EXIT=1 frees everything)")
+		if DisplayServer.get_name() != "headless":
+			get_window().mode = Window.MODE_MINIMIZED
+			DisplayServer.force_process_and_drop_events()
+			QuitClock.mark("the window is minimized (the rest goes on out of sight)")
+		KitLoad.close()
+		while KitLoad.reading():
+			await get_tree().process_frame
+		QuitClock.mark("the model reader stopped")
+		while QuitExit.planned() and startup_watch.warmup.keeps_compiled():
+			await get_tree().process_frame
+		QuitClock.mark("the shader warm-up's pipelines are kept")
+		get_tree().quit()
 	elif what == NOTIFICATION_PREDELETE:
 		QuitClock.mark("the playground is freed (its nodes go next)")
 		if commands != null: commands.release()
 		if discovery != null: discovery.release()
 		if camera_controller != null: camera_controller.release()
-		if document != null: document.release()
 		if startup_watch != null: startup_watch.release()
 		if profiles_controller != null: profiles_controller.release()
 		if navigator != null: navigator.release()

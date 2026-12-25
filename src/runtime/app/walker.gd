@@ -133,7 +133,7 @@ func doors_of(id: String) -> Dictionary:
 	return result
 
 func walk_out_local(id: String, side: int, view: MapRoomView) -> Vector3:
-	var door: Vector3 = RectIndex.door_local(ports.map.catalogue().layout, id, side) if ports.map.catalogue() != null and ports.map.catalogue().rooms.has(id) \
+	var door: Vector3 = RectIndex.door_local(ports.map.catalogue().layout, id, side) if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(id) \
 		else RectIndex.side_normal(side) * Grid.SIZE * 0.5
 	var middle: Vector3 = WayObject.middle_of(view, side) if view != null else Vector3.INF
 	if middle != Vector3.INF:
@@ -144,21 +144,21 @@ func walk_out_local(id: String, side: int, view: MapRoomView) -> Vector3:
 	return along + normal * RoomOccupants.ENTRY_RADIUS
 
 func step_way(from: String, to: String, walked: String = "") -> String:
-	if ports.map.catalogue() == null or from.is_empty() or not ports.map.catalogue().rooms.has(from):
+	if ports.map.catalogue() == null or from.is_empty() or not ports.map.catalogue().room_table.has(from):
 		return ""
-	var crossing: Dictionary = RectIndex.crossing(ports.map.catalogue().layout, from, to) if ports.map.catalogue().rooms.has(to) else {}
+	var crossing: Dictionary = RectIndex.crossing(ports.map.catalogue().layout, from, to) if ports.map.catalogue().room_table.has(to) else {}
 	if not crossing.is_empty():
 		if TypedRead.flag(crossing, "jump"):
 			return ""
-		for direction: String in ports.map.catalogue().rooms[from]["exits"]:
-			if not to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction):
+		for direction: String in ports.map.catalogue().room_table.exits(from):
+			if not to in ports.map.catalogue().room_table.leads(from, direction):
 				continue
-			var flags: Array = ports.map.catalogue().rooms[from]["exits"][direction]["flags"]
+			var flags: Array = ports.map.catalogue().room_table.exit_of(from, direction)["flags"]
 			if "SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags:
 				continue
 			return "enter" if TypedRead.flag(crossing, "entering") else "leave"
 		return ""
-	if walked in PATH_WAYS and ports.map.catalogue().rooms.has(to) and to in ExitRule.of_room(ports.map.catalogue().rooms, from, walked):
+	if walked in PATH_WAYS and ports.map.catalogue().room_table.has(to) and to in ports.map.catalogue().room_table.leads(from, walked):
 		return walked_way(from, to, walked)
 	var met: String = meeting_side(from, to)
 	if not met.is_empty():
@@ -167,9 +167,9 @@ func step_way(from: String, to: String, walked: String = "") -> String:
 	if not along.is_empty():
 		return along
 	for direction: String in ["up", "down"]:
-		if not to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction):
+		if not to in ports.map.catalogue().room_table.leads(from, direction):
 			continue
-		var flags: Array = ports.map.catalogue().rooms[from]["exits"][direction]["flags"]
+		var flags: Array = ports.map.catalogue().room_table.exit_of(from, direction)["flags"]
 		if not ("SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags) or paired_special(from, direction, to):
 			return direction
 	return passage_way(from, to)
@@ -177,7 +177,7 @@ func step_way(from: String, to: String, walked: String = "") -> String:
 func walked_way(from: String, to: String, walked: String) -> String:
 	if not path_way(from, to, walked).is_empty():
 		return walked
-	var flags: Array = ports.map.catalogue().rooms[from]["exits"][walked]["flags"]
+	var flags: Array = ports.map.catalogue().room_table.exit_of(from, walked)["flags"]
 	if "RANDOM" in flags or "FALL" in flags:
 		return ""
 	var side: int = Grid.SIDES.find(walked)
@@ -192,22 +192,22 @@ func walked_way(from: String, to: String, walked: String) -> String:
 	return walked if side < 0 or FarWays.inside(ports.map.catalogue().layout, from, to) else ""
 
 func paired_special(from: String, direction: String, to: String) -> bool:
-	var flags: Array = ports.map.catalogue().rooms[from]["exits"][direction]["flags"]
-	if not "SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags or not ports.map.catalogue().rooms.has(to):
+	var flags: Array = ports.map.catalogue().room_table.exit_of(from, direction)["flags"]
+	if not "SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags or not ports.map.catalogue().room_table.has(to):
 		return false
 	var back: String = "down" if direction == "up" else "up"
-	var exits_to: Dictionary = ports.map.catalogue().rooms[to]["exits"]
+	var exits_to: Dictionary = ports.map.catalogue().room_table.exits(to)
 	var entry: Dictionary = TypedRead.dict(exits_to, back)
-	return from in ExitRule.of_room(ports.map.catalogue().rooms, to, back) and not "RANDOM" in entry.get("flags", []) \
+	return from in ports.map.catalogue().room_table.leads(to, back) and not "RANDOM" in entry.get("flags", []) \
 		and not "FALL" in entry.get("flags", [])
 
 func passage_way(from: String, to: String) -> String:
-	if not ports.map.catalogue().rooms.has(to) or not FarWays.inside(ports.map.catalogue().layout, from, to):
+	if not ports.map.catalogue().room_table.has(to) or not FarWays.inside(ports.map.catalogue().layout, from, to):
 		return ""
 	for direction: String in Grid.SIDES:
-		if not to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction):
+		if not to in ports.map.catalogue().room_table.leads(from, direction):
 			continue
-		var flags: Array = ports.map.catalogue().rooms[from]["exits"][direction]["flags"]
+		var flags: Array = ports.map.catalogue().room_table.exit_of(from, direction)["flags"]
 		if not ("SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags):
 			return direction
 	return ""
@@ -271,7 +271,7 @@ const ROAD_WALK_CUT: float = 0.06
 func road_stops(from: String, to: String, way: String, start: Vector3, goal: Vector3) -> PackedVector3Array:
 	var stops := PackedVector3Array()
 	var side: int = Grid.SIDES.find(way)
-	if side < 0 or ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(from) or not ports.map.catalogue().rooms.has(to):
+	if side < 0 or ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(from) or not ports.map.catalogue().room_table.has(to):
 		return stops
 	var layout: MapLayout = ports.map.catalogue().layout
 	if layout.frame_of(from) != layout.frame_of(to) or not to in layout.beside(from, side) \
@@ -427,7 +427,7 @@ func doorways(from: String, to: String, way: String, start: Vector3, goal: Vecto
 	var doors := PackedVector3Array()
 	var layout: MapLayout = ports.map.catalogue().layout
 	var side: int = Grid.SIDES.find(way)
-	if side < 0 or not ports.map.catalogue().rooms.has(from) or layout.frame_of(from) != layout.frame_of(to):
+	if side < 0 or not ports.map.catalogue().room_table.has(from) or layout.frame_of(from) != layout.frame_of(to):
 		return doors
 	if to in layout.beside(from, side):
 		if MapLayout.unit_room(layout, from) and MapLayout.unit_room(layout, to):
@@ -490,7 +490,7 @@ func walk_through(figure: EntityView, doors: PackedVector3Array, goal: Vector3, 
 		at = stop
 	var seconds: float = clampf(duration * walked / maxf(figure.position.distance_to(goal), 1.0), duration,
 		maxf(duration, WayShape.longest_step()))
-	if not into.is_empty() and ports.map.catalogue() != null and ports.map.catalogue().rooms.has(into):
+	if not into.is_empty() and ports.map.catalogue() != null and ports.map.catalogue().room_table.has(into):
 		var door: int = doors.size() - 1 if PlayScale.figure(ports.map.window(), into) < figure.scale.x else 0
 		size_at_door(figure, into, seconds * reached[door] / maxf(walked, 0.001))
 	var first: int = 0
@@ -510,7 +510,7 @@ func walk_through(figure: EntityView, doors: PackedVector3Array, goal: Vector3, 
 
 func side_crossed(from: String, way: String, start: Vector3, goal: Vector3) -> float:
 	var side: int = Grid.SIDES.find(way)
-	if side < 0 or ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(from):
+	if side < 0 or ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(from):
 		return 0.5
 	var out: Vector3 = RectIndex.flat(ports.map.window().placement(from).basis * RectIndex.side_normal(side))
 	var edge: Vector3 = ports.map.window().in_room(from, RectIndex.side_normal(side) * Grid.SIZE * 0.5)
@@ -527,11 +527,77 @@ func ground_path(from: Vector3, to: Vector3) -> PackedVector3Array:
 		points.append(to)
 		return points
 	const STEPS: int = 8
+	var shares: Array[float] = []
 	for i: int in range(1, STEPS):
-		var at: Vector3 = on_drawn_ground(from.lerp(to, float(i) / STEPS))
-		points.append(at)
+		shares.append(float(i) / STEPS)
+	var decks: Dictionary[MapRoomView, Vector2] = decks_walked(from, to, shares)
+	for span: Vector2 in decks.values():
+		if span.x > 0.0:
+			shares.append(span.x)
+		if span.y < 1.0:
+			shares.append(span.y)
+	if not decks.is_empty():
+		shares.sort()
+	for share: float in shares:
+		var at: Vector3 = from.lerp(to, share)
+		var deck: MapRoomView = null
+		for view: MapRoomView in decks:
+			if share >= decks[view].x and share <= decks[view].y:
+				deck = view
+		if deck != null:
+			at.y = deck_height(deck, at)
+			points.append(at)
+		else:
+			points.append(on_drawn_ground(at))
 	points.append(to)
 	return points
+
+const DECK_INSET: float = 0.05
+const ON_DECK: float = 0.25
+
+func decks_walked(from: Vector3, to: Vector3, shares: Array[float]) -> Dictionary[MapRoomView, Vector2]:
+	var decks: Dictionary[MapRoomView, Vector2] = {}
+	var field: GroundField = ground_field()
+	if field == null:
+		return decks
+	var looked: Array[float] = [0.0, 1.0]
+	looked.append_array(shares)
+	for share: float in looked:
+		for held: Variant in field.level_candidates(from.lerp(to, share)):
+			if not is_instance_valid(held) or not held is MapRoomView:
+				continue
+			var view: MapRoomView = held
+			if not view.bridge or decks.has(view) or not view.is_inside_tree() or not view.is_visible_in_tree():
+				continue
+			var start: Vector3 = view.to_local(from)
+			var end: Vector3 = view.to_local(to)
+			var span: Vector2 = share_within(Vector2(start.x, start.z), Vector2(end.x, end.z), Grid.SIZE * 0.5 - DECK_INSET)
+			if span.x >= span.y or (span.x <= 0.0 and span.y >= 1.0):
+				continue
+			var on: Vector3 = to
+			if span.x <= 0.0:
+				on = on_drawn_ground(from)
+			elif span.y < 1.0:
+				on = on_drawn_ground(from.lerp(to, (span.x + span.y) * 0.5))
+			if absf(on.y - deck_height(view, on)) <= ON_DECK:
+				decks[view] = span
+	return decks
+
+static func deck_height(view: MapRoomView, point: Vector3) -> float:
+	return view.global_position.y + DrawnGround.deck_lift(view, point)
+
+static func share_within(start: Vector2, end: Vector2, reach: float) -> Vector2:
+	var span := Vector2(0.0, 1.0)
+	for axis: int in range(2):
+		var run: float = end[axis] - start[axis]
+		if is_zero_approx(run):
+			if absf(start[axis]) > reach:
+				return Vector2.ZERO
+			continue
+		var low: float = (-reach - start[axis]) / run
+		var high: float = (reach - start[axis]) / run
+		span = Vector2(maxf(span.x, minf(low, high)), minf(span.y, maxf(low, high)))
+	return span
 
 func arch_over(point: Vector3) -> float:
 	var field: GroundField = ground_field()
@@ -539,7 +605,7 @@ func arch_over(point: Vector3) -> float:
 	return DrawnGround.deck_lift(room, point) if room != null and room.bridge else 0.0
 
 func arrival_side(from: String, to: String) -> String:
-	if ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(from) or not ports.map.catalogue().rooms.has(to):
+	if ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(from) or not ports.map.catalogue().room_table.has(to):
 		return ""
 	return str(RectIndex.crossing(ports.map.catalogue().layout, from, to).get("arrive", ""))
 
@@ -577,7 +643,7 @@ func on_drawn_ground(point: Vector3, room: String = "") -> Vector3:
 
 func street_arrival(id: String) -> bool:
 	var catalogue := ports.map.catalogue()
-	return catalogue != null and catalogue.layout != null and catalogue.rooms.has(id) \
+	return catalogue != null and catalogue.layout != null and catalogue.room_table.has(id) \
 			and StreetDressing.is_street(catalogue, id) and not PlayZone.has(catalogue, id)
 
 func spot_in_room(id: String, came_from: String) -> Vector3:
@@ -791,13 +857,13 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 	return off.normalized() if off.length() > 0.01 else facing_of(figure)
 
 func meeting_side(from: String, to: String) -> String:
-	if not ports.map.catalogue().rooms.has(to):
+	if not ports.map.catalogue().room_table.has(to):
 		return ""
 	for side: int in range(4):
 		var direction: String = Grid.SIDES[side]
-		if not to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction):
+		if not to in ports.map.catalogue().room_table.leads(from, direction):
 			continue
-		var flags: Array = ports.map.catalogue().rooms[from]["exits"][direction]["flags"]
+		var flags: Array = ports.map.catalogue().room_table.exit_of(from, direction)["flags"]
 		if not ("RANDOM" in flags or "FALL" in flags) and RectIndex.adjacent(ports.map.catalogue().layout, from, to, side):
 			return direction
 	return ""
@@ -816,16 +882,16 @@ func path_record(from: String, to: String, walked: String = "") -> PathRecord:
 	return ports.map.catalogue().layout.path_of(from, direction) if not direction.is_empty() else null
 
 func path_way(from: String, to: String, walked: String = "") -> String:
-	if ports.map.catalogue() == null or not ports.map.catalogue().layout.paths_drawn or not ports.map.catalogue().rooms.has(from) \
-			or not ports.map.catalogue().rooms.has(to):
+	if ports.map.catalogue() == null or not ports.map.catalogue().layout.paths_drawn or not ports.map.catalogue().room_table.has(from) \
+			or not ports.map.catalogue().room_table.has(to):
 		return ""
 	var layout: MapLayout = ports.map.catalogue().layout
 	if layout.frame_of(from) != MapLayout.WORLD or ports.map.window().active_frame != MapLayout.WORLD:
 		return ""
 	for direction: String in ([walked] if walked in PATH_WAYS else PATH_WAYS):
-		if not to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction):
+		if not to in ports.map.catalogue().room_table.leads(from, direction):
 			continue
-		var flags: Array = ports.map.catalogue().rooms[from]["exits"][direction]["flags"]
+		var flags: Array = ports.map.catalogue().room_table.exit_of(from, direction)["flags"]
 		if "SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags:
 			continue
 		var path: PathRecord = layout.path_of(from, direction)
@@ -1108,35 +1174,57 @@ const ROOM_SCALE_SECONDS: float = 0.35
 var _door_sizes: Dictionary[int, float] = {}
 var _door_tweens: Dictionary[int, Tween] = {}
 
+var _room_sizes: Dictionary[int, float] = {}
+var _view_room: float = 1.0
+var _view_crowd: float = 1.0
+var _crowd_lag: float = 1.0
+var _view_peeking: bool = false
+
 func fit_to_room(delta: float) -> void:
 	if ports.map.catalogue() == null or ports.map.loading():
 		return
-	var occupants: RoomOccupants = ports.session.occupants
-	var crowd: float = 1.0
-	if occupants != null:
-		occupants.ease_crowd(delta)
-		crowd = occupants.crowd_shown
-	fit_figure(ports.body.actor, ports.body_view.body_room, crowd)
-	if ports.body_view.peeking:
+	if ports.session.occupants != null:
+		ports.session.occupants.ease_crowd(delta)
+	var peeking: bool = ports.body_view.peeking
+	fit_figure(ports.body.actor, ports.body_view.body_room)
+	if peeking:
 		fit_figure(ports.body.ghost, ports.body_view.current)
 	else:
 		drop_door(ports.body.ghost.get_instance_id())
 		stand_at_size(ports.body.ghost, ports.body.actor.scale.x)
-	var followed: EntityView = ports.body.ghost if ports.body_view.peeking else ports.body.actor
-	room_scale = eased(room_scale, followed.scale.x / (1.0 if ports.body_view.peeking else crowd), delta, PlayScale.ease_seconds(ports.map.catalogue(), self, ports.body_view.current if ports.body_view.peeking else ports.body_view.body_room, ROOM_SCALE_SECONDS))
+	var followed: EntityView = ports.body.ghost if peeking else ports.body.actor
+	var crowd: float = crowd_of(followed)
+	if peeking != _view_peeking:
+		_view_peeking = peeking
+		_crowd_lag = _view_crowd / crowd
+	_crowd_lag = eased(_crowd_lag, 1.0, delta)
+	_view_crowd = crowd * _crowd_lag
+	_view_room = eased(_view_room, room_size_of(followed), delta, PlayScale.ease_seconds(ports.map.catalogue(), self, ports.body_view.current if peeking else ports.body_view.body_room, ROOM_SCALE_SECONDS))
+	room_scale = _view_room * _view_crowd
 	ports.body.rig.room_scale = room_scale
 
-func fit_figure(figure: EntityView, id: String, crowd: float = 1.0) -> void:
+func crowd_of(figure: EntityView) -> float:
+	return ports.session.occupants.crowd_shown if figure == ports.body.actor and ports.session.occupants != null else 1.0
+
+func room_size_of(figure: EntityView) -> float:
+	return _room_sizes.get(figure.get_instance_id(), figure.scale.x)
+
+func stand_in_room(figure: EntityView, size: float) -> void:
+	_room_sizes[figure.get_instance_id()] = size
+	stand_at_size(figure, size * crowd_of(figure))
+
+func fit_figure(figure: EntityView, id: String) -> void:
 	if _door_sizes.has(figure.get_instance_id()):
+		stand_in_room(figure, room_size_of(figure))
 		return
-	stand_at_size(figure, (PlayScale.figure(ports.map.window(), id) if ports.map.catalogue().rooms.has(id) else 1.0) * crowd)
+	stand_in_room(figure, PlayScale.figure(ports.map.window(), id) if ports.map.catalogue().room_table.has(id) else 1.0)
 
 func size_at_door(figure: EntityView, id: String, seconds: float) -> void:
 	var key: int = figure.get_instance_id()
 	var size: float = PlayScale.figure(ports.map.window(), id)
 	drop_door(key)
-	if seconds <= 0.0 or is_equal_approx(size, figure.scale.x):
-		stand_at_size(figure, size)
+	if seconds <= 0.0 or is_equal_approx(size, room_size_of(figure)):
+		stand_in_room(figure, size)
 		return
 	_door_sizes[key] = size
 	var at_door: Tween = figure.create_tween()
@@ -1144,7 +1232,7 @@ func size_at_door(figure: EntityView, id: String, seconds: float) -> void:
 	at_door.tween_callback(func() -> void:
 		_door_sizes.erase(key)
 		_door_tweens.erase(key)
-		stand_at_size(figure, size))
+		stand_in_room(figure, size))
 	_door_tweens[key] = at_door
 
 func door_tween(figure: EntityView) -> Tween:
@@ -1159,7 +1247,7 @@ func drop_door(key: int) -> void:
 func settle_size(figure: EntityView) -> void:
 	var key: int = figure.get_instance_id()
 	if _door_sizes.has(key):
-		stand_at_size(figure, _door_sizes[key])
+		stand_in_room(figure, _door_sizes[key])
 		drop_door(key)
 
 func stand_at_size(figure: EntityView, size: float) -> void:

@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:elf-13",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Elf_Warrior_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "warrior",
+    "woman",
+    "noldor"
+   ],
+   "picture": "inventory-1223/elf-warrior-female-meshy",
+   "shows": "golden-haired elf woman with circlet, silver mail coat, grey cloak",
+   "source": "meshy/elven-noldor-figures-elf-warrior-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

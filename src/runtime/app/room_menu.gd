@@ -2,7 +2,7 @@ class_name RoomMenu
 extends RefCounted
 
 # The explorer's (src/runtime/app/map_explorer.gd) room menu: the room under the pointer, on the map, through the eyes or
-# on the minimap, its name and Go to this room, the overlay editor's items and the context providers', the minimap's
+# on the minimap, its name and Go to this room, the context providers' items, the minimap's
 # own View and Map sections (FEAT.59), and where each item chosen goes. Moved out of the explorer as it was (docs/current/architecture.md, "Split files").
 # The room it was opened for is its own (room_id); the popup is the explorer's node in the tree, which the tests read
 # (`room_context`), handed in. It reads the explorer through its ports (ARCH.17), never the explorer itself.
@@ -15,7 +15,6 @@ var popup: PopupMenu
 var room_id: String = ""
 ## The peers it calls, set by the explorer as it makes them (ExplorerRoot.wire_controllers()).
 var commands: CommandRunner
-var editor: OverlayEditor
 var walker: Walker
 var navigator: Navigator
 var camera_controller: CameraController
@@ -139,13 +138,7 @@ func show_room_context(point: Vector2) -> void:
 	if room_id.is_empty(): return
 	context_from_minimap = false
 	start_room_menu(room_id)
-	var editing: Array[Array] =editor.context_items(point, room_id)
-	if not editing.is_empty():
-		popup.add_separator("Overlay")
-		for entry: Array in editing:
-			popup.add_item(str(entry[1]), TypedRead.int_val(entry[0]))
-			popup.set_item_disabled(popup.item_count - 1, entry.size() > 2 and TypedRead.flag_of(entry[2]))
-	## Hook: context_providers add their items after the editor's, each group under a separator.
+	## Hook: context_providers add their items, each group under a separator.
 	## An entry ["-"] is a separator, ["-", label] one with that label as a heading (a container's
 	## name); a group that begins with one needs no other.
 	for provider: Object in ports.ui.context_providers:
@@ -163,13 +156,9 @@ func show_room_context(point: Vector2) -> void:
 				popup.set_item_disabled(popup.item_count - 1, true)
 	pop_room_menu(point)
 
-## The minimap's right-click menu: on a room, the room menu as the map's (its name, and Go to this room), then the
-## minimap's own sections (FEAT.59), the registry's "Minimap/<section>": View (the camera presets) and Map (Find a
-## room…, Go through, Discovery mode ...). The overlay editor's items and the features' are about the point of the
-## world under the pointer, which the minimap has not got, so they are left out.
 func show_minimap_context(id: String, point: Vector2) -> void:
 	var catalogue: MapCatalogue = ports.map.catalogue()
-	var room: bool = not ports.map.loading() and catalogue != null and catalogue.rooms.has(id) \
+	var room: bool = not ports.map.loading() and catalogue != null and catalogue.room_table.has(id) \
 		and catalogue.mapped(id)
 	context_from_minimap = true
 	if room:
@@ -248,12 +237,11 @@ func _on_view_submenu_item(id: int) -> void:
 	if id >= 0 and id < _submenu_actions.size():
 		ports.ui.hud.menu.registry.run(StringName(TypedRead.text_of(_submenu_actions[id])))
 
-## Begins the room menu: the room's name, and Go to this room -- refused, and said so, for a deathtrap.
 func start_room_menu(id: String) -> void:
 	search.release_focus()
 	popup.clear()
 	var catalogue: MapCatalogue = ports.map.catalogue()
-	popup.add_separator(str(catalogue.rooms[id]["name"]).left(70))
+	popup.add_separator(catalogue.room_table.name_of(id).left(70))
 	popup.add_item("DEATHTRAP — entry blocked" if BakedRooms.deathtrap(catalogue, id) else "Go to this room", 0)
 	popup.set_item_disabled(1, BakedRooms.deathtrap(catalogue, id))
 
@@ -261,8 +249,7 @@ func start_room_menu(id: String) -> void:
 func pop_room_menu(point: Vector2) -> void:
 	WindowPlace.menu_at(popup, point)
 
-## The room menu's items: 0 is the explorer's own, 
-## 100-199 belong to the overlay editor, and the rest to whichever context provider takes them.
+## The room menu's items: 0 is the explorer's own, ids from 200 up belong to the context providers.
 func on_context_item(id: int) -> void:
 	if id == 0:
 		go_to_context_room(id)
@@ -298,9 +285,6 @@ func on_context_item(id: int) -> void:
 		for provider: Object in ports.ui.context_providers:
 			if TypedRead.flag_of(provider.call("context_action", id)):
 				return
-	else:
-		popup.hide()
-		editor.context_action(id)
 
 ## Go to this room. With a session attached the body goes there as a spirit, as with no session,
 ## until MMapper next says where MUME has the player (request_room()). From the map the view goes to

@@ -5,18 +5,18 @@ extends RefCounted
 const SIDES: Array[String] = ["north", "east", "south", "west"]
 
 static func open_water(catalogue: MapCatalogue, id: String, sky: String = "", overlay: MapOverlay = null) -> bool:
-	if not catalogue.rooms.has(id) or not str(catalogue.field(id, "terrain", "")) in Vocab.terrain("water_still"):
+	if not catalogue.room_table.has(id) or not str(catalogue.field(id, "terrain", "")) in Vocab.terrain("water_still"):
 		return false
 	if (sky if not sky.is_empty() else SkyRule.on(catalogue, overlay).sky(id)) != SkyRule.OPEN:
 		return false
-	var verdict: int = sea_words(str((catalogue.rooms[id] as Dictionary).get("name", "")), str(catalogue.field(id, "description", "")))
+	var verdict: int = sea_words(catalogue.room_table.name_of(id), str(catalogue.field(id, "description", "")))
 	if verdict != 0:
 		return verdict > 0
 	if overlay == null:
 		return false
 	for side: String in SIDES:
-		for other: String in ExitRule.of_room(catalogue.rooms, id, side):
-			if catalogue.rooms.has(other) and not GroundKinds.sea_sides(overlay.resolve(catalogue, other)).is_empty():
+		for other: String in catalogue.room_table.leads(id, side):
+			if catalogue.room_table.has(other) and not GroundKinds.sea_sides(overlay.resolve(catalogue, other)).is_empty():
 				return true
 	return false
 

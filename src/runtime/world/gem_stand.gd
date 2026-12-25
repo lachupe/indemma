@@ -96,7 +96,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		if p["piece"] == gate.get("outer_pair"):
 			halves.append(node)
 	if not masonry.is_empty():
-		HouseKitCrown.add_course(holder, "QuayFoundations", masonry, HouseKitCrown.material_for("rubble", "82786a"))
+		HouseKitCrown.add_course(holder, "QuayFoundations", masonry, HouseScans.material_for("rubble", "82786a"))
 	if row.has("waterway"):
 		WaterArch.stand(holder, row, quay_base)
 	if halves.size() == 2:
@@ -267,17 +267,18 @@ static func part_spot(part: Dictionary, sink: float) -> Transform3D:
 static func floor_over_bottom(row: Dictionary, id: String) -> float:
 	return float((row.get("floors", {}) as Dictionary).get(id, NAN)) - (float(row["level"]) - float(row.get("sink", 0.0)) * float(row.get("scale", 1.0)))
 
-## Draws a gem's model or part `node` (MapProps.kit_piece(): in room `view`'s palette) no darker than LEAST_BRIGHTNESS: each surface whose
-## texture is darker on the mean (Palette.mean_colour()) takes the room's tint raised by the ratio, so its mean lands on it.
 static func lift(node: MeshInstance3D, view: MapRoomView) -> void:
 	if node == null or node.mesh == null or view == null:
 		return
 	for surface: int in range(node.mesh.get_surface_count()):
+		var source := node.mesh.surface_get_material(surface) as StandardMaterial3D
 		var gain: float = lift_gain(Palette.mean_colour(node.mesh, surface))
+		if PlantColours.natural(source):
+			gain *= Palette.drawn(Palette.COUNTRY, Color.WHITE, 0.0).r
 		if gain <= 1.0:
 			continue
 		var tint: Color = view.kit_tint
-		node.set_surface_override_material(surface, Palette.shade(node.mesh.surface_get_material(surface) as StandardMaterial3D,
+		node.set_surface_override_material(surface, Palette.shade(source,
 			Color(tint.r * gain, tint.g * gain, tint.b * gain, tint.a), view.kit_saturation))
 
 ## How much a surface of mean colour `mean` is lifted (lift()): LEAST_BRIGHTNESS over its brightness where that is below, else 1. A near

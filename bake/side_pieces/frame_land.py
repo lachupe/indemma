@@ -139,6 +139,12 @@ class Land:
         self.height, self.kind, self.face, self.water, self.storey = height, kind, face, water, storey
         self.base, self.bodies, self.storeys, self.shell = base, bodies, storeys, shell
 
+    def stands_at(self, x, y):
+        row, column = math.floor((self.north + 0.5 - y) * PER), math.floor((x + 0.5 - self.west) * PER)
+        if not (0 <= row < self.height.shape[0] and 0 <= column < self.height.shape[1]):
+            return False, -math.inf
+        return int(self.kind[row, column]) in (ROCK, SHELL), float(self.height[row, column])
+
     def at_points(self, west, north, shape):
         """The land's heights on another grid of the same lattice (side_frames.flat_ground()'s: its first cell `west`, `north`, `shape` points),
         the nearest edge point outside this land's."""

@@ -100,7 +100,24 @@
  "family": "mob",
  "id": "mob:spirit",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Restless_Revenant_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "spirit",
+    "ghost",
+    "revenant",
+    "undead"
+   ],
+   "picture": "things/mob/spirit-model",
+   "shows": "ghost of a dead warrior, pale grey rags, translucent look",
+   "source": "tripo-studio/people-1/spirit",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "people-1",
@@ -111,7 +128,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "spirit"

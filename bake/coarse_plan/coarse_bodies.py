@@ -34,7 +34,8 @@ from collections import Counter, defaultdict
 from bake.surface import desolation
 from bake.land import landform_field
 from bake.coarse_plan.ridge_raise import RAISE
-from bake.coarse_plan.plan_world import DROP_CLOSES, SIDES, WET_TERRAINS, WORDS, apart, both_say_hedge, chains_of, load_world, plate_half, read_edges, segments, side_sentences
+from bake.coarse_plan.plan_world import DROP_CLOSES, SIDES, WET_TERRAINS, WORDS, apart, both_say_hedge, chains_of, load_world, plate_half, read_edges, segments
+from bake.inputs.side_words import side_sentences
 from bake.shared import call_cache
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402

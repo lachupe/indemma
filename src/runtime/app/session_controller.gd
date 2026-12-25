@@ -44,7 +44,6 @@ var level_request: CharLevelRequestScript
 var char_sheet: CharSheet
 var char_modes: CharModes
 var examine_popup: ExaminePopup
-var editor: OverlayEditor
 var main_menu: MainMenu
 var commands: CommandRunner
 var navigator: Navigator
@@ -74,7 +73,7 @@ func release() -> void:
 	combat_feed = null; room_event_feed = null; combat = null; combat_camera = null; travel_zoom = null; rig = null; actor = null
 	objects_view = null; xml_stream = null; scout = null; weather = null; weather_view = null; lighting = null
 	ground_cover = null; world_clock = null; socials = null; social_feed = null; lifecycle = null; mob_db = null
-	level_request = null; char_sheet = null; char_modes = null; examine_popup = null; editor = null
+	level_request = null; char_sheet = null; char_modes = null; examine_popup = null
 	main_menu = null; commands = null; navigator = null; discovery = null; camera_controller = null
 	profiles_controller = null
 	step_cautions = null
@@ -124,6 +123,7 @@ var _minimum_said: bool = false
 var _login_ended: bool = false
 var _connect_held: bool = false
 var _hold_said: bool = false
+var _placed_looked: bool = false
 
 func setup_link() -> void:
 	hud.bind_reactions(commands.engine.reactions if commands != null else hud.reactions, console, readers.comms_feed)
@@ -141,6 +141,11 @@ func setup_link() -> void:
 	if not ports.persist():
 		collector.restore(false)
 	collector.load_stores(ports.persist())
+	var unknown_rooms := UnknownRooms.new()
+	unknown_rooms.persist = ports.persist()
+	unknown_rooms.load_file()
+	ports.ui.add_node(unknown_rooms)
+	map_match.unknown_rooms = unknown_rooms
 	ports.ui.add_node(collector)
 	collector.listen(room_chars, mob_db, ports.session.link_now())
 	collector.status_changed.connect(console.set_side_status)
@@ -222,6 +227,7 @@ func setup_link() -> void:
 	auto_gate.listen(ports.session.link_now())
 	sink.auto_wait = auto_gate.auto_wait
 	sink.player_sent = auto_gate.player_sent
+	auto_gate.reading_source = quiet.reading
 	quiet.gate = auto_gate
 	console.set_source(important_log, &"line_added", "log")
 	important_log.availability_changed.connect(console.use_log)
@@ -266,6 +272,7 @@ func setup_link() -> void:
 	ports.ui.add_node(weather)
 	weather.listen(ports.session.link_now(), xml_stream)
 	lighting.bind(world_clock, weather)
+	ports.ui.add_node(WindowLight.Night.new(world_clock))
 	ports.ui.add_node(weather_view)
 	weather_view.bind(lighting)
 	ports.ui.add_node(ground_cover)
@@ -312,11 +319,8 @@ func setup_link() -> void:
 	ports.ui.add_node(combat_camera)
 	combat_camera.bind(rig, combat, actor, func() -> bool: return ports.body.first_person(), camera_controller.player_zoom)
 	travel_zoom.locate = func() -> Vector3:
-		return ports.map.window().center(ports.body_view.current) if ports.map.catalogue() != null and ports.map.catalogue().rooms.has(ports.body_view.current) else TravelZoom.NOWHERE
-	room_chars.occupants_reset.connect(ports.ui.refresh_present)
-	room_chars.occupant_added.connect(func(_id: int, _mob: Dictionary) -> void: ports.ui.refresh_present())
-	room_chars.occupant_removed.connect(func(_id: int, _mob: Dictionary) -> void: ports.ui.refresh_present())
-	room_chars.occupant_updated.connect(func(_id: int, _mob: Dictionary, _changed: PackedStringArray) -> void: ports.ui.refresh_present())
+		return ports.map.window().center(ports.body_view.current) if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(ports.body_view.current) else TravelZoom.NOWHERE
+	room_chars.people_changed.connect(ports.ui.refresh_present)
 	ports.session.room_objects.objects_changed.connect(func(_items: PackedStringArray) -> void:
 		ports.ui.refresh_present()
 		if readers != null and readers.text_reader != null:
@@ -511,14 +515,11 @@ func setup_actions(gate: SessionGate) -> void:
 	hud.stats.badges.bind_actions(actions)
 	hud.modes.bind_actions(actions)
 	actions.reported.connect(write_report)
-	for source: Signal in [vitals.vitals_changed, vitals.status_changed, room_chars.occupants_reset,
+	for source: Signal in [vitals.vitals_changed, vitals.status_changed, room_chars.people_changed,
 			group.group_reset, group.following.changed, char_sheet.affects.changed]:
 		source.connect(queue_facts)
 	char_modes.changed.connect(func(_key: String) -> void: queue_facts())
 	char_modes.changed.connect(func(_key: String) -> void: SkillActs.wear(actor, char_modes))
-	room_chars.occupant_added.connect(func(_id: int, _mob: Dictionary) -> void: queue_facts())
-	room_chars.occupant_removed.connect(func(_id: int, _mob: Dictionary) -> void: queue_facts())
-	room_chars.occupant_updated.connect(func(_id: int, _mob: Dictionary, _changed: PackedStringArray) -> void: queue_facts())
 	group.member_joined.connect(func(_id: int, _member: Dictionary) -> void: queue_facts())
 	group.member_left.connect(func(_id: int, _member: Dictionary) -> void: queue_facts())
 	group.member_updated.connect(func(_id: int, _member: Dictionary, _changed: PackedStringArray) -> void: queue_facts())
@@ -630,8 +631,8 @@ func door_state() -> DoorStateScript:
 
 func on_left_behind(name: String) -> void:
 	var place: String = ""
-	if ports.map.catalogue() != null and ports.map.catalogue().rooms.has(_room_before):
-		place = str(ports.map.catalogue().rooms[_room_before].get("name", ""))
+	if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(_room_before):
+		place = ports.map.catalogue().room_table.name_of(_room_before)
 	var who: String = name.left(1).to_upper() + name.substr(1)
 	ports.ui.flash("%s was left behind%s." % [who, (" in " + place) if not place.is_empty() else ""])
 
@@ -653,31 +654,31 @@ func char_items() -> CharItemsScript:
 func riding_here() -> Dictionary:
 	var here: String = ports.body_view.body_room
 	var map: MapCatalogue = ports.map.catalogue()
-	if map == null or ports.map.loading() or not map.rooms.has(here):
+	if map == null or ports.map.loading() or not map.room_table.has(here):
 		return {}
 	var ways: Dictionary = {}
 	for direction: Variant in map.exits_of(here):
 		var into: Array[String] = map.known_targets(here, str(direction))
-		ways[str(direction)] = map.field(into[0], "ridable", "") if into.size() == 1 and map.rooms.has(into[0]) else ""
+		ways[str(direction)] = map.field(into[0], "ridable", "") if into.size() == 1 and map.room_table.has(into[0]) else ""
 	return {"here": map.field(here, "ridable", ""), "ways": ways}
 
 func room_indoors() -> bool:
 	var here: String = ports.body_view.body_room
-	if ports.map.catalogue() == null or ports.map.loading() or not ports.map.catalogue().rooms.has(here):
+	if ports.map.catalogue() == null or ports.map.loading() or not ports.map.catalogue().room_table.has(here):
 		return false
 	return BakedRooms.indoor(ports.map.catalogue(), here)
 
 func room_keys() -> PackedStringArray:
 	var here: String = ports.body_view.body_room
-	if ports.map.catalogue() == null or ports.map.loading() or not ports.map.catalogue().rooms.has(here):
+	if ports.map.catalogue() == null or ports.map.loading() or not ports.map.catalogue().room_table.has(here):
 		return PackedStringArray()
-	var server: String = str(ports.map.catalogue().rooms[here].get("server_id", ""))
+	var server: String = ports.map.catalogue().room_table.server_of(here)
 	return PackedStringArray([RoomKey.server(server), here]) if not server.is_empty() else PackedStringArray([here])
 
 func room_doors() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	var here: String = ports.body_view.body_room
-	if ports.map.catalogue() == null or ports.map.loading() or not ports.map.catalogue().rooms.has(here):
+	if ports.map.catalogue() == null or ports.map.loading() or not ports.map.catalogue().room_table.has(here):
 		return found
 	var exits: Dictionary = ports.map.catalogue().exits_of(here)
 	for direction: String in MapDoorWord.offered_ways(ports.map.catalogue(), here, door_names()):
@@ -688,24 +689,24 @@ func room_doors() -> Array[Dictionary]:
 		var word: String = MapDoorWord.word(ports.map.catalogue(), here, direction, door_names())
 		found.append({"dir": direction, "name": "" if word == MapDoorWord.ANY_DOOR else word, "flags": flags})
 	var doors: DoorStateScript = door_state()
-	return doors.doors_for(found, str(ports.map.catalogue().rooms[here].get("server_id", ""))) if doors != null else found
+	return doors.doors_for(found, ports.map.catalogue().room_table.server_of(here)) if doors != null else found
 
 func door_names() -> String:
 	return discovery.door_names() if discovery != null else DiscoveryOptions.DOOR_NAMES_FOUND
 
 func door_word(direction: String) -> String:
 	var here: String = ports.body_view.body_room
-	if ports.map.catalogue() == null or ports.map.loading() or not ports.map.catalogue().rooms.has(here):
+	if ports.map.catalogue() == null or ports.map.loading() or not ports.map.catalogue().room_table.has(here):
 		return ""
 	var doors: DoorStateScript = door_state()
-	var server: String = str(ports.map.catalogue().rooms[here].get("server_id", ""))
+	var server: String = ports.map.catalogue().room_table.server_of(here)
 	if doors != null and not doors.room.is_empty() and doors.room == server and not doors.name_of(direction).is_empty():
 		return doors.name_of(direction)
 	return MapDoorWord.word(ports.map.catalogue(), here, direction, door_names())
 
 func secret_door_word() -> String:
 	var here: String = ports.body_view.body_room
-	if ports.map.catalogue() == null or ports.map.loading() or not ports.map.catalogue().rooms.has(here):
+	if ports.map.catalogue() == null or ports.map.loading() or not ports.map.catalogue().room_table.has(here):
 		return MapDoorWord.ANY_DOOR
 	var way: String = MapDoorWord.first_secret_way(ports.map.catalogue(), here, door_names())
 	return door_word(way) if not way.is_empty() else MapDoorWord.ANY_DOOR
@@ -747,11 +748,11 @@ func on_member_updated(id: int, member: Dictionary, changed: PackedStringArray) 
 
 func way_to(server: int) -> String:
 	var here: String = ports.body_view.body_room
-	if server <= 0 or ports.map.catalogue() == null or ports.map.loading() or not ports.map.catalogue().rooms.has(here):
+	if server <= 0 or ports.map.catalogue() == null or ports.map.loading() or not ports.map.catalogue().room_table.has(here):
 		return ""
 	for direction: String in CommandRunner.STEPS:
 		for target: String in ports.map.catalogue().known_targets(here, direction):
-			if str(ports.map.catalogue().rooms[target].get("server_id", "")) == str(server):
+			if ports.map.catalogue().room_table.server_of(target) == str(server):
 				return direction
 	return ""
 
@@ -971,15 +972,14 @@ func run_collect(args: String) -> void:
 	console.write_notice(collector.command("collect " + args))
 
 func create_ticket(description: String) -> void:
-	var ed: Contexts.EditorContext = ports.editor
-	if ed.catalogue() == null or ed.loading():
-		console.write_notice("#createticket: no map is loaded yet.", "#c4a000")
+	if ports.map.catalogue() == null or ports.map.loading():
+		console.write_reply("#createticket: no map is loaded yet.", "#c4a000")
 		return
 	var chosen := EditSelection.new()
-	chosen.looked_at = ed.current()
-	chosen.body = ed.body_room()
-	var answer: Dictionary = mapedit_requests.submit(description.strip_edges(), ed.catalogue(), chosen, str(ed.overlay_path()))
-	console.write_notice("#createticket: " + str(answer["message"]), "" if TypedRead.flag_of(answer["ok"]) else "#c4a000")
+	chosen.looked_at = ports.body_view.current
+	chosen.body = ports.body_view.body_room
+	var answer: Dictionary = mapedit_requests.submit(description.strip_edges(), ports.map.catalogue(), chosen, ports.map.overlay_path())
+	console.write_reply("#createticket: " + str(answer["message"]), "" if TypedRead.flag_of(answer["ok"]) else "#c4a000")
 
 func takes_offline_step(text: String) -> bool:
 	return STEP_WORDS.has(text.strip_edges().to_lower()) and navigator.free_travel() \
@@ -1144,7 +1144,6 @@ func return_to_game() -> void:
 	show_body()
 	if from_void and not ports.session.last_position().is_empty() and ports.map.catalogue() != null and not ports.map.loading():
 		apply_remote_position()
-	if not from_void: ports.ui.tell("In the game.")
 	ports.ui.update_room_details()
 
 func show_body() -> void:
@@ -1204,7 +1203,7 @@ func on_you_died() -> void:
 		_corpse_room = ports.body_view.body_room
 
 func say_corpse() -> void:
-	if _corpse_room.is_empty() or ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(_corpse_room):
+	if _corpse_room.is_empty() or ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(_corpse_room):
 		return
 	var at: String = ports.body_view.body_room if ports.body_view.body_confirmed else ""
 	if at.is_empty():
@@ -1213,7 +1212,7 @@ func say_corpse() -> void:
 		ports.ui.flash("Your corpse is here.")
 		_corpse_room = ""
 		return
-	var place: String = str(ports.map.catalogue().rooms[_corpse_room].get("name", "the room you died in"))
+	var place: String = ports.map.catalogue().room_table.name_of(_corpse_room)
 	var steps: PackedStringArray = KnownRoute.way(ports.map.catalogue(), at, _corpse_room)
 	if steps.is_empty():
 		ports.ui.flash("Your corpse: %s (no known way from here)." % place)
@@ -1225,10 +1224,12 @@ func apply_remote_position() -> bool:
 	var how: String = str(placed["how"])
 	var id: String = str(placed["room"])
 	if how == MapMatch.SEARCHING:
+		var searched: bool = ports.body_view.body_how == MapMatch.SEARCHING
 		ports.body_view.place_synced(MapMatch.SEARCHING)
 		update_body_look()
 		ports.ui.update_room_details()
-		ports.ui.tell("Position unknown: MMapper is searching (%s)." % ("%d rooms fit" % TypedRead.int_of(placed, "count") if TypedRead.int_of(placed, "count") > 0 else "no room fits"))
+		if not searched:
+			ports.ui.tell("Position unknown: MMapper is searching (%s)." % ("%d rooms fit" % TypedRead.int_of(placed, "count") if TypedRead.int_of(placed, "count") > 0 else "no room fits"))
 		return false
 	if id.is_empty():
 		var described: String = str(ports.session.last_position().get("name", "an unknown room"))
@@ -1242,21 +1243,22 @@ func apply_remote_position() -> bool:
 	ports.body_view.place_synced(how)
 	update_body_look()
 	var stood: bool = id == ports.body_view.body_room
-	if navigator.confirm_room(id):
+	if navigator.confirm_room(id) and was != how:
 		if how == MapMatch.GUESS:
 			ports.ui.tell("Position guessed: %d rooms fit; the likeliest is shown." % TypedRead.int_of(placed, "count"))
-		elif how == MapMatch.TRACKED:
-			if was != how:
-				ports.ui.tell("Position tracked by MMapper (no room id).")
 		else:
-			ports.ui.tell("Live position from MMapper.")
+			ports.ui.tell("Position tracked by MMapper (no room id)." if how == MapMatch.TRACKED else "Live position from MMapper.")
 	if stood and how == MapMatch.CONFIRMED:
 		discovery.note_visit(id, id)
 	return true
 
 func update_body_look() -> void:
-	actor.marks.set_spirit(ports.session.link_now().is_open() and not ports.body_view.body_placed())
+	var placed: bool = ports.body_view.body_placed()
+	actor.marks.set_spirit(ports.session.link_now().is_open() and not placed)
 	navigator.show_observed()
+	if placed != _placed_looked:
+		_placed_looked = placed
+		ports.ui.update_room_details()
 
 func save_mobs() -> void:
 	if mob_db.save_file() == OK:

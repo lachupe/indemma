@@ -15,7 +15,7 @@ func records(with_overlay: MapOverlay) -> Dictionary:
 	overlay = with_overlay
 	var map: MapLayout = layout()
 	var result: Dictionary = {}
-	for key: Variant in map.rooms:
+	for key: Variant in map.room_table.ids():
 		var id: String = str(key)
 		var record: Dictionary = {"f": room_floor(id)}
 		var under: float = ground_under(id)
@@ -65,7 +65,7 @@ func records(with_overlay: MapOverlay) -> Dictionary:
 		var way_sides: Dictionary = {}
 		for direction: String in MapLayout.VERTICAL:
 			var far: String = RoomWays.far_end(map.catalogue(), id, direction)
-			if GroundWays.applies(map, id, far):
+			if GroundWays.applies(map, id, far, false, WayRules.deck_of(map.catalogue(), with_overlay, map, id, far, direction)):
 				way_sides[direction] = GroundWays.side_toward(map, id, far)
 		if not way_sides.is_empty():
 			record["gw"] = way_sides
@@ -224,7 +224,7 @@ func on_grid(id: String) -> bool:
 
 func land_holds(id: String) -> bool:
 	var map: MapLayout = layout()
-	if map == null or not owns_any() or not map.rooms.has(id) or map.frame_of(id) != MapLayout.WORLD or map.storey_of(id) != 0:
+	if map == null or not owns_any() or not map.room_table.has(id) or map.frame_of(id) != MapLayout.WORLD or map.storey_of(id) != 0:
 		return false
 	return surface_answer(map.version, "r" + id, func() -> bool:
 		var cell: Vector3i = map.cell_of(id)
@@ -297,7 +297,7 @@ func land_side(id: String, side: int) -> int:
 func house(id: String) -> bool:
 	var map: MapLayout = layout()
 	var catalogue: MapCatalogue = map.catalogue() if map != null else null
-	return catalogue != null and catalogue.house_floors.has(id) and map.rooms.has(id) and own_ground(id) \
+	return catalogue != null and catalogue.house_floors.has(id) and map.room_table.has(id) and own_ground(id) \
 		and not map.hand_built_floor(id)
 
 func own_ground(id: String) -> bool:

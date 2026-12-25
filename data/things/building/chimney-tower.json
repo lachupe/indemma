@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:chimney-tower",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-moria-gate/Durins_Chimney_Tower.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "chimney tower",
+    "durin's tower",
+    "spiral stair",
+    "pillar",
+    "tower"
+   ],
+   "picture": "inventory-1223/durin-chimney-tower",
+   "shows": "tall round stone pillar with a spiral stair and small ledges winding round it",
+   "source": "meshy/durin/chimney-tower",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

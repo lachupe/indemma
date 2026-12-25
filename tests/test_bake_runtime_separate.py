@@ -25,12 +25,14 @@ DRAWING_LEFT = {
 FACT_FORMATS = {
     "grid.numbers": "numbers: cell and level sizes",
     "room.key": "format: a room's stable key",
+    "map.room_table": "format: the packed room table (map.var) and its one reader",
     "exit.is_exit": "reader: MMapper's exit flags as the map file writes them",
     "exit.far": "reader: MMapper's exit targets as the map file writes them",
     "door.faces": "reader: MMapper's door flags of the two faces of a side as the map file writes them",
     "map.bake_folder": "location: the folder of the loaded map's own baked files",
     "tiles.store": "format: the baked tile store (TIL1) and its one reader",
     "shader.colour_space": "format: the shaders' sRGB-to-output colour encoding, one include for the bake's land and the game",
+    "plant.drawn_height": "reader: a plant row's stated drawn height, data/props/imported_pieces.json",
 }
 
 DECIDING_LEFT = {

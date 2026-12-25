@@ -34,10 +34,9 @@ func run() -> void:
 	print("Room signatures: %d rooms written to %s" % [signatures.size(), out])
 	end_test(0)
 
-## The rooms signed: every sized room, every room of a space that holds one, 400 more at random.
 static func sample(catalogue: MapCatalogue) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
-	var every: Array = catalogue.rooms.keys()
+	var every: Array = catalogue.room_table.ids()
 	every.sort()
 	var chosen: Array[String] = []
 	var frames: Dictionary[StringName, bool] = {}
@@ -103,6 +102,12 @@ static func signature_of(view: MapRoomView, sized: bool) -> Dictionary:
 			var value: Variant = shaded.get_shader_parameter(name)
 			words.append("%s=%s" % [name, str(value) if value != null else "-"])
 		lines.append("floor|" + " ".join(words))
+	if view.floor_undrawn:
+		var kept: Array[String] = []
+		for name: String in ["map_origin", "room_scale", "road_widths", "edge_widths", "road_offsets", "land_sides"]:
+			var value: Variant = view.floor_inputs.get(name)
+			kept.append("%s=%s" % [name, str(value) if value != null else "-"])
+		lines.append("floor|" + " ".join(kept))
 	for child: Node in view.get_children():
 		if str(child.name).begins_with("ExitWarning_") or str(child.name).begins_with("ExitManner_"):
 			var labels: Array[Node] = child.find_children("*", "Label3D", true, false)

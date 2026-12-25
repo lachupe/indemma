@@ -10,6 +10,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest import mock
 from xml.sax.saxutils import escape, quoteattr
 
@@ -226,6 +227,10 @@ class Rules(unittest.TestCase):
             72: ["172", "Under the Barn", "Bree", "TUNNEL", (25, 0, -1), {"up": [71]}, {}, "Soil keeps falling from the ceiling."],
             73: ["173", "A Watch Post", "Bree", "INDOORS", (30, 0, 0), {"down": [74]}, {}, "Carved from the living rock of the peak."],
             74: ["174", "Stair Head", "Bree", "TUNNEL", (30, 0, -1), {"up": [73]}, {}, "The stair ends here."],
+            75: ["175", "An Old House", "Bree", "INDOORS", (35, 0, 0), {"down": [76]}, {}, "A small house."],
+            76: ["176", "Crude Cellar", "Bree", "TUNNEL", (35, 0, -1), {"up": [75]}, {}, "Level, as opposed to the roughly-carved walls."],
+            77: ["177", "A Ruined Building", "Bree", "INDOORS", (40, 0, 0), {"down": [78]}, {}, "A room full of bricks."],
+            78: ["178", "Under the Altar", "Bree", "CAVERN", (40, 0, -1), {"up": [77]}, {}, "Someone has dug out a rather large room."],
         }
         tmp = tempfile.mkdtemp(prefix="room_facts_cellar_")
         try:
@@ -244,7 +249,7 @@ class Rules(unittest.TestCase):
             self.assertTrue(cellar["kit"])
             self.assertEqual(cellar["culture"], w.people.kit_culture("61"))
             self.assertFalse(presentation.in_rock(w, "62"))
-            for rid in ("64", "66", "68", "70", "72", "74"):
+            for rid in ("64", "66", "68", "70", "72", "74", "76", "78"):
                 row = facts.room_of(w, rid)
                 self.assertTrue(row["cave"], rid)
                 self.assertEqual((row["masonry"], row["kit"]), ("natural", ""), rid)
@@ -261,6 +266,30 @@ class Rules(unittest.TestCase):
             asked = (case["terrain"], case["sky"], case["up_a_tree"])
             self.assertEqual(look.hollow(*asked), case["hollow"], case)
             self.assertEqual(look.default_family(*asked), "natural" if case["hollow"] else "worked", case)
+
+    def test_a_room_says_its_stone_by_its_own_sky(self):
+        from bake.room_rules.room_facts import look
+        self.assertEqual(look.family_of({"look_sky": "roofed"}, "CAVERN", False), "worked")
+        self.assertEqual(look.family_of({"sky": "roofed"}, "TUNNEL", False), "worked")
+        self.assertEqual(look.family_of({"look_sky": "roofed"}, "TUNNEL", True), "natural")
+        self.assertEqual(look.family_of({"look_sky": "open"}, "CAVERN", False), "natural")
+        self.assertEqual(look.family_of({"look_sky": "roofed", "masonry": "natural"}, "CAVERN", False), "natural")
+        self.assertEqual(look.family_of({"look_sky": "underground"}, "FIELD", False), "worked")
+        with self.assertRaises(TypeError):
+            look.default_family("CAVERN")
+
+    def test_a_roofed_cave_room_has_a_built_floor_round_its_ways(self):
+        from bake.shared import way_shape
+        from bake.ways import room_finish
+
+        def finish(sky, tree=False):
+            world = SimpleNamespace(resolve=lambda rid: {"look_sky": sky}, floors=SimpleNamespace(terrain_of=lambda rid: "CAVERN"),
+                                    sky=SimpleNamespace(look_sky=lambda rid: sky), up_a_tree=lambda rid: tree,
+                                    layout=SimpleNamespace(space_of=lambda rid: "", family_of=lambda space: ""))
+            return room_finish.finish_of_room(world, 1)
+        self.assertEqual(finish("roofed"), way_shape.FINISHED)
+        self.assertEqual(finish("underground"), way_shape.FINISH_NATURAL)
+        self.assertEqual(finish("roofed", tree=True), way_shape.FINISH_NATURAL)
 
     def test_a_tunnel_up_a_tree_is_hollow_under_any_look(self):
         from bake.room_rules.room_facts import facts, presentation

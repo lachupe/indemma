@@ -543,7 +543,7 @@ func body_checks() -> void:
 	# A Meshy body ships no clips of its own; it borrows the animation library's.
 	var view := EntityView.new()
 	root.add_child(view)
-	view.configure_creature({"model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb",
+	view.configure_creature({"model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb",
 		"height": 1.8, "tint": Color.WHITE}, "Knight")
 	await process_frame
 	for action: String in ["attack", "hit_head", "hit_body", "parry", "dodge", "die", "fidget",
@@ -2375,4 +2375,43 @@ func camera_checks() -> void:
 	vitals.receive("Char.Vitals", {"opponent": null})
 	in_fps[0] = false
 	await settle_scene()
+	await crowd_camera_checks(rig, vitals, camera)
 	end_camera_fight(fight)
+
+const CROWDED: float = 0.6
+
+func crowd_camera_checks(rig: OrbitRig, vitals: CharVitals, camera: CombatCamera) -> void:
+	var ease: float = CombatCamera.EASE_SECONDS + 0.2
+	rig.room_scale = 1.0
+	rig.camera.size = 21.0
+	camera.release()
+	vitals.receive("Char.Vitals", {"opponent": "the one-eyed orc"})
+	await create_timer(ease).timeout
+	var framed: float = rig.camera.size
+	check(framed < 21.0, "a fight closes in: %.1f" % framed)
+	await crowd_scales(rig, CROWDED)
+	check(rig.camera.size < framed and rig.camera.size >= framed * CROWDED - 0.05, "the crowd shrinking brings the fight's view closer: %.2f of %.2f" % [rig.camera.size, framed])
+	vitals.receive("Char.Vitals", {"opponent": null})
+	await create_timer(ease).timeout
+	check(absf(rig.camera.size - 21.0 * CROWDED) < 0.05, "the fight over, the camera rests at the player's zoom as the crowd shows it: %.2f" % rig.camera.size)
+	await crowd_scales(rig, 1.0)
+	check(absf(rig.camera.size - 21.0) < 0.05, "and goes back out as the crowd grows again: %.2f" % rig.camera.size)
+	vitals.receive("Char.Vitals", {"opponent": "the one-eyed orc"})
+	await create_timer(ease).timeout
+	rig.camera.size = 30.0
+	await settle_scene()
+	await crowd_scales(rig, CROWDED)
+	check(absf(rig.camera.size - 30.0 * CROWDED) < 0.05, "the player's own zoom in a fight stays theirs, at the crowd's size: %.2f" % rig.camera.size)
+	vitals.receive("Char.Vitals", {"opponent": null})
+	await create_timer(ease).timeout
+	check(absf(rig.camera.size - 30.0 * CROWDED) < 0.05, "and is kept after it: %.2f" % rig.camera.size)
+	rig.room_scale = 1.0
+	camera.release()
+	await settle_scene()
+
+func crowd_scales(rig: OrbitRig, to: float) -> void:
+	var from: float = rig.room_scale
+	for step: int in range(1, 21):
+		rig.room_scale = lerpf(from, to, float(step) / 20.0)
+		await process_frame
+	await create_timer(CombatCamera.EASE_SECONDS + 0.2).timeout

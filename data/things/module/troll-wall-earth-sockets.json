@@ -41,7 +41,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-010-troll-wall-earth-sockets",
+   "judged_by": "render",
    "md5": "86a3fab1c368e5c8e5738fe7d071498a",
+   "names": [
+    "troll wall",
+    "earth wall",
+    "wall"
+   ],
+   "shows": "rough rock wall with round sockets of red-brown earth where boulders were pulled out",
+   "source": "meshy/ks2-010-troll-wall-earth-sockets",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed uniformly scaled by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

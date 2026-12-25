@@ -57,7 +57,6 @@ var grid_enabled: bool:
 var transparent_walls: bool = true
 var created_count: int = 0
 var room_phases: RoomPhases
-var plans := RoomPlans.new()
 var edges := EdgeLayer.new()
 var warmer := KitWarmer.new()
 var barrier_preload := BarrierPreload.new()
@@ -223,7 +222,7 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 	house_fronts.clear()
 	exit_lines.use_map(map_data, visual_data)
 	buildings.configure(map_data, HouseKitCrown.wall_plans(map_data), SideKitDraw.site_facts)
-	origin = catalogue.coordinate(first)
+	origin = catalogue.room_table.coordinate(first)
 	cache.drop_all()
 	resting_pool.flush_resting()
 	reach_preload.restart()
@@ -244,7 +243,7 @@ func places(id: String) -> Dictionary:
 		return view.anchors
 	var ways: Array[String] = []
 	for direction: String in ["up", "down"]:
-		if catalogue.rooms.has(id) and KnownWays.shown(catalogue, id, direction, DiscoveryPolicy.of(catalogue)):
+		if catalogue.room_table.has(id) and KnownWays.shown(catalogue, id, direction, DiscoveryPolicy.of(catalogue)):
 			ways.append(direction)
 	return RoomAnchors.resolve(catalogue, overlay, id, ways)
 
@@ -271,24 +270,24 @@ func drawn_views() -> Dictionary[String, MapRoomView]:
 	return views
 
 func drawn_scale(id: String) -> float:
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return 1.0
 	return clampf(catalogue.layout.scale_of(id), 0.01, 1.0)
 
 func in_room(id: String, local: Vector3) -> Vector3:
 	var up: float = drawn_scale(id)
-	if catalogue != null and catalogue.rooms.has(id):
+	if catalogue != null and catalogue.room_table.has(id):
 		up /= maxf(catalogue.layout.ground.relief_scale(id), 0.01)
 	return placement(id) * Vector3(local.x, local.y * minf(up, 1.0), local.z)
 
 func in_ground(id: String, local: Vector3) -> Vector3:
-	var relief: float = catalogue.layout.ground.relief_scale(id) if catalogue != null and catalogue.rooms.has(id) else 1.0
+	var relief: float = catalogue.layout.ground.relief_scale(id) if catalogue != null and catalogue.room_table.has(id) else 1.0
 	if relief >= 1.0 - ReliefMaths.NONE_EPSILON:
 		return in_room(id, local)
 	return ground_placement(id) * local
 
 func ground_placement(id: String) -> Transform3D:
-	var relief: float = catalogue.layout.ground.relief_scale(id) if catalogue != null and catalogue.rooms.has(id) else 1.0
+	var relief: float = catalogue.layout.ground.relief_scale(id) if catalogue != null and catalogue.room_table.has(id) else 1.0
 	return placement(id) * Transform3D(RoomGroundFrame.ground_basis(relief), Vector3.ZERO)
 
 func spot(id: String, name: String) -> Vector3:
@@ -533,7 +532,11 @@ func follow_build() -> void:
 		return
 	var first: bool = _build_seen.is_empty()
 	_build_seen = build
-	NatureMeshes.follow_kit(str(build["trees"]))
+	NatureMeshes.follow_build()
+	plans.forget_kit()
+	for child: Node in get_children():
+		if child is WindowHook:
+			(child as WindowHook).forget_meshes()
 	if not first and catalogue != null:
 		reload_visuals(true)
 
@@ -562,7 +565,7 @@ func look_far(cells: int) -> void:
 	far_houses = {}
 	near_houses = {}
 	house_fronts.look_again()
-	if catalogue == null or not catalogue.rooms.has(current):
+	if catalogue == null or not catalogue.room_table.has(current):
 		return
 	var layout: MapLayout = catalogue.layout
 	var frame: StringName = layout.frame_of(current)
@@ -1113,7 +1116,7 @@ func pin_way_out() -> void:
 	for room: String in [current, body_pin]:
 		var at: String = room
 		var steps: int = 0
-		while catalogue.rooms.has(at) and steps < 16:
+		while catalogue.room_table.has(at) and steps < 16:
 			var frame: StringName = layout.frame_of(at)
 			var storey: int = key_storey(at)
 			var held: FrameCache.Entry = cache.peek(frame, storey)
@@ -1129,7 +1132,7 @@ func pin_way_out() -> void:
 		pinned.append(_left)
 	for space: StringName in at_hand():
 		var entrance: String = str(layout.front_way(space).get("to", ""))
-		if catalogue.rooms.has(entrance) and layout.frame_of(entrance) == space:
+		if catalogue.room_table.has(entrance) and layout.frame_of(entrance) == space:
 			pinned.append([space, key_storey(entrance)])
 	for pin: Array in pinned:
 		var frame: StringName = pin[0]
@@ -1278,7 +1281,7 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 	if entry.stale or held * 4 > views.size():
 		resting_pool.flush_resting()
 		for id: String in views:
-			_stale[id] = true
+			mark_stale(id)
 		for key: String in roofing.roofs:
 			roofing.stale_roofs[key] = true
 		for root: LocalSpaceRoot in local_spaces.space_roots.values():
@@ -1292,7 +1295,7 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 	else:
 		for id: String in again:
 			if views.has(id):
-				_stale[id] = true
+				mark_stale(id)
 	if bool(was.get("relaid", false)):
 		for id: String in views.keys():
 			if not catalogue.drawn(id) or not views[id].transform.is_equal_approx(placement(id)):
@@ -1393,8 +1396,8 @@ func place_name(frame: StringName) -> String:
 	var front: Dictionary = catalogue.layout.front_way(frame)
 	for key: String in ["to", "room"]:
 		var room: String = str(front.get(key, ""))
-		if catalogue.rooms.has(room) and catalogue.mapped(room):
-			return str(catalogue.rooms[room].get("name", "a place"))
+		if catalogue.room_table.has(room) and catalogue.mapped(room):
+			return catalogue.room_table.name_of(room)
 	return "a place"
 
 var _spaces_at_once: bool = false
@@ -1423,7 +1426,7 @@ func levels_drawn(around: String) -> Array[int]:
 	return levels
 
 func over_head(id: String) -> bool:
-	if catalogue == null or current.is_empty() or not catalogue.rooms.has(id) or not catalogue.rooms.has(current):
+	if catalogue == null or current.is_empty() or not catalogue.room_table.has(id) or not catalogue.room_table.has(current):
 		return false
 	var layout: MapLayout = catalogue.layout
 	if layout.frame_of(current) != layout.frame_of(id) or not StoreyRead.below_shown(layout, layout.frame_of(id)):
@@ -1478,7 +1481,7 @@ func surround_storey(id: String) -> int:
 	return base
 
 func reach_for(id: String) -> int:
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return radius
 	if regime != ViewRegime.EYES:
 		return maxi(radius, storey_reach(id))
@@ -1603,9 +1606,11 @@ func wants_build(id: String) -> bool:
 	if resting_pool.resting.has(id):
 		return false
 	if _side_stale.has(id) and not still_wants_side(id):
+		var alone: bool = _side_stale[id]
 		_side_stale.erase(id)
-		_stale.erase(id)
-		return false
+		if alone:
+			_stale.erase(id)
+			return false
 	return true
 
 func rest_made(view: MapRoomView) -> void:
@@ -1677,7 +1682,7 @@ func renew_stand_ins(node: Node) -> bool:
 		return true
 	var view: MapRoomView = node as MapRoomView
 	if views.get(view.id) == view:
-		_stale[view.id] = true
+		mark_stale(view.id)
 		if not view.id in pending:
 			pending.append(view.id)
 		return true
@@ -1731,11 +1736,11 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 			entry.stamp["relaid"] = true
 	resting_pool.flush_resting()
 	free_retiring(-1)
-	var frame: StringName = catalogue.layout.frame_of(current) if catalogue.rooms.has(current) else MapLayout.WORLD
+	var frame: StringName = catalogue.layout.frame_of(current) if catalogue.room_table.has(current) else MapLayout.WORLD
 	if gradual and frame == active_frame:
 		for id: String in views.keys():
 			if catalogue.drawn(id) and views[id].transform.is_equal_approx(placement(id)):
-				_stale[id] = true
+				mark_stale(id)
 			else:
 				retire(views[id])
 				erase_view(id)
@@ -1913,7 +1918,7 @@ func carries_roof(larger: String, smaller: String) -> bool:
 	if buildings == null or buildings.catalogue == null or buildings.key_of(larger).is_empty():
 		return false
 	for direction: String in Grid.SIDES:
-		if smaller in ExitRule.of_room(catalogue.rooms, larger, direction) or larger in ExitRule.of_room(catalogue.rooms, smaller, direction):
+		if smaller in catalogue.room_table.leads(larger, direction) or larger in catalogue.room_table.leads(smaller, direction):
 			return false
 	return true
 
@@ -2005,10 +2010,15 @@ var rebuilt_for_sides: int = 0
 var rebuilt_for_sides_rooms: Dictionary[String, int] = {}
 var _side_stale: Dictionary[String, bool] = {}
 
+func mark_stale(id: String) -> void:
+	if _side_stale.has(id):
+		_side_stale[id] = false
+	_stale[id] = true
+
 func side_stale(id: String) -> void:
 	if _side_stale.has(id):
 		return
-	_side_stale[id] = true
+	_side_stale[id] = not _stale.has(id)
 	_stale[id] = true
 	if not id in pending:
 		pending.append(id)

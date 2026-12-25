@@ -26,7 +26,15 @@
     "pack": "meshy-community-hobbit-houses-2026-10-10"
    },
    "job": "storage/meshy/remesh-hobbit-mossy-house",
+   "judged_by": "render",
    "md5": "4840548fd178f1060d4f9d9dc5355e32",
+   "names": [
+    "mossy hobbit house",
+    "hobbit hole",
+    "hobbit house"
+   ],
+   "shows": "round hobbit house under a green moss dome, walls of roots, lit round windows, a brick chimney",
+   "source": "meshy/remesh-hobbit-mossy-house",
    "verdict": "accepted",
    "when": "2026-10-10",
    "why": "Remeshed from the original download in place of the local decimation (the user: \"The models look so-so. Have you used meshy to downscale polygons?\"): one closed shell instead of hundreds of loose patches."

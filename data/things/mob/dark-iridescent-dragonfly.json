@@ -80,10 +80,26 @@
  "family": "mob",
  "id": "mob:dark-iridescent-dragonfly",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Dusky_Darter_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dragonfly",
+    "black dragonfly",
+    "insect"
+   ],
+   "picture": "inventory-1223/dusky-darter-tripo",
+   "shows": "dragonfly, dark purple-green with black-banded tail",
+   "source": "tripo-studio/tc1223/finished/P5-dark.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "dark iridescent dragonfly"

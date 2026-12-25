@@ -141,12 +141,17 @@ const TREES: Dictionary = {
 	"tree_mirk": ["tree_mirk", "tree_mirk_b", "tree_ancient_c", "tree_mirk_c", "tree_ancient", "tree_mirk_d"],
 }
 
+const SHORT_REED: String = "tevy_sedge_tuft"
+const TALL_REED: String = "tevy_cattail_clump_sparse"
+const ORDINARY_REEDS: Array[String] = [SHORT_REED, TALL_REED]
+
 const UNDERGROWTH: Dictionary = {
 	"shrubs": ["plant", "bush", "bush_large", "bush_small", "bush_c", "bush_f"],
 	"flowering": ["bush_flowering", "plant", "bush_flowering", "bush"],
 	"brush": ["bush_dry", "bush_thorn", "plant", "bush_dry_b", "bush_small", "bush", "bush_large", "bush_c", "bush_f",
 		"bush_double"],
 	"ferns": ["fern", "reed"],
+	"reeds": ORDINARY_REEDS,
 	"tufts": ["grass", "grass_large", "grass_leafs"],
 	"stones": ["rock_small", "rock", "rock_flat", "grey_stone", "cobble_a", "rock_small_a", "pebble_f", "stones"],
 }
@@ -367,6 +372,7 @@ const HEDGE_SHADES: Array[Color] = [
 ]
 
 const MESH_KEY: String = "nature|"
+const REDUCED_KEY: String = "nature_reduced|"
 const CROWN_KEY: String = "nature_crown|"
 const CLUMP_KEY: String = "nature_clump|"
 const MADE_KEY: String = "nature"
@@ -492,8 +498,7 @@ static func read_mood(name: String, description: String) -> String:
 static func room_mood(catalogue: MapCatalogue, room_id: String) -> String:
 	if not is_default_wood(trial_wood(room_id)):
 		return ""
-	var room: Dictionary = catalogue.rooms.get(room_id, {})
-	return read_mood(str(room.get("name", "")), MapCatalogue.first_field(room, "description"))
+	return read_mood(catalogue.room_table.name_of(room_id), catalogue.room_table.field(room_id, "description"))
 
 static func trial_leant(wood: Dictionary, room_id: String, base: Array, read: String = "", species: String = "") -> Array:
 	var leant: Array = trial_models(([species] if not species.is_empty() else []) + ((trial_value(wood, "moods", {}) as Dictionary).get(trial_mood(wood, room_id, read), []) as Array))
@@ -624,6 +629,15 @@ static func radius_of(piece: String, light: bool = GraphicsWords.light()) -> flo
 
 static func base_of(piece: String, light: bool = GraphicsWords.light()) -> float:
 	return float(entry_of(piece, light).get("base", 0.0))
+
+static func drawn_height(piece: String, light: bool = GraphicsWords.light()) -> float:
+	return float(entry_of(piece, light).get("drawn", 0.0))
+
+static func ordinary_reed(tall: float, light: bool = GraphicsWords.light()) -> String:
+	return TALL_REED if tall >= (drawn_height(SHORT_REED, light) + drawn_height(TALL_REED, light)) * 0.5 else SHORT_REED
+
+static func rooted(piece: String, point: Vector3, scale_y: float, light: bool = GraphicsWords.light()) -> Vector3:
+	return point + Vector3.DOWN * (base_of(piece, light) * scale_y) if is_plant(piece, light) else point
 
 static func scale_for(piece: String, height: float, light: bool = GraphicsWords.light()) -> float:
 	var native: float = height_of(piece, light)

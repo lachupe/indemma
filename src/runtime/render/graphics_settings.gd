@@ -89,6 +89,7 @@ const CHARACTER_TEXTURES_DEFAULT: String = "medium"
 
 const WARM_CHOICES: Array[String] = ["on", "off"]
 const PROP_CHOICES: Array[String] = GraphicsWords.DETAILS
+const LOD_PIXELS: Dictionary[String, float] = {"near": 6.0, "normal": 1.0, "far": 1.0}
 const TREE_CHOICES: Array[String] = GraphicsWords.KIT_CHOICES
 const TREE_SHADOW_CHOICES: Array[String] = ["off", "near", "all"]
 const WARM_DEFAULT: String = "on"
@@ -266,7 +267,7 @@ static func tree_kit_in(path: String = CFG) -> String:
 static func room_build() -> Dictionary:
 	var asked: String = OS.get_environment(LAND_FEATURES_ENV)
 	var features: bool = asked == "1" if asked == "1" or asked == "0" else live_land_features()
-	return {"trees": GraphicsWords.live_kit(), "features": features}
+	return {"trees": GraphicsWords.live_kit(), "features": features, "level_pixels": LOD_PIXELS[live_prop_detail()]}
 
 static func write_tree_kit(word: String, path: String = CFG) -> bool:
 	return word in TREE_CHOICES and store(TREES_KEY, word, path)
@@ -381,7 +382,7 @@ static func live_dynamic_scale() -> bool:
 static func write_dynamic_scale(on: bool, path: String = CFG) -> bool:
 	return store(DYNAMIC_SCALE_KEY, on, path)
 
-static func hand_ground_fine(materials: Array[ShaderMaterial]) -> void:
+static func hand_ground_fine(materials: Array[ShaderMaterial]) -> bool:
 	var on: bool = live_ground_fine()
 	var changed: bool = false
 	for each: ShaderMaterial in materials:
@@ -390,6 +391,7 @@ static func hand_ground_fine(materials: Array[ShaderMaterial]) -> void:
 			changed = true
 	if changed:
 		RenderingServer.global_shader_parameter_set("ground_fine", on)
+	return changed
 
 static func water_in(path: String = CFG) -> String:
 	return _word(stored(WATER_KEY, WATER_DEFAULT, path), WATER_CHOICES, WATER_DEFAULT)

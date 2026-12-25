@@ -11,6 +11,7 @@ const MISSING: int = 6
 const LEARN_USEC: int = 6000
 const FIRST_WAVE: int = 16
 const WAVE_MOST: int = 256
+const AGAIN_MOST: int = 3
 
 var chunks: SideChunks = null
 var pieces: SidePieces = null
@@ -20,8 +21,13 @@ var started_ms: int = -1
 var took_ms: int = -1
 var first_wave_ms: int = -1
 var waves: int = 0
+var stale_usec: int = 0
+var stale_tiles: int = 0
 var _keys: Array[Vector4i] = []
 var _games: Array[Vector4i] = []
+var _at: Dictionary[Vector4i, int] = {}
+var _posed_again: Dictionary[int, int] = {}
+var _facts_gen: int = 0
 var _left: Array[int] = []
 var _wave: Array[int] = []
 var _wave_size: int = FIRST_WAVE
@@ -30,9 +36,11 @@ var _aim_near := Vector2.ZERO
 var _finished: Array[Vector4i] = []
 var _decoded: Array = []
 var _made: Array = []
+var _stale: Array[bool] = []
 var _facts: Dictionary = {}
 var _dial: Dictionary = {}
 var _looks: Dictionary = {}
+var _leans: Dictionary = {}
 var _task: int = -1
 var _to_learn: PackedStringArray = PackedStringArray()
 var _to_make: Array[Callable] = []
@@ -60,7 +68,7 @@ func waiting_tiles() -> Array[Vector4i]:
 		out.append(_games[at])
 	return out
 
-func start(file: String, table: SidePieces, near: Vector2, frame: int, dial: Dictionary, looks: Dictionary, keep_posed: bool = false) -> void:
+func start(file: String, table: SidePieces, near: Vector2, frame: int, dial: Dictionary, looks: Dictionary, leans: Dictionary, keep_posed: bool = false) -> void:
 	reset(keep_posed)
 	pieces = table
 	chunks = SideChunks.new()
@@ -70,21 +78,32 @@ func start(file: String, table: SidePieces, near: Vector2, frame: int, dial: Dic
 		return
 	_dial = dial
 	_looks = looks
+	_leans = leans
 	for key: Vector4i in chunks.where.keys():
 		var game: int = table.frames.find(chunks.frames[key.x]) if key.x < chunks.frames.size() else -1
 		if game < 0:
 			continue
 		_left.append(_keys.size())
+		_at[Vector4i(game, key.y, key.z, key.w)] = _keys.size()
 		_keys.append(key)
 		_games.append(Vector4i(game, key.y, key.z, key.w))
 	aim(frame, near)
 	started_ms = Time.get_ticks_msec()
 	begin_wave()
 
+func again(tile: Vector4i) -> void:
+	var at: int = _at.get(tile, -1)
+	if at < 0 or stage == IDLE or stage == MISSING or at in _wave or at in _left:
+		return
+	_left.append(at)
+	if stage == READY:
+		begin_wave()
+
 func begin_wave() -> void:
 	if _left.is_empty():
 		stage = READY
-		took_ms = Time.get_ticks_msec() - started_ms
+		if took_ms < 0:
+			took_ms = Time.get_ticks_msec() - started_ms
 		return
 	var frame: int = _aim_frame
 	var near: Vector2 = _aim_near
@@ -100,6 +119,7 @@ func begin_wave() -> void:
 	_wave_size = mini(_wave_size * 2, WAVE_MOST)
 	_decoded.clear()
 	_made.clear()
+	_stale.clear()
 	_decoded.resize(_wave.size())
 	_made.resize(_wave.size())
 	stage = NAMING
@@ -110,9 +130,10 @@ func step(draw: SideDraw, block: bool = false) -> bool:
 		learn_some(draw, -1 if block else Time.get_ticks_usec() + LEARN_USEC)
 		return false
 	if stage == MAKING:
-		if not make_some(-1 if block else Time.get_ticks_usec() + LEARN_USEC):
+		var until: int = -1 if block else Time.get_ticks_usec() + LEARN_USEC
+		if not make_some(until) or not check_some(draw, until):
 			return false
-		finish_wave()
+		finish_wave(draw)
 		return true
 	if not filling() or not (block or FanOut.finished(_task)):
 		return false
@@ -132,13 +153,36 @@ func step(draw: SideDraw, block: bool = false) -> bool:
 	stage = MAKING
 	return false
 
-func finish_wave() -> void:
+func check_some(draw: SideDraw, until: int) -> bool:
+	while _stale.size() < _wave.size():
+		var began: int = Time.get_ticks_usec()
+		_stale.append(draw.facts_stale(_made[_stale.size()]))
+		var now: int = Time.get_ticks_usec()
+		stale_usec += now - began
+		stale_tiles += 1
+		if until >= 0 and now >= until:
+			break
+	return _stale.size() >= _wave.size()
+
+func finish_wave(draw: SideDraw) -> void:
 	for at: int in _wave.size():
-		posed[_games[_wave[at]]] = _made[at]
-		_finished.append(_games[_wave[at]])
+		var tile: Vector4i = _games[_wave[at]]
+		var tries: int = int(_posed_again.get(_wave[at], 0))
+		_posed_again.erase(_wave[at])
+		if _stale[at]:
+			if tries < AGAIN_MOST:
+				_posed_again[_wave[at]] = tries + 1
+				_left.append(_wave[at])
+				continue
+			if draw.built.has(tile):
+				continue
+			_made[at]["gen"] = draw.facts_gen
+		posed[tile] = _made[at]
+		_finished.append(tile)
 	_wave.clear()
 	_decoded.clear()
 	_made.clear()
+	_stale.clear()
 	waves += 1
 	if first_wave_ms < 0:
 		first_wave_ms = Time.get_ticks_msec() - started_ms
@@ -158,6 +202,7 @@ func learn_some(draw: SideDraw, until: int) -> void:
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			return
 	_facts = draw.shared_facts()
+	_facts_gen = draw.facts_gen
 	stage = POSING
 	_task = FanOut.start(_pose_one, _wave.size(), "SideFill.pose")
 
@@ -177,11 +222,14 @@ func reset(keep_posed: bool = false) -> void:
 		_finished.clear()
 	_keys.clear()
 	_games.clear()
+	_at.clear()
+	_posed_again.clear()
 	_left.clear()
 	_wave.clear()
 	_wave_size = FIRST_WAVE
 	_decoded.clear()
 	_made.clear()
+	_stale.clear()
 	chunks = null
 	took_ms = -1
 	first_wave_ms = -1
@@ -194,8 +242,14 @@ func _name_one(at: int) -> void:
 		return
 	var names: PackedStringArray = decoded["names"]
 	var game_edges := PackedInt32Array()
+	var regions := PackedStringArray()
+	var by_edge: PackedStringArray = _leans.get("regions", PackedStringArray())
 	for key: String in decoded["edges"] as PackedStringArray:
-		game_edges.append(pieces.edge_index.get(key, -1))
+		var game_edge: int = pieces.edge_index.get(key, -1)
+		game_edges.append(game_edge)
+		regions.append(SideDraw.region_in(by_edge, game_edge))
+	decoded["regions"] = regions
+	decoded["tints"] = _leans.get("tints", {})
 	var rows: PackedByteArray = decoded["rows"]
 	var drawn := PackedStringArray()
 	var needs: Dictionary[String, bool] = {}
@@ -219,4 +273,9 @@ func _name_one(at: int) -> void:
 
 func _pose_one(at: int) -> void:
 	var decoded: Dictionary = _decoded[at]
-	_made[at] = SideDraw.pose_chunk(decoded, pieces, _facts, _dial) if not decoded.is_empty() else SideDraw.EMPTY_POSED
+	if decoded.is_empty():
+		_made[at] = SideDraw.EMPTY_POSED
+		return
+	var made: Dictionary = SideDraw.pose_chunk(decoded, pieces, _facts, _dial)
+	made["gen"] = _facts_gen
+	_made[at] = made
