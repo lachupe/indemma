@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b7b0341f1318", "verdict": "hold", "check": ["room_shade_smoke"], "remaining": "no sheet for 101442 and 119744, each held by a test; the 689 whole rooms searched again for sun and opening words", "source": "storage/topics/bugfixing-1224b/review-independent-1680.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1680 — Roofed rooms without a sun flag can still show the dark strip on their floor: the game cannot read whether their roof is whole
@@ -49,3 +50,16 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-25
 
 Left over from FIX.1667, filed by Bugfixing 2026-12-25. 1,823 rooms are roofed; 1,103 carry NO_SUNDEATH and are shaded by FIX.1667 @ 8741807a34; 720 carry no flag and are left alone, since some are partly open (101639 Partly Roofless, 101442 Ivy Covered Portico) and must not be darkened on a guess. The bake already reads broken roofs (named_ruin and roof_state: whole, holed, half, gone), but writes no such fact per room for the game. Wanted: one per-room roof fact from that same reader, read by MapRoomView.build_shade(); no word list in the game. Needs a bake. Depends on FIX.1667. Capture rooms: 101639, 101442
+
+## Independent review 2026-12-25 · b7b0341f1318 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: b7b0341f1318
+- verdict: hold
+- check: room_shade_smoke
+- remaining: no sheet for 101442 and 119744, each held by a test; the 689 whole rooms searched again for sun and opening words
+- source: storage/topics/bugfixing-1224b/review-independent-1680.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
