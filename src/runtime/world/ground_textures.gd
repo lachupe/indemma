@@ -127,6 +127,9 @@ func hand_over(which: int) -> void:
 				var at: int = (y * width + x) * 4
 				image.set_pixel(x, y, Color(bytes[at] / 255.0, bytes[at + 1] / 255.0, bytes[at + 2] / 255.0, bytes[at + 3] / 255.0))
 		terrain.count("grounds_texels", rect.get_area())
+	if which == GROUNDS and terrain.place != null:
+		terrain.place.set_grounds(image, terrain.surface.west, terrain.surface.north)
+		terrain.place.lit_changed(Rect2i(0, 0, width, height) if takeup._whole[which] else rect)
 	takeup._whole[which] = false
 	takeup.base.dirty[which] = Rect2i()
 	if room_fields != null:

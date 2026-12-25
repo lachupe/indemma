@@ -1116,7 +1116,7 @@ func open_land_place() -> void:
 	_place_bound = ""
 	if place == null:
 		for each: ShaderMaterial in materials:
-			each.set_shader_parameter("place_more", Vector4.ZERO)
+			each.set_shader_parameter("place_held", 0)
 
 func frame_land(hidden: bool) -> void:
 	if rings.is_empty():
@@ -1130,6 +1130,7 @@ func frame_land(hidden: bool) -> void:
 		centre = way_out + Vector2(global_position.x, global_position.z)
 	if place != null:
 		place.on = GraphicsSettings.live_land_detail() != "off"
+		place.rooms = rooms_drawn
 		place.learn(_land_catalogue)
 		place.follow(centre, Vector2(origin.x, origin.y))
 		place.step()

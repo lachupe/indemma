@@ -4,14 +4,20 @@ extends RefCounted
 const RING: int = 3
 const LAYERS_A_FRAME: int = 2
 const PALETTE_SLOTS: int = 27
-const GROUND_ROWS: int = 28
 const UNUSED: int = 255
+const LIT_ALPHA: int = 13
 const STANDING_TOLERANCE: float = 1.0 / 32.0
 
 var file: LandPlaceFile
 var tiles: TileRing
 var texture: Texture2DArray
 var on: bool = true
+var rooms: bool = true:
+	set(value):
+		if value != rooms:
+			rooms = value
+			_lit.clear()
+			_check = true
 var _map: WeakRef = null
 var _policy: DiscoveryPolicy = null
 var _generation: int = -1
@@ -24,6 +30,18 @@ var _logged: Dictionary[int, bool] = {}
 var _room_pairs: Dictionary[String, PackedInt32Array] = {}
 var _room_minis: Dictionary[String, PackedInt32Array] = {}
 var _standing: Dictionary[StringName, Dictionary] = {}
+var _grounds: Image = null
+var _west: int = 0
+var _north: int = 0
+var _lit: Dictionary[Vector2i, PackedByteArray] = {}
+
+class Ask:
+	extends RefCounted
+	var laid := PackedInt32Array()
+	var lit := PackedByteArray()
+
+	func same(other: Ask) -> bool:
+		return other != null and laid == other.laid and lit == other.lit
 
 static func field_offset(world_origin: Vector2) -> Vector2:
 	return Vector2(world_origin.x * 16.0, -world_origin.y * 16.0)
@@ -46,8 +64,39 @@ static func open(folder: String) -> LandPlace:
 	place.tiles.wanted = place._wanted_for
 	return place
 
-func compose(tile: Vector2i, laid: PackedInt32Array) -> Array[Image]:
-	return file.composed(tile, laid)
+func compose(tile: Vector2i, ask: Ask) -> Array[Image]:
+	return file.composed(tile, ask.laid, ask.lit)
+
+func set_grounds(image: Image, west: int, north: int) -> void:
+	if image == _grounds and west == _west and north == _north:
+		return
+	_grounds = image
+	_west = west
+	_north = north
+	_lit.clear()
+	_check = true
+
+func lit_changed(cells: Rect2i) -> void:
+	for tile: Vector2i in _lit.keys():
+		var own := Rect2i(LandPlaceRooms.CELL_UNITS * tile.x - 1 - _west, _north + LandPlaceRooms.CELL_UNITS * tile.y - 1, LandPlaceRooms.LIT_SIDE, LandPlaceRooms.LIT_SIDE)
+		if own.intersects(cells):
+			_lit.erase(tile)
+			_check = true
+
+func _lit_of(tile: Vector2i) -> PackedByteArray:
+	if _lit.has(tile):
+		return _lit[tile]
+	var side: int = LandPlaceRooms.LIT_SIDE
+	var lit := PackedByteArray()
+	lit.resize(side * side)
+	if rooms and _grounds != null:
+		for y: int in range(side):
+			for x: int in range(side):
+				var at := Vector2i(LandPlaceRooms.CELL_UNITS * tile.x - 1 + x - _west, _north + LandPlaceRooms.CELL_UNITS * tile.y - 1 + y)
+				if at.x >= 0 and at.y >= 0 and at.x < _grounds.get_width() and at.y < _grounds.get_height() and _grounds.get_pixel(at.x, at.y).a8 >= LIT_ALPHA:
+					lit[y * side + x] = 1
+	_lit[tile] = lit
+	return lit
 
 func follow(centre: Vector2, world_origin: Vector2) -> void:
 	_near = tile_of(centre + field_offset(world_origin))
@@ -88,25 +137,28 @@ func step() -> void:
 	_renew_stale()
 
 func bind(material: ShaderMaterial) -> void:
-	var held_slots := PackedInt32Array()
-	held_slots.resize(PALETTE_SLOTS * 4)
-	held_slots.fill(-1)
+	var palette := PackedInt32Array()
+	palette.resize(PALETTE_SLOTS * 4)
+	palette.fill(-1)
+	var spots := PackedInt32Array()
+	spots.resize(PALETTE_SLOTS * 4)
 	for y: int in range(RING):
 		for x: int in range(RING):
 			var tile: Vector2i = tiles.first + Vector2i(x, y)
 			if tiles.first == TileRing.UNSET or not file.has_at(tile):
 				continue
-			var palette: PackedByteArray = file.palette_of(tile)
 			var slot: int = tiles.slot_index(tile)
-			for n: int in range(palette.size()):
-				var id: int = palette[n]
-				held_slots[slot * 12 + n] = id if id < GROUND_ROWS else -1
+			var materials: PackedByteArray = file.palette_of(tile)
+			var kinds: PackedByteArray = file.spots_of(tile)
+			for n: int in range(LandPlaceFile.PALETTE_BYTES):
+				palette[slot * LandPlaceFile.PALETTE_BYTES + n] = materials[n] if materials[n] != UNUSED else -1
+				spots[slot * LandPlaceFile.PALETTE_BYTES + n] = kinds[n] if kinds[n] != UNUSED else 0
 	material.set_shader_parameter("land_place", texture)
 	material.set_shader_parameter("place_first", Vector2(tiles.first) if tiles.first != TileRing.UNSET else Vector2.ZERO)
-	material.set_shader_parameter("place_held", tiles.held)
+	material.set_shader_parameter("place_held", tiles.held if on else 0)
 	material.set_shader_parameter("place_shape", Vector4(LandPlaceFile.TILE_UNITS, file.apron, file.side, file.layers))
-	material.set_shader_parameter("place_more", Vector4(file.tone_texel, file.shares, 1.0 if on else 0.0, 0.0))
-	material.set_shader_parameter("place_palette", held_slots)
+	material.set_shader_parameter("place_palette", palette)
+	material.set_shader_parameter("place_spots", spots)
 
 func key() -> String:
 	return "%s/%d/%d" % [tiles.first, tiles.held, 1 if on else 0]
@@ -116,7 +168,7 @@ func settled() -> bool:
 		return false
 	for slot: int in range(RING * RING):
 		var tile: Vector2i = tiles.first + Vector2i(slot % RING, slot / RING)
-		if tiles.holds(tile) and file.has_at(tile) and _shown_list(tile) != _wanted_for(tile):
+		if tiles.holds(tile) and file.has_at(tile) and _shown_ask(tile) != null and not _wanted_for(tile).same(_shown_ask(tile)):
 			return false
 	return true
 
@@ -132,27 +184,27 @@ func release() -> void:
 	tiles.settle()
 
 func laid_subjects(tile: Vector2i) -> PackedInt32Array:
-	return _wanted_for(tile)
+	return _wanted_for(tile).laid
 
 func _key(kind: int, subject: int) -> int:
 	return kind * 1000000 + subject
 
-func _shown_list(tile: Vector2i) -> PackedInt32Array:
-	var shown: Variant = tiles.shown_with(tile)
-	if shown is PackedInt32Array:
-		var list: PackedInt32Array = shown
-		return list
-	return PackedInt32Array()
+func _shown_ask(tile: Vector2i) -> Ask:
+	return tiles.shown_with(tile) as Ask
 
-func _wanted_for(tile: Vector2i) -> PackedInt32Array:
-	var wanted := PackedInt32Array()
+func _wanted_for(tile: Vector2i) -> Ask:
+	var ask := Ask.new()
 	if _policy == null or _map == null:
-		return wanted
+		return ask
+	var has_rooms: bool = false
 	var rows: Array[LandPlaceFile.Patch] = file.patches_of(tile)
 	for index: int in range(rows.size()):
-		if _is_laid(rows[index].kind, rows[index].subject):
-			wanted.append(index)
-	return wanted
+		has_rooms = has_rooms or rows[index].kind == LandPlaceFile.KIND_ROOMS
+		if rows[index].kind != LandPlaceFile.KIND_ROOMS and _is_laid(rows[index].kind, rows[index].subject):
+			ask.laid.append(index)
+	if has_rooms:
+		ask.lit = _lit_of(tile)
+	return ask
 
 func _renew_stale() -> bool:
 	if not _check:
@@ -163,19 +215,24 @@ func _renew_stale() -> bool:
 		var tile: Vector2i = tiles.first + Vector2i(slot % RING, slot / RING)
 		if tiles.first == TileRing.UNSET or not tiles.holds(tile) or not file.has_at(tile):
 			continue
-		var shown: PackedInt32Array = _shown_list(tile)
-		var wanted: PackedInt32Array = _wanted_for(tile)
-		if shown == wanted:
+		var shown: Ask = _shown_ask(tile)
+		var wanted: Ask = _wanted_for(tile)
+		if shown == null or wanted.same(shown):
 			continue
 		var rows: Array[LandPlaceFile.Patch] = file.patches_of(tile)
-		var touches_miniature: bool = false
-		for index: int in _difference(shown, wanted):
+		var first: int = LandPlaceFile.LAYERS
+		var last: int = -1
+		if shown.lit != wanted.lit:
+			first = LandPlaceTile.NEAR
+			last = LandPlaceTile.FAR
+		for index: int in _difference(shown.laid, wanted.laid):
 			if index < rows.size() and rows[index].kind == LandPlaceFile.KIND_MINIATURE:
-				touches_miniature = true
-		if touches_miniature:
-			tiles.renew(tile)
-		else:
-			tiles.renew(tile, file.shares + 1, 1)
+				first = 0
+				last = LandPlaceFile.LAYERS - 1
+			else:
+				first = mini(first, LandPlaceTile.WAYS)
+				last = maxi(last, LandPlaceTile.WAYS)
+		tiles.renew(tile, first, last - first + 1)
 		renewed = true
 	return renewed
 
