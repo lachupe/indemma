@@ -73,3 +73,7 @@ Bugfixing read the whole diff of 8741807a34 and would land it once tests/room_sh
 - check: room_shade_smoke
 - source: storage/topics/bugfixing-1224b/review-independent-1667.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Note 2026-12-25
+
+FIX.1667's cost in Bree (the shadow-only sheet over roofed rooms), rented machine, d2efcd3de7: 60 sheets stand round the Prancing Pony (117078, 117079) and the street (117089); hiding them saves 8 to 9 draw calls of 709 to 844 (about 1 %), some 30 of about 300,000 to 430,000 shadow triangles. GPU time: 0.01 ms in the one steady pair (117089, shadows off for the sheets); the other pairs scatter by 1 to 2 ms both ways, also between two runs without any change, so they say nothing. Measured on an RTX 5070 Ti on a busy machine, not on a small laptop GPU. Log: storage/topics/bugfixing-1224b/cost-1667.log.
