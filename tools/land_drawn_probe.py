@@ -83,6 +83,8 @@ def main():
     parser.add_argument("--work", required=True)
     parser.add_argument("--tile", default="")
     parser.add_argument("--list", action="store_true")
+    parser.add_argument("--count", type=int, default=1)
+    parser.add_argument("--cheap-from", type=int, default=99)
     args = parser.parse_args()
     def say(text):
         print(text, flush=True)
@@ -110,7 +112,10 @@ def main():
     name = far_levels.place_name(key)
     old = old_far(args.store, geo.tile_name(far_key))
     say("far tile %s, old piece %s bytes" % (far_key, "no" if old is None else len(old)))
-    near.tiles = [key]
+    ranked = sorted((k for k in near.tiles if k != key), key=lambda k: -sum(min(v, 1) for v in counts_of(near, k).values()))
+    near.tiles = [key] + ranked[:args.count - 1]
+    cheap = {far_levels.place_name(k) for k in near.tiles[args.cheap_from:]}
+    say("tiles drawn: %s; cheaper steps for %s" % (near.tiles, sorted(cheap)))
     near.minis = []
     folder = os.path.join(args.work, "draw")
     os.makedirs(folder, exist_ok=True)
@@ -124,17 +129,32 @@ def main():
     far_levels.PlaceTiles.keep = keep
     raw_seen = {}
     plain_reduce = land_drawn.reduce
+    cheaper = dict(land_drawn.NEAR_PASS_TEXELS, N3=0.125, N4=0.125)
+    usual = dict(land_drawn.NEAR_PASS_TEXELS)
 
     def reduce(raw, units_, rooms_):
-        raw_seen["raw"], raw_seen["rooms"], raw_seen["units"] = bytes(raw), rooms_, units_
+        if not raw_seen:
+            raw_seen["raw"], raw_seen["rooms"], raw_seen["units"] = bytes(raw), rooms_, units_
         return plain_reduce(raw, units_, rooms_)
 
     land_drawn.reduce = reduce
     place_row = far_levels.PlaceTiles.row
 
     def row(self, tile):
+        land_drawn.NEAR_PASS_TEXELS = cheaper if tile in cheap else usual
         made = place_row(self, tile)
-        made.spec["keep_raw"] = True
+        made.spec["keep_raw"] = tile == name
+        plan = land_drawn.NEAR_PASS_TEXELS
+        inner = made.made
+
+        def laid(raw):
+            land_drawn.NEAR_PASS_TEXELS = plan
+            try:
+                return inner(raw)
+            finally:
+                land_drawn.NEAR_PASS_TEXELS = usual
+        made.made = laid
+        land_drawn.NEAR_PASS_TEXELS = usual
         return made
 
     far_levels.PlaceTiles.row = row
