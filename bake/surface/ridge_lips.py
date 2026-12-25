@@ -17,7 +17,7 @@ import numpy as np
 from bake.shared.ctx import point_cell
 from bake.shared.noise import value_noise
 from bake.surface.surface_cuts import clearance, make_cut
-from bake.shared.surface_math import ang_dir
+from bake.shared.surface_math import ang_dir, crest_across
 from bake.surface.surface_plates import bases_at, wet_at
 from bake.shared.surface_recipe import PLATE_CLEAR, UNIT
 from bake.surface.surface_window import CAP_REACH, CREST_AT, SLOPE
@@ -64,6 +64,9 @@ def lip_lines(ridges, plates, why=None):
                   "ci": p["ci"], "cj": p["cj"], "t": t, "d": along + wob, "far": length - LIP_END,
                   "avoid": (ridge.get("avoid") or {}).get(rid, ()), "caps": (ridge.get("caps") or {}).get(rid, ()),
                   "prom": float((ridge.get("proms") or {}).get(rid, 0.0))}
+            across = (ridge.get("across") or {}).get(rid)
+            if across:
+                ln["crest"] = crest_across(float(crest), across, -t / 16.0)
             ln["pts"], ln["off"] = line_at(ln, ln["d"])
             out.append(ln)
     return out
