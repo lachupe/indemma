@@ -4,7 +4,7 @@ extends RefCounted
 const SIDE: int = LandPlaceTile.SIDE
 const WHOLE: int = LandPlaceTile.WHOLE
 const LIT_SIDE: int = 19
-const CELL_UNITS: int = 16
+const CELL_UNITS: int = int(Grid.SIZE)
 const LIT: int = 1
 const UNLIT: int = 2
 const FAR_CAP: int = 255

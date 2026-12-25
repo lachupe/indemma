@@ -23,7 +23,7 @@ GATE_MESA = "26.2.7"
 SHADER = "src/runtime/world/shaders/land.gdshader"
 LIT = "src/runtime/world/shaders/land_lit.gdshader"
 MOBILE, COMPATIBILITY = 1, 0
-VARIANTS = (("land, Mobile", SHADER, MOBILE), ("land_lit, Mobile", LIT, MOBILE), ("land, Compatibility", SHADER, COMPATIBILITY))
+LAND_VARIANTS = (("land, Mobile", SHADER, MOBILE), ("land_lit, Mobile", LIT, MOBILE), ("land, Compatibility", SHADER, COMPATIBILITY))
 TOOLS = ("gcc", "cpp", "pkg-config")
 
 
@@ -82,7 +82,7 @@ def measure(texts):
 
 
 def sizes(root=ROOT):
-    texts = {name: flat(path, renderer, root) for name, path, renderer in VARIANTS}
+    texts = {name: flat(path, renderer, root) for name, path, renderer in LAND_VARIANTS}
     return measure(texts)
 
 
@@ -94,7 +94,7 @@ def main():
         print("land_shader_size: gcc, cpp and the epoxy, gbm and libdrm development files are needed")
         return 2
     found, mesa = sizes()
-    for name, _path, _renderer in VARIANTS:
+    for name, _path, _renderer in LAND_VARIANTS:
         print("%6s  %s  (%s sends)" % (found.get(name, "?"), name, found.get(name + " sends", "?")))
     print("Mesa %s; the gate of %d counts with Mesa %s" % (mesa or "?", GATE, GATE_MESA))
     if args.gate and found.get("land, Mobile", GATE + 1) > GATE and mesa == GATE_MESA:

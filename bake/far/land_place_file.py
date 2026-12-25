@@ -10,6 +10,8 @@ from typing import NamedTuple
 import numpy as np
 from PIL import Image
 
+from bake.shared.grid import CELL_UNITS
+
 NAME = "land_place.bin"
 MAGIC = b"LPLC"
 VERSION = 3
@@ -46,7 +48,7 @@ ROOMS_RAW = SIDE * SIDE + WHOLE * WHOLE * 3 + SIDE * SIDE * 3
 MINI_POINT = 1 + 16 * (SHARE_LAYERS + 2 + SQUARES + 1) + 24
 LARGEST = 95_000_000
 LEVEL = 19
-CELL = 16
+CELL = int(CELL_UNITS)
 HEAD = struct.Struct("<4sIIHHBBBBIIIII24x")
 TILE = struct.Struct("<iiIIIIIHH12s12sII")
 PATCH = struct.Struct("<BBH4HIII")

@@ -421,7 +421,7 @@ static func first_view_built(rooms_whole: bool, land_done: bool) -> bool:
 
 func land_compiled() -> bool:
 	var terrain: WorldTerrainScript = ports.map.terrain
-	return terrain == null or terrain.place == null or terrain.place.settled()
+	return terrain == null or terrain.place == null or terrain.rings.is_empty() or terrain.place.settled()
 
 func mask_skipped() -> String:
 	if ports.map.world_surface() == null or not ports.map.world_surface().loaded or ports.map.catalogue() == null or not MapBake.fits(ports.map.world_surface(), ports.map.catalogue()):

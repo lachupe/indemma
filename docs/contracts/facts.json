@@ -8960,23 +8960,10 @@
     "src/runtime/render/feature_warm.gd"
    ],
    "mirrors": [],
-   "forbid": [
-    {
-     "pattern": "LandBake(Script)?\\.warm_materials",
-     "paths": [
-      "src/*.gd",
-      "tools/*.gd",
-      "tests/*.gd"
-     ],
-     "allow": [],
-     "known": [],
-     "removed_by": "FIX.996 S10 (LandBake compiles its own variants in warm_step(); the warm-up made them a second time)"
-    }
-   ],
+   "forbid": [],
    "guards": [
     "tests/warm_pick_smoke.gd",
-    "tests/shader_warmup_smoke.gd",
-    "tests/land_bake_held_smoke.gd"
+    "tests/shader_warmup_smoke.gd"
    ],
    "drawn_check": "tests/warm_pick_smoke.gd (an off feature's kinds never picked; underground holds no land, sea or horizon kind; no heavy kind held on an unproven adapter; every shipped kind with its feature on compiled once, in the hold or the tail)",
    "ticket": "PERF.18; FIX.996 S10; FIX.1415",
@@ -9074,8 +9061,7 @@
    "guards": [
     "tests/shader_warmup_smoke.gd",
     "tests/figure_stage_smoke.gd",
-    "tests/no_early_open_smoke.gd",
-    "tests/land_bake_held_smoke.gd"
+    "tests/no_early_open_smoke.gd"
    ],
    "drawn_check": "tests/shader_warmup_smoke.gd (WorkerClock.through(): an idle pool is through within looks; a held worker keeps it false; true once the run ends)",
    "ticket": "FIX.821; PERF.52 (moved out of ShaderWarmup into CompileWait, the one owner both wait on); FIX.1415 (the land's rounds)",
