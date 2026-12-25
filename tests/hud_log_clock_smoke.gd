@@ -4,8 +4,8 @@ extends "res://tests/test_support.gd"
 # HUD v1's log, command row and game time (docs/specs/hud-v1.md §6 and §7), synthetic, no map:
 #   - the command row: the prompt's flags (ModeLetters) and ">" at the input's left, the placeholder "Enter to type
 #     command", no tab strip and nothing under the input; the channels and their lines are kept;
-#   - the game time in the top-right corner: only the precision the clock has (to the minute, to the hour, about), unknown
-#     said as unknown, never the computer's clock; placed above the minimap, right-aligned against the corner game menu, visible with the large map.
+#   - the game time on the minimap: only the precision the clock has (to the minute, to the hour, about), unknown
+#     said as unknown, never the computer's clock; placed in its lower right corner, under the top strip with the large map.
 #
 #   ./run.sh --headless --script tests/hud_log_clock_smoke.gd
 
@@ -41,19 +41,22 @@ func run() -> void:
 	hud.layout()
 	await process_frame
 	check(hud.game_clock.text == "Time unknown", "an unknown clock says so")
-	var clock_rect: Rect2 = hud.game_clock.get_global_rect()
-	var gear_rect: Rect2 = hud.menu.menu_button.get_global_rect()
-	check(clock_rect.position.y >= 2.0 and clock_rect.end.y <= 2.0 + hud.top_strip.size.y and clock_rect.end.y <= hud.map_corner.position.y
-		and absf(gear_rect.end.x - (hud.screen.x - Hud.EDGE_PAD)) < 0.5 and clock_rect.end.x <= gear_rect.position.x,
-		"the clock in the top strip over the minimap, the gear in the corner right of it: clock ends %.1f, gear ends %.1f"
-		% [clock_rect.end.x, gear_rect.end.x])
+	hud.minimap.visible = true
+	hud.layout()
+	await process_frame
+	var clock_rect: Rect2 = hud.map_clock.get_global_rect()
+	check(hud.map_corner.encloses(clock_rect) and (hud.map_corner.end - clock_rect.end).is_equal_approx(Vector2.ONE * HudStyle.GAP_ROW),
+		"the clock in the minimap's lower right corner: %s in %s" % [clock_rect, hud.map_corner])
 	hud.set_map_large(true)
-	check(hud.game_clock.visible, "clock remains in its corner with the large map")
+	await process_frame
+	check(hud.map_clock.is_visible_in_tree() and hud.map_clock.get_global_rect().position.y >= hud.top_strip.get_rect().end.y,
+		"with the large map the clock stands under the top strip")
 	hud.set_map_large(false)
-	check(hud.game_clock.visible, "back with the corner")
+	await process_frame
+	check(hud.map_corner.encloses(hud.map_clock.get_global_rect()), "back in the minimap's corner")
 	hud.queue_free()
 
 	await process_frame
 	if not failed:
-		print("PASS: the command row with the prompt's flags and no tabs; the game time in the top-right corner, to its precision")
+		print("PASS: the command row with the prompt's flags and no tabs; the game time in the minimap's lower right corner, to its precision")
 	end_test(1 if failed else 0)

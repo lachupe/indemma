@@ -298,6 +298,23 @@ func run() -> void:
 			and (clock_ground["block"] as Rect2).encloses(sound_rect)
 			and hud.grounds.alpha_at(sound_rect.get_center()) > 0.0,
 			"%s: clock corner ground covers sound strip: %s in %s" % [map_case[2], sound_rect, clock_ground.get("block", Rect2())])
+	hud.minimap.visible = true
+	hud.map_large = false
+	hud.layout(Vector2(1280, 800))
+	await process_frame
+	var time: Rect2 = hud.map_clock.get_global_rect()
+	check(hud.map_clock.is_visible_in_tree() and hud.map_corner.encloses(time)
+		and (hud.map_corner.end - time.end).is_equal_approx(Vector2.ONE * HudStyle.GAP_ROW),
+		"the clock sits in the minimap's lower right corner: %s in %s" % [time, hud.map_corner])
+	check(hud.map_clock.mouse_filter == Control.MOUSE_FILTER_IGNORE, "clicks on the map pass through the clock")
+	for map_case: Array in [[false, false, "minimap disabled"], [true, true, "large map"]]:
+		hud.minimap.visible = bool(map_case[0])
+		hud.map_large = bool(map_case[1])
+		hud.layout(Vector2(1280, 800))
+		await process_frame
+		time = hud.map_clock.get_global_rect()
+		check(hud.map_clock.is_visible_in_tree() and time.position.y >= hud.top_strip.get_rect().end.y
+			and absf(time.end.x - (hud.screen.x - Hud.EDGE_PAD)) < 0.5, "%s: the clock stands under the strip at the right edge: %s" % [map_case[2], time])
 	for line: String in figures:
 		print("  ", line)
 	if not exempt.is_empty():
