@@ -52,17 +52,29 @@ class Refused(ValueError):
 
 
 class Model:
-    def __init__(self, data):
+    def __init__(self, data, folder=None):
+        """The GLB `data`; the pictures it names beside itself are read in from `folder`."""
         if data[:4] != b"glTF":
             raise Refused("not a GLB file")
         length = struct.unpack_from("<I", data, 12)[0]
         self.doc = json.loads(data[20:20 + length])
         self.data = bytearray(data[28 + length:])
         self.pictures = {}
+        for image in self.doc.get("images", []) if folder else ():
+            if "bufferView" not in image:
+                self.take_in(image, os.path.join(folder, image.pop("uri")))
         if any("bufferView" not in image for image in self.doc.get("images", [])):
             raise Refused("a picture outside the file")
         if any("extensions" in view for view in self.doc["bufferViews"]):
             raise Refused("compressed geometry: decode it first (gltf-transform)")
+
+    def take_in(self, image, path):
+        with open(path, "rb") as file:
+            held = file.read()
+        self.data += b"\0" * (-len(self.data) % 4)
+        self.doc["bufferViews"].append({"buffer": 0, "byteOffset": len(self.data), "byteLength": len(held)})
+        self.data += held
+        image |= {"bufferView": len(self.doc["bufferViews"]) - 1, "mimeType": "image/png" if path.endswith(".png") else "image/jpeg"}
 
     def place(self, index):
         accessor = self.doc["accessors"][index]

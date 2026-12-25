@@ -33756,6 +33756,25 @@
 			]
 		},
 		{
+			"id": "house-parts-vale-village",
+			"name": "Ingrove, the Beorning village: living wall, gate, logs and thatches of its houses, street stones, fountain basin, cage and yard",
+			"author": "modelled by the project with tools/house_lab/vale_parts.py, log_parts.py and ingrove_props.py; the leaf, blossom, moss and bark picture modelled and rendered by tools/blender/vale_green.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/vale_village",
+			"imported_formats": [
+				"glb",
+				"png",
+				"jpg"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Every leaf, blossom and bark is modelled and rendered by the script, no picture of another pack. The wall, gate leaf and shoulders carry the picture vale_green.png and its normal; the logs and thatches carry none and wear the scans of the houses (data/house_kit/materials.json, pieces). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/vale_green.py -- --out FOLDER; python3 -m tools.house_lab.ingrove_props --green FOLDER; python3 -m tools.house_lab.vale_parts --out assets/house_parts/vale_village; python3 -m tools.house_lab.log_parts; python3 -m tools.house_lab.ingrove_props. The street, bear and prop pictures are drawn by ingrove_props.py from random numbers."
+			]
+		},
+		{
 			"id": "house-parts-tharbad",
 			"name": "The cut stone walls and towers of Tharbad",
 			"author": "modelled by the project with tools/house_lab/city_stone.py and tools/house_lab/city_towers.py",
