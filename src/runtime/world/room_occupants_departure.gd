@@ -45,7 +45,7 @@ static func remove_occupant(occ: RoomOccupants, id: int, mob: Dictionary) -> voi
 ## (RoomOccupants.contents_listed()): the corpse drawn for that listing takes its place where it lay, and one the
 ## listing leaves out has been taken. MUME prints no room listing after a kill, so the fallen figure is the corpse
 ## until the next one -- it went after DEAD_LINGER_SECONDS before, and the room had no corpse until it was entered
-## again. A listing that comes sooner leaves it its moment (DEAD_LINGER_SECONDS) all the same. A whole Set of the
+## again. A listing that comes sooner leaves it its moment (DEAD_LINGER_SECONDS) all the same. Another
 ## room (RoomOccupants.rebuild()) takes it too.
 static func lie_fallen(occ: RoomOccupants, view: EntityView) -> void:
 	occ._fallen.append(view)

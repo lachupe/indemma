@@ -59,7 +59,7 @@ INPUTS = {
     "data/overlays/sides_hand.json": "solve",              # FIX.798 call C: a face line's height statement is a story bound (bake/side_plan/side_hand.py
                                                            # faces_across(), room_heights()); the planes' side kinds read it again. The side
                                                            # kinds' table is made on the bake's own land, not read from a file; these are
-    "data/overlays/place_culture.json": "read",            # tools/place_culture.py's spread: bake/inputs/folk.py's people step (a room's people), before Godot
+    "data/overlays/place_culture.json": "read",            # the hand-kept spread: bake/inputs/folk.py's people step (a room's people), before Godot
     "data/overlays/readings_place.json": "planes",         # its words, the hand's lines and the waterfronts (the layers' hand sides are
                                                            # readings.json, layout_hand.json, sea_sides_hand.json, listed here)
     keyed_table.PIECES: "solve",
@@ -68,14 +68,16 @@ INPUTS = {
     "data/props/aloft_tree.json": "read",
     "data/props/side_families.json": "planes",             # FIX.963: bake/side_pieces/side_variants.py, a side piece's model by its family (side_pieces.after_planes)
     "data/props/mouth_frames.json": "planes",              # bake/planes/mouth_frames.py: the cave mouths' frame models (mouth_land.py)
+    "data/props/bridges.json": "fine_field",
     "data/props/wall_kits.json": "fine_field",
     "data/cave_shell_waves.json": "planes",                # FEAT.212: the caves the shell draws (bake/cave_shell/step.py in_bake(), after the planes)
     "data/cave_shell_pilot.json": "planes",                # FEAT.212: the shell's hand table (a room's finish, shape, tone, a place's rock)
     keyed_table.WALL_ART: "planes",
     "data/world/features.json.gz": "planes",               # land_features.py
     "data/floor_kinds.json": "planes",                     # bake/rooms/room_floors.py: the table of the floors the game has a texture for
-    "data/overlays/readings_water.json": "planes",
+    "data/overlays/readings_water.json": "solve",
     "data/overlays/rock_hand.json": "planes",
+    "data/overlays/frame_sides_hand.json": "planes",
     "data/vocab/cover_areas.json": "planes",
     "data/vocab/desolation_words.json": "fine_field",
     "data/props/hobbit_holes.json": "planes",
@@ -83,6 +85,7 @@ INPUTS = {
     "data/house_kit/house_types.json": "planes",
     "data/house_kit/plain_houses.json": "planes",
     "data/house_kit/plot_houses.json": "planes",
+    "data/house_kit/street_widths.json": "planes",
     "data/vocab/room_words.json": "fine_field",
     "data/course_heights.json": "read",
     "data/tree_heights.json": "read",
@@ -136,7 +139,7 @@ def _found_sum(path):
 @code_ran.for_caller
 def _water_readings_sum(path):
     """readings_water.json by what its readers read: the planes stage's falls (bake/water/mouth_water.py waterfalls()) and the rooms step's
-    layer (bake/room_rules/room_facts/overlay.py layer_read())."""
+    layer (bake/room_rules/room_facts/overlay.py layer_read()), which holds the dry lines the story answers (hand_receipts.dry_lines())."""
     from bake.water.mouth_water import waterfalls
     from bake.room_rules.room_facts.overlay import layer_read
     try:

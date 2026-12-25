@@ -90,8 +90,9 @@ func _init() -> void:
 		piece.visible = false
 		add_child(piece)
 	_particles(sparks, FireView.spark_material())
-	_particles(puffs, FireView.smoke_material())
-	_particles(grit, FireView.smoke_material())
+	var dust: StandardMaterial3D = MaterialLibrary.scale_kept(FireView.smoke_material())
+	_particles(puffs, dust)
+	_particles(grit, dust)
 	visible = false
 
 static func warm_drawn() -> Array[Dictionary]:

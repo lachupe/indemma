@@ -34,7 +34,8 @@ from collections import Counter, defaultdict
 from bake.surface import desolation
 from bake.land import landform_field
 from bake.coarse_plan.ridge_raise import RAISE
-from bake.coarse_plan.plan_world import DROP_CLOSES, SIDES, WET_TERRAINS, WORDS, apart, both_say_hedge, chains_of, load_world, plate_half, read_edges, segments, side_sentences
+from bake.coarse_plan.plan_world import DROP_CLOSES, SIDES, WET_TERRAINS, WORDS, apart, both_say_hedge, chains_of, load_world, plate_half, read_edges, segments
+from bake.inputs.side_words import side_sentences
 from bake.shared import call_cache
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
@@ -500,6 +501,7 @@ def plan(world, edges):
         bodies.append(body)
         if kind in LAND_BODIES:
             ridges.extend(land_records(world, kind, cid, served, behind))
+    join_crests(ridges, world["rooms"])
     masses = band_cells(world) if world["filler"] else []
     masses = merge_masses(masses, mass_cells(world, bodies, chains, segs))
     return {"bodies": bodies, "chains": rows, "coarse": coarse, "handed": handed, "ridges": ridges, "masses": masses,
@@ -634,6 +636,29 @@ def land_records(world, kind, cid, served, behind):
             rec["avoid"][rid], rec["caps"][rid] = clear_of(world, rid, rec["cells"], SKIRT if mapped else TOE_SKIRT, fronts)
         out.append(rec)
     return out
+
+
+def join_crests(ridges, rooms):
+    """A border ridge's strips share the crest where they meet: `across` {room: [crest of the strip a cell to the right of the way across, crest of the one
+    to the left]} (the strip's own crest where none stands there). The strip next door is the one beside it, or else one cell along either way (a bend)."""
+    held = {}
+    for rec in ridges:
+        if rec.get("border"):
+            for rid, crest in rec["crests"].items():
+                held[(rec["toward"], rooms[rid]["x"], rooms[rid]["y"], rooms[rid]["z"])] = crest
+    for rec in ridges:
+        if not rec.get("border"):
+            continue
+        ex, ny = round(math.cos(math.radians(rec["toward"]))), round(math.sin(math.radians(rec["toward"])))
+        rec["across"] = {}
+        for rid, own in rec["crests"].items():
+            r = rooms[rid]
+            sides = []
+            for sx, sy in ((ny, -ex), (-ny, ex)):
+                near = [held.get((rec["toward"], r["x"] + sx + ex * a, r["y"] + sy + ny * a, r["z"])) for a in (0, 1, -1)]
+                sides.append(next((c for c in near if c is not None), own))
+            rec["across"][rid] = sides
+    return ridges
 
 
 def band_cells(world):
@@ -792,7 +817,7 @@ def extras(map_path, edges_table, floors, overlays_dir, out_dir):
     import copy
     from bake.inputs.spaces import land_floors
     table = copy.deepcopy(edges_table() if callable(edges_table) else edges_table)
-    world = load_world(map_path, floors, overlays_dir, table.get("world"), landform_field.hill_of(out_dir))
+    world = load_world(map_path, floors, overlays_dir, table.get("world"), *landform_field.hill_and_dry(out_dir))
     from bake.sockets import gem_fronts
     gem_fronts.apply(table["edges"], gem_fronts.hand_fronts(map_path))
     result = plan(world, table["edges"])
@@ -877,7 +902,7 @@ def main(argv=None):
     with open(args.heights, encoding="utf-8") as handle:
         floors = {rid: r["floor"] for rid, r in json.load(handle)["rooms"].items()}
     table = read_edges(args.edges)
-    world = load_world(args.map, floors, args.overlays, table.get("world"), landform_field.hill_of(os.path.dirname(os.path.abspath(args.edges))))
+    world = load_world(args.map, floors, args.overlays, table.get("world"), *landform_field.hill_and_dry(os.path.dirname(os.path.abspath(args.edges))))
     result = plan(world, table["edges"])
     text = report_text(result, table["edges"])
     print(text)

@@ -2,7 +2,7 @@
 (FEAT.517 bake reshaping, worker B2; bake/shared/tile_pieces.py is the rule, this file names what a paint tile reads).
 
 A paint tile reads: its window; the plates it is handed (each plate's dict), their rooms, and for each room the rooms across its four sides
-(C.index.at(), as plate_share() looks them up); the paths it is handed; the classes' marsh weight under its window (C.paint_class_fine); and,
+(C.index.at(), as plate_share() looks them up); the paths it is handed; the classes' marsh weight under its window (C.paint_class_fine) and the land under its window and a point round it (C.paint_land); and,
 whole, the box, the paint's area and the rivers (river_distance()). Those are its record; a tile whose record is the kept one is replayed
 from its piece (`paint.<stage>.tile`, the paint and the ways bytes), every other tile is painted. Cold (an empty store or another code key):
 every tile is painted.
@@ -56,8 +56,9 @@ class Reader:
         (y0, y1, x0, x1), plate_ids, path_ids = job
         a = self.C.paint_area
         cls = self.C.paint_class_fine[y0 - a[0]:y1 - a[0], x0 - a[2]:x1 - a[2]]
+        land = self.C.paint_land[max(y0 - 1, 0):y1 + 1, max(x0 - 1, 0):x1 + 1]
         return {"win": digest_of((y0, y1, x0, x1)), "plates": digest_of([self.plate(k) for k in plate_ids]),
-                "paths": digest_of([self.path(k) for k in path_ids]), "classes": digest_of(cls)}
+                "paths": digest_of([self.path(k) for k in path_ids]), "classes": digest_of(cls), "land": digest_of(land)}
 
 
 class PaintPieces:

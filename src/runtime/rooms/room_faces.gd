@@ -6,11 +6,22 @@ extends RefCounted
 static func build_face(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, step: Dictionary) -> void:
 	if view.surfaced:
 		return
+	step = in_piece(step, view.piece_span)
 	var rows: FaceRows = RoomFill.of(view._catalogue).face_rows(view.id, side, view.land_segment, view._piece, step) \
 		if view._catalogue != null else null
 	if rows == null:
 		rows = face_rows(view.face_input(RoomGroundFrame.ground_segment(view)), side, plane, step)
 	attach(view, surface, side, plane, rows)
+
+static func in_piece(step: Dictionary, span: Vector2) -> Dictionary:
+	if span.y <= 0.0 or not step.has("openings"):
+		return step
+	var moved: Array[Vector3] = []
+	for opening: Vector3 in step["openings"]:
+		moved.append(Vector3((opening.x - span.x) / span.y, opening.y / span.y, opening.z))
+	var piece: Dictionary = step.duplicate()
+	piece["openings"] = moved
+	return piece
 
 static func full_wall(baked: Dictionary, gates: bool) -> bool:
 	return RoomBuild.wall_run(baked, -Grid.SIZE * 0.5, Grid.SIZE * 0.5, gates)
@@ -39,7 +50,7 @@ static func retaining_material(view: MapRoomView, side: int, rows: FaceRows) -> 
 	var kind := "stone" if sockets.has(lower) and full_wall(baked, false) else retaining_finish(baked, BuildingIndex.resolved(view.catalogue_of(), "finishes"), lower, higher)
 	if kind.is_empty():
 		return null
-	return HouseKitCrown.material_for(kind, "", Palette.HOUSE_WALL) as ShaderMaterial
+	return HouseScans.material_for(kind, "", Palette.HOUSE_WALL) as ShaderMaterial
 
 static func retaining_line(baked: Dictionary, fenced: bool) -> float:
 	if fenced or baked.has("storey_top"):
@@ -120,7 +131,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	var normal: Vector3 = FaceInput.NORMALS[0]
 	var rise: float = RoomCliffs.CLIFF_LOOK_LEAST * 0.5
 	var drawn: Array[Dictionary] = []
-	for lining: Material in [HouseKitCrown.material_for("stone", "", Palette.HOUSE_WALL), StreetDressing.edge_material("earth", true)]:
+	for lining: Material in [HouseScans.material_for("stone", "", Palette.HOUSE_WALL), StreetDressing.edge_material("earth", true)]:
 		for rocky: bool in [false, true]:
 			var rows: FaceRows = face_rows(FaceInput.new(), 0, normal * Grid.SIZE * 0.5, {"rise": rise, "rocky": rocky})
 			if rows.drawn():
@@ -384,6 +395,11 @@ static func face_grounds(input: FaceInput, side: int, plane: Vector3, step: Dict
 					found.append(distance)
 			for distance: float in found:
 				cuts.append(-8.0 + distance if end == 0 else 8.0 - distance)
+	var opened: Array[Vector3] = face_openings(step, plane, tangent)
+	for opening: Vector3 in opened:
+		for edge: float in [opening.x, opening.y]:
+			if absf(edge) < 7.9:
+				cuts.append(edge)
 	for cut: float in cuts:
 		for twice: int in range(2):
 			var nearest: int = -1
@@ -403,10 +419,16 @@ static func face_grounds(input: FaceInput, side: int, plane: Vector3, step: Dict
 		var along: float = places[i]
 		var at: Vector3 = plane + tangent * along
 		points.append(at)
-		own.append(face_ground_near(input, side, step, rise, at - normal * 0.001, gone))
-		theirs.append(face_ground_near(input, side, step, rise, at + normal * 0.001, gone))
+		var lower: float = face_ground_near(input, side, step, rise, at - normal * 0.001, gone)
+		var upper: float = face_ground_near(input, side, step, rise, at + normal * 0.001, gone)
+		var lifted: Vector2 = face_lifted(opened, along, lower, upper)
+		own.append(lifted.x)
+		theirs.append(lifted.y)
 	for i: int in range(places.size() - 1):
 		if places[i + 1] - places[i] > 0.2:
+			continue
+		if face_opening_edge(opened, places[i], places[i + 1]):
+			breaks.append(i)
 			continue
 		var low_here: float = minf(own[i], theirs[i])
 		var low_next: float = minf(own[i + 1], theirs[i + 1])
@@ -448,6 +470,7 @@ static func cliff_grounds(input: FaceInput, side: int, plane: Vector3, step: Dic
 	var points := PackedVector3Array()
 	var spreads := PackedFloat32Array()
 	var breaks := PackedInt32Array()
+	var opened: Array[Vector3] = face_openings(step, plane, tangent)
 	var knees := PackedFloat32Array()
 	for i: int in range(places.size()):
 		var at: Vector3 = plane + tangent * alongs[i] + into * snappedf(maxf(depths[i], 0.0) + 0.0031, 0.01)
@@ -455,17 +478,49 @@ static func cliff_grounds(input: FaceInput, side: int, plane: Vector3, step: Dic
 		spreads.append(absf(bounds[i] - depths[i]))
 		var upper: float = maxf(face_ground_near(input, side, step, rise, at + into * 0.001, gone), face_ground_near(input, side, step, rise, at + into * 0.001, Vector4.ZERO))
 		var lower: float = face_ground_near(input, side, step, rise, plane + tangent * places[i] - into * 0.001, gone)
-		own.append(lower if across else upper)
-		theirs.append(upper if across else lower)
+		var lifted: Vector2 = face_lifted(opened, places[i], lower if across else upper, upper if across else lower)
+		own.append(lifted.x)
+		theirs.append(lifted.y)
 		var on_line: Vector3 = plane + tangent * places[i]
 		knees.append(face_land(input, on_line + into * 0.05) + LAND_LIP.y if (gone_low > 0.0 and places[i] + half < gone_low + CLIFF_KNEE)
 			or (gone_high > 0.0 and half - places[i] < gone_high + CLIFF_KNEE) else NAN)
 	for i: int in range(places.size() - 1):
 		if places[i + 1] - places[i] > 0.2:
 			continue
-		if absf(minf(own[i], theirs[i]) - minf(own[i + 1], theirs[i + 1])) > RoomCliffs.FACE_BREAK_STEP:
+		if absf(minf(own[i], theirs[i]) - minf(own[i + 1], theirs[i + 1])) > RoomCliffs.FACE_BREAK_STEP or face_opening_edge(opened, places[i], places[i + 1]):
 			breaks.append(i)
 	return [own, theirs, points, spreads, true, breaks, gone, PackedFloat32Array(places), knees]
+
+static func face_openings(step: Dictionary, plane: Vector3, tangent: Vector3) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	var run: float = tangent.x + tangent.z
+	var origin: float = plane.x * absf(tangent.x) + plane.z * absf(tangent.z)
+	for opening: Vector3 in step.get("openings", [] as Array[Vector3]):
+		var near: float = (opening.x - origin - opening.y) / run
+		var far: float = (opening.x - origin + opening.y) / run
+		result.append(Vector3(minf(near, far), maxf(near, far), opening.z + FACE_TOE))
+	return result
+
+static func face_lifted(opened: Array[Vector3], along: float, lower: float, upper: float) -> Vector2:
+	if not face_in_opening(opened, along):
+		return Vector2(lower, upper)
+	var lintel: float = -INF
+	for opening: Vector3 in opened:
+		if along > opening.x and along < opening.y:
+			lintel = maxf(lintel, opening.z)
+	return Vector2(minf(maxf(lower, lintel), upper), upper) if lower <= upper else Vector2(lower, minf(maxf(upper, lintel), lower))
+
+static func face_in_opening(opened: Array[Vector3], along: float) -> bool:
+	for opening: Vector3 in opened:
+		if along > opening.x and along < opening.y:
+			return true
+	return false
+
+static func face_opening_edge(opened: Array[Vector3], from: float, to: float) -> bool:
+	for opening: Vector3 in opened:
+		if (from > opening.x and from < opening.y) != (to > opening.x and to < opening.y):
+			return true
+	return false
 
 static func face_break(input: FaceInput, spans: Array, local: Vector2, point: Vector3, way: Vector3, inward: Vector3) -> float:
 	if spans.size() < 4 or input.catalogue == null or not face_gone(input, spans, local, point, inward):
@@ -632,6 +687,8 @@ static func face_march(input: FaceInput, spans: Array, from: Vector3, way: Vecto
 			return (before + after) * 0.5
 		before = d
 	return -1.0
+
+const FACE_TOE: float = 0.25
 
 const FACE_MARCH: int = 18
 

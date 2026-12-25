@@ -499,6 +499,14 @@ func water_sheet_at(i: float, j: float, reach: int) -> float:
 					weight = 1.0
 	return total / weight if weight > 0.0 else NAN
 
+func water_over(i: float, j: float) -> float:
+	var i0: int = floori(i)
+	var j0: int = floori(j)
+	for corner: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+		if reach_at(i0 + corner.x, j0 + corner.y) <= 0:
+			return NAN
+	return water_sheet_at(i, j, reach_at(i0, j0))
+
 ## How far (fine points) water_sheet_at() looks for the reach's water from a point on its bank.
 const WATER_NEAREST: int = 4
 ## water.json's `falls`: the curtains the bake hangs (a step that is a fall, its lip, foot, levels, way and width).

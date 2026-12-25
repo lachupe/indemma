@@ -32,7 +32,7 @@ def _require_sections(found, expected, kind):
 def build(catalogue, lrooms, rfacts, storey_sections, land_sections, map_path):
     from bake.room_rules.room_facts import presentation as rpres
     from bake.room_rules.room_facts import death_kind as rdk
-    from bake.shared import vocab
+    from bake.shared import dry_ground, vocab
     _require_sections(storey_sections, STOREY_SECTIONS, "layout_storey")
     _require_sections(land_sections, LAND_SECTIONS, "layout_land")
     water_terrains = set(vocab.terrain("water"))
@@ -52,7 +52,7 @@ def build(catalogue, lrooms, rfacts, storey_sections, land_sections, map_path):
                 fall_cells.append(rid)
         if rf.get("waded"):
             waded.append(rid)
-        if catalogue.field(rid, "terrain", "FIELD") in water_terrains:
+        if catalogue.field(rid, "terrain", "FIELD") in water_terrains and not rf.get("natural_terrain"):
             if rpres.sea_words(str(catalogue.rooms[rid].get("name", "")), catalogue.field(rid, "description")) > 0:
                 sea_rooms.append(rid)
     death_kinds = {kind: 0 for kind in rdk.KINDS + (rdk.OTHER,)}
@@ -60,11 +60,14 @@ def build(catalogue, lrooms, rfacts, storey_sections, land_sections, map_path):
         if rfacts[rid].get("deathtrap"):
             words = rdk.death_words(str(catalogue.rooms[rid].get("name", "")), catalogue.field(rid, "description"))
             death_kinds[rdk.death_kind(words)] += 1
-    natural, deck_fronts = {}, {}
+    natural, dry, deck_fronts = {}, {}, {}
     for rid in catalogue.rooms:
         rf = rfacts[rid]
         if rf.get("natural_terrain"):
             natural[rid] = rf["natural_terrain"]
+            ground = dry_ground.ground_of(rf.get("look"))
+            if ground and dry_ground.laid_dry(catalogue.field(rid, "terrain", "FIELD"), natural[rid]):
+                dry[rid] = ground
         wf = rf.get("waterfront_deck")
         if wf:
             deck_fronts[rid] = str(wf.get("kind", ""))
@@ -86,6 +89,7 @@ def build(catalogue, lrooms, rfacts, storey_sections, land_sections, map_path):
         "sea_rooms": sea_rooms,
         "waded": waded,
         "natural": natural,
+        "dry": dry,
         "frames": land_sections["frames"],
         "spaces": land_sections["spaces"],
         "cells": cells_of,

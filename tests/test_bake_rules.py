@@ -474,11 +474,15 @@ def check_surface(expect):
     river = {"id": "T.1", "points": [(33.0, 8.0), (34.0, 8.0), (36.0, 8.0)], "width": 0.5}
     inputs = sb.synthetic(box, rooms, land=51.0, rivers=[river])
     inputs["info"]["1"]["sides"] = "CCFC"
+    def context():
+        C = sb.ctx.fork_context()
+        C.site_roads = {}
+        return C
     results = {}
     for mode in ("quick", "release"):
         results[mode] = sb.build(inputs, mode, 2, lambda m: None)
         # (the paint's points and ways are made after the planes stage, on the final plates: the surface makes the classes alone; here the plates are the surface's)
-        results[mode]["paint"] = surface_paint.paint_layers(sb.ctx.fork_context(), 2, lambda m: None)
+        results[mode]["paint"] = surface_paint.paint_layers(context(), results["quick"]["fine"], 2, lambda m: None)
     fine = results["release"]["fine"].astype(np.float32)
     doc = results["release"]["document"]
 
@@ -531,9 +535,9 @@ def check_surface(expect):
         expect(results[mode].get("paint") is not None, "surface %s: the paint is made" % mode)
     paint = results["release"]["paint"]
     expect(np.array_equal(paint["paint"], results["quick"]["paint"]["paint"]) and np.array_equal(paint["classes"], results["quick"]["paint"]["classes"]),
-           "the paint is the same in quick and release (it reads the constraints, not the solve)")
+           "the paint is the same in quick and release over one land (it reads the constraints and the land given, nothing else of the solve)")
     sb.build(inputs, "release", 2, lambda m: None)
-    again = surface_paint.paint_layers(sb.ctx.fork_context(), 2, lambda m: None)
+    again = surface_paint.paint_layers(context(), results["quick"]["fine"], 2, lambda m: None)
     expect(np.array_equal(again["paint"], paint["paint"]) and np.array_equal(again["classes"], paint["classes"]), "the paint is the same bytes again")
     west_p, south_p, east_p, north_p = paint["cells"]
 
@@ -562,7 +566,7 @@ def check_surface(expect):
         fx, fy = x - xi, y - yi
         w = sum(ways[yi + dy, xi + dx] * (fx if dx else 1 - fx) * (fy if dy else 1 - fy) for dy in (0, 1) for dx in (0, 1))
         return math.hypot((w[0] - 128.0) / surface_paint.WAY_SCALE, (w[1] - 128.0) / surface_paint.WAY_SCALE) if w[3] > 127 else float("inf")
-    routes = surface_paint.paint_paths(sb.ctx.fork_context())
+    routes = surface_paint.paint_paths(context())
     # (a free end's last unit is round, its offsets radial: up to half a unit at the tip)
     off_line = max((way_distance(float(x), float(y)) for r in routes for x, y in r["line"][2:-2]), default=0.0)
     expect(routes and off_line < 0.3, "paint: every walked route's centre line reads as its centre from the ways (%.2f units at most, %d routes)" % (off_line, len(routes)))
@@ -612,7 +616,7 @@ def check_settle(expect):
     low = settle_surface(Settling(rooms, cell, facts, lambda x, y: land.get((x, y), 0.0)))["surface"]
     expect(abs(low["b"] - 1.5) < 1e-9, "over low banks the deck stands at the higher bank's level, no guess of the water lifts it: %s" % low["b"])
     expect(low["v"] == 1.5 and abs(low["u"] - max(-2.0, low["b"] - STEP_MAX)) < 1e-9,
-           "and a bank further than a step under the deck rises to the step (FIX.798 step 5, settle.deck_ends()): %s %s" % (low["u"], low["v"]))
+           "and a bank further than a step under the deck rises to the step (FIX.798 step 5, settle.bank_steps()): %s %s" % (low["u"], low["v"]))
     # A vessel afloat on the river, and a bridge over a gorge (a stream beside it, no river under it).
     facts = {"surface_ids": list(rooms), "under": [["r2", "b", "r1", "r3"]], "bridges": ["b"], "afloat": ["b"]}
     afloat = settle_surface(Settling(rooms, cell, facts, lambda x, y: land.get((x, y), 0.0)))["surface"]

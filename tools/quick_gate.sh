@@ -27,8 +27,11 @@ if (( ${#named[@]} && (record_main || ${#extra[@]}) )); then
   echo "quick_gate: named tests cannot be combined with --record-main or --add-test" >&2
   exit 5
 fi
-unknown=0
-for name in "${named[@]}" "${extra[@]}"; do
+unknown=0 named_modules=() named_tests=()
+for name in "${named[@]}"; do
+  if [[ "$name" == test_* && -f "tests/${name%.py}.py" ]]; then named_modules+=("tests.${name%.py}"); else named_tests+=("$name"); fi
+done
+for name in "${named_tests[@]}" "${extra[@]}"; do
   [[ -f "tests/${name%%@*}.gd" ]] || { echo "quick_gate: no test tests/${name%%@*}.gd (nothing was run)" >&2; unknown=1; }
 done
 (( unknown == 0 )) || exit 5
@@ -266,7 +269,11 @@ if (( ${#named[@]} == 0 )) && [[ -s "$out/changed.txt" ]]; then
   fi
 fi
 
-tests=("${named[@]}")
+if (( ${#named_modules[@]} )); then
+  modules=("${named_modules[@]}")
+  printf '%s\n' "${modules[@]}" > "$out/python-modules.txt"
+fi
+tests=("${named_tests[@]}")
 nightly_left=() landing_left=()
 if (( ${#named[@]} == 0 )); then
   while read -r path; do
@@ -319,11 +326,12 @@ if (( ${#modules[@]} )); then
   done
   (
     code=0
-    if (( ${#besides[@]} )); then py_batch "$out/python" "${besides[@]}" || code=1; else mkdir -p "$out/python"; fi
+    worse() { (( $1 == 75 && code != 0 )) || code=$1; }
+    if (( ${#besides[@]} )); then py_batch "$out/python" "${besides[@]}" || worse "$?"; else mkdir -p "$out/python"; fi
     if (( ${#after[@]} )); then
       while [[ ! -e "$out/godot.done" ]] && kill -0 "$$" 2>/dev/null; do sleep 2; done
-      py_batch "$out/python-godot" "${after[@]}" || code=1
-      for f in failed.txt killed.txt times.txt; do cat "$out/python-godot/$f" >> "$out/python/$f" 2>/dev/null; done
+      py_batch "$out/python-godot" "${after[@]}" || worse "$?"
+      for f in failed.txt killed.txt times.txt noslot.txt; do cat "$out/python-godot/$f" >> "$out/python/$f" 2>/dev/null; done
       cp "$out"/python-godot/test_*.py.log "$out/python/" 2>/dev/null
     fi
     exit "$code"
@@ -376,8 +384,16 @@ else
 fi
 touch "$out/godot.done"
 
+python_noslot=0
 if [[ -n "$python_pid" ]]; then
-  if wait "$python_pid"; then
+  python_code=0
+  wait "$python_pid" || python_code=$?
+  if [[ -s "$out/python/noslot.txt" ]]; then
+    python_noslot=1
+    echo "quick_gate: python: NO SLOT for $(sed 's/\.py$//' "$out/python/noslot.txt" | paste -sd ' ') (not a failure; run it again)"
+  fi
+  if (( python_code == 75 )); then python_noslot=1
+  elif (( python_code == 0 )); then
     echo "quick_gate: python: ${#modules[@]} modules passed ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"
   elif python_bake=() python_real=0; while read -r module; do
          killed="$(awk -v m="$module" '$1 == m { print $2 }' "$out/python/killed.txt" 2>/dev/null | tail -n 1)"
@@ -404,7 +420,7 @@ sed 's/^/quick_gate: part: /' "$out/parts.txt"
 
 if (( godot_code != 0 && godot_code != 75 )); then status=1; fi
 
-if (( status == 0 && godot_code == 75 )); then status=75; fi
+if (( status == 0 && (godot_code == 75 || python_noslot) )); then status=75; fi
 if (( status == 0 && not_ready )); then status=5; fi
 wall=$(( $(date +%s) - began ))
 plan_kind=worker
@@ -417,6 +433,9 @@ fi
 dirty=(); [[ -z "$(git status --porcelain --untracked-files=no)" ]] || dirty=(--dirty)
 results=()
 if [[ -f "$out/tests/results.txt" ]] && (( ${#tests[@]} )); then results=(--results "$out/tests/results.txt"); fi
+if (( status == 1 && ${#tests[@]} )) && { (( not_ready )) || [[ ! -s "$out/tests/results.txt" ]]; }; then
+  checks_bad=1; bad_checks+=(tests-incomplete)
+fi
 record="$out/record.json"
 if ! python3 tools/gate_results.py record "--kind=$plan_kind" "--main=$main_base" "--named=${named[*]}" "--phase=$phase" \
   "--status=$status" "--wall=$wall" "--line=$tests_line" "${results[@]}" "${dirty[@]}" \

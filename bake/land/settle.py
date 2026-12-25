@@ -57,6 +57,12 @@ ARCH_LEAST = 0.25
 DECK_SPAN = 16.0
 ARCH_SPAN_SHARE = 0.125
 DECK_UNDERSIDE = 0.7
+MODEL_CLEAR = 2.5
+MODEL_SEAT = 0.03
+FIGURE_HALF = 1.0
+MODEL_KEPT = {
+    "11216": "Nen Kalthar small bridge: the room says it is built low and almost flat, so close to the water that a boat might be unable to pass",
+}
 BUILT_OR_DUG = vocab.terrain("built_or_dug")
 HORIZONTAL = ("west", "north", "east", "south")
 VERTICAL = ("up", "down")
@@ -210,6 +216,14 @@ def passage_floor(level):
     return float(level) + BRIDGE_CLEARANCE_MIN + DECK_UNDERSIDE
 
 
+def model_floor(below, hang):
+    """bridge.passage for a deck drawn as a model: the least floor of a deck whose model hangs `hang` under its roadway (the piece's `under`,
+    tools/meshy_kit/bridge_walk.py) over the rooms below it, floors `below`: the model's underside within FIGURE_HALF of the room below's
+    middle clears the highest of them by MODEL_CLEAR, so that a person standing there is not inside it (tests/bridge_deck_crowd_smoke.gd), the game seating the model MODEL_SEAT under the roadway
+    (BridgeModel.SINK). A bridge of MODEL_KEPT keeps its deck (bake-rules 7.4), left out by below_of() and headroom_faults()."""
+    return max(float(f) for f in below) + MODEL_CLEAR + float(hang) + MODEL_SEAT
+
+
 def arch_rise(clear):
     """The one arch rule (arch_verdicts()): how far the middle of a held deck that stands `clear` over its river's surface rises. Short of
     BRIDGE_CLEARANCE by ARCH_LEAST or less: level. Else the rest of BRIDGE_CLEARANCE, at most ARCH_SPAN_SHARE of DECK_SPAN (a low arc,
@@ -320,7 +334,7 @@ def settle_bridges(st, surface):
 
 
 def deck_banks(st, surface):
-    """The (deck, bank) pairs deck_ends() holds, in its order: each end of a deck (a room of `st.bridges` or `st.decks` on `surface`, not
+    """The (deck, bank) pairs bank_steps() holds, in its order: each end of a deck (a room of `st.bridges` or `st.decks` on `surface`, not
     a vessel afloat) and the room it leads to on `surface` that is no water, no bridge and no deck. Recorded as heights.json `deck_ends`
     for the verify's read-back of the final floors."""
     for deck in sorted(set(st.bridges) | set(st.decks)):
@@ -334,13 +348,13 @@ def deck_banks(st, surface):
 
 
 def deck_end_gap(deck_floor, bank_floor, step=STEP_MAX, slack=1e-6):
-    """bridge.deck_end's measure, the one deck_ends() holds and the verify reads back with: the bank's floor less the deck's when the two
+    """bridge.deck_end's measure, the one bank_steps() holds and the verify reads back with: the bank's floor less the deck's when the two
     stand more than `step` (plus `slack`, the reader's rounding) apart, else None."""
     gap = bank_floor - deck_floor
     return gap if abs(gap) > step + slack else None
 
 
-def deck_ends(st, surface, step=STEP_MAX):
+def bank_steps(st, surface, step=STEP_MAX):
     """FIX.798 step 5: a bridge deck's ends join the solve, one rule for every bridge (no per-bridge statement). Each end of a deck (a room of
     `st.bridges` or `st.decks`, not a vessel afloat) stands within `step` (bake.json heights.step_max, the walkable step) of the room it leads
     to: the deck keeps the floor the rules above gave it (its banks, its clearance over the water, a bank that cannot rise), and a bank of open
@@ -372,9 +386,25 @@ def deck_ends(st, surface, step=STEP_MAX):
     return moved, unmet
 
 
+def moved_bank_sides(st, surface, moved):
+    """The sides a raised or lowered bank leaves level: every pair (bank, other) of a bank in `moved` (bank_steps()'s) and a room it leads to
+    on `surface` (no water, bridge, deck or deathtrap) that stood within a step of the bank before the move. Recorded as heights.json
+    `deck_ends.sides` for the verify's read-back of the final floors: such a side is not to become a cliff by the move. Sorted, each pair once."""
+    sides = set()
+    for bank in moved:
+        for direction in HORIZONTAL:
+            for other in st.targets(bank, direction):
+                if other == bank or other not in surface or other in st.bridge_set or other in st.decks or st.water(other) or st.deathtrap(other):
+                    continue
+                other_was = moved[other][0] if other in moved else surface[other]
+                if abs(other_was - moved[bank][0]) <= STEP_MAX:
+                    sides.add(tuple(sorted((bank, other))))
+    return sorted(sides)
+
+
 def settle_surface(st, start=None):
     """settle_surface(): {"surface": {room: height}, "dips", "banks", "deck_water", "shifts",
-    "sea_floors", "touched": the rooms a rule changed, "deck_ends", "deck_ends_unmet": deck_ends()'s, "deck_end_pairs": deck_banks()'s}. `start` gives some rooms another land than the cell's (the
+    "sea_floors", "touched": the rooms a rule changed, "deck_ends", "deck_ends_unmet": bank_steps()'s, "deck_end_pairs": deck_banks()'s, "deck_end_sides": moved_bank_sides()'s}. `start` gives some rooms another land than the cell's (the
     bake's own floors); every other room stands on the land of its cell."""
     start = start or {}
     surface = {}
@@ -493,12 +523,12 @@ def settle_surface(st, start=None):
         st.decks[deck].remove(best)
         st.decks[deck].insert(0, best)
     shifts = settle_bridges(st, surface)
-    ends, ends_unmet = deck_ends(st, surface)
+    ends, ends_unmet = bank_steps(st, surface)
     end_pairs = sorted(set(deck_banks(st, surface)))
     touched = {room for room in surface if abs(surface[room] - base[room]) > 1e-9}
     return {"surface": surface, "dips": dips, "banks": banks, "deck_water": dict(st.deck_water),
             "shifts": shifts, "sea_floors": sea_floors, "touched": touched,
-            "deck_ends": ends, "deck_ends_unmet": ends_unmet, "deck_end_pairs": end_pairs}
+            "deck_ends": ends, "deck_ends_unmet": ends_unmet, "deck_end_pairs": end_pairs, "deck_end_sides": moved_bank_sides(st, surface, ends)}
 
 
 def land_means(coarse, box, texels, width):

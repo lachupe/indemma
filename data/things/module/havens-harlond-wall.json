@@ -1,0 +1,61 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "One single separate building piece for a game model kit, cut out of the city gate in the reference picture: the same smooth white sea-stained marble, the same grey-blue tinted wave carving, the same worn silver metal and the same colours. ONLY this one piece is shown, nothing else of the gate, and it is LOWER and stockier than in the reference picture, in exactly the proportions given here. A high three-quarter view from the front left, so that the front, the left side and the top are all clearly seen and the true depth can be read; the whole piece in frame and filling it, nothing cut off. Part 4b, the wall slice. Think of a long continuous wall SLICED like a loaf of bread by two flat vertical saw cuts: this is the slice between them, 4 wide, 6 high and 1.4 deep. The front shape is exactly the same from the left cut to the right cut: every moulding, the wave band and the parapet run right up to the cut and simply stop there. The cut on the left is seen as one flat plain face of raw stone showing the profile of the wall: a thin parapet standing up at the front edge and behind it, one step lower, the flat paved walk, open at the back. NO posts, NO pillars, NO raised ends, NO corner blocks, NO parapet across the ends, NO caps. At the bottom a plain foot moulding, above it three very shallow plain pointed blind arches side by side, one carved band of waves, and a parapet whose upper edge dips in one soft shallow wave and is equally high at both cuts. No shells, no buttresses. Thick chunky solid parts, no thin sticks, clear edges. Calm Elven harbour work, sea-worn, waves and shells only, no leaf ornament, not a church. Realistic, muted, worn, detailed game art, never low-poly. Even soft light from all sides, no cast shadow. It stands on nothing: no ground, no base plate, no grass. Plain light grey background. No people, no text, no letters, no frame.",
+   "category": "module",
+   "culture": "Elves of the Grey Havens",
+   "look": "white sea-stained marble with grey-blue wave carving, worn silver; muted, calm",
+   "placement": "Grey Havens, the Harlond gate (FEAT.633): the wall run of Harlond; its raised post at the -X end cut off, a neighbour run overlaps that end; walls 6 m high (rooms 1608 to 1611: \"some twenty feet high\")",
+   "provenance": {
+    "request": "FEAT.633",
+    "who": "the user, 2026-12-23: \"Harlond B2, Forlond C1\"",
+    "writer": "claude-sonnet-5-5",
+    "written_on": "2026-12-23"
+   },
+   "tool": "Tripo page / GPT Image 2.5 picture from the reference B-take2; Meshy image-to-3D",
+   "when": "2026-12-23",
+   "why": "the wall run of Harlond; its raised post at the -X end cut off, a neighbour run overlaps that end"
+  }
+ ],
+ "decision": null,
+ "family": "module",
+ "id": "module:havens-harlond-wall",
+ "jobs": [
+  {
+   "at": "2026-12-23",
+   "credits": 15,
+   "job": "havens-gate-1223-wall-harlond",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a2a2d6-d0e0-74ac-9fe6-a32c902dd26a",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the Havens gate session, off-screen stills and the assembled gate, 2026-12-23",
+   "bytes": 5150880,
+   "file": "wall-harlond.glb",
+   "installed": {
+    "asset": "assets/props/meshy-havens-gate/Havens_Harlond_Wall.glb",
+    "pack": "meshy-havens-gate-1223"
+   },
+   "job": "havens-gate-1223-wall-harlond",
+   "made_with": "Meshy image-to-3D meshy-t2.5 smart topology, meshy-n1 paint, from the picture 4b-wall-harlond-take2",
+   "md5": "342db164438fa997502a93e3f0c218af",
+   "verdict": "accepted",
+   "when": "2026-12-23",
+   "why": "the wall run of Harlond; its raised post at the -X end cut off, a neighbour run overlaps that end; installed unplaced, placing at the Grey Havens later"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

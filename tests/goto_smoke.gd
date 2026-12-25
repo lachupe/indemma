@@ -46,7 +46,6 @@ func run() -> void:
 	check(app.session_controller.verbs.find("mgoto 1") == null and app.session_controller.verbs.find("goto 1") == null,
 		"and no bare word takes a line for it: mgoto and goto go to MUME like any line")
 
-	# -- No character in the game: free travel --
 	state("rented")
 	await settle()
 	check(app.navigator.free_travel(), "after a rent the explorer travels freely")
@@ -60,20 +59,20 @@ func run() -> void:
 	said = await typed("#goto")
 	check("give a room's id" in said, "#goto alone asks for an id: %s" % said)
 
-	# The overlay's keys: mume:<server id>, and fp:<fingerprint> for a room without one.
 	var other: String = ""
-	for id: String in app.catalogue.server_ids.values():
+	for server: String in app.catalogue.room_table.servers():
+		var id: String = app.catalogue.room_table.by_server(server)
 		if id != "7" and app.catalogue.mapped(id) and not MapPresentation.is_deathtrap(app.catalogue, id):
 			other = id
 			break
-	var server: String = str(app.catalogue.rooms[other]["server_id"])
+	var server: String = app.catalogue.room_table.server_of(other)
 	said = await typed("#goto mume:" + server)
-	check(app.body_view.current == other and ("#goto mume:%s: %s" % [server, str(app.catalogue.rooms[other]["name"])]) in said,
+	check(app.body_view.current == other and ("#goto mume:%s: %s" % [server, app.catalogue.room_table.name_of(other)]) in said,
 		"#goto mume:%s goes to room %s: %s" % [server, other, said])
 	var keyed: String = ""
 	var key: String = ""
-	for id: String in app.catalogue.rooms:
-		if str(app.catalogue.rooms[id].get("server_id", "")).is_empty() and app.catalogue.mapped(id) \
+	for id: String in app.catalogue.room_table.ids():
+		if app.catalogue.room_table.server_of(id).is_empty() and app.catalogue.mapped(id) \
 				and not MapPresentation.is_deathtrap(app.catalogue, id):
 			key = app.catalogue.stable_key(id)
 			if key.begins_with(MapCatalogue.LINEAGE_PREFIX):
@@ -84,7 +83,6 @@ func run() -> void:
 	said = await typed("#goto " + key)
 	check(app.body_view.current == keyed and ("#goto %s: " % key) in said, "#goto %s goes to room %s: %s" % [key, keyed, said])
 
-	# A room Discovery mode hides is not named, and not gone to.
 	DiscoveryPolicy.of(app.catalogue).enabled = true
 	var hidden: String = ""
 	for id: String in ["7", other]:
@@ -94,11 +92,10 @@ func run() -> void:
 	check(not hidden.is_empty(), "Discovery mode hides one of the two rooms")
 	var at: String = app.body_view.current
 	said = await typed("#goto " + hidden)
-	check("has not been discovered" in said and not str(app.catalogue.rooms[hidden]["name"]) in said and app.body_view.current == at,
+	check("has not been discovered" in said and not app.catalogue.room_table.name_of(hidden) in said and app.body_view.current == at,
 		"a room not discovered is not named nor gone to: %s" % said)
 	DiscoveryPolicy.of(app.catalogue).enabled = false
 
-	# -- In the game: the view only --
 	state("playing")
 	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
 	await settle()
@@ -111,7 +108,6 @@ func run() -> void:
 	before = link.sent.size()
 	said = await typed("#goto 7")
 	check(app.body_view.current == "7" and not app.body_view.body_confirmed, "in a game #goto takes the view there, the body as a spirit: %s" % app.body_view.current)
-	# FIX.464: what MUME told is of the room MMapper confirms; a room the view alone went to observes nothing.
 	check(not app.occupants.visible and people.rows.is_empty() and people.message == InfoBar.NOT_OBSERVED and app.room_chars.occupants.has(7),
 		"the viewed room draws and lists nobody, and the people told are kept: %s %s" % [people.rows, people.message])
 	check("#goto 7: A Lane's End (Smallton), the view only: the character stays where MUME has it" in said,

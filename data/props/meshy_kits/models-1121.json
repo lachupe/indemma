@@ -36,32 +36,6 @@
 			],
 			"why": "bracken, thistles and dock (PERF.35)"
 		},
-		"flowers": {
-			"mode": "add",
-			"pieces": [
-				{
-					"index": 0,
-					"items": [
-						6,
-						7
-					]
-				},
-				{
-					"index": 1,
-					"items": [
-						6
-					]
-				},
-				{
-					"index": 2,
-					"items": [
-						6,
-						7
-					]
-				}
-			],
-			"why": "the wildflower and clover patches (PERF.35)"
-		},
 		"mushrooms": {
 			"mode": "add",
 			"pieces": [
@@ -205,9 +179,8 @@
 			"metallic": 0
 		},
 		"6": {
-			"target": [
-				"flowers"
-			],
+			"target": {"none": "retired 2026-12-24 (FEAT.113): the Tevy small plants stand in its place"},
+			"skip": true,
 			"name": "Wildflowers_Meadow_Patch",
 			"piece": "wildflowers",
 			"what": "a small patch of wild meadow flowers, 1 m across",
@@ -216,9 +189,8 @@
 			"metallic": 0
 		},
 		"7": {
-			"target": [
-				"flowers"
-			],
+			"target": {"none": "retired 2026-12-24 (FEAT.113): the Tevy small plants stand in its place"},
+			"skip": true,
 			"name": "Clover_Patch",
 			"piece": "clover",
 			"what": "a low patch of clover, 0.9 m across",

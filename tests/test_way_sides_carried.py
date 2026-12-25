@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.verification import way_rules  # noqa: E402
 from bake.verification.way_rules import gem_drawn, unstaged, yard_gated  # noqa: E402,F401
-from bake.ways import way_records  # noqa: E402
+from bake.ways import wall_pieces, way_records  # noqa: E402
 
 
 class Carried(unittest.TestCase):
@@ -39,7 +39,7 @@ class Carried(unittest.TestCase):
     def test_the_side_stages_fields_are_no_drift(self):
         def staged(row):
             row["faces"]["a"].update(wall="kit", cover="x")
-            row["leaf"]["hinge"] = "b"
+            row["leaf"].update(hinge="b", hung={"path": "res://assets/a.glb"})
             row["faces"]["b"]["window"].update(depth=1.0, near=0.2)
         self.assertEqual(self.drifted(staged), [])
         self.assertEqual(self.drifted(lambda row: row.update(drawer="model:space:h", by={"drawer": way_records.MODEL_LEAF_BY})), [])
@@ -63,6 +63,32 @@ class Carried(unittest.TestCase):
                 return way_rules.drifted({"schema": 1, "rows": {"k": decided}}, {"schema": 1, "rows": {"k": row}})
         self.assertEqual((drifted("res://a/house.json"), drifted("res://a/house.json", yard=True)), ([], []))
         self.assertEqual(drifted("res://a/hut.glb"), ["k"])
+
+    def test_a_ring_gate_may_write_only_its_own_cut_and_frame(self):
+        def drifted(change=None, by=wall_pieces.COURSE_GATE_BY):
+            decided = dict(self.ROW, by={"window": "the doorway piece's opening"}, frame={"kind": "gate_towers", "file": "", "piece": "low"})
+            row = json.loads(json.dumps(decided))
+            row.update(by={"ring_gate": by}, opening={"width": 4.0, "height": 6.0}, frame={"kind": "none", "file": "", "piece": ""})
+            row["leaf"].update(size=[4.0, 6.0], hung={"path": "res://assets/a.glb"})
+            row["faces"]["a"]["window"].update(width=4.0, height=6.0)
+            row["faces"]["b"]["frame"] = "space:g"
+            if change:
+                change(row)
+            return way_rules.drifted({"schema": 1, "rows": {"k": decided}}, {"schema": 1, "rows": {"k": row}})
+        self.assertEqual(drifted(), [])
+        self.assertEqual(drifted(by="another"), ["k"])
+        for wrong in (lambda row: row["leaf"].update(size=[4.0, 5.0]), lambda row: row["faces"]["a"]["window"].update(width=3.0),
+                      lambda row: row["faces"]["a"]["window"].update(at=[1.0, -8.0]), lambda row: row["leaf"].pop("hung"),
+                      lambda row: row["frame"].update(kind="kit_gate"), lambda row: row["faces"]["b"].update(frame="space:h"),
+                      lambda row: row["leaf"].update(kind="field_gate"), lambda row: row.pop("opening")):
+            self.assertEqual(drifted(wrong), ["k"])
+
+    def test_the_side_stages_answer_marks_only_a_ring_gates_row(self):
+        rows = {key: {"key": key, "faces": {"a": {"room": key, "window": {}}}, "leaf": {"kind": "none"}} for key in ("1", "2")}
+        doc = {"sides": {"schema": 1, "rows": rows}}
+        wall = {"faces": {"a": {"wall": "kit", "depth": 0.6}}}
+        self.assertEqual(wall_pieces.lay(doc, mock.Mock(all=lambda kind: {"1": dict(wall, ring_gate=True), "2": wall})), 2)
+        self.assertEqual([row.get("by") for row in rows.values()], [{"ring_gate": wall_pieces.COURSE_GATE_BY}, None])
 
     def test_only_the_shell_moves_a_window_along_its_side(self):
         def moved(row):
@@ -88,6 +114,18 @@ class Carried(unittest.TestCase):
         self.assertEqual(got["drawer"], way_records.GEM_DRAWER + "space:g")
         self.assertTrue(gem_drawn(row, got), "only drawer and by.drawer changed")
         self.assertEqual(doc["sides"]["rows"]["1:east|3:west"], other, "a model's way stays its model's")
+
+    def test_a_gem_models_own_leaf_takes_over_only_the_way_it_stands_on(self):
+        faces = {"a": {"room": "1", "dir": "east", "frame": "world"}, "b": {"room": "2", "dir": "west", "frame": "space:g"}}
+        row = {"drawer": "way_object", "by": {"drawer": "WayObject"}, "kind": "door", "faces": faces}
+        other = {"drawer": "way_object", "kind": "door", "faces": {
+            "a": {"room": "1", "dir": "north", "frame": "world"}, "b": {"room": "3", "dir": "south", "frame": "space:g"}}}
+        doc = {"sides": {"schema": 1, "rows": {"1:east|2:west": json.loads(json.dumps(row)), "1:north|3:south": json.loads(json.dumps(other))}}}
+        gem = {"space": "space:g", "laid": True, "drawn": True, "leaves": [{"room": "1", "direction": "east"}]}
+        self.assertEqual(way_records.ring_gates(doc, [dict(gem, drawn=False)]), 0, "an undrawn gem draws no door")
+        self.assertEqual(way_records.ring_gates(doc, [gem]), 1)
+        self.assertTrue(gem_drawn(row, doc["sides"]["rows"]["1:east|2:west"]))
+        self.assertEqual(doc["sides"]["rows"]["1:north|3:south"], other, "the room's other way keeps its door")
 
     def test_set_walls_writes_only_the_face_walls_and_the_seat(self):
         # FIX.907 (Fable, 2026-12-04): the side stage owns face.wall; set_walls() is its one writer into the rows

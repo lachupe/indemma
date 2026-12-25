@@ -78,10 +78,9 @@ func server_of(id: String) -> String:
 static func package_id(key: String) -> Variant:
 	return int(key) if key.is_valid_int() else key
 
-## The door on a way out of a room as the map has it and the character can know it: {name, locked}, or {} for none.
 func door_at(id: String, direction: String) -> Dictionary:
 	var map: MapCatalogue = ports.map.catalogue()
-	if map == null or not map.rooms.has(id):
+	if map == null or not map.room_table.has(id):
 		return {}
 	var entry: Dictionary = map.exits_of(id).get(direction, {})
 	if not ExitRule.map_door(entry) or map.known_targets(id, direction).is_empty():
@@ -95,8 +94,6 @@ static func word_of(door: Dictionary) -> String:
 
 # -- Arriving: what MUME says of the room --
 
-## The body stands in room `id`: DoorState is told the room as MUME's Room.Info does (every way out, a door shut unless
-## it was opened), and the doors that are locked as MMapper.Room.Door does.
 func arrive(id: String) -> void:
 	var state: DoorStateScript = doors()
 	var map: MapCatalogue = ports.map.catalogue()
@@ -120,7 +117,7 @@ func arrive(id: String) -> void:
 			if TypedRead.flag(door, "locked") and "closed" in flags:
 				locked.append({"dir": LETTERS[direction], "name": word_of(door), "state": "locked"})
 		exits[LETTERS[direction]] = exit
-	state.on_package(Protocol.ROOM_INFO, {"id": package_id(server), "name": str(map.rooms[id].get("name", "")), "exits": exits})
+	state.on_package(Protocol.ROOM_INFO, {"id": package_id(server), "name": map.room_table.name_of(id), "exits": exits})
 	state.on_package(Protocol.MMAPPER_ROOM_DOOR, {"room": package_id(server), "doors": locked})
 
 # -- The commands --
@@ -188,13 +185,12 @@ func find_by_name(id: String, word: String) -> String:
 static func names_door(door: Dictionary, word: String) -> bool:
 	return word == "exit" or word == word_of(door)
 
-## The door is opened or shut: remembered for both sides of the wall, and DoorState told as MUME's Room.UpdateExits tells it.
 func set_open(id: String, direction: String, value: bool) -> void:
 	var map: MapCatalogue = ports.map.catalogue()
 	remember(server_of(id), direction, value)
 	for target: String in map.known_targets(id, direction):
 		var back: Dictionary = map.exits_of(target).get(OPPOSITE[direction], {})
-		if ExitRule.map_door(back) and id in back.get("outgoing", []):
+		if ExitRule.map_door(back) and id in map.known_outgoing(target, OPPOSITE[direction]):
 			remember(server_of(target), OPPOSITE[direction], value)
 	var door: Dictionary = door_at(id, direction)
 	var flags: Array = ["door"] if value else ["door", "closed"]

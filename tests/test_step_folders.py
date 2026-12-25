@@ -939,6 +939,51 @@ class Runner(StepProject, unittest.TestCase):
             self.assertIn(stray_work, self.log("b"))
 
 
+class FailureReport(StepProject, unittest.TestCase):
+    def failed_log(self, script):
+        self.assertNotEqual(step_folders.run("a", self.work, self.command("a", script)), 0)
+        return os.path.join(self.work, "a", step_folders.LOG)
+
+    def test_every_fail_line_and_their_number_show_when_more_lines_follow_than_the_tail_holds(self):
+        script = "echo 'FAIL: first check'; for i in $(seq 1 60); do echo filler $i; done; echo 'FAIL: second check'; for i in $(seq 1 40); do echo more $i; done; exit 1"
+        shown = step_folders.failure_report(self.failed_log(script))
+        self.assertIn("2 checks failed", shown[0])
+        self.assertEqual(shown[1:], ["FAIL: first check", "FAIL: second check"])
+
+    def test_one_failed_check_is_counted_in_the_singular(self):
+        shown = step_folders.failure_report(self.failed_log("echo 'FAIL: only'; exit 1"))
+        self.assertIn("1 check failed", shown[0])
+
+    def test_a_step_that_dies_without_a_fail_line_shows_the_end_of_its_log(self):
+        shown = step_folders.failure_report(self.failed_log("for i in $(seq 1 60); do echo line $i; done; exit 3"))
+        self.assertIn("the end of its log", shown[0])
+        self.assertEqual(len(shown) - 1, step_folders.LOG_TAIL)
+        self.assertEqual(shown[-1], "line 60")
+
+    def test_fail_lines_and_then_a_crash_show_the_fail_lines_and_the_traceback(self):
+        script = "echo 'FAIL: bad check'; for i in $(seq 1 40); do echo filler $i; done; python3 -c 'raise ValueError(\"boom\")'; exit 1"
+        shown = step_folders.failure_report(self.failed_log(script))
+        self.assertIn("1 check failed", shown[0])
+        self.assertEqual(shown[1], "FAIL: bad check")
+        self.assertIn("also crashed", shown[2])
+        self.assertTrue(any(line.startswith("Traceback") for line in shown))
+        self.assertEqual(shown[-1], "ValueError: boom")
+
+    def test_fail_lines_without_a_crash_do_not_add_the_end_of_the_log(self):
+        shown = step_folders.failure_report(self.failed_log("echo 'FAIL: x'; for i in $(seq 1 40); do echo filler $i; done; exit 1"))
+        self.assertEqual(len(shown), 2)
+
+    def test_the_subcommand_prints_the_same_lines(self):
+        log = self.failed_log("echo 'FAIL: x'; exit 1")
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            self.assertEqual(step_folders.main(["failure", log]), 0)
+        self.assertEqual(said.getvalue().splitlines()[1:], ["FAIL: x"])
+
+    def test_a_missing_log_is_said_not_raised(self):
+        self.assertIn("no log", step_folders.failure_report(os.path.join(self.tmp, "none.log"))[0])
+
+
 class TryAll(StepProject, unittest.TestCase):
     def setUp(self):
         super().setUp()
@@ -1285,6 +1330,8 @@ class FarTilesReach(unittest.TestCase):
     DRAW_A_TILE = frozenset({
         "bake/steps/bake_step.gd",
         HARNESS,
+        "src/shared/core/compressed_file.gd",
+        "src/shared/core/fan_out.gd",
         "src/shared/core/grid.gd",
         "src/shared/map/bake_folder.gd",
         "src/shared/map/baked_file.gd",

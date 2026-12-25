@@ -7,7 +7,7 @@ import os
 
 from bake.inputs.rect_points import drawn_at, drawn_cell
 from bake.inputs.way_in import way_in_of
-from bake.land import house_solve, land_lay, landform_field, settle_rows, solve_regions, water_falls
+from bake.land import house_solve, land_lay, landform_field, settle_rows, solve_regions, water_falls, water_rules
 from bake.land.area_solve import drops_across
 from bake.land.held import Asked, Held, LeftOut
 from bake.land.knowledge import load_layer
@@ -22,7 +22,7 @@ from bake.sockets import gem_nodes
 
 PANDORA_AREAS = os.path.join(PROJECT, "data", "world", "pandora_areas.json")
 AROUND = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
-ROOM_FIELDS = ("x", "y", "z", "rect", "terrain", "natural", "name", "desc", "area", "exits")
+ROOM_FIELDS = ("x", "y", "z", "rect", "terrain", "natural", "dry_ground", "name", "desc", "area", "exits")
 STATEMENT_FIELDS = ("id", "kind", "rooms", "union", "anchor", "by_at_most")
 SPACE_FIELDS = ("front", "stands_front", "ground_room")
 
@@ -203,10 +203,10 @@ def _facts(readings, layer, members):
 
 def _places(rooms, ids, absent, layer, prior_of):
     """(the cells round the water rooms of `ids` where a room stands, the prior of every place the solve asks for): each room's own
-    middle, the empty cells round its water rooms (water_rules.water_banks()), and in a touched area each room's cell with the square a
+    middle, the empty cells round its water rooms and dry beds (water_rules.water_banks()), and in a touched area each room's cell with the square a
     `range` prior looks over (area_solve._priors())."""
     everywhere = occupied_cells(rooms, absent)
-    beside = {(x + dx, y + dy) for i in ids if rooms[i]["terrain"] in WATERY for x, y in (drawn_at(rooms[i]),) for dx, dy in AROUND}
+    beside = {(x + dx, y + dy) for i in ids if rooms[i]["terrain"] in WATERY or water_rules.dry_bed(rooms[i]) for x, y in (drawn_at(rooms[i]),) for dx, dy in AROUND}
     asked = {drawn_cell(rooms[i]) for i in ids} | (beside - everywhere)
     for area in layer["surface"]:
         settings, ring = area["settings"], _ring(area)
@@ -257,7 +257,7 @@ def _land(land, members, story):
     hills = [hill for hill in land.hills if not beside.isdisjoint([*hill["members"], *hill["summits"], *hill["ridge"]])]
     canyons = [body for body in land.canyons if not members.isdisjoint([*body["members"], *body["floors"]])]
     return landform_field.Land(hills, Held("landform rows", land.rows, beside), canyons, crests=LeftOut("crests"), saddles=LeftOut("saddles"),
-                               perches=LeftOut("perches"))
+                               perches=LeftOut("perches"), dry=LeftOut("dry rooms"))
 
 
 def completed(payload, beside):

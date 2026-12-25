@@ -45,7 +45,7 @@ def census(map_path, overlays_dir, world_dir):
     with open(os.path.join(world_dir, "heights.json"), encoding="utf-8") as handle:
         heights = json.load(handle)
     table = world_io.parse_edges(folder.read_bytes(world_io.EDGES))
-    world = pw.load_world(map_path, drawn_floors(heights["rooms"], fixed=heights.get("fixed")), overlays_dir, table.get("world"), landform_field.hill_of(world_dir))
+    world = pw.load_world(map_path, drawn_floors(heights["rooms"], fixed=heights.get("fixed")), overlays_dir, table.get("world"), *landform_field.hill_and_dry(world_dir))
     world["off"] = off_land(heights["rooms"])
     ground, pieces, out = support.of_folder(folder), drawn(folder), {}
     for e in table["edges"]:

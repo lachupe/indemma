@@ -81,6 +81,7 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 	catalogue.house_floors = overlay.house_models(catalogue)
 	catalogue.rock_floors = RoomLook.rock_floors(overlay)
 	catalogue.laid_floors = RoomLook.laid_floors(overlay)
+	catalogue.dry_rooms = RoomLook.dry_rooms(overlay)
 	var surface: WorldSurfaceScript = opts.surface
 	if surface == null:
 		at = _begin("land")
@@ -133,24 +134,10 @@ static func _keep_parsed(path: String, catalogue: MapCatalogue) -> void:
 	var stamp: String = _stamp(path)
 	if stamp.is_empty():
 		return
-	for room: Dictionary in catalogue.rooms.values():
-		_read_only(room)
-	catalogue.rooms.make_read_only()
-	catalogue.cells.make_read_only()
-	catalogue.server_ids.make_read_only()
+	catalogue.room_table.seal()
 	_parsed_lock.lock()
 	_parsed[path] = {"stamp": stamp, "catalogue": catalogue}
 	_parsed_lock.unlock()
-
-static func _read_only(value: Variant) -> void:
-	if value is Dictionary:
-		for inner: Variant in (value as Dictionary).values():
-			_read_only(inner)
-		(value as Dictionary).make_read_only()
-	elif value is Array:
-		for inner: Variant in value as Array:
-			_read_only(inner)
-		(value as Array).make_read_only()
 
 static func relayout(catalogue: MapCatalogue, overlay: MapOverlay, opts: Options = null) -> LayoutResult:
 	if opts == null:
@@ -165,6 +152,7 @@ static func relayout(catalogue: MapCatalogue, overlay: MapOverlay, opts: Options
 	catalogue.house_floors = overlay.house_models(catalogue)
 	catalogue.rock_floors = RoomLook.rock_floors(overlay)
 	catalogue.laid_floors = RoomLook.laid_floors(overlay)
+	catalogue.dry_rooms = RoomLook.dry_rooms(overlay)
 	result.layout = MapLayout.new(catalogue)
 	GroundChoice.of(result.layout)
 	result.surface = opts.surface
@@ -221,7 +209,7 @@ static func fingerprint_lines(result: LayoutResult, rename: Callable = Callable(
 		var parent: Variant = record.get("parent", "")
 		lines.append("s|%s|%s|%s|%s" % [rename.call(str(id)) if named else id, rename.call(str(parent)) if named else parent,
 			record.get("display", ""), transform_text(layout.frame_transform(id))])
-	var rooms: Array = result.catalogue.rooms.keys()
+	var rooms: Array = result.catalogue.room_table.ids()
 	rooms.sort()
 	for room: Variant in rooms:
 		var id: String = str(room)

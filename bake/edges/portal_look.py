@@ -26,6 +26,7 @@ DOWN_INTO = r"\b(?:crawl|crawls|crawling|climb|climbs|climbing|squeeze|squeezes|
 PIECE_CUT = "cut"
 PIECE_INSET = "inset"
 PIECE_COURSE = "course"
+PIECE_SIDE = "side"
 COURSE_GATE_LEAVES = ("field_gate", "palisade_gate")
 MOUTH_KINDS = ("cave", "mine")
 IN_PIECE_PROPS = ("cairn_chamber", "hut", "roofless_watchtower", "timber_outlook")
@@ -131,8 +132,8 @@ def piece_of(facts):
         return PIECE_CUT
     if underground:
         return PIECE_INSET
-    if way_icon == "waymark":
-        return "waymark"
+    if way_icon in ("waymark", "path"):
+        return way_icon
     if str(facts.get("entrance_model", "")) == FORT_GATE:
         return "gate"
     return "hut"
@@ -203,6 +204,8 @@ def portal_of(facts):
             "slab": str(facts.get("hand_look", "")) == "stone", "entrance_model": entrance_model_of(facts),
             "mine": mine_of(str(facts.get("mine_words", "")))}
     look["piece"] = piece_of(dict(facts, entrance_model=look["entrance_model"]))
+    if look["piece"] == "none":
+        look["entrance_model"] = ""
     side_cut = look["piece"] == PIECE_CUT and not facts.get("front_way", False) and bool(facts.get("outside_open", False))
     look["mouth"] = mouth_of(dict(facts, ramp=look["ramp"], side_cut=side_cut, inset=look["piece"] == PIECE_INSET))
     if look["mouth"] in MOUTH_SEATED and look["entrance_model"] == "cave_door" and not facts.get("hand_icon", False):

@@ -94,7 +94,7 @@ static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[Str
 		if not entry is Dictionary or not (entry as Dictionary).get("particles") is Dictionary:
 			continue
 		var key: String = str(id)
-		if not map.rooms.has(key):
+		if not map.room_table.has(key):
 			continue
 		var kind: String = str(((entry as Dictionary)["particles"] as Dictionary).get("kind", ""))
 		var family: String = str(((entry as Dictionary)["particles"] as Dictionary).get("family", ""))
@@ -152,7 +152,7 @@ func rebuild() -> void:
 	_desired_seen = window.desired
 	_rooms = rooms_of(window.desired)
 	skipped.clear()
-	var here: Vector3 = window.center(window.current) if window.catalogue.rooms.has(window.current) else Vector3.ZERO
+	var here: Vector3 = window.center(window.current) if window.catalogue.room_table.has(window.current) else Vector3.ZERO
 	var near: Array[String] = []
 	for id: String in _rooms:
 		if not policy.mapped(id):

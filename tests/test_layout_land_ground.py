@@ -26,7 +26,7 @@ HIGH = 3.0
 
 def plain(rooms):
     catalogue, overlay, layout = made(rooms, frame="")
-    for name in ("house_floors", "rock_floors", "open_skies", "laid_floors"):
+    for name in ("house_floors", "rock_floors", "open_skies", "laid_floors", "dry_rooms"):
         catalogue.props[name] = {}
     catalogue.props["place_floors"] = None
     layout.props["_catalogue_ref"] = catalogue

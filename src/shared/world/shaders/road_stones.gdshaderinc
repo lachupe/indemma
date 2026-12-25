@@ -1,6 +1,6 @@
 // Stones with depth (FEAT.248 roads step 2): the one height field every made way's and street's stones are drawn from, on the land
 // (road_surface.gdshaderinc: the bake's paved, broken, cobbled, gravel and stony ways) and on the rooms' own floors
-// (terrain_body.gdshaderinc: a town's paved, cobbled and broken streets, tiles and marble). Two systems drew them before: the land
+// (the floor shader: a town's paved, cobbled and broken streets, tiles and marble). Two systems drew them before: the land
 // a height field, the floors a flat pattern at a third of its contrast, which the user called "carpet, like a drawing on the floor".
 //
 //   the lays      flags and setts in courses (each course its own height and stones' length, the courses bending a little), long setts,
@@ -38,7 +38,7 @@ const int ROAD_STONES_FIELD = 7;
 const int ROAD_STONES_STREET_FLAGS = 8;
 const float STREET_FLAG_RATIO = 0.58;
 
-// The stone of a town's street (sRGB): the one source both the rooms' street floors (terrain_body.gdshaderinc) and the land's way of
+// The stone of a town's street (sRGB): the one source both the rooms' street floors (the floor shader) and the land's way of
 // cut stone beside them (road_surface.gdshaderinc, COVER_ROAD_FLAGSTONES and COVER_ROAD_SETTS) lay, with the same stones at the same size,
 // so the floor and the land's street join as one (roads-3, the user 2026-11-18: "the same stone, colour and scale as the town floor").
 // The flags' and the setts' mean as the floors drew them over a town's ground before.

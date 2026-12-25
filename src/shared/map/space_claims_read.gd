@@ -29,7 +29,7 @@ static func house_model(layout: MapLayout, space: StringName) -> bool:
 	return record is Dictionary and bool(((record as Dictionary).get("entry", {}) as Dictionary).get("house_model", false))
 
 static func key_of(layout: MapLayout, id: String) -> String:
-	return RoomKey.memory(str(layout.rooms[id].get("server_id", "")) if layout.rooms.has(id) else "", id)
+	return RoomKey.memory(layout.room_table.server_of(id) if layout.room_table.has(id) else "", id)
 
 static func footprints(layout: MapLayout, frame: StringName) -> Dictionary:
 	return layout.claimed.cells.get(frame, {})
@@ -122,15 +122,15 @@ static func crossings_of(layout: MapLayout, frame: StringName) -> Array[Array]:
 	for room: String in record["claimed"]:
 		own[room] = true
 	for room: String in record["members"]:
-		for direction: String in layout.rooms[room]["exits"]:
-			for target: String in ExitRule.of_room(layout.rooms, room, direction):
+		for direction: String in layout.room_table.exits(room):
+			for target: String in layout.room_table.leads(room, direction):
 				if not own.has(target):
 					found.append([room, direction, target])
 		for source: String in layout.frames.incoming.get(room, []):
 			if own.has(source):
 				continue
-			for direction: String in layout.rooms[source]["exits"]:
-				if room in ExitRule.of_room(layout.rooms, source, direction):
+			for direction: String in layout.room_table.exits(source):
+				if room in layout.room_table.leads(source, direction):
 					found.append([source, direction, room])
 	found.sort_custom(func(a: Array, b: Array) -> bool:
 		var main_a: bool = a[0] == SpaceSchema.front_room(record) and a[2] == SpaceSchema.front_into(record)

@@ -1,6 +1,7 @@
 class_name ReliefHeight
 extends RefCounted
 
+const LATTICE: int = int(Grid.SIZE / ReliefMaths.RELIEF_STEP)
 
 static func relief_height(relief: PackedFloat32Array, local: Vector2) -> float:
 	if relief.size() < 11:
@@ -10,6 +11,8 @@ static func relief_height(relief: PackedFloat32Array, local: Vector2) -> float:
 static func lift_height(relief: PackedFloat32Array, local: Vector2) -> float:
 	if relief.size() < ReliefMaths.LIFT_AT + 9:
 		return 0.0
+	if ReliefMaths.built_floor(relief):
+		return ReliefMaths.built_lift(relief, ReliefMaths.LIFT_AT, local)
 	var lift: float = ReliefMaths.lift_lie(relief, local)
 	var ways: int = ReliefMaths.way_bits(relief)
 	if ways == 0 or relief[2] < 0.0:
@@ -78,3 +81,30 @@ static func drawn_height(relief: PackedFloat32Array, edge: PackedFloat32Array, a
 		return a + fx * (b - a) + fz * (c - b)
 	var d: float = ground_height(relief, edge, Vector2(x0, z0 + step))
 	return a + fz * (d - a) + fx * (c - d)
+
+static func level(relief: PackedFloat32Array, edge: PackedFloat32Array) -> bool:
+	if not edge.is_empty():
+		return false
+	for k: int in range(ReliefMaths.LIFT_AT, mini(ReliefMaths.LIFT_AT + 9, relief.size())):
+		if relief[k] != 0.0:
+			return false
+	for k: int in range(ReliefMaths.LIFT_AT + 10, relief.size() - 5, 6):
+		if relief[k + 3] != 0.0 or relief[k + 4] != 0.0 or relief[k + 5] != 0.0:
+			return false
+	return true
+
+static func drawn_lattice(relief: PackedFloat32Array, edge: PackedFloat32Array) -> PackedFloat32Array:
+	var points := PackedFloat32Array()
+	for row: int in range(LATTICE + 1):
+		for column: int in range(LATTICE + 1):
+			points.append(ground_height(relief, edge, Vector2(column, row) * ReliefMaths.RELIEF_STEP - Vector2.ONE * Grid.SIZE * 0.5))
+	return points
+
+static func lowest_drawn(lattice: PackedFloat32Array, share: Rect2) -> float:
+	var from := Vector2i((share.position * LATTICE + Vector2.ONE * 0.001).floor()).clampi(0, LATTICE)
+	var to := Vector2i((share.end * LATTICE - Vector2.ONE * 0.001).ceil()).clampi(0, LATTICE)
+	var least: float = INF
+	for row: int in range(from.y, to.y + 1):
+		for column: int in range(from.x, to.x + 1):
+			least = minf(least, lattice[row * (LATTICE + 1) + column])
+	return least

@@ -212,6 +212,20 @@ class MadeUp:
         return uncut(self.rooms, self.begun, self.heights, self.prior_of, *self.rest)
 
 
+class DryBed(unittest.TestCase):
+    """A river's dry bed at the map's edge (FIX.1347): the window holds that it is one and the land beside it, so its bed is let down as in the whole map."""
+
+    BED = at(3, 0)
+
+    def test_a_dry_bed_is_let_down_in_the_window_as_in_the_whole_map(self):
+        made = MadeUp(lambda rooms: rooms[self.BED].update(dry_ground="bed"))
+        problem, beside = made.cut()
+        payload = solve_prepare.completed(window_solve.solve(problem), beside)
+        self.assertEqual(comparable(payload), comparable(with_the_map_beside(window_solve.solve(made.whole()), beside)))
+        plain, _beside = MadeUp().cut()
+        self.assertLess(payload["height"][self.BED], window_solve.solve(plain)["height"][self.BED])
+
+
 class CutFromTheWhole(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

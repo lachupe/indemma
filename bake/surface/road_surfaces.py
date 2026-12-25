@@ -16,7 +16,7 @@ and condition (ROAD_CONDITIONS), by the first rule that says one:
      `flagstones`, cobbles `setts`, broken paving `broken`), so the land's way and the room's floor are one stone (roads-3, the user
      2026-11-18: "two types of paved road, one layered above the other").
   3. "street": a city street of earth, sand or gravel (its recorded street) as that.
-  3b. "floor": a country way whose own materials reading STATES a stone floor (readings_materials.json `floor` with `how.floor`
+  3b. "floor": a country way whose own materials reading STATES a stone floor (the room's materials, bake/inputs/room_materials.py: `floor` with `how.floor`
      "stated": "The ground in front of the entrance is covered with huge tiles", 11446 the Outer Castlegate) is that stone (FLOOR_STONE),
      its builders' look over it, a ruined or worn state its condition; before rule 4, so a room the words pave never borrows a
      neighbour's earth (it did once taken out of its instance, whose floor had drawn the tiles).
@@ -25,8 +25,12 @@ and condition (ROAD_CONDITIONS), by the first rule that says one:
   6. "terrain": TERRAIN_DEFAULT (the looks the land drew before: an earth road, the hills' gravel).
 The condition, where nothing says it: the nearest along the road, the area's sure vote, else `kept` on a street and `worn` elsewhere.
 
+The road that runs into a town drawn beside its rooms (world.json `surface.paint.site_roads`, `town`: bake/paint/site_roads.py) is the most used
+there: used_most() wears its earth to deep ruts, whatever rule named it, from the room at the gate to the town's own cell.
+
 cells(): each road room's cell, then the cells round them with none (the corridors between the rooms' plates that a way crosses) take the
-nearest road cell's, over SPREAD rings; cover_stage writes them into the region texel (cover_codecs.pack_region()).
+nearest road cell's, over SPREAD rings; way_cells() wears the towns' roads after that, in their own cells alone, so no land beside them takes
+another way for it; cover_stage writes them into the region texel (cover_codecs.pack_region()).
 """
 from __future__ import annotations
 
@@ -35,12 +39,12 @@ import json
 import os
 import re
 
+from bake.inputs import room_materials
 from bake.shared import cover_codecs as cc
-from bake.shared import found_layer, keyed_table
+from bake.shared import found_layer
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WORDS = os.path.join(PROJECT, "data", "vocab", "road_words.json")
-MATERIALS = os.path.join(PROJECT, "data", "overlays", "readings_materials.json")
 STORED = os.path.join(PROJECT, "data", "world", "readings")
 FOUND = found_layer.PATH
 
@@ -282,6 +286,24 @@ def floor_condition(surface, condition, state):
     return floor if order.index(floor) > order.index(condition) else condition
 
 
+TRODDEN = ("dirt", "grassy")
+
+
+def used_most(roads, site_roads):
+    """`roads` (decide()'s, changed in place) with the road into each town worn as the most used: earth is `rutted`, and no such road is `kept` or
+    `overgrown`; stone, gravel and a ruined road stay what they are. Returns {town's cell (x, y): its road}, of two roads into one the more ruts."""
+    towns = {}
+    for site in site_roads:
+        rid = site["room"]
+        if not site["town"] or rid not in roads:
+            continue
+        surface, condition, basis = roads[rid]
+        roads[rid] = ("rutted" if surface in TRODDEN else surface, "worn" if condition in ("kept", "overgrown") else condition, basis)
+        cell = tuple(site["cell"])
+        towns[cell] = max(towns.get(cell, roads[rid]), roads[rid], key=lambda road: cc.ROAD_ROWS[road[0]][7])
+    return towns
+
+
 def cells(placed, roads, shape, spread=SPREAD):
     """{(column, row): (surface number, condition number)}: each road room's cell (`placed` [(id, cell, priority)], the smaller priority
     wins), then the cells with none round them, ring by ring over `spread` rings, the nearest road cell's (a side neighbour before a corner
@@ -311,15 +333,14 @@ def cells(placed, roads, shape, spread=SPREAD):
     return out
 
 
-def load_materials(path=MATERIALS):
-    """{reading key: its materials' state, culture, floor and how.floor} of the readings' materials layer. A missing layer is refused, never read as no materials: the desolation record
-    and the roads keep what they make by their inputs, and a record made without the layer is not the record."""
-    try:
-        rooms = keyed_table.load(path)["rooms"]
-    except FileNotFoundError as error:
-        raise FileNotFoundError("the readings' materials layer is missing: %s" % path) from error
-    taken = keyed_table.columns(rooms, ("materials", "state"), ("materials", "culture"), ("materials", "floor"), ("materials", "how", "floor"))
-    return {key: row["materials"] for key, row in taken.items()}
+def way_cells(placed, roads, site_roads, box, shape):
+    """cells() of the rooms' ways as decided, then the most used roads (used_most(), which changes `roads`) in the cells of their own rooms and of
+    their towns: what a neighbour takes never turns on the wear."""
+    out = cells(placed, roads, shape)
+    towns = used_most(roads, site_roads)
+    placed = placed + [(cell, (cell[0] - box["west"], box["north"] - cell[1]), 0) for cell in towns]
+    out.update(cells(placed, {**roads, **towns}, shape, spread=0))
+    return out
 
 
 def load_stored(path=STORED):
@@ -328,13 +349,13 @@ def load_stored(path=STORED):
     return rr.stored_readings([path]) if os.path.isdir(path) else {}
 
 
-def run(mm, keys, heights, readings, area_of, say=None, words_path=WORDS, materials_path=MATERIALS, stored_path=STORED, found_path=None, desolation=None):
+def run(mm, keys, heights, readings, area_of, say=None, words_path=WORDS, materials_paths=None, stored_path=STORED, found_path=None, desolation=None):
     """Every road room's (surface, condition, basis) of the map `mm` (room_reading.load()), `keys` {id: reading key}, `heights` heights.json's
     rooms, `readings` the lc-3 entries, `area_of(id)` its area. Returns ({id: (surface, condition, basis)}, census)."""
     from bake.inputs import room_reading as rr
     words = load_words(words_path)
     builders = load_builders(words_path)
-    materials = load_materials(materials_path)
+    materials = room_materials.resolve(materials_paths)
     streets = recorded_streets(found_path or FOUND)
     stored = load_stored(stored_path)
     census = {}

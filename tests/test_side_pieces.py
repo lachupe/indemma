@@ -7,6 +7,7 @@ import math
 import random
 import statistics
 import unittest
+from itertools import pairwise
 from unittest import mock
 
 import numpy as np
@@ -22,7 +23,6 @@ from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import side_water as sw
 from bake.side_pieces import side_small as sm
 from bake.side_pieces import side_kits as sk
-from bake.side_pieces import side_stones as ss
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 
 
@@ -253,8 +253,7 @@ class FillerInsideItsGap(unittest.TestCase):
 
 
 class OneSeat(unittest.TestCase):
-    """FIX.792: nothing laid hangs: a kit piece over the support under its own length is drawn down to it (side_kits.seat()); an upper stone whose
-    base a later pass dropped goes with it (side_stones.unrested())."""
+    """FIX.792: nothing laid hangs: a kit piece over the support under its own length is drawn down to it (side_kits.seat())."""
 
     def geo(self):
         return sp.Geo("k", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -2.0, 2.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 1.0}, 0.0, 16.0, True)
@@ -266,15 +265,6 @@ class OneSeat(unittest.TestCase):
         sk.seat({"k": [p]}, slope)
         self.assertAlmostEqual(p.z, 1.0)
         self.assertAlmostEqual(p.h, 4.0, msg="as much taller: its top stays")
-
-    def test_an_upper_stone_whose_base_fell_goes_with_it(self):
-        g = self.geo()
-        base = sp.make(g, random.Random(1), "dry_stone_wall" if "dry_stone_wall" in sp.SPEC else "wall", "core", 4.0, 1.0, 0.0)
-        base.z, base.h = 0.0, 0.6
-        upper = sp.make(g, random.Random(2), "dry_stone_wall" if "dry_stone_wall" in sp.SPEC else "wall", "core", 4.0, 1.0, 0.0)
-        upper.mesh, upper.z, upper.h, upper.lift = "block", 0.58, 0.3, 0.58
-        self.assertEqual(ss.unrested([base, upper])[1], 0)
-        self.assertEqual(ss.unrested([upper]), ([], 1))
 
 
 class Closed(unittest.TestCase):
@@ -601,7 +591,7 @@ class Exits(unittest.TestCase):
             along, width, kind, mesh, _look = header(result)["entrances"][key]
             self.assertEqual(mesh, "", way)         # a land frame: no kit piece in the way (S3.3 C)
             self.assertEqual(width, doc["sides"][key]["entrance"]["width"], way)
-            posts = sorted(p.y for p in result["pieces"][key] if p.role == "frame" and p.mesh in ("post", "block"))     # a low stone wall's posts are stones
+            posts = sorted(p.y for p in result["pieces"][key] if p.role == "frame" and p.mesh in ("post", "rock"))     # a low stone wall's posts are stones
             self.assertAlmostEqual((posts[0] + posts[-1]) / 2.0, along, places=2, msg=way)        # an east side: along runs north (+y), the world's y
         with mock.patch.object(sb, "model_sides", return_value={"a:east"}):
             world, doc, result = self.setup("arch")
@@ -801,13 +791,13 @@ class UserRemarks(unittest.TestCase):
         self.assertNotIn("join", {p.role for p in sp.lay_side(g, random.Random(2), rec, plain_joins=True)})
 
     def test_built_lines_run_straight_natural_ones_wander(self):
-        for kind in [k for k in sp.STRAIGHT_KINDS if sp.SPEC[k][0] in ("fence", "wall", "post", "block") and k != "palisade"]:
+        for kind in [k for k in sp.STRAIGHT_KINDS if sp.SPEC[k][0] in ("fence", "wall", "post", "field_wall", "wall_broken", "ruin_run", "ruin_breach") and k != "palisade"]:
             g = side_geo()
-            ps = [p for p in sp.lay_course(g, random.Random(4), kind, 0.0, 64.0) if p.mesh in ("fence", "wall", "post", "block") and p.role not in ("cover", "small")]
+            ps = [p for p in sp.lay_course(g, random.Random(4), kind, 0.0, 64.0) if p.mesh in ("fence", "wall", "post", "field_wall", "wall_broken", "ruin_run", "ruin_breach") and p.role not in ("cover", "small")]
             self.assertTrue(ps, kind)
             for p in ps:
                 self.assertLessEqual(abs(g.uv(p.x, p.y)[1]), 0.1, kind)             # one line, no wander (a stone's face a hair off it)
-                self.assertGreater(math.cos(p.yaw - g.dir), 0.98 if p.mesh == "block" else 0.999999, kind)       # no zigzag of turned posts
+                self.assertGreater(abs(math.cos(p.yaw - g.dir)), 0.999999, kind)       # no zigzag of turned posts
         g = side_geo()
         vs = [g.uv(p.x, p.y)[1] for p in sp.lay_course(g, random.Random(4), "bramble", 0.0, 64.0)]
         self.assertGreater(max(vs) - min(vs), 1.0)
@@ -1083,6 +1073,25 @@ class SecondLook(unittest.TestCase):
         for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
             self.assertEqual(result["failures"][rule], [], rule)
 
+    def test_a_way_a_hand_line_names_beside_a_city_is_no_interface_side(self):
+        from bake.side_pieces import side_city
+        rooms = {"c": room(0, 0, "CITY"), "o": room(0, 1), "n": room(0, 2)}
+        way = opening("o", "north", "n", "south")
+        world = pw.make_world(rooms)
+        world["plates"] = {}
+        self.assertEqual(side_city.interface_keys(world, [way]), {way["key"]})
+        for face in (("o", "north"), ("n", "south")):
+            world["hand_sides"] = {face: ("ruined_wall", "test-wall")}
+            self.assertEqual(side_city.interface_keys(world, [way]), set(), face)
+        composed = sc.compose(world, [way])
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.verify(sp.run(world, [way], doc, flat_ground()), world, [way], doc, flat_ground())
+        for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
+            self.assertEqual(result["failures"][rule], [], rule)
+        uc, w = sp.entrance_gap(result["geos"][way["key"]], composed["sides"][way["key"]])
+        walls = [p for p in result["pieces"][way["key"]] if p.kind == "ruined_wall"]
+        self.assertTrue([p for p in walls if p.u < uc - w / 2.0] and [p for p in walls if p.u > uc + w / 2.0], "the wall runs either side of the way")
+
     def test_a_citys_walls_gates_and_entrances_are_the_bakes_as_any_side(self):
         # the hunt of 2026-12-09: the game drew a city's own walls, gates and entrances itself from a port of boundary() (two deciders of one
         # side); every side of a city is composed and laid here, a town wall chain, a gate or door in its edge and a way out to a room the
@@ -1136,6 +1145,93 @@ class SecondLook(unittest.TestCase):
         edges = [dict(e, kit_a=None, closure_a={"kind": "hedge"}) if e["key"].endswith("|") else e for e in edges]
         composed = sc.compose(world, edges)
         self.assertEqual({composed["sides"]["c%d:north|" % x]["blocker"] for x in range(4)}, {"hedgerow"})
+
+    def test_a_balustrade_on_a_low_wall_towns_edge_is_the_kits_not_the_towns_course_nor_its_ring(self):
+        sky = {"roofed": False, "cause": "stone", "kit": "elven", "family": "worked", "built": True}
+        rooms = {"c%d" % x: room(x, 0, "CITY") for x in range(4)}
+        faces = {0: dict(sky, low=1.0, crest="rivendell_rail"), 1: dict(sky, low=1.0, crest="havens_rail"), 2: dict(sky, low=1.0, crest="earth"), 3: dict(sky, low=1.6)}
+        edges = [dict(closed("c%d" % x, "north"), kit_a=face, closure_a={"kind": "stone"}) for x, face in faces.items()]
+        edges += [closed("c%d" % x, "east", "c%d" % (x + 1), "west") for x in range(3)]
+        world = pw.make_world(rooms)
+        world.update(plates={}, town_edge=({r: "Town" for r in rooms}, {"Town": "low_wall"}),
+                     ring={"kind": {r: "low_wall" for r in rooms}, "town": {r: "Town" for r in rooms}, "frame": {}})
+        self.assertEqual(set(sc.town_courses(world, edges)), {"c2:north|", "c3:north|"})
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        result = sp.verify(sp.run(world, edges, doc, flat_ground()), world, edges, doc, flat_ground())
+        for x, kit in ((0, "rivendell"), (1, "grey_havens")):
+            key = "c%d:north|" % x
+            self.assertNotEqual(composed["sides"][key].get("by"), "town_edge")
+            self.assertEqual({p.mesh for p in result["pieces"][key]}, {"kit:house_parts/%s/balustrade-run" % kit})
+        for x in (2, 3):
+            self.assertEqual(composed["sides"]["c%d:north|" % x]["blocker"], "drystone_wall")
+        self.assertEqual([k for k, ps in result["pieces"].items() if k.startswith("ring:") and ps], [])
+        for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
+            self.assertEqual(result["failures"][rule], [], rule)
+
+    def low_town(self, face, across=None):
+        """(world, edges) of a street of four rooms in a town that states a low wall: `face` on each room's north side, `across` between them."""
+        rooms = {"c%d" % x: room(x, 0, "CITY") for x in range(4)}
+        edges = [dict(closed("c%d" % x, "north"), kit_a=face, closure_a={"kind": "stone"}) for x in range(4)]
+        edges += [dict(closed("c%d" % x, "east", "c%d" % (x + 1), "west"), **({"kit_a": across, "kit_b": across} if across else {})) for x in range(3)]
+        world = pw.make_world(rooms)
+        world.update(plates={}, town_edge=({r: "Town" for r in rooms}, {"Town": "low_wall"}),
+                     ring={"kind": {r: "low_wall" for r in rooms}, "town": {r: "Town" for r in rooms}, "frame": {}})
+        return world, edges
+
+    def low_laid(self, face, ground=None):
+        world, edges = self.low_town(face)
+        edges = sc.low_town_walls(world, edges)
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        ground = ground or flat_ground()
+        result = sp.verify(sp.run(world, edges, doc, ground), world, edges, doc, ground)
+        for rule in ("T0", "T1", "T3", "T7", "T8", "T9"):
+            self.assertEqual(result["failures"][rule], [], rule)
+        return composed, result
+
+    def test_an_elven_towns_low_edge_is_its_own_low_wall_any_other_peoples_the_course(self):
+        sky = {"roofed": False, "cause": "stone", "kit": "elven", "family": "worked", "built": True}
+        wall = "kit:" + sk.wall_kits.kit_file(sk.CRESTS[sk.ELVEN_LOW][0])
+        for culture in ("elven", "mannish"):
+            composed, result = self.low_laid(dict(sky, culture=culture))
+            for x in range(4):
+                key = "c%d:north|" % x
+                meshes = {p.mesh for p in result["pieces"][key]}
+                if culture == "elven":
+                    self.assertEqual(meshes, {wall}, key)
+                else:
+                    self.assertEqual(composed["sides"][key]["blocker"], "drystone_wall")
+                    self.assertNotIn(wall, meshes)
+            self.assertEqual([k for k, ps in result["pieces"].items() if k.startswith("ring:") and ps], [], "no ring beside the town's own wall")
+
+    def test_an_elven_low_wall_on_a_slope_stands_unbroken_and_seated(self):
+        ground = sloped(0.1)
+        _, result = self.low_laid({"roofed": False, "cause": "stone", "kit": "elven", "family": "worked", "built": True, "culture": "elven"}, ground)
+        for x in range(4):
+            key = "c%d:north|" % x
+            ps = sorted(result["pieces"][key], key=lambda p: p.u)
+            self.assertAlmostEqual(ps[0].u - ps[0].wr, 0.0, delta=0.05)
+            self.assertAlmostEqual(ps[-1].u + ps[-1].wr, result["geos"][key].L, delta=0.05)
+            for a, b in pairwise(ps):
+                self.assertAlmostEqual(a.u + a.wr, b.u - b.wr, delta=0.05)
+            for p in ps:
+                xs, ys = zip(*(result["geos"][key].xy(p.u + s * p.wr, 0.0) for s in (-1.0, 0.0, 1.0)), strict=True)
+                level = ground.at(np.array(xs), np.array(ys))
+                self.assertLessEqual(p.z, float(level.min()) + 0.05, "it hangs over the ground")
+
+    def test_only_the_town_edge_a_field_wall_would_close_takes_the_low_wall(self):
+        roof = {"roofed": True, "cause": "building", "kit": "", "family": "", "built": True, "culture": "elven"}
+        rail = dict(roof, roofed=False, kit="elven", low=1.0, crest="rivendell_rail")
+        for face, decided, wanted in ((roof, "field", sk.ELVEN_LOW), (roof, "kit", None), (rail, "field", "rivendell_rail")):
+            world, edges = self.low_town(face, face)
+            with mock.patch.object(sk, "decide", return_value=decided):
+                got = {e["key"]: e for e in sc.low_town_walls(world, edges)}
+            self.assertEqual({got["c%d:north|" % x]["kit_a"].get("crest") for x in range(4)}, {wanted}, (decided, wanted))
+            self.assertEqual({e["kit_b"].get("crest") for e in got.values() if e.get("kit_b")}, {face.get("crest")}, "a side between two rooms of the town")
+        world, edges = self.low_town(dict(roof, roofed=False, kit="elven"))
+        world["town_edge"] = (world["town_edge"][0], {"Town": "hedge"})
+        self.assertEqual(sc.low_town_walls(world, edges), edges)
 
     def test_a_towns_hedge_stands_mounds_only_where_its_land_has_no_dike(self):
         rooms = {"c%d" % x: room(x, 0) for x in range(4)}
@@ -1214,67 +1310,37 @@ class SecondLook(unittest.TestCase):
     def test_a_stone_wall_is_a_continuous_low_straight_wall(self):
         g = side_geo()
         for seed in range(6):
-            ps = sp.lay_course(g, random.Random(seed), "drystone_wall", 0.0, 64.0)
-            self.assertEqual({p.mesh for p in ps}, {"block"})                       # stones, never a boulder or a heap
+            ps = [p for p in sp.lay_course(g, random.Random(seed), "drystone_wall", 0.0, 64.0)]
+            self.assertTrue({p.mesh for p in ps} <= {"field_wall", "rubble"})
             self.assertEqual(gap_rule.widest(gap_rule.gaps([(p.u - p.ar, p.u + p.ar) for p in ps], 0.0, 64.0)), 0.0)
             for p in ps:
-                self.assertLessEqual(2 * p.wr, 1.0)                                # never a block
-                self.assertLessEqual(abs(g.uv(p.x, p.y)[1]), 0.1)                   # one line, a stone's face a hair off it
+                self.assertLessEqual(abs(g.uv(p.x, p.y)[1]), 0.1)
         for seed in range(6):
             ps = sp.lay_course(g, random.Random(seed), "ruined_wall", 0.0, 64.0)
             meshes = {p.mesh for p in ps}
-            self.assertEqual(meshes - {"block", "rubble", "ruin_run", "ruin_breach"}, set())          # a ruin's standing stretches are models (FEAT.318)
+            self.assertEqual(meshes - {"field_wall", "wall_broken", "stone", "rubble", "ruin_run", "ruin_breach"}, set())
             self.assertIn("rubble", meshes)
-            stubs = [p for p in ps if p.mesh == "block" and p.h < way_clear.WALL_H]
-            self.assertTrue(stubs or any(p.h >= way_clear.WALL_H for p in ps))                  # broken stretches are low stones among the standing ones
 
     def stacked(self, kind, seed, length=64.0):
         g = side_geo()
-        base = sp.lay_course(g, random.Random(seed), kind, 0.0, length)
-        return g, base, sp.stack_walls(g, base)
-
-    def test_fix396_a_dry_stone_run_is_courses_of_varied_staggered_stones(self):
-        for seed in range(4):
-            g, base, ps = self.stacked("drystone_wall", seed)
-            uppers = [p for p in ps if p.lift > 0]
-            self.assertGreater(len(uppers), len(base) // 2)
-            tops = {}
-            for p in ps:                                                            # the wall's height at each half unit along the line
-                for k in range(int((p.u - p.ar) * 2), int((p.u + p.ar) * 2) + 1):
-                    tops[k] = max(tops.get(k, 0.0), p.z + p.h)
-            for k in range(2, 120):
-                self.assertTrue(sp.WALL_TALL[0] - 0.02 <= tops[k] <= sp.WALL_TALL[1] + 0.02, (seed, k, tops[k]))          # within the dry-stone band (FIX.439), no gap through it
-            self.assertGreater(len({round(p.h, 2) for p in ps}), 12)                 # varied stones
-            self.assertGreater(len({round(2 * p.wr, 2) for p in ps}), 12)
-            self.assertGreater(len({round(p.yaw, 2) for p in ps}), 12)
-            courses = [[p for p in ps if lo <= p.z + 0.001 < hi] for lo, hi in ((-0.3, 0.3), (0.45, 0.75), (0.8, 1.25), (1.25, 2.0))]
-            courses = [c for c in courses if len(c) > 20]
-            self.assertGreaterEqual(len(courses), 3, seed)      # the base and two or three courses over it (FIX.439)
-            joints = lambda row: [p.u + p.ar for p in row if 1.0 < p.u < 63.0]
-            for lower, upper in zip(courses, courses[1:]):
-                for j in joints(upper):
-                    self.assertTrue(all(abs(j - b) > 0.03 for b in joints(lower)), (seed, round(j, 2)))   # staggered: no joint over a joint
-            for p in uppers:
-                self.assertTrue(any(abs(b.u - p.u) < b.ar + p.ar and b is not p and abs(b.z + b.h - 0.02 - p.z) < 1e-6 for b in ps), (seed, p.u))   # rests on a stone
+        return g, sp.lay_course(g, random.Random(seed), kind, 0.0, length)
 
     def test_fix396_a_ruined_run_has_gaps_and_fallen_stones(self):
         for seed in range(6):
-            g, base, ps = self.stacked("ruined_wall", seed, 96.0)
-            standing = [p for p in ps if p.mesh == "block" and p.lift > 0]
-            fallen = [p for p in ps if p.mesh == "block" and p.role == "small"]
+            g, ps = self.stacked("ruined_wall", seed, 96.0)
+            fallen = [p for p in ps if p.mesh == "stone" and p.role == "small"]
             self.assertTrue(fallen, seed)
             for p in fallen:
-                self.assertGreaterEqual(abs(g.uv(p.x, p.y)[1]), 0.4)                 # beside the run, on the ground
+                self.assertGreaterEqual(abs(g.uv(p.x, p.y)[1]), 0.4)
                 self.assertLess(p.h, 0.3)
-            gaps = gap_rule.gaps([(p.u - p.ar, p.u + p.ar) for p in base if p.mesh == "block" and p.h >= way_clear.WALL_H], 0.0, 96.0)
-            self.assertTrue(gaps, seed)                                              # the run is broken: stubs, heaps and missing stones
+            gaps = gap_rule.gaps([(p.u - p.ar, p.u + p.ar) for p in ps if p.mesh in ("field_wall", "wall_broken", "ruin_run", "ruin_breach") and p.h >= way_clear.WALL_H], 0.0, 96.0)
+            self.assertTrue(gaps, seed)
 
-    def test_fix396_the_stones_are_seeded_and_stable(self):
+    def test_fix396_the_wall_is_seeded_and_stable(self):
         for kind in sp.WALL_BOX_KINDS:
-            a = [(p.mesh, round(p.x, 4), round(p.y, 4), round(p.z, 4), round(p.h, 4), round(p.yaw, 4), p.tint) for p in self.stacked(kind, 3)[2]]
-            b = [(p.mesh, round(p.x, 4), round(p.y, 4), round(p.z, 4), round(p.h, 4), round(p.yaw, 4), p.tint) for p in self.stacked(kind, 3)[2]]
-            self.assertEqual(a, b)
-            self.assertNotEqual(a, [(p.mesh, round(p.x, 4), round(p.y, 4), round(p.z, 4), round(p.h, 4), round(p.yaw, 4), p.tint) for p in self.stacked(kind, 4)[2]])
+            row = lambda seed, kind=kind: [(p.mesh, round(p.x, 4), round(p.y, 4), round(p.z, 4), round(p.h, 4), round(p.yaw, 4), p.tint) for p in self.stacked(kind, seed)[1]]
+            self.assertEqual(row(3), row(3))
+            self.assertNotEqual(row(3), row(4))
 
     def test_mapedit505_no_green_growth_is_a_stand_in_mound(self):
         # Circle of Trees 5323: steep_hillside drew its green growth as the stand-in mound, pale lime blobs (the client has no model for
@@ -1377,7 +1443,7 @@ class CoarseBodies(unittest.TestCase):
             for key in norths:
                 self.assertLess(result["open_gaps"][key], gap_rule.GAP_MOST, (body, key))
                 g = result["geos"][key]
-                self.assertTrue(any(p.u > 0.65 * g.L and p.h + p.cap >= gap_rule.CLOSE_H for p in result["pieces"][key]), (body, key))   # on the flat part
+                self.assertTrue(any(p.u > 0.65 * g.L and p.h >= gap_rule.CLOSE_H for p in result["pieces"][key]), (body, key))   # on the flat part
 
     def test_fix496_no_closed_side_is_closed_by_knee_high_pieces_alone(self):
         """FIX.496: a closed side is closed by what stands at least gap_rule.CLOSE_H tall (a wall's stone with its courses), or by the land; a
@@ -1479,7 +1545,6 @@ class CoarseBodies(unittest.TestCase):
         self.assertEqual(len(keys), 6)
         meshes = {p.mesh for k in keys for p in result["pieces"][k]}
         self.assertIn("rubble", meshes)
-        self.assertIn("block", meshes)
         self.assertEqual(result["failures"]["T0"], [])
         for k in keys:
             g = result["geos"][k]

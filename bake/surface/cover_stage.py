@@ -58,7 +58,7 @@ import zlib
 
 import numpy as np
 
-from bake.shared import vocab
+from bake.shared import dry_ground, vocab
 from bake.shared import cover_codecs as cc
 from bake.surface import cover_field
 from bake.surface import desolation
@@ -83,6 +83,7 @@ NEIGHBOUR_STEPS = 2
 NEIGHBOUR_WEIGHT = (1.0, 0.5)
 SPREAD = 2
 NEVER_LENT = ("ash",)
+BARE_STONE = ("bare_rock", "scree", "gravel")
 HEADLAND = "grass"
 NO_VOTE = ("ROAD", "SHALLOW")
 TERRAIN_DEFAULT = {
@@ -94,6 +95,7 @@ TERRAIN_DEFAULT = {
     "SHALLOW": ([("marsh_grass", 1.0)], []),
     "ROAD": ([("grass", 1.0)], []),
 }
+DRY_BED = ([("gravel", 1.0)], [("stones", "patches")])
 EDGE_ACROSS = {"FIELD": "open", "HILLS": "open", "ROAD": "road", "BRUSH": "brush", "WATER": "water", "SHALLOW": "water", "RAPIDS": "water"}
 EDGE_PAIRS = {"FOREST": ("open", "road", "brush", "water"), "FIELD": ("water",)}
 SHORES = ("WATER", "RAPIDS")
@@ -136,9 +138,10 @@ def growth_hands(rows, rooms, ids):
         rid = str(ids.get(key))
         if rid not in rooms or rooms[rid]["terrain"] not in OPEN or rooms[rid]["terrain"] == "SHALLOW":
             raise ValueError(f"growth needs a dry land room: {key}")
-        if (not isinstance(row, dict) or set(row) - {"trees", "under", "bare", "reason", "request"}
+        if (not isinstance(row, dict) or set(row) - {"trees", "under", "bare", "ground", "reason", "request"}
                 or not all(isinstance(row.get(k), str) and row[k].strip() for k in ("reason", "request"))
-                or not {"trees", "under", "bare"}.intersection(row)
+                or not {"trees", "under", "bare", "ground"}.intersection(row)
+                or ("ground" in row and row["ground"] not in cc.BASE_KINDS)
                 or ("trees" in row and row["trees"] not in tuple(TREE_STANDS))
                 or ("under" in row and row["under"] not in cc.SIZES)
                 or ("bare" in row and (row["bare"] is not True or "trees" in row or "under" in row))):
@@ -269,15 +272,20 @@ def accents_of(cover):
     return [(k, cc.SIZES[s]) for k, s in ranked]
 
 
+def lendable(kind, terrain):
+    return kind not in NEVER_LENT and not (terrain == "FOREST" and kind in BARE_STONE)
+
+
 def fill(rooms, own):
     """Rule 2. `rooms` {id: {"terrain", "area", "exits": [ids]}} (the open rooms), `own` {id: own_cover() or None}. Returns {id: record} for
-    every room of `rooms`: its own cover with basis "reading", or the filled base with basis "neighbours", "area" or "terrain" and only the room's own read accents."""
+    every room of `rooms`: its own cover with basis "reading", or the filled base with basis "neighbours", "area" or "terrain" and only the room's own read accents.
+    A river's dry bed (`dry_ground` "bed") whose words name no ground is gravel and stones, never its neighbours' grass."""
     by_area = collections.defaultdict(collections.Counter)
     for rid, c in own.items():
         if c is None or rid not in rooms:
             continue
         for kind, share in c["base"]:
-            if kind not in CROPS and kind not in NEVER_LENT:
+            if kind not in CROPS and lendable(kind, rooms[rid]["terrain"]):
                 by_area[(rooms[rid]["area"], rooms[rid]["terrain"])][kind] += share * c["conf"]
     out = {}
     for rid in sorted(rooms):
@@ -285,6 +293,9 @@ def fill(rooms, own):
         c = own.get(rid)
         if c is not None and c["base"]:
             out[rid] = dict(c, basis="reading")
+            continue
+        if room.get("dry_ground") == dry_ground.BED:
+            out[rid] = _filled(DRY_BED, "terrain", c)
             continue
         votes = collections.Counter()
         seen, frontier = {rid}, [rid]
@@ -300,7 +311,7 @@ def fill(rooms, own):
                     if other is None or rooms[there]["area"] != room["area"]:
                         continue
                     for kind, share in other["base"]:
-                        if kind in NEVER_LENT:
+                        if not lendable(kind, room["terrain"]):
                             continue
                         votes[HEADLAND if kind in CROPS else kind] += share * other["conf"] * NEIGHBOUR_WEIGHT[step]
             frontier = nxt
@@ -311,9 +322,14 @@ def fill(rooms, own):
         if not base:
             base, accents = TERRAIN_DEFAULT.get(room["terrain"], ([("grass", 1.0)], []))
             basis = "terrain"
-        out[rid] = {"base": list(base), "accents": list(c["accents"] if c else accents), "state": "unknown", "variant": cc.VARIANT_PLAIN,
-                    "conf": 0.0, "basis": basis, **({"littered": c["littered"]} if c else {})}
+        out[rid] = _filled((base, accents), basis, c)
     return out
+
+
+def _filled(ground, basis, own):
+    base, accents = ground
+    return {"base": list(base), "accents": list(own["accents"] if own else accents), "state": "unknown", "variant": cc.VARIANT_PLAIN,
+            "conf": 0.0, "basis": basis, **({"littered": own["littered"]} if own else {})}
 
 
 def apply_desolation(records, desol, census):
@@ -634,7 +650,7 @@ def map_rooms(mm, keys, heights, readings, box, elf, shores_out=None):
         if not core or m is None or m["terrain"] not in OPEN or (rr.deathtrap(m) and is_fall(m.get("name"), m.get("desc"))):
             continue
         area = rr.area_of(mm, int(rid))
-        rooms[rid] = {"terrain": m["terrain"], "area": area, "name": m.get("name") or "", "core": list(core),
+        rooms[rid] = {"terrain": m["terrain"], "area": area, "name": m.get("name") or "", "core": list(core), "dry_ground": m.get("dry_ground", ""),
                       "exits": [str(t) for d in rr.exit_dirs(m) for t in m["exs"][d]]}
         lines = []
         for there in rooms[rid]["exits"]:
@@ -666,7 +682,9 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
     mm = rr.load(map_path)
     keys, ids = rr.by_key(mm)
     shores = {}
-    heights = world.load("heights.json")["rooms"]
+    heights_document = world.load("heights.json")
+    heights = heights_document["rooms"]
+    mm = dry_ground.laid(mm, heights_document.get(dry_ground.RECORD))
     readings = load_readings(readings_path)
     rooms, own, placed, bloom, census = map_rooms(mm, keys, heights, readings, box, load_areas(areas_path), shores_out=shores)
     from bake.inputs import hand_layers
@@ -683,6 +701,9 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
             rec["growth"] = growth
             if growth.get("under") == "none":
                 rec["accents"] = [a for a in rec["accents"] if a[0] not in UNDERGROWTH]
+        ground = hands.get(rid, {}).get("ground")
+        if ground:
+            rec["base"] = [(ground, 1.0)]
         if rec["base"] and rec["base"][0][0] in CROPS and rid in cell_of:
             rec["row"] = row_step(cell_of[rid], rooms[rid].get("lines", ()), rooms[rid].get("core"), rid)
     census["fields_by_line"] = sum(1 for rid, r in records.items() if "row" in r and rooms[rid].get("lines"))
@@ -705,7 +726,7 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
                                            desolation={rid: d["state"] for rid, d in desol.items()})
     road_placed = [(rid, (((h["core"][0] + h["core"][1]) // 2) // FINE, ((h["core"][2] + h["core"][3]) // 2) // FINE),
                     -(h["core"][1] - h["core"][0] + 1) * (h["core"][3] - h["core"][2] + 1)) for rid, h in heights.items() if rid in roads]
-    road_cells = road_surfaces.cells(road_placed, roads, shape)
+    road_cells = road_surfaces.way_cells(road_placed, roads, paint_files.site_roads(meta, paint), box, shape)
     for (cx, cy), (surface, condition) in road_cells.items():
         tex[cy, T * cx + cc.REGION_TEXEL] = cc.set_road(tex[cy, T * cx + cc.REGION_TEXEL], surface, condition)
     road_census["cells"] = len(road_cells)

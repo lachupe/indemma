@@ -6,7 +6,7 @@ words already say (no paid reading) and drawn by the systems that exist (the cov
   basis  materials | land | words | neighbour | none    the source of the state; marks carry their own (`mark_basis`)
 
 Merge order, the first sure source wins per field:
-  1. materials.state of the room's readings (data/overlays/readings_materials.json) through desolation_words.json `materials`.
+  1. materials.state of the room's readings (the highest overlay layer's, bake/inputs/room_materials.py) through desolation_words.json `materials`.
   2. lc-3 cover.state: burnt -> mark burned, withered -> mark blighted (`lc3`). Fallow and harvested are farming, no desolation.
   3. the room's name and description through data/vocab/desolation_words.json (ignore cut first; a `kept` word makes a weak (overgrown) word nothing; in a FOREST a words-only overgrown is the forest's own undergrowth unless a built thing stands beside the word).
   4. a room with no state whose words name a farm part and whose side neighbour (n, e, s, w; one ring) has a ruined or razed state of its OWN
@@ -226,7 +226,7 @@ def states(records):
 
 
 def input_files(map_path=None):
-    """The files record() reads whole. The materials' columns it takes (road_surfaces.load_materials()) join its kept entry as its run reads them."""
+    """The files record() reads whole. The materials' columns it takes (room_materials.resolve()) join its kept entry as its run reads them."""
     from bake.surface import cover_stage
     from bake.shared import paths as store_paths
     return [map_path or store_paths.map_path(), cover_stage.READINGS, WORDS]
@@ -246,12 +246,11 @@ def record(map_path=None, say=None):
 
 
 def _record(files):
-    from bake.surface import road_surfaces
     from bake.surface import cover_stage
-    from bake.inputs import room_reading as rr
+    from bake.inputs import room_materials, room_reading as rr
     mm = rr.load(files[0])
     keys, _ = rr.by_key(mm)
-    return run(mm, keys, cover_stage.load_readings(cover_stage.READINGS), road_surfaces.load_materials())
+    return run(mm, keys, cover_stage.load_readings(cover_stage.READINGS), room_materials.resolve())
 
 
 def ruined(states, rid):

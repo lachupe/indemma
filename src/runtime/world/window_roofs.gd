@@ -97,10 +97,10 @@ func lid_job(key: String, root: LocalSpaceRoot, order: int) -> LidJob:
 	job.root = root
 	job.spaced = root != null
 	job.order = order
-	if window.catalogue.rooms.has(window.current):
+	if window.catalogue.room_table.has(window.current):
 		var body: Vector2 = window.catalogue.layout.centre_of(window.current)
 		for room: String in TypedRead.arr(window.buildings.building(key), "rooms"):
-			if window.catalogue.rooms.has(room):
+			if window.catalogue.room_table.has(room):
 				var apart: Vector2 = (window.catalogue.layout.centre_of(room) - body).abs()
 				job.ring = minf(job.ring, maxf(apart.x, apart.y))
 	return job
@@ -221,7 +221,7 @@ func note_lid(key: String, usec: int) -> void:
 		longest_lid = key
 
 func body_key() -> String:
-	return window.buildings.key_of(window.current) if window.catalogue.rooms.has(window.current) \
+	return window.buildings.key_of(window.current) if window.catalogue.room_table.has(window.current) \
 		and not window.catalogue.layout.realised(window.current) else ""
 
 func stand_over_body() -> void:
@@ -329,10 +329,9 @@ func walked_over(key: String, cluster: Dictionary, level: int) -> bool:
 	if level >= window.horizon.level:
 		return false
 	var layout: MapLayout = window.catalogue.layout
-	var own: Array = window.buildings.building(key).get("rooms", cluster["rooms"])
 	for cell: Variant in cluster["cells"]:
 		for room: Variant in layout.rooms_at(window.active_frame, (cell as Vector3i) + Vector3i(0, 0, 1)):
-			if not own.has(str(room)):
+			if not window.buildings.belongs(str(room), key):
 				return true
 	return false
 
@@ -352,7 +351,7 @@ func follow_covers() -> void:
 			stand_lid(key)
 
 func top_storey() -> int:
-	if window.view_regime() == ViewRegime.EYES and window.catalogue != null and window.catalogue.rooms.has(window.current) \
+	if window.view_regime() == ViewRegime.EYES and window.catalogue != null and window.catalogue.room_table.has(window.current) \
 			and StoreyRead.below_shown(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)):
 		return maxi(window.horizon.level, StoreyRead.highest_storey(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)))
 	return window.horizon.level
@@ -473,13 +472,12 @@ func set_ceilings(on: bool, lazily: bool = false) -> void:
 ## The rooms whose ceilings are still to be built (set_ceilings()), nearest the body first.
 var ceilings_pending: Array[String] = []
 
-## The room the body stands in and the rooms its exits lead to, which the eyes see into first.
 func ceilings_near() -> Dictionary[String, bool]:
 	var near: Dictionary[String, bool] = {window.current: true}
-	if window.catalogue == null or not window.catalogue.rooms.has(window.current):
+	if window.catalogue == null or not window.catalogue.room_table.has(window.current):
 		return near
 	for direction: String in ["north", "east", "south", "west", "up", "down"]:
-		for target: String in ExitRule.of_room(window.catalogue.rooms, window.current, direction):
+		for target: String in window.catalogue.room_table.leads(window.current, direction):
 			near[target] = true
 	return near
 
@@ -531,18 +529,18 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 		if over_body(roof):
 			roof.take_off(true)
 			follow_turf_walls(window, roof, true)
-			follow_way_lids(window.views, roof, true)
+			follow_way_lids(window.views, roof, true, window.catalogue)
 			roof.set_faded(false)
 			continue
 		if not stands_in_detail(roof):
 			roof.take_off(false)
-			follow_way_lids(window.views, roof, false)
+			follow_way_lids(window.views, roof, false, window.catalogue)
 			roof.set_faded(window.transparent_walls and walls_faded(roof))
 			continue
 		var inside: bool = roof.holds(window.current)
 		roof.take_off(inside)
 		follow_turf_walls(window, roof, inside)
-		follow_way_lids(window.views, roof, inside)
+		follow_way_lids(window.views, roof, inside, window.catalogue)
 		if inside:
 			roof.set_faded(window.transparent_walls and roof.front_blocks(eye, focus))
 			continue
@@ -569,12 +567,6 @@ var hidden_shells: Array[Node3D] = []
 const SHELL_HEAD: float = 2.0
 const SHELL_TALL: float = 8.0
 
-## A prop that encloses its own room (a mountain carved over a guild's hall, FEAT.285: Zirakzigil, Barazinbar,
-## Bundushathur) is opened while the character is in that room, and while the camera is inside it from a room beside:
-## from inside, its mesh stood round the camera as dark slabs and tears in every direction and cut the view short (the
-## user, 2026-12-01). Hidden whole, the mountain vanished ("I dont like that the mountains in BM fully disappear, when you
-## enter them"); so its lid goes and its walls stay, see-through (the user: "remove the \"lid\" and make walls semi
-## transparent"): everything of it over LID_OVER above the character's floor is cut, the rest drawn at SHELL_ALPHA.
 func update_shells(eye: Vector3) -> void:
 	var hidden: Array[Node3D] = []
 	var current: MapRoomView = window.view_of(window.current) if not window.current.is_empty() else null
@@ -596,12 +588,11 @@ func update_shells(eye: Vector3) -> void:
 		open_shell(shell, true, floor_y)
 	hidden_shells = hidden
 
-## How far over the character's floor an opened shell is cut (its lid gone above): over a body's head and a hall's door.
 const LID_OVER: float = 3.4
-## How much of an opened shell's walls shows.
 const SHELL_ALPHA: float = 0.6
 const BASE_UNDER: float = 0.25
 static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
+	var middle: Vector3 = (shell.get_meta("shell_box", AABB()) as AABB).get_center()
 	for node: Node in shell.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
 		if not open:
@@ -617,10 +608,11 @@ static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 				continue
 			mesh.set_meta("shell_own", mesh.material_override)
 			mesh.set_meta("shell_open", true)
-			mesh.material_override = Palette.faded(own as ShaderMaterial, SHELL_ALPHA) if own is ShaderMaterial \
+			mesh.material_override = Palette.shelled(own as ShaderMaterial, SHELL_ALPHA) if own is ShaderMaterial \
 				else MaterialLibrary.see_through(own, SHELL_ALPHA)
 		mesh.set_instance_shader_parameter(&"cut_y", floor_y + LID_OVER)
 		mesh.set_instance_shader_parameter(&"cut_below", floor_y + BASE_UNDER)
+		mesh.set_instance_shader_parameter(&"shell_middle", Vector2(middle.x, middle.z))
 
 static func shells_of(view: MapRoomView) -> Array[Node3D]:
 	var props: Node3D = view.get_node_or_null("Props") as Node3D
@@ -703,7 +695,7 @@ static func follow_turf_walls(window: MapWindow, roof: MapRoof, inside: bool) ->
 		if window.views.has(id):
 			window.update_owners(id)
 
-static func follow_way_lids(views: Dictionary, roof: MapRoof, inside: bool) -> void:
+static func follow_way_lids(views: Dictionary, roof: MapRoof, inside: bool, catalogue: MapCatalogue = null) -> void:
 	var shown: bool = roof.keeps_inside or not inside
 	for id: String in roof.rooms:
 		var view: MapRoomView = views.get(id) as MapRoomView
@@ -712,6 +704,8 @@ static func follow_way_lids(views: Dictionary, roof: MapRoof, inside: bool) -> v
 			lid.visible = shown
 		# A model replaces the entire interior outside. Its down hatch can
 		# sit beyond the miniature footprint even when the floor is hidden.
+		if is_instance_valid(view) and roof.has_meta("turf_model"):
+			HouseInside.follow(view, catalogue, inside)
 		if is_instance_valid(view) and roof.has_meta("turf_model") and not roof.keeps_inside:
 			var hatch := view.get_node_or_null(RoomExits.HATCH + "down") as Node3D
 			if hatch != null:

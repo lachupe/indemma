@@ -21,7 +21,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, ro
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain]}, "exits": {}})
 
 func link(map: MapCatalogue, id: String, direction: String, target: String) -> void:
-	map.rooms[id]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [target]}
+	map.room_table.set_exit(id, direction, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [target]})
 
 func both(map: MapCatalogue, a: String, direction: String, b: String) -> void:
 	link(map, a, direction, b)

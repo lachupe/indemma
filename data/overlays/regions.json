@@ -1271,6 +1271,318 @@
 				},
 				"evidence": "Reach of Mirrormere, the words: \"The tarn's midnight waters\""
 			}
+		},
+		"mm:599": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Silent Clearing (599): \"In the centre of this clearing stands a huge stone bowl supported by four skull-shaped pedestals\"",
+			"region": "grey_havens"
+		},
+		"mm:600": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Impenetrable Forest (600): \"Through a break in the trees to the west, you see something dark rising towards the sky\"",
+			"region": "grey_havens"
+		},
+		"mm:706": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): A Backyard Garden (706): \"A beautiful garden is here, comprised of wildflowers of captivating colors\"",
+			"region": "grey_havens"
+		},
+		"mm:2312": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Grasslands (2312): \"The grasslands continue to the west, but heading east, you would soon find yourself among hills\"",
+			"region": "shire"
+		},
+		"mm:2344": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Thin Forest (2344): \"You are walking through a range of low, sloping hills\"",
+			"region": "shire"
+		},
+		"mm:2360": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Forest in the Hills (2360): \"You walk in a dense forest, up and around a seemingly infinite range of hills\"",
+			"region": "shire"
+		},
+		"mume:16466755": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): On a Huge Tree (2734): \"Among the leaves, you see the end of a rope ladder which goes up into the thick foliage of this ancient tree\"",
+			"region": "shire"
+		},
+		"mm:2735": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): On a Huge Tree (2735): \"You are on some sort of platform nestled cozily among the tree branches\"",
+			"region": "shire"
+		},
+		"mm:3197": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Deep Inside the Old Forest (3197): \"The trees don't seem to be so menacing, but you still have the sensation they are watching all your movements\"",
+			"region": "old_forest"
+		},
+		"mm:3198": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Deep Inside the Old Forest (3198): \"The trees don't seem to be so menacing, but you still have the sensation they are watching all your movements\"",
+			"region": "old_forest"
+		},
+		"mm:3199": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Deep Inside the Old Forest (3199): \"The trees don't seem to be so menacing, but you still have the sensation they are watching all your movements\"",
+			"region": "old_forest"
+		},
+		"mm:3210": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Deep Inside the Old Forest (3210): \"The trees don't seem to be so menacing, but you still have the sensation they are watching all your movements\"",
+			"region": "old_forest"
+		},
+		"mm:3211": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Deep Inside the Old Forest (3211): \"The trees don't seem to be so menacing, but you still have the sensation they are watching all your movements\"",
+			"region": "old_forest"
+		},
+		"mm:3278": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Withywindle (3278): \"Just as your feet slow to a standstill, you notice that the ground is gently rising\"",
+			"region": "old_forest"
+		},
+		"mm:3279": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Withywindle (3279): \"Just as your feet slow to a standstill, you notice that the ground is gently rising\"",
+			"region": "old_forest"
+		},
+		"mm:3280": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Withywindle (3280): \"Just as your feet slow to a standstill, you notice that the ground is gently rising\"",
+			"region": "old_forest"
+		},
+		"mm:3285": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Withywindle (3285): \"If it is possible to follow this river, you might get out of the Forest eventually\"",
+			"region": "old_forest"
+		},
+		"mm:3286": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Withywindle (3286): \"If it is possible to follow this river, you might get out of the Forest eventually\"",
+			"region": "old_forest"
+		},
+		"mm:3288": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): The Old Forest (3288): \"You got a glimpse of the sun in an open glade, but after a time the trees begin to close in\"",
+			"region": "old_forest"
+		},
+		"mm:3289": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): The Old Forest (3289): \"You got a glimpse of the sun in an open glade, but after a time the trees begin to close in\"",
+			"region": "old_forest"
+		},
+		"mm:3290": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): The Old Forest (3290): \"You got a glimpse of the sun in an open glade, but after a time the trees begin to close in\"",
+			"region": "old_forest"
+		},
+		"mume:6602294": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Deep in the Thorns (11954): \"Small patches of dry, dark grass grow subdued on the few areas the brush have not claimed yet\"",
+			"region": "eriador"
+		},
+		"mm:12263": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Dense Brambles (12263): \"Dark and gloomy, large bramble bushes surround you, reaching out with their thorns to grab at your clothes and rip your flesh\"",
+			"region": "eriador"
+		},
+		"mume:9359142": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Path Along a Ridge (15007): \"Looking downslope to the west, fields of holly and scrub trees catch your eye\"",
+			"region": "eriador"
+		},
+		"mm:15008": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Path Along a Ridge (15008): \"Walking the small path along the top of the crest, you catch the upslope winds from both directions\"",
+			"region": "eriador"
+		},
+		"mume:762273": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Path Along a Ridge (15009): \"The top of this ridge is graced by a two-foot wide path that leads east-west in direction\"",
+			"region": "eriador"
+		},
+		"mm:15273": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): At the Bottom of the Cliff (15273): \"Oops, your grip on the cliff wall has loosened and you are unable to hold on any longer!\"",
+			"region": "misty_mountains"
+		},
+		"mume:4211566": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Withywindle (17335): \"Just as your feet slow to a standstill, you notice that the ground is gently rising\"",
+			"region": "old_forest"
+		},
+		"mm:17344": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Unnamed room (17344): no words; its exits lead only into the Old Forest",
+			"region": "old_forest"
+		},
+		"mm:17345": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Old Forest (17345): \"The High Hay marks the western border of the forest and prevents all travel west\"",
+			"region": "old_forest"
+		},
+		"mume:2190193": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Deep Inside the Old Forest (17349): \"The trees don't seem to be so menacing, but you still have the sensation they are watching all your movements\"",
+			"region": "old_forest"
+		},
+		"mm:17350": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Unnamed room (17350): no words; its exits lead only into the Old Forest",
+			"region": "old_forest"
+		},
+		"mume:5554967": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Unnamed room (17351): no words; its exits lead only into the Old Forest",
+			"region": "old_forest"
+		},
+		"mume:5844138": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Unnamed room (17353): no words; its exits lead only into the Old Forest",
+			"region": "old_forest"
+		},
+		"mm:17355": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Unnamed room (17355): no words; its exits lead only into the Old Forest",
+			"region": "old_forest"
+		},
+		"mume:7726278": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Unnamed room (17357): no words; its exits lead only into the Old Forest",
+			"region": "old_forest"
+		},
+		"mume:2847366": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Unnamed room (17358): no words; its exits lead only into the Old Forest",
+			"region": "old_forest"
+		},
+		"mume:196355": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Unnamed room (17360): no words; its exits lead only into the Old Forest",
+			"region": "old_forest"
+		},
+		"mm:17363": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Unnamed room (17363): no words; its exits lead only into the Old Forest",
+			"region": "old_forest"
+		},
+		"mume:13346505": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Unnamed room (17372): no words; its exits lead only into the Old Forest",
+			"region": "old_forest"
+		},
+		"mm:17373": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Unnamed room (17373): no words; its exits lead only into the Old Forest",
+			"region": "old_forest"
+		},
+		"mm:17474": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Deep Inside the Old Forest (17474): \"The trees don't seem to be so menacing, but you still have the sensation they are watching all your movements\"",
+			"region": "old_forest"
+		},
+		"mm:17475": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Deep Inside the Old Forest (17475): \"The trees don't seem to be so menacing, but you still have the sensation they are watching all your movements\"",
+			"region": "old_forest"
+		},
+		"mm:17476": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Wandering Path in the Old Forest (17476): \"This one seems to be identical to the other ones, except that this one is less chaotic\"",
+			"region": "old_forest"
+		},
+		"mm:95177": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): On the Small Hill (95177): \"You have finally reached this small hill, but it seems to look very much like all other hills around\"",
+			"region": "barrow_downs"
+		},
+		"mm:97495": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Forest Byway (97495): \"Here the small footpath continues through the trees, now more visible and clear with only a few leaves and twigs fallen upon its path\"",
+			"region": "grey_havens"
+		},
+		"mm:98613": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Below a Sunken Tree (98613): \"The huge sunken tree above forms a dark ceiling to this small hollow far beneath the surface\"",
+			"region": "anduin"
+		},
+		"mm:100782": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): On the Top of a Hill (100782): \"You find yourself on the top of a hill\"",
+			"region": "barrow_downs"
+		},
+		"mume:3362824": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Thin Forest (103341): \"You are walking through a range of low, sloping hills\"",
+			"region": "shire"
+		},
+		"mm:103485": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Grasslands (103485): \"Towards the east, you can see a quite large area where the grass grows much taller than here\"",
+			"region": "eriador"
+		},
+		"mm:106086": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Deep in the Mirkwood Tangle (106086): \"The forest floor consists of mushy soil which is saturated with moisture\"",
+			"region": "mirkwood"
+		},
+		"mm:109117": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Rocky Walls of the Bottomless Crevice (109117): \"You slide downwards on the rocky and almost vertical wall of this dark, damp shaft\"",
+			"region": "mirkwood"
+		},
+		"mm:109137": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): The Outer Threads of the Spider Web (109137): \"The web does not contain any large entangled victims, and no cocoons are visible\"",
+			"region": "mirkwood"
+		},
+		"mm:109138": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): The Outer Threads of the Spider Web (109138): \"The web does not contain any large entangled victims, and no cocoons are visible\"",
+			"region": "mirkwood"
+		},
+		"mm:109193": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): The Outer Threads of the Spider Web (109193): \"The web does not contain any large entangled victims, and no cocoons are visible\"",
+			"region": "mirkwood"
+		},
+		"mume:15246713": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): In a Dark Corner of Mirkwood (109311): \"Oak, beech and fir grow among the tangle, the treetops forming a dark, green ceiling above that casts the forest into deep shadow\"",
+			"region": "mirkwood"
+		},
+		"mume:15269602": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Atop a Stone Pile (110597): \"This huge rock formation stands high above the plains, extending upwards from the ridge below\"",
+			"region": "grey_havens"
+		},
+		"mm:111021": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Ridge Overlooking the River (111021): \"Atop the cliff you stand on a pale white stone slab from which the entire forestland can be seen\"",
+			"region": "grey_havens"
+		},
+		"mm:111023": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Foresty Darkness (111023): \"Above, high atop the largest tree in the vicinity, a small sheltered shack has been skilfully constructed\"",
+			"region": "grey_havens"
+		},
+		"mume:9946051": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Forest of Cobwebs (111352): \"Thick, white cobwebs coat every visible surface and numerous spiders can be seen crawling over them, maintaining their sticky traps\"",
+			"region": "mirkwood"
+		},
+		"mume:3717915": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Tree-top Nest (111781): \"This huge linden tree is very easy to climb, because of the thick and rough bark\"",
+			"region": "mirkwood"
+		},
+		"mume:5457181": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Dark Valley in the Hills (111965): \"In the exact middle of the valley is a smooth rocky expanse with no undergrowth on it\"",
+			"region": "mirkwood"
+		},
+		"mm:112237": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Entrance to a Broad Valley (112237): \"Oak trees cling to the slopes, dense webs of roots mixing with those of their neighbours\"",
+			"region": "mirkwood"
+		},
+		"mume:13174015": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Battered Forest (112276): \"Rocks, boulders, and stones of different sizes litter the forest floor and hamper travel\"",
+			"region": "mirkwood"
+		},
+		"mume:9729324": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Dark Mountains (112278): \"Small, dark and twisted trees struggle to grow on this inhospitable mountainside\"",
+			"region": "mirkwood"
+		},
+		"mm:112341": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Looming Oaks (112341): \"Tough goutweed proliferates in dense patches between the trees\"",
+			"region": "mirkwood"
+		},
+		"mm:112361": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Behind a Grey Boulder (112361): \"The forest is dead silent, and nothing can be heard except, from time to time, the whistling wind\"",
+			"region": "mirkwood"
+		},
+		"mm:112362": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Camouflaged Hideout (112362): \"On top of a small, steep hill this hideout's purpose seems to be to watch the road down south from here\"",
+			"region": "mirkwood"
+		},
+		"mm:112375": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Clearing in a Dark Forest (112375): \"Only one species of dark oak grows here and each tree is almost identical to its neighbour\"",
+			"region": "mirkwood"
+		},
+		"mm:112391": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Lethal Stakes (112391): \"You try to cry out, but the only thing that comes out of your mouth is foaming blood and a quiet gargle\"",
+			"region": "mirkwood"
+		},
+		"mume:9188096": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Rope Bridge (112509): \"The southern ledge stands before a dark tunnel that delves into cliff walls, while the northern end of the bridge connects to a steep mountainside\"",
+			"region": "mirkwood"
+		},
+		"mume:14563429": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Steep Mountainside (112510): \"Crumbling stones and giant gnarled tree roots dominate the landscape beneath the darkness created by the thick, ancient trees\"",
+			"region": "mirkwood"
+		},
+		"mm:114138": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Brush with Dark Undergrowth (114138): \"The dark forest seems impassable to other direction except to the south\"",
+			"region": "mirkwood"
+		},
+		"mm:114171": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Bottom of a Deep Chasm (114171): \"Shadows drape from the dark, overhanging precipices into a deep chasm that twists and turns its way through the entombing rock on either side\"",
+			"region": "mirkwood"
+		},
+		"mume:9062615": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Edge of Mirkwood (114244): \"The surroundings are dark and the trees numerous here although it is close to the edge of the forest\"",
+			"region": "mirkwood"
+		},
+		"mm:114901": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): Forest in the Hills (114901): \"You walk in a dense forest, up and around a seemingly infinite range of hills\"",
+			"region": "shire"
+		},
+		"mume:4982924": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): A Great Black Oak Tree (120168): \"A huge twisted mass of roots creep and crawl in every direction from the base of the tree, snarling underfoot\"",
+			"region": "fangorn"
+		},
+		"mm:123228": {
+			"note": "The map gives this room no area; its region by hand, as every room its exits reach has it (FIX.1602): A Hidden Dell (123228): \"Stunted trees grow atop the rocky cliffs rising all around this secluded hollow\"",
+			"region": "anduin"
 		}
 	}
 }

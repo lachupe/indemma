@@ -62,13 +62,12 @@ func trade_state() -> TradeState:
 func can_log_off() -> bool:
 	return ports.sink().driving() and ports.session.mume_upstream() == "connected" and ports.session.game_away().is_empty()
 
-## Whether the body stands at an inn: the room's RENT flag, or an innkeeper here.
 func at_inn() -> bool:
 	if inn_override is bool:
 		return inn_override
 	var here: String = ports.body_view.body_room
 	var catalogue: MapCatalogue = ports.map.catalogue()
-	if catalogue != null and not ports.map.loading() and catalogue.rooms.has(here) \
+	if catalogue != null and not ports.map.loading() and catalogue.room_table.has(here) \
 			and "innkeeper" in BakedRooms.ids(catalogue, here, "keepers"):
 		return true
 	var keepers: Contexts.NotableMobsScript = ports.ui.keepers()

@@ -63,7 +63,6 @@ def colour(value):
 def room_of(w, rid):
     c = w.catalogue
     patch = w.resolve(rid)
-    terrain = c.field(rid, "terrain", "FIELD")
     own = c.rooms[rid]["exits"]
     exits = {d: exit_of(w, rid, d, own[d]) for d in DIRECTIONS if d in own}
     floor_terrain = w.floors.terrain_of(rid)
@@ -124,7 +123,7 @@ def room_of(w, rid):
         "pool": water.pool_shape(w, rid),
         "maze": w.maze.is_maze(rid),
         "shire": p.region_around(w, [rid]) in p.SMIAL_REGIONS,
-        "watery": terrain in p.WATERY,
+        "watery": p.water_terrain(w, rid) in p.WATERY,
         "wall_look": look.wall_look(materials),
         "wall_tint": colour(look.wall_tint(materials, "")),
         "tint_by_culture": look.tint_by_culture(materials),
@@ -135,8 +134,8 @@ def room_of(w, rid):
         "tree_model": p.tree_model(w, rid),
         "tree_platform": p.tree_platform(w, rid),
         "trunk_outside": p.trunk_outside(w, rid),
-        "culture": w.people.kit_culture(rid),
-        "read_culture": w.people.read_culture(rid),
+        "culture": look.kit_culture(c, w.overlay, w.people, w.sky, rid),
+        "read_culture": look.read_culture(c, w.overlay, w.people, w.sky, rid),
         "people": w.people.of(rid),
         "people_by": w.people.by(rid),
         "house_model": door_models.standing_model(w, rid),
@@ -147,7 +146,7 @@ def room_of(w, rid):
         "spiral": spiral(w, rid),
         "smial": p.is_smial(w, [rid]),
         "home": p.is_home(w, [rid]),
-        "culture_tint": colour(look.wall_tint({}, w.people.read_culture(wears["from"]))),
+        "culture_tint": colour(look.wall_tint({}, look.read_culture(c, w.overlay, w.people, w.sky, wears["from"]))),
         "sea_cliff": [p.sea_cliff(w, rid, s) for s in range(4)],
         "sea_edge": [p.sea_edge(w, rid, s) for s in range(4)],
         "stated": [p.stated_boundary(w, rid, s) for s in range(4)],

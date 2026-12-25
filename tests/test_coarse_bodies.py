@@ -2,12 +2,19 @@
 
     python3 -m unittest tests.test_coarse_bodies
 """
+import itertools
+import types
 import unittest
+import unittest.mock
 
 import numpy as np
 
 from bake.coarse_plan import coarse_bodies as cb
 from bake.coarse_plan import plan_world as pw
+from bake.inputs import side_words
+from bake.surface import ridge_lips as rl
+from bake.surface import surface_window as sw
+from bake.surface.surface_cuts import make_area
 
 
 def room(x, y, terrain="HILLS", floor=10.0, z=0, **more):
@@ -316,6 +323,18 @@ class LongFronts(unittest.TestCase):
                 x0, _, x1, _ = r["avoid"][rid][0]
                 self.assertAlmostEqual(x1 - x0, 1.0 + 2 * cb.TOE_SKIRT)     # its own cell only: the rise starts at the side
 
+    def test_neighbouring_border_strips_share_their_crest(self):
+        res = self.front(terrain="HILLS")
+        recs = [r for r in res["ridges"] if r.get("border")]
+        self.assertTrue(recs)
+        for r in recs:
+            rooms = [rid for rid in sorted(r["rooms"], key=lambda k: int(k[1:].split("_")[0]))]
+            for a, b in itertools.pairwise(rooms):
+                self.assertEqual(r["across"][a][0], r["crests"][b])
+                self.assertEqual(r["across"][b][1], r["crests"][a])
+            self.assertEqual(r["across"][rooms[0]][1], r["crests"][rooms[0]])
+            self.assertEqual(r["across"][rooms[-1]][0], r["crests"][rooms[-1]])
+
     def test_a_land_body_is_the_border_its_toe_on_the_sides_line(self):
         """The user, 2026-11-11 (5343): the land body that owns a closed side IS its border: its toe stands on the side's line (the front room's own
         cell, no skirt of grass), so no course stands before it; the rooms around keep their full skirt."""
@@ -338,10 +357,32 @@ class Words(unittest.TestCase):
     def test_a_sentence_about_every_side_reaches_each_side(self):
         text = "The river meanders. You see huge cliff walls on either side of you. The river leaves east."
         for side in ("north", "south", "west"):
-            self.assertIn("cliff walls", pw.side_sentences(text, side))
-            self.assertNotIn("leaves", pw.side_sentences(text, side))
-        self.assertIn("hills", pw.side_sentences("Low hills rise all around.", "north"))
-        self.assertEqual(pw.side_sentences("A path runs on.", "north"), "")
+            self.assertIn("cliff walls", side_words.side_sentences(text, side))
+            self.assertNotIn("leaves", side_words.side_sentences(text, side))
+        self.assertIn("hills", side_words.side_sentences("Low hills rise all around.", "north"))
+        self.assertEqual(side_words.side_sentences("A path runs on.", "north"), "")
+
+    def test_a_fronted_clause_gives_each_side_only_its_own_words(self):
+        text = "To the north a cobbled road leads on and to the south tall hazel hedges bar the way."
+        self.assertIn("cobbled road", pw.side_sentences(text, "north"))
+        self.assertNotIn("hazel", pw.side_sentences(text, "north"))
+        self.assertIn("hazel hedges", pw.side_sentences(text, "south"))
+        self.assertNotIn("cobbled", pw.side_sentences(text, "south"))
+
+    def test_words_about_two_sides_at_once_stay_whole_for_both(self):
+        text = "A thick hedge runs to the east and west."
+        for side in ("east", "west"):
+            self.assertIn("thick hedge", pw.side_sentences(text, side))
+        text = "The path turns to the west and to the north here."
+        for side in ("west", "north"):
+            self.assertEqual(pw.side_sentences(text, side), "the path turns to the west and to the north here.")
+
+    def test_a_piece_about_the_same_thing_is_not_split_off(self):
+        text = "Just west of the pillar the hedge runs above the gap and to the east it slopes downward."
+        for side in ("west", "east"):
+            self.assertIn("hedge runs above the gap", pw.side_sentences(text, side))
+        text = "To the north a road passes by and to the south the plains continue."
+        self.assertNotIn("plains", pw.side_sentences(text, "north"))
 
     def test_cliff_words_choose_an_escarpment_over_the_trees(self):
         rooms = row(4, terrain="FOREST", text="Huge cliff walls on either side of you lead up to the mass of trees above.")
@@ -389,6 +430,15 @@ class Lip(unittest.TestCase):
             self.assertAlmostEqual(c["nlow"][1], 1.0); self.assertAlmostEqual(c["nlow"][0], 0.0)      # the low side is the room's (south of a north strip; in points j grows south)
         for r in recs:
             self.assertEqual(r["n"][1], 1.0)             # pieces stand behind it, onto the crest side
+
+    def test_a_lip_follows_the_crest_easing_to_the_next_strip(self):
+        rec = {"id": "coarse:ridge:x:0", "rooms": ["a"], "toward": 90.0, "cells": 5.0, "coarse": "ridge", "crests": {"a": 10.0}, "lengths": {"a": 5.0},
+               "across": {"a": [16.0, 10.0]}}
+        line = rl.lip_lines([rec], {"a": {"ci": 64.0, "cj": 64.0, "f": 0.0}})[0]
+        east = line["off"][:, 0]
+        self.assertTrue(np.all(np.diff(line["crest"][np.argsort(east)]) >= 0))
+        self.assertGreater(line["crest"][np.argmax(east)], 10.0)
+        self.assertAlmostEqual(float(line["crest"][np.argmin(east)]), 10.0)
 
     def test_no_lip_by_water_or_where_nothing_lifts(self):
         self.assertEqual(self.cuts(wet=1.0)[0], [])
@@ -509,6 +559,37 @@ class NoRing(unittest.TestCase):
                "crests": {"a": 9.0, "b": 9.0}}
         areas = ridge_areas([rec], {"a": dict(plate), "b": dict(plate, ci=12.0)})
         self.assertEqual(sorted(a["length"] for a in areas), [16.0, 80.0])
+
+    def test_the_samples_a_lip_seeks_further_out_keep_their_own_crest(self):
+        rec = {"id": "coarse:ridge:x:0", "rooms": ["a"], "toward": 90.0, "cells": 5.0, "coarse": "ridge", "crests": {"a": 10.0}, "lengths": {"a": 5.0},
+               "across": {"a": [16.0, 13.0]}}
+        line = rl.lip_lines([rec], {"a": {"ci": 64.0, "cj": 64.0, "f": 0.0}})[0]
+        asked = []
+
+        def bases(_context, x, _y):
+            asked.append(len(x))
+            return np.where(np.arange(len(x)) % 3 == 0, 0.0, 50.0) if len(asked) == 1 else np.zeros(len(x))
+
+        with unittest.mock.patch.object(rl, "bases_at", bases), unittest.mock.patch.object(rl, "point_cell", lambda i, j: (i, j)):
+            _pts, _base, top, held, _d = rl.place_line(None, line)
+        self.assertLess(asked[1], asked[0])
+        self.assertFalse(held.any())
+        np.testing.assert_allclose(top, line["crest"])
+
+    def test_a_crest_runs_on_between_two_strips_without_a_plate_and_riser(self):
+        crests = (14.0, 20.0)
+        field = {}
+        for shared in (False, True):
+            areas = []
+            for k, crest in enumerate(crests):
+                across = ((crests[1], crest) if k == 0 else (crest, crests[0])) if shared else None
+                areas.append(make_area("strip", (8.0 + 8.0 * k, 40.0, 8.0 + 8.0 * k, 8.0, 9.0), 5.0, mode="max", weight=6.0, fade=3.0, grade=1.0, length=64.0,
+                                       crest=crest, lifts=True, toe=19.0, across=across, crest_at=0.4))
+            B = np.zeros((48, 32))
+            w, t = sw.raster_areas(types.SimpleNamespace(areas=areas), (0, 48, 0, 32), [0, 1], B)
+            field[shared] = np.where(w > 0, t, B)[10, 4:21]
+        self.assertGreater(np.abs(np.diff(field[False])).max(), 1.0)
+        self.assertLessEqual(np.abs(np.diff(field[True])).max(), 1.0)
 
     def test_coarse_strip_under_the_land_lifts_nothing(self):
         import types
@@ -634,7 +715,7 @@ class DrawnPositions(unittest.TestCase):
 
         seen_drawn = []
 
-        def fake_load(map_path, floors, overlays_dir, drawn_arg, hill):
+        def fake_load(map_path, floors, overlays_dir, drawn_arg, hill, dry):
             seen_drawn.append(drawn_arg)
             rooms = {rid: dict(r) for rid, r in raw_rooms.items()}
             for rid, spec in (drawn_arg or {}).items():
@@ -645,7 +726,7 @@ class DrawnPositions(unittest.TestCase):
         written = {}
         with tempfile.TemporaryDirectory() as tmp:
             with mock.patch.object(cb, "load_world", fake_load), \
-                    mock.patch.object(cb.landform_field, "hill_of", return_value=set()), \
+                    mock.patch.object(cb.landform_field, "hill_and_dry", return_value=(set(), {})), \
                     mock.patch.object(gem_fronts, "hand_fronts", lambda _p: {}), \
                     mock.patch.object(cb, "write_marked", lambda tbl, path: written.update(tbl)):
                 cb.extras("map", table, {rid: 10.0 for rid in raw_rooms}, "overlays", tmp)

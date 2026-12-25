@@ -50,7 +50,7 @@ static func census(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var rows: Array = []
 	var counts: Dictionary = {"ways": 0, "ends": 0, "ends_off": 0, "ladder_ends": 0, "ladder_ends_off": 0, "shelves": 0, "shelves_off": 0,
 		"ways_off": 0}
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(str(a)) < int(str(b)))
 	for id: Variant in ids:
 		var room: String = str(id)

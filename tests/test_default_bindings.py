@@ -95,7 +95,6 @@ class TheShippedKeys(unittest.TestCase):
 
     def test_default_door_and_combat_bindings(self) -> None:
         by_key = {(context, event, written): command for _, context, event, written, command in entries()}
-        assert by_key[("play", "", "F1")] == "hit $target"
         assert by_key[("play", "", "F5")] == "open $door"
         assert by_key[("play", "", "F6")] == "close $door"
         assert by_key[("play", "", "F7")] == "unlock $door"
@@ -107,6 +106,20 @@ class TheShippedKeys(unittest.TestCase):
         assert by_key[("play", "", "Ctrl+Keypad 5")] == "open $door"
         assert by_key[("play", "", "Alt+Keypad 5")] == "close $door"
         assert by_key[("play", "", "Shift+Keypad 5")] == "#var door=exit"
+
+    def test_everyday_keys(self) -> None:
+        by_key = {(context, event, written): command for _, context, event, written, command in entries()}
+        expected = {
+            "L": "look", "C": "score", "O": "#comms", "Y": "#prompt -value=$target target: #var target=$0",
+            "Z": "#peek exits", "X": "#prompt -value=$door door: #var door=$0", "Shift+X": "#var door=exit",
+            "F1": "kill $target", "Shift+F": "escape", "H": "#change mood swap", "J": "#change cast swap",
+            "Ctrl+H": "#cycle mood", "Ctrl+J": "#cycle cast", "Physical QuoteLeft": "#peek stat",
+        }
+        wrong = {key: by_key.get(("play", "", key)) for key, command in expected.items()
+                 if by_key.get(("play", "", key)) != command}
+        assert not wrong, wrong
+        removed = {chord(key) for key in ("Ctrl+T", "Ctrl+D", "Ctrl+M")}
+        assert not [written for _, _, _, written, _ in entries() if chord(written) in removed]
 
     def test_slots_and_bug_report_ship_without_keys(self) -> None:
         bound = [f"line {number}: {written}={command}" for number, _, _, written, command in entries()

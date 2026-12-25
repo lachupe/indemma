@@ -30,13 +30,16 @@ static func pose_chunk(job: Dictionary) -> Dictionary:
 	if not missing.is_empty():
 		return {"missing": PackedStringArray(missing.keys())}
 	var groups: Array = []
+	var palettes: Dictionary[String, bool] = {}
 	for key: String in own_of.keys() + extra_of.keys().filter(func(k: String) -> bool: return not own_of.has(k)):
-		var on: bool = dial_on and bool((facts[key] as Dictionary)["palette"])
+		var palette: bool = bool((facts[key] as Dictionary)["palette"])
+		palettes[key] = palette
+		var on: bool = dial_on and palette
 		var own: Array = own_of.get(key, [])
 		var extra: Array = extra_of.get(key, []) if on else []
 		extra.sort_custom(func(a: Array, b: Array) -> bool: return (a[3] as Color).r < (b[3] as Color).r)
 		groups.append({"key": key, "on": on, "own": own, "extra": extra, "layers": layers_of(own, extra, on)})
-	return {"missing": PackedStringArray(), "pieces": found, "groups": groups}
+	return {"missing": PackedStringArray(), "pieces": found, "groups": groups, "palettes": palettes}
 
 static func measure(job: Dictionary, missing: Dictionary) -> Array:
 	var found: Array = []

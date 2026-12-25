@@ -19,6 +19,7 @@ class State:
 	var running_since: Dictionary[int, int] = {}
 	var ran_worst: Dictionary[String, int] = {}
 	var let_go: PackedInt64Array = []
+	var owed: Dictionary[int, bool] = {}
 
 static var _s: State = State.new()
 
@@ -91,6 +92,19 @@ static func collect_let_go() -> void:
 			out.append(task)
 	_s.let_go = out
 
+static func owe(task: int) -> void:
+	if task >= 0:
+		_s.owed[task] = true
+
+static func end_all() -> void:
+	var out: PackedInt64Array = _s.let_go
+	_s.let_go = []
+	for task: int in out:
+		Workers.wait(task)
+	var owing: Array[int] = _s.owed.keys()
+	for task: int in owing:
+		Workers.wait(task)
+
 static func let_go_out() -> int:
 	return _s.let_go.size()
 
@@ -148,6 +162,7 @@ static func settle(key: String) -> void:
 		_s.first_runs[key] = null
 
 static func wait(task: int, key: String = "") -> void:
+	_s.owed.erase(task)
 	if not _s.waited.has(task):
 		WorkerThreadPool.wait_for_task_completion(task)
 		_s.waited[task] = true

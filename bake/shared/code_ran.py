@@ -36,6 +36,7 @@ import json
 import os
 import sys
 import tempfile
+import threading
 import types
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -67,6 +68,7 @@ def path_of(name, root=ROOTS):
 _STACK = []
 _FILLS = []
 _TOOL = []
+_TOOL_LOCK = threading.RLock()
 _RUNNER = []
 _DISPATCH = set()
 _ENTRY = []
@@ -264,7 +266,11 @@ GENERATING = inspect.CO_GENERATOR | inspect.CO_COROUTINE | inspect.CO_ASYNC_GENE
 def _defer(frame):
     """A function that started under `frame` (_boundary()) is switched off like every other: while `frame` runs, each call of it in this thread is
     under `frame` too. When `frame` returns, yields or unwinds, the events restart (_left()), so a later call from the step is seen."""
-    if frame not in _PENDING:
+    if frame in _PENDING:
+        return
+    with _TOOL_LOCK:
+        if not _TOOL or frame in _PENDING:
+            return
         _PENDING.add(frame)
         code = frame.f_code
         key = _code_key(code)
@@ -313,31 +319,33 @@ def _started(code, offset):
 
 def _use_tool():
     monitoring = sys.monitoring
-    if not _TOOL:
-        for tool in range(5, 0, -1):
-            if monitoring.get_tool(tool) is None:
-                monitoring.use_tool_id(tool, "mume code ran")
-                monitoring.register_callback(tool, monitoring.events.PY_START, _started)
-                monitoring.register_callback(tool, monitoring.events.PY_RESUME, _started)
-                monitoring.register_callback(tool, monitoring.events.PY_RETURN, _left)
-                monitoring.register_callback(tool, monitoring.events.PY_YIELD, _left)
-                monitoring.register_callback(tool, monitoring.events.PY_UNWIND, _left)
-                _TOOL.append(tool)
-                break
-        else:
-            raise RuntimeError("code ran: no free sys.monitoring tool id")
-    _restart()
-    monitoring.set_events(_TOOL[0], monitoring.events.PY_START | monitoring.events.PY_RESUME | monitoring.events.PY_UNWIND)
+    with _TOOL_LOCK:
+        if not _TOOL:
+            for tool in range(5, 0, -1):
+                if monitoring.get_tool(tool) is None:
+                    monitoring.use_tool_id(tool, "mume code ran")
+                    monitoring.register_callback(tool, monitoring.events.PY_START, _started)
+                    monitoring.register_callback(tool, monitoring.events.PY_RESUME, _started)
+                    monitoring.register_callback(tool, monitoring.events.PY_RETURN, _left)
+                    monitoring.register_callback(tool, monitoring.events.PY_YIELD, _left)
+                    monitoring.register_callback(tool, monitoring.events.PY_UNWIND, _left)
+                    _TOOL.append(tool)
+                    break
+            else:
+                raise RuntimeError("code ran: no free sys.monitoring tool id")
+        _restart()
+        monitoring.set_events(_TOOL[0], monitoring.events.PY_START | monitoring.events.PY_RESUME | monitoring.events.PY_UNWIND)
 
 
 def _release_tool():
-    if _TOOL:
-        monitoring = sys.monitoring
-        monitoring.clear_tool_id(_TOOL[0])
-        monitoring.free_tool_id(_TOOL[0])
-        _TOOL.clear()
-        _PENDING.clear()
-        _WATCHED.clear()
+    with _TOOL_LOCK:
+        if _TOOL and not _STACK:
+            monitoring = sys.monitoring
+            monitoring.clear_tool_id(_TOOL[0])
+            monitoring.free_tool_id(_TOOL[0])
+            _TOOL.clear()
+            _PENDING.clear()
+            _WATCHED.clear()
 
 
 class Run:

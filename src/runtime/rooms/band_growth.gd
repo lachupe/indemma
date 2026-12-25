@@ -30,7 +30,7 @@ static func rock_size(mesh: Mesh, width: float, height: float, depth: float) -> 
 	var across: float = width / native.x
 	return Vector3(width, clampf(height / native.y, across * 0.7, across * 1.4) * native.y, depth)
 
-## A hedge side's band on level or sloping ground (build_band()): at each of its places along the edge, one of two tall
+## A hedge side's band on level or sloping ground: at each of its places along the edge, one of two tall
 ## masses of the hedgerow's (NatureKit.HEDGE_TALL and its body) in the middle of the band, as long as reaches well into
 ## the next and as deep as its shape, BAND_BODY high; either side of it, mostly, a lower mass of scrub (BAND_FRINGE) out
 ## to where the band ends there, into the body by 0.4; now and then a tuft beyond. Neighbours stand within a third of
@@ -200,7 +200,7 @@ static func build_prop_thicket(view: MapRoomView, holder: Node3D, length: float,
 		place.call(fringes[which], Vector3(size * 1.2, size / 0.88, size), rng.randf_range(-length * 0.4, length * 0.4),
 			rng.randf_range(1.6, 2.3), which)
 
-## How long a band's piece `along` its edge may be drawn, asked `width` (build_band()): short of the way through an
+## How long a band's piece `along` its edge may be drawn, asked `width`: short of the way through an
 ## opening and of a way up or down against the side (ctx "gaps") by 0.15, turned as it may be; 0 where it stands in one.
 static func band_fit(ctx: Dictionary, along: float, width: float) -> float:
 	var fit: float = width
@@ -309,7 +309,7 @@ static func band_hedge_trees(ctx: Dictionary, drawn: Array[Dictionary], wooded: 
 		if not placed.is_empty():
 			taken.append(float(host["along"]))
 
-## A rock side's band on level or sloping ground (build_band()): at each of its places along the edge a boulder of three
+## A rock side's band on level or sloping ground: at each of its places along the edge a boulder of three
 ## of its country's (NatureKit.ROCK_POOLS "boulders"), never the one before, as long as reaches into the next, low,
 ## middling or tall, round the middle of the band; one to three big ones (BAND_BIG_ROCKS, 2.4 to 3.4 high) standing up out
 ## of it here and there; clusters of broken stones out to either end of the band, and a tuft or two. Flat stones only
@@ -454,7 +454,7 @@ static func band_rubble(ctx: Dictionary, pools: RandomNumberGenerator, stones: A
 				RoomBands.band_piece(ctx, tuft, "tuft", grass, BandKit.token_kit(grass), Vector3.ONE * size / maxf(grass.get_aabb().size.x, 0.01)
 					* grass.get_aabb().size, Vector3(0.0, rng.randf_range(0.0, TAU), 0.0), along, across, RoomBands.MAX_HEDGE_LEAN, 0.0)
 
-## Where the ground at a closed side's edge is steeper than STEEP_BANK (build_band()), the slope itself is the boundary,
+## Where the ground at a closed side's edge is steeper than STEEP_BANK, the slope itself is the boundary,
 ## and the band covers the hillside rather than lining the edge. Where it is a hillside, steep or falling across the band
 ## by BAND_HILL_DROP (band_hill_at()), the hillside is strewn as below; where it only falls, over the band of level or
 ## sloping ground (band_thicket(), band_rocks()). Along the edge, at each place where it is steep, a low
@@ -597,7 +597,7 @@ static func band_steep(ctx: Dictionary, wooded: bool) -> void:
 static func band_hillside(ctx: Dictionary) -> Dictionary:
 	var hill: Dictionary = ctx.duplicate()
 	var into: float = -(ctx["normal"] as Vector3).dot(ctx["across_axis"])
-	# Whether this room and the room across have no way up or down (band_site(), from the map, on the main thread).
+	# Whether this room and the room across have no way up or down.
 	var mine: bool = ctx["hill_mine"]
 	var theirs: bool = ctx["hill_theirs"]
 	var deep_high: bool = mine if into > 0.0 else theirs

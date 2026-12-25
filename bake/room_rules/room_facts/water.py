@@ -48,7 +48,7 @@ def course_kinds(w, rid):
 def pool_shape(w, rid):
     c = w.catalogue
     kind = ground_type(w, rid)
-    shallow = kind == TYPES["SHALLOW"] and c.field(rid, "terrain") == "SHALLOW"
+    shallow = kind == TYPES["SHALLOW"] and w.floors.water_terrain(rid) == "SHALLOW"
     if kind not in WATER_TYPES and not shallow:
         return [0.0, 0.0, 0.0, 0.0]
     kinds = course_kinds(w, rid)

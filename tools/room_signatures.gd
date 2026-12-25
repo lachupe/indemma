@@ -34,10 +34,9 @@ func run() -> void:
 	print("Room signatures: %d rooms written to %s" % [signatures.size(), out])
 	end_test(0)
 
-## The rooms signed: every sized room, every room of a space that holds one, 400 more at random.
 static func sample(catalogue: MapCatalogue) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
-	var every: Array = catalogue.rooms.keys()
+	var every: Array = catalogue.room_table.ids()
 	every.sort()
 	var chosen: Array[String] = []
 	var frames: Dictionary[StringName, bool] = {}

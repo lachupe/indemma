@@ -144,18 +144,15 @@ static func help_for(title: String, label: String) -> String:
 	var row: String = str(HELP.get(title + "/" + label, ""))
 	return row if not row.is_empty() else str(HELP.get(title, ""))
 
-## The dossier of room `id` (a map id). {"key", "name", "sections": []} where the room is unknown.
 static func build(sources: Sources, id: String) -> Dictionary:
 	var result: Dictionary = {"key": "", "name": "", "sections": []}
-	if sources == null or sources.catalogue == null or id.is_empty() or not sources.catalogue.rooms.has(id):
+	if sources == null or sources.catalogue == null or id.is_empty() or not sources.catalogue.room_table.has(id):
 		return result
 	var catalogue: MapCatalogue = sources.catalogue
-	var room: Dictionary = catalogue.rooms[id]
 	result["key"] = OverlayKeys.stable_key(catalogue, id)
-	result["name"] = str(room.get("name", ""))
+	result["name"] = catalogue.room_table.name_of(id)
 	var sections: Array[Dictionary] = []
 	if catalogue.mapped(id):
-		# MMapper's own data first (FEAT.27): what the room is, how it reads, the ways out and what is drawn; the note by its words.
 		sections.append(identity(sources, id))
 		sections.append(nature(sources, id))
 		sections.append(features(sources, id))
@@ -305,12 +302,11 @@ static func sky_word(sky: String) -> String:
 static func identity(sources: Sources, id: String) -> Dictionary:
 	var catalogue: MapCatalogue = sources.catalogue
 	var found: Dictionary = section("Room", false)
-	var room: Dictionary = catalogue.rooms[id]
-	add(found, "Name", room.get("name", ""), "MMapper")
+	add(found, "Name", catalogue.room_table.name_of(id), "MMapper")
 	add(found, "Area", catalogue.field(id, "area"), "MMapper")
 	if sources.overlay != null:
 		add(found, "Region", sources.overlay.region_of(catalogue, id), "overlay regions")
-	add(found, "MUME id", room.get("server_id", ""), "MMapper")
+	add(found, "MUME id", catalogue.room_table.server_of(id), "MMapper")
 	add(found, "Map id", id, "MMapper")
 	add(found, "Stable key", OverlayKeys.stable_key(catalogue, id), "OverlayKeys")
 	return found
@@ -333,15 +329,16 @@ static func nature(sources: Sources, id: String) -> Dictionary:
 static func features(sources: Sources, id: String) -> Dictionary:
 	var catalogue: MapCatalogue = sources.catalogue
 	var found: Dictionary = section("Features & services", false)
-	var fields: Dictionary = catalogue.rooms[id].get("fields", {})
+	var load_flags: Array = catalogue.room_table.values(id, "loadflag")
+	var mob_flags: Array = catalogue.room_table.values(id, "mobflag")
 	var loads: PackedStringArray = []
-	for flag: Variant in fields.get("loadflag", []):
+	for flag: Variant in load_flags:
 		loads.append(flag_word(str(flag), LOAD_WORDS))
-	add(found, "Found here", ", ".join(loads), "MMapper load flags", JSON.stringify(fields.get("loadflag", [])))
+	add(found, "Found here", ", ".join(loads), "MMapper load flags", JSON.stringify(load_flags))
 	var mobs: PackedStringArray = []
-	for flag: Variant in fields.get("mobflag", []):
+	for flag: Variant in mob_flags:
 		mobs.append(flag_word(str(flag), MOB_WORDS))
-	add(found, "Who and what", ", ".join(mobs), "MMapper mob flags", JSON.stringify(fields.get("mobflag", [])))
+	add(found, "Who and what", ", ".join(mobs), "MMapper mob flags", JSON.stringify(mob_flags))
 	add(found, "Services", PackedStringArray(BakedRooms.ids(catalogue, id, "services")), "MapPresentation.services")
 	var guild: String = BakedRooms.word(catalogue, id, "guild")
 	add(found, "Guild", guild, "MapPresentation.guild_kind", "from the guild flags, else the name and saved contents" if not guild.is_empty() else "")
@@ -352,21 +349,21 @@ static func exits(sources: Sources, id: String) -> Dictionary:
 	var catalogue: MapCatalogue = sources.catalogue
 	var found: Dictionary = section("Exits", false)
 	var shown: Dictionary = catalogue.exits_of(id)
-	var server: String = str(catalogue.rooms[id].get("server_id", ""))
+	var server: String = catalogue.room_table.server_of(id)
 	var filed_key: String = RoomKey.server(server) if not server.is_empty() else ""
 	var directions: Array = shown.keys()
 	directions.sort_custom(func(a: Variant, b: Variant) -> bool:
 		return (ORDER.find(a) if a in ORDER else 99) < (ORDER.find(b) if b in ORDER else 99))
 	for direction: String in directions:
 		var entry: Dictionary = shown[direction]
-		if not BakedRooms.visible(catalogue, id, direction) and ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
+		if not BakedRooms.visible(catalogue, id, direction) and catalogue.room_table.leads(id, direction).is_empty():
 			continue
 		var parts: PackedStringArray = []
 		var whys: PackedStringArray = []
 		var names: PackedStringArray = []
-		for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
+		for target: String in catalogue.room_table.leads(id, direction):
 			if catalogue.mapped(target):
-				names.append("%s (%s)" % [str(catalogue.rooms[target].get("name", "")), target])
+				names.append("%s (%s)" % [catalogue.room_table.name_of(target), target])
 		parts.append("→ " + (", ".join(names) if not names.is_empty() else "unknown"))
 		var flags: Array = entry.get("flags", [])
 		if "DOOR" in flags:
@@ -680,7 +677,7 @@ static func bridge_rows(found: Dictionary, catalogue: MapCatalogue, view: MapRoo
 static func ways(sources: Sources, id: String) -> Dictionary:
 	var found: Dictionary = section("Ways", true)
 	var catalogue: MapCatalogue = sources.catalogue
-	var room_exits: Dictionary = catalogue.rooms[id].get("exits", {})
+	var room_exits: Dictionary = catalogue.room_table.exits(id)
 	if sources.overlay != null:
 		for direction: String in ["up", "down"]:
 			if not room_exits.has(direction) or not BakedRooms.visible(catalogue, id, direction):
@@ -705,7 +702,6 @@ static func ways(sources: Sources, id: String) -> Dictionary:
 				var by: Variant = door.get("by", {})
 				add(found, "Door " + BakedRooms.SIDES[side], look.strip_edges(), "BakedEdges.door_on",
 					"the bake's record of the name \"%s\": %s" % [str(door.get("named", "")), str(by)] if not door.is_empty() else "")
-				# A door of growth: how it is drawn (GrowthDoorway, FIX.247), as the bake wrote it.
 				if door.has("growth") and not (door["growth"] as Dictionary).is_empty():
 					var growth: Dictionary = door["growth"]
 					add(found, "Door %s growth" % BakedRooms.SIDES[side], "%s%s%s" % [growth.get("style", ""),

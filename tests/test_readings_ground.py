@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import readings_ground as rg  # noqa: E402
 
+from bake.inputs import overlay_layer  # noqa: E402
 from bake.layout_py import overlay_load  # noqa: E402
 
 LAYER = os.path.join(ROOT, 'data', 'overlays', 'readings_ground.json')
@@ -68,9 +69,10 @@ class StatedGround(unittest.TestCase):
 
 
 class Dripping(unittest.TestCase):
-    def test_water_dripping_or_trickling_in_the_words_is_drips(self):
+    def test_water_from_overhead_in_the_words_is_drips(self):
         self.assertIn('trickles', rg.dripping('It is narrow. Water trickles in through narrow fissures in the roof. Torches line the walls.'))
         self.assertEqual(rg.dripping('A dry hall with a fine floor.'), '')
+        self.assertEqual(rg.dripping('Water trickles over the floor. The roof is sound.'), '')
 
 
 class Shipped(unittest.TestCase):
@@ -83,11 +85,16 @@ class Shipped(unittest.TestCase):
             for field, value in entry.items():
                 named = rg.family_in(value['kind'], *table[field])
                 if named == 'drips' and not value.get('family'):
-                    self.assertTrue(value['evidence'].endswith(rg.WITHHELD_OPEN_SKY), key)
+                    self.assertTrue(value['evidence'].endswith((rg.WITHHELD_OPEN_SKY, rg.WITHHELD_WORDS)), key)
                 else:
                     self.assertEqual(value.get('family', ''), named, key)
                 self.assertTrue(value['kind'] and value['origin'] == 'reading', key)
                 self.assertTrue(value['evidence'].startswith('reading (tools/readings_ground.py, Y.12)'), key)
+
+    def test_the_shipped_file_is_what_a_plain_run_writes(self):
+        rooms, report = rg.build(rg.store_paths.map_path(), rg.rr.READINGS)
+        with open(LAYER, encoding='utf-8') as handle:
+            self.assertEqual(overlay_layer.text(rg.layer(rooms, report)), handle.read())
 
     def test_the_layer_passes_the_overlay_loader(self):
         candidate = overlay_load.load_json(LAYER)

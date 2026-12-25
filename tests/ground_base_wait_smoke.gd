@@ -95,7 +95,7 @@ func nothing_drawn() -> bool:
 func knowing(share: int) -> Dictionary:
 	var rooms: Dictionary = {}
 	var index: int = 0
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		index += 1
 		if index % share == 0 or id == app.body_view.current:
 			rooms[id] = {"src": "live"}
@@ -297,7 +297,7 @@ func bounded_stage() -> void:
 func started_inside(laid: BakedMapLoad.Loaded, input: GroundInput, map_path: String) -> void:
 	var layout: MapLayout = catalogue.layout
 	var inside: String = ""
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD and catalogue.mapped(id):
 			inside = id
 			break

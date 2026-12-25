@@ -6,7 +6,7 @@ KINDS = (GROUND, MARK)
 BY = "land.side_ground"
 
 
-def ground_of(floors, landforms, hill, off):
+def ground_of(floors, landforms, hill, off, dry):
     rooms = {}
     for rid, floor in floors.items():
         if not isinstance(floor, (int, float)):
@@ -18,6 +18,8 @@ def ground_of(floors, landforms, hill, off):
             row["hill"] = True
         if rid in off:
             row["off"] = True
+        if rid in dry:
+            row["dry"] = dry[rid]
         rooms[str(rid)] = row
     return rooms
 

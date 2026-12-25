@@ -91,7 +91,7 @@ def story(layout):
 
 
 def marshiness(w, layout, rid):
-    if w.catalogue.field(rid, "terrain") != "SHALLOW":
+    if w.floors.water_terrain(rid) != "SHALLOW":
         return 0.0
     baked = story(layout)
     marsh = baked.get("marshiness") if isinstance(baked, dict) else None

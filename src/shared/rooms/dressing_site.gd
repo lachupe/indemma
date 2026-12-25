@@ -7,6 +7,8 @@ const CLOSERS: String = ":closers-v1"
 const STAMP_LENGTH: int = 24
 const LAND_SAMPLES: int = 5
 const SIDE_NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
+const THICKET_FLOOR_STEP: float = 0.75
+const WOOD_FLOOR_STEP: float = 1.1
 const MARSH_REEDS := Vector2(8.0, 22.0)
 const MARSH_STONES := Vector2(7.0, 1.0)
 
@@ -73,7 +75,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 	var layout: MapLayout = catalogue.layout
 	site.id = room
 	site.key = OverlayKeys.stable_key(catalogue, room)
-	site.name = str(catalogue.rooms.get(room, {}).get("name", ""))
+	site.name = catalogue.room_table.name_of(room)
 	site.terrain = BakedRooms.word(catalogue, room, "floor_terrain")
 	site.patch = overlay.resolve(catalogue, room) if overlay != null else {}
 	site.variant = TerrainPlacing.variant_of(catalogue, room, site.terrain, site.patch)
@@ -107,7 +109,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 	var zone: Dictionary = PlayZone.of(catalogue, room)
 	site.play_area = play_area_of(catalogue, room, zone, anchors, site.roads, site.terrain, all_sides)
 	site.area = site.play_area.laid()
-	site.keep_outs = DressingKeepOuts.of(catalogue, room, site.kept_clear, site.roads)
+	site.keep_outs = DressingKeepOuts.of(catalogue, room, site.kept_clear, site.roads, site.relief_scale)
 	if site.terrain == "HILLS" or site.terrain == "MOUNTAINS":
 		site.massif = layout.ground != null and not layout.ground.massif_style(room).is_empty()
 		for side_index: int in range(4):
@@ -146,7 +148,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, facts
 	site.input = {"id": room, "name": site.name, "terrain": site.terrain, "patch": site.patch, "region": site.region,
 		"stand": site.stand, "under": site.under, "bare_growth": site.bare, "biome": site.biome_density, "mood": site.mood, "species": site.species, "tier": site.canopy_tier, "raised": site.tree_raised,
 		"open": site.border_open, "closed": site.closed, "sides": all_sides, "zone": zone, "player": anchors.get("spot:player", {}),
-		"vertical": vertical, "roads": site.roads, "wells": site.wells, "cut": site.keep_outs.cut,
+		"vertical": vertical, "roads": site.roads, "wells": site.wells, "cut": site.keep_outs.cut, "roofed": site.keep_outs.roofed, "roofed_spans": site.keep_outs.roofed_spans, "floor": site.keep_outs.floor_height,
 		"middle": site.keep_outs.middle, "massif": site.massif, "slopes": site.slope_sides, "marsh": site.marsh,
 		"bare": site.bare_rock, "top": site.rock_top, "gnarled": site.gnarled, "one": site.one_tree, "miniature": site.miniature,
 		"features": site.features, "faces": site.face_rises, "dial": site.dial, "on_dial": site.on_dial, "relief": site.relief,
@@ -281,12 +283,16 @@ func place() -> Dictionary:
 					rng.randf_range(0.6, 1.2) if i < 6 else rng.randf_range(0.3, 0.55), rng.randf_range(0, TAU))
 		"UNDERWATER":
 			for i: int in range(mini(8, positions.size())):
-				TerrainPlacing.plant(groups, self, "reed", positions[i], 0.3 * rng.randf_range(0.7, 1.3), rng.randf_range(0, TAU))
+				var tall: float = 0.3 * rng.randf_range(0.7, 1.3)
+				TerrainPlacing.plant(groups, self, NatureKit.ordinary_reed(tall, light), positions[i], tall, rng.randf_range(0, TAU))
 	if canopy_tier == Canopy.LONE:
 		CanopyStand.dress(groups, self, rng, canopy_tier)
 	SideDressing.dress(groups, self)
 	if not under.is_empty():
 		dress_under(groups, rng)
+	elif stand == "deep":
+		rng.seed = (key + ":floor-v1").hash()
+		TerrainPlacing.floor_growth(groups, self, rng, WOOD_FLOOR_STEP)
 	if bare_rock:
 		TerrainPlacing.drop_rocks(groups, light)
 	var feature_groups: Dictionary[String, Array] = {}
@@ -306,6 +312,7 @@ func dress_under(groups: Dictionary[String, Array], rng: RandomNumberGenerator) 
 	var shrubs: Array = NatureKit.UNDERGROWTH["shrubs"]
 	if under == "whole":
 		TerrainPlacing.scatter(groups, self, rng, 36, shrubs, 1.1)
+		TerrainPlacing.floor_growth(groups, self, rng, THICKET_FLOOR_STEP)
 	else:
 		for i: int in range(3 if under == "patches" else 1):
 			TerrainPlacing.thicket(groups, self, rng, TerrainPlacing.lean_point(border_open, rng, 5.5), 1.8, 5, shrubs, 0.9)
@@ -317,7 +324,7 @@ func dress_shallow(groups: Dictionary[String, Array], rng: RandomNumberGenerator
 	for i: int in range(mini(reeds + stones, positions.size())):
 		var size: float = rng.randf_range(0.7, 1.35)
 		if i < reeds:
-			TerrainPlacing.plant(groups, self, "reed", positions[i], 0.45 * size, rng.randf_range(0, TAU))
+			TerrainPlacing.plant(groups, self, NatureKit.ordinary_reed(0.45 * size, light), positions[i], 0.45 * size, rng.randf_range(0, TAU))
 		else:
 			TerrainPlacing.strew(groups, self, bed[i % bed.size()], positions[i] + Vector3.UP * 0.02, 0.5 * size, rng.randf_range(0, TAU))
 	if marsh > 0.5:

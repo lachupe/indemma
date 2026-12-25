@@ -113,10 +113,11 @@
    "names": [
     "woman",
     "man female",
-    "mage"
+    "mage",
+    "man"
    ],
-   "picture": "inventory-1223/man-mage-female-tripo",
-   "shows": "dark-haired woman with bun in slate-blue layered robes",
+   "picture": "player-bodies-1224/man-mage-female-tripo",
+   "shows": "stern middle-aged woman with dark hair tied up in a bun, grey eyes, grey-blue layered robe with a brooch and shawl, wrapped forearms, boots",
    "source": "tripo-studio/player-bodies/pb04",
    "verdict": "accepted"
   }

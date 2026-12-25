@@ -29,7 +29,7 @@ var _sides := Records.new()
 var _floors := Records.new()
 var _owns := Records.new()
 
-func lay_out(rooms: Dictionary) -> void:
+func lay_out(rooms: Array[String]) -> void:
 	_ids.clear()
 	for id: String in rooms:
 		if id.is_valid_int():

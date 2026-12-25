@@ -12,8 +12,44 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, ro
 
 func both(map: MapCatalogue, a: String, direction: String, b: String, door: bool) -> void:
 	var flags: Array = ["EXIT", "DOOR"] if door else ["EXIT"]
-	map.rooms[a]["exits"][direction] = {"flags": flags, "door_flags": [], "door_name": "", "outgoing": [b]}
-	map.rooms[b]["exits"][MapPresentation.opposite(direction)] = {"flags": flags, "door_flags": [], "door_name": "", "outgoing": [a]}
+	map.room_table.set_exit(a, direction, {"flags": flags, "door_flags": [], "door_name": "", "outgoing": [b]})
+	map.room_table.set_exit(b, MapPresentation.opposite(direction), {"flags": flags, "door_flags": [], "door_name": "", "outgoing": [a]})
+
+func lids_of(place: Node) -> Array:
+	return place.get_children().filter(func(child: Node) -> bool: return child is MapRoof)
+
+func the_planned_roof_of_a_home(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var homes := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitRoofs.PATH)), "homes")
+	var full: Array = homes.values().filter(func(plan: Dictionary) -> bool:
+		return not TypedRead.arr(plan, "placements").is_empty() and TypedRead.dict(plan, "beside").is_empty() and HouseKitRoofs.span_of(plan) == Vector2.ONE)
+	check(not full.is_empty(), "a player's home of an elven town has a planned roof")
+	if full.is_empty():
+		return
+	var plan: Dictionary = TypedRead.dict_of(full[0]).duplicate(true)
+	plan.erase("alone")
+	plan["frame"] = str(map.layout.space(&"house:test:river").get("parent", ""))
+	plan["block"] = "10"
+	homes["10"] = plan
+	var under_plan := LocalSpaceRoot.new()
+	under_plan.configure(map, overlay, &"house:test:river", null, Vector3i.ZERO)
+	var lids := lids_of(under_plan)
+	check(lids.size() == 1 and under_plan.roofs.get("10") == lids[0], "the lid of a planned home is one the window lifts and fades: %s" % [under_plan.roofs])
+	check(lids.size() == 1 and HouseKitRoofs.over(lids[0] as MapRoof).size() == 1, "and it is drawn from its plan")
+	under_plan.free()
+	plan["placements"] = []
+	var open_top := LocalSpaceRoot.new()
+	open_top.configure(map, overlay, &"house:test:river", null, Vector3i.ZERO)
+	var walls: Node = open_top.get_node_or_null(LegendHouse.NODE)
+	check(lids_of(open_top).is_empty() and walls != null and walls.get_child_count() > 0, "a home planned without a roof stands with its walls alone")
+	open_top.free()
+	plan["frame"] = "space:elsewhere"
+	var other := LocalSpaceRoot.new()
+	other.configure(map, overlay, &"house:test:river", null, Vector3i.ZERO)
+	check(lids_of(other).size() == 1, "a plan of another place is not drawn: the older lid stays")
+	other.free()
+	homes.erase("10")
+	check(HouseReach.house_place(map, &"house:test:river") and not HouseReach.house_place(map, &"house:test:tiny"),
+		"a home that is a house is seen from beside, one that is its door alone is not")
 
 func run() -> void:
 	var map := MapCatalogue.new()
@@ -32,7 +68,7 @@ func run() -> void:
 	add_room(map, "40", Vector3i(10, 0, 0), "INDOORS", "A Cosy Parlour")
 	both(map, "4", "east", "40", true)
 	add_room(map, "6", Vector3i(2, 3, 0), "CITY", "A Far Street")
-	map.rooms["11"]["exits"]["east"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["6"]}
+	map.room_table.set_exit("11", "east", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["6"]})
 	add_room(map, "5", Vector3i(14, 0, 0), "FIELD", "A Quiet Field")
 	add_room(map, "50", Vector3i(14, 0, -1), "INDOORS", "A Snug Cellar")
 	both(map, "5", "down", "50", false)
@@ -40,15 +76,15 @@ func run() -> void:
 	add_room(map, "8", Vector3i(20, 1, 0), "CITY", "A Crowded Street")
 	both(map, "7", "west", "8", false)
 	add_room(map, "70", Vector3i(20, 5, 0), "INDOORS", "A Tiny Chamber")
-	map.rooms["7"]["exits"]["north"] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "", "outgoing": ["70"]}
-	map.rooms["70"]["exits"]["south"] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "", "outgoing": ["7"]}
+	map.room_table.set_exit("7", "north", {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "", "outgoing": ["70"]})
+	map.room_table.set_exit("70", "south", {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "", "outgoing": ["7"]})
 	for lane: Array in [["9", "90", 26, "A stone archway stands in the west wall."], ["12", "120", 32, "A plain lane."]]:
 		add_room(map, lane[0], Vector3i(int(lane[2]), 0, 0), "CITY", "A Lane")
 		add_room(map, lane[1], Vector3i(int(lane[2]) - 1, 0, 0), "INDOORS", "A Quiet Study")
-		map.rooms[lane[0]]["fields"]["description"] = [lane[3]]
-		map.rooms[lane[0]]["exits"]["west"] = {"flags": ["EXIT"] if lane[0] == "9" else ["EXIT", "DOOR"], "door_flags": [] if lane[0] == "9" else ["HIDDEN"],
-			"door_name": "", "outgoing": [lane[1]]}
-		map.rooms[lane[1]]["exits"]["east"] = {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "", "outgoing": [lane[0]]}
+		map.room_table.set_field(lane[0], "description", [lane[3]])
+		map.room_table.set_exit(lane[0], "west", {"flags": ["EXIT"] if lane[0] == "9" else ["EXIT", "DOOR"], "door_flags": [] if lane[0] == "9" else ["HIDDEN"],
+			"door_name": "", "outgoing": [lane[1]]})
+		map.room_table.set_exit(lane[1], "east", {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"], "door_name": "", "outgoing": [lane[0]]})
 	var file: String = "user://legend-home-%d.json" % OS.get_process_id()
 	scratch.append(file)
 	AtomicFile.write_text(file, JSON.stringify(SpaceFixture.file({
@@ -117,6 +153,7 @@ func run() -> void:
 		else:
 			check(root.icon == null and root.get_child_count() == 0, "%s: its root builds no model and no ground (%d children)" % [id, root.get_child_count()])
 		root.free()
+	the_planned_roof_of_a_home(map, overlay)
 	check(layout.door_only("1", west) == &"house:test:river" and layout.door_only("2", west) == &"house:test:river",
 		"the anchor's side and the side entrance's are the river house's doors: %s %s" % [layout.door_only("1", west), layout.door_only("2", west)])
 	check(layout.door_only("1", north).is_empty() and layout.side_door("2", west).is_empty(), "no other side is, and no side door's model stands at the entrance")
@@ -134,12 +171,37 @@ func run() -> void:
 	var seen: Dictionary = MapPresentation.boundary(map, overlay, "9", west)
 	check(str(seen.get("kind", "")) == "stone" and bool(seen.get("opening", false)) and not bool(seen.get("door", true)),
 		"and the shared side keeps that wall with its opening: %s" % [seen])
-	check(not MapPresentation.secret_door(LegendHomeWay.back_door(map, "90", east, map.rooms["90"]["exits"]["east"], layout)),
+	check(not MapPresentation.secret_door(LegendHomeWay.back_door(map, "90", east, map.room_table.exit_of("90", "east"), layout)),
 		"the back door of a home whose way in hides nothing is not drawn as a secret")
-	check(MapPresentation.secret_door(LegendHomeWay.back_door(map, "120", east, map.rooms["120"]["exits"]["east"], layout)),
+	check(MapPresentation.secret_door(LegendHomeWay.back_door(map, "120", east, map.room_table.exit_of("120", "east"), layout)),
 		"the back door of a home whose way in is a secret door stays secret")
 	check(str(layout.space(&"house:test:garden").get("door_look", "")) == "garden" and str(layout.space(&"house:test:parlour").get("door_look", "")) == "house",
 		"the garden's door is a garden's gate, the parlour's a house's door")
+	var garden_record: Dictionary = layout.space(&"house:test:garden").duplicate(true)
+	var front_frame: Variant = layout.frames.frame_of.get("3", null)
+	layout.frames.frame_of["3"] = &"space:fornost-erain"
+	LayoutPlacement.legend_garden(layout, garden_record)
+	if front_frame == null:
+		layout.frames.frame_of.erase("3")
+	else:
+		layout.frames.frame_of["3"] = front_frame
+	check(bool(garden_record.get("legend_garden", false)), "the layout's own rule marks the garden home in a town's look: %s" % [garden_record])
+	var parlour_record: Dictionary = layout.space(&"house:test:parlour").duplicate(true)
+	LayoutPlacement.legend_garden(layout, parlour_record)
+	check(not parlour_record.has("legend_garden"), "and leaves a house-look home unmarked")
+	var garden_root := Node3D.new()
+	var garden := LegendHouse.build(garden_root, map, overlay, garden_record)
+	var garden_lids: Array = garden_root.get_children().filter(func(child: Node) -> bool: return child is MapRoof)
+	var garden_plane: float = 0.0
+	if garden != null:
+		for child: Node in garden.get_children():
+			if child is Node3D:
+				garden_plane = maxf(garden_plane, maxf(absf((child as Node3D).position.x), absf((child as Node3D).position.z)))
+	check(garden != null and garden.get_child_count() > 0 and garden_lids.is_empty(),
+		"a legend garden home builds walls and no lid: %s %d" % [garden, garden_lids.size()])
+	check(is_equal_approx(garden_plane, Grid.SIZE * 0.5 + HouseKitCrown.PROUD),
+		"its walls stand on the closed-side line: %.2f" % garden_plane)
+	garden_root.free()
 	var crossing: Dictionary = RectIndex.crossing(layout, "1", "10")
 	check(not crossing.is_empty() and bool(crossing.get("entering", false)) and not bool(crossing.get("jump", false)),
 		"the walk west from the street enters the river house: %s" % [crossing])

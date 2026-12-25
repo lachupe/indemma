@@ -128,7 +128,7 @@ class KnobSide(unittest.TestCase):
                                      "103:south": {"drawn": "pocket"}, "104:north": {"drawn": "fall_opening"},
                                      "105:west": {"drawn": "none", "why": "under water"}}}, handle)
             knobs = side_small.mouth_knobs_of(tmp)
-        self.assertEqual(knobs, {("100", "n"), ("101", "w"), ("102", "e")}, "only the rock's ways: the others' sides as before")
+        self.assertEqual(knobs, {("100", "n"): "knob", ("101", "w"): "free_rock", ("102", "e"): "water_rock"}, "only the rock's ways: the others' sides as before")
         self.assertTrue(side_small.under_mouth({"kind": "drawn", "key": "100:north|"}, {}, None, 0, 0, knobs))
         self.assertTrue(side_small.under_mouth({"kind": "opening", "key": "101:west|"}, {}, None, 0, 0, knobs))
         self.assertFalse(side_small.under_mouth({"kind": "drawn", "key": "104:north|"}, {}, None, 0, 0, knobs))

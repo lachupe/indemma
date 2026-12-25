@@ -44,7 +44,7 @@ static func stairwell_model_of(map: MapCatalogue, record: Dictionary) -> String:
 	var front: Dictionary = map.layout.front_way(StringName(str(record.get("id", ""))))
 	var way: String = vertical_of(front)
 	var room: String = str(front.get("room", ""))
-	if way.is_empty() or not map.rooms.has(room):
+	if way.is_empty() or not map.room_table.has(room):
 		return str(record.get("icon", ""))
 	return "cave" if not BankMouth.way_of(map, StringName(str(record.get("id", ""))), record, front).is_empty() else stairwell_model(record, str(BakedRooms.exit_record(map, room, way, "way").get("kind", "")))
 
@@ -53,15 +53,20 @@ static func way_leads_in(map: MapCatalogue, record: Dictionary) -> bool:
 	var front: Dictionary = map.layout.front_way(id)
 	var way: String = vertical_of(front)
 	var room: String = str(front.get("room", ""))
-	if way.is_empty() or not map.rooms.has(room):
+	if way.is_empty() or not map.room_table.has(room):
 		return true
-	for target: String in ExitRule.of_room(map.rooms, room, way):
+	for target: String in map.room_table.leads(room, way):
 		var holder: StringName = map.layout.space_of(target)
 		while holder != MapLayout.WORLD and not str(holder).is_empty():
 			if holder == id:
 				return true
 			holder = StringName(str(map.layout.space(holder).get("parent", MapLayout.WORLD)))
 	return false
+
+static func shell_plan(map: MapCatalogue, id: StringName) -> String:
+	var record: Dictionary = map.layout.space(id)
+	var path := TypedRead.text(record, "model")
+	return path if shelled(record, TypedRead.text(record, "display")) and HouseKitCrown.is_shell(path) else ""
 
 static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
 	var files := PackedStringArray()
@@ -72,7 +77,7 @@ static func model_files(map: MapCatalogue, id: StringName) -> PackedStringArray:
 	if shown == "miniature":
 		if shelled(record, shown):
 			var shell_path: String = str(record["model"])
-			if shell_path.begins_with("res://") and ResourceLoader.exists(shell_path):
+			if not HouseKitCrown.is_shell(shell_path) and shell_path.begins_with("res://") and ResourceLoader.exists(shell_path):
 				files.append(shell_path)
 		return files
 	var way: Dictionary = map.layout.front_way(id)
@@ -150,9 +155,12 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 	else:
 		transform = to_parent * RectIndex.footprint_transform(map.layout, id)
 		if SpaceSchema.legend_house(record):
-			LegendHouse.build(self, map, visuals, record)
+			var home := LegendHouse.build(self, map, visuals, record)
+			var lid := TypedRead.meta(home, &"lid") as MapRoof
+			if lid != null:
+				roofs[lid.anchor_id] = lid
 			return
-		if str(record.get("outside", "")) == "none" or GemStand.fronts(map.layout, id):
+		if str(record.get("outside", "")) == "none" or GemStand.fronts(map.layout, id) or BuildingFront.side_drawn(self):
 			return
 		if str(record.get("icon", "")) == "ship":
 			add_icon(record)
@@ -178,6 +186,7 @@ func stand_model(shown: Dictionary, origin: Vector3i, ground_too: bool = false) 
 		if icon != null and not icon.earthen:
 			var way: Dictionary = EntranceModels.way_of(catalogue, record, entry)
 			HouseDoor.adopt(catalogue, icon, str(way.get("room", entry.get("room", ""))), str(way.get("dir", entry.get("dir", ""))), icon.drop_piece)
+	ModelFooting.submerge(self, origin)
 	BuildingFront.mark_structure(self)
 
 func add_icon(shown: Dictionary) -> void:
@@ -276,11 +285,16 @@ func configure_portal(map: MapCatalogue, visuals: MapOverlay, way: Dictionary, i
 	shown.merge({"inside": inside, "footprint_by": "hand" if bool(stands.get("hand", false)) else "side"}, true)
 	shown["front_fit"] = SpaceSchema.spot_fit(at, Vector2.ONE * (float(way["sized"]) if way.has("sized") else Grid.SIZE if not inside else SIDE_DOOR_SPOT), facing)
 	var piece: String = GemStand.way_piece(layout, BakedEdges.portal_on(map, room, str(way["dir"]), str(space)), str(space), room)
-	if piece == GemStand.FRONTED: return
+	if piece == GemStand.FRONTED or WayRecords.side_hangs_own_gate(map, room, str(way["dir"])): return
 	shown["icon"] = "cave" if piece in CaveMouth.SET_IN_PIECES or way.has(BankMouth.SILL) else "hut"
 	shown["smial_rooms"] = [member]
 	if piece == PortalIcon.WAYMARK:
 		shown["icon"] = PortalIcon.WAYMARK
+		shown.erase("smial_rooms")
+		shown.erase("kind")
+		shown["model"] = EntranceModels.BUILT
+	elif piece == "path":
+		shown["icon"] = "path"
 		shown.erase("smial_rooms")
 		shown.erase("kind")
 		shown["model"] = EntranceModels.BUILT
@@ -338,7 +352,7 @@ func cap_refused() -> bool:
 func in_town() -> bool:
 	var layout: MapLayout = catalogue.layout
 	var outside: String = outside_room()
-	if catalogue.rooms.has(outside) and layout.terrain_of(outside) in SettleRead.SETTLED_TERRAIN:
+	if catalogue.room_table.has(outside) and layout.terrain_of(outside) in SettleRead.SETTLED_TERRAIN:
 		return true
 	var holder: StringName = StringName(str(record.get("parent", MapLayout.WORLD)))
 	while holder != MapLayout.WORLD and not str(holder).is_empty():
@@ -346,7 +360,7 @@ func in_town() -> bool:
 		if str(outer.get("icon", "")) in SettleRead.SETTLED_ICONS or str(outer.get("kind", "")) in SettleRead.SETTLED_ICONS:
 			return true
 		holder = StringName(str(outer.get("parent", MapLayout.WORLD)))
-	if catalogue.rooms.has(outside) and layout.frame_of(outside) == MapLayout.WORLD:
+	if catalogue.room_table.has(outside) and layout.frame_of(outside) == MapLayout.WORLD:
 		return layout.ground.settled(outside)
 	return false
 
@@ -355,9 +369,9 @@ func words_say_rock() -> bool:
 	var text_rule := WordLists.rx("local_space_root.ROCK_TEXT")
 	for id: Variant in record.get("members", wanted):
 		var room: String = str(id)
-		if not catalogue.rooms.has(room):
+		if not catalogue.room_table.has(room):
 			continue
-		if name_rule.search(str(catalogue.rooms[room].get("name", "")).to_lower()) != null \
+		if name_rule.search(catalogue.room_table.name_of(room).to_lower()) != null \
 				or text_rule.search(catalogue.field(room, "description", "").to_lower()) != null:
 			return true
 	return false
@@ -373,7 +387,7 @@ const STONE_WORDS: Dictionary = {
 func rock_colour(tint: Color) -> Color:
 	var layout: MapLayout = catalogue.layout
 	var outside: String = outside_room()
-	var country: String = layout.terrain_of(outside) if catalogue.rooms.has(outside) else "FIELD"
+	var country: String = layout.terrain_of(outside) if catalogue.room_table.has(outside) else "FIELD"
 	var stone: String = country if country in ["MOUNTAINS", "HILLS"] else "CAVERN"
 	var grey: Color = terrain_colour("MOUNTAINS")
 	var own: Color = terrain_colour(stone)
@@ -381,8 +395,8 @@ func rock_colour(tint: Color) -> Color:
 	var hue := Color(own.r / mean, own.g / mean, own.b / mean)
 	var words: String = ""
 	for id: Variant in record.get("members", wanted):
-		if catalogue.rooms.has(str(id)):
-			words += " %s %s" % [str(catalogue.rooms[str(id)].get("name", "")), catalogue.field(str(id), "description", "")]
+		if catalogue.room_table.has(str(id)):
+			words += " %s %s" % [catalogue.room_table.name_of(str(id)), catalogue.field(str(id), "description", "")]
 	words = RoomWords.normalize(words)
 	for pattern: String in STONE_WORDS:
 		if WordLists.compiled(pattern).search(words) != null:
@@ -460,14 +474,14 @@ func build_cap() -> void:
 			if not beyond in inside and cap_cell(parent, cap_parent_cell(placed, beyond)) == "room":
 				crowded.append({"cell": flat, "side": side})
 	var entered_from: String = outside_room()
-	var known: bool = catalogue.rooms.has(entered_from)
+	var known: bool = catalogue.room_table.has(entered_from)
 	var country: String = catalogue.field(entered_from, "terrain", "FIELD") if known else "FIELD"
 	var turf: Color = Color(str((overlay.resolve(catalogue, entered_from) if known else {}).get("ground_color",
 		Vocab.ground_colours().get(country, Vocab.ground_colour("FIELD")))))
 	var outside: Dictionary = look()
 	var shown: Dictionary = {"rock_colour": rock_colour(outside["tint"] as Color), "turf_colour": turf * Color(1.04, 1.06, 1.0),
 		"tint": (outside["tint"] as Color) * Color(0.86, 0.85, 0.84), "saturation": outside["saturation"]}
-	var words: String = "%s %s" % [catalogue.rooms[entered_from]["name"], catalogue.field(entered_from, "description", "")] if known else ""
+	var words: String = "%s %s" % [catalogue.room_table.name_of(entered_from), catalogue.field(entered_from, "description", "")] if known else ""
 	var land_at := Callable()
 	if even and parent == MapLayout.WORLD and layout.has_land():
 		var ground_of: GroundHeight = layout.ground
@@ -486,8 +500,8 @@ func cap_door(id: String, side: int, edge: Dictionary) -> bool:
 	if not bool(edge.get("opening", false)) or not bool(edge.get("door", false)):
 		return false
 	var layout: MapLayout = catalogue.layout
-	for target: Variant in catalogue.exits_of(id).get(BakedRooms.SIDES[side], {}).get("outgoing", []):
-		if catalogue.rooms.has(str(target)) and not SpaceRead.within(layout, layout.space_of(str(target)), space):
+	for target: Variant in catalogue.known_outgoing(id, BakedRooms.SIDES[side]):
+		if catalogue.room_table.has(str(target)) and not SpaceRead.within(layout, layout.space_of(str(target)), space):
 			return true
 	return false
 
@@ -607,7 +621,7 @@ func cap_floor() -> float:
 
 func look() -> Dictionary:
 	var outside: String = outside_room()
-	var colours: Array = Palette.for_room(overlay.resolve(catalogue, outside) if catalogue.rooms.has(outside) else {})
+	var colours: Array = Palette.for_room(overlay.resolve(catalogue, outside) if catalogue.room_table.has(outside) else {})
 	return {"tint": colours[0], "saturation": float(colours[1])}
 
 func drawn_scale() -> float:
@@ -685,7 +699,7 @@ func follow(current: String) -> void:
 	var layout: MapLayout = catalogue.layout
 	var entrance: int = int(record.get("front_level", 0))
 	var shown: Vector2i = StoreyRead.shown_storeys(layout, space, current) + Vector2i.ONE * entrance
-	body_room = current if catalogue.rooms.has(current) and layout.space_of(current) == space else ""
+	body_room = current if catalogue.room_table.has(current) and layout.space_of(current) == space else ""
 	if shown == levels and _followed and not covers_changed():
 		stand_over_body()
 		return
@@ -833,6 +847,13 @@ func build_shell() -> void:
 	made.space = space
 	add_child(made)
 	made.transform = layout.frame_transform(space).affine_inverse() * RectIndex.footprint_transform(layout, space)
+	if HouseKitCrown.is_shell(path):
+		if made.place_shell(path, window.shell_draft(space) if window != null else null, "Shell"):
+			stand_shell(made)
+		else:
+			remove_child(made)
+			made.free()
+		return
 	var deep: float = size.x if quarter else size.y
 	var tallest: float = float(record.get("model_height", INF))
 	var grown: float = float(record.get("model_scale", 1.0))
@@ -845,6 +866,9 @@ func build_shell() -> void:
 	made.position += made.transform.basis * shift
 	var moved: Vector2 = record.get("model_shift", Vector2.ZERO)
 	made.position += Vector3(moved.x, 0.0, moved.y)
+	stand_shell(made)
+
+func stand_shell(made: PortalIcon) -> void:
 	made.set_meta("shell", true)
 	made.refresh_extent()
 	made.attach_inhabited_porch(str(record.get("icon", record.get("family", "house"))), record)
@@ -877,7 +901,7 @@ func hides(id: String, current: String) -> bool:
 	return shell != null and id in wanted and not under_shell(current)
 
 func under_shell(current: String) -> bool:
-	if shell == null or current.is_empty() or not catalogue.rooms.has(current):
+	if shell == null or current.is_empty() or not catalogue.room_table.has(current):
 		return false
 	return SpaceRead.within(catalogue.layout, catalogue.layout.space_of(current), space)
 
@@ -973,9 +997,6 @@ func fit_lid(roof: MapRoof, cluster: Dictionary) -> void:
 	placed.origin.y = RectIndex.room_transform(catalogue.layout, anchor, frame, window.origin).origin.y
 	roof.transform = transform.affine_inverse() * placed
 
-static func lays_footprint_ground(record: Dictionary, shown_as: String = "portal") -> bool:
-	return shown_as == "miniature" or str(record.get("icon", "")) != "cave"
-
 func ground_holes(placed: Transform3D) -> Array[Rect2]:
 	var layout: MapLayout = catalogue.layout
 	var holes: Array[Rect2] = []
@@ -997,58 +1018,25 @@ func ground_holes(placed: Transform3D) -> Array[Rect2]:
 	return holes
 
 func build_ground() -> void:
-	if not lays_footprint_ground(record, display) or bool(record.get("inside", true)) or outside_room().is_empty() or not DiscoveryPolicy.of(catalogue).space_drawn(catalogue, space) \
-			or (StringName(record["parent"]) != MapLayout.WORLD and FrameLandFile.has(catalogue, StringName(record["parent"]))):
+	if not FootNumbers.lays(catalogue, space, display) or not DiscoveryPolicy.of(catalogue).space_drawn(catalogue, space):
 		return
 	var layout: MapLayout = catalogue.layout
-	var outside: String = outside_room()
-	if display == "miniature" and FootRead.stands_on_land(layout, space):
-		return
-	if FootRead.cuts_land(layout, space) or str(record.get("footing", "")) == "draped":
-		return
-	var parent: StringName = record["parent"]
-	var outside_cell: Vector3i = RectIndex.authored_cell(layout, outside)
-	var fit: Dictionary = record["front_fit"]
-	var centre: Vector2 = fit["at"]
-	var half: Vector2 = (fit["size"] as Vector2) * 0.5
 	ground = Node3D.new()
 	ground.name = "Ground"
 	add_child(ground)
 	var placed: Transform3D = layout.frame_transform(space) if display == "miniature" else RectIndex.footprint_transform(layout, space)
 	ground.transform = placed.affine_inverse()
-	var terrain: String = FootRead.ground_terrain(catalogue, record, outside)
-	var tint := Color(Vocab.ground_colour(terrain)) if FootRead.stated_ground(record) \
-		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", Vocab.ground_colour(terrain))))
+	var shown: Dictionary = FootNumbers.laid(catalogue, overlay, space, display)
+	var cells: Array[Vector3i] = shown["cells"]
 	var holes := ground_holes(placed)
-	var blend: bool = display != "miniature" and FootRead.blends_with_land(layout, space)
-	var cells: Array[Vector3i] = []
-	if record.has("cells"):
-		cells.assign(record["cells"])
-	else:
-		for y: int in range(floori(centre.y - half.y + 0.5), ceili(centre.y + half.y - 0.5) + 1):
-			for x: int in range(floori(centre.x - half.x + 0.5), ceili(centre.x + half.x - 0.5) + 1):
-				cells.append(Vector3i(x, y, outside_cell.z))
-	cells = FootRead.ground_cells(layout, space, cells)
-	var roads: Dictionary = {} if display == "miniature" \
-		else GroundTable.foot_roads(cells, FootRead.beside_rooms(layout, cells, parent), GroundTable.data_roads(catalogue))
+	var blend: bool = shown["blend"]
 	var level: float = float(record.get("land", 0.0)) + SurfaceRank.offset(SurfaceRank.Layer.FOOT_GROUND)
 	var memo: Dictionary = {}
 	var seated: bool = blend and seated_space(layout, space, memo)
-	var land_owned: bool = parent == MapLayout.WORLD and FootRead.land_owns_foot(layout, space, cells)
 	for cell: Vector3i in cells:
-		if parent == MapLayout.WORLD and display != "miniature" and (land_owned or layout.ground.owns(Vector2i(cell.x, cell.y))):
+		var numbers: Dictionary = FootNumbers.cell_numbers(catalogue, shown, cell)
+		if numbers.is_empty():
 			continue
-		var widths := Vector4.ZERO
-		var styles := Vector4.ZERO
-		var painted: Color = roads.get(cell, Color(0, 0, 0, 0))
-		for side: int in range(4):
-			if painted[side] <= 0.0:
-				continue
-			widths[side] = painted[side]
-			for room: String in layout.rooms_at(parent, cell + Grid.OFFSETS[side]):
-				var road: Dictionary = BakedRooms.exit_record(catalogue, room, Grid.SIDES[(side + 2) % 4], "road")
-				if not road.is_empty():
-					styles[side] = float(RoadLines.STYLE_IDS[road["style"]])
 		var middle: Vector3 = RectIndex.units(cell)
 		var parts: Array[Rect2] = [Rect2(middle.x - Grid.SIZE * 0.5, middle.z - Grid.SIZE * 0.5, Grid.SIZE, Grid.SIZE)]
 		var fills: Array[Rect2] = []
@@ -1060,12 +1048,10 @@ func build_ground() -> void:
 				if shell != null and under.has_area():
 					fills.append(under)
 			parts = left
-		var sides := Vector4.ZERO
+		var sides: Vector4 = numbers["sides"]
 		var rim := PackedFloat32Array()
-		var grounds := PackedColorArray()
 		if blend:
-			var baked: Dictionary = FootRead.rim(layout, space, cell)
-			sides = baked.get("s", Vector4.ZERO)
+			var baked: Dictionary = numbers["baked"]
 			var targets: Array[PackedFloat32Array] = []
 			var lower: Array[PackedFloat32Array] = []
 			var joined: bool = false
@@ -1090,15 +1076,13 @@ func build_ground() -> void:
 				for value: Variant in TypedRead.arr_of(baked["l"][side]):
 					targets[side].append(float(value) - level)
 				joined = true
-			grounds = baked.get("g", PackedColorArray())
 			if sides != Vector4.ZERO or joined or seated:
 				rim = edge_heights(layout, cell, sides, targets, level, lower, seated)
 		for part: Rect2 in parts + fills:
 			if part.size.x < 0.02 or part.size.y < 0.02:
 				continue
-			var piece: MeshInstance3D = ground_piece(cell, tint, GroundKinds.TYPES.get(terrain, 0), widths, styles,
-				Rect2(part.position - Vector2(middle.x, middle.z), part.size) if not holes.is_empty() else Rect2(), sides, rim, grounds)
-			(piece.material_override as ShaderMaterial).set_shader_parameter("weathered", blend)
+			var piece: MeshInstance3D = ground_piece(cell, FootNumbers.held_of(shown, cell, numbers), window.plans if window != null else null, catalogue,
+				Rect2(part.position - Vector2(middle.x, middle.z), part.size) if not holes.is_empty() else Rect2(), rim)
 			piece.position.y += float(record.get("land", 0.0))
 			(under_shell_ground() if part in fills else ground).add_child(piece)
 	if seated and icon != null and not ModelFooting.applies(self):
@@ -1267,23 +1251,21 @@ static func warm_drawn() -> Array[Dictionary]:
 	rim.resize((RIM_STEPS + 1) * (RIM_STEPS + 1))
 	var drawn: Array[Dictionary] = []
 	for terrain_type: int in RoomAttach.WARM_FLOORS:
-		drawn.append({"piece": ground_piece(Vector3i.ZERO, Color.WHITE, terrain_type, Vector4.ZERO, Vector4.ZERO)})
-		drawn.append({"piece": ground_piece(Vector3i.ZERO, Color.WHITE, terrain_type, Vector4.ZERO, Vector4.ZERO, Rect2(), Vector4.ZERO, rim)})
+		var held: Dictionary = FootNumbers.held_with(terrain_type, Color.WHITE, Vector3i.ZERO, FootNumbers.plain())
+		drawn.append({"piece": ground_piece(Vector3i.ZERO, held)})
+		drawn.append({"piece": ground_piece(Vector3i.ZERO, held, null, null, Rect2(), rim)})
 	return drawn
 
-static func ground_piece(cell: Vector3i, tint: Color, terrain_type: int, widths: Vector4, styles: Vector4,
-		part: Rect2 = Rect2(), sides: Vector4 = Vector4.ZERO, rim: PackedFloat32Array = PackedFloat32Array(),
-		grounds: PackedColorArray = PackedColorArray()) -> MeshInstance3D:
-	var material := RoomAttach.ground_material(null, {"ground_color": tint, "map_origin": Vector2(cell.x, -cell.y) * Grid.SIZE,
-		"terrain_type": terrain_type, "road_widths": widths, "edge_widths": widths, "road_styles": styles})
+static func ground_piece(cell: Vector3i, held: Dictionary, plans: RoomPlans = null, catalogue: MapCatalogue = null,
+		part: Rect2 = Rect2(), rim: PackedFloat32Array = PackedFloat32Array()) -> MeshInstance3D:
+	var inputs: Dictionary = held.duplicate()
+	for name: String in FloorNumbers.LEADING:
+		inputs.erase(name)
 	var view := MeshInstance3D.new()
-	if sides != Vector4.ZERO:
-		material.set_shader_parameter("land_sides", sides)
-		material.set_shader_parameter("land_round", GroundKinds.LAND_ROUND)
-		material.set_shader_parameter("relief_in_uv2", true)
-	if not grounds.is_empty():
-		material.set_shader_parameter("cell_blend", true)
-		material.set_shader_parameter("cell_grounds", grounds)
+	if inputs.has("land_sides"):
+		inputs["relief_in_uv2"] = true
+	var picture: FloorPicture = FloorPictureJob.begin_held(plans, false, catalogue, held)
+	var material := RoomAttach.ground_material(null, inputs, false, picture)
 	if not rim.is_empty() and not part.has_area():
 		material.set_shader_parameter("relief_in_uv2", true)
 		view.mesh = rim_mesh(rim)
@@ -1309,7 +1291,7 @@ func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: S
 		roof.take_off(inside)
 		WindowRoofs.follow_turf_walls(window, roof, inside)
 		if window != null:
-			WindowRoofs.follow_way_lids(window.views, roof, inside)
+			WindowRoofs.follow_way_lids(window.views, roof, inside, window.catalogue)
 		if over:
 			roof.set_faded(false)
 		elif inside:

@@ -85,9 +85,9 @@ const WAY_COUNTRY: Array[String] = ["HILLS", "MOUNTAINS"]
 
 static func way_sides(catalogue: MapCatalogue, id: String) -> int:
 	var layout: MapLayout = catalogue.layout
-	if layout == null or not catalogue.rooms.has(id) or not way_room(catalogue, id):
+	if layout == null or not catalogue.room_table.has(id) or not way_room(catalogue, id):
 		return 0
-	var exits: Dictionary = catalogue.rooms[id]["exits"]
+	var exits: Dictionary = catalogue.room_table.exits(id)
 	var country: bool = catalogue.field(id, "terrain", "FIELD") in WAY_COUNTRY
 	var bits: int = 0
 	for side: int in range(4):
@@ -96,12 +96,12 @@ static func way_sides(catalogue: MapCatalogue, id: String) -> int:
 		if beyond.size() != 1:
 			continue
 		var other: String = str(beyond[0])
-		if not catalogue.rooms.has(other) or not (country or catalogue.field(other, "terrain", "FIELD") in WAY_COUNTRY):
+		if not catalogue.room_table.has(other) or not (country or catalogue.field(other, "terrain", "FIELD") in WAY_COUNTRY):
 			continue
-		var back: Dictionary = (catalogue.rooms[other]["exits"] as Dictionary).get(Grid.SIDES[(side + 2) % 4], {})
+		var back: Dictionary = catalogue.room_table.exit_of(other, Grid.SIDES[(side + 2) % 4])
 		if MapPresentation.secret_door(out) or MapPresentation.secret_door(back):
 			continue
-		if not ((other in (out.get("outgoing", []) as Array) and way_marked(out)) or (id in (back.get("outgoing", []) as Array) and way_marked(back))):
+		if not ((other in catalogue.room_table.outgoing(id, Grid.SIDES[side]) and way_marked(out)) or (id in catalogue.room_table.outgoing(other, Grid.SIDES[(side + 2) % 4]) and way_marked(back))):
 			continue
 		if way_room(catalogue, other) and not ElevationRead.ledge_between(layout, id, other) and not ElevationRead.ledge_between(layout, other, id):
 			bits |= 1 << side

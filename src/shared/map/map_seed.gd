@@ -24,6 +24,14 @@ static func room_files(folder: String) -> PackedStringArray:
 		out.append(folder.path_join(ROOMS_FOLDER).path_join(name))
 	return out
 
+static func read_files(folder: String) -> Dictionary[String, PackedByteArray]:
+	var out: Dictionary[String, PackedByteArray] = {MAP_FILE: FileAccess.get_file_as_bytes(folder.path_join(MAP_FILE))}
+	if FileAccess.file_exists(folder.path_join(MARKERS_FILE)):
+		out[MARKERS_FILE] = FileAccess.get_file_as_bytes(folder.path_join(MARKERS_FILE))
+	for file: String in room_files(folder):
+		out[ROOMS_FOLDER + "/" + file.get_file()] = FileAccess.get_file_as_bytes(file)
+	return out
+
 class Parsed:
 	extends RefCounted
 	var rooms: Array[Dictionary] = []

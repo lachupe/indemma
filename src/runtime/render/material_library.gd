@@ -72,6 +72,10 @@ const TWIN: String = "twin|"
 const TWIN_OF: String = "of|"
 const DARKENED: String = "dark|"
 const DARKENED_OF: String = "dark_of|"
+const SCALE_KEPT: String = "scaled|"
+const SCALE_KEPT_OF: String = "scaled_of|"
+const RESKINNED: String = "reskinned|"
+const RESKINNED_OF: String = "reskinned_of|"
 const KEPT: String = "keep|"
 ## A `nearest` model's depth pass, by cull mode (front_depth()).
 const FRONT_DEPTH: String = "front_depth|"
@@ -292,6 +296,37 @@ static func darkened(plain: StandardMaterial3D, by: Color) -> StandardMaterial3D
 	made.albedo_color = Color(made.albedo_color.r * by.r, made.albedo_color.g * by.g, made.albedo_color.b * by.b, made.albedo_color.a)
 	_cache[DARKENED + id] = made
 	_cache[DARKENED_OF + id] = plain
+	keep(made)
+	return made
+
+## The one of a particle material that heeds each particle's own size, so that one not yet born (scale 0) is not drawn
+## as a full quad.
+static func scale_kept(plain: StandardMaterial3D) -> StandardMaterial3D:
+	assert(Threads.main(), "MaterialLibrary is main-thread only")
+	var id: String = str(plain.get_instance_id())
+	if _cache.get(SCALE_KEPT_OF + id) == plain:
+		return _cache[SCALE_KEPT + id] as StandardMaterial3D
+	var made := plain.duplicate() as StandardMaterial3D
+	made.billboard_keep_scale = true
+	_cache[SCALE_KEPT + id] = made
+	_cache[SCALE_KEPT_OF + id] = plain
+	keep(made)
+	return made
+
+static func reskinned(plain: StandardMaterial3D, skin: Texture2D, lit: float) -> StandardMaterial3D:
+	assert(Threads.main(), "MaterialLibrary is main-thread only")
+	var id: String = "%d|%d" % [plain.get_instance_id(), skin.get_instance_id()]
+	if _cache.get(RESKINNED_OF + id) == plain:
+		return _cache[RESKINNED + id] as StandardMaterial3D
+	var made := plain.duplicate() as StandardMaterial3D
+	made.albedo_texture = skin
+	made.albedo_color = Color.WHITE
+	made.emission_enabled = true
+	made.emission = Color.BLACK
+	made.emission_texture = skin
+	made.emission_energy_multiplier = lit
+	_cache[RESKINNED + id] = made
+	_cache[RESKINNED_OF + id] = plain
 	keep(made)
 	return made
 

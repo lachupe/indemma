@@ -105,9 +105,9 @@ func run() -> void:
 	var link := LinkStatus.new()
 	root.add_child(link)
 	link.show_state("connected", "connected", "driving")
-	check(link.words.text == "Connected", "driving reads Connected: %s" % link.words.text)
+	check(link.words() == "Connected", "driving reads Connected: %s" % link.words())
 	link.show_state("connected", "connected", "observing")
-	check(link.words.text == "Watching", "observing reads Watching: %s" % link.words.text)
+	check(link.words() == "Watching", "observing reads Watching: %s" % link.words())
 	link.free()
 
 	if not failed:

@@ -34,10 +34,10 @@ func drawn(key: String) -> bool:
 	return lid != null and not lid.pieces.is_empty()
 
 func step_before(room: String) -> String:
-	var rooms := app.catalogue.rooms
+	var rooms := app.catalogue.room_table
 	for direction: String in ["down", "north", "east", "south", "west", "up"]:
-		for target: String in ExitRule.of_room(rooms, room, direction):
-			if room in ExitRule.of_room(rooms, target, BakedRooms.opposite(direction)):
+		for target: String in rooms.leads(room, direction):
+			if room in rooms.leads(target, BakedRooms.opposite(direction)):
 				return target
 	return ""
 

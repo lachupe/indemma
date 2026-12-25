@@ -267,6 +267,39 @@ its building cluster and lid are dropped and its walls stay, as for a name that 
 *Held by* `tests/test_kit_house.py`, `tests/test_broken_roofs.py`.
 *From* FIX.1526, FEAT.633.
 
+**5.14 A place's own house kit is a row of data.** `places` in `data/props/wall_kits.json` names, for a space, the kit that stands in for a roofed people's kit there and in every space inside it. The nearest space with a row decides, and an empty row keeps
+the people's kit. It is applied last: a hand's kit, an open room, hewn rock, another people's kit and a room whose own words name another material stay as they are; a material that was only derived gives way, and wood in the room's own words is the
+lining of a kit with an inside partner. But a home (a room whose own terrain is INDOORS; the rooms of a larger building, terrain CITY, stay white) whose own words say that it or its walls are built of wood or of living branches stands in wood outside too: the room must name the material itself (stated or described, never derived) and its description must say it is built of it
+(`data/vocab/room_words.json` material_rule.BUILT_OF_WOOD); panels, a growth over the wall, a colour or furniture do not count. The house decides as one, by the building or space whose wear is voted (fact wall.wears): the vote must be wood and more than half of its rooms must say so, so one wooden room never turns a white house.
+The house of a legend's home seen from the street asks the same rules. No code names a place. What the people's kit decides by its name (ruins, gates, battlements) a place's kit takes from `wall_kits.people_kit()`.
+*Held by* `tests/test_wall_wear.py`, `tests/test_layout_facts.py`, `tests/test_edges_kits.py`, `tests/test_battlements.py`.
+*From* 0174, FEAT.407.
+
+**5.15 A window stands only where there is open air before it.** What stands before a stretch of wall is one fact
+(wall.stands_before, `bake/inputs/open_air.py`): another closed room, rock, raised earth, the town's wall or a lane's house within three units,
+judged at the window's own height over the whole three units. A wall between a closed room and an open one is asked from the closed room; a yard's own wall from the yard. The side step lays the same kit's plain wall there and the edge step names the plot house whose wall is blank there;
+neither has a rule of its own. Three units, because everything that blocks a window stands within 2.2 (touching, or the town's wall outside its
+rooms) and the next thing out is an alley of 3.3 a player walks. A gallery, a balcony or a window the rooms' own words give is air. The rule never
+reads ways or secrets, so no window tells of a hidden one.
+*Held by* `tests/test_open_air.py`; `tools/windows_census.py` measures the baked windows.
+*From* FIX.1638.
+
+**5.16 The ground inside a town slopes only where its space states a hillside.** The `hillside` of a space in `data/overlays/layout_hand.json` gives the height of the town's ground at every point: lines from south to north with a height at each point, straight between the points
+and from line to line, in metres over the floor of the storey it names. `bake/inputs/hillside_spec.py` is its one reader. The rooms it names stand on it and their floors slope with it; a room in `ramps` has a sloping floor of its own; under a room in `over` the ground runs on. Open ground takes the higher of the slope and the town's own land; where the slope lies below its storey's floor, a ledge under the town, it takes the slope. A named room states no height of its
+own (`elevation`, `instance_grade`): the layout stops on both. The town's land, the floors, the homes' doors, the walls' feet and the storey shown to a walker all follow from the one statement: on a ledge below the storey the slope is measured from, that storey is shown, for the ground is its land. Where one of two rooms stands on the hillside they meet across a side where their
+floors do, within `FLOORS_MEET`, whatever their storeys and the word of their exit, and the way between them is the ground itself, no stair; a way up or down over a greater rise, a storey at most, is a stair between them (`bake/layout_py/town_hill.py` `beside`, the ground record's `hb`, which the game reads). A town that states none keeps every byte of its land. No code names a town, a room or a height of one.
+*Held by* `tests/test_hillside.py`, `tests/test_way_placement.py`, `tests/test_hand_exits_meet.py`, `tests/test_overlay_check.py`, `tests/town_hillside_smoke.gd`.
+*From* FEAT.763, MAPEDIT.1527.
+
+**5.17 The words name the way, never the view.** The kind of a way up or down is read from the rooms' sentences. A shape the land has as well (a slope, a climb) does not count in a clause about the distance or the horizon. A walked way with a door in the floor opens
+the floor only as wide as its lid (`under_door` in `data/props/way_shapes.json`), in the bake and in the game alike. A hidden lid of planks stays planks when it is found; it is a face of rock only where the room above it is natural rock underground.
+*Held by* `tests/test_way_kinds.py`, `tests/test_way_shapes.py`, `tests/test_edges_door_look.py`, `tests/way_openings_smoke.gd`.
+*From* FIX.1655, 0504.
+*Hand-over.* Steps woken: 3 (door look and doors), 3l and 3r, 5 and 5h, 6c, 6e, 6w, 7k, 7p, 7v, 8 and 8s, 8w (by `bake/edges/door_look.py`, `bake/edges/doors.py`, `bake/shared/way_shape.py`, `bake/ways/kinds.py`, `data/props/way_shapes.json`). Outputs that must stay equal: every room, edge and way whose way has no door in the floor, and every hidden lid that already reads as planks. Outputs that change: the baked door of a walked way under a door (the lid in 1880 above 3306 becomes planks, not a found face of rock) and the opening of that way, now as wide as its lid.
+
+**5.18 A long wall module the ground does not carry is laid again in short pieces where it is stood.** `side_pieces.stand()` does it for every course given its side; no other pass lays it again, and the short piece is of the same model as the long one (`short` and `pairs` in `data/props/side_families.json`).
+*Held by* `tests/test_wall_slopes.py`, `tests/test_side_families.py`, `tests/test_side_stones.py`. *From* FIX.1632.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,
@@ -337,7 +370,7 @@ takes the whole map.
 | `3r` | decides the facts of a room that the game reads: sky, ground, ways | room |
 | `3y` | judges the edges and the doors and stops the bake on a fault | check |
 | `5h` | solves the height of every room and lays the coarse land | room |
-| `5` | lays the land on those heights: water, cliffs, and the floors in the ground | tile |
+| `5` | lays the land on those heights: water, cliffs, and the floors in the ground (the deck of a room up a tree is a fixed floor and lays no ground: the land under it is the land round it, and the deck stands 2.0 over the highest land under its whole rect and 1.2 over its ladder's lower room, raised once on the finished surface by `bake/land/aloft_deck.py`, joined decks together and from the bottom up, so a ladder that starts on another deck counts that deck's raised floor; the planes stage keeps the land of its cells as the raise measured it, a neighbour's wall in words is not laid in there, and keeps the floors at its ladder's foot; `aloft_decks` checks both heights on the finished files; a building entered off that deck stands on that land, its way in at the deck: `bake/planes/aloft_fronts.py`; a bridge drawn as a model stands `settle.model_floor()` over the rooms below it, the model's hang `walk.under` of `data/props/imported_pieces.json` and the game's seat `MODEL_SEAT` counted, raised by `deck_floor.deck_floor()`, read back by the rule check `deck_headroom`, which counts and names the bridges of `settle.MODEL_KEPT`, each a room with its reason (7.4), left out of both) | tile |
 | `6e` | answers the sides that step 3 left open because they depend on the land | side |
 | `6c` | names the rooms and frames that belong to a cave shell | cave |
 | `6w` | decides how every way climbs on the land and where it ends | room |
@@ -351,7 +384,7 @@ takes the whole map.
 | `7k` | makes the cave shells and the play zones | cave |
 | `7ky` | judges the cave shells and stops the bake on a fault | check |
 | `8s` | seats every way on the finished land and fixes its heights | room |
-| `8w` | writes the ways as one file for the game | file |
+| `8w` | writes the ways as one file for the game, and the hand receipts | file |
 | `8` | finds the last place of every space and lays the layout out for the game | space |
 | `8o` | lists who draws the ground at every point | cell |
 | `8i` | makes the small pictures that the land shader reads | tile |
@@ -359,11 +392,14 @@ takes the whole map.
 | `8y` | judges the ways, the hand edits and the layout, and stops the bake on a fault | check |
 | `8g` | draws the ground and cover pictures for the far view, in Godot | picture |
 | `8f` | draws the far view, in Godot | tile |
-| `8t` | makes ground, trees and props of every room, in Godot | room |
+| `8t` | makes ground, trees and props of every room, and the floor numbers of the drawn rooms that need a floor picture (a road, a border, a shore, or a water floor of terrain 4 to 6; a sea bottom needs none), taken from the ground record before any dressing, with the kind the floor is drawn with (a floor the room's words name is CITY on land: the names are the store pieces `room_floor`, put by step 5 from `room_floors.json`, and a changed name wakes that room alone), and without relief, with the open ground, the floor kind and the culture floor of the room (`FloorLook`, shared with the game; false or 0 left out), in Godot | room |
 | `8tp` | packs the room tiles that changed | tile |
 | `8te` | writes the room tiles as one file | file |
+| `8u` | draws where the grounds, roads and shores of a room floor lie, as one small picture | picture |
+| `8ue` | writes the floor pictures as one file | file |
 | `8c` | packs the side pieces that changed into tiles | tile |
 | `8ce` | writes the side tiles as one file | file |
+| `8m` | writes the rooms of the map as one table for the game | file |
 | `9` | lists every file with what it was made from | file |
 | `10` | judges the far view and the list of files, reads every earlier verdict back, and stops the bake on a fault | check |
 | `11` | puts the release into `data/world/` | file |
@@ -388,8 +424,9 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 2.5 | `world.json` and its piece `world_meta` hold the hash of the map and the sum of `found.json` | FEAT.586 |
 | 2.5 | `mountain_block` of `5` holds two clocks; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdict `layout_pieces` of `8y` holds the sum of the piece of `8x`, and every kept verdict holds full paths | FEAT.586 |
 | 2.5 | `room_tiles.bin` of `8te` holds the sums of the scripts that made it | BAKE.104 |
+| 2.5 | `map.var` of `8m` holds the hash of the map, by which the game knows whether the file is of the map it reads | BAKE.155 |
 | 2.6 | Ten steps from `7p` to `8t` read files of other steps | FEAT.586 |
-| 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5h`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g` and `8t` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | BAKE.109 |
+| 3.1 3.2 | `1m`, `1r`, `1t`, `3l`, `5h`, `5`, `6e`, `6c`, `6w`, `7`, `7p`, `7c`, `7s`, `8s`, `8`, `8o`, `8g`, `8t` and `8m` work on the whole map, or gather all of it, after a small edit; `props` does after a change of the map | BAKE.109 |
 | 3.3 | `world_edges`, `surface_doc`, `world_meta`, `surface_inputs` and the two of `heights_objects` are documents about the whole map, each in one piece | FEAT.586 |
 | 3.5 | The passes of step 5 after its tiles run over the whole map, on one core | BAKE.164 |
 | 3.7 | `6e`, `6c`, `7p`, `7c`, `7s`, `8i`, `8tp` and `8c` have no test of their own, only the rehearsal bake, whose differences warn; `8t` has neither | FEAT.586 |

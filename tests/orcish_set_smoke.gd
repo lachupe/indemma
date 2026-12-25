@@ -243,11 +243,10 @@ func check_map(map_path: String) -> void:
 	var outer_rooms: Dictionary = {}
 	var looks: Dictionary = {}
 	var pyramids: PackedStringArray = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		var patch: Dictionary = result.overlay.resolve(map, id)
 		var kit: String = str(patch.get("wall_kit", ""))
-		var label: String = "%s %s" % [id, map.rooms[id].get("name", "")]
-		# Rooms with a side no room stands across: their outer face there is bare (WallKits.outside_kit()).
+		var label: String = "%s %s" % [id, map.room_table.name_of(id)]
 		if not kit.is_empty():
 			for side: int in range(4):
 				if map.layout.beside(id, side).is_empty():
@@ -260,17 +259,12 @@ func check_map(map_path: String) -> void:
 			for direction: String in map.exits_of(id):
 				var called: String = MapPresentation.door_name(map, id, direction)
 				var leaf: WallKits.Leaf = WallKits.leaf_of(kit, called) if not called.is_empty() else null
-				# A door in a side that says it is one: a crack, a slab of rock or a trapdoor is drawn otherwise.
 				var a_door: bool = direction in ["north", "east", "south", "west"] and (called.contains("door") or called.contains("gate") or called.contains("eye"))
 				if a_door and leaf != null and leaf.path.ends_with("orcish/door-leaf.glb"):
 					orc_leaves.append("%s %s (%s)" % [label, direction, called])
 		var said: Variant = patch.get("materials")
 		if said is Dictionary and str(said.get("culture", "")) == "orcish" and str(said.get("walls", "")) == "living_rock":
 			living += 1
-			# Unless its place's reading says the room was cut by hand (`masonry: hewn` in data/overlays/readings_places.json,
-			# the user, 2026-10-08: "push all the readings"): the place reading read the whole place and wins, and the orcs'
-			# kit for cut rock is what it is drawn in (MapOverlay.resolve()) -- unless the room's own words say its living rock was
-			# never cut, which win over the reading's `hewn` (MaterialRule.uncut_masonry(), FIX.476; the user, 2026-11-13: "words decide the look").
 			var stated: Variant = result.overlay.data["rooms"].get(id)
 			var cut: bool = stated is Dictionary and MaterialRule.uncut_masonry(said, str(map.field(id, "description", "")),
 				str((stated as Dictionary).get("masonry", ""))) == "hewn"
@@ -289,9 +283,6 @@ func check_map(map_path: String) -> void:
 			elif PropNames.kind_of(name) == "archway" and PropNames.appearance_of(name) == "skulls":
 				skull_arches.append(label)
 	print("orcish set: props in the orcs' looks, by kind: %s; pyramids of skulls: %s" % [looks, pyramids])
-	# How many rooms stand each prop in the orcs' look, how many a barricade and how many an archway of skulls are printed above, no
-	# longer checked: the props layer carries the kinds the readings name, without looks (FEAT.126 stage 5 resolves them from
-	# the material), so those counts are the data's, not a rule. The pieces themselves are checked on synthetic rooms above.
 	print("orcish set: rooms wearing %s; by region %s" % [wearing, by_region])
 	print("orcish set: rooms with an outer face nobody stands behind, by kit: %s" % [outer_rooms])
 	print("orcish set: %d rooms of living rock keep the cave kit; %d barricades: %s" % [living, barricades.size(), barricades])

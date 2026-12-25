@@ -132,6 +132,13 @@ class Fill(unittest.TestCase):
         self.assertEqual((out["4"]["basis"], out["4"]["base"]), ("area", [("heath", 1.0)]))
         self.assertEqual((out["5"]["basis"], out["5"]["base"]), ("terrain", [("leaf_litter", 1.0)]))
 
+    def test_a_wood_borrows_no_bare_stone(self):
+        stone = cs.own_cover(reading([("scree", 0.7, 0.9, "scree"), ("grass", 0.3, 0.9, "grass")]), "FOREST")
+        for terrain in ("FOREST", "HILLS"):
+            out = cs.fill(rooms(("1", terrain, "a", ["2"]), ("2", "FOREST", "a", ["1"])), {"1": None, "2": stone})
+            kinds = [kind for kind, _share in out["1"]["base"]]
+            self.assertEqual("scree" in kinds, terrain == "HILLS")
+
     def test_accents_and_crops_are_never_filled(self):
         rs = rooms(("1", "FIELD", "A", ["2"]), ("2", "FIELD", "A", ["1"]))
         own = {"1": cs.own_cover(reading([("crop_grain", 1.0, 0.9, "wheat")], [("thistles", None, "whole", 0.9, "thistles")]), "FIELD"),

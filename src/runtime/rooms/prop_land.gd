@@ -23,7 +23,7 @@ const BANKED_TERRAINS: Array[String] = ["WATER", "RAPIDS"]
 ## bank: by the water the floor paints (GroundField.water_margin(), as PropSlots.ashore() reads it), or where it paints none, more
 ## than PropSlots.BANK in from every side with no water across it. A bridge's or a waterfront deck's room stands things on the deck.
 static func on_water(room: MapRoomView, catalogue: MapCatalogue, slot: Dictionary) -> bool:
-	if not catalogue.field(room.id, "terrain", "") in BANKED_TERRAINS or room.bridge or not room.deck_front.is_empty():
+	if not BakedRooms.water_terrain(catalogue, room.id) in BANKED_TERRAINS or room.bridge or not room.deck_front.is_empty():
 		return false
 	var at: Vector3 = slot["position"]
 	var inputs: Dictionary = GroundField.inputs_of(room)

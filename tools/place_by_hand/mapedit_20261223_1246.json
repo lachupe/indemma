@@ -1,0 +1,11 @@
+{
+ "name": "mapedit-20261223-1246",
+ "who": "the user, 2026-12-23 (one map edit, one session)",
+ "rooms": [],
+ "spaces": {
+  "space:hidden-path-2": {
+   "model": "res://assets/props/meshy-next/Cave_Mouth_Rock_Shoulder.glb",
+   "evidence": "MAPEDIT.1246 (the user, 2026-11-26, at Tangled Bushes 104782: \"wrong cave used for the entrance - it should be that one cave with two openings\"): the hidden path between 104781 and 104782 is entered by the rock shoulder that is open at both ends (Cave_Mouth_Rock_Shoulder), not the closed rock with one opening. Undo: drop this line"
+  }
+ }
+}

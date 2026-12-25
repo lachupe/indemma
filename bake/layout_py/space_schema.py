@@ -64,6 +64,8 @@ def said_fit(entry):
         fit["own"] = True
     if bool(portal.get("claim", False)):
         fit["claim"] = True
+    if "over_line" in portal:
+        fit["over_line"] = float(portal["over_line"])
     return fit
 
 

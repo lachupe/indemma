@@ -1,10 +1,13 @@
 {
- "_comment": "Rivendell's roof kit of 2026-11-29 (FEAT.407 'improved roof kit', ADR 0169; picture batch generations/image-batches/2026-11-29-rivendell-roofs-chatgpt.md in indemma-knowledge): five Meshy models the elven lid of a place stating its roofs is built from, piece by piece (MapRoof.LID_KITS). Installed as Meshy returned them: never decimated or remeshed, textures 2048, Meshy's normals kept, no `height` (each is stretched to its cell by the lid).",
+ "_comment": "Rivendell's roof kit of 2026-11-29 (FEAT.407 'improved roof kit', ADR 0169; picture batch generations/image-batches/2026-11-29-rivendell-roofs-chatgpt.md in indemma-knowledge): five Meshy models the elven lid of a place stating its roofs is built from, piece by piece (MapRoof.LID_KITS). Never decimated or remeshed, textures 2048, no `height` (each is stretched to its cell by the lid). Meshy left tiles that look inwards and a few holes: `gaps` turns and fills them (tools/meshy_kit/close_gaps.py), and the normals are remade, smooth only across edges flatter than 40 degrees (FIX.1572).",
  "kit": "rivendell-roofs-1129",
  "culture": "elven",
  "dest": "assets/props/meshy-rivendell-roofs",
  "piece_prefix": "rv1129_",
  "texture": 2048,
+ "gaps": true,
+ "weld": true,
+ "angle": 40,
  "provenance": {
   "id": "meshy-rivendell-roofs-2026-11-29",
   "name": "Meshy AI: Rivendell's roof kit of 2026-11-29 (white tile span, gable end and square; dark wood pavilion span and square)",

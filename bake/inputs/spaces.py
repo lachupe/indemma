@@ -8,7 +8,7 @@ import math
 import os
 import sys
 
-from bake.shared import found_layer
+from bake.shared import dry_ground, found_layer
 from bake.shared.common import PROJECT, log
 from bake.inputs.rect_points import rect_of      # a room's rectangle: the bake's one accessor (FIX.800 step 8)
 
@@ -104,6 +104,14 @@ def client_spaces(map_path, given, rooms, found_path=FOUND_PATH, allow_stale=Fal
     return spaces_of(answer, rooms, source)
 
 
+def ground_of(entry, rooms):
+    """The ground room of a space of the answer: the room whose ground its footprint shares, the first non-front Portal a hand stood on its
+    room (`stands` "room") that is a room of the map, in the answer's order; "" where there is none. The one reader of the answer's
+    Portals for it."""
+    return next((str(p.get("room", "")) for p in entry.get("portals") or ()
+                 if not p.get("front") and p.get("stands") == "room" and str(p.get("room", "")) in rooms), "")
+
+
 def spaces_of(answer, rooms, source=None):
     """(spaces, positions, rects) of an answer in the shape `found bake-input` writes (client_spaces()). The realised
     miniature rooms (held by a space, drawn in the world frame as rectangles of it: `realised`, an answer made after
@@ -133,8 +141,7 @@ def spaces_of(answer, rooms, source=None):
                                                 "front_at": next((tuple(float(c) for c in p["at"][:2]) for p in v.get("portals") or ()
                                                                   if p.get("front") and len(p.get("at") or ()) >= 2), None)},
                                                **({"relief_at": tuple(float(c) for c in v["relief_at"][:2])} if v.get("relief_at") else {}),
-                                               **{"ground_room": str(p.get("room", "")) for p in v.get("portals") or ()
-                                                  if not p.get("front") and p.get("stands") == "room"})
+                                               **({"ground_room": ground_of(v, rooms)} if ground_of(v, rooms) else {}))
                                   for k, v in (answer.get("spaces") or {}).items() if isinstance(v, dict)}
     found = answer.get("spaces", {})
     placed = answer.get("positions", {})
@@ -163,8 +170,7 @@ def spaces_of(answer, rooms, source=None):
                     "cells": [(int(c[0]), int(c[1])) for c in p.get("cells", []) if int(c[2]) == 0]}
                    for p in entry.get("portals", []) if str(p.get("room", "")) in rooms]
         front = next((p for p in entry.get("portals", []) if p.get("front")), None)
-        ground_room = next((str(p.get("room", "")) for p in entry.get("portals", [])
-                            if not p.get("front") and p.get("stands") == "room" and str(p.get("room", "")) in rooms), "")
+        ground_room = ground_of(entry, rooms)
         spaces[space_id] = {"front": str(entry.get("front", "")).split(" ")[0], "rule": str(entry.get("rule", "")),
                             "rooms": {str(r) for r in entry.get("rooms", []) if str(r) in rooms},
                             "footprint": [(int(c[0]), int(c[1])) for c in entry.get("footprint", []) if int(c[2]) == 0],
@@ -292,8 +298,8 @@ def faces_vacated(world, e, sides):
 
 def cells_mask(cells, ex_c, ny_c, owner):
     """The points of a planes window in `cells` (`ex_c`, `ny_c`: each point's position in cells, the cell c spanning [c - 0.5, c + 0.5)) that
-    no room's stand owns (`owner` < 0): the spaces' footprints and the vacated cells (FIX.442), plain land the planes stage holds at the
-    level the bake laid it, which no neighbour's side fact reaches into (bake/planes/planes_region.py)."""
+    no room's stand owns (`owner` < 0): the spaces' footprints, the vacated cells (FIX.442) and the cells of the decks up trees
+    (bake/land/aloft_deck.py deck_cells()), plain land the planes stage holds at the level the bake laid it, which no neighbour's side fact reaches into (bake/planes/planes_region.py)."""
     import numpy as np
     out = np.zeros(np.shape(owner), bool)
     if not cells:
@@ -384,14 +390,17 @@ def mmapper_cells(rooms):
     cells (fit_warp()): the warp is the map's georeference, so a room the hand moves for the layout moves no named
     place, river or road of the fit. Until FIX.303 the fit read the moved cells: 119159 alone stands for Caradhras,
     and moving it 6 cells west re-fitted the thin-plate warp 2 km at Hollin and 5 km at the Dark Stream, which raised
-    Hollin and the Redhorn road by 7 and dropped the Ancient Broken Road by 35. A copy where a room moved."""
+    Hollin and the Redhorn road by 7 and dropped the Ancient Broken Road by 35. For the same reason a room stated dry has the map's own
+    terrain here (FIX.1347): the fit draws its river points from a shuffled list of the rooms named for a river, and 104349 A Small Island in
+    the River Lhun gone from that list drew other points for the whole map, 2166 floors moved by over 0.3. A copy where a room differs."""
     out = {}
     for room_id, room in rooms.items():
-        cell = room.get("mmapper")
-        if cell is None:
-            out[room_id] = room
-        else:
-            out[room_id] = dict(room, x=cell[0], y=cell[1], z=cell[2])
+        cell, own = room.get("mmapper"), {}
+        if cell is not None:
+            own.update(x=cell[0], y=cell[1], z=cell[2])
+        if room.get("terrain") != dry_ground.map_terrain(room):
+            own["terrain"] = dry_ground.map_terrain(room)
+        out[room_id] = dict(room, **own) if own else room
     return out
 
 

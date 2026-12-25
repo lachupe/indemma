@@ -8,7 +8,7 @@ extends Control
 # FEAT.58 step 1 (the user, 2026-10-17): it is now the details dialog. A right-click on a figure
 # (RoomMenu.show_room_context() -> ThingCard.examine_dialog()) sends the examine and opens it at once, at a fixed spot
 # beside the room info panel (Hud.dialog_region(), never over the panel), one dialog reused for the next figure. Left:
-# name, line, the condition as a word and a small health bar, the description, the equipment (each row with the
+# name, the condition as a word and a small health bar, the description, the equipment (each row with the
 # inventory's item hover card) and, under it, what a thief's peek at the figure showed (MMapper.Char.Inventory
 # peek:true). Right: the figure's verbs (ThingCard.figure_verbs()), each button doing what the room menu's item did
 # (ThingCard.take_figure()), without Examine itself. It has no timer and no click-away: it stays until its close
@@ -51,7 +51,6 @@ var card := PanelContainer.new()
 var column := VBoxContainer.new()
 var title := Label.new()
 var close_button := Button.new()
-var short_line := Label.new()
 var condition_line := Label.new()
 var gear := VBoxContainer.new()
 ## Holds the equipment, scrolled by the wheel where the list is taller than the world's part of the screen allows.
@@ -99,7 +98,8 @@ func fill_stats() -> void:
 	var position: String = str(mob.get("position", "")).strip_edges().to_lower()
 	if not position.is_empty() and position != "standing":
 		doing.append(position)
-	if not RoomChars.weapon(mob).is_empty():
+	var listed: Array = shown.get("items", []) if shown.get("items") is Array else []
+	if listed.is_empty() and not RoomChars.weapon(mob).is_empty():
 		doing.append("holds " + RoomChars.weapon(mob))
 	var rows: Array = []
 	for pair: Array in [["Level", " / ".join(levels)], ["Kind", ", ".join(HoverCard.values_of(sources, "kind"))],
@@ -279,14 +279,12 @@ func _init() -> void:
 	stats_box.name = "Stats"
 	stats_box.add_theme_constant_override("separation", 0)
 	consider_line.name = "Consider"
-	for line: Control in [condition_line, health, consider_line, stats_box, short_line, description_line]:
+	for line: Control in [condition_line, health, consider_line, stats_box, description_line]:
 		if line is Label:
 			(line as Label).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			line.custom_minimum_size = Vector2(WIDTH - 20.0 if line == condition_line else INFO_WIDTH - 20.0, 0.0)
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		(column if line == condition_line or line == health else info).add_child(line)
-	short_line.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	HudStyle.tint(short_line, &"text_dim")
 	condition_line.add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
 	HudStyle.tint(condition_line, &"text")
 	description_line.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
@@ -379,7 +377,7 @@ func figure_request(id: int) -> Dictionary:
 	var mob: Dictionary = chars.occupants.get(id, {}) if chars != null else {}
 	if mob.is_empty():
 		return {}
-	return {"id": id, "name": display_name(mob), "short": str(mob.get("desc", "")).strip_edges(), "room": ctx.body.room()}
+	return {"id": id, "name": display_name(mob), "room": ctx.body.room()}
 
 func request_examine(command: String, id: int) -> bool:
 	var asked: Dictionary = figure_request(id)
@@ -534,7 +532,7 @@ func show_reply(asked: Dictionary, text: String, gear_now: Dictionary) -> void:
 	var items: Array = gear_now.get(owner.to_lower(), []) if not owner.is_empty() else []
 	if items.is_empty() and not owner.is_empty() and gear_now.size() == 1:
 		items = gear_now.values()[0]
-	show_examined({"id": asked["id"], "name": asked["name"], "short": asked["short"], "condition": condition,
+	show_examined({"id": asked["id"], "name": asked["name"], "condition": condition,
 		"description": " ".join(described), "owner": owner, "items": items}, true)
 
 func on_given_up(_target: Dictionary, command: String, _why: String) -> void:
@@ -568,14 +566,12 @@ func open_figure(id: int) -> void:
 		_latest = {}
 	show_examined(asked)
 
-## The dialog up with `what`: {id, name, short, condition, description, owner, items (MMapper.Char.Equipment's)}.
+## The dialog up with `what`: {id, name, condition, description, owner, items (MMapper.Char.Equipment's)}.
 func show_examined(what: Dictionary, reply: bool = false) -> void:
 	var again: bool = int(what.get("id", -1)) == figure and up()
 	shown = what.duplicate(true)
 	figure = int(what.get("id", -1))
 	title.text = str(what.get("name", ""))
-	short_line.text = str(what.get("short", ""))
-	short_line.visible = not short_line.text.is_empty()
 	if not again:
 		as_doll = false
 		consider_line.visible = false

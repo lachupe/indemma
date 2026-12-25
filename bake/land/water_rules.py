@@ -8,6 +8,7 @@ import collections
 import re
 
 from bake.inputs.rect_points import drawn_at
+from bake.shared import dry_ground
 from bake.shared.common import WATERY, flow_order
 from bake.shared.surface_recipe import MARSH_WORDS
 
@@ -36,14 +37,15 @@ def step_limit(a, b, edge, rooms, settings, hand_climbs=None):
 
 
 def water_banks(water, rooms, at_cell, anywhere, prior_of, channel, silent, spread):
-    """The ground beside each water room of `water` on the grid: {room: [("room", dry room) | ("land", the land's height)]}. A dry
+    """The ground beside each water room of `water` on the grid: {room: [("room", dry room) | ("bed", dry bed) | ("land", the land's height)]}. A dry
     room of the eight cells beside it, except one the river runs through (the foot of a waterfall: the channel, not its bank) and one
     of the hand's silent rooms (which no room hears, unless the water room is silent itself); where no room stands at all, the land's
-    height, which goes with the rooms beside it (blend()), so with the river too (`spread[room]`)."""
+    height, which goes with the rooms beside it (blend()), so with the river too (`spread[room]`). A river's dry bed (`dry_ground` "bed")
+    has banks too and comes first: it is let down under the land beside it, then the water beside it under the bed (("bed", room))."""
     banks = {}
-    for i in water:
-        if rooms[i]["terrain"] not in WATERY:
-            continue
+    beds = [i for i in water if dry_bed(rooms[i])]
+    for i in beds + [i for i in water if rooms[i]["terrain"] in WATERY]:
+        mine = dry_bed(rooms[i])
         x, y = drawn_at(rooms[i])            # where it is drawn, as the cell index it is handed (FIX.798 step 4)
         dry = []
         for dx in (-1, 0, 1):
@@ -52,13 +54,22 @@ def water_banks(water, rooms, at_cell, anywhere, prior_of, channel, silent, spre
                     continue
                 cell = (x + dx, y + dy)
                 if cell in anywhere:
-                    dry.extend(("room", j) for j in at_cell.get(cell, []) if rooms[j]["terrain"] not in WATERY and j not in channel
-                               and (j not in silent or i in silent))
+                    dry.extend(("bed" if dry_bed(rooms[j]) else "room", j) for j in at_cell.get(cell, [])
+                               if rooms[j]["terrain"] not in WATERY and j not in channel and (j not in silent or i in silent)
+                               and not (mine and dry_bed(rooms[j])))
                 else:
                     dry.append(("land", prior_of(*cell) + spread[i]))
         if dry:
             banks[i] = dry
     return banks
+
+
+def dry_bed(room):
+    return room.get("dry_ground") == dry_ground.BED
+
+
+def under_banks(height, banks, below):
+    return min((j if kind == "land" else height[j]) - (BANK_UNDER if kind == "bed" else below) for kind, j in banks)
 
 
 def let_down_water(height, banks, below, drop, channel=(), let_down=None):
@@ -68,7 +79,7 @@ def let_down_water(height, banks, below, drop, channel=(), let_down=None):
     Returns (the amounts moved in order, the channel rooms left over a bank)."""
     lowered, over_a_cliff = [], []
     for i, dry in banks.items():
-        lowest = min(height[j] if kind == "room" else j for kind, j in dry) - below
+        lowest = under_banks(height, dry, below)
         left = drop - (let_down.get(i, 0.0) if let_down is not None else 0.0)
         if height[i] > lowest and left > 0:
             if i in channel and height[i] - lowest > left:
@@ -82,16 +93,21 @@ def let_down_water(height, banks, below, drop, channel=(), let_down=None):
     return lowered, over_a_cliff
 
 
+def watery_room(room):
+    """Whether a room's natural place's terrain, else its map terrain, is a terrain of water (WATER, RAPIDS, SHALLOW), whatever its name."""
+    return (room.get("natural") or room["terrain"]) in WATERY
+
+
 def water_room(room):
-    """Whether a room is a room of water to the water stage (hand.water_floors()): its natural place's terrain, else its map terrain, a
-    terrain of water (WATER, RAPIDS, SHALLOW), and no marsh by its name."""
-    return (room.get("natural") or room["terrain"]) in WATERY and not MARSH_WORDS.search(room.get("name", ""))
+    """Whether a room is a room of water to the water stage (hand.water_floors()): watery_room(), and no marsh by its name."""
+    return watery_room(room) and not MARSH_WORDS.search(room.get("name", ""))
 
 
 def channel_pairs(flows, rooms):
-    """The FLOW pairs of `flows` that run in the river's channel (the user, 2026-12-17: "We should cover channel only and channel is where
-    the river flows"): both rooms a water_room(). A FLOW exit onto a dry bank is no part of it: the bank stands over its water."""
-    return [(up, down) for up, down in flows if water_room(rooms[up]) and water_room(rooms[down])]
+    """The pairs of `flows` that run in the river's channel (the user, 2026-12-17: "We should cover channel only and channel is where
+    the river flows"): both rooms a watery_room(), a marsh's shallows the river flows into included. A FLOW exit onto a dry bank is no part
+    of it: the bank stands over its water."""
+    return [(up, down) for up, down in flows if watery_room(rooms[up]) and watery_room(rooms[down])]
 
 
 def cut_channel(flows, height, movable=None):

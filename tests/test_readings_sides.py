@@ -389,8 +389,13 @@ class Shipped(unittest.TestCase):
 
     def test_pinned_sea_edges(self):
         # Along a Rocky Beach (1367): "The Gulf of Lhun lies to the west", and Near a Dock (the sea) north; Grand Quay (1651), west; Fishing Pier (1618),
-        # its water sides north and east (no room across, no way through: the Grey Havens' gulf has no rooms).
-        for key, sides in (('mume:2289376', ['west']), ('mume:14514991', ['east', 'north']), ('mume:11277284', ['west'])):
+        # its water sides north and east (no room across, no way through: the Grey Havens' gulf has no rooms). River Delta (359): the gulf south alone,
+        # Forlond's town east. The quays of both Havens whose words place the gulf: 1720, 1714, 1728, 1729, 1665, 1666, 1667, 1650, 1646.
+        for key, sides in (('mume:2289376', ['west']), ('mume:14514991', ['east', 'north']), ('mume:11277284', ['west']),
+                           ('mume:677294', ['south']), ('mume:5275838', ['east', 'south']), ('mume:10309700', ['south']),
+                           ('mume:3651667', ['east', 'south']), ('mume:1028142', ['south']), ('mume:4072440', ['north']),
+                           ('mume:8640173', ['north']), ('mume:1062669', ['north']), ('mume:12674304', ['west']),
+                           ('mume:11274839', ['north', 'south'])):
             self.assertEqual(sorted(self.rooms[key]['side_kinds']), sides, key)
             for side in sides:
                 self.assertEqual(self.rooms[key]['boundaries'][side], 'none', key)

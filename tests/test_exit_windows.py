@@ -14,6 +14,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.tools import place_walls_census as census  # noqa: E402
+from tests.old_bake_support import needs_bake  # noqa: E402
 
 WORLD = os.path.join(ROOT, "data", "world")
 FOUND = os.path.join(ROOT, "data", "overlays", "found.json")
@@ -107,6 +108,7 @@ class StageFile(unittest.TestCase):
 @unittest.skipUnless(os.path.exists(os.path.join(WORLD, "side_pieces.bin")) and os.path.exists(os.path.join(WORLD, "edges.json.gz")),
                      "no shipped side_pieces.bin / edges.json.gz")
 class Shipped(unittest.TestCase):
+    @needs_bake
     def test_no_piece_in_a_corridor_the_stage_wrote(self):
         from bake.side_pieces import side_frames as sf
         if (census.read_ways(WORLD) or {}).get("version", 1) < sf.WAYS_VERSION:

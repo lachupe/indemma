@@ -61,6 +61,16 @@ class TheWayIntoASpace(unittest.TestCase):
         portal = emitted(step)["1:east|2:west"]["portal"]
         self.assertEqual((portal["piece"], portal["by_space"]["space:other"]["piece"]), ("window", "door"))
 
+    def test_a_way_in_says_whether_a_hobbits_hole_stands_at_its_front(self):
+        def hole(icon, smial):
+            way_in = row(icon=icon)
+            way_in["into"].update(icon=icon)
+            with mock.patch.object(presentation, "is_smial", return_value=smial), mock.patch.object(presentation, "is_home", return_value=False):
+                return emitted(entered_world(rows={"1": [way_in]}))["1:east|2:west"]["portal"]["hole"]
+
+        for icon, smial, said in (("house", True, True), ("house", False, False), ("village", True, False), ("legend_home", True, False)):
+            self.assertEqual(hole(icon, smial), said, (icon, smial))
+
     def test_a_way_in_drawn_as_a_model_is_a_drawn_way(self):
         _, found = table(entered_world())
         self.assertEqual(found["1:east|2:west"]["kind"], "drawn")
@@ -220,7 +230,7 @@ class SettlementEvidence(unittest.TestCase):
                 step = entered_world(rows={"1": [way_in]})
                 with mock.patch.object(portal_look, "installed", return_value=[]):
                     portal = emitted(step)["1:east|2:west"]["portal"]
-                self.assertEqual(portal["piece"], icon)
+                self.assertEqual(portal["piece"], portal_look.PIECE_SIDE if icon == "gate" else icon)
 
     def test_forest_does_not_replace_a_fort_gate(self):
         record = {"entry": {}, "name": "The Ford", "forest_way": True}
@@ -362,6 +372,12 @@ class TheEntranceModel(unittest.TestCase):
             self.assertEqual(portal_look.portal_of(cave)["entrance_model"], "")
             self.assertEqual(portal_look.portal_of(dict(cave, hand_icon=True))["entrance_model"], "cave_door")
             self.assertEqual(portal_look.portal_of(dict(cave, outside_terrain="CITY"))["entrance_model"], "cave_door")
+
+    def test_a_way_the_hand_draws_nothing_at_names_no_entrance_model(self):
+        cave = {"front_way": True, "cave_door": True, "cave": True, "icon": "cave", "outside_terrain": "FOREST", "hand_icon": True, "look": "none"}
+        with mock.patch.object(portal_look, "installed", lambda look: ["piece"] if look else []):
+            look = portal_look.portal_of(cave)
+        self.assertEqual((look["piece"], look["entrance_model"], look["entrance_piece"]), ("none", "", ""))
 
     def test_a_place_lower_than_every_piece_takes_the_lowest_and_says_so(self):
         heights = {"low": {"entrance": {"storeys": 2}}, "high": {"entrance": {"storeys": 4}}}

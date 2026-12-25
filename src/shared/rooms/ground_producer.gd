@@ -5,6 +5,7 @@ const LAND: String = "ground|land"
 const WATER: String = "ground|water"
 const KEYS: PackedStringArray = [LAND, WATER]
 const LIFT_SHADE: float = 0.35
+const CREASE: float = 0.9999
 const ROUND_SIDES: int = 32
 const INPUTS: StringName = &"inputs"
 
@@ -73,6 +74,23 @@ static func flat_arrays(rectangles: Array, height: float, round_holes: Array = [
 static func raise_shade(standing: float, raises: PackedFloat32Array, local: Vector2) -> float:
 	return (standing + (GroundHeight.raised_lift_at(raises, local) if raises.size() == 9 else 0.0)) * LIFT_SHADE
 
+static func sharpen(vertices: PackedVector3Array, normals: PackedVector3Array, shades: PackedVector2Array,
+		indices: PackedInt32Array) -> void:
+	for at: int in range(0, indices.size(), 3):
+		var a: int = indices[at]
+		var b: int = indices[at + 1]
+		var c: int = indices[at + 2]
+		var normal: Vector3 = (vertices[c] - vertices[a]).cross(vertices[b] - vertices[a]).normalized()
+		if minf(normals[a].dot(normal), minf(normals[b].dot(normal), normals[c].dot(normal))) > CREASE:
+			continue
+		for k: int in range(3):
+			var corner: int = indices[at + k]
+			indices[at + k] = vertices.size()
+			vertices.append(vertices[corner])
+			normals.append(normal)
+			if not shades.is_empty():
+				shades.append(shades[corner])
+
 static func relief_arrays(relief: PackedFloat32Array, holes: Array[Rect2], drop: float, raises: PackedFloat32Array,
 		land_edge: PackedFloat32Array) -> Array:
 	var lines: Array = ReliefMaths.relief_lines(holes)
@@ -130,6 +148,8 @@ static func relief_arrays(relief: PackedFloat32Array, holes: Array[Rect2], drop:
 			var c: int = a + width + 1
 			var d: int = a + width
 			indices.append_array(PackedInt32Array([a, b, c, a, c, d]))
+	if ReliefMaths.built_floor(relief):
+		sharpen(vertices, normals, shades, indices)
 	if drop > 0.0:
 		var laid: int = vertices.size()
 		for index: int in range(laid):

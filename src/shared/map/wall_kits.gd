@@ -78,6 +78,26 @@ static func tint_of(kit: String) -> Color:
 static func stone_of(kit: String) -> String:
 	return str(row(kit).get("stone", ""))
 
+static func stone_of_file(path: String) -> String:
+	for kit: String in kits():
+		var stone: String = stone_of(kit)
+		if stone.is_empty():
+			continue
+		var files: Array = TypedRead.dict(row(kit), "files").values()
+		for piece: String in TypedRead.dict(row(kit), "variants"):
+			files.append_array(variants_of(kit, piece))
+		if files.any(func(file: Variant) -> bool: return kit_path(str(file)) == path):
+			return stone
+	return ""
+
+static func even(kit: String) -> bool:
+	return bool(row(kit).get("even", false))
+
+static func even_file(path: String) -> bool:
+	var wearers: Array = kits().keys().filter(func(kit: String) -> bool:
+		return TypedRead.dict(row(kit), "files").values().any(func(file: Variant) -> bool: return kit_path(str(file)) == path))
+	return not wearers.is_empty() and wearers.all(even)
+
 static func bare_outside(kit: String) -> bool:
 	return bool(row(kit).get("bare_outside", false))
 
@@ -150,7 +170,8 @@ static func variant(kit: String, piece: String, key: String) -> String:
 static func stone_leaf(kit: String) -> bool:
 	return str(row(kit).get("leaf", "base")) == "stone"
 
-const LOOK_PILLARS: Dictionary = {"timber": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"}}
+const LOOK_PILLARS: Dictionary = {"timber": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+	"logs": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"}}
 
 static func leaf_of(kit: String, name: String = "", gate: String = "") -> WallKits.Leaf:
 	var held: Dictionary = row(kit)

@@ -22,8 +22,8 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, fi
 	map.index_room(record)
 
 func link(map: MapCatalogue, a: String, direction: String, b: String, back: String) -> void:
-	map.rooms[a]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [b]}
-	map.rooms[b]["exits"][back] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [a]}
+	map.room_table.set_exit(a, direction, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [b]})
+	map.room_table.set_exit(b, back, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [a]})
 
 func fixture_map() -> MapCatalogue:
 	var map := MapCatalogue.new()
@@ -259,6 +259,8 @@ func run() -> void:
 		end_test(1)
 		return
 	check(mobs.resolver.is_valid() and mobs.yields.is_valid(), "The explorer hands it the live game's looks and the real list's word")
+	mobs.rooms = {OverlayKeys.stable_key(map, "2"): [{"name": "Something"}, {"name": "Someone"}, {"name": "a wolf"}]}
+	check(mobs.entries_of(map, "2").size() == 1, "A remembered Something or Someone is no map mob")
 	mobs.rooms = layer
 	explorer.window.reload_visuals()
 	for frame: int in range(20):
@@ -401,7 +403,7 @@ func check_map(map_path: String) -> void:
 	var broken: int = 0
 	var total: int = 0
 	for key: String in mobs.rooms:
-		var room: String = str(catalogue.server_ids.get(key.trim_prefix("mume:"), "")) if key.begins_with("mume:") else catalogue.room_of_key(key)
+		var room: String = catalogue.room_table.by_server(key.trim_prefix("mume:")) if key.begins_with("mume:") else catalogue.room_of_key(key)
 		if room.is_empty() or OverlayKeys.stable_key(catalogue, room) != key:
 			unknown += 1
 		var count: int = 0
@@ -423,8 +425,8 @@ func check_map(map_path: String) -> void:
 	print("room mobs: the layer has %d rooms, %d mobs" % [mobs.rooms.size(), total])
 	var places: Array[String] = []
 	for wanted: Array in [["Bree", "The Prancing Pony"], ["Bree", ""], ["Moria", ""], ["the Shire", ""], ["Fangorn", ""], ["Rivendell", ""]]:
-		for id: String in catalogue.rooms:
-			if catalogue.field(id, "area") == str(wanted[0]) and (str(wanted[1]).is_empty() or str(catalogue.rooms[id].get("name", "")) == str(wanted[1])) \
+		for id: String in catalogue.room_table.ids():
+			if catalogue.field(id, "area") == str(wanted[0]) and (str(wanted[1]).is_empty() or catalogue.room_table.name_of(id) == str(wanted[1])) \
 					and not mobs.entries_of(catalogue, id).is_empty() and not id in places:
 				places.append(id)
 				break
@@ -451,10 +453,10 @@ func check_map(map_path: String) -> void:
 				continue
 			check(group.get_child_count() + int(group.get_meta("unplaced", 0)) == layer_count,
 				"Room %s holds what the layer gives it: %d stood and %d not, of %d" % [room, group.get_child_count(), int(group.get_meta("unplaced", 0)), layer_count])
-			here += check_view(view, "room %s (%s)" % [room, str(catalogue.rooms[room].get("name", ""))])
+			here += check_view(view, "room %s (%s)" % [room, catalogue.room_table.name_of(room)])
 			rooms_with += 1
 		check(explorer.window.views.has(id) and explorer.window.views[id].has_node(RoomMobs.GROUP_NAME), "The place %s itself has its mobs" % id)
-		print("room mobs: round %s (%s, %s): %d mobs checked in %d rooms drawn" % [id, str(catalogue.rooms[id].get("name", "")),
+		print("room mobs: round %s (%s, %s): %d mobs checked in %d rooms drawn" % [id, catalogue.room_table.name_of(id),
 			catalogue.field(id, "area"), here, explorer.window.views.size()])
 		checked += here
 	check(checked > 0, "Mobs were placed and checked in the windows: %d in %d rooms" % [checked, rooms_with])

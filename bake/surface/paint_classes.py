@@ -25,7 +25,7 @@ def paint_area(C):
 
 
 def wet_room(r):
-    return r is not None and (r["terrain"] == "SHALLOW" or bool(MARSH_WORDS.search(r.get("name", ""))))
+    return r is not None and not r.get("dry_ground") and (r["terrain"] == "SHALLOW" or bool(MARSH_WORDS.search(r.get("name", ""))))
 
 
 def paint_classes_cells(C):

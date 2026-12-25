@@ -62,6 +62,11 @@ static func with_entrance(catalogue: MapCatalogue, shown: Dictionary, way: Dicti
 	out[PortalIcon.ENTRANCE_PIECE] = piece
 	return out
 
+static func door_of(icon: Node3D, box: AABB) -> Array[Vector3]:
+	if icon.has_meta(HouseKitCrown.DOOR_FOOT_META) and icon.has_meta(HouseKitCrown.DOOR_SIDE_META):
+		return [icon.get_meta(HouseKitCrown.DOOR_FOOT_META), RectIndex.side_normal(Grid.SIDES.find(str(icon.get_meta(HouseKitCrown.DOOR_SIDE_META))))]
+	return [Vector3(box.get_center().x, box.position.y, box.position.z), Vector3.FORWARD]
+
 static func rise_of(front: Dictionary) -> float:
 	return float(front.get("rise", 0.0))
 
@@ -97,11 +102,10 @@ static func side_line(layout: MapLayout, room: String, dir: String, along: float
 ## words name a boathouse, a mill or a pier house; FIX.785): it rests on the water's surface, which is its doorstep room's floor.
 const ON_WATER: String = "on_water"
 
-## room's floor (the window's frame `origin`). Returns false, moving nothing, where the root has no room outside on the land.
 static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> bool:
 	var layout: MapLayout = root.catalogue.layout
 	var room: String = root.outside_room()
-	if root.icon == null or room.is_empty() or not root.catalogue.rooms.has(room) or layout.frame_of(room) != MapLayout.WORLD:
+	if root.icon == null or room.is_empty() or not root.catalogue.room_table.has(room) or layout.frame_of(room) != MapLayout.WORLD:
 		return false
 	var direction := TypedRead.text(root.entry, "dir")
 	var placed: Transform3D
@@ -113,6 +117,8 @@ static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> 
 		var foot: Vector3 = root.icon.get_meta(HouseKitCrown.DOOR_FOOT_META)
 		var side: String = root.icon.get_meta(HouseKitCrown.DOOR_SIDE_META)
 		placed = HouseDoor.on_threshold(outside, face, foot, side).translated(Vector3.UP * rise_of(front))
+	elif front.is_empty():
+		return false
 	else:
 		var line := side_line(layout, room, direction, float(front.get("along", 0.0)), origin)
 		placed = placed_of(ModelFooting.bounds(root.icon), (line[0] as Vector3) + Vector3.UP * rise_of(front), line[1], front)
@@ -141,8 +147,6 @@ static func placed_of(box: AABB, point: Vector3, normal: Vector3, front: Diction
 	var anchor := Vector3(box.get_center().x, box.position.y, box.end.z if inside else box.position.z)
 	return Transform3D(turn, at - turn * anchor)
 
-## The model at the front way of `root` where the bake stood one (of()): built from `shown` and stood on the side line. False
-## where the bake gave none for the way (or the room is not on the land): the caller draws it as ever. A
 ## hobbit-hole set into its hill keeps its own seat and size (SmialModel; ModelFooting: SINK); a cosy home on its square takes the bake's
 ## row like any house (FIX.539: 101718 S stood at the layout's footprint, larger, a tree of the room through it).
 ## A room drawn smaller than its cell (a member of a miniature, MapLayout.scale_of() under 1) takes no row: the bake measures a row in the
@@ -154,7 +158,7 @@ static func stand_front(root: LocalSpaceRoot, shown: Dictionary, origin: Vector3
 	var scaled: bool = root.catalogue.layout.scale_of(root.outside_room()) < 0.999 if not root.outside_room().is_empty() else false
 	var front: Dictionary = {} if shown.has("stairwell") or scaled else of(root.catalogue, root.entry)
 	if front.is_empty():
-		return false
+		return not shown.has("stairwell") and HouseKitCrown.has_space(str(root.space)) and stand_built(root, shown, front, origin)
 	if not KeptClear.front_no_ground(front).is_empty():
 		return true
 	# a second door of one house (ADR 0163: "One house, both doors"): the bake stood the house's one model at its other front (`with`)
@@ -166,7 +170,10 @@ static func stand_front(root: LocalSpaceRoot, shown: Dictionary, origin: Vector3
 			root.build_ground()
 		ModelFooting.seat(root, origin, root.look())
 		return true
-	root.add_icon(shown_of(shown, front))
+	return stand_built(root, shown_of(shown, front), front, origin)
+
+static func stand_built(root: LocalSpaceRoot, shown: Dictionary, front: Dictionary, origin: Vector3i) -> bool:
+	root.add_icon(shown)
 	if not root.icon.earthen and stand(root, front, origin):
 		ModelFooting.seat(root, origin, root.look())
 		hang_leaves(root, root.icon)
@@ -188,6 +195,15 @@ static func in_course(root: LocalSpaceRoot) -> bool:
 	var way: Dictionary = EntranceModels.way_of(root.catalogue, root.record, root.entry)
 	var portal: Dictionary = BakedEdges.portal_on(root.catalogue, str(way.get("room", "")), str(way.get("dir", "")), str(root.record.get("id", "")))
 	return str(portal.get("piece", "")) == BakedEdges.PIECE_COURSE
+
+## Whether the way in `root` draws is drawn by its side (BakedEdges.PIECE_SIDE: its model would be an arch standing alone, ADR 0427):
+## no model stands at it, the side's course, or the open path or ford, shows the way.
+static func side_drawn(root: LocalSpaceRoot) -> bool:
+	if root.catalogue == null:
+		return false
+	var way: Dictionary = EntranceModels.way_of(root.catalogue, root.record, root.entry)
+	var portal: Dictionary = BakedEdges.portal_on(root.catalogue, str(way.get("room", "")), str(way.get("dir", "")), str(root.record.get("id", "")))
+	return str(portal.get("piece", "")) == BakedEdges.PIECE_SIDE
 
 ## The record a course gate's place is drawn from (in_course(), FIX.569; the user, 2026-11-27, at Birch Gate 10332: "no gate at all, no model for
 ## the village"): its own small building, the hut of the bake's row (bake/planes/building_fronts.py COURSE_GAP past the line, behind the course and its
@@ -236,8 +252,7 @@ static func mark_structure(root: LocalSpaceRoot) -> void:
 	var box: AABB = ModelFooting.bounds(root.icon)
 	if box.size == Vector3.ZERO:
 		return
-	var door: Vector3 = root.icon.get_meta(HouseKitCrown.DOOR_FOOT_META, Vector3(box.get_center().x, box.position.y, box.position.z))
-	root.icon.set_meta(STRUCTURE_META, [root.icon.transform, door, 1.0, box])
+	root.icon.set_meta(STRUCTURE_META, [root.icon.transform, door_of(root.icon, box)[0], 1.0, box])
 
 ## The t a building is drawn at (FEAT.297, ADR 0215), its near box `near` (the world's frame), the figure at `focus`, t_zoom `zoom`:
 ## the dial's t at the box's nearest point on the ground to the figure, as a tree's. No hold: the figure in a room touching the plot

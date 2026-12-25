@@ -34,7 +34,7 @@ func run() -> void:
 	var counts: Dictionary = {}
 	var edges: int = 0
 	var seen: Dictionary = {}
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for key: Variant in ids:
 		var id: String = str(key)

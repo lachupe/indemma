@@ -64,6 +64,10 @@ const ReliefShader: Shader = preload("res://src/runtime/world/shaders/horizon_re
 const TILE_WEDGE_SHADER: Shader = preload("res://src/runtime/world/shaders/horizon_wedge.gdshader")
 const RELIEF_WEDGE_SHADER: Shader = preload("res://src/runtime/world/shaders/horizon_relief_wedge.gdshader")
 const FRAME_SOIL := preload("res://src/runtime/world/shaders/frame_soil.gdshader")
+const WAY_ROAD_UNDER: float = 1.0
+const WAY_ROAD_LOOKS: Dictionary = {
+	"paved": Vector4(CoverCodecs.LAYER_FLAGSTONES, 3.4, 0.12, 0.81),
+}
 
 static func warm_drawn() -> Array[Dictionary]:
 	var faces := SurroundFaces.new()
@@ -161,6 +165,9 @@ func abandon() -> void:
 func current_land() -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(_gathered, key), "land")
 
+func current_holes() -> Array:
+	return TypedRead.dict(_gathered, key).get("holes", [])
+
 func holds_hole_left_to_land(id: String) -> bool:
 	var known: Dictionary = _gathered.get(key, {})
 	var rect: Rect2 = SurroundMesh.window_rect(_catalogue.layout.rect_of(id), map_window.origin)
@@ -170,7 +177,7 @@ func holds_hole_left_to_land(id: String) -> bool:
 	return false
 
 func follow(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, id: String) -> void:
-	if catalogue == null or catalogue.layout == null or window.active_frame == MapLayout.WORLD or not catalogue.rooms.has(id):
+	if catalogue == null or catalogue.layout == null or window.active_frame == MapLayout.WORLD or not catalogue.room_table.has(id):
 		visible = false
 		return
 	var storey: int = window.surround_storey(id)
@@ -212,7 +219,7 @@ static func outer_space(layout: MapLayout, space: StringName) -> StringName:
 
 static func front_ground(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName) -> Color:
 	var front_room: String = str(catalogue.layout.front_way(outer_space(catalogue.layout, space)).get("room", ""))
-	if not catalogue.rooms.has(front_room):
+	if not catalogue.room_table.has(front_room):
 		return Color(Vocab.ground_colour("FIELD"))
 	return room_ground(catalogue, overlay, front_room)
 
@@ -227,7 +234,7 @@ static func front_land(catalogue: MapCatalogue, overlay: MapOverlay, space: Stri
 	var first: Color = front_ground(catalogue, overlay, space)
 	var grounds: Array[Color] = [first]
 	var green: float = 0.5
-	if catalogue.rooms.has(front_room) and layout.frame_of(front_room) == MapLayout.WORLD:
+	if catalogue.room_table.has(front_room) and layout.frame_of(front_room) == MapLayout.WORLD:
 		var tally: Dictionary[String, int] = {}
 		var leafy: int = 0
 		var total: int = 0
@@ -334,9 +341,9 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 		stats = {"rooms_ms": job["gathered"], "rooms": kinds.size(), "skies": counts.duplicate(), "building": true}
 
 static func key_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> String:
-	return "%s|%d|%d|%s|%d|%d|%s|%s" % [space, storey, catalogue.layout.version, window.origin,
+	return "%s|%d|%d|%s|%d|%d|%s|%s|%s" % [space, storey, catalogue.layout.version, window.origin,
 		DiscoveryPolicy.of(catalogue).map_revision if DiscoveryPolicy.of(catalogue).enabled else -1, catalogue.get_instance_id(),
-		body_place(catalogue.layout, space, window.current), ",".join(left_to_land(window, space).keys())]
+		body_place(catalogue.layout, space, window.current), ",".join(left_to_land(window, space).keys()), ways_in_sight(catalogue, window, space, storey)]
 
 func remember(name: String, known: Dictionary) -> void:
 	if not _gathered.has(name):
@@ -393,13 +400,21 @@ func _keep_made(made: Variant, cache: String) -> void:
 
 static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, space: StringName, storey: int,
 		name: String) -> Dictionary:
+	var state: Dictionary = gather_state(catalogue, overlay, space, storey, window.origin, name, body_place(catalogue.layout, space, window.current),
+		left_to_land(window, space))
+	state["window"] = window
+	return state
+
+static func gather_state(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName, storey: int, origin: Vector3i, name: String,
+		inside: StringName, left: Dictionary[String, bool]) -> Dictionary:
 	var holes: Array[Dictionary] = []
 	var under: Array[String] = []
 	var wedges: Array[Dictionary] = []
-	return {"key": name, "catalogue": catalogue, "overlay": overlay, "window": window, "space": space, "storey": storey,
-		"origin": window.origin, "rooms": SpaceRead.members_at(catalogue.layout, space, storey), "at": 0, "holes": holes,
+	var wells: Array[Rect2] = []
+	return {"key": name, "catalogue": catalogue, "overlay": overlay, "space": space, "storey": storey,
+		"origin": origin, "rooms": SpaceRead.members_at(catalogue.layout, space, storey), "at": 0, "holes": holes, "wells": wells,
 		"under": under, "wedges": wedges, "kinds": {}, "counts": {}, "looking_out": {}, "seeds": [], "has_sea": false, "land": FrameLandFile.has(catalogue, space),
-		"inside": body_place(catalogue.layout, space, window.current), "left": left_to_land(window, space)}
+		"inside": inside, "left": left}
 
 static func gather_some(state: Dictionary, until: int) -> bool:
 	var catalogue: MapCatalogue = state["catalogue"]
@@ -462,10 +477,16 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 				if sockets.has(id) or (sky == ROOFED and not hole.has("relief") and not BakedRooms.flag(catalogue, id, "aloft")):
 					hole["socket"] = true
 					hole["storey"] = layout.storey_of(id)
+			if bool(state["land"]):
+				var drawn: Array[PackedFloat32Array] = RoomFloor.drawn_relief(catalogue, id)
+				if not drawn.is_empty():
+					hole["drawn_relief"] = drawn
 			if not bool(state["land"]) and BakedRooms.flag(catalogue, id, "open_water"):
 				hole["sea"] = true
 				state["has_sea"] = true
 			holes.append(hole)
+			if known and bool(state["land"]):
+				(state["wells"] as Array[Rect2]).append_array(LandHoles.room_well(catalogue, id, int(state["storey"]), origin))
 			if overlay != null and known:
 				var resolved: Dictionary = overlay.resolve(catalogue, id)
 				if resolved.get("ceiling_unseen") == true and not (resolved.get("ceiling_rise") is float or resolved.get("ceiling_rise") is int):
@@ -533,7 +554,7 @@ static func left_to_land(window: MapWindow, space: StringName) -> Dictionary[Str
 	return left
 
 static func body_place(layout: MapLayout, frame: StringName, current: String) -> StringName:
-	if not layout.rooms.has(current):
+	if not layout.room_table.has(current):
 		return &""
 	var place: StringName = layout.space_of(current)
 	var steps: int = 0
@@ -555,6 +576,11 @@ static func footprint_cut(cell: Vector3i, plates: Array[Rect2]) -> Array[Rect2]:
 		if part.has_area():
 			cuts.append(part)
 	return cuts
+
+static func land_of(state: Dictionary, grounds: Array, floors: Array) -> Dictionary:
+	if not bool(state["land"]):
+		return {}
+	return SurroundMesh.land_values(state["catalogue"], state["space"], state["origin"], grounds, int(state["storey"]), floors, state["wells"])
 
 static func gather_end(state: Dictionary) -> Dictionary:
 	var catalogue: MapCatalogue = state["catalogue"]
@@ -582,7 +608,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	holes.append_array(ChimneyLevels.holes_for(catalogue, space, storey, origin))
 	if holes.is_empty():
 		return {}
-	holes.append_array(way_tiles(catalogue, window, space, storey, holes, FrameLandFile.of(catalogue).way_out_cells(space)))
+	holes.append_array(way_tiles(catalogue, window, space, storey, holes, ways_in_sight(catalogue, window, space, storey)))
 	var rock: Color = rock_of(catalogue, overlay, state["under"])
 	var look: Dictionary = {"rock": rock, "grounds": land["grounds"], "green": land["green"], "wedges": state["wedges"]}
 	var works: Dictionary = SurroundMesh.earthworks_of(catalogue, space, storey, origin)
@@ -614,7 +640,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 				bounds = hole["rect"] if bounds.size == Vector2.ZERO else bounds.merge(hole["rect"])
 			job["under_sea"] = {"y": level - RectIndex.units(origin).y, "rect": bounds}
 		job["cache"] = "%d|%s|%s" % [seed, look, holes.hash()]
-	var land_values: Dictionary = SurroundMesh.land_values(catalogue, space, origin, land["grounds"], storey, job["floors"]) if bool(state["land"]) else {}
+	var land_values: Dictionary = land_of(state, land["grounds"], job["floors"])
 	job["cache"] += "|land %s" % [land_values.get("key", "")]
 	return {"job": job, "frame": space, "level": storey, "kinds": state["kinds"], "counts": state["counts"], "land": land_values,
 		"looking_out": (state["looking_out"] as Dictionary).duplicate(true), "ground": land["grounds"][0], "rock": rock,
@@ -640,6 +666,23 @@ func restore(known: Dictionary, catalogue: MapCatalogue, window: MapWindow) -> v
 	job["started"] = started
 	job["gathered"] = 0.0
 	take({}, job)
+
+static func ways_in_sight(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> Array:
+	var land: FrameLandFile = FrameLandFile.of(catalogue)
+	var ways: Array = land.way_out_cells(space)
+	var layout: MapLayout = catalogue.layout
+	if ways.is_empty() or not layout.room_table.has(window.current) or layout.frame_of(window.current) != space or land.shell_plane(space, storey).is_empty():
+		return ways
+	var here: Vector2 = SurroundMesh.window_rect(layout.rect_of(window.current), window.origin).get_center()
+	return ways.filter(func(way: Array) -> bool:
+		return layout.room_table.has(str(way[0])) and mouth_in_sight(here, SurroundMesh.window_rect(layout.rect_of(str(way[0])), window.origin), str(way[1])))
+
+static func mouth_in_sight(here: Vector2, room: Rect2, side: String) -> bool:
+	if not SIDE_FACING.has(side):
+		return false
+	var facing: Vector2 = SIDE_FACING[side]
+	var off: Vector2 = here - room.get_center()
+	return absf(facing.cross(off)) < absf(facing.cross(room.size)) * 0.5 and facing.dot(off) < absf(facing.dot(room.size)) * 0.5
 
 static func way_tiles(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int, holes: Array[Dictionary],
 		ways: Array) -> Array[Dictionary]:
@@ -680,10 +723,10 @@ static func views_of(catalogue: MapCatalogue, window: MapWindow, space: StringNa
 	var found: Array[Dictionary] = []
 	var layout: MapLayout = catalogue.layout
 	var front_room: String = str(layout.front_way(outer_space(layout, space)).get("room", ""))
-	if wedges.is_empty() or not catalogue.rooms.has(front_room) or layout.frame_of(front_room) != MapLayout.WORLD:
+	if wedges.is_empty() or not catalogue.room_table.has(front_room) or layout.frame_of(front_room) != MapLayout.WORLD:
 		return found
 	var at: Vector3 = MapHorizon.room_pose(layout, front_room, window.origin).origin
-	var cell: Vector3i = catalogue.coordinate(front_room)
+	var cell: Vector3i = catalogue.room_table.coordinate(front_room)
 	for wedge: Dictionary in wedges:
 		var side: Vector2 = wedge["side"]
 		var facing: Vector2 = wedge["facing"]
@@ -705,7 +748,7 @@ static func round_place(catalogue: MapCatalogue, window: MapWindow, space: Strin
 		return place
 	place.y = RectIndex.room_transform(layout, entrance, space, window.origin).origin.y
 	for side: String in SIDE_FACING:
-		if front_room in ExitRule.of_room(catalogue.rooms, entrance, side):
+		if front_room in catalogue.room_table.leads(entrance, side):
 			var step: Vector2 = SIDE_FACING[side]
 			place += Vector3(step.x, 0.0, step.y) * TILE
 			break
@@ -954,8 +997,10 @@ func frame_material(fallback: ShaderMaterial) -> ShaderMaterial:
 	var cover: ImageTexture
 	var corner := Vector2.ZERO
 	var scale_uv := 0.0
+	var roads: Array[PackedColorArray] = []
 	if not active.is_empty():
 		var file: FrameLandFile = active["file"]
+		roads = way_roads(_catalogue, file, frame, origin)
 		var plane := file.cover_plane(frame)
 		if not plane.is_empty():
 			var info := file.entry(frame)
@@ -972,7 +1017,73 @@ func frame_material(fallback: ShaderMaterial) -> ShaderMaterial:
 		"grass_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_GRASS_SHORT),
 		"soil_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_WORN_GROUND),
 		"soil_origin": Vector2(origin.x, -origin.y) * Grid.SIZE,
+		"way_roads": road_texture(roads), "way_road_count": roads.size(),
 	})
+
+static func way_roads(catalogue: MapCatalogue, file: FrameLandFile, space: StringName, origin: Vector3i) -> Array[PackedColorArray]:
+	var found: Array[PackedColorArray] = []
+	var info := file.entry(space)
+	if info.is_empty():
+		return found
+	var per := int(file.header.get("per", 8))
+	var first := Vector2(FrameLand.window_x(info, per, origin, 0), FrameLand.window_z(info, per, origin, 0))
+	var last := Vector2(FrameLand.window_x(info, per, origin, int(info["wide"]) * per),
+		FrameLand.window_z(info, per, origin, int(info["deep"]) * per))
+	var layout: MapLayout = catalogue.layout
+	var knowledge: WayKnowledge = DiscoveryPolicy.of(catalogue)
+	for way: Variant in file.way_out_cells(space):
+		var room: String = str((way as Array)[0])
+		var side: String = str((way as Array)[1])
+		if not catalogue.drawn(room) or layout.frame_of(room) != space:
+			continue
+		for far: String in catalogue.known_targets(room, side):
+			var road := TypedRead.dict_of(KnownWays.roads(catalogue, far, knowledge).get(ExitRule.BACK.get(side, "")))
+			var style: String = str(road.get("style", ""))
+			if not WAY_ROAD_LOOKS.has(style):
+				continue
+			var strip := way_strip(SurroundMesh.window_rect(layout.rect_of(room), origin), side,
+				TypedRead.num(road, "width"), first, last, TypedRead.num(road, "offset"))
+			if strip.has_area():
+				var look: Vector4 = WAY_ROAD_LOOKS[style]
+				var sample := RoomAttach.floor_sample(int(look.x))
+				found.append(PackedColorArray([Color(strip.position.x, strip.position.y, strip.end.x, strip.end.y),
+					Color(sample.x, sample.y, sample.z, sample.w), Color(look.y, look.z, look.w, 0.0)]))
+				break
+	return found
+
+static func way_strip(room: Rect2, side: String, width: float, first: Vector2, last: Vector2, offset: float = 0.0) -> Rect2:
+	var middle := room.get_center()
+	if side == "north" or side == "south":
+		middle.x += offset
+	else:
+		middle.y -= offset
+	var from := Vector2(middle.x - width * 0.5, middle.y - width * 0.5)
+	var to := Vector2(middle.x + width * 0.5, middle.y + width * 0.5)
+	match side:
+		"north":
+			from.y = first.y
+			to.y = room.position.y + WAY_ROAD_UNDER
+		"south":
+			from.y = room.end.y - WAY_ROAD_UNDER
+			to.y = last.y
+		"west":
+			from.x = first.x
+			to.x = room.position.x + WAY_ROAD_UNDER
+		"east":
+			from.x = room.end.x - WAY_ROAD_UNDER
+			to.x = last.x
+		_:
+			return Rect2()
+	return Rect2(from, to - from)
+
+static func road_texture(roads: Array[PackedColorArray]) -> ImageTexture:
+	if roads.is_empty():
+		return null
+	var image := Image.create_empty(roads.size(), 3, false, Image.FORMAT_RGBAF)
+	for column: int in range(roads.size()):
+		for row: int in range(3):
+			image.set_pixel(column, row, roads[column][row])
+	return ImageTexture.create_from_image(image)
 
 func materials() -> Dictionary:
 	if _materials.is_empty():

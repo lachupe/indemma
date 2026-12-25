@@ -13,6 +13,7 @@ import unittest
 import numpy as np
 
 from bake.coarse_plan import plan_world as pw
+from bake.room_rules.side_records import split_way
 from bake.shared import code_ran
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import side_compose as sc
@@ -468,10 +469,10 @@ class TheSplitsOwnCode(unittest.TestCase):
         with code_ran.Run("split", callers=False) as run:
             for x in (1, 3):
                 rows = {"first": [0, 0, 1, 1], "second": [x, 0, 1, 1]}
-                for check in portals.long_lone, portals.far_jump:
+                for check in split_way.long_lone, split_way.far_jump:
                     self.assertEqual(check(edge, {}, rows), x == 3)
         self.assertIn("bake/inputs/rect_points.py", run.code())
-        self.assertIn("bake/side_pieces/frame_rect.py", run.code())
+        self.assertIn("bake/room_rules/side_records/frame_rect.py", run.code())
         self.assertNotIn("bake/side_pieces/side_frames.py", run.code())
 
 

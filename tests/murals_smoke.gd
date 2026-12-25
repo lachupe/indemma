@@ -55,6 +55,7 @@ func run() -> void:
 	check_house_wall()
 	check_bays()
 	check_choose_art()
+	check_faded_and_few()
 	var ceilings: Dictionary = (RoomCeiling.MURALS.data as Dictionary)["ceilings"]
 	for key: String in ceilings:
 		check(ResourceLoader.exists(str(ceilings[key]["picture"])), "Ceiling picture of %s is there" % key)
@@ -71,7 +72,7 @@ func run() -> void:
 	var overlay: MapOverlay = opened.overlay
 	var by_look: Dictionary = {}
 	var keys: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var key: String = OverlayKeys.stable_key(catalogue, id)
 		keys[key] = id
 		var named: bool = false
@@ -193,6 +194,22 @@ func check_one_picture() -> void:
 		check(is_equal_approx(float(fitted["width"]), laid.size.x) and is_equal_approx(laid.center_offset.y, (float(fitted["foot"]) + float(fitted["top"])) / 2.0) and float(fitted["foot"]) >= 0.5 and float(fitted["top"]) <= 2.5,
 			"The place wall art takes is the picture's own: %s" % fitted)
 		holder.free()
+
+func check_faded_and_few() -> void:
+	var texture := ImageTexture.create_from_image(Image.create(300, 100, false, Image.FORMAT_RGB8))
+	var holder := Node3D.new()
+	var panel := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.material = StandardMaterial3D.new()
+	(quad.material as StandardMaterial3D).albedo_texture = texture
+	panel.mesh = quad
+	holder.add_child(panel)
+	PropWallArt.lay_art(holder, {"centre": 0.0, "width": 6.0, "foot": 0.5, "top": 2.5, "face": 0.0, "band": false, "drawn": 1.0, "strength": 0.4})
+	var material := (panel.mesh as QuadMesh).material as StandardMaterial3D
+	check(material.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and is_equal_approx(material.albedo_color.a, 0.4), "Faded art is drawn faint: %s" % material.albedo_color)
+	holder.free()
+	var kept: Dictionary = PropWallArt.first_places({3: 0, 0: 1, 1: 0}, 2)
+	check(kept == {0: 1, 1: 0}, "Few pictures keep the first places in the layout's order: %s" % kept)
 
 func check_waiting_picture() -> void:
 	var piece: String = "mural_noldor-frieze"
@@ -404,7 +421,7 @@ func laid_once(catalogue: MapCatalogue, overlay: MapOverlay, id: String, once: b
 	view.free()
 
 func name_of(catalogue: MapCatalogue, id: String) -> String:
-	return str((catalogue.rooms[id] as Dictionary).get("name", ""))
+	return catalogue.room_table.name_of(id)
 
 func check_readings(catalogue: MapCatalogue, overlay: MapOverlay, keys: Dictionary) -> void:
 	var walls: Dictionary = (RoomCeiling.MURALS.data as Dictionary).get("walls", {})

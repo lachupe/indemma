@@ -1,0 +1,61 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "One single separate building piece for a game model kit, cut out of the city gate in the reference picture: the same smooth white sea-stained marble, the same grey-blue tinted wave carving, the same worn silver metal and the same colours. ONLY this one piece is shown, nothing else of the gate, and it is LOWER and stockier than in the reference picture, in exactly the proportions given here. A high three-quarter view from the front left, so that the front, the left side and the top are all clearly seen and the true depth can be read; the whole piece in frame and filling it, nothing cut off. Part 1, the gatehouse tower. A slender free-standing eight-sided tower, as deep as it is wide, exactly five times as high as it is wide. At the bottom a wider foot with a clear moulding, above it a plain straight shaft with one narrow slit, then an open lantern with pointed arches between eight thick corner posts, and a tapering eight-sided stone cap with one scallop shell on the very top. All sides are alike, no door. Thick chunky solid parts, no thin sticks, clear edges. Calm Elven harbour work, sea-worn, waves and shells only, no leaf ornament, not a church. Realistic, muted, worn, detailed game art, never low-poly. Even soft light from all sides, no cast shadow. It stands on nothing: no ground, no base plate, no grass. Plain light grey background. No people, no text, no letters, no frame.",
+   "category": "building",
+   "culture": "Elves of the Grey Havens",
+   "look": "white sea-stained marble with grey-blue wave carving, worn silver; muted, calm",
+   "placement": "Grey Havens, the Harlond gate (FEAT.633): the gatehouse tower of Harlond, used twice, one each side of the arch; walls 6 m high (rooms 1608 to 1611: \"some twenty feet high\")",
+   "provenance": {
+    "request": "FEAT.633",
+    "who": "the user, 2026-12-23: \"Harlond B2, Forlond C1\"",
+    "writer": "claude-sonnet-5-5",
+    "written_on": "2026-12-23"
+   },
+   "tool": "Tripo page / GPT Image 2.5 picture from the reference B-take2; Meshy image-to-3D",
+   "when": "2026-12-23",
+   "why": "the gatehouse tower of Harlond, used twice, one each side of the arch"
+  }
+ ],
+ "decision": null,
+ "family": "building",
+ "id": "building:havens-harlond-tower",
+ "jobs": [
+  {
+   "at": "2026-12-23",
+   "credits": 15,
+   "job": "havens-gate-1223-tower-harlond",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a2a2d5-d1d6-7298-9233-1666b726eff7",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the Havens gate session, off-screen stills and the assembled gate, 2026-12-23",
+   "bytes": 5993240,
+   "file": "tower-harlond.glb",
+   "installed": {
+    "asset": "assets/props/meshy-havens-gate/Havens_Harlond_Tower.glb",
+    "pack": "meshy-havens-gate-1223"
+   },
+   "job": "havens-gate-1223-tower-harlond",
+   "made_with": "Meshy image-to-3D meshy-t2.5 smart topology, meshy-n1 paint, from the picture 1-tower-harlond",
+   "md5": "84115646b9e8d022731f51d9b3c24429",
+   "verdict": "accepted",
+   "when": "2026-12-23",
+   "why": "the gatehouse tower of Harlond, used twice, one each side of the arch; installed unplaced, placing at the Grey Havens later"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

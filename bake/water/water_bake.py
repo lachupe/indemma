@@ -135,7 +135,6 @@ CLOSED_ROUND = 6.0
 CLOSED_CUT_OUT, CLOSED_CUT_TAPER, CLOSED_CREST = 8.0, 6.0, 0.5
 CLOSED_LIP = 0.2
 CLOSED_LIP_REACH = 3.0
-CLOSED_HOLD_LINE = 2.0
 CLOSED_HOLD_DISC = 4.0
 F16_STEP = 0.125
 END_REACH = 1.0
@@ -508,15 +507,14 @@ def plan(C, h, say):
         beside = [j for j in C.index.near(r["cx"], r["cy"], 1) if j in rooms and side_touch(r["rect"], rooms[j]["rect"])]
         if not beside:
             continue
-        j = dock_water.water_of({q: reaches[reach_of[q]]["level"] for q in beside}, float(C.plate_by_id[rid]["f"]))
-        if j is None:
+        waters = {q: (rooms[q]["rect"], reach_of[q], reaches[reach_of[q]]["level"]) for q in beside}
+        plate = C.plate_by_id[rid]
+        made = dock_water.dock_of(r["rect"], waters, float(plate["f"]), DOCK_OVER, built=plate.get("kind") == "built")
+        if made is None:
             continue
-        k = reach_of[j]
-        rects = dock_water.rects(r["rect"], [rooms[q]["rect"] for q in beside if reach_of[q] == k], own=not r.get("realised"))
-        level = reaches[k]["level"]
-        if not r.get("realised"):
-            deck = float(f16_up(level + DOCK_OVER))
-            docks[rid] = {"reach": k, "rect": tuple(r["rect"]), "floor": deck, "level": level, "water_room": j}
+        k, record, rects = made
+        if record is not None:
+            docks[rid] = record
         if k in body_of_reach:
             body_of_reach[k]["rects"].extend(rects)
         else:
@@ -638,7 +636,7 @@ def closed_side_banks(fine, final, doc, inputs, box, plates, stands, say=print, 
         for ci, cj in near_mid:
             hold |= np.hypot(I - ci, J - cj) * UNIT <= CLOSED_HOLD_DISC
         near_seg = [sg for sg in segments if min(sg[0], sg[2]) - 4 <= i1 and max(sg[0], sg[2]) + 4 >= i0 and min(sg[1], sg[3]) - 4 <= j1 and max(sg[1], sg[3]) + 4 >= j0]
-        hold |= _near_segments(I, J, near_seg, CLOSED_HOLD_LINE / UNIT)
+        hold |= _near_segments(I, J, near_seg, water_verdict.CHANNEL_HALF / UNIT)
         rect_taken = OS.in_rects(I, J, [dry_rects[k] for k in OS.over_extent(I, J, dry_arr, box, FINE)
                                         if not faces_across(z["rect"], z["side"], dry_rects[k], WATER_GAP)], box, FINE)
         kept = np.zeros(I.shape, bool)
@@ -1054,6 +1052,7 @@ def water_reaches(C, h, say=print, pieces=None):
     rect_rooms = [tuple(r["rect"]) for r in rooms.values()] + [d["rect"] for d in docks.values()]
     other_rects = rect_rooms + [tuple(r["rect"]) for i, r in C.rooms.items() if i not in rooms and "rect" in r and i in C.plate_by_id]; rimmed_rects = OS.rimmed(other_rects)  # noqa: E702
     stats = collections.Counter()
+    wading_rects = [tuple(r["rect"]) for r in rooms.values() if r["terrain"] == "SHALLOW"]
     marsh_steps = collections.defaultdict(collections.Counter)
     final = np.zeros((rows, columns), np.int32)
     P["open_apron"] = np.zeros((rows, columns), bool)
@@ -1234,7 +1233,8 @@ def water_reaches(C, h, say=print, pieces=None):
         land = np.where(wet, np.minimum(land, f16_down(target)), land)
         shore_in = wet & (sdw > -SHORE_BAND) & (np.abs(land - f16_down(target)) < SHORE_SET)
         land = np.where(shore_in, f16_down(target), land)
-        land = fall_beds.under_water_bed(np.where(waded & wet, f16_down(lev - SHORE_LEAST), land), C, wet, lambda r: _rect_raster(r, win), lev, stats)
+        land = fall_beds.under_water_bed(np.where(waded & wet, f16_down(lev - SHORE_LEAST), land), C, wet, Iw, Jw, lev, stats,
+                                         waded | (_rect_raster(wading_rects, win) > 0))
         need = np.full((H, W), -np.inf, np.float32)
         near_core = np.zeros((H, W), bool)
         for dy, dx in N8:

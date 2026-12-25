@@ -9,7 +9,9 @@ away far the footprint shrinks, or the front is `unlaid` with the reason (nothin
 import json
 import os
 import sys
+import types
 import unittest
+import unittest.mock
 
 import numpy as np
 
@@ -47,6 +49,11 @@ def lay(letter="e", land_at=None, held_at=None, piece="tower", plate=None, hand=
     new, row, laid = bf.lay(m, plate or PLATE, land[j0:j1, i0:i1], win, BOX, held, m["key"], wet, None, core, houses)
     return land[j0:j1, i0:i1], new, row, laid, out, along
 
+
+
+def _whole():
+    jj, ii = np.mgrid[0:SHAPE[0], 0:SHAPE[1]]
+    return east_cells(BOX, ii), north_cells(BOX, jj)
 
 
 def _grid(letter):
@@ -434,6 +441,15 @@ class Fronts(unittest.TestCase):
         got = [(f["room"], f["side"], f["piece"]) for f in bf.fronts_of(edges)]
         self.assertEqual(got, [("1", "e", "tower"), ("5", "w", "town")])
 
+    def test_a_rock_door_front_belongs_to_the_room_that_states_the_look(self):
+        for face, room, side in (("a", "1", "n"), ("b", "2", "s")):
+            edge = {"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "way_kind": "door",
+                    "door": {"face": face, "look": "rockdoor", "size": 1.0}}
+            front = bf.fronts_of([edge])[0]
+            self.assertEqual((front["room"], front["side"], front["piece"]), (room, side, bf.ROCK_DOOR))
+            self.assertTrue(bf.rock_laid(edge, {(room, side): {(0, 0)}}))
+            self.assertFalse(bf.rock_laid(edge, {("2" if room == "1" else "1", side): {(0, 0)}}))
+
     def test_a_hand_size_and_place_reach_the_drawn_front(self):
         # MAPEDIT.623: the hand's smaller tower, moved, never showed; every front the bake draws takes the hand's size and `along`
         edges = [{"key": "1:north|2:south", "a": "1", "b": "2", "dir_a": "north", "dir_b": "south", "way_kind": "portal",
@@ -482,6 +498,73 @@ class Fronts(unittest.TestCase):
             text = f.read()
         self.assertEqual(text.count("SIZES[m["), 0)
         self.assertEqual(text.count("SIZES["), 1)
+
+
+OVER_LINE = types.MappingProxyType({"width": 8.0, "depth": 10.0, "over_line": 4.0})
+
+
+class OverTheLine(unittest.TestCase):
+    def lay(self, on_water=True, held_at=None):
+        ground = lambda ex, ny: np.where(ex > 5.5, 17.0, 13.0)
+        return lay("e", land_at=ground, wet_at=lambda ex, ny: ex < 5.5, piece="house", hand=OVER_LINE, on_water=on_water, held_at=held_at)
+
+    def test_a_house_from_the_water_stands_partly_over_its_own_room(self):
+        before, new, row, laid, out, along = self.lay()
+        self.assertEqual((row["gap"], row["width"], row["depth"]), (-4.0, 8.0, 10.0))
+        self.assertTrue(row["on_water"])
+        for key in ("inside", "moved", "unlaid", "no_ground"):
+            self.assertNotIn(key, row)
+        under = (out >= -4.0) & (out <= 6.0 + bf.POINT / 2.0) & (np.abs(along) <= 4.0) & (before > 15.0)
+        self.assertTrue(under.any())
+        self.assertTrue((laid == under).all())
+        self.assertTrue((new[under] == 15.0).all())
+        self.assertTrue((new[~under] == before[~under]).all())
+
+    def test_held_land_under_it_is_not_cut(self):
+        walk = lambda ex, ny: ex > 5.5 + 3.0 / 16.0
+        before, new, _row, laid, _o, _a = self.lay(held_at=walk)
+        jj = walk(*_grid("e"))
+        self.assertTrue(laid.any())
+        self.assertFalse((laid & jj).any())
+        self.assertTrue((new[jj] == before[jj]).all())
+
+    def test_the_line_is_refused_for_a_house_that_does_not_stand_from_the_water(self):
+        with self.assertRaises(ValueError):
+            self.lay(on_water=False)
+
+    def lay_all(self, depth, classes_wet=None):
+        ex, ny = _whole()
+        fine = np.where(ex > 5.5, 17.0, 13.0).astype(np.float32)
+        front = {"key": "100:e|2:x", "room": "100", "side": "e", "piece": "house", "on_water": True,
+                 "hand": {"width": 6.0, "depth": depth, "over_line": 4.0}}
+        rows = bf.lay_all([front], {"100": PLATE}, fine, BOX, ex < 5.5, [], [], np.zeros(SHAPE, bool), None, (), None, classes_wet)
+        out, along, _run = ml.frame(PLATE, "e", ex, ny)
+        return fine, rows[0], out, along
+
+    def row_past(self, least):
+        out = ml.frame(PLATE, "e", *_whole())[0]
+        return float(np.unique(out[out >= least]).min())
+
+    def test_no_land_shows_under_a_back_edge_just_short_of_a_point_row(self):
+        row_at = self.row_past(2.0)
+        fine, row, out, along = self.lay_all(row_at + 4.0 - 0.01)
+        under = (out >= 0.0) & (out <= row_at + 1e-6) & (np.abs(along) <= 3.0)
+        self.assertTrue((out[under] > row_at - 0.01).any())
+        self.assertTrue((fine[under] == 15.0).all(), row)
+        self.assertTrue((fine[out > row_at + 1e-6] != 15.0).all(), "never the row after it")
+
+    def test_dry_land_in_a_water_texel_is_cut(self):
+        ex = _whole()[0]
+        texels = np.ones(SHAPE, bool)
+        fine, row, out, along = self.lay_all(7.0, texels)
+        under = (out >= 0.0) & (out <= 3.0) & (np.abs(along) <= 3.0)
+        self.assertTrue(under.any() and (ex[under] > 5.5).all())
+        self.assertTrue((fine[under] == 15.0).all(), row)
+
+    def test_the_line_is_a_hand_key_and_no_house_stands_wholly_behind_it(self):
+        self.assertIn("over_line", bf.HAND_KEYS)
+        with self.assertRaises(ValueError):
+            lay("e", piece="house", hand=dict(OVER_LINE, over_line=10.0), on_water=True)
 
 
 class FrontRow(unittest.TestCase):
@@ -579,6 +662,7 @@ class ModelFit(unittest.TestCase):
                   {"key": "c", "room": "3", "piece": "house", "space": "space:grown", "model_file": "res://m.glb", "hand": {"width": 10.0, "depth": 8.0}},
                   {"key": "d", "room": "4", "piece": "hut", "course": True, "model_file": "res://m.glb", "hand": {"width": 10.0, "depth": 8.0}}]
         fronts.append({"key": "e", "room": "5", "piece": "house", "model_file": "res://hole.glb", "hand": {"width": 10.0, "depth": 8.0}})
+        fronts.append({"key": "f", "room": "6", "piece": "house", "model_file": bf.model_doors.SHELLS + "tower.json", "hand": {"width": 10.0, "depth": 8.0}})
         out = bf.fit_models(fronts, caps={"space:grown": None}, measure=lambda path: (5.0, 4.0, 2.0), smials={"res://hole.glb"})
         self.assertEqual(bf.size_of(out[0]), (10.0, 4.0))
         for kept in out[1:]:
@@ -678,6 +762,106 @@ class OpenWater(unittest.TestCase):
         held = lay_with(mask.copy())
         self.assertTrue(np.array_equal(held[mask], fine[mask]))
         self.assertEqual(self.faults(held, plates, sides), [])
+
+
+class OffADeck(unittest.TestCase):
+    """A front off a room up a tree (heights.json `fixed`, kind "aloft"): the model on the land, its way in at the deck."""
+
+    FIXED = types.MappingProxyType({"100": {"floor": 15.0, "kind": "aloft", "rect": [4.5, 4.5, 1.0, 1.0]}})
+    TRUNK = "res://assets/made_up/trunk.glb"
+
+    def stood(self, ground, size=(10.0, 8.0, 10.0), sill=0.0, hand=None, held=None, more=()):
+        from bake.planes import aloft_fronts
+        ex, ny = _whole()
+        fine = (ground(ex, ny) if callable(ground) else np.full(SHAPE, ground)).astype(np.float32)
+        before = fine.copy()
+        front = {"key": "100:e|2:x", "room": "100", "side": "e", "piece": "hut", "model_file": self.TRUNK,
+                 "hand": hand or {"width": size[0], "depth": size[2]}}
+        held = np.zeros(SHAPE, bool) if held is None else held(ex, ny)
+        with unittest.mock.patch.object(aloft_fronts.building_size, "model_size", return_value=size), \
+                unittest.mock.patch.object(aloft_fronts.model_doors, "opening", return_value={"sill": sill} if sill else {}):
+            rows = bf.lay_all([front, *more], {}, fine, BOX, np.zeros(SHAPE, bool), [], [], held, aloft=aloft_fronts.frames(self.FIXED))
+        self.assertTrue((fine == before).all(), "no land is laid")
+        self.assertFalse(bf.hand_ignored(rows[0], front["hand"]), rows[0])
+        out, along, _run = ml.frame(PLATE, "e", ex, ny)
+        under = bf.rect(out, along, rows[0]["along"], rows[0]["width"], rows[0]["depth"])
+        return rows, fine[under], rows[0]["width"] / size[0]
+
+    def test_the_base_is_on_the_land_and_enough_of_the_model_over_the_deck_for_a_way_in(self):
+        (row,), under, scale = self.stood(10.6)
+        self.assertAlmostEqual(row["rise"], -4.4, places=3)
+        self.assertAlmostEqual(15.0 + row["rise"], float(under.min()), places=3)
+        self.assertGreaterEqual(8.0 * scale + row["rise"], 3.5)
+        self.assertEqual((row["width"], row["depth"]), (10.0, 10.0))
+        self.assertNotIn("moved", row)
+        entry = bf.written(row)
+        self.assertEqual((entry["rise"], entry["laid"]), (row["rise"], False))
+
+    def test_on_a_slope_no_corner_of_the_base_hangs(self):
+        (row,), under, _scale = self.stood(lambda ex, ny: 13.0 - 0.8 * (ny - 5.0))
+        self.assertLessEqual(15.0 + row["rise"], float(under.min()) + 0.05)
+
+    def test_a_model_with_a_way_in_of_its_own_is_sized_till_that_is_at_the_deck(self):
+        (row,), under, scale = self.stood(11.0, size=(10.0, 12.0, 8.0), sill=5.0)
+        self.assertAlmostEqual(5.0 * scale, 4.0, delta=0.06)
+        self.assertAlmostEqual(row["rise"], -5.0 * scale, delta=0.01)
+        self.assertAlmostEqual(15.0 + row["rise"], float(under.min()), delta=0.06)
+
+    def test_land_too_near_the_deck_takes_the_base_and_leaves_the_way_in_at_the_deck(self):
+        for near in (2.0, 2.5):
+            (row,), under, scale = self.stood(15.0 - near, size=(10.0, 12.0, 8.0), sill=5.0)
+            self.assertEqual(scale, bf.SHRINK[-1])
+            self.assertAlmostEqual(5.0 * scale + row["rise"], 0.0, places=2)
+            self.assertAlmostEqual(float(under.min()) - 15.0 - row["rise"], 5.0 * scale - near, places=2)
+            self.assertNotIn("moved", row)
+
+    def test_the_way_in_is_at_the_deck_or_the_row_says_moved(self):
+        steep = [lambda ex, ny, fall=fall: 12.0 - fall * (ny - 5.0) for fall in (0.4, -0.4)]
+
+        def pit(ex, ny):
+            return np.where(ex > 7.0, 8.0, 12.5)
+
+        moved = 0
+        for ground in [*(15.0 - low for low in np.arange(0.0, 9.0, 0.5)), *steep, pit]:
+            for sill in (0.0, 0.5, 2.0, 5.0):
+                (row,), under, scale = self.stood(ground, size=(10.0, 12.0, 8.0), sill=sill)
+                land = float(under.min()) - 15.0
+                if "moved" in row:
+                    moved += 1
+                    self.assertAlmostEqual(row["rise"], land, delta=0.1)
+                    continue
+                self.assertLessEqual(row["rise"], land + 0.3, "no base hangs")
+                if sill >= 1.0:
+                    self.assertAlmostEqual(sill * scale + row["rise"], 0.0, delta=0.3)
+                else:
+                    self.assertGreaterEqual(12.0 * scale + row["rise"], 3.5 - 0.3)
+        self.assertGreater(moved, 0)
+
+    def test_a_way_in_under_the_deck_at_the_rule_size_is_moved_not_passed_off_as_any_model(self):
+        (row,), _under, _scale = self.stood(9.0, size=(10.0, 12.0, 8.0), sill=5.0)
+        self.assertIn("too low", row["moved"])
+
+    def test_a_model_too_low_for_a_way_in_is_kept_on_the_land_at_its_rule_size_and_named(self):
+        (row,), under, scale = self.stood(9.0)
+        self.assertEqual(scale, 1.0)
+        self.assertAlmostEqual(15.0 + row["rise"], float(under.min()), places=3)
+        self.assertIn("too low", row["moved"])
+        self.assertEqual(len(bf.census([dict(row)])["moved"]), 1)
+
+    def test_it_slides_off_land_that_is_anothers_and_no_later_house_stands_over_it(self):
+        from bake.planes import aloft_fronts, house_faults
+        hand = {"width": 6.0, "depth": 6.0}
+        later = {"key": "100:e|3:y", "room": "100", "side": "e", "piece": "hut", "model_file": self.TRUNK, "hand": hand}
+        rows, _under, _scale = self.stood(12.0, size=(6.0, 12.0, 6.0), hand=hand, more=[later],
+                                          held=lambda ex, ny: (ex > 5.5) & (ny < 4.95) & (ny > 4.85))
+        self.assertGreater(rows[0]["along"], 0.0)
+        self.assertAlmostEqual(rows[0]["slid"], rows[0]["along"])
+        boxes = [house_faults.box_cells(row, "e", aloft_fronts.frames(self.FIXED)["100"]) for row in rows]
+        self.assertFalse(house_faults.clash(boxes[1], "100", [(None, "the first", boxes[0])]), rows)
+
+    def test_a_deck_over_water_is_no_front_up_a_tree(self):
+        from bake.planes import aloft_fronts
+        self.assertEqual(aloft_fronts.frames({"1": {"floor": 3.0, "kind": "bridge", "rect": [0, 0, 1, 1]}, "2": {"floor": 3.0, "kind": "aloft"}}), {})
 
 
 if __name__ == "__main__":

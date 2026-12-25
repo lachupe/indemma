@@ -51,6 +51,25 @@ def landings(rows: list[dict]) -> dict[str, dict]:
     return found
 
 
+MEASURE_BEFORE = re.compile(r"(?:\b(?!(?:MUME|ROOM|ROOMS|DOWN|NORTH|SOUTH|EAST|WEST|NORTHEAST|NORTHWEST|SOUTHEAST|SOUTHWEST)\s)[A-Z]{3,}\s+|"
+                            r"(?:(?<![-=])[><]=?|[<>]=|~|(?<![<>])=)\s*|\d\s+of\s+|\b(?:no|all|within|against|its)\s+)$")
+MEASURE_AFTER = re.compile(r"\s*x\s*\d|\.\d|\s*(?:ms|s|px|MB|GB|KB|fps|Hz|%|frames|bytes|points|cuts|tests|tickets)(?!\w)")
+NUMBER_RUN = re.compile(accept.NO_ROOM_BEFORE + r"(\d+(?:,\d+)*)(?!\w)")
+
+
+def title_rooms(title: str, names: dict[str, str] | None) -> list[str]:
+    """The bare numbers of a title that are rooms: a run joined by commas only when every number in it is a 4-6 digit
+    room of the map; none where a measure stands before or after it."""
+    found = []
+    for run in NUMBER_RUN.finditer(title):
+        parts = run[1].split(",")
+        if (all(re.fullmatch(r"\d{4,6}", p) and not (len(p) == 4 and p.startswith("20")) and accept.is_room(p, "", names)
+                for p in parts)
+                and not MEASURE_BEFORE.search(title[:run.start()]) and not MEASURE_AFTER.match(title[run.end():])):
+            found += parts
+    return found
+
+
 def rooms_of(text: str, names: dict[str, str] | None = None) -> list[str]:
     ctx = re.search(r"```json\n(.*?)\n```", text, re.S)
     out: list[str] = []
@@ -63,8 +82,7 @@ def rooms_of(text: str, names: dict[str, str] | None = None) -> list[str]:
             pass
     title = re.sub(r"^\S+\s*", "", re.search(r"^# (.+)$", text, re.M)[1])
     out += accept.rooms_in_text(title, names)
-    out += [n for n in re.findall(accept.NO_ROOM_BEFORE + r"(\d{4,6})\b", title)
-            if (not n.startswith("20") or len(n) != 4) and accept.is_room(n, "", names)]
+    out += title_rooms(title, names)
     seen = []
     for r in out:
         if r not in seen:
@@ -105,6 +123,27 @@ def kind_of(verdict: dict) -> str:
 def sections(text: str, prefix: str) -> list[str]:
     """The bodies of the record's `## PREFIX...` sections, in order (heading included)."""
     return [m.group(0).strip() for m in re.finditer(rf"^## {re.escape(prefix)}.*?(?=^## |\Z)", text, re.M | re.S)]
+
+
+CHECK_HEADING = re.compile(r"^## (?:Checked|Evidence check|State)\b[^\n]*?(\d{4}-\d{2}-\d{2})", re.M)
+
+
+def latest_check(text: str) -> str:
+    """The record's newest dated `## Checked`, `## Evidence check` or `## State` section ('' when none)."""
+    found = []
+    for match in re.finditer(r"^## .*?(?=^## |\Z)", text, re.M | re.S):
+        heading = CHECK_HEADING.match(match[0])
+        if heading:
+            found.append((heading[1], match.start(), match[0].strip()))
+    return max(found)[2] if found else ""
+
+
+def check_note(brief: dict) -> str:
+    if not brief.get("check"):
+        return ""
+    return ("The newest check of this ticket, read before the verdict (it says where to look and what is expected; it is "
+            "no proof, and a picture must still show it):\n\n"
+            + "".join(f"> {line}\n" if line else ">\n" for line in brief["check"].splitlines()) + "\n")
 
 
 def sides_of(words: str) -> list[str]:
@@ -191,7 +230,7 @@ def ticket_brief(row: dict, text: str) -> dict:
             "outcome": outcome, "earlier_failures": len(failed), "path": row["path"],
             "request_picture": request_picture(text), "camera": picture.get("camera") if isinstance(picture, dict) else {},
             "changed": room_changes.changed(row["id"]),
-            "retake": retake}
+            "retake": retake, "check": latest_check(text)}
 
 
 def last_retake(text: str) -> str:
@@ -258,7 +297,8 @@ def record_views(ident: str, text: str) -> list[tuple[str, str]]:
 SETUP_WORDS = [
     (re.compile(r"\b(hud|corner|banner|panel|menu|button|tooltip|clock|status bar|stats bar|vitals)\b", re.I), "#hud show"),
     (re.compile(r"\b(mobs?|innkeeper|shopkeeper|keeper|guard|npc|figures?|crowd|merchant|people)\b", re.I), "#mobs theory"),
-    (re.compile(r"\b(night|midnight|dusk|dark sky)\b", re.I), "#hour 22"),
+    (re.compile(r"(?<!last )\b(night(?!'s|[- ](?:plan|run|batch|session|shift|work|queue|bake)s?\b)|midnight|dusk|dark sky)\b",
+                re.I), "#hour 22"),
     (re.compile(r"\b(winter|snow(?:y|fall)?)\b", re.I), "#season winter"),
 ]
 NOON = "12.5"
@@ -287,7 +327,7 @@ def ticket_md(brief: dict, pictures: list[str]) -> str:
             f"{' (' + brief['room_name'] + ')' if brief['room_name'] else ''}; sides named: "
             f"{', '.join(brief['sides']) or 'none'}; stage {brief['stage'] or '-'}; record {brief['path']}\n"
             f"Set up for the pictures: {', '.join(brief.get('setup') or []) or 'nothing (HUD hidden, noon, clear, no mobs)'}\n\n"
-            f"## The user's words\n\n{quoted}\n\n## The fix's note\n\n{brief['outcome'] or '(no Outcome section)'}\n\n"
+            f"## The user's words\n\n{quoted}\n\n## The fix's note\n\n{brief['outcome'] or '(no Outcome section)'}\n\n{check_note(brief)}"
             "## Pictures\n\n" + "".join(f"- {p}\n" for p in pictures) + f"\n## Rule\n\n{JUDGE_RULE}\n")
 
 
@@ -433,6 +473,13 @@ def run_capture(out: Path, local: bool, timeout: int | None) -> int:
     return 0 if p.returncode == 0 and not missing else 1
 
 
+def unchanged_note(brief: dict) -> str:
+    if brief.get("check"):
+        return ("Its rooms did NOT change in the landing (tools/room_changes.py), so a pass is refused. If the check above says "
+                "nothing needed to change and the pictures agree, write `retake` saying so; else `fail`.\n\n")
+    return "Its rooms did NOT change in the landing (tools/room_changes.py): fail, 'unchanged room'.\n\n"
+
+
 def judge(out: Path) -> str:
     """The verifier agent's brief: per ticket the pictures (absolute paths), the user's words, the fix's note, the rule."""
     index = json.loads((out / "index.json").read_text())
@@ -451,10 +498,10 @@ def judge(out: Path) -> str:
                         + "\n" if len(t.get("clauses") or []) > 1 else "")
                      + (f"Visual criterion: {t['condition']}\n" if t.get("condition") else "")
                      + f"The fix's note:\n\n{t['outcome'] or '(none)'}\n\n"
+                     + check_note(t)
                      + (f"The last verifier asked for this view (a retake): {t['retake']}"
                         + (f"; taken for it: {', '.join(t['asked'])}" if t.get("asked") else "") + "\n\n" if t.get("retake") else "")
-                     + ("Its rooms did NOT change in the landing (tools/room_changes.py): fail, 'unchanged room'.\n\n"
-                        if t.get("changed") is False else "")
+                     + (unchanged_note(t) if t.get("changed") is False else "")
                      + (f"The player's picture when asking (the room BEFORE the fix: what it shows must have changed as the "
                         f"words ask): {t['request_picture']}\n\n" if t.get("request_picture") else "")
                      + "Pictures:\n"

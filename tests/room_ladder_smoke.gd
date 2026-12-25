@@ -125,6 +125,26 @@ func check_side_rebuild(window: MapWindow) -> void:
 	window.ladder.settle()
 	check(window.views[id] != old and not window.stale(id), "the room built again takes the old view's place")
 	check_eq(window.rebuilt_for_sides_rooms.get(id, 0), before + 1, "and is counted once, as it takes it")
+	for side_first: bool in [true, false]:
+		check_two_reasons(window, id, sides, side_first)
+
+func check_two_reasons(window: MapWindow, id: String, sides: Dictionary[int, Dictionary], side_first: bool) -> void:
+	var said: String = "the side first" if side_first else "the side last"
+	var view: MapRoomView = window.views[id]
+	var before: int = window.rebuilt_for_sides_rooms.get(id, 0)
+	view.freed_sides = sides.duplicate()
+	if not side_first:
+		window.mark_stale(id)
+	window.update_owners(id)
+	if side_first:
+		window.mark_stale(id)
+	view.freed_sides.clear()
+	check(window.wants_build(id) and window.stale(id), "a room stale for another reason too is built though the side is not wanted (%s)" % said)
+	view.freed_sides = sides.duplicate()
+	window.update_owners(id)
+	window.ladder.settle()
+	check(window.views[id] != view and not window.stale(id), "and takes the old view's place (%s)" % said)
+	check_eq(window.rebuilt_for_sides_rooms.get(id, 0), before + 1, "counted for the side it shows again (%s)" % said)
 
 func check_replacements(window: MapWindow) -> void:
 	var order: Array[String] = []

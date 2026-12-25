@@ -1971,18 +1971,6 @@
 			"made": "2026-11-07"
 		},
 		{
-			"id": "HS.640",
-			"kind": "at",
-			"rooms": [
-				"114593"
-			],
-			"height": 1.5234,
-			"request": "MAPEDIT.328",
-			"reason": "Docks on the Bank of the Water 114593 (MAPEDIT.328, the user, 2026-11-04: \"Pier is dry\"): 'The Water flows calmly to the north here making a soft sound when it caresses the wood of the docks ... The river can be entered here, but you need a boat to do it'; The Water 2465 (north, 'To the south is a small wooden dock where you can leave the water') and Road to the Hill 2433 (east, 'a small dock used to launch boats'). The pier is a room of the hand space Road to the Hill (a realised room), so the bake's dock rule (water_bake: a dock's deck stands DOCK_OVER 0.3 over the water beside it) skips it (r.realised); its floor is the road's, 1.76, 0.54 over the water of 2465 (level 1.2227 in the bake of 2026-11-07, reach 129; the 0.14 of the ticket was an older reach id). Set to 1.5234, what the dock rule would give (1.2227 + 0.3, float16 up): the planks stand 0.3 over the water, 0.24 under the road east (a short gangway, not a step), never under the water. Check at the next bake: heights.json hand_floors for 114593 (now/held; 'not on storey 0' means a realised room ignores it: then only the FIX for docks in a hand space helps). Undo: drop this statement and bake again.",
-			"author": "ThinkPad session (MAPEDIT batch e3-shire)",
-			"made": "2026-11-07"
-		},
-		{
 			"id": "HS.642",
 			"kind": "above",
 			"rooms": [
@@ -3186,9 +3174,9 @@
 			"rooms": [
 				"112047"
 			],
-			"by_at_least": 1.5,
+			"by_at_least": 4.5,
 			"request": "MAPEDIT.1159",
-			"reason": "MAPEDIT.1159 (the user, 2026-11-23: \"room name say this is a peak, forested. I see none of this\"): Forested Mountain Peak, the local top over 112044, 112089 and 112090. Was 22.4. Undo: delete this entry. FIX.798 step 5 (2026-12-03): an `at` number met this only on the day it was written; the ask is the local top, now kind `top` by_at_least 1.5 (28.8 over 112089 at 27.24; 112090 had since passed it at 29.22).",
+			"reason": "MAPEDIT.1159 (the user, 2026-11-23: \"room name say this is a peak, forested. I see none of this\"): Forested Mountain Peak, the local top over 112044, 112089 and 112090. Was 22.4. Undo: delete this entry. FIX.798 step 5 (2026-12-03): an `at` number met this only on the day it was written; the ask is the local top, now kind `top` by_at_least 1.5 (28.8 over 112089 at 27.24; 112090 had since passed it at 29.22). Rework 2026-12-24 (1.5 gave 31.19, under the rock ridge east of it at cell heights 31-34 with no room, which `top` does not count): by_at_least 4.5, about 34.2; the number is the map-edit worker's choice.",
 			"author": "Claude (Emyn session)",
 			"made": "2026-11-23"
 		},
@@ -6257,9 +6245,9 @@
 				"111518",
 				"111657"
 			],
-			"by_at_least": 2.5,
+			"by_at_least": 7.0,
 			"storey": false,
-			"reason": "MAPEDIT.1342 (the user, 2026-12-01, at Precarious Overhang 111518): \"a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?\"; the slab's words: \"hangs above a charred valley far below\". The Burned Valley 111659 and 111657 stood at 14.5 and 18.7, the slab at 18.7 (HS.748 took it 6 units down), so the valley goes down and the slab stays, less here than at 111659, so the valley climbs east in walked steps. The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"reason": "MAPEDIT.1342 (the user, 2026-12-01, at Precarious Overhang 111518): \"a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?\"; the slab's words: \"hangs above a charred valley far below\". The Burned Valley 111659 and 111657 stood at 14.5 and 18.7, the slab at 18.7 (HS.748 took it 6 units down), so the valley goes down and the slab stays. 111657 lies directly under the slab (the mountainside is north of 111518, so the jut hangs south) and drops as far as 111659; at 2.5 the valley did not read as far below (MAPEDIT.1342 rework, 2026-12-24). The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
 			"author": "map-edit wave 1221, Mirkwood batch",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1342"
@@ -6278,6 +6266,174 @@
 			"author": "map-edit wave 1221, Mirkwood batch",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1342"
+		},
+		{
+			"id": "HS.1095",
+			"kind": "at",
+			"rooms": [
+				"110570"
+			],
+			"height": -2.2,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Shallow Defile: its words call it a long narrow plain between sheer escarpments, nowhere more than four times the height of a man; the floor lay 13 and 17 under both sides. Now 3.1 under the north side and 6.3 under the south. (was -12.15). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1096",
+			"kind": "at",
+			"rooms": [
+				"110553"
+			],
+			"height": 0.0,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Ancient Ruins, the east end of the Shallow Defile: between the defile and the plains on both sides, 2.2 over the defile and 1.4 under 110464. The way south to 110554 stays a climb of 5.0 (was 8.2): 110554 stands over a river at 3.6 and cannot come down. (was -3.19). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1097",
+			"kind": "at",
+			"rooms": [
+				"110405"
+			],
+			"height": 4.5,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Shrubbery: the outer edge of the plateau behind the low cliff, raised gently so that the cliff can have its height. (was 3.02). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1098",
+			"kind": "at",
+			"rooms": [
+				"110416"
+			],
+			"height": 4.9,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Wheat Field: the outer edge of the plateau behind the low cliff, raised gently so that the cliff can have its height. (was 3.43). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1099",
+			"kind": "at",
+			"rooms": [
+				"110406"
+			],
+			"height": 6.6,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Green Meadow: the plateau behind the low cliff rises toward its rim, 2.1 over the Shrubbery. (was 4.29). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1100",
+			"kind": "at",
+			"rooms": [
+				"110411"
+			],
+			"height": 7.0,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Wild Flowers: the plateau behind the low cliff rises toward its rim, 2.1 over the Wheat Field. (was 3.79). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1101",
+			"kind": "at",
+			"rooms": [
+				"110412"
+			],
+			"height": 7.6,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Carefully-tended Garden: the plateau behind the low cliff rises toward its rim, 0.6 over the Wild Flowers and 0.7 under the cliff top beside it. The Airy House 110453 on its south side is a miniature on the garden's own ground and rises with it. (was 4.50). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1102",
+			"kind": "at",
+			"rooms": [
+				"110407"
+			],
+			"height": 8.8,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Top of a Low Cliff: its words drop nearly fifty feet to the west; 8.5 over 110469, less than the middle of the cliff. (was 8.35). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1103",
+			"kind": "at",
+			"rooms": [
+				"110408"
+			],
+			"height": 9.2,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Precipitous Drop: its words make it the highest part of the cliff, one hundred feet, and it was the lowest rim (5.4 over its foot). Now the tallest drop of the three, 9.5 over 110468; the walked ways of the plateau hold no more. (was 5.09). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1104",
+			"kind": "at",
+			"rooms": [
+				"110409"
+			],
+			"height": 8.3,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Atop a Low Cliff: its words say low and not vertical; 7.6 over 110467, the least of the three, 0.7 over the garden. (was 8.71). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1105",
+			"kind": "at",
+			"rooms": [
+				"110645"
+			],
+			"height": 4.1,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Sloping Vinyard: its words have a hill to the east and a hillside rising to the west; both now rise 1.4, and the way north to the Muddy Field drops 1.7 instead of 2.6. (was 4.65). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1106",
+			"kind": "at",
+			"rooms": [
+				"110646"
+			],
+			"height": 2.4,
+			"reason": "Both Grey Havens, terrain and layout fixes (the user: \"both greyhavens (including terrain and layout fixes)\"). Muddy Field: raised a little so that the way down from the Sloping Vinyard is 1.7. (was 2.07). Undo: drop this statement.",
+			"author": "House kit, heights around the Havens",
+			"made": "2026-12-23",
+			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1107",
+			"kind": "at",
+			"rooms": [
+				"11409"
+			],
+			"height": 0.9,
+			"reason": "MAPEDIT.405 (the user, at On Top of a Dam 11251): \"This room and western are on one height, eastern room (down one) is below and this is the dam\". The pool behind the dam (11244-11250) comes up to the dam's height, but the baked A Small Grassy Meadow 11409 stood at -0.18 beside its rooms 11247 and 11249, so the water could only come up to -0.28 and stayed 1.06 under the dam. The meadow's words say it overlooks the river from steep banks above the Nen Kalthar (\"Overlooking the running water of the river west and south ... the steep banks above the Nen Kalthar\"), in a slight depression behind a bank to the north; 0.9 puts it just over the pool's new water (0.45) and under its land neighbours 11410 (2.12) and 11407 (2.83), the north and east ways climb 1.9 and 1.2 where they climbed 3.0 and 2.3. The user gave no number: the height is the fixer's choice. Undo: drop this statement.",
+			"author": "FIX.379 fixer for the coordinator, from the user's MAPEDIT.405 words",
+			"made": "2026-12-24",
+			"request": "MAPEDIT.405"
+		},
+		{
+			"id": "HS.1108",
+			"kind": "at",
+			"rooms": [
+				"112044"
+			],
+			"height": 27.4,
+			"request": "MAPEDIT.1159",
+			"reason": "MAPEDIT.1159 rework 2026-12-24: the one walk into the peak 112047 is from 112044 (25.72). With HS.756 raising the peak to about 34.2, the approach comes up with it so that the step stays within a climb (6.9). The user gave no number: the height is the map-edit worker's choice. Undo: delete this entry and set HS.756 back to by_at_least 1.5.",
+			"author": "map-edit worker, refix 1224",
+			"made": "2026-12-24"
 		}
 	]
 }

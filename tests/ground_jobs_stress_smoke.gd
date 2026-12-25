@@ -344,7 +344,7 @@ func cold_rounds(catalogue: MapCatalogue, load_ground: GroundInput) -> void:
 	for id: String in table.ids:
 		if rng.randf() < 0.5:
 			visited[id] = true
-		var exits: Dictionary = catalogue.rooms[id]["exits"]
+		var exits: Dictionary = catalogue.room_table.exits(id)
 		for direction: String in exits:
 			if MapPresentation.secret_door(exits[direction]) and rng.randf() < 0.5:
 				if not secrets.has(id):

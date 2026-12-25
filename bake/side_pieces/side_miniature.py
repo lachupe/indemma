@@ -36,6 +36,7 @@ MARGIN = 3.0
 ALONG_SHARE = 0.5
 SAMPLES = 9
 COURSE = "course"
+SIDE = "side"
 HELD = "miniature"
 BODY_MARKS = ("forest", "marsh", "ridge", "escarpment", "hand")
 
@@ -232,9 +233,10 @@ def owner_of(cells, points):
 
 
 def course_gate(e):
-    """Whether way `e` is a gate of the land's course (its portal's piece DoorLook.PIECE_COURSE, FIX.569): its hedge or fence and the gate in
-    it are the land's side, laid by the side pass, never held for the miniature behind (Birch Gate 10332 east stood with nothing at all)."""
-    return (e.get("portal") or {}).get("piece") == COURSE
+    """Whether way `e` is a gate of the land's course (its portal's piece DoorLook.PIECE_COURSE, FIX.569) or a way its side draws
+    (portal_look.PIECE_SIDE): its course and the way through it are the land's side, laid by the side pass, never held for the miniature behind
+    (Birch Gate 10332 east stood with nothing at all)."""
+    return (e.get("portal") or {}).get("piece") in (COURSE, SIDE)
 
 
 def kept(rec):

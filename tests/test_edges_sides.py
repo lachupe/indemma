@@ -12,7 +12,7 @@ from bake.edges import doorway_openings, way_opening, way_sides  # noqa: E402
 from tests.test_door_local_parity import world_of  # noqa: E402
 
 KITS = {
-    "schema": 1, "roofed": {}, "varied_share": 0.5, "windows": {}, "solid_for_art": [], "whole_files": "../whole/", "look_leaves": {},
+    "schema": 1, "roofed": {}, "places": {}, "varied_share": 0.5, "windows": {}, "solid_for_art": [], "whole_files": "../whole/", "look_leaves": {},
     "leaves": {"timber_gate": {"file": "shared/timber-leaf", "size": [1.5, 3.0, 0.25], "pair": True}},
     "kits": {
         "hall": {"base": "worked", "files": {"wall": "hall/wall", "gate": "hall/gate"},
@@ -564,6 +564,13 @@ class TheOneDrawer(MadeUpSides):
         self.piece("1").update(space="space:home", own_space={"space": "space:home", "house_model": False})
         self.piece("2").update(own_space={"space": "", "house_model": True})
         self.assertEqual(self.row()["drawer"], "way_object")
+
+    def test_a_legend_homes_model_house_has_its_own_door_under_no_growth(self):
+        self.piece("2").update(space="space:home", own_space={"space": "space:home", "house_model": False})
+        home = {"face": "b", "house": "model"}
+        self.assertEqual(self.row(home=home, door=door())["drawer"], "model:space:home")
+        self.assertEqual(self.row(home=home, door=door(leaf="thicket"))["drawer"], "way_object")
+        self.assertEqual(self.row(home={"face": "b"}, door=door())["drawer"], "way_object")
 
     def test_a_kit_doorway_that_hangs_no_leaf_carries_its_own_doors(self):
         self.assertEqual(self.row(doorway={"piece": "gate", "kit": "bower"})["drawer"], "model:kit:bower")

@@ -53,8 +53,12 @@
 					"evidence": "the user, 2026-11-07, MAPEDIT.371: dunes; room words: shifting sands, pale landscape"
 				},
 				"materials": {
+					"evidence": "the user, 2026-11-07, MAPEDIT.371: dunes; room words: shifting sands, pale landscape FIX.1569 completes the row with state forgotten (a higher row replaces the reading below whole, so what it lacks is lost): \"a forgotten ruin are hidden among the thistles\": forgotten. Undo: drop `state`.",
 					"floor": "sand",
-					"evidence": "the user, 2026-11-07, MAPEDIT.371: dunes; room words: shifting sands, pale landscape"
+					"how": {
+						"state": "stated"
+					},
+					"state": "forgotten"
 				}
 			}
 		},

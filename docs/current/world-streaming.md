@@ -44,8 +44,7 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 
 `run.sh` passes the seed directory from `map.conf` (or `MUME_MAP`). `MapExplorer` uses the shipped
 `res://data/map` if the saved path is not a seed. An explicit `--map=` overrides the selection.
-The file the prop editor opens defaults to `data/world_overlay.json`
-(`OverlaySchema.GAME_OVERLAY`), read from `res://`; it is no layer of the baked world.
+`data/world_overlay.json` (`OverlaySchema.GAME_OVERLAY`) is the default overlay path the game names; it is no layer of the baked world and nothing reads it at load.
 
 `StartupWatch.begin_load()` builds `BakedMapLoad.Options` on the main thread and runs `BakedMapLoad.open_map()` on a
 `Thread`. The stages, in order, each reported to `StartupMonitor` with its id:
@@ -70,10 +69,7 @@ settling stages run over frames: `minimap`, `rooms`, `tiles`, `models`, `distant
 `renderer`. Each start and end is a line in `user://logs/startup.jsonl`, which keeps 200 runs and holds a final
 `settled` line.
 
-A changed layout reaches the game with the next bake. An overlay loaded in place or changed on disk is only noted
-(`OverlayDocument.load_overlay()`, `watch_overlay()`). The prop editor's own edits rebuild the rooms they touch
-(`MapWindow.rebuild_rooms()`), or every room (`reload_visuals()`).
-
+A changed layout reaches the game with the next bake. 
 ## The bake's outputs at runtime
 
 The world bake writes `data/world`. The bake itself is in `bake-pipeline.md`. Its large outputs are the **world pack**.
@@ -103,7 +99,7 @@ loaded but unused. Either way the rooms stay flat.
   the body: the Graphics preset's row `DrawReach.window_cells()` (PERF.86: 5 cells on the laptop preset and Minimum, 8 on
   Balanced and Full; a change applies while running, `follow_reach()`). The rooms not yet built wait nearest first by rings
   from the body (`nearest_first()`), and on a walk the rooms beside the body stay ahead of the rooms along the way
-  (`beside_first()`). It takes at most `limit` = 289 (all storeys drawn together) and never a deathtrap. The storeys run
+  (`beside_first()`); the rooms of the typed line's next `CRITICAL_STEPS` steps that are pending come first behind the body's own room (`ReachPreload.into_first()`, ADR 0532). It takes at most `limit` = 289 (all storeys drawn together) and never a deathtrap. The storeys run
   from `floor_storey()` up to the body's. In first person the reach is `EYES_REACH` = 5 cells in the open and
   `EYES_REACH_INSIDE` = 2 under a roof or rock. An instance's storey of up to `WHOLE_STOREY_MOST` = 320 rooms is
   built whole (`storey_reach()`) where the preset's row `DrawReach.whole_storey()` says so (Balanced and Full); on the
@@ -280,6 +276,10 @@ rebuild, `create_room()`), `settle()` the ladder with no slice (tests, `settle_n
 
 The room stays hidden until it is laid. With the plans' worker stalled (`RestingPool.PLAN_STALL_MSEC`), one waiting room a piece is finished on the main thread. At most
 `PLANS_WAITING_MOST` = 24 rooms wait for a plan. GDScript band bodies run with `RoomPlans.lane` held (godot#124010).
+A bridge deck's carve (`DeckJob`) runs outside the lane, so that a 100 ms carve holds up no band body; `DeckJob.warm()` runs its
+code once on the main thread first. The warm-up has no UV2, bone or custom arrays, because no model that reaches `DeckJob` has
+them: their files hold position, normal and one UV, and their imports make no UV2 (`meshes/light_baking=1`). A bridge model
+with such arrays needs them in `DeckJob.warm()` too.
 The C++ band body (`BandBodies`, "fast rooms", on by default) runs without the lane. Up to 2 plan workers run
 (`INDEMMA_PLAN_WORKERS` or `--plan-workers`, 1 to 3).
 

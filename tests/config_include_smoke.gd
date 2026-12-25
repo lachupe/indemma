@@ -478,7 +478,29 @@ func template_shape() -> void:
 		check(read(root, into) == "#include core\n" + (FileAccess.get_file_as_string(template) if FileAccess.file_exists(template) else ""),
 			"a new %s starts with core and its class's template, or core alone where the class has none" % class_id)
 
+class EngineErrors extends Logger:
+	var lines: PackedStringArray = []
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
+			_editor_notify: bool, _error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if not rationale.begins_with("FAIL: ") and not code.begins_with("FAIL: "):
+			lines.append("%s %s" % [code, rationale])
+
+func first_start() -> void:
+	var root: String = ROOT.path_join("first")
+	check(not DirAccess.dir_exists_absolute(ConfigTree.folder(root)), "the first start has no config folder at all")
+	var errors := EngineErrors.new()
+	OS.add_logger(errors)
+	var listed: PackedStringArray = ConfigTree.files_under(ConfigTree.folder(root).path_join("system"))
+	listed.append_array(ConfigTree.files_under(ConfigTree.folder(root).path_join("templates"), ConfigTree.CHARACTERS))
+	var written: PackedStringArray = ConfigTree.mirror(root)
+	var engine: CommandEngine = engine_at(root, "Bob")
+	OS.remove_logger(errors)
+	check(listed.is_empty() and not written.is_empty() and engine.core != null, "a folder that is not there yet lists as empty and the start goes on")
+	check(errors.lines.is_empty(), "a first start on an empty user folder prints no engine error: %s" % "; ".join(errors.lines))
+
 func run() -> void:
+	first_start()
 	levels()
 	where_it_stands()
 	where_a_change_goes()

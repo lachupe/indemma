@@ -13,7 +13,7 @@ static func centred_cell(layout: MapLayout, id: String) -> Variant:
 	return cell if centre.is_equal_approx(Vector2(cell)) else null
 
 static func snapshot(catalogue: MapCatalogue, layout: MapLayout, id: String) -> Dictionary:
-	var exits: Dictionary = catalogue.rooms[id]["exits"]
+	var exits: Dictionary = catalogue.room_table.exits(id)
 	var lists: Array = []
 	for side: int in range(4):
 		lists.append(layout.beside(id, side))
@@ -23,16 +23,14 @@ static func snapshot(catalogue: MapCatalogue, layout: MapLayout, id: String) -> 
 	for side: int in range(4):
 		for other: Variant in lists[side]:
 			var room: String = str(other)
-			if not near.has(room) and catalogue.rooms.has(room) and has_secret(catalogue, room):
+			if not near.has(room) and catalogue.room_table.has(room) and has_secret(catalogue, room):
 				near.append(room)
 	var sides: Array[Dictionary] = []
 	for side: int in range(4):
 		if layout.edge_cells(id, side).size() > 1:
 			return {}
 		var entry: Dictionary = exits.get(RoadOffsets.SIDES[side], {})
-		var targets: PackedStringArray = []
-		for target: Variant in entry.get("outgoing", []):
-			targets.append(str(target))
+		var targets := PackedStringArray(catalogue.room_table.outgoing(id, RoadOffsets.SIDES[side]))
 		var next: PackedStringArray = []
 		var back := PackedByteArray()
 		var back_way: String = RoadOffsets.SIDES[(side + 2) & 3]
@@ -40,9 +38,9 @@ static func snapshot(catalogue: MapCatalogue, layout: MapLayout, id: String) -> 
 			var room: String = str(other)
 			next.append(room)
 			var bits: int = 0
-			if catalogue.rooms.has(room):
-				var way: Dictionary = (catalogue.rooms[room]["exits"] as Dictionary).get(back_way, {})
-				if id in (way.get("outgoing", []) as Array):
+			if catalogue.room_table.has(room):
+				var way: Dictionary = catalogue.room_table.exit_of(room, back_way)
+				if id in catalogue.room_table.outgoing(room, back_way):
 					bits |= RoadOffsets.BACK_LEADS
 				if MapPresentation.secret_door(way):
 					bits |= RoadOffsets.BACK_SECRET
@@ -58,7 +56,7 @@ static func snapshot(catalogue: MapCatalogue, layout: MapLayout, id: String) -> 
 	return {"id": id, "rect": layout.rect_of(id), "dims": layout.dims_of(id), "sides": sides, "near": near}
 
 static func has_secret(catalogue: MapCatalogue, id: String) -> bool:
-	var exits: Dictionary = catalogue.rooms[id]["exits"]
+	var exits: Dictionary = catalogue.room_table.exits(id)
 	for direction: String in exits:
 		if MapPresentation.secret_door(exits[direction]):
 			return true

@@ -39,12 +39,10 @@ func run() -> void:
 	var want: String = LayoutPipeline.fingerprint(computed)
 	check(not want.is_empty() and computed.rules.found_state.is_empty(), "a load told not to read found.json computes as before")
 
-	# Fresh.
 	var stored: LayoutPipeline.LayoutResult = lay([found_path, layer_path])
 	check(state(stored) == "stored" and not warned(stored) and stored.rules.source == "found", "fresh, the stored spaces are read: %s" % [stored.rules.found_state])
 	check(LayoutPipeline.fingerprint(stored) == want, "and lay out as the rules' own")
 
-	# The map edited: another file (its hash another), the same rooms. No map hash anywhere (ADR 0255): the stored spaces apply.
 	check(not (written["found"] as Dictionary).has("map"), "the header names no map: %s" % [written["found"]])
 	var edited_map: String = dir + "/map-edited.xml"
 	SeedMaps.write(edited_map, LocalSpaces.made_up_map(), "marker\n  type TEXT\n  class COMMENT\n  pos1 0 0 0\n  text edited\n")
@@ -57,7 +55,6 @@ func run() -> void:
 	check(LayoutPipeline.fingerprint(moved) == want, "the same layout")
 	check(MapOverlay.DEFAULTS[0] == FoundLayer.PATH, "found.json is the lowest of the shipped layers")
 
-	# Made by other rules.
 	var older: Dictionary = written.duplicate(true)
 	(older["found"] as Dictionary)["rules"] = "0".repeat(32)
 	var older_path: String = dir + "/found-older.json"
@@ -67,11 +64,9 @@ func run() -> void:
 		"made by other rules, the stored spaces still, said aloud: %s" % [stale.rules.found_state])
 	check(LayoutPipeline.fingerprint(stale) == want, "the same layout")
 
-	# None.
 	var none: LayoutPipeline.LayoutResult = lay([layer_path])
 	check(state(none) == "computed" and not warned(none), "no found layer, the rules' path quietly: %s" % [none.rules.found_state])
 
-	# A room of a space the rules found, and a sky stated over it.
 	var room: String = ""
 	for id: Variant in stored.rules.entries:
 		var members: Array = stored.rules.entries[id].get("members", [])
@@ -100,7 +95,6 @@ func run() -> void:
 		"the shipped layers stating it (none edited): the stored spaces, said aloud: %s" % [shipped_said.rules.found_state])
 	check(LayoutPipeline.fingerprint(shipped_said) == want, "laid out as the stored load")
 
-	# A hand's entry asking for a rules' space found.json does not hold.
 	var asked: Dictionary = OverlaySchema.empty()
 	asked["spaces"]["cave:mume:999999"] = {"name": "Asked for"}
 	var asked_path: String = dir + "/asked.json"
@@ -109,12 +103,9 @@ func run() -> void:
 	check(state(unheld) == "stored" and unheld.rules.source == "found" and str(unheld.rules.found_state["why"]).contains("cave:mume:999999")
 		and unheld.rules.unheld == ["cave:mume:999999"],
 		"a hand's entry for a space found.json lacks: the stored spaces, its id said: %s" % [unheld.rules.found_state])
-	# A hand space entry that binds no room is named by unbound_entries() (FIX.660), which tools/place_by_hand.py check
-	# fails on: the one asking for a space found.json lacks, and an own space whose rooms the map lacks; an own space with
-	# a room of the map is not. `members` outside a rejection does not load (Farthing Lane's instance listed its rooms so).
 	asked["spaces"]["space:gone-rooms"] = {"name": "Gone", "rooms": ["mume:999998", "mm:999996"]}
 	asked["spaces"]["space:turned-down"] = {"state": "rejected", "members": ["mume:999997"]}
-	var some_room: String = str(unheld.catalogue.rooms.keys()[0])
+	var some_room: String = str(unheld.catalogue.room_table.ids()[0])
 	asked["spaces"]["space:own-rooms"] = {"name": "Own", "rooms": [OverlayKeys.stable_key(unheld.catalogue, some_room)]}
 	check(AtomicFile.write_text(asked_path, OverlayIO.layout(asked)) == OK, "a layer with unbound entries is written")
 	var unbound_laid: LayoutPipeline.LayoutResult = lay([found_path, layer_path, asked_path], true, asked_path)

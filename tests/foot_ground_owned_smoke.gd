@@ -13,8 +13,8 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, ro
 
 func both(map: MapCatalogue, a: String, direction: String, b: String) -> void:
 	var flags: Array = ["EXIT", "DOOR"]
-	map.rooms[a]["exits"][direction] = {"flags": flags, "door_flags": [], "door_name": "door", "outgoing": [b]}
-	map.rooms[b]["exits"][MapPresentation.opposite(direction)] = {"flags": flags, "door_flags": [], "door_name": "door", "outgoing": [a]}
+	map.room_table.set_exit(a, direction, {"flags": flags, "door_flags": [], "door_name": "door", "outgoing": [b]})
+	map.room_table.set_exit(b, MapPresentation.opposite(direction), {"flags": flags, "door_flags": [], "door_name": "door", "outgoing": [a]})
 
 func make_surface(owned_cell: Vector2i) -> WorldSurfaceScript:
 	var surf := WorldSurfaceScript.new()
