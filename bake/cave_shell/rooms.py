@@ -872,6 +872,7 @@ def load_from(inputs) -> Place:
             if k in rooms and rooms[k].shell and d in STEP:
                 other = b if s == "a" else a
                 place.stubs.append((k, STEP[d], way, other))
+    place.domes = space.domes_of(rooms, place.links, pilot.get("domes", {}))
     spot_ways(place, records, hidden, index)
     joined.update(frozenset((k, far)) for k, far, _foot, _head in place.passages)
     place.floor_models = floor_models(rooms, names, inputs["floor_rows"])

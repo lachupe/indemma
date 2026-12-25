@@ -24,7 +24,7 @@ def hall(beside=()):
     links += [(number(i, j), number(i, j + 1)) for i in range(SIDE) for j in range(SIDE - 1)]
     p = place(rooms + list(beside), links)
     told = {"hall": {"rooms": [r.id for r in rooms], "height": HEIGHT, "hole": HOLE}}
-    p.domes = space.domes_of(p.rooms, told)
+    p.domes = space.domes_of(p.rooms, p.links, told)
     return p, told
 
 
@@ -58,10 +58,19 @@ class Domes(unittest.TestCase):
     def test_a_vault_stands_only_over_one_whole_hall(self):
         p, told = hall()
         p.rooms["1"].floor = 2.0
-        self.assertRaises(ValueError, space.domes_of, p.rooms, told)
+        self.assertRaises(ValueError, space.domes_of, p.rooms, p.links, told)
         p, told = hall()
         told["hall"]["rooms"] = told["hall"]["rooms"][:-1]
-        self.assertRaises(ValueError, space.domes_of, p.rooms, told)
+        self.assertRaises(ValueError, space.domes_of, p.rooms, p.links, told)
+
+        p, told = hall()
+        self.assertRaises(ValueError, space.domes_of, p.rooms, p.links[1:], told)
+
+    def test_no_rock_stands_on_a_vaulted_halls_floor(self):
+        p, _told = hall()
+        f, (x0, y0, x1, y1) = StoreyField(p, 0), p.domes[0].box
+        x, y = np.meshgrid(np.arange(x0 + 6, x1 - 5.9, 0.5), np.arange(y0 + 6, y1 - 5.9, 0.5))
+        self.assertTrue((f(x, y) < 0).all())
 
     def test_a_vault_never_rises_into_a_room_above(self):
         above = room(99, 11, 11)

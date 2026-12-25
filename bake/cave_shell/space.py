@@ -58,7 +58,16 @@ class Dome(NamedTuple):
         return (x - half, y - half, x + half, y + half)
 
 
-def domes_of(rooms, told):
+def joined(held, links):
+    """Whether every two of the rooms `held` that share a side have a way between them: a vaulted hall's floor is one open hollow."""
+    ways = {frozenset(row[:2]) for row in links}
+    pairs = [(a, b) for i, a in enumerate(held) for b in held[i + 1:]
+             if abs(abs(a.centre[0] - b.centre[0]) - a.half[0] - b.half[0]) < 0.1 and abs(a.centre[1] - b.centre[1]) < a.half[1] + b.half[1] - 0.1
+             or abs(abs(a.centre[1] - b.centre[1]) - a.half[1] - b.half[1]) < 0.1 and abs(a.centre[0] - b.centre[0]) < a.half[0] + b.half[0] - 0.1]
+    return all(frozenset((a.id, b.id)) in ways for a, b in pairs)
+
+
+def domes_of(rooms, links, told):
     """The halls under one vault (cave_shell_pilot.json `domes`: name -> {rooms, height, hole}) of the frame's `rooms`. A hall is a full
     rectangle of shell rooms on one storey and one floor with no room above it."""
     out = []
@@ -72,6 +81,8 @@ def domes_of(rooms, told):
         level = len({(r.storey, r.floor) for r in held}) == 1 and all(r.shell for r in held)
         if len(held) != len(row["rooms"]) or not full or not level:
             raise ValueError("dome %s: its rooms are no full rectangle of cave rooms on one floor" % name)
+        if not joined(held, links):
+            raise ValueError("dome %s: two of its rooms side by side have no way between them" % name)
         top = held[0].floor + float(row["height"])
         base = held[0].storey * LEVEL_HEIGHT
         over = [o.id for o in rooms.values() if o.storey > held[0].storey and o.storey * LEVEL_HEIGHT + o.floor < base + top
@@ -125,7 +136,6 @@ def fill(place, names, pilot, ceilings=None, envelopes=None):
             apply_ceiling(room, hand[room.id])
     for k, envelope in held.items():
         place.rooms[k].reach = reach_of(place.rooms[k], envelope, place)
-    place.domes = domes_of(place.rooms, pilot.get("domes", {}))
     for k, told in pilot.get("reach", {}).items():
         if k in place.rooms:
             place.rooms[k].reach = {letter: float(units) for letter, units in told.items()}

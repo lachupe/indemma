@@ -623,6 +623,15 @@ def blocks(place, members):
     return sorted(found)
 
 
+VAULT_IN, VAULT_CORNER = 2.0, 5.0
+
+
+def vault_row(box):
+    """The numbers rounded_rect() reads of a vaulted hall's floor (space.Dome): one hollow from wall to wall, no rock left between its rooms."""
+    x0, y0, x1, y1 = box
+    return ((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 - VAULT_IN, (y1 - y0) / 2 - VAULT_IN, VAULT_CORNER)
+
+
 def prepared_side(r, side):
     """The middle of room `r`'s side `side` (plan units): where its wall art stands."""
     (cx, cy), (hx, hy) = r.centre, r.half
@@ -773,6 +782,7 @@ class Shapes:
         self.blocks = columns([(x, y, BLOCK_RADIUS) for x, y in f.blocks], 3)
         self.seats = rects([(*seat, SEAT_CLEAR) for seat in f.kept_seats])
         self.collars, self.kept_collars = rects(map(collar_row, f.collars)), rects(map(collar_row, f.kept_collars))
+        self.vaults = rects([vault_row(dome.box) for dome in f.place.domes if dome.storey == f.storey])
         self.over = rects([outline_row(*box) for box in [*f.place.open_over(f.storey), *f.void_ledges]])
         self.built = rects([(*r.centre, *r.half, 0.01) for r in f.built])
         self.open = rects([(*o.centre, *o.half, OPEN_CORNER) for o in f.open])
@@ -1002,6 +1012,7 @@ class StoreyField:
         d = melted(d, rect_rows(shapes.seats, x, y), [MELT_WIDE] * len(self.kept_seats))
         d = melted(d, rect_rows(shapes.collars, x, y), [MELT_WIDE] * len(self.collars))
         d = np.minimum(d, nearest(rect_rows, shapes.over, x, y))
+        d = np.minimum(d, nearest(rect_rows, shapes.vaults, qx, qy))
         far = self.vast(x, y, fade)
         if far is not None:
             d = smin(d, far, VAST_MELT)
