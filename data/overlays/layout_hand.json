@@ -843,7 +843,7 @@
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
 		"mume:1002193": {
-			"hand": [{"evidence": "MAPEDIT.198 (\"The room description literally says- LITTERED with decaying corpses of animals and bones etc.\"): bones littered over the floor of Bear Hideaway. Undo: drop this prop", "n": 12, "origin": "hand", "prop": "bones"}]
+			"hand": [{"evidence": "MAPEDIT.198 (\"The room description literally says- LITTERED with decaying corpses of animals and bones etc.\"): bones littered over the floor of Bear Hideaway. Undo: drop this prop", "n": 24, "origin": "hand", "prop": "bones"}]
 		},
 		"mume:10026491": {
 			"region": "goblin_caves"

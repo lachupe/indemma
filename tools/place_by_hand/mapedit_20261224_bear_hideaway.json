@@ -11,7 +11,7 @@
     "hand": [
      {
       "prop": "bones",
-      "n": 12,
+      "n": 24,
       "origin": "hand",
       "evidence": "MAPEDIT.198 (\"The room description literally says- LITTERED with decaying corpses of animals and bones etc.\"): bones littered over the floor of Bear Hideaway. Undo: drop this prop"
      }
