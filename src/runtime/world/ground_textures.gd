@@ -102,15 +102,12 @@ func upload_grounds() -> void:
 			hand_over(which)
 	if room_fields == null:
 		terrain.count("textures_made")
-		room_fields = LandBind.land_fields(_images[GROUNDS], LandBind.cells_of(terrain.surface), owned_layer())
+		room_fields = LandBind.land_fields(_images[GROUNDS], LandBind.cells_of(terrain.surface), LandBind.owned_layer(terrain.owned_image, terrain.surface.width, terrain.surface.height))
 		LandBind.room_fields(terrain.materials, room_fields)
-
-func owned_layer() -> Image:
-	return LandBind.owned_layer(terrain.owned_image, terrain.surface.width, terrain.surface.height)
 
 func update_owned() -> void:
 	if room_fields != null:
-		room_fields.update_layer(owned_layer(), OWNED_LAYER)
+		room_fields.update_layer(LandBind.owned_layer(terrain.owned_image, terrain.surface.width, terrain.surface.height), OWNED_LAYER)
 
 func room_image(which: int) -> Image:
 	return _images[which] if room_fields != null else null

@@ -76,8 +76,8 @@ void lay(inout Ground under, Ground over, float share) {
 	under.height = mix(under.height, over.height, t);
 }
 
-vec3 in_light(vec4 base, float low, float high) {
-	return base.rgb * clamp(base.a, low, high);
+vec3 in_light(vec4 tone, float low, float high) {
+	return tone.rgb * clamp(tone.a, low, high);
 }
 
 vec4 place(int layer, vec2 at) {
