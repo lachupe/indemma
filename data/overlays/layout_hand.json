@@ -2965,6 +2965,10 @@
 		"mume:128088": {
 			"local": {"at": [428.0, -142.0, 1.0], "evidence": "FIX.212: the Eastern Wall (22037) on its own cell of the city's ring (MMapper's 428,-142), a storey up on the green earth wall, not stacked over the city room under it (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [427.0, -142.0, 1.0]}
 		},
+		"mume:12811393": {
+			"culture": "orcish",
+			"sky": "underground"
+		},
 		"mume:12823013": {
 			"local": {"at": [455.0, -57.0, -1.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Filthy Cave (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75: the gully under the High Pass one cell south with it; at 1 north the High Pass island's 8273 and 8338 stood in the cells of 8764 and 8762)", "origin": "hand", "space": "space:filthy-cave-2", "was": [455.0, -58.0, -1.0]}
 		},
@@ -8885,6 +8889,9 @@
 			"local": {"at": [96.0, -209.0, 14.0], "evidence": "from ways reading S26 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S26 (flat today): \"where this passage climbs away to the north.\" (stated: up steep, mume:6287664 north mume:6070937) | the run scaled to 75% of the text's climb, so that its free end steps a storey at the most off the room it joins [from (96, -209) at +66.7 to (96, -209) at +63.7, units over the main floor; Pandora's line: pandora:mume2015:4201]", "origin": "reading", "space": "space:moria", "was": [96.0, -209.0, 14.0]},
 			"note": "from ways reading S26 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:6078405": {
+			"culture": "orcish"
+		},
 		"mume:6081244": {
 			"local": {"at": [157, -61.5, 0.0], "space": "space:white-square", "was": [157.0, -61.0, 0.0]},
 			"size": {"cells": [1.0, 2.0], "in": "local"}
@@ -10308,6 +10315,9 @@
 		},
 		"mume:8158212": {
 			"local": {"at": [355.0, -19.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [362.0, -7.0, -3.0]}
+		},
+		"mume:8159981": {
+			"culture": "orcish"
 		},
 		"mume:8168710": {
 			"position": {"at": [344.0, -65.0, 0.0], "evidence": "MAPEDIT.1202 (the user, 2026-11-25, at Forest by a Dark Tower 5993: \"this room has to be lower, on the ground literally\"); MAPEDIT.1203 (the user, 2026-11-25, at Outside an Old Tower 5996: \"west is some kind of tower, in sense a caslte, a fort. not just 1 tower\"): the forest floor west of the tower stands in the world in its own cell, east of 5992, south of 6142, north of 6155. Undo: drop this line (the user, 2026-12-21 (mapedit batch 1221, wave 2, the dark tower: MAPEDIT.1202, 1203, 1204)) (tools/place_by_hand.py, mapedit-20261221-dark-tower)", "origin": "hand", "was": [344.0, -65.0, 0.0]}
