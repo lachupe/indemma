@@ -89,7 +89,7 @@ def census(one, prior, places):
         out["level"] += 1
         top = spread([height[i] for i in near])
         if top > STEP:
-            low = spread([first[i] for i in near])
+            low = spread([first.get(i, height[i]) for i in near])
             why = "undone after the first solve" if low <= STEP else "held in the first solve"
             if any(rooms[i]["terrain"] in ("water", "rapids", "underwater") for i in near):
                 why = "water among the doors"
