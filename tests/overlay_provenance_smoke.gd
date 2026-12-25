@@ -26,6 +26,8 @@ func run() -> void:
 	var started: int = Time.get_ticks_usec()
 	check(OverlayMerge.load_files(overlay, MapSource.layers(), map), overlay.error)
 	var load_us: int = Time.get_ticks_usec() - started
+	overlay.looks = BakedRooms.looks(map)
+	check(overlay.looks.is_valid(), "the map's baked rooms (rooms.json.gz) hold the rooms' looks that resolve() reads: run the bake")
 	var before: int = hash(var_to_str(overlay.data))
 
 	var candidates: Array[Dictionary] = []
