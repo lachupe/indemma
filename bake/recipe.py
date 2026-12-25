@@ -275,7 +275,7 @@ RELEASE_STEPS = {
     "7k": Code(sources=MASONRY, rows=("cave_shell_ways",), entry="bake.cave_shell.step",
                reads=(WORLD_EDGES,) + tuple(("store", kind) for kind in (way_pieces.END, side_way_pieces.KIND, gate_pieces.KIND, wall_pieces.KIND)),
                writes=TAIL_FILES["7k"] + tuple(("store", kind) for kind in shell_pieces.KINDS)),
-    "7ky": Code(sources=MASONRY, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(("cave_shell.bin",)), writes=verdicts("caves")),
+    "7ky": Code(sources=MASONRY, data=VERIFY_DATA, entry="bake.tools.verify", reads=world_files(("cave_shell.bin", "edges.json.gz")), writes=verdicts("caves")),
     "8s": Code(sources=MAP, rows=("way_seat",), entry="bake.ways.seat_pieces", queued=True,
                reads=world_files(land_ways.LAND_FILES) + tuple(("store", kind) for kind in seat_pieces.inputs()),
                writes=tuple(("store", baked_layout.kind_of(kind, baked_layout.SEAT)) for kind in baked_layout.KINDS)

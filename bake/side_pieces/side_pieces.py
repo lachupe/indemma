@@ -2129,7 +2129,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
     through = through or {}
     pieces, recs, held, land, city, over, entrances, gate_cuts, by_city, home = {}, {}, {}, set(), set(), {}, {}, {}, {}, {}
     shown = sm.shown_in(passes)
-    city_laid = aloft_tree.laid_rooms()
+    city_laid, screened = aloft_tree.laid_rooms(), aloft_tree.screened_flets()
     tower_gate = {k for r in passes for k in (r.get("ring") or {}).get("tower_gate") or ()}
     course_face, ring_recs, ring_depth, ring_info, frame_ways = {}, {}, {}, {}, {}
     for r in passes:
@@ -2182,6 +2182,8 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
             far = ((row.get("faces") or {}).get(other) or {}).get("frame") or face.get("frame") or "world"
             return "model:" + str(far), "worked", None
         if row["key"] in tower_gate or city_laid.intersection(str(side.get("room", "")) for side in (row.get("faces") or {}).values()):
+            return "course:city", "worked", None
+        if str(face.get("room", "")) in screened:
             return "course:city", "worked", None
         portal = str(((edges_by_key.get(row["key"]) or {}).get("portal") or {}).get("space") or "")
         model = "model:" + (portal or str(face.get("frame") or "world")), "worked", None
