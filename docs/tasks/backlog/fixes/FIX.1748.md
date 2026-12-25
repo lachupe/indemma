@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fixer-1748"
 verification: {"test": "way_models_walk_smoke fails on misaligned footprint fronts and passes with 0 bad fronts"}
 topic_plan: "self"
 fast_check: "way_models_walk_smoke, building_fronts_smoke"
 deep_check: "pictures after bake"
+implementers: ["fixer-1748"]
+stage: "in-progress"
+branch: "fix/1748-house-front-walk-1225"
+worktree: "mume3d-bf-1748"
+assignment: {"session": "fixer-1748", "name": "fixer-1748", "machine": "archalpha", "worktree": "mume3d-bf-1748", "branch": "fix/1748-house-front-walk-1225", "started": "2026-12-25T22:10:04Z"}
 ---
 
 # FIX.1748 — A house front placed by the room's footprint stands beside or over the end of its walk

@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fixer-1748"
 verification: {"test": "way_models_walk_smoke no longer lists 8020 or 105226 as known"}
 topic_plan: "self"
 fast_check: "way_models_walk_smoke, building_fronts_smoke"
 deep_check: "pictures of 8020 and 105226 after bake"
+implementers: ["fixer-1748"]
+stage: "in-progress"
+branch: "fix/1748-house-front-walk-1225"
+worktree: "mume3d-bf-1748"
+assignment: {"session": "fixer-1748", "name": "fixer-1748", "machine": "archalpha", "worktree": "mume3d-bf-1748", "branch": "fix/1748-house-front-walk-1225", "started": "2026-12-25T22:10:04Z"}
 ---
 
 # FIX.1749 — The fronts at 8020 and 105226 (Rivendell) stand 14 units beside their way
