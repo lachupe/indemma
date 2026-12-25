@@ -716,6 +716,9 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 		var floor_y: float = door_floor(root, origin) + BuildingFront.rise_of(icon.get_meta(BuildingFront.META) as Dictionary)
 		where.level = (root.transform.affine_inverse() * Vector3(0.0, floor_y, 0.0)).y if not is_nan(floor_y) \
 			else icon.position.y + Placement.bottom_of(icon, box)
+	elif head_aloft(root, icon, box):
+		where.level = icon.position.y
+		footing = Placement.Footing.HANG
 	elif icon.earthen:
 		# An earthen mound (a barrow's) sits down into the land at its footprint's level, the level it was given, never raised onto the
 		# highest ground under it on a foot of rock (the user, 2026-10-21; the Angmar Burial Mound stood 4.16 over its footprint).
@@ -758,6 +761,9 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 	done["footing"] = int(footing)
 	icon.set_meta("footing", done)
 	return done
+
+static func head_aloft(root: LocalSpaceRoot, icon: PortalIcon, box: AABB) -> bool:
+	return not LocalSpaceRoot.vertical_of(root.entry).is_empty() and icon.position.y + Placement.bottom_of(icon, box) > Placement.FOOT_LEAST
 
 ## The mean height of the land along the edge of `box` (the model's bounds in its own frame) as `icon` stands, RIM_POINTS a side:
 ## what the banks of a model set into a hole cut in the land meet (seat(), FootRead.cuts_land()).

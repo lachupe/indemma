@@ -325,7 +325,8 @@ its own rooms; the root keeps, in the miniature's own frame, the lids of its bui
 place (`build_cap()`, a door cut where its way in is a door), the closed masses in its holes and the footprint's
 ground, which meets the land along a wandering line. What is over the room the body is in comes off (`update_lids()`).
 A space entered by a way up or down is marked at the anchor's stairwell by the head of a stair or the rim of a shaft,
-by the room's own kind of way. Deathtraps are never drawn; the room beside one says DEATH at the exit
+by the room's own kind of way. A head that is only its landing, over the room's floor, hangs at that height with
+no rock under it. Deathtraps are never drawn; the room beside one says DEATH at the exit
 (`MapLayout.deathtrap()`). What surrounds an instance is in
 [world-streaming.md](world-streaming.md#the-instance-surround).
 
