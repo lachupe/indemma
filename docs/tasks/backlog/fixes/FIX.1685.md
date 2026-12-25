@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 requests: ["e8986ee3e6ebad9677b2d2dc78442b82"]
+track: "House kit"
 ---
 
 # FIX.1685 — 93651 Inside a Small Stone Building: terrain draws through the floor
