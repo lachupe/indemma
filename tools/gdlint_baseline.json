@@ -251,9 +251,6 @@
   "src/runtime/world/side_draw.gd": {
    "max-line-length": 2
   },
-  "src/runtime/world/sight_clear.gd": {
-   "max-line-length": 1
-  },
   "src/runtime/world/water_reaches.gd": {
    "unused-argument": 3
   },

@@ -24,9 +24,6 @@ const TAKEN_A_FRAME: int = 2
 const GROUND_DUST: Color = Color(0.56, 0.52, 0.47)
 const GROUND_SHARE: float = 0.5
 const GROUND_LIFT: float = 0.05
-const CUT_RADIUS: float = 4.0
-const THIRD_CUT_SHARE: float = 0.2
-const CUT_RADIUS_MOST: float = 9.0
 
 func _init() -> void:
 	name = "CaveShellDraw"
@@ -274,7 +271,7 @@ func clear_to(focus: Vector3) -> void:
 	for colour: String in _tops:
 		_tops[colour].set_shader_parameter("cut_focus", focus)
 	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
-	var radius: float = third_cut(camera.global_position.distance_to(focus)) if camera != null and _regime == ViewRegime.THIRD else 0.0
+	var radius: float = SightCone.Cave.third_radius(camera.global_position.distance_to(focus)) if camera != null and _regime == ViewRegime.THIRD else 0.0
 	for key: String in _materials:
 		if key.begins_with("#"):
 			continue
@@ -283,15 +280,12 @@ func clear_to(focus: Vector3) -> void:
 			wall.set_shader_parameter("cut_focus", focus)
 			wall.set_shader_parameter("cut_radius", radius)
 
-static func third_cut(distance: float) -> float:
-	return clampf(distance * THIRD_CUT_SHARE, CUT_RADIUS, CUT_RADIUS_MOST)
-
 func top_of(colour: String) -> ShaderMaterial:
 	if not _tops.has(colour):
 		var top: ShaderMaterial = (material_of(colour) as ShaderMaterial).duplicate() as ShaderMaterial
 		top.shader = RockMass.SHELL_SHADER
 		top.set_shader_parameter("lift", 0.06)
-		top.set_shader_parameter("cut_radius", CUT_RADIUS)
+		top.set_shader_parameter("cut_radius", SightCone.Cave.RADIUS)
 		_tops[colour] = top
 	return _tops[colour]
 

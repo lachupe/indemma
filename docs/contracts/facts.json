@@ -5949,16 +5949,24 @@
   },
   {
    "id": "sight.in_the_way",
-   "sees": "what between the camera and the figure is cleared, and how wide (S7)",
+   "sees": "what between the camera and the figure is cleared, and how wide: the one figure point (MIDDLE 0.85) and eye share (AT_EYE 0.15) with named classes in SightCone for canopies/lids (RADIUS 6.0 / CORE 0.6), palette props/bushes (Props: RADIUS 1.6 / CORE 0.75 / SPARE 0.35 / tilt 0.55..0.8), models/caps (Model: MARGIN 0.3 / CAP_MARGIN 1.5, triangles), walls by plane and screen share (Wall: HEIGHT 3.2 / SCREEN_SHARE 0.055), land cutaway (Land: RADIUS 4.0 / WIDENS 0.06 / low 0.3, 1.0..2.5 / high 1.6, 4.0..10.0), and cave shells (Cave: RADIUS 4.0..9.0 / THIRD_SHARE 0.2)",
    "stage": "game runtime",
    "owner": "src/runtime/ground/sight_cone.gd",
    "record": "",
    "readers": [
+    "src/runtime/app/camera_controller.gd",
     "src/runtime/rooms/map_roof.gd",
-    "src/runtime/world/sight_clear.gd",
     "src/runtime/rooms/portal_icon.gd",
     "src/runtime/rooms/chamber.gd",
-    "src/runtime/world/world_terrain.gd"
+    "src/runtime/world/wall_fade.gd",
+    "src/runtime/world/side_kit_draw.gd",
+    "src/runtime/world/window_roofs.gd",
+    "src/runtime/world/local_space_root.gd",
+    "src/runtime/world/world_terrain.gd",
+    "src/runtime/world/cave_shell_draw.gd",
+    "src/runtime/world/shaders/sight_cone.gdshaderinc",
+    "src/runtime/world/shaders/palette.gdshaderinc",
+    "src/runtime/houses/shaders/house_cutaway.gdshaderinc"
    ],
    "mirrors": [],
    "forbid": [
@@ -5969,16 +5977,65 @@
      ],
      "known": [],
      "removed_by": "FIX.808 (one cone; a deliberate difference becomes a named class in SightCone)"
+    },
+    {
+     "pattern": "const (FULL_BELOW|OFF_ABOVE|SPARE|FADE_HEIGHT|FADE_SHARE|CUT_UNDER|CUT_FROM|CUT_FULL|CUT_RADIUS_MOST|THIRD_CUT_SHARE)\\s*:\\s*float",
+     "allow": [
+      "src/runtime/ground/sight_cone.gd"
+     ],
+     "known": [],
+     "sample": [
+      "const SPARE: float = 0.35",
+      "const FADE_HEIGHT: float = 3.2",
+      "const CUT_UNDER: float = 0.3"
+     ],
+     "removed_by": "FIX.808 (named classes in SightCone)"
+    },
+    {
+     "pattern": "\\bclass_name (SightClear|ModelSight)\\b",
+     "allow": [],
+     "known": [],
+     "sample": [
+      "class_name SightClear",
+      "class_name ModelSight"
+     ],
+     "removed_by": "FIX.808 (deleted; SightCone owns Props and Model)"
+    },
+    {
+     "pattern": "const float (SIGHT_AT_EYE|FOLIAGE_AT_EYE|FOLIAGE_CORE|SIGHT_CORE|SIGHT_SPARE|PROP_CORE|PROP_SPARE|HOUSE_KNEE)\\s*=",
+     "allow": [
+      "src/runtime/world/shaders/sight_cone.gdshaderinc"
+     ],
+     "known": [],
+     "sample": [
+      "const float FOLIAGE_AT_EYE = 0.15;",
+      "const float SIGHT_CORE = 0.75;"
+     ],
+     "removed_by": "FIX.808 (one sight_cone.gdshaderinc)"
+    },
+    {
+     "pattern": "float (cone_amount|sight_amount|foliage_amount|house_amount)\\s*\\(",
+     "allow": [
+      "src/runtime/world/shaders/sight_cone.gdshaderinc"
+     ],
+     "known": [],
+     "sample": [
+      "float sight_amount(vec3 world) {"
+     ],
+     "removed_by": "FIX.808 (one sight_cone.gdshaderinc)"
     }
    ],
    "guards": [
     "tests/landscape_view_rules_smoke.gd",
+    "tests/foliage_clear_rules_smoke.gd",
     "tests/wall_fade_cone_smoke.gd",
-    "tests/closer_sight_smoke.gd"
+    "tests/closer_sight_smoke.gd",
+    "tests/tile_store_smoke.gd",
+    "tests/named_house_lid_smoke.gd"
    ],
-   "drawn_check": "",
+   "drawn_check": "tests/wall_fade_cone_smoke.gd (drawn Chamber rooms and SideKitDraw tiles fade only the wall between camera and figure and keep side/behind walls solid); tests/closer_sight_smoke.gd (drawn SideDraw canopy meshes wear the closing-leaf opacity rule); tests/named_house_lid_smoke.gd (_a_house_round_the_figure_opens_only_towards_the_eye())",
    "ticket": "FIX.808",
-   "state": "open"
+   "state": "settled"
   },
   {
    "id": "side.closer_sight",
@@ -16774,7 +16831,7 @@
    "guards": [
     "tests/landscape_view_rules_smoke.gd"
    ],
-   "drawn_check": "tests/landscape_view_rules_smoke.gd (checks high_framing_in resolution and SightClear smooth radius at Oblique 3/4 pitch)",
+   "drawn_check": "tests/landscape_view_rules_smoke.gd (checks high_framing_in resolution and SightCone.Props smooth radius at Oblique 3/4 pitch)",
    "ticket": "FEAT.614",
    "state": "settled"
   },
@@ -19266,6 +19323,6 @@
    "tools/space_ids.py"
   ]
  },
- "unchecked_ceiling": 25,
+ "unchecked_ceiling": 24,
  "unmatched_ceiling": 209
 }

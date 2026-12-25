@@ -1,65 +1,133 @@
 class_name SightCone
 extends RefCounted
 
-# What stands between the map camera and the figure: the one test of it (FIX.672). The leaves (sight_cone.gdshaderinc's
-# foliage_amount() is this rule written out; change one, change the other) and the lids (MapRoof.blocks()) both ask it, and
-# SightClear sends the shaders its eye and radius. Pure geometry, in a layer both may use.
-#
-# A cone from the eye to the figure's middle, RADIUS wide at the figure, AT_EYE of that at the eye. It ends at the figure:
-# nothing behind the figure and nothing off to the sides of the line is cleared (the user, 2026-11-27: "make it NOT remove
-# the things behind the player figure and on the sides. Only the ones in the way between the camera and the player"). It was
-# 8 wide at the figure and ran on 0.5 of that past it; now 6 and no further. Looked down on, the bake's side crowns, a tree
-# room's leaves and a wood's trees stood over the room and hid it (MAPEDIT.877, 882-884).
-
-## The figure's middle over its feet, at full size: the one point every test of what stands in the way aims at (the leaves,
-## the lids, the palette-drawn things through SightClear's `sight_figure`, and a model's own triangles, ModelSight; FIX.808).
-## The figure stands about 1.8 high, and a little more, for its arms and a weapon.
 const MIDDLE: float = 0.85
-## The cone's radius at the figure, in a room drawn at full size.
 const RADIUS: float = 6.0
-## The cone's radius at the eye, as a share of the radius at the figure: of the leaves' cone and of SightClear's alike.
 const AT_EYE: float = 0.15
-## The share of the reach inside which a leaf is wholly left out; from there to the reach, less and less.
 const CORE: float = 0.6
-
-## The figure's middle for a figure whose feet are at `feet`, in a room drawn at `scale`.
-static func figure(feet: Vector3, scale: float = 1.0) -> Vector3:
-	return feet + Vector3.UP * MIDDLE * scale
-
-## The cone's radius the shaders are told (`foliage_line.w`) in a room drawn at `scale`; 0 in first person, where the crowns
-## are the roof over the eyes.
-static func radius(scale: float, first_person: bool) -> float:
-	return 0.0 if first_person else RADIUS * scale
-
-## The cone at `point` for an eye at `eye` looking at the figure's middle `figure`, with the cone `radius` wide at the figure
-## (radius()): Vector2(distance of the point from the eye-to-figure line, the cone's reach there), or reach 0 when the point
-## is outside it lengthwise: behind the eye, past the figure, or with the rule off.
-static func cone_at(eye: Vector3, figure: Vector3, radius: float, point: Vector3) -> Vector2:
-	var line: Vector3 = figure - eye
-	var length: float = line.length()
-	if radius <= 0.0 or length < 0.001:
-		return Vector2(INF, 0.0)
-	var along: float = (point - eye).dot(line) / length
-	if along <= 0.0 or along >= length:
-		return Vector2(INF, 0.0)
-	var reach: float = radius * (AT_EYE + along / length)
-	return Vector2((point - (eye + line * (along / length))).length(), reach)
-
-## How much of a leaf at `point` is left out (0 to 1): 1 in the cone's core from the eye to the figure, 0 outside it, behind
-## the eye, past the figure, or in first person.
-static func amount(eye: Vector3, figure: Vector3, radius: float, point: Vector3) -> float:
-	var cone: Vector2 = cone_at(eye, figure, radius, point)
-	if cone.y <= 0.0:
-		return 0.0
-	return 1.0 - smoothstep(CORE * cone.y, cone.y, cone.x)
-
-static func left_out(eye: Vector3, figure: Vector3, radius: float, point: Vector3, in_the_way: float) -> float:
-	return amount(eye, figure, radius, point) * (1.0 - in_the_way)
-
 const KNEE: float = 0.1
 const PLATE: float = 0.5
 const PLATE_STEP: float = 0.25
 const NO_PLATE: float = -1.0e6
+
+class Props:
+	const RADIUS: float = 1.6
+	const CORE: float = 0.75
+	const SPARE: float = 0.35
+	const FULL_BELOW: float = 0.55
+	const OFF_ABOVE: float = 0.8
+
+	static func radius_for(tilt: float, scale: float, first_person: bool, third: bool = false) -> float:
+		if first_person:
+			return 0.0
+		if third:
+			return RADIUS * scale
+		return RADIUS * scale * (1.0 - smoothstep(FULL_BELOW, OFF_ABOVE, tilt))
+
+	static func amount(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
+		return SightCone.cone_amount(eye, target, width, point, CORE, SPARE)
+
+class Model:
+	const MARGIN: float = 0.3
+	const CAP_MARGIN: float = 1.5
+
+	static func middle(feet: Vector3, scale: float = 1.0) -> Vector3:
+		return SightCone.figure(feet, scale)
+
+	static func covers(pieces: Array, from: Vector3, feet: Vector3, scale: float = 1.0) -> bool:
+		var aim: Vector3 = middle(feet, scale)
+		for piece: Variant in pieces:
+			var view := piece as MeshInstance3D
+			if view == null or view.mesh == null or view.mesh.get_surface_count() == 0:
+				continue
+			var shape: TriangleMesh = GpuReadback.triangles(view.mesh)
+			var local: Transform3D = view.global_transform.affine_inverse()
+			if not shape.intersect_segment(local * from, local * aim).is_empty():
+				return true
+		return false
+
+	static func blocks(pieces: Array, extent: AABB, placement: Transform3D, from: Vector3, to: Vector3, scale: float = 1.0) -> bool:
+		if pieces.is_empty():
+			return false
+		var inverse: Transform3D = placement.affine_inverse()
+		var margin: float = MARGIN / maxf(placement.basis.get_scale().x, 0.001)
+		var box := AABB(extent.position - Vector3(margin, 0.0, margin), extent.size + Vector3(margin * 2.0, 0.0, margin * 2.0))
+		return box.has_point(inverse * from) or (box.intersects_segment(inverse * from, inverse * middle(to, scale)) != null and covers(pieces, from, to, scale))
+
+	static func blocks_box(box: AABB, from: Vector3, to: Vector3, margin: float = CAP_MARGIN) -> bool:
+		var grown: AABB = box.grow(margin)
+		return grown.has_point(from) or grown.intersects_segment(from, to) != null
+
+class Wall:
+	const HEIGHT: float = 3.2
+	const SCREEN_SHARE: float = 0.055
+	const PLANE_SLOP: float = 0.03
+
+	static func fades(camera: Camera3D, from: Vector3, to: Vector3, normal: Vector3, subject: Vector3, transparent: bool, scale: float = 1.0) -> bool:
+		if not transparent:
+			return false
+		var plane: Vector3 = (from + to) * 0.5
+		var eye: Vector3 = camera.get_camera_transform().origin
+		if normal.dot(eye - plane) * normal.dot(subject - plane) >= -PLANE_SLOP * scale * scale:
+			return false
+		var tall: float = HEIGHT * scale
+		if camera.is_position_behind(plane + Vector3.UP * (tall * 0.5)):
+			return false
+		var screen: float = maxf(1.0, camera.get_viewport().get_visible_rect().size.y)
+		if camera.unproject_position(plane).distance_to(camera.unproject_position(plane + Vector3.UP * tall)) / screen <= SCREEN_SHARE:
+			return false
+		return SightCone.covers_span(eye, subject, SightCone.radius(scale, false), from, to)
+
+class Land:
+	const RADIUS: float = 4.0
+	const WIDENS: float = 0.06
+	const UNDER_LOW: float = 0.3
+	const FROM_LOW: float = 1.0
+	const FULL_LOW: float = 2.5
+	const UNDER_HIGH: float = 1.6
+	const FROM_HIGH: float = 4.0
+	const FULL_HIGH: float = 10.0
+
+	static func cut(material: ShaderMaterial, low: bool) -> void:
+		material.set_shader_parameter("cut_under", UNDER_LOW if low else UNDER_HIGH)
+		material.set_shader_parameter("cut_away", Vector2(FROM_LOW, FULL_LOW) if low else Vector2(FROM_HIGH, FULL_HIGH))
+
+class Cave:
+	const RADIUS: float = 4.0
+	const RADIUS_MOST: float = 9.0
+	const THIRD_SHARE: float = 0.2
+
+	static func third_radius(distance: float) -> float:
+		return clampf(distance * THIRD_SHARE, RADIUS, RADIUS_MOST)
+
+static func figure(feet: Vector3, scale: float = 1.0) -> Vector3:
+	return feet + Vector3.UP * MIDDLE * scale
+
+static func radius(scale: float, first_person: bool) -> float:
+	return 0.0 if first_person else RADIUS * scale
+
+static func cone_at(eye: Vector3, target: Vector3, width: float, point: Vector3, spare: float = 0.0) -> Vector2:
+	var line: Vector3 = target - eye
+	var length: float = line.length()
+	if width <= 0.0 or length < 0.001:
+		return Vector2(INF, 0.0)
+	var along: float = (point - eye).dot(line) / length
+	if along <= 0.0 or along >= length - spare * width:
+		return Vector2(INF, 0.0)
+	var reach: float = width * (AT_EYE + along / length)
+	return Vector2((point - (eye + line * (along / length))).length(), reach)
+
+static func cone_amount(eye: Vector3, target: Vector3, width: float, point: Vector3, core: float, spare: float = 0.0) -> float:
+	var cone: Vector2 = cone_at(eye, target, width, point, spare)
+	if cone.y <= 0.0:
+		return 0.0
+	return 1.0 - smoothstep(core * cone.y, cone.y, cone.x)
+
+static func amount(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
+	return cone_amount(eye, target, width, point, CORE)
+
+static func left_out(eye: Vector3, target: Vector3, width: float, point: Vector3, in_the_way: float) -> float:
+	return amount(eye, target, width, point) * (1.0 - in_the_way)
 
 static func plate_step(height: float) -> float:
 	return ceilf(height / PLATE_STEP - 0.001) * PLATE_STEP
@@ -67,37 +135,34 @@ static func plate_step(height: float) -> float:
 static func plate_out(back_face: bool, faces_up: bool, height: float, plate_top: float) -> bool:
 	return back_face and faces_up and height < plate_top
 
-static func house_amount(eye: Vector3, figure: Vector3, radius: float, point: Vector3) -> float:
-	return 0.0 if point.y < figure.y - KNEE * radius else amount(eye, figure, radius, point)
+static func house_amount(eye: Vector3, target: Vector3, width: float, point: Vector3) -> float:
+	return 0.0 if point.y < target.y - KNEE * width else amount(eye, target, width, point)
 
-## Whether any of `box` (global, a lid) stands in the cone from the eye to the figure: the cone widened on the ground only
-## (never up or down), tested along the line every couple of units, from the eye itself (a lid the camera is under or inside
-## always counts) to the figure. A lid behind the figure or beside the cone is not in it (MapRoof.blocks()).
-static func covers_box(eye: Vector3, figure: Vector3, radius: float, box: AABB) -> bool:
-	var length: float = eye.distance_to(figure)
-	if radius <= 0.0 or length < 0.001:
+static func covers_box(eye: Vector3, target: Vector3, width: float, box: AABB) -> bool:
+	var length: float = eye.distance_to(target)
+	if width <= 0.0 or length < 0.001:
 		return false
 	var steps: int = clampi(ceili(length / 2.0), 2, 64)
 	for step: int in range(steps + 1):
 		var share: float = float(step) / steps
-		var reach: float = radius * (AT_EYE + share)
+		var reach: float = width * (AT_EYE + share)
 		var widened := AABB(box.position - Vector3(reach, 0.0, reach), box.size + Vector3(reach, 0.0, reach) * 2.0)
-		if widened.has_point(eye.lerp(figure, share)):
+		if widened.has_point(eye.lerp(target, share)):
 			return true
 	return false
 
-static func covers_span(eye: Vector3, figure: Vector3, radius: float, from: Vector3, to: Vector3) -> bool:
-	if radius <= 0.0:
+static func covers_span(eye: Vector3, target: Vector3, width: float, from: Vector3, to: Vector3) -> bool:
+	if width <= 0.0:
 		return false
 	var start := Vector2(eye.x, eye.z)
-	var end := Vector2(figure.x, figure.z)
+	var end := Vector2(target.x, target.z)
 	var a := Vector2(from.x, from.z)
 	var b := Vector2(to.x, to.z)
-	var far: float = radius * (AT_EYE + 1.0)
+	var far: float = width * (AT_EYE + 1.0)
 	if start.distance_to(end) < 0.001:
 		return Geometry2D.get_closest_point_to_segment(end, a, b).distance_to(end) <= far
 	var across: Vector2 = (end - start).normalized().orthogonal()
-	var near: float = radius * AT_EYE
+	var near: float = width * AT_EYE
 	var outline := PackedVector2Array([start - across * near, start + across * near, end + across * far, end - across * far])
 	if Geometry2D.is_point_in_polygon(a, outline) or Geometry2D.is_point_in_polygon(b, outline):
 		return true
@@ -105,3 +170,23 @@ static func covers_span(eye: Vector3, figure: Vector3, radius: float, from: Vect
 		if Geometry2D.segment_intersects_segment(a, b, outline[corner], outline[(corner + 1) % outline.size()]) != null:
 			return true
 	return false
+
+var _line := Vector4(INF, INF, INF, INF)
+var _figure := Vector3(INF, INF, INF)
+var _foliage := Vector4(INF, INF, INF, INF)
+
+func send(camera: Camera3D, feet: Vector3, scale: float, first_person: bool, third: bool = false) -> void:
+	var tilt: float = asin(clampf(camera.global_basis.z.y, -1.0, 1.0))
+	var eye: Vector3 = camera.global_position + camera.global_basis.x * camera.h_offset + camera.global_basis.y * camera.v_offset
+	var line := Vector4(eye.x, eye.y, eye.z, Props.radius_for(tilt, scale, first_person, third))
+	if not line.is_equal_approx(_line):
+		_line = line
+		RenderingServer.global_shader_parameter_set("sight_line", line)
+	var leaves := Vector4(eye.x, eye.y, eye.z, radius(scale, first_person))
+	if not leaves.is_equal_approx(_foliage):
+		_foliage = leaves
+		RenderingServer.global_shader_parameter_set("foliage_line", leaves)
+	var middle: Vector3 = figure(feet, scale)
+	if not middle.is_equal_approx(_figure):
+		_figure = middle
+		RenderingServer.global_shader_parameter_set("sight_figure", middle)

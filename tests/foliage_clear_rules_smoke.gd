@@ -70,11 +70,21 @@ func leaves_rule(rng: RandomNumberGenerator) -> void:
 	check(not SightCone.covers_box(eye, middle, lid_radius, beside), "A lid beside the line is not covered")
 	check(not SightCone.covers_box(eye, middle, 0.0, in_front), "With the rule off no lid is covered")
 	check(SightCone.radius(1.0, true) == 0.0, "Out of the figure's eyes no leaf is left out")
-	# One figure point for every test of what stands in the way (FIX.808): a model's triangles are tested against the
-	# same middle the leaves, the lids and the palette-drawn things aim at.
 	var feet := Vector3(3.0, 1.5, -2.0)
-	check(ModelSight.middle(feet).is_equal_approx(SightCone.figure(feet)),
-		"A model's line of sight aims at the figure's one middle: %s, %s" % [ModelSight.middle(feet), SightCone.figure(feet)])
+	check(SightCone.Model.middle(feet).is_equal_approx(SightCone.figure(feet)),
+		"A model's line of sight aims at the figure's one middle: %s, %s" % [SightCone.Model.middle(feet), SightCone.figure(feet)])
+	check(SightCone.Model.middle(feet, 0.5).is_equal_approx(SightCone.figure(feet, 0.5)),
+		"A scaled model's line of sight scales the figure's middle")
+	var cap := AABB(Vector3(-2.0, 0.0, 6.0), Vector3(4.0, 4.0, 4.0))
+	check(SightCone.Model.blocks_box(cap, Vector3(0.0, 2.0, 16.0), Vector3.ZERO), "A cap between the camera and the figure blocks sight")
+	check(not SightCone.Model.blocks_box(cap, Vector3(20.0, 2.0, 16.0), Vector3(20.0, 0.0, 0.0)), "A cap beside the line does not block sight")
+	var mat := ShaderMaterial.new()
+	SightCone.Land.cut(mat, true)
+	check(is_equal_approx(float(mat.get_shader_parameter("cut_under")), SightCone.Land.UNDER_LOW), "Land cut low sets UNDER_LOW")
+	check((mat.get_shader_parameter("cut_away") as Vector2).is_equal_approx(Vector2(SightCone.Land.FROM_LOW, SightCone.Land.FULL_LOW)), "Land cut low sets FROM_LOW and FULL_LOW")
+	SightCone.Land.cut(mat, false)
+	check(is_equal_approx(float(mat.get_shader_parameter("cut_under")), SightCone.Land.UNDER_HIGH), "Land cut high sets UNDER_HIGH")
+	check((mat.get_shader_parameter("cut_away") as Vector2).is_equal_approx(Vector2(SightCone.Land.FROM_HIGH, SightCone.Land.FULL_HIGH)), "Land cut high sets FROM_HIGH and FULL_HIGH")
 
 func leaves_materials() -> void:
 	var plain: ShaderMaterial = Palette.shade(null, Color.WHITE, 1.0, 0.0, Palette.DETAIL_NONE)

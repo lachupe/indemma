@@ -23,7 +23,6 @@ var cap: MeshInstance3D
 var cap_faded: bool = false
 var _cap_clear_at: int = 0
 const CAP_HOLD_MS: int = 600
-const CAP_MARGIN: float = 1.5
 const STAIR_WAYS: Array[String] = ["stairs", "winding", "slope"]
 const STAIRWELL_ICONS: Array[String] = ["stair", "shaft"]
 const STAIRWELL_ROOM: float = 1.3
@@ -1308,8 +1307,7 @@ func update_lids(camera: Camera3D, focus: Vector3, see_through: bool, current: S
 	if cap != null:
 		cap.visible = body_room.is_empty()
 		var box: AABB = cap.global_transform * (cap.get_meta("rooms_box", cap.mesh.get_aabb()) as AABB)
-		var blocking: bool = see_through and (box.grow(CAP_MARGIN).has_point(eye)
-			or box.grow(CAP_MARGIN).intersects_segment(eye, focus) != null)
+		var blocking: bool = see_through and SightCone.Model.blocks_box(box, eye, focus)
 		var now: int = Time.get_ticks_msec()
 		if blocking:
 			_cap_clear_at = now + CAP_HOLD_MS

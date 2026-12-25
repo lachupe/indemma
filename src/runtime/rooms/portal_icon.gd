@@ -52,7 +52,6 @@ const MOUTH_WIDTH := Vector2(2.4, 3.4)
 const MOUTH_HEIGHT: float = 3.1
 const MOUTH_ROCK_TALLEST: float = 6.0
 const MOUTH_FLANK: float = 2.0
-const MARGIN: float = 0.3
 const FADE_OPACITY: float = 0.5
 
 var kind: String = ""
@@ -1304,9 +1303,4 @@ func show_glows() -> void:
 		glow.visible = not faded
 
 func blocks(from: Vector3, to: Vector3) -> bool:
-	if pieces.is_empty():
-		return false
-	var inverse: Transform3D = global_transform.affine_inverse()
-	var margin: float = MARGIN / maxf(global_transform.basis.get_scale().x, 0.001)
-	var box := AABB(extent.position - Vector3(margin, 0.0, margin), extent.size + Vector3(margin * 2.0, 0.0, margin * 2.0))
-	return box.has_point(inverse * from) or (box.intersects_segment(inverse * from, inverse * ModelSight.middle(to)) != null and ModelSight.covers(pieces, from, to))
+	return SightCone.Model.blocks(pieces, extent, global_transform, from, to)

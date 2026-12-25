@@ -1,5 +1,4 @@
-global uniform vec4 foliage_line;
-global uniform vec3 sight_figure;
+#include "res://src/runtime/world/shaders/sight_cone.gdshaderinc"
 instance uniform bool house_cutaway = false;
 
 bool house_blocking(vec3 point, vec3 right, vec2 pixel) {
@@ -12,11 +11,8 @@ bool house_blocking(vec3 point, vec3 right, vec2 pixel) {
 	if (t <= 0.0 || t >= 1.0) {
 		return false;
 	}
-	float radius = foliage_line.w * (0.15 + t);
+	float radius = foliage_line.w * (SIGHT_AT_EYE + t);
 	vec3 across = offset - ray * t;
-	// Widen the view horizontally without losing the floor behind the figure.
-	// Use a single screen-space threshold through every overlapping skin so
-	// the wall, roof and pane fade together in the opaque depth pass.
 	float horizontal = dot(across, right);
 	vec3 vertical = across - right * horizontal;
 	float d2 = (horizontal * horizontal / (1.32 * 1.32) + dot(vertical, vertical) / (1.08 * 1.08)) / (radius * radius);
