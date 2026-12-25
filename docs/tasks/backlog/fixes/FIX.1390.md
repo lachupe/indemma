@@ -10,11 +10,12 @@ verification: {"scenario": "A made-up case, two road rooms in line with one empt
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_layout_paths tests.test_way_style"
 deep_check: "the rooms at 112685 on pictures after the bake"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "fix/1390-twisting-path-1224"
 worktree: "mume3d-refix-j"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-j", "branch": "fix/1390-twisting-path-1224", "started": "2026-12-24T18:11:58Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "52d9e6ecb6", "verdict": "land", "check": ["test_layout_paths.py"], "remaining": "count of changed paths (acceptance 2) and pictures at 112685 after bake", "source": "storage/verify-queue/review-repaired-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1390 — A path over an empty cell between two rooms in line twists, and is a trail between two roads
@@ -73,3 +74,15 @@ Blockers / unverified: see the proof levels under Cause
 ## Note 2026-12-24
 
 Branch fix/1390-twisting-path-1224 @ 6ee1b97192, pushed, not handed over, no PLEASE LAND (no gate). Cause: PathRules.record hashed an offset per crossing and GroundModel.path_rows painted free cells at trail width, also between two road rooms in line. Change: road_in_line (both ROAD terrain, every step the exit's way) gives middle offsets and the end rooms' road widths; GDScript tool twins and ground-and-ways.md updated; rule test RoadInLine added. Unrun: tests (also path_rules_smoke and the GDScript), gate, bake, pictures at 112685. Not done: count of changed paths. Unchanged: bent courses between road rooms. The verify route on this record was added at pickup by this session.
+
+## Independent review 2026-12-25 · 52d9e6ecb6 · indemma-reviewer-1225
+
+- reviewer: indemma-reviewer-1225
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: 52d9e6ecb6
+- verdict: land
+- check: test_layout_paths.py
+- remaining: count of changed paths (acceptance 2) and pictures at 112685 after bake
+- source: storage/verify-queue/review-repaired-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
