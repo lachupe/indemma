@@ -38,6 +38,8 @@ func check_all(catalogue: MapCatalogue) -> void:
 	var counts: Dictionary = {"models": 0, "off": 0, "model_is_opening": 0}
 	var apart: Array[String] = []
 	var fronts: Array[String] = []
+	var walls: Array[String] = []
+	var told: Array[String] = []
 	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if str(record.get("display", "")) != "portal":
@@ -54,7 +56,7 @@ func check_all(catalogue: MapCatalogue) -> void:
 			else:
 				made.configure_portal(catalogue, app.overlay, way, app.window.buildings, Vector3i.ZERO, layout.frame_of(str(way["room"])))
 			if bool(way["front"]):
-				measure_front(catalogue, made, fronts)
+				measure_front(catalogue, made, fronts, walls, told)
 			measure(catalogue, made, asked, counts, apart)
 			made.queue_free()
 	print("way models: %s" % [counts])
@@ -62,43 +64,59 @@ func check_all(catalogue: MapCatalogue) -> void:
 	check(int(counts["models"]) > 100, "The ways' models were read: %s" % [counts])
 	check(apart.is_empty(), "%d openings drawn by a model are walked past, the first: %s" % [apart.size(), apart.slice(0, 40)])
 	check(fronts.is_empty(), "%d fronts stood by the bake are walked past, the first: %s" % [fronts.size(), fronts.slice(0, 40)])
+	check(walls.is_empty(), "%d fronts stood by the bake are walked into, the first: %s" % [walls.size(), walls.slice(0, 40)])
+	check(told.is_empty(), "%d hidden fronts are told by the walk: %s" % [told.size(), told])
 
-func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[String]) -> void:
+func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[String], walls: Array[String], told: Array[String]) -> void:
 	var icon: PortalIcon = made.icon
 	var way: Dictionary = made.entry
 	var room: String = str(way.get("room", ""))
 	var side: int = MapLayout.HORIZONTAL.find(str(way.get("dir", "")))
-	if icon == null or icon.pieces.is_empty() or side < 0 or not catalogue.room_table.has(room):
+	if icon == null or side < 0 or not catalogue.room_table.has(room):
+		return
+	var box: AABB = ModelFooting.bounds(icon)
+	if box.size == Vector3.ZERO:
 		return
 	var layout: MapLayout = catalogue.layout
 	var in_room: Transform3D = RectIndex.room_transform(layout, room, layout.frame_of(room), Vector3i.ZERO)
-	var box: AABB = ModelFooting.bounds(icon)
 	var door: Vector3 = BuildingFront.door_of(icon, box)[0]
+	if icon.has_meta("mouth_front"):
+		door = Vector3(float(icon.get_meta(CaveMouth.MIDDLE, 0.0)), 0.0, float(icon.get_meta("mouth_front")))
 	var drawn: Vector3 = in_room.affine_inverse() * (made.transform * icon.transform * door)
 	var walk: Vector3 = walk_past(made, room, side)
 	var scale: float = in_room.basis.get_scale()[0 if side % 2 == 1 else 2]
 	var deep: float = in_room.basis.get_scale()[2 if side % 2 == 1 else 0]
 	var apart: float = along(walk - drawn, side) * scale
-	if absf(apart) <= OFF and not room in KNOWN:
+	var normal: Vector3 = RectIndex.side_normal(side)
+	var face: float = drawn.dot(normal) * deep
+	var end: float = walk.dot(normal) * deep
+	if absf(apart) <= OFF and absf(along(walk, side)) * scale <= OFF and end <= face + OFF and not room in KNOWN:
 		return
 	var size: Vector2 = layout.rect_of(room).size
 	var half: float = (size.x if side % 2 == 1 else size.y) * Grid.SIZE * scale * 0.5
-	var normal: Vector3 = RectIndex.side_normal(side)
 	var front: Dictionary = BuildingFront.of(catalogue, {"room": room, "dir": way["dir"]})
-	var secret: bool = WayRecords.side_concealed(catalogue, room, str(way["dir"]))
 	var stood: String = "bake" if icon.has_meta(BuildingFront.META) else "side" if icon.has_meta(ModelFooting.AT_SIDE) else "placed"
-	var line: String = "%s %s %s piece=%s row=%s kit=%s stood=%s secret=%s frame=%s stretch=%.2f half=%.1f drawn=%.2f walk=%.2f apart=%.2f face=%.2f end=%.2f wide=%.1f deep=%.1f" % [
-		made.space, room, way["dir"], front.get("piece", ""), {"along": front.get("along", 0.0), "hand": front.get("hand", {}), "slid": front.get("slid", 0.0),
-		"inside": front.get("inside", false), "laid": front.get("laid", true), "with": front.get("with", "")}, icon.has_meta(HouseKitCrown.DOOR_FOOT_META),
-		stood, secret, layout.frame_of(room), scale, half, along(drawn, side) * scale, along(walk, side) * scale, apart, drawn.dot(normal) * deep,
-		walk.dot(normal) * deep, along((made.transform * icon.transform).basis * Vector3(box.size.x, 0.0, box.size.z), side),
-		((made.transform * icon.transform).basis * Vector3(box.size.x, 0.0, box.size.z)).dot(in_room.basis * normal) / deep]
+	var line: String = "%s %s %s piece=%s row=%s kit=%s stood=%s frame=%s stretch=%.2f half=%.1f drawn=%.2f walk=%.2f apart=%.2f face=%.2f end=%.2f" % [
+		made.space, room, way["dir"], front.get("piece", ""), {"along": front.get("along", 0.0), "inside": front.get("inside", false),
+		"laid": front.get("laid", true)}, icon.has_meta(HouseKitCrown.DOOR_FOOT_META), stood, layout.frame_of(room), scale, half,
+		along(drawn, side) * scale, along(walk, side) * scale, apart, face, end]
 	print("front: " + line)
-	if absf(apart) <= OFF or stood != "bake" or secret:
+	if stood != "bake":
 		return
-	var wanted: float = clampf(along(drawn, side) * scale, -half, half)
-	if absf(along(walk, side) * scale - wanted) > OFF:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	var was: bool = policy.enabled
+	policy.enabled = true
+	var hidden: bool = WayRecords.side_concealed(catalogue, room, str(way["dir"]))
+	if hidden:
+		var before: float = along(walk_past(made, room, side), side) * scale
+		print("front hidden: %s %s unfound walk=%.2f" % [room, way["dir"], before])
+		if absf(before) > OFF:
+			told.append(line)
+	policy.enabled = was
+	if absf(along(walk, side) * scale - clampf(along(drawn, side) * scale, -half, half)) > OFF:
 		fronts.append(line)
+	if end > face + OFF:
+		walls.append(line)
 
 func walk_past(made: LocalSpaceRoot, room: String, side: int) -> Vector3:
 	var roots: Dictionary = app.window.local_spaces.space_roots
