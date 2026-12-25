@@ -10,11 +10,12 @@ verification: {"visual": "Bree thatch roofs at 117089 and 117078 show laid cours
 topic_plan: "docs/plan/bree-finish.md"
 fast_check: "house_roof_detail_smoke"
 deep_check: "quick_gate --landing"
-implementers: ["79917765-c8e9-44ab-adaa-a9dacae0def8", "Graphics"]
 stage: "in-progress"
 branch: "feat/thatch-roofs-767-1224"
 worktree: "mume3d-thatch767"
 assignment: {"session": "79917765-c8e9-44ab-adaa-a9dacae0def8", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-thatch767", "branch": "feat/thatch-roofs-767-1224", "started": "2026-12-25T12:42:05Z"}
+implementers: ["79917765-c8e9-44ab-adaa-a9dacae0def8", "Graphics"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "day": "2026-12-25", "sha": "1ea7f90b8e", "verdict": "land", "check": ["house_roof_detail_smoke"], "source": "<storage>/topics/thatch-767/review.md, Second review", "topic": {}, "recorded_by": "79917765-c8e9-44ab-adaa-a9dacae0def8"}
 ---
 
 # FEAT.767 — Bree's thatch roofs read as straw from playing height: courses, bundles and wear instead of one flat sheet with hard patches
@@ -73,3 +74,13 @@ storage/topics/thatch-767/cost-pics.png. 11008 (a tile roof, at night) is unchan
 `home_thatch` is not on main yet: it comes with land/housekit-next-1225. It has no `course_height`, so it gets no courses, only the new
 weathering noise. That branch conflicts with this one in house_kit_crown.gd and house_relief.gdshaderinc (both add beside the other).
 Next action: after land/housekit-next-1225 is on main, merge main, picture 11009 and 2389 before and after, gate, PLEASE LAND (no bake).
+
+## Independent review 2026-12-25 · 1ea7f90b8e · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- day: 2026-12-25
+- sha: 1ea7f90b8e
+- verdict: land
+- check: house_roof_detail_smoke
+- source: <storage>/topics/thatch-767/review.md, Second review
+- recorded_by: 79917765-c8e9-44ab-adaa-a9dacae0def8
