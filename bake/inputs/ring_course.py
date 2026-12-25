@@ -122,6 +122,59 @@ def assembly_at(courses, row, side):
     return next((s["assembly"] for s in walls_at(courses, row, side) if s["assembly"]), "")
 
 
+def frame_rooms(frames):
+    out = {}
+    for space, frame in (frames or {}).items():
+        for rid, row in (frame.get("rooms") or {}).items():
+            out.setdefault(str(rid), (space, row))
+    return out
+
+
+def walls_on_face(courses, space, row, side):
+    if side not in SIDES or (len(row) > 4 and int(row[4]) != 0):
+        return []
+    own = walls_at((courses or {}).get(space) or (), row, side)
+    if own:
+        return own
+    x0, y0, x1, y1 = float(row[0]), float(row[1]), float(row[0]) + float(row[2]), float(row[1]) + float(row[3])
+    out = SIDES[side]
+    axis = 0 if out[0] else 1
+    line = {"north": y1, "south": y0, "east": x1, "west": x0}[side]
+    lo, hi = (y0, y1) if axis == 0 else (x0, x1)
+    standing = []
+    for town_courses in (courses or {}).values():
+        for course in town_courses:
+            for s in segments_beyond(course, space):
+                a, b = s["a"], s["b"]
+                if outward(a, b)[axis] * out[axis] < -0.5 and meet.on_one_line(a[axis], line) \
+                        and min(max(a[1 - axis], b[1 - axis]), hi) - max(min(a[1 - axis], b[1 - axis]), lo) > AXIS_EPS:
+                    standing.append(s)
+    return standing
+
+
+def hung_faces(row, on_wall):
+    if not row or not on_wall or (row.get("leaf") or {}).get("kind", "none") in ("none", ""):
+        return ()
+    faces = row.get("faces") or {}
+    first = next(iter(on_wall.values()))
+    active = {f: on_wall.get(f, first) for f in faces if not faces[f].get("leafless")}
+    return tuple(sorted(active)) if active and all(active.values()) else ()
+
+
+def gate_faces(row, room_rows, courses):
+    if not row or not room_rows or not courses or (row.get("leaf") or {}).get("kind", "none") in ("none", ""):
+        return ()
+    on_wall = {}
+    for f, face in (row.get("faces") or {}).items():
+        info = room_rows.get(str(face.get("room", "")))
+        if not info:
+            continue
+        segs = walls_on_face(courses, info[0], info[1], str(face.get("dir", "")).lower())
+        if segs:
+            on_wall[f] = any(s["assembly"] for s in segs)
+    return hung_faces(row, on_wall)
+
+
 def on_side(segment, point):
     return _on_segment(segment["a"], segment["b"], point)
 
