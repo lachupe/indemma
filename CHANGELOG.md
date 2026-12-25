@@ -6,6 +6,20 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — On bridges people use the whole deck in and out of a fight.
+
+## 2026-12-25 — On bridges people use the whole deck in and out of a fight.
+
+## 2026-12-25 — In a fight each side keeps its half of the room, whoever is being hit stands in front of the others, those who trade blows stand together, and the camera comes closer to show the whole fight.
+
+## 2026-12-25 — In a fight each side keeps its half of the room, whoever is being hit stands in front of the others, those who trade blows stand together, and the camera comes closer to show the whole fight.
+
+## 2026-12-25 — In a fight each side keeps its half of the room, and whoever is being hit stands in front of the others.
+
+## 2026-12-25 — In a fight each side keeps its half of the room, and whoever is being hit stands in front of the others.
+
+## 2026-12-25 — In a fight each side keeps its half of the room, and whoever is being hit stands in front of the others.
+
 ## 2026-12-25 — Clear stale guild teacher tables on room change and stop showing an unrelated previous teacher when a named guildmaster gives no table.
 
 ## 2026-12-25 — Test runs and captures no longer play the game's sound on the desktop.
@@ -282,17 +296,3 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-24 — On the Laptop and Minimum settings, hazel, juniper, bilberry and heather are drawn with lighter models near the character.
 
 ## 2026-12-24 — On the Laptop and Minimum settings, trees and shrubs keep their finer models until they are small on the screen.
-
-## 2026-12-24 — On the Laptop and Minimum settings, trees are drawn with their own shape, bark and leaves instead of simple stand-in trees.
-
-## 2026-12-24 — Turf roofs and hills wear grass instead of a flat green sheet, map lines no longer run through houses, and the land seen from a house beside a dark wood is as dark as the wood.
-
-## 2026-12-24 — A creature you cannot see is drawn grey until you learn who it is: "Someone" as a faceless hooded figure, "Something" as a grey beast.
-
-## 2026-12-24 — After the link drops and the character logs in again, the room header shows the map room number and its copy button at once, without a step.
-
-## 2026-12-24 — The inventory no longer stays empty when the client asks for it while its practice list is still coming.
-
-## 2026-12-24 — Forests no longer stay short of trees when their models load late
-
-## 2026-12-24 — A white bar no longer hangs inside The Mathom-house in the Shire; the way past it is no longer drawn across the house.
