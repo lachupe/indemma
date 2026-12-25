@@ -146,6 +146,19 @@ class Frames(unittest.TestCase):
         for key in (e["key"] for e in table["edges"]):
             self.assertEqual({p.mesh for f in framed for p in f["result"]["pieces"].get(key, ())}, {wall}, key)
 
+    def test_a_side_beside_a_room_of_another_storey_is_laid_as_one_beside_nobody(self):
+        """Rivendell's ledge 111189 (12-25): its south side names the river room beside it, which lies a storey higher."""
+        key = "s0r0:south|"
+
+        def standing(beside):
+            table, facts = frame_table(n=1)
+            next(e for e in table["edges"] if e["key"] == key).update({"beside": beside} if beside else {})
+            framed = laid(table, facts)
+            self.assertEqual(sf.failures(framed), [])
+            return [(p.x, p.y) for f in framed for p in f["result"]["pieces"].get(key, ())]
+        self.assertTrue(standing(""))
+        self.assertEqual(standing("s1r0"), standing(""))
+
     def test_a_room_a_hair_off_the_line_leaves_the_rests_beside_it(self):
         for gap, rested in ((0.0, True), (0.0002, True), (-0.0002, True), (0.01, False)):
             here = {"a": {"rect": (0, 0, 1, 1), "floor": 0.0}, "b": {"rect": (0.25, -0.5 - gap, 0.75, -gap), "floor": 0.0, "scale": 0.5}}

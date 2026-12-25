@@ -571,7 +571,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
             continue
         elif e["key"] not in city and (how is None and course_way(e, frame_rooms, here) or how == "field" and field_way(e, here) or seat_way(world, e, frame_rooms)):
             ways.add(e["key"])
-        chosen.append({k: v for k, v in e.items() if k != "coarse"})
+        chosen.append({k: v for k, v in e.items() if k != "coarse" and (k != "beside" or v in here)})
     kept = course | kit | ways
     if not kept and not planks:
         left_ways = {e["key"]: way_left(e, frame_rooms) for e in chosen if e.get("kind") in WAY_KINDS}
