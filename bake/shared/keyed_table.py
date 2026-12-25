@@ -5,6 +5,7 @@ computation read of it, never by the whole file.
     table = doc["kinds"]                                                 a Table: a read-only Mapping {row key: Row}, a Row a Mapping {field: value}
     doc.get("limits", {})                                                a section TABLES does not declare: its value, read whole
     keyed_table.holding(table, "white_tower", "entrance", "looks")       the row keys whose list at entrance.looks holds the value
+    keyed_table.having(table, "materials")                               the row keys that hold an object at materials
     keyed_table.column(table, "gem")                                     {row key: its gem} of the rows that have one
     keyed_table.column(rooms, "side_kinds", keyed_table.EACH, "kind")    {row key: {side: its kind}}: EACH stands for every key of its level
     keyed_table.columns(rooms, "land", ("how", "floor"))                 {row key: {"land": its land, "how": {"floor": it}}}, one read a column
@@ -22,6 +23,7 @@ A selector names its section first:
     s/*                       the row keys, a LISTED section's in the list's order
     s/*.f.g                   the value at f.g of every row that has one ({row key: value})
     s/*.f.g:v                 the row keys whose list at f.g holds v
+    s/*.f.g?                  the row keys that hold an object at f.g, whatever is in it
     s/k?                      whether row k is there and holds anything
     s/k  s/k.f  s/k.f.g       row k whole, or the value at f.g of row k
 A field `*` is EACH. Each section, row key, field and held value is escaped (escape()): `%`, the marks above and the marks a record's formats join
@@ -54,7 +56,10 @@ RULES = "data/props/rules.json"
 WALL_ART = "data/props/murals.json"
 TABLES = {PIECES: {"pieces": ROWS}, RULES: {"kinds": ROWS, "rules": LISTED}, WALL_ART: {"walls": ROWS}}
 TABLES.update({"data/overlays/%s.json" % layer: dict.fromkeys(("terrain", "regions", "areas", "rooms", "spaces"), ROWS)
-               for layer in ("regions", "readings", "readings_sides", "readings_materials", "readings_ceilings", "places_envelopes", "layout_hand")})
+               for layer in ("regions", "pandora_seed", "relief_climbs", "relief_scale", "readings_sides", "readings_water", "readings_skies",
+                             "readings_places", "readings_light", "readings_mist", "readings_ground", "readings_place", "place_culture",
+                             "readings_materials", "readings_ceilings", "places_envelopes", "readings_climbs", "readings", "house_census",
+                             "layout_hand", "readings_places_over")})
 RECORDERS = {PIECES: "src/shared/map/imported_pieces.gd", RULES: "src/shared/map/prop_names.gd"}
 PARTS_ENV = "MUME_TABLE_PARTS"
 PARTS_FILE = "parts_"
@@ -73,7 +78,7 @@ _LOADED = {}
 _MARKS = frozenset("%.?:*#,=|/")
 _NAME = r"(?:%|(?:[^%.?:*#,=|/\x00-\x1f]|%[0-9A-F]{2})+)"
 _FIELD = rf"(?:\.(?:\*|{_NAME}))"
-_SELECTOR = re.compile(rf"\*|{_NAME}(?:/(?:\*|{_NAME}\?|{_NAME}{_FIELD}*|\*{_FIELD}+(?::{_NAME})?))?")
+_SELECTOR = re.compile(rf"\*|{_NAME}(?:/(?:\*|{_NAME}\?|{_NAME}{_FIELD}*|\*{_FIELD}+(?::{_NAME}|\?)?))?")
 
 
 def escape(text):
@@ -234,6 +239,8 @@ class Document(collections.abc.Mapping):
         rows = self._rows[section]
         if rest == NAMES:
             return list(rows)
+        if rest.startswith(EVERY) and rest.endswith(PRESENT):
+            return _having(rows, _fields(rest[len(EVERY):-len(PRESENT)]))
         if rest.startswith(EVERY):
             fields, holds, held = rest[len(EVERY):].partition(HOLDING)
             return _holding(rows, _plain(held), _fields(fields)) if holds else _column(rows, _fields(fields))
@@ -287,6 +294,10 @@ def _holding(rows, held, fields):
     return sorted(key for key, row in rows.items() if isinstance(found := _at(row, fields), list) and held in found)
 
 
+def _having(rows, fields):
+    return sorted(key for key, row in rows.items() if isinstance(_at(row, fields), dict))
+
+
 class Table(collections.abc.Mapping):
     """The rows of one section of a Document."""
 
@@ -325,6 +336,10 @@ class Table(collections.abc.Mapping):
     def holding(self, held, fields):
         self.read(EVERY + _path(fields) + HOLDING + escape(held))
         return _holding(self._rows, held, fields)
+
+    def having(self, fields):
+        self.read(EVERY + _path(fields) + PRESENT)
+        return _having(self._rows, fields)
 
     def value(self, key, fields, default):
         if not isinstance(key, str):
@@ -407,6 +422,11 @@ def columns(rows, *paths):
 def holding(rows, held, *fields):
     """The row keys, sorted, whose list at `fields` holds `held`."""
     return rows.holding(held, fields) if isinstance(rows, Table) else _holding(rows, held, fields)
+
+
+def having(rows, *fields):
+    """The row keys, sorted, that hold an object at `fields`, whatever it holds: the part wakes when a row gains or loses the object, not when what is in it changes."""
+    return rows.having(fields) if isinstance(rows, Table) else _having(rows, fields)
 
 
 def value(rows, key, *fields, default=None):

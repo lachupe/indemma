@@ -21,6 +21,12 @@ var at: int = -1
 func deferrable(_plans: RoomPlans) -> bool:
 	return true
 
+func apart() -> bool:
+	return false
+
+func answered() -> bool:
+	return false
+
 ## Whether a worker computes it; false: the main thread works it out when the room is laid (a skirt, a slice a frame).
 func on_worker() -> bool:
 	return true

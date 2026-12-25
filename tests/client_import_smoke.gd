@@ -63,9 +63,9 @@ func run() -> void:
 	dialog.config_root = func() -> String: return rules
 	root.add_child(dialog)
 	var told: Array[PackedStringArray] = []
-	var opened: Array[String] = []
+	var copied: Array[String] = []
 	dialog.imported.connect(func(files: PackedStringArray) -> void: told.append(files))
-	dialog.folder_asked.connect(func(path: String) -> void: opened.append(path))
+	dialog.paths.clipboard = func(text: String) -> void: copied.append(text)
 	dialog.open(ClientDocsDialog.IMPORT_TAB)
 	check(dialog.tabs.current_tab == ClientDocsDialog.IMPORT_TAB and dialog.import_apply.disabled and not dialog.left_out.visible,
 		"with nothing pasted there is nothing to import")
@@ -99,8 +99,10 @@ func run() -> void:
 	dialog.clear_import()
 	dialog.read_import_folder()
 	check(dialog.import_apply.disabled and dialog.import_status.text.contains("No core.txt"), "an empty folder says what it looks for: %s" % dialog.import_status.text)
-	dialog.open_import_folder()
-	check(opened == [dialog.import_folder()] and DirAccess.dir_exists_absolute(dialog.import_folder()), "Open import folder makes it and opens it")
+	dialog.copy_import_folder()
+	var full: String = ProjectSettings.globalize_path(dialog.import_folder())
+	check(copied == [full] and DirAccess.dir_exists_absolute(full) and dialog.import_status.text.contains(full),
+		"the import folder is made, its path shown and copied: %s" % dialog.import_status.text)
 	write(dialog.import_folder().path_join("core.txt"), "#alias fromfile=say file\n#script bad.gd\n")
 	write(dialog.import_folder().path_join("characters/woland.txt"), "#include core\n#alias w=say w\n")
 	write(dialog.import_folder().path_join("notes.md"), "not rules\n")

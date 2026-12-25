@@ -14,7 +14,7 @@ source of truth; this page says where to look. Tests and tools are in [testing-a
 |---|---|
 | `project.godot` | Main scene `scenes/world.tscn`; no `[autoload]` section, no addons in what ships (ADR 0220) |
 | `scenes/world.tscn`, `src/runtime/app/map_explorer.gd` | `MapExplorer`, the composition root (below) |
-| `src/runtime/app/*.gd` | The explorer's controllers: `SessionController`, `OverlayDocument`, `StartupWatch`, `Walker`, `Navigator`, `CameraController`, `InputController`, `MainMenu`, `RoomMenu`, `DiscoveryController`, `ProfilesController`, `StartController`, `LogOffController`, `ZoneController`, `CommandRunner` |
+| `src/runtime/app/*.gd` | The explorer's controllers: `SessionController`, `StartupWatch`, `Walker`, `Navigator`, `CameraController`, `InputController`, `MainMenu`, `RoomMenu`, `DiscoveryController`, `ProfilesController`, `StartController`, `LogOffController`, `ZoneController`, `CommandRunner` |
 | `src/runtime/features/contexts.gd` | `Contexts`: the typed contexts handed to features |
 | `src/shared/core/*.gd`, `src/runtime/core/*.gd` | Leaves with no project imports: `Grid`, `AtomicFile`, `JsonFile`, `SavedStore`, `IoQueue`/`IoJob`, `Workers`, `JobQueue`, `FanOut`, `FrameBudget`/`FrameMarks`/`MainThreadWaits`, `FastRooms`, `BuildClock`, `QuitClock`/`QuitExit`, `script_keeper.gd` |
 | `src/runtime/app/baked_map_load.gd` | `BakedMapLoad`: the game's one load order of a map, from the bake's files |
@@ -46,7 +46,7 @@ source of truth; this page says where to look. Tests and tools are in [testing-a
 3. `tests/architecture_layers.txt` maps each file to its layer, one `<path or glob> <layer>` a line: `src/<top>/<layer>/*`.
    An exact path wins over a glob; among globs the first match wins (`*` crosses `/`).
 4. Directory = layer (ARCH.18): the layer is the second path step (`src/shared/map/*` and `src/runtime/map/*` → map,
-   `src/runtime/hud/*` and `src/runtime/editor/*` → features), and a file's directory is its layer's. The ground-height
+   `src/runtime/hud/*` and `src/runtime/audio/*` → features), and a file's directory is its layer's. The ground-height
    family sits in `src/shared/map/height/` (map layer: the layout holds the height function).
 5. A `src/` file no line maps fails the lint, and so does one outside `src/shared/` and `src/runtime/`. `bake/`, `tools/`
    and `tests/` have no layer.
@@ -98,7 +98,7 @@ skipped), and compares each count with `tests/architecture_allowlist.json`.
 | `window_internal` | a `MapWindow` subsystem reached through the window by name: `window.reach_preload.`, `.resting_pool.`, `.local_spaces.`, `.roofing.`, `.wall_fade.`, or the window fetched up the tree: `get_parent() as MapWindow`, `.get_parent().get(` (ARCH.14), `src/` only | `src/runtime/world/map_window.gd` |
 | `explorer_reach` | `explorer.` or `MapExplorer` in `src/runtime/app/` (ARCH.17): a controller holds its ports, not the explorer ("Controllers take ports" below); frozen 2026-10-31 at 2607 (2638 with the composition root, now left out) | the composition root, `src/runtime/app/map_explorer.gd` and `explorer_root.gd` |
 | `misfiled` | a `src/` file whose directory's layer (its `src/<directory>/*` line) is not the layer its own line gives it, or that sits at the top of `src/` (ARCH.18); none today | |
-| `tools_from_src` | `res://tools/` or `res://bake/` named in `src/` (ARCH.18, ARCH.22b): the export leaves `tools/*` and `bake/*` out, so the game and editor never load from them; `src/runtime/features/demo_entry.gd` starts the demo studio as a subprocess, allowlisted | |
+| `tools_from_src` | `res://tools/` or `res://bake/` named in `src/` (ARCH.18, ARCH.22b): the export leaves `tools/*` and `bake/*` out, so the game and editor never load from them | |
 | `surround_shell` | `TileStore` or a `"shell"` key in `instance_surround.gd` and `surround_*.gd` (FIX.652): the bake's SHELL points (`FrameLandFile.shell_plane()`) decide who owns a cave shell frame's rock; none today | |
 | `upward_edge` | the files of a higher layer a `src/` file names | |
 
@@ -151,7 +151,6 @@ MapExplorer has no member of those names, so every reader asks the port: `explor
 | `ui` | `hud`, `features`, `context_providers`; `add_feature()`, `can_add_feature()`, `pickers_open()`, `profile_open()`, `end_peek()`, `trade_running()`, `collecting_changed()`, `command_pending()`, `keepers()`, `profile_screen()`, `viewport()`, `add_node()` |
 | `commands` | `sink` (the `CommandSink`), `send_to_mume()`, `send_auto()`, `press()`, `run()` |
 | `map` | `catalogue()`, `overlay()`, `window()`, `loading()`, `terrain` (the explorer's `world_terrain`) |
-| `editor` | `EditorContext` (ARCH.17), what the overlay and geometry editors read and call of the explorer: `catalogue()`, `overlay()`, `window()`, `layout()`, `current()`, `body_room()`, `camera()`, `room_at_screen()`, the notice and Log (`set_notice()`, `write_notice()`), the open document (`save_overlay()`, `room_changed()`, `busy()`, `disk_changed()`) and the way to a room (`request_room()`, `focus_room()`); filled by `MapExplorer._fill_editor_context()`, bound with `OverlayEditor.bind_contexts()` |
 
 1. A member the explorer never reassigns is a plain typed reference. One it reassigns or computes (the map, overlay
    and window on every load, the profile, the body's room) is a private Callable behind a typed accessor.
@@ -183,7 +182,7 @@ ARCH.17: the `src/runtime/app/` controllers called each other and read the explo
    and leaves the allowlist. Ported: `LogOffController`, `StartController`, `ZoneController`, `RoomMenu`, `CommandRunner`, `InputController`,
    `Walker` (the eased `room_scale` is the walker's now), `DiscoveryController`, `MainMenu`, `Navigator` (the body's came-from side, the under-rock flag and the pace of the steps are `BodyContext` members; `UiContext.refresh_present()`, `MapContext.horizon_view`), `CameraController` (its zoom, facing and
    eyes writes go through `BodyContext.set_zoom_base()/set_facing()/set_first_person()`; `travel_zoom` and `combat_camera` are `BodyContext` fields).
-   `OverlayDocument`, `StartupWatch` and `ProfilesController` (the map, overlay, window, world surface and path writes are `MapContext` setters, `MapContext.replace_window()` puts a loaded map's window in the tree; the loader thread and `initial_reference` are `Contexts.start`; the profile, store, knowledge and race-table writes are `SessionContext` setters; `ProfilesController` owns `xp_floors`). `release()` on predelete lets go of peers and ports.
+   `StartupWatch` and `ProfilesController` (the map, overlay, window, world surface and path writes are `MapContext` setters, `MapContext.replace_window()` puts a loaded map's window in the tree; the loader thread and `initial_reference` are `Contexts.start`; the profile, store, knowledge and race-table writes are `SessionContext` setters; `ProfilesController` owns `xp_floors`). `release()` on predelete lets go of peers and ports.
    The status notice is `StatusNotice` (`src/runtime/hud/status_notice.gd`), held by `Contexts.UiContext` (`ports.ui.tell()`, `notice()`); the explorer keeps none. Left of ARCH.17: the geo_tool undo journal; the composition root is not counted.
 
 ## Core services
@@ -285,18 +284,15 @@ config to a made ctx and to what `RoomBands` assigns. The CPU hashes behind the 
 8. **Streaming work stays in the frame budget.** After `finish_load()` no whole-world pass runs synchronously on the
    main thread. Speed is measured by probe legs (`tools/perf_probe.gd`), not by wall-clock asserts in ordinary
    tests; timing checks live in the nightly tier. Checked by `tests/frame_budget_smoke.gd`.
-9. **The overlay save never overwrites a newer file.** `OverlayDocument` compares the file on disk with what it read
-   or last saved. If it differs, the game writes its own version beside it and says so. Checked by
-   `tests/overlay_disk_guard_smoke.gd`.
-10. **A move changes no logic; a logic change moves no code.** A function group moved out of a large file keeps its
+9. **A move changes no logic; a logic change moves no code.** A function group moved out of a large file keeps its
     callers working through one-line forwarders until they are repointed. The explorer's menu and input methods
     listed above stay as forwarders for good. This is a review rule; the equivalence checks in
     [testing-and-tools.md](testing-and-tools.md#equivalence-checks) back it.
-11. **Native and GDScript twins stay equal.** A change to one changes the other. Enforced by the twin tests in the
+10. **Native and GDScript twins stay equal.** A change to one changes the other. Enforced by the twin tests in the
     table above.
-12. **Every script and shader commits its `.uid`.** Enforced by `tools/quick_gate.sh` (it fails on an untracked
+11. **Every script and shader commits its `.uid`.** Enforced by `tools/quick_gate.sh` (it fails on an untracked
     `.uid`).
-13. **Tests read the shipped layers, never the live `data/world_overlay.json`.** Enforced by `tests/test_support.gd`
+12. **Tests read the shipped layers, never the live `data/world_overlay.json`.** Enforced by `tests/test_support.gd`
     (`_live_overlay_held()`).
 
 ## Split files

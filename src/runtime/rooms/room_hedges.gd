@@ -295,7 +295,7 @@ static func hedge_material(view: MapRoomView, mesh: Mesh, shade: int) -> ShaderM
 			if candidate != null and candidate.resource_name.begins_with("leafs"):
 				source = candidate
 				break
-		known[key] = Palette.shade(source, view.kit_tint * NatureKit.HEDGE_SHADES[step], view.kit_saturation)
+		known[key] = Palette.shade(source, PlantColours.lean(source, view.kit_tint, RegionTint.of(view.region)) * NatureKit.HEDGE_SHADES[step], view.kit_saturation)
 	return known[key]
 
 static var _hedge_shaded: Dictionary[Mesh, Dictionary] = {}

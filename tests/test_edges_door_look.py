@@ -152,6 +152,14 @@ class TheLeafOfASideDoor(unittest.TestCase):
         door = {"look": "rock", "family": "rock", "named": "wall"}
         self.assertEqual(leaf(facts(door, side_kind="rock", kit=dict(CAVE, kit="orcish"), plug=True)), "slab")
 
+    def test_a_hands_rock_look_goes_before_the_growth_a_word_names_and_stays_itself_once_found(self):
+        door = {"family": "growth", "named": "bushes", "called": "bushes", "secret": True}
+        held = door_look.of(facts(dict(door, look="rockdoor"), side_kind="stone", kit=KIT))
+        self.assertEqual(held["leaf"], "rockdoor")
+        self.assertNotEqual(held["found_leaf"], "branches")
+        drawn = door_look.of(facts(dict(door, look="inlay"), side_kind="stone", kit=KIT))
+        self.assertEqual((drawn["leaf"], drawn["found_leaf"]), ("inlay", "branches"))
+
 
 class TheMaterial(unittest.TestCase):
     def test_a_name_of_stone_says_which_stone(self):

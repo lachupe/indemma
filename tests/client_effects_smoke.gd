@@ -23,7 +23,7 @@ var map: MapCatalogue
 var commands: CommandRunner
 var engine: CommandEngine
 var said: Array[String] = []
-var opened: Array[String] = []
+var copied: Array[String] = []
 var picked: Array[String] = []
 var handed: Array[Dictionary] = []
 var zoom: float = 0.0
@@ -106,7 +106,7 @@ func play() -> void:
 	engine = commands.engine
 	engine.clock = func() -> float: return seconds
 	engine.said.connect(func(text: String, bad: bool) -> void: said.append(("! " if bad else "") + text))
-	commands.open_path = func(path: String) -> void: opened.append(path)
+	commands.paths.clipboard = func(text: String) -> void: copied.append(text)
 	app.session_controller.mapedit_requests.send = func(request: Dictionary) -> Dictionary:
 		handed.append(request)
 		return {"ok": true, "message": "queued"}
@@ -253,7 +253,8 @@ func answered() -> bool:
 	return asked and link.sent == ["tell Bob hi there"]
 
 func folder_shown() -> bool:
-	return opened == [ConfigTree.folder(ROOT)] and DirAccess.dir_exists_absolute(ConfigTree.folder(ROOT))
+	var full: String = ProjectSettings.globalize_path(ConfigTree.folder(ROOT))
+	return copied == [full] and DirAccess.dir_exists_absolute(full) and said.any(func(line: String) -> bool: return line.contains(full))
 
 func refused_without_a_map() -> bool:
 	app.catalogue = map
@@ -335,6 +336,8 @@ func tool_rows() -> Dictionary[String, Array]:
 			{"line": "#createticket the bridge is wrong", "holds": one_ticket_handed}],
 		"inspect": [{"line": "#inspect look readers.vitals", "holds": func() -> bool: return said.size() == 1 and said[0].contains("object: CharVitals")},
 			{"line": "#inspect set console.visible false", "bad": true, "holds": func() -> bool: return app.console.visible}],
+		"drive": [{"line": "#drive send say hands", "sends": ["say hands"]},
+			{"line": "#drive", "holds": func() -> bool: return said == [GameHands.ABOUT]}],
 		"loadmap": [{"line": "#loadmap %s" % ROOT, "bad": true, "holds": func() -> bool: return picked.is_empty()},
 			{"line": "#loadmap res://data/map", "holds": func() -> bool: return picked == ["res://data/map"]}],
 		"collect": [{"line": "#collect on", "before": func() -> void: app.collector.set_mode(Collector.DISABLED, false),

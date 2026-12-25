@@ -9,6 +9,8 @@
 // Shared by the opaque shader and the see-through one the walls fade to, so both agree on
 // what a room's colour is.
 
+#include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
+
 // The pack's colour map, read as it is stored (sRGB, as every colour here): the shader that includes this
 // turns its colour linear once, at the end, where the renderer wants it (colour_space.gdshaderinc).
 uniform sampler2D source_texture : filter_linear_mipmap;
@@ -372,11 +374,6 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 	return albedo * shade * mix(vec3(1.0), cast, fade);
 }
 
-// What stands between the map camera and the figure, left out (FEAT.291; SightClear, whose rule this is, written out
-// for the explorer and tests/landscape_view_rules_smoke.gd: change one, change the other). sight_line.xyz is the eye, .w the cone's
-// radius at the figure (0: off -- first person, a camera looking down); sight_figure is the figure's middle (MapExplorer).
-// A fragment in the cone's core, from the eye to a little short of the figure, is left out; at its edge, a screen-door
-// pattern of fewer and fewer. Left out, never see-through: the opaque pass and the Compatibility renderer alike.
 global uniform vec4 sight_line;
 global uniform vec3 sight_figure;
 const float SIGHT_AT_EYE = 0.15;
@@ -399,16 +396,53 @@ float sight_amount(vec3 world) {
 	return 1.0 - smoothstep(SIGHT_CORE * reach, reach, off);
 }
 
-// Whether the fragment at `world` is left out, on the screen at `pixel`: a 4x4 ordered pattern against how much is.
-bool sight_cleared(vec3 world, vec2 pixel) {
-	float amount = sight_amount(world);
+const float LEAF_CELL = 0.3;
+const float LEAF_GROWTH = 2.5;
+const float LEAF_FINE = 0.35;
+const float LEAF_PIXEL = 0.05;
+const float LEAF_SPREAD = 0.47;
+
+vec2 lens_point(vec3 point, vec3 figure, bool level) {
+	return (level ? point.xy : point.xy * (figure.z / min(point.z, -0.001))) - figure.xy;
+}
+
+float pixel_width(vec2 at) {
+	return max(length(dFdx(at)), length(dFdy(at)));
+}
+
+float leaf_noise(vec2 at, float octave) {
+	float turn = 0.65 + 2.4 * octave;
+	vec2 across = vec2(cos(turn), sin(turn));
+	vec2 p = vec2(across.x * at.x - across.y * at.y, across.y * at.x + across.x * at.y)
+		/ (LEAF_CELL * pow(LEAF_GROWTH, octave)) + 17.3 * (octave + 1.0);
+	vec2 cell = floor(p);
+	vec2 f = p - cell;
+	f = f * f * (3.0 - 2.0 * f);
+	vec4 h = lattice_hash(ivec2(cell));
+	return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y) - 0.5;
+}
+
+bool leaves_out(float amount, vec2 at, float pixel) {
 	if (amount <= 0.0) {
 		return false;
 	}
-	ivec2 p = ivec2(mod(pixel, 4.0));
-	int index = p.x + p.y * 4;
-	int pattern[16] = {0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5};
-	return amount > (float(pattern[index]) + 0.5) / 16.0;
+	if (amount >= 1.0) {
+		return true;
+	}
+	float coarser = log2(max(pixel / LEAF_PIXEL, 1.0)) / log2(LEAF_GROWTH);
+	float octave = floor(coarser);
+	float next = coarser - octave;
+	vec3 share = vec3(LEAF_FINE * (1.0 - next), mix(1.0 - LEAF_FINE, LEAF_FINE, next), (1.0 - LEAF_FINE) * next);
+	float noise = leaf_noise(at, octave - 1.0) * share.x + leaf_noise(at, octave) * share.y;
+	if (share.z > 0.0) {
+		noise += leaf_noise(at, octave + 1.0) * share.z;
+	}
+	return amount > smoothstep(-LEAF_SPREAD, LEAF_SPREAD, noise / length(share));
+}
+
+bool sight_cleared(vec3 world, vec3 point, vec3 figure, bool level) {
+	vec2 lens = lens_point(point, figure, level);
+	return leaves_out(sight_amount(world), lens, pixel_width(lens));
 }
 
 vec4 palette_albedo(vec2 uv) {

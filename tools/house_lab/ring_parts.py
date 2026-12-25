@@ -607,7 +607,8 @@ def glb(name, finish, rows, order, pictures=()):
               ("COLOR_0", np.round(rows[:, 6:10] * 255).astype("u1"), 5121, "VEC4", {"normalized": True}),
               ("TEXCOORD_0" if pictures else "TEXCOORD_1", rows[:, 10:12].astype("<f4"), 5126, "VEC2", {})]
     if not pictures:
-        blocks.append(("TEXCOORD_0", np.zeros((len(rows), 2), "<f4"), 5126, "VEC2", {}))
+        joints = rows[:, 12:14].astype("<f4") if rows.shape[1] > 12 else np.zeros((len(rows), 2), "<f4")
+        blocks.append(("TEXCOORD_0", joints, 5126, "VEC2", {}))
     blocks.append(("", order.astype("<u4").reshape(-1), 5125, "SCALAR", {}))
     data, views, accessors = b"", [], []
     for said, values, kind, shape, more in blocks:
