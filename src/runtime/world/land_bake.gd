@@ -7,6 +7,7 @@ const VARIANT_MATERIALS: Dictionary[String, ShaderMaterial] = {
 	"LAND_SAMPLED LAND_LIT": preload("res://data/render/shader_materials/runtime/world/shaders/world_terrain_sampled_lit.tres"),
 }
 const LandRingsScript = preload("res://src/runtime/world/land_rings.gd")
+const WaterReachesScript = preload("res://src/runtime/world/water_reaches.gd")
 const LEVEL_UNITS: Array[float] = [64.0, 192.0, 512.0]
 const NEAR_LEVELS: int = 3
 const SLOTS: int = 3
@@ -44,6 +45,7 @@ class Level:
 
 var texels: int = 0
 var live: ShaderMaterial
+var water: WaterReachesScript
 var materials: Array[ShaderMaterial] = []
 var _slots: Array[PackedInt32Array] = []
 var levels: Array[Level] = []
@@ -169,6 +171,7 @@ static func frame(terrain: Node3D, hidden: bool) -> void:
 			var made: Node = (load("res://src/runtime/world/land_bake.gd") as GDScript).new()
 			made.name = "LandBake"
 			made.materials_unseen = terrain.materials_unseen
+			made.water = terrain.water
 			terrain.add_child(made)
 			made.setup(terrain.materials, int(DETAIL_TEXELS[detail]), terrain.rings[0].mesh, terrain.surface)
 			terrain.land_bake = made
@@ -263,7 +266,24 @@ func compiled() -> bool:
 	return stopped or warm_stage >= 2
 
 func idle() -> bool:
-	return stopped or (warmed() and flight == null and levels.all(func(level: Level) -> bool: return level.queue.is_empty()))
+	return stopped or (warmed() and flight == null and (water == null or not water.levels_due())
+		and levels.all(func(level: Level) -> bool: return level.queue.is_empty()))
+
+func stale_held() -> int:
+	var count: int = 0
+	for index: int in range(levels.size()):
+		var level: Level = levels[index]
+		var drawing_now: Array[Vector2i] = []
+		if flight != null and flight.level == index:
+			drawing_now.assign(LandBakePlan.tile_chunks(flight.origin, flight.size))
+		for chunk: Vector2i in level.held.values():
+			if level.queue.has(chunk) or chunk in drawing_now:
+				count += 1
+	return count
+
+func say_settled() -> void:
+	print("LandBake: the start settled; %d held tiles older than the last change, water levels still to come: %s" % [
+		stale_held(), water != null and water.levels_due()])
 
 func changed() -> void:
 	stats["changed"] += 1
@@ -516,16 +536,20 @@ func set_up_tile(tile: LandBakePlan.Plan) -> void:
 	begin_renders()
 	for bake_pass: int in range(PASSES):
 		var material: ShaderMaterial = _bake_materials[bake_pass]
-		for name: String in _names:
-			material.set_shader_parameter(name, live.get_shader_parameter(name))
-		for name: String in LandTable.BAKE_SET:
-			material.set_shader_parameter(name, LandTable.BAKE_SET[name])
-		material.set_shader_parameter("field_fade", LandTable.NEAR_FADE)
+		dress(material)
 		if field != null:
 			field.bind(material)
 		material.set_shader_parameter("spacing", level_spacing(tile.level, texels))
 		material.set_shader_parameter("bake_pass", bake_pass)
 		LandBind.pass_aim(pass_viewports[bake_pass], plane, middle, pixels)
+
+func dress(material: ShaderMaterial) -> void:
+	for name: String in _names:
+		material.set_shader_parameter(name, live.get_shader_parameter(name))
+	for name: String in LandTable.BAKE_SET:
+		material.set_shader_parameter(name, LandTable.BAKE_SET[name])
+	material.set_shader_parameter("world_on", LandTable.FAR_SET["world_on"])
+	material.set_shader_parameter("field_fade", LandTable.NEAR_FADE)
 
 func draw_pass(tile: LandBakePlan.Plan) -> void:
 	if tile.passes == PASSES:

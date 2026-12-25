@@ -40,7 +40,7 @@ var fall_material: ShaderMaterial
 var cascade_material: ShaderMaterial
 var crash_material: ShaderMaterial
 var chunks: Dictionary = {}
-var _wanted: Array[Vector2i] = []
+var wanted: Array[Vector2i] = []
 var _focus := Vector2i(-99999, -99999)
 var _layout_key: String = ""
 var _steps_by_chunk: Dictionary = {}
@@ -107,6 +107,10 @@ var mode: String = BakeFolder.water_mode()
 func has_water() -> bool:
 	return mode != "off" and surface != null and surface.loaded and not surface.water_chunks.is_empty()
 
+func levels_due() -> bool:
+	var parent := get_parent() as Node3D
+	return not wanted.is_empty() and (parent == null or parent.visible)
+
 func clear() -> void:
 	drop_chunks()
 	sheets = {}
@@ -121,7 +125,7 @@ func drop_chunks() -> void:
 	for node: Variant in chunks.values():
 		(node as Node).queue_free()
 	chunks = {}
-	_wanted = []
+	wanted = []
 	_focus = Vector2i(-99999, -99999)
 	_cell_drawn = {}
 	_gravel = {}
@@ -144,14 +148,14 @@ func follow(at: Vector2) -> void:
 	var focus := Vector2i(floori(point.x / chunk), floori(point.y / chunk))
 	if focus != _focus:
 		_focus = focus
-		_wanted = []
+		wanted = []
 		var keep: Dictionary = {}
 		for dy: int in range(-REACH, REACH + 1):
 			for dx: int in range(-REACH, REACH + 1):
 				var key := focus + Vector2i(dx, dy)
 				keep[key] = true
 				if not chunks.has(key):
-					_wanted.append(key)
+					wanted.append(key)
 		for key: Variant in chunks.keys():
 			if not keep.has(key):
 				(chunks[key] as Node).queue_free()
@@ -160,13 +164,13 @@ func follow(at: Vector2) -> void:
 			if not keep.has(key):
 				sheets.erase(key)
 		publish_levels(focus)
-		_wanted.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return (a - focus).length_squared() > (b - focus).length_squared())
+		wanted.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return (a - focus).length_squared() > (b - focus).length_squared())
 	var built: int = 0
-	while not _wanted.is_empty() and built < BUILD_PER_FRAME:
-		var key: Vector2i = _wanted.pop_back()
+	while not wanted.is_empty() and built < BUILD_PER_FRAME:
+		var key: Vector2i = wanted.pop_back()
 		build_chunk(key)
 		built += 1
-		if _wanted.is_empty():
+		if wanted.is_empty():
 			publish_levels(_focus)
 
 const DRY: float = -10000.0
@@ -232,8 +236,8 @@ func chunk_cells(key: Vector2i) -> Rect2:
 
 func build_all(at: Vector2) -> void:
 	follow(at)
-	while not _wanted.is_empty():
-		build_chunk(_wanted.pop_back())
+	while not wanted.is_empty():
+		build_chunk(wanted.pop_back())
 	publish_levels(_focus)
 
 func point_scene(i: float, j: float) -> Vector2:

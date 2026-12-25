@@ -416,7 +416,9 @@ func watch_startup() -> void:
 		if _load_held:
 			_load_held = false
 			Watchdog.done(&"load")
-		warmup.start_settled(ports.map.terrain == null or ports.map.terrain.land_bake == null or (ports.map.terrain.land_bake as LandBakeScript).idle())
+		var land: LandBakeScript = null if ports.map.terrain == null else ports.map.terrain.land_bake as LandBakeScript
+		if warmup.start_settled(land == null or land.idle()) and land != null:
+			land.say_settled()
 	startup.poll()
 
 static func first_view_built(rooms_whole: bool, land_done: bool) -> bool:

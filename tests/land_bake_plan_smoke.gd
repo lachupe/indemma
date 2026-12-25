@@ -357,9 +357,50 @@ func published_levels_rules() -> void:
 	check(same_units(queued.call(), over_water), "water entering the published window queues the units it reaches")
 	terrain.water.clear()
 	check(same_units(queued.call(), held), "withdrawing the levels queues every held unit")
+	settings_rules(terrain, held, queued)
+	instance_rules(bake)
+	due_rules(terrain, bake, level, key)
 	terrain.land_bake = null
 	bake.free()
 	terrain.free()
+
+func settings_rules(terrain: Node, held: Array[Vector2i], queued: Callable) -> void:
+	var ring := ShaderMaterial.new()
+	terrain.materials.append(ring)
+	GraphicsSettings.hold(GraphicsSettings.WATER_KEY, "low")
+	terrain.follow_settings()
+	queued.call()
+	terrain.follow_settings()
+	check(queued.call().is_empty(), "unchanged settings queue nothing")
+	ring.set_shader_parameter("ground_fine_on", not GraphicsSettings.live_ground_fine())
+	terrain.follow_settings()
+	check(same_units(queued.call(), held), "a change of the fine ground setting queues every held unit")
+	GraphicsSettings.hold(GraphicsSettings.WATER_KEY, "plain")
+	terrain.follow_settings()
+	check(same_units(queued.call(), held), "a water setting that changes the painted water queues every held unit")
+	GraphicsSettings.release_hold(GraphicsSettings.WATER_KEY)
+
+func instance_rules(bake: Node) -> void:
+	var material := ShaderMaterial.new()
+	material.set_shader_parameter("world_on", 0.0)
+	bake.dress(material)
+	check(material.get_shader_parameter("world_on") == 1.0,
+		"a tile drawn while the player is in an instance is drawn as the world shows it on the way back")
+
+func due_rules(terrain: Node, bake: Node, level: RefCounted, key: Vector2i) -> void:
+	bake.warm_stage = 2
+	bake.water = terrain.water
+	level.queue.clear()
+	check(bake.idle() and bake.stale_held() == 0, "a bake with nothing queued and no levels to come is idle")
+	terrain.water.wanted.assign([key])
+	check(not bake.idle(), "a bake is not idle while water levels are still to be published")
+	terrain.visible = false
+	check(bake.idle(), "a hidden land, whose water is not followed, does not keep the bake waiting")
+	terrain.visible = true
+	terrain.water.wanted.clear()
+	level.queue[level.held.values()[0]] = false
+	check(bake.stale_held() == 1, "a held tile awaiting its redraw is counted")
+	level.queue.clear()
 
 func near_rules() -> void:
 	var before := Vector4(100.0, 300.0, 96.0, 1.0)

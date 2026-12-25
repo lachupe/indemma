@@ -492,15 +492,16 @@ func _watch_start() -> void:
 	_start_open = StartLadder.watching(ladder_path)
 	StartLadder.enter(StartLadder.WORLD_FRAME, {}, ladder_path)
 
-func start_settled(land_idle: bool, now_ms: int = Time.get_ticks_msec()) -> void:
+func start_settled(land_idle: bool, now_ms: int = Time.get_ticks_msec()) -> bool:
 	if not _start_open:
-		return
+		return false
 	if _settled_ms < 0:
 		_settled_ms = now_ms
 		StartLadder.move(StartLadder.WORLD_FRAME, StartLadder.FIRST_MINUTE, ladder_path)
 	if StartLadder.stable(_settled_ms, now_ms, land_idle):
 		_start_open = false
 		StartLadder.clean(ladder_path)
+	return not _start_open
 
 # --- The pipeline cache's chunk -----------------------------------------------------------------------------------
 
