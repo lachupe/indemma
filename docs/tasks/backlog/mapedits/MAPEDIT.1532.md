@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 request_id: "0503e30e20135bbcd90050fc28328895"
 requested_at: "2026-12-25T00:10:56Z"
 track: "House kit"
@@ -13,6 +13,11 @@ verification: {"visual": "Rooms 117067, 117068, 120214 on one line with the ston
 topic_plan: "self"
 fast_check: "bridge catalogue and hand-layout tests"
 deep_check: "rented tests and shots"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "fix/modelled-bridges-1532-1225"
+worktree: "mume3d-causeway-1236"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-causeway-1236", "branch": "fix/modelled-bridges-1532-1225", "started": "2026-12-25T00:32:53Z"}
 ---
 
 # MAPEDIT.1532 — Not exactly straight line here. And the bridge - didn't we say we will get rid of all the procedural
