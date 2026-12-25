@@ -335,6 +335,7 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 	var toes := PackedVector3Array()
 	var normal: Vector3 = input.normals[side]
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	var opened: Array[Vector3] = RoomFaces.face_openings(step, plane, tangent)
 	var run: float = tangent.x + tangent.z
 	var key: String = input.edge_key(side)
 	var height: float = absf(RoomFaces.face_gap(step, rise, grounds))
@@ -605,6 +606,10 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 		if gaps[c] < FACE_LEAST and gaps[c + 1] < FACE_LEAST:
 			continue
 		if c in broken_at:
+			var at_here: float = (points[c if run > 0.0 else 16 - c] - plane).dot(tangent)
+			var at_next: float = (points[c + 1 if run > 0.0 else 15 - c] - plane).dot(tangent)
+			if RoomFaces.face_opening_edge(opened, at_here, at_next):
+				continue
 			var taller: int = c if gaps[c] >= gaps[c + 1] else c + 1
 			var here: Vector3 = (points[c if run > 0.0 else 16 - c] + points[c + 1 if run > 0.0 else 15 - c]) * 0.5
 			var made: int = build_rib(input, tool, side, step, rise, here, maxf(rims[c], rims[c + 1]), looks[taller], gone, "%s:rib:%d" % [key, c],
