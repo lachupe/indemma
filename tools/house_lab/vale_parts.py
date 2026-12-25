@@ -194,7 +194,7 @@ class Living(Part):
             aim = np.array((rng.uniform(-0.8, 0.8), rng.uniform(-1.1, 0.35), 0.0)) + out * rng.uniform(0.12, 0.5)
             proud = rng.random()
             self.card(root + out * 0.14 * proud, aim, out, rng.uniform(0.6, 0.92), rng.choice(("vine_a", "vine_b")), self.tone(root) * (0.76 + 0.28 * proud))
-        for i, (root, out) in enumerate(self.scattered(self.many(30), first + 1.0, last - 0.2)):
+        for root, out in self.scattered(self.many(30), first + 1.0, last - 0.2):
             aim = np.array((rng.uniform(-0.6, 0.6), rng.uniform(-0.2, 0.9), 0.0)) + out * 0.35
             self.card(root + out * 0.24, aim, out, rng.uniform(0.34, 0.54), rng.choices(BLOSSOMS, SHARES)[0], 1.0, low=0.85)
         for root, out in self.scattered(self.many(12), last - 2.6, last - 0.1):
