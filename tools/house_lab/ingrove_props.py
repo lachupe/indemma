@@ -110,7 +110,7 @@ def setts(name, long, wide, bear=False):
     joint = np.array((0.15, 0.135, 0.1)) * (1 + 0.8 * grit) * (0.9 + 0.5 * noise(rng, w, h, 40)[..., None] * np.array((0.8, 1.2, 0.6)))
     held = (np.clip((gap - 0.022) / 0.016, 0, 1) * np.clip((ROUND - first) / 0.014, 0, 1))[..., None]
     colour = joint * (1 - held) + stone * held
-    wx, wy = sx.reshape(-1)[which], sy.reshape(-1)[which]
+    wy = sy.reshape(-1)[which]
     lip = np.random.default_rng(5).uniform(0.02, 0.34, rows * cols)[which]
     edge = np.minimum(wy, wide - wy)
     cover = edge > lip + 0.06
@@ -214,7 +214,7 @@ def cage(name):
     for z in (-0.5, 0.5):
         made.box((-half - 0.03, 1.25, z), (0.08, high - 0.12, 0.08), 0.8, "iron", 0.0, 0.0, rng.random())
     made.box((-half - 0.09, 1.2, 0.42), (0.1, 0.26, 0.2), 0.75, "iron")
-    for i in range(7):
+    for _ in range(7):
         a, x, z = rng.uniform(0, math.tau), rng.uniform(-1.0, 1.0), rng.uniform(-1.0, 1.0)
         made.rod([(x, 0.06, z), (x + 0.32 * math.cos(a), 0.07, z + 0.32 * math.sin(a))], [0.03, 0.022], 5, 1.0, "straw")
     return made
@@ -242,7 +242,7 @@ def butts(name):
         lean = unit((0.0, 0.18, 1.0))
         east, up = np.array((1.0, 0.0, 0.0)), np.cross(lean, (1.0, 0.0, 0.0))
         spokes = [(math.cos(math.tau * k / 18), math.sin(math.tau * k / 18)) for k in range(18)]
-        rim = lambda r, d: [middle + (east * c + up * s) * r + lean * d for c, s in spokes]
+        rim = lambda r, d, middle=middle, east=east, up=up, lean=lean, spokes=spokes: [middle + (east * c + up * s) * r + lean * d for c, s in spokes]
         front, back = rim(0.62, 0.16), rim(0.62, -0.1)
         for k in range(18):
             made.quad([back[k], back[(k + 1) % 18], front[(k + 1) % 18], front[k]], 0.8, "straw", k * 0.21)
@@ -253,7 +253,7 @@ def butts(name):
         for hand in (-1, 1):
             made.rod([(x + hand * 0.55, -0.2, -0.85), (x + hand * 0.12, 1.95, -1.35)], [0.05, 0.045], 6, 0.85, "wood", rng.random())
         made.rod([(x, -0.2, -2.0), (x, 1.9, -1.36)], [0.05, 0.045], 6, 0.8, "wood", rng.random())
-        for k in range(2 + n):
+        for _ in range(2 + n):
             a, b = rng.uniform(-0.4, 0.4), rng.uniform(-0.35, 0.35)
             root = middle + east * a + up * b + lean * 0.12
             made.rod([root, root + lean * 0.62 + np.array((rng.uniform(-0.05, 0.05), 0.08, 0.0))], [0.012, 0.012], 4, 1.0, "wood")
@@ -275,7 +275,7 @@ def washing(name):
     at = -3.7
     for wide, long, tone in ((1.5, 1.35, (1.5, 1.6, 2.2)), (0.75, 0.8, (0.75, 0.42, 0.5)), (0.3, 0.95, (0.5, 0.5, 0.75)), (0.3, 0.9, (0.5, 0.5, 0.75)), (1.25, 1.3, (1.35, 1.35, 1.7)), (0.8, 0.85, (0.45, 0.62, 0.55))):
         sway = [rng.uniform(-0.09, 0.09) for _ in range(5)]
-        point = lambda i, k: np.array((at + wide * i / 4, high(at + wide * i / 4) - long * k / 3, (k / 3) * sway[i] + 0.012))
+        point = lambda i, k, at=at, wide=wide, long=long, sway=sway: np.array((at + wide * i / 4, high(at + wide * i / 4) - long * k / 3, (k / 3) * sway[i] + 0.012))
         for way in (1.0, -1.0):
             for i in range(4):
                 for k in range(3):
@@ -292,10 +292,10 @@ class Bloom(vale_parts.Part):
     def __init__(self, name):
         super().__init__(name)
         rng = self.rng
-        for i in range(95):
+        for _ in range(95):
             x, z = rng.uniform(-2.0, 2.0), rng.gauss(0.0, 0.17)
             self.spray((x, -0.04, z), rng.uniform(0.2, 0.42), "tuft", rng.uniform(0.75, 1.0), 0.5)
-        for i in range(90):
+        for _ in range(90):
             x, z = rng.uniform(-2.0, 2.0), rng.gauss(0.0, 0.16)
             self.spray((x, rng.uniform(0.08, 0.26), z), rng.uniform(0.13, 0.22), rng.choices(vale_parts.BLOSSOMS, (4, 3, 3, 3))[0], 1.0, 1.1)
 
