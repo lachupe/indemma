@@ -3720,7 +3720,7 @@
   },
   {
    "id": "plate.front_stair",
-   "sees": "a front stair's plate holds it: the flat stand of a room whose front stair (the layout step's FrontStairs) never moves is made where the stair stands, its opening or footprint the footing margin inside the rim; a stair at a face (its support has a point of its own) keeps its spot, so the room's flat ground runs out to its foot on that side, past the face and land bounds counted from the trimmed core, never onto another room's core",
+   "sees": "a front stair's plate holds it: the flat stand of a room whose front stair (the layout step's FrontStairs) never moves is made where the stair stands, its opening or footprint the footing margin inside the rim; every front stair keeps its spot, so the room's flat core reaches out to its foot (core_reaching): never onto another room's core, a water room's block or a gem's held bed, never across a side that carries a face, the footing margin on every side, the land under the added points within a step; a stair at a face (its support has a point of its own) reaches past the face and land bounds on that side",
    "stage": "3 bake Python",
    "owner": "bake/planes/planes_region.py:core_holding_stairs",
    "record": "data/world/heights.json (the room's core), surface.json (plates' rim), planes_faces.json front_stairs_unheld",
