@@ -114,8 +114,8 @@ def words_and_commands(shots_dir, by_cmd):
     else:
         g.terminal(s, 420, 80, 460, 390, seed=2)
 
-    g.note(s, (48, 86), "what MUME says,\nline by line", 27, 2.0)
-    g.arrow(s, (268, 134), (428, 200), -22, 3)
+    g.note(s, (48, 110), "what MUME says,\nline by line", 27, 2.0)
+    g.arrow(s, (268, 162), (436, 272), -20, 3)
 
     b_ent = g.key_combo(s, 72, 376, k_enter, size=52, seed=4)
     g.note(s, (76, 444), "to type", 26, -1.5)
@@ -183,20 +183,20 @@ def click_on_anyone(shots_dir, by_cmd):
     if src:
         g.pin(s, src, (280, 40, 1640, 920), 336, 36, 620, 402, -0.6, "", 2, true_colour=True)
 
-    g.note(s, (46, 46), "left click", 27, 1.5)
-    g.mouse(s, 96, 126, 1.0, "left", seed=3)
-    g.note(s, (36, 246), "picks someone &\nopens their card", 24, -1.5)
-    g.note(s, (36, 326), "double click makes\nthem your target", 24, 1.5, fill=g.RED)
-    g.arrow(s, (186, 170), (546, 174), -18, 4)
+    g.note(s, (46, 26), "left click", 27, 1.5)
+    g.mouse(s, 96, 136, 1.0, "left", seed=3)
+    g.note(s, (36, 254), "picks someone &\nopens their card", 24, -1.5)
+    g.note(s, (36, 334), "double click makes\nthem your target", 24, 1.5, fill=g.RED)
+    g.arrow(s, (186, 194), (492, 294), -22, 4)
 
     b_tab = g.key_combo(s, 72, 464, k_tab, size=50, seed=5)
     g.note(s, (46, 532), "the next target,\nin MUME's order", 24, -1.0)
-    g.arrow(s, (b_tab[2] + 12, 490), (420, 420), 20, 6)
+    g.arrow(s, (b_tab[2] + 12, 490), (618, 356), 24, 6)
 
-    g.note(s, (1016, 190), "right click", 27, -1.5)
-    g.mouse(s, 1054, 270, 1.0, "right", seed=7)
+    g.note(s, (1016, 152), "right click", 27, -1.5)
+    g.mouse(s, 1054, 268, 1.0, "right", seed=7)
     g.note(s, (1000, 392), "examines them:\nwhat they wear\nand wield", 24, 1.5)
-    g.arrow(s, (1044, 316), (766, 286), 20, 8)
+    g.arrow(s, (1044, 316), (692, 336), 18, 8)
 
     g.note(s, (430, 494), "click loot to pick it up; click a door to make it your current door", 24, 0.5)
     return s
@@ -206,17 +206,23 @@ def doors(shots_dir, by_cmd):
     s = g.blank(63)
     k_q1 = g.key_for_command(by_cmd, lambda c: c == "#quick 1", "Alt+1")
     k_q6 = g.key_for_command(by_cmd, lambda c: c == "#quick 6", "Alt+6")
-    src = shot_path(shots_dir, "bar-door.png")
+    src = shot_path(shots_dir, "bar-fight.png") or shot_path(shots_dir, "bar-door.png")
     if src:
-        g.pin(s, src, (220, 620, 1700, 1080), 170, 66, 940, 292, -0.5, "near a door: its own buttons appear above your slots", 2, true_colour=True)
+        g.pin(s, src, (400, 810, 1520, 1080), 170, 56, 940, 226, -0.5, "the quick action bar appears above your twelve slots", 2, true_colour=True)
     else:
         g.slots(s, 360, 260)
 
-    g.note(s, (56, 460), f"keys {k_q1} to {k_q6} run quick buttons", 25, 1.2)
-    g.note(s, (56, 514), "#quick NAME=COMMAND adds one of your own", 23, -0.8, path=g.MONO)
-    g.note(s, (740, 460), "Ctrl + keypad opens that way", 25, -1.2)
-    g.note(s, (740, 510), "Alt + keypad closes it", 25, 1.2)
-    g.arrow(s, (260, 446), (480, 326), -18, 4)
+    g.note(s, (66, 376), "near a door:", 24, 1.0)
+    for i, label in enumerate(("Open", "Close", "Lock", "Unlock", "Pick", "Knock")):
+        x0 = 236 + i * 140
+        s.rrect((x0, 366, x0 + 124, 412), 8, fill=g.GOLD, outline=g.INK, width=2.4, seed=20 + i)
+        g.note(s, (x0 + 62, 376), label, 22, 0, anchor="ma")
+
+    g.note(s, (56, 466), f"keys {k_q1} to {k_q6} run quick buttons", 25, 1.2)
+    g.note(s, (56, 520), "#quick NAME=COMMAND adds one of your own", 23, -0.8, path=g.MONO)
+    g.note(s, (740, 466), "Ctrl + keypad opens that way", 25, -1.2)
+    g.note(s, (740, 516), "Alt + keypad closes it", 25, 1.2)
+    g.arrow(s, (166, 456), (228, 396), -14, 4)
     return s
 
 
@@ -244,7 +250,7 @@ def connecting(shots_dir, _by_cmd):
 
     src = shot_path(shots_dir, "settings-connection.png")
     if src:
-        g.pin(s, src, (480, 120, 1440, 960), 680, 52, 558, 490, 0.8, "Settings > Connection & Proxy", 9, true_colour=True)
+        g.pin(s, src, (670, 128, 1912, 938), 676, 96, 568, 370, 0.8, "Settings > Connection & Proxy", 9, true_colour=True)
     else:
         g.terminal(s, 740, 180, 360, 240, seed=9, lines=("localhost:4242", "> _open north", "Ok."))
         g.note(s, (740, 456), "Settings > Connection & Proxy", 24, -1.0)
