@@ -30,6 +30,8 @@ const RUN_PER_RAMP: float = 0.8
 const CASCADE_FOAM: float = 0.6
 const CRASH_MARGIN: float = 8.0
 
+signal levels_changed(cells: Array[Rect2])
+
 var surface: WorldSurfaceScript = null
 var catalogue: MapCatalogue = null
 var origin := Vector3i.ZERO
@@ -38,7 +40,7 @@ var fall_material: ShaderMaterial
 var cascade_material: ShaderMaterial
 var crash_material: ShaderMaterial
 var chunks: Dictionary = {}
-var _wanted: Array[Vector2i] = []
+var wanted: Array[Vector2i] = []
 var _focus := Vector2i(-99999, -99999)
 var _layout_key: String = ""
 var _steps_by_chunk: Dictionary = {}
@@ -46,7 +48,9 @@ var _cascades_by_chunk: Dictionary = {}
 var _pace := PackedFloat32Array()
 var _group := PackedInt32Array()
 var _parted: Dictionary = {}
-var _sheets: Dictionary = {}
+var sheets: Dictionary = {}
+var _published: Dictionary = {}
+var _published_area := Rect2()
 var _cell_drawn: Dictionary = {}
 var _gravel: Dictionary = {}
 var _cell_beyond: Dictionary = {}
@@ -69,7 +73,6 @@ func configure(loaded: WorldSurfaceScript, map: MapCatalogue, window_origin: Vec
 	clear()
 	_steps_by_chunk = {}
 	_cascades_by_chunk = {}
-	_sheets = {}
 	if not has_water():
 		return
 	_group = WaterSheet.groups(surface.water_levels.size() - 1, surface.water_steps)
@@ -104,17 +107,29 @@ var mode: String = BakeFolder.water_mode()
 func has_water() -> bool:
 	return mode != "off" and surface != null and surface.loaded and not surface.water_chunks.is_empty()
 
+func levels_due() -> bool:
+	var parent := get_parent() as Node3D
+	return not wanted.is_empty() and (parent == null or parent.visible)
+
 func clear() -> void:
+	drop_chunks()
+	sheets = {}
+	RenderingServer.global_shader_parameter_set("water_level_rect", Vector4.ZERO)
+	if _published_area.has_area():
+		var cells: Array[Rect2] = [_published_area]
+		_published_area = Rect2()
+		_published = {}
+		levels_changed.emit(cells)
+
+func drop_chunks() -> void:
 	for node: Variant in chunks.values():
 		(node as Node).queue_free()
 	chunks = {}
-	_sheets = {}
-	_wanted = []
+	wanted = []
 	_focus = Vector2i(-99999, -99999)
 	_cell_drawn = {}
 	_gravel = {}
 	_cell_beyond = {}
-	RenderingServer.global_shader_parameter_set("water_level_rect", Vector4.ZERO)
 
 func follow(at: Vector2) -> void:
 	if not has_water() or catalogue == null or catalogue.layout == null or catalogue.layout.ground == null \
@@ -125,7 +140,7 @@ func follow(at: Vector2) -> void:
 	var layout_key: String = "%d|%d" % [catalogue.layout.get_instance_id(), catalogue.layout.version]
 	if layout_key != _layout_key:
 		_layout_key = layout_key
-		clear()
+		drop_chunks()
 	var chunk: int = WorldSurfaceScript.WATER_CHUNK
 	var scene: Vector2 = at + Vector2(get_parent_node_3d().global_position.x, get_parent_node_3d().global_position.z) if get_parent_node_3d() != null else at
 	var cell := Vector2(scene.x / Grid.SIZE + origin.x, -scene.y / Grid.SIZE + origin.y)
@@ -133,27 +148,29 @@ func follow(at: Vector2) -> void:
 	var focus := Vector2i(floori(point.x / chunk), floori(point.y / chunk))
 	if focus != _focus:
 		_focus = focus
-		_wanted = []
+		wanted = []
 		var keep: Dictionary = {}
 		for dy: int in range(-REACH, REACH + 1):
 			for dx: int in range(-REACH, REACH + 1):
 				var key := focus + Vector2i(dx, dy)
 				keep[key] = true
 				if not chunks.has(key):
-					_wanted.append(key)
+					wanted.append(key)
 		for key: Variant in chunks.keys():
 			if not keep.has(key):
 				(chunks[key] as Node).queue_free()
 				chunks.erase(key)
-				_sheets.erase(key)
+		for key: Variant in sheets.keys():
+			if not keep.has(key):
+				sheets.erase(key)
 		publish_levels(focus)
-		_wanted.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return (a - focus).length_squared() > (b - focus).length_squared())
+		wanted.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return (a - focus).length_squared() > (b - focus).length_squared())
 	var built: int = 0
-	while not _wanted.is_empty() and built < BUILD_PER_FRAME:
-		var key: Vector2i = _wanted.pop_back()
+	while not wanted.is_empty() and built < BUILD_PER_FRAME:
+		var key: Vector2i = wanted.pop_back()
 		build_chunk(key)
 		built += 1
-		if _wanted.is_empty():
+		if wanted.is_empty():
 			publish_levels(_focus)
 
 const DRY: float = -10000.0
@@ -166,13 +183,16 @@ func publish_levels(focus: Vector2i) -> void:
 	var values := PackedFloat32Array()
 	values.resize(span * span)
 	values.fill(DRY)
+	var sloped: Dictionary = {}
 	var levels: PackedFloat32Array = surface.water_levels
 	for dy: int in range(-REACH, REACH + 1):
 		for dx: int in range(-REACH, REACH + 1):
 			var key: Vector2i = focus + Vector2i(dx, dy)
 			var runs: PackedInt32Array = surface.water_chunks.get(key, PackedInt32Array())
-			var sheet: PackedFloat32Array = _sheets.get(key, PackedFloat32Array())
+			var sheet: PackedFloat32Array = sheets.get(key, PackedFloat32Array())
 			var side: int = chunk + 1
+			if not runs.is_empty():
+				sloped[key] = false
 			for k: int in range(0, runs.size(), 4):
 				var row: int = (runs[k] - j0) * span
 				var level: float = levels[runs[k + 3]]
@@ -182,6 +202,8 @@ func publish_levels(focus: Vector2i) -> void:
 						var own: float = sheet[(runs[k] - key.y * chunk) * side + (i + i0 - key.x * chunk)]
 						if not is_nan(own):
 							at = own
+							if own != level:
+								sloped[key] = true
 					values[row + i] = at
 	var image := Image.create_from_data(span, span, false, Image.FORMAT_RF, values.to_byte_array())
 	if level_texture == null or level_texture.get_width() != span:
@@ -190,11 +212,32 @@ func publish_levels(focus: Vector2i) -> void:
 		level_texture.update(image)
 	RenderingServer.global_shader_parameter_set("water_level_near", level_texture)
 	RenderingServer.global_shader_parameter_set("water_level_rect", Vector4(surface.west - 0.5 + i0 / 8.0, surface.north + 0.5 - j0 / 8.0, span / 8.0, 1.0))
+	report_levels(sloped)
+
+func report_levels(sloped: Dictionary) -> void:
+	var cells: Array[Rect2] = []
+	if not _published_area.has_area():
+		_published_area = Rect2(surface.west - 0.5, surface.north + 0.5 - surface.height, surface.width, surface.height)
+		cells.append(_published_area)
+	else:
+		for key: Vector2i in sloped:
+			if not _published.has(key) or _published[key] != sloped[key]:
+				cells.append(chunk_cells(key))
+		for key: Vector2i in _published:
+			if not sloped.has(key):
+				cells.append(chunk_cells(key))
+	_published = sloped
+	if not cells.is_empty():
+		levels_changed.emit(cells)
+
+func chunk_cells(key: Vector2i) -> Rect2:
+	var across: float = WorldSurfaceScript.WATER_CHUNK / 8.0
+	return Rect2(surface.west - 0.5 + key.x * across, surface.north + 0.5 - (key.y + 1) * across, across, across)
 
 func build_all(at: Vector2) -> void:
 	follow(at)
-	while not _wanted.is_empty():
-		build_chunk(_wanted.pop_back())
+	while not wanted.is_empty():
+		build_chunk(wanted.pop_back())
 	publish_levels(_focus)
 
 func point_scene(i: float, j: float) -> Vector2:
@@ -281,7 +324,7 @@ func build_chunk(key: Vector2i) -> void:
 	if not any:
 		return
 	var levels: PackedFloat32Array = surface.water_levels
-	_sheets[key] = sheet
+	sheets[key] = sheet
 	var west: int = surface.west
 	var north: int = surface.north
 	for cj: int in range(0, size, 8):

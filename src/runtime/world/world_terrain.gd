@@ -74,6 +74,7 @@ func _init() -> void:
 	visible = false
 	water = WaterReachesScript.new()
 	add_child(water)
+	water.levels_changed.connect(land_changed_in.bind("the water levels"))
 	textures = GroundTextures.new(self)
 	discovery = GroundDiscovery.new(self)
 	ways.stats = stats
@@ -337,12 +338,7 @@ func process_frame_work(_delta: float) -> void:
 			for each: ShaderMaterial in materials:
 				each.set_shader_parameter("room_grid", grid)
 				each.set_shader_parameter("room_grid_soft", grid_soft)
-	if GraphicsSettings.hand_ground_fine(materials):
-		WallSurfaces.follow_ground_fine()
-	var next_water: int = GraphicsSettings.hand_water(_water_handed)
-	if next_water != _water_handed:
-		_water_handed = next_water
-		WaterShaders.sync_tree(get_tree(), WaterShaders.ssr_active())
+	follow_settings()
 	if not _preparing.is_empty() and (budget == null or not budget.yield_scenery()):
 		prepare_mask()
 	follow_way_holes()
@@ -363,6 +359,18 @@ func process_frame_work(_delta: float) -> void:
 	follow_near(Vector2(point.x, point.z) - Vector2(global_position.x, global_position.z))
 	water.follow(Vector2(point.x, point.z) - Vector2(global_position.x, global_position.z))
 	LandBakeScript.frame(self, false)
+
+func follow_settings() -> void:
+	if GraphicsSettings.hand_ground_fine(materials):
+		WallSurfaces.follow_ground_fine()
+		land_changed()
+	var next_water: int = GraphicsSettings.hand_water(_water_handed)
+	if next_water != _water_handed:
+		if next_water % 2 != _water_handed % 2:
+			land_changed()
+		_water_handed = next_water
+		if is_inside_tree():
+			WaterShaders.sync_tree(get_tree(), WaterShaders.ssr_active())
 
 static func ring0_sub_of(cut: String) -> int:
 	return 1 if cut == "adaptive" else int(cut)
