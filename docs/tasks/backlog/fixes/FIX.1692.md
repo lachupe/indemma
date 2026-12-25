@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"measurement": "bake check finds no deck up a tree under its ground clearance", "judgement": "independent review of the rule and the per-deck floors"}
 topic_plan: "self"
 fast_check: "tests/test_aloft_land.py"
 deep_check: "bake verification of decks over their land"
+implementers: ["Bake", "d869c508-761f-535d-9205-e0d6efccbc04"]
+stage: "in-progress"
+branch: "fix/aloft-decks-1692-1225"
+worktree: "mume3d-nobake-a"
+assignment: {"session": "d869c508-761f-535d-9205-e0d6efccbc04", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-nobake-a", "branch": "fix/aloft-decks-1692-1225", "started": "2026-12-25T01:48:22Z"}
 ---
 
 # FIX.1692 — Platforms up in trees lie inside the hill: 107060 Grey, Silky Ladders and 111335 Atop Tangled Boughs 8 under the ground since the bake of 12-25
