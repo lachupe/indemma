@@ -5,10 +5,15 @@ status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 request_id: "c5dcb41e7e85c66bc7d89efd8d103061"
 requested_at: "2026-11-18T23:47:24Z"
 closed: "2026-11-20"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "mapedit/beorn-real-size-1225"
+worktree: "mume3d-beorn"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-beorn", "branch": "mapedit/beorn-real-size-1225", "started": "2026-12-25T17:45:49Z"}
 ---
 
 # MAPEDIT.1020 — make this an instance - all rooms N, E, S of this room, just not west

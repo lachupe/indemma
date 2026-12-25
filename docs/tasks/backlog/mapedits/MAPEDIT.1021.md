@@ -5,10 +5,15 @@ status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 request_id: "f3cb92511d0b56aed2a2c22a74b7345d"
 requested_at: "2026-11-18T23:48:17Z"
 closed: "2026-11-20"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "mapedit/beorn-real-size-1225"
+worktree: "mume3d-beorn"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-beorn", "branch": "mapedit/beorn-real-size-1225", "started": "2026-12-25T17:45:49Z"}
 ---
 
 # MAPEDIT.1021 — and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room
