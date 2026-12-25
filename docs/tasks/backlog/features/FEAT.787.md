@@ -5,13 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Testing track"
 verification: {"test": "stand_in answers list/buy/sell/value, guild prac, inn offer, trophy, and news in MUME format verified against MMapper's parser, and replay.py skips NUL-padded .mov lines."}
 worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "python3 -m unittest tests.test_play_server"
 deep_check: "Headless stand-in play session opening Shop, Guild, Inn, Trophies, and News with real content"
 track: "Testing track"
+implementers: ["Testing track"]
+stage: "in-progress"
+branch: "feat/787-standin-trade-news"
+worktree: "mume3d-feat-787"
+assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-feat-787", "branch": "feat/787-standin-trade-news", "started": "2026-12-25T16:43:59Z"}
 ---
 
 # FEAT.787 — Teach stand-in play server MUME-formatted shop, guild, inn, trophy, and news replies, and skip NUL padding in .mov replay
