@@ -443,9 +443,9 @@
 			"curtain": {"kit": "numenorean-ashlar", "height": 4.5, "gate": false, "bare": ["ne", "nw", "se", "sw"], "broken": 0.4, "open": [["north", -4.5, 4.5], ["east", -4.5, 4.5], ["west", 0.1, 4.5], ["south", 0.4, 4.5]]},
 			"ditch": {"side": "north", "width": 2.0, "depth": 2.0},
 			"parts": [
-				{"piece": "fr1128_old_castle_gate", "at": [0.0, 1.2], "turn": 0, "scale": 0.6},
-				{"piece": "single_rope_bridge_mossy", "at": [0.3, 3.5], "turn": 90, "scale": 1.6},
-				{"piece": "fr1128_citadel_tower", "at": [2.6, -2.6], "turn": 0, "scale": 0.5}
+				{"piece": "fr1128_old_castle_gate", "at": [0.0, 0.7], "turn": 0, "scale": 0.6},
+				{"piece": "single_rope_bridge_mossy", "at": [0.3, 2.7], "turn": 90, "scale": 1.25},
+				{"piece": "fr1128_citadel_tower", "at": [2.1, -2.1], "turn": 0, "scale": 0.5}
 			],
 			"reason": "The Old Castle of Fornost (space:the-old-castle, 45 rooms, an instance of its own) drawn from outside on its hill west of the town, close to the city but not part of it (the user, 2026-11-28, MAPEDIT.1107: \"old castle is in western room, close to the fornost city, but not inside\"; ADR 0155): built from parts (ADR 0088). Its front faces west (turn 90), down the old road to the ruins (3986 On the Castle's Drawbridge: \"Looking downhill, to the west, you can only see traces of the road\"): the gate wall with its arch and small crowned tower (fr1128_old_castle_gate, made for it, 12.4 m at 0.9) across the whole front; before it the dike (3986 \"the dike which was once used to stop the ferocious hordes of orcs\"; 3988 Below the Drawbridge \"the steep dike\"), dug 2.5 under the bed along the front (`ditch`, socket_fit.ditch_part()), with a plank deck over it on the gate's line (single_rope_bridge_mossy at 2.4: the installed plank deck that spans it; no drawbridge model exists, the instance's own 3986 draws its built drawbridge); behind, in the north-east corner, the citadel's tall tower (fr1128_citadel_tower at 0.55, 13 m: \"the unusually well preserved northwestern tower\", 4024 \"the circular tower\", 4026 its balcony; 102606 sees \"the citadel on the small hill to the north east\"), the tallest thing of Fornost (3851 \"the even taller tower of the citadel\"); the pale Arnor wall kit closes the north, south and east sides (`curtain`, numenorean-ashlar, 4.5 m), two in five runs ruined to a broken top (102615 Ruined Battlements: \"the narrow walkway has crumbled almost completely away\"). Its bed stands at the castle hill's height (LH.6, 20: the land is shaped to the castle, the user's rule 2026-11-28 for hand models), 14 m on its 16 m cell so the hill falls from it on every side. The ways in: none from the world (the map has no exit from 116642 north: the Stony Hill is the hill's south shoulder, \"This solitary hill rises high\", so the castle's south side stays wall and the bed is entered from 116642 only as the land rises to it); inside the ruins instance the Sloping Path 3985 east to the drawbridge 3986 (the instance draws it; the outside gate faces that way). In place of the space's overgrown watchtower (its `model`, the fallback should the fit check fail). Undo: drop this row. MAPEDIT.329 (the user, 2026-11-28, answering the Cities Icons session on the hill's sheer faces: \"Smaller castle, west slope\"): the castle is 9 m across (from 14) and stands on the hilltop's east edge (offset 3 east), above the sheer rock cliff into the town; the west half of its cell is the hill's own slope down to the ruins, so the hill eases west instead of standing as a flat block; the gate wall (0.6), the deck over a 2 m dike and the citadel tower (0.5) are scaled to it. Round 4 (the user, 2026-11-28: \"The lore says clearly, that it is on granite hill/rock\"; about 15 m above the town): the bed at 26 with the summit LH.6 raised to it and its peak moved under the bed. Round 5 (the user, 2026-11-29, on the s1128l pictures: \"The old castle stands like on the edge, almost falling into. The city. It is also too high up the hill, may be lik half or even 1/3 of it\"; chose half): the castle stands in the middle of its hilltop again (no offset), its bed at 19, about 8 m over the town, the hill falling on every side.",
 			"author": "the user",
@@ -544,12 +544,12 @@
 				{"piece": "mapedits_c_tharbad_gate_tower", "at": [-8, 13.18], "turn": 0, "scale": 0.235},
 				{"piece": "mapedits_c_tharbad_gate_tower", "at": [8, 2.82], "turn": 180, "scale": 0.235},
 				{"piece": "mapedit_models_numenorean_tower_ruined_shell", "at": [5.8, 13.5], "turn": 0, "scale": 0.4},
-				{"piece": "mapedit_models_dunedain_mansion_worn", "at": [1.4, 12.7], "turn": 180, "scale": 0.33},
+				{"piece": "mapedit_models_dunedain_mansion_worn", "at": [1.8, 13.4], "turn": 180, "scale": 0.33},
 				{"piece": "single_footbridge_stone", "at": [1.3, 8.1], "turn": 90, "scale": 3.5},
 				{"piece": "ks2_fountain_grey_stone_town", "at": [-1.4, 3.85], "turn": 0, "scale": 0.48},
-				{"piece": "mapedit_models_ruined_village_street_mannish", "at": [-11.2, -2.6], "turn": 0, "scale": 0.32},
-				{"piece": "urgent_town_house_bree_row", "at": [-2.3, -4], "turn": 90, "scale": 0.34},
-				{"piece": "urgent_town_house_bree_row", "at": [-2.7, -7.6], "turn": 90, "scale": 0.27},
+				{"piece": "mapedit_models_ruined_village_street_mannish", "at": [-12.0, -2.6], "turn": 0, "scale": 0.32},
+				{"piece": "urgent_town_house_bree_row", "at": [1.2, -4], "turn": 90, "scale": 0.34},
+				{"piece": "urgent_town_house_bree_row", "at": [0.8, -7.6], "turn": 90, "scale": 0.27},
 				{"piece": "singles_c_wooden_pier", "at": [-8.9, -5.9], "turn": 0, "scale": 1.3, "over_water": -0.5}
 			],
 			"exits": [
