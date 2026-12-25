@@ -222,6 +222,10 @@ func run() -> void:
 	check(progress.contains("TP 271,013 · 0 to level"), "tp from MMapper.Char.Level: %s" % progress)
 	check(window.dot_state("progress") == "fresh", "progress is green")
 
+	app.loading_panel.linger = 0.0
+	while app.loading_panel.visible:
+		await settle(1)
+	check(WindowPlace.top_band() == 0.0, "the loading line has gone before the page is measured: %s" % WindowPlace.top_band())
 	var prev_size: Vector2i = root.size
 	root.size = Vector2i(1280, 800)
 	app.hud.layout(Vector2(1280, 800))

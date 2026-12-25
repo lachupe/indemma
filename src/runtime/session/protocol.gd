@@ -217,6 +217,8 @@ const COMBAT_KIND_AFFECT: String = "affect"
 const COMBAT_KIND_RESCUE: String = "rescue"
 const COMBAT_KIND_ASSIST: String = "assist"
 const COMBAT_KIND_SKILL: String = "skill"
+const COMBAT_KIND_SPECIAL: String = "special"
+const COMBAT_KIND_RIDE: String = "ride"
 
 const ROOM_EVENT_TRAVEL: String = "travel"
 const ROOM_EVENT_CREATE: String = "create"

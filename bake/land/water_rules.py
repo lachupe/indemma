@@ -93,16 +93,21 @@ def let_down_water(height, banks, below, drop, channel=(), let_down=None):
     return lowered, over_a_cliff
 
 
+def watery_room(room):
+    """Whether a room's natural place's terrain, else its map terrain, is a terrain of water (WATER, RAPIDS, SHALLOW), whatever its name."""
+    return (room.get("natural") or room["terrain"]) in WATERY
+
+
 def water_room(room):
-    """Whether a room is a room of water to the water stage (hand.water_floors()): its natural place's terrain, else its map terrain, a
-    terrain of water (WATER, RAPIDS, SHALLOW), and no marsh by its name."""
-    return (room.get("natural") or room["terrain"]) in WATERY and not MARSH_WORDS.search(room.get("name", ""))
+    """Whether a room is a room of water to the water stage (hand.water_floors()): watery_room(), and no marsh by its name."""
+    return watery_room(room) and not MARSH_WORDS.search(room.get("name", ""))
 
 
 def channel_pairs(flows, rooms):
-    """The FLOW pairs of `flows` that run in the river's channel (the user, 2026-12-17: "We should cover channel only and channel is where
-    the river flows"): both rooms a water_room(). A FLOW exit onto a dry bank is no part of it: the bank stands over its water."""
-    return [(up, down) for up, down in flows if water_room(rooms[up]) and water_room(rooms[down])]
+    """The pairs of `flows` that run in the river's channel (the user, 2026-12-17: "We should cover channel only and channel is where
+    the river flows"): both rooms a watery_room(), a marsh's shallows the river flows into included. A FLOW exit onto a dry bank is no part
+    of it: the bank stands over its water."""
+    return [(up, down) for up, down in flows if watery_room(rooms[up]) and watery_room(rooms[down])]
 
 
 def cut_channel(flows, height, movable=None):

@@ -15,7 +15,7 @@
 # tops (core, map, profile, ground, rooms). bake/ (the bake's code) and tools/ have no layer; tests/test_folder_split.py
 # holds which top may name which.
 
-# --- The layer directories (a layer may have several: features is src/runtime/features, src/runtime/hud and src/runtime/editor).
+# --- The layer directories (a layer may have several: features is src/runtime/features, src/runtime/hud and src/runtime/audio).
 src/shared/core/* core
 src/shared/map/* map
 src/shared/profile/* profile
@@ -37,6 +37,5 @@ src/runtime/world/* world
 src/runtime/features/* features
 src/runtime/hud/* features
 src/runtime/audio/* features
-src/runtime/editor/* features
 src/runtime/app/* app
 src/runtime/demo/* demo

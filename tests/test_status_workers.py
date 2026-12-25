@@ -276,6 +276,10 @@ class Workers(unittest.TestCase):
         self.board["events"].append(dict(kind="message_state", of="a", state="superseded", at=status_store.stamp()))
         self.assertFalse(workers.authorized(workers.read()["jobs"][0], self.board["events"]))
 
+    def test_a_ticket_with_a_track_field_is_assigned_not_ready(self):
+        row = {**self.board["records"][0], "track": "House kit"}
+        self.assertEqual(workers.readiness("FIX.1", {"FIX.1": row}, []), ("assigned", "Ticket belongs to track House kit"))
+
     def test_supervisor_does_not_duplicate_a_running_worker_or_restart_a_lost_one(self):
         workers.control(self.queue, self.board)
         workers.control({**self.queue, "ticket": "FIX.2", "revision": 1}, self.board)
