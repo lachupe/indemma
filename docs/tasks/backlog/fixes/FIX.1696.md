@@ -10,11 +10,11 @@ verification: {"scenario": "room_reading.py check runs to its end over the whole
 topic_plan: "self"
 fast_check: "test_room_reading.py"
 deep_check: "one whole check on main"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "f014e5ed7237 2026-12-25"
 landed_work: "4df96ab8612d"
 stage: "live"
 stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 room_reading.py check runs to its end over the whole store"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 ---
 
 # FIX.1696 — room_reading.py check stops with KeyError '?' in height_census: an exit direction '?' is unknown to it
