@@ -124,11 +124,15 @@ func land_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var hidden: int = 0
 	var shown: Array[String] = []
 	var kept_face: int = 0
+	var upside: int = 0
 	var groups: Dictionary = open_ways.merged(hidden_ways)
 	for group: Array in groups:
 		var state: Dictionary = InstanceSurround.gather_state(catalogue, overlay, group[0], group[1], Vector3i(0, 0, group[1]), "", group[0], {} as Dictionary[String, bool])
 		InstanceSurround.gather_some(state, -1)
 		var floors: Array = FrameLand.floors_of(state["holes"])
+		for record: Dictionary in floors:
+			for gap: Dictionary in record.get("doorways", []):
+				upside += int(float(gap["high"]) <= float(gap["low"]) or float(gap["to"]) <= float(gap["from"]))
 		var walls: Dictionary = walls_of(catalogue, group, floors)
 		var doorways: Array = open_ways.get(group, [])
 		for way: Dictionary in doorways:
@@ -155,6 +159,7 @@ func land_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	filled.sort()
 	print("filled: %s" % ", ".join(filled))
 	check(ways > 0 and filled.is_empty(), "no land stands in an open doorway: %d of %d, %s" % [filled.size(), ways, ", ".join(filled.slice(0, 12))])
+	check(upside == 0, "no gap is cut in the land with its top under its foot: %d" % upside)
 	check(kept_face > 0 and shown.is_empty(), "the land at a hidden way is as it was: %d of %d behind land, changed %s" % [kept_face, hidden, ", ".join(shown.slice(0, 12))])
 
 func overlapped(doorways: Array, way: Dictionary) -> bool:
