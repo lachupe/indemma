@@ -99,3 +99,7 @@ FIX_432__5532-eyes-0/90/180/270.png (inside).
 ## Note 2026-12-25
 
 In work since 2026-12-25 04:40: branch fix/432-cave-way-out-1225, a worker of the Bugfixing session (the way out seen from inside 5532).
+
+## Note 2026-12-25
+
+2026-12-25 (Bugfixing), main 2b2f4c53c2: from inside 5532 the east side shows a door-shaped opening in the rock, filled with the loose rocks, labelled 'Plains beside the Road' (storage/rented/results/fix-432-cave-way-out-1225-1225-043852-3993115/pics/r5532-unfound-eyes-e.png). From inside the exit is a plain door (secret only from 5533), so it always shows. No code change. Left: the stones read as a smooth slab rather than a heap; the user judges the look.
