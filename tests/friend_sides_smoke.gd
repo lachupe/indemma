@@ -109,10 +109,10 @@ func run() -> void:
 		{"id": 20, "name": "Gandalf", "type": "ally"}, {"id": 21, "name": "Kazadoe", "type": "enemy"},
 		{"id": 22, "name": "Wanderer", "type": "neutral"}])
 	friends.set_side("free")
-	var free_sees: Array = [FriendRules.Whose.OURS, FriendRules.Whose.ENEMYS, FriendRules.Whose.ENEMYS, FriendRules.Whose.NOBODYS,
+	var free_sees: Array[FriendRules.Whose] = [FriendRules.Whose.OURS, FriendRules.Whose.ENEMYS, FriendRules.Whose.ENEMYS, FriendRules.Whose.NOBODYS,
 		FriendRules.Whose.NOBODYS, FriendRules.Whose.OURS, FriendRules.Whose.ENEMYS, FriendRules.Whose.NOBODYS,
 		FriendRules.Whose.OURS, FriendRules.Whose.ENEMYS, FriendRules.Whose.NOBODYS]
-	var told: Array = []
+	var told: Array[FriendRules.Whose] = []
 	for id: int in [10, 11, 12, 13, 14, 15, 16, 17, 20, 21, 22]:
 		told.append(friends.whose(chars, null, id))
 	check(told == free_sees, "to a player of the Free: own guard, the other side's guard and mob, a neutral mob, one the database does not know, an elven and an orcish name, a pedlar, an ally, an enemy and a neutral player: %s" % [told])

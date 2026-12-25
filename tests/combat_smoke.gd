@@ -821,12 +821,12 @@ func state_checks() -> void:
 
 func bash_line_checks() -> void:
 	for dodged: bool in [false, true]:
-		var room: Dictionary = await fight_room(["a burly orc", "a tall man", "a lean elf"])
+		var room := await fight_room(["a burly orc", "a tall man", "a lean elf"])
 		var occupants: RoomOccupants = room["occupants"]
 		var feed: CombatFeed = room["feed"]
 		var what: String = "a bash that misses" if dodged else "a bash that lands"
 		check(not occupants.line.is_hit(12), "%s: the elf is not in front before it" % what)
-		var event: Dictionary = {"kind": "bash", "actor": "a tall man", "target": "a lean elf"}
+		var event := {"kind": "bash", "actor": "a tall man", "target": "a lean elf"}
 		if dodged:
 			event["phase"] = "dodged"
 		feed.receive("MMapper.Combat.Event", event)
@@ -2407,7 +2407,7 @@ func on_screen(camera: CombatCamera, rig: OrbitRig) -> Rect2:
 	return box
 
 func field_camera_checks() -> void:
-	var fight: Dictionary = await camera_fight()
+	var fight := await camera_fight()
 	var rig: OrbitRig = fight["rig"]
 	var camera: CombatCamera = fight["camera"]
 	var chars: RoomChars = fight["chars"]

@@ -272,7 +272,8 @@ func take_sides(occ: RoomOccupants, living: Dictionary[int, bool], blows: Array[
 		link(links, blow.x, blow.y)
 		link(links, blow.y, blow.x)
 	var seen: Dictionary[int, bool] = {}
-	var units: Array = links.keys()
+	var units: Array[int] = []
+	units.assign(links.keys())
 	units.sort()
 	for unit: int in units:
 		if not seen.has(unit):
@@ -282,17 +283,18 @@ func take_sides(occ: RoomOccupants, living: Dictionary[int, bool], blows: Array[
 	close_up(Camp.OURS)
 
 func link(links: Dictionary[int, Array], from: int, to: int) -> void:
-	var near: Array = links.get(from, [])
-	if not to in near:
-		near.append(to)
-	links[from] = near
+	if not links.has(from):
+		var near: Array[int] = []
+		links[from] = near
+	if not to in links[from]:
+		links[from].append(to)
 
 func strand(links: Dictionary[int, Array], start: int, seen: Dictionary[int, bool]) -> Array[int]:
 	var found: Array[int] = [start]
 	seen[start] = true
 	var at: int = 0
 	while at < found.size():
-		var near: Array = links[found[at]]
+		var near: Array[int] = links[found[at]]
 		at += 1
 		for other: int in near:
 			if not seen.has(other):
@@ -323,7 +325,7 @@ func settle(occ: RoomOccupants, group: Array[int], links: Dictionary[int, Array]
 			if fixed.has(unit):
 				continue
 			var mask: int = masks.get(unit, 0)
-			var near: Array = links[unit]
+			var near: Array[int] = links[unit]
 			for other: int in near:
 				if masks.has(other):
 					mask |= 1 << int(opposite(occ, unit, other, side_of(masks[other])))
@@ -342,7 +344,7 @@ func by_facts(occ: RoomOccupants, group: Array[int], links: Dictionary[int, Arra
 		if side == Camp.NONE:
 			continue
 		var flank: bool = false
-		var near: Array = links[unit]
+		var near: Array[int] = links[unit]
 		for other: int in near:
 			flank = flank or (other < unit and known(occ, other) == side)
 		found[unit] = Camp.THIRD if flank else side

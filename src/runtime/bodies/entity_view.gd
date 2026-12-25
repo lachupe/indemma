@@ -578,7 +578,6 @@ func stride() -> float:
 	return fposmod(animator.current_animation_position, length) / length if length > 0.0 else -1.0
 
 var gait_scale: float = 1.0
-## How tall this figure was drawn, in room units, which scales its gaits and its props.
 const BODY_WIDTH: float = 0.6
 const TALL_HEIGHT: float = 2.0
 const TALL_WIDTH: float = 0.5

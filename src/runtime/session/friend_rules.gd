@@ -212,7 +212,7 @@ func verdict_of(chars: RoomChars, group: GroupState, id: int, opponent: int = -2
 enum Whose { NOBODYS, OURS, ENEMYS }
 
 func whose(chars: RoomChars, group: GroupState, id: int) -> Whose:
-	var about: Dictionary = figure(chars, group, id)
+	var about := figure(chars, group, id)
 	if about.is_empty():
 		return Whose.NOBODYS
 	about["engaged"] = false

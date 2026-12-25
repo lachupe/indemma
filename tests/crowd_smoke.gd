@@ -924,8 +924,8 @@ func two_lines(fight: Battle, hit: Array[int], player: bool = true) -> void:
 	check(ours_ahead < theirs_ahead, "%s: each side keeps its half: ours up to %.2f, theirs from %.2f" % [fight.where, ours_ahead, theirs_ahead])
 	for index: int in range(2):
 		var towards: float = 1.0 if index == 0 else -1.0
-		var first: Array = sides[index].filter(func(id: int) -> bool: return id in hit)
-		var behind: Array = sides[index].filter(func(id: int) -> bool: return not id in hit)
+		var first := sides[index].filter(func(id: int) -> bool: return id in hit)
+		var behind := sides[index].filter(func(id: int) -> bool: return not id in hit)
 		if first.is_empty() or behind.is_empty():
 			continue
 		var last_first: float = first.map(func(id: int) -> float: return fight.ahead(id) * towards).min()
@@ -1132,10 +1132,10 @@ func rows_and_gaps(place: Place, from_eyes: bool) -> void:
 		var middles: Array[float] = []
 		for index: int in range(2):
 			var towards: float = 1.0 if index == 0 else -1.0
-			var first: Array = sides[index].filter(fight.occupants.line.stands_first)
-			var behind: Array = sides[index].filter(func(id: int) -> bool: return not fight.occupants.line.stands_first(id))
+			var first := sides[index].filter(fight.occupants.line.stands_first)
+			var behind := sides[index].filter(func(id: int) -> bool: return not fight.occupants.line.stands_first(id))
 			var front: float = first.map(func(id: int) -> float: return fight.ahead(id) * towards).min()
-			var rows: Array = behind.map(func(id: int) -> float: return fight.ahead(id) * towards)
+			var rows := behind.map(func(id: int) -> float: return fight.ahead(id) * towards)
 			rows.sort()
 			rows.reverse()
 			var between: float = 0.0
@@ -1143,7 +1143,7 @@ func rows_and_gaps(place: Place, from_eyes: bool) -> void:
 				between = maxf(between, rows[at - 1] - rows[at])
 			var gap: float = front - rows[0]
 			check(gap > 0.8 and gap > between * 1.2, "%s: the front stands clear of the back line: %.2f, %.2f between its rows; %s" % [fight.where, gap, between, fight.told()])
-			var asides: Array = sides[index].map(fight.aside)
+			var asides := sides[index].map(fight.aside)
 			middles.append((asides.min() + asides.max()) * 0.5 - fight.aside(YOU))
 		var file: float = RoomOccupantsFight.file_of(fight.occupants)
 		check(absf(middles[0] - middles[1]) <= file and (player or (absf(middles[0]) <= file and absf(middles[1]) <= file)),
@@ -1226,7 +1226,7 @@ func knots_apart(fight: Battle, groups: Array[Array]) -> void:
 	for group: Array in groups:
 		var span := Vector2(INF, -INF)
 		for from: int in [OURS_FROM, THEIRS_FROM]:
-			var asides: Array = group.filter(func(id: int) -> bool: return id >= from and id < from + 100).map(fight.aside)
+			var asides := group.filter(func(id: int) -> bool: return id >= from and id < from + 100).map(fight.aside)
 			asides.sort()
 			for index: int in range(asides.size()):
 				span = Vector2(minf(span.x, asides[index]), maxf(span.y, asides[index]))
@@ -1290,7 +1290,7 @@ func background() -> Array[Dictionary]:
 	return soldiers(OURS_FROM, 3, 200) + soldiers(THEIRS_FROM, 3, 100)
 
 static func person(id: int, name: String, foe: Variant) -> Dictionary:
-	var one: Dictionary = {"id": id, "name": name, "type": "npc", "position": "standing"}
+	var one := {"id": id, "name": name, "type": "npc", "position": "standing"}
 	if foe != null:
 		one["fighting"] = foe
 	return one
@@ -1302,8 +1302,8 @@ func sided_fight(place: Place, from_eyes: bool, extras: Array, what: String) -> 
 
 func charmed_beside_its_owner(place: Place, from_eyes: bool) -> void:
 	for troll_first: bool in [true, false]:
-		var troll: Dictionary = person(250, "a cave troll", 251)
-		var orc: Dictionary = person(251, "an orc", 250)
+		var troll := person(250, "a cave troll", 251)
+		var orc := person(251, "an orc", 250)
 		var fight: Battle = await sided_fight(place, from_eyes, [troll, orc] if troll_first else [orc, troll],
 			"an ungrouped ally's troll against an orc, %s listed first" % ("the troll" if troll_first else "the orc"))
 		fight.occupants.line.struck(fight.occupants, 251, YOU)
@@ -1314,8 +1314,8 @@ func charmed_beside_its_owner(place: Place, from_eyes: bool) -> void:
 		fight.wait(0)
 		check(line.camps == kept, "%s: asked again, the same sides" % fight.where)
 		await close(fight.occupants)
-		var mob: Dictionary = person(150, "a charmed warg", 151)
-		var ally: Dictionary = person(151, "a ranger", 150)
+		var mob := person(150, "a charmed warg", 151)
+		var ally := person(151, "a ranger", 150)
 		fight = await sided_fight(place, from_eyes, [ally, mob] if troll_first else [mob, ally],
 			"an enemy's charmed mob against an ungrouped ally, %s listed first" % ("the ally" if troll_first else "the mob"))
 		fight.occupants.line.struck(fight.occupants, YOU, 150)
@@ -1326,8 +1326,8 @@ func charmed_beside_its_owner(place: Place, from_eyes: bool) -> void:
 
 func strangers_and_the_company(place: Place, from_eyes: bool) -> void:
 	for wolf_first: bool in [true, false]:
-		var wolf: Dictionary = person(300, "a grey wolf", 301)
-		var bear: Dictionary = person(301, "a brown bear", 300)
+		var wolf := person(300, "a grey wolf", 301)
+		var bear := person(301, "a brown bear", 300)
 		var fight: Battle = await sided_fight(place, from_eyes, [wolf, bear] if wolf_first else [bear, wolf],
 			"a wolf and a bear, %s listed first" % ("the wolf" if wolf_first else "the bear"))
 		var line: RoomOccupantsLine = fight.occupants.line
@@ -1343,8 +1343,8 @@ func strangers_and_the_company(place: Place, from_eyes: bool) -> void:
 
 func two_of_one_side(place: Place, from_eyes: bool) -> void:
 	for first_listed: bool in [true, false]:
-		var one: Dictionary = person(260, "an orc", 261)
-		var other: Dictionary = person(261, "an orc", 260)
+		var one := person(260, "an orc", 261)
+		var other := person(261, "an orc", 260)
 		var fight: Battle = await sided_fight(place, from_eyes, [one, other] if first_listed else [other, one], "two orcs fight each other, the player looks on")
 		var line: RoomOccupantsLine = fight.occupants.line
 		check(line.camp_of(260) == RoomOccupantsLine.Camp.THEIRS and line.camp_of(261) == RoomOccupantsLine.Camp.THIRD,

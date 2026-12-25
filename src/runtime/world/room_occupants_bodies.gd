@@ -141,7 +141,6 @@ static func give_bodies(occ: RoomOccupants) -> void:
 		keep_looks(view, appearance)
 		occ.zones.saw(mob, str(appearance.get("model", "")))
 		RoomOccupants.arm(view, mob, usual_gear(occ, mob))
-		# One that came in before its body walks in now (RoomOccupants.arrive()).
 		occ.body_came(view)
 		occ.bodies_new = true
 
@@ -221,7 +220,6 @@ static func refresh_spiders(occ: RoomOccupants) -> void:
 		if not SpiderComfort.is_spider(occ.database, mob):
 			continue
 		var appearance: Dictionary = dressed(occ, mob)
-		# The plate keeps its words, a notable's title too (give_bodies()).
 		occ.views[id].rebody(appearance, occ.views[id].plate.label.text)
 		occ.catalogue.dress(occ.views[id], appearance)
 		keep_looks(occ.views[id], appearance)
