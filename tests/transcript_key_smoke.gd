@@ -126,12 +126,12 @@ func run() -> void:
 	var kept: String = ConfigTree.folder(modes)
 	DirAccess.make_dir_recursive_absolute(kept)
 	var rules := FileAccess.open(kept.path_join("core.txt"), FileAccess.WRITE)
-	rules.store_string("#bind F3=#mode world\n#bind F4=#mode log\n#alias peace=#mode world;look\n#bind F5=#mode transcript\n")
+	rules.store_string("#bind F3=#mode world\n#bind F4=#mode log\n#alias peace=#mode world;look\n#bind F5=#mode transcript\n#list view=world, log, transcript\n  #list view = world, log\n#list stance=view, world\n")
 	rules.close()
 	said = RulesMigration.migrate_modes(modes)
 	after = FileAccess.get_file_as_string(kept.path_join("core.txt"))
-	check(after == "#bind F3=#mode log\n#bind F4=#mode transcript\n#alias peace=#mode log;look\n#bind F5=#mode transcript\n",
-		"#mode world becomes #mode log, the old #mode log the transcript: %s" % after)
+	check(after == "#bind F3=#mode log\n#bind F4=#mode transcript\n#alias peace=#mode log;look\n#bind F5=#mode transcript\n#list stance=view, world\n",
+		"#mode world becomes #mode log, the old #mode log the transcript, and an own list of the views goes, so the shipped two stand: %s" % after)
 	check(said.size() == 1 and FileAccess.file_exists(kept.path_join("core.txt.bak")), "the file before is kept and the change said: %s" % [said])
 	check(RulesMigration.migrate_modes(modes).is_empty() and FileAccess.get_file_as_string(kept.path_join("core.txt")) == after,
 		"the modes pass runs once, so a new #mode log stays")

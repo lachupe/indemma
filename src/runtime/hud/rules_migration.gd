@@ -191,13 +191,19 @@ static func flat_passes(root: String) -> PackedStringArray:
 	return said
 
 static func migrate_modes(root: String) -> PackedStringArray:
-	return config_pass(root, MARK_MODES, mode_lines, "#mode log rewritten to #mode transcript, #mode world to #mode log")
+	return config_pass(root, MARK_MODES, mode_lines, "#mode log rewritten to #mode transcript, #mode world to #mode log, an own #list view dropped")
 
 static func mode_lines(lines: PackedStringArray) -> PackedStringArray:
 	var out: PackedStringArray = []
 	for line: String in lines:
+		if view_list_line(line):
+			continue
 		out.append(replace_word(replace_word(line, "#mode log", "#mode transcript"), "#mode world", "#mode log"))
 	return out
+
+static func view_list_line(line: String) -> bool:
+	var text: String = line.strip_edges()
+	return text.begins_with("#list ") and text.trim_prefix("#list ").get_slice("=", 0).strip_edges().to_lower() == "view"
 
 static func migrate_prompt_keys(root: String) -> PackedStringArray:
 	return config_pass(root, MARK_PROMPT, prompt_lines, "#tellto and #reply rewritten to #prompt -pick=tellers")

@@ -81,7 +81,7 @@ func fill_both() -> void:
 	var alphas: Array = Array(ALPHAS)
 	var percents: Array = alphas.map(func(alpha: float) -> String: return "%d%%" % roundi(alpha * 100.0))
 	choice("log_ground", "Background, Log", alphas, percents, console.log_alpha)
-	choice("reader_alpha", "Background, large transcript", alphas, percents, console.reader_alpha)
+	choice("reader_alpha", "Background, transcript", alphas, percents, console.reader_alpha)
 	var lengths: Array = Array(ConsolePanel.SCROLLBACKS)
 	choice("scrollback", "Scrollback", lengths, lengths.map(func(lines: int) -> String: return "%d lines" % lines),
 		console.scrollback_lines)
