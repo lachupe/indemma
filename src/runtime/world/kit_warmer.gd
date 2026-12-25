@@ -49,6 +49,7 @@ func follow(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		_prioritize({}, true)
 	_catalogue = catalogue
 	_overlay = overlay
+	HouseKitCrown.warm_gems(_catalogue.gem_drafts, Time.get_ticks_usec())
 	_route.clear()
 	_room_at = 0
 	_file_at = 0
@@ -89,7 +90,7 @@ func waiting(nearby: bool, predict: bool) -> bool:
 func want_piece(piece: String) -> void:
 	if piece.is_empty() or NatureMeshes.cached(piece):
 		return
-	want(NatureKit.path_of(piece))
+	want(NatureMeshes.model_path(piece))
 
 func want(path: String, of_room: bool = false) -> void:
 	if path.is_empty():
@@ -173,6 +174,8 @@ func poll(until: int = -1, background_limit: int = IN_FLIGHT_MOST, route: Array[
 		if KitLoad.ask(path):
 			requested += 1
 			hot_reads += int(hot)
+	if _catalogue != null:
+		HouseKitCrown.warm_gems(_catalogue.gem_drafts, Time.get_ticks_usec() + SHELL_STEP_USEC)
 	poll_usec += Time.get_ticks_usec() - poll_at
 
 func scan(spaces: Array[StringName], ids: Array[String], until: int) -> void:
@@ -240,7 +243,7 @@ func room_files(id: String) -> PackedStringArray:
 	for piece: String in pieces:
 		if not NatureKit.has(piece):
 			continue
-		var path: String = NatureKit.path_of(piece)
+		var path: String = NatureMeshes.model_path(piece)
 		if not path.is_empty():
 			paths.append(path)
 	scan_usec += Time.get_ticks_usec() - started

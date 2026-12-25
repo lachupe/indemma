@@ -93,6 +93,7 @@ var mouth: float = 0.0
 var in_instance: bool = false
 const INSTANCE_HAZE: float = 0.0025
 var looking_out: bool = false
+var over_country: bool = false
 var outside_seen: bool = true
 var _outside_share: float = 1.0
 const LOOKOUT_FOG_BEGIN: float = 30.0
@@ -144,6 +145,17 @@ var _outside_open: float = 1.0
 
 func _init() -> void:
 	HeldNodes.own(self)
+
+func _enter_tree() -> void:
+	RenderingServer.frame_pre_draw.connect(_fit_glow)
+
+func _exit_tree() -> void:
+	RenderingServer.frame_pre_draw.disconnect(_fit_glow)
+
+func _fit_glow() -> void:
+	var viewport: Viewport = get_viewport()
+	var drawn := Vector2i(viewport.get_texture().get_size() * viewport.scaling_3d_scale)
+	GraphicsSettings.fit_glow(environment, drawn)
 
 func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("linear_output", 0.0 if RenderPath.srgb_output() else 1.0)
@@ -352,18 +364,23 @@ func enter(catalogue: MapCatalogue, overlay: MapOverlay, id: String, jump: bool 
 		keep_outside_light()
 	mouth = mouth_share(catalogue, id) if wanted == BakedRooms.UNDERGROUND else 0.0
 	looking_out = in_instance and overlay != null and overlay.resolve(catalogue, id).get("looks_out", null) is Dictionary
+	over_country = in_instance and not MallornFrames.row_of(catalogue.layout.frame_of(id)).is_empty()
 	outside_seen = sees_outside(wanted, mouth, looking_out, catalogue, id)
 	over_void = in_instance and (StoreyRead.below_shown(catalogue.layout, catalogue.layout.frame_of(id))
 		or not ChimneyLevels.on_storey(catalogue, catalogue.layout.frame_of(id), catalogue.layout.storey_of(id)).is_empty())
 	void_floor = catalogue.layout.ground.stand_height(id) if over_void else 0.0
 	gloom = gloom_of(catalogue, overlay, id) if wanted == BakedRooms.OPEN else 0.0
+	outside_gloom = gloom if wanted == BakedRooms.OPEN else gloom_beyond(wanted, catalogue, overlay, id)
 	if jump:
 		snap(wanted)
 		return
 	sky = wanted
 
+func light_outside() -> Dictionary:
+	return DarkWood.under_trees(outdoor(), outside_gloom, first_person)
+
 func keep_outside_light() -> void:
-	_outside_sun = lerpf(_outside_sun, float(outdoor()["sun"]), _outside_share)
+	_outside_sun = lerpf(_outside_sun, float(light_outside()["sun"]), _outside_share)
 	_outside_open = lerpf(_outside_open, 1.0, _outside_share)
 
 static func mouth_share(catalogue: MapCatalogue, id: String) -> float:
@@ -469,7 +486,7 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 			roof["ambient"] = float(roof["ambient"]) * lerpf(0.8, 1.0, outside)
 			roof["sun_color"] = open_now["sun_color"]
 			roof["tint"] = open_now["tint"]
-			if in_instance and outside_seen:
+			if outside_seen:
 				for key: String in ["background", "zenith", "horizon"]:
 					roof[key] = open_now[key]
 				roof["fog_color"] = open_now["horizon"]
@@ -479,12 +496,23 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 	return SKIES[BakedRooms.UNDERGROUND]
 
 var gloom: float = 0.0
+var outside_gloom: float = 0.0
 var first_person: bool = false
 
 static func gloom_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> float:
 	if BakedRooms.look_sky(catalogue, id) != BakedRooms.OPEN:
 		return 0.0
 	return clampf(maxf(float(overlay.resolve(catalogue, id).get("gloom", 0.0)), Canopy.gloom_of(BakedRooms.canopy(catalogue, id), catalogue.field(id, "light", "") == "DARK")), 0.0, 1.0)
+
+static func gloom_beyond(wanted: String, catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> float:
+	if wanted != BakedRooms.ROOFED or catalogue == null or overlay == null or not catalogue.room_table.has(id):
+		return 0.0
+	var beyond: float = 0.0
+	for direction: String in _WAYS:
+		for other: String in catalogue.room_table.leads(id, direction):
+			if other != id and catalogue.room_table.has(other) and BakedRooms.look_sky(catalogue, other) == BakedRooms.OPEN:
+				beyond = maxf(beyond, gloom_of(catalogue, overlay, other))
+	return beyond
 
 static func through_mouth(open_now: Dictionary, share: float) -> Dictionary:
 	var rock: Dictionary = SKIES[BakedRooms.UNDERGROUND]
@@ -562,6 +590,7 @@ var _applied_state := PackedFloat64Array()
 var _applied_sky: String = ""
 var _applied_instance: bool = false
 var _applied_looking_out: bool = false
+var _applied_over_country: bool = false
 var _applied_over_void: bool = false
 var _applied_burst: float = 0.0
 var _lamps_bearer := Vector3(INF, INF, INF)
@@ -609,7 +638,7 @@ func _state() -> PackedFloat64Array:
 	return out
 
 func _moved() -> bool:
-	if sky != _applied_sky or in_instance != _applied_instance or looking_out != _applied_looking_out or over_void != _applied_over_void:
+	if sky != _applied_sky or in_instance != _applied_instance or looking_out != _applied_looking_out or over_country != _applied_over_country or over_void != _applied_over_void:
 		return true
 	var now: PackedFloat64Array = _state()
 	if now.size() != _applied_state.size():
@@ -627,6 +656,7 @@ func _remember_applied() -> void:
 	_applied_sky = sky
 	_applied_instance = in_instance
 	_applied_looking_out = looking_out
+	_applied_over_country = over_country
 	_applied_over_void = over_void
 
 func keep_steady() -> void:
@@ -648,7 +678,7 @@ func process_frame_work(delta: float) -> void:
 	warm_step(delta)
 
 const WARM_AT := Vector3(0.0, -3000.0, 0.0)
-const WARM_FIRST: Array[String] = ["terrain_land.gdshader", "terrain_water.gdshader", "terrain_bottom.gdshader",
+const WARM_FIRST: Array[String] = ["terrain_floor.gdshader", "terrain_floor_cut.gdshader",
 	"palette.gdshader", "palette_fade.gdshader", "palette_both.gdshader", "palette_canopy.gdshader", "water_surface.gdshader", "water_surface_ssr.gdshader",
 	"water_reach.gdshader", "water_reach_ssr.gdshader"]
 static var _warmed: bool = false
@@ -995,11 +1025,10 @@ func apply_lamps(weight: float) -> void:
 		if lamp == null or not lamp.is_inside_tree():
 			continue
 		var wanted: float = float(lamp.get_meta("energy", 0.0)) * (1.0 if bool(lamp.get_meta("whole_place", false)) else lamp_share(lamp.global_position))
-		if bool(lamp.get_meta("prop_lamp", false)):
-			if not prop_lights_on:
-				wanted = 0.0
-			elif bool(lamp.get_meta("night_only", false)):
-				wanted *= night
+		if bool(lamp.get_meta("prop_lamp", false)) and not prop_lights_on:
+			wanted = 0.0
+		elif bool(lamp.get_meta("night_only", false)):
+			wanted *= night
 		if bool(lamp.get_meta("daylight", false)):
 			wanted *= _daylight * outside
 			lamp.light_color = _daylight_color
@@ -1075,6 +1104,7 @@ func apply() -> void:
 	var open_gain: float = lerpf(1.0, ENHANCED_SUN_CLEAR, clear_day) if atmosphere_enhanced else 1.0
 	outside *= lerpf(1.0, open_gain, _outside_open)
 	rock *= lerpf(open_gain, 1.0, _under)
+	split = split or absf(outside - rock) > 0.02
 	sun.light_energy = ((outside if split else rock) + FLASH_SUN * burst) * RenderPath.sun_gain()
 	sun.light_color = (shown.get("sun_color", SKIES[BakedRooms.OPEN]["sun_color"]) as Color).lerp(SkyModel.FLASH_COLOR, clampf(burst, 0.0, 1.0))
 	var apart: bool = split or _warm_view != null
@@ -1159,7 +1189,7 @@ func apply_outside(shining: float, open_gain: float) -> void:
 	var extra_fill: float = 0.0
 	var open_now: Dictionary = {}
 	if in_instance:
-		open_now = outdoor()
+		open_now = light_outside()
 		extra_sun = maxf(float(open_now["sun"]) * open_gain - shining, 0.0) * RenderPath.sun_gain()
 		extra_fill = (float(open_now["ambient"]) - float(shown["ambient"])) * OUTSIDE_FILL
 		extra_sun *= _outside_share
@@ -1194,6 +1224,10 @@ func apply_fog() -> void:
 		environment.fog_density = clampf(mist * lerpf(0.75, 0.97, dense), 0.0, 1.0)
 		return
 	var density: float = float(shown["fog"])
+	if over_country and sky == BakedRooms.OPEN:
+		environment.fog_density = 0.0
+		environment.fog_sky_affect = 0.0
+		return
 	if in_instance:
 		environment.fog_mode = Environment.FOG_MODE_DEPTH
 		var deep: bool = over_void and sky == BakedRooms.UNDERGROUND and not looking_out

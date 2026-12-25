@@ -74,7 +74,7 @@ def cave_of(folk, doc=None):
 #
 # The chain, first word wins (the Coordinator's call, 2026-12-03; the room's own words before its place's): the hand's `culture` for the
 # room (layout_hand.json, a room's or its materials') > the room's own reading (readings_materials.json, readings.json) > its place's
-# site as the hand set it (instances_hand.json, over its space's rooms as found.json and layout_hand.json list them, stage 2) > as the site reading set it
+# site as the hand set it (instances_hand.json, over its space's rooms as found.json and layout_hand.json list them, stage 2) > the room's own words (place_culture.json, a row whose `how.culture` is "desc"; not where the site reading names a people sized as that one) > as the site reading set it
 # (readings_instances.json: a row taken as bake/planes/sites.py takes it, its culture over the rooms of its BUILT sites; the smallest place first
 # where places nest) > place_culture's spread (place_culture.json) > the room's area's people, else its region's (regions.json) > "".
 # The site rule's level (bake/planes/sites.py's rule pass, which gathers its spaces from the edge table) is gone (Fable: "people must not depend on
@@ -143,6 +143,17 @@ def size_as(people, doc=None):
     doc = doc or table()
     row = doc["folks"].get(people) or {}
     return people if "k" in row else str(row.get("size_as") or doc["default"])
+
+
+def _own_words(entry, site=""):
+    """A place_culture entry's culture where the room's own words named it (how.culture "desc"), else ""; also "" where the site reading names a
+    people sized as that very one (Beorning houses under "mannish"): the site's word is the closer one."""
+    if not isinstance(entry, dict) or not isinstance(entry.get("materials"), dict):
+        return ""
+    how = entry["materials"].get("how")
+    said = _culture(entry) if isinstance(how, dict) and how.get("culture") == "desc" else ""
+    near = people_word(site.strip().lower()) if said and site else ""
+    return "" if near and near != people_word(said) and size_as(near) == people_word(said) else said
 
 
 def _culture(entry):
@@ -243,6 +254,20 @@ def unseated(docs, keys, space_rooms=None):
     return out
 
 
+def _legend_fronts(docs):
+    spaces = (docs.get(INPUTS[0]) or {}).get("spaces") or {}
+    out = {}
+    for rec in spaces.values():
+        if not isinstance(rec, dict) or rec.get("family") != "legend":
+            continue
+        front = str(rec.get("front") or "").split(" ")[0]
+        if not front:
+            continue
+        for key in rec.get("rooms") or ():
+            out[str(key)] = front
+    return out
+
+
 def build_people(mm, docs=None, space_rooms=None, keys=None):
     """{"people": {overlay key: people}, "ids": {MMapper id: people}, "by": {overlay key: the chain's level that named it}, "census":
     {source: rooms}, "unseated": [why]} of every room of `mm` some source names a people for (the chain, decide()). `mm`: the map, or
@@ -274,20 +299,39 @@ def build_people(mm, docs=None, space_rooms=None, keys=None):
     hand_rooms = rooms_of(INPUTS[0])
     area_region = regions_mod.region_of_areas(regions_doc)
     areas, regs = regions_doc.get("areas") or {}, regions_doc.get("regions") or {}
-    out, ids, census, by = {}, {}, {}, {}
+    out, ids, census, by, silent, key_region = {}, {}, {}, {}, [], {}
     for i, room in mm.items():
         key = keys.get(i)
         area = str(room.get("area") or "")
         region = area_region.get(area, "")
+        key_region[key] = region
         said = [("hand", _culture(hand_rooms.get(key))),
                 ("room reading", _culture(rooms_of("data/overlays/readings_materials.json").get(key))
                  or _culture(rooms_of(INPUTS[2]).get(key))),
                 ("site hand", site_hand.get(key, "")),
+                ("room words", _own_words(rooms_of("data/overlays/place_culture.json").get(key), site_read.get(key, ""))),
                 ("site", site_read.get(key, "")),
                 ("spread", _culture(rooms_of("data/overlays/place_culture.json").get(key))),
                 ("area", _culture(areas.get(area))),
                 ("region", _culture(regs.get(region)))]
         people, source = decide(said, region, home=home_named(room.get("name")) or site_home.get(key, False))
+        if people:
+            out[key] = people
+            ids[str(i)] = people
+            by[key] = source
+            census[source] = census.get(source, 0) + 1
+        elif not source:
+            silent.append((i, key, room, region))
+    legend_fronts = _legend_fronts(docs)
+    for i, key, room, region in silent:
+        front = legend_fronts.get(key, "")
+        front_people = out.get(front, "") if front else ""
+        if not front_people:
+            continue
+        people, source = decide(
+            [("legend front", front_people)], region or key_region.get(front, ""),
+            home=home_named(room.get("name")) or site_home.get(key, False),
+        )
         if people:
             out[key] = people
             ids[str(i)] = people

@@ -498,6 +498,8 @@ class Doors:
         stated = stated_leaf(step, face, side, entry)
         named = door_named(called, names, bool(stated))
         look = boundary.door_look(step, face, side, named)
+        if look in p.INLAID_LOOKS and other and boundary.stated_room(step, "door_looks", face, side, other) == other:
+            face, side, other = other, (side + 2) % 4, face
         flags = list(entry.get("flags_both", entry.get("door_flags", ())))
         family = boundary.door_family(named)
         hidden = "HIDDEN" in flags
@@ -719,6 +721,7 @@ class Doors:
         return {}
 
     def lay_looks(self, edge):
+        from bake.edges import door_look
         if edge["dir_a"] not in SIDES:
             return
         for rid, direction, leads, closure in ((edge["a"], edge["dir_a"], edge["exit_a"], edge["closure_a"]),
@@ -732,6 +735,7 @@ class Doors:
                 edge["arch"] = self.arch_way(edge, rid, side, closure)
         if not edge["arch"]:
             edge["arch"] = self.elven_open(edge)
+        door_look.with_form(edge["arch"], [self.step.catalogue.field(rid, "description", "") for rid in (edge["a"], edge["b"]) if rid])
 
     def vertical(self, edge):
         from bake.edges import door_look

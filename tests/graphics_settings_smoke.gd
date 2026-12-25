@@ -145,9 +145,9 @@ func check_presets() -> void:
 	check(GraphicsSettings.PRESETS.values().all(func(each: Dictionary) -> bool: return float(each["scale"]) in RendererChoice.SCALE_CHOICES),
 		"every preset's render scale is a row of the picker (FIX.591)")
 	check(GraphicsSettings.PRESETS["laptop"] == {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light",
-		"tree_shadows": "off", "land": "low", "land_mesh": "2", "fine": false, "water": "plain",
+		"tree_shadows": "off", "land": "on", "land_mesh": "2", "fine": false, "water": "plain",
 		"atmosphere": "classic", "cascades": 2, "anti_aliasing": "auto", "model_textures": "low", "dynamic_scale": true, "cache_max": 4096},
-		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, land mesh 2x2, no fine ground, plain water, classic atmosphere, 2 cascades, low model textures, dynamic scale on, a 4 GB room cache (ADR 0404's floor)")
+		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land on, land mesh 2x2, no fine ground, plain water, classic atmosphere, 2 cascades, low model textures, dynamic scale on, a 4 GB room cache (ADR 0404's floor)")
 	check(GraphicsSettings.store_preset("laptop", PATH), "laptop preset stored for dynamic scale check")
 	check(GraphicsSettings.dynamic_scale_in(PATH) and GraphicsSettings.land_mesh_in(PATH) == "2" and GraphicsSettings.model_textures_in(PATH) == "low",
 		"Laptop preset enables dynamic_scale, 2x2 land mesh and low model textures")
@@ -158,13 +158,13 @@ func check_presets() -> void:
 		and GraphicsSettings.model_textures_in(PATH) == GraphicsSettings.TEXTURES_DEFAULT,
 		"switching from Laptop to Balanced resets dynamic_scale, land_mesh and model_textures to defaults")
 	check(GraphicsSettings.PRESETS["balanced"] == {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full",
-		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "atmosphere": "enhanced",
+		"tree_shadows": "near", "land": "on", "fine": true, "water": "low", "atmosphere": "enhanced",
 		"cascades": 2, "anti_aliasing": "auto", "cache_max": 0},
-		"Balanced: 75 %, 60 fps, shadows, props normal, the full level, tree shadows near, land medium, fine ground, water low, enhanced atmosphere, 2 cascades")
+		"Balanced: 75 %, 60 fps, shadows, props normal, the full level, tree shadows near, land on, fine ground, water low, enhanced atmosphere, 2 cascades")
 	check(GraphicsSettings.PRESETS["full"] == {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full",
-		"tree_shadows": "all", "land": "high", "fine": true, "water": "high", "atmosphere": "enhanced",
+		"tree_shadows": "all", "land": "on", "fine": true, "water": "high", "atmosphere": "enhanced",
 		"cascades": 4, "anti_aliasing": "auto", "cache_max": 0},
-		"Full: 100 %, no cap, shadows, props far, trees 2k, every tree's shadow, land high, fine ground, water high, enhanced atmosphere, 4 cascades")
+		"Full: 100 %, no cap, shadows, props far, trees 2k, every tree's shadow, land on, fine ground, water high, enhanced atmosphere, 4 cascades")
 	for name: String in GraphicsSettings.PRESETS:
 		check(GraphicsSettings.store_preset(name, PATH), "%s is written" % name)
 		var rows: Dictionary = GraphicsSettings.preset_rows(PATH)
@@ -263,7 +263,7 @@ func check_readers() -> void:
 			and NatureKit.is_kit_tree(str(NatureKit.trial_trees("1", 0, own)[0])),
 			"trees %s: a wood outside the hand woods draws the kit's trees (the trial's `default`)" % word)
 	var light_models: Dictionary = PropNames.model_set()["light_of"]
-	for full: String in ["trees_1119_broad_oak", "m1121_thicket_dense", "m1121_boulder"]:
+	for full: String in ["trees_1119_ancient_giant", "m1121_thicket_dense", "m1121_boulder"]:
 		if not NatureKit.has(str(light_models[full])):
 			continue
 		ProjectSettings.set_setting(trees, "full")
@@ -752,12 +752,14 @@ func check_menu() -> void:
 	for row: Dictionary in PerformanceSwitches.SWITCHES:
 		check(PerformanceSwitches.default_of(str(row["key"])), "performance switch %s is enabled by default" % row["key"])
 	check(GraphicsSettings.land_detail_in(PATH + ".none") == GraphicsSettings.LAND_DETAIL_DEFAULT
-		and GraphicsSettings.LAND_DETAIL_DEFAULT == "medium", "land detail is Medium where nothing was chosen")
+		and GraphicsSettings.LAND_DETAIL_DEFAULT == "on", "land detail is On where nothing was chosen")
+	for word: String in ["low", "medium", "high"]:
+		check(GraphicsSettings.land_word(word) == "on", "a stored land detail %s is read as On" % word)
 	check(dialog.selected("land") == GraphicsSettings.land_detail_in(PATH), "the land detail row shows what is stored")
 	dialog.picked("land", (dialog.values["land"] as Array).find("off"))
 	check(GraphicsSettings.land_detail_in(PATH) == "off", "land detail Off is stored")
-	dialog.picked("land", (dialog.values["land"] as Array).find("high"))
-	check(GraphicsSettings.land_detail_in(PATH) == "high", "land detail High is stored")
+	dialog.picked("land", (dialog.values["land"] as Array).find("on"))
+	check(GraphicsSettings.land_detail_in(PATH) == "on", "land detail On is stored")
 	check(GraphicsSettings.land_mesh_in(PATH + ".none") == "adaptive" and GraphicsSettings.LAND_MESH_DEFAULT == "adaptive",
 		"land mesh is Adaptive where nothing was chosen")
 	dialog.picked("land_mesh", (dialog.values["land_mesh"] as Array).find("2"))

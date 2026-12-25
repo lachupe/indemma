@@ -22,8 +22,8 @@ const TEXTURES_KEY: String = "model_textures"
 const CULTURE_FLOORS_KEY: String = "culture_floors"
 const LAND_FEATURES_KEY: String = "land_features"
 const LAND_DETAIL_KEY: String = "land_detail"
-const LAND_DETAIL_CHOICES: Array[String] = ["off", "low", "medium", "high"]
-const LAND_DETAIL_DEFAULT: String = "medium"
+const LAND_DETAIL_CHOICES: Array[String] = ["off", "on"]
+const LAND_DETAIL_DEFAULT: String = "on"
 const LAND_MESH_KEY: String = "land_mesh"
 const LAND_MESH_CHOICES: Array[String] = ["4", "adaptive", "2", "1"]
 const LAND_MESH_DEFAULT: String = "adaptive"
@@ -64,6 +64,7 @@ const ENHANCED_GLOW_STRENGTH: float = 0.85
 const ENHANCED_GLOW_BLOOM: float = 0.05
 const ENHANCED_GLOW_THRESHOLD: float = 1.15
 const ENHANCED_GLOW_SCALE: float = 2.0
+const ENHANCED_GLOW_LEVELS: Dictionary[int, float] = {1: 0.2, 2: 0.65, 3: 0.55, 4: 0.25, 5: 0.08}
 const GLOW_LEVELS: int = 7
 const GLOW_LEVEL_SEEN: float = 0.01
 const GLOW_MIPS_PAST_LEVEL: int = 3
@@ -89,6 +90,7 @@ const CHARACTER_TEXTURES_DEFAULT: String = "medium"
 
 const WARM_CHOICES: Array[String] = ["on", "off"]
 const PROP_CHOICES: Array[String] = GraphicsWords.DETAILS
+const LOD_PIXELS: Dictionary[String, float] = {"near": 6.0, "normal": 1.0, "far": 1.0}
 const TREE_CHOICES: Array[String] = GraphicsWords.KIT_CHOICES
 const TREE_SHADOW_CHOICES: Array[String] = ["off", "near", "all"]
 const WARM_DEFAULT: String = "on"
@@ -115,12 +117,12 @@ const PRESETS: Dictionary[String, Dictionary] = {
 		"anti_aliasing": "off", "model_textures": "low", "character_textures": "low", "full_textures": false, "land_light": "map",
 		"barrier": "light", "cache_max": 4096},
 	"laptop": {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
-		"land": "low", "land_mesh": "2", "fine": false, "water": "plain", "atmosphere": "classic",
+		"land": "on", "land_mesh": "2", "fine": false, "water": "plain", "atmosphere": "classic",
 		"cascades": 2, "anti_aliasing": "auto", "model_textures": "low", "dynamic_scale": true, "cache_max": 4096},
 	"balanced": {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full", "tree_shadows": "near",
-		"land": "medium", "fine": true, "water": "low", "atmosphere": "enhanced", "cascades": 2,
+		"land": "on", "fine": true, "water": "low", "atmosphere": "enhanced", "cascades": 2,
 		"anti_aliasing": "auto", "cache_max": 0},
-	"full": {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full", "tree_shadows": "all", "land": "high",
+	"full": {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full", "tree_shadows": "all", "land": "on",
 		"fine": true, "water": "high", "atmosphere": "enhanced", "cascades": 4,
 		"anti_aliasing": "auto", "cache_max": 0},
 }
@@ -266,7 +268,7 @@ static func tree_kit_in(path: String = CFG) -> String:
 static func room_build() -> Dictionary:
 	var asked: String = OS.get_environment(LAND_FEATURES_ENV)
 	var features: bool = asked == "1" if asked == "1" or asked == "0" else live_land_features()
-	return {"trees": GraphicsWords.live_kit(), "features": features}
+	return {"trees": GraphicsWords.live_kit(), "features": features, "level_pixels": LOD_PIXELS[live_prop_detail()]}
 
 static func write_tree_kit(word: String, path: String = CFG) -> bool:
 	return word in TREE_CHOICES and store(TREES_KEY, word, path)
@@ -381,7 +383,7 @@ static func live_dynamic_scale() -> bool:
 static func write_dynamic_scale(on: bool, path: String = CFG) -> bool:
 	return store(DYNAMIC_SCALE_KEY, on, path)
 
-static func hand_ground_fine(materials: Array[ShaderMaterial]) -> void:
+static func hand_ground_fine(materials: Array[ShaderMaterial]) -> bool:
 	var on: bool = live_ground_fine()
 	var changed: bool = false
 	for each: ShaderMaterial in materials:
@@ -390,6 +392,7 @@ static func hand_ground_fine(materials: Array[ShaderMaterial]) -> void:
 			changed = true
 	if changed:
 		RenderingServer.global_shader_parameter_set("ground_fine", on)
+	return changed
 
 static func water_in(path: String = CFG) -> String:
 	return _word(stored(WATER_KEY, WATER_DEFAULT, path), WATER_CHOICES, WATER_DEFAULT)
@@ -416,11 +419,20 @@ static func hand_water(held: int) -> int:
 		RenderingServer.global_shader_parameter_set("water_detail", 1.0 if detail else 0.0)
 	return now
 
+static func land_word(stored_word: Variant) -> String:
+	if not stored_word is String or str(stored_word).is_empty():
+		return LAND_DETAIL_DEFAULT
+	return "off" if stored_word == "off" else "on"
+
+static func _stored_land(path: String) -> String:
+	var raw: Variant = stored(LAND_DETAIL_KEY, "", path)
+	return land_word(raw) if raw is String and not str(raw).is_empty() else ""
+
 static func land_detail_in(path: String = CFG) -> String:
-	return _word(stored(LAND_DETAIL_KEY, LAND_DETAIL_DEFAULT, path), LAND_DETAIL_CHOICES, LAND_DETAIL_DEFAULT)
+	return land_word(stored(LAND_DETAIL_KEY, LAND_DETAIL_DEFAULT, path))
 
 static func live_land_detail() -> String:
-	return _word(live(LAND_DETAIL_KEY, LAND_DETAIL_DEFAULT), LAND_DETAIL_CHOICES, LAND_DETAIL_DEFAULT)
+	return land_word(live(LAND_DETAIL_KEY, LAND_DETAIL_DEFAULT))
 
 static func write_land_detail(word: String, path: String = CFG) -> bool:
 	return word in LAND_DETAIL_CHOICES and store(LAND_DETAIL_KEY, word, path)
@@ -505,14 +517,20 @@ static func apply_atmosphere(environment: Environment, enhanced: bool) -> void:
 	environment.glow_hdr_threshold = ENHANCED_GLOW_THRESHOLD
 	environment.glow_hdr_scale = ENHANCED_GLOW_SCALE
 	environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
-	environment.set_glow_level(1, 0.2)
-	environment.set_glow_level(2, 0.65)
-	environment.set_glow_level(3, 0.55)
-	environment.set_glow_level(4, 0.25)
-	environment.set_glow_level(5, 0.08)
+	for level: int in ENHANCED_GLOW_LEVELS:
+		environment.set_glow_level(level, ENHANCED_GLOW_LEVELS[level])
 	environment.adjustment_brightness = 1.0
 	environment.adjustment_contrast = ENHANCED_CONTRAST
 	environment.adjustment_saturation = ENHANCED_SATURATION
+
+static func fit_glow(environment: Environment, drawn: Vector2i) -> void:
+	if not environment.glow_enabled:
+		return
+	var side: int = maxi(drawn.x, drawn.y)
+	for level: int in ENHANCED_GLOW_LEVELS:
+		var held: float = ENHANCED_GLOW_LEVELS[level] if side >= 1 << (level + GLOW_MIPS_PAST_LEVEL) else 0.0
+		if not is_equal_approx(environment.get_glow_level(level), held):
+			environment.set_glow_level(level, held)
 
 static func glow_least_side(environment: Environment) -> int:
 	if environment == null or not environment.glow_enabled:
@@ -704,7 +722,7 @@ static func preset_rows(path: String = CFG) -> Dictionary:
 	var overrides: Dictionary = _lighting_overrides(RendererChoice._open(path))
 	return {"scale": scale if scale > 0.0 else 1.0, "fps": maxi(RendererChoice.fps_in(path), 0),
 		"shadows": shadows_in(path), "props": prop_detail_in(path), "trees": trees if not trees.is_empty() else TREES_DEFAULT,
-		"tree_shadows": tree_shadows_in(path), "land": str(stored(LAND_DETAIL_KEY, "", path)),
+		"tree_shadows": tree_shadows_in(path), "land": _stored_land(path),
 		"fine": stored(GROUND_FINE_KEY, "", path), "water": str(stored(WATER_KEY, "", path)),
 		"atmosphere": str(stored(ATMOSPHERE_KEY, "", path)),
 		"cascades": cascades_in(path) if not str(stored(CASCADES_KEY, "", path)).is_empty() else "",

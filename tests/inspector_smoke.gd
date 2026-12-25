@@ -236,6 +236,7 @@ func run() -> void:
 	await keeps_no_phrase("phrase-%d" % OS.get_process_id(), "plover-77")
 	registry.set_developer(false)
 	await commands_typed()
+	await popup_buttons()
 	check(app.inspector.record.entries.is_empty() and app.inspector.phrases_kept() == 0, "options off: neither record nor phrase is kept")
 	check(not app.inspector.recording, "options off: the record is gone")
 	finish()
@@ -324,6 +325,7 @@ func bytes_pass() -> void:
 	check(story.contains("[SB GMCP Char.Login") and not story.contains("never typed") and not story.contains("\"bytes\""), "the story spells the bytes out")
 	check(bool((await ask("flow", "on")).get("ok", false)) and not app.inspector.wired.is_connected(app.game_hands.pass_wire), "the bytes stop when they are not asked for")
 	cuts_hide_nothing()
+	held_text_comes_out()
 	link.tells = true
 	check(JSON.stringify(await ask("wire")).contains("Char.Login <pass phrase>") and bool((await ask("flow", "mume")).get("ok", false)), "asked for, the bytes are spelled out and told")
 	link.tells = false
@@ -417,7 +419,10 @@ func name_cut_over_two_reads() -> void:
 
 func cuts_hide_nothing() -> void:
 	var secrets: Array[PackedStringArray] = [PackedStringArray(["natter-box", Inspector.PASS_PHRASE]), PackedStringArray(["Anna", Inspector.ACCOUNT])]
-	for text: String in ["account Anna", "account \u001b[32mAnna, natter-box", "Annatter-box Anna"]:
+	var texts: PackedStringArray = ["account Anna", "account \u001b[32mAnna, natter-box", "Annatter-box Anna", "say \\nAnna, natter-box", "say \\\\nAnna, natter-box",
+		"say \\u001b[32mAnna, natter-box", "say \\u001B[1;32mAnna, natter-box", "say \\\\u001b[32mAnna, natter-box", "say \\\\ Anna, natter-box \\\\",
+		"say \\u001b[38;2;255;100;100;48;2;10;10;10mAnna, natter-box", "say \u001b[38;2;255;100;100;48;2;10;10;10mAnna, natter-box", "say \\u001B[38;2;255;100;100;48;2;10;10;10mAnna, natter-box"]
+	for text: String in texts:
 		var bytes: PackedByteArray = text.to_utf8_buffer()
 		for size: int in range(1, bytes.size() + 1):
 			var told: PackedByteArray = []
@@ -428,8 +433,22 @@ func cuts_hide_nothing() -> void:
 				told.append_array(WireBytes.cleaned(rest.slice(0, rest.size() - held), secrets))
 				rest = rest.slice(rest.size() - held)
 			told.append_array(WireBytes.cleaned(rest, secrets))
+			check(not text.ends_with("\\\\") or WireBytes.spelled(told).ends_with("\\\\"), "cut every %d bytes the held end comes out: %s" % [size, WireBytes.spelled(told)])
 			check(not told.get_string_from_utf8().contains("Anna,") and not told.get_string_from_utf8().ends_with("Anna") and not told.get_string_from_utf8().contains("natter-box"),
 				"cut every %d bytes nothing shows: %s" % [size, WireBytes.spelled(told)])
+
+func held_text_comes_out() -> void:
+	var secrets: Array[PackedStringArray] = [PackedStringArray(["Anna", Inspector.ACCOUNT])]
+	check(WireBytes.begun("a\\".to_utf8_buffer(), secrets) == 1 and WireBytes.begun("a\\\\".to_utf8_buffer(), secrets) == 1, "a trailing backslash is held")
+	check(WireBytes.begun("a\\u001B[3".to_utf8_buffer(), secrets) == 8 and WireBytes.begun("a\\u00".to_utf8_buffer(), secrets) == 4, "an open escape is held from its backslash")
+	check(WireBytes.begun("a\\\\x".to_utf8_buffer(), secrets) == 0 and WireBytes.begun("a\\u001b[32mx".to_utf8_buffer(), secrets) == 0 and WireBytes.begun("a\\u00zz".to_utf8_buffer(), secrets) == 0,
+		"an escape that ended or proved to be none holds nothing")
+	var open_code: String = "\\u001b[38;2;255;100;100;48;2;10;10;1"
+	check(WireBytes.begun(("say " + open_code).to_utf8_buffer(), secrets) == open_code.length() and WireBytes.begun(("say \u001b[38;2;255;100;100;48;2;10;10;1").to_utf8_buffer(), secrets) == open_code.length() - 5, "an open long colour code is held whole")
+	var chained: int = WireBytes.begun(("x " + "ann".repeat(500) + "an").to_utf8_buffer(), secrets)
+	check(chained >= 2 and chained < 400, "overlapping name starts hold a bounded run: %d" % chained)
+	var emptied: Dictionary = WireBytes.masked_entry({"bytes": Marshalls.raw_to_base64("Anna".to_utf8_buffer()), "from": MumeLink.FROM_MUME}, PackedByteArray())
+	check(str(emptied["bytes"]).is_empty() and bool(emptied["masked"]) and int(emptied["size"]) == 4, "a piece that masking emptied is written as an empty string")
 
 func places_hold(path: String) -> bool:
 	var end: int = 300
@@ -454,6 +473,45 @@ func commands_typed() -> void:
 	app.commands.run_typed("#drive set hud.hints.hold_seconds 9")
 	await settle(3)
 	check("\n".join(app.console.all_lines()).contains("needs Player scripts"), "a refusal is told")
+
+func popup_buttons() -> void:
+	var dialog := AcceptDialog.new()
+	dialog.ok_button_text = "Press me here"
+	var confirmed: Array[int] = [0]
+	dialog.confirmed.connect(func() -> void: confirmed[0] += 1)
+	app.hud.add_child(dialog)
+	var scale_before: float = root.content_scale_factor
+	root.content_scale_factor = 1.25
+	dialog.popup_centered(Vector2i(300, 120))
+	await settle(3)
+	var told: Dictionary = await app.game_hands.perform("press", "Press me here")
+	await settle(3)
+	check(confirmed[0] == 1, "press reaches a button of a popup window: %s" % [told])
+	dialog.popup_centered(Vector2i(300, 120))
+	await settle(3)
+	var listed: Dictionary = await app.game_hands.perform("buttons", "Press me here")
+	var rows: Array = listed.get("buttons", [])
+	if not rows.is_empty():
+		var at: Array = (rows[0] as Dictionary)["at"]
+		var button: Button = dialog.get_ok_button()
+		var expected: Vector2 = root.get_final_transform() * (Vector2(dialog.position) + button.get_global_rect().get_center())
+		check(expected.distance_to(Vector2(at[0], at[1])) < 2.0, "a popup's button is told in picture pixels: %s, %s" % [at, expected])
+		await app.game_hands.perform("click", "%d %d" % [at[0], at[1]])
+		await settle(3)
+	check(confirmed[0] == 2, "a click at the told place presses it: %s" % [listed])
+	dialog.title = "Probe popup"
+	var registry: WindowRegistry = app.hud.menu.windows
+	registry.add("probe_panel", "Probe panel", Callable(), Callable(), func() -> bool: return true)
+	registry.add("probe_popup", "Probe popup", Callable(), Callable(), func() -> bool: return dialog.visible)
+	dialog.popup_centered(Vector2i(300, 120))
+	await settle(3)
+	var open: Array = (await app.game_hands.perform("windows", "")).get("open", [])
+	check(open.has("probe_panel 'Probe panel'"), "windows names an open registered window: %s" % [open])
+	check(open.filter(func(listed: String) -> bool: return listed.ends_with("'Probe popup'")).size() == 1,
+		"a popup window is named once: %s" % [open])
+	root.content_scale_factor = scale_before
+	dialog.queue_free()
+	await settle(2)
 
 func slow_entries() -> Array:
 	return app.inspector.record.entries.filter(func(entry: Dictionary) -> bool: return entry["from"] == "frame")

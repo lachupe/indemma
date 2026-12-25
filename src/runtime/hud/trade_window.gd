@@ -43,6 +43,7 @@ var head_row: HBoxContainer
 var words_reserved: bool = false
 ## The ids of the requests this window made.
 var mine: Dictionary = {}
+var asked: Dictionary[String, Dictionary] = {}
 var _newest: Dictionary[ActionReceipt, int] = {}
 var _asking: bool = false
 ## The window's foot (add_footer()): the status line at the left, Cancel and the window's buttons at the right.
@@ -131,6 +132,32 @@ func pending(action: String = "") -> bool:
 	return state != null and state.busy() and mine.has(state.current) \
 		and (action.is_empty() or str(state.operation(state.current)["action"]) == action)
 
+func awaiting(action: String) -> bool:
+	return asked.has(action) and not str(asked[action].get("status", "")) in TradeState.FINISHED
+
+func list_words(action: String, unasked: String, waiting: String, unanswered: String, failed: String) -> String:
+	if not asked.has(action):
+		return unasked
+	if awaiting(action):
+		return waiting
+	var op: Dictionary = asked[action]
+	if str(op.get("status", "")) == "done":
+		return unanswered
+	var why: String = TradeState.why(op)
+	return "%s · %s" % [failed, why] if not why.is_empty() else failed
+
+func show_answer_state() -> void:
+	pass
+
+func note_asked(op: Dictionary) -> void:
+	if not (op.has("args") or bool(op.get("local", false))):
+		return
+	var action: String = str(op.get("action", ""))
+	var newer: bool = int(op.get("serial", 0)) >= int(asked.get(action, {}).get("serial", 0))
+	if newer or (not op.has("args") and not awaiting(action)):
+		asked[action] = op
+		show_answer_state()
+
 func show_cancel() -> void:
 	cancel_button.visible = pending() and not bool(state.operation(state.current).get("cancelling", false))
 
@@ -161,6 +188,7 @@ func on_operation(op: Dictionary) -> void:
 		mine.erase(id)
 	elif not id.is_empty():
 		mine[id] = true
+	note_asked(op)
 	var receipt: ActionReceipt = receipt_for(action)
 	if bool(op.get("local", false)):
 		(status if receipt.is_pending() else receipt).refused(TradeState.reason_of(op))
@@ -190,6 +218,8 @@ func report(op: Dictionary, receipt: ActionReceipt, what: String) -> void:
 	match how:
 		"unclear":
 			receipt.unclear(TradeState.unclear_words(op))
+		"waiting":
+			receipt.pending("%s: waiting for a quiet moment to ask…" % what, false)
 		"sent":
 			receipt.pending("%s: asked MMapper…" % what, false)
 		"running":

@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import collections
 import functools
+import glob
 import gzip
 import json
 import os
@@ -54,6 +55,17 @@ def dict_rows(table, only=None):
     return {key: game_file.decode(held[starts[at]:starts[at + 1]]) for key, at in table["index"].items() if only is None or key in only}
 
 
+def outer_rows(kit):
+    held = {}
+    for path in [os.path.join(kit, "outer_crowns.json"), *sorted(glob.glob(os.path.join(kit, "outer", "*.json")))]:
+        with open(path, encoding="utf-8") as handle:
+            rows = json.load(handle)["spaces"]
+        if held.keys() & rows.keys():
+            raise ValueError("%s draws again %s" % (path, ", ".join(sorted(held.keys() & rows.keys()))))
+        held |= rows
+    return held
+
+
 class Baked:
     def __init__(self, root=ROOT):
         world = os.path.join(root, "data", "world")
@@ -77,7 +89,7 @@ class Baked:
         self.drawn_in = objects[str(value["layout/rects"]["@"])]["realised"]
         self.bree = self.read(os.path.join(kit, "bree_crowns.json"))["crowns"]
         self.fornost = self.read(os.path.join(kit, "fornost_crowns.json"))["crowns"]
-        self.outer = self.read(os.path.join(kit, "outer_crowns.json"))["spaces"]
+        self.outer = outer_rows(kit)
         self.settlements = {row["space"] for row in hand_layers.gems() if row.get("settlement")}
         self.plots = self.read(os.path.join(kit, "street_plots.json"))
         self.lanes = self.read(os.path.join(kit, "street_widths.json"))
@@ -89,6 +101,10 @@ class Baked:
     @functools.cached_property
     def lids(self):
         return self.read(os.path.join(self.kit, "elven_roofs.json"))["roofs"]
+
+    @functools.cached_property
+    def homes(self):
+        return self.read(os.path.join(self.kit, "elven_roofs.json"))["homes"]
 
     @functools.cached_property
     def houses(self):
@@ -197,7 +213,9 @@ def icon_drawer(world, space, record, way, front, facts, people):
     if display == "hidden" or not front or str(record.get("outside", "")) == "none":
         return ""
     if display == "legendhome":
-        return "legend_home" if facts.get("lh") else ""
+        if not facts.get("lh"):
+            return ""
+        return "kit_portal" if str((record.get("front") or {}).get("to", "")) in world.homes else "legend_home"
     if way.get("dir") in ("up", "down"):
         return ""
     if space in world.outer or space in world.settlements:
@@ -209,6 +227,8 @@ def icon_drawer(world, space, record, way, front, facts, people):
             return "icon_model"
         if icon in CONTAINERS:
             return ""
+        if roofed_by_kit(world, record):
+            return "kit_portal"
         return "icon_stays" if stay_reason(world, icon, front, people) else "rooms_small"
     key = "%s:%s" % (way.get("room", ""), way.get("dir", ""))
     model = record.get("model") if record.get("model") != "built" else ""
@@ -219,6 +239,14 @@ def icon_drawer(world, space, record, way, front, facts, people):
     if world.entrances.get(key):
         return "icon_model"
     return "icon_stays" if stay_reason(world, icon, front, people) else "icon_code"
+
+
+def roofed_by_kit(world, record):
+    frame = (record.get("drawn") or {}).get("frame")
+    rooms = {str(room) for room in record.get("claimed") or []}
+    held = [cluster for cluster in world.clusters.values() if drawn(cluster) and rooms & set(cluster["rooms"])]
+    return bool(held) and all(lidded(cluster, world.lids) and rooms.issuperset(cluster["rooms"]) for cluster in held) \
+        and all(world.lids[room]["frame"] == frame for room in rooms & world.lids.keys())
 
 
 def stay_reason(world, icon, rooms, people):

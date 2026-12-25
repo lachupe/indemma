@@ -4,17 +4,20 @@ numbers.
 
     python3 -m pytest tests/test_cave_shell_ways.py
 """
+import math
 import os
 import sys
 import unittest
+from unittest import mock
 
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-from bake.cave_shell import mesh, rooms as R, step, ways  # noqa: E402
+from bake.cave_shell import mesh, packing, rooms as R, secrets, step, ways  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
+from bake.ways import way_lean  # noqa: E402
 
 
 SIZE = {"hole": [2.0, 2.0], "stairs": [1.8, 5.0], "climb": [2.2, 1.3], "tree": [2.2, 2.2], "ladder": [1.4, 1.3]}
@@ -129,6 +132,17 @@ class Cut(unittest.TestCase):
         self.assertIsNone(ground_over(parts, e, -n))
         p.way_spots[("1", "down")]["hidden"] = True
         self.assertIsNotNone(ground_over(step.storey_parts(StoreyField(p, 0), p, 0), e, -n))
+
+    def test_a_hidden_ways_patch_keeps_the_shaft_beside_it_open(self):
+        p = cave(at=(2.0, 0.0))
+        p.secrets = [("1", R.STEP["east"], "east", "9")]
+        main = StoreyField(p, 0)
+        e, n = middle(ways.hole_box(p.way_spots[("1", "down")], p.rooms["1"]))
+        [(_key, row, raw)] = secrets.patches(p, 0, main=main)
+        x0, z0, x1, z1 = row["rect"]
+        self.assertTrue(x0 < e < x1 and z0 < -n < z1)
+        v, nn, tri, _layers = packing.unpack_tile(raw)[packing.BATCHES["floor"]]
+        self.assertIsNone(ground_over({"floor": (v, nn, tri.reshape(-1, 3))}, e, -n))
 
     def test_a_way_on_another_storey_or_a_way_up_cuts_no_shaft_down(self):
         p = cave("up", "ladder")
@@ -543,11 +557,32 @@ class WaysSeatedOnOpenFloor(unittest.TestCase):
         R.spot_ways(p, doc, set())
         fields = {-1: StoreyField(p, -1), 0: StoreyField(p, 0)}
         ways.seat(fields, p)
-        self.assertEqual(p.way_spots[("1", "down")]["at"], p.way_spots[("2", "up")]["at"])
+        above, below = (p.rooms[k].way_frame.in_plan(p.way_spots[(k, d)]["at"]) for k, d in (("1", "down"), ("2", "up")))
+        self.assertLess(math.dist(above, below), 0.02)
         for k, d, storey in (("2", "up", -1), ("1", "down", 0)):
             a, r = p.way_spots[(k, d)], p.rooms[k]
             mx, my = way_records.arrow_spot(a, r.way_frame)
             self.assertGreaterEqual(float(-fields[storey](np.array([mx]), np.array([my]))[0]), ways.mouth_clear() - 0.05, (k, d))
+
+    def test_a_way_down_in_a_wider_room_stands_over_its_ladder_and_leans_on_the_same_rock(self):
+        """The mine's ladder 118325 > 118326: a room two cells wide and deep over one of a cell, the spot written back into the records."""
+        from bake.ways import shell_pieces
+        lower = R.Room("2", "Tunnel", "TUNNEL", 10.0, 9.0, 1.0, 1.0, -1, 0.0, "", "natural", True)
+        upper = R.Room("1", "Workings", "CAVERN", 9.0, 9.0, 2.0, 2.0, 0, 0.0, "", "natural", True)
+        p = R.Place("test", {"1": upper, "2": lower})
+        p.vertical += [("1", "down", "2", "ladder"), ("2", "up", "1", "ladder")]
+        up = record("up", "ladder", at=(0.0, 4.45))
+        up["support"] = {"kind": "face", "side": "north", "at": [0.0, 5.1], "normal": [0.0, -1.0]}
+        down = record("down", "ladder", at=(4.0, -1.78), shell_linked=True)
+        down["far"], down["support"] = "2", dict(up["support"], at=[4.0, -1.46], column=True)
+        doc = {"schema": 1, "ends": {"1": {"down": down}, "2": {"up": up}}}
+        R.spot_ways(p, doc, set())
+        ways.seat({-1: StoreyField(p, -1), 0: StoreyField(p, 0)}, p)
+        shell_pieces.lay_seats(doc, ways.seated(p))
+        for of in (lambda end: end["at"], lambda end: end["support"]["at"]):
+            above, below = upper.way_frame.in_plan(of(doc["ends"]["1"]["down"])), lower.way_frame.in_plan(of(doc["ends"]["2"]["up"]))
+            self.assertLess(math.dist(above, below), 0.03)
+        self.assertEqual(doc["ends"]["1"]["down"]["support"]["normal"], doc["ends"]["2"]["up"]["support"]["normal"])
 
     def test_a_kept_way_keeps_its_spot_and_its_arrow_is_set_on_open_floor(self):
         """A way whose spot is kept: the hollow opens round where it stands, past its room's side too, and its arrow, whether it starts
@@ -818,7 +853,8 @@ class FloorStep(unittest.TestCase):
     def place(self, terrain="CAVERN", hidden=False, **scene):
         from tests.test_ground_ways import cave_ways
         ways = cave_ways(step=self.STEP, **scene)
-        ends = {rid: ways.records(rid) for rid in ("1", "2")}
+        with mock.patch.object(way_lean, "lean"):
+            ends = {rid: ways.records(rid) for rid in ("1", "2")}
         row = lambda west, floor, kind: [west, 0.0, 1.0, 1.0, 0, floor, 1.0, "", "", kind]
         edge = {"key": "1|down", "a": "1", "b": "2", "dir_a": "down", "dir_b": "up", "exit_a": True, "exit_b": True, "passage": "vertical",
                 "kind": "vertical", "way_kind": "slope", "discovery": {"secret": hidden}}

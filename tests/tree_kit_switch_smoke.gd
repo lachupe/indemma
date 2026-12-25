@@ -75,10 +75,8 @@ func judge(kit: String, when: String) -> void:
 	print("  %s: %d kit tree batches judged %s" % [when, judged, kit])
 
 func path_in(kind: String, kit_light: bool) -> String:
-	var entry: Dictionary = ModelSet.entry_in(kind, kit_light)
-	if entry.is_empty():
-		entry = ImportedPieces.rows().get(kind, {})
-	return str(entry.get("path", ""))
+	var levels: Array[String] = NatureMeshes.lod_paths_of(NatureKit.entry_of(kind, false))
+	return levels[0] if kit_light and not levels.is_empty() else NatureKit.path_of(kind, kit_light)
 
 func triangles(mesh: Mesh) -> int:
 	var total: int = 0

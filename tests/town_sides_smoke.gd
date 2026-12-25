@@ -249,8 +249,8 @@ func town_edge_checks() -> void:
 			west.transparent_walls = true
 			west.update_wall_visibility(eye, west.global_position + Vector3(step * 3.0, 0.0, 0.0))
 		eye.queue_free()
-	check(towers == 2 and (west == null or west.unrecorded_pieces.is_empty()),
-		"The West Gate's two towers and every faded piece carry their opaque material (towers %d, without: %s)" % [towers, west.unrecorded_pieces if west != null else []])
+	check(towers == 0 and west != null and west.unrecorded_pieces.is_empty(),
+		"The West Gate stands in its ring's own cut with no towers of its own (%d), and every faded piece carries its opaque material (without: %s)" % [towers, west.unrecorded_pieces if west != null else []])
 	await show("120219")
 	var east: MapRoomView = app.window.view_of("120219")
 	var kit: String = east.side_kits[EAST] if east != null and EAST < east.side_kits.size() else ""
@@ -364,8 +364,36 @@ func lid_measure_rule() -> void:
 	check_eq(RoofFit.side_faults(RoofFit.edge_gaps(wide, floors, planned)).size(), 4, "A planned lid two metres too wide is found on every side")
 	check_eq(RoofFit.side_faults(RoofFit.edge_gaps(fitting, floors, stretched)).size(), 4, "A lid stretched with its room is measured in its own units")
 
+func lid_flags_rule() -> void:
+	var stone := {"part": "ashlar", "layer": "walls", "ground": true}
+	check(RoofFit.flags_of(stone) & RoofFit.GROUND_WALL != 0, "A stone crown's ashlar standing on the ground is its wall's foot")
+	check(RoofFit.flags_of({"part": "ashlar", "layer": "walls", "ground": false}) & RoofFit.GROUND_WALL == 0, "A wall part not standing on the ground is no wall foot")
+	check(RoofFit.flags_of({"part": "lintel_heavy", "layer": "walls", "ground": true}) & RoofFit.GROUND_WALL == 0, "A part that is no wall body is no wall foot")
+	check(RoofFit.flags_of({"part": "parapet", "layer": "roof"}) & RoofFit.ROOF_PARAPET != 0, "A stone crown's parapet in the roof layer is its roof's edge")
+	check(RoofFit.flags_of({"part": "parapet", "layer": "walls"}) & RoofFit.ROOF_PARAPET == 0, "A parapet in the walls layer is not the roof's edge")
+	var cell := AABB(Vector3(0.0, 0.0, -Grid.SIZE), Vector3(Grid.SIZE, 0.0, Grid.SIZE))
+	var eave: float = MapRoof.EAVE + 0.06
+	var stand := Rect2(0.0, 0.0, 1.0, 1.0)
+	check(RoofFit.bare([{"crown": {"placements": []}, "shift": Vector3.ZERO}] as Array[Dictionary]), "A planned lid whose plan draws no roof is bare")
+	check(not RoofFit.bare([{"crown": {"placements": [{"part": "roof_plane"}]}, "shift": Vector3.ZERO}] as Array[Dictionary]), "A planned lid with a roof drawn is not bare")
+	check_eq(roofless_faults(cell.grow(eave), stand, true).size(), 0, "A room with no roof of its own is excused where the home standing over it has a roof over all its rooms")
+	check_eq(roofless_faults(cell.grow(eave), stand, false).size(), 1, "A room with no roof of its own and no home over it has a fault")
+	var short := AABB(cell.position, Vector3(Grid.SIZE * 0.5, 0.0, Grid.SIZE)).grow(eave)
+	check(roofless_faults(short, stand, true).size() > 0, "A home's roof too short over a room it covers is found")
+	check_eq(roofless_faults(cell.grow(eave), Rect2(5.0, 5.0, 1.0, 1.0), true).size(), 1, "A home standing elsewhere is no roof over the room")
+
+func roofless_faults(lid: AABB, stand: Rect2, with_home: bool) -> Array:
+	var bare_cell := AABB(Vector3(0.0, 0.0, -Grid.SIZE), Vector3(Grid.SIZE, 0.0, Grid.SIZE))
+	var found: Array[Dictionary] = [{"space": "", "bare": true, "centres": [Vector2(0.5, 0.5)] as Array[Vector2], "floors": bare_cell,
+		"faults": [] as Array[String], "sides": [0.0, 0.0, 0.0, 0.0] as Array[float]}]
+	if with_home:
+		found.append({"space": "space:home", "home": true, "stand": stand, "lid": lid, "span": Vector3.ONE, "faults": [] as Array[String]})
+	RoofFit.settle_bare(found)
+	return found[0]["faults"]
+
 func lid_checks(lids: Dictionary) -> void:
 	lid_measure_rule()
+	lid_flags_rule()
 	var faults: Array[String] = []
 	var known: Array[String] = []
 	var grounded: int = 0

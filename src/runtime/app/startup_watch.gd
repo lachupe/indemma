@@ -4,7 +4,6 @@ extends RefCounted
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
-const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 
 var ports: Contexts
 var map_match: MapMatch
@@ -13,7 +12,6 @@ var session_controller: SessionController
 var navigator: Navigator
 var discovery: DiscoveryController
 var camera_controller: CameraController
-var editor: OverlayEditor
 var zones: ZoneController
 var mob_panel: MobPanel
 var room_menu: RoomMenu
@@ -29,7 +27,6 @@ func release() -> void:
 	navigator = null
 	discovery = null
 	camera_controller = null
-	editor = null
 	zones = null
 	mob_panel = null
 	room_menu = null
@@ -68,7 +65,6 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	ports.map.set_loading(true)
 	begin_warmup()
 	_load_decided = true
-	ports.ui.tell("Loading map and overlay…")
 	var known_surface: WorldSurfaceScript = ports.map.world_surface()
 	var monitor: StartupMonitor = startup
 	monitor.start_run(path)
@@ -116,7 +112,7 @@ static func played_files() -> PackedStringArray:
 	for path: String in SoundCatalogue.shipped().every_file(ZoneBook.load_from()):
 		if path.begins_with("res://"):
 			out.append(path)
-	for path: String in CultureFloors.pictures():
+	for path: String in CultureFloors.pictures() + CaveShellDraw.pictures() + RockMass.pictures() + CaveWallArt.pictures() + LandMaterials.pictures():
 		if path.begins_with("res://") and not path in out:
 			out.append(path)
 	return out
@@ -174,8 +170,6 @@ func begin_warmup() -> void:
 	warmup.feature_groups = warm_groups(RenderingServer.get_current_rendering_method())
 	warmup.features_compiled = ports.ui.lighting.feature_warm.see
 	warmup.materials_compiled = ports.ui.lighting.feature_warm.see
-	if ports.map.terrain != null:
-		ports.map.terrain.materials_unseen = ports.ui.lighting.feature_warm.unseen
 	warmup.begin()
 	startup.graphics_extra = warmup.graphics_extra()
 	startup.graphics_extra["scene_at_warmup"] = RenderSnapshot.scene_settings(ports.ui.lighting.environment, ports.ui.lighting.sun)
@@ -229,6 +223,8 @@ func finish_load(result: Dictionary) -> void:
 	ports.map.window().horizon.level_made.connect(distant_level_made)
 	var first: String = navigator.resolve_reference(ports.start.initial_reference())
 	var live: String = map_match.resolve_room(ports.map.catalogue(), ports.session.last_position()) if not ports.session.last_position().is_empty() else ""
+	if live.is_empty() and not ports.session.last_position().is_empty():
+		map_match.note_unplaced(ports.map.catalogue(), ports.session.last_position())
 	if not first.is_empty() and not ports.map.catalogue().mapped(first): first = ""
 	if first.is_empty(): first = live
 	if first.is_empty(): first = discovery.latest_discovered()
@@ -285,19 +281,16 @@ func finish_load(result: Dictionary) -> void:
 		ports.ui.show_away()
 	print("Loaded %d map rooms from %s in %d ms; neighborhood radius %d" % [ports.map.catalogue().room_table.size(),
 		ports.map.catalogue().loaded_from, ports.map.catalogue().load_ms, ports.map.window().radius])
-	ports.ui.tell("Loaded %s in %d ms. Offline exploration." % [ports.map.map_path().get_file(), ports.map.catalogue().load_ms])
 	if not ports.start.initial_reference().is_empty() and navigator.resolve_reference(ports.start.initial_reference()).is_empty():
-		ports.ui.tell(ports.ui.notice() + (" Requested room was not found."))
+		ports.ui.tell("Requested room was not found.")
 	ports.start.set_initial_reference("")
-	if not ports.map.overlay().warnings.is_empty(): ports.ui.tell(ports.ui.notice() + (" %d unresolved overlay references." % ports.map.overlay().warnings.size()))
+	if not ports.map.overlay().warnings.is_empty(): ports.ui.tell("%d unresolved overlay references." % ports.map.overlay().warnings.size())
 	var start_mode: StringName = ports.start.start_view_mode()
 	if not start_mode.is_empty():
 		ports.start.set_start_view_mode(&"")
 		camera_controller.set_view_mode(start_mode)
 	FrameBudget.begin(&"view.settle")
 	ports.ui.remember_settings()
-	editor.forget()
-	editor.offer_recovery()
 	ports.ui.update_room_details()
 	FrameBudget.end(&"view.settle")
 	startup.end("view", {"done": ports.map.catalogue().room_table.size()})
@@ -398,6 +391,7 @@ func watch_startup() -> void:
 					startup.end("tiles", {"done": tiles.floors_made, "total": tiles.floors_made,
 						"main_usec_by_stage": tiles.spent_usec.duplicate(), "read_ms": tiles.read_ms,
 						"elapsed_ms": tiles.took_ms, "slices": tiles.slices, "kit_waits": tiles.kit_waits,
+						"facts_ms": tiles.facts_ms, "facts_batches": tiles.facts_batches, "processors": OS.get_processor_count(),
 						"note": "%d tiles in %d ms%s" % [tiles.tile_count(), tiles.took_ms, tiles.props_ahead.said() if tiles.props_ahead != null else ""]})
 				else:
 					var made: Vector2i = tiles.progress()
@@ -419,14 +413,15 @@ func watch_startup() -> void:
 		if _load_held:
 			_load_held = false
 			Watchdog.done(&"load")
-		warmup.start_settled(ports.map.terrain == null or ports.map.terrain.land_bake == null or (ports.map.terrain.land_bake as LandBakeScript).idle())
+		warmup.start_settled(land_compiled())
 	startup.poll()
 
 static func first_view_built(rooms_whole: bool, land_done: bool) -> bool:
 	return rooms_whole and land_done
 
 func land_compiled() -> bool:
-	return LandBakeScript.compiled_for(ports.map.terrain)
+	var terrain: WorldTerrainScript = ports.map.terrain
+	return terrain == null or terrain.place == null or terrain.rings.is_empty() or terrain.place.settled()
 
 func mask_skipped() -> String:
 	if ports.map.world_surface() == null or not ports.map.world_surface().loaded or ports.map.catalogue() == null or not MapBake.fits(ports.map.world_surface(), ports.map.catalogue()):

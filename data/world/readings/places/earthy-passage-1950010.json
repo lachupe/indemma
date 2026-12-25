@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "earthy-passage-1950010",
  "space": "space:earthy-passage",
- "bundle_hash": "a5c472e12f5c",
  "reader": "claude-opus-5-5",
  "read_on": "2026-10-07",
  "summary": "An old dig inside a hill, entered by a way down from a rocky slope: an earthen passage held by rotten beams leads east into a large excavated crypt, and over it lies a domed chamber with soot-blackened stone walls and a stone block in its middle, full of bats.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "the weight of the earthen roof"
+   "quote": "the weight of the earthen roof",
+   "text_hash": "cd48116332dc"
   },
   {
    "key": "mume:222938",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "a large chamber within the hill"
+   "quote": "a large chamber within the hill",
+   "text_hash": "5937758ea334"
   },
   {
    "key": "mume:11040921",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "The walls seem to have been made of stone"
+   "quote": "The walls seem to have been made of stone",
+   "text_hash": "2f16ed1aee1e"
   }
  ],
  "ways": [

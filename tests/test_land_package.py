@@ -227,6 +227,21 @@ class LandPackage(unittest.TestCase):
         steps = (self.storage / "packages/pkg/steps.log").read_text()
         self.assertEqual(steps.count("RESUME at "), 1, "the hand-over to the merged tree's tool is no new attempt")
 
+    def test_a_resume_reruns_the_failed_tests_alone_and_a_start_runs_them_all(self):
+        self.put(self.home, "tools/land.sh", '#!/usr/bin/env bash\necho "land $*" >> "$CALLS"\n[[ " $* " == *" --retest "* ]]\n')
+        self.commit(self.home, "land.sh says its options")
+        git(self.home, "push", "-q", "origin", "HEAD:main")
+        self.branch("feat/a", **{"notes.md": "n\n"})
+        done, calls = self.run_package("pkg", "--alone", "feat/a")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertNotIn("--retest", " ".join(calls))
+        done, calls = self.run_package("--resume", "pkg", "--all-tests")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertNotIn("--retest", " ".join(calls))
+        done, calls = self.run_package("--resume", "pkg", "--postpone=b_smoke:FIX.1", "--tests=c_smoke")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("--gate --retest --postpone=b_smoke:FIX.1 --tests=c_smoke", " ".join(calls))
+
     def test_no_slot_in_the_import_the_found_run_the_preflight_or_the_landing_is_no_failure_and_a_resume_lands(self):
         for n, (stub, phase) in enumerate((("STUB_SYNC", "sync"), ("STUB_FOUND", "found"), ("STUB_PREFLIGHT", "preflight"), ("STUB_LAND", "land"))):
             with self.subTest(phase=phase):
@@ -373,6 +388,24 @@ class LandPackage(unittest.TestCase):
         steps = (self.storage / "packages/pkg-missing/steps.log").read_text()
         self.assertIn("branch origin/feat/does-not-exist does not exist", steps)
         self.assertNotIn("DROPPED", steps)
+
+    def test_a_branch_that_landed_and_was_removed_is_skipped(self):
+        self.branch("feat/a", **{"notes.md": "a\n"})
+        main = git(self.home, "rev-parse", "origin/main").strip()
+        (self.home / ".git/landed-branches.log").write_text(f"feat/gone {main}\n")
+        (self.home / "tools/room_changes.py").write_text(
+            "import os, sys\nopen(os.environ['CALLS'] + '.rooms', 'a').write(' '.join(sys.argv[1:]) + '\\n')\n")
+        self.commit(self.home, "record the room plan's branches")
+        git(self.home, "push", "-q", "origin", "main")
+        main = git(self.home, "rev-parse", "origin/main").strip()
+        (self.home / ".git/landed-branches.log").write_text(f"feat/gone {main}\n")
+        done, calls = self.run_package("pkg-gone", "--alone", "feat/gone", "feat/a")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("land", calls)
+        self.assertIn("origin/feat/gone landed already", (self.storage / "packages/pkg-gone/steps.log").read_text())
+        planned = Path(str(self.calls) + ".rooms").read_text().splitlines()[0]
+        self.assertIn("feat/a", planned)
+        self.assertNotIn("feat/gone", planned)
 
     def test_nonexistent_resume_branch_fails_fast_without_running_land(self):
         self.branch("feat/a", **{"notes.md": "a\n"})

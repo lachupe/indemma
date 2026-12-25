@@ -11,7 +11,6 @@ extends RefCounted
 var ports: Contexts
 ## The peers it calls, set once by ExplorerRoot.wire_controllers().
 var walker: Walker
-var editor: OverlayEditor
 var discovery: DiscoveryController
 
 ## The walking letters in third person, and the quarter turns of the orbit camera (FEAT.292).
@@ -38,7 +37,6 @@ func release() -> void:
 	look.allowed = Callable()
 	walker = null
 	third_keys.walker = null
-	editor = null
 	discovery = null
 
 ## The drawn ground at the world's (x, z) for the map camera to keep out of (OrbitRig.land; MAPEDIT.12, FIX.80), for a
@@ -123,10 +121,7 @@ func cut_from(feet: Vector3) -> Vector3:
 	return SightCone.figure(feet, view_scale()) if ports.body.rig.third else feet
 
 var _zoom_shown: float = -1.0
-## The player's own zoom when the combat camera took the camera for a fight, which is what it
-## eases back to afterwards unless the player zoomed or panned during it, or -1 outside a fight;
-## and until when the pace keeps its hands off.
-var _fight_size: float = -1.0
+var _fight_framed: bool = false
 var fight_over_ms: int = 0
 ## The camera size the whole-map view was framed at, while the rooms are left to the distant map
 ## there, or -1 outside it. See keep_overview().
@@ -192,7 +187,6 @@ const THIRD_PERSON: StringName = &"third"
 const FIRST_PERSON: StringName = &"first"
 ## The order V goes through them.
 const ORDER: Array[StringName] = [HIGH_VIEW, THIRD_PERSON, FIRST_PERSON]
-## What the player is told and the menus say.
 const NAMES: Dictionary[StringName, String] = {HIGH_VIEW: "High view", THIRD_PERSON: "Third person", FIRST_PERSON: "First person"}
 ## Each orbit mode as made: the tilt (radians down from level) and the zoom (the base, at full size). The high view's
 ## tilt is the rig's own default; third person's was tuned on the four test places of docs/tasks/distance-dial/poc.
@@ -278,7 +272,6 @@ static func mode_in(saved: Variant, otherwise: StringName = HIGH_VIEW) -> String
 ## V and Shift+V: the next mode, or the one before.
 func cycle_view(steps: int = 1) -> void:
 	set_view_mode(next_mode(mode(), steps))
-	ports.ui.tell(NAMES[mode()] + ("; under a roof the camera looks down as in the high view." if mode() == THIRD_PERSON and _covered else "."))
 
 ## The furthest out the pace takes third person from the player's zoom `base`, as a camera size at full size
 ## (TravelZoom.most_size): at `walking` normal twice the closest zoom, one and a half times third person as made, less the
@@ -709,20 +702,22 @@ func pace_zoom(delta: float) -> void:
 	third_keys.frame(delta)
 	keep_overview()
 	if ports.body.combat_camera.framing:
-		if _fight_size < 0.0:
+		if not _fight_framed:
 			ports.body.rig.fold_look()
 			ports.body.travel_zoom.reset()
-			_fight_size = ports.body.zoom_base() * view_scale()
+			_fight_framed = true
 		fight_over_ms = Time.get_ticks_msec() + FIGHT_EASE_MS
 		return
-	if Time.get_ticks_msec() < fight_over_ms:
+	if Time.get_ticks_msec() < fight_over_ms or (_fight_framed and ports.body.combat_camera.easing()):
 		return
-	if _fight_size >= 0.0:
-		if not is_equal_approx(ports.body.rig.camera.size, _fight_size):
+	if _fight_framed:
+		var chosen: float = player_zoom()
+		if not is_equal_approx(chosen, ports.body.zoom_base() * view_scale()):
 			ports.body.travel_zoom.reset()
-			set_resting_zoom(ports.body.rig.camera.size)
+			set_resting_zoom(chosen)
+		ports.body.combat_camera.release()
 		_zoom_shown = ports.body.rig.camera.size
-		_fight_size = -1.0
+		_fight_framed = false
 	if not ports.body.rig.follow_enabled or ports.body_view.current.is_empty():
 		_zoom_shown = ports.body.rig.camera.size
 		ports.body.travel_zoom.weight = 0.0
@@ -747,13 +742,10 @@ func pace_zoom(delta: float) -> void:
 		ports.body.rig.update_camera()
 	_zoom_shown = ports.body.rig.camera.size
 
-## The zoom the player chose, which a fight is framed within and eased back to: the base, as it is
-## shown in the room the camera is on (view_scale()), except just after a fight, before the pace has
-## taken up a zoom the player set during it. A camera the combat camera is not easing, and that is
-## not back at the base, is where the player put it -- and a second fight begun within that moment
-## would otherwise ease back to the base the player had already left.
 func player_zoom() -> float:
-	if _fight_size >= 0.0 and not ports.body.combat_camera.easing() and not is_equal_approx(ports.body.rig.camera.size, _fight_size):
+	if _fight_framed and ports.body.combat_camera.at_rest():
+		return ports.body.combat_camera.resting()
+	if _fight_framed and not ports.body.combat_camera.easing():
 		return ports.body.rig.camera.size
 	return ports.body.zoom_base() * view_scale()
 
@@ -789,8 +781,6 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 			"mode": left}
 	_zoom_shown = ports.body.rig.camera.size
 	if on:
-		if editor.enabled:
-			editor.set_enabled(false)
 		_walls_before_fps = ports.map.window().transparent_walls
 		ports.map.window().transparent_walls = false
 		follow_regime()
@@ -802,7 +792,6 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 		else:
 			ports.body.look.set_looking(true)
 		ports.ui.hud.crosshair.visible = true
-		ports.ui.tell("First-person view. Esc frees the pointer, and Esc again takes it back; V goes back to the map.")
 	else:
 		if fps_map_angle.is_empty():
 			ports.body.rig.yaw = 0.0
@@ -827,7 +816,6 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 		ports.body.actor.set_first_person(false)
 		ports.body.ghost.set_first_person(false)
 		ports.ui.hud.crosshair.visible = false
-		ports.ui.tell("Map view.")
 	if not ports.body_view.peeking and not ports.body_view.body_room.is_empty() and ports.map.catalogue().room_table.has(ports.body_view.body_room):
 		if on:
 			ports.body.set_facing(fps_forward())

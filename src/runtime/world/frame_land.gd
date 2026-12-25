@@ -105,6 +105,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var corners: PackedFloat32Array = edge_corners(heights, kinds, wide, deep, far, band, e, per, origin)
 	var gradients := join_soil(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per)
 	for cut_floor: Dictionary in floors:
+		if slopes(cut_floor):
+			join_slope(corners, heights, kinds, waters, cut_floor, e, per, origin)
 		if cut_floor.has("banks"):
 			join_banks(corners, heights, kinds, waters, cut_floor["banks"], e, per, origin)
 	var levels := {}
@@ -181,10 +183,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var k: int = j * wide + i
 			if kinds[k] == ROCK or kinds[k + 1] == ROCK:
 				continue
-			if not blocked.is_empty() and blocked[k] != 0 and blocked[k + 1] != 0:
-				continue
 			var step: float = heights[k] - heights[k + 1]
-			if is_zero_approx(step):
+			if is_zero_approx(step) or (not blocked.is_empty() and blocked[k if step > 0.0 else k + 1] != 0):
 				continue
 			var x: float = window_x(e, per, origin, i + 1)
 			var za: float = window_z(e, per, origin, j)
@@ -205,7 +205,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var k: int = j * wide + i
 			var step: float = heights[k] - heights[k + wide]
 			if kinds[k] == ROCK or kinds[k + wide] == ROCK or is_zero_approx(step) \
-					or (not blocked.is_empty() and blocked[k] != 0 and blocked[k + wide] != 0):
+					or (not blocked.is_empty() and blocked[k if step > 0.0 else k + wide] != 0):
 				i += 1
 				continue
 			var run: int = i + 1
@@ -214,7 +214,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var start := verts.size()
 			while run < wide and not edge_tapered(corners, first, first + 1) and kinds[j * wide + run] != ROCK and kinds[j * wide + run + wide] != ROCK \
 					and not edge_tapered(corners, (j + 1) * (wide + 1) + run, (j + 1) * (wide + 1) + run + 1) \
-					and (blocked.is_empty() or blocked[j * wide + run] == 0 or blocked[(j + 1) * wide + run] == 0) \
+					and (blocked.is_empty() or blocked[(j if step > 0.0 else j + 1) * wide + run] == 0) \
 					and heights[j * wide + run] == heights[k] and heights[j * wide + run + wide] == heights[k + wide] \
 					and faces[j * wide + run] == faces[k] and faces[j * wide + run + wide] == faces[k + wide] \
 					and retaining_body(j * wide + run, j * wide + run + wide, step, kinds, waters, cover, levels, sockets) == retaining:
@@ -291,6 +291,34 @@ static func join_banks(corners: PackedFloat32Array, heights: PackedFloat32Array,
 						least = minf(least, heights[k])
 			if dry and count > 0:
 				corners[j * (wide + 1) + i] = minf(sum / count, least)
+
+static func slopes(plot: Dictionary) -> bool:
+	var drawn: Array = plot.get("drawn_relief", [])
+	return drawn.size() == 2 and (drawn[1] as PackedFloat32Array).size() == ReliefMaths.GRID_SIZE
+
+static func join_slope(corners: PackedFloat32Array, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
+		plot: Dictionary, e: Dictionary, per: int, origin: Vector3i) -> void:
+	var drawn: Array[PackedFloat32Array] = []
+	drawn.assign(plot["drawn_relief"])
+	var rect: Rect2 = plot["rect"]
+	var level: float = float(plot["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+	var spacing: float = Grid.SIZE / float(per)
+	var start := Vector2(window_x(e, per, origin, 0), window_z(e, per, origin, 0))
+	var first := Vector2i(((rect.position - start) / spacing).round())
+	var last := Vector2i(((rect.end - start) / spacing).round())
+	var wide := int(e["wide"]) * per
+	var deep := int(e["deep"]) * per
+	for j: int in range(maxi(1, first.y), mini(last.y + 1, deep)):
+		for i: int in range(maxi(1, first.x), mini(last.x + 1, wide)):
+			if i != first.x and i != last.x and j != first.y and j != last.y:
+				continue
+			var share: Vector2 = ((start + Vector2(i, j) * spacing - rect.position) / rect.size).clamp(Vector2.ZERO, Vector2.ONE)
+			var y: float = level + GroundHeight.room_drawn_at(drawn[0], drawn[1], (share - Vector2.ONE * 0.5) * Grid.SIZE)
+			var meets: bool = true
+			for k: int in [(j - 1) * wide + i - 1, (j - 1) * wide + i, j * wide + i - 1, j * wide + i]:
+				meets = meets and kinds[k] != ROCK and waters[k] == 0 and absf(heights[k] - y) <= minf(spacing, 2.0)
+			if meets:
+				corners[j * (wide + 1) + i] = y
 
 static func floors_of(holes: Array[Dictionary]) -> Array:
 	var out: Array = []
@@ -398,6 +426,7 @@ static func under_plot(heights: PackedFloat32Array, plots: PackedByteArray, dug:
 	var drawn: Array[PackedFloat32Array] = []
 	drawn.assign(plot.get("drawn_relief", []))
 	var lattice := PackedFloat32Array() if drawn.is_empty() else ReliefHeight.drawn_lattice(drawn[0], drawn[1])
+	var sloped: bool = slopes(plot)
 	var channel := bool(plot.get("channel", false))
 	var over_dike := bool(plot.get("over_dike", false))
 	var first := Vector2i(((rect.position - corner) / step).floor()).max(Vector2i.ZERO)
@@ -412,7 +441,8 @@ static func under_plot(heights: PackedFloat32Array, plots: PackedByteArray, dug:
 			var k: int = j * wide + i
 			var least: float = top
 			if not lattice.is_empty():
-				least += minf(ReliefHeight.lowest_drawn(lattice, Rect2((shared.position - rect.position) / rect.size, shared.size / rect.size)), 0.0)
+				var lowest: float = ReliefHeight.lowest_drawn(lattice, Rect2((shared.position - rect.position) / rect.size, shared.size / rect.size))
+				least += lowest if sloped else minf(lowest, 0.0)
 			if not middle and heights[k] <= least:
 				continue
 			heights[k] = minf(heights[k], least)

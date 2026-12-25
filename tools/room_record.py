@@ -24,7 +24,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake.inputs import hand_layers
+from bake.inputs import hand_layers, room_materials
 from bake.shared import found_layer
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.props import released as props_released  # noqa: E402
@@ -77,6 +77,11 @@ def slug(area):
     return re.sub(r'[^a-z0-9]+', '-', (area or '').lower()).strip('-') or 'no-area'
 
 
+def materials_layer():
+    """{overlay key: {'materials': its row}} as the overlay lays the layers, every field of the row (bake/inputs/room_materials.py)."""
+    return {key: {'materials': row} for key, row in room_materials.whole().items()}
+
+
 class FallbackSources:
     """Read the map, words and baked edges without needing the full terrain or model store."""
 
@@ -95,6 +100,7 @@ class FallbackSources:
         for name in LAYERS:
             path = os.path.join(ROOT, 'data/overlays/%s%s.json' % ('' if name in ('readings', 'layout_hand', 'places_envelopes') else 'readings_', name))
             self.layers[name] = (json_of(path).get('rooms') or {}) if os.path.exists(path) else {}
+        self.layers['materials'] = materials_layer()
         edges = json_of(world_file('edges.json.gz'), gzip.open)
         self.instances = json_of(os.path.join(ROOT, 'data/overlays/readings_instances.json'))['rows']
         self.doors = edges['doors']

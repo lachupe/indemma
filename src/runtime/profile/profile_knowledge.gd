@@ -101,7 +101,7 @@ func record_secret(catalogue: MapCatalogue, id: String, direction: String, evide
 	if not catalogue.room_table.has(id):
 		return false
 	var entry: Dictionary = catalogue.room_table.exit_of(id, direction)
-	if not DiscoveryPolicy.secret_of(catalogue, id, direction):
+	if not KnownWays.secret_of(catalogue, id, direction):
 		return false
 	var key: String = key_of(catalogue, id)
 	var exits: Dictionary = TypedRead.dict(TypedRead.dict(data, "exits"), key).duplicate()

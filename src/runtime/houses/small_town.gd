@@ -29,6 +29,7 @@ const HOME_RIM := Color("b8b1a2")
 const HOME_LIGHT := Color("f2cc73")
 const HOME_DOORS: Array[Color] = [Color("40603a"), Color("36506a"), Color("6e3b2c")]
 const PAVING: Array[String] = ["rubble", "a39a8c"]
+const SAME_WINDOW: float = 0.6
 const PAVED: Array[String] = ["CITY", "ROAD"]
 
 
@@ -92,6 +93,7 @@ class Plan:
 		task = Workers.start(func() -> void:
 			own.make()
 			(func() -> void: own.finish()).call_deferred(), null, false, "SmallTown plan")
+		Workers.owe(task)
 
 	func finish() -> void:
 		if task >= 0:
@@ -208,7 +210,7 @@ static func warm_drawn() -> Array[Dictionary]:
 	plan.form = Form.new()
 	plan.form.fan(PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.FORWARD]), TURF)
 	plan.windows = HouseKitCrown.Panes.new("", false)
-	plan.windows.add(Transform3D.IDENTITY)
+	plan.windows.add(Transform3D.IDENTITY, {})
 	var holder := Node3D.new()
 	plan.fill(holder)
 	return [{"piece": holder}]
@@ -551,7 +553,7 @@ func add_ground(made: Form) -> void:
 			var south := mini(j + 1, zs.size() - 1)
 			normals[j * wide + i] = Vector3((tall[j * wide + west] - tall[j * wide + east]) / ((xs[east] - xs[west]) * scale), 1.0,
 				(tall[north * wide + i] - tall[south * wide + i]) / ((zs[south] - zs[north]) * scale)).normalized()
-	var paints: Array[Color] = [Color.WHITE, HouseKitCrown.mean_tone("earth"), HouseKitCrown.mean_tone(PAVING[0], PAVING[1])]
+	var paints: Array[Color] = [Color.WHITE, HouseScans.mean_tone("earth"), HouseScans.mean_tone(PAVING[0], PAVING[1])]
 	for j: int in zs.size() - 1:
 		for i: int in wide - 1:
 			var kind := ground[j * wide + i]
@@ -608,13 +610,27 @@ func add_houses(made: Form) -> void:
 		var shade := 1.0 + HouseKitCrown.shade_of(anchor) * 1.6
 		var tones: Array[Color] = []
 		for paint: Array in TypedRead.arr(small, "paints"):
-			var tone := HouseKitCrown.mean_tone(TypedRead.text_of(paint[0]), TypedRead.text_of(paint[1]))
+			var tone := HouseScans.mean_tone(TypedRead.text_of(paint[0]), TypedRead.text_of(paint[1]))
 			tones.append((tone.srgb_to_linear() * Color(shade, shade, shade)).linear_to_srgb())
 		for face: Array in TypedRead.arr(small, "faces"):
 			var corners := PackedVector3Array()
 			for i: int in range(1, face.size(), 3):
 				corners.append(pose * Vector3(TypedRead.num_of(face[i]), TypedRead.num_of(face[i + 1]), TypedRead.num_of(face[i + 2])))
 			made.fan(corners, tones[TypedRead.int_val(face[0])])
+
+
+static func pane_pose(pane: Array) -> Transform3D:
+	var turned := Basis(Vector3.UP, deg_to_rad(TypedRead.num_of(pane[5])))
+	var size := Vector3(TypedRead.num_of(pane[3]), TypedRead.num_of(pane[4]), 0.02)
+	var corner := Vector3(TypedRead.num_of(pane[0]), TypedRead.num_of(pane[1]), TypedRead.num_of(pane[2]))
+	return Transform3D(turned * Basis.from_scale(size), corner + turned * (size * 0.5))
+
+
+static func pane_row(crown: Dictionary, own: Transform3D) -> Dictionary:
+	for row: Dictionary in TypedRead.arr(crown, "placements"):
+		if HouseKitParts.is_pane(row) and HouseKitParts.point(row, "origin").distance_to(own.origin) < SAME_WINDOW:
+			return row
+	return {"origin": [own.origin.x, own.origin.y, own.origin.z], "yaw": rad_to_deg(own.basis.get_euler().y)}
 
 
 func panes() -> HouseKitCrown.Panes:
@@ -624,11 +640,11 @@ func panes() -> HouseKitCrown.Panes:
 		if not stands(crown):
 			continue
 		var pose := pose_of(crown)
+		made.house = WindowLight.house_name(crown, anchor)
+		made.use = WindowLight.use_of(catalogue, TypedRead.arr(crown, "rooms"))
 		for pane: Array in TypedRead.arr(TypedRead.dict(crown, "small"), "panes"):
-			var turned := Basis(Vector3.UP, deg_to_rad(TypedRead.num_of(pane[5])))
-			var size := Vector3(TypedRead.num_of(pane[3]), TypedRead.num_of(pane[4]), 0.02)
-			var corner := Vector3(TypedRead.num_of(pane[0]), TypedRead.num_of(pane[1]), TypedRead.num_of(pane[2]))
-			made.add(pose * Transform3D(turned * Basis.from_scale(size), corner + turned * (size * 0.5)))
+			var own := pane_pose(pane)
+			made.add(pose * own, pane_row(crown, own))
 	return made
 
 

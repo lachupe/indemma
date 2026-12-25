@@ -12,7 +12,6 @@ const TOWER_SHARE: float = 0.86
 const TOWER_WIDEST: float = 7.0
 const TOWER_SLENDER: float = 1.2
 const DOOR_HEIGHT: float = 3.2
-const HOUSE_WALLS: float = 4.15
 const DARK_ROOF := Color(0.24, 0.22, 0.26)
 const HUT_WOOD := Color(0.62, 0.52, 0.40)
 const THATCH := Color(0.70, 0.60, 0.42)
@@ -207,7 +206,8 @@ func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
 	var porch_at := Vector3(extent.get_center().x, extent.position.y + y, extent.position.z - 0.35)
 	if has_meta(HouseKitCrown.DOOR_FOOT_META):
 		var door_foot: Vector3 = get_meta(HouseKitCrown.DOOR_FOOT_META)
-		porch_at = Vector3(door_foot.x, door_foot.y + y, door_foot.z - 0.35)
+		var out := RectIndex.side_normal(Grid.SIDES.find(str(get_meta(HouseKitCrown.DOOR_SIDE_META))))
+		porch_at = door_foot + Vector3.UP * y + out * 0.35
 	glows.append(PropLights.attach_porch(self, porch_at))
 	if not model_path.is_empty():
 		var panes: MultiMeshInstance3D = ModelWindows.attach(self, model_path, model_seat, record)
@@ -241,7 +241,7 @@ func build_entrance(piece: String, record: Dictionary, across: float, deep: floa
 	set_meta("entrance_look", look)
 	return true
 
-func place_model(path: String, across: float, deep: float, tallest: float, aside: float, to_front: bool, label: String) -> bool:
+func place_model(path: String, across: float, deep: float, tallest: float, aside: float, to_front: bool, label: String, shift: Vector2 = Vector2.ZERO, claim: bool = true) -> bool:
 	var scene: PackedScene = KitLoad.scene(path) if ResourceLoader.exists(path) else null
 	if scene == null:
 		push_warning("PortalIcon: the model %s of space %s does not load; its icon is drawn instead" % [path, space])
@@ -265,13 +265,15 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 		var room: float = maxf(across - bounds.size.x * fit, 0.0) * 0.5
 		at.x += clampf(aside, -room, room)
 		at.z = -deep * 0.5 - bounds.position.z * fit
+	at += Vector3(shift.x, 0.0, shift.y)
 	var seat := Transform3D(Basis.from_scale(Vector3.ONE * fit), at)
 	for each: Array in found:
 		var piece: MeshInstance3D = add_piece(each[0], seat * (each[1] as Transform3D), model_material(each[2]), label)
 		piece.set_meta("faded_material", MaterialLibrary.see_through(each[2], FADE_OPACITY, true, HouseDoor.of_house(self))); piece.set_meta(HouseDoor.LEAF, each[3])
-	set_meta("model", path)
-	model_path = path
-	model_seat = seat
+	if claim:
+		set_meta("model", path)
+		model_path = path
+		model_seat = seat
 	return true
 
 func place_shell(path: String, draft: HouseDraft, label: String) -> bool:
@@ -304,6 +306,8 @@ func model_material(material: Material) -> Material:
 	var source := material as StandardMaterial3D
 	if source == null or model_look.is_empty():
 		return material
+	if PlantColours.natural(source):
+		return Palette.shade(source, model_look.get("tint", Palette.COUNTRY), float(model_look.get("saturation", Palette.SATURATION)))
 	var tint: Color = (model_look.get("tint", Color.WHITE) as Color).lerp(Color.WHITE, MODEL_OWN_COLOUR)
 	var saturation: float = lerpf(float(model_look.get("saturation", Palette.SATURATION)), 1.0, MODEL_OWN_COLOUR)
 	return Palette.shade(source, tint, saturation)
@@ -451,7 +455,9 @@ func build_smial(across: float, deep: float, look: Dictionary) -> void:
 	var spec: Dictionary = {"rect": rect, "sides": ["bank", "front", "bank", "bank"], "banks": [bank, 0.0, bank, bank]}
 	var door_at := Vector3(0.0, 0.0, rect.position.y - Smial.FACE_OUT)
 	for part: Array in Smial.build([spec], door_at, Vector3.FORWARD, look, look_seed()):
-		add_piece(part[0], Transform3D.IDENTITY, part[1], str(part[2]))
+		var piece: MeshInstance3D = add_piece(part[0], Transform3D.IDENTITY, part[1], str(part[2]))
+		if str(part[2]) == "Turf":
+			piece.set_meta("faded_material", Palette.faded(Palette.shade(null, look.get("turf", Smial.TURF), 1.0, 0.0, Palette.DETAIL_NONE)))
 
 static func front_aside(record: Dictionary, across: float) -> float:
 	var placement: Transform3D = record.get("placement", Transform3D.IDENTITY)
@@ -495,15 +501,15 @@ func build_tower(across: float, deep: float, levels: int, dark: bool, inside: bo
 func build_house(across: float, deep: float, look: Dictionary) -> void:
 	var width: float = across * 0.8
 	var depth: float = deep * 0.8
-	var walls := ShapeLibrary.make_box(Vector3(width, HOUSE_WALLS, depth))
+	var walls := ShapeLibrary.make_box(Vector3(width, WallPieces.HEIGHT, depth))
 	var tint: Color = (look.get("tint", Palette.COUNTRY) as Color).lerp(Color.WHITE, 0.35)
-	add_piece(walls, Transform3D(Basis(), Vector3(0.0, HOUSE_WALLS * 0.5, 0.0)),
+	add_piece(walls, Transform3D(Basis(), Vector3(0.0, WallPieces.HEIGHT * 0.5, 0.0)),
 		Palette.shade(null, tint * Color(0.86, 0.80, 0.70), 1.0, 0.0, Palette.DETAIL_ROCK), "Walls")
 	var roof: Mesh = NatureMeshes.mesh("roof_gable")
 	if roof != null:
 		var stretch := Vector3((width + 1.6) / NatureKit.width_of("roof_gable"), 3.2 / NatureKit.height_of("roof_gable"),
 			(depth + 1.6) / NatureKit.depth_of("roof_gable"))
-		add_piece(roof, Transform3D(Basis.from_scale(stretch), Vector3(0.0, HOUSE_WALLS, 0.0)),
+		add_piece(roof, Transform3D(Basis.from_scale(stretch), Vector3(0.0, WallPieces.HEIGHT, 0.0)),
 			Palette.shade(roof.surface_get_material(0) as StandardMaterial3D, tint * MapRoof.ROOF_TINT, MapRoof.ROOF_SATURATION,
 				0.02, Palette.DETAIL_THATCH), "Roof")
 	add_door(Vector3(0.0, 0.0, -depth * 0.5 - 0.02), tint)
@@ -1219,7 +1225,8 @@ func build_tree_model_rim(stairwell: Dictionary, look: Dictionary) -> bool:
 	var mesh: Mesh = RoomTrees.model_mesh(WayMouth.tree_model_of(stairwell), platform)
 	if mesh == null:
 		return false
-	add_piece(mesh, RoomTrees.model_placed(mesh, 0.0, LANDING_TOP, platform, 0.0), kit_material(mesh, look), RoomTrees.MODEL_NODE)
+	add_piece(mesh, RoomTrees.model_placed(mesh, 0.0, LANDING_TOP, platform, 0.0),
+		RoomTrees.model_shade(mesh, 0, look.get("tint", Palette.COUNTRY) as Color, float(look.get("saturation", Palette.SATURATION))), RoomTrees.MODEL_NODE)
 	return true
 
 func build_tree_rim(reach: Vector2, look: Dictionary) -> void:

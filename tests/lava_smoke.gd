@@ -101,7 +101,7 @@ func run() -> void:
 		check(sheet.layers == (RenderLayers.ROCK_LAYER if view.sky == SkyRule.UNDERGROUND else 1), "%s's lava is on its room's layer: %d" % [id, sheet.layers])
 		var box: AABB = sheet.mesh.get_aabb()
 		check(box.size.x > Grid.SIZE - 0.1 and box.size.z > Grid.SIZE - 0.1, "%s's lava covers its floor: %s" % [id, box])
-		var under: int = 0
+		var under: Array[String] = []
 		for probe: Vector3 in [Vector3.ZERO, Vector3(-6, 0, -6), Vector3(6, 0, 6), Vector3(-6, 0, 6), Vector3(6, 0, -6), Vector3(0, 0, 7), Vector3(7, 0, 0)]:
 			var lowest: float = INF
 			var faces: PackedVector3Array = sheet.mesh.get_faces()
@@ -110,10 +110,11 @@ func run() -> void:
 				if hit != null:
 					lowest = minf(lowest, (hit as Vector3).y)
 			var floor_there: float = DrawnGround.in_room(view, probe)
-			under += int(lowest == INF or lowest < floor_there + 0.02 or lowest > floor_there + 0.6)
+			if lowest == INF or lowest < floor_there + 0.02 or lowest > floor_there + 0.6:
+				under.append("%s: lava %.3f, floor %.3f" % [probe, lowest, floor_there])
 		var up_faces: PackedVector3Array = sheet.mesh.get_faces()
 		check((up_faces[2] - up_faces[0]).cross(up_faces[1] - up_faces[0]).y > 0.0, "%s's lava faces up" % id)
-		check(under == 0, "%s's lava lies just over its floor everywhere: %d of 7 places do not" % [id, under])
+		check(under.is_empty(), "%s's lava lies just over its floor everywhere: %d of 7 places do not: %s" % [id, under.size(), under])
 		var colours: PackedColorArray = sheet.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
 		var points: PackedVector3Array = sheet.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		var middle: float = 0.0

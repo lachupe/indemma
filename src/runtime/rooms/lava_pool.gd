@@ -78,7 +78,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var half: float = Grid.SIZE * 0.5
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var cells: int = int(roundf(Grid.SIZE / CaveRoomField.STEP)) if not spanned and CaveRoomField.of(view) != null else GRID
+	var cells: int = GRID if spanned else ReliefHeight.LATTICE
 	var heats := PackedFloat32Array()
 	for j: int in range(cells + 1):
 		for i: int in range(cells + 1):

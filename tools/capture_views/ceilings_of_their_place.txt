@@ -1,0 +1,15 @@
+havens-bakery-elven-1638:1638:eyes:0:0.45
+bree-balcony-tower-117695:117695:eyes:0:0.45
+moria-guard-room-34457:34457:eyes:0:0.45
+moria-guard-room-34459:34459:eyes:0:0.45
+causeway-walkway-118675:118675:eyes:0:0.45
+moria-first-hall-34062:34062:eyes:0:0.45
+blue-mountains-durins-hall-102665:102665:eyes:0:0.45
+hobbit-smial-103032:103032:eyes:0:0.45
+orc-keep-102813:102813:eyes:0:0.45
+men-cellar-104628:104628:eyes:0:0.45
+men-castle-passage-102825:102825:eyes:0:0.45
+men-tower-fornost-110156:110156:eyes:0:0.45
+rivendell-healing-hall-103024:103024:eyes:0:0.45
+cave-rock-109275:109275:eyes:0:0.45
+prancing-pony-inn-117079:117079:eyes:0:0.45

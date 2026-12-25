@@ -13,6 +13,7 @@ import numpy as np
 from bake.edges import way_sides
 from bake.shared import mapxml
 from bake.side_pieces import side_pieces_file
+from tests.old_bake_support import needs_bake  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORLD = os.path.join(ROOT, "data", "world")
@@ -50,6 +51,7 @@ def layout_of(rooms, frame):
     return types.SimpleNamespace(of=of, storey_of=lambda rid: rooms[(frame, rid)][1])
 
 
+@needs_bake
 def gates():
     head, rows = side_pieces_file.read(PIECES)
     role = head["roles"].index("kit_door")
@@ -66,7 +68,7 @@ def drawn_depths(head):
     """{record index: how deep the game draws that kit piece, a share of its model}: the poses after the records (kit_batches.py assemble())."""
     with open(PIECES, "rb") as file:
         raw = side_pieces_file.unpack(file.read())
-    at = side_pieces_file.split(raw)[1] + int(head["count"]) * side_pieces_file.width(head)
+    at = side_pieces_file.split(raw)[1] + int(head["count"]) * side_pieces_file.RECORD.itemsize
     if raw[at:at + 4] != b"KTB1":
         raise ValueError("side_pieces.bin holds no kit batches")
     tiles = struct.unpack_from("<I", raw, at + 4)[0]

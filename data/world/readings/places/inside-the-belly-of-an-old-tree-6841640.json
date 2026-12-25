@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "inside-the-belly-of-an-old-tree-6841640",
  "space": "space:inside-the-belly-of-an-old-tree",
- "bundle_hash": "ad14ee31c359",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A huge rotten old oak standing between a small river and the plains, entered through openings on its north and south sides into its hollow trunk, where termites and ensnaring roots lurk and the sky shows through the open top. A climb up the inside of the trunk leads to its decaying high branches, far above the ground, stinking of decay.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "you can see the sky lying above"
+   "quote": "you can see the sky lying above",
+   "text_hash": "666cdf3bd9eb"
   },
   {
    "key": "mume:7042228",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "f9ff389992dc"
   }
  ],
  "ways": [

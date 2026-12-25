@@ -62,7 +62,6 @@ KNOWN_LOCAL_PROFILE = {
     "src/shared/map/room_key.gd",
     "src/runtime/profile/discovery_policy.gd",
     "tools/bake_probe.gd",
-    "tools/band_body_probe.gd",
     "tools/batch_probe.gd",
     "tools/bridge_ends_probe.gd",
     "tools/building_fit_census.gd",
@@ -156,23 +155,13 @@ MAP_HASH_IN_CODE = re.compile(
     r"""|file_hash\s*\([^,()]+,\s*['"]sha(?:1|256)['"]"""
 )
 KNOWN_MAP_HASH_CODE = {
-    "bake/cave_shell/masonry.py",
     "bake/inputs/pandora_match.py",
-    "bake/inputs/room_reading.py",
-    "bake/inputs/sky.py",
     "src/runtime/features/edit/mapedit_request.gd",
     "src/runtime/session/sync_map.gd",
     "src/shared/map/map_catalogue.gd",
     "tools/found_gd/layout/space_rules_load.gd",
-    "tools/geo_tool.gd",
-    "tools/map_report.gd",
     "tools/pandora_place.py",
-    "tools/relief_reading_sides.py",
-    "tools/room_mobs.gd",
-    "tools/room_scout.py",
-    "tools/special_places.py",
     "bake/world_bake.py",
-    "tools/zone_models.gd",
 }
 KNOWN_MAP_HASH_DATA = {
     "data/world/world.json",

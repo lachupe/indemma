@@ -64,7 +64,7 @@ func stamps_of(ids: Array) -> Dictionary:
 	var knowledge := RecordingKnowledge.new()
 	var out: Dictionary = {}
 	for id: String in ids:
-		var room: Dictionary = RoomEmit.entry(catalogue, overlay, id, knowledge, {})
+		var room: Dictionary = RoomEmit.entry(catalogue, overlay, id, knowledge, {}, {})
 		for family: String in room.get("families", {}):
 			out[id + "|" + family] = room["families"][family]["stamp"]
 	return out
@@ -135,7 +135,7 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 	var knowledge := RecordingKnowledge.new()
 	for id: String in chosen:
 		made[id] = ground_of(id)
-		var room: Dictionary = RoomEmit.entry(catalogue, overlay, id, knowledge, {})
+		var room: Dictionary = RoomEmit.entry(catalogue, overlay, id, knowledge, {}, {})
 		check(not room.is_empty() and (room["families"] as Dictionary).has(RoomEmit.GROUND), "%s (%s): the bake's producer emits the room" % [id, chosen[id]])
 		if STOOD.has(id):
 			stand_otherwise(made[id], room["families"][RoomEmit.GROUND], STOOD[id])

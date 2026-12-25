@@ -139,7 +139,7 @@ source tools/machine.sh              # in a script: sets NICE, SCRATCH, TMPDIR, 
 | `NICE` | niceness of tests, probes, builds, bakes (0) |
 | `SCRATCH` | base folder for temporary files (`<storage>/tmp`, never `/tmp`); `tools/machine.sh` scopes `$SCRATCH` and `$TMPDIR` to `<base>/<agent>/<session>/<ticket>` using `INDEMMA_AGENT`/`INDEMMA_HARNESS`, `INDEMMA_SESSION_NAME`/`INDEMMA_SESSION_ID` (fallback: worktree name), and `INDEMMA_TICKET` (fallback: branch ticket/name or `general`). Setting `SCRATCH` in the environment uses that exact path unchanged. Inspect and sweep with `python3 tools/sweep_scratch.py`. |
 | `BAKE_WORKERS`, `BAKE_JOBS` | processes of the surface bake, of the one-core passes (all cores) |
-| `DEV_MODE` | 1: the game starts in developer mode, for the editor commands (0; never in a script run) |
+| `DEV_MODE` | 1: the game starts with the developer options on (0; never in a script run) |
 | `GODOT_SLOT_GB` | the charge of a command with no measured peak, and the unit of the memory budget of commands side by side: min(GODOT_SLOTS, MemTotal / this) x this GB (4.5; 0 for no memory budget); [memory](#godot-slots-and-memory) |
 | `GODOT_SLOT_LOAD` | no new Godot while the 1-minute load average is over this (12, the laptop's heat guard; 0 = off; PERF.51 rule A) |
 | `GODOT_SLOT_PACKAGE_RESERVE` | slots a running landing package keeps for its own jobs; other sessions may take the rest (2; PERF.51 rule C) |
@@ -243,6 +243,8 @@ A drawn `--script` run sees the player's `user://` through links under `INDEMMA_
 never costs the player's next start its compiled shaders. `INDEMMA_PLAYERS_ROOT` names that folder, so ScriptRun still
 keeps a tool from writing the player's rules and profiles. `XDG_DATA_HOME` given by the caller wins. Everything but the
 game runs without the player's frame cap (`--max-fps 0`).
+A `--script` run and every `tools/headless_gpu_run.sh` run are silent (`--audio-driver Dummy`) unless the caller
+names an audio driver or asks the game for sound (`-- --sound`).
 
 ## Jobs: job.sh and wait_for.sh
 

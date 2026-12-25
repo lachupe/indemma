@@ -9,6 +9,8 @@ from bake.shared import paths
 ROOT = Path(paths.ROOT)
 OWNER = ROOT / "bake" / "shared" / "keys.py"
 TEMPLATE = re.compile(r"\b(?:mume|mm):(?:[%{]|$)")
+GDSCRIPT_OWNER = ROOT / "src" / "shared" / "map" / "room_key.gd"
+GDSCRIPT_TEMPLATE = re.compile(r'"mume:(?:[%{]|"\s*\+)|\bSERVER_PREFIX\s*\+')
 PREFIX_NAMES = {"SERVER_PREFIX", "LINEAGE_PREFIX"}
 
 
@@ -33,6 +35,17 @@ class RoomKeyMakers(unittest.TestCase):
                 lines = sorted(set(handmade_keys(path.read_text(encoding="utf-8"))))
                 copies.extend(f"{path.relative_to(ROOT)}:{line}" for line in lines)
         self.assertEqual(copies, [], "Use bake.shared.keys.room_key, overlay_keys, or the resolver")
+
+    def test_only_room_key_gd_constructs_server_keys(self):
+        copies = []
+        for folder in ("src", "tools"):
+            for path in sorted((ROOT / folder).rglob("*.gd")):
+                if path == GDSCRIPT_OWNER:
+                    continue
+                for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                    if GDSCRIPT_TEMPLATE.search(line):
+                        copies.append(f"{path.relative_to(ROOT)}:{number}")
+        self.assertEqual(copies, [], "Use RoomKey.server or RoomKey.memory")
 
     def test_detects_room_key_constructors_without_flagging_complete_keys(self):
         for source in (

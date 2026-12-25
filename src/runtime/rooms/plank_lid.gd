@@ -8,14 +8,14 @@ const STRAP: float = 0.09
 const RING: float = 0.09
 const RING_SIDES: int = 8
 
-static var _made: Dictionary = {}
-
 static func boards(across: float) -> int:
 	return maxi(roundi(across / BOARD), 2)
 
 static func meshes(opening: Vector2) -> Array:
 	var size: Vector2 = opening.snappedf(0.01)
-	return ModelMeshes.keep(_made, size, func() -> Array: return build(size))
+	var key: String = "plank_lid|%s|%s" % [size.x, size.y]
+	return [ModelMeshes.of(key + "|timber", func() -> Mesh: return build(size)[0]),
+		ModelMeshes.of(key + "|plain", func() -> Mesh: return build(size)[1])]
 
 static func build(size: Vector2) -> Array:
 	var made := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)

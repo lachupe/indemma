@@ -16,7 +16,6 @@ const STEP: float = 4.0
 const EYE_DEFAULT: float = 29.0
 const TREE_SHADOW_NEAR: float = 20.0
 const TREE_SHADOW_TWIN: String = "TreeShadow"
-const LOD_PIXELS: Dictionary[String, float] = {"near": 6.0, "normal": 1.0, "far": 1.0}
 const WINDOW_CELLS: Dictionary[String, int] = {"near": 5, "normal": 8, "far": 8}
 const WHOLE_STOREY: Dictionary[String, bool] = {"near": false, "normal": true, "far": true}
 const FAR_CELLS: Dictionary[String, int] = {"near": 7, "normal": 12, "far": 15}
@@ -49,7 +48,7 @@ static func casts(size: float) -> bool:
 	return size > SHADOW_LEAST
 
 static func lod_pixels(detail: String = "") -> float:
-	return float(LOD_PIXELS[word(detail)])
+	return GraphicsSettings.LOD_PIXELS[word(detail)]
 
 static func hold(detail: String = "") -> float:
 	return float(HOLD[word(detail)])
@@ -170,6 +169,13 @@ static func camera_end(node: GeometryInstance3D, end: float, margin: float = 0.0
 	node.visibility_range_end_margin = margin
 	node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF if fade \
 		else GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+
+static func band(node: GeometryInstance3D, begin: float, end: float, margin: float) -> void:
+	node.visibility_range_begin = begin
+	node.visibility_range_begin_margin = margin if begin > 0.0 else 0.0
+	node.visibility_range_end = end
+	node.visibility_range_end_margin = margin if end > 0.0 else 0.0
+	node.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
 
 static func none(node: GeometryInstance3D) -> void:
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

@@ -36,7 +36,7 @@ const WAYMARK_BANK_STEP: float = 0.7
 ## the land at its spot and a step either side of it along its facing, not sunk into the bank that rises steeply beside the river
 ## (Tharbad's west gate, 11262 east: the bank 1.5 over its foot). Any other model keeps `height`.
 static func on_bank(layout: MapLayout, room: String, way: Dictionary, at: Vector2, facing: float, height: float, outer: StringName) -> float:
-	if str(way["icon"]) != PortalIcon.WAYMARK or not layout.terrain_of(room) in SpaceSchema.WATER_GROUNDS or outer != MapLayout.WORLD \
+	if str(way["icon"]) != PortalIcon.WAYMARK or not Vocab.has_terrain("open_water", layout.terrain_of(room)) or outer != MapLayout.WORLD \
 			or not layout.has_land():
 		return height
 	var middle: Vector2 = layout.centre_of(room) * Grid.SIZE
@@ -752,7 +752,7 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 	# A front the bake stood raises no foot: the bake owns the land under it (a hole is the bake's to fill, not a grey crag of the game's).
 	# A way-in model, seated or not, raises none either (`entrance`: its base is already at the lowest land, Placement no_foot).
 	if foot > 0.0 and not stood and not entrance and not settled and not cut and not grounded:
-		add_foot(icon, box, foot + FOOT_SINK, look)
+		lay_foot(icon, box, foot + FOOT_SINK, look)
 		done["foot"] = foot
 	done["drop"] = was - icon.position.y
 	done["footing"] = int(footing)
@@ -773,6 +773,12 @@ static func rim_ground(icon: Node3D, box: AABB, ground: Callable) -> float:
 			total += float(ground.call(icon.transform * local))
 			count += 1
 	return total / float(count)
+
+static func lay_foot(icon: PortalIcon, box: AABB, depth: float, look: Dictionary) -> void:
+	if icon.has_meta(HouseKitCrown.PLAN_FOOT_META):
+		HouseKitCrown.sink_plan_foot(icon, depth - box.position.y)
+	else:
+		add_foot(icon, box, depth, look)
 
 ## A crag of rock under the model from its base down `depth`, the box's rectangle and a little more.
 ## Never under a way-in model: the bake seats those (tests/test_entrance_no_foot.py).
@@ -1059,8 +1065,8 @@ static func support_house(roof: MapRoof, layout: MapLayout, origin: Vector3i) ->
 	if not channel.is_empty():
 		var support := waterway_support(hull, top, soil, scale, channel)
 		if support != null:
-			roof.add_mesh(support, HouseKitCrown.material_for("stone"), Placement.FOOT)
+			roof.add_mesh(support, HouseScans.material_for("stone"), Placement.FOOT)
 		return
 	var skirt := house_skirt(hull, top, soil, scale)
 	if skirt != null:
-		roof.add_mesh(skirt, HouseKitCrown.material_for("stone"), Placement.FOOT)
+		roof.add_mesh(skirt, HouseScans.material_for("stone"), Placement.FOOT)

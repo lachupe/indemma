@@ -7,6 +7,7 @@ import struct
 from bake.shared import common, manifest
 
 IN = "room_tiles.in"
+NUMBERS = "room_tiles.floor_numbers"
 GROUND = "room_tiles.ground"
 TREES = "room_tiles.trees"
 PROPS = "room_tiles.props"
@@ -23,12 +24,13 @@ FAMILIES = ("ground",) + tuple("trees." + kit for kit in KITS) + ("props",)
 FAMILY_BITS = {"ground": 1, "trees.full": 2, "trees.light": 4, "props": 8}
 PRODUCER = "src/shared/rooms/ground_producer.gd"
 DRESSING = "src/shared/rooms/dressing_site.gd"
+NUMBERS_CODE = "src/shared/rooms/floor_numbers.gd"
 HARNESS = "bake/room_tiles/produce.gd"
 RAW_SIZE = struct.Struct("<I")
 
 
 def code_stamp(root=manifest.PROJECT):
-    return {rel: manifest.code_sha(os.path.join(root, rel)) for rel in manifest.gd_files(PRODUCER, DRESSING, HARNESS, root=root)}
+    return {rel: manifest.code_sha(os.path.join(root, rel)) for rel in manifest.gd_files(PRODUCER, DRESSING, NUMBERS_CODE, HARNESS, root=root)}
 
 
 def code_key(stamp):

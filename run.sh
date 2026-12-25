@@ -127,7 +127,7 @@ if [[ " $* " != *" --import "* ]] && ! { cache_current && imports_current; }; th
       else
         import_code=75
       fi
-      if (( import_code == 75 )) && ! cache_current && { [[ ! -x tools/godot_slot.sh ]] || (( import_wait == 120 )); }; then
+      if (( import_code == 75 )) && { { [[ ! -x tools/godot_slot.sh ]] && ! cache_current; } || { (( import_wait == 120 )) && ! { cache_current && imports_current; }; }; }; then
         nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-900}" "$engine" --path "$PWD" --headless --import >> .godot/run-import.log 2>&1 || true
       elif (( import_code == 75 )) && { ! cache_current || { (( test_script )) && ! imports_current; }; }; then
         echo "run.sh: NO SLOT for the import (neither pass nor failure; run it again)" >&2
@@ -139,7 +139,7 @@ if [[ " $* " != *" --import "* ]] && ! { cache_current && imports_current; }; th
     echo "run.sh: the class cache is still out of date; see .godot/run-import.log, or run: ./run.sh --headless --import" >&2
     (( test_script )) && exit 1
   fi
-  imports_current || { echo "run.sh: some assets' import is still stale after the import:" >&2; python3 tools/stale_imports.py >&2; }
+  imports_current || { echo "run.sh: some assets' import is still stale after the import:" >&2; python3 tools/stale_imports.py >&2 || (( ! test_script )); }
   touched="$(git status --short -- '*.import' 2>/dev/null || true)"
   if [[ -n "$touched" ]]; then
     echo "run.sh: note, $(wc -l <<< "$touched") .import files differ from git (the import, or work in progress; left as they are):" >&2
@@ -227,6 +227,8 @@ if (( ! game )); then
   for argument in "$@"; do
     case "$argument" in --headless) unset DISPLAY WAYLAND_DISPLAY; break ;; --) break ;; esac
   done
+  audio=()
+  if runs_script "$@"; then silent_audio "$@"; fi
   limit="${INDEMMA_TIMEOUT:-900}"
   for argument in "$@"; do
     case "$argument" in
@@ -234,12 +236,12 @@ if (( ! game )); then
         # INDEMMA_ENGINE_WRAP: words put before the engine, so that a tracer sees the engine and what it starts and
         # not this script's own look at every script (tests/run_all.sh --record-deps: strace).
         if [[ "$limit" != 0 ]]; then
-          exec timeout -k 30 "$limit" ${INDEMMA_ENGINE_WRAP:-} "$engine" --path "$PWD" --max-fps 0 "${log[@]}" "$@"
+          exec timeout -k 30 "$limit" ${INDEMMA_ENGINE_WRAP:-} "$engine" --path "$PWD" --max-fps 0 "${log[@]}" ${audio[@]+"${audio[@]}"} "$@"
         fi ;;
       --) break ;;
     esac
   done
-  exec ${INDEMMA_ENGINE_WRAP:-} "$engine" --path "$PWD" --max-fps 0 "${log[@]}" "$@"
+  exec ${INDEMMA_ENGINE_WRAP:-} "$engine" --path "$PWD" --max-fps 0 "${log[@]}" ${audio[@]+"${audio[@]}"} "$@"
 fi
 export INDEMMA_RELAUNCH_CODE=75
 # FIX.826: run.sh is the developer's game, so it keeps the system's core dumps for debugging (the user, 2026-12-03:

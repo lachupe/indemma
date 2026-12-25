@@ -1272,6 +1272,8 @@ meshy/low/props/meshy-arcane-workshop/Arcane_Winch_Chain_Pillar_Image_2.jpg  # r
 meshy/low/props/meshy-arcane-workshop/Arcane_Winch_Drum.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy/low/props/meshy-arcane-workshop/Arcane_Winch_Drum_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy/low/props/meshy-arcane-workshop/Arcane_Winch_Drum_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy/low/props/meshy-bm-halls/Dwarven_Marble_Throne.glb
+meshy/low/props/meshy-bm-halls/Dwarven_Marble_Throne_Image_0.jpg
 meshy/low/props/meshy-demon-dungeon-wall/Dungeon_Banner_Red_Crest.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy/low/props/meshy-demon-dungeon-wall/Dungeon_Banner_Red_Crest_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy/low/props/meshy-demon-dungeon-wall/Dungeon_Banner_Red_Crest_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
@@ -2402,8 +2404,8 @@ meshy/low/props/meshy-ways/Way_Cave_Mouth_Narrow.glb
 meshy/low/props/meshy-ways/Way_Cave_Mouth_Narrow_Image_0.jpg
 meshy/low/props/meshy-ways/Way_Cave_Mouth_Wide.glb
 meshy/low/props/meshy-ways/Way_Cave_Mouth_Wide_Image_0.jpg
-meshy/low/props/meshy-ways/Way_Iron_Throne_Raised_Dais.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
-meshy/low/props/meshy-ways/Way_Iron_Throne_Raised_Dais_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy/low/props/meshy-ways/Way_Iron_Throne_Raised_Dais.glb  # reserved: drawn only by the hand rows of 7928, 102838, 9321 (FIX.1369)
+meshy/low/props/meshy-ways/Way_Iron_Throne_Raised_Dais_Image_0.jpg  # reserved: drawn only by the hand rows of 7928, 102838, 9321 (FIX.1369)
 meshy/low/props/meshy-ways/Way_Mine_Timber_Opening.glb
 meshy/low/props/meshy-ways/Way_Mine_Timber_Opening_Image_0.jpg
 meshy/low/props/meshy-ways/Way_Rock_Cut_Steps.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it

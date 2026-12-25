@@ -22,7 +22,7 @@ static func room_rows(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapL
 		rooms[id] = record
 	var made: RoomRowsFile = RoomRowsFile.of({RoomRowsFile.RANK_COUNT: rank, RoomRowsFile.PATHS_DRAWN: layout.paths_drawn,
 		RoomRowsFile.ROOMS: rooms, RoomRowsFile.FEET: feet(catalogue, layout, behind)})
-	made.paths = path_rows(catalogue, layout)
+	made.paths = path_rows(catalogue, overlay, layout)
 	return made
 
 static func listed_storey(layout: MapLayout, id: String) -> int:
@@ -33,12 +33,7 @@ static func listed_storey(layout: MapLayout, id: String) -> int:
 static func feet(catalogue: MapCatalogue, layout: MapLayout, behind: Dictionary[String, bool]) -> Dictionary:
 	var found: Array = spaces_index(catalogue)
 	var claims: Dictionary = found[0]
-	var watch: Dictionary = {}
-	for id: String in found[1]:
-		for space: StringName in found[1][id]:
-			if not watch.has(space):
-				watch[space] = PackedStringArray()
-			(watch[space] as PackedStringArray).append(id)
+	var watch: Dictionary = watch_lists(found[1])
 	var result: Dictionary = {}
 	for space: StringName in claims:
 		var cells: Array = claims[space]
@@ -146,7 +141,6 @@ static func behind_rooms(rooms: RoomTable) -> Dictionary[String, bool]:
 static func spaces_index(catalogue: MapCatalogue) -> Array:
 	var layout: MapLayout = catalogue.layout
 	var space_claims: Dictionary[StringName, Array] = {}
-	var space_watch: Dictionary = {}
 	var claims: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	var on_land: Dictionary[StringName, bool] = {}
 	for cell: Vector3i in claims:
@@ -169,19 +163,35 @@ static func spaces_index(catalogue: MapCatalogue) -> Array:
 				space_claims.erase(space)
 			else:
 				space_claims[space] = kept
-	for space: StringName in space_claims:
-		var front: Dictionary = layout.front_way(space)
+	var space_watch: Dictionary = space_watchers(space_claims.keys(), layout.front_way,
+		func(space: StringName) -> Array: return TypedRead.arr(layout.space(space), "members"),
+		func(id: String) -> bool: return catalogue.room_table.has(id))
+	return [space_claims, space_watch]
+
+static func space_watchers(spaces: Array, front_of: Callable, members_of: Callable, known: Callable) -> Dictionary:
+	var space_watch: Dictionary = {}
+	for space: Variant in spaces:
+		var front: Dictionary = front_of.call(space)
 		var from: String = str(front.get("room", ""))
 		var watched: Array = [from, str(front.get("to", ""))]
-		if from.is_empty() or not catalogue.room_table.has(from):
-			watched.append_array(layout.space(space).get("members", []))
+		if from.is_empty() or not known.call(from):
+			watched.append_array(members_of.call(space))
 		for id: Variant in watched:
 			if str(id).is_empty():
 				continue
 			if not space_watch.has(str(id)):
 				space_watch[str(id)] = []
 			(space_watch[str(id)] as Array).append(space)
-	return [space_claims, space_watch]
+	return space_watch
+
+static func watch_lists(space_watch: Dictionary) -> Dictionary:
+	var watch: Dictionary = {}
+	for id: String in space_watch:
+		for space: StringName in space_watch[id]:
+			var held: PackedStringArray = watch.get(space, PackedStringArray())
+			held.append(id)
+			watch[space] = held
+	return watch
 
 static func foot_rule(layout: MapLayout, space: StringName, cells: Array) -> Dictionary:
 	var record: Dictionary = layout.space(space)
@@ -201,10 +211,10 @@ static func foot_rule(layout: MapLayout, space: StringName, cells: Array) -> Dic
 		"colour": Color(Vocab.ground_colour(terrain)),
 		"kind": int(GroundKinds.TYPES.get(terrain, 0)), "terrain": terrain}
 
-static func path_rows(catalogue: MapCatalogue, layout: MapLayout) -> Array[Dictionary]:
+static func path_rows(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	var seen: Dictionary[PathRecord, bool] = {}
-	var width: float = WayShape.trail_width()
+	var trail: float = WayShape.trail_width()
 	for key: String in layout.paths:
 		var record: PathRecord = layout.paths[key]
 		if seen.has(record):
@@ -218,6 +228,15 @@ static func path_rows(catalogue: MapCatalogue, layout: MapLayout) -> Array[Dicti
 		var doors: Array = []
 		if MapPresentation.secret_door(catalogue.room_table.exit_of(record.from, record.dir)):
 			doors.append([record.from, record.dir])
+		var near: float = trail
+		var far: float = trail
+		var sides: Array[int] = []
+		for crossing: PathRecord.Crossing in record.crossings:
+			sides.append(crossing.side)
+		if PathRules.road_in_line(layout, record.from, record.dir, record.to, sides):
+			near = MapPresentation.road(catalogue, overlay, record.from, record.dir).get("width", trail)
+			far = MapPresentation.road(catalogue, overlay, record.to, Grid.SIDES[record.enter_side]).get("width", trail)
+		var step: float = (far - near) / float(record.crossings.size() - 1)
 		var cells: Array[Vector2i] = []
 		var roads := PackedColorArray()
 		var offsets: Array = []
@@ -227,10 +246,12 @@ static func path_rows(catalogue: MapCatalogue, layout: MapLayout) -> Array[Dicti
 			var widths := Color(0, 0, 0, 0)
 			var bytes := PackedByteArray([RoadOffsets.OFFSET_ZERO, RoadOffsets.OFFSET_ZERO, RoadOffsets.OFFSET_ZERO, RoadOffsets.OFFSET_ZERO])
 			var into: int = (coming.side + 2) % 4
-			widths[into] = width
-			bytes[into] = path_offset_byte(into, coming.offset, width)
-			widths[leaving.side] = width
-			bytes[leaving.side] = path_offset_byte(leaving.side, leaving.offset, width)
+			var before: float = near + step * float(index)
+			var after: float = near + step * float(index + 1)
+			widths[into] = before
+			bytes[into] = path_offset_byte(into, coming.offset, before)
+			widths[leaving.side] = after
+			bytes[leaving.side] = path_offset_byte(leaving.side, leaving.offset, after)
 			cells.append(record.cells[index])
 			roads.append(widths)
 			offsets.append(bytes)

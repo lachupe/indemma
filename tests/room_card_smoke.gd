@@ -801,6 +801,23 @@ func in_the_game() -> void:
 	check(info.copy_id.visible, "with its Copy button")
 	check(info.people_list.tooltip_text.is_empty() and info.things_list.tooltip_text.is_empty()
 		and people.mouse_filter == Control.MOUSE_FILTER_STOP, "the rows carry words only: no tooltip of their own, nor the card's")
+	await undrawn_checks(info)
+
+func undrawn_checks(info: InfoBar) -> void:
+	var people: Array[Dictionary] = []
+	for id: int in range(101, 101 + RoomOccupants.DRAWN_MOST + 8):
+		people.append({"id": id, "name": "an orc", "type": "npc", "position": "standing"})
+	link.feed([[Protocol.ROOM_CHARS_SET, people]])
+	await settle(3)
+	check(info.undrawn_label.is_visible_in_tree() and info.undrawn_label.text == "+8 more" and RoomOccupantsDrawn.undrawn(app.occupants) == 8,
+		"eight without a figure are said: %s" % info.undrawn_label.text)
+	check(info.words_rect().encloses(info.undrawn_label.get_global_rect().intersection(info.words_rect()))
+		and info.undrawn_label.global_position.y >= info.people_list.get_global_rect().end.y, "under the people")
+	link.feed([[Protocol.ROOM_CHARS_REMOVE, 101]])
+	check(info.undrawn_label.text == "+7 more", "one leaves and one fewer is missing: %s" % info.undrawn_label.text)
+	for id: int in range(102, 109):
+		link.feed([[Protocol.ROOM_CHARS_REMOVE, id]])
+	check(not info.undrawn_label.visible and RoomOccupantsDrawn.undrawn(app.occupants) == 0, "all drawn, nothing said")
 
 ## The id's copy icon, with the developer options on (FEAT.27): right after the number on the name's line and short of
 ## the Description button; a click on it copies the map's number as plain digits and the notice under the exits says

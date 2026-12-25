@@ -8,6 +8,8 @@ extends "res://tests/test_support.gd"
 func _initialize() -> void:
 	call_deferred("run")
 
+const RIDERS: int = 30
+
 var failed: bool = false
 
 ## A failed check is reported and the test runs on to its end, which gives the verdict (as creatures_smoke): ending
@@ -16,6 +18,9 @@ func run() -> void:
 	protocol_checks()
 	naming_checks()
 	mount_checks()
+	look_checks()
+	change_checks()
+	worded_mount_checks()
 	await layout_checks()
 	await direction_checks()
 	await pairing_checks()
@@ -61,6 +66,89 @@ func mount_checks() -> void:
 	link.receive("Room.Chars.Remove 2")
 	check(chars.own_mount() == -1, "and the mount leaving ends it")
 	vitals.free()
+	chars.free()
+	link.free()
+
+func change_checks() -> void:
+	var link := MumeLink.new()
+	var chars := RoomChars.new()
+	chars.listen(link)
+	var told: Array[Array] = []
+	chars.people_changed.connect(func() -> void: told.append(chars.order.duplicate()))
+	for said: Array in [
+			['Room.Chars.Set [{"id":2,"name":"an orc"},{"id":3,"name":"an orc"}]', [2, 3]],
+			['Room.Chars.Set [{"id":3,"name":"an orc"},{"id":2,"name":"an orc"}]', [3, 2]],
+			['Room.Chars.Set [{"id":4,"name":"a troll"},{"id":2,"name":"an orc","position":"resting"}]', [4, 2]],
+			['Room.Chars.Add {"id":5,"name":"a warg"}', [4, 2, 5]],
+			['Room.Chars.Update {"id":5,"position":"resting"}', [4, 2, 5]],
+			["Room.Chars.Remove 4", [2, 5]]]:
+		told.clear()
+		link.receive(said[0])
+		check(told.size() == 1 and told[0] == said[1], "%s says once that the people changed, when all of it is known: %s" % [said[0], told])
+	told.clear()
+	link.receive('Room.Chars.Update {"id":5,"position":"resting"}')
+	check(told.is_empty(), "and nothing changed says nothing")
+	chars.free()
+	link.free()
+
+func worded_mount_checks() -> void:
+	var chars := RoomChars.new()
+	var people: Array[Dictionary] = []
+	for index: int in range(RIDERS):
+		people.append({"id": 100 + index, "name": "*an Orc*", "desc": "*an Orc* is here, riding a hungry warg."})
+	for index: int in range(RIDERS):
+		people.append({"id": 200 + index, "name": "a hungry warg", "desc": "A hungry warg is standing here, ridden by *an Orc*."})
+	chars.apply_set(people)
+	var expected: Dictionary[int, int] = {}
+	for index: int in range(RIDERS):
+		expected[100 + index] = 200 + index
+	var pairs: Dictionary[int, int] = chars.mount_pairs()
+	check(pairs == expected, "%d riders and as many mounts told by words: each rider its own mount, in MUME's order: %s" % [RIDERS, pairs])
+	chars.apply_update({"id": 100, "fighting": 101})
+	check(is_same(chars.mount_pairs(), pairs), "a blow does not have the pairs worked out again")
+	chars.apply_remove(100)
+	check(not chars.mount_pairs().has(100) and chars.mount_pairs().size() == RIDERS - 1, "a rider gone rides nothing: %s" % [chars.mount_pairs()])
+	chars.apply_remove(201)
+	check(not 201 in chars.mount_pairs().values(), "and a mount gone is nobody's")
+	chars.apply_add({"id": 300, "name": "a white horse", "desc": "A white horse is standing here, ridden by you."})
+	check(chars.own_mount() == 300, "one the player comes in on is the player's own")
+	chars.apply_update({"id": 300, "name": "a grey horse", "desc": "A grey horse is standing here."})
+	check(chars.own_mount() == -1, "until the player gets off")
+	chars.free()
+
+func look_checks() -> void:
+	var link := MumeLink.new()
+	var chars := RoomChars.new()
+	chars.listen(link)
+	var said: Array[String] = []
+	chars.occupants_reset.connect(func() -> void: said.append("reset"))
+	chars.occupant_added.connect(func(id: int, _mob: Dictionary) -> void: said.append("added %d" % id))
+	chars.occupant_updated.connect(func(id: int, _mob: Dictionary, _changed: PackedStringArray) -> void: said.append("updated %d" % id))
+	chars.occupant_removed.connect(func(id: int, _mob: Dictionary) -> void: said.append("removed %d" % id))
+	var people: String = '{"id":2,"name":"an orc","fighting":"you"},{"id":3,"name":"a warg"}'
+	var hears: Callable = func(room: String, list: String) -> Array[String]:
+		said.clear()
+		link.receive("Room.Info " + room)
+		link.receive("Room.Chars.Set [%s]" % list)
+		return said.duplicate()
+	var here: String = '{"id":705,"name":"Market Square"}'
+	check(hears.call(here, people) == ["reset"], "the first room is a reset")
+	check(hears.call(here, people).is_empty(), "a look with nothing changed says nothing: %s" % [said])
+	check(hears.call(here, '{"id":4,"name":"a troll"},{"id":3,"name":"a warg","position":"resting"}') == ["removed 2", "added 4", "updated 3"],
+		"a look says who left, came and changed: %s" % [said])
+	check(chars.order == [4, 3], "and MUME's order is the look's: %s" % [chars.order])
+	var next: String = '{"id":706,"name":"Market Square"}'
+	check(hears.call(next, people) == ["reset"], "a room of the same name is another room")
+	check(hears.call(here, people) == ["reset"], "and one with the same people in it too")
+	link.receive("Room.Info " + next)
+	check(hears.call(here, people) == ["reset"], "there and back with no people told between is a reset")
+	check(hears.call('{"name":"Market Square"}', people) == ["reset"], "a room without an id is a reset")
+	check(hears.call('{"name":"Market Square"}', people) == ["reset"], "and again")
+	check(hears.call('{"id":0,"name":"Market Square"}', people) == ["reset"], "the id 0 is no room: a reset")
+	check(hears.call('{"id":0,"name":"Market Square"}', people) == ["reset"], "and the next room told as 0 is another")
+	hears.call(here, people)
+	link.link_state_changed.emit("disconnected")
+	check(hears.call(here, people) == ["reset"], "the same room after the link was lost is a reset")
 	chars.free()
 	link.free()
 

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "hidden-glade-15163130",
  "space": "space:hidden-glade",
- "bundle_hash": "9476582968d8",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A secret glade in Lorien behind a hidden door in the hemlocks west of a misty glen: soft grass, moths and twilight inside a ring of dark elms. A grey rope ladder climbs the bole of a tall elm to a carved wooden flet high in its crown, the only other room.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Silvery moths flutter above the soft grass"
+   "quote": "Silvery moths flutter above the soft grass",
+   "text_hash": "9ffa6036b6ab"
   },
   {
    "key": "mume:11618921",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "High in the crown of a tall elm"
+   "quote": "High in the crown of a tall elm",
+   "text_hash": "179e545ce6f9"
   }
  ],
  "ways": [

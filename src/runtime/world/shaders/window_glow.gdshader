@@ -55,13 +55,13 @@ void fragment() {
 	vec3 lead_col = srgb_in(vec3(0.09, 0.08, 0.07));
 	vec3 warm_a = srgb_in(vec3(1.0, 0.44, 0.09));
 	vec3 warm_b = srgb_in(vec3(1.0, 0.62, 0.18));
-	vec3 glow_colour = mix(warm_a, warm_b, warmth) * hearth;
+	vec3 glow_colour = to_output(mix(warm_a, warm_b, warmth)) * hearth;
 	vec3 surface = mix(glass_day, lead_col, lead);
 	surface = mix(surface, timber, wood);
 	ALBEDO = to_output(surface);
 	ROUGHNESS = mix(mix(0.18, 0.55, lead), 0.88, wood);
 	SPECULAR = mix(mix(0.72, 0.35, lead), 0.12, wood);
-	float gain = OUTPUT_IS_SRGB ? 1.0 : 1.85;
+	float gain = OUTPUT_IS_SRGB ? 1.0 : 1.2;
 	float pane_mask = (1.0 - wood) * (1.0 - lead * 0.82);
 	EMISSION = glow_colour * (pane_mask * active * gain);
 }

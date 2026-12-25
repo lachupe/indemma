@@ -216,7 +216,7 @@ palisaded village is drawn as from outside (`TownModel`, `PalisadeRing.stand()`)
 
 ## Bands of open country
 
-A closed side under the sky is not masonry. `RoomBands.build_band()` lays a band of the land's growth or rock along a
+A closed side under the sky is not masonry. The bake lays a band of the land's growth or rock along a
 wandering line across the edge (`band_line()`), never along the cell's straight edge: places along it
 (`band_places()`), how far it runs (`band_range()`), where it thins (`band_open()`), each piece varied in size, turn,
 lean and shade. It is drawn from the edge, not the room, so both rooms build the same band. A hedgerow
@@ -247,11 +247,12 @@ Where two rooms side by side stand at different heights, the higher room builds 
 (`RoomCliffs`). From a bank's height up, a face no way crosses is a cliff of faceted
 rock (`build_cliff()`, `RoomFaces.face_look()`): columns that tone from the bank's rock to the land's own (`CLIFF_TONE` 5 to 10
 units), lit as the land is from the north-west (`RELIEF_FROM`, `RELIEF_FILL`, `RELIEF_GAIN`), with waves and streaks
-along the row. `RoomAttach.floor_shader()` picks a floor's shader by its
-`terrain_type`: `terrain_land.gdshader` for dry ground (0 to 3, with a barrow's mound and the ground under a building),
-`terrain_water.gdshader` for open water, shallows and rapids (4 to 6), `terrain_bottom.gdshader` for the sea bottom (7). All
-three share `terrain_body.gdshaderinc`. `RoomAttach.ground_material()` makes the material and binds the noise tile the rock is
-drawn from (`assets/noise/fbm_tile.png`, built by `tools/fbm_tile.py`). [ground-and-ways.md](ground-and-ways.md) has
+along the row. `RoomAttach.floor_shader()` picks `terrain_floor.gdshader`, or `terrain_floor_cut.gdshader` where the room cuts land away
+(`land_sides`), for every terrain type: dry ground (0 to 3), the bed and bank of water, shallows and rapids (4 to 6, slot 0 the bed
+by `FloorSlots.bed_material()`, `where.a` the shore margin that masks snow, ice and wet) and the sea bottom (7, `bottom_pebbles`).
+The water itself is a sheet of `water_surface.gdshader` (`MapTerrain.build_floor_water()`): the floor's own mesh plus 0.04 for a room of water,
+hidden until the room's `FloorPicture` settles and then reading the same shore texture as the floor (full water to the edge when the
+picture has no row), and a storey up for the sea bottom. `RoomAttach.ground_material()` makes the floor's material. [ground-and-ways.md](ground-and-ways.md) has
 the edges between floors and land. A floor the player never sees (the record's `hidden`, water on painted land, or a room under the
 baked cave shell) gets no `TerrainSurface` node and no material: `RoomAttach.ground()` keeps its facts on the view (`floor_inputs`,
 `floor_laid`, `floor_undrawn`, `floor_transform`), which swimming, footing, borders, hedges, the soil skirt and the floor-kind dressing
@@ -317,11 +318,32 @@ Both rooms read it the same way, so their copies agree. The looks: `growth` a ga
 tall flanks and two halves of the growth (or cut branches, `BRANCH_DOOR`) as leaves, shaped by `growth_look()`; `rock`
 a boulder between two shoulder stones that rolls aside; `ground` a low earth mound with a dark mouth;
 `fence` a post-and-rail fence with a timber field gate; `log` a fallen trunk. Nothing gets a frame unless built.
+A way in that stands a house model (a portal with a `model`) is drawn by that model, which hangs its leaf on its inside face only. Where
+a hand states the look `fence` on the outside room's side of that way, the portal says `gated`: the way draws that gate with its own
+leaf on the outside, the portal's model stands behind it, and the side pass lays the way as a course gate's (`portal_look.fence_gate()`,
+`WaySides.model_of()`): the fence runs from the gate to both corners (`building_fronts.beyond()` gives no front for it) and the house stands at least the course gate's gap (5.0) behind the fence line. No other look and no unstated look does this.
 
 **Secrets.** With Discovery mode on, a secret door not found is not in `exits_of()`, so its side is a side with no way
 out: no gap, leaf, frame or label, and `door_look()` is never asked. Found (`search`), the side is built again with its
 leaf and "◇ name". With Discovery mode off every door is drawn as found. The label is always the map's own name
 (`door_label()`); no reading or room word ever reaches a label or a command.
+
+**A way out of an instance is named** (FEAT.325). Each way from a room of an instance to a room that is neither in that instance
+nor in a place inside it (the world, an outer place or a neighbouring instance) is named by one arrow and one name
+(`RoomExits.build_way_out_label()`), shown only in the player's own room. A way up or down that already has its drawn arrow
+(`MapRoomView.way_arrow()`) gets the name alone, right beside that arrow; a one-way leaving by a side gets the name alone at its
+floor mark; every other way gets a small arrow-and-name label at its opening. A way drawn over a wall
+(`WayObject.marker()`) adds no marker of its own where this label stands. With Discovery mode on it shows only once the room
+beyond has been visited, and never for a secret way not yet found. A room with no name gets no label, and where the label and
+another exit word or way arrow crowd, the label stacks a line higher (as a crowded figure's name
+does), and gives way only where no line above is free. It is drawn over the walls and posts in front of it, so that it reads whole. A miniature entered from the side is not an instance and has none; one entered
+from above or below is drawn as a place of its own and has them. No frame or arch comes with the label
+(`tests/way_out_labels_smoke.gd`).
+
+Where the label brings its own arrow, it points where the way goes on the screen: for a side, from the room's middle through the opening as the
+camera now sees it (the nearest of eight arrows, held a little past a boundary so that it does not flicker; straight ahead reads
+↑), and ↑ or ↓ always for a way up or down. The name stays where it is when the arrow changes (`SteadyLabel.point_out()`). A
+named window's marker (`RoomExits.way_marker()`) turns the same way.
 
 ## Buildings and their lids
 

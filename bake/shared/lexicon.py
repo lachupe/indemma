@@ -65,6 +65,12 @@ def compared():
     return "(?:" + "|".join(table()["compared_words"]) + ")"
 
 
+@code_ran.memo()
+def slope_side():
+    """A whole-word, case-blind regex of the words of a slope that boulders lie on (bake/side_pieces/side_strewn.py)."""
+    return re.compile(r"\b(?:" + "|".join(table()["slope_side_words"]) + r")\b", re.I)
+
+
 def hill_name():
     return pattern(*HILL_FORMS)
 

@@ -7,7 +7,6 @@ extends RefCounted
 #   INDEMMA_HEIGHTS=off    the story off: HeightStory reads no heights.json (the bake's Godot inputs are made on the unlifted
 #                         layout). The floors the land carries are still the folder's heights.json (WorldSurface.load_fine()).
 #   MUME_CUTS=off         reads no cuts.bin (the before of a look at the faces on the same bake).
-#   MUME_LAND_PAINT=off   reads no paint (the land as before R6, LandPaint).
 #   MUME_WATER=off|sheets draws no water, or the sheets without the steps' falls (WaterReaches; the before of a capture).
 #
 # Every JSON file of the bake the game reads is read from its binary twin (WorldPack, FEAT.519: NAME.var beside NAME.json).
@@ -26,6 +25,7 @@ const NAMED: Array[String] = [WORLD, HEIGHTS, MASSIFS, SEA_MASK]
 
 const CAVE_SHELL: String = "cave_shell.bin"
 const ROOM_TILES: String = "room_tiles.bin"
+const FLOOR_PICTURES: String = "floor_pictures.bin"
 const WAYS: String = "ways.json.gz"
 const FRONT_STAIRS: String = "front_stairs.json"
 const MOUTH_SEATS: String = "mouth_seats.json"
@@ -48,7 +48,6 @@ const MAP_FILES: Array[String] = [CAVE_SHELL, WAYS, FRONT_STAIRS, MOUTH_SEATS, R
 const WORLD_FINE_ENV: String = "MUME_WORLD_FINE"
 const HEIGHTS_ENV: String = "INDEMMA_HEIGHTS"
 const CUTS_ENV: String = "MUME_CUTS"
-const PAINT_ENV: String = "MUME_LAND_PAINT"
 const GROUND_SURFACE_ENV: String = "MUME_GROUND_SURFACE"
 const WATER_ENV: String = "MUME_WATER"
 ## Every environment variable that changes which bake files are read or drawn, and what it does.
@@ -56,7 +55,6 @@ const ENVIRONMENT: Dictionary[String, String] = {
 	WORLD_FINE_ENV: "a trial bake's folder: every bake file is read from it instead of data/world",
 	HEIGHTS_ENV: "off: the story off (HeightStory reads no heights.json)",
 	CUTS_ENV: "off: read no cuts.bin",
-	PAINT_ENV: "off: read no paint (LandPaint)",
 	GROUND_SURFACE_ENV: "off: the land without the ground pictures (LandBind.ground_maps())",
 	WATER_ENV: "off: draw no water; sheets: the sheets without the falls (WaterReaches)",
 }
@@ -107,10 +105,6 @@ static func story_on() -> bool:
 ## Whether cuts.bin is read (MUME_CUTS is not off).
 static func cuts_on() -> bool:
 	return OS.get_environment(CUTS_ENV).to_lower() != "off"
-
-## Whether the surface's paint is read (MUME_LAND_PAINT is not off).
-static func paint_on() -> bool:
-	return OS.get_environment(PAINT_ENV).to_lower() != "off"
 
 static func ground_surface_on() -> bool:
 	return OS.get_environment(GROUND_SURFACE_ENV).to_lower() != "off"

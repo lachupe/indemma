@@ -9,8 +9,9 @@ import numpy as np
 from bake.room_rules import model_doors
 from bake.shared import exit_rule, way_shape
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
-from bake.ways import way_records
+from bake.ways import wall_pieces, way_records
 from bake.ways.deck_ends import LADDER_HALF, LADDER_LEAST, LADDER_OUT
+from bake.ways.ground_faces import CLIMB_RISE_LEAST
 from bake.ways.way_encode import ARRIVE_MOST, decode
 from bake.ways.way_heights import BY_HAND, BY_LAND, BY_PLANE, BY_SHELL, BY_SPOT, LEAST, MOST_STOREYS, samples
 from bake.ways.way_lean import CLIMBS, HANGING, SUPPORT_REACH
@@ -51,19 +52,27 @@ def exits_of(rooms):
 
 
 def rects_of(table, spots):
-    """{room: [west, south, wide, deep, scale]} in cells: a frame's own row, a moved room's row, else its cell of the map (`spots`)."""
-    out = {room: list(row[:4]) + [1.0] for frame in (table.get("frames") or {}).values() for room, row in (frame.get("rooms") or {}).items()}
+    """{room: [west, south, wide, deep, scale]} in cells: a frame's own row (its seventh is the scale), a moved room's row with its scale, else its cell of the map (`spots`)."""
+    out = {room: list(row[:4]) + [float(row[6]) if len(row) > 6 else 1.0]
+           for frame in (table.get("frames") or {}).values() for room, row in (frame.get("rooms") or {}).items()}
     for room, (x, y) in spots.items():
         if room not in out:
             row = (table.get("world") or {}).get(room) or [x - 0.5, y - 0.5, 1.0, 1.0]
-            whole = len(row) > 5 and float(row[2]) == 1.0 == float(row[3])
-            out[room] = list(row[:4]) + [float(row[5]) if whole else 1.0]
+            out[room] = list(row[:4]) + [float(row[5]) if len(row) > 5 else 1.0]
     return out
 
 
 def frame_of(rect):
     west, south, wide, deep, scale = map(float, rect)
-    return way_records.RoomFrame(((west + wide / 2.0) * CELL_UNITS, (south + deep / 2.0) * CELL_UNITS), (wide * scale, deep * scale), scale)
+    cell = wide == 1.0 == deep
+    return way_records.RoomFrame(((west + wide / 2.0) * CELL_UNITS, (south + deep / 2.0) * CELL_UNITS),
+                                 (wide * scale, deep * scale) if cell else (wide, deep), scale)
+
+
+def local_frame(rect):
+    """The room's frame about its own centre, what a spot and a shape are read through where only their offsets from the room matter."""
+    drawn = frame_of(rect)
+    return way_records.RoomFrame((0.0, 0.0), drawn.dims, drawn.scale)
 
 
 def record_faults(ends, exits):
@@ -102,9 +111,16 @@ def kind_faults(edges, ends):
     return faults
 
 
-def ground_faults(ends, rects, land_at):
-    """A way over the ground whose ends are not its two rooms', whose rise is not its ends', whose end stands off its own room or off the land."""
-    out, points, named = [], [], []
+def waterside(way, surfaces):
+    """Whether ground way `way` climbs from one water to another, so an end over the bed stands on the water: `surfaces` {room: (reach, level)}."""
+    low, high = surfaces.get(str(way.get("lo"))), surfaces.get(str(way.get("hi")))
+    return bool(low and high and low[0] != high[0] and abs(low[1] - high[1]) >= CLIMB_RISE_LEAST)
+
+
+def ground_faults(ends, rects, land_at, surfaces=None):
+    """A way over the ground whose ends are not its two rooms', whose rise is not its ends', whose end stands off its own room or off the land;
+    a way between two waters (waterside()) ends on its room's water where the land lies under it."""
+    out, points, named, waters = [], [], [], []
     for room, direction, end in rows(ends):
         way = way_records.ground_way(end) if end.get("ground") else None
         if not way:
@@ -131,24 +147,28 @@ def ground_faults(ends, rects, land_at):
         if way.get("land"):
             points.append(here)
             named.append(name)
+            waters.append(surfaces[room][1] if waterside(way, surfaces or {}) else None)
     if points:
-        for name, point, land in zip(named, points, land_at(np.asarray(points, np.float64)), strict=True):
-            if abs(point[1] - land) > SNAP:
-                out.append("%s: ends at %.2f, the land at %.2f" % (name, point[1], land))
+        for name, point, land, water in zip(named, points, land_at(np.asarray(points, np.float64)), waters, strict=True):
+            under = water is not None and land < water
+            if abs(point[1] - (water if under else land)) > SNAP:
+                out.append("%s: ends at %.2f, the %s at %.2f" % (name, point[1], *(("water", water) if under else ("land", land))))
     return out
 
 
-def stand_faults(ends):
+def stand_faults(ends, rects=None):
     """A way drawn in its room whose spot or floor leaves the room, or whose foot and reach put it on no storey."""
     out = []
     for room, direction, end in rows(ends):
         if end.get("ground") or end.get("arrow"):
             continue
         name, at = "%s %s" % (room, direction), end.get("at") or (0.0, 0.0)
-        box = way_records.piece_box(direction, way_records.anchor_of(end), ORIGIN) or (0.0,)
+        own = local_frame((rects or {})[room]) if (rects or {}).get(room) else ORIGIN
+        box = way_records.piece_box(direction, way_records.anchor_of(end), own) or (0.0, 0.0, 0.0, 0.0)
+        reach_of = [HALF * own.dims[0] + SNAP, HALF * own.dims[1] + SNAP]
         if max(abs(float(v)) for v in at[:2]) > HALF + SNAP:
             out.append("%s: stands at %s, past its room's line" % (name, [round(float(v), 2) for v in at[:2]]))
-        elif max(abs(v) for v in box) > HALF + SNAP:
+        elif any(abs(v) > reach_of[i % 2] for i, v in enumerate(box)):
             out.append("%s: its floor runs past its room's line" % name)
         by, reach = end.get("foot_by"), end.get("reach")
         if by not in FEET or (by == BY_PLANE and float(end.get("floor_rise", 0.0)) != 0.0):
@@ -229,7 +249,7 @@ def column_faults(ends, rects):
     return out
 
 
-def lean_faults(ends):
+def lean_faults(ends, rects=None):
     """A climbed way that names no support and does not stand free, a rope drawn as another way, a support out of reach behind its way."""
     out = []
     for room, direction, end in rows(ends):
@@ -238,6 +258,7 @@ def lean_faults(ends):
         name, way, branch = "%s %s" % (room, direction), end.get("way"), end.get("branch")
         support = end.get("support") or {}
         kind = support.get("kind")
+        own = local_frame((rects or {})[room]) if (rects or {}).get(room) else ORIGIN
         if way in CLIMBS or branch in ("no support", FREE):
             alone = branch == FREE or (kind == NO_SUPPORT and support.get("column"))
             if alone and (way not in CLIMBS or kind != NO_SUPPORT):
@@ -245,10 +266,10 @@ def lean_faults(ends):
             elif not alone and kind not in SUPPORTS:
                 out.append("%s: a %s with support %s" % (name, way, kind))
             spot = support.get("at")
-            box = way_records.piece_box(direction, way_records.anchor_of(end), ORIGIN)
+            box = way_records.piece_box(direction, way_records.anchor_of(end), own)
             if kind in ("face", "model") and spot and box and not end.get("ground"):
                 x0, y0, x1, y1 = box
-                x, y = float(spot[0]), float(spot[1])
+                x, y = own.in_plan(spot)
                 gap = math.hypot(max(x0 - x, 0.0, x - x1), max(y0 - y, 0.0, y - y1))
                 if gap > SUPPORT_REACH + LEAN_SLACK:
                     out.append("%s: its %s stands %.2f behind it" % (name, kind, gap))
@@ -312,6 +333,30 @@ def yardless(row):
     (out.get("opening") or {}).pop("height", None)
     for face in (out.get("faces") or {}).values():
         (face.get("window") or {}).pop("height", None)
+    return out
+
+
+def ring_restored(decided, carried):
+    """`carried` with the fields a town ring's own gate may write (wall_pieces.COURSE_GATE_BY) set back to `decided`, each only where its new value is
+    the gate's: a window's or the leaf's size that equals the row's opening, watch towers gone where the ring hung its own leaf, a face's frame that is
+    the frame `decided` names on the other face. Any other value stays and counts as drift."""
+    if (carried.get("by") or {}).get("ring_gate") != wall_pieces.COURSE_GATE_BY:
+        return carried
+    out = json.loads(json.dumps(carried))
+    cut = out.get("opening") or {}
+    size = [cut.get("width"), cut.get("height")]
+    was, now = decided.get("leaf") or {}, out.get("leaf") or {}
+    if None not in size and "size" in was and now.get("size") == size:
+        now["size"] = was["size"]
+    if now.get("hung") and (decided.get("frame") or {}).get("kind") == "gate_towers" and (out.get("frame") or {}).get("kind") == "none":
+        out["frame"] = decided["frame"]
+    before = decided.get("faces") or {}
+    for f, face in (out.get("faces") or {}).items():
+        old, window = before.get(f) or {}, face.get("window") or {}
+        if None not in size and [window.get("width"), window.get("height")] == size and {"width", "height"} <= (old.get("window") or {}).keys():
+            window.update(width=old["window"]["width"], height=old["window"]["height"])
+        if face.get("frame") != old.get("frame") and face.get("frame") in [row.get("frame") for g, row in before.items() if g != f]:
+            face["frame"] = old.get("frame")
     return out
 
 
@@ -381,7 +426,7 @@ def drifted(decided, carried, shells=()):
         if a[key] == b[key]:
             continue
         cut, free = cut_of(a[key]) or house_cut(b[key]), free_framed(b[key])
-        was, now = unstaged(a[key], cut, shells, free), unstaged(b[key], cut, shells, free)
+        was, now = unstaged(a[key], cut, shells, free), unstaged(ring_restored(a[key], b[key]), cut, shells, free)
         if plain(was) != plain(now) and not gem_drawn(was, now) and not yard_gated(was, now):
             out.append(key)
     return sorted(out)

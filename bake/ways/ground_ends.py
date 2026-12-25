@@ -186,9 +186,8 @@ def aside_of_mouth(laid, lo, hi):
 def aside_of(laid, lo, hi, fall_aside=0.0):
     if fall_aside == 0.0:
         return aside_of_mouth(laid, lo, hi)
-    sign = 1.0 if fall_aside > 0.0 else -1.0
     side = side_toward(laid, lo, hi)
-    return (FALL_ASIDE * sign, 0.0, 0.0) if side in (1, 3) else (0.0, 0.0, -FALL_ASIDE * sign)
+    return (FALL_ASIDE * fall_aside, 0.0, 0.0) if side in (1, 3) else (0.0, 0.0, -FALL_ASIDE * fall_aside)
 
 
 def shifted_end(laid, rid, end, aside):
@@ -201,6 +200,11 @@ def shifted_end(laid, rid, end, aside):
     if laid.has_land() and laid.land_holds(rid):
         moved = meet_floor(laid, rid, v.with_y(moved, laid.at(moved[0], moved[2])))
     return moved
+
+
+def within(laid, rid, point):
+    west, east, near, far = bounds(laid, rid, 0.0)
+    return west <= point[0] <= east and near <= point[2] <= far
 
 
 def over_the_water(laid, lo, hi, a, b):
@@ -223,6 +227,11 @@ def over_the_water(laid, lo, hi, a, b):
     last = count
     while last > first + 1 and ground[last - 1] >= top - FLAT:
         last -= 1
+    below, above = (lo, hi) if stands[0] < stands[1] else (hi, lo)
+    while first > 0 and not within(laid, below, points[first]):
+        first -= 1
+    while last < count and not within(laid, above, points[last]):
+        last += 1
     low = v.with_y(points[first], max(ground[first], bottom))
     high = v.with_y(points[last], max(ground[last], top))
     return (low, high) if stands[0] < stands[1] else (high, low)

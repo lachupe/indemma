@@ -57,7 +57,7 @@ func surface_room(point: Vector3) -> Dictionary:
 		# walking over the crown, both find the deck, at the arch's height.
 		var lift: float = DrawnGround.deck_lift(room, point) if room.has_meta(DrawnGround.DECK_ARCH) and room.has_meta("deck") else 0.0
 		var level: float = float(room.get_meta("deck", 0.0))
-		var beside: float = absf(local.y)
+		var beside: float = beside_floor(room, local)
 		if lift > 0.0:
 			beside = minf(beside, maxf(0.0, maxf(level - local.y, local.y - level - lift)))
 		if beside >= Grid.LEVEL_HEIGHT * 0.5 + 0.5:
@@ -75,6 +75,15 @@ func surface_room(point: Vector3) -> Dictionary:
 		if nearest <= ON:
 			break
 	return result
+
+static func beside_floor(room: Node3D, local: Vector3) -> float:
+	var off: float = absf(local.y)
+	if RoomGroundFacts.of(room).land_edge.size() != ReliefMaths.GRID_SIZE:
+		return off
+	var catalogue: MapCatalogue = DrawnGround.catalogue_of(room)
+	if catalogue == null or not catalogue.layout.ground.on_slope(str(room.get("id"))):
+		return off
+	return minf(off, absf(local.y - DrawnGround.in_room(room, local)))
 
 ## The highest ground of the shaped rooms built at the world's (x, z) of `point`, whatever the point's height
 ## (surface_room() finds a room only from near its own height): NAN where no shaped room is built there. The decks
@@ -119,7 +128,7 @@ func shaped_top_on(point: Vector3) -> Vector2:
 		top = y if is_nan(top) else maxf(top, y)
 		if on == 0.0:
 			# surface_room()'s measure of a room the point's height is on.
-			var beside: float = absf(local.y)
+			var beside: float = beside_floor(room, local)
 			if room.has_meta(DrawnGround.DECK_ARCH) and room.has_meta("deck"):
 				var lift: float = DrawnGround.deck_lift(room, point)
 				var level: float = float(room.get_meta("deck", 0.0))

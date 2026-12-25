@@ -72,10 +72,10 @@ func run() -> void:
 		view.build_map_room(framed, floor_overlay, room_id)
 		var surface := view.get_node_or_null("Ground/" + RoomAttach.GROUND_NODE) as MeshInstance3D
 		var material := surface.material_override as ShaderMaterial if surface != null else null
-		check(surface != null and surface.mesh != null and material != null and int(material.get_shader_parameter("terrain_type")) == int(spec[1]),
+		check(surface != null and surface.mesh != null and material != null and int(view.floor_inputs.get("terrain_type", -1)) == int(spec[1]),
 			"the instance room %s builds its %s floor mesh" % [room_id, PlaceFloor.terrain_of(framed, room_id)])
 		view.free()
-	for name: String in CultureFloors.NAMED:
+	for name: String in FloorLook.named_floors():
 		for culture: String in ["", "mannish", "numenorean", "dwarven", "elven"]:
 			check(CultureFloors.look_of(culture, name) != 0 and CultureFloors.look_of(culture, name) == CultureFloors.look_of("", name),
 				"the named floor look %s draws for a room of any people (%s)" % [name, culture])
@@ -110,7 +110,7 @@ func run() -> void:
 		view.build_map_room(hall, rock_overlay, str(spec[0]))
 		var surface := view.get_node_or_null("Ground/" + RoomAttach.GROUND_NODE) as MeshInstance3D
 		var material := surface.material_override as ShaderMaterial if surface != null else null
-		check(material != null and int(material.get_shader_parameter("terrain_type")) == int(spec[1]),
+		check(material != null and int(view.floor_inputs.get("terrain_type", -1)) == int(spec[1]),
 			"room %s draws its floor as terrain type %d" % [spec[0], int(spec[1])])
 		view.free()
 	var ways := MapCatalogue.new()

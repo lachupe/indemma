@@ -219,6 +219,8 @@ func way_marks(view: MapRoomView, label: String) -> void:
 	print("The lid of the way down at %s: its foot %.2f, the land %.2f" % [label, low, ground])
 	check(low <= ground + LANDED_TOLERANCE, "%s: the lid of the way down on the land (%.2f over it)" % [label, low - ground])
 
+const ROUNDING: float = 0.001
+
 func lid_on_mouth(view: MapRoomView, hatch: Node3D, head: MeshInstance3D, label: String) -> void:
 	var mouth: Dictionary = WayModel.mouth(view, head)
 	check(not mouth.is_empty(), "%s: the catacomb says where its way opens" % label)
@@ -238,7 +240,7 @@ func lid_on_mouth(view: MapRoomView, hatch: Node3D, head: MeshInstance3D, label:
 	var half: Vector2 = (mouth["size"] as Vector2) * 0.5
 	var middle: Vector3 = lid.get_center()
 	print("The lid of the way down at %s: %s in the catacomb's mouth (half %s)" % [label, lid, half])
-	check(absf(middle.x) <= half.x and absf(middle.z) <= half.y and lid.size.x >= half.x * 2.0 and lid.size.z >= half.y * 2.0,
+	check(absf(middle.x) <= half.x and absf(middle.z) <= half.y and lid.size.x >= half.x * 2.0 - ROUNDING and lid.size.z >= half.y * 2.0 - ROUNDING,
 		"%s: the lid of the way down covers the catacomb's mouth, not the ground beside it: %s" % [label, lid])
 	check(lid.position.y >= -LANDED_TOLERANCE and lid.position.y <= LANDED_TOLERANCE,
 		"%s: the lid lies on the catacomb's rim (%.2f off it)" % [label, lid.position.y])

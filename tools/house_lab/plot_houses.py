@@ -4,6 +4,7 @@ import argparse
 import itertools
 import json
 import sys
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import NamedTuple
@@ -16,11 +17,21 @@ from bake.edges import plots
 from bake.edges.plots_beside import WALL_FACE
 from bake.room_rules.side_records import plot_house
 from bake.room_rules.side_records.kit_house import HALF
-from tools.house_lab import bree, bree_crowns, plan, shut_door, trade_front
+from tools.house_lab import bree, bree_crowns, log_houses, plan, shut_door, trade_front
 from tools.house_lab import parts as P
 from tools.house_lab.past_walls import higher_beside
 
 OUT = ROOT / plots.FOLDER
+
+
+class WalkRoof(NamedTuple):
+    form: str
+    covering: str
+    pitch: float
+    ends: str
+
+
+WALK_ROOFS = {plot_house.WALKED_HIP: WalkRoof("low", "slate", 15.0, "hip"), plot_house.WALKED_PLANKS: WalkRoof("flat", "slab", 0.0, "gable")}
 LAST_WORD = "doorway sizes come from the last bake; the edge step names the final list"
 
 
@@ -51,6 +62,11 @@ def blind_sides(plot: plots.Plot) -> set[str]:
     return set.intersection(*(set(sides) for sides in plot.closed.values())) if plot.closed else set()
 
 
+def low_wall(plot: plots.Plot, members: list[str]) -> Callable | None:
+    named = dict(zip(members, plot.cells, strict=True))
+    return (lambda room, side, storey, _at: storey == 0 and side in plot.low.get(named[room], ())) if plot.low else None
+
+
 def body_of(plot: plots.Plot) -> bree_crowns.Body | None:
     if not plot.parted:
         return None
@@ -73,14 +89,19 @@ def fixture_of(plot: plots.Plot) -> tuple[plan.Fixture, tuple[float, float]]:
     wide, deep = plot.outline if plot.parted else plot.tiles
     if plots.read_roof(plot.roof)[0] == HALF:
         ends = P.ROOF_ENDS[0]
+    walk = WALK_ROOFS.get(plot.roof)
+    if walk:
+        covering, pitch, ends = walk.covering, walk.pitch, walk.ends
     axis = plots.RIDGES[ridge] if wide == deep else "x" if wide > deep else "z"
     if plot.gable_side:
         axis = "z" if plot.gable_side in ("north", "south") else "x"
     face = plan.Face(pattern="" if wall["infill"] in ("stone", "red_brick") else dress["patterns"][pattern], infill=wall["infill"], paint=wall["paints"][paint],
                      windows=kind["windows"] or "plain", accent=dress["accents"][accent])
-    fixture, anchor = bree_crowns._multi_room_fixture(plot.name, cells, plot.storeys, axis, covering, pitch, face, ends, kind["chimney"])
+    fixture, anchor = bree_crowns._multi_room_fixture(plot.name, cells, plot.storeys, axis, covering, pitch, face, ends, kind["chimney"] and not walk)
     fixture = replace(fixture, openings=tuple(o for side in wall_sides(cells) for o in panes(plot, fixture, *side, kind["panes"])))
-    return replace(fixture, broken=plot.roof, old=plot.state != "kept", dormers=kind.get("dormers", 0) if ends == "gable" and not windowless(plot) else 0), anchor
+    dormers = kind.get("dormers", 0) if ends == "gable" and not walk and not windowless(plot) else 0
+    fixture = replace(fixture, roof_form=walk.form) if walk else replace(fixture, broken=plot.roof)
+    return replace(fixture, old=plot.state != "kept", dormers=dormers), anchor
 
 
 def beside_as_built(plot: plots.Plot) -> dict[str, dict]:
@@ -99,7 +120,7 @@ def plot_bounds(fixture: plan.Fixture, around: dict) -> tuple[float, float, floa
             east - (WALL_FACE if around["east"]["out"] else 0.0), south - (WALL_FACE if around["south"]["out"] else 0.0))
 
 
-def crown_of(plot: plots.Plot) -> dict:
+def framed_crown(plot: plots.Plot) -> dict:
     fixture, anchor = fixture_of(plot)
     members, offsets = ["%d.%d" % cell for cell in plot.cells], plot.offsets
     rows = {member: [x * plot.size[0], y * plot.size[1], *plot.size] for member, (x, y) in zip(members, offsets, strict=True)}
@@ -111,12 +132,26 @@ def crown_of(plot: plots.Plot) -> dict:
             window["at"][side in ("north", "south")] = 8.0 if side in ("north", "east") else -8.0
     around = beside_as_built(plot)
     crown = bree_crowns._extract_crown(fixture, anchor, members, offsets, ways, rows, around, body_of(plot),
-                                       higher=lambda made: higher_beside(plot_bounds(made, around), plot.higher))
+                                       higher=lambda made: higher_beside(plot_bounds(made, around), plot.higher), shut=low_wall(plot, members))
     crown["size"] = list(plot.size)
+    if plot.roof in WALK_ROOFS:
+        crown["walked"] = True
+        crown["placements"] = [piece for piece in crown["placements"] if piece["part"] != "roof_parapet"]
     if plot.spans:
         crown["spans"] = [list(plot.span(cell)) for cell in plot.cells]
     bree_crowns.dressed(crown, offsets)
     crown["finish"]["lining"] = plot_house.table()["walls"][plot.wall]["lining"]
+    return crown
+
+
+def roof_over(plot: plots.Plot) -> log_houses.Roof:
+    return log_houses.roof_of(framed_crown(plot), log_houses.house_of(plot))
+
+
+def crown_of(plot: plots.Plot) -> dict:
+    crown = framed_crown(plot)
+    if plot.people == log_houses.table()["people"] and plot.wall == "plank":
+        log_houses.dress(crown, plot)
     if plot.front:
         trade_front.dress(crown, "%d.%d" % plot.front[0], plot.front[1], plot_house.table()["types"][plot.kind], plot.front[2], accent_of(plot))
     return crown
@@ -193,8 +228,8 @@ class Needed(NamedTuple):
     fitted: set[str]
 
 
-def needed() -> Needed:
-    """The designs the next bake asks for: every house of the layout solved now over the hand's rows, plot houses by name and fitted houses by file."""
+def planned() -> tuple[list[dict], dict, set[str]]:
+    """The plot houses of the layout solved now over the hand's rows, the frames they stand in, and the files of its fitted houses."""
     from bake.edges import houses
     from bake.layout_py import map_buildings
     from bake.room_rules.side_records import door_models, kit_house
@@ -233,7 +268,13 @@ def needed() -> Needed:
                 parts[entrance] = {"plot": plot}
     needed_frames = {world.layout.frame_of(room) for room in parts} | legend_frames
     frames, sides = laid_town.laid_out(tuple(sorted(needed_frames)))
-    return Needed({plot["design"] for plot in plots.table(houses.plots(parts), frames, list(sides.values()))}, fitted)
+    return plots.table(houses.plots(parts), frames, list(sides.values()), laid_town.sight(frames)), frames, fitted
+
+
+def needed() -> Needed:
+    """The designs the next bake asks for: every house of the layout solved now over the hand's rows, plot houses by name and fitted houses by file."""
+    rows, _, fitted = planned()
+    return Needed({plot["design"] for plot in rows}, fitted)
 
 
 def stored(folder: Path) -> set[str]:

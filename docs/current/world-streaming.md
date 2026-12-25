@@ -44,8 +44,7 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 
 `run.sh` passes the seed directory from `map.conf` (or `MUME_MAP`). `MapExplorer` uses the shipped
 `res://data/map` if the saved path is not a seed. An explicit `--map=` overrides the selection.
-The file the prop editor opens defaults to `data/world_overlay.json`
-(`OverlaySchema.GAME_OVERLAY`), read from `res://`; it is no layer of the baked world.
+`data/world_overlay.json` (`OverlaySchema.GAME_OVERLAY`) is the default overlay path the game names; it is no layer of the baked world and nothing reads it at load.
 
 `StartupWatch.begin_load()` builds `BakedMapLoad.Options` on the main thread and runs `BakedMapLoad.open_map()` on a
 `Thread`. The stages, in order, each reported to `StartupMonitor` with its id:
@@ -70,10 +69,7 @@ settling stages run over frames: `minimap`, `rooms`, `tiles`, `models`, `distant
 `renderer`. Each start and end is a line in `user://logs/startup.jsonl`, which keeps 200 runs and holds a final
 `settled` line.
 
-A changed layout reaches the game with the next bake. An overlay loaded in place or changed on disk is only noted
-(`OverlayDocument.load_overlay()`, `watch_overlay()`). The prop editor's own edits rebuild the rooms they touch
-(`MapWindow.rebuild_rooms()`), or every room (`reload_visuals()`).
-
+A changed layout reaches the game with the next bake. 
 ## The bake's outputs at runtime
 
 The world bake writes `data/world`. The bake itself is in `bake-pipeline.md`. Its large outputs are the **world pack**.
@@ -90,6 +86,7 @@ That pack is not in git: `tools/store.sh pull` puts the version named in `data/s
 | `sea_mask.bin`, `sea_mask.json` | `WorldSurface.load_sea_mask()` | the same read; ignored if its `classes_sha256` does not match `classes.bin` |
 | `heights.json` | `WorldSurface`, `HeightStory` | the same read |
 | `paint.bin`, `paint_classes.bin`, `paint_ways.bin` | `LandPaint.take()` | when the land is configured |
+| `land_place.bin` | `LandPlace.open()`, tiles on workers | when the land is configured; tiles as the camera moves |
 | `exits.json`, `features.json.gz`, `rule_settings.json` | `ExitDatabase`, `FeatureLayer`, `RuleSettings` | on their first use |
 
 Without the files the surface is not loaded ("no land: …"); for a map it does not fit (`MapBake.fits()`) it is
@@ -103,7 +100,7 @@ loaded but unused. Either way the rooms stay flat.
   the body: the Graphics preset's row `DrawReach.window_cells()` (PERF.86: 5 cells on the laptop preset and Minimum, 8 on
   Balanced and Full; a change applies while running, `follow_reach()`). The rooms not yet built wait nearest first by rings
   from the body (`nearest_first()`), and on a walk the rooms beside the body stay ahead of the rooms along the way
-  (`beside_first()`). It takes at most `limit` = 289 (all storeys drawn together) and never a deathtrap. The storeys run
+  (`beside_first()`); the rooms of the typed line's next `CRITICAL_STEPS` steps that are pending come first behind the body's own room (`ReachPreload.into_first()`, ADR 0532). It takes at most `limit` = 289 (all storeys drawn together) and never a deathtrap. The storeys run
   from `floor_storey()` up to the body's. In first person the reach is `EYES_REACH` = 5 cells in the open and
   `EYES_REACH_INSIDE` = 2 under a roof or rock. An instance's storey of up to `WHOLE_STOREY_MOST` = 320 rooms is
   built whole (`storey_reach()`) where the preset's row `DrawReach.whole_storey()` says so (Balanced and Full); on the
@@ -280,6 +277,10 @@ rebuild, `create_room()`), `settle()` the ladder with no slice (tests, `settle_n
 
 The room stays hidden until it is laid. With the plans' worker stalled (`RestingPool.PLAN_STALL_MSEC`), one waiting room a piece is finished on the main thread. At most
 `PLANS_WAITING_MOST` = 24 rooms wait for a plan. GDScript band bodies run with `RoomPlans.lane` held (godot#124010).
+A bridge deck's carve (`DeckJob`) runs outside the lane, so that a 100 ms carve holds up no band body; `DeckJob.warm()` runs its
+code once on the main thread first. The warm-up has no UV2, bone or custom arrays, because no model that reaches `DeckJob` has
+them: their files hold position, normal and one UV, and their imports make no UV2 (`meshes/light_baking=1`). A bridge model
+with such arrays needs them in `DeckJob.warm()` too.
 The C++ band body (`BandBodies`, "fast rooms", on by default) runs without the lane. Up to 2 plan workers run
 (`INDEMMA_PLAN_WORKERS` or `--plan-workers`, 1 to 3).
 
@@ -448,8 +449,8 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   formats) are drawn kinds like the rest and compile before entry (ADR 0419).
 - The pass is a stage of the start record (`StartLadder`, docs/renderer-choice.md, "The start ladder"): a start that
   died in it is tried once more, then on safer graphics, always with the warm-up on.
-- What opens play: the set through, then the first view's rooms standing (`drawn_whole()`), the land's variants through
-  (`LandBake.compiled()`) and their pipelines through. Every start not proven warm by its stamp holds its first view.
+- What opens play: the set through, then the first view's rooms standing (`drawn_whole()`), the near land's place tiles in
+  (`LandPlace.settled()`) and the pipelines through. Every start not proven warm by its stamp holds its first view.
   No clock ends a wait while anything compiles (ADR 0536). `CompileStall.hung()` alone gives up, for the set, the view and the land:
   no worker thread in a long run (`WorkerClock.working()`), no pipeline asked for and no room built (the set's wait: no
   marker or round through), for `MOST_MS` = 300 s counted at most 1 s a look; `UNREAD_MOST_MS` = 30 min where the
@@ -458,9 +459,8 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   the count goes on, a gap between two looks adding at most 1 s. Headless always counts as drawing. The pass itself goes
   on behind such a window: where it needs a drawn frame and none came, it draws one that is not presented
   (`CompileStall.draw_hidden()`, never measured by `UnseenWindow`). A kind counts as shown, for the progress, the note and
-  the stamp, only after a frame drawn with it visible (`CompileStall.frames_drawn()`, or such a hidden one). A land whose bake is not made yet is waited for
-  (`LandBake.compiled_for()`) until it is made, or decided against. Then the log says "gave up", the kinds waited for, and no stamp is written; a land whose
-  variants never came draws live. From 10 s on the loading line says what is waited for, or that nothing moves.
+  the stamp, only after a frame drawn with it visible (`CompileStall.frames_drawn()`, or such a hidden one). A wait given up logs "gave up" and the kinds waited for,
+  and no stamp is written. From 10 s on the loading line says what is waited for, or that nothing moves.
 - A quit in the pass (`keeps_compiled()`): the pass stops, the pipeline cache is saved once (at most `LEAVE_MOST_MS` = 30 s,
   the window minimised), no stamp is written, and the next start goes on from the caches. A pipeline still compiling
   at that moment is lost. A crash or a kill keeps what the engine saved by itself, every chunk.

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "guardpost-along-the-wall-2836638",
  "space": "space:guardpost-along-the-wall",
- "bundle_hash": "9b4d43e2f21e",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A small stone guardpost built against Isengard's ring wall, entered by a thick wooden front door from the plains to the south or by a door in the north wall from the mountainside. From the entrance room a passage leads west into neatly kept sleeping barracks, and a ladder climbs through an open hatch to a watchtower with windows on all sides, built on top of the guardhouse.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The house is built of stone"
+   "quote": "The house is built of stone",
+   "text_hash": "55b0a04ac784"
   },
   {
    "key": "mume:3198959",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The bare stone walls appears clean"
+   "quote": "The bare stone walls appears clean",
+   "text_hash": "d78f664d3c1b"
   },
   {
    "key": "mume:12963371",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "built on top of the guardhouse"
+   "quote": "built on top of the guardhouse",
+   "text_hash": "7e28406ae85e"
   }
  ],
  "ways": [

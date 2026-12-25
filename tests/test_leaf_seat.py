@@ -12,10 +12,12 @@ import gzip
 import json
 import os
 import unittest
+from unittest import mock
 
 import numpy as np
 
 from bake.coarse_plan import plan_world as pw
+from bake.room_rules import aloft_tree
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frame as fr
 from bake.side_pieces import side_kits as sk
@@ -30,6 +32,7 @@ from tests import test_side_frames as tf
 from tests import test_side_portals as tp
 from bake.side_pieces import side_frames as sf
 from bake.side_pieces import side_portals as portals
+from tests.old_bake_support import needs_bake  # noqa: E402
 
 KEY = "a:east|b:west"
 
@@ -64,9 +67,16 @@ def passes(pieces=None, held=None, sides=None, land=(), over_wall=None):
             "land": list(land), "interface": []}
 
 
-def walls(result, rows=None, edges=None, through=None, framed=(), miniature_rooms=None):
+def walls(result, rows=None, edges=None, through=None, framed=(), miniature_rooms=None, laid=None):
     rows = rows or {KEY: leaf_row()}
-    return sp.face_walls(result, [{"result": f} for f in framed], rows, edges or {KEY: door_way()}, through, None, miniature_rooms)
+    args = (result, [{"result": f} for f in framed], rows, edges or {KEY: door_way()}, through, None, miniature_rooms)
+    return sp.face_walls(*args, laid=laid) if laid is not None else sp.face_walls(*args)
+
+
+def rock_way(face="b"):
+    way = door_way(face=face)
+    way["door"]["look"] = "rockdoor"
+    return way
 
 
 class Seat(unittest.TestCase):
@@ -185,6 +195,45 @@ class OpenLand(unittest.TestCase):
         self.assertTrue(answers[KEY]["framed"])
         self.assertEqual(result["failures"]["T8"], [])
 
+    def rock_door_run(self, laid_room):
+        world = pw.make_world({"a": room(0, 0), "b": room(1, 0)})
+        world["plates"] = {}
+        way = rock_way()
+        laid = {("b", "w"): {(0, 0)}} if laid_room else {}
+        composed = sc.compose(world, [way])
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        sp.free_laid_rock(doc, [way], laid)
+        ground = tk.ground_of(lambda X, Y: np.full(X.shape, 10.0))
+        result = sp.verify(sp.run(world, [way], doc, ground), world, [way], doc, ground)
+        return doc, result, walls(result, rows={KEY: leaf_row()}, edges={KEY: way}, laid=laid)
+
+    def test_a_rock_door_whose_face_the_planes_laid_stands_in_the_rock_with_no_course_and_no_t8(self):
+        doc, result, (answers, unseated, unlaid) = self.rock_door_run(True)
+        self.assertEqual(doc["sides"][KEY]["enclosure"]["run"], {"left": 0.0, "right": 0.0, "to_corner": False})
+        self.assertNotIn("flank", doc["sides"][KEY]["enclosure"])
+        course = [p for p in result["pieces"].get(KEY, ()) if p.role not in sp.CLOSING_OFF and p.role not in fr.FRAME_ROLES]
+        self.assertEqual(course, [])
+        self.assertEqual([answers[KEY]["faces"][f]["wall"] for f in ("a", "b")], ["land", "land"])
+        self.assertEqual((unseated, unlaid, result["failures"]["T8"]), ([], [], []))
+
+    def test_a_rock_door_the_planes_found_no_place_for_keeps_its_course_and_seats_its_leaf_with_no_t8(self):
+        doc, result, (answers, unseated, unlaid) = self.rock_door_run(False)
+        self.assertTrue(doc["sides"][KEY]["enclosure"]["run"]["to_corner"])
+        seat = answers[KEY]["faces"][answers[KEY]["hinge"]]
+        self.assertTrue(seat["wall"].startswith("course:"), seat)
+        self.assertEqual((unseated, unlaid, result["failures"]["T8"]), ([], [], []))
+
+    def test_a_rock_door_stated_on_face_a_already_free_keeps_its_record_when_laid(self):
+        world = pw.make_world({"a": room(0, 0), "b": room(1, 0)})
+        world["plates"] = {}
+        way = rock_way("a")
+        composed = sc.compose(world, [way])
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        before = json.dumps(doc, sort_keys=True)
+        sp.free_laid_rock(doc, [way], {("a", "e"): {(0, 0)}})
+        self.assertEqual(json.dumps(doc, sort_keys=True), before)
+        self.assertFalse(doc["sides"][KEY]["enclosure"]["run"]["to_corner"])
+
 
 class Owner(unittest.TestCase):
 
@@ -214,6 +263,13 @@ class Owner(unittest.TestCase):
         bare = passes(sides={KEY: {"enclosure": {"kind": "fence"}, "entrance": {}}})
         self.assertEqual(walls(bare)[1], [(KEY, "a")])
         answers, unseated, unlaid = walls(dict(bare, ring={"tower_gate": [KEY]}))
+        self.assertEqual({f: face["wall"] for f, face in answers[KEY]["faces"].items()}, {"a": "course:city", "b": "course:city"})
+        self.assertEqual((unseated, unlaid), ([], []))
+
+    def test_a_gate_of_a_room_the_city_draws_hangs_its_leaf_in_the_citys_own_gate(self):
+        bare = passes(sides={KEY: {"enclosure": {"kind": "fence"}, "entrance": {}}})
+        with mock.patch.object(aloft_tree, "laid_rooms", return_value=frozenset({"b"})):
+            answers, unseated, unlaid = walls(bare)
         self.assertEqual({f: face["wall"] for f, face in answers[KEY]["faces"].items()}, {"a": "course:city", "b": "course:city"})
         self.assertEqual((unseated, unlaid), ([], []))
 
@@ -501,6 +557,7 @@ class FramePieces(unittest.TestCase):
     STANDING = ("post", "block", "rock", "step", "cobble", "lintel")
     ROLES = ("frame", "lintel", "mouth")
 
+    @needs_bake
     def test_unheld_frame_pieces_stay_under_the_ceiling(self):
         from bake.side_pieces import side_pieces_file
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
