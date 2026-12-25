@@ -412,12 +412,19 @@ def palisade_gate(w, rid, side):
     return 2 if words.rx("map_presentation.GATE_NAME").search(c.name(town)) else 1
 
 
-def stated_side(w, field, rid, side, across, unsaid):
+def stated_room(w, field, rid, side, across):
     for room, at in ((rid, side), (across, (side + 2) % 4)):
         said = w.resolve(room).get(field, {}) if room else {}
         if isinstance(said, dict) and SIDES[at] in said:
-            return said[SIDES[at]]
-    return unsaid
+            return room
+    return ""
+
+
+def stated_side(w, field, rid, side, across, unsaid):
+    room = stated_room(w, field, rid, side, across)
+    if not room:
+        return unsaid
+    return w.resolve(room)[field][SIDES[side if room == rid else (side + 2) % 4]]
 
 
 def portcullis_on(w, rid, side):

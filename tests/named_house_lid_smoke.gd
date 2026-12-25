@@ -186,7 +186,7 @@ func _a_house_round_the_figure_opens_only_towards_the_eye() -> void:
 
 func _wears_turf_picture(material: Material) -> bool:
 	var shaded := material as ShaderMaterial
-	return shaded != null and shaded.shader == HouseKitCrown.RELIEF_SHADER
+	return shaded != null and shaded.shader == HouseScans.RELIEF_SHADER
 
 func _every_hill_lid_and_apron_wears_the_turf_picture() -> void:
 	var spec: Dictionary = {"rect": Rect2(-6.0, -6.0, 12.0, 12.0), "sides": ["bank", "bank", "bank", "front"], "banks": [2.0, 2.0, 2.0, 0.0]}

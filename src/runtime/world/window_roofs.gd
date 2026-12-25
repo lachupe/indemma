@@ -567,12 +567,6 @@ var hidden_shells: Array[Node3D] = []
 const SHELL_HEAD: float = 2.0
 const SHELL_TALL: float = 8.0
 
-## A prop that encloses its own room (a mountain carved over a guild's hall, FEAT.285: Zirakzigil, Barazinbar,
-## Bundushathur) is opened while the character is in that room, and while the camera is inside it from a room beside:
-## from inside, its mesh stood round the camera as dark slabs and tears in every direction and cut the view short (the
-## user, 2026-12-01). Hidden whole, the mountain vanished ("I dont like that the mountains in BM fully disappear, when you
-## enter them"); so its lid goes and its walls stay, see-through (the user: "remove the \"lid\" and make walls semi
-## transparent"): everything of it over LID_OVER above the character's floor is cut, the rest drawn at SHELL_ALPHA.
 func update_shells(eye: Vector3) -> void:
 	var hidden: Array[Node3D] = []
 	var current: MapRoomView = window.view_of(window.current) if not window.current.is_empty() else null
@@ -594,12 +588,11 @@ func update_shells(eye: Vector3) -> void:
 		open_shell(shell, true, floor_y)
 	hidden_shells = hidden
 
-## How far over the character's floor an opened shell is cut (its lid gone above): over a body's head and a hall's door.
 const LID_OVER: float = 3.4
-## How much of an opened shell's walls shows.
 const SHELL_ALPHA: float = 0.6
 const BASE_UNDER: float = 0.25
 static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
+	var middle: Vector3 = (shell.get_meta("shell_box", AABB()) as AABB).get_center()
 	for node: Node in shell.find_children("*", "MeshInstance3D", true, false):
 		var mesh := node as MeshInstance3D
 		if not open:
@@ -615,10 +608,11 @@ static func open_shell(shell: Node3D, open: bool, floor_y: float) -> void:
 				continue
 			mesh.set_meta("shell_own", mesh.material_override)
 			mesh.set_meta("shell_open", true)
-			mesh.material_override = Palette.faded(own as ShaderMaterial, SHELL_ALPHA) if own is ShaderMaterial \
+			mesh.material_override = Palette.shelled(own as ShaderMaterial, SHELL_ALPHA) if own is ShaderMaterial \
 				else MaterialLibrary.see_through(own, SHELL_ALPHA)
 		mesh.set_instance_shader_parameter(&"cut_y", floor_y + LID_OVER)
 		mesh.set_instance_shader_parameter(&"cut_below", floor_y + BASE_UNDER)
+		mesh.set_instance_shader_parameter(&"shell_middle", Vector2(middle.x, middle.z))
 
 static func shells_of(view: MapRoomView) -> Array[Node3D]:
 	var props: Node3D = view.get_node_or_null("Props") as Node3D

@@ -57,7 +57,6 @@ var grid_enabled: bool:
 var transparent_walls: bool = true
 var created_count: int = 0
 var room_phases: RoomPhases
-var plans := RoomPlans.new()
 var edges := EdgeLayer.new()
 var warmer := KitWarmer.new()
 var barrier_preload := BarrierPreload.new()
@@ -390,6 +389,7 @@ func refresh(id: String) -> void:
 	if walking and pending.size() > 1:
 		reach_preload.order_along()
 		beside_first()
+	reach_preload.into_first()
 	if pending.has(id):
 		pending.erase(id)
 		pending.push_front(id)

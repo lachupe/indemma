@@ -82,7 +82,7 @@ func toggle(feature: String, on: bool) -> void:
 
 func seen_by_view(feature: String, blind: bool = false) -> void:
 	var view := SubViewport.new()
-	view.size = Vector2i(128, 128)
+	view.size = GraphicsSettings.glow_fit(Vector2i(128, 128), view.scaling_3d_scale)
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(view)
 	var eye := Camera3D.new()

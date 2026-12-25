@@ -15,6 +15,8 @@ REAL_FILES = (
     "tools/land.sh",
     "tools/land_package.sh",
     "tools/landing_queue.py",
+    "tools/machine_lease.py",
+    "tools/bake_candidates.py",
     "tools/package_locks.sh",
     "tools/godot_slot.sh",
     "tools/machine.sh",
@@ -95,7 +97,7 @@ def wait_until(predicate, timeout=30.0, what="condition"):
     raise AssertionError(f"timed out waiting for {what}")
 
 
-class LandQueueOrderTest(unittest.TestCase):
+class LandingScratch(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="land-queue-test-"))
         self.addCleanup(shutil.rmtree, self.tmp, True)
@@ -231,6 +233,35 @@ class LandQueueOrderTest(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         return done.stdout.splitlines()
 
+    def memory(self, gb):
+        fresh = self.tmp / "meminfo.new"
+        fresh.write_text(f"MemTotal:       31457280 kB\nMemAvailable:   {int(gb * 1048576)} kB\n")
+        fresh.rename(self.tmp / "meminfo")
+
+    def needs_a_slot(self, gb, poll="0.2"):
+        (self.tmp / "no-zones").mkdir()
+        self.memory(gb)
+        self.env.update(STUB_NEEDS_SLOT="1", GODOT_SLOT_MEMINFO=str(self.tmp / "meminfo"), GODOT_SLOT_MEM_GB="6", GODOT_SLOT_LOAD="0",
+                        GODOT_SLOT_THERMAL_DIR=str(self.tmp / "no-zones"), GODOT_SLOT_PRESSURE=str(self.tmp / "none"), GODOT_SLOT_PLAYER="0",
+                        LANDING_HOLD_POLL=poll)
+
+    def queued(self):
+        return [line for line in self.queue_package("show") if not line.startswith("landing_queue: ")]
+
+    def notices(self):
+        path = self.tmp / "notices"
+        return path.read_text().splitlines() if path.exists() else []
+
+    def steps(self, name):
+        log = self.storage / "packages" / name / "steps.log"
+        return log.read_text() if log.exists() else ""
+
+    def ended(self, process, code):
+        out, err = process.communicate(timeout=120)
+        self.assertEqual(process.returncode, code, out + err)
+
+
+class LandQueueOrderTest(LandingScratch):
     def test_package_queued_after_waiting_gate_landings_waits_for_both(self):
         self.make_branch("feat/p1", "p1.txt")
         self.make_branch("feat/p2", "p2.txt")
@@ -350,33 +381,6 @@ class LandQueueOrderTest(unittest.TestCase):
 
         ev = self.events()
         self.assertLess(ev.index("end:fix-a"), ev.index("start:land-p2"), ev)
-
-    def memory(self, gb):
-        fresh = self.tmp / "meminfo.new"
-        fresh.write_text(f"MemTotal:       31457280 kB\nMemAvailable:   {int(gb * 1048576)} kB\n")
-        fresh.rename(self.tmp / "meminfo")
-
-    def needs_a_slot(self, gb, poll="0.2"):
-        (self.tmp / "no-zones").mkdir()
-        self.memory(gb)
-        self.env.update(STUB_NEEDS_SLOT="1", GODOT_SLOT_MEMINFO=str(self.tmp / "meminfo"), GODOT_SLOT_MEM_GB="6", GODOT_SLOT_LOAD="0",
-                        GODOT_SLOT_THERMAL_DIR=str(self.tmp / "no-zones"), GODOT_SLOT_PRESSURE=str(self.tmp / "none"), GODOT_SLOT_PLAYER="0",
-                        LANDING_HOLD_POLL=poll)
-
-    def queued(self):
-        return [line for line in self.queue_package("show") if not line.startswith("landing_queue: ")]
-
-    def notices(self):
-        path = self.tmp / "notices"
-        return path.read_text().splitlines() if path.exists() else []
-
-    def steps(self, name):
-        log = self.storage / "packages" / name / "steps.log"
-        return log.read_text() if log.exists() else ""
-
-    def ended(self, process, code):
-        out, err = process.communicate(timeout=120)
-        self.assertEqual(process.returncode, code, out + err)
 
     def test_a_package_without_a_slot_holds_the_queue_and_all_land_once_there_is_room(self):
         for name in "abc":

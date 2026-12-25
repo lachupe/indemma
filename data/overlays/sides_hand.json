@@ -661,6 +661,14 @@
    ],
    "origin": "hand",
    "evidence": "98768: \"the strong hedges of thornbushes that protected the fields to the north and east\"; 98784: \"To the south is a hedge of dense bushes\". Hand line instead of a rule, FIX.773, 2026-12-23, decided by the Stabilize lead."
+  },
+  "fix1660-wall-98679-south": {
+   "kind": "wall",
+   "sides": [
+    "98679 south"
+   ],
+   "origin": "hand",
+   "evidence": "98679: \"The way further south is blocked by a grey wall of fine set stones and to the east and west long rows of dense planted hazel bushes form impassable hedges.\" Hand line instead of a rule, FIX.1660, 2026-12-24, decided by the Bugfixing session."
   }
  }
 }

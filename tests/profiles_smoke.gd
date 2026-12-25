@@ -571,6 +571,9 @@ func app_checks() -> void:
 	var said: String = "\n".join(app.console.all_lines().slice(said_before))
 	check(not app.body_view.body_confirmed and "Unmapped Hall" in said and "not in the loaded map" in said,
 		"a room the map lacks unplaces the body and says so: '%s'" % said)
+	var kept: Dictionary = app.readers.map_match.unknown_rooms.entries
+	check(kept.has(str(unmapped)) and str(kept[str(unmapped)].get("name")) == "Unmapped Hall",
+		"the real session lists the room the map lacks, with its name: %s" % [kept])
 	var card: InfoBar = app.hud.info
 	check(card.title.text == "Unmapped Hall" and card.title.tooltip_text == "Tapestries cover the cavern walls.",
 		"the room card names the room MUME is in and gives its description: '%s' / '%s'" % [card.title.text, card.title.tooltip_text])

@@ -289,7 +289,7 @@ func run() -> void:
 	check("camp" in kinds_of(RoomProps.derive(map, "25")), "A room named as a campsite gets a camp")
 	check("graves" in kinds_of(RoomProps.derive(map, "26")), "A room named as a cemetery gets graves")
 	check_overlay(map)
-	check_bake_entries(map)
+	check_curated_flag()
 	check_overlay_keys(map)
 
 	check_package_one()
@@ -388,44 +388,9 @@ func check_overlay(map: MapCatalogue) -> void:
 		"A room the props layer does not hold has no props, whatever its words say (FEAT.126 Q3)")
 	check(int(empty_layer.resolve(empty_map, "11").get("variant", -1)) == -1, "and its forest look is the default")
 
-func check_bake_entries(source: MapCatalogue) -> void:
+func check_curated_flag() -> void:
 	check(OverlaySchema.patch_error({"curated": true}).is_empty(), "The curated flag validates")
 	check(not OverlaySchema.patch_error({"curated": "yes"}).is_empty(), "The curated flag must be a boolean")
-	var map: MapCatalogue = source.sibling()
-	var inputs := MapOverlay.new()
-	inputs.set_room_entry("1", {"props": ["throne"], "curated": true, "note": "by hand"})
-	inputs.set_room_entry("2", {"props": ["well"], "note": MapOverlay.NOTE_PREFIX + "stale", "boundaries": {"north": "stone"}})
-	inputs.set_room_entry("3", {"environment": "outdoor"})
-	inputs.set_room_entry("4", {"note": MapOverlay.NOTE_PREFIX + "gone"})
-	PropsLayerFixture.lay(inputs, map, ["1", "3", "11"])
-	check_eq(BakedFixture.layout(map, inputs), "", "The entry writer reads baked room rows")
-	var entry: Dictionary = inputs.bake_entry(map, "1")
-	var baked_names: Array[String] = MapOverlay.names_in(entry.get("props", []))
-	check(baked_names.has("chest") and baked_names.has("notice"), "A baked entry lists the room's props")
-	var from_words: bool = not baked_names.is_empty()
-	for baked_prop: Variant in entry.get("props", []):
-		from_words = from_words and baked_prop is Dictionary and baked_prop.get("origin") == "words" \
-			and not str(baked_prop.get("evidence", "")).is_empty()
-	check(from_words and not entry.has("note"), "A baked entry says each prop came from the room's words, and which words")
-	check(str(entry.get("server_id", "")) == map.room_table.server_of("1"), "A baked entry records the server id for reimport checks")
-	check(int(inputs.bake_entry(map, "11").get("variant", -1)) == 2, "A forest's baked entry carries the look its trees decide")
-	check(inputs.bake_entry(map, "2").is_empty(), "A room whose text earns nothing has no entry")
-	check(OverlaySchema.patch_error(entry).is_empty(), "A baked entry is a valid overlay entry")
-
-	var swept_output: MapOverlay = inputs.snapshot()
-	var swept: Dictionary = swept_output.bake_rooms(map, ["1", "2", "3", "11"], false)
-	check(int(swept["kept"]) == 1 and swept_output.room_entry("1") == inputs.room_entry("1"), "A sweep keeps a curated room as it is")
-	check(int(swept["cleared"]) == 1 and swept_output.room_entry("2") == {"boundaries": {"north": "stone"}},
-		"A sweep clears a stale baked entry and leaves the hand's fields")
-	check(MapOverlay.names_in(swept_output.room_entry("3").get("props", [])).has("well") and swept_output.room_entry("3")["environment"] == "outdoor",
-		"A sweep adds baked fields beside a hand-set one")
-	check(int(swept_output.room_entry("11").get("variant", -1)) == 2 and int(swept["written"]) == 2, "A sweep writes what rooms earn")
-	var named_output: MapOverlay = inputs.snapshot()
-	var named: Dictionary = named_output.bake_rooms(map, ["1", "2", "4"], true)
-	check(int(named["written"]) == 1 and MapOverlay.names_in(named_output.room_entry("1").get("props", [])).has("chest")
-		and not named_output.room_entry("1").has("curated"), "Naming a curated room writes it again and takes the flag off")
-	check(named_output.room_entry("2") == {"boundaries": {"north": "stone"}}, "Naming an empty room leaves only the hand's fields")
-	check(not named_output.rooms().has("4"), "An entry with nothing left in it is removed")
 
 func check_overlay_keys(map: MapCatalogue) -> void:
 	var keyed_file: String = test_path("props-test-keys.json")

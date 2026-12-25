@@ -91,6 +91,10 @@ class Baked:
         return self.read(os.path.join(self.kit, "elven_roofs.json"))["roofs"]
 
     @functools.cached_property
+    def homes(self):
+        return self.read(os.path.join(self.kit, "elven_roofs.json"))["homes"]
+
+    @functools.cached_property
     def houses(self):
         return self.read(os.path.join(self.kit, "elven_roofs.json"))["houses"]
 
@@ -197,7 +201,9 @@ def icon_drawer(world, space, record, way, front, facts, people):
     if display == "hidden" or not front or str(record.get("outside", "")) == "none":
         return ""
     if display == "legendhome":
-        return "legend_home" if facts.get("lh") else ""
+        if not facts.get("lh"):
+            return ""
+        return "kit_portal" if str((record.get("front") or {}).get("to", "")) in world.homes else "legend_home"
     if way.get("dir") in ("up", "down"):
         return ""
     if space in world.outer or space in world.settlements:

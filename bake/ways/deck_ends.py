@@ -58,7 +58,7 @@ def deck_choice(bank, point):
 
 
 def deck_drop(laid, rid, far, direction):
-    if not (laid.is_fixed(rid) or laid.is_fixed(far)):
+    if not (laid.is_fixed(rid) or laid.is_fixed(far)) or laid.is_aloft(rid) or laid.is_aloft(far):
         return NAN
     mine, theirs = laid.baked_floor(rid), laid.baked_floor(far)
     if math.isnan(mine) or math.isnan(theirs):

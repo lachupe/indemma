@@ -156,6 +156,12 @@ class Words(unittest.TestCase):
         self.assertEqual(self.design("A Small Shack", "A clean room.").state, "ramshackle")
         self.assertEqual(self.design("A Watchtower", "The tower leans.", looks=("tower_mannish",)).state, "old")
 
+    def test_a_house_whose_reading_says_defiled_is_drawn_old_as_a_worn_one_is(self):
+        said = "A clean room."
+        for state in ("worn", "neglected", "abandoned", "ruined", "defiled"):
+            self.assertEqual(self.design("A Hunting Cabin", said, state=state).state, "old", state)
+        self.assertEqual(self.design("A Hunting Cabin", said, state="").state, "kept")
+
     def test_a_ruin_has_a_leaf_only_where_its_way_shuts_and_a_roof_only_where_its_words_keep_one(self):
         self.assertEqual(self.design("Old Ruins", "Rubble.").name, "ruin-stone-old-0.0.front_open.back_open")
         self.assertEqual(self.design("Old Ruins", "Rubble.", door=True).name, "ruin-stone-old-0.0.front_open.back")

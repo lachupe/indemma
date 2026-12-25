@@ -23,7 +23,7 @@ from bake import bake_inputs, needs, step_folders  # noqa: E402
 from bake.cave_shell import rooms as cave_rooms, space  # noqa: E402
 from bake.coarse_plan import plan_world  # noqa: E402
 from bake.far import far_levels  # noqa: E402
-from bake.inputs import hand_layers, regions, room_reading, sky  # noqa: E402
+from bake.inputs import hand_layers, regions, room_materials, room_reading, sky  # noqa: E402
 from bake.layout_py import overlay_check  # noqa: E402
 from bake.props import contents, decide, registry, word_rules  # noqa: E402
 from bake.room_rules import model_pool  # noqa: E402
@@ -33,7 +33,7 @@ from bake.sockets import socket_bed  # noqa: E402
 from bake.shared import code_ran, hand_layer_files, keyed_table, manifest, mapxml, paths, reads  # noqa: E402
 from bake.side_pieces import side_city  # noqa: E402
 from bake.side_plan import side_hand  # noqa: E402
-from bake.surface import desolation, road_surfaces  # noqa: E402
+from bake.surface import desolation  # noqa: E402
 
 PIECES = {
     "tower_a": {"path": "res://a.glb", "width": 4.0, "height": 9.0, "entrance": {"looks": ["tower_elven"], "storeys": 2}},
@@ -604,7 +604,7 @@ class LayerReaders(Folder):
             self.addCleanup(patch.stop)
         self.readers = {
             "sea cliffs": lambda: side_hand.sea_cliffs("map", self.overlays), "town edges": lambda: side_city.town_edges("map", self.overlays), "coarse plan": self.coarse_plan,
-            "materials": lambda: road_surfaces.load_materials(self.at("readings_materials.json")), "ceilings": space.read_ceilings, "envelopes": space.read_envelopes,
+            "materials": lambda: room_materials.resolve([self.at("readings_materials.json")]), "ceilings": space.read_ceilings, "envelopes": space.read_envelopes,
             "shafts": cave_rooms.open_shafts, "regions": lambda: regions.land_of_room("A", "k1", regions.load(self.at("regions.json")))}
         self.addCleanup(regions.load.cache_clear)
 

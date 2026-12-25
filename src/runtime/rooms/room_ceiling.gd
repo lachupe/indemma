@@ -994,9 +994,9 @@ static func material_for(view: MapRoomView, plan: Dictionary) -> Material:
 	if bool(plan.get("unseen", false)):
 		return CaveLight.lost_ceiling() if (plan["hole"] as Rect2).has_area() else CaveLight.lost_toned()
 	if kind == TIMBER:
-		var layer := HouseKitCrown.material_layer("timber")
+		var layer := HouseScans.material_layer("timber")
 		if layer >= 0:
-			var grain := HouseKitCrown.albedo_atlas()
+			var grain := HouseScans.albedo_atlas()
 			if grain != null:
 				return MaterialLibrary.shaded_with(PLANK_SHADER, {"grain":grain, "layer":float(layer), "tint":view.kit_tint.lerp(Color.WHITE, 0.6)})
 	if kind != TIMBER and WallKits.own_colour(view.wall_kit) and WallKits.base(view.wall_kit) == str(plan["family"]):

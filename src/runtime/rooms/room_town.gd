@@ -159,7 +159,7 @@ static func alley_houses(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		var centre := Vector3(middle.x, top + StreetDressing.SIDEWALK_HEIGHT, middle.y)
 		var size := Vector3(plot.size.x, centre.y - bottom + 0.35, plot.size.y)
 		var base := AABB(centre - size * 0.5 - Vector3.UP * size.y * 0.5, size)
-		HouseKitCrown.add_course(holder, "Foundation", [base], HouseKitCrown.material_for("stone"))
+		HouseKitCrown.add_course(holder, "Foundation", [base], HouseScans.material_for("stone"))
 		var stretch := Vector3(plot.size.x / Grid.SIZE, 0.68, plot.size.y / Grid.SIZE)
 		HouseKitCrown.stand_house(holder, TypedRead.text(fronts, direction), centre, view.id + direction, stretch)
 	if plots.is_empty():

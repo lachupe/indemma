@@ -29,14 +29,15 @@ class SoundLevels(unittest.TestCase):
                 continue
             measured, peak = sound_loops.loudness(path)
             folder = name.split('/')[0]
-            if folder in sound_loops.LONGEST:
+            most = sound_loops.longest(name)
+            if most is not None:
                 with self.subTest(name=name, what='length'):
-                    self.assertLessEqual(sound_loops.length(path), sound_loops.LONGEST[folder] + 0.05,
-                                         '%s is longer than its folder allows' % name)
+                    self.assertLessEqual(sound_loops.length(path), most + 0.05,
+                                         '%s is longer than its kind allows' % name)
             if folder in sound_loops.PEAKS:
+                wanted = sound_loops.PEAKS[folder] - sound_loops.RECIPES[name].get('quieter', 0.0)
                 with self.subTest(name=name):
-                    self.assertLessEqual(abs(peak - sound_loops.PEAKS[folder]), 1.5,
-                                         '%s: peak %.1f; its folder\'s one-shots peak at %.0f' % (name, peak, sound_loops.PEAKS[folder]))
+                    self.assertLessEqual(abs(peak - wanted), 1.5, '%s: peak %.1f; it should peak at %.1f' % (name, peak, wanted))
                 continue
             if measured <= -69.0:
                 continue

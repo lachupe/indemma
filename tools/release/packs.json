@@ -28,6 +28,7 @@
 		 "about": "what a bake makes and the map and overlays it is made from"},
 		{"name": "animations", "format": 1, "store": ["animations"]},
 		{"name": "creatures", "format": 1, "store": ["creatures", "creatures_stock"]},
+		{"name": "floors", "format": 1, "store": ["floors"]},
 		{"name": "ground", "format": 1, "store": ["ground"]},
 		{"name": "house_materials", "format": 1, "store": ["house_materials"],
 		 "about": "CC0 ambientCG house surface texture arrays (albedo+height, normal+roughness), FEAT.633"},

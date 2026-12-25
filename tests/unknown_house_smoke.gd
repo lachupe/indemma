@@ -755,7 +755,7 @@ func a_secret_house_is_found() -> void:
 func the_house_beside_a_secret_one() -> void:
 	var map := cache_town([led("hall", "cache", ["east", "west"], ["covered", "covered"])])
 	var roofs := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitRoofs.PATH)), "roofs")
-	roofs["hall"] = {"frame": str(map.layout.frame_of("hall")), "size": [1.0, 1.0], "beside": {}, "block": "up to the wall", "alone": {"without": ["cache"], "block": "as if alone"}}
+	roofs["hall"] = {"frame": str(map.layout.frame_of("hall")), "size": [1.0, 1.0], "beside": {}, "block": "up to the wall", "alone": [{"without": ["cache"], "block": "as if alone"}]}
 	BuildingIndex.new().configure(map)
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)

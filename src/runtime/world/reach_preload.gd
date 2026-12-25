@@ -403,6 +403,18 @@ func reach_facts() -> Dictionary:
 	return {"seconds": reach.seconds(), "steps": reach.steps, "rooms": reach.rooms.size(), "built": built,
 		"waiting": ahead.size() - _ahead_at, "allowance": reach_allowance(), "resting": resting_pool.resting.size(), "low": _reach_low}
 
+func into_first() -> void:
+	var first: Array[String] = []
+	for id: String in _line.slice(0, CRITICAL_STEPS):
+		if id in window.pending and not id in first:
+			first.append(id)
+	if first.is_empty():
+		return
+	for id: String in first:
+		window.pending.erase(id)
+	first.append_array(window.pending)
+	window.pending = first
+
 func order_along() -> void:
 	var layout: MapLayout = window.catalogue.layout
 	var body: Vector2 = layout.centre_of(window.current)

@@ -74,21 +74,21 @@
   },
   "emyn-nu-fuin": {
    "prompts": {
-    "rr-6": 599
+    "rr-6": 600
    },
    "readers": {
-    "claude-sonnet-5-5": 599
+    "claude-sonnet-5-5": 600
    },
-   "rooms": 599
+   "rooms": 600
   },
   "eregion": {
    "prompts": {
-    "rr-6": 1649
+    "rr-6": 1647
    },
    "readers": {
-    "claude-sonnet-5-5": 1649
+    "claude-sonnet-5-5": 1647
    },
-   "rooms": 1649
+   "rooms": 1647
   },
   "ettenmoors": {
    "prompts": {
@@ -209,12 +209,12 @@
   },
   "no-area": {
    "prompts": {
-    "rr-6": 97
+    "rr-6": 94
    },
    "readers": {
-    "claude-sonnet-5-5": 97
+    "claude-sonnet-5-5": 94
    },
-   "rooms": 97
+   "rooms": 94
   },
   "northern-anduin-vale": {
    "prompts": {
@@ -236,12 +236,12 @@
   },
   "old-forest": {
    "prompts": {
-    "rr-6": 174
+    "rr-6": 170
    },
    "readers": {
-    "claude-sonnet-5-5": 174
+    "claude-sonnet-5-5": 170
    },
-   "rooms": 174
+   "rooms": 170
   },
   "old-forest-road": {
    "prompts": {
@@ -407,11 +407,10 @@
   }
  },
  "map": {
-  "file": "nazgum-faine.xml",
-  "sha1": "a338b2e7e30dafe8a3552b60983dfc7dc77b2460"
+  "file": "map"
  },
  "prompt": "rr-6",
- "rooms": 30011,
+ "rooms": 30003,
  "schema": 2,
- "stored": "2026-11-25"
+ "stored": "2026-12-24"
 }

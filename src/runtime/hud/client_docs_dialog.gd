@@ -2,7 +2,6 @@ class_name ClientDocsDialog
 extends PanelContainer
 
 signal imported(files: PackedStringArray)
-signal folder_asked(path: String)
 
 const IMPORT_TAB: int = 1
 const FILES_NAMED: int = 4
@@ -36,6 +35,7 @@ var import_apply := Button.new()
 var import_summary := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var import_status := HudStyle.label("", HudStyle.SMALL_SIZE, &"good")
 var loader: FileDialog = null
+var paths := PathTeller.new()
 var parsed_files: Array[Dictionary] = []
 var _importing: bool = false
 var _rules_found: int = 0
@@ -103,8 +103,8 @@ func _init() -> void:
 	actions.add_child(paste_button)
 	actions.add_child(load_button)
 	actions.add_child(clear_button)
-	actions.add_child(HudStyle.window_button(folder_button, "Open import folder", &"", open_import_folder))
-	folder_button.name = "OpenImportFolder"
+	actions.add_child(HudStyle.window_button(folder_button, "Copy import folder path", &"", copy_import_folder))
+	folder_button.name = "CopyImportFolderPath"
 	actions.add_child(HudStyle.window_button(read_button, "Read import folder", &"", read_import_folder))
 	read_button.name = "ReadImportFolder"
 	import_tab.add_child(actions)
@@ -222,11 +222,12 @@ func root_folder() -> String:
 func import_folder() -> String:
 	return ConfigTree.folder(root_folder()).path_join(ConfigTree.IMPORTS)
 
-func open_import_folder() -> void:
+func copy_import_folder() -> void:
 	if ScriptRun.refuses(root_folder(), "ClientDocsDialog"):
 		return
 	DirAccess.make_dir_recursive_absolute(import_folder().path_join(ConfigTree.CHARACTERS))
-	folder_asked.emit(import_folder())
+	HudStyle.tint(import_status, &"text_dim")
+	import_status.text = paths.tell("Import folder", import_folder())
 
 func read_import_folder() -> void:
 	_from_folder = true

@@ -179,7 +179,7 @@ func armed_sides(given: Dictionary) -> Array:
 	return armed
 
 func catalogued_key(wanted: Dictionary) -> String:
-	var catalogue: Dictionary = JsonFile.read(PropLooks.BRIDGE_CATALOGUE)
+	var catalogue: Dictionary = JsonFile.read(RoomFloor.BRIDGES)
 	var rooms: Dictionary = catalogue["rooms"]
 	for key: String in rooms:
 		if RoomKey.kind_of(key) == RoomKey.Kind.SERVER and wanted.keys().all(func(name: String) -> bool: return rooms[key].get(name) == wanted[name]):
@@ -321,8 +321,50 @@ func check_corner_model() -> void:
 	check(BridgeModel.stands(corner, {"turn": 1}) and BridgeModel.stands(corner, {"turn": -1}), "the corner model stands as the deck of a turning room, both ways")
 	check(not BridgeModel.stands(corner, {"turn": 0}), "the corner model is no deck for a straight room")
 	check(BridgeModel.stands(span, {"turn": 0}) and not BridgeModel.stands(span, {"turn": 1}), "the span's model is the deck of a straight room, not a turning one")
-	var deck: Node3D = BridgeModel.stand(corner, Node3D.new(), -1)
-	check(deck != null and absf((deck.get_child(0) as Node3D).scale.z + 1.0) < 0.001, "a turn of -1 stands the corner mirrored across Z")
+	var piece: String = BridgeModel.piece_of(corner)
+	var source: Mesh = NatureMeshes.mesh(piece)
+	var right: Node3D = BridgeModel.stand(corner, Node3D.new(), 1)
+	var left: Node3D = BridgeModel.stand(corner, Node3D.new(), -1)
+	var again: Node3D = BridgeModel.stand(corner, Node3D.new(), -1)
+	for turn: int in [1, -1]:
+		var deck: Node3D = right if turn > 0 else left
+		var drawn: MeshInstance3D = deck.get_child(0) as MeshInstance3D
+		check(drawn.transform.basis.determinant() > 0.0, "the corner turning %s is not drawn through a mirroring transform" % turn)
+		check(absf(lit_share(drawn) - lit_share(right.get_child(0) as MeshInstance3D)) < 0.01, "and its faces wind with its normals as the model's do, turn %d" % turn)
+		var apart: float = 0.0
+		for surface: int in range(source.get_surface_count()):
+			var whole: PackedVector3Array = source.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			var made: PackedVector3Array = drawn.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			check(whole.size() == made.size(), "the corner keeps its vertices, turn %d" % turn)
+			for i: int in range(mini(whole.size(), made.size())):
+				var old: Vector3 = whole[i] * Vector3(1, 1, float(signi(turn)))
+				apart = maxf(apart, (drawn.transform * made[i] - (old + drawn.position)).length())
+		check(apart < 0.001, "the corner turning %d stands where the mirroring scale put it: %.5f apart" % [turn, apart])
+		var extent: float = (drawn.transform * drawn.mesh.get_aabb()).size.distance_to(source.get_aabb().size)
+		check(extent < 0.0001 and absf(drawn.position.y + source.get_aabb().position.y + BridgeModel.SINK + float(BridgeModel.walk_of(piece).get("top", 0.0))) < 0.0001,
+			"and has the same size and the deck's height, turn %d" % turn)
+	check((left.get_child(0) as MeshInstance3D).mesh == (again.get_child(0) as MeshInstance3D).mesh and (right.get_child(0) as MeshInstance3D).mesh == source,
+		"the mirrored corner is made once, the unturned one is the model itself")
+	for deck: Node3D in [right, left, again]:
+		deck.free()
+
+func lit_share(node: MeshInstance3D) -> float:
+	var lit: int = 0
+	var total: int = 0
+	for surface: int in range(node.mesh.get_surface_count()):
+		var arrays: Array = node.mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for i: int in range(0, index.size() - 2, 3):
+			var a: Vector3 = node.transform * vertices[index[i]]
+			var face: Vector3 = (node.transform * vertices[index[i + 1]] - a).cross(node.transform * vertices[index[i + 2]] - a)
+			if face.length_squared() < 0.000001:
+				continue
+			total += 1
+			if face.dot(node.transform.basis * (normals[index[i]] + normals[index[i + 1]] + normals[index[i + 2]])) < 0.0:
+				lit += 1
+	return float(lit) / float(maxi(total, 1))
 
 func check_model_walks() -> void:
 	var walks: Dictionary = ImportedPieces.column(BridgeModel.WALK)
@@ -350,7 +392,7 @@ func check_model_walks() -> void:
 
 ## The catalogue's kinds pick their stand-ins by the room's key; the looks that are builds of their own stay.
 func check_picks() -> void:
-	var catalogue: Variant = JSON.parse_string(FileAccess.get_file_as_string(PropLooks.BRIDGE_CATALOGUE))
+	var catalogue: Variant = JSON.parse_string(FileAccess.get_file_as_string(RoomFloor.BRIDGES))
 	check(catalogue is Dictionary, "the bridge catalogue reads")
 	if not catalogue is Dictionary:
 		return

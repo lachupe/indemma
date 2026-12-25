@@ -83,6 +83,8 @@ static func of(facts: Dictionary) -> Dictionary:
 static func made_of(facts: Dictionary) -> String:
 	var door: Dictionary = facts.get("door", {})
 	var family: String = str(door.get("family", ""))
+	if str(door.get("look", "")) in OverlaySchema.INLAID_LOOKS:
+		return str(door["look"])
 	if dressed(facts):
 		if family.is_empty() and str(door.get("look", "")) in ["cloth", "barred"]:
 			return str(door["look"])
@@ -501,7 +503,7 @@ static func found_of(facts: Dictionary, by: Dictionary, leaf: String = "") -> Di
 	if kit_walled(facts, "built_kit") and (str(kit.get("family", "")) == "worked" or named_kit):
 		by["found_leaf"] = "D4: a secret in a built wall shows its own leaf once found (FIX.512)"
 		return {}
-	if family == "growth" or cover == "curtain" or kind == "hedge":
+	if (family == "growth" or cover == "curtain" or kind == "hedge") and leaf != "rockdoor":
 		by["found_leaf"] = "D4: cut branches of the growth round it"
 		return {"leaf": "branches", "material": "growth"}
 	if family == "rock" or cover == "rocks":

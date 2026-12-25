@@ -141,6 +141,11 @@ func setup_link() -> void:
 	if not ports.persist():
 		collector.restore(false)
 	collector.load_stores(ports.persist())
+	var unknown_rooms := UnknownRooms.new()
+	unknown_rooms.persist = ports.persist()
+	unknown_rooms.load_file()
+	ports.ui.add_node(unknown_rooms)
+	map_match.unknown_rooms = unknown_rooms
 	ports.ui.add_node(collector)
 	collector.listen(room_chars, mob_db, ports.session.link_now())
 	collector.status_changed.connect(console.set_side_status)

@@ -1,6 +1,6 @@
 # House materials (FEAT.633)
 
-The pictures every house of the kit is drawn with: walls, timber, stone, roofs, floors. Read by `HouseKitCrown.material_for`; the table of
+The pictures every house of the kit is drawn with: walls, timber, stone, roofs, floors. Read by `HouseScans.material_for`; the table of
 layers, materials, shades and marks is `data/house_kit/materials.json`.
 
 Two layered textures (Texture2DArray, imported as `2d_array_texture`, 14 layers in 5 rows of 3 columns, the last field empty, 1024 x 1024 each, BC7 with mipmaps;

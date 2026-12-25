@@ -10,7 +10,7 @@
 		"bytes": 20151872
 	},
 	"found": {
-		"data": "read:121522537715b299b79945537714cd4c1ee4827cd332bd4d7a842ae062cd4447"
+		"data": "read:d517b57c992698324848c3fb988e243548be4582f2f2d4515970e989251e586f"
 	},
 	"spaces_from": "found",
 	"sources": {
@@ -73,8 +73,8 @@
 		"units": "world units above the sea",
 		"min": -14.195,
 		"max": 314.5,
-		"sha256": "2772dde7954789e47e674ec025070179337d5e011193410a86216a480d24519c",
-		"bytes": 52344041
+		"sha256": "b8b561863c41df261dfeed910984c2842df958eec8807b84ab93f1094b09dd85",
+		"bytes": 52343590
 	},
 	"doors": {
 		"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
@@ -7755,7 +7755,7 @@
 		"held": {
 			"doors": 537,
 			"held": 452,
-			"points_moved": 6936,
+			"points_moved": 6934,
 			"most": 45.5
 		}
 	},
@@ -7775,7 +7775,7 @@
 			"width": 1322,
 			"height": 622,
 			"format": "1 bit a cell, least significant bit first, rows north to south, deflated",
-			"owned_cells": 21021
+			"owned_cells": 20996
 		},
 		"cuts": {
 			"file": "cuts.bin",
@@ -7816,8 +7816,8 @@
 				"height": 488,
 				"per_cell": 2,
 				"format": "RGBA8, deflated: the rooms' terrains as weights, blurred over a cell with a noise warp: R forest, G marsh, B stony (hills half, mountains and rock rooms whole), A brush; grass is what is left",
-				"sha256": "85ce0d69dc6e586f170e9395a9caeccd6136c0fe5ca04863046f6393a964deec",
-				"bytes": 211361
+				"sha256": "ae16c686cc472f2d2e8a3f630e7d6f5b18c0f4b46b70bd17f756c30954cb8544",
+				"bytes": 211178
 			},
 			"file": "paint.bin",
 			"what": "Both over the cells `cells` [west, south, east, north] (inclusive), rows north to south: the surface's area and 2 cells round it. Snow is the shader's (height, slope, aspect); rock is rock.bin's and the cuts'.",
@@ -7827,8 +7827,8 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "451caae882a1564ab9fef90003174eb1b28bec8863ec5d70fe6a7e9199ea016e",
-				"bytes": 2725208
+				"sha256": "acc2c0dc42f4b7baab18e87ff7eef4093297e9bb265a214f3caa6f5a173fa4a8",
+				"bytes": 2723494
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7836,16 +7836,24 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "9862ac420b520ae3484a0bb73605f69efd98b6a6d0c6f707e27aa35eac99d7bf",
-				"bytes": 4334947
+				"sha256": "fab6f0659241190d739836f5ce84bb9150aa6674b82884721a8b4ccc6c842242",
+				"bytes": 4330098
 			},
 			"stats": {
 				"plate_affinity": 0.22,
-				"plate_edges": 356805,
+				"plate_edges": 356531,
 				"path_affinity": 0.68,
-				"path_edges": 420671
+				"path_edges": 420410
 			},
 			"site_roads": [
+				{
+					"room": "11603",
+					"cell": [
+						248,
+						-174
+					],
+					"town": false
+				},
 				{
 					"room": "117063",
 					"cell": [
@@ -7868,27 +7876,27 @@
 			"file": "water.json",
 			"runs": "water.bin",
 			"format": "deflated int32 little-endian runs [row, first column, length, reach id] of height_fine's points",
-			"reaches": 3900,
-			"runs_count": 14169,
-			"steps": 1259
+			"reaches": 3833,
+			"runs_count": 14125,
+			"steps": 1236
 		},
 		"document": "surface.json",
 		"corridors": "corridors.bin",
-		"tiles": 879,
-		"plates": 20971,
-		"corridor_count": 32100,
-		"steep_walks": 638,
+		"tiles": 878,
+		"plates": 20945,
+		"corridor_count": 32081,
+		"steep_walks": 655,
 		"cuts_made": {
-			"side": 2112,
+			"side": 2100,
 			"portal": 40,
-			"join": 467,
+			"join": 466,
 			"lip": 158
 		},
 		"water_sheet": {
 			"file": "water_sheet.bin",
-			"runs_count": 35971,
-			"points": 145924,
-			"falls": 125,
+			"runs_count": 35918,
+			"points": 145639,
+			"falls": 126,
 			"codec": "deflate",
 			"readers": [
 				"client",
@@ -40134,7 +40142,7 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
@@ -40246,7 +40254,7 @@
 					"fall": 0,
 					"flow": 196,
 					"raised_pairs_left_to_the_client": 204,
-					"water_let_below_its_banks": 563,
+					"water_let_below_its_banks": 564,
 					"water_lowered_by": {
 						"median": 1.02,
 						"p90": 2.29,
@@ -40262,8 +40270,8 @@
 				"rivers": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 196,
-					"exits": 265,
-					"rooms": 283,
+					"exits": 269,
+					"rooms": 286,
 					"joined": [
 						{
 							"kind": "gap",
@@ -40600,10 +40608,10 @@
 							]
 						}
 					],
-					"reaches_made_level": 20,
-					"rooms_made_level": 152,
+					"reaches_made_level": 22,
+					"rooms_made_level": 157,
 					"moved_by_the_profile": {
-						"over_0.05": 121,
+						"over_0.05": 126,
 						"over_1": 7,
 						"over_2": 2,
 						"max": 2.23
@@ -40619,7 +40627,7 @@
 					"left_over_a_bank_more_than_water_drop_below": [],
 					"falls_over_their_limit": 0,
 					"cut_down_last": {
-						"rooms": 147,
+						"rooms": 148,
 						"median": 0.86,
 						"p90": 1.6,
 						"max": 2.68
@@ -40649,59 +40657,59 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 624,
-							"order (stated)": 1530,
-							"rise (implied)": 753,
-							"rise (stated)": 2605
+							"order (implied)": 623,
+							"order (stated)": 1529,
+							"rise (implied)": 752,
+							"rise (stated)": 2603
 						},
 						"dropped": {
-							"order: a held room (the river channel)": 260,
+							"order: a held room (the river channel)": 262,
 							"order: a room that is not on the land": 8432,
 							"order: a way up or down (the client raises it)": 26,
 							"order: water over a dry room it joins": 3,
-							"rise: a held room (the river channel)": 269,
+							"rise: a held room (the river channel)": 272,
 							"rise: a room that is not on the land": 10795,
 							"rise: a way up or down (the client raises it)": 26,
 							"rise: water over a dry room it joins": 3
 						}
 					},
 					"exits": {
-						"with_a_reading": 3358,
-						"wires_changed": 3344,
+						"with_a_reading": 3355,
+						"wires_changed": 3341,
 						"sign_conflicts": 57
 					},
 					"orders": {
-						"taken": 2154,
+						"taken": 2152,
 						"made_edges": 403,
 						"after_the_solve": {
 							"broken": 3,
 							"short": 106,
-							"kept": 2045
+							"kept": 2043
 						},
 						"after_the_rivers": {
 							"broken": 3,
 							"short": 107,
-							"kept": 2044
+							"kept": 2042
 						},
 						"after_the_lifts_and_the_clamps": {
 							"broken": 211,
 							"short": 165,
-							"kept": 1778
+							"kept": 1776
 						},
 						"after_the_water": {
 							"broken": 234,
 							"short": 185,
-							"kept": 1735
+							"kept": 1733
 						},
 						"at_the_end": {
 							"broken": 244,
 							"short": 184,
-							"kept": 1726
+							"kept": 1724
 						}
 					},
 					"rounds": [
@@ -40731,23 +40739,23 @@
 						}
 					],
 					"moved": {
-						"rooms": 4299,
-						"median": 0.339,
-						"p90": 1.337,
+						"rooms": 4290,
+						"median": 0.34,
+						"p90": 1.338,
 						"max": 6.9,
 						"at_the_cap": 2,
-						"landform_rooms": 1481
+						"landform_rooms": 1479
 					},
-					"held_rooms": 283
+					"held_rooms": 286
 				},
 				"rooms_of_local_space_areas": 2152,
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 6392,
-					"md5": "e43480c8873b3f2ab4a1d84d83bcba73",
+					"md5": "f42ed0290d97fa4a0255eb1b3f843dc9",
 					"outside": {
 						"rooms": 6392,
-						"md5": "e43480c8873b3f2ab4a1d84d83bcba73"
+						"md5": "f42ed0290d97fa4a0255eb1b3f843dc9"
 					}
 				}
 			},
@@ -40761,9 +40769,9 @@
 					"fall": 0,
 					"flow": 212,
 					"raised_pairs_left_to_the_client": 211,
-					"water_let_below_its_banks": 576,
+					"water_let_below_its_banks": 577,
 					"water_lowered_by": {
-						"median": 1.02,
+						"median": 1.01,
 						"p90": 2.29,
 						"capped": 0
 					}
@@ -40777,8 +40785,8 @@
 				"rivers": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 212,
-					"exits": 286,
-					"rooms": 306,
+					"exits": 290,
+					"rooms": 309,
 					"joined": [
 						{
 							"kind": "gap",
@@ -41144,10 +41152,10 @@
 							]
 						}
 					],
-					"reaches_made_level": 22,
-					"rooms_made_level": 162,
+					"reaches_made_level": 24,
+					"rooms_made_level": 167,
 					"moved_by_the_profile": {
-						"over_0.05": 131,
+						"over_0.05": 136,
 						"over_1": 8,
 						"over_2": 2,
 						"max": 2.23
@@ -41163,9 +41171,9 @@
 					"left_over_a_bank_more_than_water_drop_below": [],
 					"falls_over_their_limit": 0,
 					"cut_down_last": {
-						"rooms": 160,
-						"median": 0.84,
-						"p90": 1.66,
+						"rooms": 161,
+						"median": 0.83,
+						"p90": 1.6,
 						"max": 3.9
 					},
 					"in_a_ring_of_flow_exits": [],
@@ -41193,59 +41201,59 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 664,
-							"order (stated)": 1717,
-							"rise (implied)": 810,
-							"rise (stated)": 2894
+							"order (implied)": 663,
+							"order (stated)": 1716,
+							"rise (implied)": 809,
+							"rise (stated)": 2892
 						},
 						"dropped": {
-							"order: a held room (the river channel)": 276,
+							"order: a held room (the river channel)": 278,
 							"order: a room that is not on the land": 8188,
 							"order: a way up or down (the client raises it)": 27,
 							"order: water over a dry room it joins": 3,
-							"rise: a held room (the river channel)": 286,
+							"rise: a held room (the river channel)": 289,
 							"rise: a room that is not on the land": 10431,
 							"rise: a way up or down (the client raises it)": 27,
 							"rise: water over a dry room it joins": 3
 						}
 					},
 					"exits": {
-						"with_a_reading": 3704,
-						"wires_changed": 3692,
+						"with_a_reading": 3701,
+						"wires_changed": 3689,
 						"sign_conflicts": 62
 					},
 					"orders": {
-						"taken": 2381,
+						"taken": 2379,
 						"made_edges": 461,
 						"after_the_solve": {
 							"broken": 3,
 							"short": 117,
-							"kept": 2261
+							"kept": 2259
 						},
 						"after_the_rivers": {
 							"broken": 3,
 							"short": 120,
-							"kept": 2258
+							"kept": 2256
 						},
 						"after_the_lifts_and_the_clamps": {
 							"broken": 257,
 							"short": 192,
-							"kept": 1932
+							"kept": 1930
 						},
 						"after_the_water": {
 							"broken": 276,
 							"short": 212,
-							"kept": 1893
+							"kept": 1891
 						},
 						"at_the_end": {
 							"broken": 288,
 							"short": 210,
-							"kept": 1883
+							"kept": 1881
 						}
 					},
 					"rounds": [
@@ -41275,23 +41283,23 @@
 						}
 					],
 					"moved": {
-						"rooms": 4734,
+						"rooms": 4725,
 						"median": 0.344,
-						"p90": 1.368,
+						"p90": 1.369,
 						"max": 6.9,
 						"at_the_cap": 3,
-						"landform_rooms": 1685
+						"landform_rooms": 1683
 					},
-					"held_rooms": 306
+					"held_rooms": 309
 				},
 				"rooms_of_local_space_areas": 2152,
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 6945,
-					"md5": "35e5fce92c5383bc954583606d1736ad",
+					"md5": "63a90f3be5bfc8a45620d251553c560e",
 					"outside": {
 						"rooms": 6945,
-						"md5": "35e5fce92c5383bc954583606d1736ad"
+						"md5": "63a90f3be5bfc8a45620d251553c560e"
 					}
 				}
 			},
@@ -41413,7 +41421,7 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
@@ -41525,9 +41533,9 @@
 					"fall": 3,
 					"flow": 35,
 					"raised_pairs_left_to_the_client": 106,
-					"water_let_below_its_banks": 134,
+					"water_let_below_its_banks": 135,
 					"water_lowered_by": {
-						"median": 2.11,
+						"median": 2.09,
 						"p90": 5.4,
 						"capped": 3
 					}
@@ -41541,8 +41549,8 @@
 				"rivers": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 35,
-					"exits": 59,
-					"rooms": 62,
+					"exits": 63,
+					"rooms": 66,
 					"joined": [
 						{
 							"kind": "gap",
@@ -41630,16 +41638,16 @@
 						}
 					],
 					"not_joined": [],
-					"reaches_made_level": 7,
-					"rooms_made_level": 42,
+					"reaches_made_level": 6,
+					"rooms_made_level": 46,
 					"moved_by_the_profile": {
-						"over_0.05": 43,
-						"over_1": 13,
+						"over_0.05": 49,
+						"over_1": 15,
 						"over_2": 4,
 						"max": 5.18
 					},
 					"land_moved_with_it": {
-						"over_0.05": 222,
+						"over_0.05": 307,
 						"over_1": 4,
 						"over_2": 3,
 						"max": 3.34
@@ -41658,7 +41666,7 @@
 					],
 					"falls_over_their_limit": 1,
 					"cut_down_last": {
-						"rooms": 31,
+						"rooms": 34,
 						"median": 0.77,
 						"p90": 2.41,
 						"max": 2.86
@@ -41688,23 +41696,23 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
 							"order (implied)": 253,
-							"order (stated)": 602,
+							"order (stated)": 601,
 							"rise (implied)": 265,
-							"rise (stated)": 871
+							"rise (stated)": 870
 						},
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
-							"order: a held room (the river channel)": 90,
+							"order: a held room (the river channel)": 91,
 							"order: a room that is not on the land": 9908,
 							"order: a way up or down (the client raises it)": 19,
 							"order: water over a dry room it joins": 2,
-							"rise: a held room (the river channel)": 95,
+							"rise: a held room (the river channel)": 96,
 							"rise: a room that is not on the land": 13198,
 							"rise: a way up or down (the client raises it)": 19,
 							"rise: water over a dry room it joins": 2,
@@ -41712,37 +41720,37 @@
 						}
 					},
 					"exits": {
-						"with_a_reading": 1137,
-						"wires_changed": 1133,
+						"with_a_reading": 1136,
+						"wires_changed": 1132,
 						"sign_conflicts": 34
 					},
 					"orders": {
-						"taken": 855,
+						"taken": 854,
 						"made_edges": 171,
 						"after_the_solve": {
 							"broken": 14,
 							"short": 75,
-							"kept": 766
+							"kept": 765
 						},
 						"after_the_rivers": {
 							"broken": 14,
-							"short": 74,
-							"kept": 767
+							"short": 75,
+							"kept": 765
 						},
 						"after_the_lifts_and_the_clamps": {
 							"broken": 126,
-							"short": 64,
-							"kept": 665
+							"short": 65,
+							"kept": 663
 						},
 						"after_the_water": {
-							"broken": 128,
-							"short": 61,
-							"kept": 666
+							"broken": 127,
+							"short": 62,
+							"kept": 665
 						},
 						"at_the_end": {
-							"broken": 132,
-							"short": 61,
-							"kept": 662
+							"broken": 131,
+							"short": 62,
+							"kept": 661
 						}
 					},
 					"rounds": [
@@ -41766,23 +41774,23 @@
 						}
 					],
 					"moved": {
-						"rooms": 1574,
+						"rooms": 1572,
 						"median": 0.414,
 						"p90": 1.995,
 						"max": 6.9,
 						"at_the_cap": 14,
 						"landform_rooms": 540
 					},
-					"held_rooms": 62
+					"held_rooms": 66
 				},
 				"rooms_of_local_space_areas": 2152,
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 1961,
-					"md5": "1689d004492f3a3867a8c21bc072e8f9",
+					"md5": "fb6a9821cbd7686a89c43a4bbac65666",
 					"outside": {
 						"rooms": 1961,
-						"md5": "1689d004492f3a3867a8c21bc072e8f9"
+						"md5": "fb6a9821cbd7686a89c43a4bbac65666"
 					}
 				}
 			},
@@ -41796,7 +41804,7 @@
 					"fall": 3,
 					"flow": 307,
 					"raised_pairs_left_to_the_client": 630,
-					"water_let_below_its_banks": 1061,
+					"water_let_below_its_banks": 1063,
 					"water_lowered_by": {
 						"median": 1.34,
 						"p90": 5.01,
@@ -41812,8 +41820,8 @@
 				"rivers": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 307,
-					"exits": 503,
-					"rooms": 526,
+					"exits": 512,
+					"rooms": 534,
 					"joined": [
 						{
 							"kind": "gap",
@@ -42540,16 +42548,16 @@
 							]
 						}
 					],
-					"reaches_made_level": 48,
-					"rooms_made_level": 292,
+					"reaches_made_level": 50,
+					"rooms_made_level": 303,
 					"moved_by_the_profile": {
-						"over_0.05": 284,
-						"over_1": 53,
+						"over_0.05": 297,
+						"over_1": 55,
 						"over_2": 30,
 						"max": 39.48
 					},
 					"land_moved_with_it": {
-						"over_0.05": 1537,
+						"over_0.05": 1623,
 						"over_1": 171,
 						"over_2": 108,
 						"max": 30.98
@@ -42727,8 +42735,8 @@
 					],
 					"falls_over_their_limit": 13,
 					"cut_down_last": {
-						"rooms": 223,
-						"median": 0.74,
+						"rooms": 227,
+						"median": 0.73,
 						"p90": 1.92,
 						"max": 22.51
 					},
@@ -42757,23 +42765,23 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1310,
-							"order (stated)": 3518,
-							"rise (implied)": 1442,
-							"rise (stated)": 5259
+							"order (implied)": 1309,
+							"order (stated)": 3516,
+							"rise (implied)": 1441,
+							"rise (stated)": 5256
 						},
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
-							"order: a held room (the river channel)": 536,
+							"order: a held room (the river channel)": 539,
 							"order: a room that is not on the land": 5408,
 							"order: a way up or down (the client raises it)": 83,
 							"order: water over a dry room it joins": 13,
-							"rise: a held room (the river channel)": 557,
+							"rise: a held room (the river channel)": 561,
 							"rise: a room that is not on the land": 7090,
 							"rise: a way up or down (the client raises it)": 83,
 							"rise: water over a dry room it joins": 13,
@@ -42781,37 +42789,37 @@
 						}
 					},
 					"exits": {
-						"with_a_reading": 6702,
-						"wires_changed": 6688,
+						"with_a_reading": 6698,
+						"wires_changed": 6684,
 						"sign_conflicts": 134
 					},
 					"orders": {
-						"taken": 4828,
-						"made_edges": 1001,
+						"taken": 4825,
+						"made_edges": 1000,
 						"after_the_solve": {
 							"broken": 97,
 							"short": 325,
-							"kept": 4406
+							"kept": 4403
 						},
 						"after_the_rivers": {
 							"broken": 91,
-							"short": 337,
-							"kept": 4400
+							"short": 338,
+							"kept": 4396
 						},
 						"after_the_lifts_and_the_clamps": {
 							"broken": 718,
-							"short": 362,
-							"kept": 3748
+							"short": 363,
+							"kept": 3744
 						},
 						"after_the_water": {
-							"broken": 732,
-							"short": 359,
-							"kept": 3737
+							"broken": 731,
+							"short": 360,
+							"kept": 3734
 						},
 						"at_the_end": {
-							"broken": 724,
-							"short": 361,
-							"kept": 3743
+							"broken": 723,
+							"short": 362,
+							"kept": 3740
 						}
 					},
 					"rounds": [
@@ -42825,39 +42833,39 @@
 							"sweeps": 116,
 							"edges": 902,
 							"unsettled": 0,
-							"orders_short_or_broken_outside": 87
+							"orders_short_or_broken_outside": 86
 						},
 						{
 							"sweeps": 81,
-							"edges": 989,
+							"edges": 988,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 12
 						},
 						{
 							"sweeps": 73,
-							"edges": 1001,
+							"edges": 1000,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 0
 						}
 					],
 					"moved": {
-						"rooms": 8541,
+						"rooms": 8528,
 						"median": 0.439,
-						"p90": 1.963,
+						"p90": 1.965,
 						"max": 6.9,
 						"at_the_cap": 90,
-						"landform_rooms": 3139
+						"landform_rooms": 3137
 					},
-					"held_rooms": 526
+					"held_rooms": 534
 				},
 				"rooms_of_local_space_areas": 2152,
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 11203,
-					"md5": "16262d53f4e287a1b6e90ff9bdabcdb6",
+					"md5": "0532b62b36f652a4692600cd3acf0e8e",
 					"outside": {
 						"rooms": 10556,
-						"md5": "30d19dfc52b34b59c1531766abc63796"
+						"md5": "91ea4f17079d0ecf604b496c986b2088"
 					}
 				}
 			},
@@ -42871,9 +42879,9 @@
 					"fall": 0,
 					"flow": 333,
 					"raised_pairs_left_to_the_client": 610,
-					"water_let_below_its_banks": 999,
+					"water_let_below_its_banks": 1000,
 					"water_lowered_by": {
-						"median": 1.36,
+						"median": 1.37,
 						"p90": 5.4,
 						"capped": 37
 					}
@@ -42887,8 +42895,8 @@
 				"rivers": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 333,
-					"exits": 533,
-					"rooms": 554,
+					"exits": 538,
+					"rooms": 558,
 					"joined": [
 						{
 							"kind": "gap",
@@ -43615,10 +43623,10 @@
 							]
 						}
 					],
-					"reaches_made_level": 45,
-					"rooms_made_level": 300,
+					"reaches_made_level": 48,
+					"rooms_made_level": 307,
 					"moved_by_the_profile": {
-						"over_0.05": 321,
+						"over_0.05": 328,
 						"over_1": 107,
 						"over_2": 90,
 						"max": 63.31
@@ -44066,7 +44074,7 @@
 					],
 					"falls_over_their_limit": 26,
 					"cut_down_last": {
-						"rooms": 199,
+						"rooms": 200,
 						"median": 0.66,
 						"p90": 1.9,
 						"max": 22.51
@@ -44096,59 +44104,59 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1201,
-							"order (stated)": 3297,
-							"rise (implied)": 1330,
-							"rise (stated)": 4921
+							"order (implied)": 1200,
+							"order (stated)": 3296,
+							"rise (implied)": 1329,
+							"rise (stated)": 4919
 						},
 						"dropped": {
-							"order: a held room (the river channel)": 496,
+							"order: a held room (the river channel)": 498,
 							"order: a room that is not on the land": 5779,
 							"order: a way up or down (the client raises it)": 85,
 							"order: water over a dry room it joins": 11,
-							"rise: a held room (the river channel)": 513,
+							"rise: a held room (the river channel)": 516,
 							"rise: a room that is not on the land": 7585,
 							"rise: a way up or down (the client raises it)": 85,
 							"rise: water over a dry room it joins": 11
 						}
 					},
 					"exits": {
-						"with_a_reading": 6251,
-						"wires_changed": 6241,
+						"with_a_reading": 6248,
+						"wires_changed": 6238,
 						"sign_conflicts": 114
 					},
 					"orders": {
-						"taken": 4498,
-						"made_edges": 984,
+						"taken": 4496,
+						"made_edges": 983,
 						"after_the_solve": {
 							"broken": 118,
 							"short": 295,
-							"kept": 4085
+							"kept": 4083
 						},
 						"after_the_rivers": {
 							"broken": 118,
 							"short": 301,
-							"kept": 4079
+							"kept": 4077
 						},
 						"after_the_lifts_and_the_clamps": {
 							"broken": 708,
 							"short": 335,
-							"kept": 3455
+							"kept": 3453
 						},
 						"after_the_water": {
 							"broken": 718,
 							"short": 335,
-							"kept": 3445
+							"kept": 3443
 						},
 						"at_the_end": {
 							"broken": 678,
 							"short": 333,
-							"kept": 3487
+							"kept": 3485
 						}
 					},
 					"rounds": [
@@ -44162,39 +44170,39 @@
 							"sweeps": 119,
 							"edges": 889,
 							"unsettled": 0,
-							"orders_short_or_broken_outside": 84
+							"orders_short_or_broken_outside": 83
 						},
 						{
 							"sweeps": 103,
-							"edges": 973,
+							"edges": 972,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 11
 						},
 						{
 							"sweeps": 73,
-							"edges": 984,
+							"edges": 983,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 0
 						}
 					],
 					"moved": {
-						"rooms": 8083,
+						"rooms": 8072,
 						"median": 0.463,
-						"p90": 2.193,
+						"p90": 2.194,
 						"max": 6.9,
 						"at_the_cap": 107,
-						"landform_rooms": 2976
+						"landform_rooms": 2974
 					},
-					"held_rooms": 554
+					"held_rooms": 558
 				},
 				"rooms_of_local_space_areas": 2152,
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 10588,
-					"md5": "f3ff1a2d9d8483221f65495e9a7855c9",
+					"md5": "aa4d7bc90df7f6bb2a2a6eb4ddaa8595",
 					"outside": {
 						"rooms": 9306,
-						"md5": "ee7bf384a5a54efc0948e3e481215483"
+						"md5": "68b4d3fc0bf0bee2129937d8f86f8a12"
 					}
 				}
 			},
@@ -44208,7 +44216,7 @@
 					"fall": 6,
 					"flow": 340,
 					"raised_pairs_left_to_the_client": 737,
-					"water_let_below_its_banks": 830,
+					"water_let_below_its_banks": 831,
 					"water_lowered_by": {
 						"median": 1.49,
 						"p90": 5.4,
@@ -44224,8 +44232,8 @@
 				"rivers": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 340,
-					"exits": 481,
-					"rooms": 494,
+					"exits": 486,
+					"rooms": 499,
 					"joined": [
 						{
 							"kind": "gap",
@@ -44760,15 +44768,15 @@
 						}
 					],
 					"reaches_made_level": 36,
-					"rooms_made_level": 328,
+					"rooms_made_level": 334,
 					"moved_by_the_profile": {
-						"over_0.05": 339,
-						"over_1": 80,
+						"over_0.05": 347,
+						"over_1": 82,
 						"over_2": 30,
 						"max": 39.48
 					},
 					"land_moved_with_it": {
-						"over_0.05": 2125,
+						"over_0.05": 2211,
 						"over_1": 200,
 						"over_2": 108,
 						"max": 30.98
@@ -44946,7 +44954,7 @@
 					],
 					"falls_over_their_limit": 13,
 					"cut_down_last": {
-						"rooms": 265,
+						"rooms": 268,
 						"median": 1.17,
 						"p90": 2.4,
 						"max": 22.51
@@ -44976,23 +44984,23 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
 							"order (implied)": 1216,
-							"order (stated)": 3336,
+							"order (stated)": 3335,
 							"rise (implied)": 1316,
-							"rise (stated)": 4745
+							"rise (stated)": 4744
 						},
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
-							"order: a held room (the river channel)": 482,
+							"order: a held room (the river channel)": 483,
 							"order: a room that is not on the land": 5733,
 							"order: a way up or down (the client raises it)": 88,
 							"order: water over a dry room it joins": 13,
-							"rise: a held room (the river channel)": 508,
+							"rise: a held room (the river channel)": 509,
 							"rise: a room that is not on the land": 7774,
 							"rise: a way up or down (the client raises it)": 88,
 							"rise: water over a dry room it joins": 13,
@@ -45000,37 +45008,37 @@
 						}
 					},
 					"exits": {
-						"with_a_reading": 6062,
-						"wires_changed": 6050,
+						"with_a_reading": 6061,
+						"wires_changed": 6049,
 						"sign_conflicts": 123
 					},
 					"orders": {
-						"taken": 4552,
-						"made_edges": 876,
+						"taken": 4551,
+						"made_edges": 875,
 						"after_the_solve": {
 							"broken": 93,
 							"short": 276,
-							"kept": 4183
+							"kept": 4182
 						},
 						"after_the_rivers": {
 							"broken": 87,
-							"short": 298,
-							"kept": 4167
+							"short": 299,
+							"kept": 4165
 						},
 						"after_the_lifts_and_the_clamps": {
 							"broken": 635,
-							"short": 307,
-							"kept": 3610
+							"short": 308,
+							"kept": 3608
 						},
 						"after_the_water": {
-							"broken": 637,
-							"short": 301,
-							"kept": 3614
+							"broken": 636,
+							"short": 302,
+							"kept": 3613
 						},
 						"at_the_end": {
-							"broken": 628,
-							"short": 304,
-							"kept": 3620
+							"broken": 627,
+							"short": 305,
+							"kept": 3619
 						}
 					},
 					"rounds": [
@@ -45044,39 +45052,39 @@
 							"sweeps": 116,
 							"edges": 793,
 							"unsettled": 0,
-							"orders_short_or_broken_outside": 76
+							"orders_short_or_broken_outside": 75
 						},
 						{
 							"sweeps": 81,
-							"edges": 869,
+							"edges": 868,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 7
 						},
 						{
 							"sweeps": 61,
-							"edges": 876,
+							"edges": 875,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 0
 						}
 					],
 					"moved": {
-						"rooms": 7964,
+						"rooms": 7960,
 						"median": 0.439,
-						"p90": 1.969,
+						"p90": 1.973,
 						"max": 6.9,
 						"at_the_cap": 89,
 						"landform_rooms": 3042
 					},
-					"held_rooms": 494
+					"held_rooms": 499
 				},
 				"rooms_of_local_space_areas": 2152,
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 10099,
-					"md5": "dd3c527bbe3bc82f2ffdfe9de6dcdb53",
+					"md5": "e7c40f2d9c40d670edbec8abdc5df53d",
 					"outside": {
 						"rooms": 9426,
-						"md5": "5512cfd92674767813e3717746c4ffc9"
+						"md5": "dc259841b87fbc7d702af084ae71e0ac"
 					}
 				}
 			},
@@ -45106,8 +45114,8 @@
 				"rivers": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 401,
-					"exits": 561,
-					"rooms": 571,
+					"exits": 562,
+					"rooms": 572,
 					"joined": [
 						{
 							"kind": "gap",
@@ -45680,10 +45688,10 @@
 							]
 						}
 					],
-					"reaches_made_level": 38,
-					"rooms_made_level": 357,
+					"reaches_made_level": 39,
+					"rooms_made_level": 359,
 					"moved_by_the_profile": {
-						"over_0.05": 393,
+						"over_0.05": 395,
 						"over_1": 138,
 						"over_2": 90,
 						"max": 63.31
@@ -46161,7 +46169,7 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
@@ -46191,7 +46199,7 @@
 					},
 					"orders": {
 						"taken": 4491,
-						"made_edges": 907,
+						"made_edges": 906,
 						"after_the_solve": {
 							"broken": 119,
 							"short": 273,
@@ -46229,39 +46237,39 @@
 							"sweeps": 109,
 							"edges": 824,
 							"unsettled": 0,
-							"orders_short_or_broken_outside": 77
+							"orders_short_or_broken_outside": 76
 						},
 						{
 							"sweeps": 103,
-							"edges": 901,
+							"edges": 900,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 6
 						},
 						{
 							"sweeps": 61,
-							"edges": 907,
+							"edges": 906,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 0
 						}
 					],
 					"moved": {
-						"rooms": 8095,
+						"rooms": 8093,
 						"median": 0.447,
 						"p90": 2.21,
 						"max": 6.9,
 						"at_the_cap": 107,
 						"landform_rooms": 3014
 					},
-					"held_rooms": 571
+					"held_rooms": 572
 				},
 				"rooms_of_local_space_areas": 2152,
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 10449,
-					"md5": "d2569ac1a5e9742abf5816e531145019",
+					"md5": "cfa1818434458ceeca15cae3ef766f79",
 					"outside": {
 						"rooms": 8806,
-						"md5": "965c8f08cbc3bcc88e5a7a028e02a9bd"
+						"md5": "fa68081f5964d9a878daa0a25baabcea"
 					}
 				}
 			},
@@ -46404,7 +46412,7 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
@@ -46693,7 +46701,7 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
@@ -47090,8 +47098,8 @@
 				"1,-2": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 196,
-					"exits": 265,
-					"rooms": 283,
+					"exits": 269,
+					"rooms": 286,
 					"joined": [
 						{
 							"kind": "gap",
@@ -47345,403 +47353,6 @@
 							],
 							"from": "A Tributary to the Nen Kalthar",
 							"to": "The Nen Kalthar"
-						},
-						{
-							"kind": "above",
-							"rooms": [
-								"4979",
-								"4986",
-								"4985",
-								"4984"
-							],
-							"from": "The Source of the Nen-i-Sul",
-							"to": "The Nen-i-Sul"
-						},
-						{
-							"kind": "above",
-							"rooms": [
-								"11152",
-								"11151",
-								"11148",
-								"11149"
-							],
-							"from": "Calm River",
-							"to": "Calm Riverbed"
-						},
-						{
-							"kind": "above",
-							"rooms": [
-								"12317",
-								"12299",
-								"12298"
-							],
-							"from": "Beaver Dam",
-							"to": "River Lined with Reeds"
-						},
-						{
-							"kind": "above",
-							"rooms": [
-								"12987",
-								"12989",
-								"12990",
-								"12991",
-								"12860",
-								"12753",
-								"12752",
-								"12751",
-								"12750",
-								"12749"
-							],
-							"from": "River Sirannon",
-							"to": "River Sirannon"
-						},
-						{
-							"kind": "above",
-							"rooms": [
-								"12835",
-								"12806"
-							],
-							"from": "A Peat Bog",
-							"to": "River Glanduin"
-						},
-						{
-							"kind": "above",
-							"rooms": [
-								"12912",
-								"12911",
-								"12910"
-							],
-							"from": "Eithel Lantalaith",
-							"to": "Sir Lantalaith"
-						}
-					],
-					"not_joined": [
-						{
-							"room": "2740",
-							"name": "The Water",
-							"at": [
-								183,
-								-76
-							],
-							"beside": [
-								"River Brandywine"
-							]
-						}
-					],
-					"reaches_made_level": 20,
-					"rooms_made_level": 152,
-					"moved_by_the_profile": {
-						"over_0.05": 121,
-						"over_1": 7,
-						"over_2": 2,
-						"max": 2.23
-					},
-					"land_moved_with_it": {
-						"over_0.05": 411,
-						"over_1": 0,
-						"over_2": 0,
-						"max": 0.68
-					},
-					"stretches_moved_by_more_than_2": [],
-					"steepest_fall_left_over_its_limit_in_the_solve": 0,
-					"left_over_a_bank_more_than_water_drop_below": [],
-					"falls_over_their_limit": 0,
-					"cut_down_last": {
-						"rooms": 147,
-						"median": 0.86,
-						"p90": 1.6,
-						"max": 2.68
-					},
-					"in_a_ring_of_flow_exits": [],
-					"rising_in_the_solve": 0
-				},
-				"1,-1": {
-					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
-					"flow_exits": 212,
-					"exits": 286,
-					"rooms": 306,
-					"joined": [
-						{
-							"kind": "gap",
-							"rooms": [
-								"1198",
-								"1199",
-								"1381"
-							],
-							"from": "Joining of Two Streams",
-							"to": "A Fast Flowing River"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"1382",
-								"1377"
-							],
-							"from": "Bend in a River",
-							"to": "Bend in a Turbulent River"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"2471",
-								"2485"
-							],
-							"from": "Bywater Pool",
-							"to": "The Water"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"2600",
-								"2601",
-								"2602"
-							],
-							"from": "River Brandywine",
-							"to": "River Brandywine"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"5002",
-								"5003"
-							],
-							"from": "Ford over the Nen-i-Sul",
-							"to": "Bend in the Nen-i-Sul"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"11150",
-								"11154",
-								"11155",
-								"11156"
-							],
-							"from": "Bend in the River",
-							"to": "The Nen Kalthar"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"11157",
-								"11173",
-								"11158"
-							],
-							"from": "The Nen Kalthar",
-							"to": "The Nen Kalthar"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"11187",
-								"11233"
-							],
-							"from": "The Nen Kalthar",
-							"to": "The Nen Kalthar"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"11247",
-								"11248"
-							],
-							"from": "The Nen Kalthar",
-							"to": "The Nen Kalthar"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"11261",
-								"11264",
-								"11267",
-								"11476"
-							],
-							"from": "Mixing of the Waters",
-							"to": "The Greyflood"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"11854",
-								"11855",
-								"11856"
-							],
-							"from": "Delta of Glanduin",
-							"to": "Glanduin Delta"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"12034",
-								"11244",
-								"11245"
-							],
-							"from": "Washed-Out River Crossing",
-							"to": "At a Bend in the River"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"12290",
-								"12289",
-								"12284",
-								"12283"
-							],
-							"from": "Tributary of the Glanduin",
-							"to": "River Glanduin"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"12693",
-								"12691"
-							],
-							"from": "Shallow Part of the Glanduin",
-							"to": "River Glanduin"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"12708",
-								"12709"
-							],
-							"from": "Ancient Quays on the Glanduin",
-							"to": "River Glanduin"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"12790",
-								"12734"
-							],
-							"from": "Ford of the River Glanduin",
-							"to": "River Glanduin"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"116451",
-								"11857",
-								"11858"
-							],
-							"from": "Marsh",
-							"to": "Delta of Glanduin"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"117186",
-								"117203"
-							],
-							"from": "Swift, Narrow River",
-							"to": "Under a Stone Bridge"
-						},
-						{
-							"kind": "below",
-							"rooms": [
-								"900",
-								"964"
-							],
-							"from": "A Bend in the Tributary",
-							"to": "Delta of the Tributary"
-						},
-						{
-							"kind": "below",
-							"rooms": [
-								"1168",
-								"1167"
-							],
-							"from": "Wild River",
-							"to": "On a Rushing River"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"2404",
-								"2407",
-								"2405",
-								"2406",
-								"2467",
-								"2465",
-								"2466"
-							],
-							"from": "The Water",
-							"to": "Under the Bridge"
-						},
-						{
-							"kind": "below",
-							"rooms": [
-								"2678",
-								"2677",
-								"2676",
-								"2675",
-								"2672"
-							],
-							"from": "River Brandywine",
-							"to": "River Brandywine"
-						},
-						{
-							"kind": "below",
-							"rooms": [
-								"3044",
-								"3043",
-								"3137",
-								"3042"
-							],
-							"from": "The Stockbrook",
-							"to": "Fork in the River"
-						},
-						{
-							"kind": "below",
-							"rooms": [
-								"11249",
-								"11250"
-							],
-							"from": "On the Widening Waters",
-							"to": "A Wide Pool"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"11253",
-								"11254",
-								"11255",
-								"11256",
-								"11257",
-								"11258"
-							],
-							"from": "The Nen Kalthar",
-							"to": "The Nen Kalthar"
-						},
-						{
-							"kind": "below",
-							"rooms": [
-								"12152",
-								"12534",
-								"12153"
-							],
-							"from": "River Glanduin",
-							"to": "Wide Lake"
-						},
-						{
-							"kind": "gap",
-							"rooms": [
-								"116472",
-								"11183",
-								"11187"
-							],
-							"from": "A Tributary to the Nen Kalthar",
-							"to": "The Nen Kalthar"
-						},
-						{
-							"kind": "above",
-							"rooms": [
-								"907",
-								"906",
-								"905",
-								"904"
-							],
-							"from": "Tributary of the River",
-							"to": "Tributary of the River"
 						},
 						{
 							"kind": "above",
@@ -47826,9 +47437,406 @@
 						}
 					],
 					"reaches_made_level": 22,
-					"rooms_made_level": 162,
+					"rooms_made_level": 157,
 					"moved_by_the_profile": {
-						"over_0.05": 131,
+						"over_0.05": 126,
+						"over_1": 7,
+						"over_2": 2,
+						"max": 2.23
+					},
+					"land_moved_with_it": {
+						"over_0.05": 411,
+						"over_1": 0,
+						"over_2": 0,
+						"max": 0.68
+					},
+					"stretches_moved_by_more_than_2": [],
+					"steepest_fall_left_over_its_limit_in_the_solve": 0,
+					"left_over_a_bank_more_than_water_drop_below": [],
+					"falls_over_their_limit": 0,
+					"cut_down_last": {
+						"rooms": 148,
+						"median": 0.86,
+						"p90": 1.6,
+						"max": 2.68
+					},
+					"in_a_ring_of_flow_exits": [],
+					"rising_in_the_solve": 0
+				},
+				"1,-1": {
+					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
+					"flow_exits": 212,
+					"exits": 290,
+					"rooms": 309,
+					"joined": [
+						{
+							"kind": "gap",
+							"rooms": [
+								"1198",
+								"1199",
+								"1381"
+							],
+							"from": "Joining of Two Streams",
+							"to": "A Fast Flowing River"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"1382",
+								"1377"
+							],
+							"from": "Bend in a River",
+							"to": "Bend in a Turbulent River"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"2471",
+								"2485"
+							],
+							"from": "Bywater Pool",
+							"to": "The Water"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"2600",
+								"2601",
+								"2602"
+							],
+							"from": "River Brandywine",
+							"to": "River Brandywine"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"5002",
+								"5003"
+							],
+							"from": "Ford over the Nen-i-Sul",
+							"to": "Bend in the Nen-i-Sul"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"11150",
+								"11154",
+								"11155",
+								"11156"
+							],
+							"from": "Bend in the River",
+							"to": "The Nen Kalthar"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"11157",
+								"11173",
+								"11158"
+							],
+							"from": "The Nen Kalthar",
+							"to": "The Nen Kalthar"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"11187",
+								"11233"
+							],
+							"from": "The Nen Kalthar",
+							"to": "The Nen Kalthar"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"11247",
+								"11248"
+							],
+							"from": "The Nen Kalthar",
+							"to": "The Nen Kalthar"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"11261",
+								"11264",
+								"11267",
+								"11476"
+							],
+							"from": "Mixing of the Waters",
+							"to": "The Greyflood"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"11854",
+								"11855",
+								"11856"
+							],
+							"from": "Delta of Glanduin",
+							"to": "Glanduin Delta"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"12034",
+								"11244",
+								"11245"
+							],
+							"from": "Washed-Out River Crossing",
+							"to": "At a Bend in the River"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"12290",
+								"12289",
+								"12284",
+								"12283"
+							],
+							"from": "Tributary of the Glanduin",
+							"to": "River Glanduin"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"12693",
+								"12691"
+							],
+							"from": "Shallow Part of the Glanduin",
+							"to": "River Glanduin"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"12708",
+								"12709"
+							],
+							"from": "Ancient Quays on the Glanduin",
+							"to": "River Glanduin"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"12790",
+								"12734"
+							],
+							"from": "Ford of the River Glanduin",
+							"to": "River Glanduin"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"116451",
+								"11857",
+								"11858"
+							],
+							"from": "Marsh",
+							"to": "Delta of Glanduin"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"117186",
+								"117203"
+							],
+							"from": "Swift, Narrow River",
+							"to": "Under a Stone Bridge"
+						},
+						{
+							"kind": "below",
+							"rooms": [
+								"900",
+								"964"
+							],
+							"from": "A Bend in the Tributary",
+							"to": "Delta of the Tributary"
+						},
+						{
+							"kind": "below",
+							"rooms": [
+								"1168",
+								"1167"
+							],
+							"from": "Wild River",
+							"to": "On a Rushing River"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"2404",
+								"2407",
+								"2405",
+								"2406",
+								"2467",
+								"2465",
+								"2466"
+							],
+							"from": "The Water",
+							"to": "Under the Bridge"
+						},
+						{
+							"kind": "below",
+							"rooms": [
+								"2678",
+								"2677",
+								"2676",
+								"2675",
+								"2672"
+							],
+							"from": "River Brandywine",
+							"to": "River Brandywine"
+						},
+						{
+							"kind": "below",
+							"rooms": [
+								"3044",
+								"3043",
+								"3137",
+								"3042"
+							],
+							"from": "The Stockbrook",
+							"to": "Fork in the River"
+						},
+						{
+							"kind": "below",
+							"rooms": [
+								"11249",
+								"11250"
+							],
+							"from": "On the Widening Waters",
+							"to": "A Wide Pool"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"11253",
+								"11254",
+								"11255",
+								"11256",
+								"11257",
+								"11258"
+							],
+							"from": "The Nen Kalthar",
+							"to": "The Nen Kalthar"
+						},
+						{
+							"kind": "below",
+							"rooms": [
+								"12152",
+								"12534",
+								"12153"
+							],
+							"from": "River Glanduin",
+							"to": "Wide Lake"
+						},
+						{
+							"kind": "gap",
+							"rooms": [
+								"116472",
+								"11183",
+								"11187"
+							],
+							"from": "A Tributary to the Nen Kalthar",
+							"to": "The Nen Kalthar"
+						},
+						{
+							"kind": "above",
+							"rooms": [
+								"907",
+								"906",
+								"905",
+								"904"
+							],
+							"from": "Tributary of the River",
+							"to": "Tributary of the River"
+						},
+						{
+							"kind": "above",
+							"rooms": [
+								"4979",
+								"4986",
+								"4985",
+								"4984"
+							],
+							"from": "The Source of the Nen-i-Sul",
+							"to": "The Nen-i-Sul"
+						},
+						{
+							"kind": "above",
+							"rooms": [
+								"11152",
+								"11151",
+								"11148",
+								"11149"
+							],
+							"from": "Calm River",
+							"to": "Calm Riverbed"
+						},
+						{
+							"kind": "above",
+							"rooms": [
+								"12317",
+								"12299",
+								"12298"
+							],
+							"from": "Beaver Dam",
+							"to": "River Lined with Reeds"
+						},
+						{
+							"kind": "above",
+							"rooms": [
+								"12987",
+								"12989",
+								"12990",
+								"12991",
+								"12860",
+								"12753",
+								"12752",
+								"12751",
+								"12750",
+								"12749"
+							],
+							"from": "River Sirannon",
+							"to": "River Sirannon"
+						},
+						{
+							"kind": "above",
+							"rooms": [
+								"12835",
+								"12806"
+							],
+							"from": "A Peat Bog",
+							"to": "River Glanduin"
+						},
+						{
+							"kind": "above",
+							"rooms": [
+								"12912",
+								"12911",
+								"12910"
+							],
+							"from": "Eithel Lantalaith",
+							"to": "Sir Lantalaith"
+						}
+					],
+					"not_joined": [
+						{
+							"room": "2740",
+							"name": "The Water",
+							"at": [
+								183,
+								-76
+							],
+							"beside": [
+								"River Brandywine"
+							]
+						}
+					],
+					"reaches_made_level": 24,
+					"rooms_made_level": 167,
+					"moved_by_the_profile": {
+						"over_0.05": 136,
 						"over_1": 8,
 						"over_2": 2,
 						"max": 2.23
@@ -47844,9 +47852,9 @@
 					"left_over_a_bank_more_than_water_drop_below": [],
 					"falls_over_their_limit": 0,
 					"cut_down_last": {
-						"rooms": 160,
-						"median": 0.84,
-						"p90": 1.66,
+						"rooms": 161,
+						"median": 0.83,
+						"p90": 1.6,
 						"max": 3.9
 					},
 					"in_a_ring_of_flow_exits": [],
@@ -47928,8 +47936,8 @@
 				"2,-3": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 35,
-					"exits": 59,
-					"rooms": 62,
+					"exits": 63,
+					"rooms": 66,
 					"joined": [
 						{
 							"kind": "gap",
@@ -48017,16 +48025,16 @@
 						}
 					],
 					"not_joined": [],
-					"reaches_made_level": 7,
-					"rooms_made_level": 42,
+					"reaches_made_level": 6,
+					"rooms_made_level": 46,
 					"moved_by_the_profile": {
-						"over_0.05": 43,
-						"over_1": 13,
+						"over_0.05": 49,
+						"over_1": 15,
 						"over_2": 4,
 						"max": 5.18
 					},
 					"land_moved_with_it": {
-						"over_0.05": 222,
+						"over_0.05": 307,
 						"over_1": 4,
 						"over_2": 3,
 						"max": 3.34
@@ -48045,7 +48053,7 @@
 					],
 					"falls_over_their_limit": 1,
 					"cut_down_last": {
-						"rooms": 31,
+						"rooms": 34,
 						"median": 0.77,
 						"p90": 2.41,
 						"max": 2.86
@@ -48056,8 +48064,8 @@
 				"2,-2": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 307,
-					"exits": 503,
-					"rooms": 526,
+					"exits": 512,
+					"rooms": 534,
 					"joined": [
 						{
 							"kind": "gap",
@@ -48784,16 +48792,16 @@
 							]
 						}
 					],
-					"reaches_made_level": 48,
-					"rooms_made_level": 292,
+					"reaches_made_level": 50,
+					"rooms_made_level": 303,
 					"moved_by_the_profile": {
-						"over_0.05": 284,
-						"over_1": 53,
+						"over_0.05": 297,
+						"over_1": 55,
 						"over_2": 30,
 						"max": 39.48
 					},
 					"land_moved_with_it": {
-						"over_0.05": 1537,
+						"over_0.05": 1623,
 						"over_1": 171,
 						"over_2": 108,
 						"max": 30.98
@@ -48971,8 +48979,8 @@
 					],
 					"falls_over_their_limit": 13,
 					"cut_down_last": {
-						"rooms": 223,
-						"median": 0.74,
+						"rooms": 227,
+						"median": 0.73,
 						"p90": 1.92,
 						"max": 22.51
 					},
@@ -48982,8 +48990,8 @@
 				"2,-1": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 333,
-					"exits": 533,
-					"rooms": 554,
+					"exits": 538,
+					"rooms": 558,
 					"joined": [
 						{
 							"kind": "gap",
@@ -49710,10 +49718,10 @@
 							]
 						}
 					],
-					"reaches_made_level": 45,
-					"rooms_made_level": 300,
+					"reaches_made_level": 48,
+					"rooms_made_level": 307,
 					"moved_by_the_profile": {
-						"over_0.05": 321,
+						"over_0.05": 328,
 						"over_1": 107,
 						"over_2": 90,
 						"max": 63.31
@@ -50161,7 +50169,7 @@
 					],
 					"falls_over_their_limit": 26,
 					"cut_down_last": {
-						"rooms": 199,
+						"rooms": 200,
 						"median": 0.66,
 						"p90": 1.9,
 						"max": 22.51
@@ -50172,8 +50180,8 @@
 				"3,-2": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 340,
-					"exits": 481,
-					"rooms": 494,
+					"exits": 486,
+					"rooms": 499,
 					"joined": [
 						{
 							"kind": "gap",
@@ -50708,15 +50716,15 @@
 						}
 					],
 					"reaches_made_level": 36,
-					"rooms_made_level": 328,
+					"rooms_made_level": 334,
 					"moved_by_the_profile": {
-						"over_0.05": 339,
-						"over_1": 80,
+						"over_0.05": 347,
+						"over_1": 82,
 						"over_2": 30,
 						"max": 39.48
 					},
 					"land_moved_with_it": {
-						"over_0.05": 2125,
+						"over_0.05": 2211,
 						"over_1": 200,
 						"over_2": 108,
 						"max": 30.98
@@ -50894,7 +50902,7 @@
 					],
 					"falls_over_their_limit": 13,
 					"cut_down_last": {
-						"rooms": 265,
+						"rooms": 268,
 						"median": 1.17,
 						"p90": 2.4,
 						"max": 22.51
@@ -50905,8 +50913,8 @@
 				"3,-1": {
 					"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks; after the area solves, the silent rooms and the canyons they are cut down last, so that no room of the channel stands over a room upstream of it (FIX.943).",
 					"flow_exits": 401,
-					"exits": 561,
-					"rooms": 571,
+					"exits": 562,
+					"rooms": 572,
 					"joined": [
 						{
 							"kind": "gap",
@@ -51479,10 +51487,10 @@
 							]
 						}
 					],
-					"reaches_made_level": 38,
-					"rooms_made_level": 357,
+					"reaches_made_level": 39,
+					"rooms_made_level": 359,
 					"moved_by_the_profile": {
-						"over_0.05": 393,
+						"over_0.05": 395,
 						"over_1": 138,
 						"over_2": 90,
 						"max": 63.31
@@ -52177,7 +52185,7 @@
 			},
 			"on_the_land": {
 				"what": "The river's channel (FLOW exits water to water) read on the land as shipped, as the client reads them (a room's heights.json floor, else the mean of its cell in height.bin), after every pass that changes the floors: how many exits still lead to a room standing higher by more than the tolerance, each listed",
-				"flow_exits": 980,
+				"flow_exits": 989,
 				"tolerance": 0.1,
 				"cells_let_down": {
 					"cells": 58,
@@ -52187,6 +52195,25 @@
 					"max": 7.195
 				},
 				"rising": [
+					{
+						"from": "11241",
+						"to": "99290",
+						"names": [
+							"The Nen Kalthar",
+							"Sparkling Waters of a Small River"
+						],
+						"by": 0.219,
+						"cells": [
+							[
+								236,
+								-164
+							],
+							[
+								236,
+								-165
+							]
+						]
+					},
 					{
 						"from": "7609",
 						"to": "7619",
@@ -52208,7 +52235,7 @@
 					}
 				],
 				"rising_on_the_derived_land": {
-					"count": 2,
+					"count": 5,
 					"most": 0.684,
 					"note": "height.bin is the mean of the points of a cell, bands included; the water runs on the floors (heights.json), which do not rise",
 					"exits": [
@@ -52238,7 +52265,7 @@
 								"The River Hoarwell",
 								"Grassy Riverbank"
 							],
-							"by": 0.305,
+							"by": 0.301,
 							"cells": [
 								[
 									257,
@@ -52247,6 +52274,63 @@
 								[
 									257,
 									-165
+								]
+							]
+						},
+						{
+							"from": "11856",
+							"to": "116451",
+							"names": [
+								"Glanduin Delta",
+								"Marsh"
+							],
+							"by": 0.24,
+							"cells": [
+								[
+									255,
+									-169
+								],
+								[
+									255,
+									-170
+								]
+							]
+						},
+						{
+							"from": "11241",
+							"to": "99290",
+							"names": [
+								"The Nen Kalthar",
+								"Sparkling Waters of a Small River"
+							],
+							"by": 0.219,
+							"cells": [
+								[
+									236,
+									-164
+								],
+								[
+									236,
+									-165
+								]
+							]
+						},
+						{
+							"from": "11861",
+							"to": "11862",
+							"names": [
+								"Glanduin Delta",
+								"Marsh"
+							],
+							"by": 0.178,
+							"cells": [
+								[
+									254,
+									-172
+								],
+								[
+									253,
+									-172
 								]
 							]
 						}
@@ -52279,7 +52363,7 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
@@ -52392,59 +52476,59 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 624,
-							"order (stated)": 1530,
-							"rise (implied)": 753,
-							"rise (stated)": 2605
+							"order (implied)": 623,
+							"order (stated)": 1529,
+							"rise (implied)": 752,
+							"rise (stated)": 2603
 						},
 						"dropped": {
-							"order: a held room (the river channel)": 260,
+							"order: a held room (the river channel)": 262,
 							"order: a room that is not on the land": 8432,
 							"order: a way up or down (the client raises it)": 26,
 							"order: water over a dry room it joins": 3,
-							"rise: a held room (the river channel)": 269,
+							"rise: a held room (the river channel)": 272,
 							"rise: a room that is not on the land": 10795,
 							"rise: a way up or down (the client raises it)": 26,
 							"rise: water over a dry room it joins": 3
 						}
 					},
 					"exits": {
-						"with_a_reading": 3358,
-						"wires_changed": 3344,
+						"with_a_reading": 3355,
+						"wires_changed": 3341,
 						"sign_conflicts": 57
 					},
 					"orders": {
-						"taken": 2154,
+						"taken": 2152,
 						"made_edges": 403,
 						"after_the_solve": {
 							"broken": 3,
 							"short": 106,
-							"kept": 2045
+							"kept": 2043
 						},
 						"after_the_rivers": {
 							"broken": 3,
 							"short": 107,
-							"kept": 2044
+							"kept": 2042
 						},
 						"after_the_lifts_and_the_clamps": {
 							"broken": 211,
 							"short": 165,
-							"kept": 1778
+							"kept": 1776
 						},
 						"after_the_water": {
 							"broken": 234,
 							"short": 185,
-							"kept": 1735
+							"kept": 1733
 						},
 						"at_the_end": {
 							"broken": 244,
 							"short": 184,
-							"kept": 1726
+							"kept": 1724
 						}
 					},
 					"rounds": [
@@ -52474,14 +52558,14 @@
 						}
 					],
 					"moved": {
-						"rooms": 4299,
-						"median": 0.339,
-						"p90": 1.337,
+						"rooms": 4290,
+						"median": 0.34,
+						"p90": 1.338,
 						"max": 6.9,
 						"at_the_cap": 2,
-						"landform_rooms": 1481
+						"landform_rooms": 1479
 					},
-					"held_rooms": 283
+					"held_rooms": 286
 				},
 				"1,-1": {
 					"what": "The room readings' heights in the first map-wide solve (TODO Y.1 option A): their rises on the exits and their orders as near-hard bounds, solved as a change from the first solve's heights.",
@@ -52505,59 +52589,59 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 664,
-							"order (stated)": 1717,
-							"rise (implied)": 810,
-							"rise (stated)": 2894
+							"order (implied)": 663,
+							"order (stated)": 1716,
+							"rise (implied)": 809,
+							"rise (stated)": 2892
 						},
 						"dropped": {
-							"order: a held room (the river channel)": 276,
+							"order: a held room (the river channel)": 278,
 							"order: a room that is not on the land": 8188,
 							"order: a way up or down (the client raises it)": 27,
 							"order: water over a dry room it joins": 3,
-							"rise: a held room (the river channel)": 286,
+							"rise: a held room (the river channel)": 289,
 							"rise: a room that is not on the land": 10431,
 							"rise: a way up or down (the client raises it)": 27,
 							"rise: water over a dry room it joins": 3
 						}
 					},
 					"exits": {
-						"with_a_reading": 3704,
-						"wires_changed": 3692,
+						"with_a_reading": 3701,
+						"wires_changed": 3689,
 						"sign_conflicts": 62
 					},
 					"orders": {
-						"taken": 2381,
+						"taken": 2379,
 						"made_edges": 461,
 						"after_the_solve": {
 							"broken": 3,
 							"short": 117,
-							"kept": 2261
+							"kept": 2259
 						},
 						"after_the_rivers": {
 							"broken": 3,
 							"short": 120,
-							"kept": 2258
+							"kept": 2256
 						},
 						"after_the_lifts_and_the_clamps": {
 							"broken": 257,
 							"short": 192,
-							"kept": 1932
+							"kept": 1930
 						},
 						"after_the_water": {
 							"broken": 276,
 							"short": 212,
-							"kept": 1893
+							"kept": 1891
 						},
 						"at_the_end": {
 							"broken": 288,
 							"short": 210,
-							"kept": 1883
+							"kept": 1881
 						}
 					},
 					"rounds": [
@@ -52587,14 +52671,14 @@
 						}
 					],
 					"moved": {
-						"rooms": 4734,
+						"rooms": 4725,
 						"median": 0.344,
-						"p90": 1.368,
+						"p90": 1.369,
 						"max": 6.9,
 						"at_the_cap": 3,
-						"landform_rooms": 1685
+						"landform_rooms": 1683
 					},
-					"held_rooms": 306
+					"held_rooms": 309
 				},
 				"1,0": {
 					"what": "The room readings' heights in the first map-wide solve (TODO Y.1 option A): their rises on the exits and their orders as near-hard bounds, solved as a change from the first solve's heights.",
@@ -52618,7 +52702,7 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
@@ -52731,23 +52815,23 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
 							"order (implied)": 253,
-							"order (stated)": 602,
+							"order (stated)": 601,
 							"rise (implied)": 265,
-							"rise (stated)": 871
+							"rise (stated)": 870
 						},
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
-							"order: a held room (the river channel)": 90,
+							"order: a held room (the river channel)": 91,
 							"order: a room that is not on the land": 9908,
 							"order: a way up or down (the client raises it)": 19,
 							"order: water over a dry room it joins": 2,
-							"rise: a held room (the river channel)": 95,
+							"rise: a held room (the river channel)": 96,
 							"rise: a room that is not on the land": 13198,
 							"rise: a way up or down (the client raises it)": 19,
 							"rise: water over a dry room it joins": 2,
@@ -52755,37 +52839,37 @@
 						}
 					},
 					"exits": {
-						"with_a_reading": 1137,
-						"wires_changed": 1133,
+						"with_a_reading": 1136,
+						"wires_changed": 1132,
 						"sign_conflicts": 34
 					},
 					"orders": {
-						"taken": 855,
+						"taken": 854,
 						"made_edges": 171,
 						"after_the_solve": {
 							"broken": 14,
 							"short": 75,
-							"kept": 766
+							"kept": 765
 						},
 						"after_the_rivers": {
 							"broken": 14,
-							"short": 74,
-							"kept": 767
+							"short": 75,
+							"kept": 765
 						},
 						"after_the_lifts_and_the_clamps": {
 							"broken": 126,
-							"short": 64,
-							"kept": 665
+							"short": 65,
+							"kept": 663
 						},
 						"after_the_water": {
-							"broken": 128,
-							"short": 61,
-							"kept": 666
+							"broken": 127,
+							"short": 62,
+							"kept": 665
 						},
 						"at_the_end": {
-							"broken": 132,
-							"short": 61,
-							"kept": 662
+							"broken": 131,
+							"short": 62,
+							"kept": 661
 						}
 					},
 					"rounds": [
@@ -52809,14 +52893,14 @@
 						}
 					],
 					"moved": {
-						"rooms": 1574,
+						"rooms": 1572,
 						"median": 0.414,
 						"p90": 1.995,
 						"max": 6.9,
 						"at_the_cap": 14,
 						"landform_rooms": 540
 					},
-					"held_rooms": 62
+					"held_rooms": 66
 				},
 				"2,-2": {
 					"what": "The room readings' heights in the first map-wide solve (TODO Y.1 option A): their rises on the exits and their orders as near-hard bounds, solved as a change from the first solve's heights.",
@@ -52840,23 +52924,23 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1310,
-							"order (stated)": 3518,
-							"rise (implied)": 1442,
-							"rise (stated)": 5259
+							"order (implied)": 1309,
+							"order (stated)": 3516,
+							"rise (implied)": 1441,
+							"rise (stated)": 5256
 						},
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
-							"order: a held room (the river channel)": 536,
+							"order: a held room (the river channel)": 539,
 							"order: a room that is not on the land": 5408,
 							"order: a way up or down (the client raises it)": 83,
 							"order: water over a dry room it joins": 13,
-							"rise: a held room (the river channel)": 557,
+							"rise: a held room (the river channel)": 561,
 							"rise: a room that is not on the land": 7090,
 							"rise: a way up or down (the client raises it)": 83,
 							"rise: water over a dry room it joins": 13,
@@ -52864,37 +52948,37 @@
 						}
 					},
 					"exits": {
-						"with_a_reading": 6702,
-						"wires_changed": 6688,
+						"with_a_reading": 6698,
+						"wires_changed": 6684,
 						"sign_conflicts": 134
 					},
 					"orders": {
-						"taken": 4828,
-						"made_edges": 1001,
+						"taken": 4825,
+						"made_edges": 1000,
 						"after_the_solve": {
 							"broken": 97,
 							"short": 325,
-							"kept": 4406
+							"kept": 4403
 						},
 						"after_the_rivers": {
 							"broken": 91,
-							"short": 337,
-							"kept": 4400
+							"short": 338,
+							"kept": 4396
 						},
 						"after_the_lifts_and_the_clamps": {
 							"broken": 718,
-							"short": 362,
-							"kept": 3748
+							"short": 363,
+							"kept": 3744
 						},
 						"after_the_water": {
-							"broken": 732,
-							"short": 359,
-							"kept": 3737
+							"broken": 731,
+							"short": 360,
+							"kept": 3734
 						},
 						"at_the_end": {
-							"broken": 724,
-							"short": 361,
-							"kept": 3743
+							"broken": 723,
+							"short": 362,
+							"kept": 3740
 						}
 					},
 					"rounds": [
@@ -52908,30 +52992,30 @@
 							"sweeps": 116,
 							"edges": 902,
 							"unsettled": 0,
-							"orders_short_or_broken_outside": 87
+							"orders_short_or_broken_outside": 86
 						},
 						{
 							"sweeps": 81,
-							"edges": 989,
+							"edges": 988,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 12
 						},
 						{
 							"sweeps": 73,
-							"edges": 1001,
+							"edges": 1000,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 0
 						}
 					],
 					"moved": {
-						"rooms": 8541,
+						"rooms": 8528,
 						"median": 0.439,
-						"p90": 1.963,
+						"p90": 1.965,
 						"max": 6.9,
 						"at_the_cap": 90,
-						"landform_rooms": 3139
+						"landform_rooms": 3137
 					},
-					"held_rooms": 526
+					"held_rooms": 534
 				},
 				"2,-1": {
 					"what": "The room readings' heights in the first map-wide solve (TODO Y.1 option A): their rises on the exits and their orders as near-hard bounds, solved as a change from the first solve's heights.",
@@ -52955,59 +53039,59 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
-							"order (implied)": 1201,
-							"order (stated)": 3297,
-							"rise (implied)": 1330,
-							"rise (stated)": 4921
+							"order (implied)": 1200,
+							"order (stated)": 3296,
+							"rise (implied)": 1329,
+							"rise (stated)": 4919
 						},
 						"dropped": {
-							"order: a held room (the river channel)": 496,
+							"order: a held room (the river channel)": 498,
 							"order: a room that is not on the land": 5779,
 							"order: a way up or down (the client raises it)": 85,
 							"order: water over a dry room it joins": 11,
-							"rise: a held room (the river channel)": 513,
+							"rise: a held room (the river channel)": 516,
 							"rise: a room that is not on the land": 7585,
 							"rise: a way up or down (the client raises it)": 85,
 							"rise: water over a dry room it joins": 11
 						}
 					},
 					"exits": {
-						"with_a_reading": 6251,
-						"wires_changed": 6241,
+						"with_a_reading": 6248,
+						"wires_changed": 6238,
 						"sign_conflicts": 114
 					},
 					"orders": {
-						"taken": 4498,
-						"made_edges": 984,
+						"taken": 4496,
+						"made_edges": 983,
 						"after_the_solve": {
 							"broken": 118,
 							"short": 295,
-							"kept": 4085
+							"kept": 4083
 						},
 						"after_the_rivers": {
 							"broken": 118,
 							"short": 301,
-							"kept": 4079
+							"kept": 4077
 						},
 						"after_the_lifts_and_the_clamps": {
 							"broken": 708,
 							"short": 335,
-							"kept": 3455
+							"kept": 3453
 						},
 						"after_the_water": {
 							"broken": 718,
 							"short": 335,
-							"kept": 3445
+							"kept": 3443
 						},
 						"at_the_end": {
 							"broken": 678,
 							"short": 333,
-							"kept": 3487
+							"kept": 3485
 						}
 					},
 					"rounds": [
@@ -53021,30 +53105,30 @@
 							"sweeps": 119,
 							"edges": 889,
 							"unsettled": 0,
-							"orders_short_or_broken_outside": 84
+							"orders_short_or_broken_outside": 83
 						},
 						{
 							"sweeps": 103,
-							"edges": 973,
+							"edges": 972,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 11
 						},
 						{
 							"sweeps": 73,
-							"edges": 984,
+							"edges": 983,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 0
 						}
 					],
 					"moved": {
-						"rooms": 8083,
+						"rooms": 8072,
 						"median": 0.463,
-						"p90": 2.193,
+						"p90": 2.194,
 						"max": 6.9,
 						"at_the_cap": 107,
-						"landform_rooms": 2976
+						"landform_rooms": 2974
 					},
-					"held_rooms": 554
+					"held_rooms": 558
 				},
 				"3,-2": {
 					"what": "The room readings' heights in the first map-wide solve (TODO Y.1 option A): their rises on the exits and their orders as near-hard bounds, solved as a change from the first solve's heights.",
@@ -53068,23 +53152,23 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
 						"applied": {
 							"order (implied)": 1216,
-							"order (stated)": 3336,
+							"order (stated)": 3335,
 							"rise (implied)": 1316,
-							"rise (stated)": 4745
+							"rise (stated)": 4744
 						},
 						"dropped": {
 							"an order whose rise lost the sign rule": 1,
-							"order: a held room (the river channel)": 482,
+							"order: a held room (the river channel)": 483,
 							"order: a room that is not on the land": 5733,
 							"order: a way up or down (the client raises it)": 88,
 							"order: water over a dry room it joins": 13,
-							"rise: a held room (the river channel)": 508,
+							"rise: a held room (the river channel)": 509,
 							"rise: a room that is not on the land": 7774,
 							"rise: a way up or down (the client raises it)": 88,
 							"rise: water over a dry room it joins": 13,
@@ -53092,37 +53176,37 @@
 						}
 					},
 					"exits": {
-						"with_a_reading": 6062,
-						"wires_changed": 6050,
+						"with_a_reading": 6061,
+						"wires_changed": 6049,
 						"sign_conflicts": 123
 					},
 					"orders": {
-						"taken": 4552,
-						"made_edges": 876,
+						"taken": 4551,
+						"made_edges": 875,
 						"after_the_solve": {
 							"broken": 93,
 							"short": 276,
-							"kept": 4183
+							"kept": 4182
 						},
 						"after_the_rivers": {
 							"broken": 87,
-							"short": 298,
-							"kept": 4167
+							"short": 299,
+							"kept": 4165
 						},
 						"after_the_lifts_and_the_clamps": {
 							"broken": 635,
-							"short": 307,
-							"kept": 3610
+							"short": 308,
+							"kept": 3608
 						},
 						"after_the_water": {
-							"broken": 637,
-							"short": 301,
-							"kept": 3614
+							"broken": 636,
+							"short": 302,
+							"kept": 3613
 						},
 						"at_the_end": {
-							"broken": 628,
-							"short": 304,
-							"kept": 3620
+							"broken": 627,
+							"short": 305,
+							"kept": 3619
 						}
 					},
 					"rounds": [
@@ -53136,30 +53220,30 @@
 							"sweeps": 116,
 							"edges": 793,
 							"unsettled": 0,
-							"orders_short_or_broken_outside": 76
+							"orders_short_or_broken_outside": 75
 						},
 						{
 							"sweeps": 81,
-							"edges": 869,
+							"edges": 868,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 7
 						},
 						{
 							"sweeps": 61,
-							"edges": 876,
+							"edges": 875,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 0
 						}
 					],
 					"moved": {
-						"rooms": 7964,
+						"rooms": 7960,
 						"median": 0.439,
-						"p90": 1.969,
+						"p90": 1.973,
 						"max": 6.9,
 						"at_the_cap": 89,
 						"landform_rooms": 3042
 					},
-					"held_rooms": 494
+					"held_rooms": 499
 				},
 				"3,-1": {
 					"what": "The room readings' heights in the first map-wide solve (TODO Y.1 option A): their rises on the exits and their orders as near-hard bounds, solved as a change from the first solve's heights.",
@@ -53183,7 +53267,7 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
@@ -53213,7 +53297,7 @@
 					},
 					"orders": {
 						"taken": 4491,
-						"made_edges": 907,
+						"made_edges": 906,
 						"after_the_solve": {
 							"broken": 119,
 							"short": 273,
@@ -53251,30 +53335,30 @@
 							"sweeps": 109,
 							"edges": 824,
 							"unsettled": 0,
-							"orders_short_or_broken_outside": 77
+							"orders_short_or_broken_outside": 76
 						},
 						{
 							"sweeps": 103,
-							"edges": 901,
+							"edges": 900,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 6
 						},
 						{
 							"sweeps": 61,
-							"edges": 907,
+							"edges": 906,
 							"unsettled": 0,
 							"orders_short_or_broken_outside": 0
 						}
 					],
 					"moved": {
-						"rooms": 8095,
+						"rooms": 8093,
 						"median": 0.447,
 						"p90": 2.21,
 						"max": 6.9,
 						"at_the_cap": 107,
 						"landform_rooms": 3014
 					},
-					"held_rooms": 571
+					"held_rooms": 572
 				},
 				"4,-2": {
 					"what": "The room readings' heights in the first map-wide solve (TODO Y.1 option A): their rises on the exits and their orders as near-hard bounds, solved as a change from the first solve's heights.",
@@ -53298,7 +53382,7 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
@@ -53411,7 +53495,7 @@
 							"a kind the first solve does not read (peak)": 1782,
 							"a kind the first solve does not read (storey)": 1252,
 							"a kind the first solve does not read (valley)": 3525,
-							"held (context, the long-range tier)": 36548
+							"held (context, the long-range tier)": 36547
 						}
 					},
 					"facts": {
@@ -53517,10 +53601,10 @@
 		"table": {
 			"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 			"rooms": 20619,
-			"md5": "c1508886a750950bea47b63757ce9aa5",
+			"md5": "e627d2392cbbf38601a0dcbc2ee342e0",
 			"outside": {
 				"rooms": 18976,
-				"md5": "af4fe057c9996bb237e302d7a049f00e"
+				"md5": "e643fe2252b38e51444c8088a73b758d"
 			}
 		},
 		"detached_rooms": 6995,
@@ -53550,7 +53634,7 @@
 					"fall": 0,
 					"flow": 196,
 					"raised_pairs_left_to_the_client": 204,
-					"water_let_below_its_banks": 563,
+					"water_let_below_its_banks": 564,
 					"water_lowered_by": {
 						"median": 1.02,
 						"p90": 2.29,
@@ -53563,9 +53647,9 @@
 					"fall": 0,
 					"flow": 212,
 					"raised_pairs_left_to_the_client": 211,
-					"water_let_below_its_banks": 576,
+					"water_let_below_its_banks": 577,
 					"water_lowered_by": {
-						"median": 1.02,
+						"median": 1.01,
 						"p90": 2.29,
 						"capped": 0
 					}
@@ -53589,9 +53673,9 @@
 					"fall": 3,
 					"flow": 35,
 					"raised_pairs_left_to_the_client": 106,
-					"water_let_below_its_banks": 134,
+					"water_let_below_its_banks": 135,
 					"water_lowered_by": {
-						"median": 2.11,
+						"median": 2.09,
 						"p90": 5.4,
 						"capped": 3
 					}
@@ -53602,7 +53686,7 @@
 					"fall": 3,
 					"flow": 307,
 					"raised_pairs_left_to_the_client": 630,
-					"water_let_below_its_banks": 1061,
+					"water_let_below_its_banks": 1063,
 					"water_lowered_by": {
 						"median": 1.34,
 						"p90": 5.01,
@@ -53615,9 +53699,9 @@
 					"fall": 0,
 					"flow": 333,
 					"raised_pairs_left_to_the_client": 610,
-					"water_let_below_its_banks": 999,
+					"water_let_below_its_banks": 1000,
 					"water_lowered_by": {
-						"median": 1.36,
+						"median": 1.37,
 						"p90": 5.4,
 						"capped": 37
 					}
@@ -53628,7 +53712,7 @@
 					"fall": 6,
 					"flow": 340,
 					"raised_pairs_left_to_the_client": 737,
-					"water_let_below_its_banks": 830,
+					"water_let_below_its_banks": 831,
 					"water_lowered_by": {
 						"median": 1.49,
 						"p90": 5.4,
@@ -54367,7 +54451,7 @@
 				[
 					"18732",
 					"18731",
-					1.12
+					1.35
 				],
 				[
 					"20473",
@@ -57104,13 +57188,13 @@
 						[
 							"18662",
 							"18576",
-							6.11,
+							6.12,
 							2.4
 						],
 						[
 							"18662",
 							"18675",
-							6.53,
+							6.54,
 							2.4
 						],
 						[
@@ -58243,13 +58327,13 @@
 						[
 							"18662",
 							"18576",
-							6.11,
+							6.12,
 							2.4
 						],
 						[
 							"18662",
 							"18675",
-							6.53,
+							6.54,
 							2.4
 						],
 						[
@@ -60977,13 +61061,13 @@
 						[
 							"18662",
 							"18576",
-							6.11,
+							6.12,
 							2.4
 						],
 						[
 							"18662",
 							"18675",
-							6.53,
+							6.54,
 							2.4
 						],
 						[
@@ -64531,7 +64615,7 @@
 					"nodes": 6377,
 					"unions": 4,
 					"springs": 9776,
-					"inequalities": 2218,
+					"inequalities": 2223,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -64823,7 +64907,7 @@
 					},
 					"dips_filled": 0,
 					"summits_kept": 30,
-					"short_after_the_solve": 15,
+					"short_after_the_solve": 16,
 					"shortest": [
 						[
 							"12354",
@@ -64839,6 +64923,11 @@
 							"4332",
 							"17750",
 							4.25
+						],
+						[
+							"11251",
+							"11252",
+							3.6
 						],
 						[
 							"12354",
@@ -64879,11 +64968,6 @@
 							"4950",
 							"4979",
 							1.25
-						],
-						[
-							"4296",
-							"4297",
-							0.93
 						]
 					],
 					"sea_cliffs": [],
@@ -64901,7 +64985,7 @@
 					"nodes": 6924,
 					"unions": 7,
 					"springs": 10443,
-					"inequalities": 2566,
+					"inequalities": 2571,
 					"sweeps": 8128,
 					"rounds": 6,
 					"weight": 163840,
@@ -65204,7 +65288,7 @@
 					},
 					"dips_filled": 0,
 					"summits_kept": 36,
-					"short_after_the_solve": 18,
+					"short_after_the_solve": 19,
 					"shortest": [
 						[
 							"12354",
@@ -65220,6 +65304,11 @@
 							"4332",
 							"17750",
 							4.25
+						],
+						[
+							"11251",
+							"11252",
+							3.6
 						],
 						[
 							"12354",
@@ -65260,11 +65349,6 @@
 							"113704",
 							"113703",
 							2
-						],
-						[
-							"4302",
-							"117839",
-							1.49
 						]
 					],
 					"sea_cliffs": [],
@@ -65584,13 +65668,13 @@
 					"nodes": 1961,
 					"unions": 0,
 					"springs": 3253,
-					"inequalities": 1448,
-					"sweeps": 6119,
+					"inequalities": 1456,
+					"sweeps": 6134,
 					"rounds": 6,
 					"weight": 163840,
 					"kernel": "c",
 					"conflicts": [],
-					"moved": 1078,
+					"moved": 1082,
 					"capped": [
 						{
 							"room": "20810",
@@ -65603,10 +65687,10 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 1276,
+					"step_limit_inequalities": 1280,
 					"near_ties": {
 						"band": 0.0029296875,
-						"steps": 695,
+						"steps": 693,
 						"first": [
 							[
 								"113414",
@@ -65878,7 +65962,7 @@
 						"largest_move": 1
 					},
 					"dips_filled": 0,
-					"summits_kept": 5,
+					"summits_kept": 4,
 					"short_after_the_solve": 9,
 					"shortest": [
 						[
@@ -65929,9 +66013,9 @@
 					],
 					"sea_cliffs": [],
 					"held": 159,
-					"moved_over_0.05": 1078,
-					"median_move": 0.149,
-					"p90_move": 2.158,
+					"moved_over_0.05": 1082,
+					"median_move": 0.148,
+					"p90_move": 2.173,
 					"max_move": 10.2,
 					"steps_over_their_limit": {
 						"before": 116,
@@ -65942,7 +66026,7 @@
 					"nodes": 11184,
 					"unions": 7,
 					"springs": 17919,
-					"inequalities": 5789,
+					"inequalities": 5805,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -65951,7 +66035,7 @@
 						"u0",
 						"u6"
 					],
-					"moved": 5271,
+					"moved": 5275,
 					"capped": [
 						{
 							"room": "3250",
@@ -66029,10 +66113,10 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 4270,
+					"step_limit_inequalities": 4274,
 					"near_ties": {
 						"band": 0.0029296875,
-						"steps": 2270,
+						"steps": 2268,
 						"first": [
 							[
 								"-461642944",
@@ -66304,8 +66388,8 @@
 						"largest_move": 7.334
 					},
 					"dips_filled": 0,
-					"summits_kept": 32,
-					"short_after_the_solve": 51,
+					"summits_kept": 31,
+					"short_after_the_solve": 54,
 					"shortest": [
 						[
 							"15666",
@@ -66326,6 +66410,11 @@
 							"22360",
 							"22339",
 							6
+						],
+						[
+							"21858",
+							"21857",
+							5.25
 						],
 						[
 							"12354",
@@ -66361,11 +66450,6 @@
 							"4332",
 							"17750",
 							4.25
-						],
-						[
-							"16426",
-							"16444",
-							3.6
 						]
 					],
 					"sea_cliffs": [
@@ -66377,9 +66461,9 @@
 						]
 					],
 					"held": 1389,
-					"moved_over_0.05": 5271,
+					"moved_over_0.05": 5275,
 					"median_move": 0.089,
-					"p90_move": 1.324,
+					"p90_move": 1.323,
 					"max_move": 14.442,
 					"steps_over_their_limit": {
 						"before": 784,
@@ -66390,7 +66474,7 @@
 					"nodes": 10563,
 					"unions": 10,
 					"springs": 16450,
-					"inequalities": 5196,
+					"inequalities": 5204,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -66764,7 +66848,7 @@
 					},
 					"dips_filled": 0,
 					"summits_kept": 31,
-					"short_after_the_solve": 44,
+					"short_after_the_solve": 47,
 					"shortest": [
 						[
 							"15666",
@@ -66780,6 +66864,11 @@
 							"21858",
 							"21857",
 							6.25
+						],
+						[
+							"21858",
+							"21857",
+							5.25
 						],
 						[
 							"12354",
@@ -66817,14 +66906,9 @@
 							4.25
 						],
 						[
-							"16426",
-							"16444",
+							"21474",
+							"21473",
 							3.6
-						],
-						[
-							"12354",
-							"12353",
-							3.33
 						]
 					],
 					"sea_cliffs": [
@@ -66838,7 +66922,7 @@
 					"held": 1343,
 					"moved_over_0.05": 4894,
 					"median_move": 0.08,
-					"p90_move": 1.161,
+					"p90_move": 1.162,
 					"max_move": 15.77,
 					"steps_over_their_limit": {
 						"before": 851,
@@ -66849,7 +66933,7 @@
 					"nodes": 10096,
 					"unions": 2,
 					"springs": 16109,
-					"inequalities": 5513,
+					"inequalities": 5524,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -66857,7 +66941,7 @@
 					"conflicts": [
 						"u0"
 					],
-					"moved": 5185,
+					"moved": 5189,
 					"capped": [
 						{
 							"room": "7014",
@@ -66935,10 +67019,10 @@
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 4058,
+					"step_limit_inequalities": 4062,
 					"near_ties": {
 						"band": 0.0029296875,
-						"steps": 2004,
+						"steps": 2002,
 						"first": [
 							[
 								"-461642944",
@@ -67210,8 +67294,8 @@
 						"largest_move": 3.332
 					},
 					"dips_filled": 0,
-					"summits_kept": 21,
-					"short_after_the_solve": 42,
+					"summits_kept": 20,
+					"short_after_the_solve": 44,
 					"shortest": [
 						[
 							"15666",
@@ -67234,6 +67318,11 @@
 							6
 						],
 						[
+							"21858",
+							"21857",
+							5.25
+						],
+						[
 							"21474",
 							"21473",
 							4.6
@@ -67254,6 +67343,11 @@
 							4.6
 						],
 						[
+							"21474",
+							"21473",
+							3.6
+						],
+						[
 							"16426",
 							"16444",
 							3.6
@@ -67262,16 +67356,6 @@
 							"6600",
 							"6606",
 							3.1
-						],
-						[
-							"16476",
-							"16477",
-							2.75
-						],
-						[
-							"6786",
-							"18161",
-							2.51
 						]
 					],
 					"sea_cliffs": [
@@ -67283,9 +67367,9 @@
 						]
 					],
 					"held": 1048,
-					"moved_over_0.05": 5184,
+					"moved_over_0.05": 5188,
 					"median_move": 0.104,
-					"p90_move": 1.511,
+					"p90_move": 1.508,
 					"max_move": 11.191,
 					"steps_over_their_limit": {
 						"before": 841,
@@ -67296,7 +67380,7 @@
 					"nodes": 10446,
 					"unions": 2,
 					"springs": 16447,
-					"inequalities": 5250,
+					"inequalities": 5253,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -67663,7 +67747,7 @@
 					},
 					"dips_filled": 0,
 					"summits_kept": 19,
-					"short_after_the_solve": 36,
+					"short_after_the_solve": 38,
 					"shortest": [
 						[
 							"15666",
@@ -67679,6 +67763,11 @@
 							"21858",
 							"21857",
 							6.25
+						],
+						[
+							"21858",
+							"21857",
+							5.25
 						],
 						[
 							"21474",
@@ -67701,6 +67790,11 @@
 							4.6
 						],
 						[
+							"21474",
+							"21473",
+							3.6
+						],
+						[
 							"16426",
 							"16444",
 							3.6
@@ -67714,16 +67808,6 @@
 							"16476",
 							"16477",
 							2.75
-						],
-						[
-							"6786",
-							"18161",
-							2.5
-						],
-						[
-							"15609",
-							"15610",
-							2.24
 						]
 					],
 					"sea_cliffs": [
@@ -68582,13 +68666,13 @@
 				"links": 745,
 				"enforced": 641,
 				"stacked_links": 96,
-				"unmet": 39,
+				"unmet": 35,
 				"unmet_by_why": {
 					"cycle": 2,
 					"flat_group": 6,
 					"held": 6,
 					"rounds": 14,
-					"water": 11
+					"water": 7
 				},
 				"storeys": 89,
 				"storeys_dropped": 11,
@@ -70334,6 +70418,24 @@
 						3.6
 					],
 					[
+						"fall",
+						"11251",
+						"11252",
+						3.6
+					],
+					[
+						"fall",
+						"21474",
+						"21473",
+						3.6
+					],
+					[
+						"fall",
+						"21858",
+						"21857",
+						3.6
+					],
+					[
 						"flow",
 						"100983",
 						"15669",
@@ -71613,6 +71715,12 @@
 					],
 					[
 						"flow",
+						"116451",
+						"11857",
+						0
+					],
+					[
+						"flow",
 						"116471",
 						"11380",
 						0
@@ -71991,6 +72099,12 @@
 					],
 					[
 						"flow",
+						"11856",
+						"116451",
+						0
+					],
+					[
+						"flow",
 						"11857",
 						"11858",
 						0
@@ -71999,6 +72113,12 @@
 						"flow",
 						"11858",
 						"11861",
+						0
+					],
+					[
+						"flow",
+						"11861",
+						"11862",
 						0
 					],
 					[
@@ -72603,6 +72723,12 @@
 					],
 					[
 						"flow",
+						"12835",
+						"12806",
+						0
+					],
+					[
+						"flow",
 						"12860",
 						"12753",
 						0
@@ -72887,6 +73013,12 @@
 						"flow",
 						"15617",
 						"15701",
+						0
+					],
+					[
+						"flow",
+						"15657",
+						"15658",
 						0
 					],
 					[
@@ -73419,6 +73551,18 @@
 					],
 					[
 						"flow",
+						"18641",
+						"18654",
+						0
+					],
+					[
+						"flow",
+						"18642",
+						"18641",
+						0
+					],
+					[
+						"flow",
 						"18643",
 						"18642",
 						0
@@ -73439,6 +73583,18 @@
 						"flow",
 						"18652",
 						"18643",
+						0
+					],
+					[
+						"flow",
+						"18654",
+						"18655",
+						0
+					],
+					[
+						"flow",
+						"18655",
+						"18583",
 						0
 					],
 					[
@@ -267861,7 +268017,7 @@
 			}
 		],
 		"river_texels_carved": 90376,
-		"river_sides_let_down": 148010,
+		"river_sides_let_down": 148002,
 		"hand_rivers": {
 			"courses": [
 				"RV.1",
@@ -270582,9 +270738,9 @@
 						}
 					],
 					"land": {
-						"texels": 32189,
+						"texels": 32349,
 						"last_change": 0.0019,
-						"cells": 9735,
+						"cells": 9773,
 						"box": [
 							206,
 							472,
@@ -271559,7 +271715,7 @@
 							"-232": [
 								[
 									330,
-									365
+									367
 								]
 							],
 							"-233": [
@@ -271679,13 +271835,13 @@
 							"-252": [
 								[
 									324,
-									348
+									366
 								]
 							],
 							"-253": [
 								[
 									324,
-									348
+									366
 								]
 							],
 							"-254": [
@@ -272341,7 +272497,7 @@
 		"file": "land_cells.bin",
 		"width": 1322,
 		"height": 622,
-		"sha256": "a602fd9fc189c10380f1ea38eca19cfd21b24e299013173a525f2b3d81e1136a",
-		"bytes": 10439
+		"sha256": "37f7922305e207e9699cf1c59ad2d15507265b80157b99068c28c9c46022447d",
+		"bytes": 10445
 	}
 }

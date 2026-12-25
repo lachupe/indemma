@@ -7,9 +7,9 @@ import numpy as np
 
 from bake.coarse_plan import plan_world as pw
 from bake.inputs import sky
+from bake.shared import lexicon
 
 BOULDERS = re.compile(r"\bboulders\b", re.I)
-SLOPE = re.compile(r"\b(?:hillsides?|mountain ?sides?|incline|flank|(?<!wall )slop(?:e|es|ing))\b", re.I)
 FEW = re.compile(r"\b(?:occasional|few|some)\b(?:[\s,-]+[\w-]+){0,3}?[\s,-]+boulders\b", re.I)
 SIDE = {s: re.compile(r"(?<!farther )(?<!further )\b%s(?:ern|wards?)?\b" % s, re.I) for s in ("north", "east", "south", "west")}
 KIND = "boulder_field"
@@ -20,7 +20,7 @@ RING = np.arange(8) * (np.pi / 4.0)
 
 
 def names(text, side):
-    return any(BOULDERS.search(s) and not FEW.search(s) and SLOPE.search(s) and SIDE[side].search(s) for s in re.split(r"(?<=[.!?;])\s+", text or ""))
+    return any(BOULDERS.search(s) and not FEW.search(s) and lexicon.slope_side().search(s) and SIDE[side].search(s) for s in re.split(r"(?<=[.!?;])\s+", text or ""))
 
 
 def outward(P, world, e):

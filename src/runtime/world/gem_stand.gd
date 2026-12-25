@@ -97,7 +97,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 		if p["piece"] == gate.get("outer_pair"):
 			halves.append(node)
 	if not masonry.is_empty():
-		HouseKitCrown.add_course(holder, "QuayFoundations", masonry, HouseKitCrown.material_for("rubble", "82786a"))
+		HouseKitCrown.add_course(holder, "QuayFoundations", masonry, HouseScans.material_for("rubble", "82786a"))
 	if row.has("waterway"):
 		WaterArch.stand(holder, row, quay_base)
 	if halves.size() == 2:
