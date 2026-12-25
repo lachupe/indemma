@@ -959,6 +959,13 @@ class ContentsSource(unittest.TestCase):
         for noun, key in data['kinds'].items():
             self.assertIn(key, REG, 'contents_kinds.json maps %r to %r: no such registry row' % (noun, key))
 
+    def test_hanging_formations_have_no_floor_prop(self):
+        for kind in ('stalactite', 'stalactites', 'icicles', 'stalagmites'):
+            with self.subTest(kind=kind):
+                desc = 'Stalactites and icicles hang from the ceiling.'
+                entry, _, _ = bake(props=[prop(kind, desc)], desc=desc, terrain='CAVERN')
+                self.assertEqual(names(entry), [])
+
 
 if __name__ == '__main__':
     unittest.main()
@@ -1210,6 +1217,12 @@ class SeenBeyond(unittest.TestCase):
     def test_no_way_there_or_no_well_beyond_keeps_it(self):
         self.assertIn('well', self.baked(way=False)[0])
         self.assertIn('well', self.baked(beyond_has=False)[0])
+
+    def test_the_ford_seen_through_the_way_is_only_beyond(self):
+        ford = 'You can ford the river here.'
+        square, beyond, _ = self.baked(kind='ford', square=ford, quotes=('ford the river', 'ford the river'))
+        self.assertNotIn('ford', square)
+        self.assertIn('ford', beyond)
 
     def test_a_fence_running_on_stands_in_both(self):
         fence = 'An old wooden fence runs along the road to the south.'
