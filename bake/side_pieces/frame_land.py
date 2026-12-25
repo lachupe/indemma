@@ -15,8 +15,8 @@ floor, sky, terrain, water kind by the words and the world's water the room open
                  lid over the water, a water gate's arch, never whether it runs), and a room under a body's water (UNDERWATER) is its bed,
                  never footing (under_water(), R2: the surface owns the column)
   shell          in a frame the cave shell draws, on each storey, a point nearer a room of the shell than any other room of that storey is
-                 the shell's rock on that storey (shell_rock(); on a storey with a room under the open sky no further than the
-                 shell draws), so the surround of that storey draws none there (FIX.652, option C: the bake
+                 the shell's rock on that storey (shell_rock(); on a storey with a room under the open sky, or any room the
+                 shell does not draw, no further than the shell draws), so the surround of that storey draws none there (FIX.652, option C: the bake
                  decides once per point who owns the rock; FIX.974: a storey's rooms alone, never a kept room of another storey): every
                  frame of the shell's waves, land or none, gets a plane per storey it has rooms on, a bit a point, in the header's `shells`
                  (shell_plane(): the rooms' window, SHELL_REACH cells past it where kept rooms share the frame), the runtime surround's one
