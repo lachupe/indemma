@@ -81,9 +81,7 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 		(by_kind[kind] as Array).append(id)
 	if occ.crowd_strict and living.size() > occ.total_spot_count():
 		return false
-	var stood: Dictionary[int, Vector3] = {}
-	if relevelled:
-		stood = occ._spot_of.duplicate()
+	var stood: Dictionary[int, Vector3] = occ._spot_of.duplicate()
 	for id: int in occ._spot_of.keys():
 		if not living.has(id):
 			occ._spot_of.erase(id)
@@ -104,8 +102,16 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 		var members: Array = by_kind.get(kind, [])
 		if members.is_empty():
 			continue
-		var centre: Vector3 = occ._kind_centre[kind] if occ._kind_centre.has(kind) else RoomOccupantsFloor.group_centre(occ, members.size(), taken)
-		if not RoomChars.goes_by_own_name(occ.mob_of(int(members[0]))):
+		var first: int = int(members[0])
+		var named: bool = RoomChars.goes_by_own_name(occ.mob_of(first))
+		var centre: Vector3
+		if occ._kind_centre.has(kind):
+			centre = occ._kind_centre[kind]
+		elif named and stood.has(first):
+			centre = stood[first]
+		else:
+			centre = RoomOccupantsFloor.group_centre(occ, members.size(), taken)
+		if not named:
 			occ._kind_centre[kind] = centre
 		var places: Array[Vector3] = []
 		var kept: Array[float] = []
@@ -123,7 +129,7 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 				continue
 			var prefer: int = 1 if not kept.is_empty() and index > last_kept else (-1 if not kept.is_empty() and index < first_kept else 0)
 			var room: float = occ.fight_rooms[id]
-			var spot: Vector3 = RoomOccupantsFloor.nearest_free(occ, stood.get(id, centre), taken, room, prefer, kept.max() if prefer > 0 else (kept.min() if prefer < 0 else 0.0))
+			var spot: Vector3 = RoomOccupantsFloor.nearest_free(occ, stood.get(id, centre) if relevelled else centre, taken, room, prefer, kept.max() if prefer > 0 else (kept.min() if prefer < 0 else 0.0))
 			if is_nan(spot.x):
 				continue
 			taken.append(Vector3(spot.x, spot.z, room))

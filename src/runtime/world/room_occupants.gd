@@ -237,7 +237,6 @@ var fight_rooms: Dictionary[int, float] = {}
 var _overflow: Dictionary[int, Vector3] = {}
 var _grid: Array[Vector3] = []
 var _grid_known: bool = false
-## Where each keyword's group gathers, kept while any of it is in the room.
 var _kind_centre: Dictionary[String, Vector3] = {}
 ## The places on the floor the crowd may stand on (floor_spots()), worked out with the viewer.
 var _spots: PackedVector3Array = PackedVector3Array()
@@ -660,12 +659,6 @@ func forget_places() -> void:
 	field = null
 	_party_at.clear()
 	_party_as.clear()
-
-func vacant_areas() -> Array[String]:
-	var standing: Dictionary[String, bool] = {}
-	for id: int in _spot_of:
-		standing[RoomChars.keyword(mob_of(id))] = true
-	return _kind_centre.keys().filter(func(kind: String) -> bool: return not standing.has(kind))
 
 func given_point(id: int, mob: Dictionary) -> Vector3:
 	var rider: EntityView = views.get(id)

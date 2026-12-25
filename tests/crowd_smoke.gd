@@ -795,8 +795,12 @@ static func middle_of(stood: Dictionary[int, Vector3], ids: Array[int]) -> Vecto
 		sum += stood[id]
 	return sum / float(ids.size())
 
+static func vacant_areas(occupants: RoomOccupants) -> Array[String]:
+	return occupants._kind_centre.keys().filter(func(kind: String) -> bool: return occupants.chars.answering(kind).is_empty())
+
 func left_to_right(occupants: RoomOccupants, word: String, where: String) -> void:
 	var ids: Array[int] = occupants.chars.answering(word)
+	check(ids.size() == DWARVES.size(), "%s: everyone is there: %s" % [where, ids])
 	var bearings: Array[float] = []
 	for id: int in ids:
 		bearings.append(RoomOccupantsFloor.bearing_of(occupants, occupants.stand_point(id, occupants.mob_of(id))))
@@ -809,6 +813,26 @@ func kind_areas() -> void:
 	check(not RoomChars.goes_by_own_name({"name": "a dwarf", "type": "npc"}), "a mob is one of its kind")
 	for from_eyes: bool in [false, true]:
 		await areas_of(from_eyes)
+		await named_steps_aside(from_eyes)
+
+func named_steps_aside(from_eyes: bool) -> void:
+	var place := Place.new(Floor.new("a room of a cell", 16.0, 16.0))
+	var where: String = "a named player steps aside, " + ("from the eyes" if from_eyes else "on the map")
+	var occupants: RoomOccupants = await stand(place.ground, Vector2(0.0, 1.0), false, [])
+	occupants.bodies_per_frame = 0
+	var crowd: Array = [{"id": 51, "name": "*Torin*", "type": "ally", "position": "standing"}]
+	for id: int in range(10, 13):
+		crowd.append(kin(id, "an orc"))
+	for id: int in DWARVES:
+		crowd.append(kin(id, "a dwarf"))
+	occupants.chars.apply_set(crowd)
+	look_on(occupants, place, from_eyes)
+	var before: Vector3 = by_id(occupants)[51]
+	var lying: Array[Vector3] = [Vector3(before.x, before.z, 0.6)]
+	occupants.set_lying(lying)
+	var moved: float = RoomOccupants.flat_distance(by_id(occupants)[51], before)
+	check(moved > SLACK and moved < 2.0 * RoomOccupants.SPOT_PITCH + SLACK, "%s: only out of the way of what dropped: %.2f" % [where, moved])
+	await close(occupants)
 
 func areas_of(from_eyes: bool) -> void:
 	var place := Place.new(Floor.new("a room of a cell", 16.0, 16.0))
@@ -861,11 +885,11 @@ func areas_of(from_eyes: bool) -> void:
 	for word: String in ["bat", "cat", "deer", "eagle", "fox", "goat", "hen", "imp", "jackal", "kite"]:
 		chars.apply_add(kin(50, "a " + word))
 		chars.apply_remove(50)
-	check(occupants.vacant_areas().size() == RoomOccupants.AREAS_KEPT, "%s: only the last areas left are kept: %s" % [where, occupants.vacant_areas()])
-	check("kite" in occupants.vacant_areas() and not "bat" in occupants.vacant_areas(), "%s: the area left longest ago goes first" % where)
+	check(vacant_areas(occupants).size() == RoomOccupants.AREAS_KEPT, "%s: only the last areas left are kept: %s" % [where, vacant_areas(occupants)])
+	check("kite" in vacant_areas(occupants) and not "bat" in vacant_areas(occupants), "%s: the area left longest ago goes first" % where)
 	chars.apply_add({"id": 51, "name": "*Torin*", "type": "ally", "position": "standing"})
 	chars.apply_remove(51)
-	check(not "torin" in occupants.vacant_areas(), "%s: no player's own spot is remembered" % where)
+	check(not "torin" in vacant_areas(occupants), "%s: no player's own spot is remembered" % where)
 	await close(occupants)
 
 func few_as_ever() -> void:
