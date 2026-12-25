@@ -556,11 +556,26 @@ def keep_guess(kind, family_of_region, area_majority):
     return (family_of_region and STONE_WALLS.get(kind) == family_of_region) or area_majority == kind
 
 
-def plan(mm, index, readings, region_masonry=None, area_region=None, place_masonry=None):
+def legend_spaces(path=None):
+    path = path or os.path.join(rr.ROOT, 'data', 'overlays', 'layout_hand.json')
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding='utf-8') as handle:
+        spaces = json.load(handle).get('spaces') or {}
+    out = {}
+    for name, rec in spaces.items():
+        if isinstance(rec, dict) and rec.get('family') == 'legend':
+            for key in rec.get('rooms') or ():
+                out[str(key)] = name
+    return out
+
+
+def plan(mm, index, readings, region_masonry=None, area_region=None, place_masonry=None, legend_of=None):
     """(rooms, report): the layer's rooms by overlay key, and what was left out."""
     region_masonry = region_masonry or {}
     area_region = area_region or {}
     place_masonry = place_masonry or {}
+    legend_of = legend_of or {}
     key_of = {i: k for k, i in index.items()}
     count = collections.Counter()
     walls, floors, extra, walled = {}, {}, {}, {}
@@ -631,6 +646,7 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
     def building_walk(i, table, stated):
         seen, frontier, step, hit = {i}, [i], 0, None
         home = mm[i].get('area') or ''
+        origin_legend = legend_of.get(key_of.get(i))
         while frontier and step < BUILDING_STEPS and hit is None:
             step += 1
             nxt = []
@@ -638,6 +654,8 @@ def plan(mm, index, readings, region_masonry=None, area_region=None, place_mason
                 for d in rr.exit_dirs(mm[at]):
                     for t in mm[at]['exs'][d]:
                         if t in seen or t not in mm or not walled.get(t):
+                            continue
+                        if legend_of and legend_of.get(key_of.get(t)) != origin_legend:
                             continue
                         if d == 'd' and CELLAR_NAME.search(mm[t].get('name') or ''):
                             continue
@@ -1047,7 +1065,8 @@ def main():
     if os.path.exists(PLACES):
         places = json.load(open(PLACES, encoding='utf-8')).get('rooms', {})
     stated = {key: str(row['masonry']) for key, row in places.items() if isinstance(row, dict) and row.get('masonry')}
-    rooms, report = plan(mm, index, rr.stored_readings([a.readings]), masonry, area_region, stated)
+    rooms, report = plan(mm, index, rr.stored_readings([a.readings]), masonry, area_region, stated,
+                         legend_spaces())
     print(json.dumps(report, ensure_ascii=False, indent=1))
     if a.report:
         with open(a.report, 'w', encoding='utf-8') as f:
