@@ -512,9 +512,9 @@ class Build:
                 (look.length * 0.18, 1, 0.62, 1.15, 0.85, "6d5d4c"),
                 (-look.length * 0.1, -1, 0.5, 1.25, 0.9, "55483b"),
             )):
-                py = look.high + self.rise * (1.0 - share) + 0.26
-                pz = pz_sign * (look.depth / 2 * share + 0.14)
-                self.lay(f"roof/patch{idx}", "home_patch", (px, py, pz), 0.0 if pz_sign > 0 else 180.0, (pw, ph, 0.07), "home_board", tone, pitch=42.0, shape="box")
+                py = look.high + self.rise * (1.0 - share) + 0.32
+                pz = pz_sign * (look.depth / 2 * share + 0.16)
+                self.lay(f"roof/patch{idx}", "home_patch", (px, py, pz), 0.0 if pz_sign > 0 else 180.0, (pw, ph, 0.07), "home_board", tone, pitch=-42.0, shape="box")
         crest = look.high + self.rise + 0.45
         if look.chimney:
             tall_stack = crest + 0.75
