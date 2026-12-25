@@ -70,3 +70,7 @@ Branch fix/1664-refix-1224 @ 568828d418 is stacked on origin/fix/bugfixing-bake-
 ## Note 2026-12-24
 
 The user to the verification session, 2026-12-24, answering "B" (let the regeneration erase them) on the four rooms mume:15835664, 3730414, 7422774, 8231176: written with tools/readings_skies.py --accept-drops on fix/1664-refix-1224. readings_materials still waits for land/housekit-1224. Unrun: tests, gate, bake.
+
+## Note 2026-12-25
+
+Review 2026-12-25 of 913345397d, left out of the bake: HOLD. The remade readings contradict the words: waterfalls lost at mume:5590844, mume:4211566, mm:3278; wrong pace at mume:10562996, mume:9131806; mist lost at mume:279151. The materials layer and tests per layer are missing. Detail: storage bake-review-1221/checks/review-next-bake-1225.md
