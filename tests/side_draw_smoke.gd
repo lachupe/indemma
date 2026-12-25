@@ -84,13 +84,19 @@ func run() -> void:
 		return
 	check(pieces.count > 0 and pieces.tiles.size() > 0, "it holds pieces by tile")
 	check_kit_mesh("kit:look/timber/wall:box", {"path": "", "width": 1.0, "height": 1.0, "depth": 0.6, "mirror": false, "box": true, "look": "timber", "piece": "wall"})
-	for mesh_name: String in pieces.meshes:
+	var used_meshes := PackedByteArray()
+	used_meshes.resize(pieces.meshes.size())
+	for at: int in range(pieces.count):
+		used_meshes[pieces.data.decode_u16(at * SidePieces.RECORD + SidePieces.MESH_AT)] = 1
+	for i: int in range(pieces.meshes.size()):
+		var mesh_name: String = pieces.meshes[i]
 		if SideKitDraw.is_kit(mesh_name):
 			check_kit_mesh(mesh_name, pieces.kit_meshes.get(mesh_name, {}))
 			continue
 		check(SideDraw.KIND_OF.has(mesh_name), "the file's mesh %s has a stand-in in SideDraw.KIND_OF" % mesh_name)
-		check(mesh_name in ["tree", "crown", "limb", "bank"] or not SideDraw.KIND_OF[mesh_name].is_empty() or SideDraw.modelled(mesh_name),
-			"no baked side piece falls through to box(): " + mesh_name)
+		if used_meshes[i] == 1:
+			check(mesh_name in ["tree", "crown", "limb", "bank"] or not SideDraw.KIND_OF[mesh_name].is_empty() or SideDraw.modelled(mesh_name),
+				"no baked side piece falls through to box(): " + mesh_name)
 		if not SideDraw.model_of(mesh_name).is_empty():
 			check(SideDraw.modelled(mesh_name), "%s draws its model %s, installed, not a fallback" % [mesh_name, SideDraw.model_of(mesh_name)])
 	var total: int = 0

@@ -373,7 +373,8 @@ static func lay_border(view: MapRoomView, holder: Node3D, site: BorderSite, at: 
 		place.basis = back * place.basis
 		if shade >= 0:
 			var colour: Color = view.SHADES[clampi(shade, 0, view.SHADES.size() - 1)] * (piece[3] as Color)
-			batch.add(mesh, place, view.shaded_material(mesh, WHITE_SHADE), colour, piece[4], piece[5], piece[6], piece[7], piece[8])
+			var own_shader := mesh.surface_get_material(0) as ShaderMaterial if mesh != null and mesh.get_surface_count() > 0 else null
+			batch.add(mesh, place, own_shader if own_shader != null else view.shaded_material(mesh, WHITE_SHADE), colour, piece[4], piece[5], piece[6], piece[7], piece[8])
 		else:
 			batch.add(mesh, place, RoomHedges.hedge_material(view, mesh, GROWTH_SHADE), piece[3], piece[4], piece[5], piece[6], piece[7],
 				piece[8])

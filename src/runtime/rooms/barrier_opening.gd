@@ -97,10 +97,10 @@ static func _piece(piece: String, role: String, along: float, depth: float, tall
 const TIMBER := RoomDoors.GATE_TIMBER
 
 static func made_mesh(piece: String, width: float = 2.8) -> Mesh:
+	if piece == "post":
+		return ModelMeshes.of("barrier_opening:post", _post_mesh)
 	var key: String = "barrier_opening:%s:%.1f" % [piece, width]
 	return MaterialLibrary.shapes().built(key, func() -> Mesh:
-		if piece == "post":
-			return _post_mesh()
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		tool.set_material(MaterialLibrary.standard(TIMBER))
