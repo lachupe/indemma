@@ -12,9 +12,9 @@ fast_check: "a made-up side with a mouth pocket and a door"
 deep_check: "landing gate and the picture or count named in the verification"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
-branch: "tmp/look-1225"
-worktree: "mume3d-bf-look"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-look", "branch": "tmp/look-1225", "started": "2026-12-25T13:09:32Z"}
+branch: "fix/1352-loose-rocks-1225"
+worktree: "mume3d-bf-1352"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1352", "branch": "fix/1352-loose-rocks-1225", "started": "2026-12-25T13:23:36Z"}
 ---
 
 # FIX.1352 — One cave opening drawn twice: a gate-rock with a plank leaf and a mouth pocket stand in the same side
