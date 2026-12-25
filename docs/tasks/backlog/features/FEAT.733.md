@@ -69,3 +69,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-25: a softer, wider valley
 
 2026-12-25, the user: "We wanted to improve the way the valley looks. Right now its one full cliff sides drop. It should be something softer. I guess the highmoors as well as rivendell as soft of on a plateu. So the drop from high moors to the valley shouldn't be as dramatic as now. Then the valley should be a bit widers, so that we can place noticable houses and the bridge etc. It has to somehow work with a room of almost full side dropping water, then our miniature with the river flowing, then rapids afterwards." This replaces the raised rims of 2026-11-30; the falls stay high. Plan: storage/topics/feat-633/review-43/claude-1221/valley-plan-1225.md. Asked: move the southern moor one cell south, or slopes only.
+
+## Decision 2026-12-25: a third of a room on each side
+
+2026-12-25, the user's decision: "One square is one full room size? I'd prefer to extend north and south at the same time and at best 1/3 of the room size". Read as: 119699 (north) and 7487 (south) give up about a third of their depth to the valley, no room moves a cell; the valley at the miniature goes from 16 to about 27 units.
