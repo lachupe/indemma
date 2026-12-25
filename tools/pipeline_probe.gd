@@ -156,7 +156,7 @@ func run() -> void:
 	var view: SubViewport = null
 	if show == "view":
 		view = SubViewport.new()
-		view.size = Vector2i(128, 128)
+		view.size = GraphicsSettings.glow_fit(Vector2i(128, 128), view.scaling_3d_scale)
 		view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		world.add_child(view)
 		var eye := Camera3D.new()

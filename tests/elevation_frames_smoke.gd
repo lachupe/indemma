@@ -108,7 +108,7 @@ func check_map(map_path: String) -> void:
 	var names: Array = catalogue.room_table.ids()
 	for k: int in range(0, names.size(), 37):
 		var id: String = str(names[k])
-		if layout.frame_of(id) != MapLayout.WORLD or layout.realised(id) or layout.storey_of(id) != 0:
+		if layout.frame_of(id) != MapLayout.WORLD or layout.realised(id) or layout.storey_of(id) != 0 or layout.ground.is_fixed(id):
 			continue
 		sampled += 1
 		var middle: Vector2 = layout.rect_of(id).get_center()

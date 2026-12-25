@@ -20,6 +20,9 @@ class Held:
 func run() -> void:
 	late_parts()
 	levels()
+	gable_light()
+	detail_rows()
+	leaf_surfaces()
 	floor_line()
 	slices()
 	bays()
@@ -155,6 +158,82 @@ func levels() -> void:
 	check_eq(level_keys(6, true), [6], "A further level no smaller than the one before is left out")
 
 
+func gable_light() -> void:
+	var plan := {"placements": [row("light/south-0", "gable_light", Vector3(0, 6.85, 8.0), Vector3(1.56, 4.2, 0.35),
+		{"role": "cutaway", "layer": "roof", "material": "carved_wood", "colour": "e4dfd2"})]}
+	check_eq(HouseKitParts.fill(plan).taken.get(0), HouseKitParts.Level.FORM, "A gable light is taken by its own far form")
+	var pour := HouseKitCrown.Pour.new()
+	HouseKitCrown._append_plan(plan, Vector3.ZERO, pour, pour, HouseKitCrown.Panes.new("", false))
+	check_eq(pour.parts.size(), 2, "A gable light is a frame of carved wood and a pane of glass")
+	check(pour.tools.is_empty() and pour.far.is_empty() and pour.plain.is_empty(), "No bare box of the plan stands in for the gable light at any level")
+	pour.press()
+	var drawn := 0
+	for key: String in pour.kinds:
+		var held: Array = pour.mesh_of(key).get_meta(GpuReadback.WHOLE, [{}])
+		var own: Dictionary = held[0]
+		var sizes: Array = []
+		var keys := own.keys()
+		keys.sort()
+		for level: float in keys:
+			sizes.append((own[level] as PackedInt32Array).size())
+		if pour.kinds[key][0] == "glass":
+			check(sizes.size() == 1 and sizes[0] > 3 and sizes[0] < (pour.parts[key][0] as HouseKitParts.Laid).index.size(), "The pane of a gable light shows only its outward faces at the far level: %s" % [sizes])
+			drawn += 1
+		else:
+			check(sizes.size() == 2 and sizes[1] > 3 and sizes[1] < sizes[0], "The frame of a gable light keeps its outward faces at the far level: %s" % [sizes])
+	check_eq(drawn, 1, "The gable light's pane is drawn")
+
+
+func cube(key: String, at: Vector3, extra: Dictionary) -> Dictionary:
+	var corners: Array = []
+	for y: float in [0.0, 1.0]:
+		for corner: Vector2 in [Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]:
+			corners.append([corner.x, y, corner.y])
+	var faces: Array = [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]]
+	var made := row(key, "wall", at, Vector3.ONE, {"shape": "hull", "points": corners, "faces": faces, "material": "stone", "colour": "c9c1b0"})
+	made.merge(extra, true)
+	return made
+
+
+func detail_rows() -> void:
+	var levels := HouseKitCrown.detail_levels()
+	check_eq([TypedRead.int_of(levels, "near"), TypedRead.int_of(levels, "middle"), TypedRead.int_of(levels, "whole")], [0, 1, 2], "The levels of detail are the record's own")
+	var rows: Array = [cube("a", Vector3.ZERO, {}), cube("b", Vector3(2, 0, 0), {"detail": levels["middle"]}), cube("c", Vector3(4, 0, 0), {"detail": levels["near"]})]
+	var counts := PackedInt32Array()
+	for node: MeshInstance3D in poured({"placements": rows}):
+		counts.append((GpuReadback.arrays(node.mesh, 0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3)
+		var held: Array = node.mesh.get_meta(GpuReadback.WHOLE, [{}])
+		var own: Dictionary = held[0]
+		var keys := own.keys()
+		keys.sort()
+		check_eq(keys.size(), 2, "Rows that name their detail give a middle and a far level")
+		for key: float in keys:
+			counts.append((own[key] as PackedInt32Array).size() / 3)
+		node.free()
+	check_eq(counts, PackedInt32Array([36, 24, 12]), "A row of near detail is only in the near level, a middle row in near and middle, an unnamed row in all three")
+
+
+func leaf_surfaces() -> void:
+	var kit := HouseKitParts.table()
+	var size := Vector3(1.5, 2.7, 0.1)
+	var plank := {"material": "oak", "colour": "6b5138"}
+	var plain := HouseKitParts.leaf(row("d", "door_leaf", Vector3.ZERO, size, plank), size, true, kit)
+	check_eq(plain.size(), 1, "An ordinary house door's leaf is one surface")
+	check(plain.size() == 1 and plain[0].material == "oak" and plain[0].colour == "6b5138", "An ordinary leaf keeps the finish of its row")
+	var worn := HouseKitParts.leaf(row("d", "door_leaf", Vector3.ZERO, size, plank.merged({"role": "ruined"})), size, true, kit)
+	var finishes: Array = worn.map(func(laid: HouseKitParts.Laid) -> String: return laid.material)
+	finishes.sort()
+	check_eq(finishes, ["brass", "oak"], "A leaf of several surfaces gives each its own finish")
+	var src := {"leaf_kind": "plank"}
+	var piece := row("d", "door_leaf", Vector3.ZERO, size, plank.merged({"pivot": [-0.75, 0.0, 0.0], "axis": 1.0}))
+	var pose := Transform3D(Basis.IDENTITY, Vector3(0, 1.35, 0))
+	var drawn := HouseKitCrown.leaf_parts(src, piece, size, pose)
+	check(not drawn.is_empty() and drawn.all(func(part: Array) -> bool: return (part[0] as Mesh).get_surface_count() > 0), "An ordinary house door's leaf is drawn through the several-surface path")
+	piece["role"] = "ruined"
+	var gilded := HouseKitCrown.leaf_parts(src, piece, size, pose)
+	check(gilded.size() > drawn.size(), "A leaf with a metal handle is drawn as one mesh per surface")
+
+
 func level_keys(bold: int, alone: bool) -> Array:
 	var laid := HouseKitParts.Laid.new()
 	for x: float in [0.0, 2.0]:
@@ -165,6 +244,7 @@ func level_keys(bold: int, alone: bool) -> Array:
 			laid.tones.append(Color.WHITE)
 	laid.index = PackedInt32Array([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7])
 	laid.bold = laid.index.slice(0, bold)
+	laid.core = laid.bold
 	laid.alone = alone
 	laid.material = "timber"
 	var pour := HouseKitCrown.Pour.new()
@@ -186,8 +266,7 @@ func floor_line() -> void:
 	for hinge_left: bool in [true, false]:
 		for size: Vector3 in [Vector3(1.475, 3.5, 0.1), Vector3(1.0, 2.4, 0.1), Vector3(2.0, 3.0, 0.1)]:
 			var leaf := HouseKitParts.leaf(row("d", "door_leaf", Vector3.ZERO, size), size, hinge_left, kit)
-			var alone: Array[HouseKitParts.Laid] = [leaf]
-			check(leaf != null and is_equal_approx(box_of(alone).position.y, -size.y * 0.5), "A leaf stands exactly on the floor line")
+			check(not leaf.is_empty() and is_equal_approx(box_of(leaf).position.y, -size.y * 0.5), "A leaf stands exactly on the floor line")
 	var frame := HouseKitParts.fill({"placements": [row("d/anchor", "door", Vector3.ZERO, Vector3(4, 0, 0), {"shape": "anchor", "role": "anchor"}),
 		row("d/lintel", "door", Vector3(0, 3.65, 0.1), Vector3(2.95, 0.3, 0.5)), row("d/jamb-left", "door", Vector3(-1.6, 1.9, 0.1), Vector3(0.3, 3.8, 0.5)),
 		row("d/jamb-right", "door", Vector3(1.6, 1.9, 0.1), Vector3(0.3, 3.8, 0.5))]})

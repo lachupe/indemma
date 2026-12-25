@@ -106,7 +106,7 @@ uniform vec4 secret_cuts[24];
 uniform int secret_cut_count = 0;
 instance uniform float uncut = 0.0;
 
-bool cut_away(vec3 world, vec3 eye, vec2 pixel) {
+bool cut_away(vec3 world, vec3 eye, vec2 lens, float pixel) {
 	vec3 line = cut_focus - eye;
 	float len = length(line);
 	if (cut_radius <= 0.0 || len < 5.0) {
@@ -119,16 +119,16 @@ bool cut_away(vec3 world, vec3 eye, vec2 pixel) {
 	float reach = cut_radius * (0.2 + 0.8 * along / len);
 	float off = length(world - (eye + line * (along / len)));
 	float amount = 1.0 - smoothstep(0.72 * reach, reach, off);
-	ivec2 p = ivec2(mod(pixel, 4.0));
-	int pattern[16] = {0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5};
-	return amount > (float(pattern[p.x + p.y * 4]) + 0.5) / 16.0;
+	return leaves_out(amount, lens, pixel);
 }
 
 void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 face = cover_face(world, INV_VIEW_MATRIX[3].xyz);
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;
-	if (cut_away(world, eye, FRAGCOORD.xy)) {
+	vec2 lens = lens_point(VERTEX, (VIEW_MATRIX * vec4(cut_focus, 1.0)).xyz, PROJECTION_MATRIX[3][3] > 0.5);
+	float lens_pixel = pixel_width(lens);
+	if (cut_away(world, eye, lens, lens_pixel)) {
 		discard;
 	}
 	if (shell_cell_hidden(world - MODEL_MATRIX[3].xyz)) {

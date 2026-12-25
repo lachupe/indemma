@@ -326,7 +326,7 @@ func lay_rising(flight: Node3D, view: MapRoomView, wide: float) -> void:
 	if not of_kit:
 		return
 	var key: String = "%s|%.3f" % [view.wall_kit, wide]
-	var laid: ArrayMesh = ModelMeshes.keep(_laid, key, func() -> ArrayMesh: return KitStair.laid(view.wall_kit, true, PASSAGE_RISE, size))
+	var laid: ArrayMesh = ModelMeshes.keep(_laid, key, func() -> ArrayMesh: return KitStair.laid(view.wall_kit, true, PASSAGE_RISE, size, false))
 	add_part(flight, "StairParts", laid, Vector3(0.0, foot, -(PASSAGE_FROM + PASSAGE_TO) * 0.5), view.kit_material(step))
 
 func lay_falling(flight: Node3D, view: MapRoomView, wide: float) -> void:
