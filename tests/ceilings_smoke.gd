@@ -118,6 +118,9 @@ func run() -> void:
 	for each: Array in [["underground", "An Old Cellar", "plain_masonry"], ["underground", "The Great Hall", ""], ["roofed", "Sewer Passage", "plain_masonry"],
 			["roofed", "Temple of Aule", ""], ["roofed", "Guard Room", ""], ["roofed", "A Tailor's Shop", ""], ["underground", "Dark Tunnel", "plain_masonry"]]:
 		check_eq(RoomCeiling.men_look(each[0], each[1]), each[2], "A room of Men called '%s' (%s) has the look '%s'" % [each[1], each[0], each[2]])
+	check_eq(RoomCeiling.cave_look("underground", "CAVERN"), "rough_rock", "A cave of any people has rock over it")
+	check_eq(RoomCeiling.cave_look("underground", "CITY"), "", "and a built room underground does not")
+	check_eq(RoomCeiling.cave_look("roofed", "CAVERN"), "", "nor a roofed one")
 	check_eq(RoomCeiling.look_kind("plain_masonry"), RoomCeiling.CUT, "Plain masonry is the cut ceiling")
 	check_eq(RoomCeiling.look_family("plain_masonry"), "worked", "in the stone of the walls")
 	for look: String in ["pale_boards", "panelled"]:
@@ -587,10 +590,10 @@ func buildings_and_neighbours() -> void:
 	map.index_room(named(joined("70", "INDOORS", "Beams run under the roof.", [40, 12, 0], {"east": "71"}), "Long Hall"))
 	map.index_room(named(joined("71", "INDOORS", "Beams run under the roof.", [41, 12, 0], {"west": "70"}), "Long Hall"))
 	var hewn: String = "This hall was hewn from the living rock."
-	map.index_room(joined("80", "CITY", hewn, [40, 16, 0], {"east": "81", "north": "82"}))
-	map.index_room(joined("81", "CITY", hewn, [41, 16, 0], {"west": "80", "north": "83"}))
-	map.index_room(joined("82", "CITY", hewn, [40, 17, 0], {"east": "83", "south": "80"}))
-	map.index_room(joined("83", "CITY", hewn, [41, 17, 0], {"west": "82", "south": "81"}))
+	map.index_room(named(joined("80", "CITY", hewn, [40, 16, 0], {"east": "81", "north": "82"}), "The Hewn Hall"))
+	map.index_room(named(joined("81", "CITY", hewn, [41, 16, 0], {"west": "80", "north": "83"}), "The Hewn Hall"))
+	map.index_room(named(joined("82", "CITY", hewn, [40, 17, 0], {"east": "83", "south": "80"}), "The Hewn Hall"))
+	map.index_room(named(joined("83", "CITY", hewn, [41, 17, 0], {"west": "82", "south": "81"}), "The Hewn Hall"))
 	var overlay := MapOverlay.new()
 	var roofs: Dictionary = {"40": ["stone", "implied"], "41": ["stone", "building"], "43": ["timber", "implied"],
 		"44": ["stone", "region"]}

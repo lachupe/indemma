@@ -781,7 +781,9 @@ static func placed_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	var people: String = BakedRooms.word(catalogue, id, "people")
 	if TypedRead.arr(JsonFile.fixed(CEILINGS), "keeps").has(people) or firm(catalogue, overlay, id):
 		return ""
-	var look: String = people_look(people)
+	var look: String = cave_look(sky, catalogue.field(id, "terrain", ""))
+	if look.is_empty():
+		look = people_look(people)
 	if look.is_empty():
 		look = men_look(sky, catalogue.room_table.name_of(id))
 	return look if kind != TIMBER or look_kind(look) == TIMBER else ""
@@ -794,6 +796,10 @@ static func firm(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bo
 
 static func people_look(people: String) -> String:
 	return TypedRead.text(TypedRead.dict(JsonFile.fixed(CEILINGS), "people_looks"), people)
+
+static func cave_look(sky: String, terrain: String) -> String:
+	var doc: Dictionary = JsonFile.fixed(CEILINGS)
+	return TypedRead.text(doc, "cave_look") if sky == BakedRooms.UNDERGROUND and TypedRead.arr(doc, "cave_terrains").has(terrain) else ""
 
 static func men_look(sky: String, title: String) -> String:
 	var doc: Dictionary = JsonFile.fixed(CEILINGS)

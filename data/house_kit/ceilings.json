@@ -12,6 +12,8 @@
  "strongholds": ["castle", "fortress", "citadel", "dungeon", "dungeons", "catacombs", "hall"],
  "people_looks": {"elven": "pale_boards", "silvan": "pale_boards", "hobbit": "panelled", "orc": "rough_rock", "orcish": "rough_rock", "troll": "rough_rock", "trollish": "rough_rock"},
  "men_look": "plain_masonry",
+ "cave_look": "rough_rock",
+ "cave_terrains": ["TUNNEL", "CAVERN"],
  "looks": {
   "pale_boards": {"kind": "timber", "material": "boards", "board": "7c705a", "beam": "6a5a44"},
   "panelled": {"kind": "timber", "material": "oak", "board": "4a3626", "beam": "30221a"},
