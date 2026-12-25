@@ -6,6 +6,14 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — The game no longer opens folders or files; it shows the path and copies it to the clipboard.
+
+## 2026-12-25 — Walls, trunks and props in front of your figure open in soft irregular gaps instead of a grid of dots.
+
+## 2026-12-25 — Blue slits and wedges beside walls, where the ground beside a building stands over cellars or tunnels, are closed with rock.
+
+## 2026-12-25 — A web hanging across a doorway now looks like a web, with threads you can see between.
+
 ## 2026-12-25 — The first cave or wall painting you meet no longer stops the game to read its pictures; they load before Play.
 
 ## 2026-12-25 — Relief pictures on walls no longer glitter with black and white speckle when seen from a distance.
@@ -288,11 +296,3 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-24 — A damaged game file is now refused by its name instead of being read as if it were good.
 
 ## 2026-12-24 — A damaged game file is now refused by its name instead of being read as if it were good.
-
-## 2026-12-24 — Hobbit homes under a hill are no longer taller than the houses round them
-
-## 2026-12-24 — Instances: the ground around rooms no longer lies over the floors of large or sloping rooms, as in Bree's streets.
-
-## 2026-12-24 — Paths and valleys that only run beside hills no longer stand as high as the hills themselves.
-
-## 2026-12-24 — Plain and windowed walls in elven houses now have the same plaster, with no seam between them.
