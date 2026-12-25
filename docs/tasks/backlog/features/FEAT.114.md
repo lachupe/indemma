@@ -1,11 +1,13 @@
 ---
 id: "FEAT.114"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.114"
 owner: "unassigned"
+closed: "2026-12-25"
+superseded_by: "FEAT.144"
 ---
 
 # FEAT.114 — Outdoor doors: fill door_families from door_look(), drop RoomDoors.made_of's reach into the catalogue, leaves for open-to-roofed and open-to-underground doors
@@ -65,3 +67,7 @@ Proposed TODO / changelog text: none
 ## Refresh 2026-12-22
 
 Item 2 is gone: neither `door_families` nor the TODO(outdoor doors) exists on main. Left: item 6, a leaf for doors from open land into roofed and underground rooms.
+
+## Superseded 2026-12-25 by FEAT.144
+
+same work as FEAT.144 T1; merged on the user's word of 2026-12-25
