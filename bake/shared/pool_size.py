@@ -46,6 +46,7 @@ FLOOR_MB = {
     "edges": 3100,
     "cave_shell": 1024,
     "planes_tiles": 1700,
+    "surface_tiles": 1500,
     "way_ends": 700,
 }
 FALLING = frozenset(("edges", "rooms", "side_first", "side_laid", "frame_land", "frame_storeys", "surface_tiles", "mountain", "mouth_land",

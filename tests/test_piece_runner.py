@@ -356,10 +356,10 @@ class Runner(unittest.TestCase):
 
     def test_storeys_and_surface_tiles_use_the_machine_again_after_one_old_large_run(self):
         self._record({"frame_storeys": 2745, "surface_tiles": 3173}, free=12000)
-        for step, items, peak in (("frame_storeys", 1780, 379), ("surface_tiles", 878, 675)):
+        for step, items, peak, workers in (("frame_storeys", 1780, 379, 12), ("surface_tiles", 878, 429, 8)):
             for _run in range(3):
                 self._ran(step, items, 2, peak)
-            self.assertEqual(pool_size.workers_for(step, items), 12)
+            self.assertEqual(pool_size.workers_for(step, items), workers)
 
     def test_edges_floor_is_what_a_worker_was_measured_to_take(self):
         self.assertGreaterEqual(pool_size.FLOOR_MB["edges"], 3048)
