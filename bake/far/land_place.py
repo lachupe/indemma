@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import argparse
-import functools
 import hashlib
 import json
 import os
@@ -17,7 +16,7 @@ from PIL import features
 from bake.far import land_drawn, land_shown
 from bake.far import land_place_file as lpf
 from bake.paint import secret_walks
-from bake.shared import cover_codecs, piece_runner, pool_size, tile_pieces
+from bake.shared import code_ran, cover_codecs, piece_runner, pool_size, tile_pieces
 from bake.shared.common import PROJECT
 from bake.shared.grid import CELL_UNITS
 from bake.shared.store import Store, store_path
@@ -305,7 +304,7 @@ def keep_the_crop(exact, ids, shares, palette, shown, ways):
         exact[n] += np.where((takes == at) & shown[n], dropped, 0)
 
 
-@functools.cache
+@code_ran.memo()
 def ground_looks():
     with open(os.path.join(PROJECT, LOOKS), encoding="utf-8") as handle:
         return tuple((0, tuple(float(v) for v in mean[:3])) for mean in json.load(handle)["means"])

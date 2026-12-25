@@ -1650,7 +1650,10 @@
      ]
     },
     "land_place": {
-     "code": "land_place"
+     "code": "land_place",
+     "data": [
+      "data/render/land_tiles.json"
+     ]
     }
    }
   },
