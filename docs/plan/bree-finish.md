@@ -97,7 +97,8 @@ without the user's word. After Bree: gate posts and beams and the limbs (FEAT.66
 ### Waiting for others
 
 - Packs on the rented machine: ask its owner (session c330392c), not Bake.
-- A `rented.sh` run that still says "waiting" is lost when this session ends: start it again. One that has started goes on there: `rented.sh fetch RUN`.
+- **Nothing of the old session runs any more** (2026-12-25 13:05). Its three rented-machine runs waited two hours for a place and never started: the floor's gate, the farm roofs from their yards, the seven smokes. Start them again, with a long background limit.
+- A `rented.sh` run that still says "waiting" is lost when the session ends. One that has started goes on there: `rented.sh fetch RUN`.
 
 ### Seen in Bree by day, not yet worked on
 
