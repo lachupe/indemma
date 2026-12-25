@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-25
+
+With FIX.1692 no wall is laid in a tree platform's cell, on either side. 107548 Dark Woods north (up 4.6, 'the rugged terrain rises too steeply') and 111064 Corner in the Dark Woods west (up 10, 'a high cliff rises from the ground to the west and north'; north is kept) lose the rise their texts state; the sides stay closed and record it. Wanted: the rise on the room's own side of the edge, the platform's cell left free. Source: storage/bake-review-1221/checks/review-1692-v2-1225.md.
