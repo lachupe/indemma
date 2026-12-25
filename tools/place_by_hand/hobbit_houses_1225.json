@@ -51,7 +51,16 @@
 					]
 				}
 			},
-			"evidence": "FEAT.633 hobbit houses (the user approved the look, 2026-12-25): 110144 Pawn Shop, a small shop of its own at the street. Undo: drop this line (spec hobbit-houses-1225)"
+			"evidence": "FEAT.633 hobbit houses (the user approved the look, 2026-12-25): 110144 Pawn Shop, a small shop of its own at the street. Undo: drop this line (spec hobbit-houses-1225)",
+			"replace": true,
+			"display": "instance",
+			"front": "mume:7180177 south",
+			"house_model": true,
+			"icon": "house",
+			"name": "Pawn Shop",
+			"rooms": [
+				"mume:2186047"
+			]
 		}
 	}
 }
