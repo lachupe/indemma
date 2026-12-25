@@ -70,6 +70,7 @@ func cave_field(edge_far: float) -> CaveRoomField:
 	field.west = -10.0
 	field.north = -10.0
 	field.depths.resize(21 * 21)
+	field.floors.resize(21 * 21 * 2)
 	for row: int in range(21):
 		for column: int in range(21):
 			var edge: float = 3.0 if row < 10 else edge_far
@@ -97,6 +98,7 @@ func ring_field(open_to: float, east_only: bool) -> CaveRoomField:
 	field.west = -10.0
 	field.north = -10.0
 	field.depths.resize(21 * 21)
+	field.floors.resize(21 * 21 * 2)
 	for row: int in range(21):
 		for column: int in range(21):
 			var x: float = column - 10.0
@@ -134,6 +136,8 @@ func check_built_cave(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var cornered: int = 0
 	for corner: Dictionary in ringed:
 		cornered += int(is_corner(corner["at"]))
+	for dump: Dictionary in ringed:
+		print("ring dump: at %s" % [dump["at"]])
 	print("built cave rooms, rock ringed round: webs %d, in corners %d" % [ringed.size(), cornered])
 	check(ringed.size() > 0, "Built cave rooms ringed by rock stand webs: %d" % ringed.size())
 	check(cornered > 0, "Built cave rooms ringed by rock stand webs in their corners: %d" % cornered)
@@ -213,6 +217,8 @@ func run() -> void:
 		seated += 1
 		inside_wall += int(reach > float(side_web["face"]) + 0.02)
 		off_face += int(reach < float(side_web["face"]) - 0.3)
+	for dump: Dictionary in plain:
+		print("web dump: at %s face %s way %s" % [dump["at"], dump["face"], dump["way"]])
 	print("webs on a stone side: %d, behind the drawn face %d, off it %d" % [seated, inside_wall, off_face])
 	check(seated > 0, "Webs on a stone side were counted: %d" % seated)
 	check(inside_wall == 0 and off_face == 0, "A web on a stone side lies against the drawn face, not in the wall or off it: %d, %d" % [inside_wall, off_face])
