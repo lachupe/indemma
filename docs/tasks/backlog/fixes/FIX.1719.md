@@ -12,6 +12,7 @@ fast_check: "unit test of a way window across a gap"
 deep_check: "bake of the side records, then the count over all rows"
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 review: {"reviewer": "review-five-1225 sonnet reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "b747c6bacd", "verdict": "land", "check": ["test_edges_sides.py"], "remaining": "bake; list the rows left with reasons; about 12 near ones closable", "source": "storage/verify-queue/review-five-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+track: "Bugfixing"
 ---
 
 # FIX.1719 — Bake: a way window's middle is up to 4 m off where the two rooms' rects do not touch
