@@ -248,7 +248,7 @@ static func hand_front(direction: String, _dims: Vector2, at: Variant, size: Var
 		var box: Vector2 = size
 		var width: float = box.x if across_x else box.y
 		var depth: float = box.y if across_x else box.x
-		if width > 0.0 and depth > 0.0 and width < Grid.SIZE and depth < Grid.SIZE:
+		if width > 0.0 and depth > 0.0:
 			out["width"] = snappedf(width, 0.01)
 			out["depth"] = snappedf(depth, 0.01)
 	return out
