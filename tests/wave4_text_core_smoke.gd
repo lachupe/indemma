@@ -529,6 +529,11 @@ func check_skill_intel() -> void:
 	check(scout_updates.size() == 1 and scout_updates[0][0] == "north" and scout_updates[0][2] == "scout",
 		"scout captures direction output")
 
+	intel.note_command("scout n")
+	intel.feed_terminal("To the north you see two riders.\n*#>", true)
+	check(scout_updates.size() == 2 and Array(scout_updates[1][1]) == ["To the north you see two riders."],
+		"a scout reply ends before MUME's prompt: %s" % [scout_updates[-1][1]])
+
 	intel.set_custom_pattern("ringwraith")
 	intel.feed_terminal("You shiver as a Ringwraith passes nearby.\n", true)
 	check(intel.custom_feed.count() == 1, "custom substring filter collects matching lines")
