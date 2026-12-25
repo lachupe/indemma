@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Row 37391:south and 37392:north has both faces' window middle on the drawn gate"}
+topic_plan: "self"
+fast_check: "unit test of a way window across a gap"
+deep_check: "bake of the side records, then the count over all rows"
 ---
 
 # FIX.1719 — Bake: a way window's middle is up to 4 m off where the two rooms' rects do not touch
@@ -20,9 +23,8 @@ Constraints: <applicable ADR numbers, contract or accepted design and the rule t
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
-
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Both faces of a way window in one frame have the window's middle on the drawn gate, also where the two rooms' rects do not touch (row 37391:south|37392:north).
+- The rows of one frame that disagree by more than 0.05 room units (249 of 7383 today) are 0, or each rest is listed with its reason; east and west signs are checked.
 
 ## Validation
 
