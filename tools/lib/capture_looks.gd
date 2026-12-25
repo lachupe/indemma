@@ -260,6 +260,7 @@ func dump_near(lo: Vector2, hi: Vector2) -> PackedStringArray:
 	return lines
 
 const WEB_REACH: float = 8.0
+const WEB_ROOF: float = 30.0
 const WEB_RAYS: int = 16
 
 ## Each web (cobweb, cocoon) a room draws: its place, top and bottom, its holder's tags, and from the web's middle and from
@@ -333,26 +334,29 @@ func web_line(id: String, holder: Node3D, meshes: Array[MeshInstance3D], trees: 
 		var side: Array = nearest_drawn(from, meshes, trees, false)
 		var up: Array = nearest_drawn(from, meshes, trees, true)
 		seen.append("side %s up %s" % [reading(side), reading(up)])
+	var floor_at: Vector3 = holder.global_position + Vector3.UP * 0.5
+	seen.append("floor under it: wall %s roof %s" % [reading(nearest_drawn(floor_at, meshes, trees, false)), reading(nearest_drawn(floor_at, meshes, trees, true))])
 	var tags: PackedStringArray = []
 	for key: String in ["side", "corner", "held", "tree", "item"]:
 		if holder.has_meta(key):
 			tags.append("%s=%s" % [key, holder.get_meta(key)])
 	var at: Vector3 = holder.global_position
-	return "web %s %s at %.2f,%.2f,%.2f yaw %.0f bottom %.2f top %.2f width %.2f tags [%s] | middle: %s | end A: %s | end B: %s" % [id, holder.get_meta("kind"),
-		at.x, at.y, at.z, rad_to_deg(holder.global_rotation.y), low, high, wide.size.x, ", ".join(tags), seen[0], seen[1], seen[2]]
+	return "web %s %s at %.2f,%.2f,%.2f yaw %.0f bottom %.2f top %.2f width %.2f tags [%s] | middle: %s | end A: %s | end B: %s | %s" % [id, holder.get_meta("kind"),
+		at.x, at.y, at.z, rad_to_deg(holder.global_rotation.y), low, high, wide.size.x, ", ".join(tags), seen[0], seen[1], seen[2], seen[3]]
 
 func reading(hit: Array) -> String:
-	return "none within %.0f" % WEB_REACH if hit.is_empty() else "%.2f (%s)" % [hit[0], hit[1]]
+	return "none" if hit.is_empty() else "%.2f (%s)" % [hit[0], hit[1]]
 
 func nearest_drawn(from: Vector3, meshes: Array[MeshInstance3D], trees: Dictionary, upward: bool) -> Array:
 	var best: Array = []
+	var reach: float = WEB_ROOF if upward else WEB_REACH
 	var rays: Array[Vector3] = [Vector3.UP] if upward else []
 	if not upward:
 		for k: int in range(WEB_RAYS):
 			rays.append(Vector3(cos(TAU * k / WEB_RAYS), 0.0, sin(TAU * k / WEB_RAYS)))
 	for mesh: MeshInstance3D in meshes:
 		var world: AABB = mesh.global_transform * mesh.mesh.get_aabb()
-		if not world.grow(WEB_REACH).has_point(from):
+		if not world.grow(reach).has_point(from):
 			continue
 		if not trees.has(mesh.mesh):
 			trees[mesh.mesh] = mesh.mesh.generate_triangle_mesh()
@@ -366,7 +370,7 @@ func nearest_drawn(from: Vector3, meshes: Array[MeshInstance3D], trees: Dictiona
 				continue
 			var spot: Vector3 = mesh.global_transform * (hit["position"] as Vector3)
 			var gap: float = from.distance_to(spot)
-			if gap <= WEB_REACH and (best.is_empty() or gap < float(best[0])):
+			if gap <= reach and (best.is_empty() or gap < float(best[0])):
 				best = [gap, str(app.window.get_path_to(mesh)).get_slice("/", 1).left(20) + "/" + str(mesh.name).left(20)]
 	return best
 
