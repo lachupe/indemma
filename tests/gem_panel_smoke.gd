@@ -89,6 +89,11 @@ func built(map: MapCatalogue, hidden: bool) -> Array:
 func box_of(node: MeshInstance3D) -> AABB:
 	return node.global_transform * node.get_aabb()
 
+func span(box: AABB, axis: Vector3) -> Vector2:
+	var low: float = axis.dot(box.position)
+	var high: float = axis.dot(box.end)
+	return Vector2(minf(low, high), maxf(low, high))
+
 func differs(a: AABB, b: AABB) -> float:
 	return maxf(maxf(a.position.distance_to(b.position), a.end.distance_to(b.end)), 0.0)
 
@@ -136,6 +141,11 @@ func label_state(made: Dictionary) -> Dictionary:
 	return out
 
 func run() -> void:
+	GemLeaves.cut_panels.clear()
+	var first: int = Time.get_ticks_usec()
+	GemLeaves.panel_mesh(PIECE, real_panel())
+	var took: int = Time.get_ticks_usec() - first
+	print("gem_panel_smoke: the first cut of the hut's patch took %d us" % took)
 	var map := town(true)
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
@@ -151,28 +161,42 @@ func run() -> void:
 	var wanted: AABB = uncut_leaf_box(view, map, row)
 	var got: AABB = box_of(leaf)
 	check(differs(wanted, got) <= 0.02, "the hung leaf stands where the uncut part's own leaf node stands (off by %.3f m): %s against %s" % [differs(wanted, got), got, wanted])
+	var stood: MeshInstance3D = MapProps.kit_piece({"piece": PIECE}, view)
+	GemStand.lift(stood, view)
+	check(GemStand.lift_gain(Palette.mean_colour(stood.mesh, 0)) > 1.0, "the hut's body is lifted (gain %.2f)" % GemStand.lift_gain(Palette.mean_colour(stood.mesh, 0)))
 	var panel: Node3D = view.get_node_or_null(GemLeaves.PANEL + "east") as Node3D
 	check(panel != null, "a hidden way's leaf has its wall patch")
 	if panel == null:
 		end_test(1)
 		return
 	var wall: MeshInstance3D = panel.get_node("Wall")
+	GemStand.lift_hung([leaf, wall], view, false)
+	var body_look: Material = stood.get_surface_override_material(0)
+	check(body_look != null and leaf.get_surface_override_material(0) == body_look and wall.get_surface_override_material(0) == body_look, "body, leaf and patch of the part take the one lift")
 	check(panel.is_visible_in_tree() and not leaf.is_visible_in_tree(), "unfound: the patch shows and the leaf node does not (%s, %s)" % [panel.is_visible_in_tree(), leaf.is_visible_in_tree()])
 	var patch: AABB = box_of(wall)
-	var turn: Vector3 = panel.global_transform.basis * Vector3.FORWARD
-	check(absf(patch.size.y - got.size.y) <= 0.06, "the patch is as high as the opening: %.2f against %.2f" % [patch.size.y, got.size.y])
-	var along: Vector3 = Vector3.UP.cross(panel.global_transform.basis * Vector3.BACK).normalized()
-	var width_patch: float = absf(along.dot(patch.size))
-	check(absf(width_patch - absf(along.dot(got.size))) <= 0.06, "the patch is as wide as the opening: %.2f against %.2f" % [width_patch, absf(along.dot(got.size))])
-	var out: Vector3 = panel.global_transform.basis * Vector3.BACK
-	var front_patch: float = maxf(out.dot(patch.position), out.dot(patch.end))
-	var front_leaf: float = maxf(out.dot(got.position), out.dot(got.end))
-	check(front_patch >= front_leaf - 0.005, "the patch stands at the wall's plane, in front of the shut leaf (%.3f against %.3f)" % [front_patch, front_leaf])
+	var spec: Dictionary = real_panel()
+	var scale: float = 0.6
+	var basis: Basis = panel.global_transform.basis.orthonormalized()
+	var out: Vector3 = basis * Vector3.BACK
+	var along: Vector3 = basis * Vector3.RIGHT
+	var rect: Array = spec["rect"]
+	var ramp: float = float(spec["ramp"])
+	var wide: float = (float(rect[1]) - float(rect[0]) + 2.0 * ramp) * scale
+	var high: float = (float(rect[3]) + ramp - float(rect[2])) * scale
+	var patch_across: Vector2 = span(patch, along)
+	var leaf_across: Vector2 = span(got, along)
+	check(absf(patch_across.y - patch_across.x - wide) <= 0.03, "the patch is as wide as the door frame and its ease: %.3f against %.3f" % [patch_across.y - patch_across.x, wide])
+	check(absf(patch.size.y - high) <= 0.03, "and as high: %.3f against %.3f" % [patch.size.y, high])
+	check(patch_across.x <= leaf_across.x - 0.1 and patch_across.y >= leaf_across.y + 0.1, "the patch covers the opening and the posts beside it")
+	check(patch.position.y <= got.position.y + 0.01 and patch.end.y >= got.end.y + 0.1, "and the lintel over it")
+	var front_patch: float = span(patch, out).y
+	var front_leaf: float = span(got, out).y
+	check(front_patch >= front_leaf + float(spec["front"]) * scale * 0.5, "the patch stands in front of the posts, not in the niche (%.3f against %.3f)" % [front_patch, front_leaf])
 	check(Door.of(wall) == null and wall.get_child_count() == 0 and not wall.is_in_group(WayObject.GROUP), "the patch is no door and names none")
 	check(wall.get_script() == null and not wall.has_meta(Door.META), "no door meta on the patch")
 	var door_nodes: Array[MeshInstance3D] = WayLid.door_leaves(view, "east")
 	check(not door_nodes.has(wall) and door_nodes.has(leaf), "the room's door for the exit is the leaf, never the patch")
-	check(turn.is_finite(), "ok")
 
 	policy.visit("31")
 	var drawn: Dictionary = labels(map, view, policy)

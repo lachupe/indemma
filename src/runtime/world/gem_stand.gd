@@ -45,9 +45,7 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 	hang_gates(view, catalogue, row)        # the leaves of the gates its ways in from this room pass (FIX.604)
 	# the model's own leaves on the exits of this room (FEAT.324), lifted as the model they are cut from
 	var leaves: Array[MeshInstance3D] = GemLeaves.hang(view, spot_in(row, layout, view.id) if (row.get("leaves", []) as Array).size() > 0 else Transform3D.IDENTITY, row, {}, catalogue)
-	if bool((NatureKit.entry_of(piece_of(row)).get("gem", {}) as Dictionary).get("lift", false)):
-		for leaf: MeshInstance3D in leaves + GemLeaves.panels_of(view):
-			lift(leaf, view)
+	lift_hung(leaves + GemLeaves.panels_of(view), view, bool((NatureKit.entry_of(piece_of(row)).get("gem", {}) as Dictionary).get("lift", false)))
 	# (a gem is something to stand: a model, parts, or a ring; the Dunlending village with its parts lost stood nothing, not even its ring)
 	if carrier(row) != view.id or piece_of(row).is_empty() and (row.get("parts", []) as Array).is_empty() and not PalisadeRing.palisaded_row(row):
 		return null
@@ -258,12 +256,19 @@ static func spot_in(row: Dictionary, layout: MapLayout, id: String) -> Transform
 static func floor_over_bottom(row: Dictionary, id: String) -> float:
 	return float((row.get("floors", {}) as Dictionary).get(id, NAN)) - (float(row["level"]) - float(row.get("sink", 0.0)) * float(row.get("scale", 1.0)))
 
-static func lift(node: MeshInstance3D, view: MapRoomView) -> void:
+static func lift_hung(nodes: Array[MeshInstance3D], view: MapRoomView, row_lifts: bool) -> void:
+	for node: MeshInstance3D in nodes:
+		if node.has_meta(GemLeaves.PART):
+			lift(node, view, NatureMeshes.mesh(str(node.get_meta(GemLeaves.PART))))
+		elif row_lifts:
+			lift(node, view)
+
+static func lift(node: MeshInstance3D, view: MapRoomView, like: Mesh = null) -> void:
 	if node == null or node.mesh == null or view == null:
 		return
 	for surface: int in range(node.mesh.get_surface_count()):
 		var source := node.mesh.surface_get_material(surface) as StandardMaterial3D
-		var gain: float = lift_gain(Palette.mean_colour(node.mesh, surface))
+		var gain: float = lift_gain(Palette.mean_colour(node.mesh, surface) if like == null else Palette.mean_colour(like, mini(surface, like.get_surface_count() - 1)))
 		if PlantColours.natural(source):
 			gain *= Palette.drawn(Palette.COUNTRY, Color.WHITE, 0.0).r
 		if gain <= 1.0:
