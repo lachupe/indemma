@@ -566,7 +566,7 @@ class WaysSeatedOnOpenFloor(unittest.TestCase):
 
     def test_a_way_down_in_a_wider_room_stands_over_its_ladder_and_leans_on_the_same_rock(self):
         """The mine's ladder 118325 > 118326: a room two cells wide and deep over one of a cell, the spot written back into the records."""
-        from bake.ways import way_records
+        from bake.ways import shell_pieces
         lower = R.Room("2", "Tunnel", "TUNNEL", 10.0, 9.0, 1.0, 1.0, -1, 0.0, "", "natural", True)
         upper = R.Room("1", "Workings", "CAVERN", 9.0, 9.0, 2.0, 2.0, 0, 0.0, "", "natural", True)
         p = R.Place("test", {"1": upper, "2": lower})
@@ -578,7 +578,7 @@ class WaysSeatedOnOpenFloor(unittest.TestCase):
         doc = {"schema": 1, "ends": {"1": {"down": down}, "2": {"up": up}}}
         R.spot_ways(p, doc, set())
         ways.seat({-1: StoreyField(p, -1), 0: StoreyField(p, 0)}, p)
-        way_records.set_shell(doc, ways.seated(p))
+        shell_pieces.lay_seats(doc, ways.seated(p))
         for of in (lambda end: end["at"], lambda end: end["support"]["at"]):
             above, below = upper.way_frame.in_plan(of(doc["ends"]["1"]["down"])), lower.way_frame.in_plan(of(doc["ends"]["2"]["up"]))
             self.assertLess(math.dist(above, below), 0.03)
