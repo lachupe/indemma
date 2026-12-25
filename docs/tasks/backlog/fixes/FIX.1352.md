@@ -82,3 +82,7 @@ Checked at f2ebdd82b3: fixed in code and baked data, nothing seen in the game ye
 ## Capture
 
 Capture rooms: 116749
+
+## Look 2026-12-25
+
+The leaf opens (one arch, one leaf). Still wrong: pale rocks with flat bottoms beside the door hang a little over the floor, and round shadows lie on the floor without anything that casts them. Pictures in storage/topics/bugfixing-1224b/look-findings.md.
