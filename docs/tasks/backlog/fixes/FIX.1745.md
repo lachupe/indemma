@@ -5,18 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Testing track"
+owner: "fix-1745-game-hands"
 verification: {"test": "GameHands.type_into fills TextEdit/CodeEdit as well as LineEdit, press_button prefers exact button text match over substring/tooltip, and press_button/buttons can press open PopupMenu items by name."}
 worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/inspector_smoke.gd"
 deep_check: "Headless stand-in play session testing press Info, menu item press, and multi-line type"
 track: "Testing track"
-implementers: ["Testing track"]
+implementers: ["Testing track", "fix-1745-game-hands"]
 stage: "in-progress"
 branch: "fix/1745-game-hands"
 worktree: "mume3d-fix-1745"
-assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-fix-1745", "branch": "fix/1745-game-hands", "started": "2026-12-25T17:59:43Z"}
+assignment: {"session": "fix-1745-game-hands", "name": "fix-1745-game-hands", "machine": "archalpha", "worktree": "mume3d-fix-1745", "branch": "fix/1745-game-hands", "started": "2026-12-25T18:01:39Z"}
 ---
 
 # FIX.1745 — GameHands: type supports TextEdit, press prefers exact button text, and open PopupMenu items can be pressed by name
