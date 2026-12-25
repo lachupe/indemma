@@ -374,6 +374,34 @@ func wall_top(wall: Array, floor: float) -> float:
 				top = maxf(top, base + int(level[2]) / 100.0 - floor)
 	return top
 
+func own_wall_top(id: String, key: String, floor: float) -> float:
+	var top: float = 0.0
+	if not draws(key):
+		return top
+	var edge: int = edge_index[key]
+	var post: int = roles.find(POST)
+	for tile_key: Vector4i in tiles_of_room(id):
+		var span := span_of_tile(tile_key)
+		for row: int in range(first_row(span, edge), span.x + span.y):
+			if data.decode_u32(row * RECORD + 17) != edge:
+				break
+			var role: int = data[row * RECORD + 1] & ROLE_MASK
+			var base: float = tile_key.y * Grid.LEVEL_HEIGHT + foot_of_row(row)
+			if role != post and _role_flags[role] & (KIT | PLAIN) and base <= floor + STANDS_FROM:
+				top = maxf(top, tile_key.y * Grid.LEVEL_HEIGHT + top_of_row(row) - floor)
+	return top
+
+func first_row(span: Vector2i, edge: int) -> int:
+	var low: int = span.x
+	var high: int = span.x + span.y
+	while low < high:
+		var middle: int = (low + high) >> 1
+		if data.decode_u32(middle * RECORD + 17) < edge:
+			low = middle + 1
+		else:
+			high = middle
+	return low
+
 func wall_foot(wall: Array, floor: float) -> float:
 	var foot: float = INF
 	if not wall.is_empty():

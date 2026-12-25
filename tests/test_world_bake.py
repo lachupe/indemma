@@ -192,6 +192,21 @@ class Rivers(unittest.TestCase):
         self.assertEqual(report["rivers"]["rising_in_the_solve"], 0)
         self.assertGreater(report["rivers"]["cut_down_last"]["rooms"], 0)
 
+    def test_the_cut_takes_a_marsh_the_river_flows_into(self):
+        from bake.land import landform_field
+        rooms, prior_of, river = river_map(lambda x: 20 + 3 * (6 - abs(x - 6)))
+        rooms[river[3]].update(terrain="SHALLOW", name="Marsh")
+        canyons = landform_field.room_canyons
+
+        def raising(height, *args, **kwargs):
+            out = canyons(height, *args, **kwargs)
+            height[river[3]] = height[river[2]] + 5.0
+            return out
+        with mock.patch.object(landform_field, "room_canyons", raising):
+            height, _, _, solve = self.solve(rooms, prior_of)
+        self.assertIn((river[2], river[3]), solve["flows"])
+        self.assertLessEqual(height[river[3]], height[river[2]] + 1e-9)
+
     def test_the_flow_guarantee_covers_the_channel_only(self):
         from bake.land import story, water_rules
         from bake.land.room_heights import rising_flows
@@ -223,11 +238,10 @@ class Rivers(unittest.TestCase):
         self.assertEqual(rows, set(channel))
         rooms[marsh].update(terrain="SHALLOW", name="Marsh")
         self.assertFalse(water_rules.water_room(rooms[marsh]))
-        self.assertEqual(water_rules.channel_pairs([(river[0], marsh)], rooms), [])
-        rooms[marsh]["natural"] = "WATER"
-        rooms[marsh]["name"] = "Glanduin Delta"
-        self.assertTrue(water_rules.water_room(rooms[marsh]))
         self.assertEqual(water_rules.channel_pairs([(river[0], marsh)], rooms), [(river[0], marsh)])
+        self.assertEqual(water_rules.channel_pairs([(river[0], bank)], rooms), [])
+        rooms[marsh]["terrain"] = "FIELD"
+        self.assertEqual(water_rules.channel_pairs([(river[0], marsh)], rooms), [])
 
     def test_a_river_across_a_ridge_does_not_climb_it(self):
         # The heightmap rises 3 a cell to a ridge at x 6 and falls beyond: the river flows up it for six rooms.

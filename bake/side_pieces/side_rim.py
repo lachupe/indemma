@@ -4,6 +4,7 @@ import re
 import numpy as np
 
 from bake.coarse_plan import plan_world as pw
+from bake.inputs import side_words
 from bake.shared import vocab
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.side_pieces import gap_rule, piece_footing
@@ -66,7 +67,7 @@ def says(kind, text, side):
     for clause in re.split(r"(?<=[.!?;])\s+", " ".join(sc.sentences_for({"text": text}, side).split())):
         if not named.search(clause) or AWAY.search(clause) or SINKS.search(clause) or EACH.search(clause):
             continue
-        sides = [s for s in pw.SIDES if any(re.search(r"\b%s\b" % n, clause) for n in pw.DIRECTION_WORDS[s])]
+        sides = [s for s in pw.SIDES if any(re.search(r"\b%s\b" % n, clause) for n in side_words.DIRECTION_WORDS[s])]
         if sides and side not in sides:
             continue
         if SHUTS.search(clause) or round_it.search(clause):

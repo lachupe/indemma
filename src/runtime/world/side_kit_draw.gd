@@ -67,20 +67,13 @@ static func make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 		base = cut_piece(base, facts)
 	if base != null and facts.has("flat"):
 		base = flattened(base, float(facts["flat"]))
-	return mirrored(base) if base != null and bool(facts.get("mirror", false)) else base
+	return ModelMeshes.mirrored(base) if base != null and bool(facts.get("mirror", false)) else base
 
 static func cut_piece(source: Mesh, facts: Dictionary) -> Mesh:
 	var box: AABB = source.get_aabb()
 	var made: ArrayMesh = WayObject.cut_to_window(source, Vector2(TypedRead.num(facts, "width"), TypedRead.num(facts, "height")),
 			Vector2(box.position.z, box.end.z), TypedRead.num(facts, "cut"), 1, true)
-	return named_as(source, made) if made != null else null
-
-static func named_as(source: Mesh, made: ArrayMesh) -> ArrayMesh:
-	made.resource_name = source.resource_name
-	for key: StringName in source.get_meta_list():
-		if not GpuReadback.own_meta(key) and key != FarLevels.MADE:
-			made.set_meta(key, source.get_meta(key))
-	return made
+	return ModelMeshes.named_as(source, made) if made != null else null
 
 static func flattened(source: Mesh, share: float) -> Mesh:
 	var made := ArrayMesh.new()
@@ -108,7 +101,7 @@ static func flattened(source: Mesh, share: float) -> Mesh:
 			arrays[Mesh.ARRAY_TANGENT] = tangents
 		GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
 		made.surface_set_material(made.get_surface_count() - 1, source.surface_get_material(surface))
-	return named_as(source, made)
+	return ModelMeshes.named_as(source, made)
 
 static func plain_box(file: Mesh) -> Mesh:
 	if file == null:
@@ -160,44 +153,6 @@ static func plain_box(file: Mesh) -> Mesh:
 	made.surface_set_material(0, rock)
 	return made
 
-static func mirrored(source: Mesh) -> Mesh:
-	var made := ArrayMesh.new()
-	for surface: int in range(source.get_surface_count()):
-		var arrays: Array = GpuReadback.arrays(source, surface)
-		if arrays.is_empty():
-			continue
-		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		for i: int in range(vertices.size()):
-			vertices[i].x = -vertices[i].x
-		arrays[Mesh.ARRAY_VERTEX] = vertices
-		if arrays[Mesh.ARRAY_NORMAL] is PackedVector3Array:
-			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-			for i: int in range(normals.size()):
-				normals[i].x = -normals[i].x
-			arrays[Mesh.ARRAY_NORMAL] = normals
-		if arrays[Mesh.ARRAY_TANGENT] is PackedFloat32Array:
-			var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
-			for i: int in range(0, tangents.size(), 4):
-				tangents[i] = -tangents[i]
-				tangents[i + 3] = -tangents[i + 3]
-			arrays[Mesh.ARRAY_TANGENT] = tangents
-		var index: PackedInt32Array
-		if arrays[Mesh.ARRAY_INDEX] is PackedInt32Array and not (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).is_empty():
-			index = arrays[Mesh.ARRAY_INDEX]
-		else:
-			index = PackedInt32Array()
-			index.resize(vertices.size())
-			for i: int in range(vertices.size()):
-				index[i] = i
-		for i: int in range(0, index.size() - 2, 3):
-			var keep: int = index[i + 1]
-			index[i + 1] = index[i + 2]
-			index[i + 2] = keep
-		arrays[Mesh.ARRAY_INDEX] = index
-		GpuReadback.add_surface(made, Mesh.PRIMITIVE_TRIANGLES, arrays)
-		made.surface_set_material(made.get_surface_count() - 1, source.surface_get_material(surface))
-	return named_as(source, made)
-
 func material_of(mesh: Mesh, mesh_name: String, look: Array, shade: int, facts: Dictionary = {}) -> ShaderMaterial:
 	var key: String = "%s|%s|%d" % [mesh_name.trim_suffix(":m"), str(look), shade]
 	return ModelMeshes.keep(_materials, key, _make_material.bind(mesh, look, shade, facts)) as ShaderMaterial
@@ -238,7 +193,7 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 			if candidate != null and candidate.resource_name in Palette.ROCK_MATERIALS:
 				source = candidate
 				break
-		made = Palette.with_relief(Palette.shade(source, tint * step * tone, saturation))
+		made = WallSurfaces.dressed(Palette.shade(source, tint * step * tone, saturation))
 	return made
 
 static func lining_of(finish: Dictionary, side: String) -> Dictionary:

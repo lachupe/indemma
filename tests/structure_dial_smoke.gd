@@ -34,6 +34,21 @@ class NorthInTwoParts extends SidePieces:
 	func key_of(_ways: BakedEdges, id: String, side: int) -> String:
 		return WAY if id == "home" and side == 1 else ""
 
+class PostedSides extends RoomBuild:
+	const RUN: Array = [{"kind": "wall", "from": -8.0, "to": 8.0}]
+
+	func _init() -> void:
+		var map := MapCatalogue.new()
+		map.layout = MapLayout.new(map)
+		super(map, null)
+
+	func bake_sides(_id: String) -> Array[Dictionary]:
+		return [{"walled": true, "stretches": RUN, "top": 4.4}, {"walled": true, "stretches": RUN, "top": 4.4, "storey_top": 4.4},
+			{"walled": true, "stretches": RUN, "top": 4.15}, {"walled": false, "stretches": [], "top": 4.4}]
+
+	func own_top_by_bake(_id: String, _side: int) -> float:
+		return 4.15
+
 class HouseRow extends SidePieces:
 	const FRONT: String = "home:south|lane:north"
 	const BACK: String = "home:north|yard:south"
@@ -116,6 +131,7 @@ func run() -> void:
 	front_walks()
 	settlement_rule()
 	roof_ownership_rule()
+	gable_foot_rule()
 	joined_rooms_fit()
 	print("Structure dial smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
@@ -1050,7 +1066,37 @@ func house_wall_rule() -> void:
 	var head := pale.bearing.material_override as ShaderMaterial
 	for field: String in ["layer", "tint"]:
 		check_eq(head.get_shader_parameter(field), gable.get_shader_parameter(field), "A lower wall is closed in the wall its plan names")
+	check(is_equal_approx(pale.bearing.mesh.get_aabb().end.x, Grid.SIZE * 0.5 - 0.02), "A head with no depth of its own stands behind the wall's face")
+	pale.wall_head["deep"] = 0.5
+	pale.fit_bearings()
+	check(is_equal_approx(pale.bearing.mesh.get_aabb().end.x, Grid.SIZE * 0.5 + 0.25), "A gable's foot reaches down in the gable's own plane")
 	pale.free()
+
+func gable_foot_rule() -> void:
+	var roof := MapRoof.new()
+	roof.anchor_id = "a"
+	roof.rooms.assign(["a"])
+	roof.cells.assign([Vector3i.ZERO])
+	var plan := {"wall_top": 4.15, "wall_head": {"material": "white_plaster", "colour": "f0ede6", "deep": 0.5}, "size": [0.5, 1.0], "placements": []}
+	var targets: Array[Dictionary] = [{"crown": plan, "shift": Vector3.ZERO}]
+	HouseKitCrown.draw_plans(roof, "a", targets)
+	HouseKitRoofs.keep_true(roof, targets)
+	roof.seat_on_plan(PostedSides.new())
+	check(is_equal_approx(roof.base, 4.4), "The roof rests on the corner post")
+	var wanted: Array[float] = [4.15, 4.4, 4.15, 0.0]
+	for side: int in wanted.size():
+		check(is_equal_approx(roof.bearings["a"][side], wanted[side]), "Side %d is closed from %.2f, the wall under its post: %s" % [side, wanted[side], roof.bearings["a"]])
+	for side: int in 4:
+		roof.bearings["a"] = PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+		roof.bearings["a"][side] = 4.15
+		roof.fit_bearings()
+		var out := MapRoof.offset(Grid.OFFSETS[side]).normalized()
+		var axis := out.abs().max_axis_index()
+		var box := AABB(roof.bearing.mesh.get_aabb().position * roof.bearing.scale, roof.bearing.mesh.get_aabb().size * roof.bearing.scale)
+		var room := Vector3(0.5, 1.0, 1.0)
+		check(is_equal_approx(box.size[axis] * room[axis], 0.5) and is_equal_approx(absf(box.get_center()[axis]), Grid.SIZE * 0.5),
+			"In a room half as wide the head stays as deep as the gable, on the wall's line: side %d, %s" % [side, box])
+	roof.free()
 
 func roof_ownership_rule() -> void:
 	var cells: Array[Vector3i] = [Vector3i.ZERO, Vector3i.RIGHT, Vector3i(2, 0, 0)]
@@ -1272,6 +1318,18 @@ func front_walks() -> void:
 			var design := TypedRead.dict(designs, TypedRead.text(fronts, direction))
 			check(not design.is_empty() and TypedRead.arr(design, "rooms").is_empty(), "No extra playable room in " + id)
 			check(not RoomTown.alley_plot(lane, (side + 1) % 4).has_area(), "Through route stays open in " + id)
+	var alley := Vector4(2.5, 1.85, 2.5, 0.0)
+	for bend: Vector2 in [Vector2(4.0, -4.0), Vector2(-4.0, 4.0), Vector2(4.0, 0.0), Vector2(0.0, -4.0)]:
+		for side: int in [0, 2]:
+			var plot := RoomTown.alley_plot(alley, side, bend)
+			check(plot.size.y == RoomTown.alley_plot(alley, side).size.y and absf(plot.get_center().y) + plot.size.y * 0.5 <= StreetDressing.HALF + 0.001, "A bent lane keeps its houses: %s" % plot)
+			var front := -plot.end.x if side == 0 else plot.position.x
+			for step: int in range(33):
+				var at := plot.position.y + plot.size.y * step / 32.0
+				check(front > StreetDressing.flank_edge(alley, bend, side, at) + StreetDressing.CURB_WIDTH, "No house stands in the bend of a lane: %s at %.2f" % [bend, at])
+	for side: int in [0, 2]:
+		for along: float in [-8.0, -3.0, 0.0, 5.0, 8.0]:
+			check_eq(StreetDressing.flank_edge(alley, Vector2.ZERO, side, along), StreetDressing.lane_edge(alley, along), "A lane whose ways stand in its middle runs straight")
 	check(TypedRead.dict(HouseKitCrown.street_profile("117621"), "fronts").is_empty(), "Keep the broad approach open")
 	var north := HouseKitCrown.street_widths("117077")
 	var centre_widths := HouseKitCrown.street_widths("117076")

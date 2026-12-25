@@ -722,6 +722,14 @@
    ],
    "origin": "hand",
    "evidence": "Tharbad's low walls are modelled cut stone, 4 m long with a 1.5 m short beside it (House kit, tharbad-finish, FIX.1632); these six sides stand the model in place of the field wall. No exit or door is on any of them."
+   },
+  "fix1660-wall-98679-south": {
+   "kind": "wall",
+   "sides": [
+    "98679 south"
+   ],
+   "origin": "hand",
+   "evidence": "98679: \"The way further south is blocked by a grey wall of fine set stones and to the east and west long rows of dense planted hazel bushes form impassable hedges.\" Hand line instead of a rule, FIX.1660, 2026-12-24, decided by the Bugfixing session."
   }
  }
 }

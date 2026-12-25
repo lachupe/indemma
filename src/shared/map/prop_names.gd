@@ -55,9 +55,6 @@ static func kind_row(kind: String) -> Dictionary:
 static func kind_value(kind: String, field: String, default: Variant = null) -> Variant:
 	return TableParts.value_of(KINDS, _held("kinds"), kind, field, default)
 
-static func kind_column(field: String) -> Dictionary:
-	return TableParts.column_of(KINDS, _held("kinds"), field)
-
 static func kind_rows() -> Dictionary:
 	return TableParts.whole(KINDS, _held("kinds"))
 

@@ -167,9 +167,10 @@ func check_filled(pieces: SidePieces) -> void:
 		if not layer.has_meta(SideDraw.META_ROW):
 			continue
 		var multi: MultiMesh = (layer as MultiMeshInstance3D).multimesh
-		if NatureKit.is_tree(layer.name.trim_prefix("Side_")):
+		var plain: String = layer.name.trim_prefix("Side_").get_slice("_r_", 0)
+		if NatureKit.is_tree(plain):
 			check((layer as MultiMeshInstance3D).visibility_range_end == 0.0 and not multi.use_colors, "%s is a forest model with no visibility range (FIX.552: never cut by the camera's distance), no cone" % layer.name)
-		if layer.name.trim_prefix("Side_") in SideDraw.SMALL:
+		if plain in SideDraw.SMALL:
 			var row: Array = layer.get_meta(SideDraw.META_ROW)
 			var scale: Vector3 = BatchPoses.from_rows(row[0] as PackedFloat32Array, 0).basis.get_scale()
 			var size: float = multi.mesh.get_aabb().get_longest_axis_size() * maxf(scale.x, maxf(scale.y, scale.z))
@@ -434,6 +435,12 @@ func check_kits() -> void:
 	check(made.from_raw(raw), "a kit file reads: " + made.reason)
 	var wall: Array = made.wall_layout("1:east|2:west")
 	check(is_equal_approx(made.wall_top(wall, 10.0), 4.2) and made.wall_top(wall, 9.0) == 0.0, "wall height follows the live floor")
+	made.roles[2] = SidePieces.POST
+	made.data.encode_u16(2 * SidePieces.RECORD + 12, 500)
+	check(is_equal_approx(made.own_wall_top("1", "1:east|2:west", 10.0), 4.2) and made.own_wall_top("1", "1:east|2:west", 9.0) == 0.0
+		and made.own_wall_top("1", "3:east|", 10.0) == 0.0, "a taller corner post is no part of the wall's own top")
+	made.roles[2] = "kit_seam"
+	made.data.encode_u16(2 * SidePieces.RECORD + 12, 420)
 	var view := MapRoomView.new()
 	view.wall_kit = "timber"
 	view.bake_sides.append({"drawn": true, "stretches": made.wall_spans(wall)})
@@ -575,7 +582,7 @@ func check_kit_looks() -> void:
 		bare.set_normal(Vector3.BACK)
 		bare.add_vertex(corner)
 	var one: ArrayMesh = GpuReadback.commit(bare)
-	check(front_share(one) == 1.0 and front_share(SideKitDraw.mirrored(one)) == 1.0, "a mesh with no index is wound again when mirrored")
+	check(front_share(one) == 1.0 and front_share(ModelMeshes.mirrored(one)) == 1.0, "a mesh with no index is wound again when mirrored")
 	var base: Mesh = kits.mesh_of("kit:cavekit/template-wall", {"path": "res://assets/cavekit/template-wall.glb"})
 	if base == null:
 		return

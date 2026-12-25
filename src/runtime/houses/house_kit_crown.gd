@@ -174,7 +174,7 @@ static func _roof_cap(tool: SurfaceTool, size: Vector3, pose: Transform3D, straw
 	_hull_faces(tool, verts, faces, pose, size.x)
 
 
-static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant, xform: Transform3D) -> void:
+static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant, xform: Transform3D, fall: Dictionary = {}) -> void:
 	if not points_v is Array or not faces_v is Array:
 		return
 	var points_arr: Array = points_v
@@ -182,10 +182,10 @@ static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant,
 	for pv: Variant in points_arr:
 		at.append(_as_vec3(pv))
 	var faces: Array = faces_v
-	_hull_faces(tool, at, faces, xform, 0.0)
+	_hull_faces(tool, at, faces, xform, 0.0, fall)
 
 
-static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array, xform: Transform3D, cap_length: float) -> void:
+static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array, xform: Transform3D, cap_length: float, fall: Dictionary = {}) -> void:
 	if at.is_empty():
 		return
 	var centre := Vector3.ZERO
@@ -209,6 +209,10 @@ static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array,
 			low = minf(low, vertex.y)
 			high = maxf(high, vertex.y)
 		mid /= float(face.size())
+		var top := high
+		if not fall.is_empty():
+			low = _as_float(fall["eave"])
+			high = _as_float(fall["ridge"])
 		var first: Vector3 = at[_as_int(face[0])]
 		for k: int in range(1, face.size() - 1):
 			var b: Vector3 = at[_as_int(face[k])]
@@ -227,8 +231,22 @@ static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array,
 					tool.set_uv2(Vector2(-1, (pt.x / cap_length + 0.5) * ties))
 				else:
 					tool.set_uv2(Vector2(pt.y - low, high - pt.y))
+				if not fall.is_empty():
+					tool.set_uv(_course_mark(fall, pt, xform * pt, top, wn))
 				tool.add_vertex(xform * pt)
 	tool.set_uv2(Vector2.ZERO)
+	if not fall.is_empty():
+		tool.set_uv(Vector2.ZERO)
+
+
+static func _course_mark(fall: Dictionary, at: Vector3, laid: Vector3, top: float, normal: Vector3) -> Vector2:
+	if normal.y < 0.05 or normal.y > 0.999:
+		return Vector2.ZERO
+	var down := Vector3.UP.cross(normal).normalized().cross(normal)
+	var along := _as_float(fall["run"]) + (top - at.y) / -down.y
+	var valley := TypedRead.arr(fall, "valley")
+	var near := _as_float(valley[0]) + _as_float(valley[1]) * at.x + _as_float(valley[2]) * at.z if valley.size() == 3 else 0.0
+	return Vector2(near, along - laid.dot(down))
 
 
 static func _append_primitive(tool: SurfaceTool, arrays: Array, xform: Transform3D) -> void:
@@ -255,18 +273,25 @@ static func _append_primitive(tool: SurfaceTool, arrays: Array, xform: Transform
 		tool.add_vertex(xform * verts[k])
 
 
+const HEAD_DEEP: float = 0.32
+const HEAD_BACK: float = 0.18
+
+
 static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var anchor := roof.cells[roof.rooms.find(roof.anchor_id)]
 	var any := false
+	var gable := TypedRead.num(roof.wall_head, "deep")
+	var deep := gable if gable > 0.0 else HEAD_DEEP
+	var back := 0.0 if gable > 0.0 else HEAD_BACK
 	var plan := TypedRead.dict(BuildingIndex.resolved(roof.map_catalogue, "crowns"), roof.anchor_id)
 	for i: int in roof.rooms.size():
 		var ground := BuildingIndex.room_rect(plan, roof.rooms[i])
 		var planned := ground.has_area()
 		if planned and roof.rooms.find(roof.rooms[i]) != i:
 			continue
-		var plot := (ground.size if planned else BuildingIndex.plot_of(plan)) * Grid.SIZE
+		var plot := (ground.size if planned else BuildingIndex.plot_of(plan)) * Grid.SIZE / Vector2(roof.own_measure.x, roof.own_measure.z)
 		var heights: PackedFloat32Array = roof.bearings.get(roof.rooms[i], PackedFloat32Array())
 		for side: int in heights.size():
 			var foot := heights[side]
@@ -278,8 +303,8 @@ static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 			var out := MapRoof.offset(step).normalized()
 			var middle := Vector3(ground.get_center().x, 0.0, -ground.get_center().y) * Grid.SIZE if planned else MapRoof.offset(roof.cells[i] - anchor)
 			middle.y = (roof.base + foot) * 0.5
-			middle += out * ((plot.x if step.x else plot.y) * 0.5 - 0.18)
-			var size := Vector3(0.32, roof.base - foot, plot.y) if step.x else Vector3(plot.x, roof.base - foot, 0.32)
+			middle += out * ((plot.x if step.x else plot.y) * 0.5 - back)
+			var size := Vector3(deep, roof.base - foot, plot.y) if step.x else Vector3(plot.x, roof.base - foot, deep)
 			_append_box(tool, size, Transform3D(Basis.IDENTITY, middle))
 			any = true
 	return GpuReadback.made(tool) if any else null
@@ -476,7 +501,7 @@ static func _emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: St
 		else:
 			_append_box(tool, sz, xform)
 	elif kind in ["hull", "profile"]:
-		_append_hull(tool, p.get("points"), p.get("faces"), xform)
+		_append_hull(tool, p.get("points"), p.get("faces"), xform, TypedRead.dict(p, "fall"))
 	else:
 		_append_primitive(tool, stock.solid(p, sz), xform)
 
@@ -516,6 +541,7 @@ class Pour:
 		if not held.has(key):
 			var tool := SurfaceTool.new()
 			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+			tool.set_uv(Vector2.ZERO)
 			tool.set_uv2(Vector2.ZERO)
 			tool.set_color(Color.WHITE)
 			held[key] = tool
@@ -593,12 +619,13 @@ class Sheet:
 			if drawn[Mesh.ARRAY_VERTEX] is PackedVector3Array:
 				var points: PackedVector3Array = drawn[Mesh.ARRAY_VERTEX]
 				var facing: PackedVector3Array = drawn[Mesh.ARRAY_NORMAL]
+				var slides: PackedVector2Array = drawn[Mesh.ARRAY_TEX_UV]
 				var courses: PackedVector2Array = drawn[Mesh.ARRAY_TEX_UV2]
 				var painted: PackedColorArray = drawn[Mesh.ARRAY_COLOR]
 				vertices.append_array(points)
 				normals.append_array(facing)
 				marks.append_array(courses)
-				coords.resize(vertices.size())
+				coords.append_array(slides)
 				tones.append_array(painted)
 		return PackedInt32Array(range(from, vertices.size()))
 
@@ -652,36 +679,28 @@ class Panes:
 	var data: Array[Color] = []
 	var rng := RandomNumberGenerator.new()
 	var all_lit: bool = false
+	var house: String
+	var use := WindowLight.Use.HOME
 
 	func _init(name: String, lit: bool) -> void:
 		rng.seed = (name + "|kitwin").hash()
 		all_lit = lit
+		house = name
 
-	func add(pose: Transform3D) -> void:
+	func add(pose: Transform3D, row: Dictionary) -> void:
 		poses.append(pose)
-		var lit := 1.0 if all_lit or rng.randf() <= 0.85 else 0.0
-		data.append(Color(lit, rng.randf(), 0.0, 0.0))
+		data.append(Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row))
 
 	func node() -> MultiMeshInstance3D:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_custom_data = true
 		batch.mesh = HouseKitCrown._pane_mesh()
-		batch.instance_count = poses.size()
-		var rows := PackedFloat32Array()
-		for i: int in poses.size():
-			var pose := poses[i]
-			var seen := data[i]
-			var b := pose.basis
-			rows.append_array(PackedFloat32Array([
-				b.x.x, b.y.x, b.z.x, pose.origin.x,
-				b.x.y, b.y.y, b.z.y, pose.origin.y,
-				b.x.z, b.y.z, b.z.z, pose.origin.z,
-				seen.r, seen.g, seen.b, seen.a]))
-		batch.buffer = rows
+		var rows := WindowLight.lay(batch, poses, data)
 		var view: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(poses))
 		view.name = "HouseKitWindowPanes"
 		view.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
+		WindowLight.follow_night(view, rows)
 		return view
 
 
@@ -717,10 +736,10 @@ static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour
 		var mat_name: String = str(p.get("material", "plaster"))
 		if HouseKitParts.is_pane(p):
 			if filled.panes.has(at):
-				panes.add(Transform3D(Basis.IDENTITY, shift) * filled.panes[at])
+				panes.add(Transform3D(Basis.IDENTITY, shift) * filled.panes[at], p)
 				continue
 			var scale_v := Vector3(maxf(sz.x, 0.08), maxf(sz.y, 0.08), maxf(sz.z, 0.08))
-			panes.add(Transform3D(Basis.from_euler(rot) * Basis.from_scale(scale_v), pos))
+			panes.add(Transform3D(Basis.from_euler(rot) * Basis.from_scale(scale_v), pos), p)
 			continue
 		var pour := foot if part == "plinth" else body
 		var held := pour.tools
@@ -812,15 +831,15 @@ static func crown_openings(catalogue: MapCatalogue, crown: Dictionary) -> Array[
 	return openings
 
 
-static func storey_target(catalogue: MapCatalogue, crown: Dictionary, room: String, offset: Vector3) -> Dictionary:
+static func storey_target(catalogue: MapCatalogue, crown: Dictionary, offset: Vector3) -> Dictionary:
 	var openings := crown_openings(catalogue, crown)
-	return storey_plan(shut_bays(catalogue, crown), offset, openings, storey_blind(catalogue, room))
+	return storey_plan(shut_bays(catalogue, crown), offset, openings)
 
 
-static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB], blind := PackedStringArray()) -> Dictionary:
+static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB]) -> Dictionary:
 	var skin := crown.duplicate()
 	var rows := TypedRead.arr(crown, "placements")
-	var fitted := _fitted_bays(rows, openings, blind)
+	var fitted := _fitted_bays(rows, openings)
 	var pieces: Array = []
 	var broken: Dictionary[String, bool] = {}
 	for home: String in fitted:
@@ -843,7 +862,7 @@ static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB
 	return {"crown": skin, "shift": offset + Vector3.UP * Grid.LEVEL_HEIGHT}
 
 
-static func _fitted_bays(rows: Array, openings: Array[AABB], blind: PackedStringArray) -> Dictionary[String, Array]:
+static func _fitted_bays(rows: Array, openings: Array[AABB]) -> Dictionary[String, Array]:
 	var fitted: Dictionary[String, Array] = {}
 	var bays := HouseKitParts.bays_in(rows)
 	for home: String in bays:
@@ -863,25 +882,19 @@ static func _fitted_bays(rows: Array, openings: Array[AABB], blind: PackedString
 			var here := Transform3D(turn, foot + Vector3.UP * Grid.LEVEL_HEIGHT).affine_inverse() * gap
 			if here.intersects(span):
 				way = here
-		var areas: Dictionary[String, Rect2] = {}
-		if way.has_volume():
-			var lintel := HouseKitParts._row_at(rows, bay, "lintel")
-			var post := HouseKitParts.point(HouseKitParts._row_at(rows, bay, "jamb-left"), "size").x
-			var beam := HouseKitParts.point(lintel, "size")
-			var over := turn.inverse() * (HouseKitParts.point(lintel, "origin") - foot)
-			var clear := AABB(Vector3(over.x - beam.x * 0.5, 0.0, -1.0), Vector3(beam.x, over.y - beam.y * 0.5, 2.0))
-			if lintel.is_empty() or part == "door" and clear.grow(HouseKitParts.LEAST).encloses(way):
-				continue
-			areas = _doorway_areas(half, top, way, post, beam.y)
-		elif blind.has(facing_side(turn)):
-			areas["field-left"] = Rect2(-half, 0.0, half * 2.0, top)
-		else:
+		if not way.has_volume():
 			continue
-		var made: Array = []
-		if way.has_volume():
-			anchor = anchor.duplicate()
-			anchor["part"] = "door"
-			made.append(anchor)
+		var lintel := HouseKitParts._row_at(rows, bay, "lintel")
+		var post := HouseKitParts.point(HouseKitParts._row_at(rows, bay, "jamb-left"), "size").x
+		var beam := HouseKitParts.point(lintel, "size")
+		var over := turn.inverse() * (HouseKitParts.point(lintel, "origin") - foot)
+		var clear := AABB(Vector3(over.x - beam.x * 0.5, 0.0, -1.0), Vector3(beam.x, over.y - beam.y * 0.5, 2.0))
+		if lintel.is_empty() or part == "door" and clear.grow(HouseKitParts.LEAST).encloses(way):
+			continue
+		var areas := _doorway_areas(half, top, way, post, beam.y)
+		anchor = anchor.duplicate()
+		anchor["part"] = "door"
+		var made: Array = [anchor]
 		for tail: String in areas:
 			var area := areas[tail]
 			var source := HouseKitParts._row_at(rows, bay, tail)
@@ -920,24 +933,6 @@ static func _fitted_row(row: Dictionary, anchor: Dictionary, area: Rect2) -> Dic
 	made["origin"] = [at.x, at.y, at.z]
 	made["size"] = [area.size.x, area.size.y, HouseKitParts.point(row, "size").z]
 	return made
-
-
-static func facing_side(turn: Basis) -> String:
-	for side: int in Grid.SIDES.size():
-		if RectIndex.side_normal(side).dot(turn.z) > 0.99:
-			return Grid.SIDES[side]
-	return ""
-
-
-static func storey_blind(catalogue: MapCatalogue, room: String) -> PackedStringArray:
-	var blind := PackedStringArray()
-	if catalogue == null or catalogue.layout == null or not WayRecords.ours(catalogue):
-		return blind
-	for side: int in Grid.SIDES.size():
-		for other: String in catalogue.layout.beside(room, side):
-			if BakedRooms.look_sky(catalogue, other) != BakedRooms.OPEN and not blind.has(Grid.SIDES[side]):
-				blind.append(Grid.SIDES[side])
-	return blind
 
 
 static func storey_openings(catalogue: MapCatalogue, room: String) -> Array[AABB]:
@@ -991,9 +986,9 @@ static func crowns_on(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
 					used[member] = true
 				var delta: Vector3i = roof.cells[i] - anchor_cell
 				var shift := Vector3(float(delta.x) * Grid.SIZE, 0.0, -float(delta.y) * Grid.SIZE)
-				targets.append(storey_target(roof.map_catalogue, crown, rid, shift))
+				targets.append(storey_target(roof.map_catalogue, crown, shift))
 		elif outside.has(anchor_id):
-			targets.append(storey_target(roof.map_catalogue, TypedRead.dict(outside, anchor_id), anchor_id, Vector3.ZERO))
+			targets.append(storey_target(roof.map_catalogue, TypedRead.dict(outside, anchor_id), Vector3.ZERO))
 	for target: Dictionary in targets:
 		target["crown"] = shut_plan(roof.map_catalogue, TypedRead.dict(target, "crown"), house_under(roof, anchor_id))
 	return targets
@@ -1093,10 +1088,6 @@ static func warm_drawn() -> Array[Dictionary]:
 			leaf.material_override = material
 			leaves.add_child(leaf)
 	drawn.append({"piece": leaves})
-	var plain := Node3D.new()
-	var boxes: Array[AABB] = [AABB(Vector3.ZERO, Vector3.ONE)]
-	add_course(plain, "Plain", boxes, MaterialLibrary.standard(Color("211e1a"), 0.9))
-	drawn.append({"piece": plain})
 	var portal := PortalIcon.new()
 	for space_id: String in _outer_spaces():
 		build_portal(portal, space_id)
@@ -1148,7 +1139,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	var holder := Node3D.new()
 	holder.name = "HouseKitCrown"
 	roof.add_child(holder)
-	var draft := HouseDraft.ready_for(roof.draft, anchor_id, targets, true)
+	var draft := HouseDraft.ready_for(roof.draft, anchor_id, HouseDraft.used_by(roof, targets), true)
 	var pour := draft.pour
 	var panes := draft.panes
 	var is_old: bool = false

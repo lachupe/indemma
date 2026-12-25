@@ -80,9 +80,12 @@ def brief(root: Path, ident: str = "", topic: str = "", events: list[dict] | Non
     bake = root / status_board.BAKE_TRACK
     if not matches and bake.exists() and ident in held.all_current(status_board.TICKET.findall(bake.read_text())):
         matches.append("bake track")
-    lines += [row["title"], row["path"], "Tracks — " + (", ".join(matches) or "no direct listing"),
-              " · ".join(f"{key}={row[key]}" for key in
-                         ("priority", "status", "stage", "blocked_on", "owner", "worktree", "branch", "stage_note") if row.get(key))]
+    if not matches and (track := task_index.explicit_track(row) or task_index.owner_track(row)):
+        matches.append(track)
+    tracked = {row["id"]: matches[0]} if matches else None
+    details = [f"priority={row.get('priority', '')}", f"status={task_index.category(row, tracked)}"]
+    details += [f"{key}={row[key]}" for key in ("stage", "blocked_on", "owner", "worktree", "branch", "stage_note") if row.get(key)]
+    lines += [row["title"], row["path"], "Tracks — " + (", ".join(matches) or "no direct listing"), " · ".join(details)]
     if "verification" in row:
         issue = routes.readiness(root, row, text)
         if issue:

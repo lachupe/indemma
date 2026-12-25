@@ -878,10 +878,12 @@ func frame_node(ground: Callable) -> void:
 	fade_with_side(node)
 
 func marker() -> Node3D:
+	var view: MapRoomView = room_view()
+	if view != null and view.get_node_or_null(RoomExits.WAY_OUT + direction()) != null:
+		return null
 	var holder := Node3D.new()
 	holder.name = MARKER_NODE
 	add_child(holder)
-	var view: MapRoomView = room_view()
 	RoomExits.way_marker(view, _catalogue, str((row["faces"][face] as Dictionary).get("far", "")), Vector3.UP * (window_size().y * 0.5), holder)
 	return holder
 
@@ -1289,7 +1291,7 @@ static func ring_material(mesh: Mesh, shade: int, turns: bool = false) -> Materi
 		if candidate != null and candidate.resource_name in Palette.ROCK_MATERIALS:
 			source = candidate
 			break
-	return Palette.with_relief(Palette.shade(source, Palette.WALL_SHADES[clampi(shade, 0, Palette.WALL_SHADES.size() - 1)], 1.0))
+	return WallSurfaces.dressed(Palette.shade(source, Palette.WALL_SHADES[clampi(shade, 0, Palette.WALL_SHADES.size() - 1)], 1.0))
 
 func ring_cover(node: Node3D, cover: Dictionary) -> void:
 	var made_of: Array = ring_cut(cover)

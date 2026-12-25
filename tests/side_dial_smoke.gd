@@ -2,6 +2,32 @@
 extends "res://tests/test_support.gd"
 
 const SideFillFixture = preload("res://tests/side_fill_fixture.gd")
+const POLLS_MOST: int = 10000
+
+class HeldReader:
+	extends KitLoad.Reader
+
+	var done: bool = false
+	var fail: String = ""
+
+	func ask(_resolved: String) -> bool:
+		return true
+
+	func status(resolved: String) -> ResourceLoader.ThreadLoadStatus:
+		if done and not fail.is_empty() and resolved.get_file().get_basename() == fail:
+			return ResourceLoader.THREAD_LOAD_FAILED
+		return ResourceLoader.THREAD_LOAD_LOADED if done else ResourceLoader.THREAD_LOAD_IN_PROGRESS
+
+	func take(resolved: String) -> Resource:
+		return ResourceLoader.load(resolved)
+
+class StaleDraw:
+	extends SideDraw
+
+	var stale: bool = false
+
+	func facts_stale(posed: Dictionary) -> bool:
+		return stale or super.facts_stale(posed)
 
 var failed: bool = false
 
@@ -15,6 +41,10 @@ func drawn_y(dial: Dictionary, t: float, pose: Transform3D, custom: Color, y: fl
 	return pose.origin.y + pose.basis.y.length() * DistanceDial.lowered_at(dial, t, custom, y)
 
 func run() -> void:
+	late_model_facts()
+	await late_tile()
+	NatureMeshes.forget_made()   # the late tile's failed model leaves its stand-in in the shared meshes
+	again_cap()
 	var dial: Dictionary = DistanceDial.numbers()
 	var far: float = DistanceDial.size_far(dial, DistanceDial.LINE)
 	check(far > 0.0 and far <= 1.0, "a LINE piece gets lower, never cut and never taller (size_far %.2f)" % far)
@@ -123,4 +153,208 @@ func check_tile() -> void:
 		if SideDraw.modelled(drawn):
 			var shape: Mesh = draw.mesh_of(drawn)
 			check(shape != null and DialRanks.palette_drawn(shape, null), "a side's model on the dial draws the dial (%s)" % drawn)
+	draw.free()
+
+func late_model_facts() -> void:
+	var held := HeldReader.new()
+	var was: KitLoad.Reader = KitLoad.reader
+	KitLoad.reader = held
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var kind: String = ""
+	var families: Dictionary = (SideDraw.FAMILIES.data as Dictionary).get("families", {}) as Dictionary
+	for piece: String in families:
+		if SideDraw.modelled(piece) and not NatureKit.is_tree(piece):
+			var path: String = NatureKit.path_of(SideDraw.model_of(piece))
+			if not path.is_empty() and not KitLoad.has(path):
+				kind = piece
+				break
+	if kind.is_empty():
+		check(false, "no piece model is unread to learn a fact from a stand-in")
+		KitLoad.mode = KitLoad.Mode.OFFLINE
+		KitLoad.reader = was
+		return
+	var draw := SideDraw.new()
+	draw.learn(PackedStringArray([kind]))
+	var standing: Dictionary = (draw.shared_facts()[kind] as Dictionary).duplicate(true)
+	held.done = true
+	var polls: int = 0
+	while (KitLoad.pending() > 0 or KitLoad.in_flight() > 0) and polls < POLLS_MOST:
+		KitLoad.poll()
+		polls += 1
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	KitLoad.reader = was
+	draw.learn(PackedStringArray([kind]))
+	var late: Dictionary = (draw.shared_facts()[kind] as Dictionary).duplicate(true)
+	var fresh := SideDraw.new()
+	fresh.learn(PackedStringArray([kind]))
+	var early: Dictionary = (fresh.shared_facts()[kind] as Dictionary).duplicate(true)
+	check(standing != early, "a stand-in's facts are not the model's (%s)" % kind)
+	check_eq(late, early, "a piece learnt from a stand-in has the model's facts once the model came (%s)" % kind)
+	draw.free()
+	fresh.free()
+
+func standing_paths(posed: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	for key: String in posed["layers"]:
+		var mesh: Mesh = posed["layers"][key].get("mesh")
+		if ModelMeshes.is_stand_in(mesh):
+			for path: String in KitLoad.paths_of(mesh):
+				if not path in out:
+					out.append(path)
+	return out
+
+func layer_values(layer: Dictionary) -> Dictionary:
+	var mesh: Mesh = layer.get("mesh")
+	var material: Material = layer.get("material")
+	var parts: Dictionary = {}
+	for part: Vector2i in layer["parts"]:
+		var row: Array = layer["parts"][part]
+		parts[part] = row.duplicate()
+	var array := mesh as ArrayMesh
+	return {
+		"own": layer["own"], "dialled": layer["dialled"], "count": layer["count"], "parts": parts,
+		"stand_in": ModelMeshes.is_stand_in(mesh),
+		"shape": [mesh.get_aabb(), mesh.get_surface_count()] if mesh != null else null,
+		"levels": [FarLevels.without(mesh), array != null and FarLevels.carries_lods(array)] if mesh != null else null,
+		"material": [material.get_class(), material.get("albedo_color"), material.get("shader")] if material != null else null,
+	}
+
+func again_cap() -> void:
+	var pieces := SidePieces.new()
+	var path: String = BakeFolder.folder().path_join(BakeFolder.SIDE_PIECES)
+	var map: MapCatalogue = SideFillFixture.map_of_folder()
+	if not FileAccess.file_exists(path) or not pieces.read(path) or not SideFillFixture.chunks_here(map):
+		check(false, "the pose limit needs side_pieces.bin and side_chunks.bin")
+		return
+	var draw := StaleDraw.new()
+	draw.catalogue = map
+	draw.take_pieces(pieces)
+	draw.follow_trees()
+	draw.fill_now()
+	check(draw.fill().ready(), "a side fill for the pose limit finishes")
+	var tile: Vector4i = SideFillFixture.densest(draw)
+	check(draw.fill().posed.has(tile), "the pose limit has a tile to pose again")
+	if not draw.fill().posed.has(tile):
+		draw.free()
+		return
+	draw.upload(tile)
+	check(draw.built.has(tile), "the tile of the pose limit is built")
+	var node: Node3D = draw.built.get(tile)
+	var then: Dictionary = draw.posed_of(tile)
+	var waves: int = draw.fill().waves
+	draw.stale = true
+	draw.fill().again(tile)
+	draw.fill_now()
+	check(draw.fill().ready(), "a tile whose facts stay stale ends its poses")
+	check(draw.fill().waves - waves == SideFill.AGAIN_MOST + 1, "a tile is posed %d times for the same facts (%d)" % [SideFill.AGAIN_MOST + 1, draw.fill().waves - waves])
+	check(draw.built.get(tile) == node and node != null and not node.is_queued_for_deletion(), "a tile at the pose limit keeps the tile already built")
+	check(is_same(draw.posed_of(tile), then), "a tile at the pose limit keeps the pose it was built from")
+	draw.free()
+
+func only_lost(layer: Dictionary, lost: PackedStringArray) -> bool:
+	var paths: PackedStringArray = KitLoad.paths_of(layer.get("mesh"))
+	for path: String in paths:
+		if not path in lost:
+			return false
+	return not paths.is_empty()
+
+func late_tile() -> void:
+	var pieces := SidePieces.new()
+	var path: String = BakeFolder.folder().path_join(BakeFolder.SIDE_PIECES)
+	var map: MapCatalogue = SideFillFixture.map_of_folder()
+	if not FileAccess.file_exists(path) or not pieces.read(path) or not SideFillFixture.chunks_here(map):
+		check(false, "a late side tile needs side_pieces.bin and side_chunks.bin")
+		return
+	var held := HeldReader.new()
+	var was: KitLoad.Reader = KitLoad.reader
+	KitLoad.reader = held
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var draw: SideDraw = SideFillFixture.filled(map, pieces)
+	check(draw != null, "a side fill with stand-ins finishes")
+	if draw == null:
+		KitLoad.mode = KitLoad.Mode.OFFLINE
+		KitLoad.reader = was
+		return
+	var tile: Vector4i = Vector4i(-1, 0, 0, 0)
+	var standing := PackedStringArray()
+	var most: int = -1
+	for here: Vector4i in draw.fill().posed:
+		if here.x != 0 or here.y != 0:
+			continue
+		var paths: PackedStringArray = standing_paths(draw.posed_of(here))
+		var count: int = 0
+		for key: String in draw.posed_of(here)["layers"]:
+			count += int(draw.posed_of(here)["layers"][key]["count"])
+		if paths.size() >= 2 and count > most:
+			most = count
+			tile = here
+			standing = paths
+	check(standing.size() >= 2, "a side tile was first posed with two stand-ins, one of which can fail")
+	if standing.size() < 2:
+		KitLoad.mode = KitLoad.Mode.OFFLINE
+		KitLoad.reader = was
+		draw.free()
+		return
+	held.fail = standing[0].get_file().get_basename()
+	var lost := PackedStringArray([standing[0]])
+	var centre: Vector2 = SideDraw.centre_of(tile)
+	draw.upload(tile)
+	var uploaded: Dictionary = {}
+	if draw.built.has(tile):
+		uploaded[draw.built[tile].get_instance_id()] = true
+	held.done = true
+	var polls: int = 0
+	var quiet: int = 0
+	var after: int = 0
+	var waits_then: int = 0
+	while polls < POLLS_MOST and quiet < 30:
+		await process_frame
+		KitLoad.poll()
+		draw.follow_fill(centre, tile.x)
+		if not draw.built.has(tile):
+			draw.upload(tile)
+		if draw.built.has(tile):
+			uploaded[draw.built[tile].get_instance_id()] = true
+		var busy: bool = KitLoad.pending() > 0 or KitLoad.in_flight() > 0 or draw.fill().filling()
+		if busy:
+			quiet = 0
+		else:
+			quiet += 1
+		if quiet <= 1:
+			after = uploaded.size()
+			waits_then = int(draw.stream_stats()["side_mesh_waits"])
+		polls += 1
+	var waits: int = int(draw.stream_stats()["side_mesh_waits"])
+	print("Side dial: late tile %s uploads %d (%d when the last model came), side_mesh_waits %d (%d), polls %d, failing %s" % [
+		tile, uploaded.size(), after, waits, waits_then, polls, held.fail])
+	check(polls < POLLS_MOST, "the late side tile settles")
+	check(uploaded.size() == after and waits == waits_then, "after the last model no side tile is uploaded again")
+	check(uploaded.size() <= 2, "a late side tile is built twice at most (%d)" % uploaded.size())
+	print("Side dial: facts of %d posed tiles compared in %d us" % [draw.fill().stale_tiles, draw.fill().stale_usec])
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	KitLoad.reader = was
+	var late: Dictionary = draw.posed_of(tile)
+	print("Side dial: late tile settled, posing the same tile with the models in")
+	var fresh: SideDraw = SideFillFixture.filled(map, pieces)
+	print("Side dial: the model-in tile is posed")
+	check(fresh != null, "a side fill with the models in finishes")
+	if fresh != null:
+		var early: Dictionary = fresh.posed_of(tile)
+		check((late["layers"] as Dictionary).keys() == (early["layers"] as Dictionary).keys(), "a late tile has the layers of one posed with the models in")
+		var compared: int = 0
+		for key: String in early["layers"]:
+			if not late["layers"].has(key):
+				continue
+			var then: Dictionary = layer_values(late["layers"][key])
+			var now: Dictionary = layer_values(early["layers"][key])
+			if then["stand_in"] and only_lost(late["layers"][key], lost):
+				continue
+			compared += 1
+			for field: String in now:
+				check(then[field] == now[field], "a late tile's layer %s has the model-in tile's %s" % [key, field])
+		check(compared > 0, "a late tile has layers to compare")
+		check(late["lines"] == early["lines"], "a late tile's lines equal the model-in tile's")
+		check(late["edges"] == early["edges"], "a late tile's edges equal the model-in tile's")
+		print("Side dial: late tile compared %d layers" % compared)
+		fresh.free()
 	draw.free()

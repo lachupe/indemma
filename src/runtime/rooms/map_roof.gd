@@ -93,6 +93,7 @@ var base: float = BASE
 var bearings: Dictionary[String, PackedFloat32Array] = {}
 var bearing: MeshInstance3D
 var wall_head: Dictionary = {}
+var own_measure: Vector3 = Vector3.ONE
 var fits_wall_top: bool = false
 var framed: bool = false
 var map_catalogue: MapCatalogue
@@ -259,8 +260,7 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 		return
 	if not fronted:
 		var edges := Smial.exterior_edges(specs)
-		add_mesh(Smial.hill_mesh(specs, edges, level),
-			Palette.shade(null, look.get("turf", Smial.TURF), 1.0, 0.0, Palette.DETAIL_NONE), "Turf")
+		add_mesh(Smial.hill_mesh(specs, edges, level), Smial.turf_material(look.get("turf", Smial.TURF)), "Turf")
 		if TypedRead.flag(roof_facts, "wall_entrances"):
 			var stack := Smial.hillside_chimney(specs, edges, anchor_id, level)
 			if stack != null:
@@ -398,10 +398,11 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 	if pool.is_empty():
 		return false
 	var start: int = absi(anchor_id.hash()) % pool.size()
+	var use: WindowLight.Use = WindowLight.use_of(map_catalogue, HouseKitCrown.house_under(self, anchor_id))
 	for i: int in range(pool.size()):
 		var name: String = pool[(start + i) % pool.size()]
 		var plan: Dictionary = JsonFile.fixed(name) if HouseKitCrown.is_plan(name) else {}
-		var house: HouseDraft = HouseDraft.ready_for(draft, anchor_id, HouseKitCrown.plan_walls(plan), false) if not plan.is_empty() else null
+		var house: HouseDraft = HouseDraft.ready_for(draft, anchor_id, HouseDraft.used_as(HouseKitCrown.plan_walls(plan), use), false) if not plan.is_empty() else null
 		var parts: Array[Array] = HouseKitCrown.plan_parts(plan, house.pour) if house != null \
 			else SmialModel.parts(name) if named_model.is_empty() else file_parts(name)
 		var low: Vector3
@@ -457,7 +458,7 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 		var turf: Color = turf_colour if turf_colour != Color.TRANSPARENT else Smial.TURF
 		var apron: bool = not keeps_inside and dug_in and not on_land()
 		if apron: add_mesh(Smial.apron_mesh(area, turf_extent, normal, level, anchor_id),
-			Palette.shade(null, turf, 1.0, 0.0, Palette.DETAIL_NONE), "TurfApron")
+			Smial.turf_material(turf), "TurfApron")
 		if apron: add_mesh(Smial.worn_mesh(turf_extent, normal, level, anchor_id), Palette.shade(null, Smial.WORN, 1.0, 0.0,
 			Palette.DETAIL_NONE), "TurfWorn")
 		set_meta("turf_model", name)
@@ -475,7 +476,7 @@ func dress_windows(seat: Transform3D) -> void:
 	var catalogue: MapCatalogue = map_catalogue
 	if named_model.is_empty() or catalogue == null or not rooms.any(func(id: String) -> bool: return RoomWindows.inhabited(catalogue, id)):
 		return
-	window_panes = ModelWindows.dress(self, named_model, seat, anchor_id, RoomWindows.room_text(catalogue, anchor_id))
+	window_panes = ModelWindows.dress(self, named_model, seat, anchor_id, WindowLight.use_of(catalogue, rooms))
 	show_windows()
 
 func show_windows() -> void:
@@ -627,7 +628,8 @@ func seat_on_plan(building: RoomBuild) -> void:
 		var heights := PackedFloat32Array()
 		for side: int in facts.size():
 			var top := RoomBuild.raised_top(facts[side], RectIndex.side_normal(side), relief)
-			heights.append(top if RoomFaces.full_wall(facts[side], true) else 0.0)
+			var post: float = maxf(TypedRead.num(facts[side], "top") - building.own_top_by_bake(room, side), 0.0) if not facts[side].has("storey_top") else 0.0
+			heights.append(top - post if RoomFaces.full_wall(facts[side], true) else 0.0)
 			if top > 0.0:
 				supported.append(top)
 		bearings[room] = heights
@@ -678,6 +680,8 @@ func fit_bearings() -> void:
 				bearing.material_override = Chamber.translucent_copy(finish)
 	else:
 		bearing.mesh = mesh
+	if bearing != null:
+		bearing.scale = own_measure
 
 func wall_top(view: MapRoomView, side: int) -> float:
 	var top: float = RoomSides.side_top(view, side, true)
