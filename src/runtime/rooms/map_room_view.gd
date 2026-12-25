@@ -85,8 +85,6 @@ var floor_laid: bool = false
 var floor_undrawn: bool = false
 var floor_transform: Transform3D = Transform3D.IDENTITY
 var side_facts := SideFacts.new()
-var band_depths: Array[float] = [0.0, 0.0, 0.0, 0.0]
-var band_ends: Array[Vector2] = [Vector2(-INF, INF), Vector2(-INF, INF), Vector2(-INF, INF), Vector2(-INF, INF)]
 var phases: RoomPhases
 var plans: RoomPlans
 var soil_near: Variant = null
