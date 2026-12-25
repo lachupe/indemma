@@ -109,7 +109,7 @@ func _entering_a_miniature_starts_in_front_of_its_doorway() -> void:
 func _entering_miniature_matches_child_miniature_only() -> void:
 	var map := MapCatalogue.new()
 	for id: String in ["outer", "mini_a", "mini_b", "nested", "portal_room"]:
-		map.index_room({"room_id": id, "name": id, "map_position_enu": [0, 0, 0], "fields": {}, "exits": {}})
+		map.index_room({"room_id": id, "server_id": "", "name": id, "map_position_enu": [0, 0, 0], "fields": {}, "exits": {}})
 	var layout := MapLayout.new(map)
 	layout.frames.spaces[&"space:mini"] = {"id": "space:mini", "display": "miniature", "parent": MapLayout.WORLD}
 	layout.doors.front_ways[&"space:mini"] = {"room": "outer", "dir": "south"}
