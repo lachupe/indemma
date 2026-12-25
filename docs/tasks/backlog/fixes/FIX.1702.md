@@ -15,7 +15,7 @@ branch: "fix/1702-elven-stone-ceilings-1225"
 worktree: "mume3d-bf-1702"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1702", "branch": "fix/1702-elven-stone-ceilings-1225", "started": "2026-12-25T18:10:04Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "1bbf34fa7b4e", "verdict": "land", "check": ["ceilings_smoke", "test_readings_materials.py"], "remaining": "bake; 8071 119800 111188 missed, 112049 13378 caught wrongly (in work); lay_roof_record in ceilings_smoke after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1702.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "bc9ee2dd69b9", "verdict": "land", "check": ["test_readings_materials.py", "ceilings_smoke"], "remaining": "the bake; pictures of 8071 111187 111188 119779 119800 and outside 17480; lay_roof_record removed after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1702.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1702 — Seven elven rooms whose words name stone overhead get the plaster ceiling; they should have pale dressed stone
@@ -67,5 +67,17 @@ Found while curing FIX.1688. Seven elven rooms whose own words name stone overhe
 - verdict: land
 - check: ceilings_smoke, test_readings_materials.py
 - remaining: bake; 8071 119800 111188 missed, 112049 13378 caught wrongly (in work); lay_roof_record in ceilings_smoke after the bake
+- source: storage/topics/bugfixing-1224b/review-independent-1702.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-25 · bc9ee2dd69b9 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: bc9ee2dd69b9
+- verdict: land
+- check: test_readings_materials.py, ceilings_smoke
+- remaining: the bake; pictures of 8071 111187 111188 119779 119800 and outside 17480; lay_roof_record removed after the bake
 - source: storage/topics/bugfixing-1224b/review-independent-1702.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
