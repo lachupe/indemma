@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-25
+
+Found 2026-12-24 after nb1233: the edge key ring:town/ROOM#N is not a key of the room, so tools/room_changes.py misses all ring pieces (city walls, gates). FIX.1574 (Tharbad gate tower, z -0.25 to -0.38) was reported UNCHANGED although it had moved. Outcome: a ring piece counts for the rooms it stands beside. A test on a made-up ring.
