@@ -16,7 +16,6 @@ const PANDORA_SEED_LAYER: String = "res://data/overlays/pandora_seed.json"
 const RELIEF_CLIMBS_LAYER: String = "res://data/overlays/relief_climbs.json"
 const RELIEF_SCALE_LAYER: String = "res://data/overlays/relief_scale.json"
 const GAME_OVERLAY: String = "res://data/world_overlay.json"
-const EDITS_DIR: String = "user://overlays"
 const READINGS_CLIMBS_LAYER: String = "res://data/overlays/readings_climbs.json"
 const READINGS_SIDES_LAYER: String = "res://data/overlays/readings_sides.json"
 const PROPS_FILE: String = "props.json.gz"
@@ -240,12 +239,6 @@ const SPACE_WALLS: Array[String] = ["dungeon"]
 const SPACE_STATES: Array[String] = [SpaceIds.REJECTED, SpaceSchema.ACCEPTED]
 const AUTO: String = "auto"
 const AUTO_FIELDS: Array[String] = ["display", "icon", "scale"]
-
-static func model_choices() -> Array:
-	var choices: Array = [["auto", "Auto", ""]]
-	for icon: String in MapLayout.ICONS:
-		choices.append([icon, icon.replace("_", " ").capitalize(), icon])
-	return choices
 
 static func without_auto(entry: Dictionary) -> Dictionary:
 	var result: Dictionary = entry
@@ -1172,17 +1165,10 @@ static func valid_placement(placed: Dictionary, allowed: Array[String]) -> bool:
 			return false
 	return true
 
-static func item_list(item: String) -> String:
-	return item.get_slice(":", 0)
-
 static func item_name(item: String) -> String:
 	var rest: String = item.substr(item.find(":") + 1)
 	var mark: int = rest.rfind("#")
 	return rest.substr(0, mark) if mark >= 0 else rest
-
-static func item_ordinal(item: String) -> int:
-	var mark: int = item.rfind("#")
-	return int(item.substr(mark + 1)) if mark >= 0 else 0
 
 static func valid_item_id(item: String) -> bool:
 	var kind: String = item.get_slice(":", 0)

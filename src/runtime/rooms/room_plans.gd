@@ -2,6 +2,7 @@ class_name RoomPlans
 extends RefCounted
 
 const OWNER: StringName = &"rooms"
+const APART: StringName = &"rooms.apart"
 const FLOOR_INPUTS: StringName = RoomRelief.FLOOR_INPUTS
 
 
@@ -27,6 +28,7 @@ const BATCH_MOST: int = 6
 var _collecting: Dictionary = {}
 var _serial: int = 0
 var _warm: bool = false
+var _apart: Dictionary[int, int] = {}
 var started: int = 0
 var laid: int = 0
 var finished_at_once: int = 0
@@ -34,6 +36,12 @@ var missed_bands: int = 0
 var dropped: int = 0
 var bands_at_once: int = 0
 var waiting_most: int = 0
+var late: Array[FloorPictureJob] = []
+var late_laid: int = 0
+var late_dropped: int = 0
+
+func forget_kit() -> void:
+	kit.clear()
 
 static func build(plans: RoomPlans, view: MapRoomView, urgent: bool, body: Callable, tail: Callable) -> bool:
 	if plans != null:
@@ -72,11 +80,32 @@ static func plan(view: MapRoomView, job: PlanJob) -> bool:
 	if plans != null and plans.deferring and job.deferrable(plans):
 		plans.collect(job)
 		return true
+	if plans != null and job.apart():
+		if not job.answered():
+			plans.send_apart(view, job)
+		return true
 	if plans != null:
 		plans.now(job)
 	else:
 		job.compute(false)
 	return false
+
+func send_apart(view: MapRoomView, job: PlanJob) -> void:
+	job.prepare(kit)
+	var id: int = view.get_instance_id()
+	_apart[id] = int(_apart.get(id, 0)) + 1
+	queue.run(APART, queue.stamp(APART), RoomPlans.work.bind(lane, [[job]], null, false, not unlaned), _left.bind(id, job))
+
+func _left(_result: Variant, id: int, job: PlanJob) -> void:
+	job.lay(null, 0)
+	var left: int = int(_apart.get(id, 0)) - 1
+	if left > 0:
+		_apart[id] = left
+	else:
+		_apart.erase(id)
+
+func waits_for_deck(view: MapRoomView) -> bool:
+	return _apart.has(view.get_instance_id())
 
 func collect(job: PlanJob) -> void:
 	(_collecting["jobs"] as Array[PlanJob]).append(job)
@@ -226,6 +255,49 @@ func finish_ready(until: int = -1) -> int:
 			break
 		if finish(entry["view"], false):
 			done += 1
+	return done + finish_late(until)
+
+func lay_picture(job: FloorPictureJob, view: MapRoomView) -> void:
+	if job.usable():
+		FrameBudget.begin(FloorPictureJob.BUDGET)
+		job.lay(view, 0)
+		FrameBudget.end(FloorPictureJob.BUDGET)
+	else:
+		late_picture(job)
+
+func late_picture(job: FloorPictureJob) -> void:
+	late.append(job)
+	if not job.sent_late:
+		job.sent_late = true
+		queue.run(FloorPictureJob.BUDGET, queue.stamp(FloorPictureJob.BUDGET), FloorPictureJob.work_out.bind(job), _picture_taken)
+
+func _picture_taken(_result: Variant) -> void:
+	pass
+
+func late_ready() -> bool:
+	for job: FloorPictureJob in late:
+		if job.usable() or not job.picture.wanted():
+			return true
+	return false
+
+func finish_late(until: int) -> int:
+	var done: int = 0
+	var index: int = 0
+	while index < late.size() and (until < 0 or Time.get_ticks_usec() < until):
+		var job: FloorPictureJob = late[index]
+		if not job.picture.wanted():
+			late.remove_at(index)
+			late_dropped += 1
+			continue
+		if not job.usable():
+			index += 1
+			continue
+		late.remove_at(index)
+		FrameBudget.begin(FloorPictureJob.BUDGET)
+		job.lay(null, 0)
+		FrameBudget.end(FloorPictureJob.BUDGET)
+		late_laid += 1
+		done += 1
 	return done
 
 func finish(view: MapRoomView, now: bool = true) -> bool:
@@ -250,6 +322,14 @@ func finish(view: MapRoomView, now: bool = true) -> bool:
 	for order: int in range(by_order.size()):
 		for job: PlanJob in by_order[order]:
 			if job is BorderSite and not is_instance_valid(job.holder):
+				continue
+			if job is FloorPictureJob:
+				lay_picture(job as FloorPictureJob, view)
+				continue
+			if job.apart() and job.answered():
+				continue
+			if job.apart() and (sent.has(job) or not job.usable()):
+				send_apart(view, job.reset(kit))
 				continue
 			var owner: StringName = job.budget()
 			if not owner.is_empty():
@@ -302,6 +382,9 @@ func finish_all() -> void:
 			finish(entry["view"])
 		else:
 			waiting.erase(id)
+	queue.drain()
+	queue.poll(1 << 20)
+	finish_ready()
 
 func forget(view: MapRoomView) -> void:
 	_open.erase(view.get_instance_id())
@@ -313,7 +396,7 @@ func now(job: PlanJob) -> void:
 	compute_job(job, false, lane, native, true)
 
 func pending() -> int:
-	return waiting.size()
+	return waiting.size() + _apart.size()
 
 func waits(view: MapRoomView) -> bool:
 	return waiting.has(view.get_instance_id())
@@ -369,4 +452,5 @@ static func warm() -> float:
 	sum += RoomBorders.warm_sites()
 	sum += DressingPlan.warm()
 	sum += TreeWords.warm()
+	sum += DeckJob.warm()
 	return sum

@@ -74,7 +74,7 @@ def kind_of(place, rooms, facts, areas, stated, ringed, members=0, open_city=0):
         return "fence", "default: a hobbit village's fence"
     if ELVEN.search(place) or sum(1 for t in texts if ELVEN.search(t)) >= 2:
         return "low_wall", "default: an elven place's low wall"
-    if FARM.search(place) or sum(1 for t in names if FARM.search(t)) >= 2 and not any(NAMED.search(t) for t in names):
+    if FARM.search(place) or (sum(1 for t in names if FARM.search(t)) >= 2 and not any(NAMED.search(t) for t in names)):
         return "fence", "default: a farm's fence"
     return PALISADE, "default: a village's or camp's palisade"
 
@@ -132,8 +132,8 @@ def towns(table, facts, town_edge):
         names = [str((facts.get(r) or {}).get("name") or "") for r in rows]
         if rings:
             member = [r for r in rows if RING_LETTER in str(rows[r][7])]
-        elif open_city and (len(member) >= MIN_ROOMS and (len(open_city) >= MIN_SKY or NAMED.search(place) or any(NAMED.search(t) for t in names))
-                            or place.startswith("land:") and STATED.get(stated.get(place[5:].split("/")[0], "")) == STONE):
+        elif open_city and ((len(member) >= MIN_ROOMS and (len(open_city) >= MIN_SKY or NAMED.search(place) or any(NAMED.search(t) for t in names)))
+                            or (place.startswith("land:") and STATED.get(stated.get(place[5:].split("/")[0], "")) == STONE)):
             pass
         elif not open_city and not place.startswith("land:") and (NAMED.search(place) or sum(1 for t in names if NAMED.search(t)) >= 2) \
                 and any(sky(r) == "roofed" for r in rows) and sum(1 for r in rows if sky(r) == "open") >= 2:
@@ -257,8 +257,8 @@ def outlined(ring, outside, e, here, there, side, stretch):
     town, tag = ring["town"], "%s:%s" % (here, side)
     way = e.get("kind") in WAY_KINDS
     if town.get(here) in (ring.get("ringed") or ()):
-        return tag in (ring.get("sides") or {}) or way and (ring.get("gates") or {}).get(here, ("",))[0] == side
-    if there and town.get(there) == town.get(here) or tag in (ring.get("stacked") or ()) and not (way and there):
+        return tag in (ring.get("sides") or {}) or (way and (ring.get("gates") or {}).get(here, ("",))[0] == side)
+    if (there and town.get(there) == town.get(here)) or (tag in (ring.get("stacked") or ()) and not (way and there)):
         return False
     return outside[town[here]].beyond(stretch, STEP[side])
 

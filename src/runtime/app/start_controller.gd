@@ -31,7 +31,6 @@ var ports: Contexts
 ## The peers it calls, set by the explorer as it makes them (ExplorerRoot.wire_controllers()).
 var session_controller: SessionController
 var profiles_controller: ProfilesController
-var editor: OverlayEditor
 var loading_panel: LoadingPanel
 var guide: Guide
 
@@ -156,8 +155,6 @@ func open_start(why: String = "") -> void:
 	set_in_game(false)
 	if ports.body.look.looking:
 		ports.body.look.set_looking(false)
-	if editor.enabled:
-		editor.set_enabled(false)
 	ports.ui.end_peek()
 	ports.ui.viewport().gui_release_focus()
 	if link_wanted():
@@ -356,7 +353,7 @@ func set_in_game(on: bool) -> void:
 			session_controller.console.write_notice(ONLINE_LINE)
 
 const REPORT_LINE: String = "To report a bug, click the flag at the top right, say what went wrong and press Enter; it goes to the Indemma project with this room."
-const ONLINE_LINE: String = "You are offline. Game › Play online, or a click on the link mark at the top, connects to MUME through MMapper."
+const ONLINE_LINE: String = "You are offline. A click on the link mark at the top connects to MUME through MMapper."
 
 func sync_map() -> void:
 	if ports != null and ports.ui != null and ports.ui.hud != null:

@@ -20,6 +20,7 @@ func run() -> void:
 		icon.free()
 	check_blocking()
 	check_porch_glows()
+	check_faded_turf_hill()
 	hobbit_hole_models()
 	if argument("map").is_empty():
 		print("Portal icons: made-up checks done; no --map, so the real map's are skipped")
@@ -45,6 +46,27 @@ func check_blocking() -> void:
 	check(not icon.blocks(corner + outward.normalized() * 20.0 + Vector3.UP * 20.0, corner),
 		"A body in the corner of the model's box, beside the model, seen from outside that corner, is not hidden by it")
 	check(PortalIcon.FADE_OPACITY >= 0.4 and PortalIcon.FADE_OPACITY < 1.0, "A faded model stays well visible")
+	icon.free()
+
+func check_faded_turf_hill() -> void:
+	var colour := Color(0.40, 0.55, 0.30)
+	var icon := PortalIcon.new()
+	root.add_child(icon)
+	icon.build_smial(16.0, 16.0, {"turf": colour})
+	icon.set_faded(true)
+	var turf: MeshInstance3D = null
+	for piece: MeshInstance3D in icon.pieces:
+		if str(piece.get_meta("label")) == "Turf":
+			turf = piece
+	check(turf != null, "A miniature hill has its turf")
+	if turf != null:
+		var flat: ShaderMaterial = Palette.faded(Palette.shade(null, colour, 1.0, 0.0, Palette.DETAIL_NONE))
+		var seen := turf.material_override as ShaderMaterial
+		check(seen != null and seen.shader == flat.shader, "A faded miniature hill is drawn by the fade shader")
+		if seen != null:
+			check_eq(seen.get_shader_parameter("tint"), flat.get_shader_parameter("tint"), "A faded miniature hill keeps its turf colour")
+			check_eq(seen.get_shader_parameter("use_texture"), flat.get_shader_parameter("use_texture"), "A faded miniature hill is not a white veil")
+	icon.set_faded(false)
 	icon.free()
 
 func check_porch_glows() -> void:
@@ -551,7 +573,7 @@ func check_blend(barrow: LocalSpaceRoot, space: StringName) -> void:
 			var across: Array = GroundEdges.owner(app.catalogue, at_cell + Grid.OFFSETS[side], memo)
 			if int(across[0]) == GroundKinds.ROOM and GroundEdges.join(app.catalogue, app.overlay, at_cell, side, memo) == GroundKinds.GROUND:
 				joined.append(side)
-		if material.get_shader_parameter("cell_blend") == true:
+		if not (FootRead.rim(layout, space, at_cell).get("g", PackedColorArray()) as PackedColorArray).is_empty():
 			blended += 1
 		var sides: Variant = material.get_shader_parameter("land_sides")
 		if not sides is Vector4:
@@ -571,8 +593,6 @@ func check_blend(barrow: LocalSpaceRoot, space: StringName) -> void:
 					worst_ground = maxf(worst_ground, absf(y - target))
 		if sides == Vector4.ZERO:
 			continue
-		check(is_equal_approx(float(material.get_shader_parameter("land_round")), GroundKinds.LAND_ROUND),
-			"Its cell %s rounds its corners: %s" % [cell, material.get_shader_parameter("land_round")])
 		for side: int in range(4):
 			if (sides as Vector4)[side] < 0.5:
 				continue

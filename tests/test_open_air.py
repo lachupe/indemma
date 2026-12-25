@@ -3,6 +3,7 @@ import tempfile
 import types
 import unittest
 from pathlib import Path
+from typing import ClassVar
 from unittest import mock
 
 import numpy as np
@@ -87,7 +88,7 @@ def bank(gap, height, rock=False):
 
 
 class Ground(unittest.TestCase):
-    ROWS = {"a": row(0, 0)}
+    ROWS: ClassVar = {"a": row(0, 0)}
 
     def shut(self, ground_at, up=UP):
         return open_air.shut(open_air.grounds(self.ROWS, ground_at).get(("a", "east"), []), 8.0, up)
@@ -217,7 +218,7 @@ class LaidWalls(unittest.TestCase):
 
 
 class PlannedHouses(unittest.TestCase):
-    ROWS = {"1": row(0, 0), "2": row(1, 0, "open")}
+    ROWS: ClassVar = {"1": row(0, 0), "2": row(1, 0, "open")}
 
     def design(self, tall, side="west", **more):
         wall = open_air.Stand(open_air.WALL, 2.0, -100.0, 100.0, 0.0, tall)

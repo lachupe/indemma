@@ -35,6 +35,7 @@ func run() -> void:
 	for row: Dictionary in towns:
 		town_rules(map, row)
 		await late_arrival(map, row)
+		quit_unfinished(map, row)
 	end_test(1 if failed else 0)
 
 func every_plot_stands(map: MapCatalogue) -> void:
@@ -160,6 +161,16 @@ func late_arrival(map: MapCatalogue, row: Dictionary) -> void:
 	check(parts > 0, "%s stands in the room that waited" % name)
 	check(draws.all(func(draw: Callable) -> bool: return not draw.call(stayed)) and holder.get_child_count() == parts, "%s is drawn once however often it arrives" % name)
 	stayed.free()
+
+func quit_unfinished(map: MapCatalogue, row: Dictionary) -> void:
+	var asked := row.duplicate()
+	asked["id"] = TypedRead.text(row, "id") + " at quit"
+	var plan := SmallTown.plan_of(map, asked)
+	plan.start()
+	var task := plan.task
+	Workers.end_all()
+	check(Workers.was_waited(task), "a plan unfinished at the quit is collected by it")
+	plan.finish()
 
 func waiting_room(draws: Array[Callable]) -> MapRoomView:
 	var room := MapRoomView.new()

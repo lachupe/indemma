@@ -222,6 +222,8 @@ func stair_model_checks() -> void:
 		var box: AABB = node.transform * node.mesh.get_aabb()
 		check(absf(box.size.y - h) < 0.05 and absf(box.position.y - (0.0 if up else -h)) < 0.05,
 			"The spiral stands the way's reach, %s from the floor: %s" % [direction, str(box)])
+		check(node.transform.basis.determinant() > 0.0, "The spiral %s is not drawn through a mirroring transform" % direction)
+		check(faces_agree_with_normals(node), "and its faces wind with its normals, %s" % direction)
 		check(box.size.x > 2.6 and box.size.x < 3.4 and box.size.z > 2.6 and box.size.z < 3.4,
 			"and about the built steps' width across: %s" % str(box.size))
 		check(towards(node, box, up, 0.75).normalized().dot(Vector2(0.0, -1.0)) > 0.9,
@@ -235,6 +237,70 @@ func stair_model_checks() -> void:
 			check(high.y > 0.3 if up else high.y < -0.3, "and %s to the back: its high end at %s" % ["rises" if up else "falls", str(high)])
 			flight.free()
 		node.free()
+
+func spiral_turn_checks() -> void:
+	var source: Mesh = NatureMeshes.mesh(NatureKit.way_pieces("winding", "stone")[0])
+	for mirror: bool in [false, true]:
+		var node := MeshInstance3D.new()
+		node.mesh = RoomWaysBuilder.spiral_mesh(source, 0.7, mirror)
+		check(faces_agree_with_normals(node), "A spiral turning %s has its faces wound with its normals" % ["left" if mirror else "right"])
+		node.free()
+
+func flight_mirror_checks() -> void:
+	var pieces: Array[String] = []
+	for pair: Array in [["stairs", "stone"], ["stairs", "wood"], ["slope", "rock"]]:
+		pieces.append_array(NatureKit.way_pieces(str(pair[0]), str(pair[1])))
+	check(pieces.size() >= 8, "Flights and slopes have models: %s" % str(pieces))
+	var h: float = Grid.LEVEL_HEIGHT
+	for piece: String in pieces:
+		var way: Dictionary = NatureKit.entry_of(piece).get("way", {})
+		var size: Vector2 = WayShape.size(str(way.get("kind", "")))
+		var source: Mesh = NatureMeshes.mesh(piece)
+		for up: bool in [true, false]:
+			var node: MeshInstance3D = RoomWaysBuilder.way_model(piece, up, h, size)
+			var label: String = "%s %s" % [piece, "up" if up else "down"]
+			check(node.transform.basis.determinant() > 0.0, "%s is not drawn through a mirroring transform" % label)
+			check(faces_agree_with_normals(node), "%s has its faces wound with its normals" % label)
+			var placed: Transform3D = Transform3D(laid_out(way, piece, up, h, size), node.position)
+			var apart: float = 0.0
+			check(node.mesh.get_surface_count() == source.get_surface_count(), "%s keeps the model's surfaces" % label)
+			for surface: int in range(mini(node.mesh.get_surface_count(), source.get_surface_count())):
+				var drawn: PackedVector3Array = node.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+				var whole: PackedVector3Array = source.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+				check(drawn.size() == whole.size(), "%s keeps the model's vertices" % label)
+				for i: int in range(mini(drawn.size(), whole.size())):
+					apart = maxf(apart, (node.transform * drawn[i]).distance_to(placed * whole[i]))
+			check(apart < 0.0001, "%s stands where the mirroring scale put it: %.5f apart" % [label, apart])
+			node.free()
+
+func laid_out(way: Dictionary, piece: String, up: bool, h: float, size: Vector2) -> Basis:
+	var along_x: bool = str(way.get("run_axis", "z")) == "x"
+	var toward: float = float(way.get("rise_toward", 1.0))
+	var turn: float = (-90.0 if toward > 0.0 else 90.0) if along_x else (0.0 if toward > 0.0 else 180.0)
+	var stretch := Vector3((size.x - 0.2) / float(way.get("across", 1.0)), h / NatureKit.height_of(piece),
+		size.y / float(way.get("run", 1.0)) * (1.0 if up else -1.0))
+	return Basis.from_scale(stretch) * Basis(Vector3.UP, deg_to_rad(turn))
+
+func faces_agree_with_normals(node: MeshInstance3D) -> bool:
+	var lit: int = 0
+	var total: int = 0
+	for surface: int in range(node.mesh.get_surface_count()):
+		var arrays: Array = node.mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for i: int in range(0, index.size() - 2, 3):
+			var a: Vector3 = node.transform * vertices[index[i]]
+			var b: Vector3 = node.transform * vertices[index[i + 1]]
+			var c: Vector3 = node.transform * vertices[index[i + 2]]
+			var face: Vector3 = (b - a).cross(c - a)
+			if face.length_squared() < 0.000001:
+				continue
+			var normal: Vector3 = node.transform.basis * (normals[index[i]] + normals[index[i + 1]] + normals[index[i + 2]])
+			total += 1
+			if face.dot(normal) < 0.0:
+				lit += 1
+	return total > 0 and float(lit) / float(total) > 0.99
 
 func way_pick_parity() -> void:
 	var fixture: Dictionary = TypedRead.dict_of(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/way_pick.json")))
@@ -290,6 +356,8 @@ func stepped_checks() -> void:
 			if direction == "down" and kind != "winding":
 				check(mesher.edges > 0, "The opening of a %s down of %s has an edge round it" % [kind, material])
 	stair_model_checks()
+	spiral_turn_checks()
+	flight_mirror_checks()
 	var catalogue := MapCatalogue.new()
 	var plain: Array[String] = ["Plain rock and a floor."]
 	var carved: Array[String] = ["Steps are carved into the rock here, leading up."]

@@ -10,6 +10,7 @@ func run() -> void:
 	_named_house_fits_inside_its_box()
 	_named_house_model_stands_inside_its_drawn_room()
 	_a_hill_house_wears_turf_only_where_no_land_lies_under_it()
+	_every_hill_lid_and_apron_wears_the_turf_picture()
 	_a_house_round_the_figure_opens_only_towards_the_eye()
 	end_test(0)
 
@@ -182,3 +183,54 @@ func _a_house_round_the_figure_opens_only_towards_the_eye() -> void:
 			check((drawn.shader == Palette.BOTH_SHADER) == kept and (drawn.shader == Palette.FADE_SHADER) != kept,
 				"a model that keeps its inside opens, one put away inside fades from outside as before: %s" % drawn.shader.resource_path)
 		house.free()
+
+func _wears_turf_picture(material: Material) -> bool:
+	var shaded := material as ShaderMaterial
+	return shaded != null and shaded.shader == HouseScans.RELIEF_SHADER
+
+func _every_hill_lid_and_apron_wears_the_turf_picture() -> void:
+	var spec: Dictionary = {"rect": Rect2(-6.0, -6.0, 12.0, 12.0), "sides": ["bank", "bank", "bank", "front"], "banks": [2.0, 2.0, 2.0, 0.0]}
+	var standing: Array[Array] = Smial.build([spec], Vector3(0.0, 0.0, 6.0), Vector3.BACK, {}, "7")
+	var lids: int = 0
+	for part: Array in standing:
+		if str(part[2]) == "Turf":
+			lids += 1
+			check(_wears_turf_picture(part[1]), "a hill built by Smial.build wears the turf picture")
+	check_eq(lids, 1, "Smial.build draws one turf lid")
+	var land := FrameLandFile.new()
+	land.header = {"frames": {}}
+	land.loaded = true
+	var catalogue := MapCatalogue.new()
+	var layout := MapLayout.new(catalogue)
+	catalogue.layout = layout
+	catalogue.set_meta(FrameLandFile.HELD, land)
+	layout.take_grounds({"7": {}})
+	var roof := MapRoof.new()
+	roof.map_catalogue = catalogue
+	roof.anchor_id = "7"
+	roof.rooms = ["7"]
+	roof.dug_in = true
+	var drawn: Array[Dictionary] = [spec]
+	check(roof.build_turf_model(drawn, Vector3.BACK, 0.0), "the hill stands as a model")
+	var seen: Dictionary[String, bool] = {}
+	for piece: MeshInstance3D in roof.pieces:
+		var label: String = roof.label_of(piece)
+		if label == "TurfApron":
+			seen[label] = true
+			check(_wears_turf_picture(piece.material_override), "the apron wears the turf picture")
+	check(seen.has("TurfApron"), "the hill lays an apron")
+	roof.free()
+	var plain := MapRoof.new()
+	plain.map_catalogue = catalogue
+	plain.anchor_id = "7"
+	plain.rooms = ["7"]
+	var covered: Array[Vector3i] = [Vector3i.ZERO]
+	var present: Dictionary[Vector3i, bool] = {Vector3i.ZERO: true}
+	var eaves: Dictionary[Vector3i, Array] = {}
+	plain.build_turf(covered, present, eaves, Vector3i.ZERO, {}, catalogue)
+	var lid: MeshInstance3D = null
+	for piece: MeshInstance3D in plain.pieces:
+		if plain.label_of(piece) == "Turf":
+			lid = piece
+	check(lid != null and _wears_turf_picture(lid.material_override), "a hill without a front wears the turf picture")
+	plain.free()
