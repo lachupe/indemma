@@ -12,6 +12,7 @@ import numpy as np
 
 from tools.house_lab import lorien_city as city
 from tools.house_lab import lorien_parts as parts
+from tools.house_lab import part_mesh
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -246,6 +247,16 @@ class TheWall(unittest.TestCase):
 
 
 class TheFiles(unittest.TestCase):
+    def test_no_daylight_falls_through_a_leaf_of_the_gate(self):
+        leaf = part_mesh.read(os.path.join(ROOT, "assets", city.FOLDER + "gate-leaf.glb"))
+        corners = np.concatenate([each["vertices"][each["triangles"]] for each in leaf])
+        core = corners[np.all(np.abs(corners[:, :, 2]) < 1e-4, axis=1)]
+        turns = np.cross(core[:, 1] - core[:, 0], core[:, 2] - core[:, 0])[:, 2] / 2.0
+        for face in (-1.0, 1.0):
+            self.assertGreaterEqual(float(np.sum(np.maximum(turns * face, 0.0))), parts.LEAF_WIDE * parts.LEAF_HIGH - 1e-3, face)
+        self.assertLessEqual(float(core[:, :, 1].min()), 0.0)
+        self.assertGreaterEqual(float(core[:, :, 0].max()), parts.LEAF_WIDE + 0.004)
+
     def test_every_model_is_there(self):
         said = scene()
         files = {group["file"] for group in said["lawn"] + said["forest"]["groups"]} | {city.FOLDER + form % row["kind"] for row in said["wall"] for form in ("rampart-%s", "rampart-%s-far", "rampart-blades-%s")} | {city.FOLDER + form for form in ("gate-frame", "gate-landing", "gate-far", "gate-leaf", "flet-lamp", "flet-crystal")}

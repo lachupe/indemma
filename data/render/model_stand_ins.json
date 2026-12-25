@@ -133,7 +133,7 @@
     "res://assets/house_parts/lorien/gate-far.glb": ["block",[-18.06,-3.6,-9.2],[22.02,8.6,36.2643],"3dc173840dad12ad"],
     "res://assets/house_parts/lorien/gate-frame.glb": ["block",[-2.1739,-0.1,-7.35],[4.3477,3.5,15.25],"1cd2e218dd642501"],
     "res://assets/house_parts/lorien/gate-landing.glb": ["block",[-18.068,-3.6,-9.2],[22.036,8.5711,36.3861],"96bced19e5ed7e49"],
-    "res://assets/house_parts/lorien/gate-leaf.glb": ["block",[0.0,0.0,-0.0832],[2.058,3.32,0.1663],"6af96fadb42e1056"],
+    "res://assets/house_parts/lorien/gate-leaf.glb": ["block",[0.0,-0.008,-0.0832],[2.058,3.328,0.1663],"d88ff96af0ae4d7e"],
     "res://assets/house_parts/lorien/hall-celeborn.glb": ["block",[-7.75,-0.05,-6.95],[15.5,9.45,13.9],"fcb19ee93356a66d"],
     "res://assets/house_parts/lorien/hall-forge.glb": ["block",[-5.15,-0.05,-5.15],[10.3,6.65,10.3],"a3842b0cdc8a352b"],
     "res://assets/house_parts/lorien/hall-pavilion.glb": ["block",[-6.75,-0.05,-6.75],[13.5,8.15,13.5],"f59ab6f7e10f2969"],

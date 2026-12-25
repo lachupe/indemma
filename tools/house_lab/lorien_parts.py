@@ -776,7 +776,7 @@ LEAF_WIDE, LEAF_HIGH, LEAF_THICK, LEAF_AT = 2.03, 3.32, 0.12, FRONT_OUT - 0.42
 
 
 def leaf(name):
-    """One leaf of the Great Gates, its hinge on X 0 and its meeting edge on X LEAF_WIDE, its foot on Y 0: pale boards in a frame, and on both faces half a silver tree whose stem is the meeting edge, under half a star."""
+    """One leaf of the Great Gates, its hinge on X 0 and its meeting edge on X LEAF_WIDE, its foot on Y 0: pale boards in a frame, closed by a plain board in the middle of its thickness that also meets the other leaf's, and on both faces half a silver tree whose stem is the meeting edge, under half a star."""
     made = Fine(name)
     rng = made.rng
     wide, high, half = LEAF_WIDE, LEAF_HIGH, LEAF_THICK / 2
@@ -809,6 +809,10 @@ def leaf(name):
             middle = np.array((wide - 0.002, 2.76))
             flat([p for p in (middle, middle + way * long * 0.35 + side * 0.03, middle + way * long, middle + way * long * 0.35 - side * 0.03)])
         made.stick((wide - 0.3, 1.4, z), (wide - 0.3, 1.15, z), 0.014, 0.014, silver(rng), OUTER, 0.4)
+    core = pale(rng, 0.6, 0.01)
+    for face in (-1.0, 1.0):
+        out = np.array((0.0, 0.0, face))
+        made.turned([made.vertex((x, y, 0.0), out, core, TURNED, 3.0) for x, y in ((0.0, -0.008), (wide + 0.005, -0.008), (wide + 0.005, high), (0.0, high))], out)
     return made
 
 
