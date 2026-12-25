@@ -949,6 +949,10 @@ def ledges_step(ctx):
     ctx.ex_c, ctx.ledge_mask, ctx.ledge_t, ctx.ledge_w, ctx.ledges, ctx.ny_c = ex_c, ledge_mask, ledge_t, ledge_w, ledges, ny_c
 
 
+def side_strip_height(height, beside_deck):
+    return min(height, blade_census.BLADE_DROP) if beside_deck else height
+
+
 def side_strips_step(ctx):
     """The side facts on the land beyond a side: the strips that climb or fall by the fact's height; no band, top or shelf at a core."""
     C, H, W, band_w, core_all, ex_c, fine_today = ctx.C, ctx.H, ctx.W, ctx.band_w, ctx.core_all, ctx.ex_c, ctx.fine_today
@@ -999,9 +1003,9 @@ def side_strips_step(ctx):
             depth = pf.SIDE_DEPTH_HIGH if (hgt >= pf.SIDE_HIGH and f_["way"] == "up") else float(np.clip(6.0 + hgt, *pf.SIDE_DEPTH))
             beside_deck = (f_["way"] == "up"
                            and bool((decks & (along >= 0.0) & (along <= 1.0) & (out > 0.0) & (out <= 2.0 * pf.UNIT)).any()))
+            hgt = side_strip_height(hgt, beside_deck)
             if beside_deck:
                 k_i = C.plate_index.get(i, -1)
-                hgt_own = min(hgt, blade_census.BLADE_DROP)
                 o = out + 2.0 * pf.UNIT
                 own_margin = (along >= 0.0) & (along <= 1.0) & (out >= -2.0 * pf.UNIT) & (out <= 0.0) & ~vacated & ~side_wet
                 release = own_margin & (owner == k_i) & ~core_all
@@ -1017,7 +1021,7 @@ def side_strips_step(ctx):
                 rocky = rock is not None and ctx.klass.get(i) == "natural"
                 back = np.zeros_like(o)
                 reach = 0.0
-                t_ = np.maximum(land_before, base_f + hgt_own * ramp)
+                t_ = np.maximum(land_before, base_f + hgt * ramp)
             else:
                 wob = face_line.none(ex_c) if ctx.klass.get(i) in ("built", "bridge") else face_line.line_by(lines, ex_c, ny_c, L)
                 o = out + pf.SIDE_FOOT_IN - wob

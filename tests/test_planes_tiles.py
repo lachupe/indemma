@@ -89,7 +89,7 @@ class Watched(dict):
 
 
 class TileReport(unittest.TestCase):
-    def run_stage(self, root, tick, jobs, keep=None, fixed=None, rooms=None):
+    def run_stage(self, root, tick, jobs, keep=None, fixed=None, rooms=None, size=1):
         root.mkdir()
         map_path = root / "map"
         rooms = rooms or [{"id": "1", "x": 1, "y": 1, "terrain": "FIELD", "f": 12.0, "name": "Field"},
@@ -138,7 +138,7 @@ class TileReport(unittest.TestCase):
               mock.patch.object(side_banks, "run", return_value=0),
               mock.patch.object(people_pieces, "stored_ids", return_value={}),
               mock.patch.object(stair_pieces, "stored_ids", return_value={})):
-            planes_faces_stage.run_in(str(root), inputs_path, str(map_path), (1, 2, 1, 1), 1, logs.append,
+            planes_faces_stage.run_in(str(root), inputs_path, str(map_path), (1, 2, 1, 1), size, logs.append,
                                        None, str(scratch), statements=str(statements), keep=keep)
         return (root / "planes_faces.json").read_bytes(), logs
 
@@ -227,7 +227,7 @@ class TileReport(unittest.TestCase):
         deck = {"9": {"floor": 30.0, "kind": "aloft", "rect": [0.5, 1.5, 1.0, 1.0]}}
         cliff = {"height": 10.0, "way": "up", "angle": 84.0, "source": "rises", "quote": "a high cliff rises"}
         cases = (("stated", deck, cliff), ("plain", deck, None), ("free", None, cliff), ("walked", deck, dict(cliff, walked=True)))
-        before, after = {}, {}
+        before, after, reports = {}, {}, {}
         for name, fixed, fact in cases:
             def walled(pc, C, key, inputs, descs, today, fact=fact):
                 if fact is not None:
@@ -241,19 +241,61 @@ class TileReport(unittest.TestCase):
 
             with (tempfile.TemporaryDirectory() as root, mock.patch.object(planes_region, "run", walled),
                   mock.patch.object(planes_faces_stage, "run_in", opened)):
-                report = json.loads(self.run_stage(Path(root) / "one", 1.0, 1, fixed=fixed, rooms=rooms)[0])
+                reports[name] = json.loads(self.run_stage(Path(root) / "one", 1.0, 1, fixed=fixed, rooms=rooms, size=4)[0])
                 after[name] = np.array(load_fine(str(Path(root) / "one")))
-            self.assertEqual(report["failed"], [], report["tiles"])
+            self.assertEqual(reports[name]["failed"], [], reports[name]["tiles"])
+            self.assertEqual(len(reports[name]["tiles"]), 1)
         for name in ("stated", "plain", "walked"):
             np.testing.assert_array_equal(after[name][deck_cell], before[name][deck_cell])
         stated_rise = float(after["stated"][own_edge].max() - np.median(after["stated"][own_core]))
         plain_rise = float(after["plain"][own_edge].max() - np.median(after["plain"][own_core]))
-        self.assertGreater(stated_rise, 1.5)
+        self.assertGreater(stated_rise, 2.5)
         self.assertLess(stated_rise, blade_census.BLADE_DROP)
+        self.assertEqual(reports["stated"]["side_facts"]["unmet"], 0)
+        self.assertEqual(reports["stated"]["side_facts"]["met"], 1)
         self.assertEqual(shape_checks.blade_points(after["stated"], box, cells={(1, 1), (1, 2)}), [])
         self.assertLess(plain_rise, 0.2)
         np.testing.assert_array_equal(after["walked"][own_edge], after["plain"][own_edge])
         self.assertGreater(float(after["free"][deck_cell].max() - before["free"][deck_cell].max()), blade_census.BLADE_DROP + 1.0)
+
+    def test_a_wide_side_partly_along_a_deck_gets_the_capped_form_as_a_whole(self):
+        from bake import shape_checks
+        from bake.planes import blade_census
+        solve, stage = planes_region.run, planes_faces_stage.run_in
+        box = {"west": -6, "east": 8, "south": -6, "north": 8}
+        deck_cell = (slice((8 - 2) * 8, (8 - 2) * 8 + 8), slice(7 * 8, 7 * 8 + 8))
+        free_beyond = (slice((8 - 2) * 8, (8 - 2) * 8 + 8), slice(8 * 8, 8 * 8 + 8))
+        own_edge = (slice((8 - 1) * 8, (8 - 1) * 8 + 2), slice(7 * 8 + 2, 8 * 8 + 6))
+        own_core = (slice((8 - 1) * 8 + 2, (8 - 1) * 8 + 6), slice(7 * 8 + 2, 8 * 8 + 6))
+        rooms = [{"id": "1", "x": 1, "y": 1, "terrain": "FOREST", "f": 12.0, "name": "Woods"},
+                 {"id": "3", "x": 3, "y": 0, "terrain": "WATER", "f": 5.0, "name": "Pond"}]
+        deck = {"9": {"floor": 30.0, "kind": "aloft", "rect": [0.5, 1.5, 1.0, 1.0]}}
+        cliff = {"height": 10.0, "way": "up", "angle": 84.0, "source": "rises", "quote": "a high cliff rises"}
+        before, after = {}, {}
+
+        def walled(pc, C, key, inputs, descs, today):
+            pc.side_facts["1"] = {"n": dict(cliff)}
+            C.rooms["1"]["rect"] = (0.5, 0.5, 2.0, 1.0)
+            C.rooms["1"]["cx"] = 1.5
+            inputs["info"]["1"]["core"] = [7 * 8 + 2, 8 * 8 + 6, (8 - 1) * 8 + 2, (8 - 1) * 8 + 6]
+            return solve(pc, C, key, inputs, descs, today)
+
+        def opened(world, *given, **named):
+            before["wide"] = np.array(load_fine(world))
+            return stage(world, *given, **named)
+
+        with (tempfile.TemporaryDirectory() as root, mock.patch.object(planes_region, "run", walled),
+              mock.patch.object(planes_faces_stage, "run_in", opened)):
+            report = json.loads(self.run_stage(Path(root) / "one", 1.0, 1, fixed=deck, rooms=rooms, size=4)[0])
+            after["wide"] = np.array(load_fine(str(Path(root) / "one")))
+        self.assertEqual(report["failed"], [], report["tiles"])
+        np.testing.assert_array_equal(after["wide"][deck_cell], before["wide"][deck_cell])
+        rise = float(after["wide"][own_edge].max() - np.median(after["wide"][own_core]))
+        self.assertGreater(rise, 2.5)
+        self.assertLess(rise, blade_census.BLADE_DROP)
+        self.assertEqual(report["side_facts"]["unmet"], 0)
+        self.assertEqual(shape_checks.blade_points(after["wide"], box, cells={(1, 1), (2, 1), (1, 2), (2, 2)}), [])
+        self.assertLess(float(after["wide"][free_beyond].max() - np.median(after["wide"][own_core])), blade_census.BLADE_DROP)
 
     def outcomes(self, root, jobs):
         kept = root / "outcomes"
