@@ -12,7 +12,7 @@ from PIL import Image
 
 NAME = "land_place.bin"
 MAGIC = b"LPLC"
-VERSION = 2
+VERSION = 3
 TILE_UNITS = 256
 SIDE = 264
 APRON = 4
@@ -50,6 +50,7 @@ CELL = 16
 HEAD = struct.Struct("<4sIIHHBBBBIIIII24x")
 TILE = struct.Struct("<iiIIIIIHH12s12sII")
 PATCH = struct.Struct("<BBH4HIII")
+ROOMS_HEAD = struct.Struct("<II")
 
 
 class Patch(NamedTuple):
@@ -92,6 +93,17 @@ def webp_of(rgb, codec):
 def webp_read(data):
     with Image.open(io.BytesIO(data)) as image:
         return np.asarray(image.convert("RGB"))
+
+
+def webp_exact(rgba):
+    out = io.BytesIO()
+    Image.fromarray(np.ascontiguousarray(rgba, np.uint8), "RGBA").save(out, "WEBP", lossless=True, exact=True, quality=100, method=4)
+    return out.getvalue()
+
+
+def webp_read_exact(data):
+    with Image.open(io.BytesIO(data)) as image:
+        return np.asarray(image.convert("RGBA"))
 
 
 def near_picture(layers):
@@ -157,10 +169,10 @@ def tile_of(x, s, grounds, spots, layers, patches=(), codec=TONE_CODEC, whole=No
     if codec:
         whole = near_crop(layers, (0, 0), (WHOLE, WHOLE)) if whole is None else np.ascontiguousarray(whole, np.uint8)
         near, far, cliff, held = decoded(codec, layers, whole)
-        raw = held[list(FRAME_AT)].tobytes()
+        frame = webp_exact(held[list(FRAME_AT)].reshape(-1, SIDE, 4))
     else:
-        raw = held.tobytes()
-    return checked(codec, Tile(int(x), int(s), tuple(int(n) for n in grounds), tuple(int(n) for n in spots), zlib.crc32(held.tobytes()), frame_of(raw), near, far, cliff,
+        frame = frame_of(held.tobytes())
+    return checked(codec, Tile(int(x), int(s), tuple(int(n) for n in grounds), tuple(int(n) for n in spots), zlib.crc32(held.tobytes()), frame, near, far, cliff,
                                tuple(patches)))
 
 
@@ -170,6 +182,26 @@ def patch_of(kind, subject, rect, rank, *planes):
     parts = [*planes, rank] if kind == PAIR else [rank, *planes]
     raw = b"".join(np.ascontiguousarray(part, np.uint8).tobytes() for part in parts)
     return Patch(kind, subject, tuple(int(n) for n in rect), frame_of(raw), len(raw))
+
+
+def rooms_patch_of(owner, near_bare, far_bare, near, far, codec=TONE_CODEC):
+    if not owner.any():
+        raise ValueError("land place: the patch without rooms changes nothing")
+    said = (owner > 0)[..., None]
+    told = frame_of(np.ascontiguousarray(owner, np.uint8).tobytes())
+    whole = webp_of(np.where(said.repeat(2, 0).repeat(2, 1), near_bare, near), codec or 1)
+    coarse = webp_of(np.where(said, far_bare, far), codec or 1)
+    return Patch(ROOMS, 0, (0, 0, POINTS, POINTS), ROOMS_HEAD.pack(len(told), len(whole)) + told + whole + coarse, ROOMS_RAW)
+
+
+def rooms_planes(patch):
+    told, whole = ROOMS_HEAD.unpack_from(patch.frame)
+    at = ROOMS_HEAD.size
+    owner = np.frombuffer(zstd.decompress(patch.frame[at:at + told]), np.uint8).reshape(SIDE, SIDE)
+    near, far = webp_read(patch.frame[at + told:at + told + whole]), webp_read(patch.frame[at + told + whole:])
+    if near.shape != (WHOLE, WHOLE, 3) or far.shape != (SIDE, SIDE, 3):
+        raise ValueError("land place: the patch without rooms holds pictures of the shapes %s and %s" % (near.shape, far.shape))
+    return [owner, near, far]
 
 
 def patch_raw(patch):
@@ -269,8 +301,8 @@ def read_file(data):
 
 
 def pictures(codec, tile):
-    raw = zstd.decompress(tile.frame)
     held = list(range(LAYERS)) if codec == 0 else list(FRAME_AT)
+    raw = zstd.decompress(tile.frame) if codec == 0 else webp_read_exact(tile.frame).tobytes()
     if len(raw) != len(held) * LAYER_RAW:
         raise ValueError("land place: the pictures of the tile %d %d are %d bytes, not %d" % (tile.x, tile.s, len(raw), len(held) * LAYER_RAW))
     out = np.zeros((LAYERS, SIDE, SIDE, 4), np.uint8)
@@ -283,14 +315,15 @@ def pictures(codec, tile):
 
 
 def planes_of(patch):
+    if patch.kind == ROOMS:
+        return rooms_planes(patch)
     x0, y0, wide, high = patch.rect
     raw = np.frombuffer(zstd.decompress(patch.frame), np.uint8)
     if raw.size != patch.raw:
         raise ValueError("land place: the patch of %s is %d bytes, not %d" % (patch.subject, raw.size, patch.raw))
     fine, coarse, tone = (2 * high, 2 * wide, 4), (high, wide, 4), (4 * high, 4 * wide, 4)
     shapes = {PAIR: [coarse, coarse, (high, wide)],
-              MINIATURE: [(high, wide), *[fine] * (SHARE_LAYERS + 2), tone, fine, (high, wide, 4, 4), coarse, coarse],
-              ROOMS: [(SIDE, SIDE), (WHOLE, WHOLE, 3), (SIDE, SIDE, 3)]}[patch.kind]
+              MINIATURE: [(high, wide), *[fine] * (SHARE_LAYERS + 2), tone, fine, (high, wide, 4, 4), coarse, coarse]}[patch.kind]
     out, at = [], 0
     for each in shapes:
         size = int(np.prod(each))

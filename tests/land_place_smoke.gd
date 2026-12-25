@@ -101,7 +101,8 @@ func check_states(folder: String) -> void:
 	check(kept and place.settled(), "a stale tile is never drawn from the far levels in between and settles again")
 	check_eq(place.key(), key, "the same tiles held make the same key")
 	var before: int = place.tiles.pushed_total
-	place.tiles.renew(Vector2i(0, 0), LandPlaceTile.WAYS, 1)
+	place.tiles.span = func(_tile: Vector2i, _shown: LandPlace.Ask, _ask: LandPlace.Ask) -> Vector2i: return Vector2i(LandPlaceTile.WAYS, 1)
+	place.tiles.renew(Vector2i(0, 0))
 	for n: int in range(800):
 		place.step()
 		if place.settled():

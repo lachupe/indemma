@@ -45,7 +45,7 @@ var _named: Dictionary[Vector2i, Vector2i] = {}
 var _settled: Dictionary[Vector2i, bool] = {}
 var _shown: Dictionary[Vector2i, Array] = {}
 var _dropped: Dictionary[Vector2i, Array] = {}
-var _renewed: Dictionary[Vector2i, Vector2i] = {}
+var _renewed: Dictionary[Vector2i, bool] = {}
 var _taken: Dictionary[Vector2i, Variant] = {}
 var _upload: Upload = null
 var layers_a_frame: int = 0
@@ -54,6 +54,7 @@ var pushed_total: int = 0
 var pushed_usec: int = 0
 var keeps: bool = true
 var wanted: Callable
+var span: Callable
 var _task: int = -1
 var _job: Inflate = null
 var _key: String = ""
@@ -125,10 +126,10 @@ func follow(new_first: Vector2i) -> void:
 	if not dropped.is_empty():
 		_dropped = dropped
 
-func renew(tile: Vector2i, first_layer: int = 0, count: int = -1) -> void:
+func renew(tile: Vector2i) -> void:
 	if not inside(tile) or not _settled.has(tile) or not _has.call(tile):
 		return
-	_renewed[tile] = Vector2i(first_layer, count)
+	_renewed[tile] = true
 	_settled.erase(tile)
 
 func shown_with(tile: Vector2i) -> Variant:
@@ -168,16 +169,20 @@ func step(near: Vector2i) -> bool:
 		var kept := Inflate.new(_read, best)
 		kept.images = images
 		return _show(kept)
-	var job: Inflate = Inflate.new(_read, best, wanted.call(best), true) if wanted.is_valid() else Inflate.new(_read, best)
-	var range_: Vector2i = _renewed.get(best, Vector2i(0, -1))
-	_renewed.erase(best)
-	job.first = range_.x
-	job.count = range_.y
+	var job: Inflate = _job_for(best)
 	var task: int = Workers.start(func() -> void: job.run(), _key, true, "TileRing tile", true)
 	if task >= 0:
 		_task = task
 		_job = job
 	return false
+
+func _job_for(tile: Vector2i) -> Inflate:
+	var job: Inflate = Inflate.new(_read, tile, wanted.call(tile), true) if wanted.is_valid() else Inflate.new(_read, tile)
+	if _renewed.erase(tile) and span.is_valid():
+		var layers: Vector2i = span.call(tile, _taken.get(tile), job.argument)
+		job.first = layers.x
+		job.count = layers.y
+	return job
 
 func _show(job: Inflate) -> bool:
 	var tile: Vector2i = job.tile
@@ -185,6 +190,8 @@ func _show(job: Inflate) -> bool:
 		return false
 	if job.images.size() != pictures:
 		_settled[tile] = true
+		_taken[tile] = job.argument
+		held &= ~(1 << slot_index(tile))
 		return false
 	var upload := Upload.new()
 	upload.tile = tile
@@ -226,11 +233,7 @@ func fill() -> void:
 	for slot: Vector2i in _named:
 		var tile: Vector2i = _named[slot]
 		if not _settled.has(tile):
-			var job: Inflate = Inflate.new(_read, tile, wanted.call(tile), true) if wanted.is_valid() else Inflate.new(_read, tile)
-			var range_: Vector2i = _renewed.get(tile, Vector2i(0, -1))
-			_renewed.erase(tile)
-			job.first = range_.x
-			job.count = range_.y
+			var job: Inflate = _job_for(tile)
 			if _has.call(tile):
 				job.run()
 			_show(job)

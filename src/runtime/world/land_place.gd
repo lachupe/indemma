@@ -62,6 +62,7 @@ static func open(folder: String) -> LandPlace:
 	place.texture = TileRing.blank_array(blank, RING * RING * read.layers)
 	place.tiles = TileRing.new(RING, place.texture, 0, read.layers, read.has_at, place.compose, LAYERS_A_FRAME, false)
 	place.tiles.wanted = place.asked
+	place.tiles.span = place.span_of
 	return place
 
 func compose(tile: Vector2i, ask: Ask) -> Array[Image]:
@@ -219,22 +220,25 @@ func _renew_stale() -> bool:
 		var wanted: Ask = asked(tile)
 		if shown == null or wanted.same(shown):
 			continue
-		var rows: Array[LandPlaceFile.Patch] = file.patches_of(tile)
-		var first: int = LandPlaceFile.LAYERS
-		var last: int = -1
-		if shown.lit != wanted.lit:
-			first = LandPlaceTile.NEAR
-			last = LandPlaceTile.FAR
-		for index: int in _difference(shown.laid, wanted.laid):
-			if index < rows.size() and rows[index].kind == LandPlaceFile.KIND_MINIATURE:
-				first = 0
-				last = LandPlaceFile.LAYERS - 1
-			else:
-				first = mini(first, LandPlaceTile.WAYS)
-				last = maxi(last, LandPlaceTile.WAYS)
-		tiles.renew(tile, first, last - first + 1)
+		tiles.renew(tile)
 		renewed = true
 	return renewed
+
+func span_of(tile: Vector2i, shown: Ask, ask: Ask) -> Vector2i:
+	if shown == null:
+		return Vector2i(0, LandPlaceFile.LAYERS)
+	var rows: Array[LandPlaceFile.Patch] = file.patches_of(tile)
+	var first: int = LandPlaceFile.LAYERS
+	var last: int = -1
+	if shown.lit != ask.lit:
+		first = LandPlaceTile.NEAR
+		last = LandPlaceTile.FAR
+	for index: int in _difference(shown.laid, ask.laid):
+		if index < rows.size() and rows[index].kind == LandPlaceFile.KIND_MINIATURE:
+			return Vector2i(0, LandPlaceFile.LAYERS)
+		first = mini(first, LandPlaceTile.WAYS)
+		last = maxi(last, LandPlaceTile.WAYS)
+	return Vector2i(first, maxi(last - first + 1, 0))
 
 static func _difference(a: PackedInt32Array, b: PackedInt32Array) -> PackedInt32Array:
 	var out := PackedInt32Array()

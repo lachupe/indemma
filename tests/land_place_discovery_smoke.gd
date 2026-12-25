@@ -53,6 +53,25 @@ func shown() -> PackedInt32Array:
 func far_pixel(images: Array[Image], x: int, y: int) -> Color:
 	return images[LandPlaceTile.FAR].get_pixel(x, y)
 
+func check_change_while_queued() -> void:
+	var before: int = place.tiles.pushed_total
+	policy.configure(map, ProfileKnowledge.new().data, true)
+	place.learn(map)
+	place.step()
+	check(not place.tiles.holds(home) and not place.tiles.busy(), "the tile waits to lose its secret way")
+	policy.visit("11")
+	place.learn(map)
+	await settle()
+	check_eq(laid(), PackedInt32Array([mini_index]), "the miniature is laid and the secret way is not")
+	check(place.tiles.pushed_total - before >= Made.LAYERS * Made.tiles_with(place.file, LandPlaceFile.KIND_MINIATURE),
+		"a tile that changes again while it waits uploads the layers of both changes (%d went up)" % (place.tiles.pushed_total - before))
+	policy.configure(map, ProfileKnowledge.new().data, true)
+	policy.visit("9")
+	policy.learn("9", "north")
+	place.learn(map)
+	await settle()
+	check_eq(shown(), PackedInt32Array([pair_index]), "the secret pair is shown again")
+
 func run() -> void:
 	var overlay := MapOverlay.new()
 	small_map(overlay)
@@ -122,6 +141,7 @@ func run() -> void:
 	await settle()
 	check_eq(shown(), laid(), "a change made while a tile was being read is not lost")
 	check_eq(laid(), PackedInt32Array([pair_index]), "found from the near side the secret pair is laid, the rest wait")
+	await check_change_while_queued()
 
 	await check_lit()
 
