@@ -15,7 +15,7 @@ const MOUTH: String = "mouth"
 const VARIANTS: int = 5
 const BUILT_VARIANTS: int = 2
 
-const ROOF_SAID: Array[String] = ["desc", "stated"]
+const ROOF_SAID: Array[String] = ["desc", "stated", "named"]
 
 const TUCK: float = 0.12
 const DROOP: float = 0.45
@@ -32,6 +32,7 @@ const SHAFT_RISE: float = 1.3
 
 const CEILINGS: String = "res://data/house_kit/ceilings.json"
 const STRONGHOLDS: StringName = &"stone_strongholds"
+const CeilingRubble = preload("res://src/runtime/rooms/ceiling_rubble.gd")
 const PLANK_SHADER := preload("res://src/runtime/world/shaders/ceiling_boards.gdshader")
 const BOARD := Color(0.37, 0.28, 0.19)
 const BEAM := Color(0.25, 0.19, 0.14)
@@ -119,17 +120,26 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			var theirs: Dictionary = outline_of(catalogue, overlay, beyond)
 			var their_top: float = float(theirs["tops"][(side + 2) % 4]) * MapLayout.room_scale(catalogue.layout, beyond) \
 				+ floor_of(catalogue, beyond) - floor_of(catalogue, view.id)
-			if not hall_id.is_empty() and str(theirs.get("hall_id", "")) == hall_id and str(theirs["kind"]) != TIMBER \
+			var kit: bool = kit_roofed(catalogue, beyond)
+			if not kit:
+				their_top = minf(their_top, standard_edge() * scale + floor_of(catalogue, beyond) - floor_of(catalogue, view.id))
+			if kit and not hall_id.is_empty() and str(theirs.get("hall_id", "")) == hall_id and str(theirs["kind"]) != TIMBER \
 					and (str(theirs["kind"]) in [ROCK, CUT]) == (kind in [ROCK, CUT]) and drawn_alike(catalogue, view.id, beyond, side):
 				room_through[side] = true
 			elif their_top < float(outline["tops"][side]) * scale - SEAM_LEAST:
 				lower[side] = their_top / scale
+	var up_to: Array[float] = [-1.0, -1.0, -1.0, -1.0]
+	for side: int in range(4):
+		var seam: Vector2 = TileStore.of(catalogue).seam_of(view.id, side) if mapped and room_sides[side] == OPEN else Vector2.ZERO
+		if seam != Vector2.ZERO:
+			lower[side] = minf(seam.x / scale, lower[side] if lower[side] >= 0.0 else float(outline["tops"][side]))
+			up_to[side] = seam.y / scale
 	if (vaulted or beams >= 0) and mapped:
 		for side: int in range(4):
 			if room_through[side] or room_sides[side] != OPEN or side % 2 != (int(outline["axis"]) if vaulted else beams):
 				continue
 			var beyond: String = str(outline["across"][side])
-			if beyond.is_empty():
+			if beyond.is_empty() or not kit_roofed(catalogue, beyond):
 				continue
 			var built: MapRoomView = view.drawn_view_of.call(beyond) if view.drawn_view_of.is_valid() else null
 			var theirs: Dictionary = outline_of(catalogue, overlay, beyond,
@@ -188,7 +198,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	for m: int in range(4):
 		sides.append(str(room_sides[posmod(m - turn, 4)]))
 		through.append(room_through[posmod(m - turn, 4)])
-	return {"skirts": skirts, "scale": scale,
+	return {"skirts": skirts, "up_to": up_to, "scale": scale,
 		"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05),
 		"variant": seed % (VARIANTS if kind == ROCK or kind == CUT else BUILT_VARIANTS), "turn": turn,
 		"family": family, "look": look, "picture": "" if bool(outline.get("unseen", false)) else stone_picture(view, catalogue, overlay, kind, look, bool(outline.get("domed", false))), "board": look_colour(look, "board", BOARD), "beam": look_colour(look, "beam", BEAM),
@@ -478,6 +488,9 @@ static func room_over(layout: MapLayout, id: String, up: int) -> bool:
 		return not RectIndex.stacked_on(layout, id, up).is_empty()
 	return not layout.rooms_at(layout.frame_of(id), layout.cell_of(id) + Vector3i(0, 0, up)).is_empty()
 
+static func kit_roofed(catalogue: MapCatalogue, id: String) -> bool:
+	return not TileStore.of(catalogue).owns(id)
+
 static func hall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
 	if catalogue == null or overlay == null or catalogue.layout == null:
 		return {}
@@ -565,6 +578,8 @@ static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls:
 				continue
 			var own: Variant = rooms.get(other, {})
 			if own is Dictionary and ((own as Dictionary).has("ceiling_rise") or (own as Dictionary).has("ceiling_unseen")):
+				continue
+			if kit_roofed(catalogue, other) != kit_roofed(catalogue, id):
 				continue
 			if str(catalogue.layout.frame_of(other)) != frame or catalogue.layout.storey_of(other) != storey:
 				continue
@@ -726,7 +741,6 @@ static func bears(title: String, words: Array) -> bool:
 			return true
 	return false
 
-const PLACE_RUBBLE: StringName = &"ceiling_place_rubble"
 const HALL_LOOK: StringName = &"ceiling_hall_look"
 
 static func stronghold(catalogue: MapCatalogue, space: StringName) -> bool:
@@ -908,11 +922,14 @@ static func stone_picture(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	if ceiling_picture(view, catalogue, false) != "":
 		return ""
 	var held: Dictionary = TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture")
-	var own: String = TypedRead.text(TypedRead.dict(held, "layers"), BakedRooms.word(catalogue, view.id, "people"))
+	var people: String = BakedRooms.word(catalogue, view.id, "people")
+	var own: String = TypedRead.text(TypedRead.dict(held, "layers"), people)
 	if not own.is_empty():
-		return own
+		var cut: String = TypedRead.text(TypedRead.dict(held, "named"), people)
+		return cut if not cut.is_empty() and stone_named(overlay.resolve(catalogue, view.id).get("materials")) else own
 	var space: StringName = catalogue.layout.space_of(view.id)
-	var rough: bool = rubble_room(catalogue, overlay, view.id) if space == MapLayout.WORLD else place_rubble(catalogue, overlay, space)
+	var rough: bool = (CeilingRubble.rubble_room(catalogue, overlay, view.id) if space == MapLayout.WORLD
+			else CeilingRubble.place_rubble(catalogue, overlay, space))
 	return TypedRead.text(held, "rubble") if rough else TypedRead.text(held, "default")
 
 static func picture_tint(view: MapRoomView, family: String, picture: String) -> Color:
@@ -924,30 +941,6 @@ static func picture_tint(view: MapRoomView, family: String, picture: String) -> 
 static func picture_coat(picture: String) -> float:
 	var coated: bool = TypedRead.arr(TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture"), "coated").has(picture)
 	return TypedRead.num(TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), picture), "coat") if coated else 0.0
-
-static func rubble_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
-	var held: Dictionary = TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture")
-	return rubble_kit(BakedRooms.word(catalogue, id, "kit")) or walls_of(overlay.resolve(catalogue, id)) in TypedRead.arr(held, "rubble_walls")
-
-static func rubble_kit(kit: String) -> bool:
-	for word: String in TypedRead.arr(TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture"), "rubble_kits"):
-		if kit.contains(word):
-			return true
-	return false
-
-static func place_rubble(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName) -> bool:
-	var kept: Variant = catalogue.derived_get(PLACE_RUBBLE, space)
-	if kept is bool:
-		return kept
-	var rubble := 0
-	var read := 0
-	for room: String in SpaceRead.members_of(catalogue.layout, space):
-		if not walls_of(overlay.resolve(catalogue, room)).is_empty() or not BakedRooms.word(catalogue, room, "kit").is_empty():
-			read += 1
-			rubble += int(rubble_room(catalogue, overlay, room))
-	var most: bool = rubble * 2 > read
-	catalogue.derived_set(PLACE_RUBBLE, space, most)
-	return most
 
 static func look_row(look: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(JsonFile.fixed(CEILINGS), "looks"), look)
@@ -961,6 +954,11 @@ static func look_material(look: String) -> String:
 static func look_colour(look: String, part: String, fallback: Color) -> Color:
 	var held: String = TypedRead.text(look_row(look), part)
 	return Color.html(held) if not held.is_empty() else fallback
+
+static func stone_named(materials: Variant) -> bool:
+	var said: Array = roof_of(materials)
+	return str(said[0]) == VAULT and str(TypedRead.dict(materials as Dictionary, "how").get("roof", "")) == "named"
+
 
 static func roof_of(materials: Variant) -> Array:
 	if not materials is Dictionary:
@@ -1066,7 +1064,7 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 		skirted = skirted or skirt >= 0.0
 	var key: String = "%s|%d|%.2f|%.2f|%s|%s|%s|%.2f|%s|%s|%s|%s|%s|%s" % [plan["kind"], plan["variant"], plan["edge"], plan["rise"],
 		plan["family"], str(plan.get("look", "")) + str(plan.get("picture", "")), plan["large"], minf(float(plan.get("cap", INF)), 99.0), str(plan["turn"]) if skirted else "-",
-		plan.get("skirts", []), plan.get("sides", []), plan.get("through", []), plan.get("hall", Rect2()),
+		str(plan.get("skirts", [])) + str(plan.get("up_to", [])), plan.get("sides", []), plan.get("through", []), plan.get("hall", Rect2()),
 		plan.get("tops", []) if skirted else "-"] + ("|unseen" if bool(plan.get("unseen", false)) else "") \
 		+ ("|domed" if bool(plan.get("domed", false)) else "") \
 		+ ("|painted" if bool(plan.get("painted", false)) else "")
@@ -1298,6 +1296,9 @@ static func add_skirts(surface: SurfaceTool, plan: Dictionary, uv: Vector2) -> v
 			continue
 		quad(surface, a + Vector3.UP * bottom, b + Vector3.UP * bottom, b + Vector3.UP * top,
 			a + Vector3.UP * top, -normal, colour, tex)
+		var high: float = float(plan["up_to"][side])
+		if high > bottom:
+			quad(surface, a + Vector3.UP * bottom, b + Vector3.UP * bottom, b + Vector3.UP * high, a + Vector3.UP * high, normal, colour, tex)
 		if bool(plan.get("painted", false)) and top - bottom > CORNICE_FROM:
 			add_ledge(surface, a, b, normal, bottom, 0.22, 0.3, colour.darkened(0.28), tex)
 			add_ledge(surface, a, b, normal, top - 0.32, 0.32, 0.26, colour.darkened(0.28), tex)

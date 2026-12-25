@@ -189,6 +189,10 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 				counts["by_word"] += 1
 				made.queue_free()
 				continue
+			if made.icon != null and made.icon.has_meta(PortalIcon.BARE_HEAD):
+				counts["bare_head"] = int(counts.get("bare_head", 0)) + 1
+				made.queue_free()
+				continue
 			if made.icon == null or made.icon.pieces.is_empty():
 				if DiscoveryPolicy.of(catalogue).space_drawn(catalogue, id):
 					bare.append(label)

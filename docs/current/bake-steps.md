@@ -334,7 +334,9 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
 
 - **Does**: decides every side of every room once: closed, open, opening, door, way up or down, its wall kit and door model
   (`bake/edges/transform_edges.py`; per room `bake/edges/per_room.py:392`). A side whose answer depends on the land (a
-  river's bank, a shore) is listed under every possible answer (`land_if`); 6e answers it later.
+  river's bank, a shore) is listed under every possible answer (`land_if`); 6e answers it later. Two faces of one way carry
+  their window in one place (`bake/edges/way_sides.py`): the middle of the stretch two touching rooms share, else (across a
+  gap or apart) the middle of the room's own side.
 - **Reads**: room, exit, cell, entry, people, `layout_room`, `layout_space`, props; the data files of row `edges`.
 - **Writes**: `edges.json.gz`/`.var` (read by 5) and 14 kinds (`edge`, `door`, `exit_door`, `side_row`, `frame`,
   `edge_land`, `edge_room`, `edge_reads`...), read by 6e and through it by everything after.
@@ -680,8 +682,9 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   (`src/shared/map/room_table.gd`), read through `bake/layout_py/map_catalogue.py`. It reads the seed and `map_lineage.json`.
   Only 9, 10 and 11 read its file, so it wakes no calculation. It is a step of its own for that reason: every other step that
   reads the seed also feeds later steps, and a file written there would tie the two reasons to run together.
-  The head holds the format's number and the seed's hash: the game takes the file only where both match, else it reads the
-  seed's text (an edited checkout, the bake's own Godot steps).
+  The head holds the format's number and no sum of the seed: the game takes the file only where the number is its own and step
+  9's `manifest.json` names the seed it reads and this file ([map seed](map-seed.md)), else it reads the seed's text (an edited
+  checkout, the bake's own Godot steps).
 - **Redo**: whole map after any edit of the seed, of `map_lineage.json` or of `way_shapes.json` (its reader stands in the code
   8m imports), 4.4 s (one run by hand on a busy machine), of which the parse of the seed alone takes 2.0 s. The whole map is
   needed because the answer is one file: rooms share their records, exit sets and names by number, and a new or dropped record

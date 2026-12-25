@@ -1,7 +1,7 @@
 # Fast rooms
 
 "Fast rooms" controls the following features
-- the C++ band body (below) and room tile mesh unpacking (ADR 0361)
+- room tile mesh unpacking in C++ (below; ADR 0361)
 - two plan workers.
 
 It is on by default since 2026-10-10 (the user: "make fast rooms on by default, also use in tests where lots of data
@@ -22,16 +22,16 @@ each build in that cache.
 - It is on unless `./run.sh --no-fast-rooms` or `INDEMMA_FAST_ROOMS=0` (also `off`, `false`) says otherwise.
   `--fast-rooms` / `INDEMMA_FAST_ROOMS=1` still say on, and the flag wins over the environment.
 - The start log has one line saying what is on, for example
-  `fast rooms on: band bodies C++, plan workers 2`.
+  `fast rooms on: tile arrays C++, plan workers 2`.
 - Each part keeps its own switch, and an explicit one wins over the bundle, on or off:
   - `--native-bands` / `INDEMMA_NATIVE_BANDS=0|1`;
   - `--plan-workers=N` / `INDEMMA_PLAN_WORKERS=N`.
 
 ## Where the library does not load
 
-- No `.so`, another OS or CPU (only Linux x86_64 is built), or a web export: the bands' bodies stay GDScript's, which
-  are the same bit for bit. Nothing warns; the start line says why, for example
-  `band bodies GDScript (res://native/band_body.gdextension is missing)`. The workers still apply.
+- No `.so`, another OS or CPU (only Linux x86_64 is built), or a web export: the tile arrays are unpacked by GDScript,
+  which gives the same bytes. Nothing warns; the start line says why, for example
+  `tile arrays GDScript (res://native/band_body.gdextension is missing)`. The workers still apply.
 - The Web export preset leaves `native/` out (export_presets.cfg), and BandBodies does not try to load it on the web.
 - `INDEMMA_NATIVE_LIBRARY=res://...` loads another `.gdextension` instead; a path that is not there is the missing
   library. `tests/native_fallback_smoke.gd` (fast tier) uses it.
@@ -42,16 +42,16 @@ each build in that cache.
   switches it off there too.
 - A test that needs GDScript's path calls `fast_rooms_off()` (tests/test_support.gd) first: the serial tests whose time
   budgets were set without it (combat_timing, creature_entrances, instance_cache, instance_surround, local_spaces).
-  `native_bands_smoke` compares both bodies itself.
+  `tile_store_smoke` compares both unpackers itself.
 
 ## What to compare in a window
 
 Compare `--no-fast-rooms` against the default on the same route, with the power cable in:
 - the "Built the land" ms per room;
 - how it feels: hitches while walking and filling after a relocation;
-- the bands must look the same: hedges, rock banks, cliffs, fences and bank mounds, in the same places.
+- the ground and the room tiles must look the same.
 
-The bodies are identical bit for bit in the tests, so any visible difference is a bug.
+The arrays are identical byte for byte in the tests, so any visible difference is a bug.
 
 # The line engine (FEAT.456)
 
@@ -110,11 +110,10 @@ starts the game on it (docs/current/session-and-protocol.md, "Two transports").
   `@loader_path/../Frameworks` (or `@loader_path`), `QtCore.framework` copied into the app's `Frameworks` and signed with it
   (`macdeployqt` does it for an app; the extension needs it done by hand or by the export script).
 
-# Native bands (an experiment, branch native-bands)
+# Native tile arrays
 
-This is RoomBands.band_body() and SideKindBands in C++, with the ground they read
-(TerrainFacts.ground_height(), drawn_height()). It is a GDExtension, `NativeBands`, ported line for line.
-GDScript stays the fallback; it is on by default with fast rooms (above).
+`NativeBands` (`native/band_body/`) unpacks a room tile's mesh arrays in C++ (`tile_arrays`, ADR 0361), called by
+`RoomFill`. GDScript (`TileStore`) stays the fallback; the C++ is on by default with fast rooms (above).
 
 ## Build
 
@@ -131,26 +130,14 @@ GDScript stays the fallback; it is on by default with fast rooms (above).
 
 ## Switch it on
 
-- `--native-bands` or `INDEMMA_NATIVE_BANDS=1`: the C++ body.
+- `--native-bands` or `INDEMMA_NATIVE_BANDS=1`: the C++ unpacker.
 - `--plan-workers=N` or `INDEMMA_PLAN_WORKERS=N` (1 to 3, default 1): the number of RoomPlans batches with the pool at once.
-- Check that it loaded: the start log prints
-  `native bands: band_body 1 (RoomBands.band_body() and SideKindBands of 2026-10-09)`.
-  If the library does not load, one warning `native bands: ... the bands' bodies stay GDScript's` is printed and the game
-  goes on with GDScript.
-
-## What to compare in a window
-
-- Compare the "Built the land" ms per room on the same route, with the cable in:
-  - plain;
-  - against `--native-bands --plan-workers=2`.
-- The bodies themselves are about 50 times faster: 19 bands/s in GDScript against 970 bands/s on one C++ worker and
-  about 1,800 on two (a probe since removed).
-- One window run with C++ on 2 workers took 105-170 ms a room, against 89 ms plain, on battery. Those fill frames were main-thread work. This is not measured headless yet.
+- Check that it loaded: the start log prints `native tiles: band_body 2 (tile arrays)`.
+  If the library does not load, the start line says why and the game goes on with GDScript.
 
 ## Checks
 
-- `tests/native_bands_smoke.gd` (no map) compares the C++ code with GDScript: the random draws, the ground and 60 bodies.
-- A probe over the map's own bands (since removed) found 2,656 bands identical, with 55,132 transforms bit for bit.
+- `tests/tile_store_smoke.gd` compares the C++ arrays with GDScript's byte for byte.
 
 # Tracy (developer build)
 
