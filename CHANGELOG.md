@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — Clear stale guild teacher tables on room change and stop showing an unrelated previous teacher when a named guildmaster gives no table.
+
 ## 2026-12-25 — Test runs and captures no longer play the game's sound on the desktop.
 
 ## 2026-12-25 — Test runs and captures no longer play the game's sound on the desktop.
@@ -292,7 +294,5 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-24 — The inventory no longer stays empty when the client asks for it while its practice list is still coming.
 
 ## 2026-12-24 — Forests no longer stay short of trees when their models load late
-
-## 2026-12-24 — A white bar no longer hangs inside The Mathom-house in the Shire; the way past it is no longer drawn across the house.
 
 ## 2026-12-24 — A white bar no longer hangs inside The Mathom-house in the Shire; the way past it is no longer drawn across the house.
