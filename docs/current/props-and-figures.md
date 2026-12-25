@@ -198,7 +198,9 @@ written to the overlay.
 
 `RoomOccupants` draws everyone MUME reports in the player's room; `RoomChars` owns the facts. Everyone answering to one
 keyword stands together in a group, running left to right as the player sees it, so the second from the left is
-`2.<keyword>`. The groups spread over the part of the floor the player sees (`RoomOccupantsFloor.floor_spots()`: a
+`2.<keyword>`. The room remembers each group's area, not anyone's own place: a kind that left or went to fight comes back to
+its area, and newcomers settle off the areas left empty (the last `AREAS_KEPT` of them). A player who goes by his own name
+(`RoomChars.goes_by_own_name()`) leaves no area. All areas are forgotten with the room and when the view changes. The groups spread over the part of the floor the player sees (`RoomOccupantsFloor.floor_spots()`: a
 lattice `SPOT_PITCH` apart inside the floor's margin, within `EYES_LIMIT` in first person or the map's frame ahead in the
 orbit view, off the camera's side of the player). A spot must be clear (`clear_floor()`) of the keepers' spots
 (`ROLE_CLEARANCE`) and pass the room's one floor rule, `FigureFloor.allows()` (fact `figure.spot`, FIX.806), for a person

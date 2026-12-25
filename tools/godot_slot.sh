@@ -108,6 +108,12 @@ pass_s="${GODOT_SLOT_PASS_S:-300}"
 pass_fresh=15
 package_mem_wait="${GODOT_SLOT_PACKAGE_MEM_WAIT:-600}"
 thermal_dir="${GODOT_SLOT_THERMAL_DIR:-/sys/class/thermal}"
+to_us() {
+  if [[ "$1" =~ ^[0-9]+$ ]]; then printf '%s000000' "$1"
+  else awk -v s="$1" 'BEGIN { printf "%.0f", s * 1000000 }'; fi
+}
+wait_us="$(to_us "$wait_s")"
+hot_wait_us="$(to_us "$hot_wait")"
 if [[ -n "${GODOT_SLOT_DIR:-}" ]]; then
   dir="$GODOT_SLOT_DIR"
 else
@@ -169,16 +175,18 @@ if (( package_status )); then
   exit 1
 fi
 if [[ -n "$package_wait" ]]; then
+  pw_us="$(to_us "$package_wait")"
+  pw_began="${EPOCHREALTIME/[.,]/}"
   said=0
   while package_live && (( ! member )); do
     (( said )) || { echo "godot_slot.sh: package $pkg_name runs (pid $pkg_pid): waiting for its end, $package_wait s at most" >&2; said=1; run_record asked "--for=package $pkg_name"; }
-    (( SECONDS < package_wait )) || { echo "godot_slot.sh: package $pkg_name still runs after $package_wait s" >&2; exit 75; }
+    (( ${EPOCHREALTIME/[.,]/} - pw_began < pw_us )) || { echo "godot_slot.sh: package $pkg_name still runs after $package_wait s" >&2; exit 75; }
     sleep "${GODOT_SLOT_POLL:-2}"
   done
   said=0
   while lease_refuses; do
     (( said )) || { echo "godot_slot.sh: waiting, $package_wait s at most: $lease_line" >&2; said=1; run_record asked "--for=the machine, held for a package"; }
-    (( SECONDS < package_wait )) || { echo "godot_slot.sh: still after $package_wait s: $lease_line" >&2; exit 75; }
+    (( ${EPOCHREALTIME/[.,]/} - pw_began < pw_us )) || { echo "godot_slot.sh: still after $package_wait s: $lease_line" >&2; exit 75; }
     sleep "${GODOT_SLOT_POLL:-2}"
   done
   (( $# )) || exit 0
@@ -236,13 +244,17 @@ effective() {
 }
 if (( show_limit )); then effective; echo "$count_limit"; exit 0; fi
 
-# A Light job's timeout is capped; a package's own jobs and GODOT_SLOT_UNCAPPED=1 (the release bake) are not.
-if [[ "$cap" =~ ^[1-9][0-9]*$ ]] && (( ! member )) && [[ "${GODOT_SLOT_UNCAPPED:-0}" != 1 ]]; then
-  if [[ "$limit" =~ ^[0-9]+$ ]] && (( limit > cap )); then
-    echo "godot_slot.sh: timeout $limit s capped at $cap s (GODOT_SLOT_TIMEOUT_MAX; a package's jobs and GODOT_SLOT_UNCAPPED=1 are exempt)" >&2
-    limit="$cap"
-  elif [[ "$limit" == 0 ]]; then
-    limit="$cap"
+cap_us=0
+if [[ "$cap" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then cap_us="$(to_us "$cap")"; fi
+if (( cap_us > 0 && ! member )) && [[ "${GODOT_SLOT_UNCAPPED:-0}" != 1 ]]; then
+  if [[ "$limit" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
+    limit_us="$(to_us "$limit")"
+    if (( limit_us > cap_us )); then
+      echo "godot_slot.sh: timeout $limit s capped at $cap s (GODOT_SLOT_TIMEOUT_MAX; a package's jobs and GODOT_SLOT_UNCAPPED=1 are exempt)" >&2
+      limit="$cap"
+    elif (( limit_us == 0 )); then
+      limit="$cap"
+    fi
   fi
 fi
 
@@ -437,7 +449,7 @@ stop_hangs() {
     [[ -n "$kids" ]] && age="$(ps -o etimes= -p "$kids" 2>/dev/null | tr -d ' ')"
     reason=""
     if [[ "$args" == *--exclusive* && -z "$kids" ]]; then reason="an --exclusive waiter holding slots"
-    elif [[ "$cap" =~ ^[1-9][0-9]*$ && "$age" =~ ^[0-9]+$ ]] && (( age > cap )) && [[ -n "$kids" ]]; then reason="a job running ${age} s, over the ${cap} s cap"; fi
+    elif (( cap_us > 0 )) && [[ "$age" =~ ^[0-9]+$ ]] && (( age * 1000000 > cap_us )) && [[ -n "$kids" ]]; then reason="a job running ${age} s, over the ${cap} s cap"; fi
     [[ -n "$reason" ]] || continue
     target="${kids:-$pid}"
     kill -TERM "$target" 2>/dev/null || continue
@@ -514,11 +526,11 @@ attempt() {
   if thermal_ok; then
     hot_from=-1
   else
-    # Hot with nothing in any slot: the heat is not ours, and waiting for ever would help nobody.
+    micros
     if (( busy > 0 )); then hot_from=-1
-    elif (( hot_from < 0 )); then hot_from=$SECONDS
+    elif (( hot_from < 0 )); then hot_from=$now
     fi
-    if (( busy == 0 && SECONDS - hot_from >= hot_wait )); then
+    if (( busy == 0 && now - hot_from >= hot_wait_us )); then
       if (( ok && ! hot_said )); then
         hot_said=1
         echo "godot_slot.sh: still $hot_why after $hot_wait s with no Godot in any slot; starting anyway" >&2
@@ -610,7 +622,6 @@ trap 'forget_too_big; rm -f "$ticket" "$dir/queue/.new.$$"' EXIT
 trap 'exit 143' TERM
 trap 'exit 130' INT
 trap 'exit 129' HUP
-deadline=$(( SECONDS + wait_s ))
 said=$SECONDS
 while true; do
   if (( ! inside && ! user_exclusive )) && lease_refuses; then
@@ -645,7 +656,7 @@ while true; do
   fi
   off_line=$starved
   (( member )) && stop_hangs
-  if (( impossible || give_up || SECONDS >= deadline )); then
+  if (( impossible || give_up || ${EPOCHREALTIME/[.,]/} - asked >= wait_us )); then
     (( refused )) && why+="; $(python3 -I "$(dirname "$0")/../bake/shared/slot_charge.py" gave_up "$peaks_record" "$what" "$godot_gb")"
     if (( give_up )); then
       line="NO MEMORY: package $pkg_name's job was not started, other programs held the memory for $package_mem_wait s: $why"

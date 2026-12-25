@@ -224,6 +224,7 @@ found_family_smoke fast
 found_review_smoke fast
 found_tool_smoke fast
 shader_warmup_smoke fast
+warm_held_smoke map
 tangents_smoke map
 found_stale_smoke fast
 found_equivalence_smoke nightly
@@ -373,7 +374,6 @@ ledge_rock_smoke fast
 lockpick_examine_smoke fast
 log_rent_smoke fast
 log_settings_smoke fast
-native_bands_smoke fast
 occupant_bodies_smoke fast
 occupant_spots_smoke fast
 offline_avatar_smoke fast
@@ -895,3 +895,4 @@ cover_house_floor_smoke map
 foliage_level_smoke fast
 stones_buried_smoke fast
 ground_entry_smoke fast
+heap_return_smoke fast

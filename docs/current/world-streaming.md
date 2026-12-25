@@ -23,7 +23,7 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | `src/runtime/world/memory_budget.gd` | `MemoryBudget`: how many rooms may stay built beyond need, from RAM, settings and environment |
 | `src/runtime/map/reach.gd` | `Reach`: the rooms the body can be in within X seconds of spammed moves, searched in slices |
 | `src/runtime/session/move_queue.gd` | `MoveQueue`: moves sent to MUME and not yet answered, the line the reach raises |
-| `src/runtime/rooms/room_plans.gd` | `RoomPlans`: a room built in steps, its band bodies and floor arrays made on a worker |
+| `src/runtime/rooms/room_plans.gd` | `RoomPlans`: a room built in steps, its floor arrays made on a worker |
 | `src/runtime/rooms/room_phases.gd`, `src/shared/core/build_clock.gd` | timing marks inside a room's build, for the probes |
 | `src/runtime/world/kit_warmer.gd` | `KitWarmer`: the kits' model files read in the background before the rooms that stand them |
 | `src/runtime/world/zone_preload.gd`, `src/runtime/session/zone_models.gd` | the models of the zones in reach made ready before their figures come |
@@ -271,17 +271,17 @@ cancelled before it is finished. `rung_of(id)` owns fact `room.readiness`. A pie
 (`ladder.over room:rung` in the frame log); nothing is forced. `build_now()` is the same pieces at once (an edit's
 rebuild, `create_room()`), `settle()` the ladder with no slice (tests, `settle_now()`).
 
-1. the shell's pieces on the main thread build the room but defer its band bodies and floor arrays;
+1. the shell's pieces on the main thread build the room but defer its floor arrays;
 2. `RoomPlans.work()` makes them on a worker (the body's room's urgent);
 3. `finish()` lays them on the main thread, then `MapWindow.finish_shell()` raises the walls and queues the props.
 
 The room stays hidden until it is laid. With the plans' worker stalled (`RestingPool.PLAN_STALL_MSEC`), one waiting room a piece is finished on the main thread. At most
-`PLANS_WAITING_MOST` = 24 rooms wait for a plan. GDScript band bodies run with `RoomPlans.lane` held (godot#124010).
-A bridge deck's carve (`DeckJob`) runs outside the lane, so that a 100 ms carve holds up no band body; `DeckJob.warm()` runs its
+`PLANS_WAITING_MOST` = 24 rooms wait for a plan. A plan's GDScript jobs run with `RoomPlans.lane` held (godot#124010).
+A bridge deck's carve (`DeckJob`) runs outside the lane, so that a 100 ms carve holds up no plan's jobs; `DeckJob.warm()` runs its
 code once on the main thread first. The warm-up has no UV2, bone or custom arrays, because no model that reaches `DeckJob` has
 them: their files hold position, normal and one UV, and their imports make no UV2 (`meshes/light_baking=1`). A bridge model
 with such arrays needs them in `DeckJob.warm()` too.
-The C++ band body (`BandBodies`, "fast rooms", on by default) runs without the lane. Up to 2 plan workers run
+With "fast rooms" (on by default) up to 2 plan workers run
 (`INDEMMA_PLAN_WORKERS` or `--plan-workers`, 1 to 3).
 
 **Data ahead of the build:**
@@ -476,8 +476,10 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   is shown and read the engine's counters every frame. They start with the warm-up skipped too (`--warm-up=off`, the
   setting): nothing was compiled ahead, so what play compiles counts. Without a RenderingDevice
   (Compatibility, headless) there are no such counters and nothing starts. A DRAW compile is always an escape; a SURFACE one is an escape
-  outside the warm-up's pass; in a frame longer than `FrameBudget.long_frame_usec()` it is a freeze, else a warn.
-  CANVAS is counted (tally `play_canvas`) but never an escape; MESH is not read. The tour prints one `TOUR_WARM` line
+  outside the warm-up's pass, and in the frames where the player already sees the world and the pass only closes or
+  reveals it step by step (`ShaderWarmup.warming()`); in a frame longer than `FrameBudget.long_frame_usec()` it is a freeze, else a warn.
+  CANVAS, MESH and SPECIALIZATION compiles are counted (tallies `play_canvas`, `play_mesh`,
+  `play_specialization`) but are never an escape in play. The tour prints one `TOUR_WARM` line
   at its end (`draw`, `draw_long`, `draw_ms`, `surface`, `surface_long`, `surface_ms`, `canvas`,
   `running`, `unheld`; `*_ms` is the longest frame with such a compile); `tools/perf_tour.py add`
   refuses a run with a DRAW compile, with `surface_long` or `unheld` under `--caches=warm`, and a GPU tour on Forward+
@@ -534,7 +536,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
 
 **Compatibility** keeps `MapLighting.warm_up()`: pieces drawn in the load's frames, capped at `WARM_CAP_MS` = 20 s.
 It is needed because GL builds a program per light and fog combination. For the same reason `MapLighting` never
-hides a light (`IDLE_ENERGY`) and keeps fog on at zero density.
+hides a light it needs for that (`IDLE_ENERGY`) and keeps fog on at zero density.
 
 `StartupMonitor.follow_graphics()` counts pipelines on Forward+ and Mobile ("Compiling shaders · N so far"). The step
 ends after `QUIET_MS` = 1.5 s with none, or is capped at 5 minutes.
@@ -612,7 +614,7 @@ Timing checks skip with "SKIPPED: machine busy" (`test_support.timing_check()`).
 | Switch | Effect |
 |---|---|
 | `INDEMMA_REACH=off` | no reach preload |
-| `INDEMMA_FAST_ROOMS=0`, `--no-fast-rooms` | GDScript band bodies, one plan worker |
+| `INDEMMA_FAST_ROOMS=0`, `--no-fast-rooms` | tile arrays unpacked in GDScript, one plan worker |
 | `INDEMMA_PLAN_WORKERS`, `--plan-workers=N` | plan workers, 1 to 3 |
 | `INDEMMA_KIT_WARM=0\|1` | kit file warming |
 | `INDEMMA_ROOM_BUDGET_GB`, `--room-budget-gb`, `--cache-ram=`, `--cache-max=` | the memory budget |

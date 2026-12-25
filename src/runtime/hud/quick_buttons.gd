@@ -103,8 +103,16 @@ static func number_command(number: int) -> String:
 func key_of(entry: Entry) -> String:
 	if bindings == null:
 		return ""
-	var own: String = bindings.hint(shown(entry))
-	return own if not own.is_empty() else bindings.hint(number_command(entry.number))
+	var command: String = shown(entry)
+	var numbered: String = number_command(entry.number)
+	var own: String = bindings.own_hint(command)
+	if not own.is_empty():
+		return own
+	var own_number: String = bindings.own_hint(numbered)
+	if not own_number.is_empty():
+		return own_number
+	var command_key: String = bindings.hint(command)
+	return command_key if not command_key.is_empty() else bindings.hint(numbered)
 
 func number_for(entry: Entry) -> int:
 	var free: Array[int] = []

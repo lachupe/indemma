@@ -30,7 +30,6 @@ HELD_ELSEWHERE = {
     "bodies/nameplate.gd": "two billboard Label3D with no_depth_test, the figure row node:Label3D|1|0|1|1|0|0|0|3, held",
     "demo/creature_gallery.gd": "a billboard Label3D with no_depth_test, the figure row node:Label3D|1|0|1|1|0|0|0|3, held",
     "bodies/entity_view.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows",
-    "bodies/ground_items_view.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows",
     "data/creature_catalogue.gd": "figure materials, held by the figure rows of the census",
     "features/far_ways.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows",
     "houses/sentry_box.gd": "its slits are a plain course (HouseKitCrown.add_course sets normals only: format 7), held by the plain rows",

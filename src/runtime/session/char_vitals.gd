@@ -392,10 +392,13 @@ func xp_progress() -> float:
 	return clampf((xp - level_floor_xp) / span, 0.0, 1.0)
 
 func describe_xp() -> String:
+	var xp: float = number(vitals.get("xp"), -1.0)
 	var needed: float = xp_to_level()
 	var parts: PackedStringArray = []
 	if level() >= 0:
 		parts.append("Level %d" % level())
+	if xp >= 0.0:
+		parts.append("%s xp" % grouped(xp))
 	if needed >= 0.0:
 		parts.append("%s xp to the next level" % grouped(needed))
 	var progress: float = xp_progress()
@@ -412,6 +415,33 @@ func describe_xp() -> String:
 	if tp >= 0.0:
 		parts.append("%s tp" % grouped(tp))
 	return " · ".join(parts) if not parts.is_empty() else "Experience not reported yet"
+
+func tp_progress() -> float:
+	var tp: float = travel_points()
+	var needed: float = tp_to_level()
+	if tp < 0.0 or needed < 0.0:
+		return -1.0
+	var total: float = tp + needed
+	if total <= 0.0:
+		return 1.0
+	return clampf(tp / total, 0.0, 1.0)
+
+func describe_tp() -> String:
+	var tp: float = travel_points()
+	var needed: float = tp_to_level()
+	var parts: PackedStringArray = []
+	if level() >= 0:
+		parts.append("Level %d" % level())
+	if tp >= 0.0:
+		parts.append("%s tp" % grouped(tp))
+	if needed > 0.0:
+		parts.append("%s tp to the next level" % grouped(needed))
+	elif needed == 0.0:
+		parts.append("travel points enough for the next level")
+	var progress: float = tp_progress()
+	if progress >= 0.0:
+		parts.append("%d%%" % roundi(progress * 100.0))
+	return " · ".join(parts) if not parts.is_empty() else "Travel points not reported yet"
 
 ## The last MMapper.Char.Level, while it is about the level the character has now; empty otherwise
 ## (none came yet, or a level has been gained since, until the next reply).
