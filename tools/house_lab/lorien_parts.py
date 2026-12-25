@@ -34,10 +34,14 @@ RAIL_LONG = 2.0
 WALL_LONG = 16.0
 WALK, OUTSIDE = 4.5, -3.1
 EDGE_IN, EDGE_OUT = -8.6, 24.0
-PROFILE = ((-9.1, -0.3), (-8.95, 0.02), (-8.6, 0.12), (-8.35, 0.9), (-8.15, 2.4), (-7.95, 3.6), (-7.65, 4.2), (-7.1, 4.45), (-5.0, 4.5), (5.6, 4.5), (6.0, 4.55), (6.35, 4.75), (6.65, 5.25), (6.95, 5.54), (7.4, 5.62),
+PROFILE = ((-9.1, -0.65), (-8.95, 0.02), (-8.6, 0.12), (-8.35, 0.9), (-8.15, 2.4), (-7.95, 3.6), (-7.65, 4.2), (-7.1, 4.45), (-5.0, 4.5), (5.6, 4.5), (6.0, 4.55), (6.35, 4.75), (6.65, 5.25), (6.95, 5.54), (7.4, 5.62),
            (7.85, 5.45), (8.2, 4.9), (8.9, 3.4), (9.8, 1.4), (10.7, -0.6), (11.4, -2.0), (11.9, -2.75), (12.6, -3.05), (13.6, -3.2), (14.5, -3.6), (15.3, -4.5), (16.2, -5.7), (17.0, -6.3), (18.4, -6.55), (19.8, -6.35), (20.7, -5.8),
-           (21.6, -4.7), (22.4, -3.7), (23.1, -3.25), (24.0, -3.07), (25.6, -3.07), (25.8, -3.3))
+           (21.6, -4.7), (22.4, -3.7), (23.1, -3.25), (24.0, -3.07), (25.6, -3.07), (25.8, -3.75))
 WATER_LEVEL, FOSSE_AT, STREAM_HALF = -6.12, 18.4, 1.75
+PASS_COLUMNS, PASS_HIGH, PASS_FROM, PASS_TO, GATE_PIECE = 7, 3.4, EDGE_IN, 10.8, "a"
+PASS_SHIFT = 3
+PASS_HALF = PASS_COLUMNS * WALL_LONG / 52
+PASS_AT = PASS_SHIFT * WALL_LONG / 52
 CORE, SPRAYS, SPRAY_LONG = 0.8, 5600, (1.0, 1.65)
 LEAF_UP, RIM_SHARE, RIM_TURN = 0.2, 0.36, math.cos(math.radians(38.0))
 GROVE_SPRAYS, GROVE_LONG = 800, (1.1, 1.8)
@@ -354,7 +358,7 @@ def rampart_point(x, z, y, s, tables, dips, slope):
     return np.array((x, y + swell * slope[1], z + swell * slope[0]))
 
 
-def rampart(name, columns=52, step=0.8):
+def rampart(name, columns=52, step=0.8, passage=False):
     made = Fine(name)
     rng = made.rng
     shared = random.Random("rampart-ends")
@@ -387,10 +391,34 @@ def rampart(name, columns=52, step=0.8):
             ids[i, j] = made.vertex(grid[i, j], normal, (min(1.0, 1.1 * worn + 0.9 * bed + bare), min(1.0, 1.2 * bed), max(0.0, min(1.0, max(EDGE_IN + 1.0 - z, z - EDGE_OUT + 1.0)))), BASE, 0.0)
     for i in range(columns):
         for j in range(len(line) - 1):
+            if passage and in_passage(i, j, columns, grid):
+                continue
             a, b, c, d = ids[i, j], ids[i + 1, j], ids[i + 1, j + 1], ids[i, j + 1]
             made.faces += [(a, c, b), (a, d, c)] if (i + j) % 2 else [(a, d, b), (b, d, c)]
+    if passage:
+        passage_floor(made, line, columns)
     made.surface = grid
     return made
+
+
+def in_passage(i, j, columns, grid):
+    """Whether a quad of the rampart's skin lies in the mouth of the gate's passage: between its two walls, under the roof."""
+    middle = columns // 2 + PASS_SHIFT
+    if not middle - PASS_COLUMNS <= i < middle + PASS_COLUMNS:
+        return False
+    z = (grid[i, j, 2] + grid[i + 1, j + 1, 2]) / 2
+    y = (grid[i, j, 1] + grid[i + 1, j + 1, 1]) / 2
+    return PASS_FROM < z < PASS_TO and y < PASS_HIGH
+
+
+def passage_floor(made, line, columns):
+    """The road in the passage: level, from the inner foot to the outer one, between its two walls."""
+    rows = np.linspace(PASS_FROM, PASS_TO, 25)
+    ids = [[made.vertex((PASS_AT - PASS_HALF + 2 * PASS_HALF * i / 6, min(0.0, float(np.interp(z, [q[0] for q in PROFILE], [q[1] for q in PROFILE]))), z), (0.0, 1.0, 0.0), (1.0, 0.35, 0.0), BASE, 0.0) for z in rows] for i in range(7)]
+    for i in range(6):
+        for j in range(len(rows) - 1):
+            a, b, c, d = ids[i][j], ids[i + 1][j], ids[i + 1][j + 1], ids[i][j + 1]
+            made.faces += [(a, d, b), (b, d, c)]
 
 
 def far_rampart(name):
@@ -398,7 +426,8 @@ def far_rampart(name):
 
 
 def blades(name, count=5200):
-    ground = rampart("rampart-" + name[-1]).surface
+    made_ground = rampart("rampart-" + name[-1], passage=name[-1] == GATE_PIECE)
+    ground = made_ground.surface
     made = Fine(name)
     rng = made.rng
     columns, rows = ground.shape[0] - 1, ground.shape[1] - 1
@@ -408,6 +437,8 @@ def blades(name, count=5200):
     while left > 0:
         cell = int(np.searchsorted(share, rng.random()))
         i, j = min(cell // rows, columns - 1), cell % rows
+        if name[-1] == GATE_PIECE and in_passage(i, j, columns, ground):
+            continue
         u, v = rng.random(), rng.random()
         p = ground[i, j] * (1 - u) * (1 - v) + ground[i + 1, j] * u * (1 - v) + ground[i, j + 1] * (1 - u) * v + ground[i + 1, j + 1] * u * v
         out = unit(np.cross(ground[i, j + 1] - ground[i, j], ground[i + 1, j] - ground[i, j]))
@@ -734,10 +765,10 @@ def revetment(name):
     return made
 
 
-def sign(made, middle, size=0.62):
+def sign(made, middle, size=0.62, ahead=(1.0, 0.0, 0.0)):
     """The silver sign of the house: a star of eight rays over a leaf."""
     rng = made.rng
-    ahead = np.array((1.0, 0.0, 0.0))
+    ahead = np.asarray(ahead, float)
     for k in range(8):
         turn = math.tau * k / 8
         long = size * (1.0 if k % 2 == 0 else 0.55)
@@ -746,29 +777,36 @@ def sign(made, middle, size=0.62):
 
 
 def gate(name):
-    """The gate's frame: two carved posts and a level beam, across Z, open 6.4 m wide and 4.9 m high."""
+    """The timber of the gate's passage in the frame of its rampart piece (X along the wall, Z outward): the carved sides from the inner foot to the outer one, the ceiling under the walk, and a post-and-lintel at each mouth."""
     made = Fine(name)
     rng = made.rng
+    high, half = PASS_HIGH, PASS_HALF
+    mouths = [float(np.interp(high, [q[1] for q in PROFILE[3:8]], [q[0] for q in PROFILE[3:8]])), float(np.interp(high, [q[1] for q in PROFILE[19:13:-1]], [q[0] for q in PROFILE[19:13:-1]]))]
+    top_at = lambda z: min(high, float(np.interp(z, [p[0] for p in PROFILE], [p[1] for p in PROFILE])) + 0.22)
     for way in (-1, 1):
-        z = way * 3.75
-        made.beam((0.0, -0.4, z), (0.0, 6.1, z), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), 0.42, 0.42, pale(rng, 0.97, 0.02), TURNED, rng.uniform(0, 9), 8, 0.07, 0.008)
-        for y in (0.35, 2.4, 4.5):
-            made.round([((0.0, y, z), 0.62, [1.0] * 10), ((0.0, y + 0.12, z), 0.62, [1.0] * 10)], silver(rng), OUTER, 0.4, 10, capped=True)
-        for face in (-1, 1):
-            for turn in (-1, 1):
-                made.curve([(face * 0.45, y, z + turn * 0.2 * math.sin(3.0 * y)) for y in np.linspace(0.6, 4.4, 15)], [0.03] * 15, silver(rng), OUTER, 0.4, 4)
-        made.round([((0.0, y, z), r, [1.0] * 8) for y, r in ((6.05, 0.34), (6.3, 0.5), (6.6, 0.42), (7.3, 0.0))], silver(rng), OUTER, 0.4, 8)
-        made.beam((0.0, -0.4, way * 5.6), (0.0, 4.6, way * 5.6), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), 0.2, 1.45, pale(rng, 0.9, 0.03), TURNED, rng.uniform(0, 9), 4, 0.04, 0.006)
-    made.beam((0.0, 5.32, -5.4), (0.0, 5.32, 5.4), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), 0.36, 0.4, pale(rng, 1.0, 0.02), TURNED, rng.uniform(0, 9), 8, 0.06, 0.006)
-    for face in (-1, 1):
-        for level in (5.02, 5.62):
-            made.stick((face * 0.37, level, -5.3), (face * 0.37, level, 5.3), 0.006, 0.02, silver(rng), OUTER, 0.4)
-        for z in (-2.2, 0.0, 2.2):
-            for k in range(8):
-                turn = math.tau * k / 8
-                way, side = np.array((0.0, math.cos(turn), math.sin(turn))), np.array((0.0, -math.sin(turn), math.cos(turn)))
-                long, middle = 0.27 if k % 2 == 0 else 0.15, np.array((face * 0.385, 5.32, z))
-                made.turned([made.vertex(p, (face, 0.0, 0.0), silver(rng), OUTER, 0.4) for p in (middle, middle + way * long * 0.35 + side * 0.03, middle + way * long, middle + way * long * 0.35 - side * 0.03)], np.array((face, 0.0, 0.0)))
+        z = PASS_FROM + 0.1
+        while z < PASS_TO - 0.1:
+            wide = min(rng.uniform(0.27, 0.36), PASS_TO - z)
+            top = max(top_at(z), top_at(z + wide))
+            made.beam((way * half, -0.4, z + wide / 2), (way * half, top, z + wide / 2), (-way, 0.0, 0.0), (0.0, 0.0, 1.0), rng.uniform(0.07, 0.09), wide / 2 - 0.006, pale(rng, 0.86, 0.08), TURNED, rng.uniform(0, 9), 1, 0.012, 0.0)
+            z += wide
+        for level in (0.9, 2.5):
+            made.stick((way * (half - 0.03), level, PASS_FROM + 0.4), (way * (half - 0.03), level, PASS_TO - 0.4), 0.05, 0.11, pale(rng, 0.98, 0.02), TURNED, 2.0)
+            made.stick((way * (half - 0.085), level, PASS_FROM + 0.5), (way * (half - 0.085), level, PASS_TO - 0.5), 0.004, 0.016, silver(rng), OUTER, 0.4)
+        for z in np.arange(mouths[0] + 1.2, mouths[1] - 0.6, 3.3):
+            ahead = np.array((-way, 0.0, 0.0))
+            sign(made, np.array((way * (half - 0.1), 1.7, z)), 0.62, ahead)
+    for z in np.arange(mouths[0], mouths[1] + 0.01, 0.9):
+        made.stick((-half - 0.12, high - 0.07, z), (half + 0.12, high - 0.07, z), 0.12, 0.07, pale(rng, 0.9, 0.04), TURNED, rng.uniform(0, 9))
+    for z in (mouths[0], mouths[1]):
+        for way in (-1, 1):
+            at = way * (half + 0.1)
+            made.stick((at, -0.4, z), (at, high + 0.55, z), 0.2, 0.2, pale(rng, 0.97, 0.02), TURNED, rng.uniform(0, 9), caps=True)
+            for y in (0.4, 1.9, 3.1):
+                made.stick((at, y, z), (at, y + 0.1, z), 0.25, 0.25, silver(rng), OUTER, 0.4, caps=True)
+        made.stick((-half - 0.4, high + 0.3, z), (half + 0.4, high + 0.3, z), 0.3, 0.25, pale(rng, 1.0, 0.02), TURNED, rng.uniform(0, 9), caps=True)
+        made.stick((-half - 0.4, high + 0.06, z), (half + 0.4, high + 0.06, z), 0.31, 0.012, silver(rng), OUTER, 0.4)
+    made.rows = [(row[0] + PASS_AT, *row[1:]) for row in made.rows]
     return made
 
 
@@ -1060,10 +1098,14 @@ def leafy_parts():
 
 STONE = "lorien_stone"
 RAMPARTS = ("rampart-a", "rampart-b", "rampart-c", "rampart-d")
+def rampart_gate(name):
+    return rampart(name, passage=True)
+
+
 PARTS = {"flet-deck": (deck, FLET), "flet-arms": (arms, BARK), "flet-rail": (rail, FLET), "flet-rail-post": (rail_post, FLET), "flet-chain": (chain, "lorien_chain"), "flet-step": (step, FLET),
          "flet-lamp": (lamp, FLET), "flet-crystal": (crystal, "lorien_crystal"), "flet-chime": (chime, FLET), "flet-boughs": (boughs, BARK), "deck-far": (deck_whole, "lorien_far"),
          "mallorn-bole": (bole, BARK), "bole-far": (bole_whole, "lorien_far"), "bole-far-stair": (bole_whole, "lorien_far"), "mallorn-grove-trunk": (grove_trunk, BARK), "mallorn-wood-trunk": (wood_trunk, BARK),
-         **{name: (rampart, TURF) for name in RAMPARTS}, **{name.replace("-", "-blades-"): (blades, BLADES) for name in RAMPARTS}, **{name + "-far": (far_rampart, TURF) for name in RAMPARTS},
+         **{name: (rampart_gate if name.endswith(GATE_PIECE) else rampart, TURF) for name in RAMPARTS}, **{name.replace("-", "-blades-"): (blades, BLADES) for name in RAMPARTS}, **{name + "-far": (far_rampart, TURF) for name in RAMPARTS},
          "revetment": (revetment, FLET), "revetment-west": (revetment, FLET), "gate-frame": (gate, FLET), "stone-bridge": (bridge, STONE), "stone-fountain": (fountain, STONE), "stone-basin": (basin, STONE), "stone-bench": (bench, STONE),
          "hall-celeborn": (hall, FLET), "hall-pavilion": (hall, FLET), "hall-forge": (hall, FLET), "tower": (tower, FLET), "screen-slits": (screen, FLET), "screen-open": (screen, FLET),
          **{"lawn-" + kind: (lawn, BLADES) for kind in ("grass", "elanor", "niphredil")}}

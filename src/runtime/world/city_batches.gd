@@ -8,6 +8,7 @@ const LAWN_CELL: float = 14.0
 const FAR_TREE: float = 34.0
 const OUTER: int = 1
 const INNER: int = 2
+const GATE_KIND: String = "a"
 
 class Batch:
 	extends RefCounted
@@ -145,19 +146,15 @@ static func wall(said: Dictionary, out: Array[RefCounted]) -> void:
 			one.box = AABB(Vector3(-13.0, -8.0, -13.0) + Vector3(sin(turn), 0.0, cos(turn)) * 7.5, Vector3(26.0, 15.0, 26.0)).grow(6.0)
 			one.add(Transform3D(Basis(Vector3.UP, turn), Vector3(sin(turn), 0.0, cos(turn)) * -one.curve.x))
 			out.append(one)
-	for value: Variant in TypedRead.arr(said, "ends"):
-		var row: Array = value
-		var closing := Batch.new()
-		closing.file = "house_parts/lorien/" + ("revetment" if TypedRead.num_of(row[2]) == 0.0 else "revetment-west")
-		closing.middle = Vector3(TypedRead.num_of(row[0]), 0.0, TypedRead.num_of(row[1]))
-		closing.add(Transform3D.IDENTITY)
-		out.append(closing)
-	var gate := Batch.new()
-	gate.file = "house_parts/lorien/gate-frame"
-	var stands := MallornFrames.pair(said["gate"])
-	gate.middle = Vector3(stands.x, 0.0, stands.y)
-	gate.add(Transform3D.IDENTITY)
-	out.append(gate)
+		if kind == GATE_KIND:
+			var timber := Batch.new()
+			timber.file = "house_parts/lorien/gate-frame"
+			timber.until = near
+			var round_turn := TypedRead.num(row, "turn")
+			timber.middle = Vector3(spot.x, 0.0, spot.y) + Vector3(sin(round_turn), 0.0, cos(round_turn)) * TypedRead.num_of(bend[0])
+			timber.box = AABB(Vector3(-13.0, -8.0, -13.0), Vector3(26.0, 15.0, 26.0)).grow(6.0)
+			timber.add(Transform3D(Basis(Vector3.UP, round_turn) * Basis.from_scale(Vector3(TypedRead.num_of(bend[1]), 1.0, 1.0)), Vector3.ZERO))
+			out.append(timber)
 
 
 static func stream(water: Dictionary, out: Array[RefCounted]) -> void:

@@ -6,6 +6,7 @@ import gzip
 import json
 import math
 import random
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -17,15 +18,14 @@ FOLDER = "house_parts/lorien/"
 CELL = parts.CELL
 CENTRE = (423.5, -142.5)
 FRAMES = {"space:lorien": ((423.5, -142.5), 0.0), "space:on-a-great-talan": ((417.5, -138.5), parts.HIGH)}
-LINE = (("line", (422.5, -147.0), (425.5, -147.0), 3), ("arc", (425.5, -144.5), 2.5, 0.0, 4), ("line", (428.0, -144.5), (428.0, -140.5), 4),
+LINE = (("line", (422.0, -147.0), (425.5, -147.0), 4), ("arc", (425.5, -144.5), 2.5, 0.0, 4), ("line", (428.0, -144.5), (428.0, -140.5), 4),
         ("arc", (425.5, -140.5), 2.5, 90.0, 4), ("line", (425.5, -138.0), (421.5, -138.0), 4), ("arc", (421.5, -140.5), 2.5, 180.0, 4),
-        ("line", (419.0, -140.5), (419.0, -144.5), 4), ("arc", (420.5, -144.5), 1.5, 270.0, 2), ("line", (420.5, -146.0), (421.5, -146.0), 1))
-SPUR = ("line", (421.5, -148.0), (422.5, -148.0), 1)
-TOE = 13.1
+        ("line", (419.0, -140.5), (419.0, -144.0), 4), ("arc", (422.0, -144.0), 3.0, 270.0, 4))
+CAUSEWAY = ((420.5, -148.0, 5.0), (420.5, -149.4, 4.6), (420.5, -150.6, 4.6))
 WHOLE = 1000.0
-TRENCH = ((421.0, -146.86), (421.0, -147.6), (421.03, -148.4), (421.3, -148.95), (421.85, -149.16), (422.5, -149.08), (423.0, -148.6), (423.33, -148.15))
-CAUSEWAY = ((422.6, -147.0, 11.0), (421.9, -147.0, 9.0), (420.2, -147.0, 5.0), (420.0, -147.5, 5.0), (420.0, -148.4, 4.6), (420.2, -149.4, 4.6), (420.6, -150.4, 4.6))
-GATE = (421.5, -147.0)
+GATE_KIND = "a"
+GATE_PIECE = len(LINE) * 4 - 1
+LIP = 0.35
 FLETS = {"22015": ("low", "encircled by a low railing"), "22016": ("", "wooden stairs circle the massive trunk"), "22017": ("", "not encircled by any rail"), "22018": ("", ""), "22019": ("", ""),
          "22022": ("low", "low railing"), "22023": ("low", "narrow railing"), "22029": ("low", "low railing"), "22035": ("low", "low wooden railing"), "21983": ("chain", "fine silver chain resting on smooth black iron posts"),
          "21984": ("", ""), "21993": ("", ""), "22028": ("", ""), "22030": ("", ""), "22031": ("", ""), "22032": ("", ""), "22033": ("", ""), "22034": ("", ""), "22528": ("", ""), "22529": ("", ""),
@@ -86,9 +86,8 @@ def outline(row):
 
 
 def pieces():
-    """The wall's pieces in order, each with its run and the toe its ground is cut to: the first, the last and the second half of the last bend are short."""
-    whole = [(row, run, i) for row in LINE for i, run in enumerate(runs(row))]
-    return [(row, run, TOE if at == 0 or at == len(whole) - 1 or (row is LINE[-2] and i == 1) else WHOLE) for at, (row, run, i) in enumerate(whole)]
+    """The wall's pieces in order, each with its run: one closed ring of whole pieces."""
+    return [(row, run) for row in LINE for run in runs(row)]
 
 
 def run_outline(run):
@@ -116,14 +115,15 @@ def off_line(x, z, line):
     """Distance from a polyline, positive on its outer side (the right hand of its way, seen from above), and whether the nearest point is a true foot, not an end."""
     x, z = np.asarray(x, float), np.asarray(z, float)
     best, side, foot = np.full(x.shape, 1e9), np.ones(x.shape), np.zeros(x.shape, bool)
-    for i, (a, b) in enumerate(zip(line[:-1], line[1:], strict=True)):
+    closed = bool(np.allclose(line[0], line[-1]))
+    for i, (a, b) in enumerate(pairwise(line)):
         way = b - a
         share = ((x - a[0]) * way[0] + (z - a[1]) * way[1]) / float(way @ way)
         t = np.clip(share, 0.0, 1.0)
         dx, dz = x - a[0] - way[0] * t, z - a[1] - way[1] * t
         far = np.hypot(dx, dz)
         nearer = far < best - 1e-9
-        inside_run = ~(((i == 0) & (share < -1e-6)) | ((i == len(line) - 2) & (share > 1 + 1e-6)))
+        inside_run = closed | ~(((i == 0) & (share < -1e-6)) | ((i == len(line) - 2) & (share > 1 + 1e-6)))
         best = np.where(nearer, far, best)
         side = np.where(nearer, np.sign(way[0] * dz - way[1] * dx + 1e-12), side)
         foot = np.where(nearer, inside_run, foot)
@@ -138,7 +138,7 @@ def around(x, z, shape):
     """Signed distance from the closed outline of the hill: negative inside the city."""
     ring = np.vstack([shape, shape[:1]])
     inside = np.zeros(np.shape(x), bool)
-    for a, b in zip(ring[:-1], ring[1:], strict=True):
+    for a, b in pairwise(ring):
         with np.errstate(divide="ignore", invalid="ignore"):
             cross = (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]
         inside ^= ((a[1] > z) != (b[1] > z)) & (x < cross)
@@ -148,15 +148,13 @@ def around(x, z, shape):
 class Ground:
     def __init__(self, rooms):
         self.line = joined()
-        self.spur = np.array(outline(SPUR))
-        self.trench = np.array([spot(p) for p in TRENCH])
         self.causeway = [(*spot(p[:2]), p[2]) for p in CAUSEWAY]
-        self.pieces = [(run_outline(run), toe) for _, run, toe in pieces()]
+        self.pieces = [run_outline(run) for _, run in pieces()]
         self.wet = [spot(cell) for cell, row in rooms.items() if row["terrain"] in WET]
 
     def raised(self, x, z):
         out = np.zeros(np.shape(x))
-        for (ax, az, ar), (bx, bz, br) in zip(self.causeway[:-1], self.causeway[1:], strict=True):
+        for (ax, az, ar), (bx, bz, br) in pairwise(self.causeway):
             way = np.array((bx - ax, bz - az))
             t = np.clip(((x - ax) * way[0] + (z - az) * way[1]) / float(way @ way), 0.0, 1.0)
             far = np.hypot(x - ax - way[0] * t, z - az - way[1] * t) - (ar + (br - ar) * t)
@@ -167,7 +165,7 @@ class Ground:
         here = near_line(x, z, [p[:2] for p in self.causeway])
         ring = around(x, z, self.line)
         middle = sum(ROAD) / 2
-        round_ = ease(ROAD[1] - middle + 0.5 - np.abs(ring - middle), 0.0, 1.0) * ease(near_line(x, z, self.trench), 9.0, 12.0) * ease(ring, 1.0, 3.0)
+        round_ = ease(ROAD[1] - middle + 0.5 - np.abs(ring - middle), 0.0, 1.0) * ease(ring, 1.0, 3.0)
         return np.maximum(ease(3.4 - here, 0.0, 1.0), round_)
 
     def level(self, x, z):
@@ -182,33 +180,21 @@ class Ground:
         level = np.where(ring < 0.0, level + swell * ease(-ring, 12.0, 20.0) * 0.5, level)
         for a in self.wet:
             level = np.where(np.maximum(np.abs(x - a[0]), np.abs(z - a[1])) < CELL / 2 - 0.5, -2.2, level)
-        dug = parts.WATER_LEVEL - 0.45 + np.maximum(0.0, near_line(x, z, self.trench) - 2.0) * 1.05
-        level = np.minimum(level, np.maximum(dug, -6.6))
-        for line, toe in ((self.line, None), (self.spur, TOE)):
-            here, foot = off_line(x, z, line)
-            last = np.full(x.shape, TOE if toe else parts.EDGE_OUT)
-            if toe is None:
-                last = np.where(self.short(x, z), TOE, last)
-            under = foot & (here > parts.EDGE_IN) & (here < last)
-            beds = [np.interp(np.clip(here + step, parts.EDGE_IN, last), [p[0] for p in parts.PROFILE], [p[1] for p in parts.PROFILE]) for step in (-SPACING, 0.0, SPACING)]
-            level = np.where(under, np.minimum(level, np.minimum.reduce(beds) - 0.35), level)
-        return level
-
-    def short(self, x, z):
-        """Where the wall ends at its toe because the lane to the gate or the bridge's own fosse passes: under the pieces that wall() makes short."""
-        x, z = np.asarray(x, float), np.asarray(z, float)
-        near = np.stack([near_line(x, z, outline) for outline, _ in self.pieces])
-        return np.array([toe for _, toe in self.pieces])[near.argmin(axis=0)] == TOE
+        here, foot = off_line(x, z, self.line)
+        under = foot & (here > parts.EDGE_IN) & (here < parts.EDGE_OUT)
+        beds = [np.interp(np.clip(here + step, parts.EDGE_IN, parts.EDGE_OUT), [p[0] for p in parts.PROFILE], [p[1] for p in parts.PROFILE]) for step in (-SPACING, 0.0, SPACING)]
+        return np.where(under, np.minimum(level, np.minimum.reduce(beds) - LIP), level)
 
     def hidden(self, x, z):
         """Deep under the wall, where no ground is needed."""
         here, foot = off_line(x, z, self.line)
-        return foot & (here > parts.EDGE_IN + 2.5) & (here < np.where(self.short(x, z), TOE, parts.EDGE_OUT) - 2.5)
+        return foot & (here > parts.EDGE_IN + 2.5) & (here < parts.EDGE_OUT - 2.5)
 
 
 def rooms_of(space, whole=False):
     """The rooms of the frame: those on its ground by cell, or all of them in rows."""
-    held = json.load(gzip.open("data/world/edges.json.gz"))["frames"][space]["rooms"]
+    with gzip.open("data/world/edges.json.gz") as handle:
+        held = json.load(handle)["frames"][space]["rooms"]
     names = {}
     for path in ("021", "022", "119"):
         for block in Path("data/map/rooms/%s.txt" % path).read_text(encoding="utf-8").split("\nroom ")[1:]:
@@ -265,17 +251,15 @@ def land(ground, kept):
     for gone in (hidden, far):
         laid[gone[:-1, :-1] & gone[1:, :-1] & gone[:-1, 1:] & gone[1:, 1:]] = 0
     steep = np.hypot(*np.gradient(level, SPACING))
-    soil = np.clip(0.55 * ease(steep, 0.5, 1.2) + 0.25 * ease(near_line(x, z, ground.trench), 4.0, 1.0), 0, 1)
+    soil = np.clip(0.55 * ease(steep, 0.5, 1.2), 0, 1)
     return {"spacing": SPACING, "reach": REACH, "tile": TILE, "level": packed(level * 100), "soil": packed(soil * 100), "paved": packed(ground.paved(x, z) * 100), "laid": packed(laid)}
 
 
 def wall(rng):
     out, last = [], ""
-    for _, (middle, turn, radius, long), toe in pieces():
-        last = rng.choice([k for k in "abcd" if k != last])
-        out.append(wall_piece(last, middle, turn, radius, long, toe))
-    middle, turn, radius, long = runs(SPUR)[0]
-    out.append(wall_piece("b", middle, turn, radius, long, TOE))
+    for at, (_, (middle, turn, radius, long)) in enumerate(pieces()):
+        last = GATE_KIND if at == GATE_PIECE else rng.choice([k for k in "bcd" if k != last])
+        out.append(wall_piece(last, middle, turn, radius, long, WHOLE))
     return out
 
 
@@ -283,24 +267,18 @@ def wall_piece(kind, middle, turn, radius, long, toe):
     return {"kind": kind, "at": [round(float(middle[0]), 3), round(float(middle[1]), 3)], "turn": round(turn, 5), "curve": [round(radius, 3), round(long / parts.WALL_LONG, 5), toe]}
 
 
-def ends():
-    """The cut ends of the wall, each closed with carved timber: where it stands, and 1 where it looks west."""
-    return [[*map(float, spot(at)), west] for at, west in (((422.5, -147.0), 1), ((421.5, -146.0), 0), ((421.5, -148.0), 1), ((422.5, -148.0), 0))]
-
-
 def stream(ground):
-    """The middle line of the water in the fosse, in two runs: round the hill, and under the bridge."""
-    round_ = []
-    for row in LINE[:-1]:
+    """The middle line of the water in the fosse: one closed line round the whole ring, under the bridge as everywhere."""
+    ring = []
+    for row in LINE:
         for middle, turn, radius, long in runs(row):
-            for x in np.linspace(-long / 2, long / 2, 7 if radius else 3):
+            for x in np.linspace(-long / 2, long / 2, 7 if radius else 3)[:-1]:
                 at = turn + x / radius if radius else turn
                 away = np.array((math.sin(at), math.cos(at)))
                 base = middle + away * radius if radius else middle + x * np.array((math.cos(turn), -math.sin(turn)))
-                round_.append(base + away * parts.FOSSE_AT)
-    start, stop = spot((423.33, -148.15))[0], spot((420.5 - 1.5 * math.sin(math.pi / 4), 0))[0]
-    kept = [p for p in round_ if not (p[1] > 80 and p[0] < start and p[0] > stop)]
-    return [[[round(float(v), 2) for v in p] for p in line] for line in (kept, ground.trench[::1])]
+                ring.append(base + away * parts.FOSSE_AT)
+    ring.append(ring[0])
+    return [[[round(float(v), 2) for v in p] for p in ring]]
 
 
 def river_line():
@@ -377,7 +355,7 @@ def spots(rng, ground, count, box):
     """Chance places with what the ground says of each."""
     x, z = np.array([(rng.uniform(box[0], box[1]), rng.uniform(box[2], box[3])) for _ in range(count)]).T
     way = near_line(x, z, [p[:2] for p in ground.causeway])
-    return zip(x, z, around(x, z, ground.line), ground.level(x, z), ground.paved(x, z), way, near_line(x, z, ground.trench), strict=True)
+    return zip(x, z, around(x, z, ground.line), ground.level(x, z), ground.paved(x, z), way, strict=True)
 
 
 def in_room(x, z, rooms, more):
@@ -388,7 +366,7 @@ def grove(rng, ground, rooms):
     """Mallorns on the open ground between the rooms, inside the wall and on the shelf outside it."""
     held, trunks = [spot(cell) for cell in rooms], [spot(tree[0]) for tree in TREES]
     out = []
-    for x, z, ring, level, paved, way, _ in spots(rng, ground, 9000, (-150, 150, -150, 150)):
+    for x, z, ring, level, paved, way in spots(rng, ground, 9000, (-150, 150, -150, 150)):
         if not (ring < -11.0 or 33.0 < ring < 52.0) or paved > 0.01 or way < 13.0:
             continue
         if in_room(x, z, held, 1.2) or any(math.hypot(x - t[0], z - t[1]) < 11.0 for t in trunks) or any(math.hypot(x - row[0], z - row[1]) < 8.5 for row in out):
@@ -402,8 +380,8 @@ def lawn(rng, ground, rooms):
     taken, trunks = [spot(cell) for cell, row in rooms.items() if row["id"] not in LAWN_ROOMS], [spot(tree[0]) for tree in TREES]
     beds = [(rng.uniform(-70, 75), rng.uniform(-70, 75), rng.uniform(3, 8), rng.choice(("elanor", "niphredil"))) for _ in range(44)] + [(-8, 8, 6, "niphredil"), (-3, 12, 5, "elanor")]
     beds += [(a + rng.uniform(-6, 6), b + rng.uniform(-6, 6), 4.0, kind) for (a, b), kind in ((spot((420.0, -149.2)), "elanor"), (spot((422.6, -149.6)), "niphredil"))]
-    for x, z, ring, level, paved, _, trench in spots(rng, ground, 16000, (-80, 80, -80, 124)):
-        if not (ring < -10.0 or (24.5 < ring < 40.0 and z > 60.0)) or paved > 0.2 or trench < 6.0:
+    for x, z, ring, level, paved, _ in spots(rng, ground, 16000, (-80, 80, -80, 124)):
+        if not (ring < -10.0 or (24.5 < ring < 40.0 and z > 60.0)) or paved > 0.2:
             continue
         if in_room(x, z, taken, 0.0) or any(math.hypot(x - t[0], z - t[1]) < 4.0 for t in trunks):
             continue
@@ -439,8 +417,8 @@ def scene():
     kept = kept_cells(ground, rooms)
     line = river_line()
     return {"_what": "The dressing of Caras Galadhon round its rooms (FEAT.751), written by tools/house_lab/lorien_city.py; metres from the middle of the ring, x east, z south.",
-            "land": land(ground, kept), "wall": wall(rng), "wall_near": WALL_NEAR, "blades_to": BLADES_TO, "ends": ends(),
-            "gate": [round(float(v), 2) for v in spot(GATE)], "water": {"level": parts.WATER_LEVEL, "half": parts.STREAM_HALF, "lines": stream(ground)},
+            "land": land(ground, kept), "wall": wall(rng), "wall_near": WALL_NEAR, "blades_to": BLADES_TO,
+            "water": {"level": parts.WATER_LEVEL, "half": parts.STREAM_HALF, "lines": stream(ground)},
             "trees": [{"at": [round(float(v), 2) for v in spot(at)], "size": size, "turn": round(math.radians(turn), 4), "stair": stair} for at, size, turn, stair in TREES],
             "stair": {"high": parts.HIGH, "steps": parts.STAIR_STEPS, "rise": parts.STEP_RISE, "turn": round(parts.STEP_TURN, 6)},
             "grown": parts.TREE_SCALE, "near_to": NEAR_TO, "mid_to": MID_TO, "grove": grove(rng, ground, rooms), "lawn": lawn(rng, ground, rooms),

@@ -146,7 +146,7 @@ func stand(batch: CityBatches.Batch, under: Node3D) -> void:
 		if ModelMeshes.is_stand_in(mesh):
 			if under == _parts:
 				_awaiting += 1
-			KitLoad.when_in(KitLoad.paths_of(mesh), stand_late.bind(batch, under.get_instance_id()))
+			KitLoad.when_in(KitLoad.paths_of(mesh), stand_late.bind(batch, under.get_instance_id()), gave_up.bind(batch, under.get_instance_id()))
 			return
 		material = worn(mesh, batch.wear, batch.curve)
 	var many := MultiMesh.new()
@@ -176,6 +176,13 @@ func stand_late(batch: CityBatches.Batch, id: int) -> void:
 	if under == _parts:
 		_awaiting -= 1
 	stand(batch, under)
+
+
+func gave_up(batch: CityBatches.Batch, id: int) -> void:
+	push_error("MallornCity: the model %s did not load and is not drawn" % batch.file)
+	var under := instance_from_id(id) as Node3D
+	if under != null and under == _parts and not under.is_queued_for_deletion():
+		_awaiting -= 1
 
 
 func lay(sheet: CityBatches.Sheet) -> void:
