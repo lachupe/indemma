@@ -63,18 +63,28 @@ var count: int = 0
 var data: PackedByteArray = PackedByteArray()
 var reason: String = ""
 var load_ms: int = 0
+var refused_file: Array = []
+
+static func _stamp_of(path: String) -> Array:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return [path]
+	return [path, FileAccess.get_modified_time(path), file.get_length()]
 
 static func of(ways: BakedEdges, on_layout: MapLayout = null) -> SidePieces:
-	if ways == null or ways.bake_pieces != null:
-		return ways.bake_pieces as SidePieces if ways != null else null
+	if ways == null:
+		return null
+	var kept := ways.bake_pieces as SidePieces
+	if kept != null and kept.refused_file.is_empty():
+		return kept
 	var path: String = MapBake.in_map(ways.catalogue_of(), FILE)
-	var stamp: Array = WorldPack.stamp_of(path)
-	if stamp == ways.refused_pieces:
+	var stamp: Array = _stamp_of(path)
+	if kept != null and kept.refused_file == stamp:
 		return null
 	var made := SidePieces.new()
-	ways.pieces_reads += 1
 	if not made.read(path):
-		ways.refused_pieces = stamp
+		made.refused_file = stamp
+		ways.bake_pieces = made
 		if stamp.size() > 1:
 			push_error("SidePieces: " + made.reason)
 		return null

@@ -31,19 +31,18 @@ func write_pieces(folder: String, header: Dictionary) -> void:
 	file.store_buffer(packed)
 	file.close()
 
-func looked_up(ways: BakedEdges) -> int:
-	var found: int = 0
+func expect(ways: BakedEdges, found: int, reads: int, said: int, when: String) -> void:
+	var said_before: int = refusals.said
+	var before: Object = ways.bake_pieces
+	var made: Dictionary = {}
+	var got: int = 0
 	for i: int in range(LOOKUPS):
 		if SidePieces.of(ways) != null:
-			found += 1
-	return found
-
-func expect(ways: BakedEdges, found: int, reads: int, said: int, when: String) -> void:
-	var read_before: int = ways.pieces_reads
-	var said_before: int = refusals.said
-	var got: int = looked_up(ways)
+			got += 1
+		if ways.bake_pieces != null and ways.bake_pieces != before:
+			made[ways.bake_pieces.get_instance_id()] = true
 	check_eq(got, found, "%s: lookups that find a table" % when)
-	check_eq(ways.pieces_reads - read_before, reads, "%s: reads of the file" % when)
+	check_eq(made.size(), reads, "%s: tables made by reading the file" % when)
 	check_eq(refusals.said - said_before, said, "%s: times the refusal is said" % when)
 
 func run() -> void:

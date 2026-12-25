@@ -17,8 +17,6 @@ var rows: WorldRows = null
 var refused: String = ""
 var doors: EdgeDoors = EdgeDoors.new()
 var bake_pieces: Object = null
-var refused_pieces: Array = []
-var pieces_reads: int = 0
 var hung: Dictionary = {}
 var _catalogue: WeakRef = null
 var _secret_sides: Dictionary[String, int] = {}
@@ -85,7 +83,6 @@ func take(table: WorldRows) -> void:
 	_secret_sides_read = false
 	_lock.unlock()
 	bake_pieces = null
-	refused_pieces = []
 
 static func exit_door_value(catalogue: MapCatalogue, id: String, direction: String, field: String) -> Variant:
 	var ways: BakedEdges = of(catalogue)
