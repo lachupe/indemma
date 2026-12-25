@@ -86,6 +86,8 @@ class Rules:
         for a, b, fa, fb in ((h[:, :-1], h[:, 1:], f[:, :-1], f[:, 1:]), (h[:-1, :], h[1:, :], f[:-1, :], f[1:, :])):
             self.assertTrue(np.all(fa[a - b >= fl.FACE_DROP] > 0), "a drop with no face")
             self.assertTrue(np.all(fb[b - a >= fl.FACE_DROP] > 0), "a drop with no face")
+        drops = fl.drop_points(h)
+        self.assertTrue(np.all(f[drops & (land.kind == fl.OPEN) & (land.water == 0)] > 0), "a drop with no face")
 
 class GameMapping(unittest.TestCase):
     """Contract: a room's own points, read back through the game's window mapping, are that room's points (the bake's row offset once matched
@@ -328,6 +330,43 @@ class ShellPlaneStoreys(unittest.TestCase):
             fl.decode(b"D" + zlib.compress(raw), {})
 
 
+class GroundFaces(unittest.TestCase):
+    """Contract: every dry open point states the family a face cut there would have (the client cuts the land under a drawn room or plot):
+    the kind of its own land, whether or not a drop of the baked land is near; a drop's own face and every point that is no open land keep
+    what they have."""
+
+    def land(self, terrain, facts=None):
+        return fl.make({"1": row(0, 0, 0, terrain=terrain)}, facts)
+
+    def open_dry(self, land):
+        return (land.kind == fl.OPEN) & (land.water == 0)
+
+    def test_a_rock_hill_without_a_drop_states_rock(self):
+        land = self.land("MOUNTAINS")
+        self.assertTrue(max(float(np.abs(np.diff(land.height, axis=a)).max()) for a in (0, 1)) < fl.FACE_DROP)
+        self.assertTrue(np.all(land.face[self.open_dry(land)] == 1 + fk.ROCK))
+
+    def test_an_earth_hill_without_a_drop_states_earth(self):
+        land = self.land("FIELD")
+        self.assertTrue(np.all(land.face[self.open_dry(land)] == 1 + fk.CLAY))
+
+    def test_dry_hills_state_sandstone(self):
+        land = self.land("HILLS", {"1": {"terrain": "HILLS", "region": fk.DRY_REGIONS[0]}})
+        self.assertTrue(np.all(land.face[self.open_dry(land)] == 1 + fk.SANDSTONE))
+
+    def test_a_room_point_states_none(self):
+        land = self.land("MOUNTAINS")
+        self.assertFalse((land.face[land.kind == fl.ROOM] > 0).any())
+
+    def test_a_drop_keeps_its_own_face(self):
+        tagged = np.zeros((4, 4), np.uint8)
+        tagged[1, 1] = 1 + fk.ICE
+        kind = np.zeros((4, 4), np.uint8)
+        got = fl.ground_faces(tagged, kind, np.zeros((4, 4), np.uint8), np.zeros((4, 4), np.int32), ["1"], {}, {"1": row(0, 0, 0)})
+        self.assertEqual(int(got[1, 1]), 1 + fk.ICE)
+        self.assertEqual(int(got[0, 0]), 1 + fk.CLAY)
+
+
 class Terraces(Rules, unittest.TestCase):
     def setUp(self):
         self.rows = {
@@ -344,7 +383,7 @@ class Terraces(Rules, unittest.TestCase):
 
     def test_faces_at_drops(self):
         self.assert_faces(self.land)
-        self.assertTrue((self.land.face > 0).any())
+        self.assertTrue(fl.drop_points(self.land.height).any(), "the land has a drop")
 
     def test_past_the_rooms_never_under_the_base(self):
         self.assertGreaterEqual(float(self.land.height.min()), self.land.base - UNDER_ROOM - 1e-3)
@@ -1101,7 +1140,7 @@ class CourseGround(unittest.TestCase):
         feet = np.ix_(stretch, (px > x0) & (px < x0 + 1.0))
         self.assertLessEqual(float(land.height[feet].max()), 0.0)
         strip = land.face[np.ix_(stretch, (px >= x0 - wander - 0.2) & (px <= x0 + 0.2))]
-        self.assertTrue(np.all(strip.max(axis=1) == 1 + fk.ROCK), "a face of rock in every row of the stretch")
+        self.assertTrue(np.all((strip == 1 + fk.ROCK).any(axis=1)), "a face of rock in every row of the stretch")
         self.assertTrue(np.all(land.cover[land.hill] == cover_codecs.LAYERS.index("rock")), "the rock is covered as a street")
         room = np.ix_((py > y0) & (py < y1), (px > x0) & (px < x0 + 1.0))
         self.assertTrue(np.all(land.kind[room] == fl.ROOM))
@@ -1160,4 +1199,4 @@ class CourseGround(unittest.TestCase):
         ix_in, ix_out, iy = int(np.argmin(abs(px + 1.8))), int(np.argmin(abs(px + 2.3))), int(np.argmin(abs(py - 0.0)))
         self.assertGreaterEqual(float(land.height[iy, ix_in] - land.height[iy, ix_out]), fl.FACE_DROP)
         line = (px[None, :] >= -2.4) & (px[None, :] <= -1.6) & (py[:, None] >= -2.3) & (py[:, None] <= 2.3)
-        self.assertTrue(np.any(land.face[line] > 0), "no cliff face along the open side")
+        self.assertTrue(np.any(fl.drop_points(land.height)[line]), "no cliff drop along the open side")
