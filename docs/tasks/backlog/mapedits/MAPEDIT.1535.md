@@ -152,3 +152,7 @@ The half size rock door was laid in the cliff, but the side row named drawer mod
 - remaining: bake; pictures 15279 east, 8896 north
 - source: <storage>/verify-queue/review-mapedit-1225.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Baked 2026-12-25
+
+The fix b290d4af3e is in main and in the bake f93076ff4d: the row 15279:east|15280:west has its drawer (way_object, rock door) and is not covered. Not yet seen in a picture: 15279:side:east.
