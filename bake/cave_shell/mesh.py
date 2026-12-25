@@ -4,6 +4,10 @@ rock's cap. Plan x east, y north; a vertex is (x, height over the storey's level
 The finish shapes the wall too: natural rock splays at the foot, bulges and curls in at the top; dug rock stands nearly upright."""
 from __future__ import annotations
 
+import functools
+import itertools
+from typing import NamedTuple
+
 import numpy as np
 
 from bake.side_pieces.walk_step import WALK_STEP
@@ -186,7 +190,7 @@ GRADE_SAMPLE = 0.25
 def path_points(path, apart=GRADE_SAMPLE):
     """Points along a walking line, about `apart` apart, both ends included."""
     pts = [np.asarray([path[0]], float)]
-    for (x0, y0), (x1, y1) in zip(path[:-1], path[1:]):
+    for (x0, y0), (x1, y1) in itertools.pairwise(path):
         n = max(2, int(np.hypot(x1 - x0, y1 - y0) / apart) + 1)
         t = np.linspace(0.0, 1.0, n)[1:]
         pts.append(np.stack([x0 + (x1 - x0) * t, y0 + (y1 - y0) * t], 1))
@@ -613,7 +617,7 @@ def veils(f, xs, ys):
                     if i - start >= VEIL_LEAST:
                         px, py = line[start:i, 0], line[start:i, 1]
                         lift = floor_field(f, px, py, f(px, py), SEED) - heights(f, px, py)[0]
-                        runs.append([[round(float(a), 2), round(float(b), 2), round(float(c), 2)] for a, b, c in zip(px, py, lift)])
+                        runs.append([[round(float(a), 2), round(float(b), 2), round(float(c), 2)] for a, b, c in zip(px, py, lift, strict=True)])
                     start = None
     return runs
 
@@ -1154,6 +1158,58 @@ def column_bounds(px, py, nx, ny):
     return low, high
 
 
+def leaning(t, tall, natural):
+    """How far a wall leans into the cave at the share `t` of its height: its foot and its head, and the dome of a tall natural cave."""
+    lean = natural * (FOOT_LEAN * (1 - t) ** 3 + HEAD_LEAN * t ** 2.5) + (1 - natural) * (0.1 * (1 - t) ** 3 + 0.3 * t ** 3)
+    return lean + natural * DOME * np.maximum(tall - 5.0, 0.0) * t ** 2
+
+
+def in_bounds(push, low, high):
+    """`push` led smoothly towards column_bounds()' `low` and `high`, which it never reaches."""
+    bound = np.where(push > 0, high, low)
+    finite = np.isfinite(bound)
+    safe = np.where(finite, bound, 1.0)
+    return np.where(finite, safe * np.tanh(push / safe), push)
+
+
+class WallLine(NamedTuple):
+    """What a loop's points know of their wall: place and normal, floor and height, finish, tunnel and opening, room to lean, bounds."""
+    px: np.ndarray
+    py: np.ndarray
+    nx: np.ndarray
+    ny: np.ndarray
+    floor: np.ndarray
+    tall: np.ndarray
+    natural: np.ndarray
+    rough: np.ndarray
+    notch: np.ndarray
+    half: np.ndarray
+    tunnel: np.ndarray
+    arch: np.ndarray
+    kept: np.ndarray
+    clear: np.ndarray
+    room: np.ndarray
+    low: np.ndarray
+    high: np.ndarray
+
+
+def wall_row(f, line, seed, h):
+    """The points of the wall along `line` at the heights `h`, leaned and roughened."""
+    px, py, nx, ny, fl, tall = line[:6]
+    t = np.clip((h - fl + SINK) / np.maximum(tall + SINK, 0.1), 0.0, 1.0)
+    lean = leaning(t, tall, line.natural)
+    bump = (value_noise(px / 2.9 + h * 0.21 + seed, py / 2.9 - h * 0.17) - 0.5) * 1.6 \
+        + (value_noise(px / 1.1 + 5.3, py / 1.1 + h * 0.6) - 0.5) * 0.5
+    push = (lean + line.rough * (bump + shelf(px, py, h) * SHELF_DEPTH) * (0.4 + 0.6 * np.sin(np.pi * t)) - line.notch * water_lines(h - fl)) * line.kept
+    up = np.clip((t - TUNNEL_SPRING) / (1.0 - TUNNEL_SPRING), 0.0, 1.0)
+    push = drawn_in(push, line.half * TUNNEL_CURVE * (1.0 - np.sqrt(1.0 - up * up)), line.tunnel * line.kept)
+    push = drawn_in(push, arch_push(px, py, h, fl, tall, line.room / LEAN_SHARE, seed), line.arch)
+    push = np.minimum(np.minimum(push, line.room), line.clear)
+    push = off_built_push(f, px, py, nx, ny, push)
+    push = in_bounds(push, line.low, line.high)
+    return np.stack([px - nx * push, h, -(py - ny * push)], axis=1)
+
+
 def walls(f, loops, own, seed):
     """(the wall up to the rock's top), (the wall above it, seen only from inside), (the rim from the top out to the cap), [each loop's foot],
     [each loop's head]. No wall stands
@@ -1169,7 +1225,7 @@ def walls(f, loops, own, seed):
     columns never cross."""
     low_v, low_i, high_v, high_i, rim_v, rim_i, feet, heads = [], [], [], [], [], [], [], []
     low_n = high_n = rim_n = 0
-    for lp, mine in zip(loops, own):
+    for lp, mine in zip(loops, own, strict=True):
         px, py = lp[:, 0], lp[:, 1]
         order = np.arange(len(px))
         e = 0.05
@@ -1198,25 +1254,9 @@ def walls(f, loops, own, seed):
         low_push, high_push = column_bounds(px, py, nx, ny)
         tunnel, half, _bowl = f.tunnelled(px, py)
 
-        def row(h):
-            t = np.clip((h - fl + SINK) / np.maximum(tall + SINK, 0.1), 0.0, 1.0)
-            lean = natural * (FOOT_LEAN * (1 - t) ** 3 + HEAD_LEAN * t ** 2.5) + (1 - natural) * (0.1 * (1 - t) ** 3 + 0.3 * t ** 3)
-            lean = lean + natural * DOME * np.maximum(tall - 5.0, 0.0) * t ** 2
-            bump = (value_noise(px / 2.9 + h * 0.21 + seed, py / 2.9 - h * 0.17) - 0.5) * 1.6 \
-                + (value_noise(px / 1.1 + 5.3, py / 1.1 + h * 0.6) - 0.5) * 0.5
-            push = (lean + rough * (bump + shelf(px, py, h) * SHELF_DEPTH) * (0.4 + 0.6 * np.sin(np.pi * t)) - notch * water_lines(h - fl)) * kept
-            up = np.clip((t - TUNNEL_SPRING) / (1.0 - TUNNEL_SPRING), 0.0, 1.0)
-            push = drawn_in(push, half * TUNNEL_CURVE * (1.0 - np.sqrt(1.0 - up * up)), tunnel * kept)
-            push = drawn_in(push, arch_push(px, py, h, fl, tall, room / LEAN_SHARE, seed), arch)
-            push = np.minimum(np.minimum(push, room), clear)
-            push = off_built_push(f, px, py, nx, ny, push)
-            bound = np.where(push > 0, high_push, low_push)
-            finite = np.isfinite(bound)
-            safe = np.where(finite, bound, 1.0)
-            push = np.where(finite, safe * np.tanh(push / safe), push)
-            return np.stack([px - nx * push, h, -(py - ny * push)], axis=1)
-
-        room = lean_room(f, px, py, nx, ny)
+        line = WallLine(px, py, nx, ny, fl, tall, natural, rough, notch, half, tunnel, arch, kept, clear, lean_room(f, px, py, nx, ny),
+                        low_push, high_push)
+        row = functools.partial(wall_row, f, line, seed)
 
         sunk = row(fl - SINK)        # where the foot stands in plan; it stands on the ground there, the floor's edge (FIX.796 step 3)
         ground = floor_field(f, sunk[:, 0], -sunk[:, 2], f(sunk[:, 0], -sunk[:, 2]), seed)
@@ -1343,7 +1383,7 @@ def finer(f, pts, tri, cell, ids, loops):
     if not boxes or not len(tri):
         return pts, tri, cell, ids, loops
     soft = pts.copy()
-    for ring, line in zip(ids, loops):
+    for ring, line in zip(ids, loops, strict=True):
         soft[ring] = line
 
     def wanted(x, y, length):

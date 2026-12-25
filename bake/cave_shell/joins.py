@@ -165,8 +165,8 @@ def sill(line, gap, ground_at, level, reach=SILL_IN):
     h = ground_at(x, y) - SILL_UNDER
     x, y = line.at(A.reshape(-1), D.reshape(-1))
     n = len(along)
-    out = D.reshape(-1) < 0.0
-    h[out] = np.where(np.abs(h[out] - level) < SILL_LEVEL, np.minimum(h[out], level - SILL_UNDER), h[out])
+    outside_level = (D.reshape(-1) < 0.0) & (np.abs(h - level) < SILL_LEVEL)
+    h = np.where(outside_level, np.minimum(h, level - SILL_UNDER), h)
     inside = (A.reshape(-1) >= gap[0]) & (A.reshape(-1) <= gap[1]) & (D.reshape(-1) >= 0.0)
     kept = h[inside] if inside.any() else h
     h = np.clip(h, float(kept.min()) - SILL_DROP, float(kept.max()) + SILL_RISE)

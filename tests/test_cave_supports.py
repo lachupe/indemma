@@ -34,7 +34,7 @@ class Table(unittest.TestCase):
     def test_a_people_without_a_row_has_the_default_and_an_empty_row_has_none(self):
         from unittest import mock
         rows = {"default": {"post": "post", "beam": "cap"}, "elven": {"post": "carved", "beam": "lintel"}, "dwarven": None}
-        with mock.patch.object(wall_kits, "part", lambda _name: rows):
+        with mock.patch.object(wall_kits, "part", return_value=rows):
             self.assertEqual([shell_pieces.support_pieces(people) for people in ("", "mannish", "elven", "dwarven")],
                              [{"post": "post", "beam": "cap"}, {"post": "post", "beam": "cap"}, {"post": "carved", "beam": "lintel"}, {}])
             made = shell_pieces.support_records({"k1": ("a", "1"), "k2": ("b", "2"), "k3": ("a", "3")}, {"1": "elven", "2": "dwarven"})
