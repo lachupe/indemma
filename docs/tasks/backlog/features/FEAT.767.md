@@ -84,3 +84,7 @@ Next action: after land/housekit-next-1225 is on main, merge main, picture 11009
 - check: house_roof_detail_smoke
 - source: <storage>/topics/thatch-767/review.md, Second review
 - recorded_by: 79917765-c8e9-44ab-adaa-a9dacae0def8
+
+## Note 2026-12-25
+
+Farm roofs compared from outside in daylight (#hour 13) on main @ 2c724ad95f vs feat/thatch-roofs-767-1224 @ 1ea7f90b8e from yards 11008 (farm 11009) and 2390 (farm 2389): visually identical (mean pixel diff 0.16-0.37/255 across the whole frame, no courses on home_thatch). Gate PASSED in 58 s (4/4 Godot smokes, 18/18 Python modules, 0 cached).
