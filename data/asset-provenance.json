@@ -33773,6 +33773,23 @@
 			]
 		},
 		{
+			"id": "house-parts-fort-trollshaws-fortress",
+			"name": "Trollshaws squat stone fortress (6561-6563, Look A)",
+			"author": "modelled by the project with tools/blender/fort_outsides.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/fort/trollshaws-fortress.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece fort_trollshaws_fortress). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/fort_outsides.py -- --out assets/house_parts/fort --only trollshaws-fortress"
+			]
+		},
+		{
 			"id": "house-parts-old-stone",
 			"name": "The old stone of the Dunedain's forts: wall bay, half bay, slit window, broken bay, gate, corner pier, battlement whole and ruined",
 			"author": "modelled by the project with tools/house_lab/old_stone_parts.py",

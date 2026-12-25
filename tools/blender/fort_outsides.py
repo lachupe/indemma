@@ -233,7 +233,7 @@ def ragged(part, high, gaps, step, long, wear=0.0):
     return top
 
 
-def crown(part, frame, y, thick, merlon, gap, breast, tall, s0=0.0, s1=None, gone=0.2, top=None, cap=True, proud=0.03):
+def crown(part, frame, y, thick, merlon, gap, breast, tall, s0=0.0, s1=None, gone=0.2, top=None, cap=True, proud=0.03, level=CORE):
     rng = part.rng
     s1 = frame.long if s1 is None else s1
     count = max(1, round((s1 - s0 + (0 if frame.closed else gap)) / (merlon + gap)))
@@ -246,7 +246,7 @@ def crown(part, frame, y, thick, merlon, gap, breast, tall, s0=0.0, s1=None, gon
             continue
         tint = stained(part, rng.choice(GREY), rng.uniform(0.7, 1.0), 9.0, 0.5)
         lost = rng.uniform(0.0, breast * 0.5) if rng.random() < gone * 0.6 else 0.0
-        slab(part, frame, (a + 0.005, end - 0.005), (y - 0.02, y + breast - lost), (-thick, proud), level=CORE, tones=(times(tint, 0.8), tint), inset=0.012, jitter=0.012)
+        slab(part, frame, (a + 0.005, end - 0.005), (y - 0.02, y + breast - lost), (-thick, proud), level=level, tones=(times(tint, 0.8), tint), inset=0.012, jitter=0.012)
         if lost or not (stand(a) and stand(a + whole)):
             continue
         broken = rng.random() < gone
@@ -256,7 +256,7 @@ def crown(part, frame, y, thick, merlon, gap, breast, tall, s0=0.0, s1=None, gon
         marks = [y + breast - 0.01, y + breast + high] if not cap else [y + breast - 0.01, y + breast + high * 0.5, y + breast + high]
         for low, up in pairwise(marks):
             tint = stained(part, rng.choice(GREY), rng.uniform(0.7, 1.0), 9.0, 0.5)
-            slab(part, frame, (p, q), (low - 0.015, up), (-thick + 0.01, proud), level=MIDDLE if broken else CORE, tones=(times(tint, 0.72), tint), inset=0.02, jitter=0.018, tops=slope if up == marks[-1] else (0.0, 0.0))
+            slab(part, frame, (p, q), (low - 0.015, up), (-thick + 0.01, proud), level=MIDDLE if broken else level, tones=(times(tint, 0.72), tint), inset=0.02, jitter=0.018, tops=slope if up == marks[-1] else (0.0, 0.0))
         if cap and not broken:
             tint = stained(part, rng.choice(GREY), rng.uniform(0.85, 1.0), 9.0, 0.5)
             slab(part, frame, (p - 0.04, q + 0.04), (y + breast + high - 0.03, y + breast + high + 0.08), (-thick - 0.04, proud + 0.05), level=FINE, tones=(tint, tint), inset=0.02, jitter=0.012)
@@ -325,9 +325,9 @@ def spandrels(part, frame, hole, d, tint=(0.62, 0.6, 0.56), count=6):
         prism(part, frame, [*half, (edge, hole.high)] if edge < hole.middle else [(edge, hole.high), *half], d, tones=tint)
 
 
-def slit(part, frame, s, y, wide, tall):
+def slit(part, frame, s, y, wide, tall, back_level=CORE):
     dark = (0.03, 0.03, 0.03)
-    slab(part, frame, (s - wide / 2, s + wide / 2), (y, y + tall), (-0.12, 0.012), level=CORE, tones=(dark, dark))
+    slab(part, frame, (s - wide / 2, s + wide / 2), (y, y + tall), (-0.12, 0.012), level=back_level, tones=(dark, dark))
     side = max(0.16, wide * 1.4)
     for a, b, low, up in ((-wide / 2 - side, -wide / 2, y, y + tall), (wide / 2, wide / 2 + side, y, y + tall), (-wide / 2 - side * 1.3, wide / 2 + side * 1.3, y - 0.16, y - 0.005), (-wide / 2 - side * 1.3, wide / 2 + side * 1.3, y + tall + 0.005, y + tall + 0.2)):
         tint = stained(part, part.rng.choice(GREY), part.rng.uniform(0.86, 1.0), 9.0, 0.5)
@@ -1057,12 +1057,45 @@ def fortress(part, spec):
             part.box((u - 0.7, high * 0.25, w - 0.35), (u + 0.7, high * 0.25 + 0.5, w + 0.35), "body", CORE, rng.choice(GREY), (0.55, 0.95), 0.05, (tilt, turn, tilt * 0.6))
 
 
+def pointed_log(part, x, z, y0, y1, radius, level=MIDDLE, tone=0.72):
+    tint = times((0.52, 0.4, 0.29), part.rng.uniform(0.8, 1.08) * tone)
+    tip = y1 + radius * 1.4
+    ring0 = [(x + radius * math.cos(a), y0, z + radius * math.sin(a)) for a in (0.0, 1.05, 2.09, 3.14, 4.19, 5.24)]
+    ring1 = [(x + radius * math.cos(a), y1, z + radius * math.sin(a)) for a in (0.0, 1.05, 2.09, 3.14, 4.19, 5.24)]
+    pts = ring0 + ring1 + [(x, tip, z)]
+    faces = [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)]
+    faces += [(6 + i, 6 + (i + 1) % 6, 12) for i in range(6)]
+    part.solid(pts, faces, "accent", level, tint)
+
+
+def rough_roof(part, half_x, half_z, y_front, y_back, overhang=0.45, boards=7, level_boards=MIDDLE):
+    rng = part.rng
+    x0, x1 = -half_x - overhang, half_x + overhang
+    z0, z1 = -half_z - overhang, half_z + overhang
+    t = 0.12
+    pts = [(x0, y_front - t, z0), (x1, y_front - t, z0), (x1, y_back - t, z1), (x0, y_back - t, z1),
+           (x0, y_front, z0), (x1, y_front, z0), (x1, y_back, z1), (x0, y_back, z1)]
+    faces = ((0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7))
+    part.solid(pts, faces, "trim", CORE, (0.38, 0.3, 0.23))
+    step = (x1 - x0) / boards
+    for i in range(boards):
+        bx0 = x0 + i * step + 0.015
+        bx1 = x0 + (i + 1) * step - 0.015
+        dy0, dy1 = rng.uniform(-0.025, 0.03), rng.uniform(-0.025, 0.03)
+        bt = 0.06
+        bpts = [(bx0, y_front + dy0, z0 - rng.uniform(0.0, 0.08)), (bx1, y_front + dy0, z0 - rng.uniform(0.0, 0.08)),
+                (bx1, y_back + dy1, z1 + rng.uniform(0.0, 0.08)), (bx0, y_back + dy1, z1 + rng.uniform(0.0, 0.08)),
+                (bx0, y_front + dy0 + bt, z0), (bx1, y_front + dy0 + bt, z0),
+                (bx1, y_back + dy1 + bt, z1), (bx0, y_back + dy1 + bt, z1)]
+        tint = times((0.46, 0.36, 0.27), rng.uniform(0.75, 1.08))
+        part.solid(bpts, faces, "trim", level_boards, tint)
+
+
 def timber_gatehouse(part, spec):
     rng = part.rng
     half_x, half_z, high = spec["wide"] / 2, spec["across"] / 2, spec["high"]
     door = spec["door"]
     t_half, t_high = spec["tower_across"] / 2, spec["tower_high"]
-    t_eave = t_high - 0.65
     sides = {
         "north": ((-half_x, -half_z), (half_x, -half_z), (0, -1)),
         "east": ((half_x, -half_z), (half_x, half_z), (1, 0)),
@@ -1072,31 +1105,35 @@ def timber_gatehouse(part, spec):
     for name, (start, end, out) in sides.items():
         frame = Flat(start, end, out)
         holes = [Hole(frame.long / 2, door["wide"], 0.0, door["tall"])] if name in ("north", "south") else []
-        mass(part, frame, 0.48, high, 1.8, holes=holes, tint=(0.48, 0.37, 0.27), inner=(0.42, 0.33, 0.24), level=CORE)
-        rows = max(1, round(high / 0.34))
-        step = high / rows
-        for row in range(rows):
-            y0, y1 = row * step, (row + 1) * step - 0.015
-            spans = [(0.0, frame.long)]
-            for hole in holes:
-                spans = clear(spans, hole, y0, y1)
-            for a, b in spans:
-                tint = times((0.55, 0.42, 0.30), rng.uniform(0.82, 1.06))
-                slab(part, frame, (a, b), (y0, y1), (-0.02, 0.06), "accent", MIDDLE, (times(tint, 0.8), tint))
-        slab(part, frame, (-0.08, frame.long + 0.08), (high - 0.16, high + 0.06), (-0.08, 0.12), "accent", MIDDLE, ((0.42, 0.32, 0.23), (0.5, 0.39, 0.28)))
+        mass(part, frame, 0.44, high, 2.2, holes=holes, tint=(0.44, 0.34, 0.24), inner=(0.38, 0.3, 0.22), level=CORE)
+        count = max(4, round(frame.long / 0.46))
+        step = frame.long / count
+        for i in range(count):
+            s = (i + 0.5) * step
+            if any(abs(s - h.middle) < h.half + 0.16 for h in holes):
+                continue
+            p = frame.at(s, 0.0, 0.12)
+            top = high + 0.45 + rng.uniform(-0.18, 0.26)
+            pointed_log(part, p[0], p[2], 0.0, top, 0.21, level=MIDDLE, tone=0.82)
         if name in ("east", "west"):
-            for s in (1.2, frame.long - 1.2):
-                slab(part, frame, (s - 0.14, s + 0.14), (1.35, 2.05), (-0.42, 0.08), "body", FINE, ((0.18, 0.14, 0.11), (0.22, 0.18, 0.14)))
+            for s in (1.3, frame.long - 1.3):
+                slab(part, frame, (s - 0.14, s + 0.14), (1.35, 2.05), (-0.42, 0.28), "body", FINE, ((0.16, 0.12, 0.1), (0.2, 0.16, 0.13)))
         if name in ("north", "south"):
             hw = door["wide"] / 2
             mid = frame.long / 2
             for hand in (-1, 1):
-                slab(part, frame, sorted((mid + hand * hw, mid + hand * (hw + 0.24))), (0.0, door["tall"] + 0.22), (-0.52, 0.12), "accent", MIDDLE, ((0.4, 0.3, 0.22), (0.5, 0.38, 0.28)))
-            slab(part, frame, (mid - hw - 0.24, mid + hw + 0.24), (door["tall"], door["tall"] + 0.26), (-0.52, 0.14), "accent", MIDDLE, ((0.4, 0.3, 0.22), (0.5, 0.38, 0.28)))
-    for x in (-half_x - 0.14, half_x + 0.14):
-        for z in (-half_z + 0.24, 0.0, half_z - 0.24):
-            timbered(part, (x - 0.16, 0.0, z - 0.16), (x + 0.16, high + 0.38, z + 0.16), level=MIDDLE, tone=0.72)
-    part.box((-half_x - 0.1, high - 0.16, -half_z - 0.1), (half_x + 0.1, high + 0.08, half_z + 0.1), "accent", CORE, (0.46, 0.36, 0.26))
+                p = frame.at(mid + hand * (hw + 0.18), 0.0, 0.12)
+                pointed_log(part, p[0], p[2], 0.0, high + 0.55, 0.24, level=MIDDLE, tone=0.72)
+            slab(part, frame, (mid - hw - 0.28, mid + hw + 0.28), (door["tall"], door["tall"] + 0.3), (-0.46, 0.26), "accent", MIDDLE, ((0.38, 0.29, 0.21), (0.48, 0.37, 0.26)))
+    part.box((-half_x - 0.05, high - 0.18, -half_z - 0.05), (half_x + 0.05, high + 0.06, half_z + 0.05), "accent", CORE, (0.44, 0.34, 0.24))
+    rail_y = high + 1.05
+    eave_y = t_high - 0.55
+    roof_front = eave_y + 0.55
+    roof_back = eave_y - 0.08
+    for x in (-t_half, t_half):
+        for z, post_top in ((-t_half, roof_front - 0.04), (t_half, roof_back - 0.04)):
+            timbered(part, (x - 0.15, high, z - 0.15), (x + 0.15, post_top, z + 0.15), level=CORE, tone=0.7)
+            timbered(part, (x - 0.11, high, z - 0.11), (x + 0.11, rail_y, z + 0.11), level=MIDDLE, tone=0.75)
     t_sides = {
         "north": ((-t_half, -t_half), (t_half, -t_half), (0, -1)),
         "east": ((t_half, -t_half), (t_half, t_half), (1, 0)),
@@ -1105,61 +1142,111 @@ def timber_gatehouse(part, spec):
     }
     for start, end, out in t_sides.values():
         frame = Flat(start, end, out)
-        mass(part, frame, 0.32, t_eave, 2.0, low=high, tint=(0.5, 0.39, 0.28), inner=(0.42, 0.33, 0.24), level=CORE)
-        for i in range(3):
-            s = frame.long * (i + 1) / 4
-            slab(part, frame, (s - 0.1, s + 0.1), (high, t_eave), (-0.04, 0.08), "accent", MIDDLE, ((0.42, 0.32, 0.23), (0.52, 0.4, 0.29)))
-        for s in (1.0, frame.long - 1.0):
-            slab(part, frame, (s - 0.16, s + 0.16), (high + 0.72, high + 1.32), (-0.34, 0.08), "body", FINE, ((0.16, 0.13, 0.1), (0.2, 0.16, 0.13)))
-    for x in (-t_half, t_half):
-        for z in (-t_half, t_half):
-            timbered(part, (x - 0.14, high, z - 0.14), (x + 0.14, t_eave + 0.04, z + 0.14), level=MIDDLE, tone=0.72)
-    hipped(part, (t_half, t_half), 0.42, t_eave + 0.02, 0.58, 0.52, 0.72, tone=0.45)
+        slab(part, frame, (0.14, frame.long - 0.14), (high + 0.04, rail_y), (-0.12, 0.12), "accent", CORE, ((0.44, 0.34, 0.24), (0.52, 0.4, 0.29)))
+        for b in (0.32, 0.68):
+            slab(part, frame, (0.12, frame.long - 0.12), (high + b - 0.08, high + b + 0.08), (0.06, 0.16), "accent", MIDDLE, ((0.4, 0.3, 0.22), (0.48, 0.37, 0.27)))
+        slab(part, frame, (0.0, frame.long), (rail_y - 0.08, rail_y + 0.08), (-0.16, 0.18), "accent", MIDDLE, ((0.38, 0.28, 0.2), (0.46, 0.35, 0.25)))
+    rough_roof(part, t_half, t_half, eave_y + 0.55, eave_y - 0.08, overhang=0.55, boards=9, level_boards=MIDDLE)
 
 
 def pontoon_guardroom(part, spec):
     rng = part.rng
     half_x, half_z, high = spec["across"] / 2, spec["deep"] / 2, spec["high"]
-    deck_y = 0.34
+    deck_y = 0.54
     door = spec["door"]
-    for log_x in (-half_x - 0.15, -half_x * 0.45, half_x * 0.45, half_x + 0.15):
-        timbered(part, (log_x - 0.18, 0.0, -half_z - 0.32), (log_x + 0.18, deck_y - 0.04, half_z + 0.32), level=MIDDLE, tone=0.58)
-    part.box((-half_x - 0.28, deck_y - 0.08, -half_z - 0.28), (half_x + 0.28, deck_y, half_z + 0.28), "accent", CORE, (0.44, 0.36, 0.28))
+    for log_x in (-half_x - 0.18, -half_x * 0.42, half_x * 0.42, half_x + 0.18):
+        r = 0.22
+        ring_a = [(log_x + r * math.cos(a), r + r * math.sin(a), -half_z - 0.72) for a in (0.0, 1.05, 2.09, 3.14, 4.19, 5.24)]
+        ring_b = [(log_x + r * math.cos(a), r + r * math.sin(a), half_z + 0.72) for a in (0.0, 1.05, 2.09, 3.14, 4.19, 5.24)]
+        faces = [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)] + [(0, 1, 2, 3, 4, 5), (11, 10, 9, 8, 7, 6)]
+        part.solid(ring_a + ring_b, faces, "accent", MIDDLE, times((0.42, 0.33, 0.24), rng.uniform(0.82, 1.05)))
+    for z in (-half_z - 0.2, 0.0, half_z + 0.2):
+        timbered(part, (-half_x - 0.38, deck_y - 0.14, z - 0.12), (half_x + 0.38, deck_y, z + 0.12), level=MIDDLE, tone=0.62)
+    part.box((-half_x - 0.3, deck_y - 0.08, -half_z - 0.34), (half_x + 0.3, deck_y, half_z + 0.34), "accent", CORE, (0.4, 0.32, 0.24))
+    y_front, y_back = high, high - 0.62
     sides = {
-        "north": ((-half_x, -half_z), (half_x, -half_z), (0, -1)),
-        "east": ((half_x, -half_z), (half_x, half_z), (1, 0)),
-        "south": ((half_x, half_z), (-half_x, half_z), (0, 1)),
-        "west": ((-half_x, half_z), (-half_x, -half_z), (-1, 0)),
+        "north": ((-half_x, -half_z), (half_x, -half_z), (0, -1), y_front, y_front),
+        "east": ((half_x, -half_z), (half_x, half_z), (1, 0), y_front, y_back),
+        "south": ((half_x, half_z), (-half_x, half_z), (0, 1), y_back, y_back),
+        "west": ((-half_x, half_z), (-half_x, -half_z), (-1, 0), y_back, y_front),
     }
-    for name, (start, end, out) in sides.items():
+    for name, (start, end, out, ya, yb) in sides.items():
         frame = Flat(start, end, out)
         holes = [Hole(frame.long / 2, door["wide"], deck_y, deck_y + door["tall"])] if name == "north" else []
-        mass(part, frame, 0.28, high, 1.8, holes=holes, low=deck_y, tint=(0.45, 0.36, 0.28), inner=(0.38, 0.31, 0.24), level=CORE)
-        rows = max(1, round((high - deck_y) / 0.3))
-        step = (high - deck_y) / rows
+        top_fn = lambda s, ya=ya, yb=yb, L=frame.long: ya + (yb - ya) * (s / L)
+        mass(part, frame, 0.26, min(ya, yb), 2.0, holes=holes, low=deck_y, tint=(0.42, 0.34, 0.26), inner=(0.35, 0.29, 0.22), level=CORE)
+        rows = 7
         for row in range(rows):
-            y0, y1 = deck_y + row * step, deck_y + (row + 1) * step - 0.015
+            f0, f1 = row / rows, (row + 1) / rows
+            y_lo = deck_y + (min(ya, yb) - deck_y) * f0
+            y_hi = deck_y + (min(ya, yb) - deck_y) * f1 - rng.uniform(0.018, 0.04)
             spans = [(0.0, frame.long)]
             for hole in holes:
-                spans = clear(spans, hole, y0, y1)
+                spans = clear(spans, hole, y_lo, y_hi)
             for a, b in spans:
-                tint = times((0.49, 0.39, 0.3), rng.uniform(0.75, 1.05))
-                warp = rng.uniform(-0.018, 0.025)
-                slab(part, frame, (a, b), (y0, y1), (-0.01, 0.045 + warp), "accent", MIDDLE, (times(tint, 0.78), tint))
-        slab(part, frame, (-0.06, frame.long + 0.06), (high - 0.12, high + 0.04), (-0.06, 0.09), "accent", MIDDLE, ((0.38, 0.3, 0.22), (0.46, 0.37, 0.28)))
+                tint = times((0.46, 0.36, 0.27), rng.uniform(0.7, 1.06))
+                warp = rng.uniform(-0.02, 0.045)
+                slab(part, frame, (a, b), (y_lo, y_hi), (-0.01, 0.055 + warp), "accent", MIDDLE, (times(tint, 0.76), tint))
+        if name in ("east", "west"):
+            pts = [frame.at(0.0, min(ya, yb), -0.24), frame.at(frame.long, min(ya, yb), -0.24), frame.at(frame.long if yb > ya else 0.0, max(ya, yb), -0.24),
+                   frame.at(0.0, min(ya, yb), 0.05), frame.at(frame.long, min(ya, yb), 0.05), frame.at(frame.long if yb > ya else 0.0, max(ya, yb), 0.05)]
+            part.solid(pts, ((0, 1, 2), (3, 5, 4), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)), "accent", CORE, (0.42, 0.34, 0.26))
+        if name != "north":
+            ps = rng.uniform(0.6, frame.long - 1.2)
+            py = rng.uniform(deck_y + 0.4, min(ya, yb) - 0.65)
+            slab(part, frame, (ps, ps + 0.85), (py, py + 0.45), (0.04, 0.095), "trim", FINE, ((0.34, 0.27, 0.2), (0.4, 0.32, 0.24)))
         if name == "north":
             hw = door["wide"] / 2
             mid = frame.long / 2
             for hand in (-1, 1):
-                slab(part, frame, sorted((mid + hand * hw, mid + hand * (hw + 0.16))), (deck_y, deck_y + door["tall"] + 0.14), (-0.3, 0.09), "accent", CORE, ((0.38, 0.3, 0.22), (0.46, 0.37, 0.28)))
-            slab(part, frame, (mid - hw - 0.16, mid + hw + 0.16), (deck_y + door["tall"], deck_y + door["tall"] + 0.16), (-0.3, 0.1), "accent", CORE, ((0.38, 0.3, 0.22), (0.46, 0.37, 0.28)))
-    for x in (-half_x, half_x):
-        for z in (-half_z, half_z):
-            timbered(part, (x - 0.12, deck_y, z - 0.12), (x + 0.12, high + 0.04, z + 0.12), level=FINE, tone=0.68)
-    hipped(part, (half_x, half_z), 0.38, high + 0.04, 0.55, 0.48, 0.65, tone=0.42)
+                slab(part, frame, sorted((mid + hand * hw, mid + hand * (hw + 0.16))), (deck_y, deck_y + door["tall"] + 0.12), (-0.28, 0.09), "accent", CORE, ((0.35, 0.27, 0.2), (0.43, 0.34, 0.25)))
+            slab(part, frame, (mid - hw - 0.16, mid + hw + 0.16), (deck_y + door["tall"], deck_y + door["tall"] + 0.16), (-0.28, 0.11), "accent", CORE, ((0.35, 0.27, 0.2), (0.43, 0.34, 0.25)))
+            _ = top_fn
+    rough_roof(part, half_x, half_z, y_front + 0.08, y_back + 0.02, overhang=0.45, boards=8, level_boards=MIDDLE)
 
 
-KINDS = {"watchtower": watchtower, "outpost": outpost, "castle_walls": castle_walls, "castle_houses": castle_houses, "castle_ground": castle_ground, "fortress": fortress, "timber_gatehouse": timber_gatehouse, "pontoon_guardroom": pontoon_guardroom}
+def squat_fortress(part, spec):
+    half = spec["across"] / 2
+    high = spec["high"]
+    base_h = 1.65
+    batter = 0.24
+    door = spec["door"]
+    sides = {
+        "north": ((-half, -half), (half, -half), (0, -1)),
+        "east": ((half, -half), (half, half), (1, 0)),
+        "south": ((half, half), (-half, half), (0, 1)),
+        "west": ((-half, half), (-half, -half), (-1, 0)),
+    }
+    for name, (start, end, out) in sides.items():
+        frame = Flat(start, end, out, 0.02)
+        holes = [Hole(half, door["wide"], 0.0, door["tall"])] if name == "north" else []
+        mass(part, frame, 0.72, high, frame.long + 1.0, holes=holes, tint=(0.54, 0.52, 0.49), inner=(0.46, 0.45, 0.42), level=CORE)
+        courses(part, frame, high - 0.22, 0.38, 0.85, 0.38, frame.long - 0.38, base_h, holes, proud=0.055, joint=0.03, foot=0.4, keep=0.55, wet=0.75)
+        slope = Flat((start[0] + out[0] * base_h * batter, start[1] + out[1] * base_h * batter),
+                     (end[0] + out[0] * base_h * batter, end[1] + out[1] * base_h * batter), out, batter)
+        skirt_holes = [Hole(half, door["wide"] + 0.65, 0.0, base_h + 0.1)] if name == "north" else []
+        mass(part, slope, 0.45, base_h, slope.long + 1.0, holes=skirt_holes, tint=(0.48, 0.47, 0.43), inner=(0.42, 0.41, 0.38), level=CORE)
+        courses(part, slope, base_h, 0.38, 0.88, -0.1, slope.long + 0.1, 0.0, skirt_holes, proud=0.05, joint=0.032, foot=0.7, keep=0.6, wet=0.9)
+        band(part, frame, high - 0.24, 0.24, 0.18, 0.92, -0.12, frame.long + 0.12)
+        slab(part, frame, (0.0, frame.long), (high - 0.02, high + 0.44), (-0.56, 0.03), "body", CORE, ((0.5, 0.49, 0.46), (0.58, 0.57, 0.54)))
+        crown(part, frame, high, 0.56, 1.05, 0.55, 0.42, 0.76, -0.04, frame.long + 0.04, gone=0.08, cap=True, proud=0.04, level=MIDDLE)
+        slit_spots = (1.6, frame.long - 1.6) if name == "north" else (1.8, frame.long / 2, frame.long - 1.8)
+        for s in slit_spots:
+            slit(part, frame, s, 2.85, 0.22, 1.05, back_level=MIDDLE)
+        if name == "north":
+            hw = door["wide"] / 2
+            for hand in (-1, 1):
+                slab(part, frame, sorted((half + hand * hw, half + hand * (hw + 0.34))), (0.0, door["tall"] + 0.08), (-0.52, 0.22), "body", MIDDLE, ((0.5, 0.49, 0.46), (0.64, 0.62, 0.58)))
+            slab(part, frame, (half - hw - 0.46, half + hw + 0.46), (door["tall"], door["tall"] + 0.58), (-0.52, 0.26), "body", MIDDLE, ((0.52, 0.5, 0.47), (0.68, 0.66, 0.61)))
+            slab(part, frame, (half - hw - 0.28, half + hw + 0.28), (door["tall"] + 0.1, door["tall"] + 0.48), (0.24, 0.3), "body", FINE, ((0.44, 0.43, 0.4), (0.58, 0.56, 0.52)))
+    for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        corner(part, (x * half, z * half), ((x, 0), (0, z)), high - 0.24, 0.38, 0.66, 0.36, 0.075, base_h, 0.02)
+    paved(part, (-half + 0.45, half - 0.45, -half + 0.45, half - 0.45), high - 0.08, 0.95, (0.55, 0.85), 0.75, MIDDLE)
+    part.box((-half + 0.4, high - 0.22, -half + 0.4), (half - 0.4, high - 0.08, half - 0.4), "body", CORE, (0.48, 0.47, 0.44))
+    part.box((-1.0, -0.02, -half - 0.85), (1.0, 0.06, -half + 0.1), "body", CORE, (0.62, 0.6, 0.56))
+
+
+KINDS = {"watchtower": watchtower, "outpost": outpost, "castle_walls": castle_walls, "castle_houses": castle_houses, "castle_ground": castle_ground, "fortress": fortress, "timber_gatehouse": timber_gatehouse, "pontoon_guardroom": pontoon_guardroom, "squat_fortress": squat_fortress}
 
 
 def object_of(part):

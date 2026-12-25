@@ -146,6 +146,21 @@
 			"shapes": [
 				{"file": "loseithel-guardroom", "kind": "pontoon_guardroom", "plinth": [{"box": [-2.7, 2.7, -2.5, 2.5]}], "across": 4.8, "deep": 4.4, "high": 3.05, "door": {"wide": 1.15, "tall": 2.15, "leaf": true}}
 			]
+		},
+		"space:fortress": {
+			"rooms": ["6561", "6562", "6563"],
+			"old": true,
+			"door_foot": [0.0, 0.0, -4.65],
+			"from": [
+				"6559: before you stands an old stone fortress, squat and sinister",
+				"6561: all around you lie the remains of what was once an extensive military outpost",
+				"6561: there is an old inscription on the wall and stairs leads upward",
+				"6562: the room is dark and old and damp. you can hear the ancient stones groan",
+				"6563: on the battlement"
+			],
+			"shapes": [
+				{"file": "trollshaws-fortress", "kind": "squat_fortress", "plinth": [{"box": [-4.7, 4.7, -4.7, 4.7]}], "across": 8.4, "high": 4.8, "door": {"wide": 1.5, "tall": 2.35, "leaf": true}}
+			]
 		}
 	}
 }
