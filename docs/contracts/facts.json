@@ -721,7 +721,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "country_image\\(|region_rock_image\\(|palette_for\\(|plate_cut\\(|cut_at\\(|RegionRock\\.",
+     "pattern": "country_image\\(|region_rock_image\\(|palette_for\\(|plate_cut\\(|\\bcut_at\\(|RegionRock\\.",
      "paths": [
       "src/*",
       "tools/*.gd",
@@ -3932,7 +3932,7 @@
     {
      "pattern": "^static func settlement_icon\\(",
      "paths": [
-      "src/shared/map/space_rules*.gd",
+      "tools/found_gd/layout/space_rules*.gd",
       "src/shared/map/layout_*.gd"
      ],
      "allow": [],
@@ -4111,7 +4111,7 @@
      "pattern": "^SHARE\\s*=",
      "paths": [
       "tools/house_*.py",
-      "bake/building_*.py",
+      "bake/planes/building_*.py",
       "bake/planes/entrance_fronts.py"
      ],
      "allow": [],
@@ -4552,7 +4552,7 @@
   },
   {
    "id": "house.sight_cut",
-   "sees": "how a house model drawn round the figure shows while it stands in the line of sight: only its parts in the sight cone between the eye and the figure are left out, its floor below the figure's knee and every part beside and behind the figure stay solid, drawn from both faces; a house put away inside still fades whole when seen from outside",
+   "sees": "how a house model drawn round the figure shows while it stands in the line of sight: only its parts in the sight cone between the eye and the figure are left out, its floor below the figure's knee and every part beside and behind the figure stay solid, drawn from both faces; the inner side of its base plate, lying lowest at most 0.5 m above the model's foot, is left out wherever it lies (the height rounded up to 0.25 m, one twin material per material and height: Palette.opened()); a house put away inside still fades whole when seen from outside",
    "stage": "6 game",
    "owner": "src/runtime/rooms/map_roof.gd:seen_through",
    "record": "",
@@ -7205,7 +7205,7 @@
     {
      "pattern": "zlib\\.crc32\\(|hashlib\\.md5\\(|^def godot_hash\\(",
      "paths": [
-      "bake/building_*.py",
+      "bake/planes/building_*.py",
       "bake/planes/entrance_fronts.py",
       "bake/side_pieces/side_houses.py",
       "bake/side_pieces/town_houses.py",
@@ -7230,7 +7230,7 @@
     {
      "pattern": "model_pool\\.pick\\((?!\\))(?!.*storeys)",
      "paths": [
-      "bake/building_*.py",
+      "bake/planes/building_*.py",
       "bake/planes/entrance_fronts.py",
       "bake/side_pieces/side_houses.py",
       "bake/side_pieces/town_houses.py",
@@ -11141,7 +11141,8 @@
      "pattern": "\\bdetail_mask\\b|land_cuts\\[|MOST_CUTS|land_cut_round\\[",
      "paths": [
       "src/**/*.gd",
-      "src/runtime/world/shaders/*",
+      "src/runtime/world/shaders/*.gdshader",
+      "src/runtime/world/shaders/*.gdshaderinc",
       "tests/*.gd"
      ],
      "allow": [],
@@ -14740,7 +14741,7 @@
    ],
    "forbid": [
     {
-     "pattern": "ground\\.(tile_ground|secret_sides|road_offsets|road_cell|road_snapshot)\\(|GroundTable\\.listed_storey|foot_rule\\(",
+     "pattern": "ground\\.(tile_ground|secret_sides|road_offsets|road_cell|road_snapshot)\\(|GroundTable\\.listed_storey|\\bfoot_rule\\(",
      "paths": [
       "src/*",
       "tests/*.gd",
@@ -17842,6 +17843,19 @@
      "allow": [],
      "known": [],
      "removed_by": "none standing (PERF.176: red on the first)"
+    },
+    {
+     "pattern": "^[^#]*\\bshader_type\\s+(spatial|canvas_item|particles|sky|fog)\\b",
+     "sample": [
+      "shader_type spatial;",
+      "var text := \"shader_type canvas_item;\""
+     ],
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "none standing (FIX.1726: red on the first)"
     }
    ],
    "guards": [
