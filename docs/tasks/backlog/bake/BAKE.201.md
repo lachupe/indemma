@@ -12,36 +12,35 @@ verification: {}
 # BAKE.201 — Steps 3l and props compute 30,000 rooms on one core: 62 and 27 seconds in a full run
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25: "work on raw power - less tests, faster tests, more stable tests. Raw performance of the baking."
+Outcome: the rooms' layout (step 3l) and the props use the machine's threads: together at most 30 s of wall time in place of 89 s.
+What is known: `bake/inputs/transform.py` compute() already runs a step's calls in forked workers when the step declares POOLED, as the people step does. That is right only where a call reads `got`
+alone and never the store, and where its outputs depend on that call alone. Props declares PER_CALL but not POOLED: find out why. In 3l the whole map is laid out first (`produce()`) and then written room by room:
+profile which part takes the time, cut wasted work first, then share out only what is independent.
+Constraints: ADR 0314, ADR 0324 (the worker count decides no output), docs/contracts/bake-rules.md.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The step's output is byte for byte the same with 1, 4 and 12 workers, and the same as before the change: every piece and file it writes, compared over the whole map.
+- Seconds before and after: wall and processor time, each three times on the same machine, the before figure measured there first.
+- No new cache, no recording layer, no comment in code; memory only through `bake/shared/pool_size.py`.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: the step's own test modules, tests/test_piece_runner.py, tests/test_bake_recipe.py, tests/test_file_sizes.py, `python3 tools/ruff_check.py check`.
+Deeper: the whole step run alone before and after on a copy of the piece store (`MUME_BAKE_STORE` names the copy; never write into the real store). No release bake. Then one independent review (the Bake session starts it).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Seconds from the step logs and landing logs of the bakes of 2026-12-24 and 2026-12-25.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25 (Europe/Berlin)
+Commit: none yet
+Implemented: nothing yet
+Validation: none
+Next action: the board session "Bake worker" builds it
+Blockers / unverified: none

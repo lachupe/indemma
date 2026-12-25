@@ -12,36 +12,34 @@ verification: {}
 # BAKE.204 — Eight more slow Python test modules: 534 seconds of a gate
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25: "work on raw power - less tests, faster tests, more stable tests. Raw performance of the baking."
+Outcome: test_family_parts.py (119 s), test_floor_tiles.py (73), test_readings_shipped_plain_run.py (65), test_map_rekey.py (60), test_task_index.py (59), test_house_framing.py (58), test_lab_town.py's
+neighbours test_bree_crowns.py (52) and test_bake_manifest.py (48) make the same checks in at most a quarter of the time. Together 534 s by the machine's own record of durations.
+Look first at: one fixture built again for each test, whole tables or maps read where a small made-up one asks the same rule, a process started where a call would do, one input asked by two tests.
+A test that guards nothing any more or repeats another is deleted, not repaired; the table says which and why. Leave test_planes_tiles.py alone (BAKE.199 changes it).
+Constraints: tests guard rules, not map state; production code changes only where a test needs a seam, and wake no bake step (`python3 -m bake.needs` says so).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The eight modules together at most 134 s on the machine that gave 534 s, measured there again first, each three times alone.
+- No check is lost: a table names each test function of the old module and where its assertion lives now, or why it guarded nothing. At least three planted faults a module, red before and after.
+- No loosened limit, no retry, no skip, no new cache.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+The changed modules themselves, tests/test_tools_conventions.py, `python3 tools/ruff_check.py check`. No bake. Then one independent review (the Bake session starts it).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Seconds from the machine's record of module durations, 2026-12-25.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25 (Europe/Berlin)
+Commit: none yet
+Implemented: nothing yet
+Validation: none
+Next action: the board session "Bake worker" builds it
+Blockers / unverified: none
