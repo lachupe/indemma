@@ -87,3 +87,7 @@ Findings of the FEAT.757 review, 2026-12-24, none blocking. (1) An outdoor ramp 
 ## The user on the first pictures, 2026-12-25
 
 Verbatim: "From what I see the zooming needs to be more aggressive, and spacing between the single chars a bit bigger. We need to keep in mind that the ones who hit each other (or different people!) need to be grouped! A hits B, B hits C, C hits D, D hits A". Read by session Combat as: the camera comes closer in a fight; more room between figures; within the two lines, everyone linked by blows, chains and rings included, stands together as one knot, the knots apart from each other. The lines and sides stay.
+
+## State 2026-12-25, 05:30
+
+Built at 392466c27b, gate passed, not reviewed since the HOLD at 547600db23, not landed. Waits for the user's look. Open: bridge 3184 leaves much of its deck empty while both sides pack. Session Combat paused; hand-over: storage/topics/crowd-review-1224/HANDOVER.md
