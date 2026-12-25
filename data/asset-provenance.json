@@ -33806,7 +33806,58 @@
 			],
 			"added": "2026-12-25",
 			"notes": [
-				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece vale_beorn_hall). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/beorn_hall.py -- --out assets/house_parts/vale_village/beorn-hall.glb"
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece vale_beorn_hall). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/beorn_hall.py"
+			]
+		},
+		{
+			"id": "house-parts-vale-beorn-granary",
+			"name": "Beorn's Wooden Granary (9704): two-storey square thick oak-log granary with board roof",
+			"author": "modelled by the project with tools/blender/beorn_hall.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/vale_village/beorn-granary.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece vale_beorn_granary). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/beorn_hall.py"
+			]
+		},
+		{
+			"id": "house-parts-vale-beorn-outbuilding-thatch",
+			"name": "Beorn's farmstead thatched oak-log outbuilding (9703, 115029)",
+			"author": "modelled by the project with tools/blender/beorn_hall.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/vale_village/beorn-outbuilding-thatch.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece vale_beorn_outbuilding_thatch). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/beorn_hall.py"
+			]
+		},
+		{
+			"id": "house-parts-vale-beorn-outbuilding-boards",
+			"name": "Beorn's farmstead board-roofed oak-log outbuilding (9703)",
+			"author": "modelled by the project with tools/blender/beorn_hall.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/vale_village/beorn-outbuilding-boards.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece vale_beorn_outbuilding_boards). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/beorn_hall.py"
 			]
 		},
 		{

@@ -196,6 +196,51 @@ def build_beorn_hall(part):
     for px in (-3.2, -1.2, 1.2, 3.2):
         part.post_y(px, -3.2, 0.0, 1.16, 0.13, "accent", MIDDLE, (0.38, 0.3, 0.21))
 
+    part.post_y(0.0, -2.05, 0.0, 0.78, 0.36, "accent", MIDDLE, (0.42, 0.32, 0.22))
+
+    part.box((-4.2, 0.0, 4.35), (4.2, 0.26, 5.75), "accent", MIDDLE, (0.44, 0.35, 0.25))
+    part.box((-1.3, 0.0, 5.72), (1.3, 0.13, 6.08), "accent", FINE, (0.42, 0.33, 0.24))
+    for px in (-3.9, -1.95, 0.0, 1.95, 3.9):
+        part.post_y(px, 5.58, 0.2, ye - 0.38, 0.15, "accent", MIDDLE, (0.4, 0.31, 0.22))
+    part.box((-0.62, 0.26, 4.3), (0.62, 1.95, 4.52), "body", MIDDLE, (0.16, 0.12, 0.09))
+    part.solid([
+        (-4.5, ye - 0.1, 4.3), (4.5, ye - 0.1, 4.3), (4.5, ye - 0.55, 5.95), (-4.5, ye - 0.55, 5.95),
+        (-4.5, ye + 0.06, 4.3), (4.5, ye + 0.06, 4.3), (4.5, ye - 0.39, 5.95), (-4.5, ye - 0.39, 5.95),
+    ], HEXA, "trim", CORE, (0.36, 0.29, 0.22))
+
+
+def build_beorn_granary(part):
+    hw, hd, ye, yr = 2.6, 2.6, 4.2, 6.2
+    part.box((-hw, 0.0, -hd), (hw, ye, hd), "accent", CORE, (0.48, 0.38, 0.28))
+    log_wall_x(part, -hw, hw, -hd, 0.0, 10, r=0.22, over=0.35)
+    log_wall_x(part, -hw, hw, hd, 0.0, 10, r=0.22, over=0.35)
+    log_wall_z(part, -hw, -hd, hd, 0.0, 10, r=0.22, over=0.35)
+    log_wall_z(part, hw, -hd, hd, 0.0, 10, r=0.22, over=0.35)
+    gable_roof_x(part, -hw, hw, -hd, hd, ye, yr, over_x=0.55, over_z=0.55, boards=10)
+
+
+def build_beorn_outbuilding(part, roof_mat):
+    hw, hd, ye, yr = 2.8, 2.1, 2.25, 4.15
+    part.box((-hw, 0.0, -hd), (hw, ye, hd), "accent", CORE, (0.48, 0.38, 0.28))
+    log_wall_x(part, -hw, hw, -hd, 0.0, 6, r=0.2, over=0.32)
+    log_wall_x(part, -hw, hw, hd, 0.0, 6, r=0.2, over=0.32)
+    log_wall_z(part, -hw, -hd, hd, 0.0, 6, r=0.2, over=0.32)
+    log_wall_z(part, hw, -hd, hd, 0.0, 6, r=0.2, over=0.32)
+    if roof_mat == "thatch":
+        t = 0.26
+        for sz in (-1, 1):
+            ze = -hd - 0.52 if sz < 0 else hd + 0.52
+            part.solid([
+                (-hw - 0.5, ye - t, ze), (hw + 0.5, ye - t, ze), (hw + 0.5, yr - t, 0.0), (-hw - 0.5, yr - t, 0.0),
+                (-hw - 0.5, ye, ze), (hw + 0.5, ye, ze), (hw + 0.5, yr, 0.0), (-hw - 0.5, yr, 0.0),
+            ], HEXA, "body", CORE, (0.68, 0.6, 0.42))
+        for gx in (-hw, hw):
+            gx0, gx1 = (gx, gx + 0.22) if gx < 0 else (gx - 0.22, gx)
+            part.solid([(gx0, ye, -hd), (gx0, ye, hd), (gx0, yr, 0.0), (gx1, ye, -hd), (gx1, ye, hd), (gx1, yr, 0.0)],
+                       ((0, 1, 2), (3, 5, 4), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)), "accent", CORE, (0.44, 0.35, 0.26))
+    else:
+        gable_roof_x(part, -hw, hw, -hd, hd, ye, yr, over_x=0.5, over_z=0.5, boards=10)
+
 
 def export(part, out_path):
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -240,12 +285,26 @@ def export(part, out_path):
 
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    parser = argparse.ArgumentParser(description="Models Beorn's Hall (Look A) in assets/house_parts/vale_village")
-    parser.add_argument("--out", default=str(ROOT / "assets" / "house_parts" / "vale_village" / "beorn-hall.glb"))
+    parser = argparse.ArgumentParser(description="Models Beorn's Hall (Look A) and farmstead outbuildings in assets/house_parts/vale_village")
+    parser.add_argument("--out-dir", default=str(ROOT / "assets" / "house_parts" / "vale_village"))
     args = parser.parse_args(argv)
-    part = Part("beorn-hall")
-    build_beorn_hall(part)
-    export(part, args.out)
+    out_dir = Path(args.out_dir)
+
+    p_hall = Part("beorn-hall", 9706)
+    build_beorn_hall(p_hall)
+    export(p_hall, out_dir / "beorn-hall.glb")
+
+    p_gran = Part("beorn-granary", 9704)
+    build_beorn_granary(p_gran)
+    export(p_gran, out_dir / "beorn-granary.glb")
+
+    p_thatch = Part("beorn-outbuilding-thatch", 9703)
+    build_beorn_outbuilding(p_thatch, "thatch")
+    export(p_thatch, out_dir / "beorn-outbuilding-thatch.glb")
+
+    p_boards = Part("beorn-outbuilding-boards", 97031)
+    build_beorn_outbuilding(p_boards, "boards")
+    export(p_boards, out_dir / "beorn-outbuilding-boards.glb")
 
 
 if __name__ == "__main__":

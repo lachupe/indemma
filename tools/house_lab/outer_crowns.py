@@ -332,7 +332,7 @@ def beorn_hall_plan() -> dict:
     ]
     return {"key": "beorns-hall", "family": "homestead", "old": False, "rooms": ["9705", "9706", "103153"],
             "leaf_kind": "none", "door_side": "south", "placements": rows,
-            "low": [-7.55, -1.4, -3.9], "size": [15.1, 7.974, 9.4]}
+            "low": [-7.55, -1.4, -3.9], "size": [15.1, 7.974, 9.98]}
 
 
 def build_outer_crowns() -> dict:
