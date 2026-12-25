@@ -49,6 +49,7 @@ func run() -> void:
 func fade_follows_every_source() -> void:
 	var fade: String = Palette.FADE_SHADER.resource_path
 	var sources: Array[String] = Palette.fade_sources()
+	sources.append(HouseScans.RELIEF_SHADER.resource_path)
 	var faded: Dictionary[String, bool] = {}
 	var wanted: Dictionary[String, Dictionary] = {}
 	for kind: Dictionary in ShaderWarmup.read_file(ShaderWarmup.SHIPPED):

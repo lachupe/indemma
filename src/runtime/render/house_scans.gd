@@ -126,3 +126,8 @@ static func mean_tone(kind: String, painted: String = "") -> Color:
 		var grain := lerpf(mean.r * 0.299 + mean.g * 0.587 + mean.b * 0.114, 0.78, 0.5)
 		mean = mean.lerp(Color(grain, grain, grain), TypedRead.num(entry, "coat"))
 	return (mean * tint).linear_to_srgb()
+
+
+static func warm_drawn() -> Array[Dictionary]:
+	var on: Array[String] = [RELIEF_SHADER.resource_path]
+	return [{"material": Palette.faded(MaterialLibrary.shaded(RELIEF_SHADER)), "on": on}]

@@ -471,7 +471,7 @@ static func is_palette(shader: Shader) -> bool:
 
 static func fade_sources() -> Array[String]:
 	var shaders: Array[Shader] = [SHADER, SCAN_SHADER, ROCK_SHADER, SCAN_CUT_SHADER, CUT_SHADER, CANOPY_SHADER, BOTH_SHADER,
-		CUTOUT_SHADER, HouseScans.RELIEF_SHADER]
+		CUTOUT_SHADER]
 	var paths: Array[String] = []
 	for shader: Shader in shaders:
 		paths.append(shader.resource_path)
