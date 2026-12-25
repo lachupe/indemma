@@ -1,12 +1,15 @@
 ---
 id: "BAKE.194"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "d4384f18073a 2026-12-25"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 name the builder with ticket_review.py attribute BAKE.194 --session=ID"
 ---
 
 # BAKE.194 — Tests of the landing tools spend their time waiting: eight Python modules take 510 seconds of every full run
