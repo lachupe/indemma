@@ -10,7 +10,7 @@ verification: {"visual": "118675's east and north walls show no daylight between
 topic_plan: "self"
 fast_check: "a unit test: no far level of a kit wall piece opens more of its face than its finest level"
 deep_check: "pictures of 118675 from the ticket's four cameras"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "7297ec9f34", "verdict": "hold", "check": ["test_wall_kit_culling.py"], "remaining": "the low-texture copies of wall, wall-half and wall-buttress have the same fault; test gaps; pictures of the buttress and of low textures; the user's look; store push with its records", "source": "storage/topics/bugfixing-1224b/review-independent-1681.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "cdbcebadcf", "verdict": "land", "check": ["test_wall_kit_culling.py"], "remaining": "land only together with the turned models: store push, provenance, stand-ins, test green on them; pictures of buttress and low textures; the user's look", "source": "storage/topics/bugfixing-1224b/review-independent-1681.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1681 — Open slits between the wall panels of 118675 (Ancient Broken Road), and half of its east wall not drawn
@@ -81,4 +81,17 @@ Capture rooms: 118675
 - remaining: the low-texture copies of wall, wall-half and wall-buttress have the same fault; test gaps; pictures of the buttress and of low textures; the user's look; store push with its records
 - source: storage/topics/bugfixing-1224b/review-independent-1681.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-25 · cdbcebadcf · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: cdbcebadcf
+- verdict: land
+- check: test_wall_kit_culling.py
+- remaining: land only together with the turned models: store push, provenance, stand-ins, test green on them; pictures of buttress and low textures; the user's look
+- source: storage/topics/bugfixing-1224b/review-independent-1681.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
