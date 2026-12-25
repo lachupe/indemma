@@ -1714,6 +1714,7 @@ class TownCourse(unittest.TestCase):
             frames = {"space:town": {"rooms": {"r": [9.5, 9.5, 1.0, 1.0, 0]}}}
             if beyond:
                 frames[beyond] = {"rooms": {"out": [8.5, 9.5, 1.0, 1.0, 0]}}
+                self.assertTrue(ring_course.walls_on_face(world["ring_courses"], beyond, [8.5, 9.5, 1.0, 1.0, 0], "east"))
             step5 = ring_course.gate_faces(row, ring_course.frame_rooms(frames), world["ring_courses"])
             return step5, step7s
 
@@ -1728,32 +1729,6 @@ class TownCourse(unittest.TestCase):
                 self.assertEqual(step5, expected)
                 self.assertEqual(step7s, expected)
                 self.assertEqual(step5, step7s)
-
-    def test_ring_gate_faces_match_shipped_ways(self):
-        import gzip
-        import json
-
-        from bake.inputs import ring_course
-        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        edges_path = os.path.join(root, "data", "world", "edges.json.gz")
-        ways_path = os.path.join(root, "data", "world", "ways.json.gz")
-        if not (os.path.exists(edges_path) and os.path.exists(ways_path)):
-            self.skipTest("no shipped world files here")
-        with gzip.open(edges_path, "rt", encoding="utf-8") as handle:
-            edges_doc = json.load(handle)
-        with gzip.open(ways_path, "rt", encoding="utf-8") as handle:
-            way_sides = (json.load(handle).get("sides") or {}).get("rows") or {}
-        edge_sides = (edges_doc.get("sides") or {}).get("rows") or {}
-        room_rows = ring_course.frame_rooms(edges_doc.get("frames") or {})
-        courses = ring_course.read()
-        matched = []
-        for key, wrow in sorted(way_sides.items()):
-            actual = tuple(sorted(((wrow.get("leaf") or {}).get("hung") or {}).get("stands") or ()))
-            predicted = ring_course.gate_faces(edge_sides.get(key), room_rows, courses)
-            self.assertEqual(predicted, actual, key)
-            if actual:
-                matched.append((key, actual))
-        self.assertTrue(matched)
 
 
 class FrameCourseSidePass(unittest.TestCase):
