@@ -35,6 +35,7 @@ func run() -> void:
 	await word_checks()
 	await geometry_checks()
 	stepped_checks()
+	stretched_room_checks()
 	tree_checks()
 	way_pick_parity()
 	var map_path: String = ""
@@ -400,6 +401,13 @@ func stepped_checks() -> void:
 		var natural := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
 		RoomWaysBuilder.shape(natural, "slope", "up", WayShape.size("slope"), material, "rock", false, {"way": "slope", WayShape.REACH: WayShape.reach("up")})
 		check(natural.ramps == 1 and natural.steps == 0, "A slope of %s stays a ramp" % material)
+
+func stretched_room_checks() -> void:
+	for wide: Vector2 in [Vector2(2, 1), Vector2(1, 2)]:
+		var anchor: Dictionary = {"way": "winding", "at": [1.0, 2.0], "size": [3.2, 3.2], "facing": 0.0,
+			WayShape.BACK: [1.0 / wide.x, 1.0 / wide.y]}
+		var drawn: Vector2 = WayShape.stairwell_rect("up", anchor).size * wide
+		check(drawn.is_equal_approx(Vector2(3.2, 3.2)), "A way in a %s room keeps its true size as drawn: %s" % [wide, drawn])
 
 func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 	var result: Dictionary = {"fits": true}
