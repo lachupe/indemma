@@ -80,3 +80,16 @@ Blockers / unverified: the 80 seconds of BAKE.158 on the real map
 ## Note 2026-12-24
 
 2026-12-24, the user's rule for after the bake: every test once, then fix, find negligible or postpone each failure, rerun the single tests, land; before the bake nothing changes. Built on tools/land-single-tests-1224 @ 23bc94ab90 (land.sh --retest, tools/gate_retest.py).
+
+## Note 2026-12-25: tried with the real strace
+
+Branch tools/bake-171-switch-on-1225 @ b4fb2c1ff56d38037061089d302ea75229fe071b (the 1223 branch with main merged). The switch is still off.
+
+- Godot tests: none had ever kept a list. Real strace writes the working directory on each relative read and the reader ignored it. Cured. Three
+  small tests: recorded, held after a commit that touched none of their files, asked after an edit to a file they read.
+- Cost of recording, the same three tests: 114 s, now 69 s with strace stopping only at the watched calls (the lists are equal), 43 s without recording.
+- Python: a module's edited reads (plain, by folder handle, after chdir, by a link, by a renamed link) are asked, an unread file's edit is held.
+- All 179 preflight modules, recorded and plain: the same ones red. 49 recorded. 112 were refused only because libffi reads /proc/mounts when Python
+  loads ctypes, 6 for a compiled file with a platform in its name. Both cured. Of four such modules tried again two are held; the other two read the
+  machine's slots in the git folder and are rightly asked.
+- Left before the switch goes on, after the bake nb1300: the count over all 179 modules, the preflight twice (trial point 4), an independent review.
