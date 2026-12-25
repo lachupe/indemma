@@ -216,7 +216,8 @@ class Build:
     def __post_init__(self) -> None:
         self.half = {"zp": self.look.depth / 2, "zn": self.look.depth / 2, "xp": self.look.length / 2, "xn": self.look.length / 2}
         self.wide = {"zp": self.look.length, "zn": self.look.length, "xp": self.look.depth, "xn": self.look.depth}
-        self.scale = self.look.depth / table()["spans"][table()["types"][self.look.kind]["span"]]
+        self.span = "narrow" if self.look.depth <= 5.0 else table()["types"][self.look.kind]["span"]
+        self.scale = self.look.depth / table()["spans"][self.span]
         self.rise = self.look.depth / 2 * PITCH
         self.front = "zp" if self.look.front == "long" else "xp"
 
@@ -496,7 +497,7 @@ class Build:
                 self.beam(f"brace{hand}", side, (hand * (look.length / 2 - 0.1), 1.2), (hand * (look.length / 2 - step + 0.2), look.high - 0.15), 0.15, 0.13)
 
     def roof(self) -> None:
-        look, span = self.look, table()["types"][self.look.kind]["span"]
+        look, span = self.look, self.span
         tall, deep = 8.0 * self.scale, 8.0 * self.scale
         lo, hi = -look.length / 2 + INNER, look.length / 2 - INNER
         count = max(1, round((hi - lo) / 2.3))
