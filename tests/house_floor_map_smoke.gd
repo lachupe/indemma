@@ -14,6 +14,10 @@ func _initialize() -> void:
 func floor_of(view: MapRoomView) -> MeshInstance3D:
 	return null if view == null or view.ground == null else view.ground.get_node_or_null(HouseInside.FLOOR) as MeshInstance3D
 
+func shaded(view: MapRoomView) -> bool:
+	var sheet := view.get_node_or_null(MapRoomView.SHADE) as MeshInstance3D
+	return sheet != null and sheet.is_visible_in_tree()
+
 func model_over(window: MapWindow, house: String) -> MapRoof:
 	for roof: MapRoof in window.roofing.roofs.values():
 		if house in roof.rooms and roof.has_meta("turf_model"):
@@ -54,9 +58,13 @@ func walk_in(world: MapCatalogue, visuals: MapOverlay, house: String) -> bool:
 		var view: MapRoomView = window.views[house]
 		WindowRoofs.follow_way_lids(window.views, roof, false, window.catalogue)
 		check(floor_of(view) == null, "%s keeps the land under its model seen from outside" % house)
+		check(not shaded(view), "%s: its yard keeps the sun while the body is outside" % house)
 		WindowRoofs.follow_way_lids(window.views, roof, true, window.catalogue)
 		var laid := floor_of(view)
 		check(laid != null and laid.is_visible_in_tree(), "%s has a floor of its own while the body is inside" % house)
+		check(shaded(view) == view.has_node(MapRoomView.SHADE), "%s: its floor is out of the sun while the body is inside" % house)
+		if house == KNOWN:
+			check(view.has_node(MapRoomView.SHADE), "%s has a whole roof, so it has a shade to hide" % house)
 		if laid != null:
 			var middle: Vector3 = laid.global_transform.origin
 			var cuts: Array[Rect2] = HouseInside.openings(window.views).filter(func(rect: Rect2) -> bool:

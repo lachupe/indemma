@@ -6,6 +6,18 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — Release notes for 0.4.1.
+
+## 2026-12-25 — The ground around houses in Hobbiton, on the coast and near Bree is no longer black.
+
+## 2026-12-25 — Stand-in play server supports timed powwow .mov log replay with speed, cap, and replay-stop
+
+## 2026-12-25 — Long group call banners and lines above the bottom bars now wrap between the Log and the lower-right corner instead of overlapping them.
+
+## 2026-12-25 — Character plays queued while MUME's character list is paging are now held if the entry gate closes or show a warning notice if sending fails, rather than dropping silently.
+
+## 2026-12-25 — Release notes for 0.4.0.
+
 ## 2026-12-25 — The newcomer guide now uses six chapters with the data question last and corrected text.
 
 ## 2026-12-25 — A house you step behind opens again without risking the graphics limit in a crowded street
@@ -284,15 +296,3 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-24 — A guild, shop or trophy window opened while the client is reading something waits and asks when it is free, instead of staying refused as busy.
 
 ## 2026-12-24 — Bree's windows light by floor and by the house's use: bedrooms late, shops early dark, the inn alive into the night.
-
-## 2026-12-24 — The developer menu no longer has the overlay editor (Edit the overlay, Load, Save, Default overlay, Indoor / outdoor, Keep room props) or Ctrl+Shift+E; map changes go through requests.
-
-## 2026-12-24 — Bree's windows light by floor and by the house's use: bedrooms late, shops early dark, the inn alive into the night.
-
-## 2026-12-24 — Trees, bushes, flowers, straw and dead wood show their own colours instead of a grey-brown wash; Mirkwood and Lórien still lean them their own way.
-
-## 2026-12-24 — The developer menu no longer has the overlay editor (Edit the overlay, Load, Save, Default overlay, Indoor / outdoor, Keep room props) or Ctrl+Shift+E; map changes go through requests.
-
-## 2026-12-24 — In a crowded room everyone gets a figure as soon as there is room, the room card says how many more there are, and a look in a fight no longer moves anyone.
-
-## 2026-12-24 — Client Settings shows key names in full in small windows.
