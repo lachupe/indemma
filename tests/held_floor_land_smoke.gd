@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
+
 func run() -> void:
 	floor_follows_the_surface()
 	held_room_left_to_land_until_its_floor_draws()
@@ -45,8 +47,8 @@ func held_room_cut_exactly_once_its_floor_draws() -> void:
 	var rect_of: Callable = func(id: String) -> Rect2: return rects[id]
 	var none: Callable = func(_id: String) -> bool: return false
 	var seven: Callable = func(id: String) -> bool: return id == "7"
-	check(WorldTerrain.floor_cuts(held, none, rect_of).is_empty(), "No held room is cut from the land while no floor draws")
-	var cuts: Array[Rect2] = WorldTerrain.floor_cuts(held, seven, rect_of)
+	check(WorldTerrainScript.floor_cuts(held, none, rect_of).is_empty(), "No held room is cut from the land while no floor draws")
+	var cuts: Array[Rect2] = WorldTerrainScript.floor_cuts(held, seven, rect_of)
 	check(cuts.size() == 1 and cuts[0] == rects["7"], "A held room whose floor draws is cut from the land by its own rectangle, not by whole texels: %s" % [cuts])
 
 func one_storey_land() -> FrameLandFile:
