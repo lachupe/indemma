@@ -16,7 +16,7 @@ branch: "fix/1708b-cobwebs-hang-1225"
 worktree: "mume3d-bf-1708"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1708", "branch": "fix/1708b-cobwebs-hang-1225", "started": "2026-12-25T13:04:35Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "43eeaf459678", "verdict": "hold", "check": ["cobweb_holds_smoke"], "remaining": "other counted props keep main's places; no wait on the main thread at a rebuild; reasons for the 21 rooms without webs", "source": "storage/topics/bugfixing-1224b/review-independent-1708b.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "10007a8bd531", "verdict": "hold", "check": ["cobweb_holds_smoke"], "remaining": "webs on the rock of hidden ways; webs left in the air where the near wall is cut away for the camera", "source": "storage/topics/bugfixing-1224b/review-independent-1708c.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1708 — Cobwebs hang in the open in the middle of a room, with nothing to hang from (An Ancient Cellar 9204)
@@ -72,5 +72,18 @@ Pictures of 43eeaf4596 opened by the main session (storage/rented/results/tmp-17
 - check: cobweb_holds_smoke
 - remaining: other counted props keep main's places; no wait on the main thread at a rebuild; reasons for the 21 rooms without webs
 - source: storage/topics/bugfixing-1224b/review-independent-1708b.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-25 · 10007a8bd531 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 10007a8bd531
+- verdict: hold
+- check: cobweb_holds_smoke
+- remaining: webs on the rock of hidden ways; webs left in the air where the near wall is cut away for the camera
+- source: storage/topics/bugfixing-1224b/review-independent-1708c.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
