@@ -3,6 +3,8 @@ extends "res://tests/test_support.gd"
 
 const SideFillFixture = preload("res://tests/side_fill_fixture.gd")
 const TOUR := "res://tools/perf_tour.json"
+const LYING: PackedStringArray = ["The corpse of an orc is lying here.", "A wooden chest stands in the corner.",
+	"A long sword lies here.", "athelas"]
 
 var failed: bool = false
 
@@ -95,6 +97,17 @@ func room_pieces(catalogue: MapCatalogue, overlay: MapOverlay) -> int:
 		view.free()
 	return rooms.size()
 
+func ground_pieces() -> int:
+	var view := GroundItemsView.new()
+	view.loot = LootRows.new(SessionReaders.new().classifier())
+	root.add_child(view)
+	view.show_items(LYING)
+	var icons: int = view.icons().size()
+	look_under(view, "what lies on the ground", false)
+	root.remove_child(view)
+	view.free()
+	return icons
+
 func run() -> void:
 	var path: String = real_map_path()
 	if path.is_empty():
@@ -104,10 +117,12 @@ func run() -> void:
 	_warm.read_kinds()
 	for kind: Dictionary in _warm.drawn_kinds():
 		_held[ShaderWarmup.kind_id(kind)] = true
+	check(ground_pieces() > 0, "what lies on the ground shows its pictures and names")
+	var lying: int = _formed.size()
 	side_pieces(laid.catalogue)
-	var sides: int = _formed.size()
+	var sides: int = _formed.size() - lying
 	var rooms: int = room_pieces(laid.catalogue, laid.overlay)
-	print("kinds formed: %d by the side pieces, %d with %d rooms of the tour, %d held" % [sides, _formed.size(), rooms, _held.size()])
+	print("kinds formed: %d by what lies on the ground, %d by the side pieces, %d with %d rooms of the tour, %d held" % [lying, sides, _formed.size(), rooms, _held.size()])
 	check(sides > 0 and rooms > 0, "both the side pieces and rooms of the tour were looked at")
 	for id: String in _missing:
 		check(false, "drawn but not held: " + _missing[id])

@@ -154,8 +154,10 @@ class PerfTourProof(unittest.TestCase):
     def test_the_classes_it_cannot_prove_are_named(self) -> None:
         out = self.prove("")[1]
         for word in ("fx_beam", "cast_ring", "body_shell", "hover_rim", "3D previews", "stand_in",
-                     "canvas", "figure and equipment", "corpses", "open doors", "secret ways", "moons and stars"):
+                     "canvas", "figure and equipment", "secret ways", "moons and stars"):
             self.assertIn(word, out)
+        for word in ("corpses", "open doors"):
+            self.assertNotIn(word, out)
 
     def test_the_result_says_only_what_it_proves(self) -> None:
         out = self.prove("")[1]

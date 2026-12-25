@@ -122,8 +122,6 @@ CANNOT_PROVE = (
     "stand_in",
     "UI and canvas drawing",
     "the player's figure and equipment",
-    "corpses and items on the ground",
-    "open doors",
     "secret ways",
     "moons and stars",
 )
