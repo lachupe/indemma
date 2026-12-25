@@ -12,13 +12,13 @@ topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd"
 track: "UX & UI track"
-stage: "in-progress"
-branch: "feat/guide-batch-b-1225"
-worktree: "mume3d-guide-batch-b"
-stage_note: "Guide Batch B: refresh remaining 9 UI and Settings pictures"
-assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-batch-b", "branch": "feat/guide-batch-b-1225", "started": "2026-12-25T18:01:11Z"}
-implementers: ["92f36bc5", "Guide update"]
 review: {"reviewer": "indemma-reviewer (aa764fe7)", "day": "2026-12-25", "sha": "c888852952", "verdict": "land", "check": ["guide_smoke"], "source": "subagent aa764fe7-e54c-42b6-a155-cc26a75da0f5", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["92f36bc5", "Guide update"]
+stage: "handed-over"
+branch: "feat/guide-batch-b-1225@c888852952"
+worktree: "mume3d-guide-batch-b"
+stage_note: "Ready for coordinator: reviewed PASS (c888852952), rented.sh gate --landing PASSED (5/5 Godot smokes + 29/29 Python modules)"
+assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-batch-b", "branch": "feat/guide-batch-b-1225@c888852952", "started": "2026-12-25T19:26:51Z"}
 ---
 
 # FEAT.789 — Guide Batch B: refresh remaining 9 UI and Settings pictures
