@@ -11,7 +11,7 @@ from bake.land import layer_receipts
 from bake.props import prop_receipts
 from bake.shared import godot_variant
 from bake.shared.gzip_io import gzip_writer
-from bake.ways import land_receipts, way_receipts, way_records
+from bake.ways import frame_receipts, land_receipts, way_receipts, way_records
 
 
 def write(doc, path):
@@ -36,6 +36,7 @@ def export(store, out, through=None, say=print, receipts=False):
         book = land_receipts.carry(reader, book)
         book = layer_receipts.carry(reader, book)
         book = house_receipts.carry(reader, book)
+        book = frame_receipts.carry(reader, book)
         hand_receipts.write(os.path.dirname(os.path.abspath(out)), book)
     say("way records: %d rooms' ends%s -> %s" % (len(doc["ends"]), " through the %s" % through if through else "", out))
     return out

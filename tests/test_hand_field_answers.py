@@ -45,6 +45,13 @@ class HandFieldAnswers(unittest.TestCase):
             else:
                 self.assertTrue(by, "%s: a words answer says why" % field)
 
+    def test_the_way_export_calls_every_receipt_module(self):
+        with open(os.path.join(ROOT, "bake", "ways", "way_export.py"), encoding="utf-8") as handle:
+            called = set(re.findall(r"\b(\w+_receipts)\.carry\(", handle.read()))
+        answers = list(hr.ROOM_FIELD_ANSWERS.values()) + list(hr.LAYER_ANSWERS.values())
+        named = {os.path.basename(by)[:-3] for kind, by in answers if kind == "receipt" and by.endswith("_receipts.py")}
+        self.assertEqual(sorted(named - called), [], "modules the tables name and the export never calls")
+
     def test_open_fields_only_fall(self):
         with open(RATCHET, encoding="utf-8") as handle:
             ceiling = json.load(handle)["open_fields_max"]

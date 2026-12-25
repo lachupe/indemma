@@ -30,7 +30,7 @@ def made(rooms, overlay_rooms=None, bridges=(), frame=""):
         "rects": obj("RoomRects", {"sizes": {}, "centres": {}, "scales": {}, "realised": {}, "authored": {}}),
         "places": obj("RoomPlaces", {"local": {}, "version": 0}),
         "lifted": obj("RoomLifts", {"lifts": {}, "subs": {}}),
-        "land": obj("LandState", {"elevation": {}, "elevation_records": {}, "border_ways": {}, "ledge_rooms": {}, "under": {},
+        "land": obj("LandState", {"elevation": {}, "elevation_records": {}, "border_ways": {}, "ledge_rooms": {}, "hand_stands": {}, "under": {},
                                   "bridges": dict.fromkeys(bridges, True), "bank_words": None, "way_words": None}),
         "ground": obj("GroundChoice", {"land": obj("GroundLand", {"source": 0})}),
         "elevation_groups": [], "elevation_counts": {}, "elevation_version": 0, "version": 0, "surface_version": 0, "apply_ms": {},
@@ -68,6 +68,13 @@ class Solve(unittest.TestCase):
         self.assertEqual(layout.land.elevation, {"2": gm.snappedf(space_elevation.RAMP, 0.01)})
         self.assertIs(layout.elevation_groups[0], solved["groups"][0])
         self.assertEqual(layout.elevation_version, 1)
+
+    def test_what_a_hand_line_stood_is_kept_for_its_receipt(self):
+        rooms = {"1": room("1", 0, "TUNNEL", "A Low Tunnel", {"up": "2"}), "2": room("2", 1, "TUNNEL", "A High Tunnel", {"down": "1"})}
+        catalogue, overlay, layout = made(rooms, frame="space:t", overlay_rooms={"1": {"climb": {"rise": 3.0}}, "2": {"elevation": 1.0}})
+        layout_land.apply_elevation(layout, space_elevation.solve(catalogue, overlay, layout))
+        self.assertEqual(sorted(layout.land.hand_stands["1"]), ["climb"])
+        self.assertEqual(layout.land.hand_stands["2"], {"elevation": 1.0})
 
 
 class Linear(unittest.TestCase):

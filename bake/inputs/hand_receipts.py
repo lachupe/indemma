@@ -21,7 +21,9 @@ from the finished room facts, door pieces and edge records (bake/edges/look_rece
 lines (FIX.1300) from the props pieces and the way records (bake/props/prop_receipts.py). The hand's river
 courses and summits (FIX.1302) are noted there from the heights step's report (bake/land/layer_receipts.py); LAYER_ANSWERS names how each
 other hand layer's rows answer. The house lines
-(FIX.1295) come from the room facts and the surface (bake/edges/house_receipts.py).
+(FIX.1295) come from the room facts and the surface (bake/edges/house_receipts.py). The `climb` lines, and the `elevation` lines
+the story leaves to the room's frame (FIX.1301), come from what the seated layout's elevation solve stood them at
+(bake/ways/frame_receipts.py).
 
 Slice a (UI Fixes): the rooms' `elevation` (layout_hand.json, readings.json) and the heights' `set_in` statements. Slices b and c
 (the models, the door and side fields) note theirs here too; the Godot stages hand theirs in through their own record's `hand` section.
@@ -48,7 +50,7 @@ LAND_RECEIPTS = "bake/ways/land_receipts.py"
 LAYER_RECEIPTS = "bake/land/layer_receipts.py"
 LAYERS_OPEN = "FIX.1302"
 HOUSE_RECEIPTS = "bake/edges/house_receipts.py"
-SPACES = "FIX.1301"
+FRAME_RECEIPTS = "bake/ways/frame_receipts.py"
 ROOM_FIELD_ANSWERS = {
     "elevation": ("receipt", "bake/land/story.py"),
     **{field: ("held", HOLD_SMOKE) for field in ("position", "local", "size", "instance_grade", "boundaries", "side_kinds", "suppress", "hand")},
@@ -65,7 +67,7 @@ ROOM_FIELD_ANSWERS = {
     "dressed": ("held", "tests/test_dressed_rooms_baked.py"),
     "doorway_kits": ("held", "tests/test_doorway_kits_baked.py"),
     "roof_state": ("held", "tests/test_hand_roofs.py"),
-    "climb": ("open", SPACES),
+    "climb": ("receipt", FRAME_RECEIPTS),
     dry_ground.FIELD: ("receipt", "bake/land/story.py"),
     **{field: ("receipt", WAY_RECEIPTS) for field in ("way_models", "ways", "path_course", "trodden", "road_style", "streets",
                                                       "up_a_tree")},
