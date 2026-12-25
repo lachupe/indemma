@@ -13,7 +13,7 @@ fast_check: "python3 -m unittest tests.test_play_server"
 deep_check: "No extra deep check beyond test_play_server and plan execution"
 track: "Testing track"
 implementers: ["Testing track", "fix-1746"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/1746-play-server-life-pictures"
 worktree: "mume3d-fix-1746"
 assignment: {"session": "fix-1746", "name": "fix-1746", "machine": "archalpha", "worktree": "mume3d-fix-1746", "branch": "fix/1746-play-server-life-pictures", "started": "2026-12-25T18:01:47Z"}
