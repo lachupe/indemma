@@ -11,12 +11,12 @@ verification: {"visual": "93651 from the west: no hobbit front stands free besid
 topic_plan: "self"
 fast_check: "the whole-map check of entrance fronts"
 deep_check: "landing gate and the picture or count named in the verification"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "bf6cdabed49b 2026-12-25"
 landed_work: "9848fd8bfc68"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "bf6cdabed49b", "verdict": "land", "check": ["house_parts_smoke"], "remaining": "pictures of 93651 right after the start and settled", "source": "storage/topics/bugfixing-1224b/review-independent-1730.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "bf6cdabed49b 2026-12-25"}
 stage: "live"
 stage_note: "Missing to close: the rest of the work: pictures of 93651 right after the start and settled; a review of what landed (3 commit(s) with changes after the judged bf6cdabed49b)"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 ---
 
 # FIX.1730 — A hobbit front with a round green door stands alone on the ground beside the stone sentry house at Tharbad's north gate (93651, by 11214 east)
