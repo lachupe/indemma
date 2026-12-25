@@ -112,6 +112,7 @@ var system := SystemButtons.new()
 var status_corner := StatusCorner.new()
 var link := LinkStatus.new()
 var top_strip := TopStrip.new()
+var pk_pill: PkPill = null
 var map_row := HBoxContainer.new()
 var map_tools := PanelContainer.new()
 var variables := VariablesLine.new()
@@ -775,6 +776,16 @@ func bind_actions(model: ActionModel, session_gate: SessionGate) -> void:
 	smart.bind_actions(model)
 	effects.bind_actions(model)
 	notice().bind(model, session_gate)
+
+func bind_pk(switch: PkSwitch) -> void:
+	if switch == null:
+		return
+	if pk_pill == null:
+		pk_pill = PkPill.attach(self, switch)
+	else:
+		pk_pill.bind(switch)
+	target.bind_pk(switch)
+	group_calls().bind_pk(switch)
 
 func add_popup(panel: Control, blocking: bool = false) -> void:
 	ensure_popup_layer()

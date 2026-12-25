@@ -57,6 +57,9 @@ var _recent: Dictionary[String, float] = {}
 var offers := RescueOffers.new()
 var _hints: String = ""
 
+func bind_pk(switch: PkSwitch) -> void:
+	offers.bind_pk(switch, hud)
+
 func _init() -> void:
 	name = "GroupCalls"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
