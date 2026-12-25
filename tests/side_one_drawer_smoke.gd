@@ -182,7 +182,7 @@ func rock_walls(map: MapCatalogue, pieces: SidePieces) -> void:
 	for key: String in pieces.edges:
 		var edge: int = pieces.edge_index[key]
 		var rooms: Array[String] = [pieces.room_a[edge], pieces.room_b[edge]]
-		if SidePieces.pseudo(key) or pieces._taken[edge] != SidePieces.TAKEN_ROCK_WALL:
+		if SidePieces.pseudo(key) or not pieces.rock_wall(shells, edge):
 			continue
 		var built: String = rooms[1] if shells.owns(rooms[0]) else rooms[0]
 		var face: Array = SidePieces.sides_of(key)[1 if shells.owns(rooms[0]) else 0]
