@@ -1057,6 +1057,16 @@ def fortress(part, spec):
             part.box((u - 0.7, high * 0.25, w - 0.35), (u + 0.7, high * 0.25 + 0.5, w + 0.35), "body", CORE, rng.choice(GREY), (0.55, 0.95), 0.05, (tilt, turn, tilt * 0.6))
 
 
+def pointed_tip(part, x, z, y0, y1, radius, level=MIDDLE, tone=0.72):
+    tint = times((0.52, 0.4, 0.29), tone)
+    tip = y1 + radius * 1.4
+    r = radius * 0.88
+    ring = [(x + r * math.cos(a), y0, z + r * math.sin(a)) for a in (0.0, 2.094, 4.189)]
+    pts = ring + [(x, tip, z)]
+    faces = [(0, 1, 3), (1, 2, 3), (2, 0, 3), (2, 1, 0)]
+    part.solid(pts, faces, "accent", level, tint)
+
+
 def pointed_log(part, x, z, y0, y1, radius, level=MIDDLE, tone=0.72):
     tint = times((0.52, 0.4, 0.29), part.rng.uniform(0.8, 1.08) * tone)
     tip = y1 + radius * 1.4
@@ -1116,6 +1126,7 @@ def timber_gatehouse(part, spec):
             p = frame.at(s, 0.0, 0.12)
             top = high + 0.45 + rng.uniform(-0.18, 0.26)
             pointed_log(part, p[0], p[2], 0.0, top, 0.21, level=FINE, tone=0.82)
+            pointed_tip(part, p[0], p[2], high - 0.04, top, 0.21, level=MIDDLE, tone=0.82)
         if name in ("east", "west"):
             for s in (1.3, frame.long - 1.3):
                 slab(part, frame, (s - 0.14, s + 0.14), (1.35, 2.05), (-0.42, 0.28), "body", FINE, ((0.16, 0.12, 0.1), (0.2, 0.16, 0.13)))
@@ -1433,7 +1444,7 @@ def fenced_camp(part, spec):
             for ry in (0.42, 0.92):
                 x0, x1 = sorted((ax, bx))
                 z0, z1 = sorted((az, bz))
-                part.box((x0 - 0.05, ry, z0 - 0.05), (x1 + 0.05, ry + 0.12, z1 + 0.05), "accent", FINE, (0.48, 0.38, 0.27))
+                part.box((x0 - 0.05, ry, z0 - 0.05), (x1 + 0.05, ry + 0.12, z1 + 0.05), "accent", MIDDLE, (0.48, 0.38, 0.27))
     tent_aframe(part, 2.3, 1.4, 2.2, 2.6, 0.7, 2.05, yaw=0.22, tone=(0.72, 0.66, 0.54), patched=True, level=CORE)
     tent_aframe(part, 1.6, -2.0, 2.6, 4.2, 1.05, 2.55, yaw=1.57, tone=(0.76, 0.71, 0.61), patched=False, level=CORE)
     tent_round(part, -2.5, -0.4, 1.95, 1.25, 2.85, tone=(0.56, 0.45, 0.34), level=CORE)
@@ -1445,7 +1456,7 @@ def fenced_camp(part, spec):
     ):
         frame = Flat(start, end, out, 0.03)
         mass(part, frame, 0.42, wh, frame.long + 1.0, tint=(0.52, 0.5, 0.46), inner=(0.45, 0.43, 0.4), level=CORE)
-        courses(part, frame, wh, 0.32, 0.68, -0.02, frame.long + 0.02, 0.0, (), proud=0.05, joint=0.03, foot=0.5, keep=0.65, wet=0.8)
+        courses(part, frame, wh, 0.32, 0.68, -0.02, frame.long + 0.02, 0.0, (), proud=0.05, joint=0.03, foot=0.5, keep=0.25, wet=0.8)
     part.box((sx - 1.85, 1.55, sz - 1.15), (sx + 1.85, 1.72, sz + 1.15), "accent", CORE, (0.28, 0.23, 0.19))
     for i in range(6):
         lz = sz - 0.95 + i * 0.38
