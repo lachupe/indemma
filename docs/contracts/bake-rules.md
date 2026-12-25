@@ -332,6 +332,10 @@ The ground listed under `clear` there (the strip of the room behind the gate tha
 *Held by* `tests/test_side_pieces.py`, `tests/test_side_frames.py`, `tests/test_side_holds.py`.
 *From* FEAT.692, the Tharbad streets of 2026-12-24.
 
+**5.24 A way's window stands where its two rooms meet, or in the middle of its own side.** The rooms meet where the neighbour reaches past the side's line by more than `TOUCHING` (`way_sides.py`): a room that lies inside its neighbour with the far edges level shares no stretch. A portal's `hand_front.along` moves the window of its face, except where a gate stands before the house (`gated`): there it places the house alone.
+*Held by* `tests/test_edges_sides.py`, `tests/test_way_window_gates.py`.
+*From* FEAT.633, the bake of 2026-12-25.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,
