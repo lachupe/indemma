@@ -21,14 +21,13 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A fixed bridge's model underside has at least 2.5 clear over the floor of the room below it at that room's middle, measured as tests/bridge_deck_crowd_smoke.gd measures it.
+- The bake's verification fails when a fixed bridge has less, so the next bake reports it.
+- The river's levels stay as the water rules make them; the deck, its ends and ways follow from the one record.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Python tests: test_bridge_headroom.py. Smoke after the next bake: bridge_deck_crowd_smoke.
 
 ## Decisions and evidence
 
