@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — GameHands now types into TextEdit/CodeEdit fields, prefers exact button text in press, and lists/activates visible PopupMenu items.
+
 ## 2026-12-25 — Guild windows now show a teacher's practice table even when the guildmaster's room description does not match the name MUME prints for prac.
 
 ## 2026-12-25 — Internal: teach stand-in play server MUME shop, guild, inn, trophy, and news replies, and skip NUL padding lines in .mov replay.
@@ -294,5 +296,3 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-25 — The facts row of the vertical ways names the one rule the found tool's lean still lacks.
 
 ## 2026-12-25 — The way rules' parity test follows the bake's lean after the side-passage change.
-
-## 2026-12-25 — The way-ends comparison tool refuses two dumps of one source and sorts differences by cause.

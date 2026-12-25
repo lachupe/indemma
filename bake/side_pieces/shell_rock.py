@@ -21,10 +21,12 @@ def shell_rock(rows, rects, shell, order, px, py):
     """The points of a frame the cave shell's rock owns: nearer a room of `shell` than any other of `order` (nearer()), over the rooms given:
     one storey's rooms (frame_land.storey_rock(), FIX.974). The one rule for the surround's plane (shell_plane()) and the land's kind SHELL
     (make(), by the storey of the room each point's land comes from, which leaves a room's own points and the strip past a way out to the
-    land, as shell_plane() leaves it to the surround's way out). On a surface storey (surface_storeys()) the shell owns no point past
-    what its mesh draws round its rooms (drawn()): the rest is ground."""
-    owned = nearer(rects, shell, [rid for rid in order if rid not in shell], px, py)
-    if surface_storeys(rows, order):
+    land, as shell_plane() leaves it to the surround's way out). On a surface storey (surface_storeys()), and on any storey with a room the
+    shell does not draw, the shell owns no point past what its mesh draws round its rooms (drawn()): the rest is the land's or the
+    surround's."""
+    others = [rid for rid in order if rid not in shell]
+    owned = nearer(rects, shell, others, px, py)
+    if others or surface_storeys(rows, order):
         owned &= drawn(rects, shell, px, py)
     return owned
 
