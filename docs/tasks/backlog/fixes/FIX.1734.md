@@ -22,8 +22,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 96294 north shows a built stone doorway, not a cave mouth.
+- No way whose words tell of a building is drawn with a rock mouth, counted on the whole map.
 
 ## Validation
 
@@ -50,3 +50,7 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-25
 
 Found with FIX.1304 slice 2, by reading. The room's words tell of a wide opening in a granite building; portal_look.mouth_of() lets a way set into a building fall through to the outcrop mouth. Other rooms of this kind are not counted yet. Same family as FIX.1730 (an entrance front of the wrong kind): start after its findings. Source: storage/topics/bugfixing-1224b/1304c-findings.md.
+
+## Capture
+
+Capture rooms: 96294

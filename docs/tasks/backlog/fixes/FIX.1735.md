@@ -22,8 +22,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 17501 south: the mouth stands up the cliff where the words place it.
+- A climb that gets no mouth names its reason in the bake.
 
 ## Validation
 
@@ -50,3 +50,7 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-25
 
 Found with FIX.1304 slice 2, by reading. The way is an open one (a silent climb); mouths_of() takes portals only, so the bake never tries a mouth there and gives no reason. FIX.1304 seats the knob for now. Source: storage/topics/bugfixing-1224b/1304c-findings.md.
+
+## Capture
+
+Capture rooms: 17501
