@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "root-cellar-11532294",
  "space": "space:root-cellar",
- "bundle_hash": "ab6321ea7b63",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A small root cellar under a fire-ravaged farmhouse, reached through a gaping hole in the floor where a hatch has rotted away. The soot-coated cellar, lined with wooden shelves, gives west onto a narrow cobwebbed niche with a weapons rack, and behind a hidden shelf-door to the south lies a carefully stone-lined storage room of chests and crates.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This cellar is small and cramped."
+   "quote": "This cellar is small and cramped.",
+   "text_hash": "16b784c46532"
   },
   {
    "key": "mume:5727919",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "has a floor and walls of stone"
+   "quote": "has a floor and walls of stone",
+   "text_hash": "f37dd32d6faf"
   },
   {
    "key": "mume:1353237",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "a slightly larger cellar with"
+   "quote": "a slightly larger cellar with",
+   "text_hash": "be6ca9f08590"
   }
  ],
  "ways": [],

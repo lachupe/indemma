@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "sloping-cave-4884049",
  "space": "space:sloping-cave",
- "bundle_hash": "7cf0c24d6c58",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A dark, dripping cave entered by a door from a rocky valley on its west; it turns north and descends quickly into the depths, its floor slick with trickling water, to a black underground lake. Across the lake on the east a broad shelf of stone stands just above the water under a high domed ceiling, a dead end with a skeleton and a shade.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "dozens of cracks in the ceiling"
+   "quote": "dozens of cracks in the ceiling",
+   "text_hash": "ea39a0b98cb9"
   },
   {
    "key": "mume:9382493",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "Drops fall in a constant shower from"
+   "quote": "Drops fall in a constant shower from",
+   "text_hash": "6c4caac59f97"
   },
   {
    "key": "mume:10658635",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "merging into a domed ceiling"
+   "quote": "merging into a domed ceiling",
+   "text_hash": "8ec363522a17"
   }
  ],
  "ways": [

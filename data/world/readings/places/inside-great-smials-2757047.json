@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "inside-great-smials-2757047",
  "space": "space:inside-great-smials",
- "bundle_hash": "d784146bd8ff",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "The Great Smials, the Tooks' ancestral hole, entered by a hidden door down from Tuckborough Market Square. A passage-filled hall leads east into a maze-like network of corridors and west to an antechamber with a dining hall, kitchen and hidden pantry to the north and a game room to the south; stairs go up from the antechamber to a landing between the Thain's office and the living quarters, and a hidden door in the kitchen floor leads down to a musty wine cellar.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "you must be inside the Great Smials"
+   "quote": "you must be inside the Great Smials",
+   "text_hash": "099d47fa0657"
   },
   {
    "key": "mume:2569287",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "near:Inside Great Smials"
+   "quote": "near:Inside Great Smials",
+   "text_hash": "5a362f368bb8"
   },
   {
    "key": "mume:12521435",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "near:Inside Great Smials"
+   "quote": "near:Inside Great Smials",
+   "text_hash": "82ed3878a466"
   },
   {
    "key": "mume:14284665",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "near:Inside Great Smials"
+   "quote": "near:Inside Great Smials",
+   "text_hash": "3d680451dd1d"
   },
   {
    "key": "mume:1612243",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "near:Inside Great Smials"
+   "quote": "near:Inside Great Smials",
+   "text_hash": "29ad6d3d63bd"
   },
   {
    "key": "mume:3291857",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "context",
-   "quote": "near:Inside Great Smials"
+   "quote": "near:Inside Great Smials",
+   "text_hash": "5358a4033ea6"
   },
   {
    "key": "mume:12900111",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "near:Inside Great Smials"
+   "quote": "near:Inside Great Smials",
+   "text_hash": "3068ebb0ec2d"
   },
   {
    "key": "mume:16035258",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "context",
-   "quote": "near:A Landing"
+   "quote": "near:A Landing",
+   "text_hash": "2d673668222f"
   },
   {
    "key": "mume:6125093",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "context",
-   "quote": "near:A Landing"
+   "quote": "near:A Landing",
+   "text_hash": "c044ca441b69"
   },
   {
    "key": "mume:12097834",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "near:Kitchen"
+   "quote": "near:Kitchen",
+   "text_hash": "fe8491c11d56"
   },
   {
    "key": "mume:5456073",
@@ -105,7 +114,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "You have entered a musty wine cellar"
+   "quote": "You have entered a musty wine cellar",
+   "text_hash": "676bef7db81b"
   }
  ],
  "ways": [

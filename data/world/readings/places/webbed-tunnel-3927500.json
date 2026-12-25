@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "webbed-tunnel-3927500",
  "space": "space:webbed-tunnel",
- "bundle_hash": "20e1583d98f8",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A spider-infested earthen tunnel under the plains, with a bear's den at its far end. From the High Plain a hidden web cover opens on a small tunnel that runs west and bends north, hung with webs and cocoons, into a drafty webbed cavern; a hidden thick web to the west hides the great spider's nest, and a hidden boulder to the north closes a leaf-lined bear den that opens east, behind dense vegetation, onto a dip in the plains.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Webs cover this small tunnel"
+   "quote": "Webs cover this small tunnel",
+   "text_hash": "9a0d521623f2"
   },
   {
    "key": "mume:1938452",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Sticky silk webs hang from the ceiling"
+   "quote": "Sticky silk webs hang from the ceiling",
+   "text_hash": "512afe481ca2"
   },
   {
    "key": "mume:4683524",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "hang from the ceiling like"
+   "quote": "hang from the ceiling like",
+   "text_hash": "06925c0807c3"
   },
   {
    "key": "mume:3160592",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The walls of the den are made of"
+   "quote": "The walls of the den are made of",
+   "text_hash": "0440e58047b6"
   },
   {
    "key": "mume:8520341",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Hung in the corner of the cavern"
+   "quote": "Hung in the corner of the cavern",
+   "text_hash": "5e764875edae"
   }
  ],
  "ways": [],

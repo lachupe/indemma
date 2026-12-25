@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "under-the-mountain-7620099",
  "space": "space:under-the-mountain",
- "bundle_hash": "3ac5817b41c7",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A small cave at the head of a stony lake shore, far below the trail above. It is one cold wet room with dripping walls, lit from the south where the shore and the black lake lie; a stone giant lives in it.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "you find a small cave"
+   "quote": "you find a small cave",
+   "text_hash": "cf15f7b781f5"
   }
  ],
  "ways": [],

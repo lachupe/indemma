@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "among-the-roots-10422232",
  "space": "space:among-the-roots",
- "bundle_hash": "e002d4c5ea48",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A descent under the mellyrn of Lorien. From a vine-covered arbour one climbs down the smooth grey roots of two mellyrn, at first like a ladder, then through a chaotic tangle of ancient roots going deeper and to the east, into a dark hollow washed out by a long-dried underground stream and lit only by phosphorescent fungi, which seems to lie outside time.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Leading down into the depths of earth"
+   "quote": "Leading down into the depths of earth",
+   "text_hash": "8f6b072df3f2"
   },
   {
    "key": "mm:95685",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "This hollow under the roots of the trees"
+   "quote": "This hollow under the roots of the trees",
+   "text_hash": "80d391c3de4c"
   }
  ],
  "ways": [

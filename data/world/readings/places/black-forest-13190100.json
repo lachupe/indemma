@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "black-forest-13190100",
  "space": "space:black-forest",
- "bundle_hash": "598d5b03ac8e",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A cursed Black Forest of dark groves, a forgotten path and an abandoned graveyard on level ground, with Nagrorh's lair beneath it: a hidden crypt under the graveyard leads to a domed arcane chamber, a temple, a study and a vaulted dead garden. One-way doors drive the walker on through a dripping moss cave to a hidden cascade, a leap into an underground river, a steep slide and a deep pit whose carved stair climbs to the Ancient Woods; a separate muddy cavern off the groves has a hole down to the same river and its waterfall.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This cavern is all dark"
+   "quote": "This cavern is all dark",
+   "text_hash": "215aa6d8e410"
   },
   {
    "key": "mume:16083613",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "In the ceiling, you notice a narrow hole"
+   "quote": "In the ceiling, you notice a narrow hole",
+   "text_hash": "6c9ecbe6cadf"
   },
   {
    "key": "mume:8724437",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "You are inside a cavern"
+   "quote": "You are inside a cavern",
+   "text_hash": "c390a4257f7e"
   },
   {
    "key": "mume:2366913",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The trees surrounding you are more"
+   "quote": "The trees surrounding you are more",
+   "text_hash": "3271fa915013"
   },
   {
    "key": "mume:2076117",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Grey tombs rise from the"
+   "quote": "Grey tombs rise from the",
+   "text_hash": "7ccaf6fa858b"
   },
   {
    "key": "mume:11509440",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "cannot tell whether it is day or night"
+   "quote": "cannot tell whether it is day or night",
+   "text_hash": "9a8d78e96e5c"
   },
   {
    "key": "mume:11229566",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "The air down here has a heavy stench"
+   "quote": "The air down here has a heavy stench",
+   "text_hash": "0ed2df3883e4"
   },
   {
    "key": "mume:11077419",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "echoed again and again by the trees"
+   "quote": "echoed again and again by the trees",
+   "text_hash": "a7dd0d417151"
   },
   {
    "key": "mume:5419712",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "context",
-   "quote": "near:In the Crypt"
+   "quote": "near:In the Crypt",
+   "text_hash": "b34c43d06d40"
   },
   {
    "key": "mume:12097997",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "terrain:FOREST"
+   "quote": "terrain:FOREST",
+   "text_hash": "e94632197400"
   },
   {
    "key": "mume:6056522",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "The ceiling is a huge dome"
+   "quote": "The ceiling is a huge dome",
+   "text_hash": "9e73b2506881"
   },
   {
    "key": "mume:16478375",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "walk near the edges of the small bodies"
+   "quote": "walk near the edges of the small bodies",
+   "text_hash": "0c0652fe2b20"
   },
   {
    "key": "mume:15709679",
@@ -123,7 +134,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "Big pillars hold up a huge"
+   "quote": "Big pillars hold up a huge",
+   "text_hash": "86d1303bcf2e"
   },
   {
    "key": "mm:2087",
@@ -132,7 +144,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "context",
-   "quote": "near:The Chamber"
+   "quote": "near:The Chamber",
+   "text_hash": "8dcd989ca33c"
   },
   {
    "key": "mume:13266459",
@@ -141,7 +154,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "context",
-   "quote": "terrain:CAVERN"
+   "quote": "terrain:CAVERN",
+   "text_hash": "a312fd7f6c5f"
   },
   {
    "key": "mume:3710105",
@@ -150,7 +164,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "dense growth of huge, tall and dark trees"
+   "quote": "dense growth of huge, tall and dark trees",
+   "text_hash": "a749039a6b10"
   },
   {
    "key": "mume:2946139",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "you can see grassy plains that seem"
+   "quote": "you can see grassy plains that seem",
+   "text_hash": "09467dd5828f"
   },
   {
    "key": "mume:14135392",
@@ -168,7 +184,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "From the ceiling, a constant flow of"
+   "quote": "From the ceiling, a constant flow of",
+   "text_hash": "d03f2fcadfb3"
   },
   {
    "key": "mm:17881",
@@ -177,7 +194,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "There is a hole in the roof"
+   "quote": "There is a hole in the roof",
+   "text_hash": "d62b069ab14c"
   },
   {
    "key": "mume:11007289",
@@ -186,7 +204,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "comes from a wide opening in the ceiling"
+   "quote": "comes from a wide opening in the ceiling",
+   "text_hash": "8f40f2bd6305"
   },
   {
    "key": "mume:10709274",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "a dark pool where the waterfall ends"
+   "quote": "a dark pool where the waterfall ends",
+   "text_hash": "3ff6d6dde2f6"
   },
   {
    "key": "mume:14297704",
@@ -204,7 +224,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "a slide so steep that is almost a"
+   "quote": "a slide so steep that is almost a",
+   "text_hash": "3857b36dc78d"
   }
  ],
  "ways": [
