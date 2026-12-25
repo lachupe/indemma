@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake maintenance"
 verification: {"test": "stairs_smoke green and red without the turn back"}
 topic_plan: "self"
 fast_check: "stairs_smoke"
 deep_check: "way_placement_smoke"
+implementers: ["29a42101-26b3-5da6-908d-7615aaec9d97", "Bake maintenance"]
+stage: "in-progress"
+branch: "fix/stair-stretched-room-1225"
+worktree: "mume3d-wayframe"
+assignment: {"session": "29a42101-26b3-5da6-908d-7615aaec9d97", "name": "Bake maintenance", "machine": "archalpha", "worktree": "mume3d-wayframe", "branch": "fix/stair-stretched-room-1225", "started": "2026-12-25T12:45:36Z"}
 ---
 
 # FIX.1729 — The winding stair of the Last Homely House's northern entrance (105225) stands where people stand: stairs_smoke is red on main
