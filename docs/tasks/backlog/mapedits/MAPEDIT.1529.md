@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a55a7207398da2e47c12162815f3121a"
 requested_at: "2026-12-24T23:24:14Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Cave mouth of 111412's west exit stands inside 111412 and no tearing shows under it; whole room inspected"}
+topic_plan: "self"
+fast_check: "place_by_hand check of the spec"
+deep_check: "landing gate"
 ---
 
 # MAPEDIT.1529 — Is this tearing or some water? under the cave. The cave could be in the room I stand in and avoid th
