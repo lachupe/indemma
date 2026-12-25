@@ -231,7 +231,7 @@ func hang_decks(catalogue: MapCatalogue) -> void:
 		var near := CityBatches.Batch.new()
 		near.file = "house_parts/lorien/flet-deck"
 		near.until = DECK_NEAR
-		near.middle = at + Vector3.UP * MallornFlet.TOP
+		near.middle = at + Vector3.UP * TreeDeck.TOP
 		near.add(Transform3D.IDENTITY)
 		var far := CityBatches.Batch.new()
 		far.file = "house_parts/lorien/deck-far"
@@ -242,7 +242,7 @@ func hang_decks(catalogue: MapCatalogue) -> void:
 		stand(far, hung)
 		var arms := arms_of(row)
 		if arms != null:
-			arms.middle += at + Vector3.UP * MallornFlet.TOP
+			arms.middle += at + Vector3.UP * TreeDeck.TOP
 			stand(arms, hung)
 		if row.has("stands"):
 			var hall := CityBatches.Batch.new()

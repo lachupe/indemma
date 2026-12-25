@@ -16,14 +16,14 @@ func run() -> void:
 func check_rails() -> void:
 	var open: Array[bool] = [true, false, false, true]
 	var trunk := Vector2(1.0, -1.0)
-	var lines := MallornFlet.runs(open, trunk)
+	var lines := TreeDeck.runs(open, trunk)
 	for side: int in 4:
-		var middle := MallornFlet.AHEAD[side] * MallornFlet.RAIL_AT
+		var middle := TreeDeck.AHEAD[side] * TreeDeck.RAIL_AT
 		var nearest: float = INF
 		for line: PackedVector2Array in lines:
 			nearest = minf(nearest, Geometry2D.get_closest_point_to_segment(middle, line[0], line[1]).distance_to(middle))
-		check(nearest >= MallornFlet.GAP - 0.01 if open[side] else nearest < 0.01, "side %d: the rail opens at a way out and nowhere else (%.2f m)" % [side, nearest])
-	var bole := trunk * MallornFlet.RAIL_AT * 0.82
+		check(nearest >= TreeDeck.GAP - 0.01 if open[side] else nearest < 0.01, "side %d: the rail opens at a way out and nowhere else (%.2f m)" % [side, nearest])
+	var bole := trunk * TreeDeck.RAIL_AT * 0.82
 	for line: PackedVector2Array in lines:
 		check(line[0].lerp(line[1], 0.5).distance_to(bole) > 1.0, "no rail runs across the bole")
 
@@ -33,7 +33,7 @@ func check_deck() -> void:
 	check(whole != null, "the deck of a flet is in the kit")
 	if whole == null:
 		return
-	var cut := MallornFlet.cut(whole, HOLE)
+	var cut := TreeDeck.cut(whole, HOLE)
 	var before := area(whole, Rect2())
 	var gone := area(whole, HOLE)
 	check(absf(area(cut, Rect2()) - (before - gone)) < 0.02 * before, "the deck loses the stair's opening and no more")
