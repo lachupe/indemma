@@ -1,7 +1,5 @@
 """FIX.1304: the seat of every small way-in piece (a waymark, a thicket) and the land laid for it. The game reads the row and hangs no foot."""
 
-from itertools import takewhile
-
 import numpy as np
 
 from bake.planes import mouth_land as ml
@@ -142,7 +140,7 @@ def lay(edges, plates, fine, box, wet, cores, corridors, held):
                 keep[max(d0 - j0, 0):d1 - j0, max(c0 - i0, 0):c1 - i0] = True
         before = fine[j0:j1, i0:i1].astype(float)
         own = [rect for other, rect in cores if str(other) == room]
-        further = takewhile(lambda more: clear_of(plate, letter, box, win, piece, inside, more, own), FURTHER)
+        further = [more for more in FURTHER if clear_of(plate, letter, box, win, piece, inside, more, own)]
         extra = step_in(before, plate, letter, box, win, piece, inside, further)
         row["back"] = extra + (BACK if inside else 0.0)
         after, seat = pad(before, *footprint(plate, letter, box, win, piece, inside, extra), wet_here, keep)
