@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit track"
 ---
 
 # FIX.1698 — Sentry house 93651: sky shows through gaps in the north wall
