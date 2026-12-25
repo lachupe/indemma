@@ -166,8 +166,28 @@ class Rule(unittest.TestCase):
             rule.main()
         after = self.text("murals/oak.jpg")
         self.assertEqual({key: rule.setting(after, key) for key, _ in rule.LOSSY}, dict(rule.LOSSY))
-        self.assertEqual(set(before.splitlines()) - set(after.splitlines()), {"compress/mode=0"})
+        self.assertEqual(set(before.splitlines()) - set(after.splitlines()), {"compress/mode=0", "mipmaps/generate=false"})
         self.assertFalse([p for p, _, _ in rule.scan(self.root)[0] if p.parent.name == "murals"])
+
+    def test_a_wall_painting_at_lossy_without_mipmaps_is_reported(self):
+        self.make("murals/oak.jpg", 9, 1)
+        settings = self.root / "murals/oak.jpg.import"
+        settings.write_text(rule.lossy(settings.read_text()).replace("mipmaps/generate=true", "mipmaps/generate=false"))
+        self.assertEqual(rule.setting(settings.read_text(), "compress/lossy_quality"), "0.9")
+        found = {p.name: broken for p, broken, _ in rule.scan(self.root)[0]}
+        self.assertEqual(found["oak.jpg"], ["mipmaps/generate"])
+
+    def test_fix_writes_a_new_import_file_and_leaves_a_hard_link_alone(self):
+        self.make("murals/oak.jpg", 9, 1)
+        settings = self.root / "murals/oak.jpg.import"
+        link = self.root / "murals/oak_link.import"
+        os.link(settings, link)
+        old = link.read_text()
+        with unittest.mock.patch.object(sys, "argv", ["texture_imports.py", "fix", "--root=%s" % self.root]):
+            rule.main()
+        self.assertEqual(link.read_text(), old)
+        self.assertEqual(os.stat(link).st_nlink, 1)
+        self.assertEqual(rule.setting(settings.read_text(), "mipmaps/generate"), "true")
 
     def test_a_floor_the_code_names_in_the_paintings_folder_keeps_the_rule_of_the_3d_code(self):
         self.make("murals/floor.jpg", 11, 1)

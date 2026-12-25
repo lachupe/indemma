@@ -156,7 +156,7 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 | `Minimap/<section>` | the minimap's right-click menu (`RoomMenu.add_minimap_sections()`): View (High view, Third person, First person, Reset view, Nearby view, Whole map, Face north; FEAT.291's view modes), Map (Find a room…, Go through, Discovery mode, Exit lines inside places) |
 | `Character` | the system buttons and their "…": Character sheet, Skills and spells, Inventory, Trophies, Shop, Guild, Inn |
 | `HUD` | single controls: Play online (link mark), Characters… (Account button; in the game it sends `account` and shows the reply's list read only, FIX.470), Profile… (avatar), Report a map problem… (the report flag left of the grid icon, FEAT.463: what is wrong, then `#createticket`) |
-| `World` | Offline controls for time of day (Dawn, Morning, Noon, Dusk, Night), day length (2 minutes, 10 minutes, As in MUME), weather (Clear, Cloudy, Rain, Storm, Snow, Blizzard), fog (No fog, Light fog, Dense fog), ground (Dry, Wet, Some snow, Deep snow, Frost, Frozen water), The Darkness and Changing weather. The three buttons below the minimap open time, weather and ground. |
+| `World` | Offline controls for time of day (Dawn, Morning, Noon, Dusk, Night), day length (2 minutes, 10 minutes, As in MUME), weather (Clear, Cloudy, Rain, Storm, Snow, Blizzard), fog (No fog, Light fog, Dense fog), ground (Dry, Wet, Some snow, Deep snow, Frost, Frozen water), The Darkness and Changing weather. The three buttons below the minimap (Time, Weather, Ground, each marked ▾) open those lists on a click; a fourth, small one pauses (noon, clear, dry, nothing changing) and goes on. |
 
 Off the menu by the user's choice (FEAT.386, ADR 0165), each still a command: the rules files (`#rules`, `#import`,
 `#export`, `#reload`; also the Keys and aliases footer), Load a map folder (`#loadmap [FOLDER]`, or `--map=FOLDER` at
@@ -525,7 +525,7 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
 `in`, `offline_list`, `offline`.
 
 1. `StartScreen` offers **Play online** and **Play offline**. The online transport is either the
-   integrated core or a separate MMapper. Only the latter needs a local proxy.
+   built-in core or a separate MMapper. Only the latter needs a local proxy.
    See [playing through a separate MMapper](../../Installing.md#play-through-a-separate-mmapper).
    While the shaders compile, Play online (and every other way to connect) waits: the window and one line in the text
    output say "The connection to MUME waits until the shaders are ready. It is made by itself.", and a text client on
@@ -545,7 +545,7 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
    chip at the top reopens the window; it ends with the login or once a character is in.
    Before a character is in, the backdrop takes every click (no room menu), and the top right holds only Sound,
    Settings and Quit; the status pills wait for the game. The start window is titled Indemma, with the proxy chosen
-   (Separate MMapper or Built-in core) in a pill beside the title.
+   (Separate MMapper or Built-in core) in a pill beside the title. With the Separate MMapper, Address and Port stand under the Proxy picker: the settings of Settings > Connection & Proxy (`update_connection_settings`), applied when the player commits a field, held while connecting, read only under `--mmapper=`; a failed look names the address.
 3. `AccountScreen` is MUME's account menu while `game` is `menu`, `rented` or `quit`: rows from `MMapper.Account.Chars`,
    Play (`play <name>`), Info, sorts, Create character; it answers MUME's pager itself. Each row names the stored
    profile for that character; one with none gets a profile made first.
@@ -585,7 +585,7 @@ a page with its own lines too shows the picture left and the lines right in the 
   page with a cross-fade, the arrows flip, the pointer over it pauses it; no settings, a dim "Change it in …" line with
   the registry path instead; never the data question.
 - **Game › Guide…** opens the walk's form over the game, every page but the question, the dots clickable, Escape or
-  Close leaves it. **Game › Proxy** holds the link choice (MMapper or the integrated core), the start window's Proxy
+  Close leaves it. **Game › Proxy** holds the link choice (Separate MMapper or Built-in core, the words in `LinkChoice.KIND_WORDS`), the start window's Proxy
   line's twin through `StartController.choose_link()`; the guide's MMapper page writes it. **Settings › Interface › New
   characters start in** (High view, Third person, First person; High view as shipped; the user file's `view` section) is
   the view a profile with no view of its own starts in (`ProfilesController.restore_view_prefs()`, fact
