@@ -213,6 +213,16 @@ class Edges(unittest.TestCase):
                 found = land_place_check.line_parts(first, land_place_check.line_of(two.grounds, two.spots, moved, "west", sheer), True)
                 self.assertEqual(name in found, told, found)
 
+    def test_a_few_sheer_texels_are_no_fault_within_the_limit_of_a_texel(self):
+        dark, light = np.full((20, 4, 3), 100, np.int16), np.full((20, 4, 3), 106, np.int16)
+        few, every, none = np.zeros((20, 4), bool), np.ones((20, 4), bool), np.zeros((20, 4), bool)
+        few[:4] = True
+        self.assertEqual(land_place_check.cliff_faults(dark, light, few, few), 0)
+        self.assertEqual(land_place_check.cliff_faults(dark, light + 7, few, few), 16)
+        self.assertEqual(land_place_check.cliff_faults(dark, light, every, every), 1)
+        self.assertEqual(land_place_check.cliff_faults(dark, light, few, none), 0)
+        self.assertEqual(land_place_check.cliff_faults(dark, light, none, none), 0)
+
     def test_sheer_ground_on_one_side_alone_is_told(self):
         doc, pictures = plain_land()
         one, two = doc.tiles[WEST_TILE], doc.tiles[EAST_TILE]

@@ -79,11 +79,11 @@ def tone_faults(a, b):
 def cliff_faults(a, b, sheer_here, sheer_there):
     shown = sheer_here & sheer_there
     alone = int((sheer_here ^ sheer_there).sum())
-    if not shown.any():
-        return alone
     apart = (a - b)[shown]
     count = past(np.abs(apart).max(-1), CLIFF_WITHIN)
-    return alone + (max(1, count) if np.abs(apart.mean(0)).max() > CLIFF_SHIFT else count)
+    if len(apart) > SMALL_SPOT and np.abs(apart.mean(0)).max() > CLIFF_SHIFT:
+        count = max(1, count)
+    return count + (alone if alone > SMALL_SPOT else 0)
 
 
 def share_faults(moved):
