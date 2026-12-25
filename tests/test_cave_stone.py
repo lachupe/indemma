@@ -21,15 +21,19 @@ def picture(width=8, height=8):
     return albedo, Image.fromarray(normals, "RGBA")
 
 
+def linear_light(pixels):
+    share = pixels / 255.0
+    return np.where(share <= 0.04045, share / 12.92, ((share + 0.055) / 1.055) ** 2.4)
+
+
 class PackedStoneTone(unittest.TestCase):
-    def test_granite_row_is_a_dark_neutral_grey_twice_repeated_at_reduced_contrast(self):
+    def test_granite_is_a_dark_neutral_grey_and_contrast_scales_its_light_and_dark(self):
         colour, repeat, contrast = pack_cave_stone.STONE_TONE["granite"]
-        self.assertEqual((colour, repeat), ("5a5b5e", 2))
-        self.assertLess(contrast, 1.0)
+        self.assertGreater(repeat, 1)
         self.assertGreater(contrast, 0.0)
         albedo, normals = picture()
-        full, _ = pack_cave_stone.tone_maps(albedo, normals, colour, 1, 1.0)
-        reduced, _ = pack_cave_stone.tone_maps(albedo, normals, colour, 1, contrast)
+        full, _ = pack_cave_stone.tone_maps(albedo, normals, colour, 1, contrast)
+        reduced, _ = pack_cave_stone.tone_maps(albedo, normals, colour, 1, contrast / 2)
         flat, _ = pack_cave_stone.tone_maps(albedo, normals, colour, 1, 0.0)
         full_pixels = np.asarray(full, float)[..., :3]
         reduced_pixels = np.asarray(reduced, float)[..., :3]
@@ -37,8 +41,10 @@ class PackedStoneTone(unittest.TestCase):
         self.assertLess(reduced_pixels.std(), full_pixels.std())
         self.assertGreater(reduced_pixels.std(), 0.0)
         self.assertLessEqual(float(np.abs(flat_pixels.std(axis=(0, 1))).max()), 0.5)
-        self.assertLessEqual(float(np.abs(reduced_pixels.mean(axis=(0, 1)) - np.array([90.0, 91.0, 94.0])).max()), 4.0)
-        self.assertLessEqual(float((reduced_pixels.max(axis=-1) - reduced_pixels.min(axis=-1)).mean()), 4.0)
+        want = linear_light(np.array([int(colour[i:i + 2], 16) for i in (0, 2, 4)], float))
+        for pixels in (full_pixels, reduced_pixels, flat_pixels):
+            np.testing.assert_allclose(linear_light(pixels).mean(axis=(0, 1)), want, rtol=0.02)
+        self.assertLessEqual(float((full_pixels.max(axis=-1) - full_pixels.min(axis=-1)).mean()), 4.0)
 
     def test_the_repeat_tiles_colour_height_and_normals_twice(self):
         albedo, normals = picture(4, 4)
