@@ -6,15 +6,15 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "Performance"
-implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"]
-stage: "in-progress"
-branch: "perf/wall-facts-workers-1225"
-worktree: "mume3d-wallworkers"
-assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-wallworkers", "branch": "perf/wall-facts-workers-1225", "started": "2026-12-25T01:33:14Z"}
 verification: {"scenario": "The next start's startup record holds facts_ms"}
 topic_plan: "self"
 fast_check: "fill_facts_wait_smoke"
 deep_check: "none: two counters"
+implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"]
+stage: "in-progress"
+branch: "perf/wall-facts-time-1225"
+worktree: "mume3d-wallworkers"
+assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-wallworkers", "branch": "perf/wall-facts-time-1225", "started": "2026-12-25T01:45:55Z"}
 ---
 
 # PERF.218 — Loading: the walls' facts on fewer worker threads, more rooms a batch, and their time in the log
