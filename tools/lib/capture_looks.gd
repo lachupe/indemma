@@ -353,8 +353,12 @@ func reading(hit: Array) -> String:
 func nearest_drawn(from: Vector3, meshes: Array[MeshInstance3D], trees: Dictionary, upward: bool, down: bool = false) -> Array:
 	var best: Array = []
 	var reach: float = WEB_ROOF if upward else WEB_REACH
-	var rays: Array[Vector3] = [Vector3.UP] if upward else ([Vector3.DOWN] if down else [])
-	if not upward and not down:
+	var rays: Array[Vector3] = []
+	if upward:
+		rays.append(Vector3.UP)
+	elif down:
+		rays.append(Vector3.DOWN)
+	else:
 		for k: int in range(WEB_RAYS):
 			rays.append(Vector3(cos(TAU * k / WEB_RAYS), 0.0, sin(TAU * k / WEB_RAYS)))
 	for mesh: MeshInstance3D in meshes:
