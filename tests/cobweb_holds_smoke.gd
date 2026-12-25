@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
 const CAVE_IDS: Array[String] = ["5", "6", "7", "8"]
+const HIGH_RIM: float = 9.0
 
 var failed: bool = false
 
@@ -77,14 +78,33 @@ func cave_field(edge_far: float) -> CaveRoomField:
 			field.depths.encode_s8(row * 21 + column, clampi(roundi((edge - (column - 10)) * 8.0), -127, 127))
 	return field
 
+func drawn(field: CaveRoomField, rim: float, near: float = 1.5, far: float = -100.0) -> CaveRoomField:
+	field.tops.resize(field.columns * field.rows)
+	for at: int in range(field.columns * field.rows):
+		var depth: float = field.depths.decode_s8(at) / CaveRoomField.DEPTH_STEPS
+		field.tops[at] = rim if depth <= near and depth > far else CaveRoomField.NONE
+	return field
+
 func check_cave_rock() -> void:
 	var straight := Node3D.new()
-	CaveRoomField.attach(straight, cave_field(3.0))
+	CaveRoomField.attach(straight, drawn(cave_field(3.0), HIGH_RIM))
 	var slot: Dictionary = {"position": Vector3(2.3, 0.0, -0.5)}
 	check(CaveRoomField.rock_at_ends(straight, slot, 1.0), "A web whose two ends stand at straight rock is held")
 	var receding := Node3D.new()
-	CaveRoomField.attach(receding, cave_field(6.0))
+	CaveRoomField.attach(receding, drawn(cave_field(6.0), HIGH_RIM))
 	check(not CaveRoomField.rock_at_ends(receding, slot, 1.0), "A web with one end in the open, the rock drawn further off, is not held")
+	var low := Node3D.new()
+	CaveRoomField.attach(low, drawn(cave_field(3.0), 0.5))
+	check(not CaveRoomField.rock_at_ends(low, slot, 1.0), "A web where the drawn rock stands lower than a web needs is not held")
+	var bare := Node3D.new()
+	CaveRoomField.attach(bare, cave_field(3.0))
+	check(not CaveRoomField.rock_at_ends(bare, slot, 1.0), "A cave room whose drawn rock is not known holds no web")
+	var apart := Node3D.new()
+	CaveRoomField.attach(apart, drawn(cave_field(3.0), HIGH_RIM, 4.0, 3.0))
+	check(not CaveRoomField.rock_at_ends(apart, slot, 1.0), "A web with no drawn rock within its reach is not held")
+	low.free()
+	bare.free()
+	apart.free()
 	var flat := Node3D.new()
 	check(CaveRoomField.rock_at_ends(flat, slot, 1.0), "A room with no cave rock keeps its flat walls as the hold")
 	flat.free()
@@ -114,14 +134,14 @@ func cave_webs(map: MapCatalogue, overlay: MapOverlay, make: Callable) -> Array[
 	return every
 
 func check_built_cave(map: MapCatalogue, overlay: MapOverlay) -> void:
-	var ringed: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return ring_field(8.0, false))
+	var ringed: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return drawn(ring_field(8.0, false), HIGH_RIM))
 	var cornered: int = 0
 	for corner: Dictionary in ringed:
 		cornered += int(is_corner(corner["at"]))
 	print("built cave rooms, rock ringed round: webs %d, in corners %d" % [ringed.size(), cornered])
 	check(ringed.size() > 0, "Built cave rooms ringed by rock stand webs: %d" % ringed.size())
 	check(cornered > 0, "Built cave rooms ringed by rock stand webs in their corners: %d" % cornered)
-	var one_side: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return ring_field(7.5, true))
+	var one_side: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return drawn(ring_field(7.5, true), HIGH_RIM))
 	var west_corners: int = 0
 	var east_corners: int = 0
 	for held: Dictionary in one_side:
@@ -132,9 +152,26 @@ func check_built_cave(map: MapCatalogue, overlay: MapOverlay) -> void:
 	print("built cave rooms, rock on the east only: webs %d, east corners %d, west corners %d" % [one_side.size(), east_corners, west_corners])
 	check(west_corners == 0, "Built cave rooms draw no corner web where the drawn rock does not stand: %d" % west_corners)
 	check(east_corners > 0, "Built cave rooms draw corner webs where the drawn rock stands: %d" % east_corners)
-	var far: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return ring_field(40.0, false))
+	var far: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return drawn(ring_field(40.0, false), HIGH_RIM))
 	print("built cave rooms, rock far off: webs %d" % far.size())
 	check(far.is_empty(), "Built cave rooms whose rock stands far off draw no web: %d" % far.size())
+	var low_rim: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return drawn(ring_field(8.0, false), 0.5))
+	print("built cave rooms, drawn rock lower than a web: webs %d" % low_rim.size())
+	check(low_rim.is_empty(), "Built cave rooms whose drawn rock is lower than a web draw none: %d" % low_rim.size())
+	var bare_rock: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return ring_field(8.0, false))
+	print("built cave rooms, drawn rock unknown: webs %d" % bare_rock.size())
+	check(bare_rock.is_empty(), "Built cave rooms with no drawn rock draw no web: %d" % bare_rock.size())
+	var inland: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return drawn(ring_field(8.0, false), HIGH_RIM, 4.0, 3.0))
+	print("built cave rooms, drawn rock inland of the field wall: webs %d" % inland.size())
+	check(inland.is_empty(), "Built cave rooms whose drawn rock stands away from the web's place draw none: %d" % inland.size())
+	var rim: float = 2.4
+	var rimmed: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return drawn(ring_field(8.0, false), rim))
+	var above: int = 0
+	for under: Dictionary in rimmed:
+		above += int((under["box"] as AABB).end.y > rim + 0.02)
+	print("built cave rooms, rock rim at %.1f m: webs %d, above the rim %d" % [rim, rimmed.size(), above])
+	check(rimmed.size() > 0, "Built cave rooms with a low rim draw webs under it: %d" % rimmed.size())
+	check(above == 0, "No web hangs above the drawn rock it is held by: %d" % above)
 	var shell := Node3D.new()
 	CaveRoomField.attach(shell, null)
 	check(not CaveRoomField.rock_at_ends(shell, {"position": Vector3(2.3, 0.0, 0.0)}, 1.0), "A rock shell without a field holds no web")
