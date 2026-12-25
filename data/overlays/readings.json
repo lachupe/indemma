@@ -65,29 +65,50 @@
 		},
 		"mume:5375695": {
 			"hand": [
-				{"prop": "campfire", "pieces": ["orc_firepit"], "anchor": "floor", "at": [-6.6, -6.6], "facing": 0.0, "height": 1.4, "tint": "none", "evidence": "FEAT.776: The Great Hall (9243): \"Thin reeds of smoke, from the iron brackets on the walls and the fire in the middle, drunkenly stagger inexorably to the oculus in the centre of the hall.\": the hall's one great fire, under the smoke hole, off the walking lines and the way down. Undo: drop this line"}
+				{"prop": "campfire", "pieces": ["orc_firepit"], "anchor": "floor", "at": [-6.6, -6.6], "facing": 0.0, "height": 1.4, "tint": "none", "evidence": "FEAT.776: The Great Hall (9243): \"Thin reeds of smoke, from the iron brackets on the walls and the fire in the middle, drunkenly stagger inexorably to the oculus in the centre of the hall.\": the hall's one great fire, under the smoke hole, off the walking lines and the way down. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [-3.9, -6.5], "facing": 280.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: The Great Hall (9322): \"Small bits of detritus are scattered here and they are scattered by an occasional breeze.\": a stool drawn up to the great fire, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [-6.5, -3.9], "facing": 190.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: The Great Hall (9322): \"Small bits of detritus are scattered here and they are scattered by an occasional breeze.\": another stool at the great fire, dressing, not named. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-3.9, -3.9], "facing": 60.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: The Great Hall (9322): \"Small bits of detritus are scattered here and they are scattered by an occasional breeze.\": bones gnawed at the fire and dropped, dressing, not named. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [5.6, 5.8], "facing": 210.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: The Great Hall (9322): \"Small bits of detritus are scattered here and they are scattered by an occasional breeze.\": a sleeper's furs away from the fire, dressing, not named. Undo: drop this line"}
 			]
 		},
 		"mume:9940890": {
 			"suppress": ["throne", "sign_trade", "notice"],
+			"curated": true,
 			"hand": [
-				{"prop": "throne:obsidian", "pieces": ["bmh_obsidian_throne"], "anchor": "floor", "at": [4.6, -4.6], "facing": 320.0, "height": 3.6, "tint": "none", "evidence": "FEAT.776: The Great Hall (9321): \"A great throne, a grim blend of jagged iron and stone, looms over the cavern.\": a dark stone throne on its dais, facing the fire. Undo: drop this line"},
+				{"prop": "throne:iron", "pieces": ["way_iron_throne"], "anchor": "floor", "at": [5.4, 5.4], "facing": 225.0, "height": 3.0, "tint": "none", "evidence": "FIX.1369 (the user, 2026-12-24, on the iron throne he had kept back: \"Use it\"); words: \"A great throne, a grim blend of jagged iron and stone, looms over the cavern\": the iron throne in the north-east corner facing the middle, clear of the ways at the middle of every side. Undo: drop this room's line"},
 				{"prop": "notice", "pieces": ["single_signboard_posts"], "anchor": "floor", "at": [-5.0, -4.2], "facing": 45.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: The Great Hall (9321): \"A large WARNING SIGN has been posted by the Great Goblin here.\": a board on two posts, turned to the middle. Undo: drop this line"},
-				{"prop": "notice", "pieces": ["made_notice_board"], "anchor": "floor", "at": [5.0, 4.8], "facing": 225.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: The Great Hall (9321): \"A large bulletin board, entitled \"The Board of the Tarkhnarb\", is mounted here.\": the bulletin board, turned to the middle. Undo: drop this line"}
+				{"prop": "notice", "pieces": ["made_notice_board"], "anchor": "floor", "at": [4.6, -4.6], "facing": 315.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: The Great Hall (9321): \"A large bulletin board, entitled \"The Board of the Tarkhnarb\", is mounted here.\": the bulletin board, turned to the middle. Undo: drop this line"},
+				{"prop": "banner:orcish", "pieces": ["orc_banner"], "anchor": "floor", "at": [6.8, 2.7], "facing": 250.0, "height": 3.4, "tint": "none", "evidence": "FEAT.776: The Great Hall (9321): \"A great throne, a grim blend of jagged iron and stone, looms over the cavern.\": a ragged Red Eye banner beside the throne, dressing, not named. Undo: drop this line"},
+				{"prop": "banner:orcish", "pieces": ["orc_banner"], "anchor": "floor", "at": [2.4, 6.8], "facing": 200.0, "height": 3.2, "tint": "none", "evidence": "FEAT.776: The Great Hall (9321): \"A great throne, a grim blend of jagged iron and stone, looms over the cavern.\": a second banner on the other hand of the throne, dressing, not named. Undo: drop this line"},
+				{"prop": "bones:skulls", "pieces": ["orc_skull_heap"], "anchor": "floor", "at": [6.6, -6.4], "facing": 315.0, "height": 1.2, "tint": "none", "evidence": "FEAT.776: The Great Hall (9321): \"A great throne, a grim blend of jagged iron and stone, looms over the cavern.\": the Great Goblin's trophy skulls, dressing, not named. Undo: drop this line"},
+				{"prop": "table:orcish", "pieces": ["orc_table"], "anchor": "floor", "at": [-5.6, 5.2], "facing": 135.0, "height": 0.85, "tint": "none", "evidence": "FEAT.776: The Great Hall (9321): \"A great throne, a grim blend of jagged iron and stone, looms over the cavern.\": a table by the great fire, away from the throne, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [-4.0, 5.8], "facing": 250.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: The Great Hall (9321): \"A great throne, a grim blend of jagged iron and stone, looms over the cavern.\": a stool at it, dressing, not named. Undo: drop this line"}
 			]
 		},
 		"mume:12710188": {
-			"suppress": ["campfire"]
+			"suppress": ["campfire"],
+			"hand": [
+				{"prop": "table:orcish", "pieces": ["orc_table"], "anchor": "floor", "at": [-5.4, 5.4], "facing": 110.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: The Great Hall (9243): \"A snaga is here, trying to sharpen a set of blood-encrusted needles.\": the bench the snaga works at, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [-3.8, 5.6], "facing": 260.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: The Great Hall (9243): \"A snaga is here, trying to sharpen a set of blood-encrusted needles.\": the snaga's stool, dressing, not named. Undo: drop this line"},
+				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-5.6, -5.6], "facing": 20.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: The Great Hall (9243): \"A snaga is here, trying to sharpen a set of blood-encrusted needles.\": the gear waiting on him, dressing, not named. Undo: drop this line"}
+			]
 		},
 		"mume:7958089": {
 			"hand": [
 				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "east", "along": 0.25, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: The Great Hall (9244): \"Thin reeds of smoke from the iron brackets on the walls and the fire in the middle claw for freedom through the oculus in the centre of the dome.\": an iron bracket on the unbroken east wall. Undo: drop this line"},
-				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "east", "along": 0.75, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: The Great Hall (9244): \"Thin reeds of smoke from the iron brackets on the walls and the fire in the middle claw for freedom through the oculus in the centre of the dome.\": an iron bracket on the unbroken east wall. Undo: drop this line"}
+				{"prop": "torch", "pieces": ["made_torch_sconce"], "anchor": "wall", "side": "east", "along": 0.75, "off": 0.3, "up": 2.8, "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: The Great Hall (9244): \"Thin reeds of smoke from the iron brackets on the walls and the fire in the middle claw for freedom through the oculus in the centre of the dome.\": an iron bracket on the unbroken east wall. Undo: drop this line"},
+				{"prop": "bed:orcish", "pieces": ["orc_pallet"], "anchor": "floor", "at": [6.6, 4.4], "facing": 270.0, "height": 0.75, "tint": "none", "evidence": "FEAT.776: The Great Hall (9244): \"The eastern wall of the hall continues unabated with no break that can be seen.\": a pallet along the unbroken east wall, dressing, not named. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [6.4, 0.0], "facing": 270.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: The Great Hall (9244): \"The eastern wall of the hall continues unabated with no break that can be seen.\": furs along the east wall, dressing, not named. Undo: drop this line"},
+				{"prop": "bunk:orcish", "pieces": ["orc_bunks"], "anchor": "floor", "at": [6.6, -4.4], "facing": 270.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: The Great Hall (9244): \"The eastern wall of the hall continues unabated with no break that can be seen.\": a two-tier bunk along the east wall, dressing, not named. Undo: drop this line"}
 			]
 		},
 		"mume:4151172": {
 			"hand": [
-				{"prop": "bedroll", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [5.8, 5.8], "facing": 0.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: The Great Hall (9242): \"Swirling winds, no doubt created by the oculus high above, have gathered small pieces of matted fur and other such sundries into a little pile in the corner.\": the little pile of matted fur in the north-east corner. Undo: drop this line"}
+				{"prop": "bedroll", "pieces": ["trw_sleeping_pile"], "anchor": "floor", "at": [5.8, 5.8], "facing": 0.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: The Great Hall (9242): \"Swirling winds, no doubt created by the oculus high above, have gathered small pieces of matted fur and other such sundries into a little pile in the corner.\": the little pile of matted fur in the north-east corner. Undo: drop this line"},
+				{"prop": "bed:orcish", "pieces": ["orc_pallet"], "anchor": "floor", "at": [-4.6, 6.6], "facing": 180.0, "height": 0.75, "tint": "none", "evidence": "FEAT.776: The Great Hall (9242): \"The arch above blends into the wall to the east to form the corner of the great hall.\": a pallet along the north wall, dressing, not named. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [2.4, 6.4], "facing": 190.0, "height": 0.65, "tint": "none", "evidence": "FEAT.776: The Great Hall (9242): \"The arch above blends into the wall to the east to form the corner of the great hall.\": furs along the north wall, dressing, not named. Undo: drop this line"},
+				{"prop": "bunk:orcish", "pieces": ["orc_bunks"], "anchor": "floor", "at": [6.6, -3.4], "facing": 270.0, "height": 1.9, "tint": "none", "evidence": "FEAT.776: The Great Hall (9242): \"The arch above blends into the wall to the east to form the corner of the great hall.\": a two-tier bunk along the east wall, dressing, not named. Undo: drop this line"}
 			]
 		},
 		"mume:2676104": {
@@ -3561,9 +3582,92 @@
 		"mume:9253826": {"suppress": ["throne"], "curated": true, "hand": [{"prop": "throne:obsidian", "pieces": ["bmh_obsidian_throne"], "anchor": "floor", "at": [5.6, 0.0], "facing": 270.0, "height": 4.0, "tint": "none", "evidence": "FIX.1369 (words: \"a large black throne, looming high above the floor on a polished black stone dais\", \"a large open area\" before it): the obsidian throne at 4 m, against the east wall opposite the one way, west; 3.4 m deep leaves the floor from the way to the dais open. Undo: drop this room's line"}]},
 		"mume:507391": {"suppress": ["throne"], "curated": true, "hand": [{"prop": "throne:iron", "pieces": ["way_iron_throne"], "anchor": "floor", "at": [6.6, 0.0], "facing": 270.0, "height": 3.0, "tint": "none", "evidence": "FIX.1369 (the user, 2026-12-24, on the iron throne he had kept back: \"Use it\"); words: \"Resting against the far wall is an immense throne of iron\": the iron throne against the east wall, the far one from the way west, facing it; its dais is 1.6 deep, so the floor from the way to the dais stays open. Undo: drop this room's line"}]},
 		"mume:13203107": {"suppress": ["throne"], "curated": true, "hand": [{"prop": "throne:iron", "pieces": ["way_iron_throne"], "anchor": "floor", "at": [6.6, 3.4], "facing": 270.0, "height": 3.0, "tint": "none", "evidence": "FIX.1369 (the user, 2026-12-24, on the iron throne he had kept back: \"Use it\"); words: \"the ruler on the raised dais along the eastern wall ... from the steel throne high above the ground\": the iron throne at the east wall (the words name the raised dais; the model has none), north of the middle where the hidden way east leaves, clear of the ways north, south and west, facing west over the hall. Undo: drop this room's line"}]},
-		"mume:9940890": {"suppress": ["throne"], "curated": true, "hand": [{"prop": "throne:iron", "pieces": ["way_iron_throne"], "anchor": "floor", "at": [5.4, 5.4], "facing": 225.0, "height": 3.0, "tint": "none", "evidence": "FIX.1369 (the user, 2026-12-24, on the iron throne he had kept back: \"Use it\"); words: \"A great throne, a grim blend of jagged iron and stone, looms over the cavern\": the iron throne in the north-east corner facing the middle, clear of the ways at the middle of every side. Undo: drop this room's line"}]},
 		"mm:119367": {"suppress": ["throne"], "curated": true, "hand": [{"prop": "throne:marble", "pieces": ["bmh_marble_throne"], "anchor": "floor", "at": [-6.2, 0.0], "facing": 90.0, "height": 2.2, "tint": "none", "evidence": "FIX.1369 (words: \"At the far end of the table, a grand marble throne sits, engraved with the past deeds of its owner\"): the pale marble throne at the west end, the far end from the one way east, facing the table. Undo: drop this room's line"}]},
-		"mume:13169807": {"suppress": ["throne"], "curated": true, "hand": [{"prop": "throne:marble", "pieces": ["bmh_marble_throne"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 2.0, "tint": "none", "evidence": "FIX.1369 (words: \"In the centre of the chamber rests a dusty marble throne, toppled over on its side\"): the pale marble throne in the centre, facing the one way north; it stands upright, the toppled pose is not drawn. Undo: drop this room's line"}]}
+		"mume:13169807": {"suppress": ["throne"], "curated": true, "hand": [{"prop": "throne:marble", "pieces": ["bmh_marble_throne"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 2.0, "tint": "none", "evidence": "FIX.1369 (words: \"In the centre of the chamber rests a dusty marble throne, toppled over on its side\"): the pale marble throne in the centre, facing the one way north; it stands upright, the toppled pose is not drawn. Undo: drop this room's line"}]},
+		"mume:9207088": {
+			"hand": [
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-5.0, 6.3], "facing": 170.0, "height": 0.75, "tint": "none", "evidence": "FEAT.776: The Great Hall (9316): \"The hall shows signs of habitation with strewn bones and mouldy pieces of something even an orc will not eat.\": a sleeping heap along the north wall, dressing, not named. Undo: drop this line"},
+				{"prop": "bed:orcish", "pieces": ["orc_pallet"], "anchor": "floor", "at": [5.2, 6.5], "facing": 185.0, "height": 0.75, "tint": "none", "evidence": "FEAT.776: The Great Hall (9316): \"The hall shows signs of habitation with strewn bones and mouldy pieces of something even an orc will not eat.\": a second sleeping place along the north wall, dressing, not named. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [5.8, -5.8], "facing": 40.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: The Great Hall (9316): \"mouldy pieces of something even an orc will not eat\": a heap of rotting leftovers in the corner, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:7159750": {
+			"hand": [
+				{"prop": "table:orcish", "pieces": ["orc_table"], "anchor": "floor", "at": [5.0, -5.0], "facing": 45.0, "height": 0.85, "tint": "none", "evidence": "FEAT.776: The Great Hall (9312): \"Situated almost directly beneath the centre of the huge dome, smoky tendrils reach from various points of the hall\": an eating table turned to the great fire, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [3.4, -5.4], "facing": 70.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: The Great Hall (9312): \"Situated almost directly beneath the centre of the huge dome, smoky tendrils reach from various points of the hall\": a stool at the eating table, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [5.6, -3.3], "facing": 195.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: The Great Hall (9312): \"Situated almost directly beneath the centre of the huge dome, smoky tendrils reach from various points of the hall\": a second stool at the eating table, dressing, not named. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-6.4, 4.8], "facing": 95.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: The Great Hall (9312): \"Situated almost directly beneath the centre of the huge dome, smoky tendrils reach from various points of the hall\": a sleeping heap along the west wall, dressing, not named. Undo: drop this line"},
+				{"prop": "bed:orcish", "pieces": ["orc_pallet"], "anchor": "floor", "at": [-6.6, -4.4], "facing": 90.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: The Great Hall (9312): \"Situated almost directly beneath the centre of the huge dome, smoky tendrils reach from various points of the hall\": a sleeping pallet along the west wall, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:13893453": {
+			"hand": [
+				{"prop": "cauldron:orcish", "pieces": ["orc_cauldron"], "anchor": "floor", "at": [5.2, 5.2], "facing": 20.0, "height": 1.15, "tint": "none", "evidence": "FEAT.776: The Great Hall (9313): \"All around the great hall extends, but to the west a gaping hole has been rent.\": the pot by the great fire, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [3.3, 5.6], "facing": 110.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: The Great Hall (9313): \"All around the great hall extends, but to the west a gaping hole has been rent.\": a stool by the pot, dressing, not named. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [5.8, 3.3], "facing": 200.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: The Great Hall (9313): \"All around the great hall extends, but to the west a gaping hole has been rent.\": gnawed bones thrown down by the eaters, dressing, not named. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [5.0, -5.6], "facing": 320.0, "height": 0.65, "tint": "none", "evidence": "FEAT.776: The Great Hall (9313): \"All around the great hall extends, but to the west a gaping hole has been rent.\": furs where a glutted eater sleeps, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:1066162": {
+			"hand": [
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-5.8, -5.8], "facing": 45.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: The Great Hall (9309): \"The hall recedes everywhere except to the immediate west and south.\": a fur heap in the corner of the two walls, dressing, not named. Undo: drop this line"},
+				{"prop": "bed:orcish", "pieces": ["orc_pallet"], "anchor": "floor", "at": [-6.5, 3.6], "facing": 90.0, "height": 0.75, "tint": "none", "evidence": "FEAT.776: The Great Hall (9309): \"The hall recedes everywhere except to the immediate west and south.\": a pallet along the west wall, dressing, not named. Undo: drop this line"},
+				{"prop": "bed:orcish", "pieces": ["orc_pallet"], "anchor": "floor", "at": [-3.8, -6.6], "facing": 0.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: The Great Hall (9309): \"The hall recedes everywhere except to the immediate west and south.\": a pallet along the south wall, dressing, not named. Undo: drop this line"},
+				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [5.4, -5.4], "facing": 300.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: The Great Hall (9309): \"The hall recedes everywhere except to the immediate west and south.\": the sleepers' heap of loot and rags, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:8838217": {
+			"hand": [
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [5.4, -5.4], "facing": 110.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: The Great Hall (9310): \"The hall extends on every side except the south which is filled with a ornately carved gate rusted open.\": bones kicked out beside the kennel gate, dressing, not named. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-5.6, 5.6], "facing": 230.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: The Great Hall (9310): \"The hall extends on every side except the south which is filled with a ornately carved gate rusted open.\": sweepings heaped out of the walkway, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:14227392": {
+			"hand": [
+				{"prop": "weapon_rack:orcish", "pieces": ["orc_weapon_rack"], "anchor": "wall", "side": "north", "along": 0.16, "off": 0.6, "up": 0.0, "facing": 0.0, "height": 1.8, "tint": "none", "evidence": "FEAT.776: The Great Hall (9317): \"Iron brackets fixed to the wall provide a murky light\": weapons stood along the north wall, dressing, not named. Undo: drop this line"},
+				{"prop": "bed:orcish", "pieces": ["orc_pallet"], "anchor": "floor", "at": [3.9, 6.5], "facing": 180.0, "height": 0.75, "tint": "none", "evidence": "FEAT.776: The Great Hall (9317): \"Iron brackets fixed to the wall provide a murky light\": a pallet under the north wall, dressing, not named. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [6.3, 4.2], "facing": 265.0, "height": 0.65, "tint": "none", "evidence": "FEAT.776: The Great Hall (9317): \"Iron brackets fixed to the wall provide a murky light\": furs beside it, dressing, not named. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-5.6, -5.4], "facing": 20.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: The Great Hall (9317): \"Iron brackets fixed to the wall provide a murky light\": bones left where they fell, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:4234560": {
+			"hand": [
+				{"prop": "bunk:orcish", "pieces": ["orc_bunks"], "anchor": "floor", "at": [-5.0, 6.6], "facing": 180.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: The Great Hall (9318): \"This is the northernmost part of the great hall.\": a lashed two-tier bunk against the north wall, dressing, not named. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [4.2, 6.3], "facing": 160.0, "height": 0.75, "tint": "none", "evidence": "FEAT.776: The Great Hall (9318): \"This is the northernmost part of the great hall.\": a sleeping heap against the north wall, dressing, not named. Undo: drop this line"},
+				{"prop": "bed:orcish", "pieces": ["orc_pallet"], "anchor": "floor", "at": [6.2, 4.0], "facing": 250.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: The Great Hall (9318): \"This is the northernmost part of the great hall.\": a pallet toward the north-east corner, dressing, not named. Undo: drop this line"},
+				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-5.6, -5.6], "facing": 60.0, "height": 0.85, "tint": "none", "evidence": "FEAT.776: The Great Hall (9318): \"This is the northernmost part of the great hall.\": a sleeper's hoard of loot, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:12302741": {
+			"hand": [
+				{"prop": "table:orcish", "pieces": ["orc_table"], "anchor": "floor", "at": [5.0, -5.2], "facing": 300.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: The Great Hall (9319): \"Small pieces of matted fur flow lazily across the floor, pushed by an unseen wind.\": a second eating place away from the throne, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [3.3, -5.0], "facing": 95.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: The Great Hall (9319): \"Small pieces of matted fur flow lazily across the floor, pushed by an unseen wind.\": a stool at it, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [5.4, -3.4], "facing": 185.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: The Great Hall (9319): \"Small pieces of matted fur flow lazily across the floor, pushed by an unseen wind.\": another stool at it, dressing, not named. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-5.6, 5.6], "facing": 135.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: The Great Hall (9319): \"Small pieces of matted fur flow lazily across the floor, pushed by an unseen wind.\": furs shedding their matted pieces, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:15605219": {
+			"hand": [
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [5.6, 5.6], "facing": 225.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: The Great Hall (9320): \"Small pieces of matted fur flow lazily across the floor, pushed by an unseen wind.\": a heap of mangy furs, dressing, not named. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [3.4, 6.6], "facing": 170.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: The Great Hall (9320): \"Small pieces of matted fur flow lazily across the floor, pushed by an unseen wind.\": a smaller heap beside it, dressing, not named. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_skeleton_heap"], "anchor": "floor", "at": [-5.4, -5.4], "facing": 30.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: The Great Hall (9320): \"Small pieces of matted fur flow lazily across the floor, pushed by an unseen wind.\": picked bones, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [-5.8, 5.4], "facing": 125.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: The Great Hall (9320): \"Small pieces of matted fur flow lazily across the floor, pushed by an unseen wind.\": a lone stool, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:243963": {
+			"hand": [
+				{"prop": "weapon_rack:orcish", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [-5.6, 5.6], "facing": 135.0, "height": 1.8, "tint": "none", "evidence": "FEAT.776: The Great Hall (9311): \"The hall continues unabated in every direction but south.\": a guards' weapon rack standing in the hall, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [-3.6, 5.8], "facing": 240.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: The Great Hall (9311): \"The hall continues unabated in every direction but south.\": a guard's stool by the rack, dressing, not named. Undo: drop this line"},
+				{"prop": "banner:orcish", "pieces": ["orc_banner"], "anchor": "floor", "at": [5.8, 5.8], "facing": 225.0, "height": 3.0, "tint": "none", "evidence": "FEAT.776: The Great Hall (9311): \"The hall continues unabated in every direction but south.\": a ragged banner, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:2200448": {
+			"hand": [
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [5.6, -5.8], "facing": 320.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: The Great Hall (9245): \"Two walls of the great hall coming crashing down from the lofty dome and form the south-eastern corner.\": a sleeping heap in the south-eastern corner, dressing, not named. Undo: drop this line"},
+				{"prop": "bed:orcish", "pieces": ["orc_pallet"], "anchor": "floor", "at": [6.4, -3.4], "facing": 270.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: The Great Hall (9245): \"Two walls of the great hall coming crashing down from the lofty dome and form the south-eastern corner.\": a pallet beside it, dressing, not named. Undo: drop this line"},
+				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-5.4, -5.6], "facing": 45.0, "height": 0.75, "tint": "none", "evidence": "FEAT.776: The Great Hall (9245): \"Two walls of the great hall coming crashing down from the lofty dome and form the south-eastern corner.\": a heap of gear, dressing, not named. Undo: drop this line"}
+			]
+		}
 	},
 	"schema": 2,
 	"terrain": {},
