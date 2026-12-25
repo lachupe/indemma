@@ -109,6 +109,7 @@ static func hang(view: MapRoomView, spot: Transform3D, row: Dictionary, given: D
 const PANEL: String = "GemPanel_"
 const PART: StringName = &"gem_part"
 const PANELS: JSON = preload("res://data/props/gem_panels.json")
+const CUT: StringName = &"cut"
 
 class Switch extends Node:
 	var policy: DiscoveryPolicy
@@ -172,8 +173,9 @@ static func panels_of(view: Node) -> Array[MeshInstance3D]:
 
 static func panel_mesh(piece: String, spec: Dictionary) -> ArrayMesh:
 	var key: String = str(spec.get("key", ""))
-	if PANELS.has_meta(key):
-		return PANELS.get_meta(key) as ArrayMesh
+	var cut: Dictionary = PANELS.get_meta(CUT) as Dictionary if PANELS.has_meta(CUT) else {}
+	if cut.has(key):
+		return cut[key] as ArrayMesh
 	var held: Dictionary = (PANELS.data as Dictionary).get(key, {}) if PANELS.data is Dictionary else {}
 	var body: Mesh = NatureMeshes.mesh(piece)
 	if held.is_empty() or body == null or not is_cut(NatureKit.entry_of(piece)):
@@ -186,7 +188,8 @@ static func panel_mesh(piece: String, spec: Dictionary) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.surface_set_material(0, body.surface_get_material(mini(int(spec["surface"]), body.get_surface_count() - 1)))
-	PANELS.set_meta(key, mesh)
+	cut[key] = mesh
+	PANELS.set_meta(CUT, cut)
 	return mesh
 
 ## A part's place in the gem's frame: `at` [east, north] units of the gem's front at turn 0, on the bed (`sink` over the model's
