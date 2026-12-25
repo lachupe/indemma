@@ -24,6 +24,7 @@ import argparse
 import fnmatch
 import hashlib
 import json
+import os
 import pathlib
 import re
 import struct
@@ -51,10 +52,17 @@ KEPT_LOSSLESS = {
     "props/quaternius-pirate-kit/Ship_*_Atlas_Pirate.png": "a 32x32 palette atlas: nothing to save, blocks would mix its cells",
     "noise/wave_tile.png": "the water's wave tile with its slope (PERF.194, tools/fbm_tile.py): blocks would break the slope; 1 MB",
 }
-LOSSY = (("compress/mode", "1"), ("compress/lossy_quality", "0.9"))
+LOSSY = (("compress/mode", "1"), ("compress/lossy_quality", "0.9"), ("mipmaps/generate", "true"))
 PAINTED = ("murals/*.jpg", "murals/*.png")
 DATA_MAP = re.compile(r"(?i)albedo_height|normal")
 CODE_PICTURE = re.compile(r'res://(assets/[^"%<>*]+\.(?:png|jpg|webp))"')
+
+
+def write_import(settings, text):
+    """A new file renamed over the old one: an .import that is hard-linked into other checkouts keeps its old bytes there."""
+    temporary = settings.with_name(settings.name + ".tmp")
+    temporary.write_text(text)
+    os.replace(temporary, settings)
 
 
 def glb_document(path):
@@ -329,9 +337,9 @@ def compress_pictures(model):
     for picture, is_normal in pictures.items():
         settings = picture.with_name(picture.name + ".import")
         if not settings.exists():
-            settings.write_text(rewrite(IMPORT, is_normal, res_path(picture), wants_hq(picture)))
+            write_import(settings, rewrite(IMPORT, is_normal, res_path(picture), wants_hq(picture)))
         elif breaks(settings, is_normal, wants_hq(picture)):
-            settings.write_text(rewrite(settings.read_text(), is_normal, res_path(picture), wants_hq(picture)))
+            write_import(settings, rewrite(settings.read_text(), is_normal, res_path(picture), wants_hq(picture)))
 
 
 def refuse(root, folders, stop):
@@ -368,7 +376,7 @@ def main():
             hq = wants_hq(picture) or picture in data_maps
             text = settings.read_text()
             flat = picture not in coded and any(picture.match(pattern) for pattern in PAINTED)
-            settings.write_text(lossy(text) if flat else rewrite(text, is_normal, res_path(picture), hq))
+            write_import(settings, lossy(text) if flat else rewrite(text, is_normal, res_path(picture), hq))
         print("fixed %d .import files (%d normal maps); %d strays, %d without .import" % (
             len(findings), sum(1 for f in findings if f[2]), len(strays), len(missing)))
         return 0
