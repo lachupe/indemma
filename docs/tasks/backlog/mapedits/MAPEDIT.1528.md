@@ -134,3 +134,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## House kit 2026-12-25
 
 Assigned to House kit. Waits for one answer of the user: does the flower garden (3273, 3274, 17333, 17334) belong to the instance?
+
+## The user's answer, 25 Dec 2026
+
+Asked: should the flower garden go inside with the house (rooms 3273, 3274, 17333, 17334)? The user: "Yes". So Tom Bombadil's house, stall and flower garden become one instance; the ways out are the garden gate north to the bean field path 3268, the creek 3276 west and the hunting places 3303 and 3300. The surrounding zone is then joined more simply, as the ticket asks.
