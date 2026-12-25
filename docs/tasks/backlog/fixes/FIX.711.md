@@ -5,10 +5,13 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
-review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "b3f815140a2f", "verdict": "land", "check": ["frame_land_made_up_smoke"], "remaining": "Judge pictures after the bake (13304 looking west to 13326; hidden rooms; dry beds of higher water). Merge main first: docstring conflict in bake/side_pieces/frame_land.py. Smoke not run by the reviewer; the gather_state beneath wiring has no test.", "source": "message: verify-reviewer-1225 review of fix/711-1225, 2026-12-25", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+owner: "Bugfixing"
 track: "Bugfixing"
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/711-higher-land-face-1225"
+worktree: "mume3d-bf-711"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-711", "branch": "fix/711-higher-land-face-1225", "started": "2026-12-25T13:02:59Z"}
 ---
 
 # FIX.711 — Ost-in-Edhil, a few rooms south of the bridge: closed west side to rooms on higher land, nothing drawn in the west rooms seen from the lower level
