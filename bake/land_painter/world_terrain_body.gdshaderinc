@@ -485,7 +485,7 @@ void fragment() {
 	bool paint_roads = true;
 	float painted_way;
 	vec3 way_bump;
-	float road_pool = 0.0;
+	float road_pool;
 	mountain_says.x = max(mountain_says.x, abrupt_rock);
 	RoadLand road_land;
 	road_land.litter = max(cover.litter, wood_blend);
