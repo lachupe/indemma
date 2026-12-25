@@ -495,7 +495,10 @@ func map_checks() -> void:
 			supported.append(id)
 		elif str((end as Dictionary).get("plate_fit", "")) != "nowhere":
 			var anchor: Dictionary = records.anchor_of(id, "down")
-			check(PlateRim.opening_on(PlateRim.plate_of(layout, id), WayRules.opening_outline(anchor, Vector2(float(at[0]), float(at[1])))),
+			var spot: Vector2 = layout.dims_of(id) * Vector2(float(at[0]), float(at[1]))
+			var shape: Rect2 = WayRules.opening_outline(anchor, Vector2.ZERO)
+			var outline := Rect2(spot + shape.position * layout.scale_of(id), shape.size * layout.scale_of(id))
+			check(PlateRim.opening_on(PlateRim.plate_of(layout, id), outline),
 				"%s's way down holds its opening on its plate where the bake stood it" % id)
 			seated += 1
 		else:
