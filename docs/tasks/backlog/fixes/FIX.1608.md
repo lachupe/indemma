@@ -79,3 +79,7 @@ Fresh independent review (Sonnet, high effort) of 75ba9703bb: LAND, nothing to m
 - remaining: 119734 south: FEAT.745; slabs and slit: FIX.1669
 - source: storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## Closing review 2026-12-25
+
+Held (records only). The code is whole: test_gate_of_its_wall.py 14 pass. Missing: the moved part. FEAT.745 never named 119734 south, a narrow arched leaf in a wide open gap with sky each side; FEAT.745 now names it (note of 2026-12-25). Cheapest proof: a picture of 119734 south after the fix. Template acceptance still to fill.
