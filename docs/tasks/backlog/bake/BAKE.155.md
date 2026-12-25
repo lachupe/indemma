@@ -10,11 +10,12 @@ verification: {"test": "map.var holds no hash; an unchanged seed takes the file,
 topic_plan: "docs/plan/bake-track.md"
 fast_check: "test_map_table and room_table_parts_smoke: an edited seed is read from its text"
 deep_check: "room_table_smoke with the placed file after its bake"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1727-off-the-heap-1225"
 worktree: "mume3d-bf-1727"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1727", "branch": "fix/1727-off-the-heap-1225", "started": "2026-12-25T18:17:32Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "4e084c3ac590", "verdict": "land", "check": ["test_map_table.py", "room_table_parts_smoke"], "remaining": "bake 8g 8m 8t 9", "source": "storage/topics/bugfixing-1224b/review-independent-1727.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # BAKE.155 — map.var of 8m holds the hash of the map: compare with the map's sum in manifest.json instead
@@ -46,3 +47,15 @@ Fast: test_map_table.py, room_table_parts_smoke. Deep: room_table_smoke with the
 Updated: 2026-12-22
 Next action: none before PERF.168 is on main
 Blockers / unverified: to check: every way a world reaches a player's machine (store push, release) brings `manifest.json` together with `map.var`
+
+## Independent review 2026-12-25 · 4e084c3ac590 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 4e084c3ac590
+- verdict: land
+- check: test_map_table.py, room_table_parts_smoke
+- remaining: bake 8g 8m 8t 9
+- source: storage/topics/bugfixing-1224b/review-independent-1727.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
