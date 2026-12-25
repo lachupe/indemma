@@ -1,3 +1,4 @@
+import functools
 import os
 import sys
 
@@ -137,6 +138,16 @@ def composed(land, minis=(), pairs=(), points=None, homes=None, laid=(), lit=Non
     exits = {pair: [("9", "north", True)] for pair, *_ in pairs}
     doc = lpf.read_file(lpf.pack_file(tiles, land_place.words_of(tiles, exits, minis), codec))
     return doc, {key: lpf.compose(doc, key, set(laid), lit) for key in TILES}
+
+
+@functools.cache
+def plain_doc():
+    return composed(Land())[0]
+
+
+def plain_land(lit=None):
+    doc = plain_doc()
+    return doc, {key: lpf.compose(doc, key, set(), lit) for key in TILES}
 
 
 def no_home():

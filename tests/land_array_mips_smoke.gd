@@ -4,7 +4,6 @@ extends "res://tests/test_support.gd"
 const SIDE: int = 16
 const LAYERS: int = 3
 const MIPS: int = 5
-const DDS_PATH: String = "user://land_array_mips_probe.dds"
 const PROBE: Array[String] = [
 	"shader_type canvas_item;",
 	"uniform sampler2DArray arr : filter_nearest_mipmap, repeat_disable;",
@@ -130,10 +129,11 @@ func run() -> void:
 		check_stored(made, "blocks")
 		if not headless:
 			await check_drawn(made, "blocks")
-	var file: FileAccess = FileAccess.open(DDS_PATH, FileAccess.WRITE)
+	var dds_path: String = test_path("land_array_mips_probe.dds")
+	var file: FileAccess = FileAccess.open(dds_path, FileAccess.WRITE)
 	file.store_buffer(dds_bytes())
 	file.close()
-	var loaded: Resource = ResourceLoader.load(DDS_PATH, "", ResourceLoader.CACHE_MODE_IGNORE)
+	var loaded: Resource = ResourceLoader.load(dds_path, "", ResourceLoader.CACHE_MODE_IGNORE)
 	var dds_ok: bool = loaded is TextureLayered and (loaded as TextureLayered).get_layers() == LAYERS
 	print("LAND_ARRAY dds route: %s" % [("loaded as %s" % loaded.get_class()) if loaded != null else "not loaded"])
 	if dds_ok:

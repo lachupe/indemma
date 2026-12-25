@@ -204,11 +204,17 @@ def taken_cells(layout):
     return set(layout["_world_cells"]) | set(layout["claimed"]["cells"].get("", ())) | set(layout["doors"]["side_cells"].get("", ()))
 
 
+def paint_piece(name, data):
+    y0, y1, x0, x1 = (int(v) for v in name.split("_"))
+    raw = zlib.decompress(data)
+    size = (y1 - y0) * (x1 - x0) * 4
+    return (y0, y1, x0, x1), [np.frombuffer(raw, np.uint8, size, at).reshape(y1 - y0, x1 - x0, 4) for at in (0, size)]
+
+
 def painted(tiles, shape):
     held = np.zeros(shape + (2,), np.uint8)
-    for key, data in tiles.items():
-        y0, y1, x0, x1 = (int(v) for v in key.split("_"))
-        points = np.frombuffer(zlib.decompress(data), np.uint8, (y1 - y0) * (x1 - x0) * 4).reshape(y1 - y0, x1 - x0, 4)
+    for name, data in tiles.items():
+        (y0, y1, x0, x1), (points, _ways) = paint_piece(name, data)
         held[y0:y1, x0:x1] = points[..., (0, 3)]
     return held
 

@@ -111,7 +111,7 @@ FAR_READS = world_files((
     "side_banks.json", "cuts.bin", "heights.json", "heights.var", "massifs.json", "massifs.var", "surface.json", "surface.var"))
 FAR_RASTER_KINDS = ("far_rasters.layer", "far_rasters.meta")
 LAND_DRAWN_KINDS = ("%s.tile" % land_drawn.STEP, land_drawn.MINI, land_drawn.MINI_BOX)
-LAND_PLACE_KINDS = ("land_place.export",) + tuple("land_place." + part for part in TILE_PARTS)
+LAND_PLACE_KINDS = tuple("land_place." + part for part in TILE_PARTS)
 AREA_READS = (("store", "area_mask"),)
 KNOWLEDGE_READS = AREA_READS + (("store", "terrain_fact"), ("store", "terrain_fact_area"), ("store", "relief"))
 SMALL_READS = (("store", "fact"),) + tuple(("store", kind) for kind in settle_input.KINDS)

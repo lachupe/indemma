@@ -1,5 +1,7 @@
 shader_type canvas_item;
 render_mode blend_disabled;
+#define COLOUR_SPACE_SKY
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 
 const int MODE_COLOUR = 0;
 const int MODE_MEAN = 1;
@@ -24,15 +26,6 @@ uniform int reference_block = 1;
 uniform ivec4 ids = ivec4(-1);
 uniform vec4 gains = vec4(0.0);
 uniform bool use_state = false;
-
-vec3 to_light(vec3 c) {
-	return mix(c / 12.92, pow((max(c, vec3(0.0)) + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
-}
-
-vec3 to_shown(vec3 x) {
-	x = max(x, vec3(0.0));
-	return mix(x * 12.92, 1.055 * pow(x, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), x));
-}
 
 int byte_of(float v) {
 	return int(floor(v * 255.0 + 0.5));
@@ -68,7 +61,7 @@ void fragment() {
 			ivec2 p = at + ivec2(x, y);
 			vec4 texel = texelFetch(source, p, 0);
 			if (mode == MODE_COLOUR) {
-				total += vec4(to_light(texel.rgb), 0.0);
+				total += vec4(lit_linear(texel.rgb), 0.0);
 			} else if (mode == MODE_MEAN) {
 				total += texel;
 			} else if (mode == MODE_OWNER) {
@@ -76,7 +69,7 @@ void fragment() {
 			} else if (mode == MODE_WORDS) {
 				total += shares_of_word(texel);
 			} else if (mode == MODE_CLIFF) {
-				total += vec4(to_light(texel.rgb) * texel.a, texel.a);
+				total += vec4(lit_linear(texel.rgb) * texel.a, texel.a);
 			} else if (mode == MODE_SPOTS) {
 				vec4 told = texelFetch(source_b, p, 0);
 				for (int c = 0; c < 4; c++) {
@@ -103,7 +96,7 @@ void fragment() {
 		}
 	}
 	if (mode == MODE_COLOUR) {
-		COLOR = vec4(to_shown(total.rgb / count), 1.0);
+		COLOR = vec4(lit_encoded(total.rgb / count), 1.0);
 	} else if (mode == MODE_OWNER) {
 		int best = 0;
 		for (int i = 1; i < OWNERS; i++) {
@@ -111,7 +104,7 @@ void fragment() {
 		}
 		COLOR = vec4(float(best) / 255.0, 0.0, 0.0, 1.0);
 	} else if (mode == MODE_CLIFF) {
-		COLOR = vec4(to_shown(total.rgb / max(total.a, 1e-6)), total.a / count);
+		COLOR = vec4(lit_encoded(total.rgb / max(total.a, 1e-6)), total.a / count);
 	} else if (mode == MODE_RATIO) {
 		COLOR = vec4(total.r / count, 0.0, 0.0, 1.0);
 	} else {

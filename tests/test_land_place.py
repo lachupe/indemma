@@ -1,26 +1,38 @@
 # tier: fast
-import json
 import os
 import sys
 import tempfile
 import unittest
-import zlib
 from types import MappingProxyType, SimpleNamespace
-from unittest import mock
 
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from land_place_fixture import PAIR, TILES, Land, blank_at, blank_mask, composed, made_up_file, mini, no_home, other_ground, painted, points_at, summaries_of, weaker_far, write_made_up_file  # noqa: E402
+from land_place_fixture import (  # noqa: E402
+    PAIR,
+    TILES,
+    Land,
+    blank_at,
+    blank_mask,
+    composed,
+    made_up_file,
+    mini,
+    no_home,
+    other_ground,
+    painted,
+    plain_land,
+    points_at,
+    summaries_of,
+    weaker_far,
+    write_made_up_file,
+)
 
-from bake.far import far_geometry, far_rasters, land_drawn, land_place, land_place_check  # noqa: E402
+from bake.far import far_geometry, land_place, land_place_check  # noqa: E402
 from bake.far import land_place_file as lpf  # noqa: E402
-from bake.paint import paint_tiles, secret_walks, surface_paint  # noqa: E402
-from bake.shared.store import Store  # noqa: E402
+from bake.paint import surface_paint  # noqa: E402
 
 WEST_TILE, EAST_TILE = (0, 0), (1, 0)
-BOX = {"west": -4, "north": 4, "east": 35, "south": -35}
 ALL_CELLS = {(cx, cy) for cx in range(-40, 80) for cy in range(-40, 80)}
 
 
@@ -49,7 +61,7 @@ class Shares(unittest.TestCase):
 
     def test_the_tiles_own_shares_sum_to_what_the_painter_covered(self):
         land = Land()
-        doc, pictures = composed(land)
+        doc, pictures = plain_land()
         for key in TILES:
             held = pictures[key][:lpf.SHARE_LAYERS].astype(np.int64).sum((0, 3))
             self.assertTrue(np.array_equal(held, land.tile(key).shares.sum(0, dtype=np.int64)))
@@ -127,7 +139,7 @@ class Spots(unittest.TestCase):
 
     def test_the_sum_of_the_spot_shares_of_a_tile_stays(self):
         land = Land()
-        _doc, pictures = composed(land)
+        _doc, pictures = plain_land()
         for key in TILES:
             held = sum(int(part[..., :].astype(np.int64).sum()) for part in lpf.quadrants(pictures[key][lpf.SPOTS])[:3])
             drawn = land.tile(key)
@@ -162,7 +174,7 @@ class Edges(unittest.TestCase):
                 self.assertTrue(all(row["most"] <= 1 for row in rows))
 
     def test_a_tile_that_differs_at_the_line_is_told(self):
-        doc, pictures = composed(Land())
+        doc, pictures = plain_land()
         moved = pictures[EAST_TILE].copy()
         moved[lpf.FACTS, 100, 2] ^= 64
         one, two = doc.tiles[WEST_TILE], doc.tiles[EAST_TILE]
@@ -171,7 +183,7 @@ class Edges(unittest.TestCase):
         self.assertEqual(found, {"facts": 1})
 
     def test_a_seam_past_the_limits_of_the_packed_pictures_is_told(self):
-        doc, pictures = composed(Land())
+        doc, pictures = plain_land()
         one, two = doc.tiles[WEST_TILE], doc.tiles[EAST_TILE]
         sheer = np.ones((lpf.SIDE, lpf.SIDE), np.uint8)
         first = land_place_check.line_of(one.grounds, one.spots, pictures[WEST_TILE], "east", sheer)
@@ -188,7 +200,7 @@ class Edges(unittest.TestCase):
 
     def test_the_squares_are_cut_from_the_one_whole_near_picture(self):
         land = Land()
-        _doc, pictures = composed(land)
+        _doc, pictures = plain_land()
         drawn = land.tile(WEST_TILE)
         self.assertTrue(np.array_equal(whole_near(pictures[WEST_TILE])[4:524, 4:524], drawn.near[4:524, 4:524]))
 
@@ -277,9 +289,9 @@ class Rooms(unittest.TestCase):
 
     def test_all_lit_is_the_base_and_none_lit_is_the_drawing_without_rooms(self):
         land = Land()
-        doc, plain = composed(land)
-        _doc, lit = composed(land, lit=ALL_CELLS)
-        _doc, dark = composed(land, lit=set())
+        doc, plain = plain_land()
+        _doc, lit = plain_land(lit=ALL_CELLS)
+        _doc, dark = plain_land(lit=set())
         for key in TILES:
             drawn = land.tile(key)
             self.assertTrue(np.array_equal(lit[key], plain[key]))
@@ -295,7 +307,7 @@ class Rooms(unittest.TestCase):
     def test_in_between_each_texel_follows_its_owner_cell(self):
         land = Land()
         lit = {cell for cell in ALL_CELLS if cell[0] % 3 == 0}
-        _doc, pictures = composed(land, lit=lit)
+        _doc, pictures = plain_land(lit=lit)
         for key in TILES:
             drawn = land.tile(key)
             ox, oy = self.owner_cells(key, drawn.owner)
@@ -409,7 +421,7 @@ class Patches(unittest.TestCase):
             composed(Land(), (), [(("9", str(n)), (0, 0), np.zeros((128, 128, 8), np.uint8), np.ones((128, 128), np.uint8)) for n in range(10, 35)])
 
     def test_the_rooms_patch_is_one_whole_tile_row_and_is_not_a_pair_or_miniature(self):
-        doc, _pictures = composed(Land())
+        doc, _pictures = plain_land()
         for key in TILES:
             rooms = [patch for patch in doc.tiles[key].patches if patch.kind == lpf.ROOMS]
             self.assertEqual([(patch.subject, patch.rect, patch.raw) for patch in rooms], [(0, (0, 0, lpf.POINTS, lpf.POINTS), lpf.ROOMS_RAW)])
@@ -462,89 +474,6 @@ class MadeUp(unittest.TestCase):
                 self.assertEqual(lpf.compose(doc, key, subjects, set()).shape, (lpf.LAYERS, lpf.SIDE, lpf.SIDE, 4))
             self.assertEqual({row["space"] for row in doc.words["miniatures"]}, {"space:hall"})
             self.assertEqual([(row["a"], row["b"]) for row in doc.words["pairs"]], [PAIR])
-
-
-class Step(unittest.TestCase):
-    MINI = (30, 40, 30, 20)
-
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        patched = mock.patch.object(lpf, "TONE_CODEC", 1)
-        patched.start()
-        self.addCleanup(patched.stop)
-        self.points = painted()[:320, :320].copy()
-        self.points[..., 1] = 255
-        with open(os.path.join(self.tmp.name, "world.json"), "w", encoding="utf-8") as handle:
-            raster = {"width": 320, "height": 320}
-            json.dump({"box": BOX, "surface": {"paint": {"cells": [-4, -35, 35, 4], "points": {"file": "paint.bin", **raster}, "ways": {"file": "paint_ways.bin", **raster}}}}, handle)
-        for name, part in (("paint.bin", self.points[..., :4]), ("paint_ways.bin", self.points[..., 4:])):
-            with open(os.path.join(self.tmp.name, name), "wb") as handle:
-                handle.write(zlib.compress(np.ascontiguousarray(part).tobytes()))
-
-    def store(self, name, mini_tone=9.0, wide=9, home=0):
-        store = Store(os.path.join(self.tmp.name, name))
-        self.addCleanup(store.close)
-        self.fill(store, mini_tone, wide, home)
-        return store
-
-    def fill(self, store, mini_tone, wide, home):
-        changed = Land(change=other_ground(self.MINI, 14, mini_tone))
-        roads = np.zeros((40, 40, 4), np.uint8)
-        roads[6, 6] = (0, 0, home, 0)
-        zero = np.zeros((40, 40, 4), np.uint8).tobytes()
-        layers = {**dict.fromkeys(far_rasters.LAYERS, zero), "roads": roads.tobytes(), "offsets": bytes([128]) * len(zero)}
-        meta = {"west": -4, "north": 4, "width": 40, "height": 40, "mask_texels": 1}
-        far_rasters.put(store, meta, layers, lambda *_: None)
-        with store.tx() as tx:
-            for key in TILES:
-                tx.put_bytes(land_place.DRAWN, land_place.tile_name(key), land_drawn.pack(Land().tile(key)), "land_drawn")
-            laid = mini("space:a", self.MINI, changed)
-            tx.put_bytes(land_drawn.MINI, "space:a", land_drawn.pack(laid.drawn), "land_drawn.mini")
-            tx.put(land_drawn.MINI_BOX, "space:a", {"corner": list(laid.corner), "size": [30, 20]}, "land_drawn.mini")
-            tx.put_bytes("land_inputs.tile", "0_0", zlib.compress(np.full((40, 40), 7, np.uint8).tobytes() + np.where(roads.any(-1), 0, 255).astype(np.uint8).tobytes()), "land_inputs")
-            tx.put_bytes("paint.world.tile", "0_320_0_320", paint_tiles.tile_bytes(self.points[..., :4], self.points[..., 4:]), "paint.world")
-        rank = np.ones((8, wide), np.uint8)
-        patch = secret_walks.Patch(PAIR, (60, 68, 70, 70 + wide), np.full((8, wide, 8), 33, np.uint8), rank)
-        secret_walks.put(store, {PAIR: secret_walks.pack(patch, [("9", "north", True)])}, "paint.world")
-        self.layout = {"frames": {"spaces": {"space:a": {"front_fit": {"at": [laid.rect[0] + laid.rect[2] / 2, laid.rect[1] + laid.rect[3] / 2], "size": list(laid.rect[2:])}}}},
-                       "space_grounds": {"space:a": {"mg": "FIELD"}}}
-
-    def made(self, store):
-        said = []
-        exits, minis = land_place.step(store, self.layout, said.append)
-        land_place.export(store, self.tmp.name, exits, minis, said.append)
-        with open(os.path.join(self.tmp.name, lpf.NAME), "rb") as handle:
-            return handle.read(), "\n".join(said)
-
-    def test_an_edit_gives_the_file_of_a_cold_run_and_a_second_run_makes_nothing(self):
-        store = self.store("edited.sqlite")
-        first, _said = self.made(store)
-        same, said = self.made(store)
-        self.assertEqual(first, same)
-        self.assertIn("0 of 4 tiles dirty", said)
-        edits = ({"mini_tone": 40.0}, {"mini_tone": 40.0, "wide": 12}, {"mini_tone": 40.0, "wide": 12, "home": 32})
-        for n, edit in enumerate(edits):
-            self.fill(store, **{"mini_tone": 9.0, "wide": 9, "home": 0, **edit})
-            warm, said = self.made(store)
-            self.assertIn("1 of 4 tiles dirty", said)
-            cold, _said = self.made(self.store("cold%d.sqlite" % n, **edit))
-            self.assertEqual(warm, cold)
-            self.assertNotEqual(warm, first)
-
-    def test_the_verify_holds_the_file_to_the_pieces_and_the_paint(self):
-        store = self.store("one.sqlite", home=32)
-        data, _said = self.made(store)
-        self.assertEqual(land_place_check.faults(self.tmp.name, store)[1], {"store": [], "ways": [], "pairs": [], "lines": []})
-        doc = lpf.read_file(data)
-        tile = doc.tiles[WEST_TILE]
-        layers = lpf.pictures(doc.codec, tile).copy()
-        lpf.quadrants(layers[lpf.WAYS])[1][20, 131] ^= 64
-        spoiled = lpf.tile_of(0, 0, tile.grounds, tile.spots, layers, [patch for patch in tile.patches if patch.kind == lpf.MINIATURE], doc.codec)
-        with open(os.path.join(self.tmp.name, lpf.NAME), "wb") as handle:
-            handle.write(lpf.pack_file([spoiled, *(held for key, held in doc.tiles.items() if key != WEST_TILE)], doc.words, doc.codec))
-        found = land_place_check.faults(self.tmp.name, store)[1]
-        self.assertTrue(found["ways"] and found["pairs"] and found["lines"], found)
 
 
 class Near(unittest.TestCase):

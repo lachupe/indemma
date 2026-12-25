@@ -10,7 +10,6 @@ import numpy as np
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
 
-V='/usr/share/glvnd/egl_vendor.d/'
 _names='''CreateShader:I:I ShaderSource::IiPP CompileShader::I GetShaderiv::IIP GetShaderInfoLog::IiPP CreateProgram:I: AttachShader::II LinkProgram::I GetProgramiv::IIP GetProgramInfoLog::IiPP
 UseProgram::I GetActiveUniform::IIiPPPP GetUniformLocation:i:IP DrawArrays::Iii Finish:: Viewport::iiii CreateTextures::IiP TextureStorage2D::IiIii TextureStorage3D::IiIiii TextureSubImage2D::IiiiiiIIP
 TextureSubImage3D::IiiiiiiiIIP TextureParameteri::IIi GenerateTextureMipmap::I BindTextureUnit::II CreateFramebuffers::iP NamedFramebufferTexture::IIIi NamedFramebufferDrawBuffers::IiP BindFramebuffer::II
@@ -20,7 +19,7 @@ TY={'I':C.c_uint,'i':C.c_int,'f':C.c_float,'P':C.c_void_p,'s':C.c_char_p,'':None
 class GL:
     def __init__(s,where='weak'):
         os.environ['MESA_SHADER_CACHE_DISABLE']='true'; os.environ['__GL_SHADER_DISK_CACHE']='0'
-        os.environ['__EGL_VENDOR_LIBRARY_FILENAMES']=V+('10_nvidia.json' if where=='nv' else '50_mesa.json')
+        os.environ['__EGL_VENDOR_LIBRARY_FILENAMES']=subprocess.run([os.path.join(ROOT,'tools','headless_gpu_run.sh'),'--name-egl='+('nvidia' if where=='nv' else 'mesa')],capture_output=True,text=True,check=True).stdout.strip()
         if where=='cpu': os.environ['LIBGL_ALWAYS_SOFTWARE']='1'; os.environ['GALLIUM_DRIVER']='llvmpipe'
         e=s.e=C.CDLL('libepoxy.so.0')
         def fn(n,res,args): p=C.c_void_p.in_dll(e,'epoxy_'+n); return C.cast(p,C.CFUNCTYPE(TY[res],*[TY[a] for a in args]))

@@ -22,8 +22,6 @@ from bake.shared.store import Store, store_path
 from bake.shared.tile_pieces import digest_of
 
 STEP = "land_place"
-EXPORT = "land_place.export"
-EXPORTER = "land_place_export"
 DRAWN = "%s.tile" % land_drawn.STEP
 CELL = int(CELL_UNITS)
 TILE_POINTS = lpf.TILE_UNITS // 2
@@ -558,13 +556,7 @@ class Points:
 
 
 def points_of(reader, box):
-    held = {}
-    for name, data in reader.all_bytes(land_shown.PAINT_KIND).items():
-        window = tuple(int(n) for n in name.split("_"))
-        high, wide = window[1] - window[0], window[3] - window[2]
-        size = high * wide * 4
-        raw = zlib.decompress(data)
-        held[window] = [np.frombuffer(raw, np.uint8, size, at).reshape(high, wide, 4) for at in (0, size)]
+    held = dict(land_shown.paint_piece(name, data) for name, data in reader.all_bytes(land_shown.PAINT_KIND).items())
     if not held:
         raise RuntimeError("land place: no %s piece in the store: step 7p runs first" % land_shown.PAINT_KIND)
     j0, _, i0, _ = (min(axis) for axis in zip(*held, strict=True))
@@ -719,34 +711,20 @@ def said_left(summaries):
         return "not to be told, too many materials at a line"
 
 
-def file_sha(path):
-    with open(path, "rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
-
-
 def export(store, out_dir, exits, minis, say=print):
-    from bake.shared import manifest
     path = os.path.join(out_dir, lpf.NAME)
     with store.tx() as tx:
         held = [unpack_tile(name, data) for name, data in sorted(tx.all_bytes("%s.tile" % STEP).items())]
-        codecs = {codec for codec, _tile in held}
-        if len(codecs) != 1:
-            raise RuntimeError("land place: the tiles are of the codecs %s" % sorted(codecs))
-        tiles = [tile for _codec, tile in held]
-        words = words_of(tiles, exits, minis)
-        said = {"code": manifest.code_key("bake.far.land_place_file"), "words": digest_of(words), "webp": features.version("webp"),
-                "tiles": digest_of([(tile.x, tile.s, tile.crc, tile.grounds, tile.spots, [(patch.subject, patch.rect, zlib.crc32(patch.frame)) for patch in tile.patches]) for tile in tiles])}
-        kept = tx.get(EXPORT, lpf.NAME)
-        if kept and os.path.isfile(path) and kept == {**said, "file": file_sha(path)}:
-            say("land place: %s is the tiles' file already" % path)
-            return False
-        data = lpf.pack_file(tiles, words, codecs.pop())
-        with open(path, "wb") as handle:
-            handle.write(data)
-        tx.put(EXPORT, lpf.NAME, {**said, "file": hashlib.sha256(data).hexdigest()}, EXPORTER)
+    codecs = {codec for codec, _tile in held}
+    if len(codecs) != 1:
+        raise RuntimeError("land place: the tiles are of the codecs %s" % sorted(codecs))
+    tiles = [tile for _codec, tile in held]
+    words = words_of(tiles, exits, minis)
+    data = lpf.pack_file(tiles, words, codecs.pop())
+    with open(path, "wb") as handle:
+        handle.write(data)
     say("land place: %d tiles, %d patches of %d secret pairs and %d miniatures, %.1f MB -> %s" % (
         len(tiles), sum(len(tile.patches) for tile in tiles), len(words["pairs"]), len(words["miniatures"]), len(data) / 1e6, path))
-    return True
 
 
 def run(store, out_dir, say=print):
