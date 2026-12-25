@@ -44,3 +44,8 @@ Branch perf/bake-197-1225 @ e1c5b873fd33c9f9caa18e64187e5ab432188680 (base 7f443
 
 Judged e1c5b873fd: land after fixes. The faster census loses no kind by reading; the reviewer ran no Godot. The narrower gate scope misses helpers the owners build from and is to be as wide as before
 (the Bake session's decision: the faster smoke brings the seconds, a skipped run can hide a red). Also asked: an unloadable model fails, inherited warm_drawn, the logs of the timings.
+
+## Fixes checked 2026-12-25
+
+476ff28f9e50e10b6d2a008b1c1054d77651e9df: the five points are fixed, the gate scope is at least as wide as before. warm_kinds_smoke passed on the rented machine on this SHA in 43 s (one run; the commit before it 34, 29, 33 s; main 92, 116, 106 s).
+Handed to the coordinator. No full gate.
