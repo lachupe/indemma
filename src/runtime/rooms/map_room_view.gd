@@ -67,6 +67,7 @@ var long_sides: Array = [[], [], [], []]
 var shell_facts: RoomWalls = null
 var segment := Transform3D.IDENTITY
 var land_segment := Transform3D.IDENTITY
+var piece_span := Vector2.ZERO
 var ground: Node3D
 var ground_sides: Array[Node3D] = [null, null, null, null]
 var ground_twins: Dictionary = {}
@@ -577,7 +578,12 @@ static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, m
 			var gate: Dictionary = gate_against(layout, id, side)
 			if not gate.is_empty():
 				result[side]["gate_hold"] = gate_hold(layout, id, side, gate)
-			var openings: Array[Vector3] = openings_of(catalogue, id, side, str(result[side].get("room", "")))
+			var openings: Array[Vector3] = []
+			var neighbours: Array = layout.beside(id, side).duplicate()
+			if not neighbours.has(result[side].get("room", "")):
+				neighbours.append(result[side].get("room", ""))
+			for neighbour: Variant in neighbours:
+				openings.append_array(openings_of(catalogue, id, side, str(neighbour)))
 			if not openings.is_empty():
 				result[side]["openings"] = openings
 	var spans: Array = RoomFaces.face_facts(catalogue, overlay, id, result, open)

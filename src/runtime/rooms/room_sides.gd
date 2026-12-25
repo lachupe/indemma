@@ -69,9 +69,11 @@ static func build_segments(view: MapRoomView, catalogue: MapCatalogue, side: int
 		if is_equal_approx(scale, 1.0) and is_equal_approx(length, 1.0) and absf(middle_along - roundf(middle_along)) < 0.001 \
 				and not view.miniature:
 			view._piece = {"cell": across_cell - Grid.OFFSETS[side], "rooms": piece["rooms"]}
+		view.piece_span = Vector2(-along if side % 2 == 0 else along, length)
 		RoomSides.build_side(view, side, bool(boundary["opening"]), bool(boundary["door"]), piece_shell, piece_surface,
 			piece[ShellFacts.ACROSS] as Dictionary, bool(piece[ShellFacts.NOBODY]))
 		view._piece = {}
+		view.piece_span = Vector2.ZERO
 		(view.long_sides[side] as Array).append([piece_shell, piece_surface, across_cell, boundary, Vector2(from, to)])
 	var summary: Dictionary = closed[ShellFacts.SUMMARY]
 	view.segment = Transform3D.IDENTITY

@@ -6,11 +6,22 @@ extends RefCounted
 static func build_face(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, step: Dictionary) -> void:
 	if view.surfaced:
 		return
+	step = in_piece(step, view.piece_span)
 	var rows: FaceRows = RoomFill.of(view._catalogue).face_rows(view.id, side, view.land_segment, view._piece, step) \
 		if view._catalogue != null else null
 	if rows == null:
 		rows = face_rows(view.face_input(RoomGroundFrame.ground_segment(view)), side, plane, step)
 	attach(view, surface, side, plane, rows)
+
+static func in_piece(step: Dictionary, span: Vector2) -> Dictionary:
+	if span.y <= 0.0 or not step.has("openings"):
+		return step
+	var moved: Array[Vector3] = []
+	for opening: Vector3 in step["openings"]:
+		moved.append(Vector3((opening.x - span.x) / span.y, opening.y / span.y, opening.z))
+	var piece: Dictionary = step.duplicate()
+	piece["openings"] = moved
+	return piece
 
 static func full_wall(baked: Dictionary, gates: bool) -> bool:
 	return RoomBuild.wall_run(baked, -Grid.SIZE * 0.5, Grid.SIZE * 0.5, gates)

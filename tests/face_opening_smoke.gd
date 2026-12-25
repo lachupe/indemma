@@ -18,6 +18,16 @@ func run() -> void:
 	check(within(opened, false) == 0, "no face stands in an opening under its lintel: %d points" % within(opened, false))
 	check(within(opened, true) > 0, "the face stands over the lintel")
 	check(beside(opened) > 0, "the face stands beside the opening")
+	var held: Dictionary = RoomFaces.in_piece({"rise": RISE, "ground": RISE, "face": true, "openings": [Vector3(7.0, 2.0, LINTEL)] as Array[Vector3]}, Vector2(4.0, 4.0))
+	var local: Vector3 = (held["openings"] as Array[Vector3])[0]
+	check(is_equal_approx(local.x, 0.75) and is_equal_approx(local.y, 0.5) and is_equal_approx(local.z, LINTEL), "an opening in a piece of the side is counted from the piece's middle and its length: %s" % local)
+	var piece_rows: FaceRows = RoomFaces.face_rows(FaceInput.new(), side, plane, held)
+	var inside: int = 0
+	for point: Vector3 in piece_rows.arrays[Mesh.ARRAY_VERTEX]:
+		if absf(point.x - local.x) < local.y - 0.1 and point.y < LINTEL - 0.001:
+			inside += 1
+	check(inside == 0, "no face stands in the opening of a piece: %d points" % inside)
+	check(RoomFaces.in_piece({"face": true}, Vector2(4.0, 4.0)) == {"face": true}, "a side without openings is left as it is")
 	end_test(0)
 
 func within(rows: FaceRows, high: bool) -> int:
