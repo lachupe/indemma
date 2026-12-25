@@ -41,3 +41,7 @@ Blockers / unverified: <explicit, or none>
 ## Finding 2026-12-25
 
 Found by the independent review of FIX.1497, not asked for by the user. Headless runs print the engine error once: warm_kinds_census.gd:186, house_parts_smoke.gd:263, and reach_preload_smoke.gd:571 at fresh.free(). It fails nothing. Root cause not found; older than FIX.1497.
+
+## Cause found 2026-12-25 (Bugfixing)
+
+Four probe runs with a Logger counter: the headless dummy renderer prints the line once per surface when a MeshInstance3D that was in the tree is freed, its mesh living on (a shared cached model) and its override materials dying with it. Not printed when the overrides are cleared first, the mesh is unique or the materials live on. That the dummy renderer does not tell the instance is inferred, not read in engine source; the real renderer was not run. Only headless runs meet it; nothing fails. A cure here would mean clearing overrides before every free, so nothing was changed. Parked; reopen if the line ever shows in a player's log. Findings: <storage>/topics/bugfixing-1224b/1704-findings.md
