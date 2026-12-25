@@ -254,7 +254,7 @@ func check_hidden_way(map: MapCatalogue, overlay: MapOverlay) -> void:
 	check(int(plain[1]) > 0, "The wall a hidden way opens holds webs when there is no way in it: %d" % plain[1])
 	check(int(hidden[1]) == 0, "No web meets a hidden way's opening, where the rock is drawn away once the way is known: %d of %d" % [hidden[1], (hidden[0] as Array).size()])
 	check(not (hidden[0] as Array).is_empty(), "The other walls of a room with a hidden way still hold webs: %d" % (hidden[0] as Array).size())
-	check(above[0] == plain[0], "A hidden way of another storey takes no web: %d of %d" % [(above[0] as Array).size(), (plain[0] as Array).size()])
+	check(int(above[1]) == 0, "A hidden way a storey up cuts the same column of rock, so no web meets its rect either: %d of %d" % [above[1], (above[0] as Array).size()])
 	map.remove_meta(&"cave_shells")
 
 func check_cave_shell(map: MapCatalogue, overlay: MapOverlay) -> void:
