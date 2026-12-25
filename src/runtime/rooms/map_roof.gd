@@ -301,6 +301,8 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 		adopt_door(catalogue, door_side)
 		adopt_ways(catalogue, covered, anchor)
 		return
+	if not named_model.is_empty():
+		return
 	for part: Array in Smial.build(specs, door_at, normal, shown, anchor_id, level):
 		var material: Material = part[1]
 		if str(part[2]) in FRONT_PARTS and material is ShaderMaterial:
