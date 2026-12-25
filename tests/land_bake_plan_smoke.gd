@@ -313,9 +313,10 @@ func published_levels_rules() -> void:
 	surface.width = 200
 	surface.height = 180
 	surface.water_levels = PackedFloat32Array([0.0, 5.0])
-	surface.water_chunks = {Vector2i.ZERO: PackedInt32Array([10, 5, 20, 1])}
+	var key := Vector2i(4, 4)
+	surface.water_chunks = {key: PackedInt32Array([266, 261, 20, 1])}
 	terrain.water.surface = surface
-	var water_xz: Rect2 = WorldTerrainScript.cells_xz(Rect2(-40.5, 112.5, 8.0, 8.0), Vector3i.ZERO)
+	var water_xz: Rect2 = WorldTerrainScript.cells_xz(Rect2(-8.5, 80.5, 8.0, 8.0), Vector3i.ZERO)
 	var bake: Node = LandBakeScript.new()
 	var level := LandBakeScript.Level.new()
 	level.units = LandBakeScript.LEVEL_UNITS[-1]
@@ -338,21 +339,21 @@ func published_levels_rules() -> void:
 		made.assign(level.queue.keys())
 		level.queue.clear()
 		return made
-	terrain.water.publish_levels(Vector2i.ZERO)
+	terrain.water.publish_levels(key)
 	check(same_units(queued.call(), held), "the first publication of water levels queues every held unit: until it the land reads its water without them")
-	terrain.water.publish_levels(Vector2i.ZERO)
+	terrain.water.publish_levels(key)
 	check(queued.call().is_empty(), "publishing the same levels queues nothing")
 	var side: int = WorldSurfaceScript.WATER_CHUNK + 1
 	var sheet := PackedFloat32Array()
 	sheet.resize(side * side)
 	sheet.fill(NAN)
 	sheet[10 * side + 5] = 3.0
-	terrain.water._sheets[Vector2i.ZERO] = sheet
-	terrain.water.publish_levels(Vector2i.ZERO)
+	terrain.water._sheets[key] = sheet
+	terrain.water.publish_levels(key)
 	check(same_units(queued.call(), over_water), "a chunk whose sheet then differs from its flat level queues the units it reaches and no others")
-	terrain.water.publish_levels(Vector2i(20, 20))
+	terrain.water.publish_levels(key + Vector2i(20, 20))
 	check(same_units(queued.call(), over_water), "water leaving the published window queues the units it reaches")
-	terrain.water.publish_levels(Vector2i.ZERO)
+	terrain.water.publish_levels(key)
 	check(same_units(queued.call(), over_water), "water entering the published window queues the units it reaches")
 	terrain.water.clear()
 	check(same_units(queued.call(), held), "withdrawing the levels queues every held unit")
