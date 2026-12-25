@@ -177,7 +177,7 @@ model, a declared `stand_in` is drawn, else the neutral townsfolk, else (`fallba
 archetype and the townsfolk name a `silhouette` of the closed list `Silhouettes.SHAPES`
 (`src/runtime/bodies/silhouettes.gd`, made in code at first use, no files; model path `silhouette:<shape>`): a beast's
 fallback and every figure's stand-in while its body loads (PERF.3). World pieces' loading stand-ins are `StandIns.SHAPES`,
-each model file's shape and box in `data/render/model_stand_ins.json` (written by `tools/model_stand_ins.gd`). `LOOK_KEYS` (`body_tint`, `clips`, `rise`, `turn`,
+each model file's shape and box in `data/render/model_stand_ins.json` (written by `tools/model_stand_ins.gd`). The house scenes under `src/runtime/houses` are model files too. A house with a model of its own is never drawn as a smial, whether the model is still loading or cannot be had. `LOOK_KEYS` (`body_tint`, `clips`, `rise`, `turn`,
 `girth`) belong to one model. Bodies that ship no clips borrow the Universal Animation Library's
 (`assets/animations`) through `RetargetedBody`, which knows Meshy's and Tripo's auto-rig bone names.
 

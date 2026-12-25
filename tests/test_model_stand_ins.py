@@ -1,16 +1,21 @@
+# reads: world
 """Every model file the game can read has its loading stand-in row (PERF.3, fact model.stand_in), written from this very file."""
 from __future__ import annotations
 
 import hashlib
 import json
 import os
+import sys
 import unittest
 
 from bake.room_rules import wall_kits
+from tests.old_bake_support import needs_bake
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RECORD = os.path.join(ROOT, "data", "render", "model_stand_ins.json")
 ASSETS = os.path.join(ROOT, "assets")
+HOUSES = os.path.join(ROOT, "src", "runtime", "houses")
+EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")
 SKIPPED = ("creatures", "animations", "texture_variants")
 EXTENSIONS = (".glb", ".gltf", ".fbx", ".obj", ".tscn", ".scn")
 HASH_CHARS = 16
@@ -26,6 +31,7 @@ def model_files():
             for name in files:
                 if name.lower().endswith(EXTENSIONS):
                     found.append(os.path.join(folder, name))
+    found.extend(os.path.join(HOUSES, name) for name in sorted(os.listdir(HOUSES)) if name.endswith((".tscn", ".scn")))
     return found
 
 
@@ -69,11 +75,31 @@ class Coverage(unittest.TestCase):
         with open(RECORD, encoding="utf-8") as handle:
             rows = json.load(handle)["models"]
         for path, row in rows.items():
-            self.assertTrue(path.startswith("res://assets/"), path)
+            self.assertTrue(path.startswith(("res://assets/", "res://src/runtime/houses/")), path)
             self.assertEqual(4, len(row), path)
             self.assertTrue(isinstance(row[0], str) and row[0], path)
             self.assertEqual(3, len(row[1]), path)
             self.assertTrue(len(row[2]) == 3 and all(size >= 0.0 for size in row[2]) and max(row[2]) > 0.0, path)
+
+
+@unittest.skipUnless(os.path.exists(EDGES), "no baked world")
+class NamedHouses(unittest.TestCase):
+    @needs_bake
+    def test_every_house_the_baked_map_names_can_stand_while_it_loads(self):
+        sys.path.append(os.path.join(ROOT, "tools"))
+        import house_drawers
+
+        with open(RECORD, encoding="utf-8") as handle:
+            rows = json.load(handle)["models"]
+        bare = []
+        for cluster in house_drawers.Baked().clusters.values():
+            model = ((cluster.get("roof") or {}).get("house") or {}).get("model", "")
+            if not model:
+                continue
+            there = os.path.exists(os.path.join(ROOT, model[len("res://"):])) if model.endswith(".json") else model in rows
+            if not there:
+                bare.append("%s: %s" % (",".join(cluster["rooms"]), model))
+        self.assertEqual([], sorted(bare), "a house the map names has nothing to stand in for it")
 
 
 if __name__ == "__main__":
