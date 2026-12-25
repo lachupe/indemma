@@ -331,7 +331,8 @@ func draw_place(jobs: String, row: Dictionary) -> bool:
 		draw_names.append(draw_name)
 		var material: ShaderMaterial = rig.materials[at]
 		material.set_shader_parameter("bake_pass", whole(drawing, "pass"))
-		material.set_shader_parameter("rooms_drawn", rooms)
+		var one: Array[ShaderMaterial] = [material]
+		LandBind.rooms_drawn(one, rooms)
 		material.set_shader_parameter("accents_off", num(drawing, "accents_off"))
 		material.set_shader_parameter("accents_probe", num(drawing, "accents_probe"))
 		material.set_shader_parameter("bake_pixel", num(drawing, "pixel"))
