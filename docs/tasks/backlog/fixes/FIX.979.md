@@ -6,6 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+verification: {"visual": "10991 east: a wall unfound, the plank door found, from inside and from 10995"}
+topic_plan: "self"
+fast_check: "hidden_house_side_smoke"
+deep_check: "landing gate; pictures where a room is named"
 ---
 
 # FIX.979 — 10991 A Dirty Cabin: the secret exit east to 10995 A Small Footpath shows an open gap with sky in both states
