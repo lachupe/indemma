@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-25
+
+107061 is up in the trees by its text, but its terrain is TUNNEL and climbed_into_tree (bake/room_rules/room_facts/trees.py, twin tools/found_gd/rooms/room_facts.gd) goes from FOREST to FOREST only. After FIX.1692 107060 stands at 10.07 and 107061 at 7.62, so up leads 2.45 down. A rule 'up from a room up a tree is up the tree' adds 107061, 108066 and 17770, the last wrongly (a stone tower). Needs the GDScript twin, a new found.json and solver floors. aloft_decks reads down exits only and does not see the pair. Details: storage/bake-review-1221/checks/fix-1692-v2-1225.md.
