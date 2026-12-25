@@ -9,7 +9,9 @@ import json
 import os
 import unittest
 
+from bake.edges import kit_face
 from bake.inputs import pandora_survey
+from bake.room_rules import wall_kits
 from bake.shared import keys, mapxml, paths
 
 EDGES = os.path.join(paths.ROOT, "data", "world", "edges.json.gz")
@@ -24,13 +26,17 @@ def stated():
     return rows
 
 
+def kit_file(kit):
+    return os.path.dirname(kit_face.model_file(wall_kits.path_of(kit, "gate"))) + "/"
+
+
 def not_held(edges, asked):
     """The stated doorways ({(room, side): kit}) the edges do not carry: a side with no edge, no doorway, or another kit's."""
     left = dict(asked)
     for edge in edges:
         for end in "ab":
             side = (str(edge.get(end)), edge.get("dir_" + end))
-            if side in left and ("wallkits/%s/" % left[side]) in str((edge.get("doorway") or {}).get("file")):
+            if side in left and kit_file(left[side]) in str((edge.get("doorway") or {}).get("file")):
                 del left[side]
     return sorted("%s:%s %s" % (room, side, kit) for (room, side), kit in left.items())
 
@@ -57,6 +63,8 @@ class DoorwayKits(unittest.TestCase):
             left = not_held(json.load(handle)["edges"], asked)
         if "3777:north numenorean" in left:
             self.skipTest("the world was baked before MAPEDIT.712 (NEEDS BAKE)")
+        if "11541:south tharbad_court" in left:
+            self.skipTest("the world was baked before the Tharbad roof ways took the square street gate (NEEDS BAKE)")
         self.assertEqual(left, [])
 
 

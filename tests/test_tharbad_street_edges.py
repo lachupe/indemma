@@ -18,13 +18,14 @@ class TharbadStreetEdgesAsBaked(unittest.TestCase):
         layout = world.layout.emit.layout
         cls.town = {room for room in world.catalogue.rooms if map_layout.frame_of(layout, room) == FRAME}
         cls.row = wall_kits.street_row([FRAME])
+        cls.keeps = set(cls.row.get("keeps", ()))
         cls.edges = [held.emitted(made) for made in held.paired() if made["a"] in cls.town or made["b"] in cls.town]
 
     def owned_buildings(self):
         for edge in self.edges:
             owner = str((edge.get("owned_by") or {}).get("room", ""))
             face = edge.get("kit_a", {}) if owner == edge.get("a") else edge.get("kit_b", {}) if owner == edge.get("b") else {}
-            if owner in self.town and face.get("roofed") and face.get("built") and not face.get("hewn"):
+            if owner in self.town and owner not in self.keeps and face.get("roofed") and face.get("built") and not face.get("hewn"):
                 yield edge, owner
 
     def test_no_wall_a_building_owns_keeps_the_peoples_own_white_kit(self):
@@ -39,6 +40,13 @@ class TharbadStreetEdgesAsBaked(unittest.TestCase):
         self.assertTrue(owned)
         for edge, _ in owned:
             self.assertIn(edge["side_kit"], house_kits, edge["key"])
+
+    def test_a_room_the_row_keeps_has_no_wall_of_the_towns_kits(self):
+        towns = {kit for kits in self.row["kits"].values() for kit in kits.values()}
+        kept = [edge for edge in self.edges if self.keeps & {edge.get("a"), edge.get("b")}]
+        self.assertTrue(kept)
+        for edge in kept:
+            self.assertNotIn(edge["side_kit"], towns, edge["key"])
 
 
 if __name__ == "__main__":

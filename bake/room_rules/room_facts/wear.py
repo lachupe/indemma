@@ -155,6 +155,10 @@ def street_houses(w, rid):
     return wall_kits.street_houses(w.layout.spaces_round(rid))
 
 
+def street_keeps(w, rid):
+    return frozenset(str(room) for room in wall_kits.street_row(w.layout.spaces_round(rid)).get("keeps", ()))
+
+
 def of(w, rid, patch, family, street=""):
     wears = in_group(w, rid, patch, family)
     if wears["roofed"]:

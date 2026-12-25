@@ -85,6 +85,8 @@ def roofed_side(step, rid, beside):
 
 
 def street_of(step, rid, beside):
+    if room_wear.street_keeps(step, rid) & {rid, *beside}:
+        return ""
     houses = room_wear.street_houses(step, rid)
     standing = [room for room in (rid, *beside) if room in step.catalogue.rooms and p.walled_building(step, room)]
     return "house" if any(room in houses for room in standing) else "wall"

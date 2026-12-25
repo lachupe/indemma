@@ -2491,6 +2491,9 @@
 			"elevation": -1.201,
 			"local": {"at": [102.0, -210.0, 4.0], "evidence": "from ways reading S20 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S20 (flat today): \"following an ascending path to the west.\" (stated: up gentle, mume:1118949 west mume:6883933) [from (102, -210) at +18.4 to (102, -210) at +17.2, units over the main floor; Pandora's line: pandora:mume2015:16172]", "origin": "reading", "space": "space:moria", "was": [102.0, -210.0, 4.0]}
 		},
+		"mume:1220725": {
+			"doorway_kits": {"south": "tharbad_court"}
+		},
 		"mume:12210704": {
 			"elevation": -2.001,
 			"local": {"at": [109.5, -201.5, -8.0], "evidence": "from ways reading R031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope R031 (flat today): \"The torrent flows down from the north here,\" (implied: up gentle, mume:12210704 north mume:4834809) [from (109.5, -201.5) at -36.8 to (109.5, -201.5) at -38.8, units over the main floor; Pandora's line: pandora:mume2015:~none:south; no Pandora room; a cell south of mume:4834809]", "origin": "reading", "space": "space:moria", "was": [109.5, -201.5, -8.0]},
@@ -6503,6 +6506,9 @@
 		},
 		"mume:272826": {
 			"boundaries": {"west": "hedge"}
+		},
+		"mume:2728974": {
+			"doorway_kits": {"south": "tharbad_court"}
 		},
 		"mume:2738595": {
 			"local": {"at": [41, -83.25, 0.0], "evidence": "FIX.56: the Inner Room, the Spicy Swordfish House's (1701) only room beyond, squeezed into the house's cell on its south side; MMapper drew it at 38,-81 (the user, 2026-10-03) (tools/place_by_hand.py, grey-havens)", "origin": "hand", "space": "space:the-grey-havens", "was": [38.0, -81.0, 0.0]},
