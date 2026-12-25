@@ -260,6 +260,7 @@ class Records(unittest.TestCase):
         import tempfile
 
         from bake.inputs import hand_receipts
+        from bake.layout import baked_layout
         from bake.shared import godot_variant, world_io
         from bake.shared.store import Store
         from bake.ways import frame_receipts, way_export, way_pieces, way_receipts
@@ -272,7 +273,8 @@ class Records(unittest.TestCase):
             way_pieces.put(tx, {"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": False}}})
             tx.set_step(way_pieces.BY, "ran")
             tx.put(way_receipts.SEAT_FIELD, way_receipts.PATHS, {}, "test")
-            tx.put(way_receipts.SEAT_FIELD, frame_receipts.LAND, {"hand_stands": {}}, "test")
+            tx.put(way_receipts.SEAT_FIELD, frame_receipts.LAND, {"#": "o", "c": "LandState", "id": 1, "v": {
+                "elevation": {"#": baked_layout.MARK, "of": baked_layout.ROOM, "path": "layout/land/elevation"}, "hand_stands": {}}}, "test")
         hand_receipts.put_book(store, hand_receipts.new_book(), hand_receipts.SIDES)
         world_io.put_files(store, {world_io.SURFACE: b"{}"}, "world")
         out_dir = os.path.join(folder.name, "out")

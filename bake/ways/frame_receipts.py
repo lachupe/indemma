@@ -44,7 +44,7 @@ def stands_of(tx):
     held = tx.get(SEAT_FIELD, LAND)
     if held is None:
         raise LookupError("no %s piece %s in the store: the ways' seat has not laid its layout" % (SEAT_FIELD, LAND))
-    return baked_layout.plain(held)["hand_stands"]
+    return baked_layout.plain(held["v"]["hand_stands"])
 
 
 def carry(tx, book):
