@@ -41,7 +41,7 @@ HELD_ELSEWHERE = {
     "rooms/barrier_rocks.gd": "plain StandardMaterial3D on a mesh with uv and normals (format 23), held by the plain rows",
     "rooms/cave_formations.gd": "declared by CaveFormationDraw.warm_drawn",
     "rooms/cave_mouth.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows",
-    "rooms/chamber.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows",
+    "rooms/chamber.gd": "plain StandardMaterial3D on ShapeLibrary shapes (format 23), held by the plain rows; a ShaderMaterial wall is faded to palette_fade on the formats of Palette.fade_sources(), declared by Palette.warm_drawn()",
     "rooms/field_foliage.gd": "specular 2 with vertex colours, held at formats 15, 23 and 31",
     "rooms/growth_stems.gd": "SurfaceTool mesh; plain format 7 rows hold it (format to be read on a run)",
     "rooms/low_wall_run.gd": "SurfaceTool mesh drawn in WallPieces.material; format to be read on a run",
@@ -60,8 +60,8 @@ HELD_ELSEWHERE = {
     "world/combat_tethers.gd": "a tether on a box (format 23), held",
     "world/frame_land.gd": "the water rows of the census",
     "world/side_dial.gd": "declared by SideDraw.warm_drawn",
-    "world/wall_fade.gd": "MaterialLibrary.see_through twins of held plain materials, held by ShaderWarmup.twins()",
-    "world/window_roofs.gd": "MaterialLibrary.see_through twins of held plain materials, held by ShaderWarmup.twins()",
+    "world/wall_fade.gd": "MaterialLibrary.see_through twins of held plain materials, held by ShaderWarmup.twins(); the palette shaders it fades are Palette.fades(), declared by Palette.warm_drawn()",
+    "world/window_roofs.gd": "MaterialLibrary.see_through twins of held plain materials, held by ShaderWarmup.twins(); a shell of any palette shader is faded to palette_fade on the formats of Palette.fade_sources(), declared by Palette.warm_drawn()",
 }
 NOT_DRAWN = {
     "hud/avatar_portrait.gd": "a 2D canvas shader",

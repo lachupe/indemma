@@ -469,6 +469,14 @@ static func opened(material: ShaderMaterial) -> ShaderMaterial:
 static func is_palette(shader: Shader) -> bool:
 	return shader in [SHADER, SCAN_SHADER, SCAN_CUT_SHADER, CUT_SHADER, FADE_SHADER, CANOPY_SHADER, BOTH_SHADER, CUTOUT_SHADER]
 
+static func fade_sources() -> Array[String]:
+	var shaders: Array[Shader] = [SHADER, SCAN_SHADER, ROCK_SHADER, SCAN_CUT_SHADER, CUT_SHADER, CANOPY_SHADER, BOTH_SHADER,
+		CUTOUT_SHADER, HouseScans.RELIEF_SHADER]
+	var paths: Array[String] = []
+	for shader: Shader in shaders:
+		paths.append(shader.resource_path)
+	return paths
+
 static func warm_drawn() -> Array[Dictionary]:
 	var cut_mat := StandardMaterial3D.new()
 	cut_mat.albedo_texture = ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
@@ -479,4 +487,4 @@ static func warm_drawn() -> Array[Dictionary]:
 	var on: Array[String] = [SHADER.resource_path]
 	return [{"material": scanned, "on": on}, {"material": cut(scanned, 4.5), "on": on},
 		{"material": shade(cut_mat, Color.WHITE), "on": on}, {"material": canopy(plain), "on": on}, {"material": both(plain), "on": on},
-		{"material": cut(plain, 4.5), "on": on}, {"material": faded(plain), "on": [SHADER.resource_path, SCAN_SHADER.resource_path, ROCK_SHADER.resource_path]}]
+		{"material": cut(plain, 4.5), "on": on}, {"material": faded(plain), "on": fade_sources()}]
