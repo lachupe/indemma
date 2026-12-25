@@ -9,11 +9,12 @@ owner: "Tickets Verification"
 request_id: "66fa3451de0657d8f4df44359c18b48f"
 requested_at: "2026-11-13T20:51:40Z"
 landed: "369596246582 2026-12-21"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "mapedit/refix-j-1224"
 worktree: "mume3d-refix-j"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-j", "branch": "mapedit/refix-j-1224", "started": "2026-12-24T16:05:56Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "89ae94ff20", "verdict": "land", "check": ["test_trail_paint.py"], "remaining": "bake; pictures; merge main", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # MAPEDIT.662 — Why is the trail not drawn? We have trail rooms here apparently. Overgrown! The room is bald as fuck
@@ -120,3 +121,15 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Note 2026-12-24
 
 Re-fix, mapedit/refix-j-1224 @ 89ae94ff20 (pushed, not landed). Cause: surface_paint way_of ignored the hand trodden sides, so only trail-named pairs were painted. Now painted; readings.json entries for the trail 101323-4927-115023-4919-4918-4920; growth_hand.json gains 'ground', 115023 has tall grass and bush patches. UNCHECKED: tests (incl. the new one), gate, bake, pictures. A picture must show a continuous trail from 101323 through 115023 to A Trail along the Hills, and 115023 overgrown.
+
+## Independent review 2026-12-25 · 89ae94ff20 · verify-reviewer-1225
+
+- reviewer: verify-reviewer-1225
+- model: sonnet
+- day: 2026-12-25
+- sha: 89ae94ff20
+- verdict: land
+- check: test_trail_paint.py
+- remaining: bake; pictures; merge main
+- source: <storage>/verify-queue/review-mapedit-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
