@@ -334,7 +334,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			slot["position"] = holder.position
 		elif place_kind != "span" and not bool(slot.get("portal", false)):
 			size = under_eaves(room, holder, size)
-		holder.scale = Vector3.ONE * size
+		holder.scale = Vector3.ONE * (1.0 if bool(spec.get("holds", false)) else size)
 		if not ceiling_roots and ((spec.get("arranged") is bool and bool(spec["arranged"])) or bool(spec.get("to_ceiling", false))):
 			reach_ceiling(holder, room, catalogue, overlay)
 		if tree:

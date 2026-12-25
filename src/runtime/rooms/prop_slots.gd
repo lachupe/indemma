@@ -379,7 +379,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 			continue
 		if usable(room, candidate, spec, taken):
 			return candidate.duplicate() if place in ["corner", "approach"] else candidate
-	if place == "corner" and bool(spec.get("between_trees", false)):
+	if place == "corner" and bool(spec.get("between_trees", false)) and not taken.is_empty():
 		var trunks: Array[Vector3] = []
 		for circle: Vector3 in taken:
 			trunks.append(Vector3(circle.x, circle.y, circle.z * TerrainPlacing.TRUNK_SHARE if circle.z > CROWN else circle.z))
