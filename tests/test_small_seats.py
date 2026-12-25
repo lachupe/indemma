@@ -74,6 +74,25 @@ class CliffSide(unittest.TestCase):
         self.assertGreater(small_seats.sample(land, small_seats.footprint(plate, "n", box, win, "waymark", True, extra)[1]).min(), -small_seats.FILL)
 
 
+class LastStep(unittest.TestCase):
+    SHAPE = (9 * small_seats.FINE, 9 * small_seats.FINE)
+
+    def row(self, core_from):
+        rows = small_seats.north_cells(BOX, np.arange(self.SHAPE[0]))
+        land = np.tile(np.where(rows > 4.5, 36.78, 82.31)[:, None], (1, self.SHAPE[1]))
+        edges = [{"a": "1", "dir_a": "north", "b": "2", "portal": {"face": "a", "piece": "waymark", "inside": False}}]
+        core = [("1", (31, 41, core_from, core_from + 3))]
+        return small_seats.lay(edges, {"1": {**PLATE, "f": 82.84}}, land, BOX, np.zeros(self.SHAPE, bool), core, [],
+                               np.zeros(self.SHAPE, bool))["1:north"]
+
+    def test_a_piece_over_a_cliff_s_foot_steps_on_until_it_stands_level(self):
+        row = self.row(core_from=34)
+        self.assertEqual((row["back"], row["rise"]), (3.0, round(82.31 - 82.84, 2)))
+
+    def test_no_further_step_is_taken_into_the_room_s_core(self):
+        self.assertEqual(self.row(core_from=32)["back"], max(small_seats.STEPS_IN))
+
+
 class Rows(unittest.TestCase):
     def test_every_small_way_has_a_row_to_find(self):
         edges = [{"a": "1", "dir_a": "north", "b": "2", "portal": {"face": "a", "piece": "waymark", "inside": True}},
