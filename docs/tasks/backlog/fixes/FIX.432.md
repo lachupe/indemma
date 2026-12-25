@@ -6,11 +6,12 @@ priority: "P1"
 area: "rooms/exits"
 renamed_from: []
 owner: "fixer-432"
-implementers: ["fixer-432"]
 stage: "in-progress"
 branch: "fix/432-exit-5532-1225"
 worktree: "mume3d-bf-432"
 assignment: {"session": "fixer-432", "name": "fixer-432", "machine": "archalpha", "worktree": "mume3d-bf-432", "branch": "fix/432-exit-5532-1225", "started": "2026-12-25T22:08:41Z"}
+implementers: ["fixer-432"]
+review: {"reviewer": "reviewer-432-25ff32f0", "model": "Gemini", "day": "2026-12-25", "sha": "0cba3afbb6", "verdict": "land", "check": ["test_cave_shell.py", "door_leaf_fit_smoke"], "source": "storage/topics/bugfixing-1225-b1/review-FIX.432.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.432 — The exit out of 5532 is unrecognisable: only some rock on the ground
@@ -108,3 +109,14 @@ In work since 2026-12-25 04:40: branch fix/432-cave-way-out-1225, a worker of th
 ## Note 2026-12-25
 
 2026-12-25 (Bugfixing), main 2b2f4c53c2: from inside 5532 the east side shows a door-shaped opening in the rock, filled with the loose rocks, labelled 'Plains beside the Road' (storage/rented/results/fix-432-cave-way-out-1225-1225-043852-3993115/pics/r5532-unfound-eyes-e.png). From inside the exit is a plain door (secret only from 5533), so it always shows. No code change. Left: the stones read as a smooth slab rather than a heap; the user judges the look.
+
+## Independent review 2026-12-25 · 0cba3afbb6 · reviewer-432-25ff32f0
+
+- reviewer: reviewer-432-25ff32f0
+- model: Gemini
+- day: 2026-12-25
+- sha: 0cba3afbb6
+- verdict: land
+- check: test_cave_shell.py, door_leaf_fit_smoke
+- source: storage/topics/bugfixing-1225-b1/review-FIX.432.md
+- recorded_by: unregistered
