@@ -24,7 +24,6 @@ extends RefCounted
 # in the game: the world stays drawn.
 
 const PROXY_MENU: String = "Proxy"
-const PROXY_WORDS: Dictionary[String, String] = {"websocket": "MMapper", "embedded": "Integrated MMapper core"}
 
 ## The explorer's ports (Contexts, ARCH.17): the HUD, the link and its life, the body's view, the profiles.
 var ports: Contexts
@@ -72,6 +71,7 @@ func setup() -> void:
 	screen.cancel_pressed.connect(cancel)
 	screen.exit_pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"game.quit"))
 	screen.link_chosen.connect(choose_link)
+	screen.address_committed.connect(set_address)
 	# The login window and the character select wait behind it while the choices stand.
 	screen.visibility_changed.connect(session_controller.update_account_hold)
 	# One statement of the link on the screen (FIX.471): the top line is hidden while a start window stands.
@@ -124,7 +124,7 @@ func register_proxy(registry: MenuRegistry) -> void:
 	var order: int = 0
 	for kind: String in StartScreen.LINK_KINDS:
 		var chosen: String = kind
-		registry.add_radio(StringName("game.proxy." + chosen), target + "/" + PROXY_MENU, PROXY_WORDS[chosen],
+		registry.add_radio(StringName("game.proxy." + chosen), target + "/" + PROXY_MENU, LinkChoice.KIND_WORDS[chosen],
 			func() -> void: choose_link(chosen),
 			func() -> bool: return LinkChoice.kind_of(ports.session.link_now().current_transport()) == chosen, order) \
 			.when(func() -> bool: return proxy_open(chosen), "Only before playing online, and where the built-in core is there.")
@@ -186,8 +186,27 @@ func show_link() -> void:
 	var transport: LinkTransport = ports.session.link_now().current_transport()
 	if _core_missing == null:
 		_core_missing = LinkChoice.core_unavailable()
-	screen.show_link(LinkChoice.kind_of(transport), str(_core_missing))
+	var address: Dictionary = {}
+	if ports.session.mmapper_fixed():
+		address = LinkChoice.parse_mmapper_url(ports.session.mmapper_url())
+	else:
+		var saved: Dictionary = ports.session.connection_settings()
+		address = {"host": str(saved.get("mmapper_host", LinkChoice.DEFAULT_MMAPPER_HOST)),
+			"port": TypedRead.int_of(saved, "mmapper_port", LinkChoice.DEFAULT_MMAPPER_PORT)}
+	address["fixed"] = ports.session.mmapper_fixed()
+	screen.show_link(LinkChoice.kind_of(transport), str(_core_missing), OS.has_feature("web"), address)
 	ports.ui.hud.link.use(transport)
+
+func set_address(host: String, port: int) -> void:
+	if phase != "choose" or ports.session.mmapper_fixed():
+		return
+	var saved: Dictionary = ports.session.connection_settings()
+	var clean_host: String = host.strip_edges()
+	if clean_host.is_empty():
+		clean_host = LinkChoice.DEFAULT_MMAPPER_HOST
+	if clean_host == str(saved.get("mmapper_host", "")) and port == TypedRead.int_of(saved, "mmapper_port", 0):
+		return
+	ports.session.update_connection_settings({"mmapper_host": clean_host, "mmapper_port": port})
 
 ## The picker changed: the link takes that transport (kept as the setting `link`) and the window looks again.
 func choose_link(kind: String) -> void:
@@ -227,7 +246,7 @@ func on_probed(ready: bool) -> void:
 	if ready:
 		connect_now()
 	else:
-		screen.say_notice("MMapper did not answer: start it, then Play online again.")
+		screen.say_notice("Play online did not connect. Press it again once MMapper answers.")
 
 ## Log in: connects to MMapper where it is there (looking first where that is not known yet).
 func log_in() -> void:

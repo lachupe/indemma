@@ -56,7 +56,7 @@ The kept files stand in the same list, to go back to. Where the `.bak` cannot be
   comments, blank lines and the order of everything else stay. A new rule goes to a last section, `# Added in the editor`.
 - Settings > Client Settings names each rule's file under **From**. Choose one file to see it in its own order under
   its section headings, or sort all files by name or by file. **Show overridden** adds the rules another file replaces,
-  struck through. A new rule can be put in any section of the file, and **Open file** opens the file as text.
+  struck through. A new rule can be put in any section of the file, and **Copy file path** shows the file's path and copies it, for your own text editor.
 - A file changed in a text editor meanwhile keeps those changes when the game saves. Where both changed the same rule,
   the game's stands and the file as it was is kept as `.bak`, with a notice.
 - A shipped rule is never changed: Save puts your own over it, in the character's file unless you choose Core.
@@ -323,9 +323,12 @@ as an action is: some packages come that fast in a fight.
   first whose options are the variable's list, separated by commas (`tellers`, or your own `#var friends=Kili, Fili`):
   Up and Down step through them, and its word leads `$0`. The shipped tell keys: `T=#prompt -pick=tellers tell: tell $0`
   and `R=#prompt -pick=tellers -value=$tell tell: tell $0`.
-- The shipped keys follow one rule: a plain letter acts (tell, reply, group tell), Alt with a letter is its alternative,
-  Ctrl with a letter sets a variable or a mode (Ctrl+T the target, Ctrl+D the door, Ctrl+W the wimpy, Ctrl+M the mood,
-  Ctrl+L the view).
+- The shipped keys: the left of the keyboard is for what is urgent (walking, F flee, Shift+F escape, F1 `kill $target`),
+  the right for calm moments (L look, C score, Z exits, O communications, Y the target, X the door, Shift+X the door back
+  to `exit`, H and J swap the mood and the spellcasting, Ctrl+H and Ctrl+J step their whole lists). A plain letter acts,
+  Alt with a letter is its alternative, Ctrl with a letter takes the fuller form.
+- `#bind Physical QuoteLeft=...` binds the key by its place: the one that stands where QuoteLeft stands on a US keyboard
+  (left of 1), whatever your layout prints on it. As shipped it holds `stat`, as keypad Enter does.
 - `#slot N` presses cell N of the action bar; `#slot N SKILL` or `#slot N NAME=COMMAND` puts a skill, a spell or a
   command line there; `#unslot N` empties it. The slots ship with no key: bind the ones
   you want (`#bind 1=#slot 1`), and the key stays with the cell whatever you put in it. A cell whose command has a key
@@ -352,7 +355,7 @@ as an action is: some packages come that fast in a fight.
 ```client
 #button Flee=flee
 #button -icon none Look=look
-#list view=world, log, transcript
+#list view=log, transcript
 #bind Ctrl+L=#cycle view
 #bind 6=#slot 6
 #quick -mob guard Pass=say citizen
@@ -377,7 +380,7 @@ as an action is: some packages come that fast in a fight.
 
 The client has these natively, so a converted setup leaves them out:
 
-- Walking keys (keypad by compass, W A S D by the camera), run/sneak toggles, flee, look and score keys, F1 to hit
+- Walking keys (keypad by compass, W A S D by the camera), run/sneak toggles, flee, look and score keys, F1 to kill
   the target, F5 to F8 for the current door, the map and its automatic doors (`oe n`, `ce n` and the
   Ctrl+keypad door keys; `$map.door.*` names the doors by the Discovery setting).
 - Targeting: Tab, a click on a figure and `#target` set `$target`; the figures, group, health and mood bars, the

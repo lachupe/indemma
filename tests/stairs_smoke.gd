@@ -246,6 +246,41 @@ func spiral_turn_checks() -> void:
 		check(faces_agree_with_normals(node), "A spiral turning %s has its faces wound with its normals" % ["left" if mirror else "right"])
 		node.free()
 
+func flight_mirror_checks() -> void:
+	var pieces: Array[String] = []
+	for pair: Array in [["stairs", "stone"], ["stairs", "wood"], ["slope", "rock"]]:
+		pieces.append_array(NatureKit.way_pieces(str(pair[0]), str(pair[1])))
+	check(pieces.size() >= 8, "Flights and slopes have models: %s" % str(pieces))
+	var h: float = Grid.LEVEL_HEIGHT
+	for piece: String in pieces:
+		var way: Dictionary = NatureKit.entry_of(piece).get("way", {})
+		var size: Vector2 = WayShape.size(str(way.get("kind", "")))
+		var source: Mesh = NatureMeshes.mesh(piece)
+		for up: bool in [true, false]:
+			var node: MeshInstance3D = RoomWaysBuilder.way_model(piece, up, h, size)
+			var label: String = "%s %s" % [piece, "up" if up else "down"]
+			check(node.transform.basis.determinant() > 0.0, "%s is not drawn through a mirroring transform" % label)
+			check(faces_agree_with_normals(node), "%s has its faces wound with its normals" % label)
+			var placed: Transform3D = Transform3D(laid_out(way, piece, up, h, size), node.position)
+			var apart: float = 0.0
+			check(node.mesh.get_surface_count() == source.get_surface_count(), "%s keeps the model's surfaces" % label)
+			for surface: int in range(mini(node.mesh.get_surface_count(), source.get_surface_count())):
+				var drawn: PackedVector3Array = node.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+				var whole: PackedVector3Array = source.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+				check(drawn.size() == whole.size(), "%s keeps the model's vertices" % label)
+				for i: int in range(mini(drawn.size(), whole.size())):
+					apart = maxf(apart, (node.transform * drawn[i]).distance_to(placed * whole[i]))
+			check(apart < 0.0001, "%s stands where the mirroring scale put it: %.5f apart" % [label, apart])
+			node.free()
+
+func laid_out(way: Dictionary, piece: String, up: bool, h: float, size: Vector2) -> Basis:
+	var along_x: bool = str(way.get("run_axis", "z")) == "x"
+	var toward: float = float(way.get("rise_toward", 1.0))
+	var turn: float = (-90.0 if toward > 0.0 else 90.0) if along_x else (0.0 if toward > 0.0 else 180.0)
+	var stretch := Vector3((size.x - 0.2) / float(way.get("across", 1.0)), h / NatureKit.height_of(piece),
+		size.y / float(way.get("run", 1.0)) * (1.0 if up else -1.0))
+	return Basis.from_scale(stretch) * Basis(Vector3.UP, deg_to_rad(turn))
+
 func faces_agree_with_normals(node: MeshInstance3D) -> bool:
 	var lit: int = 0
 	var total: int = 0
@@ -322,6 +357,7 @@ func stepped_checks() -> void:
 				check(mesher.edges > 0, "The opening of a %s down of %s has an edge round it" % [kind, material])
 	stair_model_checks()
 	spiral_turn_checks()
+	flight_mirror_checks()
 	var catalogue := MapCatalogue.new()
 	var plain: Array[String] = ["Plain rock and a floor."]
 	var carved: Array[String] = ["Steps are carved into the rock here, leading up."]

@@ -570,7 +570,7 @@ func survey_clearance(world: MapCatalogue, visuals: MapOverlay, world_index: Map
 			for found: Node in view.wall_shells[int(entry[1])].find_children("*", "MeshInstance3D", true, false):
 				built.append(found as MeshInstance3D)
 		for piece: MeshInstance3D in built:
-			if piece.mesh == null:
+			if piece.mesh == null or piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
 				continue
 			var box: AABB = piece.global_transform * piece.mesh.get_aabb()
 			for lid: AABB in lids:

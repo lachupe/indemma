@@ -5,6 +5,8 @@
 #bind F2=shoot $target
 #bind F3=backstab $target
 #bind F4=shoot
+# Alt+F11 picks the current door.
+#bind Alt+F11=pick $door
 
 # --- Action bar
 # The class buttons start on the action bar; drag them to another slot or change them here.

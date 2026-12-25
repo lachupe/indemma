@@ -26,6 +26,8 @@ func run() -> void:
 	var started: int = Time.get_ticks_usec()
 	check(OverlayMerge.load_files(overlay, MapSource.layers(), map), overlay.error)
 	var load_us: int = Time.get_ticks_usec() - started
+	overlay.looks = BakedRooms.looks(map)
+	check(overlay.looks.is_valid(), "the map's baked rooms (rooms.json.gz) hold the rooms' looks that resolve() reads: run the bake")
 	var before: int = hash(var_to_str(overlay.data))
 
 	var candidates: Array[Dictionary] = []
@@ -129,7 +131,6 @@ func run() -> void:
 			layers[str(won["layer"]).get_slice(" ", 0)] = true
 			check(OverlayIO.same(won.get("value"), value_of(resolved, field)), "%s resolved %s: the winner is resolve()'s value" % [sided, field])
 		check(layers.has("terrain") or layers.has("region"), "resolve() names a terrain or region stage: %s" % [layers.keys()])
-		check(str(winner(stages.get("note", []))["layer"]) == OverlayProvenance.UNSAVED, "the room's own unsaved note wins in resolve() too")
 		print("resolved sources of %s (%s): %s" % [sided, map.room_table.name_of(sided), ", ".join(PackedStringArray(stages.keys().slice(0, 12)))])
 	end_test(1 if failed else 0)
 

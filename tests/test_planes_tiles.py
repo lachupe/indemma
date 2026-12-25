@@ -27,6 +27,7 @@ from bake.layout_rooms import stair_pieces
 from bake.people import people_pieces
 from bake.planes import planes_faces as pf
 from bake.shared import code_ran, map_seed, paths
+from bake.shared.land_samples import load_fine
 from bake.shared.world_io import WorldFolder
 from bake.surface import surface_bake, surface_io
 from bake.planes import massifs, planes_faces_stage, planes_keep, planes_region, side_kinds
@@ -88,11 +89,11 @@ class Watched(dict):
 
 
 class TileReport(unittest.TestCase):
-    def run_stage(self, root, tick, jobs, keep=None):
+    def run_stage(self, root, tick, jobs, keep=None, fixed=None, rooms=None):
         root.mkdir()
         map_path = root / "map"
-        rooms = [{"id": "1", "x": 1, "y": 1, "terrain": "FIELD", "f": 12.0, "name": "Field"},
-                 {"id": "2", "x": 2, "y": 1, "terrain": "WATER", "f": 9.0, "name": "Pond"}]
+        rooms = rooms or [{"id": "1", "x": 1, "y": 1, "terrain": "FIELD", "f": 12.0, "name": "Field"},
+                          {"id": "2", "x": 2, "y": 1, "terrain": "WATER", "f": 9.0, "name": "Pond"}]
         seed_rooms = [map_seed.Room(map_seed.room_key(r["id"], ""), [
             ("id", r["id"]), ("name", r["name"]), ("terrain", r["terrain"]), ("coord", f'{r["x"]} {r["y"]} 0')
         ]) for r in rooms]
@@ -120,7 +121,7 @@ class TileReport(unittest.TestCase):
                 "height_fine": {"file": "height_fine.bin", "width": cols, "height": rows, "codec": "zstd"}}
         folder.put_fine(fine, meta)
         folder.dump("world.json", meta)
-        folder.dump("heights.json", {"rooms": {r["id"]: {"floor": r["f"], "sides": "FFFF"} for r in rooms}, "fixed": {}})
+        folder.dump("heights.json", {"rooms": {r["id"]: {"floor": r["f"], "sides": "FFFF"} for r in rooms}, "fixed": fixed or {}})
         folder.dump("landform_groups.json", {})
         (root / "room_land.json.gz").write_bytes(gzip.compress(b'{"rooms": {}}'))
         (root / "edges.json.gz").write_bytes(gzip.compress(b'{"edges": [], "world": {}}'))
@@ -189,6 +190,28 @@ class TileReport(unittest.TestCase):
             for land in (fine, runs):
                 with self.assertRaises(ValueError):
                     land[0] = 0
+
+    def test_the_land_under_a_deck_up_a_tree_stays_what_the_deck_was_raised_over(self):
+        def walled(pc, *given):
+            pc.side_facts["1"] = {"n": {"height": 10.0, "way": "up", "angle": 84.0, "source": "words", "quote": "a cliff"}}
+            return solve(pc, *given)
+
+        def opened(world, *given, **named):
+            before[name] = np.array(load_fine(world))[cell]
+            return stage(world, *given, **named)
+        solve, stage, before, after = planes_region.run, planes_faces_stage.run_in, {}, {}
+        cell = (slice((8 - 2) * 8, (8 - 2) * 8 + 8), slice(7 * 8, 7 * 8 + 8))
+        rooms = [{"id": "1", "x": 1, "y": 1, "terrain": "FIELD", "f": 12.0, "name": "Field"},
+                 {"id": "2", "x": 2, "y": 1, "terrain": "FIELD", "f": 15.0, "name": "Knoll"},
+                 {"id": "3", "x": 3, "y": 0, "terrain": "WATER", "f": 5.0, "name": "Pond"}]
+        for name, fixed in (("free", None), ("deck", {"9": {"floor": 30.0, "kind": "aloft", "rect": [0.5, 1.5, 1.0, 1.0]}})):
+            with (tempfile.TemporaryDirectory() as root, mock.patch.object(planes_region, "run", walled),
+                  mock.patch.object(planes_faces_stage, "run_in", opened)):
+                report = json.loads(self.run_stage(Path(root) / "one", 1.0, 1, fixed=fixed, rooms=rooms)[0])
+                after[name] = np.array(load_fine(str(Path(root) / "one")))[cell]
+            self.assertEqual(report["failed"], [], report["tiles"])
+        self.assertGreater(after["free"].max(), before["free"].max() + 5.0, "the wall stands in a free cell")
+        np.testing.assert_array_equal(after["deck"], before["deck"])
 
     def outcomes(self, root, jobs):
         kept = root / "outcomes"
