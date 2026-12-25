@@ -388,8 +388,7 @@ func run() -> void:
 		var blocks: Array = []
 		var rough_elven: Array = []
 		var elven_pictures: int = 0
-		var said := MapOverlay.new()
-		check(OverlayMerge.load_files(said, MapSource.layers(), world, false), said.error)
+		lay_roof_record(world, visuals)
 		var plaster_ids: Array[String] = []
 		var dressed_ids: Array[String] = []
 		for id: String in world.room_table.ids():
@@ -424,11 +423,11 @@ func run() -> void:
 			if kind in [RoomCeiling.VAULT, RoomCeiling.HEWN] and BakedRooms.word(world, id, "people") in ["elven", "silvan"]:
 				var elven_view := MapRoomView.new()
 				elven_view.id = id
-				var layer: String = RoomCeiling.stone_picture(elven_view, world, said, kind, "", false)
+				var layer: String = RoomCeiling.stone_picture(elven_view, world, visuals, kind, "", false)
 				elven_view.free()
 				if not layer.is_empty():
 					elven_pictures += 1
-					var cut: bool = stone_named(said.resolve(world, id))
+					var cut: bool = stone_named(visuals.resolve(world, id))
 					(dressed_ids if cut else plaster_ids).append(id)
 					if layer != ("pale_ashlar" if cut else "white_plaster"):
 						rough_elven.append(id)
@@ -445,8 +444,8 @@ func run() -> void:
 		var named_drawn: Dictionary = {}
 		for id: String in dressed_ids + ["13343", "13355", "13387", "17870", "110118", "113476", "119841"] as Array[String]:
 			var drawn_view := MapRoomView.new()
-			drawn_view.begin_build(world, said, id)
-			named_drawn[id] = str(RoomCeiling.plan_for(drawn_view, world, said).get("picture", ""))
+			drawn_view.begin_build(world, visuals, id)
+			named_drawn[id] = str(RoomCeiling.plan_for(drawn_view, world, visuals).get("picture", ""))
 			drawn_view.free()
 		print("Stone named overhead, what is drawn: %s" % named_drawn)
 		for id: String in ["13343", "13355", "17870", "110118", "113476", "119841"]:
@@ -464,8 +463,8 @@ func run() -> void:
 		var off: Array = []
 		for id: String in sampled:
 			var plaster_view := MapRoomView.new()
-			plaster_view.begin_build(world, said, id)
-			var plaster_plan: Dictionary = RoomCeiling.plan_for(plaster_view, world, said)
+			plaster_view.begin_build(world, visuals, id)
+			var plaster_plan: Dictionary = RoomCeiling.plan_for(plaster_view, world, visuals)
 			var wall: Color = plaster_view.wall_rock(str(plaster_plan.get("family", "")))
 			var plaster_made: ShaderMaterial = RoomCeiling.material_for(plaster_view, plaster_plan) as ShaderMaterial
 			var coat: float = float(plaster_made.get_shader_parameter("coat"))
@@ -1109,3 +1108,17 @@ func survey_ceilings(window: MapWindow) -> Dictionary:
 func stone_named(patch: Dictionary) -> bool:
 	var materials: Dictionary = TypedRead.dict(patch, "materials")
 	return str(materials.get("roof", "")) == "stone" and str(TypedRead.dict(materials, "how").get("roof", "")) == "named"
+
+func lay_roof_record(world: MapCatalogue, visuals: MapOverlay) -> void:
+	var record := MapOverlay.new()
+	check(OverlayMerge.load_files(record, [OverlaySchema.READINGS_MATERIALS_LAYER], world), record.error)
+	var baked: Callable = visuals.looks
+	visuals.looks = func(id: String) -> Variant:
+		var look: Variant = baked.call(id)
+		var entry: Dictionary = TypedRead.dict(record.data["rooms"], id)
+		if not (look is Dictionary) or not stone_named(entry):
+			return look
+		var laid: Dictionary = (look as Dictionary).duplicate(true)
+		laid["materials"] = TypedRead.dict(entry, "materials")
+		return laid
+	visuals.forget_resolved()
