@@ -5,15 +5,11 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
+owner: "unassigned"
 verification: {"scenario": "Row 37391:south and 37392:north has both faces' window middle on the drawn gate"}
 topic_plan: "self"
 fast_check: "unit test of a way window across a gap"
 deep_check: "bake of the side records, then the count over all rows"
-stage: "in-progress"
-branch: "fix/1719-1225"
-worktree: "mume3d-fix-1719"
-assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-fix-1719", "branch": "fix/1719-1225", "started": "2026-12-25T10:01:48Z"}
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 review: {"reviewer": "review-five-1225 sonnet reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "b747c6bacd", "verdict": "land", "check": ["test_edges_sides.py"], "remaining": "bake; list the rows left with reasons; about 12 near ones closable", "source": "storage/verify-queue/review-five-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
