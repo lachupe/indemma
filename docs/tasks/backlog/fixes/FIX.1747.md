@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Full-map stand-place census against side pieces has 0 hits or obstacle list includes side rocks"}
+topic_plan: "self"
+fast_check: "room obstacle smoke"
+deep_check: "full map stand-place census"
 ---
 
 # FIX.1747 — People in a room may stand in the rocks at its sides: the list of obstacles holds no side pieces
