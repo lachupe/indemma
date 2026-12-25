@@ -33,6 +33,11 @@ func crowned_rooms() -> Dictionary[String, PackedStringArray]:
 func run() -> void:
 	check(RoomCeiling.kind_of(SkyRule.UNDERGROUND, "natural", "", "") == RoomCeiling.ROCK, "A cave has rock over it")
 	check(RoomCeiling.kind_of(SkyRule.UNDERGROUND, "worked", "worked", "") == RoomCeiling.HEWN, "A hall cut into the rock has a hewn vault")
+	check(is_equal_approx(RoomCeiling.skirt_start(2.08, 4.15, 0.0, true, -1.0), 2.05), "A worked room's wall lower than its ceiling is met by the skirt over its whole height")
+	check(is_equal_approx(RoomCeiling.skirt_start(0.9, 4.15, 0.0, false, -1.0), 2.85), "A low rail on an open side keeps the capped skirt and is not closed to the ceiling")
+	check(is_equal_approx(RoomCeiling.skirt_start(2.08, 4.15, 0.0, false, -1.0), 2.85), "A natural room's skirt is capped")
+	check(is_equal_approx(RoomCeiling.skirt_start(2.08, 4.15, 0.0, true, 3.0), 2.95), "A lower room beyond sets the skirt")
+	check(is_equal_approx(RoomCeiling.skirt_start(0.0, 4.15, 0.0, true, -1.0), -1.0), "A side with no wall has no skirt")
 	var posted := MapRoomView.new()
 	posted.bake_sides = [{"top": 4.4, "own_top": 4.15}, {"top": 4.4}, {"top": 4.4, "own_top": 4.15, "storey_top": 9.2}] as Array[Dictionary]
 	check_eq(RoomBuild.wall_top(posted, 0), 4.4, "A wall's top for a roof counts the posts at its ends")

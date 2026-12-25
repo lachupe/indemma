@@ -26,7 +26,7 @@ SHARE = 0.002
 BESIDE_GAP = 0.02
 BESIDE_OVERLAP = 0.25
 EPSILON = 0.001
-ABOVE_STOREYS = 2
+ABOVE_REACH = 2.5
 SIDES = ((-1, 0), (0, 1), (1, 0), (0, -1))
 
 
@@ -144,35 +144,48 @@ def stands_across(own: list, other: list, side: int) -> bool:
     return high - low >= min(BESIDE_OVERLAP, min(own[along[1]], other[along[1]]) * 0.5) - 0.0001
 
 
-def reach_strip(own: list, side: int, depth: float) -> list[float]:
+SIDE_ENDS = ((3, 1), (0, 2), (3, 1), (0, 2))
+
+
+def reach_strip(own: list, side: int, depth: float, low: float, high: float) -> tuple[float, float, float, float]:
     west, south, east, north = own[0], own[1], own[0] + own[2], own[1] + own[3]
-    strips = [
-        (west - depth, south - depth, west, north + depth),
-        (west - depth, north, east + depth, north + depth),
-        (east, south - depth, east + depth, north + depth),
-        (west - depth, south - depth, east + depth, south),
-    ]
-    return strips[side]
+    return (
+        (west - depth, south - low, west, north + high),
+        (west - low, north, east + high, north + depth),
+        (east, south - low, east + depth, north + high),
+        (west - low, south - depth, east + high, south),
+    )[side]
 
 
-def open_sides(drawn: Drawn, room: str, members: set[str], joined: set[int], aloft: bool, shape: dict[str, float]) -> list[bool]:
+def stands_over(own: list, row: list, strip: tuple[float, float, float, float]) -> bool:
+    rise = row[4] - own[4]
+    if not LEVEL_HEIGHT / 2 * own[5] <= rise < LEVEL_HEIGHT * ABOVE_REACH * own[5]:
+        return False
+    return min(strip[2], row[0] + row[2]) - max(strip[0], row[0]) > EPSILON and min(strip[3], row[1] + row[3]) - max(strip[1], row[1]) > EPSILON
+
+
+def open_sides(
+    drawn: Drawn, room: str, members: set[str], joined: set[int], aloft: bool, shape: dict[str, float], baked: list | None = None
+) -> list[bool]:
     own = drawn.row(room)
     depth = shape["EAVE"] * own[5] / CELL_UNITS
+    others = {name: row for name, row in drawn.around(room).items() if name not in members}
     out = []
     for side in range(4):
-        free = side not in joined
-        for other, row in drawn.around(room).items():
-            if not free:
-                break
-            if other in members:
-                continue
-            rise = row[4] - own[4]
-            if stands_across(own, row, side) and abs(rise) < LEVEL_HEIGHT / 2 and drawn.world.rooms.get(other, {}).get("stops_eave"):
+        free = side not in joined and (baked is None or bool(baked[side]))
+        for other, row in others.items():
+            if baked is None and free and stands_across(own, row, side) and abs(row[4] - own[4]) < LEVEL_HEIGHT / 2 and drawn.world.rooms.get(other, {}).get("stops_eave"):
                 free = False
-            elif aloft and LEVEL_HEIGHT / 2 * own[5] <= rise < LEVEL_HEIGHT * (ABOVE_STOREYS + 0.5) * own[5]:
-                strip = reach_strip(own, side, depth)
-                free = not (min(strip[2], row[0] + row[2]) - max(strip[0], row[0]) > EPSILON and min(strip[3], row[1] + row[3]) - max(strip[1], row[1]) > EPSILON)
         out.append(free)
+    if aloft:
+        for corners in (False, True):
+            for side in range(4):
+                if not out[side]:
+                    continue
+                before, after = SIDE_ENDS[side]
+                strip = reach_strip(own, side, depth, depth if corners and out[before] else 0.0, depth if corners and out[after] else 0.0)
+                if any(stands_over(own, row, strip) for row in others.values()):
+                    out[side] = False
     return out
 
 
@@ -255,6 +268,7 @@ def census(drawn: Drawn, planned: bool = True, aloft: bool = True) -> list[dict]
     for room, design in drawn.plots.items():
         plans[room] = house_drawers.Baked.read(str(ROOT / plots.FOLDER / f"{design}.json"))
     out = []
+    in_plans = {member for plan in plans.values() for member in plan.get("rooms", ())}
     inside = {key: {**cluster, "capped": [cap or str(room) in drawn.homes for room, cap in zip(cluster["rooms"], cluster["capped"], strict=True)]} for key, cluster in world.clusters.items()}
     homes = {f"home {room}": {"rooms": [room], "capped": [False], "roof": roof} for room, roof in drawn.homes.items()}
     for key, cluster in (inside | homes).items():
@@ -264,6 +278,7 @@ def census(drawn: Drawn, planned: bool = True, aloft: bool = True) -> list[dict]
         members = {str(room) for room in cluster["rooms"]}
         capped = {str(room): bool(cap) for room, cap in zip(cluster["rooms"], cluster["capped"], strict=True)}
         at = {str(room): tuple(cell) for room, cell in zip(cluster["rooms"], cluster.get("cells", ()), strict=False)}
+        held = {str(room): reach for room, reach in zip(cluster["rooms"], cluster.get("eaves", ()), strict=False)}
         taken = {cell for cell in at.values()}
         people = str(roof.get("culture_around", "")) or "none"
         low, high = heights["elven" if people in ELVEN else "other"]
@@ -275,7 +290,7 @@ def census(drawn: Drawn, planned: bool = True, aloft: bool = True) -> list[dict]
                 rise = row[4] - own[4]
                 share = shared(own, row)
                 plan = plans.get(room)
-                if covered or rise <= heights["wall"][0] * own[5]:
+                if covered or rise <= heights["wall"][0] * own[5] or (not plan and room in in_plans):
                     continue
                 if plan:
                     found = reach_of(plan["placements"], own, row) if other not in members and not over_member(drawn, plan, room, row) else None
@@ -286,7 +301,9 @@ def census(drawn: Drawn, planned: bool = True, aloft: bool = True) -> list[dict]
                     parts = ["lid"] if share > SHARE else []
                     if share <= SHARE and other not in members:
                         ridge_x = bool(cluster.get("ridge_x", own[2] >= own[3]))
-                        sides = sides or open_sides(drawn, room, members, {side for side, step in enumerate(SIDES) if cell and (cell[0] + step[0], cell[1] + step[1], cell[2]) in taken}, aloft, shape)
+                        joined = {side for side, step in enumerate(SIDES) if cell and (cell[0] + step[0], cell[1] + step[1], cell[2]) in taken}
+                        baked = None if drawn.rects["realised"].get(room) or room not in held else held[room]
+                        sides = sides or open_sides(drawn, room, members, joined, aloft, shape, baked)
                         reach = lid_reach(drawn, room, row, sides, ridge_x, people, shape, heights)
                         if reach and reach[1] - rise > NEAR:
                             least, most, parts = reach[0] - rise, reach[1] - rise, reach[2]

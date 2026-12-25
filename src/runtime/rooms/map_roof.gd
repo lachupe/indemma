@@ -146,12 +146,8 @@ func read(cluster: Dictionary) -> void:
 	_anchor_cell = cells[maxi(index, 0)]
 	var capped: Array = cluster.get("capped", [])
 	var covered: Array[Vector3i] = []
-	_present.clear()
-	_eaves.clear()
-	var all_eaves: Array = cluster.get("eaves", [])
+	lay_cells(cluster)
 	for i: int in range(cells.size()):
-		_present[cells[i]] = true
-		_eaves[cells[i]] = all_eaves[i] if i < all_eaves.size() else [true, true, true, true]
 		if i >= capped.size() or not bool(capped[i]):
 			covered.append(cells[i])
 	capped_by.clear()
@@ -170,6 +166,21 @@ func read(cluster: Dictionary) -> void:
 		set_meta(CAPPED_BY, capped_by)
 	covered_cells = covered
 
+func lay_cells(cluster: Dictionary) -> void:
+	_present.clear()
+	_eaves.clear()
+	var all_eaves: Array = cluster.get("eaves", [])
+	for i: int in range(cells.size()):
+		_present[cells[i]] = true
+		_eaves[cells[i]] = all_eaves[i] if i < all_eaves.size() else [true, true, true, true]
+
+func settled_reach(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary[Vector3i, Array]:
+	rooms.assign(cluster["rooms"])
+	cells.assign(cluster["cells"])
+	lay_cells(cluster)
+	settle_eaves(catalogue, overlay)
+	return _eaves
+
 func build(cluster: Dictionary, look: Dictionary) -> void:
 	read(cluster)
 	var ridge_x: bool = bool(cluster["ridge_x"])
@@ -181,10 +192,7 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	var eaves: Dictionary[Vector3i, Array] = _eaves
 	if covered.is_empty():
 		return
-	if framed and catalogue != null and overlay != null:
-		for i: int in range(mini(cells.size(), rooms.size())):
-			if catalogue.room_table.has(rooms[i]) and catalogue.layout.realised(rooms[i]):
-				eaves[cells[i]] = drawn_eaves(catalogue, rooms[i], cells[i], present)
+	settle_eaves(catalogue, overlay)
 	if covering == "turf":
 		build_turf(covered, present, eaves, anchor, look, catalogue)
 	elif HouseKitCrown.build(self, anchor_id):
@@ -215,10 +223,41 @@ func drawn_eaves(catalogue: MapCatalogue, room: String, cell: Vector3i,
 			for other: String in catalogue.layout.beside(room, side):
 				if not other in rooms and BakedRooms.flag(catalogue, other, "stops_eave"):
 					free = false
-			if free and catalogue.layout.stands_over_reach(room, side, EAVE * catalogue.layout.scale_of(room) / Grid.SIZE, rooms):
-				free = false
 		reach.append(free)
 	return reach
+
+const SIDE_ENDS: Array[Vector2i] = [Vector2i(3, 1), Vector2i(0, 2), Vector2i(3, 1), Vector2i(0, 2)]
+
+func settle_eaves(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	if catalogue == null or covering == "turf":
+		return
+	for i: int in range(mini(cells.size(), rooms.size())):
+		var room: String = rooms[i]
+		if not catalogue.room_table.has(room):
+			continue
+		var cell: Vector3i = cells[i]
+		var reach: Array = (_eaves[cell] as Array).duplicate()
+		if framed and overlay != null and catalogue.layout.realised(room):
+			reach = drawn_eaves(catalogue, room, cell, _present)
+		_eaves[cell] = shut_over(catalogue, room, cell, reach)
+
+func shut_over(catalogue: MapCatalogue, room: String, cell: Vector3i, reach: Array) -> Array:
+	var depth: float = EAVE * catalogue.layout.scale_of(room) / Grid.SIZE
+	var open: Array[bool] = []
+	for side: int in range(4):
+		open.append(bool(reach[side]) and not _present.has(cell + Grid.OFFSETS[side]))
+	var shut: Array = reach.duplicate()
+	for corners: bool in [false, true]:
+		for side: int in range(4):
+			if not open[side]:
+				continue
+			var ends: Vector2i = SIDE_ENDS[side]
+			var low: float = depth if corners and open[ends.x] else 0.0
+			var high: float = depth if corners and open[ends.y] else 0.0
+			if catalogue.layout.stands_over_reach(room, side, depth, rooms, low, high):
+				shut[side] = false
+				open[side] = false
+	return shut
 
 const BANK: float = 3.2
 const BANK_TIGHT: float = 0.8

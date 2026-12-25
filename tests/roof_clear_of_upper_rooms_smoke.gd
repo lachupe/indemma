@@ -2,32 +2,14 @@
 extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
-const ABOVE: int = 2
 
 var app: Node
 var failed: bool = false
 
 func _initialize() -> void: call_deferred("run")
 
-func cluster_rooms(catalogue: MapCatalogue) -> Dictionary[String, Array]:
-	var found: Dictionary[String, Array] = {}
-	var clusters: Dictionary = TypedRead.dict(catalogue.layout.buildings, "clusters")
-	for key: String in clusters:
-		var rooms: Array = TypedRead.arr(TypedRead.dict(clusters, key), "rooms")
-		for room: Variant in rooms:
-			found[str(room)] = rooms
-	return found
-
 func strip_of(rect: Rect2, side: int, depth: float) -> Rect2:
-	var grown: Rect2 = rect.grow(depth)
-	match side:
-		0:
-			return Rect2(grown.position, Vector2(depth, grown.size.y))
-		1:
-			return Rect2(Vector2(grown.position.x, rect.end.y), Vector2(grown.size.x, depth))
-		2:
-			return Rect2(Vector2(rect.end.x, grown.position.y), Vector2(depth, grown.size.y))
-	return Rect2(grown.position, Vector2(grown.size.x, depth))
+	return RectIndex.reach_strip(rect, side, depth)
 
 func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
@@ -45,33 +27,47 @@ func run() -> void:
 		end_test(1)
 		return
 	var layout: MapLayout = catalogue.layout
-	var members: Dictionary[String, Array] = cluster_rooms(catalogue)
+	var clusters: Dictionary = TypedRead.dict(layout.buildings, "clusters")
 	var roof := MapRoof.new()
-	var ids: Array = catalogue.room_table.ids()
+	roof.map_catalogue = catalogue
+	roof.map_overlay = app.overlay
 	var asked: int = 0
 	var closed: int = 0
 	var inside: Array[String] = []
-	for id: String in ids:
-		var frame: StringName = layout.frame_of(id)
-		if frame == MapLayout.WORLD or not layout.realised(id) or not members.has(id):
+	for key: String in clusters:
+		var cluster: Dictionary = TypedRead.dict(clusters, key)
+		var members: Array = TypedRead.arr(cluster, "rooms")
+		if members.is_empty() or not catalogue.room_table.has(str(members[0])):
 			continue
-		var scale: float = layout.scale_of(id)
-		var depth: float = MapRoof.EAVE * scale / Grid.SIZE
-		roof.rooms.assign(members[id])
-		var reach: Array = roof.drawn_eaves(catalogue, id, layout.cell_of(id), {})
-		for side: int in range(4):
-			asked += 1
-			if not bool(reach[side]):
-				closed += 1
+		roof.framed = layout.frame_of(str(members[0])) != MapLayout.WORLD
+		var reach: Dictionary[Vector3i, Array] = roof.settled_reach(cluster, catalogue, app.overlay)
+		var cells: Array = TypedRead.arr(cluster, "cells")
+		for i: int in range(mini(cells.size(), members.size())):
+			var id: String = str(members[i])
+			if not catalogue.room_table.has(id):
 				continue
-			var strip: Rect2 = strip_of(layout.rect_of(id), side, depth)
-			for other: String in ids:
-				if other == id or members[id].has(other) or layout.frame_of(other) != frame or layout.storey_of(other) <= layout.storey_of(id):
+			var cell: Vector3i = cells[i]
+			var scale: float = layout.scale_of(id)
+			var depth: float = MapRoof.EAVE * scale / Grid.SIZE
+			var index: Dictionary = layout.index_of(layout.frame_of(id))
+			for side: int in range(4):
+				asked += 1
+				if not bool(reach[cell][side]) or cells.has(cell + Grid.OFFSETS[side]):
+					closed += 1
 					continue
-				if layout.storey_of(other) <= layout.storey_of(id) + ABOVE and RectIndex.rects_overlap(strip, layout.rect_of(other)):
-					inside.append("%s side %d under %s" % [id, side, other])
+				var strip: Rect2 = strip_of(layout.rect_of(id), side, depth)
+				for up: int in range(3):
+					for at: Vector3i in RectIndex.rect_cells(strip, layout.storey_of(id) + up):
+						for other: String in index.get(at, MapLayout.NOBODY):
+							var gap: float = layout.floor_height(other) - layout.floor_height(id)
+							if other != id and not members.has(other) and RectIndex.rects_overlap(strip, layout.rect_of(other)) \
+									and gap >= Grid.LEVEL_HEIGHT * 0.5 * scale and gap < Grid.LEVEL_HEIGHT * 2.5 * scale:
+								var line: String = "%s side %d under %s" % [id, side, other]
+								if not inside.has(line):
+									inside.append(line)
 	roof.free()
-	check(asked > 0, "The map has rooms drawn in a place: %d sides asked" % asked)
+	print("Roof clear of upper rooms: %d sides asked, %d shut or joined, %d reaching a room above" % [asked, closed, inside.size()])
+	check(asked > 0, "The map has roofs: %d sides asked" % asked)
 	check(closed > 0, "Some side of a roof is shut by a room standing over it: %d" % closed)
-	check(inside.is_empty(), "No roof overhang reaches a room standing over the ground beside its house: %s" % [inside.slice(0, 8)])
+	check(inside.is_empty(), "No roof overhang reaches a room standing over the ground beside its house (%d): %s" % [inside.size(), inside])
 	end_test(1 if failed else 0)

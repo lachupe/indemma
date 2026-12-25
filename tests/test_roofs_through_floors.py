@@ -15,7 +15,7 @@ from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 
 def drawn(rows: dict[str, list], capped: bool = False, people: str = "mannish", deadly: bool = False) -> census.Drawn:
     made = census.Drawn.__new__(census.Drawn)
-    made.frames, made.frame_of, made.plots, made.homes = {}, {}, {}, {}
+    made.frames, made.frame_of, made.plots, made.homes, made.rects = {}, {}, {}, {}, {"realised": {}}
     for room, row in rows.items():
         made.put("space:made-up", room, row)
     roof = {"smial": False, "house": {}, "culture_around": people}
@@ -57,6 +57,16 @@ class RoofsThroughFloors(unittest.TestCase):
         self.assertEqual(self.beside(at(0.5, 0, LEVEL_HEIGHT), aloft=True), [])
         self.assertEqual(self.beside(at(0.5, 0.5, LEVEL_HEIGHT), aloft=True), [])
         self.assertEqual(self.beside(at(0.0, 0.5, LEVEL_HEIGHT), aloft=True, ridge_x=False), [])
+
+    def test_a_corner_alone_shuts_one_side_and_a_raised_room_on_the_same_storey_counts(self):
+        small = [0.0, 0.0, 0.5, 0.5, 0.0, 0.5]
+        made = drawn({"1": small, "2": at(-0.3, 0.5, LEVEL_HEIGHT, 0.3)}, people="elven")
+        sides = census.open_sides(made, "1", {"1"}, set(), True, census.lid_shape())
+        self.assertEqual(sides, [False, True, True, True])
+        far = drawn({"1": small, "2": at(-0.6, 0.6, LEVEL_HEIGHT, 0.3)}, people="elven")
+        self.assertEqual(census.open_sides(far, "1", {"1"}, set(), True, census.lid_shape()), [True, True, True, True])
+        bridge = drawn({"1": small, "2": at(0.5, 0, LEVEL_HEIGHT)}, people="elven")
+        self.assertEqual(census.open_sides(bridge, "1", {"1"}, set(), True, census.lid_shape()), [True, True, False, True])
 
     def test_a_room_beside_the_house_on_its_own_floor_or_far_above_is_not_named(self):
         self.assertEqual(self.beside(at(0.5, 0, 0.0), aloft=False), [])
