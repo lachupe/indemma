@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — Added four new pages to the newcomer guide: Finding your way, Fighting, Help with keys, and Reporting a problem.
+
 ## 2026-12-25 — Refreshed nine UI and Settings illustrations in the newcomer guide and updated the slots page for F1-F12 default bindings.
 
 ## 2026-12-25 — Fewer hitches the first time you enter a town or a cave: more is prepared at the start, so the very first start takes a little longer.
