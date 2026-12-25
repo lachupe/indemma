@@ -8,12 +8,13 @@ from contextlib import closing
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from land_drawn_probe import far_key_near  # noqa: E402
+
 from bake.far import far_levels, land_drawn, land_place  # noqa: E402
 from bake.far import land_place_file as lpf  # noqa: E402
 from bake.layout import baked_layout  # noqa: E402
 from bake.shared import world_io  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
-from land_drawn_probe import far_key_near  # noqa: E402
 
 
 def say(text):

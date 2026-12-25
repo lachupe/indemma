@@ -2,7 +2,8 @@ import zlib
 
 import numpy as np
 
-from bake.far import far_levels as fl, land_drawn
+from bake.far import far_levels as fl
+from bake.far import land_drawn
 
 
 class Drawer:

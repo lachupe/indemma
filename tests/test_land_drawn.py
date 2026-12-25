@@ -14,13 +14,18 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 import numpy as np  # noqa: E402
 import test_land_bind  # noqa: E402
-from bake.far import far_geometry as geo, far_levels as fl, far_levels_file as flf, land_drawn, land_shown  # noqa: E402
-from bake.shared import code_ran, manifest, pool_size, store as store_mod  # noqa: E402
-from bake.land_inputs import land_inputs  # noqa: E402
-from bake.surface import cover_field, land_table  # noqa: E402
 from far_draw_fake import Drawer, built  # noqa: E402
 from test_cover_field import made_up  # noqa: E402
 from test_far_levels import BOX, World  # noqa: E402
+
+from bake.far import far_geometry as geo  # noqa: E402
+from bake.far import far_levels as fl
+from bake.far import far_levels_file as flf
+from bake.far import land_drawn, land_shown
+from bake.land_inputs import land_inputs  # noqa: E402
+from bake.shared import code_ran, manifest, pool_size  # noqa: E402
+from bake.shared import store as store_mod
+from bake.surface import cover_field, land_table  # noqa: E402
 
 SIDE = 32
 NONE = land_drawn.WORD_NONE
@@ -350,9 +355,9 @@ class Handover(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.kept, self.runs = [], []
-        for patch in (mock.patch.dict(os.environ, {pool_size.ENV: "1"}), mock.patch.object(fl, "machine_allows", lambda: True),
-                      mock.patch.object(fl, "link_handed", lambda source, jobs: None), mock.patch.object(fl, "POLL_S", 0.0),
-                      mock.patch.object(fl.keyed_table, "hand", lambda parts: None), mock.patch.object(fl.keyed_table, "godot_parts", lambda *a: [])):
+        for patch in (mock.patch.dict(os.environ, {pool_size.ENV: "1"}), mock.patch.object(fl, "machine_allows", return_value=True),
+                      mock.patch.object(fl, "link_handed", return_value=None), mock.patch.object(fl, "POLL_S", 0.0),
+                      mock.patch.object(fl.keyed_table, "hand", return_value=None), mock.patch.object(fl.keyed_table, "godot_parts", return_value=[])):
             patch.start()
             self.addCleanup(patch.stop)
 

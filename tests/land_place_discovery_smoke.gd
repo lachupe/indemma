@@ -34,7 +34,7 @@ func stand_hall(shift: Vector2) -> void:
 	map.layout.space_grounds[HALL] = {"mg": place.file.miniatures[0].terrain}
 	map.layout.version += 1
 
-func settle(limit: int = 800) -> void:
+func place_settles(limit: int = 800) -> void:
 	for n: int in range(limit):
 		place.learn(map)
 		place.step()
@@ -61,7 +61,7 @@ func check_change_while_queued() -> void:
 	check(not place.tiles.holds(home) and not place.tiles.busy(), "the tile waits to lose its secret way")
 	policy.visit("11")
 	place.learn(map)
-	await settle()
+	await place_settles()
 	check_eq(laid(), PackedInt32Array([mini_index]), "the miniature is laid and the secret way is not")
 	check(place.tiles.pushed_total - before >= Made.LAYERS * Made.tiles_with(place.file, LandPlaceFile.KIND_MINIATURE),
 		"a tile that changes again while it waits uploads the layers of both changes (%d went up)" % (place.tiles.pushed_total - before))
@@ -69,7 +69,7 @@ func check_change_while_queued() -> void:
 	policy.visit("9")
 	policy.learn("9", "north")
 	place.learn(map)
-	await settle()
+	await place_settles()
 	check_eq(shown(), PackedInt32Array([pair_index]), "the secret pair is shown again")
 
 func run() -> void:
@@ -99,12 +99,12 @@ func run() -> void:
 	place.follow(Vector2(home) * float(LandPlaceFile.TILE_UNITS) + Vector2(128.0, 128.0), Vector2.ZERO)
 	place.learn(map)
 	check_eq(laid(), Made.all_laid(place.file, home), "Discovery off lays every patch")
-	await settle()
+	await place_settles()
 	check_eq(shown(), laid(), "what is shown is what is laid")
 
 	knowledge.record_visit(map, "9", "live")
 	policy.configure(map, knowledge.data, true)
-	await settle()
+	await place_settles()
 	check_eq(laid(), PackedInt32Array(), "configure() asks every subject again: with one room mapped and no secret found none is laid")
 	check_eq(shown(), PackedInt32Array(), "an unfound secret and an unmapped miniature show no patch")
 
@@ -112,7 +112,7 @@ func run() -> void:
 	policy.learn("9", "north")
 	place.learn(map)
 	check_eq(laid(), PackedInt32Array([pair_index]), "a secret found from its own side lays the pair")
-	await settle()
+	await place_settles()
 	check_eq(shown(), PackedInt32Array([pair_index]), "the found pair is shown")
 	check_eq(place.tiles.pushed_total - before, Made.tiles_with(place.file, LandPlaceFile.KIND_PAIR), "a change that touches only pairs uploads one layer a tile")
 
@@ -122,13 +122,13 @@ func run() -> void:
 	policy.learn("10", "south")
 	place.learn(map)
 	check_eq(laid(), PackedInt32Array([pair_index]), "a secret found from its far side lays the pair")
-	await settle()
+	await place_settles()
 
 	before = place.tiles.pushed_total
 	policy.visit("11")
 	place.learn(map)
 	check_eq(laid(), PackedInt32Array([pair_index, mini_index]), "a miniature is laid once a room of its space is mapped")
-	await settle()
+	await place_settles()
 	check_eq(place.tiles.pushed_total - before, Made.LAYERS * Made.tiles_with(place.file, LandPlaceFile.KIND_MINIATURE), "a miniature uploads all the layers of its tile")
 
 	policy.configure(map, ProfileKnowledge.new().data, true)
@@ -138,7 +138,7 @@ func run() -> void:
 	place.learn(map)
 	policy.learn("9", "north")
 	place.learn(map)
-	await settle()
+	await place_settles()
 	check_eq(shown(), laid(), "a change made while a tile was being read is not lost")
 	check_eq(laid(), PackedInt32Array([pair_index]), "found from the near side the secret pair is laid, the rest wait")
 	await check_change_while_queued()
@@ -151,7 +151,7 @@ func run() -> void:
 	stand_hall(Vector2(5.0, 5.0))
 	place.learn(map)
 	check(not laid().has(mini_index), "a miniature that moved is not laid")
-	await settle()
+	await place_settles()
 	check(not shown().has(mini_index), "a miniature that moved is not shown")
 
 	place.release()
@@ -164,7 +164,7 @@ func check_lit() -> void:
 	grounds.set_pixel(1, GROUND_NORTH + 1, Color8(10, 20, 30, 255))
 	var before: int = place.tiles.pushed_total
 	place.set_grounds(grounds, GROUND_WEST, GROUND_NORTH)
-	await settle()
+	await place_settles()
 	check_eq(place.tiles.pushed_total - before, LandPlaceTile.SQUARES + 1, "a cell that becomes lit uploads the near and far tone only")
 	var ask: LandPlace.Ask = place.asked(home)
 	var lit: Array[Image] = place.file.composed(home, ask.laid, Made.lit_all(true))
@@ -177,14 +177,14 @@ func check_lit() -> void:
 	grounds.set_pixel(3, GROUND_NORTH + 1, Color8(10, 20, 30, 255))
 	before = place.tiles.pushed_total
 	place.lit_changed(Rect2i(3, GROUND_NORTH + 1, 1, 1))
-	await settle()
+	await place_settles()
 	check_eq(place.tiles.pushed_total - before, LandPlaceTile.SQUARES + 1, "a cell lit later uploads the tone again")
 	got = place.compose(home, place.asked(home))
 	check_eq(far_pixel(got, 52, 20), far_pixel(lit, 52, 20), "the cell that became lit gets its room's colour")
 	check_eq(far_pixel(got, 20, 52), far_pixel(dark, 20, 52), "its neighbours in the column do not")
 	place.rooms = false
-	await settle()
+	await place_settles()
 	got = place.compose(home, place.asked(home))
 	check_eq(far_pixel(got, 20, 20), far_pixel(dark, 20, 20), "rooms_drawn off lays the tone without rooms")
 	place.rooms = true
-	await settle()
+	await place_settles()

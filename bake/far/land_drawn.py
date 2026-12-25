@@ -255,7 +255,6 @@ def drawn_of(pictures, rooms):
         if share.any():
             spots[k + 1] = share
     near = p["near"][..., :3]
-    height = near.shape[0] // 2
     fallback = to_byte(to_srgb(boxed(LINEAR[near], 2)))
     cliff = cliff_of(p["cliff"][..., :3], p["cliff"][..., 3], fallback)
     told = np.stack([p["reach_near"][..., 0], p["reach_far"][..., 0], p["state"][..., 1], p["told_a"][..., 3]], -1)
