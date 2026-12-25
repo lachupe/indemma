@@ -53,3 +53,7 @@ Asked for by the session House kit (2026-12-23 20:50, its decision, not the user
 ## Note 2026-12-23
 
 The review of FIX.1608 (2026-12-23) names two more built faces that keep the cave arch because their kit, numenorean_ruined, has no gate as wide as the rocks: 4598 north and 11492 east, both with a door. Count them when the wide gates are ordered.
+
+## Closing review 2026-12-25
+
+Room 119734 south: a narrow arched leaf standing in a wide open gap, daylight and sky either side. Moved here from FIX.1608, which is held until this is done. Picture: storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md (a119734-side-south).
