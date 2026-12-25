@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "set_arrow writes shape units as every other way offset"}
+topic_plan: "self"
+fast_check: "test_way_records_contract.py"
+deep_check: "landing gate; pictures where a room is named"
 ---
 
 # FIX.1739 — way_records.set_arrow writes room units where every other way offset is in shape units (next bake)
