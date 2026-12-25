@@ -3,6 +3,8 @@ extends "res://tests/test_support.gd"
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
+const CAVE_IDS: Array[String] = ["5", "6", "7", "8"]
+
 var failed: bool = false
 
 func _initialize() -> void:
@@ -89,14 +91,36 @@ func check_cave_rock() -> void:
 	straight.free()
 	receding.free()
 
+func ring_field(open_to: float, east_only: bool) -> CaveRoomField:
+	var field := CaveRoomField.new()
+	field.columns = 21
+	field.rows = 21
+	field.west = -10.0
+	field.north = -10.0
+	field.depths.resize(21 * 21)
+	for row: int in range(21):
+		for column: int in range(21):
+			var x: float = column - 10.0
+			var z: float = row - 10.0
+			var depth: float = open_to - x if east_only else minf(open_to - absf(x), open_to - absf(z))
+			field.depths.encode_s8(row * 21 + column, clampi(roundi(depth * 8.0), -127, 127))
+	return field
+
+func cave_webs(map: MapCatalogue, overlay: MapOverlay, make: Callable) -> Array[Dictionary]:
+	var every: Array[Dictionary] = []
+	for id: String in CAVE_IDS:
+		every.append_array(webs_in(map, overlay, id, make.call()))
+	return every
+
 func check_built_cave(map: MapCatalogue, overlay: MapOverlay) -> void:
-	var every: Array[Dictionary] = webs_in(map, overlay, "5", cave_field(-30.0))
+	var ringed: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return ring_field(6.0, false))
 	var cornered: int = 0
-	for corner: Dictionary in every:
+	for corner: Dictionary in ringed:
 		cornered += int(is_corner(corner["at"]))
-	print("built cave room, rock all round: webs %d, in corners %d" % [every.size(), cornered])
-	check(every.size() > 0 and cornered > 0, "A built cave room walled by rock all round stands webs, corners among them: %d, %d" % [every.size(), cornered])
-	var one_side: Array[Dictionary] = webs_in(map, overlay, "5", cave_field(3.0))
+	print("built cave rooms, rock ringed round: webs %d, in corners %d" % [ringed.size(), cornered])
+	check(ringed.size() > 0, "Built cave rooms ringed by rock stand webs: %d" % ringed.size())
+	check(cornered > 0, "Built cave rooms ringed by rock stand webs in their corners: %d" % cornered)
+	var one_side: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return ring_field(6.0, true))
 	var west_corners: int = 0
 	var east_corners: int = 0
 	for held: Dictionary in one_side:
@@ -104,12 +128,12 @@ func check_built_cave(map: MapCatalogue, overlay: MapOverlay) -> void:
 		if is_corner(at):
 			west_corners += int(at.x < 0.0)
 			east_corners += int(at.x > 0.0)
-	print("built cave room, rock on the east only: webs %d, east corners %d, west corners %d" % [one_side.size(), east_corners, west_corners])
-	check(west_corners == 0, "A built cave room draws no corner web where the drawn rock does not stand: %d" % west_corners)
-	check(east_corners > 0, "A built cave room draws its corner webs where the drawn rock stands: %d" % east_corners)
-	var far: Array[Dictionary] = webs_in(map, overlay, "5", cave_field(40.0))
-	print("built cave room, rock far off: webs %d" % far.size())
-	check(far.is_empty(), "A built cave room whose rock stands far off draws no web: %d" % far.size())
+	print("built cave rooms, rock on the east only: webs %d, east corners %d, west corners %d" % [one_side.size(), east_corners, west_corners])
+	check(west_corners == 0, "Built cave rooms draw no corner web where the drawn rock does not stand: %d" % west_corners)
+	check(east_corners > 0, "Built cave rooms draw corner webs where the drawn rock stands: %d" % east_corners)
+	var far: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return ring_field(40.0, false))
+	print("built cave rooms, rock far off: webs %d" % far.size())
+	check(far.is_empty(), "Built cave rooms whose rock stands far off draw no web: %d" % far.size())
 	var shell := Node3D.new()
 	CaveRoomField.attach(shell, null)
 	check(not CaveRoomField.rock_at_ends(shell, {"position": Vector3(2.3, 0.0, 0.0)}, 1.0), "A rock shell without a field holds no web")
@@ -127,17 +151,24 @@ func run() -> void:
 	add_room(map, "3", Vector3i(0, 4, 0), "INDOORS", beams)
 	add_room(map, "4", Vector3i(4, 4, 0), "INDOORS", beams)
 	add_room(map, "5", Vector3i(8, 0, 0), "INDOORS")
+	add_room(map, "6", Vector3i(12, 0, 0), "INDOORS")
+	add_room(map, "7", Vector3i(8, 4, 0), "INDOORS")
+	add_room(map, "8", Vector3i(12, 4, 0), "INDOORS")
 	var overlay := MapOverlay.new()
 	var web: Dictionary = {"prop": "cobweb", "origin": "reading", "builder": "props", "amount": "littered",
 		"evidence": "reading: cobweb \"covered with spider webs\""}
 	for held: Dictionary in [overlay.data, overlay.base]:
-		for id: String in ["1", "2", "3", "4", "5"]:
+		for id: String in ["1", "2", "3", "4", "5", "6", "7", "8"]:
 			held["rooms"][id] = {"baked_props": [web.duplicate()]}
 	overlay.forget_resolved()
 	map.layout = LayoutPipeline.relayout(map, overlay).layout
 	map.layout.rects.scales["4"] = 0.5
 	bake_made_up(map, overlay)
 	var half: float = Grid.SIZE / 2.0
+	var kinds: Array[String] = []
+	for side: int in range(4):
+		kinds.append(str(BakedEdges.closure_on(map, "1", side)["kind"]))
+	print("boundary kinds of room 1: %s" % ", ".join(kinds))
 	var inside: Array[Dictionary] = webs_in(map, overlay, "1")
 	print("cobwebs in the walled room: %d, loose %d" % [inside.size(), loose_count(inside)])
 	check(inside.size() > 0, "Webs stood in the walled room: %d" % inside.size())
@@ -150,10 +181,13 @@ func run() -> void:
 			var box: AABB = corner["box"]
 			cornered += 1
 			short += int(maxf(absf(box.position.x), absf(box.end.x)) < float(corner["face"]) - 0.3 or maxf(absf(box.position.z), absf(box.end.z)) < float(corner["face"]) - 0.3)
+	var plain: Array[Dictionary] = inside.duplicate()
+	for id: String in CAVE_IDS:
+		plain.append_array(webs_in(map, overlay, id))
 	var seated: int = 0
 	var inside_wall: int = 0
 	var off_face: int = 0
-	for side_web: Dictionary in inside:
+	for side_web: Dictionary in plain:
 		if is_corner(side_web["at"]) or float(side_web["face"]) >= half:
 			continue
 		var side_box: AABB = side_web["box"]
