@@ -14,6 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake.tools import doors_census as dc  # noqa: E402
+from tests.old_bake_support import needs_bake  # noqa: E402
 
 
 def exit_(direction="west", door=True, hidden=False, to="2"):
@@ -49,6 +50,7 @@ class Rule(unittest.TestCase):
 
 
 class Ratchet(unittest.TestCase):
+    @needs_bake
     def test_the_shipped_table_holds_the_ratchet(self):
         with open(os.path.join(ROOT, "tests", "doors_census_ratchet.json"), encoding="utf-8") as handle:
             held = json.load(handle)

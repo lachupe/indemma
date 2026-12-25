@@ -33,6 +33,26 @@ func crowned_rooms() -> Dictionary[String, PackedStringArray]:
 func run() -> void:
 	check(RoomCeiling.kind_of(SkyRule.UNDERGROUND, "natural", "", "") == RoomCeiling.ROCK, "A cave has rock over it")
 	check(RoomCeiling.kind_of(SkyRule.UNDERGROUND, "worked", "worked", "") == RoomCeiling.HEWN, "A hall cut into the rock has a hewn vault")
+	var posted := MapRoomView.new()
+	posted.bake_sides = [{"top": 4.4, "own_top": 4.15}, {"top": 4.4}, {"top": 4.4, "own_top": 4.15, "storey_top": 9.2}] as Array[Dictionary]
+	check_eq(RoomBuild.wall_top(posted, 0), 4.4, "A wall's top for a roof counts the posts at its ends")
+	check_eq(RoomBuild.own_top(posted, 0), 4.15, "The ceiling meets the wall's own top, not its posts: a post is no wall over its length")
+	check_eq(RoomBuild.own_top(posted, 1), 4.4, "A side without an own top keeps the top it has")
+	check_eq(RoomBuild.own_top(posted, 2), 9.2, "A storey's top is the storey's")
+	check_eq(RoomSides.side_top(posted, 0, false), 4.15, "A skirt under a ceiling starts at the wall's own top")
+	check_eq(RoomSides.side_top(posted, 0, true), 4.4, "A roof is seated on the tallest of the wall and its posts")
+	posted.free()
+	var rim := Rect2(-2.0, -2.0, 4.0, 4.0)
+	var feet: Array[Array] = []
+	for side: int in 4:
+		var fixed: float = [rim.position.x, rim.position.y, rim.end.x, rim.end.y][side]
+		feet.append([Vector3(fixed, 4.0, rim.position.y), Vector3(fixed, 4.0, rim.end.y)] if side % 2 == 0 else [Vector3(rim.position.x, 4.0, fixed), Vector3(rim.end.x, 4.0, fixed)])
+	var trimmed := SurfaceTool.new()
+	trimmed.begin(Mesh.PRIMITIVE_TRIANGLES)
+	RoomCeiling.add_hole_trim(trimmed, rim, feet, Color.WHITE)
+	var trim_box: AABB = trimmed.commit().get_aabb()
+	check(is_equal_approx(trim_box.position.y, 4.0 - 0.06 - RoomCeiling.TRIM_DROP) and trim_box.size.x > 4.0 + RoomCeiling.TRIM_OUT * 2.0,
+		"An opening in a ceiling has a finished edge hanging round it, where no wall is: %s" % trim_box)
 	var kit_view := MapRoomView.new()
 	kit_view.wall_kit = "dwarven"
 	var hewn_plan: Dictionary = {"kind": RoomCeiling.HEWN, "family": "worked"}

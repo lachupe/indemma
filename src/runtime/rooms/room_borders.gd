@@ -462,9 +462,13 @@ static func land_across(view: MapRoomView, side: int) -> bool:
 	if catalogue == null:
 		return false
 	var water: Array[String] = Vocab.terrain("water_and_under")
+	var facing: String = BakedRooms.opposite(Grid.SIDES[side])
 	for other: Variant in rooms_across(view, side, catalogue):
-		if not BakedRooms.word(catalogue, str(other), "floor_terrain") in water:
-			return true
+		if BakedRooms.word(catalogue, str(other), "floor_terrain") in water:
+			continue
+		if facing in BakedRooms.record(catalogue, str(other), "waterfront").get("water_sides", []):
+			continue
+		return true
 	return false
 
 ## Whether no room is across side `side` of `view`: the rim rule then reads the whole cell across (RIM_ACROSS_FREE).

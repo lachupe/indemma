@@ -42,7 +42,7 @@ ASKED = {
     "mountain_hills": lambda step, rid: accents.mountain_hills_of(step, rid),
     "region_around": lambda step, rid: p.region_around(step, [rid]),
     "palisaded": lambda step, rid: door_models.palisaded_round(step, rid),
-    kit_face.UNDER_MODEL: houses.under_model,
+    kit_face.UNDER_MODEL: lambda step, rid: step.facts.of(kit_face.UNDER_MODEL, rid, lambda: houses.under_model(step, rid)),
     portals.ENTERED: lambda step, rid, at: portals.Portals(step).of_entered(rid, int(at)),
 }
 

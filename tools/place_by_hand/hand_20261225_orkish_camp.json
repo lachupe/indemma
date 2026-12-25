@@ -1,0 +1,23 @@
+{
+	"name": "hand-20261225-orkish-camp",
+	"who": "the user, 2026-12-25",
+	"spaces": {
+		"space:orkish-camp": {
+			"front": "map:111412 west",
+			"display": "instance",
+			"portals": {
+				"map:111412 west": {
+					"at": [
+						601.844,
+						-75.0
+					],
+					"size": [
+						0.438,
+						0.438
+					]
+				}
+			},
+			"evidence": "MAPEDIT.1529 (the user, 2026-12-25, \"The cave could be in the room I stand in and avoid this tearing\"): the cave mouth stands wholly inside Burned, Blackened Glade 111412, its rock off the chasm's edge. Undo: drop this line"
+		}
+	}
+}
