@@ -34,3 +34,7 @@ The changed modules or smokes themselves, tests/test_tools_conventions.py, pytho
 ## Handoff / resume
 
 Filed 2026-12-25 by the Bake session for the board session "bake worker".
+
+## Note 2026-12-25
+
+Branch perf/bake-196-1225 @ ecc2e250182d070f57d64ca3eed06f19680855a9 (base 7f443584cd). Root cause (client NOT at fault) & full 74-test audit: <storage>/bake-review-1221/bake-196-report.md. In plain-2, Bree finished 173 rooms in 92.8s and was still actively building roofs/local_spaces under FrameBudget pacing when 651 slow frames crossed await_frames_until's 120.0s wall-clock cutoff. Cure: progress-based await_window/settle_window in tests/test_support.gd (fails only after WINDOW_STALL_FRAMES=120 consecutive frames with zero progress and no active async work, printing window_unsettled_summary()), applied to space_shell_smoke + 73 other tests. 10/10 uncached space_shell_smoke PASS in a row on loaded vast-9950x (116, 118, 129, ~125, 120, 137, 126, 141, 125, 122 s; all < 178s).
