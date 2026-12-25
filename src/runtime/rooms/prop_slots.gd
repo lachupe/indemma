@@ -379,13 +379,16 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 			continue
 		if usable(room, candidate, spec, taken):
 			return candidate.duplicate() if place in ["corner", "approach"] else candidate
-	if place == "corner" and bool(spec.get("between_trees", false)) and not taken.is_empty():
+	if place == "corner" and bool(spec.get("between_trees", false)):
 		var trunks: Array[Vector3] = []
+		var wooded: bool = false
 		for circle: Vector3 in taken:
+			wooded = wooded or circle.z > CROWN
 			trunks.append(Vector3(circle.x, circle.y, circle.z * TerrainPlacing.TRUNK_SHARE if circle.z > CROWN else circle.z))
-		for candidate: Dictionary in gap_slots(radius):
-			if usable(room, candidate, spec, trunks):
-				return candidate
+		if wooded:
+			for candidate: Dictionary in gap_slots(radius):
+				if usable(room, candidate, spec, trunks):
+					return candidate
 	return {}
 
 static func way_through(room: MapRoomView, side: int) -> bool:
