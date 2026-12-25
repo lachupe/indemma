@@ -287,8 +287,6 @@ func ask(window: MapWindow, until: int) -> void:
 	for chunk: Vector2i in _asked:
 		running += 0 if _plans.has(chunk) else 1
 	var size: int = chunk_size()
-	var dial: Dictionary = dial_of(window)
-	var plan: Callable = CoverPlan.plan_grass_chunk if layer == "grass" else CoverPlan.plan_chunk
 	for chunk: Vector2i in _wanted:
 		if running >= PLANS_AT_ONCE or Time.get_ticks_usec() >= until:
 			return
@@ -297,7 +295,7 @@ func ask(window: MapWindow, until: int) -> void:
 		_asked[chunk] = true
 		running += 1
 		var key: Vector2i = chunk
-		var planned: Callable = plan.bind(_source, chunk, size, CoverPlan.DETAIL[_tier], dial, clear_of(window, chunk, size))
+		var planned: Callable = plan_of(window, chunk)
 		if on_workers:
 			var settle: CoverSettle = settle_of(window, chunk)
 			_jobs.run(PLANS, _jobs.stamp(PLANS), func() -> Array: return settle.all(planned.call()),
@@ -307,6 +305,14 @@ func ask(window: MapWindow, until: int) -> void:
 		if not threaded:
 			_jobs.drain()
 			_jobs.poll(1)
+
+func source_read() -> bool:
+	return _source != null
+
+func plan_of(window: MapWindow, chunk: Vector2i) -> Callable:
+	var size: int = chunk_size()
+	var plan: Callable = CoverPlan.plan_grass_chunk if layer == "grass" else CoverPlan.plan_chunk
+	return plan.bind(_source, chunk, size, CoverPlan.DETAIL[_tier], dial_of(window), clear_of(window, chunk, size))
 
 func rooms_near(window: MapWindow, chunk: Vector2i, size: int) -> Dictionary:
 	var rooms: Dictionary = {}

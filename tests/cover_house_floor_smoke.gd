@@ -47,11 +47,9 @@ func stood(hook: Node, floors: Dictionary) -> Dictionary:
 	for id: String in floors:
 		for chunk: Vector2i in chunks_round(hook, floors[id]):
 			(chunks.get_or_add(chunk, []) as Array).append(id)
-	var plan: Callable = CoverPlan.plan_grass_chunk if hook.layer == "grass" else CoverPlan.plan_chunk
 	for chunk: Vector2i in chunks:
 		var here: Array = chunks[chunk]
-		var rows: Array = plan.call(hook._source, chunk, hook.chunk_size(), CoverPlan.DETAIL[hook._tier], hook.dial_of(window),
-			hook.clear_of(window, chunk, hook.chunk_size()))
+		var rows: Array = hook.plan_of(window, chunk).call()
 		rows = rows.filter(func(row: Array) -> bool:
 			return here.any(func(id: String) -> bool: return (floors[id] as Rect2).grow(AROUND).has_point(row[1])))
 		for cured: bool in [false, true]:
@@ -118,7 +116,7 @@ func run() -> void:
 		app.navigator.request_room(id, true)
 		await await_frames_until(func() -> bool: return window.settled(), 120.0)
 		window.settle_now()
-		await await_frames_until(func() -> bool: return hooks.all(func(h: Node) -> bool: return h._source != null), 60.0)
+		await await_frames_until(func() -> bool: return hooks.all(func(h: Node) -> bool: return h.source_read()), 60.0)
 		var total: int = 0
 		for hook: Node in hooks:
 			var floor_rect: Rect2 = floor_of(hook, id)
