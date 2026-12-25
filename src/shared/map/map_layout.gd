@@ -42,6 +42,7 @@ var fit_answers: Dictionary[StringName, Dictionary] = {}
 var superseded: Dictionary[StringName, StringName] = {}
 var rejected: Array[StringName] = []
 var falls: Dictionary[String, bool] = {}
+var framed_sides: Dictionary[String, int] = {}
 var in_world: Array[StringName] = []
 var apply_ms: Dictionary = {}
 var seat_ms: float = 0.0
@@ -502,10 +503,8 @@ func on_its_ground(id: String) -> bool:
 func terrain_of(id: String) -> String:
 	return room_table.field(id, "terrain", "FIELD")
 
-const WATER_DOWN_GROUNDS: Array[String] = ["WATER", "RAPIDS", "UNDERWATER"]
-
 func water_down(id: String, way: String) -> bool:
-	return way == "down" and room_table.has(id) and terrain_of(id) in WATER_DOWN_GROUNDS
+	return way == "down" and room_table.has(id) and Vocab.has_terrain("water_deep_and_under", terrain_of(id))
 
 func has_elevation() -> bool:
 	return not land.elevation.is_empty()

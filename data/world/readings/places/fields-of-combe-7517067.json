@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "fields-of-combe-7517067",
  "space": "space:fields-of-combe",
- "bundle_hash": "050fb907a1e7",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "Combe, a logging and farming village on the edge of the Chetwood: a few rutted trails and a crossroads, with a stable, a cow shed, a log preparation building and an open-air log yard, a farmhouse, the Blue Trout Inn, crop fields to the north-west and worked forest to the north-east. Everything lies on one level under the open sky except the buildings, which are single rooms entered by a door off the trails.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "this trail is lightly worn down"
+   "quote": "this trail is lightly worn down",
+   "text_hash": "9cc984f94ba0"
   },
   {
    "key": "mume:2671302",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Small ruts from carriages can be seen"
+   "quote": "Small ruts from carriages can be seen",
+   "text_hash": "a80757d64b72"
   },
   {
    "key": "mume:8842612",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The grass is yellowed and patchy"
+   "quote": "The grass is yellowed and patchy",
+   "text_hash": "805b4ff898fb"
   },
   {
    "key": "mume:12803968",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Ruts from carts and carriages"
+   "quote": "Ruts from carts and carriages",
+   "text_hash": "d612f7a06681"
   },
   {
    "key": "mume:6579231",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "On the trail leading into Combe"
+   "quote": "On the trail leading into Combe",
+   "text_hash": "e72c7d0a49bf"
   },
   {
    "key": "mume:13180149",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Several pigs play in their pen"
+   "quote": "Several pigs play in their pen",
+   "text_hash": "6ef9c5abffd6"
   },
   {
    "key": "mume:3392354",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "Inside the stable, there is"
+   "quote": "Inside the stable, there is",
+   "text_hash": "7c45449f082c"
   },
   {
    "key": "mume:11074480",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The ruts are quite deep"
+   "quote": "The ruts are quite deep",
+   "text_hash": "9670d1e56d00"
   },
   {
    "key": "mume:1540837",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "stored under the shed's roof"
+   "quote": "stored under the shed's roof",
+   "text_hash": "1e0829be4576"
   },
   {
    "key": "mume:3733133",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The wash of previous rains"
+   "quote": "The wash of previous rains",
+   "text_hash": "e8f92700ffbb"
   },
   {
    "key": "mume:1199518",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The sliding wall of this building"
+   "quote": "The sliding wall of this building",
+   "text_hash": "b272081b6fca"
   },
   {
    "key": "mume:9199051",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Pebbles and stones line the way"
+   "quote": "Pebbles and stones line the way",
+   "text_hash": "a06a9dfbbfcf"
   },
   {
    "key": "mume:15948869",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a large patch of forest is"
+   "quote": "a large patch of forest is",
+   "text_hash": "aa1430ab2551"
   },
   {
    "key": "mume:15647338",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Medium-sized crops grow among the cultivated"
+   "quote": "Medium-sized crops grow among the cultivated",
+   "text_hash": "e2a471ede664"
   },
   {
    "key": "mume:8419838",
@@ -141,7 +154,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "Within this large open-air building"
+   "quote": "Within this large open-air building",
+   "text_hash": "520909c59cc3"
   },
   {
    "key": "mume:12656400",
@@ -150,7 +164,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The wood floor seems to creak"
+   "quote": "The wood floor seems to creak",
+   "text_hash": "7ea6b0ac4cee"
   },
   {
    "key": "mume:1328222",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "flag:SUNDEATH"
+   "quote": "flag:SUNDEATH",
+   "text_hash": "eb3f5553aa92"
   },
   {
    "key": "mume:5413595",
@@ -168,7 +184,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A large path through the forest"
+   "quote": "A large path through the forest",
+   "text_hash": "51b63dc18c48"
   },
   {
    "key": "mume:5470393",
@@ -177,7 +194,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "reaching upwards toward the sky"
+   "quote": "reaching upwards toward the sky",
+   "text_hash": "91261d984151"
   },
   {
    "key": "mume:1459824",
@@ -186,7 +204,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Rows of crops line the area"
+   "quote": "Rows of crops line the area",
+   "text_hash": "94a278065e05"
   },
   {
    "key": "mume:8925077",
@@ -195,7 +214,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The building is made entirely out"
+   "quote": "The building is made entirely out",
+   "text_hash": "1beed5597c35"
   },
   {
    "key": "mume:708606",
@@ -204,7 +224,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a thicker canopy above the forest floor"
+   "quote": "a thicker canopy above the forest floor",
+   "text_hash": "33771402b316"
   },
   {
    "key": "mume:10325033",
@@ -213,7 +234,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "some dust moves around in the"
+   "quote": "some dust moves around in the",
+   "text_hash": "822dd7ba8396"
   }
  ],
  "ways": [],

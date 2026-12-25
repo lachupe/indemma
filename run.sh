@@ -227,6 +227,8 @@ if (( ! game )); then
   for argument in "$@"; do
     case "$argument" in --headless) unset DISPLAY WAYLAND_DISPLAY; break ;; --) break ;; esac
   done
+  audio=()
+  if runs_script "$@"; then silent_audio "$@"; fi
   limit="${INDEMMA_TIMEOUT:-900}"
   for argument in "$@"; do
     case "$argument" in
@@ -234,12 +236,12 @@ if (( ! game )); then
         # INDEMMA_ENGINE_WRAP: words put before the engine, so that a tracer sees the engine and what it starts and
         # not this script's own look at every script (tests/run_all.sh --record-deps: strace).
         if [[ "$limit" != 0 ]]; then
-          exec timeout -k 30 "$limit" ${INDEMMA_ENGINE_WRAP:-} "$engine" --path "$PWD" --max-fps 0 "${log[@]}" "$@"
+          exec timeout -k 30 "$limit" ${INDEMMA_ENGINE_WRAP:-} "$engine" --path "$PWD" --max-fps 0 "${log[@]}" ${audio[@]+"${audio[@]}"} "$@"
         fi ;;
       --) break ;;
     esac
   done
-  exec ${INDEMMA_ENGINE_WRAP:-} "$engine" --path "$PWD" --max-fps 0 "${log[@]}" "$@"
+  exec ${INDEMMA_ENGINE_WRAP:-} "$engine" --path "$PWD" --max-fps 0 "${log[@]}" ${audio[@]+"${audio[@]}"} "$@"
 fi
 export INDEMMA_RELAUNCH_CODE=75
 # FIX.826: run.sh is the developer's game, so it keeps the system's core dumps for debugging (the user, 2026-12-03:

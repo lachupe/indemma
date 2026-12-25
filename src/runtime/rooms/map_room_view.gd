@@ -737,6 +737,9 @@ const TREE_CROWN: float = 4.4
 func face_material(leaves: bool = false, cliff: bool = false) -> ShaderMaterial:
 	if leaves:
 		return Palette.shade(null, kit_tint * FACE_LEAVES, kit_saturation, 0.0, Palette.DETAIL_NONE)
+	var shell: ShaderMaterial = RockMass.shell_face(_catalogue, id)
+	if shell != null:
+		return shell
 	return LandRock.material(self, NatureKit.ROCK_TONES["cliff" if cliff else "neutral"], cliff)
 
 static func pick_varied(rng: RandomNumberGenerator, pool: Array[String], last: String) -> String:
@@ -953,10 +956,13 @@ const CEILING_HEIGHT: float = 3.3
 const SHADE: String = "Shade"
 const SUNLESS: String = "NO_SUNDEATH"
 
+static func takes_shade(sundeath: String, roof: String) -> bool:
+	return sundeath == SUNLESS or roof == BakedRooms.WHOLE
+
 func build_shade() -> void:
 	if not ceiled or sky != BakedRooms.ROOFED or open_over or has_node(SHADE):
 		return
-	if str(_catalogue.field(id, "sundeath", "")) != SUNLESS:
+	if not takes_shade(str(_catalogue.field(id, "sundeath", "")), BakedRooms.roof_state(_catalogue, id)):
 		return
 	var sheet := MeshInstance3D.new()
 	sheet.name = SHADE
@@ -966,6 +972,11 @@ func build_shade() -> void:
 	DrawReach.shadow_only(sheet)
 	sheet.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, CeilingScript.standard_edge() * wall_scale, 0.0))
 	add_child(sheet)
+
+func show_shade(on: bool) -> void:
+	var sheet := get_node_or_null(SHADE) as MeshInstance3D
+	if sheet != null:
+		sheet.visible = on
 
 func set_ceiling(on: bool) -> void:
 	if not ceiled or CaveRoomField.takes_ceiling(self):

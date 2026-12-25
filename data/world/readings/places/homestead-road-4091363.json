@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "homestead-road-4091363",
  "space": "space:homestead-road",
- "bundle_hash": "f4c902eb258c",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "Ingrove, a Beorning village inside a living wall of brush: through the gate one walks east along the stone-paved Bear's Way to a bear-shaped fountain at the Watering Hole, and north and south along Homestead Road to the walls, past a shady park, a training yard and small timber homes, stables and the chieftain's house with its bear cage. Everything lies on one level; the streets are under the sky, the homes under roofs.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "flag:SUNDEATH"
+   "quote": "flag:SUNDEATH",
+   "text_hash": "4286eef816aa"
   },
   {
    "key": "mume:9019252",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "a carefully constructed stone road paves"
+   "quote": "a carefully constructed stone road paves",
+   "text_hash": "97170636c95f"
   },
   {
    "key": "mume:2126015",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A stone road leads to a huge"
+   "quote": "A stone road leads to a huge",
+   "text_hash": "445077668b8f"
   },
   {
    "key": "mume:386569",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "large hooks bolted into the ceiling"
+   "quote": "large hooks bolted into the ceiling",
+   "text_hash": "65dd4be5d4b6"
   },
   {
    "key": "mume:3827442",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This is the central meeting place"
+   "quote": "This is the central meeting place",
+   "text_hash": "4a7d5ad938fe"
   },
   {
    "key": "mume:7949030",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This square, metal cage sits adjacent"
+   "quote": "This square, metal cage sits adjacent",
+   "text_hash": "98eb9567277f"
   },
   {
    "key": "mume:13718106",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This well-worn bit of road"
+   "quote": "This well-worn bit of road",
+   "text_hash": "0667b1b60505"
   },
   {
    "key": "mume:12975040",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The road narrows in the south"
+   "quote": "The road narrows in the south",
+   "text_hash": "a32c708282ac"
   },
   {
    "key": "mume:16695686",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The stone-paved road comes to an end"
+   "quote": "The stone-paved road comes to an end",
+   "text_hash": "8e8b02f6452e"
   },
   {
    "key": "mume:5627725",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This is the home of a warrior"
+   "quote": "This is the home of a warrior",
+   "text_hash": "9b576adb224f"
   },
   {
    "key": "mume:15320102",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "left undeveloped by the residents"
+   "quote": "left undeveloped by the residents",
+   "text_hash": "dff1dd0eb31b"
   },
   {
    "key": "mume:11097505",
@@ -114,7 +124,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This town's north-south thoroughfare ends here."
+   "quote": "This town's north-south thoroughfare ends here.",
+   "text_hash": "d281d02c4981"
   },
   {
    "key": "mume:8079938",
@@ -123,7 +134,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "spiders spin their webs overhead"
+   "quote": "spiders spin their webs overhead",
+   "text_hash": "ad14459f3b0b"
   },
   {
    "key": "mume:6456255",
@@ -132,7 +144,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "this cosy abode homes a happy couple"
+   "quote": "this cosy abode homes a happy couple",
+   "text_hash": "d0d085b70239"
   },
   {
    "key": "mume:5239464",
@@ -141,7 +154,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The earth is dry here, worn barren"
+   "quote": "The earth is dry here, worn barren",
+   "text_hash": "79f7fd79251f"
   },
   {
    "key": "mume:11889969",
@@ -150,7 +164,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "hanging from hooks in the rafters"
+   "quote": "hanging from hooks in the rafters",
+   "text_hash": "66462f9f6267"
   },
   {
    "key": "mume:4059881",
@@ -159,7 +174,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This is a tiny house."
+   "quote": "This is a tiny house.",
+   "text_hash": "0f82439bb5c1"
   },
   {
    "key": "mume:8643013",
@@ -168,7 +184,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "haphazardly nailed to the wall"
+   "quote": "haphazardly nailed to the wall",
+   "text_hash": "6de155936cd4"
   }
  ],
  "ways": [],

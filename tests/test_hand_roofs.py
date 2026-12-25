@@ -45,6 +45,8 @@ def on_plots():
 def wrong(said, crowns, designs):
     out = []
     for room, state in sorted(said.items()):
+        if state == "unknown":
+            continue
         broken = state in plots.BROKEN_ROOFS
         if room in crowns:
             held = crowns[room] == broken
@@ -63,6 +65,14 @@ class HandRoofs(unittest.TestCase):
         self.assertEqual(wrong({"1": broken, "2": broken, "3": "whole"}, {"1": True}, {"2": broken + "1", "3": ""}), [])
         self.assertEqual(wrong({"1": broken, "2": broken, "3": "whole", "4": broken}, {"1": False}, {"2": "", "3": broken + "1"}),
                          [("1", broken), ("2", broken), ("3", "whole"), ("4", broken)])
+
+    def test_a_line_that_says_unknown_needs_no_drawn_house(self):
+        self.assertEqual(wrong({"1": "unknown", "2": "unknown"}, {"1": True}, {}), [])
+
+    def test_the_rooms_whose_words_show_no_whole_roof_are_unknown_by_hand(self):
+        said = asked()
+        for room in ("101442", "119744", "105229", "7593", "5630", "110002", "98948", "8058", "120684", "22317", "113334"):
+            self.assertEqual(said.get(room), "unknown", room)
 
     def test_every_drawn_house_has_the_roof_its_hand_line_says(self):
         if not os.path.exists(EDGES):

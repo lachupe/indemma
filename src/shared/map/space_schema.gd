@@ -528,6 +528,4 @@ static func front_stair(record: Dictionary) -> String:
 static func front_into(record: Dictionary) -> String:
 	return str((record.get("front", {}) as Dictionary).get("to", ""))
 
-const WATER_GROUNDS: Array[String] = ["WATER", "RAPIDS"]
-
 const LEGEND_DOOR: String = "legend_home"
