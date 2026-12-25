@@ -12,36 +12,37 @@ verification: {}
 # PERF.221 — Standing still, the chimney shaft, the ambient sound, the loot card and the hover card do their work again every frame
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25: "on the laptop my issues were even entering the city the very first time. Everything lagged immensly."
+Outcome: while nothing changed, the chimney shaft's search, the ambient sound's mix, the loot card's pick and the hover
+card's pick are not repeated each frame, with the same picture, sound and cards. Not here: the corner grounds, the shader
+warm-up's counting, the camera rig, PERF.220's three.
+Depends on: PERF.220 (its resting pick becomes the one shared rule).
+Constraints: none beyond AGENTS.md.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none; no fact is decided here.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- With an unchanged room, frame, origin and layout the chimney shaft is not searched again; a change shows in the same frame.
+- The ambient mix is worked out again only when bed, daylight, sky, exposure or season differ; fades run as before.
+- With a resting pointer and camera both cards pick at most ten times a second; a card still comes up and goes away as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Smokes that count the work of settled frames, red on the old source, and that each input's change still does the work.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Laptop, build 220527f020, 218 standing frames under 80 ms, means: world.chimney_shaft 0.55 ms, audio.beds 0.48,
+  hud.hover_card 0.31, hud.ground_loot 0.30. The graphics card's median there is about 20 to 25 ms at scale 0.7, so work on
+  the main thread alone cannot bring the frame under that (before PERF.216; to be read again).
+- 188 of the 218 frames ran on a P core, and E-core frames were no slower: the kind of core is not the cause.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25
+Commit: none yet
+Implemented: nothing yet
+Validation: none yet
+Next action: the fixer's three parts, then one fresh review
+Blockers / unverified: the saving on the laptop
