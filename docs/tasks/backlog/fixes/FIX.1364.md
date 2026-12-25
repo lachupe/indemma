@@ -10,11 +10,12 @@ verification: {"scenario": "A front a hand gives 2.0 x 1.0 cells is drawn at tha
 topic_plan: "self"
 fast_check: "rule tests of hand_front and the front layer on a made-up 2x1 case"
 deep_check: "bake and pictures of the grown fronts"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "fix/1364-whole-cell-model-1224"
 worktree: "mume3d-refix-b"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-b", "branch": "fix/1364-whole-cell-model-1224", "started": "2026-12-24T18:14:18Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "6caf04ce67", "verdict": "hold", "check": ["test_house_model_owner.py"], "source": "storage/verify-queue/review-repaired-1225.md", "holders": ["indemma-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1364 — A model a hand gives a whole cell or more is drawn small, and no building can span two rooms
@@ -82,3 +83,15 @@ Blockers / unverified: see the proof levels under Cause
 ## Note 2026-12-24
 
 fix/1364-whole-cell-model-1224 @ 7532988f35, pushed, not landed. Cause: hand_front() (space_doors.py, space_entries.gd) dropped a size of a cell or more. Changed: size carried; front layer no longer cuts it to the side, along_of and the window handle it (building_fronts.window(), seat_census); house-15120 -> Dunland_Longhouse 2x1 over 15120+15121; made-up 2x1 rule test. UNRUN: all tests, gate, bake, pictures. To check after bake: the grown fronts (24 by the edges scan, incl. legend homes house_waves wrote as [1,1]); whether 648 S and 1358 W [2,1] seat.
+
+## Independent review 2026-12-25 · 6caf04ce67 · indemma-reviewer-1225
+
+- reviewer: indemma-reviewer-1225
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: 6caf04ce67
+- verdict: hold
+- check: test_house_model_owner.py
+- source: storage/verify-queue/review-repaired-1225.md
+- holders: indemma-reviewer-1225
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
