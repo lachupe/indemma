@@ -2,7 +2,7 @@ import zlib
 
 import numpy as np
 
-from bake.far import far_levels as fl
+from bake.far import far_levels as fl, land_drawn
 
 
 class Drawer:
@@ -19,7 +19,16 @@ class Drawer:
     def picture(self, row, given):
         look = packet(self.reads, row.key, given) if isinstance(row.key, tuple) else (row.key, given)
         seed = int(fl.digest_of((look, self.drew))[:16], 16)
-        return np.random.default_rng(seed).integers(0, 256, row.size, np.uint8).tobytes()
+        rng = np.random.default_rng(seed)
+        if "reduces" not in row.spec:
+            return rng.integers(0, 256, row.size, np.uint8).tobytes()
+        pictures = []
+        for step in row.spec["reduces"]:
+            one = rng.integers(0, 256, tuple(step["shape"]) + (4,), np.uint8)
+            if step["name"].startswith("words"):
+                one[..., :] = np.where(np.array(step["ids"]) >= land_drawn.MATERIAL_ROWS, 0, one)
+            pictures.append(one.tobytes())
+        return b"".join(pictures)
 
     def __call__(self, feed):
         self.calls.append([row.key for row in feed.rows])

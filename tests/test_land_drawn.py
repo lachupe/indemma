@@ -23,98 +23,191 @@ from test_cover_field import made_up  # noqa: E402
 from test_far_levels import BOX, World  # noqa: E402
 
 SIDE = 32
-NONE = land_drawn.NO_ID
+NONE = land_drawn.WORD_NONE
+UNITS = (SIDE / 4.0, SIDE / 4.0)
 
 
-def word(first, second, ratio=1.0):
-    packed = first | second << land_drawn.ID_BITS | int(round((ratio - 0.5) * 2.0 * land_drawn.RATIO_STEPS)) << land_drawn.RATIO_AT
-    return [land_drawn.WORD_FLOOR + (packed >> (land_drawn.WORD_BITS * k) & 127) for k in range(3)]
+def word(first, second=NONE, ratio=1.0):
+    return [land_drawn.WORD_FLOOR + first, land_drawn.WORD_FLOOR + second, land_drawn.WORD_FLOOR + int(round(land_drawn.WORD_STEPS * ratio))]
 
 
-def painted(height=SIDE, side=SIDE):
-    held = np.zeros((land_drawn.PASSES, height, side, 4), np.uint8)
-    held[1, ..., :3], held[1, ..., 3] = word(NONE, NONE), 255
+def passes_of(rooms=True, units=UNITS):
+    held = {}
+    for row in land_drawn.draws(rooms):
+        height, width = int(units[1] / row["texel"]), int(units[0] / row["texel"])
+        held[row["name"]] = np.zeros((height, width, 4), np.uint8)
+    held["N2"][..., :3] = word(NONE)
     return held
 
 
-def reduced(held, tone_texel=2):
-    return land_drawn.reduce(held.tobytes(), held.shape[2], tone_texel)
+def one(name, passes, units=UNITS, rooms=True):
+    row = next(row for row in land_drawn.reduces(units, rooms) if row["name"] == name)
+    return land_drawn.reduce_one(row, passes)
 
 
 class Reduce(unittest.TestCase):
     def test_the_tone_is_the_mean_in_linear_light(self):
-        held = painted()
-        held[0, :, ::2, :3] = 255
-        self.assertTrue((reduced(held).tone[..., :3] == 188).all())
+        held = passes_of()
+        held["N0"][:, ::2, :3] = 255
+        self.assertTrue((one("near", held)[..., :3] == 188).all())
 
     def test_one_colour_comes_back_as_itself(self):
         for value in range(256):
-            held = painted()
-            held[0, ..., :3] = value
-            self.assertTrue((reduced(held).tone[..., :3] == value).all(), value)
+            held = passes_of()
+            held["C0"][..., :3] = value
+            self.assertTrue((one("far", held)[..., :3] == value).all(), value)
+
+    def test_the_near_tone_is_made_at_half_a_unit_and_the_far_at_one(self):
+        held = passes_of()
+        self.assertEqual(one("near", held).shape[:2], (int(2 * UNITS[1]), int(2 * UNITS[0])))
+        self.assertEqual(one("far", held).shape[:2], (int(UNITS[1]), int(UNITS[0])))
+
+    def test_the_near_tone_is_never_drawn_coarser_than_a_sixteenth(self):
+        for rooms in (True, False):
+            self.assertEqual({row["name"]: row["texel"] for row in land_drawn.draws(rooms)}["N0"], 0.0625)
 
     def test_a_lone_material_is_one_id_with_the_whole_texel(self):
-        held = painted()
-        held[1, ..., :3] = word(5, NONE)
-        made = reduced(held)
+        held = passes_of()
+        held["N2"][..., :3] = word(5)
+        made = land_drawn.drawn_of(land_drawn.reduce_passes(held, land_drawn.reduces(UNITS, True)), True)
         self.assertEqual(made.ids, [5])
         self.assertTrue((made.shares == 255).all())
 
     def test_ratio_one_gives_one_id_though_the_word_names_two(self):
-        held = painted()
-        held[1, ..., :3] = word(9, 4, 1.0)
-        self.assertEqual(reduced(held).ids, [9])
+        held = passes_of()
+        held["N2"][..., :3] = word(9, 4, 1.0)
+        made = land_drawn.drawn_of(land_drawn.reduce_passes(held, land_drawn.reduces(UNITS, True)), True)
+        self.assertEqual(made.ids, [9])
 
     def test_a_ratio_shares_the_texel_between_its_two_ids(self):
-        held = painted()
-        held[1, ..., :3] = word(9, 4, 0.5 + 16 / 62.0)
-        made = reduced(held)
+        held = passes_of()
+        held["N2"][..., :3] = word(9, 4, 0.75)
+        made = land_drawn.drawn_of(land_drawn.reduce_passes(held, land_drawn.reduces(UNITS, True)), True)
         self.assertEqual(made.ids, [4, 9])
-        self.assertTrue(np.array_equal(made.shares[:, 0, 0], [62, 193]))
+        self.assertTrue(np.array_equal(made.shares[:, 0, 0], [64, 191]))
 
     def test_the_shares_of_a_texel_sum_to_what_is_covered(self):
         rng = np.random.default_rng(7)
-        held = painted()
-        covered = rng.random((SIDE, SIDE)) < 0.7
+        held = passes_of()
+        size = held["N2"].shape[0]
+        covered = rng.random((size, size)) < 0.7
         for y, x in np.argwhere(covered):
             first, second = rng.choice(28, 2, replace=False)
-            held[1, y, x, :3] = word(int(first), int(second), rng.uniform(0.5, 1.0))
-        made = reduced(held)
-        part = covered.reshape(SIDE // 4, 4, SIDE // 4, 4).mean((1, 3))
-        self.assertTrue(np.array_equal(made.shares.astype(int).sum(0), np.floor(part * 255 + 0.5).astype(int)))
+            held["N2"][y, x, :3] = word(int(first), int(second), rng.uniform(0.5, 1.0))
+        pictures = land_drawn.reduce_passes(held, land_drawn.reduces(UNITS, True))
+        made = land_drawn.drawn_of(pictures, True)
+        self.assertTrue(np.array_equal(made.shares.astype(int).sum(0), pictures["covered"][..., 0]))
         self.assertEqual(made.ids, sorted(made.ids))
 
-    def test_every_channel_lands_in_its_own_place(self):
-        held = painted(height=16)
-        for at, value in enumerate((10, 20, 30, 40)):
-            held[2, ..., at] = value
-        held[0, ..., 3] = 50
-        for at, value in enumerate((60, 70, 80, 90)):
-            held[3, ..., at] = value
-        made = reduced(held)
-        self.assertEqual(made.facts.shape, (4, 8, 4))
-        self.assertEqual(made.tone.shape, (2, 4, 4))
-        self.assertEqual(made.marks.shape, (2, 4, 4))
-        self.assertEqual(made.facts[0, 0].tolist(), [10, 20, 30, 40])
-        self.assertEqual(int(made.tone[0, 0, 3]), 60)
-        self.assertEqual(made.marks[0, 0].tolist(), [70, 90, 50, 80])
+    def test_an_id_beyond_the_material_rows_stops_the_bake(self):
+        held = passes_of()
+        held["N2"][..., :3] = word(land_drawn.MATERIAL_ROWS)
+        with self.assertRaises(ValueError):
+            land_drawn.drawn_of(land_drawn.reduce_passes(held, land_drawn.reduces(UNITS, True)), True)
 
-    def test_the_tone_may_be_kept_at_one_unit(self):
-        self.assertEqual(reduced(painted(), 1).tone.shape, (8, 8, 4))
+    def test_the_owner_of_a_texel_is_the_one_most_samples_name(self):
+        held = passes_of()
+        held["N0"][..., 3] = 5
+        held["N0"][:5, :16, 3] = 2
+        got = one("owner", held)
+        self.assertEqual(int(got[0, 0, 0]), 5)
+        held["N0"][:10, :16, 3] = 2
+        self.assertEqual(int(one("owner", held)[0, 0, 0]), 2)
+
+    def test_the_cliff_is_the_colour_of_the_sheer_samples_only(self):
+        held = passes_of()
+        held["N4"][..., :3] = 200
+        held["N4"][:16, :16, :3] = 40
+        held["N4"][:16, :16, 3] = 255
+        got = one("cliff", held)
+        self.assertEqual(got[0, 0, 3], 255)
+        self.assertTrue((got[0, 0, :3] == 40).all())
+        self.assertEqual(got[3, 3, 3], 0)
+
+    def test_a_sheer_texel_colours_the_texels_round_it_and_nothing_farther(self):
+        weight = np.zeros((20, 20), np.uint8)
+        weight[10, 10] = 255
+        colour = np.full((20, 20, 3), 90, np.uint8)
+        far = np.full((20, 20, 3), 7, np.uint8)
+        got = land_drawn.cliff_of(colour, weight, far)
+        self.assertTrue((got[10, 10 + land_drawn.CLIFF_SPREAD] == 90).all())
+        self.assertTrue((got[10, 10 + land_drawn.CLIFF_SPREAD + 1] == 7).all())
+
+    def test_spot_shares_add_by_kind(self):
+        held = passes_of()
+        held["C4"][..., :] = 0
+        held["C4"][..., 0] = 3 * 255 // land_drawn.SPOT_STEPS
+        held["C4"][..., 1] = 5 * 255 // land_drawn.SPOT_STEPS
+        held["C5"][..., 0] = 100
+        held["C5"][..., 1] = 50
+        pictures = land_drawn.reduce_passes(held, land_drawn.reduces(UNITS, True))
+        made = land_drawn.drawn_of(pictures, True)
+        self.assertEqual(sorted(made.spots), [3, 5])
+        self.assertTrue((made.spots[3] == 100).all() and (made.spots[5] == 50).all())
+
+    def test_a_ratio_of_two_tones_over_the_bare_one(self):
+        held = passes_of()
+        held["N0"][..., :3] = 100
+        held["C7"][..., :3] = 90
+        held["C8"][..., :3] = 110
+        got = one("crown", held)
+        self.assertTrue((np.abs(got[..., 0].astype(int) - round(255 * 20 / 100)) <= 1).all())
+
+    def test_reach_is_how_much_of_the_tone_the_halved_cover_takes_away(self):
+        held = passes_of()
+        held["C0"][..., :3] = 100
+        held["C12"][..., :3] = 75
+        held["C6"][..., 0] = 255
+        got = one("reach_far", held)
+        self.assertTrue((np.abs(got[..., 0].astype(int) - 128) <= 1).all())
+
+    def test_every_channel_lands_in_its_own_place(self):
+        held = passes_of()
+        held["N3"][..., :] = (10, 20, 30, 40)
+        held["C2"][..., :] = (50, 60, 70, 80)
+        held["C3"][..., :] = (90, 100, 110, 120)
+        held["C6"][..., :] = (255, 130, 0, 255)
+        held["N4"][..., 3] = 255
+        made = land_drawn.drawn_of(land_drawn.reduce_passes(held, land_drawn.reduces(UNITS, True)), True)
+        self.assertEqual(made.facts[0, 0].tolist(), [10, 20, 30, 40])
+        self.assertEqual(made.marks_a[0, 0, [0, 1]].tolist(), [50, 60])
+        self.assertEqual(made.marks_b[0, 0].tolist(), [90, 100, 70, 110])
+        self.assertEqual(made.told[0, 0, [2, 3]].tolist(), [130, 80])
+        self.assertEqual(int(made.stony[0, 0]), 120)
+        self.assertTrue((made.sheer == 255).all())
+        self.assertEqual(made.near.shape, (int(2 * UNITS[1]), int(2 * UNITS[0]), 3))
+        self.assertEqual(made.told.shape[:2], (int(UNITS[1] / 2), int(UNITS[0] / 2)))
+
+    def test_a_tile_without_a_room_has_no_pictures_of_one(self):
+        made = land_drawn.drawn_of(land_drawn.reduce_passes(passes_of(False), land_drawn.reduces(UNITS, False)), False)
+        self.assertEqual((made.owner, made.near_bare, made.far_bare), (None, None, None))
+        self.assertNotIn("N1", {row["name"] for row in land_drawn.draws(False)})
+
+    def test_every_picture_is_made_of_a_draw_whole_blocks_wide(self):
+        for rooms in (True, False):
+            names = {row["name"] for row in land_drawn.draws(rooms)}
+            for row in land_drawn.reduces(UNITS, rooms):
+                self.assertTrue({row["source"], row["source_b"], row["reference"], row["state"]} <= names, row["name"])
+            self.assertLessEqual(len(names), land_drawn.MAX_DRAWS)
 
     def test_a_picture_cut_short_is_refused(self):
+        plan = land_drawn.reduces(UNITS, True)
         with self.assertRaises(ValueError):
-            land_drawn.reduce(painted().tobytes()[:-4], SIDE, 2)
+            land_drawn.split(bytes(land_drawn.bytes_of(plan) - 4), plan)
 
     def test_a_piece_reads_back_as_it_was_packed(self):
         rng = np.random.default_rng(3)
-        for tone_texel in (1, 2):
-            held = rng.integers(0, 256, (land_drawn.PASSES, 16, SIDE, 4), np.uint8)
-            made = reduced(held, tone_texel)
+        for rooms in (True, False):
+            held = passes_of(rooms)
+            for name in ("N0", "C0", "C2", "C3", "N3"):
+                held[name][...] = rng.integers(0, 256, held[name].shape, np.uint8)
+            held["N0"][..., 3] = rng.integers(0, 10, held["N0"].shape[:2], np.uint8)
+            made = land_drawn.drawn_of(land_drawn.reduce_passes(held, land_drawn.reduces(UNITS, rooms)), rooms)
             back = land_drawn.unpack(land_drawn.pack(made))
-            self.assertEqual((back.ids, back.tone_texel), (made.ids, tone_texel))
-            for name in ("shares", "facts", "tone", "marks"):
+            self.assertEqual(back.ids, made.ids)
+            for name in ("shares", "facts", "near", "far", "cliff", "told", "marks_a", "marks_b", "stony", "sheer"):
                 self.assertTrue(np.array_equal(getattr(back, name), getattr(made, name)), name)
+            self.assertEqual(back.owner is None, not rooms)
 
 
 class Resume(unittest.TestCase):
@@ -124,7 +217,7 @@ class Resume(unittest.TestCase):
         self.store = store_mod.Store(os.path.join(self.tmp.name, "p.sqlite"))
         rows = {} if land_drawn.STEP in manifest.STEP_CODE else {land_drawn.STEP: manifest.StepCode(("bake.far.land_drawn",), (), (), (), ())}
         for patch in (mock.patch.dict(os.environ, {pool_size.ENV: "1"}), mock.patch.dict(manifest.STEP_CODE, rows),
-                      mock.patch.object(fl, "PLACE", geo.level(land_drawn.TEXEL, 64, land_drawn.PASSES, 16)),
+                      mock.patch.object(fl, "PLACE", geo.level(land_drawn.COARSE_TEXEL, 64, land_drawn.MAX_DRAWS, 16)),
                       mock.patch.object(fl, "LEVELS", (flf.level(64, 8, 2, 4),))):
             patch.start()
             self.addCleanup(patch.stop)
@@ -306,7 +399,7 @@ class Rows(unittest.TestCase):
         self.assertGreaterEqual(finest, fl.PLACE["texel"])
 
     def test_every_input_of_the_place_painter_is_bound_pinned_or_left(self):
-        known = (test_land_bind.binder_names() | set(land_inputs.PALETTE) | set(land_table.FAR_UNBOUND) | {"bake_pass"}
+        known = (test_land_bind.binder_names() | set(land_inputs.PALETTE) | set(land_table.FAR_UNBOUND) | set(land_table.PLACE_DRAWN) | {"bake_pass"}
                  | set().union(land_table.BAKE_SET, land_table.FAR_SET, land_table.PLACE_SET, land_table.FAR_GLOBALS, land_table.PLACE_GLOBALS))
         self.assertEqual(sorted(test_land_bind.producer_uniforms("bake/land_painter/land_tone.gdshader") - known), [])
 
