@@ -1998,7 +1998,7 @@ def ring_covers(faces, answers, gates, bays):
 
 
 def ring_gate(faces, gates):
-    if not gates or any(not info["row"].get("hung") for info in gates.values()):
+    if not gates:
         return None
     hung = [dict(info["row"]["hung"]) for info in gates.values()]
     out = [(one.pop("out"), one.pop("foot")) for one in hung]

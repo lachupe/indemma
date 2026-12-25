@@ -91,21 +91,21 @@ WHY_NONE += (SIDE_WHY,)
 
 
 def ways_in(edges):
-    out = []
+    primary, secondary = [], []
     for e in edges:
         p = e.get("portal") or {}
         face = p.get("face")
         if e.get("kind") != "drawn" or face not in ("a", "b"):
             continue
-        out.append(("%s:%s" % (e.get(face, ""), str(e.get("dir_" + face, "")).lower()), e, p))
+        primary.append(("%s:%s" % (e.get(face, ""), str(e.get("dir_" + face, "")).lower()), e, p))
         by_space = p.get("by_space") or {}
         for entry in p.get("spaces") or ():
             sub_face = entry.get("face")
             if sub_face not in ("a", "b") or str(entry.get("look", "")) == "none":
                 continue
             sub = dict(entry, **(by_space.get(str(entry.get("space", ""))) or {}))
-            out.append(("%s:%s" % (e.get(sub_face, ""), str(e.get("dir_" + sub_face, "")).lower()), e, sub))
-    return out
+            secondary.append(("%s:%s" % (e.get(sub_face, ""), str(e.get("dir_" + sub_face, "")).lower()), e, sub))
+    return primary + secondary
 
 
 def one_ways(edges):

@@ -173,6 +173,18 @@ class Rules(unittest.TestCase):
         self.assertEqual(mc.drawn_table([hidden], {}), {"10:west": {"drawn": "front"}})
         self.assertEqual([k for k, _e, _p in mc.ways_in([hidden])], ["10:west"])
 
+    def test_a_secondary_face_never_takes_the_row_of_another_edges_primary(self):
+        first = {"a": "10", "b": "20", "dir_a": "west", "dir_b": "east", "key": "10:west|20:east", "kind": "drawn",
+                 "class_pair": "under>land/into-space",
+                 "portal": {"face": "a", "space": "space:west", "look": "door", "piece": "door",
+                            "spaces": [{"face": "b", "space": "space:east", "look": "model", "icon": "waymark"}],
+                            "by_space": {"space:east": {"piece": "waymark"}}}}
+        second = {"a": "20", "b": "30", "dir_a": "east", "dir_b": "west", "key": "20:east|30:west", "kind": "drawn",
+                  "class_pair": "land>under/into-space",
+                  "portal": {"face": "a", "space": "space:other", "look": "door", "piece": "door"}}
+        self.assertEqual([k for k, _e, _p in mc.ways_in([first, second])], ["10:west", "20:east", "20:east"])
+        self.assertEqual(mc.drawn_table([first, second], {}), {"10:west": {"drawn": "front"}, "20:east": {"drawn": "front"}})
+
 
 class World(unittest.TestCase):
     """The rule of the baked file: every way into a place has exactly one word, `none` only with a reason of the closed list."""

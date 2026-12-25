@@ -102,20 +102,19 @@ def outward(a, b):
     return (0.0 - dy / length, dx / length)
 
 
-def walls_at(courses, row, side):
+def _segments_at(segs, row, side, sign):
     x0, y0, x1, y1 = float(row[0]), float(row[1]), float(row[0]) + float(row[2]), float(row[1]) + float(row[3])
     out = SIDES[side]
     axis = 0 if out[0] else 1
     line = {"north": y1, "south": y0, "east": x1, "west": x0}[side]
     lo, hi = (y0, y1) if axis == 0 else (x0, x1)
-    standing = []
-    for course in courses or ():
-        for s in wall_segments(course):
-            a, b = s["a"], s["b"]
-            if outward(a, b)[axis] * out[axis] > 0.5 and meet.on_one_line(a[axis], line) \
-                    and min(max(a[1 - axis], b[1 - axis]), hi) - max(min(a[1 - axis], b[1 - axis]), lo) > AXIS_EPS:
-                standing.append(s)
-    return standing
+    return [s for s in segs if outward(s["a"], s["b"])[axis] * out[axis] * sign > 0.5
+            and meet.on_one_line(s["a"][axis], line)
+            and min(max(s["a"][1 - axis], s["b"][1 - axis]), hi) - max(min(s["a"][1 - axis], s["b"][1 - axis]), lo) > AXIS_EPS]
+
+
+def walls_at(courses, row, side):
+    return _segments_at((s for course in courses or () for s in wall_segments(course)), row, side, 1.0)
 
 
 def assembly_at(courses, row, side):
@@ -136,20 +135,8 @@ def walls_on_face(courses, space, row, side):
     own = walls_at((courses or {}).get(space) or (), row, side)
     if own:
         return own
-    x0, y0, x1, y1 = float(row[0]), float(row[1]), float(row[0]) + float(row[2]), float(row[1]) + float(row[3])
-    out = SIDES[side]
-    axis = 0 if out[0] else 1
-    line = {"north": y1, "south": y0, "east": x1, "west": x0}[side]
-    lo, hi = (y0, y1) if axis == 0 else (x0, x1)
-    standing = []
-    for town_courses in (courses or {}).values():
-        for course in town_courses:
-            for s in segments_beyond(course, space):
-                a, b = s["a"], s["b"]
-                if outward(a, b)[axis] * out[axis] < -0.5 and meet.on_one_line(a[axis], line) \
-                        and min(max(a[1 - axis], b[1 - axis]), hi) - max(min(a[1 - axis], b[1 - axis]), lo) > AXIS_EPS:
-                    standing.append(s)
-    return standing
+    return _segments_at((s for town_courses in (courses or {}).values() for course in town_courses
+                         for s in segments_beyond(course, space)), row, side, -1.0)
 
 
 def hung_faces(row, on_wall):
