@@ -73,3 +73,7 @@ Implemented: nothing
 Validation: none
 Next action: after FEAT.224 lands; the user picks the Pony-recipe list above
 Blockers / unverified: none
+
+## Dependency taken from this record's own text, whole ticket (2026-12-25)
+
+Depends on: FEAT.224

@@ -84,3 +84,7 @@ Design note storage topics/feat-633/review-43/claude-1221/everywhere.md, pilot f
 ## Census of everything built outside the towns, 2026-12-24
 
 576 places outside the cities; 4358 of their room sides still stand on the old wall kit (whole world 20490; Moria and the Blue Mountains halls 3296, cities in work 3386, caves and mines 9450). 16 batches, 459 places, and a return-later list (old Numenorean forts, Dunland, hobbit holes, orc towers, mills, temples, tents, tree homes): storage/topics/feat-633/review-43/claude-1221/outside-census-1224.md, .json, .py. The user's go for all of them is in FEAT.633. First samples: four stone forts and towers (feat/outside-forts-1224), three timber homes (feat/outer-homes-1224).
+
+## Dependency taken from this record's own text, and user review (2026-12-25)
+
+Depends on: FEAT.690, FEAT.691

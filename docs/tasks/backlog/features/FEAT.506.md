@@ -69,3 +69,7 @@ Filed on the user's word (2026-12-08). Keep: kind (bug, idea, map; idea is new h
 ## Refresh 2026-12-22
 
 Ready: feat/505b-logger-ring is on main (a04f891a71, 2026-12-04). Start with slice 1. `KIND_BUG` in src/runtime/features/edit/mapedit_request.gd has no caller in the game yet, so what F11 filed as a "bug report" went out as a change request.
+
+## Dependency taken from this record's own text, the player feedback kind (2026-12-25)
+
+Depends on: FEAT.559, FEAT.561

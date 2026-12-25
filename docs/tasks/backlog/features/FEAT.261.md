@@ -54,3 +54,7 @@ side, fall to the far level (FAR_UNDER under the band's lowest point) along a wa
 at that level reaches FAR; a side where a sea body reaches the border carries the sea's sheet on to the horizon. The taper only lowers a
 point and never touches a room's. tests/frame_land_made_up_smoke.gd check_edge() holds it. Development pictures (the laptop): 1618,
 1732, 11530, 7989, 13246 wide, for the far level. Next: slice 1b (sector intents, bake), then slice 2 (rivers).
+
+## Dependency taken from this record's own text, whole ticket (2026-12-25)
+
+Depends on: FEAT.260

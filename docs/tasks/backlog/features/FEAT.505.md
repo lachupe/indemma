@@ -164,3 +164,7 @@ backtraces (test machine), a live bug ticket (no button yet).
 
 Slice 3 (side pieces as whole MultiMesh buffers) is the means of PERF.50's first slice with PERF.14 (side_draw long frames); take it first of the performance work.
 The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now. Points: * transcript stays an issue * keybinds are ugly * networking is in c++ already, client directly should not have any issues, i guess? * engine in C++ will requre a rewrite in case we manage to go web, right? webassembly wont work, right? So, we got to focus on frame time, async processing and similar things. Frame time may be high, but blocked frame time must be below 15ms or so. If we will not manage to get that - then we need C++ engine etc. Write everything down in tickets (update PERF tickets), align with laptop and second agent on arch. Push for stabilization, but we shall place this topic higher on priority list." Earlier: "Player keypresses MUST be processed instantly."
+
+## Dependency taken from this record's own text, slice 2 (2026-12-25)
+
+Depends on: FEAT.375

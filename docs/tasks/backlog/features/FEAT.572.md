@@ -57,3 +57,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Dependency taken from this record's own text, whole ticket (2026-12-25)
+
+Depends on: FEAT.571

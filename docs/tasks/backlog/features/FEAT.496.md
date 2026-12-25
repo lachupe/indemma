@@ -41,3 +41,7 @@ Implemented: nothing; filed from the study
 Validation: none
 Next action: after FEAT.495
 Blockers / unverified: none
+
+## Dependency taken from this record's own text, whole ticket (2026-12-25)
+
+Depends on: FEAT.495

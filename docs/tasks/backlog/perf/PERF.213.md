@@ -50,3 +50,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-23
 
 From the review of FIX.1498 (arch storage topics/bugfixing-1223/review-1498.md; by reading at 30c69bac44). A side is asked only when the build starts (map_window.gd wants_build(), still_wants_side()), not at the swap (replace_view()), so a rebuild whose side has changed back in between still goes through. In run 201155 of long_frames_smoke 7 rooms were rebuilt for a side, 117565 twice; for none is the need shown. First step: count swaps whose side is no longer wanted (no change of behaviour); only if they are many, ask again at the swap and drop the copy. Room building is the largest cost while walking on the laptop. After PERF.212, FIX.1498 and PERF.206, same files.
+
+## Dependency taken from this record's own text, same files (2026-12-25)
+
+Depends on: PERF.206

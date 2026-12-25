@@ -43,3 +43,7 @@ Implemented: nothing yet
 Validation: none yet
 Next action: after FEAT.262
 Blockers / unverified: none
+
+## Dependency taken from this record's own text, whole ticket (2026-12-25)
+
+Depends on: FEAT.262

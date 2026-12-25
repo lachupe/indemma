@@ -39,3 +39,7 @@ Implemented: nothing; record only
 Validation: none yet
 Next action: pick up when unblocked; claim with tools/claim.sh
 Blockers / unverified: needs the elven ruined pieces of FEAT.241 (which depends on feat/builder-kits landing); defiled models (row 4) from Model generation
+
+## Dependency taken from this record's own text, needs its elven ruined pieces (2026-12-25)
+
+Depends on: FEAT.241

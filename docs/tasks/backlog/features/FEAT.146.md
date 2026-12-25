@@ -76,3 +76,7 @@ A first case for the decks over a void inside instances (I5, I6): 110131 Plank, 
 Acceptance: an indoor room with a span prop draws only the deck between its two ways, with a dark drop on both sides, and water below where the words name it.
 
 Capture lines: `plank-110131:110131:orbit:0:0.6:14`
+
+## Dependency taken from this record's own text, I2 onward (2026-12-25)
+
+Depends on: FEAT.137
