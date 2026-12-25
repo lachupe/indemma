@@ -5,7 +5,7 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Small fixes"
+owner: "5ecc9e93-87be-5f95-9c96-cd78e101d8e7"
 verification: {"test": "One strip at the window's top right edge holds music, the status marks, the time, the link mark, report and, in the corner, the gear; find and grid stand under the minimap's right corner; the link mark has no words and a click on it connects"}
 worker_size: "medium"
 topic_plan: "self"
@@ -15,7 +15,7 @@ implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
 stage: "in-progress"
 branch: "feat/top-strip-1225"
 worktree: "mume3d-top-strip"
-assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-top-strip", "branch": "feat/top-strip-1225", "started": "2026-12-25T00:24:06Z"}
+assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "machine": "archalpha", "worktree": "mume3d-top-strip", "branch": "feat/top-strip-1225", "started": "2026-12-25T00:24:06Z"}
 ---
 
 # FEAT.775 — One strip along the top right: music, status, link mark, report, gear; the minimap's buttons under the minimap
