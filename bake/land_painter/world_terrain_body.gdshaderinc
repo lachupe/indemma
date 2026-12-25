@@ -18,6 +18,7 @@ uniform vec3 road_color : source_color = vec3(0.482, 0.435, 0.341);
 #include "res://bake/land_painter/cover_ground.gdshaderinc"
 #include "res://bake/land_painter/ground_surface.gdshaderinc"
 #include "res://bake/land_painter/road_surface.gdshaderinc"
+#include "res://bake/land_painter/land_foam.gdshaderinc"
 #include "res://bake/land_painter/road_wear.gdshaderinc"
 
 uniform int bake_pass = 0;
@@ -522,7 +523,9 @@ void fragment() {
 	float surf_near = 1.0 - smoothstep(0.25, 0.6, PIXEL_WIDTH(world_xz));
 	if (water_detail > 0.5 && sea_kind > 0.001 && sea_kind < 0.999 && surf_near > 0.0) {
 #ifdef LAND_TONE
-		surf = sea_surf(world_xz, 1.0 - sea_kind, land_clock, mix(SEA_CALM, SEA_STRONG, ocean)) * surf_near;
+		vec2 foam = foam_split(sea_surf(world_xz, 1.0 - sea_kind, land_clock, mix(SEA_CALM, SEA_STRONG, ocean)) * surf_near, ocean);
+		surf = foam.x;
+		color = mix(color, SEA_CAP, foam.y);
 #else
 		color = mix(color, SEA_CAP, sea_surf(world_xz, 1.0 - sea_kind, land_clock, mix(SEA_CALM, SEA_STRONG, ocean)) * surf_near);
 #endif

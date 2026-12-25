@@ -611,7 +611,7 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
   no paint is made or shipped that nothing has asked for secret ways. 7p also stops where paths have no clear order at a point a path is drawn.
 - **Materials and spot kinds**: a tile holds at most 12 of each. What covers more than 1 % along a line between two tiles is in both; at
   the shared texels a tile shows only what its neighbours hold too, so the two agree. The log names the weight left out.
-- **Paths outside owned land** are no paint: 8n writes them into the ways from the roads of 8g's fields. Ways are left blank in the cells of water rooms (kinds 4 to 6); way a's red is the width factor of a marked way.
+- **Paths outside owned land** are no paint: 8n writes them into the ways from the roads of 8g's fields. Ways are kept in the cells of water rooms too; way a's red is the width factor of a marked way.
 - **Reads** only pieces of the store, no file of another step.
 - **Redo**: only tiles whose drawing, paint, walks, miniatures or neighbours' materials changed; the file is written when a tile did.
 - **Judged** by step 10 (`land_place` in `STAGES`, `bake/far/land_place_check.py`): the file against the pieces, the ways and the

@@ -120,7 +120,6 @@ def faults(folder, store):
         if name in pieces and land_place.unpack_tile(name, pieces[name])[1]._replace(patches=()) != tile._replace(patches=()):
             out["store"].append(name)
         mine = owned_points(owned, box, key)
-        blank = homes.blank(key)
         for state, laid in (("bare", frozenset()), ("all laid", subjects)):
             layers = lpf.compose(doc, key, laid)
             for side in ("east", "west", "south", "north"):
@@ -128,10 +127,9 @@ def faults(folder, store):
             if state == "bare":
                 way_a, way_b = lpf.quadrants(layers[lpf.WAYS])[:2]
                 paint, ways = points.cut(key)
-                kept = mine & ~blank
-                if (way_a[..., 1:] != paint[..., 1:])[kept].any() or (way_b != ways)[kept].any() or way_a[mine & blank].any() or way_b[mine & blank].any():
+                if (way_a[..., 1:] != paint[..., 1:])[mine].any() or (way_b != ways)[mine].any():
                     out["ways"].append(name)
-        out["pairs"] += ["%s in %s" % (pair, name) for pair in pair_faults(doc, key, walks, corners, mine & ~blank)]
+        out["pairs"] += ["%s in %s" % (pair, name) for pair in pair_faults(doc, key, walks, corners, mine)]
     for (key, state, side), line in lines.items():
         there = (key[0] + BESIDE[side][0], key[1] + BESIDE[side][1]) if side in BESIDE else None
         if there in doc.tiles:
