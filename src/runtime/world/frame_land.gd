@@ -336,9 +336,10 @@ static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector
 	var storeys: int = at + 5 * count
 	var kinds := at + 2 * count
 	var room_offset := SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+	var held := held_columns(e, per, origin, floors)
 	for k: int in range(count):
 		heights[k] = float(body.decode_s16(at + 2 * k)) / 100.0 - lift
-		if body.decode_s8(storeys + k) > shown:
+		if body.decode_s8(storeys + k) > shown and held[k] != 0:
 			heights[k] = minf(heights[k], cut)
 		if body[kinds + k] == ROOM:
 			heights[k] += room_offset
@@ -347,6 +348,29 @@ static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector
 	under_floors(heights, e, per, origin, floors, plots, body.slice(at + 4 * count, storeys) if not plots.is_empty() else PackedByteArray(), sockets,
 			body.slice(storeys, storeys + count) if not plots.is_empty() else PackedByteArray())
 	return heights
+
+## The columns (one byte a point, 1 held) that lie in the rectangle of a room drawn with the storey shown or under it (`floors`, floors_of()): the
+## only columns whose higher land is cut at the storey shown (FIX.711). A column with no such room stands at its full height, its edge a face.
+static func held_columns(e: Dictionary, per: int, origin: Vector3i, floors: Array) -> PackedByteArray:
+	var wide: int = int(e["wide"]) * per
+	var deep: int = int(e["deep"]) * per
+	var held := PackedByteArray()
+	held.resize(wide * deep)
+	var step: float = Grid.SIZE / float(per)
+	var west: float = window_x(e, per, origin, 0)
+	var north: float = window_z(e, per, origin, 0)
+	for found: Dictionary in floors:
+		if bool(found.get("channel", false)):
+			continue
+		var rect: Rect2 = found["rect"]
+		var i0: int = maxi(ceili((rect.position.x - west) / step - 0.5), 0)
+		var i1: int = mini(floori((rect.end.x - west) / step - 0.5), wide - 1)
+		var j0: int = maxi(ceili((rect.position.y - north) / step - 0.5), 0)
+		var j1: int = mini(floori((rect.end.y - north) / step - 0.5), deep - 1)
+		for j: int in range(j0, j1 + 1):
+			for i: int in range(i0, i1 + 1):
+				held[j * wide + i] = 1
+	return held
 
 static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, origin: Vector3i, floors: Array, plots := PackedByteArray(),
 		water := PackedByteArray(), sockets := PackedByteArray(), levels := PackedByteArray()) -> void:

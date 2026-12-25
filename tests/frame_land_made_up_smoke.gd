@@ -5,7 +5,8 @@ extends "res://tests/test_support.gd"
 # body of sea (bed -1.5, level 0) and its east half open land standing 3 up, rock never drawn. The file decodes; the land's mesh is built with a face
 # at the drop; the water sheet is at the body's level, as the sea's; a room's middle in the body is a room of the sea, whose water the land's sheet draws alone. FIX.449: the surround's
 # rock round a room under rock a storey up keeps under the land's rooms and water (SurroundField.cap_at()). The land is cut at the storey
-# shown (the east half is storey 1's): with storey 0 shown no point or face stands over storey 0's cut; with the top storey shown it is whole.
+# shown (the east half is storey 1's), FIX.711: a column with no room drawn at the storey shown or under it stands whole whatever the storey shown;
+# a column in the rectangle of such a room has no point or face over the shown storey's cut.
 # FIX.504: a room drawn with the storey shown has no land over its floor, whatever the cut or the land's height there.
 # FEAT.261, the frame's edge (check_edge(), a frame of 12 by 10 cells): no skirt; the land falls to the far level at its border, so no
 # vertical step stands there; past the border only the far plane, flat at that level; the taper never raises a point and leaves a
@@ -498,15 +499,17 @@ func check_body_surface() -> void:
 			check(material != null and not veil, "a %s's sheet is the water's surface, not the see-through sheet over a room under water" % kind)
 		node.free()
 
-## The land cut at the storey shown (FrameLand.make()), as the window draws no room of a storey over the body's: with storey s shown no
-## vertex of the land (tops, faces, skirt) stands over the higher of s's cut level and the highest point of a storey at or under s; with
-## the top storey shown the land is whole (its highest point drawn). A rule over every storey of the frame, not this file's numbers.
+## The land at the storey shown (FrameLand.make()), FIX.711: a column with no room drawn at the storey shown or under it (no `floors`
+## rectangle over it) stands at its full height, so the highest point of the land is drawn whatever the storey shown; a column in the
+## rectangle of such a room is cut: with storey s shown no vertex of the land (tops, faces, skirt) stands over the higher of s's cut level and
+## the highest point of a storey at or under s. A rule over every storey of the frame, not this file's numbers.
 func check_cut(land: FrameLandFile) -> void:
 	var storeys: Array = land.entry(&"f")["storeys"]
 	var top: int = int(storeys[1])
 	var highest: float = -INF
 	for k: int in range(land.point_count(&"f")):
 		highest = maxf(highest, land.height_at_index(&"f", k))
+	var east := Rect2(0.5 * Grid.SIZE, -0.5 * Grid.SIZE, Grid.SIZE, Grid.SIZE)
 	for shown: int in range(int(storeys[0]), top + 1):
 		var own: float = -INF
 		for k: int in range(land.point_count(&"f")):
@@ -516,9 +519,15 @@ func check_cut(land: FrameLandFile) -> void:
 		var drawn: float = -INF
 		for point: Vector3 in (FrameLand.make(land, &"f", Vector3i.ZERO, [Color(0.4, 0.5, 0.3)], shown)["ground"] as Array)[0]:
 			drawn = maxf(drawn, point.y)
-		check(drawn <= most + 0.001, "storey %d shown: no land over its cut (%.2f, the cut %.2f)" % [shown, drawn, most])
-		if shown == top:
-			check(is_equal_approx(drawn, highest), "the top storey shown: the land is whole (%.2f of %.2f)" % [drawn, highest])
+		check(is_equal_approx(drawn, highest), "storey %d shown, no room under the land: the land stands whole (%.2f of %.2f)" % [shown, drawn, highest])
+		var held: float = -INF
+		var floors: Array = [{"rect": east, "floor": highest - 1.0}]
+		for point: Vector3 in (FrameLand.make(land, &"f", Vector3i.ZERO, [Color(0.4, 0.5, 0.3)], shown, floors)["ground"] as Array)[0]:
+			held = maxf(held, point.y)
+		if shown < top:
+			check(held <= most + 0.001, "storey %d shown, a room under the land: no land over its cut (%.2f, the cut %.2f)" % [shown, held, most])
+		else:
+			check(held <= highest - 1.0 + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND) + 0.001, "the top storey shown: a room's floor is the only cut (%.2f)" % held)
 	var low: Node3D = FrameLand.build(land, &"f", Vector3i.ZERO, [Color.WHITE], null, int(storeys[0]))
 	var whole: Node3D = FrameLand.build(land, &"f", Vector3i.ZERO, [Color.WHITE], null, top)
 	check((low.get_node("Land") as MeshInstance3D).mesh != (whole.get_node("Land") as MeshInstance3D).mesh, "the mesh is kept by the storey shown")
