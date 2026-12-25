@@ -131,6 +131,15 @@ func run() -> void:
 	var mesh: ArrayMesh = GemLeaves.panel_mesh(PIECE, real_panel())
 	print("gem_panel_smoke: panel mesh ", mesh.get_aabb() if mesh != null else "null", " side row empty: ", WayRecords.side_row(map, "31", "east").is_empty(),
 			" conceals: ", DiscoveryPolicy.row_conceals(WayRecords.side_row(map, "31", "east")))
+	var dbg: Node3D = (load(NatureKit.path_of(PIECE)) as PackedScene).instantiate()
+	for m: Node in dbg.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		var ar: Array = mi.mesh.surface_get_arrays(0)
+		var vv: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]
+		var nn: Variant = ar[Mesh.ARRAY_NORMAL]
+		var uu: Variant = ar[Mesh.ARRAY_TEX_UV]
+		var ii: Variant = ar[Mesh.ARRAY_INDEX]
+		print("gem_panel_smoke: ", mi.name, " surfaces ", mi.mesh.get_surface_count(), " v ", vv.size(), " n ", (nn as PackedVector3Array).size() if nn != null else -1, " uv ", (uu as PackedVector2Array).size() if uu != null else -1, " idx ", (ii as PackedInt32Array).size() if ii != null else -1, " aabb ", mi.mesh.get_aabb(), " rel ", NatureMeshes.relative_transform(mi, dbg), " cut ", GemLeaves.is_cut(NatureKit.entry_of(PIECE)), " leaf ", GemLeaves.is_leaf(mi))
 	var panel: Node3D = view.get_node_or_null(GemLeaves.PANEL + "east") as Node3D
 	check(panel != null, "a hidden way's leaf has its wall patch")
 	if panel == null:
