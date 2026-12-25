@@ -18,6 +18,7 @@ var _built: Dictionary = {}
 var _looks_done: bool = false
 var _meshes: Dictionary[String, Mesh] = {}
 var _materials: Dictionary[String, ShaderMaterial] = {}
+var _even_paths: Dictionary[String, bool] = {}
 var here: String = ""
 
 
@@ -168,7 +169,11 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 	if look.size() > 1 and float(look[1]) >= 0.0:
 		patch["saturation"] = float(look[1])
 	var colours: Array = Palette.for_room(patch)
-	var step: Color = Palette.WALL_SHADES[clampi(shade, 0, Palette.WALL_SHADES.size() - 1)]
+	var path: String = TypedRead.text(facts, "path")
+	if not _even_paths.has(path):
+		_even_paths[path] = WallKits.even_file(path)
+	var even: bool = _even_paths[path]
+	var step: Color = Color.WHITE if even else Palette.WALL_SHADES[clampi(shade, 0, Palette.WALL_SHADES.size() - 1)]
 	var tone: Color = Color.WHITE
 	if look.size() > 3 and look[3] is Array and (look[3] as Array).size() >= 3:
 		var rgb: Array = look[3]
@@ -195,6 +200,17 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 				break
 		made = WallSurfaces.dressed(Palette.shade(source, tint * step * tone, saturation))
 	return made
+
+static func cave_look(look: Array, rock: String, facts: Dictionary) -> Array:
+	if rock.is_empty() or WallKits.stone_of_file(TypedRead.text(facts, "path")).is_empty():
+		return look
+	var worn: Array = look.duplicate()
+	worn.resize(4)
+	worn[0] = rock
+	worn[1] = look[1] if look.size() > 1 else -1.0
+	worn[2] = look[2] if look.size() > 2 else ""
+	worn[3] = [1.0, 1.0, 1.0]
+	return worn
 
 static func lining_of(finish: Dictionary, side: String) -> Dictionary:
 	return TypedRead.dict(finish, "faces").get(side, finish)
@@ -1226,6 +1242,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 		elif finish != null:
 			paired = paired_panels(by_edge[edge], pieces.kit_meshes)
 		var groups := TypedRead.dict(by_edge, edge)
+		var cave_rock: String = pieces.cave_rock(TileStore.of(catalogue), pieces.edge_index[edge], catalogue) if pieces.edge_index.has(edge) else ""
 		if hides_way and closes_edge(catalogue, edge):
 			groups = ClosedBays.of_side(pieces, catalogue, edge, tile).over(groups)
 		if paints and PaintedArch.shown_on(catalogue, edge):
@@ -1261,7 +1278,7 @@ func build(pieces: SidePieces, node: Node3D, prepared: Dictionary, catalogue: Ma
 			DrawReach.far(layer, float(row[5]), row[6])
 			var material := piece_finish(finish, str(row[0]))
 			if material == null:
-				material = material_of(shape, str(row[0]), row[1], int(row[2]), facts)
+				material = material_of(shape, str(row[0]), cave_look(row[1], cave_rock, facts), int(row[2]), facts)
 			layer.material_override = material
 			layer.set_meta("opaque_material", material)
 			DrawReach.cast(layer)

@@ -232,7 +232,7 @@ class Made(unittest.TestCase):
                 mock.patch.object(side_frames.landform_field, "hill_and_dry", return_value=(set(), {})), \
                 mock.patch.object(side_frames.way_records, "sides", return_value={}), mock.patch.object(side_frames, "lay_frames", return_value=[]), \
                 mock.patch.object(earthworks_spec, "on_map", return_value=stated), \
-                mock.patch.object(fl, "run", side_effect=lambda *args: given.append(args[-1]) or blank):
+                mock.patch.object(fl, "run", side_effect=lambda *_args, works, **_named: given.append(works) or blank):
             side_frames.lay("", table, "", "", town={}, land=("", None, {}), dikes=told)
         self.assertEqual(given, [stated])
         self.assertEqual(len(told), 1)

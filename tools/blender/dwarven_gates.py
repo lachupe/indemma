@@ -78,19 +78,30 @@ def weave(light, dark, wide, high, period):
     return np.clip(out, 0.0, 1.0)
 
 
+def bent(patch, steep):
+    down, right = np.gradient(patch.mean(2) * steep)
+    normal = np.stack([-right, down, np.ones(down.shape)], 2)
+    return normal / np.linalg.norm(normal, axis=2, keepdims=True) * 0.5 + 0.5
+
+
 class Sheet:
     def __init__(self):
         self.pixels = np.full((SIDE, SIDE, 3), 0.4, np.float32)
+        self.normals = None
         self.places = {}
         self.x = self.y = self.row = 0
 
-    def put(self, kind, patch):
+    def put(self, kind, patch, steep=0.0):
         high, wide = patch.shape[:2]
         if self.x + wide + 8 > SIDE:
             self.x, self.y, self.row = 0, self.y + self.row, 0
         if self.y + high + 8 > SIDE:
             raise ValueError("no room for %s" % kind)
         self.pixels[self.y:self.y + high + 8, self.x:self.x + wide + 8] = np.pad(patch, ((4, 4), (4, 4), (0, 0)), "edge")
+        if steep:
+            if self.normals is None:
+                self.normals = np.full((SIDE, SIDE, 3), (0.5, 0.5, 1.0), np.float32)
+            self.normals[self.y:self.y + high + 8, self.x:self.x + wide + 8] = np.pad(bent(patch, steep), ((4, 4), (4, 4), (0, 0)), "edge")
         self.places.setdefault(kind, []).append((self.x + 4, self.y + 4, wide, high))
         self.x += wide + 8
         self.row = max(self.row, high + 8)
@@ -208,7 +219,7 @@ class Gate:
             low, high = sorted((side * x0, side * x1))
             self.block((low, y0, -deep), (high, y1, deep), kind, **more)
 
-    def object(self, image):
+    def object(self, image, normals=None):
         mesh = bpy.data.meshes.new(self.name)
         mesh.from_pydata([(v.x, -v.z, v.y) for v in self.verts], [], self.faces)
         layer = mesh.uv_layers.new(name="UVMap")
@@ -222,6 +233,11 @@ class Gate:
         look = made.node_tree.nodes.new("ShaderNodeTexImage")
         look.image = image
         made.node_tree.links.new(look.outputs["Color"], shader.inputs["Base Color"])
+        if normals:
+            relief, bend = made.node_tree.nodes.new("ShaderNodeTexImage"), made.node_tree.nodes.new("ShaderNodeNormalMap")
+            relief.image = normals
+            made.node_tree.links.new(relief.outputs["Color"], bend.inputs["Color"])
+            made.node_tree.links.new(bend.outputs["Normal"], shader.inputs["Normal"])
         mesh.materials.append(made)
         thing = bpy.data.objects.new(self.name, mesh)
         bpy.context.scene.collection.objects.link(thing)
@@ -300,14 +316,22 @@ def gate(name, sheet, ruined):
     return made
 
 
+def pictured(name, pixels, folder, colours="sRGB"):
+    image = bpy.data.images.new(name, SIDE, SIDE, is_data=colours != "sRGB")
+    image.pixels.foreach_set(np.concatenate([pixels[::-1], np.ones((SIDE, SIDE, 1), np.float32)], 2).astype(np.float32).ravel())
+    image.filepath_raw, image.file_format = os.path.join(folder, name + ".png"), "PNG"
+    image.save()
+    loaded = bpy.data.images.load(image.filepath_raw)
+    loaded.colorspace_settings.name = colours
+    return loaded
+
+
 def write(name, sheet, folder, out, build):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    image = bpy.data.images.new(name, SIDE, SIDE)
-    image.pixels.foreach_set(np.concatenate([sheet.pixels[::-1], np.ones((SIDE, SIDE, 1), np.float32)], 2).astype(np.float32).ravel())
-    image.filepath_raw, image.file_format = os.path.join(folder, "stone.png"), "PNG"
-    image.save()
+    stone = pictured("stone", sheet.pixels, folder)
+    normals = pictured("relief", sheet.normals, folder, "Non-Color") if sheet.normals is not None else None
     made = build(sheet)
-    made.object(bpy.data.images.load(image.filepath_raw))
+    made.object(stone, normals)
     bpy.ops.export_scene.gltf(filepath=os.path.join(out, name + ".glb"), export_format="GLB", export_apply=True, export_yup=True,
                               export_image_format="JPEG", export_image_quality=90, export_animations=False)
     return made

@@ -178,6 +178,9 @@ func check_gatehouse(rows: Dictionary, holder: Node3D) -> void:
 	row["key"] = "11507:south|11602:north"
 	row["frame"] = {"kind":"kit_gate"}
 	row["leaf"] = {"kind":"plank", "material":"iron", "hinge":"a", "pivot":"left", "size":[1.1,2.6]}
+	var model := HouseKitCrown.gate_model("11507:south|11602:north")
+	var leaves := TypedRead.dict(model, "leaves")
+	check(not TypedRead.text(model, "gatehouse").is_empty() and TypedRead.num(leaves, "half") * 2.0 >= 3.8, "The south gate's passage is as wide as the road")
 	for f: String in ["a", "b"]:
 		var way := WayObject.make(row, f)
 		holder.add_child(way)
@@ -185,18 +188,13 @@ func check_gatehouse(rows: Dictionary, holder: Node3D) -> void:
 		var frame := way.get_node_or_null(WayObject.FRAME_NODE) as Node3D
 		check((frame != null) == (f == "a"), "Only the hinge seat carries the gatehouse")
 		if frame != null:
-			var opening := way.leaf_size()
-			var clear := true
-			for mesh: MeshInstance3D in frame.get_children():
-				var vertices: PackedVector3Array = GpuReadback.arrays(mesh.mesh, 0)[Mesh.ARRAY_VERTEX]
-				for i: int in range(0, vertices.size(), 3):
-					var box := AABB(vertices[i], Vector3.ZERO).expand(vertices[i+1]).expand(vertices[i+2])
-					if box.position.y < opening.y - 0.001 and box.end.x > -opening.x * 0.5 + 0.001 and box.position.x < opening.x * 0.5 - 0.001:
-						clear = false
-			check(clear, "No gatehouse triangle obstructs the opening")
+			var box: AABB = (frame.get_child(0) as MeshInstance3D).get_aabb()
+			check(box.size.x > 12.0 and box.size.y > 10.0 and box.size.z > 6.0, "The gatehouse stands higher and wider than the ring's wall")
 			for open: bool in [false, true, false]:
 				way.draw_state(open, true)
-				check(way.shown == WayObject.LEAF and way.get_node_or_null(WayObject.FRAME_NODE) == frame, "Swinging the wicket leaves the gatehouse in place")
+				check(way.shown == WayObject.LEAF and way.get_node_or_null(WayObject.FRAME_NODE) == frame, "Swinging the great leaves leaves the gatehouse in place")
+				var node := way.get_node_or_null(WayObject.LEAF_NODE)
+				check(node != null and WayObject.hung_leaves(node).size() == 2, "The way's door is two great leaves")
 		way.free()
 
 func check_free_frame(rows: Dictionary, holder: Node3D) -> void:

@@ -1157,6 +1157,26 @@ class TownCourse(unittest.TestCase):
         self.assertFalse(ring.course_open_ground(world, {"key": "r:west|", "a": "r", "dir_a": "west", "kind": "closed",
                                                          "kit_a": {"roofed": True}}))
 
+    def test_a_hand_gatehouse_gets_its_gap_with_no_kit_piece_and_no_lintel(self):
+        from bake.inputs import hand_gatehouse
+        world, edges = self.world(course=self.course(self.square(10, 10, 11, 11)))
+        for e in edges:
+            if e["key"] == "r:south|":
+                e.update(kind="drawn", portal={"piece": "gate", "look": "model"})
+        world["way_sides"] = {"r:south|": {"faces": {"a": {"room": "r", "dir": "south", "secret": False, "covered": False,
+                                                           "window": {"height": 2.6, "width": 1.1}}}}}
+        hand = {"r:south|": {"passage_half": 2.0, "gap": 4.2}}
+        with mock.patch.object(hand_gatehouse, "read", return_value=hand):
+            R, pieces, _, _ = self.lay(world, edges)
+        south = [p for p in self.wall(pieces) if abs(p.y - self.south_wall_center()) < 1e-3]
+        self.assertEqual(self.wall(pieces, "Gate_Arch"), [], "no kit gate piece")
+        self.assertFalse([p for p in south if p.lift > 0 and abs(p.x - 160.0) < 2.0], "no lintel wall over the gap")
+        ends = min(abs(p.x - 160.0) - p.wr for p in south if p.lift <= 0 and abs(p.x - 160.0) > 1.0)
+        self.assertAlmostEqual(ends, 2.1, places=2, msg="the wall ends 0.1 m inside each tower's passage face")
+        cut = R["result"]["plan"]["r:south|"]["cut"]
+        self.assertEqual((cut["width"], cut["shape"]), (4.2, "open"))
+        self.assertAlmostEqual(cut["height"], self.wall_tall(), places=1)
+
     def way_world(self, covered_r, covered_outside=True, towers=(), portal=True):
         world, edges = self.world(course=self.course(self.square(10, 10, 11, 11), towers=towers))
         for e in edges:

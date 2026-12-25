@@ -2334,7 +2334,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     flat = flat_of(out_dir, edges)
     from bake.side_pieces import side_frames as sf
     sf.table_rooms(world, table, map_path, overlays_dir)
-    world["open_world"] = True
+    world["open_world"], world["kit_ways"] = True, sk.named_ways()
     result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(folder), sb.steps_of(out_dir), memo), world, edges, doc, ground)
     framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (folder, frames_to or out_dir), ground, memo, shell)
     result["way_through"] = through

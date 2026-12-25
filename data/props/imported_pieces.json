@@ -5364,6 +5364,16 @@
 			"item": 24,
 			"what": "tangle of green leaves with orange-red blooms and a yellow flower on top (wild, ragged)"
 		},
+		"way_iron_throne": {
+			"path": "res://assets/props/meshy-ways/Way_Iron_Throne_Raised_Dais.glb",
+			"width": 1.8,
+			"depth": 1.6,
+			"height": 3.0,
+			"centre": true,
+			"kit": "ways",
+			"item": 9,
+			"what": "an immense throne of black rusted iron plates and riveted bars, no dais, flat back to the wall, seat facing +Z; its seat mended (FIX.1369: Meshy left out the second seat triangle); only for the halls whose words name an iron throne (7928, 102838, 9321)"
+		},
 		"way_rock_cut_steps": {
 			"path": "res://assets/props/meshy-ways/Way_Rock_Cut_Steps.glb",
 			"width": 1.8,
@@ -6858,6 +6868,85 @@
 			"kit": "kits-study2-props",
 			"item": 2,
 			"what": "a hanging trade sign: a wrought-iron arm about 1.2 m long on a wall plate with a blank wooden board hanging from it"
+		},
+		"dwarven_causeway_tee": {
+			"path": "res://assets/house_parts/dwarven/causeway-tee.glb",
+			"lod": [
+				"res://assets/house_parts/dwarven/causeway-tee_LOD1.glb",
+				"res://assets/house_parts/dwarven/causeway-tee_LOD2.glb"
+			],
+			"width": 16.0,
+			"depth": 11.5,
+			"height": 14.345,
+			"centre": false,
+			"kit": "house-parts-dwarven",
+			"what": "a three-way junction of a solid dwarven causeway: level paving with a low worn kerb, dust and rubble at its edges, sheer masonry sides that go black 14 below; the way along X from -8 to 8, the arm to z 8, origin on the deck's middle",
+			"walk": {
+				"width": 6.64,
+				"across": -2.25,
+				"top": 14.0,
+				"level": [
+					-7.92,
+					7.92
+				],
+				"profile": [
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0
+				]
+			}
+		},
+		"dwarven_causeway_bend": {
+			"path": "res://assets/house_parts/dwarven/causeway-bend.glb",
+			"lod": [
+				"res://assets/house_parts/dwarven/causeway-bend_LOD1.glb",
+				"res://assets/house_parts/dwarven/causeway-bend_LOD2.glb"
+			],
+			"width": 11.5,
+			"depth": 11.5,
+			"height": 14.348,
+			"centre": false,
+			"kit": "house-parts-dwarven",
+			"what": "a bend of the solid dwarven causeway: the long arm from x -8, the short arm to z 8, origin on the deck's middle",
+			"walk": {
+				"width": 11.12,
+				"across": -0.01,
+				"top": 14.0,
+				"level": [
+					-5.693,
+					5.693
+				],
+				"profile": [
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.0,
+					14.019
+				]
+			}
+		},
+		"white_rock_blade": {
+			"path": "res://assets/house_parts/dwarven/white-rock.glb",
+			"lod": [
+				"res://assets/house_parts/dwarven/white-rock_LOD1.glb",
+				"res://assets/house_parts/dwarven/white-rock_LOD2.glb"
+			],
+			"width": 3.780,
+			"depth": 4.508,
+			"height": 3.794,
+			"centre": false,
+			"kit": "house-parts-dwarven",
+			"what": "a great pale rock that juts out of a wall like a sword, long and thick at the root, notches picked out of it, cracked wall stone round its root; the wall's face at z -1.2, its broken point to z 2.65, its foot under the floor"
 		},
 		"ks2_dwarven_causeway_corner": {
 			"path": "res://assets/props/meshy-ks2/Dwarven_Causeway_Corner.glb",
@@ -11809,6 +11898,16 @@
 			"kit": "bm-halls",
 			"item": 35,
 			"what": "a long bar counter of veined stone with tankards and a jug (Khazad Kheled-Baruk: \"a counter of pure marble marks the bar\")"
+		},
+		"bmh_marble_throne": {
+			"path": "res://assets/props/meshy-bm-halls/Dwarven_Marble_Throne.glb",
+			"width": 0.8057,
+			"depth": 0.8032,
+			"height": 0.9512,
+			"centre": true,
+			"kit": "bm-halls",
+			"item": 19,
+			"what": "a throne of pale marble with grey veins, gold knotwork and three steps, the obsidian throne's mesh with its picture inverted (Telolet's War Room: \"a grand marble throne sits, engraved with the past deeds of its owner\"; Collapsed Chamber: \"a dusty marble throne\")"
 		},
 		"bmh_stone_mushroom_table": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Mushroom_Table.glb",

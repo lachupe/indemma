@@ -1,0 +1,1141 @@
+{
+	"name": "rivendell-hillside",
+	"who": "the user, 2026-12-24: \"I like the idea of raising that ground. Please try to slope it. Try to find a solution for this.\"",
+	"note": "Before / after (x, y of the south-west corner, width x depth, cells of 16 m): 8020 Vineyards 397.5, -28.5, 1x1 -> 397.5, -28.5, 1x3.5, so that the east climb starts at the vineyards and 101335 keeps its six cells; the home 95144 from the plot north of 8020 to the one west of its upper end; the home 110004 from the plot north of the Bees' Garden, now the bank under the lane, to the one south of the garden's east home; the Entrance Hall 99001 stays where it stands; the garden path 105227 394, -22.5, 0.5x1 -> 394, -26.5, 0.5x5, from the Hunter's Guild to the northern entrance; 8064 Entrance and 8062 Patio over it 393.5, -25.5, 1x1 -> 0.5x1, beside the path.",
+	"rooms": [
+		{
+			"room": "map:105227",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"at": [
+				398.25,
+				-7.0,
+				0.0
+			],
+			"size": [
+				0.5,
+				5.0
+			],
+			"evidence": "105227 Path towards the Northern Part of Elrond's Home: in the town 394, -22.5, 0.5x1 -> 394, -26.5, 0.5x5 (cells x, y south-west corner, width x depth). The garden path climbs the hillside from the Hunter's Guild 115621 to the northern entrance 105225 and meets both: \"It raises a bit towards the north and finally leads to one of the entrances of the sprawled Last Homely Home\". Undo: drop this line"
+		},
+		{
+			"room": "map:8062",
+			"frame": "space:rivendell-2",
+			"at": [
+				393.75,
+				-25.0,
+				-1.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "8062 Patio: 393.5, -25.5, 1x1 -> 393.5, -25.5, 0.5x1 (cells x, y south-west corner, width x depth). It stays over the Entrance 8064, half a cell wide with it: the garden path 105227 climbs past its floor beside it. Undo: drop this line"
+		},
+		{
+			"room": "map:7989",
+			"frame": "space:rivendell-2",
+			"at": [
+				393.125,
+				-31.0,
+				-2.0
+			],
+			"size": [
+				0.75,
+				1.0
+			],
+			"evidence": "7989 Pier on the Bruinen: 392.5, -31.5, 1x1 -> 392.75, -31.5, 0.75x1 (cells x, y south-west corner, width x depth). It leaves its west quarter to the garden 111189 and the ledge 111188 beside it, which would lie under its floor; it runs down from the River House 7990 to the water. \"a pier on the Bruinen which lies to the east\" (111189). Undo: drop this line"
+		}
+	],
+	"spaces": {
+		"space:rivendell-2": {
+			"hillside": {
+				"storey": -2,
+				"area": [
+					386.5,
+					-31.5,
+					399.5,
+					-13.0
+				],
+				"lines": [
+					{
+						"x": 389.0,
+						"points": [
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-30.5,
+								0.0
+							],
+							[
+								-26.5,
+								0.0
+							],
+							[
+								-25.5,
+								0.9
+							],
+							[
+								-24.5,
+								3.0
+							],
+							[
+								-19.5,
+								14.0
+							],
+							[
+								-17.5,
+								14.0
+							],
+							[
+								-14.0,
+								20.0
+							]
+						]
+					},
+					{
+						"x": 389.48,
+						"points": [
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-30.5,
+								0.0
+							],
+							[
+								-26.5,
+								0.0
+							],
+							[
+								-25.5,
+								0.036
+							],
+							[
+								-24.5,
+								3.0
+							],
+							[
+								-22.5,
+								8.936
+							],
+							[
+								-20.8,
+								9.566
+							],
+							[
+								-20.1,
+								14.034
+							],
+							[
+								-19.5,
+								14.086
+							],
+							[
+								-17.5,
+								14.086
+							],
+							[
+								-14.0,
+								20.0
+							]
+						]
+					},
+					{
+						"x": 389.5,
+						"points": [
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-30.0,
+								-0.5
+							],
+							[
+								-29.0,
+								-0.5
+							],
+							[
+								-28.98,
+								0.0
+							],
+							[
+								-25.5,
+								0.0
+							],
+							[
+								-24.5,
+								3.0
+							],
+							[
+								-22.5,
+								9.0
+							],
+							[
+								-20.8,
+								9.5
+							],
+							[
+								-20.1,
+								14.09
+							],
+							[
+								-17.5,
+								14.09
+							],
+							[
+								-14.0,
+								20.0
+							]
+						]
+					},
+					{
+						"x": 390.5,
+						"points": [
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-30.0,
+								-0.55
+							],
+							[
+								-29.0,
+								-0.55
+							],
+							[
+								-28.98,
+								0.0
+							],
+							[
+								-23.6,
+								0.0
+							],
+							[
+								-23.0,
+								4.4
+							],
+							[
+								-22.45,
+								9.2
+							],
+							[
+								-20.8,
+								9.2
+							],
+							[
+								-20.1,
+								14.28
+							],
+							[
+								-17.5,
+								14.28
+							],
+							[
+								-14.0,
+								20.0
+							]
+						]
+					},
+					{
+						"x": 390.52,
+						"points": [
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-31.0,
+								-3.4
+							],
+							[
+								-30.52,
+								-3.4
+							],
+							[
+								-30.5,
+								-0.6
+							],
+							[
+								-29.0,
+								-0.6
+							],
+							[
+								-28.98,
+								0.0
+							],
+							[
+								-23.6,
+								0.0
+							],
+							[
+								-23.0,
+								4.4
+							],
+							[
+								-22.45,
+								9.2
+							],
+							[
+								-20.8,
+								9.2
+							],
+							[
+								-20.1,
+								14.284
+							],
+							[
+								-17.5,
+								14.284
+							],
+							[
+								-14.0,
+								20.0
+							]
+						]
+					},
+					{
+						"x": 391.4,
+						"points": [
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-31.0,
+								-3.4
+							],
+							[
+								-30.52,
+								-3.4
+							],
+							[
+								-30.5,
+								-0.7
+							],
+							[
+								-29.0,
+								-0.7
+							],
+							[
+								-28.98,
+								0.0
+							],
+							[
+								-23.6,
+								0.0
+							],
+							[
+								-23.0,
+								4.4
+							],
+							[
+								-22.45,
+								9.2
+							],
+							[
+								-20.8,
+								9.2
+							],
+							[
+								-20.1,
+								14.45
+							],
+							[
+								-17.5,
+								14.45
+							],
+							[
+								-14.0,
+								20.0
+							]
+						]
+					},
+					{
+						"x": 391.5,
+						"points": [
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-31.0,
+								-3.4
+							],
+							[
+								-30.52,
+								-3.4
+							],
+							[
+								-30.5,
+								-0.7
+							],
+							[
+								-29.0,
+								-0.7
+							],
+							[
+								-28.98,
+								0.0
+							],
+							[
+								-24.5,
+								0.0
+							],
+							[
+								-23.6,
+								1.32
+							],
+							[
+								-23.0,
+								4.4
+							],
+							[
+								-22.45,
+								9.2
+							],
+							[
+								-20.8,
+								9.2
+							],
+							[
+								-20.1,
+								14.47
+							],
+							[
+								-17.5,
+								14.47
+							],
+							[
+								-14.0,
+								20.0
+							]
+						]
+					},
+					{
+						"x": 391.52,
+						"points": [
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-31.0,
+								-3.4
+							],
+							[
+								-30.52,
+								-3.4
+							],
+							[
+								-30.5,
+								0.0
+							],
+							[
+								-24.5,
+								0.0
+							],
+							[
+								-23.6,
+								1.584
+							],
+							[
+								-23.0,
+								4.4
+							],
+							[
+								-22.45,
+								9.2
+							],
+							[
+								-20.8,
+								9.2
+							],
+							[
+								-20.1,
+								14.474
+							],
+							[
+								-17.5,
+								14.474
+							],
+							[
+								-14.0,
+								20.0
+							]
+						]
+					},
+					{
+						"x": 391.6,
+						"points": [
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-31.0,
+								-3.4
+							],
+							[
+								-30.52,
+								-3.4
+							],
+							[
+								-30.5,
+								0.0
+							],
+							[
+								-24.5,
+								0.0
+							],
+							[
+								-23.0,
+								4.4
+							],
+							[
+								-22.45,
+								9.2
+							],
+							[
+								-20.8,
+								9.2
+							],
+							[
+								-20.1,
+								14.49
+							],
+							[
+								-17.5,
+								14.49
+							],
+							[
+								-14.0,
+								20.0
+							]
+						]
+					},
+					{
+						"x": 392.75,
+						"points": [
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-31.0,
+								-3.4
+							],
+							[
+								-30.52,
+								-3.4
+							],
+							[
+								-30.5,
+								0.0
+							],
+							[
+								-24.5,
+								0.0
+							],
+							[
+								-23.0,
+								4.4
+							],
+							[
+								-22.45,
+								9.2
+							],
+							[
+								-20.8,
+								9.2
+							],
+							[
+								-20.1,
+								14.705
+							],
+							[
+								-17.5,
+								14.705
+							],
+							[
+								-14.0,
+								20.0
+							]
+						]
+					},
+					{
+						"x": 392.77,
+						"points": [
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-30.5,
+								0.0
+							],
+							[
+								-24.5,
+								0.0
+							],
+							[
+								-23.0,
+								4.4
+							],
+							[
+								-22.45,
+								9.2
+							],
+							[
+								-20.8,
+								9.2
+							],
+							[
+								-20.1,
+								14.708
+							],
+							[
+								-17.5,
+								14.708
+							],
+							[
+								-14.0,
+								20.0
+							]
+						]
+					},
+					{
+						"x": 393.1,
+						"points": [
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-30.5,
+								0.0
+							],
+							[
+								-24.5,
+								0.0
+							],
+							[
+								-23.0,
+								4.4
+							],
+							[
+								-22.45,
+								9.2
+							],
+							[
+								-20.8,
+								9.2
+							],
+							[
+								-20.1,
+								14.77
+							],
+							[
+								-17.5,
+								14.77
+							],
+							[
+								-14.0,
+								20.0
+							]
+						]
+					},
+					{
+						"x": 394.0,
+						"points": [
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-30.5,
+								0.0
+							],
+							[
+								-26.5,
+								0.0
+							],
+							[
+								-22.5,
+								9.2
+							],
+							[
+								-20.8,
+								9.2
+							],
+							[
+								-20.1,
+								14.94
+							],
+							[
+								-17.5,
+								14.94
+							],
+							[
+								-14.0,
+								20.0
+							]
+						]
+					},
+					{
+						"x": 395.0,
+						"points": [
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-30.5,
+								0.0
+							],
+							[
+								-26.5,
+								0.0
+							],
+							[
+								-22.5,
+								9.2
+							],
+							[
+								-20.8,
+								9.2
+							],
+							[
+								-20.1,
+								15.13
+							],
+							[
+								-17.5,
+								15.13
+							],
+							[
+								-14.0,
+								20.0
+							]
+						]
+					},
+					{
+						"x": 396.5,
+						"points": [
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-30.5,
+								0.0
+							],
+							[
+								-26.0,
+								0.0
+							],
+							[
+								-22.5,
+								9.2
+							],
+							[
+								-20.8,
+								9.2
+							],
+							[
+								-20.1,
+								15.41
+							],
+							[
+								-17.5,
+								15.41
+							],
+							[
+								-14.0,
+								20.0
+							]
+						]
+					},
+					{
+						"x": 397.5,
+						"points": [
+							[
+								-31.5,
+								-3.6
+							],
+							[
+								-30.5,
+								0.0
+							],
+							[
+								-27.0,
+								0.0
+							],
+							[
+								-25.0,
+								2.5
+							],
+							[
+								-19.5,
+								15.6
+							],
+							[
+								-17.5,
+								15.6
+							],
+							[
+								-14.0,
+								20.0
+							]
+						]
+					}
+				],
+				"rooms": [
+					"map:8044",
+					"map:101329",
+					"map:101336",
+					"map:101330",
+					"map:101331",
+					"map:101332",
+					"map:101333",
+					"map:101334",
+					"map:101335",
+					"map:8020",
+					"mume:3747059",
+					"mume:9757994",
+					"mume:2953510"
+				],
+				"ramps": {
+					"map:105212": [
+						[
+							-26.5,
+							4.6
+						],
+						[
+							-22.5,
+							9.2
+						],
+						[
+							-21.5,
+							9.2
+						]
+					],
+					"map:105226": [
+						[
+							-21.5,
+							9.2
+						],
+						[
+							-20.5,
+							9.2
+						]
+					],
+					"map:105227": [
+						[
+							-26.5,
+							0.0
+						],
+						[
+							-22.5,
+							9.2
+						],
+						[
+							-21.5,
+							9.2
+						]
+					],
+					"mume:2431258": [
+						[
+							-30.0,
+							-0.6
+						],
+						[
+							-29.5,
+							-0.6
+						]
+					],
+					"mume:9024135": [
+						[
+							-30.5,
+							-0.65
+						],
+						[
+							-30.0,
+							-0.65
+						]
+					],
+					"mume:15234188": [
+						[
+							-31.0,
+							-3.4
+						],
+						[
+							-29.5,
+							-3.4
+						]
+					],
+					"mume:15871453": [
+						[
+							-31.0,
+							-3.4
+						],
+						[
+							-30.5,
+							-3.4
+						]
+					],
+					"mume:11934536": [
+						[
+							-31.0,
+							-3.4
+						],
+						[
+							-30.5,
+							-3.4
+						]
+					],
+					"mume:6656530": [
+						[
+							-31.0,
+							-3.4
+						],
+						[
+							-30.5,
+							-3.4
+						]
+					],
+					"mume:7821372": [
+						[
+							-31.5,
+							-3.4
+						],
+						[
+							-31.0,
+							-3.4
+						]
+					],
+					"mume:16182123": [
+						[
+							-31.5,
+							-3.4
+						],
+						[
+							-31.0,
+							-3.4
+						]
+					],
+					"mume:11570877": [
+						[
+							-31.5,
+							-3.3
+						],
+						[
+							-30.5,
+							-0.55
+						]
+					],
+					"mume:6670910": [
+						[
+							-31.5,
+							-3.3
+						],
+						[
+							-29.7,
+							0.0
+						],
+						[
+							-28.5,
+							0.0
+						]
+					],
+					"mume:8979223": [
+						[
+							-32.5,
+							-3.85
+						],
+						[
+							-31.5,
+							-3.85
+						]
+					],
+					"mume:7883942": [
+						[
+							-32.5,
+							-3.85
+						],
+						[
+							-31.5,
+							-3.85
+						]
+					],
+					"mume:8229673": [
+						[
+							-32.5,
+							-3.85
+						],
+						[
+							-31.5,
+							-3.85
+						]
+					],
+					"mume:2499087": [
+						[
+							-32.5,
+							-3.85
+						],
+						[
+							-31.5,
+							-3.85
+						]
+					]
+				},
+				"over": [
+					"map:105219",
+					"map:105220",
+					"map:105221",
+					"map:105222",
+					"map:105223",
+					"map:105224",
+					"map:105225",
+					"map:105228",
+					"map:105229",
+					"map:105252",
+					"map:110120",
+					"map:8073",
+					"map:103763",
+					"map:123229",
+					"map:123230"
+				],
+				"evidence": "The ground behind the Last Homely Home rises as one hillside from the backs of its rooms to the vineyard lane, 14 to 15.6 over the courtyard, with the northern part on a shelf of it: \"a carefully built serpentine route\", \"bends to follow the slope high in the Bruinen valley\", \"some view over the roofs of the Last Homely Home\". The lane has no step: the west climb goes from 0 to 14 at 14 percent at most, the east one from 0 to 15.6 at 15. Every height is a point of these lines. Below the house the ground falls to the river: the upper ledge at -0.5 to -0.7 along the foot of the terrace, a wall of rock, the lower ledge at -3.4 half a metre over the water, the river at -3.85, the pier and the river track running down to it. Undo: drop this line"
+			},
+			"evidence": "The ground behind the house is one hillside (`hillside`) the vineyard lane climbs without a step. Undo: drop `hillside`"
+		},
+		"space:living-room-4": {
+			"portals": {
+				"map:8020 north": {
+					"at": [
+						397.0,
+						-26.0
+					],
+					"size": [
+						1.0,
+						1.0
+					]
+				}
+			},
+			"evidence": "The home stands west of the upper end of the vineyards 8020, whose north side the steep path takes. Undo: drop `at` and `size`"
+		},
+		"space:eur-s-chamber": {
+			"portals": {
+				"map:105226 north": {
+					"at": [
+						397.0,
+						-22.0
+					],
+					"size": [
+						1.0,
+						1.0
+					]
+				}
+			},
+			"evidence": "The home stands south of the garden's east home: the bank under the vineyard lane takes the plot north of the garden. Undo: drop `at` and `size`"
+		},
+		"space:northern-entrance-of-the-last-homely-home": {
+			"portals": {
+				"map:105226 west": {
+					"at": [
+						393.0,
+						-23.0
+					]
+				}
+			},
+			"evidence": "The northern part stays where it stands: its garden path 105227 now reaches four cells south of it. Undo: drop this line"
+		},
+		"space:the-entrance-hall": {
+			"portals": {
+				"map:8020 west": {
+					"at": [
+						397.0,
+						-27.5
+					],
+					"size": [
+						1.0,
+						2.0
+					]
+				}
+			},
+			"evidence": "The house keeps its place beside the foot of the vineyards, which grew north. Undo: drop this line"
+		},
+		"space:thelomando-s-study": {
+			"portals": {
+				"map:111185 north": {
+					"look": "door",
+					"facing": 180.0
+				}
+			},
+			"evidence": "113474 Thelomando's Study, entered from the foot of the steep staircase 111185 by its north way: the cell north of it is the courtyard's ground one storey up, so no house stands there; the home is a door in the rock at the foot of the stair (\"a door under the house at the foot of the stair\"). The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing`"
+		},
+		"space:taramikir-s-condo": {
+			"portals": {
+				"map:111188 north": {
+					"look": "door",
+					"facing": 180.0
+				}
+			},
+			"evidence": "113477 Taramikir's Condo, entered from the narrow ledge 111188 by its north way: the cell north of it is the Bakery's, so no house stands there; the home is a door in the rock north of the narrow ledge. The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing`"
+		},
+		"space:djoko-s-chamber": {
+			"portals": {
+				"map:111188 east": {
+					"look": "door",
+					"facing": 270.0
+				}
+			},
+			"evidence": "113476 Djoko's Chamber, entered from the narrow ledge 111188 by its east way: the cell east of it is the pier's, so no house stands there; the home is a door in the east edge of the narrow ledge. The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing`"
+		},
+		"space:the-path-over-the-bruinen": {
+			"portals": {
+				"map:104155 south": {
+					"look": "door",
+					"facing": 0.0
+				}
+			},
+			"evidence": "The place keeps its oak, beech, tributary and plateau but no miniature: the one cell beside its front room 104155 lies over the lower ledge, 2.7 m over its rooms. 104155 says \"A makeshift path twists to the south, leading to the bank of a small offshoot of the Bruinen\": a way and no view, so it is a door in the south edge of the high path like the homes of the ledge, with no house. Undo: drop `look` and `facing`"
+		},
+		"space:muezza-s-sanctuary": {
+			"portals": {
+				"map:111187 north": {
+					"look": "door",
+					"facing": 180.0
+				}
+			},
+			"evidence": "113475 Muezza's Sanctuary, entered from the ledge 111187 by its north way: the cell north of it is the Bakery's, so no house stands there (it took the cell Taramikir's Condo gave up); the home is a door in the rock north of the ledge. The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing`"
+		},
+		"space:mangkubumi-s-garden": {
+			"portals": {
+				"map:111189 west": {
+					"look": "door",
+					"facing": 90.0
+				}
+			},
+			"evidence": "114374 Mangkubumi's Garden, entered from the garden 111189 by its west way: the cell west of it is the lower ledge's own, so no house stands there; the home is a door in the west edge of the garden. The hand's facing, the default one, states the spot and so leaves the house out. Undo: drop `facing`"
+		}
+	},
+	"watch": [
+		8020,
+		101335,
+		8044,
+		101329,
+		101332,
+		105212,
+		105226,
+		105227,
+		8064,
+		8062,
+		7989
+	]
+}
