@@ -66,6 +66,23 @@ static func room_fields(materials: Array[ShaderMaterial], fields: Texture2DArray
 		each.set_shader_parameter("room_fields", fields)
 
 
+static func land_fields(grounds: Image, cells: Array[Image], owned: Image) -> Texture2DArray:
+	var layers: Array[Image] = [grounds]
+	layers.append_array(cells)
+	layers.append(owned)
+	var fields := Texture2DArray.new()
+	fields.create_from_images(layers)
+	return fields
+
+
+static func owned_layer(owned: Image, width: int, height: int) -> Image:
+	if owned == null or owned.get_width() != width or owned.get_height() != height:
+		return Image.create_empty(width, height, false, Image.FORMAT_RGBA8)
+	var made: Image = Image.create_from_data(width, height, false, Image.FORMAT_L8, owned.get_data())
+	made.convert(Image.FORMAT_RGBA8)
+	return made
+
+
 static func cells_of(loaded: WorldSurfaceScript) -> Array[Image]:
 	var cells: Array[Image] = loaded.cover_cells if not loaded.cover_cells.is_empty() else CoverCells.blank(loaded.width, loaded.height)
 	return [cells[CoverCells.BASE], cells[CoverCells.REGION]]
@@ -95,11 +112,11 @@ static func land_window(materials: Array[ShaderMaterial], texture: Texture2D) ->
 		each.set_shader_parameter("land_window", texture)
 
 
-static func land_cuts(materials: Array[ShaderMaterial], shape: Vector4i, box: Vector4) -> void:
+static func land_cuts(materials: Array[ShaderMaterial], shape: Vector4i, box: Vector4, count: int) -> void:
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("land_cut_shape", shape)
 		each.set_shader_parameter("land_cut_box", box)
-		each.set_shader_parameter("land_cut_count", shape.w)
+		each.set_shader_parameter("land_cut_count", count)
 
 
 static func detail_box(materials: Array[ShaderMaterial], box: Vector4i) -> void:

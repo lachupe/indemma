@@ -17,6 +17,7 @@ const SYNC_CELLS_MOST: int = 256
 const GROUNDS: int = GroundRaster.GROUNDS
 const ROADS: int = GroundRaster.ROADS
 const OFFSETS: int = GroundRaster.OFFSETS
+const OWNED_LAYER: int = 3
 var _mask_image: Image
 var _empty_texture: ImageTexture
 var _mask_bound: ImageTexture
@@ -101,8 +102,12 @@ func upload_grounds() -> void:
 			hand_over(which)
 	if room_fields == null:
 		terrain.count("textures_made")
-		room_fields = LandBind.fields_of(_images[GROUNDS], _images[ROADS], _images[OFFSETS], LandBind.cells_of(terrain.surface))
+		room_fields = LandBind.land_fields(_images[GROUNDS], LandBind.cells_of(terrain.surface), LandBind.owned_layer(terrain.owned_image, terrain.surface.width, terrain.surface.height))
 		LandBind.room_fields(terrain.materials, room_fields)
+
+func update_owned() -> void:
+	if room_fields != null:
+		room_fields.update_layer(LandBind.owned_layer(terrain.owned_image, terrain.surface.width, terrain.surface.height), OWNED_LAYER)
 
 func room_image(which: int) -> Image:
 	return _images[which] if room_fields != null else null
@@ -132,8 +137,8 @@ func hand_over(which: int) -> void:
 		terrain.place.lit_changed(Rect2i(0, 0, width, height) if takeup._whole[which] else rect)
 	takeup._whole[which] = false
 	takeup.base.dirty[which] = Rect2i()
-	if room_fields != null:
-		room_fields.update_layer(image, which)
+	if room_fields != null and which == GROUNDS:
+		room_fields.update_layer(image, 0)
 	terrain.count("grounds_uploads")
 
 func update_sight(catalogue: MapCatalogue) -> void:

@@ -37,21 +37,21 @@ func detail_at(texel: Vector2i) -> float:
 	return image.get_pixelv(texel).r if image != null else 0.0
 
 func compose() -> void:
-	var rows: int = cuts.rows_at(SIDE)
-	var sight_rows: int = (sight_marks.size() + SIDE - 1) / SIDE
-	var made := Image.create_empty(SIDE, SIDE + rows + sight_rows, false, Image.FORMAT_RF)
+	var width: int = maxi(SIDE, sight_side)
+	var rows: int = cuts.rows_at(width)
+	var made := Image.create_empty(width, SIDE + rows + sight_side, false, Image.FORMAT_RF)
 	if detail != null:
 		var mask: Image = detail.duplicate()
 		mask.convert(Image.FORMAT_RF)
 		made.blit_rect(mask, Rect2i(Vector2i.ZERO, mask.get_size().min(Vector2i(SIDE, SIDE))), Vector2i.ZERO)
 	if rows > 0:
-		made.blit_rect(cuts.image_at(SIDE), Rect2i(0, 0, SIDE, rows), Vector2i(0, SIDE))
-	if sight_rows > 0:
+		made.blit_rect(cuts.image_at(width), Rect2i(0, 0, width, rows), Vector2i(0, SIDE))
+	if sight_side > 0:
 		var values := PackedFloat32Array()
-		values.resize(sight_rows * SIDE)
+		values.resize(sight_marks.size())
 		for at: int in range(sight_marks.size()):
 			values[at] = float(sight_marks[at]) / 255.0
-		made.blit_rect(Image.create_from_data(SIDE, sight_rows, false, Image.FORMAT_RF, values.to_byte_array()), Rect2i(0, 0, SIDE, sight_rows), Vector2i(0, SIDE + rows))
+		made.blit_rect(Image.create_from_data(sight_side, sight_side, false, Image.FORMAT_RF, values.to_byte_array()), Rect2i(0, 0, sight_side, sight_side), Vector2i(0, SIDE + rows))
 	image = made
 	if _materials.is_empty():
 		return
@@ -61,4 +61,4 @@ func compose() -> void:
 	else:
 		texture.update(made)
 	LandBind.sight_first(_materials, SIDE + rows)
-	LandBind.land_cuts(_materials, Vector4i(cuts.wide, cuts.deep, SIDE, cuts.count), cuts.box)
+	LandBind.land_cuts(_materials, Vector4i(cuts.wide, cuts.deep, SIDE, SIDE + cuts.bucket_rows()), cuts.box, cuts.count)
