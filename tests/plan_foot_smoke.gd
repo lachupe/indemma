@@ -27,6 +27,7 @@ func run() -> void:
 	var icon := PortalIcon.new()
 	made.add_child(icon)
 	made.icon = icon
+	icon.kind = "tower"
 	check(HouseKitCrown.build_portal(icon, FORTRESS), "the fortress stands as its plan")
 	var plinth_bottom: float = lowest(icon)
 	icon.position = Vector3(8.0, 0.0, -8.0)
