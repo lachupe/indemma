@@ -9,11 +9,12 @@ owner: "Tickets Verification"
 request_id: "ba277cf3e2e9d6b492f3fadb7ffadbd4"
 requested_at: "2026-11-12T22:33:51Z"
 landed: "369596246582 2026-12-21"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "mapedit/refix-i-1224"
 worktree: "mume3d-refix-i"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-i", "branch": "mapedit/refix-i-1224", "started": "2026-12-24T16:06:01Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "a10ebf993d", "verdict": "land", "check": ["test_word_cliffs.py"], "remaining": "bake; pictures 120416 east, 120302", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # MAPEDIT.589 — this exit east should be more cliffy
@@ -122,3 +123,15 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Note 2026-12-24
 
 2026-12-24 re-fix on mapedit/refix-i-1224 @ a10ebf993d: cause, 120416 east had no hand face line. Added sides_hand mapedit589-greenway-120416-east (cliff, way up), plus word_cliffs lets hand face lines stand beside walks (needed: 120302 across has walks). Unchecked: no bake, tests or pictures (machine held). Bake: the side facts (step 3) and the land (step 5, word_cliffs) wake, and what reads them. Picture must show a cliff face rising on the east of 120416, and 120302's paths still walkable.
+
+## Independent review 2026-12-25 · a10ebf993d · verify-reviewer-1225
+
+- reviewer: verify-reviewer-1225
+- model: sonnet
+- day: 2026-12-25
+- sha: a10ebf993d
+- verdict: land
+- check: test_word_cliffs.py
+- remaining: bake; pictures 120416 east, 120302
+- source: <storage>/verify-queue/review-mapedit-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
