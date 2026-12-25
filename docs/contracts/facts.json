@@ -11035,7 +11035,7 @@
   },
   {
    "id": "way.framed_side",
-   "sees": "a way with a frame (gate, arch, portal) is crossed at the middle of the side, where the frame stands: the walk and its path take no seeded shift there, from either room. Which way has a frame is way.side's (way_sides.frame_of()); this is the sides of rooms those rows mark",
+   "sees": "a way with a frame (gate, arch, portal) is crossed at the middle of the stretch of side the two rooms share, where the frame stands (the middle of the side where that stretch is the whole side): the walk and its path take no seeded shift there, from either room. Which way has a frame is way.side's (way_sides.frame_of()); this is the sides of rooms those rows mark",
    "stage": "4 edges",
    "owner": "bake/edges/edge_pieces.py:framed_sides",
    "record": "not stored by the edge step: read from its side_row pieces (rows whose frame.kind is not none) by step 3r, and by step 8, which writes it into the baked layout as layout/framed_sides {room: side bits}",
