@@ -11,7 +11,6 @@ const MAKE_USEC: int = 6000
 const START_USEC: int = 90000
 const CLOSE_LEAST: int = 8
 const CLOSE_MOST: int = 512
-const CLOSE_FRAMED: int = 128
 const TAGS: Array[int] = [TileStore.GEOMETRY]
 const PLACED: StringName = &"placed"
 
@@ -121,6 +120,9 @@ var closures_produced: int = 0
 var read_ms: int = -1
 var slices: int = 0
 var kit_waits: int = 0
+var facts_from_ms: int = -1
+var facts_ms: int = -1
+var facts_batches: int = 0
 var spent_usec: Dictionary[StringName, int] = {}
 var props_ahead: PropsAhead = null
 
@@ -331,6 +333,8 @@ func step(until: int, block: bool = false) -> void:
 		_spend(&"facts", at)
 		return
 	at = _spend(&"facts", at)
+	if facts_ms < 0 and facts_from_ms >= 0:
+		facts_ms = Time.get_ticks_msec() - facts_from_ms
 	if face_batch != null:
 		if not block and not FanOut.finished(face_batch.group):
 			return
@@ -443,13 +447,13 @@ func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 		settle_knowledge(catalogue)
 		if _closing == null:
 			if _facts == null:
-				_facts = _start_facts(catalogue, block)
+				_facts = _start_facts(catalogue)
 				continue
 			if not block and not FanOut.finished(_facts.group):
 				return false
 			FanOut.wait(_facts.group)
 			_closing = _facts
-			_facts = _start_facts(catalogue, block)
+			_facts = _start_facts(catalogue)
 		while _closing.kept < _closing.ids.size():
 			var id: String = _closing.ids[_closing.kept]
 			if not _walls.has(id):
@@ -461,8 +465,8 @@ func close_some(catalogue: MapCatalogue, until: int, block: bool) -> bool:
 		_closing = null
 	return dropped_groups.is_empty()
 
-func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
-	var most: int = CLOSE_LEAST if not FanOut.may_fan_out() else CLOSE_MOST if block else CLOSE_FRAMED
+func _start_facts(catalogue: MapCatalogue) -> Batch:
+	var most: int = CLOSE_MOST if FanOut.may_fan_out() else CLOSE_LEAST
 	var ids: Array[String] = []
 	while not _to_close.is_empty() and ids.size() < most:
 		var id: String = _to_close.pop_back()
@@ -472,9 +476,12 @@ func _start_facts(catalogue: MapCatalogue, block: bool) -> Batch:
 		return null
 	var overlay: MapOverlay = _overlay
 	var buildings: BuildingIndex = held_buildings()
+	facts_batches += 1
+	if facts_from_ms < 0:
+		facts_from_ms = Time.get_ticks_msec()
 	var batch := Batch.new(ids, func(id: String) -> RoomWalls: return ShellFacts.of(catalogue, overlay, id, buildings))
 	batch.make(0)
-	batch.group = FanOut.start(func(k: int) -> void: batch.make(k + 1), ids.size() - 1, "RoomFill.facts")
+	batch.group = FanOut.start(func(k: int) -> void: batch.make(k + 1), ids.size() - 1, "RoomFill.facts", FanOut.half())
 	return batch
 
 func _facts_left() -> int:

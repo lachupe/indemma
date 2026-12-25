@@ -110,6 +110,7 @@ func run_out(fill: RoomFill) -> void:
 		OS.delay_msec(1)
 	check_eq(fill.stage, RoomFill.READY, "the fill ends frame by frame")
 	check_eq(fill.progress().x, fill.progress().y, "nothing is left to make")
+	check(fill.facts_ms >= 0 and fill.facts_batches > 0, "the time the walls' facts took is kept for the log")
 
 func flat_facts(walls: RoomWalls) -> String:
 	return var_to_str([walls.sides, walls.floor, walls.own, walls.toward, walls.deck_ways])
