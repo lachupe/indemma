@@ -102,7 +102,7 @@ func run() -> void:
 		houses.index_room(made)
 		var walls: Dictionary = {"23": "rough_stone"}
 		if int(each[0]) >= 26:
-			looks.set_room_entry(str(each[0]), {"materials": {"walls": "hewn_rock", "how": {"walls": "implied"}}})
+			looks.set_room_entry(str(each[0]), {"masonry": "natural"})
 			continue
 		looks.set_room_entry(str(each[0]), {"masonry": "worked", "materials": {"roof": "stone", "walls": walls[each[0]], "how": {"roof": "implied", "walls": "stated"}}} if walls.has(each[0]) else stone_reading)
 	var crowned := crowned_rooms()
