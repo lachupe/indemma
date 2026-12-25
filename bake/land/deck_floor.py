@@ -1,6 +1,6 @@
 import numpy as np
 
-from bake.land.settle import MODEL_CLEAR, model_floor, passage_floor
+from bake.land.settle import MODEL_CLEAR, MODEL_KEPT, MODEL_SEAT, model_floor, passage_floor
 from bake.shared.common import COMPASS, f16_at_least
 
 UNDER_CLEAR = 2.0
@@ -80,20 +80,20 @@ def rim_decks(fixed, rooms, floor_of, under_of=None, water_of=None, hung_of=None
 
 def model_hang(bridges_file, pieces_file):
     """{map id of a bridge room: the `under` of the model it wears}: data/props/bridges.json's rooms with a `model`, that piece's `walk`
-    in data/props/imported_pieces.json (tools/meshy_kit/bridge_walk.py). A model without one is left out."""
+    in data/props/imported_pieces.json (tools/meshy_kit/bridge_walk.py). A model without one is left out; a missing or broken file, or
+    no model with one at all, raises: the raise and the check never go silent together."""
     import json
-    try:
-        with open(bridges_file, encoding="utf-8") as handle:
-            rooms = json.load(handle).get("rooms") or {}
-        with open(pieces_file, encoding="utf-8") as handle:
-            pieces = json.load(handle).get("pieces") or {}
-    except (OSError, ValueError):
-        return {}
+    with open(bridges_file, encoding="utf-8") as handle:
+        rooms = json.load(handle).get("rooms") or {}
+    with open(pieces_file, encoding="utf-8") as handle:
+        pieces = json.load(handle).get("pieces") or {}
     out = {}
     for row in rooms.values():
         walk = (pieces.get(row.get("model")) or {}).get("walk") or {}
         if row.get("map_id") is not None and walk.get("under") is not None:
             out[str(row["map_id"])] = float(walk["under"])
+    if not out:
+        raise ValueError("no bridge model with a measured hang in %s and %s" % (bridges_file, pieces_file))
     return out
 
 
@@ -104,10 +104,10 @@ def down_of(rooms):
 
 def below_of(fixed, below, floor_of, hang_of):
     """{bridge: (floors of the rooms below it, its model's under)} for each fixed bridge `hang_of` knows (model_hang()); `below` {room: the
-    rooms its `down` ways lead to} (down_of()). A held deck (it arches, bridge.arch) and a bridge with no room below are left out."""
+    rooms its `down` ways lead to} (down_of()). A held deck (it arches, bridge.arch), a bridge of MODEL_KEPT and a bridge with no room below are left out."""
     out = {}
     for bid, entry in fixed.items():
-        if entry.get("kind") != "bridge" or entry.get("held") or bid not in hang_of:
+        if entry.get("kind") != "bridge" or entry.get("held") or bid not in hang_of or bid in MODEL_KEPT:
             continue
         floors = [floor_of[t] for t in below.get(bid) or () if t in floor_of]
         if floors:
@@ -118,13 +118,13 @@ def below_of(fixed, below, floor_of, hang_of):
 def headroom_faults(fixed, below, floor_of, hang_of, slack=1e-3):
     """bridge.passage's read-back for a model deck (FIX.1686): each fixed bridge whose model (`hang_of`) hangs under its roadway, the
     deck's top (floor and arch) less the hang, over the highest floor of the rooms below it (`below`, `floor_of`: heights.json's rooms) with
-    under MODEL_CLEAR clear, the measure of tests/bridge_deck_crowd_smoke.gd. Returns [(bridge, the clear)] short."""
+    under MODEL_CLEAR clear (the model seated MODEL_SEAT lower), the measure of tests/bridge_deck_crowd_smoke.gd. Returns [(bridge, the clear)] short."""
     faults = []
     for bid, entry in sorted(fixed.items(), key=lambda kv: int(kv[0])):
         floors = [floor_of[t] for t in below.get(bid) or () if t in floor_of]
-        if bid not in hang_of or not floors or "floor" not in entry:
+        if bid not in hang_of or bid in MODEL_KEPT or not floors or "floor" not in entry:
             continue
-        clear = float(entry["floor"]) + float(entry.get("arch") or 0.0) - hang_of[bid] - max(floors)
+        clear = float(entry["floor"]) + float(entry.get("arch") or 0.0) - hang_of[bid] - MODEL_SEAT - max(floors)
         if clear < MODEL_CLEAR - slack:
             faults.append((bid, round(clear, 3)))
     return faults
