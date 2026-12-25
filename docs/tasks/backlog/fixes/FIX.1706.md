@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Evidence and scope
+
+By the baked map of nb1225, not by a picture: the player's home 103760 stands over the same ground as 110120 (393.5, -20.5, frame rivendell-2). 110120 is drawn at 0.71 of full size, 1 x 0.5 cell, its floor at 4.6; the mansion's floor is 1.24 m above it, so the two rooms' bodies cross and 110120 can have no roof (its plan in elven_roofs.json is empty). Cause: our new layout of Rivendell. Outcome: the mansion stands on free ground by its lane, or 110120 moves; then plan the roofs again. Needs a bake. First a look in the game at 110120 and at the mansion's door.
