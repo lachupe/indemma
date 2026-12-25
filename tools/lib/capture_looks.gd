@@ -226,6 +226,8 @@ func dump(args: PackedStringArray) -> Variant:
 		return dump_sides(",".join(args.slice(1)).split(",", false))
 	if args.size() == 5 and args[0] == "near":
 		return dump_near(Vector2(float(args[1]), float(args[2])), Vector2(float(args[3]), float(args[4])))
+	if args.size() == 1 and args[0] == "openings":
+		return dump_openings()
 	if args.size() == 7 and args[0] == "box":
 		var lo := Vector3(float(args[1]), float(args[2]), float(args[3]))
 		return dump_box(AABB(lo, Vector3(float(args[4]), float(args[5]), float(args[6])) - lo))
@@ -262,6 +264,23 @@ func dump_box(box: AABB) -> PackedStringArray:
 
 ## Every drawn node (and MultiMesh piece) whose place lies in the box, grouped by its path's first three parts: a count and
 ## the span it covers.
+func dump_openings() -> PackedStringArray:
+	var catalogue: MapCatalogue = app.window.catalogue
+	var lines := PackedStringArray()
+	var sides: int = 0
+	var rooms: int = 0
+	for id: String in catalogue.layout.room_table.ids():
+		var steps: Array = MapRoomView.steps_of(catalogue, null, id, false, false)[0]
+		var here: int = 0
+		for side: int in range(4):
+			if (steps[side] as Dictionary).has("openings"):
+				here += 1
+				sides += 1
+				lines.append("opens %s side %d: %s rise %.2f" % [id, side, steps[side]["openings"], float(steps[side].get("rise", 0.0))])
+		rooms += int(here > 0)
+	lines.append("openings: %d sides in %d rooms" % [sides, rooms])
+	return lines
+
 func dump_near(lo: Vector2, hi: Vector2) -> PackedStringArray:
 	var found: Dictionary = {}
 	for node: Node in app.window.find_children("*", "", true, false):
