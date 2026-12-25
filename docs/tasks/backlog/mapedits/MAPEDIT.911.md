@@ -144,3 +144,7 @@ Cells in the town frame (middle, size in cells; ways as the map has them):
 3/8 and 5/8 fill the cell with no gap or overlap (0.375 + 0.625 = 1). The exact third (5.33 m) is off the 2 m lattice; 3/8 (6 m) is the smallest change (decided by the coordinator, 2026-12-25). The cliff foot stays at 214.5, the garden's west edge, so the cliff runs whole behind it.
 
 House: the plot designs (data/house_kit/plots/*-50x100-*) need a half cell (8 m) and a town room under 0.5 wide is a sliver (plot_house.footing: FITTED, whole cells only for plans), so none stands on 6 m; no lean-to piece exists as a plain hand row. The garden keeps its words (a garden, no building): its own low wall on the north and south sides (side_kinds low_wall), the way east from the park, the planting from its reading. The pond's stream (3852) is its water.
+
+## Spec split, 2026-12-25 (House kit)
+
+The first apply stopped: room 119733 was still read in space:tranquil-garden when the room line was checked, because the rejection was in the same spec. The rejection is now its own spec (hand-20261225-fornost-home-911-space) applied first; the rooms follow.
