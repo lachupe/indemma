@@ -15,6 +15,7 @@ landed: "331c796a5a8c 2026-12-25"
 review: {"reviewer": "Sonnet reviewer subagent", "day": "2026-12-25", "sha": "676802a8ec", "verdict": "land", "check": ["wave4_text_core_smoke"], "source": "subagent ab45cacad43f8a10f", "topic": {}, "recorded_by": "d53a0e84-eb9a-5b04-851b-64f3238971d8", "landed": "331c796a5a8c 2026-12-25"}
 stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1717 --session=NAME) \u00b7 planned: scenario \u00b7 A news reply with no posts shows an empty list, never the prompt."
+implementers: ["Sonnet fixer subagent"]
 ---
 
 # FIX.1717 — News window lists MUME's bare prompt as a post when the reply is empty
