@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Found hidden plank door draws boards straps and latch while unfound stays plain"}
+topic_plan: "self"
+fast_check: "way_looks smoke"
+deep_check: "picture of 10991 found and not found"
 ---
 
 # FIX.1750 — A found hidden door of planks is a flat brown board without boards, straps or latch
