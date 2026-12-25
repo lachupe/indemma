@@ -10,11 +10,11 @@ verification: {"visual": "105228 west and 105229: the curving bridge has no wall
 topic_plan: "self"
 fast_check: "the side piece tests"
 deep_check: "landing gate and the picture or count named in the verification"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "3c7cd19f0b66 2026-12-25"
 landed_work: "4df96ab8612d"
 stage: "live"
 stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 ---
 
 # FIX.1700 — 105228 A High, White Bridge: a full stone wall stands with its foot in the air beside the bridge
