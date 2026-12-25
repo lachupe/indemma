@@ -226,7 +226,26 @@ func dump(args: PackedStringArray) -> Variant:
 		return dump_sides(",".join(args.slice(1)).split(",", false))
 	if args.size() == 5 and args[0] == "near":
 		return dump_near(Vector2(float(args[1]), float(args[2])), Vector2(float(args[3]), float(args[4])))
-	return "#dump takes sides ID,... or near X0 Z0 X1 Z1"
+	if args.size() >= 2 and args[0] == "nodes":
+		return dump_nodes(",".join(args.slice(1)).split(",", false))
+	return "#dump takes sides ID,..., nodes ID,... or near X0 Z0 X1 Z1"
+
+func dump_nodes(ids: PackedStringArray) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	for id: String in ids:
+		var view: MapRoomView = app.window.views.get(id) as MapRoomView
+		if view == null:
+			lines.append("nodes %s: not drawn" % id)
+			continue
+		for child: Node in view.find_children("*", "", true, false):
+			if not (child is MeshInstance3D and (child as MeshInstance3D).is_visible_in_tree() and (child as MeshInstance3D).mesh != null):
+				continue
+			var box: AABB = (child as MeshInstance3D).global_transform * (child as MeshInstance3D).mesh.get_aabb()
+			if box.size.y < 0.9 or box.size.y > 8.0:
+				continue
+			lines.append("nodes %s: %s | %s | size %.2f x %.2f x %.2f | foot %.2f at %.1f,%.1f" % [id, str(view.get_path_to(child)).left(90), str(child.name).left(30),
+				box.size.x, box.size.y, box.size.z, box.position.y, box.get_center().x, box.get_center().z])
+	return lines
 
 ## Every drawn node (and MultiMesh piece) whose place lies in the box, grouped by its path's first three parts: a count and
 ## the span it covers.
