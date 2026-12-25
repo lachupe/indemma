@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "c351e83bf5a1", "verdict": "land", "check": ["test_fact_owners.py"], "remaining": "shader text with an escaped newline before shader_type is not caught", "source": "storage/topics/bugfixing-1224b/review-independent-1726.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1726 — About 40 path patterns in the facts registry match no file, nearly all tests/*: those halves of the rules guard nothing
@@ -49,3 +50,15 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-25
 
 Review of FIX.1723: tools/facts.py scans only bake, tools, src and native, so forbid rows whose paths name tests/* (way.height, face.cover, land.window and others) never match. Also: shader code set in a .gd string is caught only when the variable is called shader. Decide per row: scan tests too, or drop the pattern. Source: storage/topics/bugfixing-1224b/review-independent-1723.md
+
+## Independent review 2026-12-25 · c351e83bf5a1 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: c351e83bf5a1
+- verdict: land
+- check: test_fact_owners.py
+- remaining: shader text with an escaped newline before shader_type is not caught
+- source: storage/topics/bugfixing-1224b/review-independent-1726.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
