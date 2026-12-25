@@ -134,7 +134,9 @@ func run() -> void:
 	catalogue.index_room(room("3", "CAVERN", "A vast cavern opens in the dark.", "NO_SUNDEATH", [2, 0, 0]))
 	catalogue.index_room(room("4", "INDOORS", "Smoke-blackened beams run along the low ceiling of the kitchen.", "NO_SUNDEATH", [3, 0, 0]))
 	catalogue.index_room(room("5", "INDOORS", "A vaulted ceiling arches over the chapel.", "NO_SUNDEATH", [4, 0, 0]))
-	catalogue.index_room(room("6", "CITY", "This hall was hewn from the living rock.", "NO_SUNDEATH", [5, 0, 0]))
+	var hewn_hall := room("6", "CITY", "This hall was hewn from the living rock.", "NO_SUNDEATH", [5, 0, 0])
+	hewn_hall["name"] = "The Hewn Hall"
+	catalogue.index_room(hewn_hall)
 	catalogue.index_room(room("7", "TUNNEL", "A low passage.", "NO_SUNDEATH", [6, 0, 0]))
 	catalogue.index_room(room("8", "FIELD", "Grass over the passage.", "SUNDEATH", [6, 0, 1]))
 	var overlay := MapOverlay.new()
