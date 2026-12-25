@@ -29,6 +29,8 @@ func run() -> void:
 	await beside_the_view()
 	await small_floor()
 	await tight_floors()
+	await whole_deck()
+	await what_lies_there()
 	await faced_any_way()
 	await few_as_ever()
 	await steady_size()
@@ -670,6 +672,48 @@ func tight_floors() -> void:
 		await close(occupants)
 	view.queue_free()
 	await process_frame
+
+func whole_deck() -> void:
+	var view := MapRoomView.new()
+	view.id = "made-up deck"
+	root.add_child(view)
+	var props := Node3D.new()
+	props.name = "Props"
+	view.add_child(props)
+	var deck := Node3D.new()
+	deck.name = "bridge"
+	deck.set_meta(ObjectBridges.WIDTH_META, 7.0)
+	deck.rotation.y = PI * 0.5
+	props.add_child(deck)
+	RoomArea.keep(view, ActiveArea.outdoor(Vector3.ZERO, []))
+	var none: Array[Vector3] = []
+	var far := Vector3(2.5, 0.0, ActiveArea.RADIUS + 2.0)
+	check(FigureFloor.allows(view, far, 0.6, none, none), "a bridge's floor is its whole deck, not the outdoor circle")
+	check(not FigureFloor.allows(view, Vector3(3.4, 0.0, 0.0), 0.6, none, none), "half a figure's width in from the deck's edge")
+	check(not FigureFloor.allows(view, Vector3(far.z, 0.0, 0.0), 0.6, none, none), "and never beside the deck")
+	RoomArea.keep(view, ActiveArea.zoned(PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]), Vector3.ZERO, 1.0, []))
+	check(not FigureFloor.allows(view, far, 0.6, none, none), "a measured zone stays the floor, on a deck too")
+	props.remove_child(deck)
+	deck.queue_free()
+	RoomArea.keep(view, ActiveArea.outdoor(Vector3.ZERO, []))
+	check(not FigureFloor.allows(view, far, 0.6, none, none), "with no deck the outdoor circle holds")
+	view.queue_free()
+	await process_frame
+
+func what_lies_there() -> void:
+	var occupants: RoomOccupants = await stand(Floor.new("a room where something drops", 16.0, 16.0), Vector2(0.0, 1.0), false)
+	var before: Dictionary[int, Vector3] = by_id(occupants)
+	var under: int = before.keys()[0]
+	var heap := Vector3(before[under].x, before[under].z, 0.6)
+	var lying: Array[Vector3] = [heap]
+	occupants.set_lying(lying)
+	var after: Dictionary[int, Vector3] = by_id(occupants)
+	var near: float = heap.z + RoomOccupants.PROP_CLEARANCE
+	for id: int in after:
+		check(Vector2(after[id].x - heap.x, after[id].z - heap.y).length() >= near - SLACK, "%d stands off what dropped" % id)
+		if Vector2(before[id].x - heap.x, before[id].z - heap.y).length() >= near:
+			check(after[id].is_equal_approx(before[id]), "%d, who was not in its way, stays" % id)
+	await close(occupants)
 
 func look_on(occupants: RoomOccupants, place: Place, from_eyes: bool) -> void:
 	var facing: Vector3 = place.ground.facing(Vector2(0.0, 1.0))

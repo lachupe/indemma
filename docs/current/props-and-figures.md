@@ -202,7 +202,9 @@ keyword stands together in a group, running left to right as the player sees it,
 lattice `SPOT_PITCH` apart inside the floor's margin, within `EYES_LIMIT` in first person or the map's frame ahead in the
 orbit view, off the camera's side of the player). A spot must be clear (`clear_floor()`) of the keepers' spots
 (`ROLE_CLEARANCE`) and pass the room's one floor rule, `FigureFloor.allows()` (fact `figure.spot`, FIX.806), for a person
-`PROP_CLEARANCE` wide: on the active area or its ways, off what stands on the floor (`FigureFloor.taken()`), the doors
+`PROP_CLEARANCE` wide: on the active area or its ways, on a bridge without a measured zone anywhere on its deck
+(`FigureFloor.on_floor()`), off what stands on the floor (`FigureFloor.taken()`), off the heap and the herbs while something
+lies there (`GroundItemsView.lying()`; a keeper keeps off their places always, `taken()`), off the doors
 (`FigureFloor.DOOR_CLEARANCE`) and the wells of the ways and a space's footprint (`RoomExits.in_stairwell()`). The mobs
 where they in theory belong (`RoomMobs`) stand by the same rule, and a keeper at his counter stands where
 `RoomSpots.counter_spot()` puts him for both; the live keeper's spot keeps off the doorways too (FIX.364). On a play zone a figure keeps half

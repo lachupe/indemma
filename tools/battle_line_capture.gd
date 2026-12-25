@@ -145,6 +145,7 @@ func tell(id: String, stage: String) -> void:
 
 func floor_told(id: String) -> void:
 	var occupants: RoomOccupants = app.occupants
+	print("FLOOR %s things %s lying %s doors %s ways %s" % [id, occupants.things, occupants.lying, occupants.doors, RoomArea.of(occupants.ground_view).ways])
 	for ahead: int in range(9, -9, -1):
 		var row: String = ""
 		for aside: int in range(-8, 9):

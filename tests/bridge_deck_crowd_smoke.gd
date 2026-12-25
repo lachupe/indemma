@@ -233,6 +233,7 @@ func survey_fight(id: String, stage: String) -> void:
 	app.navigator.request_room(id, true)
 	await Probe.settle(self, app)
 	app.link.feed([[Protocol.ROOM_CHARS_SET, []]])
+	app.objects_view.show_items(PackedStringArray())
 	app.link.feed([[Protocol.ROOM_CHARS_SET, Stage.crowd_of(stage)]])
 	await Probe.still(self, app)
 	var occupants: RoomOccupants = app.occupants
@@ -254,6 +255,8 @@ func survey_fight(id: String, stage: String) -> void:
 		var along: float = (place - occupants.viewer).dot(occupants.field.axis)
 		free = Vector2(minf(free.x, along), maxf(free.y, along))
 	print("bridge deck crowd smoke: %s: size %.2f, spacing %.2f, free floor %s, rows %s" % [where, occupants.crowd_scale, occupants.crowd_pitch, free, rows])
+	check(occupants.obstacles == occupants.things, "%s: nothing lies there, nothing is kept free for it" % where)
+	check(free.y - free.x > ActiveArea.RADIUS * 2.0 + 1.0, "%s: the fight has the deck's length, not the outdoor circle's: %s" % [where, free])
 	var our_back: Vector2 = rows[Vector2i(RoomOccupantsLine.Camp.OURS, 0)]
 	var our_front: Vector2 = rows[Vector2i(RoomOccupantsLine.Camp.OURS, 1)]
 	var their_front: Vector2 = rows[Vector2i(RoomOccupantsLine.Camp.THEIRS, 1)]

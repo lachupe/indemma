@@ -255,8 +255,9 @@ var _folded: Array[Vector3] = []
 var _spare: PackedVector3Array = PackedVector3Array()
 var _spare_known: Dictionary[Vector2, bool] = {}
 var _spare_of: Dictionary[int, Vector3] = {}
-## What stands on the room's floor, as (x, z, radius) in world space (NotableMobs.taken_in()).
 var obstacles: Array[Vector3] = []
+var things: Array[Vector3] = []
+var lying: Array[Vector3] = []
 ## The view of the room the crowd stands in (Navigator.place_people()), whose stairwells it keeps out of
 ## (RoomOccupantsFloor.clear_floor()); null where none is drawn, as in the tests' rooms without a map.
 var ground_view: MapRoomView = null
@@ -604,17 +605,22 @@ func set_viewer(point: Vector3, facing: Vector3, in_front: bool, floor_rect: Rec
 	ahead = in_front
 	room_rect = floor_rect
 	floor_turn = turn if floor_rect.has_area() and absf(turn) > 0.00001 else 0.0
-	obstacles = taken
+	things = taken
+	obstacles = things + lying
 	spots_level = -1
 	forget_places()
 	relayout(false)
 	for id: int in views:
 		place(id)
 
-## The player has gone to the other view -- into their eyes or back to the map -- facing `facing`,
-## the camera looking along `camera_look`: the room is laid out again for what that view sees, and
-## whoever's place changed walks to it (MapExplorer.set_first_person()). Turning the camera or the
-## head does not: people walking about at every turn of the mouse would read as broken.
+func set_lying(circles: Array[Vector3]) -> void:
+	if circles == lying:
+		return
+	lying = circles
+	obstacles = things + lying
+	spots_level = -1
+	relayout(true)
+
 func relay_view(facing: Vector3, camera_look: Vector3, from_eyes: bool) -> void:
 	var before: Dictionary = {}
 	for id: int in views:
