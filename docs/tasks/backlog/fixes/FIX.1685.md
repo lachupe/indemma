@@ -53,3 +53,7 @@ Blockers / unverified: <explicit, or none>
 - request e8986ee3e6ebad9677b2d2dc78442b82, 2026-12-25T00:18:44Z, room 93651 Inside a Small Stone Building
 - the user: "terrain is drawing through the ground"
 - picture: `<keep>/finds/request-pictures/MAPEDIT.1534.webp`
+
+## Cause and cure
+
+Cause: a held room (a model's room, left to the land until its floor draws) was cut from the land by whole mask texels only; a room under a texel's worth of its cell (the sentry house, 10 by 8 of 16 by 16) kept all the land under it, and the river banks at its corners stood above its slab. Cure: WorldTerrain.floor_cuts cuts the exact room rectangle once its floor draws (game code, no bake). Test: held_floor_land_smoke.
