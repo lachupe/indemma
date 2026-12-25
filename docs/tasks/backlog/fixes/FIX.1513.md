@@ -54,3 +54,7 @@ Blockers / unverified: all smokes and Python tests, all pictures, the time the p
 ## Note 2026-12-24
 
 Checked 2026-12-24 (refix): no new code. The fix 73aa92bafe (with ddb47d543a, e6f25c9b94, bf914dbbed) is already on origin/main, and FIX.1517 (bf80290ffe) builds on it: a leaf higher than the other room's course cover, or behind a fence, is not drawn from that room. Branch fix/1513-door-leaf-1224 has no commit and was not pushed. Nothing was run in this pass (no Godot, tests, gate, bake or screenshots). Still open: covered_side_leaf_smoke and the other checks under Validation have no result in this record; pictures unfound, from both rooms and from above, of 34334 south, 4029, 3916, 115474, 8309 east, 5940 east, 17068 east, 1048 south.
+
+## Note 2026-12-25
+
+2026-12-25 (Bugfixing), main 56b35d0fab, code already on main: all named checks passed on the rented machine, none cached or skipped by name (13 of 13; tmp-1513-checks-1225-1225-052524-179631): test_leaf_seat, test_edges_door_look, covered_side_leaf_smoke and the ten other smokes. Pictures with Discovery on and the ways unfound, from above, of 34334, 4029, 3916, 115474, 8309, 5940, 17068, 1048 (storage/topics/bugfixing-1224b/1513-sheet.png): no leaf stands out into the covered room. Not pictured: the same ways from the other room, at eye height. Proposed for closing by someone other than this session.
