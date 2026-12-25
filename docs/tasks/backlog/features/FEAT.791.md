@@ -55,10 +55,10 @@ Fact and owner: `data/guide/pages.json` (`GuideBook`).
 ## Handoff / resume
 
 Updated: 2026-12-25 +01:00
-Commit: feat/guide-pages-2-1225 (in progress)
-Implemented: pending render, review, and gate.
-Validation: pending.
-Next action: render the 3 `.webp`s, verify by eye, review, gate via `rented.sh`, and hand over.
+Commit: feat/guide-pages-2-1225 @ 9c4036eb10
+Implemented: Added final 3 missing guide pages (`logging_off` in `playing`, `discovery_and_offline` and `sound` in `setup`, keeping `help_the_map_grow` last), added their renderers to `tools/guide_pages_c.py`, and installed their `.webp` + `.webp.import` files.
+Validation: `rented.sh gate feat/guide-pages-2-1225 --landing --add-test=guide_smoke.gd` PASSED on `vast-9950x` in 97 s (4/4 Godot smokes including `guide_smoke`, 23/23 Python modules; gate record on arch); `ruff_check` 0 findings; independent review PASS (`indemma-reviewer` bc43f34d).
+Next action: coordinator lands `feat/guide-pages-2-1225` @ `9c4036eb10`; remaining optional track item is Batch C world/miniatures/instances picture refreshes + walking the whole guide in-game with the user.
 Blockers / unverified: none
 
 ## Independent review 2026-12-25 · 9c4036eb10 · indemma-reviewer (bc43f34d)
