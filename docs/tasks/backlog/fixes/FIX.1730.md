@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.1730 — A hobbit front with a round green door stands alone on the ground beside the stone sentry house at Tharbad's north gate (93651, by 11214 east)
