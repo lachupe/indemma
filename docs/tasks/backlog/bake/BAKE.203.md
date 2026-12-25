@@ -55,3 +55,10 @@ Branch perf/bake-203-1225 @ 9c1a341b9557c8354730d84458739ea323ebcdce (base 53690
 Independent review of 9c1a341b95: land after fixes (<storage>/bake-review-1221/review-203.md). Wall seconds, one run each, on a machine in light use: 7y 57.3 before, 29.8 with one worker, 19.2 with 4, 27.6 with 12;
 8y 32.9, 17.9, 10.5 and 11.5. The output is equal. Two faults to fix: a shared loader does not record room_land.json.gz, so a stale verdict is kept; a check that crashes in a worker takes the finished checks' lines with it.
 Sent back to the bake worker.
+
+## Fixes checked 2026-12-25
+
+d647ffed7f5f1ea2f3592325a9e48401f1b52b67: the five points of the review are fixed; the Bake session checked the fixes itself, no second review.
+Whole map against the base 5369099a27, on a copy of the landing store and the landing world: every verdict line of 7y (34 checks) and 8y (7 checks) equal with 1 and 4 workers; a second 7y run reuses all 34.
+7y with every check run again: 30 s with 1 worker, 14 s with 4 (one run each, a rental helper beside it; whole process). The base was not timed in this set, its verdicts were kept.
+Tests OK: test_verify_pieces 35, test_pits_reach 8, test_file_sizes 7, test_bake_recipe 38, test_bake_import_contracts 60; ruff nothing new. No gate, no bake. Wakes step 5 once (bake/land/pits.py).
