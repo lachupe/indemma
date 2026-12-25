@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "walker smoke with an off-middle opening"
 deep_check: "walk 101335 east after the bake of FIX.1719"
 track: "Bugfixing"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1740-walk-through-opening-1225"
 worktree: "mume3d-bf-1740"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1740", "branch": "fix/1740-walk-through-opening-1225", "started": "2026-12-25T18:09:47Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "f75cd7288906", "verdict": "land", "check": ["far_ways_smoke"], "remaining": "small entrance models still stand at the side's middle: being counted", "source": "storage/topics/bugfixing-1224b/review-independent-1740.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1740 — The figure walks out through a side's old middle, not through its drawn opening: walker, far ways and model footing still ask the cell's middle
@@ -66,3 +67,15 @@ Capture rooms: 101335
 ## Second cause to expect after nb1300 (2026-12-25)
 
 main since nb1300 (FIX.1417, way.framed_side, bake/edges/edge_pieces.py:framed_sides) walks a framed way at the middle of the side, 'where the frame stands'. FIX.1719 (fix/bugfixing-joint-1225d) moves a way's opening to the middle of the stretch the two rooms share, so for a framed way whose rooms share only part of a side the frame no longer stands at the side's middle. The walk should take way.window_at there. Read from code, not measured.
+
+## Independent review 2026-12-25 · f75cd7288906 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: f75cd7288906
+- verdict: land
+- check: far_ways_smoke
+- remaining: small entrance models still stand at the side's middle: being counted
+- source: storage/topics/bugfixing-1224b/review-independent-1740.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
