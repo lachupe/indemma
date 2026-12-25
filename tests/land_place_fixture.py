@@ -154,7 +154,7 @@ def made_up_file(codec=lpf.TONE_CODEC):
     points = painted()
     tiles = [land_place.built(key, land.tile(key), land_place.neighbours(held, key), *points_at(points, key), no_home(), blank_at(key), pairs, minis, weaker_far,
                               land_place.accent_look, codec) for key in TILES]
-    exits = {PAIR: [("9", "north", True)]}
+    exits = {PAIR: [("9", "north", True), ("10", "south", True)]}
     return lpf.pack_file(tiles, land_place.words_of(tiles, exits, minis), codec)
 
 
@@ -163,5 +163,25 @@ def write_made_up_file(path, codec=lpf.TONE_CODEC):
         handle.write(made_up_file(codec))
 
 
+def dumps_of(doc, folder):
+    for key, tile in doc.tiles.items():
+        subjects = {patch.subject for patch in tile.patches if patch.kind != lpf.ROOMS}
+        for label, (laid, lit) in {"base": (set(), None), "all": (subjects, None), "dark": (subjects, set())}.items():
+            with open(os.path.join(folder, "%s_%d_%d.bin" % (label, *key)), "wb") as handle:
+                handle.write(lpf.compose(doc, key, laid, lit).tobytes())
+
+
+def write_sample(folder, full=True):
+    for name, codec in (("lossy", lpf.TONE_CODEC), ("lossless", 1)):
+        if not full and codec != lpf.TONE_CODEC:
+            continue
+        there = os.path.join(folder, name)
+        os.makedirs(there, exist_ok=True)
+        write_made_up_file(os.path.join(there, lpf.NAME), codec)
+        if full:
+            with open(os.path.join(there, lpf.NAME), "rb") as handle:
+                dumps_of(lpf.read_file(handle.read()), there)
+
+
 if __name__ == "__main__":
-    write_made_up_file(sys.argv[1])
+    write_sample(sys.argv[1], sys.argv[2:] != ["file"])

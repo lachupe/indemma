@@ -569,6 +569,7 @@ side_dressing_wood_smoke fast
 deck_one_walk_smoke fast
 land_way_out_smoke fast
 land_place_smoke fast
+land_place_agree_smoke fast
 land_place_discovery_smoke map
 arrival_spots_smoke fast
 arrival_off_wells_smoke fast
