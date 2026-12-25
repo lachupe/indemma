@@ -53,3 +53,7 @@ Blockers / unverified: <explicit, or none>
 - request 4329683b6fabf8210fca4ba1e028da4f, 2026-12-24T23:35:51Z, room 11794 Brushy Grassland
 - the user: "The door is too big for the hut"
 - picture: `<keep>/finds/request-pictures/4329683b6fabf8210fca4ba1e028da4f.webp` (a full-height arched door, taller than the whole hut it stands on)
+
+## House kit 2026-12-25
+
+Assigned to House kit. In work on fix/fornost-home-911-1225.
