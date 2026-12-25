@@ -95,8 +95,10 @@ static func on_wall(room: Node, start: Vector3, way: Vector3, slot: Dictionary, 
 
 static func rock_at_ends(room: Node, slot: Dictionary, half: float) -> bool:
 	var field: CaveRoomField = of(room)
-	if field == null or not slot.has("position"):
+	if not slot.has("position"):
 		return true
+	if field == null:
+		return held_without_field(room)
 	var seat: Vector3 = slot["position"]
 	var out: Vector3 = field.into(seat.x, seat.z)
 	if out == Vector3.ZERO:
@@ -104,6 +106,24 @@ static func rock_at_ends(room: Node, slot: Dictionary, half: float) -> bool:
 	var along := Vector3(-out.z, 0.0, out.x)
 	for way: float in [-1.0, 1.0]:
 		var end: Vector3 = seat + along * half * way
+		if field.depth_at(end.x, end.z) > WALL_KEEP + END_SLACK:
+			return false
+	return true
+
+static func held_without_field(room: Node) -> bool:
+	if not room.has_meta(SHELL):
+		return true
+	push_warning("cave room %s has a rock shell without a rock field: no web is held there" % room.name)
+	return false
+
+static func rock_at_corner(room: Node, place: Vector3, half: float) -> bool:
+	var field: CaveRoomField = of(room)
+	if field == null:
+		return held_without_field(room)
+	var out := Vector3(-signf(place.x), 0.0, -signf(place.z)).normalized()
+	var along := Vector3(-out.z, 0.0, out.x)
+	for way: float in [-1.0, 0.0, 1.0]:
+		var end: Vector3 = place + along * half * way
 		if field.depth_at(end.x, end.z) > WALL_KEEP + END_SLACK:
 			return false
 	return true

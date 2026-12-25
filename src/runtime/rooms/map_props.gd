@@ -225,7 +225,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			elif place_kind == "water":
 				slot = PropSlots.water_slot(room, catalogue, spec, taken, rng)
 			elif item.has("strewn"):
-				slot = PropAmounts.strewn_on_holds(room, sides, spec, taken, item, key, spaced_memo, [catalogue, overlay] if names_ceiling(catalogue, room, items, spec, item) else [])
+				slot = PropAmounts.strewn_on_holds(room, sides, spec, taken, item, key, spaced_memo, [catalogue, overlay] if ceiling_named(catalogue, room, items, spec, item, spaced_memo) else [])
 			elif centred:
 				slot = stand.searched(spec, firm, rng, toward)
 			else:
@@ -290,8 +290,15 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			spec = stand.fitted(spec, slot, size, not item.has("facing") and not fixed)
 		if bool(spec.get("holds", false)):
 			slot["hang_top"] = PropSlots.held_top(room, catalogue, overlay, slot)
+			var web_width: float = RoomObjectView.cobweb_height(float(slot["hang_top"]), float(slot.get("hang_clear", 0.0))) * RoomObjectView.COBWEB_ASPECT
 			if bool(spec.get("spans", false)):
-				slot = PropSlots.corner_touched(slot, RoomObjectView.cobweb_height(float(slot["hang_top"]), float(slot.get("hang_clear", 0.0))) * RoomObjectView.COBWEB_ASPECT)
+				slot = PropSlots.corner_touched(slot, web_width)
+				if int(slot.get("side", -1)) < 0 and not CaveRoomField.rock_at_corner(room, slot["position"], web_width / 2.0):
+					fates[str(item["id"])] = "no drawn rock stands at both ends of the web in this corner"
+					continue
+			if int(slot.get("side", -1)) >= 0 and not slot.has("off_wall"):
+				var back: Vector3 = room.normals[int(slot["side"])]
+				slot["position"] = (slot["position"] as Vector3) + back * (Grid.SIZE / 2 - PropSlots.HANG_GAP - (slot["position"] as Vector3).dot(back))
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
 		if slot.has("fresco"):
 			PropWallArt.lay_fresco(holder, float(slot["fresco"]))
@@ -772,6 +779,13 @@ static func walled_slot(room: MapRoomView, slot: Dictionary, by_hand: bool = fal
 	var side: int = int(slot.get("side", -1)) if by_hand or room == null or int(slot.get("side", -1)) >= 0 or not slot.has("position") 		else PropSlots.side_towards(room, Vector3(signf((slot["position"] as Vector3).x), 0, 0) if absf((slot["position"] as Vector3).x) >= absf((slot["position"] as Vector3).z) else Vector3(0, 0, signf((slot["position"] as Vector3).z)))
 	return room == null or side < 0 or side >= room.open_sides.size() or RoomSides.walled(room, side, room.open_sides[side], room.doors.has(Grid.SIDES[side]))
 
+static func ceiling_named(catalogue: MapCatalogue, room: MapRoomView, items: Array[Dictionary], spec: Dictionary, item: Dictionary,
+		memo: Dictionary) -> bool:
+	var asked: String = "ceiling|" + str(item.get("prop", ""))
+	if not memo.has(asked):
+		memo[asked] = names_ceiling(catalogue, room, items, spec, item)
+	return bool(memo[asked])
+
 const CEILING_WORDS: String = "\\b(ceilings?|beams?|rafters?|roof|overhead)\\b"
 
 static func names_ceiling(catalogue: MapCatalogue, room: MapRoomView, items: Array[Dictionary], spec: Dictionary, item: Dictionary) -> bool:
@@ -788,7 +802,7 @@ static func names_ceiling(catalogue: MapCatalogue, room: MapRoomView, items: Arr
 			return true
 	return false
 
-const HELD_ENDS: float = 0.5
+const HELD_ENDS: float = RoomObjectView.COBWEB_HEIGHT * RoomObjectView.COBWEB_ASPECT / 2.0
 
 static func held_at(room: MapRoomView, slot: Dictionary) -> bool:
 	if room == null or not slot.has("position"):
@@ -798,7 +812,9 @@ static func held_at(room: MapRoomView, slot: Dictionary) -> bool:
 	if int(slot.get("side", -1)) >= 0:
 		return walled_slot(room, slot) and CaveRoomField.rock_at_ends(room, slot, HELD_ENDS)
 	var at: Vector3 = slot["position"]
-	return walled_slot(room, {"position": Vector3(signf(at.x), 0.0, 0.0)}) and walled_slot(room, {"position": Vector3(0.0, 0.0, signf(at.z))})
+	if not (walled_slot(room, {"position": Vector3(signf(at.x), 0.0, 0.0)}) and walled_slot(room, {"position": Vector3(0.0, 0.0, signf(at.z))})):
+		return false
+	return CaveRoomField.rock_at_corner(room, PropSlots.corner_touched(slot, HELD_ENDS * 2.0)["position"], HELD_ENDS)
 
 static func under_eaves(room: MapRoomView, holder: Node3D, size: float) -> float:
 	if room == null or not room.lidded or not holder.has_meta("extent"):

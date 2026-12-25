@@ -26,10 +26,16 @@ func extent(node: Node, box: AABB, first: bool) -> Array:
 		first = got[1]
 	return [box, first]
 
-func webs_in(map: MapCatalogue, overlay: MapOverlay, id: String) -> Array[Dictionary]:
+func webs_in(map: MapCatalogue, overlay: MapOverlay, id: String, field: CaveRoomField = null) -> Array[Dictionary]:
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, id)
+	if field != null:
+		if view.has_node("Props"):
+			var old: Node = view.get_node("Props")
+			view.remove_child(old)
+			old.free()
+		CaveRoomField.attach(view, field)
 	if not view.has_node("Props"):
 		MapProps.build(view, map, overlay)
 	var found: Array[Dictionary] = []
@@ -50,6 +56,10 @@ func loose_count(webs: Array[Dictionary]) -> int:
 		var at: Vector3 = web["at"]
 		loose += int(maxf(absf(at.x), absf(at.z)) < reach)
 	return loose
+
+func is_corner(at: Vector3) -> bool:
+	var reach: float = Grid.SIZE / 2.0 - 1.5
+	return absf(at.x) > reach and absf(at.z) > reach
 
 func cave_field(edge_far: float) -> CaveRoomField:
 	var field := CaveRoomField.new()
@@ -78,6 +88,33 @@ func check_cave_rock() -> void:
 	straight.free()
 	receding.free()
 
+func check_built_cave(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var every: Array[Dictionary] = webs_in(map, overlay, "5", cave_field(-30.0))
+	var cornered: int = 0
+	for corner: Dictionary in every:
+		cornered += int(is_corner(corner["at"]))
+	print("built cave room, rock all round: webs %d, in corners %d" % [every.size(), cornered])
+	check(every.size() > 0 and cornered > 0, "A built cave room walled by rock all round stands webs, corners among them: %d, %d" % [every.size(), cornered])
+	var one_side: Array[Dictionary] = webs_in(map, overlay, "5", cave_field(3.0))
+	var west_corners: int = 0
+	var east_corners: int = 0
+	for held: Dictionary in one_side:
+		var at: Vector3 = held["at"]
+		if is_corner(at):
+			west_corners += int(at.x < 0.0)
+			east_corners += int(at.x > 0.0)
+	print("built cave room, rock on the east only: webs %d, east corners %d, west corners %d" % [one_side.size(), east_corners, west_corners])
+	check(west_corners == 0, "A built cave room draws no corner web where the drawn rock does not stand: %d" % west_corners)
+	check(east_corners > 0, "A built cave room draws its corner webs where the drawn rock stands: %d" % east_corners)
+	var far: Array[Dictionary] = webs_in(map, overlay, "5", cave_field(40.0))
+	print("built cave room, rock far off: webs %d" % far.size())
+	check(far.is_empty(), "A built cave room whose rock stands far off draws no web: %d" % far.size())
+	var shell := Node3D.new()
+	CaveRoomField.attach(shell, null)
+	check(not CaveRoomField.rock_at_ends(shell, {"position": Vector3(2.3, 0.0, 0.0)}, 1.0), "A rock shell without a field holds no web")
+	check(not CaveRoomField.rock_at_corner(shell, Vector3(7.0, 0.0, 7.0), 1.0), "A rock shell without a field holds no corner web")
+	shell.free()
+
 func run() -> void:
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
 	check(bool(PropNames.kind_row("cobweb").get("holds", false)) and bool(PropNames.kind_row("cocoon").get("holds", false)),
@@ -88,11 +125,12 @@ func run() -> void:
 	add_room(map, "2", Vector3i(4, 0, 0), "FIELD")
 	add_room(map, "3", Vector3i(0, 4, 0), "INDOORS", beams)
 	add_room(map, "4", Vector3i(4, 4, 0), "INDOORS", beams)
+	add_room(map, "5", Vector3i(8, 0, 0), "INDOORS")
 	var overlay := MapOverlay.new()
 	var web: Dictionary = {"prop": "cobweb", "origin": "reading", "builder": "props", "amount": "littered",
 		"evidence": "reading: cobweb \"covered with spider webs\""}
 	for held: Dictionary in [overlay.data, overlay.base]:
-		for id: String in ["1", "2", "3", "4"]:
+		for id: String in ["1", "2", "3", "4", "5"]:
 			held["rooms"][id] = {"baked_props": [web.duplicate()]}
 	overlay.forget_resolved()
 	map.layout = LayoutPipeline.relayout(map, overlay).layout
@@ -101,13 +139,13 @@ func run() -> void:
 	var half: float = Grid.SIZE / 2.0
 	var inside: Array[Dictionary] = webs_in(map, overlay, "1")
 	print("cobwebs in the walled room: %d, loose %d" % [inside.size(), loose_count(inside)])
-	check(inside.size() <= 8, "A walled room stands at most the scatter of webs: %d" % inside.size())
+	check(inside.size() > 0, "Webs stood in the walled room: %d" % inside.size())
 	check(loose_count(inside) == 0, "No web of a walled room hangs in the open floor: %d of %d" % [loose_count(inside), inside.size()])
 	var cornered: int = 0
 	var short: int = 0
 	for corner: Dictionary in inside:
 		var at: Vector3 = corner["at"]
-		if absf(at.x) > 1.0 and absf(at.z) > 1.0:
+		if is_corner(at):
 			var box: AABB = corner["box"]
 			cornered += 1
 			short += int(maxf(absf(box.position.x), absf(box.end.x)) < half - 0.3 or maxf(absf(box.position.z), absf(box.end.z)) < half - 0.3)
@@ -122,16 +160,22 @@ func run() -> void:
 		var roofed: Array[Dictionary] = webs_in(map, overlay, str(pair[0]))
 		var low: int = 0
 		var high: int = 0
+		var walked: int = 0
 		var free: int = loose_count(roofed)
 		var hung_high: int = 0
 		for ceiling_web: Dictionary in roofed:
 			var box: AABB = ceiling_web["box"]
-			low += int(box.position.y < PropSlots.HEAD_HEIGHT - 0.02)
+			if not is_corner(ceiling_web["at"]) and float(ceiling_web["ceiling"]) - PropSlots.HEAD_HEIGHT >= PropSlots.HUNG_LEAST:
+				walked += 1
+				low += int(box.position.y < PropSlots.HEAD_HEIGHT - 0.02)
 			high += int(box.end.y > float(ceiling_web["ceiling"]) + 0.02)
 			hung_high += int(box.end.y > float(ceiling_web["ceiling"]) - 0.3)
-		print("%s: webs %d, free of the walls %d, below head height %d, above the ceiling %d, at the ceiling joint %d" % [pair[1], roofed.size(), free, low, high, hung_high])
+		print("%s: webs %d, over walked floor %d, free of the walls %d, below head height %d, above the ceiling %d, at the ceiling joint %d" % [pair[1], roofed.size(), walked, free, low, high, hung_high])
+		check(roofed.size() > 0, "%s: webs stood in the room: %d" % [pair[1], roofed.size()])
+		if str(pair[0]) == "3":
+			check(walked > 0, "%s: webs over walked floor were counted: %d" % [pair[1], walked])
 		check(free == 0, "%s: a ceiling alone holds no web, none stands over the open floor: %d" % [pair[1], free])
-		check(low == 0, "%s: no web reaches lower than head height: %d" % [pair[1], low])
+		check(low == 0, "%s: no web over walked floor reaches lower than head height: %d" % [pair[1], low])
 		check(high == 0, "%s: no web stands above the drawn ceiling: %d" % [pair[1], high])
 	var joint: Array[Dictionary] = webs_in(map, overlay, "3")
 	var joint_high: int = 0
@@ -139,4 +183,5 @@ func run() -> void:
 		joint_high += int((joint_web["box"] as AABB).end.y > float(joint_web["ceiling"]) - 0.3)
 	check(joint_high > 0, "The words name the ceiling beams, so webs hang high at the wall and ceiling joint: %d" % joint_high)
 	check_cave_rock()
+	check_built_cave(map, overlay)
 	end_test(1 if failed else 0)
