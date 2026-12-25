@@ -12,10 +12,10 @@ fast_check: "smokes that count the work of settled frames, red on the old source
 deep_check: "the laptop's long-frame record standing in Bree, before and after"
 review: {"reviewer": "indemma-reviewer-ad119721781f1512e", "day": "2026-12-25", "sha": "defbcdfc3a0a", "verdict": "land", "check": ["chimney_shaft_smoke", "bed_player_smoke", "hover_card_smoke", "loot_dialog_smoke"], "remaining": "the measured number: world.chimney_shaft, audio.beds, hud.hover_card and hud.ground_loot standing in Bree on the laptop, under 0.5 ms against about 1.6 ms", "source": "<storage>/perf/idle-frame-1225/review221.md; a fresh subagent started by the Performance session, entered by that session", "topic": {}, "recorded_by": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"}
 implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "indemma-fixer-a854f03b13262ff2d"]
-stage: "handed-over"
+stage: "baking"
 branch: "perf/idle-frame-2-1225@defbcdfc3a"
 worktree: "mume3d-idleframe2"
-stage_note: "gate --landing passed 11 of 11; reviewed LAND; contains PERF.220; laptop number open"
+stage_note: "package nl1735"
 assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-idleframe2", "branch": "perf/idle-frame-2-1225@defbcdfc3a", "started": "2026-12-25T16:20:50Z"}
 ---
 
