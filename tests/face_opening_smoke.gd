@@ -25,6 +25,8 @@ func within(rows: FaceRows, high: bool) -> int:
 	for point: Vector3 in rows.arrays[Mesh.ARRAY_VERTEX]:
 		if absf(point.x - CENTRE) < HALF - 0.1 and (point.y >= LINTEL - 0.001) == high:
 			count += 1
+			if not high:
+				print("DBG ", point)
 	return count
 
 func beside(rows: FaceRows) -> int:
