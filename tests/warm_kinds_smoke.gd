@@ -16,7 +16,10 @@ func run() -> void:
 	var census := Census.new()
 	var text: String = census.held_set(root, Census.shipped_of(Census.WALK), Census.walks_shipped())
 	print("warm_kinds_smoke: parts %s" % census.timing_summary())
-	check(FileAccess.get_file_as_string(ShaderWarmup.SHIPPED) == text,
+	var shipped: String = FileAccess.get_file_as_string(ShaderWarmup.SHIPPED)
+	if shipped != text:
+		report_diff(shipped, text)
+	check(shipped == text,
 		"data/render/warm_kinds.json is what the figures, catalogues and owners give (%s): else run tools/warm_kinds.sh and commit it" % census.counts())
 	check(census.dropped.is_empty(), "every held kind can be made: %s" % ", ".join(census.dropped))
 	check(census.needs_dropped.is_empty(), "every need names a shader: %s" % ", ".join(census.needs_dropped))
@@ -45,6 +48,25 @@ func run() -> void:
 	looks_and_worn()
 	print("warm_kinds_smoke: ", "FAILED" if failed else "passed")
 	end_test(1 if failed else 0)
+
+
+func report_diff(shipped: String, generated: String) -> void:
+	var old_set: Dictionary[String, bool] = {}
+	for line: String in shipped.split("\n"):
+		old_set[line] = true
+	var new_set: Dictionary[String, bool] = {}
+	for line: String in generated.split("\n"):
+		new_set[line] = true
+	var shown: int = 0
+	for line: String in old_set:
+		if not new_set.has(line) and shown < 10:
+			print("warm_kinds_smoke: MISSING ", line.strip_edges())
+			shown += 1
+	shown = 0
+	for line: String in new_set:
+		if not old_set.has(line) and shown < 10:
+			print("warm_kinds_smoke: EXTRA ", line.strip_edges())
+			shown += 1
 
 
 func fade_follows_every_source() -> void:

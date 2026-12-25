@@ -118,14 +118,22 @@ func timing_summary() -> String:
 
 
 func figures() -> void:
-	figure_view("", false)
 	if ResourceLoader.exists(RetargetedBody.LIBRARY):
 		figure(RetargetedBody.LIBRARY, false)
 	var players: PackedStringArray = Avatars.new().bodies()
+	var models: PackedStringArray = CreatureCatalogue.load_default().model_paths
+	var first_view: String = ""
+	if not players.is_empty():
+		first_view = players[0]
+		figure_view(first_view, true)
+	elif not models.is_empty():
+		first_view = models[0]
+		figure_view(first_view, false)
 	for path: String in players:
-		figure(path, true)
-	for path: String in CreatureCatalogue.load_default().model_paths:
-		if not players.has(path):
+		if path != first_view:
+			figure(path, true)
+	for path: String in models:
+		if path != first_view and not players.has(path):
 			figure(path, false)
 
 
