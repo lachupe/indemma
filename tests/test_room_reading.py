@@ -130,6 +130,13 @@ class RoomReading(unittest.TestCase):
             self.assertIn(text[text.index(start):text.index(end)].strip(), short)
         self.assertNotIn('{{', short)
 
+    def test_an_exit_of_unknown_direction_is_left_out_of_the_pairing(self):
+        mm = {1: dict(exs={'e': [2], '?': [3]}, xf={'e': set(), '?': set()}),
+              2: dict(exs={'w': [1], '?': [1]}, xf={'w': set(), '?': set()}),
+              3: dict(exs={'?': [1]}, xf={'?': set()})}
+        self.assertEqual(rr.far_of(mm, 1, 'e', [2]), 2)
+        self.assertEqual(rr.far_of(mm, 1, 'e', []), None)
+
     def test_cut_joins_a_small_tail(self):
         self.assertEqual([len(p) for p in rr.cut(list(range(44)), 20)], [20, 24])
         self.assertEqual([len(p) for p in rr.cut(list(range(50)), 20)], [20, 20, 10])
