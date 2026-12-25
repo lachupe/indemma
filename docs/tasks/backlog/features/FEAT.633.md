@@ -12,9 +12,9 @@ fast_check: "Compare a compact house and extended frontage for aligned openings,
 deep_check: "Check one house in three roles, then walk the full-size inn, compare hill and street views and measure frame cost"
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House Kit", "House kit", "a5f8f5c6-04fe-56ed-bc1d-20d6af8ef71f"]
 stage: "in-progress"
-branch: "feat/hobbit-village-1225"
-worktree: "mume3d-hobbits"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-hobbits", "branch": "feat/hobbit-village-1225", "started": "2026-12-25T15:52:35Z"}
+branch: "mapedit/beorn-real-size-1225"
+worktree: "mume3d-beorn"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-beorn", "branch": "mapedit/beorn-real-size-1225", "started": "2026-12-25T23:54:25Z"}
 ---
 
 # FEAT.633 — Bree house kit — build one continuous Prancing Pony from its five rooms and prove reuse across Bree
