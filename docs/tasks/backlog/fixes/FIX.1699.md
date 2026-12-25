@@ -11,11 +11,11 @@ verification: {"visual": "17823 and the west wall of 93651: no grass blade stand
 topic_plan: "self"
 fast_check: "cover_house_floor_smoke"
 deep_check: "landing gate and the picture or count named in the verification"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "998bd72b6a80 2026-12-25"
 landed_work: "3147217ec4eb"
 stage: "live"
 stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1699 names FIX.1685; say whose request it is with task_index.py set FIX.1699 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 ---
 
 # FIX.1699 — Grass tufts draw through house floors (17823, 93651 west wall)
