@@ -3494,6 +3494,25 @@
    "state": "settled"
   },
   {
+   "id": "wayin.marker_seat",
+   "sees": "where and at what height a waymark or a thicket at a side way stands at, and the land laid level or raised for it: never a foot of rock",
+   "stage": "3 bake Python",
+   "owner": "bake/planes/small_seats.py:lay",
+   "record": "mouth_seats.json `markers` {\"room:side\": {piece, inside, back, rise, raised, cut}}, its laid points in `laid`",
+   "readers": [
+    "src/runtime/world/model_footing.gd:marker_floor"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_small_seats.py",
+    "tests/test_entrance_no_foot.py"
+   ],
+   "drawn_check": "tests/placement_contract_smoke.gd (no waymark or thicket stands over the lowest ground under it, so none needs a foot)",
+   "ticket": "FIX.1304",
+   "state": "settled"
+  },
+  {
    "id": "wayin.drawn",
    "sees": "what a way into a place draws: the inset in the bake's pocket, the small rock with its hole, the whole free rock, the rock at the water, the dark opening in a bridge's abutment (a way from a room of water under a deck, FIX.904), the opening behind a waterfall, a model, the place's own front, or nothing (only with a reason of a closed list); every way exactly one word",
    "stage": "3 bake Python",

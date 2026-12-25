@@ -281,7 +281,7 @@ static func applies(root: LocalSpaceRoot) -> bool:
 ## Whether the model may be lowered into the slope: a free-standing model of the land, not one on a room's floor.
 static func may_drop(root: LocalSpaceRoot) -> bool:
 	var record: Dictionary = root.record
-	# A hand that stands it on its anchor room's floor (`stands`: "anchor") keeps it there, on a foot (LocalSpaceRoot.build_foot()).
+	# A hand that stands it on its anchor room's floor (`stands`: "anchor") keeps it there.
 	if bool(record.get("inside", false)) or str(record.get("stands", "")) == "room":
 		return false
 	if not LocalSpaceRoot.vertical_of(root.entry).is_empty() and str(record.get("stairwell_model", "")).is_empty():
@@ -512,11 +512,16 @@ static func to_side(root: LocalSpaceRoot, origin: Vector3i) -> bool:
 		middle = mouth.x
 	var inside: bool = bool(record.get("inside", false)) or icon.has_meta(CaveMouth.CLEAR)
 	var move := Vector3(line.x - middle, 0.0, maxf(line.z - SIDE_BACK - box.end.z, 0.0) if inside else (line.z - front))
+	# A waymark or a thicket stands where the bake laid its land: `back` behind the side line, its outer edge inside, its inner one outside.
+	var row: Dictionary = marker_row(root) if icon.kind in MARKERS else {}
+	if row.has("back"):
+		move.z = line.z - float(row["back"]) - (box.end.z if bool(row.get("inside", false)) else front)
 	if icon.kind == PortalIcon.WAYMARK:
 		var tangent: Vector3 = in_room.basis.z if side % 2 == 0 else in_room.basis.x
 		var reach: float = maxf(tangent.length() * Grid.SIZE * 0.5 - box.size.x * 0.5 - SIDE_BACK, 0.0)
 		move.x = clampf(middle - line.x, -reach, reach) - (middle - line.x)
-	if not icon.kind in INSET_ICONS and layout.ground != null and active == MapLayout.WORLD:
+	# A waymark or a thicket with the bake's row walks nowhere to meet the land: the bake laid the land for it there (marker_floor()).
+	if not icon.kind in INSET_ICONS and not row.has("back") and layout.ground != null and active == MapLayout.WORLD:
 		var across: float = box.get_center().x + move.x
 		var half: float = minf(box.size.x * 0.5, INSET_HALF)
 		var land := func(x: float, z: float) -> float:
@@ -544,6 +549,27 @@ static func to_side(root: LocalSpaceRoot, origin: Vector3i) -> bool:
 	icon.position += move
 	icon.set_meta(AT_SIDE, true)
 	return true
+
+## The small way-in pieces: the bake seats them (bake/planes/small_seats.py) and none gets a foot of rock.
+const MARKERS: Array[String] = [PortalIcon.WAYMARK, "thicket"]
+
+## The bake's row (mouth_seats `markers`) of the way of `root`'s waymark or thicket, {} with none.
+static func marker_row(root: LocalSpaceRoot) -> Dictionary:
+	var way: Dictionary = EntranceModels.way_of(root.catalogue, root.record, root.icon.way_in())
+	var seats: Variant = KeptClear.mouth_seats(root.catalogue)
+	if not seats is Dictionary:
+		return {}
+	var row: Variant = ((seats as Dictionary).get("markers", {}) as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))])
+	return (row as Dictionary) if row is Dictionary else {}
+
+## The height the bake seated `root`'s waymark or thicket at (its row's rise over its way's room's floor), NAN with no row.
+static func marker_floor(root: LocalSpaceRoot, origin: Vector3i) -> float:
+	var layout: MapLayout = root.catalogue.layout
+	var row: Dictionary = marker_row(root)
+	var room: String = str(EntranceModels.way_of(root.catalogue, root.record, root.icon.way_in()).get("room", ""))
+	if not row.has("rise") or not root.catalogue.room_table.has(room) or layout.frame_of(room) != MapLayout.WORLD:
+		return NAN
+	return RectIndex.room_transform(layout, room, MapLayout.WORLD, origin).origin.y + float(row["rise"])
 
 ## Rebuilds the model of `root` as an inset where a wall stands behind it (INSET_ICONS; CaveMouth's keeps its own), moves it back; true where it did. The model is then seated INTO_FACE at its door's floor (seat()).
 static func inset(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> bool:
@@ -668,7 +694,9 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 	# A way-in model (PortalIcon.build_entrance()) gets no rock of the game's under it: the bake seated it (`stood`) or left it to this
 	# plain spot, where its base comes down to the lowest land under it, the uphill side in the slope (B3 step 2c).
 	var entrance: bool = icon.has_meta(PortalIcon.ENTRANCE_META)
-	where.no_foot = entrance and not stood
+	# Never one under a waymark or a thicket either, row or none (FIX.1304).
+	var marker: bool = icon.kind in MARKERS
+	where.no_foot = marker or (entrance and not stood)
 	var was: float = icon.position.y
 	var on_floor: float = NAN
 	# A model that is its own ground where the land is cut away under it (FootRead.cuts_land(), FIX.308: Rivendell's valley,
@@ -740,6 +768,10 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 		var on_land: bool = icon.has_meta(AT_SIDE) and not icon.kind in INSET_ICONS
 		where.level = (root.transform.affine_inverse() * Vector3(0.0, floor_y, 0.0)).y if not is_nan(floor_y) and not on_land \
 			else icon.position.y + Placement.bottom_of(icon, box)
+	var seated: float = marker_floor(root, origin) if marker and not settled else NAN
+	if not is_nan(seated):
+		where.level = (root.transform.affine_inverse() * Vector3(0.0, seated, 0.0)).y
+		footing = Placement.Footing.INTO_FACE
 	var placed: Dictionary = Placement.place(icon, where, footing)
 	if not is_nan(on_floor):
 		# What the contract reads the foot against (placement_contract_smoke): the floor it stands on, over the land.
@@ -751,7 +783,7 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 	var foot: float = float(placed["foot"])
 	# A front the bake stood raises no foot: the bake owns the land under it (a hole is the bake's to fill, not a grey crag of the game's).
 	# A way-in model, seated or not, raises none either (`entrance`: its base is already at the lowest land, Placement no_foot).
-	if foot > 0.0 and not stood and not entrance and not settled and not cut and not grounded:
+	if foot > 0.0 and not marker and not stood and not entrance and not settled and not cut and not grounded:
 		add_foot(icon, box, foot + FOOT_SINK, look)
 		done["foot"] = foot
 	done["drop"] = was - icon.position.y
