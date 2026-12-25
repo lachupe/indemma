@@ -1206,6 +1206,7 @@ func apply_fog() -> void:
 	if _warm_view != null or environment.fog_density > 0.0 or environment.fog_height_density > 0.0:
 		return
 	environment.fog_mode = Environment.FOG_MODE_DEPTH
+	environment.fog_density = 0.0
 	environment.fog_aerial_perspective = ENHANCED_HAZE_AERIAL if atmosphere_enhanced else 0.0
 
 func _lay_fog() -> void:
