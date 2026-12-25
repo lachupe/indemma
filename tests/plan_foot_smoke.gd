@@ -1,4 +1,4 @@
-# tier: map
+# tier: fast
 # world: readonly
 extends "res://tests/test_support.gd"
 

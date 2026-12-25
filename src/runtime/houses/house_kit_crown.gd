@@ -1404,7 +1404,7 @@ static func gem_ids() -> Array[String]:
 class Hang:
 	extends Node3D
 
-	const SLICE_USEC: int = 1000
+	const BUDGET: StringName = &"gem.hang"
 	var draft: HouseDraft
 	var aged: bool = false
 
@@ -1414,11 +1414,13 @@ class Hang:
 		set_process(not _hung())
 
 	func _process(_delta: float) -> void:
+		var began: int = Time.get_ticks_usec()
 		if _hung():
 			set_process(false)
+		FrameBudget.charge(BUDGET, Time.get_ticks_usec() - began)
 
 	func _hung() -> bool:
-		if not draft.step(Time.get_ticks_usec() + SLICE_USEC):
+		if not draft.step(Time.get_ticks_usec() + FrameBudget.left_now(BUDGET)):
 			return false
 		for node: MeshInstance3D in draft.pour.nodes():
 			if aged:
