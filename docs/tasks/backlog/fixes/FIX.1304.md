@@ -12,10 +12,10 @@ fast_check: "Unit tests of entrance_fronts small-piece rows and raised ground on
 deep_check: "After the landing bake on the test machine: entrances_smoke, placement_contract_smoke, rules_build_smoke R2, cave_mouths_smoke, and a census of pieces with a rock foot before and after"
 track: "Bugfixing"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/bugfixing-joint-1225d"
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225f"
 worktree: "mume3d-bf-joint"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/bugfixing-joint-1225d", "started": "2026-12-25T13:03:13Z"}
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/bugfixing-joint-1225f", "started": "2026-12-25T17:35:26Z"}
 ---
 
 # FIX.1304 — Bake rows for the small way-in pieces and ground under stands:room seats; the game draws them with no rock foot (FIX.538 part)
