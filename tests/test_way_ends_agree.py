@@ -51,6 +51,47 @@ class WayEndsAgreeTest(unittest.TestCase):
         self.assertEqual(self._cause(mine, theirs, ["way"]), agree.DEATHTRAP)
         self.assertNotIn(agree.DEATHTRAP, agree.FAULTS)
 
+    def test_a_deathtrap_end_stands_apart_whatever_the_rules_draw(self):
+        mine = {"way": "hole", "facing_way": "arrow", "drawn_here": False, "no_opening": True, "branch": "toward"}
+        theirs = {"way": "slope", "facing_way": "arrow", "drawn_here": False, "branch": "ground"}
+        self.assertEqual(self._cause(mine, theirs, ["branch", "way"]), agree.DEATHTRAP)
+
+    def test_a_spot_the_shell_seat_moved_is_named_only_from_the_spot_before_the_seat(self):
+        theirs = {"way": "climb", "at": [1.0, 2.0], "branch": "free", "support": {"kind": "none"}}
+        mine = dict(theirs, at=[3.0, 2.0], bake={"seated_by": "shell", "unseated_at": [1.0, 2.0]})
+        self.assertEqual(self._cause(mine, theirs, ["at"]), agree.SEAT)
+        self.assertNotIn(agree.SEAT, agree.FAULTS + agree.OPEN)
+        elsewhere = dict(mine, bake={"seated_by": "shell", "unseated_at": [2.0, 2.0]})
+        self.assertEqual(self._cause(elsewhere, theirs, ["at"]), agree.FREE)
+        unseated = dict(mine, bake={"unseated_at": [1.0, 2.0]})
+        self.assertEqual(self._cause(unseated, theirs, ["at"]), agree.FREE)
+        self.assertEqual(self._cause(dict(mine, way="ladder"), theirs, ["at", "way"]), agree.FREE)
+
+    def test_a_reach_is_the_shell_floor_rise_only_when_the_rise_accounts_for_it(self):
+        theirs = {"way": "slope", "reach": 4.6}
+        mine = {"way": "slope", "reach": 4.0, "bake": {"shell_rise": 0.6}}
+        self.assertEqual(self._cause(mine, theirs, ["reach"]), agree.RISE)
+        self.assertEqual(self._cause(dict(mine, reach=3.0), theirs, ["reach"]), agree.REACH)
+        self.assertEqual(self._cause(dict(mine, bake={"seated_by": "shell"}), theirs, ["reach"]), agree.REACH)
+        self.assertIn(agree.REACH, agree.OPEN)
+
+    def test_what_the_seat_does_not_account_for_stays_open(self):
+        theirs = {"way": "slope", "at": [1.0, 2.0], "reach": 4.6}
+        mine = {"way": "slope", "at": [3.0, 2.0], "reach": 3.0, "bake": {"seated_by": "shell", "unseated_at": [1.0, 2.0]}}
+        self.assertEqual(self._cause(mine, theirs, ["at", "reach"]), agree.REACH)
+
+    def test_a_pulled_end_and_a_plate_fit_without_a_channel_are_named_and_stay_open(self):
+        theirs = {"way": "slope", "at": [1.0, 2.0]}
+        pulled = {"way": "slope", "at": [1.0, 1.0], "stepped": "pulled"}
+        self.assertEqual(self._cause(pulled, theirs, ["at", "stepped"]), agree.PULLED)
+        fitted = {"way": "slope", "at": [1.0, 1.0], "plate_fit": "moved"}
+        self.assertEqual(self._cause(fitted, theirs, ["at", "plate_fit"]), agree.FITTED)
+        self.assertTrue({agree.PULLED, agree.FITTED} <= set(agree.OPEN))
+
+    def test_what_the_bake_says_of_its_seat_is_not_compared(self):
+        records = {"1:up": {"way": "climb", "bake": {"seated_by": "shell"}}}
+        self.assertEqual(agree.differences(records, {"1:up": {"way": "climb"}}), [])
+
     def test_an_arrow_without_no_opening_is_no_deathtrap(self):
         mine = {"way": "ladder", "facing_way": "arrow", "drawn_here": False}
         theirs = {"way": "ladder", "drawn_here": True}

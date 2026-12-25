@@ -142,13 +142,16 @@ func prop_checks() -> void:
 	trunks.add_to_group(SpiderComfort.GROUP)
 	root.add_child(trunks)
 	check(trunks.multimesh.mesh == TerrainDressing.web_mesh(), "off: the woods' webs are webs")
-	check(WayObject.web_material().albedo_color.is_equal_approx(Color(WayObject.WEB_COLOUR, 0.3)), "off: a web across a way is the web's grey")
+	check(WayObject.web_material().albedo_color.is_equal_approx(Color(WayObject.WEB_COLOUR, WayObject.WEB_ALPHA)), "off: a web across a way is the web's grey")
+	check(WayObject.web_material().albedo_texture == WayObject.web_material().get_meta(&"strands"), "off: a web across a way is drawn in strands")
+	check(clear_share(WayLooks.web_strands_image()) > 0.6, "off: one sees between the web's strands, never a plain sheet")
 	ProfilesController.switch_spiders(true, self, null)
 	check(first_colour(web).is_equal_approx(SpiderComfort.VINE_COLOUR), "on: the cobweb is vines")
 	check(first_colour(hanging).is_equal_approx(SpiderComfort.VINE_COLOUR), "on: hanging cocoons are vines")
 	check(first_colour(floor).is_equal_approx(SpiderComfort.MIST_COLOUR), "on: cocoons on the floor are mist")
 	check(trunks.multimesh.mesh == TerrainDressing.vine_mesh(), "on: the woods' webs are vines")
 	check(WayObject.web_material().albedo_color.is_equal_approx(SpiderComfort.MIST_COLOUR), "on: a web across a way is mist")
+	check(WayObject.web_material().albedo_texture == null, "on: the mist is a plain veil, no strands")
 	var later := RoomObjectView.new()
 	root.add_child(later)
 	later.build("cobweb")
@@ -158,6 +161,13 @@ func prop_checks() -> void:
 	check(trunks.multimesh.mesh == TerrainDressing.web_mesh(), "off again: the woods' webs are webs")
 	for node: Node in [web, hanging, floor, trunks, later]:
 		node.queue_free()
+
+func clear_share(image: Image) -> float:
+	var clear: int = 0
+	for y: int in range(image.get_height()):
+		for x: int in range(image.get_width()):
+			clear += 1 if image.get_pixel(x, y).a < 0.05 else 0
+	return float(clear) / (image.get_width() * image.get_height())
 
 func explorer_checks() -> void:
 	var app: MapExplorer = load("res://scenes/world.tscn").instantiate()

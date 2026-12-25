@@ -24,6 +24,7 @@ const SCAN_CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette
 const CUT: StringName = &"storey_cut"
 const CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_cut.gdshader")
 const FADE_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_fade.gdshader")
+const SHELL_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_shell.gdshader")
 const ROCK_SHADER: Shader = preload("res://src/runtime/world/shaders/rock_mass.gdshader")
 const CANOPY_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_canopy.gdshader")
 const BOTH_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_both.gdshader")
@@ -363,6 +364,17 @@ static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> Sh
 	_faded[key] = copy
 	return copy
 
+static func shelled(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> ShaderMaterial:
+	if material.shader == HOUSE_WALL:
+		return faded(material, opacity)
+	var key: String = "shell|%d|%.3f" % [material.get_instance_id(), opacity]
+	if _faded.has(key):
+		return _faded[key]
+	var copy: ShaderMaterial = twin(material, SHELL_SHADER)
+	copy.set_shader_parameter("opacity", opacity)
+	_faded[key] = copy
+	return copy
+
 static func cuts(material: ShaderMaterial) -> bool:
 	return material != null and material.shader != null and (
 		is_palette(material.shader) or material.shader in [ROCK_SHADER, HOUSE_WALL]
@@ -467,7 +479,7 @@ static func opened(material: ShaderMaterial) -> ShaderMaterial:
 	return copy
 
 static func is_palette(shader: Shader) -> bool:
-	return shader in [SHADER, SCAN_SHADER, SCAN_CUT_SHADER, CUT_SHADER, FADE_SHADER, CANOPY_SHADER, BOTH_SHADER, CUTOUT_SHADER]
+	return shader in [SHADER, SCAN_SHADER, SCAN_CUT_SHADER, CUT_SHADER, FADE_SHADER, SHELL_SHADER, CANOPY_SHADER, BOTH_SHADER, CUTOUT_SHADER]
 
 static func fade_sources() -> Array[String]:
 	var shaders: Array[Shader] = [SHADER, SCAN_SHADER, ROCK_SHADER, SCAN_CUT_SHADER, CUT_SHADER, CANOPY_SHADER, BOTH_SHADER,
@@ -487,4 +499,5 @@ static func warm_drawn() -> Array[Dictionary]:
 	var on: Array[String] = [SHADER.resource_path]
 	return [{"material": scanned, "on": on}, {"material": cut(scanned, 4.5), "on": on},
 		{"material": shade(cut_mat, Color.WHITE), "on": on}, {"material": canopy(plain), "on": on}, {"material": both(plain), "on": on},
-		{"material": cut(plain, 4.5), "on": on}, {"material": faded(plain), "on": fade_sources()}]
+		{"material": cut(plain, 4.5), "on": on}, {"material": faded(plain), "on": fade_sources()},
+		{"material": shelled(plain), "on": fade_sources()}]

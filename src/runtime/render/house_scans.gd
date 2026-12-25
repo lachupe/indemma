@@ -130,4 +130,5 @@ static func mean_tone(kind: String, painted: String = "") -> Color:
 
 static func warm_drawn() -> Array[Dictionary]:
 	var on: Array[String] = [RELIEF_SHADER.resource_path]
-	return [{"material": Palette.faded(MaterialLibrary.shaded(RELIEF_SHADER)), "on": on}]
+	var relief: ShaderMaterial = MaterialLibrary.shaded(RELIEF_SHADER)
+	return [{"material": Palette.faded(relief), "on": on}, {"material": Palette.shelled(relief), "on": on}]

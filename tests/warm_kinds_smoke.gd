@@ -47,23 +47,25 @@ func run() -> void:
 
 
 func fade_follows_every_source() -> void:
-	var fade: String = Palette.FADE_SHADER.resource_path
 	var sources: Array[String] = Palette.fade_sources()
 	sources.append(HouseScans.RELIEF_SHADER.resource_path)
-	var faded: Dictionary[String, bool] = {}
-	var wanted: Dictionary[String, Dictionary] = {}
-	for kind: Dictionary in ShaderWarmup.read_file(ShaderWarmup.SHIPPED):
-		var shape: Dictionary = {"m": fade, "f": kind["f"], "p": kind["p"], "i": kind["i"]}
-		if str(kind["m"]) == fade:
-			faded[ShaderWarmup.kind_id(kind)] = true
-		elif sources.has(str(kind["m"])):
-			wanted[ShaderWarmup.kind_id(shape)] = shape
-	var missing: PackedStringArray = []
-	for id: String in wanted:
-		if not faded.has(id):
-			missing.append(id)
-	check(not wanted.is_empty(), "the shaders a wall, a shell or a portal piece may be handed to Palette.faded() are held on formats")
-	check(missing.is_empty(), "every format a source of Palette.fade_sources() is held on has a palette_fade kind: %s" % ", ".join(missing))
+	var held: Array[Dictionary] = ShaderWarmup.read_file(ShaderWarmup.SHIPPED)
+	for twin: Shader in [Palette.FADE_SHADER, Palette.SHELL_SHADER]:
+		var twin_path: String = twin.resource_path
+		var present: Dictionary[String, bool] = {}
+		var wanted: Dictionary[String, Dictionary] = {}
+		for kind: Dictionary in held:
+			var shape: Dictionary = {"m": twin_path, "f": kind["f"], "p": kind["p"], "i": kind["i"]}
+			if str(kind["m"]) == twin_path:
+				present[ShaderWarmup.kind_id(kind)] = true
+			elif sources.has(str(kind["m"])):
+				wanted[ShaderWarmup.kind_id(shape)] = shape
+		var missing: PackedStringArray = []
+		for id: String in wanted:
+			if not present.has(id):
+				missing.append(id)
+		check(not wanted.is_empty(), "the shaders a wall, a shell or a portal piece may be handed to %s are held on formats" % twin_path)
+		check(missing.is_empty(), "every format a source of Palette.fade_sources() is held on has a %s kind: %s" % [twin_path, ", ".join(missing)])
 
 
 func walks_expire() -> void:
