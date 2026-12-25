@@ -53,6 +53,7 @@ func check_all(catalogue: MapCatalogue) -> void:
 			measure(catalogue, made, asked, counts, apart)
 			made.queue_free()
 	print("way models: %s" % [counts])
+	diag(catalogue, holder)
 	check(int(counts["models"]) > 100, "The ways' models were read: %s" % [counts])
 	check(apart.is_empty(), "%d openings drawn by a model are walked past, the first: %s" % [apart.size(), apart.slice(0, 40)])
 
@@ -112,3 +113,52 @@ func drawer_of(catalogue: MapCatalogue, room: String, side: int) -> String:
 		if str(face.get("dir", "")) == MapLayout.HORIZONTAL[side]:
 			return str(row.get("drawer", ""))
 	return ""
+
+func diag(catalogue: MapCatalogue, holder: Node3D) -> void:
+	var layout: MapLayout = catalogue.layout
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	for key: String in rows:
+		var row: Dictionary = rows[key]
+		var drawer: String = str(row.get("drawer", ""))
+		if not drawer.begins_with("model"):
+			continue
+		for name: String in TypedRead.dict(row, "faces"):
+			var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), name)
+			var room: String = str(face.get("room", ""))
+			var side: int = MapLayout.HORIZONTAL.find(str(face.get("dir", "")))
+			var window: Dictionary = TypedRead.dict(face, "window")
+			if side < 0 or not window.has("at") or not catalogue.room_table.has(room):
+				continue
+			var at: Array = window["at"]
+			var size: Vector2 = layout.rect_of(room).size
+			var door: Vector3 = RectIndex.door_local(layout, room, side)
+			var raw: float = (float(at[0]) if side % 2 == 1 else -float(at[1])) - along(door, side)
+			var in_room: Transform3D = RectIndex.room_transform(layout, room, layout.frame_of(room), Vector3i.ZERO)
+			var opened: float = along(SidePieces.opened_door(catalogue, room, side) - door, side)
+			var space: StringName = StringName(drawer.substr(6))
+			var found: String = "none"
+			var record: Dictionary = layout.space(space) if drawer.begins_with("model:space:") else {}
+			if not record.is_empty():
+				for way: Dictionary in layout.portals_of(space):
+					if str(way.get("room", "")) != room or str(way.get("dir", "")) != str(face.get("dir", "")):
+						continue
+					var made := LocalSpaceRoot.new()
+					holder.add_child(made)
+					if bool(way["front"]):
+						made.configure(catalogue, app.overlay, space, app.window.buildings, Vector3i.ZERO, layout.frame_of(room))
+					else:
+						made.configure_portal(catalogue, app.overlay, way, app.window.buildings, Vector3i.ZERO, layout.frame_of(room))
+					var icon: PortalIcon = made.icon
+					found = "front=%s look=%s noicon" % [way["front"], way["look"]]
+					if icon != null:
+						var box: AABB = ModelFooting.bounds(icon)
+						var opening: Vector3 = BuildingFront.door_of(icon, box)[0]
+						if icon.has_meta("mouth_front"):
+							opening = Vector3(float(icon.get_meta(CaveMouth.MIDDLE, 0.0)), 0.0, float(icon.get_meta("mouth_front")))
+						var model: Vector3 = in_room.affine_inverse() * (made.transform * icon.transform * opening)
+						found = "front=%s kind=%s pieces=%d meta=%s model=%.2f wide=%.1f" % [way["front"], icon.kind, icon.pieces.size(),
+							icon.get_meta_list(), along(model - door, side), absf(along((made.transform * icon.transform).basis * Vector3(box.size.x, 0.0, box.size.z), side))]
+					made.queue_free()
+					break
+			print("diag %s %s drawer=%s display=%s size=%s raw=%.2f opened=%.2f secret=%s %s" % [room, face.get("dir"), drawer, record.get("display", ""), size,
+				raw, opened, face.get("secret", false), found])
