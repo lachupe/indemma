@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Underground hall closed sides show own wall or rock with zero orange earth through walls"}
+topic_plan: "self"
+fast_check: "whole-map count test of unbacked underground hall sides"
+deep_check: "eye-level pictures of 116587, 96979, 38534, 5425, 37597"
 ---
 
 # FIX.1754 — Orange earth shows in patches through closed walls of underground halls beside a higher neighbour
