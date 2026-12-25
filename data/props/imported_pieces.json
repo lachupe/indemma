@@ -15127,23 +15127,43 @@
 		},
 		"lorien_gate_landing": {
 			"path": "res://assets/house_parts/lorien/gate-landing.glb",
-			"width": 10.743,
-			"depth": 24.567,
-			"height": 4.540,
+			"width": 22.036,
+			"depth": 36.386,
+			"height": 8.571,
 			"centre": false,
 			"kit": "lorien-flet-1224",
 			"item": 60,
-			"what": "the white stone landing before the gate's door of Caras Galadhon, laid on the bank and carried out over the fosse as the bridge's own abutment, with the paved lane through the passage, a low carved rail on its sides"
+			"what": "the white stone of the gate of Caras Galadhon: an upright front with its entablature and cheek walls at both ends of the passage, the paved lane, the landing along the wall's foot coved down to the bank, and the bridge over the fosse with low carved rails"
+		},
+		"lorien_gate_leaf": {
+			"path": "res://assets/house_parts/lorien/gate-leaf.glb",
+			"width": 2.058,
+			"depth": 0.166,
+			"height": 3.320,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 62,
+			"what": "one leaf of the Great Gates of Caras Galadhon: pale boards in a frame with half a silver tree under half a star; the other leaf is its mirror"
+		},
+		"lorien_gate_far": {
+			"path": "res://assets/house_parts/lorien/gate-far.glb",
+			"width": 22.020,
+			"depth": 36.264,
+			"height": 8.600,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 61,
+			"what": "the gate of Caras Galadhon with landing and bridge as plain faces, seen from afar"
 		},
 		"lorien_gate_frame": {
 			"path": "res://assets/house_parts/lorien/gate-frame.glb",
-			"width": 6.108,
-			"depth": 19.277,
-			"height": 5.420,
+			"width": 4.348,
+			"depth": 15.250,
+			"height": 3.500,
 			"centre": false,
 			"kit": "lorien-flet-1224",
 			"item": 45,
-			"what": "the passage of the gate of Caras Galadhon through the green wall: carved timber sides following the cut in the turf, a timber ceiling, and a post and lintel at each mouth"
+			"what": "the passage of the gate of Caras Galadhon through the green wall: carved timber sides from front to front and a beamed timber ceiling"
 		},
 		"lorien_hall_celeborn": {
 			"path": "res://assets/house_parts/lorien/hall-celeborn.glb",

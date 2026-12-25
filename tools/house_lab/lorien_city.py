@@ -18,11 +18,10 @@ FOLDER = "house_parts/lorien/"
 CELL = parts.CELL
 CENTRE = (423.5, -142.5)
 FRAMES = {"space:lorien": ((423.5, -142.5), 0.0), "space:on-a-great-talan": ((417.5, -138.5), parts.HIGH)}
-LINE = (("line", (421.0, -146.625), (425.5, -146.625), 5), ("arc", (425.5, -144.125), 2.5, 0.0, 4), ("line", (428.0, -144.125), (428.0, -140.5), 4),
-        ("arc", (425.5, -140.5), 2.5, 90.0, 4), ("line", (425.5, -138.0), (421.5, -138.0), 4), ("arc", (421.5, -140.5), 2.5, 180.0, 4),
-        ("line", (419.0, -140.5), (419.0, -144.625), 4), ("arc", (421.0, -144.625), 2.0, 270.0, 3))
-BRIDGE_CELL = (420.5, -147.5)
-CAUSEWAY = ((420.5, -148.0, 5.0), (420.5, -149.4, 4.6), (420.5, -150.6, 4.6))
+GATE_TURN, GATE_OFF = 340.0, 69.8
+GATE_ROOM, BRIDGE_ROOM, PATH_ROOM, ROAD_ROOM = (422.0, -147.0), (421.0, -147.0), (422.0, -146.0), (421.0, -148.0)
+SIDE, ROUND, SHOULDER = 72.0, 40.0, 48.0
+CAUSEWAY = ((421.0, -148.0, 2.6), (421.0, -149.4, 4.6), (421.0, -150.6, 4.6))
 WHOLE = 1000.0
 GATE_KIND = "a"
 GATE_PIECE = 0
@@ -31,6 +30,8 @@ FLETS = {"22015": ("low", "encircled by a low railing"), "22016": ("", "wooden s
          "22022": ("low", "low railing"), "22023": ("low", "narrow railing"), "22029": ("low", "low railing"), "22035": ("low", "low wooden railing"), "21983": ("chain", "fine silver chain resting on smooth black iron posts"),
          "21984": ("", ""), "21993": ("", ""), "22028": ("", ""), "22030": ("", ""), "22031": ("", ""), "22032": ("", ""), "22033": ("", ""), "22034": ("", ""), "22528": ("", ""), "22529": ("", ""),
          "22020": ("screen", "screens and curtains hanging from the lower branches"), "22021": ("", "")}
+GATE_WAY = "21954:east|21955:west"
+LAID = {"21954": "stretches across the deep, shadowed fosse in a graceful arch ... no pillars ... The low railings are meticulously carved", "21955": "In the deep lane formed between the green walls, the Great Gates of Caras Galadhon are set"}
 STANDS = {"22021": "hall-celeborn"}
 TREES = (((422.5, -142.5), 1.0, 200.0, True), ((423.5, -143.5), 1.0, 75.0, False), ((423.5, -139.5), 0.95, 310.0, False),
          ((421.5, -139.5), 0.95, 20.0, False), ((425.5, -139.5), 0.95, 140.0, False), ((426.5, -143.5), 0.95, 260.0, False))
@@ -61,6 +62,31 @@ def packed(rows):
     return base64.b64encode(np.round(np.array(rows, float)).astype("<i2").tobytes()).decode("ascii")
 
 
+def in_cells(at):
+    return (at[0] / CELL + CENTRE[0], CENTRE[1] - at[1] / CELL)
+
+
+def away(turn):
+    return np.array((math.sin(turn), math.cos(turn)))
+
+
+def ring():
+    """The wall's line from the gate on, its outer side on the right hand: the gate's stretch turned to the bridge, its lane through the middle of the gate's room, round shoulders on both sides of it and the four sides round the rooms."""
+    out = away(math.radians(GATE_TURN))
+    along = np.array((out[1], -out[0]))
+    gate = out * GATE_OFF + along * float(spot(GATE_ROOM) @ along)
+    west, east = gate - along * CELL / 2, gate + along * CELL / 2
+    shoulder = east - out * SHOULDER
+    south = shoulder[1] + SHOULDER
+    bend = (west[0] + SIDE) / (1.0 + out[0])
+    turn = np.array((bend - SIDE, west[1] - bend * out[1]))
+    c = SIDE - ROUND
+    line = lambda a, b, count: ("line", in_cells(a), in_cells(b), count)
+    arc = lambda middle, radius, start, count, span=90.0: ("arc", in_cells(middle), radius / CELL, start, count, span)
+    return (line(west, east, 1), arc(shoulder, SHOULDER, GATE_TURN, 1, 360.0 - GATE_TURN), line((shoulder[0], south), (c, south), 2), arc((c, south - ROUND), ROUND, 0.0, 4), line((SIDE, south - ROUND), (SIDE, -c), 4),
+            arc((c, -c), ROUND, 90.0, 4), line((c, -SIDE), (-c, -SIDE), 4), arc((-c, -c), ROUND, 180.0, 4), line((-SIDE, -c), (-SIDE, turn[1]), 2), arc(turn, bend, 270.0, 5, GATE_TURN - 270.0))
+
+
 def runs(row):
     """The pieces of one stretch: middle, turn, radius (0 for straight), the length each covers."""
     if row[0] == "line":
@@ -70,8 +96,11 @@ def runs(row):
         turn = math.atan2(-way[1], way[0])
         return [(a + way * (i + 0.5), turn, 0.0, long) for i in range(count)]
     middle, radius, start, count = spot(row[1]), row[2] * CELL, math.radians(row[3]), row[4]
-    each = math.pi / 2 / count
+    each = math.radians(row[5]) / count
     return [(middle, start + each * (i + 0.5), radius, radius * each) for i in range(count)]
+
+
+LINE = ring()
 
 
 def outline(row):
@@ -167,7 +196,7 @@ class Ground:
         ring = around(x, z, self.line)
         middle = sum(ROAD) / 2
         round_ = ease(ROAD[1] - middle + 0.5 - np.abs(ring - middle), 0.0, 1.0) * ease(ring, 1.0, 3.0)
-        mouth = spot(BRIDGE_CELL)
+        mouth = spot(BRIDGE_ROOM)
         round_ = round_ * (1.0 - ease(CELL / 2 + 1.0 - np.abs(x - mouth[0]), 0.0, 2.0) * ease(mouth[1] + CELL / 2 + 0.6 - z, 0.0, 2.0))
         return np.maximum(ease(3.4 - here, 0.0, 1.0), round_)
 
@@ -396,6 +425,35 @@ def lawn(rng, ground, rooms):
     return [{"file": FOLDER + "lawn-" + kind, "wear": "blades", "until": LAWN_TO, "rows": packed(rows)} for kind, rows in held.items()]
 
 
+def gate_frame():
+    """Where the gate's piece stands: the foot of its lane on the wall's line, the way along the wall and the way out."""
+    middle, turn, _, _ = pieces()[GATE_PIECE][1]
+    out = away(turn)
+    return middle, np.array((out[1], -out[0])), out
+
+
+def on_gate(across, off):
+    foot, along, out = gate_frame()
+    return foot + along * across + out * off
+
+
+def gate_seat():
+    """The two leaves of the Great Gates in the frame of the way's own door (WayObject.window_transform()): the middle of the east side of the bridge's room, X to the north and Z to the east."""
+    foot = on_gate(0.0, parts.LEAF_AT)
+    door = spot(BRIDGE_ROOM) + np.array((CELL / 2, 0.0))
+    turn = (math.radians(GATE_TURN) - math.pi / 2) % math.tau
+    hinge = parts.LEAF_WIDE + 0.005
+    leaves = [{"hinge": [round(side * hinge, 3), 0.03, 0.0], "axis": [0.0, -side, 0.0], "stretch": [-side, 1.0, 1.0]} for side in (-1.0, 1.0)]
+    hung = {"path": "res://assets/%sgate-leaf.glb" % FOLDER, "size": [2 * parts.LEAF_WIDE, parts.LEAF_HIGH, parts.LEAF_THICK], "offset": [0.0, 0.0, 0.0], "shade": 0, "leaves": leaves, "stands": {"a": {"turned": False, "foot": 0.0, "out": 0.0}}}
+    return {"seats": {"a": {"at": [round(float(door[1] - foot[1]), 3), round(float(foot[0] - door[0]), 3)], "turn": round(turn, 5)}}, "leaf": {"look": "", "hung": hung}}
+
+
+def walks():
+    """The stops of one who walks between two rooms where the straight line would cross the turf: along the landing to the middle of the lane, and out of the lane's inner end."""
+    stops = {"21954|21955": ((-2.0, 12.0), (0.0, 11.0)), "21955|21956": ((0.0, parts.MOUTH_IN - 0.6),)}
+    return {rooms: [[round(float(v), 2) for v in on_gate(*at)] for at in line] for rooms, line in stops.items()}
+
+
 def frames_table(ground, rooms):
     """What the game asks before it draws: which land is cut away in each frame, and the flet each room stands on."""
     kept = kept_cells(ground, rooms)
@@ -409,8 +467,8 @@ def frames_table(ground, rooms):
             corners = [[east, south] for east in (-1, 1) for south in (-1, 1) for tree in TREES if np.allclose(here + (east / 2, -south / 2), np.array(tree[0]) - np.array(CENTRE))]
             rail, said = FLETS[row["id"]]
             flets[row["id"]] = {"frame": name, "rail": rail, "said": said, "trunk": corners[0] if corners else [], **({"stands": STANDS[row["id"]]} if row["id"] in STANDS else {})}
-    return {"_what": "The frames that Caras Galadhon is drawn round and the flets its rooms stand on (FEAT.751), written by tools/house_lab/lorien_city.py. said: the words of the room that give or refuse a rail.",
-            "frames": frames, "flets": {key: flets[key] for key in sorted(flets)}}
+    return {"_what": "The frames that Caras Galadhon is drawn round and the flets its rooms stand on (FEAT.751), written by tools/house_lab/lorien_city.py. said: the words of the room that give or refuse a rail. laid: rooms whose floor, walls and rails are parts of the city, by their words. gates: how a way's own door hangs in a gate of the city.",
+            "laid": LAID, "gates": {GATE_WAY: gate_seat()}, "walks": walks(), "frames": frames, "flets": {key: flets[key] for key in sorted(flets)}}
 
 
 def scene():
@@ -420,7 +478,7 @@ def scene():
     kept = kept_cells(ground, rooms)
     line = river_line()
     return {"_what": "The dressing of Caras Galadhon round its rooms (FEAT.751), written by tools/house_lab/lorien_city.py; metres from the middle of the ring, x east, z south.",
-            "land": land(ground, kept), "wall": wall(rng), "wall_near": WALL_NEAR, "blades_to": BLADES_TO,
+            "land": land(ground, kept), "wall": wall(rng), "lamps": [[round(float(v), 2) for v in (*on_gate(x, z), y)] for x, y, z in parts.LAMPS], "wall_near": WALL_NEAR, "blades_to": BLADES_TO,
             "water": {"level": parts.WATER_LEVEL, "half": parts.STREAM_HALF, "lines": stream(ground)},
             "trees": [{"at": [round(float(v), 2) for v in spot(at)], "size": size, "turn": round(math.radians(turn), 4), "stair": stair} for at, size, turn, stair in TREES],
             "stair": {"high": parts.HIGH, "steps": parts.STAIR_STEPS, "rise": parts.STEP_RISE, "turn": round(parts.STEP_TURN, 6)},

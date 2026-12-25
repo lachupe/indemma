@@ -10,7 +10,45 @@ func run() -> void:
 	check_deck()
 	check_table()
 	check_city()
+	check_gate()
 	end_test(0)
+
+
+func check_gate() -> void:
+	var gates := TypedRead.dict(MallornFrames.table(), "gates")
+	check(not gates.is_empty(), "the table names the city's gate")
+	for key: String in gates:
+		var room := key.get_slice(":", 0)
+		var side := key.get_slice("|", 0).get_slice(":", 1)
+		var beyond := key.get_slice("|", 1)
+		check(MallornFrames.laid(room) and MallornFrames.laid(beyond.get_slice(":", 0)), "%s: both rooms of the gate are the city's own" % key)
+		var face := {"room": room, "dir": side, "frame": "space:lorien", "wall": "course:city", "window": {"at": [8.0, 0.0], "depth": 0.6, "width": 2.95, "height": 3.5}}
+		var across := {"room": beyond.get_slice(":", 0), "dir": beyond.get_slice(":", 1), "frame": "space:lorien", "wall": "course:city", "window": {"at": [-8.0, 0.0], "depth": 0.6, "width": 2.95, "height": 3.5}}
+		var row := {"key": key, "kind": "door", "drawer": "way_object", "states": ["open", "closed"], "frame": {"kind": "kit_gate"}, "faces": {"a": face, "b": across}, "leaf": {"kind": "timber_gate", "hinge": "a", "size": [2.95, 3.5]}}
+		var way := WayObject.make(row, "a")
+		check(way.transform.origin.distance_to(Vector3(8.0, 0.0, 0.0)) > 1.0, "%s: the door stands in the gate, not on the side of its room" % key)
+		check(TypedRead.dict(TypedRead.dict(row, "leaf"), "hung").is_empty() and WayRecords.hangs_own_gate(way.row, "a"), "%s: its own leaves hang there and the record stays as it was" % key)
+		root.add_child(way)
+		var node := Node3D.new()
+		way.add_child(node)
+		way.hang_own_gate(node, TypedRead.dict(TypedRead.dict(way.row, "leaf"), "hung"))
+		var leaves := WayObject.hung_leaves(node)
+		check_eq(leaves.size(), 2, "%s: two leaves" % key)
+		var shut := AABB()
+		for leaf: MeshInstance3D in leaves:
+			var box := leaf.transform * leaf.mesh.get_aabb()
+			check(box.size.x > 1.9 and box.size.y > 3.2, "%s: a leaf fills its half of the opening" % key)
+			shut = box if not shut.has_volume() else shut.merge(box)
+		check(absf(shut.get_center().x) < 0.01 and absf(shut.size.x - 4.06) < 0.1, "%s: shut they fill the opening" % key)
+		for leaf: MeshInstance3D in leaves:
+			WayLid.turn_leaf(null, Door.of(leaf).open_angle, leaf)
+			var box := leaf.transform * leaf.mesh.get_aabb()
+			check(box.size.x < 0.7 and box.get_center().z < -0.8, "%s: open they stand along the lane, inward" % key)
+		way.free()
+	var way_in := MallornFrames.walk_between("21954", "21955")
+	var way_out := MallornFrames.walk_between("21955", "21954")
+	way_out.reverse()
+	check(way_in.size() > 0 and way_in == way_out, "the way through the gate is walked by the same stops both ways")
 
 
 func check_rails() -> void:

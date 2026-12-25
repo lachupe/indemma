@@ -38,7 +38,7 @@ from bake.shared import course_heights
 from bake.inputs import hand_receipts
 from bake.land import landform_field
 from bake.ways import wall_pieces, way_records
-from bake.room_rules import model_doors
+from bake.room_rules import aloft_tree, model_doors
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.common import PROJECT
@@ -963,7 +963,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
     touching, framed_minis = side_miniature.touching(world, edges), world.get("mini_framed") or set()
     plots = dict({k: st.ICON for k, sid in touching.items() if sid in framed_minis}, **{k: GEM_HELD for k in gem_lines})
     takers, taken, plot_spans = world.get("takers") or [], {}, {}
-    city = interface | (gems - gem_lines); seated = {k: sid for k, sid in touching.items() if sid not in framed_minis}; deck = sm.deck_sides(bridges, edges) - city
+    city = interface | (gems - gem_lines) | sc_city.laid_keys(edges, aloft_tree.laid_rooms()); seated = {k: sid for k, sid in touching.items() if sid not in framed_minis}; deck = sm.deck_sides(bridges, edges) - city
     made_fine, landed, held, why, lone, inside, unreached, laid_inside = set(), set(), {}, {}, {}, {}, set(), set()
     over = world.get("over") or sm.model_rooms(world, edges)
     buildings = world.get("buildings") or {}

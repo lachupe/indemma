@@ -30,6 +30,13 @@ def kit_flets(path=FRAMES):
         return frozenset(json.load(handle)["flets"])
 
 
+@code_ran.memo()
+def laid_rooms(path=FRAMES):
+    """The rooms whose floor and walls the client draws as parts of a dressed city (MallornFrames.laid()): no piece of the bake on their sides."""
+    with open(path, encoding="utf-8") as handle:
+        return frozenset(json.load(handle)["laid"])
+
+
 def found_aloft(path=None):
     from bake.shared import found_layer
     return _found_at(path or found_layer.PATH)

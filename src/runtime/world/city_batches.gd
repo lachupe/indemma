@@ -9,6 +9,8 @@ const FAR_TREE: float = 34.0
 const OUTER: int = 1
 const INNER: int = 2
 const GATE_KIND: String = "a"
+const GATE_FORMS: Array[Array] = [["gate-frame", false], ["gate-landing", false], ["gate-far", true]]
+const GATE_BOX := AABB(Vector3(-34.0, -8.0, -34.0), Vector3(68.0, 15.0, 68.0))
 
 class Batch:
 	extends RefCounted
@@ -51,6 +53,7 @@ static func make(path: String) -> Array[RefCounted]:
 		return out
 	ground(TypedRead.dict(said, "land"), out)
 	wall(said, out)
+	lamps(said, out)
 	stream(TypedRead.dict(said, "water"), out)
 	trees(said, out)
 	var forest := TypedRead.dict(said, "forest")
@@ -147,21 +150,31 @@ static func wall(said: Dictionary, out: Array[RefCounted]) -> void:
 			one.add(Transform3D(Basis(Vector3.UP, turn), Vector3(sin(turn), 0.0, cos(turn)) * -one.curve.x))
 			out.append(one)
 		if kind == GATE_KIND:
-			var timber := Batch.new()
-			timber.file = "house_parts/lorien/gate-frame"
-			timber.until = near
-			var round_turn := TypedRead.num(row, "turn")
-			timber.middle = Vector3(spot.x, 0.0, spot.y) + Vector3(sin(round_turn), 0.0, cos(round_turn)) * TypedRead.num_of(bend[0])
-			timber.box = AABB(Vector3(-13.0, -8.0, -13.0), Vector3(26.0, 15.0, 26.0)).grow(6.0)
-			timber.add(Transform3D(Basis(Vector3.UP, round_turn) * Basis.from_scale(Vector3(TypedRead.num_of(bend[1]), 1.0, 1.0)), Vector3.ZERO))
-			out.append(timber)
-			var landing := Batch.new()
-			landing.file = "house_parts/lorien/gate-landing"
-			landing.until = near
-			landing.middle = timber.middle
-			landing.box = timber.box
-			landing.add(Transform3D(Basis(Vector3.UP, round_turn) * Basis.from_scale(Vector3(TypedRead.num_of(bend[1]), 1.0, 1.0)), Vector3.ZERO))
-			out.append(landing)
+			for form: Array in GATE_FORMS:
+				var one := Batch.new()
+				one.file = "house_parts/lorien/" + str(form[0])
+				one.from = near if form[1] else 0.0
+				one.until = 0.0 if form[1] else near
+				one.middle = Vector3(spot.x, 0.0, spot.y)
+				one.box = GATE_BOX
+				one.add(Transform3D(Basis(Vector3.UP, TypedRead.num(row, "turn")), Vector3.ZERO))
+				out.append(one)
+
+
+static func lamps(said: Dictionary, out: Array[RefCounted]) -> void:
+	for file: String in ["flet-lamp", "flet-crystal"]:
+		var one := Batch.new()
+		one.file = "house_parts/lorien/" + file
+		one.wear = "crystal" if file == "flet-crystal" else ""
+		one.until = TypedRead.num(said, "near_to")
+		for value: Variant in TypedRead.arr(said, "lamps"):
+			var row: Array = value
+			var at := Vector3(TypedRead.num_of(row[0]), TypedRead.num_of(row[2]), TypedRead.num_of(row[1]))
+			if one.count() == 0:
+				one.middle = at
+			one.add(Transform3D(Basis.IDENTITY, at - one.middle))
+		if one.count() > 0:
+			out.append(one)
 
 
 static func stream(water: Dictionary, out: Array[RefCounted]) -> void:

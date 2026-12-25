@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from bake.room_rules import aloft_tree
-from bake.side_pieces import side_canopy
+from bake.side_pieces import side_canopy, side_city
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = "a_tree"
@@ -149,6 +149,11 @@ class CanopyOfATreeRoom(unittest.TestCase):
             world = {"aloft": {flet}, "framed": framed, "rooms": {}}
             self.assertEqual(side_canopy.tree_of(world, [(flet, {"floor": 4.6}, "north")], ""), aloft_tree.FLET)
         self.assertEqual(side_canopy.lay(None, None, None, {"tree": aloft_tree.FLET}, None), [])
+
+    def test_a_room_the_city_draws_itself_gets_no_piece_on_any_side(self):
+        laid = sorted(aloft_tree.laid_rooms())[0]
+        edges = [{"key": "a", "a": laid, "b": "far"}, {"key": "b", "a": "far", "b": laid}, {"key": "c", "a": "far", "b": None}]
+        self.assertEqual(side_city.laid_keys(edges, aloft_tree.laid_rooms()), {"a", "b"})
 
     def test_the_canopy_lays_no_leaves_where_the_tree_model_stands(self):
         self.assertEqual(side_canopy.lay(None, None, None, {"tree": MODEL, "platform": 4.6}, None), [])

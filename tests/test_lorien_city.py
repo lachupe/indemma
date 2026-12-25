@@ -65,21 +65,67 @@ class TheWall(unittest.TestCase):
         rows = city.wall(__import__("random").Random(7))
         self.assertEqual([r["kind"] for r in rows].count(city.GATE_KIND), 1)
         self.assertEqual(rows[city.GATE_PIECE]["kind"], city.GATE_KIND)
-        row = rows[city.GATE_PIECE]
-        turn = row["turn"]
-        radius = row["curve"][0]
-        centre = np.array(row["at"], float)
-        way = np.array((math.sin(turn), math.cos(turn)))
-        line_at = centre + way * radius
-        outside = line_at + way * 10.7
-        inside = line_at - way * 8.6
-        for point, cell in ((outside, (421.5, -147.5)), (inside, (421.5, -146.5))):
-            middle = city.spot(cell)
-            self.assertLess(abs(point[0] - middle[0]), city.CELL / 2, cell)
-            self.assertLess(abs(point[1] - middle[1]), city.CELL / 2, cell)
+        self.assertEqual(rows[city.GATE_PIECE]["curve"][:2], [0.0, 1.0])
+
+    def test_the_rooms_of_the_gate_are_where_the_map_has_them(self):
+        cells = {row["id"]: cell for cell, row in city.rooms_of("space:lorien", whole=True)}
+        with open(os.path.join(ROOT, "data/map/rooms/021.txt"), encoding="utf-8") as handle:
+            text = handle.read()
+        for room, cell in (("21954", city.BRIDGE_ROOM), ("21955", city.GATE_ROOM), ("21956", city.PATH_ROOM)):
+            self.assertEqual(cells[room], cell, room)
+            block = next(b for b in text.split("\nroom ") if "\nid %s\n" % room in b)
+            said = next(row.split()[1:3] for row in block.split("\n") if row.startswith("coord "))
+            self.assertEqual([float(v) for v in said], list(cell), room)
+
+    def test_the_wall_runs_through_the_gates_room_between_the_path_and_the_bridge(self):
+        off = lambda cell: float(city.off_line(*(np.array([v]) for v in city.spot(cell)), self.ground.line)[0][0])
+        self.assertTrue(parts.FRONT_IN < off(city.GATE_ROOM) < parts.FRONT_OUT)
+        self.assertGreater(off(city.BRIDGE_ROOM), 10.4)
+        self.assertLess(off(city.PATH_ROOM), parts.FRONT_IN)
+        self.assertGreater(off(city.ROAD_ROOM), parts.FOSSE_AT)
+        foot, along, _ = city.gate_frame()
+        self.assertLess(abs(float((city.spot(city.GATE_ROOM) - foot) @ along)), 0.05)
+
+    def test_no_room_of_the_ground_lies_under_the_slope_but_the_gates(self):
+        for cell, row in city.rooms_of("space:lorien").items():
+            if row["id"] == "21955" or row["terrain"] in city.WET or row["terrain"] == "UNDERWATER":
+                continue
+            here = float(city.off_line(*(np.array([v]) for v in city.spot(cell)), self.ground.line)[0][0])
+            self.assertFalse(-7.9 < here < 10.0, (row["id"], here))
+
+    def test_the_bridge_goes_due_south_from_its_room_to_the_road(self):
+        for south in (0.0, parts.SPAN_TO):
+            self.assertLess(math.dist(city.on_gate(*parts.on_span(0.0, south)), city.spot(city.BRIDGE_ROOM) + (0.0, south)), 0.05)
+        self.assertGreater(city.spot(city.BRIDGE_ROOM)[1] + parts.SPAN_TO, city.spot(city.ROAD_ROOM)[1] - 1.0)
+
+    def test_the_gates_own_door_hangs_in_the_front(self):
+        table = scene("mallorn_frames.json")
+        seat = table["gates"][city.GATE_WAY]["seats"]["a"]
+        door = city.spot(city.BRIDGE_ROOM) + (city.CELL / 2, 0.0)
+        at = door + (seat["at"][1], -seat["at"][0])
+        self.assertLess(math.dist(at, city.on_gate(0.0, parts.LEAF_AT)), 0.01)
+        turn = seat["turn"] + math.pi / 2
+        self.assertLess(math.dist((math.sin(turn), math.cos(turn)), city.gate_frame()[2]), 0.001)
+        self.assertEqual(sorted(table["laid"]), ["21954", "21955"])
+
+    def test_both_fronts_stand_in_the_slope_and_nothing_of_them_comes_before_its_foot(self):
+        made = parts.Fine("front")
+        parts.front(made, parts.FRONT_OUT, 1, parts.ground_at(parts.FRONT_OUT), 0.2)
+        parts.cheeks(made, parts.FRONT_OUT, 10.62, True)
+        spots = np.array([row[:3] for row in made.rows])
+        self.assertLess(float(spots[:, 2].max()), 10.95)
+        over = spots[(np.abs(spots[:, 0]) > parts.FRONT_HALF + 0.05) & (spots[:, 2] < 10.0)]
+        ground = np.interp(over[:, 2], [q[0] for q in parts.PROFILE], [q[1] for q in parts.PROFILE])
+        self.assertLess(float((over[:, 1] - ground).max()), 0.2)
+
+    def test_the_far_wall_is_cut_as_wide_as_the_near_one(self):
+        for columns in (52, 13):
+            xs = parts.gate_columns(columns)
+            self.assertLess(float(np.abs(xs - parts.FRONT_HALF).min()), 1e-9)
+            self.assertLess(float(np.abs(xs + parts.FRONT_HALF).min()), 1e-9)
 
     def test_paving_meets_the_bridge_only_from_the_south(self):
-        bridge_x, bridge_z = city.spot((420.5, -147.5))
+        bridge_x, bridge_z = city.spot(city.BRIDGE_ROOM)
         south = bridge_z + city.CELL / 2
         self.assertTrue(all(abs(p[0] - bridge_x) < 1e-6 for p in self.ground.causeway))
         self.assertTrue(all(p[1] >= south - 1e-6 for p in self.ground.causeway))
@@ -89,7 +135,7 @@ class TheWall(unittest.TestCase):
         self.assertLess(float(self.ground.raised(x, z).max()), 0.3)
 
     def test_the_fosse_is_as_deep_on_both_sides_of_the_bridge_and_under_it(self):
-        bridge_x = city.spot((420.5, -147.5))[0]
+        bridge_x = city.spot(city.BRIDGE_ROOM)[0]
         ring = city.joined()
         depths = []
         for a, b in pairwise(ring):
@@ -164,25 +210,16 @@ class TheWall(unittest.TestCase):
         self.assertEqual(len(holes), 0, [(float(axis[i]), float(axis[j])) for j, i in holes[:12]])
 
     def test_the_way_from_the_road_through_the_bridge_and_the_gate_can_be_walked_at_the_drawn_height(self):
-        middle, turn, radius, long = city.pieces()[city.GATE_PIECE][1]
-        scale = long / parts.WALL_LONG
-        tangent = np.array((math.cos(turn), -math.sin(turn)))
-        axis = np.array((math.sin(turn), math.cos(turn)))
-        origin = np.array(middle) + axis * radius
-        door = origin + tangent * parts.PASS_AT * scale
-        outer, inner = door + axis * (parts.PASS_TO - 0.5), door + axis * (parts.EDGE_IN + 0.2)
-        gate, path = city.spot((421.5, -147.5)), city.spot((421.5, -146.5))
-        self.assertTrue(abs(outer[0] - gate[0]) < 8 and abs(outer[1] - gate[1]) < 8, outer)
-        self.assertTrue(abs(inner[0] - path[0]) < 8 and abs(inner[1] - path[1]) < 8, inner)
-        way = [city.spot((420.5, -148.5)), city.spot((420.5, -147.5)), outer, inner, inner - axis * 3.0]
+        stops = city.walks()
+        way = [city.spot(city.ROAD_ROOM), city.spot(city.BRIDGE_ROOM), *(np.array(p) for p in stops["21954|21955"]), city.spot(city.GATE_ROOM), *(np.array(p) for p in stops["21955|21956"]), city.spot(city.PATH_ROOM)]
+        foot, along, _ = city.gate_frame()
         for a, b in pairwise(way):
             for t in np.linspace(0.0, 1.0, 61):
                 p = a + (b - a) * t
-                here, foot = city.off_line(np.array([p[0]]), np.array([p[1]]), self.ground.line)
+                here, on = city.off_line(np.array([p[0]]), np.array([p[1]]), self.ground.line)
                 height = float(np.interp(float(here[0]), [q[0] for q in parts.PROFILE], [q[1] for q in parts.PROFILE]))
-                if bool(foot[0]) and height >= 0.35:
-                    across = float((p - origin) @ tangent) / scale
-                    self.assertLess(abs(across - parts.PASS_AT), parts.PASS_HALF - 0.1 / scale, (p, float(here[0]), across))
+                if bool(on[0]) and height >= 0.35:
+                    self.assertLess(abs(float((p - foot) @ along)), parts.LEAF_WIDE - 0.2, (p, float(here[0])))
 
     def test_no_floor_of_a_room_is_buried(self):
         rooms = {(422.0, -143.0): {"id": "a", "terrain": "FOREST"}}
@@ -194,7 +231,7 @@ class TheWall(unittest.TestCase):
 class TheFiles(unittest.TestCase):
     def test_every_model_is_there(self):
         said = scene()
-        files = {group["file"] for group in said["lawn"] + said["forest"]["groups"]} | {city.FOLDER + form % row["kind"] for row in said["wall"] for form in ("rampart-%s", "rampart-%s-far", "rampart-blades-%s")} | {city.FOLDER + "gate-frame", city.FOLDER + "gate-landing"}
+        files = {group["file"] for group in said["lawn"] + said["forest"]["groups"]} | {city.FOLDER + form % row["kind"] for row in said["wall"] for form in ("rampart-%s", "rampart-%s-far", "rampart-blades-%s")} | {city.FOLDER + form for form in ("gate-frame", "gate-landing", "gate-far", "gate-leaf", "flet-lamp", "flet-crystal")}
         for file in files:
             self.assertTrue(os.path.exists(os.path.join(ROOT, "assets", file + ".glb")), file)
 
@@ -211,7 +248,7 @@ class TheFiles(unittest.TestCase):
             self.assertTrue(any(a <= x < a + w and b <= z < b + h for a, b, w, h in cuts), (x, z))
             if float(city.off_line(np.array([float(x)]), np.array([float(z)]), line)[0][0]) > 22.0:
                 self.assertEqual(int(laid[int((z + reach) // spacing), int((x + reach) // spacing)]), 1, (x, z))
-        bridge_x = city.spot((420.5, -147.5))[0]
+        bridge_x = city.spot(city.BRIDGE_ROOM)[0]
         for x in range(-130, -55, 2):
             for z in range(76, 112, 2):
                 if abs(x - bridge_x) > 9.0:

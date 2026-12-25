@@ -18456,7 +18456,7 @@
   },
   {
    "id": "city.mallorn_frames",
-   "sees": "which frames the game dresses as a city in the trees, where its middle lies, which land it replaces, and which rooms are flets with which rail and bole",
+   "sees": "which frames the game dresses as a city in the trees, where its middle lies, which land it replaces, which rooms are flets with which rail and bole, which rooms the city draws itself, where its gate's own door hangs and how one walks through it",
    "stage": "committed table",
    "owner": "tools/house_lab/lorien_city.py:frames_table",
    "record": "data/house_kit/mallorn_frames.json",
@@ -18471,7 +18471,7 @@
     "tests/mallorn_city_smoke.gd",
     "tests/test_aloft_tree.py"
    ],
-   "drawn_check": "tests/mallorn_city_smoke.gd (check_city: every part of the table is drawn and wears its material)",
+   "drawn_check": "tests/mallorn_city_smoke.gd (check_city: every part of the table is drawn and wears its material; check_gate: the leaves hang in the gate)",
    "ticket": "FEAT.751",
    "state": "settled"
   }

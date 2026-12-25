@@ -284,6 +284,10 @@ A room whose name says gate, bridge, tower, platform, hall, talan or flet stays 
 *Held by* `tests/test_aloft_tree.py`.
 *From* 0505, FEAT.751.
 
+**5.20 A room that a dressed city draws itself gets no side pieces.** The side step lays nothing on the sides of a room listed under `laid` in `data/house_kit/mallorn_frames.json` (a gate's lane through the city's wall, the bridge before it): floor, walls, gate and rails are parts of the city.
+*Held by* `tests/test_aloft_tree.py`.
+*From* 0505, FEAT.751.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,

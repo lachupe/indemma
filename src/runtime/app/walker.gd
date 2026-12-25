@@ -253,7 +253,9 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 		figure.face_towards(inward, 0.0)
 		figure.move_path(ground_path(door, goal), duration)
 		return inward.normalized() if inward.length() > 0.01 else facing_of(figure)
-	var doors: PackedVector3Array = road_stops(from, to, way, figure.position, goal)
+	var doors: PackedVector3Array = city_stops(from, to)
+	if doors.is_empty():
+		doors = road_stops(from, to, way, figure.position, goal)
 	if doors.is_empty():
 		doors = doorways(from, to, way, figure.position, goal)
 	if not doors.is_empty():
@@ -264,6 +266,19 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float, wa
 	size_at_door(figure, to, duration * side_crossed(from, way, figure.position, goal))
 	figure.move_path(ground_path(figure.position, goal), duration)
 	return towards.normalized() if towards.length() > 0.01 else facing_of(figure)
+
+func city_stops(from: String, to: String) -> PackedVector3Array:
+	var stops := PackedVector3Array()
+	if ports.map.catalogue() == null or not ports.map.catalogue().room_table.has(from) or ports.map.window() == null:
+		return stops
+	var space := StringName(ports.map.catalogue().layout.frame_of(from))
+	var row := MallornFrames.row_of(space)
+	if row.is_empty():
+		return stops
+	var middle := MallornFrames.middle_of(row, ports.map.window().origin)
+	for spot: Vector3 in MallornFrames.walk_between(from, to):
+		stops.append(middle + spot)
+	return stops
 
 const ROAD_WALK_STEP: float = 0.5
 const ROAD_WALK_CUT: float = 0.06

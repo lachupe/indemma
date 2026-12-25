@@ -17,6 +17,26 @@ static func flet_of(id: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(table(), "flets"), id)
 
 
+static func laid(id: String) -> bool:
+	return TypedRead.dict(table(), "laid").has(id)
+
+
+static func gate_of(key: String) -> Dictionary:
+	return TypedRead.dict(TypedRead.dict(table(), "gates"), key)
+
+
+static func walk_between(from: String, to: String) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var walks := TypedRead.dict(table(), "walks")
+	for value: Variant in TypedRead.arr(walks, from + "|" + to):
+		var spot := pair(value)
+		out.append(Vector3(spot.x, 0.0, spot.y))
+	if out.is_empty() and walks.has(to + "|" + from):
+		out = walk_between(to, from)
+		out.reverse()
+	return out
+
+
 static func pair(value: Variant) -> Vector2:
 	var row: Array = value
 	return Vector2(TypedRead.num_of(row[0]), TypedRead.num_of(row[1]))

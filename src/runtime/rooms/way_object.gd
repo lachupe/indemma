@@ -164,11 +164,24 @@ static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
 				% [str(row_in.get("key", "")), why])
 		return null
 	var way := WayObject.new()
-	way.row = portal_gate(row_in, f)
+	var stood := MallornFrames.gate_of(TypedRead.text(row_in, "key"))
+	way.row = city_gate(row_in, stood) if not stood.is_empty() else portal_gate(row_in, f)
 	way.face = f
 	way.name = "Way_%s_%s" % [str((faces[f] as Dictionary).get("room", "")), str((faces[f] as Dictionary).get("dir", ""))]
-	way.transform = window_transform(faces[f], tall)
+	way.transform = window_transform(faces[f], tall) * placed_in_city(stood, f)
 	return way
+
+static func city_gate(source: Dictionary, stood: Dictionary) -> Dictionary:
+	var local := source.duplicate(true)
+	TypedRead.dict(local, "leaf").merge(TypedRead.dict(stood, "leaf"), true)
+	return local
+
+static func placed_in_city(stood: Dictionary, f: String) -> Transform3D:
+	var seat := TypedRead.dict(TypedRead.dict(stood, "seats"), f)
+	if seat.is_empty():
+		return Transform3D.IDENTITY
+	var at := MallornFrames.pair(seat["at"])
+	return Transform3D(Basis(Vector3.UP, TypedRead.num(seat, "turn")), Vector3(at.x, 0.0, at.y))
 
 static func portal_gate(source: Dictionary, f: String) -> Dictionary:
 	if source.get("kind") != "portal" or source.get("drawer") != DRAWER or not WayRecords.shuts(source) or TypedRead.dict(source, "leaf").get("kind") != "none":
