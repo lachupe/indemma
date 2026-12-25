@@ -252,8 +252,11 @@ func decode(tile: Vector2i) -> LandPlaceTile:
 	var held: int = LAYERS if codec == 0 else FRAME_AT.size()
 	var raw: PackedByteArray = frame.decompress(held * LAYER_BYTES, FileAccess.COMPRESSION_ZSTD)
 	var out: LandPlaceTile = null
+	var frame_at: Array[int] = []
+	if codec != 0:
+		frame_at = FRAME_AT
 	if raw.size() == held * LAYER_BYTES and near.size() == row.near and far.size() == row.far and cliff.size() == row.cliff:
-		out = LandPlaceTile.decoded(raw, FRAME_AT if codec != 0 else [], near, far, cliff)
+		out = LandPlaceTile.decoded(raw, frame_at, near, far, cliff)
 	if out == null:
 		push_warning("LandPlaceFile: tile %s is damaged or short and stays with the far levels" % tile)
 	return out

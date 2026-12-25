@@ -61,7 +61,7 @@ static func open(folder: String) -> LandPlace:
 	var blank := Image.create_empty(read.side, read.side, false, Image.FORMAT_RGBA8)
 	place.texture = TileRing.blank_array(blank, RING * RING * read.layers)
 	place.tiles = TileRing.new(RING, place.texture, 0, read.layers, read.has_at, place.compose, LAYERS_A_FRAME, false)
-	place.tiles.wanted = place._wanted_for
+	place.tiles.wanted = place.asked
 	return place
 
 func compose(tile: Vector2i, ask: Ask) -> Array[Image]:
@@ -168,7 +168,7 @@ func settled() -> bool:
 		return false
 	for slot: int in range(RING * RING):
 		var tile: Vector2i = tiles.first + Vector2i(slot % RING, slot / RING)
-		if tiles.holds(tile) and file.has_at(tile) and _shown_ask(tile) != null and not _wanted_for(tile).same(_shown_ask(tile)):
+		if tiles.holds(tile) and file.has_at(tile) and _shown_ask(tile) != null and not asked(tile).same(_shown_ask(tile)):
 			return false
 	return true
 
@@ -184,7 +184,7 @@ func release() -> void:
 	tiles.settle()
 
 func laid_subjects(tile: Vector2i) -> PackedInt32Array:
-	return _wanted_for(tile).laid
+	return asked(tile).laid
 
 func _key(kind: int, subject: int) -> int:
 	return kind * 1000000 + subject
@@ -192,7 +192,7 @@ func _key(kind: int, subject: int) -> int:
 func _shown_ask(tile: Vector2i) -> Ask:
 	return tiles.shown_with(tile) as Ask
 
-func _wanted_for(tile: Vector2i) -> Ask:
+func asked(tile: Vector2i) -> Ask:
 	var ask := Ask.new()
 	if _policy == null or _map == null:
 		return ask
@@ -216,7 +216,7 @@ func _renew_stale() -> bool:
 		if tiles.first == TileRing.UNSET or not tiles.holds(tile) or not file.has_at(tile):
 			continue
 		var shown: Ask = _shown_ask(tile)
-		var wanted: Ask = _wanted_for(tile)
+		var wanted: Ask = asked(tile)
 		if shown == null or wanted.same(shown):
 			continue
 		var rows: Array[LandPlaceFile.Patch] = file.patches_of(tile)
