@@ -1309,38 +1309,50 @@ def crude_camp(part, spec):
     hw, hd = spec["across"] / 2, spec["deep"] / 2
     high = spec["high"]
     walls = (
-        ((-hw, hd + 0.2), (-hw, -hd * 0.65), (-1, 0), high * 0.78),
-        ((hw, -hd * 0.65), (hw, hd + 0.2), (1, 0), high * 0.78),
-        ((hw, hd + 0.2), (-hw, hd + 0.2), (0, 1), high * 0.92),
+        ((-hw, hd - 0.12), (-hw, -hd * 0.68), (-1, 0), high * 0.78),
+        ((hw, -hd * 0.68), (hw, hd - 0.12), (1, 0), high * 0.78),
+        ((hw + 0.08, hd + 0.12), (-hw - 0.08, hd + 0.12), (0, 1), high * 0.92),
     )
     for start, end, out, wh in walls:
-        frame = Flat(start, end, out, 0.18)
-        mass(part, frame, 0.68, wh, frame.long + 1.0, tint=(0.45, 0.44, 0.4), inner=(0.38, 0.37, 0.34), level=CORE)
-        courses(part, frame, wh, 0.34, 0.72, -0.05, frame.long + 0.05, 0.0, (), proud=0.08, joint=0.04, foot=0.6, keep=0.72, wet=0.9)
-    for sx in (-1, 1):
-        for i in range(3):
-            part.boulder((sx * (hw + 0.25 + rng.uniform(0.0, 0.25)), 0.25 + 0.2 * i, -hd * 0.4 + hd * 0.55 * i), rng.uniform(0.32, 0.48), FINE, rng.choice(GREY), flat=0.65)
+        frame = Flat(start, end, out, 0.14)
+        mass(part, frame, 0.56, wh, frame.long + 1.0, tint=(0.45, 0.44, 0.4), inner=(0.38, 0.37, 0.34), level=CORE)
+        courses(part, frame, wh, 0.34, 0.72, -0.04, frame.long + 0.04, 0.0, (), proud=0.08, joint=0.04, foot=0.6, keep=0.72, wet=0.9)
     for i in range(7):
-        rx = -hw + 2 * hw * (i + 0.5) / 7
-        rad = 0.075
-        ring_a = [(rx + rad * math.cos(a), high * 0.64 + rad * math.sin(a), -hd - 0.35) for a in (0.0, 1.26, 2.51, 3.77, 5.03)]
-        ring_b = [(rx + rad * math.cos(a), high + 0.04 + rad * math.sin(a), hd + 0.32) for a in (0.0, 1.26, 2.51, 3.77, 5.03)]
+        rx = -hw + 2 * hw * (i + 0.5) / 7 + rng.uniform(-0.08, 0.08)
+        rad = rng.uniform(0.06, 0.085)
+        ring_a = [(rx + rad * math.cos(a), high * 0.62 + rad * math.sin(a), -hd - rng.uniform(0.22, 0.45)) for a in (0.0, 1.26, 2.51, 3.77, 5.03)]
+        ring_b = [(rx + rad * math.cos(a), high + 0.02 + rad * math.sin(a), hd + rng.uniform(0.18, 0.36)) for a in (0.0, 1.26, 2.51, 3.77, 5.03)]
         faces = [(k, (k + 1) % 5, 5 + (k + 1) % 5, 5 + k) for k in range(5)] + [(0, 1, 2, 3, 4), (9, 8, 7, 6, 5)]
-        part.solid(ring_a + ring_b, faces, "accent", MIDDLE, times((0.36, 0.27, 0.19), rng.uniform(0.85, 1.1)))
-    pelts = ((0.44, 0.34, 0.23), (0.38, 0.29, 0.2), (0.5, 0.4, 0.28), (0.34, 0.28, 0.18))
-    strips = 5
-    step = (2 * hw + 0.5) / strips
-    for i in range(strips):
-        x0 = -hw - 0.25 + i * step
-        x1 = x0 + step + 0.12
-        dy = rng.uniform(-0.04, 0.07)
-        zf = -hd - rng.uniform(0.08, 0.38)
-        zb = hd + rng.uniform(0.18, 0.42)
-        tint = pelts[i % len(pelts)]
+        part.solid(ring_a + ring_b, faces, "accent", MIDDLE, times((0.36, 0.27, 0.19), rng.uniform(0.82, 1.1)))
+    for cz, cy in ((-hd * 0.55, high * 0.72), (0.0, high * 0.88), (hd * 0.55, high * 1.02)):
+        rad = 0.06
+        ring_a = [(-hw - 0.35, cy + rad * math.sin(a), cz + rad * math.cos(a)) for a in (0.0, 1.57, 3.14, 4.71)]
+        ring_b = [(hw + 0.35, cy + rad * math.sin(a), cz + rad * math.cos(a)) for a in (0.0, 1.57, 3.14, 4.71)]
+        faces = [(k, (k + 1) % 4, 4 + (k + 1) % 4, 4 + k) for k in range(4)] + [(0, 1, 2, 3), (7, 6, 5, 4)]
+        part.solid(ring_a + ring_b, faces, "accent", MIDDLE, (0.34, 0.26, 0.18))
+    part.solid([
+        (-hw - 0.18, high * 0.68, -hd - 0.05), (hw + 0.18, high * 0.68, -hd - 0.05),
+        (hw + 0.24, high + 0.06, hd + 0.24), (-hw - 0.24, high + 0.06, hd + 0.24),
+        (-hw - 0.18, high * 0.68 + 0.18, -hd - 0.05), (hw + 0.18, high * 0.68 + 0.18, -hd - 0.05),
+        (hw + 0.24, high + 0.24, hd + 0.24), (-hw - 0.24, high + 0.24, hd + 0.24),
+    ], HEXA, "trim", CORE, (0.56, 0.48, 0.34))
+    bundles = 9
+    step = (2 * hw + 0.54) / bundles
+    for i in range(bundles):
+        x0 = -hw - 0.27 + i * step + rng.uniform(-0.04, 0.04)
+        x1 = x0 + step + rng.uniform(0.02, 0.12)
+        y_f = high * 0.68 + rng.uniform(-0.05, 0.06)
+        y_b = high + 0.08 + rng.uniform(-0.04, 0.07)
+        zf = -hd - rng.uniform(0.06, 0.42)
+        zb = hd + rng.uniform(0.14, 0.42)
+        th = rng.uniform(0.14, 0.26)
+        tint = times((0.58, 0.49, 0.35), rng.uniform(0.76, 1.12))
         part.solid([
-            (x0, high * 0.7 + dy, zf), (x1, high * 0.72 + dy, zf), (x1, high + 0.08 + dy, zb), (x0, high + 0.06 + dy, zb),
-            (x0, high * 0.7 + dy + 0.11, zf), (x1, high * 0.72 + dy + 0.11, zf), (x1, high + 0.19 + dy, zb), (x0, high + 0.17 + dy, zb),
-        ], HEXA, "accent", CORE, tint)
+            (x0, y_f, zf), (x1, y_f + rng.uniform(-0.03, 0.03), zf + rng.uniform(-0.08, 0.08)),
+            (x1, y_b, zb), (x0, y_b + rng.uniform(-0.03, 0.03), zb + rng.uniform(-0.08, 0.08)),
+            (x0 + 0.04, y_f + th, zf + 0.08), (x1 - 0.04, y_f + th, zf + 0.08),
+            (x1 - 0.04, y_b + th, zb - 0.06), (x0 + 0.04, y_b + th, zb - 0.06),
+        ], HEXA, "trim", MIDDLE, tint)
     for i in range(7):
         a = math.tau * i / 7
         part.boulder((math.cos(a) * 0.45, 0.08, -0.35 + math.sin(a) * 0.45), 0.16, FINE, (0.42, 0.41, 0.39), flat=0.55)

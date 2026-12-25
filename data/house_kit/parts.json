@@ -109,7 +109,7 @@
    "surfaces": {"body": {"material": "ashlar", "colour": "c6c2b4"}}
   },
   "fort_crude_camp": {
-   "files": ["fort/crude-camp"], "made": [6.014, 2.601, 4.685], "hold": [0.0, 0.0, 0.0], "size": [[6.014, 2.601, 4.685], [6.014, 2.601, 4.685]], "takes": ["fort_crude_camp"],
+   "files": ["fort/crude-camp"], "made": [5.3, 2.733, 4.808], "hold": [0.0, 0.0, 0.0], "size": [[5.3, 2.733, 4.808], [5.3, 2.733, 4.808]], "takes": ["fort_crude_camp"],
    "surfaces": {"body": {"material": "rock", "colour": "8c8f92"}, "trim": {"material": "home_thatch", "colour": "8d7756"}, "accent": {"material": "oak", "colour": "6f553c"}}
   },
   "fort_broken_hilltop": {
