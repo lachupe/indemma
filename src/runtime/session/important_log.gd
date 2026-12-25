@@ -102,6 +102,7 @@ func add_line(fields: Dictionary, live: bool = false) -> void:
 		gagged += 1
 		return
 	var entry: Dictionary = fields.duplicate()
+	_annotate_spell(entry)
 	entry["received"] = float(clock.call())
 	if not verdict.is_empty():
 		entry["ranked"] = TypedRead.int_of(fields, "priority", 2)
@@ -141,3 +142,23 @@ func _set_version(next: int) -> void:
 	version = next
 	if was != available():
 		availability_changed.emit(available())
+
+static func _annotate_spell(entry: Dictionary) -> void:
+	var plain: String = TypedRead.text(entry, "plain")
+	if plain.is_empty():
+		plain = TypedRead.text(entry, "text")
+	var spell: String = Spells.cast_line_spell(plain)
+	if spell.is_empty():
+		return
+	var suffix: String = " (%s)" % spell
+	if entry.has("plain"):
+		entry["plain"] = _append_before_newline(str(entry["plain"]), suffix)
+	if entry.has("text"):
+		entry["text"] = _append_before_newline(str(entry["text"]), suffix)
+
+static func _append_before_newline(text: String, suffix: String) -> String:
+	if text.ends_with("\r\n"):
+		return text.left(text.length() - 2) + suffix + "\r\n"
+	if text.ends_with("\n"):
+		return text.left(text.length() - 1) + suffix + "\n"
+	return text + suffix

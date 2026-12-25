@@ -50,6 +50,31 @@ static func group_of(word: String) -> String:
 static func shaman_level_of(word: String) -> int:
 	return TypedRead.int_of(row(word), "shaman", -1)
 
+static func words_of(word: String) -> String:
+	return TypedRead.text(row(word), "words")
+
+static func by_words(words: String) -> String:
+	var wanted: String = words.strip_edges().to_lower()
+	if wanted.is_empty():
+		return ""
+	var table: Dictionary = rows()
+	for spell: Variant in table.keys():
+		if TypedRead.text(TypedRead.dict(table, spell), "words") == wanted:
+			return str(spell)
+	return ""
+
+static func cast_line_spell(line: String) -> String:
+	var marker: int = line.find(" utters the word")
+	if marker < 0:
+		return ""
+	var open: int = line.find("'", marker)
+	if open < 0:
+		return ""
+	var close: int = line.find("'", open + 1)
+	if close <= open + 1:
+		return ""
+	return by_words(line.substr(open + 1, close - open - 1))
+
 static func identity(word: String) -> Dictionary:
 	return {"spell": named(word), "school": school_of(word), "level": level_of(word), "group": group_of(word),
 		"class": class_of(word)}
