@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "tmp/look-1225"
+worktree: "mume3d-bf-look"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-look", "branch": "tmp/look-1225", "started": "2026-12-25T13:03:51Z"}
 ---
 
 # FIX.641 — Built rooms beside cave 5114 (weathertop-2) read as flat floating slabs
