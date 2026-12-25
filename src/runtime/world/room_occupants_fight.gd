@@ -722,7 +722,7 @@ static func field_by_player(occ: RoomOccupants, muster: Muster, deck: Deck, one:
 		least = occ.person_room() + (float(ranks) - 0.5) * occ.spacing()
 	if not fit_on_deck(occ, muster, field, least):
 		return null
-	if field.front < FOE_ROOM * occ.spacing() - field.gap or (field.player_first and field.front > 0.001):
+	if field.front < FOE_ROOM * occ.spacing() - RoomOccupants.PAIR_GAP * s or (field.player_first and field.front > 0.001):
 		return null
 	return field
 
