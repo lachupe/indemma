@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
 request_id: "84306fb8a9c6492be73a883fc2f4f415"
 requested_at: "2026-12-24T23:30:23Z"
 follows: "MAPEDIT.1359"
@@ -13,6 +13,11 @@ verification: {"visual": "Secluded Valley takes nothing of the cell to its north
 topic_plan: "self"
 fast_check: "place_by_hand check of hand_20261130_ridges"
 deep_check: "user looks at 5926 after the bake"
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+stage: "in-progress"
+branch: "mapedit/1530-1225"
+worktree: "mume3d-refix-c"
+assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-refix-c", "branch": "mapedit/1530-1225", "started": "2026-12-25T01:05:29Z"}
 ---
 
 # MAPEDIT.1530 — This room may be of normal size, no need to take 0.5 room to the north
