@@ -85,6 +85,7 @@ const FLOOR_STRETCH: float = 1.5
 ## floor that is a line across the way they face still has places.
 const SPARE_BEHIND: float = 0.5
 const PAIR_GAP: float = 1.4
+const AREAS_KEPT: int = 6
 ## The player's own party (TODO 12.1, party_places()): the players of their group and their followers -- charmed
 ## creatures, a led mount -- stand by the player rather than with the room's crowd, the followers on one side
 ## (PARTY_FOLLOWERS_SIDE: -1 the left of the way the player faces, 1 the right) and the group's players on the
@@ -659,6 +660,12 @@ func forget_places() -> void:
 	field = null
 	_party_at.clear()
 	_party_as.clear()
+
+func vacant_areas() -> Array[String]:
+	var standing: Dictionary[String, bool] = {}
+	for id: int in _spot_of:
+		standing[RoomChars.keyword(mob_of(id))] = true
+	return _kind_centre.keys().filter(func(kind: String) -> bool: return not standing.has(kind))
 
 func given_point(id: int, mob: Dictionary) -> Vector3:
 	var rider: EntityView = views.get(id)
