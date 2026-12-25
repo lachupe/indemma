@@ -209,7 +209,7 @@ def drawn_meet(low: str, high: str, frames: frozenset, a: Box, b: Box, direction
         if beside(a, level, side):
             point = line_between(a, b, side)
             rise = floor_of(hill, high, b, point) - floor_of(hill, low, a, point)
-            return abs(rise) <= FLOORS_MEET or direction in VERTICAL and 0.0 < rise * VERTICAL[direction] <= LEVEL_HEIGHT
+            return abs(rise) <= FLOORS_MEET or (direction in VERTICAL and 0.0 < rise * VERTICAL[direction] <= LEVEL_HEIGHT)
     return False
 
 

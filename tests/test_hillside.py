@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import copy
+import itertools
 import json
 import os
 import sys
@@ -125,7 +126,7 @@ class Floors(unittest.TestCase):
                 index.setdefault(tuple(cell), []).append(other)
         level = [other for other in self.rows if other != rid and self.rows[other][4] == self.rows[rid][4]
                  and rect_index.stands_across(tuple(self.rows[rid][:4]), tuple(self.rows[other][:4]), side)]
-        with mock.patch.object(map_layout, "index_of", lambda _layout, _frame: index), \
+        with mock.patch.object(map_layout, "index_of", return_value=index), \
                 mock.patch.object(town_hill.ground_choice, "room_floor", lambda _layout, other: self.rows[other][5]):
             return level, town_hill.beside(self.layout, rid, side, level)
 
@@ -271,7 +272,7 @@ class Shipped(unittest.TestCase):
     def test_no_floor_of_its_own_is_steeper_than_a_walk(self):
         for space, stated in self.hills.items():
             for key, points in stated.get("ramps", {}).items():
-                for low, high in zip(points, points[1:], strict=False):
+                for low, high in itertools.pairwise(points):
                     grade = abs(high[1] - low[1]) / ((high[0] - low[0]) * CELL)
                     self.assertLessEqual(grade, GRADE_MOST, "%s %s rises %.3f" % (space, key, grade))
 

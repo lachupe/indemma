@@ -5,6 +5,7 @@ line to the next, the outermost lines and points holding past their ends; `area`
 it; `rooms` stand on it; `ramps` {room: [[y, height]]} hold a floor of their own over it; `over` are the rooms the ground runs on under."""
 from __future__ import annotations
 
+import itertools
 import json
 import math
 import os
@@ -28,7 +29,7 @@ def profile_fault(points):
         return "fewer than two points"
     if not all(isinstance(point, list) and len(point) == 2 and all(number(value) for value in point) for point in points):
         return "a point that is not [y, height]"
-    if any(a[0] >= b[0] for a, b in zip(points, points[1:], strict=False)):
+    if any(a[0] >= b[0] for a, b in itertools.pairwise(points)):
         return "points that do not run from south to north"
     if any(abs(point[1]) > HIGHEST for point in points):
         return "a height past %.1f" % HIGHEST
@@ -58,7 +59,7 @@ def fault(value):
         wrong = profile_fault(line["points"])
         if wrong:
             return "the line at %s has %s" % (line["x"], wrong)
-    if any(a["x"] >= b["x"] for a, b in zip(lines, lines[1:], strict=False)):
+    if any(a["x"] >= b["x"] for a, b in itertools.pairwise(lines)):
         return "lines that do not run from west to east"
     named = [value.get("rooms"), list(value.get("ramps") or {}), value.get("over", [])]
     if not isinstance(value.get("ramps", {}), dict) or not named[0] or not all(isinstance(group, list) for group in named):

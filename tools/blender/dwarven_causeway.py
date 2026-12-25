@@ -191,7 +191,7 @@ class Piece:
             count = max(1, round(long / self.rules["along"]))
             for k in range(count):
                 s, t = k / count, (k + 1) / count
-                spot = lambda ring, share, z: (ring[i][0] + (ring[j][0] - ring[i][0]) * share, ring[i][1] + (ring[j][1] - ring[i][1]) * share, z)
+                spot = lambda ring, share, z, i=i, j=j: (ring[i][0] + (ring[j][0] - ring[i][0]) * share, ring[i][1] + (ring[j][1] - ring[i][1]) * share, z)
                 self.put([spot(a, s, low_z), spot(a, t, low_z), spot(b, t, high_z), spot(b, s, high_z)], kind, (0.31 * (i % 3), 0.5), tone)
 
     def heights(self, top):
@@ -319,7 +319,7 @@ class Piece:
         for a, b in self.rails(shape):
             long, run = math.dist(a, b), [(b[k] - a[k]) / math.dist(a, b) for k in (0, 1)]
             into = (-run[1], run[0])
-            spot = lambda s, t, z: (a[0] + run[0] * s + into[0] * t, a[1] + run[1] * s + into[1] * t, z)
+            spot = lambda s, t, z, a=a, run=run, into=into: (a[0] + run[0] * s + into[0] * t, a[1] + run[1] * s + into[1] * t, z)
             start = KERB_IN if self.turns(shape, a, into, run) else -KERB_IN if abs(a[0]) < CELL and abs(a[1]) < CELL else 0.0
             stop = long - (KERB_IN if self.turns(shape, b, into, run) else -KERB_IN if abs(b[0]) < CELL and abs(b[1]) < CELL else 0.0)
             if self.rules["dust"]:

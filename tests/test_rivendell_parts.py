@@ -209,7 +209,7 @@ class DoorsAndPosts(unittest.TestCase):
 
 
 class Arches(unittest.TestCase):
-    CLEAR = {"gate-small": (HAVENS, 1.8, 2.4), "gate-carved": (FOLDER, 1.7, 3.3)}
+    CLEAR: ClassVar[dict] = {"gate-small": (HAVENS, 1.8, 2.4), "gate-carved": (FOLDER, 1.7, 3.3)}
 
     def test_each_arch_is_one_light_part_the_import_makes_its_levels_of(self):
         for name, (folder, _, _) in self.CLEAR.items():
