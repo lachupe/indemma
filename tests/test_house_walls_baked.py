@@ -17,9 +17,11 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools"), os.path.join(ROOT, "tests")]
 WORLD = os.path.join(ROOT, "data", "world")
 
 from test_house_walls import exceptions, rows  # noqa: E402
+from tests.old_bake_support import needs_bake  # noqa: E402
 
 
 class Baked(unittest.TestCase):
+    @needs_bake
     def test_the_baked_world_has_no_kit_walled_building_on_open_land(self):
         placed = [m for r in rows() if r["status"] == "in place" for m in r["rooms"]]
         path = os.path.join(WORLD, "edges.json.gz")

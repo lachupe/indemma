@@ -14,6 +14,7 @@ from tools import (
     door_fit,  # noqa: E402
     doorway_openings,  # noqa: E402
 )
+from tests.old_bake_support import needs_bake  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -412,6 +413,7 @@ class Opening(unittest.TestCase):
         self.assertEqual(sp.exit_way(g, 8.0, 2.6, e, 1.0, True)["h"], way_clear.LEAF_CLEAR_H)
         self.assertEqual(sp.exit_way(g, 8.0, 2.6, e, 1.0, False)["h"], way_clear.CLEAR_H)
 
+    @needs_bake
     def test_the_shipped_openings_stay_under_the_ceiling(self):
         from bake.side_pieces import side_pieces_file
         from bake.tools import place_walls_census

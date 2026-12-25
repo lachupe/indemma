@@ -15,6 +15,7 @@ import unittest
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_kits as sk
 from tests.test_side_kits import closed, face, room, stone
+from tests.old_bake_support import needs_bake  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The kit modules (side_kits: a cave kit's rock, a worked stone kit, a culture's wall kit, a wall look's built piece); a town's wall modules
@@ -57,6 +58,7 @@ class Rule(unittest.TestCase):
         self.assertEqual(sc.land_terrain({"rooms": {}}, "1", {"terrain": "INDOORS", "name": "Dark Forest"}), "INDOORS")   # a frame's room
 
 
+@needs_bake
 def kit_sides(folder):
     """{edge key: kit modules} laid on the world's frame (frame 0, any storey) of folder's side_pieces.bin outside the header's `inside_only`;
     None where there is no baked file, or one baked before the rule."""

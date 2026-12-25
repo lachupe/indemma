@@ -10,6 +10,7 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 import house_drawers  # noqa: E402
 
 from tools.house_lab import elven_roofs  # noqa: E402
+from tests.old_bake_support import needs_bake  # noqa: E402
 
 RECORD = os.path.join(ROOT, "tests", "house_drawers_ratchet.json")
 EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")
@@ -18,6 +19,7 @@ EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")
 @unittest.skipUnless(os.path.exists(EDGES), "no baked world")
 class HouseDrawersRatchet(unittest.TestCase):
     @classmethod
+    @needs_bake
     def setUpClass(cls):
         cls.world = house_drawers.Baked()
         cls.rows = house_drawers.census(cls.world)
