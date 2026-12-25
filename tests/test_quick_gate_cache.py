@@ -442,6 +442,54 @@ class Trace(Scratch):
         text = text.replace("ALIAS", str(alias))
         self.assertEqual(pick_tests.touched(text, root), [("f", "data/x.json")])
 
+    def test_a_read_through_a_link_the_test_made_is_unrecorded_wherever_the_link_is_afterwards(self):
+        read = 'openat(AT_FDCWD, "/scratch/{}/x.json", O_RDONLY) = 3'
+        for lines in (('symlink("ROOT/data", "/scratch/a") = 0', read.format("a"), 'unlink("/scratch/a") = 0'),
+                      ('symlinkat("ROOT/data", AT_FDCWD<ROOT>, "/scratch/a") = 0', read.format("a")),
+                      ('symlinkat("ROOT/data", 5</scratch>, "a") = 0', read.format("a")),
+                      ('symlink("ROOT/data", "/scratch/a") = 0', 'rename("/scratch/a", "/scratch/b") = 0', read.format("b")),
+                      ('symlink("ROOT/data", "/scratch/a/in") = 0', 'renameat2(AT_FDCWD<ROOT>, "/scratch/a", AT_FDCWD<ROOT>, "/scratch/b", 0) = 0',
+                       read.format("b/in")),
+                      ('renameat2(AT_FDCWD<ROOT>, "/scratch/a", AT_FDCWD<ROOT>, "/scratch/b", RENAME_EXCHANGE) = 0',),
+                      ('symlinkat("ROOT/data", 5, "a") = 0',)):
+            with self.subTest(lines):
+                root, text = self.reading(*lines)
+                with self.assertRaises(ValueError):
+                    pick_tests.touched(text, root)
+        root, text = self.reading('symlink("ROOT/data", "/scratch/a") = -1 EEXIST (File exists)', 'rename("/scratch/c", "/scratch/d") = 0',
+                                  read.format("d"), 'openat(AT_FDCWD, "ROOT/x.json", O_RDONLY) = 3')
+        self.assertEqual(pick_tests.touched(text, root), [("f", "x.json")])
+
+    def test_a_read_through_a_handle_of_a_process_is_unrecorded(self):
+        for path in ("/proc/self/fd/5/x.json", "/proc/self/cwd/x.json", "/proc/77/root/x.json", "/dev/fd/5/x.json"):
+            with self.subTest(path):
+                root, text = self.reading(f'openat(AT_FDCWD, "{path}", O_RDONLY) = 3')
+                with self.assertRaises(ValueError):
+                    pick_tests.touched(text, root)
+        root, text = self.reading('openat(AT_FDCWD, "/proc/self/fd", O_RDONLY|O_DIRECTORY) = 3', 'readlink("/proc/self/fd/5", "x", 9) = 1',
+                                  'openat(AT_FDCWD, "/proc/self/maps", O_RDONLY) = 3', 'openat(AT_FDCWD, "/dev/fd/63", O_RDONLY) = 3')
+        self.assertEqual(pick_tests.touched(text, root), [])
+
+    def test_a_path_that_turns_back_behind_a_link_is_unrecorded(self):
+        root, text = self.reading('openat(AT_FDCWD, "ROOT/turn/../x.json", O_RDONLY) = 3')
+        (self.tmp / "far/deep").mkdir(parents=True, exist_ok=True)
+        self.assertEqual(pick_tests.touched(text, root), [("f", "x.json")])
+        (root / "turn").symlink_to(self.tmp / "far/deep")
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+
+    def test_a_name_strace_escapes_is_the_files_own_name(self):
+        root, text = self.reading(r'openat(AT_FDCWD, "ROOT/data/\303\251.json", O_RDONLY) = 3', r'openat(5<ROOT/\303\251>, "y.json", O_RDONLY) = 3')
+        self.assertEqual(pick_tests.touched(text, root), [("f", "data/\u00e9.json"), ("f", "\u00e9/y.json")])
+        root, text = self.reading(r'openat(AT_FDCWD, "ROOT/data/a\nb.json", O_RDONLY) = 3')
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+
+    def test_a_change_of_working_directory_another_process_cuts_in_two_is_not_missed(self):
+        root, text = self.reading('chdir("ROOT/data" <unfinished ...>', 'openat(AT_FDCWD, "x.json", O_RDONLY) = 3')
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+
     def test_a_read_of_the_git_state_is_unrecorded(self):
         for call in ('openat(AT_FDCWD, "ROOT/.git/HEAD", O_RDONLY) = 3', 'newfstatat(AT_FDCWD, ".git", {}, 0) = 0'):
             with self.subTest(call):

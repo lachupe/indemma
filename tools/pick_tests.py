@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_cache import pyc_source  # noqa: E402
+from test_cache import below, listable, plain, pyc_source  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CORE_FILES = {
@@ -128,6 +128,9 @@ CWD_STARTED = re.compile(r"^(?:\[pid\s+\d+\]\s+|\d+\s+)?f?chdir\(.*<unfinished")
 CONNECTS = re.compile(r"^(?:\[pid\s+\d+\]\s+|\d+\s+)?(connect|sendto)\((.*)$")
 OPENS = {"open", "openat", "openat2", "execve", "execveat"}
 ASKS = {"stat", "lstat", "newfstatat", "statx", "access", "faccessat", "faccessat2", "readlink", "readlinkat"}
+LINKS = re.compile(r"^(?:\[pid\s+\d+\]\s+|\d+\s+)?(symlink|symlinkat|link|linkat|rename|renameat|renameat2)\((.*)$")
+NAMED = re.compile(r'(?:(AT_FDCWD|-?\d+)(?:<((?:[^\\>]|\\.)*)>)?(?:\(deleted\))?,\s*)?"((?:[^"\\]|\\.)*)"')
+HANDLE = re.compile(r"/(?:proc/(?:self|thread-self|\d+)(?:/task/\d+)?/(?:cwd|root|fd/\d+|map_files/[^/]+)|dev/fd/\d+)(/.*)?")
 DEPS_VERSION = "2"
 CALLED = re.compile(r"^(?:\[pid\s+\d+\]\s+|(\d+)\s+)?(?:(\w+)\(|<\.\.\. \w+ resumed>|(\+\+\+ (?:exited|killed)\b)|---)")
 FINISHED = re.compile(r"\)\s+=\s+(?:-?\d+|\?)\b|<unfinished \.\.\.>$|\+\+\+|^\S*\s*---")
@@ -167,7 +170,34 @@ def pyc_read(path: str, call: str, rest: str, root: str) -> str | None:
     return source
 
 
+def through_links(line: str, base: str, links: set[str], away: bool) -> None:
+    """Take the names a line gives to links into `links`; a trace that swaps two names or leaves a new name open cannot be followed."""
+    match = LINKS.match(line)
+    if not match or re.search(r"\)\s+= -1 ", line):
+        return
+    call, words = match.groups()
+    if "RENAME_EXCHANGE" in words:
+        raise ValueError("it swaps two paths")
+    names = []
+    for folder, label, name in NAMED.findall(words):
+        name, label = plain(name), plain(label)
+        if not name.startswith("/") and not label.startswith("/") and (away or folder not in ("", "AT_FDCWD")):
+            raise ValueError(f"a path below a folder the trace does not name: {line[:80]}")
+        names.append(os.path.normpath(os.path.join(base, label, name)))
+    if len(names) != 2:
+        raise ValueError(f"a trace line that cannot be read: {line[:80]}")
+    old, new = names
+    if call.startswith("symlink"):
+        links.add(new)
+    else:
+        links.update({new + link[len(old):] for link in links if below(link, old)})
+
+
 def inside(base: str, path: str) -> str | None:
+    if ".." in path.split("/"):
+        folded, real = os.path.normpath(path), os.path.join(os.path.realpath(os.path.dirname(path)), os.path.basename(path))
+        if os.path.realpath(folded) != os.path.realpath(real) and any(below(os.path.realpath(one), os.path.realpath(base)) for one in (folded, real)):
+            raise ValueError(f"a path that turns back behind a link: {path}")
     path = os.path.normpath(path)
     if not path.startswith(base + "/"):
         real = os.path.join(os.path.realpath(os.path.dirname(path)), os.path.basename(path))
@@ -191,6 +221,7 @@ def touched(text: str, root: Path = ROOT) -> list[tuple[str, str]]:
     known: set[str] = set()
     late: set[str] = set()
     strayed = False
+    links: set[str] = set()
     for line in text.splitlines():
         pid = re.match(r"(?:\[pid\s+)?(\d*)", line)[1]
         if strayed and pid not in known:
@@ -207,6 +238,7 @@ def touched(text: str, root: Path = ROOT) -> list[tuple[str, str]]:
             else:
                 away.add(pid)
         strayed = strayed or bool(away)
+        through_links(line, base, links, bool(away) or pid in late)
         net = CONNECTS.match(line)
         if net and "sa_family=" in net[2] and "sa_family=AF_UNIX" not in net[2]:
             raise ValueError("it reads the network")
@@ -227,6 +259,7 @@ def touched(text: str, root: Path = ROOT) -> list[tuple[str, str]]:
             kind = "e"
         else:
             continue
+        path, label = plain(path), plain(label or "")
         if not path and folder not in (None, "AT_FDCWD"):
             continue
         if not path.startswith("/"):
@@ -238,9 +271,16 @@ def touched(text: str, root: Path = ROOT) -> list[tuple[str, str]]:
                 raise ValueError(f"a relative path while the working directory is changed: {line[:80]}")
             else:
                 path = os.path.join(base, path)
+        handle = HANDLE.fullmatch(os.path.normpath(path))
+        if handle and handle[1]:
+            raise ValueError(f"it reads through a handle of a process: {path}")
+        if any(below(os.path.normpath(path), link) for link in links):
+            raise ValueError(f"it reads through a link it made: {path}")
         path = inside(base, path)
         if path is None:
             continue
+        if not listable(path):
+            raise ValueError(f"a path no list can hold: {path!r}")
         if path.split("/", 1)[0] == ".git":
             raise ValueError(f"it reads the git state: {path}")
         if path.split("/", 1)[0] == ".godot":

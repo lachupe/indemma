@@ -503,6 +503,31 @@ class Reader(unittest.TestCase):
                          {("d", "/usr/bin"): None})
         self.refused(r'''1 openat(AT_FDCWD, "/usr/bin/odd\n.txt", O_RDONLY) = 3''', "a path no list can hold")
 
+    def test_a_missing_target_behind_an_odd_named_link_is_refused(self):
+        with tempfile.TemporaryDirectory(prefix="odd-test-") as folder:
+            os.symlink("gone", folder + "/odd\n.txt")
+            self.refused(rf'''1 openat(AT_FDCWD, "{folder}/odd\n.txt", O_RDONLY) = -1 ENOENT (No such file or directory)''', "a path no list can hold")
+
+    def test_a_link_replaced_by_a_rename_is_no_longer_read_through(self):
+        found = self.read("""
+1 mkdir("/tmp/x", 0700) = 0
+1 symlink("/repo/data", "/tmp/x/a") = 0
+1 mkdir("/tmp/x/b", 0700) = 0
+1 rename("/tmp/x/b", "/tmp/x/a") = 0
+1 openat(AT_FDCWD, "/tmp/x/a/one.json", O_RDONLY) = -1 ENOENT (No such file or directory)""")
+        self.assertEqual(found, {})
+
+    def test_a_mount_made_while_the_part_runs_keeps_no_list(self):
+        entries = {("f", part_cache.MOUNTS): True}
+        with tempfile.TemporaryDirectory(prefix="mount-test-") as folder, unittest.mock.patch.object(part_cache, "Parts"), \
+                unittest.mock.patch.object(part_cache, "mounts", return_value="after"), unittest.mock.patch.object(part_cache, "seal", return_value="key") as sealed, \
+                unittest.mock.patch.object(part_cache, "cache_dir", return_value=Path(folder)):
+            with self.assertRaisesRegex(part_cache.Unproved, "moved while it ran"):
+                part_cache.keep(Path(folder), "preflight.x", "", entries, 1.0, time.time_ns(), b"", "before")
+            sealed.assert_not_called()
+            part_cache.keep(Path(folder), "preflight.x", "", entries, 1.0, time.time_ns(), b"", "after")
+            sealed.assert_called_once()
+
     def test_an_empty_path_names_nothing_and_not_the_folder_it_is_asked_from(self):
         self.assertEqual(self.read("""1 stat("/repo", {st_mode=S_IFDIR|0775, st_size=4096, ...}) = 0
 1 stat("", 0x7ffd) = -1 ENOENT (No such file or directory)"""), {("f", "."): True})

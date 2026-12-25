@@ -77,6 +77,7 @@ runs and seals their lists, each in a Godot of its own; one that is red under th
 from __future__ import annotations
 
 import argparse
+import codecs
 import hashlib
 import os
 import re
@@ -106,6 +107,18 @@ KEEP_LISTS = 8
 # Files the importer writes in every checkout.
 NOISE = (".import", ".uid")
 PYC = re.compile(r"^(.*)/__pycache__/([A-Za-z_][A-Za-z_0-9-]*)\.[a-z]+-[0-9]+(?:\.opt-[12])?\.pyc$")
+
+
+def plain(text: str) -> str:
+    return os.fsdecode(codecs.escape_decode(text.encode())[0])
+
+
+def below(path: str, folder: str) -> bool:
+    return path == folder or path.startswith(folder.rstrip("/") + "/")
+
+
+def listable(path: str) -> bool:
+    return path.isprintable() and path == path.strip()
 
 
 def pyc_source(path: str) -> str | None:

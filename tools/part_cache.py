@@ -14,7 +14,6 @@ docs/manual/landing.md, "Parts held", says it in full. --said gets `NAME asked (
 from __future__ import annotations
 
 import argparse
-import codecs
 import contextlib
 import os
 import re
@@ -29,7 +28,21 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_cache import DEPS_VERSION, ROOT, Keys, cache_dir, common_dir, file_digest, pyc_source, read_entry, seal, sealed_dir  # noqa: E402
+from test_cache import (  # noqa: E402
+    DEPS_VERSION,
+    ROOT,
+    Keys,
+    below,
+    cache_dir,
+    common_dir,
+    file_digest,
+    listable,
+    plain,
+    pyc_source,
+    read_entry,
+    seal,
+    sealed_dir,
+)
 
 PARTS_VERSION = "1"
 HELD_FOR = timedelta(hours=24)
@@ -40,7 +53,8 @@ FRAMING = ("tools/py_tests.sh", "tools/preflight.sh", "tools/part_cache.py", "to
 RUNS_STRACE = ("test_quick_gate_cache.py", "test_quick_gate_verifier.py")
 SETTINGS = ("MUME_", "INDEMMA_", "PYTHON", "LC_", "LANG", "GODOT_BIN", "BAKE_JOBS", "SHAPE_LAND_ONLY")
 SETTINGS_WHOLE = ("PATH", "HOME")
-KERNEL_CONSTANTS = ("/proc/sys/", "/proc/filesystems", "/proc/mounts", "/sys/devices/system/cpu", "/sys/fs/cgroup")
+MOUNTS = "/proc/mounts"
+KERNEL_CONSTANTS = ("/proc/sys/", "/proc/filesystems", MOUNTS, "/sys/devices/system/cpu", "/sys/fs/cgroup")
 TRACE = ("%file,clone,clone3,fork,vfork,unshare,setns,kill,pidfd_open,process_vm_readv,fchdir,connect,sendto,sendmsg,"
          "sendmmsg")
 LOAD = ("import os, sys, unittest; sys.path.insert(0, os.path.abspath('tests')); "
@@ -71,18 +85,6 @@ WATCHES = {"kill", "pidfd_open", "process_vm_readv"}
 
 class Unproved(Exception):
     pass
-
-
-def plain(text: str) -> str:
-    return os.fsdecode(codecs.escape_decode(text.encode())[0])
-
-
-def below(path: str, folder: str) -> bool:
-    return path == folder or path.startswith(folder.rstrip("/") + "/")
-
-
-def listable(path: str) -> bool:
-    return path.isprintable() and path == path.strip()
 
 
 class Trace:
@@ -338,6 +340,8 @@ class Trace:
             return
         if any(below(path, folder) for folder in self.git_dirs):
             raise Unproved("it reads git")
+        if re.match(r"/dev/fd/\d+/.", path):
+            raise Unproved(f"it reads through a handle of a process ({path})")
         if below(path, "/dev") and not path.startswith("/dev/shm/"):
             return
         if below(path, "/proc") or below(path, "/sys"):
@@ -350,7 +354,7 @@ class Trace:
             if not any(below(path, constant.rstrip("/")) for constant in KERNEL_CONSTANTS):
                 raise Unproved(f"it watches the machine ({path})")
         there = True if done else False if done is False and re.search(r"\bENO(ENT|TDIR)\b", said) else None
-        if there is False and not listable(path):
+        if there is False and not listable(path) and not os.path.islink(path):
             kind, path, there = "d", os.path.dirname(path), None
         if not listable(path):
             raise Unproved(f"a path no list can hold ({path!r})")
@@ -455,14 +459,20 @@ def moved(root: Path, entries: dict[tuple[str, str], bool | None], began_ns: int
     return ""
 
 
+def mounts() -> str:
+    return file_digest(Path(MOUNTS)) if os.path.isfile(MOUNTS) else "none"
+
+
 def keep(root: Path, name: str, command: str, entries: dict[tuple[str, str], bool | None], seconds: float, began_ns: int,
-         output: bytes) -> None:
+         output: bytes, mounted: str) -> None:
     witness = witness_of(name)
     if witness and ("f", witness) not in entries:
         raise Unproved("the trace does not hold the module itself")
     keys = Parts(root, {name: command})
     keys.fine_key(name, sorted(entries))
     changed = moved(root, entries, began_ns)
+    if not changed and ("f", MOUNTS) in entries and mounts() != mounted:
+        changed = MOUNTS
     if changed:
         raise Unproved(f"{changed} moved while it ran")
     with tempfile.NamedTemporaryFile("w", suffix=".txt") as fresh:
@@ -530,7 +540,7 @@ def started(command: list[str], root: Path, log) -> int:
 def recorded(root: Path, name: str, command: list[str], identity: str, own: list[str], log: Path | None) -> tuple[int, str]:
     with tempfile.TemporaryDirectory(prefix="indemma-part-") as folder:
         trace = Path(folder) / "trace"
-        began, began_ns = time.monotonic(), time.time_ns()
+        began, began_ns, mounted = time.monotonic(), time.time_ns(), mounts()
         with open(log, "wb") if log else open(os.devnull, "wb") as out:
             code = started(["strace", "-f", "-q", "-y", "--kill-on-exit", "--seccomp-bpf", "-e", f"trace={TRACE}", "-e", "signal=none",
                             "-o", str(trace), *command], root, out if log else None)
@@ -538,7 +548,7 @@ def recorded(root: Path, name: str, command: list[str], identity: str, own: list
             return code, "its last run was red"
         try:
             entries = Trace(root, git_dirs(root), own).read(trace.read_text(errors="surrogateescape"))
-            keep(root, name, identity, entries, time.monotonic() - began, began_ns, log.read_bytes() if log else b"")
+            keep(root, name, identity, entries, time.monotonic() - began, began_ns, log.read_bytes() if log else b"", mounted)
         except Unproved as reason:
             if "moved while it ran" not in str(reason):
                 mark_bare(root, name, str(reason))
