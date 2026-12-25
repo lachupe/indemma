@@ -117,7 +117,8 @@ _Read at intake on 2026-12-25 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Mountain Trail (15279) shows the half size rock door in the cliff on its east side, from the trail.
+- The door is drawn by the game's own door owner, since no entrance model stands at that way.
 
 ## Processing and acceptance
 
