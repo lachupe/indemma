@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 const MapSource = preload("res://tests/map_source.gd")
 
 const OFF: float = 0.5
+const KNOWN: Array[String] = ["105226", "8020", "117032", "117802", "108548"]
 const OUT: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.0, -1.0), Vector2(-1.0, 0.0), Vector2(0.0, 1.0)]
 
 var app: Node
@@ -36,6 +37,7 @@ func check_all(catalogue: MapCatalogue) -> void:
 	var asked: Dictionary = {}
 	var counts: Dictionary = {"models": 0, "off": 0, "model_is_opening": 0}
 	var apart: Array[String] = []
+	var fronts: Array[String] = []
 	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if str(record.get("display", "")) != "portal":
@@ -51,12 +53,62 @@ func check_all(catalogue: MapCatalogue) -> void:
 				made.configure(catalogue, app.overlay, id, app.window.buildings, Vector3i.ZERO, layout.frame_of(str(way["room"])))
 			else:
 				made.configure_portal(catalogue, app.overlay, way, app.window.buildings, Vector3i.ZERO, layout.frame_of(str(way["room"])))
+			if bool(way["front"]):
+				measure_front(catalogue, made, fronts)
 			measure(catalogue, made, asked, counts, apart)
 			made.queue_free()
 	print("way models: %s" % [counts])
 	gem_ways(catalogue)
 	check(int(counts["models"]) > 100, "The ways' models were read: %s" % [counts])
 	check(apart.is_empty(), "%d openings drawn by a model are walked past, the first: %s" % [apart.size(), apart.slice(0, 40)])
+	check(fronts.is_empty(), "%d fronts stood by the bake are walked past, the first: %s" % [fronts.size(), fronts.slice(0, 40)])
+
+func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[String]) -> void:
+	var icon: PortalIcon = made.icon
+	var way: Dictionary = made.entry
+	var room: String = str(way.get("room", ""))
+	var side: int = MapLayout.HORIZONTAL.find(str(way.get("dir", "")))
+	if icon == null or icon.pieces.is_empty() or side < 0 or not catalogue.room_table.has(room):
+		return
+	var layout: MapLayout = catalogue.layout
+	var in_room: Transform3D = RectIndex.room_transform(layout, room, layout.frame_of(room), Vector3i.ZERO)
+	var box: AABB = ModelFooting.bounds(icon)
+	var door: Vector3 = BuildingFront.door_of(icon, box)[0]
+	var drawn: Vector3 = in_room.affine_inverse() * (made.transform * icon.transform * door)
+	var walk: Vector3 = walk_past(made, room, side)
+	var scale: float = in_room.basis.get_scale()[0 if side % 2 == 1 else 2]
+	var deep: float = in_room.basis.get_scale()[2 if side % 2 == 1 else 0]
+	var apart: float = along(walk - drawn, side) * scale
+	if absf(apart) <= OFF and not room in KNOWN:
+		return
+	var size: Vector2 = layout.rect_of(room).size
+	var half: float = (size.x if side % 2 == 1 else size.y) * Grid.SIZE * scale * 0.5
+	var normal: Vector3 = RectIndex.side_normal(side)
+	var front: Dictionary = BuildingFront.of(catalogue, {"room": room, "dir": way["dir"]})
+	var secret: bool = WayRecords.side_concealed(catalogue, room, str(way["dir"]))
+	var stood: String = "bake" if icon.has_meta(BuildingFront.META) else "side" if icon.has_meta(ModelFooting.AT_SIDE) else "placed"
+	var line: String = "%s %s %s piece=%s row=%s kit=%s stood=%s secret=%s frame=%s stretch=%.2f half=%.1f drawn=%.2f walk=%.2f apart=%.2f face=%.2f end=%.2f wide=%.1f deep=%.1f" % [
+		made.space, room, way["dir"], front.get("piece", ""), {"along": front.get("along", 0.0), "hand": front.get("hand", {}), "slid": front.get("slid", 0.0),
+		"inside": front.get("inside", false), "laid": front.get("laid", true), "with": front.get("with", "")}, icon.has_meta(HouseKitCrown.DOOR_FOOT_META),
+		stood, secret, layout.frame_of(room), scale, half, along(drawn, side) * scale, along(walk, side) * scale, apart, drawn.dot(normal) * deep,
+		walk.dot(normal) * deep, along((made.transform * icon.transform).basis * Vector3(box.size.x, 0.0, box.size.z), side),
+		((made.transform * icon.transform).basis * Vector3(box.size.x, 0.0, box.size.z)).dot(in_room.basis * normal) / deep]
+	print("front: " + line)
+	if absf(apart) <= OFF or stood != "bake" or secret:
+		return
+	var wanted: float = clampf(along(drawn, side) * scale, -half, half)
+	if absf(along(walk, side) * scale - wanted) > OFF:
+		fronts.append(line)
+
+func walk_past(made: LocalSpaceRoot, room: String, side: int) -> Vector3:
+	var roots: Dictionary = app.window.local_spaces.space_roots
+	var held: Dictionary = roots.duplicate()
+	roots.clear()
+	roots[&"probe"] = made
+	var walk: Vector3 = app.walker.walk_out_local(room, side, null)
+	roots.clear()
+	roots.merge(held)
+	return walk
 
 func measure(catalogue: MapCatalogue, made: LocalSpaceRoot, asked: Dictionary, counts: Dictionary, apart: Array[String]) -> void:
 	var icon: PortalIcon = made.icon
@@ -78,13 +130,7 @@ func measure(catalogue: MapCatalogue, made: LocalSpaceRoot, asked: Dictionary, c
 	var model: Vector3 = in_room.affine_inverse() * (made.transform * icon.transform * mouth)
 	var door: Vector3 = RectIndex.door_local(layout, room, side)
 	var window: Vector3 = SidePieces.opened_door(catalogue, room, side)
-	var roots: Dictionary = app.window.local_spaces.space_roots
-	var held: Dictionary = roots.duplicate()
-	roots.clear()
-	roots[&"probe"] = made
-	var walk: Vector3 = app.walker.walk_out_local(room, side, null)
-	roots.clear()
-	roots.merge(held)
+	var walk: Vector3 = walk_past(made, room, side)
 	var scale: float = in_room.basis.get_scale()[0 if side % 2 == 1 else 2]
 	var off: float = along(window - door, side) * scale
 	if absf(off) <= OFF:
