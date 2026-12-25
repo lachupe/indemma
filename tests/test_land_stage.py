@@ -41,7 +41,6 @@ class Beside:
     recipe: Any
     areas: Any
     height: Any
-    area_reports: Any
     first: Any
     owner: Any
     flows: Any
@@ -87,8 +86,7 @@ def made_up(seed, relief=True, kept=True):
         arda=arda,
         recipe={"heights": {"river_below": 0.4, "seats": [{"room": ids[0], "level_of": ids[1]}], "follow_rooms": 1}, "palette": {"river": "285078"},
                 "coast": {"carve": [{"room": ids[2]}]}},
-        areas=[area], height=height, area_reports={"plains": {"rooms": 2}, "hills": {"rooms": 5, "raises": "the solve's"}},
-        first={ids[0]: 1.5, ids[4]: 2.25}, owner={i: "hills" for i in ids[:12]}, flows=[[ids[0], ids[1]], [ids[1], ids[2]]], flagged=[[ids[1], ids[2]]],
+        areas=[area], height=height, first={ids[0]: 1.5, ids[4]: 2.25}, owner={i: "hills" for i in ids[:12]}, flows=[[ids[0], ids[1]], [ids[1], ids[2]]], flagged=[[ids[1], ids[2]]],
         step=land_pieces.step_of("real" if kept else None), falls=[],
         hand_courses=[{"id": "course", "points": [(2.0, 3.0), (9.0, 12.5)], "width": 0.5}],
         hand_summits=[{"id": "summit", "at": (15.0, 15.0), "height": 80.0, "radius": 1.5, "steep": None}], hand_horns=[horn])
@@ -110,10 +108,10 @@ SHAPES = ((True, None), (False, None), (False, with_summits_raised), (True, with
 class Context:
     def __init__(self, inputs, beside, kept=True, trial=False):
         self.land_inputs, self.arda, self.recipe, self.layer, self.height = inputs, beside.arda, beside.recipe, {"surface": beside.areas}, beside.height
-        self.solve = {"areas": beside.area_reports, "first": beside.first, "owner": beside.owner, "flows": beside.flows, "flagged": beside.flagged}
+        self.solve = {"first": beside.first, "owner": beside.owner, "flows": beside.flows, "flagged": beside.flagged}
         self.pass_name = ("trial-a" if trial else "real") if kept else None
         self.height_report = {"table": [1, 2], "corridor_cells": "the solve's", "rivers": {"flow_exits": 2}, "steps": {"over": 0}}
-        self.fit_report, self.started, self.marks, self.area_reports = beside.arda["fit_report"], time.time(), [], None
+        self.fit_report, self.started, self.marks = beside.arda["fit_report"], time.time(), []
         self.hand = {"rivers": beside.hand_courses, "summits": beside.hand_summits, "horns": beside.hand_horns}
         self.args = argparse.Namespace(map="a made-up map")
         for name in SET:
@@ -144,8 +142,7 @@ def shown(value):
 
 
 def state(ctx):
-    out = {name: shown(getattr(ctx, name)) for name in SET + ("area_reports", "height_report", "fit_report", "solve", "arda", "marks")}
-    out["shared rows"] = [name for name, row in ctx.area_reports.items() if ctx.solve["areas"].get(name) is row]
+    out = {name: shown(getattr(ctx, name)) for name in SET + ("height_report", "fit_report", "solve", "arda", "marks")}
     out["the report is Arda's"] = ctx.fit_report is ctx.arda["fit_report"]
     out["the classes are Arda's"] = ctx.masks is ctx.arda["masks"] or any(a is b for a in ctx.masks for b in ctx.arda["masks"])
     out["the ground is Arda's"] = ctx.ground_mume is ctx.arda["ground_mume"]
@@ -203,10 +200,6 @@ class TheLandStage(unittest.TestCase):
         ctx = self.stage()
         self.assertEqual(len(ctx.surface), ctx.land_inputs.width * ctx.land_inputs.rows)
         self.assertEqual({type(value) for value in ctx.surface}, {float})
-        self.assertEqual(list(ctx.area_reports), ["plains", "hills"])
-        self.assertEqual(list(ctx.area_reports["hills"]), ["rooms", "raises", "drops", "land"])
-        self.assertIsNot(ctx.area_reports["hills"]["raises"], "the solve's")
-        self.assertIs(ctx.area_reports["hills"], ctx.solve["areas"]["hills"])
         self.assertEqual(list(ctx.height_report)[:4], ["table", "corridor_cells", "rivers", "steps"])
         self.assertIsInstance(ctx.height_report["corridor_cells"], int)
         self.assertIn("on_the_land", ctx.height_report["rivers"])
