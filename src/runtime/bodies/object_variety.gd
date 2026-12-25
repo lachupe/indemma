@@ -660,7 +660,8 @@ static func build_cocoon_comfort(view: RoomObjectView, variant: String) -> void:
 	var fit: float = clampf((top - maxf(view.hang_clear, COCOON_LEAST)) / 1.6, 0.3, 1.0)
 	for item: Array in [[Vector3(-0.3, 0.0, -0.2), 1.6], [Vector3(0.3, 0.0, 0.0), 1.1], [Vector3(0.0, 0.0, 0.32), 1.4], [Vector3(0.15, 0.0, -0.3), 0.9]]:
 		var at: Vector3 = item[0]
-		var length: float = float(item[1]) * fit
+		var strand: float = item[1]
+		var length: float = strand * fit
 		view.cylinder(Vector3(at.x, top - length / 2, at.z), 0.02, length, leaf)
 		view.sphere(Vector3(at.x, top - length, at.z), 0.07, leaf)
 
