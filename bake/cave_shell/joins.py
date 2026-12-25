@@ -11,12 +11,13 @@ RELIEF_LOOKS = (0.25, 0.5, 0.75, 1.0)
 RELIEF_FADE = 0.9
 LIP_STEP = 0.3
 LIP_ROUND = 1.8
-LIP_CLEAR_HALF, LIP_CLEAR_TOP = 1.25, 2.35
+LIP_CLEAR_HALF, LIP_CLEAR_TOP = 1.32, 2.35
 LIP_LEAST = 0.4
 LIP_BACK = 1.3
 LIP_MARCH, LIP_MARCH_STEP = 2.4, 0.2
 LIP_FOOT = 0.4
 LIP_PAST = 0.5
+LIP_CROWN = 0.4
 COLLAR_LEAST, COLLAR_MOST, COLLAR_SUNK = 0.35, 1.1, 0.08
 SILL_STEP, SILL_IN, SILL_OUT, SILL_UNDER, SILL_LAP = 0.5, 1.4, 0.12, 0.02, 0.4
 SILL_LEVEL = 0.4
@@ -96,12 +97,13 @@ def lip(f, line, gap, ways, foot, roof_at, seed, off, over):
     most_side = np.maximum(np.abs(points[:, :1] - walked[None, :]).min(axis=1) - LIP_CLEAR_HALF, 0.05)
     most_top = max(top - foot - LIP_FOOT - LIP_CLEAR_TOP, 0.05)
 
+    rough = 0.6 * value_noise(run / 1.3 + phase + 4.9, np.full(len(run), 4.9)) + 0.4 * value_noise(run / 0.45 - phase, np.full(len(run), 8.0))
+    by = 0.1 + 1.0 * np.clip(rough * 1.4 - 0.2, 0.0, 1.0)
+    inward = np.stack([-np.sign(points[:, 0]) * np.minimum(by, most_side) * np.clip(np.abs(points[:, 0]) / (half * 0.6), 0.0, 1.0),
+                       -np.minimum(by * LIP_CROWN, most_top) * np.clip((points[:, 1] - (top - r)) / r, 0.0, 1.0)], axis=1)
+
     def drawn_in(share, shift):
-        rough = 0.6 * value_noise(run / 1.3 + phase + shift, np.full(len(run), shift)) + 0.4 * value_noise(run / 0.45 - phase, np.full(len(run), 3.1 + shift))
-        by = share * (0.1 + 1.0 * np.clip(rough * 1.4 - 0.2, 0.0, 1.0))
-        inward = np.stack([-np.sign(points[:, 0]) * np.minimum(by, most_side) * np.clip(np.abs(points[:, 0]) / (half * 0.6), 0.0, 1.0),
-                           -np.minimum(by, most_top) * np.clip((points[:, 1] - (top - r)) / r, 0.0, 1.0)], axis=1)
-        return points + inward
+        return points + inward * (share * (0.7 + 0.3 * value_noise(run / 0.8 + shift, np.full(len(run), shift))))[:, None]
 
     def deep(least, most, shift):
         return least + (most - least) * value_noise(run / 0.9 + shift, np.full(len(run), phase))
@@ -128,7 +130,7 @@ def lip(f, line, gap, ways, foot, roof_at, seed, off, over):
     x, y = line.at(middle + beyond[:, 0], LIP_BACK)
     over = roof_at(x, y) + 0.3
     beyond[:, 1] = np.where(on_top | (points[:, 1] > top - r), over, beyond[:, 1])
-    rings = [placed(first, off + set_in), placed(drawn_in(0.45, 1.7), off + deep(-PROUD, 0.12, 2.0)), placed(drawn_in(1.0, 4.9), off + deep(0.3, 0.65, 7.0)),
+    rings = [placed(first, off + set_in), placed(drawn_in(0.45, 1.7), off + deep(-PROUD, 0.12, 2.0)), placed(points + inward, off + deep(0.3, 0.65, 7.0)),
              placed(drawn_in(0.75, 8.3), off + deep(0.75, 1.0, 11.0)), placed(beyond, LIP_BACK)]
     n = len(points)
     k = np.arange(n - 1)

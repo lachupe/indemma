@@ -549,6 +549,51 @@ def necks(place, storey):
     return out
 
 
+CROWN_LEAST = 2.6
+CROWN_SLOPE = 7.0
+
+
+def crowns(place, storey):
+    """[((x0, y0, x1, y1), height)] in plan units: the rock over each framed window of a level way (way_records.framed_windows()) that the
+    shell closes with a neck (necks()): the window's plan across the neck's band and how high over the ground its crown stands, the window's
+    own height at its room's scale, CROWN_LEAST at the least."""
+    framed = framed_by_side(place)
+    out = []
+    for k, step, other, _radius, (x, y) in level_ways(place, storey):
+        r = place.rooms[k]
+        window = window_of(framed, k, step, other)
+        if window is None or not window.get("height") or (other is not None and R.end_of(place, k, other.id, step) == R.ROOM_END):
+            continue
+        wide = r.way_frame.shape(float(window["width"])) / 2.0
+        band = max(float(window.get("depth") or 0.0) / 2.0, RIB_HALF)
+        hx, hy = (band, wide) if step[0] else (wide, band)
+        out.append(((x - hx, y - hy, x + hx, y + hy), max(r.way_frame.shape(float(window["height"])), CROWN_LEAST)))
+    return out
+
+
+THROAT_HALF = 1.2
+CUT_KEEP = 1.0
+
+
+def throats(place, storey):
+    """[(whether the way crosses its side east or west, (x0, y0, x1, y1))] in plan units: the opening of each level way of the shell where it
+    crosses its side: as wide as the window its neck leaves open, a way with nothing in its opening as wide as the shell's own hollow. A way
+    into a built room is not one: its edge is the lip in the jamb there (joins.lip())."""
+    framed = framed_by_side(place)
+    out = []
+    for k, step, other, radius, (x, y) in level_ways(place, storey):
+        r = place.rooms[k]
+        if other is not None and R.end_of(place, k, other.id, step) == R.ROOM_END:
+            continue
+        window = window_of(framed, k, step, other)
+        wide = radius if window is None else min(r.way_frame.shape(float(window["width"])) / 2.0, radius)
+        hx, hy = (THROAT_HALF, wide) if step[0] else (wide, THROAT_HALF)
+        row = (bool(step[0]), (x - hx, y - hy, x + hx, y + hy))
+        if row not in out:
+            out.append(row)
+    return out
+
+
 def collar_row(box):
     """The numbers rounded_rect() reads of the hollow opened round a way's opening (collars())."""
     x0, y0, x1, y1 = box
@@ -793,6 +838,7 @@ class StoreyField:
         self.passages = [(place.rooms[k], foot, head, (0.0, 1.0)) for k, _far, foot, head in getattr(place, "passages", []) if k in ids]
         self.lines += [passage_line(foot, head, span) for _r, foot, head, span in self.passages]
         self.necks = necks(place, storey)
+        self.crowns = crowns(place, storey)
         self.prepared = [prepared_side(r, side) for r in self.members if r.owner == "natural" for side in r.art_sides]
         self.prepared += [side for side, _windows, _half in self.necks]
         self.secret_lines = [line for k, d, _, _ in place.secrets if k in ids for line in stub_lines(place.rooms[k], d)]
@@ -1012,8 +1058,12 @@ class StoreyField:
         return self._guarded
 
     def soften(self, loop):
-        """The outline evened out: all of the smoothing in natural rock, little in dug rock, so its corners stay corners."""
-        share = self.blended(loop[:, 0], loop[:, 1], "soft")[:, None]
+        """The outline evened out: all of the smoothing in natural rock, little in dug rock, so its corners stay corners; none by a side a way
+        crosses into a built room, whose corners are the opening's own edges."""
+        share = self.blended(loop[:, 0], loop[:, 1], "soft")
+        if self.openings:
+            share = share * np.clip(self.near_lines(loop[:, 0], loop[:, 1], self.openings) / CUT_KEEP - 1.0, 0.0, 1.0)
+        share = share[:, None]
         return loop * (1 - share) + outline.smooth(loop) * share
 
     def grid(self, margin=CELL):
