@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1877,
+ "count": 1881,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -27558,6 +27558,102 @@
    "credits": 10.0,
    "kept_at": [
     "keep/tripo/orc-zaugurz-table-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/tree-platform-woodsman-boughs-and-boards",
+   "file": "tree-platform-woodsman-boughs-and-boards.png",
+   "sha256": "6984872d2bd863b3d99e4fbdf16d4bf9f6b09566fe47c6767cb62a32b50c5607",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Hand-painted concept art for a game, rich in detail, close to reality, muted and worn natural colours, natural proportions and materials; not a photograph, not cartoonish, not high fantasy, not low-poly. Seen from above at a game camera angle, about 45 degrees down, the whole platform inside the picture. No people, no text, no labels.\n\nA wooden platform about 16 metres across, high in the crown of one large, mighty old oak, big enough to be a room to walk about in. The trunk rises up through it and thick living branches pass through and around it; its bark is rough and dark brown, with light green moss. Rough woodsman's work: hand-split boards of uneven width and length, round poles, rope lashings, weathered grey-brown wood; plain and useful, not elven, no carving, no elegant curves, no roof, no house. A hole at the edge where a climber comes up. Leaves and smaller twigs around the rim, thick brushwood far below. In a higher fork the remains of a hawk's nest. Much of the floor is the tree itself: broad flat-topped boughs to walk on, with patches of boards and woven branches laid only over the gaps between them, the outline ragged and open.",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "a78b9401-e774-47b1-b1d1-5185d47941c0",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/tree-platform-woodsman-boughs-and-boards-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/tree-platform-woodsman-branch-fitted",
+   "file": "tree-platform-woodsman-branch-fitted.png",
+   "sha256": "be01cdf835ba9eaea335ec1c82c1f2e6abb0d8646d10aa6f8c92506f1e214e3e",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Hand-painted concept art for a game, rich in detail, close to reality, muted and worn natural colours, natural proportions and materials; not a photograph, not cartoonish, not high fantasy, not low-poly. Seen from above at a game camera angle, about 45 degrees down, the whole platform inside the picture. No people, no text, no labels.\n\nA wooden platform about 16 metres across, high in the crown of one large, mighty old oak, big enough to be a room to walk about in. The trunk rises up through it and thick living branches pass through and around it; its bark is rough and dark brown, with light green moss. Rough woodsman's work: hand-split boards of uneven width and length, round poles, rope lashings, weathered grey-brown wood; plain and useful, not elven, no carving, no elegant curves, no roof, no house. A hole at the edge where a climber comes up. Leaves and smaller twigs around the rim, thick brushwood far below. In a higher fork the remains of a hawk's nest. The outline is irregular, following the great branches: the deck fills the spaces between five spreading boughs, notched around each of them, so its edge juts out along some boughs and draws in between them.",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "6120156d-b8a8-4439-b029-b62fa5cefc5f",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/tree-platform-woodsman-branch-fitted-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/tree-platform-woodsman-rounded",
+   "file": "tree-platform-woodsman-rounded.png",
+   "sha256": "294ccb5db5b95468b96f1ef1a4ef3d193f0934e61afbf8a4004e270c611d1269",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Hand-painted concept art for a game, rich in detail, close to reality, muted and worn natural colours, natural proportions and materials; not a photograph, not cartoonish, not high fantasy, not low-poly. Seen from above at a game camera angle, about 45 degrees down, the whole platform inside the picture. No people, no text, no labels.\n\nA wooden platform about 16 metres across, high in the crown of one large, mighty old oak, big enough to be a room to walk about in. The trunk rises up through it and thick living branches pass through and around it; its bark is rough and dark brown, with light green moss. Rough woodsman's work: hand-split boards of uneven width and length, round poles, rope lashings, weathered grey-brown wood; plain and useful, not elven, no carving, no elegant curves, no roof, no house. A hole at the edge where a climber comes up. Leaves and smaller twigs around the rim, thick brushwood far below. In a higher fork the remains of a hawk's nest. The outline is roughly round: short boards laid in wedges around the trunk like a rough wheel, their outer ends uneven, some longer and some shorter, with a low broken rail of poles.",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "1b1ab8ce-7a1c-4770-ad30-db3fd97fa3f4",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/tree-platform-woodsman-rounded-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/tree-platform-woodsman-split-levels",
+   "file": "tree-platform-woodsman-split-levels.png",
+   "sha256": "0ff4d0ef10c2271692bc8b8ebf30c2bb7b1b52015022045b592adafa411c44ac",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Hand-painted concept art for a game, rich in detail, close to reality, muted and worn natural colours, natural proportions and materials; not a photograph, not cartoonish, not high fantasy, not low-poly. Seen from above at a game camera angle, about 45 degrees down, the whole platform inside the picture. No people, no text, no labels.\n\nA wooden platform about 16 metres across, high in the crown of one large, mighty old oak, big enough to be a room to walk about in. The trunk rises up through it and thick living branches pass through and around it; its bark is rough and dark brown, with light green moss. Rough woodsman's work: hand-split boards of uneven width and length, round poles, rope lashings, weathered grey-brown wood; plain and useful, not elven, no carving, no elegant curves, no roof, no house. A hole at the edge where a climber comes up. Leaves and smaller twigs around the rim, thick brushwood far below. In a higher fork the remains of a hawk's nest. The deck is made of three or four small uneven decks at slightly different heights, a step apart, grown over the years around the trunk, each with its boards running another way, joined by short planks.",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "5f097d39-4555-4362-8182-7c04f94a535a",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/tree-platform-woodsman-split-levels-1225/picture.png"
    ]
   },
   {

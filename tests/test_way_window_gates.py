@@ -5,13 +5,15 @@ import json
 import math
 import os
 import struct
+import sys
 import types
 import unittest
 
 import numpy as np
 
 from bake.edges import way_sides
-from bake.shared import mapxml
+from bake.room_rules.side_records import geometry
+from bake.shared import mapxml, side_key
 from bake.side_pieces import side_pieces_file
 from tests.old_bake_support import needs_bake  # noqa: E402
 
@@ -22,6 +24,9 @@ UNITS = 16.0
 TILE = 64.0
 CLOSE = 0.03
 INTO = {"north": (0, -1), "south": (0, 1), "east": (-1, 0), "west": (1, 0)}
+AT_OPENING = 0.1
+HAND_PLACES = {"2433:north|2434:south b", "2474:south|2479:north a"}
+STILL_APART = {"113436:east|113449:west a", "37908:north|37909:south b"}
 
 
 def table(name):
@@ -85,6 +90,84 @@ def drawn_depths(head):
             i += 1 + 13 * n
         start = stop
     return found
+
+
+def windows_by_the_rule(rows, rooms, portals):
+    made = {}
+    for key, row in rows.items():
+        faces = {f: dict(face, window=dict(face["window"])) for f, face in row["faces"].items()}
+        edge = portals[key]
+        for f, face in faces.items():
+            east, south = (float(n) * 8.0 for n in geometry.NORMALS[way_sides.SIDES.index(face["dir"])])
+            along = way_sides.hand_along(edge, f)
+            if along is not None:
+                east, south = (east, -along) if face["dir"] in ("east", "west") else (along, south)
+            face["window"]["at"] = [way_sides.snapped(east), way_sides.snapped(-south)]
+        if len({face["frame"] for face in faces.values()}) == 1:
+            step = types.SimpleNamespace(layout=layout_of(rooms, faces["a"]["frame"]))
+            shuts = str((row.get("leaf") or {}).get("kind", "none")) != "none"
+            way_sides.centre_windows(step, edge, faces, way_sides.hand_placed(edge, faces, shuts))
+        made[key] = faces
+    return made
+
+
+def off_the_drawn_opening(rows, faces_of, rooms, drawn):
+    """({"key face": world units from the opening the side piece draws}, {why a face could not be checked: how many}, faces checked)."""
+    off, unchecked, checked = {}, collections.Counter(), 0
+    for key, row in rows.items():
+        for f, face in faces_of[key].items():
+            own = "%s:%s|" % (face["room"], face["dir"])
+            held = own if own in drawn else key
+            where = (face["frame"], face["room"])
+            why = ("no drawn entrance row" if held not in drawn else
+                   "a model stands in the way" if drawn[held][2] == "model" or str(row.get("drawer", "")).startswith("model:") else
+                   "its room is not drawn in its frame" if where not in rooms else "")
+            if why:
+                unchecked[why] += 1
+                continue
+            entrance = drawn[held]
+            names = [room for room, _side in side_key.sides_of(held)]
+            along = entrance[5] if len(entrance) > 5 and names.index(str(face["room"])) == 1 else entrance[0]
+            k = 0 if face["dir"] in ("north", "south") else 1
+            rect, _storey, scale = rooms[where]
+            want = along if min(rect[2], rect[3], scale) < 1.0 else along / rect[2 + k]
+            apart = abs(face["window"]["at"][k] - want) * rect[2 + k]
+            checked += 1
+            if apart > AT_OPENING:
+                off["%s %s" % (key, f)] = round(apart, 2)
+    return off, unchecked, checked
+
+
+@needs_bake
+def ways_and_drawn_openings():
+    edges = table("edges.json.gz")
+    rows = {key: row for key, row in table("ways.json.gz")["sides"]["rows"].items()
+            if all(face.get("dir") in way_sides.SIDES and (face.get("window") or {}).get("at") for face in row["faces"].values())}
+    return (rows, rooms_drawn(edges), {edge["key"]: edge for edge in edges["edges"]},
+            side_pieces_file.read_header(PIECES)["entrances"])
+
+
+class WindowsMeetTheDrawnOpening(unittest.TestCase):
+    def setUp(self):
+        if not os.path.exists(PIECES):
+            why = "not checked: no way face was compared with its drawn opening, there is no baked side_pieces.bin"
+            print(why, file=sys.stderr)
+            self.skipTest(why)
+
+    def check(self, rows, faces_of, rooms, drawn):
+        off, unchecked, checked = off_the_drawn_opening(rows, faces_of, rooms, drawn)
+        said = "%d way faces compared with their drawn opening; not compared: %s" % (checked, dict(unchecked))
+        print(said, file=sys.stderr)
+        self.assertGreater(checked, 0, said)
+        self.assertEqual({face: apart for face, apart in off.items() if face not in HAND_PLACES | STILL_APART}, {}, said)
+
+    def test_every_baked_way_window_is_on_the_opening_its_side_piece_draws(self):
+        rows, rooms, _portals, drawn = ways_and_drawn_openings()
+        self.check(rows, {key: row["faces"] for key, row in rows.items()}, rooms, drawn)
+
+    def test_the_rule_puts_every_way_window_on_the_opening_its_side_piece_draws(self):
+        rows, rooms, portals, drawn = ways_and_drawn_openings()
+        self.check(rows, windows_by_the_rule(rows, rooms, portals), rooms, drawn)
 
 
 @unittest.skipUnless(os.path.exists(PIECES), "no baked world")

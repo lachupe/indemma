@@ -2,8 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.coarse_plan import plan_world
-from bake.shared import gate_tower, meet, walk_opening
+from bake.shared import gate_tower, walk_opening
 from bake.room_rules import wall_kits
 from bake.inputs import folk
 from bake.edges import door_look, doors, kit_face, portal_look, portals, way_opening
@@ -105,21 +104,9 @@ def shared_stretch(step, faces):
     if SIDES.index(faces["b"]["dir"]) != (side + 2) % 4 or not all(layout.of(r) for r in rooms) or layout.storey_of(rooms[0]) != layout.storey_of(rooms[1]):
         return None
     rects = [geometry.piece_rect(layout, r) for r in rooms]
-    low, high = geometry.overlap_along(*rects, side)
-    if geometry.intersects(rects[1], geometry.side_strip(rects[0], side)):
-        return side, rects, (low, high)
-    if float(high - low) <= meet.MEET_WITHIN:
+    if not geometry.intersects(rects[1], geometry.side_strip(rects[0], side)):
         return None
-    return side, rects, drawn_stretch(layout, faces, rects)
-
-
-def drawn_stretch(layout, faces, rects):
-    ids = [faces[f]["room"] for f in FACES]
-    rooms = {rid: {"rect": [float(v) for v in (*rect[:2], *geometry.end(rect))], "scale": layout.scale_of(rid)} for rid, rect in zip(ids, rects)}
-    edge = {"a": ids[0], "b": ids[1], "dir_a": faces["a"]["dir"], "dir_b": faces["b"]["dir"]}
-    p, q = plan_world.stretch_of(rooms, edge)
-    along = 1 - SIDES.index(faces["a"]["dir"]) % 2
-    return p[along], q[along]
+    return side, rects, geometry.overlap_along(*rects, side)
 
 
 def hand_placed(edge, faces, shuts):
@@ -131,26 +118,28 @@ def centre_windows(step, edge, faces, placed):
     if natural:
         for face in faces.values():
             walk_opening.require_width(edge, face["window"]["width"])
-    shared = None if placed else shared_stretch(step, faces)
+    shared = shared_stretch(step, faces)
     if shared is None:
         return False
     side, rects, (low, high) = shared
-    if natural:
+    if natural and not placed:
         length = float(high - low) * float(geometry.GRID_SIZE)
         scale = min(step.layout.scale_of(face["room"]) for face in faces.values())
         for face in faces.values():
             if face["window"]["width"] * scale > length + WINDOW_STEP:
                 raise BadRow(f"{edge['key']}: opening exceeds shared stretch {length}")
     for f, rect in zip(FACES, rects):
+        if placed and hand_along(edge, f) is not None:
+            continue
         start, end = geometry.side_span(rect, side)
         offset = ((float(low) - float(start)) + (float(high) - float(end))) * 0.5
         faces[f]["window"]["at"][1 - side % 2] = snapped(offset * float(geometry.GRID_SIZE) / float(end - start))
-    return True
+    return not placed
 
 
 def face_of(step, e, f, rid, door, size, scale):
     direction = str(e["dir_" + f])
-    east, south = geometry.door_local(step, rid, SIDES.index(direction))
+    east, south = (float(n) * float(geometry.GRID_SIZE) * 0.5 for n in geometry.NORMALS[SIDES.index(direction)])
     along = hand_along(e, f)
     if along is not None:
         east, south = (east, -along) if direction in ("east", "west") else (along, south)
@@ -346,7 +335,7 @@ def window_by(e, door, kind, opening, shared, placed):
     else:
         cut = ("door_window(): data/folk_sizes.json, the least door of %s" % folk_of(e, door) if kind == "door" else "WaySides.WINDOWS[kind]") \
             + " x the door's size"
-    centre = "the hand's front (edge.portal.hand_front.along)" if placed else "shared stretch midpoint" if shared else "RectIndex.door_local()"
+    centre = "the hand's front (edge.portal.hand_front.along)" if placed else "shared stretch midpoint" if shared else "the middle of the room's own side"
     return cut + "; at: " + centre + "; its depth the side stage's (face.wall)"
 
 
