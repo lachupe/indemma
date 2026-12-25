@@ -1,6 +1,8 @@
 """Compact task views: unfiltered `list`, cut titles and the short generated TODO.md."""
 from pathlib import Path
+import contextlib
 import datetime
+import io
 import json
 import os
 import shutil
@@ -13,6 +15,7 @@ from tests.status_support import copy_status_tools, status_env
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+import records
 import task_index
 
 
@@ -262,12 +265,37 @@ class Scratch:
 
     @staticmethod
     def records(*args, root):
-        return subprocess.run([sys.executable, str(Path(root, "tools/records.py")), f"--root={root}", *args], cwd=root,
-                              capture_output=True, text=True, check=True, env={**os.environ, **AUTHOR})
+        out, err = io.StringIO(), io.StringIO()
+        old_env = os.environ.copy()
+        os.environ.update(AUTHOR)
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = records.main([f"--root={root}", *args])
+        finally:
+            os.environ.clear()
+            os.environ.update(old_env)
+        done = subprocess.CompletedProcess([str(Path(root, "tools/records.py")), f"--root={root}", *args],
+                                           code, out.getvalue(), err.getvalue())
+        if code != 0:
+            raise subprocess.CalledProcessError(code, done.args, done.stdout, done.stderr)
+        return done
 
     def publish(self, *paths, root=None):
         """Hand-written records of `root` (the seed) published on the records branch."""
         self.records("commit", "-m", "records by hand", *paths, root=root or self.seed)
+
+    def ledger_sha(self):
+        return git(self.origin, "rev-parse", "refs/heads/ledger").stdout.strip()
+
+    def reset(self, sha, *clones):
+        git(self.origin, "update-ref", "refs/heads/ledger", sha)
+        for ref in git(self.origin, "for-each-ref", "--format=%(refname)", "refs/tickets").stdout.splitlines():
+            if ref:
+                git(self.origin, "update-ref", "-d", ref)
+        for clone in (self.seed, *clones):
+            git(clone, "update-ref", "refs/remotes/origin/ledger", sha)
+            git(clone / ".records", "reset", "-q", "--hard", sha)
+            git(clone / ".records", "clean", "-qfd")
 
     def clone(self, name, branch):
         path = self.tmp / name
@@ -278,18 +306,62 @@ class Scratch:
 
     @staticmethod
     def tool(clone, *args, check=True):
-        return subprocess.run([sys.executable, str(Path(clone, "tools/task_index.py")), *args], cwd=clone,
-                              capture_output=True, text=True, check=check, env=status_env(AUTHOR))
+        out, err = io.StringIO(), io.StringIO()
+        root = Path(clone)
+        old_root, old_backlog = task_index.ROOT, task_index.BACKLOG
+        old_load_def, old_find_def = task_index.load.__defaults__, task_index.find.__defaults__
+        old_argv, old_cwd = sys.argv, os.getcwd()
+        old_env = os.environ.copy()
+        os.environ.clear()
+        os.environ.update(status_env(AUTHOR))
+        task_index.ROOT = root
+        task_index.BACKLOG = root / "docs/tasks/backlog"
+        task_index.load.__defaults__ = (root, None)
+        task_index.find.__defaults__ = (root,)
+        sys.argv = [str(root / "tools/task_index.py"), *args]
+        os.chdir(clone)
+        code = 0
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                task_index.main()
+        except SystemExit as exc:
+            if exc.code is None or exc.code == 0:
+                code = 0
+            elif isinstance(exc.code, int):
+                code = exc.code
+            else:
+                err.write(str(exc.code))
+                code = 1
+        finally:
+            os.chdir(old_cwd)
+            sys.argv = old_argv
+            task_index.ROOT, task_index.BACKLOG = old_root, old_backlog
+            task_index.load.__defaults__, task_index.find.__defaults__ = old_load_def, old_find_def
+            os.environ.clear()
+            os.environ.update(old_env)
+        done = subprocess.CompletedProcess([str(root / "tools/task_index.py"), *args],
+                                           code, out.getvalue(), err.getvalue())
+        if check and code != 0:
+            raise subprocess.CalledProcessError(code, done.args, done.stdout, done.stderr)
+        return done
 
 
 AUTHOR = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
 
 
 class ReservationTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.scratch = Scratch(cls.tmp.name)
+        cls.base_sha = cls.scratch.ledger_sha()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.scratch = Scratch(self.tmp.name)
+        self.scratch.reset(self.base_sha)
 
     def new(self, clone, title):
         return Path(self.scratch.tool(clone, "new", "--kind=fix", f"--title={title}").stdout.strip())
@@ -343,11 +415,22 @@ class ReservationTest(unittest.TestCase):
 
 
 class CheckRulesTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.scratch = Scratch(cls.tmp.name)
+        cls.clone = cls.scratch.clone("k", "feat/k")
+        cls.base_sha = cls.scratch.ledger_sha()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.scratch = Scratch(self.tmp.name)
-        self.clone = self.scratch.clone("k", "feat/k")
+        self.scratch.reset(self.base_sha, self.clone)
+        moved = self.clone / "tools/moved_paths.json"
+        if moved.exists():
+            moved.unlink()
 
     def check(self, *args):
         return self.scratch.tool(self.clone, "check", *args, check=False)
@@ -360,9 +443,11 @@ class CheckRulesTest(unittest.TestCase):
                                 ("FIX.5", "\nMMapper claude/x 9416e02b\n", False),
                                 ("FIX.6", f"\nMMapper: {url} claude/x 9416e02b\nsee also the MMapper commit 29f7c488\n", False),
                                 ("FIX.7", "\nMMapper rework, FIX.12 and 20261030 are fine\n", True)):
-            clone = self.scratch.clone(ident, "feat/" + ident)
-            write_new_record(clone, ident, "Mapper", body=body)
-            out = self.scratch.tool(clone, "check", check=False)
+            path = write_new_record(self.clone, ident, "Mapper", body=body)
+            try:
+                out = self.check()
+            finally:
+                path.unlink()
             if ok:
                 self.assertEqual(out.returncode, 0, (ident, out.stderr))
             else:
@@ -438,16 +523,22 @@ class CheckRulesTest(unittest.TestCase):
 class PipelineStageTest(unittest.TestCase):
     """The `stage` field and docs/tasks/pipeline.md, on a made-up records folder."""
 
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.scratch = Scratch(self.tmp.name)
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.scratch = Scratch(cls.tmp.name)
         for n, status in enumerate(("open", "open", "open", "done"), 1):
-            write_record(self.scratch.seed, f"FIX.{n}", f"Title {n}", status=status)
-        self.scratch.publish(*(f"docs/tasks/backlog/fixes/FIX.{n}.md" for n in range(1, 5)))
-        self.root = self.scratch.clone("work", "feat/work")
+            write_record(cls.scratch.seed, f"FIX.{n}", f"Title {n}", status=status)
+        cls.scratch.publish(*(f"docs/tasks/backlog/fixes/FIX.{n}.md" for n in range(1, 5)))
+        cls.root = cls.scratch.clone("work", "feat/work")
+        cls.base_sha = cls.scratch.ledger_sha()
 
-    def tearDown(self):
-        self.tmp.cleanup()
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def setUp(self):
+        self.scratch.reset(self.base_sha, self.root)
 
     def tool(self, *args, check=True):
         ran = self.scratch.tool(self.root, *args, check=False)
@@ -467,8 +558,10 @@ class PipelineStageTest(unittest.TestCase):
         task_index.set_landed(self.root, next(r for r in task_index.load(self.root) if r["id"] == ident), value)
 
     def test_worker_estimate_round_trips_and_rejects_unknown_sizes(self):
-        shutil.copy(ROOT / "tools/agent_types.py", self.root / "tools")
-        shutil.copytree(ROOT / "docs/agents/types", self.root / "docs/agents/types")
+        if not (self.root / "tools/agent_types.py").exists():
+            shutil.copy(ROOT / "tools/agent_types.py", self.root / "tools")
+        if not (self.root / "docs/agents/types").exists():
+            shutil.copytree(ROOT / "docs/agents/types", self.root / "docs/agents/types")
         self.tool("set", "FIX.1", "--worker-size=medium")
         self.assertNotEqual(self.tool("set", "FIX.1", "--worker-size=giant", check=False).returncode, 0)
         self.assertEqual(task_index.load(self.root)[0]["worker_size"], "medium")
@@ -689,16 +782,24 @@ class PipelineStageTest(unittest.TestCase):
 class ClosedTicketsTest(unittest.TestCase):
     OLD = "docs/tasks/backlog/fixes/FIX.2.md"
 
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(self.tmp.cleanup)
-        self.scratch = Scratch(self.tmp.name)
-        self.root = self.scratch.seed
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.scratch = Scratch(cls.tmp.name)
+        cls.root = cls.scratch.seed
         for ident in ("FIX.2", "FIX.3"):
-            path = write_record(self.root, ident, "First, long closed", status="done")
+            path = write_record(cls.root, ident, "First, long closed", status="done")
             path.write_text(path.read_text().replace('area: "fix"', 'area: "fix"\nclosed: "2020-01-01"'))
-        self.scratch.publish(self.OLD, self.OLD.replace("FIX.2", "FIX.3"))
-        self.scratch.tool(self.root, "rebuild")
+        cls.scratch.publish(cls.OLD, cls.OLD.replace("FIX.2", "FIX.3"))
+        cls.base_sha = cls.scratch.ledger_sha()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def setUp(self):
+        self.scratch.reset(self.base_sha)
+        task_index.write_indexes(task_index.load(self.root), self.root)
 
     def field(self, ident):
         return next(r for r in task_index.load(self.root) if r["id"] == ident).get("closed")

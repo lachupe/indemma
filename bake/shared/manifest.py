@@ -650,16 +650,18 @@ def _kernel_names(path):
     if held and held[0] == signature:
         return held[1]
     with open(path, "rb") as handle:
-        tree = ast.parse(handle.read(), path)
+        raw = handle.read()
     names = set()
-    for node in ast.walk(tree):
-        source = _library_call(node)
-        if source:
-            names.add(("library", source))
-        elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "native":
-            names.add(("accessor", node.attr))
-        elif isinstance(node, ast.ImportFrom) and (node.module or "").endswith("native"):
-            names.update(("accessor", alias.name) for alias in node.names)
+    if b"native" in raw or b"library" in raw:
+        tree = ast.parse(raw, path)
+        for node in ast.walk(tree):
+            source = _library_call(node)
+            if source:
+                names.add(("library", source))
+            elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "native":
+                names.add(("accessor", node.attr))
+            elif isinstance(node, ast.ImportFrom) and (node.module or "").endswith("native"):
+                names.update(("accessor", alias.name) for alias in node.names)
     _KERNEL_NAMES[path] = (signature, names)
     return names
 

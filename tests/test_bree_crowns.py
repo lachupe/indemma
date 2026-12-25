@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import colorsys
+import gzip
 import itertools
 import json
 import math
 import os
 import random
+import re
 import unittest
 from unittest import mock
 
@@ -37,7 +39,51 @@ def shared(a, b):
     return min(min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1]))
 
 
+def _load_bree_world(crown_rooms):
+    dec = json.JSONDecoder()
+    with gzip.open(laid_town.WORLD / "edges.json.gz", "rb") as handle:
+        raw = handle.read().decode("utf-8")
+    frames_pos = raw.index('"frames":{')
+    towns = {}
+    for frame in bree_crowns.TOWN_FRAMES:
+        needle = f'"{frame}":{{'
+        pos = raw.find(needle, frames_pos)
+        if pos != -1:
+            towns[frame], _ = dec.raw_decode(raw, pos + len(needle) - 1)
+    with gzip.open(laid_town.WORLD / "rooms.json.gz", "rb") as handle:
+        raw = handle.read().decode("utf-8")
+    rooms_pos = raw.index('"rooms":{')
+    room_pat = re.compile(r'"(' + "|".join(sorted(crown_rooms)) + r')":\{')
+    rooms = {}
+    for match in room_pat.finditer(raw, rooms_pos):
+        rid = match.group(1)
+        if rid not in rooms:
+            rooms[rid], _ = dec.raw_decode(raw, match.end() - 1)
+    town_rooms = {r for town in towns.values() for r in town["rooms"]}
+    with gzip.open(laid_town.WORLD / "ways.json.gz", "rb") as handle:
+        raw = handle.read().decode("utf-8")
+    sides_pos = raw.index('"sides":{"rows":{')
+    way_pat = re.compile(r'"([^"]*(?:(?<=[\"|]))(?:' + "|".join(sorted(town_rooms)) + r'):[^"]*)":\{')
+    sides = {}
+    for match in way_pat.finditer(raw, sides_pos):
+        key = match.group(1)
+        if key not in sides and "faces" in raw[match.end():match.end() + 200]:
+            row, _ = dec.raw_decode(raw, match.end() - 1)
+            if isinstance(row, dict) and "faces" in row and (town_rooms & {face["room"] for face in row["faces"].values()}):
+                sides[key] = row
+    return towns, sides, rooms
+
+
 class BreeCrownsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        with open(CROWNS_PATH, encoding="utf-8") as handle:
+            cls.doc = json.load(handle)
+        cls.crowns = cls.doc["crowns"]
+        with open(bree_crowns.OUT_PATH.parent / "materials.json", encoding="utf-8") as handle:
+            cls.materials = json.load(handle)["materials"]
+        crown_rooms = {r for c in cls.crowns.values() for r in c["rooms"]}
+        cls.towns, cls.sides, cls.rooms = _load_bree_world(crown_rooms)
     def test_a_way_does_not_merge_neighbouring_houses(self) -> None:
         plots = {str(i): [i, 0, 1, 1, 0, 0.3, 1, "", "roofed"] for i in range(1, 5)}
         plots["3"][8] = "open"
@@ -61,16 +107,12 @@ class BreeCrownsTest(unittest.TestCase):
                 near[0], near[0] + 1, near[1], near[1] + 1), strict=True))))
 
     def test_every_house_is_planned_for_the_room_the_layout_gives_it(self):
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            doc = json.load(handle)
-        towns, sides = laid_town.laid_out(bree_crowns.TOWN_FRAMES)
-        _, issues, _ = plan_audit.inspect_plans(doc, bree_crowns.plan_plots(towns), sides, laid_town.baked("rooms.json.gz")["rooms"])
+        _, issues, _ = plan_audit.inspect_plans(self.doc, bree_crowns.plan_plots(self.towns), self.sides, self.rooms)
         self.assertEqual(issues, [])
 
     def test_no_wall_enters_another_houses_space(self):
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            crowns = json.load(handle)["crowns"]
-        rows = bree_crowns.plan_plots(laid_town.laid_out(bree_crowns.TOWN_FRAMES)[0])
+        crowns = self.crowns
+        rows = bree_crowns.plan_plots(self.towns)
         relief = 0.05
 
         def plot(room):
@@ -106,9 +148,8 @@ class BreeCrownsTest(unittest.TestCase):
         self.assertGreater(len({face.paint for face in looks.values()}), 4)
 
     def test_strong_wall_colour_needs_the_rooms_words(self):
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            crowns = json.load(handle)["crowns"]
-        rooms = laid_town.baked("rooms.json.gz")["rooms"]
+        crowns = self.crowns
+        rooms = self.rooms
         hues = ((25, "red"), (70, "yellow"), (170, "green"), (265, "blue"), (361, "red"))
         for anchor, crown in crowns.items():
             colour = crown["finish"]["colour"]
@@ -121,8 +162,7 @@ class BreeCrownsTest(unittest.TestCase):
             self.assertTrue(any(word in rooms[room]["text"].split(" . ", 1)[1] for room in crown["rooms"]), f"{anchor} {colour} {word}")
 
     def test_a_live_side_is_framed_round_the_way_it_has(self):
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            crowns = json.load(handle)["crowns"]
+        crowns = self.crowns
         framed = 0
         for anchor, crown in crowns.items():
             for room, sides in crown.get("frames", {}).items():
@@ -137,10 +177,8 @@ class BreeCrownsTest(unittest.TestCase):
 
     def test_an_inn_sign_hangs_clear_of_the_door_and_the_walk(self):
         low, high = part_mesh.bounds(part_mesh.read(bree_crowns.ROOT / "assets" / "house_parts" / "inn-sign.glb"))
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            crowns = json.load(handle)["crowns"]
-        with open(bree_crowns.OUT_PATH.parent / "materials.json", encoding="utf-8") as handle:
-            materials = json.load(handle)["materials"]
+        crowns = self.crowns
+        materials = self.materials
         signs = 0
         for crown in crowns.values():
             for sign in [p for p in crown["placements"] if p["part"] == "inn_sign"]:
@@ -165,8 +203,7 @@ class BreeCrownsTest(unittest.TestCase):
         self.assertTrue(outside and outside.isdisjoint(inner))
 
     def test_ground_walls_start_at_the_room_floor_or_on_a_base_course(self) -> None:
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            crowns = json.load(handle)["crowns"]
+        crowns = self.crowns
         for anchor, crown in crowns.items():
             ground = crown["miniature_ground"]
             feet = [p for p in ground if p["part"] == "plinth"]
@@ -179,10 +216,8 @@ class BreeCrownsTest(unittest.TestCase):
                 self.assertGreaterEqual(round(wall["origin"][1] - wall["size"][1] / 2, 4), 0, anchor)
 
     def test_linings_belong_to_the_room_and_face(self) -> None:
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            crowns = json.load(handle)["crowns"]
-        with open(bree_crowns.OUT_PATH.parent / "materials.json", encoding="utf-8") as handle:
-            materials = json.load(handle)["materials"]
+        crowns = self.crowns
+        materials = self.materials
         exported = {}
         for plan_row in crowns.values():
             for rid, lining in plan_row.get("linings", {}).items():
@@ -206,10 +241,8 @@ class BreeCrownsTest(unittest.TestCase):
         self.assertEqual(exported["117682"]["faces"]["north"], {"lining": "stone"})
 
     def test_playable_ground_has_one_wall_and_door_owner(self) -> None:
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            doc = json.load(handle)
-        with open(os.path.join(ROOT, "data", "house_kit", "materials.json"), encoding="utf-8") as handle:
-            materials = json.load(handle)["materials"]
+        doc = self.doc
+        materials = self.materials
         for crown in doc["crowns"].values():
             for rid in crown["rooms"]:
                 self.assertNotIn(rid, doc.get("room_groups", {}))
@@ -227,8 +260,7 @@ class BreeCrownsTest(unittest.TestCase):
                 self.assertNotIn(piece["part"], ("door_leaf", "threshold", "plinth"))
 
     def test_crowns_file_has_prancing_pony_and_valid_pieces(self) -> None:
-        with open(CROWNS_PATH, encoding="utf-8") as handle:
-            doc = json.load(handle)
+        doc = self.doc
         self.assertEqual(doc.get("schema"), "house-kit-crowns-1")
         self.assertEqual(doc.get("space"), bree_crowns.TOWN_FRAMES[0])
         crowns = doc.get("crowns") or {}
