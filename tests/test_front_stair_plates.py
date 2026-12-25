@@ -159,6 +159,16 @@ class NotAtAFace(unittest.TestCase):
         self.assertIsNotNone(R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, flat, within=CORE))
 
 
+    def test_a_water_rooms_block_is_ground_no_core_reaches_onto(self):
+        info = {"river": {"core": [22, 26, 17, 21], "inset": [0, 2, 0, 0]}, "dry": {"core": [40, 44, 17, 21], "inset": [0, 0, 0, 0]}}
+        klass = {"river": "water", "dry": "natural", "plain": "natural"}
+        core_box = {"river": (22, 26, 17, 21), "dry": (40, 44, 17, 21), "plain": CORE}
+        water = R.water_blocks(core_box, klass, info)
+        self.assertEqual(water, [(22, 28, 17, 21)])
+        self.assertIsNone(R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, flat, within=CORE, others=water))
+        self.assertIsNotNone(R.core_holding_stairs(CORE, CI, CJ, self.CORNER, MARGIN, flat, within=CORE))
+
+
 class AtAFace(unittest.TestCase):
     """A stair at a face keeps its spot (ADR 0287): its room's core reaches it on its side (core_reaching()), and the face and land bounds
     count from there; no room's core stops short of such a stair at its face (FIX.977)."""
@@ -253,3 +263,4 @@ class Boxes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

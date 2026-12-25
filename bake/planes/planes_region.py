@@ -545,6 +545,12 @@ def held_bed_boxes(rows, box):
     return out
 
 
+def water_blocks(core_box, klass, info):
+    """The blocks (west, east, north, south) of the water rooms that have a core: ground no core reaches onto (FIX.1675), a flat shelf would
+    stand in the river."""
+    return [land_samples.block_of(info[i]) for i in sorted(core_box) if klass.get(i) == "water" and info.get(i)]
+
+
 def cores_at_stairs(core_box, stairs_of, place):
     """Every core made where its room's front stairs stand, in the rooms' order: `place(room, box, stairs, others)` is core_holding_stairs()
     with the room's bounds, `others` the other rooms' core boxes as they stand then (one moved before counts where it moved). Changes
@@ -711,7 +717,7 @@ def stand_areas_step(ctx):
         core_box[i] = held_box[i] = grown
         core_follows(p, grown)
     margin = float(inputs.get("way_hole_margin") or 0.0)
-    beds = held_bed_boxes(getattr(C, "sockets", None) or (), ctx.box)
+    beds = held_bed_boxes(getattr(C, "sockets", None) or (), ctx.box) + water_blocks(core_box, klass, inputs["info"])
     def place(i, before, stairs, others):
         p = plates[i]
         others = list(others) + beds
