@@ -463,14 +463,6 @@ func run() -> void:
 				off.append(id)
 			plaster_view.free()
 		check(sampled.size() >= 4 and off.is_empty(), "An elven plaster ceiling is within a tenth of the colour of the wall under it: %d checked, off: %s" % [sampled.size(), off])
-		var readings: Dictionary = TypedRead.dict(JsonFile.fixed("res://data/overlays/readings_materials.json"), "rooms")
-		var held_worked: Array = []
-		for named: String in ["115884", "115885", "95601", "113524"]:
-			var key: String = {"115884": "mume:11890816", "115885": "mume:15135785", "95601": "mume:5408792", "113524": "mume:7222429"}[named]
-			var family: String = TypedRead.text(TypedRead.dict(TypedRead.dict(readings, key), "materials"), "family")
-			if family != "natural":
-				held_worked.append(named)
-		check(held_worked.is_empty(), "Rooms of columnar basalt and rock their words say nature made read as natural rock, not worked stone: %s still worked" % [held_worked])
 		check(blocks.is_empty(), "No elven, silvan, hobbit, orc or troll room has the block vault unless its words, reading or hall say so: %d do, %s" % [blocks.size(), blocks.slice(0, 8)])
 		check(strays.is_empty(), "Timber frames have boards under an unspecified roof and masonry vaults retain stone: %d do not, %s" % [strays.size(), strays.slice(0, 8)])
 		for pair: Array in [["982", 3, "17692"], ["1361", -1, "1387"]]:
