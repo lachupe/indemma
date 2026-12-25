@@ -5,11 +5,17 @@ status: "open"
 priority: "P3"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Small fixes"
 verification: {"test": "test_play_server.py: stand-in keeper answers list/value/sell/buy, numbered items 2.helm work, pager pauses and continues"}
 topic_plan: "self"
 fast_check: "tests/test_play_server.py"
 deep_check: "tools/play_server.py check"
+implementers: ["Small fixes"]
+stage: "in-progress"
+branch: "feat/732-play-server-keeper-1225"
+worktree: "mume3d-play-server-732"
+stage_note: "Dedicated worker for FEAT.732"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-play-server-732", "branch": "feat/732-play-server-keeper-1225", "started": "2026-12-25T22:10:45Z"}
 ---
 
 # FEAT.732 — Play server: the stand-in MUME has a keeper who buys and sells, numbered things and a pager
