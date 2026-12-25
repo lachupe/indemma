@@ -26,9 +26,6 @@ const SPIKE_MOST: float = 3.1
 ## laid, ADR 0216) is never drawn inside the land (FIX.797, 7816 E: the Ruined_Cabin's body in a face 13 over its floor; the bake's
 ## building_fronts.FACE_KEEP 1.0, and half a unit for the samples at the box's edge).
 const BURIED_MOST: float = 1.5
-## Each model's own way in (tools/model_doors.py); one whose foot is under OWN_WAY_LEAST (units of the file) over the base is a door on the ground.
-const MODEL_DOORS: String = "res://data/model_doors.json"
-const OWN_WAY_LEAST: float = 1.0
 
 func _initialize() -> void:
 	var map_path: String = HeadlessWorld.require()
@@ -80,6 +77,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 			row.merge(front_of(made, shown, layout, room, dir))
 			if layout.ground.is_aloft(room):
 				row["aloft"] = true
+				row["deck_doorway"] = shown.get_node_or_null(BuildingFront.DECK_DOOR_NAME) != null
 				var own: float = own_way(str(row["model"]), float(row["tall"]))
 				if own > 0.0:
 					row["way_over_deck"] = snappedf(own + float(row["base_over_floor"]) + float(row["rise"]), 0.01)
@@ -118,13 +116,8 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 		counts["by_piece"][row["piece"]] = by
 	return {"rows": rows, "counts": counts}
 
-## How far over its base the foot of the way in stands that the model `file` has of its own, drawn `tall` units high; 0 where it has none up there.
 static func own_way(file: String, tall: float) -> float:
-	var models: Dictionary = (JsonFile.read(MODEL_DOORS) as Dictionary)["models"]
-	var known: Dictionary = models.get(file.trim_prefix("res://assets/").trim_suffix(".glb"), {})
-	var front: Dictionary = (known.get("faces", {}) as Dictionary).get("front", {})
-	var sill: float = float((front.get("opening", {}) as Dictionary).get("sill", 0.0))
-	return sill * tall / float((known["size"] as Array)[1]) if sill >= OWN_WAY_LEAST else 0.0
+	return BuildingFront.own_way(file, tall)
 
 ## Where `icon` (a model of root `made`) stands against side `dir` of `room`: off, aside, half (the side's half length), facing_error,
 ## foot, rise, base_over_floor (the floor its threshold stands at: the room's and the row's `rise`), base_over_land (over the lowest land

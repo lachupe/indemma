@@ -60,21 +60,74 @@ func run() -> void:
 				row["room"], row["dir"], row["space"], row["rise"], row["base_over_floor"], row["land_over_base"]])
 	towns_alone(loaded["catalogue"], loaded["overlay"])
 	kit_homes(loaded["catalogue"], loaded["overlay"], census["rows"])
+	deck_doorway_rule(loaded["catalogue"], loaded["overlay"])
 	print("building_fronts_smoke: %s" % JSON.stringify(counts, "", true))
 	end_test(1 if failed else 0)
 
-## A model entered off a deck up a tree stands on the land under the deck, its way in at the deck (bake/planes/aloft_fronts.py): the way in it
-## has of its own up there, else enough of the model over the deck to hold one (not where the bake says `moved`: no size of it fits).
 func off_a_deck(row: Dictionary) -> void:
 	var what: String = "%s %s (%s), off a deck up a tree" % [row["room"], row["dir"], row["space"]]
 	check(float(row["base_over_land"]) <= 0.3, "%s: its base hangs %s over the land" % [what, row["base_over_land"]])
 	check(absf(float(row["base_over_floor"])) <= 0.3, "%s: its base stands %s off its row's rise %s" % [what, row["base_over_floor"], row["rise"]])
 	if bool(row.get("moved", false)):
 		return
+	var want_door: bool = BuildingFront.needs_deck_doorway(str(row["model"]), float(row["tall"]), float(row["rise"]))
+	check(bool(row.get("deck_doorway", false)) == want_door, "%s: deck doorway %s, wanted %s" % [what, row.get("deck_doorway", false), want_door])
 	if row.has("way_over_deck"):
 		check(absf(float(row["way_over_deck"])) <= 0.3, "%s: its own way in stands %s over the deck" % [what, row["way_over_deck"]])
 	else:
 		check(float(row["top_over_floor"]) >= WAY_TALL - 0.1, "%s: it rises %s over the deck, too low for a way in" % [what, row["top_over_floor"]])
+
+func deck_doorway_rule(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var trunk: String = "res://assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb"
+	var treehouse: String = "res://assets/props/meshy-houses/Treehouse.glb"
+	check(not BuildingFront.needs_deck_doorway(trunk, 8.34, 0.0), "a front on the ground needs no deck doorway")
+	check(not BuildingFront.needs_deck_doorway(trunk, 8.34, 1.5), "a front raised above its room needs no deck doorway")
+	check(not BuildingFront.needs_deck_doorway(trunk, 8.34, -0.2), "a front nearly flush with its deck needs no deck doorway")
+	check(not BuildingFront.needs_deck_doorway(trunk, 8.34, -8.5), "a front whose top lies under its deck needs no deck doorway")
+	check(BuildingFront.needs_deck_doorway(trunk, 8.34, -2.22), "a trunk whose opening is at its foot needs a deck doorway")
+	check(not BuildingFront.needs_deck_doorway(treehouse, 8.0, -3.266), "a treehouse whose own opening meets the deck needs no deck doorway")
+	check(BuildingFront.needs_deck_doorway(treehouse, 8.0, -6.0), "a treehouse entered above its own opening needs a deck doorway")
+	var layout: MapLayout = catalogue.layout
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
+	var checked_aloft: int = 0
+	for id: StringName in SpaceRead.space_ids(layout):
+		var way: Dictionary = layout.front_way(id)
+		var room: String = str(way.get("room", ""))
+		if room.is_empty() or not layout.ground.is_aloft(room):
+			continue
+		var made := LocalSpaceRoot.new()
+		root.add_child(made)
+		made.configure(catalogue, overlay, id, buildings, Vector3i.ZERO, MapLayout.WORLD)
+		made.follow("")
+		if made.icon != null and not made.icon.pieces.is_empty():
+			checked_aloft += 1
+			var front: Dictionary = BuildingFront.of(catalogue, way)
+			var rise: float = BuildingFront.rise_of(front)
+			var placed: Transform3D = made.global_transform * made.icon.transform
+			var box: AABB = ModelFooting.bounds(made.icon)
+			var tall: float = box.size.y * made.icon.transform.basis.y.length()
+			var deck_y: float = RectIndex.room_transform(layout, room, MapLayout.WORLD, Vector3i.ZERO).origin.y
+			var want: bool = BuildingFront.needs_deck_doorway(str(made.icon.get_meta("model", "")), tall, rise)
+			var door_node := made.icon.get_node_or_null(BuildingFront.DECK_DOOR_NAME) as MeshInstance3D
+			var dark_node := made.icon.get_node_or_null(BuildingFront.DECK_DOOR_DARK_NAME) as MeshInstance3D
+			check((door_node != null and dark_node != null) == want, "%s %s (%s): deck doorway matches rule" % [room, way["dir"], id])
+			if door_node != null:
+				var door_foot_y: float = (placed * (door_node.transform * Vector3(0.0, door_node.mesh.get_aabb().position.y, 0.0))).y
+				check(absf(door_foot_y - deck_y) <= 0.1, "%s %s (%s): deck doorway foot %.3f stands at deck %.3f" % [room, way["dir"], id, door_foot_y, deck_y])
+			var pivot: Vector3 = BuildingFront.door_of(made.icon, box)[0]
+			check(absf((placed * pivot).y - deck_y) <= 0.1, "%s %s (%s): dial pivot %.3f stands at deck %.3f" % [room, way["dir"], id, (placed * pivot).y, deck_y])
+			BuildingFront.mark_structure(made)
+			if made.icon.has_meta(BuildingFront.STRUCTURE_META):
+				var mark: Array = made.icon.get_meta(BuildingFront.STRUCTURE_META)
+				for factor: float in [1.0, 0.8, 0.5, 0.3]:
+					var at: Transform3D = made.global_transform * BuildingFront.sized(mark, factor)
+					check(absf((at * pivot).y - deck_y) <= 0.1, "%s %s (%s): zoomed pivot at %.1f stays at deck %.3f" % [room, way["dir"], id, factor, deck_y])
+					if door_node != null:
+						var scaled_y: float = (at * (door_node.transform * Vector3(0.0, door_node.mesh.get_aabb().position.y, 0.0))).y
+						check(absf(scaled_y - deck_y) <= 0.1, "%s %s (%s): deck doorway foot %.3f stays at deck %.3f at factor %.1f" % [room, way["dir"], id, scaled_y, deck_y, factor])
+		made.free()
+	check(checked_aloft >= 2, "checked aloft fronts for deck doorway and zoom scaling: %d" % checked_aloft)
 
 func towns_alone(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var buildings := BuildingIndex.new()
