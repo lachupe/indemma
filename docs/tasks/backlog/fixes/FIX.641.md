@@ -83,3 +83,7 @@ UNSURE only because its shots were dark top-down views.
 
 Wanted: today's main, hour 12.0, room 5114 Limestone Cave and its built neighbours in weathertop-2 (5113 and the roofed tombs and
 laboratories round it), a low side view with light: do they stand in rock, with no pale terrace or floating slab under them?
+
+## Look 2026-12-25
+
+Not decided by the pictures of the 10:15 bake: see storage/topics/bugfixing-1224b/look-findings.md for what is still to be looked at.
