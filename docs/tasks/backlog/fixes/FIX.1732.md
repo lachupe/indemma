@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Confirmed 2026-12-25
+
+Confirmed in src/runtime/hud/group_calls.gd refresh_shown() and headless Godot: shown.position.x = (screen.x - wanted.x) * 0.5 with no autowrap and no clamping to hud.bottom_span (unlike ActionNotice after FIX.1721). At 1422x800 bottom_span=(509.7, 1089.16) and log=[0..497.7, 584..800]; shown.y=728 sits inside the Log's vertical band, so a 56-char banner reaches x=510.0 and any wider banner or narrower screen (1280x720) overlaps the Log.
