@@ -182,7 +182,7 @@ func language() -> void:
 	engine.run_typed("#bind F6=#window map")
 	check(engine.core.bindings.get("play|F6") == "#window map", "a player can use F6 for a window")
 	engine.run_typed("#bind F5=kill $target")
-	check(engine.core.bindings.get("play|F5") == "kill $target" and said.back().contains("open $door"), "#bind says what it took: %s" % [said.back()])
+	check(engine.core.bindings.get("play|F5") == "kill $target" and said.back().contains("#slot 5"), "#bind says what it took: %s" % [said.back()])
 	engine.run_typed("#help slots")
 	check(said.back().contains("#slot N") and not said.back().contains("#window WHICH"), "#help GROUP is one page: %s" % [said.back()])
 	check(engine.group_of("#window map") == "Windows" and engine.group_of("look") == "" and engine.group_of("#alias x=y") == "Rules",

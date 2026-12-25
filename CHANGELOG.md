@@ -6,6 +6,18 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — Exempt stand-in play server launches from godot_slot timeout cap so post-ready lifetime applies
+
+## 2026-12-25 — Count play server client lifetime from ready and save per-step screenshots on check --pictures
+
+## 2026-12-25 — GameHands now types into TextEdit/CodeEdit fields, prefers exact button text in press, and lists/activates visible PopupMenu items.
+
+## 2026-12-25 — Guild windows now show a teacher's practice table even when the guildmaster's room description does not match the name MUME prints for prac.
+
+## 2026-12-25 — Internal: teach stand-in play server MUME shop, guild, inn, trophy, and news replies, and skip NUL padding lines in .mov replay.
+
+## 2026-12-25 — Added the Connecting page and refreshed key, mouse, stat, and door diagrams in the newcomer guide.
+
 ## 2026-12-25 — Grass no longer grows up through the floor of a ruined farmhouse.
 
 ## 2026-12-25 — Bushes, reeds and fallen wood no longer poke in through house walls.
@@ -284,15 +296,3 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-25 — Nettles, wild flowers, clover, cattails, sedge and heather are new plants, each at its own height.
 
 ## 2026-12-25 — Mountain snow lies only on the high tops and snowy places, and fades into the rock with a ragged edge.
-
-## 2026-12-25 — The facts row of the vertical ways names the one rule the found tool's lean still lacks.
-
-## 2026-12-25 — The way rules' parity test follows the bake's lean after the side-passage change.
-
-## 2026-12-25 — The way-ends comparison tool refuses two dumps of one source and sorts differences by cause.
-
-## 2026-12-25 — A check lists where the found tool's way rules differ from the baked way records.
-
-## 2026-12-25 — The parity fixture now holds the deck ladder and the lean of a climb.
-
-## 2026-12-25 — The found tool's own way rules now end a bridge's ladder as the bake does.

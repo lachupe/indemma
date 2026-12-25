@@ -146,7 +146,7 @@ func matching_teacher() -> String:
 		var lower: String = name_of.to_lower()
 		if not lower.is_empty() and (wanted.contains(lower) or lower.contains(wanted)):
 			return name_of
-	return ""
+	return state.last_teacher
 
 func table_of_teacher() -> Dictionary:
 	return state.teachers.get(teacher, {}) if state != null else {}
