@@ -12,36 +12,46 @@ verification: {}
 # BAKE.200 — The bake runs its 45 steps one after another: two at once, by their declared inputs, save about 260 seconds
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25: "work on raw power - less tests, faster tests, more stable tests. Raw performance of the baking."
+Outcome: the release bake starts a step as soon as every step whose files or pieces it reads is done, at most two steps at once. The output is byte for byte the same.
+Out of scope: splitting a step, a new cache, a finer key.
+Depends on: none.
+Constraints: ADR 0314 and 0355 (a step's folder, its declared reads and writes, its done record), ADR 0324 (counts decide no output), the memory rule (`pool_size`, the slot ledger).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: the order of the steps stays in `bake/recipe.py`; what a step waits for is derived from `Code.reads` and `Code.writes`, never written a second time.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- One function returns, for each step, the earlier steps it waits for: the producers of the files it reads and the writers of the piece kinds it reads, of the kinds it writes too (two writers of one kind never overlap). Steps 9, 10, 11 and 12 keep their places after all they stand on.
+- The number of steps at once is a machine.conf value, 2 on arch, 1 gives today's bake.
+- The folder rule stays as strict as it can: what a step running at the same time changes in its own folder, and the kinds that one declares, are no fault of this step and do not enter its `done.json`. A step's own undeclared writes are still found.
+- A failed step stops the bake as today: no new step starts, the running one is stopped, the failure's report names the right step, and a resumed bake keeps what is done.
+- `--from`, `--manual`, `--dry-run`, `--no-verify`, `--cold`, the look-ahead run of a merge and the package's progress lines work as before. A step's lines are never mixed with another's.
+- The same map gives equal files and pieces with 1 and with 2.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests on a made-up recipe (order, overlap, a failure while another runs, an undeclared write beside a running step, resume), tests/test_step_folders.py, tests/test_bake_recipe.py.
+Deeper: a full trial bake with 1 and with 2 on a free machine, all outputs compared; peak memory of the two pools together.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Simulated from the wall and processor seconds of real bakes and today's declarations (<storage>/bake-review-1221/checks/step-dag.py; steps share 12 threads):
+
+| Bake | One after another | 2 at once | 3 at once |
+|---|---|---|---|
+| nb1225 | 1,799 s | 1,532 s | 1,532 s |
+| nb1225 with BAKE.190's faster room tiles (assumed 110 s) | 1,582 s | 1,321 s | 1,315 s |
+| nb1233 with the same | 875 s | 621 s | 622 s |
+
+The gain comes from the verify steps, 6w beside 7, 8f beside 8t, 8tp beside 8u and other steps that use one core for long.
+The simulation knows nothing of memory: a second pool may get fewer workers than it has alone.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25 (Europe/Berlin)
+Commit: none yet
+Implemented: nothing yet
+Validation: none
+Next action: build it on its own branch
+Blockers / unverified: the full comparison needs a free machine
