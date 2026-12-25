@@ -12,12 +12,13 @@ topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/bottom_bars_smoke.gd"
 deep_check: "Layout check at 1280x720 and 1600x900; no extra deep check beyond bottom_bars_smoke"
 track: "Testing track"
-stage: "in-progress"
-branch: "fix/1732-group-calls-log"
-worktree: "mume3d-fix-1732"
-assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-fix-1732", "branch": "fix/1732-group-calls-log", "started": "2026-12-25T12:43:09Z"}
-implementers: ["Testing track", "indemma-fixer subagent 87680ce7"]
 review: {"reviewer": "indemma-reviewer subagent 216c0987", "day": "2026-12-25", "sha": "b31b4bfd584e", "verdict": "land", "check": ["bottom_bars_smoke"], "source": "subagent 216c0987-900c-4904-aba3-1c92ff519cbe", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["Testing track", "indemma-fixer subagent 87680ce7"]
+stage: "handed-over"
+branch: "fix/1732-group-calls-log@c7445e1e19ed467225d7fb7699f0e60294accb27"
+worktree: "mume3d-fix-1732"
+stage_note: "ready for coordinator; review LAND (bottom_bars_smoke) recorded"
+assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-fix-1732", "branch": "fix/1732-group-calls-log@c7445e1e19ed467225d7fb7699f0e60294accb27", "started": "2026-12-25T15:15:19Z"}
 ---
 
 # FIX.1732 — Group calls banner and line centre on the whole screen and can overlap the Log
