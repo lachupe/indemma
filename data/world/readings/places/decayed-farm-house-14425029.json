@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "decayed-farm-house-14425029",
  "space": "space:decayed-farm-house",
- "bundle_hash": "7a172b3c0515",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "An abandoned, wrecked farmhouse on the north side of a crumbling farmyard on the Road to Tharbad. Inside, under dust and cobwebs, a hidden trapdoor in the floor leads down to a dusty old cellar, once a food store, where a shadowy haunt floats.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The interior of the farmhouse"
+   "quote": "The interior of the farmhouse",
+   "text_hash": "50674bb3098d"
   },
   {
    "key": "mume:6600749",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "This cellar shows signs of decades"
+   "quote": "This cellar shows signs of decades",
+   "text_hash": "7310334c7944"
   }
  ],
  "ways": [

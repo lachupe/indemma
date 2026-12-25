@@ -31,6 +31,7 @@ from bake.sockets import socket_bed
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
 LAND = ("FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS")
 SIDES = ("north", "east", "south", "west")
+AT_ITS_ROOM = "stands in its room, no land levelled under it"
 
 
 def land_terrain(room_id, rooms):
@@ -56,6 +57,10 @@ def rect_cells(room):
     return (w, s, w + ww, s + hh)
 
 
+def unseated(row, why):
+    row.update(why=why, moved="%s: %s" % (why, AT_ITS_ROOM))
+
+
 def lay(rooms, plate_by_id, houses, floors, size_of):
     out = []
     for house in houses or ():
@@ -67,7 +72,7 @@ def lay(rooms, plate_by_id, houses, floors, size_of):
         out.append(row)
         size = size_of(path)
         if not size or size[0] <= 0 or size[2] <= 0:
-            row["why"] = "the model's size is unknown"
+            unseated(row, "the model's size is unknown")
             continue
         if any(plate_by_id.get(i, {}).get("kind") == "built" for i in members):
             row["why"] = "a miniature's terrace: flat already"
@@ -75,7 +80,7 @@ def lay(rooms, plate_by_id, houses, floors, size_of):
             continue
         plated = [i for i in members if i in plate_by_id and plate_by_id[i].get("kind") not in ("bridge", "socket")]
         if not plated:
-            row["why"] = "none of its rooms has a plate of its own"
+            unseated(row, "none of its rooms has a plate of its own")
             continue
         front = (house.get("front") or {}).get("dir")
         (cx, cy), (hx, hy) = footprint([rect_cells(rooms[i]) for i in members], size, (front,) if front else ())

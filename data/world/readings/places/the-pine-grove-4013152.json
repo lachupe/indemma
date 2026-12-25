@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "the-pine-grove-4013152",
  "space": "space:the-pine-grove",
- "bundle_hash": "472a4f49f1c9",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A large grove of unusually tall pines in Northfarthing among the hills of Scary, entered from a small grassy field. North of the grove opens a clearing with a white gazebo and an eight-foot marble statue of the Hobbit-Ainu Lorena, the Underhills' family seats inside; from the dark, thick centre of the grove a way goes up to the Guild of Mystics, a shadowy room of beakers, scrying pools and trophies.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a large grove of pine trees"
+   "quote": "a large grove of pine trees",
+   "text_hash": "16d0ff9f0682"
   },
   {
    "key": "mm:18069",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the area opens up to a large clearing"
+   "quote": "the area opens up to a large clearing",
+   "text_hash": "22ad59370632"
   },
   {
    "key": "mm:18070",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "This is quite a large room"
+   "quote": "This is quite a large room",
+   "text_hash": "4e2b7365d4c4"
   }
  ],
  "ways": [

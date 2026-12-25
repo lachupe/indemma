@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "escape-route-6305685",
  "space": "space:escape-route",
- "bundle_hash": "aee6bb830b35",
  "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; read whole once, written in sittings of about 45",
  "read_on": "2026-10-08",
  "summary": "The dwarves' mine under the eastern Blue Mountains, with the secret escape route that names it: from the Foothills a metal ladder leads down into a small working mine, a hidden door opens on Thrain's Escape, and a half-natural tunnel and a fissure climbed on footholds lead down to a wooden platform over a cavern, through whose hole a stair descends into the mines. There the whole mine lies on one floor: working, old and propped mine tunnels and halls in the north and west, natural twisting passages, wet fissures and moist caverns in the south round a dark underground lake with flooded caverns beneath it, and a spiders' lair whose hidden cover drops into a watery chute. In the north-west a broad shaft with ladders rises to a ledge by Theddin's Smithy and the rock-grinder and goes on up to the dwarf city.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "one of the many small mines"
+   "quote": "one of the many small mines",
+   "text_hash": "b52164d297dd"
   },
   {
    "key": "mume:2181686",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "A smooth ceiling curving gently up"
+   "quote": "A smooth ceiling curving gently up",
+   "text_hash": "d554666c426e"
   },
   {
    "key": "mume:16035409",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "In the depths of the mountain"
+   "quote": "In the depths of the mountain",
+   "text_hash": "5847d82f69f8"
   },
   {
    "key": "mume:16061405",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The cracked ceiling with its long"
+   "quote": "The cracked ceiling with its long",
+   "text_hash": "06c27e228dd4"
   },
   {
    "key": "mume:707464",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "Through a narrow fissure runs a route"
+   "quote": "Through a narrow fissure runs a route",
+   "text_hash": "044fea85cb55"
   },
   {
    "key": "mume:5540404",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "The narrow fissure twisting through the underground"
+   "quote": "The narrow fissure twisting through the underground",
+   "text_hash": "98d6ada53c1d"
   },
   {
    "key": "mm:120163",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "The roof of grey rock, chiselled"
+   "quote": "The roof of grey rock, chiselled",
+   "text_hash": "f01a9d69e796"
   },
   {
    "key": "mm:120162",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "Near the roof of the cavern"
+   "quote": "Near the roof of the cavern",
+   "text_hash": "9626486e924c"
   },
   {
    "key": "mm:120160",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "rise high reaching to conjoin with the ceiling"
+   "quote": "rise high reaching to conjoin with the ceiling",
+   "text_hash": "4e641e993940"
   },
   {
    "key": "mm:120161",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "cut into the hard mountain rock"
+   "quote": "cut into the hard mountain rock",
+   "text_hash": "5c2899e8c992"
   },
   {
    "key": "mm:120158",
@@ -105,7 +114,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "the eastern part of the dwarven mines"
+   "quote": "the eastern part of the dwarven mines",
+   "text_hash": "e4b8a63190af"
   },
   {
    "key": "mm:120155",
@@ -114,7 +124,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "Scars and chips bulge out from the sides"
+   "quote": "Scars and chips bulge out from the sides",
+   "text_hash": "94b031d3034c"
   },
   {
    "key": "mm:120159",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "A narrow passage winds its way through the mountain"
+   "quote": "A narrow passage winds its way through the mountain",
+   "text_hash": "6e772e4884f3"
   },
   {
    "key": "mm:120116",
@@ -132,7 +144,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "dug through the mountain in search of ore"
+   "quote": "dug through the mountain in search of ore",
+   "text_hash": "fc45fd003f31"
   },
   {
    "key": "mm:120154",
@@ -141,7 +154,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "The tunnel passes through the heart"
+   "quote": "The tunnel passes through the heart",
+   "text_hash": "92d7970c3200"
   },
   {
    "key": "mm:120156",
@@ -150,7 +164,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "Through cracks and scars in the walls"
+   "quote": "Through cracks and scars in the walls",
+   "text_hash": "09b2d32611c0"
   },
   {
    "key": "mm:120126",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "contract into a narrow crawlspace"
+   "quote": "contract into a narrow crawlspace",
+   "text_hash": "07797765018c"
   },
   {
    "key": "mm:120117",
@@ -168,7 +184,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "The solid rock in which these mines are excavated"
+   "quote": "The solid rock in which these mines are excavated",
+   "text_hash": "52efdc6ec641"
   },
   {
    "key": "mm:120115",
@@ -177,7 +194,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "this part of the tunnels has been long empty"
+   "quote": "this part of the tunnels has been long empty",
+   "text_hash": "b4f1bfc5406e"
   },
   {
    "key": "mm:120153",
@@ -186,7 +204,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "deep inside the Blue Mountains"
+   "quote": "deep inside the Blue Mountains",
+   "text_hash": "06d6c95f3011"
   },
   {
    "key": "mm:120157",
@@ -195,7 +214,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "Rock bound together for ages by the weight"
+   "quote": "Rock bound together for ages by the weight",
+   "text_hash": "7163486ca535"
   },
   {
    "key": "mm:120114",
@@ -204,7 +224,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "The tunnel bears marks of heavy mining."
+   "quote": "The tunnel bears marks of heavy mining.",
+   "text_hash": "e6d5d4c5e77a"
   },
   {
    "key": "mm:120125",
@@ -213,7 +234,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "A dark cleft inside the mountain"
+   "quote": "A dark cleft inside the mountain",
+   "text_hash": "61ee8b6aa9db"
   },
   {
    "key": "mm:120118",
@@ -222,7 +244,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "a twisting passage leads through the dark underground"
+   "quote": "a twisting passage leads through the dark underground",
+   "text_hash": "b776e59cc23b"
   },
   {
    "key": "mm:120105",
@@ -231,7 +254,8 @@
    "made": "built",
    "level": -2,
    "basis": "stated",
-   "quote": "trickle down from the ceiling"
+   "quote": "trickle down from the ceiling",
+   "text_hash": "6a7a447cbc9b"
   },
   {
    "key": "mm:120106",
@@ -240,7 +264,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "the Dwarven excavation of the Blue Mountains"
+   "quote": "the Dwarven excavation of the Blue Mountains",
+   "text_hash": "5abc93ee502f"
   },
   {
    "key": "mm:120152",
@@ -249,7 +274,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "the busy workmen who formed the tunnel"
+   "quote": "the busy workmen who formed the tunnel",
+   "text_hash": "3051632cc987"
   },
   {
    "key": "mm:120113",
@@ -258,7 +284,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "Carved out of bluish rock, this tunnel"
+   "quote": "Carved out of bluish rock, this tunnel",
+   "text_hash": "f74c5a0dfb14"
   },
   {
    "key": "mm:120111",
@@ -267,7 +294,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "carved and mined this tunnel in the past"
+   "quote": "carved and mined this tunnel in the past",
+   "text_hash": "071bc9f29694"
   },
   {
    "key": "mm:120123",
@@ -276,7 +304,8 @@
    "made": "natural",
    "level": -2,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "2316320e0e83"
   },
   {
    "key": "mm:120119",
@@ -285,7 +314,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "As the ceiling dives low"
+   "quote": "As the ceiling dives low",
+   "text_hash": "445f43cee65d"
   },
   {
    "key": "mm:120128",
@@ -294,7 +324,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "Confined by cracked walls of hard rock"
+   "quote": "Confined by cracked walls of hard rock",
+   "text_hash": "e44a09577b6f"
   },
   {
    "key": "mm:120104",
@@ -303,7 +334,8 @@
    "made": "built",
    "level": -2,
    "basis": "implied",
-   "quote": "the unadorned tunnel walls"
+   "quote": "the unadorned tunnel walls",
+   "text_hash": "e6a5d4b390c8"
   },
   {
    "key": "mm:120107",
@@ -312,7 +344,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "lean inwards to a crumbling ceiling"
+   "quote": "lean inwards to a crumbling ceiling",
+   "text_hash": "82e05b801484"
   },
   {
    "key": "mm:120151",
@@ -321,7 +354,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "A low ceiling, cracked and torn"
+   "quote": "A low ceiling, cracked and torn",
+   "text_hash": "aa2534252533"
   },
   {
    "key": "mm:120112",
@@ -330,7 +364,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "keep the tunnel from caving in"
+   "quote": "keep the tunnel from caving in",
+   "text_hash": "f7de13b762af"
   },
   {
    "key": "mm:120110",
@@ -339,7 +374,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "the worn appearance of this tunnel"
+   "quote": "the worn appearance of this tunnel",
+   "text_hash": "83f70695f321"
   },
   {
    "key": "mm:120025",
@@ -348,7 +384,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "High above looms a vast ceiling"
+   "quote": "High above looms a vast ceiling",
+   "text_hash": "0f3facdfc76b"
   },
   {
    "key": "mm:120120",
@@ -357,7 +394,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "Examining the roof closer"
+   "quote": "Examining the roof closer",
+   "text_hash": "91bcc57a6a7d"
   },
   {
    "key": "mm:120127",
@@ -366,7 +404,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "Fierce spikes of rock, rooted in the ceiling"
+   "quote": "Fierce spikes of rock, rooted in the ceiling",
+   "text_hash": "4aebe2faeeb3"
   },
   {
    "key": "mm:120129",
@@ -375,7 +414,8 @@
    "made": "natural",
    "level": -2,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "4d99b20e0fc4"
   },
   {
    "key": "mm:120103",
@@ -384,7 +424,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "the vast mines beneath the Blue Mountains"
+   "quote": "the vast mines beneath the Blue Mountains",
+   "text_hash": "9a49b7be786d"
   },
   {
    "key": "mm:120101",
@@ -393,7 +434,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "into a crumbling ceiling above"
+   "quote": "into a crumbling ceiling above",
+   "text_hash": "5cd7df87f0b8"
   },
   {
    "key": "mm:120150",
@@ -402,7 +444,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "Beneath the Dwarven Homes lies the vast complex"
+   "quote": "Beneath the Dwarven Homes lies the vast complex",
+   "text_hash": "02218c2612c3"
   },
   {
    "key": "mm:120109",
@@ -411,7 +454,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "The barren ceiling is supported"
+   "quote": "The barren ceiling is supported",
+   "text_hash": "cb66fb0b79cc"
   },
   {
    "key": "mm:120102",
@@ -420,7 +464,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "Scars and chips in the sides of the tunnel"
+   "quote": "Scars and chips in the sides of the tunnel",
+   "text_hash": "dd03cf099a35"
   },
   {
    "key": "mm:120026",
@@ -429,7 +474,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "Above the dark lake rises a vast stone ceiling"
+   "quote": "Above the dark lake rises a vast stone ceiling",
+   "text_hash": "00fad9f6f18c"
   },
   {
    "key": "mm:120017",
@@ -438,7 +484,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "this hole in the mountain"
+   "quote": "this hole in the mountain",
+   "text_hash": "9b53b29a1ed1"
   },
   {
    "key": "mm:17667",
@@ -447,7 +494,8 @@
    "made": "natural",
    "level": -3,
    "basis": "context",
-   "quote": "near:On a Dark Underground Lake"
+   "quote": "near:On a Dark Underground Lake",
+   "text_hash": "1b69cf6cab61"
   },
   {
    "key": "mm:120121",
@@ -456,7 +504,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "Arching across the ceiling vast stone constructions"
+   "quote": "Arching across the ceiling vast stone constructions",
+   "text_hash": "0644728b5aba"
   },
   {
    "key": "mm:120130",
@@ -465,7 +514,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "a ledge under a low ceiling"
+   "quote": "a ledge under a low ceiling",
+   "text_hash": "7bf0e9cf65be"
   },
   {
    "key": "mm:120148",
@@ -474,7 +524,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "twists through the underground of black rock"
+   "quote": "twists through the underground of black rock",
+   "text_hash": "6451f9635e25"
   },
   {
    "key": "mm:120100",
@@ -483,7 +534,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "conjoin with the cavern ceiling"
+   "quote": "conjoin with the cavern ceiling",
+   "text_hash": "c94365570206"
   },
   {
    "key": "mm:120073",
@@ -492,7 +544,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "one of the first excavations"
+   "quote": "one of the first excavations",
+   "text_hash": "83e55ba80bd0"
   },
   {
    "key": "mm:120149",
@@ -501,7 +554,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "the ceiling in the tunnel is supported"
+   "quote": "the ceiling in the tunnel is supported",
+   "text_hash": "573660faec95"
   },
   {
    "key": "mm:120108",
@@ -510,7 +564,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "strong oak beams that span across the ceiling"
+   "quote": "strong oak beams that span across the ceiling",
+   "text_hash": "f44c369dddbb"
   },
   {
    "key": "mm:120074",
@@ -519,7 +574,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "The ceiling however looks quite strong."
+   "quote": "The ceiling however looks quite strong.",
+   "text_hash": "da2699855a71"
   },
   {
    "key": "mm:120020",
@@ -528,7 +584,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "A vast stone ceiling looms above the lake."
+   "quote": "A vast stone ceiling looms above the lake.",
+   "text_hash": "7e220a61408d"
   },
   {
    "key": "mm:17670",
@@ -537,7 +594,8 @@
    "made": "natural",
    "level": -3,
    "basis": "context",
-   "quote": "near:On a Dark Underground Lake"
+   "quote": "near:On a Dark Underground Lake",
+   "text_hash": "daf9bcd20be8"
   },
   {
    "key": "mm:120018",
@@ -546,7 +604,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "The misty air in the cavern"
+   "quote": "The misty air in the cavern",
+   "text_hash": "84bafbc74d31"
   },
   {
    "key": "mm:17668",
@@ -555,7 +614,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "Beneath the lake is a floor"
+   "quote": "Beneath the lake is a floor",
+   "text_hash": "3575d1a747bc"
   },
   {
    "key": "mm:120131",
@@ -564,7 +624,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "an incline that leads upwards heading for the ceiling"
+   "quote": "an incline that leads upwards heading for the ceiling",
+   "text_hash": "660924d95c02"
   },
   {
    "key": "mm:120147",
@@ -573,7 +634,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "Beneath a curving ceiling a narrow passage"
+   "quote": "Beneath a curving ceiling a narrow passage",
+   "text_hash": "254425f6f699"
   },
   {
    "key": "mm:120099",
@@ -582,7 +644,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "The ruined roof covers the tunnel"
+   "quote": "The ruined roof covers the tunnel",
+   "text_hash": "82ab984ecfb6"
   },
   {
    "key": "mm:120072",
@@ -591,7 +654,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "The walls and ceiling are held in place"
+   "quote": "The walls and ceiling are held in place",
+   "text_hash": "293e5e11e679"
   },
   {
    "key": "mm:120069",
@@ -600,7 +664,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "to extract the ore from the mountain"
+   "quote": "to extract the ore from the mountain",
+   "text_hash": "5255d06bcb15"
   },
   {
    "key": "mm:120078",
@@ -609,7 +674,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "The old tunnel plunges through the underground"
+   "quote": "The old tunnel plunges through the underground",
+   "text_hash": "dc1a7ea7b89e"
   },
   {
    "key": "mm:120067",
@@ -618,7 +684,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "The well-crafted tunnel is used mainly"
+   "quote": "The well-crafted tunnel is used mainly",
+   "text_hash": "ec39c47495b0"
   },
   {
    "key": "mm:120068",
@@ -627,7 +694,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "Beneath a broad ceiling the old tunnel"
+   "quote": "Beneath a broad ceiling the old tunnel",
+   "text_hash": "5c6ed9a137a8"
   },
   {
    "key": "mm:120164",
@@ -636,7 +704,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "trickle down from the ceiling"
+   "quote": "trickle down from the ceiling",
+   "text_hash": "c41142fd848e"
   },
   {
    "key": "mm:17669",
@@ -645,7 +714,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "Beneath the surface of the dark underground lake"
+   "quote": "Beneath the surface of the dark underground lake",
+   "text_hash": "d04a8c641f1c"
   },
   {
    "key": "mm:120166",
@@ -654,7 +724,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "The dark cavern ceiling curves slightly above"
+   "quote": "The dark cavern ceiling curves slightly above",
+   "text_hash": "05994418d78c"
   },
   {
    "key": "mm:120132",
@@ -663,7 +734,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "extends its arching ceiling over"
+   "quote": "extends its arching ceiling over",
+   "text_hash": "382efe5aead4"
   },
   {
    "key": "mm:120146",
@@ -672,7 +744,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "Stooping low beneath a ceiling of fierce rocks"
+   "quote": "Stooping low beneath a ceiling of fierce rocks",
+   "text_hash": "5fe13f66c655"
   },
   {
    "key": "mm:120098",
@@ -681,7 +754,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "passing under a low ceiling of dark rock"
+   "quote": "passing under a low ceiling of dark rock",
+   "text_hash": "57f3c211f7c8"
   },
   {
    "key": "mm:120070",
@@ -690,7 +764,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "extracted the iron ore from the mountain"
+   "quote": "extracted the iron ore from the mountain",
+   "text_hash": "9e6715dba424"
   },
   {
    "key": "mm:120084",
@@ -699,7 +774,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "their first explorations into the depths of the mountain"
+   "quote": "their first explorations into the depths of the mountain",
+   "text_hash": "48ebde7e88bb"
   },
   {
    "key": "mm:120075",
@@ -708,7 +784,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "supporting a broad ceiling that is full"
+   "quote": "supporting a broad ceiling that is full",
+   "text_hash": "e68a7bc38093"
   },
   {
    "key": "mm:120066",
@@ -717,7 +794,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "The old tunnel leads onward through the underground"
+   "quote": "The old tunnel leads onward through the underground",
+   "text_hash": "fef7ed98fe77"
   },
   {
    "key": "mm:120083",
@@ -726,7 +804,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "strong beams of wood supporting the ceiling"
+   "quote": "strong beams of wood supporting the ceiling",
+   "text_hash": "d7314143d0df"
   },
   {
    "key": "mm:120165",
@@ -735,7 +814,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "cringe up towards a dark ceiling"
+   "quote": "cringe up towards a dark ceiling",
+   "text_hash": "8631c96404af"
   },
   {
    "key": "mm:17671",
@@ -744,7 +824,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "form a curving ceiling of hard rock"
+   "quote": "form a curving ceiling of hard rock",
+   "text_hash": "492ba148a490"
   },
   {
    "key": "mm:120135",
@@ -753,7 +834,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "a gaping hole in the ceiling"
+   "quote": "a gaping hole in the ceiling",
+   "text_hash": "f2befc21bf7c"
   },
   {
    "key": "mm:120133",
@@ -762,7 +844,8 @@
    "made": "natural",
    "level": -2,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "164b4ff9e3aa"
   },
   {
    "key": "mm:120145",
@@ -771,7 +854,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "continues up and down through the underground"
+   "quote": "continues up and down through the underground",
+   "text_hash": "5723efd5bc73"
   },
   {
    "key": "mm:120097",
@@ -780,7 +864,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "cobwebs hanging from the ceiling"
+   "quote": "cobwebs hanging from the ceiling",
+   "text_hash": "9b2e8fe405ce"
   },
   {
    "key": "mm:120071",
@@ -789,7 +874,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "This unfinished tunnel seems to have been abandoned"
+   "quote": "This unfinished tunnel seems to have been abandoned",
+   "text_hash": "19358ff9c326"
   },
   {
    "key": "mm:120085",
@@ -798,7 +884,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "across the ceiling of the tunnel"
+   "quote": "across the ceiling of the tunnel",
+   "text_hash": "4c7ff9d0d94b"
   },
   {
    "key": "mm:120076",
@@ -807,7 +894,8 @@
    "made": "built",
    "level": -2,
    "basis": "stated",
-   "quote": "a stone arch which leaps across the ceiling"
+   "quote": "a stone arch which leaps across the ceiling",
+   "text_hash": "dda97b5ed9f8"
   },
   {
    "key": "mume:7424465",
@@ -816,7 +904,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "a broad shaft looming above the tunnel"
+   "quote": "a broad shaft looming above the tunnel",
+   "text_hash": "6a27216f849f"
   },
   {
    "key": "mm:120082",
@@ -825,7 +914,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "the broad ceiling that spans across the tunnel"
+   "quote": "the broad ceiling that spans across the tunnel",
+   "text_hash": "cb7507d48060"
   },
   {
    "key": "mm:120037",
@@ -834,7 +924,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "Water drips from the ceiling all around you"
+   "quote": "Water drips from the ceiling all around you",
+   "text_hash": "c945e2e65219"
   },
   {
    "key": "mm:17674",
@@ -843,7 +934,8 @@
    "made": "natural",
    "level": -4,
    "basis": "stated",
-   "quote": "the dark depression in the underground"
+   "quote": "the dark depression in the underground",
+   "text_hash": "19b281352196"
   },
   {
    "key": "mm:120134",
@@ -852,7 +944,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "irregularity in the stone ceiling"
+   "quote": "irregularity in the stone ceiling",
+   "text_hash": "5ec0de63a3bd"
   },
   {
    "key": "mm:120142",
@@ -861,7 +954,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "Beneath a low ceiling of sharp rocks"
+   "quote": "Beneath a low ceiling of sharp rocks",
+   "text_hash": "6c1dd61b6888"
   },
   {
    "key": "mm:120144",
@@ -870,7 +964,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "Cramped between the rough surfaces"
+   "quote": "Cramped between the rough surfaces",
+   "text_hash": "23b297be3aeb"
   },
   {
    "key": "mm:120096",
@@ -879,7 +974,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "The ground rises steeply under a low ceiling."
+   "quote": "The ground rises steeply under a low ceiling.",
+   "text_hash": "5d20d1a54053"
   },
   {
    "key": "mm:120086",
@@ -888,7 +984,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "to mine the underground of the Blue Mountains"
+   "quote": "to mine the underground of the Blue Mountains",
+   "text_hash": "467371eac47d"
   },
   {
    "key": "mm:120079",
@@ -897,7 +994,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "beneath the vast bulk of the Blue Mountains"
+   "quote": "beneath the vast bulk of the Blue Mountains",
+   "text_hash": "c492f575ea0b"
   },
   {
    "key": "mm:120077",
@@ -906,7 +1004,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "implied",
-   "quote": "through the depths of the mountain"
+   "quote": "through the depths of the mountain",
+   "text_hash": "27dd0694dd6a"
   },
   {
    "key": "mm:120081",
@@ -915,7 +1014,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "oil lanterns hanging from the ceiling"
+   "quote": "oil lanterns hanging from the ceiling",
+   "text_hash": "16c3a5f63aa1"
   },
   {
    "key": "mume:4010361",
@@ -924,7 +1024,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "its vertical journey through the underground"
+   "quote": "its vertical journey through the underground",
+   "text_hash": "09ec4889329f"
   },
   {
    "key": "mm:120038",
@@ -933,7 +1034,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "behind cracks and fissures in the broken rock"
+   "quote": "behind cracks and fissures in the broken rock",
+   "text_hash": "7de66f103698"
   },
   {
    "key": "mm:120137",
@@ -942,7 +1044,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "the ceiling rests heavily on the surrounding walls"
+   "quote": "the ceiling rests heavily on the surrounding walls",
+   "text_hash": "0b74d4f7ebea"
   },
   {
    "key": "mm:120141",
@@ -951,7 +1054,8 @@
    "made": "natural",
    "level": -2,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "7cf8a488bbcd"
   },
   {
    "key": "mm:120143",
@@ -960,7 +1064,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "The passage seems natural, formed long ago"
+   "quote": "The passage seems natural, formed long ago",
+   "text_hash": "e79e19c6b9ee"
   },
   {
    "key": "mm:120095",
@@ -969,7 +1074,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "digging up through the mountain"
+   "quote": "digging up through the mountain",
+   "text_hash": "10918025283c"
   },
   {
    "key": "mm:120087",
@@ -978,7 +1084,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "a narrow fissure in the mountain"
+   "quote": "a narrow fissure in the mountain",
+   "text_hash": "388364f9e747"
   },
   {
    "key": "mm:120167",
@@ -987,7 +1094,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "forming a spherical ceiling around an anvil"
+   "quote": "forming a spherical ceiling around an anvil",
+   "text_hash": "881d41048cb3"
   },
   {
    "key": "mm:120080",
@@ -996,7 +1104,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "A curving stone ceiling looms above the tunnel."
+   "quote": "A curving stone ceiling looms above the tunnel.",
+   "text_hash": "8aed0edb9e3a"
   },
   {
    "key": "mume:3185764",
@@ -1005,7 +1114,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "into the very heart of the Blue Mountains"
+   "quote": "into the very heart of the Blue Mountains",
+   "text_hash": "fb48a7f463a5"
   },
   {
    "key": "mm:120052",
@@ -1014,7 +1124,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "In the narrow tunnel black walls surround you"
+   "quote": "In the narrow tunnel black walls surround you",
+   "text_hash": "2c005edaa815"
   },
   {
    "key": "mm:120138",
@@ -1023,7 +1134,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "rocks protruding from the ceiling"
+   "quote": "rocks protruding from the ceiling",
+   "text_hash": "2b16a3b7b26e"
   },
   {
    "key": "mm:120140",
@@ -1032,7 +1144,8 @@
    "made": "natural",
    "level": -2,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "efc5d78dc089"
   },
   {
    "key": "mm:120094",
@@ -1041,7 +1154,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "A rough ceiling above can barely be seen"
+   "quote": "A rough ceiling above can barely be seen",
+   "text_hash": "0c049e6aa043"
   },
   {
    "key": "mm:120088",
@@ -1050,7 +1164,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "proceeds through the underground"
+   "quote": "proceeds through the underground",
+   "text_hash": "3a0004ad9407"
   },
   {
    "key": "mume:7925200",
@@ -1059,7 +1174,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "farther and farther into the underground"
+   "quote": "farther and farther into the underground",
+   "text_hash": "6a882f8b4a43"
   },
   {
    "key": "mume:9899629",
@@ -1068,7 +1184,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "in the underground beneath the Blue Mountains"
+   "quote": "in the underground beneath the Blue Mountains",
+   "text_hash": "7316f51ebee7"
   },
   {
    "key": "mm:120053",
@@ -1077,7 +1194,8 @@
    "made": "natural",
    "level": -2,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "1e5ffe531bbd"
   },
   {
    "key": "mm:120139",
@@ -1086,7 +1204,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "many rocks protruding from the ceiling"
+   "quote": "many rocks protruding from the ceiling",
+   "text_hash": "bdbd9dd85059"
   },
   {
    "key": "mm:120093",
@@ -1095,7 +1214,8 @@
    "made": "hewn",
    "level": -2,
    "basis": "stated",
-   "quote": "Hanging from the ceiling is a simple torch"
+   "quote": "Hanging from the ceiling is a simple torch",
+   "text_hash": "c5d4bcb4ea2f"
   },
   {
    "key": "mm:120089",
@@ -1104,7 +1224,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "In the inner depths of the Blue Mountains"
+   "quote": "In the inner depths of the Blue Mountains",
+   "text_hash": "ab730c07e333"
   },
   {
    "key": "mm:120054",
@@ -1113,7 +1234,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "deep in the underground beneath the Blue Mountains"
+   "quote": "deep in the underground beneath the Blue Mountains",
+   "text_hash": "14f6a889f92f"
   },
   {
    "key": "mm:120092",
@@ -1122,7 +1244,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "the ceiling descends, bearing closer and closer"
+   "quote": "the ceiling descends, bearing closer and closer",
+   "text_hash": "b987a3d1d8ad"
   },
   {
    "key": "mm:120090",
@@ -1131,7 +1254,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "holds a rocky ceiling far above your head"
+   "quote": "holds a rocky ceiling far above your head",
+   "text_hash": "70caf5ae7001"
   },
   {
    "key": "mm:120057",
@@ -1140,7 +1264,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "outcrop in the walls and ceiling"
+   "quote": "outcrop in the walls and ceiling",
+   "text_hash": "6d77877b1dcb"
   },
   {
    "key": "mm:120055",
@@ -1149,7 +1274,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "cobwebs strung from the ceiling to the floor"
+   "quote": "cobwebs strung from the ceiling to the floor",
+   "text_hash": "54558349920b"
   },
   {
    "key": "mm:120091",
@@ -1158,7 +1284,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "reflections in the rock"
+   "quote": "reflections in the rock",
+   "text_hash": "b1c0155d455d"
   },
   {
    "key": "mm:120058",
@@ -1167,7 +1294,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "fills every corner and crack in the cavern"
+   "quote": "fills every corner and crack in the cavern",
+   "text_hash": "99c0b61c87c3"
   },
   {
    "key": "mm:120056",
@@ -1176,7 +1304,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "The rocky cavern walls, covered by layers"
+   "quote": "The rocky cavern walls, covered by layers",
+   "text_hash": "d36ecf54c894"
   },
   {
    "key": "mm:17672",
@@ -1185,7 +1314,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "an opening in the stone ceiling"
+   "quote": "an opening in the stone ceiling",
+   "text_hash": "e2564e67f8eb"
   },
   {
    "key": "mm:17673",
@@ -1194,7 +1324,8 @@
    "made": "natural",
    "level": -4,
    "basis": "context",
-   "quote": "near:Watery Chute"
+   "quote": "near:Watery Chute",
+   "text_hash": "7faa265386f7"
   }
  ],
  "ways": [

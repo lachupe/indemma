@@ -137,6 +137,7 @@ const float COVER_EDGE_OUT = 0.12;
 const float COVER_EDGE_GRAIN_SCALE = 7.0;
 const float COVER_EDGE_GRAIN_AMP = 0.35;
 const vec3 COVER_CRACKED_TINT = vec3(0.97, 0.96, 0.97);
+#ifndef LAND_NO_TABLES
 #ifdef COVER_TABLES_HELD
 uniform float cover_held_tables[363];
 float cover_table(int row, int at) {
@@ -153,6 +154,7 @@ global uniform sampler2D cover_tables;
 float cover_table(int row, int at) {
 	return texelFetch(cover_tables, ivec2(at, row), 0).r;
 }
+#endif
 #endif
 const int COVER_BASE_ROW = 0;
 const int COVER_BASE_WIDTH = 10;

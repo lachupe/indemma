@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-small-stone-building-10678775",
  "space": "space:a-small-stone-building",
- "bundle_hash": "21e20003b330",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A small granite wayside shelter on the top of a grassy hill, entered through a wide opening in its south wall. Behind a hidden plank door a way leads down into a storage burrow dug in the hill underneath it, and west of that burrow a tiny round chamber of soil lies inside the hill.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "built of grey granite blocks"
+   "quote": "built of grey granite blocks",
+   "text_hash": "6faea67ad61b"
   },
   {
    "key": "mume:5731114",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "Dug in the hill underneath the building"
+   "quote": "Dug in the hill underneath the building",
+   "text_hash": "dd48a4a0e1f1"
   },
   {
    "key": "mume:12637500",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "the empty space inside the hill"
+   "quote": "the empty space inside the hill",
+   "text_hash": "55cba14b8957"
   }
  ],
  "ways": [

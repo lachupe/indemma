@@ -1,7 +1,8 @@
 # tier: capture
 extends "res://tests/test_support.gd"
 
-const PRODUCER: Shader = preload("res://src/shared/world/shaders/world_terrain_bake.gdshader")
+const PRODUCER: Shader = preload("res://bake/land_painter/world_terrain_bake.gdshader")
+const Painter = preload("res://bake/steps/land_painter_bind.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const CELLS: int = 64
 const CELL: float = 16.0
@@ -80,7 +81,7 @@ func bind(material: ShaderMaterial) -> void:
 	var materials: Array[ShaderMaterial] = [material]
 	LandBind.surface(materials, surface, Vector2.ZERO)
 	LandBind.land(materials, surface, noise, {})
-	LandBind.land_inputs(materials, land)
+	Painter.land_inputs(materials, land)
 	LandBind.country(materials, false, false)
 	LandBind.owned(materials, false)
 	LandBind.room_mask(materials, mask)
@@ -88,7 +89,7 @@ func bind(material: ShaderMaterial) -> void:
 	LandBind.room_fields(materials, fields)
 	LandBind.sight(materials, false, Vector4i.ZERO)
 	LandBind.detail_box(materials, Vector4i.ZERO)
-	LandBind.paint(materials, null)
+	Painter.paint(materials, null)
 	LandBind.ground(materials, {})
 	for settings: Dictionary in [LandTable.BAKE_SET, LandTable.FAR_SET]:
 		for key: String in settings:
@@ -105,7 +106,7 @@ func water_pass(viewport: SubViewport, material: ShaderMaterial, texel: float) -
 		layers.append(Image.create_empty(side, side, false, Image.FORMAT_RGBA8))
 	var field := Texture2DArray.new()
 	field.create_from_images(layers)
-	LandBind.field(material, field, Vector2i.ZERO, 1, texel, Vector2.ONE * texel * 0.5)
+	Painter.field([material] as Array[ShaderMaterial], field, texel, Vector2.ONE * texel * 0.5)
 	material.set_shader_parameter("spacing", texel)
 	LandBind.pass_aim(viewport, LandBind.pass_quad(units, LandBind.pass_segments(units, texel)), Vector2.ONE * units * 0.5, Vector2i(side, side))
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
