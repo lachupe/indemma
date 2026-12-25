@@ -31,7 +31,7 @@ def bend_share(shape, segs, fixed, decks, j0, i0):
             if 0 <= i < shape[1] and 0 <= j < shape[0]:
                 built[j, i] = True
     share = _eased(built, STRUCTURE_HOLD)
-    return share
+    return share if fixed is None else np.minimum(share, _eased(fixed, STILL_HOLD))
 
 
 def _eased(near, hold):
