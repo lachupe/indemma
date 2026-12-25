@@ -886,3 +886,4 @@ way_rules_smoke fast
 face_opening_smoke map
 bridge_air_rules_smoke fast
 cave_formation_loose_smoke fast
+side_pieces_refused_smoke fast
