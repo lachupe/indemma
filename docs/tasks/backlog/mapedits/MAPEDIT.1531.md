@@ -127,3 +127,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1531.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## House kit 2026-12-25
+
+Assigned to House kit. In work on fix/fornost-home-911-1225.
