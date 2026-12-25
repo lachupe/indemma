@@ -6,6 +6,16 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — New default keys: L look, C score, O comms, Y target, Z exits, X door, F1 kill, H and J swap mood and casting, and the key left of 1 shows your sheet while held.
+
+## 2026-12-25 — A play waiting for the world is dropped, with a message, when you choose something else.
+
+## 2026-12-25 — Choosing a setup on the way into the world now enters once the world is ready, instead of returning to the character list.
+
+## 2026-12-25 — A long message above the bottom bars now wraps instead of being drawn over the Log.
+
+## 2026-12-25 — The top of the window has one strip at the right with music, status, link, report and a gear for settings. Ctrl+L switches between the Log and the transcript.
+
 ## 2026-12-25 — Doorways in narrow rooms are no longer half covered by a plain slab.
 
 ## 2026-12-25 — Ceilings now fit their place: elven rooms have smooth plaster like their walls, houses boards, caves rock, and only dwarven halls keep the stone block tiles.
@@ -286,13 +296,3 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-24 — Grass, plants and stones no longer grow on the floor of small houses drawn on the land.
 
 ## 2026-12-24 — Grass, plants and stones no longer show at the wall foot inside small houses drawn on the land.
-
-## 2026-12-24 — Grass, plants and stones no longer grow through the floor of small houses standing on the land.
-
-## 2026-12-24 — Where a cave stair goes down through a hole in the floor, the hole now shows the stair going down instead of a flat green patch.
-
-## 2026-12-24 — Through the open door of a hut standing on the land, the sky has its daylight colour and no longer shows black.
-
-## 2026-12-24 — The Noon / Clear / Dry buttons under the minimap line up with the place picture beside them.
-
-## 2026-12-24 — A figure walking onto or off a bridge no longer sinks into the deck at its end.

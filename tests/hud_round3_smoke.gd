@@ -31,48 +31,49 @@ func run() -> void:
 		"compass sits inside the minimap upper-left corner")
 
 	var link: LinkStatus = hud.link
-	check(link.get_parent() == hud.top_status and link.words.text == "MMapper disconnected", "disconnected to begin with: %s" % link.words.text)
+	check(link.get_parent() == hud.top_strip.status and link.words() == "MMapper disconnected", "disconnected to begin with: %s" % link.words())
 	link.show_state("connecting")
-	check(link.words.text == "MMapper connecting", "connecting: %s" % link.words.text)
+	check(link.words() == "MMapper connecting", "connecting: %s" % link.words())
 	link.show_state("connected", "disconnected", "driving")
-	check(link.words.text == "MUME disconnected", "MMapper up, MUME not: %s" % link.words.text)
+	check(link.words() == "MUME disconnected", "MMapper up, MUME not: %s" % link.words())
 	link.show_state("connected", "connected", "driving")
-	check(link.words.text == "Connected" and link.dot.get_theme_color("font_color") == HudStyle.ink(link, &"good"), "driving, in the good colour")
+	check(link.words() == "Connected" and link.colour() == HudStyle.ink(link, &"good"), "driving, in the good colour")
 	link.show_state("connected", "connected", "observing", "rented")
-	check(link.words.text == "Watching · rented" and link.dot.get_theme_color("font_color") == HudStyle.ink(link, &"warning"),
-		"observing, warm, with the away word: %s" % link.words.text)
+	check(link.words() == "Watching · rented" and link.colour() == HudStyle.ink(link, &"warning"),
+		"observing, warm, with the away word: %s" % link.words())
 	link.show_state("disconnected")
 	link.show_probe("ready")
-	check(link.words.text == "MMapper ready" and link.dot.get_theme_color("font_color") == HudStyle.ink(link, &"text_dim"),
-		"no link, MMapper's port answers: ready, not red: %s" % link.words.text)
+	check(link.words() == "MMapper ready" and link.colour() == HudStyle.ink(link, &"text_dim"),
+		"no link, MMapper's port answers: ready, not red: %s" % link.words())
 	link.show_probe("absent")
-	check(link.words.text == "MMapper not running", "nothing on the port: %s" % link.words.text)
+	check(link.words() == "MMapper not running", "nothing on the port: %s" % link.words())
 	link.show_state("connecting")
 	link.show_state("disconnected")
-	check(link.words.text == "MMapper disconnected", "a link gone since the look reads disconnected again: %s" % link.words.text)
+	check(link.words() == "MMapper disconnected", "a link gone since the look reads disconnected again: %s" % link.words())
 	hud.layout()
-	check(link.get_global_rect().position.y < hud.map_corner.position.y,
-		"MMapper status occupies the top row")
+	check(link.get_global_rect().end.y <= hud.map_corner.position.y,
+		"the link mark stands in the top strip, over the minimap")
 	var capture_mark := Button.new()
 	HudStyle.bare_button(capture_mark, LiveCapture.ON_WORDS, HudStyle.TINY_SIZE)
-	hud.attach_capture_mark(capture_mark)
+	hud.attach_capture_mark(capture_mark, TopStrip.Mark.CAPTURE)
 	for frame: int in range(3):
 		await process_frame
 	hud.layout()
-	check(capture_mark.get_parent() == hud.top_status and capture_mark.get_global_rect().end.x < link.get_global_rect().position.x
+	check(capture_mark.get_parent() == hud.top_strip.status and capture_mark.get_global_rect().end.x < link.get_global_rect().position.x
 		and absf(capture_mark.get_global_rect().position.y - link.get_global_rect().position.y) < 0.5,
-		"capture and MMapper status sit side by side at the top")
+		"the capture mark and the link mark sit side by side at the top")
 	capture_mark.text = LiveCapture.OFF_WORDS
 	link.show_state("disconnected")
 	for frame: int in range(3):
 		await process_frame
-	check(absf(hud.top_status.get_rect().get_center().x - hud.screen.x * 0.5) < 0.5,
-		"status row stays centered when capture and connection text change")
+	var edge: float = hud.top_strip.get_rect().end.x
+	var link_end: float = link.get_global_rect().end.x
+	check(absf(edge - (hud.screen.x - Hud.EDGE_PAD)) < 0.5, "the strip stays on the window's right edge when capture and connection text change")
 	capture_mark.hide()
 	for frame: int in range(3):
 		await process_frame
-	check(link.visible and absf(hud.top_status.get_rect().get_center().x - hud.screen.x * 0.5) < 0.5,
-		"MMapper status stays visible and centered when the capture mark is hidden")
+	check(link.visible and absf(hud.top_strip.get_rect().end.x - edge) < 0.5 and absf(link.get_global_rect().end.x - link_end) < 0.5,
+		"the link mark keeps its place when the capture mark is hidden")
 
 	check(hud.variables.get_parent() == hud.status_corner.rows and not hud.variables.is_visible_in_tree(),
 		"the Stats selection is hidden out of the game")

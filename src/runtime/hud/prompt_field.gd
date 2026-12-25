@@ -120,6 +120,7 @@ func ask(label: String, run_command: String, initial: String = "", taker: Callab
 	var first: LineEdit = pick if picking and initial.is_empty() else field
 	first.grab_focus()
 	first.edit()
+	first.select_all()
 
 func step_pick(by: int) -> void:
 	if not pick_row.visible or picks.is_empty():

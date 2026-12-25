@@ -10,7 +10,7 @@ const COMMAND_ARGS: Dictionary[String, Array] = {
 	"comms": ["tell", "all", "only group", "nope"], "window": ["map", "inventory", "sheet", "skills", "keys", "keymap", "settings", "group", "grid", "line", "map on", "map off", "news", "guide off", "map maybe", "grid on", "transcript", "nope"],
 	"walk": ["forward", "north", "nope"], "ghost": ["forward", "north", "home", "nope"], "aim": ["flee"], "peek": ["reveal", "times", "keys", "stat", "exits", "nope"],
 	"camera": ["zoom-in", "zoom-out", "orbit"], "edit": ["earlier", "later", "clear", "word", "backspace", "copy", "paste", "page-up", "page-down", "nope"],
-	"cycle": ["view", "mood", "cast", "alert", "nope"], "mode": ["world", "log", "transcript", "world", "nope"], "view": ["next", "prev", "first", "third", "high", "oblique", "reset", "nope"],
+	"cycle": ["view", "mood", "cast", "alert", "nope"], "mode": ["transcript", "log", "transcript", "log", "nope"], "view": ["next", "prev", "first", "third", "high", "oblique", "reset", "nope"],
 	"turn": ["left", "right", "nope"], "select": ["orc", "2.orc"], "target": ["next", "prev", "ally", "friend", "kind", "label", "a", "clear", "orc"],
 	"change": ["mood wimpy", "mood next", "cast fast", "cast next", "alert next", "alert prev", "wimpy 50", "wimpy x", "nope 1"], "rescue": ["worst", "Bob"], "dev": ["mobs", "collector", "nope"],
 	"prompt": ["tell: tell $0", "-pick=tellers tell: tell $0", "-bad x: y", "nolabel"], "send": ["raw text"], "card": ["orc"], "take": ["sword"], "examine": ["sword"], "way": ["toggle n", "menu n", "toggle", "nope"],
