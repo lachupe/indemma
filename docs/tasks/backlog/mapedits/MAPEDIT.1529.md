@@ -114,7 +114,9 @@ _Read at intake on 2026-12-25 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The cave mouth of 111412's west exit stands wholly inside 111412, its rock no longer over the west side of the room.
+- The exit stays west to 111413; no room moves or changes size.
+- No tearing shows under the cave, judged on the whole room after a bake.
 
 ## Processing and acceptance
 
