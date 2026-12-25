@@ -47,3 +47,6 @@ Blockers / unverified: <explicit, or none>
 
 The review of FIX.1699 (grass blades on house floors, same cause): FIX.1699 clears every blade clump by its reach; cover drawn as models (bush, reed, boulder, haycock, fallen tree, some bramble and gorse) is still cleared by its root. Not counted yet. Acceptance: none of them stands into a roofed floor anywhere on the map, by one rule with FIX.1699; the count before and after.
 
+## Acceptance
+
+- No bush, reed or boulder drawn as a model reaches over a roofed floor on the whole map.
