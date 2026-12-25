@@ -106,7 +106,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var gradients := join_soil(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per)
 	for cut_floor: Dictionary in floors:
 		if slopes(cut_floor):
-			join_slope(corners, heights, kinds, waters, cut_floor, e, per, origin)
+			join_slope(corners, heights, kinds, waters, cut_floor, e, per, origin, floors)
 		if cut_floor.has("banks"):
 			join_banks(corners, heights, kinds, waters, cut_floor["banks"], e, per, origin)
 	var levels := {}
@@ -299,28 +299,42 @@ static func slopes(plot: Dictionary) -> bool:
 	return drawn.size() == 2 and (drawn[1] as PackedFloat32Array).size() == ReliefMaths.GRID_SIZE
 
 static func join_slope(corners: PackedFloat32Array, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
-		plot: Dictionary, e: Dictionary, per: int, origin: Vector3i, _floors: Array = []) -> void:
-	var drawn: Array[PackedFloat32Array] = []
-	drawn.assign(plot["drawn_relief"])
+		plot: Dictionary, e: Dictionary, per: int, origin: Vector3i, floors: Array = []) -> void:
 	var rect: Rect2 = plot["rect"]
-	var level: float = float(plot["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
 	var spacing: float = Grid.SIZE / float(per)
 	var start := Vector2(window_x(e, per, origin, 0), window_z(e, per, origin, 0))
 	var first := Vector2i(((rect.position - start) / spacing).round())
 	var last := Vector2i(((rect.end - start) / spacing).round())
 	var wide := int(e["wide"]) * per
 	var deep := int(e["deep"]) * per
+	var reach: Rect2 = rect.grow(spacing)
+	var beside: Array = floors.filter(func(other: Dictionary) -> bool:
+		return not other.has("socket") and not other.has("channel") and reach.intersects(other["rect"]))
 	for j: int in range(maxi(1, first.y), mini(last.y + 1, deep)):
 		for i: int in range(maxi(1, first.x), mini(last.x + 1, wide)):
 			if i != first.x and i != last.x and j != first.y and j != last.y:
 				continue
-			var share: Vector2 = ((start + Vector2(i, j) * spacing - rect.position) / rect.size).clamp(Vector2.ZERO, Vector2.ONE)
-			var y: float = level + GroundHeight.room_drawn_at(drawn[0], drawn[1], (share - Vector2.ONE * 0.5) * Grid.SIZE)
+			var point: Vector2 = start + Vector2(i, j) * spacing
+			var y: float = floor_at(plot, point)
+			for other: Dictionary in beside:
+				if (other["rect"] as Rect2).grow(SLIVER).has_point(point):
+					y = minf(y, floor_at(other, point))
 			var meets: bool = true
 			for k: int in [(j - 1) * wide + i - 1, (j - 1) * wide + i, j * wide + i - 1, j * wide + i]:
 				meets = meets and kinds[k] != ROCK and waters[k] == 0 and absf(heights[k] - y) <= minf(spacing, 2.0)
 			if meets:
 				corners[j * (wide + 1) + i] = y
+
+static func floor_at(plot: Dictionary, at: Vector2) -> float:
+	var level: float = float(plot["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+	var relief: Array = plot.get("drawn_relief", [])
+	if relief.is_empty():
+		return level
+	var drawn: Array[PackedFloat32Array] = []
+	drawn.assign(relief)
+	var rect: Rect2 = plot["rect"]
+	var share: Vector2 = ((at - rect.position) / rect.size).clamp(Vector2.ZERO, Vector2.ONE)
+	return level + GroundHeight.room_drawn_at(drawn[0], drawn[1], (share - Vector2.ONE * 0.5) * Grid.SIZE)
 
 static func floors_of(holes: Array[Dictionary]) -> Array:
 	var out: Array = []
