@@ -771,14 +771,14 @@ func add_dike(made: Form) -> void:
 	if ditch.is_empty() or lines_of.is_empty():
 		return
 	var face := TypedRead.num(enclosure, "thick") * 0.5
-	var out := {}
+	var out: Dictionary[String, float] = {}
 	for side: String in ["west", "east", "north", "south"]:
 		out[side] = TypedRead.num(lines_of, side) + face + DIKE_OFF
 	for named: Variant in TypedRead.arr(ditch, "side"):
 		var side := TypedRead.text_of(named)
 		var upright := side == "east" or side == "west"
-		var far := float(out[side]) * (1.0 if side == "east" or side == "south" else -1.0)
-		var reach := float(out["north"]) if upright else float(out["east"])
+		var far: float = out[side] * (1.0 if side == "east" or side == "south" else -1.0)
+		var reach: float = out["north"] if upright else out["east"]
 		for cut: Vector2 in dike_cuts(side, reach):
 			var stretch := Vector2(-cut.y, -cut.x) if upright else cut
 			var corners := PackedVector3Array()
