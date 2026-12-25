@@ -224,6 +224,7 @@ found_family_smoke fast
 found_review_smoke fast
 found_tool_smoke fast
 shader_warmup_smoke fast
+warm_held_smoke map
 tangents_smoke map
 found_stale_smoke fast
 found_equivalence_smoke nightly
