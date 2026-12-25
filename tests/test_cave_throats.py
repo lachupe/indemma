@@ -115,6 +115,21 @@ class Throats(unittest.TestCase):
             if len(rough) and len(straight):
                 self.assertGreaterEqual(float(rough.min()), float(straight.min()) - 0.05, said)
 
+    def test_wall_art_dresses_only_the_face_it_hangs_on(self):
+        def made(sides):
+            a, b = room(1, 23, 7, owner="natural", ceiling=6.0), room(2, 23, 8, owner="natural", ceiling=6.0)
+            a.art_sides = sides
+            b.art_sides = sides and ("east",)
+            return StoreyField(place([a, b], [("1", "2")]), 0), a.centre[0], a.centre[1] + a.half[1]
+
+        (f, x, line), (bare, _x, _line) = made(("north",)), made(())
+        xs, ys = np.full(3, x), line + np.array([-RIB_HALF, 0.0, RIB_HALF])
+        dressed, plain = f.blended(xs, ys, "soft"), bare.blended(xs, ys, "soft")
+        finished = field.FINISHES["finished"].soft
+        share = (dressed - plain) / (finished - plain)
+        self.assertGreater(float(share[0]), 0.8, "the face the art hangs on")
+        self.assertAlmostEqual(float(share[2]), 0.0, places=3, msg="the other face of the band")
+
     def test_a_neck_away_from_its_opening_is_as_uneven_as_its_rooms_are(self):
         for x, y in SPOTS:
             swell = {}

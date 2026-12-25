@@ -658,14 +658,23 @@ def vault_row(box):
     return ((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 - VAULT_IN, (y1 - y0) / 2 - VAULT_IN, VAULT_CORNER)
 
 
+def art_shares(rows, x, y):
+    """How much each wall art face of `rows` (prepared_side()) dresses a block of points, a row each: whole on its own face's side of its
+    room's side line, falling to nothing RIB_HALF past it, where the other face of a band that thin stands."""
+    ax, ay, bx, by, nx, ny = columns(rows, 6)
+    d = segment_rows(segments([row[:4] for row in rows]), x, y)
+    past = (x - ax) * nx + (y - ay) * ny
+    return np.exp(-(d / PREPARED_REACH) ** 2) * np.clip(1.0 + past / RIB_HALF, 0.0, 1.0)
+
+
 def prepared_side(r, side):
-    """The middle of room `r`'s side `side` (plan units): where its wall art stands."""
+    """The middle of room `r`'s side `side` (plan units), where its wall art stands, and the way from it into the room."""
     (cx, cy), (hx, hy) = r.centre, r.half
     if side in ("north", "south"):
         y = cy + hy if side == "north" else cy - hy
-        return (cx - hx * PREPARED_SPAN, y, cx + hx * PREPARED_SPAN, y)
+        return (cx - hx * PREPARED_SPAN, y, cx + hx * PREPARED_SPAN, y, 0.0, float(np.sign(cy - y)))
     x = cx + hx if side == "east" else cx - hx
-    return (x, cy - hy * PREPARED_SPAN, x, cy + hy * PREPARED_SPAN)
+    return (x, cy - hy * PREPARED_SPAN, x, cy + hy * PREPARED_SPAN, float(np.sign(cx - x)), 0.0)
 
 
 LEDGE_EPS = MEET_WITHIN * CELL
@@ -798,7 +807,7 @@ class Shapes:
         self.middles = columns([(*r.centre, 0.0) for r in members], 3)
         self.inner = columns([(*r.centre, r.half[0] * 0.6, r.half[1] * 0.6) for r in members], 4)
         self.columnar = any(FINISHES[r.form].column for r in members)
-        self.lines, self.prepared, self.guarded = segments(f.lines), segments(f.prepared), segments(f.guarded())
+        self.lines, self.guarded = segments(f.lines), segments(f.guarded())
         self.framed_overhead = segments(f.framed_overhead)
         links = [(path, *link_radius(rooms[a], rooms[b])) for a, b, _way, path in f.links]
         self.links = Hollows([(path, radius, square, None) for path, radius, _melt, square in links])
@@ -946,11 +955,13 @@ class StoreyField:
         out = [running(weights * self.kept(("finish", name), lambda name=name: columns([getattr(FINISHES[r.form], name) for r in self.members], 1)[0])) / total
                for name in names]
         boxes = [] if overhead else [box for _side, windows, _half in self.necks for box in windows]
-        stretches = [self.shapes.prepared] if self.prepared else []
-        stretches += [self.shapes.framed_overhead] if overhead and self.framed_overhead else []
-        if stretches or boxes:
-            shares = [np.exp(-(nearest(segment_rows, rows, x, y) / PREPARED_REACH) ** 2) for rows in stretches]
-            share = np.maximum.reduce(shares + [frame_hold(outline_rect(x, y, *box)) for box in boxes] + [np.zeros(np.shape(x))])
+        shares = [frame_hold(outline_rect(x, y, *box)) for box in boxes]
+        if self.prepared:
+            shares.extend(art_shares(self.prepared, x, y))
+        if overhead and self.framed_overhead:
+            shares.append(np.exp(-(nearest(segment_rows, self.shapes.framed_overhead, x, y) / PREPARED_REACH) ** 2))
+        if shares:
+            share = np.maximum.reduce(shares)
             out = [value * (1.0 - share) + share * getattr(FINISHES["finished"], name) for value, name in zip(out, names, strict=True)]
         return np.stack(out)
 
