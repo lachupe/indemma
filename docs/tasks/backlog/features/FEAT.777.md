@@ -1,21 +1,22 @@
 ---
 id: "FEAT.777"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Small fixes"
+owner: "unassigned"
 verification: {"test": "tests/test_status_page.py: the Machines panel shows each machine's swap, free of total"}
 topic_plan: "self"
 fast_check: "tests/test_status_page.py"
 deep_check: "tests/test_status_board.py"
-stage: "handed-over"
-branch: "feat/status-swap-1225"
-worktree: "mume3d-status-swap"
-assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-status-swap", "branch": "feat/status-swap-1225", "started": "2026-12-25T08:25:07Z"}
 implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
-review: {"reviewer": "indemma-reviewer (fresh read-only agent, Opus)", "day": "2026-12-25", "sha": "49c67c61e7ff", "verdict": "land", "check": ["test_status_page.py"], "source": "storage/small-fixes-1225/review-777.md", "topic": {}, "recorded_by": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7"}
+landed: "49c67c61e7ff 2026-12-25"
+landed_work: "49c67c61e7ff"
+review: {"reviewer": "indemma-reviewer (fresh read-only agent, Opus)", "day": "2026-12-25", "sha": "49c67c61e7ff", "verdict": "land", "check": ["test_status_page.py"], "source": "storage/small-fixes-1225/review-777.md", "topic": {}, "recorded_by": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "landed": "49c67c61e7ff 2026-12-25"}
+proven: "41f2acb1c431 2026-12-25 test_status_page.py"
+proof_landing: "49c67c61e7ff 2026-12-25"
+closed: "2026-12-25"
 ---
 
 # FEAT.777 — Status page: each machine shows its swap beside RAM and disk
