@@ -54,10 +54,10 @@ Fact and owner: `data/config/system/keys.txt` (`InputBindings`), `data/guide/pag
 ## Handoff / resume
 
 Updated: 2026-12-25 +01:00
-Commit: feat/guide-batch-c-1225 (in progress)
-Implemented: pending capture and render of 9 Batch C world/camera/miniatures/instances pictures.
-Validation: pending.
-Next action: extend `tools/guide_capture.gd`, add `tools/guide_pages_d.py`, capture on `vast-9950x`, render 9 sheets, verify by eye, review, gate, and hand over.
+Commit: feat/guide-batch-c-1225 @ cdf983f586
+Implemented: Extended `tools/guide_capture.gd` (`--set=all|ui|world`, overworld third-person `117097`, indoor first-person `117488`, `close_all()` after `capture_ui()`), added `tools/guide_pages_d.py` wired into `tools/guide_render.py`, and installed all 9 refreshed Batch C `.webp`s (`this_is_indemma`, `what_it_gives`, `a_new_way_to_see`, `instances` without hollow trunk, `miniatures` with Wooden Barn instead of Hobbiton, `land_light_weather` with indoor first-person, `three_ways_to_see`, `walking`, `walking_from_above`).
+Validation: `rented.sh gate feat/guide-batch-c-1225 --landing --add-test=guide_smoke.gd` PASSED on `vast-9950x` in 146 s (5/5 Godot smokes including `guide_smoke` and `architecture_smoke`, 22/22 Python modules; gate record on arch); `ruff_check` and `gdlint_check` 0 findings; independent review PASS (`indemma-reviewer` 38636fda).
+Next action: coordinator lands `feat/guide-batch-c-1225` @ `cdf983f586`; all guide update work in `<storage>/guide-update/PLAN.md` is complete and ready for the user's in-game walk-through.
 Blockers / unverified: none
 
 ## Independent review 2026-12-25 · cdf983f586 · indemma-reviewer (38636fda)
