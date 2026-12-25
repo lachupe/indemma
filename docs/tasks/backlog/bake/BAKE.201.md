@@ -48,3 +48,9 @@ Blockers / unverified: none
 ## Note 2026-12-25
 
 Branch perf/bake-201-1225 @ dbcaf13647dd157dcd5748b926ffa2a99da52196 (base 5369099a27). Profile function table & proofs: <storage>/bake-review-1221/bake-201-profile.md. 1-core nice timings on arch (3 runs, shared with 0.4.0 alpha): props wall 50.88/46.82/38.28s (cpu 43.24/41.96/35.23s) -> 47.81/51.97/53.49s (cpu 41.71/43.81/42.18s); 3l wall 101.01/82.46/101.60s (cpu 90.32/77.04/96.43s) -> 80.93/113.64/56.23s (cpu 70.27/77.83/52.69s). Whole-map 1-core byte-for-byte parity on copied MUME_BAKE_STORE: props 90,173 pieces (0 diffs), 3l 32,072 pieces (0 diffs), front_stairs.json/.var identical. 1 vs 4 worker determinism tested in test_props_step & test_layout_pieces; full-map 4/12 worker wall runs deferred until arch is free.
+
+## Review 2026-12-25
+
+Judged dbcaf13647: land after fixes, no wrong output found. One run each on a shared machine: props 29.2 s before, 17.9 s with 4 workers; 3l 61.4 s with 1 worker of this branch, 45.2 s with 4 (3l before the change not measured beside it).
+Goal changed by the Bake session, which set it: 30 s together is out of reach here, because 46 s run outside the pools; that part is BAKE.205. This ticket ends with the pools and the wasted work already cut.
+Fixes asked: the props floor (a worker peaked at 271 MB against 250), the unused class `Answers`, the two rule tables filled at run time, the rooms with targets computed twice, a test of a partial 3l run and of the step rows.

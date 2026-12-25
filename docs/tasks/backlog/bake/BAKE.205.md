@@ -12,36 +12,38 @@ verification: {}
 # BAKE.205 — Steps 3l and props keep 46 seconds on one core, whatever the number of workers
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25: "work on raw power - less tests, faster tests, more stable tests. Raw performance of the baking."
+Outcome: the part of the two steps outside their worker pools falls from about 46 s to at most 20 s.
+Depends on: BAKE.201 (the pools themselves)
+What is known: the review of BAKE.201 measured with 4 workers 45.2 s for the rooms' layout (step 3l), of which 9.4 s are in the pool, and 17.9 s for the props, of which 10.4 s are outside it.
+In 3l the rest is laying the map out (`solve.lay_out`, most of it `seat_vertical.commit_seat`), loading it (`layout_load.load`), the front stairs (`front_stairs.made`) and writing the pieces
+(`_string_keys` and sqlite). In props it is loading the readings, the second pass over rooms with targets, and writing. The profile of BAKE.201 has the function table.
+Order: profile the parent process alone first, cut wasted work, share out only what is independent.
+Constraints: ADR 0314, ADR 0324 (the worker count decides no output), docs/contracts/bake-rules.md.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none changes.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The output is byte for byte the same with 1, 4 and 12 workers and the same as before the change, over the whole map, step rows included.
+- A partial run of 3l after a few changed rooms equals a full one.
+- Seconds inside and outside the pool, before and after, with 4 workers on the same machine.
+- No new cache, no recording layer, no comment in code; memory only through `bake/shared/pool_size.py`.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Fast: tests/test_props_step.py, tests/test_layout_pieces.py, tests/test_piece_runner.py, tests/test_bake_recipe.py, tests/test_file_sizes.py, `python3 tools/ruff_check.py check`.
+Deeper: both steps alone on a copy of the piece store (`MUME_BAKE_STORE`). No release bake. Then one independent review (the Bake session starts it).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The Bake session split this from BAKE.201 on 2026-12-25: its goal of 30 s together cannot be reached by adding workers.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25 (Europe/Berlin)
+Commit: none yet
+Implemented: nothing yet
+Validation: none
+Next action: the board session "Bake worker" builds it after BAKE.202, 203, 197, 196 and 204
+Blockers / unverified: BAKE.201 has to be handed over first
