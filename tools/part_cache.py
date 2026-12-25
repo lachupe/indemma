@@ -81,6 +81,10 @@ def below(path: str, folder: str) -> bool:
     return path == folder or path.startswith(folder.rstrip("/") + "/")
 
 
+def listable(path: str) -> bool:
+    return path.isprintable() and path == path.strip()
+
+
 class Trace:
     def __init__(self, root: Path, git_dirs: list[str], own: list[str]):
         self.root = str(root)
@@ -345,9 +349,11 @@ class Trace:
                 return
             if not any(below(path, constant.rstrip("/")) for constant in KERNEL_CONSTANTS):
                 raise Unproved(f"it watches the machine ({path})")
-        if not path.isprintable() or path != path.strip():
-            raise Unproved("a path no list can hold")
         there = True if done else False if done is False and re.search(r"\bENO(ENT|TDIR)\b", said) else None
+        if there is False and not listable(path):
+            kind, path, there = "d", os.path.dirname(path), None
+        if not listable(path):
+            raise Unproved(f"a path no list can hold ({path!r})")
         if below(path, self.root):
             path = os.path.relpath(path, self.root)
         before = self.entries.get((kind, path))

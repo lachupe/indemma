@@ -497,6 +497,12 @@ class Reader(unittest.TestCase):
 1 unlink("/scratch/x/a") = 0
 1 rmdir("/scratch/x") = 0"""), {})
 
+    def test_a_missing_file_no_list_can_name_counts_as_the_listing_of_its_folder(self):
+        """Some Pythons ask for "python3.14\\n._pth" beside themselves at every start."""
+        self.assertEqual(self.read(r'''1 openat(AT_FDCWD, "/usr/bin/python3.14\n._pth", O_RDONLY) = -1 ENOENT (No such file or directory)'''),
+                         {("d", "/usr/bin"): None})
+        self.refused(r'''1 openat(AT_FDCWD, "/usr/bin/odd\n.txt", O_RDONLY) = 3''', "a path no list can hold")
+
     def test_what_no_list_can_prove_is_refused(self):
         for text, why in (('1 openat(AT_FDCWD, "/common/.git/HEAD", O_RDONLY) = 3', "it reads git"),
                           ('1 connect(3, {sa_family=AF_INET, sin_port=htons(443), sin_addr=inet_addr("1.2.3.4")}, 16) = 0', "the network"),
