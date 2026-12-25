@@ -48,9 +48,12 @@ class Candidates:
 		_entries[key] = entry
 		_trim()
 
-	func ranked() -> PackedStringArray:
+	func ranked(own_name: String = "") -> PackedStringArray:
+		var skip: String = own_name.strip_edges().to_lower()
 		var list: Array[Candidate] = []
 		for key: String in _entries:
+			if not skip.is_empty() and key == skip:
+				continue
 			list.append(_entries[key])
 		list.sort_custom(func(a: Candidate, b: Candidate) -> bool:
 			if a.tier != b.tier:
@@ -192,6 +195,8 @@ static func sent_from_channel(payload: Dictionary) -> String:
 static func narrate_from_speech(element: Dictionary) -> String:
 	if XmlStream.tag(element).to_lower() not in NARRATE_CHANNELS:
 		return ""
+	if not XmlStream.find_tag(element, Protocol.XML_TAG_ENEMY).is_empty():
+		return ""
 	var line: String = AnsiText.plain(XmlStream.text(element)).strip_edges()
 	if line.begins_with("You "):
 		return ""
@@ -212,7 +217,7 @@ static func narrate_from_channel(payload: Dictionary) -> String:
 	if line.begins_with("You "):
 		return ""
 	var talker: String = AnsiText.plain(str(payload.get("talker", ""))).strip_edges()
-	if talker.begins_with("*") and talker.ends_with("*") and talker.contains(" "):
+	if talker.begins_with("*"):
 		return ""
 	var named: String = teller(talker)
 	return named if not named.is_empty() else narrate_from_line(line)
@@ -225,7 +230,7 @@ static func narrate_from_line(line: String) -> String:
 	if at <= 0:
 		return ""
 	var head: String = plain.left(at).strip_edges()
-	if head.contains(" "):
+	if head.begins_with("*") or head.contains(" "):
 		return ""
 	return teller(head)
 
@@ -234,10 +239,10 @@ static func same_side_room_player(mob: Dictionary) -> String:
 		return ""
 	if RoomChars.kind(mob) == RoomChars.TYPE_ENEMY:
 		return ""
-	var bare: String = RoomChars.bare_name(mob)
-	if bare.is_empty() or bare.contains(" "):
+	var raw: String = str(mob.get("name", "")).strip_edges().trim_prefix("*").trim_suffix("*").strip_edges()
+	if raw.is_empty() or raw.contains(" "):
 		return ""
-	return teller(bare)
+	return teller(raw)
 
 static func same_side_group_player(member: Dictionary) -> String:
 	if GroupState.is_npc(member) or GroupState.is_you(member):

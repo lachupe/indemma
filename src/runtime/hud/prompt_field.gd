@@ -23,6 +23,7 @@ var searching: bool = false
 var cancel_button := Button.new()
 var _selected_style: StyleBoxFlat
 var _normal_style: StyleBoxEmpty
+var _opening: bool = false
 
 func _init() -> void:
 	name = "PromptField"
@@ -125,6 +126,7 @@ func ask(label: String, run_command: String, initial: String = "", taker: Callab
 		popup.add_item(option)
 	pick_button.disabled = picks.is_empty()
 	var focus_pick: bool = picking and initial.is_empty()
+	_opening = true
 	if picking:
 		_update_filtered(focus_pick)
 	else:
@@ -132,12 +134,12 @@ func ask(label: String, run_command: String, initial: String = "", taker: Callab
 		selected_index = -1
 		_hide_pick_list()
 	come_forward()
-	if not is_inside_tree():
-		return
-	var first: LineEdit = pick if focus_pick else field
-	first.grab_focus()
-	first.edit()
-	first.select_all()
+	if is_inside_tree():
+		var first: LineEdit = pick if focus_pick else field
+		first.grab_focus()
+		first.edit()
+		first.select_all()
+	_opening = false
 
 static func filter_candidates(candidates: PackedStringArray, query: String) -> PackedStringArray:
 	var needle: String = query.strip_edges().to_lower()
@@ -183,7 +185,7 @@ func _on_pick_text_changed(_new_text: String) -> void:
 	_update_filtered(true)
 
 func _on_pick_focus_entered() -> void:
-	if not pick_row.visible:
+	if _opening or not pick_row.visible:
 		return
 	_update_filtered(true)
 
@@ -228,8 +230,10 @@ func _on_pick_gui_input(event: InputEvent) -> void:
 	if not pick_row.visible:
 		return
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and (key.keycode == KEY_SPACE or key.physical_keycode == KEY_SPACE):
-		confirm_pick()
+	if key != null and key.pressed and (key.keycode == KEY_SPACE or key.physical_keycode == KEY_SPACE) \
+			and not (key.ctrl_pressed or key.alt_pressed or key.meta_pressed):
+		if not key.echo:
+			confirm_pick()
 		pick.accept_event()
 		return
 	if event.is_action_pressed("ui_down", true):

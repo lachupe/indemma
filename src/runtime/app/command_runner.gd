@@ -758,7 +758,7 @@ func read_only_value(name: String) -> Variant:
 	if name == CommandEngine.TELLER:
 		return last_teller
 	if name == CommandEngine.TELLERS:
-		return ", ".join(tell_candidates.ranked())
+		return ", ".join(tell_candidates.ranked(own_player_name()))
 	if session_controller == null:
 		return null
 	if GmcpValues.is_ours(name):
@@ -830,6 +830,10 @@ func own_player_name() -> String:
 
 func note_candidate(named: String, tier: int) -> void:
 	tell_candidates.note(named, tier, own_player_name())
+
+func forget_tellers() -> void:
+	last_teller = ""
+	tell_candidates.clear()
 
 func told_by(named: String) -> void:
 	var clean: String = LastTeller.teller(named)

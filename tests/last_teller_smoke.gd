@@ -357,24 +357,35 @@ func candidate_and_filter_checks(engine: CommandEngine, prompt: PromptField) -> 
 	check(LastTeller.same_side_room_player({"id": 1, "name": "*Beli*", "type": "ally"}) == "Beli"
 		and LastTeller.same_side_room_player({"id": 2, "name": "*Ugluk*", "type": "enemy"}) == ""
 		and LastTeller.same_side_room_player({"id": 3, "name": "a wolf", "type": "npc"}) == ""
-		and LastTeller.same_side_room_player({"id": 4, "name": "*an Orc*"}) == "",
+		and LastTeller.same_side_room_player({"id": 4, "name": "*an Orc*"}) == ""
+		and LastTeller.same_side_room_player({"id": 5, "name": "*the Troll*"}) == "",
 		"same_side_room_player keeps allies/neutral players and excludes enemies and mobs")
+	check(LastTeller.narrate_from_channel({"channel": "tales", "talker": "*Ugluk*", "text": "*Ugluk* narrates 'charge'"}) == ""
+		and LastTeller.narrate_from_speech({"category": "communication", "tag": "narrate", "text": "Ugluk narrates 'charge'",
+			"children": [{"category": "entity", "tag": "enemy", "text": "Ugluk"}]}) == ""
+		and LastTeller.narrate_from_line("*Ugluk* narrates 'charge'") == "",
+		"narrate extractors exclude enemy-tagged speakers")
+	var late_own := LastTeller.Candidates.new()
+	late_own.note("Idwar", LastTeller.Tier.SEEN)
+	late_own.note("Beli", LastTeller.Tier.SEEN)
+	check(late_own.ranked("Idwar") == PackedStringArray(["Beli"]),
+		"ranked() filters out own_name even when noted before Char.Name arrived: %s" % [late_own.ranked("Idwar")])
 	check(LastTeller.same_side_group_player({"id": 1, "name": "Balin", "type": "player"}) == "Balin"
 		and LastTeller.same_side_group_player({"id": 2, "name": "Idwar", "type": "you"}) == ""
 		and LastTeller.same_side_group_player({"id": 3, "name": "a horse", "type": "npc"}) == "",
 		"same_side_group_player keeps group players and excludes self and NPCs")
 
-	app.commands.tell_candidates.clear()
-	app.commands.last_teller = ""
-	link.feed([[Protocol.CHAR_NAME, {"name": "Idwar"}]])
-	await settle(1)
+	app.commands.forget_tellers()
 	link.feed([[Protocol.ROOM_CHARS_SET, [
 		{"id": 10, "name": "*Beli*", "type": "ally"},
 		{"id": 11, "name": "Dwalin", "type": "neutral"},
 		{"id": 12, "name": "*Ugluk*", "type": "enemy"},
 		{"id": 13, "name": "a hungry wolf", "type": "npc"},
 		{"id": 14, "name": "Idwar", "type": "ally"},
+		{"id": 15, "name": "*an Orc*"},
 	]]])
+	link.feed([[Protocol.CHAR_NAME, {"name": "Idwar"}]])
+	await settle(1)
 	link.feed([[Protocol.GROUP_SET, [
 		{"id": 1, "name": "Idwar", "type": "you"},
 		{"id": 2, "name": "a pack horse", "type": "npc"},
@@ -445,3 +456,6 @@ func candidate_and_filter_checks(engine: CommandEngine, prompt: PromptField) -> 
 	check(prompt.pick.text == "Balin" and not prompt.pick_list.visible and prompt.field.has_focus(),
 		"clicking a candidate fills pick, hides list, and focuses message field")
 	prompt.cancel()
+	app.session_controller.forget_features()
+	check(engine.value_of("tell", {}) == "" and engine.value_of("tellers", {}) == "",
+		"forget_features clears session tell candidates and last teller")

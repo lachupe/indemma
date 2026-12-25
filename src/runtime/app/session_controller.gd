@@ -1136,6 +1136,7 @@ func forget_features() -> void:
 	tell_receipts.forget()
 	if commands != null:
 		commands.timers.forget()
+		commands.forget_tellers()
 	hud.group_calls().forget()
 	hud.quick.clear()
 	ground_cover.forget()
