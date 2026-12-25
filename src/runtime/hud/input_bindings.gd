@@ -237,8 +237,8 @@ func lay_one(layer: InputProfile) -> void:
 		var holding: String = str(_slots.get(slot, key))
 		if _bound.has(holding) and not str(_bound[holding]["command"]).is_empty() and str(_bound[holding]["command"]) != command:
 			_taken.append({"input": shown_key(key), "from": _bound[holding]["command"], "by": command, "layer": layer.name})
-		if holding != key:
-			_bound.erase(holding)
+		_bound.erase(holding)
+		_bound.erase(key)
 		_slots[slot] = key
 		_bound[key] = {"command": command, "source": layer.name, "spec": spec, "rank": laid}
 
