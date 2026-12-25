@@ -6245,9 +6245,9 @@
 				"111518",
 				"111657"
 			],
-			"by_at_least": 2.5,
+			"by_at_least": 7.0,
 			"storey": false,
-			"reason": "MAPEDIT.1342 (the user, 2026-12-01, at Precarious Overhang 111518): \"a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?\"; the slab's words: \"hangs above a charred valley far below\". The Burned Valley 111659 and 111657 stood at 14.5 and 18.7, the slab at 18.7 (HS.748 took it 6 units down), so the valley goes down and the slab stays, less here than at 111659, so the valley climbs east in walked steps. The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"reason": "MAPEDIT.1342 (the user, 2026-12-01, at Precarious Overhang 111518): \"a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?\"; the slab's words: \"hangs above a charred valley far below\". The Burned Valley 111659 and 111657 stood at 14.5 and 18.7, the slab at 18.7 (HS.748 took it 6 units down), so the valley goes down and the slab stays. 111657 lies directly under the slab (the mountainside is north of 111518, so the jut hangs south) and drops as far as 111659; at 2.5 the valley did not read as far below (MAPEDIT.1342 rework, 2026-12-24). The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
 			"author": "map-edit wave 1221, Mirkwood batch",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1342"
