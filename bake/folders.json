@@ -115,6 +115,7 @@
     "bake.inputs.hand_layers",
     "bake.inputs.hand_readers",
     "bake.inputs.hand_receipts",
+    "bake.inputs.hillside_spec",
     "bake.inputs.ingest",
     "bake.inputs.input_view",
     "bake.inputs.instance_types",
@@ -246,6 +247,7 @@
     "bake.layout_py.storey_rule",
     "bake.layout_py.storeys",
     "bake.layout_py.terrain_facts",
+    "bake.layout_py.town_hill",
     "bake.layout_py.tree_trunk",
     "bake.layout_py.water_flow",
     "bake.layout_py.world_surface"
@@ -1231,6 +1233,7 @@
     "bake.side_pieces.entrance_stretch",
     "bake.side_pieces.frame_coast",
     "bake.side_pieces.frame_earthworks",
+    "bake.side_pieces.frame_hill",
     "bake.side_pieces.frame_land",
     "bake.side_pieces.frame_land_file",
     "bake.side_pieces.gap_rule",

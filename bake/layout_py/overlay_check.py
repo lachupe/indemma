@@ -55,7 +55,7 @@ SPACE_FIELDS = {
     "heights": "heights", "layout": "layout", "kind": "space_kind", "taken_by": "space_ids", "model": "model", "below": "below",
     "model_height": "model_height", "model_scale": "model_scale", "model_shift": "model_shift", "stairwell_model": "model",
     "footing": "space_footing", "model_rim": "model_rim", "model_ruins": "space_flag", "house_model": "space_flag",
-    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag", "town_gate": "town_gate", "earthworks": "earthworks", "ring_course": "ring_course", "frame": "frame",
+    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag", "town_gate": "town_gate", "earthworks": "earthworks", "hillside": "hillside", "ring_course": "ring_course", "frame": "frame",
     "parent": "space_parent", "number": "space_number", "aliases": "aliases", "walls": "space_walls", "members": "keys",
     "land": "space_land",
 }
@@ -386,6 +386,8 @@ def valid_space_value(kind, value):
         return isinstance(value, list) and len(value) == 2 and finite_number(value[0]) and finite_number(value[1])
     if kind == "earthworks":
         return valid_earthworks(value)
+    if kind == "hillside":
+        return valid_hillside(value)
     if kind == "ring_course":
         return valid_ring_course(value)
     if kind == "way":
@@ -804,6 +806,11 @@ def valid_earthworks(value):
         if town_hedge.fault(value["hedge"]):
             return False
     return "spans" not in value or (isinstance(value["spans"], list) and all(valid_room_key(key) for key in value["spans"]))
+
+
+def valid_hillside(value):
+    from bake.inputs import hillside_spec
+    return hillside_spec.fault(value) == "" and all(valid_room_key(key) for group in ("rooms", "ramps", "over") for key in value.get(group, ()))
 
 
 def valid_ring_course(value):
