@@ -138,7 +138,7 @@ func gear_and_dialog() -> void:
 		"Room descriptions in the dialog sets the transcript's switch, kept in the settings")
 	check(registry.run(&"view.transcript_descriptions") and filter.shown == was, "and the registry's entry sets it back")
 	var full := dialog.controls["transcript_full"] as CheckBox
-	check(full.text == "Full screen transcript" and not full.button_pressed and not app.hud.full_transcript, "Full screen transcript is a check, off as shipped")
+	check(SettingsWindow.row_of(full).words.text == "Full screen transcript" and not full.button_pressed and not app.hud.full_transcript, "Full screen transcript is a check, off as shipped")
 	app.hud.set_view_mode("transcript", false)
 	full.button_pressed = true
 	check(app.hud.full_transcript and app.hud.transcript_covers_screen() and registry.find(&"view.transcript_full").is_ticked(),
