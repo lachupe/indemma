@@ -28,8 +28,8 @@ HALL_NORTH, HALL_SOUTH = -2.0, 8.0
 HALL_MIDDLE = (HALL_NORTH + HALL_SOUTH) / 2
 HALL_HALF = (HALL_SOUTH - HALL_NORTH) / 2 + 0.7
 WING_OUT, WING_IN = 12.0, 8.0
-WING_EAVE_OUT = WING_OUT + 0.7
-WING_HALF = (WING_OUT - WING_IN) / 2 + 0.7
+WING_EAVE_OUT = WING_OUT
+WING_HALF = (WING_OUT - WING_IN) / 2
 PORCH_FRONT = 11.0
 DECK_TOP = 0.6
 NEAR, MIDDLE, WHOLE = 0, 1, 2
@@ -91,7 +91,7 @@ class Rows:
         return self.add(key, part, "box", origin, size, material=material, colour=colour, **more)
 
     def log(self, key: str, origin, length: float, yaw: float, thick: float | None = None, colour: str = "", pitch: float = 0.0, roll: float = 0.0, **more) -> dict:
-        thick = thick or LOG_THICK * self.rng.uniform(0.95, 1.08)
+        thick = thick or LOG_THICK * self.rng.uniform(0.93, 1.0)
         tone = colour or self.tone()
         return self.add(key, LOG, "anchor", origin, (length, thick, thick), yaw, LOG_MATERIAL, tone, pitch=pitch, roll=roll, **more)
 
@@ -226,16 +226,11 @@ def hall_roof(rows: Rows) -> None:
 def wing_roof(rows: Rows, side: int) -> None:
     name = "west" if side < 0 else "east"
     ridge_x = side * (WING_OUT + WING_IN) / 2
-    out_x = side * WING_EAVE_OUT
-    z0, z1 = -WING_OUT - 0.7, HALL_SOUTH + 0.5
-    slope_slab(rows, f"roof/wing-{name}/outer", -side, ridge_x, out_x, EAVE, RIDGE_WING, "z", z0, z1)
-    in_x = side * (WING_IN - 0.7)
-    slope_slab(rows, f"roof/wing-{name}/court", side, ridge_x, in_x, EAVE, RIDGE_WING, "z", z0, HALL_NORTH)
-    wall_x = side * WING_IN
-    wall_y = RIDGE_WING - abs(ridge_x - wall_x) * TAN
-    slope_slab(rows, f"roof/wing-{name}/hall", side, ridge_x, wall_x, wall_y, RIDGE_WING, "z", HALL_NORTH, z1)
-    boards(rows, f"roof/wing-{name}/outer-board", -side, ridge_x, out_x, EAVE, "z", z0, z1, 6)
-    boards(rows, f"roof/wing-{name}/court-board", side, ridge_x, in_x, EAVE, "z", z0, HALL_NORTH, 6)
+    z0, z1 = -WING_OUT, HALL_SOUTH + LOG_RADIUS
+    slope_slab(rows, f"roof/wing-{name}/outer", -side, ridge_x, side * WING_EAVE_OUT, EAVE, RIDGE_WING, "z", z0, z1)
+    slope_slab(rows, f"roof/wing-{name}/inner", side, ridge_x, side * WING_IN, EAVE, RIDGE_WING, "z", z0, z1)
+    boards(rows, f"roof/wing-{name}/outer-board", -side, ridge_x, side * WING_EAVE_OUT, EAVE, "z", z0, z1, 5)
+    boards(rows, f"roof/wing-{name}/inner-board", side, ridge_x, side * WING_IN, EAVE, "z", z0, z1, 5)
     rows.log(f"roof/wing-{name}-ridge", (ridge_x, RIDGE_WING + 0.1, (z0 + z1) / 2), z1 - z0, 90.0, 0.5, "3a3128", layer="roof", role="cutaway")
 
 
@@ -283,7 +278,7 @@ def porch(rows: Rows) -> None:
     rows.box("porch/step-1", "porch_step", (-HALF, -0.1, PORCH_FRONT), (HALF, 0.38, PORCH_FRONT + 0.5), "plank", "6d5a41")
     rows.box("porch/step-2", "porch_step", (-HALF, -0.1, PORCH_FRONT + 0.5), (HALF, 0.17, HALF), "plank", "6d5a41")
     for side in (-1, 1):
-        x = side * (HALF - 0.14)
+        x = side * (HALF - 0.2)
         rows.box(f"porch/cheek/{side}", "porch_cheek", (x - 0.14, -0.1, PORCH_FRONT), (x + 0.14, 0.8, HALF), "log", "7e6444")
         for k, y in enumerate((DECK_TOP + 0.2, DECK_TOP + 0.62, DECK_TOP + 1.0)):
             rows.log(f"porch/rail/{side}/{k}", (x, y, (z0 + PORCH_FRONT) / 2), PORCH_FRONT - z0, 90.0, 0.4)
@@ -300,7 +295,7 @@ def porch(rows: Rows) -> None:
     slab_y_low, slab_y_high = 2.8, 3.3
     n = (PORCH_FRONT + 0.5 - (z0 - 0.35))
     low = [(z0 - 0.35, slab_y_high), (z0 - 0.35 + n, slab_y_low), (z0 - 0.35 + n, slab_y_low + SLAB), (z0 - 0.35, slab_y_high + SLAB)]
-    rows.prism("porch/roof", "roof_plane", low, "x", -HALF - 0.4, HALF + 0.4, "shingle", BOARD)
+    rows.prism("porch/roof", "roof_plane", low, "x", -HALF, HALF, "shingle", BOARD)
     rows.box("porch/beam", "porch_beam", (-HALF, slab_y_low - 0.3, PORCH_FRONT - 0.7), (HALF, slab_y_low, PORCH_FRONT - 0.3), "log", "6a5238", detail=MIDDLE)
 
 
@@ -369,21 +364,28 @@ def interior() -> list[dict]:
     return rows.rows
 
 
+def turned(point: tuple[float, float, float], pitch: float, yaw: float, roll: float) -> tuple[float, float, float]:
+    x, y, z = point
+    c, s = math.cos(math.radians(roll)), math.sin(math.radians(roll))
+    x, y = x * c - y * s, x * s + y * c
+    c, s = math.cos(math.radians(pitch)), math.sin(math.radians(pitch))
+    y, z = y * c - z * s, y * s + z * c
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    return x * c + z * s, y, -x * s + z * c
+
+
+def corners(row: dict) -> list[tuple[float, float, float]]:
+    if row["shape"] == "hull":
+        spots = [tuple(p) for p in row["points"]]
+    else:
+        h = [v / 2 for v in row["size"]]
+        spots = [(a * h[0], b * h[1], c * h[2]) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)]
+    return [tuple(o + v for o, v in zip(row["origin"], turned(p, row["pitch"], row["yaw"], row.get("roll", 0.0)), strict=True)) for p in spots]
+
+
 def bounds(rows: list[dict]) -> tuple[list[float], list[float]]:
-    lows, highs = [math.inf] * 3, [-math.inf] * 3
-    for row in rows:
-        half = [v / 2 for v in row["size"]]
-        reach = max(half) if row["shape"] == "anchor" else 0.0
-        for k in range(3):
-            if row["shape"] == "hull":
-                pts = [p[k] for p in row["points"]]
-                lows[k] = min(lows[k], row["origin"][k] + min(pts))
-                highs[k] = max(highs[k], row["origin"][k] + max(pts))
-            else:
-                r = reach if row["shape"] == "anchor" else half[k] * (1.0 if not row["yaw"] else 1.45)
-                lows[k] = min(lows[k], row["origin"][k] - r)
-                highs[k] = max(highs[k], row["origin"][k] + r)
-    return lows, highs
+    spots = [c for row in rows for c in corners(row)]
+    return [min(p[k] for p in spots) for k in range(3)], [max(p[k] for p in spots) for k in range(3)]
 
 
 def plan() -> dict:
