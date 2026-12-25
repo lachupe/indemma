@@ -16,7 +16,11 @@ void fragment() {
 	vec3 face = cover_face(world, INV_VIEW_MATRIX[3].xyz);
 	vec2 lens = lens_point(VERTEX, (VIEW_MATRIX * vec4(sight_figure, 1.0)).xyz, PROJECTION_MATRIX[3][3] > 0.5);
 	float lens_pixel = pixel_width(lens);
-	if (leaves_out(max(sight_amount(world), opens ? house_amount(world) : 0.0), lens, lens_pixel)) {
+	float opened = opens ? house_amount(world) : 0.0;
+	if (opens && !FRONT_FACING && face.y > 0.5) {
+		opened = max(opened, foliage_amount(world));
+	}
+	if (leaves_out(max(sight_amount(world), opened), lens, lens_pixel)) {
 		discard;
 	}
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;
