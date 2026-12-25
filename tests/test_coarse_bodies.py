@@ -5,6 +5,7 @@
 import itertools
 import types
 import unittest
+import unittest.mock
 
 import numpy as np
 
@@ -558,6 +559,22 @@ class NoRing(unittest.TestCase):
                "crests": {"a": 9.0, "b": 9.0}}
         areas = ridge_areas([rec], {"a": dict(plate), "b": dict(plate, ci=12.0)})
         self.assertEqual(sorted(a["length"] for a in areas), [16.0, 80.0])
+
+    def test_the_samples_a_lip_seeks_further_out_keep_their_own_crest(self):
+        rec = {"id": "coarse:ridge:x:0", "rooms": ["a"], "toward": 90.0, "cells": 5.0, "coarse": "ridge", "crests": {"a": 10.0}, "lengths": {"a": 5.0},
+               "across": {"a": [16.0, 13.0]}}
+        line = rl.lip_lines([rec], {"a": {"ci": 64.0, "cj": 64.0, "f": 0.0}})[0]
+        asked = []
+
+        def bases(_context, x, _y):
+            asked.append(len(x))
+            return np.where(np.arange(len(x)) % 3 == 0, 0.0, 50.0) if len(asked) == 1 else np.zeros(len(x))
+
+        with unittest.mock.patch.object(rl, "bases_at", bases), unittest.mock.patch.object(rl, "point_cell", lambda i, j: (i, j)):
+            _pts, _base, top, held, _d = rl.place_line(None, line)
+        self.assertLess(asked[1], asked[0])
+        self.assertFalse(held.any())
+        np.testing.assert_allclose(top, line["crest"])
 
     def test_a_crest_runs_on_between_two_strips_without_a_plate_and_riser(self):
         crests = (14.0, 20.0)
