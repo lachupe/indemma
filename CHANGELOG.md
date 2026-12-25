@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — Exempt stand-in play server launches from godot_slot timeout cap so post-ready lifetime applies
+
+## 2026-12-25 — Count play server client lifetime from ready and save per-step screenshots on check --pictures
+
 ## 2026-12-25 — GameHands now types into TextEdit/CodeEdit fields, prefers exact button text in press, and lists/activates visible PopupMenu items.
 
 ## 2026-12-25 — Guild windows now show a teacher's practice table even when the guildmaster's room description does not match the name MUME prints for prac.
@@ -292,7 +296,3 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-25 — Nettles, wild flowers, clover, cattails, sedge and heather are new plants, each at its own height.
 
 ## 2026-12-25 — Mountain snow lies only on the high tops and snowy places, and fades into the rock with a ragged edge.
-
-## 2026-12-25 — The facts row of the vertical ways names the one rule the found tool's lean still lacks.
-
-## 2026-12-25 — The way rules' parity test follows the bake's lean after the side-passage change.
