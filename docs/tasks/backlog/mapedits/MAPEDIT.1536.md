@@ -1,0 +1,127 @@
+---
+id: "MAPEDIT.1536"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "d380753752cdc67be90b6606c44613e3"
+requested_at: "2026-12-25T00:43:02Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1536 — We should replace this platforms, still. This is kind of lousy square pice
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "118067",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "118067"
+  },
+  "created_at": "2026-12-25T00:43:02Z",
+  "description": "We should replace this platforms, still. This is kind of lousy square pice",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 153492,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 356.9,
+      "looking_down_degrees": 37.8,
+      "position": [
+        2899.2,
+        39.38,
+        721.01
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "d380753752cdc67be90b6606c44613e3",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          207,
+          -78
+        ],
+        "frame": "space:at-a-large-mighty-oak",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 1
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          207,
+          -78,
+          2.54721736907959
+        ]
+      },
+      "key": "mume:11422820",
+      "map_id": "118067",
+      "mmapper_cell": [
+        205,
+        -78,
+        1
+      ],
+      "name": "Tree Top"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-25T00:43:09.729Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands high above and north-west of the scene, looking almost straight north (heading about 357°) and tilted about 38° down. It is aimed at room Tree Top (map id 118067), which the player is in. The room is the current room and the only viewed room.
+
+**What is drawn:**
+- **Floor:** A large square wooden platform of brown planks fills the centre and lower middle of the picture. Its edges are hard and square, and it sits above the surrounding ground.
+- **Surroundings:** Green grass and pale dirt paths with white dashed lines lie to the north and around the sides. Fences, grey boulders, and bushes line the north and west. Dense, dark-green foliage presses against the platform's east and south edges.
+- **Props:** A leafy tree or shrub grows from the middle of the platform. A dark round nest (the "disrupted nest of birds") lies on the west side. A small wooden block or stump stands at the north-east edge.
+- **Openings:** A dark gap or doorway-like opening is at the north-east, near the stump.
+- **Exit marker:** A small arrow in the middle of the platform points down, marking the only exit (down).
+
+**What looks wrong against the request:**
+- The request says the "platforms" should be replaced and calls them "lousy square pieces." The wooden platform floor is the square piece in question. It has hard square edges and a flat plank texture that do not fit the tree setting. The request does not say what it should become, so a replacement shape is unspecified.
+- Also seen: the platform appears to hover above the grass, with its edges and underside visible. The arrow marker for the down exit sits on the platform surface. Foliage overlaps the platform edges in several places.
+
+**Likely target:** Tree Top (map id 118067). I am fairly confident (about 85%) it is this room, since it is the viewed room and the only one captured. The "platforms" piece is most likely the square wooden floor tile of this room. I am less sure whether the nest, the stump, or the opening is part of the complaint (about 40%).
+
+_Read at intake on 2026-12-25 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1536.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
