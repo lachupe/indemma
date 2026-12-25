@@ -430,6 +430,13 @@ func every_rise_is_catalogued() -> void:
 	warm.stage = ShaderWarmup.Stage.KICK
 	warm.count_play(rise(0, 2, 0), SHORT_MS)
 	check(warm.play_line.is_empty(), "the warm-up's own compiles are not in the catalogue")
+	warm.stage = ShaderWarmup.Stage.STEP
+	warm.count_play({"specialization": 1}, SHORT_MS)
+	check(warm.play_line.is_empty(), "a held view the player does not see yet logs no rise")
+	warm.stage = ShaderWarmup.Stage.CLOSE
+	warm.count_play({"specialization": 1}, SHORT_MS)
+	check(warm.play_line.contains(" specialization=1 "), "a rise while the player sees the world and the warm-up only closes is logged")
+	check_eq(warm.count_play(rise(0, 2, 0), SHORT_MS).size(), 1, "a SURFACE compile with the world in view is red")
 	piece.free()
 	warm.free()
 

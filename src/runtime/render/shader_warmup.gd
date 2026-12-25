@@ -956,10 +956,13 @@ func note(kind: Dictionary) -> bool:
 	FrameBudget.tally(&"unheld_kinds", unheld)
 	return true
 
+func warming() -> bool:
+	return stage != Stage.OFF and stage != Stage.CLOSE and not (stage == Stage.STEP and _stepping)
+
 func count_play(rose: Dictionary[String, int], frame_ms: float) -> PackedStringArray:
-	var lines := play.count_rise(rose, WarmPlayCount.explained_by(stage != Stage.OFF), frame_ms, FrameBudget.long_frame_usec())
+	var lines := play.count_rise(rose, WarmPlayCount.explained_by(warming()), frame_ms, FrameBudget.long_frame_usec())
 	play_line = ""
-	if WarmPlayCount.rose_any(rose) and (stage == Stage.OFF or rose.get("draw", 0) > 0):
+	if WarmPlayCount.rose_any(rose) and (not warming() or rose.get("draw", 0) > 0):
 		play_line = _catalogue_line(rose, frame_ms)
 		print(play_line)
 	return lines

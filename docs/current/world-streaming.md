@@ -476,7 +476,8 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
   is shown and read the engine's counters every frame. They start with the warm-up skipped too (`--warm-up=off`, the
   setting): nothing was compiled ahead, so what play compiles counts. Without a RenderingDevice
   (Compatibility, headless) there are no such counters and nothing starts. A DRAW compile is always an escape; a SURFACE one is an escape
-  outside the warm-up's pass; in a frame longer than `FrameBudget.long_frame_usec()` it is a freeze, else a warn.
+  outside the warm-up's pass, and in the frames where the player already sees the world and the pass only closes or
+  reveals it step by step (`ShaderWarmup.warming()`); in a frame longer than `FrameBudget.long_frame_usec()` it is a freeze, else a warn.
   CANVAS is counted (tally `play_canvas`) but never an escape; MESH is not read. The tour prints one `TOUR_WARM` line
   at its end (`draw`, `draw_long`, `draw_ms`, `surface`, `surface_long`, `surface_ms`, `canvas`,
   `running`, `unheld`; `*_ms` is the longest frame with such a compile); `tools/perf_tour.py add`
