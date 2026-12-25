@@ -435,6 +435,29 @@ class Roofs(unittest.TestCase):
             1: ('stone', 'named'), 2: ('stone', 'named'), 3: ('stone', 'named'), 4: ('stone', 'named'),
             5: ('stone', 'desc'), 6: ('stone', 'desc')})
 
+    def test_roof_stone_said_overhead_without_a_stone_noun(self):
+        mm = {
+            1: room(desc='The ceiling and walls of this room are covered in a shimmering white stone of unknown origin.'),
+            2: room(desc='A huge piece of slate forms the ceiling.'),
+            3: room(desc='A very narrow path runs beneath an overhanging mass of stone.'),
+            4: room(desc='The ceiling is delicately decorated with floral patterns sculpted into the rock.'),
+            5: room(desc='The ceiling is made of another massive sheet of black slate.'),
+        }
+        roofs = rm.roof_plan(mm, {}, {})
+        self.assertEqual({k: roofs.get(k, ('', ''))[:2] for k in mm}, {k: ('stone', 'named') for k in mm})
+
+    def test_roof_stone_not_overhead(self):
+        mm = {
+            1: room(desc='A tall ceiling is supported by thick columns of pure granite.'),
+            2: room(desc='Looking upward, however, notably absent is the close granite roof that covered this passage.'),
+            3: room(desc='The stone roof has been decimated by time.'),
+            4: room(desc='The spikes reach both the floor and the ceiling, forming fantastic columns of granite.'),
+            5: room(desc='The roof that once was made of stone lies shattered on the floor.'),
+            6: room(desc='Smoke rises from a chimney in the middle of a dark slate roof.'),
+        }
+        roofs = rm.roof_plan(mm, {}, {})
+        self.assertEqual([k for k in mm if roofs.get(k, ('', ''))[1] == 'named'], [])
+
     def test_reading_row(self):
         mm = {1: room(desc='A plain room.')}
         current = {1: reading(features=[('built', 'roof', 'thatch', 'stated', 'thick thatch roofing')])}
