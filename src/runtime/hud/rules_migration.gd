@@ -216,7 +216,7 @@ static func prompt_lines(lines: PackedStringArray) -> PackedStringArray:
 
 static func migrate_view_key(root: String) -> PackedStringArray:
 	return config_pass(root, MARK_VIEW_KEY, without_view_key,
-		"Ctrl+T on #cycle view dropped: Ctrl+L steps the view, Ctrl+T sets the target")
+		"Ctrl+T on #cycle view dropped: Ctrl+L steps the view")
 
 static func without_view_key(lines: PackedStringArray) -> PackedStringArray:
 	var out: PackedStringArray = []

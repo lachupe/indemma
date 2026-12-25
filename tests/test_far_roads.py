@@ -17,13 +17,13 @@ import numpy as np
 from bake.far import far_levels
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHADER = os.path.join(ROOT, "src/shared/world/shaders/world_terrain_body.gdshaderinc")
+SHADER = os.path.join(ROOT, "bake/land_painter/world_terrain_body.gdshaderinc")
 WORLD = os.path.join(ROOT, "data", "world")
 CLASS_UNITS = 8.0
 FAR_TEXELS = (2, 8, 32)
 NEAR_TEXEL = 0.5
 NEAR_LIMITS = (0.3, 0.6)
-READER = os.path.join(ROOT, "src/runtime/world/shaders/world_terrain_sampled_body.gdshaderinc")
+READER = os.path.join(ROOT, "src/runtime/world/shaders/land_shell.gdshaderinc")
 ATLAS_ROAD = re.compile(r"smoothstep\(([\d.]+), ([\d.]+), atlas_road\)")
 GAPS_AT_MOST = 0.01
 WIDTH_AT_MOST = {2: 10.0, 8: 14.0, 32: 40.0}

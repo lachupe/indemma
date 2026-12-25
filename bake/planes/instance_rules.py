@@ -82,7 +82,7 @@ RECIPES = {
 }
 LETTER = vocab.letters(6)
 OPPOSITE = vocab.opposite(6, as_letters=True)
-WATER = ('WATER', 'SHALLOW', 'RAPIDS', 'UNDERWATER')
+WATER = vocab.terrain("water_and_under")
 CAVE_T = ('CAVERN', 'TUNNEL')
 
 

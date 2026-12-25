@@ -414,7 +414,8 @@ func find_alt() -> void:
 		for floor_shader: Shader in [RoomAttach.LAND_FLOOR, RoomAttach.LAND_CUT_FLOOR]:
 			alts[floor_shader.resource_path] = load(paths[0])
 	if not HeadlessWorld.argument("alt-land", "").is_empty():
-		alts["res://src/runtime/world/shaders/world_terrain_sampled.gdshader"] = load(HeadlessWorld.argument("alt-land"))
+		alts["res://src/runtime/world/shaders/land.gdshader"] = load(HeadlessWorld.argument("alt-land"))
+		alts["res://src/runtime/world/shaders/land_lit.gdshader"] = alts["res://src/runtime/world/shaders/land.gdshader"]
 	var stack: Array[Node] = [root]
 	while not stack.is_empty():
 		var node: Node = stack.pop_back()
@@ -426,36 +427,6 @@ func find_alt() -> void:
 				if alts.has(own.resource_path):
 					_alt[material] = [own, alts[own.resource_path]]
 	print("FC alt materials=%d" % _alt.size())
-
-## The rows surf_mountain_off, surf_ground_off, surf_both_off (the laptop's frame cost of 2026-10-23): the land's picture
-## surfaces (mountain_surface_on, ground_surface_on on every world_terrain material) switched off, or put back as they were.
-var _surf_was: Dictionary = {}
-func land_surfaces(names: Array, on: bool) -> void:
-	var touched: Dictionary = {}
-	var stack: Array[Node] = [root]
-	while not stack.is_empty():
-		var node: Node = stack.pop_back()
-		stack.append_array(node.get_children())
-		var mesh := node as MeshInstance3D
-		if mesh == null or mesh.mesh == null:
-			continue
-		var materials: Array[Material] = [mesh.material_override]
-		for i: int in range(mesh.mesh.get_surface_count()):
-			materials.append(mesh.get_active_material(i))
-		for material: Material in materials:
-			var shader_material := material as ShaderMaterial
-			if shader_material == null or shader_material.shader == null or not shader_material.shader.resource_path.contains("world_terrain"):
-				continue
-			touched[shader_material.get_instance_id()] = shader_material.get_shader_parameter(names[0])
-			for name: String in names:
-				var key: String = "%d/%s" % [shader_material.get_instance_id(), name]
-				if not on:
-					if not _surf_was.has(key):
-						_surf_was[key] = shader_material.get_shader_parameter(name)
-					shader_material.set_shader_parameter(name, false)
-				elif _surf_was.has(key):
-					shader_material.set_shader_parameter(name, _surf_was[key])
-	print("FC surf %s on=%s materials=%d was=%s" % [names, on, touched.size(), str(touched.values().slice(0, 6))])
 
 ## The land's ring 0 (`inner`) or its rings 1 and out shown or hidden on the RenderingServer (rows ring0_hidden,
 ## rings_outer_hidden): how much of the land is ring 0's fine mesh, its vertices among it.
@@ -480,62 +451,23 @@ func tiles_ready() -> void:
 	print("FC tiles complete=%s frames=%d built=%d built_ms=%.1f shown=%d vertices=%d" % [tiles.complete(), frames, tiles.built,
 		tiles.built_ms, tiles.shown.size(), tiles.vertex_count()])
 
-## --bake: the game's own land bake (WorldTerrain.land_bake, Graphics > Land detail at --bake-detail, high by default)
-## waited for until ring 0 draws from it, and the row baked_ring0 drawing ring 0 from it; without --bake the probe sets
-## Land detail off, so its other rows time the land drawn live.
+## --land-detail=on|off: Graphics > Land detail, the game's default where not given.
 func land_detail_setting() -> void:
-	if HeadlessWorld.flag("bake-blind"):
-		process_frame.connect(blind_bake)
 	ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.LAND_DETAIL_KEY],
-		HeadlessWorld.argument("bake-detail", "high") if HeadlessWorld.flag("bake") else "off")
+		HeadlessWorld.argument("land-detail", GraphicsSettings.LAND_DETAIL_DEFAULT))
 	# --land-mesh=4|adaptive|2|1: ring 0's cut (Graphics > Land mesh), the game's default where not given.
 	ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.LAND_MESH_KEY], HeadlessWorld.argument("land-mesh", GraphicsSettings.LAND_MESH_DEFAULT))
 
-func blind_bake() -> void:
-	if app != null and app.world_terrain != null and app.world_terrain.land_bake != null:
-		app.world_terrain.land_bake.measuring = false
-
-func bake_land() -> void:
+## Waited for until the near land's place pictures are all uploaded.
+func land_ready() -> void:
 	var started: int = Time.get_ticks_msec()
 	var frames: int = 0
-	var seen: bool = false
-	var words: String = "-"
-	var counts: Array[int] = [0, 0]
-	var stamped: bool = false
-	while frames < 12000:
-		var bake: Node = app.world_terrain.land_bake
-		if bake != null:
-			seen = true
-			words = bake.cost_words()
-			if not stamped:
-				stamped = stamp_line(bake)
-			counts = [int(bake.stats["chunks"]), int(bake.stats["passes"])]
-			if bake.drawing and bake.idle():
-				break
-		elif seen or (app.world_terrain.land_detail != "off" and frames > 30):
-			break
+	var place: LandPlace = app.world_terrain.place
+	while frames < 12000 and place != null and not place.settled():
 		await process_frame
 		frames += 1
-	var left: Node = app.world_terrain.land_bake
-	print("FC bake ms=%d frames=%d tiles=%d passes=%d drawing=%s stopped=%s gpu_ms_last_mean_worst_at_texels %s" % [
-		Time.get_ticks_msec() - started, frames, counts[0], counts[1], left != null and left.drawing, seen and left == null,
-		words])
-
-func stamp_line(bake: Node) -> bool:
-	var rd: RenderingDevice = RenderingServer.get_rendering_device()
-	var ids: Array[String] = []
-	for id: int in bake.pass_viewport_ids():
-		ids.append(str(id))
-	var names: PackedStringArray = []
-	for index: int in range(rd.get_captured_timestamps_count()):
-		var name: String = rd.get_captured_timestamp_name(index)
-		if name.begins_with("vp_") and ids.has(name.get_slice("_", 2)):
-			names.append(name)
-	if names.is_empty():
-		return false
-	print("FC stamps captured_frame=%d frames_drawn=%d pending_drawn_at=%s names=%s" % [
-		rd.get_captured_timestamps_frame(), Engine.get_frames_drawn(), bake.outstanding_frames(), ",".join(names)])
-	return true
+	print("FC land ms=%d frames=%d pictures=%s settled=%s" % [Time.get_ticks_msec() - started, frames, place != null,
+		place == null or place.settled()])
 
 ## Graphics > Land mesh at `cut` (WorldTerrain.ring0_cut_frame() applies it next frame), then the tiles and the bake made again.
 func land_mesh(cut: String) -> void:
@@ -543,8 +475,7 @@ func land_mesh(cut: String) -> void:
 	for frame: int in range(3):
 		await process_frame
 	await tiles_ready()
-	if HeadlessWorld.flag("bake"):
-		await bake_land()
+	await land_ready()
 	print("FC land_mesh %s" % cut)
 
 ## Graphics > Fine ground, as the dialog sets it (WorldTerrain hands it to the rings each frame).
@@ -682,8 +613,7 @@ func measure_room() -> void:
 			for cut: String in ["4", "2"]:
 				if cut != was:
 					rows.append(["mesh_%s" % cut, land_mesh.bind(cut), land_mesh.bind(was)])
-	if HeadlessWorld.flag("bake"):
-		await bake_land()
+	await land_ready()
 	rows.append(["dial_levels_off", dial_levels.bind(false), dial_levels.bind(true)])
 	rows.append(["rings_outer_hidden", land_rings.bind(false, false), land_rings.bind(false, true)])
 	rows.append(["hud_hidden", func() -> void: set_canvas(false), func() -> void: set_canvas(true)])
@@ -706,9 +636,6 @@ func measure_room() -> void:
 		await wait(12.0)
 		use_alt(false)
 		await wait(6.0)
-	for surf: Array in [["surf_mountain_off", ["mountain_surface_on"]], ["surf_ground_off", ["ground_surface_on"]],
-			["surf_both_off", ["mountain_surface_on", "ground_surface_on"]]]:
-		rows.append([surf[0], land_surfaces.bind(surf[1], false), land_surfaces.bind(surf[1], true)])
 	for repeat: int in range(int(HeadlessWorld.argument("fine-repeat", "1"))):
 		rows.append(["fine_off", fine_ground.bind(false), fine_ground.bind(true)])
 	await tiles_ready()

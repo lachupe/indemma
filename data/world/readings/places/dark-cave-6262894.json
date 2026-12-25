@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "dark-cave-6262894",
  "space": "space:dark-cave-3",
- "bundle_hash": "99f5087f1e56",
  "reader": "claude-opus-5-5, Message Batches API, one request a place given the prepare file, one pass pr-1",
  "read_on": "2026-11-22",
  "summary": "A short dark passage under the hills: from the windy Blustering Hills a door leads down into a bedrock cave widened with tools and fouled with bat-guano, where fungus and a horse are found. West it runs into a root-bound earthen cave with a soft, moist ceiling, from which a hidden door of loose rocks leads up into an enclosed garden.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "formed deep within the bedrock"
+   "quote": "formed deep within the bedrock",
+   "text_hash": "17d3b0900224"
   },
   {
    "key": "mume:10467637",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The encompassing soil is held together"
+   "quote": "The encompassing soil is held together",
+   "text_hash": "a6596ef0e034"
   }
  ],
  "ways": [],

@@ -95,6 +95,37 @@ func last_request() -> Dictionary:
 	var found: Array[Dictionary] = requests()
 	return found[-1] if not found.is_empty() else {}
 
+func check_guild_room_change() -> void:
+	var guild: Variant = feature.guild
+	feed("MMapper.Map.Position", {"serverId": 1001})
+	feature.open_guild("Erestor")
+	feed("MMapper.Guild.Teacher", TEACHER)
+	finish()
+	check(guild.title.text == "Erestor teaches spells" and guild.row_controls.size() == 3,
+		"room 1 shows Erestor's table: %s (%d)" % [guild.title.text, guild.row_controls.size()])
+	feed("MMapper.Map.Position", {"serverId": 1002})
+	check(not guild.visible and trade.teachers.is_empty() and trade.last_teacher.is_empty(),
+		"leaving the room clears stale teachers")
+	feature.open_guild("Glorfindel")
+	check(guild.title.text == "Glorfindel" and guild.row_controls.is_empty() and guild.empty_note != null
+		and guild.empty_note.text == "Asking the teacher…",
+		"new teacher in room 2 asks without showing old rows: %s / %s" % [guild.title.text, guild.empty_note.text if guild.empty_note != null else ""])
+	finish("done")
+	check(guild.title.text == "Glorfindel" and guild.row_controls.is_empty() and guild.empty_note != null
+		and guild.empty_note.text == "No teacher answered here",
+		"new teacher giving no table shows empty state: %s / %s" % [guild.title.text, guild.empty_note.text if guild.empty_note != null else ""])
+	feature.close(guild)
+	feed("MMapper.Guild.Teacher", TEACHER)
+	feature.open_guild("Glorfindel")
+	check(guild.teacher.is_empty() and guild.title.text == "Glorfindel" and guild.row_controls.is_empty()
+		and guild.empty_note != null and guild.empty_note.text == "Asking the teacher…",
+		"unmatched keeper does not fall back to another teacher: %s / %s" % [guild.teacher, guild.title.text])
+	finish("done")
+	check(guild.title.text == "Glorfindel" and guild.row_controls.is_empty() and guild.empty_note != null
+		and guild.empty_note.text == "No teacher answered here",
+		"unmatched keeper giving no table keeps empty state: %s / %s" % [guild.title.text, guild.empty_note.text if guild.empty_note != null else ""])
+	feature.close(guild)
+
 func check_ended_requests() -> void:
 	var guild: Variant = feature.guild
 	for ending: Array in [["done", {}, "No teacher answered here"], ["failed", {"reason": "no reply"}, "No teacher's table came · no reply"]]:
@@ -705,6 +736,7 @@ func bare_explorer() -> void:
 	await compact_guild(guild)
 	app.room_chars.occupant_removed.emit(7, {"name": "Erestor"})
 	check(not guild.visible, "the guild closes when its master leaves")
+	check_guild_room_change()
 	check_ended_requests()
 
 	# -- The inn --

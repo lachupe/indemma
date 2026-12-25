@@ -17,6 +17,7 @@ BAKE_GD = {
     "bake/steps/bake_step.gd",
     "bake/steps/far_rasters.gd",
     "bake/steps/far_tiles.gd",
+    "bake/steps/land_painter_bind.gd",
 }
 
 

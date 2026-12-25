@@ -49,6 +49,7 @@ var tile: float = 128.0
 var materials: Array = []
 var doors: Dictionary = {}
 var frame_of: Dictionary[String, String] = {}
+var surface_of: Dictionary[String, String] = {}
 var rock_of: Dictionary[String, String] = {}
 var formation_kinds: Array = []
 var layers: Array = [""]
@@ -106,6 +107,7 @@ static func read(named: String) -> TileStore:
 			store.owned[str(room)] = true
 			store.rock_of[str(room)] = str(store.frames[frame].get("rock", ""))
 			store.frame_of[str(room)] = frame
+		store.surface_of.merge(store.frames[frame].get("surfaces", {}) as Dictionary)
 		store.doors.merge(store.frames[frame].get("doors", {}) as Dictionary)
 	return store
 

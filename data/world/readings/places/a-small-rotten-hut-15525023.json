@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-small-rotten-hut-15525023",
  "space": "space:a-small-rotten-hut",
- "bundle_hash": "a2508e8c5962",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A small decayed wooden hut on the grasslands, entered by its front door from the east, with a wood stove and a door in the floor down to a deserted beer cellar. Behind a rotten wall on the cellar's north side a hidden panel opens into a dusty concealed cellar with a card table, a chest and scattered silver coins.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This wooden hut must once have been"
+   "quote": "This wooden hut must once have been",
+   "text_hash": "9fb3c0e022aa"
   },
   {
    "key": "mume:4407921",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "Cobwebs fill this long deserted cellar."
+   "quote": "Cobwebs fill this long deserted cellar.",
+   "text_hash": "30ea70dd6bc1"
   },
   {
    "key": "mume:1954761",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:Beer Cellar"
+   "quote": "near:Beer Cellar",
+   "text_hash": "f55fa9a875b5"
   }
  ],
  "ways": [

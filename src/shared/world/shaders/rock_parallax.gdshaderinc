@@ -1,7 +1,7 @@
 // Parallax occlusion with offset limiting for rock (the user, 2026-11-24): the cave shell's rock, the mountains' faces and stone walls. The ray from the eye is
 // marched through the picture's height, near the camera only, and every read of the picture is taken where it lands. Offset limiting: the shift is the view's
 // slant along the surface, not divided by how steeply the surface is seen, so at a grazing look it stays short and the picture does not swim or smear.
-// No silhouettes: the outline is the real geometry's. The same march as the roads' (road_stones_march()).
+// No silhouettes: the outline is the real geometry's.
 #ifndef ROCK_PARALLAX_INCLUDED
 #define ROCK_PARALLAX_INCLUDED
 

@@ -9,7 +9,7 @@ extends "res://tests/test_support.gd"
 #     candidate marked; letting the modifier go commits it, and the option left becomes the toggle's partner;
 #   - Escape while the strip shows cancels; a cut-off (the keyboard taken) chooses nothing;
 #   - a choice is applied by the list's owner's command, never by the cycle; a list no setting owns is refused;
-#   - the shipped lists (view, mood, cast, alert) are laid and the HUD's settings own them; Ctrl+L is `#cycle view`, Ctrl+M `#cycle mood`;
+#   - the shipped lists (view, mood, cast, alert) are laid and the HUD's settings own them; Ctrl+L is `#cycle view`, Ctrl+H `#cycle mood`, Ctrl+J `#cycle cast`;
 #   - the keys window warns on a key a combo turns to on-release, on its row and at the top of the Combos.
 #
 #   ./run.sh --headless --script tests/key_cycles_smoke.gd
@@ -115,13 +115,13 @@ func strip_and_owners() -> void:
 	check(cycles.lists["view"] == PackedStringArray(["log", "transcript"]), "the shipped view list holds the two views: %s" % [cycles.lists["view"]])
 	for list_name: String in ["mood", "cast", "alert"]:
 		check(cycles.owned(list_name), "the HUD's setting owns %s" % list_name)
-	for list_name: String in ["cast", "alert"]:
-		check(hud.bindings.hints("#cycle " + list_name).is_empty(), "%s ships with no key" % list_name)
-	check(hud.bindings.hints("#cycle mood") == PackedStringArray(["Ctrl+M"]), "Ctrl+M is #cycle mood: %s" % [hud.bindings.hints("#cycle mood")])
+	check(hud.bindings.hints("#cycle alert").is_empty(), "alert ships with no key")
+	check(hud.bindings.hints("#cycle mood") == PackedStringArray(["Ctrl+H"]), "Ctrl+H is #cycle mood: %s" % [hud.bindings.hints("#cycle mood")])
+	check(hud.bindings.hints("#cycle cast") == PackedStringArray(["Ctrl+J"]), "Ctrl+J is #cycle cast: %s" % [hud.bindings.hints("#cycle cast")])
 	check(hud.bindings.hints("#cycle view") == PackedStringArray(["Ctrl+L"]), "Ctrl+L is #cycle view: %s" % [hud.bindings.hints("#cycle view")])
 	# The mood, unknown yet: steps from the first; the owner applies it through #change (MUME's own command).
-	check(cycles.press("mood", [KEY_CTRL], KEY_M).is_empty(), "the mood cycles")
-	check(cycles.press("mood", [KEY_CTRL], KEY_M).is_empty() and hud.cycle_strip.visible, "a step shows the strip")
+	check(cycles.press("mood", [KEY_CTRL], KEY_H).is_empty(), "the mood cycles")
+	check(cycles.press("mood", [KEY_CTRL], KEY_H).is_empty() and hud.cycle_strip.visible, "a step shows the strip")
 	var strip: CycleStrip = hud.cycle_strip
 	check(strip.candidate() == str(cycles.session["candidate"]) and strip.row.get_child_count() == cycles.lists["mood"].size(),
 		"the strip shows every option, the candidate marked: %s" % strip.candidate())
