@@ -2,6 +2,7 @@
 import argparse
 import os
 import shutil
+import subprocess
 import sys
 import time
 from contextlib import closing
@@ -30,6 +31,15 @@ def wanted_of(text):
     if not keys:
         raise SystemExit("--tiles names no tile, as 13,4;14,4")
     return keys
+
+
+def painted_apart(secret_walks_in, store, copy, work):
+    done = subprocess.run([sys.executable, "-m", "bake.paint.paint_stage", "--in", secret_walks_in, "--out", os.path.join(work, "7p")], check=False)
+    if done.returncode == 0:
+        return True
+    say("land place trial: THE PAINT STEP FAILED (exit %d): the store's own paint is drawn and NO SECRET PAIRS are written" % done.returncode)
+    shutil.copyfile(store, copy)
+    return False
 
 
 def drawn_pieces(args, copy, wanted):
@@ -72,12 +82,15 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--tiles", required=True)
     parser.add_argument("--without-secret-pairs", action="store_true")
+    parser.add_argument("--repaint-in", help="step 7p's in/ folder: the store's copy is painted again before the tiles are drawn, so it holds the secret pairs")
     args = parser.parse_args()
     wanted = wanted_of(args.tiles)
     os.makedirs(args.work, exist_ok=True)
     copy = os.path.join(args.work, "pieces.sqlite")
     shutil.copyfile(args.store, copy)
     os.environ["MUME_BAKE_STORE"] = copy
+    if args.repaint_in and not painted_apart(args.repaint_in, args.store, copy, args.work):
+        args.without_secret_pairs = True
     pieces = drawn_pieces(args, copy, wanted)
     if sorted(pieces) != sorted(wanted):
         raise SystemExit("drawn %s, wanted %s" % (sorted(pieces), sorted(wanted)))

@@ -2,6 +2,7 @@
 set -uo pipefail
 : "${OUT:?the folder for the results}" "${VIEWS:?the capture console lines}"
 mode="${1:?new or old}"
+set="${2:-first}"
 source ./map.conf
 mkdir -p "$OUT"
 
@@ -24,7 +25,17 @@ if [[ "$mode" == new ]]; then
   : "${KEPT:?the kept bake run}" "${STORE:?the pieces store of the bake}" "${DDS:?the folder of land_look.dds and land_slope.dds}"
   trap 'rm -f assets/floors/land_look.dds* assets/floors/land_slope.dds* data/world/land_place.bin' EXIT
   git rev-parse HEAD
-  python3 tools/land_place_trial.py --in "$KEPT/8f/in" --store "$STORE" --work "$OUT/work" --out "$OUT/place" --tiles "$(python3 tools/land_first_tiles.py tiles)" --without-secret-pairs
+  secrets=(--without-secret-pairs)
+  if [[ "$set" == second ]]; then
+    mkdir -p "$OUT/7p-in"
+    for file in surface_mask.bin heights.json height_fine.bin; do
+      from="$(ls "$KEPT"/7p/in/$file "$KEPT"/8f/in/$file "$KEPT"/*/in/$file "$KEPT"/*/out/$file 2>/dev/null | head -1)"
+      echo "land_first_tiles: $file from ${from:-NOWHERE}"
+      [[ -n "$from" ]] && ln -sf "$from" "$OUT/7p-in/$file"
+    done
+    secrets=(--repaint-in "$OUT/7p-in")
+  fi
+  python3 tools/land_place_trial.py --in "$KEPT/8f/in" --store "$STORE" --work "$OUT/work" --out "$OUT/place" --tiles "$(python3 tools/land_first_tiles.py tiles "$set")" "${secrets[@]}"
   code=$?
   rm -f "$OUT/work/pieces.sqlite"
   (( code == 0 )) || exit 3

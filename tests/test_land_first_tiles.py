@@ -63,6 +63,24 @@ class Places(unittest.TestCase):
             self.assertTrue({"close", "middle", "high"} <= labels, name)
             self.assertIn("#view %s-map:" % name, text)
 
+    def test_the_second_set_holds_at_most_twelve_tiles_and_fourteen_views_on_land_of_its_tiles(self):
+        rooms = rooms_at()
+        tiles = [tile for cluster in ft.SECOND.values() for tile in cluster["tiles"]]
+        self.assertEqual(len(tiles), len(set(tiles)))
+        self.assertLessEqual(len(tiles), 12)
+        self.assertLessEqual(sum(len(cluster["views"]) for cluster in ft.SECOND.values()), 14)
+        for name, cluster in ft.SECOND.items():
+            for label, room, *_rest in cluster["views"]:
+                x, y, z = rooms[room]
+                self.assertEqual(z, 0, "%s %s" % (name, label))
+                self.assertIn(tile_of(x, y), cluster["tiles"], "%s %s" % (name, label))
+
+    def test_a_secret_way_is_seen_unfound_before_it_is_found_after_every_other_view(self):
+        lines = ft.view_lines("second")
+        asked = [line for line in lines if line.startswith("#discovery ")]
+        self.assertEqual(asked, ["#discovery unfound", "#discovery found"])
+        self.assertEqual(sum(line.startswith("#view ") for line in lines[lines.index(asked[0]):]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
