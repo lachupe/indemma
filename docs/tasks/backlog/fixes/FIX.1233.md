@@ -14,6 +14,7 @@ requests: ["11a326afc443f2b094d41791ff5dc51a", "15d0d61b64fb4cd75615dc24029e1cbb
 dropped_requests: ["FIX.1008"]
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "agy-ca702afd", "refix-1233"]
 landed: "a64dadc7a9e5 2026-12-25"
+track: "Bugfixing"
 ---
 
 # FIX.1233 — A way down whose climb is drawn in the room below shows no opening in its own floor (118101 Top of an Enormous Yew, MAPEDIT.1407)
