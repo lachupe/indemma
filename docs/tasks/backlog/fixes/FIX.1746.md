@@ -5,13 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Testing track"
 verification: {"test": "PlayServer enforces CLIENT_LIMIT_S after client_ready (not counting slot wait or world load) and check --pictures saves step pictures when running plans like windows."}
 worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "python3 -m unittest tests.test_play_server"
 deep_check: "No extra deep check beyond test_play_server and plan execution"
 track: "Testing track"
+implementers: ["Testing track"]
+stage: "in-progress"
+branch: "fix/1746-play-server-life-pictures"
+worktree: "mume3d-fix-1746"
+assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-fix-1746", "branch": "fix/1746-play-server-life-pictures", "started": "2026-12-25T18:01:00Z"}
 ---
 
 # FIX.1746 — Play server: client life timer starts after ready and check windows --pictures saves screenshots
