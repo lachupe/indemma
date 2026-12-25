@@ -20,9 +20,32 @@ func position_of(room: String) -> Array:
 func entering(room: String) -> Array:
 	return [room_of(room), people(room), position_of(room)]
 
-func heap_among() -> void:
+func spot_of(room: String) -> Vector3:
+	return (app.occupants.views[int(room) * 100] as EntityView).global_position
+
+func heap_at(spot: Vector3) -> void:
 	var pile: Node3D = app.objects_view.pile
-	pile.position = Vector3(app.occupants.anchor.x, pile.position.y, app.occupants.anchor.z)
+	pile.global_position = Vector3(spot.x, pile.global_position.y, spot.z)
+
+func stood_off(room: String, spot: Vector3) -> bool:
+	return RoomOccupants.flat_distance(spot_of(room), spot) > 0.05
+
+func listed_at_once(room: String, case: String) -> void:
+	var spot: Vector3 = spot_of(room)
+	heap_at(spot)
+	var player_at: Vector3 = app.actor.position
+	var player_walked: bool = app.actor.moving()
+	link.feed([listing(room, true)])
+	check(walking() == 0, "%s: nobody walks, %d do" % [case, walking()])
+	check(stood_off(room, spot), "%s: the one the heap lies under stands off it at once" % case)
+	check(app.actor.position == player_at and app.actor.moving() == player_walked, "%s: the player's own figure is left alone" % case)
+
+func walked_aside(room: String, frame: Array, case: String) -> void:
+	heap_at(spot_of(room))
+	var player_at: Vector3 = app.actor.position
+	link.feed([frame])
+	check(walking() > 0, "%s: people step aside by walking" % case)
+	check(app.actor.position == player_at, "%s: the player's own figure is left alone" % case)
 
 func people(room: String) -> Array:
 	var set_list: Array = []
@@ -90,54 +113,43 @@ func run() -> void:
 	link.feed(entering("1") + [listing("1", false)])
 	await settle(2)
 
-	link.feed(entering("2"))
+	link.feed(entering("2") + [listing("2", false)])
+	await settle(2)
 	check(app.occupants.views.size() == PEOPLE, "the people are drawn: %d" % app.occupants.views.size())
-	heap_among()
-	var bare: Dictionary = places()
-	var player_at: Vector3 = app.actor.position
-	var player_walked: bool = app.actor.moving()
-	check(player_walked, "the player walks into the next room")
-	link.feed([listing("2", true)])
-	check(walking() == 0, "nobody walks when the first listing of the room arrives: %d do" % walking())
-	check(shifted(bare) > 0, "and they are put off the heap's place at once")
-	check(app.actor.position == player_at and app.actor.moving() == player_walked, "the player's own walk goes on")
+	walked_aside("2", drop(), "the control, a thing dropped in a room listed empty")
+
+	link.feed(entering("1") + [listing("1", false)])
+	var first_spot: Vector3 = spot_of("1")
+	link.feed(entering("2"))
+	check(app.actor.moving(), "the player walks into the next room")
+	listed_at_once("2", "the first listing of the room, after the people")
 
 	var stood: Dictionary = places()
 	link.feed([listing("2", true)])
 	check(walking() == 0 and shifted(stood) == 0, "a look that repeats the listing moves nobody")
 
 	link.feed([room_of("1"), position_of("1")])
-	heap_among()
+	heap_at(first_spot)
 	link.feed([listing("1", true), people("1")])
-	check(walking() == 0, "contents ahead of the people's list: nobody walks, %d do" % walking())
+	check(walking() == 0, "a listing ahead of the people's list: nobody walks, %d do" % walking())
+	check(stood_off("1", first_spot), "and they arrive off the heap")
 
 	link.feed(entering("2"))
-	heap_among()
-	link.feed([listing("2", true)])
-	check(walking() == 0, "the same room entered again: nobody walks, %d do" % walking())
+	listed_at_once("2", "the same room entered again")
 
 	link.feed(entering("3") + [listing("3", false)])
 	check(walking() == 0, "an empty room: nobody walks")
-	heap_among()
-	link.feed([drop()])
-	check(walking() > 0, "a thing dropped later makes people step aside")
+	walked_aside("3", drop(), "a thing dropped later")
 
 	link.feed(entering("2") + [listing("2", false)])
-	heap_among()
-	link.feed([listing("2", true)])
-	check(walking() > 0, "a thing a later look shows makes them step aside")
+	walked_aside("2", listing("2", true), "a thing a later look shows")
 
 	link.feed(entering("1"))
-	heap_among()
-	link.feed([drop()])
-	check(walking() > 0, "with no listing for the room, a drop still makes them step aside")
+	walked_aside("1", drop(), "a drop in a room that sent no listing")
 
 	link.feed(entering("2") + [listing("2", true)] + entering("3") + [listing("3", false)]
 		+ entering("2") + [listing("2", true)] + entering("1"))
-	heap_among()
-	var flown: Dictionary = places()
-	link.feed([listing("1", true)])
-	check(walking() == 0 and shifted(flown) > 0, "after a run through rooms the last one's people are placed at once: %d walk" % walking())
+	listed_at_once("1", "after a run through rooms")
 
 	app.queue_free()
 	await settle(2)
