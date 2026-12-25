@@ -684,7 +684,7 @@ class RoomFrame(unittest.TestCase):
 
 
 class ClimbStandsUnderTheRoomAbove(unittest.TestCase):
-    """FIX.1707: the room above covers only the east half of the room under it, and the words send the climb west."""
+    """FIX.1707: the room above covers only the east half of the room under it, which has a way down of its own."""
 
     def climb(self, width, centre):
         dims = {"low": (1.0, 1.0), "high": (width, 1.0)}
@@ -695,13 +695,13 @@ class ClimbStandsUnderTheRoomAbove(unittest.TestCase):
                                rect_of=lambda rid: (middles[rid][0] - dims[rid][0] / 2.0, -dims[rid][1] / 2.0, *dims[rid]))
         ctx = SimpleNamespace(laid=laid, far=lambda rid, direction: "high", frame=lambda rid: way_lean.rs.UNIT, depths=lambda rid: [0.5] * 4,
                               modelled=lambda rid, direction: False, hand_stairwell=lambda rid, direction: False,
-                              w=SimpleNamespace(catalogue=SimpleNamespace(rooms={})), in_passage=lambda rid, direction, placed: "",
-                              told=lambda rid, direction: SimpleNamespace(way={"side": "west"}))
-        result = {"up": {"way": "climb", "at": [5.9, 4.0], "size": [2.2, 1.3], "facing": 270.0, "placed_by": "shell", "shell_rule": True}}
+                              w=SimpleNamespace(catalogue=SimpleNamespace(rooms={})), in_passage=lambda rid, direction, placed: "")
+        result = {"up": {"way": "climb", "at": [5.9, 4.0], "size": [2.2, 1.3], "facing": 270.0, "placed_by": "shell", "shell_rule": True},
+                  "down": {"way": "slope", "at": [2.4, 3.9], "size": [2.4, 3.4], "facing": 270.0, "placed_by": "shell", "shell_rule": True}}
         with mock.patch.object(way_lean, "face_sides", return_value=[True, False, False, False]), \
                 mock.patch.object(way_lean.presentation, "stands_aloft", return_value=False):
             way_lean.lean(ctx, "low", result, {}, [False] * 4)
-        return result["up"], way_columns.column_under(laid, "high", "low", dict(result["up"]))
+        return result["up"], way_columns.column_under(laid, "high", "low", way_lean.rs.linked(result["up"], "climb"))
 
     def test_under_a_narrower_room_the_climb_and_its_hole_are_one_spot_inside_both(self):
         up, hole = self.climb(0.5, 0.25)
@@ -709,7 +709,8 @@ class ClimbStandsUnderTheRoomAbove(unittest.TestCase):
         self.assertGreaterEqual(up["at"][0] - half, 0.0)
         self.assertLessEqual(abs(hole["at"][0]) + half, 8.0)
         self.assertAlmostEqual(4.0 + 0.5 * hole["at"][0], up["at"][0], places=2)
-        self.assertEqual((up["facing"], up["support"]), (90.0, {"kind": "none"}))
+        self.assertEqual((up["at"], up["facing"], up["support"]), ([5.9, 4.0], 270.0, {"kind": "none"}))
+        self.assertEqual((hole["at"], hole["facing"]), ([3.8, 4.0], 90.0))
 
     def test_under_a_room_as_wide_the_climb_still_leans_on_its_face(self):
         up, _hole = self.climb(1.0, 0.0)
