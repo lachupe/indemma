@@ -63,12 +63,30 @@ var count: int = 0
 var data: PackedByteArray = PackedByteArray()
 var reason: String = ""
 var load_ms: int = 0
+var refused_file: Array = []
+
+static func _stamp_of(path: String) -> Array:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return [path]
+	return [path, FileAccess.get_modified_time(path), file.get_length()]
 
 static func of(ways: BakedEdges, on_layout: MapLayout = null) -> SidePieces:
-	if ways == null or ways.bake_pieces != null:
-		return ways.bake_pieces as SidePieces if ways != null else null
+	if ways == null:
+		return null
+	var kept := ways.bake_pieces as SidePieces
+	if kept != null and kept.refused_file.is_empty():
+		return kept
+	var path: String = MapBake.in_map(ways.catalogue_of(), FILE)
+	var stamp: Array = _stamp_of(path)
+	if kept != null and kept.refused_file == stamp:
+		return null
 	var made := SidePieces.new()
-	if not made.read(MapBake.in_map(ways.catalogue_of(), FILE)):
+	if not made.read(path):
+		made.refused_file = stamp
+		ways.bake_pieces = made
+		if stamp.size() > 1:
+			push_error("SidePieces: " + made.reason)
 		return null
 	var catalogue: MapCatalogue = ways.catalogue_of()
 	var laid: MapLayout = on_layout if on_layout != null else (catalogue.layout if catalogue != null else null)
@@ -502,7 +520,6 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	var header: Dictionary = head
 	if not header.get("inside_only") is Dictionary:
 		reason = "the header has no `inside_only` table (MAPEDIT.971 added it): rebake it"
-		push_error("SidePieces: " + reason)
 		return false
 	meshes = PackedStringArray(header.get("meshes", []))
 	roles = PackedStringArray(header.get("roles", []))
@@ -515,7 +532,6 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 		return false
 	if not header.get("side_index") is Dictionary:
 		reason = "missing side index, rebake side pieces"
-		push_error("SidePieces: " + reason)
 		return false
 	frames = PackedStringArray(header.get("frames", [""]))
 	if not _read_index(header["side_index"], header.get("tiles", [])):
