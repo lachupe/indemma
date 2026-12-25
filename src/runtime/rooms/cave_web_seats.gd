@@ -151,12 +151,11 @@ func _gather(layout: MapLayout, id: String) -> void:
 	var frame: String = _store.frame_of[id]
 	var storeys: Dictionary = TypedRead.dict(TypedRead.dict_of(_store.frames[frame]), "storeys")
 	var tiles: Dictionary = TypedRead.dict(storeys, str(cell.z))
-	for key: String in tiles:
-		var tx: int = key.get_slice(",", 0).to_int()
-		var tz: int = key.get_slice(",", 1).to_int()
-		if (tx + 1) * _store.tile < _low.x or tx * _store.tile > _high.x or (tz + 1) * _store.tile < _low.y or tz * _store.tile > _high.y:
-			continue
-		_tiles.append(["%s/%d/%s" % [frame, cell.z, key], TypedRead.arr(tiles, key)])
+	for tx: int in range(ceili(_low.x / _store.tile) - 1, floori(_high.x / _store.tile) + 1):
+		for tz: int in range(ceili(_low.y / _store.tile) - 1, floori(_high.y / _store.tile) + 1):
+			var key: String = "%d,%d" % [tx, tz]
+			if tiles.has(key):
+				_tiles.append(["%s/%d/%s" % [frame, cell.z, key], TypedRead.arr(tiles, key)])
 
 func _run(_index: int) -> void:
 	var begun: int = Time.get_ticks_usec()
