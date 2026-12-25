@@ -1,6 +1,6 @@
 class_name PlanJob
 extends RefCounted
-## One piece of a room's build that may be left to a worker thread (ARCH.15, FEAT.132): a band's body (BandSite), a land border's
+## One piece of a room's build that may be left to a worker thread (ARCH.15, FEAT.132): a land border's
 ## pieces (BorderSite), the shaped floor's arrays (FloorJob), the soil skirt's edge (SkirtJob). What builds the room hands its job to
 ## RoomPlans.plan(), which alone decides now or later and alone holds the lane (godot#124010, RoomPlans' header):
 ##
