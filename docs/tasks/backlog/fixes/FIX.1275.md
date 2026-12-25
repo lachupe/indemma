@@ -5,18 +5,18 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "Bake"
 verification: {"visual": "Floor of Barazinbar (72) renders cleanly without dark circular layered mesh artifact"}
 topic_plan: "self"
 fast_check: "Focused room/prop/shadow geometry rule test"
 deep_check: "quick_gate.sh + bake + visual check"
 landed: "0995c4b496f7 2026-12-19"
 requests: ["5290c84fccdbee1ba825f06c63362e02"]
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "agy-ca702afd"]
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bake", "Tickets Verification", "agy-ca702afd", "d869c508-761f-535d-9205-e0d6efccbc04"]
 stage: "in-progress"
-branch: "fix/1275-refix-1224"
-worktree: "mume3d-refix-e"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-e", "branch": "fix/1275-refix-1224", "started": "2026-12-24T17:56:59Z"}
+branch: "land/nobake-b-1225"
+worktree: "mume3d-nobake-b"
+assignment: {"session": "d869c508-761f-535d-9205-e0d6efccbc04", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-nobake-b", "branch": "land/nobake-b-1225", "started": "2026-12-25T00:34:24Z"}
 ---
 
 # FIX.1275 — Dark circular translucent mesh artifact on the ground in Barazinbar (72)
