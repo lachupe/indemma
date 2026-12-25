@@ -1,4 +1,4 @@
-#include "res://src/shared/world/shaders/land_vertex.gdshaderinc"
+#include "res://bake/land_painter/land_vertex.gdshaderinc"
 #include "res://src/shared/world/shaders/water.gdshaderinc"
 
 uniform sampler2D world_classes : filter_linear_mipmap, repeat_disable;

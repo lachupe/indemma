@@ -177,15 +177,6 @@ vec4 gs_ground(GsHex fine_hex, GsHex broad_hex, int layer, float fine, float bro
 }
 
 uniform bool ground_fine_on = true;
-const vec2 GS_NEAR_REACH = vec2(60.0, 85.0);
-
-float gs_detail_share(float eye_away) {
-	if (!ground_surface_on || !ground_fine_on) {
-		return 0.0;
-	}
-	return 1.0 - smoothstep(GS_NEAR_REACH.x, GS_NEAR_REACH.y, eye_away);
-}
-
 const vec2 GS_NEAR_PIXEL = vec2(0.015, 0.075);
 const vec2 GS_NEAR_CLOSE = vec2(24.0, 34.0);
 float gs_near_share(float pixel, float eye_away) {
@@ -195,67 +186,10 @@ float gs_near_share(float pixel, float eye_away) {
 	return (1.0 - smoothstep(GS_NEAR_PIXEL.x, GS_NEAR_PIXEL.y, pixel)) * (1.0 - smoothstep(GS_NEAR_CLOSE.x, GS_NEAR_CLOSE.y, eye_away));
 }
 
-vec3 gs_lost(GsHex at_pixel, GsHex at_texel, int layer, out vec2 slope) {
-	vec2 s_fine;
-	vec2 s_coarse;
-	vec4 f = gs_layer(at_pixel, layer, true, s_fine);
-	vec4 c = gs_layer(at_texel, layer, true, s_coarse);
-	slope = s_fine - s_coarse;
-	return clamp(f.rgb / max(c.rgb, vec3(0.05)), vec3(0.25), vec3(3.0));
-}
-
-vec3 gs_near_detail(vec2 xz, vec2 dx, vec2 dy, float texel, float share, ivec2 layers, vec2 weights, bvec2 way, float way_scale,
-		bool way_square, float way_lost, out vec3 slope) {
-	slope = vec3(0.0);
-	if (share <= 0.0 || layers.x < 0) {
-		return vec3(1.0);
-	}
-	vec2 cdx = dx * max(1.0, texel / max(length(dx), 1e-6));
-	vec2 cdy = dy * max(1.0, texel / max(length(dy), 1e-6));
-	vec3 factor = vec3(1.0);
-	vec2 s_sum = vec2(0.0);
-	float total = 0.0;
-	for (int i = 0; i < 2; i++) {
-		int layer = i == 0 ? layers.x : layers.y;
-		float w = i == 0 ? weights.x : weights.y;
-		if (layer < 0 || w <= 0.01) {
-			continue;
-		}
-		bool on_way = i == 0 ? way.x : way.y;
-		GsHex hex_pixel = on_way ? gs_road_hex(xz, dx, dy, way_scale, way_square) : gs_hex(xz / GS_TILE, dx / GS_TILE, dy / GS_TILE);
-		GsHex hex_texel = on_way ? gs_road_hex(xz, cdx, cdy, way_scale, way_square) : gs_hex(xz / GS_TILE, cdx / GS_TILE, cdy / GS_TILE);
-		vec2 s;
-		vec3 lost = gs_lost(hex_pixel, hex_texel, layer, s);
-		if (on_way) {
-			lost = pow(lost, vec3(way_lost));
-			s *= way_lost;
-		}
-		factor *= pow(lost, vec3(w));
-		s_sum += s * w;
-		total += w;
-	}
-	if (total <= 0.0) {
-		return vec3(1.0);
-	}
-	factor = pow(factor, vec3(1.0 / total));
-	slope = gs_bump3(s_sum / total) * share;
-	return mix(vec3(1.0), factor, share);
-}
-
 #else
-
-float gs_detail_share(float eye_away) {
-	return 0.0;
-}
 
 float gs_near_share(float pixel, float eye_away) {
 	return 0.0;
-}
-
-vec3 gs_near_detail(vec2 xz, vec2 dx, vec2 dy, float texel, float share, ivec2 layers, vec2 weights, bvec2 way, float way_scale,
-		bool way_square, float way_lost, out vec3 slope) {
-	slope = vec3(0.0);
-	return vec3(1.0);
 }
 
 #endif

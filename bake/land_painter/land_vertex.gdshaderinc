@@ -1,7 +1,7 @@
 #ifdef LAND_LIT
 render_mode cull_back, diffuse_burley;
 #elif defined(LAND_BAKE)
-#include "res://src/shared/world/shaders/land_bake_blend.gdshaderinc"
+render_mode unshaded, cull_back, shadows_disabled, blend_premul_alpha;
 #else
 render_mode unshaded, cull_back, shadows_disabled;
 #endif
@@ -13,7 +13,7 @@ render_mode unshaded, cull_back, shadows_disabled;
 #include "res://src/shared/world/shaders/water_level.gdshaderinc"
 #include "res://src/shared/world/shaders/ground_cover.gdshaderinc"
 #include "res://src/shared/world/shaders/land_codecs.gdshaderinc"
-#include "res://src/shared/world/shaders/land_near_codec.gdshaderinc"
+#include "res://bake/land_painter/land_near_codec.gdshaderinc"
 
 uniform sampler2DArray world_land : filter_linear, repeat_disable;
 const int LAND_COUNTRY_LAYER = 0;
