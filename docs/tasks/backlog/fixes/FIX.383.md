@@ -1,16 +1,15 @@
 ---
 id: "FIX.383"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bake", "d869c508-761f-535d-9205-e0d6efccbc04", "fixer FIX.383"]
-stage: "in-progress"
-branch: "land/nobake-a-1225"
-worktree: "mume3d-nobake-a"
-assignment: {"session": "d869c508-761f-535d-9205-e0d6efccbc04", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-nobake-a", "branch": "land/nobake-a-1225", "started": "2026-12-25T00:30:46Z"}
+landed: "4a317362f8c0 2026-12-25"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.383 — Tests: rewrite the remaining map-pinning tests as rules (room_mobs, redhorn_pass, notables, stairs/height_invariants pins, place_reading list, ways_ends)

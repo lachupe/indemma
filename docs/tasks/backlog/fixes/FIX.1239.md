@@ -1,22 +1,20 @@
 ---
 id: "FIX.1239"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"visual": "Door leaves fit their own openings (sill, width, height) in 8567, 116313, 117114, 11995"}
 topic_plan: "self"
 fast_check: "Focused door-leaf/opening fit smoke test"
 deep_check: "quick_gate --landing + visual check"
-landed: "f85a77eefc86 2026-12-19"
 requests: ["500da91e07b5ff42e699e5d73165e07d", "d5423a592a21c2812b19ed30a8d07b7e", "6402bcaca501594f1a495b2b44a01bf8", "373abcb6758d3a9cb2a4f83206dcaab7"]
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bake", "Tickets Verification", "agy-ca702afd", "d869c508-761f-535d-9205-e0d6efccbc04"]
-stage: "in-progress"
-branch: "land/nobake-b-1225"
-worktree: "mume3d-nobake-b"
-assignment: {"session": "d869c508-761f-535d-9205-e0d6efccbc04", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-nobake-b", "branch": "land/nobake-b-1225", "started": "2026-12-25T00:34:12Z"}
+landed: "74f375af77ae 2026-12-25"
+stage: "shots"
+stage_note: "landed 2026-12-25; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # FIX.1239 — A door's leaf is not fitted to its own opening: a found rock door hangs above or stands small before its cave mouth, a plank gate towers over a low field wall (8567, 116313, 117114, 11995)

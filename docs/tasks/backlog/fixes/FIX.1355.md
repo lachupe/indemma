@@ -1,21 +1,19 @@
 ---
 id: "FIX.1355"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bake"
-landed: "76766a4e4085 2026-12-22"
+owner: "unassigned"
 verification: {"scenario": "made-up pair has no rib and 109292's cause of no change is named"}
 topic_plan: "self"
 fast_check: "the made-up case of the acceptance"
 deep_check: "landing gate"
 implementers: ["509f6c5f-7a9a-40b3-b8cd-0c577d46a8f3", "8b106d6d-3a5f-5385-ba46-db3b17e390f5", "98eadd96-ad25-5797-8023-ee0843e66119", "Bake", "Big Stabilization", "Bug fix tickets", "Tickets Verification", "d869c508-761f-535d-9205-e0d6efccbc04"]
-stage: "in-progress"
-branch: "land/nobake-a-1225"
-worktree: "mume3d-nobake-a"
-assignment: {"session": "d869c508-761f-535d-9205-e0d6efccbc04", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-nobake-a", "branch": "land/nobake-a-1225", "started": "2026-12-25T00:44:04Z"}
+landed: "4a317362f8c0 2026-12-25"
+stage: "live"
+stage_note: "Missing to close: an independent review; camera unclear: the text of FIX.1355 names MAPEDIT.1335; say whose request it is with task_index.py set FIX.1355 --request=ID, or --drop-request=ID --note=WHY where it is only quoted; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 made-up pair has no rib and 109292's cause of no change is named"
 ---
 
 # FIX.1355 — Cave rooms on one storey with a floor step between them get a rock rib instead of an open passage

@@ -1,16 +1,15 @@
 ---
 id: "FIX.1018"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bake", "Tickets Verification", "d869c508-761f-535d-9205-e0d6efccbc04"]
-stage: "in-progress"
-branch: "land/nobake-a-1225"
-worktree: "mume3d-nobake-a"
-assignment: {"session": "d869c508-761f-535d-9205-e0d6efccbc04", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-nobake-a", "branch": "land/nobake-a-1225", "started": "2026-12-25T00:34:54Z"}
+landed: "4a317362f8c0 2026-12-25"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1018 — Click-only process starts go through one posix_spawn helper (no fork of the whole game)

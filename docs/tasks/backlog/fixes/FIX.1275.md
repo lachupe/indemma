@@ -1,22 +1,20 @@
 ---
 id: "FIX.1275"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"visual": "Floor of Barazinbar (72) renders cleanly without dark circular layered mesh artifact"}
 topic_plan: "self"
 fast_check: "Focused room/prop/shadow geometry rule test"
 deep_check: "quick_gate.sh + bake + visual check"
-landed: "0995c4b496f7 2026-12-19"
 requests: ["5290c84fccdbee1ba825f06c63362e02"]
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bake", "Tickets Verification", "agy-ca702afd", "d869c508-761f-535d-9205-e0d6efccbc04"]
-stage: "in-progress"
-branch: "land/nobake-b-1225"
-worktree: "mume3d-nobake-b"
-assignment: {"session": "d869c508-761f-535d-9205-e0d6efccbc04", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-nobake-b", "branch": "land/nobake-b-1225", "started": "2026-12-25T00:34:24Z"}
+landed: "74f375af77ae 2026-12-25"
+stage: "shots"
+stage_note: "landed 2026-12-25; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: an independent review; the picture check (the request stores a camera)"
 ---
 
 # FIX.1275 — Dark circular translucent mesh artifact on the ground in Barazinbar (72)

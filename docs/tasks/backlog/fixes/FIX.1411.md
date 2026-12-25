@@ -1,20 +1,19 @@
 ---
 id: "FIX.1411"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Bake"
+owner: "unassigned"
 verification: {"scenario": "The figure follows the drawn climb 8695-8749 both ways"}
 topic_plan: "self"
 fast_check: "a smoke of the walked line"
 deep_check: "path_walk_smoke"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "98eadd96-ad25-5797-8023-ee0843e66119", "Bake", "Bug fix tickets", "Tickets Verification", "d869c508-761f-535d-9205-e0d6efccbc04"]
-stage: "in-progress"
-branch: "land/nobake-b-1225"
-worktree: "mume3d-nobake-b"
-assignment: {"session": "d869c508-761f-535d-9205-e0d6efccbc04", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-nobake-b", "branch": "land/nobake-b-1225", "started": "2026-12-25T00:43:02Z"}
+landed: "74f375af77ae 2026-12-25"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 The figure follows the drawn climb 8695-8749 both ways"
 ---
 
 # FIX.1411 — A steep-path climb drawn as a ledge or ladder is not walked: the figure goes straight up the path's line (8695 to 8749)
