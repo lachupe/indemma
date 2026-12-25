@@ -6,6 +6,16 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — Grass no longer grows up through the floor of a ruined farmhouse.
+
+## 2026-12-25 — Bushes, reeds and fallen wood no longer poke in through house walls.
+
+## 2026-12-25 — In the ruined farmhouse you now stand on its floor, and the floor no longer ends at your feet.
+
+## 2026-12-25 — The sentry house at Tharbad's north gate no longer sometimes shows a round green hobbit door.
+
+## 2026-12-25 — Hedges and thickets no longer turn nearly black when seen from far off.
+
 ## 2026-12-25 — Every spell lands with one sound of its own
 
 A spell now sounds once, when it lands, with its own sound or its group's; the flight is silent and the casting murmur stays.
@@ -286,13 +296,3 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-25 — The parity fixture now holds the deck ladder and the lean of a climb.
 
 ## 2026-12-25 — The found tool's own way rules now end a bridge's ladder as the bake does.
-
-## 2026-12-25 — The found tool's own way rules now place a waterfront deck and a free climb as the bake does.
-
-## 2026-12-25 — The players' homes of Rivendell have roofs of their own shape, joined where they share a wall.
-
-## 2026-12-24 — The light you carry is brighter and reaches further in caves.
-
-## 2026-12-24 — The stone spiral stairs of the Grey Havens are no longer drawn black.
-
-## 2026-12-24 — Narrow town lanes bend to meet the opening at their end, so Fornost's alley no longer passes beside its doorway.
