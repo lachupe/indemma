@@ -1,12 +1,14 @@
 ---
 id: "BAKE.191"
 kind: "bake"
-status: "open"
+status: "done"
 priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+user_word: {"quote": "Check all Bake and PERF tickets, close landed ones,", "day": "2026-12-25", "source": "the user in the Bake maintenance session chat; landed as fde0dbe6e3 on main; no real trial has run yet", "recorded_by": "29a42101-26b3-5da6-908d-7615aaec9d97"}
+closed: "2026-12-25"
 ---
 
 # BAKE.191 — Before a bake branch is handed over, one command runs every step it wakes on a copy of the store
@@ -65,3 +67,9 @@ tools/bake-191-trial-1225 @ 6da70eb825 (`python3 -m bake.look_ahead trial`), ask
   Catalogue.read() takes rooms alone, and ingest stores every field of every room and exit (mapxml.raw_rooms()), so a changed map wakes them. Read, not run.
 - Known: `--go-on` with another `--map`, or after a begin that broke late, runs more steps than it needs, never fewer.
 - Still to prove: a real trial, its list compared with the stops of its bake. It waits for a free machine whose sandbox works. Unrun until then.
+
+## Closed by the user, 2026-12-25
+
+> Check all Bake and PERF tickets, close landed ones,
+
+Source: the user in the Bake maintenance session chat; landed as fde0dbe6e3 on main; no real trial has run yet. Recorded by 29a42101-26b3-5da6-908d-7615aaec9d97.
