@@ -72,14 +72,7 @@ static func start(view: Node, field: CaveRoomField, catalogue: MapCatalogue, id:
 	var store: TileStore = TileStore.of(catalogue)
 	if field == null or layout == null or not store.frame_of.has(id):
 		return
-	job._field = field
-	job._store = store
-	job._desk = _desk_of(store)
-	_reap(job._desk)
-	job._gather(layout, id)
-	job.group = FanOut.start(job._run, 1, "web seats")
-	if job.group >= 0:
-		job._desk.running.append(job)
+	job.launch(field, store, layout, id)
 	job.main_usec = Time.get_ticks_usec() - begun
 
 static func of(room: Node) -> CaveWebSeats:
@@ -97,14 +90,14 @@ static func finish_all(catalogue: MapCatalogue) -> void:
 		return
 	var desk: Desk = _desk_of(TileStore.of(catalogue))
 	for job: CaveWebSeats in desk.running:
-		job._wait()
+		job.wait_done()
 	desk.running.clear()
 
 static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3]) -> Dictionary:
 	var job: CaveWebSeats = of(room)
 	if job == null:
 		return {}
-	job._wait()
+	job.wait_done()
 	var radius: float = minf(float(spec.get("footprint", 0.5)), TAKEN_MOST)
 	var area: ActiveArea = RoomArea.dressing_of(room)
 	for seat: Dictionary in job.seats:
@@ -127,10 +120,20 @@ static func _desk_of(store: TileStore) -> Desk:
 static func _reap(desk: Desk) -> void:
 	for index: int in range(desk.running.size() - 1, -1, -1):
 		if FanOut.finished(desk.running[index].group):
-			desk.running[index]._wait()
+			desk.running[index].wait_done()
 			desk.running.remove_at(index)
 
-func _wait() -> void:
+func launch(field: CaveRoomField, store: TileStore, layout: MapLayout, id: String) -> void:
+	_field = field
+	_store = store
+	_desk = _desk_of(store)
+	_reap(_desk)
+	_gather(layout, id)
+	group = FanOut.start(_run, 1, "web seats")
+	if group >= 0:
+		_desk.running.append(self)
+
+func wait_done() -> void:
 	FanOut.wait(group)
 	group = -1
 
