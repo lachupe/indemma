@@ -893,3 +893,4 @@ knob_seat_smoke map
 side_pieces_refused_smoke fast
 cover_house_floor_smoke map
 foliage_level_smoke fast
+stones_buried_smoke fast
