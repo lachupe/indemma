@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "instance_floors_smoke is green with no limit raised"}
+topic_plan: "self"
+fast_check: "instance_floors_smoke"
+deep_check: "landing gate; pictures where a room is named"
 ---
 
 # FIX.1741 — Red on main: land lies over the drawn floor in Rivendell 18155 (2 cm) and 101329 (15 cm), instance_floors_smoke
