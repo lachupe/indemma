@@ -143,3 +143,7 @@ All 18 ways measured on main 56b35d0fab: 15 pass, 1 is no longer a model way, 2 
 ## Correction 12-25
 
 The Large_Tent item (14428 to 14432) is no niche: the shrunken tent's door is too small for the way (FIX.1715).
+
+## From FIX.1714, 2026-12-25
+
+The sight ray towards the cottage 2227 from 2224 starts behind the miniature, since the way window is at the south edge of the cell, so the ray reports the house's back although its door faces the viewer. The check should start its ray in front of the miniature.
