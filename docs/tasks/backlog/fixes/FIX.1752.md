@@ -11,28 +11,27 @@ worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/window_place_popup_smoke.gd"
 deep_check: "No extra deep check beyond window_place_popup_smoke"
+track: "Testing track"
 ---
 
 # FIX.1752 — WindowPlace.popup sizes autowrap AcceptDialogs (MapRequestsPage, DataProgramDialog) to 55-136 px wide and 2600-4600 px tall
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Caught during Testing track roadmap step 4 headless layout audit (2026-12-25): `MapRequestsPage` opened at `55 × 4597` px and `DataProgramDialog` opened at `136 × 2642` px.
+Outcome: Fix `WindowPlace.popup()` (`src/runtime/hud/window_place.gd`) so dialogs with `dialog_autowrap = true` and `wanted = Vector2i(W, 0)` (including `MapRequestsPage`, `DataProgramDialog`, `RequestPictureDialog`) apply the target width `W` (clamped to the available viewport region) *before* measuring wrapped content height, set `min_size`/size appropriately so Godot's `AcceptDialog` does not collapse back to 55–136 px wide, and clamp the final popup `Rect2i` inside the available viewport region.
+Depends on: none
+Constraints: Preserve all existing `WindowPlace.popup()` callers (`FindsShare`, `ClientDocsDialog`, `InventoryWindow`, `GroupFrames`, `MapRequestsPage`, `DataProgramDialog`, `RequestPictureDialog`); no comments in changed code; add `.uid` for any new test script.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Opening `MapRequestsPage`, `DataProgramDialog` (joined and unjoined), and `RequestPictureDialog` via `WindowPlace.popup()` at 1280×720 and 1600×900 produces a reasonable width (>= 400 px, <= viewport width) and height (<= viewport height), never 55×4597 or 136×2642.
+- `WindowPlace.popup()` with an explicit `(W, H)` or `Vector2i.ZERO` continues to size and center dialogs inside the viewport region.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/window_place_popup_smoke.gd`
 
 ## Decisions and evidence
 
