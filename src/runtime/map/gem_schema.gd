@@ -122,6 +122,8 @@ static func gem_fault(value: Variant) -> String:
 		var settlement_why: String = settlement_fault(row)
 		if not settlement_why.is_empty():
 			return settlement_why
+	if row.has("seen_only") and not _seen_only_ok(row):
+		return "seen_only is not true or false on a row of away rooms with a number level and no exits or space"
 	if row.has("exits"):
 		var exits_why: String = exits_fault(row["exits"])
 		if not exits_why.is_empty():
@@ -130,6 +132,17 @@ static func gem_fault(value: Variant) -> String:
 		if str(row.get(field, "")).strip_edges().is_empty():
 			return "no reason, author or made"
 	return ""
+
+
+static func _seen_only_ok(row: Dictionary) -> bool:
+	if not row["seen_only"] is bool:
+		return false
+	if not TypedRead.flag(row, "seen_only"):
+		return true
+	for place: Variant in TypedRead.dict(row, "rooms").values():
+		if place != "away":
+			return false
+	return not row.has("exits") and not row.has("space") and OverlaySchema.finite_number(row.get("level"))
 
 
 static func settlement_fault(row: Dictionary) -> String:

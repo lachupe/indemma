@@ -76,10 +76,9 @@ def _number(v):
 
 
 def away_level(s, floors):
-    """An AWAY gem's bed level from its walked ways' floors: its hand `level` ("highest" or "lowest"; a number is lay()'s), else the height
-    solve's place for its bed node (`solved_level`, bake/sockets/gem_nodes.py: the readings, statements, relief and storeys are in it), else the
-    FALLBACK the lowest walked way in (the bed cut, never filled) when the solve gave the bed nothing: (level, source)."""
     hand = s.get("level")
+    if _number(hand):
+        return float(hand), "hand"
     if hand in ("highest", "lowest"):
         return (max(floors) if hand == "highest" else min(floors)), "hand"
     if _number(s.get("solved_level")):
@@ -100,9 +99,8 @@ def main_way_room(s, ways):
 
 
 def sill_of(s):
-    """(sill, why) of a resolved socket: the height of its open doors' threshold over the model's floor (the piece's `gem.doors` `sill`, model
-    units; a door without one has 0), and why the row refuses, "" when it does not: its doors disagree (one bed cannot put two thresholds on
-    their ways), or a room stands ATOP a model with a sill (that room's floor is the model's roof, no way meets the threshold)."""
+    if s.get("seen_only"):
+        return 0.0, ""
     sills = sorted({round(float(d.get("sill") or 0.0), 3) if isinstance(d, dict) else 0.0 for d in s.get("doors") or ()})
     if len(sills) > 1:
         return 0.0, "its doors' sills disagree (%s): one bed cannot meet them all" % ", ".join("%.2f" % v for v in sills)
@@ -424,6 +422,8 @@ def resolve(rows, id_of, pieces, works=None):
             out[-1]["curtain"] = dict(row["curtain"])
         if row.get("settlement"):
             out[-1]["settlement"] = True
+        if row.get("seen_only"):
+            out[-1]["seen_only"] = True
         if turn_auto:
             out[-1]["turn_auto"] = True
         if "level" in row:
@@ -656,11 +656,8 @@ def approaches(s, rooms, away, centre, half, gates):
     return out
 
 
-def bed_room(s, bid, rooms, centre, span, level, ways):
-    """The room record of an AWAY gem's bed (FEAT.349), a pseudo room beside the surface's bridges (C.beds): its rect the gem's whole cells, its
-    middle the bed's, its floor the bed's level, the class of the room its `main` exit (else its first way) leaves, a land terrain, and one compass
-    exit back to each room it is entered from (CLIMB on a climbed way), so walked_pairs() lays one corridor per entering room."""
-    first = next((str(e["room"]) for e in s.get("exits") or () if e.get("main") and str(e["room"]) in rooms), ways[0]["room"])
+def bed_room(s, bid, rooms, away, centre, span, level, ways):
+    first = next((str(e["room"]) for e in s.get("exits") or () if e.get("main") and str(e["room"]) in rooms), away[0])
     if s["cells"] is not None:
         xs, ys = [c[0] for c in s["cells"]], [c[1] for c in s["cells"]]
         rect = (min(xs) - 0.5, min(ys) - 0.5, float(max(xs) - min(xs) + 1), float(max(ys) - min(ys) + 1))
@@ -747,7 +744,8 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
         s.pop("sill", None)
         if sill > 0.0:
             s["sill"] = sill            # (lift_of() reads it; a row without a sill carries no key, so its record stays as it was)
-        gates = gates_of(s, rooms, (cx, cy), away) if s.get("enclosure") and not members else []
+        entered = [] if s.get("seen_only") else away
+        gates = gates_of(s, rooms, (cx, cy), entered) if s.get("enclosure") and not members else []
         if members:
             lift = {i: lift_of(s, s["rooms"][i]) for i in members}
             ways = ways_in(members, rooms, floor_of, inside=socket_rooms, lift=lift)
@@ -756,10 +754,8 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
             level = bed_level([], [floor_of[i] - lift[i] for i in members], keep_own=whole)
             source = "rooms"
         else:
-            # the solve's place for the bed's node (bake/sockets/gem_nodes.py), else (FEAT.349) the lowest walked compass way in (a climbed one only
-            # when every way climbs): the bed is cut to it, never above it
             bid = bed_id(s["id"])
-            walks = approaches(s, rooms, away, (cx, cy), half, gates)
+            walks = approaches(s, rooms, entered, (cx, cy), half, gates)
             if s.get("waterway"):
                 bad = waterway.approach_faults(s.get("exits"), rooms, walks)
                 if bad:
@@ -844,10 +840,7 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
                 rooms[i]["f"] = float(np.float16(level + lift[i]))     # the room's floor: on the bed, or atop the gem (the ways meet it there)
             row["floors"] = {i: rooms[i]["f"] for i in members}
         else:
-            # FEAT.349: the bed is a plate of its own (no room on it), held flat at its level as a socket's (planes_faces.classify(): built;
-            # tools/room_planes.py: held), the entering rooms' plates untouched; the row's `carrier` is the room that draws the gem
-            # (GemStand.carrier(): the `main` exit's room, else the first way's), `approaches` the corridors' door points
-            beds[bid] = bed_room(s, bid, rooms, (cx, cy), s["span"], level, walks)
+            beds[bid] = bed_room(s, bid, rooms, away, (cx, cy), s["span"], level, walks)
             if s.get("level") == "way":
                 beds[bid]["by_way"] = True      # the pad follows its way in and is no weight on the rooms round it (tools/room_planes.py)
             plate_by_id[bid] = bed_outline.with_notches(bed_plate(beds[bid], s["id"], half, s["turn"], pt_of), row)

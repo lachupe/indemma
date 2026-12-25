@@ -94,8 +94,9 @@
    "metallic": 0,
    "height": 3.1
   },
-  "9": {"target": [{"none": "installed before 2026-11-19, unplaced; to be triaged"}], 
+  "9": {"target": [{"hand": "data/overlays/gems_hand.json gem.stoor-village", "rooms": [5409]}], 
    "name": "Stoor_Village_Valley",
+   "gem": {"size": [11.49, 10.15], "floor": 0.0, "sink": 0.0, "told": 11.49, "doors": [], "measured": "2026-12-24: 11.49 x 10.15 x 2.10 m from the installed piece's record"},
    "piece": "stoor_village_valley",
    "what": "a Stoor hobbit village 12 m across, above-ground round-door cottages, chief house, boat house, stream",
    "source_file": {"path": "mapedit-models-1115-stoor-village-valley/model.glb", "name": "model.glb", "md5": "49ca213e4877900d247322a1816ebfec", "time": "2026-11-15T13:55:23Z", "bytes": 3310296},
