@@ -38,6 +38,13 @@ class Read(unittest.TestCase):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         sh.hand_sides(os.path.join(root, "data", "overlays"))       # raises on a line it cannot lay
 
+    def test_the_dead_end_between_hazels_has_its_wall_on_the_south_side_only(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        hand = sh.hand_sides(os.path.join(root, "data", "overlays"))
+        self.assertEqual(hand[("98679", "south")][0], "drystone_wall")
+        self.assertNotIn(("98679", "east"), hand)
+        self.assertNotIn(("98679", "west"), hand)
+
     def test_the_tool_writes_only_kinds_the_bake_lays(self):
         from bake.planes import side_kinds
         path = os.path.join(tempfile.mkdtemp(), "sides_hand.json")

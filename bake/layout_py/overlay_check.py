@@ -55,7 +55,7 @@ SPACE_FIELDS = {
     "heights": "heights", "layout": "layout", "kind": "space_kind", "taken_by": "space_ids", "model": "model", "below": "below",
     "model_height": "model_height", "model_scale": "model_scale", "model_shift": "model_shift", "stairwell_model": "model",
     "footing": "space_footing", "model_rim": "model_rim", "model_ruins": "space_flag", "house_model": "space_flag",
-    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag", "town_gate": "town_gate", "earthworks": "earthworks", "ring_course": "ring_course", "frame": "frame",
+    "house_under": "space_flag", "house_apart": "space_flag", "one_roof": "space_flag", "town_gate": "town_gate", "earthworks": "earthworks", "hillside": "hillside", "ring_course": "ring_course", "frame": "frame",
     "parent": "space_parent", "number": "space_number", "aliases": "aliases", "walls": "space_walls", "members": "keys",
     "land": "space_land",
 }
@@ -232,6 +232,8 @@ def valid_house_model(value):
         return False
     if value.endswith(".tscn"):
         return bool(model_doors.standing_house(value))
+    if value.startswith(model_doors.PLAIN):
+        return value.endswith(".json") and bool(model_doors.standing_house(value))
     return value.endswith(MODEL_SUFFIX)
 
 
@@ -386,6 +388,8 @@ def valid_space_value(kind, value):
         return isinstance(value, list) and len(value) == 2 and finite_number(value[0]) and finite_number(value[1])
     if kind == "earthworks":
         return valid_earthworks(value)
+    if kind == "hillside":
+        return valid_hillside(value)
     if kind == "ring_course":
         return valid_ring_course(value)
     if kind == "way":
@@ -806,6 +810,11 @@ def valid_earthworks(value):
     return "spans" not in value or (isinstance(value["spans"], list) and all(valid_room_key(key) for key in value["spans"]))
 
 
+def valid_hillside(value):
+    from bake.inputs import hillside_spec
+    return hillside_spec.fault(value) == "" and all(valid_room_key(key) for group in ("rooms", "ramps", "over") for key in value.get(group, ()))
+
+
 def valid_ring_course(value):
     from bake.inputs import ring_course
     return ring_course.fault(value) == ""
@@ -925,7 +934,11 @@ def valid_waterfall(value):
             return False
     if "behind" in value and value["behind"] != "opening":
         return False
+    if "hole" in value and (partner != "wall" or not finite_number(value["hole"]) or not 1.0 <= float(value["hole"]) <= grid.CELL_UNITS):
+        return False
     for part, said in value.items():
+        if part == "hole":
+            continue
         if part in ("width", "along"):
             if not finite_number(said) or (part == "width" and not 0.0 < float(said) <= grid.CELL_UNITS) \
                     or (part == "along" and abs(float(said)) > 0.5):

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import functools
 import hashlib
+import itertools
 import json
 import math
 import random
@@ -41,7 +42,7 @@ def pick(options: list, *words):
 
 def house_of(plot: plots.Plot) -> str:
     """The house a design is of, whichever of its ways are open: its form, look and neighbours."""
-    return replace(plot, cells={cell: {} for cell in plot.cells}, closed={}, hidden={}, hidden_front=()).name
+    return replace(plot, cells={cell: {} for cell in plot.cells}, closed={}, hidden={}, hidden_front=(), low={}).name
 
 
 @functools.lru_cache(maxsize=1)
@@ -262,7 +263,7 @@ class Build:
     def cut(self, low: float, high: float) -> list[tuple[float, float]]:
         count = max(1, math.ceil((high - low) / LONGEST))
         marks = [low, *(low + (high - low) * i / count + self.rng.uniform(-JOINT, JOINT) for i in range(1, count)), high]
-        return list(zip(marks, marks[1:], strict=False))
+        return list(itertools.pairwise(marks))
 
     def logs(self, wall: Wall, key: str) -> list[dict]:
         reach, step = self.log["radius"], self.log["step"]

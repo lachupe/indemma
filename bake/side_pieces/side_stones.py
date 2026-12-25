@@ -1,16 +1,16 @@
-"""FIX.396: the stones of dry-stone and ruin wall runs. A run is its base course of stones (lay_stone_wall: they stand, shut the line and go through the
-pass as the old wall boxes did), then, once the side is closed and its base stones kept, the courses over them (stack_walls). The functions take the
-`side_pieces` module as `sp` (as bake/side_pieces/side_bodies.py does)."""
+"""FIX.1632: the dry-stone and ruin wall runs, laid as model pieces (FIX.396's code-made stones are gone). A dry-stone wall is modules of the field wall model
+(mesh `field_wall`, side_variants.extent() gives the chosen model's width and height), a ruin's standing stretch its people's ruin model or else the
+broken field wall; a short run is short pieces of the family `field_wall_short` (a sliver no piece fills reaches into its neighbour at a side's end, else rubble), a stub and a heap are rubble. A module is as long as the model is at the wall's height scale (length and height stretch alike,
+never less than SQUASH of each other), the count rounded to fit the stretch, seeded turn. The functions take the `side_pieces` module as `sp`."""
 import math
-import random
 
-from bake.side_pieces import side_frame as fr
+from bake.side_pieces import side_variants
 
-STONE_BASE_H = (0.54, 0.64)
-STONE_BASE_W = (0.5, 0.85)
-STONE_UP_W = (0.35, 0.7)
-STONE_DEPTH = 0.8
-STONE_JOINT = 0.09
+WALL_MESH = "field_wall"
+BROKEN_MESH = "wall_broken"
+LONG_MODULES = (WALL_MESH, BROKEN_MESH)
+SQUASH = 0.5
+RISEN = 0.25
 STAND_SHARE = 0.4
 STAND_ENDS = 1.6
 STONE_FALL = (0.25, 0.5)
@@ -45,33 +45,92 @@ def ruin_stretch(sp, g, rng, kind, role, u, end, tall, col, gap_lo, gap_hi):
     return out
 
 
-def stone_at(sp, g, rng, kind, role, u, ww, v, h, col, yaw_turn=0.08):
-    """One stone of a wall: a block `ww` long along the line (the client's block is STONE_DEPTH of that deep), a little turned off the line."""
-    yaw = g.dir + rng.uniform(-yaw_turn, yaw_turn)
-    dy = yaw - g.dir
-    ar = ww / 2.0 * abs(math.cos(dy)) + STONE_DEPTH * ww / 2.0 * abs(math.sin(dy))
-    ar = max(ar, ww / 2.0)
+def course_key(g):
+    return g.key.split("#")[0]
+
+
+def rubble_run(sp, g, rng, kind, role, u, end, tall=None):
+    """A stretch [u, end] as overlapping heaps of rubble, 1.0 wide at most 0.9 apart, which close it; with `tall` (a short wall run) the heaps are no taller
+    than the wall."""
+    n = max(1, int(math.ceil((end - u) / 0.9)))
+    out = []
+    for i in range(n):
+        uc = u + (end - u) * (i + 0.5) / n
+        heap = sp.rubble_of(g, rng, sp.make(g, rng, kind, role, uc, 1.1, sp.line(g, kind, uc)))
+        if tall is not None:
+            heap.h = min(heap.h, tall)
+        out.append(heap)
+    return out
+
+
+def natural(mesh, kind, key, tall, places, model=None):
+    """A model's length at height `tall`, floored at the closing height: the width it has when stretched like its height."""
+    models = side_variants.families()[mesh]["models"]
+    if model is None:
+        _, width, _, height = side_variants.extent(mesh, kind, key, places)
+    else:
+        row = side_variants.pieces()[models[model]]
+        width, height = float(row["width"]), float(row["height"])
+    return width * tall / height
+
+
+def short_run(sp, g, rng, kind, role, short, u, end, tall, beside=(False, False)):
+    """A stretch [u, end] too short for a module as n pieces of family `short`, n = round(length / their mean length at the height scale), at least 1,
+    each squeezed no more than SQUASH of its longest model, neighbours turned the opposite way. Where even one piece would be squeezed under SQUASH: a
+    side's end lets one piece of SQUASH of its length reach past the end (into the neighbour or the way's jamb, so no opening narrows), and anywhere
+    else it reaches into the wall beside it where `beside` (wall on the left, wall on the right) says there is one, and is rubble only where neither
+    neighbour is wall."""
+    key = course_key(g)
+    high = max(tall, sp.gap_rule.CLOSE_H + RISEN)
+    nats = [natural(short, kind, key, high, sp.PLACES, model=side_variants.families()[short]["models"].index(m))
+            for m in side_variants.candidates(short, key, sp.PLACES)]
+    mean, most = sum(nats) / len(nats), max(nats)
+    n = max(1, int(round((end - u) / mean)))
+    step = (end - u) / n
+    spans = [(u + step * i, u + step * (i + 1)) for i in range(n)]
+    if step < SQUASH * most:
+        reach = SQUASH * most
+        if end >= g.L - 0.05:
+            spans = [(u, u + reach)]
+        elif u <= 0.05:
+            spans = [(end - reach, end)]
+        elif beside[1]:
+            spans = [(u, u + reach)]
+        elif beside[0]:
+            spans = [(end - reach, end)]
+        else:
+            return rubble_run(sp, g, rng, kind, role, u, end, tall)
     blo, bhi = sp.SPEC[kind][3:5]
-    return sp.Piece(g, "block", role, u, v, ww / 2.0, ar, h, yaw, fr.wall_tint(col, rng), blo, bhi, kind, wr=ww / 2.0)
+    flip = rng.random() < 0.5
+    out = []
+    for a, b in spans:
+        uc = (a + b) / 2.0
+        yaw = g.dir + (math.pi if flip else 0.0)
+        flip = not flip
+        out.append(sp.Piece(g, short, role, uc, sp.line(g, kind, uc), (b - a) / 2.0, (b - a) / 2.0, tall, yaw,
+                            sp.fr.wall_tint(sp.SPEC[kind][6], rng), blo, bhi, kind, wr=(b - a) / 2.0))
+    return out
 
 
-def stone_row(rng, u0, u1, widths, below):
-    """The joints of one course over [u0, u1]: stone (u centre, length) pairs, lengths from `widths`, no joint within STONE_JOINT of a joint in `below`."""
-    out, u = [], u0 - rng.uniform(0.0, widths[0])
-    while u < u1 - 0.05:
-        w = rng.uniform(*widths)
-        for _ in range(6):
-            if any(abs(u + w - b) < STONE_JOINT for b in below):
-                w += 2 * STONE_JOINT
-        if u1 - (u + w) < 0.3:
-            w = u1 + 0.02 - u if u1 + 0.02 - u <= 1.0 else (u1 - u) / 2.0
-        a, b = max(u, u0), min(u + w, u1)
-        if b - a >= 0.2:
-            out.append(((a + b) / 2.0, b - a))
-        u += w
-    if out and out[0][0] - out[0][1] / 2.0 > u0 + 0.001:
-        c, w = out[0]
-        out[0] = ((u0 + c + w / 2.0) / 2.0, c + w / 2.0 - u0)
+def model_run(sp, g, rng, kind, role, mesh, u, end, tall, short=False, beside=(False, False)):
+    """A stretch [u, end] as modules of family `mesh`'s model: n = round(length / its length at the height scale), each `tall` high. Where one module
+    would be squeezed under SQUASH of its length at that scale, the stretch is short pieces (short_run(), the family's `short`, a hand line's pair);
+    rubble where the family has none."""
+    key = course_key(g)
+    module = natural(mesh, kind, key, max(tall, sp.gap_rule.CLOSE_H + RISEN), sp.PLACES)
+    n = max(1, int(round((end - u) / module)))
+    step = (end - u) / n
+    if short or step < SQUASH * module:
+        small = side_variants.short_mesh(mesh, key, sp.PLACES)
+        if not small:
+            return rubble_run(sp, g, rng, kind, role, u, end, tall)
+        return short_run(sp, g, rng, kind, role, small, u, end, tall, beside)
+    blo, bhi = sp.SPEC[kind][3:5]
+    out = []
+    for i in range(n):
+        uc = u + step * (i + 0.5)
+        out.append(sp.Piece(g, mesh, role, uc, sp.line(g, kind, uc), step / 2.0, step / 2.0, tall, g.dir + (math.pi if rng.random() < 0.5 else 0.0),
+                            sp.fr.wall_tint(sp.SPEC[kind][6], rng), blo, bhi, kind, wr=step / 2.0))
     return out
 
 
@@ -109,127 +168,34 @@ def plan_sections(sp, rng, u0, u1, ruin):
     return secs
 
 
-def lay_stone_wall(sp, g, rng, kind, u0, u1, role="core", tall=None):
-    """A dry-stone wall over [u0, u1] (FIX.396): its base course of stones (side_rise.wall_tall() overall with the courses stack_walls() puts over them; the base
-    shuts the line alone: T0). A ruin wall is the same in stretches (plan_sections, FIX.439: one long standing stretch of RUIN_TALL, stubs with a rubble
-    heap among them, heaps beside standing stretches), the stretches 1.8-5 units; a standing stretch outside the long one may lose a base stone (a gap
-    under 0.9), and stones lie fallen on the ground beside the run. `tall`: the wall's top where it must meet a wall beside it (a cover across a
-    doorway, FIX.1199), held for the whole run; else drawn from the kind's range."""
+def lay_stone_wall(sp, g, rng, kind, u0, u1, role="core", tall=None, short=False, beside=(False, False)):
+    """A dry-stone wall over [u0, u1] as modules of the field wall model (side_rise.wall_tall() high). A ruin wall is the same in stretches (plan_sections,
+    FIX.439: one long standing stretch of RUIN_TALL, stubs and heaps as rubble, heaps beside standing stretches), its standing stretches in the ruin
+    model of the side's people else the broken field wall, and stones lie fallen beside the run. `tall`: the wall's top where it must meet a wall
+    beside it (a cover across a doorway, FIX.1199), held for the whole run; else drawn from the kind's range. `short`: every standing stretch in short pieces
+    (model_run()). `beside`: whether wall stands on the left and on the right of the run, for a stretch too short for a piece (short_run())."""
     ruin = kind == "ruined_wall"
-    col = sp.SPEC[kind][6]
     out = []
     lo, hi = sp.RUIN_TALL if ruin else sp.rise.wall_tall(sp, g, kind)
     held = tall is not None
     tall = float(tall) if held else rng.uniform(lo, hi)
     hi = max(hi, tall)
-    secs = plan_sections(sp, rng, u0, u1, ruin)
-    stand = max((s for s in secs if s[0] == "wall"), key=lambda s: s[2] - s[1], default=None)
-    for mode, u, end in secs:
-        if ruin and mode == "wall":
-            modelled = ruin_stretch(sp, g, rng, kind, role, u, end, tall, col, role == "enclosure" and u <= u0 + 1e-6 and u0 > 0.5,
-                                    role == "enclosure" and end >= u1 - 1e-6 and u1 < g.L - 0.5)
-            if modelled:
-                out.extend(modelled)
-                continue
-        if mode == "heap":
-            n = max(1, int(math.ceil((end - u) / 1.2)))
-            for i in range(n):
-                uc = u + (end - u) * (i + 0.5) / n
-                out.append(sp.rubble_of(g, rng, sp.make(g, rng, kind, role, uc, 1.1, sp.line(g, kind, uc))))
-        else:
-            top = 0.0 if mode == "stub" else min(hi, tall + (rng.uniform(0.0, 0.1) if ruin else 0.0))
-            lost = False
-            for uc, ww in stone_row(rng, u, end, STONE_BASE_W, ()):
-                if ruin and mode == "wall" and (u, end) != stand[1:] and not lost and ww <= 0.7 and u + 0.8 < uc < end - 0.8 and rng.random() < 0.12:
-                    lost = True
-                    continue
-                lost = False
-                h = rng.uniform(*sp.RUIN_STUB) if mode == "stub" else rng.uniform(*STONE_BASE_H)
-                p = stone_at(sp, g, rng, kind, role, uc, ww, sp.line(g, kind, uc) + rng.uniform(-0.05, 0.05), h, col)
-                p.cap = 0.0 if mode == "stub" else max(0.0, top - h)
-                out.append(p)
-            if mode == "stub":
-                out.append(sp.rubble_of(g, rng, sp.make(g, rng, kind, role, (u + end) / 2.0, 1.0, sp.line(g, kind, (u + end) / 2.0))))
+    for mode, u, end in plan_sections(sp, rng, u0, u1, ruin):
+        if mode == "wall":
+            top = min(hi, tall + (rng.uniform(0.0, 0.1) if ruin else 0.0))
+            made = []
             if ruin:
-                for _ in range(int((end - u) * (0.5 if mode == "stub" else 0.3) + rng.random())):
-                    uc, ww = rng.uniform(u, end), rng.uniform(*STONE_FALL)
-                    v = max(g.lo + 0.3, min(g.hi - 0.3, sp.line(g, kind, uc) + rng.choice((-1.0, 1.0)) * rng.uniform(0.45, 0.95)))
-                    p = stone_at(sp, g, rng, kind, "small", uc, ww, v, rng.uniform(0.14, 0.26), col, 3.0)
-                    out.append(p)
+                made = ruin_stretch(sp, g, rng, kind, role, u, end, tall, sp.SPEC[kind][6], role == "enclosure" and u <= u0 + 1e-6 and u0 > 0.5,
+                                    role == "enclosure" and end >= u1 - 1e-6 and u1 < g.L - 0.5)
+            out.extend(made or model_run(sp, g, rng, kind, role, BROKEN_MESH if ruin else WALL_MESH, u, end, top, short, (beside[0] and u <= u0 + 1e-6, beside[1] and end >= u1 - 1e-6)))
+        else:
+            out.extend(rubble_run(sp, g, rng, kind, role, u, end))
+        if ruin and mode != "heap":
+            for _ in range(int((end - u) * (0.5 if mode == "stub" else 0.3) + rng.random())):
+                uc, ww = rng.uniform(u, end), rng.uniform(*STONE_FALL)
+                v = max(g.lo + 0.3, min(g.hi - 0.3, sp.line(g, kind, uc) + rng.choice((-1.0, 1.0)) * rng.uniform(0.45, 0.95)))
+                out.append(sp.Piece(g, "stone", "small", uc, v, ww / 2.0 * sp.FOOT_ROUND, ww / 2.0, rng.uniform(0.14, 0.26), rng.uniform(0.0, 2.0 * math.pi),
+                                    sp.tint(sp.SPEC[kind][6], rng), 0.1, 0.3, kind, wr=ww / 2.0))
         if rng.random() < 0.35 and not held:
             tall = max(lo, min(hi, tall + rng.uniform(-0.08, 0.08)))
     return out
-
-
-def stack_walls(sp, g, ps):
-    """FIX.396: the courses over a side's standing wall stones (the base stones with `cap` > 0, placed and kept by now): two courses (one where the wall is
-    low) of irregular stones, the joints staggered, each stone resting on the highest stone it touches below, the top course flatter. A ruin loses a
-    seeded share of them, more of the top, in stretches. The upper stones are lifted (they shut nothing: the base does) and rest on the base's z.
-    Returns the pieces and the new stones."""
-    bases = sorted((p for p in ps if p.cap > 0 and p.lift <= 0 and p.mesh == "block"), key=lambda p: p.u)
-    if not bases:
-        return ps
-    rng = random.Random(sp.seed_of(g.key, "stack"))
-    ruin = bases[0].kind == "ruined_wall"
-    chunks, last = [], None
-    for p in bases:
-        if last is not None and p.u - p.ar > last.u + last.ar + 0.25:
-            chunks.append([])
-        if not chunks:
-            chunks.append([])
-        chunks[-1].append(p)
-        last = p
-    phase, out = rng.uniform(0, 6.28), []
-    for chunk in chunks:
-        below, tops = chunk, None
-        u0, u1 = min(p.u - p.ar for p in chunk), max(p.u + p.ar for p in chunk)
-        joints = [p.u + p.ar for p in chunk]
-        for row in range(3):
-            cap = sum(p.cap for p in chunk) / len(chunk)
-            rows = 3 if cap >= 1.1 else 2 if cap >= 0.5 else 1
-            if row >= rows:
-                break
-            rh = cap * ((0.58, 0.42) if rows == 2 else (0.4, 0.33, 0.27) if rows == 3 else (1.0,))[row]
-            made = []
-            cells = stone_row(rng, u0, u1, STONE_UP_W, joints)
-            joints = []
-            for uc, ww in cells:
-                joints.append(uc + ww / 2.0)
-                rest = [b for b in below if abs(b.u - uc) < b.ar + ww / 2.0 - 0.05]
-                if not rest:
-                    continue
-                if ruin:
-                    damage = 0.5 + 0.5 * math.sin(uc * 0.9 + phase)
-                    if row > 0 and min(uc - u0, u1 - uc) < STAND_ENDS / 2.0 and rng.random() < damage * 0.8:
-                        continue
-                near = min(rest, key=lambda b: abs(b.u - uc))
-                h = max(0.14, rh * rng.uniform(0.9, 1.1))
-                p = stone_at(sp, g, rng, near.kind, near.role, uc, ww, near.v + rng.uniform(-0.05, 0.05), h, sp.SPEC[near.kind][6], 0.1)
-                p.z = max(b.z + b.h for b in rest) - 0.02
-                if row == rows - 1:
-                    bn = min(chunk, key=lambda b: abs(b.u - uc))
-                    p.h = max(0.14, bn.z + bn.h + bn.cap - p.z)
-                p.lift, p.blo, p.bhi = max(0.01, p.z - near.z), 0.0, 0.0
-                made.append(p)
-            out.extend(made)
-            below = made or below
-    return ps + out
-
-
-def unrested(ps):
-    """FIX.792: the stacked stones of `ps` (stack_walls()'s upper courses: a block lifted off the ground) that rest on no stone left under them, after
-    a pass dropped what held them (clear_ways() keeps a lifted piece and drops the base it stood on; out_of_water() a middle course). A stone
-    rests on a kept piece whose footprint overlaps its own and whose top is within support.STACK_GAP of its base (bake/side_pieces/support.py's rule), bottom
-    up. Returns (kept, dropped)."""
-    from bake.side_pieces import support
-    upper = sorted((p for p in ps if p.mesh == "block" and p.lift > 0), key=lambda p: p.z)
-    if not upper:
-        return ps, 0
-    gone, held = set(), [p for p in ps if not (p.mesh == "block" and p.lift > 0)]
-    for p in upper:
-        if any(math.hypot(b.x - p.x, b.y - p.y) < b.wr + p.wr and b.z + b.h >= p.z - support.STACK_GAP and b.z < p.z - support.SLACK for b in held):
-            held.append(p)
-        else:
-            gone.add(id(p))
-    return [p for p in ps if id(p) not in gone], len(gone)
-

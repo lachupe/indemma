@@ -7,7 +7,7 @@ extends RefCounted
 ##
 ##   NONE    nothing: rock against a miniature (it closes its own edge), the top of a single boulder, rock against such a top
 ##   LAND    the land holds the side (RoomBorders.build_land_border()): its relief, and the accents on it
-##   BAND    a band of growth or rock across the edge (RoomBands.build_band()), `band` its reach (RoomBands.band_reach()); one
+##   BAND    a band of growth or rock across the edge drawn by the bake, `band` its reach; one
 ##           stretch (the band's body reads one span), so a side of several stretches lays an inline run on each instead
 ##   FENCE   a town's fence in a room that bands no side: post and rail from corner to corner (RoomBorders.fence_run())
 ##   HEDGE   a closed hedge: a hedgerow of its own (RoomHedges.hedge_run())
@@ -28,7 +28,7 @@ var material: String = ""
 ## side (INF the whole side), a way out by it in the middle (`opening`), a door in that way (`door`); in order along the side. Empty
 ## for NONE; one for LAND, BAND, FENCE and HEDGE; one or more for INLINE.
 var stretches: Array[Dictionary] = []
-## The band's reach (RoomBands.band_reach()) where kind is BAND, for build_band() not to read it again.
+## The band's reach where kind is BAND.
 var band: Dictionary = {}
 
 static func decide(facts: Dictionary) -> SidePlan:

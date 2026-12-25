@@ -1190,7 +1190,7 @@ def soft_targets_step(ctx):
 
 
 def held_points_step(ctx):
-    """The held points: the stand areas, the window's edge at the bake's land and the bridges' abutments."""
+    """The held points: the stand areas, the window's edge and the cells of the decks up trees at the bake's land, and the bridges' abutments."""
     B, C, H, W, fine_today, i0, i1 = ctx.B, ctx.C, ctx.H, ctx.W, ctx.fine_today, ctx.i0, ctx.i1
     j0, j1, klass, levels_today, owner, planes, plates = ctx.j0, ctx.j1, ctx.klass, ctx.levels_today, ctx.owner, ctx.planes, ctx.plates
     pvalue, rooms, runs_today = ctx.pvalue, ctx.rooms, ctx.runs_today
@@ -1199,6 +1199,7 @@ def held_points_step(ctx):
     edge = np.zeros((H, W), bool)
     edge[:pf.EDGE_HELD, :] = edge[-pf.EDGE_HELD:, :] = True
     edge[:, :pf.EDGE_HELD] = edge[:, -pf.EDGE_HELD:] = True
+    edge |= cells_mask(ctx.pc.deck_cells, ctx.ex_c, ctx.ny_c, owner)
     today_land = fine_today[j0:j1, i0:i1].astype(np.float64)
     abut = np.zeros((H, W), bool)
     abut_v = np.zeros((H, W))

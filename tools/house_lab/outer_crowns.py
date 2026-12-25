@@ -9,19 +9,15 @@ ROOT = Path(__file__).resolve().parents[2]
 if not __package__:
     sys.path.insert(0, str(ROOT))
 
-import numpy as np
-
 from bake.room_rules.side_records import kit_house
 from bake.ways import way_records
 
-from tools import see_through
 from tools.house_lab import parts as P
-from tools.house_lab import homes, plan
+from tools.house_lab import home_site, homes, plan
 from tools.house_lab.plan import Face, Look, Opening, Shared, room
 
 OUT_PATH = ROOT / "data" / "house_kit" / "outer_crowns.json"
 EDGES_PATH = ROOT / "data" / "world" / "edges.json.gz"
-HOUSE_TYPES = json.loads((ROOT / "data" / "house_kit" / "house_types.json").read_text(encoding="utf-8"))
 
 CROWN_PARTS = frozenset((
     "chimney", "chimney_cap", "chimney_pot", "gable_beam", "gable_post",
@@ -30,11 +26,7 @@ CROWN_PARTS = frozenset((
 EXTERIOR_ROLES = frozenset(("exterior", "frame", "detail", "solid", "cutaway", "anchor"))
 PLINTH_TOP = 0.25
 PLINTH_DEPTH = 5.60
-HOMES = ("space:house-11404", "space:inside-the-hut", "space:house-1152")
-OUTWARD = {"north": (0.0, -1.0), "south": (0.0, 1.0), "east": (1.0, 0.0), "west": (-1.0, 0.0)}
-CELL = float(P.CELL)
-SIGHT = 3.0
-FACE_HIGH = 1.0
+HOMES = ("space:house-11404", "space:house-1152", "space:house-2389", "space:an-old-farmhouse")
 
 q = P.q
 
@@ -219,43 +211,23 @@ def home_kind(names: list[str], kind: str) -> str:
     return named or table["kinds"].get(kind, "")
 
 
-def home_plan(kind: str, seed: str, text: str, open_sides: tuple[str, ...], old: bool, space: str, members: list[str], rows: dict) -> dict:
+def home_plan(look: homes.Look, seed: str, old: bool, space: str, members: list[str], rows: dict) -> dict:
     key, face, row, size = _entry_of(space, members, rows)
-    doc = homes.plan(kind, seed, face["dir"], text, open_sides)
-    return doc | {"old": old, "rooms": members, "way": key, "way_opening": size, "leaf_kind": row["leaf"]["kind"]}
+    return homes.laid(look, seed, face["dir"]) | {"old": old, "rooms": members, "way": key, "way_opening": size, "leaf_kind": row["leaf"]["kind"]}
 
 
-def beside(centre: tuple[float, float], out: tuple[float, float], look: homes.Look) -> dict[str, np.ndarray]:
-    deep, wide = (look.depth, look.length) if look.front == "long" else (look.length, look.depth)
-    right = (-out[1], out[0])
-    reach, across = np.meshgrid(np.linspace(0.6, SIGHT, 5), np.linspace(-0.45, 0.45, 9))
-    found = {}
-    for side, (way, along, half, long) in {"back": ((-out[0], -out[1]), right, deep / 2, wide), "right": (right, out, wide / 2, deep), "left": ((-right[0], -right[1]), out, wide / 2, deep)}.items():
-        found[side] = np.stack([centre[axis] + way[axis] * (half + reach) + along[axis] * across * long for axis in (0, 1)], axis=-1).reshape(-1, 2)
-    return found
-
-
-def open_sides(world, space: str, face_dir: str, look: homes.Look) -> tuple[str, ...]:
-    record = world.spaces[space]
-    fit, out = record["front_fit"], OUTWARD[face_dir]
-    deep = look.depth if look.front == "long" else look.length
-    half = fit["size"][0 if out[0] else 1] / 2 * CELL
-    door = (fit["at"][0] * CELL + out[0] * half, -fit["at"][1] * CELL + out[1] * half)
-    centre = (door[0] - out[0] * deep / 2, door[1] - out[1] * deep / 2)
-    others = [held["front_fit"] for key, held in world.spaces.items() if key != space and held.get("front_fit") and held.get("display") == "portal"]
-    found = []
-    for side, spots in beside(centre, out, look).items():
-        land = see_through.land_height(spots[:, 0], spots[:, 1])
-        built = any(np.any((abs(spots[:, 0] - fit["at"][0] * CELL) < fit["size"][0] * CELL / 2) & (abs(spots[:, 1] + fit["at"][1] * CELL) < fit["size"][1] * CELL / 2)) for fit in others)
-        if float(np.percentile(land, 75)) < record["land"] + FACE_HIGH and not built:
-            found.append(side)
-    return tuple(sorted(found))
+def site_of(space: str, record: dict, members: list[str], rows: dict) -> home_site.Site:
+    _, face, row, _ = _entry_of(space, members, rows)
+    outside = next(held for held in row["faces"].values() if held["room"] == face["far"])
+    fit = record["front_fit"]
+    door = tuple(at * home_site.CELL_UNITS + toward + along for at, toward, along in zip(fit["at"], fit["toward"], outside["window"]["at"], strict=True))
+    return home_site.Site(space, door, face["dir"], record["land"])
 
 
 def home_plans(world, spaces: tuple[str, ...], rows: dict) -> dict[str, dict]:
     import house_census
 
-    see_through.W.update(see_through.load_world(str(EDGES_PATH.parent)))
+    ground = home_site.read(EDGES_PATH.parent, world.spaces)
     found = {}
     for space in spaces:
         record = world.spaces[space]
@@ -272,8 +244,9 @@ def home_plans(world, spaces: tuple[str, ...], rows: dict) -> dict[str, dict]:
                                       {room: kit_house.old_named(texts[room][0]) for room in members},
                                       {room: kit_house.falling_named(texts[room][0], texts[room][2]) for room in members})
         text = " ".join(part for _, _, part in texts.values()) + " " + world.rooms[face["far"]]["text"]
-        sides = open_sides(world, space, face["dir"], homes.look_of(kind, space, text))
-        found[space] = home_plan(kind, space, text, sides, state != "kept", space, members, rows)
+        near = replace(ground, homes={key: row for key, row in ground.homes.items() if key != space})
+        look = home_site.chosen(site_of(space, record, members, rows), kind, text, near)
+        found[space] = home_plan(look, space, state != "kept", space, members, rows)
     return found
 
 

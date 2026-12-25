@@ -190,7 +190,7 @@ func _found(id: String, direction: String) -> bool:
 func exit_said(map: MapCatalogue, id: String, direction: String) -> bool:
 	if not enabled or not found_doors_only or not map.room_table.has(id):
 		return true
-	return not secret_of(map, id, direction) or way_found(map, id, direction)
+	return not KnownWays.secret_of(map, id, direction) or way_found(map, id, direction)
 
 func secret_known(map: MapCatalogue, id: String, direction: String) -> bool:
 	return not enabled or way_found(map, id, direction)
@@ -312,33 +312,22 @@ func house_shut(map: MapCatalogue, rooms: Array) -> bool:
 func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 	if not enabled or map == null or not map.room_table.has(id):
 		return false
-	return secret_of(map, id, direction) and not secret_known(map, id, direction)
-
-static func secret_of(map: MapCatalogue, id: String, direction: String) -> bool:
-	var row: Dictionary = WayRecords.side_row(map, id, direction)
-	if row.is_empty():
-		return BakedEdges.secret_exit(map, id, direction)
-	var faces: Dictionary = TypedRead.dict(row, "faces")
-	for f: String in faces:
-		var face: Dictionary = TypedRead.dict_of(faces[f])
-		if str(face.get("room", "")) == id and str(face.get("dir", "")) == direction:
-			return TypedRead.flag(face, "secret")
-	return false
+	return KnownWays.secret_of(map, id, direction) and not secret_known(map, id, direction)
 
 static func secret_either(map: MapCatalogue, id: String, side: int, beside: Array) -> bool:
 	var direction := Grid.SIDES[side]
 	var row := WayRecords.side_row(map, id, direction)
-	if row.is_empty() and BakedEdges.secret_exit(map, id, direction):
+	if row.is_empty() and KnownWays.secret_of(map, id, direction):
 		return true
 	for face: Dictionary in TypedRead.dict(row, "faces").values():
 		if TypedRead.flag(face, "secret"):
 			return true
 	var back := Grid.SIDES[(side + 2) % 4]
 	for other: String in beside:
-		if secret_of(map, other, back):
+		if KnownWays.secret_of(map, other, back):
 			return true
 	for other: String in map.room_table.leads(id, direction):
-		if not beside.has(other) and secret_of(map, other, back):
+		if not beside.has(other) and KnownWays.secret_of(map, other, back):
 			return true
 	return false
 

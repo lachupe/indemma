@@ -12,6 +12,7 @@ const MARK_PROMPT: String = "rules-migrated-feat670"
 const MARK_VIEW_KEY: String = "rules-migrated-fix1312"
 const VIEW_KEY: String = "Ctrl+T"
 const VIEW_CYCLE: String = "#cycle view"
+const MARK_MODES: String = "rules-migrated-feat778"
 const TELL_PROMPT: String = "#prompt -pick=tellers tell: tell $0"
 const REPLY_PROMPT: String = "#prompt -pick=tellers -value=$tell tell: tell $0"
 const SHIPPED_COPIES: PackedStringArray = ["system", "templates"]
@@ -44,7 +45,7 @@ static func command_of(id: String) -> String:
 		"first_person": "#view first", "view.turn_left": "#turn left", "view.turn_right": "#turn right",
 		"large_map": "#window map", "large_transcript": "#cycle view", "inventory": "#window inventory",
 		"character_sheet": "#window sheet", "skills": "#window skills", "room_grid": "#window grid",
-		"overlay_editor": "#dev editor", "mob_panel": "#dev mobs",
+		"mob_panel": "#dev mobs",
 		"collector": "#dev collector", "assist": "#assist", "rescue": "#rescue", "save": "#rescue worst",
 		"order.hit": "order $follower hit $target", "order.kill": "order $follower kill $target",
 		"order.bash": "order $follower bash $target", "order.rescue": "order $follower rescue $me",
@@ -156,6 +157,7 @@ static func run(root: String) -> PackedStringArray:
 	said.append_array(migrate_tell_notice(root))
 	said.append_array(migrate_prompt_keys(root))
 	said.append_array(migrate_view_key(root))
+	said.append_array(migrate_modes(root))
 	said.append_array(migrate_highlights(root))
 	said.append_array(migrate_log_rules(root))
 	return said
@@ -188,6 +190,21 @@ static func flat_passes(root: String) -> PackedStringArray:
 		put(mark, "Rules rewritten once: %s.\n" % pass_info[2])
 	return said
 
+static func migrate_modes(root: String) -> PackedStringArray:
+	return config_pass(root, MARK_MODES, mode_lines, "#mode log rewritten to #mode transcript, #mode world to #mode log, an own #list view dropped")
+
+static func mode_lines(lines: PackedStringArray) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for line: String in lines:
+		if view_list_line(line):
+			continue
+		out.append(replace_word(replace_word(line, "#mode log", "#mode transcript"), "#mode world", "#mode log"))
+	return out
+
+static func view_list_line(line: String) -> bool:
+	var text: String = line.strip_edges()
+	return text.begins_with("#list ") and text.trim_prefix("#list ").get_slice("=", 0).strip_edges().to_lower() == "view"
+
 static func migrate_prompt_keys(root: String) -> PackedStringArray:
 	return config_pass(root, MARK_PROMPT, prompt_lines, "#tellto and #reply rewritten to #prompt -pick=tellers")
 
@@ -199,7 +216,7 @@ static func prompt_lines(lines: PackedStringArray) -> PackedStringArray:
 
 static func migrate_view_key(root: String) -> PackedStringArray:
 	return config_pass(root, MARK_VIEW_KEY, without_view_key,
-		"Ctrl+T on #cycle view dropped: Ctrl+L steps the view, Ctrl+T sets the target")
+		"Ctrl+T on #cycle view dropped: Ctrl+L steps the view")
 
 static func without_view_key(lines: PackedStringArray) -> PackedStringArray:
 	var out: PackedStringArray = []

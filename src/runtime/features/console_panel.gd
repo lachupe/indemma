@@ -598,6 +598,12 @@ func write_reply(text: String, color: String = "") -> void:
 	write_log_note(text, color, {"plain": text, "text": text, "local": true, "route": "log", "source": "client command",
 		"tags": ["client"]})
 
+func write_status(words: String, color: String = "") -> void:
+	if words.is_empty():
+		return
+	write_log_note(words, color, {"plain": words, "text": words, "local": true, "route": "log", "source": "status",
+		"tags": ["client"]})
+
 func echo(text: String, color: String = "") -> void:
 	line_shown.emit(text)
 	_ended_at_ga = false

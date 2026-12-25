@@ -1,4 +1,4 @@
-# guards: run.sh tests/run_all.sh tests/shared_split.py tools/lib/log_guard.py tools/place_by_hand.py tools/preflight.sh tools/py_tests.sh tools/python_test_timeout.py tests/test_step_folders_godot.py
+# guards: run.sh tests/run_all.sh tests/shared_split.py tools/lib/log_guard.py tools/place_by_hand.py tools/preflight.sh tools/py_tests.sh tools/python_test_timeout.py tools/typing_warnings.py tests/test_step_folders_godot.py
 """No slot (exit 75) is neither pass nor failure outside the landing's own tools too (FIX.1459): run.sh's import, on its own and under
 tests/run_all.sh, the preflight's place_by_hand probe and apply, and a Godot test's Python module. The slot tool is a stub; no Godot runs.
 
@@ -16,6 +16,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import place_by_hand  # noqa: E402
+import typing_warnings  # noqa: E402
 
 SLOT = '#!/usr/bin/env bash\nexit "${STUB_SLOT:-0}"\n'
 MODULE = """# runs: godot
@@ -62,6 +63,15 @@ class Scratch(unittest.TestCase):
         self.env = {k: v for k, v in os.environ.items() if not k.startswith(dropped)}
         self.env.update(MUME_MACHINE_CONF=str(self.tmp / "machine.conf"), TMPDIR=str(self.tmp), SCRATCH=str(self.tmp),
                         GIT_CEILING_DIRECTORIES=str(self.tmp))
+
+
+class TypingWarnings(unittest.TestCase):
+    def test_an_editor_without_a_slot_ends_75_and_a_broken_one_stays_an_error(self):
+        for ended, code in ((75, 75), (1, "typing_warnings: the editor ended (exit 1) before its language server answered")):
+            editor = mock.Mock(returncode=ended, **{"poll.return_value": ended})
+            with self.assertRaises(SystemExit) as stopped, mock.patch("sys.stderr"):
+                typing_warnings.Lsp(0, 5, editor)
+            self.assertEqual(stopped.exception.code, code)
 
 
 class RunShImport(Scratch):

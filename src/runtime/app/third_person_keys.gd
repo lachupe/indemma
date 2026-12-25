@@ -192,8 +192,7 @@ func show() -> void:
 		(label as SteadyLabel).target_pixels = LETTER_PIXELS
 		(label as SteadyLabel).kind = LabelKinds.LETTERS
 		DrawReach.no_end(label)
-		label.no_depth_test = true
-		label.render_priority = 2
+		(label as SteadyLabel).draw_over()
 
 ## Whether the exit `way` of `view` carries a label of its own (RoomExits.build_exit_marker()).
 static func worded(view: MapRoomView, way: String) -> bool:

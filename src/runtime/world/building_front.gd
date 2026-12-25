@@ -62,6 +62,11 @@ static func with_entrance(catalogue: MapCatalogue, shown: Dictionary, way: Dicti
 	out[PortalIcon.ENTRANCE_PIECE] = piece
 	return out
 
+static func door_of(icon: Node3D, box: AABB) -> Array[Vector3]:
+	if icon.has_meta(HouseKitCrown.DOOR_FOOT_META) and icon.has_meta(HouseKitCrown.DOOR_SIDE_META):
+		return [icon.get_meta(HouseKitCrown.DOOR_FOOT_META), RectIndex.side_normal(Grid.SIDES.find(str(icon.get_meta(HouseKitCrown.DOOR_SIDE_META))))]
+	return [Vector3(box.get_center().x, box.position.y, box.position.z), Vector3.FORWARD]
+
 static func rise_of(front: Dictionary) -> float:
 	return float(front.get("rise", 0.0))
 
@@ -247,8 +252,7 @@ static func mark_structure(root: LocalSpaceRoot) -> void:
 	var box: AABB = ModelFooting.bounds(root.icon)
 	if box.size == Vector3.ZERO:
 		return
-	var door: Vector3 = root.icon.get_meta(HouseKitCrown.DOOR_FOOT_META, Vector3(box.get_center().x, box.position.y, box.position.z))
-	root.icon.set_meta(STRUCTURE_META, [root.icon.transform, door, 1.0, box])
+	root.icon.set_meta(STRUCTURE_META, [root.icon.transform, door_of(root.icon, box)[0], 1.0, box])
 
 ## The t a building is drawn at (FEAT.297, ADR 0215), its near box `near` (the world's frame), the figure at `focus`, t_zoom `zoom`:
 ## the dial's t at the box's nearest point on the ground to the figure, as a tree's. No hold: the figure in a room touching the plot

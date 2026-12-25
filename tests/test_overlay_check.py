@@ -1,6 +1,7 @@
 """The overlay checks (bake/layout_py/overlay_check.py, OverlaySchema.patch_error/space_error as OverlayIO.read_file asks them) on
 made-up entries: each check takes a value the game reads and refuses one it drops, and a layer with a refused entry stops the read
 with the entry's reason."""
+import json
 import os
 import sys
 import unittest
@@ -12,6 +13,7 @@ from bake.layout_py import overlay_check as oc
 from bake.layout_py import overlay_load
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.room_rules.room_facts import world
+from bake.shared import overlay_defaults  # noqa: E402
 from bake.side_pieces import side_kits  # noqa: E402
 
 PROP = next(iter(world.prop_rules()["kinds"]))
@@ -112,6 +114,10 @@ SPACE_VALUES = {
     "space_flag": (False, "yes"),
     "town_gate": ("great", "small"),
     "earthworks": ({"bank": {"line": [[0.0, 0.0], [1.0, 1.0]], "top": 2.0}, "storey": 1.0}, {"bank": {"line": [[0.0, 0.0]], "top": 2.0}}),
+    "hillside": ({"storey": 0, "area": [0.0, 0.0, 2.0, 4.0], "lines": [{"x": 0.0, "points": [[0.0, 0.0], [4.0, 9.2]]}], "rooms": ["mume:1"],
+                  "ramps": {"mume:2": [[0.0, 4.6], [1.0, 9.2]]}, "over": ["mume:3"], "evidence": "stated"},
+                 {"storey": 0, "area": [0.0, 0.0, 2.0, 4.0], "lines": [{"x": 0.0, "points": [[4.0, 0.0], [0.0, 9.2]]}], "rooms": ["mume:1"],
+                  "evidence": "stated"}),
     "ring_course": ([{"parts": [{"kind": "stone", "points": [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]],
                                  "reason": "quoted"}], "towers": [{"at": [0.0, 0.0], "reason": "stated"}]}],
                     [{"parts": [{"kind": "stone", "points": [[0.0, 0.0]], "reason": "quoted"}]}]),
@@ -158,6 +164,15 @@ class PatchChecks(unittest.TestCase):
         self.assertFalse(oc.valid_value("house_model", "res://src/runtime/houses/unregistered.tscn"))
         self.assertFalse(oc.valid_value("house_model", "res://scenes/world.tscn"))
 
+    def test_a_house_model_may_be_a_built_kit_design_and_no_other_json(self):
+        built = sorted(f for f in os.listdir(os.path.join(ROOT, "data", "house_kit", "plain")) if f.startswith("ruin-"))
+        self.assertTrue(built)
+        for name in built:
+            self.assertTrue(oc.valid_value("house_model", "res://data/house_kit/plain/" + name), name)
+        for wrong in ("res://data/house_kit/plain/ruin-stone-old-9.9.front.json", "res://data/house_kit/plain/" + built[0].removesuffix(".json"),
+                      "res://data/house_kit/plain/../standing.json", "res://data/house_kit/standing.json", "res://data/model_doors.json"):
+            self.assertFalse(oc.valid_value("house_model", wrong), wrong)
+
     def test_a_railing_names_the_balustrade_it_is_made_as_and_nothing_else_does(self):
         for make in oc.RAIL_MAKES:
             self.assertTrue(oc.valid_value("side_kinds", {"east": {"kind": "railing", "make": make}}))
@@ -173,6 +188,11 @@ class PatchChecks(unittest.TestCase):
     def test_a_waterfall_down_a_wall_names_its_side(self):
         self.assertTrue(oc.valid_waterfall({"side": "west", "partner": "wall"}))
         self.assertFalse(oc.valid_waterfall({"side": "", "partner": "wall"}))
+
+    def test_only_a_fall_down_a_wall_comes_out_of_a_hole(self):
+        self.assertTrue(oc.valid_waterfall({"side": "west", "partner": "wall", "hole": 4.6}))
+        for wrong in ({"partner": "across"}, {"partner": "wall", "hole": 0.2}, {"partner": "wall", "hole": 40.0}, {"partner": "wall", "hole": "high"}):
+            self.assertFalse(oc.valid_waterfall({"side": "west", "hole": 4.6, **wrong}))
 
     def test_an_unknown_kind_is_refused(self):
         self.assertFalse(oc.valid_value("weather", "rain"))
@@ -326,6 +346,23 @@ class RingCourseFault(unittest.TestCase):
         self.assertEqual([ring_course.assembly_at(courses, room, side) for side in ("north", "east", "south", "west")], ["log-gate", "", "", ""])
         self.assertEqual([ring_course.assembly_at(courses, past, side) for side in ("north", "east", "south", "west")], ["", "", "", ""])
         self.assertEqual(ring_course.assembly_at(None, room, "north"), "")
+
+
+class Shipped(unittest.TestCase):
+    def test_the_layout_step_takes_every_row_of_the_shipped_layers(self):
+        faults, read = [], 0
+        for name in overlay_defaults.DEFAULTS:
+            path = os.path.join(ROOT, name)
+            if name.endswith("found.json") or not os.path.exists(path):
+                continue
+            with open(path, encoding="utf-8") as handle:
+                layer = json.load(handle)
+            for group in overlay_load.GROUPS:
+                rows = layer.get(group) or {}
+                read += len(rows)
+                faults += [fault for key, row in rows.items() if (fault := oc.entry_error(group, key, row, path))]
+        self.assertEqual(faults, [])
+        self.assertGreater(read, 0)
 
 
 if __name__ == "__main__":

@@ -53,6 +53,8 @@ them and drops what contradicts them (`normalised`).
 - **Stamps.** Each stored line carries `key` (`mume:<id>` or `mm:<id>`, the overlay's keys), `text_hash` (12 hex of
   the sha256 of the room's name, texts, flags and exits, kept by `prepare` and stamped by `check` and `store`), and
   `reader` `{model, prompt, date}`. A changed text makes the line stale (`room_reading.py stale`).
+  The loader (`bake/surface/land_world.py` `load`) uses the rows without looking at the hash, so
+  `tests/test_readings_stale.py` is what guards it.
 - **Coverage.** `index.json` lists per area the rooms, prompts and readers: 29,937 rooms, all rr-6, all
   `claude-sonnet-5-5`. The sides reading holds 10,094 rooms at sd-2.
 - **Check.** Key known, hash current, every quote a verbatim substring of the room's own text (whitespace folded),
@@ -249,7 +251,10 @@ fitted thresholds. A changed value changes `digest()`, which re-runs the space r
 Inputs: the map (`python3 tools/store_paths.py map`), the Pandora map (`store_paths.py pandora`) and Arda come from the
 store (`tools/store.sh pull`). Every step is a command:
 
-1. **Stale rooms.** `python3 tools/room_reading.py stale --map=MAP data/world/readings/`.
+1. **Stale rooms.** `python3 tools/room_reading.py stale --map=MAP data/world/readings/`. It names one line a room (`stale` for a room reading,
+   `stale-sides` for a sides reading, `double` for a key stored twice) and exits 1 on doubles. `--drop-doubles` removes
+   the older copy of a key that lies in another area's file and no longer fits its room (only in `.jsonl.gz`; a copy
+   that still fits stays); it never restamps a hash. `tests/test_readings_stale.py` runs the same check in the quick gate.
 2. **Room reading.** One room or a list: `room_reading.py prepare --map=MAP --keys=mume:ID,... --out=b.json`. An area:
    `prepare --map=MAP --area=AREA --all --out-dir=DIR --skip-done=data/world/readings`, then
    `room_reading.py runner-args DIR` and the Workflow runner `tools/room_reading_workflow.js` with those args.

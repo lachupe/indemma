@@ -1,6 +1,6 @@
 class_name RoomBorders
 extends RefCounted
-## The borders of a room's closed sides that are not a band (RoomBands.build_band()): the run of a bank or a hedge along a
+## The borders of a room's closed sides that are not a band: the run of a bank or a hedge along a
 ## side (build_natural_boundary()), the accents of a side the land holds (build_land_border(): rocks, a lip, cairns, a wall,
 ## a hedge, a fence, trees, reeds) and whether a side is a cliff whose face is its border (cliff_side()), a town's fence, and
 ## the tone of a bank's stones. Moved out of RoomBands as a group (R4 of docs/tasks/optimize/PLAN.md); each function takes
@@ -104,7 +104,7 @@ static func inline_run(view: MapRoomView, batch: BarrierBatch, side: int, plane:
 		if opening and door and absf(slot + nudge - centre) < 2.2:
 			# Beside the frame: no wider than reaches its post.
 			width = maxf(2.0 * (absf(slot + nudge - centre) - view.DOOR_POST - view.DOOR_POST_WIDTH / 2.0), 0.2)
-		var reach: float = NatureKit.radius_of(piece)
+		var reach: float = NatureMeshes.drawn_radius_of(piece)
 		var spread: float = (width * 0.5) / reach if reach > 0.0 else 1.0
 		var roll: float = rng.randf()
 		var tall: float = (1.9 if kind == "rock" else 1.5) * (rng.randf_range(1.3, 1.55) if roll < 0.18
@@ -336,7 +336,7 @@ static func run_site(view: MapRoomView, site: BorderSite, spec: Dictionary, pool
 		site.extras = NatureKit.present(extras)
 	for piece: String in pool + site.extras:
 		site.meshes[piece] = NatureMeshes.mesh(piece)
-		site.sizes[piece] = [NatureKit.height_of(piece), NatureKit.radius_of(piece)]
+		site.sizes[piece] = [NatureKit.height_of(piece), NatureMeshes.drawn_radius_of(piece)]
 
 ## The pieces of `site` laid out (its `out`; how many stood in `stood`): a growth, a natural or a built run. Reads the site alone: on
 ## RoomPlans' worker with its lane held, or on the main thread (RoomPlans.plan(), now()).
@@ -462,9 +462,13 @@ static func land_across(view: MapRoomView, side: int) -> bool:
 	if catalogue == null:
 		return false
 	var water: Array[String] = Vocab.terrain("water_and_under")
+	var facing: String = BakedRooms.opposite(Grid.SIDES[side])
 	for other: Variant in rooms_across(view, side, catalogue):
-		if not BakedRooms.word(catalogue, str(other), "floor_terrain") in water:
-			return true
+		if BakedRooms.word(catalogue, str(other), "floor_terrain") in water:
+			continue
+		if facing in BakedRooms.record(catalogue, str(other), "waterfront").get("water_sides", []):
+			continue
+		return true
 	return false
 
 ## Whether no room is across side `side` of `view`: the rim rule then reads the whole cell across (RIM_ACROSS_FREE).
@@ -861,7 +865,7 @@ static func growth_site(view: MapRoomView, site: BorderSite) -> void:
 	site.light = GraphicsSettings.live_barrier_detail() == "light"
 	for name: String in trees:
 		site.meshes[name] = NatureMeshes.mesh(name)
-		site.sizes[name] = [NatureKit.height_of(name), NatureKit.radius_of(name)]
+		site.sizes[name] = [NatureKit.height_of(name), NatureMeshes.drawn_radius_of(name)]
 	for name: String in [site.mass, site.scrub]:
 		site.meshes["hedge:" + name] = NatureMeshes.hedge_mesh(name)
 	for kind: String in ["stem", "bramble", "trunk"]:

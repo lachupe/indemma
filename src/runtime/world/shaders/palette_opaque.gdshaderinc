@@ -8,6 +8,10 @@ uniform float cut_y = 1.0e6;
 #endif
 global uniform bool ground_fine;
 
+#ifdef PALETTE_SCAN
+#include "res://src/runtime/world/shaders/palette_scan.gdshaderinc"
+#endif
+
 #ifdef FRAME_SOIL
 uniform sampler2DArray gs_albedo_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform sampler2D frame_cover : filter_nearest, repeat_disable;
@@ -18,6 +22,8 @@ uniform vec4 rock_sample;
 uniform vec4 grass_sample;
 uniform vec4 soil_sample;
 uniform vec2 soil_origin;
+uniform sampler2D way_roads : filter_nearest, repeat_disable;
+uniform int way_road_count;
 
 vec3 soil_grain(vec2 at, vec4 layer) {
 	vec3 ratio = texture(gs_albedo_map, vec3(at, layer.w)).rgb / layer.rgb;
@@ -60,6 +66,26 @@ vec3 retaining_stone(vec3 colour, vec2 wall, float away, bool wet) {
 	return colour * stone * mix(vec3(0.36, 0.47, 0.33), vec3(1.0), stone_dry);
 }
 
+vec3 way_road(vec3 ground, vec3 colour, vec3 world, vec3 face) {
+	vec3 laid = ground;
+	for (int i = 0; i < way_road_count; i++) {
+		vec4 strip = texelFetch(way_roads, ivec2(i, 0), 0);
+		vec4 layer = texelFetch(way_roads, ivec2(i, 1), 0);
+		vec4 look = texelFetch(way_roads, ivec2(i, 2), 0);
+		vec2 over = max(strip.xy - world.xz, world.xz - strip.zw);
+		float outside = max(over.x, over.y) + (cover_noise((world.xz + soil_origin) * 0.9) - 0.5) * look.y * 1.6;
+		float share = (1.0 - smoothstep(-look.y, look.y, outside)) * smoothstep(0.60, 0.95, face.y);
+		if (share > 0.0) {
+			vec3 weights = vec3(0.299, 0.587, 0.114);
+			vec3 hue = mix(vec3(dot(layer.rgb, weights)), layer.rgb, 0.5);
+			vec3 grain = texture(gs_albedo_map, vec3((world.xz + soil_origin) / look.x, layer.w)).rgb / layer.rgb;
+			vec3 stone = hue * (dot(colour, weights) * look.z / max(dot(hue, weights), 0.001)) * clamp(grain, vec3(0.45), vec3(1.55));
+			laid = mix(laid, stone, share);
+		}
+	}
+	return laid;
+}
+
 vec3 frame_surface(vec3 colour, vec3 world, vec3 face, float away, vec2 masonry) {
 	vec2 at = world.xz + soil_origin;
 	if (masonry.x > 0.5 && cover_scale > 0.0) {
@@ -78,7 +104,7 @@ vec3 frame_surface(vec3 colour, vec3 world, vec3 face, float away, vec2 masonry)
 	pigment = mix(pigment, vec3(1.0), stone);
 	pigment *= mix(0.84, 1.14, patches) * mix(vec3(1.0), grain, 0.86);
 	float weight = step(0.9, instance_tint.a) * (1.0 - smoothstep(170.0, 320.0, away));
-	return colour * mix(vec3(1.0), pigment, weight);
+	return mix(colour, way_road(colour * pigment, colour, world, face), weight);
 }
 #endif
 
@@ -86,17 +112,26 @@ void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 face = cover_face(world, INV_VIEW_MATRIX[3].xyz);
 #ifdef PALETTE_CUT
-	if (world.y > cut_y || sight_cleared(world, FRAGCOORD.xy)) {
+	if (sight_cleared(world, VERTEX, (VIEW_MATRIX * vec4(sight_figure, 1.0)).xyz, PROJECTION_MATRIX[3][3] > 0.5) || world.y > cut_y) {
 #else
-	if (sight_cleared(world, FRAGCOORD.xy)) {
+	if (sight_cleared(world, VERTEX, (VIEW_MATRIX * vec4(sight_figure, 1.0)).xyz, PROJECTION_MATRIX[3][3] > 0.5)) {
 #endif
 		discard;
 	}
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;
 	float away = length(eye - world);
+#ifdef PALETTE_SCAN
+	vec3 to_eye = (eye - world) / max(away, 0.001);
+	vec2 seen = UV;
+	ScanRead scan = scan_read(UV, world, face, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), to_eye, away, ground_fine);
+#else
 	vec2 seen = relief > 0.0 && use_texture ? rock_relief_uv(UV, world, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), (eye - world) / max(away, 0.001), source_texture, relief,
 		ground_fine ? rock_parallax_share(away) : 0.0, ground_fine ? rock_parallax_steps(away) : 0) : UV;
+#endif
 	vec3 surface = surface_detail(palette_albedo(seen).rgb, world, face, eye);
+#ifdef PALETTE_SCAN
+	surface = clamp(surface * scan.colour * mix(1.0, scan.occlusion, 0.55), vec3(0.0), vec3(1.0));
+#endif
 #ifdef FRAME_SOIL
 	surface = frame_surface(surface, world, face, away, UV);
 #endif
@@ -106,8 +141,15 @@ void fragment() {
 	float pbr_metal = 0.0;
 	palette_pbr(lit_albedo, world, face, ground_fine, pbr_rough, pbr_spec, pbr_metal);
 	ALBEDO = to_output(lit_albedo);
+#ifdef PALETTE_SCAN
+	NORMAL = normalize((VIEW_MATRIX * vec4(scan.normal, 0.0)).xyz);
+	ROUGHNESS = clamp(pbr_rough + (scan.roughness - 0.78) * 0.7, 0.2, 1.0);
+	AO = scan.occlusion;
+	AO_LIGHT_AFFECT = 0.4;
+#else
 	NORMAL = mapped_normal(NORMAL, VERTEX, UV, seen);
 	ROUGHNESS = pbr_rough;
+#endif
 	SPECULAR = pbr_spec;
 	METALLIC = pbr_metal;
 }

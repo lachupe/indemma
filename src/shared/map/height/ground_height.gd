@@ -768,6 +768,10 @@ func plate_rim(id: String) -> Dictionary:
 func is_fixed(id: String) -> bool:
 	return land.surface != null and land.surface.room_fixed.has(id)
 
+func is_aloft(id: String) -> bool:
+	var fixed: Variant = land.surface.room_fixed.get(id) if land.surface != null else null
+	return fixed is Dictionary and str((fixed as Dictionary).get("kind", "")) == "aloft"
+
 func deck_arch(id: String) -> float:
 	var fixed: Variant = land.surface.room_fixed.get(id) if land.surface != null else null
 	return float((fixed as Dictionary).get("arch", 0.0)) if fixed is Dictionary else 0.0
@@ -832,6 +836,10 @@ func edge(id: String) -> PackedFloat32Array:
 	if building_sockets.has(id):
 		return PackedFloat32Array()
 	return _floats(id, "ed")
+
+func on_slope(id: String) -> bool:
+	var map: MapLayout = layout()
+	return map != null and map.frame_of(id) != MapLayout.WORLD and edge(id).size() == ReliefMaths.GRID_SIZE
 
 func plain_relief(id: String) -> PackedFloat32Array:
 	if building_sockets.has(id):

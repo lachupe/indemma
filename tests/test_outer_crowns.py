@@ -5,6 +5,7 @@ import os
 import unittest
 from dataclasses import replace
 
+from bake.ways import way_records
 from tools.house_lab import homes
 from tools.house_lab import outer_crowns as outer
 
@@ -101,7 +102,7 @@ class OuterCrownsTest(unittest.TestCase):
     def test_a_home_stands_at_the_way_with_a_door_of_its_own_size(self):
         for kind in homes.table()["types"]:
             for side in ("north", "south", "east", "west"):
-                doc = outer.home_plan(kind, "test", "", ("back",), False, "test", ["in"], self.entrance_rows(side))
+                doc = outer.home_plan(homes.look_of(kind, "test"), "test", False, "test", ["in"], self.entrance_rows(side))
                 leaf, = [p for p in doc["placements"] if p["part"] == "door_leaf"]
                 self.assertEqual(leaf["size"][:2], homes.table()["doors"][homes.table()["types"][kind]["door"]])
                 self.assertEqual(doc["door_side"], side)
@@ -112,7 +113,7 @@ class OuterCrownsTest(unittest.TestCase):
         rows = self.entrance_rows("south")
         rows["way"]["faces"]["a"]["window"]["width"] = 1.0
         with self.assertRaisesRegex(ValueError, "incompatible"):
-            outer.home_plan("hut", "test", "", (), False, "test", ["in"], rows)
+            outer.home_plan(homes.look_of("hut", "test"), "test", False, "test", ["in"], rows)
 
     def test_the_name_decides_the_home_before_the_kind(self):
         self.assertEqual(outer.home_kind(["inside the barn"], "farm"), "barn")
@@ -128,7 +129,20 @@ class OuterCrownsTest(unittest.TestCase):
             look = held["look"]
             made = homes.laid(homes.Look(**{key: tuple(value) if isinstance(value, list) else value for key, value in look.items() if key != "seed"}), look["seed"], held["door_side"])
             self.assertEqual(json.loads(json.dumps(made["placements"])), held["placements"])
-            self.assertEqual(held["way_opening"], [2.95, 3.5])
+
+    def test_the_stored_homes_fit_the_way_they_stand_at(self):
+        path = way_records.path_in(outer.EDGES_PATH.parent)
+        if not os.path.exists(path):
+            self.skipTest("no baked ways")
+        with open(OUTER_PATH, encoding="utf-8") as handle:
+            spaces = json.load(handle)["spaces"]
+        rows = way_records.read_sides(path)
+        for space in outer.HOMES:
+            held, row = spaces[space], rows[spaces[space]["way"]]
+            for face in row["faces"].values():
+                self.assertEqual(held["way_opening"], [face["window"]["width"], face["window"]["height"]], space)
+            leaf, = [p for p in held["placements"] if p["part"] == "door_leaf"]
+            self.assertTrue(all(part <= whole for part, whole in zip(leaf["size"][:2], held["way_opening"], strict=True)), space)
 
 
 if __name__ == "__main__":

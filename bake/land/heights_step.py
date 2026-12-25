@@ -33,6 +33,7 @@ from bake.land.land_stage import land_stage  # noqa: E402
 from bake.land.read_stage import read_stage, settle_of  # noqa: E402
 from bake.land.solve_stage import solve_stage  # noqa: E402
 from bake.land.story import floor_shifts, stamped_floors  # noqa: E402
+from bake.room_rules import aloft_tree  # noqa: E402
 from bake.shared import keys, stage_clocks, story_cache  # noqa: E402
 from bake.shared import paths as store_paths
 from bake.shared.common import log  # noqa: E402
@@ -117,7 +118,8 @@ def trial(args, objects, settle, pass_name, shifts):
     _fine, stamped, _overlaps, _report, extra, _surface = fine_stage(
         one.rooms, one.height, one.rooms_height, one.surface, water, one.in_spaces - house_rooms, one.spaces_source.get("realised", {}), one.box,
         one.texels, one.width, one.rows, float(one.heights.get("detail", 1.0)), settle, one.solve["flows"],
-        {"hand": False, "floors_only": True, "house_rooms": sorted(house_rooms), "land_rooms": map_spaces.land_kept(one.spaces_source)})
+        {"hand": False, "floors_only": True, "house_rooms": sorted(house_rooms), "land_rooms": map_spaces.land_kept(one.spaces_source),
+         "aloft": sorted(aloft_tree.found_aloft())})
     one.mark("floors")
     made = floor_shifts(one.story["solved"], stamped_floors(stamped, extra["fixed"]))
     log("  the story's shifts: %d rooms" % len(made))

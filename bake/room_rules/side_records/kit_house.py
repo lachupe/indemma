@@ -22,7 +22,7 @@ KINDS = os.path.join(PROJECT, "data", "house_kit", "plain_houses.json")
 FACES = ("front", "back", "right", "left")
 STEPS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 RUIN_NAMES = ("ruin", "ruins", "ruined", "roofless")
-STATES = ("kept", "old", "ramshackle", "roofed")
+STATES = ("kept", "old", "ramshackle", "roofed", "cottage")
 GAP, AIRY = "_open", "airy"
 WHOLE, HOLED, HALF, GONE = ROOF_STATES = ("whole", "holed", "half", "gone")
 BROKEN = {HOLED: "kit_house.ROOF_HOLED", HALF: "kit_house.ROOF_HALF", GONE: "kit_house.ROOF_GONE"}
@@ -188,21 +188,17 @@ def people_of(w, rooms):
     return max(count, key=lambda people: (count[people], people), default=own)
 
 
-def wall_named(kind, said, read, people):
+def wall_of(w, rooms, kind):
     table = kinds()
-    own = table["types"][kind].get("wall") or table["people_walls"].get(people) or table["own_walls"][kind]
+    said = " ".join(said_by(w, room) for room in rooms)
+    own = table["types"][kind].get("wall") or table["people_walls"].get(people_of(w, rooms)) or table["own_walls"][kind]
     if table["types"][kind].get("one_wall"):
         return own
     for word, wall in table["said_walls"].items():
         if says(said, [word]):
             return wall
-    return next((table["read_walls"][wall] for wall in read if wall in table["read_walls"]), own)
-
-
-def wall_of(w, rooms, kind):
-    said = " ".join(said_by(w, room) for room in rooms)
     read = [(w.resolve(room).get("materials") or {}).get("walls") for room in rooms]
-    return wall_named(kind, said, read, people_of(w, rooms))
+    return next((table["read_walls"][wall] for wall in read if wall in table["read_walls"]), own)
 
 
 def falling_named(name, said):

@@ -8,7 +8,7 @@ const FLUSH: float = 0.95
 const BOLD_ALPHA: float = 0.5
 const CORE_ALPHA: float = 0.9
 
-enum Level { BOTH, FAR, RELIEF }
+enum Level { BOTH, FAR, RELIEF, FORM }
 
 
 class Laid:
@@ -22,6 +22,7 @@ class Laid:
 	var tones := PackedColorArray()
 	var index := PackedInt32Array()
 	var bold := PackedInt32Array()
+	var far := PackedInt32Array()
 	var core := PackedInt32Array()
 	var rows := PackedInt32Array()
 	var alone: bool = false
@@ -36,19 +37,21 @@ class Fill:
 	var lanterns := PackedVector3Array()
 	var waits := PackedStringArray()
 
-	func take(rows: PackedInt32Array, parts: Array[Dictionary], flat: bool = false) -> void:
+	func take(rows: PackedInt32Array, parts: Array[Dictionary], flat: bool = false, form: bool = false) -> void:
 		var level: Level = Level.RELIEF if flat else Level.BOTH
 		for shape: Dictionary in parts:
 			var bold: PackedInt32Array = shape["bold"]
 			var whole: PackedInt32Array = shape["index"]
 			if bold.size() < whole.size():
 				level = Level.FAR
+		if form and level == Level.FAR:
+			level = Level.FORM
 		for at: int in rows:
 			taken[at] = level
 
 	func keep(part: Laid, rows: PackedInt32Array) -> void:
 		part.rows = rows
-		if taken[rows[0]] != Level.FAR and not part.alone:
+		if taken[rows[0]] not in [Level.FAR, Level.FORM] and not part.alone:
 			part.bold = PackedInt32Array()
 		laid.append(part)
 
@@ -300,6 +303,23 @@ static func in_sight(shape: Dictionary, field: String, back: bool, ends: bool) -
 	return kept
 
 
+static func facing_out(shape: Dictionary) -> PackedInt32Array:
+	if not shape.has("outward"):
+		var vertices: PackedVector3Array = shape["vertices"]
+		var normals: PackedVector3Array = shape["normals"]
+		var index: PackedInt32Array = shape["bold"]
+		var kept := PackedInt32Array()
+		for i: int in range(0, index.size(), 3):
+			var from := vertices[index[i]]
+			var way := (vertices[index[i + 1]] - from).cross(vertices[index[i + 2]] - from).normalized()
+			if way.dot(normals[index[i]]) < 0.0:
+				way = -way
+			if way.z > FLUSH:
+				kept.append_array(index.slice(i, i + 3))
+		shape["outward"] = kept
+	return shape["outward"]
+
+
 static func within(size: Vector3, limits: Array) -> bool:
 	if limits.size() != 2:
 		return false
@@ -457,7 +477,8 @@ static func _fill_piece(out: Fill, at: int, row: Dictionary, kit: Dictionary, st
 	if parts.is_empty() or not holds(size, hold):
 		return
 	var given := PackedInt32Array([at])
-	out.take(given, parts, TypedRead.flag(spec, "along") and TypedRead.text(row, "role") == "detail")
+	var far_surfaces := TypedRead.arr(spec, "far")
+	out.take(given, parts, TypedRead.flag(spec, "along") and TypedRead.text(row, "role") == "detail", not far_surfaces.is_empty())
 	var surfaces := TypedRead.dict(spec, "surfaces")
 	if spec.has("lantern"):
 		out.lanterns.append(pose * triple(TypedRead.arr(spec, "lantern")))
@@ -465,6 +486,8 @@ static func _fill_piece(out: Fill, at: int, row: Dictionary, kit: Dictionary, st
 		var laid := lay(bare(shape, TypedRead.dict(spec, "hides"), TypedRead.text(row, "part")), pose, triple(TypedRead.arr(spec, "made")), hold, size, TypedRead.flag(spec, "along"))
 		_finish(laid, TypedRead.dict_of(surfaces.get(shape["surface"], row)))
 		laid.alone = TypedRead.text(row, "shape") == "anchor"
+		if far_surfaces.has(shape["surface"]):
+			laid.far = facing_out(shape)
 		out.keep(laid, given)
 
 
@@ -476,7 +499,7 @@ static func stand(slot: String, own: String) -> MeshInstance3D:
 	for surface: int in node.mesh.get_surface_count() if node.mesh != null else 0:
 		var given := node.mesh.surface_get_material(surface)
 		var finish := TypedRead.dict(TypedRead.dict(spec, "surfaces"), given.resource_name if given != null else "")
-		node.set_surface_override_material(surface, HouseKitCrown.material_for(TypedRead.text(finish, "material", own)))
+		node.set_surface_override_material(surface, HouseScans.material_for(TypedRead.text(finish, "material", own)))
 	return node
 
 
@@ -521,15 +544,21 @@ static func piece_for(row: Dictionary, kit: Dictionary) -> Dictionary:
 	return {}
 
 
-static func leaf(row: Dictionary, size: Vector3, hinge_left: bool, kit: Dictionary) -> Laid:
+static func leaf(row: Dictionary, size: Vector3, hinge_left: bool, kit: Dictionary) -> Array[Laid]:
+	var made: Array[Laid] = []
 	var spec := piece_for(row.merged({"size": [size.x, size.y, size.z]}, true), kit)
 	if not TypedRead.flag(spec, "hung"):
-		return null
+		return made
 	var hold := triple(TypedRead.arr(spec, "hold"))
 	var parts := shapes(TypedRead.text_of(TypedRead.arr(spec, "files")[0 if hinge_left else 1]))
-	if parts.size() != 1 or not holds(size, hold):
-		return null
-	return lay(parts[0], Transform3D.IDENTITY, triple(TypedRead.arr(spec, "made")), hold, size)
+	if parts.is_empty() or not holds(size, hold):
+		return made
+	var surfaces := TypedRead.dict(spec, "surfaces")
+	for shape: Dictionary in parts:
+		var laid := lay(shape, Transform3D.IDENTITY, triple(TypedRead.arr(spec, "made")), hold, size)
+		_finish(laid, TypedRead.dict_of(surfaces.get(shape["surface"], row)))
+		made.append(laid)
+	return made
 
 
 static func _fill_stacks(out: Fill, rows: Array, kit: Dictionary, stock: Stock) -> void:

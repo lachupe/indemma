@@ -1,0 +1,59 @@
+{
+ "name": "hand-20261224-fornost-cliff",
+ "who": "the user, 2026-12-24 (FIX.1614, Fornost's sewer inside the High Cliff)",
+ "rooms": [
+  {
+   "room": "map:4020",
+   "frame": "space:fornost-erain",
+   "at": [
+    214.0,
+    -11.0,
+    1.0
+   ],
+   "evidence": "The user, 2026-12-24, of the sewer over Fornost's pond: \"how can they push though sewer ABOVE? If thats the western part, the sewer should be sort of west and above from the buildings. I.e. the city is below and to the east of the old castle\"; then: \"you are allowed to fix such things, report though\" (FIX.1614). The sewer's end (4020) one cell west, out from over the pond (3852) and into the cliff beside it, a storey up: \"flows through an old, rusted grating at the eastern end of the tunnel. Outside the grating, you can see trees, and a couple of feet down, a small pond\". Its way down to the pond is a climb down the rock beside it, not stairs. Undo: drop this line",
+   "fields": {
+    "ways": {
+     "down": "climb"
+    }
+   }
+  },
+  {
+   "room": "map:4019",
+   "frame": "space:fornost-erain",
+   "at": [
+    213.0,
+    -11.0,
+    1.0
+   ],
+   "evidence": "The user, 2026-12-24, of the sewer over Fornost's pond: \"how can they push though sewer ABOVE? If thats the western part, the sewer should be sort of west and above from the buildings. I.e. the city is below and to the east of the old castle\"; then: \"you are allowed to fix such things, report though\" (FIX.1614). The \"low, moist tunnel\" (4019) one cell west with the sewer's end (4020), inside the cliff. Undo: drop this line"
+  },
+  {
+   "room": "map:4018",
+   "frame": "space:fornost-erain",
+   "at": [
+    213.0,
+    -12.0,
+    1.0
+   ],
+   "evidence": "The user, 2026-12-24, of the sewer over Fornost's pond: \"how can they push though sewer ABOVE? If thats the western part, the sewer should be sort of west and above from the buildings. I.e. the city is below and to the east of the old castle\"; then: \"you are allowed to fix such things, report though\" (FIX.1614). The \"small cavern\" (4018) one cell west with the tunnel (4019), inside the cliff and no longer over the garden's cell (119733). Undo: drop this line"
+  },
+  {
+   "room": "map:3852",
+   "frame": "space:fornost-erain",
+   "evidence": "The user, 2026-12-24, of the sewer over Fornost's pond: \"how can they push though sewer ABOVE? If thats the western part, the sewer should be sort of west and above from the buildings. I.e. the city is below and to the east of the old castle\"; then: \"you are allowed to fix such things, report though\" (FIX.1614). The pond (3852) keeps its place. Undo: drop this line",
+   "fields": {
+    "ways": {
+     "up": "climb"
+    },
+    "waterfall": {
+     "side": "west",
+     "partner": "wall",
+     "hole": 4.6,
+     "width": 1.6,
+     "origin": "hand",
+     "evidence": "The user, 2026-12-24, of the sewer over Fornost's pond: \"how can they push though sewer ABOVE? If thats the western part, the sewer should be sort of west and above from the buildings. I.e. the city is below and to the east of the old castle\"; then: \"you are allowed to fix such things, report though\" (FIX.1614). Its words: \"A small, decorative stream of water flows through a hole in the side of the cliff a dozen or so feet above the surface, and gently plunges down into the pond\"; the hole at the tunnel's floor, a storey up (hand-20261224-fornost-cliff). Undo: drop this line"
+    }
+   }
+  }
+ ]
+}

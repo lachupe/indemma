@@ -22,10 +22,10 @@ from typing import NamedTuple
 
 import numpy as np
 
-from bake.shared import count_bands
+from bake.shared import count_bands, keyed_table
 from bake.shared import reads, surface_resume
 from bake.shared.common import PROJECT, is_deck, log
-from bake.land import landform_field
+from bake.land import aloft_deck, landform_field
 from bake.shared.world_io import derived_coarse
 from bake.shared.fineio import read_fine
 from bake.shared.grid import CELL_UNITS, FINE, STEP_MAX, rect_texels
@@ -34,7 +34,8 @@ from bake.inputs.hand_readers import read_hand_summits, read_land_extras
 from bake.shared.manifest import outputs_off
 from bake.planes.mouth_faults import mouth_faults
 from bake.verification.place_checks import verify_places, verify_standing_houses
-from bake.land.settle import DECK_UNDERSIDE, deck_end_gap, passage_floor
+from bake.land.deck_floor import down_of, headroom_faults, model_hang
+from bake.land.settle import DECK_UNDERSIDE, MODEL_KEPT, deck_end_gap, passage_floor
 from bake.land.story import STORY_CAP, ground_at, stacked_storeys, storey_seat
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, STORY_TOLERANCE
 from bake.shared.world_io import inflate, read_coarse, read_fine_grid, read_raster, read_runs, runs_mask
@@ -57,7 +58,7 @@ STAGES = {
     ROOMS: Stage("3y", "verify_rooms_verdict", "verify.rooms", ("door_secrets",)),
     LAND: Stage("7y", "verify_land_verdict", "verify.land", (
         "fine_file", "doors", "surface_floors", "pits", "held", "straight_faces", "open_sides", "mouth_land", "water_verdict",
-        "planes_tiles", "canyon_exits", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage",
+        "planes_tiles", "canyon_exits", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage", "deck_headroom", "aloft_decks",
         "gem_thresholds", "house_faults", "house_pads", "dry_plates_sea", "gem_rims", "landmarks", "edge_table", "side_letters", "footprint_levels",
         "way_in_words", "water_spikes", "places", "storey_seats")),
     SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "secret_faces", "art_walls", "own_walls", "side_rows", "support")),
@@ -561,7 +562,7 @@ def _verify_fine(folder, pieces, exported=False):
     run("planes_tiles", lambda: verify_planes_tiles(folder, expect))
     run("canyon_exits", lambda: verify_canyon_exits(folder, expect))
     run("ground", lambda: verify_ground(folder, expect))
-    run("ground_ways", lambda: verify_ground_ways(folder, w.fine(), w.world(), expect))
+    run("ground_ways", lambda: verify_ground_ways(folder, w.fine(), w.world(), expect, w.water()))
     run("seats", lambda: verify_seats(folder, expect))
     run("layout_pieces", lambda: verify_layout_pieces(folder, expect, exported), lambda: layouts_code(exported, pieces))
     run("land_faces", lambda: verify_land_faces(folder, w.world(), expect))
@@ -571,6 +572,8 @@ def _verify_fine(folder, pieces, exported=False):
     run("summit_floors", lambda: verify_summit_floors(landform_field.load(folder), w.heights(), expect))
     run("deck_ends", lambda: verify_deck_ends(w.heights(), expect))
     run("deck_passage", lambda: verify_deck_passage(w.heights(), w.water(), expect))
+    run("deck_headroom", lambda: verify_deck_headroom(w.heights(), w.rooms(), expect))
+    run("aloft_decks", lambda: verify_aloft_decks(w.heights(), aloft_deck.exits_of(w.rooms()), w.fine(), w.world(), expect))
     run("gem_thresholds", lambda: verify_gem_thresholds(folder, expect))
     run("house_faults", lambda: verify_house_faults(folder, expect))
     run("house_pads", lambda: verify_house_pads(folder, expect))
@@ -653,7 +656,7 @@ def verify_way_records(w, expect):
     surfaces = {room: (reach, float(floors[room]["floor"])) for room, reach in w.water().get("rooms", {}).items() if room in floors}
     faults = way_rules.ground_faults(ends, rects, land_at, surfaces)
     expect(not faults, told("a way over the ground runs between its two rooms on the land", faults), "ways_on_ground", len(faults))
-    faults = way_rules.stand_faults(ends)
+    faults = way_rules.stand_faults(ends, rects)
     expect(not faults, told("a way in its room stands on its floor, a storey long", faults), "ways_stand", len(faults))
     carried = {room: float(row["floor"]) for room, row in floors.items() if "core" in row}
     expect.note("ways_stand", told("a way down's lid lies at the land", way_rules.lid_faults(ends, carried, rects, land_at, surfaced_rooms(w.folder))))
@@ -661,7 +664,7 @@ def verify_way_records(w, expect):
     expect(not faults, told("a traveller arrives beside his way, off every way", faults), "ways_arrive", len(faults))
     faults = way_rules.column_faults(ends, rects)
     expect(not faults, told("a linked way stands in its column", faults), "way_columns", len(faults))
-    faults = way_rules.lean_faults(ends) + way_rules.ladder_faults(ends, land_at)
+    faults = way_rules.lean_faults(ends, rects) + way_rules.ladder_faults(ends, land_at)
     expect(not faults, told("a climbed way leans on something or stands free", faults), "ways_lean", len(faults))
 
 
@@ -741,7 +744,7 @@ def verify_secret_faces(w, expect):
     expect(not faults, told("a door hidden from one face only has its faces laid", faults), "secret_faces", len(faults))
 
 
-SIDE_HOLDERS = frozenset(("pieces", "land", "twin", "wall", "ring", "model", "mouth", "bridge", "stretch", "knob", "over_wall"))
+SIDE_HOLDERS = frozenset(("pieces", "land", "twin", "wall", "ring", "model", "mouth", "bridge", "stretch", "knob", "over_wall", "house"))
 
 
 def verify_side_rows(w, expect):
@@ -1155,6 +1158,29 @@ def verify_deck_passage(heights, water, expect):
            "deck_passage", len(faults))
 
 
+def verify_deck_headroom(heights, rooms, expect, hang_of=None):
+    """headroom_faults() as a rule check: each fixed bridge drawn as a model whose underside leaves under MODEL_CLEAR over the room
+    below it is a defect (FIX.1686)."""
+    if hang_of is None:
+        hang_of = model_hang(os.path.join(PROJECT, "data", "props", "bridges.json"), keyed_table.path_of(keyed_table.PIECES))
+    below = down_of({str(r.id): {"exits": [(e.dir, e.to, e.flags) for e in r.exits]} for r in rooms})
+    floor_of = {rid: float(row["floor"]) for rid, row in (heights.get("rooms") or {}).items() if "floor" in row}
+    faults = headroom_faults(heights.get("fixed") or {}, below, floor_of, hang_of)
+    expect(not faults, "deck headroom: every bridge drawn as a model leaves MODEL_CLEAR under its underside over the room below: %d short %s" % (len(faults), faults[:8]),
+           "deck_headroom", len(faults))
+    left = sorted(bid for bid in MODEL_KEPT if bid in (heights.get("fixed") or {}))
+    expect.note("deck_headroom_kept", "deck headroom: %d bridges kept low by a stated reason %s" % (len(left), left), kept=left)
+
+
+def verify_aloft_decks(heights, rooms, fine, world, expect):
+    """aloft_deck.faults() as a rule check: each deck up a tree under UNDER_CLEAR over the highest land under its rect or under CLIMB_RISE_LEAST
+    over a room its ladder comes up from, read from the finished heights.json, the map's exits (`rooms`) and height_fine.bin, is a defect."""
+    floors = {room: row["floor"] for room, row in (heights.get("rooms") or {}).items()}
+    faults = aloft_deck.faults(heights.get("fixed") or {}, rooms, floors, fine, world["box"])
+    expect(not faults, "aloft decks: every deck up a tree stands %.1f over the highest land under its rect and %.1f over its ladder's foot: %d short %s" % (
+        aloft_deck.UNDER_CLEAR, aloft_deck.CLIMB_RISE_LEAST, len(faults), faults[:8]), "aloft_decks", len(faults))
+
+
 def verify_deck_ends(heights, expect):
     """deck_end_faults() as a count (data/count_bands.json `deck_ends`): a pair off the step and a pair whose floors the bake no longer
     writes both count; a heights.json without the record fails (`deck_ends_record`)."""
@@ -1409,7 +1435,18 @@ def path_climbs(folder):
     return found
 
 
-def verify_ground_ways(folder, fine, world, expect):
+def water_ends(way, water):
+    """{end of the way: the level it stands at} of a way between two waters of different levels, whose ends leave the water at its surface
+    (bake/ways/ground_ends.py over_the_water()); empty of every other way."""
+    rooms = water.get("rooms") or {}
+    reaches = [rooms.get(str(way.get(end))) for end in ("lo", "hi")]
+    if None in reaches or reaches[0] == reaches[1]:
+        return {}
+    levels = {r["id"]: float(r["level"]) for r in water.get("reaches") or ()}
+    return {tuple(way[end]): levels[reach] for end, reach in zip(("a", "b"), reaches, strict=True)}
+
+
+def verify_ground_ways(folder, fine, world, expect, water=None):
     from bake.shared import land_samples
     from bake.shared.grid import CELL_UNITS
     from bake.ways import ground_between, ledge_course
@@ -1447,7 +1484,10 @@ def verify_ground_ways(folder, fine, world, expect):
             doors = {tuple(way["profile"][0]), tuple(way["profile"][-1])}
             if not ledge_course.holds(at, course, legs, 0.01) or {tuple(leg[0]) for leg in legs} != doors:
                 broken.append(key)
-            points += [course[0], course[-1]] if course else []
+            ends = [tuple(course[0]), tuple(course[-1])] if course else []
+            levels = water_ends(way, water or {})
+            wet = [p for p in ends if p in levels and abs(p[1] - levels[p]) <= 0.01 and at(p[0], p[2]) <= p[1]]
+            points += [p for p in ends if p not in wet]
         elif way.get("course") or way.get("legs"):
             stray.append((key, way.get("piece")))
         elif way.get("chosen_by") == ground_between.NO_COURSE:

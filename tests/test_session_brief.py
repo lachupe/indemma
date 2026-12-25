@@ -72,7 +72,7 @@ class SessionBrief(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     session_brief.brief(root, "FIX.1")
             self.assertIn("Tracks — First", lines)
-            self.assertIn("stage=gate", lines)
+            self.assertIn("priority= · status=open · stage=gate", lines)
             summary = "\n".join(lines)
             self.assertIn("0020-current.md", summary)
             self.assertIn("0021-related.md", summary)

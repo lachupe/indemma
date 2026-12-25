@@ -89,7 +89,7 @@ func waiting(nearby: bool, predict: bool) -> bool:
 func want_piece(piece: String) -> void:
 	if piece.is_empty() or NatureMeshes.cached(piece):
 		return
-	want(NatureKit.path_of(piece))
+	want(NatureMeshes.model_path(piece))
 
 func want(path: String, of_room: bool = false) -> void:
 	if path.is_empty():
@@ -240,7 +240,7 @@ func room_files(id: String) -> PackedStringArray:
 	for piece: String in pieces:
 		if not NatureKit.has(piece):
 			continue
-		var path: String = NatureKit.path_of(piece)
+		var path: String = NatureMeshes.model_path(piece)
 		if not path.is_empty():
 			paths.append(path)
 	scan_usec += Time.get_ticks_usec() - started

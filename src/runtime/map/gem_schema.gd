@@ -122,6 +122,8 @@ static func gem_fault(value: Variant) -> String:
 		var settlement_why: String = settlement_fault(row)
 		if not settlement_why.is_empty():
 			return settlement_why
+	if row.has("seen_only") and not _seen_only_ok(row):
+		return "seen_only is not true or false on a row of away rooms with a number level and no exits or space"
 	if row.has("exits"):
 		var exits_why: String = exits_fault(row["exits"])
 		if not exits_why.is_empty():
@@ -130,6 +132,17 @@ static func gem_fault(value: Variant) -> String:
 		if str(row.get(field, "")).strip_edges().is_empty():
 			return "no reason, author or made"
 	return ""
+
+
+static func _seen_only_ok(row: Dictionary) -> bool:
+	if not row["seen_only"] is bool:
+		return false
+	if not TypedRead.flag(row, "seen_only"):
+		return true
+	for place: Variant in TypedRead.dict(row, "rooms").values():
+		if place != "away":
+			return false
+	return not row.has("exits") and not row.has("space") and OverlaySchema.finite_number(row.get("level"))
 
 
 static func settlement_fault(row: Dictionary) -> String:
@@ -170,8 +183,9 @@ static func exits_fault(exits: Variant) -> String:
 			var words: Array[String] = vocab[field]
 			if not e.get(field) in words:
 				return "exit %d: %s is not one of %s" % [n, field, ", ".join(words)]
-		if e.has("main") and not e["main"] is bool:
-			return "exit %d: main is not true or false" % n
+		for field: String in ["main", "road"]:
+			if e.has(field) and not e[field] is bool:
+				return "exit %d: %s is not true or false" % [n, field]
 		for field: String in ["at", "sill"]:
 			if e.has(field) and not OverlaySchema.finite_number(e[field]):
 				return "exit %d: %s is not a number" % [n, field]
