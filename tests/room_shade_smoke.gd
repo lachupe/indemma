@@ -74,6 +74,8 @@ func check_footprint(window: MapWindow) -> void:
 	check(BakedRooms.roof_state(window.catalogue, "13") == "half", "The half-roofed room has its roof baked half")
 	check(window.views["13"].get_node_or_null(MapRoomView.SHADE) == null, "and, with no sun flag, no shade")
 	check(window.views["14"].get_node_or_null(MapRoomView.SHADE) != null, "A half-roofed room with the sun flag keeps its shade")
+	check(BakedRooms.roof_state(window.catalogue, "15") == "", "A room whose hand row says its roof is unknown has none baked")
+	check(window.views["15"].get_node_or_null(MapRoomView.SHADE) == null, "and, with no sun flag, no shade")
 
 func check_rule() -> void:
 	check(MapRoomView.takes_shade("NO_SUNDEATH", ""), "no sun flag needed with the flag: unknown roof")
@@ -91,13 +93,15 @@ func run() -> void:
 	map.index_room(joined("11", "INDOORS", [1, 0, 0], {"west": "10", "east": "20", "north": "12"}))
 	map.index_room(joined("12", "INDOORS", [1, 1, 0], {"south": "11"}, ""))
 	map.index_room(joined("13", "INDOORS", [0, 1, 0], {"south": "10", "north": "14"}, ""))
-	map.index_room(joined("14", "INDOORS", [0, 2, 0], {"south": "13"}))
+	map.index_room(joined("14", "INDOORS", [0, 2, 0], {"south": "13", "east": "15"}))
+	map.index_room(joined("15", "INDOORS", [1, 2, 0], {"west": "14"}, ""))
 	map.index_room(joined("20", "FIELD", [2, 0, 0], {"west": "11"}, "SUNDEATH"))
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {"10": {"scale": 0.5}})
 	var overlay := MapOverlay.new()
 	overlay.set_room_entry("20", {"vegetation": 0.0})
 	overlay.set_room_entry("13", {"roof_state": "half"})
 	overlay.set_room_entry("14", {"roof_state": "half"})
+	overlay.set_room_entry("15", {"roof_state": "unknown"})
 	bake_made_up(map, overlay)
 	var window := MapWindow.new()
 	root.add_child(window)
@@ -106,8 +110,8 @@ func run() -> void:
 	await await_frames_until(func() -> bool: return window.drawn_whole())
 	window.build_all_pending()
 	window.update_boundaries()
-	check(window.views.has("10") and window.views.has("11") and window.views.has("12") and window.views.has("13") and window.views.has("14") and window.views.has("20"), "The window built the rooms: %s" % [window.views.keys()])
-	if not (window.views.has("10") and window.views.has("11") and window.views.has("12") and window.views.has("13") and window.views.has("14") and window.views.has("20")):
+	check(window.views.has("10") and window.views.has("11") and window.views.has("12") and window.views.has("13") and window.views.has("14") and window.views.has("15") and window.views.has("20"), "The window built the rooms: %s" % [window.views.keys()])
+	if not (window.views.has("10") and window.views.has("11") and window.views.has("12") and window.views.has("13") and window.views.has("14") and window.views.has("15") and window.views.has("20")):
 		end_test(1)
 		return
 	check_rule()

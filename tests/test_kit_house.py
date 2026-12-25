@@ -264,6 +264,15 @@ class FallenRoof(unittest.TestCase):
         step.catalogue.rooms["1"]["fields"]["name"] = ["A Ruined Tower"]
         self.assertEqual(kit_house.roof_fact(step, "1"), kit_house.WHOLE)
 
+    def test_a_hand_row_that_says_unknown_leaves_the_roof_unwritten_and_changes_no_drawn_house(self):
+        for text, state in (("A clean room.", kit_house.WHOLE), ("There are many holes in the roof.", kit_house.HOLED), ("The roof has fallen in.", kit_house.GONE)):
+            with self.subTest(text=text):
+                step = world({"1": {}}, said={"1": text}, terrain="INDOORS", hand={"1": {"roof_state": "unknown"}})
+                self.assertEqual(kit_house.roof_fact(step, "1"), "")
+                self.assertEqual(kit_house.roof_state(step, "1"), state)
+                self.assertEqual(kit_house.roof_over(step, ["1"]), state)
+                self.assertNotIn("unknown", kit_house.ROOF_STATES)
+
     def test_a_hand_row_says_the_state_before_the_words_do(self):
         for state in kit_house.ROOF_STATES:
             step = world({"1": {}}, said={"1": "The roof has fallen in."}, terrain="INDOORS", hand={"1": {"roof_state": state}})

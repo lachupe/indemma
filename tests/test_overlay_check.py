@@ -176,6 +176,10 @@ class PatchChecks(unittest.TestCase):
         for wrong in ({"partner": "across"}, {"partner": "wall", "hole": 0.2}, {"partner": "wall", "hole": 40.0}, {"partner": "wall", "hole": "high"}):
             self.assertFalse(oc.valid_waterfall({"side": "west", "hole": 4.6, **wrong}))
 
+    def test_a_hand_roof_may_say_it_is_unknown(self):
+        self.assertTrue(oc.valid_value("roof_state", "unknown"))
+        self.assertFalse(oc.valid_value("roof_state", ""))
+
     def test_an_unknown_kind_is_refused(self):
         self.assertFalse(oc.valid_value("weather", "rain"))
 
