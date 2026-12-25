@@ -5,10 +5,15 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "fixer-935"
 landed: "41cb230cd3 2026-12-19"
 requests: []
 dropped_requests: ["FIX.922"]
+implementers: ["fixer-935"]
+stage: "in-progress"
+branch: "fix/935-space-across-way-1225"
+worktree: "mume3d-bf-935"
+assignment: {"session": "fixer-935", "name": "fixer-935", "machine": "archalpha", "worktree": "mume3d-bf-935", "branch": "fix/935-space-across-way-1225", "started": "2026-12-25T22:08:46Z"}
 ---
 
 # FIX.935 — A space's rooms or shell stand across a way into it
