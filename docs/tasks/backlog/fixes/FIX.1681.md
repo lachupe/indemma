@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Found with the causeway (MAPEDIT.1236), 25 December 2026
 
 Pictures: storage/rented/results/tmp-causeway-1236-shots-1224-1225-003327-134003/pics/new/in75-e.png, in75-n.png, in75-ne.png: open upright slits, about 0.3 m, through both courses of 118675's east and north wall, daylight behind. Older than the causeway. Ruled out: the baked rows (four mannish/wall pieces 4 m apart, 0.08 m overlap), the poses and scale drawn (1.02, 1, 0.5), the mesh (covers the full 4 m on both faces, double sided). A probe on the trial branch tmp/causeway-1236-shots-1224 @ d3a301410f says only 2 of the 4 east pieces are drawn (z 6 and 2; nothing for z -8 to 0), though the pictures show wall there: settle that first. Next: dump the drawn, flattened and mirrored mesh (side_kit_draw.gd make_mesh) and the wall shader's cuts. Capture rooms: 118675 east, 118675 north.
+
+## Note 2026-12-25
+
+2026-12-25 (Bugfixing): likely cause, by an offline replay, not yet seen in a run: the simplified far copies of the wall panel (FarLevels.with_levels, src/runtime/render/far_levels.gd) open holes: at 0.52 m cells 7-17 % of the face, at 1.04 m 25 %. The room's words and rows ask for no broken wall. Next: one run with and without the far copies, then a cure for flat kit pieces only.
