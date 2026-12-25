@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bake"
 verification: {"test": "While a package has the machine others' jobs end with 75, failure and resume keep it, the landing frees it, the user's game starts; a candidate shows the gate of exactly its commit"}
 topic_plan: "self"
 fast_check: "test_machine_lease.py, test_bake_candidates.py, test_land_queue.py"
 deep_check: "the next bake package runs under the lease"
+implementers: ["Bake", "d869c508-761f-535d-9205-e0d6efccbc04"]
+stage: "handed-over"
+branch: "tools/bake-hold-1224@54d417eb2a"
+worktree: "mume3d"
+stage_note: "gate passed, no bake, lands alone; run.sh part on fix/run-sh-lease-1225 for the next bake"
+assignment: {"session": "d869c508-761f-535d-9205-e0d6efccbc04", "name": "Bake", "machine": "archalpha", "worktree": "mume3d", "branch": "tools/bake-hold-1224@54d417eb2a", "started": "2026-12-25T00:31:05Z"}
 ---
 
 # BAKE.189 — Decouple tests from the bake: candidates tested on entry, the machine held from bake to landing
