@@ -150,3 +150,7 @@ The user: "Align with house kit session, may be it had something for the platfor
 ## User decision 2026-12-25 (3)
 
 On the four idea pictures the user said: "But looks good to me". No single picture was named.
+
+## User 2026-12-26
+
+On the pictures of the deck with trunk and four boughs: "The platform - i do not really like this side \"antennas\", lets stick to just one central branch?"
