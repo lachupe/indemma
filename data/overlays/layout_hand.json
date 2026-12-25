@@ -148,6 +148,10 @@
 			"note": "Vestige of Numenor 113304: the stair rises \"where a blazing light enters the room\"",
 			"roof_state": "unknown"
 		},
+		"mm:113334": {
+			"note": "A Breezy Treehouse 113334: \"this home's single solid wall branches off the supporting tree\", \"the rest of this home is quite open\"",
+			"roof_state": "unknown"
+		},
 		"mm:113338": {
 			"note": "Vestige of Numenor 113338: the stair rises \"where a blazing light enters the room\"",
 			"roof_state": "unknown"
@@ -1356,6 +1360,10 @@
 		"mume:1066984": {
 			"local": {"at": [20.5, -38.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Gabil Felak 64 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [22.0, -40.0, -1.0]},
 			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
+		},
+		"mume:10676289": {
+			"note": "On High Branches 22317: out on the branches of the great trees in front of a cliff; no roof told",
+			"roof_state": "unknown"
 		},
 		"mume:10690541": {
 			"masonry": "worked",
@@ -9066,6 +9074,10 @@
 		"mume:6246135": {
 			"position": {"at": [457.0, -59.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On Top of a Mountain (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [457.0, -63.0, 0.0]}
 		},
+		"mume:6249894": {
+			"note": "Long Canvas Tent 120684: \"the peak of this section is open to allow smoke from a fire pit in the centre of the room to escape\"",
+			"roof_state": "unknown"
+		},
 		"mume:625012": {
 			"place": {"exit:up": {"at": [1.5, -4.0]}}
 		},
@@ -11205,6 +11217,10 @@
 			"elevation": 5.699,
 			"local": {"at": [102.0, -208.5, 0.0], "evidence": "from ways reading S32 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S32 (too little today): \"to the east, and down to the south.\" (stated: down gentle, mume:4053650 south mume:928112) [from (102, -208.5) at +0.0 to (102, -208.5) at +5.7, units over the main floor; Pandora's line: pandora:mume2015:~none:south; no Pandora room; half a cell south of mume:4053650, cut in between its neighbours]", "origin": "reading", "space": "space:moria", "was": [102.0, -208.5, 0.0]},
 			"note": "from ways reading S32 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:9288971": {
+			"note": "Observatory 8058: \"the ceiling is formed into a dome of a glassy material which is impossible to break, yet perfectly clear to gaze through\", the stars \"come into full view\"",
+			"roof_state": "unknown"
 		},
 		"mume:9291717": {
 			"position": {"at": [184.0, -68.0, 0.0], "evidence": "MAPEDIT.886 (the user, 2026-11-16, at A Hidden Trail 17719: \"this and 3 western rooms may be placed into the world outside, they fit.\"): the Hidden Trail 2724 in the world at its MMapper cell. Undo: drop this line (the user, 2026-11-16 (mapedit request 886 at A Hidden Trail 17719; batch mapedit-1116)) (tools/place_by_hand.py, hand-20261116-hidden-trail)", "origin": "hand", "was": [184.0, -68.0, 0.0]},

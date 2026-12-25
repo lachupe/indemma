@@ -71,7 +71,7 @@ class HandRoofs(unittest.TestCase):
 
     def test_the_rooms_whose_words_show_no_whole_roof_are_unknown_by_hand(self):
         said = asked()
-        for room in ("101442", "119744", "105229", "7593", "5630", "110002", "98948"):
+        for room in ("101442", "119744", "105229", "7593", "5630", "110002", "98948", "8058", "120684", "22317", "113334"):
             self.assertEqual(said.get(room), "unknown", room)
 
     def test_every_drawn_house_has_the_roof_its_hand_line_says(self):
