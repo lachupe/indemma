@@ -17,6 +17,8 @@ BIND = re.compile(r"ClassDB::bind_(?:static_)?method\([^;]*?&(\w+)::(\w+)\)\s*;"
 # Bound methods that run no code that can throw.
 EXEMPT = {
     ("MumeCoreGodot", "version"): "returns a string literal",
+    ("HeapTrim", "is_supported"): "returns a compile-time constant",
+    ("HeapTrim", "trim"): "one C library call, which throws nothing",
 }
 
 

@@ -352,7 +352,7 @@ func corner() -> void:
 		if (node as Button).visible:
 			var figure: String = node.name.to_lower()
 			row.append(stats.figure_text(figure) if stats.figure_cells.has(figure) else (node as Button).text)
-	check(" · ".join(row) == "OB — · DB — · PB — · Mood — · Cast — · Alert —", "the corner is one row, in the user's order: %s" % " · ".join(row))
+	check(" · ".join(row) == "OB — · DB — · PB — · Arm — · Mood — · Cast — · Alert —", "the corner is one row, in the user's order: %s" % " · ".join(row))
 	check(stats.tooltip_text.is_empty() and stats.badges.labelled and not stats.badges.show_wimpy and not stats.badges.wimpy.visible,
 		"no tooltip, the names before the words, no wimpy pill")
 	check(stats.badges.get_children().find(stats.badges.dot) == stats.badges.mood.get_index() + 1

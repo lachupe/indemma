@@ -286,6 +286,7 @@ func _ready() -> void:
 		cell.button_down.connect(func() -> void: peeks.watch_button("stat", cell))
 	mode_row.visible = stats.visible
 	mode_row.minimum_size_changed.connect(queue_layout)
+	status_corner.purse_money.minimum_size_changed.connect(queue_layout)
 	stats.visibility_changed.connect(func() -> void:
 		mode_row.visible = stats.visible
 		queue_layout())
@@ -734,6 +735,7 @@ func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_
 	if not group.assist_requested.is_connected(target.request_assist):
 		group.assist_requested.connect(target.request_assist)
 	stats.bind(sheet, vitals, char_modes, send, session_gate, quiet)
+	status_corner.bind(vitals, sheet)
 	status_corner.stat.bind(sheet, stats.press_stat, effects)
 	frame.wimpy_set = stats.badges.ask_wimpy
 	modes.bind(char_modes, send, session_gate, func(words: String) -> void: notice().say(words, ActionNotice.SHOW_SECONDS, HudStyle.ink(null, &"text")))
