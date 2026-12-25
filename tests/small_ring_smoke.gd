@@ -59,6 +59,17 @@ func run() -> void:
 		if vertex.y > SmallTown.LIFT + 0.001 and not inside.has_point(Vector2(vertex.x, vertex.z)):
 			outside += 1
 	check(outside == 0, "%s keeps all it draws inside its rim (%d points)" % [WALLED, outside])
+	var depth := TypedRead.num(TypedRead.dict(row, "ditch"), "depth")
+	var dike_points := 0
+	var dike_off := 0
+	for i: int in made.vertices.size():
+		if made.colours[i] != SmallTown.DIKE_EARTH:
+			continue
+		dike_points += 1
+		if made.vertices[i].y > SmallTown.DIKE_RAISE + 0.0001 or made.vertices[i].y < SmallTown.DIKE_RAISE - depth - 0.0001 or made.normals[i].y < 0.99:
+			dike_off += 1
+	check(dike_points > 0, "%s draws its thin dike outside the hedge (%d points)" % [WALLED, dike_points])
+	check(dike_off == 0, "%s lays its dike on the ground of its dip, facing up, never over it: %d points off" % [WALLED, dike_off])
 	var node := SmallTown.stand(map, row)
 	check(node != null and node.get_child_count() <= 3, "%s is three draws at most: the body, the fine detail, the window marks" % WALLED)
 	if node != null:

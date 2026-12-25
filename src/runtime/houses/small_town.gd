@@ -35,7 +35,8 @@ const DETAIL_REACH: float = 30.0
 const LEAF_STOP: float = 1.5
 const DIKE_WIDTH: float = 0.4
 const DIKE_OFF: float = 0.25
-const DIKE_RAISE: float = 0.02
+const DIKE_RAISE: float = 0.01
+const DIKE_GRID: float = 2.0
 const DIKE_GATE_GAP: float = 0.2
 const DIKE_EARTH := Color(0.36, 0.30, 0.20)
 const TURF := Color("61703f")
@@ -96,9 +97,6 @@ class Plan:
 	var town: SmallTown
 	var map: MapCatalogue
 	var row: Dictionary
-	var listed: Array[Dictionary] = []
-	var plans: Dictionary = {}
-	var spent: Dictionary[String, float] = {}
 	var form: Form
 	var windows: HouseKitCrown.Panes
 	var detail: Form
@@ -107,50 +105,22 @@ class Plan:
 	var task: int = -1
 	var waiting: Array[Callable] = []
 
-	func read() -> void:
-		var began := Time.get_ticks_usec()
-		plans = HouseKitCrown.town_plans_of(listed, TypedRead.text(row, "space"))
-		spent["read_ms"] = (Time.get_ticks_usec() - began) / 1000.0
-
-	func build() -> void:
-		var began := Time.get_ticks_usec()
-		town = SmallTown.new(map, row, plans)
-		spent["init_ms"] = (Time.get_ticks_usec() - began) / 1000.0
-		plans = {}
-
-	func shape() -> void:
-		var began := Time.get_ticks_usec()
+	func make() -> void:
+		var space := TypedRead.text(row, "space")
+		town = SmallTown.new(map, row, HouseKitCrown.town_plans(map, space))
 		town.settle()
 		form = town.form()
 		detail = town.fine
 		windows = town.panes()
-		spent["shape_ms"] = (Time.get_ticks_usec() - began) / 1000.0
-
-	func make() -> void:
-		if town == null:
-			read()
-			build()
-		shape()
 
 	func start() -> void:
 		var own := self
 		task = Workers.start(func() -> void:
-			own.read()
-			(func() -> void: own.advance()).call_deferred(), null, false, "SmallTown plans")
-		Workers.owe(task)
-
-	func advance() -> void:
-		Workers.wait(task)
-		Workers.forget(task)
-		build()
-		var own := self
-		task = Workers.start(func() -> void:
-			own.shape()
+			own.make()
 			(func() -> void: own.finish()).call_deferred(), null, false, "SmallTown plan")
 		Workers.owe(task)
 
 	func finish() -> void:
-		print("SMALLTOWN %s" % [spent])
 		if task >= 0:
 			Workers.wait(task)
 			Workers.forget(task)
@@ -252,11 +222,8 @@ static func drawable(map: MapCatalogue, row: Dictionary) -> bool:
 	if kept is bool:
 		var known: bool = kept
 		return known
-	var began := Time.get_ticks_usec()
-	var found := HouseKitCrown.small_listed(map, TypedRead.text(row, "space")).any(
-		func(entry: Dictionary) -> bool: return not TypedRead.arr(TypedRead.dict(entry, "small"), "faces").is_empty())
+	var found := not TypedRead.arr(SmallRing.of(TypedRead.text(row, "space")), "runs").is_empty()
 	map.derived_set(BuildingIndex.PLANS, key, found)
-	print("SMALLTOWN drawable listed_ms=%.1f" % ((Time.get_ticks_usec() - began) / 1000.0))
 	return found
 
 
@@ -269,7 +236,6 @@ static func plan_of(map: MapCatalogue, row: Dictionary) -> Plan:
 	var made := Plan.new()
 	made.map = map
 	made.row = row
-	made.listed = HouseKitCrown.small_listed(map, TypedRead.text(row, "space"))
 	map.derived_set(BuildingIndex.PLANS, key, made)
 	return made
 
@@ -774,6 +740,12 @@ func dike_cuts(side: String, reach: float) -> Array[Vector2]:
 	return kept
 
 
+func dike_height(side: String, distance: float) -> float:
+	var depth := TypedRead.num(TypedRead.dict(dike, "ditch"), "depth")
+	var lip := TypedRead.num(TypedRead.dict(TypedRead.dict(dike, "enclosure"), "lines"), side)
+	return DIKE_RAISE - depth * clampf((distance - lip) / DIKE_GRID, 0.0, 1.0)
+
+
 func add_dike(made: Form) -> void:
 	var ditch := TypedRead.dict(dike, "ditch")
 	var enclosure := TypedRead.dict(dike, "enclosure")
@@ -787,17 +759,28 @@ func add_dike(made: Form) -> void:
 	for named: Variant in TypedRead.arr(ditch, "side"):
 		var side := TypedRead.text_of(named)
 		var upright := side == "east" or side == "west"
-		var far: float = out[side] * (1.0 if side == "east" or side == "south" else -1.0)
+		var way := 1.0 if side == "east" or side == "south" else -1.0
+		var near: float = out[side] - DIKE_WIDTH * 0.5
+		var far: float = out[side] + DIKE_WIDTH * 0.5
+		var low := dike_height(side, near)
+		var high := dike_height(side, far)
 		var reach: float = out["north"] if upright else out["east"]
 		for cut: Vector2 in dike_cuts(side, reach):
 			var stretch := Vector2(-cut.y, -cut.x) if upright else cut
 			var corners := PackedVector3Array()
 			if upright:
-				for spot: Vector2 in [Vector2(far - DIKE_WIDTH * 0.5, stretch.x), Vector2(far - DIKE_WIDTH * 0.5, stretch.y), Vector2(far + DIKE_WIDTH * 0.5, stretch.y), Vector2(far + DIKE_WIDTH * 0.5, stretch.x)]:
-					corners.append(Vector3(spot.x, DIKE_RAISE, spot.y))
+				corners.append(Vector3(way * near, low, stretch.x))
+				corners.append(Vector3(way * near, low, stretch.y))
+				corners.append(Vector3(way * far, high, stretch.y))
+				corners.append(Vector3(way * far, high, stretch.x))
 			else:
-				for spot: Vector2 in [Vector2(stretch.x, far - DIKE_WIDTH * 0.5), Vector2(stretch.x, far + DIKE_WIDTH * 0.5), Vector2(stretch.y, far + DIKE_WIDTH * 0.5), Vector2(stretch.y, far - DIKE_WIDTH * 0.5)]:
-					corners.append(Vector3(spot.x, DIKE_RAISE, spot.y))
+				corners.append(Vector3(stretch.x, low, way * near))
+				corners.append(Vector3(stretch.x, high, way * far))
+				corners.append(Vector3(stretch.y, high, way * far))
+				corners.append(Vector3(stretch.y, low, way * near))
+			var normal := (corners[1] - corners[0]).cross(corners[2] - corners[0])
+			if normal.y < 0.0:
+				corners.reverse()
 			made.fan(corners, DIKE_EARTH)
 
 

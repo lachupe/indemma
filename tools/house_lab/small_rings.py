@@ -158,8 +158,7 @@ def build() -> dict:
     courses = ring_course.read(OVERLAYS)
     rings = {}
     for space in settlements(courses):
-        if space in courses:
-            rings[space] = ring_of(courses[space], table["frames"][space]["rooms"], held, table["edges"])
+        rings[space] = ring_of(courses[space], table["frames"][space]["rooms"], held, table["edges"])
     return {"schema": "small-rings-1", "rings": rings}
 
 

@@ -109,7 +109,6 @@ static func small_listed(map_data: MapCatalogue, space: StringName) -> Array[Dic
 		for room: Variant in TypedRead.arr(TypedRead.dict(crowns, anchor), "rooms"):
 			owned[TypedRead.text_of(room)] = true
 	var layout := map_data.layout
-	var forms := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(SMALL_PLOTS_PATH)), "designs")
 	var found: Array[Dictionary] = []
 	for row: Variant in BakedEdges.plots_on(map_data):
 		var plot := TypedRead.dict_of(row)
@@ -119,21 +118,24 @@ static func small_listed(map_data: MapCatalogue, space: StringName) -> Array[Dic
 		if not SpaceRead.within(layout, layout.frame_of(TypedRead.text_of(rooms[0])), space):
 			continue
 		var design := TypedRead.text(plot, "design")
-		var small := TypedRead.dict(forms, design)
-		if small.is_empty():
+		if design.is_empty():
 			continue
-		found.append({"rooms": rooms, "design": design, "small": small})
+		found.append({"rooms": rooms, "design": design})
 	map_data.derived_set(BuildingIndex.PLANS, key, found)
 	return found
 
 
 static func town_plans_of(listed: Array[Dictionary], space: StringName) -> Dictionary:
 	var plans := town_crowns(space).duplicate()
+	var forms := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(SMALL_PLOTS_PATH)), "designs")
 	for entry: Dictionary in listed:
 		var rooms := TypedRead.arr(entry, "rooms")
+		var small := TypedRead.dict(forms, TypedRead.text(entry, "design"))
+		if small.is_empty():
+			continue
 		var plan := stood_on(rooms, TypedRead.dict_of(JsonFile.fixed(PLOT_FOLDER + TypedRead.text(entry, "design") + ".json")))
 		if not plan.is_empty():
-			plan["small"] = entry["small"]
+			plan["small"] = small
 			plans[TypedRead.text_of(rooms[0])] = plan
 	return plans
 
