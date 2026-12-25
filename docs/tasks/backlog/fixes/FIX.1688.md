@@ -1,22 +1,21 @@
 ---
 id: "FIX.1688"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 track: "House kit"
 verification: {"scenario": "Eyes-up views of elven, Men, hobbit, orc, cave and dwarven rooms show a ceiling of their place"}
 topic_plan: "self"
 fast_check: "tests/ceilings_smoke.gd by culture"
 deep_check: "eyes-up shots in 14 rooms"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "Ceilings of their place", "House kit"]
-stage: "handed-over"
-branch: "fix/ceilings-of-their-place-1225@d61b4d1366"
-worktree: "mume3d-ceilings"
-stage_note: "six smokes green on the rented machine; eyes-up shots before and after; waits for the independent review"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-ceilings", "branch": "fix/ceilings-of-their-place-1225@d61b4d1366", "started": "2026-12-25T04:09:00Z"}
+landed: "6990f335873f 2026-12-25"
+landed_work: "fa64f4b74e86"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 Eyes-up views of elven, Men, hobbit, orc, cave and dwarven rooms show a ceiling of their place"
 ---
 
 # FIX.1688 — Ceilings follow their place: elven, Men, hobbit, orc and cave rooms no longer share the dwarven stone-block vault
