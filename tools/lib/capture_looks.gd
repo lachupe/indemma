@@ -13,6 +13,9 @@ var _off: Array[Node] = []
 var _unshown: Array[Node] = []
 var _land_off: bool = false
 var _land_shown: bool = true
+var shell_space: StringName = &""
+var shell_plan: String = ""
+var _shell_layers: Dictionary[GeometryInstance3D, int] = {}
 
 func _init(explorer: MapExplorer) -> void:
 	app = explorer
@@ -34,6 +37,10 @@ func hide(args: PackedStringArray) -> String:
 	return ""
 
 func apply() -> void:
+	if not shell_space.is_empty():
+		var why: String = stand_shell({})
+		if not why.is_empty():
+			push_warning("#shell: " + why)
 	var off: Array[Node] = []
 	if "distant" in hidden:
 		off.append(app.window.horizon)
@@ -81,6 +88,10 @@ func apply() -> void:
 		land(true)
 
 func show_all() -> void:
+	for piece: GeometryInstance3D in _shell_layers:
+		if is_instance_valid(piece):
+			piece.layers = _shell_layers[piece]
+	_shell_layers.clear()
 	for node: Node in _off:
 		if is_instance_valid(node):
 			(node as Node3D).visible = true
@@ -158,6 +169,68 @@ func grid(args: PackedStringArray) -> String:
 		return "#grid takes %s" % ", ".join(MapWindow.GRID_MODES)
 	app.window.set_grid_mode(args[0])
 	return ""
+
+func shell(args: PackedStringArray, reply: Dictionary) -> String:
+	if not args.is_empty() and args[0] == "off":
+		show_all()
+		shell_space = &""
+		shell_plan = ""
+		return ""
+	if args.size() < 2:
+		return "#shell needs SPACE and the res:// path of a shell plan, or off; ROOM,... after them are measured"
+	shell_space = StringName(args[0])
+	shell_plan = args[1]
+	return stand_shell(reply, args.slice(2))
+
+func stand_shell(reply: Dictionary, measured: PackedStringArray = []) -> String:
+	var root: LocalSpaceRoot = app.window.local_spaces.space_roots.get(shell_space)
+	if root == null:
+		return "no drawn space %s: stand in a room beside it first" % shell_space
+	if root.shell == null:
+		root.record["model"] = shell_plan
+		root.build_shell()
+		if root.shell == null:
+			return "space %s drew no shell from %s (display %s)" % [shell_space, shell_plan, root.display]
+	var hidden_rows: Dictionary = {}
+	for node: Node in old_body(root):
+		var pieces_of: Array[Node] = node.find_children("*", "GeometryInstance3D", true, false)
+		pieces_of.append(node)
+		for piece_node: Node in pieces_of:
+			var piece := piece_node as GeometryInstance3D
+			if piece != null and not _shell_layers.has(piece):
+				_shell_layers[piece] = piece.layers
+				piece.layers = 0
+				var kind: String = "%s %s" % [node.get_class(), str(node.name).left(24)]
+				hidden_rows[kind] = int(hidden_rows.get(kind, 0)) + 1
+	if reply.is_empty():
+		return ""
+	var layout: MapLayout = app.catalogue.layout
+	var rows: Dictionary = {}
+	for name: String in measured:
+		var id: String = name if app.catalogue.room_table.has(name) else app.catalogue.room_of_key(name)
+		if app.catalogue.room_table.has(id):
+			rows[name] = str(RectIndex.room_transform(layout, id, MapLayout.WORLD).origin)
+	var foot: Vector3 = root.shell.get_meta(HouseKitCrown.DOOR_FOOT_META, Vector3.ZERO)
+	reply["shell"] = {"space_root": str(root.global_transform), "shell": str(root.shell.global_transform),
+		"extent_world": str(root.shell.global_transform * root.shell.extent), "door_foot_local": str(foot),
+		"door_foot_world": str(root.shell.global_transform * foot), "display": root.display, "wanted": root.wanted,
+		"front_level": root.record.get("front_level", 0), "rooms_world": rows, "hidden": hidden_rows}
+	return ""
+
+func old_body(root: LocalSpaceRoot) -> Array[Node]:
+	var nodes: Array[Node] = []
+	for mass: Node3D in root.masses:
+		nodes.append(mass)
+	for key: String in root.roofs:
+		nodes.append(root.roofs[key])
+	if root.cap != null:
+		nodes.append(root.cap)
+	for tile: Vector4i in app.window.sides.built:
+		for holder: Node in app.window.sides.built[tile].get_children():
+			var held: PackedStringArray = holder.get_meta("rooms", PackedStringArray())
+			if Array(held).any(func(room: String) -> bool: return room in root.wanted):
+				nodes.append(holder)
+	return nodes
 
 func accent(args: PackedStringArray) -> String:
 	if args.is_empty() or not PropLooks.ACCENT_LOOKS.has(args[0]):

@@ -41,6 +41,13 @@ class OldTower(unittest.TestCase):
         self.assertAlmostEqual(max(math.hypot(p[0] + cone["origin"][0], p[2] + cone["origin"][2]) for p in top), old_tower.CAP_RADIUS, delta=0.02)
         self.assertAlmostEqual(max(math.hypot(p[0] + cone["origin"][0], p[2] + cone["origin"][2]) for p in foot), old_tower.TOWER_HALF, delta=0.02)
 
+    def test_the_cone_is_shut_at_its_top_so_no_gap_lies_beside_the_boards(self):
+        cone = next(row for row in self.rows if row["part"] == "tower_roof")
+        top = max(p[1] for p in cone["points"])
+        caps = [face for face in cone["faces"] if len(face) == old_tower.SIDES]
+        self.assertEqual(len(caps), 1)
+        self.assertTrue(all(abs(cone["points"][i][1] - top) < 0.002 for i in caps[0]))
+
     def test_the_courses_meet_without_a_gap_from_the_ground_to_the_cone(self):
         bands = sorted((box_of([row]) for row in self.rows if row["part"] in ("tower_stone", "tower_brick", "tower_corbel", "tower_roof") and row["shape"] == "hull"), key=lambda b: b[0][1])
         reached = bands[0][1][1]

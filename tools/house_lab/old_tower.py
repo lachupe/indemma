@@ -38,10 +38,12 @@ def roof_rise() -> float:
         return float(json.load(handle)["rooms"][ROOF_KEY]["rise"])
 
 
-def band(tower: Tower, part: str, rings: list[tuple[float, float]], material: str, colour: str) -> None:
+def band(tower: Tower, part: str, rings: list[tuple[float, float]], material: str, colour: str, closed: bool = False) -> None:
     count = len(rings)
     points = [tower.at(360.0 * i / SIDES, out, y) for out, y in rings for i in range(SIDES)]
     faces = [[ring * SIDES + i, ring * SIDES + (i + 1) % SIDES, (ring + 1) * SIDES + (i + 1) % SIDES, (ring + 1) * SIDES + i] for ring in range(count - 1) for i in range(SIDES)]
+    if closed:
+        faces.append(list(range((count - 1) * SIDES, count * SIDES)))
     tower.site.hull(f"old_tower/{part}", part, points, faces, material, colour)
 
 
@@ -77,7 +79,7 @@ def build() -> list[dict]:
     courses(tower, "tower_stone", 0.0, drum_foot, foot, TOWER_HALF + DRUM_LEAN, STONE_ROWS, STONES, "ashlar")
     courses(tower, "tower_brick", drum_foot, under, TOWER_HALF + DRUM_LEAN, neck, DRUM_ROWS, BRICKS, "red_brick")
     band(tower, "tower_corbel", [(neck, under), (TOWER_HALF + CORBEL_OUT, under), (TOWER_HALF + CORBEL_OUT, floor), (TOWER_HALF, floor)], "red_brick", CORBEL_TONE)
-    band(tower, "tower_roof", [(TOWER_HALF, floor), (CAP_RADIUS, floor + roof_rise())], "red_brick", BRICKS[0])
+    band(tower, "tower_roof", [(TOWER_HALF, floor), (CAP_RADIUS, floor + roof_rise())], "red_brick", BRICKS[0], closed=True)
     porch(tower)
     return tower.site.rows
 
