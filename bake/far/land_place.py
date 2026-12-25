@@ -157,7 +157,6 @@ def strengths(minis, places, share_at, key):
 
 FLOWER_KINDS = ("wildflowers", "named_bloom", "clover", "roses")
 GROUNDS, SPOTS = "grounds", "spots"
-MATERIAL_ROWS = 33
 MARKED = 115
 STONY_WIDER = 0.2
 WIDTH_ONE = 127.5

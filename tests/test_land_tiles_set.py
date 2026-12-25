@@ -22,6 +22,7 @@ import land_tiles_rows as rows  # noqa: E402
 import land_tiles_set as made  # noqa: E402
 import numpy as np  # noqa: E402
 
+from bake.far import land_drawn  # noqa: E402
 from bake.shared import cover_codecs as cc  # noqa: E402
 
 SIZE = 32
@@ -56,7 +57,7 @@ class Set(unittest.TestCase):
         cls.tables = cls.land.tables()
 
     def test_layers_are_the_contracts_count_with_all_their_mips(self):
-        self.assertEqual(len(self.land.layers), 17 + 4 + 1 + 1 + 14)
+        self.assertEqual(len(self.land.layers), 17 + 4 + 1 + 1 + 14 + 12)
         for look, slope in self.land.layers:
             self.assertEqual([a.shape[0] for a in look], [SIZE >> m for m in range(6)])
             self.assertEqual([a.shape[0] for a in slope], [SIZE >> m for m in range(6)])
@@ -107,6 +108,26 @@ class Set(unittest.TestCase):
             self.assertAlmostEqual(1 / row[1] / spacing, round(1 / row[1] / spacing), places=4)
             self.assertAlmostEqual(1 / row[1], land_tiles.PERIOD, delta=spacing)
             self.assertEqual(self.land.means[made.CROP_ROW_FIRST + k][3], 1.0)
+
+    def test_a_turned_field_names_a_row_of_its_own_spacing(self):
+        for name in land_drawn.STRIPED:
+            ids = land_drawn.CROP_IDS[cc.CROP_KINDS.index(name)]
+            for way in range(1, land_drawn.ROW_WAYS):
+                layer, scale = self.land.rows[ids[way]][:2]
+                across = 2 ** 0.5 if way % 2 else 1.0
+                held = 1 / scale / (cc._CROP_ROWS[name][0] * across)
+                self.assertAlmostEqual(held, round(held), places=4)
+                self.assertLess(layer, len(self.land.layers))
+                self.assertEqual(self.land.means[ids[way]][3], 1.0)
+
+    def test_rows_run_their_way_and_the_picture_repeats(self):
+        size, count, share = 64, 6, 0.4
+        along = {0: (1, 0), 1: (1, 1), 2: (0, 1), 3: (-1, 1)}
+        for way, (dx, dz) in along.items():
+            mask = made.ridge_mask(way, share, count, size)[..., 0]
+            self.assertTrue(np.allclose(np.roll(mask, (dz, dx), (0, 1)), mask), way)
+            self.assertFalse(np.allclose(np.roll(mask, (dx, -dz), (0, 1)), mask), way)
+            self.assertAlmostEqual(float(mask.mean()), share, places=2)
 
     def test_rock_and_white_stone_periods(self):
         self.assertAlmostEqual(1 / self.land.rows[self.land.rock][1], 13.0)
@@ -160,8 +181,8 @@ class Set(unittest.TestCase):
                 data = handle.read()
             with open(os.path.join(out, "land_tiles.json"), encoding="utf-8") as handle:
                 told = json.load(handle)
-            self.assertEqual(struct.unpack_from("<I", data, 140)[0], 37)
-            self.assertEqual(len(data), 148 + 37 * sum(land_tiles.block_count(SIZE >> m) for m in range(6)) * 16)
+            self.assertEqual(struct.unpack_from("<I", data, 140)[0], 49)
+            self.assertEqual(len(data), 148 + 49 * sum(land_tiles.block_count(SIZE >> m) for m in range(6)) * 16)
             self.assertEqual(told["flat"], self.tables["flat"])
 
 

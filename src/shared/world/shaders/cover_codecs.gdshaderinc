@@ -137,6 +137,10 @@ const float COVER_EDGE_OUT = 0.12;
 const float COVER_EDGE_GRAIN_SCALE = 7.0;
 const float COVER_EDGE_GRAIN_AMP = 0.35;
 const vec3 COVER_CRACKED_TINT = vec3(0.97, 0.96, 0.97);
+#ifdef LAND_TONE
+const int COVER_ROW_WAYS = 4;
+const int COVER_CROP_IDS[20] = int[20](28, 52, 56, 60, 29, 53, 57, 61, 30, 30, 30, 30, 31, 54, 58, 62, 32, 55, 59, 63);
+#endif
 #ifndef LAND_NO_TABLES
 #ifdef COVER_TABLES_HELD
 uniform float cover_held_tables[363];

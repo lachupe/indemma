@@ -6049,6 +6049,29 @@
    "state": "settled"
   },
   {
+   "id": "land.crop_row_way",
+   "sees": "which way a field's crop rows run on the far land: east-west, north-south or one of the two diagonals",
+   "stage": "cover (the room's row step), the far tiles' word pass (the material row of the field's way), the land's material set (its pictures)",
+   "owner": "bake/surface/cover_stage.py:row_step",
+   "record": "cover.bin's field texel holds the row step; bake/far/land_drawn.py CROP_IDS names the material row of each crop and way, written for the painter by tools/gen_cover_codecs.py",
+   "readers": [
+    "bake/land_painter/world_terrain_body.gdshaderinc",
+    "bake/far/land_drawn.py",
+    "tools/land_tiles_set.py",
+    "tools/gen_cover_codecs.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_tiles_set.py",
+    "tests/test_land_drawn.py",
+    "tests/test_cover_codecs.py"
+   ],
+   "drawn_check": "tests/test_land_tiles_set.py (the made row pictures run their way and repeat, and a turned field's material row holds its spacing)",
+   "ticket": "PERF.216",
+   "state": "settled"
+  },
+  {
    "id": "land.growth",
    "sees": "tree density and standing undergrowth on dry land, from a hand request over the room’s own words, with tree name facts only absent described cover and growth",
    "stage": "7c cover",
