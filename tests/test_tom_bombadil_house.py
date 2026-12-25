@@ -31,9 +31,49 @@ class House(unittest.TestCase):
         self.assertEqual(set(self.members), ROOMS)
 
     def test_five_ways_lead_in(self):
-        found = {(room.id, to) for room in self.rooms.values() if room.id not in ROOMS
-                 for _, targets in room.exits for to in targets if to in ROOMS}
-        self.assertEqual(len(found), 5, sorted(found))
+        space = self.layer["spaces"][SPACE]
+        portals = space["portals"]
+        self.assertEqual(space["front"], self.rooms["3268"].key + " south")
+        self.assertEqual(len(portals), 5, sorted(portals))
+        self.assertIn(space["front"], portals)
+        for key, portal in portals.items():
+            if key != space["front"]:
+                self.assertEqual(portal.get("look"), "none", key)
+        found = {(room.id, direction, to) for room in self.rooms.values() if room.id not in ROOMS
+                 for direction, targets in room.exits for to in targets if to in ROOMS}
+        wanted = set()
+        ids = {room.key: room.id for room in self.rooms.values()}
+        for key in portals:
+            key_of, direction = key.rsplit(" ", 1)
+            wanted.add((ids[key_of], direction))
+        self.assertEqual({(a, d) for a, d, _ in found}, wanted, sorted(found))
+
+    def test_front_keeps_its_house_and_gets_the_gate(self):
+        space = self.layer["spaces"][SPACE]
+        self.assertTrue(space.get("model"))
+        front = space["portals"][space["front"]]
+        self.assertEqual(front["size"], [2.0, 3.0])
+        self.assertEqual(front["at"], [200.5, -92.0])
+        self.assertEqual(self.layer["rooms"][self.rooms["3268"].key]["door_looks"], {"south": "fence"})
+
+    def test_no_outside_room_stands_in_the_lot(self):
+        space = self.layer["spaces"][SPACE]
+        front = space["portals"][space["front"]]
+        west, east = front["at"][0] - front["size"][0] / 2, front["at"][0] + front["size"][0] / 2
+        south, north = front["at"][1] - front["size"][1] / 2, front["at"][1] + front["size"][1] / 2
+        inside = []
+        for room in self.rooms.values():
+            if room.id in ROOMS or room.z != 0:
+                continue
+            here = meet.spot(room, self.layer["rooms"].get(room.key), {})
+            if here is None or here.frames != {meet.WORLD}:
+                continue
+            box = here.held or here.moved
+            if box.storey != 0:
+                continue
+            if box.west() < east and box.east() > west and box.south() < north and box.north() > south:
+                inside.append(room.id)
+        self.assertEqual(inside, [])
 
     def test_every_way_inside_meets(self):
         apart = []
