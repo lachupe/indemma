@@ -1,7 +1,7 @@
 ---
 id: "FIX.1588"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -10,12 +10,11 @@ verification: {"scenario": "hooks_rest_smoke passes, and views of 14409 and 1441
 topic_plan: "self"
 fast_check: "tests/hooks_rest_smoke.gd"
 deep_check: "capture of rooms 14409 and 14410 on the rented machine"
-implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "indemma-fixer a37f0404ee684174d"]
 landed: "ac88326daec5 2026-12-24"
 landed_work: "63707a504139"
-review: {"reviewer": "indemma-reviewer aa7c8663a0de94ab0", "day": "2026-12-23", "sha": "a30d85e41f13", "verdict": "land", "check": ["hooks_rest_smoke"], "source": "<storage>/topics/feat-633/review-43/claude-1221/review-1588.md, a fresh agent started by the session House kit, which did not write the code", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "landed": "ac88326daec5 2026-12-24"}
-stage: "live"
-stage_note: "Missing to close: a review of what landed (1 commit(s) with changes after the judged a30d85e41f13) \u00b7 planned: scenario \u00b7 hooks_rest_smoke passes, and views of 14409 and 14410 are drawn without giving up"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit", "indemma-fixer a37f0404ee684174d"]
+review: {"reviewer": "claude-1221", "day": "2026-12-25", "sha": "75eaca60e2", "verdict": "land", "check": ["hooks_rest_smoke"], "source": "storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md", "landed": "ac88326daec5 2026-12-24", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+closed: "2026-12-25"
 ---
 
 # FIX.1588 — The game never finishes drawing the remains of an inn: 14409 and 14410 stay busy for ever
@@ -69,4 +68,14 @@ Both rooms draw now (branch fix/inn-busy-1223). Left for another ticket: 14409 a
 - verdict: land
 - check: hooks_rest_smoke
 - source: <storage>/topics/feat-633/review-43/claude-1221/review-1588.md, a fresh agent started by the session House kit, which did not write the code
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## Independent review 2026-12-25 · 75eaca60e2 · claude-1221
+
+- reviewer: claude-1221
+- day: 2026-12-25
+- sha: 75eaca60e2
+- verdict: land
+- check: hooks_rest_smoke
+- source: storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
