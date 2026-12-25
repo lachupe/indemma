@@ -69,3 +69,7 @@ Found in FIX.1669. window.at of a way face is counted by cells (bake/room_rules/
 ## Note 2026-12-25
 
 Rows left (acceptance 2) are listed with a reason each in docs/reviews/fix-1719-window-rows-left.tsv on fix/1719-1225 @ 9c0b7f8a44 (204 rows: 151 no shared length along the wall, 48 other storey, 5 hand fronts). After the bake: recount from its output and look at room 38539's wall.
+
+## Taken over 2026-12-25
+
+Session 945cc9a8 gave this ticket to Bugfixing (its answers 9de172808ca6 and da24d22ba074). FIX.711: its branch fix/711-1225 is not to be landed again; round 2 on fix/711-higher-land-face-1225 narrows the user's Yes to land outdoors, which the user is to be told when it is shown. FIX.1719: joined on fix/1719-joined-1225 from 9c0b7f8a44 and cfb46a517a.
