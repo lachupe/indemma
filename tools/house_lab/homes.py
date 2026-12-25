@@ -229,15 +229,21 @@ class Build:
             self.lay(f"wall/{side}/{lo:.1f}/{i}", f"home_{look.wall}_wall", self.on(side, lo + (i + 0.5) * step, base_y + high / 2), SIDES[side], (step, high, 0.0),
                      "home_log" if look.wall == "log" else "home_board", look.paint)
         if ("chinks" in look.wear or "rot" in look.wear) and hi - lo > 1.2:
-            out = SKIN[look.wall] + 0.03
-            n = max(1, int((hi - lo) / 2.4))
+            out = SKIN[look.wall] + 0.025
+            n = max(1, int((hi - lo) / 2.6))
             for k in range(n):
                 cx = lo + (hi - lo) * (k + 0.5) / n
-                cy = pick([0.9, 1.45, 2.05], self.seed, "chinky", side, round(lo, 1), k)
-                if "chinks" in look.wear:
-                    self.lay(f"chink/{side}/{lo:.1f}/{k}", "home_hole", self.on(side, cx, cy, out), SIDES[side], (0.48, 0.14, 0.05), "home_paint", "18130f", roll=pick([-4.0, 3.0], self.seed, "cr", side, k), shape="box")
-                if "rot" in look.wear:
-                    self.lay(f"rot/{side}/{lo:.1f}/{k}", "home_patch", self.on(side, cx + 0.22, cy - 0.32, out - 0.01), SIDES[side], (0.78, 0.42, 0.06), "home_board", "46382b", roll=pick([-5.0, 4.0], self.seed, "rr", side, k), shape="box")
+                if side == self.front and abs(cx - look.shift) < 2.2:
+                    continue
+                if look.wall == "log":
+                    cy = pick([0.82, 1.26, 1.7], self.seed, "chinky", side, round(lo, 1), k)
+                    self.lay(f"chink/{side}/{lo:.1f}/{k}", "home_hole", self.on(side, cx, cy, out), SIDES[side], (0.68, 0.09, 0.05), "home_paint", "16110d", shape="box")
+                else:
+                    cy = pick([1.1, 1.55], self.seed, "chinky", side, round(lo, 1), k)
+                    if "chinks" in look.wear:
+                        self.lay(f"chink/{side}/{lo:.1f}/{k}", "home_hole", self.on(side, cx, cy, out), SIDES[side], (0.11, 0.92, 0.05), "home_paint", "16110d", roll=pick([-2.0, 2.0], self.seed, "cr", side, k), shape="box")
+                    if "rot" in look.wear:
+                        self.lay(f"rot/{side}/{lo:.1f}/{k}", "home_patch", self.on(side, cx + 0.24, base_y + high * 0.48, out - 0.005), SIDES[side], (0.24, high * 0.88, 0.05), "home_board", "46382b", roll=pick([-1.5, 1.5], self.seed, "rr", side, k), shape="box")
 
     def footing(self, side: str, lo: float, hi: float, top: float = 0.0) -> None:
         if not self.look.footing:
@@ -267,7 +273,7 @@ class Build:
                 if "fallen_shutter" in look.wear:
                     self.lay(f"fshut/{side}/{along:.1f}", "home_shutter_fallen", self.on(side, along + 0.35, 0.48, out + 0.08), SIDES[side], (0.42, 0.96, 0.07), "home_paint", look.shutter, roll=74.0, shape="box")
                 else:
-                    self.lay(f"sshut/{side}/{along:.1f}", "home_shutter_fallen", self.on(side, along - w / 2 - 0.22, WINDOW_AT - 0.08, out + 0.06), SIDES[side], (0.42, 0.96, 0.07), "home_paint", look.shutter, roll=14.0, shape="box")
+                    self.lay(f"sshut/{side}/{along:.1f}", "home_shutter_fallen", self.on(side, along - w / 2 - 0.14, WINDOW_AT - 0.06, out + 0.06), SIDES[side], (0.42, 0.96, 0.07), "home_paint", look.shutter, roll=12.0, shape="box")
             return
         self.lay(f"window/{side}/{along:.1f}", "home_window", self.on(side, along, WINDOW_AT, out), SIDES[side], material="home_paint", colour=look.shutter)
         self.lay(f"pane/{side}/{along:.1f}", "window_pane", self.on(side, along, WINDOW_AT, out + 0.005), SIDES[side], (0.88, 0.98, 0.08), "glass", shape="box")
@@ -427,12 +433,12 @@ class Build:
             for idx, (sz, frac_x, frac_z) in enumerate(((1, -0.22, 0.42), (-1, 0.18, 0.48), (1, 0.28, 0.62), (-1, -0.26, 0.36))):
                 px = look.length * frac_x
                 pz = sz * (look.depth * 0.5) * frac_z
-                py = look.high + (look.depth * 0.5 - abs(pz)) * PITCH + 0.32
+                py = look.high + (look.depth * 0.5 - abs(pz)) * PITCH + 0.44 * self.scale
                 yaw = 0.0 if sz > 0 else 180.0
                 if "roof_holes" in look.wear and idx < 3:
-                    self.lay(f"roof/hole{idx}", "home_hole", (px, py, pz), yaw, (1.15, 0.18, 0.95), "home_paint", "14100d", pitch=slope_deg, shape="box")
-                    for ri, off in enumerate((-0.28, 0.28)):
-                        self.lay(f"roof/rafter{idx}_{ri}", "home_patch", (px + off, py + 0.04, pz), yaw, (0.12, 0.14, 1.05), "home_timber", "3d3025", pitch=slope_deg, shape="box")
+                    self.lay(f"roof/hole{idx}", "home_hole", (px, py, pz), yaw, (1.2, 0.22, 1.0), "home_paint", "14100d", pitch=slope_deg, shape="box")
+                    for ri, off in enumerate((-0.3, 0.3)):
+                        self.lay(f"roof/rafter{idx}_{ri}", "home_patch", (px + off, py + 0.05, pz), yaw, (0.12, 0.14, 1.08), "home_timber", "3d3025", pitch=slope_deg, shape="box")
                 elif "patched_thatch" in look.wear:
                     tone = THATCH_PATCHES[idx % len(THATCH_PATCHES)]
                     self.lay(f"roof/patch{idx}", "home_roof_patch", (px, py + 0.03, pz), yaw, (1.45, 0.22, 1.1), "home_thatch", tone, pitch=slope_deg, shape="box")
