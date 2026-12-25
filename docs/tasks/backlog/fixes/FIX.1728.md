@@ -10,12 +10,13 @@ verification: {"scenario": "crowd_smoke charmed_beside_its_owner: the troll keep
 topic_plan: "self"
 fast_check: "tests/crowd_smoke.gd"
 deep_check: "friend_sides_smoke, friends_fight_smoke, combat_smoke, fight_wells_smoke"
-stage: "in-progress"
-branch: "fix/1728-charmed-keeps-side"
-worktree: "mume3d-combat1728"
-assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat1728", "branch": "fix/1728-charmed-keeps-side", "started": "2026-12-25T21:31:00Z"}
-implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
 review: {"reviewer": "indemma-reviewer (fresh context, second look after its HOLD)", "model": "opus", "day": "2026-12-25", "sha": "0b04bfcd6f17", "verdict": "land", "check": ["crowd_smoke"], "source": "storage/topics/crowd-review-1224/review-1728.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
+implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
+stage: "handed-over"
+branch: "fix/1728-charmed-keeps-side@0b04bfcd6f179cad08c05347531fac4ea11749cb"
+worktree: "mume3d-combat1728"
+stage_note: "Known and left: a known side that changes after the company's blow ran out, with no known foes left in the group, works the troll's side out anew (review-1728.md N6)"
+assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat1728", "branch": "fix/1728-charmed-keeps-side@0b04bfcd6f179cad08c05347531fac4ea11749cb", "started": "2026-12-25T22:02:12Z"}
 ---
 
 # FIX.1728 — A charmed mob outside the group changes sides in a fight when the player's blow runs out
