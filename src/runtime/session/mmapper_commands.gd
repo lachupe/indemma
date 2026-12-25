@@ -14,7 +14,7 @@ const DIRECTIONS: PackedStringArray = ["north", "south", "east", "west", "up", "
 const INSTEAD: Dictionary[String, String] = {
 	"back": "MMapper's queue of steps does not exist here",
 	"connect": "click the link mark at the top",
-	"disconnect": "click the link mark at the top",
+	"disconnect": "click the link mark at the top and choose Disconnect",
 	"dirs": "#travel ROOM walks to a room, and the large map finds one by its name",
 	"search": "the large map finds a room by its name",
 	"time": "the game shows MUME's time by itself",

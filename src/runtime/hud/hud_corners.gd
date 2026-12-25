@@ -16,6 +16,7 @@ const SEAM_HOLD: float = 0.6
 const CLOCK_TAIL: Vector2 = Vector2(18.0, 8.0)
 const MAP_TAIL: Vector2 = Vector2(48.0, 40.0)
 const STEPS: int = 24
+const FINEST_STEP: float = 4.0
 
 var hud: Hud
 var shown: Array[Dictionary] = []
@@ -161,8 +162,9 @@ static func grid_lines(ground: Dictionary, axis: int) -> PackedFloat32Array:
 	var lines := PackedFloat32Array()
 	for part: Dictionary in parts_of(ground):
 		var rect: Rect2 = part["rect"]
-		for step: int in range(STEPS + 1):
-			lines.append(lerpf(rect.position[axis], rect.end[axis], float(step) / float(STEPS)))
+		var steps: int = clampi(ceili(rect.size[axis] / FINEST_STEP), 1, STEPS)
+		for step: int in range(steps + 1):
+			lines.append(lerpf(rect.position[axis], rect.end[axis], float(step) / float(steps)))
 	lines.sort()
 	return lines
 

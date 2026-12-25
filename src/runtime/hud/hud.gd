@@ -930,12 +930,11 @@ func place_top_strip(size: Vector2) -> void:
 		top_strip.place(size.x - EDGE_PAD, TopStrip.TOP, GAME_TIME_HEIGHT)
 	var backing: Rect2 = top_strip.get_rect()
 	if pregame_bar.visible:
-		backing = backing.merge(pregame_bar.get_rect()).grow(HudStyle.GAP_ROW)
+		backing = (backing.merge(pregame_bar.get_rect()) if backing.has_area() else pregame_bar.get_rect()).grow(HudStyle.GAP_ROW)
 	else:
 		backing = backing.grow_individual(6.0, 1.0, 6.0, 1.0)
 	menu_back.position = backing.position
 	menu_back.size = backing.size
-	menu_back.visible = top_strip.visible or pregame_bar.visible
 	menu_back.add_theme_stylebox_override("panel", _menu_panel_empty if top_strip.status.visible else _menu_panel_pregame)
 
 func place_text_overlays(log_right: float, corner_width: float, corner_left: float, bars_top: float, awareness_right: float) -> void:

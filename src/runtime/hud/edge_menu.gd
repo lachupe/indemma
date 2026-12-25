@@ -334,7 +334,7 @@ class GlyphButton extends Button:
 			draw_arc(lens, half * 0.55, 0.0, TAU, 20, colour, 1.6, true)
 			var along: Vector2 = Vector2(1.0, 1.0).normalized()
 			draw_line(lens + along * half * 0.55, lens + along * half * 1.2, colour, 2.2, true)
-			return
+
 	func draw_speaker(centre: Vector2, half: float, colour: Color) -> void:
 		var left: float = centre.x - half * 0.85
 		var body: PackedVector2Array = [Vector2(left, centre.y - half * 0.3), Vector2(left + half * 0.4, centre.y - half * 0.3),

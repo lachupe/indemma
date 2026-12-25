@@ -7,7 +7,6 @@ const ROLE_WORDS: Dictionary[String, String] = {"driving": "Connected", "observi
 const PROBE_WORDS: Dictionary[String, Array] = {"probing": ["Looking for MMapper…", &"text_dim"],
 	"ready": ["MMapper ready", &"text_dim"], "absent": ["MMapper not running", &"warning"],
 	"core": ["MMapper core built in", &"text_dim"], "core-missing": ["MMapper core missing", &"warning"]}
-const SIDE: float = 14.0
 const CLICK_WORDS: String = "Click to connect"
 const CANCEL_WORDS: String = "Click to cancel"
 const OFFER_WORDS: String = "Click for Disconnect"
@@ -118,6 +117,8 @@ func refresh() -> void:
 		lines.append(measured)
 	lines.append(click_words())
 	tooltip_text = "\n".join(lines)
+	if menu.visible and not offers_disconnect():
+		menu.hide()
 	queue_redraw()
 
 func press() -> void:
@@ -128,6 +129,7 @@ func press() -> void:
 		menu.popup(Rect2i(Vector2i(int(corner.end.x) - wanted.x, int(corner.end.y) + 2), Vector2i.ZERO))
 		return
 	pressed.emit()
+	refresh()
 
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton

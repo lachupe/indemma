@@ -149,6 +149,14 @@ func link_clicks(hud: Hud) -> void:
 	link.show_state("disconnected")
 	click_on(link)
 	check(presses[0] == 1 and not link.menu.visible, "disconnected: a click connects at once")
+	var held: Array[bool] = [false]
+	link.waiting = func() -> bool: return held[0]
+	var hold := func() -> void: held[0] = true
+	link.pressed.connect(hold)
+	click_on(link)
+	link.pressed.disconnect(hold)
+	check(presses[0] == 2 and link.tooltip_text.ends_with(LinkStatus.CANCEL_WORDS), "a click that starts a waiting connection says at once that a click cancels it")
+	presses[0] = 1
 	link.waiting = func() -> bool: return true
 	click_on(link)
 	check(presses[0] == 2 and not link.menu.visible, "waiting for a held connection: a click cancels it at once")
@@ -160,7 +168,12 @@ func link_clicks(hud: Hud) -> void:
 	await offers_disconnect(link, "connecting")
 	link.show_state("connected", "connected", "driving")
 	await offers_disconnect(link, "connected")
+	click_on(link)
+	await settle(2)
+	var before_drop: int = presses[0]
+	check(link.menu.visible, "the offer is open")
 	link.show_state("disconnected")
+	check(not link.menu.visible and presses[0] == before_drop, "the link ends while the offer is open: the offer goes, so it can't connect")
 	check(link.tooltip_text.begins_with(link.words()) and link.tooltip_text.ends_with(LinkStatus.CLICK_WORDS),
 		"the tooltip says the words, then what a click does: %s" % link.tooltip_text)
 
