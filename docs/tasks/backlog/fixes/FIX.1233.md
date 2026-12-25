@@ -5,16 +5,20 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"visual": "Top of an Enormous Yew (118101) and similar rooms show a visible opening in their floor for a down climb drawn below"}
 topic_plan: "self"
 fast_check: "Focused down-way floor opening rule test"
 deep_check: "quick_gate --landing + visual check"
 requests: ["11a326afc443f2b094d41791ff5dc51a", "15d0d61b64fb4cd75615dc24029e1cbb", "MAPEDIT.1407"]
 dropped_requests: ["FIX.1008"]
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "agy-ca702afd", "refix-1233"]
 landed: "a64dadc7a9e5 2026-12-25"
 track: "Bugfixing"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "agy-ca702afd", "refix-1233"]
+stage: "in-progress"
+branch: "fix/1233-yew-way-down-1225"
+worktree: "mume3d-bf-1233"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1233", "branch": "fix/1233-yew-way-down-1225", "started": "2026-12-25T13:02:49Z"}
 ---
 
 # FIX.1233 — A way down whose climb is drawn in the room below shows no opening in its own floor (118101 Top of an Enormous Yew, MAPEDIT.1407)
