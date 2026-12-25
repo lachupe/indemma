@@ -98,7 +98,7 @@ def built_parts(f, place, storey):
     opening through the ceiling (B10c, ADR 0185)."""
     whole = mesh.open_voids(mesh.build(f), place.open_over(storey))
     downs = [box for _k, box in ways.shaft_boxes(place, storey)]
-    ups = [box for _k, box in ways.up_boxes(place, storey)]
+    ups = [box for _k, box in ways.up_boxes(place, storey)] + [d.hole_box() for d in place.domes if d.storey == storey and d.hole]
     parts = ways.cut_shafts(ways.cut_shafts(whole, downs), ups, ways.CEILING_PARTS)
     return ways.lined(ways.lined(parts, whole, downs, "down"), whole, ups, "up")
 

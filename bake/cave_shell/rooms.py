@@ -266,6 +266,7 @@ class Place:
     windows: list = field(default_factory=list)
     plain: list = field(default_factory=list)
     floor_models: list = field(default_factory=list)
+    domes: list = field(default_factory=list)     # space.Dome: a hall of several rooms under one vault
 
     def open_over(self, storey):
         """The rectangles (x0, y0, x1, y1, in units) where a void on `storey` or above it opens the column down through `storey`: down to the

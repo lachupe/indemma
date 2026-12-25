@@ -104,7 +104,15 @@ def heights(f, px, py):
     fl, ce = blended(f, px, py)
     fl, ce = graded(f, px, py, fl, ce)
     fl, ce = ramped(f, px, py, fl, ce)
-    return fl, crowned(f, px, py, fl, ce)
+    return fl, crowned(f, px, py, fl, vaulted(f, px, py, ce))
+
+
+def vaulted(f, px, py, ce):
+    """The ceiling swelling from the hall's own at its walls to the top of its vault (space.Dome)."""
+    for dome in f.place.domes:
+        if dome.storey == f.storey:
+            ce = ce + (dome.top - ce) * dome.over(px, py)
+    return ce
 
 
 def crowned(f, px, py, fl, ce):

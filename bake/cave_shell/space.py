@@ -5,7 +5,12 @@ them: you see it and cannot go there, since only exits walk. Order of who decide
 `ceiling_unseen`, the ceilings reading (data/overlays/readings_ceilings.json)."""
 from __future__ import annotations
 
+from typing import NamedTuple
+
+import numpy as np
+
 from bake.shared import keyed_table, keys
+from bake.shared.grid import LEVEL_HEIGHT
 
 UNSEEN = "unseen"
 CEILING_LAYER = "data/overlays/readings_ceilings.json"
@@ -28,6 +33,54 @@ def apply_ceiling(room, value):
         room.unseen = True
     elif value:
         room.ceiling = float(value)
+
+
+DOME_CORNER = 3.0      # the vault's plan between a circle (2) and the hall's square (endless)
+DOME_BELLY = 0.62      # how full it swells between its foot at the walls and its top
+
+
+class Dome(NamedTuple):
+    storey: int
+    box: tuple
+    top: float
+    hole: float
+
+    def over(self, x, y):
+        """0 at the foot of the vault and outside it, 1 at its top."""
+        x0, y0, x1, y1 = self.box
+        u = np.abs((np.asarray(x, float) - (x0 + x1) / 2) / ((x1 - x0) / 2))
+        v = np.abs((np.asarray(y, float) - (y0 + y1) / 2) / ((y1 - y0) / 2))
+        out = np.minimum((u ** DOME_CORNER + v ** DOME_CORNER) ** (1.0 / DOME_CORNER), 1.0)
+        return (1.0 - out ** 2) ** DOME_BELLY
+
+    def hole_box(self):
+        x, y, half = (self.box[0] + self.box[2]) / 2, (self.box[1] + self.box[3]) / 2, self.hole / 2
+        return (x - half, y - half, x + half, y + half)
+
+
+def domes_of(rooms, told):
+    """The halls under one vault (cave_shell_pilot.json `domes`: name -> {rooms, height, hole}) of the frame's `rooms`. A hall is a full
+    rectangle of shell rooms on one storey and one floor with no room above it."""
+    out = []
+    for name, row in sorted(told.items()):
+        held = [rooms[k] for k in row["rooms"] if k in rooms]
+        if not held:
+            continue
+        box = (min(r.centre[0] - r.half[0] for r in held), min(r.centre[1] - r.half[1] for r in held),
+               max(r.centre[0] + r.half[0] for r in held), max(r.centre[1] + r.half[1] for r in held))
+        full = abs(sum(4 * r.half[0] * r.half[1] for r in held) - (box[2] - box[0]) * (box[3] - box[1])) < 1e-3
+        level = len({(r.storey, r.floor) for r in held}) == 1 and all(r.shell for r in held)
+        if len(held) != len(row["rooms"]) or not full or not level:
+            raise ValueError("dome %s: its rooms are no full rectangle of cave rooms on one floor" % name)
+        top = held[0].floor + float(row["height"])
+        base = held[0].storey * LEVEL_HEIGHT
+        over = [o.id for o in rooms.values() if o.storey > held[0].storey and o.storey * LEVEL_HEIGHT + o.floor < base + top
+                and min(o.centre[0] + o.half[0], box[2]) > max(o.centre[0] - o.half[0], box[0])
+                and min(o.centre[1] + o.half[1], box[3]) > max(o.centre[1] - o.half[1], box[1])]
+        if over:
+            raise ValueError("dome %s: it rises into %s" % (name, ", ".join(sorted(over))))
+        out.append(Dome(held[0].storey, box, top, float(row["hole"])))
+    return out
 
 
 def reach_of(room, envelope, place):
@@ -72,6 +125,7 @@ def fill(place, names, pilot, ceilings=None, envelopes=None):
             apply_ceiling(room, hand[room.id])
     for k, envelope in held.items():
         place.rooms[k].reach = reach_of(place.rooms[k], envelope, place)
+    place.domes = domes_of(place.rooms, pilot.get("domes", {}))
     for k, told in pilot.get("reach", {}).items():
         if k in place.rooms:
             place.rooms[k].reach = {letter: float(units) for letter, units in told.items()}
