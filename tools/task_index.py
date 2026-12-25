@@ -19,6 +19,7 @@
     python3 tools/task_index.py note FIX.12 [--heading="Audit 2026-12-20"] "What changed"
     python3 tools/task_index.py stage FIX.1 FIX.2 shots    # several IDs at once; `stage ID none` clears it
     python3 tools/task_index.py stage FIX.1 ask-user --why="the user decided 2026-12-08 ..." [--question="..."]   # ADR 0294
+    python3 tools/task_index.py assign FIX.12 --track="House kit"   # the track that owns the ticket; --clear removes it
     python3 tools/task_index.py rebuild
     python3 tools/task_index.py check [--strict]
 
@@ -84,7 +85,83 @@ def clean_worktree(value: str | None) -> str | None:
     if not value:
         return None
     return Path(str(value).replace("\\", "/").rstrip("/")).name or None
-STATUSES = {"open", "needs-review", "needs-verification", "needs-decision", "blocked", "parked", *FINAL}
+ASSIGNED = "assigned"
+STORED_STATUSES = {"open", "needs-review", "needs-verification", "needs-decision", "blocked", "parked", *FINAL}
+STATUSES = {*STORED_STATUSES, ASSIGNED}
+
+
+def clean_track(value: object) -> str:
+    if not isinstance(value, str):
+        return ""
+    text = " ".join(value.split())
+    return "" if not text or text.casefold() == "unassigned" else text
+
+
+def explicit_track(row: dict) -> str:
+    return clean_track(row.get("track"))
+
+
+def owner_track(row: dict) -> str:
+    assignment = row.get("assignment") if isinstance(row.get("assignment"), dict) else {}
+    for value in (assignment.get("name"), assignment.get("session"), row.get("owner")):
+        if track := clean_track(value):
+            return track
+    return ""
+
+
+def assigned_track(row: dict, tracked: dict | None = None) -> str:
+    if track := explicit_track(row):
+        return track
+    if tracked and (track := clean_track(tracked.get(row.get("id", "")))):
+        return track
+    return owner_track(row)
+
+
+def category(row: dict, tracked: dict | None = None) -> str:
+    status = str(row.get("status", "open"))
+    if status != "open":
+        return status
+    if canonical_stage(row.get("stage")) in STAGES:
+        return "open"
+    return ASSIGNED if assigned_track(row, tracked) else "open"
+
+
+def table_track_map(goals: str, bake: str = "") -> dict[str, str]:
+    found: dict[str, str] = {}
+    head: list[str] = []
+    for line in goals.splitlines():
+        if not line.startswith("|"):
+            head = []
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if not head:
+            head = [name.split("(")[0].strip().lower() for name in cells]
+            continue
+        if set("".join(cells)) <= set("-: ") or len(cells) != len(head):
+            continue
+        said = dict(zip(head, cells, strict=True))
+        key = next((name for name in ("goal", "topic", "group") if name in said), "")
+        if not key:
+            continue
+        bold = re.search(r"\*\*(.+?)\*\*", said[key])
+        name = (bold.group(1) if bold else said[key]).split("(")[0].strip(" :*")
+        for ident in ticket_ids.TICKET.findall(ticket_ids.spelled(said.get("tickets", ""))):
+            found.setdefault(ident, name)
+    for ident in ticket_ids.TICKET.findall(ticket_ids.spelled(bake)):
+        found.setdefault(ident, "bake track")
+    return found
+
+
+def track_map_for(root: Path, rows: list[dict]) -> dict[str, str]:
+    goals, bake = root / "docs/plan/goals.md", root / "docs/plan/bake-track.md"
+    found = table_track_map(goals.read_text() if goals.is_file() else "", bake.read_text() if bake.is_file() else "")
+    for row in rows:
+        ident = row.get("id")
+        if not ident:
+            continue
+        if (track := explicit_track(row)) or (ident not in found and (track := owner_track(row))):
+            found[ident] = track
+    return found
 
 
 def read_title(text: str) -> str:
@@ -232,9 +309,11 @@ def reserve(prefix: str, rows: list[dict], root: Path = ROOT, remote: str = "ori
     raise Offline(f"no free {prefix} number after 50 attempts")
 
 
-def matches(row: dict, args) -> bool:
+def matches(row: dict, args, tracked: dict | None = None) -> bool:
     """Whether a record passes the `list` filters (kind, status, priority, case-insensitive title substring)."""
-    if any(getattr(args, k) is not None and row[k] != getattr(args, k) for k in ("kind", "status", "priority")):
+    if any(getattr(args, k) is not None and row[k] != getattr(args, k) for k in ("kind", "priority")):
+        return False
+    if args.status is not None and category(row, tracked) != args.status:
         return False
     return args.title is None or args.title.lower() in row["title"].lower()
 
@@ -256,26 +335,27 @@ def short_title(row: dict, limit: int = 100) -> str:
     return title if len(title) <= limit else title[:limit - 1].rstrip() + "…"
 
 
-def table(rows: list[dict], relative: str) -> str:
+def table(rows: list[dict], relative: str, tracked: dict | None = None) -> str:
     result = "| Task | Status | Priority |\n|---|---|---|\n"
     for row in rows:
-        result += f"| {link(row, relative)} | {row['status']} | {row['priority']} |\n"
+        result += f"| {link(row, relative)} | {category(row, tracked)} | {row['priority']} |\n"
     return result
 
 
-def todo_lines(rows: list[dict], relative: str = "") -> str:
+def todo_lines(rows: list[dict], relative: str = "", tracked: dict | None = None) -> str:
     """One bullet per task for the generated TODO.md: ID, cut title, status and priority."""
-    return "".join(f"- [{r['id']}]({relative}{r['path']}) {short_title(r)} ({r['status']}, {r['priority']})\n"
+    return "".join(f"- [{r['id']}]({relative}{r['path']}) {short_title(r)} ({category(r, tracked)}, {r['priority']})\n"
                    for r in rows)
 
 
-def compact_list(rows: list[dict], limit: int = 30) -> str:
+def compact_list(rows: list[dict], limit: int = 30, tracked: dict | None = None) -> str:
     """Unfiltered `list`: active P0, then open P1 (up to `limit` lines), then counts of the rest."""
     active = [r for r in rows if r["status"] not in FINAL]
-    covered = [r for r in active if r["priority"] == "P1" and r["status"] == "open" and r.get("covered_by")]
+    statuses = {r["id"]: category(r, tracked) for r in active}
+    covered = [r for r in active if r["priority"] == "P1" and statuses[r["id"]] == "open" and r.get("covered_by")]
     shown = [r for r in active if r["priority"] == "P0"] + \
-            [r for r in active if r["priority"] == "P1" and r["status"] == "open" and not r.get("covered_by")]
-    lines = [f"{r['id']}\t{r['priority']}\t{r['status']}\t{short_title(r, 70)}" for r in shown[:limit]]
+            [r for r in active if r["priority"] == "P1" and statuses[r["id"]] == "open" and not r.get("covered_by")]
+    lines = [f"{r['id']}\t{r['priority']}\t{statuses[r['id']]}\t{short_title(r, 70)}" for r in shown[:limit]]
     if len(shown) > limit:
         lines.append(f"... {len(shown) - limit} more P0/open P1; use --priority=P1 --status=open")
     by_root = collections.defaultdict(list)
@@ -284,7 +364,7 @@ def compact_list(rows: list[dict], limit: int = 30) -> str:
     if covered:
         lines.append(f"{len(covered)} open P1 covered by root tickets: " +
                      "; ".join(f"{root} {', '.join(ids)}" for root, ids in sorted(by_root.items())))
-    counts = collections.Counter((r["priority"], r["status"]) for r in active if r not in shown and r not in covered)
+    counts = collections.Counter((r["priority"], statuses[r["id"]]) for r in active if r not in shown and r not in covered)
     lines.append(f"{len(shown)} P0/open-P1 of {len(rows)} records; {len(active) - len(shown) - len(covered)} other active, "
                  f"{len(rows) - len(active)} done/superseded.")
     lines.append("Other active: " + ", ".join(f"{p} {s} {n}" for (p, s), n in sorted(counts.items())))
@@ -292,7 +372,7 @@ def compact_list(rows: list[dict], limit: int = 30) -> str:
     return "\n".join(lines)
 
 
-def pipeline_view(rows: list[dict]) -> str:
+def pipeline_view(rows: list[dict], tracked: dict | None = None) -> str:
     """docs/tasks/pipeline.md: counts, then one section per stage in pipeline order, one line per ticket."""
     staged = [r for r in rows if r["status"] not in FINAL and canonical_stage(r.get("stage")) in STAGES]
     text = "# Ticket pipeline\n\n<!-- Generated by tools/task_index.py from the records' `stage` fields; run `task_index.py pickup/handover/stage`, then rebuild. -->\n\n"
@@ -306,30 +386,31 @@ def pipeline_view(rows: list[dict]) -> str:
             note = " ".join(str(r.get("stage_note", "")).split())
             assigned = r.get("owner") or (r.get("assignment") or {}).get("name") or "unassigned"
             wt = r.get("worktree") or (r.get("assignment") or {}).get("worktree") or "no worktree"
-            text += f"- [{r['id']}](../../{r['path']}) {short_title(r, 70)} ({r['status']}, {r['priority']}) — " \
+            text += f"- [{r['id']}](../../{r['path']}) {short_title(r, 70)} ({category(r, tracked)}, {r['priority']}) — " \
                     f"{assigned} — {wt} — {r.get('branch') or 'no branch'} — {note or 'no note'}\n"
         text += "\n" if members else "none\n\n"
     return text.rstrip() + "\n"
 
 
-def indexes(rows: list[dict]) -> dict[str, str]:
+def indexes(rows: list[dict], tracked: dict | None = None) -> dict[str, str]:
     active = [r for r in rows if r["status"] not in FINAL]
-    counts = collections.Counter(r["status"] for r in rows)
+    statuses = {r["id"]: category(r, tracked) for r in active}
+    counts = collections.Counter(category(r, tracked) for r in rows)
     root = "# Ticket priorities\n\n"
     root += "<!-- Generated by tools/task_index.py from task metadata. -->\n\n"
     root += "[Current goals](docs/plan/goals.md) set the order. [Priority rules](skills/tickets/indemma-prioritize/SKILL.md) apply across all kinds.\n\n"
     root += "Indexes: [map edits](docs/tasks/backlog/mapedits/README.md) · [fixes](docs/tasks/backlog/fixes/README.md) · [features](docs/tasks/backlog/features/README.md) · [performance](docs/tasks/backlog/perf/README.md) · [bake](docs/tasks/backlog/bake/README.md) · [decisions](docs/decisions/current-project-decisions.md) · [contracts](docs/contracts/README.md) · [workflow](docs/agent-workflow.md) · [pipeline](docs/tasks/pipeline.md) · [accounting](docs/tasks/backlog/README.md)\n\n"
     root += "## Active P0 and open P1\n\n"
     focus = [r for r in active if r["priority"] == "P0"]
-    focus += [r for r in active if r["priority"] == "P1" and r["status"] == "open" and not r.get("covered_by")]
+    focus += [r for r in active if r["priority"] == "P1" and statuses[r["id"]] == "open" and not r.get("covered_by")]
     room = max(0, TODO_LINES - root.count("\n") - 4)
-    root += todo_lines(focus[:room])
+    root += todo_lines(focus[:room], tracked=tracked)
     root += f"\nShowing {min(room, len(focus))} of {len(focus)}. Cases covered by a root ticket are grouped in `tools/task_index.py list`.\n\n"
     root += f"Accounting: {len(rows)} records; " + "; ".join(f"{k}={v}" for k, v in sorted(counts.items())) + ".\n"
-    return {"TODO.md": root.rstrip() + "\n", "docs/tasks/pipeline.md": pipeline_view(rows)}
+    return {"TODO.md": root.rstrip() + "\n", "docs/tasks/pipeline.md": pipeline_view(rows, tracked)}
 
 
-def local_indexes(rows: list[dict]) -> dict[str, str]:
+def local_indexes(rows: list[dict], tracked: dict | None = None) -> dict[str, str]:
     """The category READMEs: git-ignored views, written by `rebuild` (TODO.md and the docs link to them)."""
     result = {}
     for kind, directory in ((name, kind.folder) for name, kind in ticket_ids.KINDS.items()):
@@ -338,7 +419,7 @@ def local_indexes(rows: list[dict]) -> dict[str, str]:
         text += "[Current priorities](../../../../TODO.md) · [decisions](../../../decisions/current-project-decisions.md) · [contracts](../../../contracts/README.md)\n\n"
         for status_group, values in (("Active and awaiting acceptance", [r for r in selected if r["status"] not in FINAL]),
                                      ("Done or superseded — retained evidence", [r for r in selected if r["status"] in FINAL])):
-            text += f"## {status_group}\n\n" + table(values, "../../../../") + "\n"
+            text += f"## {status_group}\n\n" + table(values, "../../../../", tracked) + "\n"
         result[f"docs/tasks/backlog/{directory}/README.md"] = text
     return {path: text.rstrip() + "\n" for path, text in result.items()}
 
@@ -355,7 +436,8 @@ def hidden_list(rows: list[dict], today: datetime.date | None = None) -> str:
 
 def write_indexes(rows: list[dict], root: Path = ROOT) -> None:
     """Write the generated views: TODO.md, pipeline.md, the category READMEs and the .rgignore (never committed)."""
-    for path, text in {**indexes(rows), **local_indexes(rows), HIDDEN_LIST: hidden_list(rows)}.items():
+    tracked = track_map_for(root, rows)
+    for path, text in {**indexes(rows, tracked), **local_indexes(rows, tracked), HIDDEN_LIST: hidden_list(rows)}.items():
         target = root / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(text)
@@ -421,6 +503,8 @@ def problems(rows: list[dict], root: Path = ROOT) -> list[tuple[str, str]]:
         for field in ("branch", "stage_note", "landed", "proven", "verified_before", ASKED_FIELD):
             if field in r and not isinstance(r[field], str):
                 found.append((r["path"], f"{r['id']}: `{field}` must be a string"))
+        if "track" in r and not clean_track(r["track"]):
+            found.append((r["path"], f"{r['id']}: `track` must name a track, not {r['track']!r}"))
         if "worktree" in r and (not isinstance(r["worktree"], str) or not r["worktree"] or "/" in r["worktree"] or "\\" in r["worktree"]):
             found.append((r["path"], f"{r['id']}: `worktree` must be a folder basename, not {r['worktree']!r}"))
         if r["status"] not in FINAL and canonical_stage(r.get("stage")) in WORK_STAGES:
@@ -596,6 +680,7 @@ def set_status(root: Path, row: dict, status: str, word: dict | None = None) -> 
         if status in DONE_LIKE and line.startswith("owner:"):
             lines[i] = 'owner: "unassigned"'
     path.write_text(head + "---" + "\n".join(lines) + "---" + rest)
+    status_store.emit("status", {**status_store.here(root), "ticket": row["id"], "status": status}, root=root)
     if settles:
         settle(root, row)
 
@@ -861,6 +946,7 @@ def block(root: Path, row: dict, question: str) -> None:
     else:
         text = text.rstrip("\n") + f"\n\n{QUESTION_HEADING}\n\n" + bullet
     path.write_text(text)
+    status_store.emit("hold", {**status_store.here(root), "ticket": row["id"], "state": "asked", "on": "user"}, root=root)
 
 
 def unblock(root: Path, row: dict) -> None:
@@ -869,6 +955,7 @@ def unblock(root: Path, row: dict) -> None:
     head, front, rest = path.read_text().split("---", 2)
     lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] != BLOCKED_FIELD]
     path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
+    status_store.emit("hold", {**status_store.here(root), "ticket": row["id"], "state": "cleared", "on": "user"}, root=root)
 
 
 def supersede(root: Path, row: dict, by: str, why: str, day: str) -> None:
@@ -955,7 +1042,7 @@ def apply_stage_cli(root: Path, rows: list[dict], ids: list[str], stage: str, ar
         try:
             if canonical == ASK_USER:
                 ask_user(root, held[ident], args.why, args.question, day)
-                status_store.append("stage", {**status_store.place(root), "ticket": ident, "stage": "user"}, root=root)
+                status_store.emit("stage", {**status_store.place(root), "ticket": ident, "stage": "user"}, root=root)
                 print(f"{ident}: stage user (asked the user, no pictures)")
                 continue
             row = held[ident]
@@ -980,7 +1067,7 @@ def apply_stage_cli(root: Path, rows: list[dict], ids: list[str], stage: str, ar
                 place["basis"] = basis.stdout.strip()
             set_stage(root, row, canonical, branch, args.note, worktree=worktree, owner=owner,
                       assignment=assignment, clear_owner=(canonical == "none" and args.command == "release"))
-            status_store.append("stage", {**place, "ticket": ident, "stage": canonical}, root=root)
+            status_store.emit("stage", {**place, "ticket": ident, "stage": canonical}, root=root)
             print(f"{ident}: stage {canonical}" + (f" ({owner}, {worktree}, {branch})" if assignment else ""))
         except StageRefused as error:
             refused.append(str(error))
@@ -991,7 +1078,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=("list", "show", "find", "new", "route", "set", "stage", "pickup",
                                              "handover", "release", "close", "rename", "supersede", "note", "block",
-                                             "unblock", "rebuild", "check"))
+                                             "unblock", "assign", "rebuild", "check"))
     parser.add_argument("id", nargs="?", help="a task ID (show, set) or the text to find")
     parser.add_argument("value", nargs="?", help="set: the new status; note: the note text")
     parser.add_argument("more", nargs="*", help="stage/pickup/handover/release: further IDs, then stage for `stage`")
@@ -1024,6 +1111,8 @@ def main() -> None:
                         help="set, with --note=WHY: this request or ticket is not where this one comes from (only quoted, or"
                              " linked by mistake); names the camera it gives up")
     parser.add_argument("--worker-size", help="new, route or set: estimated worker size (small, medium, large)")
+    parser.add_argument("--track", help="assign: the track that owns the ticket")
+    parser.add_argument("--clear", action="store_true", help="assign: remove the track field")
     parser.add_argument("--strict", action="store_true", help="check: every record, not only those edited by hand and not published")
     args = parser.parse_args()
     if args.dry_run and args.command != "rename":
@@ -1079,10 +1168,10 @@ def link_requests(root: Path, row: dict, given: list[str], drop: list[str], note
     return ". ".join(said)
 
 
-WRITERS = ("new", "route", "set", "stage", "pickup", "handover", "release", "close", "supersede", "note", "block", "unblock")
+WRITERS = ("new", "route", "set", "stage", "pickup", "handover", "release", "close", "supersede", "note", "block", "unblock", "assign")
 
 
-MANY = ("stage", "pickup", "handover", "release", "close")
+MANY = ("stage", "pickup", "handover", "release", "close", "assign")
 
 
 def current_ids(args: argparse.Namespace, rows: list[dict]) -> None:
@@ -1102,6 +1191,7 @@ def current_ids(args: argparse.Namespace, rows: list[dict]) -> None:
 
 def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[dict]) -> str | None:
     current_ids(args, rows)
+    tracked = track_map_for(ROOT, rows)
     try:
         plan = routes.parse(args.verify)
     except ValueError as error:
@@ -1171,7 +1261,7 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
             file.write(front + f"# {ident} — {args.title.strip()}\n" + body)
         if args.request and args.note:
             append_note(ROOT, {"path": path.relative_to(ROOT).as_posix()}, args.note, f"Request link {time.strftime('%Y-%m-%d')}")
-        status_store.append("ticket", {"ticket": ident, "title": args.title.strip()}, root=ROOT)
+        status_store.emit("ticket", {"ticket": ident, "title": args.title.strip()}, root=ROOT)
         print(path.relative_to(ROOT))
     elif args.command == "set" and args.worker_size:
         row = next((r for r in rows if r["id"] == args.id), None)
@@ -1185,15 +1275,33 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
             parser.error("set ID --priority=PN: one existing ID")
         set_priority(ROOT, matched[0], args.priority)
         print(f"{args.id}: {args.priority}")
+    elif args.command == "assign":
+        held = by_id(rows)
+        ids = [w for w in (args.id, args.value, *args.more) if w]
+        if not ids or any(i not in held for i in ids) or bool(args.track) == bool(args.clear):
+            parser.error("assign ID [ID...] --track=NAME | --clear: existing IDs and one of --track or --clear")
+        if args.clear:
+            for ident in ids:
+                if "track" in held[ident]:
+                    unset_field(ROOT, held[ident], "track")
+                print(f"{ident}: track cleared")
+        else:
+            label = clean_track(args.track)
+            if not label:
+                parser.error("assign --track needs a track name, not empty or unassigned")
+            for ident in ids:
+                set_field(ROOT, held[ident], "track", label)
+                print(f"{ident}: track {label}")
     elif args.command == "set":
         matched = [r for r in rows if r["id"] == args.id]
-        if len(matched) != 1 or args.value not in STATUSES:
-            parser.error("set ID STATUS: one existing ID and one of " + ", ".join(sorted(STATUSES)))
+        if args.value == ASSIGNED:
+            parser.error("assigned is derived from a track assignment; use assign ID --track=NAME")
+        if len(matched) != 1 or args.value not in STORED_STATUSES:
+            parser.error("set ID STATUS: one existing ID and one of " + ", ".join(sorted(STORED_STATUSES)))
         try:
             set_status(ROOT, matched[0], args.value)
         except StageRefused as error:
             parser.exit(1, f"refused: {error}\n")
-        status_store.append("status", {**status_store.place(ROOT), "ticket": args.id, "status": args.value}, root=ROOT)
         print(f"{args.id}: {args.value}")
     elif args.command in ("block", "unblock"):
         matched = [r for r in rows if r["id"] == args.id]
@@ -1225,7 +1333,6 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
             except StageRefused as error:
                 refused.append(str(error))
                 continue
-            status_store.append("status", {**status_store.place(ROOT), "ticket": ident, "status": "done"}, root=ROOT)
             print(f"{ident}: done by the user's word of {args.day}")
         if refused:
             return "refused:\n" + "\n".join(refused) + "\n"
@@ -1234,7 +1341,6 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
         if args.id not in held or args.by not in held or args.id == args.by or not (args.why or "").strip():
             parser.error("supersede ID --by=OTHER --why=TEXT: two distinct existing IDs and a reason")
         supersede(ROOT, held[args.id], args.by, args.why, time.strftime("%Y-%m-%d"))
-        status_store.append("status", {**status_store.place(ROOT), "ticket": args.id, "status": "superseded"}, root=ROOT)
         print(f"{args.id}: superseded by {args.by}")
     elif args.command == "note":
         held = by_id(rows)
@@ -1291,11 +1397,11 @@ def run(parser: argparse.ArgumentParser, args: argparse.Namespace, rows: list[di
               (f"; {ticket_ids.left_out(list(strange))}" if strange else ""))
     else:
         if args.kind is None and args.status is None and args.priority is None and args.title is None:
-            print(compact_list(rows))
+            print(compact_list(rows, tracked=tracked))
             return
         for row in rows:
-            if matches(row, args):
-                print(f"{row['id']}\t{row['status']}\t{row['priority']}\t{row['path']}")
+            if matches(row, args, tracked):
+                print(f"{row['id']}\t{category(row, tracked)}\t{row['priority']}\t{row['path']}")
 
 
 if __name__ == "__main__":

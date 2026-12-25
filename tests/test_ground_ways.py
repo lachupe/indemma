@@ -32,6 +32,7 @@ from bake.ways import (  # noqa: E402
     ledge_shelf,
     placed_ways,
     room_clear,
+    way_lean,
     way_refusals,
 )
 
@@ -616,7 +617,7 @@ class CaveCatalogue(Catalogue):
         return False
 
 
-def cave_ways(step=2.0, storeys=(0, 0), flags=(), back=True, said="", more=None, shell=("1", "2")):
+def cave_ways(step=2.0, storeys=(0, 0), flags=(), back=True, said="", more=None, shell=("1", "2"), hand=""):
     """Cave room "1", its way down to "2" beside it on the east, `step` lower within its storey, on `storeys`; `flags` on both exits; `more` rooms' cells."""
     cells = dict({"1": (0, 0, storeys[0]), "2": (1, 0, storeys[1])}, **(more or {}))
     laid = laid_out({rid: {"cell": cell} for rid, cell in cells.items()}, floors={"1": 0.0, "2": -step})
@@ -627,7 +628,7 @@ def cave_ways(step=2.0, storeys=(0, 0), flags=(), back=True, said="", more=None,
         for entry in room["exits"].values():
             entry["flags"] += flags
     w.overlay = Overlay()
-    w.resolve = lambda rid: {}
+    w.resolve = lambda rid: {"ways": {"down": hand}} if hand and rid == "1" else {}
     w.room_props = lambda rid: ()
     w.up_a_tree = lambda rid: False
     w.sky = type("Sky", (), {"indoor": staticmethod(lambda rid: True)})()
@@ -689,19 +690,45 @@ class FloorStep(unittest.TestCase):
             self.assertNotIn("passage", end, scene)
             self.assertIn("ground_way", end, scene)
 
-    def test_no_passage_without_a_step_nor_over_a_door_a_climb_a_ladder_or_a_one_way(self):
+    def climbing(self, **scene):
+        with mock.patch.object(way_lean, "lean"):
+            ends = self.ends(**scene)
+        for end in ends:
+            self.assertEqual((end.get("branch"), end.get("placed_by")), ("climb at side", "shell"), scene)
+            self.assertNotIn("ground_way", end, scene)
+            self.assertNotIn("passage", end, scene)
+        return ends
+
+    def test_no_passage_without_a_step_over_a_door_or_between_a_cave_room_and_another_kind(self):
         self.closed(step=0.0)
         self.closed(step=0.3)
         self.closed(flags=["DOOR"])
-        self.closed(flags=["CLIMB"])
-        self.closed(said="A ladder leads down.", step=4.6)
         self.closed(shell=("1",))
 
-    def test_a_one_way_down_keeps_its_plain_ground_way(self):
-        down = self.ends(back=False)[0]
-        self.assertNotEqual(down.get("branch"), "side passage")
-        self.assertNotIn("passage", down)
-        self.assertIn("ground_way", down)
+    def test_a_closed_pair_on_one_storey_climbs_at_its_side_never_steps_into_the_rock(self):
+        self.climbing(flags=["CLIMB"])
+        self.climbing(said="A ladder leads down.", step=4.6)
+        with mock.patch.object(way_lean, "lean"):
+            down = self.ends(back=False)[0]
+        self.assertEqual((down["branch"], down["placed_by"]), ("climb at side", "shell"))
+        self.assertNotIn("ground_way", down)
+
+    def test_a_closed_pair_climbs_in_the_kind_its_words_name_with_the_arrow_in_the_upper_room(self):
+        upper, lower = self.climbing(flags=["CLIMB"], said="A ladder leads down.")
+        self.assertEqual((upper["way"], lower["way"]), ("ladder", "ladder"))
+        self.assertEqual((upper["facing_way"], upper["drawn_here"], lower.get("drawn_here", True)), ("arrow", False, True))
+
+    def test_a_closed_pair_flagged_as_a_climb_climbs_when_its_words_name_no_climbing_kind(self):
+        for said in ("A narrow crevice opens in the wall.", ""):
+            upper, lower = self.climbing(flags=["CLIMB"], said=said)
+            self.assertEqual((upper["way"], lower["way"]), ("climb", "climb"), said)
+        upper, lower = self.climbing(said="A ladder leads down.", step=4.6)
+        self.assertEqual((upper["way"], lower["way"]), ("ladder", "ladder"))
+
+    def test_a_hand_naming_a_kind_that_is_no_climb_keeps_its_plain_way_in_a_closed_pair(self):
+        for kind in ("stairs", "hole"):
+            self.closed(flags=["CLIMB"], hand=kind)
+        self.climbing(flags=["CLIMB"], hand="ladder")
 
     def test_a_step_whose_line_is_not_clear_keeps_its_plain_ground_way_never_a_climb_at_the_side(self):
         with mock.patch.object(ground_passage, "passage_open", return_value=0.5):

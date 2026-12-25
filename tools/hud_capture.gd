@@ -25,9 +25,6 @@ extends SceneTree
 # --settings takes the Settings window at --size (default 1280x800) on each of its tabs, the Keys and aliases tab on
 # each of its own tabs (with the shipped keys laid and a few rules of the player's), a binding picked, and the mob panel
 # (FEAT.367, FEAT.386: settings-*.png, each whole and cropped; take_settings()).
-# --props-editor takes the room props editor's panel at --size (default 1280x800), over the room's first prop: top of the panel, the
-# Add a prop search with "weapon rack" and with a name nothing matches, and the Keys and File sections open (FEAT.403;
-# take_props_editor()). --room picks the room.
 # --effects takes the lower right's effects as icons (FEAT.412): a few good spells, troubles with their words and a
 # grievous wound, then the card a click opens (effects.png, effects-card.png, each whole and as the corner enlarged
 # three times, and the player's frame with the row under its bars twice; take_effects()).
@@ -67,7 +64,7 @@ func run() -> void:
 		quit(2))
 	out = HeadlessWorld.argument("out", out)
 	DirAccess.make_dir_recursive_absolute(out)
-	var in_a_window: bool = HeadlessWorld.flag("windows") or HeadlessWorld.flag("settings") or HeadlessWorld.flag("props-editor") or HeadlessWorld.flag("start")
+	var in_a_window: bool = HeadlessWorld.flag("windows") or HeadlessWorld.flag("settings") or HeadlessWorld.flag("start")
 	var asked: PackedStringArray = HeadlessWorld.argument("size", "1280x800" if in_a_window else "1920x1080").split("x")
 	root.size = Vector2i(int(asked[0]), int(asked[1]))
 	app = HeadlessWorld.open_world(self, "hud_capture")
@@ -150,10 +147,6 @@ func run() -> void:
 		return
 	if HeadlessWorld.flag("settings"):
 		await take_settings()
-		quit(0)
-		return
-	if HeadlessWorld.flag("props-editor"):
-		await take_props_editor()
 		quit(0)
 		return
 
@@ -515,39 +508,6 @@ func take_windows() -> void:
 	menu_shot.save_png(out.path_join("window-game-menu.png"))
 	menu.hide_popups()
 	print("HUD capture: windows in %s" % out)
-
-## --props-editor: the room props editor's panel (FEAT.403), in the states the guide and the tooltips describe.
-func take_props_editor() -> void:
-	app.loading_panel.monitor = null
-	app.loading_panel.visible = false
-	var waited: int = Time.get_ticks_msec()
-	while (not app.window.pending.is_empty() or app.window.views.size() < app.window.desired.size()) and Time.get_ticks_msec() - waited < 60000:
-		await process_frame
-	var editor: OverlayEditor = app.editor
-	editor.set_enabled(true)
-	for i: int in range(10): await process_frame
-	var panel: OverlayEditorPanel = editor.panel
-	if panel.contents.item_count > 0:
-		panel.contents.item_selected.emit(0)
-	var scroll: ScrollContainer = panel.find_children("*", "ScrollContainer", true, false)[0]
-	await take_window("props-editor-top", panel)
-	panel.filter.text = "weapon rack"
-	panel.fill_kinds()
-	await process_frame
-	scroll.scroll_vertical = 100000
-	await take_window("props-editor-search-found", panel)
-	panel.filter.text = "zzqx nothing"
-	panel.fill_kinds()
-	await take_window("props-editor-search-empty", panel)
-	for toggle: Button in panel.find_children("*", "Button", true, false):
-		if toggle.toggle_mode and not toggle.button_pressed and (toggle.text.contains("Keys") or toggle.text.contains("File")):
-			toggle.button_pressed = true
-	await process_frame
-	scroll.scroll_vertical = 100000
-	await take_window("props-editor-bottom", panel)
-	# The tooltips as the player sees them, drawn by hand (a hover cannot be made off-screen).
-	for button: Button in [panel.reset_button, panel.release_button]:
-		print("HUD capture: tooltip of %s: %s" % [button.text, button.tooltip_text])
 
 ## --settings: every Settings tab, every Keys and aliases tab, and the mob panel.
 func take_settings() -> void:

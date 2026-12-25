@@ -115,7 +115,7 @@ def before(rows: dict, room: str, side: str, facts: dict | None = None, walls: d
     found = [*(walls or {}).get((room, side), ()), *_sunk(rows, room, side)]
     for other, row in rows.items():
         gap = None if other == room or other in members else beside(rows[room], row, side)
-        if gap is None or gap > REACH or gap == 0.0 and sky_of(row) != "underground" and airy(facts or {}, room, other, side):
+        if gap is None or gap > REACH or (gap == 0.0 and sky_of(row) != "underground" and airy(facts or {}, room, other, side)):
             continue
         stand = _stand(rows, room, other, side, gap, (tops or {}).get(other, tall))
         if stand and (stand.kind != ROOM or roofed(rows[room])):

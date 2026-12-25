@@ -227,7 +227,7 @@ func check_discovery(console: CaptureConsole) -> void:
 	var secrets: int = 0
 	for id: String in app.catalogue.room_table.ids():
 		for direction: String in app.catalogue.room_table.exits(id):
-			secrets += 1 if DiscoveryPolicy.secret_of(app.catalogue, id, direction) else 0
+			secrets += 1 if KnownWays.secret_of(app.catalogue, id, direction) else 0
 	check(secrets > 0, "the map has secret exits")
 	check(bool((await console.run("#cam third"))["ok"]), "#cam third ends ok")
 	var kept: Dictionary = app.settings.saved(Settings.CHARACTER, {})

@@ -64,9 +64,16 @@ def passes(pieces=None, held=None, sides=None, land=(), over_wall=None):
             "land": list(land), "interface": []}
 
 
-def walls(result, rows=None, edges=None, through=None, framed=(), miniature_rooms=None):
+def walls(result, rows=None, edges=None, through=None, framed=(), miniature_rooms=None, laid=None):
     rows = rows or {KEY: leaf_row()}
-    return sp.face_walls(result, [{"result": f} for f in framed], rows, edges or {KEY: door_way()}, through, None, miniature_rooms)
+    args = (result, [{"result": f} for f in framed], rows, edges or {KEY: door_way()}, through, None, miniature_rooms)
+    return sp.face_walls(*args, laid=laid) if laid is not None else sp.face_walls(*args)
+
+
+def rock_way(face="b"):
+    way = door_way(face=face)
+    way["door"]["look"] = "rockdoor"
+    return way
 
 
 class Seat(unittest.TestCase):
@@ -184,6 +191,45 @@ class OpenLand(unittest.TestCase):
         self.assertTrue(all(min(face["flanks"]) > 0.0 for face in answers[KEY]["faces"].values()), answers[KEY])
         self.assertTrue(answers[KEY]["framed"])
         self.assertEqual(result["failures"]["T8"], [])
+
+    def rock_door_run(self, laid_room):
+        world = pw.make_world({"a": room(0, 0), "b": room(1, 0)})
+        world["plates"] = {}
+        way = rock_way()
+        laid = {("b", "w"): {(0, 0)}} if laid_room else {}
+        composed = sc.compose(world, [way])
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        sp.free_laid_rock(doc, [way], laid)
+        ground = tk.ground_of(lambda X, Y: np.full(X.shape, 10.0))
+        result = sp.verify(sp.run(world, [way], doc, ground), world, [way], doc, ground)
+        return doc, result, walls(result, rows={KEY: leaf_row()}, edges={KEY: way}, laid=laid)
+
+    def test_a_rock_door_whose_face_the_planes_laid_stands_in_the_rock_with_no_course_and_no_t8(self):
+        doc, result, (answers, unseated, unlaid) = self.rock_door_run(True)
+        self.assertEqual(doc["sides"][KEY]["enclosure"]["run"], {"left": 0.0, "right": 0.0, "to_corner": False})
+        self.assertNotIn("flank", doc["sides"][KEY]["enclosure"])
+        course = [p for p in result["pieces"].get(KEY, ()) if p.role not in sp.CLOSING_OFF and p.role not in fr.FRAME_ROLES]
+        self.assertEqual(course, [])
+        self.assertEqual([answers[KEY]["faces"][f]["wall"] for f in ("a", "b")], ["land", "land"])
+        self.assertEqual((unseated, unlaid, result["failures"]["T8"]), ([], [], []))
+
+    def test_a_rock_door_the_planes_found_no_place_for_keeps_its_course_and_seats_its_leaf_with_no_t8(self):
+        doc, result, (answers, unseated, unlaid) = self.rock_door_run(False)
+        self.assertTrue(doc["sides"][KEY]["enclosure"]["run"]["to_corner"])
+        seat = answers[KEY]["faces"][answers[KEY]["hinge"]]
+        self.assertTrue(seat["wall"].startswith("course:"), seat)
+        self.assertEqual((unseated, unlaid, result["failures"]["T8"]), ([], [], []))
+
+    def test_a_rock_door_stated_on_face_a_already_free_keeps_its_record_when_laid(self):
+        world = pw.make_world({"a": room(0, 0), "b": room(1, 0)})
+        world["plates"] = {}
+        way = rock_way("a")
+        composed = sc.compose(world, [way])
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        before = json.dumps(doc, sort_keys=True)
+        sp.free_laid_rock(doc, [way], {("a", "e"): {(0, 0)}})
+        self.assertEqual(json.dumps(doc, sort_keys=True), before)
+        self.assertFalse(doc["sides"][KEY]["enclosure"]["run"]["to_corner"])
 
 
 class Owner(unittest.TestCase):
