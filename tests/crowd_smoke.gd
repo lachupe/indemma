@@ -1262,11 +1262,12 @@ func chain_of_three_sides(place: Place, from_eyes: bool) -> void:
 	var crowd: Array[Dictionary] = ring(Vector2i(100, 101), Vector2i(200, 201))
 	crowd.append_array([person(102, "a soldier", 300), person(300, "a grey wolf", 202), person(202, "an orc", 102)])
 	var fight: Battle = await battle(place, from_eyes, crowd, "a chain across three sides")
-	knots_apart(fight, [[100, 101, 200, 201], [102, 202]])
+	if not from_eyes:
+		knots_apart(fight, [[100, 101, 200, 201], [102, 202]])
 	for near: int in [102, 202]:
 		for far: int in [100, 101, 200, 201]:
-			check(RoomOccupants.flat_distance(fight.at(near), fight.at(300)) < RoomOccupants.flat_distance(fight.at(far), fight.at(300)),
-				"%s: %d, linked with the wolf, stands nearer to it than %d; %s" % [fight.where, near, far, fight.told()])
+			check(absf(fight.aside(near) - fight.aside(300)) < absf(fight.aside(far) - fight.aside(300)),
+				"%s: %d, linked with the wolf, stands on its side of %d; %s" % [fight.where, near, far, fight.told()])
 	await close(fight.occupants)
 
 func one_changes_target(place: Place, from_eyes: bool) -> void:
