@@ -25,9 +25,10 @@ DRUM_ROWS = 11
 CORBEL = 0.5
 CORBEL_OUT = 0.16
 STONE_ROWS = 6
-STONES = ("a7a195", "9a9488", "b0aa9e")
+STONES = ("f2eee3", "e4dfd2", "ece8dc")
 BRICKS = ("f2e2d8", "e0cbbd", "d3baa9")
 CORBEL_TONE = "f6e8de"
+ROOF_TONE = "c3a392"
 DARK = "1d1813"
 PORCH_WIDE, PORCH_TALL, PORCH_FROM, PORCH_TO = 4.0, 4.0, 6.5, HALF - 0.05
 DOORWAY = (2.3, 3.1)
@@ -79,7 +80,7 @@ def build() -> list[dict]:
     courses(tower, "tower_stone", 0.0, drum_foot, foot, TOWER_HALF + DRUM_LEAN, STONE_ROWS, STONES, "ashlar")
     courses(tower, "tower_brick", drum_foot, under, TOWER_HALF + DRUM_LEAN, neck, DRUM_ROWS, BRICKS, "red_brick")
     band(tower, "tower_corbel", [(neck, under), (TOWER_HALF + CORBEL_OUT, under), (TOWER_HALF + CORBEL_OUT, floor), (TOWER_HALF, floor)], "red_brick", CORBEL_TONE)
-    band(tower, "tower_roof", [(TOWER_HALF, floor), (CAP_RADIUS, floor + roof_rise())], "red_brick", BRICKS[0], closed=True)
+    band(tower, "tower_roof", [(TOWER_HALF, floor), (CAP_RADIUS, floor + roof_rise())], "red_brick", ROOF_TONE, closed=True)
     porch(tower)
     return tower.site.rows
 

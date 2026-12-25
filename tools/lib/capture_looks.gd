@@ -204,17 +204,16 @@ func stand_shell(reply: Dictionary, measured: PackedStringArray = []) -> String:
 				hidden_rows[kind] = int(hidden_rows.get(kind, 0)) + 1
 	if reply.is_empty():
 		return ""
-	var layout: MapLayout = app.catalogue.layout
 	var rows: Dictionary = {}
 	for name: String in measured:
 		var id: String = name if app.catalogue.room_table.has(name) else app.catalogue.room_of_key(name)
-		if app.catalogue.room_table.has(id):
-			rows[name] = str(RectIndex.room_transform(layout, id, MapLayout.WORLD).origin)
+		var view: Node3D = app.window.views.get(id) as Node3D
+		rows[name] = str(view.global_position) if view != null else "not drawn"
 	var foot: Vector3 = root.shell.get_meta(HouseKitCrown.DOOR_FOOT_META, Vector3.ZERO)
 	reply["shell"] = {"space_root": str(root.global_transform), "shell": str(root.shell.global_transform),
 		"extent_world": str(root.shell.global_transform * root.shell.extent), "door_foot_local": str(foot),
 		"door_foot_world": str(root.shell.global_transform * foot), "display": root.display, "wanted": root.wanted,
-		"front_level": root.record.get("front_level", 0), "rooms_world": rows, "hidden": hidden_rows}
+		"front_level": root.record.get("front_level", 0), "rooms_world": rows, "shell_origin": str(root.shell.global_position), "hidden": hidden_rows}
 	return ""
 
 func old_body(root: LocalSpaceRoot) -> Array[Node]:
