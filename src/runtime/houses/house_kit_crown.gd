@@ -156,7 +156,11 @@ static func gem_plan(space_id: String) -> Dictionary:
 
 static func portal_ids() -> Array[String]:
 	var found: Array[String] = []
-	found.assign(_outer_spaces().keys())
+	for path: String in OUTER_FILES:
+		var spaces := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "spaces")
+		for key: String in spaces:
+			if not key.contains("|") and not TypedRead.flag(TypedRead.dict(spaces, key), "gem"):
+				found.append(key)
 	return found
 
 
