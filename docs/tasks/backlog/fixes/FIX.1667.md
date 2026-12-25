@@ -10,13 +10,13 @@ verification: {"scenario": "No sun-lit strip on the floor of a roofed room; room
 topic_plan: "self"
 fast_check: "a ceiling smoke that is red without the fix"
 deep_check: "pictures of the elven hall of FEAT.748 before and after"
-stage: "in-progress"
-branch: "fix/1667-roofed-floor-sun-1224"
-worktree: "mume3d-bf-1667"
-stage_note: "Sonnet worker solves; the Bugfixing session reviews"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1667", "branch": "fix/1667-roofed-floor-sun-1224", "started": "2026-12-24T19:30:04Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "d2efcd3de7", "verdict": "land", "check": ["room_shade_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1667.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-ready-1225@d2efcd3de7"
+worktree: "mume3d-bf-1667"
+stage_note: "in the joint branch for Bake's night bake of 12-25; reviewed LAND, landing gate PASSED"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1667", "branch": "fix/bugfixing-ready-1225@d2efcd3de7", "started": "2026-12-25T03:06:26Z"}
 ---
 
 # FIX.1667 — Dark strip on the floor along a wall in roofed rooms: the sun seems to shine through the ceiling
