@@ -10,11 +10,11 @@ verification: {"scenario": "A bare rack in a door's name is not read as a shelf"
 topic_plan: "self"
 fast_check: "the reading's unit test"
 deep_check: "landing gate and the look or count named in the verification"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "ab7770304a28 2026-12-25"
 landed_work: "4df96ab8612d"
 stage: "live"
 stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A bare rack in a door's name is not read as a shelf"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 ---
 
 # FIX.1690 — Old Orc Caves torture chamber 15290: the cover of the hidden door named rack is a bright bookcase; it should be a torture rack or rock and not draw the eye
