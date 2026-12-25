@@ -1,4 +1,5 @@
 import unittest
+from typing import ClassVar
 
 from bake.inputs import hand_receipts
 from bake.ways import frame_receipts
@@ -15,7 +16,7 @@ def noted(row, rooms, stands, waiting=()):
 
 
 class FrameReceipts(unittest.TestCase):
-    ROOMS = {"mume:1": {"id": 1}}
+    ROOMS: ClassVar = {"mume:1": {"id": 1}}
 
     def test_a_climb_line_is_taken_where_the_pair_stands_it_and_moved_where_not(self):
         row = {"mume:1": {"climb": {"rise": 4.6}}}

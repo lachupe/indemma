@@ -14,7 +14,8 @@ sys.path.insert(0, ROOT)
 
 from bake.inputs import hand_layers
 from bake.inputs import hand_receipts as hr
-from bake.land import heights_pieces, layer_receipts as lr
+from bake.land import heights_pieces
+from bake.land import layer_receipts as lr
 from bake.shared import hand_layer_files
 from bake.shared.store import Store
 
