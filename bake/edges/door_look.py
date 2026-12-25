@@ -81,6 +81,8 @@ def kit_walled(facts, face="kit"):
 def made_of(facts):
     door = facts.get("door", {})
     family = str(door.get("family", ""))
+    if str(door.get("look", "")) in INLAID_LOOKS:
+        return str(door["look"])
     if dressed(facts):
         if not family and str(door.get("look", "")) in ("cloth", "barred"):
             return str(door["look"])
@@ -464,7 +466,7 @@ def found_of(facts, leaf, by):
     if kit_walled(facts, "built_kit") and (str(kit.get("family", "")) == "worked" or named_kit):
         by["found_leaf"] = "D4: a secret in a built wall shows its own leaf once found (FIX.512)"
         return {}
-    if family == "growth" or cover == "curtain" or kind == "hedge":
+    if (family == "growth" or cover == "curtain" or kind == "hedge") and leaf != "rockdoor":
         by["found_leaf"] = "D4: cut branches of the growth round it"
         return {"leaf": "branches", "material": "growth"}
     if family == "rock" or cover == "rocks":

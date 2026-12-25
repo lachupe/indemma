@@ -361,8 +361,8 @@ static func material_for(kind: String, said: String, terrains: Array[String]) ->
 
 static func wall_depths(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> Array[float]:
 	var result: Array[float] = []
-	var masonry: String = str(overlay.resolve(catalogue, id).get("masonry",
-		CaveRule.default_family(catalogue.field(id, "terrain", ""))))
+	var masonry: String = CaveRule.family_of(overlay.resolve(catalogue, id), catalogue.field(id, "terrain", ""),
+		RoomFacts.up_a_tree(catalogue, overlay, id))
 	var aloft: bool = RoomFacts.stands_aloft(catalogue, overlay, id, layout)
 	for side: int in range(4):
 		var boundary: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side, null, true, layout)
@@ -557,7 +557,7 @@ static func finish_of_room(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	var patch: Dictionary = overlay.resolve(catalogue, id) if overlay != null else {}
 	var terrain: String = PlaceFloor.terrain_of(catalogue, id)
 	var in_rock: bool = terrain in ["TUNNEL", "CAVERN"] or SkyRule.on(catalogue, overlay).look_sky(id) == SkyRule.UNDERGROUND
-	return WayShape.finish(bool(patch.get("hewn", false)), str(patch.get("masonry", CaveRule.default_family(terrain))), in_rock,
+	return WayShape.finish(bool(patch.get("hewn", false)), CaveRule.family_of(patch, terrain, RoomFacts.up_a_tree(catalogue, overlay, id)), in_rock,
 		natural_ground(catalogue, id, terrain))
 
 static func natural_ground(catalogue: MapCatalogue, id: String, terrain: String) -> bool:

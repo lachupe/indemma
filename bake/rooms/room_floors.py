@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The floor each room's words state, decided once (block B9, FIX.444; the user's rule "words > area > terrain"): a floor the room's own
-words state (the readings' `materials.floor`, data/overlays/readings_materials.json: flagstones, cobbles, tiles, marble, planks, rushes,
+words state (the room's `materials.floor`, as the overlay layers lay it, bake/inputs/room_materials.py: flagstones, cobbles, tiles, marble, planks, rushes,
 broken; earth, sand and gravel on a street) is the room's floor on EVERY terrain, in place of the terrain's paint, wherever a texture for it
 exists. Written by the bake as room_floors.json (one writer: this module, at the start of world_bake.py's planes stage, beside the
-sites and the play zones); the game only reads it (src/runtime/rooms/room_floors.gd) and lays the floor as the record says: it decides
+sites and the play zones); the game only reads it (src/shared/rooms/room_floors.gd) and lays the floor as the record says: it decides
 no floor of its own (the terrain-gated floor_kind / street gating of RoomMaterials is deleted; tests/test_room_floors.py forbids it).
 
 One reader of the words: stated_floor() below reads the readings' materials row (the census, bake/tools/materials_census.py, and this
@@ -31,16 +31,17 @@ import collections
 import json
 import os
 
+from bake.inputs import room_materials
 from bake.room_rules.room_facts import look
 from bake.shared import keys as room_keys
 from bake.shared.mapxml import read_map
 from bake.shared.paths import ROOT
 
 FILE = "room_floors.json"
+KIND = "room_floor"
+BY = "land.room_floor"
 KINDS_FILE = os.path.join(ROOT, "data", "floor_kinds.json")
-MATERIALS = os.path.join(ROOT, "data", "overlays", "readings_materials.json")
 REGIONS = os.path.join(ROOT, "data", "overlays", "regions.json")
-HAND = os.path.join(ROOT, "data", "overlays", "readings.json")   # the hand layer over the readings' materials (MapOverlay order)
 BUILT = look.BUILT_FLOORS
 STREET_ONLY = ("earth", "sand", "gravel")
 CITY_KINDS = STREET_ONLY + ("rock",)
@@ -95,21 +96,13 @@ def decide(floor: str, terrain: str, shell: bool, tables: dict, hand_streets: bo
 
 
 def readings_materials(map_path: str) -> tuple:
-    """({room id: materials row}, {room id: reading key}) of the readings' materials layer through the overlay keys (bake/shared/keys.py)."""
+    """({room id: materials row}, {room id: reading key}): bake/inputs/room_materials.py resolve() through the overlay keys (bake/shared/keys.py)."""
     from bake.inputs import pandora_survey
     from bake.shared import keys as room_keys
     mm = pandora_survey.load_mmapper(map_path)
     key_of = {str(i): k for i, k in room_keys.overlay_keys(mm).items()}
-    with open(MATERIALS, encoding="utf-8") as handle:
-        layer = dict(json.load(handle)["rooms"])
-    # A hand entry's `materials` wins over the reading's, whole, as in the game (MapOverlay: readings.json over readings_materials.json);
-    # read without it, a hand's floor was never laid (FEAT.285, 2026-12-01: Gabil Felak's one rock floor).
-    if os.path.exists(HAND):
-        with open(HAND, encoding="utf-8") as handle:
-            for k, entry in (json.load(handle).get("rooms") or {}).items():
-                if isinstance(entry, dict) and isinstance(entry.get("materials"), dict):
-                    layer[k] = {"materials": entry["materials"]}
-    return {i: (layer[k].get("materials") or {}) for i, k in key_of.items() if k in layer}, key_of
+    layer = room_materials.resolve()
+    return {i: layer[k] for i, k in key_of.items() if k in layer}, key_of
 
 
 def hand_street_rooms(key_of: dict) -> set:
@@ -160,3 +153,13 @@ def write(map_path, shell_rooms, out, say=print):
         ", ".join("%s %d" % kv for kv in sorted(document["census"].get("left", {}).items())) or "none"))
     return document
 
+
+def put(store, document):
+    names = {str(room): str(name) for room, name in document.get("rooms", {}).items()}
+    with store.tx() as tx:
+        for room, name in names.items():
+            tx.put(KIND, room, name, BY)
+        for room in tx.keys(KIND):
+            if room not in names:
+                tx.remove(KIND, room, BY)
+        return dict(tx.puts)

@@ -6,6 +6,7 @@ import os
 import re
 from collections import defaultdict
 
+from bake.inputs.side_words import side_sentences
 from bake.surface import desolation
 from bake.rooms import drawn_sides
 from bake.side_plan import side_stand as sstand
@@ -31,8 +32,6 @@ WORD_LISTS = {
     "hedge": ("hedges?", "hedgerows?"),
 }
 WORDS = {name: re.compile(r"\b(%s)\b" % "|".join(names)) for name, names in WORD_LISTS.items()}
-DIRECTION_WORDS = {"north": ("north", "northern"), "south": ("south", "southern"), "east": ("east", "eastern"), "west": ("west", "western")}
-ALL_SIDES = re.compile(r"\b(?:on (?:either|both|all|every) sides?|(?:either|both|all|every) sides? of|all (?:a)?round|on all hands)\b")
 def make_world(rooms, filler=None, hand_rooms=(), landmarks=(), indoor=(), land_at=None, regions=None):
     """The inputs of the pass. `rooms`: id -> {"x","y","z","terrain", optional "region","floor","text"}; `filler`: region -> the regions.json `filler`
     block; `hand_rooms`: rooms a hand layer (land_hand ridges, summits, massifs) covers; `landmarks`: [{"id","rooms","kind"}]; `indoor`: rooms under
@@ -215,21 +214,6 @@ def chains_of(segs):
     for i in range(len(segs)):
         groups[find(i)].append(segs[i])
     return sorted(groups.values(), key=lambda g: (g[0]["z"], g[0].get("deck", 0), g[0]["p"], g[0]["q"]))
-CLAUSE_SPLIT = re.compile(r";|,\s*(?:and|but|while)\b|\swhile\s")
-def side_sentences(text, side, whole=None):
-    """The words of `text` (lower case) about compass side `side`: of each sentence that names it, only the clauses that do, so that "A sturdy
-    wooden fence stands to the south, while dense thorny bushes grow in abundance to the north" (Grazing Land 110579) gives its south the fence
-    and not the thorns; a sentence `whole` (a compiled pattern) matches is kept whole, and so is one about every side at once (ALL_SIDES: "huge
-    cliff walls on either side of you", Nan Duin 297)."""
-    names = DIRECTION_WORDS.get(side, ())
-    named = [re.compile(r"\b%s\b" % n) for n in names]
-    out = []
-    for sent in re.split(r"(?<=[.!?])\s+", (text or "").lower()):
-        if (whole is not None and whole.search(sent)) or ALL_SIDES.search(sent):
-            out.append(sent)
-        elif any(rx.search(sent) for rx in named):
-            out.extend(c.strip() for c in CLAUSE_SPLIT.split(sent) if any(rx.search(c) for rx in named))
-    return " ".join(out)
 def both_say_hedge(rooms, a, b, side, kinds=("", "")):
     """Whether BOTH faces (rooms `a` and `b`, `a` on compass `side`) of a side say hedge: each by the words about its own side of it or by its
     closure kind (`kinds`, the edge bake's reading of the face), and at least one in words (those sentences or its room's name), because a closure

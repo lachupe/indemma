@@ -254,6 +254,9 @@ func ground_of(colour: String) -> Material:
 func stone_layers() -> Array:
 	return file.layers if file != null else [""]
 
+static func pictures() -> PackedStringArray:
+	return PackedStringArray(RockMass.CAVE_STONES.values())
+
 func set_secret_cuts(cuts: PackedVector4Array) -> void:
 	var held := PackedVector4Array(cuts)
 	held.resize(CaveSecretDraw.MOST)

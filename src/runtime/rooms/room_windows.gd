@@ -8,10 +8,6 @@ const UNINHABITED_WORDS: PackedStringArray = [
 	"catacomb", "mausoleum", "grave", "shed", "outhouse", "barn", "cellar",
 	"dungeon", "prison", "sewer", "collapsed", "wreck", "desolate", "charred",
 ]
-const LIVELY_WORDS: PackedStringArray = [
-	"inn", "tavern", "pub", "pony", "lounge", "hall", "guild", "gatehouse",
-	"watchtower", "guard", "smithy", "forge", "bakery", "shop", "market",
-]
 
 const WINDOW_WIDTH: float = 1.24
 const WINDOW_HEIGHT: float = 1.42
@@ -35,13 +31,6 @@ static func inhabited(catalogue: MapCatalogue, id: String) -> bool:
 		if text.contains(word):
 			return false
 	return true
-
-static func lit_chance(catalogue: MapCatalogue, id: String) -> float:
-	var text: String = room_text(catalogue, id)
-	for word: String in LIVELY_WORDS:
-		if text.contains(word):
-			return 0.92
-	return 0.72
 
 static func open_outside(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	if catalogue == null or catalogue.layout == null:
@@ -87,7 +76,7 @@ static func slots(room: MapRoomView, catalogue: MapCatalogue) -> Array[Dictionar
 		return found
 	if not MapLayout.unit_room(catalogue.layout, room.id) or not inhabited(catalogue, room.id):
 		return found
-	var chance: float = lit_chance(catalogue, room.id)
+	var use: WindowLight.Use = WindowLight.use_of(catalogue, [room.id])
 	var half: float = Grid.SIZE * 0.5
 	for side: int in range(4):
 		if not open_outside(catalogue, room.id, side):
@@ -101,12 +90,9 @@ static func slots(room: MapRoomView, catalogue: MapCatalogue) -> Array[Dictionar
 			var middle_y: float = DrawnGround.in_room(room, normal * (half - 0.8) + tangent * along) + WINDOW_BASE_Y
 			if not wall_holds(facts, along, middle_y):
 				continue
-			var rng := RandomNumberGenerator.new()
-			rng.seed = ("%s|win|%d|%d" % [room.id, side, idx]).hash()
-			var lit: float = 1.0 if rng.randf() <= chance else 0.0
-			var warm: float = rng.randf()
+			var light: Color = WindowLight.pane(room.id, use, WindowLight.Floor.GROUND, "", "%d|%d" % [side, idx])
 			found.append({"side": side, "along": along, "at": normal * out + tangent * along + Vector3.UP * middle_y,
-				"yaw": atan2(normal.x, normal.z), "normal": normal, "tangent": tangent, "lit": lit, "warm": warm, "sx": 1.0, "sy": 1.0})
+				"yaw": atan2(normal.x, normal.z), "normal": normal, "tangent": tangent, "light": light, "sx": 1.0, "sy": 1.0})
 	return found
 
 static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
@@ -127,7 +113,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 	pane_batch.transform_format = MultiMesh.TRANSFORM_3D
 	pane_batch.use_custom_data = true
 	pane_batch.mesh = pane_mesh
-	pane_batch.instance_count = placements.size()
+	var pane_poses: Array[Transform3D] = []
+	var lights: Array[Color] = []
 	for i: int in range(placements.size()):
 		var p: Dictionary = placements[i]
 		var sx: float = TypedRead.num(p, "sx", 1.0)
@@ -137,8 +124,9 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 		var normal: Vector3 = p["normal"]
 		poses.append(Transform3D(basis, at))
 		frame_batch.set_instance_transform(i, poses[i])
-		pane_batch.set_instance_transform(i, Transform3D(basis, at + normal * (FRAME_DEPTH * 0.5 + 0.015)))
-		pane_batch.set_instance_custom_data(i, Color(TypedRead.num(p, "lit", 0.0), TypedRead.num(p, "warm", 0.5), 0.0, 0.0))
+		pane_poses.append(Transform3D(basis, at + normal * (FRAME_DEPTH * 0.5 + 0.015)))
+		lights.append(p["light"])
+	var laid: PackedFloat32Array = WindowLight.lay(pane_batch, pane_poses, lights)
 	var frames: MultiMeshInstance3D = DrawReach.batch(frame_batch, FarLevels.bias_of(poses))
 	frames.name = "RoomWindowFrames"
 	frames.material_override = Palette.shade(MaterialLibrary.standard(Color(0.20, 0.15, 0.11), 0.85), Color.WHITE, 0.85, 0.0, Palette.DETAIL_TIMBER)
@@ -150,6 +138,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 	panes.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
 	DrawReach.none(panes)
 	DrawReach.camera_end(panes, REACH)
+	WindowLight.follow_night(panes, laid)
 	room.add_child(panes)
 	if not trim_xforms.is_empty():
 		var trim_mat: ShaderMaterial = Palette.shade(MaterialLibrary.standard(Color(0.23, 0.17, 0.12), 0.82), Color.WHITE, 0.85, 0.0, Palette.DETAIL_TIMBER)

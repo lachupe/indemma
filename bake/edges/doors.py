@@ -498,6 +498,8 @@ class Doors:
         stated = stated_leaf(step, face, side, entry)
         named = door_named(called, names, bool(stated))
         look = boundary.door_look(step, face, side, named)
+        if look in p.INLAID_LOOKS and other and boundary.stated_room(step, "door_looks", face, side, other) == other:
+            face, side, other = other, (side + 2) % 4, face
         flags = list(entry.get("flags_both", entry.get("door_flags", ())))
         family = boundary.door_family(named)
         hidden = "HIDDEN" in flags

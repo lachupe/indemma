@@ -50,4 +50,65 @@ func run() -> void:
 	# The focus on the camera's side of the walls: none fades.
 	room.update_wall_visibility(camera, Vector3(-9.0, 0.0, 0.0))
 	check(not room.is_wall_faded(0) and pieces[0].material_override == materials[0], "a wall not between the camera and the focus stays solid")
+	storey_cuts_come_off()
 	end_test(1 if failed else 0)
+
+func storey_cuts_come_off() -> void:
+	var setting: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.GROUND_FINE_KEY]
+	var was: Variant = ProjectSettings.get_setting(setting) if ProjectSettings.has_setting(setting) else null
+	var shade: float = 0.31
+	for fine: bool in [true, false]:
+		for switched: bool in [false, true]:
+			for on_surface: bool in [false, true]:
+				ProjectSettings.set_setting(setting, fine)
+				shade += 0.01
+				var wall: ShaderMaterial = Palette.shade(null, Color(shade, 0.4, 0.5), 1.0)
+				wall.set_meta(WallSurfaces.ASKED, "dwarven-wall")
+				WallSurfaces.follow_ground_fine()
+				var said: String = "scanned wall, fine ground %s%s, material on the %s" % [fine, ", switched while cut" if switched else "", "surface" if on_surface else "piece"]
+				check(wall.shader == (Palette.SCAN_SHADER if fine else Palette.SHADER), said + ": it starts with the right shader")
+				var turn := func() -> void:
+					ProjectSettings.set_setting(setting, not fine)
+					WallSurfaces.follow_ground_fine()
+				cut_and_clear(wall, on_surface, fine != switched, turn if switched else Callable(), said)
+	ProjectSettings.set_setting(setting, was)
+	WallSurfaces.follow_ground_fine()
+	var house := ShaderMaterial.new()
+	house.shader = Palette.HOUSE_WALL
+	cut_and_clear(house, false, false, Callable(), "house wall")
+
+func cut_and_clear(material: ShaderMaterial, on_surface: bool, scan: bool, turn: Callable, said: String) -> void:
+	var room := Node3D.new()
+	get_root().add_child(room)
+	var piece := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(4.0, 9.0, 4.0)
+	piece.mesh = box
+	room.add_child(piece)
+	if on_surface:
+		piece.set_surface_override_material(0, material)
+	else:
+		piece.material_override = material
+	WallFade.apply_storey_cut(room, 2.0)
+	var first: ShaderMaterial = worn(piece, on_surface)
+	check(first != material and is_equal_approx(float(first.get_shader_parameter("cut_y")), 2.0), said + ": it is cut")
+	if turn.is_valid():
+		turn.call()
+	check(WallFade.is_cut_applied(piece, 2.0), said + ": the cut is known as applied")
+	WallFade.apply_storey_cut(room, 2.0)
+	check(worn(piece, on_surface) == first, said + ": the same cut again changes nothing")
+	WallFade.apply_storey_cut(room, 3.0)
+	var second: ShaderMaterial = worn(piece, on_surface)
+	check(second != material and is_equal_approx(float(second.get_shader_parameter("cut_y")), 3.0), said + ": a second height cuts there")
+	check((second.shader == Palette.SCAN_CUT_SHADER) == scan, said + ": the second cut keeps the look")
+	WallFade.apply_storey_cut(room, WallFade.STOREY_UNCUT)
+	check(worn(piece, on_surface) == material, said + ": cleared, its own material is back")
+	check(not piece.has_meta("storey_cut_materials") and not piece.has_meta("storey_cut_y"), said + ": cleared, nothing is kept")
+	WallFade.apply_storey_cut(room, 1.0)
+	check(is_equal_approx(float(worn(piece, on_surface).get_shader_parameter("cut_y")), 1.0), said + ": it can be cut anew")
+	WallFade.apply_storey_cut(room, WallFade.STOREY_UNCUT)
+	check(worn(piece, on_surface) == material, said + ": and cleared anew")
+	room.free()
+
+func worn(piece: MeshInstance3D, on_surface: bool) -> ShaderMaterial:
+	return (piece.get_surface_override_material(0) if on_surface else piece.material_override) as ShaderMaterial

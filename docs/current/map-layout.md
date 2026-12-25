@@ -103,7 +103,7 @@ a bad value or an unknown field is reported, not silently ignored. Placed things
 `rule`, `hand`, `pandora` for spaces) and `evidence`. `MapOverlay.field_sources()` says which layer each resolved value
 came from (`tests/overlay_provenance_smoke.gd`).
 
-The editor's commands and the file watcher are in [editor-and-map-edits.md](editor-and-map-edits.md).
+The map-edit commands are in [editor-and-map-edits.md](editor-and-map-edits.md).
 
 ## Regions
 
@@ -159,7 +159,9 @@ its shape at the room's scale (`LocalSpaceRoot.unstretch_by()`), and its people 
 the middle of the stretch they share (`RectIndex.way_crossing()`), moved off it by the pair's own small seeded shift,
 at most `CROSSING_SHIFT` (2 units), between two one-cell rooms of open country (`crossing_shift()`); both rooms' road
 ends, the opening and the exit's marker stand there. A road through a room eases from crossing to crossing and
-meanders (`road_line.gdshaderinc`, `RoadLines.road_line()`), the same lines on the floor and on the land. The window
+meanders (`road_line.gdshaderinc`, `RoadLines.road_line()`), the same lines on the floor and on the land. A narrow lane
+(`data/house_kit/street_widths.json`) bends by the same curve from its room's middle to its opening at each end
+(`StreetDressing.lane_bend()`): its kerbs, its paving, its lamps and the houses at its sides follow. The window
 holds the rooms whose rectangle meets a square of `reach` units round the body's room, same frame and storey, nearest
 first (`MapWindow`, `RectIndex.near_point()`).
 

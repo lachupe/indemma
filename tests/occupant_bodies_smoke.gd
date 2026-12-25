@@ -29,6 +29,7 @@ func run() -> void:
 		'Room.Chars.Update {"desc":"A dales-pony is standing here, ridden by Twopies.","flags":[],"id":2.0,"labels":[],"name":"dales-pony","position":"standing","type":"npc"}'],
 		2, 3)
 	await rename_checks()
+	await unseen_checks()
 	print("occupant bodies smoke %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -101,3 +102,81 @@ func rename_checks() -> void:
 	check(view.model == before and is_instance_valid(before), "a rename keeps the body (magpie -> angry magpie)")
 	check(view.plate.label.text == "Angry magpie", "and relabels it: %s" % view.plate.label.text)
 	await strike()
+
+func wears_unseen(view: EntityView) -> bool:
+	var meshes: Array[Node] = view.model.find_children("*", "MeshInstance3D", true, false)
+	return not meshes.is_empty() and meshes.all(func(node: Node) -> bool:
+		var mesh := node as MeshInstance3D
+		return range(mesh.get_surface_override_material_count()).all(func(surface: int) -> bool:
+			return UnseenLook.is_worn(mesh.get_active_material(surface))))
+
+func solid(view: EntityView) -> bool:
+	return view.model.find_children("*", "MeshInstance3D", true, false).all(func(node: Node) -> bool:
+		var mesh := node as MeshInstance3D
+		return range(mesh.get_surface_override_material_count()).all(func(surface: int) -> bool:
+			var plain := mesh.get_active_material(surface) as BaseMaterial3D
+			return plain != null and plain.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED))
+
+func held_models(view: EntityView) -> int:
+	var count: int = 0
+	for mount: String in EntityView.WeaponProps.MOUNTS.values():
+		for child: Node in view.skeleton.get_children():
+			if String(child.name).begins_with(mount):
+				count += 1
+	return count
+
+func unseen_checks() -> void:
+	stage()
+	var unseen: String = str(occupants.catalogue.resolve("Something").get("model", ""))
+	if not unseen.ends_with(".glb"):
+		print("SKIP the unseen figure: its body is not installed")
+		await strike()
+		return
+	link.receive('Room.Chars.Add {"desc":"Something is here.","flags":[],"id":14.0,"labels":[],"name":"Something"}')
+	link.receive('Room.Chars.Add {"desc":"Someone is here.","flags":[],"id":15.0,"labels":[],"name":"Someone"}')
+	link.receive('Room.Chars.Add {"id":16,"name":"a stray dog","type":"npc","position":"standing"}')
+	await bodied()
+	var grey: EntityView = occupants.views[14]
+	var other: EntityView = occupants.views[15]
+	var dog: EntityView = occupants.views[16]
+	check(wears_unseen(grey) and wears_unseen(other), "Something and Someone are both drawn grey")
+	check(solid(grey) and solid(other), "and it is solid, not see-through")
+	check(body_path(grey) == body_path_of("Something") and body_path(other) == body_path_of("Someone"), "a beast for the one, a figure for the other")
+	check(grey.plate.label.text == "Something", "its plate says what MUME says: %s" % grey.plate.label.text)
+	grey.weapons.set_weapon("a broadsword")
+	grey.weapons.set_shield("a round shield")
+	check(held_models(grey) == 0, "it shows nothing in its hands")
+	grey.fader.by_materials = true
+	grey.fader.apply(0.5)
+	check(wears_unseen(grey), "half faded it is still the grey figure")
+	grey.fader.apply(0.0)
+	grey.set_pose("sleeping")
+	check(wears_unseen(grey), "lying down it is still the grey figure")
+	var dog_model: Node3D = dog.model
+	link.receive('Room.Chars.Update {"desc":"Something is here.","id":16,"name":"Something"}')
+	link.receive('Room.Chars.Update {"desc":"Something is here fighting YOU.","flags":["opponent"],"id":14.0}')
+	await create_timer(0.3).timeout
+	check(dog.model == dog_model, "a creature already known keeps its body when it goes out of sight")
+	check(wears_unseen(grey), "fighting it is still the grey figure")
+	link.receive('Room.Chars.Update {"desc":"A trained horse is standing here.","id":14.0,"name":"trained horse"}')
+	link.receive('Room.Chars.Update {"desc":"A tall man is standing here.","id":15.0,"name":"tall man"}')
+	await create_timer(0.3).timeout
+	await bodied()
+	check(body_path(grey) == body_path_of("trained horse"), "once named it is drawn as the horse it is: %s" % body_path(grey))
+	check(not wears_unseen(grey) and not wears_unseen(other), "and nothing of the grey figure stays on it")
+	check(grey.plate.label.text == "Trained horse", "its plate says its name: %s" % grey.plate.label.text)
+	link.receive('Room.Chars.Add {"id":17,"name":"a shade","type":"npc","position":"standing"}')
+	link.receive('Room.Chars.Add {"id":18,"name":"a huge wolfkin wolf","type":"npc","position":"standing"}')
+	await bodied()
+	var shade: EntityView = occupants.views[17]
+	var wolf: EntityView = occupants.views[18]
+	var plain: Dictionary = occupants.catalogue.resolve("Someone").duplicate()
+	plain.erase("finish")
+	shade.rebody(plain, "Shade")
+	check(body_path(shade) == body_path_of("Someone"), "another creature takes the unseen person's body: %s" % body_path(shade))
+	check(body_path(wolf).get_file().begins_with("Huge_Wolfkin"), "the wolf has the unseen beast's body: %s" % body_path(wolf))
+	check(not wears_unseen(shade) and not wears_unseen(wolf), "and both keep their own colours after it")
+	await strike()
+
+func body_path_of(name: String) -> String:
+	return ModelTextures.resolve(str(occupants.catalogue.resolve(name).get("model", "")))

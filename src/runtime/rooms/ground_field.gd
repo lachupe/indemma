@@ -15,8 +15,8 @@ extends RefCounted
 #   room      the room's id, "" on the land.
 # Where the water is painted is worked out from the same inputs the floor's shader paints from -- the uniforms of the
 # floor's own material (course, pool, map_origin, room_scale, cell_grounds, ...) -- by a copy of the shader's math
-# (water_margin(): terrain_body.gdshaderinc pool_margin(), course_reach's channel); tests/ground_field_smoke.gd holds
-# the copy to the shader's constants and formula.
+# (water_margin(): the pool_margin() and course_reach() of the water floors' old shader, now drawn offline into the floor
+# pictures' shore); tests/ground_field_smoke.gd holds the copy to its constants and formula.
 #
 # The copy is the river branch of the shader's fragment() whole (river_margin()): the bank along a side the land lies
 # across or a side kept straight (a quay, a wall), a quay's corner, the shore of a lake or a wide river off a course
@@ -36,10 +36,10 @@ const DECK: String = "deck"
 const UNDER_DECK: String = "under_deck"
 
 ## How far inside a river course's painted channel its water is waded rather than swum: the shader paints the open
-## water from a margin of -0.25 to 0.15 and its depth over 3.4 (terrain_body's `open`, `depth`).
+## water from a margin of -0.25 to 0.15 and its depth over 3.4 (the water sheet's `open`, `depth`).
 const WADE_REACH: float = 1.0
 
-# --- The shader's constants (terrain_body.gdshaderinc); the test reads them out of the shader's source. ---
+# --- The shore's constants (the water floors' old shader, drawn offline into the floor pictures). ---
 const POOL_RUN: float = 5.2
 const RIVER_NARROW: float = 3.5
 const RIVER_WIDE: float = 4.7
@@ -199,7 +199,7 @@ static func inputs_of(room: MapRoomView) -> Dictionary:
 			result[name] = value
 	return result
 
-## Whether the shader draws the room's water as a river's course (terrain_body's `on_course`).
+## Whether the shader draws the room's water as a river's course (the old water floor's `on_course`).
 static func on_course(inputs: Dictionary) -> bool:
 	var terrain: int = int(inputs.get("terrain_type", 0))
 	var river: bool = terrain == 4 or terrain == 6
@@ -214,7 +214,7 @@ static func paints_line(inputs: Dictionary) -> bool:
 	return Vector4(inputs.get("pool", Vector4.ZERO)) != Vector4.ZERO or terrain == 4 or terrain == 6
 
 ## How far inside the painted water of a pool or a river's course the point `q` (the floor's own units) lies, negative
-## outside it; 100 where the room paints neither (open water throughout, or none). terrain_body.gdshaderinc's
+## outside it; 100 where the room paints neither (open water throughout, or none). the old water floor shader's
 ## pool_margin() and the course's `reach` in fragment().
 static func water_margin(inputs: Dictionary, q: Vector2) -> float:
 	var origin: Vector2 = inputs.get("map_origin", Vector2.ZERO)
@@ -323,7 +323,7 @@ static func river_margin(inputs: Dictionary, q: Vector2, p: Vector2) -> float:
 		margin = minf(margin, water_shore(grounds, land_cells, q, Vector4.ZERO) - (0.15 + wobble * 1.35))
 	return margin
 
-# --- The copy of terrain_body.gdshaderinc ---------------------------------------------------------------------------
+# --- The copy of the old water floor shader ---------------------------------------------------------------------------
 
 ## The shader's noise(): cell_hash() (ValueHash.cell()) of the lattice's corners moved by (7919, 4099), smoothed.
 ## The move is made on the corners' whole numbers, as the shader does, not on the point: added to the point in 32-bit

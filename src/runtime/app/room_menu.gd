@@ -2,7 +2,7 @@ class_name RoomMenu
 extends RefCounted
 
 # The explorer's (src/runtime/app/map_explorer.gd) room menu: the room under the pointer, on the map, through the eyes or
-# on the minimap, its name and Go to this room, the overlay editor's items and the context providers', the minimap's
+# on the minimap, its name and Go to this room, the context providers' items, the minimap's
 # own View and Map sections (FEAT.59), and where each item chosen goes. Moved out of the explorer as it was (docs/current/architecture.md, "Split files").
 # The room it was opened for is its own (room_id); the popup is the explorer's node in the tree, which the tests read
 # (`room_context`), handed in. It reads the explorer through its ports (ARCH.17), never the explorer itself.
@@ -15,7 +15,6 @@ var popup: PopupMenu
 var room_id: String = ""
 ## The peers it calls, set by the explorer as it makes them (ExplorerRoot.wire_controllers()).
 var commands: CommandRunner
-var editor: OverlayEditor
 var walker: Walker
 var navigator: Navigator
 var camera_controller: CameraController
@@ -139,13 +138,7 @@ func show_room_context(point: Vector2) -> void:
 	if room_id.is_empty(): return
 	context_from_minimap = false
 	start_room_menu(room_id)
-	var editing: Array[Array] =editor.context_items(point, room_id)
-	if not editing.is_empty():
-		popup.add_separator("Overlay")
-		for entry: Array in editing:
-			popup.add_item(str(entry[1]), TypedRead.int_val(entry[0]))
-			popup.set_item_disabled(popup.item_count - 1, entry.size() > 2 and TypedRead.flag_of(entry[2]))
-	## Hook: context_providers add their items after the editor's, each group under a separator.
+	## Hook: context_providers add their items, each group under a separator.
 	## An entry ["-"] is a separator, ["-", label] one with that label as a heading (a container's
 	## name); a group that begins with one needs no other.
 	for provider: Object in ports.ui.context_providers:
@@ -256,8 +249,7 @@ func start_room_menu(id: String) -> void:
 func pop_room_menu(point: Vector2) -> void:
 	WindowPlace.menu_at(popup, point)
 
-## The room menu's items: 0 is the explorer's own, 
-## 100-199 belong to the overlay editor, and the rest to whichever context provider takes them.
+## The room menu's items: 0 is the explorer's own, ids from 200 up belong to the context providers.
 func on_context_item(id: int) -> void:
 	if id == 0:
 		go_to_context_room(id)
@@ -293,9 +285,6 @@ func on_context_item(id: int) -> void:
 		for provider: Object in ports.ui.context_providers:
 			if TypedRead.flag_of(provider.call("context_action", id)):
 				return
-	else:
-		popup.hide()
-		editor.context_action(id)
 
 ## Go to this room. With a session attached the body goes there as a spirit, as with no session,
 ## until MMapper next says where MUME has the player (request_room()). From the map the view goes to

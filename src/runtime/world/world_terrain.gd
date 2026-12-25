@@ -337,7 +337,8 @@ func process_frame_work(_delta: float) -> void:
 			for each: ShaderMaterial in materials:
 				each.set_shader_parameter("room_grid", grid)
 				each.set_shader_parameter("room_grid_soft", grid_soft)
-	GraphicsSettings.hand_ground_fine(materials)
+	if GraphicsSettings.hand_ground_fine(materials):
+		WallSurfaces.follow_ground_fine()
 	var next_water: int = GraphicsSettings.hand_water(_water_handed)
 	if next_water != _water_handed:
 		_water_handed = next_water

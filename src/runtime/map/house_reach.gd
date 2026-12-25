@@ -148,7 +148,9 @@ static func rooms_away(map: MapCatalogue) -> Dictionary[String, bool]:
 
 static func house_place(map: MapCatalogue, space: StringName) -> bool:
 	var record := map.layout.space(space)
-	if TypedRead.text(record, "display") == "hidden" or SpaceSchema.door_only(record):
+	if SpaceSchema.door_only(record):
+		return SpaceSchema.legend_house(record)
+	if TypedRead.text(record, "display") == "hidden":
 		return false
 	if SpaceRead.house_model(map.layout, space):
 		return true

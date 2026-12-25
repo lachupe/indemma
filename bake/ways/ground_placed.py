@@ -7,11 +7,12 @@ import math
 
 from bake.shared import way_shape as ws
 from bake.shared.way_shape import snapped
-from bake.ways import deck_ends, ground_anchor, ground_passage, ground_plan, kinds, shell_ways
+from bake.ways import deck_ends, ground_anchor, ground_ends, ground_passage, ground_plan, kinds, shell_ways
 from bake.shared.ground_reach import side_toward
 
 CLIMBS = ("climb", "ladder", "rope", "rope_ladder")
 LANDING_LEAST = 1.0
+HOLE_ASIDE = 2.4
 SIDES = ("west", "north", "east", "south")
 WAY_FIELDS = ("origin", "evidence", "material", "door", "said")
 
@@ -52,7 +53,8 @@ def fall_aside(w, laid, rid, far):
         fall = entry.get("waterfall") if isinstance(entry, dict) else None
         if not isinstance(fall, dict) or str(fall.get("side", "")) != SIDES[side_toward(laid, here, there)]:
             continue
-        return -1.0 if float(fall.get("along", 0.0)) > 0.0 else 1.0
+        share = HOLE_ASIDE / ground_ends.FALL_ASIDE if "hole" in fall else 1.0
+        return -share if float(fall.get("along", 0.0)) > 0.0 else share
     return 0.0
 
 
@@ -63,7 +65,9 @@ def _signed(anchor, way):
 
 def climb_at_side(ways, rid, direction, far, way, doorways):
     laid = ways.laid
-    kind = str(way["kind"]) if str(way["kind"]) in CLIMBS else "ladder"
+    kind = str(way["kind"])
+    if kind not in CLIMBS:
+        kind = "climb" if ground_plan.mapped_climb(ways.w, rid, far) else "ladder"
     lower = laid.stand_height(rid) <= laid.stand_height(far) or rid not in ways.w.catalogue.targets(far, opposite(direction))
     placed = shell_ways.shell_placed(ways, rid, direction, far, kind, False, doorways)
     if not placed:
@@ -114,7 +118,8 @@ class Ground:
         planned, bank, wanted, landing = plan
         passing = not math.isnan(landing)
         one_storey = laid.storey_of(rid) == laid.storey_of(far)
-        if wanted and not passing and not one_storey:
+        handed_plain = str(way.get("origin", "")) == "hand" and kind not in CLIMBS
+        if (wanted and not passing and not one_storey) or (planned and not handed_plain and shell_ways.closed_step(ways, planned)):
             climbing = climb_at_side(ways, rid, direction, far, way, doorways)
             if climbing:
                 return climbing

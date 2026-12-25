@@ -35,8 +35,7 @@ func follow(source: Callable, signal_names: PackedStringArray) -> void:
 
 func follow_fight(targets_of: Callable) -> void:
 	follow(targets_of, ["picked"])
-	follow(func() -> Object: return field_of(targets_of, &"chars"),
-		["occupant_added", "occupant_updated", "occupant_removed", "occupants_reset"])
+	follow(func() -> Object: return field_of(targets_of, &"chars"), ["people_changed"])
 	follow(func() -> Object: return field_of(targets_of, &"vitals"), ["vitals_changed", "status_changed"])
 	follow(func() -> Object: return field_of(targets_of, &"group"),
 		["member_joined", "member_updated", "member_left", "group_reset", "departure_changed"])

@@ -483,7 +483,8 @@ func check_resolve() -> void:
 		["21", "worked", "", "a house of Men"],
 	]:
 		var patch: Dictionary = overlay.resolve(map, row[0])
-		var masonry: String = str(patch.get("masonry", CaveRule.default_family(map.field(row[0], "terrain", "FIELD"))))
+		var masonry: String = CaveRule.family_of(patch, map.field(row[0], "terrain", "FIELD"),
+			RoomFacts.up_a_tree(map, overlay, row[0]))
 		check(masonry == row[1] and masonry in OverlaySchema.MASONRY, "%s (%s) has masonry %s: %s" % [row[3], row[0], row[1], masonry])
 		check(str(patch.get("wall_kit", "")) == row[2], "%s (%s) wears \"%s\": \"%s\"" % [row[3], row[0], row[2], patch.get("wall_kit", "")])
 	check(str(overlay.resolve(map, "10").get("culture", "")) == "elven" and str(overlay.resolve(map, "1").get("culture", "")) == "dwarven"

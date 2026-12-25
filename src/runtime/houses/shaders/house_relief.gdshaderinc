@@ -35,6 +35,7 @@ uniform float frame_paint = 0.0;
 uniform vec3 frame_tint : source_color = vec3(1.0);
 uniform bool piece = false;
 uniform bool piece_turns = false;
+uniform vec2 blocks = vec2(0.0);
 #endif
 
 uniform bool roof_courses = false;
@@ -69,9 +70,41 @@ vec2 hs_pom(vec2 uv, vec2 dir, float depth, float slice_index) {
 	return cur;
 }
 
+#ifdef HOUSE_WALL
+float hs_joint(vec2 p) {
+	return fract(43.7 * fract(dot(p, vec2(0.7548777, 0.5698403))));
+}
+
+vec4 hs_block(vec2 at) {
+	float row = floor(at.y / blocks.y);
+	float start = 0.5 * mod(row, 2.0) + 0.16 * hs_joint(vec2(row, 3.0));
+	float wide = at.x / blocks.x + start;
+	float column = floor(wide);
+	float left = column + 0.24 * (hs_joint(vec2(column, row)) - 0.5);
+	float right = column + 1.0 + 0.24 * (hs_joint(vec2(column + 1.0, row)) - 0.5);
+	if (wide < left) {
+		right = left;
+		column -= 1.0;
+		left = column + 0.24 * (hs_joint(vec2(column, row)) - 0.5);
+	} else if (wide > right) {
+		left = right;
+		column += 1.0;
+		right = column + 1.0 + 0.24 * (hs_joint(vec2(column + 1.0, row)) - 0.5);
+	}
+	vec2 before = vec2((wide - left) * blocks.x, at.y - row * blocks.y);
+	vec2 behind = vec2((right - wide) * blocks.x, (row + 1.0) * blocks.y - at.y);
+	return vec4(mix(-before, behind, lessThan(behind, before)), column, row);
+}
+#endif
+
 float hs_micro(vec3 p) {
 	vec2 q = p.xz * 7.3 + p.y * vec2(5.1, 8.7);
 	return hs_noise(q) * 0.65 + hs_noise(q * 2.3 + 11.0) * 0.35;
+}
+
+float hs_whole_courses(float v) {
+	float row = fract(v);
+	return floor(v) + (row > 0.96 ? mix(0.96, 0.992, (row - 0.96) / 0.04) : row);
 }
 
 void fragment() {
@@ -107,6 +140,9 @@ void fragment() {
 		}
 		at_grain += vec3(1.7, 2.9, 2.3) * UV2.y;
 	}
+	bool coursed = piece && blocks.x > 0.0 && UV2.x > 0.2 && UV2.x < 0.4;
+	vec4 block = coursed ? hs_block(UV) : vec4(0.0);
+	at_grain += vec3(1.7, 2.9, 2.3) * floor(hs_joint(block.zw + 5.0) * 8.0);
 #endif
 	vec3 w = hs_weights(n);
 	float slice_index = layer;
@@ -148,10 +184,12 @@ void fragment() {
 		vec3 down = cross(eave, n);
 		vec3 along_local = normalize(eave * mat3(MODEL_MATRIX));
 		vec3 down_local = normalize(down * mat3(MODEL_MATRIX));
-		courses = vec2(dot(course_position, along_local), dot(course_position, down_local));
+		courses = vec2(dot(course_position, along_local), dot(course_position, down_local) + UV.y);
 		vec2 uv = courses / scale_m;
 		vec2 look = vec2(dot(view_w, eave), dot(view_w, down));
-		vec2 at = hs_pom(uv, look, pdepth, slice_index);
+		bool whole_fall = UV.y != 0.0;
+		vec2 at = hs_pom(uv, look, whole_fall ? min(pdepth, 0.04 / scale_m) : pdepth, slice_index);
+		at.y = whole_fall ? hs_whole_courses(at.y) : at.y;
 		a = texture(albedo_height, vec3(at, slice_index));
 		m = texture(normal_rough, vec3(at, slice_index));
 		vec3 detail = hs_unpack(m, strength);
@@ -210,6 +248,23 @@ void fragment() {
 		float groove = 1.0 - smoothstep(0.0, 0.028 + blur, abs(below - 0.12));
 		colour *= mix(cap, panel, smoothstep(0.10, 0.13, below)) * (1.0 - 0.65 * groove * 0.028 / (0.028 + blur));
 	}
+	if (coursed) {
+		vec3 across_a = dFdx(world_position);
+		vec3 across_b = dFdy(world_position);
+		vec2 moved_a = dFdx(UV);
+		vec2 moved_b = dFdy(UV);
+		vec3 face_a = cross(n, across_a);
+		vec3 face_b = cross(across_b, n);
+		float turn = dot(across_a, face_b) < 0.0 ? -1.0 : 1.0;
+		vec3 along_u = normalize((face_b * moved_a.x + face_a * moved_b.x) * turn + n * 1e-6);
+		vec3 along_v = normalize((face_b * moved_a.y + face_a * moved_b.y) * turn + n * 1e-6);
+		vec2 spread = max(abs(moved_a) + abs(moved_b), vec2(0.001));
+		vec2 reach = abs(block.xy);
+		vec2 groove = (1.0 - smoothstep(vec2(0.007), vec2(0.007) + max(spread, vec2(0.006)), reach)) * min(vec2(1.0), 0.014 / spread);
+		vec2 worn = (1.0 - smoothstep(vec2(0.012), vec2(0.045), reach)) * min(vec2(1.0), 0.03 / spread);
+		bent = normalize(bent + (along_u * sign(block.x) * worn.x + along_v * sign(block.y) * worn.y) * 0.55);
+		colour *= (0.89 + 0.2 * hs_joint(block.zw)) * (1.0 - 0.62 * max(groove.x, groove.y));
+	}
 	if (piece) {
 		bent = own * bent;
 		float streak = hs_noise(vec2((at_grain.x + at_grain.z) * 5.3, at_grain.y * 0.55)) * 0.65 + micro * 0.35;
@@ -237,7 +292,8 @@ void fragment() {
 	if (pitch) {
 		float wash = hs_noise(courses * vec2(0.88, 0.19));
 		float runnel = hs_noise(courses * vec2(3.1, 0.26) + wash);
-		float low = 1.0 - smoothstep(0.04, 0.45 + 1.35 * wash, UV2.x);
+		float gully = smoothstep(0.6, 2.0, UV.x + 0.5 * runnel);
+		float low = max(1.0 - smoothstep(0.04, 0.45 + 1.35 * wash, UV2.x), gully);
 		float crest = 1.0 - smoothstep(0.0, 1.0 + 1.4 * runnel, UV2.y);
 		float runoff = mix(wash, runnel, 0.42);
 		float damp = low * (0.32 + 0.68 * runoff) + age * smoothstep(0.56, 1.0, runoff);

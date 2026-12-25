@@ -92,6 +92,7 @@ func travel_checks() -> void:
 	await settle()
 	await unplaced_checks(goal)
 	spoiler_checks()
+	await room_order_checks()
 	await engaged_checks(goal)
 	await replan_checks(goal)
 	await protocol_checks(goal)
@@ -130,6 +131,20 @@ func spoiler_checks() -> void:
 	var room_name: String = app.catalogue.room_table.name_of("5")
 	check(not app.catalogue.mapped("5") and not room_name.is_empty() and not told.contains(room_name) and told.contains("not been discovered"), "travel to an undiscovered room does not name it: %s" % told)
 	policy.configure(app.catalogue, {}, false)
+
+func room_order_checks() -> void:
+	var orcs: Array[Dictionary] = [{"id": 71, "name": "an orc", "type": "npc"}, {"id": 72, "name": "an orc", "type": "npc"}]
+	link.feed([["Room.Chars.Set", orcs]])
+	await settle()
+	var held: ActionFacts = app.session_controller.actions.current_facts()
+	await settle()
+	check(app.session_controller.actions.current_facts() == held, "the facts stay while nothing is said")
+	link.feed([["Room.Chars.Set", [orcs[1], orcs[0]]]])
+	await settle()
+	check(app.room_chars.order == [72, 71] and app.session_controller.actions.current_facts() != held,
+		"a look that tells only another order has the facts gathered again: %s" % [app.room_chars.order])
+	link.feed([["Room.Chars.Set", []]])
+	await settle()
 
 func engaged_checks(goal: String) -> void:
 	var held: ActionFacts = app.session_controller.actions.current_facts()

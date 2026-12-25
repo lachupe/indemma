@@ -296,7 +296,7 @@ static func decide(choice: String, path: String = CFG, origin: String = "") -> S
 	var want: String = wanted(choice, seen)
 	var is_pinned: bool = pinned()
 	reason = "%s on %s, %s" % [name_of(running), adapter_words(),
-		origin if not origin.is_empty() else "chosen under Game > Renderer" if choice in METHODS else "automatic"]
+		origin if not origin.is_empty() else "chosen in Settings › Graphics" if choice in METHODS else "automatic"]
 	if want == "":
 		reason += " (the adapter's type is unknown under Compatibility: nothing decided)"
 	elif want != running:

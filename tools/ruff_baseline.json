@@ -4212,11 +4212,6 @@
    "I001": 3,
    "RUF021": 1
   },
-  "tools/place_culture.py": {
-   "B007": 4,
-   "I001": 1,
-   "SIM201": 1
-  },
   "tools/place_envelopes.py": {
    "F401": 1,
    "I001": 3

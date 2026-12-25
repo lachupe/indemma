@@ -124,7 +124,7 @@ static func opening_site(view: MapRoomView, site: BorderSite, kind: String) -> v
 	for name: String in KIT_PIECES:
 		if not site.meshes.has(name):
 			site.meshes[name] = NatureMeshes.mesh(name)
-			site.sizes[name] = [NatureKit.height_of(name), NatureKit.radius_of(name)]
+			site.sizes[name] = [NatureKit.height_of(name), NatureMeshes.drawn_radius_of(name)]
 
 static func plan_site(site: BorderSite) -> int:
 	var kind: String = site.opened

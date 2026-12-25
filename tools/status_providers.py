@@ -323,6 +323,9 @@ def start(provider, kind, ident, files=(), task="", dry_run=False, selected_mode
         print(shlex.join(argv))
         sys.stdout.write(stdin or "")
         return 0
+    if kind == "reviewer":
+        import status_store
+        status_store.emit("review", {"ticket": ident, "phase": "asked", "provider": provider}, root=Path(__file__).resolve().parent.parent)
     env = worker_environment(
         provider,
         f"worker-{kind}-{ident}-{uuid.uuid4().hex[:8]}",

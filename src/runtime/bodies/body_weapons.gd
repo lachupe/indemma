@@ -146,6 +146,8 @@ func hang_weapons() -> void:
 			if child.name == mount or String(child.name).begins_with(mount):
 				view.skeleton.remove_child(child)
 				child.queue_free()
+	if UnseenLook.SKINS.has(view.finish):
+		return
 	# A spirit's material and the overlay go on whatever is new too.
 	var was_spirit: bool = view.spirit
 	if was_spirit:

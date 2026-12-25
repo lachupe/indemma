@@ -4,6 +4,7 @@ import argparse
 import itertools
 import json
 import sys
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import NamedTuple
@@ -49,6 +50,11 @@ def blind_sides(plot: plots.Plot) -> set[str]:
     if plot.parted:
         return {side for side in plots.SIDES if all(side in plot.closed.get(cell, ()) for cell, _low, _high in plot.stretches(side))}
     return set.intersection(*(set(sides) for sides in plot.closed.values())) if plot.closed else set()
+
+
+def low_wall(plot: plots.Plot, members: list[str]) -> Callable | None:
+    named = dict(zip(members, plot.cells, strict=True))
+    return (lambda room, side, storey, _at: storey == 0 and side in plot.low.get(named[room], ())) if plot.low else None
 
 
 def body_of(plot: plots.Plot) -> bree_crowns.Body | None:
@@ -111,7 +117,7 @@ def crown_of(plot: plots.Plot) -> dict:
             window["at"][side in ("north", "south")] = 8.0 if side in ("north", "east") else -8.0
     around = beside_as_built(plot)
     crown = bree_crowns._extract_crown(fixture, anchor, members, offsets, ways, rows, around, body_of(plot),
-                                       higher=lambda made: higher_beside(plot_bounds(made, around), plot.higher))
+                                       higher=lambda made: higher_beside(plot_bounds(made, around), plot.higher), shut=low_wall(plot, members))
     crown["size"] = list(plot.size)
     if plot.spans:
         crown["spans"] = [list(plot.span(cell)) for cell in plot.cells]
@@ -233,7 +239,7 @@ def needed() -> Needed:
                 parts[entrance] = {"plot": plot}
     needed_frames = {world.layout.frame_of(room) for room in parts} | legend_frames
     frames, sides = laid_town.laid_out(tuple(sorted(needed_frames)))
-    return Needed({plot["design"] for plot in plots.table(houses.plots(parts), frames, list(sides.values()))}, fitted)
+    return Needed({plot["design"] for plot in plots.table(houses.plots(parts), frames, list(sides.values()), laid_town.sight(frames))}, fitted)
 
 
 def stored(folder: Path) -> set[str]:

@@ -29,7 +29,7 @@ const FALLBACK_TINT: Color = Color(0.55, 0.53, 0.48)
 ## wings); `turn` turns it about the vertical, in degrees, for a model exported facing sideways;
 ## `girth` widens it, for a stand-in that should read heavier than what it borrows. They belong
 ## to one model, so none of them outlives a change of model: see with_model().
-const LOOK_KEYS: Array[String] = ["body_tint", "clips", "rise", "turn", "girth"]
+const LOOK_KEYS: Array[String] = ["body_tint", "clips", "rise", "turn", "girth", "finish"]
 const SILHOUETTE_PREFIX: String = "silhouette:"
 
 var archetypes: Dictionary[String, Dictionary] = {}
@@ -72,6 +72,7 @@ var _keywords: Array[Dictionary] = []
 var _plain_keywords: Array[Dictionary] = []
 ## Occupations rather than races, consulted only when no race word matched.
 var _weak_keywords: Array[Dictionary] = []
+var _whole_names: Dictionary[String, String] = {}
 
 static func load_default() -> CreatureCatalogue:
 	var catalogue := CreatureCatalogue.new()
@@ -109,6 +110,10 @@ func build_keywords() -> void:
 	_keywords = collect_keywords("names")
 	_plain_keywords = collect_keywords("plain_names")
 	_weak_keywords = collect_keywords("weak_names")
+	_whole_names.clear()
+	for archetype: String in archetypes:
+		for name: String in TypedRead.strings(archetypes[archetype], "whole_names"):
+			_whole_names[name.to_lower()] = archetype
 
 func collect_keywords(field: String) -> Array[Dictionary]:
 	var collected: Array[Dictionary] = []
@@ -210,6 +215,8 @@ func resolve_player(player_name: String) -> Dictionary:
 	var bare: String = player_name.strip_edges()
 	if bare.contains(" ") and not bare.begins_with("*"):
 		return resolve(bare)
+	if is_unseen(bare):
+		return resolve(bare)
 	var archetype: String = match_in(player_name, player_races, false)
 	if archetype.is_empty():
 		return townsfolk(player_name)
@@ -306,6 +313,8 @@ static func add_looks(appearance: Dictionary, entry: Dictionary) -> void:
 	if not clips.is_empty():
 		# A copy, so that nothing the caller does to one figure's clips reaches the table.
 		appearance["clips"] = clips.duplicate()
+	if entry.has("finish"):
+		appearance["finish"] = str(entry["finish"])
 	for key: String in ["rise", "turn", "girth"]:
 		if entry.has(key):
 			appearance[key] = TypedRead.num(entry, key)
@@ -377,7 +386,14 @@ static func worn_of(raw: Array) -> Array:
 ## word matches, stays a half-elf. A beast before a trade names the trade, not the beast: a
 ## horse-thief is a thief and a wolf-hunter a hunter.
 func match_archetype(mob_name: String) -> String:
-	return match_in(mob_name, PackedStringArray(), true)
+	var whole: String = whole_match(mob_name)
+	return whole if not whole.is_empty() else match_in(mob_name, PackedStringArray(), true)
+
+func whole_match(mob_name: String) -> String:
+	return _whole_names.get(mob_name.strip_edges().to_lower(), "")
+
+func is_unseen(mob_name: String) -> bool:
+	return not whole_match(mob_name).is_empty()
 
 ## match_archetype() limited to the archetypes in `only` (all when empty), and to race words
 ## alone unless `with_trades`.

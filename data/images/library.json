@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1860,
+ "count": 1877,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -27321,6 +27321,246 @@
    ]
   },
   {
+   "id": "place/orc-goblin-burrow",
+   "file": "orc-goblin-burrow.png",
+   "sha256": "7d3b6f6a513e75b7d1704cb47d3428278e1be86a61756405443e59dbec6de4cd",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\nAn empty round tunnel. \"The Burrow begins, spread out before you like the bowels of a mighty snake.\" \"The walls have long been shorn to a smooth, almost slick surface. The floor curves like the bottom of a bowl.\" \"Three men abreast could span this tunnel carved out of the dark rock of this mountain.\" Its roof is one and a half men high. The only light is one torch carried by a lone traveller.",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "7eb5af27-221c-4185-ae17-677f4ac95eaf",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-goblin-burrow-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/orc-goblin-climb",
+   "file": "orc-goblin-climb.png",
+   "sha256": "dd96fe9b82d1509458dc1acca32edcc21b29ae65335615c6b4e0fe6361e07db0",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\nA steep narrow shaft. \"Rough handholds and footholds have been carved into the rock itself. Iron rings occasionally still holding a piece of frayed rope appear on either side.\" \"The walls show the slightly slick feel of untold hands wearing down the sharp rock.\"",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "427c383a-39ea-4d4b-beaf-7d15f61d41b0",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-goblin-climb-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/orc-goblin-common-cavern",
+   "file": "orc-goblin-common-cavern.png",
+   "sha256": "796589061cf4d5c75f1b1185ac0a55aa8196269479ad8c4460800bd3babc1eed",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\nA natural cavern lived in by orcs. \"The roof vaults up to dizzying heights and it is obvious that this cavern is a natural occurrence.\" \"Streaks of minerals line the eastern wall.\" \"Short stalactites that have escaped the abuse of the orcs.\" \"Iron brackets have been punched into the walls, with rust coloured marks marring the walls beneath them.\" \"In one corner is a huge cauldron with a shaft directly over it removing the smoke.\"",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "69a63c64-c763-49c3-89bc-db4e868d3afb",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-goblin-common-cavern-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/orc-goblin-great-hall",
+   "file": "orc-goblin-great-hall.png",
+   "sha256": "b3c3fef76288fb1d2ae08ffe5f3ad75116c2a97a053791957bbdc2fee5533a58",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\nA vast round goblin hall cut in dark grey granite, about 64 m wide and 30 m high. \"The entire hall vaults up to a cunningly crafted dome that seems to also draw smoke away from any fires.\" \"Iron brackets fixed to the wall provide a murky light, and in some instances more smoke than light. The smoke can be seen lazily climbing to an oculus placed in the centre of the dome.\" \"A great throne, a grim blend of jagged iron and stone, looms over the cavern.\" Small pieces of matted fur on the floor. A few small orcs for scale.",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "767e971d-eb9b-4d9c-b1ea-6b9a46c456bf",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-goblin-great-hall-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/orc-goblin-ore-pit",
+   "file": "orc-goblin-ore-pit.png",
+   "sha256": "36e6df6988410a4e837c729406aa61eb9fc21567f402880f1a326b3b544ea451",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\nA low mine room. \"A pulley and gear system hooked up to some huge metal teeth crushes rock as it is fed into the machine by slaves. More weary slaves work at turning a turnstile to grind the rock into dust.\" \"The ceiling is very low and sagging wooden beams support a large amount of dirt and stone.\"",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "b4356b7b-36bd-4ec5-9266-36a71b930d9e",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-goblin-ore-pit-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/orc-goblin-quarry",
+   "file": "orc-goblin-quarry.png",
+   "sha256": "96605209fe24f7f916d846c2052e5bab86b8f537489e28af5a93669d47b44c83",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\nSeen from a narrow ledge high above. \"In the pits below are many slaves breaking rock and digging ore from the rock walls. The ledge is narrow, and nothing is between you and a treacherous fall to the quarry below.\" \"Fires burn continuously, illuminating the high ceiling and making the shadows of stalactites dance.\"",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "690538e1-8942-45a7-ae8c-05dce3abb7fc",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-goblin-quarry-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/orc-old-caves-cavehall",
+   "file": "orc-old-caves-cavehall.png",
+   "sha256": "dc6bf39dd935953f059623bdb859c8640cc76f1cba3b16430c93e8c6acaa17ab",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\n\"A high majestic cavehall. The torches on the walls are burning with a yellow flame, emitting a dim light and smoke. The walls are of the red stone of Caradhras and the soil below has been trampled hard by countless feet.\" \"The red rock walls of the cavehall disappear into the darkness high above.\"",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "e9ef14ab-51d3-4e30-a412-b000d30836c3",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-old-caves-cavehall-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/orc-zaugurz-bell",
+   "file": "orc-zaugurz-bell.png",
+   "sha256": "b8645ee2c8747e4c55ccd30a61db99a664b4c252f5664e9ed391cc8082460909",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\nA cold open cave mouth high in the mountains. \"The ceiling slants sharply towards the sky, leaving minor protection against the brute force of nature.\" \"At the centre of the cave a large bell has been mounted.\" Behind it a frosted cavern with \"an enormous ring of icicles\" and \"the memorial statue of Ugurz\", a mighty orc warrior, \"covered in ice\".",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "726c98ac-3544-49b9-9ba4-f1ee1ddcb79c",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-zaugurz-bell-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/orc-zaugurz-forge",
+   "file": "orc-zaugurz-forge.png",
+   "sha256": "eeb7ffc85f0c81694829e719e612e708eeebf7dc56c3a00b8050a810222e4854",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\nView down from a warm rock ledge into a forge cave. \"A crude stone forge sits in a depression of the uneven floor of this cavern, simple tools and firewood piled by its side. The fire in the forge blazes, its occasional flares turning the walls blood-red before letting them fade to black again. The broken ceiling of the cavern is supported by a few blackened rafters which can barely be seen through the smoke.\"",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "852c9e31-8a49-4f2e-8573-e2ea2287b7b4",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-zaugurz-forge-1225/picture.png"
+   ]
+  },
+  {
+   "id": "place/orc-zaugurz-table",
+   "file": "orc-zaugurz-table.png",
+   "sha256": "66319b891ca05bebe7b16823ac38009dab96c28cb8a8338a13acf1d033ccaf85",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "Concept painting of an underground place, wide view at a man's eye height, close to reality, muted and worn, natural proportions and materials, hand-painted detail; not a photograph, not cartoonish, not high fantasy, not low-poly. No text, no labels, no arrows, no stone archways, no wooden scaffold city, no red eye emblem.\n\nA cave of a hard northern orc tribe. \"It shows signs of habitation, with strewn bones.\" \"Some chairs are put around a large table, which is covered with bones.\" \"Shields marked with strange pictures and walls with strange colours mark this cave as an alien one.\" The shield pictures stay abstract and unreadable.",
+   "settings": {
+    "size": "2048x1152",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "a6043e83-30a0-4663-91e0-c1a4dff6a8fc",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-zaugurz-table-1225/picture.png"
+   ]
+  },
+  {
    "id": "places-2/places2-crack-cave",
    "file": "places2-crack-cave.png",
    "sha256": "76e705356b3dfe0927066ba55a1961dcf5889b7980f1f41419a0135e6c94ee65",
@@ -27411,6 +27651,42 @@
    "kept_at": [
     "storage/meshy/places2-wolfs-gate-b/image.png"
    ]
+  },
+  {
+   "id": "player-bodies-1224/hobbit-warrior-male-2-tripo",
+   "file": "hobbit-warrior-male-2-tripo.jpg",
+   "sha256": "b324be59b48fda26487f9243bc6967bab7b40ae9ea478863b638d4dcba79aaf9",
+   "made": "2026-12-24",
+   "provider": "indemma",
+   "model": "",
+   "how": "render",
+   "prompt": "",
+   "settings": {
+    "of": "tripo-studio/player-bodies/pb20"
+   },
+   "from": [],
+   "subject": "smiling young hobbit man with short curly auburn hair, blue-grey eyes and rosy cheeks, green cloak, leather shoulder pieces, waistcoat, rolled brown breeches, barefoot",
+   "verdict": "",
+   "notes": [],
+   "used_by": []
+  },
+  {
+   "id": "player-bodies-1224/man-mage-female-tripo",
+   "file": "man-mage-female-tripo.jpg",
+   "sha256": "cc66c6541ca75eabf80a1aef56ec2d0ac8b6f828515864638a96f21a63b9a945",
+   "made": "2026-12-24",
+   "provider": "indemma",
+   "model": "",
+   "how": "render",
+   "prompt": "",
+   "settings": {
+    "of": "tripo-studio/player-bodies/pb04"
+   },
+   "from": [],
+   "subject": "stern middle-aged woman with dark hair tied up in a bun, grey eyes, grey-blue layered robe with a brooch and shawl, wrapped forearms, boots",
+   "verdict": "",
+   "notes": [],
+   "used_by": []
   },
   {
    "id": "players/tpose-history/pb01-man-thief-male-02-v1",
@@ -34571,6 +34847,122 @@
    ],
    "kept_at": [
     "mume3d-image-prompts/docs/image-batches/urgent-inbox/019-column-stump-ruin.png"
+   ]
+  },
+  {
+   "id": "things/prop/deadfall-heap",
+   "file": "deadfall-heap.png",
+   "sha256": "ab5ec346df02f3b606dedce5f2ba8e10cbe1c624be81c2b5535ab86ca87051cc",
+   "made": "2026-12-24",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "One heap of deadfall from an old northern forest, about four metres across and one metre high: broken grey branches, two thin fallen trunks lying across each other, bark peeling, a little moss and brown leaf litter caught between them. Close to reality, muted and worn natural colours, no fantasy glow. The whole heap seen from a low three-quarter front view, standing alone and complete inside the picture with free space on all sides, plain light grey background, soft even light, no ground, no people, no text.",
+   "settings": {
+    "size": "2048x2048",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "08743bea-cb74-48df-8907-4aa594eb5e46",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/deadfall-heap-1224/picture.png"
+   ]
+  },
+  {
+   "id": "things/prop/deadfall-heap-back",
+   "file": "deadfall-heap-back.png",
+   "sha256": "adfae27594b7a907daa56941e0b11d358de7da85954d6c9d009209c5f32d397f",
+   "made": "2026-12-24",
+   "provider": "tripo",
+   "model": "image-to-multiview",
+   "how": "multi-view",
+   "prompt": "",
+   "settings": {},
+   "from": [
+    "things/prop/deadfall-heap"
+   ],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "09ab5eb9-93f0-4ad0-8fc8-2267b7251ee8",
+   "credits": 0,
+   "kept_at": [
+    "keep/tripo/deadfall-heap-1224/back.png"
+   ]
+  },
+  {
+   "id": "things/prop/deadfall-heap-front",
+   "file": "deadfall-heap-front.png",
+   "sha256": "e34eaf1f65e1784cdec1c127d000b709cc6423ed3b9ef58823a206471188d615",
+   "made": "2026-12-24",
+   "provider": "tripo",
+   "model": "image-to-multiview",
+   "how": "multi-view",
+   "prompt": "",
+   "settings": {},
+   "from": [
+    "things/prop/deadfall-heap"
+   ],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "09ab5eb9-93f0-4ad0-8fc8-2267b7251ee8",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/deadfall-heap-1224/front.png"
+   ]
+  },
+  {
+   "id": "things/prop/deadfall-heap-left",
+   "file": "deadfall-heap-left.png",
+   "sha256": "344dad7b26ff16a59872e36507a90006341537880df51ff3d580d8772fa3fd12",
+   "made": "2026-12-24",
+   "provider": "tripo",
+   "model": "image-to-multiview",
+   "how": "multi-view",
+   "prompt": "",
+   "settings": {},
+   "from": [
+    "things/prop/deadfall-heap"
+   ],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "09ab5eb9-93f0-4ad0-8fc8-2267b7251ee8",
+   "credits": 0,
+   "kept_at": [
+    "keep/tripo/deadfall-heap-1224/left.png"
+   ]
+  },
+  {
+   "id": "things/prop/deadfall-heap-right",
+   "file": "deadfall-heap-right.png",
+   "sha256": "b8ec94ca8c921f7199e6d9c0776e68689f179083f2f87d394114c46487f4fd36",
+   "made": "2026-12-24",
+   "provider": "tripo",
+   "model": "image-to-multiview",
+   "how": "multi-view",
+   "prompt": "",
+   "settings": {},
+   "from": [
+    "things/prop/deadfall-heap"
+   ],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "09ab5eb9-93f0-4ad0-8fc8-2267b7251ee8",
+   "credits": 0,
+   "kept_at": [
+    "keep/tripo/deadfall-heap-1224/right.png"
    ]
   },
   {

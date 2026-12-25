@@ -22,6 +22,7 @@ import accept
 import status_board
 import status_messages
 import status_store
+import task_index
 
 COORDINATOR = "coordinator"
 UNASSIGNED = "unassigned"
@@ -69,6 +70,10 @@ def owner_of_record(record: dict) -> str:
     return owner if owner not in (None, "", UNASSIGNED) else COORDINATOR
 
 
+def track_of_record(record: dict) -> str:
+    return record.get("assigned_track") or task_index.assigned_track(record)
+
+
 def collect(root, records: list[dict], ref: str = "origin/main") -> dict:
     found = status_board.waits_on_user(records)
     order = lambda r: (r.get("priority", "P9"), r["id"])
@@ -77,6 +82,7 @@ def collect(root, records: list[dict], ref: str = "origin/main") -> dict:
     for record in sorted(found["to check"], key=order):
         text = texts.get(record.get("path", ""), "")
         tickets.append({"id": record["id"], "title": record["title"], "priority": record.get("priority", ""), "owner": owner_of_record(record),
+                        "track": track_of_record(record),
                         "request": str(accept.request_block(text).get("description", "")).strip(),
                         "handoff": str(record.get("stage_note", "")), "pictures": record.get("pictures", []),
                         "rooms": record.get("rooms", [])})
@@ -85,6 +91,7 @@ def collect(root, records: list[dict], ref: str = "origin/main") -> dict:
         if asked.get("items"):
             questions.append({"id": record["id"], "title": record["title"], "priority": record.get("priority", ""),
                               "owner": owner_of_record(record), "intro": asked["intro"],
+                              "track": track_of_record(record),
                               "rooms": record.get("rooms", []), "pictures": record.get("pictures", []),
                               "items": [{"id": f"{record['id']}?{n}", "text": q, "recommended": recommended(q)}
                                         for n, q in enumerate(asked["items"], 1)]})
@@ -92,6 +99,7 @@ def collect(root, records: list[dict], ref: str = "origin/main") -> dict:
         said = str(record.get("stage_note") or record["title"])
         questions.append({"id": record["id"], "title": record["title"], "priority": record.get("priority", ""),
                           "owner": owner_of_record(record), "intro": "",
+                          "track": track_of_record(record),
                           "rooms": record.get("rooms", []), "pictures": record.get("pictures", []),
                           "items": [{"id": record["id"], "text": said, "recommended": recommended(said)}]})
     return {"tickets": tickets, "questions": questions}
@@ -284,8 +292,9 @@ def plain_priority(one: dict) -> str:
 
 
 def ticket_card(one: dict, marks: dict, live: bool, priority=plain_priority) -> str:
+    track = f' · track {e(one["track"])}' if one.get("track") else ""
     out = [f'<div class="ask" data-ticket="{e(one["id"])}"><span class="chip">{e(one["id"])}</span> {priority(one)} {e(one["title"])} '
-           f'<span class="dim">· owner {e(one["owner"])}</span>']
+           f'<span class="dim">· owner {e(one["owner"])}{track}</span>']
     out += [f'<div class="dim">{e(one["request"])}</div>'] if one["request"] else []
     out += [f'<div class="dim">hand-over: {e(one["handoff"])}</div>'] if one["handoff"] else []
     out.append(goto(one.get("rooms", [])))
@@ -300,8 +309,9 @@ def ticket_card(one: dict, marks: dict, live: bool, priority=plain_priority) -> 
 
 
 def question_card(one: dict, marks: dict, live: bool, priority=plain_priority) -> str:
+    track = f' · track {e(one["track"])}' if one.get("track") else ""
     out = [f'<div class="ask" data-ticket="{e(one["id"])}"><span class="chip">{e(one["id"])}</span> {priority(one)} {e(one["title"])} '
-           f'<span class="dim">· owner {e(one["owner"])}</span>']
+           f'<span class="dim">· owner {e(one["owner"])}{track}</span>']
     out += [" " + goto(one.get("rooms", [])), thumbs(one["id"], one.get("pictures", []))]
     out += [f'<div class="dim">{e(one["intro"])}</div>'] if one["intro"] else []
     for item in one["items"]:

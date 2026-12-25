@@ -238,7 +238,7 @@ const MAPS: Dictionary[String, String] = {
 }
 const MAPS_KEY: String = "#mountain maps"
 const SHELL_FACES: StringName = &"shell_faces"
-const SHELL_SHADER: Shader = Palette.SHELL_SHADER
+const SHELL_SHADER: Shader = Palette.CAVE_TOP_SHADER
 const CAVE_STONES: Dictionary[String, String] = {
 	"stone_maps": "res://assets/mountain/cave_stones_albedo_height.png",
 	"stone_normals": "res://assets/mountain/cave_stones_normals.png",
@@ -270,6 +270,12 @@ static func rock_material(base: Color, stone: String = "") -> ShaderMaterial:
 		for parameter: String in maps:
 			material.set_shader_parameter(parameter, maps[parameter])
 	return material
+
+static func pictures() -> PackedStringArray:
+	var out := PackedStringArray(MAPS.values())
+	for maps: Dictionary in STONE_MAPS.values():
+		out.append_array(PackedStringArray(maps.values()))
+	return out
 
 ## The pictures of `stone` (STONE_MAPS; "" the land's rock, MAPS) by shader parameter, read once; empty where any is not installed.
 static func maps_of(stone: String) -> Dictionary:

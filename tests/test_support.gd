@@ -4,6 +4,7 @@ const ScriptKeeper = preload("res://src/runtime/core/script_keeper.gd")
 
 
 const LIVE_OVERLAY: String = OverlaySchema.GAME_OVERLAY
+const LOWER_LEVEL_SHARE: float = 0.1
 
 var checks_run: int = 0
 var deadline_seconds: float = _default_deadline()
@@ -410,3 +411,12 @@ func _finalize() -> void:
 		end_test(1)
 	else:
 		print("test_support: ok, %d checks ran" % checks_run)
+
+static func first_level_box(mesh: Mesh) -> AABB:
+	var box := AABB()
+	var started: bool = false
+	for surface: int in range(mesh.get_surface_count()):
+		for point: Vector3 in NatureMeshes.full_points(GpuReadback.arrays(mesh, surface)):
+			box = box.expand(point) if started else AABB(point, Vector3.ZERO)
+			started = true
+	return box

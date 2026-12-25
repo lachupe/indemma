@@ -10,6 +10,8 @@
                                       machine, topic, ticket and backlog
     tools/status.py page [--port=N] [--bind=ADDRESS] [--out=FILE]
                                       the board as a page: served on this machine (127.0.0.1:8583), or written once
+    tools/status.py timeline --topic=NAME [--days=N] [--no-fetch]
+                                      the topic's tickets as steps on a time line, in text of at most 100 columns
     tools/status.py open [--port=N] [--browser]
                                       the page, served in the background when it is not running: prints the URL, and
                                       opens a window only with --browser
@@ -72,6 +74,7 @@
 The state store is the checkout of indemma-status beside this one (INDEMMA_STATUS_REPO names another). A tool that
 runs in a repository whose origin is not the project's writes nothing.
 """
+import contextlib
 import datetime
 import json
 import os
@@ -97,7 +100,7 @@ import ticket_ids
 BEAT_SECONDS = 120
 WORKTREES_SECONDS = 1800
 HOOKS = ("SessionStart", "UserPromptSubmit", "Stop")
-LISTS = ("branches", "topics", "of")
+LISTS = ("branches", "topics", "of", "tickets")
 README = "# Indemma status\n\nEvents and machine snapshots written by the tools of the game's repository (tools/status.py there).\n"
 
 
@@ -161,7 +164,12 @@ def event(words: list[str]) -> int:
         key, _, value = word.partition("=")
         if value != "":
             fields[key] = [part for part in value.split(",") if part] if key in LISTS else value
-    written = store.append(words[0], fields, root=os.getcwd())
+    if words[0] == "landed" and fields.get("branch"):
+        import status_timeline_git
+        for key, value in status_timeline_git.landing_members(ROOT, fields["branch"]).items():
+            if value:
+                fields.setdefault(key, value)
+    written = store.emit(words[0], fields, root=os.getcwd())
     if written:
         print(f"status: {words[0]} noted")
     return 0
@@ -815,6 +823,8 @@ def beat(named: dict) -> int:
     target = store.store_root()
     if not store.live(ROOT) or not store.ready(target):
         return 0
+    with contextlib.suppress(Exception):
+        status_run_records.drain(ROOT)
     session = store.session()["session"]
     if session:
         status_runtime.report({key: value for key, value in named.items() if key in status_runtime.FIELDS}, root=ROOT, write=store.append)
@@ -879,6 +889,27 @@ def board(named: dict, only_lost: bool = False) -> int:
     import status_board
     data = status_board.collect(fetch=not named.get("no-fetch"))
     print(status_board.render(data, store.now(), rows=int(named.get("rows", 8))))
+    return 0
+
+
+def timeline(named: dict) -> int:
+    import status_board
+    import status_timeline
+    topic = field(named, "topic")
+    days = int(named["days"]) if isinstance(named.get("days"), str) and named["days"].isdigit() and 0 < int(named["days"]) <= 60 else 3
+    if not topic:
+        print("usage: tools/status.py timeline --topic=NAME [--days=N] [--no-fetch]", file=sys.stderr)
+        return 2
+    board = status_board.collect(fetch=not named.get("no-fetch"))
+    now = store.now()
+    found = [row for row in status_board.topic_reports(board, now, assigned=True) if status_board.plain(row["name"]) == status_board.plain(topic)]
+    found = found or [row for row in status_board.topic_reports(board, now, assigned=True) if status_board.plain(topic) in status_board.plain(row["name"])]
+    if not found:
+        print(f"status: no topic named {topic}", file=sys.stderr)
+        return 1
+    lookup = {record["id"]: record for record in board["records"]}
+    rows = status_timeline.rows(found[0]["tickets"], board["events"], board.get("created", {}), now, lookup, extra=board.get("timeline_extra"))
+    print(status_timeline.text(rows, now, days, found[0]["name"], extra=board.get("timeline_extra")))
     return 0
 
 
@@ -1073,6 +1104,8 @@ def main(argv: list[str]) -> int:
         return setup(named)
     if command == "page":
         return page(named)
+    if command == "timeline":
+        return timeline(named)
     if command in ("board", "lost"):
         return board(named, only_lost=command == "lost")
     print(__doc__, file=sys.stderr)
