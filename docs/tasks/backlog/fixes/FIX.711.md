@@ -6,11 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 stage: "in-progress"
 branch: "fix/711-1225"
 worktree: "mume3d-refix-h"
 assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-refix-h", "branch": "fix/711-1225", "started": "2026-12-25T08:03:07Z"}
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "b3f815140a2f", "verdict": "land", "check": ["frame_land_made_up_smoke"], "remaining": "Judge pictures after the bake (13304 looking west to 13326; hidden rooms; dry beds of higher water). Merge main first: docstring conflict in bake/side_pieces/frame_land.py. Smoke not run by the reviewer; the gather_state beneath wiring has no test.", "source": "message: verify-reviewer-1225 review of fix/711-1225, 2026-12-25", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.711 — Ost-in-Edhil, a few rooms south of the bridge: closed west side to rooms on higher land, nothing drawn in the west rooms seen from the lower level
@@ -70,3 +71,15 @@ Asked: may higher ground with no room at or below the shown level under it stand
 ## Note 2026-12-25
 
 Branch fix/711-1225: land of a higher storey is cut only over a frame room at or below the shown level (ADR 0552). Acceptance not verified: judge on pictures after the bake (13304 looking west to 13326; hidden rooms behind tall ground in terraced towns and cave frames; dry beds of higher water with no room under).
+
+## Independent review 2026-12-25 · b3f815140a2f · verify-reviewer-1225
+
+- reviewer: verify-reviewer-1225
+- model: sonnet
+- day: 2026-12-25
+- sha: b3f815140a2f
+- verdict: land
+- check: frame_land_made_up_smoke
+- remaining: Judge pictures after the bake (13304 looking west to 13326; hidden rooms; dry beds of higher water). Merge main first: docstring conflict in bake/side_pieces/frame_land.py. Smoke not run by the reviewer; the gather_state beneath wiring has no test.
+- source: message: verify-reviewer-1225 review of fix/711-1225, 2026-12-25
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
