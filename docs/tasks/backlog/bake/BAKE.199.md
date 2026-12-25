@@ -39,7 +39,7 @@ Before, up to one window process fewer than the tiles ran uncharged. Their memor
 ## Handoff / resume
 
 Updated: 2026-12-25 (Europe/Berlin)
-Commit: perf/199-planes-windows-1225 @ aafbe93905999c19072a47bea7834cb3824eeaa9
+Commit: perf/199-planes-windows-1225 @ 5decae4a1aceca104a2361a62badd6eebc4686f9
 Implemented: all
 Validation: the fast tests pass on this commit's code
 Next action: independent review, then hand over
