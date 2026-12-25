@@ -319,6 +319,7 @@ func draw_place(jobs: String, row: Dictionary) -> bool:
 	if plane == null or plane.size != units or plane_texel != texel:
 		plane = Painter.quad(units, texel)
 		plane_texel = texel
+	var timed: bool = row.get("time_passes", false)
 	var draws: Array[Dictionary] = []
 	draws.assign(list_of(row, "draws"))
 	var index_of: Dictionary[String, int] = {}
@@ -339,9 +340,15 @@ func draw_place(jobs: String, row: Dictionary) -> bool:
 		material.set_shader_parameter("crowns_flat", flat_of(drawing["crowns"], flat_crowns))
 		material.set_shader_parameter("hollow_flat", flat_of(drawing["hollow"], flat_hollow))
 		Painter.aim(rig.viewports[at], plane, corner + units * 0.5, Vector2i(units / num(drawing, "texel")))
+		if timed:
+			RenderingServer.viewport_set_measure_render_time(rig.viewports[at].get_viewport_rid(), true)
 		rig.viewports[at].render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
+	if timed:
+		for at: int in range(draws.size()):
+			var seen: RID = rig.viewports[at].get_viewport_rid()
+			print("far_tiles_pass: %s %s gpu=%.3f cpu=%.3f" % [row["name"], draw_names[at], RenderingServer.viewport_get_measured_render_time_gpu(seen), RenderingServer.viewport_get_measured_render_time_cpu(seen)])
 	var drawn: int = Time.get_ticks_msec()
 	var plan: Array[Dictionary] = []
 	plan.assign(list_of(row, "reduces"))
@@ -372,9 +379,21 @@ func draw_place(jobs: String, row: Dictionary) -> bool:
 		target.size = size
 		var cover: ColorRect = target.get_child(0)
 		cover.size = Vector2(size)
+		if timed:
+			RenderingServer.viewport_set_measure_render_time(target.get_viewport_rid(), true)
 		target.render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
+	var reduced_at: int = Time.get_ticks_msec()
+	if timed:
+		var gpu_total: float = 0.0
+		var cpu_total: float = 0.0
+		for at: int in range(plan.size()):
+			var seen: RID = reducers[at].get_viewport_rid()
+			gpu_total += RenderingServer.viewport_get_measured_render_time_gpu(seen)
+			cpu_total += RenderingServer.viewport_get_measured_render_time_cpu(seen)
+			print("far_tiles_pass: %s reduce_%s gpu=%.3f cpu=%.3f" % [row["name"], plan[at]["name"], RenderingServer.viewport_get_measured_render_time_gpu(seen), RenderingServer.viewport_get_measured_render_time_cpu(seen)])
+		print("far_tiles_pass: %s reduce_all gpu=%.3f cpu=%.3f" % [row["name"], gpu_total, cpu_total])
 	var path: String = jobs.path_join("drawn_%s.bin" % row["name"])
 	var out := FileAccess.open(path + ".part", FileAccess.WRITE)
 	for at: int in range(plan.size()):
@@ -382,6 +401,7 @@ func draw_place(jobs: String, row: Dictionary) -> bool:
 		image.convert(Image.FORMAT_RGBA8)
 		out.store_buffer(image.get_data())
 	out.close()
+	print("far_tiles_pass: %s read_back ms=%d" % [row["name"], Time.get_ticks_msec() - reduced_at])
 	var keep_raw: bool = row.get("keep_raw", false)
 	if keep_raw:
 		for at: int in range(draws.size()):
