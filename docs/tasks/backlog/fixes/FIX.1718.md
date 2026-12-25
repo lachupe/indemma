@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-25
+
+Split from FIX.1669. At 37927 north the doorway stands, but a brown face fills its lower two thirds (storage/rented/results/tmp-1669-box-1225-1225-085959-2047648/pics/b.png). By the box probe it is MapRoom_37927/Ground/Side1/Face/Rock: the room's own north face, 16 wide, with no neighbour room beside it, so the cure of FIX.1669 (faces of rooms next to a way) does not reach it. Acceptance: 37927 north shows a clear opening; the ways with an own face in their opening are counted over the whole map and drawn clear too.
