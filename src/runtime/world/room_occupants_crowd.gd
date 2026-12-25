@@ -85,7 +85,7 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 	for id: int in occ._spot_of.keys():
 		if not living.has(id):
 			occ._spot_of.erase(id)
-	keep_areas(occ, by_kind)
+	occ.keep_areas(by_kind)
 	for kind: String in occ._kind_order:
 		for value: Variant in by_kind.get(kind, []):
 			var id: int = int(value)
@@ -161,18 +161,6 @@ static func lay_floor(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 		beside[id] = spot
 	occ._spare_of = beside
 	return occ._overflow.is_empty()
-
-static func keep_areas(occ: RoomOccupants, by_kind: Dictionary) -> void:
-	var vacant: Array[String] = []
-	for kind: String in occ._kind_centre.keys():
-		if by_kind.has(kind):
-			var centre: Vector3 = occ._kind_centre[kind]
-			occ._kind_centre.erase(kind)
-			occ._kind_centre[kind] = centre
-		else:
-			vacant.append(kind)
-	for index: int in range(vacant.size() - RoomOccupants.AREAS_KEPT):
-		occ._kind_centre.erase(vacant[index])
 
 static func lay_rings(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3]) -> bool:
 	occ._spot_of.clear()

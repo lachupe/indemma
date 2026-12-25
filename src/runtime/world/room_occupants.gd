@@ -660,6 +660,18 @@ func forget_places() -> void:
 	_party_at.clear()
 	_party_as.clear()
 
+func keep_areas(standing: Dictionary) -> void:
+	var vacant: Array[String] = []
+	for kind: String in _kind_centre.keys():
+		if standing.has(kind):
+			var centre: Vector3 = _kind_centre[kind]
+			_kind_centre.erase(kind)
+			_kind_centre[kind] = centre
+		else:
+			vacant.append(kind)
+	for index: int in range(vacant.size() - AREAS_KEPT):
+		_kind_centre.erase(vacant[index])
+
 func given_point(id: int, mob: Dictionary) -> Vector3:
 	var rider: EntityView = views.get(id)
 	if rider != null and rider.saddle.mount != null:
