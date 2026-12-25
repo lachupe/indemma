@@ -117,6 +117,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var cover := land.cover_plane(frame)
 	var masonry: Dictionary[int, Vector2] = {}
 	var shore := Shore.contour(corners, heights, kinds, waters, wide, deep, Grid.SIZE / per, levels)
+	var doorways := doorway_lines(floors, Vector2(window_x(e, per, origin, 0), window_z(e, per, origin, 0)), Grid.SIZE / per)
 	for j: int in range(deep):
 		var i: int = 0
 		var z0: float = window_z(e, per, origin, j)
@@ -196,9 +197,10 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var first := j * (wide + 1) + i + 1
 			var retaining := retaining_body(k, k + 1, step, kinds, waters, cover, levels, sockets)
 			var start := verts.size()
-			step_face(verts, norms, cols, Vector3(x, lo, za) + shore.get(first, Vector3.ZERO),
+			open_face(verts, norms, cols, Vector3(x, lo, za) + shore.get(first, Vector3.ZERO),
 				Vector3(x, lo, zb) + shore.get(first + wide + 1, Vector3.ZERO), hi, corners[first], corners[first + wide + 1],
-				Vector3(1.0 if step > 0.0 else -1.0, 0.0, 0.0), face_colour(faces[k if step > 0.0 else k + 1], families, k))
+				Vector3(1.0 if step > 0.0 else -1.0, 0.0, 0.0), face_colour(faces[k if step > 0.0 else k + 1], families, k),
+				doorways.get(Vector2i(0, i + 1), []))
 			if retaining != 0:
 				mark_masonry(masonry, verts, cols, start, retaining, levels.get(retaining, lo))
 	for j: int in range(deep - 1):
@@ -226,9 +228,10 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			var xb: float = window_x(e, per, origin, run)
 			var lo: float = minf(heights[k], heights[k + wide])
 			var hi: float = maxf(heights[k], heights[k + wide])
-			step_face(verts, norms, cols, Vector3(xa, lo, z) + shore.get(first, Vector3.ZERO),
+			open_face(verts, norms, cols, Vector3(xa, lo, z) + shore.get(first, Vector3.ZERO),
 				Vector3(xb, lo, z) + shore.get(first + run - i, Vector3.ZERO), hi, corners[first], corners[first + run - i],
-				Vector3(0.0, 0.0, 1.0 if step > 0.0 else -1.0), face_colour(faces[k if step > 0.0 else k + wide], families, k))
+				Vector3(0.0, 0.0, 1.0 if step > 0.0 else -1.0), face_colour(faces[k if step > 0.0 else k + wide], families, k),
+				doorways.get(Vector2i(1, j + 1), []))
 			if retaining != 0:
 				mark_masonry(masonry, verts, cols, start, retaining, levels.get(retaining, lo))
 			i = run
@@ -342,6 +345,8 @@ static func floors_of(holes: Array[Dictionary]) -> Array:
 				out.append(cut)
 			continue
 		var plot := {"rect": hole["rect"], "floor": floor}
+		if hole.has("doorways"):
+			plot["doorways"] = hole["doorways"]
 		if bool(hole.get("over_dike", false)):
 			plot["over_dike"] = true
 		if hole.has("drawn_relief"):
@@ -708,6 +713,47 @@ static func step_face(verts: PackedVector3Array, norms: PackedVector3Array, cols
 	for k: int in 6:
 		norms.append(normal)
 		cols.append(colour)
+
+static func doorway_lines(floors: Array, start: Vector2, spacing: float) -> Dictionary[Vector2i, Array]:
+	var lines: Dictionary[Vector2i, Array] = {}
+	for record: Dictionary in floors:
+		for way: Dictionary in record.get("doorways", []):
+			var axis: int = way["axis"]
+			var at: float = (float(way["plane"]) - start[axis]) / spacing
+			for line: int in range(ceili(at - 1.001), floori(at + 1.001) + 1):
+				(lines.get_or_add(Vector2i(axis, line), []) as Array).append(way)
+	return lines
+
+static func open_face(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray, a: Vector3, b: Vector3,
+		hi: float, left: float, right: float, normal: Vector3, colour: Color, doorways: Array) -> void:
+	var along: int = 2 if normal.z == 0.0 else 0
+	var parts: Array[Rect2] = [Rect2(a[along], a.y, b[along] - a[along], hi - a.y)]
+	var whole := parts[0]
+	if is_nan(left) and is_nan(right):
+		for way: Dictionary in doorways:
+			var gap := Rect2(way["from"], way["low"], float(way["to"]) - float(way["from"]), float(way["high"]) - float(way["low"]))
+			var kept: Array[Rect2] = []
+			for part: Rect2 in parts:
+				if not part.intersects(gap):
+					kept.append(part)
+					continue
+				var shared := part.intersection(gap)
+				for rest: Rect2 in [Rect2(part.position.x, part.position.y, shared.position.x - part.position.x, part.size.y),
+						Rect2(shared.end.x, part.position.y, part.end.x - shared.end.x, part.size.y),
+						Rect2(shared.position.x, part.position.y, shared.size.x, shared.position.y - part.position.y),
+						Rect2(shared.position.x, shared.end.y, shared.size.x, part.end.y - shared.end.y)]:
+					if rest.size.x > SLIVER and rest.size.y > SLIVER:
+						kept.append(rest)
+			parts = kept
+	if parts.size() == 1 and parts[0] == whole:
+		step_face(verts, norms, cols, a, b, hi, left, right, normal, colour)
+		return
+	for part: Rect2 in parts:
+		var from := a.lerp(b, (part.position.x - whole.position.x) / whole.size.x)
+		var to := a.lerp(b, (part.end.x - whole.position.x) / whole.size.x)
+		from.y = part.position.y
+		to.y = part.position.y
+		step_face(verts, norms, cols, from, to, part.end.y, NAN, NAN, normal, colour)
 
 static func retaining_body(a: int, b: int, step: float, kinds: PackedByteArray, waters: PackedByteArray,
 		cover: PackedByteArray, levels: Dictionary, sockets: PackedByteArray) -> int:
