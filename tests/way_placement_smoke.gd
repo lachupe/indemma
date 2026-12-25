@@ -269,7 +269,7 @@ func floor_step_checks() -> void:
 	var cases: Array[Dictionary] = [
 		{"id": 200, "open": true, "step": STEP, "flag": "", "back": true, "said": "A low cavern."},
 		{"id": 210, "open": false, "step": 0.0, "flag": "", "back": true, "said": "A low cavern."},
-		{"id": 220, "open": false, "step": STEP, "flag": "DOOR", "back": true, "said": "A low cavern."},
+		{"id": 220, "open": false, "climb": true, "step": STEP, "flag": "DOOR", "back": true, "said": "A low cavern."},
 		{"id": 230, "open": false, "climb": true, "step": STEP, "flag": "CLIMB", "back": true, "said": "A low cavern."},
 		{"id": 240, "open": false, "climb": true, "step": STEP, "flag": "", "back": false, "said": "A low cavern."},
 		{"id": 250, "open": false, "climb": true, "step": 4.6, "flag": "", "back": true, "said": "A ladder leads down."}]
