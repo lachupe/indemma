@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "65b2966b690f353aaf3e74c949d4b2eb"
 requested_at: "2026-12-25T00:43:24Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Every requested change seen in the reported room, whole room looked at"}
+topic_plan: "self"
+fast_check: "tests/test_specs_apply.py"
+deep_check: "capture of the room after a bake"
 ---
 
 # MAPEDIT.1537 — This oak to the south is not correct, it should be an actual tree, with a platfor
