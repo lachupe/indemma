@@ -86,3 +86,7 @@ Capture rooms: 116749
 ## Look 2026-12-25
 
 The leaf opens (one arch, one leaf). Still wrong: pale rocks with flat bottoms beside the door hang a little over the floor, and round shadows lie on the floor without anything that casts them. Pictures in storage/topics/bugfixing-1224b/look-findings.md.
+
+## Bugfixing 2026-12-25
+
+0 of 223 sides with a mouth pocket also have a kit gate on the same side (the count of the acceptance). The leaf opens. Left: what the pale rocks beside the door of 116749 and the round floor shadows are; a run with layers hidden is ordered (storage/topics/bugfixing-1224b/laptop-1352).
