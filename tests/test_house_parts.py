@@ -24,8 +24,7 @@ CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_ri
         "home_lap_gable_half": 150, "home_foot": 240, "home_foot_corner": 150, "home_window": 350, "home_door_frame": 300, "home_barn_door_frame": 340,
         "home_hatch": 300, "home_porch": 870, "home_dormer": 870, "home_chimney": 950, "home_wood_stack": 730, "vale_log": 100,
         "vale_thatch_couple": 10800, "vale_thatch_traveller": 6300, "vale_thatch_simple": 5600, "vale_thatch_stables": 5700, "vale_thatch_stately": 5800,
-        "vale_thatch_warrior": 5700, "vale_thatch_hag": 6700, "vale_thatch_cosy": 5500, "vale_thatch_chieftain": 4700, "vale_thatch_smith": 5900, "vale_thatch_guard": 2750,
-        "vale_beorn_hall": 4000, "vale_beorn_granary": 1700, "vale_beorn_outbuilding_thatch": 1000, "vale_beorn_outbuilding_boards": 1200}
+        "vale_thatch_warrior": 5700, "vale_thatch_hag": 6700, "vale_thatch_cosy": 5500, "vale_thatch_chieftain": 4700, "vale_thatch_smith": 5900, "vale_thatch_guard": 2750}
 CUT_EDGE = 0.4
 
 
