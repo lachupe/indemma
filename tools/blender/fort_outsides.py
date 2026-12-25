@@ -1065,6 +1065,7 @@ def pointed_log(part, x, z, y0, y1, radius, level=MIDDLE, tone=0.72):
     pts = ring0 + ring1 + [(x, tip, z)]
     faces = [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)]
     faces += [(6 + i, 6 + (i + 1) % 6, 12) for i in range(6)]
+    faces.append((5, 4, 3, 2, 1, 0))
     part.solid(pts, faces, "accent", level, tint)
 
 
@@ -1114,7 +1115,7 @@ def timber_gatehouse(part, spec):
                 continue
             p = frame.at(s, 0.0, 0.12)
             top = high + 0.45 + rng.uniform(-0.18, 0.26)
-            pointed_log(part, p[0], p[2], 0.0, top, 0.21, level=MIDDLE, tone=0.82)
+            pointed_log(part, p[0], p[2], 0.0, top, 0.21, level=FINE, tone=0.82)
         if name in ("east", "west"):
             for s in (1.3, frame.long - 1.3):
                 slab(part, frame, (s - 0.14, s + 0.14), (1.35, 2.05), (-0.42, 0.28), "body", FINE, ((0.16, 0.12, 0.1), (0.2, 0.16, 0.13)))
@@ -1146,7 +1147,7 @@ def timber_gatehouse(part, spec):
         for b in (0.32, 0.68):
             slab(part, frame, (0.12, frame.long - 0.12), (high + b - 0.08, high + b + 0.08), (0.06, 0.16), "accent", MIDDLE, ((0.4, 0.3, 0.22), (0.48, 0.37, 0.27)))
         slab(part, frame, (0.0, frame.long), (rail_y - 0.08, rail_y + 0.08), (-0.16, 0.18), "accent", MIDDLE, ((0.38, 0.28, 0.2), (0.46, 0.35, 0.25)))
-    rough_roof(part, t_half, t_half, eave_y + 0.55, eave_y - 0.08, overhang=0.55, boards=9, level_boards=MIDDLE)
+    rough_roof(part, t_half, t_half, eave_y + 0.55, eave_y - 0.08, overhang=0.55, boards=9, level_boards=FINE)
 
 
 def pontoon_guardroom(part, spec):
@@ -1186,7 +1187,7 @@ def pontoon_guardroom(part, spec):
             for a, b in spans:
                 tint = times((0.46, 0.36, 0.27), rng.uniform(0.7, 1.06))
                 warp = rng.uniform(-0.02, 0.045)
-                slab(part, frame, (a, b), (y_lo, y_hi), (-0.01, 0.055 + warp), "accent", MIDDLE, (times(tint, 0.76), tint))
+                slab(part, frame, (a, b), (y_lo, y_hi), (-0.01, 0.055 + warp), "accent", FINE, (times(tint, 0.76), tint))
         if name in ("east", "west"):
             pts = [frame.at(0.0, min(ya, yb), -0.24), frame.at(frame.long, min(ya, yb), -0.24), frame.at(frame.long if yb > ya else 0.0, max(ya, yb), -0.24),
                    frame.at(0.0, min(ya, yb), 0.05), frame.at(frame.long, min(ya, yb), 0.05), frame.at(frame.long if yb > ya else 0.0, max(ya, yb), 0.05)]
@@ -1202,7 +1203,7 @@ def pontoon_guardroom(part, spec):
                 slab(part, frame, sorted((mid + hand * hw, mid + hand * (hw + 0.16))), (deck_y, deck_y + door["tall"] + 0.12), (-0.28, 0.09), "accent", CORE, ((0.35, 0.27, 0.2), (0.43, 0.34, 0.25)))
             slab(part, frame, (mid - hw - 0.16, mid + hw + 0.16), (deck_y + door["tall"], deck_y + door["tall"] + 0.16), (-0.28, 0.11), "accent", CORE, ((0.35, 0.27, 0.2), (0.43, 0.34, 0.25)))
             _ = top_fn
-    rough_roof(part, half_x, half_z, y_front + 0.08, y_back + 0.02, overhang=0.45, boards=8, level_boards=MIDDLE)
+    rough_roof(part, half_x, half_z, y_front + 0.08, y_back + 0.02, overhang=0.45, boards=8, level_boards=FINE)
 
 
 def squat_fortress(part, spec):
@@ -1288,20 +1289,31 @@ def tent_aframe(part, cx, cz, wide, deep, eave, ridge, yaw=0.0, tone=(0.76, 0.7,
 def tent_round(part, cx, cz, radius, eave, peak, tone=(0.56, 0.45, 0.34), level=CORE):
     sides = 8
     r_top = 0.28
-    ring0 = [(cx + radius * math.cos(math.tau * i / sides), 0.0, cz + radius * math.sin(math.tau * i / sides)) for i in range(sides)]
-    ring1 = [(cx + radius * 0.96 * math.cos(math.tau * i / sides), eave, cz + radius * 0.96 * math.sin(math.tau * i / sides)) for i in range(sides)]
-    ring2 = [(cx + r_top * math.cos(math.tau * i / sides), peak, cz + r_top * math.sin(math.tau * i / sides)) for i in range(sides)]
-    faces = []
+    t = 0.08
     for i in range(sides):
-        ni = (i + 1) % sides
+        a0, a1 = math.tau * i / sides, math.tau * ((i + 1) % sides) / sides
+        c0, s0, c1, s1 = math.cos(a0), math.sin(a0), math.cos(a1), math.sin(a1)
         if i != 6:
-            faces.append((i, ni, sides + ni, sides + i))
-        faces.append((sides + i, sides + ni, 2 * sides + ni, 2 * sides + i))
-    part.solid(ring0 + ring1 + ring2, faces, "trim", level, tone)
+            r0_out, r0_in = radius, radius - t
+            r1_out, r1_in = radius * 0.96, radius * 0.96 - t
+            part.solid([
+                (cx + r0_out * c0, 0.0, cz + r0_out * s0), (cx + r0_out * c1, 0.0, cz + r0_out * s1),
+                (cx + r0_in * c1, 0.0, cz + r0_in * s1), (cx + r0_in * c0, 0.0, cz + r0_in * s0),
+                (cx + r1_out * c0, eave, cz + r1_out * s0), (cx + r1_out * c1, eave, cz + r1_out * s1),
+                (cx + r1_in * c1, eave, cz + r1_in * s1), (cx + r1_in * c0, eave, cz + r1_in * s0),
+            ], HEXA, "trim", level, tone)
+        re_out, re_in = radius * 0.96, radius * 0.96 - t
+        rt_out, rt_in = r_top, max(0.08, r_top - t)
+        part.solid([
+            (cx + re_out * c0, eave, cz + re_out * s0), (cx + re_out * c1, eave, cz + re_out * s1),
+            (cx + re_in * c1, eave, cz + re_in * s1), (cx + re_in * c0, eave, cz + re_in * s0),
+            (cx + rt_out * c0, peak, cz + rt_out * s0), (cx + rt_out * c1, peak, cz + rt_out * s1),
+            (cx + rt_in * c1, peak, cz + rt_in * s1), (cx + rt_in * c0, peak, cz + rt_in * s0),
+        ], HEXA, "trim", level, tone)
     for i in range(4):
         a = math.tau * i / 4 + 0.35
         px, pz = cx + r_top * 0.85 * math.cos(a), cz + r_top * 0.85 * math.sin(a)
-        part.box((px - 0.05, peak - 0.3, pz - 0.05), (px + 0.05, peak + 0.45, pz + 0.05), "accent", MIDDLE, (0.4, 0.3, 0.2))
+        part.box((px - 0.05, peak - 0.3, pz - 0.05), (px + 0.05, peak + 0.45, pz + 0.05), "accent", FINE, (0.4, 0.3, 0.2))
 
 
 def crude_camp(part, spec):
@@ -1387,11 +1399,11 @@ def bandit_hilltop(part, spec):
     for row in range(6):
         y0 = 0.06 + row * 0.3
         tint = mixed((0.4, 0.31, 0.22), (0.28, 0.4, 0.21), rng.uniform(0.15, 0.55))
-        part.box((hx - 1.52, y0, hz - 1.35), (hx + 1.52, y0 + 0.23, hz + 1.35), "accent", MIDDLE, tint)
+        part.box((hx - 1.52, y0, hz - 1.35), (hx + 1.52, y0 + 0.23, hz + 1.35), "accent", FINE, tint)
     tent_aframe(part, -2.3, -1.9, 2.9, 3.3, 0.85, 2.45, yaw=0.14, tone=(0.68, 0.61, 0.49), patched=True, level=CORE)
     tent_aframe(part, 2.2, -1.6, 3.6, 4.1, 1.35, 3.1, yaw=-0.1, tone=(0.76, 0.71, 0.6), patched=False, level=CORE)
     for x, z in ((0.4, -3.5), (4.0, -3.5), (0.4, 0.4), (4.0, 0.4)):
-        part.box((x - 0.08, 0.0, z - 0.08), (x + 0.08, 1.5, z + 0.08), "accent", MIDDLE, (0.42, 0.31, 0.2))
+        part.box((x - 0.08, 0.0, z - 0.08), (x + 0.08, 1.5, z + 0.08), "accent", FINE, (0.42, 0.31, 0.2))
     for bx, bz in ((1.9, 1.9), (2.8, 2.4)):
         part.box((bx - 0.6, 0.0, bz - 0.22), (bx + 0.6, 0.42, bz + 0.22), "accent", FINE, (0.44, 0.34, 0.24))
 
@@ -1421,7 +1433,7 @@ def fenced_camp(part, spec):
             for ry in (0.42, 0.92):
                 x0, x1 = sorted((ax, bx))
                 z0, z1 = sorted((az, bz))
-                part.box((x0 - 0.05, ry, z0 - 0.05), (x1 + 0.05, ry + 0.12, z1 + 0.05), "accent", MIDDLE, (0.48, 0.38, 0.27))
+                part.box((x0 - 0.05, ry, z0 - 0.05), (x1 + 0.05, ry + 0.12, z1 + 0.05), "accent", FINE, (0.48, 0.38, 0.27))
     tent_aframe(part, 2.3, 1.4, 2.2, 2.6, 0.7, 2.05, yaw=0.22, tone=(0.72, 0.66, 0.54), patched=True, level=CORE)
     tent_aframe(part, 1.6, -2.0, 2.6, 4.2, 1.05, 2.55, yaw=1.57, tone=(0.76, 0.71, 0.61), patched=False, level=CORE)
     tent_round(part, -2.5, -0.4, 1.95, 1.25, 2.85, tone=(0.56, 0.45, 0.34), level=CORE)
@@ -1441,7 +1453,7 @@ def fenced_camp(part, spec):
         ring_a = [(sx - 1.92, 1.78 + rad * math.sin(a), lz + rad * math.cos(a)) for a in (0.0, 1.26, 2.51, 3.77, 5.03)]
         ring_b = [(sx + 1.92, 1.78 + rad * math.sin(a), lz + rad * math.cos(a)) for a in (0.0, 1.26, 2.51, 3.77, 5.03)]
         faces = [(k, (k + 1) % 5, 5 + (k + 1) % 5, 5 + k) for k in range(5)] + [(0, 1, 2, 3, 4), (9, 8, 7, 6, 5)]
-        part.solid(ring_a + ring_b, faces, "accent", MIDDLE, (0.26, 0.21, 0.17))
+        part.solid(ring_a + ring_b, faces, "accent", FINE, (0.26, 0.21, 0.17))
     for i in range(6):
         a = math.tau * i / 6
         part.boulder((math.cos(a) * 0.52, 0.1, -0.15 + math.sin(a) * 0.52), 0.18, FINE, (0.4, 0.39, 0.37), flat=0.6)
