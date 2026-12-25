@@ -137,3 +137,7 @@ The cause is not a placement on the map. It is filed as FIX.1367 (The land rises
 ## Status 2026-12-23
 
 Looked into today; it waits on FIX.1367 (land under a room up a tree). NOT fixed: 109989 floor 5.02, land 4.8-5.7 under it; garden 109990 at -0.02
+
+## Measured 2026-12-26
+
+On the bake of 12-25 the land under 109989 is 0.5-2.5 and the deck's floor 4.7: the hill that cut the room is gone since FIX.1367. What is left is the square platform with no branch, which mapedit/1536-deck-1226 replaces (ragged board deck, trunk and boughs round it while inside).
