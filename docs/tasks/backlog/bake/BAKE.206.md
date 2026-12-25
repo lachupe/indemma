@@ -12,36 +12,18 @@ verification: {}
 # BAKE.206 — Front stairs are placed without the cave shell's rooms, the ways with them: six rooms keep two ways in each other
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found while working on BAKE.176 (Bugfixing session, 2026-12-25).
+Outcome: one step decides where the two ways of a room stand, knowing the same rooms the later steps know.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- arrange() reports no two ways of one room standing in each other on the baked map; the print then becomes a fault.
+- Ways that overlap nothing keep their spots.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+test_way_doorways.py and the overlap count over the baked map.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Ways.records() takes one direction from step 3l's stored front record and arranges the other against its own version of it. 3l places without the cave shell's rooms (the list comes from step 6c, after 3l), the way steps with them. Left after a bake: 11795 16520 112629 116187 117544 121139; with the list given to 3l the count is 0 (read, not baked). Three options with their price: storage/topics/bugfixing-1224b/176-findings.md.

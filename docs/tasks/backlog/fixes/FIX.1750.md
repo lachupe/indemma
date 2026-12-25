@@ -12,36 +12,19 @@ verification: {}
 # FIX.1750 — A found hidden door of planks is a flat brown board without boards, straps or latch
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found while working on FIX.979 (Bugfixing session, 2026-12-25).
+Outcome: a hidden door that has been found looks like any other timber door of its place; while not found nothing tells of it.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A found hidden way with a plank leaf shows the boards, straps and latch an ordinary plank door has.
+- Before it is found nothing in the picture, the name on screen or the walk differs from today.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+way_looks smoke; picture of 10991 found and not found.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+WayObject.leaf_node() passes secret_way() to WayLooks.build() (src/runtime/rooms/way_looks/way_looks.gd), which hangs any way with a secret face without plank_detail(), found or not. 118 secret ways, 120 leaves (62 on house models, 58 way-object doorways) on the baked ways of 2026-12-25; so since cde1bc38d4, on purpose. Smallest cure: draw the detail when the way is not secret or is found.
+Source: storage/topics/bugfixing-1224b/979-findings.md.
