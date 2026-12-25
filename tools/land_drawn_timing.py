@@ -45,7 +45,7 @@ def choose(near):
         wild = min(counts, key=lambda k: sum(min(v, 1) for v in counts[k].values()) * 10**6 + counts[k]["road"] + counts[k]["water"] + counts[k]["cliff"])
     dry = [k for k in counts if not counts[k]["rooms"]]
     water = max(dry or list(counts), key=lambda k: counts[k]["water"])
-    full = max(counts, key=lambda k: counts[k]["rooms"] * 10**6 + counts[k]["road"])
+    full = max((k for k in counts if k != BASE), key=lambda k: counts[k]["rooms"] * 10**6 + counts[k]["road"])
     for label, key in (("base", BASE), ("wild", wild), ("water", water), ("full", full)):
         say("tile %s %s %s" % (label, key, counts[key]))
     return {"base": BASE, "wild": wild, "water": water, "full": full}
@@ -150,6 +150,8 @@ def main():
         return far_levels.Row(label, spec["name"], spec, size, lambda: self.near.given(corner, units), laid, lambda data: held.__setitem__(label, data))
 
     def rows(self):
+        if type(self) is not far_levels.PlaceTiles:
+            return original_rows(self)
         out = []
         land_drawn.NEAR_PASS_TEXELS = cheaper
         try:
