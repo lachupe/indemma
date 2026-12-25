@@ -130,3 +130,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1528.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## House kit 2026-12-25
+
+Assigned to House kit. Waits for one answer of the user: does the flower garden (3273, 3274, 17333, 17334) belong to the instance?
