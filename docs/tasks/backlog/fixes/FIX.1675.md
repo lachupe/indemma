@@ -10,11 +10,12 @@ verification: {"visual": "a way down's opening lies inside its plate"}
 topic_plan: "self"
 fast_check: "a rule test of the front stairs' plate"
 deep_check: "bake"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1675-front-stairs-plates-1224"
 worktree: "mume3d-bf-1675"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1675", "branch": "fix/1675-front-stairs-plates-1224", "started": "2026-12-24T22:48:37Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "7d3714a1d3", "verdict": "land", "check": ["test_front_stair_plates.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1675.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1675 — Front stairs: 299 of 373 ways down with a plate have their opening outside it, because the layout step writes them without fitting a plate
@@ -71,3 +72,14 @@ Asked: should the flat ground reach out to the stairs (recommended, as chosen fo
 ## Note 2026-12-25
 
 Built 2026-12-25: fix/1675-front-stairs-plates-1224 @ 7d3714a1d3, landing gate PASSED, needs a bake. Of the rooms with front stairs 169 hold them on their flat ground (23 before), 155 still do not (land too steep, another room, a face or water beside). At-face rooms unchanged (16 of 16). Pictures after the bake: 110858, 118248, 110471, 2297, 120395. ADR draft revising 0497: storage/topics/bugfixing-1224b/1675-adr-draft.md. In independent review.
+
+## Independent review 2026-12-25 · 7d3714a1d3 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 7d3714a1d3
+- verdict: land
+- check: test_front_stair_plates.py
+- source: storage/topics/bugfixing-1224b/review-independent-1675.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
