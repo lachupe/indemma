@@ -230,10 +230,10 @@ def shader_source():
     _offsets, held = held_offsets()
     names = list(tables().keys())
     _all, count = offsets_of(names)
-    out.append("#ifdef COVER_TABLES_HELD\nuniform float cover_held_tables[%d];\nfloat cover_table(int row, int at) {\n\treturn cover_held_tables[%s + at];\n}\n" % (held, row_pick(list(HELD))))
+    out.append("#ifndef LAND_NO_TABLES\n#ifdef COVER_TABLES_HELD\nuniform float cover_held_tables[%d];\nfloat cover_table(int row, int at) {\n\treturn cover_held_tables[%s + at];\n}\n" % (held, row_pick(list(HELD))))
     out.append("#elif CURRENT_RENDERER != RENDERER_COMPATIBILITY\nuniform vec4 cover_all_tables[%d];\nfloat cover_table(int row, int at) {\n\tint i = %s + at;\n\treturn cover_all_tables[i >> 2][i & 3];\n}\n#else\n" % ((count + 3) // 4, row_pick(names)))
     out.append("global uniform sampler2D cover_tables;\n")
-    out.append("float cover_table(int row, int at) {\n\treturn texelFetch(cover_tables, ivec2(at, row), 0).r;\n}\n#endif\n")
+    out.append("float cover_table(int row, int at) {\n\treturn texelFetch(cover_tables, ivec2(at, row), 0).r;\n}\n#endif\n#endif\n")
     for row, (name, rows) in enumerate(tables().items()):
         out.append("const int COVER_%s_ROW = %d;\nconst int COVER_%s_WIDTH = %d;\n" % (name, row, name, WIDTH[name]))
     out.append('''
