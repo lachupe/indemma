@@ -97,11 +97,11 @@
    "surfaces": {"body": {"material": "ashlar_small", "colour": "c2bcae"}, "trim": {"material": "ashlar_small", "colour": "858f58"}, "accent": {"material": "timber"}}
   },
   "fort_ettenmoors_gate": {
-   "files": ["fort/ettenmoors-gate"], "made": [8.06, 6.289, 5.856], "hold": [0.0, 0.0, 0.0], "size": [[8.06, 6.289, 5.856], [8.06, 6.289, 5.856]], "takes": ["fort_ettenmoors_gate"],
+   "files": ["fort/ettenmoors-gate"], "made": [8.06, 6.275, 5.856], "hold": [0.0, 0.0, 0.0], "size": [[8.06, 6.275, 5.856], [8.06, 6.275, 5.856]], "takes": ["fort_ettenmoors_gate"],
    "surfaces": {"body": {"material": "timber"}, "trim": {"material": "oak", "colour": "6f553c"}, "accent": {"material": "oak", "colour": "8a6a4c"}}
   },
   "fort_loseithel_guardroom": {
-   "files": ["fort/loseithel-guardroom"], "made": [5.7, 3.179, 5.84], "hold": [0.0, 0.0, 0.0], "size": [[5.7, 3.179, 5.84], [5.7, 3.179, 5.84]], "takes": ["fort_loseithel_guardroom"],
+   "files": ["fort/loseithel-guardroom"], "made": [5.7, 3.182, 5.84], "hold": [0.0, 0.0, 0.0], "size": [[5.7, 3.182, 5.84], [5.7, 3.182, 5.84]], "takes": ["fort_loseithel_guardroom"],
    "surfaces": {"body": {"material": "timber"}, "trim": {"material": "oak", "colour": "624b36"}, "accent": {"material": "oak", "colour": "7d6247"}}
   },
   "fort_trollshaws_fortress": {
@@ -109,11 +109,11 @@
    "surfaces": {"body": {"material": "ashlar", "colour": "c6c2b4"}}
   },
   "fort_crude_camp": {
-   "files": ["fort/crude-camp"], "made": [6.562, 2.645, 5.302], "hold": [0.0, 0.0, 0.0], "size": [[6.562, 2.645, 5.302], [6.562, 2.645, 5.302]], "takes": ["fort_crude_camp"],
+   "files": ["fort/crude-camp"], "made": [6.014, 2.601, 4.685], "hold": [0.0, 0.0, 0.0], "size": [[6.014, 2.601, 4.685], [6.014, 2.601, 4.685]], "takes": ["fort_crude_camp"],
    "surfaces": {"body": {"material": "rock", "colour": "8c8f92"}, "trim": {"material": "home_thatch", "colour": "8d7756"}, "accent": {"material": "oak", "colour": "6f553c"}}
   },
   "fort_broken_hilltop": {
-   "files": ["fort/broken-hilltop"], "made": [8.36, 3.42, 7.253], "hold": [0.0, 0.0, 0.0], "size": [[8.36, 3.42, 7.253], [8.36, 3.42, 7.253]], "takes": ["fort_broken_hilltop"],
+   "files": ["fort/broken-hilltop"], "made": [8.36, 3.42, 7.223], "hold": [0.0, 0.0, 0.0], "size": [[8.36, 3.42, 7.223], [8.36, 3.42, 7.223]], "takes": ["fort_broken_hilltop"],
    "surfaces": {"trim": {"material": "plaster", "colour": "c9bea6"}, "accent": {"material": "oak", "colour": "6d5a42"}}
   },
   "fort_middle_of_a_camp": {
