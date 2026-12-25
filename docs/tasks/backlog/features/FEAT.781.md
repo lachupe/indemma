@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "top_strip_smoke: the number fields keep their width and the strip is no wider than the default minimap"}
+topic_plan: "self"
+fast_check: "tests/top_strip_smoke.gd"
+deep_check: "tests/hud_corners_smoke.gd"
 ---
 
 # FEAT.781 — Top right strip: icons and steady numbers, no wider than the minimap; the clock and moon on the minimap
