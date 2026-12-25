@@ -1,22 +1,21 @@
 ---
 id: "FIX.1470"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "1c9c0a5b-a3d6-5222-8cf4-0f91579be282"
+owner: "unassigned"
 verification: {"visual": "Relief panels west of 33 and north of 5616 show no speckle"}
 topic_plan: "docs/plan/house-kit-track.md"
 fast_check: "texture_imports.py check that murals have mipmaps"
 deep_check: "Pictures of 33 and 5616 after the pack lands"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "House kit"]
-review: {"reviewer": "independent reviewer (not named)", "model": "unknown", "day": "2026-12-24", "sha": "6932954db8", "verdict": "land", "check": ["test_texture_imports.py"], "source": "FIX.1470 note 2026-12-24: LAND AFTER the murals pack; the pack is now on the branch", "topic": {}, "recorded_by": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282"}
-stage: "baking"
-branch: "fix/mural-mipmaps-1470-1224@e43032b3dd"
-worktree: "mume3d-murals1470"
-stage_note: "package wide1225"
-assignment: {"session": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "name": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "machine": "archalpha", "worktree": "mume3d-murals1470", "branch": "fix/mural-mipmaps-1470-1224@e43032b3dd", "started": "2026-12-25T01:05:55Z"}
+landed: "ea09d152e90c 2026-12-25"
+landed_work: "e43032b3dde1"
+review: {"reviewer": "independent reviewer (not named)", "model": "unknown", "day": "2026-12-24", "sha": "6932954db8", "verdict": "land", "check": ["test_texture_imports.py"], "source": "FIX.1470 note 2026-12-24: LAND AFTER the murals pack; the pack is now on the branch", "topic": {}, "recorded_by": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "landed": "ea09d152e90c 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (2 commit(s) with changes after the judged 6932954db8)"
 ---
 
 # FIX.1470 — Relief wall panels show black-and-white speckle: the hall wall west of 33 and the north wall of 5616

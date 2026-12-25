@@ -1,22 +1,22 @@
 ---
 id: "FIX.1630"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"test": "way_ends_agree.py names the shell seat and floor rise differences and leaves the rest failing"}
 topic_plan: "self"
 fast_check: "test_way_ends_agree.py"
 deep_check: "way_ends_dump.gd both ways, then way_ends_agree.py"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "fresh reviewer 1225", "model": "opus", "day": "2026-12-25", "sha": "50f51c03cb5a", "verdict": "land", "check": ["test_way_ends_agree.py"], "source": "storage/verify-queue/reviews-1225.md", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
-stage: "baking"
-branch: "fix/1630-way-end-causes-1224"
-worktree: "mume3d-refix-j"
-stage_note: "package wide1225"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-j", "branch": "fix/1630-way-end-causes-1224", "started": "2026-12-24T18:22:13Z"}
+landed: "50f51c03cb5a 2026-12-25"
+landed_work: "50f51c03cb5a"
+review: {"reviewer": "fresh reviewer 1225", "model": "opus", "day": "2026-12-25", "sha": "50f51c03cb5a", "verdict": "land", "check": ["test_way_ends_agree.py"], "source": "storage/verify-queue/reviews-1225.md", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac", "landed": "50f51c03cb5a 2026-12-25"}
+proven: "5979a2bd7d7b 2026-12-25 test_way_ends_agree.py"
+proof_landing: "50f51c03cb5a 2026-12-25"
+closed: "2026-12-25"
 ---
 
 # FIX.1630 — way_ends_agree.py names the bake-only causes (the shell's seat(), floor_rises()) and the 33 ends still unexplained: 29 up ends by reach, 13253/13254/13294 pulled, 93651 plate fit
