@@ -6,7 +6,10 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Standing still in Bree on the laptop, world.chimney_shaft, audio.beds, hud.hover_card and hud.ground_loot together take under 0.5 ms a frame, against about 1.6 ms on 2026-12-25"}
+topic_plan: "self"
+fast_check: "smokes that count the work of settled frames, red on the old source"
+deep_check: "the laptop's long-frame record standing in Bree, before and after"
 ---
 
 # PERF.221 — Standing still, the chimney shaft, the ambient sound, the loot card and the hover card do their work again every frame
