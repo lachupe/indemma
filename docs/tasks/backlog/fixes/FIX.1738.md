@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "In a stretched room climb-out, arrow, hatch and kept-clear spot stand on the drawn ground stair"}
+topic_plan: "self"
+fast_check: "way_placement_smoke"
+deep_check: "landing gate; pictures where a room is named"
 ---
 
 # FIX.1738 — In a stretched room the walker's climb-out, way arrows, hatch and kept-clear spots sit off a ground stair (they read land units as room units)
