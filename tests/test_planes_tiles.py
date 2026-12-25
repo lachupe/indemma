@@ -253,6 +253,10 @@ class TileReport(unittest.TestCase):
         self.assertLess(stated_rise, blade_census.BLADE_DROP)
         self.assertEqual(reports["stated"]["side_facts"]["unmet"], 0)
         self.assertEqual(reports["stated"]["side_facts"]["met"], 1)
+        final_stated = reports["stated"]["side_facts_final"]
+        self.assertEqual(final_stated["by_pass"]["contract"]["met_final"], 1)
+        self.assertEqual(final_stated["by_pass"]["contract"]["lost"], 0)
+        self.assertEqual(final_stated["lost"], [])
         self.assertEqual(shape_checks.blade_points(after["stated"], box, cells={(1, 1), (1, 2)}), [])
         self.assertLess(plain_rise, 0.2)
         np.testing.assert_array_equal(after["walked"][own_edge], after["plain"][own_edge])
@@ -294,6 +298,9 @@ class TileReport(unittest.TestCase):
         self.assertGreater(rise, 2.5)
         self.assertLess(rise, blade_census.BLADE_DROP)
         self.assertEqual(report["side_facts"]["unmet"], 0)
+        self.assertEqual(report["side_facts_final"]["by_pass"]["contract"]["met_final"], 1)
+        self.assertEqual(report["side_facts_final"]["by_pass"]["contract"]["lost"], 0)
+        self.assertEqual(report["side_facts_final"]["lost"], [])
         self.assertEqual(shape_checks.blade_points(after["wide"], box, cells={(1, 1), (2, 1), (1, 2), (2, 2)}), [])
         self.assertLess(float(after["wide"][free_beyond].max() - np.median(after["wide"][own_core])), blade_census.BLADE_DROP)
 

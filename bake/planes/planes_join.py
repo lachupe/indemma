@@ -189,20 +189,14 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     lap("steps, join_level")
     # the closed sides' banks (water_bake.closed_side_banks(), MAPEDIT.111/113/117): the water taken back off a closed side and the land raised to a storey
     # over it, on the final grid before the beds are let down under the sheet (the planes' water is the whole plate of a room to the cell's line); water.bin and the paint follow
-    from bake.land import aloft_deck
-    from bake.shared.grid import fine_points
-    aloft_mask = np.zeros(fine.shape, bool)
-    meta_box = world.load("world.json")["box"]
-    for cx, cy in aloft_deck.deck_cells(world.load("heights.json").get("fixed") or {}):
-        ai0, ai1, aj0, aj1 = fine_points((cx - 0.5, cy - 0.5, 1.0, 1.0), meta_box)
-        aloft_mask[max(aj0, 0):min(aj1, fine.shape[0]), max(ai0, 0):min(ai1, fine.shape[1])] = True
     banks = None
     if inputs is not None:
+        meta_box = world.load("world.json")["box"]
         plates_doc = world.load("surface.json")["plates"]
         cores = [r["core"] for rid, r in world.load("heights.json")["rooms"].items()
                  if r.get("core") and rid not in doc["rooms"]]
         before = final.copy()
-        banks = wbk.closed_side_banks(fine, final, doc, inputs, meta_box, plates_doc, cores, say=lambda m: print(m, flush=True), held=channels.mask | aloft_mask)
+        banks = wbk.closed_side_banks(fine, final, doc, inputs, meta_box, plates_doc, cores, say=lambda m: print(m, flush=True), held=channels.mask)
         doc["checks"]["closed_sides"] = banks["sides"]
         doc["checks"]["closed_sides_banked"] = len(banks["banked"])
         doc.update(closed_sides=[list(b) for b in banks["closed"]], open_corners=banks["open_corners"])
@@ -266,7 +260,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     sheets = water_verdict.WindowSheets(land_pieces.StepPieces(store + ".join_window") if store else None)
     sheet = water_verdict.sheet_grid(final, doc, sheets)
     pit_report = pits_.fill(fine, meta["box"], pit_plates, [r["core"] for r in hdoc_rooms.values() if r.get("core")], final > 0, pit_facts,
-                            sheet=sheet, keep=faces.pit_keep() | aloft_mask)
+                            sheet=sheet, keep=faces.pit_keep())
     faces.settle(fine)                          # (a crest's flank held where the fill left it)
     lap("pits.fill")
     snapshots.probe("planes.pits", fine, "the pits filled, before the doors are held")
@@ -278,7 +272,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # (the plates are final, water track 4b: no point a plate stands on is raised, so a plate's floor reads at its centre on the shipped land)
     plate_keep = pits_.held_mask(fine.shape, meta["box"], pit_plates, [r["core"] for r in hdoc_rooms.values() if r.get("core")], None, pf.FINE)
     from bake.water import fall_cliff
-    plate_keep = plate_keep | fall_cliff.air_cells(fine.shape, meta["box"], inputs) | aloft_mask
+    plate_keep = plate_keep | fall_cliff.air_cells(fine.shape, meta["box"], inputs)
     hand_horns = horns_.read_hand_horns()
     held_tops = hold_summits(fine, meta["box"], read_hand_summits(), pf.FINE, keep=plate_keep)
     print("planes and faces: hand summits' tops held: %d points" % held_tops, flush=True)
@@ -333,9 +327,20 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # line south of the doorway nudged a point into it, 10.7 over floors of 5.7)
     from bake.edges import doorways as doorways_
     no_door = {k for k, p in surface_doc["plates"].items() if "water" in p or p.get("kind") == "bridge"} | {k for k, r in hdoc_rooms.items() if r.get("storey")}
+    from bake.land import aloft_deck
+    from bake.shared.grid import fine_points
+    aloft_mask = np.zeros(fine.shape, bool)
+    for cx, cy in aloft_deck.deck_cells(world.load("heights.json").get("fixed") or {}):
+        ai0, ai1, aj0, aj1 = fine_points((cx - 0.5, cy - 0.5, 1.0, 1.0), meta["box"])
+        aloft_mask[max(aj0, 0):min(aj1, fine.shape[0]), max(ai0, 0):min(ai1, fine.shape[1])] = True
+    aloft_edge = aloft_mask.copy()
+    aloft_edge[1:, :] |= aloft_mask[:-1, :]
+    aloft_edge[:-1, :] |= aloft_mask[1:, :]
+    aloft_edge[:, 1:] |= aloft_mask[:, :-1]
+    aloft_edge[:, :-1] |= aloft_mask[:, 1:]
     platforms |= doorways_.map_mask(fine.shape, {k: r["core"] for k, r in hdoc_rooms.items() if r.get("core")},
                                     {k: m.get("exits") for k, m in ((inputs or {}).get("map") or {}).items()},
-                                    {str(s["id"]): tuple(s["rect"]) for s in (inputs or {}).get("specs") or ()}, no_door) | aloft_mask
+                                    {str(s["id"]): tuple(s["rect"]) for s in (inputs or {}).get("specs") or ()}, no_door) | aloft_edge
     unstraightened = sf_.wander_off(fine, meta["box"], surface_doc["plates"], sf_.owned_mask(world, meta), doors=list(door_list), hold=platforms)
     print("planes and faces: faces off the cell lines: %d runs moved, %d points" % (unstraightened["runs"], unstraightened["points"]), flush=True)
     lap("wander_off")
@@ -356,7 +361,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     open_strips = open_sides.checked_mask(fine.shape, meta["box"], surface_doc["plates"], (surface_doc.get("features") or {}).get("open_water") or [],
                                           pf.FINE, vacated=world.load("heights.json").get("vacated") or ())
     firm = firm | socket_fit.bed_mask((surface_doc.get("sockets") or {}).get("list") or [], fine.shape, meta["box"]["west"], meta["box"]["north"], pf.FINE,
-                                      open_strips) | channels.mask | aloft_mask
+                                      open_strips) | channels.mask
     held = bank_rule.stand_hold(fine.shape, meta["box"], land_plates, plate_cores, final > 0, pf.FINE) | pits_.held_mask(fine.shape, meta["box"], middles, (), None, pf.FINE) | firm
     faces.release(canyon_beds_to_raise(faces, final))       # (a canyon's bed dry beside water is a bank: raised to the water's edge, FEAT.227; walls and lips stay held)
     held = held | faces.mask                    # (the sharp faces' points: no bank, side land or tread moves them)
@@ -398,8 +403,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # the farmhouse door's reached into that pit and would have drained it)
     late_keep = (water_verdict.deck_mask(surface_doc["plates"], meta["box"], fine.shape)
                  | bank_rule.open_side_mask(fine.shape, meta["box"], surface_doc["plates"], (surface_doc.get("features") or {}).get("open_water") or [])
-                 | doors_.whole_mask(fine.shape, meta["box"], list(door_list), world.load("heights.json")["rooms"])
-                 | aloft_mask)
+                 | doors_.whole_mask(fine.shape, meta["box"], list(door_list), world.load("heights.json")["rooms"]))
     late_pits = pits_.fill(fine, meta["box"], pit_plates, [r["core"] for r in hdoc_rooms.values() if r.get("core")], final > 0, pit_facts,
                            sheet=sheet, keep=late_keep | faces.pit_keep())
     faces.settle(fine)
