@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "each key of the table runs its command and none is bound twice in one context"}
+topic_plan: "self"
+fast_check: "client_bindings_smoke"
+deep_check: "quick gate --landing"
 ---
 
 # FEAT.780 — Shipped keys: left hand for critical, right for calm; non-keypad twins for keypad actions
@@ -18,6 +21,8 @@ Request: the user, 2026-12-25, in the chat (verbatim, in order):
 > Ok, narrate may stay, use C for comms. Ok, lets not do caps lock for default keys. C is score. O is then comms. Right sight of the keyboard should be for the things needed in calm situations. left side for critical. How about the button, the one left of 123. Is it bindable as a button, not as a symbol? because it differs in different layout, so i need to catch the physical button. that one for stat
 
 > exits - should be Z then and Y for target
+
+> Kill should be F1 for every setup. For moods make it like that: H and J switch between aggressive and wimpy, and quick and normal. And ctrl+H and ctrl+J switches on the whole list or cycles through the whole list. alertness is used rarely. pick, break door, block - char settings need to add this. and users themself. This are the basic global keys, they work in map map view. When user enters transcript or log and text input, this is where his own aliases rule
 
 Outcome: the shipped bindings (data/config/system/keys.txt) become:
 
@@ -31,16 +36,20 @@ Outcome: the shipped bindings (data/config/system/keys.txt) become:
 | Z | #peek exits |
 | X | door prompt (#prompt -value=$door) |
 | Shift+X | #var door=exit |
-| B | kill $target |
+| F1 | kill $target (was hit $target; hit gets no key) |
 | Shift+F | escape |
 | H | swap mood wimpy/aggressive, as one click on the mood pill does |
 | J | swap casting quick/normal, as one click on the casting cell does |
+| Ctrl+H | #cycle mood |
 | Ctrl+J | #cycle cast |
 | physical key left of 1 (QuoteLeft position) | #peek stat, hold as Keypad Enter |
-| Ctrl+T, Ctrl+D | removed (Y and X replace them) |
+| Ctrl+T, Ctrl+D, Ctrl+M | removed (Y, X and Ctrl+H replace them) |
 
-Unchanged: R, T, G, F, F1, keypad bindings, Alt+P, Ctrl+W, Ctrl+M, Ctrl+L, class starters. No Caps Lock binding.
-B for kill, Shift+F, Shift+X, Ctrl+J and removing Ctrl+T/D are Claude's picks under the user's left/right rule, told to the user.
+Class starters (data/config/templates/characters/): mage gets F10=cast 'break door' $door and F12=cast 'block door' $door;
+scout gets Alt+F11=pick $door (the user's own powwow keys). Existing character files are not touched. Alertness keeps no key.
+
+Unchanged: R, T, G, F, keypad bindings, Alt+P, Ctrl+W, Ctrl+L, F2 to F4 of the class starters. No Caps Lock binding.
+Shift+F, Shift+X, removing Ctrl+T/D/M and the starters' key choice are Claude's picks under the user's left/right rule, told to the user.
 
 Constraints: ADR 0483 (every key a rebindable binding; no key that types a character acts while typing). Its items 9 and 11
 change: a new ADR records these keys, the user's words and the left = critical, right = calm rule.
@@ -55,9 +64,12 @@ Fact and owner: input.binding (InputBindings); find others with `tools/facts.py 
 - On a layout where the key left of 1 types another symbol, it still shows stat while held; typed in the command line it types its symbol.
 - H and J send what a click on the mood pill and casting cell send, with the same refusal rules.
 - With Y and X, the prompt opens with the current value and typing replaces it (report if it appends instead).
+- The plain-letter keys act in the map view only. With the command line, the Log or the transcript taking text, a letter
+  types and the player's own aliases rule; verify the Log and transcript modes and report what they do today.
 - No key is bound twice in one context; a rule test holds it.
 - keys.txt comments, the keys window, the player guide and the newcomer guide's page texts name the keys as shipped. Guide pictures are not redrawn here.
 
 ## Validation
 
-Rule tests in the client bindings smoke; quick gate --landing; one fresh review.
+client_bindings_smoke
+fight_keys_smoke
