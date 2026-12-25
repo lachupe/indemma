@@ -392,6 +392,15 @@ class Trace(Scratch):
         with self.assertRaises(ValueError):
             pick_tests.touched(text, root)
 
+    def test_a_relative_read_is_placed_by_the_working_directory_strace_gives_it(self):
+        away = 'chdir("/home/someone/.local/share/godot/logs") = 0'
+        root, text = self.reading(away, 'openat(AT_FDCWD</home/someone/.local/share/godot/logs>, "x.json", O_RDONLY) = 3',
+                                  'openat(AT_FDCWD<ROOT/data>, "x.json", O_RDONLY) = 3', 'newfstatat(AT_FDCWD<ROOT>, "y.json", {}, 0) = 0')
+        self.assertEqual(pick_tests.touched(text, root), [("e", "y.json"), ("f", "data/x.json")])
+        root, text = self.reading(away, 'stat("y.json", {}) = 0')
+        with self.assertRaises(ValueError):
+            pick_tests.touched(text, root)
+
     def test_a_change_of_working_directory_that_is_put_back_is_recorded(self):
         for there in ("ROOT/data", "/srv/user/.local/share/godot/logs"):
             with self.subTest(there):

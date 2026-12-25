@@ -230,10 +230,10 @@ def touched(text: str, root: Path = ROOT) -> list[tuple[str, str]]:
         if not path and folder not in (None, "AT_FDCWD"):
             continue
         if not path.startswith("/"):
-            if folder not in (None, "AT_FDCWD"):
-                if not label or not label.startswith("/"):
-                    raise ValueError(f"a path below a folder the trace does not name: {line[:80]}")
+            if label and label.startswith("/"):
                 path = os.path.join(label, path)
+            elif folder not in (None, "AT_FDCWD"):
+                raise ValueError(f"a path below a folder the trace does not name: {line[:80]}")
             elif away or pid in late:
                 raise ValueError(f"a relative path while the working directory is changed: {line[:80]}")
             else:
