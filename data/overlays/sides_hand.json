@@ -669,6 +669,20 @@
    ],
    "origin": "hand",
    "evidence": "98679: \"The way further south is blocked by a grey wall of fine set stones and to the east and west long rows of dense planted hazel bushes form impassable hedges.\" Hand line instead of a rule, FIX.1660, 2026-12-24, decided by the Bugfixing session."
+  },
+  "tom-garden-hedge-1528": {
+   "kind": "hedge",
+   "sides": [
+    "3273 north",
+    "3273 west",
+    "17336 east",
+    "17336 west",
+    "3274 east",
+    "17334 east",
+    "17333 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: the flower garden goes inside the house's instance): the garden's outer sides are a hedge; the ways out (the gate north of 3274, 17333 south and west) stay open. Undo: drop this line"
   }
  }
 }

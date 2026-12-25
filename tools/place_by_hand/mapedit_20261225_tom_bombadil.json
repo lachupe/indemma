@@ -1,0 +1,192 @@
+{
+ "name": "mapedit-20261225-tom-bombadil",
+ "who": "the user, 2026-12-25",
+ "rooms": [
+  {
+   "room": "map:3273",
+   "frame": "space:tom-bombadils-house",
+   "at": [
+    177,
+    -118,
+    0
+   ],
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+  },
+  {
+   "room": "map:3274",
+   "frame": "space:tom-bombadils-house",
+   "at": [
+    178,
+    -118,
+    0
+   ],
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+  },
+  {
+   "room": "map:17336",
+   "frame": "space:tom-bombadils-house",
+   "at": [
+    177,
+    -119,
+    0
+   ],
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+  },
+  {
+   "room": "map:3275",
+   "frame": "space:tom-bombadils-house",
+   "at": [
+    177,
+    -120,
+    0
+   ],
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+  },
+  {
+   "room": "map:17334",
+   "frame": "space:tom-bombadils-house",
+   "at": [
+    178,
+    -120,
+    0
+   ],
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+  },
+  {
+   "room": "map:3304",
+   "frame": "space:tom-bombadils-house",
+   "at": [
+    177,
+    -121,
+    0
+   ],
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+  },
+  {
+   "room": "map:17333",
+   "frame": "space:tom-bombadils-house",
+   "at": [
+    178,
+    -121,
+    0
+   ],
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+  },
+  {
+   "room": "map:17338",
+   "frame": "space:tom-bombadils-house",
+   "at": [
+    176,
+    -120,
+    1
+   ],
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+  },
+  {
+   "room": "map:17337",
+   "frame": "space:tom-bombadils-house",
+   "at": [
+    176,
+    -121,
+    1
+   ],
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+  },
+  {
+   "room": "map:17339",
+   "frame": "space:tom-bombadils-house",
+   "at": [
+    176,
+    -119,
+    1
+   ],
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+  },
+  {
+   "room": "map:17340",
+   "frame": "space:tom-bombadils-house",
+   "at": [
+    177,
+    -119,
+    1
+   ],
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+  },
+  {
+   "room": "map:17341",
+   "frame": "space:tom-bombadils-house",
+   "at": [
+    177,
+    -120,
+    1
+   ],
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+  }
+ ],
+ "spaces": {
+  "space:tom-bombadils-house": {
+   "display": "instance",
+   "name": "Tom Bombadil's House",
+   "family": "house",
+   "icon": "house",
+   "model": "res://assets/props/meshy-houses/Timbered_House.glb",
+   "front": "map:3268 south",
+   "rooms": [
+    "map:3273",
+    "map:3274",
+    "map:17336",
+    "map:3275",
+    "map:17334",
+    "map:3304",
+    "map:17333",
+    "map:17338",
+    "map:17337",
+    "map:17339",
+    "map:17340",
+    "map:17341"
+   ],
+   "portals": {
+    "map:3268 south": {
+     "at": [
+      200.5,
+      -92.5
+     ],
+     "size": [
+      2.0,
+      4.0
+     ],
+     "facing": 0.0,
+     "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+    },
+    "map:3276 east": {
+     "look": "none",
+     "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+    },
+    "map:3303 east": {
+     "look": "none",
+     "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+    },
+    "map:3300 north": {
+     "look": "none",
+     "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+    },
+    "map:3204 south": {
+     "look": "none",
+     "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+    }
+   },
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): \"Yes\"): Tom Bombadil's house (the Threshold 3275, the Main Room and the rooms of the house), the Pony Stall 3304, the Entrance to the Flower Garden 17336 and the flower garden are one instance, entered by the garden gate south of 3268; 3276 east, 3303 east, 3300 north and 3204 south lead in as before. Undo: drop this line"
+  }
+ },
+ "watch": [
+  3268,
+  3274,
+  3275,
+  3276,
+  3303,
+  3300,
+  3204,
+  17333,
+  17338
+ ]
+}
