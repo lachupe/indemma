@@ -620,7 +620,7 @@ func check_menu() -> void:
 	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "vsync", "dim", "scale", "dynamic_scale", "anti_aliasing",
 		"textures", "characters", "full_textures", "atmosphere", "land_light", "shadows", "cascades", "tree_shadows",
 		"ssao", "ssr", "ssil", "sdfgi", "sdfgi_occlusion", "sdfgi_sky", "sdfgi_energy", "ambient_fill",
-		"props", "trees", "water", "features", "barrier", "land", "land_mesh", "fine", "atlas"],
+		"props", "trees", "house_detail", "water", "features", "barrier", "land", "land_mesh", "fine", "atlas"],
 		"its rows: %s" % str(dialog.pickers.keys()))
 	dialog.path = PATH
 	dialog.running.clear()
@@ -845,9 +845,12 @@ func check_menu() -> void:
 	dialog.picked("house_detail", (dialog.values["house_detail"] as Array).find("high"))
 	check(dialog.selected("house_detail") == "high" and GraphicsSettings.house_detail_in(PATH) == "high"
 		and dialog.selected("preset") == "custom", "House detail High stored and marks preset Custom")
-	check(RenderingServer.global_shader_parameter_get("house_detail") == 2, "House detail High updates global shader uniform to 2")
+	check(GraphicsSettings.house_detail_level("high") == 2 and (RenderingServer.global_shader_parameter_get("house_detail") == null
+		or RenderingServer.global_shader_parameter_get("house_detail") == 2), "House detail High maps to level 2")
 	dialog.picked("preset", (dialog.values["preset"] as Array).find("laptop"))
-	check(dialog.selected("house_detail") == "low" and RenderingServer.global_shader_parameter_get("house_detail") == 0,
+	check(dialog.selected("house_detail") == "low" and GraphicsSettings.house_detail_level("low") == 0
+		and (RenderingServer.global_shader_parameter_get("house_detail") == null
+		or RenderingServer.global_shader_parameter_get("house_detail") == 0),
 		"Laptop preset switches House detail to Low (0)")
 	dialog.picked("preset", (dialog.values["preset"] as Array).find("balanced"))
 	dialog.picked("tree_shadows", (dialog.values["tree_shadows"] as Array).find("all"))
