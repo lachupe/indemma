@@ -310,7 +310,12 @@ func beside(id: String, side: int) -> Array:
 func _beside_body(id: String, side: int) -> Array:
 	if frames.frame_of.is_empty() and places.local.is_empty() and rects.sizes.is_empty() and rects.centres.is_empty():
 		return room_table.rooms_at(room_table.coordinate(id) + Grid.OFFSETS[side])
-	var index: Dictionary = index_of(frame_of(id))
+	var frame: StringName = frame_of(id)
+	if frame != WORLD:
+		var on_hill: Array = ground_record(id).get("hb", [])
+		if on_hill.size() == 4:
+			return (on_hill[side] as Array).duplicate()
+	var index: Dictionary = index_of(frame)
 	var rect: Rect2 = rect_of(id)
 	var found: Array = []
 	var banded: bool = not lifted.lifts.is_empty()

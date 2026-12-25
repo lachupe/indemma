@@ -10,6 +10,7 @@ const COLOR_LANTERN := Color(1.0, 0.76, 0.42)
 const COLOR_BOWL := Color(0.95, 0.94, 0.86)
 const COLOR_COLD := Color(0.62, 0.82, 1.0)
 const COLOR_CANDLE := Color(1.0, 0.78, 0.44)
+const COLOR_PALE_ROCK := Color(1.0, 0.93, 0.80)
 const COLOR_PORCH := Color(1.0, 0.72, 0.34)
 
 const KIND_SPECS: Dictionary[String, Dictionary] = {
@@ -23,6 +24,7 @@ const KIND_SPECS: Dictionary[String, Dictionary] = {
 	"brazier": {"color": COLOR_TORCH, "energy": 1.9, "range": 9.5, "attenuation": 1.65, "at": 0.78, "fire": "brazier", "night": false},
 	"campfire": {"color": COLOR_CAMPFIRE, "energy": 2.4, "range": 10.5, "attenuation": 1.6, "at": 0.42, "fire": "campfire", "night": false},
 	"hearth": {"color": COLOR_CAMPFIRE, "energy": 2.2, "range": 10.0, "attenuation": 1.6, "at": 0.35, "fire": "hearth", "night": false},
+	"pale_rock": {"color": COLOR_PALE_ROCK, "energy": 0.8, "range": 6.0, "attenuation": 1.3, "at": 1.0, "night": false},
 	"candle": {"color": COLOR_CANDLE, "energy": 0.75, "range": 5.0, "attenuation": 1.8, "at": 0.90, "orb": 0.045, "night": false},
 }
 
@@ -91,6 +93,7 @@ const PIECE_KINDS: Dictionary[String, String] = {
 	"temple_candles_base_small": "candle",
 	"temple_desk_candle_jar": "candle",
 	"candles": "candle",
+	"white_rock_blade": "pale_rock",
 }
 
 const UNDERGROUND_ENERGY_SCALE: float = 0.72

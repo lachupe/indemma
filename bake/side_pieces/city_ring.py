@@ -53,7 +53,7 @@ from collections import Counter, namedtuple
 
 from bake.coarse_plan import plan_world as pw
 from bake.edges import doorway_openings
-from bake.inputs import side_words, town_hedge
+from bake.inputs import hand_gatehouse, side_words, town_hedge
 from bake.inputs.curtain_spec import WALL_KITS
 from bake.inputs.town_ring import COURSE, LOW_WALL, NO_EXIT, PALISADE, RUINED, STONE, WATERFRONT, WAY_KINDS, Outside, outlined, text_of, why_none
 from bake.room_rules import wall_kits
@@ -672,6 +672,9 @@ def free_spans(length, gaps):
 def course_gate_model(world, e, spec):
     if (e.get("door") or {}).get("leaf") == "palisade_gate":
         return palisade_gate_model()
+    gap = hand_gatehouse.gap_of(e.get("key"))
+    if gap is not None:
+        return {"width": gap, "clear": True}
     if spec and arch_way(world, e):
         return curtain_gate(spec)
     return None
@@ -948,6 +951,8 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                     if gate_model.get("opening"):
                         height = way_face_height(world, e, edge_room, edge_side)
                         opening_h = min(tall, height) if height > 0.0 else opening_h
+                elif gate_model and gate_model.get("clear"):
+                    opening_h = low = tall
                 else:
                     height = way_face_height(world, e, edge_room, edge_side)
                     opening_h = min(tall, height) if height > 0.0 else tall
@@ -1376,8 +1381,7 @@ def lay_course(P, e, g, kind, out, off, ground, line=None, mounds=True, height=N
     line = P.Geo(g.key, p, q, out, -half, half, P.sc.run_course(g.key + "#ring" + tag, 1, P.ENCLOSURE_BAND))
     rng = random.Random(zlib.crc32((g.key + "|ring" + tag).encode()))
     ps = P.sb.lay_hedge(P, line, rng, e, mounds, height or P.sb.HEDGE_H) if kind in ("hedge", "hedgerow") else P.lay_course(line, rng, COURSE.get(kind, kind), 0.0, line.L)
-    ps, _ = P.stand(ground, ps)
-    ps = P.stack_walls(line, ps)
+    ps, _ = P.stand(ground, ps, side=line)
     ps, _ = P.sw.out_of_water(ps, ground)
     return ps
 
@@ -1664,8 +1668,6 @@ def plan_ring(P, world, edges, by_key, geos, ground, index, held, counts):
     for key, (ps, g) in list(R["stones"].items()):
         keep = [p for p in ps if p.role != "kit_post" or not any(gate_tower.inside(t, p.x, p.y) for t, _ in R["towers"])]
         counts["ring_tower_cleared"] += len(ps) - len(keep)
-        keep, fell = P.ss.unrested(keep)
-        counts["stones_unrested"] += fell
         R["stones"][key] = (ps, keep, g)
     if course:
         rows.update(course["plan"])

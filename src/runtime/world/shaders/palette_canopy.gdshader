@@ -11,6 +11,8 @@ uniform bool from_above = true;
 uniform float in_the_way : hint_range(0.0, 1.0) = 0.0;
 
 global uniform float canopy_open;
+global uniform vec4 storey_room;
+global uniform float storey_floor;
 
 const float OPEN_NEAR = 1.0;
 const float OPEN_FAR = 0.45;
@@ -31,6 +33,10 @@ vec2 opening_point(vec3 world, vec3 ray) {
 	return world.xz + ray.xz * ((world.y - focus_point.y - OPEN_PLANE) / max(-ray.y, FLATTEST_RAY));
 }
 
+bool in_storey_room(vec3 world) {
+	return world.y > storey_floor && all(greaterThan(world.xz, storey_room.xy)) && all(lessThan(world.xz, storey_room.zw));
+}
+
 void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;
@@ -40,7 +46,8 @@ void fragment() {
 	vec2 lens = lens_point(VERTEX, (VIEW_MATRIX * vec4(sight_figure, 1.0)).xyz, level);
 	float opening_pixel = pixel_width(opening);
 	float lens_pixel = pixel_width(lens);
-	if (leaves_out(open_amount(world), opening, opening_pixel)
+	if (in_storey_room(world)
+			|| leaves_out(open_amount(world), opening, opening_pixel)
 			|| leaves_out(max(sight_amount(world), foliage_amount(world) * (1.0 - in_the_way)), lens, lens_pixel)) {
 		discard;
 	}

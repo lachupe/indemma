@@ -198,7 +198,7 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
   question section with only `None.` is empty.
 - **tickets**: map edits, fixes, features, perf and bake tickets by pipeline stage and assigned track; *Open* counts only records with status `open`, no stage and no track; *Assigned* counts status `open`, no stage and a track (the `track` field, a goals or bake-track listing, or the owner/assignment), with the *Assigned tickets* list grouped by track and its name beside each ticket; *Set aside* counts the stage-less ones that are parked, blocked or wait on review or verification, and under the table *Open tickets* lists the open unassigned tickets by priority (40 a kind, a priority choice on each row); in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main. Done and superseded stay done; blocked, needs-decision, needs-verification, needs-review and parked keep their status; assigned is derived and never saved as the record status.
   `package` means gated, `user` awaits acceptance, and `closed` includes proven and superseded records.
-- **machines**: each machine's last snapshot (its place, memory, disk, the running package, the queue, the recorded jobs).
+- **machines**: each machine's last snapshot (its place, memory, swap, disk, the running package, the queue, the recorded jobs).
 - **Landings and queue** starts with the coordinator's line and the planned packages ([Landings](#landings)).
   *Waiting* shows handed-over branches in no plan and no package, longest first.
   Handovers that need a bake wait apart, under *Waiting for a bake*, with the next bake window (ADR 0421: 13:00 or
