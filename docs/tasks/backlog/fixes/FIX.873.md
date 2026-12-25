@@ -6,11 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 stage: "handed-over"
 branch: "fix/873-1225"
 worktree: "mume3d-refix-d"
 assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-refix-d", "branch": "fix/873-1225", "started": "2026-12-24T23:16:12Z"}
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "ef155d6f80", "verdict": "land", "check": ["prop_amount_dial_smoke"], "remaining": "near and far picture of a littered room", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.873 — Cover kinds of amount many or littered thin far through PiecePlacer.thinning(), as props do (Fable's ruling on FIX.754)
@@ -67,3 +68,15 @@ Next action: (1) a picture of today's main at 17755 A Scorched Trail, one fixed 
 props thin at all; (2) then one branch: an end rank for the cover's rows (custom data + dial shader), accent_amount()'s littered through
 thinning(), the forbid of prop.amount_dial extended to the cover, prop_amount_dial_smoke and distance_dial_smoke extended; a near and a far
 picture of a littered cover room (one with a littered accent, e.g. from cover_stage's LITTERED words). Needs a bake.
+
+## Independent review 2026-12-25 · ef155d6f80 · verify-reviewer-1225
+
+- reviewer: verify-reviewer-1225
+- model: sonnet
+- day: 2026-12-25
+- sha: ef155d6f80
+- verdict: land
+- check: prop_amount_dial_smoke
+- remaining: near and far picture of a littered room
+- source: <storage>/verify-queue/review-mapedit-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
