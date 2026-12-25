@@ -71,6 +71,14 @@ static func house_scale(wanted: float, height: float, door_height: float = 0.0) 
 static func named_fit(across: float, deep: float, size: Vector3) -> float:
 	return house_scale(minf(across / size.x, deep / size.z), size.y)
 
+const OWN_FLOORS: Dictionary[String, float] = {
+	"res://assets/props/meshy-houses/House_Ruined.glb": 0.469,
+	"res://assets/props/meshy-moria-gate/Durins_Tower.glb": 0.153,
+}
+
+static func floor_sink(named: String, scale: float) -> float:
+	return maxf(OWN_FLOORS.get(named, 0.0) * scale - SurfaceRank.offset(SurfaceRank.Layer.COVER), 0.0)
+
 ## A house model's material drawn in the world's palette (Palette.shade() at HOUSE_SATURATION); one that is no StandardMaterial3D as
 ## it is.
 static func house_material(material: Material) -> Material:
