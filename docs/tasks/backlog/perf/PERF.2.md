@@ -107,3 +107,7 @@ Landed since the handoff: the bake's pools sized from free memory, 50914e645a (2
 ## Independent review
 
 Reviewer: a fresh reviewer, 2026-12-19. Handed over at 8e3853a32a; the message names no separate SHA for the review. Verdict: PASS (LAND). Original: status board, message 3b08b9f29a9c, from agy-perf-1219.
+
+## Memory on the laptop, read 2026-12-25
+
+Build 220527f020, 30.3 GB of RAM. Standing in Bree the game holds rss + swap 12.5 GB, Godot's own count is 6.9 GB, graphics memory 4.0 GB (shared with RAM; the overlap with rss is not known). At the start's end rss is 9.8-10.4 GB against 6.0 GB counted. Entering Bree (23:45 UTC, 12-24) added about 0.5 GB and pushed over 1 GB to swap; a worst frame of 2.5 s waited on the disk. A second squeeze at 00:08 UTC pushed 6.5 GB of the game out with its size unchanged, so another process asked for memory. 2026-12-06: malloc_trim(0) once settled gave back 4.06 GB of 10.7. Logs: <storage>/topics/shaders-1221/laptop-compiles-1225. The folder <storage>/perf, cited by older notes here, was deleted on the user's order on 2026-12-25.
