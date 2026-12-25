@@ -104,3 +104,7 @@ The flat grey blocks on the south side of 113543 are the code-made stones of the
 ## Pictures of main 220527f020, 2026-12-25
 
 r113543-west.png, -south.png and -orbit.png in storage/rented/results/tmp-shots-bugfix-main-1224-1224-235450-3940171/pics: no crystals left beside the player. Smooth brown-grey angular blocks with hardly any texture still stand west and right of the player; their model is not named yet.
+
+## Bugfixing 12-25: by placement data, no picture yet
+
+Read from the baked side pieces and the code, not proven by a picture or a dump: the edge 113543 south holds nine rock pieces (three m1121_rock_slab, one m1121_rock_angular, five m1121_boulder). The code path keeps the model's own texture; that texture is low in contrast (standard deviation about 10 of 255), so the plain look seems to come from the model itself. The three pictures runs gave nothing. Next: one view of 113543 with a dump after the 13:00 bake, to name the blocks. Only if they are these models: replacing them is a look decision for the user (about 36,000 pieces of each on the map); candidates single_rock_formation and single_rock_stack_cracked, triangles and sizes not compared.
