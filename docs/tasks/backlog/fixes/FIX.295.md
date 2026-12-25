@@ -87,3 +87,7 @@ Capture lines: `tributary-900:900:orbit:0:0.9:24`, `iron-bridge-238:238:orbit:27
 ## Look 2026-12-25
 
 Still there on the bake of 10:15: flat straight-edged plates at the falls of 110836; at 900 the water is a T of rectangles with a square corner; at 238 straight channels meet in a cross. Pictures in storage/topics/bugfixing-1224b/look-findings.md.
+
+## Bugfixing 2026-12-25
+
+Cause: planes_faces.carve_and_fill measured each channel from the straight line between two room centres. The centre line bends now (bake/planes/channel_meander.py, fix/295-water-outline-1225 @ ef7b86aa1b); 19.3 per cent of the map's water outline runs straight for over a cell today. Bakes from step 5; on its own branch, in review. The falls' flat plates are not touched: a question of look (ragged edge and bent lip recommended).
