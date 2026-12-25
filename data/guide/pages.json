@@ -211,7 +211,7 @@
       "footer": "A right click on a slot chooses what it holds. From the command line: #slot 5 bash, or #slot 6 Heal=cast 'cure light' $target.",
       "body": [
         "A slot holds a skill, a spell, a command or one of your aliases",
-        "Slots come without keys. Bind any key you like: #bind 1=#slot 1, or Settings › Client Settings › Bindings",
+        "F1 to F12 press slots 1 to 12 out of the box; rebind any key with #bind 1=#slot 1 or Settings › Client Settings › Bindings",
         "The key belongs to the slot: change what it holds and the key stays"
       ],
       "picture": "res://assets/guide/skills_at_hand.webp"
