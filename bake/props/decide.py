@@ -465,6 +465,17 @@ RACK_WORDS = {'bow_rack': re.compile(r'\b(?:bows?|quivers?|arrows?)\b'),
               'weapon_rack': re.compile(r'\b(?:weapons?|arms|armou?r|spears?|swords?|axes?|polearms?|pikes?|halberds?|'
                                         r'maces?|blades?|shields?|backswords?|shortswords?|longspears?)\b'),
               'tool_rack': re.compile(r'\btools?\b|\b(?:shovels?|rakes?|saws?|hammers?|picks?)\b')}
+REFUSE_WORDS = re.compile(r'\b(?:garbage|refuse|rubbish|trash|offal|filth|junk|rags?|dung|guano)\b')
+STONE_WORDS = re.compile(r'\b(?:stones?|stonework|rocks?|rubble|boulders?|masonry|bricks?|gravel|pebbles?|slabs?|scree|marble|'
+                         r'obsidian)\b')
+BONE_WORDS = re.compile(r'\bbones?\b')
+
+
+def heap_matter(p):
+    said = norm('%s %s' % (p.get('what', ''), p.get('e', '')))
+    if STONE_WORDS.search(said) or not REFUSE_WORDS.search(said):
+        return ''
+    return 'bones' if BONE_WORDS.search(said) else 'refuse'
 
 
 def aliases_of(reg):
@@ -725,6 +736,9 @@ class Baker:
                 self.reread[REREAD_TALLIES[4]][rekind] += 1
                 r.record(category, regkey, 'decided:placement')
                 return
+        matter = heap_matter(p) if end is self.row_of('rubble') else ''
+        if matter:
+            end, pick = self.row_of(matter), matter
         d = end['decision']
         if d == 'undecided':
             raise BakeError('kind %r is undecided in data/props/registry.json' % regkey)

@@ -757,6 +757,14 @@ class Reread(unittest.TestCase):
         self.assertEqual(names(entry), ['statue'])
         self.assertTrue(entry['baked_props'][0]['evidence'].endswith('[rr-7]'))
 
+    def test_rubble_is_stone_and_a_mess_of_refuse_is_not(self):
+        for what, drawn in (('garbage and bones', ['bones']), ('piles of garbage', []),
+                            ('old rags and rubble', ['rubble'])):
+            quote = 'The floor is covered with ' + what
+            entry, _, _ = bake(props=[prop('rubble', quote, what=what)], desc=quote,
+                               rr7_items={'p0': self.said('rubble')})
+            self.assertEqual(names(entry), drawn, what)
+
     def test_mismap_is_not_drawn(self):
         entry, report, _ = bake(props=[prop('statue', self.STONE)], desc=self.STONE,
                                 rr7_items={'p0': self.said('statue', 'mismap')})
