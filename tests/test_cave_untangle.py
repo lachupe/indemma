@@ -2,6 +2,7 @@
 
     python3 -m unittest tests/test_cave_untangle.py
 """
+import itertools
 import os
 import sys
 import unittest
@@ -27,7 +28,7 @@ class Untangling(unittest.TestCase):
     def test_a_corridor_whose_walls_lean_in_keeps_every_cell_the_right_way_round(self):
         for name, spots in CORRIDORS.items():
             rooms = [room(i + 1, x, y, owner="rough", chamber=False) for i, (x, y) in enumerate(spots)]
-            ways = [(a.id, b.id) for a, b in zip(rooms, rooms[1:])]
+            ways = [(a.id, b.id) for a, b in itertools.pairwise(rooms)]
             parts = mesh.build(StoreyField(place(rooms, ways), 0))
             for part in ("floor", "ceiling"):
                 self.assertEqual(turned(parts[part]), 0, (name, part))

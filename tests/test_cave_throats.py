@@ -6,8 +6,8 @@ from unittest import mock
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from bake.cave_shell import mesh, outline, untangle  # noqa: E402
-from bake.cave_shell import rooms as R, ways  # noqa: E402
+from bake.cave_shell import mesh, outline, untangle, ways  # noqa: E402
+from bake.cave_shell import rooms as R  # noqa: E402
 from bake.cave_shell.field import RIB_HALF, SWELL, StoreyField, nearest, rect_rows  # noqa: E402
 from bake.tools import cave_shell_census as C  # noqa: E402
 from tests.test_cave_shell import place, room  # noqa: E402
@@ -72,8 +72,8 @@ class Throats(unittest.TestCase):
                 reach = np.arange(0.0, 2.0, 0.05)
                 heights = [overhead(parts, x + 0.1, line + hand * d) for d in reach]
                 self.assertLess(heights[0], crown + 0.3, said)
-                leaves = next(d for d, h in zip(reach, heights) if h > crown + 0.5)
-                over = next(d for d, h in zip(reach, heights) if h > crown + 2.0)
+                leaves = next(d for d, h in zip(reach, heights, strict=True) if h > crown + 0.5)
+                over = next(d for d, h in zip(reach, heights, strict=True) if h > crown + 2.0)
                 self.assertLessEqual(over - leaves, 0.5, "%s: a slanting edge beside the opening" % said)
                 self.assertLessEqual(over, RIB_HALF + 0.1, "%s: the roof rises past the wall's face" % said)
 
@@ -157,7 +157,7 @@ class Split(unittest.TestCase):
         loop = np.array([0, 1, 2, 3, 4, 9, 14, 19, 18, 17, 16, 15, 10, 5])
         cell = np.zeros((len(tri), 1), np.int64)
         for reach in (0.0, 1.0, 2.5, 9.0):
-            made, faces, _cell, loops, parents = outline.split(pts, tri, cell, [loop], lambda x, y, length: x + y < reach)
+            made, faces, _cell, loops, parents = outline.split(pts, tri, cell, [loop], lambda x, y, _length, reach=reach: x + y < reach)
             np.testing.assert_allclose(made[len(pts):], (made[parents[:, 0]] + made[parents[:, 1]]) / 2.0)
             x, y = made[faces, 0], made[faces, 1]
             twice = untangle.areas(x, y)
@@ -166,7 +166,7 @@ class Split(unittest.TestCase):
             sides = [(int(t[i]), int(t[(i + 1) % 3])) for t in faces for i in range(3)]
             edge = {(a, b) for a, b in sides if (b, a) not in sides}
             ring = loops[0].tolist()
-            self.assertEqual(edge, set(zip(ring, ring[1:] + ring[:1])), reach)
+            self.assertEqual(edge, set(zip(ring, ring[1:] + ring[:1], strict=True)), reach)
             self.assertEqual([k for k in ring if k < len(pts)], loop.tolist(), reach)
 
 

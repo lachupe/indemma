@@ -2,6 +2,7 @@ import os
 import sys
 import types
 import unittest
+from typing import ClassVar
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -441,7 +442,7 @@ class TheLeafFittedToTheOpening(MadeUpSides):
 
 
 class PlainArchedLeaves(MadeUpSides):
-    PLAIN_KITS = dict(KITS, plain_leaves=[
+    PLAIN_KITS: ClassVar[dict] = dict(KITS, plain_leaves=[
         {"cave": True, "people": ["orc"], "materials": ["timber", ""], "file": "orc/leaf-arch", "size": [1.5, 2.5, 0.25], "pair": False},
         {"cave": True, "people": ["orc"], "materials": ["timber", ""], "file": "orc/leaf-square", "size": [1.5, 2.5, 0.25], "pair": False},
         {"cave": True, "materials": ["rock", "stone"], "file": "rock/slab-arch", "size": [2.5, 2.5, 0.5], "pair": False},
@@ -450,7 +451,7 @@ class PlainArchedLeaves(MadeUpSides):
     ], kits=dict(KITS["kits"],
                  arched_wood={"base": "worked", "leaf": "base", "files": {"wall": "arched_wood/wall", "gate": "arched_wood/gate"},
                               "own_leaf": {"file": "arched_wood/leaf", "size": [2.5, 2.5, 0.25], "pair": False}}))
-    PLAIN_LEAVES = dict(LEAVES, **{
+    PLAIN_LEAVES: ClassVar[dict] = dict(LEAVES, **{
         "wallkits/orc/leaf-arch": {"width": 1.5, "height": 2.5, "shape": "arch", "depth": 0.25},
         "wallkits/orc/leaf-square": {"width": 1.5, "height": 2.5, "shape": "square", "depth": 0.25},
         "wallkits/rock/slab-arch": {"width": 2.5, "height": 2.5, "shape": "arch", "depth": 0.5},
@@ -458,13 +459,13 @@ class PlainArchedLeaves(MadeUpSides):
         "wallkits/plank/arch": {"width": 2.5, "height": 2.5, "shape": "arch", "depth": 0.25},
         "wallkits/arched_wood/leaf": {"width": 2.5, "height": 2.5, "shape": "arch", "depth": 0.25},
     })
-    NARROW_ARCH = {"width": 1.5, "height": 2.5, "shape": "arch", "depth": 0.5}
-    CAVE_WEAR = {"kit": "", "look": "", "family": "natural", "cause": "cave", "walls": ""}
+    NARROW_ARCH: ClassVar[dict] = {"width": 1.5, "height": 2.5, "shape": "arch", "depth": 0.5}
+    CAVE_WEAR: ClassVar[dict] = {"kit": "", "look": "", "family": "natural", "cause": "cave", "walls": ""}
 
     def setUp(self):
         super().setUp()
-        for held in (mock.patch.object(wall_kits, "table", lambda: self.PLAIN_KITS),
-                     mock.patch.object(doorway_openings, "document", lambda: {"openings": {}, "leaves": self.PLAIN_LEAVES})):
+        for held in (mock.patch.object(wall_kits, "table", return_value=self.PLAIN_KITS),
+                     mock.patch.object(doorway_openings, "document", return_value={"openings": {}, "leaves": self.PLAIN_LEAVES})):
             held.start()
             self.addCleanup(held.stop)
         self.step.people = types.SimpleNamespace(of=lambda rid: "")
@@ -479,7 +480,7 @@ class PlainArchedLeaves(MadeUpSides):
             self.assertEqual(leaf["per_face"][f]["model"]["file"], "res://assets/wallkits/orc/leaf-arch.glb")
             self.assertEqual(leaf["per_face"][f]["model"]["kit"], "")
         square_only = dict(self.PLAIN_KITS, plain_leaves=[self.PLAIN_KITS["plain_leaves"][1]])
-        with mock.patch.object(wall_kits, "table", lambda: square_only):
+        with mock.patch.object(wall_kits, "table", return_value=square_only):
             kept = self.row(way_kind="door", door=door(leaf="kit", material="timber"),
                             doorway={"piece": "gate", "file": "cavekit/gate", "opening": self.NARROW_ARCH},
                             kit_a=self.CAVE_WEAR, kit_b=self.CAVE_WEAR)["leaf"]
@@ -493,7 +494,7 @@ class PlainArchedLeaves(MadeUpSides):
             self.assertEqual((leaf["kind"], leaf.get("plain")), ("kit", None), material)
             self.assertEqual(leaf["per_face"]["a"]["model"]["file"], "res://assets/wallkits/rock/slab-arch.glb")
         wide_only = dict(self.PLAIN_KITS, plain_leaves=[self.PLAIN_KITS["plain_leaves"][3]])
-        with mock.patch.object(wall_kits, "table", lambda: wide_only):
+        with mock.patch.object(wall_kits, "table", return_value=wide_only):
             kept = self.row(way_kind="door", door=door(leaf="kit", material="rock"),
                             doorway={"piece": "gate", "file": "cavekit/gate", "opening": ARCH},
                             kit_a=self.CAVE_WEAR, kit_b=self.CAVE_WEAR)["leaf"]

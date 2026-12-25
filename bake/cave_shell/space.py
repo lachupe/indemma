@@ -64,8 +64,8 @@ def joined(held, links):
     """Whether every two of the rooms `held` that share a side have a way between them: a vaulted hall's floor is one open hollow."""
     ways = {frozenset(row[:2]) for row in links}
     pairs = [(a, b) for i, a in enumerate(held) for b in held[i + 1:]
-             if abs(abs(a.centre[0] - b.centre[0]) - a.half[0] - b.half[0]) < 0.1 and abs(a.centre[1] - b.centre[1]) < a.half[1] + b.half[1] - 0.1
-             or abs(abs(a.centre[1] - b.centre[1]) - a.half[1] - b.half[1]) < 0.1 and abs(a.centre[0] - b.centre[0]) < a.half[0] + b.half[0] - 0.1]
+             if (abs(abs(a.centre[0] - b.centre[0]) - a.half[0] - b.half[0]) < 0.1 and abs(a.centre[1] - b.centre[1]) < a.half[1] + b.half[1] - 0.1)
+             or (abs(abs(a.centre[1] - b.centre[1]) - a.half[1] - b.half[1]) < 0.1 and abs(a.centre[0] - b.centre[0]) < a.half[0] + b.half[0] - 0.1)]
     return all(frozenset((a.id, b.id)) in ways for a, b in pairs)
 
 
