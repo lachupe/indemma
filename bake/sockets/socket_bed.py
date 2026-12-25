@@ -315,6 +315,32 @@ def leaves_of(table, gem):
             for e in table if e["key"] in openings]
 
 
+def part_leaves(table, parts, pieces, turn):
+    """The cut leaves of the row's PARTS tied to its exits (a hut standing as one part of a composed row): an exit of the table whose side meets the
+    one door of a part's cut model (its bearing turned by the part's turn and the row's, within DOOR_SPREAD) gets that model's one cut leaf,
+    [{"room", "direction", "kind", "nodes", "piece"}] (`piece`: the part's, which GemLeaves.hang() stands at the part's spot, turn and scale).
+    A model with more than one door or one cut opening ties by none: only a leaf the model's own cut names for one door is hung."""
+    from bake.sockets import socket_fit
+    out = []
+    for entry in table:
+        if entry.get("side") not in SIDE_NAME:
+            continue
+        side = ditch_spec.BEARING[SIDE_NAME[entry["side"]]]
+        for part in parts or ():
+            gem = (pieces or {}).get(part.get("piece")) or {}
+            openings = (gem.get("leaves") or {}).get("openings") or {}
+            doors = gem.get("doors") or []
+            if len(openings) != 1 or len(doors) != 1:
+                continue
+            bearing = socket_fit.turned(door_bearing(doors[0]), float(part.get("turn", 0.0) or 0.0) + float(turn or 0.0))
+            if socket_fit.apart(bearing, side) <= socket_fit.DOOR_SPREAD:
+                opening = next(iter(openings.values()))
+                out.append({"room": entry["room"], "direction": entry["direction"], "kind": opening["kind"],
+                            "nodes": [dict(n) for n in opening["nodes"]], "piece": str(part["piece"])})
+                break
+    return out
+
+
 def plug_parts(plugs, size, pieces=None):
     """The plugs as parts the game stands (GemStand: the row's `plug`, drawn as its `parts`): each piece at [east, north] units of the gem's
     own frame (its front north at turn 0) on its side of the model's footprint (`size` [x, z]) PLUG_INSET in, `at` along it, turned along
@@ -442,7 +468,10 @@ def resolve(rows, id_of, pieces, works=None):
             out[-1]["size_auto"] = True
         if table:
             out[-1]["exits"] = table
-            out[-1]["leaves"] = leaves_of(table, gem)
+            own = leaves_of(table, gem)
+            held = {(leaf["room"], leaf["direction"]) for leaf in own}
+            out[-1]["leaves"] = own + [leaf for leaf in part_leaves(table, listed_parts, pieces, solve_turn(out[-1]) if turn_auto else row.get("turn", 0.0))
+                                       if (leaf["room"], leaf["direction"]) not in held]
     return out, refused
 
 

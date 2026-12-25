@@ -69,19 +69,30 @@ static func holds(row: Dictionary, id: String, direction: String) -> bool:
 ## the model's parts() where the caller has them). Returns the leaves hung. The model file is read only for a room that has a leaf.
 static func hang(view: MapRoomView, spot: Transform3D, row: Dictionary, given: Dictionary = {}) -> Array[MeshInstance3D]:
 	var hung: Array[MeshInstance3D] = []
-	var piece: String = str(row["piece"]) if row.get("piece") is String else ""
-	var found: Dictionary = given
+	var row_piece: String = str(row["piece"]) if row.get("piece") is String else ""
+	var cache: Dictionary = {}
+	if not row_piece.is_empty() and not given.is_empty():
+		cache[row_piece] = given
 	for way: Variant in row.get("leaves", []) as Array:
 		if str((way as Dictionary).get("room", "")) != view.id:
 			continue
-		if found.is_empty():
-			found = parts(piece)
+		var own: String = str((way as Dictionary).get("piece", ""))
+		var piece: String = own if not own.is_empty() else row_piece
+		var base: Transform3D = spot
+		if not own.is_empty():
+			var part: Dictionary = part_of(row, own)
+			if part.is_empty():
+				continue
+			base = spot * GemStand.part_spot(part, float(row.get("sink", 0.0)))
+		if not cache.has(piece):
+			cache[piece] = parts(piece)
+		var found: Dictionary = cache[piece]
 		var nodes: Array = ((way as Dictionary).get("nodes", []) as Array).filter(func(n: Variant) -> bool: return found.has(str((n as Dictionary)["node"])))
 		if nodes.is_empty():
 			continue
 		var holder := Node3D.new()
 		holder.name = Door.GEM_GATE + str((way as Dictionary)["direction"])
-		holder.transform = spot * Transform3D(Basis(), Vector3(0.0, -NatureKit.base_of(piece), 0.0))
+		holder.transform = base * Transform3D(Basis(), Vector3(0.0, -NatureKit.base_of(piece), 0.0))
 		view.add_child(holder)
 		# The door's frame stands at the opening's middle: where the walk goes through it (WayObject.middle_of()).
 		var middle := Vector3.ZERO
@@ -90,6 +101,13 @@ static func hang(view: MapRoomView, spot: Transform3D, row: Dictionary, given: D
 		for i: int in range(mini(nodes.size(), WayLid.LEAF_NAMES.size())):
 			hung.append(hang_one(view, holder, nodes[i], found[str((nodes[i] as Dictionary)["node"])], WayLid.LEAF_NAMES[i], middle))
 	return hung
+
+## The first part of `row` whose piece is `piece`: the one a leaf tied to a part (`piece` in the row's `leaves`) hangs on; {} for none.
+static func part_of(row: Dictionary, piece: String) -> Dictionary:
+	for part: Variant in row.get("parts", []) as Array:
+		if str((part as Dictionary).get("piece", "")) == piece:
+			return part as Dictionary
+	return {}
 
 ## One leaf, shut, on its hinge: its baked open pose (`turn` degrees about up, or `slide` in the model's frame) is the Door's.
 static func hang_one(view: MapRoomView, holder: Node3D, node: Dictionary, part: Dictionary, leaf_name: String, middle: Vector3) -> MeshInstance3D:
