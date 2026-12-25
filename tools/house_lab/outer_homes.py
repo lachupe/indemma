@@ -26,7 +26,7 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:abandoned-farmhouse", "farmhouse", {}),
     ("space:house-18769", "farmhouse", {}),
     ("space:house-113072", "cabin", {}),
-    ("space:house-5497", "hut", {}),
+    ("space:house-5497", "hut", {"sag": True}),
     ("space:house-5514", "hut", {}),
     ("space:house-113080", "cottage", {}),
     ("space:house-119768", "cottage", {}),
@@ -124,6 +124,8 @@ def build_outer_homes(world_root: Path | None = None) -> dict:
                     look = replace(look, wall="log", paint="")
                 if "open_sides" in overrides:
                     look = replace(look, open_sides=overrides["open_sides"])
+                if overrides.get("sag"):
+                    look = replace(look, wear=look.wear + ("sag",))
             if operable:
                 spaces[space] = operable_home_plan(look, space, state != "kept", members, key, face, row)
             else:
