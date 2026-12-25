@@ -75,3 +75,7 @@ The user, 2026-12-24: all Moria tickets belong to the House kit session.
 ## Parked 2026-12-24
 
 Parked (status unchanged, in verification). On main; m37879-side-north.png shows the stair jamb to jamb, no black beside it. Missing: a flight going down, an independent review. Stage 1a. Related fault with no ticket: every hall-to-hall stair is 6 units wide whatever the words say (37597), part of stage 3a. Head ticket: FEAT.451 (hand-over for a fresh agent; plan and readings in the knowledge repo, readings/moria-hall-or-cavern-2026-12-24/plan/).
+
+## Closing review 2026-12-25
+
+Held. The rising flight at 37879 north is shown, jamb to jamb in kit stone with rails. Missing: the down flight in a built room. 119969 south is a natural-rock room; its flight is the old plank passage (far_ways.gd build_passage), so it does not prove the built flight. Cheapest proof: eyes and side view at the lower end of the 37597 west stair (partner 37598, east side), if that room is built, or a recorded far_ways_smoke run on main.
