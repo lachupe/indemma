@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import os
 import sys
 
@@ -11,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import land_tiles as lt  # noqa: E402
 import land_tiles_rows as tr  # noqa: E402
 
+from bake.far import land_drawn  # noqa: E402
 from bake.shared import cover_codecs as cc  # noqa: E402
 
 REMOVED = ("granite", "layered_rock", "dark_rock", "flagstones", "cobbles", "tiles", "marble", "planks", "elven_paving", "cave_rock", "snow")
@@ -38,6 +40,7 @@ STONE_LIFT = 2.0
 STONE_HEIGHT_MEAN = 0.5
 GROUND_ROWS = 28
 CROP_ROW_FIRST = GROUND_ROWS
+TURN_SAMPLES = 4
 
 
 def area_matrix(n, size):
@@ -133,6 +136,33 @@ class Stones:
                 self.period.append(period)
 
 
+def ridge_mask(way, share, count, size):
+    step_u, step_v = ((0, 1), (-1, 1), (1, 0), (1, 1))[way]
+    wide = count / size
+    offsets = (np.arange(TURN_SAMPLES) + 0.5) / TURN_SAMPLES if step_u and step_v else np.array([0.5])
+    narrow = wide / len(offsets)
+    pulse = lambda x: np.floor(x) * share + np.minimum(x - np.floor(x), share)
+    at = np.arange(size)
+    out = np.zeros((size, size))
+    for a in offsets:
+        for b in offsets:
+            x = (step_u * (at[None, :] + a) + step_v * (at[:, None] + b)) * wide
+            out += np.clip((pulse(x + narrow / 2) - pulse(x - narrow / 2)) / narrow, 0, 1)
+    return (out / len(offsets) ** 2)[..., None]
+
+
+def crop_row_picture(look, crop, way, size, period):
+    across = math.sqrt(2) if way % 2 else 1.0
+    count = int(round(period / (crop["spacing"] * across)))
+    ridge = ridge_mask(way, crop["share"], count, size)
+    bed, row = crop["bed_colour"], crop["row_colour"]
+    whole = bed * (1 - ridge) + row * ridge
+    middle = whole.mean((0, 1))
+    height = look[crop["bed"]][..., 3:] * (1 - ridge) + look[crop["layer"]][..., 3:] * ridge
+    return {"count": count, "repeat": count * crop["spacing"] * across, "middle": middle, "height": height, "ridge": ridge,
+            "look": np.dstack([np.clip(whole / middle * lt.LOOK_SPAN, 0, 255), height]).round().astype(np.uint8)}
+
+
 def crop_pictures(look, colours, flat, size, period):
     table, bases = lt.table_of(flat, "CROP_ROW"), lt.table_of(flat, "BASE")
     out = []
@@ -142,18 +172,9 @@ def crop_pictures(look, colours, flat, size, period):
         if share <= 0:
             out.append(None)
             continue
-        count = int(round(period / spacing))
-        v = (np.arange(size) + 0.5) / size * count
-        wide = count / size
-        pulse = lambda x, share=share: np.floor(x) * share + np.minimum(x - np.floor(x), share)
-        ridge = np.clip((pulse(v + wide / 2) - pulse(v - wide / 2)) / wide, 0, 1)[:, None, None]
         bed = colours.cover_colour(bed_at) * bases[cc.B[name]][2:5] * look[bed_at][..., :3] / lt.LOOK_SPAN
         row = colours.cover_colour(layer) * table[k][3:6] * look[layer][..., :3] / lt.LOOK_SPAN
-        whole = bed * (1 - ridge) + row * ridge
-        middle = whole.mean((0, 1))
-        height = look[bed_at][..., 3:] * (1 - ridge) + look[layer][..., 3:] * ridge
-        out.append({"count": count, "spacing": spacing, "middle": middle, "height": height, "bed": bed_at, "layer": layer,
-                    "look": np.dstack([np.clip(whole / middle * lt.LOOK_SPAN, 0, 255), height]).round().astype(np.uint8), "ridge": ridge})
+        out.append({"spacing": spacing, "share": share, "bed": bed_at, "layer": layer, "bed_colour": bed, "row_colour": row})
     return out
 
 
@@ -184,6 +205,16 @@ class LandSet:
                 self.rows.append((0, 0.0, 0.0, 0.0))
             self.means.append((*colours.cover_colour(k), 0.0))
         crops = crop_pictures(look, colours, flat, size, period)
+
+        def crop_row(k, way):
+            crop = crops[k]
+            made = crop_row_picture(look, crop, way, size, period)
+            lean = slope[crop["bed"]].astype(np.float64) * (1 - made["ridge"]) + slope[crop["layer"]].astype(np.float64) * made["ridge"]
+            self.rows.append((len(self.layers), 1 / made["repeat"], lt.LIFT, float(made["height"].mean() / 255)))
+            self.means.append((*made["middle"], 1.0))
+            self.layers.append((lt.box_mips(made["look"]), lt.box_mips(lean.round().astype(np.uint8))))
+            say("crop", cc.CROP_KINDS[k], way, made["count"], round(made["repeat"], 3))
+
         for k, name in enumerate(cc.CROP_KINDS):
             c = crops[k]
             if c is None:
@@ -191,11 +222,7 @@ class LandSet:
                 self.rows.append((at[bed], 1 / period, lt.LIFT, height_mean(look[bed])))
                 self.means.append((*colours.cover_colour(bed), 0.0))
                 continue
-            lean = slope[c["bed"]].astype(np.float64) * (1 - c["ridge"]) + slope[c["layer"]].astype(np.float64) * c["ridge"]
-            self.rows.append((len(self.layers), 1 / (c["count"] * c["spacing"]), lt.LIFT, float(c["height"].mean() / 255)))
-            self.means.append((*c["middle"], 1.0))
-            self.layers.append((lt.box_mips(c["look"]), lt.box_mips(lean.round().astype(np.uint8))))
-            say("crop", name, c["count"], round(c["count"] * c["spacing"], 3))
+            crop_row(k, 0)
         self.rock = len(self.rows)
         cut = draw.rock(ROCK_SOURCE)
         ratio, height = rock_face(cut, size)
@@ -223,6 +250,13 @@ class LandSet:
             self.rows.append((len(self.layers), 1 / stones.period[n], STONE_LIFT, STONE_HEIGHT_MEAN))
             self.layers.append((stones.chain[n], stones.lean[n]))
             say("stone", key)
+        self.means += [(0.0, 0.0, 0.0, 0.0)] * (len(self.rows) - len(self.means))
+        for way in range(1, land_drawn.ROW_WAYS):
+            for name in land_drawn.STRIPED:
+                crop = cc.CROP_KINDS.index(name)
+                if crops[crop] is None or len(self.rows) != land_drawn.CROP_IDS[crop][way]:
+                    raise ValueError("land tiles: the turned row of %s, way %d, is not material %d" % (name, way, land_drawn.CROP_IDS[crop][way]))
+                crop_row(crop, way)
 
     def rows_of_ground(self, ground):
         wanted = list(tr.WAY_PERIODS).index(ground)
