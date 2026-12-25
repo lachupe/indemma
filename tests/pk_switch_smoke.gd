@@ -18,6 +18,8 @@ var feed: CombatFeed
 var director: CombatDirector
 var occupants: RoomOccupants
 var pk: PkSwitch
+var intel: SkillIntelState
+var dialogs: TextDialogs
 var bar: TargetBar
 var calls: GroupCalls
 var quick: QuickButtons
@@ -98,6 +100,16 @@ func build() -> void:
 	calls.bind(hud.bindings, group, record, SessionGate.playing_when(in_game))
 	calls.clock = func() -> float: return clock_now
 	hud.bind_pk(pk)
+	intel = SkillIntelState.new()
+	var readers := SessionReaders.new()
+	readers.pk_switch = pk
+	readers.skill_intel = intel
+	var contexts := Contexts.new()
+	contexts.ui.hud = hud
+	contexts.session.readers = readers
+	dialogs = TextDialogs.new()
+	dialogs.bind_contexts(contexts)
+	hud.add_child(dialogs)
 	quick = hud.quick
 	quick.set_process(false)
 	quick.run = func(command: String, _values: Dictionary) -> void: Keys.dispatch(hud, command)
@@ -123,8 +135,8 @@ func build() -> void:
 func run() -> void:
 	root.size = Vector2i(1366, 768)
 	await build()
-	manual_toggle_and_helpers()
-	player_fight_auto_switch()
+	await manual_toggle_and_helpers()
+	await player_fight_auto_switch()
 	hud.queue_free()
 	await settle(2)
 	print("pk switch smoke " + ("FAILED" if failed else "OK"))
@@ -132,16 +144,25 @@ func run() -> void:
 
 func manual_toggle_and_helpers() -> void:
 	var registered: Array[StringName] = pk.registered_features()
-	check(&"save_pick" in registered and &"heard_rescue" in registered, "client-computed helpers register with PkSwitch: %s" % [registered])
+	check(&"save_pick" in registered and &"heard_rescue" in registered and &"pursue_helper" in registered,
+		"client-computed helpers register with PkSwitch: %s" % [registered])
 	check(not pk.active() and hud.pk_pill != null and not hud.pk_pill.visible, "PK switch starts off and HUD indicator is hidden")
 	check(bar.save.visible and hurt() == ["Rescue Sam · hurt"], "PK off: Save pick and hurt quick button show: %s" % [quick.labels()])
 	check(run_rescue("worst") == ["rescue sam"], "PK off: #rescue worst picks Sam: %s" % [sent])
 	heard("Gandalf says 'resc Tipp'")
 	check(asked() == ["Rescue Tipp · asked"], "PK off: heard rescue call raises asked button: %s" % [quick.labels()])
+	intel.hunting_changed.emit(true, {"target": "an orc", "direction": "north"})
+	check(dialogs.track_pill.visible, "PK off: TrackPill pursue helper shows while hunting")
 
 	var reply_on: PkSwitch.Reply = pk.run_command("on")
+	hud.layout()
+	await settle(2)
 	check(not reply_on.bad and pk.active() and pk.manual and hud.pk_pill.visible and hud.pk_pill.text == PkPill.LABEL,
 		"#pk on turns PK active and shows PK pill")
+	check(hud.pk_pill.size.x >= HudStyle.HIT - 0.5 and hud.pk_pill.size.y >= HudStyle.HIT - 0.5,
+		"PK pill meets 24x24 hit target floor: %s" % [hud.pk_pill.size])
+	check(hud.pk_pill.tooltip_text == PkPill.TOOLTIP_MANUAL, "manual PK pill shows manual tooltip: %s" % hud.pk_pill.tooltip_text)
+	check(not dialogs.track_pill.visible, "PK on: TrackPill pursue helper is suppressed")
 	check(not bar.save.visible and bar.saving.is_empty(), "PK on: Save button hidden and candidate cleared")
 	check(hurt().is_empty() and asked().is_empty(), "PK on: hurt and asked quick buttons cleared: %s" % [quick.labels()])
 	check(run_rescue("worst") == ["rescue"], "PK on: #rescue worst falls back to bare rescue: %s" % [sent])
@@ -150,6 +171,7 @@ func manual_toggle_and_helpers() -> void:
 
 	hud.pk_pill.pressed.emit()
 	check(not pk.active() and not hud.pk_pill.visible, "clicking PK pill toggles manual PK off and hides pill")
+	check(dialogs.track_pill.visible, "PK off again: TrackPill pursue helper restores")
 	check(bar.save.visible and hurt() == ["Rescue Sam · hurt"], "PK off again: Save pick returns: %s" % [quick.labels()])
 	check(run_rescue("worst") == ["rescue sam"], "PK off again: #rescue worst picks Sam again: %s" % [sent])
 
@@ -160,7 +182,11 @@ func player_fight_auto_switch() -> void:
 	check(not pk.auto and not pk.active(), "NPC fight does not trigger PK auto switch")
 	say("Room.Chars.Update", {"id": GRISH, "fighting": "you"})
 	say("Char.Vitals", {"opponent": "*Grishnakh*", "opponent-hits": "fine", "buffer": "you"})
+	hud.layout()
+	await settle(2)
 	check(pk.auto and pk.active() and hud.pk_pill.visible, "player fight turns PK auto on and shows HUD pill")
+	check(hud.pk_pill.tooltip_text == PkPill.TOOLTIP_AUTO, "auto PK pill shows auto tooltip: %s" % hud.pk_pill.tooltip_text)
+	check(not dialogs.track_pill.visible, "player fight suppresses TrackPill pursue helper")
 	check(not bar.save.visible and hurt().is_empty(), "player fight hides Save pick and hurt button")
 	check(run_rescue("worst") == ["rescue"], "player fight: #rescue worst falls back to bare rescue: %s" % [sent])
 	clock_now += 10.0
@@ -172,7 +198,18 @@ func player_fight_auto_switch() -> void:
 	say("Room.Chars.Update", {"id": GRISH, "fighting": null})
 	say("Char.Vitals", {"opponent": "", "opponent-hits": "", "buffer": ""})
 	check(not pk.auto and not pk.active() and not hud.pk_pill.visible, "ending player fight turns PK auto off and hides HUD pill")
+	check(dialogs.track_pill.visible, "after player fight ends, TrackPill pursue helper restores")
 	check(bar.save.visible and hurt() == ["Rescue Sam · hurt"], "after player fight ends, Save pick returns: %s" % [quick.labels()])
+
+	say("Room.Chars.Update", {"id": GRISH, "fighting": "you"})
+	check(pk.auto and pk.active(), "Room.Chars-only fights_you triggers PK auto without Char.Vitals opponent")
+	say("Room.Chars.Update", {"id": GRISH, "fighting": null})
+	check(not pk.auto and not pk.active(), "clearing Room.Chars fights_you turns PK auto off")
+
+	say("Char.Vitals", {"opponent": "Grishnakh", "opponent-hits": "fine", "buffer": "you"})
+	check(pk.auto and pk.active(), "non-starred Char.Vitals opponent matching a Room.Chars player triggers PK auto")
+	say("Char.Vitals", {"opponent": "", "opponent-hits": "", "buffer": ""})
+	check(not pk.auto and not pk.active(), "clearing non-starred player opponent turns PK auto off")
 
 	say("Char.Vitals", {"opponent": "*an Elf*", "opponent-hits": "fine", "buffer": "you"})
 	check(pk.auto and pk.active(), "asterisk player opponent in Char.Vitals triggers PK auto")

@@ -4,7 +4,7 @@ extends Button
 const NAME: String = "PkPill"
 const LABEL: String = "PK"
 const TOOLTIP_MANUAL: String = "PK mode on · click to turn off"
-const TOOLTIP_AUTO: String = "PK mode on (player fight) · client helpers off"
+const TOOLTIP_AUTO: String = "PK mode on (player fight) · click to keep on"
 
 var pk_switch: PkSwitch = null
 
@@ -18,9 +18,9 @@ static func attach(hud: Hud, bound: PkSwitch) -> PkPill:
 func _init() -> void:
 	name = NAME
 	HudStyle.bare_button(self, LABEL, HudStyle.SMALL_SIZE)
+	HudStyle.hit_floor(self)
+	HudStyle.tint(self, &"danger")
 	focus_mode = Control.FOCUS_NONE
-	HudStyle.on_theme(self, repaint)
-	repaint()
 	visible = false
 	pressed.connect(_on_pressed)
 
@@ -39,9 +39,6 @@ func _on_pressed() -> void:
 	if pk_switch != null:
 		pk_switch.toggle()
 
-func repaint() -> void:
-	HudStyle.tint(self, &"danger")
-
 func refresh() -> void:
 	var on: bool = pk_switch != null and pk_switch.active()
 	visible = on
@@ -49,4 +46,3 @@ func refresh() -> void:
 		return
 	text = LABEL
 	tooltip_text = TOOLTIP_AUTO if pk_switch.auto and not pk_switch.manual else TOOLTIP_MANUAL
-	repaint()
