@@ -11,6 +11,7 @@ topic_plan: "self"
 fast_check: "test_room_floors"
 deep_check: "landing gate"
 implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+track: "Shaders track"
 ---
 
 # FIX.747 — The cave shell lays no floor its words state: 123 shell rooms draw raw rock under stated flagstones, planks or tiles (119135, 119136, 2454)
