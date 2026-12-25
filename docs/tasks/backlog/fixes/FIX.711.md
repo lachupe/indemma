@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "b3f815140a2f", "verdict": "land", "check": ["frame_land_made_up_smoke"], "remaining": "Judge pictures after the bake (13304 looking west to 13326; hidden rooms; dry beds of higher water). Merge main first: docstring conflict in bake/side_pieces/frame_land.py. Smoke not run by the reviewer; the gather_state beneath wiring has no test.", "source": "message: verify-reviewer-1225 review of fix/711-1225, 2026-12-25", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+track: "Bugfixing"
 ---
 
 # FIX.711 — Ost-in-Edhil, a few rooms south of the bridge: closed west side to rooms on higher land, nothing drawn in the west rooms seen from the lower level
