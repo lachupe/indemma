@@ -10,12 +10,13 @@ verification: {"scenario": "No sun-lit strip on the floor of a roofed room; room
 topic_plan: "self"
 fast_check: "a ceiling smoke that is red without the fix"
 deep_check: "pictures of the elven hall of FEAT.748 before and after"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1667-roofed-floor-sun-1224"
 worktree: "mume3d-bf-1667"
 stage_note: "Sonnet worker solves; the Bugfixing session reviews"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1667", "branch": "fix/1667-roofed-floor-sun-1224", "started": "2026-12-24T19:30:04Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "d2efcd3de7", "verdict": "land", "check": ["room_shade_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1667.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1667 — Dark strip on the floor along a wall in roofed rooms: the sun seems to shine through the ceiling
@@ -61,3 +62,14 @@ House kit saw it in the pictures of FEAT.748 (elven hall, views e1n, e1s, e1top,
 ## Judged 2026-12-25 by the session that ran the worker
 
 Bugfixing read the whole diff of 8741807a34 and would land it once tests/room_shade_smoke.gd.uid (written by Godot, being fetched) is committed and the landing gate passes. A roofed room flagged NO_SUNDEATH gets one shadow-only sheet over its footprint (1,103 rooms; the user: 1496 is covered enough that trolls do not sun-die, roofed rooms differ). 720 roofed rooms without the flag stay as they are. New smoke red without the rule; buildings_smoke and upper_storey_town_smoke fail with the same 30 and 2 lines as main 220527f020. Pictures of 1496 before and after: storage/topics/bugfixing-1224b/1667-before-after.png. At landing use one changelog line: 'Rooms with a whole roof no longer show a dark strip of shadow on the floor.' An independent review is still missing. No bake.
+
+## Independent review 2026-12-25 · d2efcd3de7 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: d2efcd3de7
+- verdict: land
+- check: room_shade_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-1667.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
