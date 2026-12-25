@@ -11,6 +11,7 @@ worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/account_pager_smoke.gd"
 deep_check: "No extra deep check beyond account_pager_smoke and account_screen_smoke"
+track: "Testing track"
 ---
 
 # FIX.1733 — Play queued behind a paging character list is dropped silently when sending fails
