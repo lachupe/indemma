@@ -6,6 +6,10 @@ const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const CAVE_IDS: Array[String] = ["5", "6", "7", "8"]
 const RIM: float = 4.0
 const RIM_OUT: float = 3.0
+const CLIMB: float = 0.5
+const RECESS: float = 0.8
+const SLOT_FROM: float = 1.7
+const SLOT_TO: float = 2.3
 
 var failed: bool = false
 
@@ -91,7 +95,16 @@ func word(value: int) -> PackedByteArray:
 	bytes.encode_u32(0, value & 0xFFFFFFFF)
 	return bytes
 
-func field_block(id: String, open_to: float) -> PackedByteArray:
+func climbing_floor() -> PackedByteArray:
+	var floors := PackedByteArray()
+	floors.resize(21 * 21 * 2)
+	for row: int in range(21):
+		for column: int in range(21):
+			if maxi(absi(column - 10), absi(row - 10)) >= 6:
+				floors.encode_s16((row * 21 + column) * 2, roundi(CLIMB * CaveRoomField.FLOOR_STEPS))
+	return floors
+
+func field_block(id: String, open_to: float, climbing: bool) -> PackedByteArray:
 	var head := PackedByteArray()
 	head.resize(16)
 	head.encode_u32(0, id.to_int())
@@ -101,6 +114,8 @@ func field_block(id: String, open_to: float) -> PackedByteArray:
 	head.encode_float(12, -10.0)
 	var floors := PackedByteArray()
 	floors.resize(21 * 21 * 2)
+	if climbing:
+		floors = climbing_floor()
 	var none := PackedByteArray()
 	none.resize(2)
 	return word(1) + head + open_depths(open_to) + floors + none
@@ -115,17 +130,23 @@ func face_to(into: Array[Vector3], quad: Array[Vector3], front: Vector3) -> void
 		into.append(c if turned else b)
 		into.append(b if turned else c)
 
-func shell_sides(face: float, high: float, rim_from: float) -> Array:
+func shell_sides(face: float, high: float, rim_from: float, climbing: bool) -> Array:
 	var walls: Array[Vector3] = []
 	var tops: Array[Vector3] = []
 	var up := Vector3(0.0, high, 0.0)
-	var length: float = 2.0 * face / ceili(2.0 * face)
+	var bands: Array = [[face, 0.0, high]]
+	if climbing:
+		bands = [[face + RECESS, 0.0, SLOT_FROM], [face, SLOT_TO, high]]
 	for out: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
 		var along := Vector3(out.z, 0.0, out.x).abs()
-		for step: int in range(ceili(2.0 * face)):
-			var from: Vector3 = out * face + along * (-face + step * length)
-			var to: Vector3 = from + along * length
-			face_to(walls, [from, to, to + up, from + up] as Array[Vector3], -out)
+		for band: Array in bands:
+			var out_to: float = band[0]
+			var length: float = 2.0 * out_to / ceili(2.0 * out_to)
+			for step: int in range(ceili(2.0 * out_to)):
+				var from: Vector3 = out * out_to + along * (-out_to + step * length) + Vector3(0.0, band[1], 0.0)
+				var to: Vector3 = from + along * length
+				var rise := Vector3(0.0, float(band[2]) - float(band[1]), 0.0)
+				face_to(walls, [from, to, to + rise, from + rise] as Array[Vector3], -out)
 		for ring: int in range(int(RIM_OUT)):
 			var near: Vector3 = out * (rim_from + ring) + up
 			for step: int in range(int(2.0 * (rim_from + RIM_OUT))):
@@ -164,18 +185,18 @@ func batch_block(material: int, seat: Transform3D, triangles: Array[Vector3]) ->
 		order[index] = 1
 	return head + points + order
 
-func shell_map(map: MapCatalogue, open_to: float, face: float, high: float, rim_from: float) -> void:
+func shell_map(map: MapCatalogue, open_to: float, face: float, high: float, rim_from: float, climbing: bool = false) -> void:
 	var store := TileStore.new()
 	store.materials = ["cave|walls", "cave|top"]
 	store.tile = 4096.0
 	var file := PackedByteArray()
-	var sides: Array = shell_sides(face, high, rim_from)
+	var sides: Array = shell_sides(face, high, rim_from, climbing)
 	for id: String in CAVE_IDS:
 		var seat: Transform3D = RectIndex.room_transform(map.layout, id, map.layout.frame_of(id))
 		var batches: PackedByteArray = word(0) + batch_block(0, seat, sides[0]) + batch_block(1, seat, sides[1])
 		var geometry := PackedByteArray([TileStore.GEOMETRY]) + word(batches.size()) + batches
 		var rows: Array = []
-		for block: PackedByteArray in [field_block(id, open_to), geometry]:
+		for block: PackedByteArray in [field_block(id, open_to, climbing), geometry]:
 			var packed: PackedByteArray = block.compress(FileAccess.COMPRESSION_ZSTD)
 			rows.append([file.size(), packed.size(), block.size()])
 			file.append_array(packed)
@@ -199,8 +220,9 @@ func check_cave_shell(map: MapCatalogue, overlay: MapOverlay) -> void:
 	for shell: Array in [["a wall standing inside the walked floor's edge", 8.0, 6.5, RIM, 6.5, 6.5],
 			["a wall standing beyond the walked floor's edge", 7.0, 7.6, RIM, 7.6, 7.6],
 			["no wall in reach under a high top", 8.0, 14.0, RIM, 6.5, 0.0],
-			["a rock lower than a web", 8.0, 6.5, 0.5, 6.5, 0.0]]:
-		shell_map(map, shell[1], shell[2], shell[3], shell[4])
+			["a rock lower than a web", 8.0, 6.5, 0.5, 6.5, 0.0],
+			["a floor climbing to a wall that opens only at the climbed height", 8.0, 6.5, RIM, 6.5, 6.5, true]]:
+		shell_map(map, shell[1], shell[2], shell[3], shell[4], shell.size() > 6)
 		var face: float = shell[5]
 		var webs: int = 0
 		var loose: int = 0
