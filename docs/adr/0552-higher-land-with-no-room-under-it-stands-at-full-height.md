@@ -16,9 +16,14 @@ level shown, beside a lower room, was lowered too: flat ground, no face, nothing
 
 ## Decision
 
-Land that takes its height from a storey above the one shown is cut to that floor only where a room of the frame at or below the
-level shown lies under it. Elsewhere it stands at full height, its side a face. One rule for every frame, in
-`FrameLand.drawn_heights`.
+Under the open sky, land that takes its height from a storey above the one shown is cut to that floor only where a room of the
+frame at or below the level shown lies under it. Elsewhere it stands at full height, its side a face. One rule for every frame,
+in `FrameLand.drawn_heights`. With the figure in a room that is not under the open sky the land is cut to that floor everywhere,
+as before.
+
+The raised land never hides the figure's own room: the camera takes it as land in its way (`SightLand`) and lifts or moves in.
+
+The limit to the open sky was set by the coordinator, not asked of the user (2026-12-25).
 
 ## Why
 
@@ -26,7 +31,8 @@ Not recorded.
 
 ## Consequences
 
-- Higher land may hide rooms behind it from some views; the pictures after the bake are where this is judged.
+- Higher land may hide other rooms behind it from some views; the pictures after the bake are where this is judged.
+- Stepping from an open room into a roofed one of the same space lowers the raised land.
 - No baked data changes. Water of a higher storey is still not drawn at a lower one.
 
 ## Sources
