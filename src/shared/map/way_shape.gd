@@ -276,7 +276,7 @@ static func route(anchor: Dictionary, direction: String) -> PackedVector3Array:
 	var sign_y: float = 1.0 if up else -1.0
 	var points := PackedVector3Array()
 	if anchor.has("ground_route"):
-		var into := Basis(Vector3.UP, exit_turn(direction, anchor)).inverse()
+		var into: Basis = turned(direction, anchor).inverse()
 		for p: Vector3 in anchor["ground_route"] as PackedVector3Array:
 			points.append(into * (p - point(anchor)))
 		return points

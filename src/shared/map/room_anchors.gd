@@ -3,10 +3,12 @@ extends RefCounted
 
 
 static func placed_ways(catalogue: MapCatalogue, id: String, asked: Array[String] = []) -> Dictionary:
-	var ends: Dictionary = read_ways(catalogue, id, asked)
-	if ends.is_empty() or not catalogue.room_table.has(id):
+	return sized(catalogue.layout, catalogue, id, read_ways(catalogue, id, asked))
+
+static func sized(layout: MapLayout, catalogue: MapCatalogue, id: String, ends: Dictionary) -> Dictionary:
+	if ends.is_empty() or layout == null or not catalogue.room_table.has(id):
 		return ends
-	var back: Vector3 = RectIndex.shape_back_of(catalogue.layout, id).get_scale()
+	var back: Vector3 = RectIndex.shape_back_of(layout, id).get_scale()
 	if Vector2(back.x, back.z).is_equal_approx(Vector2.ONE):
 		return ends
 	var turned: Dictionary = {}
