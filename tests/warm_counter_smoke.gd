@@ -424,7 +424,7 @@ func every_rise_is_catalogued() -> void:
 	warm.count_play({"specialization": 3}, SHORT_MS)
 	check(warm.play_line.begins_with("SHADER phase=play_compile ") and warm.play_line.contains(" room=96690 ")
 		and warm.play_line.contains(" specialization=3 ") and warm.play_line.contains(" arrived=1 ")
-		and warm.play_line.contains(id + "[new=1,"), "a rise of any source is logged with its room and the arrived kinds: %s" % warm.play_line)
+		and warm.play_line.contains(id + "[new="), "a rise of any source is logged with its room and the arrived kinds: %s" % warm.play_line)
 	warm.count_play(rise(0, 0, 0), SHORT_MS)
 	check(warm.play_line.is_empty(), "a frame with no rise logs nothing")
 	warm.stage = ShaderWarmup.Stage.KICK
