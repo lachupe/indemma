@@ -157,9 +157,6 @@ static func keep_opening(root: LocalSpaceRoot, room: String, direction: String, 
 	var face: float = door.dot(normal)
 	var along: Vector3 = door - normal * face
 	along.y = 0.0
-	var reach: float = Grid.SIZE * 0.5
-	if along.length() > reach:
-		along = along.normalized() * reach
 	if along.length() <= OPENING_IN_PLACE and face >= RoomOccupants.ENTRY_RADIUS:
 		return
 	root.set_meta(ModelFooting.DRAWN_OPENING, {"room": room, "side": side, "at": along + normal * minf(face, RoomOccupants.ENTRY_RADIUS)})
