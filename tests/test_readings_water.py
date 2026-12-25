@@ -136,6 +136,16 @@ class Falls(unittest.TestCase):
         self.assertEqual(falls, {})
         self.assertEqual(report['waterfalls (Y.15)']['rows']['a hand layer sets the waterfall: the hand wins'], 1)
 
+    def test_a_dry_riverbed_has_no_falling_water(self):
+        mm = {0: room('Frozen Waterfall', 'CAVERN')}
+        dry = {'features': [['water', 'kind', 'dry riverbed', 'stated', 'follows an old riverbed'], ['water', 'feature', 'waterfall', 'stated', 'a waterfall']]}
+        falls, report = self.plan(mm, {'k0': dry})
+        self.assertEqual(falls, {})
+        self.assertEqual(report['waterfalls (Y.15)']['rows']['its water is dry or frozen by the reading: no falling water'], 1)
+        wet = {'features': [['water', 'kind', 'river', 'stated', 'a river'], ['water', 'feature', 'waterfall', 'stated', 'a waterfall']]}
+        falls, _ = self.plan(mm, {'k0': wet})
+        self.assertIn('k0', falls)
+
 
 DRY_ROOMS = {1: dict(room('A Peninsula', 'SHALLOW'), desc='You see a grassy\npeninsula, in the river.'), 2: dict(room('A Field', 'FIELD'), desc='Grass.')}
 DRY_KEYS = {1: 'k1', 2: 'k2'}

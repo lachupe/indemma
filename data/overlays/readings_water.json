@@ -4,7 +4,7 @@
   "Quoted rows only (still 0.15, slow 0.6, fast 1.4, torrent 2.0, never against the terrain's way), smoothed along the water. The direction is never the reading's: FLOW exits and solve() decide it.",
   "Waterfalls (TODO Y.15): per room whose quoted `water.feature` says waterfall a `waterfall` {side, partner, role, basis}: where its sheet and spray stand; src/runtime/world/waterfalls.gd draws them only over a drawn drop.",
   "Dry rooms (FIX.1347): `water_dry` {ground land or bed} of data/world/readings/water_dry.json; the room is laid as land, never water.",
-  "Rooms: 1888."
+  "Rooms: 1890."
  ],
  "areas": {},
  "regions": {},
@@ -251,6 +251,14 @@
     "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:14544031",
     "origin": "reading",
     "pace": 0.93
+   },
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"flows over a short fall\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "",
+    "side": ""
    }
   },
   "mm:3279": {
@@ -760,9 +768,9 @@
   },
   "mume:10562996": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:12318683, mume:3506936",
+    "evidence": "reading (tools/readings_water.py, Y.9): torrent (stated) \"the current is very strong in this place\"",
     "origin": "reading",
-    "pace": 0.61
+    "pace": 2.0
    }
   },
   "mume:1056770": {
@@ -2514,9 +2522,9 @@
   },
   "mume:12467357": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:12318683, mume:3506936, mume:8033906",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:10562996, mume:12318683, mume:3506936, mume:8033906",
     "origin": "reading",
-    "pace": 1.09
+    "pace": 1.26
    }
   },
   "mume:12470154": {
@@ -5793,6 +5801,13 @@
     "pace": 0.6
    }
   },
+  "mume:1634211": {
+   "water_pace": {
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:10562996",
+    "origin": "reading",
+    "pace": 0.97
+   }
+  },
   "mume:16342586": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): slow (stated) \"flows slowly along it deepens\"",
@@ -7119,6 +7134,13 @@
     "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:3391999, mume:3929233, mume:5128297",
     "origin": "reading",
     "pace": 1.25
+   }
+  },
+  "mume:2726910": {
+   "water_pace": {
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:10562996",
+    "origin": "reading",
+    "pace": 0.71
    }
   },
   "mume:2730317": {
@@ -8493,6 +8515,16 @@
     "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:16330254, mume:7317160, mume:8152386",
     "origin": "reading",
     "pace": 0.76
+   }
+  },
+  "mume:4211566": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"flows over a short fall\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "",
+    "side": ""
    }
   },
   "mume:4232985": {
@@ -11206,16 +11238,6 @@
    "waterfall": {
     "basis": "drop",
     "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"small waterfall creates fairly high\"",
-    "origin": "reading",
-    "partner": "across",
-    "role": "",
-    "side": ""
-   }
-  },
-  "mume:7122024": {
-   "waterfall": {
-    "basis": "drop",
-    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"a waterfall\"",
     "origin": "reading",
     "partner": "across",
     "role": "",

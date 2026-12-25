@@ -41,8 +41,9 @@ class ShippedEqualsPlainRun(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             for tool, shipped in LAYERS:
                 with self.subTest(layer=shipped):
-                    if tool in NEEDS and not os.path.exists(os.path.join(store_paths.readings_runs(), *NEEDS[tool])):
-                        self.skipTest('%s needs the readings run %s, which this machine does not hold' % (tool, '/'.join(NEEDS[tool])))
+                    needed = os.path.join(store_paths.readings_runs(), *NEEDS.get(tool, ('',)))
+                    if tool in NEEDS and not os.path.exists(needed):
+                        self.skipTest('%s is read from %s, which this machine does not hold' % (tool, needed))
                     out = os.path.join(tmp, tool + '.json')
                     plain_run(tool, out)
                     with open(os.path.join(ROOT, shipped), encoding='utf-8') as want, open(out, encoding='utf-8') as got:
