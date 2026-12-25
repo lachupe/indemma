@@ -1,21 +1,20 @@
 ---
 id: "FEAT.778"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Small fixes"
+owner: "unassigned"
 verification: {"test": "transcript_key_smoke: Ctrl+L switches between the Log and the transcript only; Full screen transcript decides how it opens"}
 topic_plan: "self"
 fast_check: "transcript_key_smoke"
 deep_check: "transcript_mode_smoke, hud_smoke, menu_smoke"
-stage: "handed-over"
-branch: "feat/log-two-modes-1225"
-worktree: "mume3d-log-two-modes"
-assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-log-two-modes", "branch": "feat/log-two-modes-1225", "started": "2026-12-25T08:56:01Z"}
 implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
-review: {"reviewer": "indemma-reviewer (fresh read-only agent, Opus)", "day": "2026-12-25", "sha": "f70ac65fe791", "verdict": "land", "check": ["transcript_key_smoke", "transcript_mode_smoke"], "source": "storage/small-fixes-1225/review-778.md", "topic": {}, "recorded_by": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7"}
+landed: "ea0db7ccf90b 2026-12-25"
+landed_work: "f70ac65fe791"
+review: {"reviewer": "indemma-reviewer (fresh read-only agent, Opus)", "day": "2026-12-25", "sha": "f70ac65fe791", "verdict": "land", "check": ["transcript_key_smoke", "transcript_mode_smoke"], "source": "storage/small-fixes-1225/review-778.md", "topic": {}, "recorded_by": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "landed": "ea0db7ccf90b 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FEAT.778 — Ctrl+L switches between the Log and the transcript; full screen is a setting under the Log's gear
