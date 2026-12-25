@@ -13,7 +13,7 @@ from bake.ways import wall_pieces, way_records
 from bake.ways.deck_ends import LADDER_HALF, LADDER_LEAST, LADDER_OUT
 from bake.ways.ground_faces import CLIMB_RISE_LEAST
 from bake.ways.way_encode import ARRIVE_MOST, decode
-from bake.ways.way_heights import BY_HAND, BY_LAND, BY_PLANE, BY_SHELL, BY_SPOT, LEAST, MOST_STOREYS, samples
+from bake.ways.way_heights import BY_HAND, BY_LAND, BY_PLANE, BY_SHELL, BY_SPOT, LEAST, MOST_STOREYS, on_land, samples
 from bake.ways.way_lean import CLIMBS, HANGING, SUPPORT_REACH
 
 HALF = CELL_UNITS / 2.0
@@ -179,20 +179,22 @@ def stand_faults(ends, rects=None):
 
 
 def lid_faults(ends, floors, rects, land_at, surfaced):
-    """A way down through the land whose lid is off the lowest land of its opening by more than the spot slack and half a step of the land
-    file's half floats; `floors` {room: floor} of the rooms the land carries;
-    only a room in `surfaced` has its lid made from the land (way_heights.lowest_ground() reads any other room's own relief)."""
-    held = [(room, end) for room, direction, end in rows(ends) if direction == "down" and end.get("foot_by") == BY_LAND and room in floors and room in surfaced]
+    """A way down through the land whose lid, or a way up whose foot, is off the lowest land under it by more than the spot slack and
+    half a step of the land file's half floats; `floors` {room: floor} of the rooms the land carries;
+    only a room in `surfaced` has its foot made from the land (way_heights.lowest_ground() reads any other room's own relief)."""
+    held = [(room, direction, end) for room, direction, end in rows(ends) if room in floors and room in surfaced and (
+        end.get("foot_by") == BY_LAND or (direction == "up" and end.get("foot_by") == BY_PLANE and on_land(direction, decode(end, direction))))]
     if not held:
         return []
     points = []
-    for room, end in held:
-        spots = [frame_of(rects[room]).in_plan((p[0], -p[2])) for p in samples("down", decode(end, "down"))]
+    for room, direction, end in held:
+        spots = [frame_of(rects[room]).in_plan((p[0], -p[2])) for p in samples(direction, decode(end, direction))]
         points += [(x, 0.0, -y) for x, y in spots]
     land = np.asarray(land_at(np.asarray(points, np.float64))).reshape(len(held), -1).min(axis=1)
     slack = SPOT_SLACK + np.spacing(np.abs(land).astype(np.float16)).astype(np.float64) / 2.0
-    return ["%s down: its %s's lid at %.2f, the land at %.2f" % (room, end.get("way"), floors[room] + float(end["floor_rise"]), low)
-            for (room, end), low, most in zip(held, land, slack, strict=True) if abs(floors[room] + float(end["floor_rise"]) - low) > most]
+    feet = [floors[room] + float(end.get("floor_rise", 0.0)) for room, _, end in held]
+    return ["%s %s: its %s's %s at %.2f, the land at %.2f" % (room, direction, end.get("way"), "lid" if direction == "down" else "foot", foot, low)
+            for (room, direction, end), foot, low, most in zip(held, feet, land, slack, strict=True) if abs(foot - low) > most]
 
 
 def _inside(box, spot):

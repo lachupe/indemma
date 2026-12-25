@@ -173,11 +173,11 @@ def tiles_task(place_bytes, spots, storey, aprons):
 
 
 def openings_task(place_bytes, spots, storey, aprons):
-    """A storey's openings: {halls, clears: {door: clearance} of its doors, windows: the plain windows' widths}."""
+    """A storey's openings: {halls, clears: {door: clearance} of its doors, windows: the plain windows' widths, seams: mesh.seam_roofs()}."""
     place = placed(place_bytes, spots)
     f = StoreyField(place, storey)
     f.aprons = aprons
-    out = {"halls": mesh.hearts(f), "clears": {}, "windows": mesh.plain_widths(f, place, storey)}
+    out = {"halls": mesh.hearts(f), "clears": {}, "windows": mesh.plain_widths(f, place, storey), "seams": mesh.seam_roofs(f)}
     for key, door in place.doors.items():
         room = place.rooms[key.split(":")[0]]
         if room.storey == storey and "clear" not in door:
@@ -401,7 +401,7 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
     for frame in frames:
         prep, done = bake.frame(frame)
         doors = copy.deepcopy(prep["doors"])
-        row = dict(prep["info"], storeys={}, halls={}, doors=doors, formations={}, secrets={})
+        row = dict(prep["info"], storeys={}, halls={}, doors=doors, formations={}, secrets={}, seams={})
         supports.update(prep.get("supports") or {})
         maps = []
         for storey, _spots in prep["spots"]:
@@ -416,6 +416,8 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
             for key, clear in part["clears"].items():
                 doors[key].setdefault("clear", clear)
             widths.update(part.get("windows", {}))
+            for room, sides in part["seams"].items():
+                row["seams"].setdefault(room, {}).update(sides)
             triangles += part["triangles"]
             folds += part.get("folds", 0)
             if part.get("loose"):

@@ -492,7 +492,7 @@ def set_crossings(rooms, doc, index=None):
     on the side it crosses, the same for the rooms either side of it, for every way that touches a shell room. A way out of the frame or to a room not beside it crosses at its own
     face's window. A way between two rooms that share a side crosses on the shared stretch: at the built room's window where one of them is
     built (its kit wall is cut there), else at the face's window nearer the stretch's middle (two faces of one row may stand apart: each
-    is set at a cell of its own room). Always CROSS_IN off the ends of the stretch. `framed`: the steps of each room whose way stands a
+    is set on its own room's side). Always CROSS_IN off the ends of the stretch. `framed`: the steps of each room whose way stands a
     frame or a leaf in its window."""
     from bake.ways import way_records as records
     for _key, faces, framed in records.side_rows(doc, rooms, index):
@@ -565,9 +565,11 @@ def sources(edges_path, map_path):
 
 def owners(table: dict, names: dict, pilot: dict) -> dict:
     """{room id: (frame, Room)} of the first frame that owns each room (frame_rooms())."""
+    from bake.cave_shell import masonry
     owned = {}
+    forms, chambers = masonry.forms(table), masonry.chambers(table)
     for frame, body in table["frames"].items():
-        for k, room in frame_rooms(table, body["rooms"], names, pilot).items():
+        for k, room in frame_rooms(table, body["rooms"], names, pilot, forms, chambers).items():
             owned.setdefault(k, (frame, room))
     return owned
 
@@ -615,8 +617,8 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None)
     caller has them (edges_of_rows())."""
     if forms is None or chambers is None:
         from bake.cave_shell import masonry
-        forms = forms or masonry.forms()
-        chambers = chambers or masonry.chambers()
+        forms = forms or masonry.forms(table)
+        chambers = chambers or masonry.chambers(table)
     finish = {k: f for f in FINISHES for k in pilot.get("finish", {}).get(f, [])}
     shapes = pilot.get("shape", {})
     if mine is None:      # the table's edges of these rows, in the table's order (edges_of_rows() with the caller's index, else ours)
@@ -798,7 +800,7 @@ def run_sources(edges_path, map_path, pilot_path, ways):
     table, names = sources(edges_path, map_path)
     with open(pilot_path) as handle:
         pilot = json.load(handle)
-    return {"table": table, "names": names, "pilot": pilot, "art": wall_art(), "forms": masonry.forms(), "chambers": masonry.chambers(),
+    return {"table": table, "names": names, "pilot": pilot, "art": wall_art(), "forms": masonry.forms(table), "chambers": masonry.chambers(table),
             "shafts": open_shafts(), "ceilings": space.read_ceilings(), "envelopes": space.read_envelopes(),
             "floor_rows": floor_rows(names), "records": way_records(edges_path, ways), "index": side_index(edges_path, ways),
             "files": {name: call_cache.file_sha(os.path.join(ROOT, name)) for name in LOAD_FILES}}
