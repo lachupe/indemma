@@ -122,3 +122,7 @@ Smokes 5 of 5 PASSED at b2e4ce73c2 on the rented machine (building_fronts, build
 > Ok, i verified like 30+ tickets, and almost all of them were well done. We have to move on, so I'd say - i accept all of them, move all tickets open for verification to closed.
 
 Source: chat with the verify-overwatch session, 2026-12-25. Recorded by 945cc9a8-eb81-5f35-9327-70f9596533ec.
+
+## Note 2026-12-25
+
+After the bake of 12-25: seven of the 26 decks up a tree lie under the ground, two of them by 8. Followed up in FIX.1692.
