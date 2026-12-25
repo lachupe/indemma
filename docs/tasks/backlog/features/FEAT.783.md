@@ -1,24 +1,22 @@
 ---
 id: "FEAT.783"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Guide update"
+owner: "unassigned"
 verification: {"test": "tests/test_guide_keys.py and tests/guide_smoke.gd pass; guide_render.py builds Batch A + connecting.webp from shipped keys and captures"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd + user visual check of rendered sheets"
 track: "UX & UI track"
-review: {"reviewer": "indemma-reviewer (8dfbf7af)", "day": "2026-12-25", "sha": "cf5f0eb30b", "verdict": "land", "check": ["guide_smoke"], "source": "subagent 8dfbf7af-8699-4305-ba15-90fd67f69c6d", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["92f36bc5", "Guide update"]
-stage: "baking"
-branch: "feat/guide-pipeline-1225@cf5f0eb30b"
-worktree: "mume3d-guide-pipeline"
-stage_note: "package nl1845"
-assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-pipeline", "branch": "feat/guide-pipeline-1225@cf5f0eb30b", "started": "2026-12-25T16:57:00Z"}
+landed: "cf5f0eb30ba4 2026-12-25"
+landed_work: "cf5f0eb30ba4"
+review: {"reviewer": "indemma-reviewer (8dfbf7af)", "day": "2026-12-25", "sha": "cf5f0eb30b", "verdict": "land", "check": ["guide_smoke"], "source": "subagent 8dfbf7af-8699-4305-ba15-90fd67f69c6d", "topic": {}, "recorded_by": "unregistered", "landed": "cf5f0eb30ba4 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FEAT.783 — Guide picture pipeline, Batch A redraws, and Connecting page

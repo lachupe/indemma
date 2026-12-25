@@ -1,11 +1,11 @@
 ---
 id: "FIX.1744"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "fix-1744"
+owner: "unassigned"
 verification: {"test": "When a teacher answers in the current room under a different name than keeper, GuildWindow shows that teacher's table; after moving to another room with no teacher, GuildWindow still shows 'No teacher answered here'."}
 worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
@@ -13,12 +13,10 @@ fast_check: "tests/trade_windows_smoke.gd"
 deep_check: "Live stand-in guild test opening guild with a keeper name differing from MUME's prac teacher name, then moving rooms"
 track: "Testing track"
 implementers: ["Testing track", "fix-1744", "indemma-fixer subagent de0553c1"]
-review: {"reviewer": "indemma-reviewer subagent 23621988", "day": "2026-12-25", "sha": "fc3d08ad44ec", "verdict": "land", "check": ["trade_windows_smoke"], "source": "subagent 23621988-3d5f-42ad-b63e-9fd1a51a4ce8", "topic": {}, "recorded_by": "unregistered"}
-stage: "baking"
-branch: "fix/1744-guild-keeper-match"
-worktree: "mume3d-fix-1744"
-stage_note: "package nl1845"
-assignment: {"session": "fix-1744", "name": "fix-1744", "machine": "archalpha", "worktree": "mume3d-fix-1744", "branch": "fix/1744-guild-keeper-match", "started": "2026-12-25T17:00:48Z"}
+landed: "fc3d08ad44ec 2026-12-25"
+landed_work: "fc3d08ad44ec"
+review: {"reviewer": "indemma-reviewer subagent 23621988", "day": "2026-12-25", "sha": "fc3d08ad44ec", "verdict": "land", "check": ["trade_windows_smoke"], "source": "subagent 23621988-3d5f-42ad-b63e-9fd1a51a4ce8", "topic": {}, "recorded_by": "unregistered", "landed": "fc3d08ad44ec 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FIX.1744 — Guild window shows 'No teacher answered here' when keeper description does not match MUME's prac teacher name

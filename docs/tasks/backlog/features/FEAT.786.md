@@ -1,23 +1,21 @@
 ---
 id: "FEAT.786"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Small fixes"
+owner: "unassigned"
 worker_size: "medium"
 fast_check: "tests/action_bar_smoke.gd"
 deep_check: "tests/fight_keys_smoke.gd"
 verification: {"test": "action_bar_smoke, test_default_bindings: F1-F12 bind #slot 1..12, Slot 1 defaults to kill $target, Slots 5-8 default to open/close/unlock/lock $door"}
 topic_plan: "self"
-review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "a0d645794b84", "verdict": "land", "check": ["test_default_bindings.py", "action_bar_smoke", "fight_keys_smoke", "slot_bindings_smoke", "slot_switch_smoke", "hud_round3_smoke"], "source": "storage/small-fixes-1225/review-786.md", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Small fixes"]
-stage: "baking"
-branch: "feat/fkeys-slots-1225@a0d645794b849e21d1fd45dfe5bd19688b765365"
-worktree: "mume3d-fkeys-slots"
-stage_note: "package nl1845"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-fkeys-slots", "branch": "feat/fkeys-slots-1225@a0d645794b849e21d1fd45dfe5bd19688b765365", "started": "2026-12-25T17:16:09Z"}
+landed: "af43d36c4617 2026-12-25"
+landed_work: "a0d645794b84"
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "a0d645794b84", "verdict": "land", "check": ["test_default_bindings.py", "action_bar_smoke", "fight_keys_smoke", "slot_bindings_smoke", "slot_switch_smoke", "hud_round3_smoke"], "source": "storage/small-fixes-1225/review-786.md", "topic": {}, "recorded_by": "unregistered", "landed": "af43d36c4617 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FEAT.786 — Default slots on F1-F12: Kill in Slot 1, doors in Slots 5-8, class starters in Slots 2-4
