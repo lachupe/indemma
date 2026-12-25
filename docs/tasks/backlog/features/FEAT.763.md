@@ -1,11 +1,11 @@
 ---
 id: "FEAT.763"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 worker_size: "large"
 requests: ["MAPEDIT.1527"]
 verification: {"scenario": "two hillside rooms share one height along their line, land and fences follow it, and every other frame is byte for byte as before"}
