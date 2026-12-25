@@ -11,28 +11,34 @@ worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "python3 -m unittest tests.test_play_server"
 deep_check: "Headless stand-in play session opening Shop, Guild, Inn, Trophies, and News with real content"
+track: "Testing track"
 ---
 
 # FEAT.787 — Teach stand-in play server MUME-formatted shop, guild, inn, trophy, and news replies, and skip NUL padding in .mov replay
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Testing track roadmap step 2 ("Left: Trading and News with real content (the stand-in gives none)") + NUL-byte padding line found in real `.mov` replay (`ennor_stonedoor.mov`). User, 2026-12-25: "Go on, make sure to test your fixes".
+Outcome:
+1. Teach `tools/play_server/stand_in.py` real MUME-formatted replies (matching MMapper's C++ trade/news parsers in `MMapper/tests/`) for:
+   - Shop (`list`, `buy`, `sell`, `value`, `show`) when in a shop room (e.g. room with `SHOP` mobflag/flag or after `world shop ...`),
+   - Guild (`prac` / `prac <skill>`) when in a guild room (room with `GUILD` / `TEACHER` flag or after `world guild ...`), returning a teacher table + practising a skill,
+   - Inn (`offer`) when in a `RENT` room (like `START_ROOM` 3926, The Crown of Arnor Inn),
+   - Trophies (`trop` / `trophy`),
+   - News (`news`, `news tail 20`, `news whole`, `news <N>`, `news search <word>`).
+2. In `tools/play_server/replay.py`, strip leading NUL bytes and skip NUL-only padding lines in `.mov` files (as found in real powwow recordings).
+Depends on: none
+Constraints: Copy exact MUME line formats from MMapper's trade tests / `tests/wave4_dialogs_smoke.gd` (never invent formats); keep all existing `stand_in` commands and `tests/test_play_server.py` passing; no comments in code.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `stand_in` answers `offer` (in a RENT room), `list`/`buy`/`sell`/`value` (in a shop room), `prac`/`prac <skill>` (in a guild room), `trop`/`trophy`, and `news`/`news tail 20`/`news <N>` with MUME-formatted text that MMapper's embedded core parses into `MMapper.Inn.Offer`, `MMapper.Shop.List`, `MMapper.Shop.Deal`, `MMapper.Guild.Teacher`, `MMapper.Guild.Practised`, `MMapper.Char.Trophies`, and `News` posts.
+- `replay.py` skips NUL-only lines and strips leading NUL bytes in `.mov` files without raising `ValueError`.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/test_play_server.py`
 
 ## Decisions and evidence
 
