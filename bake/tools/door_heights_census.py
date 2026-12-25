@@ -78,8 +78,10 @@ def spread(values):
 def census(one, prior, places):
     rooms, height, first = one.rooms, one.height, one.solve["first_solve"]
     joined = {(a, b) for a, b, *_ in one.solve["limits"]}
-    out = {"places": 0, "level": 0, "over": [], "leftover": {}}
+    out = {"places": 0, "level": 0, "over": [], "leftover": {}, "rows": {}}
     for sid, found in places.items():
+        out["rows"][sid] = [[i, round(prior[i], 2), round(first.get(i, height[i]), 2), round(height[i], 2), rooms[i]["terrain"], rooms[i]["x"], rooms[i]["y"]]
+                            for i in found]
         near = sorted({i for pair in reach_of(rooms, found) for i in pair})
         if len(near) < 2:
             continue
@@ -145,7 +147,7 @@ def main(argv=None):
         row["cured_over"] = len(base_over - over)
         row["moved"] = moved(base, one, one.rooms)
         rows[form] = row
-        print(form, json.dumps({k: v for k, v in row.items() if k != "over"}), flush=True)
+        print(form, json.dumps({k: v for k, v in row.items() if k not in ("over", "rows")}), flush=True)
     with open(args.out.rstrip("/") + "/door_heights.json", "w", encoding="utf-8") as handle:
         json.dump(rows, handle, indent=1)
     return 0
