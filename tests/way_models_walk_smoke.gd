@@ -4,7 +4,7 @@ extends "res://tests/test_support.gd"
 const MapSource = preload("res://tests/map_source.gd")
 
 const OFF: float = 0.5
-const KNOWN: Array[String] = ["105226", "8020", "117032", "117802", "108548"]
+const KNOWN: Array[String] = ["117032", "117802", "108548"]
 const OUT: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.0, -1.0), Vector2(-1.0, 0.0), Vector2(0.0, 1.0)]
 
 var app: Node
@@ -71,8 +71,8 @@ func check_all(catalogue: MapCatalogue) -> void:
 	check(doors.is_empty(), "%d doorways miss the drawn opening: %s" % [doors.size(), doors.slice(0, 20)])
 	check(int(counts["models"]) > 100, "The ways' models were read: %s" % [counts])
 	check(apart.is_empty(), "%d openings drawn by a model are walked past, the first: %s" % [apart.size(), apart.slice(0, 40)])
-	check(fronts.is_empty(), "%d fronts stood by the bake are walked past, the first: %s" % [fronts.size(), fronts.slice(0, 40)])
-	check(walls.is_empty(), "%d fronts stood by the bake are walked into, the first: %s" % [walls.size(), walls.slice(0, 40)])
+	check(fronts.is_empty(), "%d fronts are walked past, the first: %s" % [fronts.size(), fronts.slice(0, 40)])
+	check(walls.is_empty(), "%d fronts are walked into, the first: %s" % [walls.size(), walls.slice(0, 40)])
 	check(told.is_empty(), "%d hidden fronts are told by the walk: %s" % [told.size(), told])
 
 func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[String], walls: Array[String], told: Array[String]) -> void:
@@ -100,8 +100,7 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 	var end: float = walk.dot(normal) * deep
 	if absf(apart) <= OFF and absf(along(walk, side)) * scale <= OFF and end <= face + OFF and not room in KNOWN:
 		return
-	var size: Vector2 = layout.rect_of(room).size
-	var half: float = (size.x if side % 2 == 1 else size.y) * Grid.SIZE * scale * 0.5
+	var half: float = Grid.SIZE * scale * 0.5
 	var front: Dictionary = BuildingFront.of(catalogue, {"room": room, "dir": way["dir"]})
 	var stood: String = "bake" if icon.has_meta(BuildingFront.META) else "side" if icon.has_meta(ModelFooting.AT_SIDE) else "placed"
 	var line: String = "%s %s %s piece=%s row=%s kit=%s stood=%s frame=%s stretch=%.2f half=%.1f drawn=%.2f walk=%.2f apart=%.2f face=%.2f end=%.2f" % [
@@ -109,7 +108,7 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 		"laid": front.get("laid", true)}, icon.has_meta(HouseKitCrown.DOOR_FOOT_META), stood, layout.frame_of(room), scale, half,
 		along(drawn, side) * scale, along(walk, side) * scale, apart, face, end]
 	print("front: " + line)
-	if stood != "bake":
+	if stood == "side":
 		return
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var was: bool = policy.enabled
@@ -128,7 +127,7 @@ func measure_front(catalogue: MapCatalogue, made: LocalSpaceRoot, fronts: Array[
 
 func measure_readers(catalogue: MapCatalogue, made: LocalSpaceRoot, cured: Dictionary, spots: Array[String], doors: Array[String]) -> void:
 	var icon: PortalIcon = made.icon
-	if icon == null or not icon.has_meta(BuildingFront.META) or not made.has_meta(ModelFooting.DRAWN_OPENING):
+	if icon == null or icon.has_meta(ModelFooting.AT_SIDE) or not made.has_meta(ModelFooting.DRAWN_OPENING):
 		return
 	var record: Dictionary = made.get_meta(ModelFooting.DRAWN_OPENING)
 	var room: String = record["room"]

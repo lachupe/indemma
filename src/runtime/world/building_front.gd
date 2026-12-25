@@ -127,13 +127,29 @@ static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> 
 	root.icon.set_meta(META, front)
 	keep_opening(root, room, direction, RectIndex.room_transform(layout, room, MapLayout.WORLD, origin).affine_inverse() * placed)
 	if bool(front.get("on_water", false)):
-		root.icon.set_meta(ON_WATER, true)     # FIX.785: a boathouse, a mill, a pier house stands over the water at its doorway (the bake's row)
+		root.icon.set_meta(ON_WATER, true)
 	return true
+
+static func record_opening(root: LocalSpaceRoot, origin: Vector3i) -> void:
+	if root.icon == null or root.catalogue == null or root.has_meta(ModelFooting.DRAWN_OPENING) or root.has_meta("side_door"):
+		return
+	if root.icon.has_meta(ModelFooting.AT_SIDE):
+		return
+	var room: String = root.outside_room()
+	var direction: String = TypedRead.text(root.entry, "dir")
+	var layout: MapLayout = root.catalogue.layout
+	if room.is_empty() or not root.catalogue.room_table.has(room) or MapLayout.HORIZONTAL.find(direction) < 0:
+		return
+	var placed: Transform3D = root.transform * root.icon.transform
+	keep_opening(root, room, direction, RectIndex.room_transform(layout, room, layout.frame_of(room), origin).affine_inverse() * placed)
 
 static func keep_opening(root: LocalSpaceRoot, room: String, direction: String, in_room: Transform3D) -> void:
 	var side: int = MapLayout.HORIZONTAL.find(direction)
 	var icon: PortalIcon = root.icon
-	var door: Vector3 = door_of(icon, ModelFooting.bounds(icon))[0]
+	var box: AABB = ModelFooting.bounds(icon)
+	if box.size == Vector3.ZERO:
+		return
+	var door: Vector3 = door_of(icon, box)[0]
 	if icon.has_meta("mouth_front"):
 		door = Vector3(float(icon.get_meta(CaveMouth.MIDDLE, 0.0)), 0.0, float(icon.get_meta("mouth_front")))
 	door = in_room * door
@@ -141,6 +157,9 @@ static func keep_opening(root: LocalSpaceRoot, room: String, direction: String, 
 	var face: float = door.dot(normal)
 	var along: Vector3 = door - normal * face
 	along.y = 0.0
+	var reach: float = Grid.SIZE * 0.5
+	if along.length() > reach:
+		along = along.normalized() * reach
 	if along.length() <= OPENING_IN_PLACE and face >= RoomOccupants.ENTRY_RADIUS:
 		return
 	root.set_meta(ModelFooting.DRAWN_OPENING, {"room": room, "side": side, "at": along + normal * minf(face, RoomOccupants.ENTRY_RADIUS)})
