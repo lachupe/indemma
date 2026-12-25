@@ -139,3 +139,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## User decision 2026-12-25
 
 The user: "Make the platform not fully square, just look for better representation. Get inspiration in images ask tripo session for images"
+
+## User decision 2026-12-25 (2)
+
+The user: "Align with house kit session, may be it had something for the platform. I think we only need the base of the platform etc. The tree needs to be added separately. This is sort of a kit". Pictures: <storage>/readings/platform-1536/sheet.jpg (40 Tripo credits).
