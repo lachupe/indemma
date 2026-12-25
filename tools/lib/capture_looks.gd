@@ -146,6 +146,12 @@ func fine(args: PackedStringArray) -> String:
 	ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.GROUND_FINE_KEY], args[0] == "on")
 	return ""
 
+func atlas(args: PackedStringArray) -> String:
+	if args.is_empty() or not args[0] in ["on", "off"]:
+		return "#atlas takes on or off"
+	ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.ATLAS_KEY], args[0] == "on")
+	return ""
+
 ## #water plain|low|high: Graphics > Water for this run (WorldTerrain hands it to the water on the next frame).
 func water(args: PackedStringArray) -> String:
 	if args.is_empty() or not args[0] in GraphicsSettings.WATER_CHOICES:

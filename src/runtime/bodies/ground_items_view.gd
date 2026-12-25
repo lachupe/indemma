@@ -142,9 +142,17 @@ func bind(source: GroundItems) -> void:
 const MARKER_RADIUS: float = 0.6
 const ROW_SHADOW_REACH: float = 2.0
 const ROW_SHADOW_RADIUS: float = 1.1
+signal lying_changed
+
 func taken() -> Array[Vector3]:
+	return circles_of([pile, herbs])
+
+func lying() -> Array[Vector3]:
+	return circles_of([pile, herbs].filter(func(marker: Node3D) -> bool: return marker.visible))
+
+func circles_of(markers: Array) -> Array[Vector3]:
 	var circles: Array[Vector3] = []
-	for node: Node3D in [pile, herbs]:
+	for node: Node3D in markers:
 		var at: Vector3 = node.global_position if node.is_inside_tree() else node.position
 		circles.append(Vector3(at.x, at.z, MARKER_RADIUS * _room_scale))
 		var before: Vector3 = at - _look * ROW_SHADOW_REACH * _room_scale
@@ -265,6 +273,7 @@ func keep_off(player: Vector3, look: Vector3) -> void:
 
 func show_items(new_items: PackedStringArray) -> void:
 	items = new_items
+	var shown: Array[bool] = [pile.visible, herbs.visible]
 	rows = _source.loot_rows(rows_maker()) if _source != null else rows_maker().from_names(new_items)
 	for child: Node in pile.get_children() + herbs.get_children() + heap_icons.get_children() + herb_icons.get_children():
 		child.queue_free()
@@ -294,6 +303,8 @@ func show_items(new_items: PackedStringArray) -> void:
 	place_icons(heap_icons, LootRows.shown(rows, false, MAX_ICONS))
 	place_icons(herb_icons, LootRows.shown(rows, true, MAX_ICONS))
 	LabelKinds.words_changed()
+	if shown != ([pile.visible, herbs.visible] as Array[bool]):
+		lying_changed.emit()
 
 ## The rows' maker: GroundLoot hands it in with bind().
 func rows_maker() -> LootRows:

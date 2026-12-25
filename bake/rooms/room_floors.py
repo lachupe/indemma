@@ -34,6 +34,7 @@ import os
 from bake.inputs import room_materials
 from bake.room_rules.room_facts import look
 from bake.shared import keys as room_keys
+from bake.shared import vocab
 from bake.shared.mapxml import read_map
 from bake.shared.paths import ROOT
 
@@ -45,7 +46,7 @@ REGIONS = os.path.join(ROOT, "data", "overlays", "regions.json")
 BUILT = look.BUILT_FLOORS
 STREET_ONLY = ("earth", "sand", "gravel")
 CITY_KINDS = STREET_ONLY + ("rock",)
-WATER = ("WATER", "SHALLOW", "RAPIDS")
+WATER = vocab.terrain("water")
 BEDS = ("sand", "gravel")
 EVERY_KIND = ("INDOORS", "UNDERWATER")    # the terrains that laid any kind of the table before this rule
 PAVING = "flagstones"                     # kind 0 of the shader: the paving every plate already lays

@@ -4,7 +4,6 @@ extends RefCounted
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
-const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 
 var ports: Contexts
 var map_match: MapMatch
@@ -113,7 +112,7 @@ static func played_files() -> PackedStringArray:
 	for path: String in SoundCatalogue.shipped().every_file(ZoneBook.load_from()):
 		if path.begins_with("res://"):
 			out.append(path)
-	for path: String in CultureFloors.pictures() + CaveShellDraw.pictures() + RockMass.pictures() + CaveWallArt.pictures():
+	for path: String in CultureFloors.pictures() + CaveShellDraw.pictures() + RockMass.pictures() + CaveWallArt.pictures() + LandMaterials.pictures():
 		if path.begins_with("res://") and not path in out:
 			out.append(path)
 	return out
@@ -171,8 +170,6 @@ func begin_warmup() -> void:
 	warmup.feature_groups = warm_groups(RenderingServer.get_current_rendering_method())
 	warmup.features_compiled = ports.ui.lighting.feature_warm.see
 	warmup.materials_compiled = ports.ui.lighting.feature_warm.see
-	if ports.map.terrain != null:
-		ports.map.terrain.materials_unseen = ports.ui.lighting.feature_warm.unseen
 	warmup.begin()
 	startup.graphics_extra = warmup.graphics_extra()
 	startup.graphics_extra["scene_at_warmup"] = RenderSnapshot.scene_settings(ports.ui.lighting.environment, ports.ui.lighting.sun)
@@ -416,14 +413,15 @@ func watch_startup() -> void:
 		if _load_held:
 			_load_held = false
 			Watchdog.done(&"load")
-		warmup.start_settled(ports.map.terrain == null or ports.map.terrain.land_bake == null or (ports.map.terrain.land_bake as LandBakeScript).idle())
+		warmup.start_settled(land_compiled())
 	startup.poll()
 
 static func first_view_built(rooms_whole: bool, land_done: bool) -> bool:
 	return rooms_whole and land_done
 
 func land_compiled() -> bool:
-	return LandBakeScript.compiled_for(ports.map.terrain)
+	var terrain: WorldTerrainScript = ports.map.terrain
+	return terrain == null or terrain.place == null or terrain.rings.is_empty() or terrain.place.settled()
 
 func mask_skipped() -> String:
 	if ports.map.world_surface() == null or not ports.map.world_surface().loaded or ports.map.catalogue() == null or not MapBake.fits(ports.map.world_surface(), ports.map.catalogue()):

@@ -1,7 +1,7 @@
 # tier: capture xvfb --rendering-method gl_compatibility --rendering-driver opengl3
 extends "res://tests/test_support.gd"
 
-const BODY: String = "res://src/shared/world/shaders/land_vertex.gdshaderinc"
+const BODY: String = "res://src/runtime/world/shaders/land_vertex.gdshaderinc"
 const CUTOFF: String = "void vertex() {"
 const PROBE_TAIL: String = """
 const int SLOTS = 24;

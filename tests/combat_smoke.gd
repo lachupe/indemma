@@ -63,6 +63,7 @@ func short_checks() -> void:
 	await flee_checks()
 	await death_checks()
 	await unarmed_checks()
+	await bash_line_checks()
 
 func feed_checks() -> void:
 	var link := MumeLink.new()
@@ -461,8 +462,6 @@ func crowd_checks() -> void:
 		orcs.append(RoomOccupantsFloor.bearing_of(occupants, occupants.stand_point(id, occupants.mob_of(id))))
 	check(orcs[0] < orcs[1] and orcs[1] < orcs[2] and orcs[2] < orcs[3], "from the eyes the orcs still run left to right: %s" % str(orcs))
 
-	# A soldier and the first orc fight: they stand by each other, facing each other. The second orc fights the
-	# player: it stands at the player's side, in the eyes' view.
 	chars.apply_update({"id": 17, "fighting": 10})
 	chars.apply_update({"id": 10, "fighting": 17})
 	chars.apply_update({"id": 11, "fighting": "you"})
@@ -471,24 +470,24 @@ func crowd_checks() -> void:
 	check(soldier.distance_to(orc) <= 1.6 and soldier.distance_to(orc) >= 1.0, "the two fighting stand by each other: %.2f" % soldier.distance_to(orc))
 	var attacker: Vector3 = occupants.stand_point(11, occupants.mob_of(11)) - viewer
 	attacker.y = 0.0
-	check(attacker.length() <= 2.6 and attacker.angle_to(eyes) <= 0.5,
-		"the orc fighting the player stands at their side, in view: %.2f away, %.2f rad off" % [attacker.length(), attacker.angle_to(eyes)])
+	check(attacker.length() > (orc - viewer).dot(eyes) and attacker.length() <= 5.0 and attacker.angle_to(eyes) <= 0.5,
+		"the orc whom nobody hits stands behind the one who is hit, in view: %.2f away, %.2f rad off" % [attacker.length(), attacker.angle_to(eyes)])
 	await create_timer(RoomOccupants.WALK_MOST + 0.3).timeout
 	var soldier_view: EntityView = occupants.views[17]
 	var facing := Vector3(sin(soldier_view.rotation.y), 0.0, cos(soldier_view.rotation.y))
 	var towards_orc: Vector3 = occupants.views[10].position - soldier_view.position
 	towards_orc.y = 0.0
 	check(facing.dot(towards_orc.normalized()) > 0.9, "the soldier faces the orc it fights: %.2f" % facing.dot(towards_orc.normalized()))
-	# The fight over, each goes back to a place of its own.
 	chars.apply_update({"id": 17, "fighting": null})
 	chars.apply_update({"id": 10, "fighting": null})
 	chars.apply_update({"id": 11, "fighting": null})
+	after_the_hold(occupants)
 	crowd_spread(occupants, "after the fight", 5.0, 5.0)
-	# The text says who fights before Room.Chars does: the striker goes to stand by the one it strikes.
 	RoomOccupantsFight.hint_engaged(occupants, 15, 19)
 	check(occupants.stand_point(15, occupants.mob_of(15)).distance_to(occupants.stand_point(19, occupants.mob_of(19))) <= 1.6,
 		"a warg the text says bites the dwarf goes to it")
 	RoomOccupantsFight.clear_engaged(occupants, 15)
+	after_the_hold(occupants)
 	check(not occupants._fight_at.has(15) and occupants._spot_of.has(15), "and back to a place of its own once it has disengaged")
 	occupants.queue_free()
 	chars.free()
@@ -819,6 +818,21 @@ func state_checks() -> void:
 	check(director.state_words() == "Casting", director.state_words())
 	actor.set_casting(false)
 	await end_fight(room)
+
+func bash_line_checks() -> void:
+	for dodged: bool in [false, true]:
+		var room := await fight_room(["a burly orc", "a tall man", "a lean elf"])
+		var occupants: RoomOccupants = room["occupants"]
+		var feed: CombatFeed = room["feed"]
+		var what: String = "a bash that misses" if dodged else "a bash that lands"
+		check(not occupants.line.is_hit(12), "%s: the elf is not in front before it" % what)
+		var event := {"kind": "bash", "actor": "a tall man", "target": "a lean elf"}
+		if dodged:
+			event["phase"] = "dodged"
+		feed.receive("MMapper.Combat.Event", event)
+		check(occupants.line.is_hit(12), "%s counts as a blow on the one it was aimed at: he stands in front" % what)
+		check(not occupants.line.is_hit(11), "%s gives the one who bashes no line" % what)
+		await end_fight(room)
 
 func bash_checks() -> void:
 	var room: Dictionary = await fight_room(["a burly orc"])
@@ -1353,9 +1367,9 @@ func exchange_checks() -> void:
 	var everyone: Array = [actor, orc, man, twin]
 	await all_idle(everyone)
 
-	# The man and the second orc start fighting: they turn to each other at once, before any blow.
 	chars.apply_update({"id": 11, "fighting": 12})
 	chars.apply_update({"id": 12, "fighting": "a tall man"})
+	await all_idle(everyone)
 	await create_timer(EntityView.TURN_SECONDS + 0.1).timeout
 	check(facing(man, twin) > 0.95 and facing(twin, man) > 0.95,
 		"fighters face each other once engaged: %.2f, %.2f" % [facing(man, twin), facing(twin, man)])
@@ -2053,12 +2067,15 @@ func fix16_step3_checks() -> void:
 	check("Caught" in words_of(director), "a noticed backstab says so")
 	await all_idle(everyone)
 
-	# Rescue: the rescued steps back, "Rescue" over the rescuer.
 	await clear_words(director)
 	feed.receive("MMapper.Combat.Event", {"kind": "rescue", "actor": "a tall man", "target": "you"})
 	check(actor.has_action("dodge"), "the body of `actor` has the clip dodge")
 	check(doing(actor, "dodge"), "the rescued steps back: %s" % actor.actions.acting)
 	check("Rescue" in words_of(director), "and the rescuer is named")
+	check(occupants.line.is_hit(11) and not occupants.line.is_hit(RoomChars.PLAYER), "the rescuer takes the front, the rescued player is behind")
+	var from_orc: Vector3 = occupants.stand_point(10, occupants.mob_of(10))
+	check(occupants.stand_point(11, occupants.mob_of(11)).distance_to(from_orc) < occupants.viewer.distance_to(from_orc),
+		"the rescuer stands between the player and the orc")
 	await all_idle(everyone)
 	await clear_words(director)
 	feed.receive("MMapper.Combat.Event", {"kind": "rescue", "phase": "failed", "actor": "you"})
@@ -2377,8 +2394,54 @@ func camera_checks() -> void:
 	await settle_scene()
 	await crowd_camera_checks(rig, vitals, camera)
 	end_camera_fight(fight)
+	await field_camera_checks()
 
 const CROWDED: float = 0.6
+const FIELD_EACH: int = 13
+
+func on_screen(camera: CombatCamera, rig: OrbitRig) -> Rect2:
+	var points: Array[Vector3] = camera.extents()
+	var box := Rect2(rig.camera.unproject_position(points[0]), Vector2.ZERO)
+	for point: Vector3 in points:
+		box = box.expand(rig.camera.unproject_position(point))
+	return box
+
+func field_camera_checks() -> void:
+	var fight := await camera_fight()
+	var rig: OrbitRig = fight["rig"]
+	var camera: CombatCamera = fight["camera"]
+	var chars: RoomChars = fight["chars"]
+	var occupants: RoomOccupants = fight["occupants"]
+	occupants.line.sides = func(id: int) -> FriendRules.Whose: return FriendRules.Whose.ENEMYS if id >= 200 else FriendRules.Whose.OURS
+	rig.camera.h_offset = 0.0
+	rig.camera.size = 40.0
+	var sizes: Dictionary[int, float] = {}
+	for each: int in [1, FIELD_EACH]:
+		var people: Array[Dictionary] = []
+		for index: int in range(each):
+			people.append({"id": 100 + index, "name": "a soldier", "type": "npc", "position": "standing", "fighting": 200 + index % 2})
+			people.append({"id": 200 + index, "name": "an orc", "type": "npc", "position": "standing", "fighting": 100 + index % 2})
+		chars.apply_set(people)
+		await create_timer(CombatCamera.EASE_SECONDS * 2.0 + 1.0).timeout
+		check(camera.framing, "%d against %d: the lines are framed though the player hits nobody" % [each, each])
+		var screen: Vector2 = root.get_visible_rect().size
+		var box: Rect2 = on_screen(camera, rig)
+		check(root.get_visible_rect().encloses(box), "%d against %d: nobody is cut off: %s of %s" % [each, each, box, screen])
+		sizes[each] = rig.camera.size
+		if each == FIELD_EACH:
+			var share: float = maxf(box.size.x / screen.x, box.size.y / screen.y)
+			check(share > 0.5, "%d against %d: the fight fills the picture: %s of %s" % [each, each, box.size, screen])
+	check(sizes[1] < sizes[FIELD_EACH] * 0.9, "a duel is seen from nearer than a battle: %.1f, %.1f" % [sizes[1], sizes[FIELD_EACH]])
+	for turn: int in range(3):
+		chars.apply_add({"id": 150, "name": "a soldier", "type": "npc", "position": "standing", "fighting": 200})
+		await create_timer(CombatCamera.EASE_SECONDS).timeout
+		chars.apply_remove(150)
+		await create_timer(CombatCamera.EASE_SECONDS).timeout
+		check(absf(rig.camera.size - sizes[FIELD_EACH]) <= sizes[FIELD_EACH] * 0.1, "one who comes and goes leaves the camera be: %.1f, was %.1f" % [rig.camera.size, sizes[FIELD_EACH]])
+	rig.camera.size = 25.0
+	await create_timer(CombatCamera.EASE_SECONDS + 0.5).timeout
+	check(is_equal_approx(rig.camera.size, 25.0), "the player's own zoom wins over the framing: %.1f" % rig.camera.size)
+	end_camera_fight(fight)
 
 func crowd_camera_checks(rig: OrbitRig, vitals: CharVitals, camera: CombatCamera) -> void:
 	var ease: float = CombatCamera.EASE_SECONDS + 0.2

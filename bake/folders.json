@@ -36,6 +36,7 @@
     "bake.shared.grid",
     "bake.shared.ground_reach",
     "bake.shared.hand_layer_files",
+    "bake.shared.hand_values",
     "bake.shared.keys",
     "bake.shared.kit_ways",
     "bake.shared.land_codecs",
@@ -439,7 +440,8 @@
     "bake.rooms.transform_rooms"
    ],
    "imports": {
-    "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer"
+    "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer",
+    "bake.edges.edge_pieces": "the edges step's interface: which sides a framed way leaves by, read from its side_row pieces"
    },
    "code": {
     "rooms": {
@@ -500,6 +502,7 @@
     "bake.edges.exits",
     "bake.edges.frames",
     "bake.edges.hand_entrances",
+    "bake.edges.house_receipts",
     "bake.edges.houses",
     "bake.edges.kinds",
     "bake.edges.kit_face",
@@ -682,6 +685,7 @@
     "bake.land.land_pieces",
     "bake.land.land_stage",
     "bake.land.landform_field",
+    "bake.land.layer_receipts",
     "bake.land.pits",
     "bake.land.read_stage",
     "bake.land.readings",
@@ -1010,6 +1014,7 @@
     "bake.ways.gate_pieces",
     "bake.ways.gate_queue",
     "bake.ways.kinds",
+    "bake.ways.land_receipts",
     "bake.ways.land_ways",
     "bake.ways.plate_fit",
     "bake.ways.ground_asks",
@@ -1028,6 +1033,7 @@
     "bake.ways.shell_pieces",
     "bake.ways.wall_pieces",
     "bake.ways.way_encode",
+    "bake.ways.frame_receipts",
     "bake.ways.way_export",
     "bake.ways.way_receipts",
     "bake.ways.way_heights",
@@ -1053,12 +1059,14 @@
     "bake.layout.baked_layout": "the layout step's interface: the land stage's layout, put as its pieces by the step that lays it out",
     "bake.layout.land_layout": "the land stage's layout the ways are placed on: frames, rects, the ground records, the plates (LandLayout)",
     "bake.edges.land_ask": "the edge step's land answers (land_answer pieces) the rooms' boundary reads when the ways are placed",
+    "bake.edges.look_receipts": "carry: the way export answers the door and wall look lines in the same hand receipt book it writes for the way lines at release step 8w",
+    "bake.land.layer_receipts": "carry: the way export answers the river and summit rows in the same hand receipt book it writes for the way lines at release step 8w",
+    "bake.edges.house_receipts": "carry: the way export answers the house lines in the same hand receipt book at release step 8w",
     "bake.edge_land.side_way_pieces": "the piece kind of the ways through a side, which the way records are read from, and its writer, whose run the layout waits for",
     "bake.side_pieces.leaf_frame": "the heights a leaf is framed at and the leaves left unframed: the way records' frames",
     "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one",
     "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of): the shell's rooms are placed by their rock's rule",
     "bake.props.kinds": "the props piece kind a way's room is woken by",
-    "bake.edges.look_receipts": "step 8w, the one writer of the receipt file, answers the door and wall look lines in the book (the edges' one reader of those lines)",
     "bake.props.prop_receipts": "step 8w, the one writer of the receipt file, answers the prop and place lines in the book (the props' one reader of those lines)",
     "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer",
     "bake.layout_rooms.solve": "land_step: share placement and vertical seating with the dry layout without importing its producer",
@@ -1215,7 +1223,7 @@
     "bake.edges.edge_index": "the edge table's index by room (edges_by_room, edges_of_rows): the edges step's one indexing of its table, read by the shell's rooms and by the frames' ways out",
     "bake.land.face_line": "the one natural face line: the shell's wander follows it",
     "bake.side_pieces.ruined_kits": "the kit a ruined room wears: the shell keeps a ruined kit's broken walls",
-    "bake.side_pieces.shell_rock": "the frame land's rule of the shell's rock (shell_rock, FIX.652): the shell's surround plane and the frame's land are one rule, and the ways out of a frame (frame_ways_out, outside_box)",
+    "bake.side_pieces.shell_rock": "the frame land's rule of the shell's rock (shell_rock, FIX.652): the shell's surround plane and the frame's land are one rule, and the ways out of a frame (frame_ways_out, outside_box), and the width of rock the mesh draws round a room (MASSIF_GROW, EDGE_OUT)",
     "bake.side_pieces.walk_step": "the walk rule: the shell's ramps are no steeper than a walk",
     "bake.ways.way_records": "the ways step's interface: the cave shell reads and seats the way records (the one reader and adjuster of ways.json.gz)",
     "bake.ways.shell_pieces": "the ways step's pieces: the shell puts its seated spots, windows and crossings as its own kinds (one writer a kind)",
@@ -1505,6 +1513,7 @@
    "modules": [
     "bake.paint.paint_stage",
     "bake.paint.paint_tiles",
+    "bake.paint.secret_walks",
     "bake.paint.site_roads",
     "bake.paint.surface_paint"
    ],
@@ -1561,11 +1570,20 @@
     "bake.far.far_levels_file",
     "bake.far.far_packed",
     "bake.far.far_rasters",
-    "bake.far.far_world"
+    "bake.far.far_world",
+    "bake.far.land_drawn",
+    "bake.far.land_place",
+    "bake.far.land_place_check",
+    "bake.far.land_place_file",
+    "bake.far.land_shown"
    ],
    "imports": {
+    "bake.coarse_plan.coarse_bodies": "far lights the forest band by the coarse plan's own rule of which cells a forest reaches",
+    "bake.edge_land.land_cells": "far asks the land's cells what is land through the edges' own reader of them, for the lit forest band",
     "bake.land_inputs.land_inputs": "far draws the land's pictures from the land inputs' pieces, read back through the owner's from_pieces and file_bytes",
+    "bake.layout.baked_layout": "far reads the miniatures' footprints from the layout's pieces through the layout's own reader of them",
     "bake.layout.room_rows": "far reads the layout's room rows piece through the layout's own reader of it",
+    "bake.paint.secret_walks": "the secret walks' patches are read back through the paint step's own reader of its pieces",
     "bake.surface.cover_field": "far draws the ground field's own rule at the far fade (at_points, Window): one rule for the near field and the far pictures",
     "bake.surface.land_table": "the land shader's binding table (the far fade, the ground maps, the far bindings) is one table for the near and far pictures"
    },
@@ -1578,6 +1596,11 @@
     "far_rasters": {
      "python": [
       "bake.far.far_rasters"
+     ]
+    },
+    "land_place": {
+     "python": [
+      "bake.far.land_place"
      ]
     }
    },
@@ -1593,7 +1616,7 @@
       "bake/steps/far_tiles.gd"
      ],
      "shader_reach": [
-      "src/shared/world/shaders/world_terrain_bake.gdshader"
+      "bake/land_painter/world_terrain_bake.gdshader"
      ]
     },
     "far_packed": {
@@ -1609,6 +1632,26 @@
      "godot": [
       "bake/steps/far_rasters.gd"
      ]
+    },
+    "land_drawn": {
+     "python": [
+      "bake.far.far_levels"
+     ],
+     "stop": [
+      "bake.far.far_packed"
+     ],
+     "godot": [
+      "bake/steps/far_tiles.gd",
+      "bake/steps/land_painter_bind.gd"
+     ],
+     "shader_reach": [
+      "bake/land_painter/land_reduce.gdshader",
+      "bake/land_painter/land_tone.gdshader",
+      "bake/land_painter/world_terrain_bake.gdshader"
+     ]
+    },
+    "land_place": {
+     "code": "land_place"
     }
    }
   },
@@ -1693,7 +1736,8 @@
     "bake.ways.way_records": "game_ends: the way records' ends the game's load places the ways by (the ways' one reader of the records file)",
     "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
     "bake.people.people_pieces": "doc_of: the people pieces read from the store instead of people.json",
-    "bake.cave_shell.shell_members": "rooms_of: the rooms the cave shell draws, read from step 6c's pieces instead of cave_shell.bin"
+    "bake.cave_shell.shell_members": "rooms_of: the rooms the cave shell draws, read from step 6c's pieces instead of cave_shell.bin",
+    "bake.edges.edge_pieces": "the edges step's interface: which sides a framed way leaves by, read from its side_row pieces"
    },
    "code": {
     "layout": {
