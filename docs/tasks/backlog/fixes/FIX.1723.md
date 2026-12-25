@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "4335a89f5da6", "verdict": "land", "check": ["test_fact_owners.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1723.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+verification: {"scenario": "A branch that changes a shader runs shader_compile_smoke and the facts check at landing"}
+topic_plan: "self"
+fast_check: "the tests of the gate's lists"
+deep_check: "landing gate and the picture or count named in the verification"
 ---
 
 # FIX.1723 — The landing gate lets a forbidden shader form through: shader_compile_smoke is not in the landing set for a changed .gdshader, and tools/facts.py never scans shader files
