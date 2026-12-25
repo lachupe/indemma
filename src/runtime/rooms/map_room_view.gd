@@ -242,8 +242,9 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	side_facts.face_spans = across[1]
 	if aloft and flet.is_empty():
 		RoomTrees.build_deck(self, catalogue)
-	if aloft and flet.is_empty() and (tree_model.is_empty() or not RoomTrees.build_tree_model(self, catalogue, tree_model, BakedRooms.number(catalogue, id, "tree_platform"))):
 		RoomTrees.build_tree(self, catalogue)
+		if not tree_model.is_empty():
+			RoomTrees.build_tree_model(self, catalogue, tree_model, BakedRooms.number(catalogue, id, "tree_platform"))
 	TrunkOutside.build(self, catalogue)
 	for side: int in range(4):
 		climb_sides.append(BakedRooms.on_side(catalogue, id, "climb", side))

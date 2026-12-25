@@ -22,5 +22,7 @@ func run() -> void:
 		RoomTrees.build_deck(view, map)
 		check(view.has_node(^"Deck"), "a room up a tree of \"%s\" has a deck to stand on" % areas[i])
 		check_eq(view.has_node(^"Deck/Rails"), i < 2, "\"%s\" wears the set of its own people" % areas[i])
+		if i >= 2:
+			check_eq(view.find_children("*", "MultiMeshInstance3D", true, false).size(), 0, "a flet with no word of a rail has none in %s" % areas[i])
 		view.free()
 	end_test(0)
