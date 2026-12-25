@@ -121,6 +121,7 @@ func safe_layout() -> void:
 		hud.room_width_share = 0.0
 		hud.layout()
 	root.size = SIZES[0]
+	hud.set_full_transcript(true)
 	hud.set_view_mode("transcript")
 	await settle(4)
 	var log_dialog: LogSettingsDialog = app.session_controller.log_settings
@@ -130,7 +131,8 @@ func safe_layout() -> void:
 	check(transcript_area.size.x >= float(SIZES[0].x) * 0.5 and transcript_area.encloses(log_dialog.get_global_rect()),
 		"Transcript mode: the widened transcript does not squeeze the dialog area: %s" % transcript_area)
 	log_dialog.close()
-	hud.set_view_mode("world")
+	hud.set_view_mode("log")
+	hud.set_full_transcript(false)
 	await settle(3)
 
 	var before: Rect2 = hud.info.get_global_rect()

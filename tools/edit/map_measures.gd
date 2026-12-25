@@ -135,9 +135,8 @@ static func measure(catalogue: MapCatalogue, layout: MapLayout, overlay: MapOver
 			by_area[area]["dead"] = -1
 	totals["layout_warnings"] = layout.warnings.size()
 	var warned: Array[String] = []
-	var about: RegEx = RegEx.create_from_string("(?i)\\b(cells?|claim\\w*)\\b")
 	for warning: String in layout.warnings:
-		if about.search(warning) != null:
+		if SpaceNesting.is_shared_cell_warning(warning):
 			warned.append(warning)
 	totals["claimed_twice_warned"] = warned.size()
 	var result: Dictionary = {"schema": SCHEMA, "areas": Array(areas), "unknown_areas": Array(unknown),

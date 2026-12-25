@@ -1,4 +1,4 @@
-# tier: fast
+# tier: map
 extends "res://tests/test_support.gd"
 
 const SideFillFixture = preload("res://tests/side_fill_fixture.gd")
@@ -51,8 +51,8 @@ func run() -> void:
 	var land: float = 2.0
 	var base := Transform3D(Basis(Vector3.UP, 0.3) * Basis.from_scale(Vector3(0.7, 0.6, 0.56)), Vector3(4.0, land - 0.1, -3.0))
 	var course := Transform3D(Basis(Vector3.UP, 0.35) * Basis.from_scale(Vector3(0.5, 0.5, 0.4)), Vector3(4.1, land - 0.1 + 0.58, -3.0))
-	var base_custom: Color = SideDial.custom_of(dial, "block", "core", base, land)
-	var course_custom: Color = SideDial.custom_of(dial, "block", "core", course, land)
+	var base_custom: Color = SideDial.custom_of(dial, "field_wall", "core", base, land)
+	var course_custom: Color = SideDial.custom_of(dial, "field_wall", "core", course, land)
 	check(base_custom.g == DistanceDial.LINE and course_custom.g == DistanceDial.LINE and DistanceDial.upright(base_custom),
 		"a field wall's stones are on the dial as LINE")
 	for t: float in [0.0, 0.2, 0.5, 0.8, 1.0]:
@@ -88,24 +88,24 @@ func run() -> void:
 					var wanted: float = was.dot(across) * DistanceDial.size_at(dial, t, custom)
 					check(absf(now.dot(across) - wanted) < 0.0001, "a hedge thins across its side by its size (t %.1f)" % t)
 	check(SideDial.custom_of(dial, "thicket", "core", base, land).g == DistanceDial.LINE, "a hedge piece whose side is not known only gets lower")
-	check(SideDial.class_of("block", "core") == DistanceDial.LINE and SideDial.class_of("fence", "core") == DistanceDial.LINE,
+	check(SideDial.class_of("field_wall", "core") == DistanceDial.LINE and SideDial.class_of("fence", "core") == DistanceDial.LINE,
 		"what is built only gets lower")
 	var last: float = INF
 	for away: float in [0.0, 0.5, 1.0, 2.0, 3.0, SideDial.GATE_REACH, SideDial.GATE_REACH * 2.0, INF]:
-		var custom: Color = SideDial.custom_of(dial, "block", "enclosure", base, land, Vector3.ZERO, away)
+		var custom: Color = SideDial.custom_of(dial, "field_wall", "enclosure", base, land, Vector3.ZERO, away)
 		var top: float = drawn_y(dial, 1.0, base, custom, 1.0)
 		if away == 0.0:
 			check(is_equal_approx(top, drawn_y(dial, 0.0, base, Color(), 1.0)), "a wall at its gate meets the gate at full height at t 1")
 		check(top <= last + 0.00001, "a wall is never lower nearer its gate (%.1f)" % away)
 		last = top
-	check(is_equal_approx(SideDial.custom_of(dial, "block", "core", base, land, Vector3.ZERO, SideDial.GATE_REACH).b, far),
+	check(is_equal_approx(SideDial.custom_of(dial, "field_wall", "core", base, land, Vector3.ZERO, SideDial.GATE_REACH).b, far),
 		"from GATE_REACH on a wall is on the dial as any other")
 	for role: String in ["frame", "lintel", "ford", "mouth", "kit_wall", "kit_door"]:
-		check(SideDial.custom_of(dial, "block", role, base, land).g == DistanceDial.OFF, "an opening's or a kit's part (%s) is off the dial" % role)
+		check(SideDial.custom_of(dial, "field_wall", role, base, land).g == DistanceDial.OFF, "an opening's or a kit's part (%s) is off the dial" % role)
 	for mesh_name: String in ["wall", "post", "mound", "tree", "lip_crag", "lintel", "crown", "limb", "kit:cavekit/template-wall"]:
 		check(SideDial.custom_of(dial, mesh_name, "core", base, land).g == DistanceDial.OFF, "a %s is off the dial" % mesh_name)
-	check(SideDial.custom_of(dial, "block", "core", base, NAN).g == DistanceDial.OFF, "a piece with no land under it is off the dial")
-	check(SideDial.custom_of(DistanceDial.with("on", false), "block", "core", base, land).g == DistanceDial.OFF, "the dial off: no class")
+	check(SideDial.custom_of(dial, "field_wall", "core", base, NAN).g == DistanceDial.OFF, "a piece with no land under it is off the dial")
+	check(SideDial.custom_of(DistanceDial.with("on", false), "field_wall", "core", base, land).g == DistanceDial.OFF, "the dial off: no class")
 	check_tile()
 	print("Side dial: %s" % ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)

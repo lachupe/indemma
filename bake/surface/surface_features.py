@@ -102,6 +102,7 @@ def ridge_areas(ridges, plates):
                 k = 16.0 / UNIT
                 extra["toe"] = RAISE[1]
                 extra["crest_at"] = float(ridge.get("crest_at") or 0.0)
+                extra["across"] = (ridge.get("across") or {}).get(rid)
                 extra["prom"] = float((ridge.get("proms") or {}).get(rid, 0.0))
                 extra["avoid"] = [(p["ci"] + a0 * k, p["cj"] - b1 * k, p["ci"] + a1 * k, p["cj"] - b0 * k) for a0, b0, a1, b1 in (ridge.get("avoid") or {}).get(rid, ())]
                 extra["caps"] = [(p["ci"] + dx * k, p["cj"] - dy * k, f) for dx, dy, f in (ridge.get("caps") or {}).get(rid, ())]

@@ -216,7 +216,7 @@ palisaded village is drawn as from outside (`TownModel`, `PalisadeRing.stand()`)
 
 ## Bands of open country
 
-A closed side under the sky is not masonry. `RoomBands.build_band()` lays a band of the land's growth or rock along a
+A closed side under the sky is not masonry. The bake lays a band of the land's growth or rock along a
 wandering line across the edge (`band_line()`), never along the cell's straight edge: places along it
 (`band_places()`), how far it runs (`band_range()`), where it thins (`band_open()`), each piece varied in size, turn,
 lean and shade. It is drawn from the edge, not the room, so both rooms build the same band. A hedgerow
