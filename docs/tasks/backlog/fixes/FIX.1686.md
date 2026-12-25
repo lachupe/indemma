@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-25
+
+bridge_deck_crowd_smoke, red on the landed world of nb1224c (75eaca60e2), green need: 2.5 clear at the middle of the room below. World packs before and after the bake dbc409381a: 12034's floor -1.98 -> 0.80 (sides STSL -> FSFL), deck of 116166 stays at 3.51, gap 5.50 -> 2.71, so the trunk's underside hangs 0.95 to 1.88 over the floor. The river moved as a stretch: 11243-11250 up 1.3 to 3.5, 11252-11275 down 2.7 to 3.3. No other fixed bridge's gap changed by more than 0.3. First find which change of the package moved the stretch and whether those levels are intended (ledge and fall rules, bake/land/water_falls.py). Then either the river's level gives way under a fixed bridge or the bridge follows, plus a bake check on the gap. Needs a bake. Findings: bake-review-1221/checks/after-bake-map-reds-1225.md in storage.
