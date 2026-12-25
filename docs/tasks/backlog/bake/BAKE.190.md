@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-25
+
+Measured in nb1225 (<storage>/bake-logs/20261225-081519-world/step8t.log): 'producer, tables or global world input changed (global)', 70,810 families seen, 70,810 made, 0 stamps kept, 324 s in 3 Godot shards. It was the longest step of that bake. BAKE.149 stopped the needless repeat after a bake that kept the tiles; it did not split the global key (bake/room_tiles/produce.py, global_key over code, data and files). Outcome: a changed table row or world file makes only the families that read it. Compare the tiles byte for byte with a full run. Do BAKE.184 (a tree's stamp samples the land too coarsely) first, or a narrower key can keep a stale tree.
