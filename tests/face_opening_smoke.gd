@@ -28,6 +28,8 @@ func run() -> void:
 			inside += 1
 	check(inside == 0, "no face stands in the opening of a piece: %d points" % inside)
 	check(RoomFaces.in_piece({"face": true}, Vector2(4.0, 4.0)) == {"face": true}, "a side without openings is left as it is")
+	check(is_equal_approx(MapRoomView.opening_centre(8.0, [4.0, 8.0], 3, true), 8.0), "a hand-sized gate stands in the middle of the room across: %s" % MapRoomView.opening_centre(8.0, [4.0, 8.0], 3, true))
+	check(is_equal_approx(MapRoomView.opening_centre(8.0, [4.0, 8.0], 3, false), 12.0), "a way's window is counted from the middle of the room across")
 	end_test(0)
 
 func within(rows: FaceRows, high: bool) -> int:
