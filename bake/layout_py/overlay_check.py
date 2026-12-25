@@ -232,7 +232,7 @@ def valid_house_model(value):
         return False
     if value.endswith(".tscn"):
         return bool(model_doors.standing_house(value))
-    if value.startswith(model_doors.PLAIN):
+    if value.startswith(model_doors.PLANS):
         return value.endswith(".json") and bool(model_doors.standing_house(value))
     return value.endswith(MODEL_SUFFIX)
 

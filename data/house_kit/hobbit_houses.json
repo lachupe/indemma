@@ -67,7 +67,7 @@
           "eave": 2.8,
           "rise": 4.3,
           "steep_ends": 0.6,
-          "front": [["window-headed", 0.4, 0.65], ["window-headed", 1.9, 0.65], ["door-carved", 4.0, 0.65]],
+          "front": [["window-headed", 0.4, 0.65], ["window-headed", 1.9, 0.65], ["door-carved", 4.0, 0.2]],
           "east": [["window-great", -2.0, 0.65], ["window-great", 2.0, 0.65]],
           "west": [["window-round", -3.6, 1.4]],
           "feet": [["east", 0.0], ["east", -3.8]]
@@ -96,7 +96,7 @@
           "feet": [["back", 0.0], ["east", -2.0], ["west", -3.0]]
         }
       ],
-      "steps": 4,
+      "steps": 1,
       "chimneys": [[1.8, 5.2, 7.85], [-4.2, 7.2, 7.3], [0.6, -8.0, 7.0]]
     },
     "stone-hall": {

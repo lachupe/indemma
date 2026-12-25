@@ -401,9 +401,9 @@ def blades(name, spots):
         tone = meadow(place[0], place[2]) * lot.uniform(0.8, 1.12)
         side = np.array((out[2], 0.0, -out[0]))
         full = lot.random() ** 1.6
-        for _ in range(3 + round(6 * full)):
+        for _ in range(8 + round(6 * full)):
             foot = np.array(place) + side * lot.uniform(-0.1, 0.1) * (1.0 + full) + np.array(out) * lot.uniform(-0.12, 0.03)
-            high, lean, wide = lot.uniform(0.07, 0.16) * (1.0 + 1.1 * full), lot.uniform(0.02, 0.12) * (1.0 + full), lot.uniform(0.02, 0.034) * (1.0 + 0.5 * full)
+            high, lean, wide = lot.uniform(0.07, 0.16) * (1.0 + 1.1 * full), lot.uniform(0.02, 0.12) * (1.0 + full), lot.uniform(0.012, 0.02)
             tip = foot + np.array((0.0, high, 0.0)) + np.array(out) * lean + side * lot.uniform(-0.06, 0.06)
             low = [grown.at(foot + side * wide * a + np.array(out) * wide * b - np.array((0.0, 0.05, 0.0)), tone) for a, b in ((-1.0, -0.4), (1.0, -0.4), (0.0, 1.0))]
             top = grown.at(tip, np.minimum(tone * 1.12, 1.0))
@@ -823,10 +823,7 @@ def walls_of(table, house, level):
     for name, at, turn in openings_of(spec):
         shape = openings[name]
         door = name.startswith("door")
-        if level == FAR:
-            held = far_opening(shape, name, spec["paint"])
-        else:
-            held = stones(shape, name, True, level) if door else window(shape, name, level)
+        held = far_opening(shape, name, spec["paint"]) if level == FAR else stones(shape, name, True, level) if door else window(shape, name, level)
         made += stood(held, (at[0], at[1] + shape["high"] / 2, at[2]), turn)
         if door:
             made += stood(flight(1 if level == FAR else spec["steps"], at[1], {NEAR: 7, MIDDLE: 3, FAR: 3}[level]), (at[0], 0.0, at[2]), turn)

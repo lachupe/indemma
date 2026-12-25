@@ -8,12 +8,16 @@ const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const OUTER_FILES: Array[String] = [OUTER_PATH, "res://data/house_kit/outer/forts.json"]
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
+const HOBBIT_FOLDER: String = "res://data/house_kit/hobbit/"
+const PLAN_FOLDERS: Array[String] = [PLAIN_FOLDER, HOBBIT_FOLDER]
 const DETAIL_PATH: String = "res://data/house_kit/detail_levels.json"
 const PLOT_FOLDER: String = "res://data/house_kit/plots/"
 const SHELL_FOLDER: String = "res://data/house_kit/shells/"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
 const PLAN_FOOT_META: StringName = &"house_kit_plan_foot"
+const TURF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_turf.gdshader")
+const TURF_FALLBACK: Color = Color("6f8a4a")
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const PROUD: float = 0.46
 const OLD: float = 0.55
@@ -514,7 +518,19 @@ static func shade_of(house: String) -> float:
 	return spread * (2.0 * fposmod(house.hash() * GOLDEN, 1.0) - 1.0)
 
 
+static func turf_material() -> Material:
+	var maps: Dictionary[String, Texture] = {}
+	for parameter: String in LandTable.GROUND_MAPS:
+		var layers := MaterialLibrary.texture_layers(LandTable.GROUND_MAPS[parameter])
+		if layers == null:
+			return Smial.turf_material(TURF_FALLBACK)
+		maps[parameter] = layers
+	return MaterialLibrary.shaded_with(TURF_SHADER, maps)
+
+
 static func _crown_material(kind: String, colour: String) -> Material:
+	if kind == "turf":
+		return turf_material()
 	var mat := HouseScans.material_for(kind, colour)
 	if TypedRead.flag(TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind), "courses") and mat is ShaderMaterial:
 		(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
@@ -687,6 +703,19 @@ class Sheet:
 			normals.append_array(laid.normals)
 			coords.append_array(laid.coords)
 			tones.append_array(laid.tones)
+			match laid.only:
+				"near":
+					for at: int in laid.index:
+						near.append(from + at)
+					continue
+				"middle":
+					for at: int in laid.index:
+						middle.append(from + at)
+					continue
+				"far":
+					for at: int in laid.index:
+						far.append(from + at)
+					continue
 			for at: int in laid.index:
 				near.append(from + at)
 			for at: int in laid.bold:
@@ -1132,19 +1161,20 @@ static func warm_drawn() -> Array[Dictionary]:
 				(node as MapRoof).set_faded(faded)
 		drawn.append({"piece": holder, "bare": true})
 	var leaves := Node3D.new()
-	for file: String in DirAccess.get_files_at(PLAIN_FOLDER):
-		if file.get_extension() != "json":
-			continue
-		var plan: Dictionary = JsonFile.fixed(PLAIN_FOLDER + file)
-		for part: Array in plan_parts(plan, Pour.new()):
-			if str(part[3]).is_empty():
+	for folder: String in PLAN_FOLDERS:
+		for file: String in DirAccess.get_files_at(folder):
+			if file.get_extension() != "json":
 				continue
-			var mesh: Mesh = part[0]
-			var material: Material = part[2]
-			var leaf := MeshInstance3D.new()
-			leaf.mesh = mesh
-			leaf.material_override = material
-			leaves.add_child(leaf)
+			var plan: Dictionary = JsonFile.fixed(folder + file)
+			for part: Array in plan_parts(plan, Pour.new()):
+				if str(part[3]).is_empty():
+					continue
+				var mesh: Mesh = part[0]
+				var material: Material = part[2]
+				var leaf := MeshInstance3D.new()
+				leaf.mesh = mesh
+				leaf.material_override = material
+				leaves.add_child(leaf)
 	drawn.append({"piece": leaves})
 	var portal := PortalIcon.new()
 	for path: String in OUTER_FILES:
@@ -1279,7 +1309,10 @@ static func leaf_parts(src: Dictionary, piece: Dictionary, size: Vector3, pose: 
 
 
 static func is_plan(path: String) -> bool:
-	return path.begins_with(PLAIN_FOLDER)
+	for folder: String in PLAN_FOLDERS:
+		if path.begins_with(folder):
+			return true
+	return false
 
 
 static func is_shell(path: String) -> bool:

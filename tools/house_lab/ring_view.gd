@@ -3,7 +3,6 @@ extends SceneTree
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const GROUND: Shader = preload("res://tools/house_lab/ring_ground.gdshader")
-const TURF: Shader = preload("res://tools/house_lab/turf.gdshader")
 const SCENE: String = "res://tools/house_lab/bree_ring_view.json"
 const GATES: String = "res://data/props/gate_assembly.json"
 const PIECES: String = "res://data/props/imported_pieces.json"
@@ -347,13 +346,7 @@ func look_for(said: Array) -> Material:
 	var paint := TypedRead.text_of(said[1])
 	var key: String = kind + ":" + paint
 	if not looks.has(key):
-		if kind == "turf":
-			var maps: Dictionary = {}
-			for parameter: String in LandTable.GROUND_MAPS:
-				maps[parameter] = load(LandTable.GROUND_MAPS[parameter]) as Texture
-			looks[key] = MaterialLibrary.shaded_with(TURF, maps)
-		else:
-			looks[key] = HouseKitCrown._crown_material(kind, paint)
+		looks[key] = HouseKitCrown._crown_material(kind, paint)
 	return looks[key]
 
 
