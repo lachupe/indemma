@@ -34,6 +34,12 @@ func webs_in(map: MapCatalogue, overlay: MapOverlay, id: String) -> Array[Dictio
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, id)
+	if map.has_meta(&"cave_shells"):
+		view.boundary_styles.fill("stone")
+		var old: Node = view.get_node_or_null("Props")
+		if old != null:
+			view.remove_child(old)
+			old.free()
 	if not view.has_node("Props"):
 		MapProps.build(view, map, overlay)
 	var found: Array[Dictionary] = []
