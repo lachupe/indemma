@@ -653,7 +653,7 @@ def verify_way_records(w, expect):
     surfaces = {room: (reach, float(floors[room]["floor"])) for room, reach in w.water().get("rooms", {}).items() if room in floors}
     faults = way_rules.ground_faults(ends, rects, land_at, surfaces)
     expect(not faults, told("a way over the ground runs between its two rooms on the land", faults), "ways_on_ground", len(faults))
-    faults = way_rules.stand_faults(ends)
+    faults = way_rules.stand_faults(ends, rects)
     expect(not faults, told("a way in its room stands on its floor, a storey long", faults), "ways_stand", len(faults))
     carried = {room: float(row["floor"]) for room, row in floors.items() if "core" in row}
     expect.note("ways_stand", told("a way down's lid lies at the land", way_rules.lid_faults(ends, carried, rects, land_at, surfaced_rooms(w.folder))))
@@ -661,7 +661,7 @@ def verify_way_records(w, expect):
     expect(not faults, told("a traveller arrives beside his way, off every way", faults), "ways_arrive", len(faults))
     faults = way_rules.column_faults(ends, rects)
     expect(not faults, told("a linked way stands in its column", faults), "way_columns", len(faults))
-    faults = way_rules.lean_faults(ends) + way_rules.ladder_faults(ends, land_at)
+    faults = way_rules.lean_faults(ends, rects) + way_rules.ladder_faults(ends, land_at)
     expect(not faults, told("a climbed way leans on something or stands free", faults), "ways_lean", len(faults))
 
 

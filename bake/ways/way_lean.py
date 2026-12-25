@@ -46,35 +46,36 @@ def face_order(laid, rid, far, faces, doorways):
     return order
 
 
-def _back(direction, anchor):
-    back = ws.in_room(direction, anchor, (0.0, 0.0, float(ws.size_of(anchor)[1]) / 2.0))
+def _back(direction, anchor, frame):
+    back = ws.in_room(direction, anchor, (0.0, 0.0, float(ws.size_of(anchor)[1]) / 2.0), frame=frame)
     return back[0], -back[2]
 
 
-def against(anchor, direction, side, depth):
+def against(anchor, direction, side, depth, frame=rs.UNIT):
     if abs(well_ways.wrapf(float(anchor.get("facing", 0.0)) - rs.facing_to(direction, side), -180.0, 180.0)) > 1.0:
         return False
-    back = _back(direction, anchor)
+    back = _back(direction, anchor, frame)
     normal = rs.NORMALS[side]
-    gap = HALF - float(back[0] * normal[0] + back[1] * normal[1])
-    return depth - 0.1 <= gap <= depth + SUPPORT_REACH
+    gap = frame.along(side % 2, HALF) - float(back[0] * normal[0] + back[1] * normal[1])
+    reach = frame.along(side % 2, depth)
+    return reach - 0.1 <= gap <= reach + SUPPORT_REACH
 
 
-def side_support(anchor, direction, side, kind, depth):
-    back = _back(direction, anchor)
+def side_support(anchor, direction, side, kind, depth, frame=rs.UNIT):
+    back = _back(direction, anchor, frame)
     normal = rs.NORMALS[side]
-    push = HALF - depth - float(back[0] * normal[0] + back[1] * normal[1])
-    spot = (back[0] + normal[0] * ws.F(push), back[1] + normal[1] * ws.F(push))
+    push = rs.reach(frame, side, depth) - float(back[0] * normal[0] + back[1] * normal[1])
+    spot = frame.from_shape((back[0] + normal[0] * ws.F(push), back[1] + normal[1] * ws.F(push)))
     return {"kind": kind, "side": presentation.SIDES[side], "at": [snapped(spot[0], 0.01), snapped(spot[1], 0.01)],
             "normal": [snapped(-normal[0], 0.01), snapped(-normal[1], 0.01)]}
 
 
-def behind(anchor, direction, depths, faces):
+def behind(anchor, direction, depths, faces, frame=rs.UNIT):
     for side in range(4):
         if side == SOUTH and str(anchor.get("placed_by", "")) == "default":
             continue
-        if faces[side] and against(anchor, direction, side, depths[side]):
-            return side_support(anchor, direction, side, "face", depths[side])
+        if faces[side] and against(anchor, direction, side, depths[side], frame):
+            return side_support(anchor, direction, side, "face", depths[side], frame)
     return {}
 
 
@@ -84,21 +85,21 @@ def depths_with(depths, side, depth):
     return out
 
 
-def _clear_of(direction, rect, other):
+def _clear_of(direction, rect, other, frame):
     return not other or ws.arrow_only(other) or "ground_way" in other \
-        or not ws.rect_intersects(ws.rect_grow(rect, rs.WAY_CLEARANCE), ws.stairwell_rect(other_of(direction), other))
+        or not ws.rect_intersects(ws.rect_grow(rect, rs.WAY_CLEARANCE), ws.stairwell_rect(other_of(direction), other, frame=frame))
 
 
-def moved_against(anchor, direction, side, doorways, depths, other):
-    placed = rs.place_against(str(anchor["way"]), direction, side, rs.corner_of(direction, side), doorways[side], depths)
+def moved_against(anchor, direction, side, doorways, depths, other, frame=rs.UNIT):
+    placed = rs.place_against(str(anchor["way"]), direction, side, rs.corner_of(direction, side), doorways[side], depths, frame)
     if not placed:
         return {}
     moved = dict(anchor)
     moved.update(placed)
     moved.pop("well", None)
     moved.pop("stepped", None)
-    rect = ws.stairwell_rect(direction, moved)
-    if not rs.fits(rect, depths) or not _clear_of(direction, rect, other):
+    rect = ws.stairwell_rect(direction, moved, frame=frame)
+    if not rs.fits(rect, depths, frame) or not _clear_of(direction, rect, other, frame):
         return {}
     return moved
 
@@ -111,7 +112,7 @@ def stand_free(anchor):
 
 
 def lean(ctx, rid, result, depths_of, doorways):
-    laid, w = ctx.laid, ctx.w
+    laid, w, frame = ctx.laid, ctx.w, ctx.frame(rid)
     order = [d for d in result if str(result[d].get("placed_by", "")) != "well"]
     order += [d for d in result if d not in order]
     for direction in order:
@@ -129,7 +130,7 @@ def lean(ctx, rid, result, depths_of, doorways):
             shared["column"] = True
             anchor["support"] = columns.support_under(laid, rid, far, shared, column, anchor) if direction == "down" and far != rid else shared
             if str(anchor.get("placed_by", "")) == "well":
-                for candidate in well_ways.well_places(str(anchor["way"]), direction, ws.size_of(anchor), column):
+                for candidate in well_ways.well_places(str(anchor["way"]), direction, ws.size_of(anchor), column, frame):
                     if str(candidate["joined"]) == "post":
                         anchor.update(candidate)
                         break
@@ -152,30 +153,30 @@ def lean(ctx, rid, result, depths_of, doorways):
         if ctx.modelled(rid, direction) or ctx.hand_stairwell(rid, direction):
             support = {"kind": "model", "of": "the way's model"}
         elif str(anchor.get("placed_by", "")) == "hand":
-            support = behind(anchor, direction, depths, faces) or {"kind": "hand"}
+            support = behind(anchor, direction, depths, faces, frame) or {"kind": "hand"}
         else:
             front = columns.front_side(laid, rid, far)
             if front >= 0:
-                if not against(anchor, direction, front, 0.0):
-                    moved = moved_against(anchor, direction, front, doorways, depths_with(depths, front, rs.SIDE_GAP), other)
+                if not against(anchor, direction, front, 0.0, frame):
+                    moved = moved_against(anchor, direction, front, doorways, depths_with(depths, front, rs.SIDE_GAP), other, frame)
                     if moved and not ctx.in_passage(rid, direction, moved):
                         anchor = moved
-                if against(anchor, direction, front, rs.SIDE_GAP):
-                    support = side_support(anchor, direction, front, "model", rs.SIDE_GAP)
+                if against(anchor, direction, front, rs.SIDE_GAP, frame):
+                    support = side_support(anchor, direction, front, "model", rs.SIDE_GAP, frame)
                     support["of"] = "the far room's frame front"
             if not support:
-                support = behind(anchor, direction, depths, faces)
+                support = behind(anchor, direction, depths, faces, frame)
             if not support:
                 for side in face_order(laid, rid, far, faces, doorways):
-                    moved = moved_against(anchor, direction, side, doorways, depths, other)
+                    moved = moved_against(anchor, direction, side, doorways, depths, other, frame)
                     if moved and bool(moved.get("fit_plate", False)):
                         moved = ctx.plate_fitted(rid, moved)
-                        if not against(moved, direction, side, depths[side]):
+                        if not against(moved, direction, side, depths[side], frame):
                             moved = {}
                     if not moved or ctx.in_passage(rid, direction, moved):
                         continue
                     anchor = moved
-                    support = side_support(anchor, direction, side, "face", depths[side])
+                    support = side_support(anchor, direction, side, "face", depths[side], frame)
                     anchor["leaned"] = True
                     break
             if not support and (presentation.stands_aloft(w, rid)

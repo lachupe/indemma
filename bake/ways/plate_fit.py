@@ -11,6 +11,7 @@ from bake.shared.way_shape import F, snapped
 from bake.sockets import waterway
 from bake.ways import room_clear
 from bake.ways import room_slots as rs
+from bake.ways.way_records import RoomFrame
 
 HOLE_STEP = 0.1
 NOWHERE = "nowhere"
@@ -46,11 +47,17 @@ def max_radius(plate):
     return max([0.0] + list(plate["r"]))
 
 
-def opening_outline(placed, spot):
+def about_centre(frame):
+    """`frame` with its centre taken as the origin: the frame of a plate, whose spots are plan metres about the room's centre."""
+    return RoomFrame((0.0, 0.0), frame.dims, frame.scale)
+
+
+def opening_outline(placed, spot, frame=rs.UNIT):
+    """The opening of `placed` with its spot at `spot` (plan metres about the room's centre) as a plan rectangle (east, north, width, depth)."""
     moved = dict(placed)
-    moved["at"] = [float(spot[0]), float(spot[1])]
-    cut = ws.rect_grow(ws.hole_rect(moved), ws.opening_margin())
-    return (cut[0], -(cut[1] + cut[3]), cut[2], cut[3])
+    moved["at"] = list(frame.from_plan(spot))
+    cut = ws.rect_grow(ws.hole_rect(moved, frame=frame), ws.opening_margin())
+    return tuple(F(frame.shape(v)) for v in (cut[0], -(cut[1] + cut[3]), cut[2], cut[3]))
 
 
 def snapped32(value, step):
@@ -63,10 +70,12 @@ def distance(a, b):
     return F(math.sqrt(float(F(dx * dx + dy * dy))))
 
 
-def clear_at(placed, p):
-    moved = dict(placed)
-    moved["at"] = [float(p[0]), float(p[1])]
-    return rs.clear_of_people(ws.stairwell_rect("down", moved))
+def moved_to(placed, p, frame=rs.UNIT):
+    return dict(placed, at=list(frame.from_plan(p)))
+
+
+def clear_at(placed, p, frame=rs.UNIT):
+    return rs.clear_of_people(ws.stairwell_rect("down", moved_to(placed, p, frame), frame=frame), frame)
 
 
 def nearest_opening(plate, outline, spot, room, half, takes):
@@ -108,15 +117,11 @@ def nearest_opening_loop(plate, outline, spot, room, half, takes):
     return None
 
 
-def moved_to(placed, p):
-    return dict(placed, at=[float(p[0]), float(p[1])])
-
-
-def fit_once(plate, placed, dry=None):
+def fit_once(plate, placed, dry=None, frame=rs.UNIT):
     dry = dry or (lambda _placed: True)
     at = placed["at"]
-    spot = (F(at[0]), F(at[1]))
-    outline = opening_outline(placed, spot)
+    spot = tuple(F(v) for v in frame.in_plan(at))
+    outline = opening_outline(placed, spot, frame)
     how = "kept"
     if not plate_rim.opening_on(plate, outline) or not dry(placed):
         ex, ey = outline[0] + outline[2], outline[1] + outline[3]
@@ -128,7 +133,7 @@ def fit_once(plate, placed, dry=None):
             found = None
             for clear in (True, False):
                 def takes(p, clear=clear):
-                    return (not clear or clear_at(placed, p)) and dry(moved_to(placed, p))
+                    return (not clear or clear_at(placed, p, frame)) and dry(moved_to(placed, p, frame))
                 for half in (side, 0.0):
                     if found is None:
                         found = nearest_opening(plate, outline, spot, room, half, takes)
@@ -136,14 +141,15 @@ def fit_once(plate, placed, dry=None):
                 spot = found
                 how = "moved"
     result = dict(placed)
-    result["at"] = [snapped(spot[0], 0.01), snapped(spot[1], 0.01)] + list(at[2:])
+    east, north = frame.from_plan(spot)
+    result["at"] = [snapped(east, 0.01), snapped(north, 0.01)] + list(at[2:])
     result["fit_plate"] = True
     result["plate_fit"] = how
     return result
 
 
-def fit_on(plate, placed, small_way=None, own=None, dry=None):
-    fitted = own if own else fit_once(plate, placed, dry)
+def fit_on(plate, placed, small_way=None, own=None, dry=None, frame=rs.UNIT):
+    fitted = own if own else fit_once(plate, placed, dry, frame)
     if not small_way:
         small_way = small_kind(ws.FINISHED)
     if str(fitted.get("plate_fit", "")) != NOWHERE or "small_kind" in placed:
@@ -151,7 +157,7 @@ def fit_on(plate, placed, small_way=None, own=None, dry=None):
     small = dict(placed)
     small["way"] = str(small_way["way"])
     small["size"] = [float(small_way["size"][0]), float(small_way["size"][1])]
-    shrunk = fit_once(plate, small, dry)
+    shrunk = fit_once(plate, small, dry, frame)
     if str(shrunk.get("plate_fit", "")) == NOWHERE:
         return fitted
     shrunk["small_kind"] = str(placed.get("way", ""))
@@ -168,10 +174,10 @@ def over_channel(layout, rid, placed):
     return bool(channel) and "at" in placed and waterway.meets(channel, room_clear.piece_rect(layout, rid, "down", placed))
 
 
-def walled_floor(walls):
-    """The floor inside a room's `walls` (their depths: west, north, east, south) as a plate, for a floor the land does not make."""
-    half = ws.GRID_SIZE / 2.0
-    west, north, east, south = (half - float(depth) for depth in walls)
+def walled_floor(walls, frame=rs.UNIT):
+    """The floor inside a room's `walls` (their depths: west, north, east, south) as a plate in plan metres about the room's centre, for a
+    floor the land does not make."""
+    west, north, east, south = (frame.shape(rs.reach(frame, side, float(depth))) for side, depth in enumerate(walls))
     radii = []
     for k in range(plate_rim.BEARINGS):
         x, y = math.cos(math.tau * k / plate_rim.BEARINGS), math.sin(math.tau * k / plate_rim.BEARINGS)
@@ -187,11 +193,12 @@ def fit_on_plate(layout, rid, placed, finish, walls=None):
     entry = layout.plate(rid)
     if walls is None and (not isinstance(entry, dict) or len(entry.get("rim") or []) != plate_rim.BEARINGS):
         return placed
-    plate = walled_floor(walls) if walls is not None else plate_rim.plate_from(entry, layout.centre_of(rid))
+    frame = about_centre(RoomFrame.of(layout, rid))
+    plate = walled_floor(walls, frame) if walls is not None else plate_rim.plate_from(entry, layout.centre_of(rid))
 
     def dry(at):
         return not over_channel(layout, rid, at)
-    fitted = fit_once(plate, placed, dry)
+    fitted = fit_once(plate, placed, dry, frame)
     if str(fitted["plate_fit"]) != NOWHERE:
         return fitted
-    return fit_on(plate, placed, small_kind(finish, bool(placed.get("way_door", False))), fitted, dry)
+    return fit_on(plate, placed, small_kind(finish, bool(placed.get("way_door", False))), fitted, dry, frame)
