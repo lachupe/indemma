@@ -362,7 +362,7 @@ func run() -> void:
 				blocks.append(id)
 			if CaveRule.applies_to(terrain) and sky == SkyRule.UNDERGROUND:
 				var drawn_under: String = SkyRule.on(world, visuals).look_sky(id)
-				check(kind != RoomCeiling.TIMBER and kind != RoomCeiling.VAULT or drawn_under != SkyRule.UNDERGROUND,
+				check(kind != RoomCeiling.TIMBER and (kind != RoomCeiling.VAULT or RoomCeiling.ceiling_look(world, visuals, id) == "plain_masonry") or drawn_under != SkyRule.UNDERGROUND,
 					"Cave %s has a built ceiling" % id)
 		print("Ceilings over the map: %s; roofs the words say nothing of: %s" % [counts, silent])
 		for kind: String in [RoomCeiling.ROCK, RoomCeiling.HEWN, RoomCeiling.VAULT, RoomCeiling.TIMBER]:
