@@ -139,7 +139,7 @@ func run() -> void:
 	hud.queue_free()
 	await settle()
 	if not failed:
-		print("PASS: one strip along the top right edge, the minimap's buttons under the minimap, a link mark that never drops the link by itself")
+		print("PASS: one strip along the top right edge, the room grid and Find in the minimap's upper right corner, a link mark that never drops the link by itself")
 	end_test(1 if failed else 0)
 
 func link_clicks(hud: Hud) -> void:
