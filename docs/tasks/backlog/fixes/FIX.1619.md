@@ -68,3 +68,7 @@ Review 2026-12-25 of ff10363427, left out of the bake: HOLD. It moves floors acr
 - source: storage/topics/bugfixing-1224b/review-independent-1619.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Note 2026-12-25
+
+2026-12-25 (Bugfixing): the door tie is DROPPED by measurement (fix/1619-measured-1225 @ 356333e50c, bake/tools/door_heights_census.py, the height solve alone on the rented machine; findings storage/topics/bugfixing-1224b/1619-findings.md). In each of the three forms (2.0 per pair, 2.0 shared, 1.0 per pair) the places whose doors stand more than 2.4 m apart stay 30 of 109, as without it; 14094/14095 only goes from 9.1 to 7.4 m; 14 to 16 more exits go over their limit (11 cured), and 3,300 to 3,400 rooms move, up to 5.1 m (Tharbad 184 to 272, Grey Havens 120 to 127, Fornost 72 to 77). Cause named instead: after the first solve only 5 places are over 2.4 m; 25 more come from the later stages (hill faces, clamps, water, storeys). Do not land fix/1619-refix-1224. Next: find which later stage parts the doors of one place, starting at 14094/14095. Not proven: final baked floors (trial pass without shifts); the ticket's 110/34 are met only roughly (109/30).
