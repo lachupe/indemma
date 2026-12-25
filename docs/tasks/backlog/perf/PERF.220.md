@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Standing still in Bree, light, kit.poll and explorer.pointer together take under 1 ms a frame on the laptop, against about 4.3 ms on 2026-12-25"}
+topic_plan: "self"
+fast_check: "smokes that count the work of settled frames, red on the old source"
+deep_check: "the laptop's long-frame record standing in Bree, before and after"
 ---
 
 # PERF.220 — Standing still, the lights, the model loader and the pointer's pick do their work again every frame
