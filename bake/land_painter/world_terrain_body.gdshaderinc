@@ -80,9 +80,9 @@ vec3 land_tone_word(CoverMix cm, float wood_class) {
 	float ws[6] = float[6](cm.weights.x, cm.weights.y, (1.0 - cm.hold) * (1.0 - wood), wood, 0.0, 0.0);
 	int crop = 0;
 	for (int k = 1; k < 5; k++) {
-		crop = crop_share[k] > crop_share[crop] ? k : crop;
+		crop = crop_of(cm, k) > crop_of(cm, crop) ? k : crop;
 	}
-	if (crop_share[crop] > 0.0) {
+	if (crop_of(cm, crop) > 0.0) {
 		int kind = COVER_CROP_FIRST + crop;
 		int made_a = cover_base_row(kind, 0);
 		int made_b = cover_base_row(kind, 1);
@@ -91,7 +91,7 @@ vec3 land_tone_word(CoverMix cm, float wood_class) {
 		bool of_first = ids[0] >= 0 && (ids[0] == made_a || ids[0] == made_b || ids[0] == made_c || ids[0] == made_d);
 		bool of_second = ids[1] >= 0 && (ids[1] == made_a || ids[1] == made_b || ids[1] == made_c || ids[1] == made_d);
 		float have = (of_first ? ws[0] : 0.0) + (of_second ? ws[1] : 0.0);
-		float moved = min(crop_share[crop], have);
+		float moved = min(crop_of(cm, crop), have);
 		float keep = 1.0 - moved / max(have, 1e-6);
 		ws[0] *= of_first ? keep : 1.0;
 		ws[1] *= of_second ? keep : 1.0;

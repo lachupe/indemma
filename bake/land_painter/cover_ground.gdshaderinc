@@ -11,7 +11,6 @@ const float COVER_ROAD_BLEND = 0.2;
 uniform float accents_off = 0.0;
 uniform float accents_probe = 0.0;
 uniform float bake_pixel = 0.0;
-float crop_share[5];
 #define PIXEL_DX(v) (bake_pixel > 0.0 ? vec2(bake_pixel, 0.0) : dFdx(v))
 #define PIXEL_DY(v) (bake_pixel > 0.0 ? vec2(0.0, bake_pixel) : dFdy(v))
 #define PIXEL_WIDTH(v) (bake_pixel > 0.0 ? bake_pixel * 1.41421356 : length(fwidth(v)))
@@ -43,6 +42,10 @@ struct CoverMix {
 	float sandy;
 	float muddy;
 	float open;
+#ifdef LAND_TONE
+	vec4 crop_a;
+	float crop_e;
+#endif
 	float meadow;
 	int road_surface;
 	int road_condition;
@@ -50,6 +53,11 @@ struct CoverMix {
 	int road_condition_b;
 	float road_b;
 };
+#ifdef LAND_TONE
+float crop_of(CoverMix m, int k) {
+	return k < 4 ? m.crop_a[k] : m.crop_e;
+}
+#endif
 
 bool cover_is_grass(int kind) {
 	return kind <= 0 || kind >= COVER_BASE_KIND_COUNT || cover_table(COVER_BASE_ROW, kind * COVER_BASE_WIDTH + 9) > 0.5;
@@ -236,7 +244,8 @@ CoverMix cover_read(vec2 xz) {
 	m.home = floor(r) + 0.5;
 	cover_roads(m, r);
 #ifdef LAND_TONE
-	crop_share = float[5](0.0, 0.0, 0.0, 0.0, 0.0);
+	m.crop_a = vec4(0.0);
+	m.crop_e = 0.0;
 #endif
 	float px = PIXEL_WIDTH(xz);
 	float split = smoothstep(0.3, 0.7, texture(noise_map, xz / 13.0 + vec2(0.61, 0.37)).b * 0.7 + texture(noise_map, xz / 4.1 + vec2(0.29, 0.13)).r * 0.3);
@@ -293,7 +302,11 @@ CoverMix cover_read(vec2 xz) {
 			}
 #ifdef LAND_TONE
 			if (kind >= COVER_CROP_FIRST && kind <= COVER_CROP_LAST) {
-				crop_share[kind - COVER_CROP_FIRST] += w;
+				if (kind - COVER_CROP_FIRST < 4) {
+					m.crop_a[kind - COVER_CROP_FIRST] += w;
+				} else {
+					m.crop_e += w;
+				}
 			}
 #endif
 			float ridge = cover_ridge(kind, rows, xz, px);
