@@ -1,0 +1,29 @@
+asks: when one of two helms is sold from the inventory window and Sell is pressed again before the new listing, does nothing go out for the other helm?
+world: stand-in
+touches: nothing outside this machine
+
+the character enters an armour shop with two helms
+  ready
+  login
+  enter
+  is 20s session.playing true
+  world room 3887
+  expect 10s The King's Armoury
+  send buy 101
+  expect 10s You now have a fine leather helmet
+  send buy 102
+  expect 10s You now have a great helm
+the inventory window shows both helms
+  press Inventory
+  reads 30s InventoryWindow great helm
+  reads 10s InventoryWindow fine leather helmet
+selling one helm and pressing Sell again before the new listing leaves the other helm unsold
+  set Inventory.window.selected_source {"kind":"mume_item","role":"inventory","index":0,"name":"a great helm","count":1}
+  call Inventory.window.refresh_action_bar
+  press Sell
+  expect 10s You sell a great helm
+  press Sell
+  wait 2
+  send inventory
+  expect 10s a fine leather helmet
+  reads 10s InventoryWindow fine leather helmet
