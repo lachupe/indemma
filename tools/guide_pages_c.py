@@ -26,10 +26,10 @@ def finding_your_way(shots_dir, _by_cmd):
     g.arrow(s, (266, 366), (646, 296), 18, 4)
 
     g.note(s, (924, 72), "magnifying glass:\nFind a room by name", 24, -1.5)
-    g.arrow(s, (916, 114), (820, 122), 12, 5)
+    g.arrow(s, (916, 114), (850, 122), 12, 5)
 
     g.note(s, (924, 214), "grid icon:\ntoggle room grid", 24, 1.5)
-    g.arrow(s, (916, 236), (792, 134), -18, 6)
+    g.arrow(s, (916, 236), (822, 134), -16, 6)
 
     g.mascot(s, 1100, 540, 1.0, "point", seed=7)
     return s
