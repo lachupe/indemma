@@ -62,7 +62,7 @@ float sea_phase(vec2 xz, float time, vec2 head, float len, float warp, float pac
 }
 
 // The sea's waves (TODO 5.13, the user, 2026-10-16: "the gulf improvements ... shader for the waves"), read at the
-// world position, so that a room's sea (terrain_body.gdshaderinc) and the world's (world_terrain.gdshader) run on as
+// world position, so that a room's sea (water_surface.gdshader) and the world's (world_terrain.gdshader) run on as
 // one water across an open side. Long low swells come in from the open sea in the west, three Gerstner trains a little
 // apart in heading and length (FEAT.376), their crests broken by a slow warp so they never stand as ruled lines;
 // deep-water pace (sqrt of the length), slowed to a calm sea's. A Gerstner sea moves its water sideways too: the colour
@@ -140,7 +140,7 @@ float sea_surf(vec2 xz, float edge, float time, float strength) {
 
 // The flow across a room at `local` (the room's own units, -8 to 8 either way), from the four corners' flow: `north_corners` the
 // north-west's xy and the north-east's zw, `south_corners` the south's (a room's flow_north and flow_south uniforms). The rooms
-// round a corner share its flow, so the ripples run on across the sides (the ground's terrain_body and the water over a bottom's
+// round a corner share its flow, so the ripples run on across the sides (the water sheets and the water over a bottom's
 // water_surface both use it; it was copied into each).
 vec2 water_flow_at(vec2 local, vec4 north_corners, vec4 south_corners) {
 	vec2 t = clamp((local + 8.0) / 16.0, vec2(0.0), vec2(1.0));

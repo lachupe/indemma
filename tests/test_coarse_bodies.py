@@ -8,6 +8,7 @@ import numpy as np
 
 from bake.coarse_plan import coarse_bodies as cb
 from bake.coarse_plan import plan_world as pw
+from bake.inputs import side_words
 
 
 def room(x, y, terrain="HILLS", floor=10.0, z=0, **more):
@@ -338,10 +339,32 @@ class Words(unittest.TestCase):
     def test_a_sentence_about_every_side_reaches_each_side(self):
         text = "The river meanders. You see huge cliff walls on either side of you. The river leaves east."
         for side in ("north", "south", "west"):
-            self.assertIn("cliff walls", pw.side_sentences(text, side))
-            self.assertNotIn("leaves", pw.side_sentences(text, side))
-        self.assertIn("hills", pw.side_sentences("Low hills rise all around.", "north"))
-        self.assertEqual(pw.side_sentences("A path runs on.", "north"), "")
+            self.assertIn("cliff walls", side_words.side_sentences(text, side))
+            self.assertNotIn("leaves", side_words.side_sentences(text, side))
+        self.assertIn("hills", side_words.side_sentences("Low hills rise all around.", "north"))
+        self.assertEqual(side_words.side_sentences("A path runs on.", "north"), "")
+
+    def test_a_fronted_clause_gives_each_side_only_its_own_words(self):
+        text = "To the north a cobbled road leads on and to the south tall hazel hedges bar the way."
+        self.assertIn("cobbled road", pw.side_sentences(text, "north"))
+        self.assertNotIn("hazel", pw.side_sentences(text, "north"))
+        self.assertIn("hazel hedges", pw.side_sentences(text, "south"))
+        self.assertNotIn("cobbled", pw.side_sentences(text, "south"))
+
+    def test_words_about_two_sides_at_once_stay_whole_for_both(self):
+        text = "A thick hedge runs to the east and west."
+        for side in ("east", "west"):
+            self.assertIn("thick hedge", pw.side_sentences(text, side))
+        text = "The path turns to the west and to the north here."
+        for side in ("west", "north"):
+            self.assertEqual(pw.side_sentences(text, side), "the path turns to the west and to the north here.")
+
+    def test_a_piece_about_the_same_thing_is_not_split_off(self):
+        text = "Just west of the pillar the hedge runs above the gap and to the east it slopes downward."
+        for side in ("west", "east"):
+            self.assertIn("hedge runs above the gap", pw.side_sentences(text, side))
+        text = "To the north a road passes by and to the south the plains continue."
+        self.assertNotIn("plains", pw.side_sentences(text, "north"))
 
     def test_cliff_words_choose_an_escarpment_over_the_trees(self):
         rooms = row(4, terrain="FOREST", text="Huge cliff walls on either side of you lead up to the mass of trees above.")

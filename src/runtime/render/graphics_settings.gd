@@ -382,7 +382,7 @@ static func live_dynamic_scale() -> bool:
 static func write_dynamic_scale(on: bool, path: String = CFG) -> bool:
 	return store(DYNAMIC_SCALE_KEY, on, path)
 
-static func hand_ground_fine(materials: Array[ShaderMaterial]) -> void:
+static func hand_ground_fine(materials: Array[ShaderMaterial]) -> bool:
 	var on: bool = live_ground_fine()
 	var changed: bool = false
 	for each: ShaderMaterial in materials:
@@ -391,6 +391,7 @@ static func hand_ground_fine(materials: Array[ShaderMaterial]) -> void:
 			changed = true
 	if changed:
 		RenderingServer.global_shader_parameter_set("ground_fine", on)
+	return changed
 
 static func water_in(path: String = CFG) -> String:
 	return _word(stored(WATER_KEY, WATER_DEFAULT, path), WATER_CHOICES, WATER_DEFAULT)

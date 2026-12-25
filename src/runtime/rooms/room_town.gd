@@ -48,6 +48,9 @@ static func build_town_props(view: MapRoomView, rng: RandomNumberGenerator, choi
 	var things := Node3D.new()
 	things.name = "TownProps"
 	view.add_child(things)
+	var lane := HouseKitCrown.street_widths(view.id)
+	var bend := StreetDressing.lane_bend(view.catalogue_of(), view.id)
+	var plot := StreetDressing.breadth(view.catalogue_of(), view.id)
 	for i: int in range(3):
 		if rng.randf() > 0.45:
 			continue
@@ -70,25 +73,36 @@ static func build_town_props(view: MapRoomView, rng: RandomNumberGenerator, choi
 		node.rotation = Vector3(0.0, TownKit.facing(piece) + rng.randf_range(0.0, TAU), 0.0)
 		# On the ground there, which slopes towards a side where a room beside is raised.
 		node.position = grounded(view, mesh, node.basis, point) + Vector3.UP * DrawnGround.in_room(view, point)
-		if view.has_node("AlleyHouses") and overlaps_alley(view, node.transform * mesh.get_aabb()):
+		var box: AABB = node.transform * mesh.get_aabb()
+		if overlaps_alley(view, box) or (bend != Vector2.ZERO and StreetDressing.in_lane(lane, bend, box.get_center(), maxf(box.size.x, box.size.z) * 0.5, plot)):
 			node.free()
 			continue
 		node.set_meta("decorative", true)
 		things.add_child(node)
 
-static func alley_plot(lane: Vector4, side: int) -> Rect2:
+const PLOT_STEPS: int = 16
+
+static func alley_plot(lane: Vector4, side: int, bend: Vector2 = Vector2.ZERO) -> Rect2:
 	if lane.y <= 0.0 or side < 0 or side >= Grid.SIDES.size() or side % 2 != int(lane.w):
 		return Rect2()
 	var half_run := Grid.SIZE * 0.30
-	var edge := maxf(StreetDressing.lane_edge(lane, -half_run), StreetDressing.lane_edge(lane, half_run))
-	var near := maxf(edge, lane.y * 0.5) + StreetDressing.CURB_WIDTH + 0.15
 	var far := Grid.SIZE * 0.5
+	var toward := bend * (-1.0 if side < 2 else 1.0)
+	var middle := 0.0
+	if toward.x > 0.0 and toward.y <= 0.0:
+		middle = far - half_run
+	elif toward.y > 0.0 and toward.x <= 0.0:
+		middle = half_run - far
+	var edge := lane.y * 0.5
+	for step: int in range(PLOT_STEPS + 1):
+		edge = maxf(edge, StreetDressing.flank_edge(lane, bend, side, middle + half_run * (step * 2.0 / PLOT_STEPS - 1.0)))
+	var near := edge + StreetDressing.CURB_WIDTH + 0.15
 	if far - near < 4.0:
 		return Rect2()
 	var normal := RectIndex.side_normal(side)
 	var across := Vector2(normal.x, normal.z)
 	var size := across.abs() * (far - near) + across.orthogonal().abs() * half_run * 2.0
-	return Rect2(across * (near + far) * 0.5 - size * 0.5, size)
+	return Rect2(across * (near + far) * 0.5 + across.orthogonal().abs() * middle - size * 0.5, size)
 
 class AlleyHouses extends Node3D:
 	var plots: Array[Rect2] = []
@@ -114,12 +128,13 @@ static func alley_houses(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if catalogue.layout.rect_of(view.id).size != Vector2.ONE or PlayZone.has(catalogue, view.id):
 		return
 	var lane := HouseKitCrown.street_widths(view.id)
+	var bend := StreetDressing.lane_bend(catalogue, view.id)
 	var plots: Array[Rect2] = []
 	var group := AlleyHouses.new()
 	group.name = "AlleyHouses"
 	for direction: String in fronts:
 		var side := Grid.SIDES.find(direction)
-		var plot := alley_plot(lane, side)
+		var plot := alley_plot(lane, side, bend)
 		if not plot.has_area() or not catalogue.room_table.leads(view.id, direction).is_empty():
 			continue
 		if view.open_sides[side] or direction in view.doors or bool(view.shell_facts.sides[side][ShellFacts.SEGMENTED]):
@@ -144,7 +159,7 @@ static func alley_houses(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		var centre := Vector3(middle.x, top + StreetDressing.SIDEWALK_HEIGHT, middle.y)
 		var size := Vector3(plot.size.x, centre.y - bottom + 0.35, plot.size.y)
 		var base := AABB(centre - size * 0.5 - Vector3.UP * size.y * 0.5, size)
-		HouseKitCrown.add_course(holder, "Foundation", [base], HouseKitCrown.material_for("stone"))
+		HouseKitCrown.add_course(holder, "Foundation", [base], HouseScans.material_for("stone"))
 		var stretch := Vector3(plot.size.x / Grid.SIZE, 0.68, plot.size.y / Grid.SIZE)
 		HouseKitCrown.stand_house(holder, TypedRead.text(fronts, direction), centre, view.id + direction, stretch)
 	if plots.is_empty():
