@@ -236,7 +236,11 @@ func shell_webs(map: MapCatalogue, overlay: MapOverlay, box: Rect2) -> Array:
 	return [all, met]
 
 func check_hidden_way(map: MapCatalogue, overlay: MapOverlay) -> void:
-	var box := Rect2(5.0, -8.0, 4.0, 16.0)
+	shell_map(map, 8.0, 6.5, RIM, 6.5)
+	var first: Vector3 = (shell_webs(map, overlay, Rect2())[0] as Array)[0][1]
+	var out: Vector2 = Vector2(signf(first.x), 0.0) if absf(first.x) >= absf(first.z) else Vector2(0.0, signf(first.z))
+	var side := Vector2(out.y, out.x).abs()
+	var box: Rect2 = Rect2(out * 5.0 - side * 8.0, Vector2.ZERO).expand(out * 9.0 + side * 8.0)
 	shell_map(map, 8.0, 6.5, RIM, 6.5)
 	var plain: Array = shell_webs(map, overlay, box)
 	shell_map(map, 8.0, 6.5, RIM, 6.5)
@@ -245,7 +249,7 @@ func check_hidden_way(map: MapCatalogue, overlay: MapOverlay) -> void:
 	shell_map(map, 8.0, 6.5, RIM, 6.5)
 	hidden_way(map, 1, box)
 	var above: Array = shell_webs(map, overlay, box)
-	print("cave shell with a hidden way in the east wall: webs %d, meeting its opening %d; without it %d and %d; with it a storey up %d and %d" % [
+	print("cave shell with a hidden way in the wall of the first web: webs %d, meeting its opening %d; without it %d and %d; with it a storey up %d and %d" % [
 		(hidden[0] as Array).size(), hidden[1], (plain[0] as Array).size(), plain[1], (above[0] as Array).size(), above[1]])
 	check(int(plain[1]) > 0, "The wall a hidden way opens holds webs when there is no way in it: %d" % plain[1])
 	check(int(hidden[1]) == 0, "No web meets a hidden way's opening, where the rock is drawn away once the way is known: %d of %d" % [hidden[1], (hidden[0] as Array).size()])
