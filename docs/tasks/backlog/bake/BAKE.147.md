@@ -71,3 +71,8 @@ Implemented: nothing (filed while covering all open map edits)
 Validation: none
 Next action: refine and route, then a fixer
 Blockers / unverified: see the proof levels under Cause
+
+## Note 2026-12-25
+
+The code half is done under FIX.1569: 4757ba121b (2026-12-24, on main) gives the three readers one resolver, bake/inputs/room_materials.py, over all overlay layers.
+data/world/room_floors.json has `broken` at 5622 and 5704, `earth` at 109563 and 12855. Left to check: 5619 has no floor there, and 5765 needs its state and picture.
