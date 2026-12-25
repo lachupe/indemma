@@ -104,6 +104,21 @@ def moved_against(anchor, direction, side, doorways, depths, other, frame=rs.UNI
     return moved
 
 
+def beyond_above(ctx, rid, direction, far):
+    if direction != "up" or not shell_ways.shell_stacked(ctx.laid, rid, far, direction):
+        return [0.0] * 4
+    return [max(depth, 0.0) for depth in columns.under(ctx.laid, rid, far, [0.0] * 4)]
+
+
+def toward_words(ctx, rid, direction, anchor, doorways, depths, above, other, frame):
+    name = str(ctx.told(rid, direction).way.get("side", ""))
+    if name not in presentation.SIDES or above[presentation.SIDES.index(name)] <= 0.0:
+        return anchor
+    limits = [max(depth, limit) for depth, limit in zip(depths, above)]
+    moved = moved_against(anchor, direction, presentation.SIDES.index(name), doorways, limits, other, frame)
+    return moved if moved and not ctx.in_passage(rid, direction, moved) else anchor
+
+
 def stand_free(anchor):
     free = dict(anchor)
     free["branch"] = FREE
@@ -144,8 +159,14 @@ def lean(ctx, rid, result, depths_of, doorways):
             result[direction] = anchor
             continue
         depths = depths_of[direction] if direction in depths_of else ctx.depths(rid)
+        above = [0.0] * 4
         if shell_ways.shelled(anchor):
             depths = shell_ways.shell_depths(doorways)
+            above = beyond_above(ctx, rid, direction, far)
+
+        def beneath(placed, above=above, direction=direction):
+            return not any(above) or rs.stands_in(ws.stairwell_rect(direction, placed, frame=frame), above, frame)
+
         faces = face_sides(ctx, rid, doorways)
         other = result.get(other_of(direction), {})
         standing = anchor
@@ -164,7 +185,7 @@ def lean(ctx, rid, result, depths_of, doorways):
                 if against(anchor, direction, front, rs.SIDE_GAP, frame):
                     support = side_support(anchor, direction, front, "model", rs.SIDE_GAP, frame)
                     support["of"] = "the far room's frame front"
-            if not support:
+            if not support and beneath(anchor):
                 support = behind(anchor, direction, depths, faces, frame)
             if not support:
                 for side in face_order(laid, rid, far, faces, doorways):
@@ -173,7 +194,7 @@ def lean(ctx, rid, result, depths_of, doorways):
                         moved = ctx.plate_fitted(rid, moved)
                         if not against(moved, direction, side, depths[side], frame):
                             moved = {}
-                    if not moved or ctx.in_passage(rid, direction, moved):
+                    if not moved or not beneath(moved) or ctx.in_passage(rid, direction, moved):
                         continue
                     anchor = moved
                     support = side_support(anchor, direction, side, "face", depths[side], frame)
@@ -183,6 +204,8 @@ def lean(ctx, rid, result, depths_of, doorways):
                                 or (far and far in w.catalogue.rooms and presentation.stands_aloft(w, far))):
                 support = {"kind": "tree", "of": "the tree the room stands up in"}
         if not support:
+            if any(above):
+                standing = toward_words(ctx, rid, direction, standing, doorways, depths, above, other, frame)
             anchor = stand_free(standing)
         else:
             anchor["support"] = support
