@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "unit test of a way window across a gap"
 deep_check: "bake of the side records, then the count over all rows"
 track: "Bugfixing"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1719-joined-1225"
 worktree: "mume3d-bf-1719"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1719", "branch": "fix/1719-joined-1225", "started": "2026-12-25T13:02:55Z"}
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b12bffe2cc81", "verdict": "land", "check": ["test_way_window_gates.py"], "remaining": "steps 6e and 8w in one package, recount, pictures after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1719.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1719 — Bake: a way window's middle is up to 4 m off where the two rooms' rects do not touch
@@ -77,3 +78,15 @@ Rows left (acceptance 2) are listed with a reason each in docs/reviews/fix-1719-
 ## Taken over 2026-12-25
 
 Session 945cc9a8 gave this ticket to Bugfixing (its answers 9de172808ca6 and da24d22ba074). FIX.711: its branch fix/711-1225 is not to be landed again; round 2 on fix/711-higher-land-face-1225 narrows the user's Yes to land outdoors, which the user is to be told when it is shown. FIX.1719: joined on fix/1719-joined-1225 from 9c0b7f8a44 and cfb46a517a.
+
+## Independent review 2026-12-25 · b12bffe2cc81 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: b12bffe2cc81
+- verdict: land
+- check: test_way_window_gates.py
+- remaining: steps 6e and 8w in one package, recount, pictures after the bake
+- source: storage/topics/bugfixing-1224b/review-independent-1719.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
