@@ -1,59 +1,29 @@
 class_name EdgeMenu
 extends HBoxContainer
 
-# The game menu (FEAT.59; the user, 2026-10-17: no menu bar in normal play). Two small muted buttons in the minimap's
-# upper row, at the top-right corner of the window, right of the game's time: a magnifier that starts the room search
-# in the prompt field (Find a room…) and the game-menu button in the very corner, which opens the Game menu: Settings…,
-# Keys and mouse…, Log off…, Quit. The corner was chosen because it
-# covers neither the room info panel (under the player's frame, top left) nor the minimap (under this row), stays
-# whether the HUD panels are shown or not, and is the one corner the large map leaves free. Left of them stand the room
-# grid's toggle and the report flag (FEAT.463), which files a map request as `#createticket` does.
-#
-# What the menus hold is not said here: features register their entries in `registry` (MenuRegistry;
-# docs/current/hud-and-input.md, "Menus and the menu registry" has the tree), and every top-level path of it gets a drop-down drawn from it, again whenever
-# it changes. Only "Game" is opened from this corner; the others are opened by their own places: "Minimap" by the
-# minimap's right click (RoomMenu), "Settings" is the Settings window's tabs (SettingsWindow), "Character" the system
-# buttons (SystemButtons), "HUD" the single controls (the avatar, the link mark, the magnifier). Their drop-downs stay
-# drawn all the same, so that a test can read and press any path (popup_of()).
-#
-# Items show their key in the menu's own key column, right-aligned (FEAT.437 slice 9: labels, keys and checks each in
-# their column), as a shortcut that is switched off: it is drawn, but the menu never acts on it, so the key is not
-# claimed by the menu whenever it shows and never acts twice (show_key()). text_of() still gives an entry's words with
-# its key, for the Settings window's rows and the tests.
-
-## The registry's top-level path the corner button opens.
 const GAME: String = "Game"
 const SIDE: float = 14.0
 
 var registry := MenuRegistry.new()
 var windows := WindowRegistry.new()
-## Whose keys the entries show (Hud gives its own); none shows none.
 var bindings: InputBindings = null
-## The game-menu button in the corner, and the magnifier and the room grid's toggle left of it.
-var menu_button := GlyphButton.new()
+var menu_button := GearButton.new()
 var search_button := GlyphButton.new()
 var grid_button := GlyphButton.new()
-## The report flag (FEAT.463; the user, 2026-12-02: "Just add a button in the menu up there on the right side"): left of
-## the others, it runs the registry's `project.report` (CommandRunner.ask_ticket(): what is wrong, then `#createticket`).
 var report_button := GlyphButton.new()
-## The tooltip of the report flag.
 const REPORT_TIP: String = "Report a map problem here (same as #createticket)"
+const MENU_TIP: String = "Game menu"
+const SEARCH_TIP: String = "Find a room"
+const GRID_TIP: String = "Room grid"
 
-## A key pressed while a drop-down or one of its submenus is open: they are windows of their own and
-## take the keys, so whoever owns the play keys listens here.
 signal popup_key(event: InputEvent, popup: PopupMenu)
-## The magnifier was pressed.
 signal search_pressed
-## The report flag was pressed.
 signal report_pressed
 
-## Per top-level path: its drop-down, kept between redraws (the Game menu's is the corner button's).
 var _menus: Dictionary[String, PopupMenu] = {}
 var _popups: Dictionary[String, PopupMenu] = {}
 var _items: Dictionary[String, Array] = {}
-## Per path of a list that follows the room: the entry that provides it.
 var _providers: Dictionary[String, MenuRegistry.Entry] = {}
-## The registry changed since the drop-downs were drawn; drawn again once none is open.
 var _dirty: bool = true
 
 func _init() -> void:
@@ -71,14 +41,16 @@ func _init() -> void:
 	add_child(report_button)
 	grid_button.name = "GridButton"
 	grid_button.glyph = &"grid"
+	grid_button.tooltip_text = GRID_TIP
 	grid_button.pressed.connect(press_grid)
 	add_child(grid_button)
 	search_button.name = "SearchButton"
 	search_button.glyph = &"search"
+	search_button.tooltip_text = SEARCH_TIP
 	search_button.pressed.connect(func() -> void: search_pressed.emit())
 	add_child(search_button)
 	menu_button.name = "GameMenuButton"
-	menu_button.glyph = &"menu"
+	menu_button.tooltip_text = MENU_TIP
 	menu_button.pressed.connect(open_game_menu)
 	add_child(menu_button)
 
@@ -87,13 +59,9 @@ func _notification(what: int) -> void:
 		registry.clear()
 		windows.clear()
 
-# -- Drawn from the registry ------------------------------------------------------------------------
-
 func mark_dirty() -> void:
 	_dirty = true
 
-## Draws the drop-downs again if the registry changed. Called by itself between frames; a test that reads a
-## drop-down right after registering calls popup_of(), which does it first.
 func ensure_built() -> void:
 	if _dirty:
 		rebuild()
@@ -127,7 +95,6 @@ func rebuild() -> void:
 	game.add_submenu_node_item(MenuRegistry.WORLD, world, -1)
 	fill(world, MenuRegistry.WORLD)
 
-## A drop-down's signals, connected once for as long as it lives: none of them reaches a parent menu.
 func wire(popup: PopupMenu, path: String) -> void:
 	popup.add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
 	popup.add_theme_font_size_override("font_separator_size", HudStyle.SMALL_SIZE)
@@ -136,7 +103,6 @@ func wire(popup: PopupMenu, path: String) -> void:
 	popup.window_input.connect(func(event: InputEvent) -> void: popup_key.emit(event, popup))
 
 func fill(popup: PopupMenu, path: String) -> void:
-	# Frees the submenus of the last drawing with their items.
 	popup.clear(true)
 	_popups[path] = popup
 	var held: Array = []
@@ -167,7 +133,6 @@ func fill(popup: PopupMenu, path: String) -> void:
 				show_key(popup, entry)
 	_items[path] = held
 
-## The entry's key, as the menu's key column draws it: a shortcut switched off, so only drawn (see the top).
 func show_key(popup: PopupMenu, entry: MenuRegistry.Entry) -> void:
 	if bindings == null or entry.key.is_empty():
 		return
@@ -180,12 +145,10 @@ func show_key(popup: PopupMenu, entry: MenuRegistry.Entry) -> void:
 	popup.set_item_shortcut(at, shown, false)
 	popup.set_item_shortcut_disabled(at, true)
 
-## The key a drop-down's item shows in its key column, "" for none.
 static func key_shown(popup: PopupMenu, index: int) -> String:
 	var shown: Shortcut = popup.get_item_shortcut(index)
 	return shown.get_as_text() if shown != null and shown.has_valid_event() else ""
 
-## A provider's entries of the moment, as plain items.
 func fill_provider(popup: PopupMenu, entry: MenuRegistry.Entry) -> void:
 	popup.clear()
 	var held: Array = []
@@ -195,7 +158,6 @@ func fill_provider(popup: PopupMenu, entry: MenuRegistry.Entry) -> void:
 		held.append(pair[1])
 	_items[entry.child_path()] = held
 
-## An entry as the menus word it: its label, and its key where it has one.
 func text_of(entry: MenuRegistry.Entry) -> String:
 	var hint: String = bindings.hint(entry.key) if bindings != null and not entry.key.is_empty() else ""
 	return entry.label + ("   [" + hint + "]" if not hint.is_empty() else "")
@@ -206,12 +168,10 @@ func popup_of(path: String) -> PopupMenu:
 		fill_provider(_popups[path], _providers[path])
 	return _popups.get(path)
 
-## The menu's words for a registered entry, key and all; "" when there is none.
 func text_for(id: StringName) -> String:
 	var entry: MenuRegistry.Entry = registry.find(id)
 	return text_of(entry) if entry != null else ""
 
-## Every drop-down, submenus too.
 func popups() -> Array[PopupMenu]:
 	ensure_built()
 	var found: Array[PopupMenu] = []
@@ -223,7 +183,6 @@ func hide_popups() -> void:
 		if popup.visible:
 			popup.hide()
 
-## The corner button: the Game menu under it, its right edge on the window's.
 func open_game_menu() -> void:
 	var popup: PopupMenu = popup_of(GAME)
 	if popup == null or not is_inside_tree():
@@ -236,7 +195,6 @@ func open_game_menu() -> void:
 	var at := Vector2(corner.end.x - float(popup.size.x), corner.end.y + 2.0)
 	popup.popup(Rect2i(Vector2i(at.max(Vector2.ZERO)), Vector2i.ZERO))
 
-## An item of a drop-down was chosen.
 func press(path: String, id: int) -> void:
 	var held: Array = _items.get(path, [])
 	if id < 0 or id >= held.size():
@@ -252,15 +210,12 @@ func press(path: String, id: int) -> void:
 	if action.is_valid():
 		action.call()
 
-## A drop-down is about to open: its ticks and greyed entries as they are now, and the lists that
-## follow the room.
 func refresh(path: String) -> void:
 	var popup: PopupMenu = _popups.get(path)
 	if popup == null:
 		return
 	var held: Array = _items.get(path, [])
 	for id: int in range(held.size()):
-		# A list that follows the room holds its entries' Callables, which have no tick or greying.
 		if not held[id] is MenuRegistry.Entry:
 			continue
 		var entry: MenuRegistry.Entry = held[id]
@@ -285,18 +240,14 @@ func any_popup_open() -> bool:
 			return true
 	return false
 
-## The room grid's registered entry: the icon, the Settings > Interface item and the key all run its one action.
 const GRID_ENTRY: StringName = &"view.grid"
-## Whether the grid is in its soft mode (FEAT.385), set by the menu: the icon is then half lit.
 var grid_soft: Callable = Callable()
 
-## The grid icon was pressed: the entry's action, as the menu item runs it.
 func press_grid() -> void:
 	var entry: MenuRegistry.Entry = registry.find(GRID_ENTRY)
 	if entry != null and entry.action.is_valid() and entry.is_enabled():
 		entry.action.call()
 
-## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"hud.edge_menu")
 	process_frame_work(_delta)
@@ -313,21 +264,15 @@ func process_frame_work(_delta: float) -> void:
 	if _dirty and not any_popup_open():
 		rebuild()
 
-## A small drawn button, muted, the accent under the pointer: the game menu's three lines, the magnifier, the room grid's
-## hash (lit while the grid is on) or the report flag. Drawn rather than a glyph, which the font may not have (as
-## GearButton). A click only; no key. Only the report flag has a tooltip.
 class GlyphButton extends Button:
-	var glyph: StringName = &"menu"
-	## A toggle's state: drawn in the accent on a faint ground while on.
+	var glyph: StringName = &"grid"
 	var on: bool = false
-	## The grid's soft mode (FEAT.385): on, but half lit (the ground fainter, the lines dimmer).
 	var soft: bool = false
 	var fill: float = 1.0
 
 	func _init() -> void:
 		flat = true
 		focus_mode = Control.FOCUS_NONE
-		# Drawn SIDE large in the middle of a HudStyle.HIT target (FIX.452).
 		custom_minimum_size = Vector2(HudStyle.HIT, HudStyle.HIT)
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		mouse_entered.connect(queue_redraw)
@@ -390,10 +335,6 @@ class GlyphButton extends Button:
 			var along: Vector2 = Vector2(1.0, 1.0).normalized()
 			draw_line(lens + along * half * 0.55, lens + along * half * 1.2, colour, 2.2, true)
 			return
-		for row: int in 3:
-			var y: float = centre.y + (float(row) - 1.0) * half * 0.6
-			draw_line(Vector2(centre.x - half * 0.7, y), Vector2(centre.x + half * 0.7, y), colour, 1.6, true)
-
 	func draw_speaker(centre: Vector2, half: float, colour: Color) -> void:
 		var left: float = centre.x - half * 0.85
 		var body: PackedVector2Array = [Vector2(left, centre.y - half * 0.3), Vector2(left + half * 0.4, centre.y - half * 0.3),

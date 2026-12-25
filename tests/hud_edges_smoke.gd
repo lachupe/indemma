@@ -55,15 +55,16 @@ func run() -> void:
 		check(info.position.x == 0 and absf(info.position.y - hud.frame.get_rect().end.y - Hud.EDGE_PAD) < 0.5
 			and absf(info.size.x - hud.room_card_width()) < 0.5,
 			"%s: the room below the avatar, %.0f wide, the 80 characters of prose it fits (FEAT.27)" % [said, info.size.x])
-		check(absf(map_rect.end.x - size.x) < 0.5 and map_rect.position.y >= hud.game_clock.get_rect().end.y, "%s: the minimap in the top right corner: %s" % [said, map_rect])
+		check(absf(map_rect.end.x - size.x) < 0.5 and map_rect.position.y >= hud.game_clock.get_global_rect().end.y, "%s: the minimap in the top right corner: %s" % [said, map_rect])
 		check(absf(log_rect.position.x) < 0.5 and absf(log_rect.end.y - size.y) < 0.5, "%s: the log on the left and bottom edges: %s" % [said, log_rect])
 		var right: float = size.x - Hud.EDGE_PAD
 		check(absf(hud.system.get_rect().end.x - right) < 0.5 and absf(hud.stats.get_rect().end.x - right) < 0.5,
 			"%s: the system strip and the figures EDGE_PAD from the right edge" % said)
 		var regions: Dictionary[String, Rect2] = {"room": info, "frame": hud.frame.get_rect(), "log": log_rect, "minimap": map_rect,
 			"bars": hud.bars.get_rect(), "figures": hud.stats.get_rect(), "modes": hud.mode_row.get_rect(), "system": hud.system.get_rect(),
-			"clock": hud.game_clock.get_rect(),
-			"link": hud.link.get_rect()}
+			"clock": hud.game_clock.get_global_rect(),
+			"strip": hud.top_strip.get_rect(),
+			"link": hud.link.get_global_rect()}
 		var cut: PackedStringArray = []
 		for name: String in regions:
 			if not inside(regions[name], size):
@@ -71,7 +72,7 @@ func run() -> void:
 		check(cut.is_empty(), "%s: no region crosses a window edge: %s" % [said, ", ".join(cut)])
 		var overlaps: PackedStringArray = []
 		for pair: Array in [["room", "frame"], ["room", "log"], ["log", "bars"], ["bars", "figures"], ["bars", "system"], ["bars", "modes"],
-				["frame", "minimap"], ["room", "minimap"], ["link", "minimap"]]:
+				["frame", "minimap"], ["room", "minimap"], ["link", "minimap"], ["strip", "minimap"], ["strip", "frame"]]:
 			if (regions[pair[0]] as Rect2).grow(-0.5).intersects(regions[pair[1]] as Rect2):
 				overlaps.append("%s over %s" % pair)
 		var group: Rect2 = Rect2(hud.group.position, hud.group.size)

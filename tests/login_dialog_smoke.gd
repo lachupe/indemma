@@ -315,7 +315,7 @@ func run() -> void:
 	gate.set_in_game(false)
 	await settle()
 	check(not app.hud.log_layer.visible and not gate.login_chip.visible, "before the login: no transcript and no chip")
-	check(not app.hud.top_status.visible and app.hud.pregame_bar.visible and app.hud.settings_button.visible and app.hud.quit_button.visible,
+	check(not app.hud.top_strip.status.visible and app.hud.pregame_bar.visible and app.hud.settings_button.visible and app.hud.quit_button.visible,
 		"before the game: the status pills hidden, Settings and Quit shown")
 	press(KEY_ESCAPE)
 	await settle()

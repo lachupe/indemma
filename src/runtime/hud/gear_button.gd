@@ -1,17 +1,13 @@
 class_name GearButton
 extends Button
 
-# The small muted gear at the far left of the prompt line that opens the Log & Transcript settings (FEAT.57, decision
-# 1). Drawn rather than a glyph, which the monospace font may not have: eight teeth round a ring, in the dim text
-# colour, the accent while the pointer is on it. A click only; no key.
-
 const SIDE: float = 14.0
 const TEETH: int = 8
+const HOLE: float = 0.42
 
 func _init() -> void:
 	flat = true
 	focus_mode = Control.FOCUS_NONE
-	# Drawn SIDE large in the middle of a HudStyle.HIT target (FIX.452).
 	custom_minimum_size = Vector2(HudStyle.HIT, HudStyle.HIT)
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mouse_entered.connect(queue_redraw)
@@ -30,5 +26,5 @@ func _draw() -> void:
 		var outer_point: Vector2 = centre + along * outer
 		draw_colored_polygon(PackedVector2Array([inner_point - across, outer_point - across, outer_point + across,
 			inner_point + across]), colour)
-	draw_circle(centre, ring, colour)
-	draw_circle(centre, ring * 0.42, Color(HudStyle.ink(null, &"surface_dense"), 0.9))
+	var hole: float = ring * HOLE
+	draw_arc(centre, (ring + hole) * 0.5, 0.0, TAU, 24, colour, ring - hole, true)

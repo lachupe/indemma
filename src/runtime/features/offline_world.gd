@@ -119,7 +119,8 @@ func make_buttons() -> void:
 	pause_button.pressed.connect(toggle_pause)
 	pause_button.draw.connect(draw_pause_mark)
 	buttons.add_child(pause_button)
-	hud.top.add_child(buttons)
+	hud.map_row.add_child(buttons)
+	hud.map_row.move_child(buttons, 0)
 
 func open_list(button: Button, part: String) -> void:
 	var popup: PopupMenu = hud.menu.popup_of(MENU + "/" + part)
@@ -254,7 +255,6 @@ func _process(_delta: float) -> void:
 func process_frame_work() -> void:
 	if not on:
 		return
-	place_buttons()
 	var shown: String = label_of(TIMES, time_word()) + LIST_MARK
 	if time_button.text != shown:
 		time_button.text = shown
@@ -274,16 +274,6 @@ func change_weather() -> void:
 	var dark: bool = rng.randi_range(1, DARKNESS_ONE_IN) == 1
 	weather.set_preview("", fog, "grow" if dark else "none")
 	plan_change()
-
-func place_buttons() -> void:
-	var size: Vector2 = buttons.get_combined_minimum_size()
-	var right: float = hud.map_corner.end.x
-	if hud.art_corner.visible and hud.info.art_thumb.visible:
-		right = hud.art_corner.position.x - BUTTON_GAP
-		size.y = maxf(size.y, hud.art_corner.size.y)
-	buttons.size = size
-	buttons.position = Vector2(right - size.x, hud.map_corner.end.y + Hud.MARGIN)
-	buttons.visible = on and hud.minimap.visible and not hud.map_large
 
 func show_state() -> void:
 	time_button.text = label_of(TIMES, time_word()) + LIST_MARK

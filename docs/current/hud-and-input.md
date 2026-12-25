@@ -64,8 +64,8 @@ It uses the width remaining between the protected left column and the right inse
 | top left | `UnitFrame`: portrait (a click opens the profile), hit points, mana, moves, experience hairline, and the good effects' row (`CharacterEffects`), its own child: the frame lays it out and reports its height; `layout()` lays the frame out once |
 | under it | `InfoBar`, the room card; resizable right and bottom edges (`DockGrip`); Autoresize grows it to the log's top |
 | right of the Avatar and Room Info | `GroupFrames`, up to the minimap's left |
-| top centre | capture and the MMapper link mark (`LinkStatus`: the one reading of the link; with no link open it says what the start window's port look found, "MMapper ready" or "MMapper not running", and it is hidden while a start window stands, FIX.471) |
-| top right | `GameClockLabel` in the very corner, the `EdgeMenu` glyphs (magnifier, game menu) left of it (FEAT.266); the minimap under them, with a bottom-left resize grip and its preferred size saved per character |
+| top right | `TopStrip`, one strip at the window's top and right edge (FEAT.775), left to right: the sound button, the transcript chip, the capture, FPS and examine marks (`attach_capture_mark()`, ranked), `GameClockLabel`, the link mark (`LinkStatus`: an icon tinted by the one reading of the link, no words; its tooltip says the reading, the quality and what a click does; a click connects or cancels a waiting connection, and while connected or connecting offers Disconnect; with no link open the reading is what the start window's port look found, and it is hidden while a start window stands, FIX.471), the report flag and the gear (`GearButton`, the game menu) in the corner. The strip is right-aligned: growing texts push to the left, and the FPS text stops short of the player's frame (`TopStrip.has_room()`). Nothing stands at the top centre |
+| under the minimap | `Hud.map_row`, right-aligned to the minimap's right edge, tops lined up: the offline world's Time, Weather, Ground and pause buttons, the place picture, the room grid and Find (`EdgeMenu`'s buttons, mounted here); hidden with the minimap and under the large map. The minimap has a bottom-left resize grip and its preferred size saved per character |
 | bottom left | `ConsolePanel`: the Log and command row, `LOG_SHARE` of the width (340–460 px), height dragged from its top edge |
 | bottom middle | The action block includes followers' orders, the fight line, quick actions and twelve skill and spell cells. The cells split into two rows where needed. |
 | bottom right | `StatusCorner` stacks effects and notices over the Stats header (`Tgt:` and `Door:`), OB/DB/PB, modes and system buttons. A click on the door opens its actions. Stat peek replaces the rows while shown. |
@@ -116,7 +116,7 @@ calls over the bar), and the mood letters in the mode row (`tests/fight_prompt_s
 Every corner block stands on the HUD's corner grounds (`HudCorners`, `hud_corners.gd`, the first child of the HUD
 layer; FEAT.266): the player frame and the room card (top left, 0.85 and 0.78, one profile across so they join without a
 seam), the log's written lines (0.55, the Log background setting, saved as `log_ground`; the lines stand on the command
-row) and the command row with C·R·S·W (bottom left, 0.85), the lower-right block (0.85) and the clock strip (top right,
+row) and the command row with C·R·S·W (bottom left, 0.85), the lower-right block (0.85) and the top strip (top right,
 0.85). Each is darkest in its screen corner, runs on to the screen's edges there and eases out toward the scene; the
 scene's centre stays clear ([style guide](ui-style.md), `tests/hud_corners_smoke.gd`).
 
@@ -155,7 +155,7 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 | `Settings/Log & Transcript` | After Profiles & Data, in order: Room descriptions in the transcript, Boards and viewed texts in the transcript, Stat in the transcript, Automatic commands in the Log. Both shortcuts update the same settings as the dialog. |
 | `Minimap/<section>` | the minimap's right-click menu (`RoomMenu.add_minimap_sections()`): View (High view, Third person, First person, Reset view, Nearby view, Whole map, Face north; FEAT.291's view modes), Map (Find a room…, Go through, Discovery mode, Exit lines inside places) |
 | `Character` | the system buttons and their "…": Character sheet, Skills and spells, Inventory, Trophies, Shop, Guild, Inn |
-| `HUD` | single controls: Play online (link mark), Characters… (Account button; in the game it sends `account` and shows the reply's list read only, FIX.470), Profile… (avatar), Report a map problem… (the report flag left of the grid icon, FEAT.463: what is wrong, then `#createticket`) |
+| `HUD` | single controls: Play online (link mark), Characters… (Account button; in the game it sends `account` and shows the reply's list read only, FIX.470), Profile… (avatar), Report a map problem… (the report flag left of the gear, FEAT.463: what is wrong, then `#createticket`) |
 | `World` | Offline controls for time of day (Dawn, Morning, Noon, Dusk, Night), day length (2 minutes, 10 minutes, As in MUME), weather (Clear, Cloudy, Rain, Storm, Snow, Blizzard), fog (No fog, Light fog, Dense fog), ground (Dry, Wet, Some snow, Deep snow, Frost, Frozen water), The Darkness and Changing weather. The three buttons below the minimap (Time, Weather, Ground, each marked ▾) open those lists on a click; a fourth, small one pauses (noon, clear, dry, nothing changing) and goes on. |
 
 Off the menu by the user's choice (FEAT.386, ADR 0165), each still a command: the rules files (`#rules`, `#import`,

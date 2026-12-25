@@ -248,8 +248,8 @@ func run() -> void:
 		var slot: Rect2 = hud.loading_slot()
 		var centred: float = clampf((hud.screen.x - line.size.x) * 0.5, slot.position.x, slot.end.x - line.size.x)
 		check(absf(line.position.x - centred) <= 1.0, "%s: the line is centred in its slot: %s, slot %s" % [window, line, slot])
-		check(line.position.y >= hud.top_status.get_rect().end.y and line.position.y <= hud.top_status.get_rect().end.y + 2.0 * Hud.MARGIN,
-			"%s: the line stands right under the status strip: %s, strip %s" % [window, line, hud.top_status.get_rect()])
+		check(line.position.y >= hud.top_strip.get_rect().end.y and line.position.y <= hud.top_strip.get_rect().end.y + 2.0 * Hud.MARGIN,
+			"%s: the line stands right under the status strip: %s, strip %s" % [window, line, hud.top_strip.get_rect()])
 		for part: Control in [hud.fight_row, hud.bars, hud.system, hud.stats, hud.console, hud.minimap, hud.frame, hud.info, hud.menu_back]:
 			check(not part.is_visible_in_tree() or not line.intersects(part.get_global_rect()),
 				"%s: in play the line covers no panel, button or log line: %s over %s %s"

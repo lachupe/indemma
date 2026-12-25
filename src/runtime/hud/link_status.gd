@@ -1,103 +1,57 @@
 class_name LinkStatus
-extends HBoxContainer
+extends Control
 
-# MMapper's link and who drives, compact, beside capture at the top of the screen (HUD v1
-# round 3; the user, 2026-10-10: "MMapper connection status ("disconnected" and in general connection state) and who
-# is driving, compacted, in the upper right corner"). It was the log's header line ("MMapper: connected · MUME
-# connected · driving"), which the log no longer has.
-#
-#     ● MMapper disconnected        brick: no link to MMapper, and no look at its port since the link went
-#     ● Looking for MMapper…        dim: no link; the start window looks at MMapper's port (MmapperProbe)
-#     ● MMapper ready               dim: no link; MMapper's port answers (after a rent, a quit, a log off)
-#     ● MMapper not running         warm: no link; nothing answers on MMapper's port
-#     ● MMapper connecting          dim
-#     ● MUME disconnected           warm: MMapper is up, MUME is not
-#     ● Connected                   moss: this window drives (sends to MUME)
-#     ● Watching                    warm: another window drives; this one only watches
-#     ● Connected · rented          the away word (MMapper's `game`) after it
-#
-# With the built-in core (FEAT.465; the user, 2026-12-02: "In case of internal mmapper, may be we should add link to
-# mume quality instead ... i'd add packetloss always to the text. Connected 28ms and 3%") the mark speaks of MUME:
-#
-#     ● MUME connecting             dim
-#     ● MUME disconnected           brick
-#     ● Connected 28ms and 3%       ping's average and the loss over the last minute (LinkQuality), always both;
-#                                   moss under 150 ms and 2 %, warm up to 300 ms or 10 %, brick beyond; before the
-#                                   first sample just "Connected"
-#     ● Connected · ping blocked    ping missing or not permitted here: said so, never 100 % loss
-#
-# The tooltip has the quality line ("ping 28 ms ±3 (min 25, max 32) · loss 3% · mume.org (TLS)") with either side; with a
-# separate MMapper the words stay MMapper's and the quality is only in the tooltip. The quality is LinkQuality's (the
-# fact link.quality); this mark only shows it, and tells it when the link to MUME is up (show_state()).
-#
-# "Connected" and "Watching" are the roles in the player's words (FIX.454, decided by Fable 2026-11-12, user asleep):
-# MMapper's "driving" and "observing" are its own.
-#
-# The session controller feeds it (SessionController.on_link_state(), on_session_state()): show_state(). A link error
-# is the hint (KeyHints, Alt), not a tooltip. A click on it links to MMapper, or unlinks (FEAT.59: the menu bar's
-# Game › MMapper link): `pressed`, which MainMenu connects to the registry's game.link.
-#
-# FIX.471 (decided by Fable, 2026-11-12): one reading of the link for the whole client. With no link open, what the
-# start window's look at MMapper's port found (show_probe()) is part of it, and the start window's status line shows
-# PROBE_WORDS too; the line here is hidden while the start window stands (StartController), so the two never disagree.
-
-## A left click on the mark.
 signal pressed
 
-## MMapper's role words as the player reads them.
 const ROLE_WORDS: Dictionary[String, String] = {"driving": "Connected", "observing": "Watching"}
-## With no link open, the port look's words and their colour token, by MmapperProbe's state.
 const PROBE_WORDS: Dictionary[String, Array] = {"probing": ["Looking for MMapper…", &"text_dim"],
 	"ready": ["MMapper ready", &"text_dim"], "absent": ["MMapper not running", &"warning"],
-	# The embedded transport (CoreTransport, ADR 0170): no program to look for, only the library.
 	"core": ["MMapper core built in", &"text_dim"], "core-missing": ["MMapper core missing", &"warning"]}
+const SIDE: float = 14.0
+const CLICK_WORDS: String = "Click to connect"
+const CANCEL_WORDS: String = "Click to cancel"
+const OFFER_WORDS: String = "Click for Disconnect"
+const DISCONNECT_WORDS: String = "Disconnect"
 
-var dot := Label.new()
-var words := Label.new()
 var link_state: String = "disconnected"
 var upstream: String = ""
 var role: String = ""
 var away: String = ""
-## MmapperProbe's state since the link last went ("" none): read only while no link is open.
 var probe: String = ""
-## Which side the link is to (FEAT.415): "MMapper" (a separate MMapper) or "Built-in core"; side_of().
 var side: String = "MMapper":
 	set(value):
 		side = value
 		refresh()
-## The link to MUME's quality (FEAT.465): its one owner, which pings only while the link to MUME is up.
 var quality := LinkQuality.new()
+var waiting: Callable = Callable()
+var menu := PopupMenu.new()
 
 func _init() -> void:
 	name = "LinkStatus"
 	HudStyle.on_theme(self, refresh)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	add_theme_constant_override("separation", 4)
-	for label: Label in [dot, words]:
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		label.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		HudStyle.shadowed(label)
-		add_child(label)
-	dot.text = "●"
-	words.clip_text = true
-	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	custom_minimum_size = Vector2(HudStyle.HIT, HudStyle.HIT)
+	size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	set_meta(HudStyle.GAME_INFO, true)
+	mouse_entered.connect(refresh)
+	mouse_exited.connect(queue_redraw)
+	menu.name = "DisconnectMenu"
+	menu.add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
+	menu.add_item(DISCONNECT_WORDS, 0)
+	menu.id_pressed.connect(func(_id: int) -> void: pressed.emit())
+	add_child(menu)
 	add_child(quality)
 	quality.changed.connect(refresh)
 	refresh()
 
-## The transport the link uses: its side's name, and the host the quality is measured to.
 func use(transport: LinkTransport) -> void:
 	quality.aim(transport)
 	side = side_of(transport)
 
-## Whether the link is to the built-in core, whose mark speaks of MUME.
 func embedded() -> bool:
 	return side != "MMapper"
 
-## The link's state (MumeLink: disconnected, connecting, connected), MUME's state as MMapper reports it, this window's
-## role (driving, observing) and the away word ("rented", "" while playing); an error goes to the hint.
 func show_state(link: String, mume: String = "", window_role: String = "", away_word: String = "", error: String = "") -> void:
 	if link != "disconnected":
 		probe = ""
@@ -109,16 +63,13 @@ func show_state(link: String, mume: String = "", window_role: String = "", away_
 	quality.live = link == "connected" and mume == "connected"
 	refresh()
 
-## What the start window's look at MMapper's port found: "probing", "ready" or "absent".
 func show_probe(state: String) -> void:
 	probe = state
 	refresh()
 
-## The side's name for a transport: the built-in core (CoreTransport) or a separate MMapper.
 static func side_of(transport: LinkTransport) -> String:
 	return "Built-in core" if transport is CoreTransport else "MMapper"
 
-## The words as they read now, and the token of their colour.
 func reading() -> Array:
 	if link_state == "disconnected" and PROBE_WORDS.has(probe):
 		return PROBE_WORDS[probe]
@@ -142,20 +93,68 @@ func reading() -> Array:
 		said += " · " + away
 	return [said, ink]
 
+func words() -> String:
+	return str(reading()[0])
+
+func is_waiting() -> bool:
+	return waiting.is_valid() and bool(waiting.call())
+
+func offers_disconnect() -> bool:
+	return link_state != "disconnected" and not is_waiting()
+
+func click_words() -> String:
+	if is_waiting():
+		return CANCEL_WORDS
+	return OFFER_WORDS if offers_disconnect() else CLICK_WORDS
+
+func colour() -> Color:
+	return HudStyle.ink(self, reading()[1])
+
 func refresh() -> void:
-	var now: Array = reading()
-	words.text = str(now[0])
-	tooltip_text = quality.line()
-	# Give the top status row the full reading's width despite the label's clipping policy.
-	var font: Font = words.get_theme_font("font")
-	var font_size: int = words.get_theme_font_size("font_size")
-	custom_minimum_size.x = ceilf(font.get_string_size(words.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x \
-		+ dot.get_theme_font("font").get_string_size(dot.text, HORIZONTAL_ALIGNMENT_LEFT, -1, dot.get_theme_font_size("font_size")).x + 4.0)
-	dot.add_theme_color_override("font_color", HudStyle.ink(self, now[1]))
-	words.add_theme_color_override("font_color", HudStyle.ink(self, &"text" if link_state == "connected" else &"text_dim"))
+	var lines: PackedStringArray = [words()]
+	var measured: String = quality.line()
+	if not measured.is_empty():
+		lines.append(measured)
+	lines.append(click_words())
+	tooltip_text = "\n".join(lines)
+	queue_redraw()
+
+func press() -> void:
+	if offers_disconnect():
+		menu.reset_size()
+		var corner: Rect2 = get_global_rect()
+		var wanted := Vector2i(menu.get_contents_minimum_size().ceil())
+		menu.popup(Rect2i(Vector2i(int(corner.end.x) - wanted.x, int(corner.end.y) + 2), Vector2i.ZERO))
+		return
+	pressed.emit()
 
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
-		pressed.emit()
+		press()
+
+func _draw() -> void:
+	var ink: Color = colour()
+	var centre: Vector2 = size * 0.5
+	if is_hovered():
+		draw_rect(Rect2(Vector2.ZERO, size), Color(HudStyle.ink(self, &"accent"), 0.16))
+	var apart: float = 2.0 if link_state == "connected" else 4.6
+	var along := Vector2(1.0, -1.0).normalized()
+	for sign_of: float in [-1.0, 1.0]:
+		draw_polyline(link_outline(centre + along * apart * sign_of, along), ink, 1.6, true)
+
+static func link_outline(centre: Vector2, along: Vector2) -> PackedVector2Array:
+	var across := Vector2(-along.y, along.x)
+	var reach: float = 2.3
+	var radius: float = 1.9
+	var points := PackedVector2Array()
+	for end: float in [1.0, -1.0]:
+		for step: int in range(13):
+			var angle: float = PI * float(step) / 12.0 - PI * 0.5
+			if end < 0.0:
+				angle += PI
+			var local := Vector2(end * reach + cos(angle) * radius, sin(angle) * radius)
+			points.append(centre + along * local.x + across * local.y)
+	points.append(points[0])
+	return points

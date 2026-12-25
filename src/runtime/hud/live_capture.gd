@@ -174,7 +174,7 @@ func _ready() -> void:
 	if ctx == null:
 		return
 	if ctx.ui.hud != null:
-		ctx.ui.hud.attach_capture_mark(mark)
+		ctx.ui.hud.attach_capture_mark(mark, TopStrip.Mark.CAPTURE)
 	var link: MumeLink = ctx.session.link
 	if link != null:
 		var router: PackageRouter = ctx.session.router()

@@ -81,7 +81,7 @@ func run() -> void:
 	check(loading.details.is_visible_in_tree(), "the details can be reopened after Settings")
 	loading.details_button.pressed.emit()
 	await settle()
-	check(not app.hud.top_status.visible, "and no status pills: frame times, link, capture and examine wait for the game")
+	check(not app.hud.top_strip.status.visible, "and no status pills: frame times, link, capture and examine wait for the game")
 	loading.details_button.pressed.emit()
 	await settle()
 	app.startup.settle()

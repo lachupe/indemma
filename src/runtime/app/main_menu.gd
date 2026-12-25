@@ -478,6 +478,7 @@ func build_places(menu: EdgeMenu) -> void:
 				and frame.portrait.get_rect().has_point(click.position):
 			ports.ui.hud.menu.registry.run(&"game.profile"))
 	ports.ui.hud.link.pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"game.link"))
+	ports.ui.hud.link.waiting = session_controller.connect_held
 
 func read_input_state() -> Dictionary:
 	return {

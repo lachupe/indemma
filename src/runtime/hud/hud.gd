@@ -109,8 +109,8 @@ var marker := TargetMarker.new()
 var system := SystemButtons.new()
 var status_corner := StatusCorner.new()
 var link := LinkStatus.new()
-var top_status_back := PanelContainer.new()
-var top_status := HBoxContainer.new()
+var top_strip := TopStrip.new()
+var map_row := HBoxContainer.new()
 var variables := VariablesLine.new()
 var mode_row: ModeBadges
 var comms_drawer: Control = null
@@ -304,10 +304,20 @@ func _ready() -> void:
 	_menu_panel_pregame = HudStyle.panel(&"surface_dense", 0.0, true)
 	menu_back.add_theme_stylebox_override("panel", _menu_panel_pregame)
 	menu_layer.add_child(menu_back)
-	menu_layer.add_child(menu)
+	menu_layer.add_child(top_strip)
 	top.add_child(minimap)
 	art_corner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.add_child(art_corner)
+	art_corner.custom_minimum_size = InfoBar.ART_THUMB_SIZE
+	map_row.name = "MapRow"
+	map_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_row.alignment = BoxContainer.ALIGNMENT_END
+	map_row.add_theme_constant_override("separation", int(ORDER_GAP))
+	top.add_child(map_row)
+	map_row.add_child(art_corner)
+	for button: Button in [menu.grid_button, menu.search_button]:
+		button.reparent(map_row, false)
+		button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	map_row.minimum_size_changed.connect(queue_layout)
 	art_corner.add_child(info.art_thumb)
 	info.art_thumb.size = InfoBar.ART_THUMB_SIZE
 	info.art_thumb.visibility_changed.connect(queue_layout)
@@ -323,26 +333,15 @@ func _ready() -> void:
 	palette.changed.connect(compass.queue_redraw)
 	apply_palette()
 	top.add_child(strip)
-	top.add_child(game_clock)
-	top.add_child(sound_strip)
 	build_pregame_bar()
-	game_clock.minimum_size_changed.connect(queue_layout)
-	top_status_back.name = "TopStatusBack"
-	top_status_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top_status_back.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 0.0, true))
-	top.add_child(top_status_back)
-	top_status.name = "TopStatus"
-	top_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top_status.add_theme_constant_override("separation", 12)
-	top.add_child(top_status)
-	top_status.add_child(link)
 	transcript_chip.name = "TranscriptChip"
 	transcript_chip.flat = true
 	transcript_chip.focus_mode = Control.FOCUS_NONE
 	transcript_chip.visible = false
 	transcript_chip.pressed.connect(func() -> void: set_view_mode("world"))
-	top_status.add_child(transcript_chip)
-	top_status.minimum_size_changed.connect(queue_layout)
+	var strip_parts: Array[Control] = [transcript_chip, game_clock, link, menu]
+	top_strip.hold(sound_strip, strip_parts)
+	top_strip.minimum_size_changed.connect(queue_layout)
 	strip.bind(smart)
 	get_viewport().size_changed.connect(func() -> void: layout())
 	info.minimum_size_changed.connect(queue_layout)
@@ -372,13 +371,8 @@ func build_pregame_bar() -> void:
 func apply_palette() -> void:
 	palette.apply(get_tree().root if is_inside_tree() else self)
 
-func attach_capture_mark(mark: Control) -> void:
-	if mark.get_parent() != null:
-		mark.reparent(top_status)
-	else:
-		top_status.add_child(mark)
-	mark.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	top_status.move_child(mark, 0)
+func attach_capture_mark(mark: Control, rank: TopStrip.Mark) -> void:
+	top_strip.add_mark(mark, rank)
 	queue_layout()
 
 func bind_clock(clock: WorldClock) -> void:
@@ -593,7 +587,7 @@ func quick_actions_shown() -> bool:
 	return strip.wanted
 
 func under_map() -> float:
-	return art_corner.get_rect().end.y if art_corner.visible and info.art_thumb.visible else map_corner.end.y
+	return map_row.get_rect().end.y if map_row.visible else map_corner.end.y
 
 enum Mount {
 	POPUP,
@@ -790,41 +784,6 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	FrameBudget.begin(&"hud.layout")
 	screen = size
 	var margin: float = MARGIN
-	top_status.size = Vector2(top_status.get_combined_minimum_size().x, GAME_TIME_HEIGHT)
-	top_status.position = Vector2((size.x - top_status.size.x) * 0.5, 2.0)
-	var status_shown: bool = false
-	if top_status.visible:
-		for child: Node in top_status.get_children():
-			if child is Control and (child as Control).visible:
-				status_shown = true
-				break
-	top_status_back.visible = status_shown
-	top_status_back.position = Vector2(top_status.position.x - 10.0, maxf(top_status.position.y - 1.0, 0.0))
-	top_status_back.size = Vector2(top_status.size.x + 20.0, top_status.size.y + 2.0)
-	var corner_buttons: Vector2 = menu.get_combined_minimum_size()
-	menu.size = Vector2(corner_buttons.x, maxf(GAME_TIME_HEIGHT, corner_buttons.y))
-	game_clock.size = Vector2(game_clock.get_combined_minimum_size().x, menu.size.y)
-	game_clock.position = Vector2(size.x - EDGE_PAD - game_clock.size.x, 2.0)
-	menu.position = Vector2(game_clock.position.x - EDGE_PAD - corner_buttons.x, 2.0)
-	var pregame_size: Vector2 = pregame_bar.get_combined_minimum_size()
-	if sound_strip.visible:
-		pregame_size.y = maxf(pregame_size.y, sound_strip.get_combined_minimum_size().y)
-	var inset: float = EDGE_PAD + HudStyle.GAP_ROW
-	pregame_bar.size = pregame_size
-	pregame_bar.position = Vector2(size.x - inset - pregame_size.x, inset)
-	var right_group: Rect2 = pregame_bar.get_rect() if pregame_bar.visible else menu.get_rect()
-	sound_strip.size = Vector2(sound_strip.get_combined_minimum_size().x, right_group.size.y)
-	sound_strip.position = Vector2(right_group.position.x - EDGE_PAD - sound_strip.size.x, right_group.position.y)
-	if sound_strip.visible:
-		right_group = right_group.merge(sound_strip.get_rect())
-	if game_clock.visible:
-		right_group = right_group.merge(game_clock.get_rect())
-	var backing: Rect2 = right_group.grow(HudStyle.GAP_ROW) if pregame_bar.visible else right_group.grow_individual(6.0, 1.0, 6.0, 1.0)
-	menu_back.position = backing.position
-	menu_back.size = backing.size
-	menu_back.visible = menu.visible or sound_strip.visible or game_clock.visible or pregame_bar.visible
-	menu_back.add_theme_stylebox_override("panel", _menu_panel_empty if game_clock.visible else _menu_panel_pregame)
-
 	frame.layout_for(hero_portrait(size.y), hero_bars(size.y))
 	frame_bottom = EDGE_PAD + frame.size.y
 	var height: float = dock_height(size)
@@ -854,6 +813,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 
 	frame.position = Vector2(frame_left() if free_left else left_edge + margin, EDGE_PAD)
 	frame.visible = free_left
+	place_top_strip(size)
 	var over: Rect2 = frame.get_rect().intersection(info.get_rect())
 	info.set_cover(Rect2(over.position - info.position, over.size) if free_left and over.has_area() else Rect2())
 	var log_width: float = window_width(log_width_share, LOG_SHARE, screen.x * 0.45)
@@ -872,15 +832,15 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	status_corner.size = size
 	status_corner.place_rows(Rect2(size.x - EDGE_PAD - corner_width, 0.0, corner_width, size.y - BOTTOM_INSET))
 	var menu_bottom: float = menu_back.get_rect().end.y + GAP_BELOW_MENU
-	art_corner.visible = minimap.visible and not map_large
-	var art_size: Vector2 = info.art_thumb.size
-	var art_height: float = art_size.y + MARGIN if art_corner.visible and info.art_thumb.visible else 0.0
-	var stats_top: float = status_corner.minimap_floor() - art_height
+	map_row.visible = minimap.visible and not map_large
+	art_corner.visible = map_row.visible and info.art_thumb.visible
+	var row_size: Vector2 = map_row.get_combined_minimum_size()
+	var stats_top: float = status_corner.minimap_floor() - (row_size.y + MARGIN if map_row.visible else 0.0)
 	var awareness_right: float = maxf(room_panel_rect().end.x, frame.get_rect().end.x if frame.visible else 0.0)
 	map_corner = minimap.corner_rect(size, menu_bottom, stats_top - MARGIN, awareness_right + REGION_GAP)
 	var default_map_side: float = Minimap.default_side(size.y)
-	art_corner.position = Vector2(map_corner.end.x - art_size.x, map_corner.end.y + MARGIN)
-	art_corner.size = art_size
+	map_row.size = row_size
+	map_row.position = Vector2(map_corner.end.x - row_size.x, map_corner.end.y + MARGIN)
 	status_corner.place_upper(under_map() + MARGIN)
 	var notice_left: float = frame.get_rect().end.x + margin
 	highlight_notice.position = Vector2(notice_left, below_line(maxf(frame.position.y, GAME_TIME_HEIGHT + 6.0)))
@@ -894,14 +854,14 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	bars.position = Vector2(bar_left, size.y - BOTTOM_INSET - bar_height)
 	if covered:
 		place_transcript(Rect2(Vector2.ZERO, size), left_edge, minf(map_corner.position.x, corner_left) - margin,
-			below_line(top_status.get_rect().end.y + EDGE_PAD),
+			below_line(top_strip.get_rect().end.y + EDGE_PAD),
 			size.y - BOTTOM_INSET - (bar_height if bars.visible else 0.0) - margin)
 	Nameplate.covered = Rect2(bars.position + fight_row.position, fight_row.size).grow(4.0) if bars.visible and fight_row.visible else Rect2()
 	var bars_top: float = bars.position.y if bars.visible else size.y - BOTTOM_INSET
 
 	var group_left: float = awareness_right + REGION_GAP
 	var group_width: float = maxf(map_corner.position.x - REGION_GAP - group_left, 0.0)
-	var group_top: float = top_status.get_rect().end.y + EDGE_PAD
+	var group_top: float = top_strip.get_rect().end.y + EDGE_PAD
 	var band_bottom: float = bars_top - margin
 	if group.view.across():
 		var lowered: float = below_line(group_top) - group_top
@@ -956,8 +916,30 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	laid_out.emit()
 	FrameBudget.end(&"hud.layout")
 
+func place_top_strip(size: Vector2) -> void:
+	var pregame_size: Vector2 = pregame_bar.get_combined_minimum_size()
+	if sound_strip.visible:
+		pregame_size.y = maxf(pregame_size.y, sound_strip.get_combined_minimum_size().y)
+	var inset: float = EDGE_PAD + HudStyle.GAP_ROW
+	pregame_bar.size = pregame_size
+	pregame_bar.position = Vector2(size.x - inset - pregame_size.x, inset)
+	top_strip.left_limit = frame.get_rect().end.x + EDGE_PAD if frame.visible else 0.0
+	if pregame_bar.visible:
+		top_strip.place(pregame_bar.position.x - EDGE_PAD, pregame_bar.position.y, pregame_size.y)
+	else:
+		top_strip.place(size.x - EDGE_PAD, TopStrip.TOP, GAME_TIME_HEIGHT)
+	var backing: Rect2 = top_strip.get_rect()
+	if pregame_bar.visible:
+		backing = backing.merge(pregame_bar.get_rect()).grow(HudStyle.GAP_ROW)
+	else:
+		backing = backing.grow_individual(6.0, 1.0, 6.0, 1.0)
+	menu_back.position = backing.position
+	menu_back.size = backing.size
+	menu_back.visible = top_strip.visible or pregame_bar.visible
+	menu_back.add_theme_stylebox_override("panel", _menu_panel_empty if top_strip.status.visible else _menu_panel_pregame)
+
 func place_text_overlays(log_right: float, corner_width: float, corner_left: float, bars_top: float, awareness_right: float) -> void:
-	var top_bar_end: float = top_status.get_rect().end.y + EDGE_PAD
+	var top_bar_end: float = top_strip.get_rect().end.y + EDGE_PAD
 	var pill_bottom: float = strip.position.y - MARGIN if strip.visible else bars_top - MARGIN
 	if is_instance_valid(comms_drawer) and comms_drawer.visible:
 		var drawer_w: float = clampf(corner_width, 320.0, 420.0)
@@ -1078,7 +1060,7 @@ func below_line(top_y: float) -> float:
 	return maxf(top_y, WindowPlace.top_band() + GAP_BELOW_MENU) if WindowPlace.top_band() > 0.0 else top_y
 
 func loading_slot() -> Rect2:
-	var top_y: float = top_status.get_rect().end.y + GAP_BELOW_MENU if top_status_back.visible else MARGIN
+	var top_y: float = top_strip.get_rect().end.y + GAP_BELOW_MENU if top_strip.status.visible else MARGIN
 	var left: float = maxf(room_panel_rect().end.x, frame.get_rect().end.x if base.visible and frame.is_visible_in_tree() else 0.0) + MARGIN
 	var right: float = (shown_map().position.x if shown_map().has_area() and not map_large else screen.x) - MARGIN
 	var members: Rect2 = group_rect()

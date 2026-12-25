@@ -146,8 +146,8 @@ func settings_checks(hud: Hud) -> void:
 func layout_checks(hud: Hud, screen: Vector2) -> void:
 	for feature: Node in app.features:
 		if feature is LiveCapture:
-			check((feature as LiveCapture).mark.get_parent() == hud.top_status,
-				"live capture button is attached beside MMapper status in the shared top row")
+			check((feature as LiveCapture).mark.get_parent() == hud.top_strip.status,
+				"live capture button is attached beside the link mark in the one top strip")
 	var console: ConsolePanel = app.console
 	var log_width: float = clampf(screen.x * Hud.LOG_SHARE, Hud.LOG_MIN, Hud.LOG_MAX)
 	check(near(console.position.x, Hud.INSET, 0.5) and near(console.size.x, log_width, 0.5),
@@ -175,7 +175,7 @@ func layout_checks(hud: Hud, screen: Vector2) -> void:
 		and (hud.log_layer.layer > hud.base.layer or (hud.log_layer.layer == hud.base.layer and hud.log_layer.get_index() > hud.base.get_index())),
 		"drawn under the transcript, whose layer is drawn over the frame's")
 	var group: GroupFrames = hud.group
-	check(group.position == Vector2(maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, hud.below_line(hud.top_status.get_rect().end.y + Hud.EDGE_PAD))
+	check(group.position == Vector2(maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, hud.below_line(hud.top_strip.get_rect().end.y + Hud.EDGE_PAD))
 		and near(group.column_width, maxf(hud.map_corner.position.x - Hud.REGION_GAP - group.position.x, 0.0), 0.5),
 		"the group's place runs across the top from the frame's right to the minimap's left: %s, %f wide" % [group.position, group.column_width])
 	check(hud.bars.position.x >= console.get_rect().end.x and near(hud.bars.get_rect().end.y, screen.y - Hud.BOTTOM_INSET, 0.5)
@@ -381,19 +381,26 @@ func room_id_checks(hud: Hud) -> void:
 	await settle(2)
 
 func menu_checks(hud: Hud) -> void:
-	var corner: Rect2 = hud.menu.get_rect()
-	var clock: Rect2 = hud.game_clock.get_rect()
+	var strip: Rect2 = hud.top_strip.get_rect()
+	var clock: Rect2 = hud.game_clock.get_global_rect()
+	var gear: Rect2 = hud.menu.menu_button.get_global_rect()
 	var screen: Vector2 = hud.get_viewport().get_visible_rect().size
-	check(hud.menu.visible and hud.menu.menu_button.visible and hud.menu.search_button.visible, "the corner buttons are shown")
-	check(near(clock.end.x, screen.x - Hud.EDGE_PAD, 1.0) and clock.position.y < 4.0,
-		"the game clock in the very top-right corner: %s" % clock)
-	check(near(corner.end.x, clock.position.x - Hud.EDGE_PAD, 1.0) and corner.position.y < 4.0
-		and corner.end.y <= hud.map_corner.position.y,
-		"the buttons left of it on its row, over the minimap: %s" % corner)
-	check(hud.menu.search_button.get_global_rect().end.x <= hud.menu.menu_button.get_global_rect().position.x + 0.5,
-		"the magnifier left of the game menu's button")
-	check(not corner.intersects(hud.info.get_rect()) and not corner.intersects(hud.frame.get_rect())
-		and not corner.intersects(hud.game_clock.get_rect()), "covering neither the room panel, the frame nor the game time")
+	check(hud.menu.visible and hud.menu.menu_button.visible and hud.menu.report_button.visible, "the strip's buttons are shown")
+	check(near(gear.end.x, screen.x - Hud.EDGE_PAD, 1.0) and gear.position.y < 4.0 and near(strip.end.x, gear.end.x, 1.0),
+		"the settings gear in the very top-right corner, the strip ending on it: %s" % gear)
+	check(clock.end.x <= hud.link.get_global_rect().position.x + 0.5
+		and hud.link.get_global_rect().end.x <= hud.menu.report_button.get_global_rect().position.x + 0.5
+		and hud.menu.report_button.get_global_rect().end.x <= gear.position.x + 0.5
+		and strip.end.y <= hud.map_corner.position.y,
+		"the time, the link mark, the report flag and the gear in that order, over the minimap: %s" % strip)
+	var search: Rect2 = hud.menu.search_button.get_global_rect()
+	var grid: Rect2 = hud.menu.grid_button.get_global_rect()
+	check(hud.menu.search_button.get_parent() == hud.map_row and hud.menu.grid_button.get_parent() == hud.map_row
+		and near(search.end.x, hud.map_corner.end.x, 1.0) and grid.end.x <= search.position.x + 0.5
+		and near(search.position.y, hud.map_corner.end.y + Hud.MARGIN, 1.0) and near(grid.position.y, search.position.y, 0.5),
+		"find and the room grid right under the minimap's right corner: %s %s" % [search, grid])
+	check(not strip.intersects(hud.info.get_rect()) and not strip.intersects(hud.frame.get_rect()),
+		"the strip covers neither the room panel nor the frame")
 	hud.set_panels_shown(false)
 	await settle(2)
 	check(hud.menu.visible, "and shown with the HUD panels off")

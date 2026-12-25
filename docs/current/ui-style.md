@@ -408,7 +408,7 @@ reports its least size. Hud does not position a region's children.
 |---|---|---|
 | Top left | `UnitFrame` | portrait, bars, experience, and the good effects' row (`CharacterEffects`) as its own child |
 | Under it | `InfoBar` | the room card |
-| Top right | `Hud` (clock strip), `Minimap` | clock, menu glyphs, minimap, quick strip |
+| Top right | `TopStrip`, `Minimap` | the top strip (sound, status marks, clock, link mark, report, gear), the minimap, its row of buttons, quick strip |
 | Bottom left | `ConsolePanel` | log, command row, mode letters |
 | Bottom middle | `ActionBar` | orders, selected line, cells |
 | Bottom right | `StatusCorner` *(new)* | bottom up: system buttons; a rule; modes; figures; the troubles' column; change notices |
@@ -429,7 +429,7 @@ is laid out once per layout and reports its height.
 | Log lines | bottom left | 0.55 (`LOG_ALPHA`, the Log background setting) | only behind the written lines + 8; the lines stand on the command row |
 | Command row, C·R·S·W | bottom left | 0.85 | rises to the log's strength at its top |
 | Lower right (effects, OB/DB/PB, mood, aliases, system) | bottom right | 0.85 | 80 px past its leftmost word; today's order |
-| Clock strip | top right | 0.85 | the clock in the very corner, the menu's glyphs left of it |
+| Top strip | top right | 0.85 | the strip along the top edge with the gear in the very corner; the ground reaches over the minimap and its row |
 | Group members | - | flat 0.75 (`GROUP_ALPHA`) | `surface_corner`, so their dim state words read 4.5:1 |
 | Fight line / Target-Door line pills | - | 0.62 / 0.75 | `surface_corner` |
 

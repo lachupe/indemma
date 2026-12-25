@@ -41,14 +41,12 @@ func run() -> void:
 	hud.layout()
 	await process_frame
 	check(hud.game_clock.text == "Time unknown", "an unknown clock says so")
-	# Since FEAT.266 the clock stands in the very corner, the game menu's glyphs left of it (the user, 2026-11-12).
-	var clock_end: float = hud.game_clock.get_rect().end.x
-	var menu_end: float = hud.menu.get_rect().end.x
-	check(hud.game_clock.position.y == 2.0 and hud.game_clock.get_rect().end.y <= hud.map_corner.position.y
-		and absf(clock_end - (hud.screen.x - Hud.EDGE_PAD)) < 0.5 and menu_end <= hud.game_clock.position.x
-		and hud.game_clock.position.x - menu_end <= Hud.EDGE_PAD + 0.5,
-		"the clock in the top-right corner above the minimap, the game menu left of it: clock ends %.1f, menu ends %.1f"
-		% [clock_end, menu_end])
+	var clock_rect: Rect2 = hud.game_clock.get_global_rect()
+	var gear_rect: Rect2 = hud.menu.menu_button.get_global_rect()
+	check(clock_rect.position.y == 2.0 and clock_rect.end.y <= hud.map_corner.position.y
+		and absf(gear_rect.end.x - (hud.screen.x - Hud.EDGE_PAD)) < 0.5 and clock_rect.end.x <= gear_rect.position.x,
+		"the clock in the top strip over the minimap, the gear in the corner right of it: clock ends %.1f, gear ends %.1f"
+		% [clock_rect.end.x, gear_rect.end.x])
 	hud.set_map_large(true)
 	check(hud.game_clock.visible, "clock remains in its corner with the large map")
 	hud.set_map_large(false)

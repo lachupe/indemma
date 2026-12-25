@@ -15,12 +15,11 @@ var menu := PopupMenu.new()
 var developer: bool = false
 var _shown: String = ""
 
-## Made, bound to `collector` and put in `hud`'s top row (Hud.attach_capture_mark()).
 static func attach(hud: Hud, bound: Collector) -> CollectorPill:
 	var made := CollectorPill.new()
 	made.bind(bound)
 	if hud != null:
-		hud.attach_capture_mark(made)
+		hud.attach_capture_mark(made, TopStrip.Mark.EXAMINE)
 		if hud.menu != null and hud.menu.registry != null:
 			made.developer = hud.menu.registry.developer
 			hud.menu.registry.developer_changed.connect(func(on: bool) -> void: made.developer = on)

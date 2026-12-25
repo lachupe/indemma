@@ -198,13 +198,12 @@ func on_as_shipped() -> void:
 	check(strip.get_parent() == hud.top and strip.panel == panel and hud.quick_actions_shown() and strip.wanted and panel.wanted,
 		"the strip is on the minimap's layer, bound to the smart panel, and on")
 	check(strip.visible and words() == ["", "Rest", ""] and playing, "in the game with the pools not full: the strip, with Rest: %s" % [words()])
-	# Since b8b3b0b05 (docs/current/hud-and-input.md, "HUD regions") the game time stands above the minimap, so nothing is kept under it.
-	check(is_equal_approx(hud.under_map(), hud.map_corner.end.y) and hud.game_clock.get_rect().end.y <= hud.map_corner.position.y,
-		"and no room is kept for it under the minimap, nor for the game time, which stands above the map")
+	check(is_equal_approx(hud.under_map(), hud.map_row.get_rect().end.y) and hud.game_clock.get_global_rect().end.y <= hud.map_corner.position.y,
+		"and the room under the minimap is kept for the minimap's own row, the game time standing above the map")
 	hud.set_quick_actions_shown(false)
 	look()
 	check(not strip.visible and not hud.quick_actions_shown() and not panel.wanted and panel.offers.is_empty()
-		and is_equal_approx(hud.under_map(), hud.map_corner.end.y), "switched off: no strip, nothing ranked, the room under the minimap unchanged")
+		and is_equal_approx(hud.under_map(), hud.map_row.get_rect().end.y), "switched off: no strip, nothing ranked, the room under the minimap unchanged")
 	check(not strip.press(1) and sent.is_empty(), "and no press")
 	hud.set_quick_actions_shown(true)
 	look()
@@ -426,7 +425,7 @@ func the_room_under_it() -> void:
 	say("Char.Vitals", FULL)
 	pass_time()
 	await laid_out(Vector2(1422.0, 800.0))
-	var place: float = hud.map_corner.end.y  # the game time above the map since b8b3b0b05
+	var place: float = hud.map_row.get_rect().end.y
 	check(not strip.visible and is_equal_approx(hud.under_map(), place) and is_equal_approx(side.position.y, place + Hud.MARGIN),
 		"switched on, with nothing to do: the side panel starts under the minimap, at %.0f" % side.position.y)
 	say("Char.Vitals", {"hp": 80})

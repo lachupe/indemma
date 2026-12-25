@@ -36,8 +36,7 @@ func words_of(hud: Hud, console: ConsolePanel, name: StringName) -> Rect2:
 		&"log": return HudCorners.log_lines(console)
 		&"command": return console.input_row.get_global_rect()
 		&"clock":
-			var rect: Rect2 = hud.game_clock.get_global_rect().merge(hud.menu.get_global_rect())
-			return rect.merge(hud.sound_strip.get_global_rect()) if hud.sound_strip.is_visible_in_tree() else rect
+			return hud.top_strip.get_global_rect()
 	var words := Rect2()
 	for block: Control in [hud.stats, hud.mode_row, hud.system]:
 		if block.visible:
