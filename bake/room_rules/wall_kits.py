@@ -257,9 +257,24 @@ def placed_open(spaces):
     return isinstance(row, str) and bool(part("stand_ins")[row].get("open", False))
 
 
+def street_row(spaces):
+    streets = part("streets")
+    return next((streets[space] for space in spaces if space in streets), {})
+
+
+def street_kits(spaces, street):
+    return {people: kits[street] for people, kits in street_row(spaces).get("kits", {}).items() if street in kits}
+
+
+def street_houses(spaces):
+    return frozenset(str(room) for room in street_row(spaces).get("houses", ()))
+
+
 def people_kit(kit):
     outer = outer_kit(kit) or kit
-    return next((str(people) for row in part("places").values() for people, placed in stands_for(row).items() if placed == outer), outer)
+    stands = [(people, placed) for row_of in part("places").values() for people, placed in stands_for(row_of).items()]
+    stands += [(people, placed) for row_of in part("streets").values() for people, kits in row_of.get("kits", {}).items() for placed in kits.values()]
+    return next((str(people) for people, placed in stands if placed == outer), outer)
 
 
 def placed_rail(placed, kit):

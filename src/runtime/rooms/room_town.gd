@@ -95,7 +95,7 @@ static func alley_plot(lane: Vector4, side: int, bend: Vector2 = Vector2.ZERO) -
 		middle = half_run - far
 	var edge := lane.y * 0.5
 	for step: int in range(PLOT_STEPS + 1):
-		edge = maxf(edge, StreetDressing.flank_edge(lane, bend, side, middle + half_run * (step * 2.0 / PLOT_STEPS - 1.0)))
+		edge = maxf(edge, StreetDressing.bent_edge(lane, bend, side, middle + half_run * (step * 2.0 / PLOT_STEPS - 1.0)))
 	var near := edge + StreetDressing.CURB_WIDTH + 0.15
 	if far - near < 4.0:
 		return Rect2()

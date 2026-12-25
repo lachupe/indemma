@@ -1460,6 +1460,17 @@ static func sink_plan_foot(icon: PortalIcon, depth: float) -> void:
 			node.scale.y = maxf(1.0, depth / _as_float(node.get_meta(PLAN_FOOT_META)))
 
 
+static func _place_props(icon: PortalIcon, src: Dictionary) -> void:
+	for prop: Variant in TypedRead.arr(src, "props"):
+		if not prop is Dictionary:
+			continue
+		var row: Dictionary = prop
+		var at: Array = TypedRead.arr(row, "at")
+		var shift := Vector2(_as_float(at[0]), _as_float(at[1])) if at.size() >= 2 else Vector2.ZERO
+		icon.place_model(TypedRead.text(row, "model"), TypedRead.num(row, "across"), TypedRead.num(row, "deep"),
+			TypedRead.num(row, "tall"), 0.0, false, "Prop", shift, false)
+
+
 static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	var src := portal_plan(space_id, "%s:%s" % [icon.outside_room(), TypedRead.text(icon.way_in(), "dir")])
 	if src.is_empty():
@@ -1503,6 +1514,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 			icon.set_meta(PLAN_FOOT_META, sunk)
 	if not panes.poses.is_empty():
 		icon.add_child(panes.node())
+	_place_props(icon, src)
 	if src.has("door_foot"):
 		icon.set_meta(DOOR_SIDE_META, TypedRead.text(src, "door_side"))
 		icon.set_meta(DOOR_FOOT_META, _as_vec3(src.get("door_foot")))
