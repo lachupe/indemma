@@ -10,11 +10,12 @@ verification: {"scenario": "way_object_rows_smoke visits every gate_models key w
 topic_plan: "self"
 fast_check: "way_object_rows_smoke"
 deep_check: "quick gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1742-plant-colour-test-1225"
 worktree: "mume3d-bf-1742"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1742", "branch": "fix/1742-plant-colour-test-1225", "started": "2026-12-25T18:18:56Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b32136880b8d", "verdict": "land", "check": ["way_object_rows_smoke"], "remaining": "none", "source": "storage/topics/bugfixing-1224b/review-independent-1742.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # BAKE.178 — way_object_rows_smoke samples rows; gate_models may go untested
@@ -58,3 +59,15 @@ Blockers / unverified: <explicit, or none>
 ## Cause and acceptance
 
 Cause: tests/way_object_rows_smoke.gd walks SAMPLE 200 rows (step floor(n/200), ~line 83); the edge 3373:north|3855:south (the three gate_models keys of data/house_kit/bree_crowns.json) is reached only if its index is hit and it is a secret way. 'Gate counted' is asserted nowhere, and the expectation is computed from way.row, the input production draws from. Acceptance: the smoke visits every key of gate_models present in the rows without sampling, asserts make(row, face with lift_frame).row has leaf.kind portcullis and the other face none, and fails when a key is not found. structure_dial_smoke door_rule stays the guard for portal_gate itself. Source: checks/morning/REVIEW-FIXES.md (FIX.1528 weakness 1). Related: FIX.1528.
+
+## Independent review 2026-12-25 · b32136880b8d · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: b32136880b8d
+- verdict: land
+- check: way_object_rows_smoke
+- remaining: none
+- source: storage/topics/bugfixing-1224b/review-independent-1742.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
