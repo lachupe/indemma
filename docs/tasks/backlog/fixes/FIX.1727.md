@@ -46,3 +46,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Cause, from the review of FEAT.756, 2026-12-25
+
+S3, read in the code, not seen in motion. Room.Contents comes after the position: Navigator.place_people() lays the crowd with nothing lying there, then GroundItemsView.lying_changed calls RoomOccupants.set_lying(), which walks (relayout(true)) whoever stands on the heap's place. Way out: the first contents of the room just entered put people in place at once; only a later drop walks them. Needs GroundItems to tell the first contents from a drop, not a timer. Cosmetic.
