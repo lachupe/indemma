@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "From 109989 looking north a doorway stands in the hollow trunk at platform height and zoom scaling keeps it seated"}
+topic_plan: "self"
+fast_check: "building_fronts_smoke"
+deep_check: "picture of 109989 north near and zoomed out"
 ---
 
 # FIX.1626 — The hollow trunk beside On a Branch has no doorway at the platform
