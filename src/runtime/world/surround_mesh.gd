@@ -7,10 +7,9 @@ static func work_of(known: Dictionary) -> Callable:
 	return make_all.bind(known["holes"], known["look"], int(known["seed"]), known.get("land", {}))
 
 static func land_values(catalogue: MapCatalogue, space: StringName, origin: Vector3i, grounds: Array, storey: int, floors: Array = [],
-		wells: Array[Rect2] = [], beneath: Array[Rect2] = []) -> Dictionary:
+		wells: Array[Rect2] = []) -> Dictionary:
 	return {"file": FrameLandFile.of(catalogue), "frame": str(space), "origin": origin, "grounds": grounds, "storey": storey,
-		"floors": floors, "wells": wells, "beneath": beneath,
-		"key": "%s %s %d %d %d %d" % [space, origin, storey, floors.hash(), wells.hash(), beneath.hash()]}
+		"floors": floors, "wells": wells, "key": "%s %s %d %d %d" % [space, origin, storey, floors.hash(), wells.hash()]}
 
 static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land: Dictionary) -> Dictionary:
 	var made: Dictionary = make(holes, look, seed)
@@ -24,7 +23,7 @@ static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land
 				voids.append(hole["rect"] as Rect2)
 		voids.append_array(land.get("wells", [] as Array[Rect2]))
 		land_arrays = FrameLand.make(land["file"], StringName(land["frame"]), land["origin"], land["grounds"], int(land["storey"]),
-			land.get("floors", []), voids, land.get("beneath", [] as Array[Rect2]))
+			land.get("floors", []), voids)
 	made["meshes"] = {"rock": mesh_of(made["rock_arrays"]), "ground": mesh_of(made["ground_arrays"]),
 		"sea": mesh_of(made.get("sea_arrays", [])), "land": FrameLand.meshes_of(land_arrays)}
 	return made

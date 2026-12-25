@@ -410,12 +410,8 @@ static func gather_state(catalogue: MapCatalogue, overlay: MapOverlay, space: St
 	var under: Array[String] = []
 	var wedges: Array[Dictionary] = []
 	var wells: Array[Rect2] = []
-	var beneath: Array[Rect2] = []
-	if FrameLandFile.has(catalogue, space):
-		for id: String in SpaceRead.members_up_to(catalogue.layout, space, storey):
-			beneath.append(SurroundMesh.window_rect(catalogue.layout.rect_of(id), origin))
 	return {"key": name, "catalogue": catalogue, "overlay": overlay, "space": space, "storey": storey,
-		"origin": origin, "rooms": SpaceRead.members_at(catalogue.layout, space, storey), "at": 0, "holes": holes, "wells": wells, "beneath": beneath,
+		"origin": origin, "rooms": SpaceRead.members_at(catalogue.layout, space, storey), "at": 0, "holes": holes, "wells": wells,
 		"under": under, "wedges": wedges, "kinds": {}, "counts": {}, "looking_out": {}, "seeds": [], "has_sea": false, "land": FrameLandFile.has(catalogue, space),
 		"inside": inside, "left": left}
 
@@ -583,8 +579,7 @@ static func footprint_cut(cell: Vector3i, plates: Array[Rect2]) -> Array[Rect2]:
 static func land_of(state: Dictionary, grounds: Array, floors: Array) -> Dictionary:
 	if not bool(state["land"]):
 		return {}
-	return SurroundMesh.land_values(state["catalogue"], state["space"], state["origin"], grounds, int(state["storey"]), floors, state["wells"],
-		state["beneath"])
+	return SurroundMesh.land_values(state["catalogue"], state["space"], state["origin"], grounds, int(state["storey"]), floors, state["wells"])
 
 static func gather_end(state: Dictionary) -> Dictionary:
 	var catalogue: MapCatalogue = state["catalogue"]
