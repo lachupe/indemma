@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "Bridge 116166 model underside clears room 12034 floor by 2.5 at the middle in the next bake's heights"}
+topic_plan: "self"
+fast_check: "python test_bridge_headroom.py"
+deep_check: "bake verification bridge headroom check"
 ---
 
 # FIX.1686 — The river under the Mighty Tree Bridge 116166 rose toward its deck; the bake must keep a bridge's room clear of its underside
