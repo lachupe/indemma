@@ -15,7 +15,7 @@ branch: "fix/1747-side-obstacles-1225"
 worktree: "mume3d-bf-1747"
 assignment: {"session": "fixer-1747", "name": "fixer-1747", "machine": "archalpha", "worktree": "mume3d-bf-1747", "branch": "fix/1747-side-obstacles-1225", "started": "2026-12-25T22:10:00Z"}
 implementers: ["fixer-1747"]
-review: {"reviewer": "reviewer-1747-03547c3b", "model": "Gemini", "day": "2026-12-25", "sha": "31bcd00b8e", "verdict": "land", "check": ["crowd_smoke"], "source": "storage/topics/bugfixing-1225-b1/review-FIX.1747.md", "topic": {}, "recorded_by": "unregistered"}
+review: {"reviewer": "reviewer-1747-03547c3b", "model": "Gemini", "day": "2026-12-25", "sha": "6a9b00c3b3", "verdict": "land", "check": ["crowd_smoke"], "source": "storage/topics/bugfixing-1225-b1/review-FIX.1747.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1747 — People in a room may stand in the rocks at its sides: the list of obstacles holds no side pieces
@@ -62,6 +62,17 @@ Found by the worker of FIX.1709 and confirmed by the Opus reviewer by reading (s
 - model: Gemini
 - day: 2026-12-25
 - sha: 31bcd00b8e
+- verdict: land
+- check: crowd_smoke
+- source: storage/topics/bugfixing-1225-b1/review-FIX.1747.md
+- recorded_by: unregistered
+
+## Independent review 2026-12-25 · 6a9b00c3b3 · reviewer-1747-03547c3b
+
+- reviewer: reviewer-1747-03547c3b
+- model: Gemini
+- day: 2026-12-25
+- sha: 6a9b00c3b3
 - verdict: land
 - check: crowd_smoke
 - source: storage/topics/bugfixing-1225-b1/review-FIX.1747.md
