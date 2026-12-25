@@ -10,11 +10,11 @@ verification: {"visual": "101639 is roofed and shaded; 101442 is not shaded as a
 topic_plan: "self"
 fast_check: "room_shade_smoke"
 deep_check: "landing gate and the picture"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "452b469acecb 2026-12-25"
 landed_work: "4df96ab8612d"
 stage: "live"
 stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 ---
 
 # FIX.1680 — Roofed rooms without a sun flag can still show the dark strip on their floor: the game cannot read whether their roof is whole
