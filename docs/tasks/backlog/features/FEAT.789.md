@@ -12,12 +12,13 @@ topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd"
 track: "UX & UI track"
-implementers: ["92f36bc5", "Guide update"]
 stage: "in-progress"
 branch: "feat/guide-batch-b-1225"
 worktree: "mume3d-guide-batch-b"
 stage_note: "Guide Batch B: refresh remaining 9 UI and Settings pictures"
 assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-batch-b", "branch": "feat/guide-batch-b-1225", "started": "2026-12-25T18:01:11Z"}
+implementers: ["92f36bc5", "Guide update"]
+review: {"reviewer": "indemma-reviewer (aa764fe7)", "day": "2026-12-25", "sha": "2ada2ee9b2", "verdict": "land", "check": ["guide_smoke"], "source": "subagent aa764fe7-e54c-42b6-a155-cc26a75da0f5", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.789 — Guide Batch B: refresh remaining 9 UI and Settings pictures
@@ -58,3 +59,13 @@ Implemented: pending Batch B capture and render.
 Validation: pending.
 Next action: extend `tools/guide_capture.gd` and `tools/guide_render.py`, capture via `rented.sh`, render 9 Batch B sheets, review, gate, and hand over.
 Blockers / unverified: none
+
+## Independent review 2026-12-25 · 2ada2ee9b2 · indemma-reviewer (aa764fe7)
+
+- reviewer: indemma-reviewer (aa764fe7)
+- day: 2026-12-25
+- sha: 2ada2ee9b2
+- verdict: land
+- check: guide_smoke
+- source: subagent aa764fe7-e54c-42b6-a155-cc26a75da0f5
+- recorded_by: unregistered
