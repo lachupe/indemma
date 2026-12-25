@@ -4,8 +4,6 @@ extends "res://tests/test_support.gd"
 # HUD v1's log, command row and game time (docs/specs/hud-v1.md §6 and §7), synthetic, no map:
 #   - the command row: the prompt's flags (ModeLetters) and ">" at the input's left, the placeholder "Enter to type
 #     command", no tab strip and nothing under the input; the channels and their lines are kept;
-#   - the game time on the minimap: only the precision the clock has (to the minute, to the hour, about), unknown
-#     said as unknown, never the computer's clock; placed in its lower right corner, under the top strip with the large map.
 #
 #   ./run.sh --headless --script tests/hud_log_clock_smoke.gd
 

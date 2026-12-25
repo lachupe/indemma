@@ -31,7 +31,7 @@ func _init() -> void:
 	HudStyle.on_theme(self, refresh)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	custom_minimum_size = Vector2(HudStyle.HIT, HudStyle.HIT)
+	custom_minimum_size = Vector2(TopStrip.BUTTON, TopStrip.BUTTON)
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	set_meta(HudStyle.GAME_INFO, true)
 	mouse_entered.connect(hover.bind(true))

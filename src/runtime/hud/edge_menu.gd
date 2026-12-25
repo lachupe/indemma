@@ -32,7 +32,7 @@ func _init() -> void:
 	registry.developer_changed.connect(func(_on: bool) -> void: mark_dirty())
 	registry.offline_changed.connect(func(_on: bool) -> void: mark_dirty())
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override("separation", 2)
+	add_theme_constant_override("separation", 1)
 	alignment = BoxContainer.ALIGNMENT_END
 	report_button.name = "ReportButton"
 	report_button.glyph = &"flag"
@@ -273,7 +273,7 @@ class GlyphButton extends Button:
 	func _init() -> void:
 		flat = true
 		focus_mode = Control.FOCUS_NONE
-		custom_minimum_size = Vector2(HudStyle.HIT, HudStyle.HIT)
+		custom_minimum_size = Vector2(TopStrip.BUTTON, TopStrip.BUTTON)
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		mouse_entered.connect(queue_redraw)
 		mouse_exited.connect(queue_redraw)

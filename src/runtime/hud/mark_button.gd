@@ -1,10 +1,10 @@
 class_name MarkButton
 extends Button
 
-const RING: float = 6.5
-const DOT: float = 3.0
-const EYE_WIDE: float = 8.0
-const EYE_HIGH: float = 4.5
+const RING: float = 6.0
+const DOT: float = 2.8
+const EYE_WIDE: float = 7.5
+const EYE_HIGH: float = 4.2
 const STROKE: float = 1.4
 const STEPS: int = 12
 
@@ -17,7 +17,7 @@ func _init(drawn: StringName = &"") -> void:
 	glyph = drawn
 	HudStyle.bare_button(self, "", HudStyle.SMALL_SIZE)
 	focus_mode = Control.FOCUS_NONE
-	custom_minimum_size = Vector2(HudStyle.HIT, HudStyle.HIT)
+	custom_minimum_size = Vector2(TopStrip.BUTTON, TopStrip.BUTTON)
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 func look(token: StringName, filled: bool, crossed: bool = false) -> void:

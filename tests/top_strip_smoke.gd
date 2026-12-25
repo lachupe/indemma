@@ -185,6 +185,10 @@ func real_strip() -> void:
 	var widths := Vector3(stats.size.x, ping.size.x, hud.top_strip.size.x)
 	check(hud.top_strip.size.x <= Minimap.default_side(screen.y), "at 1080 the strip is no wider than the default minimap: %.1f of %.1f"
 		% [hud.top_strip.size.x, Minimap.default_side(screen.y)])
+	check(hud.top_strip.size.x <= Minimap.default_side(720.0), "at 720 the strip is no wider than the default minimap: %.1f of %.1f"
+		% [hud.top_strip.size.x, Minimap.default_side(720.0)])
+	check(stats.card_layer.layer > hud.top.layer and ping.card_layer.layer > hud.top.layer,
+		"explanation panels draw above the minimap and compass")
 
 	var steady: Array[Vector2] = []
 	for index: int in 100:

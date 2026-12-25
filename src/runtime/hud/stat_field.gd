@@ -1,13 +1,15 @@
 class_name StatField
 extends Control
 
-const LINE: float = HudStyle.HIT * 0.5
-const PAD: float = 2.0
+const LINE: float = TopStrip.BUTTON * 0.5
+const PAD: float = 1.0
 const OUTLINE: int = 2
 const DIGITS: int = 10
+const CARD_LAYER: int = 4
 
 var rows: PackedStringArray = ["", ""]
 var inks: Array[StringName] = [&"text", &"text"]
+var card_layer := CanvasLayer.new()
 var card := PanelContainer.new()
 var card_words := Label.new()
 
@@ -16,18 +18,20 @@ func _init() -> void:
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	set_meta(HudStyle.GAME_INFO, true)
+	card_layer.name = "ExplanationLayer"
+	card_layer.layer = CARD_LAYER
 	card.name = "Explanation"
-	card.top_level = true
 	card.visible = false
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
-	card.add_theme_stylebox_override("panel", HudStyle.window_ground(card, 10.0))
+	HudStyle.window_ground(card, 10.0)
 	card_words.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	card_words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card_words.custom_minimum_size.x = HudStyle.HELP_WIDTH
 	HudStyle.tint(card_words, &"text")
 	card.add_child(card_words)
 	card.minimum_size_changed.connect(place_card)
-	add_child(card)
+	card_layer.add_child(card)
+	add_child(card_layer)
 	HudStyle.on_theme(self, fit)
 
 func _ready() -> void:
@@ -49,7 +53,7 @@ static func widest(font: Font, size_px: int, texts: PackedStringArray) -> float:
 
 func fit() -> void:
 	var font: Font = get_theme_font(&"font", &"Label")
-	custom_minimum_size = Vector2(ceilf(widest(font, HudStyle.TINY_SIZE, widest_texts())) + PAD, HudStyle.HIT)
+	custom_minimum_size = Vector2(ceilf(widest(font, HudStyle.TINY_SIZE, widest_texts())) + PAD, TopStrip.BUTTON)
 	queue_redraw()
 
 func show_reading(upper: String, lower: String, upper_ink: StringName, lower_ink: StringName) -> void:
