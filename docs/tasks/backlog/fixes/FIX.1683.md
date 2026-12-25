@@ -62,3 +62,7 @@ Seen in storage/topics/feat-633/review-43/claude-1221/after-bake-1225/pics, not 
 ## Tharbad's north gate seen from above, 2026-12-25
 
 Picture s-93651-user.png (rented run fix-sentry-floor-1685-1225-1225-021809-2451552, main plus FIX.1685): a round green door in a pale oval ring stands free on the ground west of the sentry house 93651, near 11214; it belongs to no house there. The sentry house also cuts into the town wall's south-west tower. Cause of both not looked for yet.
+
+## Tharbad's north gate seen from above, 2026-12-25
+
+Picture s-93651-user.png (rented run fix-sentry-floor-1685-1225-1225-021809-2451552, main plus FIX.1685): a round green door in a pale oval ring stands free on the ground west of the sentry house 93651, near 11214; it belongs to no house there. The sentry house also stands very close to the town wall's tower. Cause of both not looked for yet.
