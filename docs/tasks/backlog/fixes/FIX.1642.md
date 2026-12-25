@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Shaders track"
 ---
 
 # FIX.1642 — The painted land draws the path of a secret way the character has not found
