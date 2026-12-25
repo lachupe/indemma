@@ -41,3 +41,7 @@ Focused check: a test of the shell mesh: no open edge between floor and lining a
 
 Pictures: `storage/rented/results/fix-859-staircase-hole-b-1224-1224-120007-921484/pics/` (r105603-waydown, r105603-eyes). Review:
 `storage/topics/bugfixing-1223/review-859.md`. The room list: `b6-859-findings.md` in the same folder.
+
+## Judged 2026-12-25 by the session that ran the worker
+
+Bugfixing read the diff and compared the pictures (storage/topics/bugfixing-1224b/1641-before-after.png): the black patches round the way down of 105603 were loose stones drawn in the shader's dark root tone. They now carry the cave rock's grain: pixel values at the patches rise from 1-6 to 7-36, the floor beside them is unchanged, and so is 38167's view. cave_formation_loose_smoke passes, red without the fix. Would land after the gate; an independent review is still missing. No bake.
