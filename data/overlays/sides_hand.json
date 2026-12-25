@@ -683,6 +683,15 @@
    ],
    "origin": "hand",
    "evidence": "MAPEDIT.1528 (the user, 2026-12-25: the flower garden goes inside the house's instance): the garden's outer sides are a hedge; the ways out (the gate north of 3274, 17333 south and west) stay open. Undo: drop this line"
+  },
+  "tom-garden-fence-1528": {
+   "kind": "fence",
+   "sides": [
+    "3267 south",
+    "3268 south"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: the whole place becomes one instance): the post-and-rail fence of the garden gate runs along the lot's front, the two cells 3267 and 3268 south, from corner to corner; the gate stands in it on 3268 south. Undo: drop this line"
   }
  }
 }

@@ -40,7 +40,7 @@ func baked(stated: bool) -> Array:
 	scratch.append(file)
 	var rooms: Dictionary = {}
 	if stated:
-		rooms["1"] = {"door_looks": {"south": "fence"}, "boundaries": {"south": "fence"}}
+		rooms["1"] = {"door_looks": {"south": "fence"}, "side_kinds": {"south": {"kind": "fence"}}}
 	var spaces: Dictionary = {SPACE: {"rooms": ["2"], "front": "1 south", "origin": "hand", "display": "instance", "icon": "house", "model": HOUSE,
 		"portals": {"1 south": {"at": [0.0, -1.0], "size": [1.0, 1.0]}}}}
 	AtomicFile.write_text(file, JSON.stringify(SpaceFixture.file(spaces, rooms)))

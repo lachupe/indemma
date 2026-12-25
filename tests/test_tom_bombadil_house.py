@@ -1,10 +1,12 @@
 """MAPEDIT.1528: Tom Bombadil's house, the Pony Stall and the flower garden are one instance of 12 rooms; the ways inside it meet
 (the stair from the Threshold arrives over the Threshold) and five ways lead in from the surrounding zone."""
+import json
 import os
 import sys
 import unittest
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 
 from tools import hand_exits_meet as meet  # noqa: E402
 
@@ -57,8 +59,10 @@ class House(unittest.TestCase):
         self.assertEqual(self.layer["rooms"][self.rooms["3268"].key]["door_looks"], {"south": "fence"})
 
     def test_the_fence_runs_along_the_whole_front_line_of_the_lot(self):
-        for number in ("3267", "3268"):
-            self.assertEqual(self.layer["rooms"][self.rooms[number].key]["boundaries"]["south"], "fence")
+        with open(os.path.join(ROOT, "data", "overlays", "sides_hand.json"), encoding="utf-8") as handle:
+            line = json.load(handle)["lines"]["tom-garden-fence-1528"]
+        self.assertEqual(line["kind"], "fence")
+        self.assertEqual(sorted(line["sides"]), ["3267 south", "3268 south"])
         lot = self.layer["spaces"][SPACE]["portals"][self.layer["spaces"][SPACE]["front"]]
         left, right = lot["at"][0] - lot["size"][0] / 2, lot["at"][0] + lot["size"][0] / 2
         east, west = self.footprint(self.rooms["3268"])[1], self.footprint(self.rooms["3267"])[1]
