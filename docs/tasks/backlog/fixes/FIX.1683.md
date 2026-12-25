@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "8048 east: no diagonal split across the four arched window recesses; 1709 west: one plaster tone across the north wall, no seam, the right wall not near white"}
+topic_plan: "docs/plan/house-kit-track.md"
+fast_check: "Picture check of 8048 east and 1709 west from the views in the Origin section"
+deep_check: "The same two views after the fix, read as a pair"
 ---
 
 # FIX.1683 — Small faults seen in the closing pictures of 25 Dec
