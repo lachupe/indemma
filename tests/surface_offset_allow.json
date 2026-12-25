@@ -57,5 +57,6 @@
  "src/runtime/world/window_roofs.gd BASE_UNDER": "a cut height for an opened shell's base (a clip plane), not a drawn surface",
  "src/shared/map/height/ground_height.gd LIFT_OFF_LAND": "a tolerance: how far a miniature room may stand off its ground and still be on it",
  "src/shared/map/ledge_shelf.gd LIFT": "the step a walker takes over a ledge's rock: a height test and a cap on that rock, not a drawn surface",
+ "src/runtime/world/instance_surround.gd WAY_ROAD_UNDER": "how far a way's road laps in plan under the room it leaves: a length on the map, not a height",
  "src/shared/map/height/surface_rank.gd LAND_UNDER": "the owner"
 }

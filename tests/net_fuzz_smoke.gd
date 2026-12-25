@@ -28,6 +28,7 @@ const ROUNDS: int = 12000
 const ASK_EVERY: int = 100
 ## The most entries any table of a reader may hold after the rounds (the frames' ids are drawn from a small range).
 const TABLE_MOST: int = 5000
+const UPLOAD_ROUNDS: int = 1500
 
 ## Every engine error (not a warning) and the frame that was going in when it came.
 class Errors extends Logger:
@@ -78,12 +79,14 @@ func run() -> void:
 		if round % ASK_EVERY == ASK_EVERY - 1:
 			errors.frame = "(asking the readers after round %d)" % round
 			ask()
+	var uploads: int = upload_rounds(UPLOAD_ROUNDS)
 	OS.remove_logger(errors)
 	var took: int = Time.get_ticks_msec() - started
 	print("net_fuzz_smoke: %d rounds in %d ms; drops %s" % [rounds, took, link.decoder.drops])
 	for key: String in errors.found:
 		print("net_fuzz_smoke: FOUND %s\n    frame: %s" % [key, errors.found[key]])
 	check(errors.errors.is_empty(), "no engine or script error: %d, %d kinds" % [errors.errors.size(), errors.found.size()])
+	check(uploads == 0, "no answer of the uploads Worker lost a record it did not name, or left a send with no wait: %d" % uploads)
 	bounds()
 	end_test(1 if failed else 0)
 
@@ -317,3 +320,119 @@ func bounds() -> void:
 				largest = "%s.%s" % [(node as Object).get_script().get_global_name(), property["name"]]
 	print("net_fuzz_smoke: the largest table of a reader: %s, %d entries" % [largest, most])
 	check(most <= TABLE_MOST, "every reader's tables stay bounded: %s holds %d" % [largest, most])
+
+# -- The uploads channel: FindsShare's one reader of the Worker's answers (FIX.840) ----------------------------------------
+
+## Answers of every shape to a batch of records, a picture or a registration (made up, never the real server). Returns how
+## many broke the rule: a record or picture left the outbox without a well-formed answer naming it, or a send that settled
+## nothing set no wait.
+func upload_rounds(rounds: int) -> int:
+	var folder: String = OS.get_user_data_dir().path_join("net_fuzz_uploads_%d" % Time.get_ticks_usec())
+	var share := FindsShare.new()
+	share.root = folder
+	share.enabled = true
+	share.install_id = "e".repeat(32)
+	share.token = "t"
+	var broken: int = 0
+	for round: int in rounds:
+		var kind: String = ["records", "records", "picture", "register"][round % 4]
+		var ids: Array[String] = []
+		var picture: String = ""
+		share.wait = 0.0
+		share.batch = []
+		if kind == "records":
+			for number: int in 3:
+				share.queue_update("mobs", "orc %d %d" % [round, number], {"text": "x"}, "")
+			for path: String in share.outbox():
+				ids.append(path.get_file().get_basename())
+			share.batch = share.outbox()
+		elif kind == "picture":
+			picture = folder.path_join("outbox").path_join("%032x%s" % [round, FindsShare.PICTURE_SUFFIX])
+			AtomicFile.write_text(picture, "UklGRg==")
+			share.batch = [picture]
+		else:
+			share.install_id = ""
+			share.token = ""
+		share.busy = kind
+		var code: int = [200, 200, 200, 429, 401, 404, 413, 500, 502][rng.randi_range(0, 8)]
+		var answer: Dictionary = upload_answer(kind, ids)
+		var value: Variant = mutate(answer, 0) if rng.randf() < 0.85 else answer
+		var json: bool = rng.randf() < 0.9
+		var body: PackedByteArray = JSON.stringify(value).to_utf8_buffer()
+		var whole: bool = json
+		match rng.randi_range(0, 19):
+			0:
+				body = body.slice(0, rng.randi_range(0, body.size()))
+				whole = false
+			1:
+				body = random_bytes(rng.randi_range(0, 64))
+				whole = false
+			2:
+				body = ("x".repeat(FindsShare.ANSWER_LIMIT + 1)).to_utf8_buffer()
+				whole = false
+			3:
+				body = PackedByteArray()
+				whole = false
+		var headers: PackedStringArray = ["Content-Type: application/json"] if json else ["content-type: text/html"]
+		var result: int = HTTPRequest.RESULT_SUCCESS if rng.randf() < 0.95 else HTTPRequest.RESULT_TIMEOUT
+		whole = whole and result == HTTPRequest.RESULT_SUCCESS
+		errors.frame = "uploads %s %d %s %s" % [kind, code, headers, body.get_string_from_utf8().left(300)]
+		share.took_answer(result, code, headers, body)
+		var parsed: Dictionary = {}
+		if whole and value is Dictionary:
+			parsed = value
+		if not upload_kept(kind, code, parsed, share, ids, picture):
+			broken += 1
+			print("net_fuzz_smoke: UPLOAD BROKEN %s" % errors.frame)
+		for path: String in share.outbox():
+			DirAccess.remove_absolute(path)
+	share.free()
+	return broken
+
+func upload_answer(kind: String, ids: Array[String]) -> Dictionary:
+	if kind == "picture":
+		return {"ok": true, "bytes": 12}
+	if kind == "register":
+		return {"ok": true, "install_id": "a".repeat(32), "token": "t"}
+	return {"ok": true, "accepted": [ids[0]], "duplicate": [ids[1]], "rejected": [{"id": ids[2], "reason": "no", "retry": false}]}
+
+func random_bytes(count: int) -> PackedByteArray:
+	var bytes := PackedByteArray()
+	for i: int in count:
+		bytes.append(rng.randi_range(0, 255))
+	return bytes
+
+## Whether the answer left the outbox as the rule says: a record goes only when a whole JSON answer, ok when it is a 2xx,
+## names it; a picture only on the Worker's ok or a JSON refusal; and a send that settled nothing waits.
+func upload_kept(kind: String, code: int, parsed: Dictionary, share: FindsShare, ids: Array[String], picture: String) -> bool:
+	var ok: bool = not parsed.is_empty() and (code < 200 or code >= 300 or is_true(parsed.get("ok", false)))
+	var settled: bool = false
+	if kind == "records":
+		var left: Array[String] = []
+		for path: String in share.outbox():
+			left.append(path.get_file().get_basename())
+		for id: String in ids:
+			if id in left:
+				continue
+			settled = true
+			var named: bool = false
+			if ok and (code == 200 or code == 429):
+				for list: String in ["accepted", "duplicate", "rejected"]:
+					var entries: Variant = parsed.get(list, [])
+					if entries is Array:
+						for entry: Variant in entries:
+							var given: Variant = (entry as Dictionary).get("id", null) if entry is Dictionary else entry
+							if given is String and given == id:
+								named = true
+			if not named:
+				return false
+	elif kind == "picture":
+		settled = not share.pictures().has(picture)
+		if settled and not (ok and (code == 404 or code == 413 or (code == 200 and is_true(parsed.get("ok", false))))):
+			return false
+	else:
+		settled = not share.install_id.is_empty()
+	return settled or share.wait >= FindsShare.BACKOFF[0]
+
+func is_true(value: Variant) -> bool:
+	return value is bool and value

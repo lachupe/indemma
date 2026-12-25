@@ -261,7 +261,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			else:
 				slot = StreetDressing.post_slot(room.id, room, catalogue, spec, taken, slot)
 		if not slot.is_empty() and ((room.bridge and room.deck_front.is_empty() and place_kind != "span" and not bool(item.get("by_hand", false)) \
-				and not PropSlots.on_deck(room, PropSlots.span_slot(room), slot, float(spec.get("footprint", 0.5)))) or (bool(spec.get("closed_only", false)) \
+				and PropSlots.over_air(room, PropSlots.span_slot(room), slot, float(spec.get("footprint", 0.5)), place_kind)) or (bool(spec.get("closed_only", false)) \
 				and (SidePieces.in_interface(catalogue, room.id, int(slot.get("side", -1))) or SidePieces.drawn_in(catalogue, room.id, int(slot.get("side", -1)))))):
 			slot = {}
 			fates[str(item["id"])] = "left out on a bridge's air or a closed side a city or the bake draws"
@@ -291,6 +291,11 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
 		if slot.has("fresco"):
 			PropWallArt.lay_fresco(holder, float(slot["fresco"]))
+		if place_kind == "wall" and not fixed and floor_piece_in_air(room, holder, slot, float(spec.get("footprint", 0.5))):
+			group.remove_child(holder)
+			holder.free()
+			fates[str(item["id"])] = "it stands on the floor by a wall, and a bridge has air there"
+			continue
 		if place_kind == "wall" and mounted(holder) and not walled_slot(room, slot, fixed):
 			group.remove_child(holder)
 			holder.free()
@@ -589,7 +594,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 		var slots: Array[Dictionary] = []
 		var closure: Dictionary = BakedEdges.closure_on(catalogue, room.id, side)
 		var open: bool = (side < room.open_sides.size() and room.open_sides[side]) or bool(closure["opening"])
-		if side < room.boundary_styles.size() and room.boundary_styles[side] != "none" \
+		if side < room.boundary_styles.size() and (room.boundary_styles[side] != "none" or room.bridge) \
 				and RoomSides.walled(room, side, open, room.doors.has(Grid.SIDES[side]) or bool(closure["door"])):
 			var normal: Vector3 = room.normals[side]
 			var tangent := Vector3(-normal.z, 0.0, normal.x)
@@ -621,7 +626,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 					or not unoccupied_by(PropSlots.footprints(spec, slot), taken):
 				continue
 			var holder: Node3D = place(group, spec, appearance, PropLooks.tagged_slot(slot, item, room), room)
-			if mounted(holder) and not walled_slot(room, slot):
+			if (mounted(holder) and not walled_slot(room, slot)) or floor_piece_in_air(room, holder, slot, radius):
 				group.remove_child(holder)
 				holder.free()
 				continue
@@ -739,7 +744,11 @@ const MOUNTED_OFF: float = 0.25
 
 static func mounted(holder: Node3D) -> bool:
 	var extent: AABB = holder.get_meta("extent", AABB())
-	return extent.size.y > 0.0 and extent.position.y >= MOUNTED_OFF
+	return extent.size.y > 0.0 and (extent.position.y >= MOUNTED_OFF or holder.has_meta("seated"))
+
+static func floor_piece_in_air(room: MapRoomView, holder: Node3D, slot: Dictionary, radius: float) -> bool:
+	return room.bridge and room.deck_front.is_empty() and not mounted(holder) \
+		and not PropSlots.on_deck(room, PropSlots.span_slot(room), slot, radius)
 
 static func standing(kind_spec: Dictionary, placed: Dictionary) -> Dictionary:
 	if kind_spec.get("standing") is Dictionary:
@@ -996,6 +1005,8 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 				paths.append_array(missing)
 	var extent: AABB = extent_of(holder, true)
 	holder.set_meta("extent", extent)
+	if bool(spec.get("seated", false)):
+		holder.set_meta("seated", true)
 	holder.set_meta("bed", BED_STONE if stone else BED_PLANT if plant else "")
 	holder.set_meta("pieces", laid)
 	holder.set_meta("tint", tint)

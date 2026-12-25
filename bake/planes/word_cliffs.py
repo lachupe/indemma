@@ -25,12 +25,15 @@ Laid (lay()):
     falling back toward the land at BACK a unit over BACK_REACH (no wall with a straight back); the height eases off past the side's
     ends (END) so the wall's ends slope away;
   - never over another room's stand area (the cone: CONE a unit off it, as the strips' and the massifs'), never over water or a
-    walk (kept as solved, eased over EASE points); a room standing beyond within the held depth that is not over the top (under the
-    foot) cancels the side (the layout puts something else there), unless the gap between the foot line and its stand area is FIN_GAP
+    walk (kept as solved, eased over EASE points). A walk or water beyond skips the side, except a hand's wall (a set_in, a hand
+    ledge, a hand face line of sides_hand.json): it stands, its walks kept, and a blade it would leave goes to its higher side;
+    a room standing beyond within the held depth that is not over the top (under the foot) cancels the side (the layout puts something else there), unless the gap between the foot line and its stand area is FIN_GAP
     or more: the wall is then a FIN (FEAT.91 package 9), rising at the side, held for the gap less FIN_KEEP, falling back toward the
     room beyond at ROCK_FALL a unit (bake/mountain/field.py's rock masses'), its top broken by the crags; and where every room beyond
     an up wall stands TURN_LEAST or more under its foot the wall is laid as the step down to them, a drop behind a cut (MAPEDIT.107,
     15248 Crevice in the Pass);
+  - never in the cell of a deck up a tree (st.decks, bake/land/aloft_deck.py deck_cells()): the land under it is the land round it, so a side
+    with such a cell in its held strip is skipped, a hand's too, and one beside it eases into the cell as into a walk;
   - a cut on every edge the foot line crosses where the land steps CUT_LEAST or more, crossing at the line's own place.
 Writes height_fine.bin, cuts.bin, rock.bin and heights.json (C on a side cut over most of its length) in place, and word_cliffs.json
 (the sides, cut or skipped and why) into the bake's reports (report_path())."""
@@ -41,6 +44,8 @@ import os
 
 import numpy as np
 
+from bake.inputs.spaces import cells_mask
+from bake.land import aloft_deck
 from bake.planes import massifs as ms
 from bake.planes.walked_surface import surface_of, water_surface  # noqa: E402
 from bake.shared.land_samples import load_fine  # noqa: E402
@@ -150,6 +155,7 @@ def candidates(side_facts, inputs, box, massif_rooms=()):
             shape = (j1 - j0, i1 - i0)
             st.owner = np.full(shape, "", object)
             st.keep = np.zeros(shape, bool)
+            st.decks = np.zeros(shape, bool)
             st.door = np.zeros(shape, bool)        # the portals' door openings (in keep; not a walk for WALK_SHARE)
             st.seen = np.zeros(shape, bool)
             st.planes, st.info = {}, {}
@@ -395,13 +401,13 @@ def lay_on(st, h, share):
         held &= (o < near_end) & ~stand          # the room across's own walks are its land, not the wall's
     if fin_gap is not None:
         held &= o < fin_gap - FIN_KEEP           # a fin's held top, short of the room beyond (whose walks are its own)
-    # a portal's door opening is kept as solved but does not skip the side: the wall stands along the rest of it ("Doors beat side facts")
+    if held.any() and float(st.decks[held].mean()) > WALK_SHARE:
+        row["skipped"] = "a deck up a tree beyond"
+        return None, None, row
+    st.keep = st.keep | st.decks
     walks = st.keep & ~st.door
-    # ... nor does a walk across a hand set_in's side, nor a hand ledge's face (heights_hand.json: the hand asks for the wall whatever runs
-    # beyond; its walks are kept as solved, eased). HS.42's face at 15248 west, turned into the drop to 15167 (MAPEDIT.107), was skipped
-    # for the Redhorn road's walks beyond (a share of 0.2), and the side stayed a walkable bank (the trial landing of 2026-10-26).
-    set_in = str(st.fact.get("basis", "")).startswith(("set_in", "ledge"))
-    if held.any() and float(walks[held].mean()) > WALK_SHARE and not set_in:
+    hand_wall = str(st.fact.get("basis", "")).startswith(("set_in", "ledge", "sides_hand"))
+    if held.any() and float(walks[held].mean()) > WALK_SHARE and not hand_wall:
         row["skipped"] = "a walk or water beyond"
         row["walk_share"] = round(float(walks[held].mean()), 2)
         return None, None, row
@@ -421,9 +427,7 @@ def lay_on(st, h, share):
     wgt = np.where((o >= 0.0) & (along >= -e_) & (along <= 1.0 + e_), wgt, 0.0)
     new = hd * (1.0 - wgt) + target * wgt
     blades = int((blade_mask(new) & ~blade_mask(hd)).sum())
-    if blades and set_in:
-        # a hand's wall stands: the strip it would leave goes down to its higher side instead (surface_blades.unblade(); 15248's west,
-        # HS.42's face turned into the drop to 15167, left one blade point and was skipped, the trial landing of 2026-10-26)
+    if blades and hand_wall:
         from bake.surface.surface_blades import unblade
         new = unblade(new, st.keep | stand, BLADE_DROP, BLADE_WIDTH).astype(new.dtype)
         blades = int((blade_mask(new) & ~blade_mask(hd)).sum())
@@ -498,6 +502,7 @@ def apply(sides, world, say=print):
         k = fine.shape[0] // sm["height"]
         wet |= np.repeat(np.repeat(sea, k, 0), k, 1)[:fine.shape[0], :fine.shape[1]]
     cores = [(str(k), tuple(int(v) for v in r["core"])) for k, r in heights["rooms"].items() if len(r.get("core") or ()) == 4]
+    decks = aloft_deck.deck_cells(heights.get("fixed") or {})
     surface = surface_of(world)
     corridors = surface["corridor_rows"] if surface else []
     bounds = _corridor_boxes(corridors)
@@ -513,6 +518,8 @@ def apply(sides, world, say=print):
             if c1 > i0 and c0 < i1 and d1 > j0 and d0 < j1:
                 sub = st.owner[max(d0 - j0, 0):d1 - j0, max(c0 - i0, 0):c1 - i0]
                 sub[sub == ""] = oid
+        jj, ii = np.mgrid[j0:j1, i0:i1]
+        st.decks = cells_mask(decks, east_cells(st.box, ii), north_cells(st.box, jj), np.where(st.owner == "", -1, 0))
         before = fine[j0:j1, i0:i1].copy()
         new, bits, row = lay(st, fine[j0:j1, i0:i1])
         touched = None if np.array_equal(fine[j0:j1, i0:i1], before, equal_nan=True) else fine[j0:j1, i0:i1].copy()

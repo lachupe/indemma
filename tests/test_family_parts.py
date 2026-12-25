@@ -15,7 +15,7 @@ from bake.room_rules import wall_kits
 from bake.room_rules.side_records import plot_house
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
 from tools.house_lab import block_roof as B
-from tools.house_lab import elven_homes, elven_roofs, part_mesh
+from tools.house_lab import elven_homes, elven_roofs, part_mesh, past_walls
 from tools.house_lab import flight as L
 from tools.house_lab import hull as H
 
@@ -346,6 +346,37 @@ class RoofsUnderFloors(unittest.TestCase):
         dx, dz = B.SIDES[side]
         axis = 0 if dx else 2
         return max((dx + dz) * r["origin"][axis] + r["size"][axis] / 2 for r in roof["placements"] if r["part"] in ("roof_plane", "gable", "spire") or r["key"].startswith("verge/"))
+
+    def small(self, wide: float, deep: float, x: float, y: float, storey: int = 0, lift: float = 0.0) -> list:
+        return [x - wide / 2, y - deep / 2, wide, deep, storey, lift, math.sqrt(wide * deep), "kkkk", "roofed"]
+
+    def test_a_small_room_wears_a_roof_in_its_own_units_and_changes_no_other(self):
+        for shape in SHAPES:
+            rows = {**self.row, "4": self.small(1.0, 0.5, 0, 0.75)}
+            alone = self.plan(rows, shape, ("4",))
+            self.assertNotIn("4", alone)
+            made = self.plan(rows, shape)
+            self.assertEqual({room: made[room] for room in alone}, alone, shape)
+            roof, tall = made["4"], math.sqrt(0.5)
+            self.assertAlmostEqual(roof["tall"], tall)
+            self.assertEqual(roof["size"], [1.0, 0.5])
+            profile = SHAPES[shape][0]
+            self.assertLess(abs(self.past(roof, "south") * tall - CELL_UNITS / 4), 0.6 * tall, (shape, "the full room beside it stops the roof"))
+            self.assertGreater(self.past(roof, "north") * tall, CELL_UNITS / 4 + 0.5 * profile.eave * tall, (shape, "the open side keeps its eave"))
+
+    def test_a_small_room_under_a_room_has_no_roof_and_one_over_it_clears_the_floor_beside(self):
+        for shape in SHAPES:
+            low = {"4": self.small(1.0, 0.5, 0, 0)}
+            self.assertEqual(self.plan({**low, "1": stood(0, 0, 1)}, shape, ("4",)).get("4"), None)
+            free = self.past(self.plan(low, shape)["4"], "north")
+            held = self.past(self.plan({**low, "5": stood(0, 0.75, 1, lift=-1.5)}, shape)["4"], "north")
+            self.assertLess(held, free, shape)
+
+    def test_units_of_a_small_room_keep_what_touches_touching(self):
+        rows = {"4": self.small(1.0, 0.5, 0, 0.75), "1": stood(0, 0, 0), "2": stood(0, 0, 1)}
+        seen = past_walls.in_units_of(rows, "4")
+        self.assertEqual(elven_roofs.touching(seen["4"], seen["1"]), elven_roofs.touching(rows["4"], rows["1"]))
+        self.assertAlmostEqual(past_walls.level_of(seen["2"]), LEVEL_HEIGHT / math.sqrt(0.5), places=2)
 
     def test_houses_with_nothing_over_them_keep_their_roofs(self):
         for shape in SHAPES:
@@ -733,6 +764,23 @@ class DwarvenStairs(unittest.TestCase):
                 for a, b in zip(found, wanted, strict=True):
                     if b is not None:
                         self.assertAlmostEqual(float(a), b, delta=0.01, msg=part)
+
+
+    def test_the_elven_kits_have_a_stair_of_their_own_with_the_size_the_flight_lays(self):
+        own = self.spec["elven"]
+        self.assertEqual(set(own["kits"]) - set(wall_kits.kits()), set())
+        self.assertFalse(set(own["kits"]) & set(self.spec["kits"]))
+        sizes = {"step": ((-1.0, -0.2), (1.0, 0.0)), "cheek": ((-0.5, -0.55), (0.5, 0.13)), "newel": ((-0.25, 0.0), (0.25, 1.2))}
+        for part, (low, high) in sizes.items():
+            mesh = part_mesh.read(ROOT / "assets" / "house_parts" / own["folder"] / (own["parts"][part] + ".glb"))
+            self.assertEqual((part_mesh.open_edges(mesh), part_mesh.turned_away(mesh)), (0, 0), part)
+            self.assertLessEqual(part_mesh.triangles(mesh), 300, part)
+            found = part_mesh.bounds(mesh)
+            for have, want in zip(list(found[0][:2]) + list(found[1][:2]), list(low) + list(high), strict=True):
+                self.assertLessEqual(abs(float(have)) - abs(want), 0.01 if part != "newel" else 0.06, part)
+        step = part_mesh.bounds(part_mesh.read(ROOT / "assets" / "house_parts" / own["folder"] / (own["parts"]["step"] + ".glb")))
+        dwarven = part_mesh.bounds(part_mesh.read(ROOT / "assets" / "house_parts" / "dwarven" / (self.spec["parts"]["step"] + ".glb")))
+        self.assertTrue(np.allclose(step[0], dwarven[0], atol=0.01) and np.allclose(step[1], dwarven[1], atol=0.01))
 
 
 if __name__ == "__main__":

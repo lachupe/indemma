@@ -53,7 +53,7 @@ static func fits(layout: MapLayout, room: String, plan: Dictionary) -> bool:
 	if plan.is_empty() or stand_frame(layout, room) != frame:
 		return false
 	var own := stand_of(layout, room)
-	if not same(own.size, span_of(plan)):
+	if not same(own.size, span_of(plan)) or (plan.has("tall") and not is_equal_approx(tall_of(plan), layout.scale_of(room))):
 		return false
 	var beside := TypedRead.dict(plan, "beside")
 	for side: String in beside:
@@ -182,6 +182,24 @@ static func housemates(rooms: Array) -> Array[String]:
 	return found
 
 
+static func tall_of(plan: Dictionary) -> float:
+	return TypedRead.num(plan, "tall", 1.0)
+
+
+static func one_column(roof: MapRoof, room: String) -> bool:
+	var layout := roof.map_catalogue.layout
+	return roof.rooms.all(func(other: String) -> bool:
+		return same(layout.centre_of(other), layout.centre_of(room)) and same(layout.dims_of(other), layout.dims_of(room)))
+
+
+static func shift_of(roof: MapRoof, room: String, step: Vector3i, tall: float) -> Vector3:
+	if tall == 1.0:
+		return MapRoof.offset(step)
+	var layout := roof.map_catalogue.layout
+	var frame := layout.frame_of(room)
+	return Vector3.UP * (SpaceRead.floor_in_frame(layout, room, frame) - SpaceRead.floor_in_frame(layout, roof.anchor_id, frame)) / tall
+
+
 static func over(roof: MapRoof) -> Array[Dictionary]:
 	var targets: Array[Dictionary] = []
 	if roof.covering != MapRoof.ELVEN_CULTURE or roof.map_catalogue == null or roof.map_catalogue.layout == null:
@@ -193,12 +211,12 @@ static func over(roof: MapRoof) -> Array[Dictionary]:
 	for cell: Vector3i in roof.covered_cells:
 		var room := roof.rooms[roof.cells.find(cell)]
 		var plan := known_plan(roof.map_catalogue, room)
-		if not fits(layout, room, plan) or (span_of(plan) != Vector2.ONE and roof.cells.size() > 1):
+		if not fits(layout, room, plan) or (span_of(plan) != Vector2.ONE and roof.cells.size() > 1 and not (plan.has("tall") and one_column(roof, room))):
 			return []
 		var step := cell - anchor
 		if not same(layout.centre_of(room) - layout.centre_of(roof.anchor_id), Vector2(step.x, step.y)):
 			return []
-		targets.append({"crown": plan, "shift": MapRoof.offset(step)})
+		targets.append({"crown": plan, "shift": shift_of(roof, room, step, tall_of(plan))})
 	return targets
 
 
@@ -214,7 +232,11 @@ static func block_of(targets: Array[Dictionary], anchor: String) -> String:
 static func keep_true(roof: MapRoof, targets: Array[Dictionary]) -> void:
 	if targets.is_empty():
 		return
-	var span := span_of(TypedRead.dict(targets[0], "crown"))
-	roof.own_measure = Vector3(1.0 / span.x, 1.0, 1.0 / span.y)
+	var plan := TypedRead.dict(targets[0], "crown")
+	var span := span_of(plan)
+	roof.own_tall = tall_of(plan)
+	roof.own_measure = Vector3(roof.own_tall / span.x, 1.0, roof.own_tall / span.y)
 	for piece: MeshInstance3D in roof.pieces:
 		piece.scale = roof.own_measure
+	if roof.window_panes != null:
+		roof.window_panes.scale = roof.own_measure

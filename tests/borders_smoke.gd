@@ -20,7 +20,7 @@ const MapSource = preload("res://tests/map_source.gd")
 
 ## The user's places: 8209 High Pass, 114495 Road to the Grey Havens, a town (11602 Outside the South Gate of Tharbad), a forest
 ## (114296 Densely Forested Corner), a swamp (12407 Marshy Ground).
-const PLACES: Array[String] = ["8209", "114495", "11602", "114296", "12407"]
+const PLACES: Array[String] = ["8209", "114495", "11602", "114296", "12407", "11597"]
 const TOLERANCE: float = 0.05
 const GAP: float = GrowthBarrier.EXIT_GAP.x * 0.5 - TOLERANCE
 ## The openings whose pieces lie in the way, walked over.
@@ -33,6 +33,7 @@ const LETTERS: Array[int] = [3, 0, 1, 2]
 const PLACE_TERRAINS: Array[String] = ["MOUNTAINS", "HILLS", "FOREST", "FIELD", "BRUSH", "ROAD", "SHALLOW", "WATER", "RAPIDS"]
 
 var failed: bool = false
+var water_checked: bool = false
 var app: MapExplorer
 var codes: Dictionary = {}
 var seen: Dictionary = {}
@@ -44,6 +45,8 @@ var bad: Array[String] = []
 ## room holds is built by that room alone, RoomSides.build_side()).
 var stood: Dictionary = {}
 var waiting: Array[Array] = []
+
+const WATER_WITH_DOCK_ACROSS: String = "11597"
 
 func _initialize() -> void: call_deferred("run")
 
@@ -67,6 +70,7 @@ func run() -> void:
 	await await_until(func() -> bool: return not app.loading, 240.0)
 	for place: String in PLACES:
 		await visit(place)
+	check(water_checked, "The border rule of the water room beside the dock was judged")
 	var layout: MapLayout = app.catalogue.layout
 	for entry: Array in waiting:
 		var id: String = entry[0]
@@ -97,6 +101,13 @@ func visit(room: String) -> void:
 	for frame: int in range(4):
 		await process_frame
 	var window: MapWindow = app.window
+	if room == WATER_WITH_DOCK_ACROSS:
+		var water_view: MapRoomView = window.views.get(room) as MapRoomView
+		var present: bool = water_view != null and is_instance_valid(water_view)
+		check(present, "The water room %s is drawn when it is visited" % room)
+		if present:
+			check(not RoomBorders.land_across(water_view, Grid.SIDES.find("north")), "A water room lays no rock border toward the waterfront dock that faces it")
+			water_checked = true
 	for id: String in window.views:
 		var view: MapRoomView = window.views[id]
 		if view == null or not is_instance_valid(view) or not view.surfaced or not view.is_visible_in_tree() or seen.has(id):
