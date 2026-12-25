@@ -15,7 +15,7 @@ branch: "fix/1439-refix-1224"
 worktree: "mume3d-refix-h"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-h", "branch": "fix/1439-refix-1224", "started": "2026-12-24T18:41:11Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "e2bfc04ef3", "verdict": "hold", "remaining": "parity test over random cuts at ring0_step 0.5, 1.0, 2.0 and the mirror row in facts.json", "source": "storage/topics/bugfixing-1224b/review-independent-1439.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "3b4558042d", "verdict": "land", "check": ["ring0_snap_parity_smoke"], "remaining": "the view of 5939 with land_mesh 1; the wording 'bit for bit' of ground.ring0_vertex in facts.json (heights have 1e-6 slack); parity far out on the map; the smoke once under Forward+; the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1439.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1439 — The CPU copy of ring 0's snapping is not the shader's: the walker's feet and the ground field can miss the drawn ground near cut lines
@@ -80,3 +80,16 @@ Review 2026-12-25 of e2bfc04ef3, left out of the bake: HOLD. The parity test and
 ## Note 2026-12-25
 
 2026-12-25 (Bugfixing): fix/1439-parity-1225 @ 3b4558042d; ring0_snap_parity_smoke reads the shader's own ring0_drawn back: positions bit for bit at 0.5, 1.0 and 2.0, heights within 2.4e-7; red with the earlier ground_height.gd. Landing gate on the rented machine PASSED (worker). Unproven: the Forward+ textureGather path. Needs a bake. At the independent review.
+
+## Independent review 2026-12-25 · 3b4558042d · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 3b4558042d
+- verdict: land
+- check: ring0_snap_parity_smoke
+- remaining: the view of 5939 with land_mesh 1; the wording 'bit for bit' of ground.ring0_vertex in facts.json (heights have 1e-6 slack); parity far out on the map; the smoke once under Forward+; the bake
+- source: storage/topics/bugfixing-1224b/review-independent-1439.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
