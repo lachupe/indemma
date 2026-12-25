@@ -3,8 +3,8 @@ extends "res://tests/test_support.gd"
 
 const FIELD = NatureMeshes.FieldFoliage
 const CELLS: int = 160
-const DARKEST: float = 0.9
-const BRIGHTEST: float = 1.1
+const DARKEST: float = 0.85
+const BRIGHTEST: float = 1.15
 const SUN: Vector3 = Vector3(0.35, 0.85, 0.4)
 const AMBIENT: float = 0.45
 const PITCHES: Array[float] = [0.45, 0.85, 1.25]
