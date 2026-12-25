@@ -8,6 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 track: "Bugfixing"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "998bd72b6a80", "verdict": "land", "check": ["cover_house_floor_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1699.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1699 — Grass tufts draw through house floors (17823, 93651 west wall)
@@ -45,3 +46,14 @@ Blockers / unverified: cause unproved
 ## Bugfixing 12-25: reproduced on main
 
 On main 9ca867ced6 blades stand on the floor of 17823 in the back left corner and along the left wall; with the cover layer hidden they are gone (storage/topics/bugfixing-1224b/1699-corner.png). So FIX.1685 did not cure it, and the owner is the cover layer (CoverPlan.plan_tufts, CoverClutter.clear_of). The report of a first worker that it is not reproduced was wrong.
+
+## Independent review 2026-12-25 · 998bd72b6a80 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 998bd72b6a80
+- verdict: land
+- check: cover_house_floor_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-1699.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
