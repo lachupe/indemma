@@ -110,7 +110,7 @@ def held_sides(overlays_dir):
 
 def check_housed_rooms(housed, rooms):
     """Stops the bake (HandLineError) on a housed side (held_sides()) whose room is not in `rooms`, every room of the map (the land's and the frames')."""
-    for (rid, side), name in sorted(housed.items()):
+    for (rid, _side), name in sorted(housed.items()):
         if rid not in rooms:
             raise HandLineError("sides_hand.json line %r: room %r (held_by) is in no map room" % (name, rid))
 
