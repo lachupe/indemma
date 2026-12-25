@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
+
 var failed: bool = false
 
 func _initialize() -> void:
