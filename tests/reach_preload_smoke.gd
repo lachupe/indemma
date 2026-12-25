@@ -521,12 +521,18 @@ func note_planned(view: MapRoomView, into: Dictionary[int, MapRoomView]) -> void
 	if not view.plan_pending:
 		return
 	into[view.get_instance_id()] = view
-	var mesh: ArrayMesh = view.get_meta("floor_mesh") as ArrayMesh if view.has_meta("floor_mesh") else null
+	var mesh: ArrayMesh = floor_mesh_of(view)
 	if mesh != null and mesh.has_meta(RoomRelief.FLOOR_INPUTS):
 		floored[view.get_instance_id()] = view
 
+func floor_mesh_of(view: MapRoomView) -> ArrayMesh:
+	if view.has_meta("floor_mesh"):
+		return view.get_meta("floor_mesh") as ArrayMesh
+	var surface: MeshInstance3D = view.get_node_or_null("Ground/TerrainSurface") as MeshInstance3D
+	return surface.mesh as ArrayMesh if surface != null else null
+
 func floor_words(view: MapRoomView) -> String:
-	var mesh: ArrayMesh = view.get_meta("floor_mesh") as ArrayMesh if view.has_meta("floor_mesh") else null
+	var mesh: ArrayMesh = floor_mesh_of(view)
 	if mesh == null or mesh.get_surface_count() == 0:
 		return "none"
 	var faces: PackedVector3Array = mesh.get_faces()
