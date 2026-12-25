@@ -299,8 +299,9 @@ func floor_step_checks() -> void:
 		var upper: Dictionary = RoomLayout.resolve(catalogue, overlay, high, ["down"])["exit:down"]
 		if bool(one.get("climb", false)):
 			var lower_end: Dictionary = RoomLayout.resolve(catalogue, overlay, low, ["up"])["exit:up"]
+			var lower_climbs: bool = str(lower_end.get("branch", "")) == "climb at side" if bool(one["back"]) else not lower_end.has("branch")
 			check(str(upper.get("branch", "")) == "climb at side" and str(upper.get("placed_by", "")) == "shell"
-				and str(lower_end.get("branch", "")) == "climb at side" and not upper.has("passage"),
+				and lower_climbs and not upper.has("passage"),
 				"%s climbs at its side: %s / %s" % [name, upper.get("branch", "none"), lower_end.get("branch", "none")])
 			continue
 		if not bool(one["open"]):
