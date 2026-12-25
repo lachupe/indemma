@@ -11,7 +11,7 @@ branch: "fix/295-water-outline-1225"
 worktree: "mume3d-bf-295"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-295", "branch": "fix/295-water-outline-1225", "started": "2026-12-25T13:23:28Z"}
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "411c4b4380e1", "verdict": "hold", "check": ["test_shores.py"], "remaining": "close the small dry specks the bend leaves in the water", "source": "storage/topics/bugfixing-1224b/review-independent-295.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "0d16753efe5a", "verdict": "land", "check": ["test_shores.py"], "remaining": "bake from step 5; ShippedOutline green on it; baked dry specks not over 147; pictures 6757 99833 101579 104365 110836 16465 16466 15265 875 17243 114593 11916 12584 7424 8199 256 116797 16450 and steep water 7006 14680 16426 15142 110843", "source": "storage/topics/bugfixing-1224b/review-independent-295.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.295 — Curve in the River 110836: the water's outlines wander like a shore, no cell corners or stacked flat rectangles
@@ -117,4 +117,17 @@ Cause: planes_faces.carve_and_fill measured each channel from the straight line 
 - remaining: close the small dry specks the bend leaves in the water
 - source: storage/topics/bugfixing-1224b/review-independent-295.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-25 · 0d16753efe5a · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 0d16753efe5a
+- verdict: land
+- check: test_shores.py
+- remaining: bake from step 5; ShippedOutline green on it; baked dry specks not over 147; pictures 6757 99833 101579 104365 110836 16465 16466 15265 875 17243 114593 11916 12584 7424 8199 256 116797 16450 and steep water 7006 14680 16426 15142 110843
+- source: storage/topics/bugfixing-1224b/review-independent-295.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
