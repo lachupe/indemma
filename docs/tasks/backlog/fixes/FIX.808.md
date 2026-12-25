@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fixer-808"
+implementers: ["fixer-808"]
+stage: "in-progress"
+branch: "fix/808-one-sight-rule-1226"
+worktree: "mume3d-bf-808"
+assignment: {"session": "fixer-808", "name": "fixer-808", "machine": "archalpha", "worktree": "mume3d-bf-808", "branch": "fix/808-one-sight-rule-1226", "started": "2026-12-25T23:09:50Z"}
 ---
 
 # FIX.808 — What clears between the camera and the figure: one sight rule, not five tests
