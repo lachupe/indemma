@@ -12,36 +12,20 @@ verification: {}
 # FIX.1755 — Nineteen cave rooms whose words name cobwebs show none: a smaller web would find a hold
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: left over from FIX.1708 (Bugfixing session, 2026-12-25). The user on webs: "This things can't just hand out there in the open".
+Outcome: rooms whose words name webs show at least one, held by rock at both ends.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Each of the rooms below shows a web that is held, or is named with the reason why no wall can hold one.
+- No limit on how a web is held is loosened.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+cobweb_holds_smoke; the count of web rooms without a web; pictures of two of the rooms.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+No seat at the present size: 10336 10355 10356 21928 98702 98904 109268 109504 109663 109686 111042 111043 111478 112289 112291 112293 117455 118696 123137; 14861 has only one in the stairwell.
+At 0.7 of the size (1.29 wide) all but 109504 have candidates (counted from the limits, nothing drawn).
+Source: storage/topics/bugfixing-1224b/1708-findings.md, review-independent-1708c.md.
