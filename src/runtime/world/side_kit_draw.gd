@@ -18,6 +18,7 @@ var _built: Dictionary = {}
 var _looks_done: bool = false
 var _meshes: Dictionary[String, Mesh] = {}
 var _materials: Dictionary[String, ShaderMaterial] = {}
+var _even_paths: Dictionary[String, bool] = {}
 var here: String = ""
 
 
@@ -168,7 +169,10 @@ func _make_material(mesh: Mesh, look: Array, shade: int, facts: Dictionary) -> S
 	if look.size() > 1 and float(look[1]) >= 0.0:
 		patch["saturation"] = float(look[1])
 	var colours: Array = Palette.for_room(patch)
-	var even: bool = WallKits.even_file(TypedRead.text(facts, "path"))
+	var path: String = TypedRead.text(facts, "path")
+	if not _even_paths.has(path):
+		_even_paths[path] = WallKits.even_file(path)
+	var even: bool = _even_paths[path]
 	var step: Color = Color.WHITE if even else Palette.WALL_SHADES[clampi(shade, 0, Palette.WALL_SHADES.size() - 1)]
 	var tone: Color = Color.WHITE
 	if look.size() > 3 and look[3] is Array and (look[3] as Array).size() >= 3:

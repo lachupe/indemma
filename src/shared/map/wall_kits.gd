@@ -93,14 +93,10 @@ static func stone_of_file(path: String) -> String:
 static func even(kit: String) -> bool:
 	return bool(row(kit).get("even", false))
 
-static var _even_files: Dictionary[String, bool] = {}
-
 static func even_file(path: String) -> bool:
-	if not _even_files.has(path):
-		var wearers: Array = kits().keys().filter(func(kit: String) -> bool:
-			return TypedRead.dict(row(kit), "files").values().any(func(file: Variant) -> bool: return kit_path(str(file)) == path))
-		_even_files[path] = not wearers.is_empty() and wearers.all(even)
-	return _even_files[path]
+	var wearers: Array = kits().keys().filter(func(kit: String) -> bool:
+		return TypedRead.dict(row(kit), "files").values().any(func(file: Variant) -> bool: return kit_path(str(file)) == path))
+	return not wearers.is_empty() and wearers.all(even)
 
 static func bare_outside(kit: String) -> bool:
 	return bool(row(kit).get("bare_outside", false))
