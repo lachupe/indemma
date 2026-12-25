@@ -453,6 +453,21 @@ class Gate(Scratch):
         self.assertIn("FAILED: python (test_bad)", said)
         self.assertIn("test_bad: AssertionError: no", said, "the failed module's own log, not the tail of all of them")
 
+    def test_the_gate_hands_the_runner_the_switch_off_unless_it_is_set(self):
+        runner = self.repo / "tests/run_all.sh"
+        shutil.copy2(runner, self.repo / "tests/run_all_real.sh")
+        seen = self.tmp / "switch.txt"
+        runner.write_text(f'#!/bin/bash\nprintf "%s\\n" "${{TEST_RECORD-unset}}" >> "{seen}"\nexec tests/run_all_real.sh "$@"\n')
+        env = {k: v for k, v in self.env.items() if k != "TEST_RECORD"}
+        for given, wanted in ((None, "0"), ("1", "1")):
+            seen.unlink(missing_ok=True)
+            (self.repo / "tests/alpha_smoke.gd").write_text(f"# {given}\n")
+            done = subprocess.run(["tools/quick_gate.sh"], cwd=self.repo, env={**env, **({} if given is None else {"TEST_RECORD": given})},
+                                  capture_output=True, text=True, timeout=120)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertEqual(seen.read_text().split(), [wanted] * len(seen.read_text().split()), given)
+            self.assertTrue(seen.exists(), given)
+
     def test_the_gate_runs_a_process_per_picked_module_through_the_one_runner(self):
         """TEST.1: the gate and run_all share tools/py_tests.sh; neither runs unittest itself."""
         shim = self.tmp / "shim"

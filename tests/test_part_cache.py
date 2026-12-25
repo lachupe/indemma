@@ -144,6 +144,21 @@ class Modules(Scratch):
         self.assertFalse((self.repo / ".git/test-results").exists())
         self.assertNotIn("part: ", self.said)
 
+    def test_the_modules_that_need_a_real_strace_are_never_run_under_one(self):
+        need = {p.name for p in (ROOT / "tests").glob("test_*.py") if '"strace is not installed")' in p.read_text() and p.name != "test_part_cache.py"}
+        self.assertEqual(need, set(part_cache.RUNS_STRACE))
+
+    def test_a_module_that_starts_strace_itself_runs_plain_and_is_never_held(self):
+        self.module("quick_gate_cache", "data/rooms.txt")
+        self.commit("a module that traces on its own")
+        before = self.traced()
+        for _ in range(2):
+            self.assertEqual(self.asked("quick_gate_cache"), ["quick_gate_cache"])
+        self.assertEqual(self.traced(), before)
+        self.assertIn("part: test_quick_gate_cache.py asked (it runs strace itself)\n", self.said)
+        self.assertNotIn("held from", self.said)
+        self.assertFalse((self.repo / ".git/test-results").exists())
+
     def test_with_the_switch_off_strace_alone_records_and_holds_nothing(self):
         env = {"TEST_RECORD": ""}
         for _ in range(2):
@@ -195,6 +210,39 @@ class Modules(Scratch):
             self.assertEqual(self.asked("trees", **{name: "3"}), ["trees"], name)
             self.assertEqual(self.asked("trees", **{name: "3"}), [], name)
             self.assertEqual(self.asked("trees", **{name: "4"}), ["trees"], name)
+
+    def test_the_key_takes_in_the_search_path_and_the_home_folder_but_not_the_temporary_folder(self):
+        self.asked("trees")
+        for name in ("PATH", "HOME"):
+            other = f"{self.env[name]}:/elsewhere" if name == "PATH" else self.tmp.as_posix() + "/other-home"
+            self.assertEqual(self.asked("trees", **{name: other}), ["trees"], name)
+            self.assertEqual(self.asked("trees", **{name: other}), [], name)
+        self.assertEqual(self.asked("trees", TMPDIR=self.tmp.as_posix() + "/other-temp"), [])
+
+    def test_nothing_is_traced_or_held_unless_the_switch_is_on(self):
+        del self.env["TEST_RECORD"]
+        for _ in range(2):
+            self.assertEqual(self.asked("trees"), ["trees"])
+        self.assertEqual(self.traced(), 0)
+        self.assertNotIn("part: ", self.said)
+        self.env["TEST_RECORD"] = "0"
+        self.assertEqual(self.asked("trees"), ["trees"])
+        self.assertEqual(self.traced(), 0)
+        self.env["TEST_RECORD"] = "1"
+        self.asked("trees")
+        self.assertGreater(self.traced(), 0)
+
+    def test_the_tracer_keeps_the_exit_lines_that_end_a_trace(self):
+        arguments = self.tmp / "strace.args"
+        self.env["STRACE_ARGS"] = str(arguments)
+        self.asked("trees")
+        calls = [line.split() for line in arguments.read_text().splitlines()]
+        self.assertTrue(calls)
+        for words in calls:
+            self.assertIn("-q", words)
+            self.assertNotIn("-qq", words)
+            self.assertIn("-y", words)
+            self.assertIn("--kill-on-exit", words)
 
     def test_a_file_that_moves_while_the_module_runs_is_not_held(self):
         self.module("trees", "data/trees.txt", "        open('data/trees.txt', 'a').write('.')\n")
@@ -318,6 +366,46 @@ class Reader(unittest.TestCase):
 1 openat(AT_FDCWD, "link/rev.json", O_RDONLY) = 3""")
         self.assertEqual(found, {("f", "data/rev.json"): True})
 
+    def test_a_link_the_test_made_and_renamed_is_read_through_its_new_name(self):
+        found = self.read("""
+1 mkdir("/scratch/t", 0700) = 0
+1 symlink("/repo/data", "/scratch/t.new") = 0
+1 rename("/scratch/t.new", "/scratch/t/data") = 0
+1 openat(AT_FDCWD, "/scratch/t/data/rev.json", O_RDONLY) = 3""")
+        self.assertEqual(found, {("f", "data/rev.json"): True})
+
+    def test_a_folder_holding_a_link_that_was_renamed_is_read_through_its_new_name(self):
+        found = self.read("""
+1 mkdir("/scratch/a", 0700) = 0
+1 symlink("/repo/data", "/scratch/a/data") = 0
+1 renameat2(AT_FDCWD, "/scratch/a", AT_FDCWD, "/scratch/b", 0) = 0
+1 openat(AT_FDCWD, "/scratch/b/data/rev.json", O_RDONLY) = 3""")
+        self.assertEqual(found, {("f", "data/rev.json"): True})
+
+    def test_a_relative_link_renamed_into_another_folder_is_read_where_it_now_points(self):
+        found = self.read("""
+1 mkdir("/scratch/a", 0700) = 0
+1 mkdir("/scratch/b", 0700) = 0
+1 mkdir("/scratch/b/c", 0700) = 0
+1 symlink("../../repo", "/scratch/a/l") = 0
+1 rename("/scratch/a/l", "/scratch/b/c/l") = 0
+1 openat(AT_FDCWD, "/scratch/b/c/l/rev.json", O_RDONLY) = 3""")
+        self.assertEqual(found, {("f", "/scratch/repo/rev.json"): True})
+
+    def test_a_renamed_link_that_was_not_made_by_the_test_or_swapped_paths_are_refused(self):
+        self.refused('1 rename("/repo/data", "/scratch/x") = 0', "did not make")
+        self.refused("""
+1 mkdir("/scratch/a", 0700) = 0
+1 mkdir("/scratch/b", 0700) = 0
+1 renameat2(AT_FDCWD, "/scratch/a", AT_FDCWD, "/scratch/b", RENAME_EXCHANGE) = 0""", "swaps")
+
+    def test_a_read_through_the_handles_of_a_process_is_refused(self):
+        for path in ("/proc/self/cwd/data/x.json", "/proc/self/fd/5/x.json", "/proc/self/root/repo/x.json",
+                     "/proc/thread-self/cwd/x.json", "/proc/self/cwd"):
+            with self.subTest(path):
+                self.refused(f'1 openat(AT_FDCWD, "{path}", O_RDONLY) = 3', "handle of a process")
+        self.read('1 openat(AT_FDCWD, "/proc/self/fd", O_RDONLY|O_DIRECTORY) = 3')
+
     def test_a_link_loop_is_refused(self):
         self.refused("""
 1 symlink("/scratch/b", "/scratch/a") = 0
@@ -332,6 +420,22 @@ class Reader(unittest.TestCase):
 1 openat(AT_FDCWD, "{folder}/tools/__pycache__/helper.cpython-312.pyc", O_RDONLY|O_CLOEXEC) = 3
 1 openat(AT_FDCWD, "{folder}/tools/__pycache__", O_RDONLY|O_DIRECTORY) = 4""", root=folder)
             self.assertEqual(found, {("f", "tools/helper.py"): None})
+
+    def test_a_compiled_file_with_a_platform_in_its_name_has_its_source(self):
+        with tempfile.TemporaryDirectory(prefix="pyc-test-") as folder:
+            (Path(folder) / "tools" / "__pycache__").mkdir(parents=True)
+            (Path(folder) / "tools" / "_config__x86_64-linux-gnu.py").write_text("X = 1\n")
+            text = f'1 openat(AT_FDCWD, "{folder}/tools/__pycache__/_config__x86_64-linux-gnu.cpython-314.pyc", O_RDONLY) = 3'
+            self.assertEqual(self.read(text, root=folder), {("f", "tools/_config__x86_64-linux-gnu.py"): None})
+
+    def test_the_mount_table_counts_by_what_it_says(self):
+        found = self.read('1 openat(AT_FDCWD, "/proc/mounts", O_RDONLY) = 3')
+        self.assertEqual(found, {("f", "/proc/mounts"): True})
+        states = {subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, 'tools'); import part_cache; from pathlib import Path; "
+                                  "print(part_cache.Parts(Path('.').resolve(), {}).state('f', '/proc/mounts'))"],
+                                 cwd=ROOT, capture_output=True, text=True, check=True).stdout for _ in range(2)}
+        self.assertEqual(len(states), 1, "two processes read the same table")
+        self.assertNotIn(" stat ", states.pop())
 
     def test_a_compiled_file_with_no_source_or_an_odd_name_is_asked_again(self):
         with tempfile.TemporaryDirectory(prefix="pyc-test-") as folder:
@@ -392,6 +496,62 @@ class Reader(unittest.TestCase):
 1 openat(AT_FDCWD, "/scratch/x/a", O_RDONLY) = 3
 1 unlink("/scratch/x/a") = 0
 1 rmdir("/scratch/x") = 0"""), {})
+
+    def test_a_missing_file_no_list_can_name_counts_as_the_listing_of_its_folder(self):
+        """Some Pythons ask for "python3.14\\n._pth" beside themselves at every start."""
+        self.assertEqual(self.read(r'''1 openat(AT_FDCWD, "/usr/bin/python3.14\n._pth", O_RDONLY) = -1 ENOENT (No such file or directory)'''),
+                         {("d", "/usr/bin"): None})
+        self.refused(r'''1 openat(AT_FDCWD, "/usr/bin/odd\n.txt", O_RDONLY) = 3''', "a path no list can hold")
+
+    def test_a_missing_target_behind_an_odd_named_link_is_refused(self):
+        with tempfile.TemporaryDirectory(prefix="odd-test-") as folder:
+            os.symlink("gone", folder + "/odd\n.txt")
+            self.refused(rf'''1 openat(AT_FDCWD, "{folder}/odd\n.txt", O_RDONLY) = -1 ENOENT (No such file or directory)''', "a path no list can hold")
+
+    def test_a_link_replaced_by_a_rename_is_no_longer_read_through(self):
+        found = self.read("""
+1 mkdir("/tmp/x", 0700) = 0
+1 symlink("/repo/data", "/tmp/x/a") = 0
+1 mkdir("/tmp/x/b", 0700) = 0
+1 rename("/tmp/x/b", "/tmp/x/a") = 0
+1 openat(AT_FDCWD, "/tmp/x/a/one.json", O_RDONLY) = -1 ENOENT (No such file or directory)""")
+        self.assertEqual(found, {})
+
+    def test_an_open_counts_for_the_file_the_kernel_names_whatever_way_led_there(self):
+        self.assertIn(("f", "data/x.json"), self.read('1 openat(AT_FDCWD</repo>, "/srv/link/x", O_RDONLY) = 3</repo/data/x.json>'))
+        self.assertEqual(self.read('1 openat(AT_FDCWD</repo>, "/repo/x", O_RDONLY) = 3</repo/x>'), {("f", "x"): True})
+        for path in ("/dev/fd/5/x", "/proc/self/cwd/../x", "/proc/./self/cwd/x", "/proc/self/fd/5/../x"):
+            with self.subTest(path):
+                self.refused(f'1 openat(AT_FDCWD, "{path}", O_RDONLY) = -1 ENOENT (No such file or directory)', "a handle of a process")
+
+    def test_a_reason_with_a_name_that_is_not_utf_8_can_be_said(self):
+        with tempfile.TemporaryDirectory(prefix="said-test-") as folder:
+            part_cache.say(folder + "/said", "x asked (\udcff)")
+            self.assertEqual(Path(folder, "said").read_text(), "x asked (\\udcff)\n")
+
+    @unittest.skipUnless(shutil.which("bwrap"), "bwrap is not installed")
+    def test_the_mount_table_is_told_apart_by_a_mount(self):
+        say = [sys.executable, "-c", "import sys; sys.path.insert(0, 'tools'); import part_cache; print(part_cache.mounts())"]
+        box = ["bwrap", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev"]
+        found = [subprocess.run([*box, *more, *say], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+                 for more in ((), (), ("--tmpfs", "/mnt"))]
+        self.assertEqual(found[0], found[1])
+        self.assertNotEqual(found[0], found[2])
+
+    def test_a_mount_made_while_the_part_runs_keeps_no_list(self):
+        entries = {("f", part_cache.MOUNTS): True}
+        with tempfile.TemporaryDirectory(prefix="mount-test-") as folder, unittest.mock.patch.object(part_cache, "Parts"), \
+                unittest.mock.patch.object(part_cache, "mounts", return_value="after"), unittest.mock.patch.object(part_cache, "seal", return_value="key") as sealed, \
+                unittest.mock.patch.object(part_cache, "cache_dir", return_value=Path(folder)):
+            with self.assertRaisesRegex(part_cache.Unproved, "moved while it ran"):
+                part_cache.keep(Path(folder), "preflight.x", "", entries, 1.0, time.time_ns(), b"", "before")
+            sealed.assert_not_called()
+            part_cache.keep(Path(folder), "preflight.x", "", entries, 1.0, time.time_ns(), b"", "after")
+            sealed.assert_called_once()
+
+    def test_an_empty_path_names_nothing_and_not_the_folder_it_is_asked_from(self):
+        self.assertEqual(self.read("""1 stat("/repo", {st_mode=S_IFDIR|0775, st_size=4096, ...}) = 0
+1 stat("", 0x7ffd) = -1 ENOENT (No such file or directory)"""), {("f", "."): True})
 
     def test_what_no_list_can_prove_is_refused(self):
         for text, why in (('1 openat(AT_FDCWD, "/common/.git/HEAD", O_RDONLY) = 3', "it reads git"),

@@ -673,10 +673,12 @@ func eave_reaches(beside: Vector3i, own: Array[Vector3i], frame: StringName = Ma
 static func roof_flag(map_data: MapCatalogue, id: String, flag: String) -> bool:
 	if map_data == null or map_data.layout == null:
 		return false
+	return TypedRead.flag(TypedRead.dict(cluster_of(map_data, id), "roof"), flag)
+
+static func cluster_of(map_data: MapCatalogue, id: String) -> Dictionary:
 	var held: Dictionary = map_data.layout.buildings
 	var key: String = TypedRead.text(TypedRead.dict(held, "keys"), id)
-	var cluster: Dictionary = TypedRead.dict(TypedRead.dict(held, "clusters"), key)
-	return TypedRead.flag(TypedRead.dict(cluster, "roof"), flag)
+	return TypedRead.dict(TypedRead.dict(held, "clusters"), key)
 
 static func keeps_inside(map_data: MapCatalogue, id: String) -> bool:
 	return roof_flag(map_data, id, "keeps_inside")

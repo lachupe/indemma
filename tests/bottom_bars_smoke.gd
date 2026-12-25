@@ -75,14 +75,17 @@ func run() -> void:
 		and hud.bars.get_rect().end.x <= stats.get_global_rect().position.x and not hud.bars.get_rect().intersects(console.get_rect()),
 		"the bars stand on the bottom inset, between the log and the lower right: %s by %s" % [hud.bars.get_rect(), console.get_rect()])
 	var settings_at: Rect2 = hud.mode_row.get_global_rect()
+	var purse_at: Rect2 = hud.status_corner.purse_money.get_global_rect()
+	var progress_at: Rect2 = hud.status_corner.progress_row.get_global_rect()
 	var system_at: Rect2 = hud.system.get_global_rect()
-	check(absf(stats.get_global_rect().end.x - right_edge) < 0.5 and absf(settings_at.end.x - right_edge) < 0.5 and absf(system_at.end.x - right_edge) < 0.5
+	check(absf(stats.get_global_rect().end.x - right_edge) < 0.5 and absf(purse_at.end.x - right_edge) < 0.5 and absf(system_at.end.x - right_edge) < 0.5
+		and settings_at.end.x <= purse_at.position.x + 0.5
 		and absf(system_at.end.y - (hud.screen.y - Hud.EDGE_PAD * 0.5)) < 0.5
 		and settings_at.end.y <= system_at.position.y
-		and absf(stats.get_global_rect().end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - 1.0)) < 0.5
-		and hud.status_corner.rule.visible and hud.status_corner.rule.get_global_rect().position.y >= stats.get_global_rect().end.y
-		and hud.status_corner.rule.get_global_rect().end.y <= settings_at.position.y,
-		"the stats, a thin rule, the settings over the alias row (where the equipment buttons stood) over the system strip on the bottom inset, right-aligned: %s, %s, %s on %s" % [stats.get_global_rect(), settings_at, system_at, hud.screen])
+		and absf(stats.get_global_rect().end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - StatusCorner.PROGRESS_HEIGHT)) < 0.5
+		and hud.status_corner.progress_row.visible and progress_at.position.y >= stats.get_global_rect().end.y
+		and progress_at.end.y <= settings_at.position.y,
+		"the stats, XP/TP bars, the settings and purse over the system strip on the bottom inset, right-aligned: %s, %s, %s on %s" % [stats.get_global_rect(), settings_at, system_at, hud.screen])
 	check(console.is_ancestor_of(modes) and console.get_global_rect().encloses(modes.get_global_rect())
 		and modes.get_global_rect().end.x <= console.input.get_global_rect().position.x + 0.5,
 		"the switches in the command row, inside the console, left of the input: %s" % modes.get_global_rect())
@@ -102,9 +105,10 @@ func run() -> void:
 
 	for figure: String in StatsBar.FIGURES:
 		var label: Button = stats.figure_cells[figure]
-		check(label.text == figure.to_upper() and (stats.figure_values[figure] as Label).text == "—" and stats.figure_text(figure) == "%s —" % figure.to_upper()
+		var shown_name: String = StatsBar.figure_label(figure)
+		check(label.text == shown_name and (stats.figure_values[figure] as Label).text == "—" and stats.figure_text(figure) == "%s —" % shown_name
 			and is_equal_approx(label.modulate.a, StatsBar.ALPHA_OLD),
-			"%s unknown, faint, until a stat" % figure.to_upper())
+			"%s unknown, faint, until a stat" % shown_name)
 	var badges: ModeBadges = stats.badges
 	check(badges.mood.text == "aggressive" and stats.effort.text == "normal" and not badges.alertness.visible and not badges.wimpy.visible,
 		"the display defaults while nothing is said (bare words since round 3), no alertness: %s %s"
@@ -113,7 +117,7 @@ func run() -> void:
 		"affects": [], "wounds": []})])
 	stats.refresh()
 	check(stats.figure_text("ob") == "OB 60" and stats.figure_text("db") == "DB -5" and (stats.figure_values["db"] as Label).text == "-5"
-		and stats.figure_text("pb") == "PB 55", "OB, DB and PB from MMapper.Char.Stat")
+		and stats.figure_text("pb") == "PB 55" and stats.figure_text("armour") == "Arm 66%", "OB, DB, PB and Arm from MMapper.Char.Stat")
 	check(is_equal_approx((stats.figure_cells["ob"] as Button).modulate.a, StatsBar.ALPHA_FRESH), "drawn fully while fresh")
 	check(StatsBar.figure_alpha(StatsBar.FRESH + 1.0) == StatsBar.ALPHA_AGING and StatsBar.figure_alpha(StatsBar.STALE + 1.0) == StatsBar.ALPHA_OLD,
 		"fainter after two minutes, faint after ten")
@@ -134,8 +138,9 @@ func run() -> void:
 	await settle(2)
 	check(badges.mood.text == "prudent" and not badges.alertness.visible and stats.effort.visible
 		and stats.effort.text == "normal" and badges.mood.get_global_rect().end.x <= stats.effort.get_global_rect().position.x
-		and absf(stats.effort.get_global_rect().end.x - right_edge) < 0.5,
-		"Char.Vitals' own words, the mood then the effort, ending at the right edge: %s %s" % [badges.mood.text, stats.effort.text])
+		and stats.effort.get_global_rect().end.x <= hud.status_corner.purse_money.get_global_rect().position.x
+		and absf(hud.status_corner.purse_money.get_global_rect().end.x - right_edge) < 0.5,
+		"Char.Vitals' own words, the mood then the effort, purse money ending at the right edge: %s %s" % [badges.mood.text, stats.effort.text])
 	await settle(3)
 	check(absf(stats.get_global_rect().size.y - Hud.STATUS_HEIGHT) < 0.5 and absf(stats.get_global_rect().end.x - right_edge) < 0.5,
 		"the row is still one line with every word said, right-aligned: %s" % stats.get_global_rect())
@@ -389,8 +394,9 @@ func run() -> void:
 		"both answered, and gone with the group")
 
 	var bash: Button = hud.skill_buttons.buttons[hud.skill_buttons.place_named("bash")]
-	check(hud.skill_buttons.cell_names() == ["bash", "kick", "rescue", "escape"] and hud.spell_buttons.cell_names() == ["chill touch", "magic missile", "cure light", "armour"],
-		"the slots are the table's skills and spells, the passive ones left out: %s %s" % [hud.skill_buttons.cell_names(), hud.spell_buttons.cell_names()])
+	check(hud.skill_buttons.cell_names() == ["Kill", "bash", "kick", "rescue", "Open", "Close"]
+		and hud.spell_buttons.cell_names() == ["Unlock", "Lock", "chill touch", "magic missile", "cure light", "armour"],
+		"the slots are the default commands and the table's skills and spells, the passive ones left out: %s %s" % [hud.skill_buttons.cell_names(), hud.spell_buttons.cell_names()])
 	check(bash.tooltip_text.is_empty() and KeyHints.hint_of(bash).contains("bash 2.orc") and KeyHints.hint_of(bash).contains("Fair"),
 		"a skill has no tooltip; its hint says what a click sends and MUME's word for how well it is known: %s" % KeyHints.hint_of(bash))
 	check(KeyHints.hint_of(hud.spell_buttons.buttons[hud.spell_buttons.place_named("magic missile")]).contains("10 mana"),
@@ -433,6 +439,52 @@ func run() -> void:
 	hud.messages.ages[line] = FloatingMessages.HOLD_SECONDS + FloatingMessages.FADE_SECONDS + 1.0
 	await settle(2)
 	check(hud.messages.lines().is_empty(), "and goes")
+
+	var calls: GroupCalls = hud.group_calls()
+	var long_call := "Gandalf: DISENGAGE west now — trolls and wargs incoming from the bridge, fall back to the crossroads and hold"
+	for window: Vector2i in [Vector2i(1280, 720), Vector2i(1600, 900)]:
+		root.size = window
+		await settle(4)
+		calls.forget()
+		calls.show_banner("Gandalf: FLEE")
+		await settle(2)
+		var short_rect: Rect2 = calls.shown.get_global_rect()
+		check(calls.shown.is_visible_in_tree() and calls.banner.visible
+			and calls.banner.autowrap_mode == TextServer.AUTOWRAP_OFF
+			and absf(short_rect.get_center().x - hud.screen.x * 0.5) <= 1.0
+			and short_rect.position.x >= hud.bottom_span.x - 0.5 and short_rect.end.x <= hud.bottom_span.y + 0.5
+			and not short_rect.intersects(console.get_global_rect()) and short_rect.end.x <= hud.status_corner.left()
+			and short_rect.end.y <= hud.bars.position.y,
+			"%s: short GroupCalls banner stays centred inside bottom_span above bars: %s, span %s, log %s, corner %.0f"
+			% [window, short_rect, hud.bottom_span, console.get_global_rect(), hud.status_corner.left()])
+		calls.show_banner(long_call)
+		await settle(2)
+		var long_rect: Rect2 = calls.shown.get_global_rect()
+		check(calls.banner.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART
+			and long_rect.position.x >= hud.bottom_span.x - 0.5 and long_rect.end.x <= hud.bottom_span.y + 0.5
+			and not long_rect.intersects(console.get_global_rect()) and long_rect.end.x <= hud.status_corner.left()
+			and long_rect.end.y <= hud.bars.position.y and long_rect.position.y >= 0.0
+			and long_rect.size.y > short_rect.size.y and long_rect.position.y < short_rect.position.y,
+			"%s: long GroupCalls banner wraps inside bottom_span and rises upward: %s vs short %s, span %s, log %s"
+			% [window, long_rect, short_rect, hud.bottom_span, console.get_global_rect()])
+		app.contexts.ui.tell("Notice over call")
+		await settle(2)
+		var notice_over: Rect2 = hud.notice().get_global_rect()
+		check(hud.notice().is_visible_in_tree() and notice_over.end.y <= long_rect.position.y
+			and not notice_over.intersects(long_rect),
+			"%s: ActionNotice stacks above wrapped GroupCalls/Heard: notice %s, calls %s" % [window, notice_over, long_rect])
+		calls.forget()
+		calls.show_line(long_call)
+		await settle(2)
+		var line_rect: Rect2 = calls.shown.get_global_rect()
+		check(calls.line.visible and calls.line.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART
+			and line_rect.position.x >= hud.bottom_span.x - 0.5 and line_rect.end.x <= hud.bottom_span.y + 0.5
+			and not line_rect.intersects(console.get_global_rect()) and line_rect.end.x <= hud.status_corner.left()
+			and line_rect.end.y <= hud.bars.position.y and line_rect.position.y >= 0.0
+			and calls.line.get_line_count() > 1,
+			"%s: long GroupCalls line wraps inside bottom_span above bars: %s, span %s, log %s, lines=%d"
+			% [window, line_rect, hud.bottom_span, console.get_global_rect(), calls.line.get_line_count()])
+	calls.forget()
 
 	link.feed([ProtocolFrames.session_state({"role": "driving", "upstream": "connected", "game": "rented", "echo": true})])
 	await settle(3)

@@ -73,7 +73,8 @@ class Scratch(unittest.TestCase):
         self.repo = self.tmp / "repo"
         for folder in ("tests", "tools", "src", "data", "scenes", "assets", "bin", ".godot"):
             (self.repo / folder).mkdir(parents=True)
-        for name in COPIED + list(manifest.shader_reach(manifest.FAR_PRODUCER)):
+        shaders = {name for code in manifest.STEP_CODE.values() for name in code.godot if name.endswith((".gdshader", ".gdshaderinc"))}
+        for name in COPIED + sorted(shaders - set(COPIED)):
             (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REAL / name, self.repo / name)
         for name in ("alpha_smoke", "beta_smoke", "gamma_smoke", "timed_smoke", "scripts_compile_smoke", "shared_runner",

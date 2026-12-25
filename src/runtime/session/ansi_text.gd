@@ -12,6 +12,7 @@ extends RefCounted
 
 const ESCAPE: String = ""
 const BELL: int = 7
+const BACKSPACE: int = 8
 const TYPOGRAPHY: Dictionary[String, String] = {
 	"\u2013": "-", "\u2014": "-",
 	"\u2018": "'", "\u2019": "'", "\u201a": "'", "\u201b": "'",
@@ -105,6 +106,10 @@ static func scrub(text: String, keep_sgr: bool) -> String:
 				# A lone ESC: only the byte goes, the text after it stays.
 				index += 1
 			continue
+		if text.unicode_at(index) == BACKSPACE:
+			out = _erase_last_ansi(out, keep_sgr)
+			index += 1
+			continue
 		if character == "[":
 			var end: int = index + 1
 			while end < size and (text[end] == ";" or (text.unicode_at(end) >= 0x30 and text.unicode_at(end) <= 0x39)):
@@ -115,6 +120,49 @@ static func scrub(text: String, keep_sgr: bool) -> String:
 		out += character
 		index += 1
 	return out
+
+static func _erase_last_ansi(out: String, keep_sgr: bool) -> String:
+	var pos: int = out.length()
+	while pos > 0:
+		if keep_sgr and out[pos - 1] == "m":
+			var esc: int = out.rfind(ESCAPE, pos - 1)
+			if esc >= 0 and esc + 1 < pos and out[esc + 1] == "[" and escape_end(out, esc) == pos:
+				pos = esc
+				continue
+		if out[pos - 1] == "\n":
+			return out
+		return out.left(pos - 1) + out.substr(pos)
+	return out
+
+static func erase_bbcode_char(bbcode: String) -> String:
+	var pos: int = bbcode.length()
+	while pos > 0:
+		if bbcode[pos - 1] == "]":
+			var open: int = bbcode.rfind("[", pos - 1)
+			if open >= 0 and bbcode.find("]", open + 1) == pos - 1:
+				var tag: String = bbcode.substr(open + 1, pos - open - 2)
+				if tag == "lb" or tag == "rb":
+					return _prune_empty_tags(bbcode.left(open), bbcode.substr(pos))
+				pos = open
+				continue
+		return _prune_empty_tags(bbcode.left(pos - 1), bbcode.substr(pos))
+	return bbcode
+
+static func _prune_empty_tags(left: String, right: String) -> String:
+	while left.ends_with("]") and right.begins_with("[/"):
+		var open: int = left.rfind("[")
+		if open < 0 or left.find("]", open + 1) != left.length() - 1:
+			break
+		var inner: String = left.substr(open + 1, left.length() - open - 2)
+		if inner.is_empty() or inner.begins_with("/") or inner == "lb" or inner == "rb":
+			break
+		var tag_name: String = inner.get_slice("=", 0)
+		var closing: String = "[/" + tag_name + "]"
+		if not right.begins_with(closing):
+			break
+		left = left.left(open)
+		right = right.substr(closing.length())
+	return left + right
 
 ## The text with the blanks at either end of what it shows taken off, as strip_edges() does, and
 ## every escape sequence kept: the colour MUME opens ahead of a line's first word, and the reset

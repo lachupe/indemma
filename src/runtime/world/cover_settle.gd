@@ -253,15 +253,24 @@ func settle_row(row: Array) -> Array:
 	var look: Array = look_row(looks, piece, row[4], fposmod(float(row[2]) * 1.618, 1.0))
 	if look.is_empty():
 		return []
-	if not roofs.is_empty() and look[1] == "clump" and piece != "stalks":
-		var reach: float = (looks[piece]["reach"] as PackedFloat32Array)[int(look[4][2])] * float(look[2]) * height
+	if not roofs.is_empty() and piece != "stalks":
+		var model: bool = look[1] == "model"
+		var spread: PackedFloat32Array = looks[piece]["spread" if model else "reach"]
+		var at_look: int = (looks[piece]["models"] as Array).find(look[4]) if model else int(look[4][2])
+		var reach: float = spread[at_look] * float(look[2]) * height
 		var stood: Vector2 = stand_clear(p, reach, roofs)
+		var moved: float = p.distance_to(stood)
 		if stood != p:
 			p = stood
 			distance = path_distance(p, west, north, paint, paint_origin, trail)
-		height *= roof_share(p, reach, roofs)
-		if height <= 0.0:
-			return []
+		var share: float = roof_share(p, reach, roofs)
+		if model:
+			if moved > reach * 1.02 or share < 0.98:
+				return []
+		else:
+			height *= share
+			if height <= 0.0:
+				return []
 	var y: float = ground_at(p, -1.0 if on_way else (PATH_CLEAR_TREE if piece in VERGE_PIECES else PATH_CLEAR), distance)
 	if is_nan(y):
 		return []
@@ -472,7 +481,9 @@ static func look_facts(spec: Dictionary) -> Dictionary:
 			models.append(str(spec["kit"]))
 	var per := PackedFloat32Array()
 	var sink := PackedFloat32Array()
+	var spread := PackedFloat32Array()
 	for name: String in models:
+		spread.append(Vector2(NatureMeshes.drawn_width_of(name), NatureMeshes.drawn_depth_of(name)).length() * 0.5)
 		var own: bool = name.begins_with("lcplants_") or name.begins_with("desolation_models_")
 		var drawn: float = NatureKit.drawn_height(name)
 		if drawn > 0.0:
@@ -481,7 +492,7 @@ static func look_facts(spec: Dictionary) -> Dictionary:
 			per.append(float(spec.get("size", 1.0)) / middle if own else NatureKit.scale_for(name, 1.0))
 		sink.append(float(NatureKit.entry_of(name).get("sink", 0.0)) + NatureKit.base_of(name))
 	var clump: String = spec.get("clump", "")
-	return {"models": models, "per": per, "sink": sink, "clump": clump if CoverPlan.CLUMPS.has(clump) else "",
+	return {"models": models, "per": per, "sink": sink, "spread": spread, "clump": clump if CoverPlan.CLUMPS.has(clump) else "",
 		"stand_scale": float(spec.get("stand_scale", 1.0)), "reduced": bool(spec.get("reduced", false))}
 
 static func look_row(table: Dictionary, piece: String, tint: Color, pick: float) -> Array:
