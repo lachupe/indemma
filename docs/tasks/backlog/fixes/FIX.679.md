@@ -12,9 +12,9 @@ fast_check: "test_no_outside_water_in_cave.py"
 deep_check: "capture 110036"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
-branch: "tmp/look-1225"
-worktree: "mume3d-bf-look"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-look", "branch": "tmp/look-1225", "started": "2026-12-25T13:03:59Z"}
+branch: "fix/1725-earth-in-doorways-1225"
+worktree: "mume3d-bf-1725"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1725", "branch": "fix/1725-earth-in-doorways-1225", "started": "2026-12-25T18:17:10Z"}
 ---
 
 # FIX.679 — Smugglers Burrow 110036: the outside stream (6326) is drawn into the cave view as dark flat wings
