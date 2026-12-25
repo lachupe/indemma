@@ -289,15 +289,8 @@ func land_on(world: PackedVector3Array, east_by: float, south_by: float) -> Pack
 		if cut_here and ((bits[row0 + x0] & (LandCodecs.CUT_EAST | LandCodecs.CUT_SOUTH)) != 0 or (bits[row1 + x0] & LandCodecs.CUT_EAST) != 0 \
 				or (bits[row0 + x1] & LandCodecs.CUT_SOUTH) != 0):
 			height = split_height(PackedFloat32Array([h00, h10, h01, h11]), bits[row0 + x0], bits[row0 + x1], bits[row1 + x0], f, even)
-		elif even:
-			if f.x >= f.y:
-				height = h00 + f.x * (h10 - h00) + f.y * (h11 - h10)
-			else:
-				height = h00 + f.y * (h01 - h00) + f.x * (h11 - h01)
-		elif f.x + f.y <= 1.0:
-			height = h00 + f.x * (h10 - h00) + f.y * (h01 - h00)
 		else:
-			height = h11 + (1.0 - f.x) * (h01 - h11) + (1.0 - f.y) * (h10 - h11)
+			height = triangle_height(h00, h10, h01, h11, f, even)
 		world[i] = Vector3(at.x, height, at.z)
 	return world
 

@@ -16,6 +16,7 @@ from bake.shared.store import Store, canon, store_path
 STEP = "room_tiles"
 SHARDS_MOST = 5
 POLL_S = 1.0
+STARTED = "Godot Engine"
 
 
 FACT = "room_fact"
@@ -233,6 +234,20 @@ def shard_command(map_path, folder, stamps, shard, shards):
             "--out=%s" % folder, "--stamps=%s" % stamps, "--shard=%d/%d" % (shard, shards)]
 
 
+def log_text(log):
+    with open(log.name, encoding="utf-8", errors="replace") as handle:
+        return handle.read()
+
+
+def end_waiting(runs, ended):
+    if not any(run.poll() == 0 for _, run, _ in runs):
+        return
+    for shard, run, log in runs:
+        if shard not in ended and run.poll() is None and STARTED not in log_text(log):
+            run.terminate()
+            ended.add(shard)
+
+
 def step_data(parts):
     sums = dict(manifest.step_data(STEP))
     sums.update((name, keyed_table.sum_of(keyed_table.path_of(name))) for name in parts)
@@ -313,7 +328,7 @@ def run(world, map_path, shards, store, say=print):
             handle.write(game_file.encode({"stamps": kept, "rooms": sorted(scope) if scope is not None else None, "floors": floors}, native=True))
         parts_folder = os.path.join(folder, "parts")
         env = keyed_table.godot_env(parts_folder, dict(os.environ, MUME_WORLD_FINE=os.path.realpath(world)))
-        runs = []
+        runs, unneeded = [], set()
         for shard in range(shards):
             log = open(os.path.join(folder, "shard_%d.log" % shard), "w")
             runs.append((shard, subprocess.Popen(shard_command(map_path, folder, stamps, shard, shards), cwd=manifest.PROJECT, env=env,
@@ -321,12 +336,14 @@ def run(world, map_path, shards, store, say=print):
         while any(run.poll() is None for _, run, _ in runs):
             if scope is None:
                 produced += take_chunks(store, folder, code, seen, token, None, numbers_seen)
+            end_waiting(runs, unneeded)
             time.sleep(POLL_S)
         failed, dial = [], set()
         for shard, run, log in runs:
             log.close()
-            with open(log.name, encoding="utf-8", errors="replace") as handle:
-                lines = handle.read().splitlines()
+            if shard in unneeded:
+                continue
+            lines = log_text(log).splitlines()
             said = [line for line in lines if line.startswith("room_tiles: ")]
             if not said:
                 say("room_tiles: shard %d said nothing" % shard)
@@ -346,7 +363,7 @@ def run(world, map_path, shards, store, say=print):
             leave(store, pending, token, whole, begun, scope)
             raise SystemExit("room_tiles: the shards read different distance dials: %s" % sorted(dial))
         try:
-            read_parts = keyed_table.godot_parts(parts_folder, shards)
+            read_parts = keyed_table.godot_parts(parts_folder, shards - len(unneeded))
         except keyed_table.PartsLost as lost:
             leave(store, pending, token, whole, begun, scope)
             say("room_tiles: the incomplete run keeps its work queued\n%s" % lost)
@@ -366,7 +383,7 @@ def run(world, map_path, shards, store, say=print):
             tx.put(kinds.HELD, "pending", [], STEP)
             finish(tx, STEP, proof(files, code, state), seq, scope is None)
     say("room tiles: %d room families seen, %d produced, %d gone, %d floor numbers kept (%d footprint cells, %d written), in %.0f s (%d shards, %d stamps kept)" % (
-        len(seen), produced, len(gone), len(numbers_seen), len(feet_seen), feet_written, time.time() - began, shards, len(kept)))
+        len(seen), produced, len(gone), len(numbers_seen), len(feet_seen), feet_written, time.time() - began, shards - len(unneeded), len(kept)))
     return produced
 
 

@@ -61,14 +61,14 @@ func run() -> void:
 	var asked_most: int = 0
 	var crowded: int = 0
 	NatureKit.hold_entries()
-	if shard == "0":
+	if claimed("feet"):
 		write_feet(FootNumbers.rows(catalogue, world.overlay))
 	var block: int = -1
 	for k: int in range(ids.size()):
 		if k / BLOCK != block:
 			flush(block)
 			block = k / BLOCK
-			mine = claimed(block)
+			mine = claimed("%06d" % block)
 		if not mine:
 			continue
 		reads.clear()
@@ -101,10 +101,10 @@ func run() -> void:
 		float(Time.get_ticks_msec() - loaded) / 1000.0, float(loaded - began) / 1000.0, "/".join(parts)])
 	done(0)
 
-func claimed(block: int) -> bool:
-	var said: Error = DirAccess.make_dir_absolute(out.path_join("claim_%06d" % block))
+func claimed(work: String) -> bool:
+	var said: Error = DirAccess.make_dir_absolute(out.path_join("claim_" + work))
 	if said != OK and said != ERR_ALREADY_EXISTS:
-		push_error("room_tiles: block %d cannot be claimed in %s: %s" % [block, out, error_string(said)])
+		push_error("room_tiles: %s cannot be claimed in %s: %s" % [work, out, error_string(said)])
 		unclaimable = true
 	return said == OK
 
