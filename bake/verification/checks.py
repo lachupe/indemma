@@ -660,7 +660,7 @@ def verify_way_records(w, expect):
     faults = way_rules.stand_faults(ends, rects)
     expect(not faults, told("a way in its room stands on its floor, a storey long", faults), "ways_stand", len(faults))
     carried = {room: float(row["floor"]) for room, row in floors.items() if "core" in row}
-    expect.note("ways_stand", told("a way down's lid lies at the land", way_rules.lid_faults(ends, carried, rects, land_at, surfaced_rooms(w.folder))))
+    expect.note("ways_stand", told("a way down's lid and a way up's foot lie at the land", way_rules.lid_faults(ends, carried, rects, land_at, surfaced_rooms(w.folder))))
     faults = way_rules.arrive_faults(ends)
     expect(not faults, told("a traveller arrives beside his way, off every way", faults), "ways_arrive", len(faults))
     faults = way_rules.column_faults(ends, rects)
@@ -797,7 +797,7 @@ def verify_masonry(w, expect):
     from bake.verification import world_rules
     frames = json.loads(pack.read_header(os.path.join(w.folder, "cave_shell.bin"))[0]).get("frames") or {}
     hand = {room: form for form, rooms in (paths.read_json(os.path.join(PROJECT, "data", "cave_shell_pilot.json")).get("finish") or {}).items() for room in rooms}
-    faults = world_rules.masonry_faults(frames, hand, masonry.forms(mapxml.default_map()))
+    faults = world_rules.masonry_faults(frames, hand, masonry.forms(w.edges(), mapxml.default_map()))
     expect(not faults, told("a cave room is drawn in its owner's form", faults), "masonry", len(faults))
 
 

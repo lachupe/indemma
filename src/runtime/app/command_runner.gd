@@ -34,7 +34,8 @@ var examine_popup: ExaminePopup
 var camera_pointer := CameraPointer.new()
 var engine := CommandEngine.new()
 var prompt := PromptField.new()
-var tellers: PackedStringArray = []
+var last_teller: String = ""
+var tell_candidates := LastTeller.Candidates.new()
 ## The Hold of the key binding now running (FEAT.478: a `hold:` binding's command is told its release through it,
 ## HeldKeys.Hold.on_end()); null for anything else (a typed line, a click, a menu entry).
 var holding: HeldKeys.Hold = null
@@ -755,9 +756,9 @@ func game_var(name: String) -> Variant:
 
 func read_only_value(name: String) -> Variant:
 	if name == CommandEngine.TELLER:
-		return tellers[0] if not tellers.is_empty() else ""
+		return last_teller
 	if name == CommandEngine.TELLERS:
-		return ", ".join(tellers)
+		return ", ".join(tell_candidates.ranked(own_player_name()))
 	if session_controller == null:
 		return null
 	if GmcpValues.is_ours(name):
@@ -822,13 +823,24 @@ static func list_of(value: Variant) -> PackedStringArray:
 			out.append(part.strip_edges())
 	return out
 
+func own_player_name() -> String:
+	if ports != null and ports.session != null and ports.session.room_chars != null and not ports.session.room_chars.own_name.is_empty():
+		return ports.session.room_chars.own_name
+	return character_name
+
+func note_candidate(named: String, tier: int) -> void:
+	tell_candidates.note(named, tier, own_player_name())
+
+func forget_tellers() -> void:
+	last_teller = ""
+	tell_candidates.clear()
+
 func told_by(named: String) -> void:
-	var index: int = tellers.find(named)
-	if index >= 0:
-		tellers.remove_at(index)
-	tellers.insert(0, named)
-	if tellers.size() > 8:
-		tellers.resize(8)
+	var clean: String = LastTeller.teller(named)
+	if clean.is_empty():
+		return
+	last_teller = clean
+	note_candidate(clean, LastTeller.Tier.TELL)
 
 func close_dialog() -> bool:
 	return DialogStack.close_top(ports.ui.viewport().get_tree())

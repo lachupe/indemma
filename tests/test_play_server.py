@@ -18,7 +18,7 @@ sys.path[:0] = [ROOT]
 from bake.shared import map_seed  # noqa: E402
 from bake.shared.map_seed import Exit, Room, Seed  # noqa: E402
 from tools import play_story  # noqa: E402
-from tools.play_server import attendance, exact, front, plans, reactions, relay, server, stand_in, way_in, wire  # noqa: E402
+from tools.play_server import attendance, exact, front, plans, reactions, relay, replay, server, stand_in, way_in, wire  # noqa: E402
 
 
 def room(number, name, exits, flags=()):
@@ -325,6 +325,65 @@ class Guarding(unittest.TestCase):
         self.assertIn("flood", answers[-1])
 
 
+class MovReplay(unittest.TestCase):
+    def test_parses_mov_lines_prompts_sleeps_and_ansi(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "sample.mov")
+            with open(path, "w", encoding="utf-8", newline="") as handle:
+                handle.write(
+                    "line \x1b[1;32mThe Inn\x1b[0m\n"
+                    "line \n"
+                    "sleep 250\r\n"
+                    "prompt By what name do you wish to be known? \n"
+                    "sleep 61616\n"
+                    "prompt *#> \n"
+                )
+            self.assertTrue(replay.is_mov(path))
+            events = replay.parse_mov(path)
+            self.assertEqual(
+                events,
+                [
+                    ("line", "\x1b[1;32mThe Inn\x1b[0m"),
+                    ("line", ""),
+                    ("sleep", 250),
+                    ("prompt", "By what name do you wish to be known? "),
+                    ("sleep", 61616),
+                    ("prompt", "*#> "),
+                ],
+            )
+            self.assertEqual(replay.encode_event(*events[0]), b"\x1b[1;32mThe Inn\x1b[0m\r\n")
+            self.assertEqual(replay.encode_event(*events[1]), b"\r\n")
+            self.assertEqual(
+                replay.encode_event(*events[3]),
+                b"By what name do you wish to be known? " + bytes([wire.IAC, wire.GA]),
+            )
+
+    def test_detects_mov_by_verb_without_extension_and_jsonl_by_braces(self):
+        with tempfile.TemporaryDirectory() as folder:
+            mov_path = os.path.join(folder, "session.log")
+            with open(mov_path, "w", encoding="utf-8") as handle:
+                handle.write("\nline Hello\n")
+            json_path = os.path.join(folder, "wire.jsonl")
+            with open(json_path, "w", encoding="utf-8") as handle:
+                handle.write('{"from":"mume","text":"Hi\\r\\n"}\n')
+            self.assertTrue(replay.is_mov(mov_path))
+            self.assertFalse(replay.is_mov(json_path))
+
+    def test_parses_replay_args_and_delays(self):
+        self.assertEqual(replay.parse_args("a.mov"), ("a.mov", 1.0, 0.5))
+        self.assertEqual(replay.parse_args("a.mov speed=4 cap=0.2"), ("a.mov", 4.0, 0.2))
+        self.assertEqual(replay.parse_args("a.mov speed=instant"), ("a.mov", 0.0, 0.5))
+        self.assertEqual(replay.parse_args("a.mov speed=0 cap=0"), ("a.mov", 0.0, 0.0))
+        self.assertAlmostEqual(replay.delay_seconds(1000, 2.0, 0.5), 0.5)
+        self.assertAlmostEqual(replay.delay_seconds(1000, 10.0, 0.5), 0.1)
+        self.assertAlmostEqual(replay.delay_seconds(61616, 1.0, 0.25), 0.25)
+        self.assertEqual(replay.delay_seconds(61616, 0.0, 0.5), 0.0)
+        self.assertEqual(replay.delay_seconds(61616, 1.0, 0.0), 0.0)
+        for bad in ("", "a.mov speed=-1", "a.mov cap=-0.1", "a.mov speed=fast", "a.mov extra"):
+            with self.assertRaises(ValueError):
+                replay.parse_args(bad)
+
+
 class Playing(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.folder = tempfile.mkdtemp()
@@ -529,6 +588,75 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         guard.sent("secret")
         self.assertTrue(guard.refusal("secret"))
         self.assertEqual(guard.shown("secret"), "<pass phrase>")
+
+    async def test_mov_replay_respects_speed_cap_and_stays_responsive(self):
+        one = await self.run_server("mov-timed", "stand-in", small_world())
+        client = await Client(one.game_port).open()
+        await client.until(stand_in.NAME_PROMPT)
+        path = os.path.join(self.folder, "timed.mov")
+        with open(path, "w", encoding="utf-8", newline="") as handle:
+            handle.write(
+                "line \x1b[32mFirst line\x1b[0m\n"
+                "line \n"
+                "sleep 61616\n"
+                "prompt Prompt here> \n"
+            )
+        t0 = time.monotonic()
+        answer = await one.answer({"command": "world replay %s speed=1 cap=0.12" % path})
+        self.assertTrue(answer["ok"])
+        self.assertLess(time.monotonic() - t0, 0.08)
+        status = await one.answer({"command": "status"})
+        self.assertTrue(status["ok"])
+        self.assertTrue(status["other_end"]["replaying"])
+        await client.until("Prompt here> ")
+        elapsed = time.monotonic() - t0
+        self.assertGreaterEqual(elapsed, 0.1)
+        self.assertLess(elapsed, 0.8)
+        self.assertIn("\x1b[32mFirst line\x1b[0m\r\n\r\n", client.text)
+        mume_entries = [e for e in one.record.entries if e["from"] == "mume"]
+        self.assertTrue(any(e.get("telnet") == "GA" for e in mume_entries[-3:]))
+
+    async def test_mov_replay_instant_and_stop_cancels_in_flight(self):
+        one = await self.run_server("mov-stop", "stand-in", small_world())
+        client = await Client(one.game_port).open()
+        await client.until(stand_in.NAME_PROMPT)
+        instant_path = os.path.join(self.folder, "fast.mov")
+        with open(instant_path, "w", encoding="utf-8") as handle:
+            handle.write("line Instant one\nsleep 5000\nline Instant two\n")
+        t0 = time.monotonic()
+        self.assertTrue((await one.answer({"command": "world replay %s speed=instant" % instant_path}))["ok"])
+        await client.until("Instant two")
+        self.assertLess(time.monotonic() - t0, 0.3)
+
+        slow_path = os.path.join(self.folder, "slow.mov")
+        with open(slow_path, "w", encoding="utf-8") as handle:
+            handle.write("line Before pause\nsleep 5000\nline Never sent\n")
+        self.assertTrue((await one.answer({"command": "world replay %s speed=1 cap=2" % slow_path}))["ok"])
+        await client.until("Before pause")
+        self.assertTrue((await one.answer({"command": "world replay-stop"}))["ok"])
+        await asyncio.sleep(0.05)
+        status = await one.answer({"command": "status"})
+        self.assertFalse(status["other_end"]["replaying"])
+        self.assertNotIn("Never sent", client.text)
+
+    async def test_wire_jsonl_replay_still_works_unchanged(self):
+        one = await self.run_server("jsonl-replay", "stand-in", small_world())
+        client = await Client(one.game_port).open()
+        await client.until(stand_in.NAME_PROMPT)
+        path = os.path.join(self.folder, "wire.jsonl")
+        rows = [
+            {"from": "client", "text": "look\r\n"},
+            {"from": "mume", "text": "Replayed line.\r\n"},
+            {"from": "mume", "gmcp": "Char.Vitals", "payload": '{"hp":42}'},
+            {"from": "mume", "telnet": "GA"},
+        ]
+        with open(path, "w", encoding="utf-8") as handle:
+            for row in rows:
+                handle.write(json.dumps(row) + "\n")
+        self.assertTrue((await one.answer({"command": "world replay %s" % path}))["ok"])
+        await client.until("Replayed line.")
+        self.assertEqual(client.last.get("Char.Vitals"), {"hp": 42})
+        self.assertNotIn("look", client.text)
 
 
 class Game:

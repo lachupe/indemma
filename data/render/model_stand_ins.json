@@ -1,5 +1,5 @@
 {
-  "_comment": "Each model file the game can read (world models under assets/ plus room props from otherwise skipped folders) to its loading stand-in: [shape of StandIns.SHAPES, box min, box size in the scene's root space, the file's sha256 first 16 hex]. Written by tools/model_stand_ins.gd; never by hand. A piece's hand choice is a `stand_in` field on its row of data/props/imported_pieces.json.",
+  "_comment": "Each model file the game can read (world models under assets/, the house scenes under src/runtime/houses/ and room props from otherwise skipped folders) to its loading stand-in: [shape of StandIns.SHAPES, box min, box size in the scene's root space, the file's sha256 first 16 hex]. Written by tools/model_stand_ins.gd; never by hand. A piece's hand choice is a `stand_in` field on its row of data/props/imported_pieces.json.",
   "models": {
     "res://assets/cavekit/gate-overhang.glb": ["block",[-2.0,3.25,-1.0272],[4.0,0.8,2.0545],"dc4c1d1c847afb80"],
     "res://assets/cavekit/gate-rock.glb": ["rock",[-2.0,0.0,-1.2272],[4.0,4.05,2.4545],"02a81649c50d6683"],
@@ -2015,6 +2015,7 @@
     "res://assets/weapons/quaternius/Dagger.glb": ["item",[-0.1069,-0.3125,-0.0399],[0.2139,1.0,0.0798],"051d20ab49d7f875"],
     "res://assets/weapons/quaternius/Hammer_Double.glb": ["item",[-0.2332,-0.2501,-0.0848],[0.4672,1.0001,0.1698],"b787141c6dd5a79c"],
     "res://assets/weapons/quaternius/Sword.glb": ["item",[-0.1161,-0.2812,-0.0265],[0.2321,1.0,0.0531],"39da91aee2b25bfd"],
-    "res://assets/weapons/quaternius/Sword_big.glb": ["item",[-0.0792,-0.25,-0.0185],[0.1584,1.0,0.037],"ee4604173919af38"]
+    "res://assets/weapons/quaternius/Sword_big.glb": ["item",[-0.0792,-0.25,-0.0185],[0.1584,1.0,0.037],"ee4604173919af38"],
+    "res://src/runtime/houses/sentry_box.tscn": ["house",[-4.0,0.0,-5.0],[8.0,6.7,10.0],"4b96aad6d604e19d"]
   }
 }

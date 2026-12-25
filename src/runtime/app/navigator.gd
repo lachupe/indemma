@@ -372,7 +372,7 @@ func place_people(id: String) -> void:
 			break
 	var player_at: Vector3 = walker.player_spot(id, ports.body.came_from())
 	ports.ui.objects_view.keep_off(player_at, walker.crowd_look())
-	taken.append_array(ports.ui.objects_view.taken())
+	ports.session.occupants.lying = ports.ui.objects_view.lying()
 	ports.session.occupants.set_viewer(player_at, ports.body.facing(), not TypedRead.flag(crowd, "by_hand"),
 		walker.floor_rect(id), taken, walker.crowd_look(), ports.body.first_person() and not ports.body_view.peeking, RoomOccupants.floor_turn_of(ports.map.window().placement(id)))
 

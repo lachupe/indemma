@@ -1,8 +1,9 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Every shader the game draws with compiles: each .gdshader under src/ (and with them every .gdshaderinc they
-# include); no script builds a shader from code (facts row render.shader_files). A
+# Every shader the game draws with or the bake paints with compiles: each .gdshader under src/ and bake/ (and with
+# them every .gdshaderinc they include); the bake paints in Forward+ only, so a Compatibility run leaves its
+# shaders out; no script builds a shader from code (facts row render.shader_files). A
 # SHADER ERROR logged while one is compiled fails the test and names the shader.
 #
 # Two stages. The shading language: every renderer, the headless one included, parses a shader when it is first
@@ -31,6 +32,8 @@ extends "res://tests/test_support.gd"
 # fallback). --extra=<res:// or absolute path> adds a shader file to the list, to see the test catch a broken one.
 
 const FRAMES_EACH: int = 4
+const BAKE_SHADERS: String = "res://bake"
+const COMPATIBILITY: String = "gl_compatibility"
 const NO_INSTANCE_UNIFORM_SHADERS: PackedStringArray = [
 	"res://src/runtime/world/shaders/palette.gdshaderinc",
 	"res://src/runtime/world/shaders/palette_opaque.gdshaderinc",
@@ -100,19 +103,23 @@ func run() -> void:
 	check(wanted == "" or wanted == method, "Asked for the %s renderer, running %s (Godot fell back?)" % [wanted, method])
 
 	var files: PackedStringArray = PackedStringArray(ShaderCatalogue.files())
+	var painted: PackedStringArray = PackedStringArray(ShaderCatalogue.files(BAKE_SHADERS))
+	check(not painted.is_empty(), "Found %d .gdshader files under %s" % [painted.size(), BAKE_SHADERS])
 	var includes: PackedStringArray = []
 	collect(ShaderCatalogue.UNDER, includes)
 	var extra := option("extra")
 	if extra != "":
 		files.append(extra)
 	check(files.size() >= 10, "Found %d .gdshader files under %s" % [files.size(), ShaderCatalogue.UNDER])
+	if method != COMPATIBILITY:
+		files.append_array(painted)
 	var shaders: Array[Dictionary] = []
 	for path in files:
 		var shader := load_shader(path)
 		check(shader != null and shader.code != "", "%s loads" % path)
 		if shader != null:
 			shaders.append({"name": path, "shader": shader})
-	shaders.append_array(check_includes(shaders, includes))
+	shaders.append_array(check_includes(shaders, includes, painted))
 	check_no_palette_instance_uniforms()
 
 	# The shading language itself, which even the headless renderer runs when a shader is first handed to it.
@@ -178,11 +185,13 @@ func load_shader(path: String) -> Shader:
 ## Every include under src/ is compiled by some shader drawn here, directly or through another include, so a
 ## broken include cannot go unnoticed because nothing drawn here reads it. One that no shader includes yet (one
 ## written ahead of its users, as src/runtime/core/grid.gdshaderinc) is returned wrapped in a spatial shader of its own.
-func check_includes(shaders: Array[Dictionary], includes: PackedStringArray) -> Array[Dictionary]:
+func check_includes(shaders: Array[Dictionary], includes: PackedStringArray, painted: PackedStringArray) -> Array[Dictionary]:
 	var reached := {}
 	var pending: Array[String] = []
 	for entry in shaders:
 		pending.append((entry["shader"] as Shader).code)
+	for path in painted:
+		pending.append((load(path) as Shader).code)
 	while not pending.is_empty():
 		var code: String = pending.pop_back()
 		for line in code.split("\n"):

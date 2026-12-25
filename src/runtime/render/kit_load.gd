@@ -189,12 +189,14 @@ class State:
 	var wanted_msec: Dictionary[String, int] = {}
 	var failed: Dictionary[String, bool] = {}
 	var kept: Dictionary[String, bool] = {}
+	var releasable: Dictionary[String, bool] = {}
 	var urgent: Dictionary[String, bool] = {}
 	var ready: bool = false
 	var read_late: Dictionary[String, bool] = {}
 	var watched: PackedStringArray = []
 	var in_at_ready: Dictionary[String, bool] = {}
 	var next_watch: int = 0
+	var watched_msec: int = 0
 	var told_late: Callable = Callable()
 	var refused: bool = false
 	var retried: Dictionary[String, bool] = {}
@@ -214,7 +216,8 @@ class State:
 	var hooked: bool = false
 	var misses: int = 0
 	var counts: Dictionary[String, float] = {"real": 0.0, "stand_ins": 0.0, "read": 0.0, "asked": 0.0,
-		"loaded": 0.0, "failed": 0.0, "retried": 0.0, "swapped": 0.0, "late_ms": 0.0, "late_worst_ms": 0.0, "released": 0.0, "after_ready": 0.0}
+		"loaded": 0.0, "failed": 0.0, "retried": 0.0, "swapped": 0.0, "late_ms": 0.0, "late_worst_ms": 0.0, "released": 0.0, "after_ready": 0.0,
+		"swept": 0.0, "watched": 0.0}
 
 static var _s: State = State.new()
 
@@ -272,12 +275,13 @@ static func keep(path: String) -> bool:
 		return false
 	var resolved: String = ModelTextures.resolve(path)
 	_s.kept[resolved] = true
+	_s.releasable.erase(resolved)
 	_s.wanted_msec[resolved] = Time.get_ticks_msec()
 	if _s.held.has(resolved) or _s.flight.has(resolved):
 		return true
 	var cached: Resource = ResourceLoader.get_cached_ref(resolved)
 	if cached != null:
-		_s.held[resolved] = cached
+		_hold(resolved, cached)
 		return true
 	if _s.failed.has(resolved):
 		return false
@@ -314,6 +318,7 @@ static func models_ready(watched: PackedStringArray = PackedStringArray(), told:
 	_s.watched = watched
 	_s.told_late = told
 	_s.next_watch = 0
+	_s.watched_msec = Time.get_ticks_msec()
 	_s.in_at_ready.clear()
 	for path: String in watched:
 		if ResourceLoader.has_cached(path):
@@ -334,13 +339,20 @@ static func read_after_ready(resolved: String) -> void:
 static func watch_reads(most: int = WATCH_SLICE) -> void:
 	if not _s.ready or _s.watched.is_empty():
 		return
-	for _i: int in range(mini(most, _s.watched.size())):
+	var looked: int = mini(most, _s.watched.size())
+	_s.counts["watched"] += looked
+	for _i: int in range(looked):
 		_s.next_watch %= _s.watched.size()
 		var path: String = _s.watched[_s.next_watch]
 		_s.next_watch += 1
 		if not _s.in_at_ready.has(path) and ResourceLoader.has_cached(path):
 			_s.in_at_ready[path] = true
 			read_after_ready(path)
+
+static func _watch(now: int) -> void:
+	var due: int = mini(WATCH_SLICE, ceili(float(now - _s.watched_msec) * WATCH_SLICE / SWEEP_MSEC))
+	_s.watched_msec = now
+	watch_reads(due)
 
 static func loaded(path: String) -> Resource:
 	if not playing():
@@ -471,7 +483,13 @@ static func _auto_poll() -> void:
 		poll()
 
 static func poll() -> void:
-	if mode != Mode.PLAY or (_s.flight.is_empty() and _s.arrived.is_empty() and _s.held.is_empty()):
+	if mode != Mode.PLAY:
+		return
+	if _s.ready and not _s.watched.is_empty():
+		FrameBudget.begin(&"kit.poll")
+		_watch(Time.get_ticks_msec())
+		FrameBudget.end(&"kit.poll")
+	if _s.flight.is_empty() and _s.arrived.is_empty() and _s.releasable.is_empty():
 		return
 	var budget: FrameBudget = FrameBudget.shared()
 	var paced: bool = budget != null and budget.pacing.online
@@ -515,7 +533,6 @@ static func _read_completed(now: int, until: int) -> void:
 	if now - _s.swept_msec >= SWEEP_MSEC and (until < 0 or Time.get_ticks_usec() < until):
 		_s.swept_msec = now
 		sweep(now)
-		watch_reads()
 
 static func settle(deliver: bool = true) -> void:
 	if deliver:
@@ -536,7 +553,7 @@ static func settle(deliver: bool = true) -> void:
 	_s.late_since.clear()
 	for resolved: String in _s.held.keys():
 		if not _s.kept.has(resolved):
-			_s.held.erase(resolved)
+			_let_go(resolved)
 	_s.fitted.clear()
 
 static func close() -> bool:
@@ -548,7 +565,8 @@ static func close() -> bool:
 	_s.watched = PackedStringArray()
 	_s.in_at_ready.clear()
 	_s.told_late = Callable()
-	_s.held.clear()
+	for resolved: String in _s.held.keys():
+		_let_go(resolved)
 	_s.arrived.clear()
 	_s.late.clear()
 	_s.late_since.clear()
@@ -562,7 +580,7 @@ static func reading() -> bool:
 static func release(path: String) -> void:
 	var resolved: String = ModelTextures.resolve(path)
 	if not _s.kept.has(resolved):
-		_s.held.erase(resolved)
+		_let_go(resolved)
 
 static func pending() -> int:
 	var count: int = 0
@@ -753,6 +771,15 @@ static func _in_memory(resolved: String) -> Resource:
 		return null
 	return ResourceLoader.get_cached_ref(resolved)
 
+static func _hold(resolved: String, resource: Resource) -> void:
+	_s.held[resolved] = resource
+	if not _s.kept.has(resolved):
+		_s.releasable[resolved] = true
+
+static func _let_go(resolved: String) -> void:
+	_s.held.erase(resolved)
+	_s.releasable.erase(resolved)
+
 static func _arrive(resolved: String, got: Resource, now: int) -> void:
 	_s.flight.erase(resolved)
 	_s.urgent.erase(resolved)
@@ -766,7 +793,7 @@ static func _arrive(resolved: String, got: Resource, now: int) -> void:
 				return
 		_give_up(resolved)
 		return
-	_s.held[resolved] = got
+	_hold(resolved, got)
 	_s.wanted_msec[resolved] = now
 	_s.counts["loaded"] += 1
 	if _s.late.has(resolved):
@@ -804,11 +831,12 @@ static func _deliver(until: int) -> void:
 		_s.counts["late_worst_ms"] = maxf(_s.counts["late_worst_ms"], waited)
 
 static func sweep(now: int) -> void:
-	for resolved: String in _s.held.keys():
-		if _s.late.has(resolved) or resolved in _s.arrived or _s.kept.has(resolved):
+	_s.counts["swept"] += _s.releasable.size()
+	for resolved: String in _s.releasable.keys():
+		if _s.late.has(resolved) or resolved in _s.arrived:
 			continue
 		if now - int(_s.wanted_msec.get(resolved, 0)) > HOLD_MSEC:
-			_s.held.erase(resolved)
+			_let_go(resolved)
 			_s.wanted_msec.erase(resolved)
 			_s.counts["released"] += 1
 

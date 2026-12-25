@@ -247,10 +247,7 @@ func bind_room() -> void:
 	room_contents.container_event.connect(func(_event: Dictionary) -> void: refresh_room_tabs())
 	refresh_room_ground(room_contents.server_id, room_contents.objects)
 	var chars: RoomChars = ctx.session.room_chars
-	chars.occupants_reset.connect(refresh_room_people)
-	chars.occupant_added.connect(func(_id: int, _mob: Dictionary) -> void: refresh_room_people())
-	chars.occupant_removed.connect(func(_id: int, _mob: Dictionary) -> void: refresh_room_people())
-	chars.occupant_updated.connect(func(_id: int, _mob: Dictionary, _changed: PackedStringArray) -> void: refresh_room_people())
+	chars.people_changed.connect(refresh_room_people)
 	var group: GroupState = ctx.session.group
 	group.group_reset.connect(refresh_room_people)
 	group.member_joined.connect(func(_id: int, _member: Dictionary) -> void: refresh_room_people())

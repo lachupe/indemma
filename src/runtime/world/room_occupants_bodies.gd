@@ -141,8 +141,8 @@ static func give_bodies(occ: RoomOccupants) -> void:
 		keep_looks(view, appearance)
 		occ.zones.saw(mob, str(appearance.get("model", "")))
 		RoomOccupants.arm(view, mob, usual_gear(occ, mob))
-		# One that came in before its body walks in now (RoomOccupants.arrive()).
 		occ.body_came(view)
+		occ.bodies_new = true
 
 static func note_unnamed(occ: RoomOccupants, view: EntityView, mob: Dictionary) -> void:
 	var identity: String = RoomChars.identity(mob)
@@ -210,6 +210,7 @@ static func refresh_appearance(occ: RoomOccupants, key: String) -> void:
 		occ.views[id].rebody(appearance, RoomChars.plate_title(mob))
 		occ.catalogue.dress(occ.views[id], appearance)
 		keep_looks(occ.views[id], appearance)
+		occ.bodies_new = true
 
 ## Draws again every spider in the room after Spiders as ladybirds was switched (ProfilesController.switch_spiders()), as
 ## refresh_appearance() does: only the body is swapped.
@@ -219,15 +220,17 @@ static func refresh_spiders(occ: RoomOccupants) -> void:
 		if not SpiderComfort.is_spider(occ.database, mob):
 			continue
 		var appearance: Dictionary = dressed(occ, mob)
-		# The plate keeps its words, a notable's title too (give_bodies()).
 		occ.views[id].rebody(appearance, occ.views[id].plate.label.text)
 		occ.catalogue.dress(occ.views[id], appearance)
 		keep_looks(occ.views[id], appearance)
+		occ.bodies_new = true
 
 static func update_occupant(occ: RoomOccupants, id: int, mob: Dictionary, changed: PackedStringArray) -> void:
 	var view: EntityView = occ.views.get(id)
 	if view == null:
 		return
+	if "name" in changed or "type" in changed or "labels" in changed:
+		occ.line.forget_sides()
 	if "name" in changed:
 		# The body is left alone on a rename. MUME relabels the same creature as its state
 		# changes -- a magpie becomes an angry magpie -- and swapping the model for that
@@ -239,6 +242,7 @@ static func update_occupant(occ: RoomOccupants, id: int, mob: Dictionary, change
 			view.rebody(appearance, RoomChars.plate_title(mob))
 			occ.catalogue.dress(view, appearance)
 			keep_looks(view, appearance)
+			occ.bodies_new = true
 			RoomOccupants.arm(view, mob, usual_gear(occ, mob))
 	if "name" in changed or "fighting" in changed or "type" in changed:
 		view.plate.set_colour(RoomOccupants.title_colour(mob))
@@ -247,8 +251,6 @@ static func update_occupant(occ: RoomOccupants, id: int, mob: Dictionary, change
 		view.marks.set_ring_shown(RoomOccupants.ring_matters(mob))
 	if "fighting" in changed:
 		view.set_engaged(RoomChars.in_combat(mob))
-		# Room.Chars' word is the fight now, over what the text said (hint_engaged()); a fighter goes to stand
-		# by the one it fights, and one done fighting back to its place (fight_places()).
 		occ._hint_foe.erase(id)
 		occ.relayout(true)
 		# The fighters turn to each other at once, not only at the first blow (face_foe()).
