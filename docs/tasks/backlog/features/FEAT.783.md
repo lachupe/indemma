@@ -17,36 +17,42 @@ track: "UX & UI track"
 # FEAT.783 — Guide picture pipeline, Batch A redraws, and Connecting page
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: User (2026-12-25): "Update the visuals too, please. Follow the idea, but propose updated visuals" and "and build the pipeline" (approving Option 1: git pipeline + Batch A 6 wrong diagrams + Connecting page, shown for a look before Batches B and C).
+Outcome:
+- Add `tools/guide_render.py` in git (parchment/ink-and-wash style using shipped `assets/fonts/` only, reading shipped keycaps from `data/config/system/keys.txt`).
+- Extend `tools/guide_capture.gd` so one capture run produces the Westmarch UI shots needed for Batch A + `connecting.webp` (Settings > Connection & Proxy, target card, door bar, log/transcript, stat corner/peek).
+- Add `tests/test_guide_keys.py` checking every key named in `data/guide/pages.json` is bound in `data/config/system/keys.txt` and every picture referenced exists.
+- Add the *Connecting* page (`connecting`, `assets/guide/connecting.webp`) to chapter `setup` in `data/guide/pages.json`.
+- Redraw Batch A (6 wrong diagrams): `keys_in_the_world.webp`, `prompting_keys.webp`, `words_and_commands.webp`, `the_stat_corner.webp`, `click_on_anyone.webp`, `doors.webp`, plus `connecting.webp`.
+Depends on: FEAT.782 (merged into branch).
+Constraints: ADR 0489 (shipped fonts & Westmarch palette), ADR 0534 (another client on localhost:4242 and MMapper `_` commands layer, both off by default), ADR 0556 (shipped keys). No comments in code; no absolute paths in committed files.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `data/config/system/keys.txt` (shipped keys, `InputBindings`), `data/guide/pages.json` (`GuideBook`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `tools/guide_render.py` runs standalone with repo fonts (`assets/fonts/`) and `data/config/system/keys.txt` (no scratch or `/usr/share/fonts` dependency) and builds Batch A + `connecting.webp`.
+- `tools/guide_capture.gd` captures the Westmarch UI views needed for Batch A + `connecting.webp` in one run on `vast-3990x`.
+- `data/guide/pages.json` includes the `connecting` page in chapter `setup` (before `help_the_map_grow`) covering built-in core, separate MMapper (host/port), another client on `localhost:4242`, and MMapper `_` commands.
+- `tests/test_guide_keys.py` and `tests/guide_smoke.gd` pass.
+- User inspects the rendered Batch A + `connecting.webp` sheets before Batches B and C.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/test_guide_keys.py`
+- `tests/guide_smoke.gd`
+- `rented.sh gate feat/guide-pipeline-1225 --landing --add-test=guide_smoke.gd`
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-25 (user): Approved Option 1 (git pipeline + Batch A + Connecting page, shown for a look before Batches B and C).
+- 2026-12-25 (user): Use `~/mume/storage/rented/rented.sh` (`vast-3990x`) for tests, gates, and screenshots.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25 +01:00
+Commit: feat/guide-pipeline-1225 (in progress)
+Implemented: pipeline, capture script, key check test, Connecting page, Batch A redraws.
+Validation: pending capture on vast-3990x, user look, review, and landing gate.
+Next action: build `tools/guide_render.py`, update `tools/guide_capture.gd`, add `tests/test_guide_keys.py`, capture on `vast-3990x`, render Batch A + `connecting.webp`.
+Blockers / unverified: none
