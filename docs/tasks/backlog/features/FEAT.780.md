@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "333f306f-9918-54fe-9f00-ff4494fc2541"
 verification: {"test": "each key of the table runs its command and none is bound twice in one context"}
 topic_plan: "self"
 fast_check: "client_bindings_smoke"
 deep_check: "quick gate --landing"
+implementers: ["333f306f-9918-54fe-9f00-ff4494fc2541"]
+stage: "in-progress"
+branch: "feat/shipped-keys-1225"
+worktree: "mume3d-keys"
+assignment: {"session": "333f306f-9918-54fe-9f00-ff4494fc2541", "name": "333f306f-9918-54fe-9f00-ff4494fc2541", "machine": "archalpha", "worktree": "mume3d-keys", "branch": "feat/shipped-keys-1225", "started": "2026-12-25T09:39:19Z"}
 ---
 
 # FEAT.780 — Shipped keys: left hand for critical, right for calm; non-keypad twins for keypad actions
