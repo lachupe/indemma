@@ -4,7 +4,7 @@
   "Quoted rows only (still 0.15, slow 0.6, fast 1.4, torrent 2.0, never against the terrain's way), smoothed along the water. The direction is never the reading's: FLOW exits and solve() decide it.",
   "Waterfalls (TODO Y.15): per room whose quoted `water.feature` says waterfall a `waterfall` {side, partner, role, basis}: where its sheet and spray stand; src/runtime/world/waterfalls.gd draws them only over a drawn drop.",
   "Dry rooms (FIX.1347): `water_dry` {ground land or bed} of data/world/readings/water_dry.json; the room is laid as land, never water.",
-  "Rooms: 1866."
+  "Rooms: 1888."
  ],
  "areas": {},
  "regions": {},
@@ -46,12 +46,12 @@
   },
   "mm:112310": {
    "waterfall": {
-    "basis": "drop",
-    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"the waterfall's shimmering curtain\"",
+    "basis": "words",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"enters high in the southern wall\"; waterfall (stated) \"the waterfall's shimmering curtain\"",
     "origin": "reading",
     "partner": "across",
     "role": "",
-    "side": ""
+    "side": "south"
    }
   },
   "mm:112313": {
@@ -564,6 +564,16 @@
     "evidence": "reading (tools/readings_water.py, Y.9): slow (stated) \"The river flows gently, and\"",
     "origin": "reading",
     "pace": 0.6
+   }
+  },
+  "mume:10324451": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"look down at a waterfall\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "",
+    "side": ""
    }
   },
   "mume:10343574": {
@@ -1547,6 +1557,13 @@
     "pace": 0.6
    }
   },
+  "mume:11564522": {
+   "water_pace": {
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:13296692, mume:13935522, mume:9070726",
+    "origin": "reading",
+    "pace": 0.87
+   }
+  },
   "mume:11581829": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"rushing water\"",
@@ -1696,9 +1713,9 @@
   },
   "mume:1171137": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:9911386",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:9131806, mume:9911386",
     "origin": "reading",
-    "pace": 1.07
+    "pace": 1.11
    }
   },
   "mume:11717817": {
@@ -1777,6 +1794,16 @@
     "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"the strong current\"",
     "origin": "reading",
     "pace": 1.07
+   }
+  },
+  "mume:11828195": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"Water from a gap in the mountain\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "",
+    "side": ""
    }
   },
   "mume:11853884": {
@@ -2410,9 +2437,9 @@
   },
   "mume:12401222": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:14569461, mume:16729639",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:14569461, mume:16729639, mume:9070726",
     "origin": "reading",
-    "pace": 0.8
+    "pace": 0.85
    }
   },
   "mume:12401461": {
@@ -2605,6 +2632,14 @@
     "evidence": "reading (tools/readings_water.py, Y.9): torrent (stated) \"crashing into the river at this\"",
     "origin": "reading",
     "pace": 2.0
+   },
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"The cascade of water arches through\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "",
+    "side": ""
    }
   },
   "mume:12597235": {
@@ -3260,9 +3295,9 @@
   },
   "mume:13296692": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:14569461",
+    "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"a little too lively to permit wading.\"",
     "origin": "reading",
-    "pace": 0.93
+    "pace": 1.4
    }
   },
   "mume:13309622": {
@@ -3487,6 +3522,26 @@
     "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:12342242, mume:2902511, mume:4956527, mume:8699171",
     "origin": "reading",
     "pace": 1.23
+   }
+  },
+  "mume:13560506": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (implied) \"condensed water on its surface\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "foot",
+    "side": ""
+   }
+  },
+  "mume:13576093": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"a silver curtain\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "",
+    "side": ""
    }
   },
   "mume:13587293": {
@@ -3784,6 +3839,13 @@
     "partner": "across",
     "role": "top",
     "side": ""
+   }
+  },
+  "mume:13908091": {
+   "water_pace": {
+    "evidence": "reading (tools/readings_water.py, Y.9): slow (stated) \"flows over these boulders silently\"",
+    "origin": "reading",
+    "pace": 0.76
    }
   },
   "mume:13929104": {
@@ -4101,6 +4163,16 @@
     "pace": 0.76
    }
   },
+  "mume:14276457": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"splashes merrily down a small waterfall\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "",
+    "side": ""
+   }
+  },
   "mume:14302025": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:10535814, mume:12066613, mume:16444863, mume:2864603",
@@ -4403,7 +4475,7 @@
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): slow (stated) \"flow lazily along\"",
     "origin": "reading",
-    "pace": 0.6
+    "pace": 0.81
    }
   },
   "mume:14570007": {
@@ -4427,6 +4499,16 @@
     "origin": "reading",
     "partner": "across",
     "role": "",
+    "side": ""
+   }
+  },
+  "mume:14582506": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"overhanging a lofty waterfall\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "top",
     "side": ""
    }
   },
@@ -4666,6 +4748,16 @@
     "evidence": "reading (tools/readings_water.py, Y.9): torrent (stated) \"moves wildly about\"",
     "origin": "reading",
     "pace": 1.56
+   }
+  },
+  "mume:14837871": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"a small waterfall that flows from the top of the\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "top",
+    "side": ""
    }
   },
   "mume:14848008": {
@@ -5063,6 +5155,16 @@
     "pace": 0.61
    }
   },
+  "mume:15460239": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"steady cascade of water dropping\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "",
+    "side": ""
+   }
+  },
   "mume:15492438": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"The water grows rougher here\"",
@@ -5142,6 +5244,16 @@
     "pace": 0.71
    }
   },
+  "mume:15616041": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"The nearby waterfall make the air\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "",
+    "side": ""
+   }
+  },
   "mume:15617485": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"moving with\"",
@@ -5168,6 +5280,16 @@
     "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:7672551",
     "origin": "reading",
     "pace": 0.48
+   }
+  },
+  "mume:15653120": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"shimmering waterfall and a pool\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "",
+    "side": ""
    }
   },
   "mume:15653188": {
@@ -5212,6 +5334,16 @@
     "pace": 0.23
    }
   },
+  "mume:15697784": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"forms a small waterfall and tumbles\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "top",
+    "side": ""
+   }
+  },
   "mume:15702703": {
    "water_dry": {
     "evidence": "reading (tools/readings_water.py, FIX.1347): \"this little bank is formed of packed dirt, probably the result of a land shift\"",
@@ -5233,6 +5365,16 @@
     "pace": 1.4
    }
   },
+  "mume:15733120": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"A gentle roar of water\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "top",
+    "side": ""
+   }
+  },
   "mume:15742664": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"at its fastest pace since\"",
@@ -5242,9 +5384,9 @@
   },
   "mume:15758035": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:2453374",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:2453374, mume:9131806",
     "origin": "reading",
-    "pace": 0.93
+    "pace": 1.07
    }
   },
   "mume:15769814": {
@@ -5507,7 +5649,7 @@
    },
    "waterfall": {
     "basis": "flow",
-    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"a waterfall right above soaks\"",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"a stream that ends in\"; waterfall (stated) \"a waterfall right above soaks\"",
     "origin": "reading",
     "partner": "across",
     "role": "foot",
@@ -5596,6 +5738,16 @@
     "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:6323087",
     "origin": "reading",
     "pace": 1.13
+   }
+  },
+  "mume:16277215": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"small waterfall just downstream of here\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "",
+    "side": ""
    }
   },
   "mume:16286198": {
@@ -6531,7 +6683,7 @@
   "mume:2248952": {
    "waterfall": {
     "basis": "drop",
-    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"The waterfall roars as it reaches\"",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"a descending deluge of water\"; waterfall (stated) \"The waterfall roars as it reaches\"",
     "origin": "reading",
     "partner": "across",
     "role": "",
@@ -6689,7 +6841,7 @@
   "mume:2410988": {
    "waterfall": {
     "basis": "drop",
-    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"gushing from a chute\"",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"a thick spray of water\"; waterfall (stated) \"gushing from a chute\"",
     "origin": "reading",
     "partner": "across",
     "role": "",
@@ -6707,7 +6859,7 @@
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): slow (stated) \"at a slower pace than\"",
     "origin": "reading",
-    "pace": 0.6
+    "pace": 0.81
    }
   },
   "mume:245478": {
@@ -7505,9 +7657,9 @@
   },
   "mume:3287709": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:10450845, mume:13935522",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:10450845, mume:13296692, mume:13935522",
     "origin": "reading",
-    "pace": 0.84
+    "pace": 0.89
    }
   },
   "mume:3295673": {
@@ -7902,6 +8054,16 @@
     "pace": 1.4
    }
   },
+  "mume:3739665": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"falls several hundred yards into a\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "",
+    "side": ""
+   }
+  },
   "mume:3762413": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): slow (stated) \"river flows calmly to the south\"",
@@ -8083,6 +8245,16 @@
     "evidence": "reading (tools/readings_water.py, Y.9): slow (stated) \"the current is almost too\"",
     "origin": "reading",
     "pace": 0.6
+   }
+  },
+  "mume:393842": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"Swept out into midair by the\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "",
+    "side": ""
    }
   },
   "mume:3953941": {
@@ -8748,6 +8920,16 @@
     "evidence": "reading (tools/readings_water.py, Y.9): slow (stated) \"small current of the stream\"",
     "origin": "reading",
     "pace": 0.6
+   }
+  },
+  "mume:4695268": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"Waterfalls cascade down the cliffsides,\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "",
+    "side": ""
    }
   },
   "mume:4701155": {
@@ -9585,6 +9767,16 @@
     "pace": 0.67
    }
   },
+  "mume:5590844": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"a tall waterfall.\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "",
+    "side": ""
+   }
+  },
   "mume:5599050": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): torrent (stated) \"The current is very strong\"",
@@ -9832,6 +10024,16 @@
     "pace": 0.6
    }
   },
+  "mume:5819477": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"a series of waterfalls below\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "top",
+    "side": ""
+   }
+  },
   "mume:5821665": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"gains speed\"",
@@ -9844,6 +10046,16 @@
     "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:2516990",
     "origin": "reading",
     "pace": 1.07
+   }
+  },
+  "mume:5829223": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"the remains of a waterfall\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "",
+    "side": ""
    }
   },
   "mume:5834619": {
@@ -12673,7 +12885,7 @@
   "mume:896851": {
    "waterfall": {
     "basis": "drop",
-    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"A black torrent gushes down\"",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"A black torrent gushes down a waterfall\"; waterfall (stated) \"A black torrent gushes down\"",
     "origin": "reading",
     "partner": "across",
     "role": "",
@@ -12767,9 +12979,9 @@
   },
   "mume:9070726": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:14569461",
+    "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"at a lively pace\"",
     "origin": "reading",
-    "pace": 0.87
+    "pace": 1.24
    }
   },
   "mume:9081015": {
@@ -12817,9 +13029,9 @@
   },
   "mume:9131806": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:2453374",
+    "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"Swiftly, the river Glanduin bends\"",
     "origin": "reading",
-    "pace": 0.87
+    "pace": 1.19
    }
   },
   "mume:9133554": {
@@ -13261,7 +13473,7 @@
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"flows deeply and swiftly\"",
     "origin": "reading",
-    "pace": 1.4
+    "pace": 1.24
    }
   },
   "mume:96703": {
@@ -13345,6 +13557,16 @@
     "evidence": "reading (tools/readings_water.py, Y.9): still (implied) \"hiding whatever may be lurking\"",
     "origin": "reading",
     "pace": 0.23
+   }
+  },
+  "mume:9706198": {
+   "waterfall": {
+    "basis": "drop",
+    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"base of a small waterfall\"",
+    "origin": "reading",
+    "partner": "across",
+    "role": "foot",
+    "side": ""
    }
   },
   "mume:9713706": {

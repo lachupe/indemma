@@ -393,7 +393,8 @@ class RoomReading(unittest.TestCase):
             ['ambience', 'sound', {'source': 'birds'}, 'guess'],                  # not from the text: dropped
             ['ambience', 'particles', 'glitter', 'implied', 'A dusty lane runs'],  # off the list: counted, kept
             ['services', 'herbs', 'blackberries to pick', 'stated', 'between two hedges'],
-            ['blocked', 'north', 'hedge', 'stated', 'between two hedges'])
+            ['blocked', 'north', 'hedge', 'stated', 'between two hedges'],
+            ['water', 'kind', 'waterfall', 'stated', 'A dusty lane runs'])      # a feature, not a kind: moved
         hut = self.rr6_line(2, rises=[['north', '=', 'context', 'exit:north'], ['east', '-', 'context', 'near:A Ford']])
         ford = self.rr6_line(3, rises=[['west', '+', 'context', 'near:A Lane by a Hut'], ['east', '+', 'context', 'near:A Hilltop']])
         ford['verdicts']['pos'] = [[0.0, 'river'], 'context', 'near:A Hilltop']
@@ -410,6 +411,7 @@ class RoomReading(unittest.TestCase):
         self.assertIn('%s: pos missing or malformed' % self.keys[8], out)
         for counted in ("'sky set open by the sun flag': 1", '"the reader\'s cover kept as a look": 1',
                         "'a sparse row not from the text dropped': 1", "'a service without its mob flag kept as forage': 1",
+                        "'a waterfall written as a water kind moved to water.feature': 1",
                         "'a rise that is malformed or names no exit dropped': 2", "'exit pairs that agree': 2",
                         "'elevation context': 5", "'pos stated': 1", "'ambience.fog': 1", "'blocked': 1",
                         "'forage': 1", "'light.look': 1", "'ambience.particles glitter': 1"):
