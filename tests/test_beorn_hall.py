@@ -133,6 +133,14 @@ class BeornHallTest(unittest.TestCase):
         self.assertEqual(trunk["shape"], "hull")
         self.assertEqual(trunk["material"], "home_timber")
 
+    def test_the_game_row_holds_no_second_interior(self) -> None:
+        with open(os.path.join(ROOT, "data", "house_kit", "outer_crowns.json"), encoding="utf-8") as handle:
+            stored = json.load(handle)["spaces"][hall.SPACE]
+        inside = {row["key"].split("/")[0] for row in hall.interior()}
+        self.assertFalse(inside & {row["key"].split("/")[0] for row in stored["placements"]})
+        self.assertFalse(inside & {row["key"].split("/")[0] for row in stored["shut"]})
+        self.assertEqual(hall.lab_plan()["placements"][: len(stored["placements"])], stored["placements"])
+
     def test_the_stored_row_is_what_the_rule_makes(self) -> None:
         with open(os.path.join(ROOT, "data", "house_kit", "outer_crowns.json"), encoding="utf-8") as handle:
             stored = json.load(handle)["spaces"][hall.SPACE]
