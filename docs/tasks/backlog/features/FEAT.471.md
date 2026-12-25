@@ -6,6 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+verification: {"test": "architecture_smoke: net_edge forbid holds at 0 on main"}
+topic_plan: "self"
+fast_check: "tests/architecture_smoke.gd"
+deep_check: "tests/architecture_smoke.gd"
 ---
 
 # FEAT.471 — ADR 0223 slice 6: the net_edge contract rule (no network parsing outside the decoders)
