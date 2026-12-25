@@ -34,6 +34,7 @@ func release() -> void:
 
 var warmup := ShaderWarmup.new()
 var models_ahead := ModelPreload.new()
+var heap_return := HeapReturn.new()
 
 var _distant_note: String = ""
 var mask_wait_most_ms: int = 90000
@@ -353,6 +354,16 @@ func distant_level_made(made_frame: StringName, made_level: int) -> void:
 func settling() -> bool:
 	return not ports.map.loading() and startup.settling()
 
+func settle_when_done() -> void:
+	startup.settle_if_done(heap_return.give_back.bind(in_fight()))
+
+func give_back_after_fight() -> void:
+	if heap_return.waiting and startup.is_settled():
+		startup.note_after(HeapReturn.KEY, heap_return.give_back(in_fight()))
+
+func in_fight() -> bool:
+	return ports != null and ports.session.gate.in_fight_self()
+
 func watch_startup() -> void:
 	startup.view_held = ports.map.loading() and warmup.holding_load()
 	startup.world_held = warmup.holding_view()
@@ -407,13 +418,14 @@ func watch_startup() -> void:
 			follow_mask_stage()
 			if startup.state_of("horizon") == "running" and not ports.map.horizon_view.building:
 				startup.end("horizon", {"note": "" if ports.map.horizon_view.built else "not built"})
-			startup.settle_if_done()
+			settle_when_done()
 	if not startup.is_active():
 		warmup.restore_chunk()
 		if _load_held:
 			_load_held = false
 			Watchdog.done(&"load")
 		warmup.start_settled(land_compiled())
+		give_back_after_fight()
 	startup.poll()
 
 static func first_view_built(rooms_whole: bool, land_done: bool) -> bool:

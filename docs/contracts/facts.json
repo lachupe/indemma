@@ -8753,7 +8753,7 @@
    "sees": "the memory a start reports: resident, swapped, Godot's own and video on every startup.jsonl line, the settle line's words, and the warning over half the RAM",
    "stage": "game runtime",
    "owner": "src/runtime/core/process_memory.gd:read",
-   "record": "user://logs/startup.jsonl (rss_mb, swap_mb, static_mb, video_mb; memory_warning on the settled line)",
+   "record": "user://logs/startup.jsonl (rss_mb, swap_mb, static_mb, video_mb; memory_warning on the settled line, which reads after the heap return since PERF.2)",
    "readers": [
     "src/runtime/core/startup_monitor.gd",
     "tools/long_frames_probe.gd",
@@ -8786,6 +8786,77 @@
    "state": "settled"
   },
   {
+   "id": "machine.memory",
+   "sees": "how much memory the machine still has and how much swap is used: the room cache's available-memory rules and the two machine figures of every 10 s window",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/machine_memory.gd:field_bytes",
+   "record": "user://logs/frames.history.jsonl (machine_available_mb, machine_swap_used_mb; -1 where unreadable)",
+   "readers": [
+    "src/runtime/world/memory_budget.gd",
+    "src/runtime/core/render_history.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "/proc/meminfo\"",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/machine_memory.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.2 (one reader)",
+     "sample": [
+      "const MEMINFO: String = \"/proc/meminfo\""
+     ]
+    }
+   ],
+   "guards": [
+    "tests/frame_budget_smoke.gd",
+    "tests/frame_cache_smoke.gd"
+   ],
+   "drawn_check": "tests/frame_budget_smoke.gd (a window record carries both figures; the parser on made-up text; -1 when unreadable)",
+   "ticket": "PERF.2",
+   "state": "settled"
+  },
+  {
+   "id": "start.heap_return",
+   "sees": "freed memory is given back to the system once, as the start settles, or after the fight when the character is in one then",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/heap_return.gd:give_back",
+   "record": "user://logs/startup.jsonl (heap_return on the settled line: state, rss and swap before and after, ms; its own heap_return line when it waited for a fight)",
+   "readers": [
+    "src/runtime/app/startup_watch.gd",
+    "src/runtime/core/startup_monitor.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "HeapTrim",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/heap_return.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.2 (one caller)",
+     "sample": [
+      "ClassDB.instantiate(&\"HeapTrim\")"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/heap_return_smoke.gd"
+   ],
+   "drawn_check": "tests/heap_return_smoke.gd (called once as the start settles, in the game too, after the fight in a fight, a missing class is harmless)",
+   "ticket": "PERF.2",
+   "state": "settled"
+  },
+  {
    "id": "start.warm_kinds",
    "sees": "which shader kinds the warm-up compiles before the world is shown: figures, catalogues, what each owner's warm_drawn() says it draws, and the headless walk (ADR 0271, PERF.126)",
    "stage": "tools",
@@ -8805,10 +8876,10 @@
   },
   {
    "id": "render.play_compiles",
-   "sees": "which pipeline compiles after the start are escapes the warm-up missed: every DRAW one, and a SURFACE rise after the warm-up's pass (while it runs, its own; a piece the first-draw guard holds excuses one only once that guard exists, PERF.18 step 1b-ii), each paired with its frame's length by FrameBudget.long_frame_usec (a freeze in a long frame, a warn in a short one); CANVAS ones counted, MESH ones left out; logged and tallied in play, red in the tours; counted from the first view shown on every start with a RenderingDevice, a skipped warm-up included (nothing explains its compiles), and a Forward+ or Mobile tour whose counter never ran is red as unmeasured (PERF.18)",
+   "sees": "which pipeline compiles after the start are escapes the warm-up missed: every DRAW one, and a SURFACE rise once the warm-up's pass asks for no more (while it asks, its own; the frames that only close it or reveal the first view ahead are play's; a piece the first-draw guard holds excuses one only once that guard exists, PERF.18 step 1b-ii), each paired with its frame's length by FrameBudget.long_frame_usec (a freeze in a long frame, a warn in a short one); CANVAS, MESH and SPECIALIZATION ones counted; each frame with a rise of any source outside the pass (or any DRAW) is one 'SHADER phase=play_compile' line with room and the arrived pieces' kinds; logged and tallied in play, every source red in the every-place proof, DRAW and SURFACE in the table run; counted from the first view shown on every start with a RenderingDevice, a skipped warm-up included (nothing explains its compiles), and a Forward+ or Mobile tour whose counter never ran is red as unmeasured (PERF.18)",
    "stage": "game runtime",
    "owner": "src/runtime/render/warm_play_count.gd:escapes_of",
-   "record": "the log's 'compiled in play' lines, FrameBudget tallies play_draw, play_surface, play_canvas, and the tour's TOUR_WARM line",
+   "record": "the log's 'compiled in play' and 'SHADER phase=play_compile' lines, FrameBudget tallies play_draw, play_surface, play_canvas, play_mesh, play_specialization, and the tour's TOUR_WARM line",
    "readers": [
     "src/runtime/render/shader_warmup.gd",
     "tools/perf_tour.gd",

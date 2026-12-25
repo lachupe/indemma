@@ -1,3 +1,4 @@
+#include "heap_trim.h"
 #include "line_engine_node.h"
 #include "mumecore_godot_node.h"
 
@@ -13,6 +14,7 @@ static void initialize_mumecore_godot(ModuleInitializationLevel level) {
 	}
 	ClassDB::register_class<MumeCoreGodot>();
 	ClassDB::register_class<LineEngineNode>();
+	ClassDB::register_class<HeapTrim>();
 }
 
 static void uninitialize_mumecore_godot(ModuleInitializationLevel level) {
