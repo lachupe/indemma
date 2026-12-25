@@ -10,13 +10,13 @@ verification: {"scenario": "A face cut into a hill has the kind of the land it i
 topic_plan: "self"
 fast_check: "a rule test on a made-up hill with a cut plot"
 deep_check: "pictures of 119733 and two other homes after the bake"
-review: {"reviewer": "Bug fixes session (main), not the builder", "day": "2026-12-24", "sha": "187db44e3552", "verdict": "land", "check": ["test_frame_land.py"], "source": "storage/topics/bugfixing-1224b/1656-findings.md; three review rounds, 2026-12-24", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-implementers: ["Bug fixes", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "indemma-fixer subagent af03d05221198d6df"]
 stage: "handed-over"
 branch: "fix/1656-cut-face-land-kind-1224@187db44e355231781a9c40165fa755ca1deea97f"
 worktree: "mume3d-bf-1656"
 stage_note: "ready; needs a bake"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bug fixes", "machine": "archalpha", "worktree": "mume3d-bf-1656", "branch": "fix/1656-cut-face-land-kind-1224@187db44e355231781a9c40165fa755ca1deea97f", "started": "2026-12-24T20:49:23Z"}
+implementers: ["Bug fixes", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "indemma-fixer subagent af03d05221198d6df"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "187db44e35", "verdict": "land", "check": ["test_frame_land.py", "frame_land_made_up_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1656.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1656 — Clay-brown strip where a home is cut into a rock cliff (Fornost garden 119733)
@@ -82,3 +82,14 @@ Request: found by House kit's cliff worker. Behind the garden 119733 a strip of 
 ## Note 2026-12-24
 
 Look after the bake: the cliff west of garden 119733. The change reaches further than cut homes: low steps in rocky land turn from clay to rock in 26 of 622 frames (sandstone 1, ice 1). Tagged drops are unchanged. Not seen in the game yet.
+
+## Independent review 2026-12-25 · 187db44e35 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 187db44e35
+- verdict: land
+- check: test_frame_land.py, frame_land_made_up_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-1656.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
