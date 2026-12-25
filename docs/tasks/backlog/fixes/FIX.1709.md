@@ -5,15 +5,11 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
+owner: "unassigned"
 verification: {"scenario": "The named band fields and counters are gone and nothing reads them"}
 topic_plan: "self"
 fast_check: "search for the removed names"
 deep_check: "quick gate"
-stage: "in-progress"
-branch: "fix/1709-1225"
-worktree: "mume3d-fix-1709"
-assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-fix-1709", "branch": "fix/1709-1225", "started": "2026-12-25T10:01:53Z"}
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 review: {"reviewer": "review-five-1225 sonnet reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "24ee017a15", "verdict": "land", "remaining": "native and GDScript band code; docs/current/world-streaming.md:283", "source": "storage/verify-queue/review-five-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
