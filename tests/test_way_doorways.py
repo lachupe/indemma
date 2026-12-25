@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.shared import grid  # noqa: E402
 from bake.shared import way_shape as ws
-from bake.ways import ground_placed, inside_stand, land_ways, placed_ways, shell_ways, way_encode, way_lean, well_ways  # noqa: E402
+from bake.ways import ground_placed, inside_stand, land_ways, placed_ways, room_finish, shell_ways, way_encode, way_lean, well_ways  # noqa: E402
 from bake.ways import room_slots as rs
 from tests.test_ground_ways import CaveCatalogue, cave_ways, laid_out  # noqa: E402
 
@@ -71,6 +71,24 @@ class OffTheDoorway(unittest.TestCase):
         first, held = self.placed()["at"], [1.0, 1.0]
         self.assertTrue(near(self.placed(held=held), held))
         self.assertTrue(near(self.placed([held], held=held), first))
+
+    def fitted_off_the_floor(self, taken=()):
+        ways = shaft(False)
+        ways.laid.land_holds = lambda rid: False
+        start = {"way": "ladder", "at": [7.8, 0.0], "size": list(ws.size("ladder")), "facing": 90.0}
+        with mock.patch.object(ways, "on_doorway", taken if callable(taken) else doorway_at(*taken)), \
+                mock.patch.object(room_finish, "finish_of_room", return_value=ws.FINISHED):
+            return ways.plate_fitted("1", start)
+
+    def test_a_way_fitted_onto_the_floor_is_not_put_on_a_doorway(self):
+        nearest = self.fitted_off_the_floor()
+        other = self.fitted_off_the_floor([nearest["at"]])
+        self.assertEqual((nearest["plate_fit"], other["plate_fit"]), ("moved", "moved"))
+        self.assertFalse(near(other, nearest["at"]))
+
+    def test_a_floor_that_is_all_doorway_keeps_its_nearest_fit(self):
+        nearest = self.fitted_off_the_floor()
+        self.assertEqual(self.fitted_off_the_floor(lambda rid, direction, anchor: "9"), nearest)
 
     def test_two_ways_of_one_room_are_joined_only_off_a_doorway(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 1)}, "3": {"cell": (0, 0, 2)}},
