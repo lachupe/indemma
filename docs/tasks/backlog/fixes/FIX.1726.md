@@ -62,3 +62,7 @@ Review of FIX.1723: tools/facts.py scans only bake, tools, src and native, so fo
 - remaining: shader text with an escaped newline before shader_type is not caught
 - source: storage/topics/bugfixing-1224b/review-independent-1726.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Acceptance, 2026-12-25
+
+Every path pattern of docs/contracts/facts.json matches a file (0 dead of 52 before); a planted dead pattern makes tools/facts.py check and tests/test_fact_owners.py red; shader code set in a script is caught whatever the variable is called. Known gap: shader_type after an escaped newline, or built with a placeholder.
