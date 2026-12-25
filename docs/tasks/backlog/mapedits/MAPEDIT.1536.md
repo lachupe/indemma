@@ -13,7 +13,6 @@ topic_plan: "self"
 fast_check: "tests/test_specs_apply.py"
 deep_check: "capture of the room after a bake"
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
-blocked_on: "user"
 ---
 
 # MAPEDIT.1536 — We should replace this platforms, still. This is kind of lousy square pice
