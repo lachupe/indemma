@@ -29,7 +29,10 @@ if [[ "$mode" == new ]]; then
   if [[ "$set" == second ]]; then
     mkdir -p "$OUT/7p-in"
     for file in surface_mask.bin heights.json height_fine.bin; do
-      from="$(ls "$KEPT"/7p/in/$file "$KEPT"/8f/in/$file "$KEPT"/*/in/$file "$KEPT"/*/out/$file 2>/dev/null | head -1)"
+      from=""
+      for found in "$KEPT"/7p/in/$file "$KEPT"/8f/in/$file "$KEPT"/*/out/$file; do
+        [[ -e "$found" ]] && { from="$found"; break; }
+      done
       echo "land_first_tiles: $file from ${from:-NOWHERE}"
       [[ -n "$from" ]] && ln -sf "$from" "$OUT/7p-in/$file"
     done
