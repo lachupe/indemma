@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from dataclasses import replace
 
-from tools import house_drawers
 from bake.ways import way_records
+from tools import house_drawers
 from tools.house_lab import homes
 from tools.house_lab import outer_crowns as outer
 
