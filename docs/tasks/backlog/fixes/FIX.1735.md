@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-25
+
+Found with FIX.1304 slice 2, by reading. The way is an open one (a silent climb); mouths_of() takes portals only, so the bake never tries a mouth there and gives no reason. FIX.1304 seats the knob for now. Source: storage/topics/bugfixing-1224b/1304c-findings.md.
