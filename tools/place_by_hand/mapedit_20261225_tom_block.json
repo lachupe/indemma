@@ -7,14 +7,14 @@
    "frame": "",
    "at": [
     200,
-    -96,
+    -96.5,
     0
    ],
    "size": [
     1,
-    1
+    2
    ],
-   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected\"): the hunting-place block 3298 to 3303 moves one cell north, so that the ways between it and Tom Bombadil's house, the Withywindle and 17381 are shorter and 3300 east to 17381 is straight; MAPEDIT.1451 asked for 1940 and the room up, and they stay. Undo: drop this line",
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected\"): the hunting-place block 3298 to 3303 moves one cell north (3298 stretches over two cells, so that its way west to 3296 still meets), so that the ways between it and Tom Bombadil's house, the Withywindle and 17381 are shorter and 3300 east to 17381 is straight; MAPEDIT.1451 asked for 1940 and the room up, and they stay. Undo: drop this line",
    "supersedes": {
     "position": {
      "at": [
@@ -52,7 +52,7 @@
     1,
     1
    ],
-   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected\"): the hunting-place block 3298 to 3303 moves one cell north, so that the ways between it and Tom Bombadil's house, the Withywindle and 17381 are shorter and 3300 east to 17381 is straight; MAPEDIT.1451 asked for 1940 and the room up, and they stay. Undo: drop this line",
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected\"): the hunting-place block 3298 to 3303 moves one cell north (3298 stretches over two cells, so that its way west to 3296 still meets), so that the ways between it and Tom Bombadil's house, the Withywindle and 17381 are shorter and 3300 east to 17381 is straight; MAPEDIT.1451 asked for 1940 and the room up, and they stay. Undo: drop this line",
    "supersedes": {
     "position": {
      "at": [
@@ -90,7 +90,7 @@
     1,
     1
    ],
-   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected\"): the hunting-place block 3298 to 3303 moves one cell north, so that the ways between it and Tom Bombadil's house, the Withywindle and 17381 are shorter and 3300 east to 17381 is straight; MAPEDIT.1451 asked for 1940 and the room up, and they stay. Undo: drop this line",
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected\"): the hunting-place block 3298 to 3303 moves one cell north (3298 stretches over two cells, so that its way west to 3296 still meets), so that the ways between it and Tom Bombadil's house, the Withywindle and 17381 are shorter and 3300 east to 17381 is straight; MAPEDIT.1451 asked for 1940 and the room up, and they stay. Undo: drop this line",
    "supersedes": {
     "position": {
      "at": [
@@ -128,7 +128,7 @@
     1,
     1
    ],
-   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected\"): the hunting-place block 3298 to 3303 moves one cell north, so that the ways between it and Tom Bombadil's house, the Withywindle and 17381 are shorter and 3300 east to 17381 is straight; MAPEDIT.1451 asked for 1940 and the room up, and they stay. Undo: drop this line",
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected\"): the hunting-place block 3298 to 3303 moves one cell north (3298 stretches over two cells, so that its way west to 3296 still meets), so that the ways between it and Tom Bombadil's house, the Withywindle and 17381 are shorter and 3300 east to 17381 is straight; MAPEDIT.1451 asked for 1940 and the room up, and they stay. Undo: drop this line",
    "supersedes": {
     "position": {
      "at": [
@@ -166,7 +166,7 @@
     1,
     1
    ],
-   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected\"): the hunting-place block 3298 to 3303 moves one cell north, so that the ways between it and Tom Bombadil's house, the Withywindle and 17381 are shorter and 3300 east to 17381 is straight; MAPEDIT.1451 asked for 1940 and the room up, and they stay. Undo: drop this line",
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected\"): the hunting-place block 3298 to 3303 moves one cell north (3298 stretches over two cells, so that its way west to 3296 still meets), so that the ways between it and Tom Bombadil's house, the Withywindle and 17381 are shorter and 3300 east to 17381 is straight; MAPEDIT.1451 asked for 1940 and the room up, and they stay. Undo: drop this line",
    "supersedes": {
     "position": {
      "at": [
@@ -204,7 +204,7 @@
     1,
     1
    ],
-   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected\"): the hunting-place block 3298 to 3303 moves one cell north, so that the ways between it and Tom Bombadil's house, the Withywindle and 17381 are shorter and 3300 east to 17381 is straight; MAPEDIT.1451 asked for 1940 and the room up, and they stay. Undo: drop this line",
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected\"): the hunting-place block 3298 to 3303 moves one cell north (3298 stretches over two cells, so that its way west to 3296 still meets), so that the ways between it and Tom Bombadil's house, the Withywindle and 17381 are shorter and 3300 east to 17381 is straight; MAPEDIT.1451 asked for 1940 and the room up, and they stay. Undo: drop this line",
    "supersedes": {
     "position": {
      "at": [
