@@ -10,11 +10,12 @@ verification: {"scenario": "Found hidden plank door draws boards straps and latc
 topic_plan: "self"
 fast_check: "way_looks smoke"
 deep_check: "picture of 10991 found and not found"
-implementers: ["fixer-1750"]
 stage: "in-progress"
 branch: "fix/1750-found-plank-door-1225"
 worktree: "mume3d-bf-1750"
 assignment: {"session": "fixer-1750", "name": "fixer-1750", "machine": "archalpha", "worktree": "mume3d-bf-1750", "branch": "fix/1750-found-plank-door-1225", "started": "2026-12-25T22:10:08Z"}
+implementers: ["fixer-1750"]
+review: {"reviewer": "reviewer-1750-9b19bd9b", "model": "Gemini", "day": "2026-12-25", "sha": "06c2f7d500", "verdict": "land", "check": ["way_object_smoke"], "source": "storage/topics/bugfixing-1225-b1/review-FIX.1750.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1750 — A found hidden door of planks is a flat brown board without boards, straps or latch
@@ -36,3 +37,14 @@ way_looks smoke; picture of 10991 found and not found.
 
 WayObject.leaf_node() passes secret_way() to WayLooks.build() (src/runtime/rooms/way_looks/way_looks.gd), which hangs any way with a secret face without plank_detail(), found or not. 118 secret ways, 120 leaves (62 on house models, 58 way-object doorways) on the baked ways of 2026-12-25; so since cde1bc38d4, on purpose. Smallest cure: draw the detail when the way is not secret or is found.
 Source: storage/topics/bugfixing-1224b/979-findings.md.
+
+## Independent review 2026-12-25 · 06c2f7d500 · reviewer-1750-9b19bd9b
+
+- reviewer: reviewer-1750-9b19bd9b
+- model: Gemini
+- day: 2026-12-25
+- sha: 06c2f7d500
+- verdict: land
+- check: way_object_smoke
+- source: storage/topics/bugfixing-1225-b1/review-FIX.1750.md
+- recorded_by: unregistered
