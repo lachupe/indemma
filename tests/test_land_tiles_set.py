@@ -20,6 +20,7 @@ import land_tiles  # noqa: E402
 import land_tiles_gl  # noqa: E402
 import land_tiles_rows as rows  # noqa: E402
 import land_tiles_set as made  # noqa: E402
+import floor_tiles  # noqa: E402
 import numpy as np  # noqa: E402
 from bake.shared import cover_codecs as cc  # noqa: E402
 
@@ -131,9 +132,17 @@ class Set(unittest.TestCase):
         ways = np.array(self.tables["ways"]).reshape(15, 4, 6, 4)
         s = cc.ROAD_SURFACES.index("flagstones")
         light = ways[s, 0, 1, 3]
-        self.assertAlmostEqual(light, float((flags ** rows.street_tone_power()) @ rows.LUMA), places=4)
-        cured = rows.way_rows(self.land.colours, self.land.way_index, 1.0)
-        self.assertGreater(cured[s, 0, 1, 3], light * 2)
+        self.assertAlmostEqual(light, float(flags @ rows.LUMA), places=4)
+
+    def test_a_paved_road_is_drawn_the_colour_of_the_floor_and_not_near_black(self):
+        ways = np.array(self.tables["ways"]).reshape(-1, 4, 6, 4)
+        want = {"flagstones": floor_tiles.MATERIALS["street_flags"]["base"], "setts": floor_tiles.MATERIALS["setts"]["base"],
+                "dwarven_tiles": tuple(floor_tiles.DWARVEN_TILE)}
+        for name, floor in want.items():
+            row = ways[cc.ROAD_SURFACES.index(name), 0, 1]
+            drawn = row[:3] * row[3]
+            self.assertTrue(np.allclose(drawn, floor, atol=0.01), name)
+            self.assertGreater(drawn.mean(), 0.3, name)
 
     def test_cover_mean_drawn_is_the_shaders(self):
         colours = self.land.colours

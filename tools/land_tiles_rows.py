@@ -15,7 +15,6 @@ from land_tiles import table_of  # noqa: E402
 LUMA = np.array([0.2126, 0.7152, 0.0722])
 ROAD_STONES = "src/shared/world/shaders/road_stones.gdshaderinc"
 GROUND_PICTURES = "src/shared/world/shaders/ground_pictures.gdshaderinc"
-DWARVEN_TILES_SRGB = (0.60, 0.59, 0.57)
 STONE_SIZE = {"paved": 0.27, "cobbles": 0.27, "flagstones": 0.267, "broken": 0.267, "dwarven_tiles": 0.46, "setts": 0.2, "gravel": 0.085, "stony": 0.42}
 WET = {"mud": (0.45, 0.6, 0.55), "rutted": (0.0, 0.35, 0.3), "broken": (0.08, 0.0, 0.15)}
 KERB = (1.0, 0.92, 0.6, 0.5)
@@ -44,10 +43,6 @@ def shader_constant(rel, name):
     found = re.search(r"const (?:float|vec3) %s = (?:vec3\()?([^;)]*)\)?;" % name, shader_text(rel))
     values = [float(x) for x in found[1].split(",")]
     return values if len(values) > 1 else values[0]
-
-
-def street_tone_power():
-    return shader_constant(ROAD_STONES, "STREET_TONE_POWER")
 
 
 def mean_drawn_encodes():
@@ -90,16 +85,16 @@ def over(row):
     return np.array([*(np.asarray(row[:3]) / row[3]), row[3]])
 
 
-def street_stone(power):
-    return {"flagstones": np.array(shader_constant(ROAD_STONES, "STREET_FLAGS_SRGB")) ** power,
-            "setts": np.array(shader_constant(ROAD_STONES, "STREET_SETTS_SRGB")) ** power,
-            "dwarven_tiles": np.array(DWARVEN_TILES_SRGB) ** power}
+def street_stone():
+    return {"flagstones": np.array(shader_constant(ROAD_STONES, "STREET_FLAGS_SRGB")),
+            "setts": np.array(shader_constant(ROAD_STONES, "STREET_SETTS_SRGB")),
+            "dwarven_tiles": np.array(shader_constant(ROAD_STONES, "STREET_DWARVEN_SRGB"))}
 
 
-def way_rows(colours, rows_of, power=None):
+def way_rows(colours, rows_of):
     flat = colours.flat
     road, wear = table_of(flat, "ROAD"), table_of(flat, "ROAD_CONDITION")
-    fixed = street_stone(street_tone_power() if power is None else power)
+    fixed = street_stone()
     out = np.zeros((len(cc.ROAD_SURFACES), len(cc.ROAD_CONDITIONS), 6, 4))
     for s, name in enumerate(cc.ROAD_SURFACES):
         r = road[s]
