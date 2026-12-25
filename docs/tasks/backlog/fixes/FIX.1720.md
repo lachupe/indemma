@@ -11,6 +11,7 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "a smoke of the reported case"
 deep_check: "the stand-in play test"
+review: {"reviewer": "Sonnet reviewer subagent", "day": "2026-12-25", "sha": "9b965340d9", "verdict": "land", "check": ["account_profiles_smoke", "account_screen_smoke"], "source": "subagent a0342db1e93608a8b", "topic": {}, "recorded_by": "d53a0e84-eb9a-5b04-851b-64f3238971d8"}
 ---
 
 # FIX.1720 — First play: 'Save & Enter World' returns to the character list without entering
@@ -49,3 +50,13 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-25 · 9b965340d9 · Sonnet reviewer subagent
+
+- reviewer: Sonnet reviewer subagent
+- day: 2026-12-25
+- sha: 9b965340d9
+- verdict: land
+- check: account_profiles_smoke, account_screen_smoke
+- source: subagent a0342db1e93608a8b
+- recorded_by: d53a0e84-eb9a-5b04-851b-64f3238971d8
