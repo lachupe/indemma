@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "way_models_walk_smoke fails on misaligned footprint fronts and passes with 0 bad fronts"}
+topic_plan: "self"
+fast_check: "way_models_walk_smoke, building_fronts_smoke"
+deep_check: "pictures after bake"
 ---
 
 # FIX.1748 — A house front placed by the room's footprint stands beside or over the end of its walk
