@@ -6,23 +6,26 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "After Loading, drawing a cave or a mural on rock reads no picture from disk"}
+topic_plan: "self"
+fast_check: "kit_load_smoke"
+deep_check: "the next laptop session: no mural in models_late, no disk wait in the first cave frame"
 ---
 
 # FIX.1684 — Mural rock pictures are read after the Loading step: missing from the preload list
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the laptop's start logs of 2026-12-24 and 12-25 (models_late: murals read after Play opened); widened by Performance on 2026-12-25 to the cave stone and rock pictures, the same gap, after the user reported stutter in a cave.
+Outcome: Loading reads every picture the caves, rocks and murals on rock use, and keeps it. Not here: other disk waits in play (kit.poll, fill.warm, after.other), the game in swap.
+Depends on: none
+Constraints: ADR 0469 rules 1 to 3 (everything the world uses is in before Play and kept).
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `ModelPreload.listed()` holds every picture of `CaveShellDraw.pictures()`, `RockMass.pictures()` and `CaveWallArt.pictures()`.
+- In the next laptop session no mural is named in `models_late`, and the first cave frame waits on no disk read of these pictures.
 
 ## Validation
 
@@ -32,8 +35,7 @@ For test-only proof list exact Python test filenames or smoke names here. Keep u
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Logs: `<storage>/perf/bree-1225/`. Frame 3924 of the 01:38 start (12-25 01:43:33): 1,408 ms, cave_shell 1,135 ms, 1,124 ms of disk wait on the main thread. `CaveShellDraw.stone_arrays()` reads two files of 22 MB with `load()` there and no list named them: the likely cause, by reading, not proven by the log.
 
 ## Handoff / resume
 
