@@ -36,3 +36,9 @@ The changed modules or smokes themselves, tests/test_tools_conventions.py, pytho
 ## Handoff / resume
 
 Filed 2026-12-25 by the Bake session for the board session "bake worker".
+
+Commit: perf/bake-195-1225 @ a64e73cc92ea17a5c14eb1c3df49e6c36e4032b8
+Review: independent, 2026-12-25 (<storage>/bake-review-1221/review-195.md): about 30 planted faults, none that the old tests caught slips through unnoticed. The five modules took 399 s before and 140 s now
+(processor time 352 and 130 s), on a busy machine.
+Decision of the Bake session: the target of 115 s is given up at 130 s of processor time, rather than cutting more of test_lab_town.py's houses. There six houses are checked at four headings, the others at one.
+Next action: the coordinator lands it (tests only, no bake)
