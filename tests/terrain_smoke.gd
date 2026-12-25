@@ -1103,9 +1103,9 @@ func check_climbed_tree() -> void:
 
 func check_tree_drawn(view: MapRoomView, drop: float, label: String) -> void:
 	var tree := view.get_node_or_null("Tree") as MeshInstance3D
-	var model := view.get_node_or_null(RoomTrees.MODEL_NODE) as Node3D
-	if model != null and tree != null:
-		check(tree.visible != model.visible, "%s: its tree model and the wood round its deck are never drawn at once" % label)
+	if view.has_node(RoomTrees.MODEL_NODE):
+		check(tree == null, "%s: drawn as its tree model, no wood of its own" % label)
+		return
 	check(tree != null and not view.has_node("TreeCrown") and not view.has_node("TreeLeaves"),
 		"%s: a tree round it and no crown of the room's own (the side canopy is the crown)" % label)
 	if tree == null:

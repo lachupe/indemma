@@ -11,11 +11,12 @@ const CORNERS: Array[Vector3] = [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(
 
 static func build_deck(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var holes := TreeDeck.stair_holes(view)
-	var grounds := side_grounds(view)
-	var foot := tree_foot(view, catalogue, grounds)
-	var trunk := trunk_spot(view, grounds, foot)
-	if not is_nan(trunk.x):
-		holes.append(TreeDeck.ring(Vector2(trunk.x, trunk.z), trunk_girth(foot, DECK_TOP) + BARK_GAP))
+	if view.tree_model.is_empty():
+		var grounds := side_grounds(view)
+		var foot := tree_foot(view, catalogue, grounds)
+		var trunk := trunk_spot(view, grounds, foot)
+		if not is_nan(trunk.x):
+			holes.append(TreeDeck.ring(Vector2(trunk.x, trunk.z), trunk_girth(foot, DECK_TOP) + BARK_GAP))
 	if (ALOFT.data["kept_areas"] as Array).has(catalogue.field(view.id, "area", "")):
 		MallornFlet.build(view, {"rail": ""}, holes)
 	else:
@@ -24,7 +25,7 @@ static func build_deck(view: MapRoomView, catalogue: MapCatalogue) -> void:
 static func tree_foot(view: MapRoomView, catalogue: MapCatalogue, grounds: Array[float]) -> float:
 	if raised_by(grounds):
 		return tree_ground_height(grounds) - 0.4
-	return -maxi(tree_storeys(view, catalogue), 1) * Grid.LEVEL_HEIGHT - 1.2
+	return -tree_storeys(view, catalogue) * Grid.LEVEL_HEIGHT - 1.2
 
 static func raised_by(grounds: Array[float]) -> bool:
 	return grounds.any(func(ground: float) -> bool: return not is_nan(ground))
@@ -124,7 +125,7 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	if tops.is_empty() and not central:
 		return
 	var tree := MeshInstance3D.new()
-	tree.name = TREE_NODE
+	tree.name = "Tree"
 	tree.mesh = GpuReadback.made(wood)
 	tree.material_override = bark
 	tree.set_meta("opaque_material", bark)
@@ -140,7 +141,6 @@ static func side_grounds(view: MapRoomView) -> Array[float]:
 	return grounds
 
 const MODEL_NODE: String = "TreeModel"
-const TREE_NODE: String = "Tree"
 const DECK_TOP: float = 0.13
 const MODEL_SINK: float = 0.3
 const MODEL_BRIGHTER: float = 1.6
@@ -191,10 +191,9 @@ static func show_up(view: MapRoomView, inside: bool) -> void:
 	if model == null:
 		return
 	model.visible = not inside
-	for part: String in ["Deck", TREE_NODE]:
-		var node := view.get_node_or_null(part) as Node3D
-		if node != null:
-			node.visible = inside
+	var deck := view.get_node_or_null("Deck") as Node3D
+	if deck != null:
+		deck.visible = inside
 
 static func tree_clear(view: MapRoomView, points: Array) -> bool:
 	for i: int in range(points.size()):
