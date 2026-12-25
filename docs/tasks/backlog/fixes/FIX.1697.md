@@ -12,36 +12,31 @@ verification: {}
 # FIX.1697 — Sentry house 93651: the south wall's west bay has a short foot and water shows under it
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user's words in the game on room 93651: "terrain is drawing through the ground". Found while checking the cure of FIX.1685.
+Outcome: at the west end of the south wall of room 93651 (Inside a Small Stone Building, sentry house before the north gate of Tharbad), the wall bay's foot ends higher than its neighbours' and the river water shows under it as a dark triangle. The land under the floor used to hide it; since FIX.1685 the land is cut there.
+Depends on: FIX.1685.
+Constraints: no archway; hidden ways stay hidden; check the ceiling in the picture too.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: no new fact; likely owner RoomGroundFrame.foot_at and RoomGroundFrame.reach_to_ground (src/runtime/rooms/room_ground_frame.gd).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The foot of every wall bay of 93651 reaches the ground below it, so no water or sky shows under the south wall's west end (pixel 600,632 of the picture f-93651-user.png of run 051438 shows the triangle).
+- Bree and the Prancing Pony load no slower.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Read the foot heights of the bays of 93651 against the ground they stand on; one rented picture run from the user's camera of 93651, opened and described, and the room's ceiling checked.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The triangle is absent on the base 93b368f368 and present on the cure runs of fix/sentry-floor-1685-1225. The cause (short foot, not the cut) is the coordinator's reading of the picture and is not proved.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: Find the foot height of that bay with the owner above, then fix it.
+Blockers / unverified: cause unproved

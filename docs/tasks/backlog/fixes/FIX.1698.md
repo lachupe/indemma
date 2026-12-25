@@ -12,36 +12,30 @@ verification: {}
 # FIX.1698 — Sentry house 93651: sky shows through gaps in the north wall
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the review of FIX.1685's pictures, not a user report.
+Outcome: in room 93651 (Inside a Small Stone Building) sky shows over the lower north wall and through one stone. Find out whether it is the same cause as FIX.1697 (short foot) or another (a wall piece that does not reach, or a missing piece); fix it.
+Depends on: FIX.1685.
+Constraints: no archway; hidden ways stay hidden.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: no new fact; owner to be found (wall pieces of the room kit).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No sky is seen through the north wall of 93651 from the user's camera and from inside looking north.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+One rented picture run of 93651 looking north and from the user's camera, opened and described; the ceiling checked.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Seen in the cure pictures of FIX.1685 only as read by the review; whether it exists on the base is not checked.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: Take a picture of the base and the branch looking north, then trace the gap to its piece.
+Blockers / unverified: cause unproved

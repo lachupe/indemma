@@ -9,39 +9,34 @@ owner: "unassigned"
 verification: {}
 ---
 
-# FIX.1699 — Grass tufts draw through house floors (3174 west, 17823, 93651 west wall)
+# FIX.1699 — Grass tufts draw through house floors (17823, 93651 west wall)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the review of FIX.1685's pictures, not a user report.
+Outcome: grass tufts appear through the floor of room 17823 and at the west wall of 93651. FIX.1685's cause (a held room's land left under its floor) may not explain them: they are not seen in the top-down depth probe pictures of 93651. Find the cause and fix it.
+Depends on: FIX.1685.
+Related: FIX.717 (tufts draw black in the Compatibility renderer) is about their colour, not their place.
+Constraints: hidden ways stay hidden.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: no new fact; owner to be found (the tuft scatter on the land, and which cells it skips under a room).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No grass tuft is seen above a house floor in 17823 or at the west wall of 93651.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+One rented picture run of both rooms, opened and described, before and after.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+Cause unproved. Pictures are in the review of FIX.1685.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: Take pictures of 17823 and 93651 and find which layer owns the tufts.
+Blockers / unverified: cause unproved
