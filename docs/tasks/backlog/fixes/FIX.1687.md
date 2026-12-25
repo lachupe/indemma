@@ -37,10 +37,10 @@ test_wayin_drawn.py, test_city_ring.py. After a bake: entrance_position_smoke, c
 ## Handoff / resume
 
 Updated: 2026-12-25 14:00 (Europe/Berlin)
-Commit: 5f67a556e4d2a610f2efce926824814c100d73dd on fix/1687-1225
-Implemented: the rule and the rows; repairs from the review are with the bake worker
-Validation: 13 tests of test_wayin_drawn at that commit; no Godot, bake or gate yet
-Next action: repairs, a second look at them, the gate, then the next bake
+Commit: 9fa97ec7598a32d797be694247c80dcd5640bdfc on fix/1687-1225 (holds fix/bugfixing-joint-1225f @ d5fb8a5583)
+Implemented: the rule, the rows and the repairs of both reviews
+Validation: on the merged branch test_wayin_drawn, test_city_ring, test_ring_gates_baked, test_mouth_land, test_entrance_fronts, test_building_fronts; on the shipped world the same 80 rows change and none is lost; no Godot, bake or gate
+Next action: the bake of 2026-12-25 evening, then the smokes and pictures named above
 Blockers / unverified: needs a bake
 
 ## Note 2026-12-25
