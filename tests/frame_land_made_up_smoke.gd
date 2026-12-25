@@ -163,8 +163,8 @@ func check_column_before_figure() -> void:
 	var land := FrameLandFile.new()
 	check(land.from_raw(hill_file(1, 600)), "the raised hill decodes (%s)" % land.reason)
 	var floors: Array = [{"rect": Rect2(8.0, -8.0, 16.0, 16.0), "floor": 0.0}]
-	var made: Dictionary = FrameLand.meshes_of(FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0, floors))
-	var drawn: Node3D = FrameLand.build_from(made, land, &"f", StandardMaterial3D.new(), true)
+	var made: Dictionary = FrameLand.meshes_of(FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0, floors, [], true))
+	var drawn: Node3D = FrameLand.build_from(made, land, &"f", StandardMaterial3D.new())
 	root.add_child(drawn)
 	var sight := SightLand.new()
 	var solid := func(body: Vector3, from: Vector3, to: Vector3) -> float: return sight.first(self, body, from, to)
@@ -173,11 +173,13 @@ func check_column_before_figure() -> void:
 	var high: Vector2 = CameraController.PRESETS[CameraController.HIGH_VIEW]
 	var turn: float = -PI / 2.0
 	var eye: Vector3 = OrbitRig.eye_of(target, turn, high.x, high.y, Vector2.ZERO)
+	var read_back: int = GpuReadback.count()["meshes"]
 	check(sight.first(self, target, target, eye) >= 0.0, "a column raised before the figure stands in the default view's line")
 	var kept: Vector2 = OrbitRig.kept(target, 0.0, turn, high.x, high.y, 1.0, Vector2.ZERO, none, solid)
 	var moved: Vector3 = OrbitRig.eye_of(target, turn, high.x + kept.x, high.y, Vector2.ZERO, kept.y)
 	check((kept.x > 0.0 or kept.y < 1.0) and sight.first(self, target, target, moved) < 0.0,
 		"the camera lifts or moves in until the figure is in sight (%s)" % kept)
+	check(GpuReadback.count()["meshes"] == read_back, "the sight reads the raised land from arrays at hand, not from the GPU")
 	root.remove_child(drawn)
 	drawn.free()
 

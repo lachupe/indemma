@@ -645,7 +645,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 					holes.append(seed)
 			look["sea_y"] = level - RectIndex.units(origin).y
 	var seed: int = hash(str(space))
-	var job: Dictionary = {"cache": "%d|%s|%s" % [seed, look, holes.hash()], "views": views_of(catalogue, window, space, state["wedges"]), "frame_land": state["land"], "open_sky": state["open_sky"], "grounds": land["grounds"], "storey": int(state["storey"]), "floors": FrameLand.floors_of(holes) if bool(state["land"]) else []}
+	var job: Dictionary = {"cache": "%d|%s|%s" % [seed, look, holes.hash()], "views": views_of(catalogue, window, space, state["wedges"]), "frame_land": state["land"], "grounds": land["grounds"], "storey": int(state["storey"]), "floors": FrameLand.floors_of(holes) if bool(state["land"]) else []}
 	if SpaceRead.is_wreck(layout, space):
 		look["green"] = 0.0
 		var level: float = SeaRead.sea_level(catalogue.layout, space, storey)
@@ -981,8 +981,7 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		rock.layers = RenderLayers.ROCK_LAYER
 		body.add_child(rock)
 	if bool(job.get("frame_land", false)):
-		FrameLand.add_to(body, kept.get("land", {}), FrameLandFile.of(_catalogue), frame, frame_material(looks["ground"]),
-			bool(job.get("open_sky", false)))
+		FrameLand.add_to(body, kept.get("land", {}), FrameLandFile.of(_catalogue), frame, frame_material(looks["ground"]))
 	elif kept["ground"] != null:
 		ground = MeshInstance3D.new()
 		ground.name = "Ground"

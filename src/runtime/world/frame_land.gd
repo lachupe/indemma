@@ -236,7 +236,8 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var water: Dictionary = {}
 	for id: Variant in sheets:
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
-	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE}
+	return {"ground": [verts, norms, cols], "masonry": masonry, "water": water, "map_origin": Vector2(origin.x, -origin.y) * Grid.SIZE,
+		"open_sky": open_sky}
 
 static func join_soil(corners: PackedFloat32Array, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
 		wide: int, deep: int, spacing: float) -> PackedVector3Array:
@@ -764,7 +765,7 @@ static func mark_masonry(masonry: Dictionary[int, Vector2], verts: PackedVector3
 		masonry[index] = Vector2(2.0 if body == DRY_RETAINING else 1.0, verts[index].y - level)
 		cols[index] = Color(0.48, 0.47, 0.43)
 
-static func mesh_of(arrays: Array, masonry: Dictionary = {}) -> ArrayMesh:
+static func mesh_of(arrays: Array, masonry: Dictionary = {}, held: bool = false) -> ArrayMesh:
 	if (arrays[0] as PackedVector3Array).is_empty():
 		return null
 	var mesh := ArrayMesh.new()
@@ -778,7 +779,10 @@ static func mesh_of(arrays: Array, masonry: Dictionary = {}) -> ArrayMesh:
 	for index: int in masonry:
 		uvs[index] = masonry[index]
 	surface[Mesh.ARRAY_TEX_UV] = uvs
-	GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, surface)
+	if held:
+		GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, surface)
+	else:
+		GpuReadback.add_shown(mesh, Mesh.PRIMITIVE_TRIANGLES, surface)
 	return mesh
 
 ## The node of `frame`'s land under window `origin`: "Land" (the ground, `ground_material` taking its colour from the mesh's own) and a
@@ -799,18 +803,18 @@ static func meshes_of(made: Dictionary) -> Dictionary:
 	var meshes: Dictionary = {}
 	for id: Variant in made["water"]:
 		meshes[id] = mesh_of(made["water"][id])
-	return {"ground": mesh_of(made["ground"], made["masonry"]), "water": meshes, "map_origin": made["map_origin"]}
+	var in_the_way: bool = made["open_sky"]
+	return {"ground": mesh_of(made["ground"], made["masonry"], in_the_way), "water": meshes, "map_origin": made["map_origin"],
+		"in_the_way": in_the_way}
 
 ## build_from()'s node under `parent`, where there is a land.
-static func add_to(parent: Node3D, made: Dictionary, file: FrameLandFile, frame: StringName, ground_material: Material,
-		in_the_way: bool = false) -> void:
-	var land: Node3D = build_from(made, file, frame, ground_material, in_the_way)
+static func add_to(parent: Node3D, made: Dictionary, file: FrameLandFile, frame: StringName, ground_material: Material) -> void:
+	var land: Node3D = build_from(made, file, frame, ground_material)
 	if land != null:
 		parent.add_child(land)
 
 ## The node of a land from its meshes (meshes_of()): no point of the file is read again, only its bodies' kinds and levels.
-static func build_from(made: Dictionary, file: FrameLandFile, frame: StringName, ground_material: Material,
-		in_the_way: bool = false) -> Node3D:
+static func build_from(made: Dictionary, file: FrameLandFile, frame: StringName, ground_material: Material) -> Node3D:
 	if made.is_empty():
 		return null
 	var root := Node3D.new()
@@ -823,7 +827,7 @@ static func build_from(made: Dictionary, file: FrameLandFile, frame: StringName,
 		view.material_override = ground_material
 		DrawReach.none(view)
 		view.layers = RenderLayers.OUTSIDE_LAYER
-		if in_the_way:
+		if made["in_the_way"]:
 			SightLand.mark(view)
 		root.add_child(view)
 	var e: Dictionary = file.entry(frame)

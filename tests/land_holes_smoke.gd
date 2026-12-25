@@ -335,6 +335,9 @@ func check_way_up() -> void:
 	var own: int = map.layout.storey_of("d0")
 	check(LandHoles.ways_up_cuts(map, CAVE, [own], Vector3i.ZERO) == cuts and LandHoles.ways_up_cuts(map, CAVE, [own + 1], Vector3i.ZERO).is_empty(),
 		"a way up is cut only for a room of a storey that is drawn")
+	var moved: Array[Dictionary] = LandHoles.ways_up_cuts(map, CAVE, [own], Vector3i(1, 0, 0))
+	check(moved.size() == 1 and near(moved[0]["rect"], Rect2(run.position - Vector2(Grid.SIZE, 0.0), run.size)),
+		"the ways up held for a space are made again for another window origin (%s)" % [moved])
 	records.rooms["d0"] = {"up": WayRecords.encode("up", {"way": "stairs", "at": [0.0, 0.0], "drawn_here": true,
 		"ground_way": climb.merged({"piece": "arrow"})}).merged({"room_name": "Room d0"})}
 	records._anchors.clear()

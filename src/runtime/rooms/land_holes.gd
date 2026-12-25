@@ -10,6 +10,7 @@ extends RefCounted
 
 ## The view's meta key: the opening's four corners in the view's frame (x east, z south), cut OpeningMargin past the way's hole.
 const META: StringName = &"land_hole"
+const HELD_WAYS: StringName = &"ways_up_by_space"
 ## Bumped whenever a view's mark is set or dropped: the land gathers the marks again only then (or when the window's rooms change).
 static var version: int = 0
 
@@ -93,10 +94,26 @@ static func room_well(catalogue: MapCatalogue, id: String, storey: int, origin: 
 
 static func ways_up_cuts(catalogue: MapCatalogue, space: StringName, storeys: Array, origin: Vector3i) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	for id: String in SpaceRead.members_of(catalogue.layout, space):
-		if catalogue.layout.storey_of(id) in storeys:
-			found.append_array(way_up_cut(catalogue, id, origin))
+	for way: Array in _ways_up_of(catalogue, space, origin):
+		if way[0] in storeys:
+			found.append_array(way[1])
 	return found
+
+static func _ways_up_of(catalogue: MapCatalogue, space: StringName, origin: Vector3i) -> Array:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	var stamp: Array = [catalogue.layout.version, origin, policy.map_revision if policy.enabled else -1]
+	var held: Dictionary = catalogue.get_meta(HELD_WAYS, {})
+	var known: Array = held.get(space, [])
+	if not known.is_empty() and known[0] == stamp:
+		return known[1]
+	var ways: Array = []
+	for id: String in SpaceRead.members_of(catalogue.layout, space):
+		var cuts: Array[Dictionary] = way_up_cut(catalogue, id, origin)
+		if not cuts.is_empty():
+			ways.append([catalogue.layout.storey_of(id), cuts])
+	held[space] = [stamp, ways]
+	catalogue.set_meta(HELD_WAYS, held)
+	return ways
 
 static func way_up_cut(catalogue: MapCatalogue, id: String, origin: Vector3i) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
