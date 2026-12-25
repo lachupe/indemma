@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Small fixes"
 worker_size: "medium"
 fast_check: "tests/hud_corners_smoke.gd"
 deep_check: "tests/hud_round3_smoke.gd"
 verification: {"test": "hud_corners_smoke, stats_bar_smoke: Armour % shown beside OB/DB/PB, thin XP and TP bars sit side by side with tooltips, small MoneyView sits in lower right of status corner"}
 topic_plan: "self"
+implementers: ["Small fixes"]
+stage: "in-progress"
+branch: "feat/status-panel-1225"
+worktree: "mume3d-status-panel"
+stage_note: "Dedicated fixer worker for FEAT.788"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-status-panel", "branch": "feat/status-panel-1225", "started": "2026-12-25T18:00:10Z"}
 ---
 
 # FEAT.788 — Status panel: Armour % in OB/DB/PB row, thin XP + TP bars, small money in lower right
