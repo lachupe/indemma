@@ -9,11 +9,12 @@ owner: "Tickets Verification"
 request_id: "817f90391f8d7df0bbdfe1a70c330e78"
 requested_at: "2026-11-13T21:27:50Z"
 landed: "5c5d872761 2026-12-03"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "mapedit/refix-i-1224"
 worktree: "mume3d-refix-i"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-i", "branch": "mapedit/refix-i-1224", "started": "2026-12-24T16:06:02Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "a10ebf993d", "verdict": "land", "check": ["test_word_cliffs.py"], "remaining": "bake; pictures 5245 and 5278 south, 5555 n, 118729 w, 120472 e", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # MAPEDIT.690 — south here is NOT AN EXIT. looks very sloppy and easylly walkable
@@ -172,3 +173,15 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Note 2026-12-24
 
 2026-12-24 re-fix on mapedit/refix-i-1224 @ a10ebf993d: cause, bake/planes/word_cliffs.py skipped the 5245 south cut ('a walk or water beyond', share 0.17), so only boulders lay on a ramp. Hand face lines now stand with walks kept (also lays 13 others once skipped: 5555 n, 6981 e, 11781 w, 15177 e, 112026 w, 112027 e, 112730 s, 113034 n+s, 113035 s, 118729 w, 120472 e, 120481 e). Added 5278 south (the eastern room) to the line. Unchecked: no bake, tests or pictures (machine held). Bake: steps 3 and 5 wake, and what reads them. Picture must show a cut rock face dropping south of 5245 and of 5278, walks on 5257/5274 intact.
+
+## Independent review 2026-12-25 · a10ebf993d · verify-reviewer-1225
+
+- reviewer: verify-reviewer-1225
+- model: sonnet
+- day: 2026-12-25
+- sha: a10ebf993d
+- verdict: land
+- check: test_word_cliffs.py
+- remaining: bake; pictures 5245 and 5278 south, 5555 n, 118729 w, 120472 e
+- source: <storage>/verify-queue/review-mapedit-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
