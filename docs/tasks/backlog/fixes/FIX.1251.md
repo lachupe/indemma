@@ -12,11 +12,12 @@ fast_check: "Focused cave shell material consistency rule test"
 deep_check: "quick_gate --landing + visual check"
 landed: "30d5847bcc40 2026-12-19"
 requests: ["4598f21b3d050e13d40302ef7f9716a5"]
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "agy-ca702afd"]
 stage: "in-progress"
 branch: "fix/1251-refix-1224"
 worktree: "mume3d-refix-d"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-d", "branch": "fix/1251-refix-1224", "started": "2026-12-24T17:57:01Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "agy-ca702afd"]
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "b481c94467", "verdict": "hold", "check": ["tile_store_smoke"], "source": "storage/verify-queue/review-repaired-1225.md", "holders": ["indemma-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1251 — A cave junction's shell is drawn in five different materials (60833 Junction in the Chasm Trail)
@@ -82,3 +83,15 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Note 2026-12-24
 
 Rework 2026-12-24, branch fix/1251-refix-1224 @ 8f568dc854. Cause (read from code, not seen running): the north side of 60833 is the far side of chasm 60809; the curtain and cliff faces the runtime raises for shell rooms 60841/60842 were drawn in land rock beside granite shell. Change: MapRoomView.face_material gives a shell room the shell shader and stone; the bake writes rooms' surfaces into the cave_shell.bin header. NOT run: tests (incl. the new check in tests/tile_store_smoke.gd), gate, bake, screenshots. Needs a shell rebake for granite; until then those faces draw plain shell rock. To verify: 60833 looking north, the far side under 60841/60842 is the same grey granite as floor and near walls; the flat black sheet and the bright white patch were not identified and may remain. Not landed, not closed.
+
+## Independent review 2026-12-25 · b481c94467 · indemma-reviewer-1225
+
+- reviewer: indemma-reviewer-1225
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: b481c94467
+- verdict: hold
+- check: tile_store_smoke
+- source: storage/verify-queue/review-repaired-1225.md
+- holders: indemma-reviewer-1225
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
