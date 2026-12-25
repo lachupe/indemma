@@ -91,10 +91,12 @@ class Stock:
 		return solids[key]
 
 	func fetch(file: String) -> void:
+		var t0 := Time.get_ticks_usec()
 		if Threads.main():
 			fetched_on_main += 1
 		KitLoad.open_scope()
 		var kept := HouseKitParts.shapes(file)
+		print("PROBE fetch %s %d ms frame %d main %s" % [file, (Time.get_ticks_usec() - t0) / 1000, Engine.get_process_frames(), Threads.main()])
 		waits.append_array(KitLoad.close_scope())
 		var own: Array[Dictionary] = []
 		for shape: Dictionary in kept:

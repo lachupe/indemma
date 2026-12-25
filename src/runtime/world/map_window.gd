@@ -1624,8 +1624,12 @@ func rest_made(view: MapRoomView) -> void:
 
 func finish_shell(view: MapRoomView, queue_props: bool = true) -> void:
 	FrameBudget.begin(&"room.shell", view.id)
+	var pt0 := Time.get_ticks_usec()
 	RoomMaterials.dress(view, catalogue, overlay)
+	var pt1 := Time.get_ticks_usec()
 	view.build_vault_fill(catalogue, overlay)
+	if Time.get_ticks_usec() - pt0 > 60000:
+		print("PROBE shell room %s dress %d ms vault %d ms frame %d" % [view.id, (pt1 - pt0) / 1000, (Time.get_ticks_usec() - pt1) / 1000, Engine.get_process_frames()])
 	view.overhead = over_head(view.id)
 	set_rung(view, RoomRung.SHELL)
 	FrameBudget.end(&"room.shell")

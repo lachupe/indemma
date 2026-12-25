@@ -1376,7 +1376,10 @@ class Hang:
 	var draft: HouseDraft
 	var aged: bool = false
 
+	var born: int = 0
+
 	func start(held: HouseDraft, old: bool) -> void:
+		born = Time.get_ticks_msec()
 		draft = held
 		aged = old
 		set_process(not _hung())
@@ -1388,6 +1391,7 @@ class Hang:
 	func _hung() -> bool:
 		if not draft.step(Time.get_ticks_usec() + SLICE_USEC):
 			return false
+		print("PROBE hang ready %d ms after the stand, frame %d" % [Time.get_ticks_msec() - born, Engine.get_process_frames()])
 		for node: MeshInstance3D in draft.pour.nodes():
 			if aged:
 				node.set_instance_shader_parameter("house_age", HouseKitCrown.OLD)
