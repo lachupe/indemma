@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-25
+
+New with the bake dbc409381a. FIX.1367 (ae32f7d28c, 274a1d1df4) stopped laying land to the deck of a room up a tree: the deck is a fixed floor (heights.json fixed, kind aloft) and the ground is the land round it. The decks kept the floor the solver gives, which the land used to be cut down to. Where that floor is lower than the land round it the deck is now inside the hill. Floor less ground at the room's middle, from a probe of the landed world: 107060 -8.32, 111335 -8.04, 114153 -2.02, 107065 -1.93, 116140 -0.30, 114152 -0.09, 20932 -0.09; hardly over it: 116139 +0.09, 107059 +0.50. The other 16 measured stand 1.8 to 5.6 over it; 22493 was not in the probe. No picture yet. By the rule in facts.json land.under_aloft the ground is right and the deck is wrong: a deck up a tree must stand clear over the land under its whole rect (and over the room its ladder comes from), with the ways between neighbouring decks following. Wanted: that rule in the solve or in bake/land/fine_stage.py fine_stamp, and a bake check that fails on a deck under its ground. NEEDS BAKE. Findings: storage bake-review-1221/checks/after-bake-map-reds-1225.md, Round 2.
