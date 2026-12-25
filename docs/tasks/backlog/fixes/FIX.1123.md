@@ -277,3 +277,7 @@ Branch fix/1123-refix-1224 @ eec265b3a2 (from main 95d38da78b), pushed, not land
 - held_by: verify-reviewer-1224, Opus reviewer a7dbdd863452399d2 (independent, read only)
 - answers: the test is ported (76adb249fb, c3054bc418), the two wrong rows are corrected (ca884d0bc5); sky requests and pictures stay open on the ticket
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Note 2026-12-25
+
+Skies, 2026-12-25 (Bugfixing). 99390 (a stone-vaulted culvert under the East Road): underground, fix/1123-culvert-sky-1225, needs a found refresh and a bake. 17155: has the user's look-only underground reading of 2026-10-10, a sky row would take it out of its place: left. 116024 A Damp Cave: stays open; the user put this level into the world (MAPEDIT.158, 2026-10-26: "this whole level of Under and Overhang fits perfectly in the actual world. No need to make it an instance.") and no cave rock is drawn in the open world. 21985 Small Forge: a clearing with a roofed forge, the roof is the smithy's: stays open. 119741 and 1635: their words give no roof: stay open. No sky request is left. Still to do: pictures of 113543 and 5679 after the bake.
