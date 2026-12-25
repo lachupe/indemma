@@ -62,3 +62,7 @@ Found with FIX.1304 slice 2, by reading. The way is an open one (a silent climb)
 ## Capture
 
 Capture rooms: 17501
+
+## Corrected 2026-12-25
+
+The ticket's premise was wrong (filed by Bugfixing). 17501: "The ventilation shaft ends in a cave, facing north. The caveentrance is located approximately seven yards up a sheer cliff face." The cave up the cliff is room 17501 itself; its south exit is the shaft going inward at the room's own level, its way down (17394) is the drop. Right would be: 17501 as a small cave open to the north, a rock face of about seven yards below its north edge, the drop over that edge and not a hole in the floor. That is an edit of one place (four rooms stand so: 17501 60808 119695 119696), not a mouth rule; not started, the user said hold. Done on fix/1735-shaft-mouth-1225 @ 3670b4f900: the bake names why a cave way got no mouth (4 ways: 17501 south, 3130 east, 9559 south, 104781 north); unreviewed, its test unrun. Findings: storage/topics/bugfixing-1224b/1735-findings.md
