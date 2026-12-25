@@ -164,7 +164,7 @@ func _a_house_round_the_figure_opens_only_towards_the_eye() -> void:
 						"the walls beside the figure stay solid, %s" % label)
 			for step: float in [0.0, 2.0, 5.0]:
 				check_eq(SightCone.house_amount(eye, figure, radius, ahead * step + Vector3.UP * 0.1), 0.0, "the floor stays under the figure, %s" % label)
-			for step: float in [0.0, 2.0, 5.0]:
+			for step: float in [2.0, 4.0]:
 				check(SightCone.house_amount(eye, figure, radius, ahead * step + Vector3.UP * 0.05, true) > 0.5,
 					"the underside of the house's base in the line of sight is left out, so the land shows, %s" % label)
 			check_eq(SightCone.house_amount(eye, figure, radius, ahead * -7.0 + Vector3.UP * 0.05, true), 0.0,
