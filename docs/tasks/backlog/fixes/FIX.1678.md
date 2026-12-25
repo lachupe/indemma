@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-25
 
 Found by Bugfixing on 2026-12-25 while judging FIX.1675's pictures, main 220527f020, not asked for by the user. storage/topics/bugfixing-1224b/1675-crops.png, top left: standing in the ruin, noon, camera above, the half of the floor nearer the camera is flat black with grass standing in it; the other half is a plain grey floor. Cause not looked at: a hole cut in the land under the house, a missing floor piece or the cutaway view are guesses. First step: a picture from the opposite side, to see whether the black half follows the camera. Capture rooms: 113746
+
+## Note 2026-12-25
+
+2026-12-25 (Bugfixing), main 56b35d0fab: judged from four views (storage/topics/bugfixing-1224b/1678-sheet.png; findings 1678-findings.md). The black half is always the half nearer the camera. Ruled out by pictures: missing land, the land's cut, sun shadow, the room layers, and FIX.1685's fault (its branch changes nothing here). Reading of the pictures, not proven by a run: the grey 'floor' is a slanting piece of the model House_Ruined.glb itself; the opening of a house toward the camera cuts it away on the near side, and what then shows is the inside of the model's base, black, with the grass of the land standing through it. Next: capture with the house opening off to prove it; then keep the model's floor from being cut, or let the land show there. Other rooms with House_Ruined.glb should show the same.
