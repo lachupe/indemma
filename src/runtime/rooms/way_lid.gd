@@ -123,6 +123,10 @@ static func edge_copy(view: MapRoomView, direction: String) -> Array:
 			return [other, Grid.SIDES[back]]
 	return [view, direction]
 
+## door_leaves() that can be seen: a leaf under a hidden holder (a secret way's, GemLeaves.Switch) takes no hover and no click.
+static func shown_leaves(view: MapRoomView, direction: String) -> Array[MeshInstance3D]:
+	return door_leaves(view, direction).filter(func(leaf: MeshInstance3D) -> bool: return leaf.is_visible_in_tree())
+
 ## The leaves of the door in one direction: the doorway's on a side (and a gem's gate the way passes), the hatch's up or down; [] for none.
 static func door_leaves(view: MapRoomView, direction: String) -> Array[MeshInstance3D]:
 	var found: Array[MeshInstance3D] = []
