@@ -466,7 +466,7 @@ def set_crossings(rooms, doc, index=None):
     on the side it crosses, the same for the rooms either side of it, for every way that touches a shell room. A way out of the frame or to a room not beside it crosses at its own
     face's window. A way between two rooms that share a side crosses on the shared stretch: at the built room's window where one of them is
     built (its kit wall is cut there), else at the face's window nearer the stretch's middle (two faces of one row may stand apart: each
-    is set at a cell of its own room). Always CROSS_IN off the ends of the stretch. `framed`: the steps of each room whose way stands a
+    is set on its own room's side). Always CROSS_IN off the ends of the stretch. `framed`: the steps of each room whose way stands a
     frame or a leaf in its window."""
     from bake.ways import way_records as records
     for _key, faces, framed in records.side_rows(doc, rooms, index):

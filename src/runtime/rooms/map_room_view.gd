@@ -673,8 +673,8 @@ static func opening_centre(layout: MapLayout, pieces: SidePieces, ways: BakedEdg
 	var theirs: Vector2 = layout.rect_of(across).get_center()
 	var at: Array = window["at"]
 	if side % 2 == 1:
-		return (theirs.x - mine.x) * Grid.SIZE + float(at[0])
-	return -(theirs.y - mine.y) * Grid.SIZE - float(at[1])
+		return (theirs.x - mine.x) * Grid.SIZE + float(at[0]) * layout.rect_of(across).size.x
+	return -(theirs.y - mine.y) * Grid.SIZE - float(at[1]) * layout.rect_of(across).size.y
 
 static func gate_hold(layout: MapLayout, id: String, side: int, gate: Dictionary) -> Vector3:
 	var across: String = gate["room"]
