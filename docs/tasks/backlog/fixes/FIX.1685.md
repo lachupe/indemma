@@ -1,7 +1,7 @@
 ---
 id: "FIX.1685"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -9,6 +9,9 @@ owner: "unassigned"
 verification: {}
 requests: ["e8986ee3e6ebad9677b2d2dc78442b82"]
 track: "House kit"
+landed: "cb74d7fc4874 2026-12-25"
+stage: "live"
+stage_note: "Missing to close: an independent review; the picture check (the request stores a camera) \u00b7 name the builder with ticket_review.py attribute FIX.1685 --session=ID"
 ---
 
 # FIX.1685 — 93651 Inside a Small Stone Building: terrain draws through the floor
