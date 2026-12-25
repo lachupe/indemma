@@ -892,3 +892,24 @@ static func _kit_base_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 	if facts.has("look"):
 		return WallPieces.mesh(str(facts.get("piece", "")), str(facts["look"]))
 	return CaveKit.loaded(CaveKit.DRAWN_KEY + mesh_name.trim_suffix(":m").get_slice(":", 1), str(facts.get("path", "")))
+
+static func opened_door(catalogue: MapCatalogue, id: String, side: int) -> Vector3:
+	var layout: MapLayout = catalogue.layout
+	var door: Vector3 = RectIndex.door_local(layout, id, side)
+	if not WayRecords.ours(catalogue):
+		return door
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	for pair: Array in WayRecords.sides_of(catalogue, id):
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str(pair[0])), "faces"), str(pair[1]))
+		var window: Dictionary = TypedRead.dict(face, "window")
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not TypedRead.flag(face, "exit") or TypedRead.flag(face, "secret"):
+			continue
+		var ways: BakedEdges = BakedEdges.of(catalogue)
+		var centre: float = MapRoomView.opening_centre(layout, SidePieces.of(ways), ways, id, id, side, window)
+		var size: Vector2 = layout.rect_of(id).size
+		if side % 2 == 1:
+			door.x = centre / size.x
+		else:
+			door.z = centre / size.y
+		break
+	return door
