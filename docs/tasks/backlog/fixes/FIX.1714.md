@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Finding 2026-12-25
 
 Measured for FIX.935 on main 56b35d0fab (tools/model_door_check.gd): the way 2224:south|2227:north is walled. The miniature of space:a-ruined-cottage is drawn at 0.44 of full size; its model (Roof_2227/TurfModel, Ruined_Stone_Cottage) reaches back to z 887.04, and 2224's window at z 888 lies inside it. The model's door is on the opposite side. Built by MapRoof.build_turf_model() (map_roof.gd:384), placed by LocalSpaceRoot.configure() from layout.frame_transform. Owner of the turn: the frame in the bake or layout; no fact row names it yet. Wanted: a miniature's model turns its door to the way that enters it, as a rule for every miniature. Findings: <storage>/topics/bugfixing-1224b/935-findings.md
+
+## Looked at 2026-12-25: not reproduced
+
+The picture of room 2224 on the 11:00 bake shows the ruined cottage 2227 with its door facing the viewer. The report came from the sight rays of FIX.935: they start behind the miniature, because the way window sits at the south edge of the cell. The worker's count: 117 houses all front to a way out of their house. No code changed. Proposed for closing as not reproduced.
