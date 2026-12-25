@@ -5,13 +5,19 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Guide update"
 verification: {"test": "tests/test_guide_keys.py and tests/guide_smoke.gd pass; 3 new guide pages and webps installed"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd"
 track: "UX & UI track"
+implementers: ["92f36bc5", "Guide update"]
+stage: "in-progress"
+branch: "feat/guide-pages-2-1225"
+worktree: "mume3d-guide-pages-2"
+stage_note: "Add final 3 new guide pages: logging_off, discovery_and_offline, sound"
+assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-pages-2", "branch": "feat/guide-pages-2-1225", "started": "2026-12-25T19:40:50Z"}
 ---
 
 # FEAT.791 — Guide new pages (Part 2): Logging off, Discovery and offline play, and Sound
