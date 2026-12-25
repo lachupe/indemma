@@ -16,7 +16,7 @@ var _widest: float = 0.0
 static func attach(hud: Hud) -> FrameStats:
 	var made := FrameStats.new(hud)
 	made.visible = made.saved_shown()
-	hud.attach_capture_mark(made)
+	hud.attach_capture_mark(made, TopStrip.Mark.FPS)
 	return made
 
 func _init(hud: Hud = null) -> void:
@@ -90,9 +90,8 @@ func fits(candidate: String) -> bool:
 		return false
 	var font: Font = get_theme_font("font")
 	var width: float = font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, get_theme_font_size("font_size")).x
-	var rest: float = _hud.top_status.get_combined_minimum_size().x - get_combined_minimum_size().x
-	var edge: float = _hud.menu_back.position.x if _hud.menu_back.visible else _hud.screen.x
-	return (_hud.screen.x + width + rest) * 0.5 + 12.0 < edge
+	var wanted: float = ceilf(width / 16.0) * 16.0
+	return _hud.top_strip.has_room(maxf(wanted - get_combined_minimum_size().x, 0.0))
 
 static func ms(usec: int) -> String:
 	return "—" if usec < 0 else "%.1f" % (usec / 1000.0)

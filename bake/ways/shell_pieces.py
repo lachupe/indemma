@@ -30,8 +30,22 @@ def pairs(tx, kind):
     return {(first, second): value for first, inner in tx.all(kind).items() for second, value in inner.items()}
 
 
+def lay_seats(doc, seated):
+    """way_records.set_shell(), then every way down the shell seated with the spot and support the shell gave it in its own room's numbers
+    (bake/cave_shell/ways.py follow()): set_shell() writes it the numbers of the way up it follows, which are another point in a room of
+    another size or middle."""
+    way_records.set_shell(doc, seated)
+    for (rid, direction), anchor in seated.items():
+        end = (doc["ends"].get(rid) or {}).get(direction)
+        if end is None or direction != "down" or anchor.get("stays"):
+            continue
+        end["at"] = [round(float(v), 2) for v in anchor["at"][:2]] + list(end["at"][2:])
+        if anchor.get("support") and end.get("support"):
+            end["support"] = anchor["support"]
+
+
 def lay_ends(doc, tx):
-    way_records.set_shell(doc, pairs(tx, SEAT))
+    lay_seats(doc, pairs(tx, SEAT))
 
 
 def ends_through(tx):

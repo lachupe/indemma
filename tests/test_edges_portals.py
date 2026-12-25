@@ -373,6 +373,12 @@ class TheEntranceModel(unittest.TestCase):
             self.assertEqual(portal_look.portal_of(dict(cave, hand_icon=True))["entrance_model"], "cave_door")
             self.assertEqual(portal_look.portal_of(dict(cave, outside_terrain="CITY"))["entrance_model"], "cave_door")
 
+    def test_a_way_the_hand_draws_nothing_at_names_no_entrance_model(self):
+        cave = {"front_way": True, "cave_door": True, "cave": True, "icon": "cave", "outside_terrain": "FOREST", "hand_icon": True, "look": "none"}
+        with mock.patch.object(portal_look, "installed", lambda look: ["piece"] if look else []):
+            look = portal_look.portal_of(cave)
+        self.assertEqual((look["piece"], look["entrance_model"], look["entrance_piece"]), ("none", "", ""))
+
     def test_a_place_lower_than_every_piece_takes_the_lowest_and_says_so(self):
         heights = {"low": {"entrance": {"storeys": 2}}, "high": {"entrance": {"storeys": 4}}}
         with mock.patch.object(portal_look, "installed", lambda look: ["high", "low"] if look else []), \

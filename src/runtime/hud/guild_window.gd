@@ -164,8 +164,8 @@ func rebuild() -> void:
 	var rows: Array = table.get("rows", [])
 	empty_note = null
 	if rows.is_empty():
-		empty_note = HudStyle.text("Asking the teacher…" if state == null or state.teachers.is_empty()
-			else "Nothing to teach.", HudStyle.SMALL_SIZE, &"text_dim")
+		empty_note = HudStyle.text(empty_words(), HudStyle.SMALL_SIZE, &"text_dim")
+		empty_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		empty_note.name = "EmptyNote"
 		rows_box.add_child(empty_note)
 	list_head.visible = not rows.is_empty()
@@ -181,6 +181,16 @@ func rebuild() -> void:
 			index += 1
 	show_picked()
 	update_buttons()
+
+func empty_words() -> String:
+	if not table_of_teacher().is_empty():
+		return "Nothing to teach."
+	return list_words("guild.list", "No practice table asked yet", "Asking the teacher…",
+		"No teacher answered here", "No teacher's table came")
+
+func show_answer_state() -> void:
+	if empty_note != null:
+		empty_note.text = empty_words()
 
 ## The rows of one kind in the order shown: the teacher's, or sorted by `sorted_by` (names A to Z first, figures
 ## highest first).

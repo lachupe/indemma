@@ -604,8 +604,6 @@ func fight_keys(link: OfflineLink) -> void:
 	await settle(2)
 	await send(KEY_KP_8, 0, KEY_KP_8)
 	check(link.sent.size() == sent_before + 1 and link.sent.back() == "north", "a plain keypad direction on an open menu still walks: %s" % str(link.sent))
-	# F1 hits (TODO 11.10) and F2 bashes, at the target if any; F10, which did until 2026-10-01, is free
-	# for play and sends nothing, as the door row's keys; F4, F9 and F12 are the fight's (TODO 8.7, fight_keys_smoke).
 	app.hud.menu.popup_of("Game").hide()
 	await settle(2)
 	# `kill $target` and `bash $target` need a target (a bound line with none sends nothing: client_bindings_smoke).

@@ -3,7 +3,7 @@ extends RefCounted
 
 const FILE: String = BakeFolder.SIDE_PIECES
 const RECORD: int = 23
-const SCHEMA: int = 3
+const SCHEMA: int = 4
 const MESH_AT: int = 21
 const CLOSES_BIT: int = 0x80
 const ROLE_MASK: int = 0x7f
@@ -28,6 +28,8 @@ const JOINED: int = 2
 const KIT: int = 4
 const PLAIN: int = 8
 var _shells: TileStore = null
+var _rock_walls: Dictionary[int, bool] = {}
+var _rock_basis: Vector2i = Vector2i.ZERO
 var kit_edges: PackedByteArray = PackedByteArray()
 var plain_edges: PackedByteArray = PackedByteArray()
 var _role_flags: PackedByteArray = PackedByteArray()
@@ -61,12 +63,30 @@ var count: int = 0
 var data: PackedByteArray = PackedByteArray()
 var reason: String = ""
 var load_ms: int = 0
+var refused_file: Array = []
+
+static func _stamp_of(path: String) -> Array:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return [path]
+	return [path, FileAccess.get_modified_time(path), file.get_length()]
 
 static func of(ways: BakedEdges, on_layout: MapLayout = null) -> SidePieces:
-	if ways == null or ways.bake_pieces != null:
-		return ways.bake_pieces as SidePieces if ways != null else null
+	if ways == null:
+		return null
+	var kept := ways.bake_pieces as SidePieces
+	if kept != null and kept.refused_file.is_empty():
+		return kept
+	var path: String = MapBake.in_map(ways.catalogue_of(), FILE)
+	var stamp: Array = _stamp_of(path)
+	if kept != null and kept.refused_file == stamp:
+		return null
 	var made := SidePieces.new()
-	if not made.read(MapBake.in_map(ways.catalogue_of(), FILE)):
+	if not made.read(path):
+		made.refused_file = stamp
+		ways.bake_pieces = made
+		if stamp.size() > 1:
+			push_error("SidePieces: " + made.reason)
 		return null
 	var catalogue: MapCatalogue = ways.catalogue_of()
 	var laid: MapLayout = on_layout if on_layout != null else (catalogue.layout if catalogue != null else null)
@@ -167,7 +187,7 @@ static func drawer_of(catalogue: MapCatalogue, id: String, side: int) -> String:
 		return "no_bake"
 	var key: String = pieces.key_of(ways, id, side)
 	var listed: bool = pieces.edge_index.has(key)
-	if listed and pieces.shell_edge(TileStore.of(catalogue), pieces.edge_index[key], str(catalogue.layout.frame_of(id))):
+	if listed and pieces.shell_edge(TileStore.of(catalogue), pieces.edge_index[key], str(catalogue.layout.frame_of(id)), catalogue):
 		return "shell"
 	if listed and pieces.interface_edges.has(key):
 		return "interface"
@@ -273,15 +293,45 @@ func shell_wall_of(edge: int, role: int) -> bool:
 		return false
 	return (room_a[edge].is_empty() or _shells.owns(room_a[edge])) and (room_b[edge].is_empty() or _shells.owns(room_b[edge]))
 
-func shell_gap(edge: int, frame: int = -1) -> bool:
-	return shell_edge(_shells, edge, frames[frame] if frame >= 0 and frame < frames.size() else "")
+func shell_gap(edge: int, frame: int, catalogue: MapCatalogue) -> bool:
+	return shell_edge(_shells, edge, frames[frame] if frame >= 0 and frame < frames.size() else "", catalogue)
 
-func shell_edge(shells: TileStore, edge: int, frame: String) -> bool:
+func rock_wall(shells: TileStore, edge: int, catalogue: MapCatalogue) -> bool:
+	if catalogue == null or shells == null:
+		return false
+	var basis := Vector2i(shells.get_instance_id() & 0x7fffffff, catalogue.get_instance_id() & 0x7fffffff)
+	if basis != _rock_basis:
+		_rock_basis = basis
+		_rock_walls.clear()
+	if not _rock_walls.has(edge):
+		_rock_walls[edge] = _rock_wall_of(shells, edge, catalogue)
+	return _rock_walls[edge]
+
+func _rock_wall_of(shells: TileStore, edge: int, catalogue: MapCatalogue) -> bool:
+	if edge < 0 or edge >= edges.size():
+		push_error("SidePieces: edge %d asked for its rock wall, the table holds %d" % [edge, edges.size()])
+		return false
+	if edge >= kit_edges.size() or kit_edges[edge] == 0 or room_a[edge].is_empty() or room_b[edge].is_empty():
+		return false
+	var rock_first: bool = shells.owns(room_a[edge])
+	if rock_first == shells.owns(room_b[edge]) or catalogue.layout.frame_of(room_a[edge]) != catalogue.layout.frame_of(room_b[edge]):
+		return false
+	var built: String = room_b[edge] if rock_first else room_a[edge]
+	if BakedRooms.flag(catalogue, built, "watery"):
+		return false
+	return not entrances.has(edges[edge]) or BakedRooms.sky(catalogue, built) != BakedRooms.OPEN
+
+func cave_rock(shells: TileStore, edge: int, catalogue: MapCatalogue) -> String:
+	if not rock_wall(shells, edge, catalogue):
+		return ""
+	return shells.rock_of.get(room_a[edge] if shells.owns(room_a[edge]) else room_b[edge], "")
+
+func shell_edge(shells: TileStore, edge: int, frame: String, catalogue: MapCatalogue) -> bool:
 	if shells == null or shells.owned.is_empty():
 		return false
 	if not room_a[edge].is_empty() and not room_b[edge].is_empty() and shells.owns(room_a[edge]) and shells.owns(room_b[edge]):
 		return true
-	if frame.is_empty():
+	if frame.is_empty() or rock_wall(shells, edge, catalogue):
 		return false
 	var own: String = edges[edge].get_slice(":", 0)
 	return frame in [str(shells.frame_of.get(room_a[edge], "")), str(shells.frame_of.get(room_b[edge], "")), str(shells.frame_of.get(own, ""))]
@@ -292,7 +342,7 @@ static func shell_drawn(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	if pieces == null or side < 0 or side >= Grid.SIDES.size():
 		return false
 	var key: String = pieces.key_of(ways, id, side)
-	return pieces.edge_index.has(key) and pieces.shell_edge(TileStore.of(catalogue), pieces.edge_index[key], str(catalogue.layout.frame_of(id)))
+	return pieces.edge_index.has(key) and pieces.shell_edge(TileStore.of(catalogue), pieces.edge_index[key], str(catalogue.layout.frame_of(id)), catalogue)
 
 func drawn_side(ways: BakedEdges, id: String, side: int) -> bool:
 	var key: String = key_of(ways, id, side)
@@ -320,6 +370,9 @@ func stretch_of(layout: MapLayout, key: String, id: String) -> Vector2:
 	if faces.size() > 1 and (not layout.room_table.has(first) or layout.frame_of(first) != layout.frame_of(id) or layout.storey_of(first) != layout.storey_of(id)):
 		faces.reverse()
 	return RectIndex.edge_stretch(layout, str(faces[0][0]), int(faces[0][1]), str(faces[1][0]) if faces.size() > 1 else "")
+
+func way_middle(layout: MapLayout, key: String, id: String, side: int) -> Vector3:
+	return RectIndex.stretch_middle(layout.rect_of(id), side, stretch_of(layout, key, id))
 
 func keys_along(ways: BakedEdges, layout: MapLayout, id: String, side: int) -> PackedStringArray:
 	var own := key_of(ways, id, side)
@@ -467,7 +520,6 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 	var header: Dictionary = head
 	if not header.get("inside_only") is Dictionary:
 		reason = "the header has no `inside_only` table (MAPEDIT.971 added it): rebake it"
-		push_error("SidePieces: " + reason)
 		return false
 	meshes = PackedStringArray(header.get("meshes", []))
 	roles = PackedStringArray(header.get("roles", []))
@@ -480,7 +532,6 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 		return false
 	if not header.get("side_index") is Dictionary:
 		reason = "missing side index, rebake side pieces"
-		push_error("SidePieces: " + reason)
 		return false
 	frames = PackedStringArray(header.get("frames", [""]))
 	if not _read_index(header["side_index"], header.get("tiles", [])):

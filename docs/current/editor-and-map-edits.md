@@ -48,14 +48,19 @@ What spots and slots do to placement is in `docs/current/props-and-figures.md`.
 
 ## Standing growth on dry land
 
-Use `data/overlays/growth_hand.json` for a map request that changes automatic trees or shrubs.
+Use `data/overlays/growth_hand.json` for a map request that changes automatic trees, shrubs or ground cover.
 Under `rooms`, use the portable room key and include a nonempty `reason` and `request` (the ticket ID).
 The next cover bake (7c) uses the hand value before the reading for each supplied field.
 
 - `trees` accepts `none`, `scattered`, `open`, `thick` or `impenetrable`.
 - `under` accepts `none`, `few`, `patches` or `whole`. Omit either field to keep its own reading and defaults.
+- `ground` accepts a base kind of `bake/shared/cover_codecs.py` (`tall_grass`, `heath`, ...) and replaces the room's ground cover.
 - Use `"bare": true` alone with the reason and request to remove automatic trees and undergrowth.
   This preserves the ground covering and separately placed props.
+
+`under: whole` covers the whole floor: shrubs outside the play area and low growth (no taller than the area allows) across
+it. A `thick` closed wood without an `under` value gets a thinner floor of the same low growth. A forest room whose words
+name no ground borrows no bare stone from its neighbours.
 
 ## The commands
 

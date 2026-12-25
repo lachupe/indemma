@@ -151,6 +151,8 @@ class ChannelWander(unittest.TestCase):
         self.assertGreaterEqual(len(set(edge.tolist())), 3, "the bank wanders along the river")
         canyon = pf.channel_half(half, np.full((8, 64), 3.0), 1260, 3160)
         self.assertTrue((canyon == 4.0).all(), "a canyon's walls keep their line")
+        least = pf.channel_half(half, bank, 1260, 3160, 3.5)
+        self.assertTrue((least == np.maximum(out, 3.5)).all(), "no wander takes a channel under its least")
 
 
 if __name__ == "__main__":

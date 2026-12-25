@@ -565,6 +565,13 @@ class TheOneDrawer(MadeUpSides):
         self.piece("2").update(own_space={"space": "", "house_model": True})
         self.assertEqual(self.row()["drawer"], "way_object")
 
+    def test_a_legend_homes_model_house_has_its_own_door_under_no_growth(self):
+        self.piece("2").update(space="space:home", own_space={"space": "space:home", "house_model": False})
+        home = {"face": "b", "house": "model"}
+        self.assertEqual(self.row(home=home, door=door())["drawer"], "model:space:home")
+        self.assertEqual(self.row(home=home, door=door(leaf="thicket"))["drawer"], "way_object")
+        self.assertEqual(self.row(home={"face": "b"}, door=door())["drawer"], "way_object")
+
     def test_a_kit_doorway_that_hangs_no_leaf_carries_its_own_doors(self):
         self.assertEqual(self.row(doorway={"piece": "gate", "kit": "bower"})["drawer"], "model:kit:bower")
         self.assertEqual(self.row(doorway={"piece": "gate", "kit": "hall"})["drawer"], "way_object")

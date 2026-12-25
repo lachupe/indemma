@@ -1,0 +1,11 @@
+{
+ "name": "hand-20261225-fornost-home-911-space",
+ "who": "the user, 2026-12-25 (MAPEDIT.911, Fornost's Tranquil Garden inside the walls)",
+ "spaces": {
+  "space:tranquil-garden": {
+   "state": "rejected",
+   "replace": true,
+   "evidence": "the user, 2026-12-25, of Fornost's Tranquil Garden (119733), west of Ruined Park under the High Cliff (3851): \"this is important to fix. The house should be within the city walls, likely squeezed in. It is actually a legendhome, but let it take its 1/3 of the room within the city or something\" (MAPEDIT.911); the room: \"a sheltered garden is hidden away from the world here ... a peaceful sound of gently running water\". Rejected: the garden is drawn in place as a room of the town (the fornost-houses precedent, FIX.135), not as a legend home in its own frame. Undo: drop this entry and put back the space:tranquil-garden entry of tools/place_by_hand/fornost_legend_homes.json at 75eaca60e2 (spec hand-20261225-fornost-home-911)"
+  }
+ }
+}

@@ -110,7 +110,7 @@ def unit_room(layout, rid):
 
 
 def side_toward(layout, a, b, lists):
-    if a == b or not layout.of(a) or not layout.of(b) or layout.frame_of(a) != layout.frame_of(b) or layout.storey_of(a) != layout.storey_of(b):
+    if a == b or not layout.of(a) or not layout.of(b) or layout.frame_of(a) != layout.frame_of(b):
         return -1
     for side in range(4):
         if b in lists[side]:

@@ -1,3 +1,6 @@
+import ast
+import inspect
+import itertools
 import json
 import math
 import os
@@ -12,9 +15,15 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(TESTS), TESTS]
 from test_ground_ways import laid_out, ways_of  # noqa: E402
 
-from bake.land import fine_stage, land_lay  # noqa: E402
+from bake import world_bake  # noqa: E402
+from bake.land import aloft_deck, fine_stage, land_lay  # noqa: E402
+from bake.land.deck_floor import UNDER_CLEAR  # noqa: E402
 from bake.layout_py import ground_choice  # noqa: E402
+from bake.planes import planes_faces_stage  # noqa: E402
+from bake.planes.planes_context import PlanesContext  # noqa: E402
+from bake.shared.common import CLIMB_RISE_LEAST  # noqa: E402
 from bake.shared.grid import fine_points  # noqa: E402
+from bake.verification.checks import verify_aloft_decks  # noqa: E402
 from bake.ways import deck_ends, ground_plan  # noqa: E402
 
 CASES = os.path.join(TESTS, "fixtures", "parity", "aloft_floor.json")
@@ -171,6 +180,127 @@ class TheCoarseLand(unittest.TestCase):
         heights = {"1": 0.0, "2": 5.0, "3": 0.5}
         self.assertEqual(max(self.laid(["2"], rooms, heights, self.HOUSE).values()), 0.5)
         self.assertGreater(sum(value == 5.0 for value in self.laid([], rooms, heights, self.HOUSE).values()), 4)
+
+
+class TheDeckStandsClearOverTheLand(unittest.TestCase):
+    SIDE = 5
+
+    def land(self, level=0.0, hill=None):
+        fine = np.full((self.SIDE * 8, self.SIDE * 8), level, np.float32)
+        if hill:
+            i0, i1, j0, j1 = fine_points(hill[0], BOX)
+            fine[j0:j1, i0:i1] = hill[1]
+        return fine
+
+    def rooms(self, **exits):
+        return {name: {"exits": [(d, list(t), []) for d, t in rows]} for name, rows in exits.items()}
+
+    def fixed(self, **decks):
+        return {name: {"floor": floor, "kind": "aloft", "rect": list(cell(x, y))} for name, (floor, x, y) in decks.items()}
+
+    def test_a_deck_inside_the_hill_rises_to_stand_clear_over_the_highest_land_under_its_rect(self):
+        fixed = self.fixed(a=(5.0, 2, 3))
+        fine = self.land(2.0, (cell(2, 3), 12.0))
+        raised = aloft_deck.raise_decks(fixed, self.rooms(a=[]), {}, fine, BOX)
+        self.assertGreaterEqual(raised["a"][1], 12.0 + UNDER_CLEAR - 0.01)
+        self.assertEqual(raised["a"][0], 5.0)
+
+    def test_a_deck_clear_over_its_land_stays(self):
+        fixed = self.fixed(a=(5.0, 2, 3))
+        self.assertEqual(aloft_deck.raise_decks(fixed, self.rooms(a=[]), {}, self.land(2.0), BOX), {})
+
+    def test_the_land_beside_the_rect_does_not_raise_it(self):
+        fixed = self.fixed(a=(5.0, 2, 3))
+        fine = self.land(0.0, (cell(3, 3), 30.0))
+        self.assertEqual(aloft_deck.raise_decks(fixed, self.rooms(a=[]), {}, fine, BOX), {})
+
+    def test_a_deck_stands_a_climb_over_the_room_its_ladder_comes_up_from(self):
+        fixed = self.fixed(a=(5.0, 2, 3))
+        rooms = self.rooms(a=[("down", ["g"])])
+        raised = aloft_deck.raise_decks(fixed, rooms, {"g": 5.0 - CLIMB_RISE_LEAST / 2}, self.land(0.0), BOX)
+        self.assertGreaterEqual(raised["a"][1], 5.0 - CLIMB_RISE_LEAST / 2 + CLIMB_RISE_LEAST - 0.01)
+        self.assertEqual(aloft_deck.raise_decks(fixed, rooms, {"g": 5.0 - CLIMB_RISE_LEAST}, self.land(0.0), BOX), {})
+
+    def test_decks_joined_by_a_way_rise_together_and_keep_their_steps(self):
+        fixed = self.fixed(a=(5.0, 1, 3), b=(6.0, 2, 3), c=(9.0, 4, 3))
+        rooms = self.rooms(a=[("east", ["b"])], b=[("west", ["a"])], c=[])
+        fine = self.land(0.0, (cell(1, 3), 10.0))
+        raised = aloft_deck.raise_decks(fixed, rooms, {}, fine, BOX)
+        self.assertEqual(sorted(raised), ["a", "b"])
+        self.assertAlmostEqual(raised["b"][1] - raised["a"][1], 1.0, delta=0.02)
+        self.assertGreaterEqual(raised["a"][1], 10.0 + UNDER_CLEAR - 0.01)
+
+    def test_the_groups_are_the_decks_joined_by_compass_exits_only(self):
+        rooms = self.rooms(a=[("east", ["b"])], b=[], c=[("up", ["a"])])
+        self.assertEqual(aloft_deck.groups_of({"a", "b", "c"}, rooms), [["a", "b"], ["c"]])
+
+    def test_a_deck_the_land_does_not_reach_is_never_lowered(self):
+        fixed = self.fixed(a=(20.0, 2, 3))
+        self.assertEqual(aloft_deck.raise_decks(fixed, self.rooms(a=[]), {}, self.land(0.0), BOX), {})
+
+    def test_the_bake_check_fails_on_a_deck_under_its_ground_clearance(self):
+        fine = self.land(2.0, (cell(2, 3), 12.0))
+        said = []
+
+        def expect(condition, message, check=None, count=None):
+            said.append((condition, check, count))
+
+        verify_aloft_decks({"fixed": self.fixed(a=(5.0, 2, 3))}, {}, fine, {"box": BOX}, expect)
+        verify_aloft_decks({"fixed": self.fixed(a=(12.0 + UNDER_CLEAR, 2, 3))}, {}, fine, {"box": BOX}, expect)
+        self.assertEqual(said, [(False, "aloft_decks", 1), (True, "aloft_decks", 0)])
+
+    def test_the_bake_check_fails_on_a_deck_under_the_climb_of_its_ladder(self):
+        said = []
+
+        def expect(condition, message, check=None, count=None):
+            said.append((condition, count))
+
+        rooms = self.rooms(a=[("down", ["g"])], b=[("down", ["a"])])
+        for low, high in ((9.0, 20.0), (9.0 + CLIMB_RISE_LEAST, 9.0 + CLIMB_RISE_LEAST), (9.0 + CLIMB_RISE_LEAST, 9.0 + 2 * CLIMB_RISE_LEAST)):
+            heights = {"rooms": {"g": {"floor": 9.0}}, "fixed": self.fixed(a=(low, 2, 3), b=(high, 2, 3))}
+            verify_aloft_decks(heights, rooms, self.land(0.0), {"box": BOX}, expect)
+        self.assertEqual(said, [(False, 1), (False, 1), (True, 0)])
+
+    def test_a_deck_whose_ladder_starts_on_a_raised_deck_rises_over_it(self):
+        fine = self.land(0.0, (cell(1, 3), 20.0))
+        for low, mid, high in itertools.permutations("abc"):
+            fixed = self.fixed(**{low: (5.0, 1, 3), mid: (7.0, 3, 3), high: (9.0, 4, 1)})
+            rooms = self.rooms(**{low: [], mid: [("down", [low])], high: [("down", [mid])]})
+            raised = aloft_deck.raise_decks(fixed, rooms, {}, fine, BOX)
+            floors = [raised[name][1] for name in (low, mid, high)]
+            self.assertGreaterEqual(floors[0], 20.0 + UNDER_CLEAR)
+            self.assertGreaterEqual(floors[1], floors[0] + CLIMB_RISE_LEAST - 1e-3)
+            self.assertGreaterEqual(floors[2], floors[1] + CLIMB_RISE_LEAST - 1e-3)
+
+    def test_the_settled_decks_pass_the_check_at_every_height(self):
+        rooms = self.rooms(a=[("down", ["g"])], b=[("down", ["a"])], c=[("east", ["b"])])
+        for level in np.linspace(0.3, 200.0, 97):
+            fine = self.land(float(np.float16(level)))
+            fixed = self.fixed(a=(1.0, 2, 3), b=(1.0, 3, 3), c=(1.5, 2, 1))
+            rows = {"g": {"floor": float(np.float16(level + 1.7))}}
+            report = aloft_deck.settle(fixed, rooms, rows, fine, BOX)
+            self.assertEqual(aloft_deck.faults(fixed, rooms, {"g": rows["g"]["floor"]}, fine, BOX), [])
+            self.assertEqual({name: now for name, (_was, now) in report.items()}, {name: round(fixed[name]["floor"], 3) for name in report})
+
+    def test_the_cells_of_a_deck_are_those_its_rect_reaches_into(self):
+        fixed = {"whole": {"floor": 5.0, "kind": "aloft", "rect": [1.5, 2.5, 1.0, 1.0]},
+                 "half": {"floor": 5.0, "kind": "aloft", "rect": [3.5, 1.0, 1.0, 0.5]},
+                 "wide": {"floor": 5.0, "kind": "aloft", "rect": [-0.5, -0.5, 2.0, 1.0]},
+                 "bridge": {"floor": 5.0, "kind": "bridge", "rect": [3.5, 3.5, 1.0, 1.0]}}
+        self.assertEqual(aloft_deck.deck_cells(fixed), {(2, 3), (4, 1), (0, 0), (1, 0)})
+
+    def test_the_planes_stage_holds_the_decks_cells_and_the_feet_of_their_ladders(self):
+        pc = PlanesContext("", "")
+        planes_faces_stage.hold_decks(pc, self.fixed(a=(5.0, 2, 3), b=(9.0, 3, 3)), self.rooms(a=[("down", ["g"]), ("east", ["h"])], b=[("down", ["a"])]))
+        self.assertEqual(pc.vacated_cells, {(2, 3), (3, 3)})
+        self.assertEqual(pc.deck_cells, {(2, 3), (3, 3)})
+        self.assertEqual(pc.hold, {"g"})
+
+    def test_the_bake_settles_the_decks_on_the_finished_surface_before_the_story_is_read(self):
+        tree = ast.parse(inspect.getsource(world_bake.fine_field_stage))
+        line = {ast.unparse(node.func): node.lineno for node in ast.walk(tree) if isinstance(node, ast.Call)}
+        self.assertLess(line["surface_stage"], line["aloft_deck.settle"])
+        self.assertLess(line["aloft_deck.settle"], line["story_finish"])
 
 
 if __name__ == "__main__":

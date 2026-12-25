@@ -102,8 +102,24 @@ func check_mirrored() -> void:
 	var source: Mesh = ModelMeshes.keep(cache, "source", func() -> Mesh: return sheet(1.0))
 	source.set_meta(&"wall_piece_model", true)
 	var mirrored: Mesh = ModelMeshes.mirrored(source)
-	check(not mirrored.has_meta(FarLevels.MADE) and bool(mirrored.get_meta(&"wall_piece_model", false)),
-		"a mirrored copy carries its source's own metas, not the mark of levels it does not have")
+	check(bool(mirrored.get_meta(&"wall_piece_model", false)), "a mirrored copy carries its source's own metas")
+	check(mirrored.has_meta(FarLevels.MADE) and levelled(mirrored), "a mirrored copy of a levelled mesh is levelled already")
+	var from_source: Dictionary = FarLevels.own_levels(source, 0)
+	var from_copy: Dictionary = FarLevels.own_levels(mirrored, 0)
+	check(not from_source.is_empty() and from_copy.size() == from_source.size(), "it has as many levels as its source")
+	var wound: bool = true
+	for edge: float in from_source:
+		var there_index: PackedInt32Array = from_source[edge]
+		var here_index: PackedInt32Array = from_copy.get(edge, PackedInt32Array())
+		wound = wound and here_index.size() == there_index.size() and not there_index.is_empty()
+		for at: int in range(0, there_index.size() if wound else 0, 3):
+			wound = wound and here_index[at] == there_index[at] and here_index[at + 1] == there_index[at + 2] and here_index[at + 2] == there_index[at + 1]
+	check(wound, "each level keeps its edge length and its triangles with the winding turned")
+	check(is_same(ModelMeshes.leveled(mirrored), mirrored), "the memo builds no levels for it again")
+	var light := ArrayMesh.new()
+	GpuReadback.add_surface(light, Mesh.PRIMITIVE_TRIANGLES, QuadMesh.new().get_mesh_arrays())
+	var light_made: Mesh = ModelMeshes.mirrored(light)
+	check(not light_made.has_meta(FarLevels.MADE) and FarLevels.own_levels(light_made, 0).is_empty(), "a mirrored copy of a mesh without levels has none")
 	var kept: Mesh = ModelMeshes.keep(cache, "mirrored", func() -> Mesh: return mirrored)
 	check(levelled(kept), "the memo gives the mirrored copy its own levels")
 	var there: PackedVector3Array = GpuReadback.arrays(source, 0)[Mesh.ARRAY_VERTEX]

@@ -5,7 +5,7 @@ import os
 
 import numpy as np
 
-from bake.shared import gate_tower, keyed_table, walk_opening
+from bake.shared import gate_tower, keyed_table, kit_ways, walk_opening
 from bake.room_rules import wall_kits, wall_packs
 from bake.edges import doors, doorway_openings, houses
 from bake.room_rules.room_facts import look, wear as room_wear
@@ -28,7 +28,7 @@ LOOK_CAUSES = ("cave", "building", "")
 WALL_DOORS = ("wall", "furniture", "cloth")
 LOOK_DOORS = ("cloth", "barred")
 CLOSURES = ("closure_a", "closure_b")
-TABLE_PIECES = ("wall", "wall_half", "wall_detail", "corner", "gate", "gate_hewn", "gate_open")
+TABLE_PIECES = ("wall", "wall_half", "wall_detail", "corner", "gate", "gate_hewn", "gate_open", "gate_small", "gate_carved")
 WIDENED = ("gate", "gate_open")
 WALLED_KINDS = ("closed", "void", "opening", "open", "drawn")
 WAY_KINDS = ("opening", "open", "drawn")
@@ -544,6 +544,13 @@ def clear_gate(record, faces, kit, piece):
     return "gate_hewn" if any(face.get("hewn", False) for face in faces) or (open_way and wall_kits.part("wide_open_ways")) else piece
 
 
+def wanted_pieces(record, piece):
+    if piece == "gate_rock":
+        return (piece, "gate")
+    form = str(record.get("arch", {}).get("form", "")) if piece == "gate_open" and isinstance(record.get("arch"), dict) else ""
+    return ("gate_" + form, piece) if form else (piece,)
+
+
 def way_piece(record, family, piece):
     both = owner_first(record)
     faces = both[:1] if record.get("owned_by") else both
@@ -551,7 +558,7 @@ def way_piece(record, family, piece):
     kits = [str(record.get("side_kit", ""))] + [str(face.get("kit", "")) for face in faces]
     if looked:
         kits = [str(face.get("kit", "")) for face in faces if not face.get("fallback", False)]
-    for wanted in ((piece, "gate") if piece == "gate_rock" else (piece,)):
+    for wanted in wanted_pieces(record, piece):
         for kit in kits:
             if kit and wall_kits.base(kit) == family and wall_kits.has_piece(kit, wanted):
                 stands = clear_gate(record, faces, kit, wanted)
@@ -761,11 +768,12 @@ def wear(step, record, narrowing):
     if a_id in c.rooms and b_id in c.rooms and step.layout.eased(a_id, b_id) and record["kind"] in WAY_KINDS:
         record["eased"] = True
     walled_arch = arch_way(record)
+    named = kit_ways.kit_of(record)
     for face in ("a", "b"):
         direction = str(record.get("dir_" + face, ""))
         said = stated(step, str(record.get(face, "")), SIDES.index(direction) if direction in SIDES else -1, narrowing, walled_arch)
         if said:
-            record["kit_" + face] = said
+            record["kit_" + face] = dict(said, kit=named) if named else said
     a, b = record.get("kit_a", {}), record.get("kit_b", {})
     if not a and not b:
         return False

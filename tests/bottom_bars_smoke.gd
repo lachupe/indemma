@@ -440,6 +440,19 @@ func run() -> void:
 		"leaving the game hides the fight line, the switches and the effects; the cells and the figures stand, as in the game")
 	check(not app.char_modes.known("sneak"), "and forgets the modes")
 
+	var words := "This MMapper is older than this client needs (Room.Info, Char.Vitals, Comm.Channel, Guild.Teacher): update it, or some features will not work."
+	for window: Vector2i in [Vector2i(1280, 720), Vector2i(1600, 900)]:
+		root.size = window
+		await settle(4)
+		app.contexts.ui.tell(words)
+		await settle(4)
+		var told: Rect2 = hud.notice().get_global_rect()
+		check(hud.notice().shown_text() == words and hud.notice().is_visible_in_tree()
+			and not told.intersects(console.get_global_rect()) and told.end.x <= hud.status_corner.left()
+			and told.end.y <= hud.bars.position.y and told.position.y >= 0.0,
+			"%s: a long line stands above the bars, clear of the log and the lower right: %s, the log %s, the lower right from %.0f, the bars from %.0f"
+			% [window, told, console.get_global_rect(), hud.status_corner.left(), hud.bars.position.y])
+
 	app.queue_free()
 	await settle(2)
 	if failed:

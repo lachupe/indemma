@@ -5,9 +5,9 @@ extends RefCounted
 # bush or a wall of the room's dressing stood in front of the figure and filled the frame (the "combe low near blocked"
 # picture of 2026-11-16); looked down on, as the room view does, little ever did. One rule for everything drawn with the
 # palette (palette.gdshaderinc's sight_cleared(), which every opaque palette shader calls): a fragment inside the cone
-# from the eye to the figure -- what covers the figure on the screen -- is left out, by a screen-door pattern at its
-# edge, so that it stays in the opaque pass and the Compatibility renderer draws it the same way (a fragment left out
-# hides it; nothing is drawn see-through). The land is not palette-drawn: it has its own cut (WorldTerrain.look()).
+# from the eye to the figure -- what covers the figure on the screen -- is left out, so that it
+# stays in the opaque pass and the Compatibility renderer draws it the same way (a fragment left out hides it; nothing
+# is drawn see-through). The land is not palette-drawn: it has its own cut (WorldTerrain.look()).
 #
 # This is the shader's rule written out, for the explorer that sets it and the test that holds it
 # (tests/landscape_view_rules_smoke.gd): change one, change the other.

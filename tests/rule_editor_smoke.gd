@@ -251,4 +251,4 @@ func opened() -> void:
 	dialog.file_button.pressed.emit()
 	dialog.pick(row_of("gg", "character:idwar"))
 	dialog.file_button.pressed.emit()
-	check(asked == [ConfigTree.core_path(rules), ConfigTree.character_path(rules, "idwar")], "Open file opens the picked line's file: %s" % [asked])
+	check(asked == [ConfigTree.core_path(rules), ConfigTree.character_path(rules, "idwar")], "Copy file path asks for the picked line's file: %s" % [asked])

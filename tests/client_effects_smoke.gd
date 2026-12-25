@@ -23,7 +23,7 @@ var map: MapCatalogue
 var commands: CommandRunner
 var engine: CommandEngine
 var said: Array[String] = []
-var opened: Array[String] = []
+var copied: Array[String] = []
 var picked: Array[String] = []
 var handed: Array[Dictionary] = []
 var zoom: float = 0.0
@@ -106,7 +106,7 @@ func play() -> void:
 	engine = commands.engine
 	engine.clock = func() -> float: return seconds
 	engine.said.connect(func(text: String, bad: bool) -> void: said.append(("! " if bad else "") + text))
-	commands.open_path = func(path: String) -> void: opened.append(path)
+	commands.paths.clipboard = func(text: String) -> void: copied.append(text)
 	app.session_controller.mapedit_requests.send = func(request: Dictionary) -> Dictionary:
 		handed.append(request)
 		return {"ok": true, "message": "queued"}
@@ -253,7 +253,8 @@ func answered() -> bool:
 	return asked and link.sent == ["tell Bob hi there"]
 
 func folder_shown() -> bool:
-	return opened == [ConfigTree.folder(ROOT)] and DirAccess.dir_exists_absolute(ConfigTree.folder(ROOT))
+	var full: String = ProjectSettings.globalize_path(ConfigTree.folder(ROOT))
+	return copied == [full] and DirAccess.dir_exists_absolute(full) and said.any(func(line: String) -> bool: return line.contains(full))
 
 func refused_without_a_map() -> bool:
 	app.catalogue = map
@@ -274,8 +275,8 @@ func play_rows() -> Dictionary[String, Array]:
 		"comms": [{"line": "#comms only tell",
 			"holds": func() -> bool: return Array(app.session_controller.readers.comms_feed.shown) == ["tell"]},
 			{"line": "#comms nope", "bad": true}],
-		"mode": [{"line": "#mode log", "holds": func() -> bool: return app.hud.view_mode == "log"},
-			{"line": "#mode world", "holds": func() -> bool: return app.hud.view_mode == "world"}, {"line": "#mode nope", "bad": true}],
+		"mode": [{"line": "#mode transcript", "holds": func() -> bool: return app.hud.view_mode == "transcript"},
+			{"line": "#mode log", "holds": func() -> bool: return app.hud.view_mode == "log"}, {"line": "#mode nope", "bad": true}],
 		"walk": [{"line": "#walk north", "sends": ["north"]}, {"line": "#walk nope", "bad": true}],
 		"ghost": [{"line": "#ghost east", "holds": func() -> bool: return app.body_view.peeking and app.body_view.current == "2"},
 			{"line": "#ghost home", "holds": func() -> bool: return not app.body_view.peeking and app.body_view.current == "1"}],
@@ -335,6 +336,8 @@ func tool_rows() -> Dictionary[String, Array]:
 			{"line": "#createticket the bridge is wrong", "holds": one_ticket_handed}],
 		"inspect": [{"line": "#inspect look readers.vitals", "holds": func() -> bool: return said.size() == 1 and said[0].contains("object: CharVitals")},
 			{"line": "#inspect set console.visible false", "bad": true, "holds": func() -> bool: return app.console.visible}],
+		"drive": [{"line": "#drive send say hands", "sends": ["say hands"]},
+			{"line": "#drive", "holds": func() -> bool: return said == [GameHands.ABOUT]}],
 		"loadmap": [{"line": "#loadmap %s" % ROOT, "bad": true, "holds": func() -> bool: return picked.is_empty()},
 			{"line": "#loadmap res://data/map", "holds": func() -> bool: return picked == ["res://data/map"]}],
 		"collect": [{"line": "#collect on", "before": func() -> void: app.collector.set_mode(Collector.DISABLED, false),
@@ -350,8 +353,8 @@ func place_rows() -> Dictionary[String, Array]:
 			"holds": func() -> bool: return "probe" in app.hud.peeks.showing() and let_go()},
 			{"line": "#peek nope", "bad": true}],
 		"dismiss": [{"line": "#dismiss", "before": open_dialog, "holds": func() -> bool: return not dialog.visible}],
-		"cycle": [{"line": "#cycle view", "holds": func() -> bool: return app.hud.view_mode != "world"},
-			{"line": "#cycle view", "holds": func() -> bool: return app.hud.view_mode == "world"}, {"line": "#cycle nope", "bad": true}],
+		"cycle": [{"line": "#cycle view", "holds": func() -> bool: return app.hud.view_mode == "transcript"},
+			{"line": "#cycle view", "holds": func() -> bool: return app.hud.view_mode == "log"}, {"line": "#cycle nope", "bad": true}],
 		"menu": [{"line": "#menu", "before": watch_the_menu, "holds": menu_asked}],
 		"scouting": [{"line": "#scouting Bree", "before": func() -> void: app.session_controller.scout.directory = ROOT.path_join("scout"),
 			"holds": func() -> bool: return app.session_controller.scout.active() and app.session_controller.scout.zone == "Bree"},

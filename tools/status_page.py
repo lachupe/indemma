@@ -756,7 +756,7 @@ def tickets(board: dict, now: datetime.datetime, live: bool = False) -> str:
     return "".join(out)
 
 
-MEMORY_LOW_GB, DISK_LOW_GB, DISK_SHORT_GB = 4, 15, 40
+MEMORY_LOW_GB, SWAP_LOW_GB, DISK_LOW_GB, DISK_SHORT_GB = 4, 4, 15, 40
 LANE_DAYS = 60
 
 
@@ -768,6 +768,7 @@ def meter(label: str, used: float | None, text: str, level: str = "") -> str:
 
 def health(one: dict, now: datetime.datetime) -> str:
     free, total = one.get("memory_free_gb"), one.get("memory_total_gb")
+    swap, swap_total = one.get("swap_free_gb"), one.get("swap_total_gb")
     disk, room = one.get("disk_free_gb"), one.get("disk_total_gb")
     load, cores = one.get("load"), one.get("cores")
     out = [meter("CPU", None if load is None or not cores else load / cores * 100,
@@ -775,6 +776,9 @@ def health(one: dict, now: datetime.datetime) -> str:
            meter("RAM", None if free is None or not total else (total - free) / total * 100,
                  "no data" if free is None else f"{free} GB free" + (f" of {total}" if total else ""),
                  "crit" if free is not None and free < MEMORY_LOW_GB else ""),
+           meter("Swap", None if swap is None or not swap_total else (swap_total - swap) / swap_total * 100,
+                 "no data" if swap is None else "none set up" if not swap_total else f"{swap} GB free of {swap_total}",
+                 "warn" if swap is not None and swap_total and swap < SWAP_LOW_GB else ""),
            meter("Disk", None if disk is None or not room else (room - disk) / room * 100,
                  "no data" if disk is None else f"{disk} GB free" + (f" of {room}" if room else ""),
                  "crit" if disk is not None and disk < DISK_LOW_GB else "warn" if disk is not None and disk < DISK_SHORT_GB else "")]
@@ -805,7 +809,7 @@ def machines(board: dict, now: datetime.datetime) -> str:
         runs = one.get("runs", [])
         waits = sum("for" in run for run in runs)
         busy = ", ".join([f"{len(runs) - waits} running", f"{waits} waiting", status_board.plural(len(one.get("queue", [])), "package") + " queued",
-                          *(["a package runs"] if one.get("package") else [])])
+                          *([] if not one.get("package") else ["held for a package until it lands" if one["package"].startswith("the machine is held") else "a package runs"])])
         out.append(f'<div class="machine"><h3>{e(one.get("place") or one["machine"])}</h3>'
                    f'<div class="dim">{e(one["machine"])} · seen {elapsed(at, now)}</div>{health(one, now)}'
                    f'<div class="dim">{e(busy)}</div></div>')
