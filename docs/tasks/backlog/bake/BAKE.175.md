@@ -6,7 +6,10 @@ priority: "P3"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "No final way spot lies on a doorway of either room"}
+topic_plan: "self"
+fast_check: "a rule test on made-up rooms"
+deep_check: "quick gate"
 ---
 
 # BAKE.175 — A way's corner is chosen by the lower room's doorways only
