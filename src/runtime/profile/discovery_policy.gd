@@ -217,7 +217,12 @@ func frame_concealed(row: Dictionary) -> bool:
 	return row_conceals(row) and not row_known(row)
 
 func row_shown(row: Dictionary, in_house_wall: Callable) -> bool:
-	return row_known(row) or (row_sighted(row) and bool(in_house_wall.call()))
+	if row_known(row):
+		return true
+	if not row_sighted(row):
+		return false
+	var in_wall: Variant = in_house_wall.call()
+	return in_wall is bool and in_wall
 
 func face_hidden(row: Dictionary, in_house_wall: Callable) -> bool:
 	return row_conceals(row) and not row_shown(row, in_house_wall)
