@@ -1,13 +1,14 @@
 extends "res://bake/steps/bake_step.gd"
 
-const CHUNK: int = 256
+const BLOCK: int = 128
 const MANY_ASKS: int = 6
 const FEET: String = "shard_0.feet"
 
 var out: String = ""
 var shard: String = ""
 var chunk: Array = []
-var chunks: int = 0
+var mine: bool = false
+var unclaimable: bool = false
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -59,7 +60,17 @@ func run() -> void:
 	var extra: int = 0
 	var asked_most: int = 0
 	var crowded: int = 0
-	for k: int in range(int(parts[0]), ids.size(), int(parts[1])):
+	NatureKit.hold_entries()
+	if shard == "0":
+		write_feet(FootNumbers.rows(catalogue, world.overlay))
+	var block: int = -1
+	for k: int in range(ids.size()):
+		if k / BLOCK != block:
+			flush(block)
+			block = k / BLOCK
+			mine = claimed(block)
+		if not mine:
+			continue
 		reads.clear()
 		var room: Dictionary = RoomEmit.entry(catalogue, world.overlay, str(ids[k]), knowledge, stored, floors)
 		if room.is_empty():
@@ -77,16 +88,10 @@ func run() -> void:
 			crowded += 1 if int(numbers["asked"]) > MANY_ASKS else 0
 		chunk.append(room)
 		seen += 1
-		if chunk.size() >= CHUNK:
-			flush()
-	flush()
-	if shard == "0":
-		var feet: Array = FootNumbers.rows(catalogue, world.overlay)
-		var feet_file := FileAccess.open(out.path_join("feet.part"), FileAccess.WRITE)
-		feet_file.store_buffer(var_to_bytes(feet))
-		feet_file.close()
-		DirAccess.rename_absolute(out.path_join("feet.part"), out.path_join(FEET))
-		print("room_tiles: floor numbers of %d footprint cells need a picture" % feet.size())
+	flush(block)
+	if unclaimable:
+		done(1)
+		return
 	print("room_tiles: floor numbers: %d rooms need a picture, %d of them ask the player's knowledge, %d change their numbers under other answers, %d extra rows (every combination of the answers), %d rows in all, most asks in one room %d, %d rooms with more than %d asks, shard %s" % [
 		pictured, asking, shifting, extra, pictured + extra, asked_most, crowded, MANY_ASKS, "/".join(parts)])
 	var dial := FileAccess.open(out.path_join("shard_%s.dial" % shard), FileAccess.WRITE)
@@ -96,13 +101,26 @@ func run() -> void:
 		float(Time.get_ticks_msec() - loaded) / 1000.0, float(loaded - began) / 1000.0, "/".join(parts)])
 	done(0)
 
-func flush() -> void:
+func claimed(block: int) -> bool:
+	var said: Error = DirAccess.make_dir_absolute(out.path_join("claim_%06d" % block))
+	if said != OK and said != ERR_ALREADY_EXISTS:
+		push_error("room_tiles: block %d cannot be claimed in %s: %s" % [block, out, error_string(said)])
+		unclaimable = true
+	return said == OK
+
+func write_feet(feet: Array) -> void:
+	var file := FileAccess.open(out.path_join("feet.part"), FileAccess.WRITE)
+	file.store_buffer(var_to_bytes(feet))
+	file.close()
+	DirAccess.rename_absolute(out.path_join("feet.part"), out.path_join(FEET))
+	print("room_tiles: floor numbers of %d footprint cells need a picture" % feet.size())
+
+func flush(block: int) -> void:
 	if chunk.is_empty():
 		return
-	var named: String = out.path_join("shard_%s_%06d.emit" % [shard, chunks])
+	var named: String = out.path_join("shard_%s_%06d.emit" % [shard, block])
 	var file := FileAccess.open(named + ".part", FileAccess.WRITE)
 	file.store_buffer(var_to_bytes(chunk))
 	file.close()
 	DirAccess.rename_absolute(named + ".part", named)
-	chunks += 1
 	chunk = []

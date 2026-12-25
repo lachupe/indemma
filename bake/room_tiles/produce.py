@@ -14,7 +14,7 @@ from bake.shared import code_ran, game_file, keyed_table, manifest, paths, reads
 from bake.shared.store import Store, canon, store_path
 
 STEP = "room_tiles"
-SHARDS_MOST = 3
+SHARDS_MOST = 5
 POLL_S = 1.0
 
 
