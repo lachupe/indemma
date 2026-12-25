@@ -11,12 +11,12 @@ verification: {"visual": "115892 looking north: no black gap at the hall's ceili
 topic_plan: "self"
 fast_check: "ceilings_smoke"
 deep_check: "landing gate and the picture or count named in the verification"
-stage: "in-progress"
-branch: "fix/1701-lake-ceiling-1225"
-worktree: "mume3d-bf-1701"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1701", "branch": "fix/1701-lake-ceiling-1225", "started": "2026-12-25T13:07:54Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "9b6037a648c1", "verdict": "land", "check": ["ceiling_halls_smoke", "ceilings_smoke", "test_hall_owner.py"], "remaining": "cave_shell bake, then pictures: 115892 115893 115894 34381 34382 96469 116601 109770 120020 120025", "source": "storage/topics/bugfixing-1224b/review-independent-1701.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225f"
+worktree: "mume3d-bf-1701"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1701", "branch": "fix/bugfixing-joint-1225f", "started": "2026-12-25T17:35:31Z"}
 ---
 
 # FIX.1701 — Lake 115892: black gap between ceiling edge and rock wall at the upper right (also on main)
