@@ -31,7 +31,7 @@ from typing import NamedTuple
 from bake.edges import edge_pieces, transform_edges
 from bake.facts import transform_facts
 from bake.inputs import hand_receipts
-from bake.land import heights_pieces, landform_field, side_ground
+from bake.land import heights_pieces, landform_field, layer_receipts, side_ground
 from bake.layout import baked_layout
 from bake.layout_rooms import transform_layout_rooms
 from bake.edge_land import answered_sides, transform_edge_land, side_way_pieces
@@ -115,6 +115,7 @@ EDGE_READS = tuple(("store", kind) for kind in edge_pieces.KINDS)
 ROOM_IDS = (("store", room_ids.KIND),)
 EDGE_LAND_READS = EDGE_READS + (("store", "land_answer"), ("store", "land_asked"))
 ROOM_HAND = tuple(os.path.relpath(os.path.join(hand_layer_files.OVERLAYS, name), PROJECT) for name in hand_receipts.ROOM_FILES)
+LAYER_HAND = tuple(os.path.relpath(hand_layer_files.path_of(layer), PROJECT) for layer, _section in layer_receipts.DRAWN)
 FACTS_HAND = os.path.relpath(hand_layer_files.path_of("facts"), PROJECT)
 LAND_FILES = ("classes.bin", "cuts.bin", "faces.bin", "far_rivers.bin", "height.bin", "height_fine.bin", "heights.json", "heights.var",
         "land_cells.bin", "landform_groups.json", "masses.json", "massifs.json", "massifs.var", "mouth_seats.json", "mouth_seats.var",
@@ -271,10 +272,10 @@ RELEASE_STEPS = {
                reads=world_files(land_ways.LAND_FILES) + tuple(("store", kind) for kind in seat_pieces.inputs()),
                writes=tuple(("store", baked_layout.kind_of(kind, baked_layout.SEAT)) for kind in baked_layout.KINDS)
                + tuple(("store", kind) for kind in seat_pieces.KINDS + (seat_pieces.READS, code_ran.kind_of(seat_pieces.BY)))),
-    "8w": Code(rows=("way_export",), entry="bake.ways.way_export", data=ROOM_HAND,
+    "8w": Code(rows=("way_export",), entry="bake.ways.way_export", data=ROOM_HAND + LAYER_HAND,
                reads=tuple(("store", kind) for kind in (way_pieces.END, side_way_pieces.KIND, gate_pieces.KIND, wall_pieces.KIND) + shell_pieces.KINDS
                            + seat_pieces.KINDS + way_receipts.INPUTS + look_receipts.INPUTS
-                           + prop_receipts.INPUTS + land_receipts.INPUTS),
+                           + prop_receipts.INPUTS + land_receipts.INPUTS + layer_receipts.INPUTS),
                writes=(WAYS_RECORDS, "ways.var", hand_receipts.FILE)),
     "8": Code(sources=PLACEMENT, rows=("layout",), entry="bake.layout.transform_layout",
               reads=world_files(name for name in WORLD_FILES if name not in TAIL_FILES["7k"] + ("ground.bin",))
