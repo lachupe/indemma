@@ -6,12 +6,13 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/937-room-keys-1224"
 worktree: "mume3d-bf-937"
 stage_note: "Sonnet worker tests and finishes slice F3b/F6b; the Bugfixing session reviews"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-937", "branch": "fix/937-room-keys-1224", "started": "2026-12-24T22:53:23Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "87139ad81f", "verdict": "land", "check": ["test_room_key_stable.py"], "remaining": "slices F3, F4, F5 and the rest of F6b", "source": "storage/topics/bugfixing-1224b/review-independent-937.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.937 — FIX.915 follow-ups: the map hash still compared (F3), the forbid's hole (F4), adopt-by-match on the editor path (F5), mume: keys built by hand and bare map ids (F6), the lineage stop in release and land (F7)
@@ -132,3 +133,15 @@ Branch origin/fix/937-f6-port-dec15 (reviewed 2026-12-16): active work (stage fi
 ## Slice F3b/F6b 2026-12-24
 
 Branch fix/937-room-keys-1224 @ 4840719e13 (pushed, not landed, not gated). Done: ten files left KNOWN_MAP_HASH_CODE (17 to 7): masonry.py, sky.py (dead source_hash parameter), room_reading.py, room_scout.py, relief_reading_sides.py, special_places.py, zone_models.gd, room_mobs.gd, map_report.gd, geo_tool.gd (write-only stamps; zone_models smoke now checks the provenance 'map' name). GDScript mume: keys are built only by RoomKey.server/memory, with a new test in tests/test_room_key_makers.py. Unrun: every test, Godot parse/import, gate, bake; regex checks done by a read-only scan only. Committed data and docs/special-places.md keep the old hash fields until regenerated (not checked whether a drift check compares them). Left, F3: pandora_match.py/pandora_place.py (match map.sha1 is a live guard, needs a fact-based replacement); mapedit_request.gd map.sha256 (contract with mapedit_inbox, finds.py compare, finds_share, mapedit smoke); sync_map.gd, map_catalogue.gd, space_rules_load.gd (runtime cache keys); world_bake.py world.json stamps read by store_check.py; the file_digest compares (land/relief.py, ingest.py, transform_edge_land.py, relief_read.py heightmap cache, proofreading_rules.py, cave_shell_identity.py). Left, F6b: heights_hand bare ids (443 statements, ops_heights.gd, storey and bake readers); tree_trial.json room lists and nature_kit.gd mood keys; MapSeed's own SERVER_PREFIX copy (reads only); mm: keys via MapCatalogue.lineage_key are not covered by the GDScript forbid; readings/land-canyons CALIBRATION.jsonl in indemma-knowledge.
+
+## Independent review 2026-12-25 · 87139ad81f · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 87139ad81f
+- verdict: land
+- check: test_room_key_stable.py
+- remaining: slices F3, F4, F5 and the rest of F6b
+- source: storage/topics/bugfixing-1224b/review-independent-937.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
