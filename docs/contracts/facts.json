@@ -712,7 +712,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "country_image\\(|region_rock_image\\(|palette_for\\(|plate_cut\\(|cut_at\\(|RegionRock\\.",
+     "pattern": "country_image\\(|region_rock_image\\(|palette_for\\(|plate_cut\\(|\\bcut_at\\(|RegionRock\\.",
      "paths": [
       "src/*",
       "tools/*.gd",
