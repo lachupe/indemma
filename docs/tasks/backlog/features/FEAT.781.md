@@ -25,6 +25,7 @@ Request (the user, 2026-12-25, in the session Fixes):
 "This panel should be about as wide as default minimap, not wider"
 "Agreed. On click or tooltip - explain more, add more data, with more text" ("Agreed" answers the proposal: average FPS, and beside it the frame time 99 of 100 frames stay under over the last 10 seconds, instead of the median)
 "Capture and examine should be placed together"
+"May be separators are needed to split numbers like ping, network etc"
 Outcome: from left to right: music, capture, examine, FPS, ping, link, report, settings. Capture and examine are icons only. The two number fields have a fixed width. The game clock, the day's phase and the moon stand in the minimap's lower right corner.
 Depends on: FEAT.775, FEAT.778 (the branch is built on them).
 Constraints: ADR 0276 (the sound strip); HudStyle owns sizes and colours.
@@ -35,6 +36,7 @@ Fact and owner: none
 
 - Music, capture, examine, link, report and settings are icon buttons; capture and examine stand side by side; each one's state is seen in its icon and said in its tooltip.
 - FPS shows the average and the slow-frame time ("60 fps 17 ms"), ping shows the ping and the loss ("45 ms 0%"). Neither field changes width or moves its neighbours when its numbers change, and the numbers are rewritten once a second.
+- Thin vertical lines separate the groups: music; capture and examine; FPS; ping and link; report and settings.
 - Hovering a number field explains it in plain words with more data; a click opens the same as a small panel that stays open and keeps updating until it is closed.
 - At a window height of 1080 and above the strip is not wider than the default minimap.
 - The clock, the day's phase and a drawn moon with its phase are in the minimap's lower right corner and nowhere else.
