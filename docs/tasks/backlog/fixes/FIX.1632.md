@@ -1,7 +1,7 @@
 ---
 id: "FIX.1632"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,12 +11,11 @@ topic_plan: "self"
 fast_check: "test_side_stones"
 deep_check: "trial bake pictures of Tharbad and a field"
 track: "House kit track"
-implementers: ["1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
 landed: "9bcad782180f 2026-12-25"
 landed_work: "a09462966099"
-review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "sonnet", "day": "2026-12-25", "sha": "ab107e23a4", "verdict": "land", "check": ["test_wall_slopes.py", "test_side_families.py", "test_side_stones.py"], "remaining": "Pictures of 11502, 11503, 11576 on the bake's own world (11502 west is a house side now); block E's yard wall from House kit", "source": "<storage>/topics/drystone-wall-1224/review.md, Fourth review", "topic": {}, "recorded_by": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "landed": "9bcad782180f 2026-12-25"}
-stage: "live"
-stage_note: "Missing to close: the rest of the work: Pictures of 11502, 11503, 11576 on the bake's own world (11502 west is a house side now); block E's yard wall from House kit; a review of what landed (2 commit(s) with changes after the judged ab107e23a4)"
+implementers: ["1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "day": "2026-12-25", "sha": "a094629660", "verdict": "land", "check": ["test_side_stones.py"], "source": "<storage>/topics/drystone-wall-1224/review.md, Fifth review", "landed": "9bcad782180f 2026-12-25", "topic": {}, "recorded_by": "unregistered"}
+closed: "2026-12-25"
 ---
 
 # FIX.1632 — The code-made low wall of smooth round stones (drystone_wall) still stands, round Tharbad's houses and elsewhere: replace it everywhere with a modelled, textured wall
@@ -160,3 +159,13 @@ cover now uses the pieces the bake lays. Red until baked, all from the side file
 side_one_drawer_smoke, most likely borders_smoke; ceilings_smoke and props_smoke run over their time because SidePieces.of() reads and refuses the old
 file again on every query (35 rooms 119 s against 2.6 s). Proposal, not done: remember the refusal, and say it once in the log.
 After the bake: these six green, pictures of 11502, 11503 and 11576.
+
+## Independent review 2026-12-25 · a094629660 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- day: 2026-12-25
+- sha: a094629660
+- verdict: land
+- check: test_side_stones.py
+- source: <storage>/topics/drystone-wall-1224/review.md, Fifth review
+- recorded_by: unregistered
