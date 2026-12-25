@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-25
 
 Found with FIX.1718, pictures in storage/topics/bugfixing-1224b/1718-after.png (116587, 38534). Owner: src/runtime/world/frame_land.gd about line 782 (InstanceSurround/Body/FrameLand/Land). By a ray probe on the 34 cut doorways: 116587 N S, 116597 W E, 38064 W, 38126 S, 38534 S, 38539 N E, 95081 E are filled; 37396 W, 38128 W N have surround rock about 1 unit behind; 60809 60835 60836 60840 were not checked. Also open: six ways with a door (102852 W, 104156 E N, 120172 E, 117713 S, 109551 W) keep the room's own face behind the open door. FIX.711 changes frame_land.gd too: start after it. Acceptance: the land leaves these openings free, and nothing shows a secret way.
+
+## Also from the review of FIX.1718
+
+The own face also stays in the opening of a found secret way (7 sides) and of an open door (6 sides), as before; 16 ways into the room next door are not covered, in 5 of them the far room is level and nothing cuts; 104156 west has a 0.68 high face in the foot of an open way by the records (not seen).
