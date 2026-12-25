@@ -280,6 +280,7 @@ func take_side(side: int, closed: Dictionary) -> void:
 func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	FrameBudget.begin(&"room.tail")
 	RoomCliffs.build_corner_masses(self)
+	ChasmWell.build(self, catalogue)
 	RoomPlinths.build_terrace(self, catalogue, overlay)
 	FrameBudget.begin(&"room.soil")
 	SoilSkirt.build(self, catalogue, overlay)
@@ -555,7 +556,7 @@ static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, m
 	if not (layout.has_elevation() or layout.has_land()) or (miniature and not open):
 		return [result, []]
 	var own: float = layout.ground.open_lift(id) if open else layout.ground.raise_of(id)
-	if ElevationRead.on_grid(layout, id) and not open:
+	if (ElevationRead.on_grid(layout, id) or layout.ground.on_slope(id)) and not open:
 		return [result, []]
 	for side: int in range(4):
 		var step: Dictionary = catalogue.layout.ground.across(id, side).duplicate()
@@ -722,7 +723,7 @@ static func cell_edge_key(cell: Vector3i, side: int) -> String:
 const SHADES: Array[Color] = Palette.WALL_SHADES
 
 func shaded_material(mesh: Mesh, shade: int, tone: Color = Color.WHITE, country: bool = false) -> ShaderMaterial:
-	var step: int = clampi(shade, 0, SHADES.size() - 1)
+	var step: int = SHADES.find(Color.WHITE) if WallKits.even(CaveKit.kit_of(mesh)) else clampi(shade, 0, SHADES.size() - 1)
 	if not _shaded.has(mesh):
 		_shaded[mesh] = {}
 	var known: Dictionary = _shaded[mesh]

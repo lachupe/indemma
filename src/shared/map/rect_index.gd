@@ -267,7 +267,7 @@ static func units(cell: Vector3i) -> Vector3:
 	return Vector3(cell.x * Grid.SIZE, cell.z * Grid.LEVEL_HEIGHT, -cell.y * Grid.SIZE)
 
 static func side_toward(layout: MapLayout, a: String, b: String, lists: Array = []) -> int:
-	if a == b or not layout.room_table.has(a) or not layout.room_table.has(b) or layout.frame_of(a) != layout.frame_of(b) or layout.storey_of(a) != layout.storey_of(b):
+	if a == b or not layout.room_table.has(a) or not layout.room_table.has(b) or layout.frame_of(a) != layout.frame_of(b):
 		return -1
 	var known: bool = lists.size() == 4
 	for side: int in range(4):

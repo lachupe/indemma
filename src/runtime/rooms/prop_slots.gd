@@ -366,7 +366,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 			continue
 		if place == "wall" and not clear_of_opening(room, sides, candidate, radius):
 			continue
-		if not deck.is_empty() and not on_deck(room, deck, candidate, radius):
+		if not deck.is_empty() and over_air(room, deck, candidate, radius, place):
 			continue
 		if place == "wall" and way_through(room, int(candidate.get("side", -1))):
 			continue
@@ -545,6 +545,9 @@ static func on_deck(room: MapRoomView, deck: Dictionary, candidate: Dictionary, 
 		if inner.size.x > 0.0 and inner.size.y > 0.0 and inner.has_point(point):
 			return true
 	return false
+
+static func over_air(room: MapRoomView, deck: Dictionary, candidate: Dictionary, radius: float, place: String) -> bool:
+	return not on_deck(room, deck, candidate, radius) and not (place == "wall" and MapProps.walled_slot(room, candidate))
 
 static func turn_slot(room: MapRoomView) -> Dictionary:
 	var open: Array[int] = []

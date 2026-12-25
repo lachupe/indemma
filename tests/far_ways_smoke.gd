@@ -134,7 +134,7 @@ func one_flight(feature: FarWays, view: MapRoomView, side: int, hole: Vector2, r
 			highest = maxf(highest, top - floor_y)
 		check(not rising or highest >= last - 0.001, "%s: it rises toward the way" % what)
 	check(highest > FarWays.PASSAGE_RISE - 0.2 if rising else highest < 0.2, "%s: it rises, or lies on the floor: %.2f" % [what, highest])
-	check((flight.get_node_or_null("StairParts") != null) == (rising and view.wall_kit == "dwarven"), "%s: the dwarven stair is laid from its kit's parts" % what)
+	check((flight.get_node_or_null("StairParts") != null) == (rising and KitStair.has_kit(view.wall_kit)), "%s: the stair is laid from its kit's parts" % what)
 	holder.free()
 
 func top_at(flight: Node3D, spot: Vector3) -> float:

@@ -168,6 +168,10 @@ def seat_models(world_dir):
     return sorted(out)
 
 
+def vanishing(kept, made):
+    return [k for k in sorted(kept) if k not in made and not k.startswith("res://")]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true")
@@ -175,9 +179,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     made = table()
     path = os.path.join(HERE, OUT)
+    with open(path) as handle:
+        kept = json.load(handle).get("models", {})
+    lost = vanishing(kept, made)
+    if lost:
+        print("model_doors: refused, %d rows would vanish because their model files are absent here (first: %s); run it where assets/ holds the models" % (len(lost), lost[0]))
+        return 2
     if args.check:
-        with open(path) as handle:
-            kept = json.load(handle).get("models", {})
         wrong = [k for k in sorted(set(kept) | set(made)) if kept.get(k) != made.get(k)]
         for k in wrong:
             print("model %s: table %s, mesh %s" % (k, kept.get(k), made.get(k)))

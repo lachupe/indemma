@@ -207,6 +207,12 @@ class WhatASecretShows(unittest.TestCase):
     def test_a_secret_with_nothing_said_is_the_rocks_own_face(self):
         self.assertEqual(door_look.of(facts({"secret": True}, side_kind="rock"))["found_leaf"], "rock")
 
+    def test_a_hidden_lid_is_rock_only_in_a_floor_of_rock(self):
+        for way, lid in (("up", "hatch"), ("down", "trapdoor")):
+            look = door_look.of(facts({"secret": True}, vertical=way))
+            self.assertEqual((look["leaf"], look["material"], look["found_leaf"]), (lid, "timber", ""))
+            self.assertEqual(door_look.of(facts({"secret": True}, vertical=way, in_rock=True))["found_leaf"], "rock")
+
     def test_a_secret_the_words_state_as_a_door_is_described_openly(self):
         look = door_look.of(facts({"secret": True}, words=[{"kind": "door", "said": "stated", "look": ""}, {}]))
         self.assertTrue(look["described"])

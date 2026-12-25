@@ -12,6 +12,8 @@ const PIECES: Dictionary = {
 	"gate": "gate",
 	"gate_hewn": "gate",
 	"gate_open": "gate-open",
+	"gate_small": "gate-small",
+	"gate_carved": "gate-carved",
 	"gate_rock": "gate-rock",
 	"stairs": "stairs",
 }
@@ -134,7 +136,7 @@ static func preload_entries() -> Array[Array]:
 	for piece: String in WAY_PIECES:
 		var path: String = WAY_ROOT % str(WAY_PIECES[piece])
 		_add_preload(entries, seen, FILE_KEY + path, path)
-	for path: String in KitStair.files():
+	for path: String in KitStair.all_files():
 		_add_preload(entries, seen, FILE_KEY + path, path)
 	_add_preload(entries, seen, LEAF_KEY, LEAF_FILE, "door")
 	return entries

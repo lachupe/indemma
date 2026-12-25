@@ -56,7 +56,8 @@ static func scan_values(kind: String, painted: String = "") -> Dictionary:
 	return {"albedo_height": albedo, "normal_rough": normals, "layer": float(layer_idx),
 		"metres": TypedRead.num_of(entry.get("metres", 2.0), 2.0), "tint": tint,
 		"rough": TypedRead.num_of(entry.get("rough", 0.9), 0.9), "bump": TypedRead.num_of(entry.get("bump", 1.0), 1.0),
-		"painted_coat": TypedRead.num_of(entry.get("coat")) if not painted.is_empty() else 0.0}
+		"painted_coat": TypedRead.num_of(entry.get("coat")) if not painted.is_empty() else 0.0,
+		"even": TypedRead.num(entry, "even")}
 
 
 static func plain_for(kind: String, painted: String) -> Material:
@@ -123,6 +124,6 @@ static func mean_tone(kind: String, painted: String = "") -> Color:
 	var tint := Color(painted if not painted.is_empty() else TypedRead.text(entry, "tint", "ffffff")).srgb_to_linear()
 	var mean := Color(TypedRead.text(TypedRead.dict_of(TypedRead.arr(spec, "layers")[layer]), "mean")).srgb_to_linear()
 	if not painted.is_empty():
-		var grain := lerpf(mean.r * 0.299 + mean.g * 0.587 + mean.b * 0.114, 0.78, 0.5)
+		var grain := lerpf(mean.r * 0.299 + mean.g * 0.587 + mean.b * 0.114, 0.78, 0.5 + 0.5 * TypedRead.num(entry, "even"))
 		mean = mean.lerp(Color(grain, grain, grain), TypedRead.num(entry, "coat"))
 	return (mean * tint).linear_to_srgb()

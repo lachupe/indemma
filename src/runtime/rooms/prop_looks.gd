@@ -184,7 +184,7 @@ static func bridge_fit(key: String) -> Dictionary:
 
 ## The catalogue's record of the room keyed `key`, empty where it has none (read once, JsonFile.cached(), any thread).
 static func bridge_room(key: String) -> Dictionary:
-	return RoomFloor.bridge_row(key)
+	return BridgeCatalogue.room(key)
 
 # What the words call a bridge of rock nobody built: "a natural bridge", "a natural rock arch", a slab or a block "forming a
 # natural bridge". A fallen trunk is no such thing (it is a log, whose build is its own).

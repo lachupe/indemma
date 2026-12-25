@@ -114,6 +114,10 @@ SPACE_VALUES = {
     "space_flag": (False, "yes"),
     "town_gate": ("great", "small"),
     "earthworks": ({"bank": {"line": [[0.0, 0.0], [1.0, 1.0]], "top": 2.0}, "storey": 1.0}, {"bank": {"line": [[0.0, 0.0]], "top": 2.0}}),
+    "hillside": ({"storey": 0, "area": [0.0, 0.0, 2.0, 4.0], "lines": [{"x": 0.0, "points": [[0.0, 0.0], [4.0, 9.2]]}], "rooms": ["mume:1"],
+                  "ramps": {"mume:2": [[0.0, 4.6], [1.0, 9.2]]}, "over": ["mume:3"], "evidence": "stated"},
+                 {"storey": 0, "area": [0.0, 0.0, 2.0, 4.0], "lines": [{"x": 0.0, "points": [[4.0, 0.0], [0.0, 9.2]]}], "rooms": ["mume:1"],
+                  "evidence": "stated"}),
     "ring_course": ([{"parts": [{"kind": "stone", "points": [[0.0, 0.0], [0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0]],
                                  "reason": "quoted"}], "towers": [{"at": [0.0, 0.0], "reason": "stated"}]}],
                     [{"parts": [{"kind": "stone", "points": [[0.0, 0.0]], "reason": "quoted"}]}]),
@@ -154,6 +158,15 @@ class PatchChecks(unittest.TestCase):
         self.assertFalse(oc.valid_value("house_model", "res://src/runtime/houses/sentry_box.gd"))
         self.assertFalse(oc.valid_value("house_model", "res://src/runtime/houses/unregistered.tscn"))
         self.assertFalse(oc.valid_value("house_model", "res://scenes/world.tscn"))
+
+    def test_a_house_model_may_be_a_built_kit_design_and_no_other_json(self):
+        built = sorted(f for f in os.listdir(os.path.join(ROOT, "data", "house_kit", "plain")) if f.startswith("ruin-"))
+        self.assertTrue(built)
+        for name in built:
+            self.assertTrue(oc.valid_value("house_model", "res://data/house_kit/plain/" + name), name)
+        for wrong in ("res://data/house_kit/plain/ruin-stone-old-9.9.front.json", "res://data/house_kit/plain/" + built[0].removesuffix(".json"),
+                      "res://data/house_kit/plain/../standing.json", "res://data/house_kit/standing.json", "res://data/model_doors.json"):
+            self.assertFalse(oc.valid_value("house_model", wrong), wrong)
 
     def test_a_railing_names_the_balustrade_it_is_made_as_and_nothing_else_does(self):
         for make in oc.RAIL_MAKES:

@@ -53,7 +53,7 @@ from collections import Counter, namedtuple
 
 from bake.coarse_plan import plan_world as pw
 from bake.edges import doorway_openings
-from bake.inputs import side_words, town_hedge
+from bake.inputs import hand_gatehouse, side_words, town_hedge
 from bake.inputs.curtain_spec import WALL_KITS
 from bake.inputs.town_ring import COURSE, LOW_WALL, NO_EXIT, PALISADE, RUINED, STONE, WATERFRONT, WAY_KINDS, Outside, outlined, text_of, why_none
 from bake.room_rules import wall_kits
@@ -672,6 +672,9 @@ def free_spans(length, gaps):
 def course_gate_model(world, e, spec):
     if (e.get("door") or {}).get("leaf") == "palisade_gate":
         return palisade_gate_model()
+    gap = hand_gatehouse.gap_of(e.get("key"))
+    if gap is not None:
+        return {"width": gap, "clear": True}
     if spec and arch_way(world, e):
         return curtain_gate(spec)
     return None
@@ -948,6 +951,8 @@ def lay_course_ring(P, world, edges, ground, index, counts):
                     if gate_model.get("opening"):
                         height = way_face_height(world, e, edge_room, edge_side)
                         opening_h = min(tall, height) if height > 0.0 else opening_h
+                elif gate_model and gate_model.get("clear"):
+                    opening_h = low = tall
                 else:
                     height = way_face_height(world, e, edge_room, edge_side)
                     opening_h = min(tall, height) if height > 0.0 else tall

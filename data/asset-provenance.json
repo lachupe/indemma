@@ -8568,12 +8568,12 @@
 				},
 				{
 					"path": "assets/props/meshy-ways/Way_Iron_Throne_Raised_Dais.glb",
-					"bytes": 237240,
-					"sha256": "013da727125bc1b51fb872447cb1d39d97e345631e011a7e07e3d6bc8ec72c3c",
+					"bytes": 237216,
+					"sha256": "572c7a914953817beb8386725633b30eafcba485e2f634ccd116cac28a8c655c",
 					"source": "storage/meshy/way-iron-throne",
 					"prompt": "The object: one immense throne of black rusted iron, the seat of a vampire lord in old catacombs, sturdy as a mountain and as immovable: about 3 m high, 1.8 m wide and 1.6 m deep. Made of massive thick iron plates and thick square bars riveted together: a tall plain slab back, heavy block-like arms, a deep plain seat, a solid boxy base that stands straight on the floor. Blunt and brutal, not ornate. Black iron streaked with rust-brown, with patches of scabrous grey lichen. The back of the throne is one flat vertical plate so it stands against a wall. Empty: no figure seated, no cushion, no cloth. No skulls, no spikes, no thin points, no horns, no gems, no steps, no dais or platform under it.",
 					"prompt_source": "Picture prompt (Meshy text-to-image, nano-banana-2, tools/images/img.py; picture `things/props/iron-throne-raised-dais`), after the style block; the full text sent is in the picture's record. The 3D step (Meshy image-to-3D, meshy-t2) sent the picture and no text. 21 credits with its retries.",
-					"verdict": "usable with a flaw. Massive riveted black iron, rust streaks, lichen patches, flat back, no spikes. The material has metallic 0 and no metal map; the texture averages RGB 51, 46, 40: dark, not black. Flaw: Meshy left a triangular hole about 0.3 m across in the seat, seen from above (the off-screen top view shows it). The surface reads a little like iron-bound timber.",
+					"verdict": "usable with a flaw. Massive riveted black iron, rust streaks, lichen patches, flat back, no spikes. The material has metallic 0 and no metal map; the texture averages RGB 51, 46, 40: dark, not black. Flaw: Meshy left a triangular hole about 0.3 m across in the seat, seen from above (the off-screen top view shows it). The surface reads a little like iron-bound timber. MENDED (FIX.1369): the missing second seat triangle (corner to corner, area 0.93, same UVs) was added, so the seat is flat; 2873 triangles, same box; the original download stays in keep/meshy/way-iron-throne. The user, 2026-12-24, for the halls 7928, 102838 and 9321: \"Use it\".",
 					"box": "x -0.9..0.9, y 0..3.0, z -0.8..0.8; the seat faces +z, the flat back is at z = -0.8."
 				},
 				{
@@ -16442,6 +16442,16 @@
 					"sha256": "912293eac53305296fb5bcd1e6e5ef13c1333a410132645337be67796afd16e6"
 				},
 				{
+					"path": "assets/texture_variants/meshy/low/props/meshy-bm-halls/Dwarven_Marble_Throne.glb",
+					"bytes": 143880,
+					"sha256": "f8896ce538fed1aa191df45eb397c4d55c80dad873e44cd09078ab1756c0344f"
+				},
+				{
+					"path": "assets/texture_variants/meshy/low/props/meshy-bm-halls/Dwarven_Marble_Throne_Image_0.jpg",
+					"bytes": 47158,
+					"sha256": "11f196adb72f7f493ccebbf30b08415d92b7cc87398cdbc86328caf20b898e2b"
+				},
+				{
 					"path": "assets/texture_variants/meshy/low/props/meshy-demon-dungeon-wall/Dungeon_Banner_Red_Crest.glb",
 					"bytes": 101412,
 					"sha256": "6006478759cb9bcce5d4cf64c9374a04b76118686d08945ad73f0ca75754a334"
@@ -22368,13 +22378,13 @@
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/props/meshy-ways/Way_Iron_Throne_Raised_Dais.glb",
-					"bytes": 146044,
-					"sha256": "d95ebe9b0ca715935d39204c6b8ec83a4c976398bbe8fe2dfc94be0de6e2e6d2"
+					"bytes": 190596,
+					"sha256": "71fc7b9581da56792debb7b48bc646f360ee1d76b749dfaa401dff1195f7427a"
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/props/meshy-ways/Way_Iron_Throne_Raised_Dais_Image_0.jpg",
-					"bytes": 19471,
-					"sha256": "79b466c5d106a67baaa07d8f804996044e76fa2fbe9d333e5aa2862cbbd604e0"
+					"bytes": 64048,
+					"sha256": "4f2895eb128ff0f31b909042dc200666f934baa2514c6704224e890ee88ea647"
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/props/meshy-ways/Way_Mine_Timber_Opening.glb",
@@ -30752,6 +30762,20 @@
 					"sha256": "b2245a50f7856fbf2a24476a9b6de2dbf6064aa3d143f909dc6cab2d683aa978"
 				},
 				{
+					"path": "assets/props/meshy-bm-halls/Dwarven_Marble_Throne.glb",
+					"bytes": 220444,
+					"sha256": "7bd62a3fb6726c179b2e73fb9e79c0c17e533c1b2e2598f2e1b9328cdf4181e9",
+					"source": "derived from assets/props/meshy-bm-halls/Dwarven_Obsidian_Throne.glb (Meshy job bm-prop-obsidian-throne)",
+					"prompt": "No new Meshy job. The obsidian throne mesh with its embedded texture inverted in Blender and Pillow: the black body became pale grey-white marble, the white veins grey veins; a 512 px Low copy made beside it. Tint only darkens, so a pale throne cannot be the obsidian model with a tint (FIX.1369).",
+					"verdict": "for 119367 (a grand marble throne) and 120948 (a dusty marble throne); same shape, size and steps as the obsidian throne. The toppled pose of 120948 is not drawn.",
+					"box": "x -0.4016..0.4016, y 0..0.9512, z -0.4028..0.4028; the seat faces +z."
+				},
+				{
+					"path": "assets/props/meshy-bm-halls/Dwarven_Marble_Throne_Image_0.jpg",
+					"bytes": 123722,
+					"sha256": "faef739b587a6b4d10f0b0c56eb20ac27b0672be5b3679afb7eeeadb80582f2d"
+				},
+				{
 					"path": "assets/props/meshy-bm-halls/Dwarven_Mountain_Banner.glb",
 					"bytes": 206908,
 					"sha256": "82f23f55f9625690ffdefc328a6b9951e488d403bfd511258315ba441da6e31e"
@@ -33526,9 +33550,27 @@
 			]
 		},
 		{
+			"id": "house-parts-home",
+			"name": "House kit parts of the homes of Men in the open land",
+			"author": "modelled by the project with tools/blender/home_parts.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/home",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Geometry, coordinates along the grain and vertex shade only, no picture; the pictures are the house kit's own scans. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/home_parts.py -- --out assets/house_parts/home",
+				"The user, 2026-12-24, on the houses of the open land: \"we should use your blender skills more\"."
+			]
+		},
+		{
 			"id": "house-parts-dwarven",
 			"name": "House kit parts of the dwarven family",
-			"author": "modelled by the project with tools/blender/dwarven_gates.py and dwarven_stairs.py (Blender 5.2.2), in the pictures of the project's own Meshy walls assets/wallkits/dwarven",
+			"author": "modelled by the project with tools/blender/dwarven_gates.py, dwarven_stairs.py, dwarven_causeway.py and white_rock.py (Blender 5.2.2), in the pictures of the project's own Meshy walls assets/wallkits/dwarven",
 			"url": "https://www.meshy.ai",
 			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
 			"attribution_required": false,
@@ -33539,7 +33581,25 @@
 			],
 			"added": "2026-12-22",
 			"notes": [
-				"The stone is cut out of the pictures of wall.glb, gate.glb and gate-ruined.glb of the same kit, the knotwork is drawn from them. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/dwarven_gates.py -- --out assets/house_parts/dwarven ; the stair parts the same way with dwarven_stairs.py",
+				"The stone is cut out of the pictures of wall.glb, gate.glb and gate-ruined.glb of the same kit, the knotwork is drawn from them. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/dwarven_gates.py -- --out assets/house_parts/dwarven ; the stair parts the same way with dwarven_stairs.py; causeway-* and white-rock* with dwarven_causeway.py (its pictures are named outside the models, the white rock's is drawn by the script)",
+				"The user, 2026-12-21, on parts modelled in Blender: \"YES, please. At least as standins, this for sure works better then procedural parts.\""
+			]
+		},
+		{
+			"id": "house-parts-elven-stair",
+			"name": "The elven family's stair parts: step, cheek, newel",
+			"author": "modelled by the project with tools/blender/elven_stairs.py (Blender 5.2.2), in the picture of the project's own Meshy walls assets/wallkits/elven",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/elven/stair-*",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"The stone is cut out of the picture of wall.glb of the same kit. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/elven_stairs.py -- --out assets/house_parts/elven",
 				"The user, 2026-12-21, on parts modelled in Blender: \"YES, please. At least as standins, this for sure works better then procedural parts.\""
 			]
 		},
@@ -33576,12 +33636,12 @@
 			],
 			"added": "2026-12-22",
 			"notes": [
-				"The vine, the leaves, the band of the arch and the fine grain of the plain stone are laid out of the picture of gate-open.glb; the leaf band in the bays' top is carved by the script from the same picture (2026-12-23); the stone's clouds and all wood are drawn by the script. The *_stone.jpg files are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --out assets/house_parts/rivendell"
+				"The vine, the leaves, the band of the arch and the fine grain of the plain stone are laid out of the picture of gate-open.glb; the leaf band in the bays' top is carved by the script from the same picture (2026-12-23); the stone's clouds and all wood are drawn by the script. Doorway, leaf, corner post and pillar (tools/blender/rivendell_doors.py, 2026-12-24) carry the same stone, vine and leaves. The *_stone.jpg and *_relief.jpg files are the pictures and the normal maps worked out of them, as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --out assets/house_parts/rivendell, and the same with rivendell_doors.py. The archway gate-carved (the carved arch of the stair) (FIX.534, 2026-12-24) is made by tools/blender/rivendell_arches.py in the same stone. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_arches.py -- --out assets/house_parts/rivendell"
 			]
 		},
 		{
 			"id": "house-parts-grey-havens",
-			"name": "House kit bays and balustrade of the Grey Havens",
+			"name": "House kit bays, balustrade, doorway, post and pillar of the Grey Havens",
 			"author": "modelled by the project with tools/blender/rivendell_parts.py (Blender), in the picture of the project's own Meshy doorway assets/wallkits/elven/gate-open.glb",
 			"url": "https://www.meshy.ai",
 			"license": "Meshy terms: output of a paid plan belongs to the subscriber; the pictures are ChatGPT (OpenAI) output from Indemma's prompts (licence: the user checks before publication)",
@@ -33594,7 +33654,7 @@
 			],
 			"added": "2026-12-23",
 			"notes": [
-				"The fine grain of the stone is laid out of the picture of gate-open.glb; the cooler, worn tone, the wave carving and the silver-grey wood are made by the script. The *_stone.jpg files are the pictures as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --finish havens --out assets/house_parts/grey_havens"
+				"The fine grain of the stone is laid out of the picture of gate-open.glb; the cooler, worn tone, the wave carving and the silver-grey wood are made by the script. Doorway, leaf, corner post and pillar come from tools/blender/rivendell_doors.py (2026-12-24). The *_stone.jpg and *_relief.jpg files are the pictures and the normal maps worked out of them, as Godot takes them out of the models. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_parts.py -- --finish havens --out assets/house_parts/grey_havens, and the same with rivendell_doors.py. The archway gate-small (the low small arch of the lane) (FIX.534, 2026-12-24) is made by tools/blender/rivendell_arches.py in the same stone. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/rivendell_arches.py -- --finish havens --out assets/house_parts/grey_havens"
 			]
 		},
 		{

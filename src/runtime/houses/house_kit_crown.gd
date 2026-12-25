@@ -7,12 +7,15 @@ const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
+const DETAIL_PATH: String = "res://data/house_kit/detail_levels.json"
 const PLOT_FOLDER: String = "res://data/house_kit/plots/"
 const SHELL_FOLDER: String = "res://data/house_kit/shells/"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const PROUD: float = 0.46
+const GROUND_PARTS: Array[String] = ["home_foot", "home_foot_corner", "home_wood_stack"]
+const GROUND_STONE: String = "home_stone"
 const GOLDEN: float = 0.6180339887498949
 const LAP: float = 0.01
 const LAP_STEP: float = 0.016
@@ -20,6 +23,10 @@ const WALL_BODY_PARTS: Array[String] = [
 	"wall", "wall_half", "base_course", "ashlar", "ashlar_half", "ashlar_end",
 	"pier_corner", "pier_wall", "pier_inner",
 ]
+
+
+static func detail_levels() -> Dictionary:
+	return TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(DETAIL_PATH)), "levels")
 
 
 static func _as_float(v: Variant, fallback: float = 0.0) -> float:
@@ -145,6 +152,12 @@ static func _outer_spaces() -> Dictionary:
 
 static func portal_plan(space_id: String) -> Dictionary:
 	return TypedRead.dict(_outer_spaces(), space_id)
+
+
+static func portal_ids() -> Array[String]:
+	var found: Array[String] = []
+	found.assign(_outer_spaces().keys())
+	return found
 
 
 static func has_space(space_id: String) -> bool:
@@ -487,6 +500,8 @@ static func _crown_material(kind: String, colour: String) -> Material:
 	var mat := HouseScans.material_for(kind, colour)
 	if TypedRead.flag(TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind), "courses") and mat is ShaderMaterial:
 		(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
+	if TypedRead.flag(TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind), "own_grain") and mat is ShaderMaterial:
+		(mat as ShaderMaterial).set_shader_parameter("own_grain", true)
 	return mat
 
 
@@ -513,6 +528,8 @@ class Pour:
 	var plain: Dictionary[String, SurfaceTool] = {}
 	var middle: Dictionary[String, SurfaceTool] = {}
 	var far: Dictionary[String, SurfaceTool] = {}
+	var only_near: Dictionary[String, SurfaceTool] = {}
+	var near_middle: Dictionary[String, SurfaceTool] = {}
 	var parts: Dictionary[String, Array] = {}
 	var kinds: Dictionary[String, PackedStringArray] = {}
 	var materials: Dictionary[String, Material] = {}
@@ -595,7 +612,7 @@ class Sheet:
 	var levels: Dictionary = {}
 
 	func _init(pour: Pour, key: String) -> void:
-		if pour.tools.has(key) and not (pour.parts.has(key) or pour.plain.has(key) or pour.middle.has(key) or pour.far.has(key)):
+		if pour.tools.has(key) and not (pour.parts.has(key) or pour.plain.has(key) or pour.middle.has(key) or pour.far.has(key) or pour.only_near.has(key) or pour.near_middle.has(key)):
 			arrays = pour.tools[key].commit_to_arrays()
 		else:
 			layer(pour, key)
@@ -633,9 +650,15 @@ class Sheet:
 		return PackedInt32Array([0, 0, 0]) if index.is_empty() else index
 
 	func layer(pour: Pour, key: String) -> void:
-		var near := boxes(pour.tools, key)
-		var middle := near.duplicate()
-		var far := near.duplicate()
+		var whole := boxes(pour.tools, key)
+		var held_middle := boxes(pour.near_middle, key)
+		var held_near := boxes(pour.only_near, key)
+		var near := whole.duplicate()
+		near.append_array(held_middle)
+		near.append_array(held_near)
+		var middle := whole.duplicate()
+		middle.append_array(held_middle)
+		var far := whole.duplicate()
 		var held: Array = pour.parts.get(key, [])
 		for laid: HouseKitParts.Laid in held:
 			var from := vertices.size()
@@ -647,8 +670,10 @@ class Sheet:
 				near.append(from + at)
 			for at: int in laid.bold:
 				middle.append(from + at)
-				if laid.alone:
-					far.append(from + at)
+			for at: int in laid.core if laid.alone else PackedInt32Array():
+				far.append(from + at)
+			for at: int in laid.far:
+				far.append(from + at)
 		marks.resize(vertices.size())
 		var simple := boxes(pour.plain, key)
 		middle.append_array(simple)
@@ -710,17 +735,21 @@ static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour
 	var filled := HouseKitParts.fill(src, stock)
 	if not stock.parts_short.is_empty():
 		return
+	var levels := detail_levels()
 	body.waits.append_array(filled.waits)
 	foot.waits.append_array(filled.waits)
 	for at: Vector3 in filled.lanterns:
 		body.lanterns.append(at + shift)
 	for laid: HouseKitParts.Laid in filled.laid:
 		laid.vertices = Transform3D(Basis.IDENTITY, shift) * laid.vertices
-		body.lay(laid)
+		var held_by := TypedRead.text(TypedRead.dict_of(placements[laid.rows[0]]), "part")
+		(foot if held_by in GROUND_PARTS or laid.material == GROUND_STONE else body).lay(laid)
 	for at: int in placements.size():
 		var p := TypedRead.dict_of(placements[at])
 		var sz: Vector3 = _as_vec3(p.get("size"))
 		var kind: String = str(p.get("shape", "box"))
+		if kind == "anchor" and filled.taken.has(at):
+			continue
 		if kind != "hull" and (sz.x <= 0.001 or sz.y <= 0.001 or sz.z <= 0.001):
 			continue
 		var part: String = str(p.get("part", ""))
@@ -750,7 +779,15 @@ static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour
 				_append_relief(pour.tool_of(mat_name, colour, pour.middle), sz, pose, true)
 				_append_relief(pour.tool_of(mat_name, colour, pour.far), sz, pose, false)
 				continue
+			if filled.taken[at] == HouseKitParts.Level.FORM:
+				continue
 			held = pour.far if filled.taken[at] == HouseKitParts.Level.FAR else pour.plain
+		else:
+			var level := TypedRead.int_of(p, "detail", TypedRead.int_of(levels, "whole"))
+			if level == TypedRead.int_of(levels, "near"):
+				held = pour.only_near
+			elif level == TypedRead.int_of(levels, "middle"):
+				held = pour.near_middle
 		_emit_piece(pour.tool_of(mat_name, colour, held), p, part, kind, sz, pose, stock)
 
 
@@ -1209,14 +1246,13 @@ static func leaf_parts(src: Dictionary, piece: Dictionary, size: Vector3, pose: 
 	var hinge := _as_vec3(piece.get("pivot"))
 	var axis := _as_float(piece["axis"])
 	var across := pose.basis.x * axis
-	var material := HouseScans.material_for(TypedRead.text(piece, "material"), TypedRead.text(piece, "colour"))
 	for i: int in count:
 		var pivot := hinge if i == 0 else hinge + across * size.x
 		var centre := pose.origin + across * size.x * ((float(i) + 0.5) / count - 0.5)
-		var mesh := _leaf_mesh(src, piece, Vector3(size.x / count, size.y, size.z), (axis > 0.0) == (i == 0),
-			Transform3D(pose.basis, centre - pivot))
-		made.append([mesh, Transform3D(Basis.IDENTITY, pivot), material, str(piece["key"]), Vector3.UP * (axis if i == 0 else -axis),
-			pose.basis.z])
+		for each: Array in _leaf_meshes(src, piece, Vector3(size.x / count, size.y, size.z), (axis > 0.0) == (i == 0),
+				Transform3D(pose.basis, centre - pivot)):
+			made.append([each[0], Transform3D(Basis.IDENTITY, pivot), HouseScans.material_for(str(each[1]), str(each[2])), str(piece["key"]),
+				Vector3.UP * (axis if i == 0 else -axis), pose.basis.z])
 	return made
 
 
@@ -1257,23 +1293,32 @@ static func plan_parts(plan: Dictionary, pour: Pour) -> Array[Array]:
 	return made
 
 
-static func _leaf_mesh(src: Dictionary, piece: Dictionary, size: Vector3, hinge_left: bool, pose: Transform3D) -> ArrayMesh:
+static func _leaf_meshes(src: Dictionary, piece: Dictionary, size: Vector3, hinge_left: bool, pose: Transform3D) -> Array[Array]:
 	var pour := Pour.new()
 	var kind := TypedRead.text(piece, "material")
 	var colour := TypedRead.text(piece, "colour")
 	KitLoad.open_scope()
 	var laid := HouseKitParts.leaf(piece, size, hinge_left, HouseKitParts.kit_of(src))
 	pour.waits = KitLoad.close_scope()
-	if laid == null:
+	var keys: Array[String] = []
+	if laid.is_empty():
 		_append_box(pour.tool_of(kind, colour), size, pose)
+		keys.append(pour.key_of(kind, colour))
 	else:
-		laid.vertices = pose * laid.vertices
-		laid.normals = Transform3D(pose.basis, Vector3.ZERO) * laid.normals
-		laid.material = kind
-		laid.colour = colour
-		pour.lay(laid)
+		for each: HouseKitParts.Laid in laid:
+			each.vertices = pose * each.vertices
+			each.normals = Transform3D(pose.basis, Vector3.ZERO) * each.normals
+			pour.lay(each)
+			var key := pour.key_of(each.material, each.colour)
+			if not keys.has(key):
+				keys.append(key)
 		_append_box(pour.tool_of(kind, colour, pour.far), size, pose)
-	return pour.mesh_of(pour.key_of(kind, colour))
+		if not keys.has(pour.key_of(kind, colour)):
+			keys.append(pour.key_of(kind, colour))
+	var made: Array[Array] = []
+	for key: String in keys:
+		made.append([pour.mesh_of(key), pour.kinds[key][0], pour.kinds[key][1]])
+	return made
 
 
 static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, catalogue: MapCatalogue) -> bool:
@@ -1284,7 +1329,7 @@ static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, cata
 	var panels := TypedRead.arr(src, "placements").filter(func(p: Dictionary) -> bool: return p.get("part") == "door_leaf")
 	if panels.size() != 1:
 		return false
-	var size := _as_vec3(TypedRead.arr(TypedRead.dict_of(panels[0]), "size"))
+	var planned := TypedRead.arr(src, "way_opening") if src.has("way_opening") else TypedRead.arr(TypedRead.dict_of(panels[0]), "size")
 	var faces := TypedRead.dict(row, "faces")
 	var inside := false
 	for key: String in faces:
@@ -1292,7 +1337,7 @@ static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, cata
 		if TypedRead.arr(src, "rooms").has(face.get("room")):
 			inside = face.get("dir") == src["door_side"] and TypedRead.flag(face, "exit")
 		var opening := WayObject.opening_of(row, key, catalogue)
-		if not is_equal_approx(size.x, _as_float(opening.get("width"))) or not is_equal_approx(size.y, _as_float(opening.get("height"))):
+		if not is_equal_approx(TypedRead.num_of(planned[0]), _as_float(opening.get("width"))) or not is_equal_approx(TypedRead.num_of(planned[1]), _as_float(opening.get("height"))):
 			return false
 	return inside and faces.size() == 2
 

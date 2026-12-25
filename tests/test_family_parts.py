@@ -735,5 +735,22 @@ class DwarvenStairs(unittest.TestCase):
                         self.assertAlmostEqual(float(a), b, delta=0.01, msg=part)
 
 
+    def test_the_elven_kits_have_a_stair_of_their_own_with_the_size_the_flight_lays(self):
+        own = self.spec["elven"]
+        self.assertEqual(set(own["kits"]) - set(wall_kits.kits()), set())
+        self.assertFalse(set(own["kits"]) & set(self.spec["kits"]))
+        sizes = {"step": ((-1.0, -0.2), (1.0, 0.0)), "cheek": ((-0.5, -0.55), (0.5, 0.13)), "newel": ((-0.25, 0.0), (0.25, 1.2))}
+        for part, (low, high) in sizes.items():
+            mesh = part_mesh.read(ROOT / "assets" / "house_parts" / own["folder"] / (own["parts"][part] + ".glb"))
+            self.assertEqual((part_mesh.open_edges(mesh), part_mesh.turned_away(mesh)), (0, 0), part)
+            self.assertLessEqual(part_mesh.triangles(mesh), 300, part)
+            found = part_mesh.bounds(mesh)
+            for have, want in zip(list(found[0][:2]) + list(found[1][:2]), list(low) + list(high), strict=True):
+                self.assertLessEqual(abs(float(have)) - abs(want), 0.01 if part != "newel" else 0.06, part)
+        step = part_mesh.bounds(part_mesh.read(ROOT / "assets" / "house_parts" / own["folder"] / (own["parts"]["step"] + ".glb")))
+        dwarven = part_mesh.bounds(part_mesh.read(ROOT / "assets" / "house_parts" / "dwarven" / (self.spec["parts"]["step"] + ".glb")))
+        self.assertTrue(np.allclose(step[0], dwarven[0], atol=0.01) and np.allclose(step[1], dwarven[1], atol=0.01))
+
+
 if __name__ == "__main__":
     unittest.main()
