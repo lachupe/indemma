@@ -10,11 +10,12 @@ verification: {"scenario": "Picture run with #view NAME:13343:eyes:0 completes w
 topic_plan: "self"
 fast_check: "fast test of rooms_ready cause"
 deep_check: "capture of 13343 and 13355"
-implementers: ["fixer-1751"]
 stage: "in-progress"
 branch: "fix/1751-mirdain-ready-1225"
 worktree: "mume3d-bf-1751"
 assignment: {"session": "fixer-1751", "name": "fixer-1751", "machine": "archalpha", "worktree": "mume3d-bf-1751", "branch": "fix/1751-mirdain-ready-1225", "started": "2026-12-25T22:10:13Z"}
+implementers: ["fixer-1751"]
+review: {"reviewer": "reviewer-1751-cc02761f", "model": "Gemini", "day": "2026-12-25", "sha": "ce7d1845e0", "verdict": "land", "check": ["capture_console_smoke"], "source": "storage/topics/bugfixing-1225-b1/review-FIX.1751.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1751 — A picture run waits forever in the House of Mirdain (13343): rooms_ready never comes though nothing is busy
@@ -37,3 +38,14 @@ A picture run of 13343 and of 13355 (ready after 0.1 s on the same run); a fast 
 `busy` is empty in every field (pending 0, plans 0, waking 0, barriers, land, camera false) and rooms_ready stays false, from the eyes and from above.
 Not known: whether a player standing there sees anything missing.
 Log: storage/rented/results/main-1225-221132-787345.
+
+## Independent review 2026-12-25 · ce7d1845e0 · reviewer-1751-cc02761f
+
+- reviewer: reviewer-1751-cc02761f
+- model: Gemini
+- day: 2026-12-25
+- sha: ce7d1845e0
+- verdict: land
+- check: capture_console_smoke
+- source: storage/topics/bugfixing-1225-b1/review-FIX.1751.md
+- recorded_by: unregistered
