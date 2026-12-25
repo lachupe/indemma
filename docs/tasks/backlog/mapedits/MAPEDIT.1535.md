@@ -12,11 +12,12 @@ verification: {"visual": "The rock door stands in the cliff on the east side of 
 topic_plan: "self"
 fast_check: "tests/test_edges_portals.py"
 deep_check: "user looks at the landed bake"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 stage: "in-progress"
 branch: "mapedit/1535-1225"
 worktree: "mume3d-refix-e"
 assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-refix-e", "branch": "mapedit/1535-1225", "started": "2026-12-25T00:57:34Z"}
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "b290d4af3e", "verdict": "land", "check": ["test_edges_portals.py"], "remaining": "bake; pictures 15279 east, 8896 north", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # MAPEDIT.1535 — Entrance to the east is still missing
@@ -143,3 +144,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Cause and fix 2026-12-25
 
 The half size rock door was laid in the cliff, but the side row named drawer model:space:the-old-orc-caves: the portal still named entrance model cave_door although the hand's look none stands no model, so nothing drew the door on 15279's face. portal_of now names no entrance model for such a way (bake and found mirror). Wakes bake step 3 and its downstream (7s among them). Changes: edges.json.gz portal and side rows of 15279:east and 8896:north (the razed village's secret door, covered, now drawn by WayObject too); every other row equal. Unproven until a landing bake; ticket stays open for that look.
+
+## Independent review 2026-12-25 · b290d4af3e · verify-reviewer-1225
+
+- reviewer: verify-reviewer-1225
+- model: sonnet
+- day: 2026-12-25
+- sha: b290d4af3e
+- verdict: land
+- check: test_edges_portals.py
+- remaining: bake; pictures 15279 east, 8896 north
+- source: <storage>/verify-queue/review-mapedit-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
