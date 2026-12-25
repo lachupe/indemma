@@ -10,6 +10,7 @@ request_id: "566b1970ce34d629fbebe7853d9d3b7c"
 requested_at: "2026-12-25T00:12:29Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 follows: "MAPEDIT.1477, MAPEDIT.345"
+track: "House kit"
 ---
 
 # MAPEDIT.1533 — We can keep it this way, but the dike is HUGE on this miniature and the north side, i.e. the hill is

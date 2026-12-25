@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "7e4d59b02923ea94db028c1c083e84b1"
 requested_at: "2026-12-24T23:40:36Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+track: "House kit"
 ---
 
 # MAPEDIT.1531 — This room is part of the instance 1s, why is it drawn this way?

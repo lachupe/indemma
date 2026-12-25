@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "fb016a5b669192d6a1a4e2e5db81e90e"
 requested_at: "2026-12-23T23:14:18Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+track: "House kit"
 ---
 
 # MAPEDIT.1528 — I think this whole place could be an instance and allow the surrounding zone to be more simplier con

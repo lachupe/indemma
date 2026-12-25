@@ -9,6 +9,7 @@ owner: "unassigned"
 request_id: "0503e30e20135bbcd90050fc28328895"
 requested_at: "2026-12-25T00:10:56Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+track: "House kit"
 ---
 
 # MAPEDIT.1532 — Not exactly straight line here. And the bridge - didn't we say we will get rid of all the procedural
