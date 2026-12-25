@@ -15,10 +15,10 @@ dropped_requests: ["FIX.1008"]
 landed: "a64dadc7a9e5 2026-12-25"
 track: "Bugfixing"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "agy-ca702afd", "refix-1233"]
-stage: "in-progress"
-branch: "fix/1233-yew-way-down-1225"
+stage: "handed-over"
+branch: "fix/bugfixing-ready-1225i"
 worktree: "mume3d-bf-1233"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1233", "branch": "fix/1233-yew-way-down-1225", "started": "2026-12-25T13:02:49Z"}
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1233", "branch": "fix/bugfixing-ready-1225i", "started": "2026-12-25T16:02:49Z"}
 ---
 
 # FIX.1233 — A way down whose climb is drawn in the room below shows no opening in its own floor (118101 Top of an Enormous Yew, MAPEDIT.1407)
