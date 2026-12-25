@@ -112,6 +112,7 @@
     "bake.inputs.drawn_rooms",
     "bake.inputs.folk",
     "bake.inputs.gate_assembly",
+    "bake.inputs.hand_gatehouse",
     "bake.inputs.hand_layers",
     "bake.inputs.hand_readers",
     "bake.inputs.hand_receipts",
@@ -1320,6 +1321,7 @@
      ],
      "data": [
       "data/props/gate_assembly.json",
+      "data/props/hand_gatehouse.json",
       "data/props/way_shapes.json",
       "data/doorway_openings.json",
       "data/props/aloft_tree.json",
@@ -1385,6 +1387,7 @@
      ],
      "data": [
       "data/props/gate_assembly.json",
+      "data/props/hand_gatehouse.json",
       "data/props/way_shapes.json"
      ]
     },
@@ -1397,6 +1400,7 @@
      ],
      "data": [
       "data/props/gate_assembly.json",
+      "data/props/hand_gatehouse.json",
       "data/props/way_shapes.json"
      ]
     },
@@ -1409,6 +1413,7 @@
      ],
      "data": [
       "data/props/gate_assembly.json",
+      "data/props/hand_gatehouse.json",
       "data/props/way_shapes.json"
      ]
     },
@@ -1421,6 +1426,7 @@
      ],
      "data": [
       "data/props/gate_assembly.json",
+      "data/props/hand_gatehouse.json",
       "data/props/way_shapes.json"
      ]
     },

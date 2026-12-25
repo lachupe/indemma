@@ -18,7 +18,11 @@ const LIGHT_FOG_ONE_IN: int = 5
 const DENSE_FOG_ONE_IN: int = 15
 const START_TIME: String = "morning"
 const DEFAULT_DAY: float = 120.0
-const BUTTON_SIZE: Vector2 = Vector2(68.0, 26.0)
+const BUTTON_HEIGHT: float = 26.0
+const MARK_HALF: float = 5.0
+const MARK_GAP: float = 1.5
+const MARK_BAR: float = 3.0
+const LIST_MARK: String = " ▾"
 const BUTTON_GAP: float = 4.0
 
 var clock: WorldClock = null
@@ -35,6 +39,7 @@ var buttons := HBoxContainer.new()
 var time_button := Button.new()
 var sky_button := Button.new()
 var ground_button := Button.new()
+var pause_button := Button.new()
 var next_change_msec: int = 0
 
 func _init() -> void:
@@ -61,7 +66,8 @@ func register(registry: MenuRegistry) -> void:
 	registry.add_submenu(MENU, "Time of day", 10)
 	for entry: Array in TIMES:
 		var word: String = entry[1]
-		registry.add(StringName("world.time." + word), time_path, entry[0], func() -> void: set_time(word))
+		registry.add_radio(StringName("world.time." + word), time_path, entry[0], func() -> void: set_time(word),
+			func() -> bool: return time_word() == word)
 	var day_path: String = MENU + "/Day length"
 	registry.add_submenu(MENU, "Day length", 20)
 	for entry: Array in DAY_LENGTHS:
@@ -101,33 +107,61 @@ func make_buttons() -> void:
 		var button: Button = pair[0]
 		var part: String = pair[2]
 		button.name = pair[1]
+		button.tooltip_text = "%s: choose from a list" % part
 		button.focus_mode = Control.FOCUS_NONE
-		button.custom_minimum_size = BUTTON_SIZE
+		button.custom_minimum_size = Vector2(0.0, BUTTON_HEIGHT)
 		button.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-		button.gui_input.connect(func(event: InputEvent) -> void: on_button_input(event, part))
+		button.pressed.connect(func() -> void: open_list(button, part))
 		buttons.add_child(button)
-	time_button.pressed.connect(step_time)
-	sky_button.pressed.connect(func() -> void: set_sky(step_in(SKIES, sky)))
-	ground_button.pressed.connect(func() -> void: set_ground(step_in(GROUNDS, ground_name)))
+	pause_button.name = "PauseButton"
+	pause_button.focus_mode = Control.FOCUS_NONE
+	pause_button.custom_minimum_size = Vector2(BUTTON_HEIGHT, BUTTON_HEIGHT)
+	pause_button.pressed.connect(toggle_pause)
+	pause_button.draw.connect(draw_pause_mark)
+	buttons.add_child(pause_button)
 	hud.top.add_child(buttons)
 
-func on_button_input(event: InputEvent, part: String) -> void:
-	var click := event as InputEventMouseButton
-	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_RIGHT:
-		return
+func open_list(button: Button, part: String) -> void:
 	var popup: PopupMenu = hud.menu.popup_of(MENU + "/" + part)
 	if popup != null:
-		popup.position = Vector2i(get_viewport().get_mouse_position())
-		popup.popup()
-	get_viewport().set_input_as_handled()
+		WindowPlace.menu_at(popup, button.get_global_transform_with_canvas() * Vector2(0.0, button.size.y))
 
-static func step_in(options: Array, current: String) -> String:
-	var at: int = -1
-	for index: int in range(options.size()):
-		if str(options[index][1]) == current or str(options[index][0]) == current:
-			at = index
-	var next: Array = options[(at + 1) % options.size()]
-	return str(next[1]) if next[1] is String else str(next[0])
+func is_paused() -> bool:
+	return clock.held and not changing
+
+func toggle_pause() -> void:
+	if is_paused():
+		go_on()
+	else:
+		pause()
+
+func pause() -> void:
+	changing = false
+	clock.set_preview(hour_of("noon"), 0.3)
+	clock.hold(true)
+	set_sky("clear")
+	set_ground("Dry")
+	weather.set_preview("", "none", "none")
+	show_state()
+
+func go_on() -> void:
+	set_day(day_seconds)
+	set_changing(true)
+
+func pause_words() -> String:
+	return "Go on: the day and the weather run again" if is_paused() \
+		else "Pause: noon, clear sky, dry ground, and nothing changes"
+
+func draw_pause_mark() -> void:
+	var centre: Vector2 = pause_button.size / 2.0
+	var colour: Color = HudStyle.ink(pause_button, &"text")
+	if is_paused():
+		pause_button.draw_colored_polygon(PackedVector2Array([centre + Vector2(-MARK_HALF * 0.6, -MARK_HALF),
+			centre + Vector2(MARK_HALF, 0.0), centre + Vector2(-MARK_HALF * 0.6, MARK_HALF)]), colour)
+		return
+	for side: float in [-1.0, 1.0]:
+		var left: float = centre.x + (MARK_GAP if side > 0.0 else -MARK_GAP - MARK_BAR)
+		pause_button.draw_rect(Rect2(left, centre.y - MARK_HALF, MARK_BAR, MARK_HALF * 2.0), colour)
 
 func set_on(wanted: bool) -> void:
 	if on == wanted:
@@ -144,6 +178,7 @@ func set_on(wanted: bool) -> void:
 		weather.set_preview("", "none", "none")
 		plan_change()
 	else:
+		changing = changing or is_paused()
 		clock.stop_preview()
 		weather.stop_preview()
 		ground.stop_preview()
@@ -159,7 +194,7 @@ func hour_of(word: String) -> float:
 
 func set_time(word: String) -> void:
 	clock.set_preview(hour_of(word), 0.6 if word == "night" else 0.3)
-	if day_seconds > 0.0:
+	if day_seconds > 0.0 and not clock.held:
 		clock.set_time_lapse(day_seconds)
 	show_state()
 
@@ -170,15 +205,14 @@ func time_word() -> String:
 		"night": return "night"
 	return "morning" if clock.hour < hour_of("noon") else "noon"
 
-func step_time() -> void:
-	set_time(step_in(TIMES, time_word()))
-
 func set_day(seconds: float) -> void:
 	day_seconds = seconds
 	if seconds > 0.0:
 		clock.set_time_lapse(seconds)
 	else:
 		clock.set_preview(clock.hour, clock.moon_light)
+		clock.hold(false)
+	show_state()
 
 func set_sky(word: String) -> void:
 	sky = word
@@ -200,6 +234,7 @@ func set_changing(wanted: bool) -> void:
 	changing = wanted
 	if changing:
 		plan_change()
+	show_state()
 
 func follow_ground() -> void:
 	match sky:
@@ -220,9 +255,11 @@ func process_frame_work() -> void:
 	if not on:
 		return
 	place_buttons()
-	var shown: String = label_of(TIMES, time_word())
+	var shown: String = label_of(TIMES, time_word()) + LIST_MARK
 	if time_button.text != shown:
 		time_button.text = shown
+	if pause_button.tooltip_text != pause_words():
+		show_state()
 	if changing and Time.get_ticks_msec() >= next_change_msec:
 		change_weather()
 
@@ -249,9 +286,11 @@ func place_buttons() -> void:
 	buttons.visible = on and hud.minimap.visible and not hud.map_large
 
 func show_state() -> void:
-	time_button.text = label_of(TIMES, time_word())
-	sky_button.text = label_of(SKIES, sky)
-	ground_button.text = ground_name
+	time_button.text = label_of(TIMES, time_word()) + LIST_MARK
+	sky_button.text = label_of(SKIES, sky) + LIST_MARK
+	ground_button.text = ground_name + LIST_MARK
+	pause_button.tooltip_text = pause_words()
+	pause_button.queue_redraw()
 
 static func label_of(options: Array, word: String) -> String:
 	for entry: Array in options:
