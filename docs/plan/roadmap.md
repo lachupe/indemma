@@ -15,6 +15,8 @@ and [visuals](visuals-track.md) for the corresponding designs.
 
 Goal 8 follows the [House kit roadmap of 24 December](house-kit-track.md#roadmap-24-december-2026-the-user-wins-over-every-older-order-in-this-file): outside cities, then towers and forts, then the Blue Mountains with the dwarven kit, all dwarf places and Moria; in parallel all houses and buildings of the outer world.
 
+Goal 14 follows the [Testing roadmap](testing-track.md#roadmap).
+
 Goal 11 follows [Land improvement](land-improvement-track.md) from a Shire meadow to the surrounding valley.
 
 ## Next
