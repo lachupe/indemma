@@ -2,6 +2,7 @@
 import collections
 import gzip
 import json
+import math
 import unittest
 from pathlib import Path
 
@@ -37,6 +38,18 @@ def dressed(gables: tuple[str, ...], fronts=(), name: str = "one", walls=OWN_WAL
 
 def opened(rows: list[dict]) -> set[str]:
     return {row["key"].removeprefix("deck/") for row in rows if row["part"] == "gable_deck"}
+
+
+def reach_of(row: dict) -> float:
+    yaw, roll = math.radians(row["yaw"]), math.radians(row.get("roll", 0.0))
+    corners = row.get("points") or [[sx * row["size"][0] / 2, sy * row["size"][1] / 2, sz * row["size"][2] / 2] for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
+    if not row.get("points"):
+        corners = [[x * math.cos(roll) - y * math.sin(roll), x * math.sin(roll) + y * math.cos(roll), z] for x, y, z in corners]
+    out = 0.0
+    for x, _, z in corners:
+        across = row["origin"][0] + x * math.cos(yaw) + z * math.sin(yaw), row["origin"][2] - x * math.sin(yaw) + z * math.cos(yaw)
+        out = max(out, abs(across[0]), abs(across[1]))
+    return out - B.CELL_UNITS / 2
 
 
 def places(frame: str) -> list[tuple[str, dict]]:
@@ -198,6 +211,16 @@ class ElvenDress(unittest.TestCase):
                 if row["part"].startswith("crest_") or row["part"] == "roof_plane":
                     blocks[plan["block"], row["part"].startswith("crest_")].add((row["part"], row.get("colour")))
         self.assertTrue(all(len(worn) == 1 for worn in blocks.values()), {key: worn for key, worn in blocks.items() if len(worn) > 1})
+
+    def test_a_dressed_lid_ends_within_its_eave(self):
+        for gables in ((), ("north", "south"), ("east", "west")):
+            for fronts in ((), [D.Front("south", 0.0)]):
+                for row in dressed(gables, fronts):
+                    self.assertLessEqual(reach_of(row), PROFILE.eave + 1e-6, (gables, row["key"]))
+        for _room, plan in places(RIVENDELL):
+            if plan["size"] == [1.0, 1.0] and "without" not in plan and plan["block"] in ROOFS["roofs"]:
+                for row in plan["placements"]:
+                    self.assertLessEqual(reach_of(row), PROFILE.eave + 1e-6, (plan["block"], row["key"]))
 
 
 if __name__ == "__main__":

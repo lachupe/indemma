@@ -19,10 +19,6 @@ SCHEMA = 3
 RECORD = np.dtype([("variant", "u1"), ("role", "u1"), ("x", "<u2"), ("y", "<u2"), ("z", "<i2"), ("yaw", "<u2"), ("w", "<u2"),
                    ("h", "<u2"), ("rgb", "u1", 3), ("edge", "<u4"),
                    ("mesh", "<u2")])
-NARROW_SCHEMA = 2
-NARROW = np.dtype([("mesh", "u1"), ("role", "u1"), ("x", "<u2"), ("y", "<u2"), ("z", "<i2"), ("yaw", "<u2"), ("w", "<u2"),
-                   ("h", "<u2"), ("rgb", "u1", 3), ("edge", "<u4"),
-                   ("variant", "u1")])
 
 
 class OldSidePieces(ValueError):
@@ -45,21 +41,6 @@ def unpack(raw: bytes) -> bytes:
     return raw
 
 
-def recast(rec: np.ndarray, kind: np.dtype) -> np.ndarray:
-    """The records `rec` as `kind` (RECORD or NARROW): the same fields, the mesh number wide or one byte."""
-    if kind["mesh"].itemsize < rec.dtype["mesh"].itemsize and len(rec) and int(rec["mesh"].max()) > 255:
-        raise ValueError("a mesh number over 255 does not fit a byte")
-    out = np.zeros(len(rec), kind)
-    for name in kind.names or ():
-        out[name] = rec[name]
-    return out
-
-
-def width(head: dict) -> int:
-    """How many bytes one record of the file with header `head` takes."""
-    return (NARROW if head.get("schema") == NARROW_SCHEMA else RECORD).itemsize
-
-
 def split(raw: bytes) -> tuple[dict, int]:
     size = struct.unpack_from("<I", raw, 4)[0]
     return json.loads(raw[8:8 + size]), 8 + size
@@ -71,8 +52,7 @@ def read_header(path: str) -> dict:
 
 
 def read(path: str) -> tuple[dict, np.ndarray]:
-    """(header, records): the records a read-only RECORD array of the header's `count`. A world baked with
-    the mesh in one byte (NARROW_SCHEMA) reads the same. Raises OldSidePieces on any other schema."""
+    """(header, records): the records a read-only RECORD array of the header's `count`. Raises OldSidePieces on another schema."""
     return of_bytes(_raw(path))
 
 
@@ -80,10 +60,6 @@ def of_bytes(raw: bytes) -> tuple[dict, np.ndarray]:
     """read() of the file's bytes."""
     raw = unpack(raw)
     head, start = split(raw)
-    if head.get("schema") == NARROW_SCHEMA:
-        rec = recast(np.frombuffer(raw, NARROW, int(head.get("count", (len(raw) - start) // NARROW.itemsize)), start), RECORD)
-        rec.flags.writeable = False
-        return head, rec
     if head.get("schema") != SCHEMA:
         raise OldSidePieces("side_pieces.bin of schema %r, not %d: baked before its record changed; rebake it" % (head.get("schema"), SCHEMA))
     return head, np.frombuffer(raw, RECORD, int(head.get("count", (len(raw) - start) // RECORD.itemsize)), start)

@@ -102,7 +102,7 @@ Until it is found, the covered side shows the wall. Where the leaf itself is the
 
 ## The houses of Rivendell and the Grey Havens
 
-`tools/blender/rivendell_parts.py` models the wall parts of the Last Homely House (FEAT.407, ADR 0174): smooth cream stone outside, pale oak inside; the balustrade stays white, as the rooms' words name it. With `--finish havens` it makes the bays and the balustrade of the two Grey Havens into `assets/house_parts/grey_havens/`: cooler, more worn stone, silver-grey window wood, waves for leaves.
+`tools/blender/rivendell_parts.py` models the wall parts of the Last Homely House (FEAT.407, ADR 0174): smooth cream stone outside, pale oak inside; the window is round-headed and filled with a tracery of pale wood, two interlacing pointed arches with a ring and a leaf, like the posts (ADR 0548, which revises the honey oak frames of 0174); the balustrade stays white, as the rooms' words name it. With `--finish havens` it makes the bays and the balustrade of the two Grey Havens into `assets/house_parts/grey_havens/`: cooler, more worn stone, silver-grey window wood, waves for leaves.
 
 `places` in `data/props/wall_kits.json` says who wears them ([bake rule 5.14](../contracts/bake-rules.md)): in Rivendell `rivendell_house`, whose inside partner `rivendell_panel` is the wood, in Harlond and Forlond `havens_house`, stone on both faces.
 Every bay of a side that looks at the open has a window; a wall between two rooms has none. A room whose own words name another material keeps it, and a home (terrain INDOORS, not a room of a larger building) whose words say it is built of wood is wooden outside too (panels or furniture of wood are not enough). The river path, the northern entrance and the tree houses of Rivendell, the White Ship and the coast beyond it have an empty row and stay as they were.
@@ -279,6 +279,14 @@ lengths, whose leaves reach over each joint; `blender -b -P tools/blender/bree_l
 courses and tones of `gate_tower.py`. All but the hedge carry no picture: they wear the scans of the houses (Materials, below).
 `tools/house_lab/ring_view.gd` stands the parts beside Bree's houses in the game's light and ground and takes pictures; `bree_ring_view.json` holds the places.
 
+Tharbad's walls are the cut stone of `assets/house_parts/tharbad/`, made by `python3 -m tools.house_lab.city_stone --out assets/house_parts/tharbad`: calm flat blocks with recessed joints, modelled, in the finish
+`city_masonry` (Materials, below). Every other course goes on through the end of a length with one tone and one face, so no joint line stands at a module's end. `low-wall` (4.0 x 1.2 x 0.6 m, body 0.5) and `low-wall-short`
+(1.5 m) stand on the middle of their foot with X along the wall.
+`city-wall-a` and `city-wall-b` (4.0 x 6.0 x 1.4 m, walk at 5.315 m) are the city wall of every stone ring: `city_ring.py` lays them in turn, end to end, without an overlap. `inner-face-a` and `inner-face-b`
+(4.1 m high, front on z 0) are the city side below the walk: `SideKitDraw.stand_face` stands them before the plain core of a ring wall's foot when the world is drawn, not in the bake.
+`gate-tower` (30.8 x 17.5 x 23.9 m) and `corner-tower` (9.9 x 9.0 x 6.8 m) are made by `python3 -m tools.house_lab.city_towers --out assets/house_parts/tharbad`, the towers of the same rings (`city_ring.py` GATEHOUSE, TOWER).
+A face whose slot (UV2.x) is 0.3 has its joints drawn by the shader: UV0 is metres along the wall and up it, and the finish's `blocks` in `data/house_kit/materials.json` is the mean length and the height of a stone.
+
 Where a Fornost crown joins a city wall row and a house, it draws two bodies: the southern wall row is a windowless
 castle-kit wall body of the south row 3863-3866 at the shared city wall height (9 m, `CITY_WALL_HEIGHT`), the staircase
 tower cell 3863 included and no gap beside gate passage 3855, with a wall walk to its outer edges and its pale stone; the tower
@@ -411,7 +419,7 @@ the straw of its field. A thatched ridge never sags. The city seen small keeps p
 A wall kit's part has one material and its own picture; `SideKitDraw` shades that picture by its kit's colour and the room's tone, never by the names of its surfaces.
 
 A part of a wall, gate or fence can wear the houses' scans instead: its first surface has a material named in `materials.json` under `pieces`, which says the
-scan of its body, its iron (`outer`) and its foot (`frame`). `HouseKitCrown.piece_material()` makes the material with the houses' own shader, for the wall runs and the
+scan of its body, its iron (`outer`) and its foot (`frame`). `HouseScans.piece_material()` makes the material with the houses' own shader, for the wall runs and the
 hung leaves alike. The model carries the rest a corner at a time: colour is the stone's or beam's tone, alpha is 1 less the damp, the second UV is the scan (0 body, 1 iron,
 -1 foot, 2 body with the grain turned) and a shift that gives each stone another part of the picture. It needs no picture of its own.
 

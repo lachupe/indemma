@@ -26,7 +26,8 @@
       "verge": "verge_board"
     },
     "broad": {
-      "profile": {"wall_top": 4.15, "rise": 0.8, "sag": 0.3, "lift": 0.2, "eave": 1.9, "verge": 1.5, "thick": 0.12, "gable": 0.5, "foot": 0.2},
+      "profile": {"wall_top": 4.15, "rise": 0.8, "sag": 0.3, "lift": 0.2, "eave": 1.88, "verge": 1.5, "thick": 0.12, "gable": 0.5, "foot": 0.2},
+      "stop": {"verge": 0.06, "diagonal": 0.25},
       "root": 0.2,
       "sizes": {"eave_run": [2.0, 0.5, 1.56], "eave_corner": [1.56, 0.5, 1.56], "ridge_run": [2.0, 0.22, 0.4], "hip_run": [2.0, 0.22, 0.4], "valley_run": [2.0, 0.14, 0.56], "verge_run": [1.4, 0.36, 0.1], "spire": [0.5, 1.7, 0.5], "gable_light": [1.56, 0.35]},
       "seat": {"ridge_run": 0.0, "hip_run": 0.0, "valley_run": 0.0, "verge_run": -0.12, "spire": 0.8},

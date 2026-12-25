@@ -828,7 +828,7 @@
 		"mume:10014878": {
 			"ceiling_rise": 8.0,
 			"local": {"at": [330.0, -66.0, 0.0], "evidence": "By the Dark Altar, the temple's main hall and its largest room (\"This seems to be the main hall of the temple, the place where the worshippers gathered\"), wider than the rooms round it (the user, 2026-12-10: \"make some rooms much bigger\"). Undo: drop this line (the user, 2026-12-10) (tools/place_by_hand.py, east-temple-looks)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [330.0, -66.0, 0.0]},
-			"materials": {"evidence": "119746 \"far above it in the domed roof of the hall there is a louver\": the temple's highest dome (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor_look": "temple", "how": {"roof": "stated"}, "roof": "stone"},
+			"materials": {"culture": "mannish", "evidence": "119746 \"far above it in the domed roof of the hall there is a louver\": the temple's highest dome (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field FIX.1569 completes the row with state defiled, culture mannish (a higher row replaces the reading below whole, so what it lacks is lost): \"A black altar rises in the centre of the room\", \"the air seems to be heavy with its dark smoke\", \"the place where the worshippers gathered to pray and to make sacrifice\": a defiled temple of the men who built it. Undo: drop `state`, `culture`.", "floor_look": "temple", "how": {"culture": "implied", "roof": "stated", "state": "implied"}, "roof": "stone", "state": "defiled"},
 			"size": {"cells": [1.5, 1.0], "evidence": "By the Dark Altar, the temple's main hall and its largest room (\"This seems to be the main hall of the temple, the place where the worshippers gathered\"), wider than the rooms round it (the user, 2026-12-10; the size its position's evidence gives (tools/place_by_hand.py, east-temple-looks)", "in": "local", "origin": "hand"},
 			"suppress": ["altar"]
 		},
@@ -1192,6 +1192,10 @@
 		},
 		"mume:10462734": {
 			"local": {"at": [371.0, -134.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [372.0, -134.0, -1.0]}
+		},
+		"mume:10465586": {
+			"local": {"at": [214.0, -11.0, 1.0], "evidence": "The user, 2026-12-24, of the sewer over Fornost's pond: \"how can they push though sewer ABOVE? If thats the western part, the sewer should be sort of west and above from the buildings. I.e. the city is below and to the east of the old castle\"; then: \"you are allowed to fix such things, report though\" (FIX.1614). The sewer's end (4020) one cell west, out from over the pond (3852) and into the cliff beside it, a storey up: \"flows through an old, rusted grating at the eastern end of the tunnel. Outside the grating, you can see trees, and a couple of feet down, a small pond\". Its way down to the pond is a climb down the rock beside it, not stairs. Undo: drop this line (the user, 2026-12-24 (FIX.1614, Fornost's sewer inside the High Cliff)) (tools/place_by_hand.py, hand-20261224-fornost-cliff)", "origin": "hand", "space": "space:fornost-erain", "was": [215.0, -11.0, 1.0]},
+			"ways": {"down": "climb"}
 		},
 		"mume:10467637": {
 			"local": {"at": [492.0, -86.0, 0.0], "evidence": "MAPEDIT.1039: Underground Cave 104828 (the garden's D) in the caves' instance at its MMapper cell. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:underground-cave", "was": [492.0, -86.0, 0.0]}
@@ -1642,7 +1646,7 @@
 		"mume:11107817": {
 			"ceiling_rise": 1.0,
 			"local": {"at": [330.0, -68.0, 0.0], "evidence": "Dark Hallway's choked south end, as wide as the hallway (the user, 2026-12-10). Undo: drop this line (the user, 2026-12-10) (tools/place_by_hand.py, east-temple-looks)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [330.0, -68.0, 0.0]},
-			"materials": {"evidence": "5622 \"a wall and a part of the ceiling had once collapsed here\" (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "broken", "how": {"roof": "stated"}, "roof": "stone"},
+			"materials": {"culture": "mannish", "evidence": "5622 \"a wall and a part of the ceiling had once collapsed here\" (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field FIX.1569 completes the row with state ruined, culture mannish (a higher row replaces the reading below whole, so what it lacks is lost): \"a wall and a part of the ceiling had once collapsed here\", \"the hallway is choked by debris\": ruined; the hallway of the men's temple. Undo: drop `state`, `culture`.", "floor": "broken", "how": {"culture": "implied", "roof": "stated", "state": "stated"}, "roof": "stone", "state": "ruined"},
 			"size": {"cells": [0.5, 1.0], "evidence": "Dark Hallway's choked south end, as wide as the hallway (the user, 2026-12-10). Undo; the size its position's evidence gives (tools/place_by_hand.py, east-temple-looks)", "in": "local", "origin": "hand"}
 		},
 		"mume:11109249": {
@@ -1861,8 +1865,7 @@
 		},
 		"mume:11447388": {
 			"boundaries": {"east": "stone", "west": "stone"},
-			"local": {"at": [318.75, -68, 2.0], "evidence": "MAPEDIT.16: the Western Battlements (5635) two storeys up, the west wall's walk \"from the southwestern tower to the roof of a massive gatehouse\", over the south half of The Second Floor (5639) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -63.0, 1.0]},
-			"road_style": "paved",
+			"local": {"at": [318.75, -68.0, 2.0], "evidence": "MAPEDIT.16: the Western Battlements (5635) two storeys up, the west wall's walk \"from the southwestern tower to the roof of a massive gatehouse\", over the south half of The Second Floor (5639) (no road_style: no exit of the room is a road, so a paved style draws nothing; its floor is boards in the words) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -63.0, 1.0]},
 			"side_kinds": {"east": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}, "west": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"},
 			"vegetation": 0.0
@@ -3585,8 +3588,7 @@
 		},
 		"mume:13677323": {
 			"boundaries": {"east": "stone", "north": "stone", "south": "stone"},
-			"local": {"at": [319.25, -67, 2.0], "evidence": "MAPEDIT.16: The Gatehouse's Roof (5637) two storeys up, straight over The Gatehouse's Armoury (5638) its way down leads to, the gatehouse three storeys high over the Ruined Gatehouse (5579) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -62.0, 1.0]},
-			"road_style": "paved",
+			"local": {"at": [319.25, -67.0, 2.0], "evidence": "MAPEDIT.16: The Gatehouse's Roof (5637) two storeys up, straight over The Gatehouse's Armoury (5638) its way down leads to, the gatehouse three storeys high over the Ruined Gatehouse (5579) (no road_style: no exit of the room is a road, so a paved style draws nothing; its words give the roof no paving) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -62.0, 1.0]},
 			"side_kinds": {"east": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}, "north": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}, "south": {"evidence": "MAPEDIT.16: a wall walk of the fort two storeys up, closed by a parapet on its sides with no way out, its floor the wall's paving with nothing growing (the user: \"rework the layout of the upper part\"); it stood as a hedged lawn", "kind": "parapet"}},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"},
 			"vegetation": 0.0
@@ -3906,6 +3908,9 @@
 			"position": {"at": [202.0, -93.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) The downs go as one rigid piece one cell west and two north of the block's own move (+22,+29 in all): at +23,+27 the hills 100806, 17391 and 17394 fall on the bushes along the Greenway 120401, 120400 and 120426. No exit that met is parted. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [180.0, -122.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
+		"mume:14142963": {
+			"local": {"at": [213.0, -12.0, 1.0], "evidence": "The user, 2026-12-24, of the sewer over Fornost's pond: \"how can they push though sewer ABOVE? If thats the western part, the sewer should be sort of west and above from the buildings. I.e. the city is below and to the east of the old castle\"; then: \"you are allowed to fix such things, report though\" (FIX.1614). The \"small cavern\" (4018) one cell west with the tunnel (4019), inside the cliff and no longer over the garden's cell (119733). Undo: drop this line (the user, 2026-12-24 (FIX.1614, Fornost's sewer inside the High Cliff)) (tools/place_by_hand.py, hand-20261224-fornost-cliff)", "origin": "hand", "space": "space:fornost-erain", "was": [214.0, -12.0, 1.0]}
+		},
 		"mume:14149295": {
 			"position": {"at": [341.0, -75.75, 0.0], "evidence": "laptop map-edit batch, 2026-11-30: MAPEDIT.1195 (the user, 2026-11-25, at On a Rocky Hilltop 5925: \"the char stays mostly at the middle of the cliff, when coming from the south. could be a little bit more north\"). The room's words: \"Descending from this incredibly tall hilltop would only be possible to the south\": On a Rocky Hilltop keeps the north half of its own cell (341,-76), so the character stands on the top, not on the climb up from Secluded Valley 5926; the south half goes to Secluded Valley 5926 below it (next line), so the one way south still meets and the climb is that valley's slope up to the top. Undo: drop this line (tools/place_by_hand/hand_20261130_ridges.json) (laptop map-edit batch, 2026-11-30 (MAPEDIT.1195, the hills and ridge along the Old East Road east of the Last Bridge)) (tools/place_by_hand.py, hand-20261130-ridges)", "origin": "hand", "was": [341.0, -76.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "laptop map-edit batch, 2026-11-30; the size its position's evidence gives (tools/place_by_hand.py, hand-20261130-ridges)", "origin": "hand"}
@@ -4061,7 +4066,7 @@
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.508 (the user, 2026-11-07, at The Ventilation Room 17493; the size its position's evidence gives (tools/place_by_hand.py, hand-20261107-barrows)", "in": "local", "origin": "hand"}
 		},
 		"mume:14396405": {
-			"local": {"at": [319.25, -67, 1.0], "evidence": "MAPEDIT.16: The Gatehouse's Armoury (5638) a storey straight over the Ruined Gatehouse (5579) its way down leads to, in the east half of its cell, under The Gatehouse's Roof (5637) its way up leads to (the user: \"5638 should be above 5579!\") (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [318.0, -64.0, 0.0]},
+			"local": {"at": [319.25, -67.0, 1.0], "evidence": "MAPEDIT.16: The Gatehouse's Armoury (5638) a storey straight over the Ruined Gatehouse (5579) its way down leads to, in the east half of its cell, under The Gatehouse's Roof (5637) its way up leads to (the user: \"5638 should be above 5579!\") (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [318.0, -64.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"}
 		},
 		"mume:14398460": {
@@ -4427,6 +4432,7 @@
 			"materials": {"evidence": "MAPEDIT.1176 (the user, 2026-11-25: \"this room somehow is still rocking old cave walls\"): 5595 \"The ceiling here is very low, and the black granite walls curve inwards slightly below it, just short of forming an arched roof or a dome\" (the user, 2026-12-10: \"Please, finish all open points\"; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "rock", "how": {"floor": "stated", "roof": "stated", "walls": "stated"}, "roof": "stone", "tone": "dark", "walls": "hewn_rock"}
 		},
 		"mume:14807536": {
+			"door_looks": {"north": "rockdoor"},
 			"position": {"at": [243.0, -80.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): In Front of a Big Cliff 4602 one north (243,-81) to (243,-80), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [243.0, -81.0, 0.0]}
 		},
 		"mume:14809304": {
@@ -4569,7 +4575,7 @@
 		},
 		"mume:14991184": {
 			"culture": "dunlending",
-			"materials": {"culture": "dunlending", "evidence": "MAPEDIT.573 (the user, 2026-11-13: \"This is a dunlending place\"): A Small Chicken Coop 12857, \"patched wooden walls\": a coop of the Dunlending camp (the corral 12856 east of it reads dunlending already), its reading as before plus the culture. Undo: drop this line (spec hand-20261113-dunland-camp)", "how": {"roof": "implied", "state": "stated", "walls": "stated"}, "roof": "timber", "state": "neglected", "walls": "timber"}
+			"materials": {"culture": "dunlending", "evidence": "MAPEDIT.573 (the user, 2026-11-13: \"This is a dunlending place\"): A Small Chicken Coop 12857, \"patched wooden walls\": a coop of the Dunlending camp (the corral 12856 east of it reads dunlending already), its reading as before plus the culture. FIX.1569: the floor planks, a timber coop's own (floor implied from \"patched wooden walls\"), which a row over the reading loses. Undo: drop this line (spec hand-20261113-dunland-camp)", "floor": "planks", "how": {"floor": "implied", "roof": "implied", "state": "stated", "walls": "stated"}, "roof": "timber", "state": "neglected", "walls": "timber"}
 		},
 		"mume:14998927": {
 			"elevation": -1.201,
@@ -4925,7 +4931,7 @@
 		"mume:1543841": {
 			"ceiling_rise": 4.0,
 			"local": {"at": [329.125, -67.0, 0.0], "evidence": "Domed Chamber, \"greater in width than in height\": a quarter cell wider, into the hallway's side (the user, 2026-12-10). Undo: drop this line (the user, 2026-12-10) (tools/place_by_hand.py, east-temple-looks)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [329.0, -67.0, 0.0]},
-			"materials": {"evidence": "103161 \"greater in width than in height and is covered with a low ornamented dome\": a shallow dome over a wide room, its crown about 7 m up, not a cellar (the user, 2026-12-10: \"its the widest, but lowest?\") (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor_look": "temple", "how": {"roof": "stated"}, "roof": "stone"},
+			"materials": {"culture": "mannish", "evidence": "103161 \"greater in width than in height and is covered with a low ornamented dome\": a shallow dome over a wide room, its crown about 7 m up, not a cellar (the user, 2026-12-10: \"its the widest, but lowest?\") (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field FIX.1569 completes the row with state ruined, culture mannish (a higher row replaces the reading below whole, so what it lacks is lost): \"There once was an iron door in the western wall, but it had been broken off the hinges\": a damaged chamber of the men's temple, in the ruined temple round it. Undo: drop `state`, `culture`.", "floor_look": "temple", "how": {"culture": "implied", "roof": "stated", "state": "implied"}, "roof": "stone", "state": "ruined"},
 			"size": {"cells": [1.25, 1.0], "evidence": "Domed Chamber, \"greater in width than in height\"; the size its position's evidence gives (tools/place_by_hand.py, east-temple-looks)", "in": "local", "origin": "hand"}
 		},
 		"mume:15442027": {
@@ -5331,7 +5337,7 @@
 		},
 		"mume:1598464": {
 			"ground_cover": {"amount": "patches", "evidence": "the user, 2026-11-07, MAPEDIT.371: dunes; room words: shifting sands, pale landscape", "family": "dust", "kind": "sand", "origin": "hand"},
-			"materials": {"evidence": "the user, 2026-11-07, MAPEDIT.371: dunes; room words: shifting sands, pale landscape", "floor": "sand"}
+			"materials": {"evidence": "the user, 2026-11-07, MAPEDIT.371: dunes; room words: shifting sands, pale landscape FIX.1569 completes the row with state forgotten (a higher row replaces the reading below whole, so what it lacks is lost): \"a forgotten ruin are hidden among the thistles\": forgotten. Undo: drop `state`.", "floor": "sand", "how": {"state": "stated"}, "state": "forgotten"}
 		},
 		"mume:15986901": {
 			"elevation": -6.601,
@@ -5405,7 +5411,7 @@
 			"local": {"at": [223.0, -3.0, 0.0], "evidence": "TODO 2.1b redo (the user, 2026-10-04: move the two sections together, squeeze the inner rooms, streets one cell a room): Arnor Lane (104206), Arnor Lane's block moved eight rows south, so that Arnor Lane (104201) stands on Arnor Square (3894) (+0, -8 from MMapper's cell) (the user, 2026-10-03) (tools/place_by_hand.py, fornost)", "origin": "hand", "space": "space:fornost-erain", "was": [223.0, 5.0, 0.0]}
 		},
 		"mume:16116450": {
-			"local": {"at": [318.75, -67, 2.0], "evidence": "MAPEDIT.16: Above the Gatehouse (5636) two storeys up, over the north half of The Second Floor (5639), west of The Gatehouse's Roof (5637) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -62.0, 1.0]},
+			"local": {"at": [318.75, -67.0, 2.0], "evidence": "MAPEDIT.16: Above the Gatehouse (5636) two storeys up, over the north half of The Second Floor (5639), west of The Gatehouse's Roof (5637) (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [320.0, -62.0, 1.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"}
 		},
 		"mume:16121566": {
@@ -7134,7 +7140,7 @@
 			"looks_out": {"note": "On a High Ledge (Moria), outside the mountain: 'the valley of Hollin, which lies several thousand feet below'; Hollin lies west; its only way is south. A candidate for where an eagle is called, not confirmed by its words.", "side": "west"}
 		},
 		"mume:357989": {
-			"local": {"at": [320.5, -69, 1.0], "evidence": "MAPEDIT.16: The Tower's Second Floor (5630) a storey up, its south side one storey over the Tower Stairwell's (5587) north side, the stair between them going north and up; over the Ruined Tower (5588) and the south half of the Old Courtyard (5584); east of the Crumbling Stairs (5631) (the user: \"5587 should have an actual exit north leading north and up to the room 5630, which should be located accordingly. Please, rework the layout of the upper part. If you place the exits above each other, as they should be!\") (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -64.0, 0.0]},
+			"local": {"at": [320.5, -69.0, 1.0], "evidence": "MAPEDIT.16: The Tower's Second Floor (5630) a storey up, its south side one storey over the Tower Stairwell's (5587) north side, the stair between them going north and up; over the Ruined Tower (5588) and the south half of the Old Courtyard (5584); east of the Crumbling Stairs (5631) (the user: \"5587 should have an actual exit north leading north and up to the room 5630, which should be located accordingly. Please, rework the layout of the upper part. If you place the exits above each other, as they should be!\") (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -64.0, 0.0]},
 			"size": {"cells": [2.0, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"}
 		},
 		"mume:3584452": {
@@ -9091,6 +9097,10 @@
 			"elevation": 0.0,
 			"local": {"at": [358.0, -187.0, -2.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Underwater Cavern (MMapper 61020): east of it: as today", "origin": "hand", "space": "space:dunland"}
 		},
+		"mume:640209": {
+			"waterfall": {"evidence": "The user, 2026-12-24, of the sewer over Fornost's pond: \"how can they push though sewer ABOVE? If thats the western part, the sewer should be sort of west and above from the buildings. I.e. the city is below and to the east of the old castle\"; then: \"you are allowed to fix such things, report though\" (FIX.1614). Its words: \"A small, decorative stream of water flows through a hole in the side of the cliff a dozen or so feet above the surface, and gently plunges down into the pond\"; the hole at the tunnel's floor, a storey up (hand-20261224-fornost-cliff). Undo: drop this line", "hole": 4.6, "origin": "hand", "partner": "wall", "side": "west", "width": 1.6},
+			"ways": {"up": "climb"}
+		},
 		"mume:6409420": {
 			"elevation": 8.2,
 			"position": {"at": [448.0, -53.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): Trail over a Mountain Top a storey up with 8237 and 8238, its way down to 8206 below it (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [448.0, -52.0, 0.0]},
@@ -9361,7 +9371,7 @@
 			"local": {"at": [218.0, -12.0, 0.0], "evidence": "MAPEDIT.604 (the user, 2026-11-13, at The Exercise Yard 3856: \"easy solution to the miniature problem and western wall - move this room 1n, where it belongs\"): the Exercise Yard one cell north, 218,-12 (MMapper's empty cell), south of Animal's Court (3857, 218,-11) its way north, west of the Entrance Hall (116181) its way east, and east of By the Gate (3854) with no way: a wall (MAPEDIT.603); the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [218.0, -13.0, 0.0]}
 		},
 		"mume:678378": {
-			"local": {"at": [321, -68.5, 0.0], "evidence": "MAPEDIT.16: the Old Courtyard (5584) two cells deep, down to the Tower Stairwell (5587) moved south, the east half of The Tower's Second Floor (5630) over its southern half (\"the southern battlement still stands high above your head\") (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -68.0, 0.0]},
+			"local": {"at": [321.0, -68.5, 0.0], "evidence": "MAPEDIT.16: the Old Courtyard (5584) two cells deep, down to the Tower Stairwell (5587) moved south, the east half of The Tower's Second Floor (5630) over its southern half (\"the southern battlement still stands high above your head\") (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -68.0, 0.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"}
 		},
 		"mume:6785609": {
@@ -9710,7 +9720,7 @@
 			"local": {"at": [218.0, -13.0, 1.0], "evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): The Staircase 17855 a storey over The Staircase 3863 it is up from, 218,-13; MMapper drew it at 220,-15; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [218.0, -14.0, 1.0]}
 		},
 		"mume:7301378": {
-			"materials": {"evidence": "the user's Coordinator, 2026-11-23, at Before the Castle Gate 5049: the room is flagged INDOORS but stands outside the castle gate, \"a square paved plate with hard edges on the grass\"; the ground before the gate is earth; and `sky` open (2026-11-24, the plate was still there after the earth floor: an INDOORS room is the land only under a stated open sky, PlaceFloor). Undo: drop these two lines", "floor": "earth"},
+			"materials": {"culture": "numenorean", "evidence": "the user's Coordinator, 2026-11-23, at Before the Castle Gate 5049: the room is flagged INDOORS but stands outside the castle gate, \"a square paved plate with hard edges on the grass\"; the ground before the gate is earth; and `sky` open (2026-11-24, the plate was still there after the earth floor: an INDOORS room is the land only under a stated open sky, PlaceFloor). Undo: drop these two lines FIX.1569 completes the row with state ruined, culture numenorean (a higher row replaces the reading below whole, so what it lacks is lost): \"The castle wall is full of holes\", \"the rusty old portcullis lies shattered on the ground in three pieces\": ruined; a castle gate of the old kingdom. Undo: drop `state`, `culture`.", "floor": "earth", "how": {"culture": "implied", "state": "stated"}, "state": "ruined"},
 			"sky": "open"
 		},
 		"mume:730180": {
@@ -10270,6 +10280,9 @@
 		},
 		"mume:8086606": {
 			"local": {"at": [504.0, -172.0, 0.0], "evidence": "MAPEDIT.996 (the user, 2026-11-20): \"May be they are one instance, but connection S is still miles apart. Place rooms next to each other\": the 22 rooms of the Narrow Passage mine move as one block (11 west, 32 south) in the Dol Guldur caves, so Massive Pile of Rubble 116618 stands at (502,-176) next to its south room, Precarious, Glistening Grotto 116244 (502,-177); Watchful Hall 116193. Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "space": "space:dol-guldur", "was": [515.0, -138.0, 0.0]}
+		},
+		"mume:8088625": {
+			"local": {"at": [213.0, -11.0, 1.0], "evidence": "The user, 2026-12-24, of the sewer over Fornost's pond: \"how can they push though sewer ABOVE? If thats the western part, the sewer should be sort of west and above from the buildings. I.e. the city is below and to the east of the old castle\"; then: \"you are allowed to fix such things, report though\" (FIX.1614). The \"low, moist tunnel\" (4019) one cell west with the sewer's end (4020), inside the cliff. Undo: drop this line (the user, 2026-12-24 (FIX.1614, Fornost's sewer inside the High Cliff)) (tools/place_by_hand.py, hand-20261224-fornost-cliff)", "origin": "hand", "space": "space:fornost-erain", "was": [214.0, -11.0, 1.0]}
 		},
 		"mume:8089891": {
 			"local": {"at": [44.25, -90, 0.0], "evidence": "FIX.55: the Guard's Mess Hall, south of Main Road (1632), in the free cell directly south of the road, its east half; MMapper drew it two cells south, at 44,-91 (the user, 2026-10-03) (tools/place_by_hand.py, grey-havens)", "origin": "hand", "space": "space:the-grey-havens", "was": [44.0, -91.0, 0.0]},
@@ -11077,7 +11090,7 @@
 		"mume:9229105": {
 			"ceiling_rise": 6.0,
 			"local": {"at": [330.0, -69.0, 0.0], "evidence": "The Entrance Hall of the Temple (5704), what was the hut, a room of the one instance of the evil priest's zone (the user, 2026-12-11: \"what WAS the hut should be in the same instance as the whole evil proest zone. It must be places whre it was place in last release, rubble needs to be where it almost was. Just the room was too big.\"): two east and two south of the instance's entrance, The Guardroom (103155) (the user, 2026-12-11: \"Relative to the rest of the evil priest zone this room is located like EE SS of the entrance\"), straight south of Dark Hallway's choked south end (5622), with the rubble between them (5622: \"a draught of cold air coming from the south where the hallway is choked by debris\"; 5704: \"The back part of the hall is completely choked by the debris\"); smaller than the release's 1.25 by 1 cells. Undo: at [329.875, -69.25] (tools/place_by_hand.py, east-temple-looks)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [325.0, -74.0, 0.0]},
-			"materials": {"evidence": "5704 \"The large domed hall ... the heavy granite columns that supported the roof have been broken to pieces which lie on the ground in piles of rubble\": a high stone dome over a broken floor (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field", "floor": "broken", "how": {"roof": "stated"}, "roof": "stone"},
+			"materials": {"culture": "mannish", "evidence": "5704 \"The large domed hall ... the heavy granite columns that supported the roof have been broken to pieces which lie on the ground in piles of rubble\": a high stone dome over a broken floor (the user, 2026-12-10: looksmaxing the east priest's temple; direct hand edit, branch mapedit/east-temple-1210). Undo: drop this field FIX.1569 completes the row with state ruined, culture mannish (a higher row replaces the reading below whole, so what it lacks is lost): \"the heavy granite columns that supported the roof have been broken to pieces which lie on the ground in piles of rubble\": ruined; the men's temple. Undo: drop `state`, `culture`.", "floor": "broken", "how": {"culture": "implied", "roof": "stated", "state": "stated"}, "roof": "stone", "state": "ruined"},
 			"size": {"cells": [0.75, 0.75], "evidence": "The Entrance Hall of the Temple, 0.75 by 0.75 cells, smaller than the last release's 1.25 by 1 (the user, 2026-12-11: \"Just the room was too big.\"). Undo: cells [1.25, 1.0]", "in": "local", "origin": "hand"}
 		},
 		"mume:9230120": {
