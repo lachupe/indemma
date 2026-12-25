@@ -77,7 +77,7 @@ class RealGateLists(unittest.TestCase):
         for scope, files in gate_lists.SCOPE_FILES.items():
             for name in files:
                 self.assertTrue(list(REAL.glob(name)), "%s names %s" % (scope, name))
-        for path in sorted(gate_lists.WARM_KINDS_CODE | gate_lists.WARM_KINDS_DATA):
+        for path in sorted(gate_lists.WARM_KINDS_DATA | gate_lists.WARM_KINDS_EXTRA_CODE):
             self.assertTrue((REAL / path).is_file(), "warm_kinds names %s" % path)
 
     def test_warm_kinds_picks_every_real_source_and_skips_unrelated(self):
@@ -92,8 +92,15 @@ class RealGateLists(unittest.TestCase):
             "src/runtime/world/shaders/fbm_tile.gdshaderinc",
             "src/runtime/world/waterfalls.gd",
             "src/runtime/houses/house_kit_crown.gd",
+            "src/runtime/houses/street_dressing.gd",
             "src/runtime/app/world_hover.gd",
             "src/runtime/render/shader_warmup.gd",
+            "src/runtime/render/graphics_settings.gd",
+            "src/runtime/rooms/room_ways_builder.gd",
+            "src/runtime/bodies/rig_pool.gd",
+            "src/runtime/world/cover_settle.gd",
+            "src/shared/rooms/ground_producer.gd",
+            "src/runtime/core/gpu_readback.gd",
             "tools/warm_kinds_census.gd",
             "src/runtime/world/deleted_former_owner.gd",
         )
@@ -104,11 +111,8 @@ class RealGateLists(unittest.TestCase):
         must_skip = (
             "docs/agents/skills.md",
             "bake/cave_shell/field.py",
-            "src/runtime/render/graphics_settings.gd",
-            "src/runtime/rooms/room_ways_builder.gd",
-            "src/runtime/bodies/rig_pool.gd",
-            "src/runtime/world/cover_settle.gd",
-            "src/shared/rooms/ground_producer.gd",
+            "tools/status_workers.py",
+            "src/runtime/launcher/launcher_window.gd",
             "assets/house_parts/bree_line/green.png",
         )
         for path in must_skip:

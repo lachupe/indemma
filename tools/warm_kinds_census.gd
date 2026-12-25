@@ -153,6 +153,7 @@ func figure(path: String, preview: bool) -> void:
 	var resolved: String = BodyModel.texture_variant(path, preview)
 	var scene: PackedScene = BodyModel.load_scene(resolved)
 	if scene == null:
+		unread.append("%s: creature model could not be loaded (%s)" % [path, resolved])
 		return
 	var body: Node = scene.instantiate()
 	if body is GeometryInstance3D:
