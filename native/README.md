@@ -144,14 +144,13 @@ GDScript stays the fallback; it is on by default with fast rooms (above).
   - plain;
   - against `--native-bands --plan-workers=2`.
 - The bodies themselves are about 50 times faster: 19 bands/s in GDScript against 970 bands/s on one C++ worker and
-  about 1,800 on two (tools/band_body_probe.gd --mode=throughput).
+  about 1,800 on two (a probe since removed).
 - One window run with C++ on 2 workers took 105-170 ms a room, against 89 ms plain, on battery. Those fill frames were main-thread work. This is not measured headless yet.
 
 ## Checks
 
 - `tests/native_bands_smoke.gd` (no map) compares the C++ code with GDScript: the random draws, the ground and 60 bodies.
-- `tools/band_body_probe.gd --mode=compare` does the same over the map's own bands. 2,656 bands were identical, with 55,132
-  transforms bit for bit.
+- A probe over the map's own bands (since removed) found 2,656 bands identical, with 55,132 transforms bit for bit.
 
 # Tracy (developer build)
 

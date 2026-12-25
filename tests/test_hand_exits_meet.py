@@ -67,6 +67,21 @@ class Rule(unittest.TestCase):
         both = layer(r1=line((12, 10, 0), (10, 10, 0)), r2=line((12, 10, 1), (10, 10, 1)))
         self.assertEqual(meet.separated(stair, both, MEMBERS), [])
 
+    def test_on_a_hillside_rooms_meet_where_their_floors_do(self):
+        hill = {"storey": 0, "area": [9.0, 8.0, 13.0, 16.0], "lines": [{"x": 10.0, "points": [[10.5, 0.0], [13.5, 9.2]]}], "rooms": ["mm:2"],
+                "evidence": "made"}
+        climb = rooms(room(1, 10, 10, 0, up=2), room(2, 10, 10, 1, down=1))
+        foot = layer(r1=line((10, 10, 0), (10, 10, 0)), r2=line((10, 12, 0), (10, 10, 1), size=(1, 3)))
+        self.assertEqual(meet.separated(climb, foot, MEMBERS), [("1", "2", "up")])
+        foot["spaces"] = {SPACE: {"hillside": hill}}
+        self.assertEqual(meet.separated(climb, foot, MEMBERS), [])
+        beside_the_top = dict(foot, rooms=layer(r1=line((11, 13, 0), (10, 10, 0)), r2=line((10, 12, 0), (10, 10, 1), size=(1, 3)))["rooms"])
+        self.assertEqual(meet.separated(climb, beside_the_top, MEMBERS), [("1", "2", "up")])
+        beside_the_foot = dict(foot, rooms=layer(r1=line((11, 11, 0), (10, 10, 0)), r2=line((10, 12, 0), (10, 10, 1), size=(1, 3)))["rooms"])
+        self.assertEqual(meet.separated(climb, beside_the_foot, MEMBERS), [])
+        falls = rooms(room(1, 10, 10, 0, down=2), room(2, 10, 10, -1, up=1))
+        self.assertEqual(meet.separated(falls, beside_the_foot, MEMBERS), [("1", "2", "down")])
+
     def test_rooms_of_two_frames_are_not_judged(self):
         members = {"mm:1": {SPACE}, "mm:2": {"space:other"}}
         self.assertEqual(meet.separated(PAIR, layer(r1=line((7, 14, 0), (10, 10, 0))), members), [])

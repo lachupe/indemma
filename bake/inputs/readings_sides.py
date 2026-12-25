@@ -12,7 +12,7 @@ onto the kinds the client draws today (OverlaySchema.BOUNDARY_KINDS):
 
 Natural sides never become stone: today's stone without a kit is a straight box on the cell's edge, and nothing natural
 may stand on a straight line or a cell edge. Rock and hedge are drawn as bands across the edge that wander
-(RoomBands.build_band(), RoomHedges.build_hedge_run()).
+(RoomHedges.build_hedge_run(), the bake's side pieces).
 
 Left out, and counted in the report:
   - a side with a way through it: this room's own exit that way (MMapper's NO_EXIT flag closes it), or another room's
