@@ -11,6 +11,7 @@ worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/bottom_bars_smoke.gd"
 deep_check: "Layout check at 1280x720 and 1600x900; no extra deep check beyond bottom_bars_smoke"
+track: "Testing track"
 ---
 
 # FIX.1732 — Group calls banner and line centre on the whole screen and can overlap the Log
