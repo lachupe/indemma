@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "842a208f4c50", "verdict": "land", "check": ["way_placement_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1711.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1711 — way_placement_smoke red after nb1225: 93651's way down off its plate, 101335 down / 8020 wrong builder or rise
@@ -45,3 +46,14 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-25 · 842a208f4c50 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 842a208f4c50
+- verdict: land
+- check: way_placement_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-1711.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
