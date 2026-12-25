@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — A small stone building's floor no longer lets the ground show through beside it, such as the dirt wedge and dark strip inside the sentry house before Tharbad's north gate.
+
 ## 2026-12-25 — Small elven houses in Rivendell and the Grey Havens have the same roofs as their neighbours
 
 ## 2026-12-25 — Roofed rooms share one shade mesh, so the sheets can be drawn together.
@@ -294,5 +296,3 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-24 — The camp in the rolling hills is a tent camp at the end of a rocky path instead of a white gate.
 
 ## 2026-12-24 — The camp in the rolling hills is a tent camp at the end of a rocky path instead of a white gate.
-
-## 2026-12-24 — Ruined houses now have rubble and broken wood lying in them.
