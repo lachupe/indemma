@@ -79,7 +79,11 @@ def edges_by_room(edges: list[dict]) -> dict[tuple[str, str], list[dict]]:
 
 
 def settlements(courses: dict) -> list[str]:
-    return sorted({str(row["space"]) for row in hand_layers.gems() if row.get("settlement") and str(row["space"]) in courses})
+    return sorted({
+        str(row["space"])
+        for row in hand_layers.gems()
+        if (row.get("settlement") or str(row.get("model", "")).endswith("-small")) and str(row["space"]) in courses
+    })
 
 
 def face_of(edge: dict, room: str) -> str:

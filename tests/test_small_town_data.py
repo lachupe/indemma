@@ -154,7 +154,7 @@ class SmallTownDataTest(unittest.TestCase):
     def test_the_walled_settlement_row_is_read_and_gets_its_lines_thickness_and_gate(self):
         row = self.walled_row()
         self.assertEqual(hand_layers.gem_fault(row), "")
-        self.assertEqual(hand_layers.settlement_fault(row), "")
+        self.assertEqual(hand_layers.settlement_fault(dict(row, settlement=True)), "")
         placed = dict(row, centre=[213, -78], half=[7.5, 7.5], turn=0.0, scale=1.0)
         line = socket_fit.hedge_line(placed)
         self.assertEqual(sorted(line["lines"]), ["east", "north", "south", "west"])
@@ -171,12 +171,21 @@ class SmallTownDataTest(unittest.TestCase):
 
     def test_a_composed_gem_without_parts_or_kit_is_still_refused_unless_it_is_a_settlement(self):
         row = dict(self.walled_row())
+        row.pop("piece", None)
         row.pop("parts", None)
         row.pop("kit", None)
+        row["model"] = "composed:bree"
         row["settlement"] = False
         self.assertEqual(hand_layers.gem_fault(row), "a composed gem names its parts or a kit")
         row["settlement"] = True
         self.assertEqual(hand_layers.gem_fault(row), "")
+
+    def test_bree_small_models_match_current_town_inputs(self):
+        from pathlib import Path
+        from tools.house_lab import bree_small
+        out = Path(__file__).resolve().parents[1] / "assets/house_parts/small_towns"
+        self.assertEqual(bree_small.check_existing(out, "bree_a", 1.0), 0)
+        self.assertEqual(bree_small.check_existing(out, "bree_b", 1.5), 0)
 
 
 if __name__ == "__main__":

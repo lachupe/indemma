@@ -1,0 +1,824 @@
+from __future__ import annotations
+
+import argparse
+import gzip
+import hashlib
+import json
+import math
+import struct
+import subprocess
+import sys
+import zlib
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+CELL = 16.0
+STEEP = 1.4
+RISE = 5.5
+LIFT = 0.03
+EAVES = 1.7
+ROOMY = 0.15
+BED_HALF = 7.45
+RIM_INNER = 3.2
+RIM_OUTER = 5.6
+SLOPE_FADE_IN = 4.6
+SLOPE_FADE_OUT = 6.9
+LAND_GAIN = 0.92
+DRY_EARTH = np.array([0.45, 0.40, 0.31], dtype=np.float64)
+WORN_EARTH = np.array([0.52, 0.46, 0.36], dtype=np.float64)
+GRAVEL_TONE = np.array([0.51, 0.48, 0.43], dtype=np.float64)
+STONY_TONE = np.array([0.48, 0.47, 0.44], dtype=np.float64)
+DIKE_TONE = np.array([0.42, 0.38, 0.29], dtype=np.float64)
+LOD0_LIMIT = 19500
+LOD1_LIMIT = 4900
+LOD2_LIMIT = 300
+
+
+def srgb_hex(code: str) -> np.ndarray:
+    c = code.lstrip("#")
+    return np.array([int(c[i:i + 2], 16) / 255.0 for i in (0, 2, 4)], dtype=np.float64)
+
+
+def to_linear(v: np.ndarray) -> np.ndarray:
+    return np.where(v <= 0.04045, v / 12.92, ((np.maximum(v, 0.0) + 0.055) / 1.055) ** 2.4)
+
+
+def from_linear(v: np.ndarray) -> np.ndarray:
+    v = np.maximum(v, 0.0)
+    return np.where(v <= 0.0031308, v * 12.92, 1.055 * (v ** (1.0 / 2.4)) - 0.055)
+
+
+def smoothstep(edge0: float, edge1: float, x: float) -> float:
+    t = max(0.0, min(1.0, (x - edge0) / max(edge1 - edge0, 1e-9)))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def hash2(x: float, z: float) -> float:
+    s = math.sin(x * 12.9898 + z * 78.233) * 43758.5453
+    return s - math.floor(s)
+
+
+def mean_tone(doc: dict, kind: str, painted: str) -> np.ndarray:
+    row = doc["materials"].get(kind, {})
+    if "layer" not in row:
+        raw = painted or row.get("colour") or row.get("tint") or "8a857c"
+        return srgb_hex(raw)
+    raw = painted or row.get("tint") or "ffffff"
+    tint = to_linear(srgb_hex(raw))
+    mean = to_linear(srgb_hex(next(layer["mean"] for layer in doc["layers"] if layer["id"] == row["layer"])))
+    if painted:
+        luma = mean[0] * 0.299 + mean[1] * 0.587 + mean[2] * 0.114
+        even = float(row.get("even", 0.0))
+        grain = luma + (0.78 - luma) * (0.5 + 0.5 * even)
+        coat = float(row.get("coat", 0.0))
+        mean = mean + (grain - mean) * coat
+    return from_linear(mean * tint)
+
+
+def unblued(doc: dict, tone: np.ndarray) -> np.ndarray:
+    if tone[2] > tone[0] and tone[2] > tone[1] * 0.95:
+        return mean_tone(doc, "plaster", "cbbb9f")
+    return tone
+
+
+def anchor_shade(anchor: str) -> float:
+    digest = hashlib.sha256(anchor.encode("utf-8")).digest()
+    val = int.from_bytes(digest[:4], "little") / 4294967295.0
+    return (val - 0.5) * 0.12
+
+
+def load_bree_gem() -> dict:
+    doc = json.loads((ROOT / "data/overlays/gems_hand.json").read_text(encoding="utf-8"))
+    for row in doc.get("gems", []):
+        if row.get("id") == "gem.bree":
+            return row
+    raise ValueError("gem.bree not found in data/overlays/gems_hand.json")
+
+
+def input_fingerprint(grow: float) -> str:
+    h = hashlib.sha256()
+    h.update(f"bree-small-v1|grow={grow:.3f}\n".encode("utf-8"))
+    for rel in (
+        "data/house_kit/bree_crowns.json",
+        "data/house_kit/small_rings.json",
+        "data/house_kit/materials.json",
+        "data/vocab/ground_colours.json",
+    ):
+        h.update(rel.encode("utf-8"))
+        h.update((ROOT / rel).read_bytes())
+    gem = load_bree_gem()
+    stable_gem = {k: gem.get(k) for k in ("size", "cells", "enclosure", "ditch", "turn")}
+    h.update(json.dumps(stable_gem, sort_keys=True).encode("utf-8"))
+    return h.hexdigest()
+
+
+def load_frame_land(world_dir: Path) -> dict:
+    raw = (world_dir / "frame_land.bin").read_bytes()
+    if raw[:1] == b"Z":
+        raw = subprocess.run(["zstd", "-d", "-c"], input=raw[1:], capture_output=True, check=True).stdout
+    elif raw[:1] == b"D":
+        raw = zlib.decompress(raw[1:])
+    if raw[:4] != b"FLND":
+        raise ValueError("unexpected frame_land.bin magic")
+    hlen = struct.unpack_from("<I", raw, 4)[0]
+    hdr = json.loads(raw[8:8 + hlen].decode("utf-8"))
+    body = raw[8 + hlen:]
+    entry = hdr["frames"]["space:bree"]
+    per = int(hdr["per"])
+    wide = int(entry["wide"]) * per
+    deep = int(entry["deep"]) * per
+    count = int(entry["count"])
+    offset = int(entry["offset"])
+    heights = np.frombuffer(body, dtype="<i2", count=count, offset=offset).astype(np.float64).reshape(deep, wide) / 100.0
+    kinds = np.frombuffer(body, dtype=np.uint8, count=count, offset=offset + 2 * count).reshape(deep, wide)
+    cover = np.frombuffer(body, dtype=np.uint8, count=count, offset=int(entry["cover_offset"])).reshape(deep, wide)
+    return {
+        "west": float(entry["west"]),
+        "north": float(entry["north"]),
+        "wide": wide,
+        "deep": deep,
+        "per": per,
+        "heights": heights,
+        "kinds": kinds,
+        "cover": cover,
+    }
+
+
+def load_world_ground(world_dir: Path) -> dict:
+    wj = json.loads((world_dir / "world.json").read_text(encoding="utf-8"))
+    box = wj["box"]
+    g = wj["ground"]
+    raw = zlib.decompress((world_dir / g["file"]).read_bytes())
+    arr = np.frombuffer(raw, dtype=np.uint8).reshape(int(g["height"]), int(g["width"]), 3).astype(np.float64) / 255.0
+    return {
+        "west": float(box["west"]),
+        "north": float(box["north"]),
+        "tpr": float(g["texels_per_room"]),
+        "rgb": arr,
+    }
+
+
+def sample_world_ground(wg: dict, cell_x: float, cell_y: float) -> np.ndarray:
+    h, w, _ = wg["rgb"].shape
+    u = (cell_x - wg["west"]) * wg["tpr"]
+    v = (wg["north"] - cell_y) * wg["tpr"]
+    i0 = max(0, min(w - 2, int(math.floor(u))))
+    j0 = max(0, min(h - 2, int(math.floor(v))))
+    fx = max(0.0, min(1.0, u - i0))
+    fy = max(0.0, min(1.0, v - j0))
+    c00 = wg["rgb"][j0, i0]
+    c10 = wg["rgb"][j0, i0 + 1]
+    c01 = wg["rgb"][j0 + 1, i0]
+    c11 = wg["rgb"][j0 + 1, i0 + 1]
+    return (c00 * (1.0 - fx) + c10 * fx) * (1.0 - fy) + (c01 * (1.0 - fx) + c11 * fx) * fy
+
+
+def sample_frame_land(fl: dict, wx: float, wz: float) -> tuple[float, int]:
+    cell_x = wx / CELL
+    cell_y = -wz / CELL
+    u = (cell_x - fl["west"] + 0.5) * fl["per"] - 0.5
+    v = (fl["north"] - cell_y + 0.5) * fl["per"] - 0.5
+    i0 = max(0, min(fl["wide"] - 2, int(math.floor(u))))
+    j0 = max(0, min(fl["deep"] - 2, int(math.floor(v))))
+    fx = max(0.0, min(1.0, u - i0))
+    fy = max(0.0, min(1.0, v - j0))
+    h00 = fl["heights"][j0, i0]
+    h10 = fl["heights"][j0, i0 + 1]
+    h01 = fl["heights"][j0 + 1, i0]
+    h11 = fl["heights"][j0 + 1, i0 + 1]
+    h = (h00 * (1.0 - fx) + h10 * fx) * (1.0 - fy) + (h01 * (1.0 - fx) + h11 * fx) * fy
+    ci = max(0, min(fl["wide"] - 1, int(round(u))))
+    cj = max(0, min(fl["deep"] - 1, int(round(v))))
+    return float(h), int(fl["cover"][cj, ci])
+
+
+class MeshBuilder:
+    def __init__(self) -> None:
+        self.verts: list[tuple[float, float, float]] = []
+        self.norms: list[tuple[float, float, float]] = []
+        self.cols: list[tuple[float, float, float, float]] = []
+        self.indices: list[int] = []
+
+    def add_tri(self, p0: np.ndarray, p1: np.ndarray, p2: np.ndarray, c0: np.ndarray, c1: np.ndarray | None = None, c2: np.ndarray | None = None, n0: np.ndarray | None = None, n1: np.ndarray | None = None, n2: np.ndarray | None = None) -> None:
+        e1 = p1 - p0
+        e2 = p2 - p0
+        cross = np.cross(e1, e2)
+        length = float(np.linalg.norm(cross))
+        if length < 1e-10:
+            return
+        flat = cross / length
+        base = len(self.verts)
+        for p, c, n in (
+            (p0, c0, flat if n0 is None else n0),
+            (p1, c0 if c1 is None else c1, flat if n1 is None else n1),
+            (p2, c0 if c2 is None else c2, flat if n2 is None else n2),
+        ):
+            self.verts.append((-float(p[0]), float(p[1]), -float(p[2])))
+            self.norms.append((-float(n[0]), float(n[1]), -float(n[2])))
+            self.cols.append((
+                float(max(0.0, min(1.0, c[0]))),
+                float(max(0.0, min(1.0, c[1]))),
+                float(max(0.0, min(1.0, c[2]))),
+                1.0,
+            ))
+        self.indices.extend((base, base + 1, base + 2))
+
+    def add_fan(self, corners: list[np.ndarray], colour: np.ndarray) -> None:
+        if len(corners) < 3:
+            return
+        for i in range(1, len(corners) - 1):
+            self.add_tri(corners[0], corners[i + 1], corners[i], colour)
+
+    def add_box(self, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, wall_col: np.ndarray, roof_col: np.ndarray | None = None) -> None:
+        top_col = wall_col if roof_col is None else roof_col
+        p000 = np.array([x0, y0, z0])
+        p100 = np.array([x1, y0, z0])
+        p101 = np.array([x1, y0, z1])
+        p001 = np.array([x0, y0, z1])
+        p010 = np.array([x0, y1, z0])
+        p110 = np.array([x1, y1, z0])
+        p111 = np.array([x1, y1, z1])
+        p011 = np.array([x0, y1, z1])
+        self.add_fan([p010, p011, p111, p110], top_col)
+        self.add_fan([p001, p101, p111, p011], wall_col)
+        self.add_fan([p100, p000, p010, p110], wall_col)
+        self.add_fan([p000, p001, p011, p010], wall_col)
+        self.add_fan([p101, p100, p110, p111], wall_col)
+
+    def add_gable_house(self, x0: float, y0: float, z0: float, x1: float, y_eave: float, y_ridge: float, z1: float, wall_col: np.ndarray, roof_col: np.ndarray) -> None:
+        self.add_box(x0, y0, z0, x1, y_eave, z1, wall_col, wall_col)
+        w = x1 - x0
+        d = z1 - z0
+        if w >= d:
+            zm = 0.5 * (z0 + z1)
+            r0 = np.array([x0, y_ridge, zm])
+            r1 = np.array([x1, y_ridge, zm])
+            a0 = np.array([x0, y_eave, z0])
+            a1 = np.array([x1, y_eave, z0])
+            b0 = np.array([x0, y_eave, z1])
+            b1 = np.array([x1, y_eave, z1])
+            self.add_fan([a0, r0, r1, a1], roof_col)
+            self.add_fan([b1, r1, r0, b0], roof_col)
+            self.add_fan([a0, b0, r0], wall_col)
+            self.add_fan([b1, a1, r1], wall_col)
+        else:
+            xm = 0.5 * (x0 + x1)
+            r0 = np.array([xm, y_ridge, z0])
+            r1 = np.array([xm, y_ridge, z1])
+            a0 = np.array([x0, y_eave, z0])
+            a1 = np.array([x0, y_eave, z1])
+            b0 = np.array([x1, y_eave, z0])
+            b1 = np.array([x1, y_eave, z1])
+            self.add_fan([a1, r1, r0, a0], roof_col)
+            self.add_fan([b0, r0, r1, b1], roof_col)
+            self.add_fan([a0, r0, b0], wall_col)
+            self.add_fan([b1, r1, a1], wall_col)
+
+    def tri_count(self) -> int:
+        return len(self.indices) // 3
+
+
+def write_glb(path: Path, builder: MeshBuilder, extras: dict) -> dict:
+    pos = np.asarray(builder.verts, dtype="<f4")
+    nrm = np.asarray(builder.norms, dtype="<f4")
+    col = np.asarray(builder.cols, dtype="<f4")
+    idx = np.asarray(builder.indices, dtype="<u4")
+    pmin = pos.min(axis=0).tolist()
+    pmax = pos.max(axis=0).tolist()
+    chunks = [pos.tobytes(), nrm.tobytes(), col.tobytes(), idx.tobytes()]
+    views = []
+    offsets = []
+    cur = 0
+    for chunk in chunks:
+        pad = (4 - (cur % 4)) % 4
+        cur += pad
+        offsets.append(cur)
+        views.append({"buffer": 0, "byteOffset": cur, "byteLength": len(chunk)})
+        cur += len(chunk)
+    bin_buf = bytearray(cur)
+    for off, chunk in zip(offsets, chunks, strict=True):
+        bin_buf[off:off + len(chunk)] = chunk
+    while len(bin_buf) % 4:
+        bin_buf.append(0)
+    gltf = {
+        "asset": {"version": "2.0", "generator": "indemma-bree-small", "extras": extras},
+        "scene": 0,
+        "scenes": [{"nodes": [0]}],
+        "nodes": [{"mesh": 0, "name": path.stem}],
+        "materials": [{
+            "name": "BreeSmall",
+            "pbrMetallicRoughness": {
+                "baseColorFactor": [1.0, 1.0, 1.0, 1.0],
+                "metallicFactor": 0.0,
+                "roughnessFactor": 0.94,
+            },
+        }],
+        "meshes": [{
+            "name": path.stem,
+            "primitives": [{
+                "attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2},
+                "indices": 3,
+                "material": 0,
+            }],
+        }],
+        "accessors": [
+            {"bufferView": 0, "componentType": 5126, "count": len(pos), "type": "VEC3", "min": pmin, "max": pmax},
+            {"bufferView": 1, "componentType": 5126, "count": len(nrm), "type": "VEC3"},
+            {"bufferView": 2, "componentType": 5126, "count": len(col), "type": "VEC4"},
+            {"bufferView": 3, "componentType": 5125, "count": len(idx), "type": "SCALAR"},
+        ],
+        "bufferViews": views,
+        "buffers": [{"byteLength": len(bin_buf)}],
+    }
+    json_bytes = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
+    while len(json_bytes) % 4:
+        json_bytes += b" "
+    total = 12 + 8 + len(json_bytes) + 8 + len(bin_buf)
+    header = struct.pack("<4sII", b"glTF", 2, total)
+    jchunk = struct.pack("<II", len(json_bytes), 0x4E4F534A) + json_bytes
+    bchunk = struct.pack("<II", len(bin_buf), 0x004E4942) + bytes(bin_buf)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(header + jchunk + bchunk)
+    return {"tris": len(idx) // 3, "min": pmin, "max": pmax}
+
+
+def load_bree_data(world_dir: Path, grow: float) -> dict:
+    gem = load_bree_gem()
+    edges = json.loads(gzip.open(world_dir / "edges.json.gz", "rt", encoding="utf-8").read())
+    rows = dict(edges["frames"]["space:bree"]["rooms"])
+    rows.update(edges["frames"].get("space:bree-taphouse", {}).get("rooms", {}))
+    crowns = json.loads((ROOT / "data/house_kit/bree_crowns.json").read_text(encoding="utf-8"))["crowns"]
+    ring = json.loads((ROOT / "data/house_kit/small_rings.json").read_text(encoding="utf-8"))["rings"].get("space:bree", {})
+    materials = json.loads((ROOT / "data/house_kit/materials.json").read_text(encoding="utf-8"))
+    ground_colours = json.loads((ROOT / "data/vocab/ground_colours.json").read_text(encoding="utf-8"))["colours"]
+    fl = load_frame_land(world_dir)
+    wg = load_world_ground(world_dir)
+
+    owned = {room: anchor for anchor, crown in crowns.items() for room in crown["rooms"]}
+    found = []
+    for rid, r in rows.items():
+        if r[4] != 0:
+            continue
+        kind = "house" if rid in owned else ("open" if r[8] == "open" else "")
+        if not kind:
+            continue
+        x0, x1 = float(r[0]) * CELL, float(r[0] + r[2]) * CELL
+        z0, z1 = -float(r[1] + r[3]) * CELL, -float(r[1]) * CELL
+        found.append({
+            "id": rid,
+            "kind": kind,
+            "floor": float(r[5]),
+            "x0": x0,
+            "x1": x1,
+            "z0": z0,
+            "z1": z1,
+            "terrain": str(r[9]),
+        })
+    found.sort(key=lambda p: (p["floor"], int(p["id"])))
+    plots: list[dict] = []
+    for p in found:
+        if not any(
+            min(p["x1"], o["x1"]) - max(p["x0"], o["x0"]) > 0.1
+            and min(p["z1"], o["z1"]) - max(p["z0"], o["z0"]) > 0.1
+            for o in plots
+        ):
+            plots.append(p)
+
+    enc = gem["enclosure"]
+    half_bed = float(gem["size"][0]) * 0.5
+    inset = float(enc.get("inset", 1.5))
+    thick = float(enc.get("thick", 1.26))
+    line = half_bed - inset - 1.0
+    if "lines" in enc:
+        line = float(enc["lines"]["east"])
+    else:
+        line = 5.0
+    inner_half = line - thick * 0.5
+
+    def pad_rect(p: dict) -> tuple[float, float, float, float]:
+        g = EAVES if grow > 1.0 and p["kind"] == "house" else 0.0
+        return p["x0"] - g, p["z0"] - g, p["x1"] + g, p["z1"] + g
+
+    if grow > 1.0:
+        rects = [pad_rect(p) for p in plots]
+        bx0 = min(r[0] for r in rects)
+        bz0 = min(r[1] for r in rects)
+        bx1 = max(r[2] for r in rects)
+        bz1 = max(r[3] for r in rects)
+        bw, bd = bx1 - bx0, bz1 - bz0
+        base_scale = min((2.0 * inner_half) / bw, (2.0 * inner_half) / bd) * grow
+        win_w = (2.0 * inner_half) / base_scale
+        win_d = (2.0 * inner_half) / base_scale
+
+        def best_start(axis: int, first: float, span: float) -> float:
+            cands = [first] + [r[axis] for r in rects]
+            best_s, best_sc = first, -1.0
+            for s in cands:
+                sc = 0.0
+                for p, r in zip(plots, rects, strict=True):
+                    if r[axis] >= s - 0.01 and r[axis + 2] <= s + span + 0.01:
+                        area = (p["x1"] - p["x0"]) * (p["z1"] - p["z0"])
+                        sc += area * (ROOMY if p["kind"] == "open" else 1.0)
+                if sc > best_sc + 0.001:
+                    best_sc, best_s = sc, s
+            return best_s
+
+        lx0 = best_start(0, bx0, win_w) if bw > win_w else bx0
+        lz0 = best_start(1, bz0, win_d) if bd > win_d else bz0
+        lost = set()
+        for p, r in zip(plots, rects, strict=True):
+            if r[0] < lx0 - 0.01 or r[2] > lx0 + win_w + 0.01 or r[1] < lz0 - 0.01 or r[3] > lz0 + win_d + 0.01:
+                lost.add(p["id"])
+        for crown in crowns.values():
+            if any(room in lost for room in crown["rooms"]):
+                lost.update(crown["rooms"])
+        kept = [p for p in plots if p["id"] not in lost]
+        if kept:
+            plots = kept
+
+    by_id = {p["id"]: p for p in plots}
+    rects = [pad_rect(p) for p in plots]
+    bx0 = min(r[0] for r in rects)
+    bz0 = min(r[1] for r in rects)
+    bx1 = max(r[2] for r in rects)
+    bz1 = max(r[3] for r in rects)
+    if grow <= 1.0 and ring:
+        for run in ring.get("runs", []):
+            reach = float(run.get("thick", 1.6)) * 0.5 + float(run.get("over", 0.35))
+            for pt in run.get("points", []):
+                bx0 = min(bx0, float(pt[0]) - reach)
+                bx1 = max(bx1, float(pt[0]) + reach)
+                bz0 = min(bz0, float(pt[1]) - reach)
+                bz1 = max(bz1, float(pt[1]) + reach)
+    scale = min((2.0 * inner_half) / max(bx1 - bx0, 1.0), (2.0 * inner_half) / max(bz1 - bz0, 1.0))
+    cx = 0.5 * (bx0 + bx1)
+    cz = 0.5 * (bz0 + bz1)
+    base_floor = min(p["floor"] for p in plots)
+    standing = {}
+    for anchor, crown in crowns.items():
+        rooms = crown["rooms"]
+        grounded = [r for r in rooms if r in rows and rows[r][4] == 0]
+        if grounded and all(r in by_id and by_id[r]["kind"] == "house" for r in grounded):
+            standing[anchor] = crown
+
+    return {
+        "gem": gem,
+        "plots": plots,
+        "by_id": by_id,
+        "crowns": standing,
+        "ring": ring,
+        "materials": materials,
+        "ground_colours": ground_colours,
+        "fl": fl,
+        "wg": wg,
+        "scale": scale,
+        "cx": cx,
+        "cz": cz,
+        "base_floor": base_floor,
+        "inner_half": inner_half,
+        "line": line,
+    }
+
+
+def bed_to_town(data: dict, bx: float, bz: float) -> tuple[float, float]:
+    return data["cx"] + bx / data["scale"], data["cz"] + bz / data["scale"]
+
+
+def town_to_bed(data: dict, tx: float, tz: float) -> tuple[float, float]:
+    return (tx - data["cx"]) * data["scale"], (tz - data["cz"]) * data["scale"]
+
+
+def ground_height(data: dict, bx: float, bz: float) -> float:
+    tx, tz = bed_to_town(data, bx, bz)
+    fl_h, _ = sample_frame_land(data["fl"], tx, tz)
+    raw = max(0.0, (fl_h - data["base_floor"]) * data["scale"] * RISE + LIFT)
+    edge = max(abs(bx), abs(bz))
+    fade = 1.0 - smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, edge)
+    h = raw * fade
+    line = data["line"]
+    ditch_near = line + 0.63 + 0.05
+    ditch_far = ditch_near + 0.75
+    on_west = bx < -ditch_near and bx > -ditch_far and abs(bz) > 2.4 and abs(bz) < ditch_far
+    on_east = bx > ditch_near and bx < ditch_far and abs(bz) > 2.4 and abs(bz) < ditch_far
+    on_south = bz > ditch_near and bz < ditch_far and abs(bx) < ditch_far
+    if on_west or on_east or on_south:
+        h = min(h, 0.01)
+    return max(0.0, h)
+
+
+def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
+    cell_x = float(data["gem"]["cells"][0][0]) + bx / CELL
+    cell_y = float(data["gem"]["cells"][0][1]) - bz / CELL
+    surround = sample_world_ground(data["wg"], cell_x, cell_y) * LAND_GAIN
+
+    tx, tz = bed_to_town(data, bx, bz)
+    _, layer = sample_frame_land(data["fl"], tx, tz)
+    field_col = srgb_hex(data["ground_colours"]["FIELD"])
+    noise = hash2(math.floor(bx * 2.0), math.floor(bz * 2.0))
+    grass = (field_col * 0.72 + DRY_EARTH * 0.28) * (0.94 + 0.10 * noise) * LAND_GAIN
+    if layer == 3:
+        inside = (WORN_EARTH * 0.78 + grass * 0.22) * (0.95 + 0.08 * noise) * LAND_GAIN
+    elif layer == 7:
+        inside = GRAVEL_TONE * (0.95 + 0.08 * noise) * LAND_GAIN
+    elif layer in (11, 13):
+        inside = STONY_TONE * (0.95 + 0.08 * noise) * LAND_GAIN
+    else:
+        inside = grass
+
+    edge = max(abs(bx), abs(bz))
+    rim_t = smoothstep(RIM_INNER, RIM_OUTER, edge)
+    col = inside * (1.0 - rim_t) + surround * rim_t
+
+    line = data["line"]
+    ditch_near = line + 0.63 + 0.05
+    ditch_far = ditch_near + 0.65
+    on_dike = (
+        (bx < -ditch_near and bx > -ditch_far and abs(bz) > 2.4 and abs(bz) < ditch_far)
+        or (bx > ditch_near and bx < ditch_far and abs(bz) > 2.4 and abs(bz) < ditch_far)
+        or (bz > ditch_near and bz < ditch_far and abs(bx) < ditch_far)
+    )
+    if on_dike:
+        col = col * 0.55 + (DIKE_TONE * LAND_GAIN) * 0.45
+
+    if abs(bz) < 1.05 and (bx < -data["inner_half"] + 0.4 or bx > data["inner_half"] - 0.4):
+        road_t = 1.0 - smoothstep(0.55, 1.05, abs(bz))
+        col = col * (1.0 - 0.65 * road_t) + (GRAVEL_TONE * LAND_GAIN) * (0.65 * road_t)
+
+    return np.clip(col, 0.0, 1.0)
+
+
+def add_ground_grid(builder: MeshBuilder, data: dict, steps: int) -> None:
+    coords = np.linspace(-BED_HALF, BED_HALF, steps + 1)
+    n = steps + 1
+    hs = np.zeros((n, n), dtype=np.float64)
+    cols = np.zeros((n, n, 3), dtype=np.float64)
+    for j in range(n):
+        for i in range(n):
+            hs[j, i] = ground_height(data, float(coords[i]), float(coords[j]))
+            cols[j, i] = ground_colour(data, float(coords[i]), float(coords[j]))
+    norms = np.zeros((n, n, 3), dtype=np.float64)
+    step_w = (2.0 * BED_HALF) / steps
+    for j in range(n):
+        for i in range(n):
+            il, ir = max(0, i - 1), min(n - 1, i + 1)
+            ju, jd = max(0, j - 1), min(n - 1, j + 1)
+            dx = (hs[j, il] - hs[j, ir]) / max((ir - il) * step_w, 1e-6)
+            dz = (hs[ju, i] - hs[jd, i]) / max((jd - ju) * step_w, 1e-6)
+            nv = np.array([dx, 1.0, dz], dtype=np.float64)
+            norms[j, i] = nv / np.linalg.norm(nv)
+    for j in range(steps):
+        for i in range(steps):
+            p00 = np.array([coords[i], hs[j, i], coords[j]])
+            p10 = np.array([coords[i + 1], hs[j, i + 1], coords[j]])
+            p01 = np.array([coords[i], hs[j + 1, i], coords[j + 1]])
+            p11 = np.array([coords[i + 1], hs[j + 1, i + 1], coords[j + 1]])
+            builder.add_tri(p01, p10, p11, cols[j + 1, i], cols[j, i + 1], cols[j + 1, i + 1], norms[j + 1, i], norms[j, i + 1], norms[j + 1, i + 1])
+            builder.add_tri(p01, p00, p10, cols[j + 1, i], cols[j, i], cols[j, i + 1], norms[j + 1, i], norms[j, i], norms[j, i + 1])
+
+
+def crown_pose(data: dict, crown: dict) -> tuple[float, float, float]:
+    anchor = data["by_id"][crown["rooms"][0]]
+    tx = 0.5 * (anchor["x0"] + anchor["x1"])
+    tz = 0.5 * (anchor["z0"] + anchor["z1"])
+    bx, bz = town_to_bed(data, tx, tz)
+    by = ground_height(data, bx, bz)
+    return bx, by, bz
+
+
+def add_ring_wall(builder: MeshBuilder, data: dict, coarse: bool) -> None:
+    ring = data["ring"]
+    if not ring:
+        return
+    scale = data["scale"]
+    mat_doc = data["materials"]
+    for run in ring.get("runs", []):
+        pts = run.get("points", [])
+        if len(pts) < 2:
+            continue
+        paint = run.get("paint", ["stone", ""])
+        col = unblued(mat_doc, mean_tone(mat_doc, str(paint[0]), str(paint[1])))
+        thick = max(float(run.get("thick", 1.6)) * scale * 0.5, 0.04)
+        height = float(run.get("height", 5.0)) * scale * STEEP
+        for a, b in zip(pts[:-1], pts[1:], strict=True):
+            ax, az = town_to_bed(data, float(a[0]), float(a[1]))
+            bx, bz = town_to_bed(data, float(b[0]), float(b[1]))
+            if max(abs(ax), abs(az)) > data["inner_half"] + 0.1 and max(abs(bx), abs(bz)) > data["inner_half"] + 0.1:
+                continue
+            dx, dz = bx - ax, bz - az
+            seg = math.hypot(dx, dz)
+            if seg < 1e-4:
+                continue
+            nx, nz = -dz / seg * thick, dx / seg * thick
+            ya = ground_height(data, ax, az)
+            yb = ground_height(data, bx, bz)
+            y0 = max(0.0, min(ya, yb) - 0.03)
+            y1 = max(ya, yb) + height
+            p0 = np.array([ax - nx, y0, az - nz])
+            p1 = np.array([bx - nx, y0, bz - nz])
+            p2 = np.array([bx + nx, y0, bz + nz])
+            p3 = np.array([ax + nx, y0, az + nz])
+            q0 = np.array([ax - nx, y1, az - nz])
+            q1 = np.array([bx - nx, y1, bz - nz])
+            q2 = np.array([bx + nx, y1, bz + nz])
+            q3 = np.array([ax + nx, y1, az + nz])
+            builder.add_fan([q0, q1, q2, q3], col)
+            builder.add_fan([p0, p1, q1, q0], col)
+            builder.add_fan([p2, p3, q3, q2], col)
+            if not coarse:
+                builder.add_fan([p3, p0, q0, q3], col)
+                builder.add_fan([p1, p2, q2, q1], col)
+
+
+def add_houses_lod0(builder: MeshBuilder, data: dict, min_area: float) -> None:
+    scale = data["scale"]
+    mat_doc = data["materials"]
+    for anchor, crown in data["crowns"].items():
+        bx, by, bz = crown_pose(data, crown)
+        small = crown["small"]
+        shade = 1.0 + anchor_shade(anchor) * 1.6
+        tones = []
+        for paint in small["paints"]:
+            t = unblued(mat_doc, mean_tone(mat_doc, str(paint[0]), str(paint[1])))
+            tones.append(from_linear(to_linear(t) * shade))
+        for face in small["faces"]:
+            tone = tones[int(face[0])]
+            corners = []
+            for k in range(1, len(face), 3):
+                px = bx + float(face[k]) * scale
+                py = max(0.0, by + float(face[k + 1]) * scale * STEEP - 0.02)
+                pz = bz + float(face[k + 2]) * scale
+                corners.append(np.array([px, py, pz], dtype=np.float64))
+            if len(corners) < 3:
+                continue
+            area = 0.0
+            for i in range(1, len(corners) - 1):
+                area += 0.5 * float(np.linalg.norm(np.cross(corners[i] - corners[0], corners[i + 1] - corners[0])))
+            if area < min_area:
+                continue
+            builder.add_fan(corners, tone)
+
+
+def crown_summary(data: dict, anchor: str, crown: dict) -> dict:
+    scale = data["scale"]
+    mat_doc = data["materials"]
+    bx, by, bz = crown_pose(data, crown)
+    small = crown["small"]
+    shade = 1.0 + anchor_shade(anchor) * 1.6
+    tones = []
+    for paint in small["paints"]:
+        t = unblued(mat_doc, mean_tone(mat_doc, str(paint[0]), str(paint[1])))
+        tones.append(from_linear(to_linear(t) * shade))
+    xs, ys, zs = [], [], []
+    wall_cols, roof_cols = [], []
+    for face in small["faces"]:
+        pidx = int(face[0])
+        kind = str(small["paints"][pidx][0])
+        tone = tones[pidx]
+        pts = []
+        for k in range(1, len(face), 3):
+            px = bx + float(face[k]) * scale
+            py = max(0.0, by + float(face[k + 1]) * scale * STEEP - 0.02)
+            pz = bz + float(face[k + 2]) * scale
+            xs.append(px)
+            ys.append(py)
+            zs.append(pz)
+            pts.append((px, py, pz))
+        if kind in ("thatch", "thatch_comb", "slate", "shingle", "tile", "roof"):
+            roof_cols.append(tone)
+        elif kind in ("plaster", "stone", "timber", "oak", "rubble"):
+            wall_cols.append(tone)
+    wall_col = np.mean(wall_cols, axis=0) if wall_cols else tones[0]
+    roof_col = np.mean(roof_cols, axis=0) if roof_cols else wall_col * 0.8
+    y0 = max(0.0, by - 0.04)
+    ymax = max(ys) if ys else y0 + 0.5
+    yeave = y0 + (ymax - y0) * 0.55
+    return {
+        "x0": min(xs),
+        "x1": max(xs),
+        "z0": min(zs),
+        "z1": max(zs),
+        "y0": y0,
+        "yeave": yeave,
+        "yridge": ymax,
+        "wall": wall_col,
+        "roof": roof_col,
+    }
+
+
+def add_houses_lod1(builder: MeshBuilder, data: dict) -> None:
+    for anchor, crown in data["crowns"].items():
+        s = crown_summary(data, anchor, crown)
+        builder.add_gable_house(s["x0"], s["y0"], s["z0"], s["x1"], s["yeave"], s["yridge"], s["z1"], s["wall"], s["roof"])
+
+
+def add_houses_lod2(builder: MeshBuilder, data: dict) -> None:
+    bins: dict[tuple[int, int], list[dict]] = {}
+    for anchor, crown in data["crowns"].items():
+        s = crown_summary(data, anchor, crown)
+        cx = 0.5 * (s["x0"] + s["x1"])
+        cz = 0.5 * (s["z0"] + s["z1"])
+        key = (int(math.floor((cx + 5.0) / 2.6)), int(math.floor((cz + 5.0) / 2.6)))
+        bins.setdefault(key, []).append(s)
+    for items in bins.values():
+        x0 = min(s["x0"] for s in items)
+        x1 = max(s["x1"] for s in items)
+        z0 = min(s["z0"] for s in items)
+        z1 = max(s["z1"] for s in items)
+        y0 = min(s["y0"] for s in items)
+        yridge = max(s["yridge"] for s in items)
+        wall = np.mean([s["wall"] for s in items], axis=0)
+        roof = np.mean([s["roof"] for s in items], axis=0)
+        builder.add_box(x0, y0, z0, x1, yridge, z1, wall, roof)
+
+
+def build_lod0(data: dict) -> MeshBuilder:
+    for min_area in (0.0005, 0.001, 0.002, 0.004, 0.008, 0.015):
+        b = MeshBuilder()
+        add_ground_grid(b, data, 32)
+        add_ring_wall(b, data, coarse=False)
+        add_houses_lod0(b, data, min_area)
+        if b.tri_count() <= LOD0_LIMIT:
+            return b
+    return b
+
+
+def build_lod1(data: dict) -> MeshBuilder:
+    b = MeshBuilder()
+    add_ground_grid(b, data, 20)
+    add_ring_wall(b, data, coarse=True)
+    add_houses_lod1(b, data)
+    return b
+
+
+def build_lod2(data: dict) -> MeshBuilder:
+    b = MeshBuilder()
+    add_ground_grid(b, data, 6)
+    add_houses_lod2(b, data)
+    return b
+
+
+def check_existing(out_dir: Path, name: str, grow: float) -> int:
+    expected = input_fingerprint(grow)
+    target = out_dir / f"{name}.glb"
+    if not target.exists():
+        print(f"FAIL: missing {target}", file=sys.stderr)
+        return 1
+    raw = target.read_bytes()
+    jlen = struct.unpack_from("<I", raw, 12)[0]
+    doc = json.loads(raw[20:20 + jlen].decode("utf-8"))
+    found = doc.get("asset", {}).get("extras", {}).get("bree_small_fingerprint", "")
+    if found != expected:
+        print(f"FAIL: {target} fingerprint {found[:12]} != current {expected[:12]}", file=sys.stderr)
+        return 1
+    print(f"OK: {target} matches current town inputs ({expected[:12]})")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--world", default="data/world")
+    ap.add_argument("--out", default="assets/house_parts/small_towns")
+    ap.add_argument("--name", default="bree")
+    ap.add_argument("--grow", type=float, default=1.0)
+    ap.add_argument("--check", action="store_true")
+    args = ap.parse_args()
+
+    out_dir = Path(args.out)
+    if not out_dir.is_absolute():
+        out_dir = ROOT / out_dir
+
+    if args.check:
+        return check_existing(out_dir, args.name, args.grow)
+
+    world_dir = Path(args.world)
+    if not world_dir.is_absolute():
+        world_dir = ROOT / world_dir
+
+    data = load_bree_data(world_dir, args.grow)
+    fp = input_fingerprint(args.grow)
+    extras = {"bree_small_fingerprint": fp, "grow": args.grow, "crowns": len(data["crowns"])}
+
+    lod0 = build_lod0(data)
+    lod1 = build_lod1(data)
+    lod2 = build_lod2(data)
+
+    r0 = write_glb(out_dir / f"{args.name}.glb", lod0, extras)
+    r1 = write_glb(out_dir / f"{args.name}_LOD1.glb", lod1, extras)
+    r2 = write_glb(out_dir / f"{args.name}_LOD2.glb", lod2, extras)
+
+    print(
+        f"{args.name} (grow={args.grow}, crowns={len(data['crowns'])}): "
+        f"LOD0={r0['tris']} tris, LOD1={r1['tris']} tris, LOD2={r2['tris']} tris, "
+        f"size={[round(r0['max'][i] - r0['min'][i], 3) for i in range(3)]}, "
+        f"min_y={r0['min'][1]:.4f}"
+    )
+    if r0["tris"] > LOD0_LIMIT or r1["tris"] > LOD1_LIMIT or r2["tris"] > LOD2_LIMIT:
+        print("FAIL: triangle budget exceeded", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

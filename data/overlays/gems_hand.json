@@ -593,7 +593,8 @@
 			"id": "gem.bree",
 			"socket": "land",
 			"gem": "instance_front",
-			"model": "composed:bree",
+			"model": "building:bree-small",
+			"piece": "bree_small_b",
 			"space": "space:bree",
 			"rooms": {"mume:15286448": "away"},
 			"cells": [[213, -78]],
@@ -609,8 +610,6 @@
 			"parts": [
 				{"piece": "entrance_timber_gatehouse", "at": [-5.0, 0.0], "turn": 90, "scale": 1.2}
 			],
-			"settlement": true,
-			"grow": 1.5,
 			"exits": [
 				{"key": "117097 east", "side": "W", "way": "gate", "size": "large", "leaf": "double", "at": 0.0},
 				{"key": "117063 west", "side": "E", "way": "opening", "size": "large", "leaf": "none", "main": true, "at": 0.0}
