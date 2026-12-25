@@ -54,3 +54,7 @@ Blockers / unverified: <explicit, or none>
 ## More seen on the bake of 25 Dec
 
 Seen in storage/topics/feat-633/review-43/claude-1221/after-bake-1225/pics, not looked into: Tharbad, a small hut stands askew on top of the north gate and a dark zigzag trench line runs through the land north of the wall (a5-11540-town-above-high.png); 1880 Michel Delving, a hard-edged grey slab in the grass before the house (a6-1880-ground-orbit.png); 3858 Fornost stables, a black void behind the door (a2-3858-eyes-west.png); 1709 Grey Havens, a bare hall with a stray cone (a4-1709-west.png).
+
+## Spikes at Tharbad's docks
+
+11597 seen from above: brown sawtooth spikes along the yard's walls, a zigzag line at the water and a brown block at the right (storage/rented/results/feat-tharbad-rest-1224-1225-010419-1011689/pics/n11597_orbit.png). By reading: single triangles of FrameLand.step_face, and the retaining face; not from a House kit branch.
