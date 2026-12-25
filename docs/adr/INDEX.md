@@ -135,6 +135,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0033 — Where water stands far above its land, lower the water; never raise banks into aqueducts](0033-drop-rivers-not-raise-banks.md) · accepted · water, land, bake
 - [0499 — Exits decide passage; the words decide what a closed side between lands looks like](0499-exits-decide-passage-the-words-decide-what-a-closed-side-between-lands.md) · accepted · sides, land, hills, canyons, mountains, exits, readings
 - [0506 — How a way up or down is drawn: its kind, support and opening](0506-how-a-way-up-or-down-is-drawn-its-kind-support-and-opening.md) · accepted · ways, bridges, ladders, caves, layout, bake
+- [0558 — A cave opening is a rock hole of its own height, held by the people's posts and beam](0558-a-cave-opening-is-a-rock-hole-of-its-own-height-held-by-the-people-s-p.md) · accepted · caves, doors, ways
 - [0103 — A special place stands where the height readings put it; its bed never drops to the foot of its ways](0103-gem-stands-where-height-readings-put-it.md) · accepted · special-places, heights, readings
 - [0108 — The room under a bridge is drawn under its deck, at the river's level, with the water running through](0108-room-under-a-bridge-drawn-under-its-deck.md) · accepted · water, layout, rooms
 - [0168 — A crest's or canyon's member keeps the floor the ridge leaves it](0168-a-crest-or-canyon-member-keeps-the-floor-the-ridge-leaves-it.md) · accepted · land, canyons, bake, heights
@@ -168,6 +169,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0505 — Who owns a side: one wall a stretch, buildings and special rooms first, one ring round a town](0505-who-owns-a-side-one-wall-a-stretch-buildings-and-special-rooms-first-o.md) · accepted · sides, walls, bake, kits, cities, miniatures, special-places, houses
 - [0493 — A doorway: the bake decides its look, the room's look before a fallback kit, and no arch without a wall on both sides](0493-a-doorway-the-bake-decides-its-look-the-room-s-look-before-a-fallback.md) · accepted · doors, openings, entrances, bake, edges
 - [0504 — How a secret door or way is drawn, with Discovery off and on](0504-how-a-secret-door-or-way-is-drawn-with-discovery-off-and-on.md) · accepted · doors, secrets, discovery, ways
+- [0559 — Goblin-town keeps its map cells, its Great Hall is one dome, and orc things stand on natural rock](0559-goblin-town-keeps-its-map-cells-its-great-hall-is-one-dome-and-orc-thi.md) · accepted · caves, layout, props
 - [0494 — A way into a cave or instance is read from the words, seated in the land and kept modest](0494-a-way-into-a-cave-or-instance-is-read-from-the-words-seated-in-the-lan.md) · accepted · entrances, instances, caves, land, water, bake
 - [0492 — A fall death trap is an undrawn cleft with a skull post; other death traps draw as their words say](0492-a-fall-death-trap-is-an-undrawn-cleft-with-a-skull-post-other-death-tr.md) · accepted · deathtraps, caves, rooms, land
 - [0083 — Cave structure hints become the shell's shape; no archway objects in caves](0083-cave-hints-become-shape.md) · accepted · caves, doors, special-places
@@ -316,7 +318,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **caches**: 0289, 0291
 - **camera**: 0069, 0092, 0113, 0114, 0311, 0373, 0376, 0377, 0381
 - **canyons**: 0168, 0451, 0499
-- **caves**: 0083, 0091, 0095, 0106, 0136, 0150, 0456, 0479, 0490, 0492, 0494, 0506
+- **caves**: 0083, 0091, 0095, 0106, 0136, 0150, 0456, 0479, 0490, 0492, 0494, 0506, 0558, 0559
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0128, 0135, 0154, 0167, 0171, 0174, 0375, 0382, 0384, 0385, 0386, 0502, 0505, 0530, 0548
@@ -334,7 +336,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **distribution**: 0475, 0537
 - **docs**: 0514
 - **documentation**: 0367
-- **doors**: 0083, 0129, 0380, 0396, 0439, 0481, 0493, 0504
+- **doors**: 0083, 0129, 0380, 0396, 0439, 0481, 0493, 0504, 0558
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150, 0456
 - **edges**: 0461, 0493
@@ -371,7 +373,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **land-cover**: 0076, 0498, 0503
 - **landing**: 0051, 0139, 0200, 0485, 0512, 0513, 0515, 0517, 0518, 0519, 0524, 0550
 - **launcher**: 0209, 0221, 0296, 0465, 0468, 0537
-- **layout**: 0002, 0018, 0095, 0108, 0180, 0187, 0203, 0266, 0281, 0300, 0471, 0479, 0491, 0500, 0501, 0502, 0506, 0543
+- **layout**: 0002, 0018, 0095, 0108, 0180, 0187, 0203, 0266, 0281, 0300, 0471, 0479, 0491, 0500, 0501, 0502, 0506, 0543, 0559
 - **link**: 0463
 - **log**: 0125, 0213, 0433, 0481, 0554
 - **lore**: 0124
@@ -400,7 +402,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **process**: 0019, 0022, 0051, 0139, 0154, 0161, 0200, 0201, 0204, 0206, 0212, 0253, 0365, 0367, 0374, 0386, 0437, 0448, 0449, 0450, 0455, 0458, 0507, 0508, 0509, 0510, 0511, 0512, 0513, 0514, 0515, 0516, 0517, 0518, 0519, 0521, 0522, 0524, 0526, 0533, 0546, 0549, 0550
 - **profile**: 0486
 - **project**: 0192
-- **props**: 0055, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395, 0544
+- **props**: 0055, 0091, 0107, 0133, 0210, 0318, 0331, 0337, 0395, 0544, 0559
 - **protocol**: 0175, 0184, 0223, 0470, 0473, 0520, 0534
 - **ratchets**: 0518
 - **readings**: 0047, 0055, 0060, 0103, 0107, 0120, 0456, 0471, 0498, 0499
@@ -454,5 +456,5 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **verify**: 0216, 0220, 0222, 0332, 0511, 0521
 - **walls**: 0134, 0135, 0136, 0382, 0415, 0439, 0482, 0490, 0496, 0505, 0531
 - **water**: 0033, 0050, 0108, 0171, 0414, 0494, 0542
-- **ways**: 0330, 0497, 0504, 0506, 0523, 0551
+- **ways**: 0330, 0497, 0504, 0506, 0523, 0551, 0558
 - **windows**: 0433, 0491
