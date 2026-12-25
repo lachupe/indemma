@@ -14,17 +14,8 @@ void vertex() {
 	int slot = VERTEX_ID % SLOTS;
 	int id = VERTEX_ID / SLOTS;
 	vec2 v = texelFetch(cases, ivec2(id % CASE_WIDE, id / CASE_WIDE), 0).rg;
-	vec2 read = v;
-	vec2 own_cell = vec2(-1e9);
-	ivec3 own_bits = ivec3(0);
-	vec2 on = v;
-	float h = 0.0;
-	if (split_on) {
-		on = ring0_snap(v, read, own_cell, own_bits);
-		h = ring0_height_known(read, own_cell, own_bits);
-	} else {
-		h = ring_height(v, spacing);
-	}
+	vec2 on;
+	float h = ring0_drawn(v, on);
 	float value = slot < 8 ? on.x : slot < 16 ? on.y : h;
 	uint bits = floatBitsToUint(value);
 	uint nibble = (bits >> uint(4 * (slot % 8))) & 15u;
@@ -49,7 +40,10 @@ const FIRST: float = 32.0
 const LAST: float = 80.0
 const STEPS: Array[float] = [0.5, 1.0, 2.0]
 const LEVELS: Array[float] = [0.0, 1.0, 1.0, 2.5]
-const SHOWN: int = 4
+const SHOWN: int = 5
+const RAMP_X: float = 0.125
+const RAMP_Z: float = 0.25
+const RAMP_BASE: float = 2.625
 
 var failed: bool = false
 var material: ShaderMaterial = null
@@ -58,6 +52,7 @@ var instance: MeshInstance3D = null
 var heights: Image = null
 var cuts: Image = null
 var levels := PackedInt32Array()
+var lost: int = 0
 
 func run() -> void:
 	if RenderingServer.get_rendering_device() == null and DisplayServer.get_name() == "headless":
@@ -73,7 +68,7 @@ func run() -> void:
 	for key: String in LandTable.FAR_GLOBALS:
 		RenderingServer.global_shader_parameter_set(key, LandTable.FAR_GLOBALS[key])
 	field()
-	material.set_shader_parameter("world_near", near_texture())
+	material.set_shader_parameter("world_near", near_texture(heights, cuts))
 	material.set_shader_parameter("near_rect", Vector4(-0.5, 0.5, WINDOW_CELLS, 1.0))
 	viewport = SubViewport.new()
 	viewport.own_world_3d = true
@@ -87,7 +82,7 @@ func run() -> void:
 	instance.material_override = material
 	viewport.add_child(instance)
 	root.add_child(viewport)
-	if await calibrate():
+	if await calibrate() and await ramp_check():
 		for step: float in STEPS:
 			await compare(step, true, true)
 			await compare(step, false, true)
@@ -110,12 +105,12 @@ func field() -> void:
 			bits |= LandCodecs.CUT_SOUTH if rng.randf() < density else 0
 			cuts.set_pixel(i, j, Color8(bits, 0, 0))
 
-func near_texture() -> Texture2DArray:
-	var bits := Image.create_empty(heights.get_width(), heights.get_height(), false, Image.FORMAT_RF)
+func near_texture(from_heights: Image, from_cuts: Image) -> Texture2DArray:
+	var bits := Image.create_empty(from_heights.get_width(), from_heights.get_height(), false, Image.FORMAT_RF)
 	for j: int in range(bits.get_height()):
 		for i: int in range(bits.get_width()):
-			bits.set_pixel(i, j, Color(float(cuts.get_pixel(i, j).r8) / 255.0, 0.0, 0.0))
-	var layers: Array[Image] = [heights, bits]
+			bits.set_pixel(i, j, Color(float(from_cuts.get_pixel(i, j).r8) / 255.0, 0.0, 0.0))
+	var layers: Array[Image] = [from_heights, bits]
 	var texture := Texture2DArray.new()
 	texture.create_from_images(layers)
 	return texture
@@ -135,7 +130,7 @@ func ground_for(step: float, with_cuts: bool) -> GroundHeight:
 
 func cases_for(step: float) -> PackedVector2Array:
 	var made := PackedVector2Array()
-	for kz: int in range(ceili((-LAST - 1.0) / step), floori((-FIRST - 1.0) / step) + 1):
+	for kz: int in range(ceili((FIRST - 1.0) / step), floori((LAST - 1.0) / step) + 1):
 		for kx: int in range(ceili((FIRST - 1.0) / step), floori((LAST - 1.0) / step) + 1):
 			made.append(Vector2(1.0 + kx * step, 1.0 + kz * step))
 	return made
@@ -195,27 +190,71 @@ static func ulps(a: float, b: float) -> int:
 	ib = -2147483648 - ib if ib < 0 else ib
 	return absi(ia - ib)
 
-func compare(step: float, with_cuts: bool, split: bool) -> void:
-	var points: PackedVector2Array = cases_for(step)
-	material.set_shader_parameter("ring0_step", step)
-	material.set_shader_parameter("near_cuts_on", with_cuts)
-	material.set_shader_parameter("split_on", split)
-	var image: Image = await draw(points, 1)
+func read_back(image: Image, count: int) -> PackedFloat32Array:
 	var raw: PackedByteArray = image.get_data()
 	var width: int = image.get_width()
 	var bytes := PackedByteArray()
-	bytes.resize(points.size() * 12)
-	var lost: int = 0
-	for id: int in range(points.size()):
+	bytes.resize(count * 12)
+	lost = 0
+	for id: int in range(count):
+		var row: int = image.get_height() - 1 - id / CASE_WIDE
 		for slot: int in range(0, SLOTS, 2):
-			var row: int = image.get_height() - 1 - id / CASE_WIDE
 			var low: int = raw[(row * width + slot + SLOTS * (id % CASE_WIDE)) * 4]
 			var high: int = raw[(row * width + slot + 1 + SLOTS * (id % CASE_WIDE)) * 4]
 			var low_n: int = nibble_of(low)
 			var high_n: int = nibble_of(high)
 			lost += 1 if absi(levels[low_n] - low) > MIN_GAP / 2 or absi(levels[high_n] - high) > MIN_GAP / 2 else 0
 			bytes[id * 12 + slot / 2] = low_n | high_n << 4
-	var drawn: PackedFloat32Array = bytes.to_float32_array()
+	return bytes.to_float32_array()
+
+func ramp_check() -> bool:
+	var plane := Image.create_empty(WINDOW_CELLS * PER, WINDOW_CELLS * PER, false, Image.FORMAT_RF)
+	var flat := Image.create_empty(WINDOW_CELLS * PER, WINDOW_CELLS * PER, false, Image.FORMAT_R8)
+	for j: int in range(plane.get_height()):
+		for i: int in range(plane.get_width()):
+			plane.set_pixel(i, j, Color(0.25 * i + 0.5 * j, 0.0, 0.0))
+	material.set_shader_parameter("world_near", near_texture(plane, flat))
+	material.set_shader_parameter("near_cuts_on", false)
+	material.set_shader_parameter("split_on", true)
+	var sound: bool = true
+	for step: float in STEPS:
+		var points: PackedVector2Array = cases_for(step)
+		material.set_shader_parameter("ring0_step", step)
+		var drawn: PackedFloat32Array = read_back(await draw(points, 1), points.size())
+		var wrong: int = 0
+		var shown: Array[String] = []
+		for id: int in range(points.size()):
+			var p: Vector2 = points[id]
+			var want := Vector3(p.x, p.y, RAMP_BASE + RAMP_X * p.x + RAMP_Z * p.y)
+			var got := Vector3(drawn[id * 3], drawn[id * 3 + 1], drawn[id * 3 + 2])
+			if got != want:
+				wrong += 1
+				if shown.size() < SHOWN:
+					shown.append("%s: want %s, read %s" % [p, want, got])
+		print("ring0_snap_parity_smoke: ramp self-check, step %s: %d vertices, %d wrong, %d bytes lost" % [step, points.size(), wrong, lost])
+		for line: String in shown:
+			print("ring0_snap_parity_smoke:   %s" % line)
+		sound = sound and wrong == 0 and lost == 0
+	check(sound, "readback broken: a known ramp without cuts did not read back exactly")
+	material.set_shader_parameter("world_near", near_texture(heights, cuts))
+	return sound
+
+func texel_note(p: Vector2) -> String:
+	var i: int = floori(p.x / 2.0 + 3.5)
+	var j: int = floori(p.y / 2.0 + 3.5)
+	var corners: Array[float] = []
+	var bits: Array[int] = []
+	for d: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+		corners.append(heights.get_pixel(i + d.x, j + d.y).r)
+		bits.append(cuts.get_pixel(i + d.x, j + d.y).r8)
+	return "texel (%d, %d) corner heights %s cut bits %s" % [i, j, corners, bits]
+
+func compare(step: float, with_cuts: bool, split: bool) -> void:
+	var points: PackedVector2Array = cases_for(step)
+	material.set_shader_parameter("ring0_step", step)
+	material.set_shader_parameter("near_cuts_on", with_cuts)
+	material.set_shader_parameter("split_on", split)
+	var drawn: PackedFloat32Array = read_back(await draw(points, 1), points.size())
 	var ground: GroundHeight = ground_for(step, with_cuts)
 	var moved: int = 0
 	var wrong: int = 0
@@ -231,7 +270,7 @@ func compare(step: float, with_cuts: bool, split: bool) -> void:
 		if off != Vector3i.ZERO:
 			wrong += 1
 			if shown.size() < SHOWN:
-				shown.append("%s: cpu %s, shader %s" % [p, cpu, gpu])
+				shown.append("%s: cpu %s, shader %s, %s" % [p, cpu, gpu, texel_note(p)])
 	var named: String = "step %s, cuts %s, split %s" % [step, with_cuts, split]
 	print("ring0_snap_parity_smoke: %s: %d vertices, %d snapped, %d differ, worst ulps (x, height, z) %s, %d bytes lost" % [named, points.size(), moved, wrong, worst, lost])
 	for line: String in shown:
