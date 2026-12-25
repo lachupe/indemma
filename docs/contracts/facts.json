@@ -681,7 +681,7 @@
   },
   {
    "id": "land.place_pictures",
-   "sees": "the near land's colour, materials, water, ways and marks, drawn once in the bake by the land painter and written as one block of pictures for every near tile (256 units, 1 or 2 units a texel), with a patch for every secret walk and every miniature that changes it; two tiles show the same at the texels they share",
+   "sees": "the near land's colour, materials, water, ways and marks, drawn once in the bake by the land painter and written as one block of pictures for every near tile (256 units, 12 layers, the near tone at half a unit), with a patch for every secret walk and every miniature that changes it; two tiles show the same at the texels they share",
    "stage": "3 bake step 8n",
    "owner": "bake/far/land_place.py:built",
    "record": "the piece store's land_place.tile, exported to data/world/land_place.bin (bake/far/land_place_file.py)",

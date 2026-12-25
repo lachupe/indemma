@@ -12,6 +12,8 @@ from bake.shared import world_io
 
 WIDE = 2 * lpf.APRON
 TONE_SLACK = 4
+PARTS = ("facts", "cliff", "way a", "way b", "marks a", "marks b", "spots reach")
+TONES = ("near", "far")
 OPPOSITE = {"east": "west", "south": "north"}
 BESIDE = {"east": (1, 0), "south": (0, 1)}
 
@@ -33,16 +35,22 @@ def line_of(grounds, spots, layers, side):
     return shares, spot_shares, parts, tones
 
 
-def line_faults(here, there, tone_slack=1):
-    total = 0
-    for held, other in zip(here[:2], there[:2], strict=True):
+def line_parts(here, there, tone_slack=1):
+    found = {}
+    for name, held, other in (("materials", here[0], there[0]), ("spot kinds", here[1], there[1])):
         sample = next(iter({**held, **other}.values()), None)
-        if sample is None:
-            continue
-        none = np.zeros_like(sample)
-        total += sum(int((np.abs(held.get(kind, none) - other.get(kind, none)) > 1).sum()) for kind in {*held, *other})
-    total += sum(int((np.abs(a - b) > 1).any(-1).sum()) for a, b in zip(here[2], there[2], strict=True))
-    return total + sum(int((np.abs(a - b) > tone_slack).any(-1).sum()) for a, b in zip(here[3], there[3], strict=True))
+        if sample is not None:
+            none = np.zeros_like(sample)
+            found[name] = sum(int((np.abs(held.get(kind, none) - other.get(kind, none)) > 1).sum()) for kind in {*held, *other})
+    for name, a, b in zip(PARTS, here[2], there[2], strict=True):
+        found[name] = int((np.abs(a - b) > 1).any(-1).sum())
+    for name, a, b in zip(TONES, here[3], there[3], strict=True):
+        found[name] = int((np.abs(a - b) > tone_slack).any(-1).sum())
+    return {name: count for name, count in found.items() if count}
+
+
+def line_faults(here, there, tone_slack=1):
+    return sum(line_parts(here, there, tone_slack).values())
 
 
 def owned_points(owned, box, key):
@@ -115,7 +123,7 @@ def faults(folder, store):
     for (key, state, side), line in lines.items():
         there = (key[0] + BESIDE[side][0], key[1] + BESIDE[side][1]) if side in BESIDE else None
         if there in doc.tiles:
-            count = line_faults(line, lines[there, state, OPPOSITE[side]], 1 if doc.codec < 2 else TONE_SLACK)
-            if count:
-                out["lines"].append("%s/%s %s: %d" % (land_place.tile_name(key), land_place.tile_name(there), state, count))
+            parts = line_parts(line, lines[there, state, OPPOSITE[side]], 1 if doc.codec < 2 else TONE_SLACK)
+            if parts:
+                out["lines"].append("%s/%s %s: %s" % (land_place.tile_name(key), land_place.tile_name(there), state, parts))
     return doc, out

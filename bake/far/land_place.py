@@ -166,6 +166,7 @@ STONY_WIDER = 0.2
 WIDTH_ONE = 127.5
 ROOM_SAME = 2
 CLIFF_SPREAD = 6
+CLIFF_FLAT = 128
 ROOM_KIND_STEP = 28
 WATERY = (4, 5, 6)
 OWNER_AT = 10**6
@@ -381,15 +382,15 @@ def grown(wanted, reach):
     return out
 
 
+def cliff_near(sheer):
+    return np.ones(sheer.shape, bool) if sheer is None else grown(sheer > 0, CLIFF_SPREAD)
+
+
 def flat_cliff(cliff, sheer):
     if sheer is None:
         return cliff
-    weight = sheer.astype(np.float64)
-    if not weight.any():
-        weight = np.ones_like(weight)
-    mean = land_drawn.to_byte(land_drawn.to_srgb((land_drawn.LINEAR[cliff] * weight[..., None]).sum((0, 1)) / weight.sum()))
     out = cliff.copy()
-    out[~grown(sheer > 0, CLIFF_SPREAD)] = mean
+    out[~cliff_near(sheer)] = CLIFF_FLAT
     return out
 
 
@@ -467,7 +468,8 @@ def laid_mini(drawn, place, base, palette, shown, look):
     out = base.copy()
     out[(slice(0, lpf.SHARE_LAYERS),) + texels] = share_layers(drawn.ids, drawn.shares[(slice(None),) + source], palette[0], shown[0][(slice(None),) + texels])
     out[(lpf.FACTS,) + texels] = drawn.facts[source]
-    out[(lpf.CLIFF,) + texels] = rgba(flat_cliff(drawn.cliff, drawn.sheer))[source]
+    seen = cliff_near(drawn.sheer)[source]
+    out[(lpf.CLIFF,) + texels][seen] = rgba(drawn.cliff)[source][seen]
     lay_at = (4 * tile[0].start, 4 * tile[1].start)
     covered = np.ones((4 * (tile[0].stop - tile[0].start), 4 * (tile[1].stop - tile[1].start)), bool)
     lpf.lay_near(out, lay_at, drawn.near[tuple(slice(4 * part.start, 4 * part.stop) for part in box)], covered)
@@ -686,7 +688,7 @@ def step(store, layout, say=print):
         todo = [key for key in keys if names[key] in dirty]
 
         def solve(key):
-            tile = built(key, land_drawn.unpack(pieces[key]), neighbours(held, key), *points.cut(key), homes.at(key), homes.blank(key), pairs, minis, land_shown.miniature_share)
+            tile = built(key, land_drawn.unpack(pieces[key]), neighbours(held, key), *points.cut(key), homes.at(key), homes.blank(key), pairs, minis, land_shown.miniature_share, codec=lpf.TONE_CODEC)
             return pack_tile(lpf.TONE_CODEC, tile)
 
         def take(key, data):

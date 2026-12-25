@@ -6,6 +6,7 @@ import tempfile
 import unittest
 import zlib
 from types import SimpleNamespace
+from unittest import mock
 
 import numpy as np
 
@@ -271,13 +272,13 @@ class Tone(unittest.TestCase):
         flat = land_place.flat_cliff(drawn.cliff, drawn.sheer)
         near = land_place.grown(drawn.sheer > 0, land_place.CLIFF_SPREAD)
         self.assertTrue(np.array_equal(flat[near], drawn.cliff[near]))
-        self.assertEqual(len(np.unique(flat[~near].reshape(-1, 3), axis=0)), 1)
+        self.assertTrue((flat[~near] == land_place.CLIFF_FLAT).all())
         self.assertTrue((~near).any() and near.any())
 
     def test_a_tile_with_no_sheer_ground_has_one_cliff_colour(self):
         drawn = Land().tile(WEST_TILE)
         flat = land_place.flat_cliff(drawn.cliff, np.zeros_like(drawn.sheer))
-        self.assertEqual(len(np.unique(flat.reshape(-1, 3), axis=0)), 1)
+        self.assertTrue((flat == land_place.CLIFF_FLAT).all())
 
     def test_the_four_squares_are_the_quarters_with_their_apron(self):
         drawn = Land().tile(WEST_TILE)
@@ -299,7 +300,7 @@ class Miniatures(unittest.TestCase):
         whole = land_place.built(WEST_TILE, changed.tile(WEST_TILE), land_place.neighbours(held, WEST_TILE), *points_at(painted(), WEST_TILE), no_home(), blank_at(WEST_TILE), (), (),
                                  weaker_far, codec=1)
         expected = lpf.pictures(1, whole)
-        for layer in (*range(lpf.CLIFF), *range(lpf.CLIFF + 1, lpf.WAYS + 1)):
+        for layer in range(lpf.WAYS + 1):
             self.assertTrue(np.array_equal(pictures[WEST_TILE][layer], expected[layer]), layer)
         self.assertTrue(np.array_equal(pictures[WEST_TILE][lpf.FAR], expected[lpf.FAR]))
         self.assertTrue(np.array_equal(whole_near(pictures[WEST_TILE]), whole_near(expected)))
@@ -399,6 +400,9 @@ class Step(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
+        patched = mock.patch.object(lpf, "TONE_CODEC", 1)
+        patched.start()
+        self.addCleanup(patched.stop)
         self.points = painted()[:320, :320].copy()
         self.points[..., 1] = 255
         with open(os.path.join(self.tmp.name, "world.json"), "w", encoding="utf-8") as handle:

@@ -585,16 +585,18 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 
 ### 8n: the near land as place pictures
 
-- **Does** (`bake/far/land_place.py`, the format in `bake/far/land_place_file.py`): makes one block of pictures for every tile of
-  256 units that has land within 16 cells of an outdoor room: how much of which material lies at a point, water, plate, surf, tone,
-  the ways and the marks. Beside a tile stand its patches: what changes when the game shows a secret walk or a miniature.
+- **Does** (`bake/far/land_place.py`, the format in `bake/far/land_place_file.py`, version 2): makes 12 layers for every tile of
+  256 units that has land within 16 cells of an outdoor room: shares of 12 materials, water and snow facts, the cliff's tone, shares of 12
+  spot kinds with their reach, the ways and the marks, the near tone (four squares of half a unit) and the far tone (1 unit); both
+  tones are WebP pictures (`TONE_QUALITY` 96). Beside a tile stand its patches: what the game lays when it shows a secret walk or a
+  miniature, and one patch without rooms (owner plane, near and far tone) for the rooms the player has not met.
 - **Secret walks**: 7p paints every tile without them and once more with each (`bake/paint/secret_walks.py`), and keeps the points
   that differ with a rank, so the game can lay any of them in any order. With all laid, the points are those of the paint with every
   walk in. 7p stops without step 3's `side_row` and `exit_door` (in a world bake without release steps too), and 8n without `paint.secret`:
   no paint is made or shipped that nothing has asked for secret ways. 7p also stops where paths have no clear order at a point a path is drawn.
-- **Materials**: a tile holds at most 4 x `SHARE_LAYERS`. What covers more than 1 % along a line between two tiles is in both; at
+- **Materials and spot kinds**: a tile holds at most 12 of each. What covers more than 1 % along a line between two tiles is in both; at
   the shared texels a tile shows only what its neighbours hold too, so the two agree. The log names the weight left out.
-- **Paths outside owned land** are no paint: 8n writes them into the ways from the roads of 8g's fields.
+- **Paths outside owned land** are no paint: 8n writes them into the ways from the roads of 8g's fields. Ways are left blank in the cells of water rooms (kinds 4 to 6); way a's red is the width factor of a marked way.
 - **Reads** only pieces of the store, no file of another step.
 - **Redo**: only tiles whose drawing, paint, walks, miniatures or neighbours' materials changed; the file is written when a tile did.
 - **Judged** by step 10 (`land_place` in `STAGES`, `bake/far/land_place_check.py`): the file against the pieces, the ways and the
