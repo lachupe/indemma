@@ -434,8 +434,7 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 	holder.set_meta("pinned", true)
 	holder.set_meta("exact", true)
 	holder.set_meta("anchor", str(item["anchor"]))
-	if str(item["anchor"]) == "wall" and CaveRoomField.of(room) != null:
-		CaveWallArt.onto_rock(holder)
+	PropAnchor.meet_the_rock(holder, room, group)
 	return holder
 
 static func fit_exact(holder: Node3D, extent: AABB) -> void:

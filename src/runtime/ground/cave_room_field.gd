@@ -15,13 +15,14 @@ var columns: int = 0
 var rows: int = 0
 var west: float = 0.0
 var north: float = 0.0
+var stretch := Vector2.ONE
 var depths := PackedByteArray()
 var floors := PackedByteArray()
 var pieces := PackedByteArray()
 
 func _cell(x: float, z: float) -> Vector4:
-	var u: float = clampf((x - west) / STEP, 0.0, float(columns - 1))
-	var v: float = clampf((z - north) / STEP, 0.0, float(rows - 1))
+	var u: float = clampf((x * stretch.x - west) / STEP, 0.0, float(columns - 1))
+	var v: float = clampf((z * stretch.y - north) / STEP, 0.0, float(rows - 1))
 	var i: int = mini(int(u), columns - 2)
 	var j: int = mini(int(v), rows - 2)
 	return Vector4(i, j, u - i, v - j)
@@ -42,7 +43,8 @@ func floor_at(x: float, z: float) -> float:
 	return lerpf(near, far, c.w) / FLOOR_STEPS
 
 func into(x: float, z: float) -> Vector3:
-	var way := Vector3(depth_at(x + STEP, z) - depth_at(x - STEP, z), 0.0, depth_at(x, z + STEP) - depth_at(x, z - STEP))
+	var step: Vector2 = Vector2(STEP, STEP) / stretch
+	var way := Vector3(depth_at(x + step.x, z) - depth_at(x - step.x, z), 0.0, depth_at(x, z + step.y) - depth_at(x, z - step.y))
 	return way.normalized() if way.length() > 0.001 else Vector3.ZERO
 
 func against_wall(start: Vector3, way: Vector3, keep: float, reach: float = WALL_REACH) -> Vector3:
@@ -57,9 +59,29 @@ func against_wall(start: Vector3, way: Vector3, keep: float, reach: float = WALL
 		run += WALL_STEP
 	return best
 
-static func attach(view: Node, field: CaveRoomField) -> void:
+func least_depth(at: Vector3, feet: PackedVector2Array) -> float:
+	var least: float = INF
+	for foot: Vector2 in feet:
+		least = minf(least, depth_at(at.x + foot.x / stretch.x, at.z + foot.y / stretch.y))
+	return least
+
+func room_for(from: Vector3, feet: PackedVector2Array) -> Vector3:
+	var best: Vector3 = from
+	var deepest: float = least_depth(from, feet)
+	var run: float = from.length()
+	while deepest < 0.0 and run > 0.0:
+		run = maxf(run - WALL_STEP, 0.0)
+		var at: Vector3 = from.normalized() * run
+		var depth: float = least_depth(at, feet)
+		if depth > deepest:
+			best = at
+			deepest = depth
+	return best
+
+static func attach(view: Node, field: CaveRoomField, room_stretch: Vector2 = Vector2.ONE) -> void:
 	view.set_meta(SHELL, true)
 	if field != null:
+		field.stretch = room_stretch
 		view.set_meta(META, field)
 
 static func of(room: Node) -> CaveRoomField:

@@ -136,9 +136,27 @@ func check_on_the_rock() -> void:
 	line["facing"] = 0
 	line["off"] = 6.0
 	check_eq(PropAnchor.resolve(line, view), PropAnchor.resolve(line), "a wall item that hangs in the open hollow stays where its line says")
-	var floor_line: Dictionary = {"anchor": "floor", "at": [7.0, 7.0], "facing": 0}
-	check_eq(PropAnchor.resolve(floor_line, view), PropAnchor.resolve(floor_line), "a floor item is not moved by the rock")
+	check_floor_pieces(view)
 	view.free()
+
+func check_floor_pieces(view: MapRoomView) -> void:
+	var group := Node3D.new()
+	view.add_child(group)
+	for stretch: Vector2 in [Vector2.ONE, Vector2(2.0, 2.0)]:
+		CaveRoomField.attach(view, round_cave(5.0), stretch)
+		var field: CaveRoomField = CaveRoomField.of(view)
+		check(is_equal_approx(field.depth_at(2.0, 0.0), 5.0 - 2.0 * stretch.x), "an enlarged room reads the rock at its own size: %s" % [stretch])
+		for at: Vector3 in [Vector3(7.0, 0.0, -7.0), Vector3(1.0, 0.0, 0.5)]:
+			var holder := Node3D.new()
+			group.add_child(holder)
+			holder.position = at
+			holder.set_meta("anchor", "floor")
+			holder.set_meta("extent", AABB(Vector3(-0.8, 0.0, -0.4), Vector3(1.6, 1.0, 0.8)))
+			var stood_free: bool = field.least_depth(at, PropAnchor.feet_of(holder)) >= 0.0
+			PropAnchor.meet_the_rock(holder, view, group)
+			check(field.least_depth(holder.position, PropAnchor.feet_of(holder)) >= 0.0, "a floor item's whole foot stands clear of the rock: %s" % [holder.position])
+			check(holder.position.is_equal_approx(at) == stood_free, "only an item in the rock is moved: %s" % [holder.position])
+			check(absf(angle_difference(atan2(holder.position.x, holder.position.z), atan2(at.x, at.z))) < 0.01, "it stays on its own line from the middle")
 
 ## The room of `terrain` with the exact lines in its hand, everything hostile at once, built alone: each line drawn once,
 ## as its line says.
