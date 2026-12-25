@@ -3484,7 +3484,7 @@
     "tests/test_small_seats.py",
     "tests/test_entrance_no_foot.py"
    ],
-   "drawn_check": "",
+   "drawn_check": "tests/placement_contract_smoke.gd (no waymark or thicket stands over the lowest ground under it, so none needs a foot)",
    "ticket": "FIX.1304",
    "state": "settled"
   },

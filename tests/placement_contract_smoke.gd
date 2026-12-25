@@ -154,6 +154,8 @@ func judge(node: Node3D, label: String) -> void:
 	var to_window: Transform3D = window.global_transform.affine_inverse() * parent.global_transform
 	var ground: Callable = LandPoints.ground_through(layout, window.origin, to_window)
 	var lift: float = float(meta.get("lift", 0.0))
+	if node is PortalIcon and (node as PortalIcon).kind in ModelFooting.MARKERS and float(meta.get("foot", 0.0)) > 0.0:
+		off.append("%s: air %.3f under a waymark or a thicket" % [label, float(meta["foot"])])
 	match footing:
 		Placement.Footing.SLOPE, Placement.Footing.STAND, Placement.Footing.EDGE:
 			var expected: float = float(ground.call(node.position)) + lift

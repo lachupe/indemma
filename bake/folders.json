@@ -911,6 +911,7 @@
     "bake.planes.blade_census",
     "bake.planes.building_fronts",
     "bake.planes.building_size",
+    "bake.planes.small_seats",
     "bake.planes.canyon_planes",
     "bake.planes.crest_planes",
     "bake.planes.deck_ends",
