@@ -1,0 +1,43 @@
+{
+	"name": "hobbit-houses-1225",
+	"who": "the user, 2026-12-25 (FEAT.633)",
+	"rooms": [
+		{
+			"room": "map:2217",
+			"frame": "",
+			"evidence": "FEAT.633 hobbit houses (the user approved the look, 2026-12-25): 2217: \"Two large windows are set in the western wall\"; the Mayor's Office with Deeds, Writs and Records and the Cupboard under one thatched roof. Undo: drop this line (spec hobbit-houses-1225)",
+			"fields": {
+				"house_model": "res://data/house_kit/hobbit/great-house.json",
+				"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25): 2217: \"Two large windows are set in the western wall\"; the Mayor's Office with Deeds, Writs and Records and the Cupboard under one thatched roof"
+			}
+		},
+		{
+			"room": "map:110143",
+			"frame": "",
+			"evidence": "FEAT.633 hobbit houses (the user approved the look, 2026-12-25): 2217: \"Two large windows are set in the western wall\"; the Mayor's Office with Deeds, Writs and Records and the Cupboard under one thatched roof. Undo: drop this line (spec hobbit-houses-1225)",
+			"fields": {
+				"house_model": "res://data/house_kit/hobbit/great-house.json",
+				"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25): 2217: \"Two large windows are set in the western wall\"; the Mayor's Office with Deeds, Writs and Records and the Cupboard under one thatched roof"
+			}
+		},
+		{
+			"room": "map:2219",
+			"frame": "",
+			"evidence": "FEAT.633 hobbit houses (the user approved the look, 2026-12-25): 2217: \"Two large windows are set in the western wall\"; the Mayor's Office with Deeds, Writs and Records and the Cupboard under one thatched roof. Undo: drop this line (spec hobbit-houses-1225)",
+			"fields": {
+				"house_model": "res://data/house_kit/hobbit/great-house.json",
+				"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25): 2217: \"Two large windows are set in the western wall\"; the Mayor's Office with Deeds, Writs and Records and the Cupboard under one thatched roof"
+			}
+		},
+		{
+			"room": "map:17700",
+			"frame": "",
+			"evidence": "FEAT.633 hobbit houses (the user approved the look, 2026-12-25): 17700: a large stone house whose floor lies below its door: \"a few steps lead up to a door\". Undo: drop this line (spec hobbit-houses-1225)",
+			"fields": {
+				"house_model": "res://data/house_kit/hobbit/stone-hall.json",
+				"note": "FEAT.633 (the user approved the hobbit houses' look, 2026-12-25): 17700: a large stone house whose floor lies below its door: \"a few steps lead up to a door\""
+			}
+		}
+	],
+	"spaces": {}
+}

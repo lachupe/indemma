@@ -19,6 +19,8 @@ PICTURE, NORMAL = "green.png", "green_normal.png"
 
 
 class Hedge(Part):
+    skin_line, count, sprays_count, most, leaf_size = SKIN, ROWS, SPRAYS, (WIDE, TOP), (0.5, 0.82)
+
     def __init__(self, name):
         super().__init__(name)
         rng = self.rng
@@ -60,23 +62,23 @@ class Hedge(Part):
     def skin(self):
         half = LONG / 2 + 0.12
         xs = np.linspace(-half, half, 10)
-        outline = [*SKIN, *((y, -h) for y, h in reversed(SKIN))]
+        outline = [*self.skin_line, *((y, -h) for y, h in reversed(self.skin_line))]
         far = np.cumsum([0.0, *(math.dist(a, b) for a, b in pairwise(outline))])
-        spots = np.linspace(0.0, far[-1], ROWS)
+        spots = np.linspace(0.0, far[-1], self.count)
         points = np.array([[self.at(x, float(np.interp(f, far, [p[0] for p in outline])), float(np.interp(f, far, [p[1] for p in outline]))) for x in xs] for f in spots])
         across, down = np.gradient(points, axis=1), np.gradient(points, axis=0)
         bent = np.cross(across, down)
         bent = bent / np.linalg.norm(bent, axis=2)[..., None]
         bent = -bent if bent[2][4][2] < 0 else bent
         self.points, self.bent = points, bent
-        tile = [0.505 + 0.49 * abs((i / 2 + 1.0) % 2.0 - 1.0) for i in range(ROWS)]
-        for i in range(ROWS - 1):
+        tile = [0.505 + 0.49 * abs((i / 2 + 1.0) % 2.0 - 1.0) for i in range(self.count)]
+        for i in range(self.count - 1):
             for k in range(len(xs) - 1):
                 corner = ((i, k), (i, k + 1), (i + 1, k + 1), (i + 1, k))
                 self.leaf([points[a][b] for a, b in corner], [(xs[b] / 2.0, 1.0 - tile[a]) for a, b in corner], self.tone(points[i][k]) * SKIN_TONE, [bent[a][b] for a, b in corner])
         for k, way in ((0, -1.0), (len(xs) - 1, 1.0)):
-            ring = [points[i][k] for i in range(ROWS)]
-            last = ROWS - 1
+            ring = [points[i][k] for i in range(self.count)]
+            last = self.count - 1
             for i in range(last // 2):
                 strip = [ring[i], ring[last - i], ring[last - i - 1], ring[i + 1]]
                 self.leaf(strip, [(p[2] / 2.0, 1.0 - tile[j]) for p, j in zip(strip, (i, i, i + 1, i + 1), strict=True)], self.tone(sum(strip) / 4) * SKIN_TONE, [(way, 0.1, 0.0)] * 4)
@@ -88,7 +90,7 @@ class Hedge(Part):
         cell = self.rng.randrange(4) if cell is None else cell
         base = root - aim * size * 0.15
         corners = [base - side * size / 2, base + side * size / 2, base + side * size / 2 + aim * size, base - side * size / 2 + aim * size]
-        corners = [np.array((c[0], min(c[1], TOP), min(WIDE, max(-WIDE, c[2])))) for c in corners]
+        corners = [np.array((c[0], min(c[1], self.most[1]), min(self.most[0], max(-self.most[0], c[2])))) for c in corners]
         if any(abs(c[0]) > LONG / 2 + OVER for c in corners):
             return
         soft = unit(out * 0.75 + np.array((0.0, 0.3, 0.0)))
@@ -104,14 +106,14 @@ class Hedge(Part):
 
     def sprays(self):
         rng, (rows, columns) = self.rng, self.points.shape[:2]
-        for i in range(SPRAYS):
-            root, out = self.spot((i + rng.random()) / SPRAYS * (rows - 1.001), rng.uniform(0.0, columns - 1.001))
+        for i in range(self.sprays_count):
+            root, out = self.spot((i + rng.random()) / self.sprays_count * (rows - 1.001), rng.uniform(0.0, columns - 1.001))
             flat = abs(out[1]) > 0.8
             fall = np.array((rng.uniform(-0.8, 0.8), rng.uniform(-0.3, 0.3) if flat else rng.uniform(-0.9, 0.5), rng.uniform(-0.6, 0.6) if flat else 0.0))
             fall -= out * (fall @ out)
             proud = rng.random() ** 1.5
             aim = unit(fall if np.linalg.norm(fall) > 0.05 else np.array((0.0, -1.0, 0.0))) + out * rng.uniform(0.25, 0.85)
-            self.spray(root + out * (0.02 + 0.13 * proud), aim, out, rng.uniform(0.5, 0.82), self.tone(root) * (0.74 + 0.36 * proud))
+            self.spray(root + out * (0.02 + 0.13 * proud), aim, out, rng.uniform(*self.leaf_size), self.tone(root) * (0.74 + 0.36 * proud))
 
     def ends(self):
         rng = self.rng
@@ -160,7 +162,7 @@ class Hedge(Part):
             root, out = self.spot(rng.uniform(1.0, rows - 2.0), rng.uniform(0.6, columns - 1.7))
             aim = unit(out + np.array((rng.uniform(-0.7, 0.7), rng.uniform(0.0, 0.8), 0.0)))
             tip = root + aim * rng.uniform(0.25, 0.42)
-            tip[1], tip[2] = min(TOP, tip[1]), min(WIDE, max(-WIDE, tip[2]))
+            tip[1], tip[2] = min(self.most[1], tip[1]), min(self.most[0], max(-self.most[0], tip[2]))
             self.tube([root - aim * 0.1, tip], (0.011, 0.004), (0.8, 0.72, 0.6), 3)
 
     def heart(self):
@@ -190,13 +192,59 @@ class Hedge(Part):
                     self.tube([fork - (0.0, 0.06, 0.0), (fork + end) / 2 + np.array((hand * 0.09, -0.06, 0.0)), end], (reach * 0.78, reach * 0.55, reach * 0.3), tone * 0.85, 5)
 
 
+class LowHedge(Hedge):
+    """Two metres of a garden's hedge, waist high: the great hedge's leaves on a lower, clipped body, modelled at twice its size."""
+    share = 0.5
+    skin_line = ((-0.1, 0.5), (0.45, 0.62), (1.0, 0.64), (1.5, 0.58), (1.86, 0.44), (2.0, 0.16))
+    count, sprays_count, ends_count, most, leaf_size = 11, 250, 14, (0.98, 2.62), (0.34, 0.6)
+
+    def at(self, x, y, across):
+        side, half = (1 if across > 0 else -1), abs(across)
+        out = half + 0.8 * self.swell(x, y, side) * min(1.0, half / 0.4)
+        ragged = 0.09 * math.sin(math.tau * 2 * x / LONG + 0.7) + self.held(x) * (0.11 * math.sin(2.7 * x + self.waves[0][2]) + 0.07 * math.sin(6.3 * x + self.waves[1][2] + side))
+        return np.array((x, y + ragged * max(0.0, (y - 1.0) / 1.0), side * out))
+
+    def tone(self, at):
+        return super().tone((at[0], at[1] * 2.2, at[2]))
+
+    def ends(self):
+        rng = self.rng
+        for way in (-1.0, 1.0):
+            for i in range(self.ends_count):
+                y = 0.15 + 1.75 * (i + rng.random()) / self.ends_count
+                half = float(np.interp(y, [p[0] for p in self.skin_line], [p[1] for p in self.skin_line]))
+                root = np.array((way * (LONG / 2 + rng.uniform(0.06, 0.12)), y, rng.uniform(-0.9, 0.9) * half))
+                aim = unit((0.0, rng.uniform(-0.7, 0.9), rng.uniform(-0.8, 0.8)))
+                self.spray(root, aim + np.array((way * 0.08, 0.0, 0.0)), (way, 0.0, 0.0), rng.uniform(*self.leaf_size), self.tone(root) * rng.uniform(0.8, 1.1))
+
+    def skirt(self):
+        rng = self.rng
+        for side in (-1, 1):
+            for i in range(12):
+                x = -LONG / 2 + (i + rng.random()) * LONG / 12
+                self.spray(np.array((x, rng.uniform(-0.08, 0.05), side * rng.uniform(0.4, 0.62))), (rng.uniform(-0.5, 0.5), 1.0, side * rng.uniform(0.1, 0.5)), (0.0, 0.3, side), rng.uniform(*self.leaf_size), self.tone((x, 0.2, 0.0)) * 0.75)
+        for i in range(16):
+            root, out = self.spot((self.count - 1) / 2 + rng.uniform(-1.6, 1.6), rng.uniform(0.3, self.points.shape[1] - 1.4))
+            self.spray(root, (rng.uniform(-0.5, 0.5), 1.0, rng.uniform(-0.3, 0.3)), (rng.uniform(-0.4, 0.4), 0.2, rng.choice((-1.0, 1.0))), rng.uniform(*self.leaf_size), self.tone(root) * rng.uniform(1.0, 1.15))
+
+    def heart(self):
+        pass
+
+    def stems(self):
+        pass
+
+    def arrays(self):
+        rows, order = super().arrays()
+        rows[:, :3] *= self.share
+        return rows, order
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Models the lengths of Bree's great hedge (docs/current/house-parts.md); its leaves are drawn by tools/blender/bree_line.py")
+    parser = argparse.ArgumentParser(description="Models the lengths of Bree's great hedge and of a garden's low one (docs/current/house-parts.md); its leaves are drawn by tools/blender/bree_line.py")
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
-    for letter in "abcd":
-        name = "hedge-" + letter
-        rows, order = Hedge(name).arrays()
+    for name, made in (*(("hedge-" + letter, Hedge) for letter in "abcd"), *(("low-hedge-" + letter, LowHedge) for letter in "ab")):
+        rows, order = made(name).arrays()
         with open(os.path.join(args.out, name + ".glb"), "wb") as handle:
             handle.write(glb(name, "leaves", rows, order, (PICTURE, NORMAL)))
         print("hedge_parts: %s %d triangles %s %s" % (name, len(order), np.round(rows[:, :3].min(0), 3).tolist(), np.round(rows[:, :3].max(0), 3).tolist()))

@@ -756,16 +756,18 @@ static func crown_problem(made: LocalSpaceRoot, catalogue: MapCatalogue, id: Str
 		return "the crown has no visible extent"
 	var leaf_key: String = ""
 	var leaf_size := Vector3.ZERO
+	var leaf_piece: Dictionary = {}
 	for item: Variant in TypedRead.arr(plan, "placements"):
 		var placement: Dictionary = item as Dictionary
 		if str(placement.get("part", "")) == "door_leaf":
+			leaf_piece = placement
 			leaf_key = str(placement.get("key", ""))
 			leaf_size = vec3_of(placement.get("size"))
 			break
 	for leaf: MeshInstance3D in leaves:
 		if str(leaf.get_meta(HouseDoor.LEAF)) != leaf_key:
 			return "a leaf is not of the crown doorway"
-	if leaf_key.is_empty() or leaves.size() != DoorwayOpenings.leaves(str(plan.get("leaf_kind", "")), leaf_size.x):
+	if leaf_key.is_empty() or leaves.size() != HouseKitCrown.leaf_count(str(plan.get("leaf_kind", "")), leaf_piece, leaf_size.x):
 		return "the crown hangs %d leaves for %s" % [leaves.size(), plan.get("leaf_kind", "")]
 	return ""
 
