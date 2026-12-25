@@ -1,7 +1,7 @@
 extends SceneTree
 
 const PATHS: Array[String] = ["res://assets/floors/land_look.dds", "res://assets/floors/land_slope.dds", "res://data/render/land_tiles.json"]
-const LAYERS: int = 37
+const LAYERS: int = 49
 const SHADER: String = """shader_type spatial;
 uniform sampler2DArray land_look;
 uniform sampler2DArray land_slope;
