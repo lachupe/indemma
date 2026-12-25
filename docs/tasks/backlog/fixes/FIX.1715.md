@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding 2026-12-25
+
+Measured for FIX.935 on main 56b35d0fab: the way 14428:north|14432:south meets the wall of the model Large_Tent. Its door in data/model_doors.json is a niche 0.08 deep, not an opening. Owner: bake/room_rules/model_doors.py: a model whose door is a niche is not one a way can enter; choose another tent, or draw the way's own door in front of it. Check how many other models in the table are niches and stand on a way in. Findings: <storage>/topics/bugfixing-1224b/935-findings.md
