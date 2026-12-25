@@ -34,3 +34,7 @@ Depends on: none. Not started: the user is spending less (2026-12-24); the rente
 ## Findings of the bake comparison
 
 Rented against arch: 59 of 78 output files byte identical, 19 not (decoded ones: heights off by at most 0.001). Cause not proven (different Python builds and maths libraries); NumPy and libm may also choose code by processor, which an image does not fix. 32 minutes rented against 85 on arch.
+
+## Merged from BAKE.188 (2026-12-25)
+
+BAKE.188 (bakes and tests in one pinned image) is closed into this ticket. Its plan: docs/plan/docker-image.md (proposal, nothing built). Its findings stay in its record: the user wants the container for baking and development on arch too; a step's interpreter record holds only Python and numpy versions; adopting it costs one full rebake and a new world pack; first check: the land step alone in the image on arch and rented, compared byte for byte.
