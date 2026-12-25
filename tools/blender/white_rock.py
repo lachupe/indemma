@@ -16,7 +16,8 @@ WALL = 1.2
 SNAP = 0.85
 ROOT, TIP = Vector((-0.6, 1.45, 0.65)), Vector((2.35, -3.15, 1.2))
 TALL, THICK = 1.22, 0.62
-LEVELS = {"": (40, 18, 13), "_LOD1": (16, 9, 11), "_LOD2": (5, 5, 0)}
+LEVELS = {"": (40, 18, 13), "_LOD1": (16, 9, 13), "_LOD2": (7, 7, 13)}
+HIDDEN_SIDE = 0.35
 PICKED = [(0.36, 1.2, 0.5, 0.5), (0.44, 3.0, 0.5, 0.34), (0.5, 1.9, 0.34, 0.34), (0.56, 0.2, 0.42, 0.3), (0.61, 1.45, 0.3, 0.34),
           (0.66, 4.6, 0.4, 0.34), (0.7, 2.6, 0.28, 0.22), (0.77, 1.5, 0.22, 0.2), (0.82, 5.0, 0.2, 0.16), (0.3, 0.2, 0.36, 0.26), (0.47, 4.9, 0.36, 0.3)]
 WALL_STONE = (0.4, 0.335, 0.27)
@@ -75,6 +76,11 @@ def blade(level):
     for k in range(around):
         tri = [tube[-1][k][0], tube[-1][(k + 1) % around][0], hub]
         faces.append(([tuple(p) for p in tri], [(p.x * 0.4, p.z * 0.4) for p in tri], [(rng.uniform(0.88, 1.0),) * 3] * 3, None))
+    if level:
+        base = sum((q[0] for q in tube[0]), Vector()) / around
+        for k in range(around):
+            tri = [tube[0][(k + 1) % around][0], tube[0][k][0], base]
+            faces.append(([tuple(p) for p in tri], [(p.x * 0.4, p.z * 0.4) for p in tri], [(0.5,) * 3] * 3, None))
     return faces
 
 
@@ -85,7 +91,7 @@ def socket(level):
     rng, faces = random.Random("socket"), []
     share = (ROOT.y - WALL) / (ROOT.y - TIP.y)
     middle = ROOT.lerp(TIP, share)
-    for ring, (near, far, lift) in enumerate(((0.9, 1.22, 0.36), (1.25, 1.55, 0.16))[:2 if not level else 1]):
+    for ring, (near, far, lift) in enumerate(((0.9, 1.22, 0.36), (1.25, 1.55, 0.16))):
         cuts = sorted((k + rng.uniform(-0.3, 0.3)) / count * 2 * math.pi + ring * 0.25 for k in range(count))
         for k in range(count):
             a, b = cuts[k] + 0.035, (cuts[(k + 1) % count] + (2 * math.pi if k == count - 1 else 0)) - 0.035
@@ -104,7 +110,9 @@ def socket(level):
             shift = (rng.random(), rng.random())
             stone = []
             stone.append((spots, [(p[0] * 0.4 + shift[0], p[2] * 0.4 + shift[1]) for p in spots], [paint] * 4, False))
-            back = [(p[0], WALL + 0.35, p[2]) for p in spots]
+            back = [(p[0], WALL + HIDDEN_SIDE, p[2]) for p in spots]
+            if level:
+                stone.append((back, [(p[0] * 0.4, p[2] * 0.4) for p in back], [dark] * 4, False))
             for m in range(4):
                 n = (m + 1) % 4
                 quad = [spots[m], back[m], back[n], spots[n]]
@@ -125,6 +133,12 @@ def outward(faces):
         away = middle - ROOT - along * (middle - ROOT).dot(along) if soft is not None else along
         turned.append((corners[::-1], uv[::-1], tones[::-1], soft) if (p[1] - p[0]).cross(p[2] - p[0]).dot(away) < 0 else (corners, uv, tones, soft))
     return turned
+
+
+def closed(faces):
+    """The faces of a body without a hole, all turned out together: a face by itself can lie in a picked hollow and look inward."""
+    volume = sum(Vector(c[0]).dot(Vector(c[1]).cross(Vector(c[2]))) for c, _, _, _ in faces)
+    return faces if volume > 0 else [(c[::-1], uv[::-1], tones[::-1], soft) for c, uv, tones, soft in faces]
 
 
 def thirds(faces):
@@ -189,7 +203,7 @@ def main():
     picture(args.out)
     pale = C.material_of("white-rock", args.out, "white-rock_stone.jpg", "white-rock_relief.jpg")
     for level in reversed(LEVELS):
-        made = C.made_object("white-rock" + level, thirds(outward(blade(level)) + socket(level)), pale)
+        made = C.made_object("white-rock" + level, thirds((closed if level else outward)(blade(level)) + socket(level)), pale)
         made.select_set(True)
         bpy.context.view_layer.objects.active = made
         path = os.path.join(args.out, made.name + ".glb")
