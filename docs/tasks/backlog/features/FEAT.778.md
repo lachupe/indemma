@@ -10,11 +10,12 @@ verification: {"test": "transcript_key_smoke: Ctrl+L switches between the Log an
 topic_plan: "self"
 fast_check: "transcript_key_smoke"
 deep_check: "transcript_mode_smoke, hud_smoke, menu_smoke"
-implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
 stage: "handed-over"
 branch: "feat/log-two-modes-1225"
 worktree: "mume3d-log-two-modes"
 assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-log-two-modes", "branch": "feat/log-two-modes-1225", "started": "2026-12-25T08:56:01Z"}
+implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
+review: {"reviewer": "indemma-reviewer (fresh read-only agent, Opus)", "day": "2026-12-25", "sha": "f70ac65fe791", "verdict": "land", "check": ["transcript_key_smoke", "transcript_mode_smoke"], "source": "storage/small-fixes-1225/review-778.md", "topic": {}, "recorded_by": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7"}
 ---
 
 # FEAT.778 — Ctrl+L switches between the Log and the transcript; full screen is a setting under the Log's gear
@@ -50,3 +51,13 @@ The assistant decided (reversible): the switch ships off, since the opened reade
 ## Handoff / resume
 
 Next action: a worker builds it on feat/top-strip-1225 (FEAT.775), then an independent review.
+
+## Independent review 2026-12-25 · f70ac65fe791 · indemma-reviewer (fresh read-only agent, Opus)
+
+- reviewer: indemma-reviewer (fresh read-only agent, Opus)
+- day: 2026-12-25
+- sha: f70ac65fe791
+- verdict: land
+- check: transcript_key_smoke, transcript_mode_smoke
+- source: storage/small-fixes-1225/review-778.md
+- recorded_by: 5ecc9e93-87be-5f95-9c96-cd78e101d8e7
