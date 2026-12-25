@@ -3760,68 +3760,65 @@
    "max_distance": 40.0
   },
   "spell.light": {
-   "what": "a light spell flies or lands",
+   "what": "a light spell lands: a bright chime in a chapel",
    "loop": false,
-   "source_first": "OpenGameArt CC0",
-   "status": "have",
+   "status": "chosen",
    "files": [
-    "spell/light_1.ogg",
-    "spell/light_2.ogg",
-    "spell/light_3.ogg"
+    "spell/land_light_2.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "source",
    "band": "wide",
-   "variants": 3,
+   "variants": 1,
    "random_pitch": 1.05,
-   "gain_db": -3.0,
+   "gain_db": -5.6,
    "cooldown_s": 0.08,
    "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
   },
   "spell.shadow": {
-   "what": "a shadow spell flies or lands",
+   "what": "a shadow spell lands: a dark whisper and a drop",
    "loop": false,
-   "source_first": "OpenGameArt CC0",
-   "status": "have",
+   "status": "chosen",
    "files": [
-    "spell/shadow_1.ogg",
-    "spell/shadow_2.ogg",
-    "spell/shadow_3.ogg"
+    "spell/land_shadow_1.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "source",
    "band": "wide",
-   "variants": 3,
+   "variants": 1,
    "random_pitch": 1.05,
-   "gain_db": -3.0,
+   "gain_db": -0.4,
    "cooldown_s": 0.08,
    "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
   },
   "spell.fire": {
-   "what": "a fire spell flies or lands",
+   "what": "a burning hands lands: a rush of flame and a low boom",
    "loop": false,
-   "source_first": "OpenGameArt CC0",
-   "status": "have",
+   "status": "chosen",
    "files": [
-    "spell/fire_1.ogg",
-    "spell/fire_2.ogg",
-    "spell/fire_3.ogg"
+    "spell/land_fire_2.ogg"
    ],
    "bus": "world",
    "priority": 4,
    "spatial": "source",
    "band": "wide",
-   "variants": 3,
+   "variants": 1,
    "random_pitch": 1.05,
-   "gain_db": -3.0,
+   "gain_db": -2.0,
    "cooldown_s": 0.08,
    "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
   },
@@ -3848,76 +3845,11 @@
    "max_distance": 40.0
   },
   "spell.frost": {
-   "what": "a frost spell flies or lands",
+   "what": "a frost spell lands: ice cracking and shattering",
    "loop": false,
-   "source_first": "OpenGameArt CC0",
-   "status": "have",
+   "status": "chosen",
    "files": [
-    "spell/frost_1.ogg",
-    "spell/frost_2.ogg",
-    "spell/frost_3.ogg"
-   ],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "source",
-   "band": "wide",
-   "variants": 3,
-   "random_pitch": 1.05,
-   "gain_db": -3.0,
-   "cooldown_s": 0.08,
-   "max_instances": 3,
-   "unit_size": 4.0,
-   "max_distance": 40.0
-  },
-  "spell.earth": {
-   "what": "a earth spell flies or lands",
-   "loop": false,
-   "source_first": "OpenGameArt CC0",
-   "status": "have",
-   "files": [
-    "spell/earth_1.ogg",
-    "spell/earth_2.ogg"
-   ],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "source",
-   "band": "wide",
-   "variants": 2,
-   "random_pitch": 1.05,
-   "gain_db": -3.0,
-   "cooldown_s": 0.08,
-   "max_instances": 3,
-   "unit_size": 4.0,
-   "max_distance": 40.0
-  },
-  "spell.force": {
-   "what": "a force spell flies or lands",
-   "loop": false,
-   "source_first": "OpenGameArt CC0",
-   "status": "have",
-   "files": [
-    "spell/force_1.ogg",
-    "spell/force_2.ogg"
-   ],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "source",
-   "band": "wide",
-   "variants": 2,
-   "random_pitch": 1.05,
-   "gain_db": -3.0,
-   "cooldown_s": 0.08,
-   "max_instances": 3,
-   "unit_size": 4.0,
-   "max_distance": 40.0
-  },
-  "spell.bane": {
-   "what": "a bane spell flies or lands",
-   "loop": false,
-   "source_first": "OpenGameArt CC0",
-   "status": "have",
-   "files": [
-    "spell/bane_1.ogg"
+    "spell/land_frost_1.ogg"
    ],
    "bus": "world",
    "priority": 4,
@@ -3925,9 +3857,74 @@
    "band": "wide",
    "variants": 1,
    "random_pitch": 1.05,
-   "gain_db": -3.0,
+   "gain_db": 0.9,
    "cooldown_s": 0.08,
    "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.earth": {
+   "what": "an earth spell lands: a deep stone rumble",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_earth_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -3.3,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.force": {
+   "what": "a force spell lands: a hard pressure blow",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_force_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": 0.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.bane": {
+   "what": "a bane spell lands: a dark curse",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_bane_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -1.2,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
   },
@@ -3953,76 +3950,11 @@
    "max_distance": 40.0
   },
   "spell.ward": {
-   "what": "a ward spell flies or lands",
+   "what": "a ward spell lands: a soft shimmer",
    "loop": false,
-   "source_first": "OpenGameArt CC0",
-   "status": "have",
+   "status": "chosen",
    "files": [
-    "spell/ward_1.ogg",
-    "spell/ward_2.ogg",
-    "spell/ward_3.ogg"
-   ],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "source",
-   "band": "wide",
-   "variants": 3,
-   "random_pitch": 1.05,
-   "gain_db": -3.0,
-   "cooldown_s": 0.08,
-   "max_instances": 3,
-   "unit_size": 4.0,
-   "max_distance": 40.0
-  },
-  "spell.mend": {
-   "what": "a mend spell flies or lands",
-   "loop": false,
-   "source_first": "OpenGameArt CC0",
-   "status": "have",
-   "files": [
-    "spell/mend_1.ogg",
-    "spell/mend_2.ogg"
-   ],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "source",
-   "band": "wide",
-   "variants": 2,
-   "random_pitch": 1.05,
-   "gain_db": -3.0,
-   "cooldown_s": 0.08,
-   "max_instances": 3,
-   "unit_size": 4.0,
-   "max_distance": 40.0
-  },
-  "spell.sight": {
-   "what": "a sight spell flies or lands",
-   "loop": false,
-   "source_first": "OpenGameArt CC0",
-   "status": "have",
-   "files": [
-    "spell/sight_1.ogg",
-    "spell/sight_2.ogg"
-   ],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "source",
-   "band": "wide",
-   "variants": 2,
-   "random_pitch": 1.05,
-   "gain_db": -3.0,
-   "cooldown_s": 0.08,
-   "max_instances": 3,
-   "unit_size": 4.0,
-   "max_distance": 40.0
-  },
-  "spell.travel": {
-   "what": "a travel spell flies or lands",
-   "loop": false,
-   "source_first": "OpenGameArt CC0",
-   "status": "have",
-   "files": [
-    "spell/travel_1.ogg"
+    "spell/land_ward_1.ogg"
    ],
    "bus": "world",
    "priority": 4,
@@ -4030,9 +3962,75 @@
    "band": "wide",
    "variants": 1,
    "random_pitch": 1.05,
-   "gain_db": -3.0,
+   "gain_db": -5.0,
    "cooldown_s": 0.08,
    "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.mend": {
+   "what": "a mending spell lands: a soft chime",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_mend_1.ogg",
+    "spell/land_mend_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -5.4,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.sight": {
+   "what": "a sight spell lands: a clear soft ping",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_sight_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -3.8,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.travel": {
+   "what": "a travel spell takes hold: a whoosh and a shimmer",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_travel_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -5.2,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
   },
@@ -4043,26 +4041,6 @@
    "status": "have",
    "files": [
     "spell/make_1.ogg"
-   ],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "source",
-   "band": "wide",
-   "variants": 1,
-   "random_pitch": 1.05,
-   "gain_db": -3.0,
-   "cooldown_s": 0.08,
-   "max_instances": 3,
-   "unit_size": 4.0,
-   "max_distance": 40.0
-  },
-  "spell.other": {
-   "what": "a spell of no known group",
-   "loop": false,
-   "source_first": "OpenGameArt CC0",
-   "status": "have",
-   "files": [
-    "spell/other_1.ogg"
    ],
    "bus": "world",
    "priority": 4,
@@ -4097,33 +4075,12 @@
    "unit_size": 4.0,
    "max_distance": 40.0
   },
-  "spell.land.received": {
-   "what": "a spell lands on you: a dull thump with no place",
+  "spell.dispel_evil": {
+   "what": "dispel evil lands: a bright cleansing chime",
    "loop": false,
-   "source_first": "OpenGameArt CC0",
-   "status": "have",
+   "status": "chosen",
    "files": [
-    "spell/received_1.ogg"
-   ],
-   "bus": "world",
-   "priority": 5,
-   "spatial": "source",
-   "band": "wide",
-   "variants": 1,
-   "random_pitch": 1.05,
-   "gain_db": -6.0,
-   "cooldown_s": 0.08,
-   "max_instances": 1,
-   "unit_size": 4.0,
-   "max_distance": 40.0
-  },
-  "spell.bless": {
-   "what": "the spell bless",
-   "loop": false,
-   "source_first": "OpenGameArt CC0",
-   "status": "have",
-   "files": [
-    "spell/bless_1.ogg"
+    "spell/land_light_4.ogg"
    ],
    "bus": "world",
    "priority": 4,
@@ -4131,39 +4088,20 @@
    "band": "wide",
    "variants": 1,
    "random_pitch": 1.05,
-   "gain_db": -3.0,
+   "gain_db": -2.2,
    "cooldown_s": 0.08,
    "max_instances": 3,
-   "unit_size": 4.0,
-   "max_distance": 40.0
-  },
-  "spell.dispel_evil": {
-   "what": "the Elbereth cry of dispel evil: a choir rising to a held chord in a chapel",
-   "loop": false,
-   "source_first": "made by tools/sound_choir.py",
-   "status": "have",
-   "files": [
-    "call/elbereth_1.ogg"
-   ],
-   "bus": "world",
-   "priority": 5,
-   "spatial": "source",
-   "band": "wide",
-   "variants": 1,
-   "random_pitch": 1.0,
-   "gain_db": -3.0,
-   "cooldown_s": 8.0,
-   "max_instances": 1,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
   },
   "spell.black_breath": {
-   "what": "the spell black breath",
+   "what": "black breath lands: a cold ghostly breath",
    "loop": false,
-   "source_first": "OpenGameArt CC0",
-   "status": "have",
+   "status": "chosen",
    "files": [
-    "spell/black_breath_1.ogg"
+    "spell/land_shadow_3.ogg"
    ],
    "bus": "world",
    "priority": 4,
@@ -4171,9 +4109,11 @@
    "band": "wide",
    "variants": 1,
    "random_pitch": 1.05,
-   "gain_db": -3.0,
+   "gain_db": -1.7,
    "cooldown_s": 0.08,
    "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
    "unit_size": 4.0,
    "max_distance": 40.0
   },
@@ -4191,26 +4131,6 @@
    "spatial": "source",
    "band": "wide",
    "variants": 2,
-   "random_pitch": 1.05,
-   "gain_db": -3.0,
-   "cooldown_s": 0.08,
-   "max_instances": 3,
-   "unit_size": 4.0,
-   "max_distance": 40.0
-  },
-  "spell.raise_dead": {
-   "what": "the spell raise dead",
-   "loop": false,
-   "source_first": "OpenGameArt CC0",
-   "status": "have",
-   "files": [
-    "spell/raise_dead_1.ogg"
-   ],
-   "bus": "world",
-   "priority": 4,
-   "spatial": "source",
-   "band": "wide",
-   "variants": 1,
    "random_pitch": 1.05,
    "gain_db": -3.0,
    "cooldown_s": 0.08,
@@ -5534,6 +5454,474 @@
    ],
    "source": "https://freesound.org/s/450214/",
    "licence": "CC0"
+  },
+  "spell.armour": {
+   "what": "armour settles on you: the ward sound as it was",
+   "loop": false,
+   "source_first": "OpenGameArt CC0",
+   "status": "have",
+   "files": [
+    "spell/ward_1.ogg",
+    "spell/ward_2.ogg",
+    "spell/ward_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 3,
+   "random_pitch": 1.05,
+   "gain_db": -3.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.fireball": {
+   "what": "a fireball lands: a roar, crackling flame and a deep boom",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_fire_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -1.2,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.lightning_bolt": {
+   "what": "a lightning bolt lands: a hard electric zap",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_bolt_zap_2.ogg",
+    "spell/land_bolt_zap_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": 1.4,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.shocking_grasp": {
+   "what": "a shocking grasp lands: a short sharp zap",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_grasp_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": 3.6,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.door": {
+   "what": "a door spell lands: a heavy blow on timber",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_force_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": 0.5,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.energy_drain": {
+   "what": "energy drain lands: a power being pulled out",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_shadow_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -0.1,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.colour_spray": {
+   "what": "colour spray lands: a bright glassy burst",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_colour_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": 2.3,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.silence": {
+   "what": "silence lands: a low boom swallowed by quiet",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_silence_boom2_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": 0.3,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.protection_from_evil": {
+   "what": "protection from evil lands: a warding chime",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_light_3.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -3.7,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.shield": {
+   "what": "a shield rises: a bright hum",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_shield_4.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -5.9,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.sanctuary": {
+   "what": "sanctuary descends: a choir hush",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_sanctuary_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -2.3,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.portal": {
+   "what": "a portal, summons or recall takes hold: a deeper whoosh",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_travel_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -6.1,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.store": {
+   "what": "store lands: a soft stowing thud",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_make_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -2.0,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.enchant": {
+   "what": "enchant lands: a rising shimmer",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_make_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -2.5,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.charm": {
+   "what": "charm lands: a sweet low pull",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_charm_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -4.2,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.cure_light": {
+   "what": "cure light lands",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_cure_light_1.ogg",
+    "spell/land_cure_light_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -7.4,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.cure_serious": {
+   "what": "cure serious lands",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_cure_serious_1.ogg",
+    "spell/land_cure_serious_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -7.5,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.cure_critic": {
+   "what": "cure critic lands",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_cure_critic_1.ogg",
+    "spell/land_cure_critic_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -7.1,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.heal": {
+   "what": "heal lands",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/land_heal_1.ogg",
+    "spell/land_heal_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -3.9,
+   "cooldown_s": 0.08,
+   "max_instances": 3,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.lost.armour": {
+   "what": "your armour breaks",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/lost_armour.ogg"
+   ],
+   "bus": "world",
+   "priority": 5,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.0,
+   "gain_db": -3.7,
+   "cooldown_s": 0.5,
+   "max_instances": 1,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.lost.shield": {
+   "what": "your shield fades with a buzz",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/lost_shield.ogg"
+   ],
+   "bus": "world",
+   "priority": 5,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.0,
+   "gain_db": 1.0,
+   "cooldown_s": 0.5,
+   "max_instances": 1,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "spell.lost.sanctuary": {
+   "what": "your sanctuary drops",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "spell/lost_sanctuary.ogg"
+   ],
+   "bus": "world",
+   "priority": 5,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.0,
+   "gain_db": -3.1,
+   "cooldown_s": 0.5,
+   "max_instances": 1,
+   "source": "Kenney impact-sounds, OpenGameArt CC0 packs and Freesound 730959 (SoundBiterSFX), remade by tools/sound_spells.py",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
   }
  },
  "_beds": "FEAT.530: a bed's files are under assets/sounds (the sounds pack, tools/sound_loops.py makes them from keep's CC0 downloads); an id with no files plays its `fallback` (followed until one has files, else silence); `open_air` beds never play in a room indoors or under rock (bed.indoors, under rock bed.cave instead); `roofed` beds hear the weather muffled; `<bed>.night` is mixed in by the dark (WorldClock.daylight()). Which room plays which bed: data/audio/room_sounds.json.gz (tools/readings_sound.py), BedChoice. `stingers` (FEAT.553, BedStingers): the occasional single sounds of the bed that plays, each row a pt.* `sound` heard about every `every_s` seconds and never within `gap_s` of the last, at a random bearing `near` to `far` metres from the listener, `span_s` seconds of a looped file faded in and out (0: the whole one-shot), `when` any, day or night, `weather` any, dry (not under rain, storm or snow) or wet, `seasons` the seasons it is heard in (none or an unknown season: all; WorldClock.season), `gain_db` on top of the sound's own; played as PointSounds calls on the Ambience bus; a bed that falls back plays its fallback's stingers. Settings > Sound > Occasional sounds and `#audio mute occasional` switch the layer, and each stinger sound has its own switch (`#audio mute pt.crow`, SoundSettings STINGERS_OFF).",

@@ -209,6 +209,7 @@ var _casts: Dictionary = {}
 ## is playing is out of here already and frees itself.
 var _rings: Dictionary = {}
 var _released: Dictionary = {}
+var landings := SpellLandings.new()
 ## MUME's word for the player's position as last applied to their figure: see on_vitals().
 var _actor_position: String = ""
 ## When the text last knocked the player's figure down, in seconds on the ticks clock, or -1.
@@ -738,6 +739,11 @@ func play_fx(cue: String, facts: Dictionary = {}) -> FxCue:
 func is_player(view: EntityView, who: String) -> bool:
 	return (view != null and view == actor) or CombatFeed.is_you(who)
 
+func on_element(element: Dictionary) -> void:
+	if XmlStream.tag(element) == "prompt":
+		for facts: Dictionary in landings.take():
+			play_fx(SpellLandings.CUE, facts)
+
 func on_cast(event: Dictionary) -> void:
 	var name: String = str(event.get("actor", ""))
 	var view: EntityView = figure(name)
@@ -763,6 +769,7 @@ func on_cast(event: Dictionary) -> void:
 		"done":
 			var words: String = str(event.get("detail", ""))
 			CombatBlows.release(self, view, words.to_lower(), name)
+			landings.owe(view, words.to_lower(), name)
 			if not words.is_empty():
 				CombatBlows.say(self, view, "'%s'" % words, BYSTANDER)
 			if own:
@@ -799,6 +806,7 @@ func on_unseen_cast(name: String, event: Dictionary) -> void:
 		"done":
 			_casts.erase(name)
 			CombatBlows.release(self, null, str(event.get("detail", "")).to_lower(), name)
+			landings.owe(null, str(event.get("detail", "")).to_lower(), name)
 			if yours:
 				_strained = false
 		"broken":
@@ -946,6 +954,7 @@ func forget() -> void:
 	fx.forget()
 	acts.forget()
 	_released.clear()
+	landings.forget()
 	_own.clear()
 	_gone.clear()
 	_washed.clear()

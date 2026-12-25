@@ -158,6 +158,7 @@ func run() -> void:
 	KitLoad.settle(false)
 	kept_models_never_released()
 	KitLoad.settle(false)
+	idle_polls_repeat_no_work()
 	reads_after_ready_counted()
 	KitLoad.close()
 	KitLoad.mode = KitLoad.Mode.OFFLINE
@@ -642,6 +643,54 @@ func kept_models_never_released() -> void:
 	check(KitLoad.has(kept), "a kept model is still in after the window's settle")
 	KitLoad.close()
 	check_eq(KitLoad.kept_in(), Vector2i.ZERO, "the game's exit lets every kept model go")
+
+func idle_polls_repeat_no_work() -> void:
+	var paths: Array[String] = []
+	var read: Variant = JsonFile.read(KitLoad.RECORD)
+	for path: Variant in ((read as Dictionary).get("models", {}) if read is Dictionary else {}):
+		if ResourceLoader.exists(str(path)) and not ResourceLoader.has_cached(str(path)) and not ResourceLoader.has_cached(ModelTextures.resolve(str(path))):
+			paths.append(str(path))
+	if paths.size() < 6:
+		skip("fewer than six models not in memory")
+		return
+	KitLoad.close()
+	KitLoad.reader = KeptReader.new()
+	KitLoad.mode = KitLoad.Mode.PLAY
+	KitLoad.keep(paths[0])
+	KitLoad.poll()
+	var swept: float = KitLoad.counts().get("swept", -1.0)
+	poll_after(KitLoad.SWEEP_MSEC + 20)
+	check(KitLoad.counts().has("swept") and KitLoad.counts()["swept"] == swept, "with only kept models held a poll walks none of them")
+	KitLoad.ask(paths[1])
+	KitLoad.poll()
+	swept = KitLoad.counts().get("swept", 0.0)
+	poll_after(KitLoad.SWEEP_MSEC + 20)
+	check_eq(KitLoad.counts().get("swept", 0.0) - swept, 1.0, "a sweep walks only the model that can be released")
+	KitLoad.keep(paths[1])
+	swept = KitLoad.counts().get("swept", 0.0)
+	poll_after(KitLoad.SWEEP_MSEC + 20)
+	check(KitLoad.counts().has("swept") and KitLoad.counts()["swept"] == swept, "a model kept after it was read leaves the sweep")
+	var watched: PackedStringArray = []
+	for i: int in 600:
+		watched.append("res://not_a_model_%d.glb" % i)
+	KitLoad.models_ready(watched)
+	var looked: float = KitLoad.counts().get("watched", 0.0)
+	poll_after(20)
+	var at_once: float = KitLoad.counts().get("watched", 0.0) - looked
+	check(at_once > 0.0 and at_once < KitLoad.WATCH_SLICE, "one short frame looks at a part of the slice (%d)" % int(at_once))
+	for _i: int in 6:
+		poll_after(KitLoad.SWEEP_MSEC >> 1)
+	check(KitLoad.counts().get("watched", 0.0) - looked >= watched.size(), "the whole list is looked at in the time it took a slice per sweep")
+	KitLoad.models_ready(PackedStringArray([paths[-1]]))
+	var before: float = KitLoad.counts()["after_ready"]
+	var elsewhere: Resource = ResourceLoader.load(paths[-1])
+	poll_after(KitLoad.SWEEP_MSEC + 20)
+	check(elsewhere != null and KitLoad.counts()["after_ready"] == before + 1.0, "an idle poll still notices a model file read after the step")
+	KitLoad.close()
+
+func poll_after(msec: int) -> void:
+	OS.delay_msec(msec)
+	KitLoad.poll()
 
 func reads_beside_a_busy_pool() -> void:
 	var path: String = ""

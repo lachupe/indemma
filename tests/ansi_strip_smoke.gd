@@ -51,6 +51,13 @@ func run() -> void:
 	check(AnsiText.plain("a" + ESC + "b" + ESC) == "ab", "a lone ESC goes, the text after it stays")
 	check(AnsiText.plain(ESC + "(Bword") == "word", "a character set goes")
 	check(AnsiText.plain("two\nlines " + ESC + "[33mhere") == "two\nlines here", "line breaks stay")
+	var bs: String = char(8)
+	check(AnsiText.plain("-" + bs + "\\" + bs + "|" + bs + "/" + bs) == "", "plain() strips spinner backspaces")
+	check(AnsiText.plain("abc" + bs + "d") == "abd", "plain() applies backspace")
+	check(AnsiText.plain(bs + bs + "hi") == "hi", "plain() ignores leading backspaces")
+	check(AnsiText.plain("a\n" + bs + "b") == "a\nb", "plain() does not erase across newlines")
+	check(AnsiText.coloured(ESC + "[32mabc" + bs + "d" + ESC + "[0m") == "[color=%s]abd[/color]" % GREEN, "coloured() applies backspace inside sgr")
+	check(not AnsiText.coloured(ESC + "[32ma" + ESC + "[0m" + bs + "d").contains(bs), "coloured() handles backspace after sgr reset")
 
 	# -- coloured() and dominant(): the terminal's palette --
 	var console := AnsiText.new()

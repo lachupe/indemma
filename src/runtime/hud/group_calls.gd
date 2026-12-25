@@ -237,7 +237,7 @@ func place_list() -> void:
 	list.reset_size()
 	var wanted: Vector2 = list.get_combined_minimum_size()
 	list.size = wanted
-	var screen: Vector2 = get_viewport_rect().size if is_inside_tree() else Vector2(1600, 900)
+	var screen: Vector2 = hud.screen if hud != null and hud.screen != Vector2.ZERO else (get_viewport_rect().size if is_inside_tree() else Vector2(1600, 900))
 	var at := Vector2((screen.x - wanted.x) * 0.5, band_top() - LIFT - wanted.y)
 	if anchor != null and is_instance_valid(anchor) and anchor.is_visible_in_tree():
 		var over: Rect2 = anchor.get_global_rect()
@@ -501,11 +501,24 @@ func refresh_shown() -> void:
 		label.modulate.a = clampf(left / FADE_SECONDS, 0.0, 1.0)
 	if not banner.visible and not line.visible:
 		return
-	var screen: Vector2 = get_viewport_rect().size if is_inside_tree() else Vector2(1600, 900)
+	var screen: Vector2 = hud.screen if hud != null and hud.screen != Vector2.ZERO else (get_viewport_rect().size if is_inside_tree() else Vector2(1600, 900))
+	var span: Vector2 = hud.bottom_span if hud != null and hud.bottom_span != Vector2.ZERO else Vector2(0.0, screen.x)
+	var left_edge: float = ceilf(span.x)
+	var right_edge: float = floorf(span.y)
+	var room: float = maxf(right_edge - left_edge, 0.0)
+	for label: Label in [banner, line]:
+		if not label.visible:
+			label.autowrap_mode = TextServer.AUTOWRAP_OFF
+			label.custom_minimum_size.x = 0.0
+			continue
+		var wraps: bool = ceilf(label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, label.get_theme_font_size("font_size")).x) > room
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wraps else TextServer.AUTOWRAP_OFF
+		label.custom_minimum_size.x = room if wraps else 0.0
+		label.reset_size()
 	shown.reset_size()
 	var wanted: Vector2 = shown.get_combined_minimum_size()
 	shown.size = wanted
-	shown.position = Vector2((screen.x - wanted.x) * 0.5, band_top() - LIFT - wanted.y)
+	shown.position = Vector2(roundf(clampf((screen.x - wanted.x) * 0.5, left_edge, maxf(left_edge, right_edge - wanted.x))), roundf(band_top() - LIFT - wanted.y))
 
 ## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
