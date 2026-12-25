@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
 request_id: "565685b0ad130ee7c63cc5f6d4a410df"
 requested_at: "2026-12-25T00:23:55Z"
 verification: {"visual": "The rock door stands in the cliff on the east side of 15279 and nothing else in the room changed"}
 topic_plan: "self"
 fast_check: "tests/test_edges_portals.py"
 deep_check: "user looks at the landed bake"
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+stage: "in-progress"
+branch: "mapedit/1535-1225"
+worktree: "mume3d-refix-e"
+assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-refix-e", "branch": "mapedit/1535-1225", "started": "2026-12-25T00:57:34Z"}
 ---
 
 # MAPEDIT.1535 — Entrance to the east is still missing
