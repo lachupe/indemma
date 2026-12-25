@@ -2986,6 +2986,10 @@
 		"mume:128088": {
 			"local": {"at": [428.0, -142.0, 1.0], "evidence": "FIX.212: the Eastern Wall (22037) on its own cell of the city's ring (MMapper's 428,-142), a storey up on the green earth wall, not stacked over the city room under it (the user, 2026-10-15 (\"Add walls where they are due\"), night worker lorien) (tools/place_by_hand.py, caras-galadhon-wall)", "origin": "hand", "space": "space:lorien", "was": [427.0, -142.0, 1.0]}
 		},
+		"mume:12811393": {
+			"culture": "orcish",
+			"sky": "underground"
+		},
 		"mume:12823013": {
 			"local": {"at": [455.0, -57.0, -1.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Filthy Cave (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75: the gully under the High Pass one cell south with it; at 1 north the High Pass island's 8273 and 8338 stood in the cells of 8764 and 8762)", "origin": "hand", "space": "space:filthy-cave-2", "was": [455.0, -58.0, -1.0]}
 		},
@@ -5248,6 +5252,11 @@
 			"elevation": 0.0,
 			"local": {"at": [248.75, -112.0, 0.0], "evidence": "FEAT.739, the user, 2026-12-23: \"the bridge goes south, over the dyke, but the dyke should go around the city\"; on moving the road rooms: \"Whatever you as as useful!\". The road stands 16 m off the wall, half a cell wide, so the dike and the hedge fit between: \"A sizable dike and a towering hedge that appear to comprise Bree's natural defences run side by side to the west of the road\". Undo: drop this line and its size (the user, 2026-12-23, House kit FEAT.739) (tools/place_by_hand.py, bree-road-line)", "origin": "hand", "space": "space:bree", "was": [248.0, -112.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FEAT.739, the user, 2026-12-23; the size its position's evidence gives (tools/place_by_hand.py, bree-road-line)", "in": "local", "origin": "hand"}
+		},
+		"mume:15798492": {
+			"local": {"at": [214.6875, -12.0, 0.0], "evidence": "the user, 2026-12-25, of Fornost's Tranquil Garden (119733), west of Ruined Park under the High Cliff (3851): \"this is important to fix. The house should be within the city walls, likely squeezed in. It is actually a legendhome, but let it take its 1/3 of the room within the city or something\" (MAPEDIT.911); the room: \"a sheltered garden is hidden away from the world here ... a peaceful sound of gently running water\". The garden is a room of the town again, the western 3/8 of 3851's cell (214.5 to 214.875, 6 m of 16), at the foot of the High Cliff, inside the walls; it was an instance in its own frame, whose cell cut a shaft into the 91 m cliff. The coordinator took 3/8, not 1/3, to stay on the 2 m lattice. Undo: drop this line and the rejection of space:tranquil-garden (spec hand-20261225-fornost-home-911) (the user, 2026-12-25 (MAPEDIT.911, Fornost's Tranquil Garden inside the walls)) (tools/place_by_hand.py, hand-20261225-fornost-home-911)", "origin": "hand", "space": "space:fornost-erain", "was": [214.0, -12.0, 0.0]},
+			"side_kinds": {"north": {"evidence": "the user, 2026-12-25, of Fornost's Tranquil Garden (119733), west of Ruined Park under the High Cliff (3851): \"this is important to fix. The house should be within the city walls, likely squeezed in. It is actually a legendhome, but let it take its 1/3 of the room within the city or something\" (MAPEDIT.911); the room: \"a sheltered garden is hidden away from the world here ... a peaceful sound of gently running water\": the garden's own low wall on the north side, against the pond's room (3852) (MAPEDIT.911). Undo: drop this line (spec hand-20261225-fornost-home-911)", "kind": "low_wall"}, "south": {"evidence": "the user, 2026-12-25, of Fornost's Tranquil Garden (119733), west of Ruined Park under the High Cliff (3851): \"this is important to fix. The house should be within the city walls, likely squeezed in. It is actually a legendhome, but let it take its 1/3 of the room within the city or something\" (MAPEDIT.911); the room: \"a sheltered garden is hidden away from the world here ... a peaceful sound of gently running water\": the garden's own low wall on the south side (MAPEDIT.911). Undo: drop this line (spec hand-20261225-fornost-home-911)", "kind": "low_wall"}},
+			"size": {"cells": [0.375, 1.0], "evidence": "the user, 2026-12-25, of Fornost's Tranquil Garden (119733), west of Ruined Park under the High Cliff (3851); the size its position's evidence gives (tools/place_by_hand.py, hand-20261225-fornost-home-911)", "in": "local", "origin": "hand"}
 		},
 		"mume:15800011": {
 			"local": {"at": [351.0, -31.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [354.0, -16.0, -3.0]}
@@ -8667,6 +8676,10 @@
 		"mume:5618182": {
 			"position": {"at": [403.0, -59.0, 0.0], "evidence": "Steppes (7621) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [404.0, -59.0, 0.0]}
 		},
+		"mume:5623456": {
+			"local": {"at": [215.1875, -12.0, 0.0], "evidence": "the user, 2026-12-25, of Fornost's Tranquil Garden (119733), west of Ruined Park under the High Cliff (3851): \"this is important to fix. The house should be within the city walls, likely squeezed in. It is actually a legendhome, but let it take its 1/3 of the room within the city or something\" (MAPEDIT.911); the room: \"a sheltered garden is hidden away from the world here ... a peaceful sound of gently running water\". Ruined Park keeps the eastern 5/8 of its cell (214.875 to 215.5), so with the garden (3/8) the two fill the cell without gap or overlap; its ways north (3852), east (3853) and west (119733) are unchanged. Undo: drop this line (spec hand-20261225-fornost-home-911) (the user, 2026-12-25 (MAPEDIT.911, Fornost's Tranquil Garden inside the walls)) (tools/place_by_hand.py, hand-20261225-fornost-home-911)", "origin": "hand", "space": "space:fornost-erain", "was": [215.0, -12.0, 0.0]},
+			"size": {"cells": [0.625, 1.0], "evidence": "the user, 2026-12-25, of Fornost's Tranquil Garden (119733), west of Ruined Park under the High Cliff (3851); the size its position's evidence gives (tools/place_by_hand.py, hand-20261225-fornost-home-911)", "in": "local", "origin": "hand"}
+		},
 		"mume:5630949": {
 			"local": {"at": [362.0, -136.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [363.0, -136.0, -2.0]}
 		},
@@ -8988,6 +9001,9 @@
 			"elevation": -0.699,
 			"local": {"at": [96.0, -209.0, 14.0], "evidence": "from ways reading S26 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S26 (flat today): \"where this passage climbs away to the north.\" (stated: up steep, mume:6287664 north mume:6070937) | the run scaled to 75% of the text's climb, so that its free end steps a storey at the most off the room it joins [from (96, -209) at +66.7 to (96, -209) at +63.7, units over the main floor; Pandora's line: pandora:mume2015:4201]", "origin": "reading", "space": "space:moria", "was": [96.0, -209.0, 14.0]},
 			"note": "from ways reading S26 (readings_ways.json, retired 2026-10-24): elevation"
+		},
+		"mume:6078405": {
+			"culture": "orcish"
 		},
 		"mume:6081244": {
 			"local": {"at": [157, -61.5, 0.0], "space": "space:white-square", "was": [157.0, -61.0, 0.0]},
@@ -10428,6 +10444,9 @@
 		},
 		"mume:8158212": {
 			"local": {"at": [355.0, -19.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [362.0, -7.0, -3.0]}
+		},
+		"mume:8159981": {
+			"culture": "orcish"
 		},
 		"mume:8168710": {
 			"position": {"at": [344.0, -65.0, 0.0], "evidence": "MAPEDIT.1202 (the user, 2026-11-25, at Forest by a Dark Tower 5993: \"this room has to be lower, on the ground literally\"); MAPEDIT.1203 (the user, 2026-11-25, at Outside an Old Tower 5996: \"west is some kind of tower, in sense a caslte, a fort. not just 1 tower\"): the forest floor west of the tower stands in the world in its own cell, east of 5992, south of 6142, north of 6155. Undo: drop this line (the user, 2026-12-21 (mapedit batch 1221, wave 2, the dark tower: MAPEDIT.1202, 1203, 1204)) (tools/place_by_hand.py, mapedit-20261221-dark-tower)", "origin": "hand", "was": [344.0, -65.0, 0.0]}
@@ -21314,15 +21333,11 @@
 			"rooms": ["mume:13575325", "mume:8687139", "mume:3522742", "mume:2037041", "mume:13938181", "mume:3425487", "mume:11786056", "mume:9158584"]
 		},
 		"space:tranquil-garden": {
-			"display": "instance",
-			"evidence": "Tranquil Garden (119733) a legend home: one room, entered from Ruined Park under the High Cliff (3851) by its west way, drawn only as a door there, taking no cell; why a legend home: a garden behind a gate, \"hidden away from the world\", one room, of the same building round as Miriath's home (119733..119736); drawn until now as a room of the city at its MMapper cell, 214,-12; the user, 2026-10-25, of Arnor Lane in Fornost Erain: \"On your first screenshot, there are some rooms merged together. Someones chambers, someones livingroom etc etc. This are all legendhomes, same as in rivendell. Mark them as such and hide them. They only blow the city area up, they were never in the original design.\"; the rule (the user, 2026-10-18): \"I actually always give the entrance room as legendhome. If there are rooms deeper, they are legendhome. Sometimes as in greys case there may be a oneway out\". Undo: drop this entry from tools/place_by_hand/fornost_legend_homes.json and from the layer, and put back the lines MAPEDIT.109 took out of the fornost, fornost-houses and fornost-city specs (as they stand at eaca46713) (the user, 2026-10-25 (Fornost Erain's legend homes, MAPEDIT.109)) (tools/place_by_hand.py, fornost-legend-homes)",
+			"evidence": "the user, 2026-12-25, of Fornost's Tranquil Garden (119733), west of Ruined Park under the High Cliff (3851): \"this is important to fix. The house should be within the city walls, likely squeezed in. It is actually a legendhome, but let it take its 1/3 of the room within the city or something\" (MAPEDIT.911); the room: \"a sheltered garden is hidden away from the world here ... a peaceful sound of gently running water\". Rejected: the garden is drawn in place as a room of the town (the fornost-houses precedent, FIX.135), not as a legend home in its own frame. Undo: drop this entry and put back the space:tranquil-garden entry of tools/place_by_hand/fornost_legend_homes.json at 75eaca60e2 (spec hand-20261225-fornost-home-911) (the user, 2026-12-25 (MAPEDIT.911, Fornost's Tranquil Garden inside the walls)) (tools/place_by_hand.py, hand-20261225-fornost-home-911-space)",
 			"family": "legend",
-			"front": "mume:5623456 west",
-			"name": "Tranquil Garden",
 			"number": 1476,
 			"origin": "hand",
-			"portals": {"mume:5623456 west": {"look": "door"}},
-			"rooms": ["mume:15798492"]
+			"state": "rejected"
 		},
 		"space:trapper-s-lodge": {
 			"display": "instance",
