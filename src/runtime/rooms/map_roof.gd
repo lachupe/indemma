@@ -442,6 +442,7 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 			add_mesh(part[0], both_faces(part[2] as Material), TURF_MODEL)
 			var view: MeshInstance3D = pieces.back()
 			view.transform = seat * (part[1] as Transform3D)
+			view.set_meta(MODEL_FOOT, level)
 			if part.size() > 3 and not str(part[3]).is_empty():
 				view.set_meta(HouseDoor.LEAF, str(part[3]))
 			if part.size() > 5:
@@ -537,6 +538,7 @@ func drop_piece(piece: MeshInstance3D) -> void:
 		labels.remove_at(at)
 
 const TURF_MODEL: String = "TurfModel"
+const MODEL_FOOT: String = "model_foot"
 
 var named_model: String = ""
 var house: Dictionary = {}
@@ -1423,6 +1425,9 @@ func set_faded(value: bool) -> void:
 			piece.set_instance_shader_parameter("house_cutaway", value)
 			continue
 		piece.material_override = seen_through(material) if value else material
+		if piece.has_meta(MODEL_FOOT) and is_inside_tree():
+			var foot: float = (global_transform * Vector3(0.0, piece.get_meta(MODEL_FOOT) + SightCone.PLATE, 0.0)).y
+			piece.set_instance_shader_parameter("plate_top", foot)
 		for part: Node in piece.get_children():
 			var stack := part as MeshInstance3D
 			if stack != null and stack.has_meta("opaque_material"):

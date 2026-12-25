@@ -140,6 +140,7 @@ func _a_house_round_the_figure_opens_only_towards_the_eye() -> void:
 		roof.add_mesh(shape, roof.both_faces(wood), "Side")
 		var side: MeshInstance3D = roof.pieces.back()
 		side.position = box.get_center()
+		side.set_meta(MapRoof.MODEL_FOOT, 0.0)
 	var figure := SightCone.figure(Vector3.ZERO)
 	var radius := SightCone.radius(1.0, false)
 	for turn: float in [0.0, PI * 0.5, PI, PI * 1.5]:
@@ -164,11 +165,13 @@ func _a_house_round_the_figure_opens_only_towards_the_eye() -> void:
 						"the walls beside the figure stay solid, %s" % label)
 			for step: float in [0.0, 2.0, 5.0]:
 				check_eq(SightCone.house_amount(eye, figure, radius, ahead * step + Vector3.UP * 0.1), 0.0, "the floor stays under the figure, %s" % label)
-			for step: float in [2.0, 4.0]:
-				check(SightCone.house_amount(eye, figure, radius, ahead * step + Vector3.UP * 0.05, true) > 0.5,
-					"the underside of the house's base in the line of sight is left out, so the land shows, %s" % label)
-			check_eq(SightCone.house_amount(eye, figure, radius, ahead * -7.0 + Vector3.UP * 0.05, true), 0.0,
-				"the base behind the figure stays, %s" % label)
+			for piece: MeshInstance3D in roof.pieces:
+				var top: float = piece.get_instance_shader_parameter("plate_top")
+				check_eq(top, SightCone.PLATE, "the base plate is marked from the model's foot, %s" % label)
+				check(SightCone.plate_out(true, true, 0.05, top), "the base plate's inner side goes, wherever it lies, %s" % label)
+				check(not SightCone.plate_out(true, true, 4.0, top), "an upper floor's underside stays, %s" % label)
+				check(not SightCone.plate_out(false, true, 0.05, top), "the plate's top stays, %s" % label)
+				check(not SightCone.plate_out(true, false, 0.05, top), "a wall's inner side stays, %s" % label)
 			roof.set_faded(false)
 			for piece: MeshInstance3D in roof.pieces:
 				var drawn := piece.material_override as ShaderMaterial

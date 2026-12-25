@@ -57,10 +57,12 @@ static func left_out(eye: Vector3, figure: Vector3, radius: float, point: Vector
 	return amount(eye, figure, radius, point) * (1.0 - in_the_way)
 
 const KNEE: float = 0.1
+const PLATE: float = 0.5
 
-static func house_amount(eye: Vector3, figure: Vector3, radius: float, point: Vector3, underside: bool = false) -> float:
-	if underside:
-		return amount(eye, figure, radius, point)
+static func plate_out(back_face: bool, faces_up: bool, height: float, plate_top: float) -> bool:
+	return back_face and faces_up and height < plate_top
+
+static func house_amount(eye: Vector3, figure: Vector3, radius: float, point: Vector3) -> float:
 	return 0.0 if point.y < figure.y - KNEE * radius else amount(eye, figure, radius, point)
 
 ## Whether any of `box` (global, a lid) stands in the cone from the eye to the figure: the cone widened on the ground only
