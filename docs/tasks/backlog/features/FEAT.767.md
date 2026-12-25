@@ -30,7 +30,9 @@ Fact and owner: no new fact; the look is data/house_kit/materials.json `course_h
 ## Validation
 
 - Smoke house_roof_detail_smoke.
-- Pictures before and after of 117089, 117078 and 11009.
+- Pictures before and after of 117089, 117078 and 11009 (from yards 11008 and 2390).
+
+Capture rooms: 117089, 117078, 11008, 2390
 
 ## Decisions and evidence
 
