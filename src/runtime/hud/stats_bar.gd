@@ -49,9 +49,14 @@ const ALPHA_AGING: float = 0.85
 const ALPHA_OLD: float = 0.72
 ## The three figures while they wait for the answer to a click.
 const ALPHA_WAITING: float = 0.2
-const FIGURES: PackedStringArray = ["ob", "db", "pb"]
-## The figures' long names, for their tooltips.
-const LONG_NAMES: Dictionary = {"ob": "Offensive bonus", "db": "Defensive bonus", "pb": "Parry bonus"}
+const FIGURES: PackedStringArray = ["ob", "db", "pb", "armour"]
+const FIGURE_LABELS: Dictionary = {"ob": "OB", "db": "DB", "pb": "PB", "armour": "Arm"}
+const LONG_NAMES: Dictionary = {
+	"ob": "Offensive bonus",
+	"db": "Defensive bonus",
+	"pb": "Parry bonus",
+	"armour": "Armour absorption",
+}
 ## Reserve every three-digit value, signed or unsigned, measured with the actual font.
 ## Larger live values extend the reserve rather than clipping.
 const FIGURE_WIDEST: PackedStringArray = ["—"]
@@ -104,7 +109,7 @@ func _init() -> void:
 	add_theme_constant_override("separation", 0)
 	for figure: String in FIGURES:
 		var cell := Button.new()
-		HudStyle.status_cell(cell, figure.to_upper())
+		HudStyle.status_cell(cell, figure_label(figure))
 		cell.name = figure.to_upper()
 		# Faded by its age, not recoloured, while it waits or the pointer is on it: the number beside the name is
 		# a label of the same colour.
@@ -190,13 +195,15 @@ func split_modes() -> ModeBadges:
 ## this row: it is the line on the hero's hit-point bar, dragged there to change it (VitalBar, UnitFrame).
 var compact: bool = false
 
-## Each figure's name in its own fixed, muted hue: OB a dull rust, DB a slate blue, PB a pale ochre (muted Tolkien
-## palette, no bright colours); the palette's tokens (name_hue()).
 const NAME_HUES: Dictionary = {
 	"ob": &"figure_ob",
 	"db": &"figure_db",
 	"pb": &"figure_pb",
+	"armour": &"text_dim",
 }
+
+static func figure_label(figure: String) -> String:
+	return str(FIGURE_LABELS.get(figure, figure.to_upper()))
 ## A number that rose or fell is drawn in these tokens for TINT_SECONDS, fading back to the text colour.
 const RISE_TINT: StringName = &"figure_rose"
 const FALL_TINT: StringName = &"figure_fell"
@@ -223,7 +230,7 @@ func use_compact() -> void:
 		HudStyle.glance(value)
 		cell.add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
 		cell.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		cell.text = figure.to_upper()
+		cell.text = figure_label(figure)
 		var hue: Color = name_hue(self, figure)
 		for which: String in ["font_color", "font_disabled_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 			cell.add_theme_color_override(which, hue)
@@ -243,9 +250,8 @@ func use_compact() -> void:
 	for child: Node in badges.get_children():
 		if child is Label:
 			(child as Label).add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
-	# No dot after PB: the row ends with the last number.
 	var last: Node = get_child(get_child_count() - 1)
-	if last is Label and last != figure_values["pb"]:
+	if last is Label and last != figure_values[FIGURES[FIGURES.size() - 1]]:
 		remove_child(last)
 		last.queue_free()
 	badges.fit()
@@ -299,19 +305,23 @@ func effort_named() -> bool:
 
 func measure() -> void:
 	for figure: String in FIGURES:
+		var label: String = figure_label(figure)
 		var texts: PackedStringArray = [figure_text(figure)]
-		# Three digits always, a minus sign only once one was seen for the figure, kept for the session so the widths
-		# never jitter (FIX.455). Each digit: a proportional font need not make 8 the widest.
-		var said: Variant = sheet.value(figure) if sheet != null else null
-		if (said is float or said is int) and float(said) < 0.0:
-			_negative[figure] = true
-		for digit: int in range(10):
-			var digits: String = str(digit).repeat(3)
-			texts.append("%s %s" % [figure.to_upper(), digits])
-			if _negative.has(figure):
-				texts.append("%s -%s" % [figure.to_upper(), digits])
+		if figure == "armour":
+			texts.append("%s 100%%" % label)
+			for digit: int in range(10):
+				texts.append("%s %s%%" % [label, str(digit).repeat(2)])
+		else:
+			var said: Variant = sheet.value(figure) if sheet != null else null
+			if (said is float or said is int) and float(said) < 0.0:
+				_negative[figure] = true
+			for digit: int in range(10):
+				var digits: String = str(digit).repeat(3)
+				texts.append("%s %s" % [label, digits])
+				if _negative.has(figure):
+					texts.append("%s -%s" % [label, digits])
 		for value: String in FIGURE_WIDEST:
-			texts.append("%s %s" % [figure.to_upper(), value])
+			texts.append("%s %s" % [label, value])
 		HudStyle.status_width(figure_cells[figure], texts)
 	# On the bare settings' row the effort's cell is as wide as its word, as the mood's is (ModeBadges.fit()).
 	if badges.bare:
@@ -502,14 +512,14 @@ func refresh() -> void:
 	# What a click does is the cell's hint; it names the cell where the line does not.
 	KeyHints.set_hint(effort, ModeBadges.PICK_EFFORT if badges.bare else ModeBadges.SWAP_HINT if effort_named() else "cast: " + ModeBadges.SWAP_HINT)
 
-## A figure's number as its cell writes it: "60"; "—" while no reply has stated it.
 func figure_value(figure: String) -> String:
 	var value: Variant = sheet.value(figure) if sheet != null else null
-	return str(roundi(float(value))) if value is float or value is int else UNKNOWN_WORD
+	if value is float or value is int:
+		return "%d%%" % roundi(float(value)) if figure == "armour" else str(roundi(float(value)))
+	return UNKNOWN_WORD
 
-## A figure's cell as it reads, name and number: "OB 60".
 func figure_text(figure: String) -> String:
-	return "%s %s" % [figure.to_upper(), figure_value(figure)]
+	return "%s %s" % [figure_label(figure), figure_value(figure)]
 
 ## An effort as the cell writes it: "Cast quick" with the names, "quick" without.
 func worded(word: String) -> String:
@@ -520,21 +530,18 @@ func effort_text() -> String:
 	var said: String = effort_now()
 	return worded(said if not said.is_empty() else "normal" if badges.bare else UNKNOWN_WORD)
 
-## What the group knows, in words: each figure's age and the effort. For a test or a debugger; the line
-## itself explains nothing.
 func describe() -> String:
 	var lines: PackedStringArray = []
 	for figure: String in FIGURES:
 		var age: float = figure_age(figure)
-		lines.append("%s: %s" % [figure.to_upper(), "not said yet (stat)" if age < 0.0 else "from stat/info %s ago" % span(age)])
+		lines.append("%s: %s" % [figure_label(figure), "not said yet (stat)" if age < 0.0 else "from stat/info %s ago" % span(age)])
 	var said: String = effort_now()
 	lines.append("Spellcasting: %s" % (said if not said.is_empty() else "?"))
 	return "\n".join(lines)
 
-## A figure's tooltip (guide 7.2 e): its long name and its age, "Offensive bonus · from stat, 2 min ago".
 func figure_tooltip(figure: String) -> String:
 	var age: float = figure_age(figure)
-	return "%s · %s" % [str(LONG_NAMES.get(figure, figure.to_upper())), "not said yet" if age < 0.0 else "from stat, %s ago" % span(age)]
+	return "%s · %s" % [str(LONG_NAMES.get(figure, figure_label(figure))), "not said yet" if age < 0.0 else "from stat, %s ago" % span(age)]
 
 func effort_now() -> String:
 	return modes.word("spell-effort") if modes != null else ""

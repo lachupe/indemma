@@ -102,9 +102,10 @@ func run() -> void:
 
 	for figure: String in StatsBar.FIGURES:
 		var label: Button = stats.figure_cells[figure]
-		check(label.text == figure.to_upper() and (stats.figure_values[figure] as Label).text == "—" and stats.figure_text(figure) == "%s —" % figure.to_upper()
+		var shown_name: String = StatsBar.figure_label(figure)
+		check(label.text == shown_name and (stats.figure_values[figure] as Label).text == "—" and stats.figure_text(figure) == "%s —" % shown_name
 			and is_equal_approx(label.modulate.a, StatsBar.ALPHA_OLD),
-			"%s unknown, faint, until a stat" % figure.to_upper())
+			"%s unknown, faint, until a stat" % shown_name)
 	var badges: ModeBadges = stats.badges
 	check(badges.mood.text == "aggressive" and stats.effort.text == "normal" and not badges.alertness.visible and not badges.wimpy.visible,
 		"the display defaults while nothing is said (bare words since round 3), no alertness: %s %s"
@@ -113,7 +114,7 @@ func run() -> void:
 		"affects": [], "wounds": []})])
 	stats.refresh()
 	check(stats.figure_text("ob") == "OB 60" and stats.figure_text("db") == "DB -5" and (stats.figure_values["db"] as Label).text == "-5"
-		and stats.figure_text("pb") == "PB 55", "OB, DB and PB from MMapper.Char.Stat")
+		and stats.figure_text("pb") == "PB 55" and stats.figure_text("armour") == "Arm 66%", "OB, DB, PB and Arm from MMapper.Char.Stat")
 	check(is_equal_approx((stats.figure_cells["ob"] as Button).modulate.a, StatsBar.ALPHA_FRESH), "drawn fully while fresh")
 	check(StatsBar.figure_alpha(StatsBar.FRESH + 1.0) == StatsBar.ALPHA_AGING and StatsBar.figure_alpha(StatsBar.STALE + 1.0) == StatsBar.ALPHA_OLD,
 		"fainter after two minutes, faint after ten")
@@ -134,8 +135,9 @@ func run() -> void:
 	await settle(2)
 	check(badges.mood.text == "prudent" and not badges.alertness.visible and stats.effort.visible
 		and stats.effort.text == "normal" and badges.mood.get_global_rect().end.x <= stats.effort.get_global_rect().position.x
-		and absf(stats.effort.get_global_rect().end.x - right_edge) < 0.5,
-		"Char.Vitals' own words, the mood then the effort, ending at the right edge: %s %s" % [badges.mood.text, stats.effort.text])
+		and stats.effort.get_global_rect().end.x <= hud.status_corner.purse_money.get_global_rect().position.x
+		and absf(hud.status_corner.purse_money.get_global_rect().end.x - right_edge) < 0.5,
+		"Char.Vitals' own words, the mood then the effort, purse money ending at the right edge: %s %s" % [badges.mood.text, stats.effort.text])
 	await settle(3)
 	check(absf(stats.get_global_rect().size.y - Hud.STATUS_HEIGHT) < 0.5 and absf(stats.get_global_rect().end.x - right_edge) < 0.5,
 		"the row is still one line with every word said, right-aligned: %s" % stats.get_global_rect())
