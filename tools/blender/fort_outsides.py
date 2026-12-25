@@ -1246,7 +1246,193 @@ def squat_fortress(part, spec):
     part.box((-1.0, -0.02, -half - 0.85), (1.0, 0.06, -half + 0.1), "body", CORE, (0.62, 0.6, 0.56))
 
 
-KINDS = {"watchtower": watchtower, "outpost": outpost, "castle_walls": castle_walls, "castle_houses": castle_houses, "castle_ground": castle_ground, "fortress": fortress, "timber_gatehouse": timber_gatehouse, "pontoon_guardroom": pontoon_guardroom, "squat_fortress": squat_fortress}
+def tent_aframe(part, cx, cz, wide, deep, eave, ridge, yaw=0.0, tone=(0.76, 0.7, 0.58), patched=False, level=CORE):
+    rng = part.rng
+    hw, hd = wide / 2, deep / 2
+    rot = Euler((0.0, yaw, 0.0)).to_matrix()
+    def pt(x, y, z):
+        p = rot @ Vector((x, y, z))
+        return (cx + p.x, y, cz + p.z)
+    t = 0.08
+    for sx in (-1, 1):
+        a, b = sorted((sx * hw, sx * (hw - t)))
+        part.solid([pt(a, 0.0, -hd), pt(b, 0.0, -hd), pt(b, 0.0, hd), pt(a, 0.0, hd),
+                    pt(a, eave, -hd), pt(b, eave, -hd), pt(b, eave, hd), pt(a, eave, hd)], HEXA, "trim", level, tone)
+        xe0, xe1 = sorted((sx * (hw + 0.04), sx * (hw - t)))
+        xr0, xr1 = sorted((sx * 0.04, 0.0))
+        part.solid([
+            pt(xe0, eave - 0.04, -hd - 0.05), pt(xe1, eave - 0.04, -hd - 0.05),
+            pt(xe1, eave - 0.04, hd + 0.05), pt(xe0, eave - 0.04, hd + 0.05),
+            pt(xr0, ridge + 0.04, -hd - 0.05), pt(xr1, ridge - t, -hd - 0.05),
+            pt(xr1, ridge - t, hd + 0.05), pt(xr0, ridge + 0.04, hd + 0.05),
+        ], HEXA, "trim", level, tone)
+    part.solid([pt(-hw, 0.0, hd - t), pt(hw, 0.0, hd - t), pt(hw, 0.0, hd), pt(-hw, 0.0, hd),
+                pt(-hw, eave, hd - t), pt(hw, eave, hd - t), pt(hw, eave, hd), pt(-hw, eave, hd)], HEXA, "trim", level, tone)
+    part.solid([pt(-hw, eave, hd - t), pt(hw, eave, hd - t), pt(0.0, ridge, hd - t),
+                pt(-hw, eave, hd), pt(hw, eave, hd), pt(0.0, ridge, hd)],
+               ((0, 1, 2), (3, 5, 4), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)), "trim", level, tone)
+    for sx in (-1, 1):
+        a, b = sorted((sx * hw * 0.96, sx * hw * 0.34))
+        part.solid([pt(a, 0.0, -hd), pt(b, 0.0, -hd), pt(b, 0.0, -hd + t), pt(a, 0.0, -hd + t),
+                    pt(a, eave, -hd), pt(b, eave, -hd), pt(b, eave, -hd + t), pt(a, eave, -hd + t)], HEXA, "trim", MIDDLE, times(tone, 0.88))
+    for pz in (-hd - 0.1, hd + 0.1):
+        p0 = pt(0.0, 0.0, pz)
+        part.box((p0[0] - 0.07, 0.0, p0[2] - 0.07), (p0[0] + 0.07, ridge + 0.32, p0[2] + 0.07), "accent", MIDDLE, (0.44, 0.33, 0.22))
+    if patched:
+        for sx in (-1, 1):
+            for i in range(3):
+                z0 = -hd + deep * (i * 0.3 + 0.08)
+                z1 = z0 + deep * 0.24
+                y0 = eave + (ridge - eave) * (0.2 + 0.25 * (i % 2))
+                y1 = y0 + (ridge - eave) * 0.36
+                x0 = sx * (hw * (1.0 - (y0 - eave) / max(ridge - eave, 0.1)) + 0.06)
+                x1 = sx * (hw * (1.0 - (y1 - eave) / max(ridge - eave, 0.1)) + 0.06)
+                tint = times(tone, rng.uniform(0.68, 1.12))
+                part.solid([pt(x0, y0, z0), pt(x0, y0, z1), pt(x1, y1, z1), pt(x1, y1, z0),
+                            pt(x0 - sx * 0.03, y0 - 0.02, z0), pt(x0 - sx * 0.03, y0 - 0.02, z1),
+                            pt(x1 - sx * 0.03, y1 - 0.02, z1), pt(x1 - sx * 0.03, y1 - 0.02, z0)], HEXA, "trim", FINE, tint)
+
+
+def tent_round(part, cx, cz, radius, eave, peak, tone=(0.56, 0.45, 0.34), level=CORE):
+    sides = 8
+    r_top = 0.28
+    ring0 = [(cx + radius * math.cos(math.tau * i / sides), 0.0, cz + radius * math.sin(math.tau * i / sides)) for i in range(sides)]
+    ring1 = [(cx + radius * 0.96 * math.cos(math.tau * i / sides), eave, cz + radius * 0.96 * math.sin(math.tau * i / sides)) for i in range(sides)]
+    ring2 = [(cx + r_top * math.cos(math.tau * i / sides), peak, cz + r_top * math.sin(math.tau * i / sides)) for i in range(sides)]
+    faces = []
+    for i in range(sides):
+        ni = (i + 1) % sides
+        if i != 6:
+            faces.append((i, ni, sides + ni, sides + i))
+        faces.append((sides + i, sides + ni, 2 * sides + ni, 2 * sides + i))
+    part.solid(ring0 + ring1 + ring2, faces, "trim", level, tone)
+    for i in range(4):
+        a = math.tau * i / 4 + 0.35
+        px, pz = cx + r_top * 0.85 * math.cos(a), cz + r_top * 0.85 * math.sin(a)
+        part.box((px - 0.05, peak - 0.3, pz - 0.05), (px + 0.05, peak + 0.45, pz + 0.05), "accent", MIDDLE, (0.4, 0.3, 0.2))
+
+
+def crude_camp(part, spec):
+    rng = part.rng
+    hw, hd = spec["across"] / 2, spec["deep"] / 2
+    high = spec["high"]
+    for side in (-1, 1):
+        base_x = side * hw
+        pts = [
+            (base_x - side * 0.65, -0.05, -hd * 0.7), (base_x + side * 0.85, -0.05, -hd * 0.7),
+            (base_x + side * 0.95, -0.05, hd + 0.6), (base_x - side * 0.55, -0.05, hd + 0.6),
+            (base_x - side * 0.25, high * 0.68, -hd * 0.45), (base_x + side * 0.45, high * 0.68, -hd * 0.45),
+            (base_x + side * 0.55, high * 0.86, hd + 0.25), (base_x - side * 0.15, high * 0.86, hd + 0.25),
+        ]
+        part.solid(pts, HEXA, "body", CORE, (0.48, 0.47, 0.44))
+        for i in range(6):
+            rz = -hd * 0.55 + hd * 0.32 * i
+            part.boulder((base_x + side * rng.uniform(-0.15, 0.45), high * (0.28 + 0.09 * i), rz), rng.uniform(0.65, 1.05), MIDDLE, rng.choice(GREY), flat=0.7)
+    bpts = [
+        (-hw - 0.7, -0.05, hd - 0.5), (hw + 0.7, -0.05, hd - 0.5),
+        (hw + 0.9, -0.05, hd + 0.9), (-hw - 0.9, -0.05, hd + 0.9),
+        (-hw - 0.2, high * 0.92, hd - 0.15), (hw + 0.2, high * 0.92, hd - 0.15),
+        (hw + 0.4, high * 0.82, hd + 0.55), (-hw - 0.4, high * 0.82, hd + 0.55),
+    ]
+    part.solid(bpts, HEXA, "body", CORE, (0.46, 0.45, 0.42))
+    for i in range(6):
+        part.boulder((-hw * 0.85 + hw * 0.34 * i, high * 0.55 + rng.uniform(-0.12, 0.22), hd + rng.uniform(-0.1, 0.45)), rng.uniform(0.6, 0.95), MIDDLE, rng.choice(GREY), flat=0.68)
+    pts = [
+        (-hw - 0.15, high * 0.66, -hd - 0.1), (hw + 0.15, high * 0.66, -hd - 0.1),
+        (hw + 0.25, high + 0.06, hd + 0.25), (-hw - 0.25, high + 0.06, hd + 0.25),
+        (-hw - 0.15, high * 0.66 + 0.16, -hd - 0.1), (hw + 0.15, high * 0.66 + 0.16, -hd - 0.1),
+        (hw + 0.25, high + 0.22, hd + 0.25), (-hw - 0.25, high + 0.22, hd + 0.25),
+    ]
+    part.solid(pts, HEXA, "trim", CORE, (0.46, 0.38, 0.26))
+    strips = 7
+    step = (2 * hw + 0.5) / strips
+    for i in range(strips):
+        x0 = -hw - 0.25 + i * step
+        x1 = x0 + step + 0.06
+        dy = rng.uniform(-0.04, 0.06)
+        zf = -hd - rng.uniform(0.05, 0.35)
+        zb = hd + rng.uniform(0.1, 0.35)
+        tint = times((0.48, 0.39, 0.26), rng.uniform(0.75, 1.12))
+        part.solid([
+            (x0, high * 0.68 + dy, zf), (x1, high * 0.68 + dy, zf), (x1, high + 0.08 + dy, zb), (x0, high + 0.08 + dy, zb),
+            (x0, high * 0.68 + dy + 0.14, zf), (x1, high * 0.68 + dy + 0.14, zf), (x1, high + 0.22 + dy, zb), (x0, high + 0.22 + dy, zb),
+        ], HEXA, "trim", MIDDLE, tint)
+    for i in range(6):
+        rx = -hw + 2 * hw * (i + 0.5) / 6
+        part.solid([
+            (rx - 0.06, high * 0.58, -hd - 0.32), (rx + 0.06, high * 0.58, -hd - 0.32),
+            (rx + 0.06, high + 0.02, hd + 0.2), (rx - 0.06, high + 0.02, hd + 0.2),
+            (rx - 0.06, high * 0.68, -hd - 0.32), (rx + 0.06, high * 0.68, -hd - 0.32),
+            (rx + 0.06, high + 0.12, hd + 0.2), (rx - 0.06, high + 0.12, hd + 0.2),
+        ], HEXA, "accent", MIDDLE, (0.4, 0.3, 0.21))
+    for i in range(7):
+        a = math.tau * i / 7
+        part.boulder((math.cos(a) * 0.45, 0.08, -0.35 + math.sin(a) * 0.45), 0.16, FINE, (0.42, 0.41, 0.39), flat=0.55)
+
+
+def bandit_hilltop(part, spec):
+    rng = part.rng
+    hx, hz = -2.4, 1.8
+    part.box((hx - 1.45, 0.0, hz - 1.3), (hx + 1.45, 1.92, hz + 1.3), "accent", CORE, (0.38, 0.34, 0.23))
+    part.solid([
+        (hx - 1.72, 2.28, hz - 1.58), (hx + 1.72, 2.28, hz - 1.58), (hx + 1.72, 1.96, hz + 1.58), (hx - 1.72, 1.96, hz + 1.58),
+        (hx - 1.72, 2.46, hz - 1.58), (hx + 1.72, 2.46, hz - 1.58), (hx + 1.72, 2.14, hz + 1.58), (hx - 1.72, 2.14, hz + 1.58),
+    ], HEXA, "accent", CORE, (0.31, 0.26, 0.18))
+    for row in range(6):
+        y0 = 0.06 + row * 0.3
+        tint = mixed((0.4, 0.31, 0.22), (0.28, 0.4, 0.21), rng.uniform(0.15, 0.55))
+        part.box((hx - 1.54, y0, hz - 1.36), (hx + 1.54, y0 + 0.23, hz + 1.36), "accent", MIDDLE, tint)
+    tent_aframe(part, -2.3, -1.9, 2.9, 3.3, 0.85, 2.45, yaw=0.14, tone=(0.68, 0.61, 0.49), patched=True, level=CORE)
+    tent_aframe(part, 2.2, -1.6, 3.6, 4.1, 1.35, 3.1, yaw=-0.1, tone=(0.76, 0.71, 0.6), patched=False, level=CORE)
+    for x, z in ((0.4, -3.5), (4.0, -3.5), (0.4, 0.4), (4.0, 0.4)):
+        part.box((x - 0.08, 0.0, z - 0.08), (x + 0.08, 1.5, z + 0.08), "accent", MIDDLE, (0.42, 0.31, 0.2))
+    for bx, bz in ((1.9, 1.9), (2.8, 2.4)):
+        part.box((bx - 0.6, 0.0, bz - 0.22), (bx + 0.6, 0.42, bz + 0.22), "accent", FINE, (0.44, 0.34, 0.24))
+
+
+def fenced_camp(part, spec):
+    rng = part.rng
+    hw, hd = spec["across"] / 2, spec["deep"] / 2
+    for _side, p0, p1, gap in (
+        ("north", (-hw, -hd), (hw, -hd), (-1.5, 1.5)),
+        ("south", (-hw, hd), (hw, hd), None),
+        ("west", (-hw, -hd), (-hw, hd), None),
+        ("east", (hw, -hd), (hw, hd), None),
+    ):
+        dx, dz = p1[0] - p0[0], p1[1] - p0[1]
+        length = math.hypot(dx, dz)
+        posts = max(4, round(length / 1.4))
+        for i in range(posts + 1):
+            t = i / posts
+            px, pz = p0[0] + dx * t, p0[1] + dz * t
+            if gap and gap[0] < px < gap[1]:
+                continue
+            part.box((px - 0.08, 0.0, pz - 0.08), (px + 0.08, 1.25 + rng.uniform(-0.08, 0.12), pz + 0.08), "accent", MIDDLE, (0.44, 0.34, 0.23))
+        segs = [(0.0, 0.36), (0.64, 1.0)] if gap else [(0.0, 1.0)]
+        for a, b in segs:
+            ax, az = p0[0] + dx * a, p0[1] + dz * a
+            bx, bz = p0[0] + dx * b, p0[1] + dz * b
+            for ry in (0.42, 0.92):
+                x0, x1 = sorted((ax, bx))
+                z0, z1 = sorted((az, bz))
+                part.box((x0 - 0.05, ry, z0 - 0.05), (x1 + 0.05, ry + 0.12, z1 + 0.05), "accent", CORE if ry > 0.7 else MIDDLE, (0.48, 0.38, 0.27))
+    tent_aframe(part, 2.3, 1.4, 2.2, 2.6, 0.7, 2.05, yaw=0.22, tone=(0.72, 0.66, 0.54), patched=True, level=CORE)
+    tent_aframe(part, 1.6, -2.0, 2.6, 4.2, 1.05, 2.55, yaw=1.57, tone=(0.76, 0.71, 0.61), patched=False, level=CORE)
+    tent_round(part, -2.5, -0.4, 1.95, 1.25, 2.85, tone=(0.56, 0.45, 0.34), level=CORE)
+    sx, sz = -0.3, 2.6
+    part.box((sx - 1.7, 0.0, sz - 1.0), (sx - 1.3, 1.75, sz + 1.0), "body", CORE, (0.54, 0.52, 0.48))
+    part.box((sx + 1.3, 0.0, sz - 1.0), (sx + 1.7, 1.55, sz + 1.0), "body", CORE, (0.52, 0.5, 0.46))
+    part.box((sx - 1.7, 0.0, sz + 0.72), (sx + 1.7, 1.45, sz + 1.05), "body", CORE, (0.5, 0.48, 0.45))
+    part.box((sx - 1.85, 1.55, sz - 1.15), (sx + 1.85, 1.82, sz + 1.15), "accent", CORE, (0.28, 0.23, 0.19))
+    for i in range(6):
+        lz = sz - 0.95 + i * 0.38
+        part.box((sx - 1.9, 1.78, lz - 0.08), (sx + 1.9, 1.96, lz + 0.08), "accent", MIDDLE, (0.26, 0.21, 0.17))
+    for i in range(6):
+        a = math.tau * i / 6
+        part.boulder((math.cos(a) * 0.52, 0.1, -0.15 + math.sin(a) * 0.52), 0.18, FINE, (0.4, 0.39, 0.37), flat=0.6)
+
+
+KINDS = {"watchtower": watchtower, "outpost": outpost, "castle_walls": castle_walls, "castle_houses": castle_houses, "castle_ground": castle_ground, "fortress": fortress, "timber_gatehouse": timber_gatehouse, "pontoon_guardroom": pontoon_guardroom, "squat_fortress": squat_fortress, "crude_camp": crude_camp, "bandit_hilltop": bandit_hilltop, "fenced_camp": fenced_camp}
 
 
 def object_of(part):

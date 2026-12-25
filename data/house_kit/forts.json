@@ -161,6 +161,44 @@
 			"shapes": [
 				{"file": "trollshaws-fortress", "kind": "squat_fortress", "plinth": [{"box": [-4.7, 4.7, -4.7, 4.7]}], "across": 8.4, "high": 4.8, "door": {"wide": 1.5, "tall": 2.35, "leaf": true}}
 			]
+		},
+		"space:a-crude-camp": {
+			"rooms": ["8236"],
+			"old": true,
+			"from": [
+				"8236: taking advantage of the sloping lands, a small camp has been erected here",
+				"8236: using the rising cusps as walls, the roof has been made of thatched branches and pelts",
+				"8236: inside, a small fireplace stands cold"
+			],
+			"shapes": [
+				{"file": "crude-camp", "kind": "crude_camp", "plinth": [{"box": [-2.7, 2.7, -2.1, 2.4]}], "across": 4.6, "deep": 4.0, "high": 2.35}
+			]
+		},
+		"space:broken-hilltop": {
+			"rooms": ["112940", "113196", "113197", "113198", "113199", "113200", "113201", "113649"],
+			"old": true,
+			"from": [
+				"113649: a few tents and crude buildings stand here and there around the hilltop",
+				"113199: one-room hut ... log walls are rotting and in many places coating with emerald moss",
+				"113200: large but crudely fashioned, patched together from a number of different pieces of fabric",
+				"113201: oak poles and posts support a thick canvas roof and sides"
+			],
+			"shapes": [
+				{"file": "broken-hilltop", "kind": "bandit_hilltop", "plinth": [{"box": [-4.4, 4.4, -4.0, 3.8]}]}
+			]
+		},
+		"space:middle-of-a-camp": {
+			"rooms": ["118484", "118485", "118486", "118487", "118488", "118489", "118490", "118491", "118492", "118493", "118494", "118495", "118496"],
+			"old": true,
+			"from": [
+				"118484: the entrance of the camp has no gate, but there is a fence surrounding the area",
+				"118486: a rectangular tent has been set up to the north, and a large, more circular tent to the west",
+				"118491: this small tent was made of coarse canvas",
+				"118490: old and collapsed part of a building ... pinewood logs stretched between the walls and the gaps have been sealed with tar"
+			],
+			"shapes": [
+				{"file": "middle-of-a-camp", "kind": "fenced_camp", "plinth": [{"box": [-5.2, 5.2, -4.6, 4.6]}], "across": 9.8, "deep": 8.6}
+			]
 		}
 	}
 }

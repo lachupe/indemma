@@ -108,6 +108,18 @@
    "files": ["fort/trollshaws-fortress"], "made": [9.331, 6.107, 9.708], "hold": [0.0, 0.0, 0.0], "size": [[9.331, 6.107, 9.708], [9.331, 6.107, 9.708]], "takes": ["fort_trollshaws_fortress"],
    "surfaces": {"body": {"material": "ashlar", "colour": "c6c2b4"}}
   },
+  "fort_crude_camp": {
+   "files": ["fort/crude-camp"], "made": [6.562, 2.645, 5.302], "hold": [0.0, 0.0, 0.0], "size": [[6.562, 2.645, 5.302], [6.562, 2.645, 5.302]], "takes": ["fort_crude_camp"],
+   "surfaces": {"body": {"material": "rock", "colour": "8c8f92"}, "trim": {"material": "home_thatch", "colour": "8d7756"}, "accent": {"material": "oak", "colour": "6f553c"}}
+  },
+  "fort_broken_hilltop": {
+   "files": ["fort/broken-hilltop"], "made": [8.36, 3.42, 7.253], "hold": [0.0, 0.0, 0.0], "size": [[8.36, 3.42, 7.253], [8.36, 3.42, 7.253]], "takes": ["fort_broken_hilltop"],
+   "surfaces": {"trim": {"material": "plaster", "colour": "c9bea6"}, "accent": {"material": "oak", "colour": "6d5a42"}}
+  },
+  "fort_middle_of_a_camp": {
+   "files": ["fort/middle-of-a-camp"], "made": [9.96, 3.3, 8.76], "hold": [0.0, 0.0, 0.0], "size": [[9.96, 3.3, 8.76], [9.96, 3.3, 8.76]], "takes": ["fort_middle_of_a_camp"],
+   "surfaces": {"body": {"material": "ashlar", "colour": "bdb8ab"}, "trim": {"material": "plaster", "colour": "c7bc9f"}, "accent": {"material": "oak", "colour": "6b533b"}}
+  },
   "fort_door": {
    "files": ["fort/old-watchtower-door-left", "fort/old-watchtower-door-right"], "made": [1.25, 2.2, 0.16], "hold": [0.05, 0.3, 0.04], "size": [[1.2, 2.1, 0.08], [1.3, 2.3, 0.2]],
    "hung": true, "tail": "old-watchtower", "takes": ["door_leaf"]
