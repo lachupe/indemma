@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 request_id: "fb016a5b669192d6a1a4e2e5db81e90e"
 requested_at: "2026-12-23T23:14:18Z"
 track: "House kit"
@@ -13,6 +13,11 @@ verification: {"scenario": "The 12 rooms show as one house with gate and hedge a
 topic_plan: "self"
 fast_check: "place_by_hand check and layout tests"
 deep_check: "rented run with the instance smokes"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "mapedit/tom-bombadil-1528-1225"
+worktree: "mume3d-tom-1528"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-tom-1528", "branch": "mapedit/tom-bombadil-1528-1225", "started": "2026-12-25T02:29:12Z"}
 ---
 
 # MAPEDIT.1528 — I think this whole place could be an instance and allow the surrounding zone to be more simplier con
