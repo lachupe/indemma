@@ -112,10 +112,11 @@ func check_batch_of(ground: GroundHeight, kind: String) -> void:
 	for x: int in range(-4, 100):
 		for z: int in range(-100, 4):
 			on_lines.append(Vector3(x, 0.0, z))
+	var one_by_one: Callable = LandPoints.land_through(ground, Vector3i.ZERO, Transform3D.IDENTITY)
 	var straight: PackedFloat64Array = LandPoints.land_heights(ground, Vector3i.ZERO, Transform3D.IDENTITY).call(on_lines)
 	var alike: int = 0
 	for i: int in range(on_lines.size()):
-		if straight[i] == ground.land_at_point(on_lines[i].x, on_lines[i].z):
+		if straight[i] == float(one_by_one.call(on_lines[i])):
 			alike += 1
 	check(alike == on_lines.size(), "the %s land read in one batch is the same on every grid line and past the land's edge (%d of %d equal)" % [kind, alike, on_lines.size()])
 	var same: int = 0
