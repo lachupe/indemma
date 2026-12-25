@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Picture run with #view NAME:13343:eyes:0 completes without timeout and fast test covers rooms_ready cause"}
+topic_plan: "self"
+fast_check: "fast test of rooms_ready cause"
+deep_check: "capture of 13343 and 13355"
 ---
 
 # FIX.1751 — A picture run waits forever in the House of Mirdain (13343): rooms_ready never comes though nothing is busy
