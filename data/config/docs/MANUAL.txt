@@ -352,7 +352,7 @@ as an action is: some packages come that fast in a fight.
 ```client
 #button Flee=flee
 #button -icon none Look=look
-#list view=world, log, transcript
+#list view=log, transcript
 #bind Ctrl+L=#cycle view
 #bind 6=#slot 6
 #quick -mob guard Pass=say citizen

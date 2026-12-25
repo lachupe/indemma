@@ -1,6 +1,6 @@
 class_name RoomBorders
 extends RefCounted
-## The borders of a room's closed sides that are not a band (RoomBands.build_band()): the run of a bank or a hedge along a
+## The borders of a room's closed sides that are not a band: the run of a bank or a hedge along a
 ## side (build_natural_boundary()), the accents of a side the land holds (build_land_border(): rocks, a lip, cairns, a wall,
 ## a hedge, a fence, trees, reeds) and whether a side is a cliff whose face is its border (cliff_side()), a town's fence, and
 ## the tone of a bank's stones. Moved out of RoomBands as a group (R4 of docs/tasks/optimize/PLAN.md); each function takes

@@ -99,7 +99,7 @@ func run() -> void:
 	check(worded.hp.estimated and worded.hp.word == "Wounded" and worded.hp.figures.is_empty() and worded.portrait.race == "dwarf",
 		"MUME's word alone over a hatched estimate, and the race's head where it is known")
 	var group_end: float = hud.map_corner.position.x - Hud.REGION_GAP
-	check(near(column.position.y, hud.top_status.get_rect().end.y + Hud.EDGE_PAD, 0.5)
+	check(near(column.position.y, hud.top_strip.get_rect().end.y + Hud.EDGE_PAD, 0.5)
 		and near(column.position.x, maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, 0.5)
 		and near(column.column_width, group_end - column.position.x, 0.5)
 		and worded.get_global_rect().end.x <= group_end + 1.0

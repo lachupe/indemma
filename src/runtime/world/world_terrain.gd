@@ -528,17 +528,23 @@ var _holes_key: Array = []
 var _holes_seen: Array = []
 var _floors_seen: Array = []
 var _floors_drawn: String = ""
+var _floor_cuts_key: Array = []
 var _window: WeakRef = null
 
 func set_cuts(by: StringName, rects: Array[Rect2], rounded: bool = false) -> void:
+	if store_cuts(by, rects, rounded):
+		push_cuts()
+
+func store_cuts(by: StringName, rects: Array[Rect2], rounded: bool = false) -> bool:
 	if rects.is_empty():
 		if not _cuts.has(by):
-			return
+			return false
 		_cuts.erase(by)
 	else:
 		_cuts[by] = [rects.duplicate(), rounded]
 	_cuts_version += 1
-	push_cuts()
+	count("cuts_set_" + str(by))
+	return true
 
 func cuts_of(by: StringName) -> Array[Rect2]:
 	var rects: Array[Rect2] = []
@@ -579,11 +585,20 @@ func follow_way_holes() -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(window.catalogue) if window.catalogue != null else null
 	if policy != null and not policy.secrets_changed.is_connected(_secret_found):
 		policy.secrets_changed.connect(_secret_found)
-	var seen: Array = [window.get_instance_id(), window.views_serial, LandHoles.version, window.origin]
+	var layout: MapLayout = window.catalogue.layout if window.catalogue != null else null
+	var layout_at: Array = [layout.get_instance_id() if layout != null else 0, layout.version if layout != null else 0]
+	var seen: Array = [window.get_instance_id(), window.views_serial, LandHoles.version, window.origin, layout_at]
 	if seen == _holes_seen and not _holes_key.is_empty():
 		push_cuts()
 		return
 	_holes_seen = seen
+	var floors: Array = [held_floors_drawn(), layout_at]
+	if floors != _floor_cuts_key:
+		_floor_cuts_key = floors
+		var rects: Array[Rect2] = []
+		if layout != null:
+			rects = floor_cuts(held_rooms(), layout.ground.land_draws, window.floor_drawn, layout.rect_of)
+		store_cuts(&"floors", rects)
 	var key: Array = [LandHoles.marked_ids(window.views), LandHoles.version, window.origin]
 	if key != _holes_key:
 		_holes_key = key
@@ -597,6 +612,13 @@ func follow_way_holes() -> void:
 		set_cuts(&"houses", houses)
 	else:
 		push_cuts()
+
+static func floor_cuts(held: Dictionary[String, bool], land_draws: Callable, floor_drawn: Callable, rect_of: Callable) -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for id: String in held:
+		if not GroundTextures.left_to_land(bool(land_draws.call(id)), held, id, floor_drawn):
+			rects.append(rect_of.call(id))
+	return rects
 
 func held_rooms() -> Dictionary[String, bool]:
 	if land_inputs == null:
