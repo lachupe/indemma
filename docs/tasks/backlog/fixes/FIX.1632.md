@@ -135,3 +135,7 @@ At the final merge take Tharbad's low walls from House kit's reviewed final SHA 
 ## Note 2026-12-25
 
 fix/tharbad-walls-1632-1224@cad544d801: main merged after nb1224c, rule renumbered 5.16; waits for packs on the rented machine, then Python tests, gate, pictures
+
+## Note 2026-12-25
+
+2026-12-25: fix/tharbad-walls-1632-1224@b07df08145: own Python reds fixed (one is_way in bake/shared/edge_way.py, tests/old_bake_support.py skips shipped-file tests on an older side_pieces schema only); full Python rerun ordered on the rented machine.
