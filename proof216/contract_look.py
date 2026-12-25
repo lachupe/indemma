@@ -25,12 +25,23 @@ CURED = [pair for pairs in CURES.values() for pair in pairs]
 SPOTS_AS_TODAY = [(r"layer \+ P_SPOTS, at, tone, e, told\)", "layer + P_SPOTS, at, tone, Eye(field, e.dx, e.dy, e.pixel), told)")]
 TEXT = {"newone": (("WITH_LAND",), KEEP), "newhalf": (("WITH_LAND", "HALF_TONE"), KEEP + HALF), "newnear": (("WITH_LAND", "HALF_TONE"), KEEP + HALF + NEAR)}
 TEXT["newloss"], TEXT["newfine"] = TEXT["newhalf"], TEXT["newnear"]
+LATE = {}
 TEXT["newfree"] = (("WITH_LAND", "HALF_TONE"), KEEP + HALF + NEAR + [(r"vec2 fine = \(bay \+ 0\.5", "vec2 fine = (units + 0.5")])
 SAME_PATTERN = [(r"Eye e = Eye\(field,", "Eye e = Eye(world_xz,"), (r"vec2 r = e\.xz / 16\.0 \+", "xz += world_origin * vec2(16.0, -16.0);\nvec2 r = xz / 16.0 +"),
                 (r"float show = marked \? 0\.95", "float show = ways_shown * (marked ? 0.95"), (r"max\(0\.88 \* p\.b, 0\.6 \* wood\);", "max(0.88 * p.b, 0.6 * wood));"),
                 (r"struct Ground \{", "uniform float ways_shown = 1.0;\nstruct Ground {")]
 PLAIN = [(r"ALBEDO = to_output\(look\.colour\);", "ALBEDO = to_output(color);")]
-LAYERS = {"newone": 9, "newhalf": 15, "newloss": 15, "newnear": 12, "newfine": 12, "newfree": 12}
+ROOM = "max(max(place(layer + P_FACTS, at + vec2(4.0, 0.0) / place_shape.z).r, place(layer + P_FACTS, at - vec2(4.0, 0.0) / place_shape.z).r), max(place(layer + P_FACTS, at + vec2(0.0, 4.0) / place_shape.z).r, place(layer + P_FACTS, at - vec2(0.0, 4.0) / place_shape.z).r))"
+UNWARPED = (r"vec2 fine = \(bay \+ 0\.5", "vec2 fine = (units + 0.5")
+SHORE = (r"\* \(1\.0 - facts\.r\);", "* (1.0 - smoothstep(0.0, 0.3, facts.r));")
+IN_ROOM = [(r"float shown = ", "float room = max(facts.r, " + ROOM + ");\n\tfloat shown = "), (r"\* \(1\.0 - facts\.r\);", "* (1.0 - smoothstep(0.0, 0.3, room));"),
+           (r"mix\(more, vec3\(1\.0\), face\)", "mix(more, vec3(1.0), max(face, smoothstep(0.0, 0.3, room)))")]
+WARP_PARTLY = (r"\(1\.0 - place\(layer \+ P_FACTS, units / place_shape\.z\)\.r\);", "(1.0 - smoothstep(0.0, 0.3, place(layer + P_FACTS, units / place_shape.z).r));")
+TONE_ONLY = (r"vec3 c = tone \* ratio \* \(1\.0 - facts\.r \* \(0\.07 - 0\.12 \* textureLod\(noise_map, e\.xz / 23\.0 \+ vec2\(0\.0, land_clock \* 0\.01\), 0\.0\)\.r\)\);", "vec3 c = tone;")
+for name, late in (("newvA", [UNWARPED, TONE_ONLY]), ("newvB", [SHORE]), ("newvC", IN_ROOM), ("newvD", IN_ROOM + [WARP_PARTLY])):
+    TEXT[name] = TEXT["newnear"]
+    LATE[name] = late
+LAYERS = {"newone": 9, "newhalf": 15, "newloss": 15, "newnear": 12, "newfine": 12, "newfree": 12, "newvA": 12, "newvB": 12, "newvC": 12, "newvD": 12}
 WAY = np.array([0.35, 0.8, 0.5])
 LIGHT = dict(lit_share=1.0, lit_split=1.0, lit_ambient=data.linear([0.60, 0.64, 0.70]) * 0.62, lit_sun=data.linear([0.99, 0.95, 0.85]) * 0.74, lit_sun_way=WAY / np.linalg.norm(WAY))
 TILE, APRON, SIDE = 256, 4, 264
@@ -206,9 +217,9 @@ class Contract:
         self.programs = {}
         for v in variants:
             defs, pairs = TEXT[v]
-            key = (defs, len(pairs))
+            key = (defs, len(pairs), tuple(LATE.get(v, ())))
             if key not in self.programs:
-                self.programs[key] = glsl.program(g, NAME, pairs + CURED + SPOTS_AS_TODAY + SAME_PATTERN + PLAIN, defs, base="contract")
+                self.programs[key] = glsl.program(g, NAME, pairs + CURED + LATE.get(v, []) + SPOTS_AS_TODAY + SAME_PATTERN + PLAIN, defs, base="contract")
             self.programs[v] = self.programs[key]
         defs, pairs = TEXT["newhalf"]
         self.lit = glsl.program(g, NAME, pairs + CURED + SPOTS_AS_TODAY + SAME_PATTERN, defs, base="contract")
@@ -351,7 +362,7 @@ class Contract:
                         one[layer, 132 * (q >> 1):132 * (q >> 1) + 132, 132 * (q & 1):132 * (q & 1) + 132] = a
                 at = 7
                 for which in ("near", "far"):
-                    half = v in ("newhalf", "newloss") or (v in ("newnear", "newfine", "newfree") and which == "near")
+                    half = v in ("newhalf", "newloss") or (v in ("newnear", "newfine", "newfree", "newvA", "newvB", "newvC", "newvD") and which == "near")
                     if half:
                         row = np.concatenate([part(tone[which, 0.5], 0.5, x, s, 264, 4, 128 * (q & 1), 128 * (q >> 1)) for q in range(4)], 1)
                     else:
