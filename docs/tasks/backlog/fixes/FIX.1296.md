@@ -10,12 +10,13 @@ verification: {"measurement": "hand_receipts.json after the package bake holds o
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_look_receipts tests.test_way_receipts tests.test_hand_field_answers"
 deep_check: "tests/test_hand_receipts_baked.py after the package bake"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "fix/1296-look-receipts-1224"
 worktree: "mume3d-refix-h"
 stage_note: "code on branch, unrun: Arch closed for runs"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-h", "branch": "fix/1296-look-receipts-1224", "started": "2026-12-24T18:11:08Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "b7d308cfa1", "verdict": "land", "check": ["test_look_receipts.py"], "remaining": "receipts seen in the baked world (hand_edits_hold_smoke after bake); merging fix/1300 leaves the imports key bake.edges.look_receipts twice in bake/folders.json", "source": "storage/verify-queue/review-repaired-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1296 — Door and wall look fields answer in the receipt book: door_looks, door_sizes, door_leaves, one_sided_doors, masonry, materials (FIX.832 child 3)
@@ -54,3 +55,15 @@ Blockers / unverified: <explicit, or none>
 ## Code on branch 2026-12-24, unrun
 
 fix/1296-look-receipts-1224 @ b03403ea10 (not gated, not handed over, NEEDS BAKE). Cause: no reader of the six fields called note(); their rows stood open in ROOM_FIELD_ANSWERS, so no receipt and no check. Change: new bake/edges/look_receipts.py, run at release step 8w (way_export.py) in the same book as the way lines; recipe 8w reads add door and edge; six rows now receipt; ratchet 59 -> 53. bake-rules part 8: step that runs once: 8w (seconds). Must stay equal: ways.json.gz/var. Changes with reason: hand_receipts.json gains the six fields' lines. Unrun: every test (new tests/test_look_receipts.py, test_way_receipts, test_hand_field_answers, test_bake_recipe, test_step_folders, way records contract), hold smoke, gate, bake, test_hand_receipts_baked. Expectation from a plain read of the committed old-bake data: a door line of mume:8998838 south has no door there (moved); some hewn masonry lines and dwarven-complex wall materials will read moved.
+
+## Independent review 2026-12-25 · b7d308cfa1 · indemma-reviewer-1225
+
+- reviewer: indemma-reviewer-1225
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: b7d308cfa1
+- verdict: land
+- check: test_look_receipts.py
+- remaining: receipts seen in the baked world (hand_edits_hold_smoke after bake); merging fix/1300 leaves the imports key bake.edges.look_receipts twice in bake/folders.json
+- source: storage/verify-queue/review-repaired-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
