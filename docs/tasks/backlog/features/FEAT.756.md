@@ -83,3 +83,7 @@ Findings of the FEAT.757 review, 2026-12-24, none blocking. (1) An outdoor ramp 
 ## Decided at pickup, 2026-12-24, by session Combat, not by the user
 
 (a) A figure keeps the front while someone's fighting names it and for 10 s after the last of that or the last blow on it, so nobody walks to and fro; a rescue ends it at once. (b) The place is the mark of who tanks; no icon, ring or number is added before the user has seen the lines. (c) The lines are laid round the player's own place: hit, he is part of his front line; not hit, the front line stands before him. He is not walked about by the lines. (d) People who take no part and are on no side keep their places off the lines.
+
+## The user on the first pictures, 2026-12-25
+
+Verbatim: "From what I see the zooming needs to be more aggressive, and spacing between the single chars a bit bigger. We need to keep in mind that the ones who hit each other (or different people!) need to be grouped! A hits B, B hits C, C hits D, D hits A". Read by session Combat as: the camera comes closer in a fight; more room between figures; within the two lines, everyone linked by blows, chains and rings included, stands together as one knot, the knots apart from each other. The lines and sides stay.
