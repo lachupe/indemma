@@ -344,7 +344,7 @@ class Bake:
         from bake.shared import piece_runner, pool_size
         running = {}
         peak = 0
-        with pool_size.promised(POOL_STEP, jobs), piece_runner.pool(jobs) as pool:
+        with piece_runner.pool(jobs) as pool:
             while self.waiting:
                 while self.ready and len(running) < jobs:
                     _rank, _n, key, task = heapq.heappop(self.ready)
@@ -378,12 +378,16 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
     table = room_data.sources(edges, map_path or room_data.default_map())[0]
     frames = only if only is not None else wave_frames(table=table)
     sizes = {frame: len((table.get("frames", {}).get(frame) or {}).get("rooms") or ()) for frame in frames}
-    count = workers(jobs) if FORK_SAFE else 1
     started = time.perf_counter()
     store = open_store()
     source = (ways_store,)
     bake = Bake(frames, sizes, edges, map_path, store, source)
-    bake.run(count)
+    from bake.shared import pool_size
+    with pool_size.sizing():
+        count = workers(jobs) if FORK_SAFE else 1
+        promise = pool_size.promised(POOL_STEP, count)
+    with promise:
+        bake.run(count)
     header, blob, at = {"tile": packing.TILE, "materials": packing.MATERIALS, "layers": list(tone.LAYERS), "overlays": list(tone.OVERLAYS), "formations": list(formations.INDEX), "frames": {}}, [], 0
     triangles, tiles, raw_total, largest = 0, 0, 0, 0
     standing = {}

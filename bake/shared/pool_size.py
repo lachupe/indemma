@@ -18,7 +18,9 @@ or a single step sizes by the floors. There a pool that forked prints its items,
 
 A pool, once sized, promises its growth in the ledger (promised(): its workers times their charge) until it ends, so godot_slot.sh's admit
 counts it and no Godot is admitted into memory a pool was promised, and a pool sized beside it counts it too. A test run promises only into a
-ledger GODOT_SLOT_DIR names (in_test_run(): this process or one it descends from runs a test runner), so no test writes the real one. The rule moves the count only:
+ledger GODOT_SLOT_DIR names (in_test_run(): this process or one it descends from runs a test runner), so no test writes the real one. Two steps of
+a release may run at once (BAKE_STEPS): each pool is sized and its promise written under one lock (sizing()), so two pools sized in the same
+instant never take the same free memory, the later one counts the earlier one's promise. The rule moves the count only:
 a pool's values are the same bytes for any count (FEAT.107), so it decides none of the bake's output (bake/folders.json `runner`).
 """
 from __future__ import annotations
@@ -29,6 +31,7 @@ import math
 import os
 import tempfile
 import time
+from contextlib import contextmanager
 
 from bake.shared import paths
 
@@ -287,6 +290,28 @@ def in_test_run():
     return _TEST_RUN[pid]
 
 
+def _ledger():
+    """The ledger folder this process may promise into, '' for none."""
+    folder = slot_dir()
+    return folder if folder and (os.environ.get("GODOT_SLOT_DIR") or not in_test_run()) else ""
+
+
+@contextmanager
+def sizing():
+    """`with sizing(): n = workers_for(...); promise = promised(step, n)`: no other pool is sized in between. The fork comes after it."""
+    folder = _ledger()
+    if not folder:
+        yield
+        return
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, "pools.lock"), "a", encoding="utf-8") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock, fcntl.LOCK_UN)
+
+
 class promised:
     """`with promised(step, n):` (or end()): the pool's promise of n workers at the step's charge in the ledger while it runs. Made just before
     the fork: it notes what of this process is swapped out then (worker_peak_mb()), and the pool's workers and start (note_peak())."""
@@ -297,8 +322,8 @@ class promised:
         swapped = _swapped_kb()
         if swapped is not None:
             _SWAPPED[os.getpid()] = swapped
-        self.folder, self.name = slot_dir(), ""
-        if n > 1 and self.folder and (os.environ.get("GODOT_SLOT_DIR") or not in_test_run()):
+        self.folder, self.name = _ledger(), ""
+        if n > 1 and self.folder:
             from bake.shared import slot_charge
             _PROMISES[0] += 1
             self.name = "pool.%d.%d" % (os.getpid(), _PROMISES[0])

@@ -1487,7 +1487,6 @@ def main(argv=None):
     five = sub.add_parser("keep-good")
     five.add_argument("--work", required=True)
     five.add_argument("--label", required=True)
-    sub.add_parser("failure").add_argument("log")
     four = sub.add_parser("sweep")
     four.add_argument("--except", dest="spared", default="")
     a = parser.parse_args(argv)
@@ -1496,9 +1495,6 @@ def main(argv=None):
     if a.what in ("run", "try", "try-all", "recalculate") and os.environ.get(fault.ENV):
         print("step_folders: refused with %s set: only a look-ahead passes a fault, and it starts its steps itself" % fault.ENV, file=sys.stderr)
         return 5
-    if a.what == "failure":
-        print("\n".join(failure_report(a.log)))
-        return 0
     if a.what == "recalculate":
         return try_all(a.work, start=a.step or a.start, stop=a.step, map_path=a.map, cold=True, recalculate=True)
     if a.what == "run":

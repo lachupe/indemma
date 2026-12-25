@@ -2,7 +2,7 @@
 
 world() lists what a step may not change: the work folder but its own, data/, the store's folder, Godot's .godot and the kept caches. A step
 that ran alone is judged by it as it is. When bake/step_schedule.py runs steps at once it keeps a ledger, one JSON line for each step's start and
-end, and names it in MUME_STEPS_RUNNING; near() reads from it the steps that ran at some time beside this one. outside() then leaves out what
+end, and names it in MUME_STEPS_RUNNING; near() reads from it the steps that ran at some time beside this one. changed() and wrote() then leave out what
 is theirs, and only that: a near step's own folder, the kinds it declares, Godot's caches when it runs Godot, half-written cache entries, and what
 its own processes said they wrote (bake/shared/write_claims.py), for which its own check fails. What this step's processes said they wrote is
 this step's, wherever it is. A change nobody claims (a shell, a C kernel, Godot) is this step's when every near step ended well, else
