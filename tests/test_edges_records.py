@@ -154,13 +154,14 @@ class AcrossAFrame(unittest.TestCase):
         self.assertIn("3", boundary.across_side(self.step(), "1", SIDE["east"]))
 
 
-class CityInAWood(unittest.TestCase):
-    NAMES = {"1": ("CITY", "Northern Wall"), "2": ("CITY", "The Shimmering Fountain"), "3": ("CITY", "The Gate of the City"), "4": ("FOREST", "Golden Forest"),
-             "5": ("FOREST", "Golden Forest"), "6": ("FOREST", "Golden Forest"), "7": ("FOREST", "Golden Forest")}
+WOOD_CITY = {"1": ("CITY", "Northern Wall"), "2": ("CITY", "The Shimmering Fountain"), "3": ("CITY", "The Gate of the City"), "4": ("FOREST", "Golden Forest"),
+         "5": ("FOREST", "Golden Forest"), "6": ("FOREST", "Golden Forest"), "7": ("FOREST", "Golden Forest")}
 
+
+class CityInAWood(unittest.TestCase):
     def step(self, wood):
-        step = step_of({rid: {} for rid in self.NAMES}, spaces={rid: "space:city" for rid in self.NAMES})
-        for rid, (terrain, name) in self.NAMES.items():
+        step = step_of({rid: {} for rid in WOOD_CITY}, spaces={rid: "space:city" for rid in WOOD_CITY})
+        for rid, (terrain, name) in WOOD_CITY.items():
             step.catalogue.rooms[rid]["fields"]["terrain"] = [terrain if wood else "CITY"]
             step.catalogue.rooms[rid]["name"] = name
         return edges.Step(step.catalogue, step.overlay, step.people, step.layout)
