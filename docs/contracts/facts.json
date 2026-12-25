@@ -8799,6 +8799,42 @@
    "state": "settled"
   },
   {
+   "id": "machine.memory",
+   "sees": "how much memory the machine still has and how much swap is used: the room cache's available-memory rules and the two machine figures of every 10 s window",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/machine_memory.gd:field_bytes",
+   "record": "user://logs/frames.history.jsonl (machine_available_mb, machine_swap_used_mb; -1 where unreadable)",
+   "readers": [
+    "src/runtime/world/memory_budget.gd",
+    "src/runtime/core/render_history.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "/proc/meminfo\"",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/machine_memory.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.2 (one reader)",
+     "sample": [
+      "const MEMINFO: String = \"/proc/meminfo\""
+     ]
+    }
+   ],
+   "guards": [
+    "tests/frame_budget_smoke.gd",
+    "tests/frame_cache_smoke.gd"
+   ],
+   "drawn_check": "tests/frame_budget_smoke.gd (a window record carries both figures; the parser on made-up text; -1 when unreadable)",
+   "ticket": "PERF.2",
+   "state": "settled"
+  },
+  {
    "id": "start.warm_kinds",
    "sees": "which shader kinds the warm-up compiles before the world is shown: figures, catalogues, what each owner's warm_drawn() says it draws, and the headless walk (ADR 0271, PERF.126)",
    "stage": "tools",
