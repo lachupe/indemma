@@ -584,6 +584,7 @@ arrival_spots_smoke fast
 arrival_off_wells_smoke fast
 prop_place_walls_smoke fast
 gem_leaves_smoke fast
+gem_panel_smoke fast
 house_door_smoke fast
 play_zone_smoke fast
 capture_console_smoke fast
@@ -814,6 +815,7 @@ curtain_wall_seat_smoke fast
 dressing_field_variety_smoke fast
 side_rock_faces_smoke fast
 foot_ground_owned_smoke fast
+house_garden_gate_smoke fast
 storey_rendering_smoke fast
 rock_floor_detail_smoke capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 info_window_smoke fast
@@ -847,6 +849,7 @@ plot_house_smoke fast
 village_lids_smoke fast
 lids_ahead_smoke fast
 covered_house_lids_smoke map
+roof_clear_of_upper_rooms_smoke map
 kit_stair_smoke fast
 covered_side_leaf_smoke fast
 ledge_points_smoke fast
@@ -895,3 +898,6 @@ cover_house_floor_smoke map
 foliage_level_smoke fast
 heap_return_smoke fast
 stones_buried_smoke fast
+plan_foot_smoke fast
+roof_walk_smoke fast
+mallorn_city_smoke fast

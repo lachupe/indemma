@@ -67,6 +67,24 @@
    "shape": "square",
    "width": 2.09
   },
+  "house_parts/vale_village/gate-leaf": {
+   "depth": 3.12,
+   "height": 5.31,
+   "shape": "square",
+   "width": 2.09
+  },
+  "house_parts/vale_village/gate-leaf_LOD1": {
+   "depth": 3.69,
+   "height": 5.38,
+   "shape": "square",
+   "width": 2.09
+  },
+  "house_parts/vale_village/gate-leaf_LOD2": {
+   "depth": 4.27,
+   "height": 5.8,
+   "shape": "arch",
+   "width": 2.09
+  },
   "props/meshy-fornost-gate/Gate_Leaf": {
    "depth": 0.52,
    "height": 4.9,
@@ -177,6 +195,12 @@
    "shape": "arch",
    "width": 2.8
   },
+  "house_parts/old_stone/gate": {
+   "depth": 1.27,
+   "height": 3.4,
+   "shape": "arch",
+   "width": 2.8
+  },
   "house_parts/grey_havens/gate": {
    "depth": 1.2,
    "height": 3.6,
@@ -206,6 +230,12 @@
    "height": 9.15,
    "shape": "arch",
    "width": 6.6
+  },
+  "house_parts/tharbad/street-gate": {
+   "depth": 0.5,
+   "height": 3.0,
+   "shape": "square",
+   "width": 2.0
   },
   "props/meshy-desolation-models/Ruin_Doorway_Mannish": {
    "depth": 0.8,

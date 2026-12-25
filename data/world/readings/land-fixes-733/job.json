@@ -1,0 +1,8 @@
+{
+ "model": "claude-sonnet-5-5",
+ "effort": "low",
+ "max_tokens": 16000,
+ "system_file": "system.txt",
+ "out_tokens": 280000,
+ "note": "land reading lc-3 corrections for FEAT.733 (sides and form only), merged after the 2026-11-15 outdoor and indoor runs; tools/readings_land.py merge"
+}

@@ -1,0 +1,166 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const HOLE := Rect2(1.0, -2.0, 2.4, 3.6)
+
+
+func run() -> void:
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	check_rails()
+	check_deck()
+	check_table()
+	check_city()
+	check_gate()
+	end_test(0)
+
+
+func check_gate() -> void:
+	var gates := TypedRead.dict(MallornFrames.table(), "gates")
+	check(not gates.is_empty(), "the table names the city's gate")
+	for key: String in gates:
+		var room := key.get_slice(":", 0)
+		var side := key.get_slice("|", 0).get_slice(":", 1)
+		var beyond := key.get_slice("|", 1)
+		check(MallornFrames.laid(room) and MallornFrames.laid(beyond.get_slice(":", 0)), "%s: both rooms of the gate are the city's own" % key)
+		var face := {"room": room, "dir": side, "frame": "space:lorien", "wall": "course:city", "window": {"at": [8.0, 0.0], "depth": 0.6, "width": 2.95, "height": 3.5}}
+		var across := {"room": beyond.get_slice(":", 0), "dir": beyond.get_slice(":", 1), "frame": "space:lorien", "wall": "course:city", "window": {"at": [-8.0, 0.0], "depth": 0.6, "width": 2.95, "height": 3.5}}
+		var row := {"key": key, "kind": "door", "drawer": "way_object", "states": ["open", "closed"], "frame": {"kind": "kit_gate"}, "faces": {"a": face, "b": across}, "leaf": {"kind": "timber_gate", "hinge": "a", "size": [2.95, 3.5]}}
+		var way := WayObject.make(row, "a")
+		check(way.transform.origin.distance_to(Vector3(8.0, 0.0, 0.0)) > 1.0, "%s: the door stands in the gate, not on the side of its room" % key)
+		check(TypedRead.dict(TypedRead.dict(row, "leaf"), "hung").is_empty() and WayRecords.hangs_own_gate(way.row, "a"), "%s: its own leaves hang there and the record stays as it was" % key)
+		root.add_child(way)
+		var node := Node3D.new()
+		way.add_child(node)
+		way.hang_own_gate(node, TypedRead.dict(TypedRead.dict(way.row, "leaf"), "hung"))
+		var leaves := WayObject.hung_leaves(node)
+		check_eq(leaves.size(), 2, "%s: two leaves" % key)
+		var shut := AABB()
+		for leaf: MeshInstance3D in leaves:
+			var box := leaf.transform * leaf.mesh.get_aabb()
+			check(box.size.x > 1.9 and box.size.y > 3.2, "%s: a leaf fills its half of the opening" % key)
+			shut = box if not shut.has_volume() else shut.merge(box)
+		check(absf(shut.get_center().x) < 0.01 and absf(shut.size.x - 4.06) < 0.1, "%s: shut they fill the opening" % key)
+		for leaf: MeshInstance3D in leaves:
+			WayLid.turn_leaf(null, Door.of(leaf).open_angle, leaf)
+			var box := leaf.transform * leaf.mesh.get_aabb()
+			check(box.size.x < 0.7 and box.get_center().z < -0.8, "%s: open they stand along the lane, inward" % key)
+		way.free()
+	var way_in := MallornFrames.walk_between("21954", "21955")
+	var way_out := MallornFrames.walk_between("21955", "21954")
+	way_out.reverse()
+	check(way_in.size() > 0 and way_in == way_out, "the way through the gate is walked by the same stops both ways")
+	var lane := MallornFrames.kept_clear("21956")
+	check(KeptClear.in_wells(lane, Vector3(3.4, 0.0, 6.3), 0.0), "the lane's inner end is kept clear in the room behind the gate")
+	check(not KeptClear.in_wells(lane, Vector3(-4.0, 0.0, -4.0), 0.5) and not KeptClear.in_wells(lane, Vector3.ZERO, 0.0), "the rest of that room keeps its things")
+
+
+func check_rails() -> void:
+	var open: Array[bool] = [true, false, false, true]
+	var trunk := Vector2(1.0, -1.0)
+	var lines := MallornFlet.runs(open, trunk)
+	for side: int in 4:
+		var middle := MallornFlet.AHEAD[side] * MallornFlet.RAIL_AT
+		var nearest: float = INF
+		for line: PackedVector2Array in lines:
+			nearest = minf(nearest, Geometry2D.get_closest_point_to_segment(middle, line[0], line[1]).distance_to(middle))
+		check(nearest >= MallornFlet.GAP - 0.01 if open[side] else nearest < 0.01, "side %d: the rail opens at a way out and nowhere else (%.2f m)" % [side, nearest])
+	var bole := trunk * MallornFlet.RAIL_AT * 0.82
+	for line: PackedVector2Array in lines:
+		check(line[0].lerp(line[1], 0.5).distance_to(bole) > 1.0, "no rail runs across the bole")
+
+
+func check_deck() -> void:
+	var whole := MallornFlet.mesh_of(MallornFlet.DECK)
+	check(whole != null, "the deck of a flet is in the kit")
+	if whole == null:
+		return
+	var cut := MallornFlet.cut(whole, HOLE)
+	var before := area(whole, Rect2())
+	var gone := area(whole, HOLE)
+	check(absf(area(cut, Rect2()) - (before - gone)) < 0.02 * before, "the deck loses the stair's opening and no more")
+	check(area(cut, HOLE.grow(-0.02)) < 0.01, "nothing of the deck stands in the stair's opening")
+
+
+func area(mesh: Mesh, only: Rect2) -> float:
+	var faces := mesh.get_faces()
+	var sum: float = 0.0
+	for i: int in range(0, faces.size(), 3):
+		var a := Vector2(faces[i].x, faces[i].z)
+		var b := Vector2(faces[i + 1].x, faces[i + 1].z)
+		var c := Vector2(faces[i + 2].x, faces[i + 2].z)
+		var shape := PackedVector2Array([a, b, c])
+		if absf((b - a).cross(c - a)) < 0.000001:
+			continue
+		if not only.has_area():
+			sum += absf((b - a).cross(c - a)) * 0.5
+			continue
+		var window := PackedVector2Array([only.position, Vector2(only.end.x, only.position.y), only.end, Vector2(only.position.x, only.end.y)])
+		for part: PackedVector2Array in Geometry2D.intersect_polygons(shape, window):
+			for k: int in range(1, part.size() - 1):
+				sum += absf((part[k] - part[0]).cross(part[k + 1] - part[0])) * 0.5
+	return sum
+
+
+func check_table() -> void:
+	var table := MallornFrames.table()
+	var frames := TypedRead.dict(table, "frames")
+	check(not frames.is_empty(), "the table names its frames")
+	for space: String in frames:
+		check(not MallornFrames.cuts(StringName(space), Vector3i.ZERO).is_empty(), "%s: land is cut where the city lays its own" % space)
+	var flets := TypedRead.dict(table, "flets")
+	for id: String in flets:
+		var row := TypedRead.dict(flets, id)
+		var rail := TypedRead.text(row, "rail")
+		check(rail.is_empty() or MallornFlet.PIECES.has(rail), "%s: a rail the kit has" % id)
+		check(rail.is_empty() or not TypedRead.text(row, "said").is_empty(), "%s: a rail only where the room's words give one" % id)
+		check(TypedRead.arr(row, "trunk").size() == 2, "%s: a bole stands at a corner of the flet" % id)
+		var standing := TypedRead.text(row, "stands")
+		check(standing.is_empty() or MallornFlet.mesh_of(standing) != null, "%s: what stands on the flet is in the kit" % id)
+		check(frames.has(TypedRead.text(row, "frame")), "%s: in a frame the city is drawn round" % id)
+
+
+func check_city() -> void:
+	for space: String in TypedRead.dict(MallornFrames.table(), "frames"):
+		var made := CityBatches.make(TypedRead.text(MallornFrames.row_of(StringName(space)), MallornFrames.CITY))
+		check(made.size() > 20, "%s: the city has its parts" % space)
+		var ends: Dictionary[float, bool] = {}
+		var begins: Dictionary[float, bool] = {}
+		check(made.any(func(part: RefCounted) -> bool: return part is CityBatches.Sheet and (part as CityBatches.Sheet).inner), "%s: ground under the rooms for one who looks down" % space)
+		for part: RefCounted in made:
+			var batch := part as CityBatches.Batch
+			if batch == null:
+				continue
+			check(batch.count() > 0, "%s stands somewhere" % batch.file)
+			check(batch.wear == "picture" or MallornFlet.mesh_of(batch.file.get_file()) != null, "%s is a model of the kit" % batch.file)
+			if batch.from > 0.0:
+				begins[batch.from] = true
+			if batch.until > 0.0:
+				ends[batch.until] = true
+		for from: float in begins:
+			check(ends.has(from), "%s: a far form begins at %.0f m, where a nearer one ends" % [space, from])
+	var city := MallornCity.new()
+	root.add_child(city)
+	var parts := CityBatches.make(TypedRead.text(MallornFrames.row_of(&"space:lorien"), MallornFrames.CITY))
+	city.take(parts)
+	var wanted := parts.size()
+	city.stand_some(-1)
+	var held := city.parts()
+	var held_id := held.get_instance_id()
+	check(city.get_child_count() == 1 and held.get_child_count() == wanted, "every part is drawn under the one node of the city: %d of %d" % [held.get_child_count(), wanted])
+	for node: Node in held.get_children():
+		check((node as GeometryInstance3D).material_override != null, "%s wears its material" % node.name)
+	var late: CityBatches.Batch
+	for part: RefCounted in parts:
+		if part is CityBatches.Batch and (part as CityBatches.Batch).wear != "picture":
+			late = part as CityBatches.Batch
+			break
+	check(late != null, "the city has a model to wait for")
+	city.drop()
+	check(not city.waiting() and city.city.is_empty() and city.get_child_count() == 0, "left behind, the city holds nothing")
+	city.stand_late(late, held_id)
+	check(city.get_child_count() == 0 and not city.waiting(), "a model that arrives after the player left is hung nowhere")
+	city.take(CityBatches.make(TypedRead.text(MallornFrames.row_of(&"space:lorien"), MallornFrames.CITY)))
+	city.stand_some(-1)
+	city.stand_late(late, held_id)
+	check(city.get_child_count() == 1 and city.parts().get_child_count() == wanted, "back again, every part stands once: %d of %d" % [city.parts().get_child_count(), wanted])
+	city.free()

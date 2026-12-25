@@ -17,6 +17,7 @@
     "bake.shared.ctx",
     "bake.shared.dirty",
     "bake.shared.dry_ground",
+    "bake.shared.wood_city",
     "bake.shared.edge_way",
     "bake.shared.gzip_io",
     "bake.shared.exit_rule",
@@ -32,6 +33,7 @@
     "bake.shared.godot_variant",
     "bake.shared.found_layer",
     "bake.shared.keyed_table",
+    "bake.shared.outer_crowns",
     "bake.shared.overlay_defaults",
     "bake.shared.grid",
     "bake.shared.ground_reach",
@@ -477,7 +479,8 @@
       "data/house_kit/plain_houses.json",
       "data/house_kit/plot_houses.json",
       "data/props/way_shapes.json",
-      "data/props/aloft_tree.json"
+      "data/props/aloft_tree.json",
+      "data/house_kit/mallorn_frames.json"
      ]
     }
    },
@@ -1253,6 +1256,7 @@
     "bake.side_pieces.city_ring",
     "bake.side_pieces.hedge_ring",
     "bake.side_pieces.closer_band",
+    "bake.side_pieces.crown_cells",
     "bake.side_pieces.entrance_stretch",
     "bake.side_pieces.frame_coast",
     "bake.side_pieces.frame_earthworks",
@@ -1347,6 +1351,7 @@
       "data/props/way_shapes.json",
       "data/doorway_openings.json",
       "data/props/aloft_tree.json",
+      "data/house_kit/mallorn_frames.json",
       "data/props/free_mouths.json"
      ]
     },
@@ -1360,7 +1365,8 @@
      "data": [
       "data/props/way_shapes.json",
       "data/doorway_openings.json",
-      "data/props/aloft_tree.json"
+      "data/props/aloft_tree.json",
+      "data/house_kit/mallorn_frames.json"
      ]
     },
     "side_plan": {
@@ -1373,7 +1379,8 @@
      "data": [
       "data/props/way_shapes.json",
       "data/doorway_openings.json",
-      "data/props/aloft_tree.json"
+      "data/props/aloft_tree.json",
+      "data/house_kit/mallorn_frames.json"
      ]
     },
     "side_laid": {
@@ -1386,7 +1393,8 @@
      "data": [
       "data/props/way_shapes.json",
       "data/doorway_openings.json",
-      "data/props/aloft_tree.json"
+      "data/props/aloft_tree.json",
+      "data/house_kit/mallorn_frames.json"
      ]
     },
     "side_models": {
@@ -1830,6 +1838,7 @@
       "bake/room_tiles/produce.gd"
      ],
      "data": [
+      "data/house_kit/mallorn_frames.json",
       "data/world/bake.json",
       "data/world/map_lineage.json",
       "data/world/rule_settings.json"

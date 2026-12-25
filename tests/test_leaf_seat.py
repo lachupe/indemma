@@ -12,10 +12,12 @@ import gzip
 import json
 import os
 import unittest
+from unittest import mock
 
 import numpy as np
 
 from bake.coarse_plan import plan_world as pw
+from bake.room_rules import aloft_tree
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frame as fr
 from bake.side_pieces import side_kits as sk
@@ -261,6 +263,13 @@ class Owner(unittest.TestCase):
         bare = passes(sides={KEY: {"enclosure": {"kind": "fence"}, "entrance": {}}})
         self.assertEqual(walls(bare)[1], [(KEY, "a")])
         answers, unseated, unlaid = walls(dict(bare, ring={"tower_gate": [KEY]}))
+        self.assertEqual({f: face["wall"] for f, face in answers[KEY]["faces"].items()}, {"a": "course:city", "b": "course:city"})
+        self.assertEqual((unseated, unlaid), ([], []))
+
+    def test_a_gate_of_a_room_the_city_draws_hangs_its_leaf_in_the_citys_own_gate(self):
+        bare = passes(sides={KEY: {"enclosure": {"kind": "fence"}, "entrance": {}}})
+        with mock.patch.object(aloft_tree, "laid_rooms", return_value=frozenset({"b"})):
+            answers, unseated, unlaid = walls(bare)
         self.assertEqual({f: face["wall"] for f, face in answers[KEY]["faces"].items()}, {"a": "course:city", "b": "course:city"})
         self.assertEqual((unseated, unlaid), ([], []))
 
