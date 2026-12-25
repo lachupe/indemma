@@ -506,5 +506,18 @@ class Window(unittest.TestCase):
         self.assertEqual((2 * tile[1].start - 3, 2 * tile[0].start - 3), (x, south))
 
 
+class Partial(unittest.TestCase):
+    def test_a_file_of_some_tiles_holds_only_those_and_their_own_pictures(self):
+        land = Land()
+        held = tuple(land_place.palettes(part) for part in summaries_of(land))
+        points = painted()
+        kept = [(0, 0), (1, 0)]
+        tiles = [land_place.built(key, land.tile(key), land_place.neighbours(held, key), *points_at(points, key), no_home(), (), (), weaker_far) for key in kept]
+        doc = lpf.read_file(lpf.pack_file(tiles, land_place.words_of(tiles, {}, ()), lpf.TONE_CODEC))
+        self.assertEqual(sorted(doc.tiles), kept)
+        for key in kept:
+            self.assertTrue(np.array_equal(lpf.compose(doc, key, set())[lpf.FAR], lpf.pictures(lpf.TONE_CODEC, tiles[kept.index(key)])[lpf.FAR]))
+
+
 if __name__ == "__main__":
     unittest.main()

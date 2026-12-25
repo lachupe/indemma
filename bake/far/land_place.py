@@ -632,12 +632,20 @@ def neighbours(held, key):
     return tuple({at: part[at] for dx, ds in AROUND if (at := (key[0] + dx, key[1] + ds)) in part} for part in held)
 
 
-def step(store, layout, say=print):
-    started = time.monotonic()
+class Inputs(NamedTuple):
+    keys: list
+    homes: Homes
+    points: Points
+    minis: list
+    exits: dict
+    pairs: list
+    digests: dict
+    summaries: list
+    held: tuple
+
+
+def inputs_of(store, layout, pieces, say=print):
     reader = store.reader()
-    pieces = {key_of(name): data for name, data in reader.all_bytes(DRAWN).items()}
-    if not pieces:
-        raise RuntimeError("land place: no %s piece in the store: step 8f runs first" % DRAWN)
     keys = sorted(pieces, key=lambda key: (key[1], key[0]))
     homes = homes_of(store)
     points = points_of(reader, {"west": homes.west, "north": homes.north})
@@ -652,6 +660,23 @@ def step(store, layout, say=print):
     held = tuple(palettes(part) for part in summaries)
     say("  land place: %d tiles, %d secret pairs, %d miniatures; the weight left out of the materials %s, of the spot kinds %s" % (
         len(keys), len(pairs), len(minis), said_left(summaries[0]), said_left(summaries[1])))
+    return Inputs(keys, homes, points, minis, exits, pairs, digests, summaries, held)
+
+
+def trial_file(store, layout, pieces, say=print):
+    made = inputs_of(store, layout, pieces, say)
+    tiles = [built(key, land_drawn.unpack(pieces[key]), neighbours(made.held, key), *made.points.cut(key), made.homes.at(key), made.pairs, made.minis,
+                   land_shown.miniature_share, codec=lpf.TONE_CODEC) for key in made.keys]
+    return lpf.pack_file(tiles, words_of(tiles, made.exits, made.minis), lpf.TONE_CODEC)
+
+
+def step(store, layout, say=print):
+    started = time.monotonic()
+    reader = store.reader()
+    pieces = {key_of(name): data for name, data in reader.all_bytes(DRAWN).items()}
+    if not pieces:
+        raise RuntimeError("land place: no %s piece in the store: step 8f runs first" % DRAWN)
+    keys, homes, points, minis, exits, pairs, digests, summaries, held = inputs_of(store, layout, pieces, say)
     record = tile_pieces.TileRecords(STEP, store=store)
     try:
         names = {key: tile_name(key) for key in keys}
