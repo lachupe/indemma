@@ -320,7 +320,7 @@ static func crag(ctx: Dictionary) -> void:
 ## gaps of a third field, tapering to nothing towards openings, free ends, a way's stretch, the end of its part and where
 ## the edge is steep. A cell where the ground jumps by BANK_JUMP between two neighbouring points (a face between the floors)
 ## is left out, so the bank never draws a slope over the land's own drop. Into ctx "out"."strips" ({points, colours,
-## indices, material, role, ridge}), made into a mesh on the main thread (BandKit.band_flush()).
+## indices, material, role, ridge}), read by the native parity smoke.
 static func bank(ctx: Dictionary) -> void:
 	var key: String = str(ctx["key"]) + ":bank"
 	var tall: float = float(ctx.get("tall", 1.0))

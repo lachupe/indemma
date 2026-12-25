@@ -446,7 +446,3 @@ const SLOPED_BANK: float = 0.25
 const STEEP_BANK: float = 0.7
 const MAX_BANK_LEAN: float = deg_to_rad(30.0)
 const MAX_HEDGE_LEAN: float = deg_to_rad(15.0)
-
-static func fresh_out() -> Dictionary:
-	var adds: Array = []
-	return {"adds": adds, "depth": 0.0, "missed": false}

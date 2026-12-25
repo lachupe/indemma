@@ -248,8 +248,8 @@ func finish_ready(until: int = -1) -> int:
 		if skirt != null and until >= 0 and not skirt.step(until):
 			ready.push_front(id)
 			break
-		if finish(entry["view"]):
-			done += 1
+		finish(entry["view"])
+		done += 1
 	return done + finish_late(until)
 
 func lay_picture(job: FloorPictureJob, view: MapRoomView) -> void:
@@ -295,11 +295,11 @@ func finish_late(until: int) -> int:
 		done += 1
 	return done
 
-func finish(view: MapRoomView) -> bool:
+func finish(view: MapRoomView) -> void:
 	var id: int = view.get_instance_id()
 	var entry: Dictionary = waiting.get(id, {})
 	if entry.is_empty():
-		return true
+		return
 	var done: bool = entry["done"]
 	waiting.erase(id)
 	view.plan_pending = false
@@ -336,7 +336,6 @@ func finish(view: MapRoomView) -> bool:
 			if not owner.is_empty():
 				FrameBudget.end(owner)
 	(entry["tail"] as Callable).call()
-	return true
 
 func finish_all() -> void:
 	while queue.pending() > 0 or not ready.is_empty():
