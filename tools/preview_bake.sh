@@ -241,6 +241,7 @@ if busy="$(tools/godot_slot.sh --package-status)"; then
 fi
 source tools/lib/job.sh
 job_record "preview-$(basename "$root")" - "preview_bake $*"
+[[ -z "${MACHINE_LEASE:-}" ]] || lease_beat "$MACHINE_LEASE"
 
 mkdir -p "$out" "$logs" "$out/store" || { echo "preview_bake: cannot make $out" >&2; exit 5; }
 began=$(date +%s)

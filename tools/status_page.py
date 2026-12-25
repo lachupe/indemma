@@ -805,7 +805,7 @@ def machines(board: dict, now: datetime.datetime) -> str:
         runs = one.get("runs", [])
         waits = sum("for" in run for run in runs)
         busy = ", ".join([f"{len(runs) - waits} running", f"{waits} waiting", status_board.plural(len(one.get("queue", [])), "package") + " queued",
-                          *(["a package runs"] if one.get("package") else [])])
+                          *([] if not one.get("package") else ["held for a package until it lands" if one["package"].startswith("the machine is held") else "a package runs"])])
         out.append(f'<div class="machine"><h3>{e(one.get("place") or one["machine"])}</h3>'
                    f'<div class="dim">{e(one["machine"])} · seen {elapsed(at, now)}</div>{health(one, now)}'
                    f'<div class="dim">{e(busy)}</div></div>')
