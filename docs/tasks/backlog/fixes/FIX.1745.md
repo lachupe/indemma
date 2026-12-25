@@ -13,7 +13,7 @@ fast_check: "tests/inspector_smoke.gd"
 deep_check: "Headless stand-in play session testing press Info, menu item press, and multi-line type"
 track: "Testing track"
 implementers: ["Testing track", "fix-1745-game-hands"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/1745-game-hands"
 worktree: "mume3d-fix-1745"
 assignment: {"session": "fix-1745-game-hands", "name": "fix-1745-game-hands", "machine": "archalpha", "worktree": "mume3d-fix-1745", "branch": "fix/1745-game-hands", "started": "2026-12-25T18:01:39Z"}
