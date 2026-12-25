@@ -16155,12 +16155,12 @@
   },
   "mume:10966605": {
    "materials": {
-    "evidence": "reading (Y.21): walls rough_stone (stated) natural rock: \"massive walls of natural\"",
-    "family": "worked",
+    "evidence": "reading (Y.21): walls living_rock (stated) natural rock: \"massive walls of natural\"",
+    "family": "natural",
     "how": {
      "walls": "stated"
     },
-    "walls": "rough_stone"
+    "walls": "living_rock"
    }
   },
   "mume:10967240": {
@@ -24315,15 +24315,15 @@
   },
   "mume:11890816": {
    "materials": {
-    "evidence": "reading (Y.21): walls dressed_stone (stated) columnar stone: \"steep grey columnar stone walls\"; roof stone (implied, its own words)",
-    "family": "worked",
+    "evidence": "reading (Y.21): walls living_rock (stated) natural columnar rock: \"steep grey columnar stone walls\"; roof stone (implied, its own words)",
+    "family": "natural",
     "how": {
      "roof": "implied",
      "walls": "stated"
     },
     "roof": "stone",
     "tone": "grey",
-    "walls": "dressed_stone"
+    "walls": "living_rock"
    }
   },
   "mume:11892265": {
@@ -51183,15 +51183,15 @@
   },
   "mume:15135785": {
    "materials": {
-    "evidence": "reading (Y.21): walls dressed_stone (building) as Stagnant Underground Lake, 1 step away, columnar stone: \"steep grey columnar stone walls\"; roof stone (building, the rooms of its building)",
-    "family": "worked",
+    "evidence": "reading (Y.21): walls living_rock (stated) natural grey rock: \"steep grey walls rise up from the edges of the lake\"; roof stone (building, the rooms of its building)",
+    "family": "natural",
     "how": {
      "roof": "building",
-     "walls": "building"
+     "walls": "stated"
     },
     "roof": "stone",
     "tone": "grey",
-    "walls": "dressed_stone"
+    "walls": "living_rock"
    }
   },
   "mume:15136640": {
@@ -57831,13 +57831,13 @@
   "mume:15894452": {
    "materials": {
     "culture": "orcish",
-    "evidence": "reading (Y.21): walls rough_stone (building) as Concealed Fort in the Rock, 2 steps away, natural rock: \"massive walls of natural\"; built by orcish (implied) \"a crude, small chamber\"",
-    "family": "worked",
+    "evidence": "reading (Y.21): walls living_rock (building) as Concealed Fort in the Rock, 2 steps away, natural rock: \"massive walls of natural\"; built by orcish (implied) \"a crude, small chamber\"",
+    "family": "natural",
     "how": {
      "culture": "implied",
      "walls": "building"
     },
-    "walls": "rough_stone"
+    "walls": "living_rock"
    }
   },
   "mume:1589467": {
@@ -95261,6 +95261,16 @@
     "state": "abandoned"
    }
   },
+  "mume:5408792": {
+   "materials": {
+    "evidence": "reading (Y.21): walls living_rock (stated) natural rock: \"a wide crack in the mountain wall\"",
+    "family": "natural",
+    "how": {
+     "walls": "stated"
+    },
+    "walls": "living_rock"
+   }
+  },
   "mume:5410523": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (region, its area: 4 rooms say stone, 0 wood)",
@@ -109770,11 +109780,14 @@
   },
   "mume:7222429": {
    "materials": {
-    "evidence": "reading (Y.21): roof stone (implied, its own words)",
+    "evidence": "reading (Y.21): walls living_rock (stated) natural rock: \"These rock formations meet along the wall with stalagmite...\"; roof stone (implied, its own words)",
+    "family": "natural",
     "how": {
-     "roof": "implied"
+     "roof": "implied",
+     "walls": "stated"
     },
-    "roof": "stone"
+    "roof": "stone",
+    "walls": "living_rock"
    }
   },
   "mume:7222579": {
@@ -128992,8 +129005,8 @@
   "mume:9610978": {
    "materials": {
     "culture": "orcish",
-    "evidence": "reading (Y.21): walls rough_stone (building) as Concealed Fort in the Rock, 1 step away, natural rock: \"massive walls of natural\"; floor rock (stated) ground rock: \"The floor has been smoothed\"; built by orcish (implied) \"suggest that this chamber serves as\"; neglected (stated) \"a row of mouldy blankets\"",
-    "family": "worked",
+    "evidence": "reading (Y.21): walls living_rock (building) as Concealed Fort in the Rock, 1 step away, natural rock: \"massive walls of natural\"; floor rock (stated) ground rock: \"The floor has been smoothed\"; built by orcish (implied) \"suggest that this chamber serves as\"; neglected (stated) \"a row of mouldy blankets\"",
+    "family": "natural",
     "floor": "rock",
     "how": {
      "culture": "implied",
@@ -129002,7 +129015,7 @@
      "walls": "building"
     },
     "state": "neglected",
-    "walls": "rough_stone"
+    "walls": "living_rock"
    }
   },
   "mume:9612232": {

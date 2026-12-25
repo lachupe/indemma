@@ -183,6 +183,7 @@ MATERIAL_RX = [(k, _rx(p)) for k, p in MATERIAL_WORDS]
 FLOOR_RX = [(k, _rx(p)) for k, p in FLOOR_WORDS]
 GRAVEL_RX = dict(FLOOR_RX)['gravel']
 TONE_RX = [(k, _rx(p)) for k, p in TONES]
+NATURAL_RX = re.compile(r'\bnatural(?:ly)?\b')
 ROUGH_RX, HEWN_RX, DRESSED_RX = _rx(ROUGH), _rx(HEWN), _rx(DRESSED)
 RUG_RX = _rx(RUG_WORDS)
 NOT_WALLS_RX, WALLISH_RX, FLOORISH_RX = _rx(NOT_WALLS, True), _rx(WALLISH, True), _rx(FLOORISH, True)
@@ -237,6 +238,8 @@ def wall_kind(text, cave, finish='', under_rock=False):
         if hewn and not rough:
             return 'hewn_rock'
         return 'living_rock' if material == 'rock' or rough else 'hewn_rock'
+    if under_rock and NATURAL_RX.search(text):
+        return 'living_rock'
     if rough:
         return 'rough_stone'
     if hewn or under_rock:
