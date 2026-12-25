@@ -21,6 +21,7 @@ TABLE = ROOT / "data" / "house_kit" / "hobbit_houses.json"
 SURFACES = ("body", "trim", "accent")
 NEAR, MIDDLE, FAR = LEVELS = ("near", "middle", "far")
 OVERHANG, THICK, REVEAL, MARGIN = 0.55, 0.26, 0.34, 0.12
+SUNK = -0.45
 COURSE = 1.0
 STRAW = 3.4
 SIDES = ("front", "east", "back", "west")
@@ -220,6 +221,7 @@ class Walls:
         for side in SIDES:
             for name, _, sill in self.bays(side):
                 marks |= {round(sill - MARGIN, 3) + 0.0, round(sill + self.openings[name]["high"] + MARGIN, 3)}
+        marks.add(SUNK)
         marks |= {mark for mark in (0.0, 0.3, 0.75, self.block["eave"] - 0.35) if all(abs(mark - other) > 0.26 for other in marks)}
         kept = []
         for mark in sorted(marks):
@@ -237,7 +239,7 @@ class Walls:
         return np.ones(3) * shade * (1.0 - smoothstep(0.55, 0.0, y)) + MOSSY * shade * smoothstep(0.55, 0.0, y) if y < 0.55 else np.ones(3) * shade
 
     def spot(self, base, out, y, depth=0.0):
-        lean = 0.12 * max(0.0, 1.0 - y / 0.95) ** 2
+        lean = 0.12 * max(0.0, 1.0 - max(y, 0.0) / 0.95) ** 2
         flat = base + out * (lean - depth)
         return self.made.at((flat[0], y, flat[1]), self.tone(y, self.lift(base, out)) * (1.0 - 0.45 * min(1.0, depth / REVEAL)))
 
@@ -560,7 +562,7 @@ def leaf(spec, name, paint):
 def carved_leaf(spec, paint):
     """The oak door of the largest house: mouldings that follow its line, a flower of eight leaves round the brass knob."""
     points, _ = outline({**spec, "half": spec["half"] - 0.03, "high": spec["high"] - 0.045}, 30)
-    angles, count = np.unwrap(np.arctan2(points[:, 1], points[:, 0])), 48
+    angles, count = np.unwrap(np.arctan2(points[:, 1], points[:, 0])), 44
     turns, reaches = np.linspace(0.0, math.tau, count, endpoint=False), []
     for t in turns:
         way, met = np.array((math.cos(t), math.sin(t))), []
