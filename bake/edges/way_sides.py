@@ -137,7 +137,7 @@ def centre_windows(step, edge, faces, placed):
 
 def face_of(step, e, f, rid, door, size, scale):
     direction = str(e["dir_" + f])
-    east, south = geometry.door_local(step, rid, SIDES.index(direction))
+    east, south = (float(n) * float(geometry.GRID_SIZE) * 0.5 for n in geometry.NORMALS[SIDES.index(direction)])
     along = hand_along(e, f)
     if along is not None:
         east, south = (east, -along) if direction in ("east", "west") else (along, south)
@@ -333,7 +333,7 @@ def window_by(e, door, kind, opening, shared, placed):
     else:
         cut = ("door_window(): data/folk_sizes.json, the least door of %s" % folk_of(e, door) if kind == "door" else "WaySides.WINDOWS[kind]") \
             + " x the door's size"
-    centre = "the hand's front (edge.portal.hand_front.along)" if placed else "shared stretch midpoint" if shared else "RectIndex.door_local()"
+    centre = "the hand's front (edge.portal.hand_front.along)" if placed else "shared stretch midpoint" if shared else "the middle of the room's own side"
     return cut + "; at: " + centre + "; its depth the side stage's (face.wall)"
 
 
