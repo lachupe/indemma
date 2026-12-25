@@ -534,8 +534,6 @@ def laid(look: Look, seed: str, side: str) -> dict:
         for name in ("origin", "pivot"):
             if name in row:
                 row[name] = [round(v, 4) for v in turned(tuple(row[name]), yaw)]
-        if row.get("shape") == "hull":
-            row["points"] = [[round(v, 4) for v in turned(tuple(p), yaw)] for p in row["points"]]
         row["yaw"] = round((row["yaw"] + yaw) % 360.0, 2)
         row["size"] = [round(v, 4) for v in row["size"]]
         for name in ("roll", "pitch"):
