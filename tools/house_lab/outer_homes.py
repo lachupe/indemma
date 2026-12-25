@@ -27,23 +27,39 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-18769", "farmhouse", {}),
 )
 
+OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
+    ("space:a-farmer-s-hut", "hut", {}),
+    ("space:house-13125", "cabin", {}),
+    ("space:an-abandoned-mountain-cabin", "cabin", {}),
+    ("space:house-117262", "hut", {}),
+)
 
-def _open_entry(space: str, members: list[str], rows: dict) -> tuple[str, dict, dict]:
+
+def _single_entry(space: str, members: list[str], rows: dict) -> tuple[str, dict, dict]:
     entries = [(key, face) for key, row in rows.items() if row.get("drawer") == "model:" + space
                for face in row["faces"].values() if face["room"] in members and face.get("exit")]
     if len(entries) != 1:
         raise ValueError(f"{space}: expected one exterior way")
     key, face = entries[0]
-    row = rows[key]
-    if row["leaf"]["kind"] != "none":
-        raise ValueError(f"{space}: {key} expected open doorway (leaf kind none)")
-    return key, face, row
+    return key, face, rows[key]
 
 
 def open_home_plan(look: homes.Look, seed: str, old: bool, members: list[str], face_dir: str) -> dict:
     laid = homes.laid(look, seed, face_dir)
     laid["placements"] = [p for p in laid["placements"] if p["part"] != "door_leaf"]
     return laid | {"old": old, "rooms": members, "leaf_kind": "none"}
+
+
+def operable_home_plan(look: homes.Look, seed: str, old: bool, members: list[str], key: str, face: dict, row: dict) -> dict:
+    window = face["window"]
+    size = [window["width"], window["height"]]
+    if "closed" not in row["states"] or row["leaf"]["size"] != size:
+        raise ValueError(f"{seed}: {key} needs a fitted operable door")
+    for end in row["faces"].values():
+        if [end["window"]["width"], end["window"]["height"]] != size:
+            raise ValueError(f"{seed}: {key} has incompatible door openings")
+    laid = homes.laid(look, seed, face["dir"])
+    return laid | {"old": old, "rooms": members, "way": key, "way_opening": size, "leaf_kind": row["leaf"]["kind"]}
 
 
 def build_outer_homes(world_root: Path | None = None) -> dict:
@@ -55,28 +71,34 @@ def build_outer_homes(world_root: Path | None = None) -> dict:
     rows = way_records.read_sides(way_records.path_in(base / "data" / "world"))
     ground = home_site.read(base / "data" / "world", world.spaces)
     spaces = {}
-    for space, kind, overrides in OPEN_HOMES:
-        record = world.spaces[space]
-        members = [str(room) for room in record.get("claimed") or record["members"]]
-        _, face, row = _open_entry(space, members, rows)
-        outside = next(held for held in row["faces"].values() if held["room"] == face["far"])
-        fit = record["front_fit"]
-        door = tuple(at * home_site.CELL_UNITS + toward + along for at, toward, along in zip(fit["at"], fit["toward"], outside["window"]["at"], strict=True))
-        site = home_site.Site(space, door, face["dir"], record["land"])
-        texts = {room: world.rooms[room]["text"].partition(" . ") for room in members}
-        read = {room: (world.rooms[room]["look"].get("materials") or {}) for room in members}
-        state = kit_house.state_named("cottage", {room: r.get("state") for room, r in read.items()},
-                                      {room: kit_house.old_named(texts[room][0]) for room in members},
-                                      {room: kit_house.falling_named(texts[room][0], texts[room][2]) for room in members})
-        text = " ".join(part for _, _, part in texts.values()) + " " + world.rooms[face["far"]]["text"]
-        near = replace(ground, homes={key: r for key, r in ground.homes.items() if key != space})
-        look = home_site.chosen(site, kind, text, near)
-        if overrides:
-            if overrides.get("wall") == "log":
-                look = replace(look, wall="log", paint="")
-            if "open_sides" in overrides:
-                look = replace(look, open_sides=overrides["open_sides"])
-        spaces[space] = open_home_plan(look, space, state != "kept", members, face["dir"])
+    for operable, group in ((False, OPEN_HOMES), (True, OPERABLE_HOMES)):
+        for space, kind, overrides in group:
+            record = world.spaces[space]
+            members = [str(room) for room in record.get("claimed") or record["members"]]
+            key, face, row = _single_entry(space, members, rows)
+            outside = next(held for held in row["faces"].values() if held["room"] == face["far"])
+            fit = record["front_fit"]
+            door = tuple(at * home_site.CELL_UNITS + toward + along for at, toward, along in zip(fit["at"], fit["toward"], outside["window"]["at"], strict=True))
+            site = home_site.Site(space, door, face["dir"], record["land"])
+            texts = {room: world.rooms[room]["text"].partition(" . ") for room in members}
+            read = {room: (world.rooms[room]["look"].get("materials") or {}) for room in members}
+            state = kit_house.state_named("cottage", {room: r.get("state") for room, r in read.items()},
+                                          {room: kit_house.old_named(texts[room][0]) for room in members},
+                                          {room: kit_house.falling_named(texts[room][0], texts[room][2]) for room in members})
+            text = " ".join(part for _, _, part in texts.values()) + " " + world.rooms[face["far"]]["text"]
+            near = replace(ground, homes={k: r for k, r in ground.homes.items() if k != space})
+            look = home_site.chosen(site, kind, text, near)
+            if overrides:
+                if overrides.get("wall") == "log":
+                    look = replace(look, wall="log", paint="")
+                if "open_sides" in overrides:
+                    look = replace(look, open_sides=overrides["open_sides"])
+            if operable:
+                spaces[space] = operable_home_plan(look, space, state != "kept", members, key, face, row)
+            else:
+                if row["leaf"]["kind"] != "none":
+                    raise ValueError(f"{space}: {key} expected open doorway")
+                spaces[space] = open_home_plan(look, space, state != "kept", members, face["dir"])
     return {"schema": "house-kit-outer-1", "spaces": spaces}
 
 

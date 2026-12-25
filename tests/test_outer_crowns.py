@@ -225,12 +225,16 @@ class OuterCrownsTest(unittest.TestCase):
         all_rows = house_drawers.outer_rows(os.path.join(ROOT, "data", "house_kit"))
         for space, held in spaces.items():
             self.assertIn(space, all_rows)
-            self.assertEqual(held["leaf_kind"], "none")
-            self.assertNotIn("way", held)
-            self.assertFalse(any(p["part"] == "door_leaf" for p in held["placements"]))
             look = held["look"]
             made = homes.laid(homes.Look(**{key: tuple(value) if isinstance(value, list) else value for key, value in look.items() if key != "seed"}), look["seed"], held["door_side"])
-            expected = [p for p in json.loads(json.dumps(made["placements"])) if p["part"] != "door_leaf"]
+            if held["leaf_kind"] == "none":
+                self.assertNotIn("way", held)
+                self.assertFalse(any(p["part"] == "door_leaf" for p in held["placements"]))
+                expected = [p for p in json.loads(json.dumps(made["placements"])) if p["part"] != "door_leaf"]
+            else:
+                self.assertIn("way", held)
+                self.assertEqual(len([p for p in held["placements"] if p["part"] == "door_leaf"]), 1)
+                expected = json.loads(json.dumps(made["placements"]))
             self.assertEqual(expected, held["placements"])
 
 
