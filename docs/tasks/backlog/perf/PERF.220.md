@@ -72,3 +72,7 @@ Fresh review at 5201aea4c4: FIX FIRST, no wrong behaviour in the lights or the l
 - remaining: the measured number: light, kit.poll and explorer.pointer standing in Bree on the laptop, under 1 ms against about 4.3 ms
 - source: <storage>/perf/idle-frame-1225/review220.md; a fresh subagent started by the Performance session, entered by that session
 - recorded_by: bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40
+
+## Review file 2026-12-25
+
+The review and notes files under <storage>/perf/idle-frame-1225 went with <storage>/perf, deleted on the user's order on 2026-12-25. The recorded verdict (LAND), its judged commit, checks and what is left stand in this record.
