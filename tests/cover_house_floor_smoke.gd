@@ -3,7 +3,8 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const HOUSES: Array[String] = ["17823", "93651"]
-const AROUND: float = 3.0
+const MODEL_HOUSES: Array[String] = ["7574", "17700"]
+const AROUND: float = 8.0
 const INSIDE: float = 0.02
 const TOUCH: float = 0.3
 
@@ -22,6 +23,33 @@ func vertices(made_of: Array) -> PackedVector3Array:
 		shapes[key] = CoverSettle.clump_arrays(CoverPlan.CLUMPS[str(made_of[0])], Color.WHITE, int(made_of[2]))[Mesh.ARRAY_VERTEX]
 	return shapes[key]
 
+func model_vertices(key: String) -> PackedVector3Array:
+	if not shapes.has(key):
+		var piece: String = key.trim_prefix("model|")
+		var mesh: Mesh = NatureMeshes.mesh(piece.trim_suffix(CoverSettle.REDUCED), piece.ends_with(CoverSettle.REDUCED))
+		var all := PackedVector3Array()
+		for surface: int in (mesh.get_surface_count() if mesh != null else 0):
+			all.append_array(mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
+		check(not all.is_empty(), "the mesh of %s can be read" % piece)
+		shapes[key] = all
+	return shapes[key]
+
+func model_over(settle: CoverSettle, made: Array, shift: Vector3, rect: Rect2, wall: float) -> Array:
+	var pose: Transform3D = made[CoverSettle.POSE]
+	var facts: Dictionary = settle.looks[made[6]]
+	var foot: float = float(facts["sink"][(facts["models"] as Array).find(made[CoverSettle.MADE_OF])]) * pose.basis.get_scale().y
+	var inner: Rect2 = rect.grow(-INSIDE)
+	var depth: float = 0.0
+	var low: float = INF
+	for v: Vector3 in model_vertices(made[CoverSettle.KEY]):
+		var at: Vector3 = pose * v + shift
+		var high: float = (pose.basis * v).y - foot
+		if high >= wall or not inner.has_point(Vector2(at.x, at.z)):
+			continue
+		depth = maxf(depth, minf(minf(at.x - rect.position.x, rect.end.x - at.x), minf(at.z - rect.position.y, rect.end.y - at.z)))
+		low = minf(low, high)
+	return [depth, low] if depth > 0.0 else []
+
 func floor_of(hook: Node, id: String) -> Rect2:
 	var floor_rect: Rect2 = hook.roofed_floor(app.catalogue, id)
 	if not floor_rect.has_area():
@@ -32,17 +60,18 @@ func floor_of(hook: Node, id: String) -> Rect2:
 func chunks_round(hook: Node, floor_rect: Rect2) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	var grown: Rect2 = floor_rect.grow(AROUND)
-	for corner: Vector2 in [grown.position, grown.end, Vector2(grown.position.x, grown.end.y), Vector2(grown.end.x, grown.position.y)]:
-		var cell: Vector2i = CoverPlan.cell_of(corner)
-		var chunk := Vector2i(floori(float(cell.x) / hook.chunk_size()), floori(float(cell.y) / hook.chunk_size()))
-		if not out.has(chunk):
-			out.append(chunk)
+	var one: Vector2i = CoverPlan.cell_of(grown.position)
+	var other: Vector2i = CoverPlan.cell_of(grown.end)
+	var size: float = float(hook.chunk_size())
+	for x: int in range(floori(mini(one.x, other.x) / size), floori(maxi(one.x, other.x) / size) + 1):
+		for y: int in range(floori(mini(one.y, other.y) / size), floori(maxi(one.y, other.y) / size) + 1):
+			out.append(Vector2i(x, y))
 	return out
 
 func stood(hook: Node, floors: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
 	for id: String in floors:
-		out[id] = {"before": 0, "after": 0, "edge": 0, "near": []}
+		out[id] = {"before": 0, "after": 0, "edge": 0, "near": [], "models": [], "models_before": []}
 	var chunks: Dictionary = {}
 	for id: String in floors:
 		for chunk: Vector2i in chunks_round(hook, floors[id]):
@@ -59,7 +88,13 @@ func stood(hook: Node, floors: Dictionary) -> Dictionary:
 			var shift := Vector3(settle.base.x + settle.origin.x * Grid.SIZE, 0.0, settle.base.z - settle.origin.y * Grid.SIZE)
 			for row: Array in rows:
 				var made: Array = settle.settle_row(row)
-				if made.is_empty() or not str(made[CoverSettle.KEY]).begins_with("clump|"):
+				if made.is_empty():
+					continue
+				if str(made[CoverSettle.KEY]).begins_with("model|"):
+					for id: String in here:
+						var found: Array = model_over(settle, made, shift, floors[id], MapRoof.wall_height() * app.catalogue.layout.scale_of(id))
+						if not found.is_empty():
+							(out[id]["models" if cured else "models_before"] as Array).append([made[6], made[CoverSettle.MADE_OF], found[0], found[1], row[1]])
 					continue
 				var pose: Transform3D = made[CoverSettle.POSE]
 				var root_at := Vector2(pose.origin.x + shift.x, pose.origin.z + shift.z)
@@ -118,6 +153,7 @@ func run() -> void:
 		window.settle_now()
 		await await_frames_until(func() -> bool: return hooks.all(func(h: Node) -> bool: return h.source_read()), 60.0)
 		var total: int = 0
+		print("wall top %.2f" % MapRoof.wall_height())
 		for hook: Node in hooks:
 			var floor_rect: Rect2 = floor_of(hook, id)
 			check(floor_rect.has_area(), "%s is a roofed room" % id)
@@ -133,6 +169,17 @@ func run() -> void:
 			if hook.layer == "grass":
 				check(int(got["edge"]) > 0, "grass still stands against the walls of %s" % id)
 		check(total > 0, "%s: blades planted by their roots alone did stand over the floor (%d)" % [id, total])
+	for id: String in MODEL_HOUSES:
+		app.navigator.request_room(id, true)
+		await await_frames_until(func() -> bool: return window.settled(), 120.0)
+		window.settle_now()
+		await await_frames_until(func() -> bool: return hooks.all(func(h: Node) -> bool: return h.source_read()), 60.0)
+		var before: int = 0
+		for hook: Node in hooks:
+			var got: Dictionary = stood(hook, {id: floor_of(hook, id)})[id]
+			before += (got["models_before"] as Array).size()
+			check_eq((got["models"] as Array).size(), 0, "FIX.1737: no %s model stands over the floor of %s" % [hook.layer, id])
+		check(before > 0, "%s: models cleared by their roots alone did stand over the floor (%d)" % [id, before])
 	if "--count" in OS.get_cmdline_user_args():
 		count_all()
 	end_test(1 if failed else 0)
@@ -141,7 +188,7 @@ func count_all() -> void:
 	for hook: Node in hooks:
 		var floors: Dictionary = {}
 		for id: String in app.catalogue.room_table.ids():
-			if app.catalogue.layout.frame_of(id) == MapLayout.WORLD:
+			if app.catalogue.layout.frame_of(id) == MapLayout.WORLD and app.catalogue.layout.cell_of(id).z == 0:
 				var floor_rect: Rect2 = floor_of(hook, id)
 				if floor_rect.has_area():
 					floors[id] = floor_rect
@@ -152,3 +199,11 @@ func count_all() -> void:
 		print("COUNT %s: %d roofed open-world rooms, blades over the floor in %d before, %d after" % [hook.layer, floors.size(), before.size(), after.size()])
 		print("COUNT %s most: %s" % [hook.layer, before.slice(0, 12).map(func(id: String) -> String: return "%s=%d" % [id, got[id]["before"]])])
 		print("COUNT %s left: %s" % [hook.layer, after.slice(0, 12)])
+		for side: String in ["models_before", "models"]:
+			var rooms: Array = floors.keys().filter(func(id: String) -> bool: return not (got[id][side] as Array).is_empty())
+			var pieces: int = 0
+			for id: String in rooms:
+				pieces += (got[id][side] as Array).size()
+				for hit: Array in got[id][side]:
+					print("COUNT %s %s: room %s %s %s deep %.2f from %.2f above its foot, root %s" % [hook.layer, side, id, hit[0], hit[1], hit[2], hit[3], hit[4]])
+			print("COUNT %s %s: %d pieces over the floor of %d rooms" % [hook.layer, side, pieces, rooms.size()])
