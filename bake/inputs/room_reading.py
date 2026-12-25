@@ -180,7 +180,7 @@ def far_of(mm, i, d, among):
     """The one room room `i`'s exit `d` (a letter) pairs with (exit_rule.far(), FIX.926: the target whose exit back leads here, else
     the first), of `among` (its targets this reader takes); None where it is none of them. `mm` the reading's letter graph."""
     def rows(k):
-        return [(WORD[x], list(mm[k]['exs'][x]), list(mm[k]['xf'].get(x, ()))) for x in mm[k]['exs']] if k in mm else []
+        return [(WORD[x], list(mm[k]['exs'][x]), list(mm[k]['xf'].get(x, ()))) for x in mm[k]['exs'] if x in WORD] if k in mm else []
     view = {k: rows(k) for k in [i] + [t for t in mm[i]['exs'][d] if t in mm]}
     far = exit_rule.far(view, i, WORD[d])
     return far if far in among else (among[0] if among else None)
@@ -361,7 +361,7 @@ def cmd_prepare_supplement(a, mm, keys, index):
     os.makedirs(os.path.join(a.out_dir, 'out'), exist_ok=True)
     prompt, text = prompt_version(), prompt_text(SUPPLEMENT_PROMPT)
     manifest = {'schema': SCHEMA, 'mode': 'supplement', 'prompt': prompt, 'batch': a.batch_supplement,
-                'reader_model': a.model_id, 'map': {'file': os.path.basename(a.map), 'sha1': room_keys.file_hash(a.map, 'sha1')},
+                'reader_model': a.model_id, 'map': {'file': os.path.basename(a.map)},
                 'batches': [], 'text_hash': {}}
     near = neighbours(mm)
     for area, ids in sorted(areas(mm).items(), key=lambda item: (-len(item[1]), item[0])):
@@ -668,7 +668,7 @@ def cmd_prepare_sides(a, mm, keys, index):
     os.makedirs(os.path.join(a.out_dir, 'out'), exist_ok=True)
     prompt, text = prompt_version(SIDES_PROMPT), prompt_text(SIDES_PROMPT)
     manifest = {'schema': SCHEMA, 'mode': 'sides', 'prompt': prompt, 'batch': a.batch_sides,
-                'reader_model': a.model_id, 'map': {'file': os.path.basename(a.map), 'sha1': room_keys.file_hash(a.map, 'sha1')},
+                'reader_model': a.model_id, 'map': {'file': os.path.basename(a.map)},
                 'batches': [], 'text_hash': {}}
     for n, part in enumerate(cut(order, a.batch_sides), 1):
         name = 'sides.%03d' % n
@@ -991,6 +991,10 @@ def normalised(mm, index, reading, census, older=False):
                 census['a deathtrap hint dropped'] += 1
             elif version >= 6 and sparse_key(row) and row[3] not in ('stated', 'implied'):
                 census['a sparse row not from the text dropped'] += 1
+            elif version >= 6 and is_row(row) and row[:3] == ['water', 'kind', 'waterfall']:
+                census['a waterfall written as a water kind moved to water.feature'] += 1
+                moved = ['water', 'feature'] + list(row[2:])
+                kept.extend(r for r in (moved,) if r not in features and r not in kept)
             else:
                 kept.append(row)
         out['features'] = kept + [row for row in look if row not in kept]
@@ -1134,7 +1138,7 @@ def cmd_prepare(a):
         else:
             seed = index[a.seed]
             ids = select(mm, keys, seed, a.count, area_of(mm, seed) if a.same_area else None)
-        batch = {'schema': SCHEMA, 'map': {'file': os.path.basename(a.map), 'sha1': room_keys.file_hash(a.map, 'sha1')},
+        batch = {'schema': SCHEMA, 'map': {'file': os.path.basename(a.map)},
                  'rooms': [record(mm, keys, i) for i in ids]}
         with open(a.out, 'w', encoding='utf-8') as f:
             json.dump(batch, f, ensure_ascii=False, indent=1)
@@ -1162,7 +1166,7 @@ def cmd_prepare(a):
     os.makedirs(os.path.join(a.out_dir, 'out'), exist_ok=True)
     manifest = {'schema': SCHEMA, 'prompt': prompt, 'batch': a.batch, 'batch_indoor': a.batch_indoor or a.batch,
                 'reader_model': a.model_id,
-                'map': {'file': os.path.basename(a.map), 'sha1': room_keys.file_hash(a.map, 'sha1')}, 'batches': []}
+                'map': {'file': os.path.basename(a.map)}, 'batches': []}
     kinds = [k for k in ('outdoor', 'indoor') if a.only in ('all', k)]
     hashes = {}
     cards = {row['area']: lore_card(row['area'], a.lore) for row in rows}
@@ -1525,6 +1529,9 @@ def cmd_check(a):
             seen_here.add('props.text')
         fields.update(seen_here)
     zone, odd = height_census(mm, keys, index, everyone)
+    left_out = sum(len(mm[index[k]]['exs'].get('?', ())) > 0 for k in everyone if k in index)
+    if left_out:
+        census['rooms with an exit of unknown direction (left out of the pairing)'] = left_out
     if sides:
         sides_report(sides, a.show)
     if census['lines'] or not sides:    # a run folder of sides only has no room readings to report

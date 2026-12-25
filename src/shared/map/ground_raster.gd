@@ -65,7 +65,6 @@ class Base:
 	var tracking: bool = false
 	var dirty: Array[Rect2i] = [Rect2i(), Rect2i(), Rect2i()]
 	var tiles: Dictionary[Vector2i, bool] = {}
-	var touched := Rect2()
 	var clipping: bool = false
 	var clip: Dictionary[int, bool] = {}
 	var ground: GroundInput = null
@@ -96,7 +95,6 @@ class Base:
 		for which: int in range(dirty.size()):
 			dirty[which] = Rect2i()
 		tiles.clear()
-		touched = Rect2()
 
 	func foot_priority() -> int:
 		return 2 * rank_count + 1
@@ -330,7 +328,6 @@ class Base:
 		for ty: int in range(first_j / MIP_TILE, (end_j - 1) / MIP_TILE + 1):
 			for tx: int in range(first_i / MIP_TILE, (end_i - 1) / MIP_TILE + 1):
 				tiles[Vector2i(tx, ty)] = true
-		touched = rect.abs() if not touched.has_area() else touched.merge(rect.abs())
 
 
 	func clear_cells(touched: Dictionary[Vector2i, bool]) -> void:

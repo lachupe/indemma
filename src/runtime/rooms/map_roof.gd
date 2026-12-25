@@ -2,7 +2,7 @@ class_name MapRoof
 extends Node3D
 
 
-const BASE: float = 4.15
+const BASE: float = WallPieces.HEIGHT
 const CLEARANCE: float = 0.15
 const MAX_BASE: float = 6.5
 const RISE: float = 4.2

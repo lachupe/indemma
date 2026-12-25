@@ -226,7 +226,7 @@ the adapter's type) and FEAT.556's `AdapterRule` are both folded into it; neithe
 
 Nothing can be caught at the moment a GPU hangs or a driver ends the program, so every risky stage of a start is written
 to one record before it runs and taken out when it is through: `user://start_record.json`, owned by `StartLadder`
-(src/runtime/render/start_ladder.gd; facts `start.stage_record` and `start.land_bake_allowed`). The next start reads it in
+(src/runtime/render/start_ladder.gd; fact `start.stage_record`). The next start reads it in
 `RendererChoice.check_at_start()`, after the first start's pick. The decision is one pure function,
 `StartLadder.decide(record, seen, mode)`; the writers only call `enter()`, `leave()`, `move()`, `clean()` and `closed()`.
 
@@ -235,12 +235,9 @@ to one record before it runs and taken out when it is through: `user://start_rec
 | `renderer` (the renderer coming up) | the process before: the launcher at Play (`launch()`), or the game before it restarts for its renderer | the game's start reads it as its own (the restart's mark, or the launcher's id in `INDEMMA_START_ID`) |
 | `world_frame` (the load up to the first world frame) | the first map load's beginning (`check_at_start()` only marks the record as this start's, `watch()`: a game left before it loads a map is no death) | the start-up monitor finished loading |
 | `warm_pass` (the shader warm-up's pass) | `ShaderWarmup.begin()`, with the device | 120 frames after its view is shown (`leave(WARM_PASS)`) |
-| `land_variants` (the land's shader variants compiling) | `LandBake.setup()` | the variants compiled |
-| `land_draw` (the land bake's first fill) | the first tile's first pass | the first fill is all baked, or the bake stopped at its ceiling |
-| `first_minute` | loading finished | the start is stable: 30 s on with the land bake idle, at the latest 180 s on (`stable()`); then the start is clean and its adapter goes on the record's clean list |
+| `first_minute` | loading finished | the start is stable: 30 s on with the near land settled, at the latest 180 s on (`stable()`); then the start is clean and its adapter goes on the record's clean list |
 
-The stage that stopped is the last one entered and not left. A risky stage entered after the clean mark (Land detail
-raised an hour in) opens the record again until it is through. A game that ends by itself closes its record
+The stage that stopped is the last one entered and not left. A risky stage entered after the clean mark opens the record again until it is through. A game that ends by itself closes its record
 (`closed()`), so only a death leaves a stage open.
 
 What "safer" means is a ladder per stage (`StartLadder.LADDERS`); the rung taken is the first that changes the settings
@@ -251,22 +248,16 @@ starts never die in the same stage on the same settings (the warm-up alone is tr
 | --- | --- |
 | `renderer` | back to the renderer a restart came from; else Mobile (from Forward+); Compatibility |
 | `warm_pass` | the first death: the same settings once more; a second in a row (`warm_deaths` in the record, 0 again once a pass is through): Minimum; Mobile; Compatibility. The warm-up is never turned off (ADR 0536) |
-| `land_variants`, `land_draw` | Land detail off; Minimum; Mobile; Compatibility |
 | `world_frame`, `first_minute` | Minimum on the same renderer; Mobile (from Forward+); Compatibility (FEAT.556's order) |
 
 - One rung per death, never back up by itself. A start on Compatibility with nothing left says so and changes nothing.
-- Rows are written only after a death, and only the rung's own (Land detail, the Minimum preset, the
+- Rows are written only after a death, and only the rung's own (the Minimum preset, the
   renderer with its mark `[indemma] safe_renderer`); while the file still names the marked renderer later starts hold
   it; a row or renderer the player sets afterwards stays.
-- The start says why in one sentence naming the stage ("the last start stopped while the land was drawn into its
-  textures, so this one uses Land detail off; Game > Graphics can change it back."): in the log, as a flash, in the
+- The start says why in one sentence naming the stage: in the log, as a flash, in the
   start panel's renderer row, and in the launcher's Graphics panel.
 - A death on another adapter (the card was changed) takes no rung here.
 - To turn it off: `safe_start = "off"` under `[indemma]` in `user://renderer.cfg` (default `auto`).
-- **The land bake's trips** (FIX.1002) are a field of the same record: a bake stopped at its ceiling
-  (`BUDGET_CEILING_MS`, `BUDGET_HARD_MS`) counts once a start, a clean fill resets the count, and after two the bake is
-  not made (`StartLadder.land_verdict()`; the land draws live, one log line says so) until Graphics > Land detail, the
-  adapter or the renderer changes.
 - For a test on a real start: `--start-dies-in=STAGE` after `--` ends the process as it enters that stage.
 - Rule test: tests/start_ladder_smoke.gd (every stage, every setting).
 

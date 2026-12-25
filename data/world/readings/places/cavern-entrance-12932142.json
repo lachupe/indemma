@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "cavern-entrance-12932142",
  "space": "space:cavern-entrance-2",
- "bundle_hash": "2f526023f8fd",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A small spider's lair under the Tower Hills: from a sheltered hillock under cliffs a long, low tunnel crawls south under the hills, darkening and narrowing, to a round grey-rock cavern strung thick with webs where a huge spider waits.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "as it crawls deeper under the hills"
+   "quote": "as it crawls deeper under the hills",
+   "text_hash": "a0cc929ed8ae"
   },
   {
    "key": "mume:8873373",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "they are of solid grey rock"
+   "quote": "they are of solid grey rock",
+   "text_hash": "2be6c2a4245b"
   }
  ],
  "ways": [],

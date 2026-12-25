@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "emyn-nu-fuin-7602225",
  "space": "space:emyn-nu-fuin",
- "bundle_hash": "c92e38c196f2",
  "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; read whole once, written in sittings of about 45",
  "read_on": "2026-10-08",
  "summary": "A tract of the Emyn-nu-Fuin round a fir-clad plateau: from the west a walker wades a sodden beech morass at its foot, crosses a blighted slope into a valley of rotting trees and the lightless forest floor of Mirkwood, and reaches the cracked cliff foot and shelves under the plateau's north and east faces. Inside the plateau a spider-haunted cave system climbs from a vast webbed cavern by a tunnel high in its wall to a dome, the head of an underground cataract and a chasm whose ledges lead up a crack onto the plateau top, under a tall shelf and a rocky plateau whose cliffs fall to the forest; below the cavern webbed tunnels reach a black subterranean river and the cataract's foot, from which switchbacks climb to a bear's den opening on the cliff foot. Apart from all this, and joined to it by no exit inside, a web of narrow canyons and crevices is cut deep beneath the forest floor, climbing south to a sunless chasm and north-east to a gully that comes up into the forest.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a sodden morass in the centre of this valley"
+   "quote": "a sodden morass in the centre of this valley",
+   "text_hash": "f53eb017f503"
   },
   {
    "key": "mume:13629326",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "pitch-black water pooling in the depressions"
+   "quote": "pitch-black water pooling in the depressions",
+   "text_hash": "2cef296fb61b"
   },
   {
    "key": "mume:831593",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the lowest depths of a broad valley"
+   "quote": "the lowest depths of a broad valley",
+   "text_hash": "462c2194c065"
   },
   {
    "key": "mume:5315165",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "spreads over the forest floor"
+   "quote": "spreads over the forest floor",
+   "text_hash": "32ed4aa1d003"
   },
   {
    "key": "mume:10767044",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Bulbous toadstools blanket the forest floor"
+   "quote": "Bulbous toadstools blanket the forest floor",
+   "text_hash": "e840ba0e095f"
   },
   {
    "key": "mume:2773614",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "light peeks through the distant, obscuring canopy"
+   "quote": "light peeks through the distant, obscuring canopy",
+   "text_hash": "fa49dc484604"
   },
   {
    "key": "mume:3810521",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The ground beneath the trunk is damp and marshy"
+   "quote": "The ground beneath the trunk is damp and marshy",
+   "text_hash": "4c47bfcfd7ca"
   },
   {
    "key": "mume:14640495",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a soft and damp forest floor"
+   "quote": "a soft and damp forest floor",
+   "text_hash": "d5a49a5ae1b8"
   },
   {
    "key": "mume:3017193",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "densely packed beeches that dominate the valley floor"
+   "quote": "densely packed beeches that dominate the valley floor",
+   "text_hash": "7961ef05452c"
   },
   {
    "key": "mume:12490198",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "it eventually meets the ground"
+   "quote": "it eventually meets the ground",
+   "text_hash": "6a623e45ad47"
   },
   {
    "key": "mume:4111717",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Long, narrow ridges protrude from a high escarpment"
+   "quote": "Long, narrow ridges protrude from a high escarpment",
+   "text_hash": "a7ff79ea4471"
   },
   {
    "key": "mume:9994385",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "on the northern slope of the valley"
+   "quote": "on the northern slope of the valley",
+   "text_hash": "0b9c68ba8d5a"
   },
   {
    "key": "mume:9691779",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The rest of the sky is blocked out"
+   "quote": "The rest of the sky is blocked out",
+   "text_hash": "749a526590d2"
   },
   {
    "key": "mume:12387253",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The patchy canopy lets in more light"
+   "quote": "The patchy canopy lets in more light",
+   "text_hash": "c0dedefadd5c"
   },
   {
    "key": "mume:13203937",
@@ -141,7 +154,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A plateau hangs over the valley"
+   "quote": "A plateau hangs over the valley",
+   "text_hash": "a2317f576b5c"
   },
   {
    "key": "mume:12108503",
@@ -150,7 +164,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a clear view of the steep valley walls"
+   "quote": "a clear view of the steep valley walls",
+   "text_hash": "e70e3cbf4d5b"
   },
   {
    "key": "mume:5173421",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Silk strands dangle from the ceiling"
+   "quote": "Silk strands dangle from the ceiling",
+   "text_hash": "18105340ee3f"
   },
   {
    "key": "mume:1014696",
@@ -168,7 +184,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The floor is a sodden mass"
+   "quote": "The floor is a sodden mass",
+   "text_hash": "edd2f213c2b6"
   },
   {
    "key": "mume:14330645",
@@ -177,7 +194,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "An enormous chamber cuts into the rock"
+   "quote": "An enormous chamber cuts into the rock",
+   "text_hash": "646f55f2c4c7"
   },
   {
    "key": "mume:6917806",
@@ -186,7 +204,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "beneath the great canopy of Mirkwood"
+   "quote": "beneath the great canopy of Mirkwood",
+   "text_hash": "ac378fa5ef36"
   },
   {
    "key": "mume:8729625",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "a steep slope which climbs to the south"
+   "quote": "a steep slope which climbs to the south",
+   "text_hash": "154d0dadf2db"
   },
   {
    "key": "mume:935059",
@@ -204,7 +224,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "covers the ceiling of the eastern end"
+   "quote": "covers the ceiling of the eastern end",
+   "text_hash": "7d84d6e0757c"
   },
   {
    "key": "mume:4159389",
@@ -213,7 +234,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "made of grey-and-black speckled granite"
+   "quote": "made of grey-and-black speckled granite",
+   "text_hash": "6c960b4dbd6c"
   },
   {
    "key": "mume:12093604",
@@ -222,7 +244,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Twisted trunks and sickly plants dot the forest floor"
+   "quote": "Twisted trunks and sickly plants dot the forest floor",
+   "text_hash": "ac86e4831b21"
   },
   {
    "key": "mume:9087786",
@@ -231,7 +254,8 @@
    "made": "natural",
    "level": 2,
    "basis": "stated",
-   "quote": "Ripped webs dangle from the ceiling of this tunnel"
+   "quote": "Ripped webs dangle from the ceiling of this tunnel",
+   "text_hash": "c00eb3901d78"
   },
   {
    "key": "mume:6853613",
@@ -240,7 +264,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "a bulge in a long tunnel"
+   "quote": "a bulge in a long tunnel",
+   "text_hash": "e12c69fb37be"
   },
   {
    "key": "mume:1578568",
@@ -249,7 +274,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "in the dim light under the canopy"
+   "quote": "in the dim light under the canopy",
+   "text_hash": "8bd323dac49c"
   },
   {
    "key": "mume:13368106",
@@ -258,7 +284,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a low thickly-forested valley of the foothills"
+   "quote": "a low thickly-forested valley of the foothills",
+   "text_hash": "da95f712716e"
   },
   {
    "key": "mume:9586403",
@@ -267,7 +294,8 @@
    "made": "natural",
    "level": 2,
    "basis": "stated",
-   "quote": "This chamber forms a rounded dome with smooth walls"
+   "quote": "This chamber forms a rounded dome with smooth walls",
+   "text_hash": "800026dc5620"
   },
   {
    "key": "mume:5650027",
@@ -276,7 +304,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "Droplets of water drip from the cavern ceiling"
+   "quote": "Droplets of water drip from the cavern ceiling",
+   "text_hash": "c8c107ab8e9d"
   },
   {
    "key": "mume:5745967",
@@ -285,7 +314,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Dry stones covered in yellow lichen"
+   "quote": "Dry stones covered in yellow lichen",
+   "text_hash": "ea71062cadb0"
   },
   {
    "key": "mume:5217600",
@@ -294,7 +324,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the impregnable forest canopy looming high above"
+   "quote": "the impregnable forest canopy looming high above",
+   "text_hash": "ff51377f3e59"
   },
   {
    "key": "mume:2850713",
@@ -303,7 +334,8 @@
    "made": "natural",
    "level": 0,
    "basis": "context",
-   "quote": "flag:NO_SUNDEATH"
+   "quote": "flag:NO_SUNDEATH",
+   "text_hash": "c232907f0428"
   },
   {
    "key": "mume:5111450",
@@ -312,7 +344,8 @@
    "made": "natural",
    "level": 2,
    "basis": "implied",
-   "quote": "Sheer rock walls flank a narrow crevice bottom"
+   "quote": "Sheer rock walls flank a narrow crevice bottom",
+   "text_hash": "e19aca009e5a"
   },
   {
    "key": "mume:896851",
@@ -321,7 +354,8 @@
    "made": "natural",
    "level": 2,
    "basis": "stated",
-   "quote": "a recess at the eastern end of a round dome"
+   "quote": "a recess at the eastern end of a round dome",
+   "text_hash": "294fabdc4770"
   },
   {
    "key": "mume:9767875",
@@ -330,7 +364,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "broadens into a large chamber"
+   "quote": "broadens into a large chamber",
+   "text_hash": "cb87d52c62c7"
   },
   {
    "key": "mume:2699539",
@@ -339,7 +374,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Gnarled ancient trees grow evenly spaced inside a vast valley"
+   "quote": "Gnarled ancient trees grow evenly spaced inside a vast valley",
+   "text_hash": "21c619239b55"
   },
   {
    "key": "mume:239378",
@@ -348,7 +384,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Rotting vegetation covers the forest floor"
+   "quote": "Rotting vegetation covers the forest floor",
+   "text_hash": "b275696cabc2"
   },
   {
    "key": "mume:8360656",
@@ -357,7 +394,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A treacherous forested slope rises to the west"
+   "quote": "A treacherous forested slope rises to the west",
+   "text_hash": "c5b15b5256f5"
   },
   {
    "key": "mume:12272950",
@@ -366,7 +404,8 @@
    "made": "natural",
    "level": 2,
    "basis": "stated",
-   "quote": "obscures the distant ceiling"
+   "quote": "obscures the distant ceiling",
+   "text_hash": "6fe9cd246c75"
   },
   {
    "key": "mume:2248952",
@@ -375,7 +414,8 @@
    "made": "natural",
    "level": 1,
    "basis": "context",
-   "quote": "near:Subterranean Cataract"
+   "quote": "near:Subterranean Cataract",
+   "text_hash": "cd451eaa6f13"
   },
   {
    "key": "mume:4542363",
@@ -384,7 +424,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "Black moss covers the walls of this tunnel"
+   "quote": "Black moss covers the walls of this tunnel",
+   "text_hash": "ea9d13e3e9b0"
   },
   {
    "key": "mume:7562343",
@@ -393,7 +434,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the forest floor appears to descend"
+   "quote": "the forest floor appears to descend",
+   "text_hash": "30a0355bae3a"
   },
   {
    "key": "mume:14890514",
@@ -402,7 +444,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a lightly wooded slope"
+   "quote": "a lightly wooded slope",
+   "text_hash": "88d9857d0c7f"
   },
   {
    "key": "mume:11728031",
@@ -411,7 +454,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "looming over a level valley"
+   "quote": "looming over a level valley",
+   "text_hash": "f38cc7cb2457"
   },
   {
    "key": "mume:7961788",
@@ -420,7 +464,8 @@
    "made": "natural",
    "level": 3,
    "basis": "stated",
-   "quote": "a narrow breach in the ceiling"
+   "quote": "a narrow breach in the ceiling",
+   "text_hash": "b2a35c88209a"
   },
   {
    "key": "mume:3136579",
@@ -429,7 +474,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "a niche in the cliff wall"
+   "quote": "a niche in the cliff wall",
+   "text_hash": "88d3fedccb0f"
   },
   {
    "key": "mume:11492130",
@@ -438,7 +484,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "pours from a gaping hole in the roof"
+   "quote": "pours from a gaping hole in the roof",
+   "text_hash": "269ccd5c6b0a"
   },
   {
    "key": "mume:8547570",
@@ -447,7 +494,8 @@
    "made": "natural",
    "level": -1,
    "basis": "context",
-   "quote": "near:By a Subterranean River"
+   "quote": "near:By a Subterranean River",
+   "text_hash": "84c382384b56"
   },
   {
    "key": "mume:6431676",
@@ -456,7 +504,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "sparse amid a gloomy depression"
+   "quote": "sparse amid a gloomy depression",
+   "text_hash": "45d2de43d1ef"
   },
   {
    "key": "mume:6742471",
@@ -465,7 +514,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A rugged slab of rock juts from a mountainside"
+   "quote": "A rugged slab of rock juts from a mountainside",
+   "text_hash": "c4c37b1b5076"
   },
   {
    "key": "mume:8786995",
@@ -474,7 +524,8 @@
    "made": "natural",
    "level": 3,
    "basis": "implied",
-   "quote": "the edge of a vast chamber"
+   "quote": "the edge of a vast chamber",
+   "text_hash": "8165926e4c83"
   },
   {
    "key": "mume:4171345",
@@ -483,7 +534,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "mirrored by the cavern ceiling which rises"
+   "quote": "mirrored by the cavern ceiling which rises",
+   "text_hash": "623272febae1"
   },
   {
    "key": "mume:15894929",
@@ -492,7 +544,8 @@
    "made": "natural",
    "level": -1,
    "basis": "context",
-   "quote": "terrain:TUNNEL"
+   "quote": "terrain:TUNNEL",
+   "text_hash": "49d59183233c"
   },
   {
    "key": "mume:1651564",
@@ -501,7 +554,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "along the forest floor"
+   "quote": "along the forest floor",
+   "text_hash": "b9b4de480d0d"
   },
   {
    "key": "mume:4196977",
@@ -510,7 +564,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A sheer rock wall to the west"
+   "quote": "A sheer rock wall to the west",
+   "text_hash": "21fcd0241878"
   },
   {
    "key": "mume:12599566",
@@ -519,7 +574,8 @@
    "made": "natural",
    "level": 4,
    "basis": "stated",
-   "quote": "Tall fir trees tower over this rugged plateau"
+   "quote": "Tall fir trees tower over this rugged plateau",
+   "text_hash": "988729571fca"
   },
   {
    "key": "mume:4033501",
@@ -528,7 +584,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "weaves back and forth along natural veins in the rock"
+   "quote": "weaves back and forth along natural veins in the rock",
+   "text_hash": "51765b9b4b25"
   },
   {
    "key": "mume:13170325",
@@ -537,7 +594,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "A broad shelf cuts westward"
+   "quote": "A broad shelf cuts westward",
+   "text_hash": "3fb7a35a9476"
   },
   {
    "key": "mume:2740398",
@@ -546,7 +604,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This broad cavern is littered"
+   "quote": "This broad cavern is littered",
+   "text_hash": "16605eb659dd"
   },
   {
    "key": "mume:11643039",
@@ -555,7 +614,8 @@
    "made": "natural",
    "level": 4,
    "basis": "stated",
-   "quote": "This region of the plateau"
+   "quote": "This region of the plateau",
+   "text_hash": "e3b429db1406"
   },
   {
    "key": "mume:6372621",
@@ -564,7 +624,8 @@
    "made": "natural",
    "level": 4,
    "basis": "stated",
-   "quote": "This uplift in the land gazes west"
+   "quote": "This uplift in the land gazes west",
+   "text_hash": "df4261243a57"
   },
   {
    "key": "mume:954341",
@@ -573,7 +634,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "sits in a dark corner of a cave"
+   "quote": "sits in a dark corner of a cave",
+   "text_hash": "31975877e673"
   },
   {
    "key": "mume:268814",
@@ -582,7 +644,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Crumbling cliffs surround a dense copse of beeches"
+   "quote": "Crumbling cliffs surround a dense copse of beeches",
+   "text_hash": "9696db5fc0bf"
   },
   {
    "key": "mume:14717465",
@@ -591,7 +654,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "A broad, level shelf runs along the base"
+   "quote": "A broad, level shelf runs along the base",
+   "text_hash": "2eca01cc2b76"
   },
   {
    "key": "mume:2824562",
@@ -600,7 +664,8 @@
    "made": "natural",
    "level": 4,
    "basis": "implied",
-   "quote": "the shelf above this plateau"
+   "quote": "the shelf above this plateau",
+   "text_hash": "86fc016010d1"
   },
   {
    "key": "mume:12876487",
@@ -609,7 +674,8 @@
    "made": "natural",
    "level": 4,
    "basis": "stated",
-   "quote": "Short, steep cliffs rim this region of the plateau"
+   "quote": "Short, steep cliffs rim this region of the plateau",
+   "text_hash": "82da1cb28478"
   },
   {
    "key": "mume:16348181",
@@ -618,7 +684,8 @@
    "made": "natural",
    "level": 5,
    "basis": "implied",
-   "quote": "Huge slabs of rock sit on the cliff edges"
+   "quote": "Huge slabs of rock sit on the cliff edges",
+   "text_hash": "60daeb53c39c"
   },
   {
    "key": "mume:16738938",
@@ -627,7 +694,8 @@
    "made": "natural",
    "level": 5,
    "basis": "stated",
-   "quote": "The rocky plateau ends in sheer drops"
+   "quote": "The rocky plateau ends in sheer drops",
+   "text_hash": "23e91dc185d5"
   },
   {
    "key": "mume:709980",
@@ -636,7 +704,8 @@
    "made": "natural",
    "level": 5,
    "basis": "stated",
-   "quote": "flanked by steep drop-offs to north and south"
+   "quote": "flanked by steep drop-offs to north and south",
+   "text_hash": "bfb6b2b48cc6"
   },
   {
    "key": "mume:10175438",
@@ -645,7 +714,8 @@
    "made": "natural",
    "level": 5,
    "basis": "stated",
-   "quote": "This wide shelf of rock is concave"
+   "quote": "This wide shelf of rock is concave",
+   "text_hash": "fee2ad2e36cd"
   },
   {
    "key": "mume:2401926",
@@ -654,7 +724,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "winds its way through the bottom of a large canyon"
+   "quote": "winds its way through the bottom of a large canyon",
+   "text_hash": "994867466623"
   },
   {
    "key": "mume:7021917",
@@ -663,7 +734,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "The rough walls of a deep canyon"
+   "quote": "The rough walls of a deep canyon",
+   "text_hash": "1808861d960b"
   },
   {
    "key": "mume:12872939",
@@ -672,7 +744,8 @@
    "made": "natural",
    "level": -2,
    "basis": "stated",
-   "quote": "imposing walls close in to form a narrow passage"
+   "quote": "imposing walls close in to form a narrow passage",
+   "text_hash": "a35dd6de83e9"
   },
   {
    "key": "mume:15374265",
@@ -681,7 +754,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "the base of the canyon walls"
+   "quote": "the base of the canyon walls",
+   "text_hash": "a16eb7cc6604"
   },
   {
    "key": "mume:12905228",
@@ -690,7 +764,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "grows along the sides of the canyon"
+   "quote": "grows along the sides of the canyon",
+   "text_hash": "0e824490a5a3"
   },
   {
    "key": "mume:6428479",
@@ -699,7 +774,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "Rugged rock walls are adorned with thick vegetation"
+   "quote": "Rugged rock walls are adorned with thick vegetation",
+   "text_hash": "7e8ed29b4eb3"
   },
   {
    "key": "mume:5399152",
@@ -708,7 +784,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "The tall jagged walls of the canyon race ever upward"
+   "quote": "The tall jagged walls of the canyon race ever upward",
+   "text_hash": "df3e9d73fd19"
   },
   {
    "key": "mume:9918759",
@@ -717,7 +794,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "the canopy above is still visible between them"
+   "quote": "the canopy above is still visible between them",
+   "text_hash": "207bb3d04811"
   },
   {
    "key": "mume:12227775",
@@ -726,7 +804,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "a canyon's narrow opening above"
+   "quote": "a canyon's narrow opening above",
+   "text_hash": "b5f404952c1b"
   },
   {
    "key": "mume:7844593",
@@ -735,7 +814,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "grow thick along the ravine floor"
+   "quote": "grow thick along the ravine floor",
+   "text_hash": "7a1485cd8bb2"
   },
   {
    "key": "mume:412692",
@@ -744,7 +824,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "the meagre slit of visible forest canopy"
+   "quote": "the meagre slit of visible forest canopy",
+   "text_hash": "5446dfa4c9ef"
   },
   {
    "key": "mume:3253618",
@@ -753,7 +834,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "nearly vertical walls towering upward"
+   "quote": "nearly vertical walls towering upward",
+   "text_hash": "7b9bfa1d5728"
   },
   {
    "key": "mume:7329434",
@@ -762,7 +844,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "The cavernous walls of this steep ravine"
+   "quote": "The cavernous walls of this steep ravine",
+   "text_hash": "271b6d112708"
   },
   {
    "key": "mume:14231267",
@@ -771,7 +854,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "leans precariously against the west wall"
+   "quote": "leans precariously against the west wall",
+   "text_hash": "ea467e524392"
   },
   {
    "key": "mume:7139012",
@@ -780,7 +864,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "A wide and deep crevice cleaving the hard bedrock"
+   "quote": "A wide and deep crevice cleaving the hard bedrock",
+   "text_hash": "eb213de0f2f2"
   },
   {
    "key": "mume:15433905",
@@ -789,7 +874,8 @@
    "made": "natural",
    "level": -2,
    "basis": "implied",
-   "quote": "The walls of a large ravine grow wider near its top"
+   "quote": "The walls of a large ravine grow wider near its top",
+   "text_hash": "6c27b18abb23"
   },
   {
    "key": "mume:16040634",
@@ -798,7 +884,8 @@
    "made": "natural",
    "level": -3,
    "basis": "implied",
-   "quote": "the wet, muddy floor of the deep crevice"
+   "quote": "the wet, muddy floor of the deep crevice",
+   "text_hash": "5076c8f2fa25"
   },
   {
    "key": "mume:912213",
@@ -807,7 +894,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "Steep slippery stone walls converge inward from above"
+   "quote": "Steep slippery stone walls converge inward from above",
+   "text_hash": "e3b7ae85454e"
   },
   {
    "key": "mume:3545897",
@@ -816,7 +904,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "toward a narrow gap in the forest floor above"
+   "quote": "toward a narrow gap in the forest floor above",
+   "text_hash": "2bf8f8f41ee2"
   },
   {
    "key": "mume:12120291",
@@ -825,7 +914,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "a deep crevice that gouges suddenly"
+   "quote": "a deep crevice that gouges suddenly",
+   "text_hash": "8c2551937e51"
   },
   {
    "key": "mume:671317",
@@ -834,7 +924,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "A great forested crack in the form of a gully"
+   "quote": "A great forested crack in the form of a gully",
+   "text_hash": "0a101fc0491c"
   },
   {
    "key": "mume:3090426",
@@ -843,7 +934,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "exposing large roots in the earthen walls of a gully"
+   "quote": "exposing large roots in the earthen walls of a gully",
+   "text_hash": "814431bda664"
   }
  ],
  "ways": [

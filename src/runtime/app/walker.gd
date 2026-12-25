@@ -80,16 +80,9 @@ func body_water(figure: EntityView, id: String, seconds: float) -> void:
 func floor_rect(id: String) -> Rect2:
 	var cell: Rect2 = RoomOccupants.floor_rect_of(ports.map.window().placement(id))
 	var view: MapRoomView = ports.map.window().view_of(id)
-	var deck: Node3D = null
-	for kind: String in ["bridge", "drawbridge"]:
-		if deck == null and view != null:
-			deck = view.get_node_or_null("Props/" + kind) as Node3D
-	if deck == null or not deck.is_inside_tree():
+	var deck: Node3D = FigureFloor.deck_of(view)
+	if deck == null:
 		return cell
-	for child: Node in deck.get_children():
-		if child is RoomObjectView:
-			deck = child as Node3D
-			break
 	var low := Vector2(INF, INF)
 	var high := Vector2(-INF, -INF)
 	var rect: Rect2 = ObjectBridges.deck_rect(deck)

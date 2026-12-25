@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "intersection-between-fields-7489600",
  "space": "space:intersection-between-fields",
- "bundle_hash": "7d13bd40b272",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A walled farm entered through the gate from In Front of a Farm: a cart road crosses well-kept fields, an orchard and a reedy pond, then climbs east up a grassy knoll to a herb garden before the farmhouse door. The house is built into the hillside; its main room on the knoll has stairs down to a stone cellar, which also opens by a cellar door at the foot of the slope onto the grain field.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "this\nintersection in the dirt road"
+   "quote": "this\nintersection in the dirt road",
+   "text_hash": "e2630ac7af9e"
   },
   {
    "key": "mume:5028170",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "verdant fields overflowing with cultivated crops"
+   "quote": "verdant fields overflowing with cultivated crops",
+   "text_hash": "ba89e9e5e960"
   },
   {
    "key": "mume:2959604",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Fruit trees in tidy rows grow here"
+   "quote": "Fruit trees in tidy rows grow here",
+   "text_hash": "fda619fe9ba0"
   },
   {
    "key": "mume:1927600",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "made from stone blocks"
+   "quote": "made from stone blocks",
+   "text_hash": "e03d3064f503"
   },
   {
    "key": "mume:6060667",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "near the top of a grassy knoll"
+   "quote": "near the top of a grassy knoll",
+   "text_hash": "964fc00c5f38"
   },
   {
    "key": "mume:10428415",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "rushes and reeds along the edge"
+   "quote": "rushes and reeds along the edge",
+   "text_hash": "521bff2eaa67"
   },
   {
    "key": "mume:12125650",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "This farm house is framed by great wooden beams"
+   "quote": "This farm house is framed by great wooden beams",
+   "text_hash": "95195fab66b1"
   }
  ],
  "ways": [

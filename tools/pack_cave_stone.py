@@ -11,7 +11,7 @@ packed as the land's mountain rock is (assets/mountain/README.md), into the stor
     cave_stones_albedo_height.png, cave_stones_normals.png: every cave surface stacked top to bottom, a 1024 slice each in
                                 tone.LAYERS' order ("" the land's rock: rock_albedo_height.png, mountain_normals.png, then the rest),
                                 imported as texture arrays (2d_array_texture) that the cave shell's shader reads whole
-                                (CaveShellDraw.CAVE_STONES; each point's surface from bake/cave_shell/tone.py layers_at(), FEAT.453).
+                                (RockMass.CAVE_STONES; each point's surface from bake/cave_shell/tone.py layers_at(), FEAT.453).
 The sources are the 1K-JPG downloads kept in keep/ (PROVENANCE.md beside them) and the store's ground pack; nothing is changed but the
 channels and, for the ground pack's slices, their colour and repeat (FROM_GROUND). A new slice also needs its count in the arrays' .import
 (slices/vertical) and its share in the shader's STONE_RELIEF and STONE_GRAIN (--measure).

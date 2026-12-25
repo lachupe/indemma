@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "orkish-outpost-6148728",
  "space": "space:orkish-outpost",
- "bundle_hash": "9f2f7e621450",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "An orc outpost of the Durbuk-hai in Mirkwood inside a palisade of pikes and sharpened stakes. One enters by the great metal-banded east gate or the crude north gate past the warg kennel, crosses yards of a target range, a fire pit with a cauldron of spider limbs and barracks huts of mud and wood round a camp fire, and leaves by a hidden gap behind the garbage pile; a rope ladder climbs a pine to a hidden lookout platform in the canopy watching the road to the south.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "there is a wooden palisade built from pikes"
+   "quote": "there is a wooden palisade built from pikes",
+   "text_hash": "173f26dccf15"
   },
   {
    "key": "mume:6876717",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "In the midst of the trees"
+   "quote": "In the midst of the trees",
+   "text_hash": "51fa9b9291c9"
   },
   {
    "key": "mume:1346552",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "there is an open area with no huts"
+   "quote": "there is an open area with no huts",
+   "text_hash": "a6e8fed28a65"
   },
   {
    "key": "mume:9212411",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Several shoddy huts have been constructed here"
+   "quote": "Several shoddy huts have been constructed here",
+   "text_hash": "96d34d37f38b"
   },
   {
    "key": "mume:6860601",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "built amidst the forest canopy"
+   "quote": "built amidst the forest canopy",
+   "text_hash": "18d1d33c3c8c"
   },
   {
    "key": "mume:12853388",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A huge fire pit has been dug"
+   "quote": "A huge fire pit has been dug",
+   "text_hash": "8665babf3136"
   },
   {
    "key": "mume:9136716",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This end of the outpost has an opening"
+   "quote": "This end of the outpost has an opening",
+   "text_hash": "38add425c7ec"
   },
   {
    "key": "mume:3247063",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The roof is made of branches and vines"
+   "quote": "The roof is made of branches and vines",
+   "text_hash": "2aa06f3ce018"
   },
   {
    "key": "mume:9316737",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "has been fenced in by a solid-looking fence"
+   "quote": "has been fenced in by a solid-looking fence",
+   "text_hash": "3d1b2daa4cdc"
   },
   {
    "key": "mume:842359",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "has a crude gate blocking the passage"
+   "quote": "has a crude gate blocking the passage",
+   "text_hash": "9e98db1eaead"
   }
  ],
  "ways": [

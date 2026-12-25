@@ -40,20 +40,9 @@ const FILL_LEAST: float = 0.55
 ## The small, cosy ones, which stand for a hobbit's home outside the Shire (cosy()): the two small thatched round houses
 ## (the mossy burrow, bright green with a red door, was "too bright, we should remove this model", 2026-10-10).
 const COSY: Array[String] = ["new_hobbit_low_thatch", "new_hobbit_thatched_cottage"]
-## How tall a cosy home's round door stands at the most, and how far across or deep the whole of it is at the most: about half
-## a room's cell (Grid.SIZE, 16), where a town's house fills its cell and stands 4.15 to its eaves.
 const COSY_DOOR: float = 1.7
 const COSY_ACROSS: float = 8.5
 
-## One rule for every imported house model (review 2026-10-18 E8, 2178 A Path Leading North: hobbit_mossy_house over 114942 Lomek's
-## Warm And Cozy Smial stood 13.7 tall and hobbit_stone_cottage over 2176 A Small Farmhouse 9.6, in their files' own saturated orange
-## and green, beside the kit's half-timbered houses at 4.15 to their eaves): the tallest one stands is a kit house of one storey, its
-## eaves and its roof's rise over its rooms' floor (MapRoof.BASE + RISE), its door no taller than FolkSize.door_most(HOBBIT) (house_scale()); over
-## rooms drawn in place only a model that still covers HOUSE_COVER of them at that size stands (MapRoof.build_turf_model()), else
-## the hill; and its colours drawn through the palette as the kit's are, pulled toward their own brightness (Palette.shade() at
-## HOUSE_SATURATION, house_material()).
-## No house model stands taller than one storey and its roof: FolkSize.one_storey() of the default folk (MapRoof.BASE + RISE; the
-## hobbit row's after the user's look).
 const HOUSE_COVER: float = 0.9
 const HOUSE_SATURATION: float = 0.4
 const HOUSE_TINT := Color(0.93, 0.91, 0.86)

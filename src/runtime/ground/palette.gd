@@ -26,6 +26,7 @@ const CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_cut.
 const FADE_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_fade.gdshader")
 const SHELL_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_shell.gdshader")
 const ROCK_SHADER: Shader = preload("res://src/runtime/world/shaders/rock_mass.gdshader")
+const CAVE_TOP_SHADER: Shader = preload("res://src/runtime/world/shaders/cave_shell_top.gdshader")
 const CANOPY_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_canopy.gdshader")
 const BOTH_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_both.gdshader")
 ## Cut-out cards (a source material with an alpha scissor: the MegaKit's flowering bush, NatureKit "bush_flowering"):
@@ -335,7 +336,7 @@ static func for_room(patch: Dictionary) -> Array:
 ## compiled into the transparent pass whether or not anything is actually transparent, and
 ## every wall and tree in the world is drawn with this.
 static func fades(material: ShaderMaterial) -> bool:
-	return material != null and material.shader in [SHADER, SCAN_SHADER, ROCK_SHADER, HOUSE_WALL]
+	return material != null and material.shader in [SHADER, SCAN_SHADER, ROCK_SHADER, CAVE_TOP_SHADER, HOUSE_WALL]
 
 static func twin(material: ShaderMaterial, shader: Shader) -> ShaderMaterial:
 	var copy := ShaderMaterial.new()
@@ -376,7 +377,7 @@ static func shelled(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> 
 
 static func cuts(material: ShaderMaterial) -> bool:
 	return material != null and material.shader != null and (
-		is_palette(material.shader) or material.shader in [ROCK_SHADER, HOUSE_WALL]
+		is_palette(material.shader) or material.shader in [ROCK_SHADER, CAVE_TOP_SHADER, HOUSE_WALL]
 		or material.shader.resource_path.ends_with("way_piece.gdshader")
 	)
 
