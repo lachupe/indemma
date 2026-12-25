@@ -1,6 +1,7 @@
 """Every space a hand list names must exist (BAKE.148): a join or a rename leaves the old name behind in a list, and the bake then stops on
 it minutes in (the cave shell's wave list) or passes it by. refuse_unknown() names every such name of every list at once; the preflight's
-input guards call it (tools/input_guards.py). A space exists as load_spaces() holds it."""
+input guards call it (tools/input_guards.py). A space exists as load_spaces() holds it. side_houses.HELD_SPACES is not such a list: it reads a hand entry's members, and a
+rejected entry's on purpose."""
 from __future__ import annotations
 
 import glob
@@ -10,7 +11,7 @@ import re
 from bake.inputs import town_ring
 from bake.inputs.space_records import load_spaces
 from bake.shared import paths
-from bake.side_pieces import city_ring, frame_land, side_houses
+from bake.side_pieces import city_ring, frame_land
 
 FILES = ("data/cave_shell_waves.json", "data/cave_shell_pilot.json", "data/props/wall_kits.json", "data/props/kit_styles.json",
          "data/house_kit/*.json", "data/overlays/gems_hand.json", "data/overlays/instances_hand.json", "data/overlays/frame_sides_hand.json")
@@ -41,7 +42,6 @@ def lists(root):
         for path in sorted(glob.glob(os.path.join(root, pattern))):
             yield os.path.relpath(path, root), set(named(paths.read_json(path)))
     for where, held in (("bake/inputs/town_ring.py HAND", town_ring.HAND), ("bake/side_pieces/city_ring.py RING_HOUSES", city_ring.RING_HOUSES),
-                        ("bake/side_pieces/side_houses.py HELD_SPACES", side_houses.HELD_SPACES),
                         ("bake/side_pieces/frame_land.py HAND_FRONTS", frame_land.HAND_FRONTS)):
         yield where, set(named(list(held)))
 
