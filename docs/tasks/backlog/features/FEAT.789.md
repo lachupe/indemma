@@ -18,7 +18,7 @@ worktree: "mume3d-guide-batch-b"
 stage_note: "Guide Batch B: refresh remaining 9 UI and Settings pictures"
 assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-batch-b", "branch": "feat/guide-batch-b-1225", "started": "2026-12-25T18:01:11Z"}
 implementers: ["92f36bc5", "Guide update"]
-review: {"reviewer": "indemma-reviewer (aa764fe7)", "day": "2026-12-25", "sha": "2ada2ee9b2", "verdict": "land", "check": ["guide_smoke"], "source": "subagent aa764fe7-e54c-42b6-a155-cc26a75da0f5", "topic": {}, "recorded_by": "unregistered"}
+review: {"reviewer": "indemma-reviewer (aa764fe7)", "day": "2026-12-25", "sha": "c888852952", "verdict": "land", "check": ["guide_smoke"], "source": "subagent aa764fe7-e54c-42b6-a155-cc26a75da0f5", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.789 — Guide Batch B: refresh remaining 9 UI and Settings pictures
@@ -65,6 +65,16 @@ Blockers / unverified: none
 - reviewer: indemma-reviewer (aa764fe7)
 - day: 2026-12-25
 - sha: 2ada2ee9b2
+- verdict: land
+- check: guide_smoke
+- source: subagent aa764fe7-e54c-42b6-a155-cc26a75da0f5
+- recorded_by: unregistered
+
+## Independent review 2026-12-25 · c888852952 · indemma-reviewer (aa764fe7)
+
+- reviewer: indemma-reviewer (aa764fe7)
+- day: 2026-12-25
+- sha: c888852952
 - verdict: land
 - check: guide_smoke
 - source: subagent aa764fe7-e54c-42b6-a155-cc26a75da0f5
