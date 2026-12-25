@@ -147,10 +147,10 @@ func ground() -> void:
 		if bed == Bed.LAVA_FLOW:
 			lay(LAVA, GroundKinds.TYPES["WATER"], -2.5, false)
 			return
-		if bed == Bed.EXISTING or (bed == Bed.DRY and hollow_below()):
-			return
 		if bed == Bed.DRY and BridgeCatalogue.over_chasm(catalogue, id):
 			lay(Color.BLACK, GroundKinds.TYPES.get(terrain, 2), -CHASM_DROP, false)
+			return
+		if bed == Bed.EXISTING or (bed == Bed.DRY and hollow_below()):
 			return
 		var water := bed == Bed.WATER
 		var level: float = layout.deck_water(id)
