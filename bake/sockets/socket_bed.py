@@ -35,7 +35,7 @@ import numpy as np
 from bake.shared import exit_rule
 from bake.shared import keyed_table
 from bake.sockets import bed_outline
-from bake.sockets import curtain_walls, gem_doors, gem_layout
+from bake.sockets import curtain_walls, gem_layout
 from bake.sockets import waterway
 from bake.inputs import ditch_spec, earthworks_spec, hand_layers
 from bake.shared.surface_recipe import CLASS_OF
@@ -443,7 +443,6 @@ def resolve(rows, id_of, pieces, works=None):
         if table:
             out[-1]["exits"] = table
             out[-1]["leaves"] = leaves_of(table, gem)
-            out[-1]["door_ways"] = gem_doors.door_ways(out[-1], pieces, solve_turn(out[-1]) if turn_auto else None)
     return out, refused
 
 
@@ -704,8 +703,6 @@ def lay(rooms, plate_by_id, sockets, rivers=(), undo=None, beds=None, pt_of=None
             row["settlement"] = True
         if s.get("leaves"):
             row["leaves"] = [dict(leaf) for leaf in s["leaves"]]      # the model's movable leaves, each tied to its exit (leaves_of())
-        if s.get("door_ways"):
-            row["door_ways"] = [dict(way) for way in s["door_ways"]]
         out.append(row)
         row["fails"] = socket_fit.unplated(s, plate_by_id)
         if row["fails"]:

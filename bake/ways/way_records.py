@@ -300,7 +300,7 @@ def sockets_of(surface):
 
 def gem_doors(socket):
     """(room, direction) of every exit whose door the gem of `socket` hangs itself: a palisade ring's gates (direction "": every way of the
-    room into the space) and, on a laid and drawn gem, its model's own leaves and the doors it stands itself (gem_doors.door_ways(): owned)."""
+    room into the space) and, on a laid and drawn gem, its model's own leaves."""
     enclosure = socket.get("enclosure") if isinstance(socket, dict) else None
     if not isinstance(socket, dict) or not socket.get("space"):
         return
@@ -310,9 +310,6 @@ def gem_doors(socket):
     if socket.get("laid") and socket.get("drawn"):
         for leaf in socket.get("leaves") or ():
             yield str(leaf.get("room", "")), str(leaf.get("direction", ""))
-        for way in socket.get("door_ways") or ():
-            if way.get("owned"):
-                yield str(way["room"]), str(way["direction"])
 
 
 def gated_rows(doc, sockets):
