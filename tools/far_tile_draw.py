@@ -5,7 +5,9 @@ import shutil
 import sys
 import time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import store_paths
+
+ROOT = store_paths.ROOT
 sys.path.insert(0, ROOT)
 
 from bake.far import far_levels  # noqa: E402

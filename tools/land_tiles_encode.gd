@@ -1,16 +1,12 @@
 extends SceneTree
 
+const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const BLOCK_BYTES: int = 16
 
 
 func _initialize() -> void:
-	var raw: String = ""
-	var noise_out: String = ""
-	for argument: String in OS.get_cmdline_user_args():
-		if argument.begins_with("--raw="):
-			raw = argument.trim_prefix("--raw=")
-		elif argument.begins_with("--noise-out="):
-			noise_out = argument.trim_prefix("--noise-out=")
+	var raw: String = HeadlessWorld.argument("raw")
+	var noise_out: String = HeadlessWorld.argument("noise-out")
 	if raw.is_empty() and noise_out.is_empty():
 		push_error("land_tiles_encode: --raw=DIR or --noise-out=FILE is needed")
 		quit(2)
