@@ -13,33 +13,27 @@ const PRESET: String = "minimum"
 
 const RENDERER: String = "renderer"
 const WARM_PASS: String = "warm_pass"
-const LAND_VARIANTS: String = "land_variants"
-const LAND_DRAW: String = "land_draw"
 const WORLD_FRAME: String = "world_frame"
 const FIRST_MINUTE: String = "first_minute"
-const STAGES: Array[String] = [RENDERER, WARM_PASS, LAND_VARIANTS, LAND_DRAW, WORLD_FRAME, FIRST_MINUTE]
+const STAGES: Array[String] = [RENDERER, WARM_PASS, WORLD_FRAME, FIRST_MINUTE]
 const STAGE_WORDS: Dictionary[String, String] = {RENDERER: "while the renderer came up",
-	WARM_PASS: "in the shader warm-up", LAND_VARIANTS: "while the land's shaders compiled",
-	LAND_DRAW: "while the land was drawn into its textures", WORLD_FRAME: "before the world was shown",
+	WARM_PASS: "in the shader warm-up", WORLD_FRAME: "before the world was shown",
 	FIRST_MINUTE: "in its first minute"}
 
 const BACK: String = "back"
 const AGAIN: String = "again"
-const LAND_OFF: String = "land_off"
 const MINIMUM: String = "minimum"
 const MOBILE: String = "mobile"
 const COMPATIBILITY: String = "compatibility"
-const RUNGS: Array[String] = [BACK, AGAIN, LAND_OFF, MINIMUM, MOBILE, COMPATIBILITY]
+const RUNGS: Array[String] = [BACK, AGAIN, MINIMUM, MOBILE, COMPATIBILITY]
 const RUNG_WORDS: Dictionary[String, String] = {BACK: "the renderer that worked before",
-	AGAIN: "the same settings once more", LAND_OFF: "Land detail off", MINIMUM: "the Minimum graphics preset",
+	AGAIN: "the same settings once more", MINIMUM: "the Minimum graphics preset",
 	MOBILE: "the Mobile renderer", COMPATIBILITY: "the Compatibility renderer"}
 const RUNG_METHODS: Dictionary[String, String] = {MOBILE: "mobile", COMPATIBILITY: "gl_compatibility"}
 const FALLBACK: Array[String] = [MINIMUM, MOBILE, COMPATIBILITY]
 const LADDERS: Dictionary[String, Array] = {
 	RENDERER: [BACK, MOBILE, COMPATIBILITY],
 	WARM_PASS: [MINIMUM, MOBILE, COMPATIBILITY],
-	LAND_VARIANTS: [LAND_OFF, MINIMUM, MOBILE, COMPATIBILITY],
-	LAND_DRAW: [LAND_OFF, MINIMUM, MOBILE, COMPATIBILITY],
 	WORLD_FRAME: FALLBACK,
 	FIRST_MINUTE: FALLBACK,
 }
@@ -52,7 +46,6 @@ const WARM_DEATHS: String = "warm_deaths"
 const KEPT_MOST: int = 8
 const STABLE_MS: int = 30000
 const STABLE_MOST_MS: int = 180000
-const LAND_TRIPS_MOST: int = 2
 const BY_GAME: String = "game"
 const BY_LAUNCHER: String = "launcher"
 const BY_RESTART: String = "restart"
@@ -87,10 +80,10 @@ static func same_adapter(first: String, second: String) -> bool:
 
 
 static func normal(parsed: Variant) -> Dictionary:
-	var found: Dictionary = {"version": VERSION, "watch": {}, "open": {}, "last": {}, "clean": [], "land": {}, WARM_DEATHS: 0}
+	var found: Dictionary = {"version": VERSION, "watch": {}, "open": {}, "last": {}, "clean": [], WARM_DEATHS: 0}
 	if not parsed is Dictionary:
 		return found
-	for key: String in ["watch", "open", "last", "land"]:
+	for key: String in ["watch", "open", "last"]:
 		if (parsed as Dictionary).get(key) is Dictionary:
 			found[key] = ((parsed as Dictionary)[key] as Dictionary).duplicate(true)
 	if (parsed as Dictionary).get("clean") is Array:
@@ -130,8 +123,6 @@ static func moves(rung: String, settings: Dictionary) -> bool:
 	match rung:
 		BACK:
 			return not str(settings["from"]).is_empty() and settings["from"] != settings["method"]
-		LAND_OFF:
-			return settings["land"] != "off"
 		MINIMUM:
 			return not bool(settings["minimum"])
 		MOBILE:
@@ -147,8 +138,6 @@ static func after(rung: String, settings: Dictionary) -> Dictionary:
 		BACK:
 			out["method"] = settings["from"]
 			out["from"] = ""
-		LAND_OFF:
-			out["land"] = "off"
 		MINIMUM:
 			out["minimum"] = true
 			out["land"] = "off"
@@ -211,8 +200,6 @@ static func decide(record: Dictionary, seen: Dictionary, mode: String) -> Dictio
 	match rung:
 		BACK:
 			found["rows"] = {HELD_KEY: found["method"]}
-		LAND_OFF:
-			found["rows"] = {GraphicsSettings.LAND_DETAIL_KEY: "off"}
 		MOBILE, COMPATIBILITY:
 			found["rows"] = {HELD_KEY: RUNG_METHODS[rung]}
 	found["sentence"] = "Indemma: the last start stopped %s, so this one uses %s%s." % [STAGE_WORDS[stage], RUNG_WORDS[rung],
@@ -269,33 +256,6 @@ static func moved_on(open: Dictionary, from: String, to: String) -> Dictionary:
 
 static func stable(settled_at_ms: int, now_ms: int, land_idle: bool) -> bool:
 	return settled_at_ms >= 0 and now_ms - settled_at_ms >= STABLE_MS and (land_idle or now_ms - settled_at_ms >= STABLE_MOST_MS)
-
-
-static func land_verdict(land: Variant, adapter: String, method: String, detail: String) -> Dictionary:
-	var from: Dictionary = land if land is Dictionary else {}
-	var same: bool = str(from.get("detail", "")) == detail and str(from.get("method", "")) == method \
-		and (str(from.get("adapter", "")) == adapter or same_adapter(str(from.get("adapter", "")), adapter))
-	var trips: int = maxi(TypedRead.int_val(from.get("trips", 0)), 0) if same else 0
-	var kept_land: Dictionary = {"adapter": adapter, "method": method, "detail": detail, "trips": trips}
-	if same and from.has("start"):
-		kept_land["start"] = str(from["start"])
-	return {"allowed": detail == "off" or trips < LAND_TRIPS_MOST, "changed": not same, "land": kept_land}
-
-
-static func land_after(land: Dictionary, tripped: bool, start: String = "") -> Dictionary:
-	var out: Dictionary = land.duplicate()
-	if not tripped:
-		out["trips"] = 0
-		out.erase("start")
-	elif start.is_empty() or str(out.get("start", "")) != start:
-		out["trips"] = TypedRead.int_val(out.get("trips", 0)) + 1
-		out["start"] = start
-	return out
-
-
-static func land_words(land: Dictionary) -> String:
-	return "LandBake: off: its passes went over the ceiling on %d starts in a row on this adapter and renderer at Land detail %s; the land draws live. Choose another Graphics > Land detail to try the bake again." % [
-		TypedRead.int_val(land.get("trips", 0)), str(land.get("detail", ""))]
 
 
 static func read(path: String = RECORD) -> Dictionary:
@@ -465,43 +425,4 @@ static func closed(path: String = RECORD) -> void:
 		record["open"] = {}
 		record[WARM_DEATHS] = 0
 	record["watch"] = {}
-	write(path, record)
-
-
-static func land_here(record: Dictionary, detail: String) -> Dictionary:
-	var watch: Dictionary = record["watch"]
-	return land_verdict(record["land"], str(watch.get("adapter", "")), str(watch.get("method", "")), detail)
-
-
-static func land_allowed(detail: String, path: String = RECORD) -> bool:
-	var record: Dictionary = read(path)
-	if not watched(record):
-		return true
-	var verdict: Dictionary = land_here(record, detail)
-	if bool(verdict["changed"]) and TypedRead.int_val((record["land"] as Dictionary).get("trips", 0)) > 0:
-		record["land"] = verdict["land"]
-		write(path, record)
-	if not bool(verdict["allowed"]):
-		print(land_words(verdict["land"]))
-	return bool(verdict["allowed"])
-
-
-static func land_tripped(detail: String, path: String = RECORD) -> void:
-	var record: Dictionary = read(path)
-	if not watched(record):
-		return
-	var before: Dictionary = land_here(record, detail)["land"]
-	var after_trip: Dictionary = land_after(before, true, str((record["watch"] as Dictionary).get("start", "")))
-	if after_trip != before or before != record["land"]:
-		record["land"] = after_trip
-		write(path, record)
-
-
-static func land_filled(path: String = RECORD) -> void:
-	var record: Dictionary = read(path)
-	if not watched(record) or TypedRead.int_val((record["land"] as Dictionary).get("trips", 0)) == 0:
-		return
-	if str((record["land"] as Dictionary).get("start", "")) == str((record["watch"] as Dictionary).get("start", "")):
-		return
-	record["land"] = land_after(record["land"], false)
 	write(path, record)

@@ -250,6 +250,7 @@ if (( verify )); then
 else skip 8y "verify of the pieces" "--no-verify"; fi
 step 8g "the far land's ground rasters as the far draw binds them (one Godot run)" python3 -m bake.far.far_rasters "--in=$(in_of 8g)"
 step 8f "the far levels drawn and packed (one Godot run where a tile changed; machine.conf FAR_TILES)" python3 -m bake.far.far_levels "--in=$(in_of 8f)" "--map=$map" "--out=$(out_of 8f)"
+step 8n "land_place.bin: the near land as place pictures, with the patches the game lays when something is found" python3 -m bake.far.land_place "$(out_of 8n)"
 step 8t "the rooms' ground and trees produced into the store where their input changed (Godot shards)" python3 -m bake.room_tiles.produce "$(in_of 8t)" "--map=$map"
 step 8tp "the room tiles packed where a room changed" python3 -m bake.room_tiles.packed
 step 8te "room_tiles.bin from the store" python3 -m bake.room_tiles.export "$(out_of 8te)"

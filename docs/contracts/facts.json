@@ -744,6 +744,82 @@
    "state": "settled"
   },
   {
+   "id": "land.place_pictures",
+   "sees": "the near land's colour, materials, water, ways and marks, drawn once in the bake by the land painter and written as one block of pictures for every near tile (256 units, 12 layers, the near tone at half a unit), with a patch for every secret walk and every miniature that changes it; two tiles show the same at the texels they share",
+   "stage": "3 bake step 8n",
+   "owner": "bake/far/land_place.py:built",
+   "record": "the piece store's land_place.tile, exported to data/world/land_place.bin (bake/far/land_place_file.py)",
+   "readers": [
+    "bake/far/land_place_check.py",
+    "src/runtime/world/land_place_file.gd",
+    "src/runtime/world/land_place.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_place.py",
+    "tests/test_land_place_file.py"
+   ],
+   "drawn_check": "tests/test_land_place.py (a miniature laid equals the painter with it, neighbours agree in the apron bare and with every patch laid, the way points are the paint's own); step 10's check land_place asks the same of the shipped file",
+   "ticket": "PERF.216",
+   "state": "open"
+  },
+  {
+   "id": "land.shown_patches",
+   "sees": "which secret walks and miniatures the near land shows: a place tile is laid with the patch of a walk or a room only once DiscoveryPolicy says it is met; unmet, the tile is as the bake shipped it, plain land",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/land_place.gd:asked",
+   "record": "",
+   "readers": [
+    "src/runtime/world/world_terrain.gd"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/land_place_discovery_smoke.gd"
+   ],
+   "drawn_check": "tests/land_place_discovery_smoke.gd",
+   "ticket": "PERF.216",
+   "state": "open"
+  },
+  {
+   "id": "land.materials",
+   "sees": "the material layers the land is shown with: each tile's look and slope, its mean, its spot and way rows",
+   "stage": "authored art, drawn by hand on a graphics chip",
+   "owner": "tools/land_tiles.py:LAND_JSON",
+   "record": "data/render/land_tiles.json and the store's assets/floors/land_look.dds, land_slope.dds",
+   "readers": [
+    "src/runtime/world/land_materials.gd"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/test_land_tiles_set.py"
+   ],
+   "drawn_check": "tests/test_land_tiles_set.py (the layers, their mips and the rows of land_tiles.json)",
+   "ticket": "PERF.216",
+   "state": "open"
+  },
+  {
+   "id": "land.secret_walks",
+   "sees": "which points of the land's ways a secret walk alone makes: the shipped paint holds none of them, each pair of rooms has its own patch with a rank a point, and all patches laid are the paint with every walk in; a road of another walk through the same cells stays",
+   "stage": "3 bake step 7p",
+   "owner": "bake/paint/secret_walks.py:patches",
+   "record": "the piece store's paint.secret, carried by data/world/land_place.bin",
+   "readers": [
+    "bake/paint/surface_paint.py",
+    "bake/far/land_place.py",
+    "bake/far/land_place_check.py",
+    "src/runtime/world/land_place.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_secret_walks.py"
+   ],
+   "drawn_check": "tests/test_secret_walks.py (no way point on a secret pair's own line in the base, every other path keeps its points, all laid equals every walk in, no clear order where a path shows stops the bake)",
+   "ticket": "PERF.216, FIX.1642",
+   "state": "open"
+  },
+  {
    "id": "rooms.meet",
    "sees": "whether two rooms meet: two sides are on one line, and two rooms share a stretch of a side, an edge or a corner, where their rectangles are at most 0.001 of a cell (1.6 cm) apart, so what stands on the line is one wall, one opening or one rest",
    "stage": "shared numbers",
@@ -2621,7 +2697,7 @@
    "id": "ground.ring0_vertex",
    "sees": "where a near-land ring 0 vertex is drawn and at what height: the vertex snapped onto a cut line of its quad and the ground read there (land_vertex.gdshaderinc ring0_snap and ring0_height_known), which the walker's ground height follows so the figure stands on the drawn ground",
    "stage": "game runtime",
-   "owner": "src/shared/world/shaders/land_vertex.gdshaderinc:ring0_snap",
+   "owner": "src/runtime/world/shaders/land_vertex.gdshaderinc:ring0_snap",
    "record": "",
    "readers": [
     "src/shared/map/height/ground_height.gd"
@@ -2629,7 +2705,7 @@
    "mirrors": [
     {
      "file": "src/shared/map/height/ground_height.gd:ring0_vertex",
-     "of": "src/shared/world/shaders/land_vertex.gdshaderinc:ring0_snap",
+     "of": "src/runtime/world/shaders/land_vertex.gdshaderinc:ring0_snap",
      "parity": "tests/ring0_snap_parity_smoke.gd"
     }
    ],
@@ -8885,34 +8961,20 @@
   },
   {
    "id": "start.held_kinds",
-   "sees": "which shader kinds a start compiles and when: a kind whose Graphics row's choice is off never (ADR 0420); every other drawn kind before entry, on every scope and preset (Minimum included), the twins too, light before heavy, heavy ones alone and last; LET ME IN lets the player in early and the rest compile in the background; a start proven warm compiles them after the view (ADR 0419); the land bake bakes at once only where this start's warm-up showed both its variants after a wait that did not time out (MapLighting's FeatureWarm.seen, the game's one record of what is compiled: the warm-up writes it through materials_compiled, LandBake reads it through materials_unseen, read again each frame it waits); else LandBake.warm_step shows hidden pieces of them and waits two CompileWait rounds on every start, warm or cold (FIX.1415)",
+   "sees": "which shader kinds a start compiles and when: a kind whose Graphics row's choice is off never (ADR 0420); every other drawn kind before entry, on every scope and preset (Minimum included), the twins too, light before heavy, heavy ones alone and last; LET ME IN lets the player in early and the rest compile in the background; a start proven warm compiles them after the view (ADR 0419)",
    "stage": "game runtime",
    "owner": "src/runtime/render/shader_warmup.gd:pick",
    "record": "data/render/warm_kinds.json#needs (heavy, feature by material); no per-machine record: a kind drawn but not held is one log line and the unheld_kinds tally of the long-frame log (ADR 0271 item 3)",
    "readers": [
     "src/runtime/render/shader_warmup.gd",
     "src/runtime/app/startup_watch.gd",
-    "src/runtime/world/land_bake.gd",
     "src/runtime/render/feature_warm.gd"
    ],
    "mirrors": [],
-   "forbid": [
-    {
-     "pattern": "LandBake(Script)?\\.warm_materials",
-     "paths": [
-      "src/*.gd",
-      "tools/*.gd",
-      "tests/*.gd"
-     ],
-     "allow": [],
-     "known": [],
-     "removed_by": "FIX.996 S10 (LandBake compiles its own variants in warm_step(); the warm-up made them a second time)"
-    }
-   ],
+   "forbid": [],
    "guards": [
     "tests/warm_pick_smoke.gd",
-    "tests/shader_warmup_smoke.gd",
-    "tests/land_bake_held_smoke.gd"
+    "tests/shader_warmup_smoke.gd"
    ],
    "drawn_check": "tests/warm_pick_smoke.gd (an off feature's kinds never picked; underground holds no land, sea or horizon kind; no heavy kind held on an unproven adapter; every shipped kind with its feature on compiled once, in the hold or the tail)",
    "ticket": "PERF.18; FIX.996 S10; FIX.1415",
@@ -8964,7 +9026,6 @@
    "owner": "tools/shader_materials.py:wanted",
    "record": "data/render/shader_materials/ (one .tres a shader file of src/, written by tools/shader_materials.py)",
    "readers": [
-    "src/runtime/world/land_bake.gd",
     "tools/release/packer.py:unbaked"
    ],
    "mirrors": [],
@@ -8998,22 +9059,20 @@
   },
   {
    "id": "start.batch_through",
-   "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure, the land may bake behind its hidden pieces (begin_rounds: a high marker, then every thread broken off, once a round); every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read; and when such a wait, or the held first view, gives up: never while a worker compiles, only by CompileStall.hung",
+   "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure, a wait of rounds is over (begin_rounds: a high marker, then every thread broken off, once a round); every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read; and when such a wait, or the held first view, gives up: never while a worker compiles, only by CompileStall.hung",
    "stage": "game runtime",
    "owner": "src/runtime/render/compile_wait.gd:through",
    "record": "the warm-up summary's pace (batches, bound, marker, quiet, paused)",
    "readers": [
     "src/runtime/render/figure_stage.gd",
-    "src/runtime/render/shader_warmup.gd",
-    "src/runtime/world/land_bake.gd"
+    "src/runtime/render/shader_warmup.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/shader_warmup_smoke.gd",
     "tests/figure_stage_smoke.gd",
-    "tests/no_early_open_smoke.gd",
-    "tests/land_bake_held_smoke.gd"
+    "tests/no_early_open_smoke.gd"
    ],
    "drawn_check": "tests/shader_warmup_smoke.gd (WorkerClock.through(): an idle pool is through within looks; a held worker keeps it false; true once the run ends)",
    "ticket": "FIX.821; PERF.52 (moved out of ShaderWarmup into CompileWait, the one owner both wait on); FIX.1415 (the land's rounds)",
@@ -11060,7 +11119,6 @@
     "src/runtime/rooms/land_holes.gd:of_views",
     "src/runtime/rooms/land_holes.gd:room_well",
     "src/runtime/rooms/way_builder.gd:build_room",
-    "src/runtime/world/shaders/world_terrain_sampled_body.gdshaderinc",
     "src/runtime/world/land_cut_grid.gd:of"
    ],
    "mirrors": [],
@@ -11094,8 +11152,8 @@
    "readers": [
     "src/runtime/world/ground_textures.gd:update_detail",
     "src/runtime/world/world_terrain.gd:push_cuts",
-    "src/shared/world/shaders/land_vertex.gdshaderinc",
-    "src/shared/world/shaders/land_finish.gdshaderinc"
+    "src/shared/world/shaders/land_finish.gdshaderinc",
+    "src/runtime/world/shaders/land_vertex.gdshaderinc"
    ],
    "mirrors": [],
    "forbid": [
@@ -13610,7 +13668,7 @@
   },
   {
    "id": "start.stage_record",
-   "sees": "the safer settings a start comes up on after a start that died, and the one sentence that says why, naming the stage: every risky stage of a start (the renderer coming up, the shader warm-up's pass, the land's shader variants compiling, the land bake's first fill, the load up to the first world frame, the first minute) is written to one record (the start record in the game's user folder) before it runs and taken out when it is through, a clean start ends the row; a start that finds a stage still open takes the next rung of that stage's ladder that changes the settings the dead start ran on (the renderer: back to the one a restart came from, else the next renderer; the warm-up: the same settings once more; the land: Land detail off; every stage then Minimum on the same renderer, Mobile, Compatibility, the last), so no two starts die in one stage on the same settings, the warm-up alone tried twice and never turned off (ADR 0536); a death on another adapter changes nothing; rows are written only after a death and a row the player sets afterwards is kept; [indemma] safe_start = \"off\" in the renderer file turns it off",
+   "sees": "the safer settings a start comes up on after a start that died, and the one sentence that says why, naming the stage: every risky stage of a start (the renderer coming up, the shader warm-up's pass, the load up to the first world frame, the first minute) is written to one record (the start record in the game's user folder) before it runs and taken out when it is through, a clean start ends the row; a start that finds a stage still open takes the next rung of that stage's ladder that changes the settings the dead start ran on (the renderer: back to the one a restart came from, else the next renderer; the warm-up: the same settings once more; every stage then Minimum on the same renderer, Mobile, Compatibility, the last), so no two starts die in one stage on the same settings, the warm-up alone tried twice and never turned off (ADR 0536); a death on another adapter changes nothing; rows are written only after a death and a row the player sets afterwards is kept; [indemma] safe_start = \"off\" in the renderer file turns it off",
    "stage": "game runtime",
    "owner": "src/runtime/render/start_ladder.gd:decide",
    "record": "",
@@ -13618,7 +13676,6 @@
     "src/runtime/render/renderer_choice.gd",
     "src/runtime/render/shader_warmup.gd",
     "src/runtime/render/start_pick.gd",
-    "src/runtime/world/land_bake.gd",
     "src/runtime/launcher/launcher_graphics.gd"
    ],
    "mirrors": [],
@@ -13641,24 +13698,6 @@
    ],
    "drawn_check": "tests/start_ladder_smoke.gd check_rows_written() and check_killed_at_each_stage() (each rung's rows read back through RendererChoice and GraphicsSettings, the stage read back from the record a start left)",
    "ticket": "FEAT.565",
-   "state": "settled"
-  },
-  {
-   "id": "start.land_bake_allowed",
-   "sees": "whether the land bake may run in this start: not after its passes went over the ceiling (LandBake's BUDGET_CEILING_MS and BUDGET_HARD_MS) on two starts with no clean fill between them, until Graphics > Land detail, the adapter or the renderer changes; a clean fill resets the count, a start's trips count once; the land then draws live as with Land detail off and one log line says how to turn the bake on again; the count is a field of the start record",
-   "stage": "game runtime",
-   "owner": "src/runtime/render/start_ladder.gd:land_verdict",
-   "record": "",
-   "readers": [
-    "src/runtime/world/land_bake.gd"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/start_ladder_smoke.gd"
-   ],
-   "drawn_check": "tests/start_ladder_smoke.gd check_land_record() (the verdict the land bake asks for, read back from the record over consecutive starts)",
-   "ticket": "FIX.1002",
    "state": "settled"
   },
   {
@@ -13937,7 +13976,9 @@
     "src/runtime/world/cave_shell_draw.gd",
     "src/runtime/world/map_horizon.gd",
     "src/runtime/world/local_spaces.gd",
-    "src/runtime/world/exit_lines.gd"
+    "src/runtime/world/exit_lines.gd",
+    "bake/paint/secret_walks.py",
+    "src/runtime/world/land_place.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -15910,7 +15951,7 @@
    "readers": [
     "src/runtime/world/shaders/cover_clutter.gdshader",
     "src/runtime/world/shaders/cave_formation.gdshader",
-    "src/shared/world/shaders/world_terrain_body.gdshaderinc"
+    "bake/land_painter/world_terrain_body.gdshaderinc"
    ],
    "mirrors": [],
    "forbid": [],
@@ -16431,7 +16472,6 @@
    "record": "user://renderer.cfg [indemma] atmosphere, land_light and light_*",
    "readers": [
     "src/runtime/render/map_lighting.gd",
-    "src/runtime/world/land_bake.gd",
     "src/runtime/hud/graphics_dialog.gd",
     "src/runtime/render/feature_groups.gd",
     "src/runtime/world/world_terrain.gd"
@@ -16635,8 +16675,7 @@
    "record": "Graphics atlas preference, default off",
    "readers": [
     "src/runtime/app/map_explorer.gd",
-    "src/runtime/world/world_terrain.gd",
-    "src/runtime/world/shaders/world_terrain_sampled_body.gdshaderinc"
+    "src/runtime/world/world_terrain.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -17753,7 +17792,8 @@
      ],
      "allow": [
       "src/*",
-      "tools/*"
+      "tools/*",
+      "bake/land_painter/*"
      ],
      "known": [],
      "removed_by": "none standing (PERF.176: red on the first)"
@@ -18913,16 +18953,15 @@
   },
   {
    "id": "land.producer_clock",
-   "sees": "the clock the land producer draws the sea, surf and mottle of the land's tiles with: the far harness's pin (LandTable.FAR_GLOBALS land_clock), the same in the bake's far tiles (bake/steps/far_tiles.gd) and the game's LandBake (LandBake.setup); no live clock, as each tile is drawn once and kept",
+   "sees": "the clock the land producer draws the sea, surf and mottle of the land's tiles with: the far harness's pin (LandTable.FAR_GLOBALS land_clock), the same in the bake's far tiles (bake/steps/far_tiles.gd); no live clock, as each tile is drawn once and kept",
    "stage": "world rendering",
    "owner": "bake/surface/land_table.py:FAR_GLOBALS",
    "record": "",
    "readers": [
     "src/shared/map/land_table.gd",
     "src/shared/map/land_bind.gd",
-    "src/runtime/world/land_bake.gd",
     "bake/steps/far_tiles.gd",
-    "src/shared/world/shaders/world_terrain_body.gdshaderinc"
+    "bake/land_painter/world_terrain_body.gdshaderinc"
    ],
    "mirrors": [],
    "forbid": [
