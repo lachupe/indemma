@@ -215,10 +215,10 @@ func check_side_lean() -> void:
 			modelled = name
 			break
 	check(not modelled.is_empty(), "a modelled tuft or thicket is drawn by the side")
-	draw.learn(PackedStringArray([SideDraw.FACT_TREE + tree, tree, modelled, "crown", "block"]))
+	draw.learn(PackedStringArray([SideDraw.FACT_TREE + tree, tree, modelled, "crown", "post"]))
 	var facts: Dictionary = draw.shared_facts()
 	check(bool((facts[tree] as Dictionary)["plant"]) and bool((facts[modelled] as Dictionary)["plant"]) and bool((facts["crown"] as Dictionary)["plant"]), "a side tree, tuft and crown are learnt as plants")
-	check(not bool((facts["block"] as Dictionary)["plant"]), "a side block is no plant")
+	check(not bool((facts["post"] as Dictionary)["plant"]), "a side post is no plant")
 	var in_mirkwood: Dictionary = layer_in(side_posed(draw, tree, tree, true, 0), true)
 	var at_home: Dictionary = layer_in(side_posed(draw, tree, tree, true, 1), false)
 	check(not in_mirkwood.is_empty() and not at_home.is_empty(), "a side oak on a Mirkwood edge is a layer of its own, one on a Bree edge is not")
@@ -241,9 +241,9 @@ func check_side_lean() -> void:
 	var crown_mirkwood: Color = instance_colour(layer_in(side_posed(draw, "crown", "crown", false, 0), false))
 	var crown_home: Color = instance_colour(layer_in(side_posed(draw, "crown", "crown", false, 1), false))
 	check(leans_like(crown_mirkwood, crown_home, RegionTint.factor(patch, "mirkwood")), "a side crown on a Mirkwood edge carries the region's palette and tint: %s against %s" % [crown_mirkwood, crown_home])
-	var block_mirkwood: Color = instance_colour(layer_in(side_posed(draw, "block", "block", false, 0), false))
-	var block_home: Color = instance_colour(layer_in(side_posed(draw, "block", "block", false, 1), false))
-	check(block_mirkwood == block_home, "a side block on a Mirkwood edge takes none")
+	var post_mirkwood: Color = instance_colour(layer_in(side_posed(draw, "post", "post", false, 0), false))
+	var post_home: Color = instance_colour(layer_in(side_posed(draw, "post", "post", false, 1), false))
+	check(post_mirkwood == post_home, "a side post on a Mirkwood edge takes none")
 	check(wood != Color.WHITE and RegionTint.sameness(patch, "mirkwood") != "" and RegionTint.sameness({}, "") == "", "a region of its own look is told from ordinary country")
 	var lorien_patch: Dictionary = LORIEN
 	check(RegionTint.sameness(lorien_patch, "lorien") != "", "Lorien, with no tint but a palette, is a look of its own")
