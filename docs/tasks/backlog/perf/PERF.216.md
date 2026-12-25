@@ -70,3 +70,7 @@ Decided by Fable (the one judge), from two independent designs: no painter ships
 ## The user on the first pictures 2026-12-24
 
 "The roads lost some darker segments or stains" (overview_live1). The build waits until they are back in the pictures.
+
+## The user's look, 2026-12-25 morning
+
+On four side-by-side pictures of the real game (Bree crossroads, Swanfleet, a Misty Mountains peak, a field near Bree) the user said: "Diagonal fields were also cool. But you can land it like that and fix afterwards". Accepted for the 13:00 bake. Owed afterwards: crop rows run in their own directions again (diagonal, north to south), within the 6,000 limit; the brown wet patches of the Swanfleet; a check that rivers beside a marsh stay blue on the map view. The user also saw that the road into Bree stops short in the picture: the picture used the bake of 12-23, whose data lacks one cell of it; the shipped data has it whole. To be checked on the full trial before the hand-over.
