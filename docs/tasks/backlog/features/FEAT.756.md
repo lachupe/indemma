@@ -10,11 +10,12 @@ verification: {"test": "13 against 13 and three sides on made-up floors: halves,
 topic_plan: "docs/plan/combat-track.md"
 fast_check: "crowd_smoke, fight_wells_smoke, combat_smoke"
 deep_check: "bridge_deck_crowd_smoke"
-implementers: ["2ece7520-b2f5-598d-a6fa-ca017a4c0762", "Playing area"]
 stage: "in-progress"
 branch: "feat/756-battle-line"
 worktree: "mume3d-combat3"
 assignment: {"session": "2ece7520-b2f5-598d-a6fa-ca017a4c0762", "name": "Playing area", "machine": "archalpha", "worktree": "mume3d-combat3", "branch": "feat/756-battle-line", "started": "2026-12-24T19:44:14Z"}
+implementers: ["2ece7520-b2f5-598d-a6fa-ca017a4c0762", "Playing area"]
+review: {"reviewer": "independent review agent of session Combat, 2026-12-25", "model": "opus", "day": "2026-12-25", "sha": "4d8a607b165f", "verdict": "land", "check": ["crowd_smoke", "bridge_deck_crowd_smoke", "fight_wells_smoke", "combat_smoke"], "remaining": "two rare follow-ups filed as P3 tickets", "source": "storage/topics/crowd-review-1224/review-756-final.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
 ---
 
 # FEAT.756 — Battle line: sides, tanks in front, casters, shooters and assisters behind, the rescued thrown back
@@ -95,3 +96,15 @@ Built at 392466c27b, gate passed, not reviewed since the HOLD at 547600db23, not
 ## State 2026-12-25, 12:50
 
 The user on the pictures: "Looks better, implement like that, we will test" (the whole deck is floor, the heap counts only while something lies there: ADR 0557). Main merged. Brandywine Bridge 13 on 13: 328 places for 141, spacing 0.80 to 0.90 for 0.60. The lines pass the player only near a deck's end, and everybody gets smaller before a line is given up. Smokes pass at 4d8a607b16. Next: independent review, landing gate, PLEASE LAND.
+
+## Independent review 2026-12-25 · 4d8a607b165f · independent review agent of session Combat, 2026-12-25
+
+- reviewer: independent review agent of session Combat, 2026-12-25
+- model: opus
+- day: 2026-12-25
+- sha: 4d8a607b165f
+- verdict: land
+- check: crowd_smoke, bridge_deck_crowd_smoke, fight_wells_smoke, combat_smoke
+- remaining: two rare follow-ups filed as P3 tickets
+- source: storage/topics/crowd-review-1224/review-756-final.md
+- recorded_by: ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c
