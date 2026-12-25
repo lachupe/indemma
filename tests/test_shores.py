@@ -158,10 +158,10 @@ class ChannelWander(unittest.TestCase):
         self.assertTrue((least == np.maximum(out, 3.5)).all(), "no wander takes a channel under its least")
 
 
-def _river(wide, beside=0, deck=None, foot=5.0):
+def _river(wide, beside=0, deck=None, foot=5.0, cores=()):
     """Two rooms of water 64 points apart, along a row or (not `wide`) down a column, on land well over their level:
     carve_and_fill()'s wet points with the channel along the rows. `beside`: a second pair, that many points south, in no way joined. `deck`: columns of the window a bridge's deck lies over.
-    `foot`: the second room's level, the first one's being 5."""
+    `foot`: the second room's level, the first one's being 5. `cores`: (rows, columns) of dry rooms' cores in the window."""
     from bake.planes import planes_faces as pf
     H, W = (64, 96) if wide else (96, 64)
     ends = [(16, 32), (80, 32)] if wide else [(32, 16), (32, 80)]
@@ -181,10 +181,13 @@ def _river(wide, beside=0, deck=None, foot=5.0):
     if deck:
         decks[:, deck[0]:deck[1]] = True
     levels = {r: (foot if r in ("2", "4") else 5.0,) for r in ids}
+    held = np.zeros((H, W), bool)
+    for rows, cols in cores:
+        held[slice(*rows), slice(*cols)] = True
     _out, wet, _lev, _info = pf.carve_and_fill(np.full((H, W), 10.0), (1000, 1000 + H, 2000, 2000 + W), rooms, ids, plates,
                                                levels, {r: "water" for r in ids},
                                                np.full((H, W), -1, np.int64), decks, C, {}, None, None, None, None,
-                                               {"west": 0.0, "north": 6.0})
+                                               {"west": 0.0, "north": 6.0}, (held if cores else None, None))
     return wet if wide else wet.T
 
 
@@ -213,6 +216,38 @@ class ChannelMeander(unittest.TestCase):
         for what, made in (("under the deck", _river(True, deck=(44, 53))), ("at the lip", _river(True, foot=2.0))):
             self.assertTrue((made[:, 45:52] == made[:, 45:46]).all(), what + " the shore runs straight")
             self.assertFalse((made[:, 24:36] == made[:, 24:25]).all(), what + " only: further off it still bends")
+
+    def test_the_bend_dies_out_between_dry_rooms_at_the_water(self):
+        made = _river(True, cores=(((24, 29), (44, 53)), ((36, 41), (44, 53))))
+        self.assertTrue((made[:, 45:52] == made[:, 45:46]).all(), "between the dry rooms the shore runs straight")
+        self.assertFalse((made[:, 24:36] == made[:, 24:25]).all(), "further off it still bends")
+
+    def test_two_bent_channels_side_by_side_leave_no_dry_speck(self):
+        wet = _river(True, 9)
+        dry = [p for p in _shut_in(wet) if len(p) <= 6]
+        self.assertEqual(dry, [], "shut-in dry pieces of a few points")
+
+
+def _shut_in(wet):
+    """The dry pieces (4 ways) that water closes all round."""
+    seen, out = wet.copy(), []
+    H, W = wet.shape
+    for start in zip(*np.nonzero(~wet)):
+        if seen[start]:
+            continue
+        seen[start] = True
+        stack, piece, open_ = [tuple(int(v) for v in start)], [], False
+        while stack:
+            j, i = stack.pop()
+            piece.append((j, i))
+            open_ |= j in (0, H - 1) or i in (0, W - 1)
+            for y, x in ((j + 1, i), (j - 1, i), (j, i + 1), (j, i - 1)):
+                if 0 <= y < H and 0 <= x < W and not seen[y, x]:
+                    seen[y, x] = True
+                    stack.append((y, x))
+        if not open_:
+            out.append(piece)
+    return out
 
 
 if __name__ == "__main__":
