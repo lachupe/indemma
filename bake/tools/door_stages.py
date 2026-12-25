@@ -59,6 +59,10 @@ def harvesting(real):
         for block, payload in results.items():
             for name, heights in (payload["solve"].get("stage_heights") or {}).items():
                 stages[name].update((i, v) for i, v in heights.items() if owner(i) == block)
+        for payload in results.values():
+            for name, heights in (payload["solve"].get("stage_heights") or {}).items():
+                for i, v in heights.items():
+                    stages[name].setdefault(i, v)
         harvest["stages"] = stages
         return real(rooms, results, story, land_hills)
     return merged
