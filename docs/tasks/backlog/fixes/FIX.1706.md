@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit track"
 ---
 
 # FIX.1706 — Rivendell: Naron's mansion (103760) stands in Day's Laboratory (110120)
