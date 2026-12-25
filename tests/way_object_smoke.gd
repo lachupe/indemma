@@ -145,6 +145,7 @@ func run() -> void:
 	check_town_face_gate()
 	check_leaf_by_the_jamb()
 	check_support_beam()
+	check_support_keeps_a_secret()
 	check_both_secret()
 	check_course_halves()
 	check_no_board(rows)
@@ -648,6 +649,28 @@ func check_support_beam() -> void:
 	var standing_placed: AABB = standing * standing_box
 	check(is_equal_approx(standing_placed.end.y, narrow.y) and absf(standing_placed.size.x - narrow.x) < 0.001,
 			"a beam longer along y is turned on its side and spans the opening (%s)" % standing_placed)
+
+func check_support_keeps_a_secret() -> void:
+	var row: Dictionary = WayFixture.row_between("45", 1, "46", {"kind": "plank", "material": "timber", "hinge": "a"}, true, 2.0, 3.0, 0.6)
+	row["faces"]["a"].merge({"secret": false, "covered": false}, true)
+	row["faces"]["b"].merge({"secret": true, "covered": true}, true)
+	var way: WayObject = WayObject.make(row, "a")
+	root.add_child(way)
+	var support := Node3D.new()
+	support.name = WayObject.SUPPORT_NODE
+	way.add_child(support)
+	way.draw_state(false, false)
+	InsideOnly.follow(way.get_tree(), "46")
+	check(not support.visible, "the posts of a way nobody found are not seen from the room it is hidden in")
+	InsideOnly.follow(way.get_tree(), "45")
+	check(support.visible, "the room the way is open in sees its posts")
+	for state: Array in [[false, true], [true, false]]:
+		way.draw_state(false, false)
+		InsideOnly.follow(way.get_tree(), "46")
+		way.draw_state(state[0], state[1])
+		InsideOnly.follow(way.get_tree(), "46")
+		check(support.visible, "found or open, both rooms see the posts: %s" % [state])
+	way.free()
 
 func check_both_secret() -> void:
 	var holder := Node3D.new()

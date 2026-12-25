@@ -58,6 +58,13 @@ class WallFolds(unittest.TestCase):
                 bad[name] = turned
         self.assertEqual(bad, {})
 
+    def test_a_loop_that_holds_a_point_twice_stops_the_bake(self):
+        square = np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]])
+        for loop in (np.insert(square, 1, square[0], axis=0), np.vstack([square, [[2.0, 2.0]], square[1:2]])):
+            out = np.tile([1.0, 0.0], (len(loop), 1))
+            with self.assertRaises(ValueError):
+                mesh.column_bounds(loop[:, 0], loop[:, 1], out[:, 0], out[:, 1])
+
 
 if __name__ == "__main__":
     unittest.main()

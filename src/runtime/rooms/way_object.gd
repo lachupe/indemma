@@ -32,6 +32,7 @@ var label: Label3D = null
 var held_open: bool = false
 var over_wall: String = ""
 var kept_back: bool = false
+var support_kept: bool = false
 
 var _whole: Dictionary[MeshInstance3D, Mesh] = {}
 var _catalogue: MapCatalogue = null
@@ -460,6 +461,8 @@ static func thickness_of(row_in: Dictionary, f: String) -> float:
 
 func draw_state(open: bool, found: bool) -> void:
 	var now: String = WALLED if HouseDoor.walled_up(_catalogue, row, own_room()) else (MARKER if not over_wall.is_empty() else filling(row, face, open, found))
+	support_kept = keeps_to_own_room(row, face, open, found)
+	show_support(now)
 	if now == shown:
 		if now != LEAF:
 			return
@@ -484,9 +487,6 @@ func draw_state(open: bool, found: bool) -> void:
 	var frame: Node3D = get_node_or_null(FRAME_NODE) as Node3D
 	if frame != null:
 		frame.visible = now != WALLED
-	var support: Node3D = get_node_or_null(SUPPORT_NODE) as Node3D
-	if support != null:
-		support.visible = now != WALLED and now != COVER
 	match now:
 		COVER:
 			fade_with_side(cover_node())
@@ -974,6 +974,18 @@ func skin_support(node: Node3D) -> void:
 			piece.set_meta("opaque_material", skin)
 	fade_with_side(node)
 
+func show_support(now: String) -> void:
+	var support: Node3D = get_node_or_null(SUPPORT_NODE) as Node3D
+	if support == null:
+		return
+	var stands: bool = now != WALLED and now != COVER
+	if stands and support_kept:
+		support.set_meta(InsideOnly.STANDING, true)
+		InsideOnly.tag(support, PackedStringArray([own_room()]))
+		return
+	InsideOnly.untag(support)
+	support.visible = stands
+
 func support_node() -> void:
 	if get_node_or_null(SUPPORT_NODE) != null:
 		return
@@ -995,7 +1007,7 @@ func support_node() -> void:
 	var node := Node3D.new()
 	node.name = SUPPORT_NODE
 	add_child(node)
-	node.visible = shown != COVER and shown != WALLED
+	show_support(shown)
 	add_support_posts(node, post_mesh, post_box, opening, z_offset)
 	add_support_beam(node, beam_mesh, beam_box, opening, z_offset)
 	skin_support(node)

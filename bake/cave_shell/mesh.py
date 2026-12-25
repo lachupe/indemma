@@ -1115,6 +1115,8 @@ def column_bounds(px, py, nx, ny):
     size = np.maximum(np.hypot(wx, wy), 1e-6)
     wx, wy = wx / size, wy / size
     ex, ey = np.roll(px, -1) - px, np.roll(py, -1) - py
+    if len(px) > 1 and not np.all(ex * ex + ey * ey > 0.0):
+        raise ValueError("a cave wall's loop holds one point twice at (%.3f, %.3f)" % (px[np.argmin(ex * ex + ey * ey)], py[np.argmin(ex * ex + ey * ey)]))
     along, span = wx * nx + wy * ny, wx * ex + wy * ey
     low, high = np.full(len(px), -np.inf), np.full(len(px), np.inf)
     forward, backward = along > 0, along < 0
@@ -1139,6 +1141,8 @@ def column_bounds(px, py, nx, ny):
             nearest[rows] = np.argmin(d2, axis=1)
         ex, ey = px[nearest] - px, py[nearest] - py
         sq = ex * ex + ey * ey
+        if not np.all(sq > 0.0):
+            raise ValueError("a cave wall's loop touches itself at (%.3f, %.3f)" % (px[np.argmin(sq)], py[np.argmin(sq)]))
         along = nx * ex + ny * ey
         forward, backward = along > 0, along < 0
         low[forward] = np.maximum(low[forward], -sq[forward] / (2.0 * along[forward]))
