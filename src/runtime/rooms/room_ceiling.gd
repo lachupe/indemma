@@ -143,9 +143,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 				room_through[side] = str(theirs["kind"]) == TIMBER and int(theirs.get("beams", -1)) == beams \
 					and is_equal_approx(float(theirs["edge"]), edge) and drawn_alike(catalogue, view.id, beyond, side)
 	var look: String = str(outline.get("look", ""))
-	var family: String = look_family(look)
-	if family.is_empty():
-		family = "natural" if kind == ROCK or kind == CUT else "worked"
+	var family: String = "natural" if kind == ROCK or kind == CUT else "worked"
 	var room_hole := Rect2()
 	var up: Dictionary = view.anchors.get("exit:up", {})
 	if "up" in view.vertical_exits and WayShape.drawn_room_end(up) and WayShape.top_of(up, "up") > edge - 0.4:
@@ -323,10 +321,8 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 	var large: bool = terrain == "CAVERN" or matches(WordLists.rx("room_ceiling.LARGE_WORDS"), words)
 	if not hall.is_empty():
 		above = int(hall["over"]) == 1
-		var held: String = kind
-		kind = hall_kind(hall, kind)
-		if kind != held:
-			look = ""
+		if look.is_empty():
+			kind = hall_kind(hall, kind)
 		large = large or bool(hall.get("large", false))
 	var sides: Array[String] = []
 	var across: Array[String] = []
@@ -519,7 +515,8 @@ static func hall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 		for key: String in of_room:
 			var one: Dictionary = halls[of_room[key]]
 			var kinds: Dictionary = one.get_or_add("kinds", {})
-			var own: String = ceiling_kind(catalogue, overlay, key)
+			var own: String = base_kind(catalogue, overlay, key)
+			(one.get_or_add("members", []) as Array).append(key)
 			kinds[own] = int(kinds.get(own, 0)) + 1
 			one["large"] = bool(one.get("large", false)) or catalogue.field(key, "terrain", "") == "CAVERN" \
 				or matches(WordLists.rx("room_ceiling.LARGE_WORDS"), RoomWords.joined(catalogue, key))
@@ -559,7 +556,7 @@ static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls:
 		var storey: int = catalogue.layout.storey_of(id)
 		var masonry: String = str(overlay.resolve(catalogue, id).get("masonry", ""))
 		var terrain: String = BakedRooms.word(catalogue, id, "floor_terrain")
-		var kind: String = ceiling_kind(catalogue, overlay, id)
+		var kind: String = base_kind(catalogue, overlay, id)
 		for side: int in range(4):
 			if str(KnownExits.closure_on(catalogue, id, side)["kind"]) != "none":
 				continue
@@ -573,7 +570,7 @@ static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls:
 				continue
 			if str(overlay.resolve(catalogue, other).get("masonry", "")) != masonry or BakedRooms.word(catalogue, other, "floor_terrain") != terrain:
 				continue
-			if ceiling_kind(catalogue, overlay, other) != kind or own_place(catalogue, other):
+			if base_kind(catalogue, overlay, other) != kind or own_place(catalogue, other):
 				continue
 			joined[other] = name
 			var hall: Dictionary = halls[name]
@@ -677,7 +674,7 @@ static func timber_frame(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	var said := own_words(catalogue, id)
 	if not said.is_empty():
 		return said == TIMBER
-	if TypedRead.arr(doc, "keeps").has(BakedRooms.word(catalogue, id, "people")):
+	if dwarven(catalogue, id):
 		return false
 	var stony := TypedRead.arr(doc, "stone_over") + TypedRead.arr(doc, "no_house")
 	var homely := TypedRead.arr(doc, "houses")
@@ -729,6 +726,8 @@ static func bears(title: String, words: Array) -> bool:
 			return true
 	return false
 
+const PLACE_RUBBLE: StringName = &"ceiling_place_rubble"
+
 static func stronghold(catalogue: MapCatalogue, space: StringName) -> bool:
 	if space == MapLayout.WORLD:
 		return false
@@ -749,13 +748,12 @@ static func stronghold(catalogue: MapCatalogue, space: StringName) -> bool:
 	catalogue.derived_set(STRONGHOLDS, space, stone)
 	return stone
 
-static func ceiling_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
-	var key: String = "kind:" + id
+static func base_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
+	var key: String = "base:" + id
 	freshen(catalogue, overlay)
 	if _outlines.has(key):
 		return str(_outlines[key]["kind"])
 	var patch: Dictionary = overlay.resolve(catalogue, id)
-	var terrain: String = catalogue.field(id, "terrain", "")
 	var sky: String = BakedRooms.look_sky(catalogue, id)
 	var stated: String = str(patch.get("masonry", ""))
 	var roof: Array = roof_of(patch.get("materials"))
@@ -763,14 +761,22 @@ static func ceiling_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 		roof[0] = VAULT
 	var framed: bool = sky == BakedRooms.ROOFED and not bool(roof[1]) and (stated == "worked" or roof[0] == VAULT) and timber_frame(catalogue, overlay, id)
 	var kind: String = kind_of(sky, BakedRooms.word(catalogue, id, "masonry"), stated, str(roof[0]), bool(roof[1]), framed)
-	var look: String = placed_look(catalogue, overlay, id, kind, sky)
-	if not look.is_empty():
-		kind = look_kind(look)
 	if bool(patch.get("hewn", false)) and kind in [ROCK, HEWN]:
 		kind = ROCK if patch.get("ceiling_hall") is String else CUT
 	if StoreyRead.open_above(catalogue.layout, id):
 		kind = ""
-		look = ""
+	_outlines[key] = {"kind": kind}
+	return kind
+
+static func ceiling_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
+	var key: String = "kind:" + id
+	freshen(catalogue, overlay)
+	if _outlines.has(key):
+		return str(_outlines[key]["kind"])
+	var kind: String = base_kind(catalogue, overlay, id)
+	var look: String = "" if kind.is_empty() else hall_look(catalogue, overlay, id)
+	if not look.is_empty():
+		kind = look_kind(look)
 	_outlines[key] = {"kind": kind, "look": look}
 	return kind
 
@@ -778,26 +784,95 @@ static func ceiling_look(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	ceiling_kind(catalogue, overlay, id)
 	return str(_outlines["kind:" + id].get("look", ""))
 
-static func placed_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String, kind: String, sky: String) -> String:
-	if kind != VAULT and kind != HEWN and kind != TIMBER:
-		return ""
+static func hall_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
+	var hall: Dictionary = hall_of(catalogue, overlay, id)
+	if hall.is_empty():
+		return own_look(catalogue, overlay, id)
+	var key: String = "hall:" + str(hall["id"])
+	if _outlines.has(key):
+		return str(_outlines[key]["look"])
+	var counts: Dictionary = {}
+	var open: bool = false
+	for member: Variant in hall.get("members", []):
+		var one: String = own_look(catalogue, overlay, str(member))
+		if not one.is_empty():
+			counts[one] = int(counts.get(one, 0)) + 1
+		elif base_kind(catalogue, overlay, str(member)) in [VAULT, HEWN, TIMBER]:
+			open = true
+	var shared: String = ""
+	var cave: String = TypedRead.text(JsonFile.fixed(CEILINGS), "cave_look")
+	if counts.has(cave):
+		shared = cave
+	elif not open:
+		var most: int = 0
+		for one: String in counts:
+			if int(counts[one]) > most:
+				most = int(counts[one])
+				shared = one
+	_outlines[key] = {"look": shared}
+	return shared
+
+static func own_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
+	var key: String = "own:" + id
+	freshen(catalogue, overlay)
+	if _outlines.has(key):
+		return str(_outlines[key]["look"])
+	var kind: String = base_kind(catalogue, overlay, id)
+	var look: String = ""
+	if (kind == VAULT or kind == HEWN or kind == TIMBER) and not dwarven(catalogue, id) and not stone_fixed(catalogue, overlay, id):
+		look = placed_look(catalogue, overlay, id, BakedRooms.look_sky(catalogue, id))
+		if kind == TIMBER and look_kind(look) != TIMBER:
+			look = ""
+	_outlines[key] = {"look": look}
+	return look
+
+static func placed_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String, sky: String) -> String:
 	var people: String = BakedRooms.word(catalogue, id, "people")
-	if TypedRead.arr(JsonFile.fixed(CEILINGS), "keeps").has(people) or firm(catalogue, overlay, id):
+	var terrain: String = catalogue.field(id, "terrain", "")
+	if sky == BakedRooms.UNDERGROUND and said_timber(catalogue, overlay, id):
+		var wood: String = people_look(people, BakedRooms.ROOFED)
+		return wood if look_kind(wood) == TIMBER else TypedRead.text(JsonFile.fixed(CEILINGS), "wood_look")
+	if cave_words(catalogue, overlay, id, sky):
+		return TypedRead.text(JsonFile.fixed(CEILINGS), "cave_look")
+	if overlay.resolve(catalogue, id).has("ceiling_hall"):
 		return ""
 	var look: String = people_look(people, sky)
 	if look.is_empty():
 		look = house_look(catalogue, id, sky)
 	if look.is_empty():
 		look = men_look(sky, catalogue.room_table.name_of(id))
-	if look_kind(look) == TIMBER and not cave_look(sky, catalogue.field(id, "terrain", "")).is_empty():
-		look = cave_look(sky, catalogue.field(id, "terrain", ""))
-	return look if kind != TIMBER or look_kind(look) == TIMBER else ""
+	if look_kind(look) == TIMBER and not cave_look(sky, terrain).is_empty():
+		look = cave_look(sky, terrain)
+	return look
+
+static func said_timber(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	var roof: Array = roof_of(overlay.resolve(catalogue, id).get("materials"))
+	return (bool(roof[1]) and roof[0] == TIMBER) or own_words(catalogue, id) == TIMBER
+
+static func cave_words(catalogue: MapCatalogue, overlay: MapOverlay, id: String, sky: String) -> bool:
+	var doc: Dictionary = JsonFile.fixed(CEILINGS)
+	if sky != BakedRooms.UNDERGROUND or str(overlay.resolve(catalogue, id).get("masonry", "")) == "worked":
+		return false
+	if bears(catalogue.room_table.name_of(id), TypedRead.arr(TypedRead.dict(doc, "under_house"), "names")):
+		return false
+	return matches(WordLists.compiled(TypedRead.text(doc, "cave_words")), RoomWords.joined(catalogue, id))
+
+static func dwarven(catalogue: MapCatalogue, id: String) -> bool:
+	return dwarven_made(BakedRooms.word(catalogue, id, "people"), BakedRooms.word(catalogue, id, "kit"))
+
+static func dwarven_made(people: String, kit: String) -> bool:
+	var doc: Dictionary = JsonFile.fixed(CEILINGS)
+	if not people.is_empty():
+		return TypedRead.arr(doc, "keeps").has(people)
+	return kit.begins_with(TypedRead.text(doc, "keeps_kit"))
+
+static func stone_fixed(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	var roof: Array = roof_of(overlay.resolve(catalogue, id).get("materials"))
+	return is_domed(catalogue, overlay, id) or ceiling_entry(catalogue, id) != null \
+		or HouseKitCrown.stone_crown(id) or (bool(roof[1]) and roof[0] == VAULT) or own_words(catalogue, id) == VAULT
 
 static func firm(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
-	var patch: Dictionary = overlay.resolve(catalogue, id)
-	var roof: Array = roof_of(patch.get("materials"))
-	return patch.has("ceiling_hall") or is_domed(catalogue, overlay, id) or ceiling_entry(catalogue, id) != null \
-		or HouseKitCrown.stone_crown(id) or (bool(roof[1]) and roof[0] == VAULT) or own_words(catalogue, id) == VAULT
+	return overlay.resolve(catalogue, id).has("ceiling_hall") or stone_fixed(catalogue, overlay, id)
 
 static func people_look(people: String, sky: String) -> String:
 	var held: Variant = TypedRead.dict(JsonFile.fixed(CEILINGS), "people_looks").get(people, "")
@@ -827,29 +902,45 @@ static func men_look(sky: String, title: String) -> String:
 static func stone_picture(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, kind: String, look: String, domed: bool) -> String:
 	if (kind != VAULT and kind != HEWN) or domed or catalogue == null or overlay == null:
 		return ""
-	var held: Dictionary = TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture")
-	var kit: String = view.wall_kit
-	if not bool(look_row(look).get("picture", false)):
-		if not TypedRead.arr(held, "peoples").has(BakedRooms.word(catalogue, view.id, "people")):
-			return ""
-		for word: String in TypedRead.arr(held, "not_kits"):
-			if kit.begins_with(word) or BakedRooms.word(catalogue, view.id, "kit").begins_with(word):
-				return ""
+	if not bool(look_row(look).get("picture", false)) and dwarven(catalogue, view.id):
+		return ""
 	if ceiling_picture(view, catalogue, false) != "":
 		return ""
-	var rough: bool = walls_of(overlay.resolve(catalogue, view.id)) in TypedRead.arr(held, "rubble_walls")
-	for word: String in TypedRead.arr(held, "rubble_kits"):
-		rough = rough or kit.contains(word) or BakedRooms.word(catalogue, view.id, "kit").contains(word)
+	var held: Dictionary = TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture")
+	var own: String = TypedRead.text(TypedRead.dict(held, "layers"), BakedRooms.word(catalogue, view.id, "people"))
+	if not own.is_empty():
+		return own
+	var space: StringName = catalogue.layout.space_of(view.id)
+	var rough: bool = rubble_room(catalogue, overlay, view.id) if space == MapLayout.WORLD else place_rubble(catalogue, overlay, space)
 	return TypedRead.text(held, "rubble") if rough else TypedRead.text(held, "default")
+
+static func rubble_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
+	var held: Dictionary = TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture")
+	var kit: String = BakedRooms.word(catalogue, id, "kit")
+	for word: String in TypedRead.arr(held, "rubble_kits"):
+		if kit.contains(word):
+			return true
+	return walls_of(overlay.resolve(catalogue, id)) in TypedRead.arr(held, "rubble_walls")
+
+static func place_rubble(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName) -> bool:
+	var kept: Variant = catalogue.derived_get(PLACE_RUBBLE, space)
+	if kept is bool:
+		return kept
+	var rubble := 0
+	var read := 0
+	for room: String in SpaceRead.members_of(catalogue.layout, space):
+		if not walls_of(overlay.resolve(catalogue, room)).is_empty() or not BakedRooms.word(catalogue, room, "kit").is_empty():
+			read += 1
+			rubble += int(rubble_room(catalogue, overlay, room))
+	var most: bool = rubble * 2 > read
+	catalogue.derived_set(PLACE_RUBBLE, space, most)
+	return most
 
 static func look_row(look: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(JsonFile.fixed(CEILINGS), "looks"), look)
 
 static func look_kind(look: String) -> String:
-	return {"timber": TIMBER, "rock": ROCK, "cut": CUT, "vault": VAULT}.get(TypedRead.text(look_row(look), "kind"), "")
-
-static func look_family(look: String) -> String:
-	return TypedRead.text(look_row(look), "family")
+	return {"timber": TIMBER, "rock": ROCK, "vault": VAULT}.get(TypedRead.text(look_row(look), "kind"), "")
 
 static func look_material(look: String) -> String:
 	return TypedRead.text(look_row(look), "material")

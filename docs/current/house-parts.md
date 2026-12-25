@@ -213,21 +213,34 @@ A roofed room of worked stone gets boards on joists only where something says ho
 words of `data/house_kit/ceilings.json`:
 
 1. A reading of the roof, or the room's own words about its ceiling (`says`), decide.
-2. Dwarven people keep their stone (`keeps`).
+2. Dwarven-made rooms keep their stone (`RoomCeiling.dwarven_made`).
 3. The room's own name, or the file name of the model that stands over it, says stone (a hall, a cellar, a road): stone. A tower or a keep does not.
 4. A model that stands (`house_model` of the baked room; a refused one says nothing), a kit house, or a house in the room's name: boards.
 5. The names of the building's rooms say stone, or its walls are read as marble or hewn rock: stone. Then a house among them: boards.
 6. The place is a stronghold: its own name is a `strongholds` word, or more than half of its covered rooms lie in the rock or are named for stone: stone.
 7. Nothing says anything: boards. These are private homes and back rooms.
 
-What the vault of blocks and ribs may be is then decided once more, by the place (`RoomCeiling.placed_look`), unless the room's words, a reading of
-its roof, a hall, a painted or domed ceiling or a castle crown already say stone. `people_looks` gives elven and silvan rooms pale boards
-on pale beams, hobbit rooms wood panels on dark beams, orc and troll rooms rough rock. Rooms of Men that are underground, or whose own name is a
-`no_house` word (cellar, sewer, tunnel, passage, prison), and whose name is not a `stone_over` word, get `men_look`: the plain vault of their own walls: flat (rise 0), no ribs, no drawn joints. A cellar or basement (`under_house`) of Men
-whose words name a house above it, or whose way up leads to a roofed room, gets the house's boards on joists instead. `looks` names each: its kind, its family, the house material of its boards and the colours of boards and beams. A vault of Men that is not painted or domed (plain masonry, or a stone vault kept by the room's words: `stone_picture.peoples`) keeps its shape and
-ribs but is drawn with a small-stone picture, not modelled blocks: the boards' shader (`ceiling_boards`, one variant) maps the house atlas layer
-`stone` (cut or block walls) or `rubble` (`rubble_walls` readings, `rubble_kits` such as ruined) by world position at the material's own metres,
-with its rough and bump, tinted like the room's walls. Dwarven halls and dwarven-made places keep the vault of blocks and ribs (ADR 0186, 0190).
+A vault or an underground hewn room is then given a look by the place (`RoomCeiling.own_look`, `placed_look`), never to dwarven-made rooms and never over a
+stone the room says for itself (words or roof reading of stone, a painted or domed ceiling, a castle crown). Dwarven-made is the one test
+`RoomCeiling.dwarven_made`: the people are in `keeps`, or no people is stated and the kit begins with `keeps_kit`; another people stated holds over a dwarven kit.
+In this order:
+
+1. Underground, a ceiling said or read as wood (a stated roof reading, or the room's own words) wins: the people's boards, else `wood_look` (`joists`).
+2. Underground, with no stated worked masonry, and words that say cave, cavern, grotto, stalactites, stalagmites or an underground lake (`cave_words`; a cave-in or a cellar is not one): rough rock (`cave_look`).
+3. A room of a read hall (`ceiling_hall`) keeps its stone.
+4. `people_looks`: elven and silvan pale boards on pale beams, hobbit wood panels on dark beams, orc and troll rooms logs when roofed and rough rock underground.
+5. A cellar or basement (`under_house`) of Men whose words name a house above it, or whose way up leads to a roofed room: boards on joists.
+6. Underground, or named for a `no_house` word (road, square, passage, passageway, checkpoint, junction, tunnel, prison, dungeon, catacombs, cistern, barrow, grave, pit, tube, cellar, cellars, basement), and not a `stone_over` word: `men_look`, plain masonry.
+
+Rooms of one hall (ADR 0190: the read halls and the open rooms joined to them by `join_open_rooms`, which compares the kind before any look) share one look: rough rock
+if any member says cave, else the commonest look when every member has one, else none (the hall keeps its stone). So no lake or hall changes its ceiling in the middle.
+
+`looks` names each look: its kind, the house material of its boards, the colours of boards and beams. Plain masonry is a flat vault without ribs.
+Every vault that is not painted or domed and not dwarven-made (plain masonry, or a stone vault kept by the room's words, a hall, a reading) keeps its shape and ribs
+but is drawn with a small-stone picture, not modelled blocks: the boards' shader (`ceiling_boards`, one variant) maps the house atlas layer `stone` or
+`rubble` by world position at the material's own metres, with its rough and bump, tinted like the room's walls. The layer is `stone` (dressed, cut or block walls),
+`rubble` where the walls reading is in `rubble_walls` or the kit is `rubble_kits` (ruined); `layers` fixes it for a people (elven and silvan: the dressed layer in the room's pale tint).
+Dwarven halls and dwarven-made places keep the vault of blocks and ribs (ADR 0186, 0190).
 
 ## Looks
 

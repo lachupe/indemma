@@ -74,6 +74,17 @@ func run() -> void:
 	var high: Dictionary = RoomCeiling.outline_of(map, dark_high, "8")
 	check(bool(high.get("unseen", false)), "a dark said with a rise is still the dark: %s" % [high])
 	check(float(high["lift"]) <= RoomCeiling.LIFT_MOST_UNDER + 0.01, "on the world's land it is capped as under rock: lift %.2f" % float(high["lift"]))
+	var worked := MapOverlay.new()
+	for id: String in ["1", "2"]:
+		worked.set_room_entry(id, {"ceiling_hall": "h3", "masonry": "worked"})
+	worked.set_room_entry("3", {"masonry": "worked"})
+	check_eq(BakedFixture.layout(map, worked), "", "the made-up map's layout is baked under worked")
+	check_eq(BakedFixture.ways(map, worked), "", "the made-up map's edges are baked")
+	check(str(RoomCeiling.hall_of(map, worked, "3").get("id", "")) == str(RoomCeiling.hall_of(map, worked, "1").get("id", "x")), "the pool of the same walls is joined to the worked hall")
+	var made: Dictionary = {}
+	for id: String in ["1", "2", "3"]:
+		made[id] = [RoomCeiling.ceiling_kind(map, worked, id), RoomCeiling.ceiling_look(map, worked, id)]
+	check(made["1"] == made["2"] and made["2"] == made["3"], "a hall and its joined room keep one ceiling and one look: %s" % [made])
 	if failed:
 		end_test(1)
 		return

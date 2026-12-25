@@ -84,15 +84,26 @@ func run() -> void:
 	var looks := MapOverlay.new()
 	for each: Array in [["11", "A stone cottage"], ["12", "The great hall"], ["13", "An old temple"], ["14", "A small shallow pantry"],
 			["15", "A dank basement"], ["16", "Guard Commander's Room"], ["17", "The Round Tower"], ["18", "A Sewer Passage"],
-			["19", "A Musty Cellar"], ["20", "An Old Cellar"], ["21", "A Narrow Passage"], ["22", "A Stone Vault"], ["23", "A Rough Vault"], ["24", "A Ruined Vault"], ["25", "A Cut Vault"]]:
+			["19", "A Musty Cellar"], ["20", "An Old Cellar"], ["21", "A Narrow Passage"], ["22", "A Stone Vault"], ["23", "A Rough Vault"], ["24", "A Ruined Vault"], ["25", "A Cut Vault"], ["26", "Dark Underground Lake"], ["27", "A Blocked Passage"], ["28", "A Cave Cellar"], ["29", "A Murky Tunnel"]]:
 		var made := room(str(each[0]), "INDOORS", "Stone walls and a worn stone floor.", "NO_SUNDEATH", [int(str(each[0])) * 3, 0, 0])
 		if each[0] == "19":
 			made["fields"]["description"] = ["Built underneath one of the buildings from the farm, this basement has stone walls. A hatch with a ladder leads to the house above."]
+		if each[0] == "26":
+			made["fields"]["description"] = ["Huge stalactites hang from the ceiling over the black water."]
+		if each[0] == "27":
+			made["fields"]["description"] = ["A cave-in has blocked the way east."]
+		if each[0] == "28":
+			made["fields"]["description"] = ["Stalactites hang from the ceiling of this cellar."]
+		if each[0] == "29":
+			made["fields"]["description"] = ["Old walls form this tunnel. A ceiling of wooden beams and planks holds up the roof."]
 		if each[0] == "21":
 			made["fields"]["description"] = ["The dilapidated rounded ceiling is missing a few stones. The walls are of stone."]
 		made["name"] = each[1]
 		houses.index_room(made)
 		var walls: Dictionary = {"23": "rough_stone"}
+		if int(each[0]) >= 26:
+			looks.set_room_entry(str(each[0]), {"materials": {"walls": "hewn_rock", "how": {"walls": "implied"}}})
+			continue
 		looks.set_room_entry(str(each[0]), {"masonry": "worked", "materials": {"roof": "stone", "walls": walls[each[0]], "how": {"roof": "implied", "walls": "stated"}}} if walls.has(each[0]) else stone_reading)
 	var crowned := crowned_rooms()
 	check(crowned.has("castle") and crowned.has("timber_house"), "The crowns hold a stone building and a framed one")
@@ -118,7 +129,7 @@ func run() -> void:
 			"A basement and a sewer of Men have plain masonry, not blocks and ribs (%s)" % id)
 	for each: Array in [["elven", "roofed", "pale_boards", RoomCeiling.TIMBER], ["silvan", "roofed", "pale_boards", RoomCeiling.TIMBER], ["hobbit", "roofed", "panelled", RoomCeiling.TIMBER],
 			["hobbit", "underground", "panelled", RoomCeiling.TIMBER], ["orc", "underground", "rough_rock", RoomCeiling.ROCK], ["orc", "roofed", "logs", RoomCeiling.TIMBER],
-			["trollish", "underground", "rough_rock", RoomCeiling.ROCK], ["dwarven", "roofed", "", ""], ["mannish", "roofed", "", ""], ["", "roofed", "", ""]]:
+			["troll", "underground", "rough_rock", RoomCeiling.ROCK], ["dwarven", "roofed", "", ""], ["mannish", "roofed", "", ""], ["", "roofed", "", ""]]:
 		var look: String = RoomCeiling.people_look(each[0], each[1])
 		check_eq(look, each[2], "The people %s (%s) have the look '%s' over them" % [each[0], each[1], each[2]])
 		check_eq(RoomCeiling.look_kind(look), each[3], "and it is built as %s" % each[3])
@@ -138,7 +149,7 @@ func run() -> void:
 	check_eq(RoomCeiling.said_over("a domed ceiling hung with stalactites over a wet cave"), "", "and a cave's domed ceiling is not a built one")
 	for field: String in ["stone", "rubble"]:
 		check(HouseScans.material_layer(field) >= 0 and not HouseScans.scan_values(field).is_empty(), "The small-stone picture '%s' is a material the house scans hold" % field)
-	for each: Array in [["22", "", "", "stone"], ["23", "rough_stone", "", "rubble"], ["24", "", "mannish_ruined", "rubble"], ["25", "", "dwarven_cut", ""]]:
+	for each: Array in [["22", "", "", "stone"], ["23", "rough_stone", "", "rubble"]]:
 		var seen := MapRoomView.new()
 		seen.id = each[0]
 		seen.wall_kit = each[2]
@@ -150,6 +161,16 @@ func run() -> void:
 	check_eq(RoomCeiling.stone_picture(seen_room, houses, looks, RoomCeiling.VAULT, "", true), "", "nor a dome")
 	check_eq(RoomCeiling.stone_picture(seen_room, houses, looks, RoomCeiling.VAULT, "plain_masonry", false), "stone", "and plain masonry has it")
 	seen_room.free()
+	check(RoomCeiling.dwarven_made("dwarven", "") and RoomCeiling.dwarven_made("", "dwarven_cut"), "A room of the dwarven people, or with a dwarven kit and no people stated, is dwarven-made")
+	check(not RoomCeiling.dwarven_made("mannish", "dwarven_cut") and not RoomCeiling.dwarven_made("elven", ""), "and a room of another people stated is not, whatever its kit")
+	check(RoomCeiling.cave_words(houses, looks, "26", "underground"), "A lake with stalactites in its words is a cave")
+	check(not RoomCeiling.cave_words(houses, looks, "26", "roofed"), "but not a roofed room")
+	check(not RoomCeiling.cave_words(houses, looks, "27", "underground"), "and a cave-in is not a cave")
+	check(not RoomCeiling.cave_words(houses, looks, "28", "underground"), "nor is a cellar")
+	check(not RoomCeiling.cave_words(houses, looks, "22", "underground"), "nor a room with no word of caves")
+	check_eq(RoomCeiling.placed_look(houses, looks, "26", "underground"), "rough_rock", "A cave of Men or of nobody has rough rock over it")
+	check(RoomCeiling.said_timber(houses, looks, "29"), "A ceiling said to be of wooden beams and planks is a wooden ceiling")
+	check_eq(RoomCeiling.placed_look(houses, looks, "29", "underground"), "joists", "and it wins underground as well")
 	var flat_plan: Dictionary = {"hole": Rect2(), "kind": RoomCeiling.VAULT, "variant": 3, "edge": 2.8, "rise": 0.0, "family": "worked", "look": "plain_masonry", "picture": "stone",
 		"large": false, "turn": 0, "skirts": [], "sides": [RoomCeiling.WALL, RoomCeiling.WALL, RoomCeiling.WALL, RoomCeiling.WALL], "through": [], "hall": Rect2(), "tops": []}
 	var flat_arrays: Array = RoomCeiling.mesh_for(flat_plan).surface_get_arrays(0)
@@ -163,7 +184,6 @@ func run() -> void:
 			levels[snappedf(flat_points[k].y, 0.01)] = true
 	check(worst <= 0.001, "No face of a plain masonry ceiling leaves its surface: %f" % worst)
 	check(levels.size() == 1 and flat_points.size() / 3 <= 100, "and it is one unjointed surface drawn with a stone picture: %d levels, %d triangles" % [levels.size(), flat_points.size() / 3])
-	check_eq(RoomCeiling.look_family("plain_masonry"), "worked", "in the stone of the walls")
 	for look: String in ["pale_boards", "panelled"]:
 		check(HouseScans.material_layer(RoomCeiling.look_material(look)) >= 0, "The boards of '%s' are a material the house scans hold" % look)
 	for said: Array in [["the walls, floor and ceiling here are made of huge slabs of smooth grey stone", RoomCeiling.VAULT],
@@ -366,18 +386,17 @@ func run() -> void:
 						var place := str(world.layout.space_of(id))
 						wanted = [RoomCeiling.VAULT] if place.contains("dungeons") or place.contains("catacombs") else [RoomCeiling.TIMBER, RoomCeiling.VAULT]
 						var folk: String = BakedRooms.word(world, id, "people")
-						if RoomCeiling.people_look(folk, sky).is_empty() and folk != "dwarven":
-							wanted.append(RoomCeiling.CUT)
-						elif not RoomCeiling.people_look(folk, sky).is_empty():
+						if not RoomCeiling.people_look(folk, sky).is_empty():
 							wanted.append(RoomCeiling.look_kind(RoomCeiling.people_look(folk, sky)))
 					if not kind in wanted:
 						strays.append("%s %s masonry '%s' roof '%s'" % [id, kind, masonry, roof[0]])
 			if kind in [RoomCeiling.VAULT, RoomCeiling.HEWN] and not RoomCeiling.people_look(BakedRooms.word(world, id, "people"), sky).is_empty() \
-					and not RoomCeiling.firm(world, visuals, id):
+					and not RoomCeiling.firm(world, visuals, id) and RoomCeiling.hall_of(world, visuals, id).is_empty():
 				blocks.append(id)
 			if CaveRule.applies_to(terrain) and sky == SkyRule.UNDERGROUND:
 				var drawn_under: String = SkyRule.on(world, visuals).look_sky(id)
-				check(kind != RoomCeiling.TIMBER and (kind != RoomCeiling.VAULT or RoomCeiling.ceiling_look(world, visuals, id) == "plain_masonry") or drawn_under != SkyRule.UNDERGROUND,
+				check((kind != RoomCeiling.TIMBER and kind != RoomCeiling.VAULT) or drawn_under != SkyRule.UNDERGROUND or RoomCeiling.said_timber(world, visuals, id)
+						or str(visuals.resolve(world, id).get("masonry", "")) == "worked",
 					"Cave %s has a built ceiling" % id)
 		print("Ceilings over the map: %s; roofs the words say nothing of: %s" % [counts, silent])
 		for kind: String in [RoomCeiling.ROCK, RoomCeiling.HEWN, RoomCeiling.VAULT, RoomCeiling.TIMBER]:
