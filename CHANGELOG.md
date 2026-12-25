@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — Offline, the buttons under the minimap open their list, and a new small button pauses and resumes the changing day and weather.
+
+## 2026-12-25 — Stairs and slopes going down, and the left-turning causeway corner, are lit from the correct side.
+
 ## 2026-12-25 — The river now falls into marsh shallows instead of rising into them (after the next bake).
 
 ## 2026-12-25 — Trees no longer push their crowns through the walls of small houses.
@@ -292,7 +296,3 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-24 — In Tharbad's gatehouse the paving no longer shows through in ragged patches.
 
 ## 2026-12-24 — At A Small Encampment, the south way now has a palisade gate.
-
-## 2026-12-24 — Seen from the Entrance to a Village, the north gate is now a palisade gate.
-
-## 2026-12-24 — Hobbit homes have a clean front wall under a grassy hill with real turf, not flat green sheets across it
