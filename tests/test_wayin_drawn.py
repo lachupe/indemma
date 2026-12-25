@@ -24,7 +24,7 @@ from bake.water import mouth_water  # noqa: E402
 
 def edge(room, side, portal, cls="land", into="under", kind="drawn"):
     other = {"north": "south", "south": "north", "east": "west", "west": "east"}[side]
-    return {"a": room, "b": "9" + room, "dir_a": side, "dir_b": other, "key": "%s:%s|9%s:%s" % (room, side, room, other), "kind": kind,
+    return {"a": room, "b": "9" + room, "dir_a": side, "dir_b": other, "key": "%s:%s|9%s:%s" % (room, side, room, other), "kind": kind, "way_kind": "portal",
             "class_pair": "%s>%s/into-space" % (cls, into), "portal": dict({"face": "a", "space": "space:" + room}, **portal)}
 
 
@@ -43,6 +43,13 @@ class Rules(unittest.TestCase):
         self.assertEqual(self.word(edge("1", "north", dict(CAVE, mouth=""), cls="indoors")), {"drawn": "pocket"},
                          "no setting value in a walled room: the opening in its wall")
         self.assertEqual(self.word(edge("1", "north", dict(CAVE, mouth="hole"))), {"drawn": "pocket"}, "the bake's hole: cut into the land")
+
+    def test_a_rock_no_seat_was_tried_for_names_why(self):
+        shut = dict(edge("1", "north", dict(CAVE, mouth="")), way_kind="open")
+        self.assertEqual(self.word(shut), {"drawn": "knob", "untried": "the way is open, not a portal"})
+        self.assertEqual(self.word(edge("1", "north", dict(CAVE, mouth=""))), {"drawn": "knob", "untried": "the portal's mouth is not set"})
+        self.assertEqual(self.word(edge("1", "north", CAVE)), {"drawn": "knob"}, "a mouth the land stage tries")
+        self.assertEqual(mc.untried_rows(mc.drawn_table([shut], {})), {"1:north": "the way is open, not a portal"})
 
     def test_water_and_frames(self):
         self.assertEqual(self.word(edge("1", "north", CAVE, cls="water")), {"drawn": "water_rock"}, "a room of water with no bridge over it")
