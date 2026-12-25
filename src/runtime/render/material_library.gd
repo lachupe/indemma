@@ -399,9 +399,6 @@ static func keep(material: BaseMaterial3D) -> void:
 	if not _cache.has(key):
 		_cache[key] = material
 
-## keep() for every plain material the geometry under `node` is drawn in: each piece's override, its surfaces'
-## overrides and its mesh's own materials, a MultiMesh's mesh included. What was looked at before is passed over (a
-## weak reference by instance id), so a room built from the shared materials costs a few lookups.
 static func keep_under(node: Node) -> void:
 	if node == null or not keeping():
 		return
@@ -410,17 +407,22 @@ static func keep_under(node: Node) -> void:
 		var piece := child as GeometryInstance3D
 		_keep_once(piece.material_override)
 		var mesh: Mesh = null
+		var overridden: int = 0
 		var instance := piece as MeshInstance3D
 		if instance != null:
 			mesh = instance.mesh
 			for surface: int in range(instance.get_surface_override_material_count()):
-				_keep_once(instance.get_surface_override_material(surface))
+				var over: Material = instance.get_surface_override_material(surface)
+				_keep_once(over)
+				overridden += 1 if over != null else 0
 		else:
 			var batch := piece as MultiMeshInstance3D
 			if batch != null and batch.multimesh != null:
 				mesh = batch.multimesh.mesh
-		if mesh != null and _first_sight(mesh):
-			for surface: int in range(mesh.get_surface_count()):
+		if piece.material_override != null or mesh == null or (overridden == 0 and not _first_sight(mesh)):
+			continue
+		for surface: int in range(mesh.get_surface_count()):
+			if overridden == 0 or instance.get_surface_override_material(surface) == null:
 				_keep_once(mesh.surface_get_material(surface))
 
 ## keep(), unless this very material was looked at before.

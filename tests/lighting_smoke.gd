@@ -890,6 +890,13 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 		and lighting.environment.ssao_enabled == (RenderPath.method() == "forward_plus"), "removing overrides restores renderer defaults")
 	check(contact_profile(lighting.environment).is_equal_approx(enhanced_contact),
 		"removing the contact shadow override restores Enhanced shading on this renderer")
+	var near_zoom: float = lighting.zoom
+	lighting.frame(MapLighting.FAR_ZOOM)
+	lighting.apply()
+	check(lighting.environment.fog_mode == Environment.FOG_MODE_DEPTH and lighting.environment.fog_aerial_perspective > 0.0
+		and is_zero_approx(lighting.environment.fog_density),
+		"PERF.18: zoomed out past the haze the fog is the same kind, with nothing to be seen of it")
+	lighting.frame(near_zoom)
 	lighting.enter(catalogue, overlay, "4", true)
 	check(lighting.environment.fog_aerial_perspective == 0.0 and lighting.environment.fog_density > 0.0,
 		"underground keeps rock haze rules under enhanced atmosphere")
@@ -910,6 +917,10 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	check(not lighting.atmosphere_enhanced and lighting.environment.tonemap_mode == Environment.TONE_MAPPER_LINEAR
 		and is_zero_approx(lighting.environment.fog_density),
 		"switching back to classic restores linear tone mapping and clear open fog")
+	check(lighting.environment.fog_mode == Environment.FOG_MODE_DEPTH and is_zero_approx(lighting.environment.fog_aerial_perspective),
+		"PERF.18: clear classic fog is depth fog, not a second kind")
+	check(lighting.lantern_spot.visible == RenderPath.srgb_output(),
+		"PERF.18: the lantern's spot, which lights nothing, is there only on Compatibility")
 	await choice_hold_checks(lighting)
 	await land_hold_checks()
 	warm_lights_checks(lighting, catalogue)
