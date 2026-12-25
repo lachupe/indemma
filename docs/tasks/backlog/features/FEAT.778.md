@@ -33,7 +33,7 @@ Unchanged: what the opened reader and the full screen transcript each look like;
 - The Log's gear opens settings with a "Full screen transcript" switch, off as shipped. It decides how the transcript opens, applies at once while the transcript is open, and is kept with the other settings.
 - `#mode log|transcript` are the two modes; the Settings entries "Large transcript" and "Transcript mode" are gone, the one switch replaces them.
 - Kept settings carry over once: a player who left the view on the opened Log finds the transcript open, not full screen; one who left it in Transcript mode finds it open and full screen.
-- A click on the expand button, Escape and the strip's Transcript mark still return to the Log.
+- A click on the expand button and on the strip's Transcript mark still return to the Log. (Escape never did; the first wording was the assistant's mistake.)
 
 ## Validation
 
