@@ -30,14 +30,17 @@ The limit to the open sky was set by the coordinator, not asked of the user (202
 
 ## Why
 
-Not recorded.
+Cutting every higher column to the shown storey left the higher land flat, with no step and so no rock face (the column west of 13304 in Ost-in-Edhil), though no room of the shown storey lay under it for the cut to open; under a roof the full height covered halls (34290 in Moria), so there the cut stays.
 
 ## Consequences
 
 - Higher land may hide other rooms behind it from some views; the pictures after the bake are where this is judged.
 - Stepping from an open room into a roofed one of the same space lowers the raised land.
-- The raised land keeps the arrays it was built from in memory, so the sight reading never reads it back from the GPU. Its
-  triangles are made at the first reading that reaches it.
+- Only a land with a column of a higher storey left above the cut is land in the sight's way. It keeps the arrays it was built
+  from in memory, and its triangles are built with its meshes, off the main thread; both are held as long as the mesh is.
+- Known and minor: the land is one mesh, and the sight leaves out a mesh that the upright line over the target crosses. A target
+  panned under a raised column therefore switches the sight off for all of that land until it moves out. The figure's own column
+  is held at the cut, so following the figure is not affected.
 - The ways up are looked up once for each storey of a space, until the map, the window origin or what has been found changes.
 - No baked data changes. Water of a higher storey is still not drawn at a lower one.
 
