@@ -301,14 +301,14 @@ func check_rooms_ready_busy(console: CaptureConsole) -> void:
 	check(not console.events.parts()["rooms_ready"] and "lids" in console.events.busy().get("rooms_ready", {}).get("window", []),
 		"Waiting lids hold rooms_ready back and busy names lids: %s" % [console.events.busy()])
 	window.roofing.roofs_dirty.erase("smoke_lid")
-	window._owners_dirty[target] = true
-	check(not console.events.parts()["rooms_ready"] and "owners" in console.events.busy().get("rooms_ready", {}).get("window", []),
-		"Dirty wall owners hold rooms_ready back and busy names owners: %s" % [console.events.busy()])
-	window._owners_dirty.clear()
-	window._far_stale = true
-	check(not console.events.parts()["rooms_ready"] and "far" in console.events.busy().get("rooms_ready", {}).get("window", []),
-		"Stale far rooms hold rooms_ready back and busy names far: %s" % [console.events.busy()])
-	window._far_stale = false
+	window.pending.append(target)
+	check(not console.events.parts()["rooms_ready"] and "pending" in console.events.busy().get("rooms_ready", {}).get("window", []),
+		"Pending rooms hold rooms_ready back and busy names pending: %s" % [console.events.busy()])
+	window.pending.clear()
+	window.surround.building = true
+	check(not console.events.parts()["rooms_ready"] and "surround" in console.events.busy().get("rooms_ready", {}).get("window", []),
+		"A building surround holds rooms_ready back and busy names surround: %s" % [console.events.busy()])
+	window.surround.building = false
 	check(console.events.parts()["rooms_ready"] and window.busy_reasons().is_empty(),
 		"Clearing each blocker restores rooms_ready and empties busy_reasons: %s" % [window.busy_reasons()])
 
