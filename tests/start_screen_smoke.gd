@@ -83,7 +83,7 @@ func run() -> void:
 	check(loading.details.is_visible_in_tree(), "the details can be reopened after Settings")
 	loading.details_button.pressed.emit()
 	await settle()
-	check(not app.hud.top_status.visible, "and no status pills: frame times, link, capture and examine wait for the game")
+	check(not app.hud.top_strip.status.visible, "and no status pills: frame times, link, capture and examine wait for the game")
 	loading.details_button.pressed.emit()
 	await settle()
 	app.startup.settle()
@@ -295,7 +295,7 @@ func run() -> void:
 	var line: LinkStatus = app.hud.link
 	line.side = "Built-in core"
 	line.show_state("connecting")
-	check(line.words.text == "MUME connecting", "with the built-in core the HUD speaks of MUME (FEAT.465): %s" % line.words.text)
+	check(line.words() == "MUME connecting", "with the built-in core the HUD speaks of MUME (FEAT.465): %s" % line.words())
 	line.side = LinkStatus.side_of(WebSocketTransport.new())
-	check(line.words.text == "MMapper connecting", "and a separate MMapper: %s" % line.words.text)
+	check(line.words() == "MMapper connecting", "and a separate MMapper: %s" % line.words())
 	end_test(0)
