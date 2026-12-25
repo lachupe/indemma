@@ -93,3 +93,7 @@ Rest of FIX.1608 after the bake nb1233. The map has no door at 37392 north and 3
 - source: storage/topics/bugfixing-1224b/review-independent-1669.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Bugfixing 12-25: follow-ups from the review
+
+None blocks the landing. 60835 south: the face is 7.67 high and 60817's open north way stands at 6.13, so a sill of 1.53 can stay there as before; take a picture. Tests still missing: an off-middle row on a west or east side, a made-up concealed way, the cliff path. The fallback on window.at has the wrong unit in rooms not one cell wide (FIX.1719). Not proven: that a face job already running ends before the discovery state is written.
