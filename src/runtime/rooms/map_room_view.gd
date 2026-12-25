@@ -617,11 +617,7 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, across: 
 	if across.is_empty() or not abuts(layout, id, side, across) or absf(layout.ground.floor_gap(across, id)) >= Grid.LEVEL_HEIGHT * 6.0:
 		return found
 	var rows: Dictionary = WayRecords.sides(catalogue)
-	var mine: Vector2 = layout.rect_of(id).get_center()
-	var theirs: Vector2 = layout.rect_of(across).get_center()
-	var shift: float = (theirs.x - mine.x) * Grid.SIZE if side % 2 == 1 else -(theirs.y - mine.y) * Grid.SIZE
-	var gate: Dictionary = gate_against(layout, id, side)
-	var gated: bool = not gate.is_empty() and str(gate["room"]) == across
+	var pieces: SidePieces = SidePieces.of(BakedEdges.of(catalogue))
 	for pair: Variant in WayRecords.sides_of(catalogue, across):
 		var row: Dictionary = TypedRead.dict(rows, str((pair as Array)[0]))
 		var faces: Dictionary = TypedRead.dict(row, "faces")
@@ -634,15 +630,20 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, across: 
 			ends_here = ends_here or str(TypedRead.dict_of(end).get("room", "")) == id
 		if ends_here:
 			continue
-		var at: Array = window["at"]
-		var centre: float = opening_centre(shift, at, side, gated)
+		var centre: float = opening_centre(layout, pieces, str((pair as Array)[0]), id, across, side, window)
 		found.append(Vector3(centre, float(window["width"]) * 0.5, layout.ground.floor_gap(across, id) + float(window.get("height", 0.0))))
 	return found
 
-static func opening_centre(shift: float, at: Array, side: int, gated: bool) -> float:
-	if gated:
-		return shift
-	return shift + (float(at[0]) if side % 2 == 1 else -float(at[1]))
+static func opening_centre(layout: MapLayout, pieces: SidePieces, key: String, id: String, across: String, side: int, window: Dictionary) -> float:
+	var mine: Vector2 = layout.rect_of(id).get_center()
+	if pieces != null and pieces.draws(key):
+		var middle: Vector3 = pieces.way_middle(layout, key, across, (side + 2) % 4)
+		return middle.x - mine.x * Grid.SIZE if side % 2 == 1 else middle.z + mine.y * Grid.SIZE
+	var theirs: Vector2 = layout.rect_of(across).get_center()
+	var at: Array = window["at"]
+	if side % 2 == 1:
+		return (theirs.x - mine.x) * Grid.SIZE + float(at[0])
+	return -(theirs.y - mine.y) * Grid.SIZE - float(at[1])
 
 static func gate_hold(layout: MapLayout, id: String, side: int, gate: Dictionary) -> Vector3:
 	var across: String = gate["room"]
