@@ -1410,7 +1410,7 @@ static func sink_plan_foot(icon: PortalIcon, depth: float) -> void:
 	for child: Node in icon.get_children():
 		if child is MeshInstance3D and Placement.is_foot(child) and child.has_meta(PLAN_FOOT_META):
 			var node := child as MeshInstance3D
-			node.scale.y = maxf(1.0, depth / float(node.get_meta(PLAN_FOOT_META)))
+			node.scale.y = maxf(1.0, depth / _as_float(node.get_meta(PLAN_FOOT_META)))
 
 
 static func build_portal(icon: PortalIcon, space_id: String) -> bool:
