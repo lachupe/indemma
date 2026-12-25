@@ -11,12 +11,13 @@ fast_check: "tests/last_teller_smoke.gd"
 deep_check: "tests/window_front_smoke.gd"
 verification: {"test": "last_teller_smoke: typing filters and selects names by freshness score (tell > narrate > same-side seen), Space confirms name and moves to message, Enter sends"}
 topic_plan: "self"
-implementers: ["Small fixes"]
 stage: "in-progress"
 branch: "feat/tell-prompt-1225"
 worktree: "mume3d-tell-prompt"
 stage_note: "Dedicated fixer worker for FEAT.784"
 assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-tell-prompt", "branch": "feat/tell-prompt-1225", "started": "2026-12-25T15:04:07Z"}
+implementers: ["Small fixes"]
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "e2da182b65f9", "verdict": "land", "check": ["last_teller_smoke", "window_front_smoke", "client_bindings_smoke", "client_verbs_smoke"], "source": "storage/small-fixes-1225/review-784.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.784 — Tell prompt: type-to-filter name selector with Space confirm and freshness-ranked session names
@@ -55,3 +56,14 @@ Next action: build in dedicated worktree `mume3d-tell-prompt` (`feat/tell-prompt
 ## User request 2026-12-25
 
 User (2026-12-25): "I expect the following, i hit T, prompt appears where I can type. There is a name selector, when i just start typing, it quickly searches in the list of names. Best case, it noticed a name or remembered names from BEFORE and offers me based on freshness (we just spoke, someone just narrated. telling has greater score over narrates, we just saw same side person etc, or we know from before someone like that exists (skip last one for now, just current session). Soi type a few letters, each letter selects someone from the list, i press space -> this confirms selection and i can type my message, enter confirms and it goes out."
+
+## Independent review 2026-12-25 · e2da182b65f9 · indemma-reviewer (fresh read-only agent)
+
+- reviewer: indemma-reviewer (fresh read-only agent)
+- model: pro
+- day: 2026-12-25
+- sha: e2da182b65f9
+- verdict: land
+- check: last_teller_smoke, window_front_smoke, client_bindings_smoke, client_verbs_smoke
+- source: storage/small-fixes-1225/review-784.md
+- recorded_by: unregistered
