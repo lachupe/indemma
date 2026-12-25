@@ -1,11 +1,13 @@
 ---
 id: "FEAT.506"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted release list and the two finds tickets)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.506 — Two report kinds with their own buttons: a bug ticket (engine errors, game and setup versions, system info, driver versions, hardware; the player sees the list before sending) and a change request (software version only)
@@ -73,3 +75,9 @@ Ready: feat/505b-logger-ring is on main (a04f891a71, 2026-12-04). Start with sli
 ## Dependency taken from this record's own text, the player feedback kind (2026-12-25)
 
 Depends on: FEAT.559, FEAT.561
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted release list and the two finds tickets). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

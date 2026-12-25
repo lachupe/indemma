@@ -1,11 +1,13 @@
 ---
 id: "FEAT.504"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted release list and the two finds tickets)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.504 — Crash report upload under the data consent, and the upstream Godot bug report
@@ -46,3 +48,9 @@ Implemented: nothing
 Validation: none
 Next action: file the upstream Godot issue (half an hour, independent), then design the upload under the consent.
 Blockers / unverified: the consent wording and server side.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted release list and the two finds tickets). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

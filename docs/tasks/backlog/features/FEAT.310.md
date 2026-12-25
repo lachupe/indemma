@@ -1,11 +1,13 @@
 ---
 id: "FEAT.310"
 kind: "feature"
-status: "parked"
+status: "done"
 priority: "P2"
 area: "session/data"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted release list and the two finds tickets)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.310 — Collect everything examined, diff against the local database, send the differences at session end
@@ -75,3 +77,9 @@ Implemented: nothing; ticket filed
 Validation: none
 Next action: none until the user takes it up
 Blockers / unverified: parked by the user
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted release list and the two finds tickets). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

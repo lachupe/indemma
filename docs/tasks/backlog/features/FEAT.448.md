@@ -1,11 +1,13 @@
 ---
 id: "FEAT.448"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted release list and the two finds tickets)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.448 — Indemma: rename the repositories and start the public ones with fresh history
@@ -79,3 +81,9 @@ Implemented: the plan (this record), the rename script and the runbook (not run)
 Validation: none
 Next action: on the user's go: the open decisions, then the runbook's freeze (with FEAT.452's `--skills` in step 3)
 Blockers / unverified: the user's go; the asset repository names
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted release list and the two finds tickets). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

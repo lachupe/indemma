@@ -1,11 +1,13 @@
 ---
 id: "FEAT.554"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted release list and the two finds tickets)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.554 — The launcher updates itself first, then installs the rest with its new code
@@ -53,3 +55,9 @@ Blockers / unverified: none
 ## Refresh 2026-12-22
 
 It was meant for v0.2.0 and is in no release up to the tag v0.3.0. Every release without it leaves one more launcher that cannot update itself first. No code yet.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted release list and the two finds tickets). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

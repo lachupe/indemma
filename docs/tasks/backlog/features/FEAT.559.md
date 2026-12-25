@@ -1,11 +1,13 @@
 ---
 id: "FEAT.559"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted release list and the two finds tickets)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.559 — Opt-in credit name: a player may be thanked by name in the release notes
@@ -39,3 +41,9 @@ Privacy rule (AGENTS.md): no character names or install ids in committed text wi
 Updated: 2026-12-08
 Next action: the user confirms ADR 0296; then the client setting, the field in the request, the Worker's validation (services/requests-worker).
 Blockers / unverified: needs the user's word beyond the finds.py field.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted release list and the two finds tickets). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.
