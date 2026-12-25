@@ -383,6 +383,7 @@ def unstaged(row, cut=None, shells=(), free=None):
     if cut is None:
         cut = cut_of(out)
     out.pop("opening", None)
+    out.pop("support", None)
     if isinstance(out.get("frame"), dict):
         out["frame"].pop("laid", None)
         if free_framed(out) if free is None else free:

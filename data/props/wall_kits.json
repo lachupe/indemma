@@ -28,6 +28,7 @@
 	"packs": {"natural": "cavekit", "worked": "dungeonkit"},
 	"wide_open_ways": false,
 	"way_files": {"gate": "gate", "gate_open": "gate-open", "gate_rock": "gate-rock", "gate_small": "gate-small", "gate_carved": "gate-carved"},
+	"supports": {"default": "rustic_post_banded", "dwarven": null},
 	"kits": {
 		"dwarven": {
 			"dir": "dwarven",

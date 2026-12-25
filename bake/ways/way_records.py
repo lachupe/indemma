@@ -124,6 +124,31 @@ def framed_windows(doc, rooms, index=None):
     return out
 
 
+def framed_faces(doc, rooms, index=None):
+    """[(row key, row, face name, face row)] of the framed faces of `rooms`, in row and face order."""
+    members, out = {str(k) for k in rooms}, []
+    for key, row in rows_of(doc, members, index):
+        if not is_framed(row):
+            continue
+        for name, face in sorted((row.get("faces") or {}).items()):
+            window = face.get("window")
+            if str(face.get("room")) in members and isinstance(window, dict) and window.get("width") and window.get("height"):
+                out.append((key, row, name, face))
+    return out
+
+
+def set_shell_supports(doc, supports):
+    """The support of each side row the cave shell holds up: {row key: {piece, face}}; every other row has none."""
+    for key, row in sides(doc).items():
+        row.pop("support", None)
+        held = supports.get(key)
+        if held is None:
+            continue
+        if not held.get("piece") or held.get("face") not in row.get("faces", {}):
+            raise ValueError("%s: support %r names no piece or no face of its row" % (key, held))
+        row["support"] = {"piece": held["piece"], "face": held["face"]}
+
+
 def plain_windows(doc, rooms, index=None):
     """[(row key, face, room, its side, window, far room)] of the faces in `rooms` of the side rows (sides()) that stand nothing in their
     opening (no frame, no leaf): where the cave shell's own hollow is the opening, its width the shell's (set_shell_windows())."""
