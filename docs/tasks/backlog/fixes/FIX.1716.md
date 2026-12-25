@@ -15,6 +15,7 @@ landed: "e8d163a5bcd9 2026-12-25"
 review: {"reviewer": "Sonnet reviewer subagent", "day": "2026-12-25", "sha": "e8d163a5bc", "verdict": "land", "check": ["trade_windows_smoke"], "source": "subagent ab45cacad43f8a10f", "topic": {}, "recorded_by": "d53a0e84-eb9a-5b04-851b-64f3238971d8", "landed": "e8d163a5bcd9 2026-12-25"}
 stage: "live"
 stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1716 --session=NAME) \u00b7 planned: scenario \u00b7 After a failed or empty reply the window says what happened and no longer says it is asking."
+implementers: ["Sonnet fixer subagent"]
 ---
 
 # FIX.1716 — Shop and guild windows keep 'Asking the keeper/teacher…' after the request has ended
