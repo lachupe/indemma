@@ -470,5 +470,41 @@ class TheChecksOfAStage(Folder):
             self.asked(checks_module.CAVES)
 
 
+class ParallelWorkers(Folder):
+    def run_stage(self, workers):
+        store_path = os.path.join(self.tmp, f"store-{workers}.sqlite")
+        if os.path.exists(store_path):
+            os.remove(store_path)
+        self.write("world.json", {})
+        with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": str(workers)}), \
+                contextlib.closing(Store(store_path)) as store:
+            pieces = checks_module.Verdicts(store=store, stage=checks_module.LAND)
+            pieces.folder = os.path.abspath(self.folder)
+            w = checks_module._World(self.folder)
+            records, out = [], io.StringIO()
+            scheduled = [
+                ("fine_file", lambda: self.check("fine_file", ["a.json"])(records), lambda: "c1"),
+                ("held", lambda: self.check("held", ["b.json"])(records), lambda: "c2"),
+                ("doors", lambda: self.check("doors", ["b.json", "hand"])(records), lambda: "c3"),
+                ("pits", lambda: self.check("pits", ["?c.json"])(records), lambda: "c4"),
+                ("water_verdict", lambda: self.check("water_verdict", ["a.json", "b.json"])(records), lambda: "c5"),
+                ("seats", lambda: self.check("seats", ["a.json"])(records), lambda: "c6"),
+            ]
+            with redirect_stdout(out):
+                checks_module._run_scheduled(self.folder, w, pieces, scheduled, records)
+            pieces.done()
+            raw = dict(sorted(store.reader().all_bytes(checks_module.STAGES[checks_module.LAND].kind).items()))
+        return records, out.getvalue(), pieces.ran, pieces.reused, raw
+
+    def test_one_and_four_workers_match_byte_for_byte_in_order(self):
+        one = self.run_stage(1)
+        four = self.run_stage(4)
+        self.assertEqual(four[0], one[0])
+        self.assertEqual(four[1], one[1])
+        self.assertEqual(four[2], one[2])
+        self.assertEqual(four[3], one[3])
+        self.assertEqual(four[4], one[4])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -96,7 +96,8 @@ class DrawnLayout:
         z, frame = self._cells[k][2], self.frame(k)
         line = {"e": w + ww, "w": w, "n": s + hh, "s": s}[letter]
         seen, found = set(), []
-        for cx, cy in _cells_of((w - 1.0, s - 1.0, ww + 2.0, hh + 2.0)):
+        span = (line - 0.5, s - 0.5, 1.0, hh + 1.0) if letter in "ew" else (w - 0.5, line - 0.5, ww + 1.0, 1.0)
+        for cx, cy in _cells_of(span):
             for j in self._at.get((cx, cy, z, frame), ()):
                 if j == k or j in seen:
                     continue
@@ -136,14 +137,14 @@ def drawn_of(rooms, positions=None, rects=None, left_out=()):
     return DrawnLayout(cells, {k: v for k, v in rects.items() if k in cells and k not in left_out}, left_out)
 
 
-def read_drawn(map_path=None, found_path=None, given=None, allow_stale=True):
+def read_drawn(map_path=None, found_path=None, given=None, allow_stale=True, rooms=None):
     """(DrawnLayout, map rooms) of the map and found.json's `bake` section (or `given`, a `found bake-input` file: world_bake's
     --spaces), ids as str (the bake's view): what the bake stamps."""
     from bake.shared import paths as store_paths
     from bake.shared.mapxml import read_map
     from bake.inputs.spaces import FOUND_PATH, client_spaces
     map_path = map_path or store_paths.map_path()
-    rooms = read_map(map_path)
+    rooms = read_map(map_path) if rooms is None else rooms
     spaces, positions, rects = client_spaces(map_path, given, rooms, found_path or FOUND_PATH, allow_stale, {})
     left_out = {}
     for sid, space in sorted((spaces or {}).items()):

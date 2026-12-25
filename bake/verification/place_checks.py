@@ -188,6 +188,15 @@ def standing_house_faults(houses, plates, pads, ways, ends, rows):
     from bake.room_rules.side_records import kit_house
     out = []
     rivers = [r for r in rows if r.get("waterway") and r.get("drawn")]
+    pads_by_room = {}
+    for pad in pads:
+        if pad.get("laid"):
+            for r in map(str, pad.get("rooms") or ()):
+                pads_by_room.setdefault(r, []).append(pad)
+    ways_by_room = {}
+    for key, way in sorted(ways.items()):
+        for r in set(key.replace("|", ":").split(":")):
+            ways_by_room.setdefault(r, []).append((key, way))
     for rid, file in sorted(houses.items()):
         size, plate = model_doors.standing_house(file)["size"], plates.get(rid) or {}
         plan = plate.get("part") or [0.0, 0.0]
@@ -196,14 +205,13 @@ def standing_house_faults(houses, plates, pads, ways, ends, rows):
             out.append((rid, "plan %s, model %s by %s" % (plan, size[0], size[2])))
         if own_size and plan[0] * plan[1] > PLOT_SHARE * CELL_UNITS * CELL_UNITS:
             out.append((rid, "its plan covers %d%% of its cell" % round(100.0 * plan[0] * plan[1] / CELL_UNITS / CELL_UNITS)))
-        for pad in pads:
-            if pad.get("laid") and rid in map(str, pad.get("rooms") or ()):
-                out.extend((rid, "its levelled pad fills the river of %s" % r["id"]) for r in rivers if waterway.meets(
-                    {"centre": r["centre"], **r["waterway"]}, [c - h / CELL_UNITS for c, h in zip(pad["centre"], pad["half"], strict=True)] + [2.0 * h / CELL_UNITS for h in pad["half"]]))
-        for key, way in sorted(ways.items()):
+        for pad in pads_by_room.get(rid, ()):
+            out.extend((rid, "its levelled pad fills the river of %s" % r["id"]) for r in rivers if waterway.meets(
+                {"centre": r["centre"], **r["waterway"]}, [c - h / CELL_UNITS for c, h in zip(pad["centre"], pad["half"], strict=True)] + [2.0 * h / CELL_UNITS for h in pad["half"]]))
+        for key, way in ways_by_room.get(rid, ()):
             for face in (way.get("faces") or {}).values():
                 model = (face or {}).get("model") or {}
-                if rid not in key.replace("|", ":").split(":") or model.get("file") != file:
+                if model.get("file") != file:
                     continue
                 door = model_doors.standing_opening(model)
                 if not door:
@@ -241,6 +249,10 @@ def plot_faults(plots, frames, sides, houses):
     from bake.edges import plots as plot_table
     from bake.edges import plots_beside
     out, owned = [], {room: "a model" for house in houses for room in house["rooms"]}
+    sides_by_room = {}
+    for idx, row in enumerate(sides):
+        for room in {face["room"] for face in row["faces"].values()}:
+            sides_by_room.setdefault(room, []).append(idx)
     legend_extra, legend_at = plot_table.legend_rows(frames), {}
     for made in plots:
         rooms = made["rooms"]
@@ -286,7 +298,7 @@ def plot_faults(plots, frames, sides, houses):
         if [cells[room] for room in rooms] != list(plot.cells):
             out.append((rooms[0], "its rooms lie at %s, its house's at %s" % ([cells[room] for room in rooms], list(plot.cells))))
             continue
-        beside = [row for row in sides if any(face["room"] in rooms for face in row["faces"].values())]
+        beside = [sides[idx] for idx in sorted({idx for room in rooms for idx in sides_by_room.get(room, ())})]
         if home:
             inside = set(frames[home].get("rooms", {})) - set(rooms)
             beside = [row for row in beside if not any(face["room"] in inside for face in row["faces"].values())]
@@ -316,11 +328,12 @@ def way_floor_faults(rooms, floors):
     return out
 
 
-def water_levels(folder, shape):
+def water_levels(folder, shape, labels=None, water_doc=None):
     """The water's level on every fine point of the baked world, NaN where it is dry (water.bin, water.json)."""
     from bake.shared.world_io import read_runs, runs_labels
-    labels = runs_labels(read_runs(folder), shape)
-    reaches = _read(folder, "water.json")["reaches"]
+    if labels is None:
+        labels = runs_labels(read_runs(folder), shape)
+    reaches = (water_doc if water_doc is not None else _read(folder, "water.json"))["reaches"]
     level = np.full(max([int(r["id"]) for r in reaches] + [0]) + 1, np.nan)
     for reach in reaches:
         level[int(reach["id"])] = reach["level"]
@@ -336,35 +349,40 @@ def _read(folder, name):
         return json.load(handle)
 
 
-def verify_places(folder, fine, world, expect):
+def verify_places(folder, fine, world, expect, loaded=None):
     from bake.inputs import hand_layers
     from bake.shared import hand_layer_files
     from bake.side_plan import side_hand
     from bake.sockets import gem_layout
-    surface = _read(folder, "surface.json")
+    surface = loaded.surface() if loaded is not None else _read(folder, "surface.json")
     sockets = surface.get("sockets") or {}
     rows = sockets.get("list") or []
     hand = hand_layers.gems()
     faults = undrawn_gems(rows + (sockets.get("floor") or []), [g["id"] for g in hand])
     expect(not faults, undrawn_line(faults, len(hand)), "gems_drawn", len(faults))
-    faults = channel_faults(rows, fine, water_levels(folder, fine.shape), world["box"]) if any(r.get("waterway") for r in rows) else []
+    if any(r.get("waterway") for r in rows):
+        levels = water_levels(folder, fine.shape, loaded.labels(), loaded.water()) if loaded is not None else water_levels(folder, fine.shape)
+        faults = channel_faults(rows, fine, levels, world["box"])
+    else:
+        faults = []
     expect(not faults, "a river through a place is wet and cut from end to end: %d faults %s" % (len(faults), faults[:4]), "gem_channels", len(faults))
     by_id, records = {r["id"]: r for r in rows}, gem_layout.pieces()
     faults = [(g["id"], why) for g in hand if (g.get("curtain") or {}).get("ring") and g["id"] in by_id for why in ring_faults(by_id[g["id"]], g["curtain"], records)]
     expect(not faults, "a place's ring of wall is whole, its openings clear: %d faults %s" % (len(faults), faults[:4]), "gem_rings", len(faults))
     lines = side_hand.slopes(side_hand.hand_sides(hand_layer_files.OVERLAYS))
-    faults = slope_faults(lines, _read(folder, "heights.json")["rooms"], surface["plates"], fine)
+    heights_rooms = loaded.heights()["rooms"] if loaded is not None else _read(folder, "heights.json")["rooms"]
+    faults = slope_faults(lines, heights_rooms, surface["plates"], fine)
     expect(not faults, "the hand's slopes lie between their two floors: %d not %s" % (len(faults), faults[:4]), "hand_slopes", len(faults))
 
 
-def verify_standing_houses(folder, expect):
+def verify_standing_houses(folder, expect, loaded=None):
     from bake.room_rules import model_doors
-    surface = _read(folder, "surface.json")
+    surface = loaded.surface() if loaded is not None else _read(folder, "surface.json")
     rows = (surface.get("sockets") or {}).get("list") or []
     rooms = _read(folder, "rooms.json.gz")["rooms"]
     houses = {k: r["house_model"] for k, r in rooms.items() if model_doors.standing_house(r.get("house_model"))}
-    ways = way_records.read(way_records.path_in(folder))
-    table = _read(folder, "edges.json.gz")
+    ways = loaded.ways() if loaded is not None else way_records.read(way_records.path_in(folder))
+    table = loaded.edges() if loaded is not None else _read(folder, "edges.json.gz")
     faults = plot_faults(table["plots"], table["frames"], list(ways["sides"]["rows"].values()), table["houses"]) + standing_house_faults(houses, surface["plates"], (surface.get("house_pads") or {}).get("list") or (), ways["sides"]["rows"], ways["ends"], rows)
     expect(not faults, "a standing house has its model's plan, door, floor and a dry way down: %d faults %s" % (len(faults), faults[:4]), "standing_houses", len(faults))
     faults = way_floor_faults(rooms, _read(folder, "room_floors.json"))

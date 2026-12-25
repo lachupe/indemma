@@ -1,7 +1,6 @@
 """The rules of the way records as shipped (ways.json.gz), on plain data: each answers the lines of its faults, [] on a correct world."""
 from __future__ import annotations
 
-import json
 import math
 
 import numpy as np
@@ -326,8 +325,16 @@ def yard_gated(decided, carried):
     return plain(was) == plain(now) or gem_drawn(was, now)
 
 
+def _copy(value):
+    if isinstance(value, dict):
+        return {k: _copy(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_copy(v) for v in value]
+    return value
+
+
 def yardless(row):
-    out = json.loads(json.dumps(row))
+    out = _copy(row)
     for field in ("kind", "material", "size", "opening", "per_face", "plain"):
         (out.get("leaf") or {}).pop(field, None)
     (out.get("opening") or {}).pop("height", None)
@@ -342,7 +349,7 @@ def ring_restored(decided, carried):
     the frame `decided` names on the other face. Any other value stays and counts as drift."""
     if (carried.get("by") or {}).get("ring_gate") != wall_pieces.COURSE_GATE_BY:
         return carried
-    out = json.loads(json.dumps(carried))
+    out = _copy(carried)
     cut = out.get("opening") or {}
     size = [cut.get("width"), cut.get("height")]
     was, now = decided.get("leaf") or {}, out.get("leaf") or {}
@@ -379,7 +386,7 @@ def free_framed(carried):
 
 def unstaged(row, cut=None, shells=(), free=None):
     """`row` less the fields the side stage writes (way_records.set_walls()); `shells` the frames of the cave shell, whose windows it seats."""
-    out = json.loads(json.dumps(row))
+    out = _copy(row)
     if cut is None:
         cut = cut_of(out)
     out.pop("opening", None)

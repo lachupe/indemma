@@ -21,7 +21,7 @@ SHIFT_UNIT = 1.0 / 64.0
 def ground_under(fine, box, rect):
     """The highest land under a rect (cells), None where it holds no point."""
     i0, i1, j0, j1 = fine_points(rect, box)
-    block = np.asarray(fine, np.float32)[j0:j1, i0:i1]
+    block = np.asarray(fine[j0:j1, i0:i1], np.float32)
     return float(block.max()) if block.size else None
 
 

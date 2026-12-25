@@ -212,10 +212,14 @@ def measure(fact, ctx):
 
 class World:
     """A baked world folder, each file read once and only when a fact needs it."""
-    def __init__(self, folder):
+    def __init__(self, folder, loaded=None):
         self.folder = folder
-        with open(os.path.join(folder, "world.json")) as handle:
-            self.world = json.load(handle)
+        self._loaded = loaded
+        if loaded is not None:
+            self.world = loaded.world()
+        else:
+            with open(os.path.join(folder, "world.json")) as handle:
+                self.world = json.load(handle)
         self.box = self.world["box"]
         self._memo = {}
 
@@ -229,7 +233,7 @@ class World:
             return json.load(handle)
 
     def heights(self):
-        return self._once("heights", lambda: self._json("heights.json"))
+        return self._loaded.heights() if self._loaded is not None else self._once("heights", lambda: self._json("heights.json"))
 
     def floors(self):
         def make():
@@ -243,36 +247,38 @@ class World:
         return self.heights().get("fixed") or {}
 
     def plates(self):
-        return self._once("plates", lambda: self._json(self.world["surface"]["document"])["plates"])
+        return self._loaded.surface()["plates"] if self._loaded is not None else self._once("plates", lambda: self._json(self.world["surface"]["document"])["plates"])
 
     def water(self):
-        return self._once("water", lambda: self._json("water.json"))
+        return self._loaded.water() if self._loaded is not None else self._once("water", lambda: self._json("water.json"))
 
     def levels(self):
         return self._once("levels", lambda: {int(r["id"]): float(r["level"]) for r in self.water().get("reaches") or []})
 
     def fine(self):
-        def make():
-            return read_fine_grid(self.folder, self.world).astype(np.float32)
-        return self._once("fine", make)
+        if self._loaded is not None:
+            return self._loaded.fine()
+        return self._once("fine", lambda: read_fine_grid(self.folder, self.world))
 
     def labels(self):
+        if self._loaded is not None:
+            return self._loaded.labels()
         return self._once("labels", lambda: water_labels(self.folder, self.fine().shape))
 
     def statements(self):
         def make():
             from bake.tools.verify import statement_faults
-            bad, held = statement_faults(self.folder)
+            bad, held = statement_faults(self.folder, loaded=self._loaded)
             return held, bad
         return self._once("statements", make)
 
 
-def world_verdicts(folder, registry=None):
+def world_verdicts(folder, registry=None, loaded=None):
     """The report (module docstring of the spec): one row per landmark of the registry, each fact measured on `folder`."""
     from bake.inputs import hand_layers
     from bake.shared import hand_layer_files
     entries = hand_layers.landmarks(registry)
-    ctx = World(folder)
+    ctx = World(folder, loaded=loaded)
     rows = []
     for entry in entries:
         facts = []
