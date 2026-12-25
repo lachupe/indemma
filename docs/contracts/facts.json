@@ -2697,7 +2697,7 @@
    "id": "ground.ring0_vertex",
    "sees": "where a near-land ring 0 vertex is drawn and at what height: the vertex snapped onto a cut line of its quad and the ground read there (land_vertex.gdshaderinc ring0_snap and ring0_height_known), which the walker's ground height follows so the figure stands on the drawn ground",
    "stage": "game runtime",
-   "owner": "src/shared/world/shaders/land_vertex.gdshaderinc:ring0_snap",
+   "owner": "src/runtime/world/shaders/land_vertex.gdshaderinc:ring0_snap",
    "record": "",
    "readers": [
     "src/shared/map/height/ground_height.gd"
@@ -2705,7 +2705,7 @@
    "mirrors": [
     {
      "file": "src/shared/map/height/ground_height.gd:ring0_vertex",
-     "of": "src/shared/world/shaders/land_vertex.gdshaderinc:ring0_snap",
+     "of": "src/runtime/world/shaders/land_vertex.gdshaderinc:ring0_snap",
      "parity": "tests/ring0_snap_parity_smoke.gd"
     }
    ],

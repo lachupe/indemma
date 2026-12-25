@@ -5,7 +5,7 @@ import os
 
 import numpy as np
 
-from bake.far import land_place
+from bake.far import land_drawn, land_place
 from bake.far import land_place_file as lpf
 from bake.paint import secret_walks
 from bake.shared import world_io
@@ -13,14 +13,17 @@ from bake.shared import world_io
 WIDE = 2 * lpf.APRON
 PARTS = ("facts", "way a", "way b", "marks a", "marks b", "spots reach")
 TONES = ("near", "far", "cliff")
-MEAN_STEP = 1.0
-WITHIN = 4
+MEAN_STEP = 2.0
+WITHIN = 8
 WITHIN_SHARE = 0.99
+SHARE_WITHIN = 32
+REACH_WITHIN = 16
+SMALL_SPOT = 64
 OPPOSITE = {"east": "west", "south": "north"}
 BESIDE = {"east": (1, 0), "south": (0, 1)}
 
 
-def line_of(grounds, spots, layers, side):
+def line_of(grounds, spots, layers, side, sheer=None):
     def end(values, wide):
         part = slice(-wide, None) if side in BESIDE else slice(0, wide)
         return (values[:, part] if side in ("east", "west") else values[part]).astype(np.int16)
@@ -36,7 +39,7 @@ def line_of(grounds, spots, layers, side):
     parts = [end(layers[lpf.FACTS], WIDE)]
     parts += [end(part, WIDE // 2) for part in (*lpf.quadrants(layers[lpf.WAYS]), spot_parts[3])]
     tones = [whole_end(lpf.near_crop(layers, (0, 0), (lpf.WHOLE, lpf.WHOLE))), end(layers[lpf.FAR, ..., :3], WIDE), end(layers[lpf.CLIFF, ..., :3], WIDE)]
-    return shares, spot_shares, parts, tones
+    return shares, spot_shares, parts, tones, None if sheer is None else end(sheer, WIDE) > 0
 
 
 def tone_figures(a, b):
@@ -45,19 +48,32 @@ def tone_figures(a, b):
     return {"mean": float(every.mean()), "worst mean": float(apart.mean()), "within": float((apart <= WITHIN).mean()), "most": int(apart.max())}
 
 
+def past(apart, within):
+    count = int((apart > within).sum())
+    return count if count > max((1 - WITHIN_SHARE) * apart.size, SMALL_SPOT) else 0
+
+
 def line_parts(here, there, lossy=False):
     found = {}
     for name, held, other in (("materials", here[0], there[0]), ("spot kinds", here[1], there[1])):
         sample = next(iter({**held, **other}.values()), None)
         if sample is not None:
             none = np.zeros_like(sample)
-            found[name] = sum(int((np.abs(held.get(kind, none) - other.get(kind, none)) > 1).sum()) for kind in {*held, *other})
+            apart = [np.abs(held.get(kind, none) - other.get(kind, none)) for kind in {*held, *other}]
+            found[name] = past(sum(apart) // 2, SHARE_WITHIN) if lossy else sum(int((one > 1).sum()) for one in apart)
     for name, a, b in zip(PARTS, here[2], there[2], strict=True):
-        found[name] = int((np.abs(a - b) > 1).any(-1).sum())
+        found[name] = past(np.abs(a - b).max(-1), REACH_WITHIN) if lossy and name == PARTS[-1] else int((np.abs(a - b) > 1).any(-1).sum())
     for name, a, b in zip(TONES, here[3], there[3], strict=True):
-        figures = tone_figures(a, b)
-        found[name] = int((np.abs(a - b).max(-1) > WITHIN).sum()) if lossy and (figures["mean"] > MEAN_STEP or figures["within"] < WITHIN_SHARE) else (
-            0 if lossy else int((np.abs(a - b) > 1).any(-1).sum()))
+        if name == TONES[-1] and here[4] is not None and there[4] is not None:
+            shown = here[4] & there[4]
+            a, b = a[shown], b[shown]
+        if not lossy:
+            found[name] = int((np.abs(a - b) > 1).any(-1).sum())
+        elif name == TONES[-1]:
+            found[name] = past(np.abs(a - b).max(-1), WITHIN)
+        else:
+            figures = tone_figures(a, b)
+            found[name] = int((np.abs(a - b).max(-1) > WITHIN).sum()) if figures["mean"] > MEAN_STEP or figures["within"] < WITHIN_SHARE else 0
     return {name: count for name, count in found.items() if count}
 
 
@@ -115,16 +131,19 @@ def faults(folder, store):
     out = {"store": sorted(names ^ set(pieces)), "ways": [], "pairs": [], "lines": []}
     subjects = {patch.subject for tile in doc.tiles.values() for patch in tile.patches}
     lines = {}
+    sheers = {name: land_drawn.unpack(piece).sheer for name, piece in reader.all_bytes(land_place.DRAWN).items()}
     for key, tile in doc.tiles.items():
         name = land_place.tile_name(key)
         if name in pieces and land_place.unpack_tile(name, pieces[name])[1]._replace(patches=()) != tile._replace(patches=()):
             out["store"].append(name)
         mine = owned_points(owned, box, key)
         blank = homes.blank(key)
+        sheer = sheers.get(name)
+        sheer = np.zeros((lpf.SIDE, lpf.SIDE), np.uint8) if sheer is None else sheer
         for state, laid in (("bare", frozenset()), ("all laid", subjects)):
             layers = lpf.compose(doc, key, laid)
             for side in ("east", "west", "south", "north"):
-                lines[key, state, side] = line_of(tile.grounds, tile.spots, layers, side)
+                lines[key, state, side] = line_of(tile.grounds, tile.spots, layers, side, sheer)
             if state == "bare":
                 way_a, way_b = lpf.quadrants(layers[lpf.WAYS])[:2]
                 paint, ways = points.cut(key)

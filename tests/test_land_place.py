@@ -170,6 +170,18 @@ class Edges(unittest.TestCase):
                                             land_place_check.line_of(two.grounds, two.spots, moved, "west"))
         self.assertEqual(found, {"facts": 1})
 
+    def test_a_seam_past_the_limits_of_the_packed_pictures_is_told(self):
+        doc, pictures = composed(Land())
+        one, two = doc.tiles[WEST_TILE], doc.tiles[EAST_TILE]
+        first = land_place_check.line_of(one.grounds, one.spots, pictures[WEST_TILE], "east")
+        for layer, name in ((lpf.FAR, "far"), (lpf.CLIFF, "cliff"), (0, "materials")):
+            for rows, told in ((2, False), (80, True)):
+                moved = pictures[EAST_TILE].copy()
+                there = moved[layer, 20:20 + rows, :, :3].astype(int)
+                moved[layer, 20:20 + rows, :, :3] = np.where(there < 128, there + 90, there - 90)
+                found = land_place_check.line_parts(first, land_place_check.line_of(two.grounds, two.spots, moved, "west"), True)
+                self.assertEqual(name in found, told, (name, rows, found))
+
     def test_the_squares_are_cut_from_the_one_whole_near_picture(self):
         land = Land()
         _doc, pictures = composed(land)
