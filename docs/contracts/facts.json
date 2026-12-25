@@ -11235,10 +11235,10 @@
   },
   {
    "id": "shell.surface",
-   "sees": "what a cave shell room's hollow is made of and how it is shaped, from its own words (a rule over its name and description, no hand list): its surface (the land's rock, ice, hewn, earth, mud, wood, bark, web, granite, marble, basalt, limestone, chalk, sandstone, slate, obsidian), the overlays over it (wet, moss, organic, mineral, dirt, crystal) and its form (natural, rough, finished, burrow, tree, columnar, water-worn, collapsed); a room with no material words keeps the land's rock, and one hollow blends its rooms' surfaces point by point",
+   "sees": "what a cave shell room's hollow is made of and how it is shaped, from its own words (a rule over its name and description, no hand list): its surface (the land's rock, ice, hewn, earth, mud, wood, bark, web, granite, marble, basalt, limestone, chalk, sandstone, slate, obsidian), the overlays over it (wet, moss, organic, mineral, dirt, crystal), its tool marks (the hewn slice laid over hand-cut named stone by its amount, 0 on unnamed hand-cut rock which stays hewn, on floors, on natural rooms and on earth, mud, ice, wood, bark and web) and its form (natural, rough, finished, burrow, tree, columnar, water-worn, collapsed); a room with no material words keeps the land's rock, and one hollow blends its rooms' surfaces point by point",
    "stage": "3 bake Python",
    "owner": "bake/cave_shell/tone.py:surface_of",
-   "record": "cave_shell.bin: the header's layers and overlays, each point's layer bytes",
+   "record": "cave_shell.bin: the header's layers, overlays and layer_bytes, each point's layer bytes (the last the mark amount, CUSTOM2.g)",
    "readers": [
     "bake/cave_shell/rooms.py",
     "bake/cave_shell/field.py",
@@ -11247,7 +11247,9 @@
     "bake/cave_shell/packing.py",
     "tools/pack_cave_stone.py",
     "src/runtime/world/cave_shell_draw.gd",
-    "src/runtime/world/shaders/cave_shell_top.gdshader"
+    "src/runtime/world/shaders/cave_shell_top.gdshader",
+    "src/shared/map/tile_store.gd",
+    "native/band_body/src/tile_arrays.cpp"
    ],
    "mirrors": [],
    "forbid": [],
@@ -11257,6 +11259,50 @@
    ],
    "drawn_check": "tests/test_cave_shell.py test_a_packed_tile_keeps_its_points_surfaces_and_the_floor_takes_its_own (every layer byte a point is drawn with comes back from the tile) and test_limestone_chalk_sandstone_slate_and_obsidian_are_the_rock_the_hollow_is_made_of (the layer each room's points carry); tests/tile_store_smoke.gd (the game's arrays hold a slice for every surface it knows)",
    "ticket": "FEAT.453",
+   "state": "open"
+  },
+  {
+   "id": "shell.marks",
+   "sees": "the tool-mark amount on a cave shell room's walls and roof (the 10th layer byte, CUSTOM2.g, 0..255): above 0 only where hands cut the wall (owner rough or finished) and its surface is a named stone; unnamed hand-cut rock stays hewn with 0, as do natural rooms, floors and earth, mud, ice, wood, bark and web; words saying smooth, worn smooth as glass, polished or slick give 0, rough, hacked, chiselled, jagged or handholds carved give 255, neither gives 128; the shader lays the hewn slice's light, dark and normal over the chosen stone by that amount",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/tone.py:mark_of",
+   "record": "cave_shell.bin: each point's 10th layer byte (CUSTOM2.g) and the header's layer_bytes",
+   "readers": [
+    "bake/cave_shell/packing.py",
+    "bake/cave_shell/step.py",
+    "bake/cave_shell/checks.py",
+    "src/runtime/world/shaders/palette.gdshaderinc",
+    "src/runtime/world/shaders/cave_shell_top.gdshader",
+    "src/shared/map/tile_store.gd",
+    "native/band_body/src/tile_arrays.cpp"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_shell.py",
+    "tests/test_cave_stone.py",
+    "tests/tile_store_smoke.gd"
+   ],
+   "drawn_check": "tests/test_cave_shell.py test_a_tool_mark_byte_reaches_walls_and_roof_but_not_a_floor and test_tool_mark_words_read_the_walls_and_smooth_wins_over_rough; tests/tile_store_smoke.gd (the 10th layer byte is CUSTOM2.g and an old 9-layer tile reads 0)",
+   "ticket": "FIX.1689",
+   "state": "open"
+  },
+  {
+   "id": "shell.granite",
+   "sees": "how the granite picture is drawn: its source picture's light and dark kept at reduced contrast, its colour taken out, laid on a dark neutral grey near #5a5b5e, and repeated 2 x 2 in its slice with height and normals so its grain is half as large; its row states colour, repeats and contrast as the ground rows do",
+   "stage": "tools",
+   "owner": "tools/pack_cave_stone.py:tone_maps",
+   "record": "assets/mountain/cave_stones_albedo_height.png and cave_stones_normals.png granite slice (STONE_TONE row)",
+   "readers": [
+    "src/runtime/world/shaders/cave_shell_top.gdshader"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_stone.py"
+   ],
+   "drawn_check": "tests/test_cave_stone.py test_granite_row_is_a_dark_neutral_grey_twice_repeated_at_reduced_contrast and test_the_repeat_tiles_colour_height_and_normals_twice (the tone on a made-up picture)",
+   "ticket": "FIX.1689",
    "state": "open"
   },
   {

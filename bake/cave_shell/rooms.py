@@ -195,6 +195,7 @@ class Room:
     scale: float = 1.0           # its frame row's scale (MapLayout.scale_of()): what its contents, its ways' shapes, are drawn at
     crossings: dict = field(default_factory=dict)
     framed: set = field(default_factory=set)
+    desc: str = ""
 
     @property
     def centre(self):
@@ -841,6 +842,7 @@ def load_from(inputs) -> Place:
     art = inputs["art"]
     for k, room in rooms.items():
         room.tone = pilot.get("tone", {}).get(k, tone.of_text(names[k].get("desc", "") if k in names else ""))
+        room.desc = names[k].get("desc", "") if k in names else ""
         room.named_growth = growth_of_text(names.get(k, {}).get("desc", ""))
         room.stone = tone.stone_of_text(names[k].get("desc", "") if k in names else "")
         room.overlays = tone.overlays_of_text(names[k].get("desc", "") if k in names else "", names[k].get("name", "") if k in names else "")

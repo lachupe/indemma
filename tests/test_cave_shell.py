@@ -228,6 +228,66 @@ class Rules(unittest.TestCase):
         one = tone.layers_at(StoreyField(place([room(1, 10, 10)]), 0), np.array([165.0]), np.array([165.0]))
         self.assertEqual(list(one[0, :3]), [0, 0, 255])
 
+    def test_tool_marks_are_written_only_on_hand_cut_named_stone_walls_and_roofs(self):
+        for owner in ("rough", "finished"):
+            plain = room("a", 0, 0, owner=owner, rock="granite", desc="A plain chamber of grey stone.")
+            self.assertEqual(tone.mark_of(plain), tone.MARK_MIDDLE)
+            rough = room("a", 0, 0, owner=owner, rock="granite", desc="The walls are rough and hacked.")
+            self.assertEqual(tone.mark_of(rough), 255)
+            smooth = room("a", 0, 0, owner=owner, rock="granite", desc="The walls have been worn smooth as glass.")
+            self.assertEqual(tone.mark_of(smooth), 0)
+            self.assertEqual(tone.mark_of(rough, floor=True), 0)
+            self.assertEqual(tone.mark_of(smooth, floor=True), 0)
+        self.assertEqual(tone.mark_of(room("a", 0, 0, owner="natural", rock="granite", desc="The walls are rough.")), 0)
+        self.assertEqual(tone.mark_of(room("a", 0, 0, owner="built", rock="granite", desc="The walls are rough.")), 0)
+        unnamed = room("a", 0, 0, owner="rough", desc="The walls are rough.")
+        self.assertEqual((tone.surface_of(unnamed), tone.mark_of(unnamed)), ("hewn", 0))
+        for more in ({"ground": ("earth", "earth")}, {"ground": ("mud", "mud")}, {"stone": "ice"}, {"tree": ("wood", "wood")},
+                     {"tree": ("web", "bark")}):
+            r = room("a", 0, 0, owner="finished", rock="granite", desc="The walls are rough.", **more)
+            self.assertEqual(tone.mark_of(r), 0, more)
+            self.assertNotEqual(tone.surface_of(r), "granite")
+        for stone in tone.ROCKS:
+            r = room("a", 0, 0, owner="rough", rock=stone, desc="The walls are hacked.")
+            self.assertEqual(tone.mark_of(r), 255, stone)
+
+    def test_tool_mark_words_read_the_walls_and_smooth_wins_over_rough(self):
+        cases = (
+            ("", "The walls have been worn smooth as glass.", "smooth"),
+            ("", "smooth hewn walls", "smooth"),
+            ("", "As smooth as worn glass, these grey walls bear you ahead.", "smooth"),
+            ("", "The walls are polished to a soft sheen.", "smooth"),
+            ("", "The walls are slick with water.", "smooth"),
+            ("", "The smooth walls roughly end here.", "smooth"),
+            ("", "The walls are wide and smooth, the floor bowed in the middle.", "smooth"),
+            ("", "The smooth nature of the floor is plain.", ""),
+            ("", "The walls are rough-hewn.", "rough"),
+            ("", "The rock is hacked and chiselled.", "rough"),
+            ("", "Rough handholds and footholds have been carved into the rock itself.", "rough"),
+            ("", "The ceiling is cracked and jagged.", "rough"),
+            ("", "The roughly carved tunnel bends east.", "rough"),
+            ("", "The floor is worn smooth by feet.", ""),
+            ("", "The floor is worn smooth, and the ceiling is cracked and jagged.", "rough"),
+            ("", "The walls are smooth, and the floor is rough.", "smooth"),
+            ("", "The walls are rough, and the floor is smooth.", "rough"),
+            ("", "The smooth nature of the floor in contrast to rough hewn sides.", "rough"),
+            ("", "Tool marks are visible on the walls, and the ground has been worn smooth by heavy traffic.", ""),
+            ("", "These cavern walls lack the smooth countenance typical of these tunnels.", ""),
+            ("Roughly Carved Tunnel", "", "rough"),
+        )
+        for name, desc, want in cases:
+            self.assertEqual(tone.mark_of_text(name, desc), want, (name, desc))
+
+    def test_a_tool_mark_byte_reaches_walls_and_roof_but_not_a_floor(self):
+        p = place([room("a", 10, 10, owner="rough", rock="granite", desc="The walls are hacked and chiselled.")])
+        g = StoreyField(p, 0)
+        cx, cy = p.rooms["a"].centre
+        walls = tone.layers_at(g, np.array([cx]), np.array([cy]))
+        floors = tone.layers_at(g, np.array([cx]), np.array([cy]), floor=True)
+        self.assertEqual(walls.shape[1], packing.LAYER_BYTES)
+        self.assertEqual(int(walls[0, 3 + len(tone.OVERLAYS)]), 255)
+        self.assertEqual(int(floors[0, 3 + len(tone.OVERLAYS)]), 0)
+
     def test_earth_and_mud_are_what_the_hollow_is_dug_through_never_a_likeness_or_a_heap(self):
         """FEAT.453 B, the rooms' own sentences (by id): earth beside what holds the room, dug through it, or in its name; mud where it is
         named wet or is mud or clay; a floor alone is the floor's."""
@@ -698,6 +758,7 @@ class Rules(unittest.TestCase):
             out[:, 2] = np.arange(len(v)) % 256
             out[:, 6] = 77
             out[:, 8] = 201
+            out[:, 9] = 128
             return out
         for batches in tiles.values():
             back = packing.unpack_tile(packing.pack_tile(batches, None, layers), with_layers=True)
@@ -707,6 +768,7 @@ class Rules(unittest.TestCase):
                 self.assertTrue((row[4][:, 2] == np.arange(len(row[0])) % 256).all())
                 self.assertTrue((row[4][:, 6] == 77).all())
                 self.assertTrue((row[4][:, 8] == 201).all())
+                self.assertTrue((row[4][:, 9] == 128).all())
         self.assertTrue(any(floors) and not all(floors))
 
     def test_tones_blend_between_rooms_and_stay_white_without_any(self):
@@ -1384,8 +1446,9 @@ class ShellFile(unittest.TestCase):
         import struct
         from compression import zstd
         a, b = zstd.compress(tile), zstd.compress(fields)
-        header = {"tile": 128.0, "formations": [], "frames": {"space:t": {"rock": "6a6058", "rooms": ["1"], "storeys": {"0": {"0,0": [0, len(a), len(tile)]}},
-                                                                          "formations": {}, "secrets": {}, "fields": [len(a), len(b), len(fields)]}}}
+        header = {"tile": 128.0, "overlays": list(tone.OVERLAYS), "layer_bytes": packing.LAYER_BYTES, "formations": [],
+                  "frames": {"space:t": {"rock": "6a6058", "rooms": ["1"], "storeys": {"0": {"0,0": [0, len(a), len(tile)]}},
+                                         "formations": {}, "secrets": {}, "fields": [len(a), len(b), len(fields)]}}}
         text = json.dumps(header).encode()
         with open(path, "wb") as handle:
             handle.write(pack.MAGIC + struct.pack("<I", len(text)) + text + a + b)
@@ -1414,6 +1477,19 @@ class ShellFile(unittest.TestCase):
                                + bytes([0, 1, 4]) + bytes(3)})
         self.assertIn("name points it does not have", pack.tile_fault(wild))
         self.assertIn("smaller than 2 by 2", checks.fields_fault(packing.pack_fields([("9", 0.0, 0.0, np.zeros((3, 1)), np.zeros((3, 1)))])))
+
+    def test_a_tile_with_another_layer_count_than_the_header_says_is_a_fault(self):
+        import tempfile
+        p = place([room(1, 10, 10)])
+        f = StoreyField(p, 0)
+        fields = packing.pack_fields([("1", *mesh.room_field(f, p.rooms["1"]))])
+        tile = pack.pack_tile({pack.GEOMETRY: pack.pack_geometry([
+            {"material": 1, "points": np.array([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]]),
+             "normals": np.array([[0.0, 0.0, 1.0]] * 3), "triangles": np.array([[0, 1, 2]]), "layers": np.zeros((3, 9), np.int64)}])})
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "shell.bin")
+            self.shell_file(path, tile, fields)
+            self.assertEqual(checks.file_faults(path), ["space:t tile 0 0,0: a batch with 9 layer bytes, the header says 10"])
 
 
 if __name__ == "__main__":
