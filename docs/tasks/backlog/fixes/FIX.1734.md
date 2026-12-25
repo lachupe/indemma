@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"visual": "96294 north: a built stone doorway stands there, not a cave mouth"}
 topic_plan: "self"
 fast_check: "the made-up case and the whole-map check"
 deep_check: "picture after the bake"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1734-granite-doorway-1225"
+worktree: "mume3d-bf-1734"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1734", "branch": "fix/1734-granite-doorway-1225", "started": "2026-12-25T13:21:49Z"}
 ---
 
 # FIX.1734 — A doorway in a granite building is drawn as a cave mouth of rock (96294 Top of a Small Hill, north)
