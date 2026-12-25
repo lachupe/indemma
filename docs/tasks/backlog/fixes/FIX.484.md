@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+stage: "in-progress"
+branch: "fix/484-1225"
+worktree: "mume3d-fix-484"
+assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-fix-484", "branch": "fix/484-1225", "started": "2026-12-25T09:57:43Z"}
 ---
 
 # FIX.484 — Instance culture mannish picks a town house for mud huts (12864) and the Dunlending encampment package (12856, 12855, 12836)
