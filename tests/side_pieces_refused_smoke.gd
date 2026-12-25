@@ -68,4 +68,4 @@ func run() -> void:
 	write_pieces(folder, good)
 	expect(ways, LOOKUPS, 1, 0, "a good file in its place")
 	OS.remove_logger(refusals)
-	quit(1 if failed else 0)
+	end_test(1 if failed else 0)
