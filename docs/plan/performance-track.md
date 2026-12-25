@@ -1,11 +1,13 @@
 ---
 status: current
-checked: 2026-12-22
+checked: 2026-12-26
 ---
 # Performance track plan (2026-12-19)
 
 Active plan for Goal 4 (Performance track), building on [loading-track.md](loading-track.md),
 [room-build-track.md](room-build-track.md), and [shader-track.md](shader-track.md).
+
+Latest handover: [2026-12-26](performance-handover-1226.md). It waits on one laptop log from Bree, which decides between graphics and scripts.
 
 ## Order since 2026-12-22
 
