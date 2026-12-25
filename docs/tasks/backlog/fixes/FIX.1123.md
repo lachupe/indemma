@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "the tests named in this record"
 deep_check: "one bake or live check named in this record"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "fea62f5835", "verdict": "hold", "check": ["test_props_bake.py"], "remaining": "rows 8672 p0 and 119211; six sky requests; pictures after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1123.md", "holders": ["verify-reviewer-1224", "Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "ca884d0bc5", "verdict": "land", "check": ["test_props_bake.py"], "remaining": "skies of 17155, 99390, 116024, 21985; pictures 113543 and 5679 after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1123.md", "held_by": ["verify-reviewer-1224", "Opus reviewer a7dbdd863452399d2 (independent, read only)"], "answers": "the test is ported (76adb249fb, c3054bc418), the two wrong rows are corrected (ca884d0bc5); sky requests and pictures stay open on the ticket", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1123 — Place automatic props using the room's sky, terrain and reading
@@ -262,4 +262,18 @@ Branch fix/1123-refix-1224 @ eec265b3a2 (from main 95d38da78b), pushed, not land
 - remaining: rows 8672 p0 and 119211; six sky requests; pictures after the bake
 - source: storage/topics/bugfixing-1224b/review-independent-1123.md
 - holders: verify-reviewer-1224, Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-25 · ca884d0bc5 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: ca884d0bc5
+- verdict: land
+- check: test_props_bake.py
+- remaining: skies of 17155, 99390, 116024, 21985; pictures 113543 and 5679 after the bake
+- source: storage/topics/bugfixing-1224b/review-independent-1123.md
+- held_by: verify-reviewer-1224, Opus reviewer a7dbdd863452399d2 (independent, read only)
+- answers: the test is ported (76adb249fb, c3054bc418), the two wrong rows are corrected (ca884d0bc5); sky requests and pictures stay open on the ticket
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
