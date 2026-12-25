@@ -5,17 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Graphics"
+owner: "1c9c0a5b-a3d6-5222-8cf4-0f91579be282"
 verification: {"visual": "A textured stone wall stands at 11502, 11503 and 11576 where the smooth blocks were"}
 topic_plan: "self"
 fast_check: "test_side_stones"
 deep_check: "trial bake pictures of Tharbad and a field"
-implementers: ["8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
-stage: "in-progress"
-branch: "fix/field-wall-model-1632-1224"
-worktree: "mume3d-roadbree"
-assignment: {"session": "8a4720e5-4b8c-5511-b19f-daf42d23a017", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-roadbree", "branch": "fix/field-wall-model-1632-1224", "started": "2026-12-24T09:01:07Z"}
 track: "House kit track"
+implementers: ["1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
+stage: "in-progress"
+branch: "fix/tharbad-walls-1632-1224"
+worktree: "mume3d-roadbree"
+assignment: {"session": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "name": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "machine": "archalpha", "worktree": "mume3d-roadbree", "branch": "fix/tharbad-walls-1632-1224", "started": "2026-12-25T00:45:29Z"}
 ---
 
 # FIX.1632 — The code-made low wall of smooth round stones (drystone_wall) still stands, round Tharbad's houses and elsewhere: replace it everywhere with a modelled, textured wall
