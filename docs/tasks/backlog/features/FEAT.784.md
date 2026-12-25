@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Small fixes"
 worker_size: "medium"
 fast_check: "tests/last_teller_smoke.gd"
 deep_check: "tests/window_front_smoke.gd"
 verification: {"test": "last_teller_smoke: typing filters and selects names by freshness score (tell > narrate > same-side seen), Space confirms name and moves to message, Enter sends"}
 topic_plan: "self"
+implementers: ["Small fixes"]
+stage: "in-progress"
+branch: "feat/tell-prompt-1225"
+worktree: "mume3d-tell-prompt"
+stage_note: "Dedicated fixer worker for FEAT.784"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-tell-prompt", "branch": "feat/tell-prompt-1225", "started": "2026-12-25T15:04:07Z"}
 ---
 
 # FEAT.784 — Tell prompt: type-to-filter name selector with Space confirm and freshness-ranked session names
