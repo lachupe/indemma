@@ -191,7 +191,8 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 	var started: bool = false
 	var coarse: int = 0
 	var placed: float = NatureKit.height_of(piece, true)
-	var size: float = NatureMeshes.level_size(Vector3(NatureMeshes.drawn_width_of(piece), placed, NatureMeshes.drawn_depth_of(piece)))
+	var modelled: float = placed + NatureKit.base_of(piece, true)
+	var size: float = NatureMeshes.level_size(Vector3(NatureMeshes.drawn_width_of(piece), modelled, NatureMeshes.drawn_depth_of(piece)))
 	for surface: int in range(made.get_surface_count()):
 		for point: Vector3 in NatureMeshes.full_points(GpuReadback.arrays(made, surface)):
 			box = box.expand(point) if started else AABB(point, Vector3.ZERO)
@@ -207,7 +208,7 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 		coarse += (kept[keys[-1]] as PackedInt32Array).size() / 3
 		check(materials.has(made.surface_get_material(surface)), "%s: the light kit's levels wear the full model's material" % piece)
 	var drawn_first: AABB = NatureMeshes.geometry_of(levels[0]).get_aabb()
-	var grown: float = placed / full.get_aabb().size.y
+	var grown: float = modelled / full.get_aabb().size.y
 	var stands: float = drawn_first.size.y * grown
 	var foot: float = (drawn_first.position.y - full.get_aabb().position.y) * grown
 	check(absf(box.size.y - stands) < placed * 0.05 and absf(box.position.y - foot) < placed * 0.03,

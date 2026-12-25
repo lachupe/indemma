@@ -1537,7 +1537,7 @@ poisoned, bleeding, entangled), `death`, `cast` (a delayed action starting, goin
 broken or refused), `self` (the player's own state changing in a way the prompt may not show),
 `affect` (a lasting effect taking hold, wearing off or being renewed, or a heal landing),
 `rescue` (somebody taking a fight off somebody else) and `assist` (somebody joining a fight on
-somebody's side); `rescue` and `assist` since FIX.16 step 3; `skill` (a delayed skill that is no spell) since FEAT.522. A client should
+somebody's side); `rescue` and `assist` since FIX.16 step 3; `skill` (a delayed skill that is no spell) since FEAT.522, `special` (a creature's own attack told in one line) since FEAT.551, and `ride` (somebody getting on or off a mount) since FEAT.550. A client should
 ignore a `kind`, `phase` or `detail` it does not know. `actor` and `target` name people
 as MUME wrote them, `you` for the player, with any group label such as `(K)` taken off. Only
 the fields a kind uses are sent, and a field the line said nothing for is omitted rather than
@@ -1752,7 +1752,7 @@ sent empty:
 
   Its Log tag is `combat.skill` alone, not `combat`, so these lines rank as before.
 - `bash` has no `phase` for a bash that landed (`actor` bashed `target`, who is down; also
-  "The cave-worm whips its tail around, sending X sprawling!"). `phase` `dodged` is a bash
+  "The cave-worm whips its tail around, sending X sprawling!", and "The scaly beast slaps its tail at X and sends him sprawling.", `target` `you` for "... at you and sends you sprawling."; both have `detail` `tail`). `phase` `dodged` is a bash
   that missed, which MUME always tells as the one who tried it losing their balance, so
   `actor` is on the ground and `target` is not: "You dodge a bash from X who loses his
   balance[ and falls].", "You evade X's bash, causing him to fall flat on his face.", "Y
@@ -1842,6 +1842,37 @@ sent empty:
   published as `cast` `done`. A client that stumbles its figure on a refused move should not on
   these. A client should treat an unknown `detail` as a refusal it has no words for. Before this
   field existed `refused` meant `fighting` only.
+- `special` (since FEAT.551) is a creature's own attack told in one line that is neither a blow nor a spell; `detail` says
+  which, `actor` is the creature, `target` the one it is aimed at (`you`, a name, or omitted where it is aimed at nobody):
+
+  | `detail` | MUME's words | `target` |
+  |---|---|---|
+  | `web-start` | A great, dark spider looks maliciously at you and starts threading webs! | you |
+  | `web` | A great, dark spider quickly begins to weave a tight, sticky web around your body! / ... around X's body! | you, X |
+  | `wind` | An ebon wraith breathes a black and withering wind! | |
+  | `shriek` | An ebon wraith utters a piercing shriek. | |
+  | `roar` | A cave-lion issues a thundering roar as it lands a massive paw on you! / ... on X! | you, X |
+  | `howl` | A pack leader turns his muzzle upwards and starts a long, wolfish howl! (his, her, its) | |
+  | `far-howl` | You hear the long howl of a wolf from the east. (north, south, west, above, below; sometimes in capitals) | |
+  | `whip` | The Balrog entangles you with its great whip, tearing your flesh! | you, X |
+  | `tail` | The scaly beast slaps its tail around, making the ground tremble. | |
+
+  A `far-howl` has no `actor` and carries `direction`, the way it came from: `north`, `south`, `east`, `west`, `up` or
+  `down` ("above" and "below", as the death cry heard from the next room gives them). `direction` is sent only where
+  there is one. A `web-start` and the `web` that follows it are one attack. "You lose faith and feel weaker!" after a
+  `wind` is not read. A tail slap that knocks somebody down is a `bash` with `detail` `tail` on the wire, never a `special`; a client that
+  wants the tail's sound derives it from that `detail` (Indemma's CombatFeed sends it on `special` as well).
+- `ride` (since FEAT.550) is somebody getting on or off a mount, told in one line; `detail` says which, `actor` is the rider (`you` for the
+  player), `target` the mount as MUME names it (label off):
+
+  | `detail` | MUME's words |
+  |---|---|
+  | `mount` | You pick up a pack horse's reins and start riding him. / You grab on to a hungry warg's fur and start riding it. / You are now riding X. / N picks up X's reins and starts riding him. / N grabs on to X's fur and starts riding it. / N mounts on X, and begins riding him. (the comma before "and" is in some lines) |
+  | `dismount` | You stop riding X. / N dismounts from X, and stops riding him. |
+  | `unseated` | You stop riding X as he falls. / N dismounts from X as he falls to the ground. |
+
+  "You stop riding X." after "ZBLAM! X doesn't want you riding him anymore." is a throw: the `refused` event `thrown` comes first and a
+  client may take the stop line for `unseated` (Indemma's CombatFeed does, once). Speech, tells and narrates never match.
 - `death` names who died in `actor`; the player's own "You are dead! Sorry..." has `actor`
   `you`.
 - `self` has a `phase` of `stunned` (also "An extremely bright flash of light stuns you!", a

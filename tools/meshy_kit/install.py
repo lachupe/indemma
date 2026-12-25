@@ -496,8 +496,10 @@ def main():
         if item.get('picture_normals', cat.get('picture_normals')):
             picture_normals.give(pathlib.Path(ROOT, out), int(item.get('picture_normals', cat.get('picture_normals'))))
         w, h, d = bounds(os.path.join(ROOT, out))
+        before = reg['pieces'].get(piece, {})
         reg['pieces'][piece] = {'path': f'res://{out}', 'width': max(w, d), 'depth': min(w, d), 'height': h,
                                 'centre': True, 'kit': cat['kit'], 'item': n, 'what': item['what']}
+        reg['pieces'][piece].update({key: before[key] for key in ('drawn', 'plant', 'base') if key in before})
         if 'footprint_of' in item:
             # A second model of a piece already installed (a lighter set of a kit's trees): it takes that piece's
             # measured footprint, so whatever plants either by its width and height plants both alike. Refused when

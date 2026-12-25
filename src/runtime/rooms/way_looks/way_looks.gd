@@ -550,8 +550,8 @@ static func plank_detail(leaf: MeshInstance3D, width: float, height: float, left
 		var grip := Vector3(0.038 * scale, 0.14 * scale, 0.007)
 		pins.append(AABB(latch + Vector3(hinge * 0.041 * scale, 0, face * 0.009) - grip * 0.5, grip))
 	leaf.mesh = MaterialLibrary.shapes().box(Vector3(width, height, 0.066))
-	leaf.material_override = HouseKitCrown.material_for("oak", "382a22")
-	HouseKitCrown.add_course(leaf, "Planks", boards, HouseKitCrown.material_for("oak", "a37048"))
+	leaf.material_override = HouseScans.material_for("oak", "382a22")
+	HouseKitCrown.add_course(leaf, "Planks", boards, HouseScans.material_for("oak", "a37048"))
 	HouseKitCrown.add_course(leaf, "Straps", hardware, MaterialLibrary.standard(Color("211f20"), 0.54, 0, 0.55))
 	HouseKitCrown.add_course(leaf, "Rivets", pins, MaterialLibrary.standard(Color("c6a575"), 0.39, 0, 0.48))
 

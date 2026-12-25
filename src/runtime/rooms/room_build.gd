@@ -71,6 +71,11 @@ func wall_top_by_bake(id: String, side: int) -> float:
 		return 0.0
 	return pieces.wall_top(pieces.wall_layout(pieces.key_of(ways, id, side)), SpaceRead.floor_in_frame(layout, id, layout.frame_of(id)))
 
+func own_top_by_bake(id: String, side: int) -> float:
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
+	return pieces.own_wall_top(id, pieces.key_of(ways, id, side), SpaceRead.floor_in_frame(layout, id, layout.frame_of(id))) if pieces != null else 0.0
+
 static func begin(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> RoomBuild:
 	var made: RoomBuild = RoomBuild.new(catalogue, overlay) if catalogue != null else null
 	if made != null and made.in_shell(view.id):   # FEAT.212 POC: what stands here reads the shell's real walls and floor
