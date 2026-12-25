@@ -1177,15 +1177,16 @@ static func warm_drawn() -> Array[Dictionary]:
 				leaf.material_override = material
 				leaves.add_child(leaf)
 	drawn.append({"piece": leaves})
-	var portal := PortalIcon.new()
-	for path: String in OUTER_FILES:
-		for space_id: String in TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "spaces"):
-			build_portal(portal, space_id)
-	for file: String in DirAccess.get_files_at(SHELL_FOLDER):
-		if file.get_extension() == "json":
-			portal.place_shell(SHELL_FOLDER + file, null, "Shell")
-	portal.set_faded(true)
-	drawn.append({"piece": portal})
+	for faded: bool in [false, true]:
+		var portal := PortalIcon.new()
+		for path: String in OUTER_FILES:
+			for space_id: String in TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(path)), "spaces"):
+				build_portal(portal, space_id)
+		for file: String in DirAccess.get_files_at(SHELL_FOLDER):
+			if file.get_extension() == "json":
+				portal.place_shell(SHELL_FOLDER + file, null, "Shell")
+		portal.set_faded(faded)
+		drawn.append({"piece": portal})
 	return drawn
 
 
