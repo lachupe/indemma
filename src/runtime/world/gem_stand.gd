@@ -45,7 +45,8 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue) -> Node3D:
 	hang_gates(view, catalogue, row)        # the leaves of the gates its ways in from this room pass (FIX.604)
 	# the model's own leaves on the exits of this room (FEAT.324), lifted as the model they are cut from
 	var leaves: Array[MeshInstance3D] = GemLeaves.hang(view, spot_in(row, layout, view.id) if (row.get("leaves", []) as Array).size() > 0 else Transform3D.IDENTITY, row, {}, catalogue)
-	lift_hung(leaves + GemLeaves.panels_of(view), view, bool((NatureKit.entry_of(piece_of(row)).get("gem", {}) as Dictionary).get("lift", false)))
+	var lifted: bool = bool((NatureKit.entry_of(piece_of(row)).get("gem", {}) as Dictionary).get("lift", false))
+	lift_hung(leaves + GemLeaves.panels_of(view), view, piece_of(row) if lifted else "")
 	# (a gem is something to stand: a model, parts, or a ring; the Dunlending village with its parts lost stood nothing, not even its ring)
 	if carrier(row) != view.id or piece_of(row).is_empty() and (row.get("parts", []) as Array).is_empty() and not PalisadeRing.palisaded_row(row):
 		return null
@@ -256,12 +257,12 @@ static func spot_in(row: Dictionary, layout: MapLayout, id: String) -> Transform
 static func floor_over_bottom(row: Dictionary, id: String) -> float:
 	return float((row.get("floors", {}) as Dictionary).get(id, NAN)) - (float(row["level"]) - float(row.get("sink", 0.0)) * float(row.get("scale", 1.0)))
 
-static func lift_hung(nodes: Array[MeshInstance3D], view: MapRoomView, row_lifts: bool) -> void:
+static func lift_hung(nodes: Array[MeshInstance3D], view: MapRoomView, row_piece: String) -> void:
 	for node: MeshInstance3D in nodes:
 		if node.has_meta(GemLeaves.PART):
 			lift(node, view, NatureMeshes.mesh(str(node.get_meta(GemLeaves.PART))))
-		elif row_lifts:
-			lift(node, view)
+		elif not row_piece.is_empty():
+			lift(node, view, NatureMeshes.mesh(row_piece))
 
 static func lift(node: MeshInstance3D, view: MapRoomView, like: Mesh = null) -> void:
 	if node == null or node.mesh == null or view == null:

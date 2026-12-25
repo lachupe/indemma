@@ -175,7 +175,7 @@ func run() -> void:
 		end_test(1)
 		return
 	var wall: MeshInstance3D = panel.get_node("Wall")
-	GemStand.lift_hung([leaf, wall], view, false)
+	GemStand.lift_hung([leaf, wall], view, "")
 	var body_look: Material = stood.get_surface_override_material(0)
 	check(body_look != null and leaf.get_surface_override_material(0) == body_look and wall.get_surface_override_material(0) == body_look, "body, leaf and patch of the part take the one lift")
 	check(panel.is_visible_in_tree() and not leaf.is_visible_in_tree(), "unfound: the patch shows and the leaf node does not (%s, %s)" % [panel.is_visible_in_tree(), leaf.is_visible_in_tree()])
