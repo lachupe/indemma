@@ -13,7 +13,7 @@ static func fill(field: CaveRoomField, catalogue: MapCatalogue, id: String) -> v
 	var lift := Vector3(0.0, cell.z * Grid.LEVEL_HEIGHT, 0.0)
 	var seat: Transform3D = RectIndex.room_transform(layout, id, layout.frame_of(id))
 	var back: Transform3D = seat.affine_inverse()
-	var held: Dictionary = TypedRead.dict(store.frames[frame], "storeys")
+	var held: Dictionary = TypedRead.dict(TypedRead.dict_of(store.frames[frame]), "storeys")
 	var tiles: Dictionary = TypedRead.dict(held, str(cell.z))
 	var low := Vector2(INF, INF)
 	var high := Vector2(-INF, -INF)
