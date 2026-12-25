@@ -58,6 +58,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	for side: int in range(4):
 		sides.append(BakedEdges.closure_on(catalogue, room.id, side))
 	stand.sides = sides
+	PropSlots.hold_faces(room, catalogue, sides)
 	var group := Node3D.new()
 	group.name = "Props"
 	room.add_child(group)

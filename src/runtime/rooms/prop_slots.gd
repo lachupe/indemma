@@ -408,14 +408,24 @@ const MOUNT_IRON := Color(0.2, 0.23, 0.25)
 static func model_hangs(model: String) -> bool:
 	return bool(NatureKit.entry_of(model).get("hangs", false))
 
+const FACES_META: StringName = &"held_faces"
+
+static func hold_faces(room: MapRoomView, catalogue: MapCatalogue, sides: Array[Dictionary]) -> void:
+	var drawn: Array[float] = UNIT_FACES
+	if catalogue != null and catalogue.layout != null and catalogue.layout.room_table.has(room.id):
+		drawn = wall_faces(catalogue.layout, room.id)
+	var faces: Array[float] = []
+	for side: int in range(4):
+		var rough: bool = room.cave or CaveRoomField.of(room) != null or str(sides[side]["kind"]) != "stone" \
+			or (side < room.cave_sides.size() and not room.cave_sides[side].is_empty())
+		faces.append(Grid.SIZE / 2.0 if rough else drawn[side] - HANG_GAP)
+	room.set_meta(FACES_META, faces)
+
 static func held_face(room: MapRoomView, side: int) -> float:
-	var catalogue: MapCatalogue = room.catalogue_of() if room != null else null
-	if catalogue == null or side < 0 or side >= 4 or room.cave or CaveRoomField.of(room) != null \
-			or (side < room.cave_sides.size() and not room.cave_sides[side].is_empty()):
+	if room == null or side < 0 or side >= 4 or not room.has_meta(FACES_META):
 		return Grid.SIZE / 2.0
-	if str(BakedEdges.closure_on(catalogue, room.id, side)["kind"]) != "stone":
-		return Grid.SIZE / 2.0
-	return room_faces(room)[side] - HANG_GAP
+	var faces: Array[float] = room.get_meta(FACES_META)
+	return faces[side]
 
 static func on_face(room: MapRoomView, slot: Dictionary) -> Dictionary:
 	var side: int = int(slot.get("side", -1))

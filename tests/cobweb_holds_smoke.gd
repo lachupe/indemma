@@ -41,7 +41,6 @@ func webs_in(map: MapCatalogue, overlay: MapOverlay, id: String, field: CaveRoom
 	if not view.has_node("Props"):
 		MapProps.build(view, map, overlay)
 	var found: Array[Dictionary] = []
-	print("face probe %s: catalogue %s cave %s sides %s field %s kinds %s faces %s" % [id, view.catalogue_of() != null, view.cave, view.cave_sides, CaveRoomField.of(view) != null, [BakedEdges.closure_on(map, id, 0)["kind"], BakedEdges.closure_on(map, id, 2)["kind"]], PropSlots.room_faces(view)])
 	if view.has_node("Props"):
 		for child: Node3D in view.get_node("Props").get_children():
 			if str(child.get_meta("kind", "")) == "cobweb":
