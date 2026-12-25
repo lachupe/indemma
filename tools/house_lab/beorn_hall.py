@@ -34,9 +34,12 @@ WING_HALF = (WING_OUT - WING_IN) / 2
 PORCH_FRONT = 11.0
 DECK_TOP = 0.6
 NEAR, MIDDLE, WHOLE = 0, 1, 2
-DOORS = {"north": {"width": 1.6, "height": 2.8, "room": "9705", "way": "9705:south|9706:north"},
-         "south": {"width": 1.2, "height": 2.4, "room": "9706", "way": "9706:south|103153:north"}}
-DOOR_AT = 0.0
+DOOR_WIDTH, DOOR_HEIGHT = 2.95, 3.5
+JAMB_THICK = 0.4
+JAMB_X = DOOR_WIDTH / 2 + JAMB_THICK / 2
+LINTEL_THICK = 0.5
+BAYS = {"north": {"wall": "hall-north", "z": HALL_NORTH, "way": ["9705", "south"]},
+        "south": {"wall": "south", "z": HALL_SOUTH, "way": ["9706", "south"]}}
 KEEP_CLEAR = 1.5
 BARK = ("c4b8a4", "b8ad9a", "cfc3ad", "aea594", "bfb29a", "a89d8a")
 DARK_LOG = "7a6c5a"
@@ -144,6 +147,7 @@ def cut(rng: random.Random, low: float, high: float, longest: float = 8.6) -> li
     return list(itertools.pairwise(marks))
 
 
+BAY_WALLS = {bay["wall"] for bay in BAYS.values()}
 OUTWARD = {"west": (-1.0, 0.0), "east": (1.0, 0.0), "west-end": (0.0, -1.0), "east-end": (0.0, -1.0)}
 
 
@@ -182,10 +186,32 @@ def walls(rows: Rows) -> None:
             lo, hi = seg["lo"], seg["hi"]
             lo += -LOG_RADIUS if carries else LOG_RADIUS
             hi += LOG_RADIUS if carries else -LOG_RADIUS
-            for i, (a, b) in enumerate(cut(rows.rng, lo, hi)):
+            spans = cut(rows.rng, lo, hi)
+            if seg["name"] in BAY_WALLS:
+                spans = cut(rows.rng, lo, -JAMB_X) + cut(rows.rng, JAMB_X, hi)
+            for i, (a, b) in enumerate(spans):
                 mid, length = (a + b) / 2, b - a
                 origin = (mid, y, seg["at"]) if runs_x else (seg["at"], y, mid)
                 hewn_log(rows, f"wall/{seg['name']}/{course}/{i}", origin, length, 0.0 if runs_x else 90.0 + (180.0 if rows.rng.random() < 0.5 else 0.0), course, OUTWARD.get(seg["name"]))
+
+
+def door_bays(rows: Rows) -> None:
+    for name, bay in BAYS.items():
+        z = bay["z"]
+        for i, side in enumerate((-1, 1)):
+            rows.log(f"doorbay/{name}/jamb/{i}", (side * JAMB_X, DOOR_HEIGHT / 2, z), DOOR_HEIGHT, 0.0, JAMB_THICK * rows.rng.uniform(1.0, 1.15), roll=90.0, pitch=rows.rng.uniform(-0.6, 0.6))
+        rows.log(f"doorbay/{name}/lintel", (0.0, DOOR_HEIGHT + LINTEL_THICK / 2, z), DOOR_WIDTH + 2 * JAMB_THICK + 0.5, 0.0, LINTEL_THICK)
+
+
+def shut_twins() -> list[dict]:
+    rows = Rows("beorns-hall-shut")
+    for name, bay in BAYS.items():
+        for course in range(COURSES):
+            before = len(rows.rows)
+            hewn_log(rows, f"doorbay/{name}/shut" + (f"/{course}" if course else ""), (0.0, LOG_FIRST + course * LOG_STEP, bay["z"]), 2 * JAMB_X + 0.2, 0.0, course, None, knots=False)
+            if course == 0:
+                rows.rows[before]["way"] = bay["way"]
+    return rows.rows
 
 
 def roof_under(half_run: float, y_eave: float, depth: float) -> float:
@@ -395,6 +421,7 @@ def porch(rows: Rows) -> None:
 def exterior() -> list[dict]:
     rows = Rows("beorns-hall-outside")
     walls(rows)
+    door_bays(rows)
     gables(rows)
     hall_roof(rows)
     for side in (-1, 1):
@@ -486,7 +513,7 @@ def plan() -> dict:
     rows = exterior()
     lows, highs = bounds(rows)
     return {"key": "beorns-hall", "family": "beorning_hall", "old": False, "rooms": ROOMS, "door_foot": [0.0, 0.0, -HALF], "door_side": "north", "leaf_kind": "none",
-            "low": [rnd(v) for v in lows], "size": [rnd(h - l) for l, h in zip(lows, highs, strict=True)], "placements": rows}
+            "low": [rnd(v) for v in lows], "size": [rnd(h - l) for l, h in zip(lows, highs, strict=True)], "placements": rows, "shut": shut_twins()}
 
 
 def lab_plan() -> dict:

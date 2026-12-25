@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import unittest
@@ -136,6 +137,67 @@ class BeornHallTest(unittest.TestCase):
         with open(os.path.join(ROOT, "data", "house_kit", "outer_crowns.json"), encoding="utf-8") as handle:
             stored = json.load(handle)["spaces"][hall.SPACE]
         self.assertEqual(stored, json.loads(json.dumps(hall.plan())))
+
+
+def hidden_ways() -> set[tuple[str, str]]:
+    with gzip.open(os.path.join(ROOT, "data", "world", "edges.json.gz"), "rt", encoding="utf-8") as handle:
+        edges = json.load(handle)["edges"]
+    return {(str(edge[end]), str(edge[f"dir_{end}"])) for edge in edges for end in "ab"
+            if edge.get(end) and any((edge.get("discovery") or {}).get(told) for told in ("hidden", "secret", "secret_a", "secret_b"))}
+
+
+class DoorBayTest(unittest.TestCase):
+    def test_each_bay_is_a_square_opening_of_the_size_the_map_holds(self) -> None:
+        self.assertEqual((hall.DOOR_WIDTH, hall.DOOR_HEIGHT), (2.95, 3.5))
+        rows = {row["key"]: row for row in hall.exterior()}
+        for name in hall.BAYS:
+            lintel = rows[f"doorbay/{name}/lintel"]
+            self.assertEqual((lintel["pitch"], lintel.get("roll", 0.0)), (0.0, 0.0))
+            self.assertAlmostEqual(lintel["origin"][1] - lintel["size"][1] / 2, hall.DOOR_HEIGHT, places=3)
+            jambs = [rows[f"doorbay/{name}/jamb/{i}"] for i in range(2)]
+            self.assertAlmostEqual(abs(jambs[0]["origin"][0] - jambs[1]["origin"][0]) - jambs[0]["size"][1] / 2 - jambs[1]["size"][1] / 2, hall.DOOR_WIDTH, delta=0.12)
+            for jamb in jambs:
+                self.assertAlmostEqual(jamb["size"][0], hall.DOOR_HEIGHT, places=3)
+        for key in rows:
+            self.assertNotIn("arch", key)
+
+    def test_the_wall_logs_leave_the_bay_open(self) -> None:
+        for row in hall.exterior():
+            parts = row["key"].split("/")
+            if parts[0] == "wall" and parts[1] in hall.BAY_WALLS and len(parts) == 4:
+                x0, x1, _z0, _z1 = footprint(row)
+                self.assertFalse(x0 < hall.DOOR_WIDTH / 2 - EPS and x1 > -hall.DOOR_WIDTH / 2 + EPS, row["key"])
+
+    def test_the_shut_twins_name_hidden_ways_and_fill_the_bay(self) -> None:
+        twins = hall.plan()["shut"]
+        hidden = hidden_ways()
+        for name, bay in hall.BAYS.items():
+            mine = [twin for twin in twins if twin["key"].startswith(f"doorbay/{name}/shut")]
+            self.assertEqual(len(mine), hall.COURSES)
+            first = next(twin for twin in mine if twin["key"] == f"doorbay/{name}/shut")
+            self.assertEqual(len([twin for twin in mine if "way" in twin]), 1)
+            self.assertIn(tuple(first["way"]), hidden)
+            self.assertEqual(first["way"], bay["way"])
+            x0, x1, _z0, _z1 = footprint(first)
+            self.assertLessEqual(x0, -hall.DOOR_WIDTH / 2)
+            self.assertGreaterEqual(x1, hall.DOOR_WIDTH / 2)
+            self.assertEqual(sorted(round(twin["origin"][1], 2) for twin in mine), sorted(round(hall.LOG_FIRST + c * hall.LOG_STEP, 2) for c in range(hall.COURSES)))
+            self.assertTrue(all(twin["material"] == "home_timber" for twin in mine))
+
+    def test_no_other_outer_row_has_a_shut_list(self) -> None:
+        for name in ("outer_crowns.json", os.path.join("outer", "forts.json")):
+            with open(os.path.join(ROOT, "data", "house_kit", name), encoding="utf-8") as handle:
+                spaces = json.load(handle)["spaces"]
+            for space, row in spaces.items():
+                if space != hall.SPACE:
+                    self.assertNotIn("shut", row, space)
+
+    def test_build_portal_runs_shut_bays_before_it_pours(self) -> None:
+        with open(os.path.join(ROOT, "src", "runtime", "houses", "house_kit_crown.gd"), encoding="utf-8") as handle:
+            text = handle.read()
+        body = text[text.index("static func build_portal("):]
+        body = body[:body.find("\nstatic func ", 10)]
+        self.assertLess(body.index("shut_bays(icon.catalogue_of(), src)"), body.index("_append_plan("))
 
 
 if __name__ == "__main__":

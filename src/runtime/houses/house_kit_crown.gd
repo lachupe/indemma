@@ -1469,6 +1469,7 @@ static func build_portal(icon: PortalIcon, space_id: String) -> bool:
 	var src := portal_plan(space_id, "%s:%s" % [icon.outside_room(), TypedRead.text(icon.way_in(), "dir")])
 	if src.is_empty():
 		return false
+	src = shut_bays(icon.catalogue_of(), src)
 	if src.has("way") and icon.catalogue_of() != null:
 		var row := WayRecords.side_row(icon.catalogue_of(), icon.outside_room(), TypedRead.text(icon.way_in(), "dir"))
 		if not portal_fits(src, row, space_id, icon.catalogue_of()):
