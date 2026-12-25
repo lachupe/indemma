@@ -45,9 +45,12 @@
    "rule": "fence"
   },
   "post": {
-   "models": [],
+   "models": [
+    "house_gate_post",
+    "grey_havens_gate_post"
+   ],
    "linear": false,
-   "rule": "place"
+   "rule": "post"
   },
   "mound": {
    "models": [],
@@ -88,8 +91,12 @@
    "rule": "place"
   },
   "lintel": {
-   "models": [],
-   "linear": false,
+   "models": [
+    "house_gate_beam_a",
+    "house_gate_beam_b",
+    "house_gate_beam_c"
+   ],
+   "linear": true,
    "rule": "place"
   },
   "mouth": {
@@ -261,6 +268,19 @@
    "kind": {},
    "plain": [
     "urgent_dry_stone_field_wall_run"
+   ]
+  },
+  "post": {
+   "about": "a gate or fence post draws one model along its edge: hand line, desolation, people (elven draws the Grey Havens stone post), kind, else the Bree timber post",
+   "desolation": {},
+   "people": {
+    "elven": [
+     "grey_havens_gate_post"
+    ]
+   },
+   "kind": {},
+   "plain": [
+    "house_gate_post"
    ]
   }
  }

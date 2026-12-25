@@ -97,6 +97,18 @@ class FenceRule(unittest.TestCase):
         self.assertLessEqual(set(self.rule["people"]), set(load("data/folk_sizes.json")["folks"]))
         self.assertLessEqual(set(self.rule["kind"]), set(side_fallen.FENCE_KINDS))
 
+    def test_posts_and_lintels_have_models_and_post_rule_fits(self):
+        families = side_variants.families()
+        posts = families["post"]["models"]
+        self.assertIn("house_gate_post", posts)
+        self.assertIn("grey_havens_gate_post", posts)
+        post_rule = side_variants.table()["rules"]["post"]
+        self.assertEqual(post_rule["plain"], ["house_gate_post"])
+        self.assertEqual(post_rule["people"]["elven"], ["grey_havens_gate_post"])
+        lintels = families["lintel"]["models"]
+        self.assertEqual(lintels, ["house_gate_beam_a", "house_gate_beam_b", "house_gate_beam_c"])
+        self.assertTrue(families["lintel"]["linear"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -875,10 +875,11 @@ func learn(names: PackedStringArray) -> void:
 			var buried: float = NatureKit.base_of(model_of(fact)) if modelled(fact) else 0.0
 			var foot: float = shape.get_aabb().position.y if shape != null else 0.0
 			var fit: Vector2 = fit_of(base, shape) if shape != null else Vector2.ONE
+			var fit_z: float = 1.0 / maxf(shape.get_aabb().size.z, 0.001) if shape != null else 1.0
 			if buried > 0.0:
 				foot = buried
 				fit.y = 1.0 / NatureKit.height_of(model_of(fact))
-			_facts[fact] = {"shape": shape != null, "foot": foot, "fit": fit, "own": own,
+			_facts[fact] = {"shape": shape != null, "foot": foot, "fit": fit, "fit_z": fit_z, "own": own,
 				"palette": shape != null and DialRanks.palette_drawn(shape, null), "plant": (not own and base in LEAF_PLANTS) or PlantColours.natural_mesh(raw)}
 
 static func region_in(regions: PackedStringArray, edge: int) -> String:
@@ -1054,7 +1055,7 @@ static func piece_pose(mesh_name: String, drawn: String, w: float, h: float, yaw
 	var high: float = h * fit.y
 	if not low_tone(drawn).is_empty():
 		high = minf(wide, high)
-	var basis: Basis = Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(wide, high, deep_of(mesh_name, drawn, wide, fit.x)))
+	var basis: Basis = Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(wide, high, deep_of(mesh_name, drawn, wide, fit.x, float(layer.get("fit_z", 0.0)))))
 	if bool(layer["own"]):
 		local.y -= float(layer["foot"]) * high
 	return Transform3D(basis, local)
@@ -1215,7 +1216,10 @@ static func piece_mesh(key: String, patches: Dictionary = {}) -> Mesh:
 		made = tree_mesh(mesh_name, region, patch)
 	elif modelled(mesh_name):
 		made = model_mesh(mesh_name)
-		if made != null and base_of(mesh_name) in LEAFY:
+		var surface_kind: String = str(NatureKit.entry_of(model_of(mesh_name)).get("material", ""))
+		if made != null and not surface_kind.is_empty():
+			made = house_dressed(made, surface_kind)
+		elif made != null and base_of(mesh_name) in LEAFY:
 			made = leaves(made, key.ends_with(CLOSING), region, patch)
 		elif made != null and (SideDial.lines(base_of(mesh_name), "core") or not low_tone(mesh_name).is_empty() \
 				or PlantColours.natural_mesh(made)):
@@ -1265,11 +1269,18 @@ static func models_of(mesh_name: String) -> Array:
 			return [pair.get_slice("=", 1)]
 	return family(mesh_name).get("models", []) as Array
 
-static func deep_of(mesh_name: String, drawn: String, across: float, fit_x: float) -> float:
-	var deep: float = float(THIN.get(mesh_name, 0.0)) * fit_x
+static func deep_of(mesh_name: String, drawn: String, across: float, fit_x: float, fit_z: float = 0.0) -> float:
+	var deep: float = float(THIN.get(mesh_name, 0.0)) * (fit_z if fit_z > 0.0 else fit_x)
 	if low_tone(drawn).is_empty() and DEEPER.has(mesh_name):
 		deep = across * float(DEEPER[mesh_name])
 	return deep if deep > 0.0 else across
+
+static func house_dressed(source: Mesh, kind: String) -> Mesh:
+	var copy: Mesh = GpuReadback.copy(source)
+	var look: Material = HouseScans.material_for(kind)
+	for surface: int in range(copy.get_surface_count()):
+		copy.surface_set_material(surface, look)
+	return copy
 
 static func low_tone(drawn: String) -> Array:
 	var looks: Dictionary = LOW_LOOK.get(base_of(drawn), {})

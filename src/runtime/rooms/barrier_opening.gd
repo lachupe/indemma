@@ -99,15 +99,35 @@ const TIMBER := RoomDoors.GATE_TIMBER
 static func made_mesh(piece: String, width: float = 2.8) -> Mesh:
 	var key: String = "barrier_opening:%s:%.1f" % [piece, width]
 	return MaterialLibrary.shapes().built(key, func() -> Mesh:
+		if piece == "post":
+			return _post_mesh()
 		var tool := SurfaceTool.new()
 		tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 		tool.set_material(MaterialLibrary.standard(TIMBER))
-		if piece == "post":
-			GpuReadback.append(tool, BoxMesh.new(), 0, Transform3D(Basis.from_scale(Vector3(0.26, 1.0, 0.26)), Vector3(0.0, 0.5, 0.0)))
-		else:
-			GpuReadback.append(tool, WayObject.gate_mesh(width, 1.2), 0, Transform3D.IDENTITY)
+		GpuReadback.append(tool, WayObject.gate_mesh(width, 1.2), 0, Transform3D.IDENTITY)
 		tool.generate_normals()
 		return GpuReadback.made(tool))
+
+static func _post_mesh() -> Mesh:
+	var source: Mesh = NatureMeshes.mesh("house_gate_post")
+	if source == null or source.get_surface_count() == 0:
+		var fallback := SurfaceTool.new()
+		fallback.begin(Mesh.PRIMITIVE_TRIANGLES)
+		fallback.set_material(HouseScans.material_for("timber"))
+		GpuReadback.append(fallback, BoxMesh.new(), 0, Transform3D(Basis.from_scale(Vector3(0.26, 1.0, 0.26)), Vector3(0.0, 0.5, 0.0)))
+		fallback.generate_normals()
+		return GpuReadback.made(fallback)
+	var box: AABB = source.get_aabb()
+	var sx: float = 0.26 / maxf(box.size.x, 0.001)
+	var sy: float = 1.0 / maxf(box.size.y, 0.001)
+	var sz: float = 0.26 / maxf(box.size.z, 0.001)
+	var xform := Transform3D(Basis.from_scale(Vector3(sx, sy, sz)), Vector3(0.0, -box.position.y * sy, 0.0))
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_material(HouseScans.material_for("timber"))
+	for surface: int in range(source.get_surface_count()):
+		GpuReadback.append(tool, source, surface, xform)
+	return GpuReadback.made(tool)
 
 const KIT_PIECES: Array[String] = ["bush_large", "rock_tall", "rock_flat", "outcrop", "outcrop_b", "cobble_b", "rock", "reed"]
 

@@ -14819,6 +14819,60 @@
 			"item": 1,
 			"what": "4 m of a low wall of cut stone, 1.2 m high, 0.5 m thick, its coping 0.6 m wide; both ends cut flat so lengths meet"
 		},
+		"house_gate_post": {
+			"path": "res://assets/house_parts/post.glb",
+			"width": 0.5,
+			"depth": 0.5,
+			"height": 4.15,
+			"centre": false,
+			"material": "timber",
+			"kit": "house-parts",
+			"item": 1,
+			"what": "a hewn timber post from the house kit, wearing the house timber material (FEAT.660)"
+		},
+		"grey_havens_gate_post": {
+			"path": "res://assets/house_parts/grey_havens/balustrade-post.glb",
+			"width": 0.4,
+			"depth": 0.4,
+			"height": 1.15,
+			"centre": false,
+			"kit": "grey-havens",
+			"item": 1,
+			"what": "a carved stone post from the Grey Havens kit for elven gate posts (FEAT.660)"
+		},
+		"house_gate_beam_a": {
+			"path": "res://assets/house_parts/beam-a.glb",
+			"width": 2.0,
+			"depth": 0.1,
+			"height": 0.18,
+			"centre": false,
+			"material": "timber",
+			"kit": "house-parts",
+			"item": 2,
+			"what": "a hewn timber gate beam (variant A) from the house kit, wearing the house timber material (FEAT.660)"
+		},
+		"house_gate_beam_b": {
+			"path": "res://assets/house_parts/beam-b.glb",
+			"width": 2.0,
+			"depth": 0.1,
+			"height": 0.18,
+			"centre": false,
+			"material": "timber",
+			"kit": "house-parts",
+			"item": 3,
+			"what": "a hewn timber gate beam (variant B) from the house kit, wearing the house timber material (FEAT.660)"
+		},
+		"house_gate_beam_c": {
+			"path": "res://assets/house_parts/beam-c.glb",
+			"width": 2.0,
+			"depth": 0.1,
+			"height": 0.18,
+			"centre": false,
+			"material": "timber",
+			"kit": "house-parts",
+			"item": 4,
+			"what": "a hewn timber gate beam (variant C) from the house kit, wearing the house timber material (FEAT.660)"
+		},
 		"tharbad_city_wall_a": {
 			"path": "res://assets/house_parts/tharbad/city-wall-a.glb",
 			"width": 4.0,
