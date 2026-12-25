@@ -778,7 +778,7 @@ static func rim_ground(icon: Node3D, box: AABB, ground: Callable) -> float:
 ## depth, any other model gets the crag. Never both: a crag stretched under a plan's own plinth showed as a dark plate round it.
 static func lay_foot(icon: PortalIcon, box: AABB, depth: float, look: Dictionary) -> void:
 	if icon.has_meta(HouseKitCrown.PLAN_FOOT_META):
-		HouseKitCrown.sink_plan_foot(icon, depth)
+		HouseKitCrown.sink_plan_foot(icon, depth - box.position.y)
 	else:
 		add_foot(icon, box, depth, look)
 

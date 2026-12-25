@@ -1335,25 +1335,22 @@ static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, cata
 ## A gem's levels switch at this share of the distances of a house's (a castle is 48 m across: from inside it every piece stood within the
 ## near level's reach).
 const GEM_LOD: float = 0.5
-static var gem_drafts: Dictionary[String, HouseDraft] = {}
-
-
-static func gem_draft(space_id: String) -> HouseDraft:
-	if not gem_drafts.has(space_id):
+static func gem_draft(kept: Dictionary, space_id: String) -> HouseDraft:
+	if not kept.has(space_id):
 		var src := gem_plan(space_id)
 		if src.is_empty():
 			return null
 		var made := HouseDraft.new(space_id, plan_walls(src), false)
 		made.lay_scale = GEM_LOD
-		gem_drafts[space_id] = made
-	return gem_drafts[space_id]
+		kept[space_id] = made
+	return kept[space_id]
 
 
 ## The drafts of the plans drawn as gems, made a slice at a time (the parts on the loader's workers, the meshes in `until` slices on the
 ## main thread): true when every one is ready, so that stand_gem() only hangs the kept meshes.
-static func warm_gems(until: int) -> bool:
+static func warm_gems(kept: Dictionary, until: int) -> bool:
 	for space_id: String in gem_ids():
-		var draft := gem_draft(space_id)
+		var draft := gem_draft(kept, space_id)
 		if draft != null and not draft.step(until):
 			return false
 	return true
@@ -1367,13 +1364,13 @@ static func gem_ids() -> Array[String]:
 	return found
 
 
-static func stand_gem(space_id: String) -> Node3D:
+static func stand_gem(kept: Dictionary, space_id: String) -> Node3D:
 	var src := gem_plan(space_id)
 	if src.is_empty():
 		return null
 	var holder := Node3D.new()
 	holder.name = "Fort"
-	var draft := gem_draft(space_id)
+	var draft := gem_draft(kept, space_id)
 	if not draft.ready():
 		if draft.task >= 0:
 			draft.finish_task()
@@ -1382,7 +1379,7 @@ static func stand_gem(space_id: String) -> Node3D:
 		draft.lay()
 		draft.laid = true
 		if not draft.pour.kinds.is_empty():
-			gem_drafts[space_id] = draft
+			kept[space_id] = draft
 	for node: MeshInstance3D in draft.pour.nodes():
 		if TypedRead.flag(src, "old"):
 			node.set_instance_shader_parameter("house_age", OLD)
