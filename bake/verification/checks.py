@@ -797,7 +797,7 @@ def verify_masonry(w, expect):
     from bake.verification import world_rules
     frames = json.loads(pack.read_header(os.path.join(w.folder, "cave_shell.bin"))[0]).get("frames") or {}
     hand = {room: form for form, rooms in (paths.read_json(os.path.join(PROJECT, "data", "cave_shell_pilot.json")).get("finish") or {}).items() for room in rooms}
-    faults = world_rules.masonry_faults(frames, hand, masonry.forms(mapxml.default_map()))
+    faults = world_rules.masonry_faults(frames, hand, masonry.forms(w.edges(), mapxml.default_map()))
     expect(not faults, told("a cave room is drawn in its owner's form", faults), "masonry", len(faults))
 
 
