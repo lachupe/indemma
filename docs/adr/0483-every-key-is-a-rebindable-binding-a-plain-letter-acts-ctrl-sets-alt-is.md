@@ -1,5 +1,5 @@
 # 0483 — Every key is a rebindable binding; a plain letter acts, Ctrl sets, Alt is the alternative
-Status: accepted
+Status: accepted, revised in part by 0556
 Date: 2026-12-21 (merge; the decisions date from 2026-09-23 to 2026-12-21)   Decided by: the user
 Tags: ui, input, hud, client   Tickets: FEAT.365, FEAT.478, FEAT.619, FEAT.670, FEAT.370, FIX.1113, FIX.1278, FIX.1397
 Replaces: 0117, 0236, 0238, 0430, 0452, and the key rules of 0148, 0164, 0338 and 0359
@@ -26,15 +26,15 @@ Replaces: 0117, 0236, 0238, 0430, 0452, and the key rules of 0148, 0164, 0338 an
 
 **What the shipped keys mean**
 
-9. A plain letter acts, Alt with a letter is its alternative, Ctrl with a letter sets a variable or a mode. (from 0430)
+9. (revised by ADR 0556) A plain letter acts, Alt with a letter is its alternative, Ctrl with a letter sets a variable or a mode. (from 0430)
 10. A camera, view, display or interface function goes in a menu or another clickable control, never on a letter key or Tab, unless the user names the letter. Named: M (large map) and I (inventory), each also in a menu; V (first person) "for now"; the Ctrl letters of 11. If it is unclear whether a function counts as play, ask the user. (from 0117, 0430)
-11. T tell, R reply, G group tell, N narrate; the ghost on Alt+W A S D Q E; stat on Alt+P beside P's sheet; Ctrl+T target, Ctrl+D door, Ctrl+W wimpy, Ctrl+M mood, Ctrl+L the Log and the transcript (two modes since ADR 0554). Ctrl+T and Ctrl+D open with the current value to edit. (from 0430)
+11. (revised by ADR 0556) T tell, R reply, G group tell, N narrate; the ghost on Alt+W A S D Q E; stat on Alt+P beside P's sheet; Ctrl+T target, Ctrl+D door, Ctrl+W wimpy, Ctrl+M mood, Ctrl+L the Log and the transcript (two modes since ADR 0554). Ctrl+T and Ctrl+D open with the current value to edit. (from 0430)
 12. Rows whose modifier picks a verb keep it: the keypad (Ctrl opens, Alt closes, Shift sets `$door` to `$map.door.DIR DIR`, Ctrl+Shift escapes) and Ctrl+F for the followers' orders. The editing keys and the developer and keys-window chords stay. (from 0430; the value of `$door` from 0164)
 13. No shipped binding presses an action bar slot; the guide and docs say slots are bindable. No shipped binding files a bug report; F11 does so in the user's own core only. Alt+1 to Alt+6 are `#quick 1` to `#quick 6`; a button keeps its number while it stands and shows its key. The class starters' F2 to F4 attacks and F1, F5 to F8 stay. (from 0452)
 
 **Lists, peeks and prompts**
 
-14. `#list NAME = a, b, c` gives a list its options; `KEY = #cycle NAME` puts it on a key. A tap toggles the current option and the last other one chosen. Holding the modifier and tapping steps through the list, a strip marking the candidate; letting go commits, and the option left becomes the partner. Escape, or keys cut off, chooses nothing. The setting owns the list and applies a choice by its own command. `cast` and `alert` ship with no key. (from 0238, 0430)
+14. `#list NAME = a, b, c` gives a list its options; `KEY = #cycle NAME` puts it on a key. A tap toggles the current option and the last other one chosen. Holding the modifier and tapping steps through the list, a strip marking the candidate; letting go commits, and the option left becomes the partner. Escape, or keys cut off, chooses nothing. The setting owns the list and applies a choice by its own command. `cast` and `alert` ship with no key (`cast`: revised by ADR 0556). (from 0238, 0430)
 15. What a held key shows is a row of one owner, asked for by `#peek NAME`. Alt is `#peek reveal`; only the left Alt with no Ctrl counts. (from 0238)
 16. `#prompt [-value=WORD] [-pick=VAR] LABEL: COMMAND` is the one prompt path. `-value` fills the field as it opens (a variable not set reads empty). `-pick` puts a box first with the variable's comma-separated list, stepped by Up and Down and listed by its button; its word leads `$0`, and Enter with it empty sends nothing. No tell-only commands: `$tell` (the last teller) and `$tellers` (all, newest first) are read-only. (from 0430)
 
