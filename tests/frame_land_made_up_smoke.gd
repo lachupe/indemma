@@ -5,7 +5,7 @@ extends "res://tests/test_support.gd"
 # body of sea (bed -1.5, level 0) and its east half open land standing 3 up, rock never drawn. The file decodes; the land's mesh is built with a face
 # at the drop; the water sheet is at the body's level, as the sea's; a room's middle in the body is a room of the sea, whose water the land's sheet draws alone. FIX.449: the surround's
 # rock round a room under rock a storey up keeps under the land's rooms and water (SurroundField.cap_at()). The land is cut at the storey
-# shown (the east half is storey 1's), FIX.711: under the open sky a column with no room drawn at the storey shown or under it stands whole whatever the storey shown;
+# shown (the east half is storey 1's), FIX.711: under the open sky a column with no room drawn at the storey shown stands whole whatever the storey shown;
 # a column in the rectangle of such a room has no point or face over the shown storey's cut.
 # FIX.504: a room drawn with the storey shown has no land over its floor, whatever the cut or the land's height there.
 # FEAT.261, the frame's edge (check_edge(), a frame of 12 by 10 cells): no skirt; the land falls to the far level at its border, so no
