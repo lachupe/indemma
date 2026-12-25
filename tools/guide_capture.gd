@@ -120,13 +120,13 @@ func run() -> void:
 	await take("settings-client")
 	app.main_menu.close_settings()
 
-	link.feed([["MMapper.Char.Equipment", {"owner": "you", "items": [
+	link.feed([[Protocol.MMAPPER_CHAR_EQUIPMENT, {"owner": "you", "items": [
 		{"slot": "head", "label": "worn on head", "name": "a reinforced leather helm", "count": 1, "condition": "flawless", "flags": []},
 		{"slot": "body", "label": "worn on body", "name": "a weathered travelling cloak", "count": 1, "condition": "good", "flags": []},
 		{"slot": "wielded", "label": "wielded", "name": "a steel longsword", "count": 1, "condition": "flawless", "flags": []},
 		{"slot": "back", "label": "worn on back", "name": "a leather backpack", "count": 1, "condition": "good", "flags": ["container"]},
 	]}]])
-	link.feed([["MMapper.Char.Inventory", {"items": [
+	link.feed([[Protocol.MMAPPER_CHAR_INVENTORY, {"items": [
 		{"name": "a loaf of waybread", "count": 3, "condition": null, "flags": []},
 		{"name": "a waterskin", "count": 1, "condition": "full", "flags": []},
 		{"name": "a brass lantern", "count": 1, "condition": "lit", "flags": []},
@@ -136,9 +136,9 @@ func run() -> void:
 	await take("inventory")
 	app.commands.run("#window inventory")
 
-	link.feed([["MMapper.Session.State", {"role": "driving", "trade": 1}]])
+	link.feed([[Protocol.MMAPPER_SESSION_STATE, {"role": "driving", "trade": 1}]])
 	app.trade_windows.open_shop("Angdil")
-	link.feed([["MMapper.Shop.List", {"keeper": "Angdil", "query": "", "paged": false, "complete": true, "rows": [
+	link.feed([[Protocol.MMAPPER_SHOP_LIST, {"keeper": "Angdil", "query": "", "paged": false, "complete": true, "rows": [
 		{"number": 470, "count": 41, "name": "blood-encrusted helms", "singular": "blood-encrusted helm",
 			"condition": "flawless", "age": "new", "priceCopper": 9700, "priceText": "4 gold 17 silver", "group": 0},
 		{"number": 513, "count": 14, "name": "great helms", "singular": "great helm",
