@@ -43,6 +43,7 @@ const TURF := Color("6e7c43")
 const FLECK := Color("7d8a4c")
 const GRASS_CELL: float = 1.5
 const ROOMY: float = 0.15
+const EAVES: float = 1.7
 const HOME_STONE := Color("85807a")
 const HOME_RIM := Color("b8b1a2")
 const HOME_LIGHT := Color("f2cc73")
@@ -349,16 +350,20 @@ func read_plots() -> void:
 			held[plot.id] = plot
 
 
+func padded(plot: Plot) -> Rect2:
+	return plot.rect.grow(EAVES) if grow > 1.0 and plot.kind == HOUSE else plot.rect
+
+
 func crop_start(axis: int, first: float, window: float) -> float:
 	var starts: Array[float] = [first]
 	for plot: Plot in plots:
-		starts.append(plot.rect.position[axis])
+		starts.append(padded(plot).position[axis])
 	var best := first
 	var most := -1.0
 	for start: float in starts:
 		var score := 0.0
 		for plot: Plot in plots:
-			if plot.rect.position[axis] >= start - 0.01 and plot.rect.end[axis] <= start + window + 0.01:
+			if padded(plot).position[axis] >= start - 0.01 and padded(plot).end[axis] <= start + window + 0.01:
 				score += plot.rect.get_area() * (ROOMY if plot.kind == OPEN else 1.0)
 		if score > most + 0.001:
 			most = score
@@ -367,9 +372,9 @@ func crop_start(axis: int, first: float, window: float) -> float:
 
 
 func crop(inner: Vector2) -> void:
-	var bounds := plots[0].rect
+	var bounds := padded(plots[0])
 	for plot: Plot in plots:
-		bounds = bounds.merge(plot.rect)
+		bounds = bounds.merge(padded(plot))
 	var window := inner / (minf(inner.x / bounds.size.x, inner.y / bounds.size.y) * grow)
 	var low := bounds.position
 	for axis: int in 2:
@@ -378,7 +383,7 @@ func crop(inner: Vector2) -> void:
 	var keep := Rect2(low, window).grow(0.01)
 	var lost: Dictionary[String, bool] = {}
 	for plot: Plot in plots:
-		if not keep.encloses(plot.rect):
+		if not keep.encloses(padded(plot)):
 			lost[plot.id] = true
 	for anchor: String in crowns:
 		var rooms := TypedRead.arr(TypedRead.dict(crowns, anchor), "rooms")
@@ -406,12 +411,12 @@ func seat(row: Dictionary) -> void:
 	var inner := high - low
 	if grow > 1.0:
 		crop(inner)
-	var bounds := plots[0].rect
+	var bounds := padded(plots[0])
 	if not ring.is_empty():
 		bounds = bounds.merge(SmallRing.bounds(ring))
 	base = plots[0].floor
 	for plot: Plot in plots:
-		bounds = bounds.merge(plot.rect)
+		bounds = bounds.merge(padded(plot))
 		base = minf(base, plot.floor)
 	scale = minf(inner.x / bounds.size.x, inner.y / bounds.size.y)
 	rim = Rect2(bounds.get_center() - inner * 0.5 / scale, inner / scale)
