@@ -5,12 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "842a208f4c50", "verdict": "land", "check": ["way_placement_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1711.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+owner: "Bugfixing"
 verification: {"scenario": "The entrances at 8464 north, 101335 and 8020 stand at their ways after the bake"}
 topic_plan: "self"
 fast_check: "way_placement_smoke"
 deep_check: "landing gate and the picture or count named in the verification"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1225d"
+worktree: "mume3d-bf-joint"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/bugfixing-joint-1225d", "started": "2026-12-25T13:08:16Z"}
 ---
 
 # FIX.1711 — way_placement_smoke red after nb1225: 93651's way down off its plate, 101335 down / 8020 wrong builder or rise
