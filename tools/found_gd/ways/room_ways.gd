@@ -15,6 +15,7 @@ const SIDE_CLEAR: float = 1.6
 
 static var _loaded: bool = false
 static var _kind_rules: Array[Dictionary] = []
+static var _landscape: RegEx
 static var _up_words: RegEx
 static var _down_words: RegEx
 static var _door_rules: Array[Dictionary] = []
@@ -36,7 +37,9 @@ static func load_rules() -> bool:
 	for row: Variant in _rules.get("kinds", []):
 		var pattern := RegEx.create_from_string("(?:%s)(?!%s)" % [row["words"], _rules["not_before"]])
 		if pattern != null and pattern.is_valid():
-			_kind_rules.append({"kind": str(row["kind"]), "words": pattern, "sided": bool((row as Dictionary).get("sided", false))})
+			_kind_rules.append({"kind": str(row["kind"]), "words": pattern, "sided": bool((row as Dictionary).get("sided", false)),
+				"of_the_land": bool((row as Dictionary).get("of_the_land", false))})
+	_landscape = RegEx.create_from_string(str(_rules["landscape"]))
 	_up_words = RegEx.create_from_string(str(_rules.get("up", "\\bup\\b")))
 	_down_words = RegEx.create_from_string(str(_rules.get("down", "\\bdown\\b")))
 	_door_rules.clear()
@@ -186,7 +189,7 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String, overl
 		var said: String = said_of_kind(candidates, best)
 		result["material"] = material_for(str(best["kind"]), said if not said.is_empty() else built_of(catalogue, overlay, id, direction), terrains)
 		var lowered: String = str(best["sentence"]).to_lower()
-		var found: RegExMatch = (_kind_rules[int(best["priority"])]["words"] as RegEx).search(lowered)
+		var found: RegExMatch = of_the_way(_kind_rules[int(best["priority"])], lowered)
 		var sides: Array[String] = RoomProps.directions_near(lowered, found) if found != null else ([] as Array[String])
 		result["side"] = sides[0] if sides.size() == 1 else ""
 		result["side_room"] = str(best["room"])
@@ -234,6 +237,30 @@ static func better(a: Dictionary, b: Dictionary) -> bool:
 		return str(a["room"]) < str(b["room"])
 	return str(a["sentence"]) < str(b["sentence"])
 
+const VIEW_CUTS: Array[String] = [", ", "; ", " while ", " whereas ", " but ", " which "]
+
+static func clause_of(text: String, start: int, end: int) -> String:
+	var before: String = text.substr(0, start)
+	var clause_from: int = 0
+	var clause_to: int = text.length()
+	for cut: String in VIEW_CUTS:
+		var at: int = before.rfind(cut)
+		if at >= 0:
+			clause_from = maxi(clause_from, at + cut.length())
+		var after: int = text.find(cut, end)
+		if after >= 0:
+			clause_to = mini(clause_to, after)
+	return text.substr(clause_from, clause_to - clause_from)
+
+static func of_the_way(rule: Dictionary, said: String) -> RegExMatch:
+	var pattern: RegEx = rule["words"]
+	if not bool(rule["of_the_land"]):
+		return pattern.search(said)
+	for found: RegExMatch in pattern.search_all(said):
+		if _landscape.search(clause_of(said, found.get_start(), found.get_end())) == null:
+			return found
+	return null
+
 static func gather(catalogue: MapCatalogue, id: String, direction: String, into: Array[Dictionary]) -> void:
 	var other_way: bool = MapPresentation.visible_exit(catalogue.room_table.exit_of(id, MapPresentation.opposite(direction)))
 	for where: String in ["name", "description"]:
@@ -250,7 +277,7 @@ static func gather(catalogue: MapCatalogue, id: String, direction: String, into:
 			if where == "name" and score > 0:
 				score += 1
 			for priority: int in range(_kind_rules.size()):
-				var found: RegExMatch = (_kind_rules[priority]["words"] as RegEx).search(said)
+				var found: RegExMatch = of_the_way(_kind_rules[priority], said)
 				if found != null and not (score == 0 and bool(_kind_rules[priority]["sided"])):
 					into.append({"score": score, "priority": priority, "kind": _kind_rules[priority]["kind"],
 						"room": id, "where": where, "match": found.get_string(), "sentence": sentence.strip_edges()})

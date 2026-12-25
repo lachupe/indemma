@@ -35,7 +35,7 @@ SCREEN = "bramble"
 SCREEN_OFF = 0.45
 SCREEN_DEEP = 0.8
 STOUT = 1.0
-LONG_ENOUGH = ("log", "post", "block")
+LONG_ENOUGH = ("log", "post")
 OVER = {True: (0.02, 0.07), False: (0.05, 0.45)}
 HERO_SHARE = 0.17
 ROLES = ("core", "hero", "cover", "filler", "enclosure", "join")
@@ -153,7 +153,7 @@ def bases(g, ps, ground, floor):
 
 def raised(sp, g, ps, ground, floor=None, k=1.0):
     """The standing pieces `ps` of side `g`, each that closes the side made tall enough to close it at eye height, never lower than it was."""
-    up = [p for p in ps if p.lift <= 0 and p.mesh not in sp.sparse.MESHES and not (p.mesh == "block" and p.cap <= 0) and p.h > way_clear.CLEAR_H * k
+    up = [p for p in ps if p.lift <= 0 and p.mesh not in sp.sparse.MESHES and p.h > way_clear.CLEAR_H * k
           and ((p.role in ROLES and stout(sp, p, k)) or (p.role in ROLES + ("small",) and sp.closes(p, k)))]
     if not up or g.floor is not None:
         return ps
@@ -162,10 +162,7 @@ def raised(sp, g, ps, ground, floor=None, k=1.0):
         lo, hi = OVER[p.kind in sp.STRAIGHT_KINDS]
         top = float(b) + (gap_rule.CLOSE_H + random.Random("%s:%.2f:%.2f" % (g.key, p.u, p.v)).uniform(lo, hi)) * k
         top = min(top, float(foot) + p.most)
-        if p.z + p.h + p.cap >= top:
-            continue
-        if p.mesh == "block":
-            p.cap = top - p.z - p.h
+        if p.z + p.h >= top:
             continue
         if p.role == "hero":
             p.z = min(p.z, round(float(foot) - HERO_SHARE * (top - float(foot)) / (1.0 - HERO_SHARE), 2))

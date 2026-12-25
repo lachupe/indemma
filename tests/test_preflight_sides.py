@@ -5,6 +5,7 @@ names the world it ran on (F4).
 
     python3 -m unittest tests.test_preflight_sides
 """
+import gzip
 import hashlib
 import json
 import os
@@ -97,10 +98,31 @@ class KeptWorld(unittest.TestCase):
             self.assertEqual(preflight.sides_probe("map.xml", self.world, self.tmp), preflight.NOT_RUN)
         self.assertIn("sides: NOT RUN", " ".join(str(c) for c in said.call_args_list))
 
+    def test_the_copy_wears_this_codes_kit_table_and_nothing_else_changes(self):
+        old = {"hall": {"base": "worked", "files": {"gate": "../old/gate.glb", "wall": "wall.glb"}}, "cave": {"files": {"gate": "../old/gate.glb"}}}
+        new = {"hall": {"base": "worked", "files": {"gate": "../new/gate.glb", "wall": "wall.glb"}}, "cave": {"files": {"gate": "../old/gate.glb"}}}
+        way = {"kit": "hall", "piece": "gate", "file": "old/gate", "drawn": "old/gate", "arch": "old/gate"}
+        wide = {"kit": "hall", "piece": "hung", "of": "gate", "file": "look/x/gate", "arch": "old/gate"}
+        other = {"kit": "cave", "piece": "gate", "file": "old/gate"}
+        path = os.path.join(self.world, "edges.json.gz")
+        with gzip.open(path, "wt") as handle:
+            json.dump({"kit_table": old, "edges": [{"a": "1", "doorway": way}, {"a": "2", "climb_doorway": wide, "doorway": other}]}, handle)
+        with mock.patch("bake.room_rules.wall_kits.kit_path", side_effect=lambda own: own), \
+                mock.patch("bake.edges.kit_face.model_file", side_effect=lambda own: own.replace("../", "").replace(".glb", "")):
+            self.assertEqual(preflight.renew_kits(self.world, new), (1, 4))
+            with gzip.open(path, "rt") as handle:
+                doc = json.load(handle)
+            self.assertEqual(preflight.renew_kits(self.world, new), (0, 0), "a copy with this code's table is left")
+        self.assertEqual(doc["kit_table"], new)
+        self.assertEqual(doc["edges"][0]["doorway"], {**way, "file": "new/gate", "drawn": "new/gate", "arch": "new/gate"})
+        self.assertEqual(doc["edges"][1]["climb_doorway"], {**wide, "arch": "new/gate"})
+        self.assertEqual(doc["edges"][1]["doorway"], other)
+
     def test_a_rule_failure_or_a_crash_is_red(self):
         with mock.patch.object(preflight, "kept_world", return_value=[]), mock.patch("builtins.print"), \
                 mock.patch.object(preflight, "layout_changes", return_value=[]), \
-                mock.patch.object(preflight, "world_named", return_value="the release K1"):
+                mock.patch.object(preflight, "world_named", return_value="the release K1"), \
+                mock.patch.object(preflight, "renew_kits", return_value=(0, 0)):
             with mock.patch.object(preflight, "side_rules", return_value=({"T10": 90}, 0, "  T10 failures: 90\n")):
                 self.assertEqual(preflight.sides_probe("map.xml", self.world, self.tmp), 1)
             with mock.patch.object(preflight, "side_rules", side_effect=KeyError("dress:x:top")):

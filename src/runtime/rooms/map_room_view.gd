@@ -280,6 +280,7 @@ func take_side(side: int, closed: Dictionary) -> void:
 func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	FrameBudget.begin(&"room.tail")
 	RoomCliffs.build_corner_masses(self)
+	ChasmWell.build(self, catalogue)
 	RoomPlinths.build_terrace(self, catalogue, overlay)
 	FrameBudget.begin(&"room.soil")
 	SoilSkirt.build(self, catalogue, overlay)
@@ -319,6 +320,7 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	end_build()
 
 func end_build() -> void:
+	build_shade()
 	soil = {}
 	room_sink = null
 	_catalogue = null
@@ -555,7 +557,7 @@ static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, m
 	if not (layout.has_elevation() or layout.has_land()) or (miniature and not open):
 		return [result, []]
 	var own: float = layout.ground.open_lift(id) if open else layout.ground.raise_of(id)
-	if ElevationRead.on_grid(layout, id) and not open:
+	if (ElevationRead.on_grid(layout, id) or layout.ground.on_slope(id)) and not open:
 		return [result, []]
 	for side: int in range(4):
 		var step: Dictionary = catalogue.layout.ground.across(id, side).duplicate()
@@ -722,7 +724,7 @@ static func cell_edge_key(cell: Vector3i, side: int) -> String:
 const SHADES: Array[Color] = Palette.WALL_SHADES
 
 func shaded_material(mesh: Mesh, shade: int, tone: Color = Color.WHITE, country: bool = false) -> ShaderMaterial:
-	var step: int = clampi(shade, 0, SHADES.size() - 1)
+	var step: int = SHADES.find(Color.WHITE) if WallKits.even(CaveKit.kit_of(mesh)) else clampi(shade, 0, SHADES.size() - 1)
 	if not _shaded.has(mesh):
 		_shaded[mesh] = {}
 	var known: Dictionary = _shaded[mesh]
@@ -873,6 +875,22 @@ var doors_away: Array[bool] = []
 var kept_clear: Array[Rect2] = []
 
 const CEILING_HEIGHT: float = 3.3
+const SHADE: String = "Shade"
+const SUNLESS: String = "NO_SUNDEATH"
+
+func build_shade() -> void:
+	if not ceiled or sky != BakedRooms.ROOFED or open_over or has_node(SHADE):
+		return
+	if str(_catalogue.field(id, "sundeath", "")) != SUNLESS:
+		return
+	var sheet := MeshInstance3D.new()
+	sheet.name = SHADE
+	sheet.mesh = MaterialLibrary.shapes().plane(Vector2(Grid.SIZE, Grid.SIZE))
+	sheet.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.CULL_OFF)
+	sheet.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	DrawReach.shadow_only(sheet)
+	sheet.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, CeilingScript.standard_edge() * wall_scale, 0.0))
+	add_child(sheet)
 
 func set_ceiling(on: bool) -> void:
 	if not ceiled or CaveRoomField.takes_ceiling(self):

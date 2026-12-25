@@ -281,6 +281,10 @@ func piece(room: Node3D, customs: Array[Color], hung: bool = true) -> MultiMeshI
 	return batch
 
 func classes_and_walks() -> void:
+	var spare := Color(-0.3, 2.0, 0.5, 0.0)
+	check(is_equal_approx(DistanceDial.size_at(shipped, 0.0, spare), 1.0) and DistanceDial.size_at(shipped, 0.3 + DistanceDial.grow(shipped), spare) <= 0.001,
+		"a thinned cover piece stands whole near and is gone past its end")
+	check(DistanceDial.size_at(shipped, 1.0, Color(-0.3, 2.0, 0.5, 1.0)) > 0.0, "a hung piece's packed pivot is no end")
 	var room := Node3D.new()
 	root.add_child(room)
 	var tree := Color(0.0, float(DistanceDial.TREE), 0.4, 0.0)
