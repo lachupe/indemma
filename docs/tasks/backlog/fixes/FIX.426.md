@@ -76,3 +76,7 @@ Implemented: `RoomCeiling.drawn_alike()` + `floor_of()` gating hall/vault/timber
 Validation: `ceilings_smoke.gd` on store map PASS (4427/4427; Hall of Lore 37246 and Great Hall 9242 at 0 gaps; 34285 at 10 cell / 42 laid gaps), `quick_gate.sh --landing` PASSED (4/4 Godot + 233 Python modules), `handover_check.sh` ok, independent review Verdict LAND.
 Next action: coordinator landing of slice 1 (`PLEASE LAND` message `107cf3710fde`, report `f3abaf689142`; runtime-only, no bake); slice 2 to decide open sides across a storey step and restore `ceilings_smoke.gd` assertions.
 Blockers / unverified: open sides across a storey step remain a design call for slice 2.
+
+## Finding 2026-12-25 evening (Bugfixing)
+
+No code changed. In the game's layout the slots are left in exactly seven pairs of hewn Moria rooms round 34285: 34063/34269, 34377/38128, 34354/34355, 34355/34356, 34356/34357, 34341/34378, 34379/34380; everywhere else there is none, the Great Hall included. At these the floors step by 4.0 to 9.2 without a stair or slope, so a skirt from the higher ceiling would stand as a wall in an open way. Proposal: no ceiling change; the slots go with the stairs or ramps of the parked Moria work (FIX.1232, FEAT.451 stage 5, FEAT.755; House kit), then the two assertions come back. With it: RoomCeiling.plan_for() compares nominal tops and leaves out the relief's lift. Details: storage/topics/bugfixing-1224b/426-findings.md.
