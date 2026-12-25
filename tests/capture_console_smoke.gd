@@ -305,10 +305,10 @@ func check_rooms_ready_busy(console: CaptureConsole) -> void:
 	check(not console.events.parts()["rooms_ready"] and "pending" in console.events.busy().get("rooms_ready", {}).get("window", []),
 		"Pending rooms hold rooms_ready back and busy names pending: %s" % [console.events.busy()])
 	window.pending.clear()
-	window.surround.building = true
-	check(not console.events.parts()["rooms_ready"] and "surround" in console.events.busy().get("rooms_ready", {}).get("window", []),
-		"A building surround holds rooms_ready back and busy names surround: %s" % [console.events.busy()])
-	window.surround.building = false
+	window.horizon.building = true
+	check(not console.events.parts()["rooms_ready"] and "horizon" in console.events.busy().get("rooms_ready", {}).get("window", []),
+		"A building horizon holds rooms_ready back and busy names horizon: %s" % [console.events.busy()])
+	window.horizon.building = false
 	check(console.events.parts()["rooms_ready"] and window.busy_reasons().is_empty(),
 		"Clearing each blocker restores rooms_ready and empties busy_reasons: %s" % [window.busy_reasons()])
 
