@@ -16311,11 +16311,10 @@
 		},
 		"space:house-15120": {
 			"display": "instance",
-			"evidence": "FIX.1364: 15120 The Huge Wooden Building takes the Dunland longhouse, 2 x 1 cells over 15120 and 15121, outside on a level pad at its main way's floor, its inside an instance (MAPEDIT.1272, the user: \"We need a new long 2x room model\")",
+			"evidence": "FIX.1364: 15120 The Huge Wooden Building is the house kit's own two-room timber hall (data/house_kit/outer_crowns.json, the house of the pictures MAPEDIT.1272 was closed on), 2 x 1 cells over 15120 and 15121, outside on a level pad at its main way's floor, its inside an instance (MAPEDIT.1272, the user: \"We need a new long 2x room model\")",
 			"front": "mume:12999277 south",
 			"house_model": true,
 			"icon": "house",
-			"model": "res://assets/props/meshy-next/Dunland_Longhouse.glb",
 			"name": "The Huge Wooden Building",
 			"number": 1750,
 			"origin": "hand",
