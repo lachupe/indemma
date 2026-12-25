@@ -57,3 +57,7 @@ Left over from FIX.1719 (way windows stood off their drawn openings), found by i
 ## Capture
 
 Capture rooms: 101335
+
+## Second cause to expect after nb1300 (2026-12-25)
+
+main since nb1300 (FIX.1417, way.framed_side, bake/edges/edge_pieces.py:framed_sides) walks a framed way at the middle of the side, 'where the frame stands'. FIX.1719 (fix/bugfixing-joint-1225d) moves a way's opening to the middle of the stretch the two rooms share, so for a framed way whose rooms share only part of a side the frame no longer stands at the side's middle. The walk should take way.window_at there. Read from code, not measured.
