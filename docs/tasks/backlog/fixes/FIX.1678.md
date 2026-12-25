@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "d7bbd20e8c80", "verdict": "hold", "check": ["shader_compile_smoke"], "remaining": "plate_top as a plain uniform on the opened twin, no instance uniform; a test of the real model foot", "source": "storage/topics/bugfixing-1224b/review-independent-1678.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1678 — Ruined Farmhouse 113746: the near half of the ruin's floor is black, with grass growing out of it
@@ -53,3 +54,16 @@ Found by Bugfixing on 2026-12-25 while judging FIX.1675's pictures, main 220527f
 ## Note 2026-12-25
 
 2026-12-25 (Bugfixing), main 56b35d0fab: judged from four views (storage/topics/bugfixing-1224b/1678-sheet.png; findings 1678-findings.md). The black half is always the half nearer the camera. Ruled out by pictures: missing land, the land's cut, sun shadow, the room layers, and FIX.1685's fault (its branch changes nothing here). Reading of the pictures, not proven by a run: the grey 'floor' is a slanting piece of the model House_Ruined.glb itself; the opening of a house toward the camera cuts it away on the near side, and what then shows is the inside of the model's base, black, with the grass of the land standing through it. Next: capture with the house opening off to prove it; then keep the model's floor from being cut, or let the land show there. Other rooms with House_Ruined.glb should show the same.
+
+## Independent review 2026-12-25 · d7bbd20e8c80 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: d7bbd20e8c80
+- verdict: hold
+- check: shader_compile_smoke
+- remaining: plate_top as a plain uniform on the opened twin, no instance uniform; a test of the real model foot
+- source: storage/topics/bugfixing-1224b/review-independent-1678.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
