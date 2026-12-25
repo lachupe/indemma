@@ -109,3 +109,7 @@ Cause (proven from data/world/edges.json.gz): 17856 and 17860 have four closed D
 ## Aligned with House kit 2026-12-24
 
 House kit takes this (board b7f5e1fe8dc4); nobody else starts it.
+
+## Closing review 2026-12-25
+
+Held. Same as MAPEDIT.714 (room 17860, same code and picture): needs the Numenorean battlement placed and a picture of 17860.
