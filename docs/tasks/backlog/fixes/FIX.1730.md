@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-25
 
 Moved out of FIX.1683 (small faults of the closing pictures). Picture storage/rented/results/fix-sentry-floor-1685-1225-1225-021809-2451552/pics/s-93651-user.png: a flat face with a round green door in a pale ring and two round windows stands free west of the sentry house's own west wall, on the side of 11214 east. No hobbit house is there. Acceptance: the front is gone or is the sentry house's own fitting door; the way in stays visible and clickable; every other place with a front of another people's house is counted and listed.
+
+## The user, 2026-12-25
+
+"Oh, yeah. The door just appeared out of nowhere. Please, make sure to dig to the root causes of such error." So the ticket also asks: which change brought the door, the chain from the drawn door back to the step that should have refused it, and a check over the whole map that is red on this place before the cure.
