@@ -9,11 +9,12 @@ owner: "Tickets Verification"
 request_id: "929c3dc503faa04cfcc28707ad1d40f5"
 requested_at: "2026-10-31T12:23:32Z"
 landed: "0b5f16233bb8 2026-12-19"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "mapedit/refix-f-1224"
 worktree: "mume3d-refix-f"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-f", "branch": "mapedit/refix-f-1224", "started": "2026-12-24T16:07:09Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "55a2607ebc", "verdict": "land", "check": ["test_props_bake.py"], "remaining": "props bake; picture 108350", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # MAPEDIT.198 — The room description literally says- LITTERED with decaying corpses of animals and bones etc. We hav
@@ -125,3 +126,15 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Note 2026-12-24
 
 Re-fix on mapedit/refix-f-1224 @ 3484a9e105. Cause: the first reading's invented n:4 survived the reread's 'covers', so exactly 4 were drawn; deer/elk corpses drew as human bodies; no bones item. Change: amounts.with_reread drops the kept count for a littered mass; looks.corpse_fits draws animal corpses as carcasses; hand placement of littered bones on 108350 (layout_hand, no bake needed). Unchecked: no tests, bake or screenshot run (machine held); carcasses and the 24-36 pieces show only after the next props bake; no animal skeleton model is installed.
+
+## Independent review 2026-12-25 · 55a2607ebc · verify-reviewer-1225
+
+- reviewer: verify-reviewer-1225
+- model: sonnet
+- day: 2026-12-25
+- sha: 55a2607ebc
+- verdict: land
+- check: test_props_bake.py
+- remaining: props bake; picture 108350
+- source: <storage>/verify-queue/review-mapedit-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
