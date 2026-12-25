@@ -3,7 +3,6 @@ import os
 import shutil
 import sys
 import tempfile
-from itertools import pairwise
 
 import bpy
 import numpy as np

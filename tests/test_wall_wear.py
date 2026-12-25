@@ -3,6 +3,7 @@ import os
 import sys
 import types
 import unittest
+from typing import ClassVar
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -252,7 +253,7 @@ class APlaceWearsItsOwnKit(unittest.TestCase):
 
 
 class AStreetsWallWearsTheTownsKit(unittest.TestCase):
-    TABLE = dict(PLACES, streets={"space:town": {"kits": {"elven": {"house": "street_white", "wall": "plain_street"}}, "houses": ["7"]}})
+    TABLE: ClassVar[dict] = dict(PLACES, streets={"space:town": {"kits": {"elven": {"house": "street_white", "wall": "plain_street"}}, "houses": ["7"]}})
 
     def worn(self, patches, space="space:town", round_it=(), street="house", **more):
         w = World(patches, spaces={space: tuple(patches)}, **more)

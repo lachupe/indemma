@@ -1,6 +1,7 @@
 import os
 import sys
 import unittest
+from typing import ClassVar
 from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -393,7 +394,7 @@ class AnEasedStep(MadeUpKits):
 
 
 class AStreetsWallByWhatStandsBehindIt(MadeUpKits):
-    STREETS = {"kits": {"hall": {"house": "hall_house", "wall": "hall_wall"}}, "houses": ["2"]}
+    STREETS: ClassVar[dict] = {"kits": {"hall": {"house": "hall_house", "wall": "hall_wall"}}, "houses": ["2"]}
 
     def street_face(self, behind, streets=None, town_side=True):
         kits = dict(KITS["kits"], hall_house={"base": "worked", "files": {}}, hall_wall={"base": "worked", "files": {}})
@@ -419,7 +420,7 @@ class AStreetsWallByWhatStandsBehindIt(MadeUpKits):
 
 
 class AWayAnOuterCrownFrames(MadeUpKits):
-    CROWN = {"space:crowned": {"opening": {"width": 2.75, "height": 3.4, "shape": "square", "depth": 0.5}}}
+    CROWN: ClassVar[dict] = {"space:crowned": {"opening": {"width": 2.75, "height": 3.4, "shape": "square", "depth": 0.5}}}
 
     def worn_way(self, space, table):
         record = side(kind="drawn", portal={"space": space, "face": "a"})

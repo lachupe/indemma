@@ -201,7 +201,8 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
         if not (kind == "stone" or (kind == "rock" and p.is_indoor(step, rid)) or (walled_arch and (built or p.is_indoor(step, rid)))) or not wall_packs.available(family):
             return model_face(step, rid) if taken_off(step, rid) else {}
         cause = "building" if built else "stone"
-    wears = room_wear.of(step, rid, patch, family, street=street_of(step, rid, beside) if built and kind == "stone" else "")
+    street = street_of(step, rid, beside) if built and kind == "stone" else ""
+    wears = room_wear.of(step, rid, patch, family, street=street)
     if cause == "cave" and layout.frame_of(rid) == WORLD:
         return model_face(step, rid) if taken_off(step, rid) else {}
     tint = tint_of(step.resolve(wears["from"]).get("materials"), look.read_culture(step.catalogue, step.overlay, step.people, step.sky, wears["from"]))
@@ -212,7 +213,8 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
     face[STANDS] = {"hand": wears["hand"], "rock": p.in_rock(step, rid) or p.natural_city(step, rid), "walled": p.walled_building(step, rid),
                     "says": not wears["default"] and bool(wears["kit"] or wears["look"] or wears["walls"]),
                     "first": room_wear.by_id(min(layout.house(rid) or [rid], key=room_wear.by_id)), "across": rock if rock != family else "",
-                    "places": room_wear.place_kits(step, rid)}
+                    "places": room_wear.place_kits(step, rid),
+                    "street": room_wear.street_kits(step, rid, street) if street else {}}
     note_own(face, step, rid, patch, family, wears)
     stands = face[STANDS]
     if family == "natural" and stands["walled"] and not (stands["rock"] or stands["says"]):
@@ -443,8 +445,18 @@ def owner_of(a_id, a, b_id, b):
     return ("a" if first else "b"), "first"
 
 
+def streets_kit(face, owner, kit):
+    stands = owner.get(STANDS, {})
+    if stands.get("hand") or stands.get("rock") or owner.get("hewn"):
+        return kit
+    street = {**stands.get("street", {}), **face.get(STANDS, {}).get("street", {})}
+    return street.get(kit, kit)
+
+
 def read_owner(face, owner, outside):
-    kit = room_wear.open_kit(str(owner.get("kit", "")))
+    kit = streets_kit(face, owner, room_wear.open_kit(str(owner.get("kit", ""))))
+    if kit != room_wear.open_kit(str(owner.get("kit", ""))):
+        owner["kit"] = kit
     if face.get("roofed", False):
         kit = wall_kits.under_roof(kit)
         kit = face.get(STANDS, {}).get("places", {}).get(kit, kit)
@@ -484,6 +496,9 @@ def one_wall(record, a, b):
             face["of"] = a_id if side == "a" else b_id
     else:
         side, by = ("a" if a else "b"), "alone"
+        lone = a or b
+        if lone.get("roofed"):
+            lone["kit"] = streets_kit(lone, lone, str(lone.get("kit", "")))
         across = (a or b).get(STANDS, {}).get("across")
         if across:
             (a or b)["across"] = across
