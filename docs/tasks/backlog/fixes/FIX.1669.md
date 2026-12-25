@@ -59,3 +59,7 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-24
 
 Rest of FIX.1608 after the bake nb1233. The map has no door at 37392 north and 37927 north, yet a slab stands in half the opening. Pictures a37392-side-north.png, a37927-side-north.png, a9204-side-east.png in storage/topics/feat-633/review-43/claude-1221/after-bake-1224/. Not made by FIX.1608.
+
+## Note 2026-12-25
+
+2026-12-25 (Bugfixing): the slit at 9204 east is FIX.1681's fault (wall panel with faces turned inward). The slab at 37392 north is no door: it goes with the layer 'rooms' and is the plain wall of a neighbouring room on the grid, laid directly behind the doorway; 37392 stands half a room aside, so that wall covers the west half of its opening (storage/topics/bugfixing-1224b/1669-sheet.png). 37927 north has the same 8 m offset. Next: name the room and the rule, count the ways.
