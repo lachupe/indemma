@@ -363,40 +363,49 @@ def slots(s, bx, by, lit=()):
         s.rrect((bx + i * 48, by, bx + 42 + i * 48, by + 44), 4, fill=GOLD if i in lit else (36, 30, 26), seed=6 + i)
 
 
-def mascot(c, cx, fy, s=1.0, pose="wave", seed=0, cloak=MOSS):
+def mascot(c, cx, fy, s=1.0, pose="wave", seed=0, cloak=(104, 118, 134)):
     def p(x, y):
         return (cx + x * s, fy + y * s)
 
     def arm(pts):
         q = [p(*pt) for pt in pts]
-        c.line(q, 8.5 * s, INK)
-        c.line(q, 5.5 * s, cloak)
-        c.circle(q[-1][0], q[-1][1], 5.2 * s, fill=SKIN, width=1.8 * s, seed=seed + 9)
+        c.line(q, 7.5 * s, INK)
+        c.line(q, 4.6 * s, cloak)
+        c.circle(q[-1][0], q[-1][1], 4.4 * s, fill=SKIN, width=1.5 * s, seed=seed + 9)
         return q[-1]
 
-    w = max(1.6, 2.2 * s)
-    ringpts = [p(34 * math.cos(a), 2 + 9 * math.sin(a)) for a in [i * math.tau / 30 for i in range(31)]]
-    c.line(wobble(ringpts, 0.6, seed), 2.6 * s, TEAL)
-    for fx, fyy in ((-13, 0), (13, 0)):
-        c.blob([p(fx - 13, fyy), p(fx - 4, fyy - 7), p(fx + 12, fyy - 5), p(fx + 15, fyy + 2), p(fx, fyy + 6)], fill=SKIN, width=w, seed=seed + 1)
-    c.line([p(-33, -98), p(-31, 3)], 6.5 * s, INK)
-    c.line([p(-33, -98), p(-31, 3)], 3.5 * s, (150, 108, 66))
-    body = [(-22, -5), (-27, -30), (-17, -58), (0, -65), (17, -58), (27, -30), (22, -5), (9, -9), (0, -6), (-9, -9)]
-    c.blob([p(*pt) for pt in body], fill=cloak, width=w, seed=seed + 2)
-    c.circle(*p(0, -78), 17 * s, fill=SKIN, width=w, seed=seed + 3)
-    for i, (qx, qy) in enumerate(((-15, -86), (-9, -94), (0, -97), (9, -94), (15, -86))):
-        c.circle(*p(qx, qy), 7.2 * s, fill=(120, 82, 46), width=1.6 * s, seed=seed + 20 + i)
-    for ex in (-6, 6):
-        c.circle(*p(ex, -79), 2.1 * s, fill=INK, outline=None)
-        c.circle(*p(ex * 1.9, -72), 3.6 * s, fill=(226, 150, 126), outline=None)
-    c.line(smooth([p(-7, -73), p(-3, -68), p(3, -68), p(7, -73)]), 1.9 * s, INK)
-    arm([(-17, -50), (-27, -44), (-32, -40)])
+    w = max(1.6, 2.1 * s)
+    leather = (132, 86, 48)
+    dark_leather = (86, 54, 30)
+    ringpts = [p(36 * math.cos(a), 3 + 9 * math.sin(a)) for a in [i * math.tau / 30 for i in range(31)]]
+    c.line(wobble(ringpts, 0.5, seed), 2.2 * s, TEAL)
+    staff_pts = [p(-36, -124), p(-36, -60), p(-32, 4)]
+    c.line(wobble(smooth(staff_pts), 0.7, seed + 1), 7.0 * s, INK)
+    c.line(wobble(smooth(staff_pts), 0.7, seed + 1), 3.8 * s, (148, 106, 62))
+    lx, ly = -50, -102
+    c.line([p(-36, -120), p(lx, -116), p(lx, ly - 10)], 2.2 * s, INK)
+    c.circle(*p(lx, ly + 4), 16 * s, fill=(246, 214, 118, 95), outline=None, seed=seed + 2)
+    c.rrect((p(lx - 8, ly - 8)[0], p(lx - 8, ly - 8)[1], p(lx + 8, ly + 14)[0], p(lx + 8, ly + 14)[1]), 3 * s, fill=(248, 216, 112), outline=INK, width=2.0 * s, seed=seed + 3)
+    c.blob([p(lx - 10, ly - 8), p(lx, ly - 17), p(lx + 10, ly - 8)], fill=(96, 78, 56), width=1.8 * s, seed=seed + 4)
+    for fx in (-11, 11):
+        c.blob([p(fx - 7, 0), p(fx - 5, -16), p(fx + 6, -16), p(fx + 10, 2), p(fx - 6, 4)], fill=dark_leather, width=w, seed=seed + 5)
+    c.blob([p(-28, -8), p(-34, -46), p(-20, -82), p(0, -88), p(20, -82), p(34, -46), p(28, -8), p(0, -10)], fill=cloak, width=w, seed=seed + 6)
+    c.line([p(-16, -40), p(16, -40)], 4.5 * s, leather)
+    c.blob([p(14, -46), p(32, -46), p(34, -26), p(14, -24)], fill=leather, width=1.8 * s, seed=seed + 7)
+    c.rrect((p(20, -54)[0], p(20, -54)[1], p(28, -42)[0], p(28, -42)[1]), 2 * s, fill=(244, 232, 200), outline=INK, width=1.4 * s, seed=seed + 8)
+    c.circle(*p(0, -96), 14 * s, fill=SKIN, width=w, seed=seed + 10)
+    c.blob([p(-12, -92), p(-8, -74), p(0, -68), p(8, -74), p(12, -92), p(0, -86)], fill=(214, 212, 206), width=1.6 * s, seed=seed + 11)
+    for ex in (-4.5, 4.5):
+        c.circle(*p(ex, -98), 1.8 * s, fill=INK, outline=None)
+    c.blob([p(-30, -104), p(0, -110), p(30, -104), p(16, -98), p(-16, -98)], fill=(86, 98, 114), width=w, seed=seed + 12)
+    c.blob([p(-16, -104), p(-6, -134), p(14, -142), p(12, -120), p(16, -104)], fill=(96, 110, 128), width=w, seed=seed + 13)
+    arm([(-20, -72), (-30, -58), (-34, -50)])
     if pose == "wave":
-        hand = arm([(17, -52), (30, -62), (35, -86)])
-        for rad in (11, 17):
-            c.line([(hand[0] + rad * s * math.cos(a), hand[1] + rad * s * math.sin(a)) for a in (-0.9, -0.5, -0.1)], 1.8 * s, INK)
+        hand = arm([(20, -72), (34, -82), (38, -104)])
+        for rad in (10, 16):
+            c.line([(hand[0] + rad * s * math.cos(a), hand[1] + rad * s * math.sin(a)) for a in (-0.9, -0.5, -0.1)], 1.7 * s, INK)
     else:
-        arm([(17, -52), (32, -56), (46, -62)])
+        arm([(20, -72), (36, -76), (50, -82)])
 
 
 def put_sheet(c, sheet, xy, angle):
