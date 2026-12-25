@@ -48,3 +48,7 @@ Question 1, lift the Great Hall two levels (83 rooms) or keep it (43 rooms): "I 
 ## Note 2026-12-25
 
 Diagram of the Great Hall lift and all ten concept pictures: https://claude.ai/artifact/4jEA9ndHop1dBWXgBujf2A (private to the user). User on the lift: 'I guess we shall try'. Books read; lore.md section 2.2 now quotes them (keep/references/tolkien on arch, not in git). Next: the user's look at the diagram, then the order question.
+
+## Note 2026-12-25
+
+User 2026-12-25, after being asked whether orc caves may go before the 24 December order: 'You do what you need to do to get NOC done'. So Goblin-town (NOC) is built now, ahead of that order, and the open layout details of Goblin-town are decided by this session and recorded here. The other orc places keep waiting.
