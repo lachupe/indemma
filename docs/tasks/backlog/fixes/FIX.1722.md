@@ -6,7 +6,10 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "tests/test_headless_gpu_run.py: unattended runs name the silent audio driver"}
+topic_plan: "self"
+fast_check: "tests/test_headless_gpu_run.py"
+deep_check: "tests/test_play_server.py"
 ---
 
 # FIX.1722 — Unattended runs play the game's sound on the desktop
