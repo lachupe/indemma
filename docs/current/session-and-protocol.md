@@ -304,7 +304,10 @@ figure casts no shadow, and a tint, shell or rim on it shows weaker; silhouette 
 
 `CombatDirector` turns events into what figures do. Fight state is GMCP's; only events are text's. Blows play one
 exchange at a time (MUME has no rounds). The player's opponent is joined by a red tether on the floor; everyone
-fighting the player wears the hostile ring; `CombatCamera` closes in on a fight and gives way to the player's zoom.
+fighting the player wears the hostile ring; `CombatCamera` closes in on a fight and gives way to the player's
+own zoom or pan: while the lines stand it frames everybody in them with their nameplates (`extents()`, `framed()`), about
+two thirds of the picture's shorter side (`FILL`) and inside the part the panels leave free, and it follows only a change
+large enough to see (`FURTHER_BY`, `CLOSER_BY`).
 **Who fights whom** (`CombatTethers`): pairs read from `Room.Chars` `fighting` alone; one fighting the player gets
 the warm tether, the player's target and its foe an amber one, other pairs a faint ochre one; they fade in
 `PAIR_FADE` 0.25 s. **Who is who** (`blow_pair()`): look-alikes are resolved by the `fighting` links, the player's

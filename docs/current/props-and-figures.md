@@ -244,7 +244,7 @@ at his counter stays there anywhere in the picture clear of the bottom bars. A c
 
 A place once given is kept while its holder stays; whoever moves walks.
 
-**The battle line** (FEAT.756, facts `fight.side` and `fight.line`). A fight is laid as lines. `RoomOccupantsLine` decides
+**The battle line** (FEAT.756, facts `fight.side`, `fight.line` and `fight.knot`). A fight is laid as lines. `RoomOccupantsLine` decides
 two things about everybody in it, and `RoomOccupantsFight.fight_places()` only finds the places:
 
 - **Side** (`camp_of()`): the player's company is ours. Working outwards along the blows (`settle()`), whoever fights
@@ -270,11 +270,20 @@ his front line stands before him and the back line's first row is his own, going
 (`field_apart()`). The two front lines stand a weapon's reach apart (`FULL_REACH`, `SADDLE_ROW` round a mounted player).
 Between a front line and its back line lies `LINE_GAP`, wider than between the rows of a line (`RANK_PITCH`), so that
 who is being hit can be told. Where the floor is short this gap closes first, in the steps of `GAPS` (`line_gap()`,
-`tries_of()`), then the spacing, then everybody gets smaller. The rows are wide and shallow and fill from the middle
-outwards, so both sides stand on one axis through the player. A big body takes the room of its own width
+`tries_of()`), then the spacing, then everybody gets smaller. Open floor gives more room between the files (`file_of()`)
+and the rows (`rank_of()`) than the plain crowd's spacing; both come down to it as the crowd closes up. The rows are wide
+and shallow and fill from the middle outwards, so both sides stand on one axis through the player. A big body takes the room of its own width
 (`EntityView.body_width()`, read by `room_of()` once its body has come) and comes after the small ones of its line. A
 third side stands in one group (`place_flank()`, `together()`): on a flank, or on the free floor beside the lines where
 nothing is left beyond them (`gather()`).
+
+Who is linked by blows is one **knot** (`tie_knots()`, on the same `link()` and `strand()` the sides use): chains and rings
+too, whoever hits whom. An aim counts for `HOLD_MSEC`, so a short pause unties nobody. The knot decides only where along
+the lines people stand. Each knot has a band of files of its own with an empty file to the next (`KNOT_GAP`,
+`spread_out()`), its two halves opposite each other, and within it everybody takes the place nearest across from whom he
+hits and who hits him (`across_from()`). A knot keeps its band while its people stay the same, so a new target moves only
+the knots concerned. There are no bands where all are one knot, on a narrow deck, or where the knots do not fit side by
+side; the place across from the opponent still counts there.
 
 On a narrow deck (`NARROW_WIDTH`) the lines run across it, one side to each end, at least `LEAST_FILES` abreast, a third
 side beyond the enemy; only when it is full do the rows close up entirely (`PACKED`). A player who is hit at the very end of a deck, with no room for his side behind him, has his line before him; the

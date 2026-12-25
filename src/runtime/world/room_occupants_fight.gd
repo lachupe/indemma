@@ -5,7 +5,7 @@ const Camp = RoomOccupantsLine.Camp
 const BODY_APART: float = 0.6
 const FULL_REACH: float = 2.2
 const SADDLE_ROW: float = 1.5
-const LINE_GAP: float = 2.0
+const LINE_GAP: float = 1.95
 const LEAST_GAP: float = 1.45
 const GAPS: Array[float] = [1.0, 0.75, 0.53, 0.45]
 const PACKED: int = 4
@@ -13,12 +13,12 @@ const DECK_FLANK: float = 1.6
 const FLANK_GAP: float = 2.0
 const FILE_PITCH: float = 1.5
 const FILE_CLOSES: float = 1.0
-const RANK_PITCH: float = 1.2
+const RANK_PITCH: float = 1.15
 const RANK_CLOSES: float = 0.8
 const KNOT_COST: float = 1.5
 const THIRD_FILES: float = 2.0
 const KNOT_GAP: int = 1
-const KNOT_RANKS: int = 4
+const KNOT_RANKS: int = 3
 const FLOOR_WAY_APART: float = 0.2
 const FRONT_HALF: float = 6.5
 const BACK_HALF: float = 6.5
@@ -450,12 +450,11 @@ static func bands_of(occ: RoomOccupants, muster: Muster, field: Field, held: boo
 		return bands
 	var file: float = file_of(occ)
 	var floor_here: Vector2i = files_across(occ, muster, field, file)
-	var between: int = fit_files(muster, floor_here.y - floor_here.x + 1)
+	recall(occ, muster, field)
+	var between: int = fit_files(muster, floor_here, file)
 	if between < 0:
 		return bands
-	recall(occ, muster, field)
-	var ordered: Array[Knot] = in_order(muster)
-	spread_out(ordered, floor_here, between, file)
+	spread_out(in_order(muster), floor_here, between, file)
 	if held:
 		hold_bands(muster, between, file, float(maxi(-floor_here.x, floor_here.y)) * file)
 	for unit: int in muster.home:
@@ -482,7 +481,8 @@ static func row_open(occ: RoomOccupants, field: Field, x: float) -> bool:
 static func in_view(occ: RoomOccupants, field: Field, at: Vector3, own: bool) -> bool:
 	return own or (RoomOccupantsFloor.in_sight(occ, at) if field.by_player else RoomOccupantsFloor.seen(occ, at))
 
-static func fit_files(muster: Muster, files: int) -> int:
+static func fit_files(muster: Muster, floor_here: Vector2i, file: float) -> int:
+	var files: int = floor_here.y - floor_here.x + 1
 	var first: int = 0
 	for camp: Camp in [Camp.OURS, Camp.THEIRS]:
 		first = maxi(first, muster.members(camp, true).size())
@@ -493,7 +493,10 @@ static func fit_files(muster: Muster, files: int) -> int:
 			for knot: Knot in muster.tied:
 				knot.files = knot.files_at(first_ranks, ranks)
 				sum += knot.files
-			if sum <= files:
+			if sum > files:
+				continue
+			var from: int = first_file(in_order(muster), floor_here, between, sum, file)
+			if from >= floor_here.x and from + sum - 1 <= floor_here.y:
 				return between
 	return -1
 
@@ -559,20 +562,22 @@ static func in_order(muster: Muster) -> Array[Knot]:
 static func where_was(knot: Knot) -> float:
 	return knot.pin if is_finite(knot.pin) else (knot.core.x + knot.core.y) * 0.5
 
-static func spread_out(ordered: Array[Knot], floor_here: Vector2i, between: int, file: float) -> void:
-	var sum: int = between * (ordered.size() - 1)
-	for knot: Knot in ordered:
-		sum += knot.files
+static func first_file(ordered: Array[Knot], floor_here: Vector2i, between: int, sum: int, file: float) -> int:
 	var from: int = maxi(floor_here.x, mini(floori(float(1 - sum) * 0.5), floor_here.y + 1 - sum))
 	var at: int = 0
 	for knot: Knot in ordered:
 		if is_finite(knot.pin):
 			from = roundi(knot.pin / file) - at - (knot.files - 1) / 2
 		at += knot.files + between
-	at = from
+	return from
+
+static func spread_out(ordered: Array[Knot], floor_here: Vector2i, between: int, file: float) -> void:
+	var sum: int = between * (ordered.size() - 1)
+	for knot: Knot in ordered:
+		sum += knot.files
+	var at: int = first_file(ordered, floor_here, between, sum, file)
 	for knot: Knot in ordered:
 		knot.settle((float(at) + float(knot.files - 1) * 0.5) * file, file)
-		knot.band = Vector2(clampf(knot.band.x, float(floor_here.x) * file, float(floor_here.y) * file), clampf(knot.band.y, float(floor_here.x) * file, float(floor_here.y) * file))
 		at += knot.files + between
 
 static func hold_bands(muster: Muster, between: int, file: float, most: float) -> void:

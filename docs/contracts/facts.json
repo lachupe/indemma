@@ -18003,6 +18003,23 @@
    "state": "open"
   },
   {
+   "id": "fight.knot",
+   "sees": "who stands together in a fight: everybody linked by blows, chains and rings included, for 10 s after the last blow at that target; the knot decides only where along the lines its people stand, clear of the next knot and near the place across from whom they hit and who hits them (the user, 2026-12-25: \"A hits B, B hits C, C hits D, D hits A\" are one group)",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/room_occupants_line.gd:tie_knots",
+   "record": "RoomOccupantsLine.knots, for the length of the fight",
+   "readers": [
+    "src/runtime/world/room_occupants_fight.gd"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/crowd_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd knots() (a ring of four stands together, two duels stand apart, a chain across three sides, a change of target moves only the knots concerned)",
+   "ticket": "FEAT.756",
+   "state": "open"
+  },
+  {
    "id": "fight.line",
    "sees": "who stands in his side's front line and who behind: in front whoever somebody's `fighting` names or a blow is aimed at, and 10 s after the last of either, the player by the same rule; behind everybody else, whatever his class and whatever he does; a rescued one goes behind at once and the rescuer to the front; a side where nobody is hit sends one forward, and when nobody of it is hit any more the last one who stood in front stays its one man forward while he is there and not rescued (the user, 2026-12-24: \"This is not class dependent. Everyone may be in the backline.\"); the one exception is a short deck, where a hit player with no floor behind him for his side has his line before him (118738); a bash or a backstab on somebody counts as a blow on him, a bash that misses as a miss does",
    "stage": "game runtime",
