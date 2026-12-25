@@ -1,4 +1,4 @@
-# tier: fast
+# tier: map
 extends "res://tests/test_support.gd"
 
 const SideFillFixture = preload("res://tests/side_fill_fixture.gd")

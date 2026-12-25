@@ -564,7 +564,7 @@ far_tree_smoke fast
 mouse_look_smoke fast
 label_kinds_smoke fast
 readable_size_smoke fast
-side_dial_smoke fast
+side_dial_smoke map
 instance_walls_on_arrival_smoke fast
 probe_empty_view_smoke fast
 prop_tooltip_pointer_smoke fast
