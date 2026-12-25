@@ -15,7 +15,7 @@ branch: "feat/756-battle-line"
 worktree: "mume3d-combat3"
 assignment: {"session": "2ece7520-b2f5-598d-a6fa-ca017a4c0762", "name": "Playing area", "machine": "archalpha", "worktree": "mume3d-combat3", "branch": "feat/756-battle-line", "started": "2026-12-24T19:44:14Z"}
 implementers: ["2ece7520-b2f5-598d-a6fa-ca017a4c0762", "Playing area"]
-review: {"reviewer": "independent review agent of session Combat, 2026-12-25", "model": "opus", "day": "2026-12-25", "sha": "4d8a607b165f", "verdict": "land", "check": ["crowd_smoke", "bridge_deck_crowd_smoke", "fight_wells_smoke", "combat_smoke"], "remaining": "two rare follow-ups filed as P3 tickets", "source": "storage/topics/crowd-review-1224/review-756-final.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
+review: {"reviewer": "independent review agent of session Combat, 2026-12-25", "model": "opus", "day": "2026-12-25", "sha": "4d8a607b165f", "verdict": "land", "check": ["crowd_smoke", "bridge_deck_crowd_smoke", "fight_wells_smoke", "combat_smoke"], "source": "storage/topics/crowd-review-1224/review-756-final.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
 ---
 
 # FEAT.756 — Battle line: sides, tanks in front, casters, shooters and assisters behind, the rescued thrown back
@@ -106,5 +106,16 @@ The user on the pictures: "Looks better, implement like that, we will test" (the
 - verdict: land
 - check: crowd_smoke, bridge_deck_crowd_smoke, fight_wells_smoke, combat_smoke
 - remaining: two rare follow-ups filed as P3 tickets
+- source: storage/topics/crowd-review-1224/review-756-final.md
+- recorded_by: ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c
+
+## Independent review 2026-12-25 · 4d8a607b165f · independent review agent of session Combat, 2026-12-25
+
+- reviewer: independent review agent of session Combat, 2026-12-25
+- model: opus
+- day: 2026-12-25
+- sha: 4d8a607b165f
+- verdict: land
+- check: crowd_smoke, bridge_deck_crowd_smoke, fight_wells_smoke, combat_smoke
 - source: storage/topics/crowd-review-1224/review-756-final.md
 - recorded_by: ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c
