@@ -397,6 +397,8 @@ func check_opening_off_the_middle() -> void:
 	var map: MapCatalogue = window.catalogue
 	map.set_meta(WayRecords.HELD, file)
 	map.set_meta(WayRecords.OURS, true)
+	window.rebuild_rooms(["10", "50"])
+	await settle_scene()
 	var opening: Vector3 = window.in_room("50", Vector3(4.0, 0.0, -8.0))
 	var door: Vector3 = app.walker.doors_of("50").get("north", Vector3.INF)
 	check(absf(door.x - opening.x) < 0.1, "The walk goes through the drawn opening, not the side's middle: door %s, opening %s" % [door, opening])
