@@ -13,7 +13,7 @@ fast_check: "tests/account_pager_smoke.gd"
 deep_check: "No extra deep check beyond account_pager_smoke and account_screen_smoke"
 track: "Testing track"
 implementers: ["Testing track", "fix-1733"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/1733-pager-silent-play"
 worktree: "mume3d-fix-1733"
 assignment: {"session": "fix-1733", "name": "fix-1733", "machine": "archalpha", "worktree": "mume3d-fix-1733", "branch": "fix/1733-pager-silent-play", "started": "2026-12-25T12:44:16Z"}
