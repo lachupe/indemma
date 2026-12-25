@@ -283,6 +283,7 @@ func run() -> void:
 	file.surface_of["7"] = "hewn"
 	var walled: ShaderMaterial = RockMass.shell_face(walls, "7")
 	check(walled.shader == RockMass.SHELL_SHADER and int(walled.get_shader_parameter("one_surface")) == 2, "a shell room's built face is its shell rock, in its own surface")
+	check(Palette.fades(walled) and Palette.cuts(walled), "a shell room's built face fades as a wall in the way and is cut with its storey")
 	var other: String = folder.path_join("cave_shell.bin.part")
 	var newer := PackedByteArray()
 	newer.resize(4096)

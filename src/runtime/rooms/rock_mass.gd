@@ -238,7 +238,7 @@ const MAPS: Dictionary[String, String] = {
 }
 const MAPS_KEY: String = "#mountain maps"
 const SHELL_FACES: StringName = &"shell_faces"
-const SHELL_SHADER: Shader = preload("res://src/runtime/world/shaders/cave_shell_top.gdshader")
+const SHELL_SHADER: Shader = Palette.SHELL_SHADER
 const CAVE_STONES: Dictionary[String, String] = {
 	"stone_maps": "res://assets/mountain/cave_stones_albedo_height.png",
 	"stone_normals": "res://assets/mountain/cave_stones_normals.png",

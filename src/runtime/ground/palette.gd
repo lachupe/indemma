@@ -22,6 +22,7 @@ const HOUSE_WALL_FADE: Shader = preload("res://src/runtime/houses/shaders/house_
 const CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_cut.gdshader")
 const FADE_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_fade.gdshader")
 const ROCK_SHADER: Shader = preload("res://src/runtime/world/shaders/rock_mass.gdshader")
+const SHELL_SHADER: Shader = preload("res://src/runtime/world/shaders/cave_shell_top.gdshader")
 const CANOPY_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_canopy.gdshader")
 const BOTH_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_both.gdshader")
 ## Cut-out cards (a source material with an alpha scissor: the MegaKit's flowering bush, NatureKit "bush_flowering"):
@@ -286,7 +287,7 @@ static func for_room(patch: Dictionary) -> Array:
 ## compiled into the transparent pass whether or not anything is actually transparent, and
 ## every wall and tree in the world is drawn with this.
 static func fades(material: ShaderMaterial) -> bool:
-	return material != null and material.shader in [SHADER, ROCK_SHADER, HOUSE_WALL]
+	return material != null and material.shader in [SHADER, ROCK_SHADER, SHELL_SHADER, HOUSE_WALL]
 
 static func twin(material: ShaderMaterial, shader: Shader) -> ShaderMaterial:
 	var copy := ShaderMaterial.new()
@@ -316,7 +317,7 @@ static func faded(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> Sh
 
 static func cuts(material: ShaderMaterial) -> bool:
 	return material != null and material.shader != null and (
-		is_palette(material.shader) or material.shader in [ROCK_SHADER, HOUSE_WALL]
+		is_palette(material.shader) or material.shader in [ROCK_SHADER, SHELL_SHADER, HOUSE_WALL]
 		or material.shader.resource_path.ends_with("way_piece.gdshader")
 	)
 
@@ -420,4 +421,4 @@ static func warm_drawn() -> Array[Dictionary]:
 	var plain: ShaderMaterial = shade(null, Color.WHITE, 1.0)
 	var on: Array[String] = [SHADER.resource_path]
 	return [{"material": shade(cut_mat, Color.WHITE), "on": on}, {"material": canopy(plain), "on": on}, {"material": both(plain), "on": on},
-		{"material": cut(plain, 4.5), "on": on}, {"material": faded(plain), "on": [SHADER.resource_path, ROCK_SHADER.resource_path]}]
+		{"material": cut(plain, 4.5), "on": on}, {"material": faded(plain), "on": [SHADER.resource_path, ROCK_SHADER.resource_path, SHELL_SHADER.resource_path]}]
