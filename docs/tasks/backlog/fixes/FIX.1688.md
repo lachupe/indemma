@@ -13,28 +13,25 @@ track: "House kit"
 # FIX.1688 — Ceilings follow their place: elven, Men, hobbit, orc and cave rooms no longer share the dwarven stone-block vault
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25: "Many screenshots still show this dwarven stone tiles ceiling. Watch out, it should be something else in most places".
+Outcome: the ceiling follows the place. Elven rooms pale boards on pale carved beams, hobbit holes wood panels, orc and troll places rough rock, towers and keeps of Men boards on beams, cellars, sewers, tunnels, passages and underground rooms of Men plain masonry of their own walls. Dwarven halls and dwarven-made places, rooms whose words or reading say a stone or vaulted ceiling, halls and painted ceilings, castle crowns, temples, crypts and tombs keep the block vault. No new models, textures or shaders.
+Constraints: ADR 0186 and 0190 stay. Reverses the "keeps" rule of docs/current/house-parts.md (FEAT.633 session rule of 2026-12-22, not an ADR).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: ceiling.room_form, src/runtime/rooms/room_ceiling.gd:plan_for; the words and looks are data/house_kit/ceilings.json.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Census of every roofed and underground room before and after, per culture and place (storage/topics/feat-633/review-43/claude-1221/ceilings-1225.md).
+- Eyes-up pictures in about 14 rooms: the report's examples, two dwarven halls unchanged, one room of each other kind.
+- Game code and data only, no bake.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+ceilings_smoke, ceiling_halls_smoke, dome_ceiling_smoke, lost_ceiling_smoke, architecture_smoke, warm_kinds_smoke; per-culture rule checks in ceilings_smoke; one rented eyes-up run.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The block look is geometry: build_vault lays 2 m blocks and ribs for every vault and hewn room whatever its people; the kit only tints it. Elven, hobbit and orc rooms reached it through `keeps`, towers and keeps through stone_over and strongholds, every worked underground room through kind_of. Proposals are the user's; the rule is Fable's design under them.
 
 ## Handoff / resume
 
