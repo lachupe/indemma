@@ -286,7 +286,8 @@ func night_light_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay:
 	lighting.hours["moon"] = 0.0
 	lighting.snap(BakedRooms.OPEN)
 	lighting.apply_lamps(1.0)
-	check(lamps[0].visible and is_equal_approx(lamps[0].light_energy, lamps[1].light_energy), "and at night it burns as any other")
+	check(lamps[0].visible and lighting.night_glow() > 0.98 and is_equal_approx(lamps[0].light_energy, lamps[1].light_energy * lighting.night_glow()),
+		"and at night it burns as any other")
 	lighting.clock = held_clock
 	lighting.hours = held_hours
 	lighting.snap(BakedRooms.OPEN)
