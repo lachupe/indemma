@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fixer-1626"
 verification: {"scenario": "From 109989 looking north a doorway stands in the hollow trunk at platform height and zoom scaling keeps it seated"}
 topic_plan: "self"
 fast_check: "building_fronts_smoke"
 deep_check: "picture of 109989 north near and zoomed out"
+implementers: ["fixer-1626"]
+stage: "in-progress"
+branch: "fix/1626-hollow-trunk-doorway-1226"
+worktree: "mume3d-bf-1626"
+assignment: {"session": "fixer-1626", "name": "fixer-1626", "machine": "archalpha", "worktree": "mume3d-bf-1626", "branch": "fix/1626-hollow-trunk-doorway-1226", "started": "2026-12-25T23:09:17Z"}
 ---
 
 # FIX.1626 — The hollow trunk beside On a Branch has no doorway at the platform
