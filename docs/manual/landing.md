@@ -222,7 +222,9 @@ the shared checkout** (`tools/landing_queue.py` there): a held line lies in the 
 worktree cannot start it, but such a copy knows no hold and starts the lines behind it. A package whose wait for the bake lock ran out (`PACKAGE_LOCK_WAIT`) goes back first the same way, and the queue is held until
 that lock is free. Where the shared checkout's queue tool is older than the package's, nothing starts and the notice names the command.
 
-**The machine lease (BAKE.189).** From the start of its bake until it has landed the test machine is one package's (`tools/machine_lease.py`, record
+### The machine lease
+
+(BAKE.189, ADR 0550) From the start of its bake until it has landed the test machine is one package's (`tools/machine_lease.py`, record
 `<storage>/machine-lease.json`; not "the hold" above, which is the queue's). `land.sh` takes it for a package right before the bake, when the tests before the bake have
 passed; it stays through every failure and `--resume` and goes with `LANDED`. A package without a bake never takes it. What ran already ends undisturbed: the
 bake waits for it (30 min at most) and says for what. Meanwhile:
@@ -237,7 +239,9 @@ Each such command, `tools/preview_bake.sh` too, is a sign of work for as long as
 edit. 30 minutes after the last sign the lease ends by itself, also after a package that was killed; a reboot ends it too, and the package's `--resume` has it again. A package given up: `tools/machine_lease.py release NAME`. `show` says who has the
 machine. A record that cannot be read is moved aside, said once, and holds nobody.
 
-**Candidates of the next bake (BAKE.189).** `tools/bake_candidates.py add BRANCH...` when a branch is meant for the next bake, `list`, `drop BRANCH...`. Each line is read
+### Candidates of the next bake
+
+(BAKE.189) `tools/bake_candidates.py add BRANCH...` when a branch is meant for the next bake, `list`, `drop BRANCH...`. Each line is read
 from the gate record of exactly the commit that was added: `green`, `waits for the bake` (red only in tests the gate says need the new world), `red`, or `not tested`, with the
 command that tests it on the rented machine (nothing is started). A branch that moved is not tested until it is added again. A starting package writes its candidates that are not green into
 `steps.log` and refuses none; the landing drops those that landed. The rented gate brings home only the record of a gate that passed; after a red one run `rented.sh fetch RUN`.
