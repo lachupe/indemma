@@ -1,15 +1,13 @@
 ---
 id: "FEAT.321"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Vegetation"
-stage: "in-progress"
-branch: "feat/321-oak-levels-1222"
-worktree: "mume3d-oak"
-assignment: {"session": "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-oak", "branch": "feat/321-oak-levels-1222", "started": "2026-12-21T23:39:12Z"}
+owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.321 — Tree kit looks smoothed and blobby: improve or replace the forest tree models
@@ -99,3 +97,9 @@ From House kit (12-24): eight installed broadleaf trees compared in the game's l
 ## Question for the user
 
 How the trees look in general (smooth, blobby crowns): what is wrong with them as you see them now? Check rooms 8778 (Old Forest Road, dense wood), 115169 (Web of Tendrils) and 21514 (Golden Forest). Try one fine-leaved crown on a single tree first and compare it in the game (recommended), or keep today's trees.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

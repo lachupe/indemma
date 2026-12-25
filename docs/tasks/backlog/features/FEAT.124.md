@@ -1,11 +1,13 @@
 ---
 id: "FEAT.124"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.124"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.124 — Bridges: turns (L shape), narrower, longer, arched, and models from their words
@@ -104,3 +106,9 @@ decks into the banks and arches by build.
 Blockers / unverified: no pictures taken (only on request); the ground raised under the three embankments and their
 drain culverts are not drawn; per-kind narrower floors only for trunk and web (3.2); Meshy/Tripo for the generation
 briefs waits on the user's yes on list and price.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

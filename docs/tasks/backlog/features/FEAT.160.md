@@ -1,11 +1,13 @@
 ---
 id: "FEAT.160"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bodies/walker"
 legacy_id: "FEAT.160"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.160 — Walker moves for one-way edges: slide, drop and land, swept by a current, fall through a chute
@@ -49,3 +51,9 @@ Validation: none
 Next action: the slide and the drop on a synthetic map
 Blockers / unverified: the pack has no slide clip; a schematic pose first
 Proposed TODO / changelog text: none
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

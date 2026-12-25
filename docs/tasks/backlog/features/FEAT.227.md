@@ -1,11 +1,13 @@
 ---
 id: "FEAT.227"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bake/land"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.227 — Canyons as one gorge and waterfalls as top-and-foot pairs
@@ -284,3 +286,9 @@ main's or flat in both; 16359: the measured rise 5.0 -> 4.88), and one is the cr
 escarpment rears up to the north) under crest 111764 "Crest of a Ridge": crest_planes narrows 111764's stand to its strip on its south
 face, so the escarpment (22 -> 15) stands at the crest's line, half a cell north of 111463's side, which then reads steep, not a cliff.
 A face side whose room across names a cliff toward the crest may need its face at the side line (a design call on the knife ridge).
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

@@ -1,11 +1,13 @@
 ---
 id: "FEAT.206"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.206 — A waterfall down a room's own closed side, with no partner room (The Waterfall 17396, MAPEDIT.517)
@@ -53,3 +55,9 @@ Blockers / unverified: none
 MAPEDIT.517, 17396 south: "waterfall is missing!" (2026-11-07). A stage note says a commit of this feature is on main. Check the room on a fresh picture first; if the fall is there, both can close.
 
 Capture lines: `m517:17396:side:south`
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

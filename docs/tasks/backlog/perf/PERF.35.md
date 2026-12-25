@@ -1,11 +1,13 @@
 ---
 id: "PERF.35"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # PERF.35 — install and wire the 2026-11-21 model set (trees, greenery, rocks, fences, gates, barriers; full and light), retire the outdated models
@@ -176,3 +178,9 @@ Models measure the same as code-drawn pieces; the set is look work plus one spee
 ### Fable's decision after the laptop run (2026-12-06; <storage>/advice-2026-12-06/perf-models-decisions.md, <storage>/perf/models-1206/laptop/SUMMARY.md)
 
 Slice 1b (the swaps that add triangles): go, on perf/models-1206 after 1a. The laptop's draw has headroom; the open cost is build time. Proof: headless tour, laptop preset, legs mirkwood and road_crack_mirkwood before and after, owner seconds of room.dressing, room.props and room.build not higher; gpu tour (laptop preset, Mobile) with draws and primitives on mirkwood not more than 5 % higher; one laptop confirmation at the end. The rules.json grove names join a combined bake. No paid models. Nothing lands without the user's word.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

@@ -1,11 +1,13 @@
 ---
 id: "FEAT.93"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.93"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.93 — Marshes: shallow green wetland, water only where the words say, no white grid streaks
@@ -116,3 +118,9 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Landed in release 91fac2591/3e2300d1c; re-verified 2026-11-28 (74c035f2f): marsh water still deep and dark, pool edges stepped, square ground patches, white ribbons over marsh. Whole room not met. Owner: water/marsh (bake). Table: docs/tasks/triage-stale-1130.md.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

@@ -1,11 +1,13 @@
 ---
 id: "FEAT.192"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.192 — Weather on the ground (water, snow) shown dynamically, not as a prop
@@ -38,3 +40,9 @@ Blockers / unverified: the folder split; whether the pools join
 ## Refresh 2026-12-22
 
 The wait for the folder split (ARCH.22b) is over: src/runtime and src/shared stand on main. The rest of the "Next action" can start.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

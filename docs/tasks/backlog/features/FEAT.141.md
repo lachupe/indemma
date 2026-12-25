@@ -1,11 +1,13 @@
 ---
 id: "FEAT.141"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/exits"
 legacy_id: "FEAT.141"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.141 — Exits and openings: one transition per edge, packages 0-11 and decisions D1-D8 (study 2026-10-28)
@@ -174,3 +176,9 @@ Plain compass exits whose rooms do not touch: closed by a reviewed tool run, rea
 ## Package 2 moved (2026-12-25)
 
 Package 2 (door look once) is the same work as FEAT.144 T1 and is tracked there only. The other packages stay here.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

@@ -1,16 +1,13 @@
 ---
 id: "FEAT.113"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 legacy_id: "FEAT.113"
-owner: "Vegetation"
-stage: "in-progress"
-branch: "fix/1395-far-shrubs-1221"
-worktree: "mume3d-plants"
-stage_note: "Taken over 2026-12-21 (the user: Pick up vegetation track). FIX.1395 first, then the remaining plants, then the trees. Inventory: <storage>/topics/vegetation-1221/INVENTORY.md"
-assignment: {"session": "e0f06ebb-e2f5-5894-a9cd-12baaa4c4a24", "name": "Vegetation", "machine": "archalpha", "worktree": "mume3d-plants", "branch": "fix/1395-far-shrubs-1221", "started": "2026-12-21T22:17:10Z"}
+owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.113 — Bushes: the Kenney bushes replaced by the Meshy rustic set and the Quaternius megakit
@@ -178,3 +175,9 @@ User confirmed Vegetation Models Code Migration (5d807855-35d8-466d-b2ab-9113382
 ## Note 2026-12-24
 
 User, 2026-12-24, on the before/after game pictures of the new heather, nettles and reeds (rooms 5698, 5804, 4298, with the FIX.1554 colours): 'Yes, all good'. Flowers and clover were not visible in the pictures and are not covered by this.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

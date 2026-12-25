@@ -1,11 +1,13 @@
 ---
 id: "FEAT.169"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.169 — No boulders or rock props on a way: roads, trails, bridge decks and exit paths kept clear of scatter
@@ -48,3 +50,9 @@ Capture lines: `field-bridge:110558:orbit:90:0.6:22`
 ## Map edit of this class 2026-12-22
 
 MAPEDIT.1126 belongs to this class: 101283 At a Crude Encampment. The user, 2026-11-20: "white rocks block the way to the tent. or rather the tent is placed too far north?" Its old class ticket FIX.568 (white boulder rings) is done, but no check of this place is recorded. Capture room 101283, the way to the tent.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

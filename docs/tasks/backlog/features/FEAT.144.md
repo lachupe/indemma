@@ -1,11 +1,13 @@
 ---
 id: "FEAT.144"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/doors"
 legacy_id: "FEAT.144"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.144 — Door and opening rules from the fixtures study: one door resolver, way props on sides, named openings, elven kit archways (T0-T3, T8)
@@ -393,3 +395,9 @@ Restriction since 2026-12-17: ADR 0427, never a single archway anywhere. The fre
 ## Merged from FEAT.114 (2026-12-25)
 
 FEAT.114 is this ticket's T1 and is closed into it. What it held beyond T1: leaves for open-to-roofed and open-to-underground doors (its item 6). Its item 2 is gone from main (its 2026-12-22 refresh). FEAT.141 package 2 is the same work.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

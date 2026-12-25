@@ -1,11 +1,13 @@
 ---
 id: "FEAT.174"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.174 — Covered floors as a ground texture: what the reading says covers the floor (flowers, rugs, leaves, moss) drawn as a texture or decal
@@ -41,3 +43,9 @@ Implemented: nothing yet
 Validation: none
 Next action: decide which kinds get a ground look and how it meets the terrain's own ground
 Blockers / unverified: none
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

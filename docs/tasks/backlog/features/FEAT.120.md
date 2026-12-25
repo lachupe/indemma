@@ -1,11 +1,13 @@
 ---
 id: "FEAT.120"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 legacy_id: "FEAT.120"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.120 — The Great Causeway of the Road of the Smiths as a dwarven viaduct: span models (straight, corner, ruined) on black-marble columns, sixty feet up
@@ -106,3 +108,9 @@ Pictures:
 - <storage>/ticket-shots/2026-11-15-0955b/FEAT.120/12132-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch feat/120-causeway gone (2026-12-01); back to the open pool.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

@@ -1,11 +1,13 @@
 ---
 id: "FEAT.351"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.351 — A third natural climbing look (roots in woods, e.g. Fangorn) for wordless tall faces
@@ -36,3 +38,9 @@ Implemented: nothing yet
 Validation: none
 Next action: Decide the look (procedural roots or a model) and the land test for "wood".
 Blockers / unverified: none
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

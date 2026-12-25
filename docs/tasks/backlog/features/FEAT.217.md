@@ -1,11 +1,13 @@
 ---
 id: "FEAT.217"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/exits"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.217 — The bake decides each door's look (kind, frame, material, size); the game decides only its state
@@ -198,3 +200,9 @@ Recommendation (laptop): (a), since a land-to-land way is the land's by definiti
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Landed 23a130e8c + 9964c95d0 (bake and client look decisions); re-verified 2026-11-28 (336e713f1, 39c3507a2): field gates 107213 E and 10151 W still undrawn (diagnosis 7a066cbec: 107213 E is the user's hut, 10151 W held for a house miniature). Acceptance 'field gates fit between their posts' unproven. Owner: doors/openings. Table: docs/tasks/triage-stale-1130.md.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

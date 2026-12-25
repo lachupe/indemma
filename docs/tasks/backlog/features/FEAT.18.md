@@ -1,7 +1,7 @@
 ---
 id: "FEAT.18"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "FEAT items (features found behind map requests)"
 legacy_id: "FEAT.18"
@@ -9,6 +9,8 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1198-1250"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.18 Room heights from the text
@@ -92,3 +94,9 @@ The following is dated source material; the triage above and current decisions/c
 ## Refresh 2026-12-22
 
 The hold of 2026-10-17 is over: that rework of the terrain landed long ago and the bake now owns the land's heights. Before any work, check the open points of this record on the current map and file what is left as a bug each.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

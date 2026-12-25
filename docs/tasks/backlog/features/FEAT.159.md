@@ -1,11 +1,13 @@
 ---
 id: "FEAT.159"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/height-field"
 legacy_id: "FEAT.159"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.159 — One-way slides and drops carried by the land: a directed step in the bake, the slope or face drawn, the labels off
@@ -102,3 +104,9 @@ Proposed TODO / changelog text: none
 Stays open. This ticket also covers FEAT.161's 274 silent one-ways (FEAT.161 closed as superseded by this one, 2026-12-12).
 
 Next action: the study above, one-way exits and their surrounding rooms (owner: Coordinator worker).
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

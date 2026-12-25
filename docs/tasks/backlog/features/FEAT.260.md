@@ -1,7 +1,7 @@
 ---
 id: "FEAT.260"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -11,6 +11,8 @@ topic_plan: "docs/plan/visuals-track.md"
 fast_check: "Check the mesh along a diagonal bank and a straight quay"
 deep_check: "Check all baked water bodies, both bridge levels, falls and moving water through zoom"
 track: "House kit track"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.260 — Continuous city rivers and shaped banks in Ost-in-Edhil, Tharbad and Rivendell
@@ -54,3 +56,9 @@ water_crash.gd, waterfall.gdshader (falls from overlay entries).
 ## Refresh 2026-12-22
 
 "Open for implementation" is out of date: slices landed on 2026-12-20 (ace0344461, 7bd9832dfd, 5a242ec059), also for FEAT.259 (city ground). Next: compare the acceptance with the current bake and list what is left.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

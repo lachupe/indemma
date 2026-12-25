@@ -1,11 +1,13 @@
 ---
 id: "FEAT.150"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "performance/terrain"
 legacy_id: "FEAT.150"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.150 — PERF S1: LandBake re-bakes only the chunks a change touches (PERF.1 narrowed)
@@ -43,3 +45,9 @@ Validation: none
 Next action: after M1, M2 and L1: the spec's S1 steps
 Blockers / unverified: coordinator's OK for GPU runs
 Proposed TODO / changelog text: none
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

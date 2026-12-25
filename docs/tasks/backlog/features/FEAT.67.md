@@ -1,11 +1,13 @@
 ---
 id: "FEAT.67"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.67"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.67 — Room borders: land-shaped edges, gaps at exits, density, terrain bands, accents
@@ -848,3 +850,9 @@ storage/p22-faults/s2/{before,after}: the tree top had a bare platform; now leav
 ## Update 2026-11-15
 
 feat/224-entrances-joint 8f5a23949 is closed out with nothing carried (each commit's reason: FEAT.224's update of the same day); TW11's removal of the hand place of 543's mine is not applied.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

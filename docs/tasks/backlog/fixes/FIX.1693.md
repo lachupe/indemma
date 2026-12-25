@@ -50,3 +50,9 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-25
 
 107061 is up in the trees by its text, but its terrain is TUNNEL and climbed_into_tree (bake/room_rules/room_facts/trees.py, twin tools/found_gd/rooms/room_facts.gd) goes from FOREST to FOREST only. After FIX.1692 107060 stands at 10.07 and 107061 at 7.62, so up leads 2.45 down. A rule 'up from a room up a tree is up the tree' adds 107061, 108066 and 17770, the last wrongly (a stone tower). Needs the GDScript twin, a new found.json and solver floors. aloft_decks reads down exits only and does not see the pair. Details: storage/bake-review-1221/checks/fix-1692-v2-1225.md.
+
+## Left out of the bake of 2026-12-25
+
+cad6362d58 did not go into tonight's bake (reported by the session "Bake maintenance", not yet reproduced here). Beside the package's other branches test_stands_aloft_reading fails (96 != 93, 39 != 41),
+and test_cave_shell_ways and test_ground_ways break in stands_aloft: "'Sky' object has no attribute 'look_sky'" (their stand-in Sky).
+Next action: after tonight's landing merge main into fix/1693-1225, find why the two counts moved (a real change of rooms or an outdated number), give the stand-ins what stands_aloft reads, hand over again.

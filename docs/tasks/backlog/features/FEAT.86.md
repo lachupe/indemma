@@ -1,17 +1,14 @@
 ---
 id: "FEAT.86"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.86"
-owner: "Mapedits"
+owner: "unassigned"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "Mapedits", "b640b521-18a6-4f2c-bab7-45aeef48daa3"]
-stage: "in-progress"
-branch: "fix/me-85-snow-high-tops"
-worktree: "mume3d-take-ticket"
-stage_note: "The snow work is on fix/me-85-snow-high-tops, handed over for the next bake with BAKE.186"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "fix/me-85-snow-high-tops", "started": "2026-12-24T09:54:44Z"}
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.86 — Mountain surface tuning: snow on mid hills, strata, horizon relief, far noise
@@ -112,3 +109,9 @@ stripes fixed, rockier mountain ground (outcrops, cracks, scree fans, boulders),
 MAPEDIT.85 is covered here. Its acceptance: "Snow only on the high tops (less area), with soft, wandering edges that blend into rock, never along a cell line."
 
 Capture lines: `m85:15161:orbit:30:0.9:160`
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

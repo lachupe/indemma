@@ -1,11 +1,13 @@
 ---
 id: "FEAT.70"
 kind: "feature"
-status: "parked"
+status: "done"
 priority: "P3"
 area: "geometry/readings"
 legacy_id: "FEAT.70"
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.70 — Finish the sides readings (groups B, C, the rest) - TOKEN HEAVY
@@ -56,3 +58,9 @@ Validation: all stored lines kept by the check; neighbours back 71% of edge find
 Next action: none until the user un-parks it; then `reading_targets.py --unread --group B --keys-out=K`.
 Blockers / unverified: the user's word; token budget.
 Proposed TODO / changelog text: "FEAT.70 parked: finish the sides readings (B 3,169, C 2,307, ~13,900 reasonless rooms) — TOKEN HEAVY, ~40 M tokens in all."
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

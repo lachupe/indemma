@@ -1,11 +1,13 @@
 ---
 id: "FEAT.186"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.186 — A horizontal exit that climbs or drops several storeys (the trail west of NOC, the Slagpit run): draw it as a switchback or ladder trail
@@ -52,3 +54,9 @@ Blockers / unverified: which rooms exactly; "NOC" as the user names it.
 Epic: FEAT.272 (exits down and up), 2026-11-17
 
 Stale 2026-11-29: dated 2026-11-03; its level-exit case (the trail west of NOC) predates the way rewrite. FEAT.272 S1 re-checks it; not deleted.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

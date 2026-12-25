@@ -1,11 +1,13 @@
 ---
 id: "PERF.33"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted land, water, doors list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # PERF.33 — ground cover as precomputed textures: a pack of variations instead of the live cover shaders
@@ -128,3 +130,9 @@ Blockers / unverified: resulting look, exact recipe set, imported memory, cold c
 ## Refresh 2026-12-22
 
 Check the premise first: the full land shader this wants to replace is gone. The land and its cover are baked into levels and read from them, there is no second drawing in play (docs/current/performance.md, docs/current/ground-and-ways.md). What is left to gain is the cost of making those levels.
+
+## Closed by the user, 2026-12-25
+
+> close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted land, water, doors list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.
