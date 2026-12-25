@@ -35,7 +35,6 @@ class Fill:
 	var laid: Array[Laid] = []
 	var lanterns := PackedVector3Array()
 	var waits := PackedStringArray()
-	var fetched_on_main: int = 0
 
 	func take(rows: PackedInt32Array, parts: Array[Dictionary], flat: bool = false) -> void:
 		var level: Level = Level.RELIEF if flat else Level.BOTH
@@ -63,6 +62,7 @@ class Stock:
 	var parts_short: Dictionary[String, bool] = {}
 	var solids_short: Dictionary[Array, PrimitiveShape] = {}
 	var waits := PackedStringArray()
+	var fetched_on_main: int = 0
 
 	func _init(at_hand: bool = true) -> void:
 		live = at_hand
