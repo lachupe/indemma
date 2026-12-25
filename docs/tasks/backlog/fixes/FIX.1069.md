@@ -6,11 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 stage: "in-progress"
 branch: "fix/1069-1225"
 worktree: "mume3d-fix-1069"
 assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-fix-1069", "branch": "fix/1069-1225", "started": "2026-12-25T10:01:18Z"}
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+review: {"reviewer": "review-five-1225 sonnet reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "60f5407bed", "verdict": "land", "check": ["test_ground_owners.py"], "remaining": "bake, then drawn_ground_smoke green; a view of an unseen plate room", "source": "storage/verify-queue/review-five-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1069 — A world plate's permanent cut stands before its room is drawn: with discovery on (a room not seen) and while the window streams, the land is cut for seen:<room> plates with nothing drawn
@@ -72,3 +73,15 @@ Recommendation: A, after checking whether far tiles draw undiscovered rooms' pla
 ## Reconciled 2026-12-18 (Stabilize)
 
 Not started: the user's stop on new tickets 2026-12-18 ("finish the tickets you work on and do not start any new"). Status open, no stage, owner unassigned.
+
+## Independent review 2026-12-25 · 60f5407bed · review-five-1225 sonnet reviewer
+
+- reviewer: review-five-1225 sonnet reviewer
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: 60f5407bed
+- verdict: land
+- check: test_ground_owners.py
+- remaining: bake, then drawn_ground_smoke green; a view of an unseen plate room
+- source: storage/verify-queue/review-five-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
