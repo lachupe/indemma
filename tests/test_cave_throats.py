@@ -1,6 +1,7 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -75,6 +76,16 @@ class Throats(unittest.TestCase):
                 over = next(d for d, h in zip(reach, heights) if h > crown + 2.0)
                 self.assertLessEqual(over - leaves, 0.5, "%s: a slanting edge beside the opening" % said)
                 self.assertLessEqual(over, RIB_HALF + 0.1, "%s: the roof rises past the wall's face" % said)
+
+    def test_untangling_never_raises_the_roof_of_an_openings_neck(self):
+        for x, y in SPOTS:
+            f, _cx, _line = pair("finished", x, y, WINDOW)
+            untangled = mesh.build(f)["ceiling"][0]
+            with mock.patch.object(untangle, "untangled", lambda plan, triangles, movable, px, py: (px, py)):
+                moved = mesh.build(f)["ceiling"][0]
+            neck = mesh.in_neck(f, untangled[:, 0], -untangled[:, 2])
+            self.assertGreater(float(np.abs(untangled - moved)[neck].max()), 0.3, (x, y))
+            self.assertLessEqual(float((untangled[neck, 1] - moved[neck, 1]).max()), 1e-9, (x, y))
 
     def test_a_neck_away_from_its_opening_is_as_uneven_as_its_rooms_are(self):
         for x, y in SPOTS:

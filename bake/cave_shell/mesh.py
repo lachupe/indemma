@@ -1287,10 +1287,21 @@ def finer(f, pts, tri, cell, ids, loops):
 DRAG = 1.0     # units past a wall's lean over which the floor's and the ceiling's points near it follow its foot and head
 
 
+def in_neck(f, x, y):
+    """Whether each plan point lies in the neck of a framed opening: within LINTEL_IN of its crown's plan (fields.crowns())."""
+    near = np.zeros(len(x), bool)
+    for box, _height in getattr(f, "crowns", []):
+        near |= fields.outline_rect(x, y, *box) <= fields.LINTEL_IN
+    return near
+
+
 def hollow(f, pts, tri, loops, feet, heads, seed):
     """((points, triangles) of the floor, (points, triangles) of the roof: ceiling and dark sheet) on outline.cells()' triangles: the grid's
     points inside at the ground's and the roof's height, the outline's points where the walls' foot and head stand (walls()), shared with
-    them. A grid point near a wall follows its lean and bump (drag()), and the cells that turns over are turned back (untangle.py)."""
+    them. A grid point near a wall follows its lean and bump (drag()), and the cells that turns over are turned back in plan (untangle.py). A point
+    keeps the height of the place the walls moved it to, so that the rock over an opening stays over it, however untangling spreads it
+    through the neck; one turned into an opening's crown comes down under it (crowned()), and one carried out of the neck (in_neck()) takes
+    the height of where it lands."""
     if not len(tri):
         empty = (np.zeros((0, 3)), np.zeros((0, 3), int))
         return empty, empty
@@ -1301,13 +1312,16 @@ def hollow(f, pts, tri, loops, feet, heads, seed):
     for edge, height in ((feet, "ground"), (heads, "roof")):
         to = np.concatenate(edge) if edge else np.zeros((0, 3))
         px, py = drag(pts, inner, line, to)
-        px, py = untangle.untangled(pts, tri, inner, px, py)
-        F = f(px, py)
+        x, y = untangle.untangled(pts, tri, inner, px, py)
+        left = in_neck(f, px, py) & ~in_neck(f, x, y)
+        hx, hy = np.where(left, x, px), np.where(left, y, py)
+        F = f(hx, hy)
         if height == "ground":
-            h = floor_field(f, px, py, F, seed)
+            h = floor_field(f, hx, hy, F, seed)
         else:
-            h = roof_field(f, px, py, F, heights(f, px, py)[1], seed)
-        v = np.stack([px, h, -py], axis=1)
+            fl, ce = heights(f, hx, hy)
+            h = roof_field(f, hx, hy, F, crowned(f, x, y, fl, ce), seed)
+        v = np.stack([x, h, -y], axis=1)
         v[line] = to
         out.append((v, tri[:, ::-1] if height == "ground" else tri))
     return out[0], out[1]
