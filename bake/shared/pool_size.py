@@ -299,13 +299,14 @@ def _ledger():
 
 @contextmanager
 def sizing():
-    """`with sizing(): n = workers_for(...); promise = promised(step, n)`: no other pool is sized in between. The fork comes after it."""
+    """`with sizing(): n = workers_for(...); promise = promised(step, n)`: no other pool is sized and no Godot admitted in between, for
+    godot_slot.sh decides a start under the same lock. The fork comes after it."""
     folder = _ledger()
     if not folder:
         yield
         return
     os.makedirs(folder, exist_ok=True)
-    with open(os.path.join(folder, "pools.lock"), "a", encoding="utf-8") as lock:
+    with open(os.path.join(folder, "start.lock"), "a", encoding="utf-8") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         try:
             yield

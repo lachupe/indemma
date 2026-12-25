@@ -591,6 +591,11 @@ def _begin_trial(plan, work, found, begin, asked):
     return True
 
 
+def to_look_at(work, first, known):
+    """The red step, every later one, and an earlier one the bake had not finished: with two steps at once the red one may overtake it."""
+    return [tag for at, tag in enumerate(known) if at >= known.index(first) or step_folders._done_record(work, tag) is None]
+
+
 def inside(run, begin=step_folders._begin, asked=None):
     """The steps from the red one on, in the copy (module doc)."""
     from bake.shared import code_ran
@@ -617,7 +622,7 @@ def inside(run, begin=step_folders._begin, asked=None):
         found.add(tag, CRASHED, lines, follows, note)
 
     with code_ran.source_cache(work):
-        for tag in known[known.index(first):]:
+        for tag in to_look_at(work, first, known):
             code, command, needs = step_folders._code(tag), commands[tag], step_folders.sources(tag)
             missing = [step for step in known if step in needs & lost]
             follows = (alone or tag != first) and bool(needs & tainted)

@@ -158,9 +158,9 @@ class WholeRelease(StubRelease):
 
 
 class Sizing(unittest.TestCase):
-    def test_no_other_pool_is_sized_before_the_first_has_promised(self):
+    def test_no_other_pool_is_sized_and_no_godot_admitted_before_the_first_has_promised(self):
         with (tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"GODOT_SLOT_DIR": folder}),
-              open(os.path.join(folder, "pools.lock"), "a") as other):
+              open(os.path.join(folder, "start.lock"), "a") as other):
             with pool_size.sizing():
                 self.assertRaises(BlockingIOError, fcntl.flock, other, fcntl.LOCK_EX | fcntl.LOCK_NB)
             fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
