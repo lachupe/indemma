@@ -12,36 +12,27 @@ verification: {}
 # FIX.1722 — Unattended runs play the game's sound on the desktop
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request (session "Bug fix tickets", status board 2e0b0c4b4529, 2026-12-25): "User heard game music from arch's headphones: a play_server test run (storage/play-server/20261225-101820-t4, tools/play_driver.gd) plays sound on the desktop. Please ticket and fix: unattended runs (play server, headless_gpu_run captures) use a silent audio driver unless a test asks for sound"
+Outcome: a run nobody plays (a tool or test script, the play server, an off-screen capture) starts Godot with `--audio-driver Dummy`, decided in one place that every such launcher uses. A run that names its own `--audio-driver` keeps it. The user's own game start is unchanged.
+Constraints: no per-tool special cases; ADR 0019 (remove the cause).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `run.sh` with `--script`, and `tools/headless_gpu_run.sh` in every display mode, pass `--audio-driver Dummy` to the engine.
+- A caller's own `--audio-driver X` is passed once, unchanged.
+- A plain `./run.sh` game start passes no audio driver.
+- The play server's run is silent.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- check: a Python test with a stand-in engine that records its arguments, for each acceptance line
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+None yet.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: implement on fix/1722-1225.
