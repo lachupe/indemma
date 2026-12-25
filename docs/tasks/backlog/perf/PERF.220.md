@@ -1,22 +1,21 @@
 ---
 id: "PERF.220"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Performance"
+owner: "unassigned"
 verification: {"scenario": "Standing still in Bree, light, kit.poll and explorer.pointer together take under 1 ms a frame on the laptop, against about 4.3 ms on 2026-12-25"}
 topic_plan: "self"
 fast_check: "smokes that count the work of settled frames, red on the old source"
 deep_check: "the laptop's long-frame record standing in Bree, before and after"
 implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "indemma-fixer-af85daff43dc7d0cb"]
-review: {"reviewer": "indemma-reviewer-a0f1724332347cde0", "day": "2026-12-25", "sha": "df8f81d90cc4", "verdict": "land", "check": ["door_over_zone_smoke", "sun_steps_smoke", "kit_load_smoke"], "remaining": "the measured number: light, kit.poll and explorer.pointer standing in Bree on the laptop, under 1 ms against about 4.3 ms", "source": "<storage>/perf/idle-frame-1225/review220.md; a fresh subagent started by the Performance session, entered by that session", "topic": {}, "recorded_by": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"}
-stage: "baking"
-branch: "perf/idle-frame-1225@df8f81d90c"
-worktree: "mume3d-idleframe"
-stage_note: "package nl1715"
-assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-idleframe", "branch": "perf/idle-frame-1225@df8f81d90c", "started": "2026-12-25T16:06:18Z"}
+landed: "df8f81d90cc4 2026-12-25"
+landed_work: "df8f81d90cc4"
+review: {"reviewer": "indemma-reviewer-a0f1724332347cde0", "day": "2026-12-25", "sha": "df8f81d90cc4", "verdict": "land", "check": ["door_over_zone_smoke", "sun_steps_smoke", "kit_load_smoke"], "remaining": "the measured number: light, kit.poll and explorer.pointer standing in Bree on the laptop, under 1 ms against about 4.3 ms", "source": "<storage>/perf/idle-frame-1225/review220.md; a fresh subagent started by the Performance session, entered by that session", "topic": {}, "recorded_by": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "landed": "df8f81d90cc4 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: the measured number: light, kit.poll and explorer.pointer standing in Bree on the laptop, under 1 ms against about 4.3 ms; the measured number \u00b7 planned: scenario \u00b7 Standing still in Bree, light, kit.poll and explorer.pointer together take under 1 ms a frame on the laptop, against about 4.3 ms on 2026-12-25"
 ---
 
 # PERF.220 — Standing still, the lights, the model loader and the pointer's pick do their work again every frame

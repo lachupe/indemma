@@ -1,11 +1,11 @@
 ---
 id: "FIX.1743"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "fix-1743"
+owner: "unassigned"
 verification: {"test": "ConsolePanel.write() handles backspace (char(8)) by erasing the previous visible character on the pending line instead of accumulating literal \\b and spinner characters in the Log."}
 worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
@@ -13,12 +13,10 @@ fast_check: "tests/console_lines_smoke.gd"
 deep_check: "No extra deep check beyond console_lines_smoke and ansi_strip_smoke"
 track: "Testing track"
 implementers: ["Testing track", "fix-1743", "indemma-fixer subagent 6e1516d7"]
-review: {"reviewer": "indemma-reviewer subagent b0bbf129", "day": "2026-12-25", "sha": "289fd636d0f9", "verdict": "land", "check": ["line_assembly_smoke", "ansi_strip_smoke"], "source": "subagent b0bbf129-6248-4d01-8ea9-fd5962ff45f3", "topic": {}, "recorded_by": "unregistered"}
-stage: "baking"
-branch: "fix/1743-log-backspace"
-worktree: "mume3d-fix-1743"
-stage_note: "package nl1715"
-assignment: {"session": "fix-1743", "name": "fix-1743", "machine": "archalpha", "worktree": "mume3d-fix-1743", "branch": "fix/1743-log-backspace", "started": "2026-12-25T15:46:35Z"}
+landed: "289fd636d0f9 2026-12-25"
+landed_work: "289fd636d0f9"
+review: {"reviewer": "indemma-reviewer subagent b0bbf129", "day": "2026-12-25", "sha": "289fd636d0f9", "verdict": "land", "check": ["line_assembly_smoke", "ansi_strip_smoke"], "source": "subagent b0bbf129-6248-4d01-8ea9-fd5962ff45f3", "topic": {}, "recorded_by": "unregistered", "landed": "289fd636d0f9 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FIX.1743 — Backspace (\b) in MUME terminal output (casting spinner) is kept verbatim in the Log
