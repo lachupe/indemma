@@ -426,7 +426,7 @@ func candidate_and_filter_checks(engine: CommandEngine, prompt: PromptField) -> 
 
 	await press("T")
 	await type_text("li")
-	check(prompt.filtered_picks == PackedStringArray(["Balin", "Kili", "Beli"]) and prompt.selected_pick() == "Balin",
+	check(prompt.filtered_picks == PackedStringArray(["Balin", "Kili", "Dwalin", "Beli"]) and prompt.selected_pick() == "Balin",
 		"substring match preserves freshness order after tell promotion: %s" % [prompt.filtered_picks])
 	await press("Escape")
 	check(not prompt.visible and not prompt.pick_list.visible, "Escape cancels prompt and hides match list")

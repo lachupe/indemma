@@ -219,8 +219,6 @@ func _rebuild_pick_list(show_list: bool) -> void:
 		var chosen: bool = idx == selected_index
 		var style: StyleBox = _selected_style if chosen else _normal_style
 		item.add_theme_stylebox_override("normal", style)
-		item.add_theme_stylebox_override("hover", _selected_style)
-		item.add_theme_stylebox_override("pressed", _selected_style)
 		item.add_theme_color_override("font_color", HudStyle.ink(self, &"accent" if chosen else &"text"))
 		item.pressed.connect(choose.bind(option))
 		pick_list_box.add_child(item)
@@ -230,7 +228,7 @@ func _on_pick_gui_input(event: InputEvent) -> void:
 	if not pick_row.visible:
 		return
 	var key := event as InputEventKey
-	if key != null and key.pressed and (key.keycode == KEY_SPACE or key.physical_keycode == KEY_SPACE) \
+	if key != null and key.pressed and (key.unicode == 32 or key.as_text_keycode() == "Space") \
 			and not (key.ctrl_pressed or key.alt_pressed or key.meta_pressed):
 		if not key.echo:
 			confirm_pick()
