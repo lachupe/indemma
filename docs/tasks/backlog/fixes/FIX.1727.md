@@ -6,8 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
-topic_plan: "docs/plan/combat-track.md"
+verification: {"scenario": "Entering a room with a heap, nobody walks off the heap's place in view"}
+topic_plan: "self"
+fast_check: "the crowd placing smoke"
+deep_check: "landing gate; pictures where a room is named"
 ---
 
 # FIX.1727 — Entering a room with things on the floor, people walk off the heap's place in view
