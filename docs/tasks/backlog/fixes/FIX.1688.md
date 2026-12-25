@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit"
+verification: {"scenario": "Eyes-up views of elven, Men, hobbit, orc, cave and dwarven rooms show a ceiling of their place"}
+topic_plan: "self"
+fast_check: "tests/ceilings_smoke.gd by culture"
+deep_check: "eyes-up shots in 14 rooms"
 ---
 
 # FIX.1688 — Ceilings follow their place: elven, Men, hobbit, orc and cave rooms no longer share the dwarven stone-block vault
