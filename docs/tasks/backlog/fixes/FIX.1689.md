@@ -37,3 +37,7 @@ Commit: none in mume3d; study on indemma-knowledge main 1b3afcd
 Implemented: nothing
 Validation: none
 Next action: design with the shell owner: marks as a layer over the stone, not a 17th surface (the 16 are full); same bake as the Great Hall dome
+
+## Seen in pictures, 2026-12-25
+
+Goblin-town 9317, 9362, 9225, 9236, 108555 on main 525c8f09f3: granite is drawn as large orange speckles stretched over floor, walls and roof, where the words say dark rock (9397 "carved out of the dark rock of this mountain"). The stone's own colour, grain size and stretching belong in this repair, together with the tool marks. Pictures: storage topics/orc-caves/today.
