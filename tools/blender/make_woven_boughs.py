@@ -24,11 +24,12 @@ import write_guard  # noqa: E402
 
 SIZE = 1024
 SEED = 761
-LAYERS = ((0.08, 0.13, 260, 0.0), (0.05, 0.08, 520, 0.09), (0.026, 0.045, 560, 0.17), (0.014, 0.024, 420, 0.22))
+LAYERS = ((0.11, 0.17, 150, 0.0), (0.07, 0.11, 170, 0.12), (0.04, 0.06, 150, 0.24), (0.02, 0.03, 130, 0.3))
 LEAN, SPREAD = 0.35, 0.6
 FORKS = 3
-WEBS = ((0.05, 0.45, 0.0), (0.2, 0.22, 0.37))
-DEEP = 0.34
+WEBS = ((0.1, 1.3, 0.0), (0.33, 1.1, 0.37))
+STRANDS = 3.0
+DEEP = 0.46
 
 
 def arguments():
@@ -85,14 +86,15 @@ def sheet(side, high, dense, shift, picture):
     for loop in data.loops:
         x, y = spots[loop.vertex_index]
         uv.data[loop.index].uv = (x / side + shift, y / side + shift * 0.6)
-    made = shaded("Web", colour=(0.34, 0.34, 0.35, 1.0))
+    made = shaded("Web", colour=(0.62, 0.62, 0.6, 1.0))
     nodes, links = made.node_tree.nodes, made.node_tree.links
-    image, curve = nodes.new("ShaderNodeTexImage"), nodes.new("ShaderNodeMath")
+    image, strands, curve = nodes.new("ShaderNodeTexImage"), nodes.new("ShaderNodeMath"), nodes.new("ShaderNodeMath")
     image.image = bpy.data.images.load(picture, check_existing=True)
     image.image.alpha_mode = "CHANNEL_PACKED"
-    curve.operation, curve.use_clamp = "MULTIPLY", True
-    curve.inputs[1].default_value = 1.6 * dense
-    links.new(image.outputs["Alpha"], curve.inputs[0])
+    strands.operation, curve.operation, curve.use_clamp = "POWER", "MULTIPLY", True
+    strands.inputs[1].default_value, curve.inputs[1].default_value = STRANDS, dense
+    links.new(image.outputs["Alpha"], strands.inputs[0])
+    links.new(strands.outputs["Value"], curve.inputs[0])
     links.new(curve.outputs["Value"], nodes["Principled BSDF"].inputs["Alpha"])
     data.materials.append(made)
     thing = bpy.data.objects.new("Web", data)
@@ -138,7 +140,7 @@ def shaded(name, colour=None, picture=None):
     links.new(spot.outputs["UV"], place.inputs["Vector"])
     links.new(place.outputs["Vector"], image.inputs["Vector"])
     links.new(image.outputs["Color"], tone.inputs["Color"])
-    tone.inputs["Value"].default_value, tone.inputs["Saturation"].default_value = 1.5, 0.75
+    tone.inputs["Value"].default_value, tone.inputs["Saturation"].default_value = 2.1, 0.8
     links.new(tone.outputs["Color"], shade.inputs["Base Color"])
     return made
 
@@ -154,6 +156,7 @@ def main():
     bpy.context.object.data.materials.append(shaded("Under", colour=(0.012, 0.010, 0.008, 1.0)))
     scene = bpy.context.scene
     scene.render.engine, scene.cycles.device, scene.cycles.samples, scene.cycles.use_denoising = "CYCLES", "CPU", a.samples, True
+    scene.cycles.diffuse_bounces = 0
     scene.render.threads_mode, scene.render.threads = "FIXED", a.threads
     scene.render.resolution_x = scene.render.resolution_y = SIZE
     scene.view_settings.view_transform = "Standard"

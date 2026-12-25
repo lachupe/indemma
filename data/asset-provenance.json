@@ -24254,13 +24254,13 @@
 			"files": [
 				{
 					"path": "assets/mountain/cave_stones_albedo_height.png",
-					"bytes": 40047295,
-					"sha256": "9145557931acc5fa881baab8d4ca331d3520c4451d3e5b485b1cca108ca94fd7"
+					"bytes": 40335895,
+					"sha256": "94dc1eb737e63d3351e558bc1536f77d8f4fb8c79c1e0e0d772aa6e5b3decc5b"
 				},
 				{
 					"path": "assets/mountain/cave_stones_normals.png",
-					"bytes": 31610453,
-					"sha256": "868cb435ad76bbe9b2de96529f71e02f082f2a4c571b1ba6085a7a4753565926"
+					"bytes": 31489613,
+					"sha256": "836da0557a66c0780ed7fe8c5f36dc0e135a3e2b98d75866407897ed2465250a"
 				}
 			]
 		},
