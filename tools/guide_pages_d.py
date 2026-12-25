@@ -33,23 +33,23 @@ def what_it_gives(shots_dir, _by_cmd):
     g.mouse(s, 96, 128, 1.0, "left", seed=3)
     g.note(s, (48, 248), "mouse &\na handful\nof keys", 25, 1.5)
     g.arrow(s, (186, 180), (350, 214), -18, 4)
-    g.note(s, (1052, 130), "MUME's Log\nalways in\nreach", 25, -1.5)
-    g.arrow(s, (1042, 214), (820, 360), 20, 5)
-    g.note(s, (1052, 344), "full transcript\nwhenever you\nwant it", 24, 1.5)
-    g.mascot(s, 146, 540, 0.95, "point", seed=6)
+    g.note(s, (48, 382), "MUME's Log\nalways in\nreach", 24, -1.5)
+    g.arrow(s, (220, 412), (350, 392), 14, 5)
+    g.note(s, (1052, 170), "full transcript\nwhenever you\nwant it", 24, 1.5)
+    g.mascot(s, 1136, 540, 0.95, "point", seed=6)
     return s
 
 
 def a_new_way_to_see(shots_dir, _by_cmd):
     s = g.blank(15)
-    high = shot_path(shots_dir, "world-high.png")
-    third = shot_path(shots_dir, "world-third.png")
-    if high:
-        g.pin(s, high, (300, 100, 1620, 960), 46, 46, 570, 370, -1.2, "the lie of the land", 2, true_colour=True)
-    if third:
-        g.pin(s, third, (280, 80, 1640, 960), 660, 74, 570, 370, 1.2, "shown instead of told", 3, true_colour=True)
-    g.note(s, (116, 514), "terrain, zones, buildings and roads — a fresh look at Middle-earth", 25, 0.5)
-    g.mascot(s, 636, 560, 0.9, "wave", seed=4)
+    land = shot_path(shots_dir, "inst-outside.png") or shot_path(shots_dir, "world-high.png")
+    eye = shot_path(shots_dir, "world-first.png") or shot_path(shots_dir, "world-third.png")
+    if land:
+        g.pin(s, land, (260, 80, 1660, 960), 46, 42, 560, 362, -1.2, "the lie of the land", 2, true_colour=True)
+    if eye:
+        g.pin(s, eye, (240, 60, 1680, 960), 664, 62, 560, 362, 1.2, "shown instead of told", 3, true_colour=True)
+    g.note(s, (66, 514), "terrain, zones, buildings and roads — a fresh look at Middle-earth", 25, 0.4)
+    g.mascot(s, 1170, 560, 0.9, "wave", seed=4)
     return s
 
 
@@ -84,7 +84,7 @@ def instances(shots_dir, _by_cmd):
     g.arrow(s, (330, 330), (430, 260), -22, 16)
     g.note(s, (986, 48), "a place of its own,\noff the map", 25, -2.0)
     g.arrow(s, (1016, 124), (916, 190), 22, 17)
-    g.note(s, (412, 482), "cities, dungeons, underground halls, even a small cave", 25, 0.8)
+    g.note(s, (370, 534), "cities, dungeons, underground halls, even a small cave", 23, 0.6)
     return s
 
 
@@ -120,7 +120,7 @@ def land_light_weather(shots_dir, _by_cmd):
     if fp:
         g.pin(s, fp, (200, 40, 1720, 920), 756, 356, 430, 206, 1.4, "try indoors in first person", 5, true_colour=True)
     g.note(s, (64, 386), "real terrain:\nheights, slopes\nand rivers", 26, -1.5)
-    g.arrow(s, (236, 386), (244, 310), 16, 6)
+    g.arrow(s, (170, 378), (146, 326), -14, 6)
     g.note(s, (390, 440), "day, night, weather\nand snow change\nwhat you see", 25, 1.2)
     g.arrow(s, (650, 480), (746, 464), -14, 7)
     g.mascot(s, 312, 560, 0.9, "point", seed=8)
