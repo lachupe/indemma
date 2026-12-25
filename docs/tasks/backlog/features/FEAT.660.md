@@ -80,3 +80,7 @@ Limbs (538 plain sticks at tree platforms): the user, 2026-12-24, 'Go on, as we 
 ## Orc places and a check, House kit, 24 December
 
 The user saw the two plain orange-brown boxes at Dol Guldur's gate (115477 south): 'there is a square model, didnt load fully?' They are 'post' pieces with an empty model row, drawn by box() in side_draw.gd. Same fault: 329 posts on 126 sides in 116 rooms, 16 lintels in 14 rooms (world 844180beec). Orc places (111597, 114107, 114113; the camp of FEAT.753 gets its own gate on feat/dol-guldur-camp-1224): use an orc stake of assets/house_parts/orc once that branch lands, not the Bree post. Asked for with the wiring: a check that no piece placed by the bake falls through to box() unseen. BarrierOpening (src/runtime/rooms/barrier_opening.gd) also makes a plain 0.26 m box post at run time: count and replace it too.
+
+## Note 2026-12-25
+
+Part 1 (gate posts, gate beams, BarrierOpening posts, no-box guard) handed over for the 22:00 bake on feat/gate-posts-beams-660-1225 @ 12e5f34620. Two independent reviews (second verdict LAND on c5dc24b152, <storage>/topics/untextured-models-1224/review-posts660.md); landing gate PASSED 5/5 Godot smokes + 41/41 Python modules in 155 s. Left on FEAT.660: limbs (part 2), orc stakes (after assets/house_parts/orc/), and remaining untextured stand-ins.
