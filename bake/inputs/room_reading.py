@@ -991,6 +991,10 @@ def normalised(mm, index, reading, census, older=False):
                 census['a deathtrap hint dropped'] += 1
             elif version >= 6 and sparse_key(row) and row[3] not in ('stated', 'implied'):
                 census['a sparse row not from the text dropped'] += 1
+            elif version >= 6 and is_row(row) and row[:3] == ['water', 'kind', 'waterfall']:
+                census['a waterfall written as a water kind moved to water.feature'] += 1
+                moved = ['water', 'feature'] + list(row[2:])
+                kept.extend(r for r in (moved,) if r not in features and r not in kept)
             else:
                 kept.append(row)
         out['features'] = kept + [row for row in look if row not in kept]
