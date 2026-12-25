@@ -165,6 +165,9 @@ func abandon() -> void:
 func current_land() -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(_gathered, key), "land")
 
+func current_holes() -> Array:
+	return TypedRead.dict(_gathered, key).get("holes", [])
+
 func holds_hole_left_to_land(id: String) -> bool:
 	var known: Dictionary = _gathered.get(key, {})
 	var rect: Rect2 = SurroundMesh.window_rect(_catalogue.layout.rect_of(id), map_window.origin)
@@ -338,9 +341,9 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 		stats = {"rooms_ms": job["gathered"], "rooms": kinds.size(), "skies": counts.duplicate(), "building": true}
 
 static func key_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> String:
-	return "%s|%d|%d|%s|%d|%d|%s|%s" % [space, storey, catalogue.layout.version, window.origin,
+	return "%s|%d|%d|%s|%d|%d|%s|%s|%s" % [space, storey, catalogue.layout.version, window.origin,
 		DiscoveryPolicy.of(catalogue).map_revision if DiscoveryPolicy.of(catalogue).enabled else -1, catalogue.get_instance_id(),
-		body_place(catalogue.layout, space, window.current), ",".join(left_to_land(window, space).keys())]
+		body_place(catalogue.layout, space, window.current), ",".join(left_to_land(window, space).keys()), ways_in_sight(catalogue, window, space, storey)]
 
 func remember(name: String, known: Dictionary) -> void:
 	if not _gathered.has(name):
@@ -605,7 +608,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	holes.append_array(ChimneyLevels.holes_for(catalogue, space, storey, origin))
 	if holes.is_empty():
 		return {}
-	holes.append_array(way_tiles(catalogue, window, space, storey, holes, FrameLandFile.of(catalogue).way_out_cells(space)))
+	holes.append_array(way_tiles(catalogue, window, space, storey, holes, ways_in_sight(catalogue, window, space, storey)))
 	var rock: Color = rock_of(catalogue, overlay, state["under"])
 	var look: Dictionary = {"rock": rock, "grounds": land["grounds"], "green": land["green"], "wedges": state["wedges"]}
 	var works: Dictionary = SurroundMesh.earthworks_of(catalogue, space, storey, origin)
@@ -663,6 +666,23 @@ func restore(known: Dictionary, catalogue: MapCatalogue, window: MapWindow) -> v
 	job["started"] = started
 	job["gathered"] = 0.0
 	take({}, job)
+
+static func ways_in_sight(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> Array:
+	var land: FrameLandFile = FrameLandFile.of(catalogue)
+	var ways: Array = land.way_out_cells(space)
+	var layout: MapLayout = catalogue.layout
+	if ways.is_empty() or not layout.room_table.has(window.current) or layout.frame_of(window.current) != space or land.shell_plane(space, storey).is_empty():
+		return ways
+	var here: Vector2 = SurroundMesh.window_rect(layout.rect_of(window.current), window.origin).get_center()
+	return ways.filter(func(way: Array) -> bool:
+		return layout.room_table.has(str(way[0])) and mouth_in_sight(here, SurroundMesh.window_rect(layout.rect_of(str(way[0])), window.origin), str(way[1])))
+
+static func mouth_in_sight(here: Vector2, room: Rect2, side: String) -> bool:
+	if not SIDE_FACING.has(side):
+		return false
+	var facing: Vector2 = SIDE_FACING[side]
+	var off: Vector2 = here - room.get_center()
+	return absf(facing.cross(off)) < absf(facing.cross(room.size)) * 0.5 and facing.dot(off) < absf(facing.dot(room.size)) * 0.5
 
 static func way_tiles(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int, holes: Array[Dictionary],
 		ways: Array) -> Array[Dictionary]:
