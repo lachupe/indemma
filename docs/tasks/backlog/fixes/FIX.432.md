@@ -95,3 +95,7 @@ FIX_432__5532-eyes-0/90/180/270.png (inside).
   check whether (5532, east) is in shell_rock.frame_ways_out() and framed_windows() for shallow-cave-2's place, and what
   necks() returns for it (bake/tools/cave_shell_census.py way_out_rock); then the rule test in tests/test_cave_shell.py:
   a framed way out of a one-room cave instance reaches the room's side through the shell.
+
+## Note 2026-12-25
+
+In work since 2026-12-25 04:40: branch fix/432-cave-way-out-1225, a worker of the Bugfixing session (the way out seen from inside 5532).
