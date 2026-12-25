@@ -63,3 +63,7 @@ Untextured: MapRoof.build_hillside() drew the hill with a plain material (no pic
 ## Closing review 2026-12-25
 
 Held. Bullets 1 to 3 are shown (whole plank front, arched door in it, hill under the neighbour ridge). Missing: bullet 4, grass grain on the hill; the hill is grey-green and smooth, the ground before it yellow-olive. Cheapest proof: one low orbit from 117087 north, pitch about 0.5, hill and ground in one frame (117659 north). Review: storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md
+
+## Closing review 2026-12-25
+
+Room 117659 north (Bree): the stone course along the head of the plank front is very thick, about a quarter of the wall height, and plain. Missing with bullet 4 above; the same low orbit from 117087 north shows it. Review: storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md
