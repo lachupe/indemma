@@ -2597,7 +2597,7 @@
   },
   {
    "id": "way.height",
-   "sees": "how high a way up or down stands and how far it reaches: its foot on its own room's drawn floor at its spot (floor_rise, foot_by), its top the far end's foot (reach, reach_by), one number per pair written on both ends; a side passage's (branch \"side passage\") is its ramp, floor to floor, read from the record's passage",
+   "sees": "how high a way up or down stands and how far it reaches: its foot on its own room's drawn floor at its spot (floor_rise, foot_by), a way down on land and a way up on land-held ground (way_heights.UP_LAND_KINDS) on the lowest land drawn under its opening, its top the far end's foot (reach, reach_by), one number per pair written on both ends; a side passage's (branch \"side passage\") is its ramp, floor to floor, read from the record's passage",
    "stage": "4 ways (bake)",
    "owner": "bake/ways/way_heights.py:row_of",
    "record": "way_end pieces, fields floor_rise, reach, foot_by, reach_by (bake/ways/land_ways.py on step 5's land; the seat on the same land with the cave shells, bake/ways/seat_pieces.py, way_height pieces), exported into ways.json.gz (bake/ways/way_export.py)",
@@ -3576,6 +3576,26 @@
    ],
    "drawn_check": "tests/test_no_arch_front.py (no front row of the made world stands an arch)",
    "ticket": "FIX.1615",
+   "state": "settled"
+  },
+  {
+   "id": "wayin.marker_seat",
+   "sees": "where and at what height a waymark or a thicket at a side way stands at, and the land laid level or raised for it: never a foot of rock; where a knob of rock that would hang stands back into the room instead (knob_rows: `back`, or `no_place` why), no land laid",
+   "stage": "3 bake Python",
+   "owner": "bake/planes/small_seats.py:lay",
+   "record": "mouth_seats.json `markers` {\"room:side\": {piece, inside, back, rise, raised, cut}}, its laid points in `laid`; a knob's row {piece, inside, back | no_place}",
+   "readers": [
+    "src/runtime/world/model_footing.gd:marker_floor",
+    "src/runtime/world/model_footing.gd:knob_on_land"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_small_seats.py",
+    "tests/test_entrance_no_foot.py"
+   ],
+   "drawn_check": "tests/placement_contract_smoke.gd (no waymark or thicket stands over the lowest ground under it, so none needs a foot)",
+   "ticket": "FIX.1304",
    "state": "settled"
   },
   {
@@ -6211,7 +6231,7 @@
   },
   {
    "id": "room.masonry",
-   "sees": "what a room's walls are made of and how they were made: cut and laid stone, the rock as found, or rock cut by hand (straight walls, the cut ceiling), the cut kit that dresses it, and who draws it: the cave shell (natural, rough or finished) or its builder's kit; a cave or tunnel room up a tree is always the shell's (room.hollow); whether a tunnel or cavern of a place that states its walls is a hall (keeps the kit) or a passage or mine (cut rock), and whether the shell hollows it as a chamber or a passage",
+   "sees": "what a room's walls are made of and how they were made: cut and laid stone, the rock as found, or rock cut by hand (straight walls, the cut ceiling), the cut kit that dresses it, and who draws it: the cave shell (natural, rough or finished) or its builder's kit; a cave or tunnel room up a tree is always the shell's (room.hollow); whether a tunnel or cavern of a place that states its walls is a hall (keeps the kit) or a passage or mine (cut rock), and whether the shell hollows it as a chamber or a passage; the rooms of one hall of the readings have one drawer where one drawer can take them all (bake/cave_shell/hall_owner.py:settled)",
    "stage": "overlay resolve",
    "owner": "tools/found_gd/rooms/masonry_rule.gd:of",
    "record": "data/overlays/found.json facts.masonry (tools/found_gd/steps/found_tool.gd masonries(): MasonryRule.of() as the room resolves, MasonryRule.drawer()); data/overlays/found.json facts.chamber (tools/found_gd/steps/found_tool.gd chambers(): MasonryRule.chamber())",
@@ -8262,6 +8282,26 @@
    ],
    "drawn_check": "tests/way_mouth_smoke.gd (builds every kind's end in the way's Mesher: a natural ring with no straight edge round the whole cut, 5-9 stones open toward the mouth, the piece over the rim and down into the dark, the arrow at the arrow point pointing at the opening, a way up with no block, no second well where the shell cut it)",
    "ticket": "FIX.795 B2 step 1 (the mouth; the pair as one object is step 2)",
+   "state": "settled"
+  },
+  {
+   "id": "way.head_landing",
+   "sees": "the landing (slab, rails) of the head drawn outside for a way up into a local space: only where something stands above it (the room not under the open sky, or the room or the way's far room with one of way_shapes.json `standing_over_marks`: a flet, bridge, platform, wall top, tree or deck drawn there), its top at the way's own top (floor_rise + reach); under a bare sky the head draws nothing and is marked PortalIcon.BARE_HEAD, the room's own flight is the whole way (FIX.1710). A rim that stands on the ground by itself (rock mass, rock face, tree) is not a landing and stays",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/way_mouth.gd:bare_sky",
+   "record": "data/world/rooms.json.gz (the room's sky, both rooms' marks, the way's far end); data/world/ways.json.gz (floor_rise, reach); data/props/way_shapes.json (`standing_over_marks`)",
+   "readers": [
+    "src/runtime/world/local_space_root.gd",
+    "src/runtime/rooms/portal_icon.gd:build_stair_head",
+    "src/runtime/rooms/portal_icon.gd:build_shaft_rim"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/placement_contract_smoke.gd"
+   ],
+   "forbid": [],
+   "drawn_check": "tests/placement_contract_smoke.gd (a head of a way under a bare sky has nothing in the air; a drawn landing tops at floor_rise + reach)",
+   "ticket": "FIX.1710",
    "state": "settled"
   },
   {
@@ -11091,10 +11131,10 @@
   },
   {
    "id": "way.window_at",
-   "sees": "where on a room's side a way's window stands: where a hand stood the front of a portal that does not shut (`hand_front.along`, way_sides.py:hand_placed()), else the middle of the stretch its two rooms share, whatever the way's kind and whether it shuts (centre_windows(), MAPEDIT.1490); where they share none (another frame or storey, or apart), the middle of the cell of the side its exit leads across, else of the first stretch nobody else stands on, else of the middle stretch",
+   "sees": "where on a room's side a way's window stands: where a hand stood the front of a portal that does not shut (`hand_front.along`, way_sides.py:hand_placed()), that face keeps the hand's place and the way's other face takes the opening; else the opening is the middle of the stretch two touching rooms share, whatever the way's kind and whether it shuts (centre_windows(), MAPEDIT.1490); where they share none (another frame or storey, across a gap, or apart), the middle of the room's own side, where the side stage draws each room's own opening (tests/test_way_window_gates.py); given as [east, north] from the room's middle, a whole side 16 long whatever the room's size (FIX.1719)",
    "stage": "4 edges",
    "owner": "bake/edges/way_sides.py:face_of",
-   "record": "data/world/edges.json.gz#sides (rows[].faces.a|b.window.at, WaySides.face_of(); carried into data/world/ways.json.gz#sides); a way that touches a cave shell room crosses its side at ONE place, read from these faces by bake/cave_shell/rooms.py:set_crossings (the built room's face where one of the two rooms is built, else, where the two faces of a row stand apart because each was set at a cell of its own room, the face nearer the middle of the side the rooms share; held off the ends of that side), and bake/ways/way_records.py:set_shell_crossings moves the other face's window along its side onto it after the shell step (a reconciliation of two faces of one way, not a second place: gone once face_of() sets both faces of a row at one plan point)",
+   "record": "data/world/edges.json.gz#sides (rows[].faces.a|b.window.at, WaySides.face_of(); carried into data/world/ways.json.gz#sides); a way that touches a cave shell room crosses its side at ONE place, read from these faces by bake/cave_shell/rooms.py:set_crossings (the built room's face where one of the two rooms is built, else, where the two faces of a row stand apart, the face nearer the middle of the side the rooms share; held off the ends of that side), and bake/ways/way_records.py:set_shell_crossings moves the other face's window along its side onto it after the shell step (a reconciliation of two faces of one way, not a second place: gone once face_of() sets both faces of a row at one plan point)",
    "readers": [
     "src/shared/map/rect_index.gd:door_local",
     "src/runtime/houses/street_dressing.gd:lane_bend"
@@ -11109,7 +11149,8 @@
    "forbid": [],
    "guards": [
     "tests/test_door_local_parity.py",
-    "tests/test_edges_sides.py"
+    "tests/test_edges_sides.py",
+    "tests/test_way_window_gates.py"
    ],
    "drawn_check": "tests/far_ways_smoke.gd: a far way's drawn doorway stands at RectIndex.door_local() of its side",
    "ticket": "the edges port (feat/edges-python, the sides slice): bake/room_rules/side_records/geometry.py door_local / way_stretch answer the shared rows of tests/fixtures/parity/door_local.json as RectIndex does, in single precision; the rule the owner calls is RectIndex.door_local (src/shared), which the layout and the game also call: whether it belongs on the list of deciding left in shared is asked of the coordinator",

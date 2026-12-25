@@ -104,6 +104,12 @@ def moved_against(anchor, direction, side, doorways, depths, other, frame=rs.UNI
     return moved
 
 
+def beyond_above(ctx, rid, direction, far):
+    if direction != "up" or not shell_ways.shell_stacked(ctx.laid, rid, far, direction):
+        return [0.0] * 4
+    return [max(depth, 0.0) for depth in columns.under(ctx.laid, rid, far, [0.0] * 4)]
+
+
 def stand_free(anchor):
     free = dict(anchor)
     free["branch"] = FREE
@@ -148,8 +154,14 @@ def lean(ctx, rid, result, depths_of, doorways):
             result[direction] = anchor
             continue
         depths = depths_of[direction] if direction in depths_of else ctx.depths(rid)
+        above = [0.0] * 4
         if shell_ways.shelled(anchor):
             depths = shell_ways.shell_depths(doorways)
+            above = beyond_above(ctx, rid, direction, far)
+
+        def beneath(placed, above=above, direction=direction):
+            return not any(above) or rs.stands_in(ws.stairwell_rect(direction, placed, frame=frame), above, frame)
+
         faces = face_sides(ctx, rid, doorways)
         other = result.get(other_of(direction), {})
         standing = anchor
@@ -168,7 +180,7 @@ def lean(ctx, rid, result, depths_of, doorways):
                 if against(anchor, direction, front, rs.SIDE_GAP, frame):
                     support = side_support(anchor, direction, front, "model", rs.SIDE_GAP, frame)
                     support["of"] = "the far room's frame front"
-            if not support:
+            if not support and beneath(anchor):
                 support = behind(anchor, direction, depths, faces, frame)
             if not support:
                 for side in face_order(laid, rid, far, faces, doorways):
@@ -177,7 +189,7 @@ def lean(ctx, rid, result, depths_of, doorways):
                         moved = ctx.plate_fitted(rid, moved)
                         if not against(moved, direction, side, depths[side], frame):
                             moved = {}
-                    if not moved or ctx.in_passage(rid, direction, moved) or _onto_doorway(ctx, rid, direction, moved, anchor):
+                    if not moved or not beneath(moved) or ctx.in_passage(rid, direction, moved) or _onto_doorway(ctx, rid, direction, moved, anchor):
                         continue
                     anchor = moved
                     support = side_support(anchor, direction, side, "face", depths[side], frame)

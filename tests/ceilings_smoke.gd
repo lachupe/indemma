@@ -175,7 +175,7 @@ func run() -> void:
 		seen.wall_kit = each[2]
 		check_eq(RoomCeiling.stone_picture(seen, houses, looks, RoomCeiling.VAULT, "", false), each[3], "A vault over walls '%s' (kit '%s') has the small-stone picture '%s'" % [each[1], each[2], each[3]])
 		seen.free()
-	check(RoomCeiling.rubble_kit("mannish_ruined") and not RoomCeiling.rubble_kit("dwarven_cut") and not RoomCeiling.rubble_kit(""), "A ruined kit has the rubble picture over it, a dwarven or no kit does not")
+	check(["mannish_ruined", "dwarven_cut", ""].map(preload("res://src/runtime/rooms/ceiling_rubble.gd").rubble_kit) == [true, false, false], "A ruined kit has the rubble picture over it, a dwarven or no kit does not")
 	check(RoomCeiling.dwarven_made("", "dwarven_cut") and not RoomCeiling.dwarven_made("elven", "dwarven_cut"), "and a dwarven-made room has no stone picture: its blocks stay")
 	var seen_room := MapRoomView.new()
 	seen_room.id = "22"

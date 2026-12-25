@@ -303,6 +303,23 @@ class Well(unittest.TestCase):
                 self.assertEqual(stepped(lambda direction, placed, one=one: list(placed["at"]) == one, kind, at)["at"], one, kind)
 
 
+    def slopes_on_one_spot(self, side, facing, rise, shell=True):
+        ways = {direction: dict(spot("stairs", direction, (0.0, 0.0), facing), placed_by="shell", shell_rule=shell)
+                for direction in ("up", "down")}
+        well_ways.arrange(ways, {"up": list(OPEN), "down": list(OPEN)}, SHUT, lambda *asked: True, rise=rise)
+        self.assertEqual(ways["up"]["stepped"], "nw", side)
+        return ways["up"]
+
+    def test_a_slope_moved_to_another_slot_still_rises_toward_its_far_room(self):
+        for side, wrong in ((1, 90.0), (-1, 270.0)):
+            laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (side, 0, 1)}, "3": {"cell": (-side, 0, -1)}})
+            rise = placed_ways.rising(laid, "1", {"up": "2", "down": "3"})
+            for facing in (wrong, wrong + 180.0):
+                moved = self.slopes_on_one_spot(side, facing % 360.0, rise)
+                self.assertGreater(rise("up", moved), 0.0, (side, facing))
+            if side > 0:
+                self.assertLess(rise("up", self.slopes_on_one_spot(side, wrong, rise, shell=False)), 0.0, side)
+
 class StandFree(unittest.TestCase):
     def test_a_climbed_way_with_nothing_to_lean_on_keeps_its_kind_and_spot(self):
         for kind in ("ladder", "climb"):
@@ -378,6 +395,23 @@ class Shell(unittest.TestCase):
         ctx.shell = {"2"}
         self.assertEqual(shell_ways.shell_placed(ctx, "1", "up", "2", "stairs", False, SHUT), {})
 
+    def test_a_slope_under_a_far_room_off_its_middle_rises_that_way_and_a_ladder_keeps_its_facing(self):
+        for kind in ("stairs", "slope", "ladder"):
+            turned = []
+            for offset in (0.25, -0.25):
+                ctx = type("Ctx", (), {})()
+                ctx.laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 1), "centre": (offset, 0.0)}})
+                ctx.shell = {"1", "2"}
+                ctx.in_passage = lambda *asked: ""
+                ctx.frame = lambda rid: rs.UNIT
+                ctx.w = None
+                with mock.patch.object(shell_ways, "doorways_of", return_value=list(SHUT)):
+                    placed = shell_ways.shell_placed(ctx, "1", "up", "2", kind, False, SHUT)
+                turned.append(placed["facing"])
+                if kind in rs.RUNS:
+                    self.assertGreater(placed_ways.run_toward(dict(placed, way=kind), "up", ctx.laid, "1", "2"), 0.0, (kind, offset))
+            self.assertEqual(turned[0] == turned[1], kind not in rs.RUNS, kind)
+
     def test_a_room_centred_on_another_cell_stacks_under_it(self):
         laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 1), "centre": (0.5, 0.0), "size": (2.0, 1.0)}})
         self.assertTrue(shell_ways.shell_stacked(laid, "1", "2", "up"))
@@ -412,6 +446,33 @@ class Placed(unittest.TestCase):
             way = spot("stairs", "up", (0.0, 0.0), facing)
             turned = dict(way, facing=facing + 180.0)
             self.assertLess(placed_ways.run_toward(way, "up", laid, "1", far) * placed_ways.run_toward(turned, "up", laid, "1", far), 0.0)
+
+    def test_the_well_is_told_which_way_each_way_of_a_room_rises(self):
+        laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (1, 0, 1)}, "3": {"cell": (-1, 0, -1)}})
+        exits = {"up": {"to": ["2"], "flags": ["EXIT"]}, "down": {"to": ["3"], "flags": ["EXIT"]}}
+        cat = type("C", (), {"rooms": {"1": {"exits": exits}, "2": {"exits": {}}, "3": {"exits": {}}},
+                             "exits_of": staticmethod(lambda rid: exits if rid == "1" else {}),
+                             "targets": staticmethod(lambda rid, direction: exits[direction]["to"] if rid == "1" else []),
+                             "deathtrap": staticmethod(lambda rid: False), "name": staticmethod(lambda rid: rid)})()
+        world = type("W", (), {"catalogue": cat, "sky": type("S", (), {"indoor": staticmethod(lambda rid: True)})(),
+                               "resolve": staticmethod(lambda rid: {})})()
+        ways = placed_ways.Ways(world, FlatLand(), laid, {"1", "2", "3"}, None)
+        ways.depths = lambda rid: list(OPEN)
+        ways.way_of = lambda rid, direction: {"kind": "stairs", "origin": "", "evidence": "", "material": "stone", "door": False,
+                                              "said": "", "side": "", "side_room": ""}
+        ways.aloft_climb = lambda rid, direction, far, way: way
+        ways.far = lambda rid, direction: exits[direction]["to"][0] if rid == "1" else ""
+        ways.ground_plan = lambda rid, direction: ()
+        shell = lambda ctx, rid, direction, *asked: dict(spot("stairs", direction, (0.0, 0.0), 90.0), shell_rule=True)
+        with mock.patch.object(placed_ways.deck_ends, "deck_of", return_value=""), \
+                mock.patch.object(placed_ways.shell_ways, "shell_placed", side_effect=shell), \
+                mock.patch.object(placed_ways.well_ways, "arrange") as arrange, \
+                mock.patch.object(placed_ways.way_lean, "lean"):
+            ways.placed_ways("1")
+        rise = arrange.call_args.args[-1]
+        west = spot("stairs", "up", (0.0, 0.0), 90.0)
+        self.assertLess(rise("up", west), 0.0)
+        self.assertGreater(rise("up", dict(west, facing=270.0)), 0.0)
 
     def test_way_records_for_another_map_raise_wrong_records(self):
         cat = type("C", (), {"rooms": {"1": {"exits": {}}}, "exits": staticmethod(lambda rid: {})})()

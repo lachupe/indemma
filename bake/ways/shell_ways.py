@@ -12,6 +12,7 @@ from bake.shared.way_shape import fposmod
 from bake.ways import ground_plan, room_slots as rs, way_columns as columns
 
 SHELL_REACH = 2.5
+RISE_SLACK = 0.001
 SIDES = presentation.SIDES
 
 
@@ -148,9 +149,13 @@ def shell_placed(ctx, rid, direction, far, kind, over, doorways):
     if beside and abs(toward[0]) != abs(toward[1]) and max(abs(toward[0]), abs(toward[1])) <= 3:
         side = (2 if toward[0] > 0 else 0) if abs(toward[0]) > abs(toward[1]) else (1 if toward[1] > 0 else 3)
     placed = _spot(ctx, rid, direction, kind, side, depths, doorways)
+    near = beside and toward == (0, 0) and kind in rs.RUNS
+    if near:
+        a, b = laid.rect_of(rid), laid.rect_of(far)
+        toward = (float(b[0] + b[2] * 0.5) - float(a[0] + a[2] * 0.5), float(b[1] + b[3] * 0.5) - float(a[1] + a[3] * 0.5))
     if beside and toward != (0, 0) and max(abs(toward[0]), abs(toward[1])) <= SHELL_REACH:
         turn = math.radians(float(ws.exit_place(direction)["facing"]) - float(placed["facing"]))
-        if math.sin(turn) * toward[0] - math.cos(turn) * toward[1] < 0.0:
+        if math.sin(turn) * toward[0] - math.cos(turn) * toward[1] < (-RISE_SLACK if near else 0.0):
             placed["facing"] = fposmod(float(placed["facing"]) + 180.0, 360.0)
     placed["shell_rule"] = True
     return placed
