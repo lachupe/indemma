@@ -342,6 +342,14 @@ class ShippedRecords(unittest.TestCase):
         self.assertEqual(lids(10.5, 10.0), [])
         self.assertEqual(lids(12.0, 10.0), ["1 down: its hole's lid at 10.50, the land at 12.00"])
 
+    def test_a_way_ups_foot_stands_on_the_lowest_land_under_it(self):
+        for way, by in (("stairs", "plane"), ("slope", "plane"), ("ladder", "land")):
+            place = {"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": way}
+            end = dict(place, foot_by=by, floor_rise=0.0, place=way_encode.gd_native(place))
+            feet = lambda land, end=end: way_rules.lid_faults({"1": {"up": end}}, {"1": 10.0}, self.RECTS, lambda points: np.full(len(points), land), {"1"})  # noqa: E731
+            self.assertEqual(feet(10.0), [])
+            self.assertEqual(feet(8.0), ["1 up: its %s's foot at 10.00, the land at 8.00" % way])
+
     def test_a_lid_may_differ_from_the_land_by_half_a_step_of_the_lands_half_floats(self):
         end = {"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "hole", "foot_by": "land", "floor_rise": 0.5,
                "place": way_encode.gd_native({"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "hole"})}

@@ -119,7 +119,9 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 		var shown: Dictionary = record.duplicate()
 		shown["stairwell"] = {"way": way, "size": WayShape.size_of(place), "hole": WayShape.hole(place),
 			"kind": str(place.get("way", "")), "material": str(place.get("way_material", "")),
-			WayMouth.OPEN_AIR: WayMouth.open_air(map, outside_room(), way, place)}
+			WayMouth.OPEN_AIR: WayMouth.open_air(map, outside_room(), way, place),
+			WayMouth.BARE_SKY: WayMouth.bare_sky(map, outside_room(), way),
+			PortalIcon.HEAD_TOP: float(place.get(WayShape.FLOOR_RISE, 0.0)) + float(place.get(WayShape.REACH, PortalIcon.WAY_UP))}
 		(shown["stairwell"] as Dictionary).merge(WayMouth.tree_of(map, outside_room(), way), true)
 		shown["icon"] = SpaceSchema.LEGEND_DOOR if SpaceSchema.door_only(record) else stairwell_model(record, str(place.get("way", "")))
 		shown.erase("model")

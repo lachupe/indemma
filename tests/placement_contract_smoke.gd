@@ -8,7 +8,7 @@ const TOLERANCE: float = 0.05
 const BLOCK := Rect2i(436, -64, 30, 22)
 const STOP: int = 8
 const RANDOM_ROOMS: int = 300
-const HEADS_ALOFT: Array[String] = ["2123", "9655", "12702", "21562"]
+const HEADS_ALOFT: Array[String] = ["2123", "9655", "12702", "21562", "106509"]
 const INSIDE_MARKS: Array[String] = ["built", "indoor", "house_inside"]
 
 var failed: bool = false
@@ -144,11 +144,22 @@ func judge_head(made: LocalSpaceRoot, label: String) -> void:
 		if aloft:
 			off.append("%s %s: a head in the air with nothing above it" % [label, icon.kind])
 		return
+	if icon.has_node("Landing") and not icon.has_node("RockFace") and (icon.kind == "stair" or icon.has_node("Rail")):
+		judge_landing(made, way, label)
 	if not aloft:
 		return
 	counts["HEAD"] = int(counts.get("HEAD", 0)) + 1
 	if icon.pieces.any(func(piece: MeshInstance3D) -> bool: return Placement.is_foot(piece)):
 		off.append("%s %s: a foot of rock under a head aloft" % [label, icon.kind])
+
+func judge_landing(made: LocalSpaceRoot, way: String, label: String) -> void:
+	var landing: MeshInstance3D = made.icon.get_node("Landing")
+	var place: Dictionary = RoomAnchors.resolve(app.catalogue, app.overlay, made.outside_room(), [way]).get("exit:" + way, {})
+	var top: float = landing.position.y + landing.mesh.get_aabb().end.y
+	var wanted: float = float(place.get(WayShape.FLOOR_RISE, 0.0)) + float(place.get(WayShape.REACH, PortalIcon.WAY_UP))
+	counts["LANDING"] = int(counts.get("LANDING", 0)) + 1
+	if absf(top - wanted) > 0.05:
+		off.append("%s %s: a landing at %.2f, the way's top at %.2f" % [label, made.icon.kind, top, wanted])
 
 func under_bare_sky(room: String, way: String) -> bool:
 	var map: MapCatalogue = app.catalogue
@@ -156,9 +167,13 @@ func under_bare_sky(room: String, way: String) -> bool:
 		return false
 	var far: String = BakedRooms.exit_word(map, room, way, "far_end")
 	for mark: String in WayShape.overhead_marks():
-		if not mark in INSIDE_MARKS and (BakedRooms.flag(map, room, mark) or (not far.is_empty() and BakedRooms.flag(map, far, mark))):
+		if not mark in INSIDE_MARKS and (marked(room, mark) or (not far.is_empty() and marked(far, mark))):
 			return false
 	return true
+
+func marked(room: String, mark: String) -> bool:
+	var value: Variant = BakedRooms.value(app.catalogue, room, mark)
+	return TypedRead.flag_of(value) or (typeof(value) == TYPE_STRING and not TypedRead.text_of(value).is_empty())
 
 func judge_piece(piece: Dictionary, label: String) -> void:
 	var batch: Node3D = piece["batch"]

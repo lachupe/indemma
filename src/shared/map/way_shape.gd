@@ -46,6 +46,9 @@ static func open_air_faced() -> Array[String]:
 static func overhead_marks() -> Array[String]:
 	return _names("overhead_marks")
 
+static func standing_over_marks() -> Array[String]:
+	return _names("standing_over_marks")
+
 static func built_spaces() -> Array[String]:
 	return _names("built_spaces")
 
