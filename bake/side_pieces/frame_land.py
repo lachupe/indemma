@@ -66,8 +66,7 @@ frame_land.bin (the bake's world pack; the client's src/runtime/world/frame_land
   point (j, i) at the lattice's x = west + (i + 0.5) / PER, y = north + 1 - (j + 0.5) / PER, a cell c spanning [c, c + 1)), planes one after
   another from `offset` (bytes into the points): height i16 (hundredths of a unit, the frame's own units: storey * LEVEL_HEIGHT + floor), kind
   u8 (KINDS), face u8 (0 none, else 1 + face_kinds family: ROCK 1, CLAY 2, SANDSTONE 3, ICE 4, BANK 5, CHALK 6), water u8 (0 dry, else a
-  body's id), storey i8 (storey_plane(): the storey of the room the point took its height from; the client cuts the land at the storey
-  shown).
+  body's id), storey i8 (storey_plane(): the storey of the room the point took its height from).
 
     python3 -m bake.side_pieces.frame_land --map MAP [--world DIR] [--edges FILE] [--out FILE]    a census of the frames' land (and with --out, the file)
 """
@@ -887,9 +886,7 @@ def ways_out(table):
 
 def storey_plane(source, order, rows, lowest):
     """The storey each point's land stands for: the storey of the room it took its height from (`source`: the lowest room over it, the room
-    whose floor it spreads or terraces down from, the body's room its channel or sea runs from), the frame's lowest where none. The client
-    cuts the land at the storey shown with it (FrameLand.make(), as MapWindow draws no room of a storey over the body's): a point of a higher
-    storey stands no higher than the shown storey's cut."""
+    whose floor it spreads or terraces down from, the body's room its channel or sea runs from), the frame's lowest where none."""
     of = np.array([int(rows[rid][4]) for rid in order] or [lowest], np.int8)
     return np.where(source >= 0, of[np.clip(source, 0, None)], lowest).astype(np.int8)
 

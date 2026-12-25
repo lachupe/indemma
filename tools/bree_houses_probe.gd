@@ -308,7 +308,7 @@ func check_bridge() -> void:
 	var frame := StringName(str(active["frame"]))
 	var origin: Vector3i = active["origin"]
 	var rect := SurroundMesh.window_rect(app.window.catalogue.layout.rect_of(bridge.id), origin)
-	var heights := FrameLand.drawn_heights(land, frame, origin, int(active["storey"]), active["floors"])
+	var heights := FrameLand.drawn_heights(land, frame, origin, int(active["storey"]), active["floors"], active["beneath"])
 	var e := land.entry(frame)
 	var per := int(land.header["per"])
 	var step := Grid.SIZE / per
