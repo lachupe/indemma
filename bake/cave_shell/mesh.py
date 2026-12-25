@@ -941,6 +941,7 @@ def framed_side(f, side, built):
 
 
 def jambs(f, seed=SEED, wall=None):
+    from bake.cave_shell.ways import shaft_boxes
     low, high, sills = ([], [], 0), ([], [], 0), ([], [], 0)
 
     def added(part, v, tri):
@@ -970,6 +971,7 @@ def jambs(f, seed=SEED, wall=None):
     def ground_at(x, y):
         return floor_field(f, x, y, f(x, y), seed)
 
+    shafts = [box for _k, box in shaft_boxes(f.place, f.storey)]
     for step, side, built, ways in fields.closing_rows(f.place, f.storey):
         line = joins.Side(side, step)
         runs, gaps = jamb_runs(f, side, step, wall, ways)
@@ -1000,7 +1002,7 @@ def jambs(f, seed=SEED, wall=None):
             roof = np.minimum(roof_at(px, py), over)
             if (over > roof).any():
                 high = strip(high, line, along, roof, np.full(len(along), over), LOW_ROWS if framed else rows_to(roof, over), back)
-            sills = added(sills, *joins.sill(line, (a, b), ground_at, built.floor))
+            sills = added(sills, *joins.sill(line, (a, b), ground_at, built.floor, joins.sill_reach(line, (a, b), shafts)))
             if framed:
                 continue
             foot = float(min(built.floor, heights(f, px, py)[0].min())) - joins.LIP_FOOT

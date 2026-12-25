@@ -104,6 +104,17 @@ class Joins(unittest.TestCase):
         self.assertLess(float(v[:, 1].max()), joins.SILL_RISE + 1e-6)
         self.assertGreater(float(v[:, 1].min()), -joins.SILL_DROP - joins.SILL_UNDER - 1e-6)
 
+    def test_the_sill_ends_before_a_shaft_in_the_floor(self):
+        from bake.cave_shell import joins
+
+        line, gap = joins.Side((0.0, 0.0, 12.0, 0.0), (0.0, 1.0)), (5.0, 7.0)
+        for deep, reaches in ((1.1, True), (0.2, True), (3.0, False)):
+            shaft = (5.5, deep, 7.1, deep + 1.8)
+            v, _tri = joins.sill(line, gap, lambda x, y: np.zeros(np.shape(x)), 0.0, joins.sill_reach(line, gap, [shaft]))
+            self.assertLess(float(-v[:, 2].min()), deep)
+            self.assertEqual(joins.sill_reach(line, gap, [shaft]) < joins.SILL_IN, reaches)
+        self.assertEqual(joins.sill_reach(line, gap, [(9.0, 0.5, 11.0, 2.0)]), joins.SILL_IN)
+
 
 if __name__ == "__main__":
     unittest.main()

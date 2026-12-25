@@ -23,6 +23,8 @@ SILL_STEP, SILL_IN, SILL_OUT, SILL_UNDER, SILL_LAP = 0.5, 1.4, 0.12, 0.02, 0.4
 SILL_LEVEL = 0.4
 SILL_RISE = 0.3
 SILL_DROP = 0.6
+SILL_CLEAR = 0.3
+SILL_LEAST = 0.06
 
 
 class Side:
@@ -144,10 +146,20 @@ def lip(f, line, gap, ways, foot, roof_at, seed, off, over):
     return v, tri
 
 
-def sill(line, gap, ground_at, level):
+def sill_reach(line, gap, shafts):
+    reach = SILL_IN
+    for x0, y0, x1, y1 in shafts:
+        x, y = np.array([x0, x1, x0, x1]) - line.x0, np.array([y0, y0, y1, y1]) - line.y0
+        along, deep = x * line.ux + y * line.uy, x * line.step[0] + y * line.step[1]
+        if along.max() > gap[0] - SILL_LAP - SILL_CLEAR and along.min() < gap[1] + SILL_LAP + SILL_CLEAR and deep.max() > 0.0:
+            reach = min(reach, float(deep.min()) - SILL_CLEAR)
+    return max(reach, SILL_LEAST)
+
+
+def sill(line, gap, ground_at, level, reach=SILL_IN):
     a, b = max(0.0, gap[0] - SILL_LAP), min(line.length, gap[1] + SILL_LAP)
     along = np.linspace(a, b, max(2, int(np.ceil((b - a) / SILL_STEP)) + 1))
-    deep = np.array([-SILL_OUT, 0.0, SILL_IN / 3.0, SILL_IN * 2.0 / 3.0, SILL_IN])
+    deep = np.array([-SILL_OUT, 0.0, reach / 3.0, reach * 2.0 / 3.0, reach])
     A, D = np.meshgrid(along, deep)
     x, y = line.at(A.reshape(-1), np.maximum(D.reshape(-1), 0.02))
     h = ground_at(x, y) - SILL_UNDER
