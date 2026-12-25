@@ -12,6 +12,7 @@ topic_plan: "self"
 fast_check: "the made-up case and the whole-map check"
 deep_check: "picture after the bake"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "3670b4f90062", "verdict": "land", "check": ["test_wayin_drawn.py"], "remaining": "17501 itself: the room up the cliff is not cured", "source": "storage/topics/bugfixing-1224b/review-independent-1735.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1735 — The mouth of the ventilation shaft (17501 south) is drawn on the ground, the words place it up the cliff
@@ -62,3 +63,15 @@ Capture rooms: 17501
 ## Corrected 2026-12-25
 
 The ticket's premise was wrong (filed by Bugfixing). 17501: "The ventilation shaft ends in a cave, facing north. The caveentrance is located approximately seven yards up a sheer cliff face." The cave up the cliff is room 17501 itself; its south exit is the shaft going inward at the room's own level, its way down (17394) is the drop. Right would be: 17501 as a small cave open to the north, a rock face of about seven yards below its north edge, the drop over that edge and not a hole in the floor. That is an edit of one place (four rooms stand so: 17501 60808 119695 119696), not a mouth rule; not started, the user said hold. Done on fix/1735-shaft-mouth-1225 @ 3670b4f900: the bake names why a cave way got no mouth (4 ways: 17501 south, 3130 east, 9559 south, 104781 north); unreviewed, its test unrun. Findings: storage/topics/bugfixing-1224b/1735-findings.md
+
+## Independent review 2026-12-25 · 3670b4f90062 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 3670b4f90062
+- verdict: land
+- check: test_wayin_drawn.py
+- remaining: 17501 itself: the room up the cliff is not cured
+- source: storage/topics/bugfixing-1224b/review-independent-1735.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
