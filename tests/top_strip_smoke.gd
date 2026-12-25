@@ -117,6 +117,10 @@ func run() -> void:
 			"%s: place picture, room grid and Find in one row under the minimap's right corner, tops lined up: %s %s %s %s" % [said, picture, grid, find, map])
 		check(not row.intersects(map) and not row.intersects(hud.status_corner.words_rect()) and not row.intersects(strip),
 			"%s: the row overlaps no minimap, status corner or strip" % said)
+		hud.grounds.refresh()
+		var beside := Vector2(map.position.x - HudCorners.MAP_TAIL.x - 4.0, map.get_center().y)
+		check(strip.position.x < beside.x and hud.grounds.alpha_at(beside) == 0.0 and hud.grounds.alpha_at(map.get_center()) > 0.0,
+			"%s: the dark ground is as wide as the strip only behind the strip, below it as wide as the minimap" % said)
 		hud.info.art_thumb.visible = false
 		hud.minimap.visible = false
 		hud.layout(screen)
