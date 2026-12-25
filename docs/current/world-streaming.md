@@ -535,7 +535,7 @@ Share just the relevant diagnostic lines, since other parts of a player log may 
 
 **Compatibility** keeps `MapLighting.warm_up()`: pieces drawn in the load's frames, capped at `WARM_CAP_MS` = 20 s.
 It is needed because GL builds a program per light and fog combination. For the same reason `MapLighting` never
-hides a light (`IDLE_ENERGY`) and keeps fog on at zero density.
+hides a light it needs for that (`IDLE_ENERGY`) and keeps fog on at zero density.
 
 `StartupMonitor.follow_graphics()` counts pipelines on Forward+ and Mobile ("Compiling shaders · N so far"). The step
 ends after `QUIET_MS` = 1.5 s with none, or is capped at 5 minutes.
