@@ -126,7 +126,10 @@ func feed_terminal(text: String, go_ahead: bool = false) -> void:
 	var clean: String = AnsiText.strip(text).replace("\r", "")
 	if clean.is_empty() and not go_ahead:
 		return
-	for raw: String in clean.split("\n", true):
+	var lines: PackedStringArray = clean.split("\n", true)
+	var prompt_at: int = lines.size() - 1 if go_ahead and ExamineCapture.is_prompt(clean) else -1
+	for index: int in range(lines.size()):
+		var raw: String = lines[index]
 		var trimmed: String = raw.strip_edges()
 		if trimmed.is_empty():
 			continue
@@ -137,7 +140,7 @@ func feed_terminal(text: String, go_ahead: bool = false) -> void:
 				"pattern": custom_pattern,
 			}, false)
 			custom_line_added.emit(custom_entry)
-		if _looks_like_prompt(trimmed):
+		if index == prompt_at:
 			_flush_mode()
 			continue
 		var track_hit: Dictionary = parse_track_line(trimmed)
@@ -334,11 +337,3 @@ static func _extract_direction(lower: String) -> String:
 		if lower.contains(" " + dir) or lower.begins_with(dir + " "):
 			return dir
 	return ""
-
-static func _looks_like_prompt(trimmed: String) -> bool:
-	if trimmed.length() < 2 or trimmed.length() > 80:
-		return false
-	if not trimmed.ends_with(">"):
-		return false
-	return trimmed.find("HP:") >= 0 or trimmed.find("Mana:") >= 0 or trimmed.find("Move:") >= 0 \
-		or trimmed.begins_with("o ") or trimmed.begins_with("* ") or trimmed.begins_with(")") or trimmed.begins_with("!")

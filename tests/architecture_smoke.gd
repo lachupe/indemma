@@ -122,7 +122,7 @@ const KINDS: Dictionary[String, String] = {
 	"static_var": "^\\s*static var\\b",
 	"audio_player": "\\bAudio(?:StreamPlayer(?:2D|3D)?|Listener3D)\\.new\\(",
 	"audio_server": "\\bAudioServer\\.(?:set_bus_|add_bus|remove_bus|move_bus|add_bus_effect|remove_bus_effect|set_bus_layout|lock|unlock)",
-	"runtime_edge_deciders": "\\b(?:RoomBorders\\.build_natural_boundary|LowWallRun\\.build|RoomBands\\.build_band|RoomTrees\\.build_canopy_boundary)\\(",
+	"runtime_edge_deciders": "\\b(?:RoomBorders\\.build_natural_boundary|LowWallRun\\.build|RoomTrees\\.build_canopy_boundary)\\(",
 	"thread_id": "\\bOS\\.get_(?:thread_caller|main_thread)_id\\(",
 	"engine_meta": "\\bEngine\\.set_meta\\(",
 	"ground_meta": "\\b(?:get|set|has|remove)_meta\\(\\s*\"(?:relief|land_edge|relief_scale|road_lines|land_spans|cell)\"",

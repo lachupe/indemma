@@ -13,7 +13,6 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/native_bands_smoke.gd
 #
-# tools/band_body_probe.gd --mode=compare does the same over the map's own bands.
 
 var failed: bool = false
 ## How many made-up bands, and the kinds they cycle through: the plain band ("") and SideKindBands' finer kinds.
@@ -208,7 +207,7 @@ func ground(native: Object) -> void:
 	check(bad_ground == 0, "ground_height: %d of %d points differ" % [bad_ground, points])
 	check(bad_drawn == 0, "drawn_height: %d of %d points differ" % [bad_drawn, points])
 
-## A band's ctx as RoomBands.build_band() and band_site() make it, made up: side `side`, `kind`, on `relief`.
+## A band's ctx as the band builder once made it, made up: side `side`, `kind`, on `relief`.
 static func made_ctx(side: int, kind: String, key: String, relief: PackedFloat32Array, edge: PackedFloat32Array, variant: int) -> Dictionary:
 	var normals: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 	var normal: Vector3 = normals[side]

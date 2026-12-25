@@ -62,7 +62,6 @@ KNOWN_LOCAL_PROFILE = {
     "src/shared/map/room_key.gd",
     "src/runtime/profile/discovery_policy.gd",
     "tools/bake_probe.gd",
-    "tools/band_body_probe.gd",
     "tools/batch_probe.gd",
     "tools/bridge_ends_probe.gd",
     "tools/building_fit_census.gd",

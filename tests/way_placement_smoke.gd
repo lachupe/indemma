@@ -484,6 +484,7 @@ func map_checks() -> void:
 	check(columns > 0 and columns_apart.is_empty(), "Linked ends share one point of the plan: %d checked, %d bad %s" % [
 		columns, columns_apart.size(), columns_apart.slice(0, 8)])
 	var seated: int = 0
+	var walled: Array[String] = []
 	var unseated: Array[String] = []
 	var supported: Array[String] = []
 	for id: String in ids:
@@ -495,13 +496,23 @@ func map_checks() -> void:
 			supported.append(id)
 		elif str((end as Dictionary).get("plate_fit", "")) != "nowhere":
 			var anchor: Dictionary = records.anchor_of(id, "down")
-			check(PlateRim.opening_on(PlateRim.plate_of(layout, id), WayRules.opening_outline(anchor, Vector2(float(at[0]), float(at[1])))),
-				"%s's way down holds its opening on its plate where the bake stood it" % id)
-			seated += 1
+			var spot: Vector2 = layout.dims_of(id) * Vector2(float(at[0]), float(at[1]))
+			var shape: Rect2 = WayRules.opening_outline(anchor, Vector2.ZERO)
+			var outline := Rect2(spot + shape.position * layout.scale_of(id), shape.size * layout.scale_of(id))
+			if layout.ground.land_holds(id):
+				check(PlateRim.opening_on(PlateRim.plate_of(layout, id), outline),
+					"%s's way down holds its opening on its plate where the bake stood it" % id)
+				seated += 1
+			else:
+				var half: Vector2 = layout.dims_of(id) * Grid.SIZE * 0.5
+				check(Rect2(-half, half * 2.0).encloses(outline),
+					"%s's way down holds its opening inside its walls, the land not making its floor" % id)
+				walled.append(id)
 		else:
 			unseated.append(id)
 	print("Way down openings the bake decided: %d on their plates, %d on plates that hold none (named by the bake)%s; %d at their support %s" % [
 		seated, unseated.size(), "" if unseated.is_empty() else ": %s" % [unseated.slice(0, 12)], supported.size(), supported.slice(0, 12)])
+	print("Way down openings on a floor the land does not make, checked against the room's walls: %d %s" % [walled.size(), walled.slice(0, 12)])
 	print("Ways placed on the map by rule: %s; %d stepped clear of the other way of their room" % [by_rule, stepped])
 	ground_pair_checks(catalogue, ids)
 	map_well_and_cache_checks(catalogue, overlay, ids)
