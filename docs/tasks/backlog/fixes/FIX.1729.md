@@ -53,3 +53,10 @@ tests/stairs_smoke.gd on main 103a4ca853 (the morning's bake): 'Room 105225 wind
 ## Taken 2026-12-25
 
 The session Bake maintenance takes this ticket (its message to Bugfixing, about 13:00); Bugfixing does not work on it.
+
+## Cause, measured 2026-12-25 (Bake maintenance)
+
+105225 is 2x1, so its view is scaled 2 along x. In that view the winding stair is built 3 units wide: `LocalSpaceRoot.unstretch_by()`
+turns back props, mobs, signs and plants, never the way's pieces, so the stair is drawn about 6 m wide and covers the spot (0, -3).
+The test is right. FIX.906's bake side places ways as if the game turned them back to true size. Fix in the game, not the bake:
+turn a way back about its spot in every stretched room, with the openings cut for it above and below. No bake.
