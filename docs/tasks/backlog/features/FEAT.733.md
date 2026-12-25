@@ -65,3 +65,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-22
 
 2026-12-22: the shapers read the older side readings (sd-2) and rr-6 rises, not readings_land.json.gz's sides (review-land-readings-733.md): corrections go there, second round running, before the valley's trial.
+
+## Note 2026-12-25: a softer, wider valley
+
+2026-12-25, the user: "We wanted to improve the way the valley looks. Right now its one full cliff sides drop. It should be something softer. I guess the highmoors as well as rivendell as soft of on a plateu. So the drop from high moors to the valley shouldn't be as dramatic as now. Then the valley should be a bit widers, so that we can place noticable houses and the bridge etc. It has to somehow work with a room of almost full side dropping water, then our miniature with the river flowing, then rapids afterwards." This replaces the raised rims of 2026-11-30; the falls stay high. Plan: storage/topics/feat-633/review-43/claude-1221/valley-plan-1225.md. Asked: move the southern moor one cell south, or slopes only.
