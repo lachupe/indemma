@@ -147,6 +147,15 @@
    "origin": "hand",
    "evidence": "MAPEDIT.334 (the user, 2026-11-06, of Outside a Grove 555: \"i bet room west also is actually a green grove - it is BELOW the ridges south and north\"; e1 worker 2026-11-07): Between Hills 556, the valley floor west of 555, has the same hill on its north as 555 (line mapedit194-grove-hill-north, HS.604); its words: \"This valley floor is draped with dense green shrubbery\". Undo: delete this line from sides_hand.json"
   },
+  "rivendell-soft-valley-1225": {
+   "kind": "slope",
+   "sides": [
+    "119699 south",
+    "7487 north"
+   ],
+   "origin": "hand",
+   "evidence": "FEAT.733 / MAPEDIT.1367 (the user, 2026-12-25: \"Right now its one full cliff sides drop. It should be something softer. ... the drop from high moors to the valley shouldn't be as dramatic as now.\"): the south side of High Moor 119699 and the north side of High Moors 7487 are the land falling to the valley, a grass slope, not a cliff, a hedge or a mound with scrub (the rooms: \"A deep fall blocks your way southward\", \"A sheer precipice opens a few steps to the north, but there is no way to climb down it\"); the two rooms lowered by HS.60 and HS.65, no wall on those sides in layout_hand.json. Undo: drop this line."
+  },
   "mapedit660-lost-trail-plateau": {
    "kind": "slope",
    "sides": [
