@@ -22,7 +22,7 @@ func run() -> void:
 			"fields": {"terrain": [row[2]]}, "exits": {}})
 		overlay.set_room_entry(str(row[0]), {"add": ["bridge:stone@north"]})
 	bake_made_up(map, overlay)
-	check(not str(RoomFloor.bridge_row("mume:" + NAMED).get("below", "")).is_empty(), "The catalogue names what lies below %s" % NAMED)
+	check(not str(BridgeCatalogue.room("mume:" + NAMED).get("below", "")).is_empty(), "The catalogue names what lies below %s" % NAMED)
 	check_eq(laid(map, overlay, "1"), false, "A dry deck underground has no ground below it")
 	check_eq(laid(map, overlay, "2"), true, "A deck underground whose words name what lies below keeps its ground")
 	check_eq(laid(map, overlay, "3"), true, "A dry deck out of doors keeps its ground")

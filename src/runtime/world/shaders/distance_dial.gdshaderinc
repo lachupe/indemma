@@ -3,7 +3,8 @@
 //
 // A piece whose instance carries a class in INSTANCE_CUSTOM.g (a room's dressing, DialRanks; a side's piece, SideDial) shrinks with
 // t from its size near the figure to INSTANCE_CUSTOM.b far off (dial_scale(), DistanceDial.size_at()); an extra rank
-// (INSTANCE_CUSTOM.r, the t it starts at) grows in from nothing over dial_grow. Every batch and mesh without custom data reads 0
+// (INSTANCE_CUSTOM.r, the t it starts at) grows in from nothing over dial_grow; a thinned piece (.r negative with .a 0, a many or
+// littered cover's spare, PiecePlacer.thinning()) shrinks to nothing over dial_grow from the t -.r. Every batch and mesh without custom data reads 0
 // there: off, untouched. Only ever smaller, so the CPU's bounds hold.
 // A piece hung over the ground (a wood's crown, FEAT.295) carries in INSTANCE_CUSTOM.a how high its origin stands over the
 // ground in its own units: it is sized about the foot it hangs from (dial_pivot(): the ground under it, or with INSTANCE_CUSTOM.r
@@ -53,7 +54,13 @@ float dial_scale(vec3 anchor, vec4 custom) {
 	float t = max(clamp((distance(anchor.xz, focus_point.xz) - dial_reach.x) / max(dial_reach.y - dial_reach.x, 0.001), 0.0, 1.0),
 		dial_zoom);
 	float size = mix(1.0, custom.b, t);
-	return custom.r > 0.0 && !dial_upright(custom) ? size * smoothstep(custom.r, custom.r + dial_grow, t) : size;
+	if (dial_upright(custom)) {
+		return size;
+	}
+	if (custom.r > 0.0) {
+		return size * smoothstep(custom.r, custom.r + dial_grow, t);
+	}
+	return custom.r < 0.0 && custom.a == 0.0 ? size * (1.0 - smoothstep(-custom.r, -custom.r + dial_grow, t)) : size;
 }
 
 // DistanceDial.PIVOT_STEP and PIVOT_SPAN: a hung piece's pivot across the ground, packed in its .r (DistanceDial.custom()).

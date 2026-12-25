@@ -1132,6 +1132,25 @@
 			"author": "map-edit package 2026-12-21, from the user's words",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1230"
+		},
+		{
+			"id": "gem.stoor-village",
+			"socket": "land",
+			"gem": "object_model",
+			"model": "prop:stoor-village-valley",
+			"piece": "mapedit_models_stoor_village_valley",
+			"rooms": {"mume:9190530": "away"},
+			"seen_only": true,
+			"cells": [[293, -82]],
+			"turn": 0,
+			"base": "pad",
+			"level": -5.0,
+			"share": "auto",
+			"replaces": [],
+			"reason": "MAPEDIT.739 (the user, at Ledge Overlooking a Settlement 5409: \"Place an icon of the hobbit village for it, 2 west of me\"): the Stoor village two cells west of the ledge and about 10 m under it, only seen (no way or arrow leads to it). Undo: drop this row",
+			"author": "Claude, FIX.1392, from the user's words",
+			"made": "2026-12-24",
+			"request": "MAPEDIT.739"
 		}
 	]
 }

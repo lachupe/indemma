@@ -6,6 +6,110 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — Shop, guild and trophy windows no longer say they are asking after the request has ended.
+
+## 2026-12-25 — The News, Justice, FAQ, board and tracking windows no longer show MUME's prompt as part of a reply; an empty news listing says "No posts".
+
+## 2026-12-25 — The status page shows each machine's swap beside its memory and disk.
+
+## 2026-12-25 — A small stone building's floor no longer lets the ground show through beside it, such as the dirt wedge and dark strip inside the sentry house before Tharbad's north gate.
+
+## 2026-12-25 — Small elven houses in Rivendell and the Grey Havens have the same roofs as their neighbours
+
+## 2026-12-25 — Roofed rooms share one shade mesh, so the sheets can be drawn together.
+
+## 2026-12-25 — Cliffs and hills beside a platform up in the trees no longer grow up through it.
+
+## 2026-12-25 — Bridges built from a fallen trunk or stone model stand high enough over the river below for people to walk under them.
+
+## 2026-12-25 — Bridges drawn as models record how far they hang under their roadway.
+
+## 2026-12-25 — Platforms up in trees no longer lie inside the hill; they stand clear over the ground beneath them.
+
+## 2026-12-25 — The cave mouth at Burned, Blackened Glade stands inside the room, off the chasm's edge (after the next map bake).
+
+## 2026-12-25 — The rock door to the Old Orc Caves east of Mountain Trail is drawn in the cliff.
+
+## 2026-12-25 — The great oak south of Old East Road is now a living tree with a platform in it.
+
+## 2026-12-25 — The two elven archways of Crab Lane and Rivendell sit in their city's own wall; no other side changes.
+
+## 2026-12-25 — none, the gate import files the two city archways need.
+
+## 2026-12-25 — Littered ground plants and stones now thin out as you zoom out, instead of multiplying.
+
+## 2026-12-25 — Roofed rooms keep the sun off the floor only where the map says the room gets no sun.
+
+## 2026-12-25 — Wall art the rooms describe as faded or worn now looks faint.
+
+## 2026-12-25 — the two elven archways in Grey Havens and Rivendell now show their small and carved gate.
+
+## 2026-12-25 — none.
+
+## 2026-12-25 — The hills along the map's border no longer stand in flat steps.
+
+## 2026-12-25 — Walls between built rooms and caves stand again, and their doors hang in openings of their own shape.
+
+## 2026-12-25 — Roofed rooms no longer show a dark strip of shadow along a wall where the sun came through the roof.
+
+## 2026-12-25 — The Grey Havens small archway is one smooth round arch.
+
+## 2026-12-25 — The two new city arches pass the wall kit registry check.
+
+## 2026-12-25 — Three halls with an iron throne and two with a marble throne now show them.
+
+## 2026-12-25 — Tharbad's south gate is a proper gatehouse of the city wall's stone, with two great oak and iron leaves.
+
+## 2026-12-25 — Small stones in the caves now show the rock's grain.
+
+## 2026-12-25 — Small stones in the caves, and those round the opening of a way down, are no longer drawn black.
+
+## 2026-12-25 — A road now carries on over the ground outside the walls where you stand in a town or other enclosed place.
+
+## 2026-12-25 — The elven archways of Crab Lane and Rivendell now sit in the cities' own walls.
+
+## 2026-12-25 — Elven thrones are drawn as the elven chair; Purgatory and The Black Throne have black marble thrones.
+
+## 2026-12-25 — A throne in a room's words is now drawn as a throne fitting its people, no longer as a plain chair with a banner pole.
+
+## 2026-12-25 — The two elven archways in the Grey Havens lane and the Rivendell stairway are now whole elven walls with an elven gate.
+
+## 2026-12-25 — Throne rooms with no throne of their own show an obsidian throne instead of a chair.
+
+## 2026-12-25 — Roofed rooms no longer show a dark strip of shadow along a wall where the sun came through the roof.
+
+## 2026-12-25 — A home cut into a rock cliff shows rock, not a clay strip, after the next bake.
+
+## 2026-12-25 — Roofed rooms no longer show a dark strip of shadow along a wall where the sun came through the roof.
+
+## 2026-12-25 — A home cut into a rock cliff no longer shows a clay-brown strip beside it; the new face takes the cliff's own stone.
+
+## 2026-12-25 — Arvegil's Stone Hall in Fornost is drawn as a stone hall again, not a cave.
+
+## 2026-12-25 — Stairs, ladders and holes in rooms wider than one cell stand against their wall instead of off it or in it.
+
+## 2026-12-25 — Stalactites and icicles no longer appear as stalagmites on the floor, and a ford is no longer drawn twice.
+
+## 2026-12-25 — the bake's receipts now say what became of every hand line about a room's props and places.
+
+## 2026-12-25 — Floors the words call garbage or refuse no longer show heaps of stone.
+
+## 2026-12-25 — Every bake now records what became of each hand-set door look, door size, door leaf, one-sided door and wall material.
+
+## 2026-12-25 — The Mathom-house has its own floor, the way under its lane is a small wooden hatch, and Shire lanes have flowers instead of a town pavement.
+
+## 2026-12-25 — The boathouse on the Celebrant is elven inside, and no plank door stands in front of a round doorway.
+
+## 2026-12-25 — Thickets and thick forests have low growth across the floor, and forests no longer borrow bare rock from their surroundings.
+
+## 2026-12-25 — Rivendell's garden path climbs the hillside to the northern part of the house
+
+## 2026-12-25 — Rooms along a sloping town lane join where the ground joins them, even when the way is called up or down
+
+## 2026-12-25 — The vineyard lane behind the Last Homely House in Rivendell climbs a hillside and looks over the roofs of the house.
+
+## 2026-12-25 — The houses of Rivendell and the Grey Havens have doorways, doors, corner posts and pillars of their own white stone and wood
+
 ## 2026-12-25 — The first time a wall or roof of some houses, caves or portals turns see-through, the game no longer pauses to prepare its shader.
 
 ## 2026-12-25 — The game no longer opens folders or files; it shows the path and copies it to the clipboard.
@@ -192,107 +296,3 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-24 — The Redhorn Pass check finds the rock screen on the side it hangs.
 
 ## 2026-12-24 — The tent camp in the rolling hills now opens to the west, and the farmyard's back ways show as paths.
-
-## 2026-12-24 — More ruined houses have rubble and broken wood lying in them.
-
-## 2026-12-24 — The camp in the rolling hills is a tent camp at the end of a rocky path instead of a white gate.
-
-## 2026-12-24 — The camp in the rolling hills is a tent camp at the end of a rocky path instead of a white gate.
-
-## 2026-12-24 — Ruined houses now have rubble and broken wood lying in them.
-
-## 2026-12-24 — North of the Entrance to the Elven Hunting Camp stands a small fenced camp of tents.
-
-## 2026-12-24 — A gate in Fornost's wall keeps its arch.
-
-## 2026-12-24 — Walls now stand on both sides of the small rock at a cave entrance, where the ground there was open before.
-
-## 2026-12-24 — A gate in a cliff stays in the rock, and the high fence of the ruined farm stands high.
-
-## 2026-12-24 — Where a room says a boulder-covered slope bars the way, boulders now lie down the land beyond it.
-
-## 2026-12-24 — Walls now stand on both sides of the small rock at a cave entrance, where the ground there was open before.
-
-## 2026-12-24 — Gates no longer stand as lone stone arches in the open; the fence, ruined wall or open path the place describes is there instead.
-
-## 2026-12-24 — The tower at Fornost's gate has its battlement on all four sides.
-
-## 2026-12-24 — Hollows left beside the water next to a doorway are filled in.
-
-## 2026-12-24 — The two tower tops at the gate of Fornost have battlements with gaps instead of a plain low wall.
-
-## 2026-12-24 — The old balcony above Fornost now has the tower wall behind it.
-
-## 2026-12-24 — The top of the old castle's walls above the yard now has a broken parapet and fallen stone instead of bushes.
-
-## 2026-12-24 — The Waterfall, at the end of the cave by the spring, now has its waterfall.
-
-## 2026-12-24 — The walkway in the Dunadan cave is paved with stone, and there is no longer a wooden floor at the bottom of chasms under bridges.
-
-## 2026-12-24 — Steps up and down no longer flicker where they run over level ground.
-
-## 2026-12-24 — Where a room says a boulder-covered slope bars the way, boulders now lie down the land beyond it.
-
-## 2026-12-24 — A test or a map edit that gets no free Godot slot is now reported as not run, to be tried again, instead of as failed.
-
-## 2026-12-24 — A cave mouth or door leading out of a room under water now lies under the surface instead of standing on it.
-
-## 2026-12-24 — Both ends of Bree's bridge over the ditch stand on solid ground, across the bridge's whole width.
-
-## 2026-12-24 — Where a doorway joins a built hall and raw rock drawn apart, the hall's side now has its own gate and the rock side keeps its rough arch.
-
-## 2026-12-24 — Bree's ditch runs unbroken round the town, and the bridge crosses it by the east gate.
-
-## 2026-12-24 — From the street the Bree gate tower's outer walls show wherever its model does not cover them, instead of one short piece alone.
-
-## 2026-12-24 — From the street the Bree gate tower's outer walls show wherever its model does not cover them, instead of one short piece alone.
-
-## 2026-12-24 — The elven boathouse on the Celebrant is smaller, no field gate or stone wall stands across its river front, and no grass tufts or litter are strewn inside it.
-
-## 2026-12-24 — Many doorways in dwarven, mannish and other built walls that showed a ragged cave arch now have a gate that belongs to their own wall.
-
-## 2026-12-24 — From the street the Bree gate tower's outer walls show wherever its model does not cover them, instead of one short piece alone.
-
-## 2026-12-24 — From the street the Bree gate tower's outer walls show wherever its model does not cover them, instead of one short piece alone.
-
-## 2026-12-24 — Stone and wooden archways no longer stand in the open between bushes, fences or boulders; an arch stands only in a wall.
-
-## 2026-12-24 — From the street the Bree gate tower's outer walls show wherever its model does not cover them, instead of one short piece alone.
-
-## 2026-12-24 — A way through a garden fence or a hedge no longer has two loose pieces of a stone arch beside it when nothing in the rooms speaks of an arch.
-
-## 2026-12-24 — The way north from The Hall of Ancient Tales leads through a Numenorean doorway instead of a rough rock arch.
-
-## 2026-12-24 — Doorways in dwarven, mannish and other built walls that showed a ragged cave arch now have their own stone gate.
-
-## 2026-12-24 — The Tower Stairwell in the Last Bridge fortress has a stone stair going up to the north.
-
-## 2026-12-24 — The climbs beside waterfalls and river falls now stand at the fall instead of stretching from the middle of one room to the other.
-
-## 2026-12-24 — Coming down a stair, path or ledge you now arrive past its foot instead of sunk into it.
-
-## 2026-12-24 — Walls of hewn stone now show the grain of rock instead of one flat colour.
-
-## 2026-12-24 — The character details window no longer repeats the room's line about them, or what they hold when their equipment is listed.
-
-## 2026-12-24 — The ruined castle on the Ancient Broken Road, and the orc camp's two gates, no longer show a second door beside their own.
-
-## 2026-12-24 — Doors in cave mouths now stand inside the rock arch instead of in front of it.
-
-## 2026-12-24 — The Submerged Cavern now lies beside the tunnel above it, a little lower, open toward one of the two tunnels that lead down into it.
-
-## 2026-12-24 — Doorways in Moria that were sunk into the floor step now stand in their wall.
-
-## 2026-12-24 — The hidden path through the bushes near Tangled Bushes is now entered through a rock with a mouth on both sides.
-
-## 2026-12-24 — A damaged game file is now refused by its name instead of being read as if it were good.
-
-## 2026-12-24 — Floors of halls and paved indoor roads lie flat, with straight ramps between heights, and no gap shows under their walls.
-
-## 2026-12-24 — Instances: the ground around rooms no longer lies over the floors of large or sloping rooms, as in Bree's streets.
-
-## 2026-12-24 — Rivendell's tiled roofs no longer show dark wedges and streaks in the sun
-
-## 2026-12-24 — A gate model with a floor of its own lies under the street in a town's stated ring as well.
-
-## 2026-12-24 — A damaged game file is now refused by its name instead of being read as if it were good.

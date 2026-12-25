@@ -14,10 +14,10 @@ static func onto_rock(holder: Node3D, rough: bool = false) -> void:
 		var picture: StandardMaterial3D = (quad.material if quad != null else null) as StandardMaterial3D
 		if quad == null or picture == null or picture.albedo_texture == null:
 			continue
-		if project(holder, panel.transform * quad.center_offset, quad.size, picture.albedo_texture, rough):
+		if project(holder, panel.transform * quad.center_offset, quad.size, picture.albedo_texture, rough, picture.albedo_color.a):
 			panel.visible = false
 
-static func project(holder: Node3D, middle_local: Vector3, size: Vector2, texture: Texture2D, rough: bool = false) -> bool:
+static func project(holder: Node3D, middle_local: Vector3, size: Vector2, texture: Texture2D, rough: bool = false, strength: float = 1.0) -> bool:
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility" or texture == null:
 		return false
 	var seated: Variant = shell_pose(holder, middle_local)
@@ -26,7 +26,7 @@ static func project(holder: Node3D, middle_local: Vector3, size: Vector2, textur
 	var decal := Decal.new()
 	decal.name = "ArtOnRock"
 	decal.modulate = TONE
-	decal.albedo_mix = MIX
+	decal.albedo_mix = MIX * strength
 	decal.normal_fade = NORMAL_FADE
 	decal.size = Vector3(size.x, REACH * 2.0, size.y)
 	decal.transform = seated if seated != null else Transform3D(Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN), middle_local)

@@ -188,7 +188,7 @@ static func side_top(view: MapRoomView, side: int, roof: bool) -> float:
 	if roof:
 		var own: float = MapRoof.tallest_in(view.wall_shells[side], view, -INF) if side < view.wall_shells.size() else -INF
 		return maxf(own, baked) if baked > 0.0 else own
-	return maxf(CeilingScript.tallest_under(view.wall_groups[side], view) if side < view.wall_groups.size() else 0.0, baked)
+	return maxf(CeilingScript.tallest_under(view.wall_groups[side], view) if side < view.wall_groups.size() else 0.0, RoomBuild.own_top(view, side))
 
 static func free_side(view: MapRoomView, side: int) -> bool:
 	if view.freed_sides.has(side) or view.plan_pending or side >= view.wall_shells.size() or side >= view.wall_groups.size() \

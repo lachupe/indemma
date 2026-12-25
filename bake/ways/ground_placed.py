@@ -103,13 +103,16 @@ class Ground:
         planned = ground_plan.plan(ways, rid, far, kinds.hand_kind(w, rid, direction), laid_model, bank,
                                    pair_words(w, rid, direction, far), text, fall_aside(w, laid, rid, far), how, aside, deck)
         wanted = bool(planned) and shell_ways.side_passage(ways, planned)
-        if wanted:
+        handed_plain = str(way.get("origin", "")) == "hand" and kind not in CLIMBS
+        behind_door = bool(planned) and not wanted and not handed_plain and shell_ways.closed_step(ways, planned)
+        if wanted or behind_door:
             back = opposite(direction)
             pair_kind = kind if rid == str(planned["lo"]) else str(ways.aloft_climb(far, back, rid, ways.way_of(far, back))["kind"])
-            through = ground_passage.passage(ways, planned, pair_kind, text)
-            landing = ground_passage.passage_landing(laid, through)
-            if not math.isnan(landing):
-                return through, bank, wanted, landing
+            if wanted or (pair_kind == "slope" and ground_plan.mapped_door(w, rid, far)):
+                through = ground_passage.passage(ways, planned, pair_kind, text)
+                landing = ground_passage.passage_landing(laid, through)
+                if not math.isnan(landing):
+                    return through, bank, True, landing
         return planned, bank, wanted, math.nan
 
     def placed(self, ways, rid, direction, far, way, deck, plan, doorways):
@@ -119,7 +122,7 @@ class Ground:
         passing = not math.isnan(landing)
         one_storey = laid.storey_of(rid) == laid.storey_of(far)
         handed_plain = str(way.get("origin", "")) == "hand" and kind not in CLIMBS
-        if (wanted and not passing and not one_storey) or (planned and not handed_plain and shell_ways.closed_step(ways, planned)):
+        if (wanted and not passing and not one_storey) or (planned and not passing and not handed_plain and shell_ways.closed_step(ways, planned)):
             climbing = climb_at_side(ways, rid, direction, far, way, doorways)
             if climbing:
                 return climbing
