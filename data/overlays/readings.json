@@ -1328,8 +1328,9 @@
 		},
 		"mume:243347": {
 			"add": ["bridge:marble@east"],
+			"look_sky": "open",
 			"curated": true,
-			"note": "hand entry, 2026-09-30 (the bridge survey, bridge looks: \"names/descriptions saying stone, marble, white, gleaming, iron, gilded, rope, log/trunk should pick the matching variant\", the user): marble, the rest of the High, White Bridge. Was: read from the room's words: a wooden bridge, west-east, over open air. Hedge-lined continuation of the High White Bridge from the west; curves and descends northward to a flowered platform with stairs down; material not stated."
+			"note": "hand entry, 2026-09-30 (the bridge survey, bridge looks: \"names/descriptions saying stone, marble, white, gleaming, iron, gilded, rope, log/trunk should pick the matching variant\", the user): marble, the rest of the High, White Bridge. Was: read from the room's words: a wooden bridge, west-east, over open air. Hedge-lined continuation of the High White Bridge from the west; curves and descends northward to a flowered platform with stairs down; material not stated. Its open sky (FIX.1700, `look_sky`, the look alone): a bridge with hedges for banisters that \"curves several times\" and ends \"at a small, flowered platform\", no roof told; its terrain is INDOORS only, which the rules read as roofed and walled. Drop `look_sky` to undo."
 		},
 		"mume:6795791": {
 			"environment": "interior",
