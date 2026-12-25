@@ -278,12 +278,20 @@ class Muster extends RefCounted:
 	var most_missing: int = 0
 	var whole: bool = false
 	var edges: Dictionary[Vector4, float] = {}
+	var _sorted: Dictionary[Vector2i, Array] = {}
 
 	func members(camp: Camp, first: bool) -> Array[int]:
-		return units.filter(func(unit: int) -> bool: return line.camp_of(unit) == camp and line.stands_first(unit) == first)
+		return sorted_out(Vector2i(camp, int(first)))
 
 	func of_camp(camp: Camp) -> Array[int]:
-		return units.filter(func(unit: int) -> bool: return line.camp_of(unit) == camp)
+		return sorted_out(Vector2i(camp, -1))
+
+	func sorted_out(place: Vector2i) -> Array[int]:
+		if not _sorted.has(place):
+			_sorted[place] = units.filter(func(unit: int) -> bool:
+				return line.camp_of(unit) == place.x and (place.y < 0 or int(line.stands_first(unit)) == place.y))
+		var found: Array[int] = _sorted[place]
+		return found
 
 static func fight_places(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3], relevelled: bool) -> bool:
 	var muster: Muster = muster_of(occ, laid, taken)
@@ -407,7 +415,7 @@ static func muster_of(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3
 		if occ._fight_held[unit].camp == Camp.THIRD and occ.field != null and occ.line.camp_of(unit) == Camp.THIRD:
 			muster.flank = -1.0 if occ.field.across(occ._fight_held[unit].point) < 0.0 else 1.0
 			break
-	if occ.deck_here() == null:
+	if not occ.line.knots.is_empty() and occ.deck_here() == null:
 		tie(muster)
 	return muster
 
