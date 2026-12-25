@@ -58,6 +58,7 @@ var lift := Vector3.ZERO
 var _field: CaveRoomField = null
 var _store: TileStore = null
 var _tiles: Array = []
+var _openings: Array[PackedVector2Array] = []
 var _desk: Desk = null
 var _low := Vector2.ZERO
 var _high := Vector2.ZERO
@@ -172,11 +173,31 @@ func _gather(layout: MapLayout, id: String) -> void:
 	var frame: String = _store.frame_of[id]
 	var storeys: Dictionary = TypedRead.dict(TypedRead.dict_of(_store.frames[frame]), "storeys")
 	var tiles: Dictionary = TypedRead.dict(storeys, str(cell.z))
+	var ways: Dictionary = TypedRead.dict(TypedRead.dict_of(_store.frames[frame]), "secrets")
+	for way: String in ways:
+		var row: Dictionary = TypedRead.dict(ways, way)
+		if int(row["storey"]) == cell.z:
+			_openings.append(_opening(TypedRead.arr(row, "rect")))
 	for tx: int in range(ceili(_low.x / _store.tile) - 1, floori(_high.x / _store.tile) + 1):
 		for tz: int in range(ceili(_low.y / _store.tile) - 1, floori(_high.y / _store.tile) + 1):
 			var key: String = "%d,%d" % [tx, tz]
 			if tiles.has(key):
 				_tiles.append(["%s/%d/%s" % [frame, cell.z, key], TypedRead.arr(tiles, key)])
+
+func _opening(rect: Array) -> PackedVector2Array:
+	var corners := PackedVector2Array()
+	for corner: Vector2i in [Vector2i(0, 1), Vector2i(2, 1), Vector2i(2, 3), Vector2i(0, 3)]:
+		var there: Vector3 = into_room * Vector3(float(rect[corner.x]), 0.0, float(rect[corner.y]))
+		corners.append(Vector2(there.x, there.z))
+	return corners
+
+func _in_opening(from: Vector2, way: Vector2, reach: float, hits: Array[float]) -> bool:
+	var along := Vector2(-way.y, way.x)
+	var held := PackedVector2Array([from + way * reach - along * HALF])
+	for index: int in range(ACROSS.size()):
+		held.append(from + along * HALF * ACROSS[index] + way * hits[index])
+	held.append(from + way * reach + along * HALF)
+	return _openings.any(func(opening: PackedVector2Array) -> bool: return not Geometry2D.intersect_polygons(held, opening).is_empty())
 
 func _run(_index: int) -> void:
 	var begun: int = Time.get_ticks_usec()
@@ -348,7 +369,7 @@ func _seat(from: Vector2, bearing: int, eye: float, floor_y: float) -> Dictionar
 	for index: int in range(1, ACROSS.size() - 1):
 		corner = maxf(corner, hits[index] - reach)
 	var seat: Vector2 = from + way * reach
-	if corner > MIDDLE_GAP or seat.length() > IN_ROOM:
+	if corner > MIDDLE_GAP or seat.length() > IN_ROOM or _in_opening(from, way, reach, hits):
 		return {}
 	for side: float in [-FOOT_SIDE, 0.0, FOOT_SIDE]:
 		var foot: Vector2 = seat - way * FOOT_BACK + along * side
