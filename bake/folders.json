@@ -36,6 +36,7 @@
     "bake.shared.ground_reach",
     "bake.shared.hand_layer_files",
     "bake.shared.keys",
+    "bake.shared.kit_ways",
     "bake.shared.land_codecs",
     "bake.shared.land_samples",
     "bake.shared.land_surface_pieces",

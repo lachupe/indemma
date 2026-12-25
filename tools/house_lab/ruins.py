@@ -127,7 +127,7 @@ class Ruin:
     def in_gap(self, side: str, t: float) -> bool:
         return any(abs(t - u) < w / 2 for u, w in self.gaps[side])
 
-    def hole_of(self, side: str, at: float) -> Hole:
+    def wall_hole(self, side: str, at: float) -> Hole:
         return next(h for h in self.body.holes[side] if h.at == at and not h.door)
 
     def profile(self, side: str):
@@ -249,7 +249,7 @@ class Ruin:
                     self.jambs(side, hole)
             for number, (win_side, at) in enumerate(self.windows):
                 if win_side == side:
-                    self.window(side, self.hole_of(side, at), number)
+                    self.window(side, self.wall_hole(side, at), number)
         if self.cottage:
             self.plaster()
             self.purlins()

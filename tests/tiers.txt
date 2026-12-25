@@ -881,3 +881,4 @@ house_floor_map_smoke map
 client_columns_smoke fast
 quit_pool_smoke fast timeout=120
 way_rules_smoke fast
+bridge_air_rules_smoke fast

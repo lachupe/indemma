@@ -126,7 +126,7 @@ static func params(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var middle: Vector3 = RectIndex.size_offset(layout, id)
 	var terrain: String = BakedRooms.word(catalogue, id, "floor_terrain")
 	return {"terrain_type": GroundKinds.TYPES["CITY"], "ground_color": Color(Vocab.ground_colour("CITY")),
-		"floor_kind": RoomMaterials.kind_of_floor(floor_name(RoomFloors.of(catalogue, id), terrain)), "room_scale": layout.dims_of(id),
+		"floor_kind": FloorLook.kind_of_floor(floor_name(RoomFloors.of(catalogue, id), terrain)), "room_scale": layout.dims_of(id),
 		"map_origin": Vector2(cell.x, -cell.y) * Grid.SIZE + Vector2(middle.x, middle.z)}
 
 static func openings(views: Dictionary) -> Array[Rect2]:
