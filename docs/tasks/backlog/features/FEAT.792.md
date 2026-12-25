@@ -12,12 +12,13 @@ topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd"
 track: "UX & UI track"
-implementers: ["92f36bc5", "Guide update"]
 stage: "in-progress"
 branch: "feat/guide-batch-c-1225"
 worktree: "mume3d-guide-batch-c"
 stage_note: "Guide Batch C: refresh 9 world, camera, miniatures, and instances pictures"
 assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-batch-c", "branch": "feat/guide-batch-c-1225", "started": "2026-12-25T22:00:28Z"}
+implementers: ["92f36bc5", "Guide update"]
+review: {"reviewer": "indemma-reviewer (38636fda)", "day": "2026-12-25", "sha": "cdf983f586", "verdict": "land", "check": ["guide_smoke"], "source": "subagent 38636fda-3474-402c-8f82-552fba20bbc5", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.792 — Guide Batch C: refresh world, camera, miniatures, and instances pictures
@@ -58,3 +59,13 @@ Implemented: pending capture and render of 9 Batch C world/camera/miniatures/ins
 Validation: pending.
 Next action: extend `tools/guide_capture.gd`, add `tools/guide_pages_d.py`, capture on `vast-9950x`, render 9 sheets, verify by eye, review, gate, and hand over.
 Blockers / unverified: none
+
+## Independent review 2026-12-25 · cdf983f586 · indemma-reviewer (38636fda)
+
+- reviewer: indemma-reviewer (38636fda)
+- day: 2026-12-25
+- sha: cdf983f586
+- verdict: land
+- check: guide_smoke
+- source: subagent 38636fda-3474-402c-8f82-552fba20bbc5
+- recorded_by: unregistered
