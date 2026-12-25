@@ -70,8 +70,8 @@ Updated: 2026-12-24 (CET)
 Commit: the tip of feat/rivendell-one-look-1224
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: new parts, even tone, gable plaster, wall head; only the bake is left
-Validation: smokes and Python tests on the rented machine; gate and bake not run
+Implemented: new parts, even tone, gable plaster, wall head; merged with main of 75eaca60e2 (generated tables rebuilt); only the bake is left
+Validation: on the pushed tip 313fc5a42f the rented run of wall_kits, wall_kits_parity, elven_roof, structure_dial, side_draw, town_sides, architecture and scripts_compile smokes passed 8 of 8, and 166 Python tests passed; gate and bake not run
 Next action: landing, then the bake
 Blockers / unverified: the rooms as a real bake lays them
 
