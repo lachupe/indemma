@@ -18,7 +18,6 @@ CELL = 16.0
 RISE = 3.6
 LIFT = 0.04
 BED_HALF = 5.35
-INNER_HALF = 4.35
 RIM_INNER = 3.5
 RIM_OUTER = 5.25
 SLOPE_FADE_IN = 4.2
@@ -431,9 +430,11 @@ def add_ring_and_bridge(builder: MeshBuilder, data: dict, lod: int) -> None:
         h = ground_height(data, 0.5 * (x0i + x1i), 0.5 * (z0i + z1i)) + 0.44
         p0, p1, p2, p3 = np.array([x0i, 0.0, z0i]), np.array([x1i, 0.0, z1i]), np.array([x1o, 0.0, z1o]), np.array([x0o, 0.0, z0o])
         q0, q1, q2, q3 = np.array([x0i, h, z0i]), np.array([x1i, h, z1i]), np.array([x1o, h, z1o]), np.array([x0o, h, z0o])
-        builder.add_fan([q0, q3, q2, q1], MOSS_WALL * 1.05)
+        builder.add_fan([q0, q1, q2, q3], MOSS_WALL * 1.05)
         builder.add_fan([p0, p1, q1, q0], MOSS_WALL * 0.92)
         builder.add_fan([p2, p3, q3, q2], MOSS_WALL)
+        builder.add_fan([p3, p0, q0, q3], MOSS_WALL * 0.96)
+        builder.add_fan([p1, p2, q2, q1], MOSS_WALL * 0.96)
     builder.add_box(-0.78, 0.0, 3.60, -0.52, 0.85, 3.96, BRIDGE_WHITE, BRIDGE_WHITE)
     builder.add_box(0.52, 0.0, 3.60, 0.78, 0.85, 3.96, BRIDGE_WHITE, BRIDGE_WHITE)
     builder.add_box(-0.56, 0.0, 3.85, 0.56, 0.16, 4.85, BRIDGE_WHITE * 0.95, BRIDGE_WHITE)
