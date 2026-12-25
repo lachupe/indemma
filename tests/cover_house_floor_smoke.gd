@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
 const HOUSES: Array[String] = ["17823", "93651"]
-const MODEL_HOUSES: Array[String] = ["7574", "17700", "116125"]
+const MODEL_HOUSES: Array[String] = ["7574", "17700", "106417"]
 const AROUND: float = 8.0
 const INSIDE: float = 0.02
 const TOUCH: float = 0.3
