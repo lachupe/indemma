@@ -331,8 +331,24 @@ func check_shell_arch_filled() -> void:
 			var box: AABB = holder.global_transform.affine_inverse() * leaf.global_transform * leaf.mesh.get_aabb()
 			check(box.position.x <= -arch.x and box.end.x >= arch.x and box.position.y <= 0.0 and box.end.y >= arch.y,
 					"%s in a shell's arch: the leaf covers the whole arch (%s)" % [look, box])
+			var whole: AABB = WayLid.leaf_bounds(leaf,
+					holder.global_transform.affine_inverse() * leaf.global_transform)
+			check(whole.end.z > WayRubbleLook.DEPTH and whole.position.z < -WayRubbleLook.DEPTH,
+					"%s in a tall shell arch: the rubble spills past the shallow slab depth (%s)" % [look, whole])
 		view.remove_child(holder)
 		holder.free()
+	var one_face := Node3D.new()
+	view.add_child(one_face)
+	check(WayRubbleLook.hang(view, one_face, Transform3D.IDENTITY, 1, arch, Color.GRAY, 1),
+			"one-faced rubble door hangs")
+	var single: MeshInstance3D = leaf_in(one_face)
+	if single != null:
+		var single_box: AABB = WayLid.leaf_bounds(single,
+				one_face.global_transform.affine_inverse() * single.global_transform)
+		check(single_box.position.z >= -0.02,
+				"one-faced rubble keeps all stones off the hidden side (%s)" % [single_box])
+	view.remove_child(one_face)
+	one_face.free()
 	root.remove_child(view)
 	view.free()
 

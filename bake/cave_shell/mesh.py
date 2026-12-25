@@ -472,8 +472,10 @@ def door_clear(f, a, b):
 
 
 def side_clear(f, r, step):
-    """The same for a door on room `r`'s side `step` (dx, dy) with no room of the shell across it."""
     mx, my = rooms.side_point(r, step)
+    if float(f(np.array([mx]), np.array([my]))[0]) < 0.0:
+        mx -= step[0] * fields.RIB_HALF
+        my -= step[1] * fields.RIB_HALF
     return opening_clear(f, mx, my, (abs(step[1]), abs(step[0])))
 
 

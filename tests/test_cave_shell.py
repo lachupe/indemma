@@ -1368,6 +1368,16 @@ class Rules(unittest.TestCase):
             ys = np.linspace(v.centre[1] + v.half[1], r1.centre[1], 9)
             self.assertLess(float(f(np.full_like(ys, mid_x), ys).max()), 0.0)
 
+    def test_side_clear_measures_a_framed_way_outs_neck_in_every_direction(self):
+        for side, step in R.STEP.items():
+            r = room(1, 313, 78, owner="natural", chamber=True)
+            p = place([r])
+            p.stubs = [("1", step, "portal", "2")]
+            p.windows = [("1", side, {"at": [step[0] * 8.0, step[1] * 8.0], "width": 2.0, "height": 3.65, "depth": 0.0}, "2")]
+            f = StoreyField(p, 0)
+            clear = mesh.side_clear(f, r, step)
+            self.assertAlmostEqual(clear[0], 1.0, places=1, msg=side)
+
 
 class ShellFile(unittest.TestCase):
     """FIX.657: the shell file reads whole as the game reads it."""
