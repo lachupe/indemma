@@ -156,6 +156,7 @@ func capture_ui() -> void:
 			"condition": "flawless", "age": "new", "priceCopper": 441, "priceText": "4 silver 41 copper", "group": 1},
 	]}]])
 	await take("shop-keeper")
+	app.trade_windows.close_all()
 
 
 func capture_world(room: String) -> void:
@@ -164,8 +165,6 @@ func capture_world(room: String) -> void:
 	await stand_in(room)
 	app.commands.run("#view high")
 	await take("world-high")
-	app.commands.run("#view third")
-	await take("world-third")
 	app.commands.run("#view first")
 	await take("world-first")
 	app.commands.run("#view high")
@@ -176,11 +175,18 @@ func capture_world(room: String) -> void:
 	await take("world-rain")
 	app.readers.weather.set_preview("clear", "", "", &"sky.weather.clear")
 	await stand_in("117097")
+	app.commands.run("#view high")
 	await take("inst-outside")
+	app.commands.run("#view third")
+	await take("world-third")
+	app.commands.run("#view high")
 	await stand_in("117487")
 	await take("mini-outside")
 	await stand_in("117488")
 	await take("mini-inside")
+	app.commands.run("#view first")
+	await take("world-fp-indoor")
+	app.commands.run("#view high")
 	app.readers.world_clock.stop_preview()
 	app.readers.weather.stop_preview()
 

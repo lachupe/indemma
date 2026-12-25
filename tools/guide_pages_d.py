@@ -109,7 +109,7 @@ def land_light_weather(shots_dir, _by_cmd):
     day = shot_path(shots_dir, "world-high.png")
     night = shot_path(shots_dir, "world-night.png")
     rain = shot_path(shots_dir, "world-rain.png")
-    fp = shot_path(shots_dir, "world-first.png")
+    fp = shot_path(shots_dir, "world-fp-indoor.png") or shot_path(shots_dir, "world-first.png")
     view = (340, 80, 1580, 940)
     if day:
         g.pin(s, day, view, 36, 32, 360, 250, -1.4, "noon", 2, true_colour=True)
