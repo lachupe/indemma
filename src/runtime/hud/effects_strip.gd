@@ -5,7 +5,17 @@ extends Control
 const BRIGHT_SECONDS: float = 2.0
 const FADED_SECONDS: float = 15.0
 const BUBBLE_SECONDS: float = 2.0
+const PHRASE_HOLD_SECONDS: float = 3.0
+const PHRASE_FADE_SECONDS: float = 2.0
 const REFRESH_SECONDS: float = 0.25
+const CRITICAL_PHRASES: Dictionary[String, String] = {
+	"paralysis": "You are paralyzed!",
+	"blindness": "You have been blinded!",
+	"poison": "You are poisoned!",
+	"sleep": "You feel very sleepy!",
+	"entangled": "You are entangled!",
+	"bleeding": "You bleed from open wounds!",
+}
 const BRIGHT := Color(0.97, 1.0, 0.95)
 const BUBBLE := Color(1.0, 0.96, 0.88)
 const PART_GAP: float = 16.0
@@ -26,6 +36,8 @@ class Mark extends Control:
 	var picture: Texture2D = null
 	var letters: String = ""
 	var word: String = ""
+	var phrase: String = ""
+	var phrase_alpha: float = 0.0
 	var dim: bool = false
 	var struck: bool = false
 	var waiting: bool = false
@@ -91,13 +103,15 @@ class Mark extends Control:
 				minf(at.end.y + 1.0, size.y - font.get_descent(tiny) - 1.0))
 			draw_string_outline(font, foot, digits, HORIZONTAL_ALIGNMENT_LEFT, -1, tiny, 3, Color(HudStyle.ink(self, &"shadow"), 0.8))
 			draw_string(font, foot, digits, HORIZONTAL_ALIGNMENT_LEFT, -1, tiny, ink)
-		if not word.is_empty():
+		var drawn_word: String = phrase if (not phrase.is_empty() and phrase_alpha > 0.0) else word
+		var drawn_alpha: float = phrase_alpha if (not phrase.is_empty() and phrase_alpha > 0.0) else 1.0
+		if not drawn_word.is_empty():
 			var baseline: float = (size.y - font.get_height(font_size)) * 0.5 + font.get_ascent(font_size)
 			var word_x: float = at.end.x + WORD_GAP
 			if mirrored:
-				word_x = at.position.x - WORD_GAP - font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-			draw_string_outline(font, Vector2(word_x, baseline), word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 3, Color(HudStyle.ink(self, &"shadow"), 0.8))
-			draw_string(font, Vector2(word_x, baseline), word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
+				word_x = at.position.x - WORD_GAP - font.get_string_size(drawn_word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+			draw_string_outline(font, Vector2(word_x, baseline), drawn_word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 3, Color(HudStyle.ink(self, &"shadow"), 0.8 * drawn_alpha))
+			draw_string(font, Vector2(word_x, baseline), drawn_word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(ink, ink.a * drawn_alpha))
 
 	static func width_for(button: Button, word_of: String) -> float:
 		if word_of.is_empty():
@@ -144,6 +158,8 @@ var _slides: Dictionary = {}
 var _targets: Dictionary = {}
 var trouble_cells: Dictionary = {}
 var began: Dictionary = {}
+var phrases: Dictionary = {}
+var phrase_started: Dictionary = {}
 var more: Button
 var unknown: Button
 var _dots: Array[Label] = []
@@ -226,7 +242,58 @@ func settling() -> bool:
 	for key: String in began:
 		if at - float(began[key]) < BUBBLE_SECONDS:
 			return true
+	for key: String in phrase_started:
+		if at - float(phrase_started[key]) < PHRASE_HOLD_SECONDS + PHRASE_FADE_SECONDS:
+			return true
 	return false
+
+func announce_condition(effect: String, text: String) -> void:
+	var key: String = CharAffects.normalise(effect)
+	if key.is_empty() or text.strip_edges().is_empty():
+		return
+	phrases[key] = text.strip_edges()
+	phrase_started[key] = now()
+	_arranged = ""
+	refresh()
+
+func announce_line(text: String) -> void:
+	var clean: String = text.strip_edges()
+	if clean.is_empty():
+		return
+	var lower: String = clean.to_lower()
+	if "paralyz" in lower or "paralys" in lower:
+		announce_condition("paralysis", clean)
+	elif "blind" in lower:
+		announce_condition("blindness", clean)
+	elif "poison" in lower or "venom" in lower:
+		announce_condition("poison", clean)
+	elif "sleep" in lower:
+		announce_condition("sleep", clean)
+	elif "web" in lower or "entangl" in lower or "root" in lower:
+		announce_condition("entangled", clean)
+	elif "bleed" in lower:
+		announce_condition("bleeding", clean)
+
+func active_phrase(trouble: Dictionary) -> String:
+	var effect: String = CharAffects.normalise(str(trouble.get("effect", "")))
+	if phrases.has(effect):
+		return str(phrases[effect])
+	if CRITICAL_PHRASES.has(effect):
+		return CRITICAL_PHRASES[effect]
+	return ""
+
+func phrase_alpha_of(trouble: Dictionary, at: float) -> float:
+	var effect: String = CharAffects.normalise(str(trouble.get("effect", "")))
+	var key: String = str(trouble.get("key", ""))
+	var started: float = float(phrase_started.get(effect, began.get(key, -INF)))
+	if started < 0.0 or active_phrase(trouble).is_empty():
+		return 0.0
+	var age: float = at - started
+	if age < 0.0:
+		return 0.0
+	if age <= PHRASE_HOLD_SECONDS:
+		return 1.0
+	return clampf(1.0 - (age - PHRASE_HOLD_SECONDS) / PHRASE_FADE_SECONDS, 0.0, 1.0)
 
 
 func word_of(effect: String) -> String:
@@ -331,6 +398,8 @@ func forget() -> void:
 		drop(effect)
 	pending.clear()
 	began.clear()
+	phrases.clear()
+	phrase_started.clear()
 
 func drop(effect: String) -> void:
 	places.erase(effect)
@@ -636,13 +705,23 @@ func refresh() -> void:
 			trouble_marks[key] = made
 		var cell: Button = trouble_cells[key]
 		paint(cell, trouble_colour(key))
-		dress(trouble_marks[key], str(trouble["picture"]), "" if terse else shown_word(trouble), false, false, false, true, int(trouble.get("count", 1)))
-		time(trouble_marks[key], str(trouble.get("effect", "")))
+		var tmark: Mark = trouble_marks[key]
+		tmark.phrase = active_phrase(trouble)
+		tmark.phrase_alpha = phrase_alpha_of(trouble, at)
+		dress(tmark, str(trouble["picture"]), "" if terse else shown_word(trouble), false, false, false, true, int(trouble.get("count", 1)))
+		time(tmark, str(trouble.get("effect", "")))
 		KeyHints.set_hint(cell, str(trouble["hint"]))
 		HudStyle.game_info(cell, str(trouble.get("tooltip", "")))
 	for key: String in began.keys():
 		if not present.has(key):
 			began.erase(key)
+	var live_effects: Dictionary = {}
+	for trouble: Dictionary in troubles:
+		live_effects[CharAffects.normalise(str(trouble.get("effect", "")))] = true
+	for effect: String in phrase_started.keys():
+		if not live_effects.has(effect) and at - float(phrase_started[effect]) >= PHRASE_HOLD_SECONDS + PHRASE_FADE_SECONDS:
+			phrase_started.erase(effect)
+			phrases.erase(effect)
 	_was_shown = show
 	if visible != show:
 		visible = show
@@ -671,8 +750,11 @@ func column_of(found: Array[Dictionary], at: float) -> Array[Dictionary]:
 	return kept
 
 func arrange(resizing: bool = false) -> void:
-	var signature: String = "%s|%s|%s|%s|%s" % [size, troubles.map(func(trouble: Dictionary) -> String: return str(trouble["key"])),
-		troubles.map(shown_word), max_rows, affects != null and affects.known]
+	var at: float = now()
+	var phrase_sig: Array = troubles.map(func(trouble: Dictionary) -> String:
+		return "%s:%.2f" % [active_phrase(trouble), phrase_alpha_of(trouble, at)])
+	var signature: String = "%s|%s|%s|%s|%s|%s" % [size, troubles.map(func(trouble: Dictionary) -> String: return str(trouble["key"])),
+		troubles.map(shown_word), phrase_sig, max_rows, affects != null and affects.known]
 	if signature == _arranged:
 		return
 	_arranged = signature
@@ -705,8 +787,11 @@ func arrange(resizing: bool = false) -> void:
 		var cell: Button = trouble_cells[trouble["key"]]
 		var mark: Mark = trouble_marks[trouble["key"]]
 		mark.word = "" if terse else shown_word(trouble)
+		mark.phrase = "" if terse else active_phrase(trouble)
+		mark.phrase_alpha = 0.0 if terse else phrase_alpha_of(trouble, at)
+		var label_for_width: String = mark.phrase if (not mark.phrase.is_empty() and mark.phrase_alpha > 0.0) else mark.word
 		mark.queue_redraw()
-		place_row(cell, row, Mark.width_for(cell, mark.word), resizing)
+		place_row(cell, row, Mark.width_for(cell, label_for_width), resizing)
 		row += 1
 	for index: int in range(count - fit):
 		(trouble_cells[troubles[index]["key"]] as Button).visible = false

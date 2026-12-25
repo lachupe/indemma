@@ -132,10 +132,34 @@ func run() -> void:
 		"repeated heals coalesce into one line: %s" % [words(notices)])
 	combat.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "condition", "actor": "you", "detail": "entangled"})
 	combat.receive(Protocol.MMAPPER_COMBAT_EVENT, {"kind": "affect", "phase": "down", "actor": "you", "detail": "entangled"})
-	check(alerts == ["Entangled gained"] and words(notices).back() == "Entangled lost",
-		"entangled on you alerts on gain and notifies on loss: %s %s" % [alerts, words(notices)])
+	check(alerts.is_empty() and words(notices).slice(-2) == ["Entangled gained", "Entangled lost"],
+		"entangled on you notifies on gain and loss in the lower-right notices: %s %s" % [alerts, words(notices)])
 	combat.free()
 	notices.queue_free()
+
+	var splash_clock: Array[float] = [10.0]
+	var splash := GreetingSplash.new()
+	splash.clock = func() -> float: return splash_clock[0]
+	root.add_child(splash)
+	splash.place_in(Vector2(1280.0, 720.0))
+	var sample_art: String = "\n".join([
+		"            ~~~",
+		"           ~~         _----|        _ _ __ _ _",
+		"                       ----|_----|  ]-I-II-I-[",
+		"   _ _ _/\\_ _ _ _---|      | ----|",
+		"                MUME: Multi-Users in Middle-earth, version IX.",
+	]) + "\n"
+	splash.feed_text(sample_art)
+	check(splash.visible and is_equal_approx(splash.modulate.a, 1.0),
+		"greeting splash appears on ASCII banner")
+	splash_clock[0] = 10.0 + GreetingSplash.HOLD_SECONDS + GreetingSplash.FADE_SECONDS * 0.5
+	splash.step()
+	check(splash.visible and splash.modulate.a > 0.0 and splash.modulate.a < 1.0,
+		"greeting splash fades slowly after hold")
+	splash_clock[0] = 10.0 + GreetingSplash.HOLD_SECONDS + GreetingSplash.FADE_SECONDS + 0.1
+	splash.step()
+	check(not splash.visible, "greeting splash hides after fade")
+	splash.queue_free()
 
 	# -- The system strip --
 	var registry := MenuRegistry.new()

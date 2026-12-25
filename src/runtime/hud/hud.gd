@@ -96,6 +96,7 @@ var effects := EffectsStrip.new()
 var frame_effects := CharacterEffects.new()
 var stats := StatsBar.new()
 var messages := FloatingMessages.new()
+var greeting := GreetingSplash.new()
 var _layout_once := LayoutOnce.new(layout, "hud")
 var console: ConsolePanel
 var session_open: Callable
@@ -268,7 +269,7 @@ func _ready() -> void:
 	stats.own_cycles(bindings.cycles)
 	mode_row = stats.split_modes()
 	grounds.hud = self
-	for control: Control in [grounds, marker, info, frame, group, messages, bars, crosshair, status_corner, highlight_notice]:
+	for control: Control in [grounds, marker, info, frame, group, messages, greeting, bars, crosshair, status_corner, highlight_notice]:
 		base.add_child(control)
 	status_corner.hold(system, mode_row, stats, variables, effects, modes, notices)
 	variables.visibility_changed.connect(queue_layout)
@@ -928,6 +929,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		message_width = maxf(message_right - message_left, 160.0)
 	messages.position = Vector2(message_left, message_top)
 	messages.size = Vector2(message_width, maxf(strip_top - margin - message_top, 40.0))
+	greeting.place_in(screen)
 
 	crosshair.centre_on(size * 0.5)
 	var top_band: float = maxf(frame.get_rect().end.y if frame.visible else EDGE_PAD,

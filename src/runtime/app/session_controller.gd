@@ -367,6 +367,7 @@ func setup_link() -> void:
 			console.write_to("info", text)
 		collector.capture.output_received(text, source, go_ahead)
 		var readable: String = AnsiText.folded(text)
+		hud.greeting.feed_text(readable)
 		hear_text(readable)
 		if source in ["mud", "simulated-output"]:
 			if readers != null:
@@ -828,6 +829,8 @@ func place_line(kind: String, verdict: Dictionary) -> void:
 
 func on_reaction(verdict: Dictionary) -> void:
 	var kind: String = TypedRead.text(verdict, "kind_id")
+	if kind in ["affect.condition.got", "affect.bleeding.got"]:
+		hud.effects.announce_line(TypedRead.text(verdict, "cleaned"))
 	place_line(kind, verdict)
 	if kind in [LastTeller.DIRECT, LastTeller.GROUP]:
 		var parts: Dictionary = GroupCalls.split_line(TypedRead.text(verdict, "cleaned"))
