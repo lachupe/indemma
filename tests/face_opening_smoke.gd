@@ -37,6 +37,7 @@ func run() -> void:
 	check(result.error.is_empty(), "the map loads: " + result.error)
 	if result.error.is_empty():
 		real_ways(result.catalogue)
+		own_ways(result.catalogue, result.overlay)
 	end_test(0)
 
 func real_ways(catalogue: MapCatalogue) -> void:
@@ -54,6 +55,28 @@ func real_ways(catalogue: MapCatalogue) -> void:
 	check(east.size() == 1 and is_equal_approx(east[0].x, 0.0), "a way on the east side opens at the common middle: %s" % [east])
 	var raised: Array[Vector3] = MapRoomView.openings_of(catalogue, "60809", 1, "60841")
 	check(raised.is_empty(), "a way of a room that stands higher leaves the wall below it whole: %s" % [raised])
+
+func own_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var step: Dictionary = step_at(catalogue, overlay, "37927", 1)
+	check(float(step.get("rise", 0.0)) > 1.0, "a face stands on the side of the sunk room's way: %s" % [step])
+	var cut: Array = step.get("openings", [])
+	check(cut.size() == 1 and is_equal_approx((cut[0] as Vector3).x, 0.0), "the room's own way is opened in its own face: %s" % [cut])
+	if cut.size() == 1:
+		var side: int = 1
+		var rows: FaceRows = RoomFaces.face_rows(FaceInput.new(), side, FaceInput.NORMALS[side] * Grid.SIZE / 2,
+			{"rise": step["rise"], "ground": step["ground"], "face": true, "openings": cut})
+		var opening: Vector3 = cut[0]
+		var held: int = 0
+		for point: Vector3 in rows.arrays[Mesh.ARRAY_VERTEX]:
+			if absf(point.x - opening.x) < opening.y - 0.1 and point.y > 0.3:
+				held += 1
+		check(rows.drawn() and held == 0, "the face stands beside the doorway and not in it: %d points" % held)
+	for shut: Array in [["38009", 0], ["104156", 2]]:
+		var whole: Dictionary = step_at(catalogue, overlay, str(shut[0]), int(shut[1]))
+		check(float(whole.get("rise", 0.0)) > 0.5 and not whole.has("openings"), "a secret way and a way with a door keep their whole face, room %s: %s" % [shut[0], whole])
+
+func step_at(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> Dictionary:
+	return MapRoomView.steps_of(catalogue, overlay, id, catalogue.layout.realised(id), false)[0][side]
 
 func overlapping() -> void:
 	var both: Array[Vector3] = [Vector3(0.0, 4.0, 3.0), Vector3(2.0, 6.0, 5.0)]

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "flimsy-hut-7855767",
  "space": "space:flimsy-hut",
- "bundle_hash": "be710599c069",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A decayed plank hut standing alone in abandoned fields, entered from the field to its south through a door. Under a hidden trapdoor of planks in its floor lies a small dark cellar with clay walls, once a food store, now dusty and haunted.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "made of splintery planks"
+   "quote": "made of splintery planks",
+   "text_hash": "fc9f70f7173c"
   },
   {
    "key": "mume:10147758",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "This small cellar was once a storage"
+   "quote": "This small cellar was once a storage",
+   "text_hash": "1266a37f36c0"
   }
  ],
  "ways": [

@@ -6,6 +6,64 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — On bridges people use the whole deck in and out of a fight.
+
+## 2026-12-25 — On bridges people use the whole deck in and out of a fight.
+
+## 2026-12-25 — In a fight each side keeps its half of the room, whoever is being hit stands in front of the others, those who trade blows stand together, and the camera comes closer to show the whole fight.
+
+## 2026-12-25 — In a fight each side keeps its half of the room, whoever is being hit stands in front of the others, those who trade blows stand together, and the camera comes closer to show the whole fight.
+
+## 2026-12-25 — In a fight each side keeps its half of the room, and whoever is being hit stands in front of the others.
+
+## 2026-12-25 — In a fight each side keeps its half of the room, and whoever is being hit stands in front of the others.
+
+## 2026-12-25 — In a fight each side keeps its half of the room, and whoever is being hit stands in front of the others.
+
+## 2026-12-25 — Clear stale guild teacher tables on room change and stop showing an unrelated previous teacher when a named guildmaster gives no table.
+
+## 2026-12-25 — Test runs and captures no longer play the game's sound on the desktop.
+
+## 2026-12-25 — Test runs and captures no longer play the game's sound on the desktop.
+
+## 2026-12-25 — The Curving Bridge beside A High, White Bridge no longer has stone walls hanging beside it.
+
+## 2026-12-25 — The bridge at A High, White Bridge no longer has a stone wall hanging beside it.
+
+## 2026-12-25 — Higher ground beside a lower room now stands at its full height with a rock face where no room lies under it.
+
+## 2026-12-25 — The observatory, the long canvas tent and two tree homes no longer show a dark floor strip.
+
+## 2026-12-25 — Rooms with a skylight, a hole in the roof or no roof told no longer show a dark floor strip.
+
+## 2026-12-25 — Ruined rooms whose roof the map does not describe no longer show a dark floor strip.
+
+## 2026-12-25 — Rooms whose roof the map's own words tell is whole no longer show a dark strip on the floor, with or without a sun flag. Rooms with a broken or unknown roof keep their sun.
+
+## 2026-12-25 — A dark culvert under the road has its stone vault again instead of open sky.
+
+## 2026-12-25 — A second front stair beside one at a face keeps the land bound.
+
+## 2026-12-25 — The registry row for a front stair's plate follows the reaching rule.
+
+## 2026-12-25 — A bright bookcase no longer stands in a cave where it does not belong.
+
+## 2026-12-25 — A front stair's flat ground no longer reaches into a river.
+
+## 2026-12-25 — Front stairs keep their place and their room's flat ground now reaches them, so more way-down openings stand inside their plate.
+
+## 2026-12-25 — Every bake now records what became of each hand-set house model, house interior, building, built floor and elven roof.
+
+## 2026-12-25 — The bake's hand receipts now answer the land, water and plant lines.
+
+## 2026-12-25 — The hand's river courses and summits now answer in the hand receipt book.
+
+## 2026-12-25 — Every bake now records what became of each hand-set sky, light, look and ceiling line of a room.
+
+## 2026-12-25 — A road between two road rooms in line with an empty square between them now runs straight and keeps its width.
+
+## 2026-12-25 — Some doorways in sunken halls are no longer half filled with rock.
+
 ## 2026-12-25 — New default keys: L look, C score, O comms, Y target, Z exits, X door, F1 kill, H and J swap mood and casting, and the key left of 1 shows your sheet while held.
 
 ## 2026-12-25 — A play waiting for the world is dropped, with a message, when you choose something else.
@@ -238,61 +296,3 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-24 — On the Laptop and Minimum settings, hazel, juniper, bilberry and heather are drawn with lighter models near the character.
 
 ## 2026-12-24 — On the Laptop and Minimum settings, trees and shrubs keep their finer models until they are small on the screen.
-
-## 2026-12-24 — On the Laptop and Minimum settings, trees are drawn with their own shape, bark and leaves instead of simple stand-in trees.
-
-## 2026-12-24 — Turf roofs and hills wear grass instead of a flat green sheet, map lines no longer run through houses, and the land seen from a house beside a dark wood is as dark as the wood.
-
-## 2026-12-24 — A creature you cannot see is drawn grey until you learn who it is: "Someone" as a faceless hooded figure, "Something" as a grey beast.
-
-## 2026-12-24 — After the link drops and the character logs in again, the room header shows the map room number and its copy button at once, without a step.
-
-## 2026-12-24 — The inventory no longer stays empty when the client asks for it while its practice list is still coming.
-
-## 2026-12-24 — Forests no longer stay short of trees when their models load late
-
-## 2026-12-24 — A white bar no longer hangs inside The Mathom-house in the Shire; the way past it is no longer drawn across the house.
-
-## 2026-12-24 — A white bar no longer hangs inside The Mathom-house in the Shire; the way past it is no longer drawn across the house.
-
-## 2026-12-24 — #createticket now answers in the Log, and hints name the menus where things really are.
-
-## 2026-12-24 — Snow, frost and ash on the ground are now a light dusting.
-
-## 2026-12-24 — Ice, snow, mud, puddles and other ground cover that the rooms describe now show on the ground.
-
-## 2026-12-24 — Stepping out of a house beside a dark wood no longer dims the light for a moment before it settles.
-
-## 2026-12-24 — Stepping out of a house beside a dark wood no longer flashes the land brighter.
-
-## 2026-12-24 — A small grass-hill house seen through keeps its green.
-
-## 2026-12-24 — From a house beside a dark wood, the land outside is as dim as it is when you stand in it.
-
-## 2026-12-24 — Grass hills over houses show grass instead of a flat grey-green sheet.
-
-## 2026-12-24 — The stone bridge across the fissure under Weathertop has a side arm of the same stone to its way east.
-
-## 2026-12-24 — Torches, shelves and stands that a room's text puts on the walls now hang and stand along them.
-
-## 2026-12-24 — Caves and their rubble no longer stall the game while a shader is prepared for the first time.
-
-## 2026-12-24 — The arrow on a way-out label points where that way goes, and turns with the camera.
-
-## 2026-12-24 — Inside a cave, a house or another place drawn on its own, each way out is now labelled with where it leads.
-
-## 2026-12-24 — Landed branches are removed from GitHub by the landing itself (FIX.1618)
-
-## 2026-12-24 — Landed branches are removed from GitHub by the landing itself (FIX.1618)
-
-## 2026-12-24 — Landed branches are removed from GitHub by the landing itself (FIX.1618)
-
-## 2026-12-24 — Landed branches are removed from GitHub by the landing itself (FIX.1618)
-
-## 2026-12-24 — Grass, plants and stones no longer grow through the floor of small houses drawn on the land.
-
-## 2026-12-24 — Grass, plants and stones no longer grow through the floor of small houses drawn on the land.
-
-## 2026-12-24 — Grass, plants and stones no longer grow on the floor of small houses drawn on the land.
-
-## 2026-12-24 — Grass, plants and stones no longer show at the wall foot inside small houses drawn on the land.

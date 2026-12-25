@@ -2,7 +2,6 @@
 extends "res://tests/test_support.gd"
 
 const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1600, 900), Vector2i(2560, 1440)]
-const SOUND_PATH: String = "user://top_strip_sound_test.cfg"
 
 var failed: bool = false
 var presses: Array[int] = [0]
@@ -30,7 +29,7 @@ func run() -> void:
 	root.add_child(hud)
 	var console := ConsolePanel.new()
 	hud.attach(console, [] as Array[Control])
-	hud.bind_sound(SoundSettings.new(SOUND_PATH, false))
+	hud.bind_sound(SoundSettings.new(test_path("top_strip_sound_test.cfg"), false))
 	var clock := WorldClock.new()
 	hud.add_child(clock)
 	hud.bind_clock(clock)

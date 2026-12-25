@@ -25,6 +25,7 @@ RUIN_NAMES = ("ruin", "ruins", "ruined", "roofless")
 STATES = ("kept", "old", "ramshackle", "roofed", "cottage")
 GAP, AIRY = "_open", "airy"
 WHOLE, HOLED, HALF, GONE = ROOF_STATES = ("whole", "holed", "half", "gone")
+UNKNOWN = "unknown"
 BROKEN = {HOLED: "kit_house.ROOF_HOLED", HALF: "kit_house.ROOF_HALF", GONE: "kit_house.ROOF_GONE"}
 
 
@@ -100,12 +101,24 @@ def worst(states):
 
 def roof_state(w, room):
     by_hand = w.resolve(room).get("roof_state")
-    if by_hand:
+    if by_hand and by_hand != UNKNOWN:
         return by_hand
     if w.sky.look_sky(room) != room_sky.ROOFED:
         return WHOLE
     said = words.room_words(w.catalogue, room)
     return roof_told(said["name"], said["description"])
+
+
+def roof_fact(w, room):
+    if w.sky.sky(room) != room_sky.ROOFED or w.sky.look_sky(room) != room_sky.ROOFED:
+        return ""
+    by_hand = w.resolve(room).get("roof_state")
+    if by_hand == UNKNOWN:
+        return ""
+    state = roof_state(w, room)
+    if state == WHOLE and not by_hand and named_ruin(w, [room]):
+        return ""
+    return state
 
 
 def roof_over(w, rooms):

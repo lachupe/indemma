@@ -1,7 +1,16 @@
 #!/usr/bin/env python3
 """Pack the cave shell's stone pictures into the mountain pack.
 
-Granite's light and dark are kept at reduced contrast on a dark neutral grey and repeated twice; the ground stones take colour, repeats and contrast from their rows.
+    <stone>_albedo_height.png   rgb the colour as authored (sRGB), a the displacement (its height); ice and hewn alone (RockMass.STONE_MAPS)
+    <stone>_normals.png         rg the NormalGL's x and y (z rebuilt in the shader), b 128, a 255
+    cave_stones_albedo_height.png, cave_stones_normals.png: every cave surface stacked top to bottom, a 1024 slice each in
+                                tone.LAYERS' order ("" the land's rock: rock_albedo_height.png, mountain_normals.png, then the rest),
+                                imported as texture arrays (2d_array_texture) that the cave shell's shader reads whole
+                                (RockMass.CAVE_STONES; each point's surface from bake/cave_shell/tone.py layers_at(), FEAT.453).
+The sources are the 1K-JPG downloads kept in keep/ (PROVENANCE.md beside them) and the store's ground pack; nothing is changed but the
+channels and, for the ground pack's slices, their colour and repeat (FROM_GROUND). A new slice also needs its count in the arrays' .import
+(slices/vertical) and its share in the shader's STONE_RELIEF and STONE_GRAIN (--measure).
+Granite is laid on a dark neutral grey and repeated twice; the ground stones take colour, repeats and contrast from their rows.
 
     python3 tools/pack_cave_stone.py [--src KEEP_FOLDER] [--out assets/mountain]
 """

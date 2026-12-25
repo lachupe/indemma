@@ -141,7 +141,7 @@ static func portable(overlay: MapOverlay) -> Dictionary:
 			elif server.is_empty():
 				section[OverlayKeys.portable_key(key, bound_to)] = changed
 			else:
-				section[OverlayKeys.SERVER_PREFIX + server] = changed
+				section[RoomKey.server(server)] = changed
 	return result
 
 static func difference(entry: Dictionary, under: Dictionary) -> Dictionary:

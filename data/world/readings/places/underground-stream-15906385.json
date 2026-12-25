@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "underground-stream-15906385",
  "space": "space:underground-stream-2",
- "bundle_hash": "d71204ef6ff2",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A walled fault under a canopy of branches ends at a cliff, where a hidden rubble door opens north into a dusty cave and on into muddy wet tunnels. A crack drops to a cold underground stream that runs east and north through a narrow water-filled tunnel into an underground pool; from the stream a hidden way climbs to a noisy cramped cavern and on to the cave under a limestone ledge and a root-covered ledge, while the pool's far edge leads up to an uneven natural tunnel ending at a stale, murky pool.",

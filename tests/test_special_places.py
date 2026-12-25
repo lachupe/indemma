@@ -148,7 +148,7 @@ class ReadingTest(unittest.TestCase):
 
     def test_markdown_has_every_class(self):
         out = run(made_up_map())
-        md = sp.markdown(list(out.values()), {'map': {'file': 'made-up.xml', 'sha1': '0' * 40}})
+        md = sp.markdown(list(out.values()), {'map': {'file': 'made-up.xml'}})
         for title in sp.TITLES.values():
             self.assertIn('## ' + title, md)
 
@@ -168,7 +168,7 @@ class ReadingTest(unittest.TestCase):
         out = run(mm)
         self.assertEqual(out[9].get('elsewhere'), 'FEAT.16')
         self.assertNotIn('elsewhere', out[5])
-        md = sp.markdown(list(out.values()), {'map': {'file': 'made-up.xml', 'sha1': '0' * 40}})
+        md = sp.markdown(list(out.values()), {'map': {'file': 'made-up.xml'}})
         self.assertIn('**treated elsewhere: FEAT.16**', md)
         self.assertIn('## Treated elsewhere', md)
         self.assertIn('## Proposed next', md)

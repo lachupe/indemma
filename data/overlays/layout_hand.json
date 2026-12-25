@@ -3818,6 +3818,8 @@
 			"position": {"at": [600.0, -81.0, 0.0], "evidence": "MAPEDIT.1140 (the user, 2026-12-01): \"whole block like 4 room east X like 9 rooms south and rooms E E N W, may all be move 1 north\"; at its twin MAPEDIT.1139 (2026-12-08): \"Well, move it 2 rooms north then. right now the gap is too big\": Woods upon an Escarpment 111823 with the whole block of 30 rooms two cells north (only Twisted Mountain Forest 111407 and three ways into instances join it). Undo: drop this line (map-edit wave 2026-12-21, Mirkwood, from the user's tickets) (tools/place_by_hand.py, mapedit-20261221-mirkwood)", "origin": "hand", "was": [600.0, -83.0, 0.0]}
 		},
 		"mume:13874290": {
+			"note": "A Modest Temple 8015: \"the roof is opened on clear nights to allow the starlight in\"",
+			"roof_state": "unknown",
 			"local": {"at": [391.0, -24.0, -2.0], "evidence": "8015 A Modest Temple: 390.5, -26.5, 1x1 -> 390.5, -24.5, 1x1 (cells x, y south-west corner, width x depth). The temple stands behind the house, no longer under the Dining Hall and the Kitchen (\"the roof is opened on clear nights\"); its building of the rules is turned down so that it is a room of the town. \"the roof is opened on clear nights\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)) (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "origin": "hand", "space": "space:rivendell-2", "was": [395.0, -26.0, -2.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "8015 A Modest Temple; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-4-5-7-lane-behind-the-house-north)", "in": "local", "origin": "hand"}
 		},
@@ -5918,7 +5920,9 @@
 			"note": "masonry natural (the user, 2026-10-08, on rock instead of a hewn vault over the trail: \"Sounds good, if descriptions back it up\"): Chasm Trail room 60842: \"by the southern wall of the cavern, the floor of the chasm\": nothing of built stone"
 		},
 		"mume:16565912": {
-			"local": {"at": [27.0, -44.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [25.0, -44.0, 0.0]}
+			"local": {"at": [27.0, -44.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [25.0, -44.0, 0.0]},
+			"note": "Vubur's Inn 17261: \"small round holes provide the inn with fresh air and light during the days\" in the ceiling",
+			"roof_state": "unknown"
 		},
 		"mume:16575716": {
 			"position": {"at": [465.0, -64.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Narrow Canyon (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36)", "origin": "hand", "was": [465.0, -65.0, 0.0]}
@@ -6579,6 +6583,8 @@
 		},
 		"mume:243347": {
 			"local": {"at": [397.25, -4.75, 1.0], "evidence": "MAPEDIT.33 step 2: The Curving Bridge east of A High, White Bridge (105228), a storey up, running north over the garden's east half and Elsurion's Ivy-draped Balcony to the south half of the Winding Building (105224), where its stair comes down (\"The bridge descends a bit while curving towards the north until it finally ends at a small, flowered platform where a relatively steep stair leads downwards\"; the building: \"A steep stair rises towards the south ... towards a curving bridge\"); MMapper drew it four cells further north (398,0). Undo: drop this line (the user, 2026-10-15 (MAPEDIT.33: \"rivendell seems to be a total mess. Arrows, jumps, strange layouts all over the place\")) (tools/place_by_hand.py, rivendell-mapedit33-step2)", "origin": "hand", "space": "space:northern-entrance-of-the-last-homely-home", "was": [398.0, 0.0, 1.0]},
+			"note": "The curving bridge 105229: a bridge, no roof told",
+			"roof_state": "unknown",
 			"size": {"cells": [0.5, 1.5], "evidence": "MAPEDIT.33 step 2; the size its position's evidence gives (tools/place_by_hand.py, rivendell-mapedit33-step2)", "in": "local", "origin": "hand"}
 		},
 		"mume:2435294": {
@@ -7412,6 +7418,8 @@
 		},
 		"mume:357989": {
 			"local": {"at": [320.5, -69.0, 1.0], "evidence": "MAPEDIT.16: The Tower's Second Floor (5630) a storey up, its south side one storey over the Tower Stairwell's (5587) north side, the stair between them going north and up; over the Ruined Tower (5588) and the south half of the Old Courtyard (5584); east of the Crumbling Stairs (5631) (the user: \"5587 should have an actual exit north leading north and up to the room 5630, which should be located accordingly. Please, rework the layout of the upper part. If you place the exits above each other, as they should be!\") (the user, 2026-10-15) (tools/place_by_hand.py, lastbridge-fort)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [321.0, -64.0, 0.0]},
+			"note": "The Tower's Second Floor 5630: \"these slits and a rectangular hole in the ceiling are the only ways for sunlight to enter this room\"",
+			"roof_state": "unknown",
 			"size": {"cells": [2.0, 1.0], "evidence": "MAPEDIT.16; the size its position's evidence gives (tools/place_by_hand.py, lastbridge-fort)", "in": "local", "origin": "hand"}
 		},
 		"mume:3584452": {
@@ -11658,6 +11666,8 @@
 			"note": "from ways reading S32 (readings_ways.json, retired 2026-10-24): elevation"
 		},
 		"mume:9288971": {
+			"note": "Observatory 8058: \"the ceiling is formed into a dome of a glassy material which is impossible to break, yet perfectly clear to gaze through\", the stars \"come into full view\"",
+			"roof_state": "unknown",
 			"local": {"at": [390.5, -27.5, 0.0], "evidence": "8058 Observatory: own place 391, -14 (a miniature entered by the way up from 8050), 1x1 -> 389.5, -28.5, 2x2 (cells x, y south-west corner, width x depth). A room of the town over the Stairway 8050, the Guest Rooms 8046 and the Grand Hallway 111247. \"takes up most of the top floor of the house\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line (the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (set 2, Observatory)) (tools/place_by_hand.py, rivendell-plan-2-observatory)", "origin": "hand", "space": "space:rivendell-2", "was": [392.0, -28.0, 0.0]},
 			"size": {"cells": [2.0, 2.0], "evidence": "8058 Observatory; the size its position's evidence gives (tools/place_by_hand.py, rivendell-plan-2-observatory)", "in": "local", "origin": "hand"}
 		},
@@ -12175,6 +12185,82 @@
 			"dressed": true,
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls and ceiling in this corridor are painted all in black\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
+		"mm:113304": {
+			"note": "Vestige of Numenor 113304: the stair rises \"where a blazing light enters the room\"",
+			"roof_state": "unknown"
+		},
+		"mm:113334": {
+			"note": "A Breezy Treehouse 113334: \"this home's single solid wall branches off the supporting tree\", \"the rest of this home is quite open\"",
+			"roof_state": "unknown"
+		},
+		"mm:113338": {
+			"note": "Vestige of Numenor 113338: the stair rises \"where a blazing light enters the room\"",
+			"roof_state": "unknown"
+		},
+		"mm:114376": {
+			"note": "An Exquisite Sanctuary 114376: \"the ceiling is wood with a skylight just above the pond\"",
+			"roof_state": "unknown"
+		},
+		"mm:119743": {
+			"note": "Parmitu's Skylight Lounge 119743: \"made entirely out of glass that allows the natural light to come in\"",
+			"roof_state": "unknown"
+		},
+		"mm:119744": {
+			"note": "Alligator's Sunbath 119744: \"the southern end of the room is open to the sky, giving a clear path for the sun to beat down within\"",
+			"roof_state": "unknown"
+		},
+		"mm:1704": {
+			"note": "A Cluttered Observatory 1704: \"the ceiling of this room has been ingeniously constructed of glass panes, allowing an unobstructed view of the heavens\"",
+			"roof_state": "unknown"
+		},
+		"mm:17714": {
+			"note": "The Priest's Sleeping Chamber 17714: \"a small stained glass skylight lets in a bit of sunlight during the day\"",
+			"roof_state": "unknown"
+		},
+		"mm:96167": {
+			"note": "Candlelit Bedroom 96167: \"the ceiling above the bed extends up to ground level, where a large elegant skylight is fixed in position\"",
+			"roof_state": "unknown"
+		},
+		"mm:97416": {
+			"note": "Small, Cramped Library 97416: \"a small windowed hole in the ceiling\"",
+			"roof_state": "unknown"
+		},
+		"mm:98948": {
+			"note": "A Quaint Living Room 98948: \"large plates of glass mix in with the wooden ceiling allowing rays of sun to warm the room\"",
+			"roof_state": "unknown"
+		},
+		"mume:10676289": {
+			"note": "On High Branches 22317: out on the branches of the great trees in front of a cliff; no roof told",
+			"roof_state": "unknown"
+		},
+		"mume:11127705": {
+			"note": "Enclosed in the Vinework 110002: \"sunlight penetrates through the canvice of vegetation that makes up most of the walls and ceiling\"",
+			"roof_state": "unknown"
+		},
+		"mume:14431843": {
+			"note": "The portico 101442: an open portico that looks out onto a lawn; no word tells a roof over it, and the ticket says not to darken a room on a guess",
+			"roof_state": "unknown"
+		},
+		"mume:15111286": {
+			"note": "Troll Hole 7593: \"the hole is barely lit with light that comes from the opening above\"",
+			"roof_state": "unknown"
+		},
+		"mume:3574266": {
+			"note": "Arcanum's Branch 105253: a green light \"suffusing from above\", \"looking up one can see leaves\"",
+			"roof_state": "unknown"
+		},
+		"mume:6249894": {
+			"note": "Long Canvas Tent 120684: \"the peak of this section is open to allow smoke from a fire pit in the centre of the room to escape\"",
+			"roof_state": "unknown"
+		},
+		"mume:7047216": {
+			"note": "Chezkla's Conservatory 116487: \"a glass room built high and nestled onto several branches\"",
+			"roof_state": "unknown"
+		},
+		"mume:8428022": {
+			"note": "A Pavilion 103025: \"the ceiling is made with multi-coloured glass\" in a pavilion of branches",
+			"roof_state": "unknown"
 		}
 	},
 	"schema": 4,
@@ -16520,14 +16606,15 @@
 		},
 		"space:house-15120": {
 			"display": "instance",
-			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 15120 The Huge Wooden Building is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses)",
+			"evidence": "FIX.1364: 15120 The Huge Wooden Building takes the Dunland longhouse, 2 x 1 cells over 15120 and 15121, outside on a level pad at its main way's floor, its inside an instance (MAPEDIT.1272, the user: \"We need a new long 2x room model\")",
 			"front": "mume:12999277 south",
 			"house_model": true,
 			"icon": "house",
+			"model": "res://assets/props/meshy-next/Dunland_Longhouse.glb",
 			"name": "The Huge Wooden Building",
 			"number": 1750,
 			"origin": "hand",
-			"portals": {"mume:12999277 south": {"claim": true, "size": [0.65, 0.544]}},
+			"portals": {"mume:12999277 south": {"offset": [8.0, -16.0], "size": [2.0, 1.0]}},
 			"rooms": ["mume:5438541", "mume:8996269"]
 		},
 		"space:house-15920": {

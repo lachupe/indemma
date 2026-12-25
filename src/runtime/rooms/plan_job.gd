@@ -35,11 +35,6 @@ func on_worker() -> bool:
 func laned() -> bool:
 	return true
 
-## The C++ body, where the job has one and it is on (`native`, BandBodies): run without the lane; whether it made the job. `main`:
-## on the main thread, where a job the C++ could not make whole is made again by GDScript's at once.
-func native_body(_native: Object, _main: bool) -> bool:
-	return false
-
 func prepare(_kit: Dictionary) -> void:
 	pass
 

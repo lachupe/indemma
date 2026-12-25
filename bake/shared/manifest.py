@@ -287,6 +287,7 @@ OUTPUTS = {
     "side_land.json": ("bake", False),
     "room_tiles.bin": ("world", True),
     "floor_pictures.bin": ("world", True),
+    "land_place.bin": ("world", True),
     "cave_shell.bin": ("world", True),
     "play_zones_cave.json": ("bake", False),
     "side_pieces.bin": ("world", True),

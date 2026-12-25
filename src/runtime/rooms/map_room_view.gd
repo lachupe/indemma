@@ -86,8 +86,6 @@ var floor_laid: bool = false
 var floor_undrawn: bool = false
 var floor_transform: Transform3D = Transform3D.IDENTITY
 var side_facts := SideFacts.new()
-var band_depths: Array[float] = [0.0, 0.0, 0.0, 0.0]
-var band_ends: Array[Vector2] = [Vector2(-INF, INF), Vector2(-INF, INF), Vector2(-INF, INF), Vector2(-INF, INF)]
 var phases: RoomPhases
 var plans: RoomPlans
 var soil_near: Variant = null
@@ -586,6 +584,7 @@ static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, m
 				neighbours.append(result[side].get("room", ""))
 			for neighbour: Variant in neighbours:
 				openings.append_array(openings_of(catalogue, id, side, str(neighbour)))
+			openings.append_array(own_openings(catalogue, id, side, result[side]))
 			if not openings.is_empty():
 				result[side]["openings"] = openings
 	var spans: Array = RoomFaces.face_facts(catalogue, overlay, id, result, open)
@@ -641,11 +640,35 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, across: 
 		found.append(Vector3(centre, float(window["width"]) * 0.5, layout.ground.floor_gap(across, id) + float(window.get("height", 0.0))))
 	return found
 
+static func own_openings(catalogue: MapCatalogue, id: String, side: int, step: Dictionary) -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	if float(step["rise"]) <= ElevationRead.SAME:
+		return found
+	var layout: MapLayout = catalogue.layout
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways)
+	for pair: Variant in WayRecords.sides_of(catalogue, id):
+		var row: Dictionary = TypedRead.dict(rows, str((pair as Array)[0]))
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(row, "faces"), str((pair as Array)[1]))
+		var window: Dictionary = TypedRead.dict(face, "window")
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not window.has("width"):
+			continue
+		if not TypedRead.flag(face, "exit") or TypedRead.flag(face, "secret") or WayRecords.shuts(row):
+			continue
+		var far: String = str(face.get("far", ""))
+		if not far.is_empty() and (far == str(step.get("room", "")) or (layout.room_table.has(far) and abuts(layout, id, side, far))):
+			continue
+		var centre: float = opening_centre(layout, pieces, ways, id, id, side, window)
+		found.append(Vector3(centre, float(window["width"]) * 0.5, float(window.get("height", 0.0))))
+	return found
+
 static func opening_centre(layout: MapLayout, pieces: SidePieces, ways: BakedEdges, id: String, across: String, side: int, window: Dictionary) -> float:
 	var mine: Vector2 = layout.rect_of(id).get_center()
-	var key: String = pieces.key_of(ways, across, (side + 2) % 4) if pieces != null else ""
+	var back: int = side if across == id else (side + 2) % 4
+	var key: String = pieces.key_of(ways, across, back) if pieces != null else ""
 	if not key.is_empty() and pieces.draws(key):
-		var middle: Vector3 = pieces.way_middle(layout, key, across, (side + 2) % 4)
+		var middle: Vector3 = pieces.way_middle(layout, key, across, back)
 		return middle.x - mine.x * Grid.SIZE if side % 2 == 1 else middle.z + mine.y * Grid.SIZE
 	var theirs: Vector2 = layout.rect_of(across).get_center()
 	var at: Array = window["at"]
@@ -714,6 +737,9 @@ const TREE_CROWN: float = 4.4
 func face_material(leaves: bool = false, cliff: bool = false) -> ShaderMaterial:
 	if leaves:
 		return Palette.shade(null, kit_tint * FACE_LEAVES, kit_saturation, 0.0, Palette.DETAIL_NONE)
+	var shell: ShaderMaterial = RockMass.shell_face(_catalogue, id)
+	if shell != null:
+		return shell
 	return LandRock.material(self, NatureKit.ROCK_TONES["cliff" if cliff else "neutral"], cliff)
 
 static func pick_varied(rng: RandomNumberGenerator, pool: Array[String], last: String) -> String:
@@ -930,10 +956,13 @@ const CEILING_HEIGHT: float = 3.3
 const SHADE: String = "Shade"
 const SUNLESS: String = "NO_SUNDEATH"
 
+static func takes_shade(sundeath: String, roof: String) -> bool:
+	return sundeath == SUNLESS or roof == BakedRooms.WHOLE
+
 func build_shade() -> void:
 	if not ceiled or sky != BakedRooms.ROOFED or open_over or has_node(SHADE):
 		return
-	if str(_catalogue.field(id, "sundeath", "")) != SUNLESS:
+	if not takes_shade(str(_catalogue.field(id, "sundeath", "")), BakedRooms.roof_state(_catalogue, id)):
 		return
 	var sheet := MeshInstance3D.new()
 	sheet.name = SHADE
