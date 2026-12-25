@@ -66,8 +66,17 @@ def scripts(work, tmp, slow=False):
     }
 
 
-def commands(work, tmp, slow=False):
-    return {tag: ["bash", "-c", script, "verify"] for tag, script in scripts(work, tmp, slow).items()}
+def commands(work, tmp, slow=False, mended=False):
+    own = scripts(work, tmp, slow)
+    if mended:
+        own.update({"b": "echo two > %s/b/out/two.txt" % work, "c": "%s && echo three > %s/c/out/three.txt" % (puts(), work),
+                    "d": "echo four > %s/d/out/four.txt" % work, "z": "echo {} > %s/z/out/verified.json" % work})
+    return {tag: ["bash", "-c", script, "verify"] for tag, script in own.items()}
+
+
+def begins(work, _map):
+    os.makedirs(os.path.join(work, ".store"), exist_ok=True)
+    paths.write_json(os.path.join(work, ".store", "begin.json"), {"seq": 0, "store": "made-up"})
 
 
 @contextlib.contextmanager
@@ -86,10 +95,14 @@ def child(what, tmp, slow, run):
     def tell(folder):
         with open(os.path.join(tmp, "coordinator"), "w") as handle:
             handle.write(folder)
-    with recipe_of(tmp):
+    plain = recipe.Code(reads=(("a", "one.txt"), ("d", "four.txt"), ("store", KIND)), writes=("verified.json",))
+    with recipe_of(tmp), mock.patch.dict(recipe.RELEASE_STEPS, {"z": plain} if slow == "mended" else {}):
+        if what == "trial":
+            with mock.patch.object(look_ahead, "FREE_GB", 0), mock.patch.object(look_ahead, "MEMORY_MB", 0):
+                sys.exit(look_ahead.trial("map", False, [*CHILD, "look", tmp, slow], lambda: ""))
         if what == "look":
-            sys.exit(look_ahead.look(run, [*CHILD, "inside", tmp, slow, run], commands(look_ahead.work_of(run), tmp, slow == "slow"), tell))
-        sys.exit(look_ahead.inside(run))
+            sys.exit(look_ahead.look(run, [*CHILD, "inside", tmp, slow, run], commands(look_ahead.work_of(run), tmp, slow == "slow", slow == "mended"), tell))
+        sys.exit(look_ahead.inside(run, begins))
 
 
 def sums(*folders):
@@ -206,6 +219,90 @@ class InItsSandbox(Red, unittest.TestCase):
         self.assertIn("stopped: a landing or a bake started", self.found())
         self.assertFalse(os.path.exists(os.path.join(self.tmp, "coordinator")))
         self.assertEqual(self.real(), before)
+
+
+class BeforeABake(Red):
+    """A store no bake has failed on, and a trial asked of it."""
+
+    def trial(self, slow="", go_on=False, busy=""):
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            code = look_ahead.trial("map", go_on, [*CHILD, "look", self.tmp, slow], lambda: busy)
+        return code, said.getvalue()
+
+    def copies(self):
+        return [run for run in (look_ahead.runs() if os.path.isdir(look_ahead.home()) else []) if os.path.isdir(look_ahead.copy_of(run))]
+
+
+@unittest.skipUnless(shutil.which("bwrap"), "needs bwrap")
+class Trial(BeforeABake, unittest.TestCase):
+    def test_it_names_every_red_step_and_changes_nothing_real(self):
+        before = self.real()
+        code, said = self.trial()
+        self.assertEqual(code, 1, said)
+        for words in ("before any bake", "[a] held", "[b] RED", "    b is crooked", "[c] RED", "[d] CRASHED: exit 3",
+                      "[e] left out: it reads what d never made", "[f] held", "[z] RED"):
+            self.assertIn(words, said)
+        self.assertEqual(self.real(), before)
+        self.assertTrue(self.free())
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "coordinator")), "the one who asked reads the list")
+        with open(os.environ["BAKE_LOCK"], "a") as lock:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def test_after_a_mend_it_goes_on_in_the_copy_and_a_green_one_leaves_none(self):
+        self.trial()
+        self.assertEqual(len(self.copies()), 1)
+        code, said = self.trial("mended", go_on=True)
+        self.assertEqual(code, 0, said)
+        for words in ("[a] kept: nothing it reads changed", "[f] kept", "[b] held", "[c] held", "[d] held", "[e] held", "[z] held"):
+            self.assertIn(words, said)
+        self.assertEqual(self.copies(), [])
+
+    def test_a_copy_of_a_store_that_moved_is_not_gone_on_with(self):
+        self.trial()
+        held = piece_store.Store(paths.bake_store())
+        with held.tx() as tx:
+            tx.put(KIND, "y", {"n": 5}, "c")
+        held.close()
+        code, said = self.trial("mended", go_on=True)
+        self.assertEqual(code, look_ahead.REFUSED)
+        self.assertIn("the store has moved", said)
+
+    def test_a_landing_stops_it_and_takes_its_copy(self):
+        before = self.real()
+        own = subprocess.Popen([*CHILD, "trial", self.tmp, "slow", ""], stdout=subprocess.PIPE, text=True)
+        self.until(lambda: "[b] RED" in self.found())
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(look_ahead.stop(), 0)
+        said = own.communicate(timeout=30)[0]
+        self.assertNotEqual(own.returncode, 0)
+        self.assertIn("stopped: a landing or a bake started", said)
+        self.assertEqual(self.copies(), [])
+        self.assertEqual(self.real(), before)
+
+
+class TrialRefused(BeforeABake, unittest.TestCase):
+    def refused(self, words, **named):
+        code, said = self.trial(**named)
+        self.assertEqual(code, look_ahead.REFUSED)
+        self.assertIn(words, said)
+        self.assertEqual(self.copies(), [])
+
+    def test_beside_a_package_a_bake_or_another(self):
+        self.refused("package nb1 runs", busy="package nb1 runs")
+        with open(os.environ["BAKE_LOCK"], "a") as held:
+            fcntl.flock(held.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            self.refused("a bake runs")
+        with open(look_ahead.lock_file(), "a+") as held:
+            fcntl.flock(held.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            self.refused("another look-ahead or trial runs")
+
+    def test_without_room_a_store_or_a_copy(self):
+        self.refused("start without --go-on", go_on=True)
+        with mock.patch.object(look_ahead, "FREE_GB", 1 << 30):
+            self.refused("of the disk free, less than")
+        with mock.patch.dict(os.environ, {paths.STORE_ENV: os.path.join(self.tmp, "none", "pieces.sqlite")}):
+            self.refused("no piece store at")
 
 
 class NotStarted(Red, unittest.TestCase):

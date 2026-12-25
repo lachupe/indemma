@@ -511,6 +511,11 @@ each tag with the code its command runs and what it reads and writes.
   the copy, or short of memory; the log says which. The next `release.sh --run`, `land_package.sh` or `land.sh` that tests or bakes ends it
   as soon as its turn comes (`python3 -m bake.look_ahead stop`), so with a package in the queue the list stays short. Its steps read the
   checkout as it is: the list says when that changed meanwhile. The resume knows nothing of it.
+- **Tried before.** `python3 -m bake.look_ahead trial --store=FILE` (BAKE.191) looks at a merge before its bake, in the same sandbox and with the
+  same list, without a failed run: it copies the store alone and begins there as a release does, so the steps the last good run finished and
+  nothing woke are not run. It waits for the end, prints the list and exits 1 when a step did not hold, 75 when it was refused (a package or a
+  bake runs, no store, no room). With a red step its copy stays until the next landing, bake or trial; `--go-on` begins in it again after a
+  mend and refuses when the store has moved since. When it may run: docs/manual/landing.md, "No routine trial bakes".
 - **Try one step.** `python3 -m bake.step_folders try TAG --work=DIR` runs one step as release.sh would, its in/ from DIR's earlier steps.
 
 `tools/land.sh --bake --bake-resume=DIR [--bake-from=TAG [--bake-manual]]` passes the resume on, `--bake-record=FILE` the record;
