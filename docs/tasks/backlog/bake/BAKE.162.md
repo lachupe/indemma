@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "an area in the second window is reported with its rooms, or the report is gone"}
 topic_plan: "self"
 fast_check: "tests/test_solve_regions.py"
 deep_check: "next normal bake"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1652-pond-under-cliff-1225"
+worktree: "mume3d-bf-1652"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1652", "branch": "fix/1652-pond-under-cliff-1225", "started": "2026-12-25T18:17:22Z"}
 ---
 
 # BAKE.162 — The land report of an area comes from the first window, which may hold none of its rooms: redhorn and misty-block report nothing
