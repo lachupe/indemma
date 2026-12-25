@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "outpost-under-the-hills-15186114",
  "space": "space:outpost-under-the-hills",
- "bundle_hash": "4390f9ab13c2",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "An orc outpost of the Morgundul dug into a cave north of the Trail of Shadows, reached through thick trees. The entrance cave is barricaded with sharpened poles and being enlarged; north of it lies a carefully carved armoury with an iron-grated cell off its east wall, and east of the entrance a cramped sleeping chamber behind a wolfskin.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "detritus from\nexpanding the cave"
+   "quote": "detritus from\nexpanding the cave",
+   "text_hash": "b47681d3e3fc"
   },
   {
    "key": "mume:266748",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "this room was carved out with"
+   "quote": "this room was carved out with",
+   "text_hash": "80abf3ac2b65"
   },
   {
    "key": "mume:9070246",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "This small, rough-walled chamber"
+   "quote": "This small, rough-walled chamber",
+   "text_hash": "e02a7a2ebf30"
   },
   {
    "key": "mume:16226566",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "the rough-hewn walls show no decoration"
+   "quote": "the rough-hewn walls show no decoration",
+   "text_hash": "07c34ca12037"
   }
  ],
  "ways": [],

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "damp-sinkhole-630482",
  "space": "space:damp-sinkhole",
- "bundle_hash": "3b8b88b0b32e",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A natural sinkhole in a forest on the Road to Tharbad: from the conical hollow above, a walker climbs down a deep shaft of damp, hard-packed earth, using shelf fungi on its walls as holds. At its foot lies a soft floor of rotting leaves and branches, grown with white fungi and guarded by giant man-eating green fungi.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A deep hole in the ground rises"
+   "quote": "A deep hole in the ground rises",
+   "text_hash": "36f310760014"
   },
   {
    "key": "mume:13641841",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -1,
    "basis": "implied",
-   "quote": "The bottom of this deep sinkhole"
+   "quote": "The bottom of this deep sinkhole",
+   "text_hash": "876ed934424a"
   }
  ],
  "ways": [

@@ -44,6 +44,7 @@ LEFT_OUT = {
     "8g": GODOT,
     "8f": GODOT,
     "8t": GODOT + "; its pieces are made up from the map's rooms (stand_in()), for 8tp, 8te and 8u",
+    "8n": WHOLE,
     "9": WHOLE + ", and the record of every step",
     "10": WHOLE + ", and step 9's manifest",
     "11": "it writes data/world",

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "mushroom-field-10336210",
  "space": "space:the-fields-of-scary",
- "bundle_hash": "a041bee9cd2d",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "Scary's fenced farm fields, entered through a hidden gate in the fence south of the village street. A row of vegetable, potato, turnip and wheat fields runs west under the open sky to two mushroom fields, and at the west end a small wooden toolshed and barn stand side by side, reached through doors from the fields.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "used for growing vegetables"
+   "quote": "used for growing vegetables",
+   "text_hash": "f47b78da7a6b"
   },
   {
    "key": "mume:9956548",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Potato tendrils run all over the field"
+   "quote": "Potato tendrils run all over the field",
+   "text_hash": "fefa28620c14"
   },
   {
    "key": "mm:2536",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "neat rows of turnip shoots"
+   "quote": "neat rows of turnip shoots",
+   "text_hash": "7a954e53d0d7"
   },
   {
    "key": "mm:2532",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the field is bare save for stray stalks"
+   "quote": "the field is bare save for stray stalks",
+   "text_hash": "1cd3f37c1ef3"
   },
   {
    "key": "mm:2529",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "You are at one end of a mushroom field."
+   "quote": "You are at one end of a mushroom field.",
+   "text_hash": "4e6b97e8ef2a"
   },
   {
    "key": "mm:2530",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "the field is bare save for stray stalks"
+   "quote": "the field is bare save for stray stalks",
+   "text_hash": "58a61a971a23"
   },
   {
    "key": "mm:2528",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "You are at one end of a mushroom field."
+   "quote": "You are at one end of a mushroom field.",
+   "text_hash": "eadc59ba73d0"
   },
   {
    "key": "mm:2531",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "a small window"
+   "quote": "a small window",
+   "text_hash": "3574b2cbf1e0"
   },
   {
    "key": "mm:2527",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "dry hay is piled against another"
+   "quote": "dry hay is piled against another",
+   "text_hash": "712d85735355"
   }
  ],
  "ways": [],

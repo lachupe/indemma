@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "shepherdess-home-8346773",
  "space": "space:shepherdess-home",
- "bundle_hash": "217559d42921",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A lone timber cabin at the end of a forest track, home of an elven shepherdess. The green door leads south into a cosy living room full of wool and a spinning wheel, lit through a glass window in the roof, and from there west into a kitchen that doubles as a bedchamber; both rooms stand on the ground under one roof.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "between two of the ceiling support beams"
+   "quote": "between two of the ceiling support beams",
+   "text_hash": "a55c33f0cbb3"
   },
   {
    "key": "mume:1604896",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "This is a modest room"
+   "quote": "This is a modest room",
+   "text_hash": "5280cbf37aa6"
   }
  ],
  "ways": [],

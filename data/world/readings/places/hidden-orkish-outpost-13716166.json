@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "hidden-orkish-outpost-13716166",
  "space": "space:hidden-orkish-outpost",
- "bundle_hash": "cf68143e9045",
  "reader": "claude-opus-5-5, Message Batches API, one request a place given the prepare file, one pass pr-1",
  "read_on": "2026-11-22",
  "summary": "A small Morgundul orc camp hidden in the brush of Southern Mirkwood, closed in by a palisade of sharpened logs. You enter through a latched gate in the south palisade into a gatehouse, where a ladder climbs through a trapdoor to a hidden watchtower. West of it the open training yard runs north between wooden bunk huts to the mess hall, the kitchen, the commander's hut and its armoury. Beyond them lie a labour yard and a giant garbage heap, where a door in the north palisade leads out onto a falling ridge.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A rickety wooden ladder stands against the northern wall"
+   "quote": "A rickety wooden ladder stands against the northern wall",
+   "text_hash": "b3effea7f761"
   },
   {
    "key": "mume:8629110",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The smell of sweat pervades the training yard"
+   "quote": "The smell of sweat pervades the training yard",
+   "text_hash": "ce1b01c409ea"
   },
   {
    "key": "mume:9616171",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "the boards that form this makeshift watchtower"
+   "quote": "the boards that form this makeshift watchtower",
+   "text_hash": "e40d3ffae1c7"
   },
   {
    "key": "mume:7447575",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Short blades of grass that grow in the training yard"
+   "quote": "Short blades of grass that grow in the training yard",
+   "text_hash": "7f0d7f12cfb6"
   },
   {
    "key": "mume:9001428",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "near the gate of the pen to the east"
+   "quote": "near the gate of the pen to the east",
+   "text_hash": "de1fc445d204"
   },
   {
    "key": "mume:14590882",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Three rickety tables and matching benches fill the mess hall"
+   "quote": "Three rickety tables and matching benches fill the mess hall",
+   "text_hash": "6455d8fabbd5"
   },
   {
    "key": "mume:12528624",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Many beds have been stacked on top of each other"
+   "quote": "Many beds have been stacked on top of each other",
+   "text_hash": "dd6f2e914901"
   },
   {
    "key": "mume:10166670",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "form a few dozen bunkbeds"
+   "quote": "form a few dozen bunkbeds",
+   "text_hash": "76a61778058f"
   },
   {
    "key": "mume:1063970",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "on the corner\ncounter of the kitchen"
+   "quote": "on the corner\ncounter of the kitchen",
+   "text_hash": "7232e3de1065"
   },
   {
    "key": "mume:14023191",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This small hut bears more comfort"
+   "quote": "This small hut bears more comfort",
+   "text_hash": "c14d3af0e26f"
   },
   {
    "key": "mume:8202136",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "strategically placed in the hut"
+   "quote": "strategically placed in the hut",
+   "text_hash": "0eed587fe0ae"
   },
   {
    "key": "mume:1129053",
@@ -114,7 +124,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The walls of the hut are made of dark wood"
+   "quote": "The walls of the hut are made of dark wood",
+   "text_hash": "1ab2ee4c4ea4"
   },
   {
    "key": "mume:10965007",
@@ -123,7 +134,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "tended to in this yard"
+   "quote": "tended to in this yard",
+   "text_hash": "5206e48d5488"
   },
   {
    "key": "mume:13716166",
@@ -132,7 +144,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A small path leads from the western wall"
+   "quote": "A small path leads from the western wall",
+   "text_hash": "d29d63443371"
   },
   {
    "key": "mume:3832069",
@@ -141,7 +154,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Many crates and pegs fill up this small room"
+   "quote": "Many crates and pegs fill up this small room",
+   "text_hash": "758d73ea19a2"
   },
   {
    "key": "mume:647885",
@@ -150,7 +164,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The garbage pile covers the entire\nfield"
+   "quote": "The garbage pile covers the entire\nfield",
+   "text_hash": "1c7545ab8b09"
   },
   {
    "key": "mume:3006608",
@@ -159,7 +174,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "placed strategically around the storehouse"
+   "quote": "placed strategically around the storehouse",
+   "text_hash": "41c1e8f2d827"
   }
  ],
  "ways": [

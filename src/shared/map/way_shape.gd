@@ -240,11 +240,20 @@ static func arrive(anchor: Dictionary) -> Vector3:
 		return Vector3(float(at[0]), 0.0, float(at[1]))
 	return mouth(anchor)
 
+const BACK: String = "back"
+
+static func back_of(anchor: Dictionary) -> Basis:
+	var back: Array = anchor.get(BACK, [1.0, 1.0])
+	return Basis.from_scale(Vector3(float(back[0]), 1.0, float(back[1])))
+
+static func turned(direction: String, anchor: Dictionary) -> Basis:
+	return back_of(anchor) * Basis(Vector3.UP, exit_turn(direction, anchor))
+
 static func in_room(direction: String, anchor: Dictionary, local: Vector3) -> Vector3:
-	return point(anchor) + Basis(Vector3.UP, exit_turn(direction, anchor)) * local
+	return point(anchor) + turned(direction, anchor) * local
 
 static func frame(direction: String, anchor: Dictionary) -> Transform3D:
-	return Transform3D(Basis(Vector3.UP, exit_turn(direction, anchor)), point(anchor) * Vector3(1.0, 0.0, 1.0) + Vector3.UP * foot_of(anchor))
+	return Transform3D(turned(direction, anchor), point(anchor) * Vector3(1.0, 0.0, 1.0) + Vector3.UP * foot_of(anchor))
 
 static func ground_in_frame(way_frame: Transform3D, room_height: float, local: Vector3) -> float:
 	var at: Vector3 = way_frame * local
@@ -267,7 +276,7 @@ static func route(anchor: Dictionary, direction: String) -> PackedVector3Array:
 	var sign_y: float = 1.0 if up else -1.0
 	var points := PackedVector3Array()
 	if anchor.has("ground_route"):
-		var into := Basis(Vector3.UP, exit_turn(direction, anchor)).inverse()
+		var into: Basis = turned(direction, anchor).inverse()
 		for p: Vector3 in anchor["ground_route"] as PackedVector3Array:
 			points.append(into * (p - point(anchor)))
 		return points
@@ -340,8 +349,8 @@ static func exit_turn(direction: String, anchor: Dictionary) -> float:
 static func exit_pivot(direction: String) -> Vector3:
 	return point(_rows("exits")[direction])
 
-static func turned_rect(offsets: Rect2, pivot: Vector3, turn: float) -> Rect2:
-	var basis := Basis(Vector3.UP, turn)
+static func turned_rect(offsets: Rect2, pivot: Vector3, turn: float, back := Basis.IDENTITY) -> Rect2:
+	var basis: Basis = back * Basis(Vector3.UP, turn)
 	var corners: Array[Vector2] = [offsets.position, Vector2(offsets.end.x, offsets.position.y), offsets.end,
 		Vector2(offsets.position.x, offsets.end.y)]
 	var result := Rect2()
@@ -353,7 +362,7 @@ static func turned_rect(offsets: Rect2, pivot: Vector3, turn: float) -> Rect2:
 
 static func stairwell_rect(direction: String, anchor: Dictionary) -> Rect2:
 	var reach_rect: Rect2 = footprint(anchor) if anchor.has("way") else rect(_rows("stairwell")[direction])
-	return turned_rect(reach_rect, point(anchor), exit_turn(direction, anchor))
+	return turned_rect(reach_rect, point(anchor), exit_turn(direction, anchor), back_of(anchor))
 
 static func valid_ways(value: Variant) -> bool:
 	if not value is Dictionary:
