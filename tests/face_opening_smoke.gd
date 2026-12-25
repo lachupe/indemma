@@ -38,6 +38,7 @@ func run() -> void:
 	if result.error.is_empty():
 		real_ways(result.catalogue)
 		own_ways(result.catalogue, result.overlay)
+		land_ways(result.catalogue, result.overlay)
 	end_test(0)
 
 func real_ways(catalogue: MapCatalogue) -> void:
@@ -97,3 +98,114 @@ func beside(rows: FaceRows) -> int:
 		if absf(point.x - CENTRE) > HALF + 0.1:
 			count += 1
 	return count
+
+func land_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	var layout: MapLayout = catalogue.layout
+	var open_ways: Dictionary = {}
+	var hidden_ways: Dictionary = {}
+	for id: String in layout.room_table:
+		var space: StringName = layout.space_of(id)
+		if not catalogue.drawn(id) or layout.ground.surfaced(id) or not FrameLandFile.has(catalogue, space):
+			continue
+		var group: Array = [space, RectIndex.authored_cell(layout, id).z]
+		var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(id), Vector3i(0, 0, group[1]))
+		var floor_y: float = RectIndex.room_transform(layout, id, space, Vector3i(0, 0, group[1])).origin.y
+		var steps: Array = MapRoomView.steps_of(catalogue, overlay, id, layout.realised(id), BakedRooms.flag(catalogue, id, "aloft"))[0]
+		for side: int in range(4):
+			var step: Dictionary = steps[side]
+			if not bool(step.get("face", false)):
+				continue
+			for opening: Vector3 in step.get("openings", []):
+				(open_ways.get_or_add(group, []) as Array).append(doorway(id, rect, floor_y, side, opening))
+			for opening: Vector3 in hidden_openings(catalogue, id, side):
+				(hidden_ways.get_or_add(group, []) as Array).append(doorway(id, rect, floor_y, side, opening))
+	var ways: int = 0
+	var filled: Array[String] = []
+	var hidden: int = 0
+	var shown: Array[String] = []
+	var kept_face: int = 0
+	var groups: Dictionary = open_ways.merged(hidden_ways)
+	for group: Array in groups:
+		var state: Dictionary = InstanceSurround.gather_state(catalogue, overlay, group[0], group[1], Vector3i(0, 0, group[1]), "", group[0], {} as Dictionary[String, bool])
+		InstanceSurround.gather_some(state, -1)
+		var floors: Array = FrameLand.floors_of(state["holes"])
+		var walls: Dictionary = walls_of(catalogue, group, floors)
+		var doorways: Array = open_ways.get(group, [])
+		for way: Dictionary in doorways:
+			ways += 1
+			if standing(walls, way) > 0:
+				filled.append("%s %s" % [way["id"], Grid.SIDES[way["side"]]])
+		if not hidden_ways.has(group):
+			continue
+		var closed: Array = []
+		for record: Dictionary in floors:
+			var plain: Dictionary = record.duplicate()
+			plain.erase("doorways")
+			closed.append(plain)
+		var before: Dictionary = walls_of(catalogue, group, closed)
+		for way: Dictionary in hidden_ways[group]:
+			if doorways.any(func(other: Dictionary) -> bool: return other["axis"] == way["axis"] and absf(other["plane"] - way["plane"]) < 2.0
+					and other["from"] < way["to"] and other["to"] > way["from"]):
+				continue
+			hidden += 1
+			var held: int = standing(before, way)
+			kept_face += int(held > 0)
+			if standing(walls, way) != held:
+				shown.append("%s %s" % [way["id"], Grid.SIDES[way["side"]]])
+	print("land at open ways: %d of %d filled, in %d storeys; hidden ways %d, %d with land behind, %d changed" % [filled.size(), ways, groups.size(), hidden, kept_face, shown.size()])
+	filled.sort()
+	print("filled: %s" % ", ".join(filled))
+	check(ways > 0 and filled.is_empty(), "no land stands in an open doorway: %d of %d, %s" % [filled.size(), ways, ", ".join(filled.slice(0, 12))])
+	check(kept_face > 0 and shown.is_empty(), "the land at a hidden way is as it was: %d of %d behind land, changed %s" % [kept_face, hidden, ", ".join(shown.slice(0, 12))])
+
+func hidden_openings(catalogue: MapCatalogue, id: String, side: int) -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	var layout: MapLayout = catalogue.layout
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	for pair: Array in WayRecords.sides_of(catalogue, id):
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str(pair[0])), "faces"), str(pair[1]))
+		var window: Dictionary = TypedRead.dict(face, "window")
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != side or not window.has("at") or not window.has("width") or not TypedRead.flag(face, "secret"):
+			continue
+		var centre: float = MapRoomView.opening_centre(layout, SidePieces.of(ways), ways, id, id, side, window)
+		found.append(Vector3(centre, float(window["width"]) * 0.5, float(window.get("height", 0.0))))
+	return found
+
+func doorway(id: String, rect: Rect2, floor_y: float, side: int, opening: Vector3) -> Dictionary:
+	var along: float = (rect.get_center().x if side % 2 == 1 else rect.get_center().y) + opening.x
+	var plane: float = [rect.position.x, rect.position.y, rect.end.x, rect.end.y][side]
+	return {"id": id, "side": side, "axis": side % 2, "plane": plane, "from": along - opening.y, "to": along + opening.y, "low": floor_y, "high": floor_y + opening.z}
+
+func walls_of(catalogue: MapCatalogue, group: Array, floors: Array) -> Dictionary:
+	var made: Dictionary = FrameLand.make(FrameLandFile.of(catalogue), group[0], Vector3i(0, 0, group[1]), [], group[1], floors)
+	var walls: Dictionary = {}
+	if made.is_empty():
+		return walls
+	var verts: PackedVector3Array = made["ground"][0]
+	var norms: PackedVector3Array = made["ground"][1]
+	for at: int in range(0, verts.size(), 3):
+		if absf(norms[at].y) > 0.001:
+			continue
+		var low: Vector3 = verts[at].min(verts[at + 1]).min(verts[at + 2])
+		var high: Vector3 = verts[at].max(verts[at + 1]).max(verts[at + 2])
+		var axis: int = 0 if high.x - low.x < high.z - low.z else 1
+		var key := Vector2i(axis, roundi(low.x if axis == 0 else low.z))
+		(walls.get_or_add(key, []) as Array).append([low, high])
+	return walls
+
+func standing(walls: Dictionary, way: Dictionary) -> int:
+	var found: int = 0
+	var axis: int = way["axis"]
+	var near: float = Grid.SIZE / 8.0 + 0.05
+	for line: int in range(floori(way["plane"] - near), ceili(way["plane"] + near) + 1):
+		for wall: Array in walls.get(Vector2i(axis, line), []):
+			var low: Vector3 = wall[0]
+			var high: Vector3 = wall[1]
+			var at: float = low.x if axis == 0 else low.z
+			var from: float = low.z if axis == 0 else low.x
+			var to: float = high.z if axis == 0 else high.x
+			if absf(at - float(way["plane"])) <= near and minf(to, float(way["to"]) - 0.15) - maxf(from, float(way["from"]) + 0.15) > 0.01 \
+					and minf(high.y, float(way["high"]) - 0.1) - maxf(low.y, float(way["low"]) + 0.15) > 0.01:
+				found += 1
+	return found
