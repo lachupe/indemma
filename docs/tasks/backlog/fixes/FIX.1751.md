@@ -12,36 +12,20 @@ verification: {}
 # FIX.1751 — A picture run waits forever in the House of Mirdain (13343): rooms_ready never comes though nothing is busy
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found by a picture run of the Bugfixing session, 2026-12-25, on a branch and again on main @ 7f443584cd.
+Outcome: the room reports that it is ready as every other one does.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A picture run with `#view NAME:13343:eyes:0` ends with a picture, not "nothing moved for 120 s; waiting for rooms_ready".
+- If rooms_ready can fail for a reason the busy list does not name, the list names it.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A picture run of 13343 and of 13355 (ready after 0.1 s on the same run); a fast test of the cause once it is known.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+`busy` is empty in every field (pending 0, plans 0, waking 0, barriers, land, camera false) and rooms_ready stays false, from the eyes and from above.
+Not known: whether a player standing there sees anything missing.
+Log: storage/rented/results/main-1225-221132-787345.
