@@ -5,12 +5,17 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"visual": "9204: every cobweb hangs from a wall, a ceiling or a tree, none in the open"}
 topic_plan: "self"
 fast_check: "cocoon smoke"
 deep_check: "landing gate and the look or count named in the verification"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1708b-cobwebs-hang-1225"
+worktree: "mume3d-bf-1708"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1708", "branch": "fix/1708b-cobwebs-hang-1225", "started": "2026-12-25T13:04:35Z"}
 ---
 
 # FIX.1708 — Cobwebs hang in the open in the middle of a room, with nothing to hang from (An Ancient Cellar 9204)
