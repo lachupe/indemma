@@ -156,23 +156,6 @@ class CityCrownsTest(unittest.TestCase):
             self.assertTrue({"roof_plane", "base_course", "blind_glass"} <= parts)
             self.assertFalse(any("door" in part for part in parts))
 
-    def test_street_plot_houses_beside_each_other_overlap_when_they_are_wider_than_their_lots(self) -> None:
-        from tools.house_lab import city_crowns
-
-        def house(width: float, depth: float) -> dict:
-            return {"placements": [{"origin": [-width / 2 + 1.0, 0.0, -depth / 2 + 1.0], "size": [2.0, 4.0, 2.0]},
-                                   {"origin": [width / 2 - 1.0, 0.0, depth / 2 - 1.0], "size": [2.0, 4.0, 2.0]}]}
-
-        wide, narrow = house(32.0, 16.0), house(12.0, 16.0)
-        here, next_door, across = (3.0, 5.0), (4.0, 5.0), (3.0, 7.0)
-        self.assertTrue(city_crowns.plots_overlap(city_crowns.plot_box(here, wide), city_crowns.plot_box(next_door, wide)))
-        self.assertTrue(city_crowns.plots_overlap(city_crowns.plot_box(here, wide), city_crowns.plot_box(next_door, narrow)))
-        self.assertFalse(city_crowns.plots_overlap(city_crowns.plot_box(here, narrow), city_crowns.plot_box(next_door, narrow)))
-        self.assertFalse(city_crowns.plots_overlap(city_crowns.plot_box(here, wide), city_crowns.plot_box(across, wide)))
-        west, east, south, north = city_crowns.plot_box(here, narrow)
-        for found, wanted in zip((west, east, south, north), (3.0 - 0.31875, 3.0 + 0.31875, 6.0 - 0.425, 6.0 + 0.425), strict=True):
-            self.assertAlmostEqual(found, wanted)
-
     def test_fornost_crowns_valid(self) -> None:
         doc = self._check_city(FORNOST_PATH, 13, ("3914", "3888", "3858", "3929", "3863", "3870"))
         crowns = doc["crowns"]

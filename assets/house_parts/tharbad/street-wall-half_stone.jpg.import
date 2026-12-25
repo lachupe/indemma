@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://tv8g8esc5uxi"
-path="res://.godot/imported/street-wall-half_stone.jpg-54aa4a91fcfbc760303080dea7bfa26a.ctex"
+path.s3tc="res://.godot/imported/street-wall-half_stone.jpg-54aa4a91fcfbc760303080dea7bfa26a.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "bd923b2c0d89517da46362cd41d3173e"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/tharbad/street-wall-half_stone.jpg"
-dest_files=["res://.godot/imported/street-wall-half_stone.jpg-54aa4a91fcfbc760303080dea7bfa26a.ctex"]
+dest_files=["res://.godot/imported/street-wall-half_stone.jpg-54aa4a91fcfbc760303080dea7bfa26a.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

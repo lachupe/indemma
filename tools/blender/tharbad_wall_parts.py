@@ -10,6 +10,7 @@ import numpy as np
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import closed_solids as C  # noqa: E402
 import dwarven_gates as G  # noqa: E402
+import glb_share_picture as S  # noqa: E402
 import rivendell_parts as R  # noqa: E402
 
 LAYER_ROW, LAYER_COLUMN, LAYER_SIZE = 2, 1, 1024
@@ -183,6 +184,8 @@ def main():
         made = {name: G.write(name, sheet_of(picture, **BUILD[name][1]), folder, folder, lambda sheet, name=name: modelled(name, sheet)) for name in names}
         for name in names:
             shutil.copyfile(os.path.join(folder, name + ".glb"), os.path.join(args.out, name + ".glb"))
+            if name == "street-corner":
+                S.share(os.path.join(args.out, name + ".glb"), "street-wall_stone.jpg")
     for name, part in made.items():
         print("tharbad_wall_parts: %s %d triangles" % (name, sum(len(face) - 2 for face in part.faces)))
 

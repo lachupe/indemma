@@ -6,7 +6,7 @@
 			"room": "map:11541",
 			"frame": "space:tharbad",
 			"fields": {
-				"doorway_kits": {"south": "tharbad_court"}
+				"doorway_kits": {"south": "tharbad_town"}
 			},
 			"evidence": "FEAT.633 (the user, 2026-12-24: \"Never put a single archway anywhere. Never\"): the climb from the old tower street up to the roof south of it is framed by the square stone street-gate, not the numenorean gate piece, whose kit file says arch. Undo: drop this line"
 		},
@@ -14,7 +14,7 @@
 			"room": "map:11542",
 			"frame": "space:tharbad",
 			"fields": {
-				"doorway_kits": {"south": "tharbad_court"}
+				"doorway_kits": {"south": "tharbad_town"}
 			},
 			"evidence": "FEAT.633 (the user, 2026-12-24: \"Never put a single archway anywhere. Never\"): the climb from the old tower street up to the roof south of it is framed by the square stone street-gate, not the numenorean gate piece, whose kit file says arch. Undo: drop this line"
 		}

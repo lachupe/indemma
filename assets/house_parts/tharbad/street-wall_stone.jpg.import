@@ -3,22 +3,20 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cfihgc1ylwjak"
-path="res://.godot/imported/street-wall_stone.jpg-53948ca6204bacde45d7a4f618f5e6b1.ctex"
+path.s3tc="res://.godot/imported/street-wall_stone.jpg-53948ca6204bacde45d7a4f618f5e6b1.s3tc.ctex"
 metadata={
-"vram_texture": false
-}
-generator_parameters={
-"md5": "43a3a8e9afb81f75d7ce61e09869feac"
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/tharbad/street-wall_stone.jpg"
-dest_files=["res://.godot/imported/street-wall_stone.jpg-53948ca6204bacde45d7a4f618f5e6b1.ctex"]
+dest_files=["res://.godot/imported/street-wall_stone.jpg-53948ca6204bacde45d7a4f618f5e6b1.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

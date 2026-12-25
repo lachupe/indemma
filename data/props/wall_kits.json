@@ -72,23 +72,12 @@
 			"base": "worked",
 			"own_colour": true,
 			"leaf": "stone",
-			"files": {"wall": "../house_parts/tharbad/street-wall", "wall_half": "../house_parts/tharbad/street-wall-half", "wall_detail": "../house_parts/tharbad/street-wall-window", "corner": "../house_parts/tharbad/street-corner", "gate": "numenorean/gate"},
+			"files": {"wall": "../house_parts/tharbad/street-wall", "wall_half": "../house_parts/tharbad/street-wall-half", "wall_detail": "../house_parts/tharbad/street-wall-window", "corner": "../house_parts/tharbad/street-corner", "gate": "../house_parts/tharbad/street-gate"},
 			"detail_share": 0.17,
 			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
 			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
 		},
 		"tharbad_town": {
-			"dir": "numenorean",
-			"base": "worked",
-			"own_colour": true,
-			"tint": [0.907, 0.924, 0.936],
-			"leaf": "stone",
-			"files": {"wall": "../house_parts/tharbad/street-wall", "wall_half": "../house_parts/tharbad/street-wall-half", "wall_detail": "../house_parts/tharbad/street-wall", "corner": "../house_parts/tharbad/street-corner", "gate": "numenorean/gate"},
-			"detail_share": 0,
-			"pillar_parts": {"foot": "numenorean/pillar-foot", "shaft": "numenorean/pillar-shaft", "head": "numenorean/pillar-head"},
-			"own_leaf": {"file": "numenorean/door-leaf", "size": [1.1, 2.2, 0.31], "pair": true}
-		},
-		"tharbad_court": {
 			"dir": "numenorean",
 			"base": "worked",
 			"own_colour": true,

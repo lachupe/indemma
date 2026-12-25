@@ -152,7 +152,7 @@
     "res://assets/house_parts/tharbad/inner-face-b.glb": ["rock",[-2.0,-0.35,-1.6],[4.0,4.45,1.6],"853625e0c1854a10"],
     "res://assets/house_parts/tharbad/low-wall-short.glb": ["wall",[-0.75,0.0,-0.3],[1.5,1.2,0.6],"a7ca15a323d23202"],
     "res://assets/house_parts/tharbad/low-wall.glb": ["wall",[-2.0,0.0,-0.3],[4.0,1.2,0.6],"6180a1df1c97b8c5"],
-    "res://assets/house_parts/tharbad/street-corner.glb": ["block",[-0.56,0,-0.53],[1.12,4.15,1.06],"6a3584b5ca742e0e"],
+    "res://assets/house_parts/tharbad/street-corner.glb": ["block",[-0.56,0,-0.53],[1.12,4.15,1.06],"59bb5fc887b0f233"],
     "res://assets/house_parts/tharbad/street-gate.glb": ["block",[-2,0,-0.3],[4,4.15,0.6],"6a79cd2f62fdc655"],
     "res://assets/house_parts/tharbad/street-wall-half.glb": ["wall",[-1,0,-0.6],[2,4.15,0.6],"992cea389ce8fd2d"],
     "res://assets/house_parts/tharbad/street-wall-window.glb": ["wall",[-2,0,-0.65],[4,4.15,0.65],"94aee8ba148bc0bf"],

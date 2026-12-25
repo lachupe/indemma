@@ -2492,7 +2492,7 @@
 			"local": {"at": [102.0, -210.0, 4.0], "evidence": "from ways reading S20 (readings_ways.json, retired 2026-10-24): readings:moria-ways: slope S20 (flat today): \"following an ascending path to the west.\" (stated: up gentle, mume:1118949 west mume:6883933) [from (102, -210) at +18.4 to (102, -210) at +17.2, units over the main floor; Pandora's line: pandora:mume2015:16172]", "origin": "reading", "space": "space:moria", "was": [102.0, -210.0, 4.0]}
 		},
 		"mume:1220725": {
-			"doorway_kits": {"south": "tharbad_court"}
+			"doorway_kits": {"south": "tharbad_town"}
 		},
 		"mume:12210704": {
 			"elevation": -2.001,
@@ -4828,7 +4828,7 @@
 			"position": {"at": [319.0, -200.0, 0.0], "evidence": "MAPEDIT.26 (the user, 2026-10-11: \"Room 17898 must be above room 13812. Its a bridge above a \\\"tunnel\\\", just move it, place the bridge, even without the water\"): A Natural Bridge over a Fissure (17898) stood in the cell of Dark Depths of the Fissure (13812), over it (`over`: the room stays under the deck, as a river under its bridge, LayoutLand.rivers_under()), between Worn Trail (13823) north and Three Way Crossing (13783) south, which it now meets; MMapper drew it a storey down and two cells west (317,-200,-1), joined to both by arrows. Undo: drop this line (tools/place_by_hand/dunland_fissure_bridge.json) (the user, 2026-10-11) (tools/place_by_hand.py, dunland-fissure-bridge)", "origin": "hand", "over": true, "was": [317.0, -200.0, -1.0]}
 		},
 		"mume:1535923": {
-			"wall_kit": "tharbad_court"
+			"wall_kit": "tharbad_town"
 		},
 		"mume:15365862": {
 			"local": {"at": [35.0, -35.0, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Khazad Kheled-Baruk 34 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [33.0, -38.0, -2.0]},
@@ -6508,7 +6508,7 @@
 			"boundaries": {"west": "hedge"}
 		},
 		"mume:2728974": {
-			"doorway_kits": {"south": "tharbad_court"}
+			"doorway_kits": {"south": "tharbad_town"}
 		},
 		"mume:2738595": {
 			"local": {"at": [41, -83.25, 0.0], "evidence": "FIX.56: the Inner Room, the Spicy Swordfish House's (1701) only room beyond, squeezed into the house's cell on its south side; MMapper drew it at 38,-81 (the user, 2026-10-03) (tools/place_by_hand.py, grey-havens)", "origin": "hand", "space": "space:the-grey-havens", "was": [38.0, -81.0, 0.0]},

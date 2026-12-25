@@ -5,6 +5,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.layout_py import map_layout  # noqa: E402
 from bake.room_rules import wall_kits  # noqa: E402
+from bake.room_rules.room_facts import look  # noqa: E402
 from tools.house_lab import laid_town  # noqa: E402
 
 FRAME = "space:tharbad"
@@ -20,6 +21,12 @@ class TharbadStreetEdgesAsBaked(unittest.TestCase):
         cls.row = wall_kits.street_row([FRAME])
         cls.keeps = set(cls.row.get("keeps", ()))
         cls.edges = [held.emitted(made) for made in held.paired() if made["a"] in cls.town or made["b"] in cls.town]
+        rows = world.overlay.data["rooms"]
+        by_hand = {room for room in world.catalogue.rooms if look.hand_kit(rows.get(room))}
+        by_hand |= {other for room in by_hand for other in world.layout.house(room) or ()}
+        inside = {room for room in world.catalogue.rooms if world.layout.frame_of(room) != FRAME and FRAME in world.layout.spaces_round(room)}
+        cls.nested = [held.emitted(made) for made in held.paired()
+                      if {made["a"], made["b"]} & inside and not ({made["a"], made["b"]} - {""}) & (cls.town | by_hand)]
 
     def owned_buildings(self):
         for edge in self.edges:
@@ -47,6 +54,12 @@ class TharbadStreetEdgesAsBaked(unittest.TestCase):
         self.assertTrue(kept)
         for edge in kept:
             self.assertNotIn(edge["side_kit"], towns, edge["key"])
+
+    def test_no_wall_wholly_in_a_space_inside_the_town_wears_the_towns_kits(self):
+        towns = {kit for kits in self.row["kits"].values() for kit in kits.values()}
+        self.assertTrue(self.nested)
+        for edge in self.nested:
+            self.assertNotIn(edge.get("side_kit"), towns, edge["key"])
 
 
 if __name__ == "__main__":

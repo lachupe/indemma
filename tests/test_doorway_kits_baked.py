@@ -63,7 +63,7 @@ class DoorwayKits(unittest.TestCase):
             left = not_held(json.load(handle)["edges"], asked)
         if "3777:north numenorean" in left:
             self.skipTest("the world was baked before MAPEDIT.712 (NEEDS BAKE)")
-        if "11541:south tharbad_court" in left:
+        if "11541:south tharbad_town" in left:
             self.skipTest("the world was baked before the Tharbad roof ways took the square street gate (NEEDS BAKE)")
         self.assertEqual(left, [])
 

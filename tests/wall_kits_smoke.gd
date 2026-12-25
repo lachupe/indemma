@@ -35,7 +35,8 @@ const CURTAIN_MODULES: Dictionary[String, Vector3] = {
 	"numenorean-ashlar": Vector3(4.24, 4.5, 1.28),
 }
 const GATE_MODULES: Dictionary[String, Vector3] = {
-	"tharbad_court": Vector3(4.0, 4.15, 0.6),
+	"tharbad_town": Vector3(4.0, 4.15, 0.6),
+	"tharbad_house": Vector3(4.0, 4.15, 0.6),
 }
 
 var failed: bool = false

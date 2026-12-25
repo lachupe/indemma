@@ -1019,24 +1019,6 @@ def ring_houses() -> dict:
     return designs
 
 
-STREET_STRETCH = 0.85
-
-
-def plot_box(room: tuple[float, float], house: dict) -> tuple[float, float, float, float]:
-    cells = float(P.CELL) / STREET_STRETCH
-    spread = [(p["origin"][0], p["origin"][2], abs(p["size"][0]) / 2, abs(p["size"][2]) / 2) for p in house["placements"]]
-    west = min(x - half for x, _, half, _ in spread) / cells
-    east = max(x + half for x, _, half, _ in spread) / cells
-    near = min(z - half for _, z, _, half in spread) / cells
-    far = max(z + half for _, z, _, half in spread) / cells
-    lot = room[1] + 1.0
-    return room[0] + west, room[0] + east, lot - far, lot - near
-
-
-def plots_overlap(first: tuple[float, float, float, float], second: tuple[float, float, float, float]) -> bool:
-    return min(first[1], second[1]) > max(first[0], second[0]) and min(first[3], second[3]) > max(first[2], second[2])
-
-
 def write_ring_houses() -> None:
     path = ROOT / "data" / "house_kit" / "ring_houses.json"
     path.write_text(json.dumps(ring_houses(), separators=(",", ":")), encoding="utf-8")

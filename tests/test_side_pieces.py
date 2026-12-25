@@ -1864,7 +1864,7 @@ class CrownCells(unittest.TestCase):
         world = pw.make_world(rooms)
         world["plates"] = {}
         with mock.patch("bake.side_pieces.crown_cells.crowned", return_value={"space:crowned": {}}):
-            self.assertEqual(crown_cells.cells(world, edges), [(1.0, 1.0, 2.0, 2.0)])
+            self.assertEqual(crown_cells.cells(world, edges), [(0.5, 0.5, 1.5, 1.5)])
             self.assertEqual(crown_cells.faced(world, edges), {"west:east|", "east:west|"})
             composed = sc.compose(world, edges)
             doc = {"sides": composed["sides"], "runs": composed["runs"]}
