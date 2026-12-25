@@ -6,7 +6,10 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "a HUD smoke: one press of the look button sends one look, nothing sends it by itself; crowd_smoke: a look that changes nothing moves nobody"}
+topic_plan: "self"
+fast_check: "the button's HUD smoke"
+deep_check: "crowd_smoke, combat_smoke"
 ---
 
 # FEAT.759 — Look in a fight: a look button, and who fights whom read from its lines
