@@ -10,12 +10,13 @@ verification: {"scenario": "crowd_smoke kind_areas: a kind that left or fought r
 topic_plan: "self"
 fast_check: "tests/crowd_smoke.gd"
 deep_check: "crowd_smoke, creatures_smoke, bridge_deck_crowd_smoke, fight_wells_smoke, combat_smoke"
-stage: "in-progress"
-branch: "feat/758-kind-areas"
-worktree: "mume3d-combat758"
-assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat758", "branch": "feat/758-kind-areas", "started": "2026-12-25T18:23:58Z"}
-implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
 review: {"reviewer": "indemma-reviewer (fresh context)", "model": "opus", "day": "2026-12-25", "sha": "f8dfc87cc4ae", "verdict": "land", "check": ["crowd_smoke"], "remaining": "confirm live whether MUME ever lists an unknown enemy without an article (*orc*); the look in a real room is unseen", "source": "storage/topics/crowd-review-1224/review-758.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
+implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
+stage: "handed-over"
+branch: "feat/758-kind-areas@f8dfc87cc4ae03a7cc20325cf0091070647356d9"
+worktree: "mume3d-combat758"
+stage_note: "Reviewed (LAND) and gate on the tip; no bake. Live: confirm how MUME lists unknown enemies"
+assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat758", "branch": "feat/758-kind-areas@f8dfc87cc4ae03a7cc20325cf0091070647356d9", "started": "2026-12-25T19:00:50Z"}
 ---
 
 # FEAT.758 — Areas by kind in a room: dwarves return to the dwarves' area, order inside it stays MUME's
