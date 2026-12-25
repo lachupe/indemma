@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "In a stretched room climb-out, arrow, hatch and kept-clear spot stand on the drawn ground stair"}
 topic_plan: "self"
 fast_check: "way_placement_smoke"
 deep_check: "landing gate; pictures where a room is named"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1740-walk-through-opening-1225"
+worktree: "mume3d-bf-1740"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1740", "branch": "fix/1740-walk-through-opening-1225", "started": "2026-12-25T18:09:40Z"}
 ---
 
 # FIX.1738 — In a stretched room the walker's climb-out, way arrows, hatch and kept-clear spots sit off a ground stair (they read land units as room units)
