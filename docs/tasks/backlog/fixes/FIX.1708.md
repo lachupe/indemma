@@ -10,38 +10,27 @@ verification: {}
 ---
 
 # FIX.1708 — Cobwebs hang in the open in the middle of a room, with nothing to hang from (An Ancient Cellar 9204)
+
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request, the user, 2026-12-25, with a picture of An Ancient Cellar 9204: "This things can't just hand out there in the open".
+Picture: `<storage>/topics/bugfixing-1224b/cobwebs-9204-user.webp`: about eight web sheets spread over the open floor of the cellar, their tops at shoulder height, touching no wall, beam or ceiling; one stands right in front of the camera.
+The room's words: "the ceiling beams are covered with spider webs".
+Outcome: a web always hangs from something that is drawn: across a corner of two walls, along a wall under the ceiling, from the ceiling or its beams, or between trees outdoors. A web with nothing to hold it is not drawn.
+Constraints: a rule for every room, not for 9204; spider comfort (ladybirds and vines instead of webs) keeps working and keeps the same places.
+Fact and owner: the prop rule `cobweb` in data/props/rules.json and the place of a corner prop; the height in ObjectView.build_cobweb.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+## Known from reading
+
+- ObjectView.build_cobweb (src/runtime/bodies/object_view.gd) hangs every web with its top at a fixed 2.6 (COBWEB_TOP), whatever the room's height.
+- data/props/rules.json `cobweb`: place `corner`, max 2, scatter_max 8. The model br1219_cobweb_sheet_thick is made "to hang across a corner".
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 9204: no web stands free in the room; webs hang at the ceiling's beams and in the corners.
+- No web on the map hangs without a wall, ceiling, beam or tree at its upper edge; the webs moved and dropped are counted.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
-
-## Decisions and evidence
-
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+A rule test on made-up rooms, red without the fix. Pictures of 9204 and of one spider room in Mirkwood.
+Capture rooms: 9204
