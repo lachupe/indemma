@@ -381,6 +381,28 @@ func run() -> void:
 	check(FarWays.words(map, "10", "up", "20").is_empty(), "With Discovery mode on, a floor not entered is not named")
 	check(FarWays.words(map, "10", "north", "30") == "north: A High Gallery, 2 storeys up", "and one entered is")
 	DiscoveryPolicy.of(map).enabled = false
+	await check_opening_off_the_middle()
 
 	print("Far ways smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func check_opening_off_the_middle() -> void:
+	app.navigator.confirm_room("10")
+	await settle_scene()
+	var file := WayRecords.new()
+	file.side_rows = {"10:south|50:north": {"faces": {
+		"a": {"room": "50", "dir": "north", "far": "10", "exit": true, "window": {"at": [4.0, 8.0], "width": 2.6, "height": 3.0}},
+		"b": {"room": "10", "dir": "south", "far": "50", "exit": true, "window": {"at": [-4.0, -8.0], "width": 2.6, "height": 3.0}}}}}
+	var window: MapWindow = app.window
+	var map: MapCatalogue = window.catalogue
+	map.set_meta(WayRecords.HELD, file)
+	map.set_meta(WayRecords.OURS, true)
+	var opening: Vector3 = window.in_room("50", Vector3(4.0, 0.0, -8.0))
+	var door: Vector3 = app.walker.doors_of("50").get("north", Vector3.INF)
+	check(absf(door.x - opening.x) < 0.1, "The walk goes through the drawn opening, not the side's middle: door %s, opening %s" % [door, opening])
+	app.walker.walk_into(app.actor, "10", "50", 0.5)
+	check(absf(app.actor.position.x - opening.x) < 0.1, "The figure comes in at the drawn opening: at %s, opening %s" % [app.actor.position, opening])
+	var drawn: Node3D = far_ways().target(window, "50", "north", "10", "north: Inside the Gate")
+	var extent: AABB = drawn.get_meta("extent")
+	check(absf(extent.get_center().x - 4.0) < 0.1, "The doorway's target stands at the drawn opening: %s" % extent)
+	drawn.free()
