@@ -10,11 +10,12 @@ verification: {"measurement": "hand_receipts.json after the package bake holds o
 topic_plan: "self"
 fast_check: "unit test of the house receipts and the move"
 deep_check: "FIX.1294 after-bake check on the package bake"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "fix/1295-house-receipts-1224"
 worktree: "mume3d-refix-f"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-f", "branch": "fix/1295-house-receipts-1224", "started": "2026-12-24T18:24:28Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "c83237c526", "verdict": "land", "check": ["test_house_receipts.py"], "remaining": "built_floor receipt reads plate kind, not the hand's effect: false 'moved' for a built floor on a blob plate (no current line)", "source": "storage/verify-queue/review-repaired-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1295 — House models moved and receipted: an unseated or plateless hand house model moves and notes moved, house_model and the house fields answer (FIX.832 child 2, slice b, ADR 0216)
@@ -53,3 +54,15 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-24
 
 Pushed fix/1295-house-receipts-1224 @ 628e4a414f, stacked on unlanded FIX.1296. Changed: the seven house fields answer in the receipt book at release step 8w (bake/edges/house_receipts.py); a model the house stage cannot seat stays in its room and its house_pads row carries moved (bake/surface/house_pads.py). Unrun: every test (incl. new tests/test_house_receipts.py), Godot, bake, gate, screenshots (arch closed for runs). Steps woken (read from the recipe, bake.needs not run): surface step and 8w. Outputs equal: ways.json.gz. Outputs that change: surface.json house_pads rows gain moved (also for kit models), hand_receipts.json gains house lines. To check after a bake: built_floor verdicts read the surface plate (sentry box 7600984, Great Gates 15422782) and may come out moved or waiting; complex is always moved (no room line today). Not closed, no PLEASE LAND sent.
+
+## Independent review 2026-12-25 · c83237c526 · indemma-reviewer-1225
+
+- reviewer: indemma-reviewer-1225
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: c83237c526
+- verdict: land
+- check: test_house_receipts.py
+- remaining: built_floor receipt reads plate kind, not the hand's effect: false 'moved' for a built floor on a blob plate (no current line)
+- source: storage/verify-queue/review-repaired-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
