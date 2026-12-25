@@ -644,13 +644,13 @@ class Inputs(NamedTuple):
     held: tuple
 
 
-def inputs_of(store, layout, pieces, say=print):
+def inputs_of(store, layout, pieces, say=print, secret=True):
     reader = store.reader()
     keys = sorted(pieces, key=lambda key: (key[1], key[0]))
     homes = homes_of(store)
     points = points_of(reader, {"west": homes.west, "north": homes.north})
     minis = minis_of(reader, layout)
-    walks = secret_walks.read(reader)
+    walks = secret_walks.read(reader) if secret else {}
     exits = {pair: said for pair, (_patch, said) in walks.items()}
     pairs = [(pair, points.corner(patch.window), patch.points, patch.rank) for pair, (patch, _said) in walks.items()]
     digests = {key: hashlib.sha256(data).hexdigest() for key, data in pieces.items()}
@@ -663,8 +663,8 @@ def inputs_of(store, layout, pieces, say=print):
     return Inputs(keys, homes, points, minis, exits, pairs, digests, summaries, held)
 
 
-def trial_file(store, layout, pieces, say=print):
-    made = inputs_of(store, layout, pieces, say)
+def trial_file(store, layout, pieces, say=print, secret=True):
+    made = inputs_of(store, layout, pieces, say, secret)
     tiles = [built(key, land_drawn.unpack(pieces[key]), neighbours(made.held, key), *made.points.cut(key), made.homes.at(key), made.pairs, made.minis,
                    land_shown.miniature_share, codec=lpf.TONE_CODEC) for key in made.keys]
     return lpf.pack_file(tiles, words_of(tiles, made.exits, made.minis), lpf.TONE_CODEC)

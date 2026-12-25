@@ -71,6 +71,7 @@ def main():
     parser.add_argument("--work", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--tiles", required=True)
+    parser.add_argument("--without-secret-pairs", action="store_true")
     args = parser.parse_args()
     wanted = wanted_of(args.tiles)
     os.makedirs(args.work, exist_ok=True)
@@ -87,7 +88,7 @@ def main():
             key, *(float((drawn.facts[..., n] > 127).mean()) for n in range(4)), sheer))
     with closing(Store(copy, create=False)) as store:
         layout = baked_layout.plain(baked_layout.read(store.reader(), fields=("frames", "space_grounds"))["layout"])
-        data = land_place.trial_file(store, layout, pieces, say)
+        data = land_place.trial_file(store, layout, pieces, say, not args.without_secret_pairs)
     os.makedirs(args.out, exist_ok=True)
     path = os.path.join(args.out, lpf.NAME)
     with open(path, "wb") as handle:
