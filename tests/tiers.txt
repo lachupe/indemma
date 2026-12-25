@@ -887,3 +887,4 @@ top_strip_smoke fast
 face_opening_smoke map
 bridge_air_rules_smoke fast
 cave_formation_loose_smoke fast
+ring0_snap_parity_smoke capture xvfb --rendering-method gl_compatibility --rendering-driver opengl3

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "fortress-13373470",
  "space": "space:fortress",
- "bundle_hash": "2868d852aa9d",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A squat, ruined stone fortress on Rock Hill: from the hill one walks north into its dark, haunted ground floor, the remains of an old military outpost. Stairs lead up to an open battlement with a view over the whole region and the old road north, and a way down leads to a damp, dark chamber of ancient carved stones beneath it.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "There is an old inscription on the wall"
+   "quote": "There is an old inscription on the wall",
+   "text_hash": "b98bc012b3bd"
   },
   {
    "key": "mume:8870944",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "Here the whole region is visible"
+   "quote": "Here the whole region is visible",
+   "text_hash": "8ad812ac5270"
   },
   {
    "key": "mume:12522787",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "You can hear the ancient stones groan"
+   "quote": "You can hear the ancient stones groan",
+   "text_hash": "513e5db778bf"
   }
  ],
  "ways": [

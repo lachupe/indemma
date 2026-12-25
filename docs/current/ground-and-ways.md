@@ -284,8 +284,10 @@ Heights: a course is level while its rise is within `SHEER` (0.6) per free cell'
 crossing within `GENTLE` (0.16). One that fails only the heights is kept with `steep` set; its `climb` (`climb_of()`) is
 the steepest side crossing that touches a room, built by `PathClimbs` as a `GroundWays` piece reaching `ACROSS` into the
 cell across. An up or down exit to a room 1 to 3 free cells aside on the same land, beyond `GroundWays` reach, is a
-**sideways climb**: a steep W (`sideways_climb()`). A hand's `path_course` `{"east": "straight"}` keeps a course on the
-middles of the sides it crosses (`crossing_offset()` otherwise).
+**sideways climb**: a steep W (`sideways_climb()`). A course keeps the middles of the sides it
+crosses where its two end rooms are ROAD terrain and every step of it goes the exit's way (`road_in_line()`), or where a
+hand's `path_course` says `{"east": "straight"}` (`crossing_offset()` otherwise). The free cells of a road in line are
+painted at the width of each end room's road, graded between them; every other path at the trail's.
 
 Drawing, behind `MapLayout.paths_drawn`: `MapPresentation.roads()` adds the arms on the floors (a's named side, b's
 `enter_side`, a pivot's two); `GroundModel.path_rows()` and `GroundRaster` paint the free cells with the kind byte

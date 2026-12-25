@@ -109,6 +109,11 @@ func has_table(table: String) -> bool:
 	return _tables.has(table)
 
 
+func knows(table: String, field: String) -> bool:
+	var held: Table = _tables.get(table)
+	return held != null and held.defaults.has(field)
+
+
 func has(table: String, key: String) -> bool:
 	var held: Table = _tables.get(table)
 	return held != null and held.index.has(key)

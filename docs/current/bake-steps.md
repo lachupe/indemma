@@ -192,7 +192,7 @@ from the cold proof of their split on 12-13; steps ported off Godot on 12-13 fro
 | 7k | cave shell, play zones | Python, forked | 270 s (30 s replay) | store `world_edges.world`, way ends, sides, gates, walls | `cave_shell.bin`, `play_zones*.json`, `play_zones.var` **E**; shell way kinds |
 | 7ky | verify of the caves | Python | not timed | `cave_shell.bin` | verdict pieces |
 | 8s | ways seated | Python (`bake/layout_py`) | ~75 s, every room decided (author's measurement outside a bake, 2 workers) | the final world files; store `land_answer`, `people`, `layout_stair`, rooms, shell, props, `way_end`, `way_shell_seat` | store `seat.baked_*`, `way_ground_seat`, `way_height` |
-| 8w | way records | Python | 6-10 s | store way kinds, `room_fact`, seat layout, `door`, `edge`, `props_room`, 7s's receipt book | `ways.json.gz`/`.var`, `hand_receipts.json` **E** |
+| 8w | way records | Python | 6-10 s | store way kinds, `room_fact`, seat layout, `door`, `edge`, `props_room`, `heights_report`, 7s's receipt book, the surface piece | `ways.json.gz`/`.var`, `hand_receipts.json` **E** |
 | 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file but 7k's and `ground.bin`, 8w, 2p/3l files; props, `shell_room` | `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
 | 8o | ground owners | Python | 5 s | world files; store `world_edges.world`, baked layout | `ground_owners.json.gz` **E** |
 | 8i | land inputs | Python | 10-13 s | world files; store baked layout | `land_inputs.bin` **E**; store tiles |
@@ -349,7 +349,7 @@ and stops if either layer is stale. Step 8 still decides placements that depend 
 
 - **Does**: every room's facts the game reads (sky, ground, walls, ways...), decided in Python
   (`bake/rooms/transform_rooms.py`; rules in `bake/room_rules/room_facts/`).
-- **Reads**: room, exit, cell, entry, people, `layout_room`, `layout_space`, props.
+- **Reads**: room, exit, cell, entry, people, `layout_room`, `layout_space`, props, step 3's `side_row` (which ways are framed).
 - **Writes**: `rooms.json.gz`/`.var` (the game reads it; 6e, 6w, 8s, 8 and 8t read the file), `room_fact` (read by 4) and
   `room_fact_reads` (each room's reads).
 - **Redo**: per room: a room wakes when anything in its `room_fact_reads` changed, when a room it leads to or from changed,
@@ -544,9 +544,9 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **Does**: `ways.json.gz`/`.var`, the game's way records, from every way piece laid over each other
   (`bake/ways/way_export.py`). An exporter: it writes and decides nothing.
 - **Hand receipts**: takes 7s's receipt book from the store, adds the answer of every way line (`bake/ways/way_receipts.py`, read
-  from the finished records) and of every door and wall look line (`bake/edges/look_receipts.py`, from the room facts, door
-  pieces and edge records) and of every prop and place line (`bake/props/prop_receipts.py`, from the props pieces and the
-  way records), and writes `hand_receipts.json`, the only step that does. Step 8 does not read it: a changed receipt
+  from the finished records) and of every other hand line whose field `ROOM_FIELD_ANSWERS` (`bake/inputs/hand_receipts.py`)
+  marks `receipt`, each by the module named there, and writes `hand_receipts.json`, the only step that does. Step 8 does not
+  read it: a changed receipt
   does not wake the layout.
 
 ### 8: found land and the layout
@@ -554,7 +554,8 @@ Which step writes a world file: `recipe.world_file()` (step 5, or the step `TAIL
 - **Does**: Python (`bake/layout/transform_layout.py`) on the final world: lays the map
   out once, searching each space's seat beside its front room on the way, with the one
   list of layers that every layout of the bake reads (`bake/shared/overlay_defaults.py`) and puts `baked_layout`,
-  `baked_ground`, `baked_room` and `baked_space` pieces, plus `overlay.var` with props merged in. (`tools/found.gd land`
+  `baked_ground`, `baked_room` and `baked_space` pieces, plus `overlay.var` with props merged in. From step 3's `side_row` it
+  writes the sides framed ways leave by (`layout/framed_sides`), which the game's walk reads. (`tools/found.gd land`
   is retired.)
 - **Why**: where a space stands beside its front room is searched in the layout, never an input of the next bake (BAKE.16); the search reads cells and claims, no land.
 - **Hard part**: the whole map is laid out after any change; `8s` has laid out the same map before (BAKE.119).

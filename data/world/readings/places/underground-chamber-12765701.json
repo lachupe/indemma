@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "underground-chamber-12765701",
  "space": "space:underground-chamber",
- "bundle_hash": "fa705b8970a6",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A secret dwelling dug under the Marked Grassland, entered down through a door in a soft depression of the grass. The first chamber has stone-and-sealant walls and a slate floor with torches, a canvas and a golden lever; east of it an inner chamber of slate on four slender pillars holds a black orb, and a hidden stone-wall door leads south into a carpeted slate library with shelves, model ships and a map.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This underground chamber's walls were made"
+   "quote": "This underground chamber's walls were made",
+   "text_hash": "f60b2e8e2794"
   },
   {
    "key": "mume:6413731",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "black sheet of slate, used as the ceiling"
+   "quote": "black sheet of slate, used as the ceiling",
+   "text_hash": "67dbbb3a576c"
   },
   {
    "key": "mume:7597057",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "near:Inner Chamber"
+   "quote": "near:Inner Chamber",
+   "text_hash": "05c475ee9dfd"
   }
  ],
  "ways": [],
