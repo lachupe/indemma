@@ -21,8 +21,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In a stretched room of any shape, a way up or down and the openings cut for it are drawn at their true size.
+- stairs_smoke is green and fails when the turn back is removed.
+- Ways in unstretched rooms of scale 1 are drawn as before.
+- No bake is needed.
 
 ## Validation
 
