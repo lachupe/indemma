@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
 verification: {"scenario": "The named band fields and counters are gone and nothing reads them"}
 topic_plan: "self"
 fast_check: "search for the removed names"
 deep_check: "quick gate"
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+stage: "in-progress"
+branch: "fix/1709-1225"
+worktree: "mume3d-fix-1709"
+assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-fix-1709", "branch": "fix/1709-1225", "started": "2026-12-25T10:01:53Z"}
 ---
 
 # FIX.1709 — Band code left after FIX.1703: the native twin and its parity test, and four counters nothing writes
