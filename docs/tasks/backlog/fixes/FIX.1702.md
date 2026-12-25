@@ -10,11 +10,12 @@ verification: {"visual": "The seven rooms show pale dressed stone overhead"}
 topic_plan: "self"
 fast_check: "ceilings_smoke"
 deep_check: "landing gate; pictures where a room is named"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1702-elven-stone-ceilings-1225"
 worktree: "mume3d-bf-1702"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1702", "branch": "fix/1702-elven-stone-ceilings-1225", "started": "2026-12-25T18:10:04Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "1bbf34fa7b4e", "verdict": "land", "check": ["ceilings_smoke", "test_readings_materials.py"], "remaining": "bake; 8071 119800 111188 missed, 112049 13378 caught wrongly (in work); lay_roof_record in ceilings_smoke after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1702.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1702 — Seven elven rooms whose words name stone overhead get the plaster ceiling; they should have pale dressed stone
@@ -56,3 +57,15 @@ Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
 
 Found while curing FIX.1688. Seven elven rooms whose own words name stone overhead take the elven plaster ceiling: 13355, 13343, 110118, 113476, 119841, 17870, 13387. They should have pale dressed stone, the plaster's smooth look cut as stone. The rule is the elven layer in data/house_kit/ceilings.json (stone_picture.layers) read through RoomCeiling.stone_picture. Not in the FIX.1688 branch.
+
+## Independent review 2026-12-25 · 1bbf34fa7b4e · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 1bbf34fa7b4e
+- verdict: land
+- check: ceilings_smoke, test_readings_materials.py
+- remaining: bake; 8071 119800 111188 missed, 112049 13378 caught wrongly (in work); lay_roof_record in ceilings_smoke after the bake
+- source: storage/topics/bugfixing-1224b/review-independent-1702.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
