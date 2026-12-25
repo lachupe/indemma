@@ -11,12 +11,12 @@ verification: {"visual": "9655, 12702 and 21562: the stair or shaft head stands 
 topic_plan: "self"
 fast_check: "placement_contract_smoke"
 deep_check: "landing gate and the picture or count named in the verification"
-stage: "in-progress"
-branch: "fix/1710-heads-on-rock-1225"
-worktree: "mume3d-bf-joint"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/1710-heads-on-rock-1225", "started": "2026-12-25T13:08:09Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "7761ba5028d2", "verdict": "land", "check": ["far_ways_smoke", "placement_contract_smoke", "test_way_heights.py", "test_way_records_contract.py"], "remaining": "the bake; pictures 12702 13065 9655 2334 2123 3275 21570 110502 110521 17720 108052 21562 106509 11313 38102 17771 and the walk by the way up in 12702 and 13065", "source": "storage/topics/bugfixing-1224b/review-independent-1710.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225f"
+worktree: "mume3d-bf-joint"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/bugfixing-joint-1225f", "started": "2026-12-25T17:35:40Z"}
 ---
 
 # FIX.1710 — Shaft heads and stair heads in the open stand on a rock foot: their room's floor lies above the land (22 places)
