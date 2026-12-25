@@ -28,6 +28,18 @@ from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1
 
 MAP = store_paths.map_path()
 STALE_READINGS = {
+    "a-dirty-livingroom-11479617": "A room of the reading (mume:1203348) is no room of the place any more: re-read it.",
+    "an-old-grave-chamber-16385428": "A room's own facts changed since the reading (its text_hash is gone or no longer matches): re-read it.",
+    "angmar-mound": "A room's own facts changed since the reading (its text_hash is gone or no longer matches): re-read it.",
+    "cellar-of-a-citadel-13822303": "A room's own facts changed since the reading (its text_hash is gone or no longer matches): re-read it.",
+    "corridor-by-massive-metal-doors-4802593": "A room's own facts changed since the reading (its text_hash is gone or no longer matches): re-read it.",
+    "emmanuelle-s-boudoir-13843827": "The rules find no space for it in the found layer: re-read it once it has one.",
+    "entrance-to-a-dreadful-cave-7042586": "The place has a room the reading has no row for: re-read it.",
+    "flooded-basement-1316054": "The rules find no space for it in the found layer: re-read it once it has one.",
+    "in-the-rejuvenated-bruinen-15672090": "A room's own facts changed since the reading (its text_hash is gone or no longer matches): re-read it.",
+    "inside-a-dark-and-damp-cave-4096059": "A room's own facts changed since the reading (its text_hash is gone or no longer matches): re-read it.",
+    "the-troll-warrens-5398320": "The place has rooms the reading has no row for: re-read it.",
+    "the-trollshaws-13878962": "The place has rooms the reading has no row for: re-read it.",
     "antti-s-summer-cottage-near-warrens-874222": "Kept as read, not re-read (the user, 2026-12-05: \"just update anttis cottage checksum, its a legendhome or valinor room, antti is a player\"); its checksum is today's, but the reading has no rows for mm:113304 and mm:113305, which bind again since FIX.915.",
     "a-dark-hall-5452661": "The new map of 2026-11-25 (nazgum+Faine) changed this place's rooms or ways: re-read it.",
     "a-dark-tunnel-5852447": "The new map of 2026-11-25 (nazgum+Faine) changed this place's rooms or ways: re-read it.",
@@ -399,8 +411,12 @@ class OnTheMap(unittest.TestCase):
         self.assertLessEqual(set(STALE_READINGS), set(places), "a place in STALE_READINGS has no reading")
         for place, space in places.items():
             read = store_paths.read_json(os.path.join(pr.PLACES, "%s.json" % place))
-            data = pr.bundle(mm, keys, index, found, match, stored, space, place)
-            problems = pr.check(data, {k: read[k] for k in ("summary", "kind", "rooms", "ways", "levels", "openings", "doubts")})
+            try:
+                data = pr.bundle(mm, keys, index, found, match, stored, space, place)
+            except (SystemExit, KeyError) as gone:
+                problems = ["the space %s is not found: %s" % (space, gone)]
+            else:
+                problems = pr.check(data, {k: read[k] for k in ("summary", "kind", "rooms", "ways", "levels", "openings", "doubts")})
             changed = pr.changed_rooms(mm, index, read)
             if changed:
                 problems.append("rooms changed since the place was read: %s" % ", ".join(changed))
