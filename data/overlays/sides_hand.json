@@ -351,10 +351,11 @@
   "mapedit690-5245-south": {
    "kind": "cliff",
    "sides": [
-    "5245 south"
+    "5245 south",
+    "5278 south"
    ],
    "origin": "hand",
-   "evidence": "MAPEDIT.690 (the user, 2026-11-13, at 5245: \"south here is NOT AN EXIT. looks very sloppy and easylly walkable\"): the floors differ 3.2 across the side, a walkable slope of scree. Fable, 2026-11-22: the better fix is the land, a level step with a cut face. FIX.615 (2026-12-03): a face line, way `down` (5245 stands over 5257 south of it), the face's default height (side_hand.FACE_HEIGHT, the cut's least: word_cliffs.HEIGHT_LEAST), so the land is cut, not smeared; it was a rock line laid on the slope. Undo: kind rock, no way.",
+   "evidence": "MAPEDIT.690, the user: \"south here is NOT AN EXIT. looks very sloppy and easylly walkable\"; 2026-11-14: \"Still completelly open in this and eastern room\". 5278 is the eastern room (no exit south, 6.1 over 5274). FIX.615 (2026-12-03) face line; 5278 added 2026-12-24. Undo: kind rock, no way, 5245 south only.",
    "way": "down"
   },
   "mapedit703-5806-east": {
@@ -669,6 +670,15 @@
    ],
    "origin": "hand",
    "evidence": "98679: \"The way further south is blocked by a grey wall of fine set stones and to the east and west long rows of dense planted hazel bushes form impassable hedges.\" Hand line instead of a rule, FIX.1660, 2026-12-24, decided by the Bugfixing session."
+  },
+  "mapedit589-greenway-120416-east": {
+   "kind": "cliff",
+   "sides": [
+    "120416 east"
+   ],
+   "origin": "hand",
+   "evidence": "MAPEDIT.589, the user: \"this exit east should be more cliffy\"; rework 2026-12-24: a gentle grassy slope with bushes, no cliff. No exit east; the room words: \"a deep dike bars the way to the east\", the Downs rise beyond. Added 2026-12-24. Undo: drop this line.",
+   "way": "up"
   }
  }
 }
