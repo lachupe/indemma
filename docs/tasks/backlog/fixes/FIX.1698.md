@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit track"
+verification: {"scenario": "No sky shows through the north wall of sentry house 93651 from user camera or inside looking north"}
+topic_plan: "self"
+fast_check: "wall piece gap check on 93651 north wall"
+deep_check: "rented picture of 93651 looking north and user camera"
 ---
 
 # FIX.1698 — Sentry house 93651: sky shows through gaps in the north wall
