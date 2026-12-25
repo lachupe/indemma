@@ -58,8 +58,8 @@ The simulation knows nothing of memory: a second pool may get fewer workers than
 ## Handoff / resume
 
 Updated: 2026-12-25 (Europe/Berlin)
-Commit: none yet
-Implemented: nothing yet
-Validation: none
-Next action: build it on its own branch
+Commit: perf/200-steps-at-once-1225 @ 056c3c8aed2353adf192698ec7f1f0f193220223 (holds BAKE.198, BAKE.199 and main of 19:25)
+Implemented: the scheduler, the folder rule beside a running step, one lock around pool sizing; `BAKE_STEPS`, 1 by default
+Validation: fast tests on this commit; no real bake with 1 or 2
+Next action: independent review; then a full trial bake with 1 and with 2 on a free machine, compared; then hand over
 Blockers / unverified: the full comparison needs a free machine
