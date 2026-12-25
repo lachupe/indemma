@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The cave shell's stone pictures (B9; the user, 2026-11-30: the CC0 picks, "use, implement"; FEAT.453 B, earth and mud): ambientCG Ice001
-("ice"), Rock050 ("hewn": rock cut by hand), Ground103 ("earth"), Ground051 ("mud"), Wood062 ("wood": inside a trunk), Bark001 ("bark":
-boughs and trunks), a spun web drawn here (web_maps(), "web"; FEAT.453 step 7), granite (Granite005A's colour over Rock028's relief,
+("ice"), Rock050 ("hewn": rock cut by hand), Ground103 ("earth"), Ground051 ("mud"), Wood062 ("wood": inside a trunk), our own woven
+boughs matted with web ("bark": the floor of a webbed tunnel, tools/blender/make_woven_boughs.py; FEAT.761), a spun web drawn here (web_maps(), "web"; FEAT.453 step 7), granite (Granite005A's colour over Rock028's relief,
 RELIEF_FROM), marble (Marble012) and basalt (Rock035; FEAT.453 step 3), and limestone, chalk, sandstone, slate and obsidian (FEAT.453 step 4)
 taken from the store's ground pack (FROM_GROUND: its layered rock, Rock051, and its dark rock, Rock035, each turned to its rock's colour),
 packed as the land's mountain rock is (assets/mountain/README.md), into the store's mountain pack:
@@ -11,7 +11,7 @@ packed as the land's mountain rock is (assets/mountain/README.md), into the stor
     cave_stones_albedo_height.png, cave_stones_normals.png: every cave surface stacked top to bottom, a 1024 slice each in
                                 tone.LAYERS' order ("" the land's rock: rock_albedo_height.png, mountain_normals.png, then the rest),
                                 imported as texture arrays (2d_array_texture) that the cave shell's shader reads whole
-                                (CaveShellDraw.CAVE_STONES; each point's surface from bake/cave_shell/tone.py layers_at(), FEAT.453).
+                                (RockMass.CAVE_STONES; each point's surface from bake/cave_shell/tone.py layers_at(), FEAT.453).
 The sources are the 1K-JPG downloads kept in keep/ (PROVENANCE.md beside them) and the store's ground pack; nothing is changed but the
 channels and, for the ground pack's slices, their colour and repeat (FROM_GROUND). A new slice also needs its count in the arrays' .import
 (slices/vertical) and its share in the shader's STONE_RELIEF and STONE_GRAIN (--measure).
@@ -32,7 +32,7 @@ STONES = {"ice": ("downloads/cc0-ice-hewn-2026-11-30", "ambientcg-Ice001", "Ice0
           "earth": ("downloads/cc0-cave-earth-2026-12-01", "ambientcg-Ground103", "Ground103"),
           "mud": ("downloads/cc0-cave-earth-2026-12-01", "ambientcg-Ground051", "Ground051"),
           "wood": ("downloads/cc0-cave-wood-2026-12-01", "ambientcg-Wood062", "Wood062"),
-          "bark": ("downloads/cc0-cave-wood-2026-12-01", "ambientcg-Bark001", "Bark001"),
+          "bark": ("downloads/made-woven-boughs-2026-12-24", "indemma-WovenBoughs", "WovenBoughs"),
           "granite": ("downloads/cc0-cave-rock-2026-12-16", "ambientcg-Granite005A", "Granite005A"),
           "marble": ("downloads/cc0-cave-rock-2026-12-16", "ambientcg-Marble012", "Marble012"),
           "basalt": ("downloads/cc0-cave-rock-2026-12-16", "ambientcg-Rock035", "Rock035")}

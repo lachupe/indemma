@@ -1,18 +1,32 @@
 """The rock the cave shell owns in a frame, and the ways out of a frame (one rule for the shell's rooms, the shell's surround plane and the frame's land)."""
 import numpy as np
 
+from bake.inputs.sky import ROOFED, UNDERGROUND
 from bake.room_rules.side_records.frame_rect import lattice_rect
+from bake.shared.grid import CELL_UNITS
 
 OUT_SIDES = ("north", "east", "south", "west")
 TAKEN = 0.05
+MASSIF_GROW = 1.0
+EDGE_OUT = 1.5
+DRAWN_REACH = (MASSIF_GROW + EDGE_OUT) / CELL_UNITS
+SKY = 8
 
 
-def shell_rock(rects, shell, order, px, py):
+def surface_storeys(rows, order):
+    return {int(rows[rid][4]) for rid in order if (rows[rid][SKY] if len(rows[rid]) > SKY else "") not in (UNDERGROUND, ROOFED)}
+
+
+def shell_rock(rows, rects, shell, order, px, py):
     """The points of a frame the cave shell's rock owns: nearer a room of `shell` than any other of `order` (nearer()), over the rooms given:
     one storey's rooms (frame_land.storey_rock(), FIX.974). The one rule for the surround's plane (shell_plane()) and the land's kind SHELL
     (make(), by the storey of the room each point's land comes from, which leaves a room's own points and the strip past a way out to the
-    land, as shell_plane() leaves it to the surround's way out)."""
-    return nearer(rects, shell, [rid for rid in order if rid not in shell], px, py)
+    land, as shell_plane() leaves it to the surround's way out). On a surface storey (surface_storeys()) the shell owns no point past
+    what its mesh draws round its rooms (drawn()): the rest is ground."""
+    owned = nearer(rects, shell, [rid for rid in order if rid not in shell], px, py)
+    if surface_storeys(rows, order):
+        owned &= drawn(rects, shell, px, py)
+    return owned
 
 
 def nearer(rects, shell, others, px, py):
@@ -24,15 +38,21 @@ def nearer(rects, shell, others, px, py):
     if not others:
         return np.ones((py.size, px.size), bool)
 
-    def nearest(rids):
-        best = np.full((py.size, px.size), np.inf)
-        for rid in rids:
-            x0, y0, x1, y1 = rects[rid]
-            dx = np.maximum(np.maximum(x0 - px, px - x1), 0.0)[None, :]
-            dy = np.maximum(np.maximum(y0 - py, py - y1), 0.0)[:, None]
-            np.minimum(best, np.hypot(dx, dy), out=best)
-        return best
-    return nearest(shell) <= nearest(others)
+    return distance(rects, shell, px, py) <= distance(rects, others, px, py)
+
+
+def drawn(rects, shell, px, py):
+    return distance(rects, shell, px, py) <= DRAWN_REACH
+
+
+def distance(rects, rids, px, py):
+    best = np.full((py.size, px.size), np.inf)
+    for rid in rids:
+        x0, y0, x1, y1 = rects[rid]
+        dx = np.maximum(np.maximum(x0 - px, px - x1), 0.0)[None, :]
+        dy = np.maximum(np.maximum(y0 - py, py - y1), 0.0)[:, None]
+        np.minimum(best, np.hypot(dx, dy), out=best)
+    return best
 
 
 def outside_box(rect, side):

@@ -138,6 +138,87 @@ func run() -> void:
 	screen.call("sort_by", "level")
 	check(since(before) == ["q", "list level"], "a sort at a waiting pager: `q`, then `list level`: %s" % [since(before)])
 
+	var requested: Array[String] = []
+	screen.connect("play_requested", func(character: String) -> void: requested.append(character))
+	var notice: Label = screen.get("notice")
+	var real_refusal: Callable = screen.get("entry_refusal")
+	var real_enter: Callable = screen.get("enter")
+	var real_send: Callable = screen.get("send")
+
+	var gate: Dictionary = {"words": ""}
+	screen.set("entry_refusal", func() -> String: return str(gate["words"]))
+	link.feed([["MMapper.Account.Chars", chars(20, 40)]])
+	await settle()
+	before = link.sent.size()
+	requested.clear()
+	screen.call("select", "Idwar")
+	(screen.get("play_selected") as Button).pressed.emit()
+	await settle()
+	check(requested.is_empty() and since(before).is_empty(), "queued play behind an in-flight page does not emit play_requested yet: %s %s" % [requested, since(before)])
+	gate["words"] = "Preparing"
+	link.feed([["MMapper.Account.Chars", chars(24)]])
+	await settle()
+	check(str(screen.get("_held_play")) == "Idwar" and notice.visible and "Idwar" in notice.text and requested.is_empty() and since(before).is_empty(),
+		"when the entry gate closes before the next page, the queued play is held with notice: held='%s' notice=%s '%s' sent=%s" % [screen.get("_held_play"), notice.visible, notice.text, since(before)])
+	gate["words"] = ""
+	await settle()
+	check(since(before) == ["play Idwar"] and requested == ["Idwar"] and not notice.visible and str(screen.get("_held_play")).is_empty(),
+		"once the entry gate opens, the held play enters and emits play_requested: sent=%s req=%s" % [since(before), requested])
+	screen.set("entry_refusal", real_refusal)
+
+	link.feed([["MMapper.Account.Chars", chars(20, 45)]])
+	await settle()
+	before = link.sent.size()
+	requested.clear()
+	screen.call("select", "Duj")
+	(screen.get("play_selected") as Button).pressed.emit()
+	await settle()
+	screen.set("enter", func(_line: String) -> bool: return false)
+	link.feed([["MMapper.Account.Chars", chars(24)]])
+	await settle()
+	check(notice.visible and "play Duj" in notice.text and requested.is_empty() and since(before).is_empty(),
+		"a refusing sender in send_waiting shows a warning notice instead of dropping silently: vis=%s '%s'" % [notice.visible, notice.text])
+	screen.set("enter", real_enter)
+
+	link.feed([["MMapper.Account.Chars", chars(20, 48)]])
+	await settle()
+	before = link.sent.size()
+	requested.clear()
+	screen.call("select", "Broga")
+	(screen.get("play_selected") as Button).pressed.emit()
+	await settle()
+	screen.set("send", func(_line: String) -> bool: return false)
+	link.feed([["MMapper.Account.Chars", chars(22, 92)]])
+	await settle()
+	check(notice.visible and "play Broga" in notice.text and requested.is_empty() and since(before).is_empty(),
+		"a failed pager quit in send_waiting shows a warning notice instead of dropping silently: vis=%s '%s'" % [notice.visible, notice.text])
+	screen.set("send", real_send)
+
+	link.feed([["MMapper.Account.Chars", chars(20, 84)]])
+	await settle()
+	link.feed([["MMapper.Account.Chars", chars(20, 84)]])
+	await settle()
+	notice.visible = false
+	requested.clear()
+	screen.set("send", func(_line: String) -> bool: return false)
+	screen.call("select", "Agronom")
+	(screen.get("play_selected") as Button).pressed.emit()
+	await settle()
+	check(notice.visible and "play Agronom" in notice.text and requested.is_empty(),
+		"a failed pager quit in send_line shows a warning notice: vis=%s '%s'" % [notice.visible, notice.text])
+	screen.set("send", real_send)
+	notice.visible = false
+	screen.set("enter", func(_line: String) -> bool: return false)
+	link.feed([["MMapper.Account.Chars", chars(24)]])
+	await settle()
+	screen.call("select", "Agronom")
+	(screen.get("play_selected") as Button).pressed.emit()
+	await settle()
+	check(notice.visible and "play Agronom" in notice.text and requested.is_empty(),
+		"a refusing enter in send_line shows a warning notice: vis=%s '%s'" % [notice.visible, notice.text])
+	screen.set("enter", real_enter)
+	notice.visible = false
+
 	# -- Into the game: MUME's first room closes the window (lines 152-156) --
 	link.feed([["MMapper.Account.Chars", chars(24)]])
 	await settle()

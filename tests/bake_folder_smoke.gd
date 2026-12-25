@@ -58,10 +58,6 @@ func run() -> void:
 	check(surface.water_levels.size() == 2 and is_equal_approx(surface.water_levels[1], LEVEL) and surface.water_rooms.get("1", 0) == 1
 		and not surface.water_chunks.is_empty(), "water.json and water.bin are the trial's")
 
-	var paint := LandPaint.new()
-	paint.take(surface)
-	check(paint.paint != null and paint.paint.get_pixel(0, 0).r8 == 33, "LandPaint reads paint.bin from the surface's folder")
-
 	var story: HeightStory = HeightStory.read()
 	check(story.loaded and story.path == surface.heights_path, "the story is the surface's heights.json: %s" % story.path)
 

@@ -150,6 +150,7 @@ var occupants: RoomOccupants:
 		targets.occupants = value
 		if value != null:
 			value.targets = targets
+			value.line.sides = whose_side
 var actor: EntityView:
 	set(value):
 		actor = value
@@ -160,8 +161,13 @@ var lighting: MapLighting = null
 ## Who is a friend and whom not to anger (FriendRules); null for nobody. Tab lands on both (2026-10-03).
 var friends: FriendRules:
 	set(value):
+		if friends != null and friends.changed.is_connected(forget_sides):
+			friends.changed.disconnect(forget_sides)
 		friends = value
 		targets.friends = value
+		if friends != null:
+			friends.changed.connect(forget_sides)
+		forget_sides()
 ## Room.Chars id -> the label last written on its figure's nameplate.
 var _plates: Dictionary[int, String] = {}
 var _plates_stale: bool = true
@@ -175,6 +181,7 @@ var group: GroupState:
 	set(value):
 		group = value
 		targets.group = value
+		forget_sides()
 ## Room.Chars id -> the group's id (GroupState.figures()) of each figure known to be the player's own, as of the
 ## last mark_group(): a figure taken out of the room is looked up here.
 var _own: Dictionary[int, int] = {}
@@ -319,6 +326,13 @@ func watch_pick() -> void:
 			_plates_stale = true
 			targets.track_aim())
 
+func whose_side(id: int) -> FriendRules.Whose:
+	return friends.whose(chars, group, id) if friends != null and chars != null else FriendRules.Whose.NOBODYS
+
+func forget_sides() -> void:
+	if occupants != null:
+		occupants.line.forget_sides()
+
 func on_picked(old: int, id: int) -> void:
 	var was: EntityView = occupants.view_of(old) if occupants != null else null
 	if was != null:
@@ -438,21 +452,20 @@ func blow_pair(attacker_name: String, target_name: String) -> Array:
 		return [occupants.view_of(best[0]), occupants.view_of(best[1]), best[0]]
 	return [attacker, defender, attacker_id]
 
-## Tells the room who fights whom by a blow, before Room.Chars says so (RoomOccupants.hint_engaged()), so that
-## the striker goes to stand by the one it strikes; one the player strikes, by the player. Room.Chars' own word
-## wins once it comes.
 func engage_hint(attacker: EntityView, defender: EntityView, attacker_id: int) -> void:
 	if occupants == null or attacker == null or defender == null or attacker == defender:
 		return
 	if attacker == actor:
 		var struck: int = occupants.id_of(defender)
 		if struck >= 0:
+			occupants.line.struck(occupants, struck, RoomChars.PLAYER)
 			RoomOccupantsFight.hint_engaged(occupants, struck, RoomChars.PLAYER)
 		return
 	var striker: int = attacker_id if attacker_id >= 0 and occupants.view_of(attacker_id) == attacker \
 		else occupants.id_of(attacker)
 	var foe: int = RoomChars.PLAYER if defender == actor else occupants.id_of(defender)
 	if striker >= 0 and foe != -1:
+		occupants.line.struck(occupants, foe, striker)
 		RoomOccupantsFight.hint_engaged(occupants, striker, foe)
 
 ## A swing: with a weapon where the figure holds one, with fists, claws or teeth where Room.Chars

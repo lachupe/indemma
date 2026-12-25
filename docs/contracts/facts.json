@@ -580,7 +580,7 @@
   {
    "id": "hand.receipt",
    "sees": "whether each hand row was applied: every hand line ends each bake taken, moved (why), waiting (the frame it names) or dropped (the user's words), never silently ignored",
-   "stage": "3 heights (the story), then each stage that reads a hand row (the side stage: the hand lines' sides; release step 8w: the way lines, the door and wall look lines and the prop and place lines, the file the game's folder keeps)",
+   "stage": "3 heights (the story), then each stage that reads a hand row (the side stage: the hand lines' sides; release step 8w: the way lines and every room field and layer row its answer tables mark `receipt`, the file the game's folder keeps)",
    "owner": "bake/inputs/hand_receipts.py:note",
    "record": "data/world/hand_receipts.json (the bake's folder; bake/shared/manifest.py OUTPUTS)",
    "readers": [
@@ -590,7 +590,11 @@
     "bake/land/story.py",
     "bake/edges/look_receipts.py",
     "bake/props/prop_receipts.py",
+    "bake/land/layer_receipts.py",
+    "bake/edges/house_receipts.py",
     "bake/ways/way_receipts.py",
+    "bake/ways/frame_receipts.py",
+    "bake/ways/land_receipts.py",
     "bake/world_bake.py",
     "tests/hand_edits_hold_smoke.gd"
    ],
@@ -626,11 +630,16 @@
    "guards": [
     "tests/test_hand_field_answers.py",
     "tests/test_hand_receipts.py",
+    "tests/test_land_receipts.py",
     "tests/test_look_receipts.py",
     "tests/test_prop_receipts.py",
+    "tests/test_room_look_receipts.py",
+    "tests/test_layer_receipts.py",
+    "tests/test_house_receipts.py",
     "tests/test_hand_room_keys.py",
     "tests/test_side_hand.py",
-    "tests/test_way_receipts.py"
+    "tests/test_way_receipts.py",
+    "tests/test_frame_receipts.py"
    ],
    "drawn_check": "bake/verification/checks.py verify_hand_receipts() (in every bake, made-up reds in tests/test_hand_receipts_baked.py: every room line of a field bake/inputs/hand_receipts.py ROOM_FIELD_ANSWERS calls `receipt` (FIX.1294), set_in statement, face line side and hand line side (`side_line`, the side stage's: bake/side_plan/side_hand.py note_fates()) of the hand layers has one receipt, each verdict with its why; a `way_models` line is taken where its way stands and carries it, whether the model is drawn is the game's and tests/hand_edits_hold_smoke.gd's)",
    "ticket": "FIX.832",
@@ -712,7 +721,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "country_image\\(|region_rock_image\\(|palette_for\\(|plate_cut\\(|cut_at\\(|RegionRock\\.",
+     "pattern": "country_image\\(|region_rock_image\\(|palette_for\\(|plate_cut\\(|\\bcut_at\\(|RegionRock\\.",
      "paths": [
       "src/*",
       "tools/*.gd",
@@ -733,6 +742,82 @@
    "drawn_check": "tests/terrain_smoke.gd (on the shipped map: the land's grass is the field's own colour, read from land_inputs.bin) and tests/redhorn_pass_smoke.gd (every mountain room's cell reads above 0.99 in the country shown, no field room takes the mountains' ground)",
    "ticket": "PERF.54; PERF.62 (piece A, inputs baked)",
    "state": "settled"
+  },
+  {
+   "id": "land.place_pictures",
+   "sees": "the near land's colour, materials, water, ways and marks, drawn once in the bake by the land painter and written as one block of pictures for every near tile (256 units, 12 layers, the near tone at half a unit), with a patch for every secret walk and every miniature that changes it; two tiles show the same at the texels they share",
+   "stage": "3 bake step 8n",
+   "owner": "bake/far/land_place.py:built",
+   "record": "the piece store's land_place.tile, exported to data/world/land_place.bin (bake/far/land_place_file.py)",
+   "readers": [
+    "bake/far/land_place_check.py",
+    "src/runtime/world/land_place_file.gd",
+    "src/runtime/world/land_place.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_place.py",
+    "tests/test_land_place_file.py"
+   ],
+   "drawn_check": "tests/test_land_place.py (a miniature laid equals the painter with it, neighbours agree in the apron bare and with every patch laid, the way points are the paint's own); step 10's check land_place asks the same of the shipped file",
+   "ticket": "PERF.216",
+   "state": "open"
+  },
+  {
+   "id": "land.shown_patches",
+   "sees": "which secret walks and miniatures the near land shows: a place tile is laid with the patch of a walk or a room only once DiscoveryPolicy says it is met; unmet, the tile is as the bake shipped it, plain land",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/land_place.gd:asked",
+   "record": "",
+   "readers": [
+    "src/runtime/world/world_terrain.gd"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/land_place_discovery_smoke.gd"
+   ],
+   "drawn_check": "tests/land_place_discovery_smoke.gd",
+   "ticket": "PERF.216",
+   "state": "open"
+  },
+  {
+   "id": "land.materials",
+   "sees": "the material layers the land is shown with: each tile's look and slope, its mean, its spot and way rows",
+   "stage": "authored art, drawn by hand on a graphics chip",
+   "owner": "tools/land_tiles.py:LAND_JSON",
+   "record": "data/render/land_tiles.json and the store's assets/floors/land_look.dds, land_slope.dds",
+   "readers": [
+    "src/runtime/world/land_materials.gd"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/test_land_tiles_set.py"
+   ],
+   "drawn_check": "tests/test_land_tiles_set.py (the layers, their mips and the rows of land_tiles.json)",
+   "ticket": "PERF.216",
+   "state": "open"
+  },
+  {
+   "id": "land.secret_walks",
+   "sees": "which points of the land's ways a secret walk alone makes: the shipped paint holds none of them, each pair of rooms has its own patch with a rank a point, and all patches laid are the paint with every walk in; a road of another walk through the same cells stays",
+   "stage": "3 bake step 7p",
+   "owner": "bake/paint/secret_walks.py:patches",
+   "record": "the piece store's paint.secret, carried by data/world/land_place.bin",
+   "readers": [
+    "bake/paint/surface_paint.py",
+    "bake/far/land_place.py",
+    "bake/far/land_place_check.py",
+    "src/runtime/world/land_place.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_secret_walks.py"
+   ],
+   "drawn_check": "tests/test_secret_walks.py (no way point on a secret pair's own line in the base, every other path keeps its points, all laid equals every walk in, no clear order where a path shows stops the bake)",
+   "ticket": "PERF.216, FIX.1642",
+   "state": "open"
   },
   {
    "id": "rooms.meet",
@@ -2609,6 +2694,30 @@
    "state": "settled"
   },
   {
+   "id": "ground.ring0_vertex",
+   "sees": "where a near-land ring 0 vertex is drawn and at what height: the vertex snapped onto a cut line of its quad and the ground read there (land_vertex.gdshaderinc ring0_snap and ring0_height_known), which the walker's ground height follows so the figure stands on the drawn ground",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/shaders/land_vertex.gdshaderinc:ring0_snap",
+   "record": "",
+   "readers": [
+    "src/shared/map/height/ground_height.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "src/shared/map/height/ground_height.gd:ring0_vertex",
+     "of": "src/runtime/world/shaders/land_vertex.gdshaderinc:ring0_snap",
+     "parity": "tests/ring0_snap_parity_smoke.gd"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/ring0_snap_parity_smoke.gd"
+   ],
+   "drawn_check": "tests/ring0_snap_parity_smoke.gd (the shader's own helpers, cut from land_vertex.gdshaderinc, draw the vertices of random tied-height cuts at ring0_step 0.5, 1.0 and 2.0; the positions read back equal GroundHeight.ring0_vertex, the heights within 1e-6)",
+   "ticket": "FIX.1439",
+   "state": "settled"
+  },
+  {
    "id": "floor.built",
    "sees": "whether a room's floor is built (indoors, no water, and a wall kit, worked masonry or a stated built floor): it then lies flat over the room, and a height between rooms is taken by a straight ramp before the shared side; a side whose way is secret from either room is laid as a closed one, and its ramp is kept apart until the way is found (BuildingIndex.approaches() adds it by MapCatalogue.side_unknown()); natural ground keeps its soft shape",
    "stage": "3 layout",
@@ -3775,7 +3884,7 @@
   },
   {
    "id": "plate.front_stair",
-   "sees": "a front stair's plate holds it: the flat stand of a room whose front stair (the layout step's FrontStairs) never moves is made where the stair stands, its opening or footprint the footing margin inside the rim; a stair at a face (its support has a point of its own) keeps its spot, so the room's flat ground runs out to its foot on that side, past the face and land bounds counted from the trimmed core, never onto another room's core",
+   "sees": "a front stair's plate holds it: the flat stand of a room whose front stair (the layout step's FrontStairs) never moves is made where the stair stands, its opening or footprint the footing margin inside the rim; every front stair keeps its spot, so the room's flat core reaches out to its foot (core_reaching): never onto another room's core, a water room's block or a gem's held bed, never across a side that carries a face, the footing margin on every side, the land under the added points within a step; a stair at a face (its support has a point of its own) reaches past the face and land bounds on that side",
    "stage": "3 bake Python",
    "owner": "bake/planes/planes_region.py:core_holding_stairs",
    "record": "data/world/heights.json (the room's core), surface.json (plates' rim), planes_faces.json front_stairs_unheld",
@@ -3823,7 +3932,7 @@
     {
      "pattern": "^static func settlement_icon\\(",
      "paths": [
-      "src/shared/map/space_rules*.gd",
+      "tools/found_gd/layout/space_rules*.gd",
       "src/shared/map/layout_*.gd"
      ],
      "allow": [],
@@ -4002,7 +4111,7 @@
      "pattern": "^SHARE\\s*=",
      "paths": [
       "tools/house_*.py",
-      "bake/building_*.py",
+      "bake/planes/building_*.py",
       "bake/planes/entrance_fronts.py"
      ],
      "allow": [],
@@ -4059,14 +4168,7 @@
       "bake/shared/grid.py",
       "src/runtime/rooms/wall_pieces.gd"
      ],
-     "known": [
-      "bake/coarse_plan/plan_world.py",
-      "bake/side_pieces/side_kits.py",
-      "src/runtime/rooms/map_roof.gd",
-      "src/runtime/rooms/portal_icon.gd",
-      "src/runtime/rooms/smial.gd",
-      "src/runtime/rooms/smial_model.gd"
-     ],
+     "known": [],
      "removed_by": "FIX.800 step 4 (the wall module's one home)"
     }
    ],
@@ -4450,7 +4552,7 @@
   },
   {
    "id": "house.sight_cut",
-   "sees": "how a house model drawn round the figure shows while it stands in the line of sight: only its parts in the sight cone between the eye and the figure are left out, its floor below the figure's knee and every part beside and behind the figure stay solid, drawn from both faces; a house put away inside still fades whole when seen from outside",
+   "sees": "how a house model drawn round the figure shows while it stands in the line of sight: only its parts in the sight cone between the eye and the figure are left out, its floor below the figure's knee and every part beside and behind the figure stay solid, drawn from both faces; the inner side of its base plate, lying lowest at most 0.5 m above the model's foot, is left out wherever it lies (the height rounded up to 0.25 m, one twin material per material and height: Palette.opened()); a house put away inside still fades whole when seen from outside",
    "stage": "6 game",
    "owner": "src/runtime/rooms/map_roof.gd:seen_through",
    "record": "",
@@ -4947,22 +5049,7 @@
       "src/shared/map/way_shape.gd",
       "src/runtime/ground/drawn_ground.gd"
      ],
-     "known": [
-      "bake/coarse_plan/plan_world.py",
-      "bake/surface/cover_stage.py",
-      "bake/planes/instance_rules.py",
-      "bake/inputs/readings_sides.py",
-      "bake/rooms/room_floors.py",
-      "src/runtime/rooms/prop_land.gd",
-      "src/runtime/rooms/prop_slots.gd",
-      "src/runtime/world/place_cover.gd",
-      "src/shared/map/map_layout.gd",
-      "tools/found_gd/ways/path_rules.gd",
-      "tools/found_gd/rooms/side_water.gd",
-      "tools/found_gd/ground/water_flow.gd",
-      "tools/found_gd/edges/door_look.gd",
-      "src/shared/map/space_schema.gd"
-     ],
+     "known": [],
      "removed_by": "FIX.800 step 5 widened to the water tuples; a set that differs on purpose gets a named set in terrain_kinds.json (afloat, banked, shores, no_cover)"
     },
     {
@@ -5818,7 +5905,7 @@
   },
   {
    "id": "figure.spot",
-   "sees": "where a mob or person stands on a room's floor, and a keeper at its counter (S6)",
+   "sees": "where a mob or person stands on a room's floor (on a bridge without a measured zone, its whole deck), and a keeper at its counter (S6)",
    "stage": "game runtime",
    "owner": "src/runtime/world/figure_floor.gd:allows",
    "record": "",
@@ -7118,7 +7205,7 @@
     {
      "pattern": "zlib\\.crc32\\(|hashlib\\.md5\\(|^def godot_hash\\(",
      "paths": [
-      "bake/building_*.py",
+      "bake/planes/building_*.py",
       "bake/planes/entrance_fronts.py",
       "bake/side_pieces/side_houses.py",
       "bake/side_pieces/town_houses.py",
@@ -7143,7 +7230,7 @@
     {
      "pattern": "model_pool\\.pick\\((?!\\))(?!.*storeys)",
      "paths": [
-      "bake/building_*.py",
+      "bake/planes/building_*.py",
       "bake/planes/entrance_fronts.py",
       "bake/side_pieces/side_houses.py",
       "bake/side_pieces/town_houses.py",
@@ -8874,34 +8961,20 @@
   },
   {
    "id": "start.held_kinds",
-   "sees": "which shader kinds a start compiles and when: a kind whose Graphics row's choice is off never (ADR 0420); every other drawn kind before entry, on every scope and preset (Minimum included), the twins too, light before heavy, heavy ones alone and last; LET ME IN lets the player in early and the rest compile in the background; a start proven warm compiles them after the view (ADR 0419); the land bake bakes at once only where this start's warm-up showed both its variants after a wait that did not time out (MapLighting's FeatureWarm.seen, the game's one record of what is compiled: the warm-up writes it through materials_compiled, LandBake reads it through materials_unseen, read again each frame it waits); else LandBake.warm_step shows hidden pieces of them and waits two CompileWait rounds on every start, warm or cold (FIX.1415)",
+   "sees": "which shader kinds a start compiles and when: a kind whose Graphics row's choice is off never (ADR 0420); every other drawn kind before entry, on every scope and preset (Minimum included), the twins too, light before heavy, heavy ones alone and last; LET ME IN lets the player in early and the rest compile in the background; a start proven warm compiles them after the view (ADR 0419)",
    "stage": "game runtime",
    "owner": "src/runtime/render/shader_warmup.gd:pick",
    "record": "data/render/warm_kinds.json#needs (heavy, feature by material); no per-machine record: a kind drawn but not held is one log line and the unheld_kinds tally of the long-frame log (ADR 0271 item 3)",
    "readers": [
     "src/runtime/render/shader_warmup.gd",
     "src/runtime/app/startup_watch.gd",
-    "src/runtime/world/land_bake.gd",
     "src/runtime/render/feature_warm.gd"
    ],
    "mirrors": [],
-   "forbid": [
-    {
-     "pattern": "LandBake(Script)?\\.warm_materials",
-     "paths": [
-      "src/*.gd",
-      "tools/*.gd",
-      "tests/*.gd"
-     ],
-     "allow": [],
-     "known": [],
-     "removed_by": "FIX.996 S10 (LandBake compiles its own variants in warm_step(); the warm-up made them a second time)"
-    }
-   ],
+   "forbid": [],
    "guards": [
     "tests/warm_pick_smoke.gd",
-    "tests/shader_warmup_smoke.gd",
-    "tests/land_bake_held_smoke.gd"
+    "tests/shader_warmup_smoke.gd"
    ],
    "drawn_check": "tests/warm_pick_smoke.gd (an off feature's kinds never picked; underground holds no land, sea or horizon kind; no heavy kind held on an unproven adapter; every shipped kind with its feature on compiled once, in the hold or the tail)",
    "ticket": "PERF.18; FIX.996 S10; FIX.1415",
@@ -8953,7 +9026,6 @@
    "owner": "tools/shader_materials.py:wanted",
    "record": "data/render/shader_materials/ (one .tres a shader file of src/, written by tools/shader_materials.py)",
    "readers": [
-    "src/runtime/world/land_bake.gd",
     "tools/release/packer.py:unbaked"
    ],
    "mirrors": [],
@@ -8987,22 +9059,20 @@
   },
   {
    "id": "start.batch_through",
-   "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure, the land may bake behind its hidden pieces (begin_rounds: a high marker, then every thread broken off, once a round); every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read; and when such a wait, or the held first view, gives up: never while a worker compiles, only by CompileStall.hung",
+   "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure, a wait of rounds is over (begin_rounds: a high marker, then every thread broken off, once a round); every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read; and when such a wait, or the held first view, gives up: never while a worker compiles, only by CompileStall.hung",
    "stage": "game runtime",
    "owner": "src/runtime/render/compile_wait.gd:through",
    "record": "the warm-up summary's pace (batches, bound, marker, quiet, paused)",
    "readers": [
     "src/runtime/render/figure_stage.gd",
-    "src/runtime/render/shader_warmup.gd",
-    "src/runtime/world/land_bake.gd"
+    "src/runtime/render/shader_warmup.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/shader_warmup_smoke.gd",
     "tests/figure_stage_smoke.gd",
-    "tests/no_early_open_smoke.gd",
-    "tests/land_bake_held_smoke.gd"
+    "tests/no_early_open_smoke.gd"
    ],
    "drawn_check": "tests/shader_warmup_smoke.gd (WorkerClock.through(): an idle pool is through within looks; a held worker keeps it false; true once the run ends)",
    "ticket": "FIX.821; PERF.52 (moved out of ShaderWarmup into CompileWait, the one owner both wait on); FIX.1415 (the land's rounds)",
@@ -10112,7 +10182,7 @@
   },
   {
    "id": "frame.shell_rock",
-   "sees": "which rock round a frame the cave shell draws is the shell's own (its mesh stands there) and which the runtime surround draws: one plane a storey the frame has rooms on, by that storey's rooms alone: a point is the shell's where it is nearer a shell room of the storey than any other room of the storey, less the outside cell of a way out on that storey; a room on another storey never owns nor cuts it, and a storey with no shell room owns none; a ring course's cliff raised over such rock is the storey's shell rock over its whole hill (course_cliffs()); the same per-storey rock (frame_land.storey_rock()) is the land's SHELL kind where the land comes from a room of that storey (FIX.974: Moria's rock past a cave owned or cut by a room a storey over or under, a hole or a doubled wall)",
+   "sees": "which rock round a frame the cave shell draws is the shell's own (its mesh stands there) and which the runtime surround draws: one plane a storey the frame has rooms on, by that storey's rooms alone: a point is the shell's where it is nearer a shell room of the storey than any other room of the storey, and on a surface storey (one with a room under the open sky) no further from that shell room than its mesh draws (shell_rock.DRAWN_REACH: the rest is ground), less the outside cell of a way out on that storey; a room on another storey never owns nor cuts it, and a storey with no shell room owns none; a ring course's cliff raised over such rock is the storey's shell rock over its whole hill (course_cliffs()); the same per-storey rock (frame_land.storey_rock()) is the land's SHELL kind where the land comes from a room of that storey (FIX.974: Moria's rock past a cave owned or cut by a room a storey over or under, a hole or a doubled wall)",
    "stage": "3 bake Python",
    "owner": "bake/side_pieces/frame_land.py:storey_rock",
    "record": "data/world/frame_land.bin#shells (one plane a storey)",
@@ -10129,7 +10199,8 @@
    "guards": [
     "tests/test_frame_land.py",
     "tests/test_cave_shell.py",
-    "tests/test_cave_owner_census.py"
+    "tests/test_cave_owner_census.py",
+    "tests/test_shell_rock.py"
    ],
    "drawn_check": "tests/rules_build_smoke.gd check_shell_surrounds (the surround draws no face on any storey's shell plane rock)",
    "ticket": "FIX.974",
@@ -10241,7 +10312,7 @@
   },
   {
    "id": "house.front",
-   "sees": "which model stands over a house's rooms and which way out it faces: the way whose door the model's own leaves are (HouseDoor), every other way of the house a wall of the model with WayObject's leaf; one record a house, read alike by the window and the bake (FIX.934 slice 2: at 118096 north, the Log Collection Area, the bake gave the leaf to WayObject and the window hung the model's leaves on the same way, a double door; the user: \"refactor, not per-case fixes\") The record's rooms are the one building under one model instance (folded from building.rooms, FIX.934 slice 3): every room of it stands under the model (edges.json.gz#models, EdgeTable.building_models()), a kit wall under it shows from its own building's rooms with the model taken off (side_small.building_of(), the header's `inside_only`: a party wall from both houses, never a neighbour's walls round its standing model, FIX.768), and the land is levelled under it as one pad turned to its front (bake/surface/house_pads.py). The roof and edge records use the same storey and doorway selection (bake/room_rules/side_records/door_models.py standing_for(), MAPEDIT.1408 \"the hut to the north has no exit south. We need another model\", 1402, 1382): the asked model (building_model(): the census's, the in-place look's, a Dunland hut) stands only where it offers a doorway (data/model_doors.json `doorways`, tools/model_doors.py) on every side its house has an exit out, as it faces or turned to another of its exits, else a model of its family that does, else the kit house of its design (fact house.kit_design), a leaf of its own on every way out of its ground storey, else (a look with no kit house: a tree, a round hut) none and the house is built of its kit walls; only the ways of the ground storey ask for a doorway; a hand's own model (data/overlays/layout_hand.json) stands as named (ADR 0216); the census tool's rows take the same fit (tools/house_waves.py standing(): door_models.fit(), so a type the census proposes is one the bake stands)",
+   "sees": "which model stands over a house's rooms and which way out it faces: the way whose door the model's own leaves are (HouseDoor), every other way of the house a wall of the model with WayObject's leaf; one record a house, read alike by the window and the bake (FIX.934 slice 2: at 118096 north, the Log Collection Area, the bake gave the leaf to WayObject and the window hung the model's leaves on the same way, a double door; the user: \"refactor, not per-case fixes\") The record's rooms are the one building under one model instance (folded from building.rooms, FIX.934 slice 3): every room of it stands under the model (edges.json.gz#models, EdgeTable.building_models()), a kit wall under it shows from its own building's rooms with the model taken off (side_small.building_of(), the header's `inside_only`: a party wall from both houses, never a neighbour's walls round its standing model, FIX.768), and the land is levelled under it as one pad turned to its front (bake/surface/house_pads.py). The roof and edge records use the same storey and doorway selection (bake/room_rules/side_records/door_models.py standing_for(), MAPEDIT.1408 \"the hut to the north has no exit south. We need another model\", 1402, 1382): the asked model (building_model(): the census's, the in-place look's, a Dunland hut) stands only where it offers a doorway (data/model_doors.json `doorways`, tools/model_doors.py) on every side its house has an exit out, as it faces or turned to another of its exits, else a model of its family that does, else the kit house of its design (fact house.kit_design), a leaf of its own on every way out of its ground storey, else (a look with no kit house: a tree, a round hut) none and the house is built of its kit walls; only the ways of the ground storey ask for a doorway; where neither a model nor a kit house has one on every such way, a way from inside an instance into another roofed room of it, outside this building, asks for none (a door between buildings, ADR 0501; FIX.1324), and the model is fitted again to the rest; a hand's own model (data/overlays/layout_hand.json) stands as named (ADR 0216); the census tool's rows take the same fit (tools/house_waves.py standing(): door_models.fit(), so a type the census proposes is one the bake stands)",
    "stage": "shared rule (the edge step and the window read it alike)",
    "owner": "bake/edges/houses.py:record_of",
    "record": "data/world/edges.json.gz#houses ({rooms, model, front {room, dir, to, door}}: EdgeTable.house_records(), every building's DoorLook.house_record() of its MapBuildings.house_plan() (rooms and front over all its rooms and storeys), its rooms in id order), read by bake/room_rules/model_doors.py Faces (the model face a way meets, and so its drawer, bake/ways/way_records.py set_walls()); the window's and a miniature's lids carry the same plan (MapBuildings.on_level()) and complete it alike and MapRoof.entrance() turns the model to its front; every room of every record is in edges.json.gz#models (EdgeTable.building_models()); bake/side_pieces/side_small.py building_of() keys each room by its record's first room (data/world/side_pieces.bin header inside_only); bake/surface/surface_io.py edge_houses() hands the records to bake/surface/house_pads.py lay() (surface.json house_pads)",
@@ -10531,13 +10602,15 @@
   },
   {
    "id": "house.roof_state",
-   "sees": "how much of its own roof a roofed room still has: whole, holed, half or gone, by its own description (data/vocab/room_words.json kit_house.ROOF_HOLED, ROOF_HALF, ROOF_GONE), never a smoke hole or a hatch, a roof that could collapse, a negation, or the roof of another building seen from the room; a hand row `roof_state` stands before the words, and a house takes the worst state of its rooms. Holed and half are cut into the generated roof (the mark after the size in a plot house's design, the rows of the Fornost crowns); half without such a plan keeps its lid, and gone stands under none",
+   "sees": "how much of its own roof a roofed room still has: whole, holed, half or gone, by its own description (data/vocab/room_words.json kit_house.ROOF_HOLED, ROOF_HALF, ROOF_GONE), never a smoke hole or a hatch, a roof that could collapse, a negation, or the roof of another building seen from the room; a hand row `roof_state` stands before the words (the hand word unknown writes no roof for the game and changes no drawn house), and a house takes the worst state of its rooms. Holed and half are cut into the generated roof (the mark after the size in a plot house's design, the rows of the Fornost crowns); half without such a plan keeps its lid, and gone stands under none",
    "stage": "bake (the buildings' roof facts and the plot houses' designs) and the house generator",
    "owner": "bake/room_rules/side_records/kit_house.py:roof_state",
-   "record": "data/world/edges.json.gz#houses (the design's roof mark), data/world/layout.var buildings.keys, data/house_kit/fornost_crowns.json",
+   "record": "data/world/edges.json.gz#houses (the design's roof mark), data/world/layout.var buildings.keys, data/house_kit/fornost_crowns.json, and per room data/world/rooms.json.gz rooms.*.roof_state (twin rooms.var; written by kit_house.roof_fact for a room whose sky and look_sky are roofed, empty otherwise and in a world baked before FIX.1680, where the game reads it as unknown)",
    "readers": [
     "bake/room_rules/side_records/kit_house.py:roof_over",
     "bake/room_rules/side_records/kit_house.py:named_ruin",
+    "bake/room_rules/side_records/kit_house.py:roof_fact",
+    "src/runtime/rooms/map_room_view.gd:takes_shade",
     "bake/room_rules/side_records/plot_house.py:part",
     "bake/edges/plots.py:roof_mark",
     "bake/props/word_rules.py:derive",
@@ -10921,6 +10994,31 @@
    "state": "settled"
   },
   {
+   "id": "way.framed_side",
+   "sees": "a way with a frame (gate, arch, portal) is crossed at the middle of the side, where the frame stands: the walk and its path take no seeded shift there, from either room. Which way has a frame is way.side's (way_sides.frame_of()); this is the sides of rooms those rows mark",
+   "stage": "4 edges",
+   "owner": "bake/edges/edge_pieces.py:framed_sides",
+   "record": "not stored by the edge step: read from its side_row pieces (rows whose frame.kind is not none) by step 3r, and by step 8, which writes it into the baked layout as layout/framed_sides {room: side bits}",
+   "readers": [
+    "bake/room_rules/side_records/geometry.py:crossing_shift",
+    "src/shared/map/rect_index.gd:crossing_shift"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/room_rules/side_records/geometry.py",
+     "of": "src/shared/map/rect_index.gd",
+     "parity": "tests/test_crossing_framed.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/test_crossing_framed.py"
+   ],
+   "drawn_check": "tests/roads_smoke.gd draws_the_framed_road() (a framed side's drawn road ends at its middle from either room, on a pair that shifts without the frame)",
+   "ticket": "FIX.1417",
+   "state": "open"
+  },
+  {
    "id": "way.window_at",
    "sees": "where on a room's side a way's window stands: where a hand stood the front of a portal that does not shut (`hand_front.along`, way_sides.py:hand_placed()), else the middle of the stretch its two rooms share, whatever the way's kind and whether it shuts (centre_windows(), MAPEDIT.1490); where they share none (another frame or storey, or apart), the middle of the cell of the side its exit leads across, else of the first stretch nobody else stands on, else of the middle stretch",
    "stage": "4 edges",
@@ -11001,7 +11099,6 @@
     "src/runtime/rooms/land_holes.gd:of_views",
     "src/runtime/rooms/land_holes.gd:room_well",
     "src/runtime/rooms/way_builder.gd:build_room",
-    "src/runtime/world/shaders/world_terrain_sampled_body.gdshaderinc",
     "src/runtime/world/land_cut_grid.gd:of"
    ],
    "mirrors": [],
@@ -11035,8 +11132,8 @@
    "readers": [
     "src/runtime/world/ground_textures.gd:update_detail",
     "src/runtime/world/world_terrain.gd:push_cuts",
-    "src/shared/world/shaders/land_vertex.gdshaderinc",
-    "src/shared/world/shaders/land_finish.gdshaderinc"
+    "src/shared/world/shaders/land_finish.gdshaderinc",
+    "src/runtime/world/shaders/land_vertex.gdshaderinc"
    ],
    "mirrors": [],
    "forbid": [
@@ -11044,7 +11141,8 @@
      "pattern": "\\bdetail_mask\\b|land_cuts\\[|MOST_CUTS|land_cut_round\\[",
      "paths": [
       "src/**/*.gd",
-      "src/runtime/world/shaders/*",
+      "src/runtime/world/shaders/*.gdshader",
+      "src/runtime/world/shaders/*.gdshaderinc",
       "tests/*.gd"
      ],
      "allow": [],
@@ -13551,7 +13649,7 @@
   },
   {
    "id": "start.stage_record",
-   "sees": "the safer settings a start comes up on after a start that died, and the one sentence that says why, naming the stage: every risky stage of a start (the renderer coming up, the shader warm-up's pass, the land's shader variants compiling, the land bake's first fill, the load up to the first world frame, the first minute) is written to one record (the start record in the game's user folder) before it runs and taken out when it is through, a clean start ends the row; a start that finds a stage still open takes the next rung of that stage's ladder that changes the settings the dead start ran on (the renderer: back to the one a restart came from, else the next renderer; the warm-up: the same settings once more; the land: Land detail off; every stage then Minimum on the same renderer, Mobile, Compatibility, the last), so no two starts die in one stage on the same settings, the warm-up alone tried twice and never turned off (ADR 0536); a death on another adapter changes nothing; rows are written only after a death and a row the player sets afterwards is kept; [indemma] safe_start = \"off\" in the renderer file turns it off",
+   "sees": "the safer settings a start comes up on after a start that died, and the one sentence that says why, naming the stage: every risky stage of a start (the renderer coming up, the shader warm-up's pass, the load up to the first world frame, the first minute) is written to one record (the start record in the game's user folder) before it runs and taken out when it is through, a clean start ends the row; a start that finds a stage still open takes the next rung of that stage's ladder that changes the settings the dead start ran on (the renderer: back to the one a restart came from, else the next renderer; the warm-up: the same settings once more; every stage then Minimum on the same renderer, Mobile, Compatibility, the last), so no two starts die in one stage on the same settings, the warm-up alone tried twice and never turned off (ADR 0536); a death on another adapter changes nothing; rows are written only after a death and a row the player sets afterwards is kept; [indemma] safe_start = \"off\" in the renderer file turns it off",
    "stage": "game runtime",
    "owner": "src/runtime/render/start_ladder.gd:decide",
    "record": "",
@@ -13559,7 +13657,6 @@
     "src/runtime/render/renderer_choice.gd",
     "src/runtime/render/shader_warmup.gd",
     "src/runtime/render/start_pick.gd",
-    "src/runtime/world/land_bake.gd",
     "src/runtime/launcher/launcher_graphics.gd"
    ],
    "mirrors": [],
@@ -13582,24 +13679,6 @@
    ],
    "drawn_check": "tests/start_ladder_smoke.gd check_rows_written() and check_killed_at_each_stage() (each rung's rows read back through RendererChoice and GraphicsSettings, the stage read back from the record a start left)",
    "ticket": "FEAT.565",
-   "state": "settled"
-  },
-  {
-   "id": "start.land_bake_allowed",
-   "sees": "whether the land bake may run in this start: not after its passes went over the ceiling (LandBake's BUDGET_CEILING_MS and BUDGET_HARD_MS) on two starts with no clean fill between them, until Graphics > Land detail, the adapter or the renderer changes; a clean fill resets the count, a start's trips count once; the land then draws live as with Land detail off and one log line says how to turn the bake on again; the count is a field of the start record",
-   "stage": "game runtime",
-   "owner": "src/runtime/render/start_ladder.gd:land_verdict",
-   "record": "",
-   "readers": [
-    "src/runtime/world/land_bake.gd"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/start_ladder_smoke.gd"
-   ],
-   "drawn_check": "tests/start_ladder_smoke.gd check_land_record() (the verdict the land bake asks for, read back from the record over consecutive starts)",
-   "ticket": "FIX.1002",
    "state": "settled"
   },
   {
@@ -13878,7 +13957,9 @@
     "src/runtime/world/cave_shell_draw.gd",
     "src/runtime/world/map_horizon.gd",
     "src/runtime/world/local_spaces.gd",
-    "src/runtime/world/exit_lines.gd"
+    "src/runtime/world/exit_lines.gd",
+    "bake/paint/secret_walks.py",
+    "src/runtime/world/land_place.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -14660,7 +14741,7 @@
    ],
    "forbid": [
     {
-     "pattern": "ground\\.(tile_ground|secret_sides|road_offsets|road_cell|road_snapshot)\\(|GroundTable\\.listed_storey|foot_rule\\(",
+     "pattern": "ground\\.(tile_ground|secret_sides|road_offsets|road_cell|road_snapshot)\\(|GroundTable\\.listed_storey|\\bfoot_rule\\(",
      "paths": [
       "src/*",
       "tests/*.gd",
@@ -15851,7 +15932,7 @@
    "readers": [
     "src/runtime/world/shaders/cover_clutter.gdshader",
     "src/runtime/world/shaders/cave_formation.gdshader",
-    "src/shared/world/shaders/world_terrain_body.gdshaderinc"
+    "bake/land_painter/world_terrain_body.gdshaderinc"
    ],
    "mirrors": [],
    "forbid": [],
@@ -16372,7 +16453,6 @@
    "record": "user://renderer.cfg [indemma] atmosphere, land_light and light_*",
    "readers": [
     "src/runtime/render/map_lighting.gd",
-    "src/runtime/world/land_bake.gd",
     "src/runtime/hud/graphics_dialog.gd",
     "src/runtime/render/feature_groups.gd",
     "src/runtime/world/world_terrain.gd"
@@ -16576,8 +16656,7 @@
    "record": "Graphics atlas preference, default off",
    "readers": [
     "src/runtime/app/map_explorer.gd",
-    "src/runtime/world/world_terrain.gd",
-    "src/runtime/world/shaders/world_terrain_sampled_body.gdshaderinc"
+    "src/runtime/world/world_terrain.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -17694,7 +17773,8 @@
      ],
      "allow": [
       "src/*",
-      "tools/*"
+      "tools/*",
+      "bake/land_painter/*"
      ],
      "known": [],
      "removed_by": "none standing (PERF.176: red on the first)"
@@ -17763,6 +17843,19 @@
      "allow": [],
      "known": [],
      "removed_by": "none standing (PERF.176: red on the first)"
+    },
+    {
+     "pattern": "^[^#]*\\bshader_type\\s+(spatial|canvas_item|particles|sky|fog)\\b",
+     "sample": [
+      "shader_type spatial;",
+      "var text := \"shader_type canvas_item;\""
+     ],
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "none standing (FIX.1726: red on the first)"
     }
    ],
    "guards": [
@@ -18505,6 +18598,80 @@
    "state": "open"
   },
   {
+   "id": "figure.width",
+   "sees": "how much floor a figure's body takes in a fight's lines: a person's width, half the height of one taller than TALL_HEIGHT (a troll), half the length of a long beast (a bear), as the body is drawn; a mount with a rider keeps MOUNT_ROOM",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/entity_view.gd:body_width",
+   "record": "",
+   "readers": [
+    "src/runtime/world/room_occupants_fight.gd:room_of"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/crowd_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd big_bodies() (trolls among people, in a room and on a bridge: any two stand apart by their widths)",
+   "ticket": "FEAT.756",
+   "state": "open"
+  },
+  {
+   "id": "fight.side",
+   "sees": "which side of a fight a person stands on: the player's company is ours; working outwards along the blows, whoever fights the company or is fought by it stands opposite and whoever fights one of those with us, whatever the database says of him (an ungrouped ally's charmed troll fighting an orc stands on our half); where the company is not in it, the known sides (FriendRules.whose) stand and of two of one known side the lower id keeps his and the other stands on the flank; somebody of no known side stands opposite whom he fights, and sides given without facts are worked out anew when the company joins in; one who trades blows with both sides on a flank; the same room asked again gives the same answer, whatever the order of the list",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/friend_rules.gd:whose",
+   "record": "RoomOccupantsLine.camps, for the length of the fight",
+   "readers": [
+    "src/runtime/world/combat_director.gd:whose_side",
+    "src/runtime/world/room_occupants_line.gd:known"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/crowd_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd battle_lines() (13 against 13 in a room and on a deck 2.0 wide, both views: nobody in the other side's half but for the front rows; a third side beside or beyond both, never between), shapes() (on a bridge 7 by 8 with the player in the middle too: nobody shrinks, the front clear of the back line by more than between rows, both sides on the player's axis, an unhit player's back line at both sides of him and behind him, a third side together)",
+   "ticket": "FEAT.756",
+   "state": "open"
+  },
+  {
+   "id": "fight.knot",
+   "sees": "who stands together in a fight: everybody linked by blows, chains and rings included, for 10 s after the last blow at that target; the knot decides only where along the lines its people stand, clear of the next knot and near the place across from whom they hit and who hits them (the user, 2026-12-25: \"A hits B, B hits C, C hits D, D hits A\" are one group)",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/room_occupants_line.gd:tie_knots",
+   "record": "RoomOccupantsLine.knots, for the length of the fight",
+   "readers": [
+    "src/runtime/world/room_occupants_fight.gd"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/crowd_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd knots() (a ring of four stands together, two duels stand apart, a chain across three sides, a change of target moves only the knots concerned)",
+   "ticket": "FEAT.756",
+   "state": "open"
+  },
+  {
+   "id": "fight.line",
+   "sees": "who stands in his side's front line and who behind: in front whoever somebody's `fighting` names or a blow is aimed at, and 10 s after the last of either, the player by the same rule; behind everybody else, whatever his class and whatever he does; a rescued one goes behind at once and the rescuer to the front; a side where nobody is hit sends one forward, and when nobody of it is hit any more the last one who stood in front stays its one man forward while he is there and not rescued (the user, 2026-12-24: \"This is not class dependent. Everyone may be in the backline.\"); the one exception is a short deck, where a hit player with no floor behind him for his side has his line before him (118738); a bash or a backstab on somebody counts as a blow on him, a bash that misses as a miss does",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/room_occupants_line.gd:stands_first",
+   "record": "",
+   "readers": [
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/world/room_occupants_fight.gd",
+    "src/runtime/world/combat_states.gd:on_rescue",
+    "src/runtime/world/combat_director.gd"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/crowd_smoke.gd",
+    "tests/fight_wells_smoke.gd",
+    "tests/combat_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd battle_lines() (everyone hits and only two are hit: those two stand in front; hitting, disengaging and hitting again moves nobody; the hold runs out; a rescue swaps the two; one coming or going moves only whose row changed; on foot and mounted, both views); tests/combat_smoke.gd (a rescue told by MUME's text puts the rescuer between the player and the foe)",
+   "ticket": "FEAT.756",
+   "state": "open"
+  },
+  {
    "id": "tree.aloft_model",
    "sees": "a lone room up a tree (none beside it up a tree on its storey nor stacked over or under it, in the world or in its own space such as a perch reached by a way up, outside the areas data/props/aloft_tree.json keeps: Lorien keeps the mallorn) seen from outside and from the room below as one tree model with a platform in its branches, its deck and the side canopy's leaves not drawn; with the figure in the room the model hides and the deck shows. Every room up a tree has one crown writer: its tree model, or else the bake's side canopy (the game draws no crown of its own); the rim of a way up into such a room stands the same model, its platform at the landing, in place of the bare trunk",
    "stage": "room facts",
@@ -18854,16 +19021,15 @@
   },
   {
    "id": "land.producer_clock",
-   "sees": "the clock the land producer draws the sea, surf and mottle of the land's tiles with: the far harness's pin (LandTable.FAR_GLOBALS land_clock), the same in the bake's far tiles (bake/steps/far_tiles.gd) and the game's LandBake (LandBake.setup); no live clock, as each tile is drawn once and kept",
+   "sees": "the clock the land producer draws the sea, surf and mottle of the land's tiles with: the far harness's pin (LandTable.FAR_GLOBALS land_clock), the same in the bake's far tiles (bake/steps/far_tiles.gd); no live clock, as each tile is drawn once and kept",
    "stage": "world rendering",
    "owner": "bake/surface/land_table.py:FAR_GLOBALS",
    "record": "",
    "readers": [
     "src/shared/map/land_table.gd",
     "src/shared/map/land_bind.gd",
-    "src/runtime/world/land_bake.gd",
     "bake/steps/far_tiles.gd",
-    "src/shared/world/shaders/world_terrain_body.gdshaderinc"
+    "bake/land_painter/world_terrain_body.gdshaderinc"
    ],
    "mirrors": [],
    "forbid": [

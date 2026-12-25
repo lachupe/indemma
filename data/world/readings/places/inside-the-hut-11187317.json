@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "inside-the-hut-11187317",
  "space": "space:inside-the-hut",
- "bundle_hash": "2538caafe267",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A hunters' hut of split logs at the end of a mountain path, with a tidy garden before its door. Inside are an entrance room, a living room with a table and trophies, a kitchen with a black stove to the north and sleeping quarters with straw pallets to the south: four rooms on one floor under one roof.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "made of closely fitted split logs"
+   "quote": "made of closely fitted split logs",
+   "text_hash": "8d8f476806ac"
   },
   {
    "key": "mume:14420684",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "belonging to the occupants of this hut"
+   "quote": "belonging to the occupants of this hut",
+   "text_hash": "a0139f702904"
   },
   {
    "key": "mume:4022231",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "with a chimney climbing the wall"
+   "quote": "with a chimney climbing the wall",
+   "text_hash": "1188ca0d0b5f"
   },
   {
    "key": "mume:1160025",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "sleeping on the bare floorboards"
+   "quote": "sleeping on the bare floorboards",
+   "text_hash": "bb556008ad6a"
   }
  ],
  "ways": [],

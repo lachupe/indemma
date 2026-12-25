@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "rocky-plains-10902622",
  "space": "space:rocky-plains",
- "bundle_hash": "e643dbf8b289",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "A rock-strewn slope with a few firs between a stream below to the north and a mountain ridge above to the south, and in it a small pit between the rocks where snakes shelter. The walker steps down into the pit and climbs back out the same way.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the slope rises all the way"
+   "quote": "the slope rises all the way",
+   "text_hash": "892409f86252"
   },
   {
    "key": "mume:11975354",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "a small pit between the rocks"
+   "quote": "a small pit between the rocks",
+   "text_hash": "34f738d8c6ab"
   }
  ],
  "ways": [

@@ -2,7 +2,9 @@
 extends "res://tests/test_support.gd"
 
 class EveryZone extends ZoneController:
+	var asked: int = 0
 	func zone_under(_point: Vector2) -> String:
+		asked += 1
 		return "lhun-valley"
 
 var app: Node3D
@@ -102,6 +104,8 @@ func door_wins() -> void:
 		"away from the room's things a Zone is picked: %s" % [bare])
 	await pointer(corner)
 	check(app.world_hover.zone == "lhun-valley" and app.zones.hovered == "lhun-valley", "the pointer over it hovers the Zone")
+	resting_pointer(every, corner)
+	await pointer(corner)
 	left_press(corner)
 	check(every.card.visible and every.card.zone == "lhun-valley", "a left click on it opens its card")
 	if point.is_finite():
@@ -116,6 +120,60 @@ func door_wins() -> void:
 	every.card.free()
 	every.notice.free()
 	every.tip.free()
+
+func hover(looking: bool = false) -> void:
+	app.world_hover.update(app.contexts, app.commands, app.thing_card, app.ground_loot, app.room_context, looking)
+
+func move_now(at: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = root.get_final_transform() * at
+	motion.global_position = motion.position
+	Input.parse_input_event(motion)
+	Input.flush_buffered_events()
+
+func resting_pointer(every: EveryZone, corner: Vector2) -> void:
+	app.world_hover.clear()
+	var started: int = Time.get_ticks_msec()
+	hover()
+	var asked: int = every.asked
+	for frame: int in range(200):
+		hover()
+	var due: int = floori(float(Time.get_ticks_msec() - started) / WorldHover.REPICK_MSEC)
+	check(every.asked - asked <= due and app.world_hover.zone == "lhun-valley",
+		"resting, it is picked again only as time passes: %d for %d" % [every.asked - asked, due])
+	var camera: Camera3D = app.get_viewport().get_camera_3d()
+	var changes: Dictionary[String, Callable] = {
+		"the pointer": func() -> void: move_now(corner + Vector2(3, 3)),
+		"the camera's place": func() -> void: camera.global_position += Vector3(0.5, 0.0, 0.0),
+		"the picture's lift": func() -> void: camera.v_offset += 0.5,
+		"the camera's lens": func() -> void: camera.near += 0.01,
+		"the window's size": func() -> void: root.size = Vector2i(1400, 800),
+		"the body's room": func() -> void: app.contexts.body_view.stand("6"),
+		"a short time": func() -> void: OS.delay_msec(120),
+	}
+	var room: String = app.contexts.body_view.body_room
+	for name: String in changes:
+		app.world_hover.clear()
+		hover()
+		asked = every.asked
+		changes[name].call()
+		hover()
+		check(every.asked > asked, "a change of %s picks again in the same frame" % name)
+	app.contexts.body_view.stand(room)
+	root.size = Vector2i(1280, 800)
+	hover()
+	hover(true)
+	check(app.world_hover.zone.is_empty(), "a look clears the hover at once")
+	hover()
+	check(app.world_hover.zone == "lhun-valley", "and the pointer is picked again when the look ends")
+	app.room_context.visible = true
+	hover()
+	check(app.world_hover.zone.is_empty(), "a menu opened over it clears it at once")
+	app.room_context.visible = false
+	hover()
+	move_now(Vector2(-10, -10))
+	hover()
+	check(app.world_hover.zone.is_empty(), "a pointer off the window clears it at once")
 
 func outside_marks() -> void:
 	var two_storey := MapCatalogue.new()

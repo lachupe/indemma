@@ -146,7 +146,7 @@ def hand_front(direction, at, size, over_line=None):
     if isinstance(size, Vector2):
         width = size[0] if across_x else size[1]
         depth = size[1] if across_x else size[0]
-        if width > 0.0 and depth > 0.0 and width < grid.CELL_UNITS and depth < grid.CELL_UNITS:
+        if width > 0.0 and depth > 0.0:
             out["width"] = gm.snappedf(width, 0.01)
             out["depth"] = gm.snappedf(depth, 0.01)
     if over_line is not None:

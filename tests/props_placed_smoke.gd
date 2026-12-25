@@ -118,5 +118,5 @@ func check_on_water(view: MapRoomView, catalogue: MapCatalogue, holder: Node3D) 
 			check(lands.wet_at(frame, middle + Vector2(0.5, 0.5) + Vector2(across.x, -across.z) / Grid.SIZE, int(body["id"])), "%s: over water (%s)" % [what, offset])
 			check(absf(world.y - float(body["level"])) <= AT_THE_SURFACE, "%s: at its water's level" % what)
 		else:
-			check(catalogue.field(view.id, "terrain", "") in PropSlots.AFLOAT_TERRAINS or view.has_meta("pool"), "%s: a room with painted water" % what)
+			check(Vocab.has_terrain("water", catalogue.field(view.id, "terrain", "")) or view.has_meta("pool"), "%s: a room with painted water" % what)
 			check(absf(holder.position.y - DrawnGround.in_room(view, holder.position)) <= AT_THE_SURFACE, "%s: on the painted floor" % what)

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "dunland-7103648",
  "space": "space:dunland",
- "bundle_hash": "60539f896d57",
  "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's count of skies (roofed 3, underground 84 -> underground 87): three rooms of the chasm of Unqalome (mm:60816, mume:8368279, mume:9049025) were stated underground by hand in data/overlays/pandora.json (branch mountains, 8c23d1c8) and taken through the found refresh. Nothing else of the bundle differs; the reading passes the tool's check against today's bundle. It was not read again.",
  "reader": "claude-opus-5-5",
  "read_on": "2026-10-07",

@@ -26,6 +26,7 @@ const CUT_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_cut.
 const FADE_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_fade.gdshader")
 const SHELL_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_shell.gdshader")
 const ROCK_SHADER: Shader = preload("res://src/runtime/world/shaders/rock_mass.gdshader")
+const CAVE_TOP_SHADER: Shader = preload("res://src/runtime/world/shaders/cave_shell_top.gdshader")
 const CANOPY_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_canopy.gdshader")
 const BOTH_SHADER: Shader = preload("res://src/runtime/world/shaders/palette_both.gdshader")
 ## Cut-out cards (a source material with an alpha scissor: the MegaKit's flowering bush, NatureKit "bush_flowering"):
@@ -116,7 +117,6 @@ static var _faded: Dictionary[String, ShaderMaterial] = {}
 const FADE_OPACITY: float = 0.24
 static var _canopies: Dictionary[String, ShaderMaterial] = {}
 static var _both: Dictionary[int, ShaderMaterial] = {}
-const OPENED: StringName = &"opened_twin"
 
 ## A material that draws `source`'s texture in `tint`, at `saturation`.
 ##
@@ -336,7 +336,7 @@ static func for_room(patch: Dictionary) -> Array:
 ## compiled into the transparent pass whether or not anything is actually transparent, and
 ## every wall and tree in the world is drawn with this.
 static func fades(material: ShaderMaterial) -> bool:
-	return material != null and material.shader in [SHADER, SCAN_SHADER, ROCK_SHADER, HOUSE_WALL]
+	return material != null and material.shader in [SHADER, SCAN_SHADER, ROCK_SHADER, CAVE_TOP_SHADER, HOUSE_WALL]
 
 static func twin(material: ShaderMaterial, shader: Shader) -> ShaderMaterial:
 	var copy := ShaderMaterial.new()
@@ -377,7 +377,7 @@ static func shelled(material: ShaderMaterial, opacity: float = FADE_OPACITY) -> 
 
 static func cuts(material: ShaderMaterial) -> bool:
 	return material != null and material.shader != null and (
-		is_palette(material.shader) or material.shader in [ROCK_SHADER, HOUSE_WALL]
+		is_palette(material.shader) or material.shader in [ROCK_SHADER, CAVE_TOP_SHADER, HOUSE_WALL]
 		or material.shader.resource_path.ends_with("way_piece.gdshader")
 	)
 
@@ -469,13 +469,14 @@ static func both(material: ShaderMaterial) -> ShaderMaterial:
 static func opens(material: ShaderMaterial) -> bool:
 	return material != null and material.shader in [SHADER, BOTH_SHADER, SCAN_SHADER]
 
-static func opened(material: ShaderMaterial) -> ShaderMaterial:
-	var whole := both(material)
-	if whole.has_meta(OPENED):
-		return whole.get_meta(OPENED)
+static func opened(material: ShaderMaterial, plate_top: float) -> ShaderMaterial:
+	var key: String = "open|%d|%.3f" % [material.get_instance_id(), plate_top]
+	if _faded.has(key):
+		return _faded[key]
 	var copy: ShaderMaterial = twin(material, BOTH_SHADER)
 	copy.set_shader_parameter("opens", true)
-	whole.set_meta(OPENED, copy)
+	copy.set_shader_parameter("plate_top", plate_top)
+	_faded[key] = copy
 	return copy
 
 static func is_palette(shader: Shader) -> bool:
