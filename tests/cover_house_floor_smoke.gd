@@ -142,7 +142,7 @@ func run() -> void:
 func count_all() -> void:
 	for hook: Node in hooks:
 		var floors: Dictionary = {}
-		for id: String in app.catalogue.room_table:
+		for id: String in app.catalogue.room_table.ids():
 			if app.catalogue.layout.frame_of(id) == MapLayout.WORLD:
 				var floor_rect: Rect2 = floor_of(hook, id)
 				if floor_rect.has_area():
