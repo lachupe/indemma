@@ -338,9 +338,14 @@ func check_way_up() -> void:
 	var moved: Array[Dictionary] = LandHoles.ways_up_cuts(map, CAVE, [own], Vector3i(1, 0, 0))
 	check(moved.size() == 1 and near(moved[0]["rect"], Rect2(run.position - Vector2(Grid.SIZE, 0.0), run.size)),
 		"the ways up held for a space are made again for another window origin (%s)" % [moved])
-	records.rooms["d0"] = {"up": WayRecords.encode("up", {"way": "stairs", "at": [0.0, 0.0], "drawn_here": true,
+	var arrowed := WayRecords.new()
+	arrowed.found = records.found
+	arrowed.path = records.path
+	arrowed.side_rows = records.side_rows
+	arrowed.rooms = records.rooms.duplicate()
+	arrowed.rooms["d0"] = {"up": WayRecords.encode("up", {"way": "stairs", "at": [0.0, 0.0], "drawn_here": true,
 		"ground_way": climb.merged({"piece": "arrow"})}).merged({"room_name": "Room d0"})}
-	records._anchors.clear()
+	map.set_meta(WayRecords.HELD, arrowed)
 	check(LandHoles.way_up_cut(map, "d0", Vector3i.ZERO).is_empty(), "a way drawn as an arrow only cuts nothing")
 	for look: String in [SkyRule.OPEN, SkyRule.ROOFED, SkyRule.UNDERGROUND]:
 		BakedFixture.room_rows(map, {"d0": {"look_sky": look}})
