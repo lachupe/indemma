@@ -72,13 +72,14 @@ class PanelData(unittest.TestCase):
             self.assertEqual(len(pos), entry["n"])
             self.assertEqual(len(decode(entry, "nrm", 3)), entry["n"])
             self.assertEqual(len(decode(entry, "uv", 2)), entry["n"])
-            lateral = pos[:, 0 if panel["axis"] == "z" else 2]
+            shift = panel["shift"]
+            lateral = pos[:, 0 if panel["axis"] == "z" else 2] - shift[0 if panel["axis"] == "z" else 2]
             lo, hi, bottom, top = panel["rect"]
             ramp = panel["ramp"]
             self.assertGreaterEqual(float(lateral.min()), lo - ramp - 1e-3, key)
             self.assertLessEqual(float(lateral.max()), hi + ramp + 1e-3, key)
-            self.assertGreaterEqual(float(pos[:, 1].min()), bottom - 1e-3, key)
-            self.assertLessEqual(float(pos[:, 1].max()), top + ramp + 1e-3, key)
+            self.assertGreaterEqual(float(pos[:, 1].min()) - shift[1], bottom - 1e-3, key)
+            self.assertLessEqual(float(pos[:, 1].max()) - shift[1], top + ramp + 1e-3, key)
             self.assertGreater(float(lateral.max() - lateral.min()), (hi - lo) * 0.98, "%s: the patch spans the cover" % key)
 
     def test_the_data_is_what_the_measure_gives_now(self):
@@ -87,7 +88,7 @@ class PanelData(unittest.TestCase):
             piece = self.pieces[name]
             opening = piece["gem"]["leaves"]["openings"][exit_key]
             path = os.path.join(ROOT, piece["path"].replace("res://", ""))
-            got, arrays, why = gem_panel.measure(path, [n["node"] for n in opening["nodes"]])
+            got, arrays, why = gem_panel.measure(path, [n["node"] for n in opening["nodes"]], bool(piece.get("centre")))
             self.assertIsNotNone(got, why)
             got["key"] = key
             self.assertEqual(opening["panel"], got, "%s: measured data is stale" % key)

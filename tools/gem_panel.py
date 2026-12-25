@@ -10,6 +10,7 @@ the model file's own frame (glTF metres):
   the hole    the connected stretch of wall with no outer face (or one set back over 0.15 m) round the leaf, widened to the leaf's own box;
   the frame   timbers that stand proud of the wall (over PROUD) and touch the hole, posts and lintel: the cover `rect` [lateral from, lateral to,
               bottom, top] is the hole and the frame together, and `front` is how far the patch stands out so that it lies just in front of the posts;
+  the shift   where the game centres the body (the piece's `centre`): the patch is written in that frame, like the leaves GemLeaves.parts() reads;
   the source  the widest stretch of plain wall (nothing proud, no set-back) beside the cover, `from` [lateral from, lateral to]; it is repeated across
               the cover when it is narrower, so the logs run on.
 It writes the patch itself, the source faces clipped to the cover, repeated, and eased from the wall's depth at its left, right and top edges
@@ -202,7 +203,7 @@ def stretches_of(plain, xs, cover):
     return sorted(found, key=lambda piece: piece[0] - piece[1])[:TRIES]
 
 
-def measure(path, names):
+def measure(path, names, centred=False):
     """(panel, mesh arrays, note) of the opening whose leaf nodes are `names` in the model file `path`; panel None and the reason when there is none."""
     prims = read(path)
     leaves = [p for p in prims if p["node"] in names]
@@ -262,9 +263,11 @@ def measure(path, names):
         return None, None, "no plain stretch of wall beside the opening, or none with faces to lift"
     patch, source = best
     arrays, pick, share = patch
+    shift = np.array([-(whole.min(0)[0] + whole.max(0)[0]) / 2, -whole.min(0)[1], -(whole.min(0)[2] + whole.max(0)[2]) / 2]) if centred else np.zeros(3)
+    arrays["pos"] = (arrays["pos"].reshape(-1, 3) + shift).astype("<f4").reshape(-1)
     panel = {"node": body[pick]["node"], "surface": body[pick]["prim"], "axis": "x" if axis_i == 0 else "z",
              "sign": sign, "plane": round(plane, 3), "rect": [round(v, 3) for v in cover], "ramp": ramp, "front": round(front, 3),
-             "from": [round(v, 3) for v in source]}
+             "from": [round(v, 3) for v in source], "shift": [round(float(v), 4) for v in shift]}
     return panel, arrays, "covered %.0f%%, source %.2f m wide, %d triangles" % (share * 100, source[1] - source[0], len(arrays["pos"]) // 3)
 
 
@@ -394,7 +397,7 @@ def panels(name, piece, sidecar, wanted, dry=False):
         if (name, exit_key) not in wanted:
             report.append((exit_key, "no gem row hangs it on a hidden exit: no panel"))
             continue
-        got, arrays, why = measure(path, [n["node"] for n in opening["nodes"]])
+        got, arrays, why = measure(path, [n["node"] for n in opening["nodes"]], bool(piece.get("centre")))
         if got is not None:
             got["key"] = key
             opening["panel"] = got

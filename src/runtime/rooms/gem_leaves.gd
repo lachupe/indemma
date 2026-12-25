@@ -108,9 +108,7 @@ static func hang(view: MapRoomView, spot: Transform3D, row: Dictionary, given: D
 
 const PANEL: String = "GemPanel_"
 const PART: StringName = &"gem_part"
-const PANEL_FILE: String = "res://data/props/gem_panels.json"
-static var cut_panels: Dictionary = {}
-static var panel_file: Dictionary = {}
+const PANELS: JSON = preload("res://data/props/gem_panels.json")
 
 class Switch extends Node:
 	var policy: DiscoveryPolicy
@@ -138,17 +136,15 @@ static func stand_panel(view: MapRoomView, leaves: Node3D, way: Dictionary, piec
 	var way_row: Dictionary = WayRecords.side_row(catalogue, view.id, str(way["direction"]))
 	if way_row.is_empty() or not DiscoveryPolicy.row_conceals(way_row):
 		return null
-	var made: Dictionary = panel_mesh(piece, way["panel"] as Dictionary)
-	if made.is_empty():
+	var mesh: ArrayMesh = panel_mesh(piece, way["panel"] as Dictionary)
+	if mesh == null:
 		return null
-	var mesh: ArrayMesh = made["mesh"]
 	var holder := Node3D.new()
 	holder.name = PANEL + str(way["direction"])
 	holder.transform = leaves.transform
 	var wall := MeshInstance3D.new()
 	wall.name = "Wall"
 	wall.mesh = mesh
-	wall.position = made["shift"]
 	if not str(way.get("piece", "")).is_empty():
 		wall.set_meta(PART, piece)
 	for surface: int in range(mesh.get_surface_count()):
@@ -174,40 +170,24 @@ static func panels_of(view: Node) -> Array[MeshInstance3D]:
 				out.append(wall as MeshInstance3D)
 	return out
 
-static func panel_mesh(piece: String, spec: Dictionary) -> Dictionary:
+static func panel_mesh(piece: String, spec: Dictionary) -> ArrayMesh:
 	var key: String = str(spec.get("key", ""))
-	if cut_panels.has(key):
-		return cut_panels[key]
-	var entry: Dictionary = NatureKit.entry_of(piece)
-	var path: String = NatureKit.path_of(piece)
-	var sidecar: Dictionary = panel_data().get(key, {})
-	if sidecar.is_empty() or not is_cut(entry) or path.is_empty() or not ResourceLoader.exists(path):
-		return {}
-	var scene: PackedScene = KitLoad.scene(path, &"kit.load")
-	var root: Node3D = scene.instantiate() as Node3D if scene != null else null
-	if root == null:
-		return {}
-	var meshes: Array[Node] = root.find_children(str(spec["node"]), "MeshInstance3D", true, false)
-	var shift: Vector3 = centring(root, root.find_children("*", "MeshInstance3D", true, false)) if bool(entry.get("centre", false)) else Vector3.ZERO
+	if PANELS.has_meta(key):
+		return PANELS.get_meta(key) as ArrayMesh
+	var held: Dictionary = (PANELS.data as Dictionary).get(key, {}) if PANELS.data is Dictionary else {}
+	var body: Mesh = NatureMeshes.mesh(piece)
+	if held.is_empty() or body == null or not is_cut(NatureKit.entry_of(piece)):
+		return null
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = Marshalls.base64_to_raw(str(sidecar["pos"])).to_vector3_array()
-	arrays[Mesh.ARRAY_NORMAL] = Marshalls.base64_to_raw(str(sidecar["nrm"])).to_vector3_array()
-	arrays[Mesh.ARRAY_TEX_UV] = Marshalls.base64_to_raw(str(sidecar["uv"])).to_vector2_array()
+	arrays[Mesh.ARRAY_VERTEX] = Marshalls.base64_to_raw(str(held["pos"])).to_vector3_array()
+	arrays[Mesh.ARRAY_NORMAL] = Marshalls.base64_to_raw(str(held["nrm"])).to_vector3_array()
+	arrays[Mesh.ARRAY_TEX_UV] = Marshalls.base64_to_raw(str(held["uv"])).to_vector2_array()
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	if not meshes.is_empty():
-		mesh.surface_set_material(0, (meshes[0] as MeshInstance3D).mesh.surface_get_material(int(spec["surface"])))
-	root.free()
-	var made: Dictionary = {"mesh": mesh, "shift": shift}
-	cut_panels[key] = made
-	return made
-
-static func panel_data() -> Dictionary:
-	if panel_file.is_empty():
-		var file := FileAccess.open(PANEL_FILE, FileAccess.READ)
-		panel_file = JSON.parse_string(file.get_as_text()) as Dictionary if file != null else {}
-	return panel_file
+	mesh.surface_set_material(0, body.surface_get_material(mini(int(spec["surface"]), body.get_surface_count() - 1)))
+	PANELS.set_meta(key, mesh)
+	return mesh
 
 ## A part's place in the gem's frame: `at` [east, north] units of the gem's front at turn 0, on the bed (`sink` over the model's
 ## bottom, less the piece's own sink), turned by its `turn` (degrees counter clockwise), at its `scale`.
