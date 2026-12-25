@@ -6,7 +6,10 @@ priority: "P3"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "way_object_rows_smoke visits every gate_models key without sampling and asserts the row made"}
+topic_plan: "self"
+fast_check: "way_object_rows_smoke"
+deep_check: "quick gate"
 ---
 
 # BAKE.178 — way_object_rows_smoke samples rows; gate_models may go untested
