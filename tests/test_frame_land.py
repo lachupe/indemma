@@ -231,7 +231,7 @@ class ShellFrame(unittest.TestCase):
         land = fl.make(landed, shelled={"1", "2"}, mouths=[("2", "north")])
         lx, ly = fl.point_axes(land.west, land.north, land.wide, land.deep)
         lrects = {rid: shell_rock.lattice_rect(r) for rid, r in landed.items()}
-        rock = shell_rock.shell_rock(landed, lrects, ["1", "2"], sorted(landed), lx, ly)
+        rock = shell_rock.shell_rock(mixed, lrects, ["1", "2"], sorted(mixed), lx, ly)
         self.assertTrue(np.all(rock[land.kind == fl.SHELL]), "a land's SHELL point is not the plane's")
         self.assertFalse(np.any(land.kind[mask(land, row(1, 1, 0))] == fl.SHELL), "the strip past the mouth went to the shell in the land")
 
@@ -286,8 +286,8 @@ class ShellPlaneStoreys(unittest.TestCase):
     def test_each_plane_is_the_rule_on_its_own_storeys_rooms(self):
         px, py = fl.point_axes(self.plane.west, self.plane.north, self.plane.wide, self.plane.deep)
         rects = {rid: shell_rock.lattice_rect(r) for rid, r in self.rows.items()}
-        self.assertTrue(np.array_equal(self.plane.planes[0], shell_rock.shell_rock(rects, ["3"], ["2", "3"], px, py)))
-        self.assertTrue(np.array_equal(self.plane.planes[1], shell_rock.shell_rock(rects, ["1"], ["1", "4"], px, py)))
+        self.assertTrue(np.array_equal(self.plane.planes[0], shell_rock.shell_rock(self.rows, rects, ["3"], ["2", "3"], px, py)))
+        self.assertTrue(np.array_equal(self.plane.planes[1], shell_rock.shell_rock(self.rows, rects, ["1"], ["1", "4"], px, py)))
 
     def test_a_storey_with_no_shell_room_owns_no_rock(self):
         rows = dict(self.rows, **{"5": row(2, 0, 2, floor=2 * LH, sky="roofed", terrain="INDOORS")})
