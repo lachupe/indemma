@@ -1,11 +1,11 @@
 ---
 id: "FIX.1745"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "fix-1745-game-hands"
+owner: "unassigned"
 verification: {"test": "GameHands.type_into fills TextEdit/CodeEdit as well as LineEdit, press_button prefers exact button text match over substring/tooltip, and press_button/buttons can press open PopupMenu items by name."}
 worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
@@ -13,12 +13,10 @@ fast_check: "tests/inspector_smoke.gd"
 deep_check: "Headless stand-in play session testing press Info, menu item press, and multi-line type"
 track: "Testing track"
 implementers: ["Testing track", "fix-1745-game-hands", "indemma-fixer subagent 5e86bcf5"]
-review: {"reviewer": "indemma-reviewer subagent 1e60d3c5", "day": "2026-12-25", "sha": "5c298675d06c", "verdict": "land", "check": ["inspector_smoke"], "source": "subagent 1e60d3c5-fc81-4a33-b77f-a7ac971b4362", "topic": {}, "recorded_by": "unregistered"}
-stage: "baking"
-branch: "fix/1745-game-hands"
-worktree: "mume3d-fix-1745"
-stage_note: "package nl1915"
-assignment: {"session": "fix-1745-game-hands", "name": "fix-1745-game-hands", "machine": "archalpha", "worktree": "mume3d-fix-1745", "branch": "fix/1745-game-hands", "started": "2026-12-25T18:01:39Z"}
+landed: "5c298675d06c 2026-12-25"
+landed_work: "5c298675d06c"
+review: {"reviewer": "indemma-reviewer subagent 1e60d3c5", "day": "2026-12-25", "sha": "5c298675d06c", "verdict": "land", "check": ["inspector_smoke"], "source": "subagent 1e60d3c5-fc81-4a33-b77f-a7ac971b4362", "topic": {}, "recorded_by": "unregistered", "landed": "5c298675d06c 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FIX.1745 — GameHands: type supports TextEdit, press prefers exact button text, and open PopupMenu items can be pressed by name
