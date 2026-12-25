@@ -229,7 +229,7 @@ static func worn(mesh: Mesh, wear: String, curve: Vector3 = Vector3(0.0, 1.0, 10
 			return MaterialLibrary.standard(CRYSTAL, 0.1, 0, 0.0, CRYSTAL, 1.6)
 	if MASS_TINTS.has(wear):
 		return leaves(mesh, MASS_TINTS[wear])
-	return HouseKitCrown.piece_material(mesh)
+	return HouseScans.piece_material(mesh)
 
 
 static func leaves(mesh: Mesh, tint: Color) -> Material:
