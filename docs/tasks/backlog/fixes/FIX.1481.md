@@ -10,11 +10,12 @@ verification: {"measurement": "after a start no water-showing land tile keeps a 
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "a headless check that publishing levels queues the reached tiles again"
 deep_check: "two captures of one list on one commit with far water in the first view"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 stage: "in-progress"
 branch: "fix/1481-1225"
 worktree: "mume3d-fix-1481"
 assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-fix-1481", "branch": "fix/1481-1225", "started": "2026-12-25T10:01:11Z"}
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+review: {"reviewer": "review-five-1225 sonnet reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "3f10f6b195", "verdict": "land", "check": ["land_bake_plan_smoke"], "remaining": "instance return, idle() and wanted levels, captures", "source": "storage/verify-queue/review-five-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1481 — A land tile drawn before the water levels are published keeps its old water: publishing the levels queues no redraw of the tiles it reaches
@@ -61,3 +62,15 @@ Blockers / unverified: everything above is read, not run.
 ## Same fault, second input 2026-12-24
 
 By reading, not run: the water setting is a second input that queues no redraw. GraphicsSettings (src/runtime/render/graphics_settings.gd) sets the global water_detail; the painter reads it (world_terrain_body.gdshaderinc:395, the foam at the sea shore), and no land_changed() follows. Tiles painted before the switch keep the old shore. PERF.216 replaces this painter: settle both inputs there.
+
+## Independent review 2026-12-25 · 3f10f6b195 · review-five-1225 sonnet reviewer
+
+- reviewer: review-five-1225 sonnet reviewer
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: 3f10f6b195
+- verdict: land
+- check: land_bake_plan_smoke
+- remaining: instance return, idle() and wanted levels, captures
+- source: storage/verify-queue/review-five-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
