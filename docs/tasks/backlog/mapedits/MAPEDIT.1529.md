@@ -13,9 +13,10 @@ topic_plan: "self"
 fast_check: "place_by_hand check of the spec"
 deep_check: "landing gate"
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "mapedit/1529-1225"
 worktree: "mume3d-refix-b"
+stage_note: "cave mouth moved inside 111412 (hand position); visual acceptance waits for a bake"
 assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-refix-b", "branch": "mapedit/1529-1225", "started": "2026-12-25T00:57:48Z"}
 ---
 
