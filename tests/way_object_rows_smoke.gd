@@ -149,7 +149,7 @@ func house_sides_close(catalogue: MapCatalogue, records: WayRecords) -> void:
 				open.append("%s %s %s planned=%s arch=%s unseen=%s seen=%s" % [key, f, row.get("drawer", ""), catalogue.layout.ground.building_sockets.has(room),
 						pieces.entrances.has(edge), pieces.covered_rooms(catalogue, edge), SidePieces.shared_viewers(catalogue,
 						PackedStringArray(SidePieces.sides_of(edge).map(func(one: Array) -> String: return str(one[0]))), HouseKitCrown.owned_in(PackedStringArray([room])))])
-	var probe: Dictionary = WayRecords.side_row(catalogue, "10991", Grid.SIDES.find("east"))
+	var probe: Dictionary = WayRecords.side_row(catalogue, "10991", "east")
 	var probe_edge: String = pieces.key_of(edges, "10991", Grid.SIDES.find("east"))
 	print("probe key=%s row=%s house=%s planned=%s roofed=%s conceals=%s walled=%s draws=%s spans=%s course=%s hidden=%s closes=%s" % [probe_edge, probe.get("key"),
 			HouseDoor.house_on(catalogue.layout, "10991"), catalogue.layout.ground.building_sockets.has("10991"), HouseKitRoofs.roofed(catalogue.layout, "10991"),
