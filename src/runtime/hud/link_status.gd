@@ -25,6 +25,7 @@ var side: String = "MMapper":
 var quality := LinkQuality.new()
 var waiting: Callable = Callable()
 var menu := PopupMenu.new()
+var hovered: bool = false
 
 func _init() -> void:
 	name = "LinkStatus"
@@ -34,8 +35,8 @@ func _init() -> void:
 	custom_minimum_size = Vector2(HudStyle.HIT, HudStyle.HIT)
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	set_meta(HudStyle.GAME_INFO, true)
-	mouse_entered.connect(refresh)
-	mouse_exited.connect(queue_redraw)
+	mouse_entered.connect(hover.bind(true))
+	mouse_exited.connect(hover.bind(false))
 	menu.name = "DisconnectMenu"
 	menu.add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
 	menu.add_item(DISCONNECT_WORDS, 0)
@@ -134,10 +135,16 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		press()
 
+func hover(on: bool) -> void:
+	hovered = on
+	if on:
+		refresh()
+	queue_redraw()
+
 func _draw() -> void:
 	var ink: Color = colour()
 	var centre: Vector2 = size * 0.5
-	if is_hovered():
+	if hovered:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(HudStyle.ink(self, &"accent"), 0.16))
 	var apart: float = 2.0 if link_state == "connected" else 4.6
 	var along := Vector2(1.0, -1.0).normalized()
