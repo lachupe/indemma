@@ -17,6 +17,8 @@ kinds it read are at the seqs it read, its sources (Code.sources: bake_inputs.IN
 files) the bytes it read. A step done is not run again; --from=TAG removes TAG's folder and every later one (forget()); the store keeps what those
 steps' transformers recorded, so their next run reuses every piece whose inputs did not change; --cold forgets that too (a cold rebuild). Steps 11
 and 12 are outside the rule (OUTSIDE): they place the release (11, the one copy) or push the store (12); they run in their folder, unchecked.
+waits_for() is the one answer to what a step stands on, by which bake/step_schedule.py runs steps at once; bake/steps_beside.py then tells whose a
+change outside a folder is.
 
     python3 -m bake.step_folders run TAG --work=DIR -- COMMAND...                     one step as bake/release.sh runs it
     python3 -m bake.step_folders recalculate --work=DIR (--step TAG | --from TAG) [--map=MAP]
@@ -37,7 +39,6 @@ import glob
 import hashlib
 import json
 import os
-import re
 import shlex
 import signal
 import shutil
@@ -45,8 +46,8 @@ import subprocess
 import sys
 import time
 
-from bake import recipe
-from bake.shared import common, fault, found_layer, manifest, overlay_defaults, paths, pool_size, reads
+from bake import recipe, steps_beside
+from bake.shared import common, fault, found_layer, manifest, overlay_defaults, paths, pool_size, reads, write_claims
 
 STORE = "store"
 DATA = "data"
@@ -69,15 +70,7 @@ KEEP_GOOD = 1
 WORLD = os.path.join(manifest.PROJECT, "data", "world")
 ASSETS = os.path.join(manifest.PROJECT, "assets")
 GODOT_RUN = "run.sh"
-GODOT_CACHE_FILES = frozenset((
-    ".gdignore", "extension_list.cfg", "global_script_class_cache.cfg", "import.lock",
-    "run-import.log", "scene_groups_cache.cfg", "uid_cache.bin",
-))
-GODOT_CACHE_DIRS = frozenset(("editor", "imported", "shader_cache"))
-GODOT_IMPORTED_FILE = re.compile(r"^.+-[0-9a-f]{32}\.[A-Za-z0-9_.]+$")
-CACHE_KINDS = ("native", "bake-calls", "bake-tasks")
-CALL_CACHES = CACHE_KINDS[1:]
-CACHE_LEFTOVER = re.compile(r"^.+\.pkl\.[0-9]+\.part$")
+
 
 
 class Broke(RuntimeError):
@@ -147,6 +140,24 @@ def links(tag):
     return out
 
 
+def sources(tag):
+    """The steps before `tag` whose files, done.json or piece kinds it reads."""
+    steps, kinds = order(), set(kind_reads(tag))
+    found = {producer for producer in links(tag).values() if producer != DATA}
+    return found | {before for before in steps[:steps.index(tag)] if kinds & set(kind_writes(before))}
+
+
+def waits_for(tag):
+    """The steps before `tag` that must have ended before it starts: those it reads (sources()), those that write a piece kind it writes and
+    those that read one. The first step that reads the others' done.json, every one after it and the OUTSIDE steps wait for all before them."""
+    steps = order()
+    earlier = steps[:steps.index(tag)]
+    if tag in OUTSIDE or any(source == DONE_SOURCE for name in (*earlier, tag) for source, _name in _code(name).reads):
+        return set(earlier)
+    made = set(kind_writes(tag))
+    return sources(tag) | {before for before in earlier if made & (set(kind_writes(before)) | set(kind_reads(before)))}
+
+
 def file_sha(path):
     """A file's sum as a step's key holds it: the found layer by found_layer.sum_of(), any other file by its bytes."""
     if found_layer.is_found(path):
@@ -198,7 +209,7 @@ def _tree_sums(root):
 
 
 def _output_files(out, sums):
-    return {name: _entry(os.path.join(out, name)) for name in sums}
+    return {name: steps_beside.entry(os.path.join(out, name)) for name in sums}
 
 
 def _output_change(work, tag, held):
@@ -208,38 +219,12 @@ def _output_change(work, tag, held):
         path = os.path.join(out, name)
         if not os.path.lexists(path):
             return "its out/ lost " + name
-        current = _entry(path)
+        current = steps_beside.entry(path)
         if files.get(name) != current:
             value = "link:" + current[1] if current[0] == "l" else file_sha(path) if os.path.isfile(path) else None
             if value != digest:
                 return "its out/ changed " + name
     return ""
-
-
-def _entry(path):
-    st = os.lstat(path)
-    if os.path.islink(path):
-        return ["l", os.readlink(path)]
-    return ["f", st.st_size, st.st_mtime_ns, st.st_ino]
-
-
-def _listing(root, skip=None):
-    """{path: [type, ...]} of every file, link and folder under `root` (not following links), `skip` (a folder) left out."""
-    out = {}
-    if not os.path.lexists(root):
-        return out
-    if not os.path.isdir(root) or os.path.islink(root):
-        return {root: _entry(root)}
-    for base, dirs, files in os.walk(root):
-        if skip is not None:
-            dirs[:] = [d for d in dirs if os.path.join(base, d) != skip]
-        for name in dirs:
-            full = os.path.join(base, name)
-            out[full] = _entry(full) if os.path.islink(full) else ["d"]
-        for name in files:
-            full = os.path.join(base, name)
-            out[full] = _entry(full)
-    return out
 
 
 def _store_seq():
@@ -307,103 +292,9 @@ def remove(work, tag):
         shutil.rmtree(base)
 
 
-def _store_listing(store_file, skip=None):
-    store_dir = os.path.dirname(store_file)
-    if not os.path.isdir(store_dir):
-        return {}
-    ignored = {store_file, store_file + "-wal", store_file + "-shm", store_file + "-journal"}
-    return {path: entry for path, entry in _listing(store_dir, skip=skip).items() if path not in ignored}
-
-
-def _tree_digest(folder_path):
-    hasher = hashlib.sha256()
-    for base, dirs, files in os.walk(folder_path):
-        dirs.sort()
-        files.sort()
-        rel_base = os.path.relpath(base, folder_path)
-        for name in dirs:
-            full = os.path.join(base, name)
-            rel = name if rel_base == "." else os.path.join(rel_base, name)
-            kind = _entry(full) if os.path.islink(full) else ["d"]
-            hasher.update(("%s\0%s\n" % (rel, json.dumps(kind))).encode())
-        for name in files:
-            full = os.path.join(base, name)
-            rel = name if rel_base == "." else os.path.join(rel_base, name)
-            hasher.update(("%s\0%s\n" % (rel, json.dumps(_entry(full)))).encode())
-    return ["tree", hasher.hexdigest()]
-
-
-def _godot_listing(godot_dir, strict=False):
-    if not godot_dir or not os.path.lexists(godot_dir):
-        return {}
-    if os.path.islink(godot_dir) or not os.path.isdir(godot_dir):
-        return {godot_dir: _entry(godot_dir)}
-    out = {godot_dir: ["d"]} if strict else {}
-    with os.scandir(godot_dir) as entries:
-        sorted_entries = sorted(entries, key=lambda e: e.name)
-    for entry in sorted_entries:
-        name, full = entry.name, entry.path
-        if entry.is_symlink():
-            out[full] = _entry(full)
-        elif entry.is_dir(follow_symlinks=False):
-            if strict:
-                if name == "imported":
-                    out[full] = _tree_digest(full)
-                else:
-                    out[full] = ["d"]
-                    out.update(_listing(full))
-            elif name not in GODOT_CACHE_DIRS:
-                out[full] = ["d"]
-                out.update(_listing(full))
-            elif name == "imported":
-                with os.scandir(full) as sub_entries:
-                    for sub in sub_entries:
-                        if sub.is_symlink():
-                            out[sub.path] = _entry(sub.path)
-                        elif sub.is_dir(follow_symlinks=False):
-                            out[sub.path] = ["d"]
-                            out.update(_listing(sub.path))
-                        elif not GODOT_IMPORTED_FILE.match(sub.name):
-                            out[sub.path] = _entry(sub.path)
-            else:
-                for base, dirs, files in os.walk(full):
-                    for child in dirs + files:
-                        path = os.path.join(base, child)
-                        if os.path.islink(path):
-                            out[path] = _entry(path)
-        elif strict or name not in GODOT_CACHE_FILES:
-            out[full] = _entry(full)
-    return out
-
-
-def _cache_listing(cache_dirs):
-    out = {}
-    for kind, folder_path in cache_dirs:
-        if not os.path.lexists(folder_path):
-            continue
-        if os.path.islink(folder_path) or not os.path.isdir(folder_path):
-            out[folder_path] = _entry(folder_path)
-            continue
-        for base, dirs, files in os.walk(folder_path):
-            rel = os.path.relpath(base, folder_path)
-            depth = 0 if rel == "." else rel.count(os.sep) + 1
-            for name in dirs:
-                full = os.path.join(base, name)
-                if os.path.islink(full) or kind == "native" or depth >= 1:
-                    out[full] = _entry(full) if os.path.islink(full) else ["d"]
-            for name in files:
-                full = os.path.join(base, name)
-                allowed = (kind == "native" and depth == 0 and name.endswith(".so")) or (
-                    kind in CALL_CACHES and depth == 1 and name.endswith(".pkl"))
-                if os.path.islink(full) or not allowed:
-                    out[full] = _entry(full)
-    return out
-
-
-def _swept(path, now, cache_dirs):
-    """Whether `path` is a killed run's half-written cache entry that the step's own prune removed (call_cache.TaskStore.prune()): gone, never new."""
-    base, name = os.path.split(path)
-    return path not in now and bool(CACHE_LEFTOVER.match(name)) and any(kind in CALL_CACHES and os.path.dirname(base) == at for kind, at in cache_dirs)
+def _world(work, base, before):
+    return steps_beside.world(work, base, os.path.join(manifest.PROJECT, "data"), before.get("store"), before.get("godot"),
+                              before.get("godot_strict", False), before.get("caches", ()))
 
 
 def prepare(work, tag, argv=()):
@@ -446,24 +337,18 @@ def prepare(work, tag, argv=()):
             if common:
                 os.makedirs(os.path.join(common, "godot-slots"), exist_ok=True)
         if code.entry:
-            cache_dirs = [[kind, os.path.abspath(paths.cache(kind, create=True))] for kind in CACHE_KINDS]
+            cache_dirs = [[kind, os.path.abspath(paths.cache(kind, create=True))] for kind in steps_beside.CACHE_KINDS]
     elif tag not in OUTSIDE:
-        cache_dirs = [[kind, os.path.abspath(paths.cache(kind, create=False))] for kind in CACHE_KINDS]
+        cache_dirs = [[kind, os.path.abspath(paths.cache(kind, create=False))] for kind in steps_beside.CACHE_KINDS]
     store_file = os.path.abspath(paths.bake_store())
-    listing = _listing(work, skip=base)
-    listing.update(_listing(os.path.join(manifest.PROJECT, "data")))
-    listing.update(_store_listing(store_file, skip=base))
-    listing.update(_godot_listing(godot_dir, strict=not godot))
-    listing.update(_cache_listing(cache_dirs))
-    before = {"argv": _normalized(argv, work), "seq": _store_seq(), "listing": listing,
-              "store": store_file, "godot": godot_dir, "godot_strict": not godot, "caches": cache_dirs}
+    before = {"argv": _normalized(argv, work), "seq": _store_seq(), "store": store_file, "godot": godot_dir, "godot_strict": not godot,
+              "caches": cache_dirs}
+    before["listing"] = _world(work, base, before)
+    if os.environ.get(steps_beside.ENV) and not godot:
+        before["godot_loose"] = steps_beside.godot_listing(godot_dir)
     with open(os.path.join(base, BEFORE), "w") as handle:
         json.dump(before, handle)
     return before
-
-
-def _moved(before, now):
-    return sorted(path for path in set(before) | set(now) if before.get(path) != now.get(path))
 
 
 def step_data(tag):
@@ -520,21 +405,16 @@ def touched(tag, record):
 
 def _outside_problems(work, tag, record=None):
     """([problems], the step's BEFORE record): what changed outside the step's folder and the piece kinds written without a declaration;
-    the kinds the step's record says it wrote count whether or not the journal saw a change."""
+    the kinds the step's record says it wrote count whether or not the journal saw a change. What a step that ran at the same time owns is
+    left out (bake/steps_beside.py)."""
     base = folder(work, tag)
     with open(os.path.join(base, BEFORE)) as handle:
         before = json.load(handle)
-    now = _listing(work, skip=base)
-    now.update(_listing(os.path.join(manifest.PROJECT, "data")))
-    if before.get("store"):
-        now.update(_store_listing(before["store"], skip=base))
-    now.update(_godot_listing(before.get("godot"), strict=before.get("godot_strict", False)))
-    cache_dirs = before.get("caches", ())
-    now.update(_cache_listing(cache_dirs))
-    problems = ["changed %s, outside its folder" % path for path in _moved(before["listing"], now) if not _swept(path, now, cache_dirs)]
-    written = _kinds_since(before["seq"])
-    wrote = set(written) | set((record or {}).get("written", ()))
-    problems += ["wrote piece kind %s, which it does not declare" % kind for kind in sorted(wrote) if kind not in kind_writes(tag)]
+    now, journal = _world(work, base, before), _kinds_since(before["seq"])
+    beside = steps_beside.near(tag)
+    problems = steps_beside.changed(work, tag, before, now, beside)
+    problems += steps_beside.wrote(work, tag, journal, (record or {}).get("written", ()), beside,
+                                   {name: kind_writes(name) for name in (tag, *beside)})
     return problems, before
 
 
@@ -549,8 +429,7 @@ def check(work, tag, record=None, ran=None):
     declared = set(file_writes(tag))
     problems += ["left %s in out/, which it does not declare" % os.path.join(out, name) for name in sorted(left - declared)]
     problems += ["made no %s, which it declares" % os.path.join(out, name) for name in sorted(declared - left)]
-    journal = _kinds_since(before["seq"])
-    written = sorted(set(journal) | set(kind_writes(tag)))
+    written = sorted(set(kind_writes(tag)))
     transformers = sorted((record or {}).get("transformers", ()))
     read_kinds = set(kind_reads(tag))
     selected_map = _selected_map(before["argv"], work)
@@ -559,7 +438,7 @@ def check(work, tag, record=None, ran=None):
                  "Code.sources or Code.data, or take its parts through bake/shared/keyed_table.py)" % ("the map" if layer == MAP else layer) for layer in layers if not watches(tag, layer)]
     if record is not None:
         problems += _record_problems(tag, record)
-        problems += ["read piece kind %s, which it does not declare" % kind for kind in sorted(set(record.get("kinds", {})) - set(written) - read_kinds)]
+        problems += ["read piece kind %s, which it does not declare" % kind for kind in sorted(set(record.get("kinds", {})) - set(record.get("written", ())) - set(written) - read_kinds)]
     if problems:
         raise Broke("step %s broke its folder rule:\n  %s" % (tag, "\n  ".join(problems)))
     _read_only(out)
@@ -1047,7 +926,7 @@ def _writable_binds(work_real, world_real, project_real, parent_real, code, env)
             add(os.path.dirname(os.path.abspath(paths.bake_store())))
         if code.entry:
             cache_root = env.get("MUME_CACHE") or paths.cache(create=False)
-            for kind in CACHE_KINDS:
+            for kind in steps_beside.CACHE_KINDS:
                 add(os.path.join(cache_root, kind))
     return seen
 
@@ -1219,6 +1098,9 @@ def run(tag, work, command, manual_from=None, recalculate=False):
     from bake.shared import step_record
     env.pop(step_record.PARENT, None)
     env.pop(step_record.INPUT_SUMS, None)
+    env.pop(write_claims.ENV, None)
+    if env.pop(steps_beside.ENV, None):
+        env[write_claims.ENV] = os.path.join(tmp, steps_beside.CLAIMS)
     if code.entry and tag not in OUTSIDE:
         sums = linked_sums(work, tag)
         if sums is not None:

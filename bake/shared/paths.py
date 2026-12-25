@@ -299,7 +299,7 @@ def read_json(path, missing_ok=False, default=None):
 def write_json(path, data, sort_keys=False):
     """Writes `data` as JSON (indent 1, non-ASCII kept, a trailing newline) through a temporary file and an atomic
     replace, so a stopped run never leaves half a file."""
-    temporary = path + '.tmp'
+    temporary = '%s.%d.tmp' % (path, os.getpid())
     with open(temporary, 'w', encoding='utf-8') as handle:
         json.dump(data, handle, ensure_ascii=False, indent=1, sort_keys=sort_keys)
         handle.write('\n')

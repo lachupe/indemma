@@ -31,6 +31,7 @@ import os
 import sqlite3
 import urllib.parse
 
+from bake.shared import write_claims
 from bake.shared.paths import STORE_ENV, bake_store as store_path  # noqa: F401
 
 SCHEMA = """
@@ -152,6 +153,8 @@ class KindRecord:
         if kind in target:
             return
         target.add(kind)
+        if how == "w":
+            write_claims.wrote_kind(kind)
         if os.getpid() != self.owner and self.spool is not None:
             handle = os.open(self.spool, os.O_WRONLY | os.O_APPEND)
             try:
