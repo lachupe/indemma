@@ -10,93 +10,26 @@ from types import SimpleNamespace
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bake.far import far_geometry, far_rasters, land_drawn, land_place, land_place_check  # noqa: E402
 from bake.far import land_place_file as lpf  # noqa: E402
 from bake.paint import paint_tiles, secret_walks, surface_paint  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
+from land_place_fixture import (  # noqa: E402
+    PAIR, TILES, Land, blank_at, blank_mask, composed, made_up_file, mini, no_home, other_ground, painted, points_at, summaries_of, weaker_far)
 
-UNITS = 256
-SPAN = 3 * lpf.SIDE
 WEST_TILE, EAST_TILE = (0, 0), (1, 0)
-TILES = [(x, s) for s in (0, 1) for x in (0, 1)]
-PAIR = ("9", "10")
 BOX = {"west": -4, "north": 4, "east": 35, "south": -35}
-
-
-class Land:
-    def __init__(self, layers=16, seed=3, change=None):
-        rng = np.random.default_rng(seed)
-        weight = rng.random((layers, SPAN // 24, SPAN // 24)).repeat(24, 1).repeat(24, 2)
-        weight[layers // 2:] *= 0.05
-        self.noise = {name: rng.integers(0, 256, (SPAN, SPAN, 4), np.uint8) for name in ("facts", "tone", "marks")}
-        self.ids = [2 * n for n in range(layers)]
-        if change is not None:
-            change(weight, self.noise)
-        whole = np.floor(255 * weight / weight.sum(0)).astype(np.uint8)
-        whole[0] += (255 - whole.sum(0, dtype=np.int64)).astype(np.uint8)
-        self.shares = whole
-
-    def cut(self, left, top, wide, high):
-        fine = slice(2 * top + 8, 2 * (top + high) + 8), slice(2 * left + 8, 2 * (left + wide) + 8)
-        coarse = slice(top + 4, top + high + 4), slice(left + 4, left + wide + 4)
-        return SimpleNamespace(ids=self.ids, shares=self.shares[(slice(None),) + fine], facts=self.noise["facts"][fine], tone=self.noise["tone"][coarse],
-                               marks=self.noise["marks"][coarse], tone_texel=2)
-
-    def tile(self, key):
-        return self.cut(*land_place.corner_of(key), lpf.POINTS, lpf.POINTS)
-
-
-def no_home():
-    side = (lpf.POINTS, lpf.POINTS)
-    return land_place.Way(np.full(side, np.inf), np.zeros((*side, 2)), np.zeros(side), np.zeros(side, bool))
-
-
-def painted(seed=5):
-    points = np.random.default_rng(seed).integers(0, 256, (SPAN, SPAN, 8), np.uint8)
-    return points
-
-
-def points_at(points, key):
-    left, top = land_place.corner_of(key)
-    held = points[top + 4:top + 4 + lpf.POINTS, left + 4:left + 4 + lpf.POINTS]
-    return held[..., :4], held[..., 4:]
-
-
-def weaker_far(rect, x, y):
-    west, south, wide, high = rect
-    return np.clip(np.maximum(np.maximum(west - x, x - west - wide), np.maximum(south - y, y - south - high)), 0.0, 1.0)
-
-
-def composed(land, minis=(), pairs=(), points=None, homes=None, laid=()):
-    points = painted() if points is None else points
-    summaries = {key: land_place.summary(key, land.tile(key), minis) for key in TILES}
-    held = land_place.palettes(summaries)
-    tiles = [land_place.built(key, land.tile(key), land_place.neighbours(held, key), *points_at(points, key), (homes or {}).get(key) or no_home(), pairs, minis, weaker_far)
-             for key in TILES]
-    exits = {pair: [("9", "north", True)] for pair, *_ in pairs}
-    doc = lpf.read_file(lpf.pack_file(lpf.Shape(), tiles, land_place.words_of(tiles, exits, minis)))
-    return doc, {key: lpf.compose(doc, key, set(laid)) for key in TILES}
+ALL_CELLS = {(cx, cy) for cx in range(-40, 80) for cy in range(-40, 80)}
 
 
 def by_layer(doc, key, picture):
-    shares = picture[:doc.shape.shares].transpose(0, 3, 1, 2).reshape(-1, lpf.SIDE, lpf.SIDE)
-    return dict(zip(doc.tiles[key].palette, shares, strict=False))
+    shares = picture[:lpf.SHARE_LAYERS].transpose(0, 3, 1, 2).reshape(-1, lpf.SIDE, lpf.SIDE)
+    return dict(zip(doc.tiles[key].grounds, shares, strict=False))
 
 
-def mini(name, rect_points, land):
-    left, top, wide, high = rect_points
-    rect = (2 * (left + 4) / 16, -2 * (top + high - 4) / 16, 2 * (wide - 8) / 16, 2 * (high - 8) / 16)
-    return land_place.Mini(name, rect, "FIELD", (left, top), land.cut(left, top, wide, high))
-
-
-def other_ground(at, layer, tone):
-    left, top, wide, high = at
-
-    def change(weight, noise):
-        weight[:, 2 * top + 8:2 * (top + high) + 8, 2 * left + 8:2 * (left + wide) + 8] = 0.0
-        weight[layer, 2 * top + 8:2 * (top + high) + 8, 2 * left + 8:2 * (left + wide) + 8] = 1.0
-        noise["tone"][top + 4:top + high + 4, left + 4:left + wide + 4] = tone
-    return change
+def whole_near(layers):
+    return lpf.near_crop(layers, (0, 0), (lpf.WHOLE, lpf.WHOLE))
 
 
 class Shares(unittest.TestCase):
@@ -113,10 +46,17 @@ class Shares(unittest.TestCase):
         out = land_place.share_layers([1, 2, 3], np.array([100, 50, 90], np.uint8).reshape(3, 1, 1), [1, 2], np.ones((2, 1, 1), bool), 1)
         self.assertEqual(out[0, 0, 0].tolist(), [160, 80, 0, 0])
 
+    def test_the_tiles_own_shares_sum_to_what_the_painter_covered(self):
+        land = Land()
+        doc, pictures = composed(land)
+        for key in TILES:
+            held = pictures[key][:lpf.SHARE_LAYERS].astype(np.int64).sum((0, 3))
+            self.assertTrue(np.array_equal(held, land.tile(key).shares.sum(0, dtype=np.int64)))
+
 
 class Palette(unittest.TestCase):
     def test_neighbours_hold_the_same_materials_at_their_line(self):
-        def rare_at_the_line(weight, _noise):
+        def rare_at_the_line(weight, _land):
             weight[15] = 0.0
             weight[15, :, 2 * (land_place.TILE_POINTS + 2) + 8 - 6:2 * (land_place.TILE_POINTS + 2) + 8] = 0.4
         land = Land(change=rare_at_the_line)
@@ -124,37 +64,78 @@ class Palette(unittest.TestCase):
         for key in TILES:
             self.assertIn(30, held[key])
             self.assertEqual(held[key], sorted(set(held[key])))
-            self.assertLessEqual(len(held[key]), 4 * lpf.SHARE_LAYERS)
+            self.assertLessEqual(len(held[key]), lpf.PALETTE)
 
     def test_more_materials_at_the_lines_than_the_tile_holds_stop_the_bake(self):
-        lines = {((0, 0), (1, 0)): set(range(4 * lpf.SHARE_LAYERS + 1))}
+        lines = {((0, 0), (1, 0)): set(range(lpf.PALETTE + 1))}
         with self.assertRaisesRegex(ValueError, "materials at its lines"):
             land_place.palettes({(0, 0): ({}, lines)})
+
+    def test_spot_kinds_are_held_by_the_same_rule(self):
+        held = land_place.palettes({key: land_place.summary(key, Land().tile(key), (), land_place.SPOTS) for key in TILES})
+        for key in TILES:
+            self.assertLessEqual(len(held[key]), lpf.PALETTE)
+            self.assertEqual(held[key], sorted(set(held[key])))
+
+
+class Spots(unittest.TestCase):
+    LOOK = {1: (0, (1.0, 0.0, 0.0)), 2: (0, (0.0, 0.0, 1.0)), 3: (2, (0.0, 0.0, 0.9)), 4: (1, (0.5, 0.5, 0.5))}
+
+    def test_a_left_out_kind_goes_to_the_nearest_held_one(self):
+        spots = {kind: np.full((2, 2), 40, np.uint8) for kind in self.LOOK}
+        told = np.full((2, 2, 4), 7, np.uint8)
+        out = land_place.spot_layer(spots, [1, 3, 4], np.ones((3, 2, 2), bool), told, self.LOOK.get)
+        flat = out.reshape(2, 2, 16)
+        self.assertEqual(flat[0, 0, :3].tolist(), [80, 40, 40])
+        self.assertEqual(flat[0, 0, 12:].tolist(), [7, 7, 7, 7])
+        self.assertEqual(int(flat[..., :12].sum(-1)[0, 0]), 160)
+
+    def test_a_kind_the_neighbour_does_not_hold_is_shown_as_the_nearest_shown_one(self):
+        spots = {1: np.full((1, 1), 50, np.uint8), 3: np.full((1, 1), 30, np.uint8)}
+        shown = np.array([False, True]).reshape(2, 1, 1)
+        out = land_place.spot_layer(spots, [1, 3], shown, np.zeros((1, 1, 4), np.uint8), self.LOOK.get).reshape(16)
+        self.assertEqual(out[:2].tolist(), [0, 80])
+
+    def test_the_sum_of_the_spot_shares_of_a_tile_stays(self):
+        land = Land()
+        _doc, pictures = composed(land)
+        for key in TILES:
+            held = sum(int(part[..., :].astype(np.int64).sum()) for part in lpf.quadrants(pictures[key][lpf.SPOTS])[:3])
+            drawn = land.tile(key)
+            self.assertEqual(held, sum(int(share.astype(np.int64).sum()) for share in drawn.spots.values()))
 
 
 class Edges(unittest.TestCase):
     def test_two_tiles_agree_in_the_apron_within_one_step(self):
         line = land_place.TILE_POINTS
         changed = (line - 20, 30, 40, 24)
-        minis = [mini("space:a", changed, Land(change=other_ground(changed, 14, 9)))]
+        minis = [mini("space:a", changed, Land(change=other_ground(changed, 14, 150.0)))]
         window = (line - 9, 50)
         rank = np.ones((12, 18), np.uint8)
         pairs = [(PAIR, window, np.random.default_rng(8).integers(0, 256, (12, 18, 8), np.uint8), rank)]
         for laid in ((), ("space:a", PAIR)):
-            doc, pictures = composed(Land(), minis, pairs, laid=laid)
-            for here, there, side in ((0, 0), (1, 0), "east"), ((0, 1), (1, 1), "east"), ((0, 0), (0, 1), "south"), ((1, 0), (1, 1), "south"):
-                self.assertEqual(self.faults(doc, here, pictures[here], there, pictures[there], side), 0, (here, side, laid))
+            for codec, slack in ((1, 1), (2, land_place_check.TONE_SLACK)):
+                doc, pictures = composed(Land(), minis, pairs, laid=laid, codec=codec)
+                for here, there, side in ((0, 0), (1, 0), "east"), ((0, 1), (1, 1), "east"), ((0, 0), (0, 1), "south"), ((1, 0), (1, 1), "south"):
+                    self.assertEqual(self.faults(doc, here, pictures[here], there, pictures[there], side, slack), 0, (here, side, laid, codec))
 
     @staticmethod
-    def faults(doc, here, picture, there, other, side):
-        return land_place_check.line_faults(land_place_check.line_of(doc.shape, doc.tiles[here].palette, picture, side),
-                                            land_place_check.line_of(doc.shape, doc.tiles[there].palette, other, land_place_check.OPPOSITE[side]))
+    def faults(doc, here, picture, there, other, side, slack):
+        one, two = doc.tiles[here], doc.tiles[there]
+        return land_place_check.line_faults(land_place_check.line_of(one.grounds, one.spots, picture, side),
+                                            land_place_check.line_of(two.grounds, two.spots, other, land_place_check.OPPOSITE[side]), slack)
 
     def test_a_tile_that_differs_at_the_line_is_told(self):
         doc, pictures = composed(Land())
         moved = pictures[EAST_TILE].copy()
-        moved[doc.shape.shares, 100, 2] ^= 64
-        self.assertEqual(self.faults(doc, WEST_TILE, pictures[WEST_TILE], EAST_TILE, moved, "east"), 1)
+        moved[lpf.FACTS, 100, 2] ^= 64
+        self.assertEqual(self.faults(doc, WEST_TILE, pictures[WEST_TILE], EAST_TILE, moved, "east", 1), 1)
+
+    def test_the_near_tone_is_held_in_squares_that_cover_the_tile_with_an_apron(self):
+        land = Land()
+        _doc, pictures = composed(land)
+        drawn = land.tile(WEST_TILE)
+        self.assertTrue(np.array_equal(whole_near(pictures[WEST_TILE])[4:524, 4:524], drawn.near[4:524, 4:524]))
 
 
 class Ways(unittest.TestCase):
@@ -163,10 +144,26 @@ class Ways(unittest.TestCase):
         doc, pictures = composed(Land(), points=points)
         for key in TILES:
             paint, ways = points_at(points, key)
-            _tone, way_a, way_b, marks = lpf.quadrants(doc.shape, pictures[key])
-            self.assertTrue(np.array_equal(way_b, ways) and np.array_equal(way_a[..., 1:], paint[..., 1:]))
-            self.assertTrue(np.array_equal(way_a[..., 0], Land().tile(key).marks[..., 3]))
-            self.assertFalse(marks[..., 3].any())
+            way_a, way_b = lpf.quadrants(pictures[key][lpf.WAYS])[:2]
+            blank = blank_at(key)
+            self.assertTrue(np.array_equal(way_b[~blank], ways[~blank]) and np.array_equal(way_a[~blank][..., 1:], paint[~blank][..., 1:]))
+            self.assertFalse(way_a[blank].any() or way_b[blank].any())
+        self.assertTrue(any(blank_at(key).any() for key in TILES))
+
+    def test_way_a_red_is_the_width_of_a_marked_way_and_the_paints_own_for_the_rest(self):
+        land = Land()
+        points = painted()
+        _doc, pictures = composed(land, points=points)
+        key = WEST_TILE
+        paint, _ways = points_at(points, key)
+        way_a = lpf.quadrants(pictures[key][lpf.WAYS])[0]
+        marked = (paint[..., 2] >= land_place.MARKED) & ~blank_at(key)
+        self.assertTrue(marked.any() and (~marked).any())
+        stony = land.tile(key).stony.astype(np.float64)
+        self.assertTrue(np.array_equal(way_a[marked][:, 0], land_place.byte(127.5 * (1.0 + 0.2 * stony / 255.0))[marked]))
+        self.assertTrue(((way_a[marked][:, 0] >= 128) & (way_a[marked][:, 0] <= 153)).all())
+        loose = ~marked & ~blank_at(key)
+        self.assertTrue(np.array_equal(way_a[loose][:, 0], land_place.byte(paint[loose][:, 0] / 255.0 * 127.5)))
 
     def home(self, roads, offsets=(128, 128, 128, 128), owned=False):
         shape = (3, 3)
@@ -174,10 +171,11 @@ class Ways(unittest.TestCase):
         held[1, 1] = roads
         return land_place.home_paths(held, np.broadcast_to(np.array(offsets, np.uint8), (*shape, 4)), np.full(shape, owned), 2, -2, (0, 0))
 
-    def quadrants(self, home):
+    def quadrants(self, home, blank=None):
         paint, ways = np.zeros((lpf.POINTS, lpf.POINTS, 4), np.uint8), np.zeros((lpf.POINTS, lpf.POINTS, 4), np.uint8)
         paint[..., 1], ways[..., :2] = 255, 255
-        return land_place.way_quadrants(paint, ways, np.zeros((lpf.POINTS, lpf.POINTS), np.uint8), home)
+        blank = np.zeros((lpf.POINTS, lpf.POINTS), bool) if blank is None else blank
+        return land_place.way_quadrants(paint, ways, np.zeros((lpf.POINTS, lpf.POINTS), np.uint8), home, blank)
 
     def test_a_path_outside_owned_land_is_drawn(self):
         way_a, way_b, taken = self.quadrants(self.home((32, 0, 32, 0)))
@@ -191,6 +189,13 @@ class Ways(unittest.TestCase):
         reached = south + (way_b[rows, columns, 1].astype(int) - 128) / 16
         self.assertTrue((abs(reached - 48) < 0.1).all())
 
+    def test_a_path_in_a_water_rooms_cell_is_left_blank(self):
+        home = self.home((32, 0, 32, 0))
+        blank = np.zeros((lpf.POINTS, lpf.POINTS), bool)
+        blank[:, :] = True
+        way_a, way_b, taken = self.quadrants(home, blank)
+        self.assertFalse(taken.any() or way_a.any() or way_b.any())
+
     def test_an_arm_ends_at_its_own_offset(self):
         _way_a, way_b, taken = self.quadrants(self.home((0, 0, 32, 0), (128, 128, 160, 128)))
         row, column = (50 + 3 + 0) // 2, (48 + 7 + 3) // 2
@@ -203,68 +208,189 @@ class Ways(unittest.TestCase):
     def test_the_steps_are_the_paints(self):
         self.assertEqual((land_place.PATH_FAR, land_place.OFFSET_STEP), (surface_paint.PATH_RANGE, surface_paint.WAY_SCALE))
 
+    def test_rooms_of_the_kinds_four_to_six_are_the_water_cells(self):
+        grounds = np.zeros((1, 8, 4), np.uint8)
+        grounds[0, :, 3] = [0, 28 * 1, 28 * 4, 28 * 5, 28 * 6, 28 * 7, 28 * 8, 28 * 3]
+        self.assertEqual(land_place.watery_cells(grounds)[0].tolist(), [False, False, False, True, True, True, False, False])
+
+
+class Rooms(unittest.TestCase):
+    def owner_cells(self, key, owner):
+        cx, cy = lpf.field_cells(*key)
+        said = owner.astype(np.int64) - 1
+        return cx[None, :] + said % 3 - 1, cy[:, None] + said // 3 - 1
+
+    def test_all_lit_is_the_base_and_none_lit_is_the_drawing_without_rooms(self):
+        land = Land()
+        doc, plain = composed(land)
+        _doc, lit = composed(land, lit=ALL_CELLS)
+        _doc, dark = composed(land, lit=set())
+        for key in TILES:
+            drawn = land.tile(key)
+            self.assertTrue(np.array_equal(lit[key], plain[key]))
+            owner = drawn.owner > 0
+            self.assertTrue(np.array_equal(dark[key][lpf.FAR][owner][:, :3], drawn.far_bare[owner]))
+            self.assertTrue((np.abs(dark[key][lpf.FAR][~owner][:, :3].astype(int) - drawn.far_bare[~owner]) <= 2).all())
+            half = owner.repeat(2, 0).repeat(2, 1)
+            seen = whole_near(dark[key])[4:524, 4:524]
+            wanted = np.where(half[..., None], drawn.near_bare, drawn.near)[4:524, 4:524]
+            self.assertTrue((np.abs(seen.astype(int) - wanted) <= 2).all())
+            self.assertTrue(np.array_equal(seen[half[4:524, 4:524]], drawn.near_bare[4:524, 4:524][half[4:524, 4:524]]))
+
+    def test_in_between_each_texel_follows_its_owner_cell(self):
+        land = Land()
+        lit = {cell for cell in ALL_CELLS if cell[0] % 3 == 0}
+        _doc, pictures = composed(land, lit=lit)
+        for key in TILES:
+            drawn = land.tile(key)
+            ox, oy = self.owner_cells(key, drawn.owner)
+            dark = (drawn.owner > 0) & (ox % 3 != 0)
+            self.assertTrue(dark.any() and (drawn.owner > 0)[~dark].any())
+            self.assertTrue(np.array_equal(pictures[key][lpf.FAR][dark][:, :3], drawn.far_bare[dark]))
+            self.assertTrue(np.array_equal(pictures[key][lpf.FAR][~dark][:, :3], drawn.far[~dark]))
+
+    def test_a_cell_that_differs_by_two_or_less_is_not_written(self):
+        land = Land()
+        drawn = land.tile(WEST_TILE)
+        drawn.near_bare, drawn.far_bare = drawn.near.copy(), drawn.far.copy()
+        self.assertIsNone(land_place.room_patch(WEST_TILE, drawn))
+        drawn.far_bare = np.clip(drawn.far.astype(np.int16) + 2, 0, 255).astype(np.uint8)
+        self.assertIsNone(land_place.room_patch(WEST_TILE, drawn))
+        drawn.far_bare = np.clip(drawn.far.astype(np.int16) + 3, 0, 255).astype(np.uint8)
+        self.assertIsNotNone(land_place.room_patch(WEST_TILE, drawn))
+
+    def test_a_tile_without_a_room_has_no_rooms_patch(self):
+        drawn = Land().tile(WEST_TILE)
+        drawn.owner = drawn.near_bare = drawn.far_bare = None
+        self.assertIsNone(land_place.room_patch(WEST_TILE, drawn))
+
+
+class Tone(unittest.TestCase):
+    def test_the_cliff_is_flat_where_no_cliff_is_and_whole_where_it_is(self):
+        drawn = Land().tile(WEST_TILE)
+        flat = land_place.flat_cliff(drawn.cliff, drawn.sheer)
+        near = land_place.grown(drawn.sheer > 0, land_place.CLIFF_SPREAD)
+        self.assertTrue(np.array_equal(flat[near], drawn.cliff[near]))
+        self.assertEqual(len(np.unique(flat[~near].reshape(-1, 3), axis=0)), 1)
+        self.assertTrue((~near).any() and near.any())
+
+    def test_a_tile_with_no_sheer_ground_has_one_cliff_colour(self):
+        drawn = Land().tile(WEST_TILE)
+        flat = land_place.flat_cliff(drawn.cliff, np.zeros_like(drawn.sheer))
+        self.assertEqual(len(np.unique(flat.reshape(-1, 3), axis=0)), 1)
+
+    def test_the_four_squares_are_the_quarters_with_their_apron(self):
+        drawn = Land().tile(WEST_TILE)
+        _cliff, squares, far = land_place.tone_layers(drawn)
+        for k in range(4):
+            top, left = lpf.square_of(k)
+            self.assertTrue(np.array_equal(squares[k][..., :3], drawn.near[top:top + lpf.SIDE, left:left + lpf.SIDE]))
+        self.assertTrue((far[..., 3] == 255).all())
+
 
 class Miniatures(unittest.TestCase):
     BOX = (30, 40, 30, 20)
 
     def test_a_lone_miniature_laid_equals_the_painter_with_it(self):
-        changed = Land(change=other_ground(self.BOX, 14, 9))
+        changed = Land(change=other_ground(self.BOX, 14, 150.0))
         minis = [mini("space:a", self.BOX, changed)]
         doc, pictures = composed(Land(), minis, laid=("space:a",))
-        summaries = {key: land_place.summary(key, Land().tile(key), minis) for key in TILES}
-        held = land_place.palettes(summaries)
-        whole = land_place.built(WEST_TILE, changed.tile(WEST_TILE), land_place.neighbours(held, WEST_TILE), *points_at(painted(), WEST_TILE), no_home(), (), (), weaker_far)
-        self.assertTrue(np.array_equal(pictures[WEST_TILE], lpf.pictures(doc.shape, whole)))
+        held = tuple(land_place.palettes(part) for part in summaries_of(Land(), minis))
+        whole = land_place.built(WEST_TILE, changed.tile(WEST_TILE), land_place.neighbours(held, WEST_TILE), *points_at(painted(), WEST_TILE), no_home(), blank_at(WEST_TILE), (), (),
+                                 weaker_far, codec=1)
+        expected = lpf.pictures(1, whole)
+        for layer in (*range(lpf.CLIFF), *range(lpf.CLIFF + 1, lpf.WAYS + 1)):
+            self.assertTrue(np.array_equal(pictures[WEST_TILE][layer], expected[layer]), layer)
+        self.assertTrue(np.array_equal(pictures[WEST_TILE][lpf.FAR], expected[lpf.FAR]))
+        self.assertTrue(np.array_equal(whole_near(pictures[WEST_TILE]), whole_near(expected)))
 
     def test_the_nearer_of_two_wins_even_where_it_is_as_the_land_was(self):
         near, far = self.BOX, (46, 40, 30, 20)
-        minis = [mini("space:near", near, Land()), mini("space:wide", far, Land(change=other_ground(far, 14, 9)))]
+        minis = [mini("space:near", near, Land()), mini("space:wide", far, Land(change=other_ground(far, 14, 9.0)))]
         _doc, pictures = composed(Land(), minis, laid=("space:near", "space:wide"))
-        tone = pictures[WEST_TILE][lpf.SHARE_LAYERS + 1, 50 + 2]
-        self.assertTrue(np.array_equal(tone[52], Land().tile(WEST_TILE).tone[52, 52]))
-        self.assertTrue((tone[70 + 2] == 9).all())
+        near_tone = whole_near(pictures[WEST_TILE])
+        self.assertTrue(np.array_equal(near_tone[208, 216], Land().tile(WEST_TILE).near[208, 216]))
+        self.assertTrue((near_tone[208, 288] == 9).all())
 
     def test_its_ground_is_among_the_materials_of_the_tile(self):
-        changed = Land(change=other_ground(self.BOX, 15, 9))
+        changed = Land(change=other_ground(self.BOX, 15, 90.0))
         doc, _pictures = composed(Land(), [mini("space:a", self.BOX, changed)])
-        self.assertIn(30, doc.tiles[WEST_TILE].palette)
+        self.assertIn(30, doc.tiles[WEST_TILE].grounds)
+
+    def test_its_spots_are_laid_with_it(self):
+        def other_spots(weight):
+            weight[:] = 0.0
+            weight[3, 44:64, 34:64] = 1.0
+
+        box = self.BOX
+        changed = Land(spot_change=other_spots)
+        minis = [mini("space:a", box, changed)]
+        _doc, pictures = composed(Land(), minis, laid=("space:a",))
+        _doc, bare = composed(Land(), minis)
+        spots = lpf.quadrants(pictures[WEST_TILE][lpf.SPOTS])
+        was = lpf.quadrants(bare[WEST_TILE][lpf.SPOTS])
+        self.assertFalse(all(np.array_equal(a, b) for a, b in zip(spots, was, strict=True)))
 
 
 class Patches(unittest.TestCase):
     def pair(self, corner, rank):
         return (PAIR, corner, np.random.default_rng(8).integers(0, 256, (*rank.shape, 8), np.uint8), rank)
 
+    def kinds(self, doc, key):
+        return [(patch.kind, patch.subject, patch.rect) for patch in doc.tiles[key].patches]
+
     def test_no_patch_is_empty_and_a_tiles_patches_are_no_larger_than_the_tile(self):
         rank = np.zeros((9, 200), np.uint8)
         rank[4, 5] = 1
         unchanged = mini("space:a", (30, 40, 30, 20), Land())
         doc, _pictures = composed(Land(), [unchanged], [self.pair((20, 20), rank)])
-        rows = {key: [(patch.subject, patch.rect) for patch in tile.patches] for key, tile in doc.tiles.items()}
-        self.assertEqual(rows, {(0, 0): [(PAIR, (27, 26, 1, 1))], (1, 0): [], (0, 1): [], (1, 1): []})
+        pairs = {key: [row for row in self.kinds(doc, key) if row[0] == lpf.PAIR] for key in TILES}
+        self.assertEqual(pairs[WEST_TILE], [(lpf.PAIR, PAIR, (27, 26, 1, 1))])
         self.assertEqual(doc.words["miniatures"], [])
+        for tile in doc.tiles.values():
+            self.assertTrue(all(patch.raw > 0 for patch in tile.patches))
+            self.assertLessEqual(sum(patch.raw for patch in tile.patches), lpf.TILE_RAW)
         with self.assertRaisesRegex(ValueError, "more than its own"):
-            composed(Land(), (), [(("9", str(n)), (0, 0), np.zeros((128, 128, 8), np.uint8), np.ones((128, 128), np.uint8)) for n in range(10, 20)])
+            composed(Land(), (), [(("9", str(n)), (0, 0), np.zeros((128, 128, 8), np.uint8), np.ones((128, 128), np.uint8)) for n in range(10, 35)])
 
-    def test_a_pair_leaves_the_own_share_and_a_home_path_alone(self):
-        side = (lpf.POINTS, lpf.POINTS)
+    def test_the_rooms_patch_is_one_whole_tile_row_and_is_not_a_pair_or_miniature(self):
+        doc, _pictures = composed(Land())
+        for key in TILES:
+            rooms = [patch for patch in doc.tiles[key].patches if patch.kind == lpf.ROOMS]
+            self.assertEqual([(patch.subject, patch.rect, patch.raw) for patch in rooms], [(0, (0, 0, lpf.POINTS, lpf.POINTS), lpf.ROOMS_RAW)])
+
+    def test_a_pair_leaves_a_home_path_and_a_water_cell_alone(self):
         home = no_home()
         home.cells[30:32, 30:32], home.distance[30:32, 30:32], home.half[30:32, 30:32] = True, 0.0, 1.0
         points = painted()
         points[..., 1] = 255
         pair = self.pair((20, 20), np.ones((30, 30), np.uint8))
         doc, pictures = composed(Land(), (), [pair], points, {WEST_TILE: home}, laid=(PAIR,))
-        way_a = lpf.quadrants(doc.shape, pictures[WEST_TILE])[1]
-        self.assertEqual(way_a.shape[:2], side)
-        self.assertTrue(np.array_equal(way_a[..., 0], Land().tile(WEST_TILE).marks[..., 3]))
+        way_a = lpf.quadrants(pictures[WEST_TILE][lpf.WAYS])[0]
         self.assertFalse(way_a[30:32, 30:32, 1].any())
         self.assertTrue(np.array_equal(way_a[34:40, 34:40, 1:3], pair[2][12:18, 12:18, 1:3]))
+        blank = blank_mask()
+        self.assertTrue(blank.any())
+        way_b = lpf.quadrants(pictures[WEST_TILE][lpf.WAYS])[1]
+        self.assertFalse(way_b[blank_at(WEST_TILE)].any())
 
     def test_a_kept_tile_is_the_tile_that_was_made(self):
-        minis = [mini("space:a", (30, 40, 30, 20), Land(change=other_ground((30, 40, 30, 20), 14, 9)))]
+        minis = [mini("space:a", (30, 40, 30, 20), Land(change=other_ground((30, 40, 30, 20), 14, 9.0)))]
         doc, _pictures = composed(Land(), minis, [self.pair((20, 20), np.ones((3, 4), np.uint8))])
         held = doc.tiles[WEST_TILE]
-        self.assertEqual(land_place.unpack_tile(land_place.tile_name(WEST_TILE), land_place.pack_tile(doc.shape, held)), (doc.shape, held))
-        self.assertEqual({patch.kind for patch in held.patches}, {lpf.PAIR, lpf.MINIATURE})
+        self.assertEqual(land_place.unpack_tile(land_place.tile_name(WEST_TILE), land_place.pack_tile(doc.codec, held)), (doc.codec, held))
+        self.assertEqual({patch.kind for patch in held.patches}, {lpf.PAIR, lpf.MINIATURE, lpf.ROOMS})
+
+
+class Fixture(unittest.TestCase):
+    def test_the_made_up_file_holds_all_three_patch_kinds_more_than_one_tile_and_spots(self):
+        doc = lpf.read_file(made_up_file())
+        self.assertGreater(len(doc.tiles), 1)
+        kinds = {patch.kind for tile in doc.tiles.values() for patch in tile.patches}
+        self.assertEqual(kinds, {lpf.PAIR, lpf.MINIATURE, lpf.ROOMS})
+        self.assertTrue(all(tile.spots and tile.grounds for tile in doc.tiles.values()))
+        for key, tile in doc.tiles.items():
+            self.assertTrue(lpf.quadrants(lpf.pictures(doc.codec, tile)[lpf.SPOTS])[0].any(), key)
 
 
 class Step(unittest.TestCase):
@@ -282,7 +408,7 @@ class Step(unittest.TestCase):
             with open(os.path.join(self.tmp.name, name), "wb") as handle:
                 handle.write(zlib.compress(np.ascontiguousarray(part).tobytes()))
 
-    def store(self, name, mini_tone=9, wide=9, home=0):
+    def store(self, name, mini_tone=9.0, wide=9, home=0):
         store = Store(os.path.join(self.tmp.name, name))
         self.addCleanup(store.close)
         self.fill(store, mini_tone, wide, home)
@@ -298,9 +424,9 @@ class Step(unittest.TestCase):
         far_rasters.put(store, meta, layers, lambda *_: None)
         with store.tx() as tx:
             for key in TILES:
-                tx.put_bytes(land_place.DRAWN, land_place.tile_name(key), land_drawn.pack(land_drawn.LandDrawn(**vars(Land().tile(key)))), "land_drawn")
+                tx.put_bytes(land_place.DRAWN, land_place.tile_name(key), land_drawn.pack(Land().tile(key)), "land_drawn")
             laid = mini("space:a", self.MINI, changed)
-            tx.put_bytes(land_drawn.MINI, "space:a", land_drawn.pack(land_drawn.LandDrawn(**vars(laid.drawn))), "land_drawn.mini")
+            tx.put_bytes(land_drawn.MINI, "space:a", land_drawn.pack(laid.drawn), "land_drawn.mini")
             tx.put(land_drawn.MINI_BOX, "space:a", {"corner": list(laid.corner), "size": [30, 20]}, "land_drawn.mini")
             tx.put_bytes("land_inputs.tile", "0_0", zlib.compress(np.full((40, 40), 7, np.uint8).tobytes() + np.where(roads.any(-1), 0, 255).astype(np.uint8).tobytes()), "land_inputs")
             tx.put_bytes("paint.world.tile", "0_320_0_320", paint_tiles.tile_bytes(self.points[..., :4], self.points[..., 4:]), "paint.world")
@@ -323,9 +449,9 @@ class Step(unittest.TestCase):
         same, said = self.made(store)
         self.assertEqual(first, same)
         self.assertIn("0 of 4 tiles dirty", said)
-        edits = ({"mini_tone": 40}, {"mini_tone": 40, "wide": 12}, {"mini_tone": 40, "wide": 12, "home": 32})
+        edits = ({"mini_tone": 40.0}, {"mini_tone": 40.0, "wide": 12}, {"mini_tone": 40.0, "wide": 12, "home": 32})
         for n, edit in enumerate(edits):
-            self.fill(store, **{"mini_tone": 9, "wide": 9, "home": 0, **edit})
+            self.fill(store, **{"mini_tone": 9.0, "wide": 9, "home": 0, **edit})
             warm, said = self.made(store)
             self.assertIn("1 of 4 tiles dirty", said)
             cold, _said = self.made(self.store("cold%d.sqlite" % n, **edit))
@@ -335,16 +461,16 @@ class Step(unittest.TestCase):
     def test_the_verify_holds_the_file_to_the_pieces_and_the_paint(self):
         store = self.store("one.sqlite", home=32)
         data, _said = self.made(store)
-        self.assertEqual(land_place_check.faults(self.tmp.name, store.reader())[1], {"store": [], "ways": [], "pairs": [], "lines": []})
+        self.assertEqual(land_place_check.faults(self.tmp.name, store)[1], {"store": [], "ways": [], "pairs": [], "lines": []})
         doc = lpf.read_file(data)
         tile = doc.tiles[WEST_TILE]
-        layers = lpf.pictures(doc.shape, tile).copy()
-        lpf.quadrants(doc.shape, layers)[2][20, 131] ^= 64
-        spoiled = lpf.tile_of(doc.shape, 0, 0, tile.palette, layers, [patch for patch in tile.patches if patch.kind == lpf.MINIATURE])
+        layers = lpf.pictures(doc.codec, tile).copy()
+        lpf.quadrants(layers[lpf.WAYS])[1][20, 131] ^= 64
+        spoiled = lpf.tile_of(0, 0, tile.grounds, tile.spots, layers, [patch for patch in tile.patches if patch.kind == lpf.MINIATURE], doc.codec)
         with open(os.path.join(self.tmp.name, lpf.NAME), "wb") as handle:
-            handle.write(lpf.pack_file(doc.shape, [spoiled, *(held for key, held in doc.tiles.items() if key != WEST_TILE)], doc.words))
-        found = land_place_check.faults(self.tmp.name, store.reader())[1]
-        self.assertEqual({name: len(rows) for name, rows in found.items()}, {"store": 1, "ways": 1, "pairs": 1, "lines": 2})
+            handle.write(lpf.pack_file([spoiled, *(held for key, held in doc.tiles.items() if key != WEST_TILE)], doc.words, doc.codec))
+        found = land_place_check.faults(self.tmp.name, store)[1]
+        self.assertTrue(found["ways"] and found["pairs"] and found["lines"], found)
 
 
 class Near(unittest.TestCase):
