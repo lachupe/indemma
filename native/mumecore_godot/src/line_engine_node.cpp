@@ -138,6 +138,9 @@ mumeproto::LineInput input_of(const Dictionary &fields) {
 	if (fields.has("about")) {
 		input.about = qt(text_of(fields, "about"));
 	}
+	if (fields.has("kind")) {
+		input.kind = qt(text_of(fields, "kind"));
+	}
 	if (fields.has("tags")) {
 		const PackedStringArray names = fields["tags"];
 		for (const String &name : names) {
@@ -153,7 +156,8 @@ mumeproto::LineInput input_of(const Dictionary &fields) {
 		pre.level = number_of(given, "level", 2);
 		pre.route = text_of(given, "route") == "screen" ? LogRouteEnum::SCREEN : LogRouteEnum::LOG;
 		pre.ruleId = qt(text_of(given, "rule"));
-		pre.kindId = mumeproto::LineEngine::kindIdOfRuleId(pre.ruleId);
+		const QString givenKind = qt(text_of(given, "kind"));
+		pre.kindId = givenKind.isEmpty() ? mumeproto::LineEngine::kindIdOfRuleId(pre.ruleId) : givenKind;
 		input.given = pre;
 	}
 	input.wantFate = flag_of(fields, "want_fate", true);

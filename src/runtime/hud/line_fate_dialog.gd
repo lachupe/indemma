@@ -103,7 +103,7 @@ func open_for(entry_or_text: Variant, gag: bool = false) -> void:
 	ansi = str(entry.get("text", ""))
 	given = {}
 	if entry.has("priority"):
-		given = {"level": int(entry.get("ranked", entry["priority"])), "route": str(entry.get("route", "log")), "rule": str(entry.get("rule", ""))}
+		given = {"level": int(entry.get("ranked", entry["priority"])), "route": str(entry.get("route", "log")), "rule": str(entry.get("rule", "")), "kind": str(entry.get("kind", ""))}
 	line_label.text = sample
 	pattern_field.text = "^" + LineFates.literal_text(sample) if not sample.is_empty() else ""
 	level_button.select(1 if gag else 0)
