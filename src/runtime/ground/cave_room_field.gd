@@ -104,7 +104,8 @@ static func rock_at_ends(room: Node, slot: Dictionary, half: float) -> bool:
 	if out == Vector3.ZERO:
 		return false
 	var along := Vector3(-out.z, 0.0, out.x)
-	var reach: float = maxf(WALL_KEEP, float(slot.get("off_wall", 0.0))) + END_SLACK
+	var off: float = slot["off_wall"] if slot.has("off_wall") else 0.0
+	var reach: float = maxf(WALL_KEEP, off) + END_SLACK
 	for way: float in [-1.0, 1.0]:
 		var end: Vector3 = seat + along * half * way
 		if field.depth_at(end.x, end.z) > reach:
