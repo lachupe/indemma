@@ -213,12 +213,19 @@ A roofed room of worked stone gets boards on joists only where something says ho
 words of `data/house_kit/ceilings.json`:
 
 1. A reading of the roof, or the room's own words about its ceiling (`says`), decide.
-2. Elven, dwarven, hobbit and orcish people keep their stone.
-3. The room's own name, or the file name of the model that stands over it, says stone (a hall, a tower, a cellar, a road): stone.
+2. Dwarven people keep their stone (`keeps`).
+3. The room's own name, or the file name of the model that stands over it, says stone (a hall, a cellar, a road): stone. A tower or a keep does not.
 4. A model that stands (`house_model` of the baked room; a refused one says nothing), a kit house, or a house in the room's name: boards.
 5. The names of the building's rooms say stone, or its walls are read as marble or hewn rock: stone. Then a house among them: boards.
 6. The place is a stronghold: its own name is a `strongholds` word, or more than half of its covered rooms lie in the rock or are named for stone: stone.
 7. Nothing says anything: boards. These are private homes and back rooms.
+
+What the vault of blocks and ribs may be is then decided once more, by the place (`RoomCeiling.placed_look`), unless the room's words, a reading of
+its roof, a hall, a painted or domed ceiling or a castle crown already say stone. `people_looks` gives elven and silvan rooms pale boards
+on pale beams, hobbit rooms wood panels on dark beams, orc and troll rooms rough rock. Rooms of Men that are underground, or whose own name is a
+`no_house` word (cellar, sewer, tunnel, passage, prison), and whose name is not a `stone_over` word, get `men_look`: the plain cut ceiling in the
+stone of their own walls. `looks` names each: its kind, its family, the house material of its boards and the colours of boards and beams. Dwarven
+halls keep the vault of blocks and ribs (ADR 0186, 0190).
 
 ## Looks
 
