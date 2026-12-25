@@ -6,10 +6,11 @@ const GROUND: String = "ground"
 const TREES: String = "trees."
 const PROPS: String = "props"
 
-static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, knowledge: RecordingKnowledge, stored: Dictionary) -> Dictionary:
+static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, knowledge: RecordingKnowledge, stored: Dictionary, floors: Dictionary) -> Dictionary:
 	knowledge.take()
 	var own: PackedByteArray = RoomTileKeys.overlay_digest(catalogue, overlay, id)
 	var ground: RoomFloor = RoomFloor.of(catalogue, overlay, id, knowledge)
+	var ground_asks: Array = knowledge.peek()
 	var families: Dictionary = {}
 	var plan: Dictionary = prop_plan(catalogue, overlay, id, ground)
 	if not plan.is_empty():
@@ -35,8 +36,64 @@ static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, know
 		return {}
 	var layout: MapLayout = catalogue.layout
 	var cell: Vector3i = layout.cell_of(id)
-	return {"id": id, "frame": String(layout.frame_of(id)), "storey": layout.storey_of(id), "cell": [cell.x, cell.y],
+	var made: Dictionary = {"id": id, "frame": String(layout.frame_of(id)), "storey": layout.storey_of(id), "cell": [cell.x, cell.y],
 		"asks": knowledge.take(), "overlay": own, "families": families}
+	var held: Dictionary = floor_numbers(catalogue, overlay, id, ground, ground_asks, str(floors.get(id, "")))
+	if not held.is_empty():
+		made["numbers"] = held
+	return made
+
+static func can_differ(catalogue: MapCatalogue, ask: Array) -> bool:
+	match int(ask[0]):
+		RecordingKnowledge.UNKNOWN:
+			return KnownWays.secret_of(catalogue, str(ask[3]), str(ask[2]))
+		RecordingKnowledge.SHOWN:
+			return true
+	return false
+
+static func floor_numbers(catalogue: MapCatalogue, overlay: MapOverlay, id: String, ground: RoomFloor, ground_asks: Array, floor_name: String) -> Dictionary:
+	var held: Dictionary = FloorNumbers.entry(ground, floor_name)
+	if held.is_empty():
+		return {}
+	held["asks"] = ground_asks
+	var others: Array = []
+	var told: Dictionary = {held["digest"]: true}
+	var tried: Dictionary = {"": true}
+	var queue: Array = [[]]
+	var at: int = 0
+	var open_asks: Callable = func(ask: Array) -> bool: return can_differ(catalogue, ask)
+	var asked: int = 0
+	while at < queue.size():
+		var flips: Array = queue[at]
+		at += 1
+		var raised: Array = ground_asks.filter(open_asks)
+		if not flips.is_empty():
+			var knowledge: FlippedKnowledge = FlippedKnowledge.of_all(flips)
+			var other: Dictionary = FloorNumbers.entry(RoomFloor.of(catalogue, overlay, id, knowledge), floor_name)
+			raised = knowledge.peek().filter(open_asks)
+			if not other.is_empty() and not told.has(other["digest"]):
+				told[other["digest"]] = true
+				other["asks"] = flips
+				others.append(other)
+		asked = maxi(asked, raised.size())
+		for ask: Array in raised:
+			var keys: PackedStringArray = PackedStringArray()
+			for had: Array in flips:
+				keys.append(RecordingKnowledge.key_of(had))
+			if keys.has(RecordingKnowledge.key_of(ask)):
+				continue
+			keys.append(RecordingKnowledge.key_of(ask))
+			keys.sort()
+			var combined: String = "\n".join(keys)
+			if tried.has(combined):
+				continue
+			tried[combined] = true
+			var more: Array = flips.duplicate()
+			more.append(ask)
+			queue.append(more)
+	held["others"] = others
+	held["asked"] = asked
+	return held
 
 static func dressing_family(catalogue: MapCatalogue, overlay: MapOverlay, id: String, _knowledge: RecordingKnowledge, ground: RoomFloor,
 		own: PackedByteArray, stored_stamp: String, kit_light: bool) -> Dictionary:

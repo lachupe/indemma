@@ -248,6 +248,9 @@ def gem_fault(row):
         why = settlement_fault(row)
         if why:
             return why
+    if "seen_only" in row and (not isinstance(row["seen_only"], bool) or (row["seen_only"] and (
+            set(row["rooms"].values()) != {"away"} or row.get("exits") or row.get("space") or not _number(row.get("level"))))):
+        return "seen_only is not true or false on a row of away rooms with a number level and no exits or space"
     if "exits" in row:
         why = exits_fault(row["exits"])
         if why:
@@ -324,7 +327,7 @@ def exit_key(key):
 
 
 def exits_fault(exits):
-    """Why a gem row's exit table is refused ("" when sound): a list of {key, side, way, size, leaf[, main, at, sill]}, each key the map's own
+    """Why a gem row's exit table is refused ("" when sound): a list of {key, side, way, size, leaf[, main, road, at, sill]}, each key the map's own
     "<room> <direction>" once. The same rule as GemSchema.exits_fault()."""
     if not isinstance(exits, list):
         return "exits is not a list"
@@ -337,8 +340,9 @@ def exits_fault(exits):
         for field, words in (("side", EXIT_SIDES), ("way", EXIT_WAYS), ("size", EXIT_SIZES), ("leaf", EXIT_LEAVES)):
             if entry.get(field) not in words:
                 return "exit %d: %s is not one of %s" % (n, field, ", ".join(words))
-        if "main" in entry and not isinstance(entry["main"], bool):
-            return "exit %d: main is not true or false" % n
+        for field in ("main", "road"):
+            if field in entry and not isinstance(entry[field], bool):
+                return "exit %d: %s is not true or false" % (n, field)
         for field in ("at", "sill"):
             if field in entry and not _number(entry[field]):
                 return "exit %d: %s is not a number" % (n, field)

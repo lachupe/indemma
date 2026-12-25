@@ -72,6 +72,7 @@ var _game: Dictionary = {}
 ## Hours per real second added on top of the clock's own pace, for the time-lapse preview.
 var lapse: float = 0.0
 var preview_choice: StringName = &""
+var held: bool = false
 
 func listen(link: MumeLink) -> void:
 	PackageRouter.of(link).on_each([Protocol.EVENT_SUN, Protocol.EVENT_MOON, Protocol.MMAPPER_TIME_STATE], receive)
@@ -159,7 +160,7 @@ func on_time(fields: Dictionary) -> void:
 
 ## Moves the clock on by `delta` real seconds.
 func advance(delta: float) -> void:
-	if source == "none":
+	if source == "none" or held:
 		return
 	var hours: float = maxf(delta, 0.0) * (1.0 / seconds_per_hour + lapse)
 	hour = fposmod(hour + hours, 24.0)
@@ -320,8 +321,12 @@ func set_moon_preview(fullness: float, waxing: bool, choice: StringName = &"") -
 	moon_position = "south" if moon_up else ""
 	changed.emit()
 
+func hold(wanted: bool) -> void:
+	held = wanted and previewing()
+
 func set_time_lapse(seconds: float = 120.0, choice: StringName = &"") -> void:
 	preview_choice = choice
+	held = false
 	if not previewing():
 		_game = snapshot()
 		source = "preview"
@@ -345,6 +350,7 @@ func stop_preview() -> void:
 	var elapsed: float = (Time.get_ticks_msec() - int(_game.get("taken_msec", Time.get_ticks_msec()))) / 1000.0
 	restore(_game)
 	preview_choice = &""
+	held = false
 	if known(): advance(elapsed)
 	lapse = 0.0
 	_game = {}

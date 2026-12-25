@@ -268,6 +268,8 @@ func check_wharves(map: MapCatalogue, overlay: MapOverlay) -> void:
 	check(floor_node != null and floor_node.get_child_count() >= 30, "Fish Quay (1660) has planks over its floor (%s)" % floor_node)
 	if floor_node != null:
 		check(is_equal_approx(floor_node.rotation.y, 0.0), "Its boards run along its water side, north")
+		var board: MeshInstance3D = floor_node.get_child(0) as MeshInstance3D if floor_node.get_child_count() > 0 else null
+		check(board != null and board.material_override is ShaderMaterial, "Its boards are the weathered plank material, not a flat colour")
 	var edge: Node3D = view.get_node_or_null("WharfEdge_north") as Node3D
 	check(edge != null and edge.find_child("ElvenJetty*", false, false) != null, "Its edge north is the elven jetty (%s)" % edge)
 	check(view.get_node_or_null("QuayEdge_north") == null, "No stone face on a timber wharf")
@@ -313,6 +315,13 @@ func check_water_decks(map: MapCatalogue) -> void:
 					if str(prop.get_meta("kind", "")) == "boat_afloat":
 						var at: Vector3 = (prop as Node3D).position
 						check(maxf(absf(at.x), absf(at.z)) > Grid.SIZE / 2, "%s's boat lies on the water across a side, off the deck (%s)" % [id, at])
+		if str(pin[1]) == "pier" and deck != null:
+			var boards: int = 0
+			for node: Node in deck.find_children("*", "MeshInstance3D", true, false):
+				var material: Material = (node as MeshInstance3D).material_override
+				if material is ShaderMaterial and (material as ShaderMaterial).shader == Palette.HOUSE_WALL:
+					boards += 1
+			check(boards >= ObjectBridges.PLANK_TINTS.size(), "%s's deck boards, folded to one mesh for each of the %d tints, wear the weathered plank material (%d meshes)" % [id, ObjectBridges.PLANK_TINTS.size(), boards])
 		var pieces: int = deck_pieces(deck)
 		if id == "1618":
 			whole = pieces

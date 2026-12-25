@@ -57,7 +57,6 @@ var grid_enabled: bool:
 var transparent_walls: bool = true
 var created_count: int = 0
 var room_phases: RoomPhases
-var plans := RoomPlans.new()
 var edges := EdgeLayer.new()
 var warmer := KitWarmer.new()
 var barrier_preload := BarrierPreload.new()
@@ -390,6 +389,7 @@ func refresh(id: String) -> void:
 	if walking and pending.size() > 1:
 		reach_preload.order_along()
 		beside_first()
+	reach_preload.into_first()
 	if pending.has(id):
 		pending.erase(id)
 		pending.push_front(id)
@@ -1451,6 +1451,10 @@ func shown_storey(id: String) -> int:
 	var layout: MapLayout = catalogue.layout
 	var storey: int = layout.storey_of(id)
 	var frame: StringName = layout.frame_of(id)
+	var least: int = StoreyRead.hill_storey(layout, id)
+	if layout.ground.on_slope(id) or least > storey:
+		var risen: int = maxi(floori(layout.ground.room_floor(id) / Grid.LEVEL_HEIGHT), 0)
+		return clampi(storey + risen, least, maxi(least, StoreyRead.highest_storey(layout, frame)))
 	if frame == MapLayout.WORLD or not StoreyRead.bank_rooms(layout, frame, storey).has(id):
 		return storey
 	return storey + 1

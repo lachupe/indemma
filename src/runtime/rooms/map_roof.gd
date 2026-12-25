@@ -41,6 +41,8 @@ const ELVEN_LOOKS: Dictionary = {
 }
 const PAVILION_LOOK: String = "dark_wood"
 
+const ELVEN_LOOKS_PATH: String = "res://data/house_kit/elven_looks.json"
+
 const LID_KITS: Dictionary = {
 	"town": {
 		"span": {"piece": "roof_gable"},
@@ -48,7 +50,7 @@ const LID_KITS: Dictionary = {
 		"single": {"piece": "roof_pyramid"},
 	},
 	"white_tile": {
-		"own_colour": true, "saturation": 0.35,
+		"own_colour": true, "slates": true,
 		"span": {"piece": "rv1129_roof_span"},
 		"end": {"piece": "rv1129_roof_gable_end", "ridge": "z", "out": 1, "ridge_share": 0.66},
 		"single": {"piece": "rv1129_roof_square", "ridge_share": 0.71},
@@ -93,6 +95,8 @@ var base: float = BASE
 var bearings: Dictionary[String, PackedFloat32Array] = {}
 var bearing: MeshInstance3D
 var wall_head: Dictionary = {}
+var own_measure: Vector3 = Vector3.ONE
+var own_tall: float = 1.0
 var fits_wall_top: bool = false
 var framed: bool = false
 var map_catalogue: MapCatalogue
@@ -263,11 +267,11 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 		if TypedRead.flag(roof_facts, "wall_entrances"):
 			var stack := Smial.hillside_chimney(specs, edges, anchor_id, level)
 			if stack != null:
-				add_mesh(stack, HouseKitCrown.material_for("stone"), "SmialChimney")
+				add_mesh(stack, HouseScans.material_for("stone"), "SmialChimney")
 		if not turf_open.is_empty():
 			var trim := Smial.eaves_mesh(specs, edges, level)
 			if trim != null:
-				add_mesh(trim, HouseKitCrown.material_for("stone"), "Eaves")
+				add_mesh(trim, HouseScans.material_for("stone"), "Eaves")
 		turf_extent = AABB()
 		for spec: Dictionary in specs:
 			var rect: Rect2 = (spec["rect"] as Rect2).grow(Smial.WALL_OUT)
@@ -377,8 +381,8 @@ func build_hillside(front: int, spec: Dictionary, catalogue: MapCatalogue, level
 	turf_extent = hill[0].get_aabb()
 	turf_colour = turf_of(catalogue, str(turf_open[0][2]))
 	add_mesh(hill[0], Smial.turf_material(turf_colour), "Turf")
-	add_mesh(hill[1], HouseKitCrown.material_for("stone"), "Eaves")
-	add_mesh(hill[2], HouseKitCrown.material_for("stone"), "SmialChimney")
+	add_mesh(hill[1], HouseScans.material_for("stone"), "Eaves")
+	add_mesh(hill[2], HouseScans.material_for("stone"), "SmialChimney")
 
 func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -> bool:
 	var drawn := Rect2()
@@ -627,9 +631,10 @@ func seat_on_plan(building: RoomBuild) -> void:
 		var heights := PackedFloat32Array()
 		for side: int in facts.size():
 			var top := RoomBuild.raised_top(facts[side], RectIndex.side_normal(side), relief)
-			heights.append(top if RoomFaces.full_wall(facts[side], true) else 0.0)
+			var post: float = maxf(TypedRead.num(facts[side], "top") - building.own_top_by_bake(room, side), 0.0) if not facts[side].has("storey_top") else 0.0
+			heights.append((top - post) / own_tall if RoomFaces.full_wall(facts[side], true) else 0.0)
 			if top > 0.0:
-				supported.append(top)
+				supported.append(top / own_tall)
 		bearings[room] = heights
 	if not supported.is_empty():
 		seat_on(supported.max(), supported.min())
@@ -667,17 +672,19 @@ func fit_bearings() -> void:
 			bearing.queue_free()
 			bearing = null
 	elif bearing == null:
-		var finish := HouseKitCrown.material_for(TypedRead.text(wall_head, "material", "timber"), TypedRead.text(wall_head, "colour"))
+		var finish := HouseScans.material_for(TypedRead.text(wall_head, "material", "timber"), TypedRead.text(wall_head, "colour"))
 		add_mesh(mesh, finish, "WallHead")
 		bearing = pieces.back()
 		bearing.set_instance_shader_parameter("house_shade", HouseKitCrown.shade_of(anchor_id))
 		if faded:
-			if finish is ShaderMaterial and (finish as ShaderMaterial).shader == HouseKitCrown.RELIEF_SHADER:
+			if finish is ShaderMaterial and (finish as ShaderMaterial).shader == HouseScans.RELIEF_SHADER:
 				bearing.set_instance_shader_parameter("house_cutaway", true)
 			else:
 				bearing.material_override = Chamber.translucent_copy(finish)
 	else:
 		bearing.mesh = mesh
+	if bearing != null:
+		bearing.scale = own_measure
 
 func wall_top(view: MapRoomView, side: int) -> float:
 	var top: float = RoomSides.side_top(view, side, true)
@@ -785,7 +792,8 @@ func build_kit_roof(cells: Array, present: Dictionary[Vector3i, bool],
 		var built: ArrayMesh = GpuReadback.made(surfaces[piece])
 		if built == null or built.get_surface_count() == 0:
 			continue
-		add_mesh(built, kit_material(look, meshes[piece].surface_get_material(0) as StandardMaterial3D,
+		add_mesh(built, slated(meshes[piece], kit_name) if bool(slots.get("slates", false))
+			else kit_material(look, meshes[piece].surface_get_material(0) as StandardMaterial3D,
 			float(slots.get("saturation", -1.0)) if own_colour else -1.0), "Roof")
 	if pieces.is_empty():
 		return false
@@ -799,6 +807,18 @@ func kit_material(look: Dictionary, source: StandardMaterial3D, saturation: floa
 		return covering_material(look, source)
 	var tint: Color = Color.WHITE.lerp(look.get("tint", Palette.COUNTRY) as Color, KIT_SHADE) * weathering()
 	return Palette.both(Palette.shade(source, tint, saturation, 0.0, Palette.DETAIL_NONE))
+
+func slated(mesh: Mesh, look_name: String) -> ShaderMaterial:
+	return Palette.both(Palette.as_colour(mesh, 0, slate_tone(look_name) * weathering(), Palette.DETAIL_NONE))
+
+static func slate_tone(look_name: String) -> Color:
+	var looks := TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(ELVEN_LOOKS_PATH)), "looks")
+	var covering := TypedRead.dict(TypedRead.dict(looks, look_name), "covering")
+	var kind := TypedRead.text(covering, "material")
+	var colour := TypedRead.text(covering, "colour")
+	var drawn := HouseScans.material_for(kind, colour) as ShaderMaterial
+	var lift: float = (drawn.get_shader_parameter("tint") as Color).g / Color(colour).g if drawn != null else 1.0
+	return HouseScans.mean_tone(kind, colour) * Color(lift, lift, lift)
 
 static func kit_frame(entry: Dictionary, mesh: Mesh) -> Dictionary:
 	var piece: String = str(entry["piece"])
@@ -1415,7 +1435,7 @@ func set_faded(value: bool) -> void:
 	show_windows()
 	for piece: MeshInstance3D in pieces:
 		var material: Material = piece.get_meta("opaque_material") as Material
-		if material is ShaderMaterial and (material as ShaderMaterial).shader == HouseKitCrown.RELIEF_SHADER:
+		if material is ShaderMaterial and (material as ShaderMaterial).shader == HouseScans.RELIEF_SHADER:
 			piece.set_instance_shader_parameter("house_cutaway", value)
 			continue
 		piece.material_override = seen_through(material) if value else material

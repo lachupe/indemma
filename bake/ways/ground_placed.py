@@ -7,11 +7,12 @@ import math
 
 from bake.shared import way_shape as ws
 from bake.shared.way_shape import snapped
-from bake.ways import deck_ends, ground_anchor, ground_passage, ground_plan, kinds, shell_ways
+from bake.ways import deck_ends, ground_anchor, ground_ends, ground_passage, ground_plan, kinds, shell_ways
 from bake.shared.ground_reach import side_toward
 
 CLIMBS = ("climb", "ladder", "rope", "rope_ladder")
 LANDING_LEAST = 1.0
+HOLE_ASIDE = 2.4
 SIDES = ("west", "north", "east", "south")
 WAY_FIELDS = ("origin", "evidence", "material", "door", "said")
 
@@ -52,7 +53,8 @@ def fall_aside(w, laid, rid, far):
         fall = entry.get("waterfall") if isinstance(entry, dict) else None
         if not isinstance(fall, dict) or str(fall.get("side", "")) != SIDES[side_toward(laid, here, there)]:
             continue
-        return -1.0 if float(fall.get("along", 0.0)) > 0.0 else 1.0
+        share = HOLE_ASIDE / ground_ends.FALL_ASIDE if "hole" in fall else 1.0
+        return -share if float(fall.get("along", 0.0)) > 0.0 else share
     return 0.0
 
 
@@ -63,7 +65,9 @@ def _signed(anchor, way):
 
 def climb_at_side(ways, rid, direction, far, way, doorways):
     laid = ways.laid
-    kind = str(way["kind"]) if str(way["kind"]) in CLIMBS else "ladder"
+    kind = str(way["kind"])
+    if kind not in CLIMBS:
+        kind = "climb" if ground_plan.mapped_climb(ways.w, rid, far) else "ladder"
     lower = laid.stand_height(rid) <= laid.stand_height(far) or rid not in ways.w.catalogue.targets(far, opposite(direction))
     placed = shell_ways.shell_placed(ways, rid, direction, far, kind, False, doorways)
     if not placed:
@@ -99,13 +103,16 @@ class Ground:
         planned = ground_plan.plan(ways, rid, far, kinds.hand_kind(w, rid, direction), laid_model, bank,
                                    pair_words(w, rid, direction, far), text, fall_aside(w, laid, rid, far), how, aside, deck)
         wanted = bool(planned) and shell_ways.side_passage(ways, planned)
-        if wanted:
+        handed_plain = str(way.get("origin", "")) == "hand" and kind not in CLIMBS
+        behind_door = bool(planned) and not wanted and not handed_plain and shell_ways.closed_step(ways, planned)
+        if wanted or behind_door:
             back = opposite(direction)
             pair_kind = kind if rid == str(planned["lo"]) else str(ways.aloft_climb(far, back, rid, ways.way_of(far, back))["kind"])
-            through = ground_passage.passage(ways, planned, pair_kind, text)
-            landing = ground_passage.passage_landing(laid, through)
-            if not math.isnan(landing):
-                return through, bank, wanted, landing
+            if wanted or (pair_kind == "slope" and ground_plan.mapped_door(w, rid, far)):
+                through = ground_passage.passage(ways, planned, pair_kind, text)
+                landing = ground_passage.passage_landing(laid, through)
+                if not math.isnan(landing):
+                    return through, bank, True, landing
         return planned, bank, wanted, math.nan
 
     def placed(self, ways, rid, direction, far, way, deck, plan, doorways):
@@ -114,7 +121,8 @@ class Ground:
         planned, bank, wanted, landing = plan
         passing = not math.isnan(landing)
         one_storey = laid.storey_of(rid) == laid.storey_of(far)
-        if wanted and not passing and not one_storey:
+        handed_plain = str(way.get("origin", "")) == "hand" and kind not in CLIMBS
+        if (wanted and not passing and not one_storey) or (planned and not passing and not handed_plain and shell_ways.closed_step(ways, planned)):
             climbing = climb_at_side(ways, rid, direction, far, way, doorways)
             if climbing:
                 return climbing

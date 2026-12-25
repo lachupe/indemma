@@ -62,7 +62,7 @@ func store_of(map: MapCatalogue) -> TileStore:
 	DirAccess.make_dir_recursive_absolute(folder)
 	for stale: String in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder.path_join(stale))
-	var rooms: Array = [RoomEmit.entry(map, overlay, "1", RecordingKnowledge.new(), {})]
+	var rooms: Array = [RoomEmit.entry(map, overlay, "1", RecordingKnowledge.new(), {}, {})]
 	var emit: FileAccess = FileAccess.open(folder.path_join("shard_0_000000.emit"), FileAccess.WRITE)
 	emit.store_buffer(var_to_bytes(rooms))
 	emit.close()
@@ -133,6 +133,8 @@ func a_held_up_batch_does_not_hold_the_step() -> void:
 	release_pool(held)
 	run_out(fill)
 	check_eq(fill.closures_made, ROOMS, "every room's facts are made once")
+	check_eq(fill.facts_batches, 1, "the one batch is counted for the startup log")
+	check(fill.facts_ms >= 0 and fill.facts_ms <= fill.took_ms, "the startup log gets the time from the first batch to the last")
 	prepared_as_on_demand(fill, map, "made frame by frame")
 
 func a_find_while_a_batch_is_out_leaves_nothing_stale() -> void:

@@ -42,7 +42,7 @@ ASKED = {
     "mountain_hills": lambda step, rid: accents.mountain_hills_of(step, rid),
     "region_around": lambda step, rid: p.region_around(step, [rid]),
     "palisaded": lambda step, rid: door_models.palisaded_round(step, rid),
-    kit_face.UNDER_MODEL: houses.under_model,
+    kit_face.UNDER_MODEL: lambda step, rid: step.facts.of(kit_face.UNDER_MODEL, rid, lambda: houses.under_model(step, rid)),
     portals.ENTERED: lambda step, rid, at: portals.Portals(step).of_entered(rid, int(at)),
 }
 
@@ -331,13 +331,14 @@ def sums(step, held, pieces, kit_table, lacking=None):
     parts = {rid: found["house"] for rid, found in rooms.items() if found["house"]}
     stood = houses.joined(parts)
     standing = houses.models(stood)
+    drawn = {key: value for (kind, key), value in pieces.items() if kind == FRAME}
     out = {(edge_pieces.TABLE, "order"): [edge_key(step, made) for made in held.paired()],
            (edge_pieces.TABLE, "kit_table"): kit_table,
            (edge_pieces.TABLE, "unplaced"): exits.unplaced_joined({rid: found["unplaced"] for rid, found in rooms.items()}),
            (edge_pieces.TABLE, "houses"): stood,
-           (edge_pieces.TABLE, "plots"): plots.built(plots.table(houses.plots(parts), {key: value for (kind, key), value in pieces.items() if kind == FRAME},
-                                                                 [value for (kind, _key), value in sorted(pieces.items(), key=lambda at: at[0]) if kind == "side_row"]),
-                                      lacking=lacking),
+           (edge_pieces.TABLE, "plots"): plots.built(plots.table(houses.plots(parts), drawn, [value for (kind, _key), value in sorted(pieces.items(), key=lambda at: at[0]) if kind == "side_row"],
+                                                                 plots.sight_of(c, step.overlay, drawn, [value for (kind, _key), value in sorted(pieces.items(), key=lambda at: at[0]) if kind == "edge"])),
+                                                     lacking=lacking),
            (edge_pieces.TABLE, "models_inside"): houses.models_inside(parts, standing),
            (edge_pieces.TABLE, "shells"): houses.shells({rid: found["shell"] for rid, found in rooms.items()}),
            (edge_pieces.TABLE, "meta"): {"schema": edge_pieces.SCHEMA, "rooms": len(c.rooms), "sides_schema": way_sides.SCHEMA}}

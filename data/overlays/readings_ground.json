@@ -57,15 +57,6 @@
     "origin": "reading"
    }
   },
-  "mm:105442": {
-   "ground_cover": {
-    "amount": "patches",
-    "evidence": "reading (tools/readings_ground.py, Y.12): stated \"shimmering ice that has formed along\"",
-    "family": "frost",
-    "kind": "ice",
-    "origin": "reading"
-   }
-  },
   "mm:106086": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): ground verdict stated \"mushy soil which is saturated\"",
@@ -143,6 +134,14 @@
     "evidence": "reading (tools/readings_ground.py, Y.12): ground verdict stated \"ripples on the watery surface\"",
     "family": "puddle",
     "kind": "water",
+    "origin": "reading"
+   }
+  },
+  "mm:112398": {
+   "particles": {
+    "evidence": "reading (tools/readings_ground.py, Y.12): stated \"drops of water plip and plop\"",
+    "family": "drips",
+    "kind": "drips",
     "origin": "reading"
    }
   },
@@ -20697,12 +20696,6 @@
    }
   },
   "mume:4772178": {
-   "ground_cover": {
-    "evidence": "reading (tools/readings_ground.py, Y.12): ground verdict stated \"The walls and floor are wet\"",
-    "family": "mud",
-    "kind": "mud",
-    "origin": "reading"
-   },
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"everything is dripping wet\"",
     "family": "drips",

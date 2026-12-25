@@ -182,6 +182,16 @@ class Channel(unittest.TestCase):
         self.assertEqual(V.channel_faults(cut, self.PLATES, BOX, marsh={"1"}), {"apart": [], "narrow": []})
         self.assertEqual(V.channel_faults(cut, self.PLATES, BOX)["apart"], [("1", "2")])
 
+    def test_the_channel_half_width_about_any_line_is_neither_apart_nor_narrow(self):
+        rows, columns = np.mgrid[0:40, 0:40]
+        for from_row, to_row in ((19.5, 19.5), (19.0, 19.0), (17.5, 21.5), (21.3, 18.2)):
+            along = np.clip((columns - 11.5) / 9.0, 0.0, 1.0)
+            away = np.hypot(columns - (11.5 + 9.0 * along), rows - (from_row + (to_row - from_row) * along))
+            wet = away <= V.CHANNEL_HALF / V.POINT_UNITS
+            wet[16:24, 8:12] = True
+            wet[16:24, 20:24] = True
+            self.assertEqual(V.channel_faults(wet, self.PLATES, BOX), {"apart": [], "narrow": []}, (from_row, to_row))
+
     def test_a_rill_narrower_than_the_least_is_joined_at_its_own_width(self):
         self.assertEqual(V.channel_faults(self.river(2), self.PLATES, BOX), {"apart": [], "narrow": []})
 

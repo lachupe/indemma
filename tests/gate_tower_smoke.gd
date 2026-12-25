@@ -109,7 +109,7 @@ func check_fade() -> void:
 	var stone := StandardMaterial3D.new()
 	layer.material_override = stone
 	layer.set_meta(OPAQUE, stone)
-	layer.set_meta(FADES, SideKitDraw.FADE_OVER["Tharbad_Gate_Tower"])
+	layer.set_meta(FADES, SideKitDraw.FADE_OVER["tharbad/gate-tower"])
 	BatchPoses.keep(layer, [Transform3D(Basis.IDENTITY, BODY_AT + Vector3.UP * BODY.y * 0.5)])
 	holder.add_child(layer)
 	tile.add_child(holder)

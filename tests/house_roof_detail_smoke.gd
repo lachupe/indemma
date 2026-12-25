@@ -7,6 +7,7 @@ func run() -> void:
 		for yaw: float in [0.0, PI * 0.5]:
 			cap(straw, yaw)
 	field()
+	curved()
 	var roof := MapRoof.new()
 	var surface := HouseKitCrown._crown_material("shingle", "")
 	roof.add_mesh(BoxMesh.new(), surface, "HouseKitCrown")
@@ -72,6 +73,34 @@ func cap(straw: bool, yaw: float) -> void:
 	check(correct, "Ridge bindings rotate and tilt with the placement")
 	check(vertices.size() > 36, "Ridge has shaped shoulders")
 	check(bounds.position.distance_to(-size / 2.0) < 0.001 and bounds.size.distance_to(size) < 0.001, "Cap retains planned envelope")
+
+
+func curved() -> void:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_uv(Vector2.ZERO)
+	var shift := Transform3D(Basis.IDENTITY, Vector3(30, 11, -17))
+	var line: Array[Vector2] = [Vector2(0, 6), Vector2(3, 2), Vector2(6, 0)]
+	var run := 0.0
+	for i: int in 2:
+		var above := line[i]
+		var below := line[i + 1]
+		var strip: Array[Vector3] = [Vector3(-4, above.y, above.x), Vector3(4, above.y, above.x), Vector3(4, below.y, below.x), Vector3(-4, below.y, below.x),
+			Vector3(0, -9, 3)]
+		HouseKitCrown._hull_faces(tool, strip, [[0, 1, 2, 3]], shift, 0.0, {"eave": 0.0, "ridge": 6.0, "run": run, "valley": [2.0, -1.0, 0.0]})
+		run += above.distance_to(below)
+	var arrays := GpuReadback.arrays(GpuReadback.made(tool), 0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var facing: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var falls: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
+	var slides: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	for i: int in points.size():
+		var at := points[i] - shift.origin
+		check(falls[i].is_equal_approx(Vector2(at.y, 6.0 - at.y)), "A curved slope weathers from its own eave and ridge, not from each strip's")
+		check(absf(slides[i].x - 2.0 + at.x) < 0.001, "The valley is as near as the plan says")
+		var down := Vector3.UP.cross(facing[i]).normalized().cross(facing[i])
+		var laid := 0.0 if at.z < 0.01 else (5.0 if at.z < 3.01 else run)
+		check(absf(points[i].dot(down) + slides[i].y - laid) < 0.01, "The courses run on over the bend: %.3f, %.3f" % [points[i].dot(down) + slides[i].y, laid])
 
 
 func field() -> void:

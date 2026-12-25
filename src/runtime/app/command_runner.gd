@@ -42,7 +42,7 @@ var dialog: KeysDialog = null
 var copy_reset: CharCopyResetDialog = null
 var docs_dialog: ClientDocsDialog = null
 var setup_dialog: SetupDialog = null
-var open_path: Callable = func(path: String) -> void: OS.shell_open(ProjectSettings.globalize_path(path))
+var paths := PathTeller.new()
 ## Opens the editor where it stands: the Settings window's Keys and aliases tab (MainMenu.build_places()).
 var open_keys: Callable
 ## The rules' folder: Godot's user folder, a test's, or a script run's scratch one (ScriptRun, FIX.697).
@@ -146,8 +146,7 @@ func _init(explorer_ports: Contexts) -> void:
 			ports.ui.console.complete(), "Text", "Complete")
 	add("cycle", "#cycle LIST: a #list's options on a key (Ctrl+L=#cycle view): a tap toggles the last two; with the"
 		+ " modifier held each tap steps, its release commits; typed, it toggles", cycle, "Things", "Cycle")
-	add("mode", "#mode world|log|transcript: the view, the world, the opened-up log or Transcript mode, the transcript over"
-		+ " the room view (Ctrl+L steps through them: #cycle view)",
+	add("mode", "#mode log|transcript: the view, the Log over the world or the transcript (Ctrl+L switches: #cycle view)",
 		func(args: String, _c: Dictionary) -> void:
 		var why: String = ports.ui.hud.set_view_mode(args.strip_edges().to_lower()) if ports.ui.hud != null else "no HUD"
 		if not why.is_empty():
@@ -163,8 +162,9 @@ func _init(explorer_ports: Contexts) -> void:
 	add("select", "#select [WORD]: what cards and dialogs show: the figure WORD names (the clicked one), its card up; the target stays", select, "Things", "Select")
 	add("target", "#target WORD|next|prev|ally|friend|kind|label|a|b|c|clear: whom fight commands hit, and $target (Tab: next); a, b, c: the figure with that label", target, "Things", "Target")
 	add("assist", "#assist: assist the ally picked", func(_a: String, _c: Dictionary) -> void: input_controller.assist(), "Things", "Assist")
-	add("change", "#change mood|cast|alert|wimpy VALUE|next|prev: a mode through the HUD (its word waits, faded, for MUME;"
-		+ " the fight's rules are asked as for a click); next and prev step along MUME's order (FEAT.413)", change, "Things", "Change")
+	add("change", "#change mood|cast|alert|wimpy VALUE|next|prev|swap: a mode through the HUD (its word waits, faded, for MUME;"
+		+ " the fight's rules are asked as for a click); next and prev step along MUME's order; swap (mood and cast) goes"
+		+ " between aggressive and wimpy, quick and normal", change, "Things", "Change")
 	add("stat", "#stat: send `stat` to read OB, DB, PB and the moods again, as a click on the figures does (FEAT.409)", func(_a: String, _c: Dictionary) -> void:
 		if ports.ui.hud != null:
 			ports.ui.hud.stats.press_stat(), "Things", "Stat")
@@ -203,7 +203,7 @@ func _init(explorer_ports: Contexts) -> void:
 		session_controller.run_collect(args), "Developer", "Collect")
 	add("scouting", "#scouting [here|ZONE|status|missing|stop]: the zone scouting", func(args: String, _c: Dictionary) -> void:
 		session_controller.scouting(args), "Developer", "Scouting")
-	add("rules", "#rules: open the rules folder", func(_a: String, _c: Dictionary) -> void: open_folder(), "Rules", "Rules folder")
+	add("rules", "#rules: show the rules folder's path and copy it", func(_a: String, _c: Dictionary) -> void: tell_folder(), "Rules", "Rules folder")
 	add("loadmap", "#loadmap [FOLDER]: play on another map folder (no FOLDER: pick one); at launch, --map=FOLDER", func(args: String, _c: Dictionary) -> void:
 		load_map(args), "Developer", "Load a map folder")
 	add("savemobs", "#savemobs: write the mob database now (it saves itself a minute after a change and at the session's end)",
@@ -933,8 +933,6 @@ func select(args: String, context: Dictionary) -> void:
 		engine.said.emit("#select: no such figure here.", true)
 
 ## #target WORD|next|prev|...|clear: whom fight commands hit; `$target` follows (_begin()). The card stays as it is.
-## `#change SETTING VALUE|next|prev`: through the HUD's mode row and spellcasting cell, so the change waits for MUME's
-## answer and the action rules are asked as for a click (ModeBadges, StatsBar). The setting by CharModes.setting_of().
 ## #cycle LIST typed or run from a button (a key's press is KeyPresses' own): the toggle, to the list's partner.
 func cycle(args: String, _context: Dictionary) -> void:
 	var cycles: KeyCycles = bindings().cycles
@@ -950,18 +948,22 @@ func change(args: String, _context: Dictionary) -> void:
 	var words: PackedStringArray = args.strip_edges().to_lower().split(" ", false)
 	var setting: String = CharModes.setting_of(words[0]) if not words.is_empty() else ""
 	if hud == null or hud.mode_row == null or setting.is_empty() or words.size() < 2:
-		engine.said.emit("#change: mood, cast, alert or wimpy, then a value, next or prev.", true)
+		engine.said.emit("#change: mood, cast, alert or wimpy, then a value, next or prev (mood and cast: swap).", true)
 		return
 	var value: String = CharModes.word_of(setting, words[1])
 	var step: int = 1 if value == "next" else -1 if value == "prev" else 0
 	match setting:
 		"mood":
-			if step != 0:
+			if value == "swap":
+				hud.mode_row.swap_mood()
+			elif step != 0:
 				hud.mode_row.press_mood(step)
 			else:
 				hud.mode_row.choose_mood(value)
 		"spellcasting":
-			if step != 0:
+			if value == "swap":
+				hud.stats.swap_effort()
+			elif step != 0:
 				hud.stats.step_spellcasting(step)
 			else:
 				hud.stats.choose_spellcasting(value)
@@ -1486,9 +1488,9 @@ func load_map(path: String) -> void:
 		map_picker.dir_selected.emit(path.strip_edges())
 
 
-func open_folder() -> void:
+func tell_folder() -> void:
 	DirAccess.make_dir_recursive_absolute(ConfigTree.folder(root))
-	open_path.call(ConfigTree.folder(root))
+	engine.said.emit(paths.tell("Rules folder", ConfigTree.folder(root)), false)
 
 func open_rules_file(path: String) -> void:
 	for layer: InputProfile in [engine.core, engine.character]:
@@ -1503,7 +1505,10 @@ func open_standing(there: bool, path: String) -> void:
 	if not there:
 		engine.said.emit("Rules: there is no file %s." % ProjectSettings.globalize_path(path), true)
 		return
-	open_path.call(path)
+	var told: String = paths.tell("Rules file", path)
+	engine.said.emit(told, false)
+	if dialog != null:
+		dialog.note.text = told
 
 func window(args: String, _values: Dictionary) -> void:
 	var windows: WindowRegistry = ports.ui.hud.menu.windows
@@ -1560,7 +1565,6 @@ func open_client_docs(tab_index: int = 0) -> void:
 	if docs_dialog == null:
 		docs_dialog = ClientDocsDialog.new()
 		docs_dialog.config_root = func() -> String: return root
-		docs_dialog.folder_asked.connect(func(path: String) -> void: open_path.call(path))
 		docs_dialog.imported.connect(func(files: PackedStringArray) -> void:
 			reload(true)
 			if dialog != null:

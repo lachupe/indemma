@@ -240,7 +240,7 @@ if (( verify )); then
 else skip 7ky "verify of the caves" "--no-verify"; fi
 step 8s "the ground ways seated on the final land (its layout, the ends decided on it) and every way's heights, as pieces" python3 -m bake.ways.seat_pieces \
   "--map=$map" "--world=$(in_of 8s)"
-step 8w "the game's way records from the pieces, and the way lines' hand receipts" python3 -m bake.ways.way_export export "--out=$(out_of 8w)"
+step 8w "the game's way records from the pieces, and the way, look and prop lines' hand receipts" python3 -m bake.ways.way_export export "--out=$(out_of 8w)"
 step 8 "found land (the placement answers searched on the land, the game's layout into the store)" python3 -m bake.layout.transform_layout step "--map=$map" "--in=$(in_of 8)" "--out=$(out_of 8)"
 step 8o "who draws the ground at every point" python3 -m bake.ground_owners.ground_owners "--in=$(in_of 8o)" "--out=$(out_of 8o)"
 step 8i "the land's inputs: country, regions' rock, owned cells, palette" python3 -m bake.land_inputs.land_inputs "--in=$(in_of 8i)" "--map=$map" "--out=$(out_of 8i)"
@@ -253,6 +253,8 @@ step 8f "the far levels drawn and packed (one Godot run where a tile changed; ma
 step 8t "the rooms' ground and trees produced into the store where their input changed (Godot shards)" python3 -m bake.room_tiles.produce "$(in_of 8t)" "--map=$map"
 step 8tp "the room tiles packed where a room changed" python3 -m bake.room_tiles.packed
 step 8te "room_tiles.bin from the store" python3 -m bake.room_tiles.export "$(out_of 8te)"
+step 8u "the floor pictures of the rooms with a road, a border or a shore drawn into the store (Mesa software renderer)" python3 -m bake.floor_pictures.produce
+step 8ue "floor_pictures.bin from the store" python3 -m bake.floor_pictures.export "$(out_of 8ue)"
 step 8c "the side tiles' model-free rows where a side tile piece moved" python3 -m bake.side_chunks.produce
 step 8ce "side_chunks.bin from the store" python3 -m bake.side_chunks.export "$(out_of 8ce)"
 step 8m "map.var, the map seed as the game's packed room table" python3 -m bake.rooms.map_table "--map=$map" "--out=$(out_of 8m)"

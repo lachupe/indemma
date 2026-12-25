@@ -3174,9 +3174,9 @@
 			"rooms": [
 				"112047"
 			],
-			"by_at_least": 1.5,
+			"by_at_least": 4.5,
 			"request": "MAPEDIT.1159",
-			"reason": "MAPEDIT.1159 (the user, 2026-11-23: \"room name say this is a peak, forested. I see none of this\"): Forested Mountain Peak, the local top over 112044, 112089 and 112090. Was 22.4. Undo: delete this entry. FIX.798 step 5 (2026-12-03): an `at` number met this only on the day it was written; the ask is the local top, now kind `top` by_at_least 1.5 (28.8 over 112089 at 27.24; 112090 had since passed it at 29.22).",
+			"reason": "MAPEDIT.1159 (the user, 2026-11-23: \"room name say this is a peak, forested. I see none of this\"): Forested Mountain Peak, the local top over 112044, 112089 and 112090. Was 22.4. Undo: delete this entry. FIX.798 step 5 (2026-12-03): an `at` number met this only on the day it was written; the ask is the local top, now kind `top` by_at_least 1.5 (28.8 over 112089 at 27.24; 112090 had since passed it at 29.22). Rework 2026-12-24 (1.5 gave 31.19, under the rock ridge east of it at cell heights 31-34 with no room, which `top` does not count): by_at_least 4.5, about 34.2; the number is the map-edit worker's choice.",
 			"author": "Claude (Emyn session)",
 			"made": "2026-11-23"
 		},
@@ -6245,9 +6245,9 @@
 				"111518",
 				"111657"
 			],
-			"by_at_least": 2.5,
+			"by_at_least": 7.0,
 			"storey": false,
-			"reason": "MAPEDIT.1342 (the user, 2026-12-01, at Precarious Overhang 111518): \"a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?\"; the slab's words: \"hangs above a charred valley far below\". The Burned Valley 111659 and 111657 stood at 14.5 and 18.7, the slab at 18.7 (HS.748 took it 6 units down), so the valley goes down and the slab stays, less here than at 111659, so the valley climbs east in walked steps. The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
+			"reason": "MAPEDIT.1342 (the user, 2026-12-01, at Precarious Overhang 111518): \"a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me?\"; the slab's words: \"hangs above a charred valley far below\". The Burned Valley 111659 and 111657 stood at 14.5 and 18.7, the slab at 18.7 (HS.748 took it 6 units down), so the valley goes down and the slab stays. 111657 lies directly under the slab (the mountainside is north of 111518, so the jut hangs south) and drops as far as 111659; at 2.5 the valley did not read as far below (MAPEDIT.1342 rework, 2026-12-24). The user gave no number: the height is the map-edit worker's choice. Undo: drop this statement.",
 			"author": "map-edit wave 1221, Mirkwood batch",
 			"made": "2026-12-21",
 			"request": "MAPEDIT.1342"
@@ -6410,6 +6410,30 @@
 			"author": "House kit, heights around the Havens",
 			"made": "2026-12-23",
 			"request": "FEAT.633"
+		},
+		{
+			"id": "HS.1107",
+			"kind": "at",
+			"rooms": [
+				"11409"
+			],
+			"height": 0.9,
+			"reason": "MAPEDIT.405 (the user, at On Top of a Dam 11251): \"This room and western are on one height, eastern room (down one) is below and this is the dam\". The pool behind the dam (11244-11250) comes up to the dam's height, but the baked A Small Grassy Meadow 11409 stood at -0.18 beside its rooms 11247 and 11249, so the water could only come up to -0.28 and stayed 1.06 under the dam. The meadow's words say it overlooks the river from steep banks above the Nen Kalthar (\"Overlooking the running water of the river west and south ... the steep banks above the Nen Kalthar\"), in a slight depression behind a bank to the north; 0.9 puts it just over the pool's new water (0.45) and under its land neighbours 11410 (2.12) and 11407 (2.83), the north and east ways climb 1.9 and 1.2 where they climbed 3.0 and 2.3. The user gave no number: the height is the fixer's choice. Undo: drop this statement.",
+			"author": "FIX.379 fixer for the coordinator, from the user's MAPEDIT.405 words",
+			"made": "2026-12-24",
+			"request": "MAPEDIT.405"
+		},
+		{
+			"id": "HS.1108",
+			"kind": "at",
+			"rooms": [
+				"112044"
+			],
+			"height": 27.4,
+			"request": "MAPEDIT.1159",
+			"reason": "MAPEDIT.1159 rework 2026-12-24: the one walk into the peak 112047 is from 112044 (25.72). With HS.756 raising the peak to about 34.2, the approach comes up with it so that the step stays within a climb (6.9). The user gave no number: the height is the map-edit worker's choice. Undo: delete this entry and set HS.756 back to by_at_least 1.5.",
+			"author": "map-edit worker, refix 1224",
+			"made": "2026-12-24"
 		}
 	]
 }

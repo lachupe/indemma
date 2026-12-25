@@ -13,7 +13,6 @@ var lane := Mutex.new()
 var queue := JobQueue.new()
 var native: Object = BandBodies.native_if_wanted()
 var workers: int = BandBodies.workers_wanted()
-var unlaned: bool = false
 var held_back: bool = false
 
 func _init() -> void:
@@ -32,10 +31,11 @@ var _apart: Dictionary[int, int] = {}
 var started: int = 0
 var laid: int = 0
 var finished_at_once: int = 0
-var missed_bands: int = 0
 var dropped: int = 0
-var bands_at_once: int = 0
 var waiting_most: int = 0
+var late: Array[FloorPictureJob] = []
+var late_laid: int = 0
+var late_dropped: int = 0
 
 func forget_kit() -> void:
 	kit.clear()
@@ -91,7 +91,7 @@ func send_apart(view: MapRoomView, job: PlanJob) -> void:
 	job.prepare(kit)
 	var id: int = view.get_instance_id()
 	_apart[id] = int(_apart.get(id, 0)) + 1
-	queue.run(APART, queue.stamp(APART), RoomPlans.work.bind(lane, [[job]], null, false, not unlaned), _left.bind(id, job))
+	queue.run(APART, queue.stamp(APART), RoomPlans.work.bind(lane, [[job]]), _left.bind(id, job))
 
 func _left(_result: Variant, id: int, job: PlanJob) -> void:
 	job.lay(null, 0)
@@ -123,14 +123,11 @@ func end(view: MapRoomView, tail: Callable) -> bool:
 		return false
 	entry["tail"] = tail
 	var work: Array[PlanJob] = []
-	var bands: Array[BandSite] = []
 	var floor: FloorJob = null
 	for job: PlanJob in jobs:
 		if job.on_worker():
 			work.append(job)
-		if job is BandSite:
-			bands.append(job as BandSite)
-		elif job is FloorJob:
+		if job is FloorJob:
 			floor = job as FloorJob
 		elif job is SkirtJob:
 			entry["skirt"] = job
@@ -195,21 +192,18 @@ func _start_one() -> bool:
 		return false
 	_running += 1
 	_batch_msecs.append(Time.get_ticks_msec())
-	queue.run(OWNER, queue.stamp(OWNER), RoomPlans.work.bind(lane, rooms, native, native != null, not unlaned),
+	queue.run(OWNER, queue.stamp(OWNER), RoomPlans.work.bind(lane, rooms),
 		_taken_up.bind(ids, serials))
 	return true
 
-static func work(plan_lane: Mutex, rooms: Array, native_body: Object = null, has_native: bool = false,
-		laned: bool = true) -> int:
+static func work(plan_lane: Mutex, rooms: Array) -> int:
 	for jobs: Array in rooms:
 		for job: PlanJob in jobs:
-			compute_job(job, true, plan_lane, native_body if has_native else null, laned)
+			compute_job(job, true, plan_lane)
 	return rooms.size()
 
-static func compute_job(job: PlanJob, frozen: bool, plan_lane: Mutex, native_body: Object, laned: bool) -> void:
-	if native_body != null and job.native_body(native_body, not frozen):
-		return
-	var lock: bool = job.laned() and (laned or not job is BandSite)
+static func compute_job(job: PlanJob, frozen: bool, plan_lane: Mutex) -> void:
+	var lock: bool = job.laned()
 	if lock:
 		plan_lane.lock()
 	job.compute(frozen)
@@ -250,18 +244,59 @@ func finish_ready(until: int = -1) -> int:
 		if skirt != null and until >= 0 and not skirt.step(until):
 			ready.push_front(id)
 			break
-		if finish(entry["view"], false):
-			done += 1
+		finish(entry["view"])
+		done += 1
+	return done + finish_late(until)
+
+func lay_picture(job: FloorPictureJob, view: MapRoomView) -> void:
+	if job.usable():
+		FrameBudget.begin(FloorPictureJob.BUDGET)
+		job.lay(view, 0)
+		FrameBudget.end(FloorPictureJob.BUDGET)
+	else:
+		late_picture(job)
+
+func late_picture(job: FloorPictureJob) -> void:
+	late.append(job)
+	if not job.sent_late:
+		job.sent_late = true
+		queue.run(FloorPictureJob.BUDGET, queue.stamp(FloorPictureJob.BUDGET), FloorPictureJob.work_out.bind(job), _picture_taken)
+
+func _picture_taken(_result: Variant) -> void:
+	pass
+
+func late_ready() -> bool:
+	for job: FloorPictureJob in late:
+		if job.usable() or not job.picture.wanted():
+			return true
+	return false
+
+func finish_late(until: int) -> int:
+	var done: int = 0
+	var index: int = 0
+	while index < late.size() and (until < 0 or Time.get_ticks_usec() < until):
+		var job: FloorPictureJob = late[index]
+		if not job.picture.wanted():
+			late.remove_at(index)
+			late_dropped += 1
+			continue
+		if not job.usable():
+			index += 1
+			continue
+		late.remove_at(index)
+		FrameBudget.begin(FloorPictureJob.BUDGET)
+		job.lay(null, 0)
+		FrameBudget.end(FloorPictureJob.BUDGET)
+		late_laid += 1
+		done += 1
 	return done
 
-func finish(view: MapRoomView, now: bool = true) -> bool:
+func finish(view: MapRoomView) -> void:
 	var id: int = view.get_instance_id()
 	var entry: Dictionary = waiting.get(id, {})
 	if entry.is_empty():
-		return true
+		return
 	var done: bool = entry["done"]
-	if done and not now and int(entry.get("tries", 0)) < RETRIES and _again(id, entry):
-		return false
 	waiting.erase(id)
 	view.plan_pending = false
 	if done:
@@ -277,6 +312,9 @@ func finish(view: MapRoomView, now: bool = true) -> bool:
 		for job: PlanJob in by_order[order]:
 			if job is BorderSite and not is_instance_valid(job.holder):
 				continue
+			if job is FloorPictureJob:
+				lay_picture(job as FloorPictureJob, view)
+				continue
 			if job.apart() and job.answered():
 				continue
 			if job.apart() and (sent.has(job) or not job.usable()):
@@ -287,8 +325,6 @@ func finish(view: MapRoomView, now: bool = true) -> bool:
 				FrameBudget.begin(owner)
 			var use: PlanJob = job
 			if sent.has(job) or not job.usable():
-				if done and job is BandSite:
-					bands_at_once += 1
 				use = job.reset(kit)
 				now(use)
 			var key: int = use.holder.get_instance_id() if is_instance_valid(use.holder) else 0
@@ -296,31 +332,6 @@ func finish(view: MapRoomView, now: bool = true) -> bool:
 			if not owner.is_empty():
 				FrameBudget.end(owner)
 	(entry["tail"] as Callable).call()
-	return true
-
-const RETRIES: int = 2
-
-func _again(id: int, entry: Dictionary) -> bool:
-	var again: Array[PlanJob] = []
-	for job: PlanJob in entry["work"]:
-		if job is BandSite and (job as BandSite).made and (job as BandSite).missed():
-			BandKit.kit_fill(kit, ((job as BandSite).ctx["out"] as Dictionary).get("missing", {}))
-			again.append(job)
-	if again.is_empty():
-		return false
-	missed_bands += again.size()
-	var frozen: Dictionary = kit.duplicate()
-	for job: PlanJob in again:
-		var band: BandSite = job as BandSite
-		band.prepare(frozen)
-		band.ctx["out"] = RoomBands.fresh_out()
-		band.made = false
-	entry["work"] = again
-	entry["done"] = false
-	entry["tries"] = int(entry.get("tries", 0)) + 1
-	_urgent.push_front(id)
-	_start_batch()
-	return true
 
 func finish_all() -> void:
 	while queue.pending() > 0 or not ready.is_empty():
@@ -333,6 +344,9 @@ func finish_all() -> void:
 			finish(entry["view"])
 		else:
 			waiting.erase(id)
+	queue.drain()
+	queue.poll(1 << 20)
+	finish_ready()
 
 func forget(view: MapRoomView) -> void:
 	_open.erase(view.get_instance_id())
@@ -341,7 +355,7 @@ func forget(view: MapRoomView) -> void:
 		view.plan_pending = false
 
 func now(job: PlanJob) -> void:
-	compute_job(job, false, lane, native, true)
+	compute_job(job, false, lane)
 
 func pending() -> int:
 	return waiting.size() + _apart.size()

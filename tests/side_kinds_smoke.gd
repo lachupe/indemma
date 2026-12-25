@@ -167,6 +167,6 @@ func gather_under(node: Node, side: int, out: Array[GeometryInstance3D]) -> void
 	var batch := node as GeometryInstance3D
 	if batch != null and BarrierFacts.of(batch) != null and BarrierFacts.side_of(batch) == side:
 		out.append(batch)
-	# A room the surface does not own (a space's, a room off the grid's storey 0) keeps its band (RoomBands.build_band()).
+	# A room the surface does not own (a space's, a room off the grid's storey 0) keeps its band.
 	elif batch != null and batch.has_meta("band") and int(batch.get_meta("band_side", -1)) == side:
 		out.append(batch)

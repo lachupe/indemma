@@ -29,8 +29,11 @@ class LabMaterials(unittest.TestCase):
 
     def test_a_wall_piece_wears_scans_the_houses_have(self):
         for name, scans in self.doc["pieces"].items():
-            self.assertLessEqual(set(scans), {"base", "outer", "frame"}, name)
-            for kind in (row["material"] for row in scans.values()):
+            size = scans.get("blocks", [1.0, 1.0])
+            self.assertTrue(len(size) == 2 and min(size) > 0.0, name)
+            surfaces = {part: row for part, row in scans.items() if part != "blocks"}
+            self.assertLessEqual(set(surfaces), {"base", "outer", "frame"}, name)
+            for kind in (row["material"] for row in surfaces.values()):
                 self.assertIn("layer", self.doc["materials"][kind], name)
 
     def test_every_mark_rule_has_a_kind_colour_and_strength(self):

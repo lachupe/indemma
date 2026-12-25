@@ -39,6 +39,15 @@ class OneTable(unittest.TestCase):
         models = {m for row in side_variants.families().values() for m in row["models"]}
         self.assertEqual(sorted(m for m in models if m not in pieces), [])
 
+    def test_a_plant_in_a_family_has_levels_and_reeds_are_plants(self):
+        pieces = load("data/props/imported_pieces.json")["pieces"]
+        families = side_variants.families()
+        reeds = families["reed"]["models"]
+        self.assertTrue(reeds and all(pieces[m].get("plant") for m in reeds), reeds)
+        self.assertTrue(families["reed"].get("reduced"))
+        plants = {m for row in families.values() for m in row["models"] if pieces[m].get("plant")}
+        self.assertEqual(sorted(m for m in plants if len(pieces[m].get("lod", [])) < 2), [])
+
     def test_a_variant_fits_its_byte(self):
         self.assertIn("variant", side_pieces_file.RECORD.names)
         self.assertTrue(all(len(row["models"]) <= 256 for row in side_variants.families().values()))
@@ -47,6 +56,29 @@ class OneTable(unittest.TestCase):
         for mesh, row in side_variants.families().items():
             if "closed" in row:
                 self.assertLess(int(row["closed"]), len(row["models"]), mesh)
+
+
+    def test_a_short_family_exists_and_its_pairs_are_its_own(self):
+        families = side_variants.families()
+        for mesh, row in families.items():
+            if "short" in row:
+                self.assertIn(row["short"], families, mesh)
+                self.assertTrue(families[row["short"]]["linear"], mesh)
+        for mesh, row in families.items():
+            for long_model, short_model in row.get("pairs", {}).items():
+                self.assertIn(short_model, row["models"], mesh)
+                self.assertTrue(any(long_model in other["models"] for other in families.values() if other.get("short") == mesh), (mesh, long_model))
+            self.assertTrue(len(row.get("pairs", {})) < len(row["models"]) or not row.get("pairs"), "a short family keeps a model no line pairs: " + mesh)
+
+    def test_a_short_family_is_laid_like_its_long_one(self):
+        families = side_variants.families()
+        for row in families.values():
+            if "short" in row:
+                short = row["short"]
+                self.assertIn(short, sp.MESHES)
+                self.assertIn(short, sp.ALONG_MESHES)
+                self.assertIn(short, sp.GROW)
+                self.assertIn(short, sp.LONG_MESHES)
 
 
 class FenceRule(unittest.TestCase):

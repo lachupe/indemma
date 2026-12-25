@@ -413,7 +413,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 7k | the cave shell and the play zones | Python, parallel | store 6e 6w 7 7v 7s (edge table, way ends, sides, gates, walls) | cave_shell.bin, play_zones(_cave).json, play_zones.var; shell way kinds | |
 | 7ky | verify the caves: each cave room in its owner's stone | Python | 7k | verdict pieces | not timed; 5 s alone |
 | 8s | the ground ways seated on the final land, every way's heights | Python | 5 7c; store 2p props 3l 6e 6c 6w 7k | 8 kinds | 201.0 s as Godot |
-| 8w | the game's way records from the pieces, the way lines' hand receipts | Python | store 12 | ways.json.gz/var, hand_receipts.json | 5.7 s |
+| 8w | the game's way records from the pieces, the hand receipts of the way, door and wall look, prop and place lines | Python | store 12 | ways.json.gz/var, hand_receipts.json | 5.7 s |
 | 8 | found land: the layout into the store | Python | 5 7 7p 7c 7s 8w; store begin (`room`, `entry`) 2p props 3l 6c | overlay.var, 4 kinds | 102.1 s as Godot |
 | 8o | who draws the ground at every point | Python | 5 7c 7s; store 7 8 | ground_owners.json.gz | 4.6 s |
 | 8i | the land's inputs: country, regions' rock, owned cells, palette | Python | 5 7c 7s; store 7 8 | land_inputs.bin, 6 kinds | 10.3 s |
@@ -424,6 +424,8 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 8t | the rooms' ground and trees produced where their input changed | Godot shards | 3r 5 7 7c 7s 7k 8w 8 8x, features.json.gz; store 3r | 6 kinds | 177.0 s |
 | 8tp | the room tiles packed where a room changed | Python | store 3 | 3 kinds | 38.4 s |
 | 8te | room_tiles.bin from the store | Python | store 4 | room_tiles.bin | 0.7 s |
+| 8u | the floor pictures of the rooms with a road, a border or a shore, drawn offline | Python (Mesa) | store 1 | 1 kind | not timed |
+| 8ue | floor_pictures.bin from the store | Python | store 1 | floor_pictures.bin | not timed |
 | 9 | the release's manifest and the game's binary twins of its JSON files | Python | every release file | manifest.json | 6.8 s |
 | 10 | verify the release: the far levels and the manifest; every earlier verdict read back | Python | every release file, 9; store 3 3y 7y 7sy 7ky 8s 8 8x 8f 8y | verified.json | 18 s before its checks moved |
 

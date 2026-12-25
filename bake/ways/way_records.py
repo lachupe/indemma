@@ -23,7 +23,7 @@ import math
 import os
 
 from bake.room_rules import model_doors
-from bake.shared import vec32 as v32, walk_opening
+from bake.shared import grid, vec32 as v32, walk_opening
 from bake.side_pieces.leaf_frame import FIELD_GATE_H, FRAME_POST_H, UNFRAMED_LEAVES
 from bake.side_pieces.yard_kinds import YARD_KINDS
 
@@ -217,6 +217,12 @@ class RoomFrame:
         self.dims = (float(dims[0]), float(dims[1]))
         self.scale = float(scale)
 
+    @classmethod
+    def of(cls, laid, rid):
+        """The frame of room `rid` as the layout `laid` lays it: its centre in plan units, its width and depth in cells, its scale."""
+        centre = laid.centre_of(rid)
+        return cls((centre[0] * grid.CELL_UNITS, centre[1] * grid.CELL_UNITS), laid.dims_of(rid), laid.scale_of(rid))
+
     def in_plan(self, at):
         """The plan point (east, north) of `at` [east, north] in the room's frame."""
         return (self.centre[0] + float(at[0]) * self.dims[0], self.centre[1] + float(at[1]) * self.dims[1])
@@ -228,6 +234,19 @@ class RoomFrame:
     def shape(self, length):
         """A length of a way's own shape (an offset, a half size) in plan units."""
         return float(length) * self.scale
+
+    def to_shape(self, at):
+        """`at` [east, north] in the room's frame as a point of the way's own shape space: plan units about the room's centre over the scale,
+        the space a way's offsets, size and wall reach are in (stretch and scale undone by one factor each axis)."""
+        return (float(at[0]) * self.dims[0] / self.scale, float(at[1]) * self.dims[1] / self.scale)
+
+    def from_shape(self, point):
+        """The inverse of to_shape(): a point of the way's shape space as [east, north] in the room's frame."""
+        return (float(point[0]) * self.scale / self.dims[0], float(point[1]) * self.scale / self.dims[1])
+
+    def along(self, axis, length):
+        """A length of the room's frame along `axis` (0 east, 1 north) in the way's shape space."""
+        return float(length) * self.dims[axis] / self.scale
 
     def normal(self, normal):
         """A direction normal to a face in the room's frame (a support's `normal`) as a unit direction in plan: a normal is carried by the
@@ -354,6 +373,7 @@ WALLS = ("kit", "land", "none")
 DEPTHS = {"worked": 0.6, "natural": 1.2}
 HINGES = ("a", "b")
 CUT_SHAPES = ("square", "open")
+HUNG_CUT_SHAPE = "arch"
 COVERS = {"shell": (), "leaf": (), "kit": ("family", "kit", "reach"), "course": ("kind", "mesh", "piece", "colour", "stones"),
           "ring": ("path", "scale", "width", "height", "foot", "span", "turned", "shade")}
 MODEL_LEAF_BY = "bake/room_rules/model_doors.py: the model's own leaf on the face the way meets (data/model_doors.json, FIX.934); HouseDoor hangs it"
@@ -549,7 +569,10 @@ def set_walls(doc, answers):
         cut = next((c for face in faces.values() if face.get("model") and (c := model_doors.standing_opening(face["model"]))), None) \
             or ans.get("opening")
         if cut:
-            if not (float(cut["width"]) > 0.0 and float(cut["height"]) > 0.0 and cut.get("shape") in CUT_SHAPES):
+            if cut.get("shape") == HUNG_CUT_SHAPE and not ans.get("hung"):
+                cut = dict(cut, shape=CUT_SHAPES[1])
+            shapes = CUT_SHAPES + (HUNG_CUT_SHAPE,) if ans.get("hung") else CUT_SHAPES
+            if not (float(cut["width"]) > 0.0 and float(cut["height"]) > 0.0 and cut.get("shape") in shapes):
                 raise ValueError("%s: opening %r is not way.side_opening's shape" % (key, cut))
             row["opening"] = dict(cut)
             for face in (faces[f] for f in faces if not ans.get("hung") or f in ans["hung"]["stands"]):

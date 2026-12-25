@@ -10,12 +10,14 @@ import copy
 import functools
 import gzip
 import json
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
 from bake.edges import frames as edge_frames
-from bake.edges import records, way_sides
+from bake.edges import plots, records, way_sides
 from bake.edges import step as edge_step
+from bake.inputs import open_air
 from bake.layout_py import map_layout
 from bake.layout_rooms import solve
 from bake.room_rules.room_facts.layout import Layout
@@ -95,7 +97,8 @@ def laid_out(frames: tuple[str, ...]) -> tuple[dict, dict]:
     made, world = laid()
     layout, held = made.state.layout, records_over(world)
     table = baked("edges.json.gz")
-    towns = {frame: {**frame_head(world, frame), "rooms": {room: row_again(map_layout.rect_of(layout, room), row, edge_frames.row_of(held.step, room))
+    held_frames = table["frames"]
+    towns = {frame: {**frame_head(world, frame), **{word: held_frames[frame][word] for word in ("rings",) if word in held_frames.get(frame, {})}, "rooms": {room: row_again(map_layout.rect_of(layout, room), row, edge_frames.row_of(held.step, room))
                                                             for room, row in rows.items()}}
              for frame, rows in rows_in(table["frames"], functools.partial(map_layout.frame_of, layout), frames).items()}
     rooms = {room for town in towns.values() for room in town["rooms"]}
@@ -109,3 +112,13 @@ def laid_out(frames: tuple[str, ...]) -> tuple[dict, dict]:
         way_sides.centre_windows(step, edges[key], row["faces"], placed)
     read_again(sides, held)
     return towns, sides
+
+
+def sight(frames: dict) -> plots.Sight:
+    _made, world = laid()
+    return sight_over(world, frames, baked("edges.json.gz"))
+
+
+def sight_over(world, frames: dict, table: dict) -> plots.Sight:
+    tops = {room: open_air.house_top(plots.Plot.read(plot["design"]).storeys) for plot in table["plots"] for room in plot["rooms"]}
+    return replace(plots.sight_of(world.catalogue, world.overlay, frames, table["edges"]), tops=tops)

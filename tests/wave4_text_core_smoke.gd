@@ -100,6 +100,12 @@ func check_reader_state() -> void:
 		and reader.posts_for("global", "news").size() == 1 and opened.size() == opened_before_historic,
 		"news tail parses index without clobbering unread count or creating fake docs")
 
+	reader.note_command("news tail 20")
+	reader.feed_terminal("*#>", true)
+	check(reader.posts_for("global", "news").is_empty() and str(reader.list_meta_for("global", "news").get("empty_note", "")) == "No posts"
+		and int(reader.global_unread["news"]) == 4 and opened.size() == opened_before_historic,
+		"a reply that is only the prompt empties the list and keeps the prompt out: %s" % [reader.list_meta_for("global", "news")])
+
 	reader.note_command("news whole")
 	reader.feed_terminal("News of Arda\n21000- : First old (Varda)\n21001-# : Second old (Manwe)\n*** Return: continue, b: back, r: redisplay, q: quit (50%) ***\n", true)
 	check(reader.pager_active and reader.pager_kind == "board_list" and reader.pager_scope == "global" and reader.pager_section == "news"
@@ -522,6 +528,11 @@ func check_skill_intel() -> void:
 	intel.feed_terminal("To the north you see two riders.\n", true)
 	check(scout_updates.size() == 1 and scout_updates[0][0] == "north" and scout_updates[0][2] == "scout",
 		"scout captures direction output")
+
+	intel.note_command("scout n")
+	intel.feed_terminal("To the north you see two riders.\n*#>", true)
+	check(scout_updates.size() == 2 and Array(scout_updates[1][1]) == ["To the north you see two riders."],
+		"a scout reply ends before MUME's prompt: %s" % [scout_updates[-1][1]])
 
 	intel.set_custom_pattern("ringwraith")
 	intel.feed_terminal("You shiver as a Ringwraith passes nearby.\n", true)

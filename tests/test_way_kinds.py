@@ -41,6 +41,17 @@ class WayKinds(unittest.TestCase):
         self.assertEqual((got["kind"], got["side_room"], got["material"]), ("stairs", "2", "stone"))
         self.assertIn("the room above", got["evidence"])
 
+    def test_what_is_seen_far_away_never_names_the_way(self):
+        text = "In the distance to the west, the White Downs rise up to meet the horizon."
+        got = kinds.way_of(world(pair("A Tunnel", "A Village", "TUNNEL", "CITY", high_text=text, up=way("2", ("EXIT", "DOOR")),
+                                      down=way("1", ("EXIT", "DOOR")))), "2", "down")
+        self.assertEqual((got["kind"], got["origin"]), ("trapdoor", "door"))
+
+    def test_words_of_the_way_count_beside_a_view(self):
+        text = "A path leads down to the ford, while hills rise up in the distance."
+        got = kinds.way_of(world(pair("A Ford", "A Bank", "FIELD", "FIELD", high_text=text)), "2", "down")
+        self.assertEqual((got["kind"], got["origin"]), ("slope", "words"))
+
     def test_a_sentence_of_the_other_way_loses(self):
         text = "A rope ladder leads down into darkness. Stone stairs lead up."
         w = world(pair("A Hall", "A Gallery", "INDOORS", "INDOORS", low_text=text))
