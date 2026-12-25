@@ -805,3 +805,7 @@ The user, 24 Dec, on the two pictures of keep/reference/rivendell-look/: "Go for
 ## Farms and barns approved, 2026-12-24
 
 The user, on the side-by-sides of barn 2389 and farmhouse 11009 (feat/outer-homes-1224 @ f7e54ad6c2): "Great barnhouses and farm houses, they look amazing." The look stays as it is and is the standard for the other farms and barns of Men in the open land.
+
+## Looks chosen by the user, 25 Dec
+
+Beorn's hall: look A, board roof (asked which look, the user: "A"). The Stoor village: the user, shown three looks of Men's houses: "Stoor village is hobbit"; those looks are void, its built rooms are hobbit by the hand's word.
