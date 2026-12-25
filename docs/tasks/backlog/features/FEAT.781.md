@@ -10,12 +10,13 @@ verification: {"test": "top_strip_smoke: the number fields keep their width and 
 topic_plan: "self"
 fast_check: "tests/top_strip_smoke.gd"
 deep_check: "tests/hud_corners_smoke.gd"
-stage: "in-progress"
-branch: "feat/strip-icons-1225"
-worktree: "mume3d-strip-icons"
-assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-strip-icons", "branch": "feat/strip-icons-1225", "started": "2026-12-25T09:47:46Z"}
-implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
 review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "9fbb15eb117a", "verdict": "land", "check": ["top_strip_smoke", "hud_corners_smoke", "hud_smoke", "hud_targets_smoke"], "source": "storage/small-fixes-1225/review-781.md", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
+stage: "handed-over"
+branch: "feat/strip-icons-1225@9fbb15eb117a30bfe0b17a749f09091d39976f91"
+worktree: "mume3d-strip-icons"
+stage_note: "reviewed LAND, quick_gate --landing PASSED (16/16 + hud_targets_smoke)"
+assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-strip-icons", "branch": "feat/strip-icons-1225@9fbb15eb117a30bfe0b17a749f09091d39976f91", "started": "2026-12-25T13:54:20Z"}
 ---
 
 # FEAT.781 — Top right strip: icons and steady numbers, no wider than the minimap; the clock and moon on the minimap
