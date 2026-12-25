@@ -16,6 +16,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -26,6 +27,7 @@ import merge_allowlist  # noqa: E402
 import status_store  # noqa: E402
 from test_task_index import Scratch, git, write_new_record
 from tests.test_preflight import copy_lineage_checker, write_lineage_fixture  # noqa: E402
+from tests.parallel_suite import ParallelSuite  # noqa: E402
 from tests.status_support import board_writes, parent_board  # noqa: E402
 
 TODAY = datetime.date.today().isoformat()
@@ -241,7 +243,7 @@ class LandBase(unittest.TestCase):
             shutil.copy(ROOT / name, seed / name)
         (seed / "tools/quick_gate.sh").write_text(
             '#!/usr/bin/env bash\n[[ -z "${STUB_GATE_MARK:-}" ]] || touch "$STUB_GATE_MARK"\nsleep "${STUB_GATE_SLEEP:-0}"\n'
-            'if [[ -n "${STUB_GATE_HOLD:-}" ]]; then for _ in $(seq 600); do [[ -e "$STUB_GATE_HOLD" ]] && break; sleep 0.1; done; fi\n'
+            'if [[ -n "${STUB_GATE_HOLD:-}" ]]; then for _ in $(seq 3000); do [[ -e "$STUB_GATE_HOLD" ]] && break; sleep 0.02; done; fi\n'
             'status="${STUB_GATE_STATUS:-0}"\n'
             'python3 tools/gate_results.py record --kind=stub --status="$status" --line="stub gate" '
             '--checks-failed=0 --named="${STUB_GATE_NAMED:-}" --phase="${GATE_PHASE:-}" > /dev/null || exit 1\n'
@@ -800,19 +802,20 @@ class LandShTest(LandBase):
         self.commit(a, "one\n\nChangelog: One (T.3)", one_dot_txt="1")
         self.commit(b, "two\n\nChangelog: Two (T.4)", two_dot_txt="2")
         hold, mark, log2 = (Path(self.tmp.name) / n for n in ("hold", "mark", "second.log"))
+        self.addCleanup(lambda: hold.parent.exists() and hold.touch())
         first = subprocess.Popen(["bash", "tools/land.sh", "--session=one", "--gate"], cwd=a,
                                  env={**self.env, "STUB_GATE_HOLD": str(hold), "STUB_GATE_MARK": str(mark)},
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         deadline = time.time() + 60
         while not mark.exists() and time.time() < deadline:
-            time.sleep(0.1)
+            time.sleep(0.02)
         with log2.open("w") as sink:
             second = subprocess.Popen(["bash", "tools/land.sh", "--session=test", "--gate"], cwd=b, env=self.env,
                                       stdout=sink, stderr=subprocess.STDOUT, text=True)
             while "waiting in the landing queue behind" not in log2.read_text() and time.time() < deadline:
                 if second.poll() is not None:
                     break
-                time.sleep(0.1)
+                time.sleep(0.02)
             hold.touch()
             out1 = first.communicate()[0]
             second.wait(timeout=120)
@@ -873,15 +876,42 @@ class BesideAPackage(LandBase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn("Next (T.25)", self.origin_changelog())
 
+    def _hold_queue_until_waiting(self, wt, *args):
+        lock = self.main / ".git/landing-queue.lock"
+        mark = Path(self.tmp.name, "package-live")
+        locked = Path(self.tmp.name, "queue-locked")
+        release = Path(self.tmp.name, "queue-release")
+        out_path = Path(self.tmp.name, "land-out.log")
+        err_path = Path(self.tmp.name, "land-err.log")
+        holder = subprocess.Popen(
+            ["flock", str(lock), "sh", "-c", f'touch "{locked}"; while [ -d "{self.tmp.name}" ] && [ ! -e "{release}" ]; do sleep 0.02; done; touch "{mark}"'],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        def stop_holder():
+            if release.parent.exists():
+                release.touch()
+            if holder.poll() is None:
+                holder.kill()
+            holder.wait()
+        self.addCleanup(stop_holder)
+        deadline = time.time() + 10
+        while not locked.exists() and time.time() < deadline:
+            time.sleep(0.02)
+        with out_path.open("w") as out_f, err_path.open("w") as err_f:
+            proc = subprocess.Popen(["bash", "tools/land.sh", "--session=test", *args], cwd=wt,
+                                    stdout=out_f, stderr=err_f, env={**self.env, "STUB_PACKAGE": str(mark)})
+            while time.time() < deadline and proc.poll() is None:
+                if "waiting in the landing queue" in out_path.read_text():
+                    break
+                time.sleep(0.02)
+            release.touch()
+            holder.wait(timeout=10)
+            proc.wait(timeout=60)
+        return SimpleNamespace(returncode=proc.returncode, stdout=out_path.read_text(), stderr=err_path.read_text())
+
     def test_after_package_leaves_the_queue_to_a_package_that_started_while_it_waited_there(self):
         wt = self.worktree("p7")
         self.commit(wt, "behind\n\nChangelog: Behind (T.26)", behind_dot_txt="b")
-        lock = self.main / ".git/landing-queue.lock"
-        mark = Path(self.tmp.name, "package-live")
-        holder = subprocess.Popen(["flock", str(lock), "sh", "-c", f"sleep 1; touch {mark}"])
-        self.addCleanup(holder.kill)
-        time.sleep(0.3)
-        done = self.land(wt, "--gate", "--after-package=1", STUB_PACKAGE=str(mark))
+        done = self._hold_queue_until_waiting(wt, "--gate", "--after-package=1")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn("waiting OUTSIDE the landing queue", done.stdout)
         self.assertIn("Behind (T.26)", self.origin_changelog())
@@ -889,12 +919,7 @@ class BesideAPackage(LandBase):
     def test_a_package_that_started_while_it_waited_in_the_queue_still_wins(self):
         wt = self.worktree("p5")
         self.commit(wt, "queued\n\nChangelog: Queued (T.24)", queued_dot_txt="q")
-        lock = self.main / ".git/landing-queue.lock"
-        mark = Path(self.tmp.name, "package-live")
-        holder = subprocess.Popen(["flock", str(lock), "sh", "-c", f"sleep 1; touch {mark}"])
-        self.addCleanup(holder.kill)
-        time.sleep(0.3)
-        done = self.land(wt, "--gate", STUB_PACKAGE=str(mark))
+        done = self._hold_queue_until_waiting(wt, "--gate")
         self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
         self.assertIn("REFUSED", done.stderr)
         self.assertNotIn("Queued (T.24)", self.origin_changelog())
@@ -956,9 +981,17 @@ class LandFromSha(LandBase):
     def test_no_worktree_while_it_waits_in_the_queue(self):
         sha = self.branch_sha()
         lock = self.main / ".git/landing-queue.lock"
-        holder = subprocess.Popen(["flock", str(lock), "sleep", "20"])
-        self.addCleanup(holder.kill)
-        time.sleep(0.5)
+        locked = Path(self.tmp.name, "queue-locked")
+        holder = subprocess.Popen(["flock", str(lock), "sh", "-c", f'touch "{locked}"; sleep 20'],
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        def stop_holder():
+            if holder.poll() is None:
+                holder.kill()
+            holder.wait()
+        self.addCleanup(stop_holder)
+        deadline = time.time() + 10
+        while not locked.exists() and time.time() < deadline:
+            time.sleep(0.02)
         done = self.land(self.main, f"--sha={sha}", "--name=x3", "--gate", "--queue-wait=0", DISK_FREE_GB="500")
         self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
         self.assertIn("no worktree made yet", done.stdout)
@@ -1147,15 +1180,17 @@ class MainMovedByABakeInput(LandBase):
         wt = self.worktree("feat")
         self.commit(wt, "one\n\nChangelog: One (T.5)", one_dot_txt="1", **(own or {}))
         mark = Path(self.tmp.name, "gate-started")
+        hold = Path(self.tmp.name, "gate-hold")
         first = subprocess.Popen(["bash", "tools/land.sh", "--session=one", "--gate"], cwd=wt,
-                                 env={**self.env, "STUB_GATE_SLEEP": "3", "STUB_GATE_MARK": str(mark)},
+                                 env={**self.env, "STUB_GATE_HOLD": str(hold), "STUB_GATE_MARK": str(mark)},
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         deadline = time.time() + 30
         while not mark.exists() and time.time() < deadline:
-            time.sleep(0.1)
+            time.sleep(0.02)
         other = self.worktree("mover")
         self.commit(other, "main moves", **moved)
         git(other, "push", "-q", "origin", "HEAD:main")
+        hold.touch()
         out = first.communicate()[0]
         return first.returncode, out
 
@@ -1237,37 +1272,95 @@ if __name__ == "__main__":
         self.assertEqual(self.origin_changelog().count("Third trailer (T.11)"), 1)
 
 
+@functools.cache
+def laid_mmapper():
+    folder = tempfile.TemporaryDirectory()
+    unittest.addModuleCleanup(folder.cleanup)
+    tmp = Path(folder.name)
+    first, scratch = laid()
+    shutil.copytree(first, tmp, symlinks=True, dirs_exist_ok=True)
+    for name in LandBase.REPOINTED:
+        (tmp / name).write_text((tmp / name).read_text().replace(first, str(tmp)))
+    bare = tmp / "mm.git"
+    git(tmp, "init", "-q", "--bare", "-b", "tgt", str(bare))
+    dev = tmp / "mmdev"
+    git(tmp, "clone", "-q", str(bare), str(dev))
+    git(dev, "checkout", "-q", "-b", "tgt")
+    sha = {}
+    for name, branch in (("c1", "tgt"), ("c2", "feat")):
+        if branch == "feat":
+            git(dev, "checkout", "-q", "-b", "feat")
+        (dev / f"{name}.txt").write_text(name)
+        git(dev, "add", "-A"); git(dev, "commit", "-qm", name)
+        sha[name] = git(dev, "rev-parse", "HEAD").stdout.strip()
+        git(dev, "push", "-q", "origin", branch)
+    url = f"file://{bare}"
+    git(tmp, "clone", "-q", "-b", "tgt", url, str(tmp / "MMapper"))
+    checkout = tmp / "MMapper"
+    git(checkout, "remote", "rename", "origin", "machine-local-alias")
+    origin_dir = tmp / scratch.origin.relative_to(first)
+    for repo, label in ((bare, "mm"), (origin_dir, "origin")):
+        hook = repo / "hooks/pre-receive"
+        hook.write_text(f'#!/usr/bin/env bash\nwhile read -r _ _ ref; do [ "$ref" = refs/heads/ledger ] && exit 0; done\n'
+                        f'[ -z "$PUSH_LOG" ] || echo {label} >> "$PUSH_LOG"\nexit 0\n')
+        hook.chmod(0o755)
+    return folder.name, scratch, first, sha
+
+
+@functools.cache
+def laid_mmapper_gui():
+    folder = tempfile.TemporaryDirectory()
+    unittest.addModuleCleanup(folder.cleanup)
+    tmp = Path(folder.name)
+    src, scratch, first, base_sha = laid_mmapper()
+    shutil.copytree(src, tmp, symlinks=True, dirs_exist_ok=True)
+    for name in (*LandBase.REPOINTED, "mmdev/.git/config", "MMapper/.git/config"):
+        (tmp / name).write_text((tmp / name).read_text().replace(src, str(tmp)))
+    dev = tmp / "mmdev"
+    checkout = tmp / "MMapper"
+    sha = dict(base_sha)
+    git(dev, "checkout", "-q", "tgt")
+    for path in ("src/mainwindow/w.cpp", "src/display/d.cpp"):
+        (dev / path).parent.mkdir(parents=True, exist_ok=True)
+        (dev / path).write_text(path)
+    git(dev, "add", "-A"); git(dev, "commit", "-qm", "gui"); git(dev, "push", "-q", "origin", "tgt")
+    sha["gui"] = git(dev, "rev-parse", "HEAD").stdout.strip()
+    git(dev, "checkout", "-q", "-b", "core")
+    git(dev, "rm", "-rq", "src/mainwindow", "src/display")
+    (dev / "core.txt").write_text("core")
+    git(dev, "add", "-A"); git(dev, "commit", "-qm", "core only"); git(dev, "push", "-q", "origin", "core")
+    sha["core"] = git(dev, "rev-parse", "HEAD").stdout.strip()
+    git(checkout, "pull", "-q", "--ff-only")
+    return folder.name, scratch, first, sha
+
+
 class MMapperForkBase(LandBase):
     """A scratch MMapper: a bare fork with branches tgt and feat, a checkout beside the main checkout whose remote has an
     alias that differs from the URL a record names."""
 
+    MMAPPER_REPOINTED = (*LandBase.REPOINTED, "mmdev/.git/config", "MMapper/.git/config")
+    _TEMPLATE_FN = staticmethod(laid_mmapper)
+
     def setUp(self):
-        super().setUp()
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
         tmp = Path(self.tmp.name)
+        src, scratch, first, sha = self._TEMPLATE_FN()
+        shutil.copytree(src, tmp, symlinks=True, dirs_exist_ok=True)
+        for name in self.MMAPPER_REPOINTED:
+            (tmp / name).write_text((tmp / name).read_text().replace(src, str(tmp)))
+        self.scratch = copy.copy(scratch)
+        for name in ("tmp", "origin", "seed"):
+            setattr(self.scratch, name, tmp / getattr(scratch, name).relative_to(first))
+        self.main = tmp / "main"
+        self.env = status_store.scratch_env({**ENV, "SCRATCH": str(tmp / "scratch"), "PYTHON_JOBS": "1",
+                                             "MUME_GATE_STORAGE": str(tmp / "gate-store")}, tmp)
         self.bare = tmp / "mm.git"
-        git(tmp, "init", "-q", "--bare", "-b", "tgt", str(self.bare))
-        dev = tmp / "mmdev"
-        git(tmp, "clone", "-q", str(self.bare), str(dev))
-        git(dev, "checkout", "-q", "-b", "tgt")
-        self.sha = {}
-        for name, branch in (("c1", "tgt"), ("c2", "feat")):
-            if branch == "feat":
-                git(dev, "checkout", "-q", "-b", "feat")
-            (dev / f"{name}.txt").write_text(name)
-            git(dev, "add", "-A"); git(dev, "commit", "-qm", name)
-            self.sha[name] = git(dev, "rev-parse", "HEAD").stdout.strip()
-            git(dev, "push", "-q", "origin", branch)
-        self.dev = dev
+        self.dev = tmp / "mmdev"
+        self.sha = dict(sha)
         self.url = f"file://{self.bare}"
-        git(tmp, "clone", "-q", "-b", "tgt", self.url, str(tmp / "MMapper"))
         self.checkout = tmp / "MMapper"
-        git(self.checkout, "remote", "rename", "origin", "machine-local-alias")
         self.pushes = tmp / "pushes.log"
-        for repo, label in ((self.bare, "mm"), (self.scratch.origin, "origin")):
-            hook = repo / "hooks/pre-receive"
-            hook.write_text(f'#!/usr/bin/env bash\nwhile read -r _ _ ref; do [ "$ref" = refs/heads/ledger ] && exit 0; done\n'
-                            f'[ -z "$PUSH_LOG" ] || echo {label} >> "$PUSH_LOG"\nexit 0\n')
-            hook.chmod(0o755)
         self.env = {**self.env, "MMAPPER_BRANCH": "tgt", "PUSH_LOG": str(self.pushes)}
         self.log_pushes = lambda: self.pushes.read_text().split() if self.pushes.exists() else []
 
@@ -1346,20 +1439,10 @@ class LandMMapperGuiLineTest(MMapperForkBase):
     """FIX.722: the target (the user's mapper) carries the GUI; a branch that drops it (the embedded core's line, like
     exp/core-backend) never reaches the target: not by --mmapper, not by a record, not by the checkout's fast-forward."""
 
+    _TEMPLATE_FN = staticmethod(laid_mmapper_gui)
+
     def setUp(self):
         super().setUp()
-        git(self.dev, "checkout", "-q", "tgt")
-        for path in ("src/mainwindow/w.cpp", "src/display/d.cpp"):
-            (self.dev / path).parent.mkdir(parents=True, exist_ok=True)
-            (self.dev / path).write_text(path)
-        git(self.dev, "add", "-A"); git(self.dev, "commit", "-qm", "gui"); git(self.dev, "push", "-q", "origin", "tgt")
-        self.sha["gui"] = git(self.dev, "rev-parse", "HEAD").stdout.strip()
-        git(self.dev, "checkout", "-q", "-b", "core")
-        git(self.dev, "rm", "-rq", "src/mainwindow", "src/display")
-        (self.dev / "core.txt").write_text("core")
-        git(self.dev, "add", "-A"); git(self.dev, "commit", "-qm", "core only"); git(self.dev, "push", "-q", "origin", "core")
-        self.sha["core"] = git(self.dev, "rev-parse", "HEAD").stdout.strip()
-        git(self.checkout, "pull", "-q", "--ff-only")
         self.assertEqual(git(self.checkout, "rev-parse", "HEAD").stdout.strip(), self.sha["gui"])
 
     def test_the_flag_refuses_a_branch_that_drops_the_gui(self):
@@ -1386,4 +1469,16 @@ class LandMMapperGuiLineTest(MMapperForkBase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertIn("stays at", done.stderr)
         self.assertEqual(git(self.checkout, "rev-parse", "HEAD").stdout.strip(), self.sha["gui"])
+
+
+def load_tests(loader, standard_tests, pattern):
+    return ParallelSuite(
+        standard_tests,
+        sequential_classes=(MergeAllowlistTest, ChangelogAddTest),
+        prepare=lambda: (laid(), laid_mmapper(), laid_mmapper_gui()),
+    )
+
+
+if __name__ == "__main__":
+    unittest.main()
 
