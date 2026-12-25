@@ -175,9 +175,7 @@ func _gather(layout: MapLayout, id: String) -> void:
 	var tiles: Dictionary = TypedRead.dict(storeys, str(cell.z))
 	var ways: Dictionary = TypedRead.dict(TypedRead.dict_of(_store.frames[frame]), "secrets")
 	for way: String in ways:
-		var row: Dictionary = TypedRead.dict(ways, way)
-		if int(row["storey"]) == cell.z:
-			_openings.append(_opening(TypedRead.arr(row, "rect")))
+		_openings.append(_opening(TypedRead.arr(TypedRead.dict(ways, way), "rect")))
 	for tx: int in range(ceili(_low.x / _store.tile) - 1, floori(_high.x / _store.tile) + 1):
 		for tz: int in range(ceili(_low.y / _store.tile) - 1, floori(_high.y / _store.tile) + 1):
 			var key: String = "%d,%d" % [tx, tz]
