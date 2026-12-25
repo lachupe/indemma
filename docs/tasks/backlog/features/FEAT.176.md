@@ -1,11 +1,13 @@
 ---
 id: "FEAT.176"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted caves list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.176 — Underground halls drawn as cave halls with pillars, broken where the words say, not windowed walls (Large Hall with Massive Pillars 113342)
@@ -35,3 +37,9 @@ Implemented: nothing yet
 Validation: none
 Next action: design
 Blockers / unverified: none
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted caves list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

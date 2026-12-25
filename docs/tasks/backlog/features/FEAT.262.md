@@ -1,12 +1,14 @@
 ---
 id: "FEAT.262"
 kind: "feature"
-status: "parked"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 track: "House kit track"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted caves list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.262 — Instance land 5: Moria and underground water: opt-in streams, lakes into darkness, falls, a cave-water material
@@ -69,3 +71,9 @@ Parked. Nothing built. Stage 6, with the lake's own place; the lake 37364 was a 
 ## Dependency taken from this record's own text, the water part; the step 0 darkness fix can go alone (2026-12-25)
 
 Depends on: FEAT.261
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted caves list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

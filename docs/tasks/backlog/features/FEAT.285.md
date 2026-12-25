@@ -1,11 +1,13 @@
 ---
 id: "FEAT.285"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted caves list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.285 — Blue Mountains halls as one place: levels, sculpted mountains, mines under the city, one dressing
@@ -280,3 +282,9 @@ House Kit prototype feat/kit-fornost-wear-1221 through e4ee018c97 fits full, hal
 ## State and study 2026-12-23
 
 Resumed by the session Blue Mountains. State against main: <storage>/topics/feat-285/STATE-1223.md. Kit study of 105 rooms (API batch, 2.28 dollars): indemma-knowledge branch reading/blue-mountains-looks-1223, readings/blue-mountains-kit-2026-12-23. Plan proposed to the user, not decided: <storage>/topics/feat-285/PLAN-1223.md (step 1: the Hall of Rubies 30-33 as proof of side columns, ribs, rough-hewn ceiling and height). Nothing built yet.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted caves list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

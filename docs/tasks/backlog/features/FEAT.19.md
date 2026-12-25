@@ -1,7 +1,7 @@
 ---
 id: "FEAT.19"
 kind: "feature"
-status: "blocked"
+status: "done"
 priority: "P3"
 area: "FEAT items (features found behind map requests)"
 legacy_id: "FEAT.19"
@@ -9,6 +9,8 @@ owner: "unassigned"
 source: "docs/history/todo-before-2026-10-12.md"
 source_sha256: "36da875343fa5f127512ab6b306c26d6144408ba8b946b10ef9aa39d0a350ec8"
 source_lines: "1287-1299"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted caves list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.19 Statues of the eight Aratar, each its own
@@ -47,3 +49,9 @@ The following is dated source material; the triage above and current decisions/c
 ## Where it is (2026-12-12)
 
 The user (2026-12-12): "Where is that?? If thats in valinor, close, forget". Not Valinor: the two rooms are 1503 Main Hall (the marble house in the Tower Hills) and 13349 In the Presence of the Valar (Ost-in-Edhil). The ticket stays open (blocked, low priority) and the user can say if he still wants it.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted caves list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

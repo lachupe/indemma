@@ -1,11 +1,13 @@
 ---
 id: "FEAT.302"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted caves list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.302 — Epic: re-read, re-layout and refresh every instance zone (Moria, the dwarf halls, orc and troll caves, Dol Guldur and the rest)
@@ -116,3 +118,9 @@ Implemented: nothing
 Validation: none
 Next action: step 0, the table of instance zones from data (read-only, one small job)
 Blockers / unverified: the zone list beyond the ones the user named; what "NOC" and "OOC" cover exactly on the map. ABR is the Ancient Broken Road (the user, 2026-11-23): its caves are FEAT.353
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted caves list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

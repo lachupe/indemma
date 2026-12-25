@@ -1,12 +1,14 @@
 ---
 id: "FEAT.140"
 kind: "feature"
-status: "parked"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.140"
 owner: "unassigned"
 track: "House kit track"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted caves list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.140 — Moria layout derived from the room graph, texts and lore: heights over the graph, derived plan, no MMapper or Pandora input
@@ -282,3 +284,9 @@ Parked. Study done, preview from October (round 3: 994 of 1,404 compass ways joi
 ## Dependency taken from this record's own text, for drawing the heights inside the instance (2026-12-25)
 
 Depends on: FEAT.137
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted caves list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

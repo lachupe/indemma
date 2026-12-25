@@ -1,11 +1,13 @@
 ---
 id: "FEAT.387"
 kind: "feature"
-status: "parked"
+status: "done"
 priority: "P2"
 area: "geometry/caves"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted caves list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.387 — Caves go down in an L: an open-space room with no floor beside the upper room, the lower cave room under it; ramp, stair, slope or a cliff drop
@@ -64,3 +66,9 @@ Implemented: nothing yet (filed).
 Validation: none
 Next action: none until a use case (a cave whose words or layout call for it); then Fable's rule, the census classes, the shell.
 Blockers / unverified: none
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted caves list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

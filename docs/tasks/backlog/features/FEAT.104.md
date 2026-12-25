@@ -1,16 +1,18 @@
 ---
 id: "FEAT.104"
 kind: "feature"
-status: "blocked"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.104"
-owner: "House Kit"
+owner: "unassigned"
 verification: {"visual": "Great Hall reads larger than Small Alcove without changing walk scale", "scenario": "Joined halls stay continuous and hidden doors separate scale classes"}
 topic_plan: "self"
 fast_check: "Compare scale evidence for 34276 and 38018 and run tests/test_readings_ceilings.py"
 deep_check: "After dwarven kit run tests/ceiling_halls_smoke.gd and compare matched views"
 implementers: ["01a292b2-0eca-72e1-9cbb-d44fd12c82a0", "Caves"]
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted caves list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.104 — World scale underground: scale classes for caves, mines and halls, the walk unchanged (the outdoor landscape scale was replaced on 2026-11-16 by FEAT.291-300)
@@ -98,3 +100,9 @@ WP-S3 landed at d25ecaf928 including 2668e912ae. The remaining in-game scale and
 ## House Kit handover, 2026-12-21
 
 The user requested “Pass it to the house kit.” House Kit owns WP-S4 and verification. The in-game dwarven kit is the remaining dependency. Classification landed in d25ecaf928 with the path fix in 3120a324d0. Use the report above for comparison, keeping uncertain rooms separate. Compare 34276 and 38018 at matched zoom, check joined halls and hidden doors, and preserve walking distances.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted caves list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

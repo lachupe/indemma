@@ -1,11 +1,13 @@
 ---
 id: "FEAT.214"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/caves"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted caves list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.214 — Plain caves take variations or props from their neighbouring culture (188 cave rooms with no wall style)
@@ -49,3 +51,9 @@ Goblin-town's rock rooms (109550, 116282, 9221, 18154, 119390) show orc dressing
 ## Scope, 2026-12-25: every people's caves, not only orcs
 
 The user, 2026-12-25, on the count that 4 of 210 red-eye wall pieces are drawn: "This might be a general issue everywhere". Measured on the baked world of 25 December (light Python, side_pieces.bin and edges.json.gz): it is general under the ground and not in buildings. Share of a kit's wall pieces hidden behind cave rock or at a joint with it: orcish 95 % (1,989 of 2,080), cut rock (hewn) 96 % (10,572 of 10,923), earth walls about 36 %; dwarven 8 %, mannish 3 %, numenorean and elven 1 % or less. The troll kit has no baked piece at all. Cause: the cave shell replaces the walls (right, ADR 0095) but takes over none of the dressing that was modelled into them (banner, shoring, pillars). So the rule of this ticket must serve every people whose rooms are cave rock (orcs, trolls, cut rock, dwarven cut rock, earth burrows), decided once by who holds the cave. Counts the shell only; pieces hidden for other reasons are not counted. Study: indemma-knowledge readings/orc-caves-2026-12-25/mechanics.md sections 1 and 5.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted caves list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

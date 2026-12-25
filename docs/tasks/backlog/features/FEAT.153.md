@@ -1,12 +1,14 @@
 ---
 id: "FEAT.153"
 kind: "feature"
-status: "parked"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.153"
 owner: "unassigned"
 track: "House kit track"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted caves list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.153 — Moria layout, two routes: adopt the derived layout (FEAT.140), or keep today's Pandora/hand layout and carry the study's findings into it
@@ -135,3 +137,9 @@ The user, 2026-12-24: all Moria tickets belong to the House kit session.
 ## Parked 2026-12-24
 
 Parked (already). Question for the user, recommended yes: keep today's floor plan and mend it. Part of this ticket is out of date: Durin's Chimney has had one tower point for all levels since October (17 of 18 rooms stand round it; 37835 is 12.6 off). Close with the answer. Head ticket: FEAT.451 (hand-over for a fresh agent; plan and readings in the knowledge repo, readings/moria-hall-or-cavern-2026-12-24/plan/).
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted caves list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

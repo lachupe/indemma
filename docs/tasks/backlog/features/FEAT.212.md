@@ -1,11 +1,13 @@
 ---
 id: "FEAT.212"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/caves"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted caves list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.212 — Caves as one rock shell from the bake: chambers and passages on a wandering outline, no cell walls
@@ -94,3 +96,9 @@ Order, by what blocks what (decided alone, the user away). Waits its turn: the C
 - Open, mine when caves' turn comes: 119885/119888/119889 orphan caverns (no way in on the new map); Cobwebbed Tube 107061-2 drawn by its
   words (webs among trees); the 40 rooms whose words say a fall but carry no DEATHTRAP flag (list in the hand-over) if the user wants any;
   then steps 3-8 of the plan above.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted caves list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.
