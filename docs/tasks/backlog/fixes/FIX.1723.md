@@ -10,11 +10,11 @@ verification: {"scenario": "A branch that changes a shader runs shader_compile_s
 topic_plan: "self"
 fast_check: "the tests of the gate's lists"
 deep_check: "landing gate and the picture or count named in the verification"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "4335a89f5da6 2026-12-25"
 landed_work: "3147217ec4eb"
 stage: "live"
 stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: scenario \u00b7 A branch that changes a shader runs shader_compile_smoke and the facts check at landing"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 ---
 
 # FIX.1723 — The landing gate lets a forbidden shader form through: shader_compile_smoke is not in the landing set for a changed .gdshader, and tools/facts.py never scans shader files
