@@ -13,10 +13,10 @@ deep_check: "quick gate --landing"
 review: {"reviewer": "indemma-reviewer-FEAT780", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "2ab0f921479c", "verdict": "land", "check": ["client_bindings_smoke", "test_default_bindings.py"], "source": "reviewer report to the launching session: LAND; notes on ADR 0556 attribution, Ctrl+T migration, mood pill wording", "topic": {}, "recorded_by": "333f306f-9918-54fe-9f00-ff4494fc2541"}
 implementers: ["333f306f-9918-54fe-9f00-ff4494fc2541"]
 stage: "handed-over"
-branch: "feat/shipped-keys-1225@2ab0f92147"
+branch: "feat/shipped-keys-1225@11e5480c2f"
 worktree: "mume3d-keys"
-stage_note: "reviewed: LAND; ready for coordinator"
-assignment: {"session": "333f306f-9918-54fe-9f00-ff4494fc2541", "name": "333f306f-9918-54fe-9f00-ff4494fc2541", "machine": "archalpha", "worktree": "mume3d-keys", "branch": "feat/shipped-keys-1225@2ab0f92147", "started": "2026-12-25T10:31:36Z"}
+stage_note: "PLEASE LAND sent to Bug fix tickets"
+assignment: {"session": "333f306f-9918-54fe-9f00-ff4494fc2541", "name": "333f306f-9918-54fe-9f00-ff4494fc2541", "machine": "archalpha", "worktree": "mume3d-keys", "branch": "feat/shipped-keys-1225@11e5480c2f", "started": "2026-12-25T10:41:11Z"}
 ---
 
 # FEAT.780 — Shipped keys: left hand for critical, right for calm; non-keypad twins for keypad actions
