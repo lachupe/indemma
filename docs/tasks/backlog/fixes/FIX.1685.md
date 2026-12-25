@@ -61,3 +61,7 @@ Cause: a held room (a model's room, left to the land until its floor draws) was 
 ## Goal and acceptance
 
 Goal: no terrain shows through the floor of 93651 (the sentry house before the north gate of Tharbad; the user: "terrain is drawing through the ground"). Acceptance: from the user's camera, at eye height west and from outside, the whole floor is cobbles with no dirt, grass or dark strip; every held room whose floor draws is cut from the land by its own rectangle.
+
+## Validation
+
+Fast test: held_floor_land_smoke (red with the cure taken out, green on the tip). Also green: built_floor_smoke floors_smoke land_holes_smoke land_idle_smoke instance_surround_smoke architecture_smoke scripts_compile_smoke. Pictures: same views before (tip 93b368f368) and after on the same baked world: 93651 loses the dirt wedge at the north-west and the dark west strip; 3174 and 17823 unchanged and clean. Measured from the baked fine heights: the land under the 93651 slab is below its floor (north-west 0.18, south-east 2.25 below), so the land is not above the slab; why it still draws through is unproven.
