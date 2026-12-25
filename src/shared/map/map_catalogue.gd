@@ -204,7 +204,7 @@ func load_map(path: String, counter: Callable = Callable(), parallel: bool = tru
 		return fail("Cannot open map: " + path)
 	var files: Dictionary[String, PackedByteArray] = MapSeed.read_files(path)
 	source_hash = MapSeed.sum(files, parallel)
-	var packed: bool = take_packed(bake_folder.path_join(BakeFolder.MAP_TABLE), bake_folder.path_join(BakeFolder.MANIFEST))
+	var packed: bool = take_packed(bake_folder.path_join(BakeFolder.MAP_TABLE), bake_folder.path_join(RoomTable.MANIFEST))
 	loaded_from = PACKED if packed else TEXT
 	if loaded_from == TEXT and not read_text(files, counter, parallel):
 		return false

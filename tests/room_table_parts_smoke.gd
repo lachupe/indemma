@@ -4,6 +4,7 @@ extends "res://tests/test_support.gd"
 const Packed = preload("res://tests/compressed_file_smoke.gd")
 const SEEDS: Array[String] = ["res://tests/fixtures/parity/map_seed", "res://tests/fixtures/parity/exit_rule",
 	"res://tests/fixtures/parity/shared_cell"]
+const ROUNDS: int = 7
 const REFUSED_FOLDER: String = "res://tests/fixtures/parity/map_table_refused"
 const REFUSED: Dictionary[String, String] = {"version": "another format number", "no_table": "a head and no table",
 	"no_markers": "a head without its markers", "wrong_kind": "a column of the wrong kind"}
@@ -129,24 +130,40 @@ func refused(path: String, manifest: String, hash: String, what: String) -> void
 	check(rooms.take_file(path, manifest, hash).is_empty() and rooms.is_empty(), what + " is not taken")
 
 func start_cost() -> void:
-	var manifest: String = BakeFolder.DATA.path_join(BakeFolder.MANIFEST)
+	var manifest: String = BakeFolder.DATA.path_join(RoomTable.MANIFEST)
+	var table: String = BakeFolder.DATA.path_join(BakeFolder.MAP_TABLE)
 	var text: String = FileAccess.get_file_as_string(manifest)
-	check(RoomTable.manifest_part(text, "inputs").has("arg:map") and RoomTable.manifest_part(text, "outputs").has(BakeFolder.MAP_TABLE),
+	var recorded: Variant = RoomTable.manifest_part(text, "inputs").get("arg:map")
+	check(recorded is String and RoomTable.manifest_part(text, "outputs").has(BakeFolder.MAP_TABLE),
 		"the game reads the map's sum and the table's record out of the release's manifest")
 	var files: Dictionary[String, PackedByteArray] = MapSeed.read_files("res://data/map")
-	var started: int = Time.get_ticks_usec()
+	var old_us: PackedInt64Array = []
+	var new_us: PackedInt64Array = []
+	var sum_us: PackedInt64Array = []
+	for round_number: int in range(ROUNDS):
+		var started: int = Time.get_ticks_usec()
+		old_seed_hash(files)
+		var hashed: int = Time.get_ticks_usec()
+		MapSeed.sum(files, true)
+		var summed: int = Time.get_ticks_usec()
+		if FileAccess.file_exists(table):
+			RoomTable.not_of_seed(table, manifest, str(recorded))
+		old_us.append(hashed - started)
+		sum_us.append(summed - hashed)
+		new_us.append(Time.get_ticks_usec() - hashed)
+	var table_bytes: int = FileAccess.get_file_as_bytes(table).size() if FileAccess.file_exists(table) else 0
+	print("Map check cost, median of %d: old %d us, new %d us (of it MapSeed.sum %d us), map.var %d bytes" % [
+		ROUNDS, median(old_us), median(new_us), median(sum_us), table_bytes])
+
+func old_seed_hash(files: Dictionary[String, PackedByteArray]) -> String:
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
 	for name: String in files:
+		hashing.update((name + "\n" + str(files[name].size()) + "\n").to_utf8_buffer())
 		if not files[name].is_empty():
 			hashing.update(files[name])
-	hashing.finish()
-	var one_pass: int = Time.get_ticks_usec()
-	var seed: String = MapSeed.sum(files, true)
-	var summed: int = Time.get_ticks_usec()
-	var table: String = BakeFolder.DATA.path_join(BakeFolder.MAP_TABLE)
-	RoomTable.not_of_seed(table, manifest, seed)
-	if FileAccess.file_exists(table):
-		FileAccess.get_sha256(table)
-	print("Map check cost: one pass over the seed %d us, MapSeed.sum %d us, the manifest and the table's sum %d us" % [
-		one_pass - started, summed - one_pass, Time.get_ticks_usec() - summed])
+	return hashing.finish().hex_encode()
+
+func median(values: PackedInt64Array) -> int:
+	values.sort()
+	return values[values.size() >> 1]

@@ -3,6 +3,7 @@ extends RefCounted
 
 const FORMAT: String = "room_table"
 const VERSION: int = 1
+const MANIFEST: String = "manifest.json"
 const NONE: int = -1
 const NO_RECORD: Dictionary = {}
 const NO_VALUES: Array = []
