@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "test_side_stones"
 deep_check: "trial bake pictures of Tharbad and a field"
 track: "House kit track"
-implementers: ["1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
 stage: "in-progress"
 branch: "fix/tharbad-walls-1632-1224"
 worktree: "mume3d-roadbree"
 assignment: {"session": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "name": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "machine": "archalpha", "worktree": "mume3d-roadbree", "branch": "fix/tharbad-walls-1632-1224", "started": "2026-12-25T00:45:29Z"}
+implementers: ["1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "8a4720e5-4b8c-5511-b19f-daf42d23a017", "Graphics"]
+review: {"reviewer": "indemma-reviewer agent, fresh context, wrote none of it", "model": "sonnet", "day": "2026-12-25", "sha": "ab107e23a4", "verdict": "land", "check": ["test_wall_slopes.py", "test_side_families.py", "test_side_stones.py"], "remaining": "Pictures of 11502, 11503, 11576 on the bake's own world (11502 west is a house side now); block E's yard wall from House kit", "source": "<storage>/topics/drystone-wall-1224/review.md, Fourth review", "topic": {}, "recorded_by": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282"}
 ---
 
 # FIX.1632 — The code-made low wall of smooth round stones (drystone_wall) still stands, round Tharbad's houses and elsewhere: replace it everywhere with a modelled, textured wall
@@ -139,3 +140,15 @@ fix/tharbad-walls-1632-1224@cad544d801: main merged after nb1224c, rule renumber
 ## Note 2026-12-25
 
 2026-12-25: fix/tharbad-walls-1632-1224@b07df08145: own Python reds fixed (one is_way in bake/shared/edge_way.py, tests/old_bake_support.py skips shipped-file tests on an older side_pieces schema only); full Python rerun ordered on the rented machine.
+
+## Independent review 2026-12-25 · ab107e23a4 · indemma-reviewer agent, fresh context, wrote none of it
+
+- reviewer: indemma-reviewer agent, fresh context, wrote none of it
+- model: sonnet
+- day: 2026-12-25
+- sha: ab107e23a4
+- verdict: land
+- check: test_wall_slopes.py, test_side_families.py, test_side_stones.py
+- remaining: Pictures of 11502, 11503, 11576 on the bake's own world (11502 west is a house side now); block E's yard wall from House kit
+- source: <storage>/topics/drystone-wall-1224/review.md, Fourth review
+- recorded_by: 1c9c0a5b-a3d6-5222-8cf4-0f91579be282
