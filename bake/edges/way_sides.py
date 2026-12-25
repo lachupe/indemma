@@ -118,21 +118,23 @@ def centre_windows(step, edge, faces, placed):
     if natural:
         for face in faces.values():
             walk_opening.require_width(edge, face["window"]["width"])
-    shared = None if placed else shared_stretch(step, faces)
+    shared = shared_stretch(step, faces)
     if shared is None:
         return False
     side, rects, (low, high) = shared
-    if natural:
+    if natural and not placed:
         length = float(high - low) * float(geometry.GRID_SIZE)
         scale = min(step.layout.scale_of(face["room"]) for face in faces.values())
         for face in faces.values():
             if face["window"]["width"] * scale > length + WINDOW_STEP:
                 raise BadRow(f"{edge['key']}: opening exceeds shared stretch {length}")
     for f, rect in zip(FACES, rects):
+        if placed and hand_along(edge, f) is not None:
+            continue
         start, end = geometry.side_span(rect, side)
         offset = ((float(low) - float(start)) + (float(high) - float(end))) * 0.5
         faces[f]["window"]["at"][1 - side % 2] = snapped(offset * float(geometry.GRID_SIZE) / float(end - start))
-    return True
+    return not placed
 
 
 def face_of(step, e, f, rid, door, size, scale):
