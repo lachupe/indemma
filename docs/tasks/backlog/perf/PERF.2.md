@@ -6,11 +6,12 @@ priority: "P1"
 area: "perf"
 renamed_from: ["FEAT.330"]
 owner: "Performance"
-implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"]
 stage: "in-progress"
 branch: "perf/2-heap-back-1225"
 worktree: "mume3d-heapback"
 assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-heapback", "branch": "perf/2-heap-back-1225", "started": "2026-12-25T17:47:39Z"}
+implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "indemma-fixer-a6e8c880876475d8c"]
+review: {"reviewer": "indemma-reviewer-ae8f3e6301d53fe91", "day": "2026-12-25", "sha": "b28c097084e2", "verdict": "land", "check": ["heap_return_smoke"], "remaining": "Slice only, ticket stays open: laptop start must show MB given back and the pause (heap_return in startup.jsonl); what fills the rest of the 12 GB is still open", "source": "storage/topics/memory-1225/review-heap-back.md", "topic": {}, "recorded_by": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"}
 ---
 
 # PERF.2 — the game fits the machine's memory and never swaps (room buffer from free RAM)
@@ -111,3 +112,14 @@ Reviewer: a fresh reviewer, 2026-12-19. Handed over at 8e3853a32a; the message n
 ## Memory on the laptop, read 2026-12-25
 
 Build 220527f020, 30.3 GB of RAM. Standing in Bree the game holds rss + swap 12.5 GB, Godot's own count is 6.9 GB, graphics memory 4.0 GB (shared with RAM; the overlap with rss is not known). At the start's end rss is 9.8-10.4 GB against 6.0 GB counted. Entering Bree (23:45 UTC, 12-24) added about 0.5 GB and pushed over 1 GB to swap; a worst frame of 2.5 s waited on the disk. A second squeeze at 00:08 UTC pushed 6.5 GB of the game out with its size unchanged, so another process asked for memory. 2026-12-06: malloc_trim(0) once settled gave back 4.06 GB of 10.7. Logs: <storage>/topics/shaders-1221/laptop-compiles-1225. The folder <storage>/perf, cited by older notes here, was deleted on the user's order on 2026-12-25.
+
+## Independent review 2026-12-25 · b28c097084e2 · indemma-reviewer-ae8f3e6301d53fe91
+
+- reviewer: indemma-reviewer-ae8f3e6301d53fe91
+- day: 2026-12-25
+- sha: b28c097084e2
+- verdict: land
+- check: heap_return_smoke
+- remaining: Slice only, ticket stays open: laptop start must show MB given back and the pause (heap_return in startup.jsonl); what fills the rest of the 12 GB is still open
+- source: storage/topics/memory-1225/review-heap-back.md
+- recorded_by: bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40
