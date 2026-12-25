@@ -50,6 +50,7 @@ func _init() -> void:
 	search_button.pressed.connect(func() -> void: search_pressed.emit())
 	add_child(search_button)
 	menu_button.name = "GameMenuButton"
+	menu_button.custom_minimum_size = Vector2(TopStrip.BUTTON, TopStrip.BUTTON)
 	menu_button.tooltip_text = MENU_TIP
 	menu_button.pressed.connect(open_game_menu)
 	add_child(menu_button)
