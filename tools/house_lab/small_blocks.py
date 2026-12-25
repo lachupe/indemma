@@ -14,6 +14,7 @@ from tools.house_lab.small_form import small_form
 KIT = ROOT / "data" / "house_kit"
 PLOTS = KIT / "plots"
 SMALL_PLOTS = KIT / "small_plots.json"
+SMALL_DESIGNS = KIT / "small_designs.json"
 
 
 def rows_of(crown: dict) -> list[dict]:
@@ -49,6 +50,7 @@ def text_of(doc: dict) -> str:
 def main() -> None:
     forms = small_plots()
     SMALL_PLOTS.write_text(text_of({"schema": "small-plots-1", "designs": forms}) + "\n", encoding="utf-8")
+    SMALL_DESIGNS.write_text(text_of({"schema": "small-designs-1", "designs": sorted(name for name, form in forms.items() if form["faces"])}) + "\n", encoding="utf-8")
     print(f"small forms: {len(forms)} plot designs")
 
 

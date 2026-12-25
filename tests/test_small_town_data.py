@@ -47,6 +47,10 @@ class SmallTownDataTest(unittest.TestCase):
             self.assertEqual(drawn(crown["small"]), drawn(small_form(small_blocks.rows_of(crown), small_blocks.rects_of(crown))),
                              f"{anchor}: older than its rows, run python3 -m tools.house_lab.bree_crowns")
 
+    def test_the_index_of_drawn_designs_is_the_designs_with_faces(self):
+        self.assertEqual(read("small_designs.json")["designs"], sorted(name for name, form in self.plots.items() if form["faces"]),
+                         "run python3 -m tools.house_lab.small_blocks")
+
     def test_every_small_house_has_something_dark_behind_its_roof_and_corners(self):
         forms = [crown["small"] for crown in self.bree["crowns"].values()] + list(self.plots.values())
         for form in forms:

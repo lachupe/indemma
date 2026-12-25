@@ -3,6 +3,7 @@ extends RefCounted
 
 const PATH: String = "res://data/house_kit/bree_crowns.json"
 const SMALL_PLOTS_PATH: String = "res://data/house_kit/small_plots.json"
+const SMALL_DESIGNS_PATH: String = "res://data/house_kit/small_designs.json"
 const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
@@ -109,6 +110,9 @@ static func small_listed(map_data: MapCatalogue, space: StringName) -> Array[Dic
 		for room: Variant in TypedRead.arr(TypedRead.dict(crowns, anchor), "rooms"):
 			owned[TypedRead.text_of(room)] = true
 	var layout := map_data.layout
+	var drawn: Dictionary[String, bool] = {}
+	for design: Variant in TypedRead.arr(TypedRead.dict_of(JsonFile.fixed(SMALL_DESIGNS_PATH)), "designs"):
+		drawn[TypedRead.text_of(design)] = true
 	var found: Array[Dictionary] = []
 	for row: Variant in BakedEdges.plots_on(map_data):
 		var plot := TypedRead.dict_of(row)
@@ -118,11 +122,19 @@ static func small_listed(map_data: MapCatalogue, space: StringName) -> Array[Dic
 		if not SpaceRead.within(layout, layout.frame_of(TypedRead.text_of(rooms[0])), space):
 			continue
 		var design := TypedRead.text(plot, "design")
-		if design.is_empty():
+		if not drawn.has(design):
 			continue
 		found.append({"rooms": rooms, "design": design})
 	map_data.derived_set(BuildingIndex.PLANS, key, found)
 	return found
+
+
+static func small_drawable(map_data: MapCatalogue, space: StringName) -> bool:
+	var crowns := town_crowns(space)
+	for anchor: String in crowns:
+		if not TypedRead.arr(TypedRead.dict(TypedRead.dict(crowns, anchor), "small"), "faces").is_empty():
+			return true
+	return not small_listed(map_data, space).is_empty()
 
 
 static func town_plans_of(listed: Array[Dictionary], space: StringName) -> Dictionary:

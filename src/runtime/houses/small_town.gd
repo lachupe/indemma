@@ -222,7 +222,7 @@ static func drawable(map: MapCatalogue, row: Dictionary) -> bool:
 	if kept is bool:
 		var known: bool = kept
 		return known
-	var found := not TypedRead.arr(SmallRing.of(TypedRead.text(row, "space")), "runs").is_empty()
+	var found := HouseKitCrown.small_drawable(map, TypedRead.text(row, "space"))
 	map.derived_set(BuildingIndex.PLANS, key, found)
 	return found
 
