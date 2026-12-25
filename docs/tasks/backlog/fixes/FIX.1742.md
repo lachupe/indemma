@@ -10,11 +10,12 @@ verification: {"scenario": "plant_colour_smoke runs to its end and judges the co
 topic_plan: "self"
 fast_check: "plant_colour_smoke"
 deep_check: "landing gate; pictures where a room is named"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1742-plant-colour-test-1225"
 worktree: "mume3d-bf-1742"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1742", "branch": "fix/1742-plant-colour-test-1225", "started": "2026-12-25T18:09:53Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b32136880b8d", "verdict": "land", "check": ["plant_colour_smoke"], "remaining": "none", "source": "storage/topics/bugfixing-1224b/review-independent-1742.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1742 — Red on main: plant_colour_smoke ends in a script error (no 'parts' on a Dictionary), so plant colours are unchecked
@@ -56,3 +57,15 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-25
 
 Seen by Bugfixing while checking FIX.586; main @ 2c724ad95f fails alone (storage/rented/results/main-1225-144214-2713031): Invalid access to property or key 'parts', about line 183. The run ends after 53 checks. Not taken by Bugfixing.
+
+## Independent review 2026-12-25 · b32136880b8d · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: b32136880b8d
+- verdict: land
+- check: plant_colour_smoke
+- remaining: none
+- source: storage/topics/bugfixing-1224b/review-independent-1742.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
