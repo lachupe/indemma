@@ -59,3 +59,7 @@ Blockers / unverified: <explicit, or none>
 ## Cause
 
 Untextured: MapRoof.build_hillside() drew the hill with a plain material (no picture, DETAIL_NONE) in colours of its own. Across the front: Smial.ridge() folded the front edge of the hill down to the ground and 1.65 out before the wall over the outer half of the front, on coarse columns, hence the jagged sheets. Cured in 14731572b2: the turf picture of the ground in the colour of the ground outside, a stone course along the wall head, the bank only beside the house. No bake. Not seen in the game yet.
+
+## Closing review 2026-12-25
+
+Held. Bullets 1 to 3 are shown (whole plank front, arched door in it, hill under the neighbour ridge). Missing: bullet 4, grass grain on the hill; the hill is grey-green and smooth, the ground before it yellow-olive. Cheapest proof: one low orbit from 117087 north, pitch about 0.5, hill and ground in one frame (117659 north). Review: storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md
