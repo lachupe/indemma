@@ -150,3 +150,7 @@ Assigned to House kit. In work on feat/city-miniatures-1224.
 ## Decision 2026-12-25: the hillside town
 
 The user, 2026-12-25, asked "shall I build Bree's icon as the hillside town, with houses climbing the hill and a shallow half-circle dike?": "Yes!" Brief: storage/topics/feat-633/review-43/claude-1221/city-icons-1225/bree-build-brief.md. No bridge on the east side; the west gatehouse stays.
+
+## Note 2026-12-25
+
+Checked 2026-12-25: both asks (smaller dike, north side joined to the hill) are already in the open branches feat/city-miniatures-1224 @ b9b4c7ec58 (ditch west/south/east only, 0.13 deep) and feat/bree-small-from-town-1225; needs their landing and a bake. The 25 Dec decision removed the east bridge, so the acceptance line 'east (bridged)' is out of date.
