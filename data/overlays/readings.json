@@ -3,6 +3,21 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:16649802": {
+			"hand": [
+				{"prop": "rubble", "pieces": ["decor_ore_lumps_a"], "anchor": "floor", "at": [5.5, 5.5], "facing": 30.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Midst of a Quarry (9432): \"Open pits where the slaves dig ore from the ground line the walkway\": dug ore beside the walkway. Undo: drop this line"},
+				{"prop": "digging_tools", "pieces": ["trw_digging_tools"], "anchor": "floor", "at": [-5.5, 4.8], "facing": 120.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Midst of a Quarry (9432): \"Open pits where the slaves dig ore from the ground line the walkway\": the diggers' tools. Undo: drop this line"},
+				{"prop": "digging_tools", "pieces": ["single_pickaxe_stone"], "anchor": "floor", "at": [5.2, -5.0], "facing": 300.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: Midst of a Quarry (9432): \"An elven slave, wielding a pick, is standing here.\": a slave's pick. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_skeleton_heap"], "anchor": "floor", "at": [-4.8, -5.2], "facing": 200.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Midst of a Quarry (9432): \"Bones are mixed in with the rubble heaps\": bones among the rubble. Undo: drop this line"}
+			]
+		},
+		"mume:2060386": {
+			"hand": [
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [-5.6, 5.4], "facing": 20.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Drafty Tunnel (101281): \"Loose rock is all over the corridor, carried from the ore pits and quarries from the east\": a heap of loose rock along the wall, clear of the ways. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [-5.2, -5.6], "facing": 150.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Drafty Tunnel (101281): \"Loose rock is all over the corridor, carried from the ore pits and quarries from the east\": a heap of loose rock along the wall, clear of the ways. Undo: drop this line"},
+				{"prop": "rubble", "pieces": ["rustic_stones_heap_dark"], "anchor": "floor", "at": [3.2, -5.9], "facing": 260.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: Drafty Tunnel (101281): \"Loose rock is all over the corridor, carried from the ore pits and quarries from the east\": a heap of loose rock along the wall, clear of the ways. Undo: drop this line"}
+			]
+		},
 		"mume:6510190": {
 			"suppress": ["bed"],
 			"hand": [
