@@ -528,14 +528,13 @@ def ground_height(data: dict, bx: float, bz: float) -> float:
     north_climb = max(0.0, (-bz + 1.5) * 0.44 + max(0.0, bx) * 0.07)
     inside = max(town_climb, north_climb)
     if bz < -3.5:
-        hill_t = smoothstep(-3.5, -7.2, bz)
+        hill_t = smoothstep(3.5, 7.2, -bz)
         inside = inside * (1.0 - hill_t) + real_hill * hill_t
     side_fade = 1.0 - smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, abs(bx))
     south_fade = 1.0 - smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, bz)
-    if bz < -1.0:
-        side_t = smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, abs(bx))
-        return max(0.0, inside * (1.0 - side_t) + real_hill * side_t)
-    return max(0.0, inside * side_fade * south_fade)
+    north_w = smoothstep(-0.5, 2.5, -bz)
+    outer_h = real_hill * north_w
+    return max(0.0, (inside * side_fade + outer_h * (1.0 - side_fade)) * south_fade)
 
 
 def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
@@ -632,26 +631,33 @@ def add_ring_wall(builder: MeshBuilder, data: dict, coarse: bool) -> None:
             if seg < 1e-4:
                 continue
             nx, nz = -dz / seg * thick, dx / seg * thick
-            ya = ground_height(data, ax, az)
-            yb = ground_height(data, bx, bz)
-            y0a = max(0.0, ya - 0.15)
-            y0b = max(0.0, yb - 0.15)
-            y1a = ya + height
-            y1b = yb + height
-            p0 = np.array([ax - nx, y0a, az - nz])
-            p1 = np.array([bx - nx, y0b, bz - nz])
-            p2 = np.array([bx + nx, y0b, bz + nz])
-            p3 = np.array([ax + nx, y0a, az + nz])
-            q0 = np.array([ax - nx, y1a, az - nz])
-            q1 = np.array([bx - nx, y1b, bz - nz])
-            q2 = np.array([bx + nx, y1b, bz + nz])
-            q3 = np.array([ax + nx, y1a, az + nz])
-            builder.add_fan([q0, q3, q2, q1], col)
-            builder.add_fan([p1, p0, q0, q1], col)
-            builder.add_fan([p3, p2, q2, q3], col)
-            if not coarse:
-                builder.add_fan([p0, p3, q3, q0], col)
-                builder.add_fan([p2, p1, q1, q2], col)
+            sub = max(1, int(math.ceil(seg / (1.6 if coarse else 0.8))))
+            for k in range(sub):
+                t0, t1 = k / sub, (k + 1) / sub
+                sax, saz = ax + dx * t0, az + dz * t0
+                sbx, sbz = ax + dx * t1, az + dz * t1
+                ya = ground_height(data, sax, saz)
+                yb = ground_height(data, sbx, sbz)
+                y0a = max(0.0, ya - 0.22)
+                y0b = max(0.0, yb - 0.22)
+                y1a = ya + height
+                y1b = yb + height
+                p0 = np.array([sax - nx, y0a, saz - nz])
+                p1 = np.array([sbx - nx, y0b, sbz - nz])
+                p2 = np.array([sbx + nx, y0b, sbz + nz])
+                p3 = np.array([sax + nx, y0a, saz + nz])
+                q0 = np.array([sax - nx, y1a, saz - nz])
+                q1 = np.array([sbx - nx, y1b, sbz - nz])
+                q2 = np.array([sbx + nx, y1b, sbz + nz])
+                q3 = np.array([sax + nx, y1a, saz + nz])
+                builder.add_fan([q0, q3, q2, q1], col)
+                builder.add_fan([p1, p0, q0, q1], col)
+                builder.add_fan([p3, p2, q2, q3], col)
+                if not coarse:
+                    if k == 0:
+                        builder.add_fan([p0, p3, q3, q0], col)
+                    if k == sub - 1:
+                        builder.add_fan([p2, p1, q1, q2], col)
 
 
 def add_houses_lod0(builder: MeshBuilder, data: dict, min_area: float) -> None:
@@ -660,8 +666,8 @@ def add_houses_lod0(builder: MeshBuilder, data: dict, min_area: float) -> None:
     for anchor, crown in data["crowns"].items():
         bx, by, bz = crown_pose(data, crown)
         s = crown_summary(data, anchor, crown)
-        foot_y = max(0.0, by - 0.38)
-        if by > 0.15:
+        foot_y = s["y0"]
+        if by - foot_y > 0.04:
             builder.add_box(s["x0"] + 0.03, foot_y, s["z0"] + 0.03, s["x1"] - 0.03, by + 0.04, s["z1"] - 0.03, np.array([0.46, 0.44, 0.40]), np.array([0.46, 0.44, 0.40]))
         small = crown["small"]
         shade = 1.0 + anchor_shade(anchor) * 1.6
@@ -716,14 +722,22 @@ def crown_summary(data: dict, anchor: str, crown: dict) -> dict:
             wall_cols.append(tone)
     wall_col = np.mean(wall_cols, axis=0) if wall_cols else tones[0]
     roof_col = np.mean(roof_cols, axis=0) if roof_cols else wall_col * 0.8
-    y0 = max(0.0, by - 0.04)
-    ymax = max(ys) if ys else y0 + 0.5
-    yeave = y0 + (ymax - y0) * 0.55
+    x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
+    min_g = min(
+        by,
+        ground_height(data, x0, z0),
+        ground_height(data, x1, z0),
+        ground_height(data, x0, z1),
+        ground_height(data, x1, z1),
+    )
+    y0 = max(0.0, min_g - 0.08)
+    ymax = max(ys) if ys else by + 0.5
+    yeave = by + max(ymax - by, 0.2) * 0.55
     return {
-        "x0": min(xs),
-        "x1": max(xs),
-        "z0": min(zs),
-        "z1": max(zs),
+        "x0": x0,
+        "x1": x1,
+        "z0": z0,
+        "z1": z1,
         "y0": y0,
         "yeave": yeave,
         "yridge": ymax,
