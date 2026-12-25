@@ -234,11 +234,12 @@ class WhenFree(unittest.TestCase):
 
     def marks(self, name, release=None):
         stamp = self.tmp / "stamps"
-        hold = f'while [ ! -e "{release}" ]; do sleep 0.02; done' if release else "true"
+        hold = f'while [ -d "{self.tmp}" ] && [ ! -e "{release}" ]; do sleep 0.02; done' if release else "true"
         return ["sh", "-c", f'echo "{name} start $(date +%s%N)" >> "{stamp}"; {hold}; echo "{name} end $(date +%s%N)" >> "{stamp}"']
 
     def test_two_gates_run_one_after_the_other_whatever_their_names(self):
         release = self.tmp / "release"
+        self.addCleanup(lambda: release.parent.exists() and release.touch())
         self.assertEqual(self.job("start", "--when-free", "g47d", "--", *self.marks("g47d", release))[0], 0)
         self.assertEqual(self.job("start", "--when-free", "voices542-gate2", "--", *self.marks("voices542-gate2"))[0], 0)
         deadline = time.time() + 10

@@ -4,7 +4,6 @@ store.sh/run.sh/native_libs.py recording their calls, tools/merge_allowlist.py, 
     python3 -m unittest tests/test_landing.py
 """
 # preflight: change-only
-import concurrent.futures
 import copy
 import datetime
 import functools
@@ -28,6 +27,7 @@ import merge_allowlist  # noqa: E402
 import status_store  # noqa: E402
 from test_task_index import Scratch, git, write_new_record
 from tests.test_preflight import copy_lineage_checker, write_lineage_fixture  # noqa: E402
+from tests.parallel_suite import ParallelSuite  # noqa: E402
 from tests.status_support import board_writes, parent_board  # noqa: E402
 
 TODAY = datetime.date.today().isoformat()
@@ -802,6 +802,7 @@ class LandShTest(LandBase):
         self.commit(a, "one\n\nChangelog: One (T.3)", one_dot_txt="1")
         self.commit(b, "two\n\nChangelog: Two (T.4)", two_dot_txt="2")
         hold, mark, log2 = (Path(self.tmp.name) / n for n in ("hold", "mark", "second.log"))
+        self.addCleanup(lambda: hold.parent.exists() and hold.touch())
         first = subprocess.Popen(["bash", "tools/land.sh", "--session=one", "--gate"], cwd=a,
                                  env={**self.env, "STUB_GATE_HOLD": str(hold), "STUB_GATE_MARK": str(mark)},
                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -883,9 +884,11 @@ class BesideAPackage(LandBase):
         out_path = Path(self.tmp.name, "land-out.log")
         err_path = Path(self.tmp.name, "land-err.log")
         holder = subprocess.Popen(
-            ["flock", str(lock), "sh", "-c", f'touch "{locked}"; while [ ! -e "{release}" ]; do sleep 0.02; done; touch "{mark}"'],
+            ["flock", str(lock), "sh", "-c", f'touch "{locked}"; while [ -d "{self.tmp.name}" ] && [ ! -e "{release}" ]; do sleep 0.02; done; touch "{mark}"'],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         def stop_holder():
+            if release.parent.exists():
+                release.touch()
             if holder.poll() is None:
                 holder.kill()
             holder.wait()
@@ -1468,95 +1471,12 @@ class LandMMapperGuiLineTest(MMapperForkBase):
         self.assertEqual(git(self.checkout, "rev-parse", "HEAD").stdout.strip(), self.sha["gui"])
 
 
-class _CapturingResult(unittest.TestResult):
-    def __init__(self):
-        super().__init__()
-        self.events = []
-
-    def startTest(self, test):
-        super().startTest(test)
-        self.events.append(("startTest", (test,)))
-
-    def stopTest(self, test):
-        super().stopTest(test)
-        self.events.append(("stopTest", (test,)))
-
-    def addError(self, test, err):
-        super().addError(test, err)
-        self.events.append(("addError", (test, err)))
-
-    def addFailure(self, test, err):
-        super().addFailure(test, err)
-        self.events.append(("addFailure", (test, err)))
-
-    def addSuccess(self, test):
-        super().addSuccess(test)
-        self.events.append(("addSuccess", (test,)))
-
-    def addSkip(self, test, reason):
-        super().addSkip(test, reason)
-        self.events.append(("addSkip", (test, reason)))
-
-    def addExpectedFailure(self, test, err):
-        super().addExpectedFailure(test, err)
-        self.events.append(("addExpectedFailure", (test, err)))
-
-    def addUnexpectedSuccess(self, test):
-        super().addUnexpectedSuccess(test)
-        self.events.append(("addUnexpectedSuccess", (test,)))
-
-    def addSubTest(self, test, subtest, err):
-        super().addSubTest(test, subtest, err)
-        self.events.append(("addSubTest", (test, subtest, err)))
-
-
-def _flatten_tests(suite):
-    items = []
-    for item in suite:
-        if isinstance(item, unittest.TestSuite):
-            items.extend(_flatten_tests(item))
-        else:
-            items.append(item)
-    return items
-
-
-class _ParallelSuite(unittest.TestSuite):
-    _SEQUENTIAL_CLASSES = (MergeAllowlistTest, ChangelogAddTest)
-
-    def run(self, result, debug=False):
-        tests = _flatten_tests(self)
-        if debug or len(tests) <= 1:
-            return super().run(result, debug=debug)
-        sequential = [t for t in tests if isinstance(t, self._SEQUENTIAL_CLASSES)]
-        parallel = [t for t in tests if not isinstance(t, self._SEQUENTIAL_CLASSES)]
-        for t in sequential:
-            if result.shouldStop:
-                return result
-            t(result)
-        if parallel:
-            laid()
-            laid_mmapper()
-            laid_mmapper_gui()
-            workers = min(6, os.cpu_count() or 4)
-            with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-                futures = [pool.submit(self._run_case, t) for t in parallel]
-                for fut in futures:
-                    captured = fut.result()
-                    if result.shouldStop:
-                        break
-                    for name, args in captured.events:
-                        getattr(result, name)(*args)
-        return result
-
-    @staticmethod
-    def _run_case(test):
-        captured = _CapturingResult()
-        test(captured)
-        return captured
-
-
 def load_tests(loader, standard_tests, pattern):
-    return _ParallelSuite(standard_tests)
+    return ParallelSuite(
+        standard_tests,
+        sequential_classes=(MergeAllowlistTest, ChangelogAddTest),
+        prepare=lambda: (laid(), laid_mmapper(), laid_mmapper_gui()),
+    )
 
 
 if __name__ == "__main__":

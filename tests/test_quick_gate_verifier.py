@@ -142,6 +142,7 @@ class Verifier(Scratch):
         self.assertFalse((self.repo / ".git/verifier/red/gamma_smoke").exists())
 
     def test_a_red_test_not_searched_is_searched_at_the_next_head(self):
+        self.env.pop("VERIFIER_GROUPS", None)
         code, said = self.verifier("--once")
         self.assertEqual(code, 0, said)
         base = self.git("rev-parse", "HEAD")

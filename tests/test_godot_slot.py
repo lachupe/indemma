@@ -4,7 +4,6 @@
 
     python3 -m unittest tests.test_godot_slot        (or tests/run_all.sh python_unittests)
 """
-import concurrent.futures
 import fcntl
 import json
 import os
@@ -20,6 +19,7 @@ import unittest
 from pathlib import Path
 
 from bake.shared import paths as store_paths
+from tests.parallel_suite import ParallelSuite
 
 ROOT = Path(store_paths.ROOT)
 HELPER = str(ROOT / "tools" / "godot_slot.sh")
@@ -35,58 +35,12 @@ class GodotSlot(unittest.TestCase):
     def setUpClass(cls):
         cls._board_tpl = Path(tempfile.mkdtemp(prefix="godot-slot-board-tpl-"))
         subprocess.run(["git", "init", "-q", str(cls._board_tpl)], check=True)
-        cls._results = {}
-        names = [
-            name for name in sorted(dir(cls))
-            if name.startswith("test_") and name not in cls._SEQUENTIAL and callable(getattr(cls, name))
-        ]
-        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-            futures = {name: pool.submit(cls._exec_case, name) for name in names}
-            for name, fut in futures.items():
-                cls._results[name] = fut.result()
-
-    @classmethod
-    def _exec_case(cls, method_name):
-        inst = cls(methodName="runTest")
-        inst._running_parallel = True
-        inst._setup_case()
-        try:
-            getattr(inst, method_name)()
-            return None
-        except BaseException as exc:
-            return exc
-        finally:
-            inst._teardown_case()
 
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(cls._board_tpl, ignore_errors=True)
 
-    def run(self, result=None):
-        if self._testMethodName in self._results:
-            orig_method = getattr(self, self._testMethodName)
-            exc = self._results[self._testMethodName]
-            def replay():
-                if exc is not None:
-                    raise exc
-            setattr(self, self._testMethodName, replay)
-            try:
-                return super().run(result)
-            finally:
-                setattr(self, self._testMethodName, orig_method)
-        return super().run(result)
-
     def setUp(self):
-        if self._testMethodName in self._results:
-            return
-        self._setup_case()
-
-    def tearDown(self):
-        if self._testMethodName in self._results:
-            return
-        self._teardown_case()
-
-    def _setup_case(self):
         self.root = Path(tempfile.mkdtemp(prefix="godot-slot-test-"))
         self.board = self.root / "board"
         shutil.copytree(self._board_tpl, self.board)
@@ -102,6 +56,7 @@ class GodotSlot(unittest.TestCase):
         fake.chmod(0o755)
         self.log = self.root / "log"
         self.started = []
+        self._releases = []
         self.env = {k: v for k, v in os.environ.items() if k not in ("BAKE_LOCK_HELD", "GODOT_SLOT_PACKAGE", "LANDING_QUEUE_HELD")}
         for name in list(self.env):
             if name.startswith(("GODOT_SLOT", "MUME_MACHINE", "STAGGER", "GODOT_BIN", "PLAYER_", "WORK_")) or name in ("NICE", "PRESSURE_MAX"):
@@ -117,7 +72,10 @@ class GodotSlot(unittest.TestCase):
             STAGGER="0", GODOT_SLOT_POLL="0.02", GODOT_SLOT_WAIT="30", WORK_SLICE="0", GODOT_SLOT_PLAYER="0",
             GODOT_SLOT_PRESSURE=str(self.pressure), GODOT_SLOT_CGROUP=str(self.root / "cgroup"), SCRATCH=str(self.root))
 
-    def _teardown_case(self):
+    def tearDown(self):
+        for release in self._releases:
+            if release.parent.exists():
+                release.touch()
         for process in self.started:
             try:
                 os.killpg(process.pid, signal.SIGKILL)
@@ -152,8 +110,15 @@ class GodotSlot(unittest.TestCase):
         self.started.append(process)
         return process
 
+    def release_file(self, name="release"):
+        path = self.root / name
+        self._releases.append(path)
+        return path
+
     def held(self, name, release, *flags, **env):
-        script = f'echo "{name} start $(date +%s.%N)" >> "{self.log}"; while [ ! -e "{release}" ]; do sleep 0.02; done; echo "{name} end $(date +%s.%N)" >> "{self.log}"'
+        if release not in self._releases:
+            self._releases.append(release)
+        script = f'echo "{name} start $(date +%s.%N)" >> "{self.log}"; while [ -d "{self.root}" ] && [ ! -e "{release}" ]; do sleep 0.02; done; echo "{name} end $(date +%s.%N)" >> "{self.log}"'
         return self.start(*flags, "sh", "-c", script, **env)
 
     def until_locked(self, path):
@@ -208,6 +173,38 @@ class GodotSlot(unittest.TestCase):
             self.assertLess(time.time(), deadline, "the waiter never queued")
             time.sleep(0.02)
 
+    def until_waiting_for(self, process, reason):
+        deadline = time.time() + 10
+        records = self.root / "run-records"
+        while time.time() < deadline:
+            if process.poll() is not None:
+                self.fail(f"process ended (code {process.returncode}) before waiting for {reason!r}")
+            if records.is_dir():
+                for path in records.glob(f"{process.pid}-*.json"):
+                    try:
+                        data = json.loads(path.read_text())
+                    except (OSError, ValueError):
+                        continue
+                    if data.get("for") == reason and "started" not in data:
+                        return
+            time.sleep(0.02)
+        self.fail(f"process never waited for {reason!r}")
+
+    def until_big_mark(self):
+        deadline = time.time() + 10
+        queue = self.slots / "queue"
+        while time.time() < deadline:
+            if queue.is_dir():
+                for path in queue.glob(".big.*"):
+                    try:
+                        words = path.read_text().split()
+                    except OSError:
+                        continue
+                    if words and words[0].isdigit():
+                        return int(words[0])
+            time.sleep(0.02)
+        self.fail("waiter never wrote its .big mark")
+
     def until_starved(self, process):
         said, deadline = "", time.time() + 10
         while "waiting out of line" not in said:
@@ -234,8 +231,8 @@ class GodotSlot(unittest.TestCase):
         self.assertEqual(self.waiting(), [])
 
     def test_a_package_goes_first_and_others_wait_for_its_end(self):
-        release = self.root / "pkg-release"
-        package = self.start("--package=pkg", "sh", "-c", f'while [ ! -e "{release}" ]; do sleep 0.02; done')
+        release = self.release_file("pkg-release")
+        package = self.start("--package=pkg", "sh", "-c", f'while [ -d "{self.root}" ] && [ ! -e "{release}" ]; do sleep 0.02; done')
         deadline = time.time() + 10
         while not (self.slots / "package").exists():
             self.assertLess(time.time(), deadline, "the package never wrote its mark")
@@ -299,10 +296,10 @@ class GodotSlot(unittest.TestCase):
         self.assertEqual(waiter.returncode, 0)
 
     def test_a_second_package_waits_for_the_first_and_then_is_live(self):
-        release = self.root / "first-release"
-        first = self.package_marked("sh", "-c", f'while [ ! -e "{release}" ]; do sleep 0.02; done')
+        release = self.release_file("first-release")
+        first = self.package_marked("sh", "-c", f'while [ -d "{self.root}" ] && [ ! -e "{release}" ]; do sleep 0.02; done')
         second = self.start("--package=next", "sleep", "30")
-        time.sleep(0.15)
+        self.until_waiting_for(second, "package pkg")
         self.assertIn("package pkg runs", self.status().stdout)
         release.touch()
         self.finish(first, within=10)
@@ -340,7 +337,7 @@ class GodotSlot(unittest.TestCase):
         first = self.start("sh", "-c", body, **env)
         self.until_logged("first", "start")
         second = self.marked("second", 0, **env)
-        time.sleep(0.25)
+        self.until_waiting_for(second, "memory")
         self.assertNotIn(("second", "start"), self.events(), "13 GB less 8 kept less the 4.5 the first still owes is under 4.5")
         self.memory(15)
         time.sleep(0.25)
@@ -355,7 +352,7 @@ class GodotSlot(unittest.TestCase):
         self.limit(2)
         self.pressure.write_text("some avg10=42.50 avg60=10.00 avg300=1.00 total=9\nfull avg10=30.00 avg60=1 avg300=1 total=9\n")
         held = self.marked("held", 0)
-        time.sleep(0.25)
+        self.until_waiting_for(held, "memory")
         self.assertFalse(self.log.exists(), "a Godot started under memory pressure 42.5")
         self.pressure.write_text("some avg10=2.00 avg60=10.00 avg300=1.00 total=9\n")
         self.finish(held)
@@ -613,7 +610,7 @@ class GodotSlot(unittest.TestCase):
         self.zone(0, "x86_pkg_temp", 72000)
         self.zone(1, "SEN3", 75000)
         run = self.marked("run")
-        time.sleep(0.25)
+        self.until_waiting_for(run, "the machine to cool down")
         self.assertFalse(self.log.exists(), "started although SEN3 was over 70")
         self.zone(1, "SEN3", 55000)
         self.finish(run, within=10)
@@ -633,10 +630,14 @@ class GodotSlot(unittest.TestCase):
 
     def test_hot_wait_does_not_run_out_while_a_godot_runs(self):
         self.limit(2)
-        holder = self.marked("holder", 0.5)
+        release = self.release_file("hot-release")
+        holder = self.held("holder", release)
         self.until_logged("holder", "start")
         self.zone(0, "SEN2", 78000)
         run = self.marked("run", 0.0, GODOT_SLOT_HOT_WAIT="0.4")
+        self.until_waiting_for(run, "the machine to cool down")
+        time.sleep(0.5)
+        release.touch()
         self.finish(holder, run)
         events = self.events()
         self.assertGreaterEqual(events[("run", "start")], events[("holder", "end")] + 0.3)
@@ -665,13 +666,14 @@ class GodotSlot(unittest.TestCase):
 
     def test_old_style_holder_leaves_the_other_slot(self):
         self.limit(2)
-        holder = subprocess.Popen(["flock", str(self.slots / "slot.0"), "sleep", "1.0"],
+        holder = subprocess.Popen(["flock", str(self.slots / "slot.0"), "sleep", "10"],
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        self.started.append(holder)
         self.until_locked(self.slots / "slot.0")
         began = time.time()
         run = self.marked("run")
         self.finish(run)
-        self.assertLess(time.time() - began, 0.8)
+        self.assertLess(time.time() - began, 5)
         holder.kill()
         holder.wait()
 
@@ -742,7 +744,7 @@ class GodotSlot(unittest.TestCase):
         env = {"GODOT_SLOT_MEMINFO": str(meminfo), "GODOT_SLOT_GB": "8"}
         jobs = []
         for i in range(n):
-            body = (f'echo "{prefix}{i} start $(date +%s.%N)" >> "{self.log}"; sleep 0.6; '
+            body = (f'echo "{prefix}{i} start $(date +%s.%N)" >> "{self.log}"; sleep 0.8; '
                     f'echo "{prefix}{i} end $(date +%s.%N)" >> "{self.log}"')
             jobs.append(self.start("sh", "-c", body, "_", "--headless", "--script", f"tests/{script}.gd", **env))
         self.finish(*jobs)
@@ -758,22 +760,20 @@ class GodotSlot(unittest.TestCase):
         self.limit(6)
         self.peaks(holder=9000, big=12600, small=800)
         env = {"GODOT_SLOT_MEMINFO": str(meminfo), "GODOT_SLOT_GB": "10", "GODOT_SLOT_PLAYER": "1", **env}
-        release = self.root / "holder-release"
+        release = self.release_file("holder-release")
 
         def run(name, seconds):
             body = f'echo "{name} start $(date +%s.%N)" >> "{self.log}"; sleep {seconds}; echo "{name} end $(date +%s.%N)" >> "{self.log}"'
             return self.start("sh", "-c", body, "_", "--headless", "--script", f"tests/{name}.gd", **env)
 
-        holder = self.start("sh", "-c", f'echo "holder start $(date +%s.%N)" >> "{self.log}"; while [ ! -e "{release}" ]; do sleep 0.02; done; echo "holder end $(date +%s.%N)" >> "{self.log}"',
+        holder = self.start("sh", "-c", f'echo "holder start $(date +%s.%N)" >> "{self.log}"; while [ -d "{self.root}" ] && [ ! -e "{release}" ]; do sleep 0.02; done; echo "holder end $(date +%s.%N)" >> "{self.log}"',
                             "_", "--headless", "--script", "tests/holder.gd", **env)
         self.until_logged("holder", "start")
         big = run("big", 0.05)
-        self.until_waiting(1)
-        time.sleep(0.15)
+        self.until_big_mark()
         small = run("small", 0.05)
         if env.get("GODOT_SLOT_PASS_S") == "0":
-            self.until_waiting(2)
-            time.sleep(0.15)
+            self.until_waiting_for(small, "a slot, 1 ahead")
         else:
             self.until_logged("small", "end")
         release.touch()
@@ -849,13 +849,15 @@ class GodotSlot(unittest.TestCase):
         self.limit(2)
         self.peaks(big=3000, next=3000)
         env = {**self.memory(8), **self.game(False)}
-        running = self.keyed("big", 0.3, **env)
+        release = self.release_file("big-release")
+        running = self.held("big", release, GODOT_SLOT_KEY="tests/big.gd", **env)
         self.until_logged("big", "start")
         self.game(True)
         following = self.keyed("next", **env)
+        release.touch()
         self.finish(running)
         self.assertEqual(running.returncode, 0)
-        time.sleep(0.2)
+        self.until_starved(following)
         self.assertNotIn(("next", "start"), self.events(), "a 3.4 GB charge started into the running game's 8 GB")
         self.game(False)
         self.finish(following, within=10)
@@ -1094,21 +1096,30 @@ class GodotSlot(unittest.TestCase):
     def test_small_commands_that_keep_the_slots_busy_do_not_pass_for_ever(self):
         self.limit(2)
         self.peaks(big=11800, small=8000)
-        env = self.memory(30, GODOT_SLOT_GB="10", GODOT_SLOT_PASS_S="1")
-        smalls = [self.keyed("small0", 0.35, **env)]
+        env = self.memory(30, GODOT_SLOT_GB="10", GODOT_SLOT_PASS_S="2")
+        r0, r1, r2 = (self.release_file(f"small{n}-release") for n in range(3))
+        small0 = self.held("small0", r0, GODOT_SLOT_KEY="tests/small.gd", **env)
         self.until_logged("small0", "start")
-        time.sleep(0.15)
-        smalls.append(self.keyed("small1", 0.35, **env))
+        small1 = self.held("small1", r1, GODOT_SLOT_KEY="tests/small.gd", **env)
         self.until_logged("small1", "start")
-        big = self.keyed("big", 0.05, **env)
+        big = self.keyed("big", 0.0, **env)
         self.until_queued(big)
-        smalls += [self.keyed(f"small{n}", 0.25, **env) for n in range(2, 16)]
-        self.finish(big, within=20)
-        self.finish(*smalls, within=40)
+        r0.touch()
+        self.finish(small0, within=20)
+        since = self.until_big_mark()
+        small2 = self.held("small2", r2, GODOT_SLOT_KEY="tests/small.gd", **env)
+        self.until_logged("small2", "start")
+        wait = since + 2.1 - time.time()
+        if wait > 0:
+            time.sleep(wait)
+        small3 = self.keyed("small3", 0.0, **env)
+        self.until_queued(small3)
+        r1.touch()
+        r2.touch()
+        self.finish(small1, small2, big, small3, within=20)
         got = self.events()
-        starts = [got[(f"small{n}", "start")] for n in range(16)]
-        self.assertTrue(any(s < got[("big", "start")] for s in starts[2:]), "no small command passed at first")
-        self.assertTrue(any(s > got[("big", "start")] for s in starts), "the big command started only after every small one")
+        self.assertLess(got[("small2", "start")], got[("big", "start")], "no small command passed at first")
+        self.assertGreater(got[("small3", "start")], got[("big", "start")], "the big command started only after every small one")
 
     def test_a_passed_run_keeps_its_peak_and_a_failed_one_does_not(self):
         self.limit(2)
@@ -1134,7 +1145,14 @@ class GodotSlot(unittest.TestCase):
         self.limit(4)
         self.setting("GODOT_SLOT_PACKAGE_RESERVE", "1")
         package = self.package_up()
-        light = [self.marked(f"light{n}", 0.3) for n in range(4)]
+        release = self.release_file("reserve-release")
+        light = [self.held(f"light{n}", release) for n in range(3)]
+        for n in range(3):
+            self.until_logged(f"light{n}", "start")
+        light.append(self.marked("light3", 0.0))
+        self.until_waiting_for(light[3], "package pkg")
+        self.assertNotIn(("light3", "start"), self.events(), "the fourth waits: one slot stays for the package")
+        release.touch()
         self.finish(*light, within=20)
         e = self.events()
         starts = sorted(e[(f"light{n}", "start")] for n in range(4))
@@ -1165,15 +1183,14 @@ class GodotSlot(unittest.TestCase):
 
     def test_an_exclusive_waiter_holds_no_slot_while_it_waits(self):
         self.limit(2)
-        release = self.log.with_name("release")
-        first = self.start("sh", "-c", f'echo "first start 0" >> "{self.log}"; while [ ! -e "{release}" ]; do sleep 0.02; done')
+        release = self.release_file("release")
+        first = self.start("sh", "-c", f'echo "first start 0" >> "{self.log}"; while [ -d "{self.root}" ] && [ ! -e "{release}" ]; do sleep 0.02; done')
         deadline = time.time() + 10
         while not self.log.exists():
             self.assertLess(time.time(), deadline, "the first job never started")
             time.sleep(0.02)
         whole = self.marked("whole", 0.05, "--exclusive")
-        self.until_waiting(1)
-        time.sleep(0.15)
+        self.until_waiting_for(whole, "all slots to be free")
         free = 0
         with (self.slots / "start.lock").open("a") as start_lock:
             fcntl.flock(start_lock, fcntl.LOCK_EX)
@@ -1215,14 +1232,14 @@ class GodotSlot(unittest.TestCase):
         it waited for the package, a gate test (an outside job the package lets beside it) waited behind its ticket, and the
         package's land.sh waited in the landing queue behind that gate."""
         self.limit(4)
-        release = self.root / "pkg-release"
-        package = self.start("--package=pkg", "sh", "-c", f'while [ ! -e "{release}" ]; do sleep 0.02; done')
+        release = self.release_file("pkg-release")
+        package = self.start("--package=pkg", "sh", "-c", f'while [ -d "{self.root}" ] && [ ! -e "{release}" ]; do sleep 0.02; done')
         deadline = time.time() + 10
         while not (self.slots / "package").exists():
             self.assertLess(time.time(), deadline, "the package never wrote its mark")
             time.sleep(0.02)
         importer = self.marked("import", 0.0, "--exclusive", GODOT_SLOT_WAIT="60")
-        time.sleep(0.2)
+        self.until_waiting_for(importer, "package pkg")
         self.assertEqual(self.waiting(), [], "the --exclusive waiter keeps no ticket while the package runs")
         gate = self.marked("gate", 0.0, GODOT_SLOT_WAIT="10")
         self.finish(gate, within=15)
@@ -1248,7 +1265,13 @@ class GodotSlot(unittest.TestCase):
         """The user, 2026-11-17: sessions' tests do not wait for the whole bake; GODOT_SLOT_PACKAGE_RESERVE slots stay for it."""
         self.limit(4)
         package = self.package_up()
-        light = [self.marked(f"light{n}", 0.25) for n in range(3)]
+        release = self.release_file("beside-release")
+        light = [self.held(f"light{n}", release) for n in range(2)]
+        for n in range(2):
+            self.until_logged(f"light{n}", "start")
+        light.append(self.marked("light2", 0.0))
+        self.until_waiting_for(light[2], "package pkg")
+        release.touch()
         self.finish(*light, within=20)
         self.assertTrue(all(p.returncode == 0 for p in light))
         e = self.events()
@@ -1327,7 +1350,7 @@ class GodotSlot(unittest.TestCase):
         meminfo = self.root / "meminfo"
         meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   1048576 kB\n")
         package = self.package_up()
-        release = self.root / "light1-release"
+        release = self.release_file("light1-release")
         light1 = self.held("light1", release)
         self.until_logged("light1", "start")
         user_import = self.marked("user_import", 0.08, "--exclusive", cwd=str(self.board),
@@ -1337,11 +1360,13 @@ class GodotSlot(unittest.TestCase):
             self.assertLess(time.time(), deadline, "user_import never queued")
             time.sleep(0.02)
         light2 = self.marked("light2", 0.0)
+        self.until_queued(light2)
         release.touch()
         self.finish(light1, within=15)
-        time.sleep(0.15)
+        self.until_waiting_for(user_import, "memory")
         self.assertIsNone(user_import.poll(), "user_import waits while MemAvailable is under GODOT_SLOT_MEM_GB")
         self.assertIsNone(light2.poll(), "light2 waits behind the queued user_import")
+        self.assertNotIn(("user_import", "start"), self.events(), "user_import started while MemAvailable was under GODOT_SLOT_MEM_GB")
         meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   16777216 kB\n")
         self.finish(user_import, light2, within=15)
         self.assertEqual(user_import.returncode, 0, user_import.stderr.read())
@@ -1364,8 +1389,8 @@ class GodotSlot(unittest.TestCase):
         package.kill()
 
     def test_package_wait_returns_when_the_package_is_gone_and_gives_up_in_time(self):
-        release = self.root / "pkg-release"
-        package = self.start("--package=pkg", "sh", "-c", f'while [ ! -e "{release}" ]; do sleep 0.02; done')
+        release = self.release_file("pkg-release")
+        package = self.start("--package=pkg", "sh", "-c", f'while [ -d "{self.root}" ] && [ ! -e "{release}" ]; do sleep 0.02; done')
         deadline = time.time() + 10
         while not (self.slots / "package").exists():
             self.assertLess(time.time(), deadline)
@@ -1373,7 +1398,7 @@ class GodotSlot(unittest.TestCase):
         short = subprocess.run([HELPER, "--package-wait=0.2"], env=self.env, capture_output=True, text=True, timeout=20)
         self.assertEqual(short.returncode, 75, short.stderr)
         waited = self.start("--package-wait=30")
-        time.sleep(0.15)
+        self.until_waiting_for(waited, "package pkg")
         release.touch()
         _, waited_err = waited.communicate(timeout=40)
         self.assertEqual(waited.returncode, 0, waited_err)
@@ -1403,16 +1428,12 @@ class GodotSlot(unittest.TestCase):
 
     def test_a_waiting_package_leaves_a_young_light_job_alone(self):
         self.limit(1)
-        release = self.root / "young-release"
+        release = self.release_file("young-release")
         job = self.held("young", release)
         self.until_logged("young", "start")
         package = self.package_up()
         mine = self.marked("pkgjob", 0.0, GODOT_SLOT_PACKAGE=str(package.pid))
-        deadline = time.time() + 10
-        while not list((self.slots / "queue").glob("p*")):
-            self.assertLess(time.time(), deadline)
-            time.sleep(0.02)
-        time.sleep(0.15)
+        self.until_waiting_for(mine, "a slot")
         release.touch()
         self.finish(job, mine)
         self.assertEqual(job.returncode, 0)
@@ -1426,12 +1447,15 @@ class GodotSlot(unittest.TestCase):
         self.limit(1)
         meminfo = self.root / "meminfo"
         meminfo.write_text("MemTotal: 104857600 kB\nMemAvailable: 0 kB\n")
-        job = self.marked("waited", 0.8, GODOT_SLOT_MEM_GB="1", GODOT_SLOT_MEMINFO=str(meminfo))
+        release = self.release_file("waited-release")
+        job = self.held("waited", release, GODOT_SLOT_MEM_GB="1", GODOT_SLOT_MEMINFO=str(meminfo))
         time.sleep(2.3)
         meminfo.write_text("MemTotal: 104857600 kB\nMemAvailable: 104857600 kB\n")
         self.until_logged("waited", "start")
         package = self.package_up()
         mine = self.marked("pkgjob", 0.0, GODOT_SLOT_PACKAGE=str(package.pid), GODOT_SLOT_TIMEOUT_MAX="2")
+        self.until_waiting_for(mine, "a slot")
+        release.touch()
         self.finish(job, mine, within=40)
         self.assertEqual(job.returncode, 0, job.stderr.read())
         self.assertEqual(mine.returncode, 0)
@@ -1657,6 +1681,15 @@ class GpuRunStopsItsGodot(unittest.TestCase):
             while Path(f"/proc/{pid}").exists() and time.time() < deadline:
                 time.sleep(0.1)
             self.assertFalse(Path(f"/proc/{pid}").exists(), "the Godot outlived its stopped runner")
+
+
+def load_tests(loader, standard_tests, pattern):
+    return ParallelSuite(
+        standard_tests,
+        sequential_classes=(MachineLib, GpuRunStopsItsGodot),
+        sequential_methods=GodotSlot._SEQUENTIAL,
+        max_workers=4,
+    )
 
 
 if __name__ == "__main__":

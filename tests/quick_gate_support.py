@@ -2,7 +2,6 @@
 
 # reads: world
 import atexit
-import concurrent.futures
 import os
 import shutil
 import subprocess
@@ -11,6 +10,8 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+
+from tests.parallel_suite import ParallelSuite as _ParallelSuite
 
 REAL = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REAL / "tools"))
@@ -168,82 +169,5 @@ class Scratch(unittest.TestCase):
 MANIFEST = "# alpha\n# reads: data/thing.json\n# lists: data/folder\n# asks: data/maybe.json\n"
 
 
-class _CapturingResult(unittest.TestResult):
-    def __init__(self):
-        super().__init__()
-        self.events = []
-
-    def startTest(self, test):
-        super().startTest(test)
-        self.events.append(("startTest", (test,)))
-
-    def stopTest(self, test):
-        super().stopTest(test)
-        self.events.append(("stopTest", (test,)))
-
-    def addError(self, test, err):
-        super().addError(test, err)
-        self.events.append(("addError", (test, err)))
-
-    def addFailure(self, test, err):
-        super().addFailure(test, err)
-        self.events.append(("addFailure", (test, err)))
-
-    def addSuccess(self, test):
-        super().addSuccess(test)
-        self.events.append(("addSuccess", (test,)))
-
-    def addSkip(self, test, reason):
-        super().addSkip(test, reason)
-        self.events.append(("addSkip", (test, reason)))
-
-    def addExpectedFailure(self, test, err):
-        super().addExpectedFailure(test, err)
-        self.events.append(("addExpectedFailure", (test, err)))
-
-    def addUnexpectedSuccess(self, test):
-        super().addUnexpectedSuccess(test)
-        self.events.append(("addUnexpectedSuccess", (test,)))
-
-    def addSubTest(self, test, subtest, err):
-        super().addSubTest(test, subtest, err)
-        self.events.append(("addSubTest", (test, subtest, err)))
-
-
-def _flatten_tests(suite):
-    items = []
-    for item in suite:
-        if isinstance(item, unittest.TestSuite):
-            items.extend(_flatten_tests(item))
-        else:
-            items.append(item)
-    return items
-
-
-class ParallelSuite(unittest.TestSuite):
-    def __init__(self, tests=(), heavy=()):
-        super().__init__(tests)
-        self._heavy = set(heavy)
-
-    def run(self, result, debug=False):
-        tests = _flatten_tests(self)
-        if debug or len(tests) <= 1:
-            return super().run(result, debug=debug)
-        _laid_scratch()
-        ordered = sorted(tests, key=lambda t: 0 if getattr(t, "_testMethodName", "") in self._heavy else 1)
-        workers = min(6, os.cpu_count() or 4)
-        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-            futures = [pool.submit(self._run_case, t) for t in ordered]
-            for fut in futures:
-                captured = fut.result()
-                if result.shouldStop:
-                    break
-                for name, args in captured.events:
-                    getattr(result, name)(*args)
-        return result
-
-    @staticmethod
-    def _run_case(test):
-        captured = _CapturingResult()
-        test(captured)
-        return captured
+def ParallelSuite(tests=(), heavy=()):
+    return _ParallelSuite(tests, heavy=heavy, prepare=_laid_scratch)

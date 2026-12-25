@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NAMED = re.search(r"python3 -m (bake\.[\w.]+) judge found_flags", (ROOT / "tools/land_package.sh").read_text()).group(1)
+from tests.parallel_suite import ParallelSuite
 from tests.status_support import ROOT as STATUS_ROOT
 
 REAL = ("tools/land_package.sh", "tools/lib/machine.sh", "tools/lib/job.sh", "tools/lib/detach.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/status_store.py",
@@ -1222,87 +1223,12 @@ exec {real} "$@"
         self.assertEqual(self.processes_in_the_scratch(), [])
 
 
-class _CapturingResult(unittest.TestResult):
-    def __init__(self):
-        super().__init__()
-        self.events = []
-
-    def startTest(self, test):
-        super().startTest(test)
-        self.events.append(("startTest", (test,)))
-
-    def stopTest(self, test):
-        super().stopTest(test)
-        self.events.append(("stopTest", (test,)))
-
-    def addError(self, test, err):
-        super().addError(test, err)
-        self.events.append(("addError", (test, err)))
-
-    def addFailure(self, test, err):
-        super().addFailure(test, err)
-        self.events.append(("addFailure", (test, err)))
-
-    def addSuccess(self, test):
-        super().addSuccess(test)
-        self.events.append(("addSuccess", (test,)))
-
-    def addSkip(self, test, reason):
-        super().addSkip(test, reason)
-        self.events.append(("addSkip", (test, reason)))
-
-    def addExpectedFailure(self, test, err):
-        super().addExpectedFailure(test, err)
-        self.events.append(("addExpectedFailure", (test, err)))
-
-    def addUnexpectedSuccess(self, test):
-        super().addUnexpectedSuccess(test)
-        self.events.append(("addUnexpectedSuccess", (test,)))
-
-    def addSubTest(self, test, subtest, err):
-        super().addSubTest(test, subtest, err)
-        self.events.append(("addSubTest", (test, subtest, err)))
-
-
-def _flatten_tests(suite):
-    items = []
-    for item in suite:
-        if isinstance(item, unittest.TestSuite):
-            items.extend(_flatten_tests(item))
-        else:
-            items.append(item)
-    return items
-
-
-class _ParallelSuite(unittest.TestSuite):
-    _HEAVY = "test_a_drop_killed_at_any_command_leaves_the_old_package_or_is_finished_by_the_next_resume"
-
-    def run(self, result, debug=False):
-        tests = _flatten_tests(self)
-        if debug or len(tests) <= 1:
-            return super().run(result, debug=debug)
-        laid_package()
-        ordered = sorted(tests, key=lambda t: 0 if t._testMethodName == self._HEAVY else 1)
-        workers = min(6, os.cpu_count() or 4)
-        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-            futures = [pool.submit(self._run_case, t) for t in ordered]
-            for fut in futures:
-                captured = fut.result()
-                if result.shouldStop:
-                    break
-                for name, args in captured.events:
-                    getattr(result, name)(*args)
-        return result
-
-    @staticmethod
-    def _run_case(test):
-        captured = _CapturingResult()
-        test(captured)
-        return captured
-
-
 def load_tests(loader, standard_tests, pattern):
-    return _ParallelSuite(standard_tests)
+    return ParallelSuite(
+        standard_tests,
+        heavy=("test_a_drop_killed_at_any_command_leaves_the_old_package_or_is_finished_by_the_next_resume",),
+        prepare=laid_package,
+    )
 
 
 if __name__ == "__main__":

@@ -244,8 +244,9 @@ effective() {
 }
 if (( show_limit )); then effective; echo "$count_limit"; exit 0; fi
 
-if [[ "$cap" =~ ^[0-9]+(\.[0-9]+)?$ && "$cap" != 0 ]] && (( ! member )) && [[ "${GODOT_SLOT_UNCAPPED:-0}" != 1 ]]; then
-  cap_us="$(to_us "$cap")"
+cap_us=0
+if [[ "$cap" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then cap_us="$(to_us "$cap")"; fi
+if (( cap_us > 0 && ! member )) && [[ "${GODOT_SLOT_UNCAPPED:-0}" != 1 ]]; then
   if [[ "$limit" =~ ^[0-9]+(\.[0-9]+)?$ ]]; then
     limit_us="$(to_us "$limit")"
     if (( limit_us > cap_us )); then
@@ -448,7 +449,7 @@ stop_hangs() {
     [[ -n "$kids" ]] && age="$(ps -o etimes= -p "$kids" 2>/dev/null | tr -d ' ')"
     reason=""
     if [[ "$args" == *--exclusive* && -z "$kids" ]]; then reason="an --exclusive waiter holding slots"
-    elif [[ "$cap" =~ ^[1-9][0-9]*$ && "$age" =~ ^[0-9]+$ ]] && (( age > cap )) && [[ -n "$kids" ]]; then reason="a job running ${age} s, over the ${cap} s cap"; fi
+    elif (( cap_us > 0 )) && [[ "$age" =~ ^[0-9]+$ ]] && (( age * 1000000 > cap_us )) && [[ -n "$kids" ]]; then reason="a job running ${age} s, over the ${cap} s cap"; fi
     [[ -n "$reason" ]] || continue
     target="${kids:-$pid}"
     kill -TERM "$target" 2>/dev/null || continue

@@ -3,9 +3,7 @@
     python3 -m unittest tests.test_machine_lease
 """
 # guards: tools/machine_lease.py tools/lib/machine.sh tools/preview_bake.sh tools/godot_slot.sh tools/py_tests.sh tools/package_locks.sh tools/land_package.sh tools/land.sh tools/landing_queue.py run.sh
-import concurrent.futures
 import fcntl
-import io
 import json
 import os
 import shutil
@@ -13,29 +11,20 @@ import signal
 import subprocess
 import sys
 import tempfile
-import threading
 import time
 import unittest
-from contextlib import redirect_stderr, redirect_stdout, suppress
+from contextlib import suppress
 from pathlib import Path
-from types import SimpleNamespace
-from unittest import mock
 
 from tests import test_land_queue
+from tests.parallel_suite import ParallelSuite
 from tests.test_land_queue import git
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-import machine_lease as lease_mod  # noqa: E402
-import package_status as package_status_mod  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DROPPED = ("GIT_", "GODOT", "MUME", "INDEMMA", "MACHINE_LEASE", "LAND_", "BAKE_", "LANDING_", "NICE", "SCRATCH", "STAGGER", "PYTHON_JOBS", "PY_TEST", "JOBS_DIR")
 COPIED = ("run.sh", "tools/machine_lease.py", "tools/godot_slot.sh", "tools/py_tests.sh", "tools/package_locks.sh", "tools/python_test_timeout.py", "tools/machine.sh",
           "tools/package_status.py", "tools/store_paths.py", "tools/lib/machine.sh", "tools/lib/peak_rss.py", "tools/lib/job.sh", "tools/preview_bake.sh", "tools/lib/tool_user.sh", "tools/part_cache.py",
           "tools/test_cache.py", "bake/__init__.py", "bake/shared/__init__.py", "bake/shared/paths.py", "bake/shared/slot_charge.py", "bake/shared/code_ran.py")
-
-
-_LEASE_LOCK = threading.Lock()
 
 
 def wait_until(predicate, timeout=30.0, what="condition"):
@@ -75,6 +64,7 @@ class Scratch(unittest.TestCase):
                         GODOT_SLOT_GB="0", GODOT_SLOT_POLL="0.02", GODOT_SLOT_WAIT="20", GODOT_SLOT_THERMAL_DIR=str(self.tmp / "zones"), GODOT_SLOT_PLAYER="0",
                         GODOT_SLOT_PRESSURE=str(self.tmp / "none"), WORK_SLICE="0", MACHINE_LEASE_POLL="0.03", MACHINE_LEASE_BOOT=str(self.tmp / "boot"),
                         INDEMMA_SESSION_NAME="Coordinator", INDEMMA_SESSION_ID="c1", GIT_CEILING_DIRECTORIES=str(self.tmp))
+        self.addCleanup(lambda: (self.tmp / "end").parent.exists() and (self.tmp / "end").touch())
 
     def run_in(self, *command, cwd=None, **env):
         return subprocess.run(command, cwd=cwd or self.repo, env={**self.env, **env}, capture_output=True, text=True, timeout=60)
@@ -93,28 +83,7 @@ class Scratch(unittest.TestCase):
         return process
 
     def lease(self, *args, **env):
-        out, err = io.StringIO(), io.StringIO()
-        code = 0
-        with _LEASE_LOCK:
-            old_env = dict(os.environ)
-            old_argv = sys.argv
-            old_cwd = os.getcwd()
-            try:
-                os.chdir(self.repo)
-                os.environ.clear()
-                os.environ.update(self.env, MUME_STORAGE=str(self.tmp / "storage"), **env)
-                sys.argv = ["tools/machine_lease.py", *args]
-                with mock.patch.object(package_status_mod, "slots_dir", return_value=str(self.slots)), redirect_stdout(out), redirect_stderr(err):
-                    try:
-                        code = lease_mod.main()
-                    except SystemExit as exc:
-                        code = exc.code if isinstance(exc.code, int) else 1
-            finally:
-                os.chdir(old_cwd)
-                sys.argv = old_argv
-                os.environ.clear()
-                os.environ.update(old_env)
-        return SimpleNamespace(returncode=code, stdout=out.getvalue(), stderr=err.getvalue())
+        return self.run_in(sys.executable, "tools/machine_lease.py", *args, MUME_STORAGE=str(self.tmp / "storage"), **env)
 
     def slot(self, *command, **env):
         return self.run_in("tools/godot_slot.sh", *command, **env)
@@ -175,7 +144,7 @@ class TheLease(Scratch):
 
     def test_a_running_package_keeps_it_however_long_its_bake_and_the_30_minutes_run_from_its_end(self):
         self.lease("take", "wide")
-        package = self.start("tools/godot_slot.sh", "--package=wide", "sh", "-c", f"until [ -e {self.tmp}/end ]; do sleep 0.05; done; exit 1")
+        package = self.start("tools/godot_slot.sh", "--package=wide", "sh", "-c", f"while [ -d {self.tmp} ] && [ ! -e {self.tmp}/end ]; do sleep 0.05; done; exit 1")
         wait_until(lambda: (self.slots / "package").exists(), what="the package is live")
         self.idle(300)
         self.assertEqual(self.lease("check").returncode, 75)
@@ -226,46 +195,10 @@ class TheLease(Scratch):
 
 
 class AWorkingHolder(Scratch):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        names = (
-            "_run_slot_command",
-            "_run_killed_shell",
-            "_run_outsiders_command",
-            "_run_python_tests",
-            "_run_preview_bake",
-        )
-        cls._results = {}
-        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-            futures = {name: pool.submit(cls._exec_case, name) for name in names}
-            for name, fut in futures.items():
-                cls._results[name] = fut.result()
-
-    @classmethod
-    def _exec_case(cls, method_name):
-        inst = cls(methodName="runTest")
-        inst._setup_case()
-        try:
-            getattr(inst, method_name)()
-            return None
-        except BaseException as exc:
-            return exc
-        finally:
-            inst.doCleanups()
-
     def setUp(self):
-        pass
-
-    def _setup_case(self):
-        Scratch.setUp(self)
+        super().setUp()
         self.env["MACHINE_LEASE_BEAT"] = "0.03"
         self.lease("take", "wide")
-
-    def _check(self, name):
-        exc = self._results[name]
-        if exc is not None:
-            raise exc
 
     def begin(self, *command, **env):
         process = self.start(*command, **env)
@@ -273,9 +206,6 @@ class AWorkingHolder(Scratch):
         return process
 
     def test_a_slot_command_longer_than_30_minutes_keeps_it_and_no_longer_than_it_runs(self):
-        self._check("_run_slot_command")
-
-    def _run_slot_command(self):
         process = self.begin("tools/godot_slot.sh", *self.held_command(), MACHINE_LEASE="wide", GODOT_SLOT_UNCAPPED="1")
         self.assert_kept_while_it_runs()
         (self.tmp / "end").touch()
@@ -283,9 +213,6 @@ class AWorkingHolder(Scratch):
         self.assert_left_alone()
 
     def test_nothing_goes_on_for_a_killed_shell(self):
-        self._check("_run_killed_shell")
-
-    def _run_killed_shell(self):
         for package in (False, True):
             (self.tmp / "on").unlink(missing_ok=True)
             self.lease("take", "wide")
@@ -301,9 +228,6 @@ class AWorkingHolder(Scratch):
         (self.tmp / "end").touch()
 
     def test_an_outsiders_command_and_a_lease_let_go_are_no_sign_of_work(self):
-        self._check("_run_outsiders_command")
-
-    def _run_outsiders_command(self):
         self.lease("release", "wide")
         process = self.begin("tools/godot_slot.sh", "--package=wide", *self.held_command())
         time.sleep(0.15)
@@ -316,9 +240,6 @@ class AWorkingHolder(Scratch):
         self.assertEqual(process.wait(timeout=20), 0)
 
     def test_python_tests_longer_than_30_minutes_keep_it(self):
-        self._check("_run_python_tests")
-
-    def _run_python_tests(self):
         (self.repo / "tests").mkdir()
         (self.repo / "tests/test_one.py").write_text("import pathlib, time, unittest\nclass T(unittest.TestCase):\n    def test_it(self):\n"
                                                      f"        pathlib.Path('{self.tmp}/on').touch()\n        while not pathlib.Path('{self.tmp}/end').exists():\n            time.sleep(0.02)\n")
@@ -329,9 +250,6 @@ class AWorkingHolder(Scratch):
         self.assert_left_alone()
 
     def test_a_preview_bake_longer_than_30_minutes_keeps_it(self):
-        self._check("_run_preview_bake")
-
-    def _run_preview_bake(self):
         (self.tmp / "map").mkdir()
         for name, text in {"map.conf": "MUME_MAP=/nowhere\n", "bake/release.sh": f"#!/bin/sh\ntouch {self.tmp}/on\nfor i in $(seq 1000); do [ ! -e {self.tmp}/end ] || exit 0; sleep 0.02; done\n",
                            "data/world/one": "", "bake/shared/game_rows.py": "", str(self.tmp / "map/map.txt"): ""}.items():
@@ -347,46 +265,7 @@ class AWorkingHolder(Scratch):
 
 
 class WhoMayStart(Scratch):
-    @classmethod
-    def setUpClass(cls):
-        super().setUpClass()
-        names = (
-            "_run_outside_job",
-            "_run_python_tests",
-            "_run_what_ran_already",
-            "_run_take_wait_limit",
-            "_run_package_waits_without_lock",
-        )
-        cls._results = {}
-        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-            futures = {name: pool.submit(cls._exec_case, name) for name in names}
-            for name, fut in futures.items():
-                cls._results[name] = fut.result()
-
-    @classmethod
-    def _exec_case(cls, method_name):
-        inst = cls(methodName="runTest")
-        Scratch.setUp(inst)
-        try:
-            getattr(inst, method_name)()
-            return None
-        except BaseException as exc:
-            return exc
-        finally:
-            inst.doCleanups()
-
-    def setUp(self):
-        pass
-
-    def _check(self, name):
-        exc = self._results[name]
-        if exc is not None:
-            raise exc
-
     def test_an_outside_job_ends_at_once_naming_the_holder_and_the_rented_machine_and_the_holders_runs(self):
-        self._check("_run_outside_job")
-
-    def _run_outside_job(self):
         self.lease("take", "wide")
         began = time.monotonic()
         refused = self.slot("true")
@@ -403,9 +282,6 @@ class WhoMayStart(Scratch):
         self.assertEqual(self.slot("--package-wait=0").returncode, 75)
 
     def test_python_tests_end_the_same_way_and_the_holders_run(self):
-        self._check("_run_python_tests")
-
-    def _run_python_tests(self):
         (self.repo / "tests").mkdir()
         (self.repo / "tests/test_one.py").write_text("import unittest\nclass T(unittest.TestCase):\n    def test_it(self):\n        pass\n")
         self.lease("take", "wide")
@@ -417,10 +293,7 @@ class WhoMayStart(Scratch):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
     def test_what_ran_already_ends_undisturbed_and_the_take_says_what_it_waits_for(self):
-        self._check("_run_what_ran_already")
-
-    def _run_what_ran_already(self):
-        running = self.start("tools/godot_slot.sh", "sh", "-c", f"touch {self.tmp}/on; until [ -e {self.tmp}/end ]; do sleep 0.02; done", GODOT_SLOT_KEY="tests/long_smoke.gd",
+        running = self.start("tools/godot_slot.sh", "sh", "-c", f"touch {self.tmp}/on; while [ -d {self.tmp} ] && [ ! -e {self.tmp}/end ]; do sleep 0.02; done", GODOT_SLOT_KEY="tests/long_smoke.gd",
                              GODOT_SLOTS="1")
         wait_until((self.tmp / "on").exists, what="the job runs")
         waiting = self.start("tools/godot_slot.sh", "true", GODOT_SLOTS="1")
@@ -437,9 +310,6 @@ class WhoMayStart(Scratch):
         self.assertEqual(take.wait(timeout=20), 0)
 
     def test_the_take_does_not_wait_for_ever(self):
-        self._check("_run_take_wait_limit")
-
-    def _run_take_wait_limit(self):
         self.start("tools/godot_slot.sh", "sh", "-c", f"touch {self.tmp}/on; sleep 4")
         wait_until((self.tmp / "on").exists, what="the job runs")
         done = self.run_in(sys.executable, "tools/machine_lease.py", "take", "wide", "--wait=0.1")
@@ -447,9 +317,6 @@ class WhoMayStart(Scratch):
         self.assertIn("goes on beside what still runs", done.stdout)
 
     def test_a_package_that_waited_for_the_bake_lock_waits_on_for_the_lease_without_the_lock(self):
-        self._check("_run_package_waits_without_lock")
-
-    def _run_package_waits_without_lock(self):
         self.lease("take", "wide")
         lock = self.tmp / "bake.lock"
         with open(self.tmp / "other.log", "w") as log:
@@ -543,42 +410,12 @@ class APackage(test_land_queue.LandingScratch):
         git(cls._tpl_home, "add", "-A")
         git(cls._tpl_home, "commit", "-qm", "base")
         git(cls._tpl_home, "push", "-q", "origin", "main")
-        cls._results = {}
-        names = (
-            "_run_lease_lifecycle",
-            "_run_red_test_after_bake",
-            "_run_package_without_bake",
-            "_run_killed_package",
-            "_run_queue_one_waiter",
-        )
-        with concurrent.futures.ThreadPoolExecutor(max_workers=5) as pool:
-            futures = {name: pool.submit(cls._exec_scenario, name) for name in names}
-            for name, fut in futures.items():
-                cls._results[name] = fut.result()
-
-    @classmethod
-    def _exec_scenario(cls, method_name):
-        inst = cls(methodName="runTest")
-        inst._setup_scratch()
-        try:
-            getattr(inst, method_name)()
-            return None
-        except BaseException as exc:
-            return exc
-        finally:
-            inst._teardown_scratch()
 
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(cls._tpl, ignore_errors=True)
 
     def setUp(self):
-        pass
-
-    def tearDown(self):
-        pass
-
-    def _setup_scratch(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="land-queue-test-"))
         self.origin = self.tmp / "origin.git"
         shutil.copytree(self._tpl_origin, self.origin)
@@ -642,22 +479,14 @@ class APackage(test_land_queue.LandingScratch):
         )
         self.procs = []
 
-    def _teardown_scratch(self):
+    def tearDown(self):
         super().tearDown()
         shutil.rmtree(self.tmp, ignore_errors=True)
-
-    def _check(self, name):
-        exc = self._results[name]
-        if exc is not None:
-            raise exc
 
     def outside(self, **env):
         return subprocess.run(["tools/godot_slot.sh", "true"], cwd=self.home, env={**self.env, "GODOT_SLOT_WAIT": "5", **env}, capture_output=True, text=True).returncode
 
     def test_the_lease_begins_with_the_bake_survives_a_red_package_and_its_red_resume_and_ends_with_the_landing(self):
-        self._check("_run_lease_lifecycle")
-
-    def _run_lease_lifecycle(self):
         self.make_branch("fix/a", "needs-bake")
         self.make_branch("fix/b", "b.txt")
         landing = self.make_branch("fix/c", "c.txt")
@@ -689,9 +518,6 @@ class APackage(test_land_queue.LandingScratch):
         self.assertEqual(self.events().count("bake"), 3)
 
     def test_a_red_test_after_the_bake_keeps_the_lease_for_the_resume(self):
-        self._check("_run_red_test_after_bake")
-
-    def _run_red_test_after_bake(self):
         self.make_branch("fix/a", "needs-bake")
         (self.bake / "hold").touch()
         first = self.start_package("pa", "--alone", "fix/a")
@@ -706,9 +532,6 @@ class APackage(test_land_queue.LandingScratch):
         self.assertEqual(self.outside(), 0)
 
     def test_a_package_without_a_bake_never_takes_it_red_resumed_or_landed(self):
-        self._check("_run_package_without_bake")
-
-    def _run_package_without_bake(self):
         self.make_branch("fix/a", "a.txt")
         (self.fail_dir / "land-pa").touch()
         self.ended(self.start_package("pa", "--alone", "fix/a"), 1)
@@ -726,9 +549,6 @@ class APackage(test_land_queue.LandingScratch):
         self.assertFalse(self.record.exists())
 
     def test_a_killed_package_leaves_the_lease_to_run_out(self):
-        self._check("_run_killed_package")
-
-    def _run_killed_package(self):
         self.make_branch("fix/a", "needs-bake")
         (self.bake / "hold").touch()
         package = self.start_package("pa", "--alone", "fix/a")
@@ -756,9 +576,6 @@ class APackage(test_land_queue.LandingScratch):
         return False
 
     def test_the_queue_starts_one_waiter_and_keeps_the_later_lines_for_it(self):
-        self._check("_run_queue_one_waiter")
-
-    def _run_queue_one_waiter(self):
         for name in "bcd":
             self.make_branch("fix/" + name, name + ".txt")
         subprocess.run([sys.executable, "tools/machine_lease.py", "take", "pa"], cwd=self.home, env=self.env, check=True, capture_output=True)
@@ -772,6 +589,10 @@ class APackage(test_land_queue.LandingScratch):
         wait_until(lambda: "LANDED" in self.steps("pb"), 60, "pb landed")
         self.assertIn("merged: fix/b fix/c fix/d", self.steps("pb"))
         self.assertEqual(self.queued(), [])
+
+
+def load_tests(loader, standard_tests, pattern):
+    return ParallelSuite(standard_tests, max_workers=5)
 
 
 if __name__ == "__main__":
