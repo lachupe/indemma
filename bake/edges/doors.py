@@ -721,6 +721,7 @@ class Doors:
         return {}
 
     def lay_looks(self, edge):
+        from bake.edges import door_look
         if edge["dir_a"] not in SIDES:
             return
         for rid, direction, leads, closure in ((edge["a"], edge["dir_a"], edge["exit_a"], edge["closure_a"]),
@@ -734,6 +735,7 @@ class Doors:
                 edge["arch"] = self.arch_way(edge, rid, side, closure)
         if not edge["arch"]:
             edge["arch"] = self.elven_open(edge)
+        door_look.with_form(edge["arch"], [self.step.catalogue.field(rid, "description", "") for rid in (edge["a"], edge["b"]) if rid])
 
     def vertical(self, edge):
         from bake.edges import door_look
@@ -746,10 +748,17 @@ class Doors:
         door = {"flags": list(entry.get("door_flags", ())), "names": [door_name(step, edge["a"], edge["dir_a"]), door_name(step, edge["b"], edge["dir_b"])],
                 "called": name, "family": "", "look": "", "secret": p.secret_door(entry), "cover": ""}
         door["family"] = door_look.vertical_family(name, door["names"])
-        for part, value in door_look.of({"door": door, "vertical": direction}).items():
+        for part, value in door_look.of({"door": door, "vertical": direction, "in_rock": self.floor_of_rock(edge)}).items():
             door.setdefault(part, value)
         door.pop("named", None)
         return door
+
+    def floor_of_rock(self, edge):
+        upper = str(edge["a"] if edge["dir_a"] == "down" else edge["b"])
+        if self.step.sky.sky(upper) != "underground":
+            return False
+        look = self.step.resolve(upper)
+        return look.get("masonry", "") == "natural" and not look.get("hewn", False)
 
     def of_room(self, rid):
         found = {}

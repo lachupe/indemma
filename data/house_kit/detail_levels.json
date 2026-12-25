@@ -1,0 +1,4 @@
+{
+ "by": "the levels of detail a plain-house row may name in its `detail` field (fact house.detail_level)",
+ "levels": {"near": 0, "middle": 1, "whole": 2}
+}

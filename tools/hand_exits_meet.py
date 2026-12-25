@@ -8,7 +8,10 @@ Two rooms met on the map when MMapper's grid has them side by side across the ex
 the other (up and down). Where both rooms have a hand line, their lines' rectangles (`at` the middle, `size` the cells)
 and storeys are compared in their frame; where one has none, the line's room is moved from its MMapper cell by its own
 `at` - `was` and the other stays on its cell. The pair is separated when the two stand in one frame and no longer
-meet: not on one storey side by side across that side, or not a storey apart one over the other.
+meet: not on one storey side by side across that side, or not a storey apart one over the other. Where a hillside is stated on their frame
+(`hillside`, bake/inputs/hillside_spec.py) and one of them stands on it, they meet side by side where their floors do, whatever their
+storeys and the exit's word (bake/layout_py/town_hill.py beside()); a way up or down between two of them side by side is a stair where
+the upper floor lies on the exit's side, at most a storey higher.
 tools/place_by_hand.py apply refuses a spec whose lines separate a pair the layer did not already separate;
 tests/test_hand_exits_meet.py holds the shipped layer to the ceiling of tests/hand_exits_meet_ratchet.json."""
 from __future__ import annotations
@@ -19,7 +22,9 @@ import sys
 from dataclasses import dataclass
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.inputs.hillside_spec import FLOORS_MEET, Hillside  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared.grid import LEVEL_HEIGHT  # noqa: E402
 
 ROOT = store_paths.ROOT
 LAYER = os.path.join(ROOT, "data", "overlays", "layout_hand.json")
@@ -177,6 +182,37 @@ def meets(a: Box, b: Box, direction: str) -> bool:
     return beside(a, b, direction) if direction in LEVEL else stacked(a, b, direction)
 
 
+def hills_of(layer: dict, rooms: dict[str, Room]) -> dict[str, Hillside]:
+    id_of = {room.key: room.id for room in rooms.values()}
+    return {space: Hillside(entry["hillside"], lambda key: id_of.get(key, key))
+            for space, entry in (layer.get("spaces") or {}).items() if entry.get("hillside")}
+
+
+def floor_of(hill: Hillside, room: str, box: Box, point: tuple[float, float]) -> float:
+    return float(hill.floor(room, *point)) if hill.holds(room) else (box.storey - hill.storey) * LEVEL_HEIGHT
+
+
+def line_between(a: Box, b: Box, direction: str) -> tuple[float, float]:
+    if direction in ("east", "west"):
+        return (a.east() if direction == "east" else a.west()), (max(a.south(), b.south()) + min(a.north(), b.north())) / 2
+    return (max(a.west(), b.west()) + min(a.east(), b.east())) / 2, (a.north() if direction == "north" else a.south())
+
+
+def drawn_meet(low: str, high: str, frames: frozenset, a: Box, b: Box, direction: str, hills: dict[str, Hillside]) -> bool:
+    hill = hills.get(next(iter(frames))) if len(frames) == 1 else None
+    if hill is None or not (hill.holds(low) or hill.holds(high)):
+        return meets(a, b, direction)
+    if direction in VERTICAL and meets(a, b, direction):
+        return True
+    level = Box(b.x, b.y, b.w, b.h, a.storey)
+    for side in [direction] if direction in LEVEL else LEVEL:
+        if beside(a, level, side):
+            point = line_between(a, b, side)
+            rise = floor_of(hill, high, b, point) - floor_of(hill, low, a, point)
+            return abs(rise) <= FLOORS_MEET or (direction in VERTICAL and 0.0 < rise * VERTICAL[direction] <= LEVEL_HEIGHT)
+    return False
+
+
 def met_on_map(a: Room, b: Room, direction: str) -> bool:
     if direction in LEVEL:
         dx, dy = LEVEL[direction]
@@ -195,6 +231,7 @@ def pair(a: Room, b: Room, direction: str) -> tuple[str, str, str]:
 def separated(rooms: dict[str, Room], layer: dict, members: dict[str, set[str]],
               only: set[str] | None = None) -> list[tuple[str, str, str]]:
     lines = layer.get("rooms", {})
+    hills = hills_of(layer, rooms)
     places: dict[str, Spot | None] = {}
 
     def place(room: Room) -> Spot | None:
@@ -214,7 +251,7 @@ def separated(rooms: dict[str, Room], layer: dict, members: dict[str, set[str]],
                 if here is None or there is None or not (here.hand or there.hand):
                     continue
                 drawn = boxes(here, there)
-                if drawn is not None and not meets(drawn[0], drawn[1], direction):
+                if drawn is not None and not drawn_meet(room.id, other.id, here.frames, drawn[0], drawn[1], direction, hills):
                     found.add(pair(room, other, direction))
     return sorted(found, key=lambda item: (int(item[0]), int(item[1]), item[2]))
 

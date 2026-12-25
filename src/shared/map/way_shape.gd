@@ -215,7 +215,11 @@ static func hole(anchor: Dictionary) -> Rect2:
 		"rect":
 			return rect(row["rect"])
 		"front":
-			return Rect2(-whole.x / 2.0, -back + float(row["front"]), whole.x, whole.y - float(row["front"]))
+			var run := Vector2(whole.x, whole.y - float(row["front"]))
+			var lid: Dictionary = row.get("under_door", {}) if bool(anchor.get("way_door", false)) else {}
+			if not lid.is_empty():
+				run = run.min(Vector2(float(lid["width"]), float(lid["depth"])))
+			return Rect2(-run.x / 2.0, -back + float(row["front"]), run.x, run.y)
 		"none":
 			return Rect2()
 	return Rect2(-whole / 2.0, whole)
