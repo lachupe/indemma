@@ -1,11 +1,13 @@
 ---
 id: "FEAT.440"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close all landed tickets", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (releases, reports and data group)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.440 — Store split (library, release, closed), in-use census, one base plus one delta on R2, zstd, import/check/checkout/install skills (ADR 0193)
@@ -117,3 +119,9 @@ Notes from branch docs/feat440-state copied 2026-12-16; branch deleted. The Hand
 - Going public postponed by the user (2026-12-01 ~11:45): "Clean up the tickets, orga and assets mess first". The coordinator's GO for steps 6 to 8 that night was followed by a hold until the user answers the Fable review's decisions (storage/reviews/fable-gsd-2026-12-01.md). Measured 2026-12-02: `tools/assets.py release` shows 1,448 MB released with no provenance row; store.sh has no public or closed target yet.
 - ME-DEM is the only heightmap (the bake's `arda_dem()`); ME-GIS gives vector layers only (coast, rivers, lakes, forest, marsh, roads), no heights. Letters drafted for the user (2026-11-30): a GitHub issue on andrewheiss/ME-GIS and one on bburns/Arda (the 10k and 32k DEM's licence; the makers monks, Redrobes, jvangeld); no email addresses are in our copies. The user sends them. The 32k DEM POC is FEAT.443.
 - State of 2026-12-02: steps 1 to 3 landed; main f763d4f84 census check RED, 44 problems (43 meshy-rustic *_Image_1.jpg flagged as used only by the stem_* name rule, and 272 local leftovers). Next action then: make the census check green (release the rustic Image_1 files, or narrow the stem_* rule), then step 6, the licence pass (1,448 MB without a provenance row), when the user lifts the hold on going public (ADR 0198). Blocker: the user's go for steps 6 to 9 and the ME-GIS/ME-DEM permissions for any public world pack.
+
+## Closed by the user, 2026-12-25
+
+> Close all landed tickets
+
+Source: in chat to Orga Small, 2026-12-25 (releases, reports and data group). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

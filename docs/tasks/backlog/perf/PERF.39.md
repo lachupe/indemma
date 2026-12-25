@@ -1,11 +1,13 @@
 ---
 id: "PERF.39"
 kind: "perf"
-status: "open"
+status: "done"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close all landed tickets", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (releases, reports and data group)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # PERF.39 — Shader baker trial: export with baked shaders, measure the cold-start stalls left
@@ -205,3 +207,9 @@ Implemented: the items above, on branch perf/39-baked-release (WIP commits)
 Validation: material_kinds_smoke and material_library_smoke passed; python test_release_packer and test_release_packs passed; warm and cold pairs measured
 Next action: tools/quick_gate.sh (GATE_JOBS=1) and tools/handover_check.sh; no PLEASE LAND without the user's word (2026-12-06: "Do not land perf tickets yet")
 Blockers / unverified: the full gate; the size cost (+80 MB download) waits on the user's yes
+
+## Closed by the user, 2026-12-25
+
+> Close all landed tickets
+
+Source: in chat to Orga Small, 2026-12-25 (releases, reports and data group). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.
