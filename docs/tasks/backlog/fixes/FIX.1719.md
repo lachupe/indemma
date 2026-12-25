@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-25
+
+Found in FIX.1669. window.at of a way face is counted by cells (bake/room_rules/side_records/geometry.py door_local); centre_windows (bake/edges/way_sides.py) corrects it only where the two rooms' rects touch. Row 37391:south|37392:north has a gap of 0.75 cell, and face b is 4 m off the drawn gate. 249 of 7383 rows with both ends in one frame disagree by more than 0.05 room units (east and west sign not separately checked). The game's opening now takes the gate's own middle, but the other readers of at (WayObject, active_area) still get the wrong place. Needs a bake.
