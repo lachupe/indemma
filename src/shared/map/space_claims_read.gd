@@ -19,13 +19,6 @@ static func members_at(layout: MapLayout, frame: StringName, level: int) -> Arra
 			found.append(room)
 	return found
 
-static func members_up_to(layout: MapLayout, frame: StringName, level: int) -> Array[String]:
-	var found: Array[String] = []
-	for room: String in members_of(layout, frame):
-		if RectIndex.authored_cell(layout, room).z <= level:
-			found.append(room)
-	return found
-
 static func fronts_from(layout: MapLayout, id: String) -> Array[StringName]:
 	var found: Array[StringName] = []
 	found.assign(layout.frames.fronts_from.get(id, []))
