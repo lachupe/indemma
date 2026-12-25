@@ -6,10 +6,11 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {"test": "hud_corners_smoke, stats_bar_smoke: Armour % shown beside OB/DB/PB, thin XP and TP bars sit side by side with tooltips, small MoneyView sits in lower right of status corner"}
 worker_size: "medium"
 fast_check: "tests/hud_corners_smoke.gd"
 deep_check: "tests/hud_round3_smoke.gd"
+verification: {"test": "hud_corners_smoke, stats_bar_smoke: Armour % shown beside OB/DB/PB, thin XP and TP bars sit side by side with tooltips, small MoneyView sits in lower right of status corner"}
+topic_plan: "self"
 ---
 
 # FEAT.788 — Status panel: Armour % in OB/DB/PB row, thin XP + TP bars, small money in lower right
