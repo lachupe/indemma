@@ -1,12 +1,14 @@
 ---
 id: "BAKE.188"
 kind: "bake"
-status: "parked"
+status: "superseded"
 priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+closed: "2026-12-25"
+superseded_by: "FEAT.750"
 ---
 
 # BAKE.188 — Run bakes and tests in one pinned Docker image (parked: plan made, not started)
@@ -34,3 +36,7 @@ parked until the user takes it up.
 
 Next action: none until the user asks.
 Blockers / unverified: everything marked [unverified] in the plan.
+
+## Superseded 2026-12-25 by FEAT.750
+
+same request; merged on the user's word of 2026-12-25
