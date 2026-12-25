@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.1736 — In an opened house the model's own floor ends in a straight line at the figure's feet and grass shows in front of it (113746 Ruined Farmhouse)
