@@ -216,6 +216,43 @@ func shell_map(map: MapCatalogue, open_to: float, face: float, high: float, rim_
 	store.opened = FileAccess.open(store.path, FileAccess.READ)
 	map.set_meta(&"cave_shells", store)
 
+func hidden_way(map: MapCatalogue, storey: int, box: Rect2) -> void:
+	var store: TileStore = TileStore.of(map)
+	for id: String in CAVE_IDS:
+		var seat: Transform3D = RectIndex.room_transform(map.layout, id, map.layout.frame_of(id))
+		var one: Vector3 = seat * Vector3(box.position.x, 0.0, box.position.y)
+		var two: Vector3 = seat * Vector3(box.end.x, 0.0, box.end.y)
+		store.frames["cobweb " + id]["secrets"] = {id + ":east": {"storey": storey, "other": "1",
+			"rect": [minf(one.x, two.x), minf(one.z, two.z), maxf(one.x, two.x), maxf(one.z, two.z)]}}
+
+func shell_webs(map: MapCatalogue, overlay: MapOverlay, box: Rect2) -> Array:
+	var all: Array[Array] = []
+	var met: int = 0
+	for id: String in CAVE_IDS:
+		for web: Dictionary in webs_in(map, overlay, id):
+			var sheet: Array[Vector3] = web["sheet"]
+			all.append([id, web["at"]])
+			met += int(sheet.any(func(point: Vector3) -> bool: return box.has_point(Vector2(point.x, point.z))))
+	return [all, met]
+
+func check_hidden_way(map: MapCatalogue, overlay: MapOverlay) -> void:
+	var box := Rect2(5.0, -8.0, 4.0, 16.0)
+	shell_map(map, 8.0, 6.5, RIM, 6.5)
+	var plain: Array = shell_webs(map, overlay, box)
+	shell_map(map, 8.0, 6.5, RIM, 6.5)
+	hidden_way(map, 0, box)
+	var hidden: Array = shell_webs(map, overlay, box)
+	shell_map(map, 8.0, 6.5, RIM, 6.5)
+	hidden_way(map, 1, box)
+	var above: Array = shell_webs(map, overlay, box)
+	print("cave shell with a hidden way in the east wall: webs %d, meeting its opening %d; without it %d and %d; with it a storey up %d and %d" % [
+		(hidden[0] as Array).size(), hidden[1], (plain[0] as Array).size(), plain[1], (above[0] as Array).size(), above[1]])
+	check(int(plain[1]) > 0, "The wall a hidden way opens holds webs when there is no way in it: %d" % plain[1])
+	check(int(hidden[1]) == 0, "No web meets a hidden way's opening, where the rock is drawn away once the way is known: %d of %d" % [hidden[1], (hidden[0] as Array).size()])
+	check(not (hidden[0] as Array).is_empty(), "The other walls of a room with a hidden way still hold webs: %d" % (hidden[0] as Array).size())
+	check(above[0] == plain[0], "A hidden way of another storey takes no web: %d of %d" % [(above[0] as Array).size(), (plain[0] as Array).size()])
+	map.remove_meta(&"cave_shells")
+
 func check_cave_shell(map: MapCatalogue, overlay: MapOverlay) -> void:
 	for shell: Array in [["a wall standing inside the walked floor's edge", 8.0, 6.5, RIM, 6.5, 6.5],
 			["a wall standing beyond the walked floor's edge", 7.0, 7.6, RIM, 7.6, 7.6],
@@ -429,6 +466,7 @@ func run() -> void:
 		joint_high += int((joint_web["box"] as AABB).end.y > float(joint_web["ceiling"]) - 0.3)
 	check(joint_high > 0, "The words name the ceiling beams, so webs hang high at the wall and ceiling joint: %d" % joint_high)
 	check_cave_shell(map, overlay)
+	check_hidden_way(map, overlay)
 	check_unread_rock(map, overlay)
 	await check_rebuild(map, overlay)
 	end_test(1 if failed else 0)
