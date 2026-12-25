@@ -184,8 +184,7 @@ class SmallTownDataTest(unittest.TestCase):
         from pathlib import Path
         from tools.house_lab import bree_small
         out = Path(__file__).resolve().parents[1] / "assets/house_parts/small_towns"
-        self.assertEqual(bree_small.check_existing(out, "bree_a", 1.0), 0)
-        self.assertEqual(bree_small.check_existing(out, "bree_b", 1.5), 0)
+        self.assertEqual(bree_small.check_existing(out, "bree", 1.5), 0)
 
 
 if __name__ == "__main__":

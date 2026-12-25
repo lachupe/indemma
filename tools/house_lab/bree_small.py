@@ -20,17 +20,16 @@ RISE = 5.5
 LIFT = 0.03
 EAVES = 1.7
 ROOMY = 0.15
-BED_HALF = 7.45
+BED_HALF = 5.35
 RIM_INNER = 3.2
-RIM_OUTER = 5.6
-SLOPE_FADE_IN = 4.6
-SLOPE_FADE_OUT = 6.9
-LAND_GAIN = 0.92
+RIM_OUTER = 5.2
+SLOPE_FADE_IN = 4.2
+SLOPE_FADE_OUT = 5.3
+LAND_GAIN = 1.05
 DRY_EARTH = np.array([0.45, 0.40, 0.31], dtype=np.float64)
 WORN_EARTH = np.array([0.52, 0.46, 0.36], dtype=np.float64)
 GRAVEL_TONE = np.array([0.51, 0.48, 0.43], dtype=np.float64)
 STONY_TONE = np.array([0.48, 0.47, 0.44], dtype=np.float64)
-DIKE_TONE = np.array([0.42, 0.38, 0.29], dtype=np.float64)
 LOD0_LIMIT = 19500
 LOD1_LIMIT = 4900
 LOD2_LIMIT = 300
@@ -490,16 +489,7 @@ def ground_height(data: dict, bx: float, bz: float) -> float:
     raw = max(0.0, (fl_h - data["base_floor"]) * data["scale"] * RISE + LIFT)
     edge = max(abs(bx), abs(bz))
     fade = 1.0 - smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, edge)
-    h = raw * fade
-    line = data["line"]
-    ditch_near = line + 0.63 + 0.05
-    ditch_far = ditch_near + 0.75
-    on_west = bx < -ditch_near and bx > -ditch_far and abs(bz) > 2.4 and abs(bz) < ditch_far
-    on_east = bx > ditch_near and bx < ditch_far and abs(bz) > 2.4 and abs(bz) < ditch_far
-    on_south = bz > ditch_near and bz < ditch_far and abs(bx) < ditch_far
-    if on_west or on_east or on_south:
-        h = min(h, 0.01)
-    return max(0.0, h)
+    return max(0.0, raw * fade)
 
 
 def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
@@ -524,17 +514,6 @@ def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
     edge = max(abs(bx), abs(bz))
     rim_t = smoothstep(RIM_INNER, RIM_OUTER, edge)
     col = inside * (1.0 - rim_t) + surround * rim_t
-
-    line = data["line"]
-    ditch_near = line + 0.63 + 0.05
-    ditch_far = ditch_near + 0.65
-    on_dike = (
-        (bx < -ditch_near and bx > -ditch_far and abs(bz) > 2.4 and abs(bz) < ditch_far)
-        or (bx > ditch_near and bx < ditch_far and abs(bz) > 2.4 and abs(bz) < ditch_far)
-        or (bz > ditch_near and bz < ditch_far and abs(bx) < ditch_far)
-    )
-    if on_dike:
-        col = col * 0.55 + (DIKE_TONE * LAND_GAIN) * 0.45
 
     if abs(bz) < 1.05 and (bx < -data["inner_half"] + 0.4 or bx > data["inner_half"] - 0.4):
         road_t = 1.0 - smoothstep(0.55, 1.05, abs(bz))
@@ -774,7 +753,7 @@ def main() -> int:
     ap.add_argument("--world", default="data/world")
     ap.add_argument("--out", default="assets/house_parts/small_towns")
     ap.add_argument("--name", default="bree")
-    ap.add_argument("--grow", type=float, default=1.0)
+    ap.add_argument("--grow", type=float, default=1.5)
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
 

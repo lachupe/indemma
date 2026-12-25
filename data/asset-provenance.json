@@ -33735,7 +33735,7 @@
 			],
 			"added": "2026-12-25",
 			"notes": [
-				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, ground.bin, edges.json.gz, bree_crowns.json and small_rings.json. Remake: python3 -m tools.house_lab.bree_small --out assets/house_parts/small_towns --name bree_a --grow 1.0; python3 -m tools.house_lab.bree_small --out assets/house_parts/small_towns --name bree_b --grow 1.5"
+				"Single-draw vertex-coloured GLBs with three authored LOD levels (near < 20000, middle < 5000, far <= 300 tris) built from frame_land.bin, ground.bin, edges.json.gz, bree_crowns.json and small_rings.json. Remake: python3 -m tools.house_lab.bree_small --out assets/house_parts/small_towns --name bree --grow 1.5"
 			]
 		},
 		{

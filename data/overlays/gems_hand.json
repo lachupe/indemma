@@ -594,7 +594,7 @@
 			"socket": "land",
 			"gem": "instance_front",
 			"model": "building:bree-small",
-			"piece": "bree_small_b",
+			"piece": "bree_small",
 			"space": "space:bree",
 			"rooms": {"mume:15286448": "away"},
 			"cells": [[213, -78]],
