@@ -28,7 +28,7 @@ Replaces: 0117, 0236, 0238, 0430, 0452, and the key rules of 0148, 0164, 0338 an
 
 9. A plain letter acts, Alt with a letter is its alternative, Ctrl with a letter sets a variable or a mode. (from 0430)
 10. A camera, view, display or interface function goes in a menu or another clickable control, never on a letter key or Tab, unless the user names the letter. Named: M (large map) and I (inventory), each also in a menu; V (first person) "for now"; the Ctrl letters of 11. If it is unclear whether a function counts as play, ask the user. (from 0117, 0430)
-11. T tell, R reply, G group tell, N narrate; the ghost on Alt+W A S D Q E; stat on Alt+P beside P's sheet; Ctrl+T target, Ctrl+D door, Ctrl+W wimpy, Ctrl+M mood, Ctrl+L the view (world, log, transcript). Ctrl+T and Ctrl+D open with the current value to edit. (from 0430)
+11. T tell, R reply, G group tell, N narrate; the ghost on Alt+W A S D Q E; stat on Alt+P beside P's sheet; Ctrl+T target, Ctrl+D door, Ctrl+W wimpy, Ctrl+M mood, Ctrl+L the Log and the transcript (two modes since ADR 0554). Ctrl+T and Ctrl+D open with the current value to edit. (from 0430)
 12. Rows whose modifier picks a verb keep it: the keypad (Ctrl opens, Alt closes, Shift sets `$door` to `$map.door.DIR DIR`, Ctrl+Shift escapes) and Ctrl+F for the followers' orders. The editing keys and the developer and keys-window chords stay. (from 0430; the value of `$door` from 0164)
 13. No shipped binding presses an action bar slot; the guide and docs say slots are bindable. No shipped binding files a bug report; F11 does so in the user's own core only. Alt+1 to Alt+6 are `#quick 1` to `#quick 6`; a button keeps its number while it stands and shows its key. The class starters' F2 to F4 attacks and F1, F5 to F8 stay. (from 0452)
 
