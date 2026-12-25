@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — The first cave or wall painting you meet no longer stops the game to read its pictures; they load before Play.
+
 ## 2026-12-25 — Relief pictures on walls no longer glitter with black and white speckle when seen from a distance.
 
 ## 2026-12-25 — A very small game window on the Mobile renderer no longer logs a glow error every frame.
@@ -294,5 +296,3 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-24 — Paths and valleys that only run beside hills no longer stand as high as the hills themselves.
 
 ## 2026-12-24 — Plain and windowed walls in elven houses now have the same plaster, with no seam between them.
-
-## 2026-12-24 — The game starts with a smaller room table: the map stage takes about 0.35 s instead of 0.50 s, and loading peaks at 75 MB of memory instead of 400 MB.
