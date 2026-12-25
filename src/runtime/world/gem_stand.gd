@@ -220,14 +220,16 @@ static func way_piece(layout: MapLayout, portal: Dictionary, space: String, room
 		return str(portal.get("gem_old_piece", portal.get("piece", "")))
 	return str(portal.get("piece", ""))
 
-## Whether the way from room `room` into space `space` is drawn by that space's drawn gem (bake/sockets/gem_fronts.py fronted(): the gem's row names
-## the space and the room is one of its rooms).
 static func fronted_way(layout: MapLayout, space: String, room: String) -> bool:
 	if not fronts(layout, space):
 		return false
-	var row := layout.ground.land.surface.socket_of_space(space)
-	return TypedRead.dict(row, "rooms").has(room) or TypedRead.arr(TypedRead.dict(row, "waterway"), "openings").any(
-		func(opening: Dictionary) -> bool: return str(opening.get("portal", "")) == room)
+	for row: Dictionary in layout.ground.land.surface.sockets_of_space(space):
+		if not pictured(row):
+			continue
+		if TypedRead.dict(row, "rooms").has(room) or TypedRead.arr(TypedRead.dict(row, "waterway"), "openings").any(
+				func(opening: Dictionary) -> bool: return str(opening.get("portal", "")) == room):
+			return true
+	return false
 
 static func channel_foot(row: Dictionary) -> float:
 	var foot := 0.0

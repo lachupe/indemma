@@ -1151,6 +1151,48 @@
 			"author": "Claude, FIX.1392, from the user's words",
 			"made": "2026-12-24",
 			"request": "MAPEDIT.739"
+		},
+		{
+			"id": "gem.grey-havens-harlond",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "building:havens-harlond-small",
+			"piece": "havens_harlond_small",
+			"space": "space:the-grey-havens",
+			"rooms": {"mume:10231973": "away"},
+			"cells": [[61, -76]],
+			"turn": 0,
+			"size": [15.0, 15.0],
+			"base": "pad",
+			"level": "way",
+			"height_class": "city",
+			"share": "auto",
+			"replaces": ["sides"],
+			"reason": "Grey Havens Harlond front (east gate 1122): pre-built single-draw miniature from the eastern half of space:the-grey-havens (28 elven halls, 14 quays, east harbour wall), replacing the bought Grey_Havens_City.glb. Undo: drop this row.",
+			"author": "House kit, 2026-12-25",
+			"made": "2026-12-25",
+			"request": "city-icons-1225"
+		},
+		{
+			"id": "gem.grey-havens-forlond",
+			"socket": "land",
+			"gem": "instance_front",
+			"model": "building:havens-forlond-small",
+			"piece": "havens_forlond_small",
+			"space": "space:the-grey-havens",
+			"rooms": {"mume:10287257": "away"},
+			"cells": [[50, -76]],
+			"turn": 0,
+			"size": [15.0, 15.0],
+			"base": "pad",
+			"level": "way",
+			"height_class": "city",
+			"share": "auto",
+			"replaces": ["sides"],
+			"reason": "Grey Havens Forlond front (north gate 146): pre-built single-draw miniature from the western half of space:the-grey-havens (17 elven halls, 7 quays, north harbour wall), replacing the bought Grey_Havens_City.glb. Undo: drop this row.",
+			"author": "House kit, 2026-12-25",
+			"made": "2026-12-25",
+			"request": "city-icons-1225"
 		}
 	]
 }
