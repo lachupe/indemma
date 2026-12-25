@@ -112,11 +112,40 @@ func run() -> void:
 	await people_and_things(door_room)
 	await take("bar-door")
 
+	app.main_menu.open_settings(SettingsWindow.INTERFACE)
+	await take("settings-interface")
 	app.main_menu.open_settings(SettingsWindow.CONNECTION)
 	await take("settings-connection")
 	app.main_menu.open_settings(SettingsWindow.CLIENT)
 	await take("settings-client")
 	app.main_menu.close_settings()
+
+	link.feed([["MMapper.Char.Equipment", {"items": [
+		{"slot": "head", "label": "worn on head", "name": "a reinforced leather helm", "count": 1, "condition": "flawless", "flags": []},
+		{"slot": "body", "label": "worn on body", "name": "a weathered travelling cloak", "count": 1, "condition": "good", "flags": []},
+		{"slot": "wielded", "label": "wielded", "name": "a steel longsword", "count": 1, "condition": "flawless", "flags": []},
+		{"slot": "back", "label": "worn on back", "name": "a leather backpack", "count": 1, "condition": "good", "flags": ["container"]},
+	]}]])
+	link.feed([["MMapper.Char.Inventory", {"items": [
+		{"name": "a loaf of waybread", "count": 3, "condition": null, "flags": []},
+		{"name": "a waterskin", "count": 1, "condition": "full", "flags": []},
+		{"name": "a brass lantern", "count": 1, "condition": "lit", "flags": []},
+		{"name": "a healing herb", "count": 2, "condition": null, "flags": []},
+	]}]])
+	app.commands.run("#window inventory")
+	await take("inventory")
+	app.commands.run("#window inventory")
+
+	app.trade_windows.open_shop("Angdil")
+	link.feed([["MMapper.Shop.List", {"keeper": "Angdil", "query": "", "paged": false, "complete": true, "rows": [
+		{"number": 470, "count": 41, "name": "blood-encrusted helms", "singular": "blood-encrusted helm",
+			"condition": "flawless", "age": "new", "priceCopper": 9700, "priceText": "4 gold 17 silver", "group": 0},
+		{"number": 513, "count": 14, "name": "great helms", "singular": "great helm",
+			"condition": "flawless", "age": "new", "priceCopper": 17500, "priceText": "8 gold 15 silver", "group": 0},
+		{"number": 636, "count": 32, "name": "reinforced leather helms", "singular": "reinforced leather helm",
+			"condition": "flawless", "age": "new", "priceCopper": 441, "priceText": "4 silver 41 copper", "group": 1},
+	]}]])
+	await take("shop-keeper")
 	quit(0)
 
 
