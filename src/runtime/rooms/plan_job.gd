@@ -1,6 +1,6 @@
 class_name PlanJob
 extends RefCounted
-## One piece of a room's build that may be left to a worker thread (ARCH.15, FEAT.132): a band's body (BandSite), a land border's
+## One piece of a room's build that may be left to a worker thread (ARCH.15, FEAT.132): a land border's
 ## pieces (BorderSite), the shaped floor's arrays (FloorJob), the soil skirt's edge (SkirtJob). What builds the room hands its job to
 ## RoomPlans.plan(), which alone decides now or later and alone holds the lane (godot#124010, RoomPlans' header):
 ##
@@ -20,6 +20,12 @@ var at: int = -1
 ## Whether it may be left to the worker for a room built in steps (RoomPlans.begin()); else it is computed at once.
 func deferrable(_plans: RoomPlans) -> bool:
 	return true
+
+func apart() -> bool:
+	return false
+
+func answered() -> bool:
+	return false
 
 ## Whether a worker computes it; false: the main thread works it out when the room is laid (a skirt, a slice a frame).
 func on_worker() -> bool:

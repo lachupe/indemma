@@ -43,6 +43,10 @@ func made_up() -> Array:
 	add_room(map, "11", Vector3i(3, 4, 0), "WATER", {"down": "12"})
 	add_room(map, "12", Vector3i(3, 4, -1), "WATER", {"up": "11"})
 	add_room(map, "14", Vector3i(3, 6, 0), "FIELD", {"east": "15"})
+	add_room(map, "16", Vector3i(3, 8, 0), "FIELD", {"east": "17"})
+	add_room(map, "17", Vector3i(4, 8, 0), "FIELD", {"west": "16"})
+	add_room(map, "18", Vector3i(0, 8, 0), "FIELD", {"east": "19"})
+	add_room(map, "19", Vector3i(1, 8, 0), "FIELD", {"west": "18"})
 	add_room(map, "15", Vector3i(4, 6, 0), "FIELD", {"west": "14"})
 	var overlay := MapOverlay.new()
 	var upper: Array[Vector2i] = [Vector2i(0, 0), Vector2i(0, 4), Vector2i(3, 0), Vector2i(1, 6)]
@@ -55,6 +59,10 @@ func made_up() -> Array:
 	overlay.set_room_entry("9", fall_entry("east", "across", "top"))
 	overlay.set_room_entry("11", fall_entry("south", "down", "top"))
 	overlay.set_room_entry("14", fall_entry("west", "wall"))
+	var holed: Dictionary = fall_entry("west", "wall")
+	(holed["waterfall"] as Dictionary).merge({"hole": 4.6, "width": 1.6})
+	overlay.set_room_entry("16", holed)
+	overlay.set_room_entry("18", holed.duplicate(true))
 	overlay.set_room_entry("15", fall_entry("west", "wall"))
 	bake_made_up(map, overlay)
 	return [map, overlay]
@@ -71,6 +79,28 @@ func run() -> void:
 	print("Waterfalls smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
+func land_with_rock(frame: String, west: int, north: int) -> FrameLandFile:
+	var land := FrameLandFile.new()
+	var heights := PackedByteArray()
+	heights.resize(32)
+	for column: int in range(16):
+		heights.encode_s16(2 * column, 9000 if column < 7 else 0)
+	var rows := PackedByteArray()
+	for row: int in range(8): rows.append_array(heights)
+	rows.resize(128 * 6)
+	land.header = {"per": 8, "frames": {frame: {"west": west, "north": north, "wide": 2, "deep": 1, "offset": 0, "count": 128, "bodies": []}}}
+	land.body = rows
+	land.loaded = true
+	return land
+
+func rock_past_a_side() -> void:
+	var land := land_with_rock("f", 0, 0)
+	var side := Vector2(0.5, 0.0)
+	check(absf(Waterfalls.rock_beyond(land, &"f", side, Vector2.LEFT, 6.1) - Grid.SIZE / 8.0) < 0.001, "The rock is found where the land rises, a point past the side")
+	check(is_nan(Waterfalls.rock_beyond(land, &"f", side, Vector2.LEFT, 95.0)), "no rock where the land stays under the hole")
+	check(is_nan(Waterfalls.rock_beyond(land, &"f", side, Vector2.RIGHT, 6.1)), "nor on the open side")
+	check(is_nan(Waterfalls.rock_beyond(land, &"g", side, Vector2.LEFT, 6.1)), "nor in a frame with no land")
+
 func synthetic() -> void:
 	check(OverlaySchema.valid_value("waterfall", {"side": "", "partner": "across", "role": "", "basis": "drop", "origin": "reading", "evidence": "x"}),
 		"The schema takes a waterfall on no side")
@@ -80,7 +110,8 @@ func synthetic() -> void:
 	var made: Array = made_up()
 	var map: MapCatalogue = made[0]
 	var overlay: MapOverlay = made[1]
-	check(Waterfalls.entries_of(map, overlay).size() == 9, "Nine rooms have an entry: %d" % Waterfalls.entries_of(map, overlay).size())
+	check(Waterfalls.entries_of(map, overlay).size() == 11, "Eleven rooms have an entry: %d" % Waterfalls.entries_of(map, overlay).size())
+	map.set_meta(FrameLandFile.HELD, land_with_rock(str(map.layout.frame_of("16")), 2, 8))
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(map, overlay, "1")
@@ -90,12 +121,29 @@ func synthetic() -> void:
 	print("Desired: %s; falls %d; skipped %s" % [str(window.desired), falls.falls.size(), str(falls.skipped)])
 	for fall: Dictionary in falls.falls:
 		print("  fall %s -> %s side %d drop %.2f width %.2f rooms %s" % [fall["top"], fall["foot"], fall["side"], fall["drop"], fall["width"], str(fall["rooms"])])
-	check(window.desired.size() == 14, "The window holds the fourteen rooms of the storey: %d" % window.desired.size())
-	check(falls.falls.size() == 4, "Four falls: 1 over 2, 8 over 7 once, 11 into the storey under it, 14 down its wall: %d" % falls.falls.size())
+	check(window.desired.size() == 18, "The window holds the eighteen rooms of the storey: %d" % window.desired.size())
+	check(falls.falls.size() == 6, "Six falls: 1 over 2, 8 over 7 once, 11 into the storey under it, 14, 16 and 18 down their walls: %d" % falls.falls.size())
 	var walled: Array[Dictionary] = falls.falls_of("14")
 	check(walled.size() == 1 and walled[0]["foot"] == "14" and (walled[0]["out"] as Vector3).dot(Vector3.RIGHT) > 0.99
 		and (walled[0]["node"] as Node3D).has_node("Pool") and (walled[0]["node"] as Node3D).has_node("Face"),
 		"Room 14 has a fall down its closed west wall, with rock behind and a pool at its foot")
+	check(not (walled[0]["node"] as Node3D).has_node("Opening"), "a fall whose hole is not stated shows none")
+	var bored: Array[Dictionary] = falls.falls_of("16")
+	check(bored.size() == 1 and bool(bored[0]["hole"]), "Room 16 states a hole and has rock past its west side: the stream comes out of the rock")
+	if bored.size() == 1:
+		var drop: float = float(bored[0]["drop"])
+		var foot: Vector3 = (bored[0]["profile"] as PackedVector3Array)[1]
+		var lip: Vector3 = bored[0]["lip"]
+		var node: Node3D = bored[0]["node"]
+		check(absf(drop - 4.6 * float(bored[0]["scale"])) < 0.01 and absf(lip.y - foot.y - drop) < 0.01, "it leaves at the stated height: %.2f" % drop)
+		var past: float = -(window.placement("16").affine_inverse() * foot).x - Grid.SIZE * 0.5
+		check(absf(past - Grid.SIZE / 8.0) < 0.05, "its foot stands at the rock's face, a point past the side: %.2f" % past)
+		check(node.has_node("Opening") and node.has_node("Pool") and not node.has_node("Face"), "with a dark hole and no rock of its own")
+	var bare: Array[Dictionary] = falls.falls_of("18")
+	check(bare.size() == 1 and not bool(bare[0]["hole"]) and absf(float(bare[0]["drop"]) - Waterfalls.WALL_HIGH * float(bare[0]["scale"])) < 0.01
+		and (bare[0]["node"] as Node3D).has_node("Face") and not (bare[0]["node"] as Node3D).has_node("Opening"),
+		"Room 18 states a hole and has no rock past its side: an ordinary fall")
+	rock_past_a_side()
 	check(falls.falls_of("15").is_empty(), "no sheet on a side with a way: %s" % str(falls.skipped.get("15", "")))
 	var first: Array[Dictionary] = falls.falls_of("1")
 	check(first.size() == 1, "Room 1 has its fall")
@@ -196,7 +244,7 @@ func synthetic() -> void:
 	check(falls.falls_of("1").is_empty() and falls.falls.size() == 2, "No fall into a room not entered: %d" % falls.falls.size())
 	DiscoveryPolicy.of(map).configure(map, knowledge.data, false)
 	await frames(3)
-	check(falls.falls.size() == 4, "The mode off draws them again")
+	check(falls.falls.size() == 6, "The mode off draws them again")
 	window.details_shown = false
 	await frames(2)
 	check(not falls.visible, "Hidden in the whole-map view")

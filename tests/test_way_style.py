@@ -1,5 +1,5 @@
 """What a way is drawn as (facts.json way.style): the hand's line, then the laid stone floor of a room under a roof or in rock, then the terrain;
-and the shader's side of it, a paved way over laid stone drawn as the bare floor.
+and the floor's side of it, a paved way over laid stone drawn as the bare floor (FloorSlots.STREET_FLOOR_KINDS).
 
     python3 -m unittest tests.test_way_style
 """
@@ -16,8 +16,7 @@ from tests import test_room_facts as made
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CASES = os.path.join(ROOT, "tests", "fixtures", "parity", "way_style.json")
-SHADER = os.path.join(ROOT, "src", "runtime", "world", "shaders", "terrain_body.gdshaderinc")
-ROAD_LINES = os.path.join(ROOT, "src", "shared", "rooms", "road_lines.gd")
+SLOTS = os.path.join(ROOT, "src", "runtime", "rooms", "floor_slots.gd")
 FLOOR_KINDS = os.path.join(ROOT, "data", "floor_kinds.json")
 PAVING_KIND, CITY_GROUND = 0, 3
 
@@ -72,58 +71,25 @@ class Style(unittest.TestCase):
         self.assertEqual(way_receipts.answer("road_style", "dirt", west, {}, {})[0], "waiting")
 
 
-def expression(source):
-    source = " ".join(source.split())
-    depth = 0
-    for at, sign in enumerate(source):
-        depth += (sign == "(") - (sign == ")")
-        if sign == "?" and depth == 0:
-            nested, inner = 0, 0
-            for end in range(at + 1, len(source)):
-                inner += (source[end] == "(") - (source[end] == ")")
-                if inner == 0 and source[end] == "?":
-                    nested += 1
-                elif inner == 0 and source[end] == ":":
-                    if nested == 0:
-                        return "(%s if %s else %s)" % (expression(source[at + 1:end]), expression(source[:at]), expression(source[end + 1:]))
-                    nested -= 1
-    return re.sub(r"!(?!=)", " not ", source.replace("&&", " and ").replace("||", " or ")).strip()
-
-
-def assigned(shader, name):
-    return re.search(r"\b%s = (.*?);" % name, shader, re.S).group(1)
-
-
-def returned(shader, name):
-    return re.search(r"\b%s\(\) \{\s*return (.*?);" % name, shader, re.S).group(1)
-
-
-def drawn(shader, style, floor_kind, terrain_type=CITY_GROUND):
-    scope = {"terrain_type": terrain_type, "culture_floor": 0, "floor_kind": floor_kind, "pass_style": style, "ground": "the floor",
-             **{name: None for name in ("p", "street_at", "SETT_COLOUR", "pixel", "pass_relief", "arm_width", "across", "nearest", "ruts", "pass_water")},
-             "road_cobbles_lay": lambda: None, "cobbles": lambda *_given: "setts", "track": lambda *_given: "a track"}
-    scope["floor_is_street"] = lambda: eval(expression(returned(shader, "floor_is_street")), {}, scope)
-    scope["on_street"] = eval(expression(assigned(shader, "bool on_street")), {}, scope)
-    return eval(expression(assigned(shader, "vec3 pass_surface")), {}, scope)
+def street_kinds():
+    found = re.search(r"STREET_FLOOR_KINDS: Array\[int\] = \[([^\]]*)\]", read(SLOTS))
+    return {int(each) for each in found.group(1).split(",")}
 
 
 class DrawnFloor(unittest.TestCase):
     def setUp(self):
-        self.shader = re.sub(r"//[^\n]*", "", read(SHADER))
         self.kinds = {"flagstones": PAVING_KIND, **json.loads(read(FLOOR_KINDS))["kinds"]}
-        self.styles = {name: float(value) for name, value in re.findall(r'"(\w+)": ([\d.]+)', re.search(r"STYLE_IDS.*?\{(.*?)\}", read(ROAD_LINES)).group(1))}
 
     def test_a_paved_way_over_every_laid_stone_draws_the_floor(self):
+        streets = street_kinds()
         for floor in presentation.LAID_STONE:
             with self.subTest(floor):
-                self.assertEqual(drawn(self.shader, self.styles["paved"], self.kinds[floor]), "the floor")
+                self.assertIn(self.kinds[floor], streets)
 
-    def test_the_check_tells_a_track_and_setts_from_the_floor(self):
-        for style in ("trail", "dirt", "gravel"):
-            self.assertEqual(drawn(self.shader, self.styles[style], PAVING_KIND), "a track")
-        self.assertEqual(drawn(self.shader, self.styles["paved"], self.kinds["earth"]), "setts")
-        blind = self.shader.replace("floor_kind == 6", "floor_kind == 60")
-        self.assertEqual(drawn(blind, self.styles["paved"], self.kinds["marble"]), "setts")
+    def test_the_check_tells_setts_from_the_floor(self):
+        streets = street_kinds()
+        self.assertNotIn(self.kinds["earth"], streets)
+        self.assertNotIn(self.kinds["planks"], streets)
 
 
 if __name__ == "__main__":

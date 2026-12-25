@@ -671,9 +671,6 @@ func check_frames(map: MapCatalogue, overlay: MapOverlay) -> void:
 	check(bool(MapPresentation.boundary(map, BakedFixture.baking(overlay), "3", 1)["opening"]), "but the house's door is open towards the house")
 	check(not bool(MapPresentation.boundary(map, BakedFixture.baking(overlay), "21", 0)["opening"]) and MapPresentation.boundary(map, BakedFixture.baking(overlay), "21", 0)["kind"] != "none",
 		"and a field beside a footprint builds its side towards it")
-	check(OverlayEditorPanel.space_line(layout, "3").contains("house:test") or OverlayEditorPanel.space_line(layout, "3").contains("Front Room")
-		or OverlayEditorPanel.space_line(layout, "3").contains("miniature at 1.00"), "The editor says what is entered from a room: " + OverlayEditorPanel.space_line(layout, "3"))
-	check(OverlayEditorPanel.space_line(layout, "53").contains("tower:test"), "and which space a room is in: " + OverlayEditorPanel.space_line(layout, "53"))
 	check_house_floor(map)
 
 func check_house_floor(map: MapCatalogue) -> void:

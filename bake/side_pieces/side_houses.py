@@ -33,6 +33,7 @@ import json
 import os
 import re
 
+from bake.inputs import side_words
 from bake.room_rules import model_pool
 from bake.shared import meet
 
@@ -124,7 +125,7 @@ def what(world, e, named=()):
     rooms = world["rooms"]
     for k, rid, _ in faces(e):
         side = e.get("dir_" + k) or (pw.OPPOSITE.get(e.get("dir_a")) if k == "b" else e.get("dir_a"))
-        if cr.WALL_NAMED.search(pw.side_sentences(cr.COMPOUND_SIDE.sub("corner", rooms[rid].get("text") or ""), side)):
+        if cr.WALL_NAMED.search(side_words.side_sentences(cr.COMPOUND_SIDE.sub("corner", rooms[rid].get("text") or ""), side)):
             return WALL_COURSE
     if named:
         return None

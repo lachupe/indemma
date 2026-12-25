@@ -61,6 +61,31 @@ def fixture(asked):
                                        "paths": {"1|east": path}, "aloft": ["3"], "streets": {"1": ""}})
 
 
+def stood_space(*rooms):
+    ways = [{"room": "1", "dir": "north", "to": "2", "front": True, "stands": "room", "cells": [[0, 0, 0]]}]
+    ways += [{"room": room, "dir": "east", "to": "2", "front": False, "stands": "room", "cells": []} for room in rooms]
+    return {"floor_by": "cells", "front_room": "1", "front": "1 north", "footprint": [[0, 1, 0]], "portals": ways, "rooms": []}
+
+
+class GroundRoom(unittest.TestCase):
+    def read(self, *rooms, known=("1", "5", "6", "7", "8")):
+        answer = {"spaces": {"s": stood_space(*rooms)}, "levels": {"8": {"space": "s"}}, "realised": {"8": [0, 0, 1, 1, 0]}}
+        source = {}
+        found, _positions, _rects = spaces.spaces_of(answer, set(known), source)
+        return found["s"].get("ground_room", ""), source["space_levels"]["s"].get("ground_room", "")
+
+    def test_both_readers_give_the_same_room(self):
+        for rooms in [(), ("5",), ("5", "6"), ("6", "5", "7"), ("9", "6", "5"), ("9",)]:
+            with self.subTest(rooms=rooms):
+                land, level = self.read(*rooms)
+                self.assertEqual(land, level)
+
+    def test_the_first_room_of_the_map_in_the_answer_order(self):
+        self.assertEqual(self.read("6", "5")[0], "6")
+        self.assertEqual(self.read("9", "6", "5")[0], "6")
+        self.assertEqual(self.read("9")[0], "")
+
+
 class BakeAnswerContract(unittest.TestCase):
     def test_fixture_is_the_schema(self):
         asked = {}

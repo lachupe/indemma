@@ -573,7 +573,7 @@ func check_blend(barrow: LocalSpaceRoot, space: StringName) -> void:
 			var across: Array = GroundEdges.owner(app.catalogue, at_cell + Grid.OFFSETS[side], memo)
 			if int(across[0]) == GroundKinds.ROOM and GroundEdges.join(app.catalogue, app.overlay, at_cell, side, memo) == GroundKinds.GROUND:
 				joined.append(side)
-		if material.get_shader_parameter("cell_blend") == true:
+		if not (FootRead.rim(layout, space, at_cell).get("g", PackedColorArray()) as PackedColorArray).is_empty():
 			blended += 1
 		var sides: Variant = material.get_shader_parameter("land_sides")
 		if not sides is Vector4:
@@ -593,8 +593,6 @@ func check_blend(barrow: LocalSpaceRoot, space: StringName) -> void:
 					worst_ground = maxf(worst_ground, absf(y - target))
 		if sides == Vector4.ZERO:
 			continue
-		check(is_equal_approx(float(material.get_shader_parameter("land_round")), GroundKinds.LAND_ROUND),
-			"Its cell %s rounds its corners: %s" % [cell, material.get_shader_parameter("land_round")])
 		for side: int in range(4):
 			if (sides as Vector4)[side] < 0.5:
 				continue

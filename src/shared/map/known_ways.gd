@@ -40,3 +40,14 @@ static func shown(catalogue: MapCatalogue, id: String, direction: String, knowle
 
 static func far_end(catalogue: MapCatalogue, id: String, direction: String, knowledge: WayKnowledge) -> String:
 	return "" if knowledge.way_unknown(catalogue, id, direction) else BakedRooms.exit_word(catalogue, id, direction, "far_end")
+
+static func secret_of(map: MapCatalogue, id: String, direction: String) -> bool:
+	var row: Dictionary = WayRecords.side_row(map, id, direction)
+	if row.is_empty():
+		return BakedEdges.secret_exit(map, id, direction)
+	var faces: Dictionary = TypedRead.dict(row, "faces")
+	for f: String in faces:
+		var face: Dictionary = TypedRead.dict_of(faces[f])
+		if str(face.get("room", "")) == id and str(face.get("dir", "")) == direction:
+			return TypedRead.flag(face, "secret")
+	return false

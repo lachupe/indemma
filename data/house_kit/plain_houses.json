@@ -29,7 +29,7 @@
  "said_walls": {"sod": "sod", "turf": "sod"},
  "people_walls": {"beorning": "plank"},
  "own_walls": {"cabin": "plank", "hut": "plank", "barn": "plank", "tower": "plank", "ruin": "stone", "shed": "plank", "roundhouse": "daub", "hall": "daub", "byre": "plank", "cottage": "limewash", "farmhouse": "limewash"},
- "old_states": ["worn", "neglected", "abandoned", "ruined"],
+ "old_states": ["worn", "neglected", "abandoned", "ruined", "defiled"],
  "old_names": ["overgrown"],
  "said_kinds": {"shed": ["open-air building", "open-sided", "sliding wall"]},
  "said_airy": ["open-air", "open-sided"],

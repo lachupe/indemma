@@ -398,11 +398,10 @@
   }
  },
  "map": {
-  "file": "nazgum-faine.xml",
-  "sha1": "a338b2e7e30dafe8a3552b60983dfc7dc77b2460"
+  "file": "map"
  },
  "prompt": "sd-2",
  "rooms": 10376,
  "schema": 2,
- "stored": "2026-11-25"
+ "stored": "2026-12-24"
 }

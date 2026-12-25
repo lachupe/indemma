@@ -18,6 +18,7 @@ extends RefCounted
 const DEFAULT_SETTING: String = "indemma/link/default"
 const DEFAULT_MMAPPER_HOST: String = "127.0.0.1"
 const DEFAULT_MMAPPER_PORT: int = 4243
+const KIND_WORDS: Dictionary[String, String] = {"websocket": "Separate MMapper", "embedded": "Built-in core"}
 
 var kind: String = "websocket"
 var why: String = ""

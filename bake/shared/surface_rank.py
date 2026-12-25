@@ -19,6 +19,7 @@ LAYERS = (
     ("well", 1),
     ("apron", 1),
     ("cover", 2),
+    ("water_sheet", 2),
     ("track", 3),
 )
 

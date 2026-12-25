@@ -221,7 +221,17 @@ func run() -> void:
 		check(str(made["found_leaf"]) == str(row[0]) and str(made["found_leaf"]) in DoorLook.FOUND_LEAVES, "found_leaf %s (got %s)" % [row[0], made["found_leaf"]])
 	check(str(DoorLook.of(facts({"named": "", "secret": true}, {"side_kind": "rock", "kit": cave}))["found_material"]) == "rock",
 		"a found secret in natural rock is of that rock, never a built frame")
+	for rock: bool in [false, true]:
+		var lid: Dictionary = DoorLook.of({"door": {"family": "", "called": "", "secret": true}, "vertical": "down", "in_rock": rock})
+		check(str(lid["leaf"]) == "trapdoor" and (str(lid["found_leaf"]) == "rock") == rock, "a hidden lid is of the rock only in a floor of rock (%s)" % [lid])
 	check(str(look["found_leaf"]).is_empty(), "a door not secret has no found leaf")
+	var bushes: Dictionary = {"family": "growth", "named": "bushes", "called": "bushes", "secret": true}
+	var laid_rock: Dictionary = DoorLook.of(facts(bushes.merged({"look": "rockdoor"}), {"side_kind": "stone", "kit": stone}))
+	check(str(laid_rock["leaf"]) == "rockdoor" and str(laid_rock["found_leaf"]) != "branches",
+		"a hand's rock door goes before the growth a word names, once found too (FIX.1522; got %s/%s)" % [laid_rock["leaf"], laid_rock["found_leaf"]])
+	var laid_inlay: Dictionary = DoorLook.of(facts(bushes.merged({"look": "inlay"}), {"side_kind": "stone", "kit": stone}))
+	check(str(laid_inlay["leaf"]) == "inlay" and str(laid_inlay["found_leaf"]) == "branches",
+		"a hand's inlaid door goes before the growth a word names (FIX.1522; got %s/%s)" % [laid_inlay["leaf"], laid_inlay["found_leaf"]])
 	for heap_name: String in ["rocks", "looserocks", "rockpile"]:
 		var bank: Dictionary = DoorLook.of(facts({"named": heap_name, "names": [heap_name, ""], "family": "rock", "look": "rock", "secret": true, "cover": "rocks"}))
 		check(str(bank["leaf"]) == "heap" and str(bank["found_leaf"]).is_empty(),
@@ -271,6 +281,13 @@ func run() -> void:
 	check(DoorLook.arch_of({}, "", "", false).is_empty(), "no word, no arch")
 	check(str(DoorLook.arch_of(said, "elven", "", false)["kind"]) == "elven_open", "an elven room: the elven open arch")
 	check(str(DoorLook.arch_of(said, "", "elven", false)["kit"]) == "elven", "a side in the elven kit: the elven archway")
+	var small_words: Array = ["A small archway leads north into the yard."]
+	var carved_words: Array = ["A carved arch of white stone spans the stair."]
+	var formed: Dictionary = DoorLook.with_form(DoorLook.arch_of(said, "elven", "", false), small_words)
+	check(str(formed.get("form", "")) == "small" and str(DoorLook.with_form(formed, carved_words).get("form", "")) == "small", "a small arch words: the small form, set once")
+	check(str(DoorLook.with_form(DoorLook.arch_of(said, "elven", "", false), carved_words).get("form", "")) == "carved", "a carved arch words: the carved form")
+	check(not DoorLook.with_form(DoorLook.arch_of(said, "elven", "", false), ["An arch of stone."]).has("form"), "plain words: no form, the plain gate")
+	check(not DoorLook.with_form(DoorLook.arch_of({"word": "arch", "wood": true}, "elven", "", false), small_words).has("form"), "a timber arch takes no form")
 	check(str(DoorLook.arch_of({"word": "arch", "ruin": true}, "elven", "", false)["kind"]) == "ruin", "a ruin wins over the culture")
 	check(str(DoorLook.arch_of({"word": "arch", "wood": true}, "elven", "", false)["kind"]) == "timber", "a wooden arch is the timber kit's")
 	check(str(DoorLook.arch_of(said, "", "", true)["kind"]) == "growth", "an arch in a barrier of growth is grown of it")

@@ -207,7 +207,8 @@ func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
 	var porch_at := Vector3(extent.get_center().x, extent.position.y + y, extent.position.z - 0.35)
 	if has_meta(HouseKitCrown.DOOR_FOOT_META):
 		var door_foot: Vector3 = get_meta(HouseKitCrown.DOOR_FOOT_META)
-		porch_at = Vector3(door_foot.x, door_foot.y + y, door_foot.z - 0.35)
+		var out := RectIndex.side_normal(Grid.SIDES.find(str(get_meta(HouseKitCrown.DOOR_SIDE_META))))
+		porch_at = door_foot + Vector3.UP * y + out * 0.35
 	glows.append(PropLights.attach_porch(self, porch_at))
 	if not model_path.is_empty():
 		var panes: MultiMeshInstance3D = ModelWindows.attach(self, model_path, model_seat, record)
@@ -304,6 +305,8 @@ func model_material(material: Material) -> Material:
 	var source := material as StandardMaterial3D
 	if source == null or model_look.is_empty():
 		return material
+	if PlantColours.natural(source):
+		return Palette.shade(source, model_look.get("tint", Palette.COUNTRY), float(model_look.get("saturation", Palette.SATURATION)))
 	var tint: Color = (model_look.get("tint", Color.WHITE) as Color).lerp(Color.WHITE, MODEL_OWN_COLOUR)
 	var saturation: float = lerpf(float(model_look.get("saturation", Palette.SATURATION)), 1.0, MODEL_OWN_COLOUR)
 	return Palette.shade(source, tint, saturation)

@@ -1059,8 +1059,8 @@ static func support_house(roof: MapRoof, layout: MapLayout, origin: Vector3i) ->
 	if not channel.is_empty():
 		var support := waterway_support(hull, top, soil, scale, channel)
 		if support != null:
-			roof.add_mesh(support, HouseKitCrown.material_for("stone"), Placement.FOOT)
+			roof.add_mesh(support, HouseScans.material_for("stone"), Placement.FOOT)
 		return
 	var skirt := house_skirt(hull, top, soil, scale)
 	if skirt != null:
-		roof.add_mesh(skirt, HouseKitCrown.material_for("stone"), Placement.FOOT)
+		roof.add_mesh(skirt, HouseScans.material_for("stone"), Placement.FOOT)

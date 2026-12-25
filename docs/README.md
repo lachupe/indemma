@@ -41,7 +41,7 @@ What the code does now, one document per area (each names its files, rules and t
 - [player guide](current/player-guide.md): how to play the client.
 - [session and protocol](current/session-and-protocol.md): the MUME link, gags, combat, group, shops, actions.
 - [game messages](current/game-messages.md): MUME's lines, their sources and the census.
-- [editor and map edits](current/editor-and-map-edits.md): the overlay editor, script commands, requests.
+- [editor and map edits](current/editor-and-map-edits.md): script commands, hand placements, requests.
 - [map-edit process](current/mapedit-process.md): how a map edit goes from request to bake.
 - [assets and models](current/assets-and-models.md): where files live, provenance, kits, Meshy, Tripo, things.
 - [model process](current/model-process.md): how a model is made and installed.

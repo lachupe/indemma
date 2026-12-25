@@ -15,7 +15,7 @@ uniform float drift = 0.12;
 
 varying vec3 world;
 
-// The lattice's corners hashed as whole numbers (terrain_body.gdshaderinc's cell_hash()): no sine hash (docs/agent-workflow.md "Machine, data and art operations").
+// The lattice's corners hashed as whole numbers (cell_hash() of hash_noise.gdshaderinc): no sine hash (docs/agent-workflow.md "Machine, data and art operations").
 #include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
 
 float noise(vec2 p) {

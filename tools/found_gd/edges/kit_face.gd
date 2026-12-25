@@ -277,6 +277,13 @@ static func clear_gate(record: Dictionary, faces: Array, kit: String, piece: Str
 	var hewn: bool = faces.any(func(face: Variant) -> bool: return bool((face as Dictionary).get("hewn", false)))
 	return "gate_hewn" if hewn or open_way and bool(WallKits.table()["wide_open_ways"]) else piece
 
+static func wanted_pieces(record: Dictionary, piece: String) -> Array[String]:
+	if piece == "gate_rock":
+		return [piece, "gate"]
+	var arch: Variant = record.get("arch", {})
+	var form: String = str((arch as Dictionary).get("form", "")) if piece == "gate_open" and arch is Dictionary else ""
+	return ["gate_" + form, piece] if not form.is_empty() else [piece]
+
 static func way_piece(record: Dictionary, family: String, piece: String) -> Dictionary:
 	var faces: Array = [record.get("kit_a", {}), record.get("kit_b", {})]
 	var kits: Array[String] = [str(record.get("side_kit", ""))]
@@ -287,7 +294,7 @@ static func way_piece(record: Dictionary, family: String, piece: String) -> Dict
 		for face: Variant in faces:
 			if not bool((face as Dictionary).get("fallback", false)):
 				kits.append(str((face as Dictionary).get("kit", "")))
-	for wanted: String in ([piece, "gate"] if piece == "gate_rock" else [piece]):
+	for wanted: String in wanted_pieces(record, piece):
 		for kit: String in kits:
 			if not kit.is_empty() and WallKits.base(kit) == family and WallKits.has_piece(kit, wanted):
 				var stands: String = clear_gate(record, faces, kit, wanted)
@@ -331,7 +338,7 @@ static func table() -> Dictionary:
 		var row: Dictionary = WallKits.row(kit)
 		var files: Dictionary = {}
 		var variants: Dictionary = {}
-		for piece: String in ["wall", "wall_half", "wall_detail", "corner", "gate", "gate_hewn", "gate_open"]:
+		for piece: String in ["wall", "wall_half", "wall_detail", "corner", "gate", "gate_hewn", "gate_open", "gate_small", "gate_carved"]:
 			if WallKits.has_piece(kit, piece):
 				files[piece] = str((row["files"] as Dictionary)[piece])
 			if not WallKits.variants_of(kit, piece).is_empty():

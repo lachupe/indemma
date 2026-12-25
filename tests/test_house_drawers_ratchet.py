@@ -9,6 +9,7 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
 import house_drawers  # noqa: E402
 
+from tests.old_bake_support import needs_bake  # noqa: E402
 from tools.house_lab import elven_roofs  # noqa: E402
 
 RECORD = os.path.join(ROOT, "tests", "house_drawers_ratchet.json")
@@ -18,6 +19,7 @@ EDGES = os.path.join(ROOT, "data", "world", "edges.json.gz")
 @unittest.skipUnless(os.path.exists(EDGES), "no baked world")
 class HouseDrawersRatchet(unittest.TestCase):
     @classmethod
+    @needs_bake
     def setUpClass(cls):
         cls.world = house_drawers.Baked()
         cls.rows = house_drawers.census(cls.world)
@@ -39,6 +41,7 @@ class HouseDrawersRatchet(unittest.TestCase):
         fresh = made["roofs"]
         older = sorted(room for room in fresh.keys() | self.world.lids.keys() if json.loads(json.dumps(fresh.get(room))) != self.world.lids.get(room))
         self.assertEqual(older, [], "elven_roofs.json is older than the map or its looks, run python3 -m tools.house_lab.elven_roofs")
+        self.assertEqual(self.world.homes, json.loads(json.dumps(made["homes"])), "the legends' homes are older than the map or its looks, run python3 -m tools.house_lab.elven_roofs")
         self.assertEqual(self.world.houses, json.loads(json.dumps(made["houses"])), "the elven houses are older than the ways or the joined rows, run python3 -m tools.house_lab.elven_roofs")
 
     def test_every_drawn_room_has_one_roof(self):

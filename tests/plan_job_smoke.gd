@@ -1,14 +1,14 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# A room's plan as jobs (ARCH.15, FEAT.132: PlanJob -- BandSite, BorderSite, FloorJob, SkirtJob): a rule contract, no map.
+# A room's plan as jobs (ARCH.15, FEAT.132: PlanJob -- BorderSite, FloorJob, SkirtJob): a rule contract, no map.
 #
 #   ./run.sh --headless --script tests/plan_job_smoke.gd
 #
 #   - ONE: RoomPlans alone decides now or later and alone holds its lane: no builder in src/ reads `plans.deferring` or locks the
 #     lane (map_terrain.gd's floor, bake-hashed, still asks deferring before it hands its FloorJob over: ratchet 1);
-#   - KINDS: each kind is a PlanJob, laid floor, bands, borders, skirt; a skirt is the main thread's, never the worker's;
-#   - RESET: a job reset for the main thread has the same inputs and nothing computed (a band its own context, a fresh out).
+#   - KINDS: each kind is a PlanJob, laid floor, borders, skirt; a skirt is the main thread's, never the worker's;
+#   - RESET: a job reset for the main thread has the same inputs and nothing computed.
 
 var failed: bool = false
 
@@ -53,18 +53,19 @@ func one() -> void:
 func kinds() -> void:
 	var holder := Node3D.new()
 	root.add_child(holder)
-	var band := BandSite.new(holder, {"out": RoomBands.fresh_out()})
 	var border := BorderSite.new()
 	var floor := FloorJob.new([PackedFloat32Array(), [], 0.0, PackedFloat32Array(), PackedFloat32Array()])
 	var skirt := SkirtJob.new(holder, {})
-	var jobs: Array[PlanJob] = [floor, band, border, skirt]
+	var jobs: Array[PlanJob] = [floor, border, skirt]
+	var orders: Array[int] = [0, 2, 3]
 	for index: int in range(jobs.size()):
-		check(jobs[index].lay_order() == index, "KINDS: %s laid %d-th" % [jobs[index].get_script().get_global_name(), index])
-	check(band.on_worker() and border.on_worker() and floor.on_worker() and not skirt.on_worker(),
-		"KINDS: bands, borders and the floor go to the worker, the skirt never")
-	check(not skirt.laned() and band.laned() and border.laned() and floor.laned(), "KINDS: the skirt runs without the lane, the rest with it")
+		check(jobs[index].lay_order() == orders[index], "KINDS: %s laid %d-th" % [jobs[index].get_script().get_global_name(), orders[index]])
+	check(border.on_worker() and floor.on_worker() and not skirt.on_worker(),
+		"KINDS: borders and the floor go to the worker, the skirt never")
+	check(not skirt.laned() and border.laned() and floor.laned(), "KINDS: the skirt runs without the lane, the rest with it")
 	var deck := DeckJob.new()
 	check(deck.on_worker() and not deck.laned() and deck.deferrable(null), "KINDS: a bridge's carved deck goes to the worker, without the lane")
+	check(deck.apart() and not border.apart() and not floor.apart() and not skirt.apart(), "KINDS: only the deck is kept off the main thread even for a room finished at once")
 	border.kind = "built"
 	border.threaded = true
 	check(not border.deferrable(null), "KINDS: a built border is planned at once")
@@ -77,17 +78,6 @@ func kinds() -> void:
 func reset() -> void:
 	var holder := Node3D.new()
 	root.add_child(holder)
-	var out: Dictionary = RoomBands.fresh_out()
-	out["missed"] = true
-	var band := BandSite.new(holder, {"side": 2, "out": out, "frozen": true})
-	band.made = true
-	check(not band.usable(), "RESET: a band that missed the kit is not laid as made")
-	var kit: Dictionary = {"m:x": null}
-	var copy: BandSite = band.reset(kit) as BandSite
-	check(copy != band and copy.ctx != band.ctx and copy.holder == holder and copy.at == band.at and not copy.made
-		and not bool((copy.ctx["out"] as Dictionary)["missed"]) and copy.ctx["kit"] == kit and not bool(copy.ctx["frozen"])
-		and int(copy.ctx["side"]) == 2 and bool(band.ctx["frozen"]),
-		"RESET: a band reset has its own context with the main thread's kit and a fresh out; the worker's untouched")
 	var border := BorderSite.new()
 	border.kind = "natural"
 	border.holder = holder

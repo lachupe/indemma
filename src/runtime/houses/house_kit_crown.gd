@@ -7,18 +7,15 @@ const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
+const DETAIL_PATH: String = "res://data/house_kit/detail_levels.json"
 const PLOT_FOLDER: String = "res://data/house_kit/plots/"
 const SHELL_FOLDER: String = "res://data/house_kit/shells/"
-const MATERIALS_PATH: String = "res://data/house_kit/materials.json"
 const DOOR_SIDE_META: StringName = &"house_kit_door_side"
 const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
-const RELIEF_SHADER: Shader = preload("res://src/runtime/houses/shaders/house_relief.gdshader")
-const BOARDS: Dictionary[String, Texture2D] = {"prancing_pony": preload("res://assets/house_parts/sign-prancing-pony.webp")}
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
-const ALBEDO_PATH: String = "res://assets/house_materials/house_albedo_height.webp"
-const NORMAL_PATH: String = "res://assets/house_materials/house_normal_rough.webp"
-const PIECE_SLOTS: Array[String] = ["base", "outer", "frame"]
 const PROUD: float = 0.46
+const GROUND_PARTS: Array[String] = ["home_foot", "home_foot_corner", "home_wood_stack"]
+const GROUND_STONE: String = "home_stone"
 const GOLDEN: float = 0.6180339887498949
 const LAP: float = 0.01
 const LAP_STEP: float = 0.016
@@ -26,6 +23,10 @@ const WALL_BODY_PARTS: Array[String] = [
 	"wall", "wall_half", "base_course", "ashlar", "ashlar_half", "ashlar_end",
 	"pier_corner", "pier_wall", "pier_inner",
 ]
+
+
+static func detail_levels() -> Dictionary:
+	return TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(DETAIL_PATH)), "levels")
 
 
 static func _as_float(v: Variant, fallback: float = 0.0) -> float:
@@ -153,116 +154,14 @@ static func portal_plan(space_id: String) -> Dictionary:
 	return TypedRead.dict(_outer_spaces(), space_id)
 
 
+static func portal_ids() -> Array[String]:
+	var found: Array[String] = []
+	found.assign(_outer_spaces().keys())
+	return found
+
+
 static func has_space(space_id: String) -> bool:
 	return _outer_spaces().has(space_id)
-
-
-static func _spec_doc() -> Dictionary:
-	var raw: Variant = JsonFile.fixed(MATERIALS_PATH)
-	if raw is Dictionary:
-		var d: Dictionary = raw
-		return d
-	return {}
-
-
-static func _layer_index_of(spec: Dictionary, layer_name: String) -> int:
-	var layers_v: Variant = spec.get("layers")
-	if layers_v is Array:
-		var layers: Array = layers_v
-		for i: int in range(layers.size()):
-			var item: Variant = layers[i]
-			if item is Dictionary:
-				var d: Dictionary = item
-				if str(d.get("id", "")) == layer_name:
-					return i
-	return -1
-
-
-static func material_layer(kind: String) -> int:
-	var spec := _spec_doc()
-	var entry := TypedRead.dict(TypedRead.dict(spec, "materials"), kind)
-	return _layer_index_of(spec, TypedRead.text(entry, "layer"))
-
-
-static func albedo_atlas() -> TextureLayered:
-	return MaterialLibrary.texture_layers(ALBEDO_PATH)
-
-
-static func material_for(kind: String, painted: String = "", shader: Shader = RELIEF_SHADER) -> Material:
-	var spec: Dictionary = _spec_doc()
-	var table_v: Variant = spec.get("materials")
-	var entry: Dictionary = {}
-	if table_v is Dictionary:
-		var table: Dictionary = table_v
-		var ev: Variant = table.get(kind)
-		if ev is Dictionary:
-			entry = ev
-	var layer_name: String = str(entry.get("layer", ""))
-	var layer_idx: int = _layer_index_of(spec, layer_name)
-	if layer_idx >= 0:
-		var albedo := MaterialLibrary.texture_layers(ALBEDO_PATH)
-		var normals := MaterialLibrary.texture_layers(NORMAL_PATH)
-		if albedo != null and normals != null:
-			var mat: ShaderMaterial = MaterialLibrary.shaded(shader).duplicate() as ShaderMaterial
-			mat.set_shader_parameter("albedo_height", albedo)
-			mat.set_shader_parameter("normal_rough", normals)
-			mat.set_shader_parameter("layer", float(layer_idx))
-			mat.set_shader_parameter("metres", _as_float(entry.get("metres", 2.0), 2.0))
-			var base_tint := Color(str(entry.get("tint", "ffffff")))
-			var tint: Color = Color(painted) if not painted.is_empty() else base_tint
-			tint *= TypedRead.num(entry, "gain", 1.0)
-			mat.set_shader_parameter("tint", tint)
-			mat.set_shader_parameter("rough", _as_float(entry.get("rough", 0.9), 0.9))
-			mat.set_shader_parameter("bump", _as_float(entry.get("bump", 1.0), 1.0))
-			mat.set_shader_parameter("painted_coat", _as_float(entry.get("coat")) if not painted.is_empty() else 0.0)
-			return mat
-	if BOARDS.has(kind):
-		return MaterialLibrary.textured(kind, BOARDS[kind])
-	var col_str: String = painted if not painted.is_empty() else str(entry.get("colour", entry.get("tint", "8a857c")))
-	return MaterialLibrary.standard(Color(col_str), _as_float(entry.get("rough", 1.0), 1.0), 0, _as_float(entry.get("metal", 0.0)))
-
-
-static func piece_finish(mesh: Mesh) -> Dictionary:
-	var said: Material = mesh.surface_get_material(0) if mesh != null and mesh.get_surface_count() > 0 else null
-	return TypedRead.dict(TypedRead.dict(_spec_doc(), "pieces"), said.resource_name) if said != null else {}
-
-
-static func piece_material(mesh: Mesh, turns: bool = false) -> ShaderMaterial:
-	var finish := piece_finish(mesh)
-	if finish.is_empty():
-		return null
-	var values: Dictionary = {}
-	for slot: String in PIECE_SLOTS:
-		var worn := TypedRead.dict(finish, slot)
-		if worn.is_empty():
-			continue
-		var scan := material_for(TypedRead.text(worn, "material"), TypedRead.text(worn, "colour"), Palette.HOUSE_WALL) as ShaderMaterial
-		if scan == null:
-			return null
-		if values.is_empty():
-			for field: String in ["albedo_height", "normal_rough", "layer", "metres", "tint", "rough", "bump", "painted_coat"]:
-				values[field] = scan.get_shader_parameter(field)
-			continue
-		for field: String in ["layer", "metres", "bump", "rough", "tint"]:
-			values["%s_%s" % [slot, field]] = scan.get_shader_parameter(field)
-		values[slot + "_paint"] = scan.get_shader_parameter("painted_coat")
-	values["piece"] = true
-	values["piece_turns"] = turns
-	return MaterialLibrary.shaded_with(RELIEF_SHADER, values)
-
-
-static func mean_tone(kind: String, painted: String = "") -> Color:
-	var spec := _spec_doc()
-	var entry := TypedRead.dict(TypedRead.dict(spec, "materials"), kind)
-	var layer := _layer_index_of(spec, TypedRead.text(entry, "layer"))
-	if layer < 0:
-		return Color(painted if not painted.is_empty() else TypedRead.text(entry, "colour", TypedRead.text(entry, "tint", "8a857c")))
-	var tint := Color(painted if not painted.is_empty() else TypedRead.text(entry, "tint", "ffffff")).srgb_to_linear()
-	var mean := Color(TypedRead.text(TypedRead.dict_of(TypedRead.arr(spec, "layers")[layer]), "mean")).srgb_to_linear()
-	if not painted.is_empty():
-		var grain := lerpf(mean.r * 0.299 + mean.g * 0.587 + mean.b * 0.114, 0.78, 0.5)
-		mean = mean.lerp(Color(grain, grain, grain), TypedRead.num(entry, "coat"))
-	return (mean * tint).linear_to_srgb()
 
 
 static func _roof_cap(tool: SurfaceTool, size: Vector3, pose: Transform3D, straw: bool) -> void:
@@ -288,7 +187,7 @@ static func _roof_cap(tool: SurfaceTool, size: Vector3, pose: Transform3D, straw
 	_hull_faces(tool, verts, faces, pose, size.x)
 
 
-static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant, xform: Transform3D) -> void:
+static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant, xform: Transform3D, fall: Dictionary = {}) -> void:
 	if not points_v is Array or not faces_v is Array:
 		return
 	var points_arr: Array = points_v
@@ -296,10 +195,10 @@ static func _append_hull(tool: SurfaceTool, points_v: Variant, faces_v: Variant,
 	for pv: Variant in points_arr:
 		at.append(_as_vec3(pv))
 	var faces: Array = faces_v
-	_hull_faces(tool, at, faces, xform, 0.0)
+	_hull_faces(tool, at, faces, xform, 0.0, fall)
 
 
-static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array, xform: Transform3D, cap_length: float) -> void:
+static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array, xform: Transform3D, cap_length: float, fall: Dictionary = {}) -> void:
 	if at.is_empty():
 		return
 	var centre := Vector3.ZERO
@@ -323,6 +222,10 @@ static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array,
 			low = minf(low, vertex.y)
 			high = maxf(high, vertex.y)
 		mid /= float(face.size())
+		var top := high
+		if not fall.is_empty():
+			low = _as_float(fall["eave"])
+			high = _as_float(fall["ridge"])
 		var first: Vector3 = at[_as_int(face[0])]
 		for k: int in range(1, face.size() - 1):
 			var b: Vector3 = at[_as_int(face[k])]
@@ -341,8 +244,22 @@ static func _hull_faces(tool: SurfaceTool, at: Array[Vector3], faces_arr: Array,
 					tool.set_uv2(Vector2(-1, (pt.x / cap_length + 0.5) * ties))
 				else:
 					tool.set_uv2(Vector2(pt.y - low, high - pt.y))
+				if not fall.is_empty():
+					tool.set_uv(_course_mark(fall, pt, xform * pt, top, wn))
 				tool.add_vertex(xform * pt)
 	tool.set_uv2(Vector2.ZERO)
+	if not fall.is_empty():
+		tool.set_uv(Vector2.ZERO)
+
+
+static func _course_mark(fall: Dictionary, at: Vector3, laid: Vector3, top: float, normal: Vector3) -> Vector2:
+	if normal.y < 0.05 or normal.y > 0.999:
+		return Vector2.ZERO
+	var down := Vector3.UP.cross(normal).normalized().cross(normal)
+	var along := _as_float(fall["run"]) + (top - at.y) / -down.y
+	var valley := TypedRead.arr(fall, "valley")
+	var near := _as_float(valley[0]) + _as_float(valley[1]) * at.x + _as_float(valley[2]) * at.z if valley.size() == 3 else 0.0
+	return Vector2(near, along - laid.dot(down))
 
 
 static func _append_primitive(tool: SurfaceTool, arrays: Array, xform: Transform3D) -> void:
@@ -369,18 +286,25 @@ static func _append_primitive(tool: SurfaceTool, arrays: Array, xform: Transform
 		tool.add_vertex(xform * verts[k])
 
 
+const HEAD_DEEP: float = 0.32
+const HEAD_BACK: float = 0.18
+
+
 static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var anchor := roof.cells[roof.rooms.find(roof.anchor_id)]
 	var any := false
+	var gable := TypedRead.num(roof.wall_head, "deep")
+	var deep := gable if gable > 0.0 else HEAD_DEEP
+	var back := 0.0 if gable > 0.0 else HEAD_BACK
 	var plan := TypedRead.dict(BuildingIndex.resolved(roof.map_catalogue, "crowns"), roof.anchor_id)
 	for i: int in roof.rooms.size():
 		var ground := BuildingIndex.room_rect(plan, roof.rooms[i])
 		var planned := ground.has_area()
 		if planned and roof.rooms.find(roof.rooms[i]) != i:
 			continue
-		var plot := (ground.size if planned else BuildingIndex.plot_of(plan)) * Grid.SIZE
+		var plot := (ground.size if planned else BuildingIndex.plot_of(plan)) * Grid.SIZE / Vector2(roof.own_measure.x, roof.own_measure.z)
 		var heights: PackedFloat32Array = roof.bearings.get(roof.rooms[i], PackedFloat32Array())
 		for side: int in heights.size():
 			var foot := heights[side]
@@ -392,8 +316,8 @@ static func bearing_mesh(roof: MapRoof) -> ArrayMesh:
 			var out := MapRoof.offset(step).normalized()
 			var middle := Vector3(ground.get_center().x, 0.0, -ground.get_center().y) * Grid.SIZE if planned else MapRoof.offset(roof.cells[i] - anchor)
 			middle.y = (roof.base + foot) * 0.5
-			middle += out * ((plot.x if step.x else plot.y) * 0.5 - 0.18)
-			var size := Vector3(0.32, roof.base - foot, plot.y) if step.x else Vector3(plot.x, roof.base - foot, 0.32)
+			middle += out * ((plot.x if step.x else plot.y) * 0.5 - back)
+			var size := Vector3(deep, roof.base - foot, plot.y) if step.x else Vector3(plot.x, roof.base - foot, deep)
 			_append_box(tool, size, Transform3D(Basis.IDENTITY, middle))
 			any = true
 	return GpuReadback.made(tool) if any else null
@@ -568,14 +492,16 @@ static func owned_in(room_ids: PackedStringArray) -> PackedStringArray:
 
 
 static func shade_of(house: String) -> float:
-	var spread := TypedRead.num(TypedRead.dict(_spec_doc(), "variation"), "house")
+	var spread := TypedRead.num(TypedRead.dict(HouseScans.spec_doc(), "variation"), "house")
 	return spread * (2.0 * fposmod(house.hash() * GOLDEN, 1.0) - 1.0)
 
 
 static func _crown_material(kind: String, colour: String) -> Material:
-	var mat := material_for(kind, colour)
-	if TypedRead.flag(TypedRead.dict(TypedRead.dict(_spec_doc(), "materials"), kind), "courses") and mat is ShaderMaterial:
+	var mat := HouseScans.material_for(kind, colour)
+	if TypedRead.flag(TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind), "courses") and mat is ShaderMaterial:
 		(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
+	if TypedRead.flag(TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind), "own_grain") and mat is ShaderMaterial:
+		(mat as ShaderMaterial).set_shader_parameter("own_grain", true)
 	return mat
 
 
@@ -584,13 +510,13 @@ static func _emit_piece(tool: SurfaceTool, p: Dictionary, part: String, kind: St
 	if kind == "box" and part in ["thatch_eave", "thatch_ridge", "ridge"]:
 		_roof_cap(tool, sz, xform, part != "ridge")
 	elif kind == "box":
-		var shades := TypedRead.dict(_spec_doc(), "shades")
+		var shades := TypedRead.dict(HouseScans.spec_doc(), "shades")
 		if shades.has(part):
 			_append_shaded(tool, sz, xform, TypedRead.arr(shades, part))
 		else:
 			_append_box(tool, sz, xform)
 	elif kind in ["hull", "profile"]:
-		_append_hull(tool, p.get("points"), p.get("faces"), xform)
+		_append_hull(tool, p.get("points"), p.get("faces"), xform, TypedRead.dict(p, "fall"))
 	else:
 		_append_primitive(tool, stock.solid(p, sz), xform)
 
@@ -602,6 +528,8 @@ class Pour:
 	var plain: Dictionary[String, SurfaceTool] = {}
 	var middle: Dictionary[String, SurfaceTool] = {}
 	var far: Dictionary[String, SurfaceTool] = {}
+	var only_near: Dictionary[String, SurfaceTool] = {}
+	var near_middle: Dictionary[String, SurfaceTool] = {}
 	var parts: Dictionary[String, Array] = {}
 	var kinds: Dictionary[String, PackedStringArray] = {}
 	var materials: Dictionary[String, Material] = {}
@@ -630,6 +558,7 @@ class Pour:
 		if not held.has(key):
 			var tool := SurfaceTool.new()
 			tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+			tool.set_uv(Vector2.ZERO)
 			tool.set_uv2(Vector2.ZERO)
 			tool.set_color(Color.WHITE)
 			held[key] = tool
@@ -683,7 +612,7 @@ class Sheet:
 	var levels: Dictionary = {}
 
 	func _init(pour: Pour, key: String) -> void:
-		if pour.tools.has(key) and not (pour.parts.has(key) or pour.plain.has(key) or pour.middle.has(key) or pour.far.has(key)):
+		if pour.tools.has(key) and not (pour.parts.has(key) or pour.plain.has(key) or pour.middle.has(key) or pour.far.has(key) or pour.only_near.has(key) or pour.near_middle.has(key)):
 			arrays = pour.tools[key].commit_to_arrays()
 		else:
 			layer(pour, key)
@@ -707,12 +636,13 @@ class Sheet:
 			if drawn[Mesh.ARRAY_VERTEX] is PackedVector3Array:
 				var points: PackedVector3Array = drawn[Mesh.ARRAY_VERTEX]
 				var facing: PackedVector3Array = drawn[Mesh.ARRAY_NORMAL]
+				var slides: PackedVector2Array = drawn[Mesh.ARRAY_TEX_UV]
 				var courses: PackedVector2Array = drawn[Mesh.ARRAY_TEX_UV2]
 				var painted: PackedColorArray = drawn[Mesh.ARRAY_COLOR]
 				vertices.append_array(points)
 				normals.append_array(facing)
 				marks.append_array(courses)
-				coords.resize(vertices.size())
+				coords.append_array(slides)
 				tones.append_array(painted)
 		return PackedInt32Array(range(from, vertices.size()))
 
@@ -720,9 +650,15 @@ class Sheet:
 		return PackedInt32Array([0, 0, 0]) if index.is_empty() else index
 
 	func layer(pour: Pour, key: String) -> void:
-		var near := boxes(pour.tools, key)
-		var middle := near.duplicate()
-		var far := near.duplicate()
+		var whole := boxes(pour.tools, key)
+		var held_middle := boxes(pour.near_middle, key)
+		var held_near := boxes(pour.only_near, key)
+		var near := whole.duplicate()
+		near.append_array(held_middle)
+		near.append_array(held_near)
+		var middle := whole.duplicate()
+		middle.append_array(held_middle)
+		var far := whole.duplicate()
 		var held: Array = pour.parts.get(key, [])
 		for laid: HouseKitParts.Laid in held:
 			var from := vertices.size()
@@ -734,8 +670,10 @@ class Sheet:
 				near.append(from + at)
 			for at: int in laid.bold:
 				middle.append(from + at)
-				if laid.alone:
-					far.append(from + at)
+			for at: int in laid.core if laid.alone else PackedInt32Array():
+				far.append(from + at)
+			for at: int in laid.far:
+				far.append(from + at)
 		marks.resize(vertices.size())
 		var simple := boxes(pour.plain, key)
 		middle.append_array(simple)
@@ -766,36 +704,28 @@ class Panes:
 	var data: Array[Color] = []
 	var rng := RandomNumberGenerator.new()
 	var all_lit: bool = false
+	var house: String
+	var use := WindowLight.Use.HOME
 
 	func _init(name: String, lit: bool) -> void:
 		rng.seed = (name + "|kitwin").hash()
 		all_lit = lit
+		house = name
 
-	func add(pose: Transform3D) -> void:
+	func add(pose: Transform3D, row: Dictionary) -> void:
 		poses.append(pose)
-		var lit := 1.0 if all_lit or rng.randf() <= 0.85 else 0.0
-		data.append(Color(lit, rng.randf(), 0.0, 0.0))
+		data.append(Color(1.0, rng.randf(), 0.0, 0.0) if all_lit else WindowLight.kit_pane(house, use, row))
 
 	func node() -> MultiMeshInstance3D:
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D
 		batch.use_custom_data = true
 		batch.mesh = HouseKitCrown._pane_mesh()
-		batch.instance_count = poses.size()
-		var rows := PackedFloat32Array()
-		for i: int in poses.size():
-			var pose := poses[i]
-			var seen := data[i]
-			var b := pose.basis
-			rows.append_array(PackedFloat32Array([
-				b.x.x, b.y.x, b.z.x, pose.origin.x,
-				b.x.y, b.y.y, b.z.y, pose.origin.y,
-				b.x.z, b.y.z, b.z.z, pose.origin.z,
-				seen.r, seen.g, seen.b, seen.a]))
-		batch.buffer = rows
+		var rows := WindowLight.lay(batch, poses, data)
 		var view: MultiMeshInstance3D = DrawReach.batch(batch, FarLevels.bias_of(poses))
 		view.name = "HouseKitWindowPanes"
 		view.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
+		WindowLight.follow_night(view, rows)
 		return view
 
 
@@ -805,17 +735,21 @@ static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour
 	var filled := HouseKitParts.fill(src, stock)
 	if not stock.parts_short.is_empty():
 		return
+	var levels := detail_levels()
 	body.waits.append_array(filled.waits)
 	foot.waits.append_array(filled.waits)
 	for at: Vector3 in filled.lanterns:
 		body.lanterns.append(at + shift)
 	for laid: HouseKitParts.Laid in filled.laid:
 		laid.vertices = Transform3D(Basis.IDENTITY, shift) * laid.vertices
-		body.lay(laid)
+		var held_by := TypedRead.text(TypedRead.dict_of(placements[laid.rows[0]]), "part")
+		(foot if held_by in GROUND_PARTS or laid.material == GROUND_STONE else body).lay(laid)
 	for at: int in placements.size():
 		var p := TypedRead.dict_of(placements[at])
 		var sz: Vector3 = _as_vec3(p.get("size"))
 		var kind: String = str(p.get("shape", "box"))
+		if kind == "anchor" and filled.taken.has(at):
+			continue
 		if kind != "hull" and (sz.x <= 0.001 or sz.y <= 0.001 or sz.z <= 0.001):
 			continue
 		var part: String = str(p.get("part", ""))
@@ -831,10 +765,10 @@ static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour
 		var mat_name: String = str(p.get("material", "plaster"))
 		if HouseKitParts.is_pane(p):
 			if filled.panes.has(at):
-				panes.add(Transform3D(Basis.IDENTITY, shift) * filled.panes[at])
+				panes.add(Transform3D(Basis.IDENTITY, shift) * filled.panes[at], p)
 				continue
 			var scale_v := Vector3(maxf(sz.x, 0.08), maxf(sz.y, 0.08), maxf(sz.z, 0.08))
-			panes.add(Transform3D(Basis.from_euler(rot) * Basis.from_scale(scale_v), pos))
+			panes.add(Transform3D(Basis.from_euler(rot) * Basis.from_scale(scale_v), pos), p)
 			continue
 		var pour := foot if part == "plinth" else body
 		var held := pour.tools
@@ -845,7 +779,15 @@ static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour
 				_append_relief(pour.tool_of(mat_name, colour, pour.middle), sz, pose, true)
 				_append_relief(pour.tool_of(mat_name, colour, pour.far), sz, pose, false)
 				continue
+			if filled.taken[at] == HouseKitParts.Level.FORM:
+				continue
 			held = pour.far if filled.taken[at] == HouseKitParts.Level.FAR else pour.plain
+		else:
+			var level := TypedRead.int_of(p, "detail", TypedRead.int_of(levels, "whole"))
+			if level == TypedRead.int_of(levels, "near"):
+				held = pour.only_near
+			elif level == TypedRead.int_of(levels, "middle"):
+				held = pour.near_middle
 		_emit_piece(pour.tool_of(mat_name, colour, held), p, part, kind, sz, pose, stock)
 
 
@@ -926,15 +868,15 @@ static func crown_openings(catalogue: MapCatalogue, crown: Dictionary) -> Array[
 	return openings
 
 
-static func storey_target(catalogue: MapCatalogue, crown: Dictionary, room: String, offset: Vector3) -> Dictionary:
+static func storey_target(catalogue: MapCatalogue, crown: Dictionary, offset: Vector3) -> Dictionary:
 	var openings := crown_openings(catalogue, crown)
-	return storey_plan(shut_bays(catalogue, crown), offset, openings, storey_blind(catalogue, room))
+	return storey_plan(shut_bays(catalogue, crown), offset, openings)
 
 
-static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB], blind := PackedStringArray()) -> Dictionary:
+static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB]) -> Dictionary:
 	var skin := crown.duplicate()
 	var rows := TypedRead.arr(crown, "placements")
-	var fitted := _fitted_bays(rows, openings, blind)
+	var fitted := _fitted_bays(rows, openings)
 	var pieces: Array = []
 	var broken: Dictionary[String, bool] = {}
 	for home: String in fitted:
@@ -957,7 +899,7 @@ static func storey_plan(crown: Dictionary, offset: Vector3, openings: Array[AABB
 	return {"crown": skin, "shift": offset + Vector3.UP * Grid.LEVEL_HEIGHT}
 
 
-static func _fitted_bays(rows: Array, openings: Array[AABB], blind: PackedStringArray) -> Dictionary[String, Array]:
+static func _fitted_bays(rows: Array, openings: Array[AABB]) -> Dictionary[String, Array]:
 	var fitted: Dictionary[String, Array] = {}
 	var bays := HouseKitParts.bays_in(rows)
 	for home: String in bays:
@@ -977,25 +919,19 @@ static func _fitted_bays(rows: Array, openings: Array[AABB], blind: PackedString
 			var here := Transform3D(turn, foot + Vector3.UP * Grid.LEVEL_HEIGHT).affine_inverse() * gap
 			if here.intersects(span):
 				way = here
-		var areas: Dictionary[String, Rect2] = {}
-		if way.has_volume():
-			var lintel := HouseKitParts._row_at(rows, bay, "lintel")
-			var post := HouseKitParts.point(HouseKitParts._row_at(rows, bay, "jamb-left"), "size").x
-			var beam := HouseKitParts.point(lintel, "size")
-			var over := turn.inverse() * (HouseKitParts.point(lintel, "origin") - foot)
-			var clear := AABB(Vector3(over.x - beam.x * 0.5, 0.0, -1.0), Vector3(beam.x, over.y - beam.y * 0.5, 2.0))
-			if lintel.is_empty() or part == "door" and clear.grow(HouseKitParts.LEAST).encloses(way):
-				continue
-			areas = _doorway_areas(half, top, way, post, beam.y)
-		elif blind.has(facing_side(turn)):
-			areas["field-left"] = Rect2(-half, 0.0, half * 2.0, top)
-		else:
+		if not way.has_volume():
 			continue
-		var made: Array = []
-		if way.has_volume():
-			anchor = anchor.duplicate()
-			anchor["part"] = "door"
-			made.append(anchor)
+		var lintel := HouseKitParts._row_at(rows, bay, "lintel")
+		var post := HouseKitParts.point(HouseKitParts._row_at(rows, bay, "jamb-left"), "size").x
+		var beam := HouseKitParts.point(lintel, "size")
+		var over := turn.inverse() * (HouseKitParts.point(lintel, "origin") - foot)
+		var clear := AABB(Vector3(over.x - beam.x * 0.5, 0.0, -1.0), Vector3(beam.x, over.y - beam.y * 0.5, 2.0))
+		if lintel.is_empty() or part == "door" and clear.grow(HouseKitParts.LEAST).encloses(way):
+			continue
+		var areas := _doorway_areas(half, top, way, post, beam.y)
+		anchor = anchor.duplicate()
+		anchor["part"] = "door"
+		var made: Array = [anchor]
 		for tail: String in areas:
 			var area := areas[tail]
 			var source := HouseKitParts._row_at(rows, bay, tail)
@@ -1034,24 +970,6 @@ static func _fitted_row(row: Dictionary, anchor: Dictionary, area: Rect2) -> Dic
 	made["origin"] = [at.x, at.y, at.z]
 	made["size"] = [area.size.x, area.size.y, HouseKitParts.point(row, "size").z]
 	return made
-
-
-static func facing_side(turn: Basis) -> String:
-	for side: int in Grid.SIDES.size():
-		if RectIndex.side_normal(side).dot(turn.z) > 0.99:
-			return Grid.SIDES[side]
-	return ""
-
-
-static func storey_blind(catalogue: MapCatalogue, room: String) -> PackedStringArray:
-	var blind := PackedStringArray()
-	if catalogue == null or catalogue.layout == null or not WayRecords.ours(catalogue):
-		return blind
-	for side: int in Grid.SIDES.size():
-		for other: String in catalogue.layout.beside(room, side):
-			if BakedRooms.look_sky(catalogue, other) != BakedRooms.OPEN and not blind.has(Grid.SIDES[side]):
-				blind.append(Grid.SIDES[side])
-	return blind
 
 
 static func storey_openings(catalogue: MapCatalogue, room: String) -> Array[AABB]:
@@ -1105,9 +1023,9 @@ static func crowns_on(roof: MapRoof, anchor_id: String) -> Array[Dictionary]:
 					used[member] = true
 				var delta: Vector3i = roof.cells[i] - anchor_cell
 				var shift := Vector3(float(delta.x) * Grid.SIZE, 0.0, -float(delta.y) * Grid.SIZE)
-				targets.append(storey_target(roof.map_catalogue, crown, rid, shift))
+				targets.append(storey_target(roof.map_catalogue, crown, shift))
 		elif outside.has(anchor_id):
-			targets.append(storey_target(roof.map_catalogue, TypedRead.dict(outside, anchor_id), anchor_id, Vector3.ZERO))
+			targets.append(storey_target(roof.map_catalogue, TypedRead.dict(outside, anchor_id), Vector3.ZERO))
 	for target: Dictionary in targets:
 		target["crown"] = shut_plan(roof.map_catalogue, TypedRead.dict(target, "crown"), house_under(roof, anchor_id))
 	return targets
@@ -1258,7 +1176,7 @@ static func draw_plans(roof: MapRoof, anchor_id: String, targets: Array[Dictiona
 	var holder := Node3D.new()
 	holder.name = "HouseKitCrown"
 	roof.add_child(holder)
-	var draft := HouseDraft.ready_for(roof.draft, anchor_id, targets, true)
+	var draft := HouseDraft.ready_for(roof.draft, anchor_id, HouseDraft.used_by(roof, targets), true)
 	var pour := draft.pour
 	var panes := draft.panes
 	var is_old: bool = false
@@ -1328,14 +1246,13 @@ static func leaf_parts(src: Dictionary, piece: Dictionary, size: Vector3, pose: 
 	var hinge := _as_vec3(piece.get("pivot"))
 	var axis := _as_float(piece["axis"])
 	var across := pose.basis.x * axis
-	var material := material_for(TypedRead.text(piece, "material"), TypedRead.text(piece, "colour"))
 	for i: int in count:
 		var pivot := hinge if i == 0 else hinge + across * size.x
 		var centre := pose.origin + across * size.x * ((float(i) + 0.5) / count - 0.5)
-		var mesh := _leaf_mesh(src, piece, Vector3(size.x / count, size.y, size.z), (axis > 0.0) == (i == 0),
-			Transform3D(pose.basis, centre - pivot))
-		made.append([mesh, Transform3D(Basis.IDENTITY, pivot), material, str(piece["key"]), Vector3.UP * (axis if i == 0 else -axis),
-			pose.basis.z])
+		for each: Array in _leaf_meshes(src, piece, Vector3(size.x / count, size.y, size.z), (axis > 0.0) == (i == 0),
+				Transform3D(pose.basis, centre - pivot)):
+			made.append([each[0], Transform3D(Basis.IDENTITY, pivot), HouseScans.material_for(str(each[1]), str(each[2])), str(piece["key"]),
+				Vector3.UP * (axis if i == 0 else -axis), pose.basis.z])
 	return made
 
 
@@ -1376,23 +1293,32 @@ static func plan_parts(plan: Dictionary, pour: Pour) -> Array[Array]:
 	return made
 
 
-static func _leaf_mesh(src: Dictionary, piece: Dictionary, size: Vector3, hinge_left: bool, pose: Transform3D) -> ArrayMesh:
+static func _leaf_meshes(src: Dictionary, piece: Dictionary, size: Vector3, hinge_left: bool, pose: Transform3D) -> Array[Array]:
 	var pour := Pour.new()
 	var kind := TypedRead.text(piece, "material")
 	var colour := TypedRead.text(piece, "colour")
 	KitLoad.open_scope()
 	var laid := HouseKitParts.leaf(piece, size, hinge_left, HouseKitParts.kit_of(src))
 	pour.waits = KitLoad.close_scope()
-	if laid == null:
+	var keys: Array[String] = []
+	if laid.is_empty():
 		_append_box(pour.tool_of(kind, colour), size, pose)
+		keys.append(pour.key_of(kind, colour))
 	else:
-		laid.vertices = pose * laid.vertices
-		laid.normals = Transform3D(pose.basis, Vector3.ZERO) * laid.normals
-		laid.material = kind
-		laid.colour = colour
-		pour.lay(laid)
+		for each: HouseKitParts.Laid in laid:
+			each.vertices = pose * each.vertices
+			each.normals = Transform3D(pose.basis, Vector3.ZERO) * each.normals
+			pour.lay(each)
+			var key := pour.key_of(each.material, each.colour)
+			if not keys.has(key):
+				keys.append(key)
 		_append_box(pour.tool_of(kind, colour, pour.far), size, pose)
-	return pour.mesh_of(pour.key_of(kind, colour))
+		if not keys.has(pour.key_of(kind, colour)):
+			keys.append(pour.key_of(kind, colour))
+	var made: Array[Array] = []
+	for key: String in keys:
+		made.append([pour.mesh_of(key), pour.kinds[key][0], pour.kinds[key][1]])
+	return made
 
 
 static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, catalogue: MapCatalogue) -> bool:
@@ -1403,7 +1329,7 @@ static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, cata
 	var panels := TypedRead.arr(src, "placements").filter(func(p: Dictionary) -> bool: return p.get("part") == "door_leaf")
 	if panels.size() != 1:
 		return false
-	var size := _as_vec3(TypedRead.arr(TypedRead.dict_of(panels[0]), "size"))
+	var planned := TypedRead.arr(src, "way_opening") if src.has("way_opening") else TypedRead.arr(TypedRead.dict_of(panels[0]), "size")
 	var faces := TypedRead.dict(row, "faces")
 	var inside := false
 	for key: String in faces:
@@ -1411,7 +1337,7 @@ static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, cata
 		if TypedRead.arr(src, "rooms").has(face.get("room")):
 			inside = face.get("dir") == src["door_side"] and TypedRead.flag(face, "exit")
 		var opening := WayObject.opening_of(row, key, catalogue)
-		if not is_equal_approx(size.x, _as_float(opening.get("width"))) or not is_equal_approx(size.y, _as_float(opening.get("height"))):
+		if not is_equal_approx(TypedRead.num_of(planned[0]), _as_float(opening.get("width"))) or not is_equal_approx(TypedRead.num_of(planned[1]), _as_float(opening.get("height"))):
 			return false
 	return inside and faces.size() == 2
 
