@@ -835,7 +835,7 @@ def inside_rock(rows, order, source):
 def shell_plane(rows, shelled, ways=(), land=None):
     """The ShellPlane of a frame the cave shell draws, None where no room of it is the shell's. One plane a storey the frame has rooms on,
     by that storey's rooms alone (FIX.974): a point is the shell's rock where it is nearer a shell room of the storey than any other room of
-    the storey (shell_rock(), which on a surface storey stops where the shell's mesh does), so a kept room of another storey never takes
+    the storey (shell_rock(), which on a surface storey or beside other rooms stops where the shell's mesh does), so a kept room of another storey never takes
     the shell's rock nor gives it; a storey with no shell room has a plane with none. One window for every storey: every room the shell's, the rooms' window and nothing past it (past the plane all is
     open in a shell frame), a cell more where it has a way out; kept rooms beside: SHELL_REACH cells past them, so the plane holds the whole
     surround. The outside cell of each of its ways out (`ways`, frame_ways_out()) is never the shell's on the way's storey: the surround
