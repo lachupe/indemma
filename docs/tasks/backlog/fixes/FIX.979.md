@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"visual": "10991 east: a wall unfound, the plank door found, from inside and from 10995"}
 topic_plan: "self"
 fast_check: "hidden_house_side_smoke"
 deep_check: "landing gate; pictures where a room is named"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/979-cabin-secret-side-1225"
+worktree: "mume3d-bf-979"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-979", "branch": "fix/979-cabin-secret-side-1225", "started": "2026-12-25T18:10:01Z"}
 ---
 
 # FIX.979 — 10991 A Dirty Cabin: the secret exit east to 10995 A Small Footpath shows an open gap with sky in both states
