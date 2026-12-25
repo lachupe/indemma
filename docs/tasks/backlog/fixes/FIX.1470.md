@@ -16,7 +16,7 @@ worktree: "mume3d-murals1470"
 stage_note: "landing gate clean on the rented machine; murals pack in store 46506dd1"
 assignment: {"session": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "name": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "machine": "archalpha", "worktree": "mume3d-murals1470", "branch": "fix/mural-mipmaps-1470-1224@e43032b3dd", "started": "2026-12-25T01:05:55Z"}
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "1c9c0a5b-a3d6-5222-8cf4-0f91579be282", "House kit"]
-review: {"reviewer": "independent reviewer (not named)", "day": "2026-12-24", "sha": "6932954db8", "verdict": "land", "check": ["test_texture_imports.py"], "source": "FIX.1470 note 2026-12-24: LAND AFTER the murals pack; the pack is now on the branch", "topic": {}, "recorded_by": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282"}
+review: {"reviewer": "independent reviewer (not named)", "model": "unknown", "day": "2026-12-24", "sha": "6932954db8", "verdict": "land", "check": ["test_texture_imports.py"], "source": "FIX.1470 note 2026-12-24: LAND AFTER the murals pack; the pack is now on the branch", "topic": {}, "recorded_by": "1c9c0a5b-a3d6-5222-8cf4-0f91579be282"}
 ---
 
 # FIX.1470 — Relief wall panels show black-and-white speckle: the hall wall west of 33 and the north wall of 5616
@@ -80,6 +80,17 @@ fix/mural-mipmaps-1470-1224@c17dd48e95: main merged, murals pack rebuilt on the 
 ## Independent review 2026-12-24 · 6932954db8 · independent reviewer (not named)
 
 - reviewer: independent reviewer (not named)
+- day: 2026-12-24
+- sha: 6932954db8
+- verdict: land
+- check: test_texture_imports.py
+- source: FIX.1470 note 2026-12-24: LAND AFTER the murals pack; the pack is now on the branch
+- recorded_by: 1c9c0a5b-a3d6-5222-8cf4-0f91579be282
+
+## Independent review 2026-12-24 · 6932954db8 · independent reviewer (not named)
+
+- reviewer: independent reviewer (not named)
+- model: unknown
 - day: 2026-12-24
 - sha: 6932954db8
 - verdict: land
