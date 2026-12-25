@@ -223,9 +223,6 @@ static func other_face(room: String, row: Dictionary) -> Dictionary:
 			return entry
 	return {}
 
-static func other_room(room: String, row: Dictionary) -> String:
-	return str(other_face(room, row).get("room", ""))
-
 static func entering_miniature(layout: MapLayout, room: String, beyond: String) -> bool:
 	if beyond.is_empty() or not layout.room_table.has(room) or not layout.room_table.has(beyond):
 		return false
