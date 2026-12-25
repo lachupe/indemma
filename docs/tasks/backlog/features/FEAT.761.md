@@ -53,3 +53,7 @@ Graphics takes it (board 8196f6f91a01, 2026-12-24).
 ## Note 2026-12-25
 
 feat/webbed-floor-761-1224@a1ea36a2f8: main merged; reviewed LAND AFTER pictures (storage topics/webbed-floor-761/review.md); the user sees 106309 first
+
+## Note 2026-12-25, the look
+
+The user, on the pictures of 106309 with the second weave: "I like new weave look, go on". Main merged at e1f043669b; gate next.
