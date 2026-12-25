@@ -2,11 +2,9 @@
 
 **Everything the user had to choose is chosen.** All verdicts, word for word: `storage/sounds-1222/special/verdicts-1224.md`.
 
-1. **Handed over, waiting to land** (board message 8f884dec8324): the game `feat/special-attack-sounds-1224` @ 5a766bb330 and
-   the library `feat/special-attacks-1224` @ 239259ceb3 (lands first; the game core is rebuilt from it, MMapper's
-   `external/indemma-libs` pin follows). Pack pushed. Never amend either. After landing FEAT.550, FEAT.551 and FEAT.584 go back
-   to open. Library tests to be rerun once arch is free.
-2. **Handed over 2026-12-25, waiting to land after 1: spell sounds** `feat/spell-sounds-1224` @ 8e23f63fca, worktree `mume3d-sound` (keep it until
+1. **Landed 2026-12-25**: the special attack sounds (5a766bb330, bake nb1224c) and the library (239259ceb3, on libs main; core rebuilt in
+   `mume3d`). MMapper's `external/indemma-libs` pin is not moved: a player using a separate MMapper hears no special attacks until it is.
+2. **Handed over 2026-12-25, waiting to land after 1: spell sounds** `feat/spell-sounds-1224` @ 40b9bd51ce (main merged, gate passed), worktree `mume3d-sound` (keep it until
    landed; never amend). Reviewed (`special/review-spells-1224.md`), findings 1-4 fixed, landing gate and seven smokes green on the rented
    machine, pack pushed (store 459de7ad). A spell lands on its affect line, else at the prompt after its `done` (`SpellLandings`).
    Known limits: armour or bless on someone else sounds at the caster (`done` names no target); a renewed blessing on someone else
