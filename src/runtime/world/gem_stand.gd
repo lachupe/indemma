@@ -204,6 +204,7 @@ static func fronts(layout: MapLayout, space: String) -> bool:
 static func pictured(row: Dictionary) -> bool:
 	return not TypedRead.flag(row, "settlement") or SmallTown.drawable(row)
 
+const INWARD: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.0, -1.0), Vector2(-1.0, 0.0), Vector2(0.0, 1.0)]
 ## What way_piece() gives for a way the drawn gem draws itself: no piece stands there.
 const FRONTED: String = "<gem>"
 
@@ -228,6 +229,19 @@ static func fronted_way(layout: MapLayout, space: String, room: String) -> bool:
 	var row := layout.ground.land.surface.socket_of_space(space)
 	return TypedRead.dict(row, "rooms").has(room) or TypedRead.arr(TypedRead.dict(row, "waterway"), "openings").any(
 		func(opening: Dictionary) -> bool: return str(opening.get("portal", "")) == room)
+
+static func way_in(layout: MapLayout, id: String, side: int) -> Vector3:
+	if layout.ground == null or layout.ground.land.surface == null:
+		return Vector3.INF
+	for approach: Dictionary in TypedRead.arr(layout.ground.land.surface.socket_of(id), "approaches"):
+		var out: Array = approach.get("out", [0.0, 0.0])
+		if str(approach.get("room", "")) != id or TypedRead.flag(approach, "climb") or Vector2(float(out[0]), float(out[1])) != INWARD[side]:
+			continue
+		var at: Array = approach["at"]
+		var cell: Vector3i = layout.cell_of(id)
+		var own := Transform3D(RectIndex.size_basis(layout, id), RectIndex.size_offset(layout, id))
+		return own.affine_inverse() * Vector3((float(at[0]) - cell.x) * Grid.SIZE, 0.0, -(float(at[1]) - cell.y) * Grid.SIZE)
+	return Vector3.INF
 
 static func channel_foot(row: Dictionary) -> float:
 	var foot := 0.0

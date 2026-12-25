@@ -907,9 +907,12 @@ static func opened_door(catalogue: MapCatalogue, id: String, side: int) -> Vecto
 		var ways: BakedEdges = BakedEdges.of(catalogue)
 		var centre: float = MapRoomView.opening_centre(layout, SidePieces.of(ways), ways, id, id, side, window)
 		var size: Vector2 = layout.rect_of(id).size
-		if side % 2 == 1:
-			door.x = centre / size.x
-		else:
-			door.z = centre / size.y
+		var axis: int = 0 if side % 2 == 1 else 2
+		var length: float = size.x if axis == 0 else size.y
+		door[axis] = centre / length
+		var gate: Vector3 = GemStand.way_in(layout, id, side)
+		if gate.is_finite() and not is_zero_approx(centre) and str(TypedRead.dict(rows, str(pair[0])).get("drawer", "")).begins_with("model:"):
+			var reach: float = maxf(0.0, length * Grid.SIZE - float(window.get("width", 0.0))) * 0.5
+			door[axis] = clampf(gate[axis] * length, -reach, reach) / length
 		break
 	return door

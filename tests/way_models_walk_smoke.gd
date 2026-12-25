@@ -85,7 +85,7 @@ func measure(catalogue: MapCatalogue, made: LocalSpaceRoot, asked: Dictionary, c
 	var walk: Vector3 = app.walker.walk_out_local(room, side, null)
 	roots.clear()
 	roots.merge(held)
-	var scale: float = in_room.basis.get_scale().x
+	var scale: float = in_room.basis.get_scale()[0 if side % 2 == 1 else 2]
 	var off: float = along(window - door, side) * scale
 	if absf(off) <= OFF:
 		return
@@ -128,16 +128,27 @@ func gem_ways(catalogue: MapCatalogue) -> void:
 				continue
 			var door: Vector3 = RectIndex.door_local(layout, room, side)
 			var in_room: Transform3D = RectIndex.room_transform(layout, room, layout.frame_of(room), Vector3i.ZERO)
-			var scale: float = in_room.basis.get_scale().x
+			var scale: float = in_room.basis.get_scale()[0 if side % 2 == 1 else 2]
 			var walk: Vector3 = app.walker.walk_out_local(room, side, null)
 			if absf(along(walk - door, side)) * scale <= OFF:
 				continue
 			read += 1
 			var at: Array = approach["at"]
 			var gate: Vector3 = in_room.affine_inverse() * Vector3(float(at[0]) * Grid.SIZE, 0.0, -float(at[1]) * Grid.SIZE)
-			var line: String = "%s %s walk=%.2f gate=%.2f" % [row.get("id"), room, along(walk - door, side) * scale, along(gate - door, side) * scale]
+			var size: Vector2 = layout.rect_of(room).size
+			var reach: float = maxf(0.0, (size.x if side % 2 == 1 else size.y) * Grid.SIZE - width_of(catalogue, room, side)) * 0.5
+			var wanted: float = clampf(along(gate - door, side) * scale, -reach, reach)
+			var line: String = "%s %s walk=%.2f gate=%.2f wanted=%.2f" % [row.get("id"), room, along(walk - door, side) * scale, along(gate - door, side) * scale, wanted]
 			print("gem way off the middle: " + line)
-			if absf(along(walk - gate, side)) * scale > OFF:
+			if absf(along(walk - door, side) * scale - wanted) > OFF:
 				apart.append(line)
 	check(read > 0, "A gem's way off the side's middle was read")
 	check(apart.is_empty(), "%d gem gates are walked past: %s" % [apart.size(), apart])
+
+func width_of(catalogue: MapCatalogue, room: String, side: int) -> float:
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	for pair: Array in WayRecords.sides_of(catalogue, room):
+		var face: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(rows, str(pair[0])), "faces"), str(pair[1]))
+		if str(face.get("dir", "")) == MapLayout.HORIZONTAL[side]:
+			return float(TypedRead.dict(face, "window").get("width", 0.0))
+	return 0.0
