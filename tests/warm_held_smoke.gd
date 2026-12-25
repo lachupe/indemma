@@ -48,7 +48,6 @@ func side_pieces(catalogue: MapCatalogue) -> void:
 	if draw == null:
 		return
 	root.add_child(draw)
-	draw.catalogue = null
 	draw.follow_origin(Vector3i.ZERO)
 	for tile: Vector4i in draw.fill().posed:
 		draw.upload(tile)
