@@ -660,6 +660,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     made = TilesRun(tiles, ground, kept, solve, say)
     if jobs > 1:
         import gc
+
         from bake.shared import pool_size
         windows = window_jobs(jobs, len(tiles) - len(kept.reuse))
         say("planes and faces: the tiles in up to %d processes (BAKE_JOBS and memory), their windows made ahead in %d" % (jobs, windows))
