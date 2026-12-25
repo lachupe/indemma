@@ -62,3 +62,7 @@ New with the bake dbc409381a. FIX.1367 (ae32f7d28c, 274a1d1df4) stopped laying l
 ## Note 2026-12-25
 
 Review 2026-12-25 of the first version (2249874081): HOLD. At 107059, 107060, 107065 and 111335 the land is at fault, not the deck: since FIX.1367 a deck owns no plate, so its cell counts as free land and neighbours' word walls are laid into it (bake/planes/planes_region.py:960, lay_on in bake/planes/word_cliffs.py). Decks elsewhere do need the raise. Rework in hand on the same branch. Review: storage bake-review-1221/checks/review-1692-1225.md
+
+## Note 2026-12-25
+
+Reworked: fix/aloft-decks-1692-1225 @ 0972aa08ad; replay 0 faults of 26 decks (17 before); second independent review running. The pair 107060/107061 is FIX.1693.
