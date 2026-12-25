@@ -11,7 +11,7 @@ CELL = 16.0
 GROUND_AT = (509.0, -65.25)
 LAYOUT_ROOMS = {"9705": "mume:714704", "9706": "mume:15896248", "103153": "mm:103153"}
 EPS = 1e-3
-MOVABLE = ("felled_oak", "lopped_branch", "axe_hack", "hearth", "hearth_stone", "bench", "platform", "bed", "porch_post", "branch_stub")
+MOVABLE = ("felled_oak", "lopped_branch", "axe_hack", "hearth", "hearth_stone", "bench", "platform", "bed", "porch_post", "branch_stub", "wood_chip")
 
 
 def layout_rect(room: str) -> tuple[float, float, float, float]:
@@ -91,6 +91,46 @@ class BeornHallTest(unittest.TestCase):
             self.assertIn(row["material"], materials, row["key"])
             if row["shape"] == "anchor":
                 self.assertIn(row["part"], pieces, row["key"])
+
+    def test_the_logs_are_uneven_and_not_the_glossy_orange(self) -> None:
+        walls = [row for row in hall.exterior() if row["key"].startswith("wall/") and row["part"] == hall.LOG]
+        self.assertEqual({row["material"] for row in walls}, {"home_timber"})
+        self.assertGreater(len({row["size"][1] for row in walls}), 20)
+        self.assertGreater(max(row["size"][1] for row in walls) - min(row["size"][1] for row in walls), 0.12)
+        self.assertGreater(len({row["yaw"] for row in walls}), 20)
+        self.assertGreater(len([row for row in hall.exterior() if row["part"] == "log_knot"]), 20)
+        for row in all_rows():
+            self.assertNotEqual(row["material"], "home_log", row["key"])
+
+    def test_the_roof_is_many_narrow_boards_in_courses(self) -> None:
+        boards = [row for row in hall.exterior() if row["part"] == "roof_board"]
+        self.assertGreater(len(boards), 500)
+        for row in boards:
+            self.assertLessEqual(min(row["size"][0], row["size"][2]), 0.4, row["key"])
+        lowest = {row["size"][2] for row in boards if row["key"].startswith("roof/hall-north") and row["key"].endswith("/0")}
+        self.assertGreater(len(lowest), 10)
+
+    def test_the_lantern_stands_on_the_ridge(self) -> None:
+        rows = {row["key"]: row for row in hall.exterior()}
+        for i in range(2):
+            for j in range(2):
+                post = rows[f"louvre/post/{i}/{j}"]
+                self.assertLess(post["origin"][1] - post["size"][0] / 2, hall.RIDGE_HALL - 0.5)
+                self.assertGreater(post["origin"][1] + post["size"][0] / 2, hall.RIDGE_HALL + 0.5)
+                self.assertGreaterEqual(post["size"][1], 0.28)
+        roof = rows["louvre/roof"]
+        post_top = max(rows[f"louvre/post/{i}/{j}"]["origin"][1] + 1.0 for i in range(2) for j in range(2))
+        self.assertLess(roof["origin"][1] - roof["size"][1] / 2 - post_top, 0.2)
+        self.assertEqual([k for k in rows if k.startswith("roof/hall-north/slab")], ["roof/hall-north/slab"])
+
+    def test_the_felled_oak_has_bark_a_wedge_stubs_and_chips(self) -> None:
+        keys = [row["key"] for row in hall.exterior()]
+        self.assertEqual(len([k for k in keys if k.startswith("courtyard/trunk/stub/")]), 5)
+        self.assertIn("courtyard/trunk/wedge", keys)
+        self.assertGreaterEqual(len([k for k in keys if k.startswith("courtyard/chip/")]), 10)
+        trunk = next(row for row in hall.exterior() if row["key"] == "courtyard/trunk")
+        self.assertEqual(trunk["shape"], "hull")
+        self.assertEqual(trunk["material"], "home_timber")
 
     def test_the_stored_row_is_what_the_rule_makes(self) -> None:
         with open(os.path.join(ROOT, "data", "house_kit", "outer_crowns.json"), encoding="utf-8") as handle:
