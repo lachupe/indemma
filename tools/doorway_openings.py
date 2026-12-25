@@ -240,18 +240,29 @@ def throat(tris, lo, hi, width, height):
     return round(float(2.0 * (min(max(narrow), -min(narrow)) + STEP / 2)), 2)
 
 
-def leaf(path, only=""):
-    """{width, height, depth, shape} of the leaf model at `path` (the node `only` where given): its bounds and its outline's form."""
-    tris = triangles(path, only)
+def leaf_form(runs, ys, lo, hi, width):
+    near_top = runs[ys >= lo + (hi - lo) * ARCH_AT]
+    return "arch" if len(near_top) and float(np.median(near_top)) < ARCH_SHARE * width else "square"
+
+
+def leaf_outline(tris):
     lo, hi = tris.reshape(-1, 3).min(0), tris.reshape(-1, 3).max(0)
     xs = np.arange(lo[0] + STEP / 2, hi[0], STEP)
     ys = np.arange(lo[1] + STEP / 2, hi[1], STEP)
     runs = covered(tris, xs, ys).sum(1) * STEP
     width = float(np.median(runs[: max(len(runs) // 2, 1)]))
-    near_top = runs[ys >= lo[1] + (hi[1] - lo[1]) * ARCH_AT]
-    shape = "arch" if len(near_top) and float(near_top.min()) < ARCH_SHARE * width else "square"
     return {"width": round(float(hi[0] - lo[0]), 2), "height": round(float(hi[1] - lo[1]), 2), "depth": round(float(hi[2] - lo[2]), 2),
-            "shape": shape}
+            "shape": leaf_form(runs, ys, lo[1], hi[1], width)}
+
+
+def leaf(path, only=""):
+    return leaf_outline(triangles(path, only))
+
+
+def assembly_leaves():
+    from bake.inputs import gate_assembly
+    doc, pieces = gate_assembly._loaded(gate_assembly.FILE, None)
+    return {gate_assembly._file(name, row["leaves"]["piece"], pieces) for name, row in gate_assembly._rows(doc).items()}
 
 
 def leaves(root=HERE):
@@ -260,6 +271,7 @@ def leaves(root=HERE):
     names = {os.path.relpath(p, os.path.join(root, "assets"))[:-4] for pattern in LEAF_PATTERNS
              for p in glob.glob(os.path.join(root, "assets", pattern))}
     names |= {n for n in LEAF_NODES if os.path.exists(os.path.join(root, "assets", n + ".glb"))}
+    names |= {n for n in assembly_leaves() if os.path.exists(os.path.join(root, "assets", n + ".glb"))}
     for name in sorted(names):
         out[name] = leaf(os.path.join(root, "assets", name + ".glb"), LEAF_NODES.get(name, ""))
     return out

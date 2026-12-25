@@ -20,10 +20,10 @@
 				{"piece": "houses_small_cabin", "at": [2.0, 0.0], "turn": 270, "scale": 0.6},
 				{"piece": "towers_primrose_red", "at": [-2.4, 1.6], "turn": 0, "scale": 0.6},
 				{"piece": "towers_primrose_yellow", "at": [-1.6, -1.2], "turn": 40, "scale": 0.6},
-				{"piece": "m1121_wildflowers", "at": [-2.8, -0.2], "turn": 0, "scale": 0.6},
+				{"piece": "tevy_wildflower_patch", "at": [-2.8, -0.2], "turn": 0, "scale": 0.6},
 				{"piece": "rustic_fence_low_braced", "at": [-1.8, 3.5], "turn": 0, "scale": 0.5},
 				{"piece": "single_driftwood_bough", "at": [0.8, -3.0], "turn": 20, "scale": 0.6},
-				{"piece": "lcplants_reed_clump_a", "at": [-3.4, -3.2], "turn": 0, "scale": 0.6}
+				{"piece": "tevy_cattail_clump_sparse", "at": [-3.4, -3.2], "turn": 0, "scale": 0.6}
 			],
 			"exits": [
 				{"key": "11794 east", "side": "W", "way": "opening", "size": "small", "leaf": "none", "main": true},
@@ -554,7 +554,7 @@
 			],
 			"exits": [
 				{"key": "11214 south", "side": "N", "way": "gate", "size": "large", "leaf": "double", "main": true, "at": -8.0},
-				{"key": "11603 north", "side": "S", "way": "gate", "size": "large", "leaf": "double", "at": 8.0}
+				{"key": "11603 north", "side": "S", "way": "gate", "size": "large", "leaf": "double", "at": 8.0, "road": true}
 			],
 			"reason": "MAPEDIT.1505, user 2026-12-21. Keep the two land gates on the upper row. One closed ring of wall stands round the two north cells; the southwest cell is an open quay with no wall. The river comes from 11846 through an open, dark arch in the east wall, passes under the sentry house 93651 (\"should flow literally under the house\"), leaves through a plain arch in the south wall and returns to the pool 11262 around the quay. No iron grille stands outside: the gates are at 11591 and 11599. The southeast notch belongs to the raised road 11603. Leave 11845 beside the causeway. Keep the Nen Kalthar west of town. Undo by restoring the rectangular frontage.",
 			"author": "the user",

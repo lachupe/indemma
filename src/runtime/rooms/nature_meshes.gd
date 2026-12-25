@@ -6,14 +6,15 @@ const FieldFoliage = preload("res://src/runtime/rooms/field_foliage.gd")
 static func cached(piece: String) -> bool:
 	return ModelMeshes.has(MESH_KEY + piece)
 
-static func mesh(piece: String) -> Mesh:
-	var found: Mesh = ModelMeshes.found(MESH_KEY + piece)
+static func mesh(piece: String, reduced: bool = false) -> Mesh:
+	var key: String = (REDUCED_KEY if reduced else MESH_KEY) + piece
+	var found: Mesh = ModelMeshes.found(key)
 	if found != null:
 		return found
 	var path: String = model_path(piece)
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
-	return ModelMeshes.of(MESH_KEY + piece, _make_mesh.bind(piece, path))
+	return ModelMeshes.of(key, _make_mesh.bind(piece, path, reduced))
 
 static func installed(piece: String) -> Mesh:
 	var found: Mesh = mesh(piece)
@@ -21,11 +22,11 @@ static func installed(piece: String) -> Mesh:
 		KitLoad.missing(piece)
 	return found
 
-static func _make_mesh(piece: String, path: String) -> Mesh:
+static func _make_mesh(piece: String, path: String, reduced: bool) -> Mesh:
 	var barrier: bool = barrier_piece(piece)
 	var load_label: StringName = &"kit.load.barrier" if barrier else &"kit.load"
 	var mesh_label: StringName = &"kit.mesh.barrier" if barrier else &"kit.mesh"
-	var entry: Dictionary = making_entry(piece)
+	var entry: Dictionary = making_entry(piece, reduced)
 	var scene: PackedScene = KitLoad.scene(path, load_label)
 	FrameBudget.begin(mesh_label, path)
 	var bytes: int = GpuReadback.gpu_bytes()
@@ -198,7 +199,11 @@ static func drawn_radius_of(piece: String) -> float:
 static func model_path(piece: String) -> String:
 	return path_of(piece, false) if light_from_own_levels(piece) else path_of(piece)
 
-static func making_entry(piece: String) -> Dictionary:
+static func making_entry(piece: String, reduced: bool = false) -> Dictionary:
+	if reduced:
+		var shorter: Dictionary = making_entry(piece).duplicate()
+		shorter["reduced"] = true
+		return shorter
 	if light_from_own_levels(piece):
 		var own: Dictionary = entry_of(piece, false).duplicate()
 		own["light"] = true

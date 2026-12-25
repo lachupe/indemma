@@ -103,6 +103,8 @@ signal rescue(phase: String, rescuer: String, rescued: String, event: Dictionary
 ## from Room.Chars follows anyway.
 signal assist(phase: String, helper: String, ally: String, event: Dictionary)
 signal skill(phase: String, who: String, skill_name: String, event: Dictionary)
+signal special(detail: String, actor: String, target: String, direction: String, event: Dictionary)
+signal ride(detail: String, actor: String, mount: String, event: Dictionary)
 ## A lasting effect on somebody taking hold (`phase` up; a heal landing too), wearing off (down) or
 ## being renewed (refresh): `effect` is MMapper's word, one of AFFECTS, or one of HARMS ending.
 ## `who` is the one it is on, "you" where the line names nobody. MUME gives no durations and tells
@@ -119,6 +121,8 @@ const ATTACK_REFUSALS: PackedStringArray = ["no-target", "no-line-of-sight", "no
 	"already-fighting", "melee", "victim-gone", "while-fighting", "already-standing", "already-loaded"]
 ## The reasons of a `refused` event that refuse disengage.
 const DISENGAGE_REFUSALS: PackedStringArray = ["not-fighting", "nobody-fighting-you"]
+const RIDES: PackedStringArray = ["mount", "dismount", "unseated"]
+const SPECIALS: PackedStringArray = ["web-start", "web", "wind", "shriek", "roar", "howl", "far-howl", "whip", "tail"]
 ## The `detail` of a `blow` `attempt` that readies a missile weapon rather than swinging.
 const RANGED_READY: PackedStringArray = ["aim", "nock", "load"]
 const SUN: String = "sun"
@@ -136,6 +140,8 @@ var unrouted: int = 0
 
 func listen(link: MumeLink) -> void:
 	PackageRouter.of(link).on(Protocol.MMAPPER_COMBAT_EVENT, receive)
+
+var thrown: bool = false
 
 func receive(_package: String, payload: Variant) -> void:
 	if not payload is Dictionary:
@@ -171,13 +177,18 @@ func receive(_package: String, payload: Variant) -> void:
 				return
 			if not reason.is_empty() and refusal_words(reason).is_empty():
 				unrouted += 1
+			if reason == "thrown":
+				thrown = true
 			move_refused.emit(reason, str(event.get("target", "")), event)
 			# Before MMapper gave reasons, every refusal was the engaged one.
 			if reason.is_empty() or reason == "fighting":
 				refused.emit(event)
 		Protocol.COMBAT_KIND_BASH:
 			match phase:
-				"": bash.emit(event)
+				"":
+					bash.emit(event)
+					if str(event.get("detail", "")) == "tail":
+						special.emit("tail", actor, str(event.get("target", "")), "", event)
 				"dodged": bash_dodged.emit(actor, str(event.get("target", "")), event)
 				"recovered": bash_recovered.emit(str(event.get("target", "")), event)
 				_: unrouted += 1
@@ -240,6 +251,22 @@ func receive(_package: String, payload: Variant) -> void:
 					if not actor.is_empty():
 						skill.emit(phase, actor, str(event.get("detail", "")), event)
 				_: unrouted += 1
+		Protocol.COMBAT_KIND_RIDE:
+			var how: String = str(event.get("detail", ""))
+			if is_you(actor):
+				if how == "dismount" and thrown:
+					how = "unseated"
+				thrown = false
+			if how in RIDES:
+				ride.emit(how, actor, str(event.get("target", "")), event)
+			else:
+				unrouted += 1
+		Protocol.COMBAT_KIND_SPECIAL:
+			var detail: String = str(event.get("detail", ""))
+			if detail in SPECIALS:
+				special.emit(detail, actor, str(event.get("target", "")), str(event.get("direction", "")), event)
+			else:
+				unrouted += 1
 		_: unrouted += 1
 
 ## A few restrained words for a refused attack, by MMapper's reason; empty where nothing should

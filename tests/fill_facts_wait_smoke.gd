@@ -62,7 +62,7 @@ func store_of(map: MapCatalogue) -> TileStore:
 	DirAccess.make_dir_recursive_absolute(folder)
 	for stale: String in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder.path_join(stale))
-	var rooms: Array = [RoomEmit.entry(map, overlay, "1", RecordingKnowledge.new(), {})]
+	var rooms: Array = [RoomEmit.entry(map, overlay, "1", RecordingKnowledge.new(), {}, {})]
 	var emit: FileAccess = FileAccess.open(folder.path_join("shard_0_000000.emit"), FileAccess.WRITE)
 	emit.store_buffer(var_to_bytes(rooms))
 	emit.close()
