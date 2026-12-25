@@ -63,7 +63,7 @@ STAGES = {
     SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "secret_faces", "art_walls", "own_walls", "side_rows", "support")),
     CAVES: Stage("7ky", "verify_caves_verdict", "verify.caves", ("masonry",)),
     PIECES: Stage("8y", "verify_pieces_verdict", "verify.pieces", ("ground_ways", "layout_pieces", "way_records", "way_sides", "hand_receipts", "door_parts", "standing_houses")),
-    RELEASE: Stage("10", "verify_verdict", "verify", ("far_levels", "manifest")),
+    RELEASE: Stage("10", "verify_verdict", "verify", ("far_levels", "land_place", "manifest")),
 }
 
 
@@ -558,6 +558,7 @@ def _verify_fine(folder, pieces, exported=False):
     run("mouth_land", lambda: verify_mouth_land(folder, w.fine(), w.world(), expect), surface=True)
     run("water_verdict", lambda: verify_water_verdict(folder, expect, sheets), surface=True)
     run("far_levels", lambda: verify_far_levels(folder, expect), surface=True)
+    run("land_place", lambda: verify_land_place(folder, expect), surface=True)
     run("planes_tiles", lambda: verify_planes_tiles(folder, expect))
     run("canyon_exits", lambda: verify_canyon_exits(folder, expect))
     run("ground", lambda: verify_ground(folder, expect))
@@ -1245,6 +1246,24 @@ def verify_far_levels(folder, expect, store_file=None):
     kind = "%s.tile" % far_packed.PACKED
     astray = [flf.tile_name(key) for key in sorted(blobs) if tile_pieces.read_piece(path, kind, flf.tile_name(key)) != blobs[key]]
     expect(not astray, "far levels: %d tiles, %d not the store's %s pieces %s" % (len(blobs), len(astray), kind, astray[:8]), "far_levels")
+
+
+def verify_land_place(folder, expect, store_file=None):
+    from bake.far import land_place_check, land_place_file
+    from bake.shared.store import Store, store_path
+    present = os.path.exists(os.path.join(folder, land_place_file.NAME))
+    expect(present, "place pictures: no %s: the near land has no pictures (python3 -m bake.far.land_place RELEASE)" % land_place_file.NAME, "land_place")
+    if not present:
+        return
+    store = Store(store_file or store_path(), create=False)
+    try:
+        doc, found = land_place_check.faults(folder, store)
+    finally:
+        store.close()
+    told = {"store": "tiles are not the store's pieces", "ways": "tiles hold other ways than the paint", "pairs": "secret walks' patches are not the paint's",
+            "lines": "lines between two tiles differ by more than a step"}
+    for name, rows in found.items():
+        expect(not rows, "place pictures: %d tiles, %d %s %s" % (len(doc.tiles), len(rows), told[name], rows[:8]), "land_place")
 
 
 def verify_canyon_exits(folder, expect):

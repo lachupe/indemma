@@ -7,6 +7,8 @@ import time
 
 import numpy as np
 
+from bake.paint import secret_walks
+from bake.paint.secret_walks import pair_of
 from bake.rooms import trail_rooms
 from bake.shared import ctx
 from bake.shared.common import log
@@ -342,12 +344,38 @@ def _run_out(R, K, taper, at_start):
     return R, K, taper
 
 
+def _cuts(pairs, at, last, secret):
+    ends = [0] + list(at[1:-1]) + [last]
+    return [(ends[k], ends[k + 1], pair) for k, pair in enumerate(pairs) if pair in secret]
+
+
+def laid_paths(paths, laid=frozenset()):
+    out = []
+    for path in paths:
+        gone = [(first, last) for first, last, pair in path["cuts"] if pair not in laid]
+        if not gone:
+            out.append(path)
+            continue
+        link = np.ones(len(path["line"]) - 1, bool)
+        for first, last in gone:
+            link[first:last] = False
+        if not link.any():
+            out.append(None)
+            continue
+        on = np.zeros(len(path["line"]), bool)
+        on[:-1] |= link
+        on[1:] |= link
+        out.append(dict(path, on=on, link=link))
+    return out
+
+
 def paint_paths(C):
     """Every walked route as one painted path (way_routes()): its centre line (global points, a sample a unit), one line through the rooms of a
     road and on across the room lines, smoothed over PATH_SMOOTH units so that it never turns a corner at a room's middle or follows a cell line;
     a way that ends at a junction bends over PATH_JOIN_REACH units onto the route it meets there, so the two join at the room's middle as one
     path. Its half width (units, path_half()) and kind are samples along it; "nodes" the rooms it runs through (global points of their centres)."""
     edges = _edge_lines(C)
+    secret = getattr(C, "secret_pairs", {})
     routes, partner = way_routes(edges)
     degree_of = collections.Counter()
     for e in edges:
@@ -393,7 +421,8 @@ def paint_paths(C):
                 R, KR, taper = _run_out(R, KR, taper, which == 0)
                 if which == 0:
                     rooms_on = [(r_, i + PATH_RUN_OUT_SAMPLES) for r_, i in rooms_on]
-        rec = {"line": R, "kind": KR, "taper": taper, "water": edges[first[0]]["water"], "nodes": rooms_on, "closed": closed, "ends": ends}
+        cuts = _cuts([pair_of(edges[k]["a"], edges[k]["b"]) for k, _ in route], [i for _rid, i in rooms_on], len(R) - 1, secret)
+        rec = {"line": R, "kind": KR, "taper": taper, "water": edges[first[0]]["water"], "nodes": rooms_on, "closed": closed, "ends": ends, "cuts": cuts}
         for rid, i in rooms_on:
             node_at[rid].append((len(out), i))
         out.append(rec)
@@ -458,7 +487,8 @@ def plate_share(C, p, r, X, Y, x0, y0, noise):
 def paint_tile(job):
     """One tile of paint.bin: (j0, j1, i0, i1) in the box's points, the plates and paths near it. Returns (window, uint8 rows x columns x 4)."""
     C = ctx.fork_context()
-    (y0, y1, x0, x1), plate_ids, path_ids = job
+    (y0, y1, x0, x1), plate_ids, path_ids = job[:3]
+    paths = laid_paths([C.paint_paths[k] for k in path_ids], job[3] if len(job) > 3 else frozenset())
     H, W = y1 - y0, x1 - x0
     J, I = np.meshgrid(np.arange(y0, y1), np.arange(x0, x1), indexing="ij")
     ux, uy = I * UNIT, J * UNIT
@@ -489,8 +519,10 @@ def paint_tile(job):
     offset = np.zeros((H, W, 2))
     geo_half = np.zeros((H, W))
     edge_noise = (value_noise(ux / 2.7 + 3.3, uy / 2.7 + 9.1) - 0.5) * 2.0 * PATH_NOISE
-    for k in path_ids:
-        pth = C.paint_paths[k]
+    for pth in paths:
+        if pth is None:
+            continue
+        on, link = pth.get("on"), pth.get("link")
         line, half, pk = pth["line"], pth["half"], pth["kind"]
         reach = max(float(half.max()) * PATH_RANGE, WAY_REACH) / UNIT + 2
         xa, xb = max(int(line[:, 0].min() - reach) - x0, 0), min(int(line[:, 0].max() + reach) + 2 - x0, W)
@@ -509,6 +541,8 @@ def paint_tile(job):
         for s0 in range(0, len(line), 256):
             part = slice(s0, s0 + 256)
             gd = np.hypot(px[:, None] - line[part, 0][None, :], py[:, None] - line[part, 1][None, :]) * UNIT
+            if on is not None:
+                gd = np.where(on[part][None, :], gd, np.inf)
             dd = (gd + en[:, None]) / half[part][None, :]
             a = dd.argmin(1)
             v = dd[np.arange(len(px)), a]
@@ -524,6 +558,8 @@ def paint_tile(job):
         fd = np.full(len(px), np.inf)
         for lo in (ni - 1, ni):
             ok = (lo >= 0) & (lo + 1 < len(line))
+            if link is not None:
+                ok &= link[np.clip(lo, 0, len(link) - 1)]
             l0, l1 = line[np.clip(lo, 0, len(line) - 1)], line[np.clip(lo + 1, 0, len(line) - 1)]
             dv = l1 - l0
             t = np.clip(((px - l0[:, 0]) * dv[:, 0] + (py - l0[:, 1]) * dv[:, 1]) / np.maximum((dv * dv).sum(1), 1e-12), 0.0, 1.0)
@@ -572,6 +608,19 @@ def paint_tile(job):
     return (y0, y1, x0, x1), np.clip(np.round(out * 255.0), 0, 255).astype(np.uint8), np.clip(np.round(ways), 0, 255).astype(np.uint8)
 
 
+def paint_tile_apart(job):
+    window, paint, ways = paint_tile(job)
+    C = ctx.fork_context()
+    pairs = sorted({pair for k in job[2] for _first, _last, pair in C.paint_paths[k]["cuts"]}, key=lambda pair: (int(pair[0]), int(pair[1])))
+    if not pairs:
+        return window, paint, ways, []
+
+    def with_laid(laid):
+        return np.concatenate(paint_tile(tuple(job[:3]) + (laid,))[1:], -1)
+    return window, paint, ways, secret_walks.patches(window, np.concatenate([paint, ways], -1), pairs,
+                                                     [with_laid(frozenset([pair])) for pair in pairs], with_laid(frozenset(pairs)))
+
+
 def paint_layers(C, workers, say=log, plates_of=None, pieces=None):
     """paint.bin's and paint_ways.bin's arrays (uint8 rows x columns x 4 each) over paint_area(), the classes they stand on (the wet) and their
     document for world.json. `plates_of`: {(tile row, tile column): [index into C.plates]}, the plates by tile (default C.reg's). `pieces`
@@ -612,32 +661,44 @@ def paint_layers(C, workers, say=log, plates_of=None, pieces=None):
     ways = np.zeros((j1 - j0, i1 - i0, 4), np.uint8)
     ways[..., 0:2] = 255
     todo = jobs if pieces is None else pieces.plan(C, jobs)
-    for (y0, y1, x0, x1), block, way_block in (pieces.replayed if pieces is not None else ()):
+    apart = []
+
+    def lay(window, block, way_block, secrets):
+        y0, y1, x0, x1 = window
         paint[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = block
         ways[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = way_block
+        apart.extend(secrets)
+    for kept in pieces.replayed if pieces is not None else ():
+        lay(*kept)
 
     def take(_job, painted):
-        (y0, y1, x0, x1), block, way_block = painted
-        paint[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = block
-        ways[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = way_block
+        lay(*painted)
         if pieces is not None:
-            pieces.solved((y0, y1, x0, x1), block, way_block)
+            pieces.solved(*painted)
     try:
-        piece_runner.as_done(paint_tile, todo, workers, take, "paint_tiles", isolate=True)
+        piece_runner.as_done(paint_tile_apart, todo, workers, take, "paint_tiles", isolate=True)
         if pieces is not None:
             pieces.finish()
     finally:
         if pieces is not None:
             pieces.close()
     clock.lap("paint tiles")
+
+    def base_of(window):
+        at = (slice(window[0] - j0, window[1] - j0), slice(window[2] - i0, window[3] - i0))
+        return np.concatenate([paint[at], ways[at]], -1)
+    secrets = secret_walks.joined(apart, base_of)
+    clock.lap("secret walks")
     seconds = round(time.time() - t, 1)
     stats = paint_stats(paint, area)
     clock.lap("paint_stats")
     say(clock.line("paint_layers (%d tiles)" % len(jobs)))
     say("  paint: %d x %d points, %d paths, %.1fs; edges on cell lines %.2f x uniform (plate), %.2f x (path)" % (
         paint.shape[1], paint.shape[0], len(C.paint_paths), seconds, stats["plate_affinity"], stats["path_affinity"]))
+    say("  paint: %d secret pairs left out of the paint, %d of them painted apart, %d points" % (
+        len(getattr(C, "secret_pairs", {})), len(secrets), sum(int((patch.rank > 0).sum()) for patch in secrets.values())))
     cells = paint_cells(C, area)
-    return {"paint": paint, "ways": ways, "classes": classes, "area": area, "cells": cells, "seconds": seconds, "stats": stats}
+    return {"paint": paint, "ways": ways, "classes": classes, "area": area, "cells": cells, "seconds": seconds, "stats": stats, "secrets": secrets}
 
 
 def paint_stats(paint, area):

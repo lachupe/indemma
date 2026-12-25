@@ -680,6 +680,45 @@
    "state": "settled"
   },
   {
+   "id": "land.place_pictures",
+   "sees": "the near land's colour, materials, water, ways and marks, drawn once in the bake by the land painter and written as one block of pictures for every near tile (256 units, 12 layers, the near tone at half a unit), with a patch for every secret walk and every miniature that changes it; two tiles show the same at the texels they share",
+   "stage": "3 bake step 8n",
+   "owner": "bake/far/land_place.py:built",
+   "record": "the piece store's land_place.tile, exported to data/world/land_place.bin (bake/far/land_place_file.py)",
+   "readers": [
+    "bake/far/land_place_check.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_place.py",
+    "tests/test_land_place_file.py"
+   ],
+   "drawn_check": "tests/test_land_place.py (a miniature laid equals the painter with it, neighbours agree in the apron bare and with every patch laid, the way points are the paint's own); step 10's check land_place asks the same of the shipped file",
+   "ticket": "PERF.216",
+   "state": "open"
+  },
+  {
+   "id": "land.secret_walks",
+   "sees": "which points of the land's ways a secret walk alone makes: the shipped paint holds none of them, each pair of rooms has its own patch with a rank a point, and all patches laid are the paint with every walk in; a road of another walk through the same cells stays",
+   "stage": "3 bake step 7p",
+   "owner": "bake/paint/secret_walks.py:patches",
+   "record": "the piece store's paint.secret, carried by data/world/land_place.bin",
+   "readers": [
+    "bake/paint/surface_paint.py",
+    "bake/far/land_place.py",
+    "bake/far/land_place_check.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_secret_walks.py"
+   ],
+   "drawn_check": "tests/test_secret_walks.py (no way point on a secret pair's own line in the base, every other path keeps its points, all laid equals every walk in, no clear order where a path shows stops the bake)",
+   "ticket": "PERF.216, FIX.1642",
+   "state": "open"
+  },
+  {
    "id": "rooms.meet",
    "sees": "whether two rooms meet: two sides are on one line, and two rooms share a stretch of a side, an edge or a corner, where their rectangles are at most 0.001 of a cell (1.6 cm) apart, so what stands on the line is one wall, one opening or one rest",
    "stage": "shared numbers",
@@ -12880,7 +12919,8 @@
     "src/runtime/world/cave_shell_draw.gd",
     "src/runtime/world/map_horizon.gd",
     "src/runtime/world/local_spaces.gd",
-    "src/runtime/world/exit_lines.gd"
+    "src/runtime/world/exit_lines.gd",
+    "bake/paint/secret_walks.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -14779,7 +14819,7 @@
    "readers": [
     "src/runtime/world/shaders/cover_clutter.gdshader",
     "src/runtime/world/shaders/cave_formation.gdshader",
-    "src/shared/world/shaders/world_terrain_body.gdshaderinc"
+    "bake/land_painter/world_terrain_body.gdshaderinc"
    ],
    "mirrors": [],
    "forbid": [],
@@ -16553,7 +16593,8 @@
      ],
      "allow": [
       "src/*",
-      "tools/*"
+      "tools/*",
+      "bake/land_painter/*"
      ],
      "known": [],
      "removed_by": "none standing (PERF.176: red on the first)"
@@ -17640,7 +17681,7 @@
     "src/shared/map/land_bind.gd",
     "src/runtime/world/land_bake.gd",
     "bake/steps/far_tiles.gd",
-    "src/shared/world/shaders/world_terrain_body.gdshaderinc"
+    "bake/land_painter/world_terrain_body.gdshaderinc"
    ],
    "mirrors": [],
    "forbid": [

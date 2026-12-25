@@ -51,8 +51,8 @@ last reader goes, the result goes in the same branch. This is about what the bak
 data, and it is kept even when nothing draws it yet.
 *Held by* review. *From* 0055, 0526.
 
-**1.6 Steps are Python.** Godot makes a result only in `8f`, because the game's own land shader draws it there, and in `8g`, because the
-game's own `GroundRaster` is to have no twin in Python (0350). `8t` still builds the rooms in Godot; it is to become Python. One more
+**1.6 Steps are Python.** Godot makes a result only in `8f`, because the land painter is a shader, and it draws the land there once so that no
+player's computer has to; and in `8g`, because the game's own `GroundRaster` is to have no twin in Python (0350). `8t` still builds the rooms in Godot; it is to become Python. One more
 step with Godot needs the user's word. Godot hands its result to its Python driver and never writes the store.
 *Held by* `test_bake_rules_page.Steps.test_godot_starts_only_where_the_page_says`. *From* 0350, 0458, 0526.
 
@@ -171,7 +171,7 @@ the format of a named file, or it goes. *From* 0525.
 
 **4.4 What ran is recorded, not typed.** For Python the run itself notes its code. No run can do that for Godot, so there everything counts that
 the step's scripts can reach: the scripts, the data files they name, `run.sh`, the engine, and for `8f` the shader with all its includes. For
-`8f` a test names the 17 scripts that draw a far tile; one more, or a data table, makes it fail. A tool that says what a change wakes asks
+`8f` a test names the 18 scripts that draw a far tile; one more, or a data table, makes it fail. A tool that says what a change wakes asks
 the same keys and has no list of its own.
 *Held in part by* `test_code_ran.Record`, `test_step_folders.FarTilesReach`,
 `test_godot_reach.Reach.test_every_script_shader_and_include_of_a_step_wakes_the_bake`,
@@ -342,7 +342,7 @@ takes the whole map.
 | `6c` | names the rooms and frames that belong to a cave shell | cave |
 | `6w` | decides how every way climbs on the land and where it ends | room |
 | `7` | puts the answers of `6e` into the edge table and the side plan | side |
-| `7p` | paints the paths and the wet ground | tile |
+| `7p` | paints the paths and the wet ground, each secret way apart | tile |
 | `7v` | decides which ways have a gate | way |
 | `7c` | decides which ground and plants lie where | tile |
 | `7y` | judges the finished land and stops the bake on a fault | check |
@@ -358,7 +358,8 @@ takes the whole map.
 | `8x` | writes the layout as one file for the game | file |
 | `8y` | judges the ways, the hand edits and the layout, and stops the bake on a fault | check |
 | `8g` | draws the ground and cover pictures for the far view, in Godot | picture |
-| `8f` | draws the far view, in Godot | tile |
+| `8f` | draws the land with the land painter, far and near, in Godot | tile |
+| `8n` | writes the near land as place pictures, with the patches the game lays when something is found | tile |
 | `8t` | makes ground, trees and props of every room, and the floor numbers of the drawn rooms that need a floor picture (a road, a border, a shore, or a water floor of terrain 4 to 6; a sea bottom needs none), taken from the ground record before any dressing, with the kind the floor is drawn with (a floor the room's words name is CITY on land: the names are the store pieces `room_floor`, put by step 5 from `room_floors.json`, and a changed name wakes that room alone), and without relief, with the open ground, the floor kind and the culture floor of the room (`FloorLook`, shared with the game; false or 0 left out), in Godot | room |
 | `8tp` | packs the room tiles that changed | tile |
 | `8te` | writes the room tiles as one file | file |
@@ -385,7 +386,6 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 1.4 | `8f` makes the three small land pictures of `8i` once more | BAKE.104 |
 | 1.5 | Only a test or a tool started by hand reads `8o`'s file, `corridors.bin` of `7p`, `cover.json` of `7c`, `side_ways.json.gz` of `7s`, `ground.bin` of `5h`, and `masses.json` and `unstacked_ups.json` of `5`; `paint_classes.bin` of `5` is opened only to compare its own sum | FEAT.586 |
 | 1.6 | `8t` builds the rooms in Godot, although no shader draws there | FEAT.586 |
-| 1.7 | `8f` saves its tiles only after all of them are drawn. Whether a cold run still takes longer than five minutes, the next bake tells | PERF.174 |
 | 2.4 | Seven switches are read past the door: `MUME_CUTS`, `MUME_PLANES_IN_PROCESS`, `RING_DEBUG`, `SHAPE_LAND_ONLY`, `SIDE_CLOSURE_LIST`, `BAKE_PIECE_CHECK` and `BAKE_PIECE_WORKERS` | FEAT.586 |
 | 2.5 | `world.json` and its piece `world_meta` hold the hash of the map and the sum of `found.json` | FEAT.586 |
 | 2.5 | `mountain_block` of `5` holds two clocks; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdict `layout_pieces` of `8y` holds the sum of the piece of `8x`, and every kept verdict holds full paths | FEAT.586 |

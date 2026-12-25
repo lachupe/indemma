@@ -3,24 +3,16 @@
 
 uniform sampler2D world_paint : filter_linear, repeat_disable;
 uniform bool paint_on = false;
-// With paint_ways_on world_paint holds two windows side by side, the paint's on the left and paint_ways.bin's on the right, the same points
-// (one sampler more is past what Compatibility gives a stage): rg the offset from the point to the nearest path's centre line (units, east
-// and south, 128 + 16 a unit), b its half width (32 a unit), a whether a path is that near. The offset is linear across a path, so the
-// bilinear read of it is the distance to a path narrower than the points are apart (g's own distance, read so, was a unit out in a path's
-// middle: a trail painted at half strength where it ran between two rows of points, the user's "not connected" trails).
 uniform bool paint_ways_on = false;
 
 const vec3 PAINT_MUD = vec3(0.30, 0.26, 0.20);
 const vec3 PAINT_OLIVE = vec3(0.33, 0.36, 0.27);
 const vec3 PAINT_SNOW_SHADE = vec3(0.74, 0.77, 0.80);
-// FEAT.320, a wood reads its room and ways: its floor lifted (times), its walk's trodden earth (times), how much a walk shows at least in a
-// wood, and how much darker its band between rooms is.
 const vec3 PAINT_WOOD_FLOOR = vec3(1.11, 1.08, 1.01);
 const vec3 PAINT_WOOD_TRODDEN = vec3(1.15, 1.11, 1.04);
 const float PAINT_WOOD_TRACK = 0.6;
 const float PAINT_WOOD_BAND = 0.15;
 
-// A point's place in cell coordinates (x east, y north; a cell's middle at a whole number).
 vec2 paint_cell(vec2 xz) {
 	return vec2(xz.x / 16.0 + world_origin.x, -xz.y / 16.0 + world_origin.y);
 }
@@ -41,13 +33,7 @@ float paint_owned(vec2 cell, vec2 xz) {
 	return smoothstep(0.3, 0.7, v + (texture(noise_map, xz / 13.0).g - 0.5) * 0.25);
 }
 
-// The room's ground for its plate: the cell's own, and across the nearest cell line the next cell's, blended over a
-// unit and a half either side of the line (wandering), so two plates reaching to a shared line meet with no step.
 vec4 paint_plate_ground(vec2 cell, vec2 xz, vec4 near, vec4 far, float crowns, GroundPoint gp, float cover_hold, out float kind) {
-	// The cell read through a warp of a few units (two scales), so the line where one room's ground gives way to the next wanders and is
-	// never the cell's square (the user, 708 A Small Pond: a lighter field square).
-	// (and a broad third, up to about 5 units: at 7492 High Moors a marsh room's ground still ended on a nearly straight line, the
-	// user's "straight cut edges against the grass").
 	vec2 warp = (vec2(texture(noise_map, xz / 23.0 + vec2(0.31, 0.77)).r, texture(noise_map, xz / 23.0 + vec2(0.59, 0.13)).r) - 0.5) * (5.0 / 16.0)
 		+ (vec2(texture(noise_map, xz / 7.3 + vec2(0.11, 0.47)).g, texture(noise_map, xz / 7.3 + vec2(0.83, 0.29)).g) - 0.5) * (2.4 / 16.0)
 		+ (vec2(texture(noise_map, xz / 61.0 + vec2(0.23, 0.39)).b, texture(noise_map, xz / 61.0 + vec2(0.71, 0.91)).b) - 0.5) * (10.0 / 16.0);
@@ -68,6 +54,19 @@ vec4 paint_plate_ground(vec2 cell, vec2 xz, vec4 near, vec4 far, float crowns, G
 	}
 	return vec4(colour, have);
 }
+
+#ifdef LAND_TONE
+float land_plate_share(vec2 xz, vec3 normal, float rock) {
+	if (!paint_on || near_rect.w <= 0.5) {
+		return 0.0;
+	}
+	vec2 cell = paint_cell(xz);
+	vec2 at = vec2(cell.x - near_rect.x, near_rect.y - cell.y) / near_rect.z;
+	float share = textureLod(world_paint, paint_ways_on ? vec2(at.x * 0.5, at.y) : at, 0.0).r;
+	float rockish = max(smoothstep(0.7, 1.1, length(normal.xz) / max(normal.y, 0.001)), rock);
+	return share * mix(1.0, 0.35, rockish);
+}
+#endif
 
 vec3 land_paint(vec3 color, vec3 land, vec2 xz, float h, vec3 normal, vec4 near, vec4 far, float crowns, vec3 mountain_says,
 		GroundPoint gp, CoverMix cover, RoadLand road_land, out bool roads, out float on_way, out vec3 way_bump, out float way_pool) {
@@ -113,11 +112,17 @@ vec3 land_paint(vec3 color, vec3 land, vec2 xz, float h, vec3 normal, vec4 near,
 	vec3 near_painted = painted;
 	if (window > 0.0) {
 		float strength = kind <= 2.5 ? 0.12 : 0.9;
+#ifndef LAND_TONE
 		near_painted = mix(near_painted, floor_ground.rgb, p.r * strength * floor_ground.a * mix(1.0, 0.35, rockish));
-		float wood_read = smoothstep(0.45, 0.85, road_land.litter) * ground_share;     // (a wood, not the open land beside it)
+#endif
+		float wood_read = smoothstep(0.45, 0.85, road_land.litter) * ground_share;
 		near_painted = mix(near_painted, near_painted * PAINT_WOOD_FLOOR, p.r * wood_read);
 		float wet = p.a;
 		near_painted = mix(near_painted, mix(near_painted * 0.8, PAINT_OLIVE, 0.3), wet * ground_share);
+#ifdef LAND_TONE
+		float show = 0.0;
+		float core = 0.0;
+#else
 		vec4 nA = texture(noise_map, xz / 11.0);
 		vec4 nB = texture(noise_map, xz / 3.3);
 		vec4 nC = texture(noise_map, xz / 0.85);
@@ -151,7 +156,7 @@ vec3 land_paint(vec3 color, vec3 land, vec2 xz, float h, vec3 normal, vec4 near,
 			float way_pixel = max(length(fwidth(xz)), 0.0005);
 			int way_fall = road_fallback(cobble > 0.5, stones > 0.5);
 			vec4 laid = road_paint(near_painted, xz, d, d, hw, 1.0, away, cover, way_fall, gp, road_land, way_pixel, bump);
-			laid.rgb = mix(laid.rgb, PAINT_MUD, smoothstep(0.3, 0.6, wet) * 0.7);     // a wet way's mud
+			laid.rgb = mix(laid.rgb, PAINT_MUD, smoothstep(0.3, 0.6, wet) * 0.7);
 			vec3 dip_bump;
 			vec2 pools = road_pools(xz, d, d, hw, 1.0, cover, way_fall, max(road_land.mud, smoothstep(0.3, 0.6, wet)), way_pixel, dip_bump);
 			bump += dip_bump;
@@ -173,6 +178,7 @@ vec3 land_paint(vec3 color, vec3 land, vec2 xz, float h, vec3 normal, vec4 near,
 			near_painted = mix(near_painted, trodden, path);
 			on_way = path * window * own;
 		}
+#endif
 		near_painted *= 1.0 - PAINT_WOOD_BAND * wood_read * (1.0 - p.r) * (1.0 - clamp(core * show * 1.6, 0.0, 1.0));
 		float north = clamp(-normal.z / max(length(normal.xz), 0.001), -1.0, 1.0) * min(slope / 0.3, 1.0);
 		float flat_ground = 1.0 - smoothstep(0.0, 0.25, slope);

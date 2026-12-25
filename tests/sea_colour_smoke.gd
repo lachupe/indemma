@@ -51,7 +51,7 @@ func colour_checks() -> void:
 
 func shader_checks() -> void:
 	var water: String = source("res://src/shared/world/shaders/water.gdshaderinc")
-	var world: String = source("res://src/shared/world/shaders/world_terrain_body.gdshaderinc")
+	var world: String = source("res://bake/land_painter/world_terrain_body.gdshaderinc")
 	var land: String = source("res://src/shared/world/shaders/land_vertex.gdshaderinc")
 	var sheet: String = source("res://src/runtime/world/shaders/water_surface_body.gdshaderinc")
 	var surround: String = source("res://src/runtime/world/shaders/sea_surround.gdshader")

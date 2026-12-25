@@ -9,10 +9,12 @@ every tile is painted.
 """
 from __future__ import annotations
 
+import json
 import zlib
 
 import numpy as np
 
+from bake.paint import secret_walks
 from bake.shared import tile_pieces
 from bake.shared.tile_pieces import digest_of
 
@@ -85,14 +87,14 @@ class PaintPieces:
             raw = zlib.decompress(data)
             n = (y1 - y0) * (x1 - x0) * 4
             self.replayed.append(((y0, y1, x0, x1), np.frombuffer(raw[:n], np.uint8).reshape(y1 - y0, x1 - x0, 4),
-                                  np.frombuffer(raw[n:], np.uint8).reshape(y1 - y0, x1 - x0, 4)))
+                                  np.frombuffer(raw[n:2 * n], np.uint8).reshape(y1 - y0, x1 - x0, 4), secrets_of(raw[2 * n:])))
             self.outcomes[k] = None
         self.say("  paint tiles (pieces, %s): %s" % (self.step, tile_pieces.summary(self.rec, {_key(j[0]) for j in todo}, self.replayed)))
         return todo
 
-    def solved(self, win, paint, ways):
+    def solved(self, win, paint, ways, secrets):
         key = _key(win)
-        self.outcomes[key] = tile_bytes(paint, ways)
+        self.outcomes[key] = tile_bytes(paint, ways, secrets)
         self.rec.keep(key, self.outcomes[key])
 
     def finish(self):
@@ -105,5 +107,18 @@ class PaintPieces:
         self.rec.close()
 
 
-def tile_bytes(paint, ways):
-    return zlib.compress(np.ascontiguousarray(paint, np.uint8).tobytes() + np.ascontiguousarray(ways, np.uint8).tobytes(), 1)
+def tile_bytes(paint, ways, secrets=()):
+    said = [json.dumps([[patch.pair, patch.window] for patch in secrets]).encode() + b"\n"] + [secret_walks.planes(patch) for patch in secrets] if secrets else []
+    return zlib.compress(b"".join([np.ascontiguousarray(paint, np.uint8).tobytes(), np.ascontiguousarray(ways, np.uint8).tobytes()] + said), 1)
+
+
+def secrets_of(raw):
+    if not raw:
+        return []
+    head, _, rest = raw.partition(b"\n")
+    out, at = [], 0
+    for pair, window in json.loads(head):
+        size = 9 * (window[1] - window[0]) * (window[3] - window[2])
+        out.append(secret_walks.patch_of(pair, window, rest[at:at + size]))
+        at += size
+    return out
