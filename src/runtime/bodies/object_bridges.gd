@@ -66,11 +66,11 @@ static func build_bridge(view: RoomObjectView, variant: String) -> void:
 			build_bridge_natural(view)
 		"natural_turf":
 			build_bridge_natural(view, true)
-		"stone", "marble":
-			build_stone_deck(view, variant == "marble", DECK_LENGTH, WayShape.deck_width())
+		"stone", "marble", ORNATE:
+			build_stone_deck(view, variant.begins_with("marble"), DECK_LENGTH, WayShape.deck_width(), true, variant == ORNATE)
 			for z: float in [-WayShape.deck_width() / 2 + 0.25, WayShape.deck_width() / 2 - 0.25]:
 				for x: float in edge_posts(view, z, [-7.75, -4.0, 0.0, 4.0, 7.75]):
-					view.box(Vector3(x, 0.45, z), Vector3(0.5, 0.9, 0.5), deck_stone(variant == "marble"))
+					view.box(Vector3(x, 0.45, z), Vector3(0.5, 0.9, 0.5), deck_ornate() if variant == ORNATE else deck_stone(variant == "marble"))
 		"rope":
 			build_plank_deck(view, DECK_LENGTH, WayShape.deck_width(), 0.1)
 			var hemp: StandardMaterial3D = view.material(Color(0.6, 0.52, 0.36))
@@ -134,7 +134,7 @@ static func deck_rect(view: Node3D) -> Rect2:
 ## The look an arm of an L is built in: a stand-in whose piers, columns, arches or legs would stand at the turn, in the middle
 ## of the room ("its 'feet' on the outside parts of the room", the user, 2026-10-27), takes its plain deck there.
 const TURN_LOOKS: Dictionary = {"viaduct": "stone", "viaduct_ruined": "stone", "stone_arch": "stone", "stone_piers": "stone",
-	"stone_ruined": "stone", "elven": "marble", "trunk": "log"}
+	"stone_ruined": "stone", "elven": "marble_ornate", "trunk": "log"}
 
 ## A deck that turns a corner (RoomObjectView.turn; FEAT.124, MAPEDIT.146 "we need L formed bridges", Bridge over a Pool of
 ## Darkness 118677): one walk in two arms of the same build, each a straight deck of its look stretched along its length.
@@ -153,9 +153,9 @@ static func build_turn(view: RoomObjectView, variant: String) -> void:
 	build_arm(view, look, Vector3(middle, 0, 0), 0.0, stretch,
 		[Vector3((-half - middle) / stretch, (half - middle) / stretch, turn)])
 	build_arm(view, look, Vector3(0, 0, rects[1].get_center().y), -turn * PI / 2.0, rects[1].size.y / DECK_LENGTH, [])
-	if look in ["stone", "marble", "stone_bare", "iron", "silver", "gilded"] or look.begins_with(COVERED):
+	if look in ["stone", "marble", ORNATE, "stone_bare", "iron", "silver", "gilded"] or look.begins_with(COVERED):
 		if look != "stone_bare":
-			view.box(Vector3(half - 0.15, 0.25, 0), Vector3(0.3, 0.5, width), deck_stone(look == "marble"))
+			view.box(Vector3(half - 0.15, 0.25, 0), Vector3(0.3, 0.5, width), deck_ornate() if look == ORNATE else deck_stone(look == "marble"))
 	elif not look in ["natural", "natural_turf", "log", "fallen", "trunk", "web", "plank_ruined"]:
 		var rope: bool = look == "rope"
 		var rail: StandardMaterial3D = view.material(Color(0.6, 0.52, 0.36)) if rope else view.wood
@@ -730,14 +730,39 @@ static func build_plank_deck(view: RoomObjectView, length: float, width: float, 
 		view.box(Vector3(0, -thickness - 0.16, z), Vector3(length, 0.3, 0.5), shades[1])
 
 ## A slab with a low parapet along either edge, open where `openings` say; none where `parapet_too` is false (a bare span).
-static func build_stone_deck(view: RoomObjectView, marble: bool, length: float, width: float, parapet_too: bool = true) -> void:
-	view.box(Vector3(0, -0.2, 0), Vector3(length, 0.4, width), deck_stone(marble, true))
+static func build_stone_deck(view: RoomObjectView, marble: bool, length: float, width: float, parapet_too: bool = true, ornate: bool = false) -> void:
+	view.box(Vector3(0, -0.2, 0), Vector3(length, 0.4, width), deck_ornate(true) if ornate else deck_stone(marble, true))
 	if not parapet_too:
 		return
-	var parapet: Material = deck_stone(marble)
+	var parapet: Material = deck_ornate() if ornate else deck_stone(marble)
 	for z: float in [-width / 2 + 0.15, width / 2 - 0.15]:
 		for run: Vector2 in rail_runs(view, z, length):
 			view.box(Vector3((run.x + run.y) / 2, 0.25, z), Vector3(run.y - run.x, 0.5, 0.3), parapet)
+			if ornate:
+				inlay(view, run, z)
+
+## The look of 21954's words: a bridge of white stone with "low railings ... meticulously carved, inlaid with silver and gold ... rare
+## gems forming mysterious patterns" (`ORNATE`). The marble's tint, whiter; a silver line along the top of the parapet, a gold line
+## along each face, and a gem in the parapet's top every `GEM_EVERY` metres, the colours turning.
+const ORNATE: String = "marble_ornate"
+const ORNATE_TINT := Color(0.86, 0.85, 0.82)
+const GEM_EVERY: float = 1.4
+const GEM_COLOURS: Array[Color] = [Color(0.75, 0.12, 0.2), Color(0.12, 0.55, 0.35), Color(0.2, 0.35, 0.75), Color(0.92, 0.92, 0.95)]
+
+static func deck_ornate(paving: bool = false) -> Material:
+	return Palette.shade(null, ORNATE_TINT, Palette.SATURATION, 0.0, Palette.DETAIL_PAVING if paving else Palette.DETAIL_ROCK)
+
+static func inlay(view: RoomObjectView, run: Vector2, z: float) -> void:
+	var middle: float = (run.x + run.y) / 2.0
+	var long: float = run.y - run.x
+	view.box(Vector3(middle, 0.505, z), Vector3(long, 0.02, 0.1), view.material(Color(0.82, 0.84, 0.88), 0.4, 0, 0.35))
+	var gold: StandardMaterial3D = view.material(Color(0.86, 0.68, 0.26), 0.4, 0, 0.35)
+	for face: float in [-1.0, 1.0]:
+		view.box(Vector3(middle, 0.34, z + face * 0.151), Vector3(long, 0.04, 0.004), gold)
+	var count: int = maxi(0, floori(long / GEM_EVERY))
+	for i: int in range(count):
+		var at: float = run.x + (i + 0.5) * long / count
+		view.box(Vector3(at, 0.53, z), Vector3(0.08, 0.06, 0.08), view.material(GEM_COLOURS[(i + int(absf(z) * 10.0)) % GEM_COLOURS.size()], 0.15, 0, 0.5))
 
 ## How far a waterfront's pilings and a jetty's stone reach down under its deck, past the water laid under it
 ## (RoomFloor.waterfront_drop()) and the sea of an instance round it (InstanceSurround).

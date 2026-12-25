@@ -194,9 +194,49 @@ class TheWall(unittest.TestCase):
 class TheFiles(unittest.TestCase):
     def test_every_model_is_there(self):
         said = scene()
-        files = {group["file"] for group in said["lawn"] + said["forest"]["groups"]} | {city.FOLDER + form % row["kind"] for row in said["wall"] for form in ("rampart-%s", "rampart-%s-far", "rampart-blades-%s")}
+        files = {group["file"] for group in said["lawn"] + said["forest"]["groups"]} | {city.FOLDER + form % row["kind"] for row in said["wall"] for form in ("rampart-%s", "rampart-%s-far", "rampart-blades-%s")} | {city.FOLDER + "gate-frame", city.FOLDER + "gate-landing"}
         for file in files:
             self.assertTrue(os.path.exists(os.path.join(ROOT, "assets", file + ".glb")), file)
+
+    def test_the_baked_ground_outside_the_wall_is_cut_and_the_city_lays_its_own(self):
+        line = city.Ground({}).line
+        cuts = scene("mallorn_frames.json")["frames"]["space:lorien"]["cuts"]
+        land = scene()["land"]
+        reach, spacing = land["reach"], land["spacing"]
+        wide = round(2 * reach / spacing)
+        laid = np.frombuffer(base64.b64decode(land["laid"]), dtype="<i2").reshape(wide, wide)
+        paved = np.frombuffer(base64.b64decode(land["paved"]), dtype="<i2").reshape(wide + 1, wide + 1)
+        samples = [(x, z) for x in range(-130, -41, 6) for z in range(76, 112, 6)] + [(-60.0, 92.0), (-56.0, 96.0), (-64.0, 90.0)]
+        for x, z in samples:
+            self.assertTrue(any(a <= x < a + w and b <= z < b + h for a, b, w, h in cuts), (x, z))
+            if float(city.off_line(np.array([float(x)]), np.array([float(z)]), line)[0][0]) > 22.0:
+                self.assertEqual(int(laid[int((z + reach) // spacing), int((x + reach) // spacing)]), 1, (x, z))
+        bridge_x = city.spot((420.5, -147.5))[0]
+        for x in range(-130, -55, 2):
+            for z in range(76, 112, 2):
+                if abs(x - bridge_x) > 9.0:
+                    here = int(paved[int(round((z + reach) / spacing)), int(round((x + reach) / spacing))])
+                    ring, _ = city.off_line(np.array([float(x)]), np.array([float(z)]), line)
+                    if here > 30:
+                        self.assertTrue(city.ROAD[0] - 1.5 < float(ring[0]) < city.ROAD[1] + 1.5, (x, z, float(ring[0])))
+
+    def test_the_bake_lays_the_wall_tops_as_grass_and_keeps_the_gate_built(self):
+        from bake.shared import wood_city
+        held = city.json.load(city.gzip.open(os.path.join(ROOT, "data/world/edges.json.gz")))["frames"]["space:lorien"]["rooms"]
+        rooms = {}
+        for path in ("021", "022", "119"):
+            with open(os.path.join(ROOT, "data/map/rooms/%s.txt" % path), encoding="utf-8") as handle:
+                text = handle.read()
+            for block in text.split("\nroom ")[1:]:
+                lines = block.split("\n")
+                ident = [row[3:] for row in lines if row.startswith("id ")]
+                if ident and ident[0] in held:
+                    rooms[ident[0]] = {"name": next(row[5:] for row in lines if row.startswith("name ")), "terrain": next(row[8:] for row in lines if row.startswith("terrain "))}
+        laid = wood_city.laid(rooms, {"city": {"rooms": list(held)}})
+        for wall_top in ("22040", "22041", "22042", "22047"):
+            self.assertEqual(laid[wall_top]["terrain"], wood_city.GROUND, wall_top)
+        for built in ("21954", "21955", "22043", "22044", "22046"):
+            self.assertEqual(laid[built]["terrain"], rooms[built]["terrain"], built)
 
     def test_a_flet_stands_in_a_frame_of_the_table(self):
         table = scene("mallorn_frames.json")

@@ -15125,15 +15125,25 @@
 			"item": 44,
 			"what": "two metres of silver chain on a black iron post, the armourers' rail"
 		},
+		"lorien_gate_landing": {
+			"path": "res://assets/house_parts/lorien/gate-landing.glb",
+			"width": 10.743,
+			"depth": 5.618,
+			"height": 7.740,
+			"centre": false,
+			"kit": "lorien-flet-1224",
+			"item": 60,
+			"what": "the white stone landing before the gate's door of Caras Galadhon, solid down into the fosse, a low carved rail on its sides"
+		},
 		"lorien_gate_frame": {
 			"path": "res://assets/house_parts/lorien/gate-frame.glb",
-			"width": 1.24,
-			"depth": 14.109,
-			"height": 7.7,
+			"width": 5.108,
+			"depth": 19.277,
+			"height": 4.898,
 			"centre": false,
 			"kit": "lorien-flet-1224",
 			"item": 45,
-			"what": "the gate of Caras Galadhon: two carved posts and a level beam, 6.4 m wide"
+			"what": "the passage of the gate of Caras Galadhon through the green wall: carved timber sides following the cut in the turf, a timber ceiling, and a post and lintel at each mouth"
 		},
 		"lorien_hall_celeborn": {
 			"path": "res://assets/house_parts/lorien/hall-celeborn.glb",

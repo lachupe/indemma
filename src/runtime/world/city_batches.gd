@@ -155,6 +155,13 @@ static func wall(said: Dictionary, out: Array[RefCounted]) -> void:
 			timber.box = AABB(Vector3(-13.0, -8.0, -13.0), Vector3(26.0, 15.0, 26.0)).grow(6.0)
 			timber.add(Transform3D(Basis(Vector3.UP, round_turn) * Basis.from_scale(Vector3(TypedRead.num_of(bend[1]), 1.0, 1.0)), Vector3.ZERO))
 			out.append(timber)
+			var landing := Batch.new()
+			landing.file = "house_parts/lorien/gate-landing"
+			landing.until = near
+			landing.middle = timber.middle
+			landing.box = timber.box
+			landing.add(Transform3D(Basis(Vector3.UP, round_turn) * Basis.from_scale(Vector3(TypedRead.num_of(bend[1]), 1.0, 1.0)), Vector3.ZERO))
+			out.append(landing)
 
 
 static func stream(water: Dictionary, out: Array[RefCounted]) -> void:

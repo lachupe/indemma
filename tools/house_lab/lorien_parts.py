@@ -751,36 +751,80 @@ def sign(made, middle, size=0.62, ahead=(1.0, 0.0, 0.0)):
 
 
 def gate(name):
-    """The timber of the gate's passage in the frame of its rampart piece (X along the wall, Z outward): the carved sides from the inner foot to the outer one, the ceiling under the walk, and a post-and-lintel at each mouth."""
+    """The timber of the gate's passage in the frame of its rampart piece (X along the wall, Z outward): carved sides that follow the edge of the cut in the turf from the inner foot to the outer one, a solid ceiling under the walk, and a post-and-lintel at each mouth."""
     made = Fine(name)
     rng = made.rng
     high, half = PASS_HIGH, PASS_HALF
+    skin = rampart("rampart-" + GATE_PIECE, passage=True).surface
+    middle = (skin.shape[0] - 1) // 2 + PASS_SHIFT
+    rows = [j for j in range(skin.shape[1]) if PASS_FROM <= skin[middle, j, 2] <= PASS_TO]
+    z_of = [float(skin[middle, j, 2]) for j in rows]
+    floor_at = lambda z: min(0.0, float(np.interp(z, [q[0] for q in PROFILE], [q[1] for q in PROFILE])))
     mouths = [float(np.interp(high, [q[1] for q in PROFILE[3:8]], [q[0] for q in PROFILE[3:8]])), float(np.interp(high, [q[1] for q in PROFILE[19:13:-1]], [q[0] for q in PROFILE[19:13:-1]]))]
-    top_at = lambda z: min(high, float(np.interp(z, [p[0] for p in PROFILE], [p[1] for p in PROFILE])) + 0.22)
     for way in (-1, 1):
-        z = PASS_FROM + 0.1
-        while z < PASS_TO - 0.1:
-            wide = min(rng.uniform(0.27, 0.36), PASS_TO - z)
-            top = max(top_at(z), top_at(z + wide))
-            made.beam((way * half, -0.4, z + wide / 2), (way * half, top, z + wide / 2), (-way, 0.0, 0.0), (0.0, 0.0, 1.0), rng.uniform(0.07, 0.09), wide / 2 - 0.006, pale(rng, 0.86, 0.08), TURNED, rng.uniform(0, 9), 1, 0.012, 0.0)
-            z += wide
+        edge = middle + way * PASS_COLUMNS
+        ahead = np.array((-way, 0.0, 0.0))
+        tops = [min(float(skin[edge, j, 1]), high) for j in rows]
+        x = PASS_AT + way * (half - 0.02)
+        ids = [(made.vertex((x, floor_at(z) - 0.4, z), ahead, pale(rng, 0.9, 0.03), TURNED, 3.0), made.vertex((x, top, z), ahead, pale(rng, 0.9, 0.03), TURNED, 3.0)) for z, top in zip(z_of, tops, strict=True)]
+        for (a0, a1), (b0, b1) in pairwise(ids):
+            made.turned([a0, b0, b1, a1], ahead)
+        for z in np.arange(z_of[0] + 0.3, z_of[-1] - 0.2, 0.33):
+            top = float(np.interp(z, z_of, tops)) - 0.04
+            if top - floor_at(z) > 0.3:
+                made.stick((x - way * 0.02, floor_at(z) - 0.35, z), (x - way * 0.02, top, z), 0.012, 0.014, pale(rng, 0.78, 0.03), TURNED, rng.uniform(0, 9))
         for level in (0.9, 2.5):
-            made.stick((way * (half - 0.03), level, PASS_FROM + 0.4), (way * (half - 0.03), level, PASS_TO - 0.4), 0.05, 0.11, pale(rng, 0.98, 0.02), TURNED, 2.0)
-            made.stick((way * (half - 0.085), level, PASS_FROM + 0.5), (way * (half - 0.085), level, PASS_TO - 0.5), 0.004, 0.016, silver(rng), OUTER, 0.4)
+            cover = [z for z, top in zip(z_of, tops, strict=True) if top > level + 0.25]
+            if cover:
+                made.stick((x - way * 0.03, level, cover[0] + 0.3), (x - way * 0.03, level, cover[-1] - 0.3), 0.05, 0.11, pale(rng, 0.98, 0.02), TURNED, 2.0)
+                made.stick((x - way * 0.085, level, cover[0] + 0.4), (x - way * 0.085, level, cover[-1] - 0.4), 0.004, 0.016, silver(rng), OUTER, 0.4)
         for z in np.arange(mouths[0] + 1.2, mouths[1] - 0.6, 3.3):
-            ahead = np.array((-way, 0.0, 0.0))
-            sign(made, np.array((way * (half - 0.1), 1.7, z)), 0.62, ahead)
-    for z in np.arange(mouths[0], mouths[1] + 0.01, 0.9):
-        made.stick((-half - 0.12, high - 0.07, z), (half + 0.12, high - 0.07, z), 0.12, 0.07, pale(rng, 0.9, 0.04), TURNED, rng.uniform(0, 9))
+            sign(made, np.array((x - way * 0.1, 1.7, z)), 0.62, ahead)
+    ceiling = [made.vertex((PASS_AT + sx * (half + 0.02), high, z), (0.0, -1.0, 0.0), pale(rng, 0.88, 0.03), TURNED, 5.0) for z in (mouths[0], mouths[1]) for sx in (-1, 1)]
+    made.turned([ceiling[0], ceiling[1], ceiling[3], ceiling[2]], np.array((0.0, -1.0, 0.0)))
+    for z in np.arange(mouths[0] + 0.4, mouths[1], 0.9):
+        made.stick((PASS_AT - half - 0.12, high - 0.12, z), (PASS_AT + half + 0.12, high - 0.12, z), 0.12, 0.1, pale(rng, 0.9, 0.04), TURNED, rng.uniform(0, 9))
     for z in (mouths[0], mouths[1]):
         for way in (-1, 1):
-            at = way * (half + 0.1)
-            made.stick((at, -0.4, z), (at, high + 0.55, z), 0.2, 0.2, pale(rng, 0.97, 0.02), TURNED, rng.uniform(0, 9), caps=True)
+            at = PASS_AT + way * (half + 0.1)
+            made.stick((at, floor_at(z) - 0.4, z), (at, high + 0.55, z), 0.2, 0.2, pale(rng, 0.97, 0.02), TURNED, rng.uniform(0, 9), caps=True)
             for y in (0.4, 1.9, 3.1):
                 made.stick((at, y, z), (at, y + 0.1, z), 0.25, 0.25, silver(rng), OUTER, 0.4, caps=True)
-        made.stick((-half - 0.4, high + 0.3, z), (half + 0.4, high + 0.3, z), 0.3, 0.25, pale(rng, 1.0, 0.02), TURNED, rng.uniform(0, 9), caps=True)
-        made.stick((-half - 0.4, high + 0.06, z), (half + 0.4, high + 0.06, z), 0.31, 0.012, silver(rng), OUTER, 0.4)
-    made.rows = [(row[0] + PASS_AT, *row[1:]) for row in made.rows]
+        made.stick((PASS_AT - half - 0.4, high + 0.3, z), (PASS_AT + half + 0.4, high + 0.3, z), 0.3, 0.25, pale(rng, 1.0, 0.02), TURNED, rng.uniform(0, 9), caps=True)
+        made.stick((PASS_AT - half - 0.4, high + 0.06, z), (PASS_AT + half + 0.4, high + 0.06, z), 0.31, 0.012, silver(rng), OUTER, 0.4)
+    return made
+
+
+LANDING_FROM, LANDING_TO, LANDING_NEAR, LANDING_FAR, LANDING_DEEP = -7.4, PASS_AT + 2.3, 10.35, 15.9, -6.4
+
+
+def landing(name):
+    """The white stone landing before the gate's door, east of the bridge's arm: its top level with the passage floor, solid down into the fosse, a low carved rail on the sides over the water. Its frame is the gate piece's (X along the wall, Z outward)."""
+    made = Fine(name)
+    rng = made.rng
+    stone = lambda light=0.96: pale(rng, light, 0.03)
+    x0, x1, z0, z1 = LANDING_FROM, LANDING_TO, LANDING_NEAR, LANDING_FAR
+    cuts = list(np.arange(x0, x1, 1.3)) + [x1]
+    for a, b in pairwise(cuts):
+        for c, d in pairwise(np.linspace(z0, z1, 5) + (0.0 if round(a * 3) % 2 else 0.3) * np.array((0, 1, 1, 1, 0))):
+            up = np.array((0.0, 1.0, 0.0))
+            made.turned([made.vertex(p, up, stone(0.95), BASE, 1.0) for p in ((a + 0.012, 0.0, c + 0.01), (b - 0.012, 0.0, c + 0.01), (b - 0.012, 0.0, d - 0.01), (a + 0.012, 0.0, d - 0.01))], up)
+    for out, corners in ((np.array((0.0, 0.0, 1.0)), ((x0, 0.0, z1), (x1, 0.0, z1), (x1, LANDING_DEEP, z1), (x0, LANDING_DEEP, z1))), (np.array((1.0, 0.0, 0.0)), ((x1, 0.0, z0), (x1, 0.0, z1), (x1, LANDING_DEEP, z1), (x1, LANDING_DEEP, z0))),
+                         (np.array((-1.0, 0.0, 0.0)), ((x0, 0.0, z0), (x0, 0.0, z1), (x0, LANDING_DEEP, z1), (x0, LANDING_DEEP, z0)))):
+        made.turned([made.vertex(p, out, stone(0.9), BASE, 2.0) for p in corners], out)
+    for a, b in (((x0 + 0.1, z1 - 0.12), (x1 - 0.12, z1 - 0.12)), ((x1 - 0.12, z1 - 0.12), (x1 - 0.12, z0 + 0.4))):
+        made.stick((a[0], 0.06, a[1]), (b[0], 0.06, b[1]), 0.17, 0.1, stone(), BASE, 3.0)
+        made.stick((a[0], 0.92, a[1]), (b[0], 0.92, b[1]), 0.11, 0.055, stone(1.0), BASE, 3.0)
+        for level in (0.985, 0.4):
+            made.stick((a[0], level, a[1]), (b[0], level, b[1]), 0.014, 0.009, silver(rng), OUTER, 0.4)
+        count = max(2, round(math.dist(a, b) / 0.9))
+        for i in range(count + 1):
+            x, z = a[0] + (b[0] - a[0]) * i / count, a[1] + (b[1] - a[1]) * i / count
+            if i % 4 == 0:
+                made.round([((x, y, z), r, [1.0] * 8) for y, r in ((0.1, 0.15), (0.8, 0.12), (0.98, 0.17), (1.08, 0.17), (1.12, 0.06), (1.22, 0.1), (1.34, 0.0))], stone(1.0), BASE, 4.0, 8)
+            else:
+                lean = 0.16 * (1 if i % 2 else -1)
+                made.curve([(x, 0.12, z - lean), (x, 0.5, z + 0.4 * lean), (x, 0.9, z + lean)], [0.03, 0.024, 0.03], silver(rng), OUTER, 0.4, 4)
     return made
 
 
@@ -1080,7 +1124,7 @@ PARTS = {"flet-deck": (deck, FLET), "flet-arms": (arms, BARK), "flet-rail": (rai
          "flet-lamp": (lamp, FLET), "flet-crystal": (crystal, "lorien_crystal"), "flet-chime": (chime, FLET), "flet-boughs": (boughs, BARK), "deck-far": (deck_whole, "lorien_far"),
          "mallorn-bole": (bole, BARK), "bole-far": (bole_whole, "lorien_far"), "bole-far-stair": (bole_whole, "lorien_far"), "mallorn-grove-trunk": (grove_trunk, BARK), "mallorn-wood-trunk": (wood_trunk, BARK),
          **{name: (rampart_gate if name.endswith(GATE_PIECE) else rampart, TURF) for name in RAMPARTS}, **{name.replace("-", "-blades-"): (blades, BLADES) for name in RAMPARTS}, **{name + "-far": (far_rampart, TURF) for name in RAMPARTS},
-         "gate-frame": (gate, FLET), "stone-bridge": (bridge, STONE), "stone-fountain": (fountain, STONE), "stone-basin": (basin, STONE), "stone-bench": (bench, STONE),
+         "gate-frame": (gate, FLET), "gate-landing": (landing, STONE), "stone-bridge": (bridge, STONE), "stone-fountain": (fountain, STONE), "stone-basin": (basin, STONE), "stone-bench": (bench, STONE),
          "hall-celeborn": (hall, FLET), "hall-pavilion": (hall, FLET), "hall-forge": (hall, FLET), "tower": (tower, FLET), "screen-slits": (screen, FLET), "screen-open": (screen, FLET),
          **{"lawn-" + kind: (lawn, BLADES) for kind in ("grass", "elanor", "niphredil")}}
 
