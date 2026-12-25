@@ -2,7 +2,7 @@
 # world: readonly
 extends "res://tests/test_support.gd"
 
-const FORTRESS: String = "space:the-last-bridge-fortress"
+const FORTRESS: String = "space:the-last-bridge-fortress|5567:east"
 
 var failed: bool = false
 
@@ -20,7 +20,7 @@ func run() -> void:
 	holder.add_child(made)
 	made.catalogue = map
 	made.record = {"icon": "tower", "id": FORTRESS}
-	made.entry = {"room": "5567", "dir": "east"}
+	made.entry = {}
 	made.display = "portal"
 	var icon := PortalIcon.new()
 	made.add_child(icon)
