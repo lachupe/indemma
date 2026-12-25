@@ -13,7 +13,8 @@ static func fill(field: CaveRoomField, catalogue: MapCatalogue, id: String) -> v
 	var lift := Vector3(0.0, cell.z * Grid.LEVEL_HEIGHT, 0.0)
 	var seat: Transform3D = RectIndex.room_transform(layout, id, layout.frame_of(id))
 	var back: Transform3D = seat.affine_inverse()
-	var tiles: Dictionary = (store.frames[frame]["storeys"] as Dictionary).get(str(cell.z), {})
+	var held: Dictionary = TypedRead.dict(store.frames[frame], "storeys")
+	var tiles: Dictionary = TypedRead.dict(held, str(cell.z))
 	var low := Vector2(INF, INF)
 	var high := Vector2(-INF, -INF)
 	for corner: Vector2 in [Vector2(field.west, field.north), Vector2(field.west + field.columns, field.north),
@@ -29,9 +30,11 @@ static func fill(field: CaveRoomField, catalogue: MapCatalogue, id: String) -> v
 		var tz: int = key.get_slice(",", 1).to_int()
 		if (tx + 1) * store.tile < low.x or tx * store.tile > high.x or (tz + 1) * store.tile < low.y or tz * store.tile > high.y:
 			continue
-		for one: Array in CaveShellMeshes.batches_of(store, tiles[key]):
+		var row: Array = TypedRead.arr(tiles, key)
+		for one: Array in CaveShellMeshes.batches_of(store, row):
 			var arrays: Array = one[1]
-			if int(one[0]) in DRAWN and arrays[Mesh.ARRAY_VERTEX] != null:
+			var batch: int = one[0]
+			if batch in DRAWN and arrays[Mesh.ARRAY_VERTEX] != null:
 				var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 				bin(field, tops, vertices, back, lift)
 	field.tops = tops
