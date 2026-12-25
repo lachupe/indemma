@@ -35,8 +35,8 @@ def town(**more):
     return dict({"a": row(0, 0), "b": row(1, 0), "c": row(2, 0), "bridge": row(3, 0, floor=0.6), "past": row(4, 0)}, **more)
 
 
-def works(line=((3, 0), (3, -2), (0, -2), (-2, -2), (-2, 2)), spans=("bridge",)):
-    return {"fosse": {"line": [list(p) for p in line], "depth": DEPTH}, "spans": list(spans)}
+def works(line=((3, 0), (3, -2), (0, -2), (-2, -2), (-2, 2)), spans=("bridge",), earth=True):
+    return {"fosse": dict({"line": [list(p) for p in line], "depth": DEPTH}, **({"earth": True} if earth else {})), "spans": list(spans)}
 
 
 def axes(land):
@@ -173,6 +173,19 @@ class Dug(unittest.TestCase):
         self.assertEqual(set(land.face[dry].tolist()), {fl.DIKE_FACE}, "every dry dug point is the dike's")
         self.assertTrue((land.face[~dug] == plain.face[~dug]).all(), "past the dug ground no face changes")
         self.assertFalse((plain.face == fl.DIKE_FACE).any(), "a town that states no works has no dike face")
+
+    def test_a_fosse_that_does_not_say_earth_keeps_its_natural_faces(self):
+        rows = town()
+        land, plain = fl.make(rows, works=works(earth=False)), fl.make(rows)
+        self.assertTrue((land.dug > 0.0).any())
+        self.assertFalse((land.face == fl.DIKE_FACE).any())
+        self.assertTrue((land.face == plain.face).all())
+
+    def test_only_the_places_whose_data_says_an_earth_dike_reach_the_dike_family(self):
+        stated = earthworks_spec.read()
+        earth = sorted(space for space, said in stated.items() if (said.get("fosse") or {}).get("earth"))
+        self.assertEqual(earth, ["space:bree"])
+        self.assertNotIn("earth", (stated["space:lorien"]["fosse"]))
 
     def test_the_dike_family_comes_after_every_family_a_natural_face_can_take(self):
         self.assertEqual(fl.FAMILIES[: len(fk.KINDS)], tuple(fk.KINDS))

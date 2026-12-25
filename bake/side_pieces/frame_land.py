@@ -53,7 +53,8 @@ floor, sky, terrain, water kind by the words and the world's water the room open
                  and the open land past the shore falls to the level over BANK points (bank()), all under one sea sheet.
   faces          a drop of FACE_DROP or more from a point to its neighbour gives the higher point the face's family (bake/planes/face_kinds.py
                  edge_kind() of the two rooms the points hold or took their height from, with the water beside it); a dry open point a town's
-                 fosse dug takes the last family, DIKE (after the face_kinds families, so no natural face is one), whatever its drop, and the client draws
+                 fosse dug, where the fosse says it is `earth` (Bree's dry dike; Caras Galadhon's green fosse says none), takes the last
+                 family, DIKE (after the face_kinds families, so no natural face is one), whatever its drop, and the client draws
                  that point's top as bare earth, so the dike reads apart from the grass; a bake without it has no such family and the client draws the grass
 
 frame_land.bin (the bake's world pack; the client's src/runtime/world/frame_land.gd reads it, step C):
@@ -547,7 +548,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     for _, cliff in filled:
         cliffs |= cliff
     fam[cliffs & (fam > 0)] = 1 + fk.ROCK
-    if dug is not None:
+    if dug is not None and (works.get("fosse") or {}).get("earth"):
         fam[(dug > 0.0) & (kind == OPEN) & (water == 0)] = DIKE_FACE
     storeys = [min(int(r[4]) for r in rows.values()), max(int(r[4]) for r in rows.values())]
     layers = np.array([ground_layer(row_field(rows[rid], "terrain")) for rid in order] + [ground_layer("")], np.uint8)
