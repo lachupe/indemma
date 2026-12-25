@@ -40,3 +40,7 @@ Implemented: nothing yet
 Validation: none
 Next action: Take pictures of 17823 and 93651 and find which layer owns the tufts.
 Blockers / unverified: cause unproved
+
+## Bugfixing 12-25: reproduced on main
+
+On main 9ca867ced6 blades stand on the floor of 17823 in the back left corner and along the left wall; with the cover layer hidden they are gone (storage/topics/bugfixing-1224b/1699-corner.png). So FIX.1685 did not cure it, and the owner is the cover layer (CoverPlan.plan_tufts, CoverClutter.clear_of). The report of a first worker that it is not reproduced was wrong.
