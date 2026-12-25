@@ -5,17 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Playing area"
+owner: "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"
 verification: {"test": "13 against 13 and three sides on made-up floors: halves, front line only who is hit, a rescue swaps, nobody walks for hitting"}
 topic_plan: "docs/plan/combat-track.md"
 fast_check: "crowd_smoke, fight_wells_smoke, combat_smoke"
 deep_check: "bridge_deck_crowd_smoke"
-stage: "in-progress"
+review: {"reviewer": "independent review agent of session Combat, 2026-12-25", "model": "opus", "day": "2026-12-25", "sha": "4d8a607b165f", "verdict": "land", "check": ["crowd_smoke", "bridge_deck_crowd_smoke", "fight_wells_smoke", "combat_smoke"], "source": "storage/topics/crowd-review-1224/review-756-final.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
+implementers: ["2ece7520-b2f5-598d-a6fa-ca017a4c0762", "Playing area", "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
+stage: "handed-over"
 branch: "feat/756-battle-line"
 worktree: "mume3d-combat3"
-assignment: {"session": "2ece7520-b2f5-598d-a6fa-ca017a4c0762", "name": "Playing area", "machine": "archalpha", "worktree": "mume3d-combat3", "branch": "feat/756-battle-line", "started": "2026-12-24T19:44:14Z"}
-implementers: ["2ece7520-b2f5-598d-a6fa-ca017a4c0762", "Playing area"]
-review: {"reviewer": "independent review agent of session Combat, 2026-12-25", "model": "opus", "day": "2026-12-25", "sha": "4d8a607b165f", "verdict": "land", "check": ["crowd_smoke", "bridge_deck_crowd_smoke", "fight_wells_smoke", "combat_smoke"], "source": "storage/topics/crowd-review-1224/review-756-final.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
+stage_note: "Reviewed (LAND), gate on the tip; no bake. Follow-ups FIX.1727, FIX.1728"
+assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat3", "branch": "feat/756-battle-line", "started": "2026-12-25T12:07:35Z"}
 ---
 
 # FEAT.756 — Battle line: sides, tanks in front, casters, shooters and assisters behind, the rescued thrown back
