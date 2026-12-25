@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The named band fields and counters are gone and nothing reads them"}
+topic_plan: "self"
+fast_check: "search for the removed names"
+deep_check: "quick gate"
 ---
 
 # FIX.1709 — Band code left after FIX.1703: the native twin and its parity test, and four counters nothing writes
@@ -20,9 +23,8 @@ Constraints: <applicable ADR numbers, contract or accepted design and the rule t
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
-
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- RoomPlans.missed_bands, bands_at_once, MapRoomView.band_depths and band_ends are gone and nothing reads them.
+- The native band twin goes only if the native library can be built and checked; otherwise it stays listed in the ticket.
 
 ## Validation
 
