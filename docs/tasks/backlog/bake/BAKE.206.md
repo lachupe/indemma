@@ -27,3 +27,7 @@ test_way_doorways.py and the overlap count over the baked map.
 ## Decisions and evidence
 
 Ways.records() takes one direction from step 3l's stored front record and arranges the other against its own version of it. 3l places without the cave shell's rooms (the list comes from step 6c, after 3l), the way steps with them. Left after a bake: 11795 16520 112629 116187 117544 121139; with the list given to 3l the count is 0 (read, not baked). Three options with their price: storage/topics/bugfixing-1224b/176-findings.md.
+
+## Review
+
+The review of BAKE.176 recommends option 1: step 3l reads the rock's rooms from a fact the cave shell owns.
