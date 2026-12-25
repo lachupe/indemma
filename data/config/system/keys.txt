@@ -66,7 +66,7 @@
 #bind Z=#peek exits
 # Doors: Ctrl with a keypad direction opens, Alt closes, Shift sets $door, by the door's word ($map.door.DIR: the
 # map's name by the Discovery setting, else `exit`; `open $map.door.north north` sends `open gate north`). Keypad 5:
-# Ctrl opens $door, Alt closes $door, Shift resets $door to exit. F5-F8 open, close, unlock and lock $door.
+# Ctrl opens $door, Alt closes $door, Shift resets $door to exit. Slots 5-8 (F5-F8) default to open, close, unlock and lock $door.
 #bind Ctrl+Keypad 8=open $map.door.north north
 #bind Ctrl+Keypad 4=open $map.door.west west
 #bind Ctrl+Keypad 2=open $map.door.south south
@@ -88,8 +88,9 @@
 #bind Shift+Keypad 7=#var door=$map.door.up up
 #bind Shift+Keypad 1=#var door=$map.door.down down
 #bind Shift+Keypad 5=#var door=exit
-# The fight: Tab the next target (in the command line it completes the word), F1 kills target, F5-F8 doors.
-# The action bar's slots ship with no key. Bind the ones you want in core.txt or a character's file: #bind 1=#slot 1.
+# The fight: Tab the next target (in the command line it completes the word).
+# F1 to F12 press action bar slots 1 to 12 (Slot 1 defaults to Kill, Slots 5-8 to Open/Close/Unlock/Lock $door).
+# On macOS, hold Fn or enable standard F-keys in System Settings, or bind 1-9 in core.txt: #bind 1=#slot 1.
 # Tab is read ahead of the windows (global), or it would move the focus from control to control.
 #bind global:Tab=#target next
 #bind global:Shift+Tab=#target prev
@@ -113,11 +114,19 @@
 #bind Alt+4=#quick 4
 #bind Alt+5=#quick 5
 #bind Alt+6=#quick 6
-#bind F1=kill $target
-#bind F5=open $door
-#bind F6=close $door
-#bind F7=unlock $door
-#bind F8=lock $door
+# The action bar's twelve main slots (1-6 skills row, 7-12 spells row).
+#bind F1=#slot 1
+#bind F2=#slot 2
+#bind F3=#slot 3
+#bind F4=#slot 4
+#bind F5=#slot 5
+#bind F6=#slot 6
+#bind F7=#slot 7
+#bind F8=#slot 8
+#bind F9=#slot 9
+#bind F10=#slot 10
+#bind F11=#slot 11
+#bind F12=#slot 12
 #bind Shift+F9=#rescue worst
 # The followers' orders go to whom the order bar addresses ($follower).
 #bind Ctrl+F1=order $follower assist

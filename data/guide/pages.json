@@ -312,6 +312,18 @@
       "picture": "res://assets/guide/change_it_later.webp"
     },
     {
+      "id": "connecting",
+      "chapter": "setup",
+      "headline": "Built-in core, MMapper, or your own client",
+      "footer": "Choose Built-in core or MMapper on the start window or in Settings › Connection & Proxy. You can also let another client connect on localhost:4242 and turn on MMapper _ commands there (both off by default).",
+      "body": [
+        "Built-in core (default): connects straight to MUME over TLS",
+        "Separate MMapper: connects to your local MMapper WebSocket (editable host and port, default 4243)",
+        "Another client: turn on in Connection & Proxy to listen on localhost:4242, with optional MMapper _ commands"
+      ],
+      "picture": "res://assets/guide/connecting.webp"
+    },
+    {
       "id": "help_the_map_grow",
       "chapter": "setup",
       "headline": "The map is built from what players find",

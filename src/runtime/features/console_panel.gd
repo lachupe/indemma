@@ -550,7 +550,16 @@ func write(text: String, go_ahead: bool = false) -> void:
 	for index: int in parts.size():
 		if _pending.is_empty():
 			_pending_time = now()
-		_pending += _ansi.to_bbcode(parts[index])
+		var part: String = parts[index]
+		if part.contains(char(8)):
+			var segments: PackedStringArray = part.split(char(8), true)
+			for segment_index: int in segments.size():
+				if segment_index > 0:
+					_pending = AnsiText.erase_bbcode_char(_pending)
+				if not segments[segment_index].is_empty():
+					_pending += _ansi.to_bbcode(segments[segment_index])
+		else:
+			_pending += _ansi.to_bbcode(part)
 		if index < parts.size() - 1:
 			commit_line()
 	if go_ahead and not _pending.is_empty() and not body.ends_with(char(8)):

@@ -181,7 +181,7 @@ load_settings() {
   budget="$(setting "$cli_budget" "${VERIFIER_MAP_BUDGET:-}" map_budget 900 "$number")"
   serial_mode="$(setting "$cli_serial" "${VERIFIER_SERIAL:-}" serial "$([[ "$map_mode" == whole ]] && echo idle || echo with)" 'with|idle|always|never')"
   serial_every="$(setting "" "${VERIFIER_SERIAL_EVERY:-}" serial_every 3 '[1-9][0-9]*')"
-  poll="$(setting "$cli_poll" "${VERIFIER_POLL:-}" poll 60 "$number")"
+  poll="$(setting "$cli_poll" "${VERIFIER_POLL:-}" poll 60 '[0-9]+([.][0-9]+)?')"
   max_bisects="$(setting "$cli_bisects" "${VERIFIER_BISECTS:-}" bisects 3 "$number")"
   record_budget="$(setting "$cli_record" "${VERIFIER_RECORD_BUDGET:-}" record_budget 600 "$number")"
   groups="$(setting "" "${VERIFIER_GROUPS:-}" groups "$( (( jobs == 1 )) && echo 4)" '[1-9][0-9]*')"

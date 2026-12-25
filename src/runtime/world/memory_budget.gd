@@ -16,7 +16,6 @@ const ENTRIES_LEAST: int = 12
 const ENTRIES_MOST: int = 48
 const SETTING: String = "indemma/memory/cache_ram_mb"
 const ARGUMENT: String = "--cache-ram="
-const MEMINFO: String = "/proc/meminfo"
 const BY_CEILING: String = "ceiling"
 const BY_SHARE: String = "share"
 const BY_AVAILABLE: String = "available"
@@ -113,19 +112,12 @@ static func entries_for(rooms: int) -> int:
 	return clampi(rooms / ROOMS_PER_ENTRY, ENTRIES_LEAST, ENTRIES_MOST)
 
 static func meminfo_available(text: String) -> int:
-	for line: String in text.split("\n"):
-		if line.begins_with("MemAvailable:"):
-			var parts: PackedStringArray = line.split(" ", false)
-			if parts.size() >= 2 and parts[1].is_valid_int():
-				return parts[1].to_int() << 10
-	return -1
+	return MachineMemory.field_bytes(text, "MemAvailable")
 
 static func available_bytes() -> Dictionary:
-	var file := FileAccess.open(MEMINFO, FileAccess.READ)
-	if file != null:
-		var from_proc: int = meminfo_available(file.get_buffer(8192).get_string_from_utf8())
-		if from_proc > 0:
-			return {"bytes": from_proc, "source": "MemAvailable"}
+	var from_proc: int = meminfo_available(MachineMemory.text())
+	if from_proc > 0:
+		return {"bytes": from_proc, "source": "MemAvailable"}
 	var engine: int = int(OS.get_memory_info().get("available", -1))
 	return {"bytes": engine, "source": "OS.get_memory_info"} if engine > 0 else {"bytes": -1, "source": "unknown"}
 
