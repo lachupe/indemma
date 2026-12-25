@@ -12,39 +12,36 @@ verification: {}
 # FIX.1687 — A palisade ring gate's own way in (3902 west, 3933 east) draws nothing but the bake does not record it as none
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the Bake session on 2026-12-25, a red in entrance_position_smoke; no words of the user.
+Outcome: a palisade ring gate that hangs its own gate is recorded as `none` with the side's reason, and every drawn face of a way into a place has its word.
+Constraints: the bake decides what a way in draws, the game only reads it. No rule by room number.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `wayin.drawn`, bake/planes/mouth_choice.py drawn_table(); unchanged.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- mouth_seats.json `drawn` says none, with the side's reason, for 3902:west and 3933:east.
+- Every portal.spaces face with a look other than none has a row.
+- "This gate hangs its own gate" is one rule for step 5 and step 7s, or a test holds the two together.
+- Only two ways change what is drawn: 112226:west and 119310:north, from the fallback opening to the free rock with its opening.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+test_wayin_drawn.py, test_city_ring.py. After a bake: entrance_position_smoke, cave_mouths_smoke, and pictures of 112226 west and 119310 north from outside.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-25, the Bake session: all portal.spaces faces, the two cave mouths included, since they showed a fallback only because their word was missing.
+- The rows that change: <storage>/bake-review-1221/fix-1687-changed-ways.md. Review of 5f67a556e4: HOLD, <storage>/bake-review-1221/review-1687.md.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25 14:00 (Europe/Berlin)
+Commit: 5f67a556e4d2a610f2efce926824814c100d73dd on fix/1687-1225
+Implemented: the rule and the rows; repairs from the review are with the bake worker
+Validation: 13 tests of test_wayin_drawn at that commit; no Godot, bake or gate yet
+Next action: repairs, a second look at them, the gate, then the next bake
+Blockers / unverified: needs a bake
 
 ## Note 2026-12-25
 
