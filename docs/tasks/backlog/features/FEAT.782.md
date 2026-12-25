@@ -11,6 +11,7 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/guide_smoke.gd"
 deep_check: "quick_gate.sh --landing (text/asset-only guide update, no code change)"
+track: "UX & UI track"
 ---
 
 # FEAT.782 — Guide text fixes, 6-chapter split, and unused pictures cleanup
