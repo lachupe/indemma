@@ -7,8 +7,8 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "d7bbd20e8c80", "verdict": "hold", "check": ["shader_compile_smoke"], "remaining": "plate_top as a plain uniform on the opened twin, no instance uniform; a test of the real model foot", "source": "storage/topics/bugfixing-1224b/review-independent-1678.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 track: "Bugfixing"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b1a71bf21135", "verdict": "land", "check": ["named_house_lid_smoke"], "remaining": "pictures of 38004 and 105510 opened", "source": "storage/topics/bugfixing-1224b/review-independent-1678c.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1678 — Ruined Farmhouse 113746: the near half of the ruin's floor is black, with grass growing out of it
@@ -67,4 +67,17 @@ Found by Bugfixing on 2026-12-25 while judging FIX.1675's pictures, main 220527f
 - remaining: plate_top as a plain uniform on the opened twin, no instance uniform; a test of the real model foot
 - source: storage/topics/bugfixing-1224b/review-independent-1678.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-25 · b1a71bf21135 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: b1a71bf21135
+- verdict: land
+- check: named_house_lid_smoke
+- remaining: pictures of 38004 and 105510 opened
+- source: storage/topics/bugfixing-1224b/review-independent-1678c.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
