@@ -5,13 +5,19 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Guide update"
 verification: {"test": "tests/test_guide_keys.py and tests/guide_smoke.gd pass; all 9 Batch B webps rendered from current Westmarch UI"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd"
 track: "UX & UI track"
+implementers: ["92f36bc5", "Guide update"]
+stage: "in-progress"
+branch: "feat/guide-batch-b-1225"
+worktree: "mume3d-guide-batch-b"
+stage_note: "Guide Batch B: refresh remaining 9 UI and Settings pictures"
+assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-batch-b", "branch": "feat/guide-batch-b-1225", "started": "2026-12-25T18:01:11Z"}
 ---
 
 # FEAT.789 — Guide Batch B: refresh remaining 9 UI and Settings pictures
