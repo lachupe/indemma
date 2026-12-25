@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "bake"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "A hand spot in a side passage is refused in words that say so, and ways left overlapping are reported"}
 topic_plan: "self"
 fast_check: "rule tests on the FIX.1355 fixture"
 deep_check: "quick gate"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/979-cabin-secret-side-1225"
+worktree: "mume3d-bf-979"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-979", "branch": "fix/979-cabin-secret-side-1225", "started": "2026-12-25T18:18:51Z"}
 ---
 
 # BAKE.176 — Hand-placed way in a passage: wrong refusal words, silent overlap
