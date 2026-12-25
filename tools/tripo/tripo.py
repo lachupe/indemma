@@ -3,6 +3,8 @@
 and keeps a record. The how-to, the prices and the comparison with Meshy are docs/current/assets-and-models.md, "Tripo"; read it before spending.
 
     tools/tripo/tripo.py balance                                              free
+    tools/tripo/tripo.py image   JOB --prompt "..." [--ref FILE ...] [--ref-id ID] [--image-id ID]   a picture, 5 or 10 credits
+    tools/tripo/tripo.py views   JOB [--image FILE | --from-id ID]          front, left, back and right of a picture, 10 credits
     tools/tripo/tripo.py image3d JOB (--image FILE | --from-meshy MESHYJOB) [--faces 3000] [--version ...]
     tools/tripo/tripo.py text3d  JOB --prompt "..." [--negative "..."] [--faces 3000]
     tools/tripo/tripo.py multi3d JOB --front F [--left L] [--back B] [--right R] [--faces 3000]
@@ -76,9 +78,13 @@ def call(method, path, body=None, data=None, content_type="application/json"):
             break
         except urllib.error.HTTPError as error:
             # A gateway's passing failure while a task is polled (a 502 left Mithnaur's paid rig undownloaded,
-            # 2026-10-06): wait and ask again. A POST is not repeated, so nothing is paid twice.
+            # 2026-10-06): wait and ask again. A POST is repeated only after a 429, which made no task: nothing is paid twice.
             if method == "GET" and error.code in (429, 500, 502, 503, 504) and attempt < 5:
                 time.sleep(5 * (attempt + 1))
+                continue
+            if error.code == 429 and attempt < 5:
+                print("tripo.py: another task is running on the account, waiting", file=sys.stderr)
+                time.sleep(20 * (attempt + 1))
                 continue
             sys.exit("tripo.py: HTTP %d on %s: %s" % (error.code, path, error.read().decode()[:400]))
         except urllib.error.URLError as error:
@@ -147,7 +153,7 @@ def run(job, step, endpoint, body, shown=None, dry=False):
              "sent": shown if shown is not None else body, "balance_before": before, "balance_after": after,
              # The task's own figure: the balance moves with every other task running at the time.
              "credits": task.get("credits_consumed"),
-             "output": {k: v for k, v in (task.get("output") or {}).items() if not str(v).startswith("http")}}
+             "output": {k: v for k, v in (task.get("output") or {}).items() if "http" not in str(v)}}
     log(job, entry)
     print("%s %s: %s, %s credits (balance %s)" % (job, step, task.get("status"), entry["credits"], after),
           file=sys.stderr)
@@ -164,6 +170,100 @@ def download(task, out, keys=("pbr_model_url", "model_url", "base_model_url")):
             print("%s (%d bytes, from %s)" % (out, os.path.getsize(out), name))
             return out
     sys.exit("tripo.py: task %s has no model in its output: %s" % (task.get("task_id"), list(output)))
+
+
+# Credits for a picture by quality at up to 1K, up to 2K and 4K (developers.tripo3d.ai/en/pricing, read 2026-12-24).
+SEEDREAM = ("seedream_v5", "seedream_v4")
+GPT = ("chat_image_2.5_sunburst", "chat_image_2.5_flare", "chat_image_2")
+PICTURE_PRICES = {"low": (10, 10, 15), "medium": (10, 10, 15), "high": (20, 25, 40), "xhigh": (25, 30, 45), "max": (30, 50, 50)}
+VIEWS_PRICE = 10
+SIDES = ("front", "left", "back", "right")
+
+
+def picture_price(model, size, quality):
+    if model in SEEDREAM:
+        return 5
+    width, height = (int(n) for n in size.lower().split("x"))
+    return PICTURE_PRICES[quality][0 if width * height <= 1024 * 1024 else 1 if width * height <= 2048 * 2048 else 2]
+
+
+def picture_body(args, prompt):
+    body = {"prompt": prompt, "model": args.model, "size": args.size, "output_format": "png"}
+    if args.model in GPT:
+        body["quality"] = args.quality
+    if args.transparent:
+        if not args.model.startswith("chat_image_2.5"):
+            sys.exit("tripo.py: --transparent wants a chat_image_2.5 model")
+        body["background"] = "transparent"
+    return body
+
+
+def make_picture(args):
+    """One picture from words, or from words and reference pictures; filed in the picture library."""
+    prompt = args.prompt
+    if args.prompt_file:
+        with open(args.prompt_file) as words:
+            prompt = words.read().strip()
+    if not prompt:
+        sys.exit("tripo.py: image wants --prompt or --prompt-file")
+    price = picture_price(args.model, args.size, args.quality)
+    if price > 10 and not args.dear:
+        sys.exit("tripo.py: this picture costs %d credits; --dear says the user agreed to more than 10" % price)
+    body = picture_body(args, prompt)
+    refs = list(args.ref) + [library().picture(name) for name in args.ref_id]
+    for file in refs:
+        if not os.path.exists(file):
+            sys.exit("tripo.py: no reference picture %s" % file)
+    if len(refs) > (4 if args.model in SEEDREAM else 16):
+        sys.exit("tripo.py: %s takes fewer reference pictures" % args.model)
+    path = "/generation/image-to-image" if refs else "/generation/text-to-image"
+    shown = dict(body, **({"inputs": [os.path.abspath(f) for f in refs]} if refs else {}))
+    print("%s image: %d credits" % (args.job, price), file=sys.stderr)
+    if not args.dry and len(refs) == 1:
+        body["input"] = upload(refs[0])
+    elif not args.dry and refs:
+        body["inputs"] = [upload(f) for f in refs]
+    task = run(args.job, "image", path, body, shown, dry=args.dry)
+    out = free_file(args.job, "picture")
+    download(task, out, ("generated_image_url",))
+    filed = library().add(args.image_id or "unsorted/tripo-" + args.job, out, provider="tripo", model=args.model,
+                          how="edit" if refs else "text", prompt=prompt, task=task.get("task_id"),
+                          settings={k: v for k, v in body.items() if k in ("size", "quality", "background")},
+                          credits=task.get("credits_consumed"), **{"from": args.ref_id})
+    library().index(quiet=True)
+    return filed
+
+
+def make_views(args):
+    """The front, left, back and right of one picture; each filed beside it in the picture library."""
+    file = library().picture(args.from_id) if args.from_id else args.image
+    if not file or not os.path.exists(file):
+        sys.exit("tripo.py: views wants --image FILE or --from-id ID")
+    shown = {"input": os.path.abspath(file)}
+    print("%s views: %d credits" % (args.job, VIEWS_PRICE), file=sys.stderr)
+    body = shown if args.dry else {"input": upload(file)}
+    task = run(args.job, "views", "/generation/image-to-multiview", body, shown, dry=args.dry)
+    made = (task.get("output") or {}).get("generate_multiview_image") or {}
+    base = args.image_id or args.from_id or "unsorted/tripo-" + args.job
+    for n, side in enumerate(side for side in SIDES if made.get(side + "_view_url")):
+        out = free_file(args.job, side)
+        urllib.request.urlretrieve(made[side + "_view_url"], out)
+        library().add("%s-%s" % (base, side), out, provider="tripo", model="image-to-multiview", how="multi-view",
+                      task=task.get("task_id"), credits=task.get("credits_consumed") if n == 0 else 0,
+                      **{"from": [args.from_id] if args.from_id else []})
+    if not made:
+        sys.exit("tripo.py: task %s has no views in its output" % task.get("task_id"))
+    library().index(quiet=True)
+
+
+def free_file(job, name):
+    """JOB/name.png, or JOB/name-2.png and on: a paid picture is never written over."""
+    n = 1
+    while True:
+        out = os.path.join(job_dir(job), "%s%s.png" % (name, "" if n == 1 else "-%d" % n))
+        if not os.path.exists(out):
+            return out
+        n += 1
 
 
 library = asset_jobs.library    # tools/images/img.py: the picture library every picture is filed in
@@ -226,6 +326,25 @@ def main():
     sub.add_parser("balance")
     task = sub.add_parser("task")
     task.add_argument("id")
+    image = sub.add_parser("image")
+    image.add_argument("job")
+    image.add_argument("--prompt", default="")
+    image.add_argument("--prompt-file", default="")
+    image.add_argument("--ref", action="append", default=[], help="a reference picture (png or jpg), repeatable")
+    image.add_argument("--ref-id", action="append", default=[], help="a library picture as reference, repeatable")
+    image.add_argument("--model", default=GPT[0], choices=GPT + SEEDREAM, help="seedream costs 5 credits, the others 10")
+    image.add_argument("--size", default="2048x2048", help="WIDTHxHEIGHT; 1024x1024 up to 3840x2160")
+    image.add_argument("--quality", default="medium", choices=list(PICTURE_PRICES))
+    image.add_argument("--transparent", action="store_true", help="no background (a chat_image_2.5 model)")
+    image.add_argument("--image-id", default="", help="the name it gets in the picture library")
+    image.add_argument("--dear", action="store_true", help="the user agreed to a picture above 10 credits")
+    image.add_argument("--dry", action="store_true")
+    views = sub.add_parser("views")
+    views.add_argument("job")
+    views.add_argument("--image", default="")
+    views.add_argument("--from-id", default="", help="a library picture")
+    views.add_argument("--image-id", default="", help="the library name the four sides are filed under")
+    views.add_argument("--dry", action="store_true")
     image3d = sub.add_parser("image3d")
     image3d.add_argument("job")
     image3d.add_argument("--image", help="a local .png or .jpg (copied to JOB/image.png)")
@@ -279,6 +398,10 @@ def main():
         print(json.dumps(call("GET", "/account/balance")))
     elif args.command == "task":
         print(json.dumps(call("GET", "/tasks/" + args.id), indent=2))
+    elif args.command == "image":
+        make_picture(args)
+    elif args.command == "views":
+        make_views(args)
     elif args.command == "image3d":
         file = os.path.join(MESHY_STORE, args.from_meshy, "image.png") if args.from_meshy else args.image
         if args.image_id:

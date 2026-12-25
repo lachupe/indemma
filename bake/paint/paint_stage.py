@@ -107,7 +107,7 @@ def run(folder, inputs, answers, say=log, workers=None, store_step=None, out=Non
     """The stage on the world folder `folder`, its files written into `out` (`folder` unless given); returns its report {plates_moved,
     corridors_new_ends, paint: stats, entry: world.json `surface.paint`'s fields it sets (merge_entry())}. Without `out` it writes world.json
     with them (paint_files.merge_entry()); with `out` (a release step) world.json is the cover step's, which merges them."""
-    from bake.paint import surface_paint
+    from bake.paint import site_roads, surface_paint
     from bake.surface import constraint_pieces
     from bake.shared.common import Clock
     clock = Clock()
@@ -124,17 +124,23 @@ def run(folder, inputs, answers, say=log, workers=None, store_step=None, out=Non
     C.secret_pairs = secret_walks.secret_pairs(answers, {**C.rooms, **C.bridges, **C.beds})
     moved = final_plates(C, surface["plates"])
     clock.lap("owned_cells, final_plates")
+    C.site_roads = site_roads.roads_into(inputs.get("sockets") or [], C.sockets, C.rooms, surface_paint.PATH_HALF)
     pieces = None
     if store_step:
         from bake.paint import paint_tiles
         pieces = paint_tiles.PaintPieces(store_step, say)
-    paint = surface_paint.paint_layers(C, workers, say, plates_of=plates_by_tile(C), pieces=pieces)
+    paint = surface_paint.paint_layers(C, world.fine, workers, say, plates_of=plates_by_tile(C), pieces=pieces)
     clock.lap("paint_layers")
     if paint is None:
+        entry = {"site_roads": site_roads.worn(C.site_roads)}
+        if out is None:
+            world.dump("world.json", merge_entry(meta, entry), indent="\t", ensure_ascii=False)
+            world.flush()
         say("paint after the planes: nothing owned, no paint")
-        return {"plates_moved": len(moved), "corridors_new_ends": 0, "paint": None, "entry": {}, "secrets": {}}
+        return {"plates_moved": len(moved), "corridors_new_ends": 0, "paint": None, "entry": entry, "secrets": {}}
     written = write_paint(world, {"paint": paint["paint"], "ways": paint["ways"], "cells": paint["cells"], "stats": paint["stats"]})
-    entry = {"points": written["points"], "ways": written["ways"], "written": True, "file": "paint.bin", "cells": paint["cells"], "stats": paint["stats"]}
+    entry = {"points": written["points"], "ways": written["ways"], "written": True, "file": "paint.bin", "cells": paint["cells"], "stats": paint["stats"],
+             "site_roads": site_roads.worn(C.site_roads)}
     if out is None:
         merge_entry(meta, entry)
         world.dump("world.json", meta, indent="\t", ensure_ascii=False)

@@ -49,8 +49,8 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, de
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain], "description": [description]}, "exits": {}})
 
 func door(map: MapCatalogue, id: String, direction: String, target: String, name: String, flags: Array) -> void:
-	map.rooms[id]["exits"][direction] = {"flags": ["EXIT", "DOOR"], "door_flags": flags,
-		"door_name": name, "outgoing": [target]}
+	map.room_table.set_exit(id, direction, {"flags": ["EXIT", "DOOR"], "door_flags": flags,
+		"door_name": name, "outgoing": [target]})
 
 ## Two rooms side by side on row `row`, the first's east joined to the second's west by a door.
 func pair(map: MapCatalogue, first: String, row: int, terrains: Array, name: String, hidden: bool, words: Array = ["", ""],

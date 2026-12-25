@@ -5,8 +5,7 @@ static func room_species(catalogue: MapCatalogue, room_id: String) -> String:
 	var rows: Variant = NatureKit.tree_trial().get("species", [])
 	if not rows is Array or (rows as Array).is_empty():
 		return ""
-	var room: Dictionary = catalogue.rooms.get(room_id, {})
-	return read_species(str(room.get("name", "")), MapCatalogue.first_field(room, "description"), rows)
+	return read_species(catalogue.room_table.name_of(room_id), catalogue.room_table.field(room_id, "description"), rows)
 
 static func read_species(name: String, description: String, rows: Array) -> String:
 	var text: String = RoomWords.normalize(name + ". " + description.replace("\n", " "))

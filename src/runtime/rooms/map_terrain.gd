@@ -75,7 +75,6 @@ static func bank_shades(catalogue: MapCatalogue, room: MapRoomView) -> Vector4:
 	return (RoomFloor.bank_profile(catalogue, room.id, room.ground_across)["shades"] as Array)[0]
 
 const WATER_OVER: float = Grid.LEVEL_HEIGHT * 0.86
-const SHEET_LIFT: float = 0.04
 const SHEET: String = "WaterSheet"
 
 static func build_water_over(room: MapRoomView, catalogue: MapCatalogue) -> void:
@@ -85,7 +84,7 @@ static func build_floor_water(room: MapRoomView, catalogue: MapCatalogue, pictur
 	var ground: Node3D = RoomGroundFrame.ground_node(room)
 	var floor := ground.get_node_or_null(RoomAttach.GROUND_NODE) as MeshInstance3D
 	var mesh: Mesh = floor.mesh if floor != null else ShapeLibrary.make_plane(Vector2(Grid.SIZE, Grid.SIZE))
-	var sheet: MeshInstance3D = water_sheet(room, catalogue, mesh, room.floor_transform.translated(Vector3.UP * SHEET_LIFT), SHEET)
+	var sheet: MeshInstance3D = water_sheet(room, catalogue, mesh, room.floor_transform.translated(Vector3.UP * SurfaceRank.offset(SurfaceRank.Layer.WATER_SHEET)), SHEET)
 	sheet.set_meta(StandClear.WALKABLE, true)
 	ground.add_child(sheet)
 	if picture != null:

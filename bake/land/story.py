@@ -108,6 +108,23 @@ def story_step(room_a, room_b):
     return max(steps) if steps else STORY_STEP_DEFAULT
 
 
+def story_updown_need(upper, lower):
+    """(need, words) of the way up or down between two rooms: the step their words give (story_step()), and STORY_UPDOWN_LEAST where the two
+    stand outdoors side by side and say less (`words` the step they said, else None)."""
+    need = story_step(upper, lower)
+    outdoors = upper.get("terrain") not in STORY_INDOOR and lower.get("terrain") not in STORY_INDOOR
+    if outdoors and rects_touch(rect_of(upper), rect_of(lower)) and need < STORY_UPDOWN_LEAST:
+        return STORY_UPDOWN_LEAST, need
+    return need, None
+
+
+def story_updown_held(upper, lower):
+    """The rise heights.json `unmet` asks of the way between two rooms: story_updown_need()'s, less STORY_UPDOWN_GIVE where it is the least
+    and never under the words' own step (as story_finish() reads it, before a hand's elevation words raise it)."""
+    need, words = story_updown_need(upper, lower)
+    return need if words is None else max(words, need - STORY_UPDOWN_GIVE)
+
+
 def story_links(rooms, world, way_in=None):
     """The ways up and down between rooms of the world frame, one for each (upper, lower) pair: [{"upper", "lower", "exit"
     (the first exit that says it), "from", "to"}], sorted by the ids. A one-way exit counts as the pair as much as a pair of exits.
@@ -580,19 +597,18 @@ def story_begin(rooms, body, left_out, hand_path, elevation_folder=None, id_of_k
     enforced = [link for link in links if link["upper"] in land and link["lower"] in land and not stacked(link)]
     pairs = [(link["upper"], link["lower"]) for link in enforced]
     cycle = story_cycles(pairs)
-    clue_rows, unpaired, zeros, elevation_outcomes = [], [], 0, []
+    clue_rows, unpaired, zeros, elevation_outcomes, dry_lines = [], [], 0, [], []
     if elevation_folder is not None and id_of_key:
         clue_rows, unpaired, zeros = story_clues(read_elevation_entries(elevation_folder), id_of_key, land, links, elevation_outcomes)
+        dry_lines = hand_receipts.dry_lines(hand_receipts.room_layers(elevation_folder), id_of_key)
     needs = {}
     for link in enforced:
         key = (link["upper"], link["lower"])
         if key not in cycle:
-            needs[key] = {"need": story_step(rooms[key[0]], rooms[key[1]]), "origin": ["exit"], "link": link}
-            upper, lower = rooms[key[0]], rooms[key[1]]
-            if (upper.get("terrain") not in STORY_INDOOR and lower.get("terrain") not in STORY_INDOOR
-                    and rects_touch(rect_of(upper), rect_of(lower)) and needs[key]["need"] < STORY_UPDOWN_LEAST):
-                needs[key]["words"] = needs[key]["need"]
-                needs[key]["need"] = STORY_UPDOWN_LEAST
+            need, words = story_updown_need(rooms[key[0]], rooms[key[1]])
+            needs[key] = {"need": need, "origin": ["exit"], "link": link}
+            if words is not None:
+                needs[key]["words"] = words
                 needs[key]["origin"].append("updown_least")
     link_of = {(l["upper"], l["lower"]): l for l in links}
     for clue in clue_rows:
@@ -659,7 +675,7 @@ def story_begin(rooms, body, left_out, hand_path, elevation_folder=None, id_of_k
     story = {"world": world, "links": links, "land": land, "enforced": enforced, "cycle": cycle, "needs": needs,
              "statement_edges": edges, "fall_edges": len(falls), "water_falls": fall_rows, "water_fall_edges": water_edges, "unions": [sorted(g, key=int) for g in merged], "statements": results,
              "storeys": storeys, "dropped": dropped, "squeezed": squeezed, "occupied": occupied, "unpaired": unpaired, "elevation_zero": zeros,
-             "elevation_outcomes": elevation_outcomes, "clues": len(clue_rows), "stacked_links": sum(1 for link in links if stacked(link))}
+             "elevation_outcomes": elevation_outcomes, "dry_lines": dry_lines, "clues": len(clue_rows), "stacked_links": sum(1 for link in links if stacked(link))}
     return story
 
 
@@ -1130,13 +1146,18 @@ def statement_held(row, ends):
     return out
 
 
-def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
+def story_finish(story, rooms, fine, fine_rooms, box, fixed=None, levels=None):
     """After fine_field(): reads every floor back as the client will, checks the pairs and the statements, and returns what
     heights.json and unstacked_ups.json add: {"floors": {room: floor}, "unmet": [...], "statements": [...], "unstacked":
     [...], "summary": {...}}. Unmet pair rows are {a, b, dir, need, got, why} (SPEC section 4): `got` is the rise in the
     direction of the exit (an up exit's target over its room, a down exit's room over its target), the pair is unmet where
-    it is short of `need`."""
+    it is short of `need`. `levels` ({room of water: its reach's level}, hand.water_floors()'s `reach_levels`): a fall's top is read at its reach's
+    level, the water stage's raise, so that the top over the foot reads the whole drop."""
     floors = story_floors(story, rooms, fine, fine_rooms, box, fixed)
+    for row in story.get("water_falls") or ():
+        top = row["top"]
+        if top in floors and (levels or {}).get(top, floors[top]) > floors[top]:
+            floors[top] = levels[top]
     seats = storey_seats(story, rooms, floors)
     storey_moved, storey_short = seat_storeys(floors, stacked_storeys(story.get("storeys") or {}), seats)
     held_why = story.get("held_why") or {}
@@ -1188,6 +1209,7 @@ def story_finish(story, rooms, fine, fine_rooms, box, fixed=None):
     # FIX.832: each `elevation` line and each `set_in` statement answered (bake/inputs/hand_receipts.py, the one writer of the receipts)
     book = hand_receipts.new_book()
     hand_receipts.elevation_receipts(book, story.get("elevation_outcomes") or [], floors)
+    hand_receipts.dry_receipts(book, story["dry_lines"], rooms)
     hand = hand_layer_files.path_of("heights")
     hand_receipts.set_in_receipts(book, os.path.basename(hand), hand_layers.statements(hand), statements)
     # FIX.798 call C: the hand's face lines, a side each (Fable's review: through note(), no format of their own)

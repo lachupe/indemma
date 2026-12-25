@@ -276,7 +276,7 @@ func rss_mb() -> float:
 	return float(maxi(TypedRead.int_of(ProcessMemory.read(), "rss_mb", 0), 0))
 
 func room_name(id: String) -> String:
-	return str(app.catalogue.rooms[id].get("name", "")).replace(" ", "_") if app.catalogue.rooms.has(id) else "?"
+	return app.catalogue.room_table.name_of(id).replace(" ", "_") if app.catalogue.room_table.has(id) else "?"
 
 func frame_name(frame: StringName) -> String:
 	return "world" if frame == MapLayout.WORLD else str(frame)
@@ -424,12 +424,11 @@ func kept_text() -> String:
 	return "%d/%d hits=%d misses=%d evicted=%d resting=%d woken=%d passes=%d" % [cache.entries.size(), cache.rooms_held, cache.hits,
 		cache.misses, cache.evicted, window.resting_pool.resting.size(), window.resting_pool.woken_count, window.owner_passes]
 
-## One leg: the step to `target` and the frames after it.
 func leg(round: int, index: int, target: String, gap: int) -> void:
 	var window: MapWindow = app.window
 	var from: String = app.body_view.body_room
 	var frame_before: StringName = window.active_frame
-	var storey_before: int = app.catalogue.layout.storey_of(from) if app.catalogue.rooms.has(from) else 0
+	var storey_before: int = app.catalogue.layout.storey_of(from) if app.catalogue.room_table.has(from) else 0
 	var step: Callable = func() -> bool: return app.navigator.request_room(target)
 	var taken: Dictionary = await frames_after(step, gap if gap > 0 else QUIET_FRAMES + 1, gap if gap > 0 else 3000, gap > 0)
 	var frame_after: StringName = window.active_frame
@@ -581,8 +580,6 @@ func mapped_way(from: String, to: String) -> Array[String]:
 		push_error("crossing_probe: no way from %s to %s" % [from, to])
 	return path
 
-## The next exit of a walk: to a room walked least, then along a road, then straight on; with `stay`, not out of
-## the frame the walk began in.
 func choose(here: String, heading: String, visits: Dictionary[String, int], stay: bool, frame: StringName) -> Array:
 	var catalogue: MapCatalogue = app.catalogue
 	var best: Array = []
@@ -590,7 +587,7 @@ func choose(here: String, heading: String, visits: Dictionary[String, int], stay
 	var exits: Dictionary = catalogue.exits_of(here)
 	for direction: String in DIRECTIONS:
 		var road: bool = ((exits.get(direction, {}) as Dictionary).get("flags", []) as Array).has("ROAD")
-		for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
+		for target: String in catalogue.room_table.leads(here, direction):
 			if not catalogue.mapped(target) or MapPresentation.is_deathtrap(catalogue, target):
 				continue
 			if stay and catalogue.layout.frame_of(target) != frame:

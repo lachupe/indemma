@@ -36,6 +36,8 @@ func _write_text(path: String, text: String) -> void:
 	file.close()
 
 func _check_keys() -> void:
+	var covered: Array[String] = BakedFixture.code_files().filter(func(path: String) -> bool: return path.begins_with("res://data/house_kit/plots/"))
+	check(not covered.is_empty(), "the fixture world's key covers the plot house designs, so a world made without a house is not reused once its design exists")
 	var dir_a: String = test_path("land-key-a")
 	var dir_b: String = test_path("land-key-b")
 	DirAccess.make_dir_recursive_absolute(dir_a)

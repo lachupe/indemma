@@ -81,11 +81,13 @@ def hand_seats(hand):
 DRAWN = ("pocket", "knob", "free_rock", "water_rock", "abutment_opening", "model", "front", "fall_opening", "none")
 MOUTHS = ("pocket", "knob", "free_rock", "water_rock", "abutment_opening", "fall_opening")
 WAY_OUT_WHY = "a way out only (MAPEDIT.83)"
-WHY_NONE = ("a hand's outside: none", "a gem is its front", "under water", WAY_OUT_WHY)
+WHY_NONE = ("a hand's outside: none", "a gem is its front", WAY_OUT_WHY)
 SET_IN_PIECES = ("cut", "inset")
 OPEN_CLASSES = ("land", "city")
 WATER_CLASSES = ("water",)
 DRAWN_KEY = "drawn"
+SIDE_WHY = "the way's side draws it"
+WHY_NONE += (SIDE_WHY,)
 
 
 def ways_in(edges):
@@ -151,11 +153,11 @@ def under_decks(fixed=None, frames=None):
 
 def mouth_word(key, edge, portal, doc, falls, framed, towns, bridged=frozenset()):
     """(word, why) of the cave way `key` (is_cave()): fall_opening behind a waterfall (`falls` {room: side letter}, or the land stage's
-    reason); none where the land stage says under the water (mouth_land.UNLAID "under"); pocket where the land stage seated it (its
-    `seats`, not `unlaid`), or the bake's `hole`, or with no setting value in a walled room; else the rock with its hole: knob in a room
-    under the water (on the bed), abutment_opening where that rock's room lies under a bridge's deck (`bridged`, under_decks(); or the land
-    stage's reason "under a bridge"), water_rock in a room of water or with water before the side, free_rock in a room of a
-    place's own frame that is no town's (`framed`, `towns`), knob on the world's land."""
+    reason); knob out of a room under the water, whatever the land stage says (the game stands it on the bed, under the surface); pocket
+    where the land stage seated it (its `seats`, not `unlaid`), or the bake's `hole`, or with no setting value in a walled room; else the
+    rock with its hole: abutment_opening where that rock's room lies under a bridge's deck (`bridged`, under_decks(); or the land stage's
+    reason "under a bridge"), water_rock in a room of water or with water before the side, free_rock in a room of a place's own frame
+    that is no town's (`framed`, `towns`), knob on the world's land."""
     from bake.planes.mouth_land import UNLAID
     room, side = key.split(":", 1)
     face = portal.get("face")
@@ -163,15 +165,13 @@ def mouth_word(key, edge, portal, doc, falls, framed, towns, bridged=frozenset()
     mouth = str(portal.get("mouth") or "")
     if falls.get(room) == side[:1] or unlaid == UNLAID["falls"]:
         return "fall_opening", ""
-    if unlaid == UNLAID["under"]:
-        return "none", "under water"
+    if class_of(edge, face) == "underwater":
+        return "knob", ""
     seated = key in (doc.get("seats") or {}) and not unlaid
     if mouth == "hole" or seated:
         return "pocket", ""
     if not mouth and class_of(edge, face) not in OPEN_CLASSES + WATER_CLASSES:
         return "pocket", ""
-    if class_of(edge, face) == "underwater":
-        return "knob", ""
     if room in bridged or unlaid == UNLAID["bridge"]:
         return "abutment_opening", ""
     if class_of(edge, face) in WATER_CLASSES or unlaid == UNLAID["water"]:

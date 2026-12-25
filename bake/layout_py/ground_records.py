@@ -1,5 +1,5 @@
 """The ground records of GroundChoice (tools/found_gd/ground/ground_choice.gd records): what LayoutFacts.fill stores as layout.grounds, one record a
-room in GDScript's key order (f, g, e, rl, ed, rf, ls, s, h, x, w, q, H, O, S, st, rg, ac, ct, ab, gw, pc, dk, bf, fd, then
+room in GDScript's key order (f, g, e, rl, hr, ed, rf, ls, s, h, x, w, q, H, O, S, st, rg, ac, ct, ab, gw, pc, dk, bf, fd, then
 ground_facts: gc, gt, mh, lo, wg, cg, sp, gr, bg, cr), each key one function of the live state. `Records` answers the same keys live to
 the way rules' LandLayout (the front stairs, 3l); `records` writes them all (the land steps' 9f), `way_records` the keys the ways steps read
 (6w, 8s), the land heights round a room (`ed`) only where its drawn floor asks for them. The room rules' World `w` (sky, sides,
@@ -16,7 +16,7 @@ from bake.room_rules.room_facts import water
 from bake.room_rules.side_records import boundary
 from bake.shared import relief_height as rm
 
-ORDER = ("f", "g", "e", "rl", "ed", "rf", "ls", "s", "h", "x", "w", "q", "H", "O", "S", "st", "rg", "ac", "ct", "ab", "gw", "pc", "dk",
+ORDER = ("f", "g", "e", "rl", "hr", "ed", "rf", "ls", "s", "h", "x", "w", "q", "H", "O", "S", "st", "rg", "ac", "ct", "ab", "gw", "pc", "dk",
          "bf", "fd", "gc", "gt", "mh", "lo", "wg", "cg", "sp", "gr", "bg", "cr")
 WAY_KEYS = ("f", "g", "e", "rl", "ed", "s", "h", "x", "w", "q", "S", "bf", "fd")
 SURFACED_WAY_KEYS = tuple(key for key in WAY_KEYS if key != "ed")
@@ -53,7 +53,7 @@ class Grounds:
         self.reads, self.layout, self.w, self.laid = reads, layout, w, laid
         self.view = reads.catalogue
         self.shapes, self.facts, self.floors = {}, {}, {}
-        self.asks = {"f": self.floor, "g": self.under, "e": self.lift, "rl": self.relief, "ed": self.edge, "rf": self.plain,
+        self.asks = {"f": self.floor, "g": self.under, "e": self.lift, "rl": self.relief, "hr": self.found_relief, "ed": self.edge, "rf": self.plain,
                      "ls": self.land_sides, "s": self.scale, "h": self.holds, "x": self.off_land, "w": self.built, "q": self.on_grid,
                      "H": self.house, "O": self.own_ground, "S": self.surfaced, "st": self.settled, "rg": self.rings, "ac": self.across,
                      "ct": self.controls, "ab": self.banks, "gw": self.way_sides, "pc": self.climbs, "dk": self.deck, "bf": self.baked,
@@ -109,6 +109,9 @@ class Grounds:
 
     def relief(self, rid):
         return filled(PackedFloat32Array(self.shape(rid)[0]))
+
+    def found_relief(self, rid):
+        return filled(PackedFloat32Array(terrain_facts.found_relief(self.view, self.layout, rid)))
 
     def relief_alone(self, rid):
         return filled(PackedFloat32Array(bare_relief(self.reads, self.layout, rid)))

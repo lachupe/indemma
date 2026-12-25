@@ -28,6 +28,7 @@ func run() -> void:
 	var map: MapCatalogue = generated_map()
 	written_map(map)
 	placing(map)
+	unknown_rooms_listed(map)
 	body_rules()
 	var missing: String = CoreTransport.library_missing()
 	if not missing.is_empty():
@@ -64,24 +65,24 @@ func generated_map() -> MapCatalogue:
 	return map
 
 func exit(map: MapCatalogue, from: String, direction: String, to: Array, flags: Array = ["EXIT"], door_flags: Array = []) -> void:
-	map.rooms[from]["exits"][direction] = {"flags": flags, "door_flags": door_flags, "door_name": "", "outgoing": to}
+	map.room_table.set_exit(from, direction, {"flags": flags, "door_flags": door_flags, "door_name": "", "outgoing": to})
 
 func written_map(map: MapCatalogue) -> void:
 	var rooms: Array[Dictionary] = SyncMap.rooms_of(map, func(id: String) -> bool: return id == "6")
-	check(rooms.size() == map.rooms.size(), "one record per room")
+	check(rooms.size() == map.room_table.size(), "one record per room")
 	var keys: Array[String] = []
 	for record: Dictionary in rooms:
 		keys.append(str(record["key"]))
 	for record: Dictionary in rooms:
 		var id: String = str(record["key"])
-		var room: Dictionary = map.rooms[id]
-		check(record["name"] == room["name"] and record["desc"] == MapCatalogue.first_field(room, "description"),
+		var room: Dictionary = map.room_table.record(id)
+		check(record["name"] == room["name"] and record["desc"] == map.room_table.field(id, "description"),
 			"room %s: its name and description" % id)
 		var server: String = str(room["server_id"])
 		var numbered: bool = not server.is_empty()
 		check(record.has("id") == numbered and (server.is_empty() or int(record["id"]) == int(server)),
 			"room %s: MUME's id exactly where the map has one" % id)
-		var terrain: String = MapCatalogue.first_field(room, "terrain")
+		var terrain: String = map.room_table.field(id, "terrain")
 		check(record.get("terrain", "UNDEFINED") == terrain, "room %s: the terrain word, UNDEFINED left out" % id)
 		for direction: String in room["exits"]:
 			var entry: Dictionary = room["exits"][direction]
@@ -102,7 +103,7 @@ func written_map(map: MapCatalogue) -> void:
 	var path: String = test_path("position_sync_map.json")
 	check(SyncMap.write(map, path).is_empty(), "the file is written")
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	check(parsed is Dictionary and ((parsed as Dictionary).get("rooms", []) as Array).size() == map.rooms.size(),
+	check(parsed is Dictionary and ((parsed as Dictionary).get("rooms", []) as Array).size() == map.room_table.size(),
 		"and reads back as {rooms: [...]}")
 	DirAccess.remove_absolute(path)
 
@@ -118,6 +119,46 @@ func placing(map: MapCatalogue) -> void:
 	check(searching["how"] == MapMatch.SEARCHING and searching["room"] == "", "searching names no room")
 	check(match.place(map, {"sync": {"how": "tracked", "room": "999", "count": 1.0}})["room"] == "", "a key the map lacks places nothing")
 	check(match.place(map, {"name": "Somewhere"})["how"] == "", "no id and no sync: nothing")
+
+func unknown_rooms_listed(map: MapCatalogue) -> void:
+	var matcher := MapMatch.new()
+	var listed := UnknownRooms.new()
+	listed.persist = false
+	matcher.unknown_rooms = listed
+	var path: String = test_path("unknown_rooms.json")
+	listed.local_path = path
+	matcher.resolve_room(map, {"serverId": 777001.0})
+	check(listed.entries.is_empty(), "the plain lookup lists nothing")
+	matcher.place(map, {"serverId": 1004.0, "name": "The East Gate"})
+	matcher.place(map, {"name": "Somewhere"})
+	check(listed.entries.is_empty(), "a room the map holds, or a position with no id, is not listed")
+	var lost: Dictionary = {"serverId": 777001.0, "name": "The Halls of Mandos", "sync": {"how": "tracked", "room": "3", "count": 1.0}}
+	check(matcher.place(map, lost)["room"] == "3", "an unknown id still places by the sync, as before")
+	for step: int in 3:
+		matcher.place(map, lost)
+		matcher.note_unplaced(map, lost)
+	check(listed.entries.keys() == ["777001"], "the unknown room is listed once by its server id: %s" % [listed.entries.keys()])
+	var row: Dictionary = listed.entries["777001"]
+	check(str(row.get("name")) == "The Halls of Mandos", "with its name")
+	check(row.size() == 2, "and only a name and the day: %s" % [row])
+	matcher.place(map, {"serverId": 777002.0})
+	matcher.resolve_room(map, {"serverId": 777002.0})
+	matcher.place(map, {"serverId": 777002.0, "name": "A Hall Below"})
+	check(listed.entries.size() == 2 and str(listed.entries["777002"].get("name")) == "A Hall Below",
+		"a name fills a row listed without one: %s" % [listed.entries])
+	matcher.place(map, {"serverId": 777002.0, "name": "Another Name"})
+	check(str(listed.entries["777002"].get("name")) == "A Hall Below", "a row's name is kept once it has one")
+	matcher.note_unplaced(null, lost)
+	matcher.note_unplaced(MapCatalogue.new(), {"serverId": 5.0})
+	check(listed.entries.size() == 2, "no map, or an empty one, lists nothing")
+	listed.persist = true
+	check(listed.save_file() == OK, "the list is saved")
+	var again := UnknownRooms.new()
+	again.local_path = path
+	check(again.load_file() and again.entries.keys().size() == 2 and again.entries.has("777001"), "and read back whole")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(listed.own_file()))
+	listed.free()
+	again.free()
 
 func body_rules() -> void:
 	var body := BodyView.new()

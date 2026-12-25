@@ -523,8 +523,6 @@ func trial_folder() -> String:
 			return folder
 	return ""
 
-## A real bake: heights.json's floors against at() at the room's middle, for rooms the layout holds on the world's ground
-## storey and the bake stamped alone (not in `overlaps`); the grid's cores flat.
 func check_baked(catalogue: MapCatalogue, layout: MapLayout, surface: WorldSurfaceScript) -> void:
 	var rooms: Dictionary = surface.room_heights
 	var compared: int = 0
@@ -538,7 +536,7 @@ func check_baked(catalogue: MapCatalogue, layout: MapLayout, surface: WorldSurfa
 	var index: int = 0
 	for id: String in rooms:
 		index += 1
-		if index % step != 0 or not catalogue.rooms.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0:
+		if index % step != 0 or not catalogue.room_table.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0:
 			continue
 		var middle: Vector2 = layout.rect_of(id).get_center()
 		var got: float = layout.ground.at(middle.x * 16.0, -middle.y * 16.0)
@@ -548,22 +546,20 @@ func check_baked(catalogue: MapCatalogue, layout: MapLayout, surface: WorldSurfa
 			worst = absf(got - want)
 		if absf(got - want) > 0.01 and off.size() < 8:
 			off.append("%s %.3f vs %.3f" % [id, got, want])
-	# The decks the bake fixes (settle_surface()): floor_of() is theirs, off the grid; a room of water stands at its reach level.
 	var decks: int = 0
 	var deck_off: PackedStringArray = []
 	for id: String in surface.room_fixed:
-		if not catalogue.rooms.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.realised(id):
+		if not catalogue.room_table.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.realised(id):
 			continue
 		decks += 1
 		var want: float = float((surface.room_fixed[id] as Dictionary)["floor"]) - layout.storey_of(id) * Grid.LEVEL_HEIGHT
 		if absf(layout.ground.room_floor(id) - want) > 0.001 or TerrainFacts.grid_floor(layout, id):
 			deck_off.append(id)
 	check(decks > 20 and deck_off.is_empty(), "the bake's %d fixed floors (decks) are floor_of() and have no floor from the grid: %s" % [decks, deck_off.slice(0, 8)])
-	# a room of water has one level, its reach's: its floor is that level (water_level_of(), baked_floor())
 	var wet: PackedStringArray = []
 	var waters: int = 0
 	for id: String in surface.water_rooms:
-		if not catalogue.rooms.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0 or (layout.realised(id) and not layout.ground.baked_land_room(id)):
+		if not catalogue.room_table.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0 or (layout.realised(id) and not layout.ground.baked_land_room(id)):
 			continue
 		waters += 1
 		if absf(layout.ground.room_floor(id) - surface.water_level_of(id)) > 0.001:
@@ -586,12 +582,11 @@ func part_e(map_path: String) -> void:
 	check(surface != null and surface.loaded and layout.has_land(), "the real map is loaded on the real surface")
 	if surface == null or not surface.loaded:
 		return
-	# Today's data first: every cell's middle through at() is what land_at() gave.
 	var before: Dictionary = {}
 	var sample: Array[String] = []
-	var step: int = maxi(catalogue.rooms.size() / 130, 1)
+	var step: int = maxi(catalogue.room_table.size() / 130, 1)
 	var index: int = 0
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		index += 1
 		if index % step != 0 or layout.frame_of(id) != MapLayout.WORLD or layout.realised(id) or layout.storey_of(id) != 0 \
 				or layout.dims_of(id) != Vector2.ONE or bool((surface.plates.get(id, {}) as Dictionary).get("slab", false)):
@@ -606,23 +601,14 @@ func part_e(map_path: String) -> void:
 		var cell: Vector3i = layout.cell_of(id)
 		if absf(layout.ground.at_cell(cell) - surface.height_at(cell.x, cell.y)) < 0.001:
 			coarse_ok += 1
-	# With the baked grid on disk (data/world/height_fine.bin, since height-field step 4) the cell's middle is the grid's, not the coarse
-	# cell mean (height.bin is derived from the grid, bands included): this holds only for data without a fine grid. Round 1.
 	if surface.fine == null:
 		check(coarse_ok == sample.size(), "today's data: land_at() through GroundHeight is height_at() on all %d rooms' cells" % sample.size())
 	else:
-		# RETIRED PIN (height tests, 2026-10-17; docs/tasks/archive/height-field/tests.md): "the cell's middle within 3 of the coarse
-		# cell mean" held while a room was a flat block filling its cell. With the solved surface a plate is a blob in the
-		# cell and a cut or a slope may run through the rest, so the cell's mean (height.bin, derived from the grid) is no
-		# measure of the middle (one of 50 cells: a cliff room). The middle is held to the room's floor below
-		# ("floor_of() is at() at the room's middle") and map-wide by tests/height_invariants_smoke.gd (plates, floors).
 		var worst_mean: float = 0.0
 		for id: String in sample:
 			var cell: Vector3i = layout.cell_of(id)
 			worst_mean = maxf(worst_mean, absf(layout.ground.at_cell(cell) - surface.height_at(cell.x, cell.y)))
 		print("  the baked grid: the cell's middle against the coarse cell mean, worst %.2f of %d rooms' cells (%d equal); not held" % [worst_mean, sample.size(), coarse_ok])
-	# The fine grid: a bake's, where one is at hand (--fine=DIR, else step 1's trial in storage), else today's heights made
-	# four times finer.
 	var kept: Array = [surface.fine, surface.room_heights, surface.room_fixed]
 	var trial: String = trial_folder()
 	var baked: bool = false
@@ -649,7 +635,6 @@ func part_e(map_path: String) -> void:
 	var floors_off: Array[String] = []
 	for id: String in sample:
 		var middle: Vector2 = layout.rect_of(id).get_center()
-		# A room of water stands at its reach's level (GroundHeight.baked_floor(); water.json), not at the bed the grid holds there.
 		var level: float = layout.ground.reach_level(id)
 		var expected: float = level if not is_nan(level) else layout.ground.at(middle.x * 16.0, -middle.y * 16.0)
 		if absf(layout.ground.room_floor(id) - expected) < 0.0005:
@@ -659,26 +644,22 @@ func part_e(map_path: String) -> void:
 				layout.ground.reach_level(id), layout.ground.is_fixed(id)])
 	check(floors_ok == sample.size(), "floor_of() is at() at the room's middle on storey 0, a room of water its reach's level (%d rooms): %s" % [floors_ok, floors_off])
 	var upstairs: String = ""
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) == MapLayout.WORLD and not layout.realised(id) and layout.storey_of(id) != 0 \
 				and is_nan(surface.atop_floor(id)) and not surface.water_decks.has(id) and not surface.room_fixed.has(id):
 			upstairs = id
 			break
 	if not upstairs.is_empty():
-		# The bake writes an entry for the layout's stacked rooms too (reason "stacked:<id>", since 961d2ef57), so the real
-		# room's entry is taken away here rather than looked for: this is about what a room without one reads.
 		var kept_fixed: Dictionary = surface.room_fixed
 		surface.room_fixed = {}
 		surface.room_heights = {}
 		check(is_nan(layout.ground.baked_floor(upstairs)), "a room off storey 0 with no heights.json entry has no floor from the grid (room %s)" % upstairs)
-		# An entry names its storey (GroundHeight.baked_floor()): one without is of a room since put on another storey.
 		surface.room_heights = {upstairs: {"floor": 91.25, "storey": layout.storey_of(upstairs) + 1}}
 		check(is_nan(layout.ground.baked_floor(upstairs)), "nor with an entry naming another storey")
 		surface.room_fixed = kept_fixed
 		surface.room_heights = {upstairs: {"floor": 91.25, "storey": layout.storey_of(upstairs)}}
 		check(is_equal_approx(layout.ground.baked_floor(upstairs), 91.25),
 			"and with one naming its storey, its floor is heights.json's (room %s, storey %d)" % [upstairs, layout.storey_of(upstairs)])
-	# A plate's floor is a slab where the bake says so (surface.json plates[].slab), never by the river under it alone.
 	var dry: String = ""
 	for id: String in sample:
 		if is_nan(layout.ground.reach_level(id)) and is_nan(surface.atop_floor(id)) and not surface.water_decks.has(id) and not surface.room_fixed.has(id):
@@ -693,7 +674,6 @@ func part_e(map_path: String) -> void:
 		surface.plates = {dry: {"f": land_floor + 7.5, "built_floor": true}}
 		check(is_equal_approx(layout.ground.baked_floor(dry), land_floor), "and without the bake's word on the land (room %s)" % dry)
 		surface.plates = kept_plates
-	# The floor meshes.
 	var vertices: int = 0
 	var worst: float = 0.0
 	for id: String in sample:
@@ -713,7 +693,6 @@ func part_e(map_path: String) -> void:
 			worst = maxf(worst, absf(floor_y + point.y - expected))
 			vertices += 1
 	check(vertices > 0 and worst < 0.005, "the floor meshes of %d rooms: %d vertices, each at at() (worst %.5f)" % [sample.size(), vertices, worst])
-	# Cut by an opening, the vertices on the opening's lines are the bilinear of the lattice: within a hundredth.
 	var any: String = sample[0]
 	var cut: Array[Rect2] = [Rect2(-2.5, -1.5, 3.0, 2.0)]
 	var arrays: Array = GroundProducer.relief_arrays(TerrainFacts.flat_relief(catalogue, any), cut, 0.0, PackedFloat32Array(), TerrainFacts.land_edge(catalogue, any))
@@ -722,13 +701,12 @@ func part_e(map_path: String) -> void:
 	for point: Vector3 in (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array):
 		cut_worst = maxf(cut_worst, absf(layout.ground.room_floor(any) + point.y - layout.ground.at(cell.x * 16.0 + point.x, -cell.y * 16.0 + point.z)))
 	check(cut_worst < 0.05, "a floor cut by an opening stands within %.3f of at() on its added lines" % cut_worst)
-	# The ways up and down of the block, in open country, against the ground under their footprints.
 	var overlay: MapOverlay = app.overlay
 	var cache: Dictionary = {}
 	var ways: int = 0
 	var other: int = 0
 	var out_of: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var cell_id: Vector3i = layout.cell_of(id)
 		if cell_id.x < 430 or cell_id.x > 470 or cell_id.y < -75 or cell_id.y > -40 or not TerrainFacts.grid_floor(layout, id) \
 				or MapPresentation.is_indoor(catalogue, overlay, id, layout):
@@ -755,7 +733,6 @@ func part_e(map_path: String) -> void:
 				out_of.append("%s %s %.2f" % [id, direction, floor_y - low])
 	print("  (%d more ways up or down in the block are of other kinds, built at their anchors' heights)" % other)
 	check(ways > 0 and out_of.is_empty(), "%d openings and stairs up or down in the block stand within 0.3 of the lowest ground under their footprint: %s" % [ways, out_of.slice(0, 10)])
-	# Put the real surface back.
 	surface.fine = kept[0]
 	surface.room_heights = kept[1]
 	surface.room_fixed = kept[2]

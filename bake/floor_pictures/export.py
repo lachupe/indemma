@@ -9,7 +9,6 @@ from bake.floor_pictures import file, kinds, picture
 from bake.shared.store import Store, store_path
 
 STEP = "floor_pictures_export"
-INPUTS = (kinds.PICTURE,)
 
 
 def file_sha(path):
@@ -33,17 +32,17 @@ def contents(tx):
 
 def run(store, world, say=print):
     out = os.path.join(world, kinds.OUT)
+    rows, blobs = contents(store.reader())
+    data = file.pack_file(rows, blobs)
+    made = {"file": hashlib.sha256(data).hexdigest()}
     with store.tx() as tx:
-        held = tx.get(kinds.EXPORT, kinds.OUT)
-        code = kinds.writing_key()
-        if not kinds.forced() and held and held.get("code") == code and "seen" in held and not tx.changed(INPUTS, held["seen"]) and os.path.isfile(out) and file_sha(out) == held["file"]:
-            say("floor pictures: %s is the rows' file already" % out)
-            return False
-        rows, blobs = contents(tx)
-        data = file.pack_file(rows, blobs)
-        with open(out, "wb") as handle:
-            handle.write(data)
-        tx.put(kinds.EXPORT, kinds.OUT, {"file": file_sha(out), "code": code, "seen": tx.seq_now()}, STEP)
+        if tx.get(kinds.EXPORT, kinds.OUT) != made:
+            tx.put(kinds.EXPORT, kinds.OUT, made, STEP)
+    if os.path.isfile(out) and file_sha(out) == made["file"]:
+        say("floor pictures: %s is the rows' file already" % out)
+        return False
+    with open(out, "wb") as handle:
+        handle.write(data)
     say("floor pictures: %d rows, %d with a picture, %.2f MB -> %s" % (len(rows), sum(1 for row in rows if row[3]), len(data) / 1e6, out))
     return True
 

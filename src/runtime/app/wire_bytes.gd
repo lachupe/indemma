@@ -2,7 +2,10 @@ class_name WireBytes
 extends RefCounted
 
 const LOGIN: String = Protocol.CHAR_LOGIN + " "
-const BEFORE_MOST: int = 24
+const CODE_MOST: int = 128
+const BEFORE_MOST: int = CODE_MOST + 8
+const CHAIN_SPELLINGS: int = 2
+const ESCAPED: String = "u001b"
 const VERBS: Dictionary[int, String] = {TelnetLines.DO: "DO", TelnetLines.DONT: "DONT", TelnetLines.WILL: "WILL", TelnetLines.WONT: "WONT"}
 const OPTIONS: Dictionary[int, String] = {TelnetLines.ECHO: "ECHO", 24: "TTYPE", 31: "NAWS", 39: "NEW-ENVIRON", TelnetLines.CHARSET: "CHARSET",
 	70: "MSSP", 86: "MCCP2", TelnetLines.GMCP: "GMCP"}
@@ -89,22 +92,54 @@ static func begun(bytes: PackedByteArray, secrets: Array[PackedStringArray]) -> 
 			if same(bytes, bytes.size() - length, spelling, 0, length):
 				from = mini(from, bytes.size() - length)
 				break
+	var longest: int = 0
+	for spelling: PackedByteArray in written:
+		longest = maxi(longest, spelling.size())
+	var limit: int = maxi(0, bytes.size() - longest * CHAIN_SPELLINGS - BEFORE_MOST)
 	var moved: bool = from < bytes.size()
 	while moved:
 		moved = false
 		for spelling: PackedByteArray in written:
 			var at: int = place_of(bytes, spelling, maxi(0, from - spelling.size() + 1))
-			if at >= 0 and at < from:
+			if at >= limit and at < from:
 				from = at
 				moved = true
-	return bytes.size() - from
+	return bytes.size() - escape_start(bytes, from)
+
+static func escape_start(bytes: PackedByteArray, from: int) -> int:
+	if from <= 0 or from >= bytes.size():
+		return from
+	if bytes[from - 1] == 92 and bytes[from] in [98, 102, 110, 114, 116, 118]:
+		return from - 1
+	if bytes[from] != 0x6D and not in_code(bytes[from]):
+		return from
+	var at: int = from
+	while at > 0 and from - at < BEFORE_MOST and in_code(bytes[at - 1]):
+		at -= 1
+	if at == 0 or bytes[at - 1] != 0x5B:
+		return from
+	if at >= 2 and bytes[at - 2] == 27:
+		return at - 2
+	var opening: PackedByteArray = ("\\" + ESCAPED).to_utf8_buffer()
+	if at > opening.size() and same(bytes, at - 1 - opening.size(), opening, 0, opening.size()):
+		return at - 1 - opening.size()
+	return from
+
+static func in_code(letter: int) -> bool:
+	return letter == 0x3B or (letter >= 48 and letter <= 57)
 
 static func open_colour(bytes: PackedByteArray) -> int:
-	var from: int = bytes.rfind(27)
+	return mini(open_code(bytes, bytes.rfind(27), 1), open_code(bytes, bytes.rfind(92), 1 + ESCAPED.length()))
+
+static func open_code(bytes: PackedByteArray, from: int, opening: int) -> int:
 	if from < 0 or bytes.size() - from > BEFORE_MOST:
 		return bytes.size()
 	for at: int in range(from + 1, bytes.size()):
-		if bytes[at] != 0x3B and bytes[at] != 0x5B and (bytes[at] < 48 or bytes[at] > 57):
+		var letter: int = bytes[at]
+		if at < from + opening:
+			if folded(letter) != ESCAPED.unicode_at(at - from - 1):
+				return bytes.size()
+		elif letter != 0x3B and letter != 0x5B and (letter < 48 or letter > 57):
 			return bytes.size()
 	return from
 
@@ -178,7 +213,7 @@ static func masked_entry(entry: Dictionary, bytes: PackedByteArray) -> Dictionar
 		return entry
 	var told: Dictionary = {"size": was.size()}
 	told.merge(entry, true)
-	told["bytes"] = Marshalls.raw_to_base64(bytes)
+	told["bytes"] = Marshalls.raw_to_base64(bytes) if not bytes.is_empty() else ""
 	told["masked"] = true
 	return told
 

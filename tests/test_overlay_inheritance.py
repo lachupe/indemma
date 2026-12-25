@@ -12,7 +12,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 
 from bake.layout_py import layout_found, map_catalogue, overlay_reads, rule_views
-from bake.room_rules.room_facts import world
+from bake.room_rules.room_facts import props_shown, world
 from bake.room_rules.room_facts.overlay import Inheritance, look_patches, inherited
 import test_layout_g1
 
@@ -112,6 +112,51 @@ class Bridges(unittest.TestCase):
         shown = layout_found.props_shown(rooms, by_terrain, {"1": "ROAD", "2": "FIELD", "3": "ROAD"}.get)
         self.assertEqual(layout_found.bridges_among(rooms, by_terrain, shown), ["1"])
         self.assertEqual(layout_found.decks_among({"1": [["a", "b", 0]], "2": [["c", "d", 1]]}, shown), {"1": [["a", "b", 0]]})
+
+
+class PropsShown(unittest.TestCase):
+    OTHER = next(kind for kind in KINDS if not world.is_span(kind) and kind != PROP)
+    SPAN2 = next(kind for kind in KINDS if world.is_span(kind) and kind != SPAN)
+
+    def names(self, patch, draws_doorway=None):
+        return props_shown.shown_names("1", patch, draws_doorway)
+
+    def test_a_reading_replaces_the_prop_of_its_kind_and_a_span_replaces_a_span(self):
+        baked = [{"prop": PROP}, {"prop": SPAN}, {"prop": self.OTHER}]
+        self.assertEqual(self.names({"baked_props": baked, "add": [PROP + ":new"]}), [SPAN, self.OTHER, PROP + ":new"])
+        self.assertEqual(self.names({"baked_props": baked, "add": [self.SPAN2]}), [PROP, self.OTHER, self.SPAN2])
+
+    def test_listed_props_stand_in_for_the_baked_ones_and_the_hand_adds_to_either(self):
+        patch = {"props": [PROP], "baked_props": [{"prop": self.OTHER}], "hand": [self.OTHER]}
+        self.assertEqual(self.names(patch), [PROP, self.OTHER])
+
+    def test_a_removed_numbered_prop_a_suppressed_name_or_kind_and_a_seeded_one_are_left_out(self):
+        baked = [{"prop": PROP}, {"prop": PROP}, {"prop": self.OTHER + ":x"}, {"prop": SPAN, "origin": "seeded"}]
+        self.assertEqual(self.names({"baked_props": baked, "remove": ["baked:%s#1" % PROP]}), [PROP, self.OTHER + ":x"])
+        self.assertEqual(self.names({"baked_props": baked, "suppress": [self.OTHER]}), [PROP, PROP])
+        self.assertEqual(self.names({"baked_props": baked, "hand": [PROP], "suppress": [PROP]}), [self.OTHER + ":x", PROP])
+
+    def test_a_stale_fingerprint_keeps_a_removed_prop_shown(self):
+        patch = {"baked_props": [{"prop": PROP, "evidence": "now"}], "remove": ["baked:%s#0" % PROP]}
+        self.assertEqual(self.names(patch), [])
+        patch["fingerprints"] = {"baked:%s#0" % PROP: "00000000"}
+        self.assertEqual(self.names(patch), [PROP])
+
+    def test_a_doorway_is_left_out_only_where_the_caller_says_a_place_draws_it(self):
+        patch = {"baked_props": [{"prop": "archway@north"}, {"prop": PROP}]}
+        self.assertEqual(self.names(patch), ["archway@north", PROP])
+        self.assertEqual(self.names(patch, lambda rid, name: name == "archway@north"), [PROP])
+
+    def test_the_room_rules_and_the_paths_decide_by_the_one_rule(self):
+        patch = {"baked_props": [{"prop": PROP}, {"prop": "archway@east"}], "add": [self.SPAN2], "suppress": [PROP]}
+        rules = types.SimpleNamespace(resolve=lambda rid: patch)
+        rules.room_items = lambda rid: world.World.room_items(rules, rid)
+        self.assertEqual(world.World.room_props(rules, "1"), ["archway@east", self.SPAN2])
+        portal = {"dir": "east", "look": "model", "icon": ""}
+        layout = types.SimpleNamespace(doors=types.SimpleNamespace(portals_from={"1": [portal]}))
+        view = types.SimpleNamespace(field=lambda rid, key: AREAS[rid])
+        reads = overlay_reads.OverlayReads(layout, types.SimpleNamespace(data=data(rooms={"1": patch})), view, never)
+        self.assertEqual(reads.room_props("1"), [self.SPAN2])
 
 
 class Terrain(unittest.TestCase):

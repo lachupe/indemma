@@ -250,6 +250,36 @@ func check_dry_profile() -> void:
 			wall = true
 	check(slope and wall, "Both a continuous grade and a retained steep edge reach the mesh")
 
+func highest_drawn(land: FrameLandFile, shown: int) -> float:
+	var highest: float = -INF
+	var ground: Array = FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], shown)["ground"]
+	var points: PackedVector3Array = ground[0]
+	for point: Vector3 in points:
+		highest = maxf(highest, point.y)
+	return highest
+
+func check_hill_over_cave() -> void:
+	var land := FrameLandFile.new()
+	check(land.from_raw(made_up()), "The hill fixture loads")
+	for k: int in [2, 3, 6, 7]:
+		land.body.encode_s16(2 * k, 4000)
+		land.body.encode_s8(40 + k, 0)
+	land.header["shells"] = {"f": {"west": 0, "north": 0, "wide": 2, "deep": 1, "count": 8, "storeys": {"0": 48, "1": 49}}}
+	land.body.append(0)
+	land.body.append(0x33)
+	check(is_equal_approx(highest_drawn(land, 0), 40.0), "The hill stands whole over the cave while the ground storey is shown")
+	check(highest_drawn(land, 1) <= FrameLandFile.cut_level(land.header, 1), "No land stands over the cave while its own storey is shown")
+	for shown: int in [0, 1]:
+		var kinds := land.kinds_on(&"f", shown)
+		var rock: PackedByteArray = land.cap_of(&"f", shown)["rock"]
+		check(kinds[2] == (FrameLand.ROCK if shown else FrameLand.OPEN) and rock[2] == shown, "The land and the surround agree on the hill")
+	var bare := FrameLandFile.new()
+	bare.header = land.header.duplicate(true)
+	bare.body = land.body.duplicate()
+	bare.body[49] = 0
+	bare.loaded = true
+	check(is_equal_approx(highest_drawn(bare, 1), 40.0), "A hill that holds no cave stays while the storey over the ground is shown")
+
 func run() -> void:
 	var stacked := FrameLandFile.new()
 	check(stacked.from_raw(made_up()), "Stacked room fixture loads")
@@ -260,6 +290,7 @@ func run() -> void:
 		var surround: PackedByteArray = stacked.cap_of(&"f", shown)["rock"]
 		check(surface[2] == (FrameLand.ROCK if shown else FrameLand.OPEN) and surround[2] == shown, "Ground and rock agree across storey changes")
 		check(surface[3] == FrameLandFile.SHELL and surround[3] == 1, "The cave shell retains its own storey mask")
+	check_hill_over_cave()
 	check_dry_profile()
 	check_socket()
 	check_open_corners()
@@ -481,7 +512,7 @@ func check_cut(land: FrameLandFile) -> void:
 		for k: int in range(land.point_count(&"f")):
 			if land.storey_at_index(&"f", k) <= shown:
 				own = maxf(own, land.height_at_index(&"f", k))
-		var most: float = maxf(FrameLand.cut_level(land.header, shown), own)
+		var most: float = maxf(FrameLandFile.cut_level(land.header, shown), own)
 		var drawn: float = -INF
 		for point: Vector3 in (FrameLand.make(land, &"f", Vector3i.ZERO, [Color(0.4, 0.5, 0.3)], shown)["ground"] as Array)[0]:
 			drawn = maxf(drawn, point.y)
@@ -502,7 +533,7 @@ func check_floors(land: FrameLandFile) -> void:
 	var inner: Rect2 = rect.grow(-0.01)
 	var storeys: Array = land.entry(&"f")["storeys"]
 	for shown: int in range(int(storeys[0]), int(storeys[1]) + 1):
-		for floor: float in [FrameLand.cut_level(land.header, shown) - 0.1, 0.0, -2.0]:
+		for floor: float in [FrameLandFile.cut_level(land.header, shown) - 0.1, 0.0, -2.0]:
 			var floors: Array = [{"rect": rect, "floor": floor}]
 			var over: float = -INF
 			var west: float = -INF
@@ -521,7 +552,8 @@ func check_rock_kinds() -> void:
 	check(land.from_raw(made_up_wide(true)), "the made-up file with rock in the east decodes (%s)" % land.reason)
 	var holes: Array[Dictionary] = [{"rect": Rect2(72.0, 56.0, 32.0, 32.0), "floor": 3.0, "sky": InstanceSurround.OPEN},
 		{"rect": Rect2(8.0, 8.0, 16.0, 16.0), "floor": 3.0, "sky": InstanceSurround.UNDERGROUND}]
-	var field := SurroundField.new(holes, {"land_cap": {"file": land, "frame": "w", "origin": Vector3i.ZERO}}, 1)
+	var look: Dictionary = {"land_cap": {"file": land, "frame": "w", "origin": Vector3i.ZERO}}
+	var field := SurroundField.new(holes, look, 1)
 	var said: Array[String] = []
 	for at: Vector2 in [Vector2(28.0, 120.0), Vector2(44.0, 36.0), Vector2(120.0, 120.0)]:
 		field.sample(at)
@@ -534,6 +566,25 @@ func check_rock_kinds() -> void:
 		if field.s_rockness < 0.999:
 			said.append("%s %.2f" % [at, field.s_rockness])
 	check(said.is_empty(), "Rock of the bake's kinds, and past a border of it, is the surround's rock: %s" % [said])
+	check(field.over_land_gap(Vector3(148.0, 0.0, 36.0), Vector3(156.0, 0.0, 36.0), Vector3(148.0, 0.0, 40.0)),
+		"a face with one corner over what the land leaves to the rock is the rock's, its other corners over open land (FIX.1471)")
+	check(not field.over_land_gap(Vector3(140.0, 0.0, 36.0), Vector3(152.0, 0.0, 36.0), Vector3(140.0, 0.0, 40.0)),
+		"a face that only reaches the border of it is the land's")
+	var made: Dictionary = SurroundMesh.make(holes, look, 1)
+	var gapped: int = 0
+	var ground_faces: PackedVector3Array = SurroundMesh.mesh_of(made["ground_arrays"]).get_faces()
+	for first: int in range(0, ground_faces.size(), 3):
+		gapped += 1 if field.over_land_gap(ground_faces[first], ground_faces[first + 1], ground_faces[first + 2]) else 0
+	check(ground_faces.size() > 0 and gapped == 0, "no face of the surround's ground reaches over what the land leaves to the rock: %d of %d" % [gapped, ground_faces.size() / 3])
+	var over_open: int = 0
+	var rock_faces: PackedVector3Array = SurroundMesh.mesh_of(made["rock_arrays"]).get_faces()
+	for first: int in range(0, rock_faces.size(), 3):
+		for corner: int in range(3):
+			field.sample(Vector2(rock_faces[first + corner].x, rock_faces[first + corner].z))
+			if field.s_rockness < 0.001:
+				over_open += 1
+				break
+	check(over_open > 0, "the surround's rock holds a face with a corner over open land: %d of %d" % [over_open, rock_faces.size() / 3])
 
 func check_rock_cap(land: FrameLandFile) -> void:
 	var cap: Dictionary = land.cap_of(&"f")

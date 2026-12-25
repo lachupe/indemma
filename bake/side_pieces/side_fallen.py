@@ -1,5 +1,6 @@
 """FEAT.318: fallen fences and the people of a ruin course (split from bake/side_pieces/side_pieces.py). The functions take the `side_pieces` module as `sp`."""
 
+from bake.room_rules import wall_kits
 from bake.shared import side_key
 from bake.surface import desolation
 from bake.side_pieces import gap_rule
@@ -23,7 +24,7 @@ def ruin_makes(edges):
     stands in their ruined wall (side_stones.ruin_mesh()); every other edge's is the Mannish one."""
     out = {}
     for e in edges:
-        kits = [str((e.get(f) or {}).get("face_kit") or (e.get(f) or {}).get("kit") or "") for f in ("kit_a", "kit_b")]
+        kits = [wall_kits.people_kit(str((e.get(f) or {}).get("face_kit") or (e.get(f) or {}).get("kit") or "")) for f in ("kit_a", "kit_b")]
         for make in ("numenorean", "elven"):
             if any(k.startswith(make) for k in kits):
                 out[e["key"]] = make

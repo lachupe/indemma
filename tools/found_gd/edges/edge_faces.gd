@@ -7,7 +7,7 @@ const LOOP: String = "loop"
 const INTO: StringName = &"edge_faces_into"
 
 static func of(catalogue: MapCatalogue, layout: MapLayout, id: String, direction: String) -> PackedStringArray:
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return []
 	var far: String = RoomWays.far_end(catalogue, id, direction)
 	var back: String = MapPresentation.opposite(direction)
@@ -36,14 +36,14 @@ static func claimer_of(catalogue: MapCatalogue, layout: MapLayout, far: String, 
 	if side >= 0 and layout != null:
 		for neighbour: Variant in layout.beside(far, side):
 			var other: String = str(neighbour)
-			if other != far and catalogue.rooms.has(other) and leads(catalogue, other, direction, far):
+			if other != far and catalogue.room_table.has(other) and leads(catalogue, other, direction, far):
 				return other
 	var found: PackedStringArray = leaders(catalogue, far, back, direction)
 	return found[0] if not found.is_empty() else ""
 
 static func leads(catalogue: MapCatalogue, id: String, direction: String, to: String) -> bool:
 	var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
-	return MapPresentation.visible_exit(entry) and to in entry.get("outgoing", [])
+	return MapPresentation.visible_exit(entry) and to in catalogue.known_outgoing(id, direction)
 
 static func leaders(catalogue: MapCatalogue, far: String, back: String, direction: String) -> PackedStringArray:
 	var into: Variant = catalogue.derived_get(INTO, "")
@@ -57,14 +57,14 @@ static func leaders(catalogue: MapCatalogue, far: String, back: String, directio
 
 static func _index(catalogue: MapCatalogue) -> Dictionary:
 	var index: Dictionary = {}
-	for room: Variant in catalogue.rooms.keys():
-		var exits: Dictionary = catalogue.rooms[room]["exits"]
+	for room: Variant in catalogue.room_table.ids():
+		var exits: Dictionary = catalogue.room_table.exits(room)
 		for d: Variant in exits.keys():
 			var entry: Dictionary = exits[d]
 			if not MapPresentation.visible_exit(entry):
 				continue
-			for target: Variant in entry.get("outgoing", []):
-				var at: String = str(target) + ":" + MapPresentation.opposite(str(d)) + ":" + str(d)
+			for target: String in catalogue.room_table.outgoing(str(room), str(d)):
+				var at: String = target + ":" + MapPresentation.opposite(str(d)) + ":" + str(d)
 				var list: Array = index.get(at, [])
 				list.append(str(room))
 				index[at] = list

@@ -1,6 +1,7 @@
 """BAKE.2 / SS-2: the bake's code is its entries' import graph (bake/shared/manifest.py), and the quick tile cache
 (world_bake.py --surface-cache) misses when the code or anything a tile reads changes."""
 # reads: world
+import itertools
 import json
 import os
 import sys
@@ -18,13 +19,14 @@ from bake.shared import code_ran, found_layer, manifest, step_rows  # noqa: E402
 from bake import bake_inputs  # noqa: E402
 
 
+_STAMPS = itertools.count(1_000_000_000, 1_000_000_000)
+
+
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    before = os.stat(path).st_mtime_ns if os.path.exists(path) else 0
     with open(path, "w") as handle:
         handle.write(text)
-    stat = os.stat(path)
-    os.utime(path, ns=(stat.st_atime_ns, max(stat.st_mtime_ns, before) + 1_000_000_000))
+    os.utime(path, ns=(0, next(_STAMPS)))
 
 
 class CodeKey(unittest.TestCase):

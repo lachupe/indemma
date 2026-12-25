@@ -23,8 +23,9 @@ const STEP_CODE: Array[String] = ["res://bake"]
 const STEP_SUFFIXES: Array[String] = [".py", ".c", ".cpp", ".json"]
 const ROWS_CODE: Array[String] = ["res://bake/shared/game_rows.py", "res://bake/shared/game_defaults.py", "res://bake/shared/game_file.py", "res://bake/shared/godot_bytes.py", "res://bake/shared/godot_variant.py"]
 const WAYS_CODE: Array[String] = ["res://bake", "res://tools/found_gd", "res://src"]
-const STEP_DATA: Array[String] = ["res://data/vocab", "res://data/props", "res://data/world/bake.json", "res://data/world/rule_settings.json"]
+const STEP_DATA: Array[String] = ["res://data/vocab", "res://data/props", "res://data/world/bake.json", "res://data/world/rule_settings.json", "res://data/house_kit/plots"]
 const CACHE: String = "baked-fixture-cache"
+const LEFT_OUT: String = "left_out_houses.txt"
 
 
 static func folder_for(name: String) -> String:
@@ -125,6 +126,7 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 	if code != 0:
 		var detail: String = "".join(printed).strip_edges()
 		return "fixture bake failed (exit %d)%s" % [code, ": " + detail if not detail.is_empty() else ""]
+	_say_left_out(folder)
 	return ""
 
 
@@ -137,10 +139,12 @@ static func world(map_path: String, layers: Array[String], edited_overlay: Strin
 		hashing.update(("\n%s %s" % [layer, _stamp(layer)]).to_utf8_buffer())
 	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("world-" + hashing.finish().hex_encode())
 	if _whole_world(folder):
+		_say_left_out(folder)
 		return {"folder": folder}
 	var stale: String = folder + "-stale-%d" % OS.get_process_id()
 	if DirAccess.rename_absolute(folder, stale) == OK:
 		if _whole_world(stale) and DirAccess.rename_absolute(stale, folder) == OK:
+			_say_left_out(folder)
 			return {"folder": folder}
 		_remove_tree(stale)
 	var making: String = folder + "-%d" % OS.get_process_id()
@@ -152,6 +156,12 @@ static func world(map_path: String, layers: Array[String], edited_overlay: Strin
 	if not _whole_world(folder):
 		return {"error": "the fixture world at %s lacks its layout, overlay, edges or way records after its bake" % folder}
 	return {"folder": folder}
+
+
+static func _say_left_out(folder: String) -> void:
+	var path: String = folder.path_join(LEFT_OUT)
+	if FileAccess.file_exists(path):
+		print(FileAccess.get_file_as_string(path).strip_edges())
 
 
 static func _whole_world(folder: String) -> bool:
@@ -204,7 +214,7 @@ static func layout_file(catalogue: MapCatalogue, folder: String) -> String:
 
 
 static func overlay_file(overlay: MapOverlay, catalogue: MapCatalogue, folder: String) -> String:
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	var raw: Dictionary = {
 		"room_ids": ids,
@@ -338,8 +348,7 @@ static func land_box(layout: MapLayout) -> Array[int]:
 	var low := Vector2i(0, 0)
 	var high := Vector2i(0, 0)
 	var first: bool = true
-	for key: Variant in layout.rooms:
-		var id: String = str(key)
+	for id: String in layout.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD:
 			continue
 		var cell := Vector2i(layout.cell_of(id).x, layout.cell_of(id).y)
@@ -635,13 +644,13 @@ static func _table(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 static func _map_of(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var trees: Array[String] = []
 	var people: Dictionary = {}
-	for key: Variant in catalogue.rooms:
+	for key: String in catalogue.room_table.ids():
 		if RoomFacts.up_a_tree(catalogue, overlay, str(key)):
 			trees.append(str(key))
 		var folk: String = PlacePeople.of(catalogue, str(key))
 		if not folk.is_empty():
 			people[str(key)] = [folk, PlacePeople.by(catalogue, str(key))]
-	return {"rooms": catalogue.rooms, "overlay": overlay.data, "found": {"facts": {"aloft": trees}}, "people": people}
+	return {"rooms": catalogue.room_table.records(), "overlay": overlay.data, "found": {"facts": {"aloft": trees}}, "people": people}
 
 
 static func ways(catalogue: MapCatalogue, overlay: MapOverlay = null) -> String:
@@ -731,7 +740,7 @@ static func _settle(making: String, folder: String) -> void:
 static func _edges_refused(catalogue: MapCatalogue) -> String:
 	if catalogue.layout == null:
 		return "the made-up map has no layout to bake its edges on"
-	var named: Array = catalogue.rooms.keys().filter(func(id: Variant) -> bool: return not str(id).is_valid_int())
+	var named: Array = catalogue.room_table.ids().filter(func(id: Variant) -> bool: return not str(id).is_valid_int())
 	if not named.is_empty():
 		return "the edge step reads MMapper's integer room ids, not %s" % str(named.slice(0, 5))
 	return ""
@@ -768,6 +777,10 @@ static func _write_edges(given: String, folder: String, land_dir: String = "") -
 
 
 static func code_key() -> String:
+	return _key_of(code_files())
+
+
+static func code_files() -> Array[String]:
 	var files: Array[String] = []
 	for root: String in STEP_CODE:
 		for suffix: String in STEP_SUFFIXES:
@@ -777,7 +790,7 @@ static func code_key() -> String:
 			_gather(path, "", files)
 		else:
 			files.append(path)
-	return _key_of(files)
+	return files
 
 
 static func ways_key() -> String:

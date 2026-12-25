@@ -92,7 +92,7 @@ func drawn_kinds(view: MapRoomView) -> Dictionary:
 
 func choose_rooms() -> void:
 	var layer: FeatureLayer = FeatureLayer.of(catalogue)
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		var entries: Array = layer.entries_of(OverlayKeys.stable_key(catalogue, id))
@@ -214,7 +214,7 @@ func check_ways_and_people() -> void:
 	for key: Variant in layer.rooms:
 		by_key[str(key)] = true
 	var checked: int = 0
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		if checked >= WAY_ROOMS:

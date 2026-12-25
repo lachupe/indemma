@@ -168,12 +168,10 @@ static func load_world(map_path: String, layers: Array[String], edited: String =
 		land = "the land was not made for this map"
 	return {"catalogue": result.catalogue, "overlay": result.overlay, "surface": result.surface, "land": land}
 
-## The drawn rooms of the world's frame on `levels` (every level when empty), in `cells` (everywhere when it has no
-## area), sorted by id; with `limit`, that many of them spread evenly over the sorted list.
 static func listed(catalogue: MapCatalogue, levels: Array[int], cells: Rect2i, limit: int = 0) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
 	var ids: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or not catalogue.drawn(id):
 			continue
 		var cell: Vector3i = layout.cell_of(id)
@@ -207,9 +205,6 @@ static func sample(catalogue: MapCatalogue, ids: Array[String], count: int) -> A
 		chosen[beside_land[rng.randi_range(0, beside_land.size() - 1)]] = true
 	return beside_land.filter(func(id: String) -> bool: return chosen.has(id))
 
-## The lines of `ids` (FIELDS, tab-separated), the rooms of `building` built alone as tools/room_signatures.gd builds
-## them and signed (built_fields()). `tree` holds the views while they are signed. With `telling`, a line every
-## 5,000 rooms.
 static func collect(catalogue: MapCatalogue, overlay: MapOverlay, ids: Array[String], building: Array[String], tree: SceneTree,
 		telling: bool = false) -> PackedStringArray:
 	var buildings := BuildingIndex.new()
@@ -222,7 +217,7 @@ static func collect(catalogue: MapCatalogue, overlay: MapOverlay, ids: Array[Str
 		var row: Dictionary = land_fields(catalogue, id)
 		row.merge(built_fields(catalogue, overlay, id, buildings, tree) if wanted.has(id) else not_built())
 		row["id"] = id
-		row["name"] = str((catalogue.rooms[id] as Dictionary).get("name", "")).replace("\t", " ").replace("\n", " ")
+		row["name"] = catalogue.room_table.name_of(id).replace("\t", " ").replace("\n", " ")
 		var words: PackedStringArray = []
 		for field: String in FIELDS:
 			words.append(str(row[field]))

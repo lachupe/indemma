@@ -83,7 +83,7 @@ func run() -> void:
 	var map: MapCatalogue = app.catalogue
 	DiscoveryPolicy.of(map).configure(map, {}, false)
 	for id: String in PLACES:
-		if not map.rooms.has(id):
+		if not map.room_table.has(id):
 			skip("the map has no room %s" % id)
 			return
 	var window: MapWindow = app.window
@@ -108,8 +108,6 @@ func run() -> void:
 					if not window.views.has(other) or seen.has(other + "/" + id + "/" + str((side + 2) % 4)):
 						continue
 					seen[id + "/" + other + "/" + str(side)] = true
-					# Two rooms drawn smaller than their cells each lay their own run at their own scale along their part of the line
-					# (RoomBorders.shared_edges()); a full room against a small one keeps its copy, and the window shows one of the two.
 					if map.layout.scale_of(id) < 1.0 - MapLayout.RECT_EPSILON and map.layout.scale_of(other) < 1.0 - MapLayout.RECT_EPSILON:
 						continue
 					if SidePieces.drawn_in(map, id, side) or SidePieces.drawn_in(map, other, (side + 2) % 4):
@@ -133,8 +131,8 @@ func run() -> void:
 						continue
 					built += 1
 					var shown: int = holders.filter(func(node: Node3D) -> bool: return node.is_visible_in_tree()).size()
-					var label: String = "%s %s (%s) | %s (%s): %d of %d holders shown" % [view.edge_key(side), id, map.rooms[id].get("name", ""),
-						other, map.rooms[other].get("name", ""), shown, holders.size()]
+					var label: String = "%s %s (%s) | %s (%s): %d of %d holders shown" % [view.edge_key(side), id, map.room_table.name_of(id),
+						other, map.room_table.name_of(other), shown, holders.size()]
 					if shown != 1:
 						label += " [%s | %s]" % [held(id), held(other)]
 						for node: Node3D in holders:

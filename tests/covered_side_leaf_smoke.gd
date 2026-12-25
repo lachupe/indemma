@@ -50,7 +50,7 @@ func build() -> void:
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "INDOORS", {}, {"area": "Delving"})
 	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "INDOORS", {}, {"area": "Delving"})
 	for f: String in ROOMS:
-		map.rooms[ROOMS[f]]["exits"][DIRS[f]] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [ROOMS[other(f)]]}
+		map.room_table.set_exit(ROOMS[f], DIRS[f], {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [ROOMS[other(f)]]})
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")

@@ -25,11 +25,10 @@ static func records(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLay
 static func legend_house(catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary) -> Dictionary:
 	var entrance: String = SpaceSchema.front_into(record)
 	var front: String = SpaceSchema.front_room(record)
-	var inside: Dictionary = overlay.resolve(catalogue, entrance) if catalogue.rooms.has(entrance) else {}
-	var terrain: String = catalogue.layout.terrain_of(entrance) if catalogue.rooms.has(entrance) else "INDOORS"
-	var family: String = str(inside.get("masonry", CaveRule.default_family(terrain, str(inside.get("look_sky", inside.get("sky", ""))),
-		RoomFacts.up_a_tree(catalogue, overlay, entrance)))) if catalogue.rooms.has(entrance) else WallKits.DEFAULT_FAMILY
-	var culture: String = PlacePeople.kit_culture(catalogue, front) if catalogue.rooms.has(front) else ""
+	var inside: Dictionary = overlay.resolve(catalogue, entrance) if catalogue.room_table.has(entrance) else {}
+	var terrain: String = catalogue.layout.terrain_of(entrance) if catalogue.room_table.has(entrance) else "INDOORS"
+	var family: String = CaveRule.family_of(inside, terrain, RoomFacts.up_a_tree(catalogue, overlay, entrance)) if catalogue.room_table.has(entrance) else WallKits.DEFAULT_FAMILY
+	var culture: String = PlacePeople.kit_culture(catalogue, front) if catalogue.room_table.has(front) else ""
 	if culture.is_empty():
 		culture = town_culture(catalogue, front)
 	var own_kit: String = str(inside.get("wall_kit", ""))
@@ -41,13 +40,13 @@ static func legend_house(catalogue: MapCatalogue, overlay: MapOverlay, record: D
 		"roof": MapBuildings.roof_facts(catalogue, overlay, [entrance], [Vector3i.ZERO], [entrance, anchor])}
 
 static func town_culture(catalogue: MapCatalogue, id: String) -> String:
-	if id.is_empty() or not catalogue.rooms.has(id):
+	if id.is_empty() or not catalogue.room_table.has(id):
 		return ""
 	var frame: StringName = catalogue.layout.frame_of(id)
 	if frame == &"":
 		return ""
 	for member: Variant in catalogue.layout.space(frame).get("members", []):
-		var found: String = PlacePeople.kit_culture(catalogue, str(member)) if catalogue.rooms.has(str(member)) else ""
+		var found: String = PlacePeople.kit_culture(catalogue, str(member)) if catalogue.room_table.has(str(member)) else ""
 		if not found.is_empty():
 			return found
 	return ""

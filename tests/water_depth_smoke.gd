@@ -48,7 +48,7 @@ func check_bake_waded() -> void:
 	var unlisted: Array[String] = []
 	var not_rule: Array[String] = []
 	var deep: Array[String] = []
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or layout.realised(id) or layout.storey_of(id) != 0 or is_nan(ground.reach_level(id)):
 			continue
 		var waded: bool = WaterRooms.waded(app.catalogue, app.overlay, id)
@@ -88,7 +88,7 @@ func run() -> void:
 		end_test(1)
 		return
 	var lone: int = 0
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if app.catalogue.field(id, "terrain", "") in ["WATER", "RAPIDS"] and WaterRooms.pool_shape(app.catalogue, app.overlay, id) != Vector4.ZERO:
 			lone += 1
 			check(app.walker.room_water(id) == "", "A lone room of open water, %s %s, is waded: '%s'" % [id, app.catalogue.field(id, "name", ""), app.walker.room_water(id)])

@@ -22,13 +22,13 @@ static func ours(catalogue: Object) -> bool:
 	var file: WayRecords = of(catalogue)
 	var held: int = 0
 	var same: int = 0
-	var rooms: Dictionary = (catalogue as MapCatalogue).rooms
+	var rooms: RoomTable = (catalogue as MapCatalogue).room_table
 	for id: Variant in file.rooms:
-		if not rooms.has(id):
+		if not rooms.has(str(id)):
 			continue
 		held += 1
 		var own: Dictionary = file.rooms[id]
-		if not own.is_empty() and str((own.values()[0] as Dictionary).get("room_name", "")) == str((rooms[id] as Dictionary).get("name", "")):
+		if not own.is_empty() and str((own.values()[0] as Dictionary).get("room_name", "")) == rooms.name_of(str(id)):
 			same += 1
 	var result: bool = held > 0 and same * 2 > held
 	catalogue.set_meta(OURS, result)
@@ -39,10 +39,10 @@ static func ends(catalogue: MapCatalogue, id: String, asked: Array[String] = [])
 	var own: Dictionary = file.rooms.get(id, {})
 	if own.is_empty():
 		return {}
-	if not catalogue.rooms.has(id):
+	if not catalogue.room_table.has(id):
 		return {}
 	var named: String = str(((own.values()[0]) as Dictionary).get("room_name", ""))
-	if named != str(catalogue.rooms[id].get("name", "")):
+	if named != catalogue.room_table.name_of(id):
 		return {}
 	var exits: Dictionary = catalogue.exits_of(id)
 	var result: Dictionary = {}
@@ -81,8 +81,23 @@ static func framed(catalogue: Object, kind: String) -> Array:
 static func side_concealed(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return catalogue != null and catalogue.discovering() and catalogue.side_concealed(side_row(catalogue, id, direction))
 
+static func conceals(face: Dictionary) -> bool:
+	return TypedRead.flag(face, "secret") and TypedRead.flag(face, "covered")
+
 static func shuts(row: Dictionary) -> bool:
 	return "closed" in TypedRead.arr(row, "states")
+
+static func hangs_own_gate(row: Dictionary, f: String) -> bool:
+	return TypedRead.dict(TypedRead.dict(TypedRead.dict(row, "leaf"), "hung"), "stands").has(f)
+
+static func side_hangs_own_gate(catalogue: Object, id: String, direction: String) -> bool:
+	var row: Dictionary = side_row(catalogue, id, direction)
+	var faces: Dictionary = TypedRead.dict(row, "faces")
+	for f: String in faces:
+		var face: Dictionary = TypedRead.dict(faces, f)
+		if face.get("room") == id and face.get("dir") == direction:
+			return hangs_own_gate(row, f)
+	return false
 
 static func forget(catalogue: Object) -> void:
 	if catalogue != null and catalogue.has_meta(HELD):
@@ -192,7 +207,26 @@ static func decode(record: Dictionary, direction: String) -> Dictionary:
 		if off is Array and (off as Array).size() == 2 and place.has("way"):
 			var local: Vector3 = Basis(Vector3.UP, WayShape.exit_turn(direction, place)).inverse() * Vector3(float(off[0]), 0.0, -float(off[1]))
 			place[pair[1]] = [local.x, local.z]
+	if not place.has(WayShape.MOUTH_AT) and place.has("ground_route"):
+		off_the_route(place, direction)
 	return place
+
+static func off_the_route(place: Dictionary, direction: String) -> void:
+	var route: PackedVector3Array = place["ground_route"]
+	if route.size() < 2:
+		return
+	var here: Vector3 = WayShape.point(place)
+	var spot := Vector2(here.x, here.z)
+	var from_last: bool = spot.distance_to(Vector2(route[-1].x, route[-1].z)) < spot.distance_to(Vector2(route[0].x, route[0].z))
+	var end: Vector3 = route[-1 if from_last else 0]
+	for i: int in range(1, route.size()):
+		var next: Vector3 = route[-1 - i if from_last else i]
+		var away := Vector3(end.x - next.x, 0.0, end.z - next.z)
+		if away.length() > 0.01:
+			var mouth: Vector3 = away.normalized() * WayShape.mouth(place).length()
+			var local: Vector3 = Basis(Vector3.UP, WayShape.exit_turn(direction, place)).inverse() * mouth
+			place[WayShape.MOUTH_AT] = [local.x, local.z]
+			return
 
 const ARRIVE_OFF: String = "arrive_off"
 const ARRIVE_STEP: float = 3.5

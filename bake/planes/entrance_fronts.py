@@ -226,6 +226,9 @@ def outside_none(found=None, hand=None):
 def drawn_none(portal, outside):
     """The reason (mouth_choice.WHY_NONE) nothing of the place stands at the way `portal`, "" where something does: a hand's outside none
     (`outside`, outside_none()), a drawn gem that is its front (the gem fit kept: `gem` with no piece; GemStand.way_piece())."""
+    if portal.get("piece") == "side":
+        from bake.planes.mouth_choice import SIDE_WHY
+        return SIDE_WHY
     if str(portal.get("space") or "") in outside:
         return "a hand's outside: none"
     if portal.get("gem") and not portal.get("piece"):

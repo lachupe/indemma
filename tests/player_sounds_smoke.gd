@@ -301,8 +301,8 @@ func check_music_falls_back() -> void:
 func check_shared_default_music() -> void:
 	var engine: SoundEngine = made()[1]
 	var map: MapCatalogue = made_up_catalogue({"1": {}, "2": {}})
-	map.rooms["1"]["fields"]["area"] = ["Angmar"]
-	map.rooms["2"]["fields"]["area"] = ["Eriador"]
+	map.room_table.set_field("1", "area", ["Angmar"])
+	map.room_table.set_field("2", "area", ["Eriador"])
 	var contexts := Contexts.new()
 	contexts.map.bind_ports(func() -> MapCatalogue: return map, func() -> MapOverlay: return null, func() -> MapWindow: return null)
 	var music := MusicPlayer.new(engine, contexts)

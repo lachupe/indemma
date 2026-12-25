@@ -8,7 +8,7 @@ import math
 
 from bake.layout_py import overlay_load
 from bake.layout_py.godot_values import Vector2, Vector3i, stringify, whole_numbers
-from bake.room_rules.room_facts import overlay as room_overlay, world
+from bake.room_rules.room_facts import overlay as room_overlay, props_shown as shown_rule, world
 from bake.shared import vec32
 
 DETACHED_RULE = "L-4"
@@ -38,7 +38,7 @@ def found_holds(found):
 
 
 def room_props(shown, rid):
-    return [name for name, _ in world.items_of(shown.of(rid))]
+    return shown_rule.shown_names(rid, shown.of(rid))
 
 
 def spans(names):

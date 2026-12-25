@@ -72,13 +72,27 @@ def doorways_of(w, rid):
     return [presentation.visible_exit(exits.get(side, {})) for side in SIDES]
 
 
+def _shell_pair(ctx, planned):
+    laid, rid, far = ctx.laid, str(planned["lo"]), str(planned["hi"])
+    return laid.frame_of(rid) == laid.frame_of(far) and shell_owns(ctx, rid) and shell_owns(ctx, far)
+
+
 def side_passage(ctx, planned):
     laid, rid, far = ctx.laid, str(planned["lo"]), str(planned["hi"])
-    if laid.frame_of(rid) != laid.frame_of(far) or not shell_owns(ctx, rid) or not shell_owns(ctx, far):
+    if not _shell_pair(ctx, planned):
         return False
     if laid.storey_of(rid) == laid.storey_of(far):
         return ground_plan.floor_step(ctx.w, laid, planned)
     return not shell_stacked(laid, rid, far, "up" if laid.storey_of(far) > laid.storey_of(rid) else "down")
+
+
+def closed_step(ctx, planned):
+    laid, rid, far = ctx.laid, str(planned["lo"]), str(planned["hi"])
+    if not _shell_pair(ctx, planned) or laid.storey_of(rid) != laid.storey_of(far) or "beside" in planned:
+        return False
+    if abs(laid.stand_height(far) - laid.stand_height(rid)) <= ground_plan.FLAT or ground_plan.mapped_door(ctx.w, rid, far):
+        return False
+    return not ground_plan.floor_step(ctx.w, laid, planned)
 
 
 def _spots(direction, kind, side, depths, doorways):

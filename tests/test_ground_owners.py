@@ -40,8 +40,10 @@ def fixture():
         "43": ("", 0, (50.167, -0.5, 50.5, -0.167)),
         "44": ("", 0, (49.5, -0.167, 50.5, 0.5)),
         "45": ("space:bare", 0, cell_rect(4, 0)),
+        "60": ("", 0, (59.75, -0.25, 60.25, 0.25)),
     }
-    space_of = {"10": "space:tower", "11": "space:tower", "20": "space:town", "21": "space:hut", "30": "space:bare", "31": "space:shed"}
+    space_of = {"10": "space:tower", "11": "space:tower", "20": "space:town", "21": "space:hut", "30": "space:bare", "31": "space:shed",
+                "60": "space:oak"}
     spaces = {
         "space:tower": {"display": "miniature", "model": "res://tower.glb", "parent": "", "inside": False, "front": {"room": "1", "dir": "north"},
                         "front_fit": {"at": [10.0, 10.0], "size": [1.0, 1.0]}},
@@ -53,16 +55,19 @@ def fixture():
                        "front_fit": {"at": [30.0, 0.0], "size": [1.0, 1.0]}},
         "space:shed": {"display": "miniature", "model": "res://shed.glb", "parent": "space:bare", "inside": False, "front": {"room": "30", "dir": "east"},
                        "front_fit": {"at": [1.0, 0.0], "size": [1.0, 1.0]}},
+        "space:oak": {"display": "miniature", "model": "res://oak.glb", "parent": "", "inside": False, "front": {"room": "1", "dir": "north"},
+                      "front_fit": {"at": [60.0, 0.0], "size": [1.0, 1.0]}},
         "space:den": {"display": "portal", "icon": "cave", "parent": "", "inside": False, "front": {"room": "1", "dir": "west"},
                       "front_fit": {"at": [-3.0, 0.0], "size": [1.0, 1.0]}},
     }
     claims = {
-        "": {(10, 10, 0): "space:tower", (20, 0, 0): "space:town", (21, 0, 0): "space:town", (30, 0, 0): "space:bare", (-3, 0, 0): "space:den"},
+        "": {(10, 10, 0): "space:tower", (20, 0, 0): "space:town", (21, 0, 0): "space:town", (30, 0, 0): "space:bare", (-3, 0, 0): "space:den",
+             (60, 0, 0): "space:oak"},
         "space:town": {(2, 0, 0): "space:hut"},
         "space:bare": {(1, 0, 0): "space:shed"},
     }
-    owned = {(0, 0), (1, 0), (2, 0), (3, 0), (5, 5), (6, 5), (10, 10), (20, 0), (-3, 0), (40, 0), (50, 0)}
-    grounds = {"space:tower": {"taken": [(10, 10)]}, "space:shed": {"taken": [(1, 0)]}}
+    owned = {(0, 0), (1, 0), (2, 0), (3, 0), (5, 5), (6, 5), (10, 10), (20, 0), (-3, 0), (40, 0), (50, 0), (60, 0)}
+    grounds = {"space:tower": {"taken": [(10, 10)]}, "space:shed": {"taken": [(1, 0)]}, "space:oak": {"on": True}}
     return owners.Inputs(rooms, space_of, spaces, claims, holds=["1"], fixed=["5"], lifted=["6"], owned=lambda cell: tuple(cell) in owned,
                          frame_lands=["space:town"], space_grounds=grounds, modelled=MODELLED)
 
@@ -130,6 +135,11 @@ class OneOwner(unittest.TestCase):
         self.assertEqual(owners.owner(chain, {"shown:space:tower", "inside:space:tower"}), "room:10")
         self.assertEqual(owners.owner(chain, set()), "land")
         self.assertEqual(owners.owner(owners.chain_at(self.record, "", 0, (10.4, 9.6)), {"shown:space:tower", "inside:space:tower"}), "foot:space:tower")
+
+    def test_under_a_model_that_stands_on_the_land_the_land_draws_until_the_body_is_inside(self):
+        chain = owners.chain_at(self.record, "", 0, (60.1, 0.1))
+        self.assertEqual(owners.owner(chain, {"shown:space:oak", "seen:60"}), "land")
+        self.assertEqual(owners.owner(chain, {"shown:space:oak", "inside:space:oak"}), "room:60")
 
     def test_a_frame_with_land_fills_under_a_standing_hut_with_its_surround(self):
         chain = owners.chain_at(self.record, "space:town", 0, (2.0, 0.0))
@@ -210,7 +220,15 @@ class TheLandFollowsTheOwners(unittest.TestCase):
                     drawn = {rid for rid in seen_rooms if floor_drawn(rid, seen_rooms, body, set(standing))}
                     for inside_place in insides:
                         holds = shown | inside_place | {"seen:" + rid for rid in seen_rooms} | {"floor:" + rid for rid in drawn}
-                        yield holds, drawn, (sorted(standing), body)
+                        yield holds, drawn - self.under_models(inside_place), (sorted(standing), body, sorted(inside_place))
+
+    def under_models(self, inside_place):
+        found = set()
+        for rid in self.world_rooms():
+            when = owners.drawn_when(self.inputs, rid)
+            if when.startswith(owners.INSIDE) and when not in inside_place:
+                found.add(rid)
+        return found
 
     def holes(self, seen_rooms, points):
         found = []
@@ -235,9 +253,17 @@ class TheLandFollowsTheOwners(unittest.TestCase):
             self.assertEqual(self.holes(everyone - {rid}, points), [], rid)
 
     def test_a_house_models_rooms_are_held_whether_the_model_keeps_the_body_out_or_not(self):
-        self.assertEqual(sorted(self.held), ["40", "41", "43"])
+        self.assertEqual(sorted(set(self.held) & MODELLED), ["40", "41", "43"])
         self.assertNotIn((40, 0), self.whole)
         self.assertFalse(any(rect[0] >= 50.167 - 1e-6 and rect[2] <= 50.5 + 1e-6 and rect[3] <= -0.167 + 1e-6 for rect in self.partial))
+
+    def test_a_room_under_a_places_model_is_held_where_the_place_lays_no_ground(self):
+        self.assertEqual(sorted(set(self.held) - MODELLED), ["60"])
+        self.assertNotIn((59.75, -0.25, 60.25, 0.25), self.partial)
+
+    def test_a_room_under_a_places_model_cut_for_good_is_a_hole(self):
+        self.partial.append((59.75, -0.25, 60.25, 0.25))
+        self.assertTrue(any(point[0] == 60.0 for _what, point, _why in self.holes(set(self.world_rooms()), self.points)))
 
     def test_a_house_models_room_in_a_frame_with_land_is_held_unless_a_shell_stands_over_it(self):
         from bake.land_inputs import land_inputs

@@ -2,7 +2,7 @@ class_name DomeRule
 extends RefCounted
 
 static func domed(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return false
 	if overlay != null:
 		var said: Variant = overlay.resolve(catalogue, id).get("dome")

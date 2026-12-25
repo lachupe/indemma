@@ -5,7 +5,7 @@ static func water_drop_across(catalogue: MapCatalogue, id: String, side: int) ->
 	var layout: MapLayout = catalogue.layout
 	var lowest: float = INF
 	for other: String in layout.beside(id, side):
-		if catalogue.field(other, "terrain", "") in Vocab.terrain("water"):
+		if BakedRooms.water_terrain(catalogue, other) in Vocab.terrain("water"):
 			lowest = minf(lowest, layout.ground.room_floor(other))
 	return NAN if lowest == INF else lowest - layout.ground.room_floor(id)
 

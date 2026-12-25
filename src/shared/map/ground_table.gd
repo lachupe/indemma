@@ -1,6 +1,11 @@
 class_name GroundTable
 extends RefCounted
 
+const KIND_BITS: int = 4
+
+const KIND_MASK: int = 15
+
+const MARSH_STEPS: int = 10
 
 var catalogue: MapCatalogue = null
 var layout: MapLayout = null
@@ -23,13 +28,17 @@ func rect(row: int) -> Rect2:
 	return Rect2(rects[row * 2], rects[row * 2 + 1])
 
 static func of(catalogue: MapCatalogue, layout: MapLayout) -> GroundTable:
-	var table: GroundTable = of_rows(layout.room_rows)
+	var table: GroundTable = of_rows(layout.room_rows, layout.ground.marshiness)
 	table.catalogue = catalogue
 	table.layout = layout
 	table.version = layout.version
 	return table
 
-static func of_rows(source: RoomRowsFile) -> GroundTable:
+static func kind_code(id: String, kind: int, marshiness: Callable) -> int:
+	var marsh: float = marshiness.call(id) if kind == GroundKinds.TYPES["SHALLOW"] else 0.0
+	return kind | (roundi(clampf(marsh, 0.0, 1.0) * MARSH_STEPS) << KIND_BITS)
+
+static func of_rows(source: RoomRowsFile, marshiness: Callable) -> GroundTable:
 	var started: int = Time.get_ticks_usec()
 	var table := GroundTable.new()
 	for id: String in source.rooms:
@@ -54,7 +63,7 @@ static func of_rows(source: RoomRowsFile) -> GroundTable:
 		table.rects[row * 2 + 1] = at.size
 		var ground: Array = source.tile_ground(id)
 		table.colours[row] = ground[0]
-		table.kinds[row] = TypedRead.int_val(ground[1])
+		table.kinds[row] = kind_code(id, TypedRead.int_val(ground[1]), marshiness)
 		table.roads[row] = ground[2]
 		table.secret[row] = 1 if ground[3] else 0
 		table.secret_sides[row] = source.secret_sides(id)
@@ -182,7 +191,7 @@ static func table_roads(table: GroundTable, hidden: bool = false, visited: Dicti
 
 static func data_roads(catalogue: MapCatalogue) -> Callable:
 	return func(id: String) -> Color:
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			return Color(0, 0, 0, 0)
 		var ground: Array = catalogue.layout.room_rows.tile_ground(id)
 		return Color(0, 0, 0, 0) if TypedRead.flag_of(ground[3]) else ground[2]

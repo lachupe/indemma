@@ -56,7 +56,7 @@ static func glided(from: Dictionary[String, float], to: Dictionary[String, float
 	return out
 
 func class_here(map: MapCatalogue, id: String) -> String:
-	if map == null or not map.rooms.has(id):
+	if map == null or not map.room_table.has(id):
 		return OPEN
 	var sky: String = BakedRooms.sky(map, id) if BakedRooms.of(map).rows != null else BakedRooms.OPEN
 	var family: String = ""

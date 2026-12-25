@@ -30,6 +30,7 @@ func _fixture_cases() -> void:
 			LayoutSpaces.apply_spaces(catalogue.layout, SpaceFixture.section(spaces))
 		catalogue.open_skies = RoomLook.open_skies(overlay)
 		catalogue.laid_floors = RoomLook.laid_floors(overlay)
+		catalogue.dry_rooms = RoomLook.dry_rooms(overlay)
 		for id: String in case["expect"]:
 			var expect: Dictionary = case["expect"][id]
 			var natural: String = PlaceFloor.natural_terrain(catalogue, id)
@@ -98,7 +99,7 @@ func run() -> void:
 	check(PlaceFloor.terrain_of(hall, "40") == PlaceFloor.ROCK_FLOOR and PlaceFloor.terrain_of(hall, "41") == "CITY",
 		"the natural cavern has a cavern's floor, the street keeps its own: %s, %s" % [PlaceFloor.terrain_of(hall, "40"), PlaceFloor.terrain_of(hall, "41")])
 	check(PlaceFloor.natural_terrain(hall, "40").is_empty(), "a rock floor is not a natural place: the room keeps its storey")
-	hall.rooms["40"]["fields"]["description"] = ["Though the floor is perfectly smooth, the walls are rough."]
+	hall.room_table.set_field("40", "description", ["Though the floor is perfectly smooth, the walls are rough."])
 	check(TerrainDressing.smooth_floor(hall, "40") and not TerrainDressing.smooth_floor(hall, "41"),
 		"a floor its words call smooth stands bare of stalagmites, a plain one does not")
 	check_eq(BakedFixture.layout(hall, rock_overlay), "", "the made-up hall's layout is baked")

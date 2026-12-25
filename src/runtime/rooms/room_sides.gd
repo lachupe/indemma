@@ -222,7 +222,7 @@ static func stand_in_tiers(view: MapRoomView, surface: Node3D, step: Dictionary,
 		return lower_here
 	var other: String = str(step.get("room", ""))
 	var here_built: bool = view._catalogue == null or BakedRooms.built(view._catalogue, view.id)
-	var there_built: bool = view._catalogue != null and not other.is_empty() and view._catalogue.rooms.has(other) \
+	var there_built: bool = view._catalogue != null and not other.is_empty() and view._catalogue.room_table.has(other) \
 		and BakedRooms.built(view._catalogue, other)
 	var want_lower: bool = here_built if lower_here else there_built
 	var want_upper: bool = (there_built if lower_here else here_built) or not want_lower

@@ -121,10 +121,7 @@ func people_and_things(room: String) -> void:
 		{"id": 4, "name": "a Bree guard", "type": "npc", "position": "standing"},
 		{"id": 5, "name": "a stray dog", "type": "npc", "position": "resting"},
 	])])
-	var server: String = ""
-	for key: String in app.catalogue.server_ids:
-		if app.catalogue.server_ids[key] == room:
-			server = key
+	var server: String = app.catalogue.room_table.server_of(room)
 	if not server.is_empty():
 		link.feed([ProtocolFrames.room_contents({"serverId": int(server)}, [
 			ProtocolFrames.room_object(0, "A torch lies here.", {"name": "a torch", "keyword": "torch"}),

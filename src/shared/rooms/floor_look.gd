@@ -8,7 +8,7 @@ const FLOOR_KIND: String = "floor_kind"
 const CULTURE_FLOOR: String = "culture_floor"
 
 static func weathered(catalogue: MapCatalogue, id: String) -> bool:
-	return catalogue != null and catalogue.layout != null and catalogue.rooms.has(id) and BakedRooms.sky(catalogue, id) == BakedRooms.OPEN \
+	return catalogue != null and catalogue.layout != null and catalogue.room_table.has(id) and BakedRooms.sky(catalogue, id) == BakedRooms.OPEN \
 		and not BakedRooms.flag(catalogue, id, "bridge") and not BakedRooms.flag(catalogue, id, "aloft")
 
 static func kind_of_floor(floor: String) -> int:
@@ -44,7 +44,7 @@ static func named_floors() -> Array:
 static func culture_look(room_floor: RoomFloor, patch: Dictionary) -> int:
 	var said: Variant = patch.get("materials")
 	var variant: String = str((said as Dictionary).get("floor_look", "")) if said is Dictionary else ""
-	return culture_look_of(BakedRooms.word(room_floor.catalogue, room_floor.id, "culture"), variant)
+	return culture_look_of(RoomFloors.on_ground(room_floor.catalogue, room_floor.id, BakedRooms.word(room_floor.catalogue, room_floor.id, "culture")), variant)
 
 static func culture_floor(room_floor: RoomFloor, patch: Dictionary, kind: int, drawn_terrain: int) -> int:
 	if kind != 0 or drawn_terrain != GroundKinds.TYPES["CITY"]:

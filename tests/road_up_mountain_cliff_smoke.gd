@@ -48,14 +48,12 @@ func run() -> void:
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
 	var map: MapCatalogue = app.catalogue
-	if map == null or not map.rooms.has(ROAD) or not map.rooms.has(BELOW) or not map.rooms.has(RIVER):
+	if map == null or not map.room_table.has(ROAD) or not map.room_table.has(BELOW) or not map.room_table.has(RIVER):
 		skip("the map has no A Road up a Mountain (7637), End of the Cliff (7636) or the river south of it")
 		return
 	var layout: MapLayout = map.layout
 	app.navigator.confirm_room(ROAD, true)
 	app.window.reload_visuals(true)
-	# The window builds what lies round the body over the next frames (the river south of the road came on frame 56 of
-	# the night of 2026-10-04's main, not within the 30 this waited before): wait for the three rooms, not a count.
 	if not await await_until(func() -> bool: return app.window.view_of(ROAD) != null and app.window.view_of(BELOW) != null \
 			and app.window.view_of(RIVER) != null, 60.0, "7637, 7636 and 105092 built"):
 		return
@@ -68,14 +66,6 @@ func run() -> void:
 		return
 	check(ReliefScale.of(layout, ROAD) < 1.0 and ReliefScale.of(layout, BELOW) < 1.0,
 		"7637 and 7636 are mild miniatures: %.2f, %.2f" % [ReliefScale.of(layout, ROAD), ReliefScale.of(layout, BELOW)])
-	# RETIRED PIECE (height tests, 2026-10-17; docs/tasks/archive/height-field/tests.md): the face slabs on the cell lines (Face,
-	# FaceLip, side_steps "face") are no longer built for world rooms (step 2b; design/render.md section 1: "the cliff is
-	# the land's cut plus the rock shader"), so the old checks of their boxes read nothing. What the user saw, a flat dark
-	# gap between the road's ground and the cliff under it, cannot open in one continuous land; what is held instead is
-	# that the LAND carries the step, read through GroundHeight.at() on the line from room middle to room middle:
-	#   - at each middle the land is that room's floor (within ENDS);
-	#   - going down it never climbs by more than CLIMB (a cliff, not a trench and a ridge between the two);
-	#   - somewhere it is a cliff: a slope of STEEP or more (the words: the end of the cliff, the river far below).
 	for pair: Array in [[BELOW, "7637 down to 7636 (west)"], [RIVER, "7637 down to the river (south)"]]:
 		land_step(layout, ROAD, str(pair[0]), str(pair[1]))
 	end_test(1 if failed else 0)

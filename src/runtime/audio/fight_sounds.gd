@@ -13,8 +13,13 @@ const CRY: String = "you.cry"
 const SCREAM: String = "you.scream"
 const FALL: String = "body.fall"
 const DEATHTRAP: String = "you.deathtrap"
-const EVENTS: Array[String] = [SWING, FLY, HIT, LAND, HARD, PARRY, DODGE, HURT, CRY, SCREAM, FALL, DEATHTRAP,
-	MobVoices.ATTACK, MobVoices.HURT, MobVoices.DEATH, MobVoices.NOTICE, MobVoices.IDLE]
+const MISS: String = "blow.miss"
+const EVENTS: Array[String] = [SWING, FLY, HIT, LAND, HARD, PARRY, DODGE, MISS, HURT, CRY, SCREAM, FALL, DEATHTRAP,
+	MobVoices.ATTACK, MobVoices.HURT, MobVoices.DEATH, MobVoices.NOTICE, MobVoices.IDLE, MobVoices.SPECIAL]
+const MISSILE: String = "missile"
+const MAIL: String = "mail"
+const SLOT_OF_PART: Dictionary[String, String] = {"body": "body", "arm": "arms", "leg": "legs", "hand": "hands", "foot": "feet", "head": "head"}
+const PAST_TARGET: float = 1.5
 const WOMAN: String = "woman"
 const MAN: String = "man"
 const CRY_REST: float = 2.5
@@ -64,6 +69,7 @@ var hurt_due: float = INF
 var hurt_kind: Hurt = Hurt.NONE
 var profile: Callable = func() -> Dictionary: return {}
 var trapped: Callable = func() -> bool: return false
+var worn_in: Callable = func(_slot: String) -> Array: return []
 var cried: float = -INF
 var mobs: MobVoices = null
 var turned: Dictionary[int, float] = {}
@@ -87,6 +93,7 @@ func bind(combat: CombatDirector, char_vitals: CharVitals) -> void:
 		director.slain.connect(on_slain)
 		if director.feed != null:
 			director.feed.you_died.connect(on_you_died)
+			director.feed.special.connect(on_special)
 		if director.chars != null:
 			director.chars.occupant_added.connect(on_arrived)
 			director.chars.occupant_updated.connect(on_occupant)
@@ -131,6 +138,9 @@ func on_timed(event: Dictionary, attacker: EntityView, defender: EntityView, wai
 	var strike: ShotVoices.Shot = land_shot(event, attacker, defender, wait, catching_up)
 	if strike != null and shots.play(strike):
 		landing.append(Landing.new(event, strike))
+	var passed: ShotVoices.Shot = miss_shot(event, attacker, defender, wait, catching_up, shots.sounding())
+	if passed != null:
+		shots.play(passed)
 
 func swing_shot(event: Dictionary, attacker: EntityView, defender: EntityView, lands: float, catching_up: bool,
 		sounding: int) -> ShotVoices.Shot:
@@ -169,12 +179,53 @@ func land_shot(event: Dictionary, attacker: EntityView, defender: EntityView, wa
 	var struck: bool = on_you(event, defender)
 	if not struck and not SoundPlace.figure(defender).placed:
 		return null
-	var shot: ShotVoices.Shot = shot_on(blow_event(LAND, TypedRead.text(event, "verb")), involvement(event, attacker, defender))
+	var shot: ShotVoices.Shot = shot_on(landing_event(event, struck), involvement(event, attacker, defender))
 	if shot == null:
 		return null
 	weigh(shot, event)
 	shot.delay = maxf(0.0, wait - LAND_FLIGHT)
 	shot.place = SoundPlace.of_contact(ear(), struck, SoundPlace.figure(attacker), SoundPlace.figure(defender))
+	return shot
+
+static func slot_of(part: String) -> String:
+	var word: String = part.get_slice(" ", part.get_slice_count(" ") - 1)
+	return TypedRead.text(SLOT_OF_PART, word)
+
+func in_mail(part: String) -> bool:
+	var slot: String = slot_of(part)
+	if slot.is_empty():
+		return false
+	for item: Variant in worn_in.call(slot):
+		if item is Dictionary:
+			var worn: Dictionary = item
+			if TypedRead.text(worn, "name").to_lower().contains(MAIL):
+				return true
+	return false
+
+func landing_event(event: Dictionary, struck: bool) -> String:
+	var verb: String = TypedRead.text(event, "verb")
+	if struck and EntityView.WeaponKinds.class_of_verb(verb) == MISSILE and in_mail(TypedRead.text(event, "part")):
+		return SoundCatalogue.PART.join([LAND, MISSILE, MAIL])
+	return blow_event(LAND, verb)
+
+func miss_shot(event: Dictionary, attacker: EntityView, defender: EntityView, wait: float, catching_up: bool,
+		sounding: int) -> ShotVoices.Shot:
+	var verb: String = TypedRead.text(event, "verb")
+	if catching_up or TypedRead.text(event, "outcome") != "miss" or EntityView.WeaponKinds.class_of_verb(verb) != MISSILE:
+		return null
+	var involved: int = involvement(event, attacker, defender)
+	if involved == OTHERS and sounding > BUSY:
+		return null
+	var shot: ShotVoices.Shot = shot_on(blow_event(MISS, verb), involved)
+	if shot == null:
+		return null
+	shot.delay = maxf(0.0, wait - LAND_FLIGHT)
+	var from: SoundPlace.Place = SoundPlace.figure(attacker)
+	var to: SoundPlace.Place = SoundPlace.figure(defender)
+	if to.placed:
+		var along: Vector3 = to.at - from.at if from.placed else Vector3.ZERO
+		along.y = 0.0
+		shot.place = SoundPlace.point(to.at + (along.normalized() * PAST_TARGET if along.length() > 0.0 else Vector3.ZERO))
 	return shot
 
 func landed(event: Dictionary) -> bool:
@@ -222,6 +273,31 @@ func on_contact(event: Dictionary, attacker: EntityView, defender: EntityView, c
 	else:
 		speak(MobVoices.HURT, TypedRead.text(event, "target"), defender, involvement(event, attacker, defender),
 			CombatBlows.hard_blow(event))
+
+func on_special(detail: String, actor: String, target: String, direction: String, _event: Dictionary) -> void:
+	var shot: ShotVoices.Shot = special_shot(detail, actor, target, direction, shots.sounding())
+	if shot != null and shots.play(shot):
+		mobs.special_spoken(detail, actor, target, now())
+
+func special_shot(detail: String, actor: String, target: String, direction: String, sounding: int) -> ShotVoices.Shot:
+	if mobs == null:
+		return null
+	var far: bool = detail == MobVoices.FAR_HOWL
+	var involved: int = YOURS if CombatFeed.is_you(target) else OTHERS
+	if involved == OTHERS and sounding > BUSY:
+		return null
+	var shot: ShotVoices.Shot = shot_on(mobs.said_special(detail, actor, target, now()), involved)
+	if shot == null:
+		return null
+	if far:
+		var way: Vector3 = MobVoices.way_of(direction)
+		if way == Vector3.ZERO:
+			return null
+		shot.place = SoundPlace.point(ear() + way * MobVoices.FAR)
+		shot.gain_db = OTHERS_DB
+	elif director != null:
+		shot.place = SoundPlace.figure(director.figure(actor, target))
+	return shot
 
 func on_slain(event: Dictionary, fallen: EntityView) -> void:
 	speak(MobVoices.DEATH, TypedRead.text(event, "actor"), fallen, GROUPS)

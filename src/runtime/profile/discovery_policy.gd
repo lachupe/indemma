@@ -105,10 +105,10 @@ static func resolve_key(map: MapCatalogue, key: String, record: Dictionary) -> S
 	if RoomKey.kind_of(key) == RoomKey.Kind.SERVER:
 		return RoomKey.resolve(map, key)
 	var alias: String = str(record.get("mume", ""))
-	if not alias.is_empty() and map.server_ids.has(alias):
-		return map.server_ids[alias]
+	if not alias.is_empty() and map.room_table.has_server(alias):
+		return map.room_table.by_server(alias)
 	var local: String = RoomKey.profile_id(key)
-	return local if map.rooms.has(local) else ""
+	return local if map.room_table.has(local) else ""
 
 func visit(id: String) -> bool:
 	if visited.has(id):
@@ -188,7 +188,7 @@ func _found(id: String, direction: String) -> bool:
 	return TypedRead.dict(secrets, id).has(direction)
 
 func exit_said(map: MapCatalogue, id: String, direction: String) -> bool:
-	if not enabled or not found_doors_only or not map.rooms.has(id):
+	if not enabled or not found_doors_only or not map.room_table.has(id):
 		return true
 	return not KnownWays.secret_of(map, id, direction) or way_found(map, id, direction)
 
@@ -202,7 +202,7 @@ func discovering() -> bool:
 	return enabled
 
 static func face_conceals(face: Dictionary) -> bool:
-	return TypedRead.flag(face, "secret") and TypedRead.flag(face, "covered")
+	return WayRecords.conceals(face)
 
 static func face_shows(face: Dictionary) -> bool:
 	return TypedRead.flag(face, "exit") and not face_conceals(face)
@@ -241,7 +241,7 @@ func _follow_houses(map: MapCatalogue, plans: Dictionary) -> void:
 	var whole := not is_same(plans, _standing_plans) or _standing_map < configured_at
 	var asked: Dictionary[String, bool] = {}
 	if whole:
-		_beside = BuildingIndex.houses_by_room(sights)
+		_beside = TypedRead.dict(plans, "heard")
 		for house: String in sights:
 			asked[house] = true
 	else:
@@ -257,10 +257,10 @@ func _follow_houses(map: MapCatalogue, plans: Dictionary) -> void:
 	var next: Dictionary[String, String] = {}
 	if not whole:
 		next = _standing.duplicate()
-	var houses := TypedRead.dict(plans, "crowns")
+	var houses := TypedRead.dict(plans, "houses")
 	for house: String in asked:
-		var stands := TypedRead.arr(sights, house).any(func(room: String) -> bool: return map.drawn(room))
-		for room: String in TypedRead.arr(TypedRead.dict(houses, house), "rooms"):
+		var stands := HouseReach.stands(map, plans, house)
+		for room: String in TypedRead.arr(houses, house):
 			if stands:
 				next[room] = house
 			else:
@@ -310,7 +310,7 @@ func house_shut(map: MapCatalogue, rooms: Array) -> bool:
 	return outer > 0
 
 func way_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
-	if not enabled or map == null or not map.rooms.has(id):
+	if not enabled or map == null or not map.room_table.has(id):
 		return false
 	return KnownWays.secret_of(map, id, direction) and not secret_known(map, id, direction)
 
@@ -326,7 +326,7 @@ static func secret_either(map: MapCatalogue, id: String, side: int, beside: Arra
 	for other: String in beside:
 		if KnownWays.secret_of(map, other, back):
 			return true
-	for other: String in ExitRule.of_room(map.rooms, id, direction):
+	for other: String in map.room_table.leads(id, direction):
 		if not beside.has(other) and KnownWays.secret_of(map, other, back):
 			return true
 	return false
@@ -348,25 +348,30 @@ func way_shown(map: MapCatalogue, from: String, to: String, direction: String) -
 
 func exits(map: MapCatalogue, id: String) -> Dictionary:
 	if not enabled:
-		return map.rooms[id]["exits"]
+		return map.room_table.exits(id)
 	_exits_lock.lock()
 	var kept: Variant = _exits.get(id)
 	_exits_lock.unlock()
 	if kept != null:
 		return kept
 	var filtered: Dictionary = {}
-	for direction: String in map.rooms[id]["exits"]:
+	for direction: String in map.room_table.exits(id):
 		if not way_unknown(map, id, direction):
-			filtered[direction] = map.rooms[id]["exits"][direction]
+			filtered[direction] = map.room_table.exit_of(id, direction)
 	_exits_lock.lock()
 	_exits[id] = filtered
 	_exits_lock.unlock()
 	return filtered
 
+func known_outgoing(map: MapCatalogue, id: String, direction: String) -> Array[String]:
+	if way_unknown(map, id, direction):
+		return []
+	return map.room_table.outgoing(id, direction)
+
 func known_targets(map: MapCatalogue, id: String, direction: String) -> Array[String]:
 	if way_unknown(map, id, direction):
 		return []
-	return ExitRule.of_room(map.rooms, id, direction)
+	return map.room_table.leads(id, direction)
 
 func look(map: MapCatalogue, body: String, fps: bool, open_door: Callable) -> bool:
 	var next: Dictionary[String, bool] = {}
@@ -380,7 +385,7 @@ func look(map: MapCatalogue, body: String, fps: bool, open_door: Callable) -> bo
 					break
 				if "DOOR" in entry.get("flags", []) and not TypedRead.flag_of(open_door.call(at, direction)):
 					break
-				var targets: Array[String] = ExitRule.of_room(map.rooms, at, direction)
+				var targets: Array[String] = map.room_table.leads(at, direction)
 				if targets.size() != 1:
 					break
 				var target: String = targets[0]
@@ -400,17 +405,17 @@ func look(map: MapCatalogue, body: String, fps: bool, open_door: Callable) -> bo
 func way_in_known(map: MapCatalogue, space: StringName) -> bool:
 	var front: Dictionary = map.layout.front_way(space)
 	var from: String = str(front.get("room", ""))
-	if from.is_empty() or not map.rooms.has(from):
+	if from.is_empty() or not map.room_table.has(from):
 		return TypedRead.arr(map.layout.space(space), "members").any(func(id: String) -> bool: return visited.has(id))
-	if not visited.has(from):
+	if not visited.has(from) and not HouseReach.place_seen(map, space):
 		return false
-	if SpaceRead.house_model(map.layout, space):
-		return true
 	var direction: String = str(front["dir"])
+	if SpaceRead.house_model(map.layout, space) and (BakedRooms.sky(map, from) == BakedRooms.OPEN or not way_unknown(map, from, direction)):
+		return true
 	if direction.is_empty():
 		return false
 	var to: String = str(front["to"])
-	if to in ExitRule.of_room(map.rooms, from, direction):
+	if to in map.room_table.leads(from, direction):
 		return not way_unknown(map, from, direction)
 	return visited.has(to)
 
@@ -460,7 +465,7 @@ func hole_drawn(map: MapCatalogue, frame: StringName, cell: Vector3i) -> bool:
 	return flanks >= 2
 
 static func fingerprint(catalogue: MapCatalogue, id: String) -> String:
-	if not catalogue.rooms.has(id):
+	if not catalogue.room_table.has(id):
 		return ""
 	var told: String = catalogue.told_fingerprint(id)
 	return told if not told.is_empty() else catalogue.room_fingerprint(id)

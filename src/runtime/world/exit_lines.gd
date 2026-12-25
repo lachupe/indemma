@@ -22,6 +22,8 @@ const FADE_FAR: float = 900.0
 const FADE_RATE: float = 8.0
 const PREPARE: StringName = &"exit_lines.prepare"
 const STEP_REACH: int = 3
+const WALL: float = 0.25
+const ALONG: float = 4.0
 const NORMALS: Array[Vector3] = [Vector3.LEFT, Vector3.FORWARD, Vector3.RIGHT, Vector3.BACK]
 const OPPOSITE: Dictionary = {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}
 
@@ -210,7 +212,7 @@ func prepare(window: MapWindow, budget: int) -> bool:
 			var wells: Array[Array] = []
 			if not direction in Grid.SIDES:
 				wells.append([id, direction])
-				if window.desired.has(to) and id in ExitRule.of_room(_catalogue.rooms, to, OPPOSITE[direction]):
+				if window.desired.has(to) and id in _catalogue.room_table.leads(to, OPPOSITE[direction]):
 					wells.append([to, OPPOSITE[direction]])
 			for well: Array in wells:
 				if window.views.has(well[0]) or _wells.has("%s:%s" % well):
@@ -237,7 +239,7 @@ func rebuild() -> void:
 	for id: String in window.desired:
 		inside[id] = true
 	var body := Vector3.INF
-	if window.catalogue.rooms.has(window.current):
+	if window.catalogue.room_table.has(window.current):
 		body = window.placement(window.current).origin
 	var drawn: Dictionary[String, bool] = {}
 	for id: String in window.desired:
@@ -255,19 +257,19 @@ func rebuild() -> void:
 				drawn[key] = true
 			var line: Dictionary = {"from": id, "direction": direction, "to": to, "two_way": two_way,
 				"fall": bool(way["fall"]), "joined": inside.has(to)}
-			shape(window, line, body)
+			shape(window, line, body, inside)
 			lines.append(line)
 	draw()
 	build_count += 1
 	build_ms = (Time.get_ticks_usec() - started) / 1000.0
 
-func shape(window: MapWindow, line: Dictionary, body: Vector3 = Vector3.INF) -> void:
+func shape(window: MapWindow, line: Dictionary, body: Vector3, inside: Dictionary[String, bool]) -> void:
 	var from: String = line["from"]
 	var to: String = line["to"]
 	var direction: String = line["direction"]
 	var back: String = OPPOSITE[direction]
 	var arrival: String = back
-	if not back in Grid.SIDES and not from in ExitRule.of_room(_catalogue.rooms, to, back):
+	if not back in Grid.SIDES and not from in _catalogue.room_table.leads(to, back):
 		arrival = ""
 	line["arrival"] = arrival
 	var start: PackedVector3Array = ends_at(window, from, direction)
@@ -293,8 +295,63 @@ func shape(window: MapWindow, line: Dictionary, body: Vector3 = Vector3.INF) -> 
 		var kept: Array = keep_low(points, alphas, body, Grid.SIZE * 0.5, body.y + LIFT)
 		points = kept[0]
 		alphas = kept[1]
-	line["points"] = points
-	line["alphas"] = alphas
+	var hidden: Array = hide_inside_rooms(window, points, alphas, [from, to], inside)
+	line["points"] = hidden[0]
+	line["alphas"] = hidden[1]
+
+func hide_inside_rooms(window: MapWindow, points: PackedVector3Array, alphas: PackedFloat32Array, ends: Array[String],
+		inside: Dictionary[String, bool]) -> Array:
+	for id: String in rooms_along(window, points, ends):
+		if not inside.has(id) or not BakedRooms.indoor(_catalogue, id):
+			continue
+		var cut: Array = hide_inside(points, alphas, window.placement(id), Grid.SIZE * 0.5)
+		points = cut[0]
+		alphas = cut[1]
+	return [points, alphas]
+
+static func rooms_along(window: MapWindow, points: PackedVector3Array, ends: Array[String]) -> Array[String]:
+	var layout: MapLayout = window.catalogue.layout
+	var frame: StringName = layout.frame_of(ends[0])
+	var into: Transform3D = (Transform3D(Basis.IDENTITY, -RectIndex.units(window.origin)) * RectIndex.frame_in(layout, frame, window.active_frame)).affine_inverse()
+	var first: int = layout.cell_of(ends[0]).z
+	var last: int = layout.cell_of(ends[1]).z
+	var seen: Dictionary[String, bool] = {ends[0]: true, ends[1]: true}
+	var found: Array[String] = []
+	for at: int in range(1, points.size()):
+		var from: Vector3 = into * points[at - 1]
+		var to: Vector3 = into * points[at]
+		var steps: int = maxi(1, ceili(from.distance_to(to) / ALONG))
+		for step: int in steps:
+			var spot: Vector3 = from.lerp(to, (float(step) + 0.5) / float(steps)) / Grid.SIZE
+			for storey: int in range(mini(first, last), maxi(first, last) + 1):
+				for id: String in RectIndex.near_point(layout, Vector2(spot.x, -spot.z), (ALONG * 0.5 + WALL) / Grid.SIZE, frame, storey):
+					if not seen.has(id):
+						seen[id] = true
+						found.append(id)
+	return found
+
+static func hide_inside(points: PackedVector3Array, alphas: PackedFloat32Array, room: Transform3D, half: float) -> Array:
+	var local: Transform3D = room.affine_inverse()
+	var reach: float = half + WALL
+	var shown := PackedVector3Array([points[0]])
+	var shown_alphas := PackedFloat32Array([alphas[0]])
+	var hid: bool = false
+	for index: int in range(1, points.size()):
+		var from: Vector3 = points[index - 1]
+		var to: Vector3 = points[index]
+		var bounds: Array[float] = [0.0]
+		bounds.append_array(edge_crossings(local * from, local * to, Vector3.ZERO, reach))
+		bounds.append(1.0)
+		for step: int in range(1, bounds.size()):
+			var middle: Vector3 = local * from.lerp(to, (bounds[step - 1] + bounds[step]) * 0.5)
+			var inside: bool = absf(middle.x) < reach and absf(middle.z) < reach and absf(middle.y) < Grid.LEVEL_HEIGHT * 0.5
+			hid = hid or inside
+			for at: float in [bounds[step - 1], bounds[step]]:
+				shown.append(from.lerp(to, at))
+				shown_alphas.append(0.0 if inside else lerpf(alphas[index - 1], alphas[index], at))
+	if not hid:
+		return [points, alphas]
+	return [shown, shown_alphas]
 
 func ends_at(window: MapWindow, id: String, direction: String) -> PackedVector3Array:
 	var place: Transform3D = window.placement(id)
@@ -416,11 +473,11 @@ func draw() -> void:
 		var last := Vector3.ZERO
 		for index: int in range(1, points.size()):
 			var run: Vector3 = points[index] - points[index - 1]
-			if run.length() < 0.001:
+			if run.length() < 0.001 or (alphas[index - 1] <= 0.0 and alphas[index] <= 0.0):
 				continue
 			last = run.normalized()
 			quad(points[index - 1], points[index], last, alphas[index - 1], alphas[index])
-		if bool(line.get("arrow", false)) and last != Vector3.ZERO:
+		if bool(line.get("arrow", false)) and last != Vector3.ZERO and alphas[alphas.size() - 1] > 0.0:
 			arrowhead(points[points.size() - 1], last, alphas[alphas.size() - 1])
 	_mesh.surface_end()
 
@@ -450,8 +507,8 @@ func jumps_of(id: String) -> Array:
 		return _jumps[id]
 	var found: Array = []
 	var layout: MapLayout = _catalogue.layout
-	var rooms: Dictionary[String, Dictionary] = _catalogue.rooms
-	var exits: Dictionary = rooms[id]["exits"]
+	var rooms: RoomTable = _catalogue.room_table
+	var exits: Dictionary = rooms.exits(id)
 	var frame: StringName = layout.frame_of(id)
 	for direction: String in exits:
 		if not OPPOSITE.has(direction):
@@ -460,7 +517,7 @@ func jumps_of(id: String) -> Array:
 		var flags: Array = entry.get("flags", [])
 		if not "EXIT" in flags or "RANDOM" in flags or "SPECIAL" in flags:
 			continue
-		for to: String in entry.get("outgoing", []):
+		for to: String in rooms.outgoing(id, direction):
 			if to == id or not rooms.has(to) or layout.frame_of(to) != frame or not jump(layout, id, direction, to):
 				continue
 			if not inside_places and inside_place(layout, id, to):
@@ -485,11 +542,11 @@ func shown_jumps(id: String) -> Array:
 		return policy.way_shown(_catalogue, id, str(way["to"]), str(way["direction"])))
 
 func plain_way(from: String, direction: String, to: String) -> bool:
-	var entry: Dictionary = _catalogue.rooms[from]["exits"].get(direction, {})
+	var entry: Dictionary = _catalogue.room_table.exit_of(from, direction)
 	var flags: Array = entry.get("flags", [])
 	if "FALL" in flags or "RANDOM" in flags or "SPECIAL" in flags:
 		return false
-	return to in ExitRule.of_room(_catalogue.rooms, from, direction)
+	return to in _catalogue.room_table.leads(from, direction)
 
 static func jump(layout: MapLayout, from: String, direction: String, to: String) -> bool:
 	var side: int = Grid.SIDES.find(direction)

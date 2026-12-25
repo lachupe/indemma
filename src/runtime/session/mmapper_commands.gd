@@ -13,8 +13,8 @@ const ORDER: PackedStringArray = ["help", "open", "close", "lock", "unlock", "pi
 const DIRECTIONS: PackedStringArray = ["north", "south", "east", "west", "up", "down"]
 const INSTEAD: Dictionary[String, String] = {
 	"back": "MMapper's queue of steps does not exist here",
-	"connect": "use Play online in the game menu",
-	"disconnect": "use Play online in the game menu",
+	"connect": "click the link mark at the top",
+	"disconnect": "click the link mark at the top",
 	"dirs": "#travel ROOM walks to a room, and the large map finds one by its name",
 	"search": "the large map finds a room by its name",
 	"time": "the game shows MUME's time by itself",

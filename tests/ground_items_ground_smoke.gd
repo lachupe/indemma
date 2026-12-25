@@ -64,11 +64,10 @@ func run() -> void:
 	check(measured >= KINDS.size() * 2, "markers were measured in every kind of room: %d" % measured)
 	end_test(1 if failed else 0)
 
-## Up to PER_KIND rooms with one of `terrains`, drawn, mapped and no deathtrap, spread over the map's rooms by id.
 func rooms_of(terrains: Array) -> Array[String]:
 	var catalogue: MapCatalogue = app.catalogue
 	var all: Array = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.field(id, "terrain", "") in terrains and catalogue.drawn(id) and catalogue.mapped(id) \
 				and not MapPresentation.is_deathtrap(catalogue, id):
 			all.append(id)
@@ -81,7 +80,6 @@ func rooms_of(terrains: Array) -> Array[String]:
 		picked.append(all[k])
 	return picked
 
-## Both markers' bases against the drawn ground under them; the count measured.
 func measure(kind: String, id: String) -> int:
 	var view: GroundItemsView = app.objects_view
 	var cache: Dictionary = {}
@@ -90,18 +88,17 @@ func measure(kind: String, id: String) -> int:
 	var count: int = 0
 	for marker: Node3D in [view.pile, view.herbs]:
 		var base: Vector3 = marker.global_position
-		# A cave's room: its shell is the floor drawn (FEAT.212), it has no TerrainSurface node.
 		var drawn: Dictionary = shell_floor(base, cache) if room != null and CaveRoomField.of(room) != null \
 			else Probe.drawn_ground(app, base, cache, solids)
 		var ground: float = float(drawn["height"])
 		if is_nan(ground):
-			print("ground items ground smoke: %s %s (%s): %s has no drawn ground under it, not measured" % [kind, id, app.catalogue.rooms[id].get("name", ""), marker.name])
+			print("ground items ground smoke: %s %s (%s): %s has no drawn ground under it, not measured" % [kind, id, app.catalogue.room_table.name_of(id), marker.name])
 			continue
 		count += 1
 		var off: float = base.y - ground
-		print("ground items ground smoke: %s %s (%s): %s %+.3f off the drawn ground" % [kind, id, app.catalogue.rooms[id].get("name", ""), marker.name, off])
+		print("ground items ground smoke: %s %s (%s): %s %+.3f off the drawn ground" % [kind, id, app.catalogue.room_table.name_of(id), marker.name, off])
 		check(absf(off) <= Probe.THRESHOLD, "%s in %s %s (%s) lies %+.3f off the drawn ground (%s)" % [marker.name, kind, id,
-			app.catalogue.rooms[id].get("name", ""), off, drawn["room"]])
+			app.catalogue.room_table.name_of(id), off, drawn["room"]])
 	return count
 
 ## The cave shell's floor under `point` (x, z in the world): of the visible shell meshes' triangles over it (CaveShellDraw, under the

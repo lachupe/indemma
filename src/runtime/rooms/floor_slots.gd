@@ -25,7 +25,7 @@ const GRAVEL_WEIGHTS: Vector3 = Vector3(0.0, 1.0, 0.0)
 const PAVED_WEIGHTS: Vector3 = Vector3(0.0, 0.0, 1.0)
 const FITTED: Array[StringName] = [&"terrain_type", &"floor_kind", &"culture_floor", &"ground_color", &"weathered"]
 const PASSED: Array[StringName] = [&"map_origin", &"room_scale", &"relief_in_uv2", &"has_frontage", &"wall_runs", &"wall_feet", &"entry_centres",
-	&"entry_half_widths", &"street_widths", &"wall_grime_sides", &"wall_grime", &"land_sides", &"cover", &"culture_floor_picture", &"culture_floor_tile",
+	&"entry_half_widths", &"street_widths", &"street_bend", &"wall_grime_sides", &"wall_grime", &"land_sides", &"cover", &"culture_floor_picture", &"culture_floor_tile",
 	&"culture_floor_level", &"floor_grain_on", &"gs_albedo_map", &"gs_normal_map", &"earth_sample", &"gravel_sample", &"stone_sample",
 	&"rock_sample", &"yard_sample"]
 const BOUND: Array[StringName] = [&"floor_look", &"floor_slope", &"floor_stain", &"floor_where", &"floor_shade", &"where_uv", &"shade_uv",
@@ -34,15 +34,20 @@ const FEET_STAIN: String = "stain_feet"
 const FACTS_META: StringName = &"floor_facts"
 const DEFAULT_GROUND: Color = Color(0.32, 0.40, 0.23)
 
-const LOOK: Texture = preload("res://assets/floors/floor_albedo_height.webp")
-const SLOPE: Texture = preload("res://assets/floors/floor_normals.webp")
-const STAIN: Texture = preload("res://assets/floors/floor_stain.webp")
+const PICTURES: Dictionary[StringName, String] = {
+	&"floor_look": "res://assets/floors/floor_albedo_height.webp",
+	&"floor_slope": "res://assets/floors/floor_normals.webp",
+	&"floor_stain": "res://assets/floors/floor_stain.webp",
+}
 
 static func table() -> Dictionary:
 	return TypedRead.dict_of(JsonFile.cached(TABLE_PATH))
 
 static func arrays() -> Dictionary[StringName, Texture]:
-	return {&"floor_look": LOOK, &"floor_slope": SLOPE, &"floor_stain": STAIN}
+	var result: Dictionary[StringName, Texture] = {}
+	for key: StringName in PICTURES:
+		result[key] = MaterialLibrary.texture_layers(PICTURES[key])
+	return result
 
 static func kind_material(kind: int, culture: int) -> String:
 	var named: Dictionary = TypedRead.dict(table(), "kinds")

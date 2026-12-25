@@ -7,12 +7,13 @@ import sys
 import tempfile
 import unittest
 import zlib
+from unittest import mock
 
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.paint import paint_stage  # noqa: E402
+from bake.paint import paint_stage, site_roads, surface_paint  # noqa: E402
 from bake.surface import paint_files  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
 from bake.shared.world_io import WorldFolder, read_raster  # noqa: E402
@@ -121,6 +122,23 @@ class PaintStage(unittest.TestCase):
                 merged = paint_files.merge_entry(json.load(handle), json.loads(json.dumps(report["entry"])))
             with open(os.path.join(here, "world.json"), encoding="utf-8") as handle:
                 self.assertEqual(json.dumps(merged, indent="\t", ensure_ascii=False), handle.read())
+
+    def test_the_roads_into_the_sites_are_handed_to_the_cover_with_paint_or_without(self):
+        bed = "-1"
+        road = {"bed": bed, "room": "2", "way": "road", "at": [5.4, 4.0], "out": [1.0, 0.0], "cell": [6, 4], "town": True}
+        row = {"room": "2", "cell": [6, 4], "town": True}
+        for name, layers in (("painted", surface_paint.paint_layers), ("nothing owned", lambda *_a, **_k: None)):
+            with self.subTest(name), tempfile.TemporaryDirectory() as root:
+                self.world(root)
+                before = WorldFolder(root).meta
+                with self.assertRaises(KeyError):
+                    paint_files.site_roads(before, None)
+                with mock.patch.object(site_roads, "roads_into", return_value={frozenset((bed, "2")): road}), \
+                        mock.patch("bake.paint.surface_paint.paint_layers", layers):
+                    report = paint_stage.run(root, pickle.loads(pickle.dumps(self.inputs)), say=lambda m: None, workers=2)
+                self.assertEqual(paint_files.site_roads(before, report["entry"]), [row])
+                self.assertEqual(paint_files.site_roads(WorldFolder(root).meta, None), [row])
+                self.assertRaises(KeyError, paint_files.site_roads, before, {})
 
 
 if __name__ == "__main__":

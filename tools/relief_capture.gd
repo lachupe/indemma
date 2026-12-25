@@ -62,12 +62,11 @@ func run() -> void:
 	for layer: Node in app.hud.find_children("*", "CanvasLayer", true, false):
 		(layer as CanvasLayer).visible = false
 	app.window.tooltip.visible = false
-	# The layer's rooms by map id.
 	var scales: Dictionary = {}
 	var given: Dictionary = (parsed as Dictionary).get("rooms", {})
 	for key: String in given:
 		var id: String = SpaceIds.bound_key(key, app.catalogue)
-		if app.catalogue.rooms.has(id):
+		if app.catalogue.room_table.has(id):
 			scales[id] = ReliefScale.asked(given[key])
 	var views: Array[Dictionary] = pick(scales, int(HeadlessWorld.argument("rooms", "2")))
 	print("Relief capture: %d of the layer's %d rooms on the map; pictured %s" % [scales.size(), given.size(), views])

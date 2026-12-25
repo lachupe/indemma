@@ -36,7 +36,7 @@ static func hand_bridge_missed(layout: MapLayout, stored: Dictionary) -> bool:
 			for room: String in layout.rooms_at(MapLayout.WORLD, layout.cell_of(id)):
 				if room != id and not stored.has(room) and not layout.places.moved.has(room) and not layout.water(room):
 					return true
-		if str((layout.places.moved[id] as Dictionary).get("by", "")) != "hand" or not layout.rooms.has(id) \
+		if str((layout.places.moved[id] as Dictionary).get("by", "")) != "hand" or not layout.room_table.has(id) \
 				or layout.frame_of(id) != MapLayout.WORLD or layout.water(id) or layout.deathtrap(id):
 			continue
 		for room: String in layout.rooms_at(MapLayout.WORLD, layout.cell_of(id)):
@@ -60,7 +60,7 @@ static func afloat_by_hand(layout: MapLayout, id: String) -> bool:
 static func rivers_under(layout: MapLayout) -> Dictionary[String, Array]:
 	var moved: Dictionary[String, Array] = {}
 	var taken: Dictionary[String, bool] = {}
-	for id: String in layout.rooms:
+	for id: String in layout.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or layout.places.moved.has(id) or layout.kept(id):
 			continue
 		var river: bool = layout.water(id)
@@ -80,7 +80,7 @@ static func rivers_under(layout: MapLayout) -> Dictionary[String, Array]:
 					continue
 				for room: String in layout.rooms_at(MapLayout.WORLD, middle):
 					if not layout.water(room) and not layout.deathtrap(room) and not taken.has(room) \
-							and (river or room in ExitRule.of_room(layout.rooms, id, "up")):
+							and (river or room in layout.room_table.leads(id, "up")):
 						found = [room, a, b]
 						break
 		if found.is_empty() and not river:
@@ -90,7 +90,7 @@ static func rivers_under(layout: MapLayout) -> Dictionary[String, Array]:
 					continue
 				var sides: Array[String] = []
 				for direction: String in MapLayout.HORIZONTAL:
-					for other: String in ExitRule.of_room(layout.rooms, id, direction):
+					for other: String in layout.room_table.leads(id, direction):
 						if other != room and other != id and layout.frame_of(other) == MapLayout.WORLD \
 								and layout.cell_of(other).distance_squared_to(cell) == 1 and not sides.has(other):
 							sides.append(other)
@@ -120,7 +120,7 @@ static func rivers_under(layout: MapLayout) -> Dictionary[String, Array]:
 static func waters_of(layout: MapLayout, id: String) -> Array[String]:
 	var waters: Array[String] = []
 	for direction: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
-		for other: String in ExitRule.of_room(layout.rooms, id, direction):
+		for other: String in layout.room_table.leads(id, direction):
 			if other != id and not waters.has(other) and layout.frame_of(other) == MapLayout.WORLD and layout.water(other):
 				waters.append(other)
 	return waters
@@ -134,7 +134,7 @@ static func across(layout: MapLayout, id: String, waters: Array[String]) -> Arra
 	return []
 
 static func hand_river_under(layout: MapLayout, id: String, taken: Dictionary) -> Array:
-	if str((layout.places.moved.get(id, {}) as Dictionary).get("by", "")) != "hand" or not layout.rooms.has(id) \
+	if str((layout.places.moved.get(id, {}) as Dictionary).get("by", "")) != "hand" or not layout.room_table.has(id) \
 			or layout.frame_of(id) != MapLayout.WORLD or not layout.water(id) or layout.deathtrap(id):
 		return []
 	var cell: Vector3i = layout.cell_of(id)
@@ -148,7 +148,7 @@ static func hand_river_under(layout: MapLayout, id: String, taken: Dictionary) -
 		return []
 	var waters: Array[String] = []
 	for direction: String in MapLayout.HORIZONTAL:
-		for other: String in ExitRule.of_room(layout.rooms, id, direction):
+		for other: String in layout.room_table.leads(id, direction):
 			if other != id and not waters.has(other) and layout.frame_of(other) == MapLayout.WORLD and layout.water(other) \
 					and layout.cell_of(other).distance_squared_to(cell) == 1:
 				waters.append(other)
@@ -161,7 +161,7 @@ static func stored_under_holds(layout: MapLayout, stored: Dictionary) -> bool:
 	for id: Variant in stored:
 		var entry: Array = stored[id]
 		var river: String = str(id)
-		if entry.size() < 3 or not layout.rooms.has(river):
+		if entry.size() < 3 or not layout.room_table.has(river):
 			return false
 		var bridge: String = str(entry[0])
 		var by_hand: bool = layout.places.moved.has(river) and str(hand_river_under(layout, river, {})) == str(entry.slice(0, 3))
@@ -169,7 +169,7 @@ static func stored_under_holds(layout: MapLayout, stored: Dictionary) -> bool:
 			return false
 		taken[bridge] = true
 		for other: Variant in entry.slice(0, 3):
-			if not layout.rooms.has(str(other)) or layout.frame_of(str(other)) != MapLayout.WORLD:
+			if not layout.room_table.has(str(other)) or layout.frame_of(str(other)) != MapLayout.WORLD:
 				return false
 		if layout.water(bridge) or layout.deathtrap(bridge):
 			return false
@@ -183,7 +183,7 @@ static func deck_over(layout: MapLayout, id: String) -> String:
 	var river: String = LandRead.under_bridge(layout, id)
 	if not river.is_empty():
 		return river
-	if not layout.rooms.has(id):
+	if not layout.room_table.has(id):
 		return ""
 	var frame: StringName = layout.frame_of(id)
 	for other: String in layout.rooms_at(frame, layout.cell_of(id)):
@@ -203,7 +203,7 @@ static func bank_side(layout: MapLayout, id: String) -> int:
 		candidates = [0, 2]
 	var ends: Array[int] = []
 	for side: int in range(4):
-		if not ExitRule.of_room(layout.rooms, str(entry[0]), MapLayout.HORIZONTAL[side]).is_empty():
+		if not layout.room_table.leads(str(entry[0]), MapLayout.HORIZONTAL[side]).is_empty():
 			ends.append(side)
 	if ends.is_empty():
 		return candidates[0]
@@ -218,7 +218,7 @@ static func bank_side(layout: MapLayout, id: String) -> int:
 	if layout.land.way_words == null:
 		layout.land.way_words = RuleSettings.of(layout).regex("way_words")
 	for room: String in [id, str(entry[0])]:
-		var said: Array = ((layout.rooms[room] as Dictionary).get("fields", {}) as Dictionary).get("description", []) if layout.rooms.has(room) else []
+		var said: Array = layout.room_table.values(room, "description") if layout.room_table.has(room) else []
 		var words: String = str(said[0]) if not said.is_empty() else ""
 		for sentence: String in RoomWays.sentences(words):
 			var lowered: String = RoomWords.normalize(sentence)
@@ -234,14 +234,14 @@ static func bridge_ways(layout: MapLayout) -> Dictionary[String, Dictionary]:
 	var result: Dictionary[String, Dictionary] = {}
 	for id: String in layout.land.under:
 		var bridge: String = str(layout.land.under[id][0])
-		if not layout.rooms.has(bridge):
+		if not layout.room_table.has(bridge):
 			continue
 		var side: int = bank_side(layout, id)
 		var rise: float = snappedf(layout.ground.room_floor(bridge) - layout.ground.room_floor(id), 0.01)
-		var up: bool = bridge in ExitRule.of_room(layout.rooms, id, "up")
+		var up: bool = bridge in layout.room_table.leads(id, "up")
 		if up:
 			result[id + ":up"] = {"side": side, "to": bridge, "rise": rise, "joined": true, "up": true}
-		if id in ExitRule.of_room(layout.rooms, bridge, "down"):
+		if id in layout.room_table.leads(bridge, "down"):
 			result[bridge + ":down"] = {"side": side, "to": id, "rise": -rise, "joined": true, "up": up}
 	return result
 
@@ -329,7 +329,7 @@ static func room_rects(layout: MapLayout, space: StringName) -> Array[Rect2]:
 		k += 1
 		var placed: Transform3D = layout.frame_transform(here)
 		for id: String in SpaceRead.members_of(layout, here):
-			if not layout.rooms.has(id):
+			if not layout.room_table.has(id):
 				continue
 			if layout.realised(id):
 				rects.append(layout.rect_of(id))
@@ -417,7 +417,7 @@ static func miniature_ground(layout: MapLayout, record: Dictionary) -> String:
 	var best: String = "FIELD"
 	for member: Variant in record.get("members", []):
 		var id: String = str(member)
-		if not layout.rooms.has(id):
+		if not layout.room_table.has(id):
 			continue
 		var terrain: String = layout.terrain_of(id)
 		if Vocab.has_terrain("built_or_dug", terrain) or terrain in Vocab.terrain("water"):
@@ -441,7 +441,7 @@ static func standing_miniatures(layout: MapLayout) -> Array[Dictionary]:
 		var dry: bool = false
 		for member: Variant in record.get("members", []):
 			var id: String = str(member)
-			if not layout.rooms.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.cell_of(id).z != 0:
+			if not layout.room_table.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.cell_of(id).z != 0:
 				continue
 			if absf(layout.ground.band_lift(id)) > 0.01 or layout.terrain_of(id) in UNDER_LAND:
 				continue
@@ -458,7 +458,7 @@ static func find_decks(layout: MapLayout, catalogue: MapCatalogue, overlay: MapO
 
 static func bank_pairs(layout: MapLayout) -> Dictionary:
 	var result: Dictionary = {}
-	for id: String in layout.rooms:
+	for id: String in layout.room_table.ids():
 		if not layout.water(id) or layout.deathtrap(id):
 			continue
 		var pairs: Array = []
@@ -469,7 +469,7 @@ static func bank_pairs(layout: MapLayout) -> Dictionary:
 				continue
 			var roads: int = 0
 			for direction: String in [MapLayout.HORIZONTAL[side], MapLayout.HORIZONTAL[side + 2]]:
-				if "ROAD" in (layout.rooms[id]["exits"].get(direction, {}) as Dictionary).get("flags", []):
+				if "ROAD" in layout.room_table.exit_of(id, direction).get("flags", []):
 					roads += 1
 			pairs.append([one, other, roads])
 		if not pairs.is_empty():
@@ -490,9 +490,8 @@ static func bridges_among(catalogue: MapCatalogue, overlay: MapOverlay) -> Array
 	if overlay == null:
 		return found
 	var entries: Dictionary = overlay.rooms()
-	for id: String in catalogue.rooms:
-		var room: Dictionary = catalogue.rooms[id]
-		var may: bool = str(room.get("name", "")).containsn("bridge") or catalogue.field(id, "description").containsn("bridge")
+	for id: String in catalogue.room_table.ids():
+		var may: bool = catalogue.room_table.name_of(id).containsn("bridge") or catalogue.field(id, "description").containsn("bridge")
 		var stated: Variant = entries.get(id)
 		if not may and stated is Dictionary:
 			for list: String in ["add", "props", "hand"]:
@@ -528,7 +527,7 @@ static func stored_banks(catalogue: MapCatalogue, overlay: MapOverlay) -> Varian
 			pairs.append([OverlayKeys.found_room(str(pair[0]), catalogue), OverlayKeys.found_room(str(pair[1]), catalogue), int(pair[2])])
 		bound[str(id)] = pairs
 	var ordered: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if bound.has(id):
 			ordered[id] = bound[id]
 	if ordered.size() != bound.size():
@@ -536,7 +535,7 @@ static func stored_banks(catalogue: MapCatalogue, overlay: MapOverlay) -> Varian
 	return ordered
 
 static func land_across(layout: MapLayout, id: String, direction: String) -> String:
-	for other: String in ExitRule.of_room(layout.rooms, id, direction):
+	for other: String in layout.room_table.leads(id, direction):
 		if other != id and not layout.water(other) and not layout.deathtrap(other):
 			return other
 	return ""

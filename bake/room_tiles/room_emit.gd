@@ -142,7 +142,7 @@ static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	for item: Dictionary in NamedTrees.middle_first(PropPlan.spaced_first(loose), read):
 		var name: String = str(item["prop"])
 		var spec: Dictionary = PropNames.kind_row(PropNames.kind_of(name))
-		if spec.is_empty() or item.has("on") or not PropNames.side_of(name).is_empty() or NamedTrees.names_none(item, read):
+		if spec.is_empty() or bool(spec.get("floats", false)) or item.has("on") or not PropNames.side_of(name).is_empty() or NamedTrees.names_none(item, read):
 			continue
 		spec = PropPlan.under_roof(spec, ground.sky, PropNames.appearance_of(name))
 		if sides.is_empty() and (str(spec.get("place", "edge")) in ["approach", "wall"] or TreeWords.is_one(item)):

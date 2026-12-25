@@ -10,8 +10,9 @@ every answer Godot asks afresh (ASKED_FRESH) are dropped; the rock, walled, pock
 as MapBuildings.configure calls it)."""
 from __future__ import annotations
 
-from bake.shared import vocab
+from bake.shared import keys as keys_mod, vocab
 from bake.room_rules.room_facts import reads, words
+from bake.room_rules.side_records import house_type
 
 OPEN, ROOFED, UNDERGROUND = "open", "roofed", "underground"
 SKIES = (OPEN, ROOFED, UNDERGROUND)
@@ -113,6 +114,15 @@ class Sky:
     def sunlit(self, rid):
         return self.sundeath(rid) == "SUNDEATH"
 
+    def open_by_hand(self, rid):
+        held = getattr(self.catalogue, "keys", None)
+        if isinstance(held, dict) and rid in held:
+            key = str(held[rid])
+        else:
+            room = self.catalogue.rooms.get(rid, {})
+            key = str(room.get("key") or keys_mod.room_key(rid, str(room.get("server_id") or "")))
+        return bool(house_type.open_by_hand([key]))
+
     def sky_said(self, rid):
         return self.own_stated(rid, "sky") if self.sunlit(rid) else self.stated_sky(rid)
 
@@ -124,6 +134,8 @@ class Sky:
         return self.facts.of("look_sky", rid, lambda: self._look_body(rid))
 
     def _look_body(self, rid):
+        if self.open_by_hand(rid):
+            return OPEN
         look = self.own_stated(rid, "look_sky")
         if look in SKIES:
             if self.sunlit(rid):
@@ -137,6 +149,8 @@ class Sky:
         return self.facts.of("sky", rid, lambda: self._sky_body(rid))
 
     def _sky_body(self, rid):
+        if self.open_by_hand(rid):
+            return OPEN
         stated = self.sky_said(rid)
         if stated in SKIES:
             return stated
@@ -184,6 +198,8 @@ class Sky:
         return self.inside_of(rid, False)
 
     def inside_of(self, rid, with_rock):
+        if self.open_by_hand(rid):
+            return False
         ground = self.terrain(rid)
         inside = ground in INDOOR_TERRAIN or (ground == "CITY" and self.sundeath(rid) == "NO_SUNDEATH")
         if ground == "INDOORS" and self.deathtrap(rid):

@@ -18,6 +18,8 @@ const COLUMNS: Dictionary[String, Array] = {
 const RATIOS: Dictionary[String, Array] = {"bindings": [2, 4, 1, 0], "aliases": [2, 5, 1, 0], "vars": [2, 4, 1, 0],
 	"actions": [4, 3, 1, 1], "gags": [5, 2, 1, 1]}
 const ON_COLUMN: int = 3
+const ON_WIDTH: int = 40
+const NAMES_AT_MOST: float = 2.0 / 3.0
 const CONTEXT_HEADS: Dictionary[String, String] = {
 	InputBindings.PLAY: "Play", InputBindings.LINE: "Command line", InputBindings.TEXT: "While typing in a field", InputBindings.DIALOG: "In a window",
 	InputBindings.GLOBAL: "Everywhere (before text fields)", RuleRows.OTHER: "Other lines",
@@ -178,9 +180,9 @@ func master_column() -> VBoxContainer:
 	overridden_box.tooltip_text = "Also the lines that another file's line replaces, struck through"
 	overridden_box.toggled.connect(func(_on: bool) -> void: refresh())
 	order.add_child(overridden_box)
-	HudStyle.window_button(file_button, "Open file", &"", open_file)
+	HudStyle.window_button(file_button, "Copy file path", &"", open_file)
 	file_button.name = "OpenFile"
-	file_button.tooltip_text = "The picked line's file, as text"
+	file_button.tooltip_text = "The picked line's file: its path is shown and copied to the clipboard"
 	order.add_child(file_button)
 	for control: Control in [file_picker, sort_picker, overridden_box]:
 		control.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
@@ -195,6 +197,11 @@ func master_column() -> VBoxContainer:
 		if item != null and item.get_metadata(0) != null:
 			pick(int(item.get_metadata(0))))
 	list.item_edited.connect(on_item_edited)
+	list.resized.connect(fit_columns)
+	HudStyle.on_theme(list, fit_columns)
+	for part: Node in list.get_children(true):
+		if part is VScrollBar:
+			(part as VScrollBar).visibility_changed.connect(fit_columns)
 	master.add_child(list)
 	count_label.name = "Count"
 	master.add_child(count_label)
@@ -572,9 +579,6 @@ func fill_table() -> void:
 	var has_on: bool = not str(titles[ON_COLUMN]).is_empty()
 	list.columns = 4 if has_on else 3
 	for at: int in range(list.columns):
-		list.set_column_expand(at, int(RATIOS[tab][at]) > 0)
-		list.set_column_expand_ratio(at, maxi(int(RATIOS[tab][at]), 1))
-		list.set_column_custom_minimum_width(at, 0 if int(RATIOS[tab][at]) > 0 else 40)
 		list.set_column_title(at, str(titles[at]))
 		list.set_column_title_alignment(at, HORIZONTAL_ALIGNMENT_LEFT)
 	var top: TreeItem = list.create_item()
@@ -639,6 +643,49 @@ func fill_table() -> void:
 			item.set_custom_color(at, HudStyle.ink(list, &"text_dim" if dim else &"text"))
 		if tab == "bindings" and str(row[1]) == InputBindings.PLAY and turned.has(str(row[0])):
 			warning_item(item, turned[str(row[0])])
+	fit_columns()
+
+func fit_columns() -> void:
+	if list.get_root() == null or not RATIOS.has(tab):
+		return
+	for at: int in range(list.columns):
+		var ratio: int = int(RATIOS[tab][at])
+		list.set_column_expand(at, ratio > 0)
+		list.set_column_expand_ratio(at, maxi(ratio, 1))
+		list.set_column_custom_minimum_width(at, 0 if ratio > 0 else ON_WIDTH)
+	var ratios: int = 0
+	for at: int in range(list.columns):
+		ratios += int(RATIOS[tab][at])
+	var room: float = list.size.x - list.get_theme_stylebox(&"panel").get_minimum_size().x - (ON_WIDTH if list.columns > ON_COLUMN else 0)
+	for part: Node in list.get_children(true):
+		if part is VScrollBar and (part as VScrollBar).visible:
+			room -= (part as VScrollBar).get_combined_minimum_size().x
+	var names: int = cells_need(0)
+	if names <= room * int(RATIOS[tab][0]) / ratios:
+		return
+	var from: int = cells_need(2)
+	for at: int in [0, 2]:
+		list.set_column_expand(at, false)
+	list.set_column_custom_minimum_width(0, mini(names, floori((room - from) * NAMES_AT_MOST)))
+	list.set_column_custom_minimum_width(2, from)
+
+func cells_need(column: int) -> int:
+	var font: Font = list.get_theme_font(&"font")
+	var font_size: int = list.get_theme_font_size(&"font_size")
+	var margins: int = list.get_theme_constant(&"inner_item_margin_left") + list.get_theme_constant(&"inner_item_margin_right") \
+		+ list.get_theme_constant(&"h_separation")
+	var widest: float = 0.0
+	var item: TreeItem = list.get_root().get_next_in_tree()
+	while item != null:
+		if item.get_metadata(0) != null:
+			var indent: int = 0
+			var above: TreeItem = item if column == 0 else null
+			while above != null and above != list.get_root():
+				indent += list.get_theme_constant(&"item_margin")
+				above = above.get_parent()
+			widest = maxf(widest, indent + font.get_string_size(item.get_text(column), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+		item = item.get_next_in_tree()
+	return ceili(widest) + margins
 
 func strike(item: TreeItem, rect: Rect2, column: int) -> void:
 	var wide: float = list.get_theme_font(&"font").get_string_size(item.get_text(column), HORIZONTAL_ALIGNMENT_LEFT, -1,

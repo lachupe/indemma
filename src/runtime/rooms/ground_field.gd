@@ -167,10 +167,8 @@ func stand_y(x: float, z: float, y_hint: float, otherwise: float, reach: float =
 	var y: float = float(found["ground_y"])
 	return otherwise if is_nan(y) else y
 
-## The kind of water (or none) at `at`, the floor's own units about its middle, in the room of `room`.
 func water_at(room: MapRoomView, at: Vector2) -> String:
 	var inputs: Dictionary = inputs_of(room)
-	# The room's own record of its pool where the material was given none (MapTerrain.build()).
 	if not inputs.has("pool") and room.has_meta("pool"):
 		inputs["pool"] = room.get_meta("pool")
 	var margin: float = water_margin(inputs, at)
@@ -179,14 +177,12 @@ func water_at(room: MapRoomView, at: Vector2) -> String:
 	var kind: String
 	var terrain: int = int(inputs.get("terrain_type", -1))
 	if Vector4(inputs.get("pool", Vector4.ZERO)) != Vector4.ZERO:
-		# A pool or a creek's short run, painted on the floor with no depth under it: waded (FIX.45).
 		kind = SHALLOW if margin > 0.0 else BANK
 	elif on_course(inputs) or (swum == "swim" and (terrain == 4 or terrain == 6)):
-		# A river's course, and a lake's or a wide river's water within its painted shore.
 		kind = BANK if margin <= 0.0 else SHALLOW if margin < WADE_REACH else OPEN
 	elif swum == "swim":
 		kind = OPEN
-	elif int(inputs.get("terrain_type", -1)) == 5 or (catalogue != null and catalogue.rooms.has(room.id) and str(catalogue.field(room.id, "terrain", "")) == "SHALLOW"):
+	elif int(inputs.get("terrain_type", -1)) == 5 or (catalogue != null and catalogue.room_table.has(room.id) and BakedRooms.water_terrain(catalogue, room.id) == "SHALLOW"):
 		kind = SHALLOW
 	else:
 		kind = LAND

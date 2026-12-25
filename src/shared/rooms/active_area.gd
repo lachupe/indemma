@@ -73,7 +73,7 @@ func reserve_swing(row: Dictionary, room: String, side: int) -> void:
 	var faces := TypedRead.dict(row, "faces")
 	for f: String in faces:
 		var face := TypedRead.dict(faces, f)
-		if face.get("room") != room or face.get("dir") != Grid.SIDES[side]:
+		if face.get("room") != room or face.get("dir") != Grid.SIDES[side] or TypedRead.flag(face, "leafless"):
 			continue
 		var at := TypedRead.arr(TypedRead.dict(face, "window"), "at")
 		if at.size() != 2:

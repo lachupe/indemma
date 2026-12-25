@@ -16,7 +16,7 @@ static func clear(key: String, road: float = 0.0) -> Vector2:
 	return Vector2(-half, half)
 
 static func road_on(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> float:
-	if catalogue == null or overlay == null or not catalogue.rooms.has(id):
+	if catalogue == null or overlay == null or not catalogue.room_table.has(id):
 		return 0.0
 	var widths: Color = catalogue.layout.room_rows.tile_ground(id)[2]
 	var width: float = widths[side]
@@ -124,7 +124,7 @@ static func opening_site(view: MapRoomView, site: BorderSite, kind: String) -> v
 	for name: String in KIT_PIECES:
 		if not site.meshes.has(name):
 			site.meshes[name] = NatureMeshes.mesh(name)
-			site.sizes[name] = [NatureKit.height_of(name), NatureKit.radius_of(name)]
+			site.sizes[name] = [NatureKit.height_of(name), NatureMeshes.drawn_radius_of(name)]
 
 static func plan_site(site: BorderSite) -> int:
 	var kind: String = site.opened

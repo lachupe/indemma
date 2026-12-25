@@ -139,7 +139,7 @@ def paired(faces, meshes):
         wear = wear_of(file) if file else None
         if wear is None:
             continue
-        if wear[0] != "kit" or not wear[1] <= lines:
+        if wear[0] != "kit" or not wear[1] & lines:
             return False
     return True
 

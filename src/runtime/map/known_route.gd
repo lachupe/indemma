@@ -10,35 +10,47 @@ static func way(map: MapCatalogue, from: String, to: String) -> PackedStringArra
 
 static func walk(map: MapCatalogue, from: String, to: String) -> Array[PackedStringArray]:
 	var none: Array[PackedStringArray] = [PackedStringArray(), PackedStringArray()]
-	if map == null or from == to or not map.rooms.has(from) or not map.mapped(to) or BakedRooms.deathtrap(map, to):
+	if map == null or from == to or not map.room_table.has(from) or not map.mapped(to) or BakedRooms.deathtrap(map, to):
 		return none
-	var came: Dictionary = {from: ["", ""]}
-	var frontier: Array[String] = [from]
+	var rooms: RoomTable = map.room_table
+	var start: int = rooms.number_of(from)
+	var goal: int = rooms.number_of(to)
+	var came_from: PackedInt32Array = []
+	came_from.resize(rooms.size())
+	came_from.fill(RoomTable.NONE)
+	var came_by: PackedByteArray = []
+	came_by.resize(rooms.size())
+	came_from[start] = start
+	var reached: PackedInt32Array = [start]
 	var searched: int = 0
-	while not frontier.is_empty() and searched < MOST_ROOMS:
-		var at: String = frontier.pop_front()
+	while searched < reached.size() and searched < MOST_ROOMS:
+		var at: int = reached[searched]
 		searched += 1
-		var exits: Dictionary = map.exits_of(at)
-		for direction: String in ORDER:
-			if not exits.has(direction):
+		var exits: Dictionary = map.exits_of(rooms.id_at(at))
+		for way_number: int in ORDER.size():
+			if not exits.has(ORDER[way_number]):
 				continue
-			var into: Array[String] = map.known_targets(at, direction)
-			if into.size() != 1 or came.has(into[0]) or not map.mapped(into[0]) or BakedRooms.deathtrap(map, into[0]):
+			var into: PackedInt32Array = rooms.leads_at(at, ORDER[way_number])
+			if into.size() != 1 or came_from[into[0]] != RoomTable.NONE:
 				continue
-			came[into[0]] = [at, direction]
-			if into[0] == to:
-				return walk_back(came, to)
-			frontier.append(into[0])
+			var next: String = rooms.id_at(into[0])
+			if not map.mapped(next) or BakedRooms.deathtrap(map, next):
+				continue
+			came_from[into[0]] = at
+			came_by[into[0]] = way_number
+			if into[0] == goal:
+				return walk_back(rooms, came_from, came_by, goal)
+			reached.append(into[0])
 	return none
 
-static func walk_back(came: Dictionary, to: String) -> Array[PackedStringArray]:
+static func walk_back(table: RoomTable, came_from: PackedInt32Array, came_by: PackedByteArray, goal: int) -> Array[PackedStringArray]:
 	var steps: PackedStringArray = []
 	var rooms: PackedStringArray = []
-	var at: String = to
-	while str(came[at][0]) != "":
-		steps.append(str(came[at][1]))
-		rooms.append(at)
-		at = str(came[at][0])
+	var at: int = goal
+	while came_from[at] != at:
+		steps.append(ORDER[came_by[at]])
+		rooms.append(table.id_at(at))
+		at = came_from[at]
 	steps.reverse()
 	rooms.reverse()
 	return [steps, rooms]

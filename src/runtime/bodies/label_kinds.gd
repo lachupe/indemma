@@ -62,6 +62,7 @@ const WORDS: StringName = &"label_words"
 ## the figures (mobs, people), then what lies about (loot, corpses), the words at the exits, and the place names last. Within a
 ## kind the word nearer the figure is kept.
 const IMPORTANCE: Array[StringName] = [LETTERS, FIGURES, THINGS, EXITS, PLACES]
+const YIELDS: float = 0.5
 ## A word drawn less than this tall on screen (pixels: the way arrows far off, kept at their least size) cannot be read, so it
 ## neither takes room nor gives way.
 const LEAST_PIXELS: float = 4.0
@@ -229,6 +230,8 @@ static func declutter(camera: Camera3D, delta: float) -> void:
 		boxes.append(word.call("word_box", camera))
 		var word_kind: StringName = word.get("kind")
 		var rank: Vector2 = rank_of(word_kind, (word as Node3D).global_position, live.focus)
+		if word.get("yields") == true:
+			rank.x += YIELDS
 		if word.get("fixed_word") == true:
 			rank.x = -1.0
 		ranks.append(rank)
@@ -268,16 +271,19 @@ static func pixels_per_unit(camera: Camera3D, label: Label3D) -> float:
 	var per: float = world_per_pixel(camera, label.global_position)
 	return label.pixel_size * label.global_transform.basis.get_scale().y / per if per > 0.0 else 0.0
 
+static func font_of(label: Label3D) -> Font:
+	if label.font != null:
+		return label.font
+	var theme: Theme = ThemeDB.get_project_theme()
+	return theme.default_font if theme != null and theme.has_default_font() else ThemeDB.fallback_font
+
 static func screen_box(camera: Camera3D, label: Label3D) -> Rect2:
 	var point: Vector3 = label.global_position
 	if camera.is_position_behind(point) or label.text.is_empty():
 		return Rect2()
 	if label.visibility_range_end > 0.0 and camera.global_position.distance_to(point) > label.visibility_range_end:
 		return Rect2()
-	var font: Font = label.font
-	if font == null:
-		var theme: Theme = ThemeDB.get_project_theme()
-		font = theme.default_font if theme != null and theme.has_default_font() else ThemeDB.fallback_font
+	var font: Font = font_of(label)
 	var text: Vector2 = font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_CENTER, -1, label.font_size) * label.pixel_size
 	var middle := Vector2(label.offset.x, label.offset.y) * label.pixel_size
 	if label.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT:

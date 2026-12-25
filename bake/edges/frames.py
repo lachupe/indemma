@@ -55,7 +55,7 @@ def cause_of(step, rid, side):
         return "cave" if wall_packs.available(family) else ""
     indoors = p.is_indoor(step, rid)
     if kind == "stone" or kind == "rock" and indoors:
-        masonry = str(step.resolve(rid).get("masonry", look.default_family(step.catalogue.field(rid, "terrain", ""))))
+        masonry = look.family_of(step.resolve(rid), step.catalogue.field(rid, "terrain", ""), step.up_a_tree(rid))
         if wall_packs.available(masonry):
             return "building" if indoors else "stone"
     return ""
@@ -176,6 +176,8 @@ def frame(step, frame):
     front = front_of(step, frame)
     if front:
         held["front"] = front
+    if bool(record.get("legend_house", False)) and str(record.get("front_to", "")):
+        held["entrance"] = str(record.get("front_to", ""))
     return held
 
 

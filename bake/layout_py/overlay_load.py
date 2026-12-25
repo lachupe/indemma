@@ -15,7 +15,7 @@ from bake.layout_py import overlay_check, space_schema
 from bake.layout_py.overlay_schema import GROUPS, SCHEMA, SCHEMA_V3, empty, is_found
 from bake.layout_py.space_ids import bound_key, bound_space_id, stored_key, way_key, way_of
 from bake.room_rules.room_facts import overlay as room_overlay
-from bake.shared import found_layer
+from bake.shared import dry_ground, found_layer
 
 RES = "res://"
 READINGS_SIDES_LAYER = "res://data/overlays/readings_sides.json"
@@ -306,6 +306,10 @@ def laid_floors(data):
         if isinstance(materials, dict) and str(materials.get("floor_look", "")):
             out[str(rid)] = True
     return out
+
+
+def dry_rooms(data):
+    return dry_ground.stated(data.get("rooms", {}))
 
 
 def house_models(data, catalogue, project):

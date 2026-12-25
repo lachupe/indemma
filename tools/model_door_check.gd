@@ -127,7 +127,7 @@ func one_leaf(key: String, row: Dictionary) -> Dictionary:
 	var leaves: int = 0
 	for face: Variant in (row.get("faces", {}) as Dictionary).values():
 		var room: String = str((face as Dictionary).get("room", ""))
-		if not app.catalogue.rooms.has(room) or not app.navigator.request_room(room, true):
+		if not app.catalogue.room_table.has(room) or not app.navigator.request_room(room, true):
 			continue
 		await HeadlessWorld.view_drawn(self, app, room, 60.0)
 		var view: MapRoomView = app.window.view_of(room)
@@ -171,7 +171,7 @@ func judge(key: String, row: Dictionary) -> Dictionary:
 	return result
 
 func from_room(room: String, face: Dictionary, row: Dictionary) -> Dictionary:
-	if not app.catalogue.rooms.has(room) or not app.navigator.request_room(room, true):
+	if not app.catalogue.room_table.has(room) or not app.navigator.request_room(room, true):
 		return {"drawn": false}
 	await HeadlessWorld.view_drawn(self, app, room, 60.0)
 	var view: MapRoomView = app.window.view_of(room)

@@ -20,7 +20,7 @@ static func stand(holder: Node3D, row: Dictionary, foot: float) -> void:
 		node.name = "WaterArch%s" % str(opening["side"]).capitalize()
 		node.transform = Transform3D(Basis(Vector3.UP, YAW[str(opening["side"])]), Vector3(-float(at[0]), 0.0, float(at[1])))
 		var water := float(levels[TypedRead.int_val(opening["vertex"])]) - float(row["level"])
-		var masonry := HouseKitCrown.material_for("rubble", "82786a")
+		var masonry := HouseScans.material_for("rubble", "82786a")
 		var arch := MeshInstance3D.new()
 		arch.name = "Arch"
 		arch.mesh = arch_mesh(wall, foot, water, TypedRead.num(opening, "crown"))

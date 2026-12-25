@@ -649,7 +649,6 @@ func sky_dome() -> void:
 func uniform_names(material: ShaderMaterial) -> Array:
 	return material.shader.get_shader_uniform_list().map(func(each: Dictionary) -> String: return str(each["name"]))
 
-## A strip of open rooms, x 0 to 5, with floors that take `cover`, and one under a roof.
 func make_ground(overlay: MapOverlay = MapOverlay.new(), roof_area: String = "The Shire", roof_at: Array = [1, 1, 0]) -> Array:
 	var catalogue := MapCatalogue.new()
 	var window := MapWindow.new()
@@ -658,7 +657,7 @@ func make_ground(overlay: MapOverlay = MapOverlay.new(), roof_area: String = "Th
 	for x: int in range(6):
 		var id: String = str(100 + x)
 		catalogue.index_room({"room_id": id, "server_id": str(9000 + x), "map_position_enu": [x, 0, 0], "fields": {"area": ["The Shire" if x < 5 else "Bree"], "terrain": ["FIELD"]}, "exits": {}})
-		catalogue.server_ids[str(9000 + x)] = id
+		catalogue.room_table.set_server(id, str(9000 + x))
 		var view := MapRoomView.new()
 		view.id = id
 		view.sky = SkyRule.OPEN
@@ -777,6 +776,7 @@ func roof_snow() -> void:
 	var catalogue: MapCatalogue = made[0]
 	var window: MapWindow = made[1]
 	window.overlay = overlay
+	stand_at(catalogue, window.views.keys(), GroundCover.HIGH_TOPS.y)
 	var weather := WeatherState.new()
 	var lighting := MapLighting.new()
 	var clock := WorldClock.new()
@@ -819,12 +819,60 @@ func roof_snow() -> void:
 	ground.advance(GroundCover.REFRESH + 0.1)
 	check(ground.estimate("100").x == 0.0, "and none once it has stopped and nothing was reported")
 	ground.forget()
+	stand_at(catalogue, window.views.keys(), GroundCover.HIGH_TOPS.x * 0.5)
+	ground.advance(GroundCover.REFRESH + 0.1)
+	check(ground.estimate("105").x == 0.0 and ground.estimate("104").x == 0.0,
+		"A cold region's low land has no snow: %.2f, %.2f" % [ground.estimate("105").x, ground.estimate("104").x])
+	stand_at(catalogue, ["105"], GroundCover.HIGH_TOPS.y)
+	ground.advance(GroundCover.REFRESH + 0.1)
+	check(near(ground.estimate("105").x, 0.8) and ground.estimate("104").x == 0.0,
+		"A high top has it, and lends none to the low land beside it: %.2f, %.2f" % [ground.estimate("105").x, ground.estimate("104").x])
+	check(ground.climatic.has("105"), "and it is marked as the climate's own snow")
+	check(GroundCover.land_snow(0.0, true) > 0.5 and GroundCover.land_snow(1.0, false) < 0.5
+		and near(GroundCover.snow_of_land(GroundCover.land_snow(0.8, true)), 0.8)
+		and near(GroundCover.snow_of_land(GroundCover.land_snow(0.8, false)), 0.8), "The land's map keeps climate and weather snow apart")
+	ground.forget()
 	for view: MapRoomView in window.views.values(): view.free()
 	window.free()
 	ground.free()
+	snow_words()
 	free_lighting(lighting)
 	weather.free()
 	clock.free()
+
+func stand_at(catalogue: MapCatalogue, ids: Array, height: float) -> void:
+	var made: Dictionary = {}
+	for id: String in catalogue.room_table.ids():
+		made[id] = catalogue.layout.ground_record(id).duplicate()
+		if id in ids:
+			made[id]["f"] = height
+	catalogue.layout.take_grounds(made)
+
+func snow_words() -> void:
+	var overlay := MapOverlay.new()
+	overlay.data["regions"]["cold"] = {"snow": 0.8}
+	overlay.data["areas"]["Bree"] = {"region": "cold"}
+	overlay.data["rooms"]["105"] = {"ground_cover": {"kind": "snow", "family": "snow"}}
+	var made: Array = make_ground(overlay, "Bree", [5, 1, 0])
+	var catalogue: MapCatalogue = made[0]
+	var window: MapWindow = made[1]
+	window.overlay = overlay
+	var lighting := MapLighting.new()
+	var clock := WorldClock.new()
+	clock.season = "winter"
+	lighting.clock = clock
+	var ground := GroundCover.new()
+	ground.bind(window, null, lighting)
+	ground.set_catalogue(catalogue)
+	ground.body_room = "100"
+	stand_at(catalogue, window.views.keys(), 0.0)
+	ground.advance(0.0)
+	check(near(ground.estimate("105").x, 0.8), "A low room whose words say snow keeps it: %.2f" % ground.estimate("105").x)
+	for view: MapRoomView in window.views.values(): view.free()
+	window.free()
+	ground.free()
+	clock.free()
+	lighting.free()
 
 func menu() -> void:
 	var clock := WorldClock.new()

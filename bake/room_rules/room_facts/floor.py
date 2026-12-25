@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 
 from bake.room_rules.room_facts import reads, words
+from bake.shared import dry_ground
 
 ROCK_FLOOR = "CAVERN"
 LAND = ("FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS")
@@ -25,15 +26,17 @@ class Floors:
         self.open_skies = {rid for rid, e in rooms.items() if isinstance(e, dict) and str(e.get("sky", "")) == "open"}
         self.laid_floors = {rid for rid, e in rooms.items() if isinstance(e, dict) and isinstance(e.get("materials"), dict)
                             and str(e["materials"].get("floor_look", ""))}
+        self.dry_rooms = dry_ground.stated(rooms)
         self._table = None
 
     @classmethod
-    def held(cls, catalogue, layout, rock_floors, open_skies, laid_floors, facts=None):
-        """Floors over a catalogue that already holds its overlay's floor sets (MapCatalogue's rock_floors, open_skies, laid_floors)."""
+    def held(cls, catalogue, layout, rock_floors, open_skies, laid_floors, dry_rooms, facts=None):
+        """Floors over a catalogue that already holds its overlay's floor sets (MapCatalogue's rock_floors, open_skies, laid_floors, dry_rooms)."""
         made = cls.__new__(cls)
         made.catalogue, made.layout = catalogue, layout
         made.facts = reads.Poured() if facts is None else facts
         made.rock_floors, made.open_skies, made.laid_floors = set(rock_floors), set(open_skies), set(laid_floors)
+        made.dry_rooms = dict(dry_rooms)
         made._table = None
         return made
 
@@ -50,7 +53,7 @@ class Floors:
         if rid in self.rock_floors:
             return ROCK_FLOOR
         own = self.catalogue.field(rid, "terrain", "FIELD")
-        if own not in ("INDOORS", "SHALLOW"):
+        if own != "INDOORS" and own not in dry_ground.WATERS:
             return own
         natural = self.natural_terrain(rid)
         return own if not natural else natural
@@ -76,11 +79,20 @@ class Floors:
             found = tables["open"].get(rid, "")
         return found
 
+    def water_terrain(self, rid, fallback=""):
+        own = self.catalogue.field(rid, "terrain", fallback)
+        return own if own not in dry_ground.WATERS else self.natural_terrain(rid) or own
+
+    def dry(self, rid):
+        return self.dry_rooms.get(rid, "") if self.catalogue.field(rid, "terrain") in dry_ground.WATERS else ""
+
     def natural_terrain(self, rid):
         return self.facts.of("natural_terrain", rid, lambda: self.laid_as(rid))
 
     def laid_as(self, rid):
         reads.touch(rid)
+        if self.dry(rid):
+            return self.way_land(self.catalogue.rooms[rid]["exits"])
         if rid in self.laid_floors:
             return ""
         found = self.table_terrain(rid)

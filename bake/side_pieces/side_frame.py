@@ -87,6 +87,20 @@ def walled_both_sides(ps, uc):
     return any(u < uc for u in course) and any(u > uc for u in course)
 
 
+BUILT_MESHES = ("wall", "block", "wall_broken", "ruin_run", "ruin_breach", "ruin_run_numenorean")
+
+
+def built(piece):
+    """Whether a side's piece is masonry: a wall kit's piece or a stretch of stone wall, whole or ruined. A bush, a tree, a fence, a boulder
+    or loose rubble is no wall an arch can stand in (FIX.1610)."""
+    return str(piece.mesh).startswith("kit:") or piece.mesh in BUILT_MESHES
+
+
+def built_both_sides(ps, uc):
+    """walled_both_sides() of the side's masonry alone: the wall the client's arch stands in."""
+    return walled_both_sides([p for p in ps if built(p)], uc)
+
+
 def frame_stands(rec, ps, uc, land_closed=False):
     """Whether way record `rec`'s frame stands (FIX.833): a piece of the side's own course stands (`ps`, none of FRAME_ROLES), the land closes
     the side (`land_closed`), or the way is a ford. An arch or a doorway frame (WALLED_FRAMES, an archway or gateway) stands only with course on
@@ -99,10 +113,11 @@ def frame_stands(rec, ps, uc, land_closed=False):
     return any(p.role not in FRAME_ROLES for p in ps)
 
 
-def arch_stands(edge, ps, uc):
-    """Whether the edge's arch (`edge["arch"]`, bake/edges/doors.py) stands on its side: the side's pieces `ps` hold wall course on both sides of
-    `uc`, the gap's middle (ADR 0427). The one decider of the client's edge arch (side_pieces.run()'s `arches`, RoomArches reads it)."""
-    return bool(edge.get("arch")) and walled_both_sides(ps, uc)
+def arch_stands(edge, ps, uc, rec=None):
+    """Whether the edge's arch (`edge["arch"]`, bake/edges/doors.py) stands on its side: the side's pieces `ps` hold built wall on both sides of
+    `uc`, the gap's middle (built_both_sides(), ADR 0427), and its way record `rec` is no gap whose arch nothing names (side_compose.unnamed_arch(), FIX.1600).
+    The one decider of the client's edge arch (side_pieces.run()'s `arches`, RoomArches reads it)."""
+    return bool(edge.get("arch")) and not (rec or {}).get("unnamed_arch") and built_both_sides(ps, uc)
 
 
 def unframed(rec):

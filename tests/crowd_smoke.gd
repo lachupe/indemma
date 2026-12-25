@@ -1,18 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Checks the room's crowd on floors that are not a room of one cell (TODO 8.12, "the crowd in multi-cell rooms"):
-# RoomOccupants given a floor of any size and aspect, turned off the world's axes, at a miniature's scale, and no
-# wider than a line. On each, twelve figures of six kinds stand on the floor (inside the rectangle as it is turned,
-# worked out here by the floor's own axes, not by RoomOccupants' arithmetic), in view, no nearer each other than a
-# person's room at the room's scale, and spread over more than half of the floor's long side -- on the map, and from
-# the eyes as far as their view reaches. Where the view holds fewer places than there are figures, the rest stand on
-# the floor beside it, nobody on anybody. The floor a room's placement gives (RoomOccupants.floor_rect_of(),
-# floor_turn_of(), what GroundHeight.room_floor() passes) is checked on made-up placements; and with a map, on its
-# largest room of several cells and on a miniature's room.
-#
-#   ./run.sh --headless --script tests/crowd_smoke.gd [-- --map=/path/to/arda.xml]
-
 const MapReportTool = preload("res://tools/map_report.gd")
 const MapSource = preload("res://tests/map_source.gd")
 
@@ -40,6 +28,18 @@ func run() -> void:
 	await line_floor()
 	await beside_the_view()
 	await small_floor()
+	await tight_floors()
+	await faced_any_way()
+	await few_as_ever()
+	await steady_size()
+	await size_eases()
+	await everyone_drawn()
+	await who_goes_first()
+	await own_side_first()
+	await pairs_together()
+	await turns_taken()
+	await fallen_after_a_look()
+	await mounted_battle()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -135,6 +135,196 @@ func close(occupants: RoomOccupants) -> void:
 	await process_frame
 	chars.free()
 
+const OVER: int = 8
+const A_SIDE: int = 13
+const LEAVING: int = 12
+const LEAVE_BY: Array[String] = ["remove", "death", "set"]
+
+func crowd_of(count: int) -> Array[String]:
+	var names: Array[String] = []
+	for index: int in range(count):
+		names.append(NAMES[index % NAMES.size()])
+	return names
+
+func undrawn_ids(occupants: RoomOccupants) -> Array[int]:
+	return occupants.chars.order.filter(func(id: int) -> bool: return not occupants.views.has(id))
+
+func everyone_drawn() -> void:
+	var ground := Floor.new("a hall", 48.0, 48.0)
+	for way: String in LEAVE_BY:
+		var occupants: RoomOccupants = await stand(ground, Vector2(0.0, 1.0), false, crowd_of(RoomOccupants.DRAWN_MOST + OVER))
+		var chars: RoomChars = occupants.chars
+		check(undrawn_ids(occupants).size() == OVER and RoomOccupantsDrawn.undrawn(occupants) == OVER, "%s: a room over the limit has %d without a figure" % [way, undrawn_ids(occupants).size()])
+		var leaving: Array[int] = chars.order.slice(0, LEAVING)
+		if way == "set":
+			var stay: Array[Dictionary] = []
+			for id: int in chars.order.slice(LEAVING):
+				stay.append(chars.occupants[id])
+			chars.apply_restated(stay)
+		else:
+			for id: int in leaving:
+				if way == "death":
+					occupants.mark_dead(id)
+				chars.apply_remove(id)
+		check(RoomOccupantsDrawn.undrawn(occupants) == 0, "%s: and nobody is said to be missing" % way)
+		check(undrawn_ids(occupants).is_empty() and occupants.views.size() == chars.order.size(),
+			"%s: with room for all, all have a figure: %s have none" % [way, undrawn_ids(occupants)])
+		await settle(2)
+		on_floor_apart(ground, points_of(occupants), way + ", those drawn late", occupants)
+		await close(occupants)
+
+func who_goes_first() -> void:
+	var occupants: RoomOccupants = await stand(Floor.new("a hall", 48.0, 48.0), Vector2(0.0, 1.0), false, crowd_of(RoomOccupants.DRAWN_MOST + OVER))
+	var chars: RoomChars = occupants.chars
+	var before: Array[int] = occupants.views.keys()
+	var last: int = chars.order[-1]
+	check(not occupants.views.has(last), "the last listed has no figure")
+	chars.apply_update({"id": last, "fighting": "you"})
+	check(occupants.views.has(last), "one who starts fighting the player has a figure at once")
+	check(before.filter(func(id: int) -> bool: return not occupants.views.has(id)).size() == 1, "and one other makes room for it")
+	var steed: int = chars.order[-2]
+	chars.apply_update({"id": steed, "riding": "you"})
+	check(chars.own_mount() == steed and occupants.views.has(steed), "the player's own mount has a figure")
+	chars.apply_update({"id": last, "fighting": null})
+	check(occupants.views.has(last), "a figure once drawn stays when its fight ends")
+	var rider: int = chars.order[-4]
+	var mount: int = chars.order[-5]
+	chars.apply_update({"id": rider, "riding": mount, "position": "riding", "fighting": "you"})
+	check(occupants.views.has(rider) and occupants.views.has(mount) and occupants.partner_of(rider) == mount,
+		"a rider who fights the player is drawn on its mount")
+	await close(occupants)
+
+func full_hall(names: Array[String]) -> RoomOccupants:
+	return await stand(Floor.new("a hall", 48.0, 48.0), Vector2(0.0, 1.0), false, names)
+
+func directed(occupants: RoomOccupants) -> CombatDirector:
+	var director := CombatDirector.new()
+	director.vitals = CharVitals.new()
+	director.chars = occupants.chars
+	director.occupants = occupants
+	director.add_child(director.vitals)
+	director.watch_pick()
+	return director
+
+func own_side_first() -> void:
+	var names: Array[String] = crowd_of(RoomOccupants.DRAWN_MOST + OVER)
+	names[-1] = "a cave troll"
+	var occupants: RoomOccupants = await full_hall(names)
+	var chars: RoomChars = occupants.chars
+	var director: CombatDirector = directed(occupants)
+	var opponent: int = chars.order[-1]
+	var picked: int = chars.order[-2]
+	var member: int = chars.order[-3]
+	var follower: int = chars.order[-4]
+	for id: int in [opponent, picked, member, follower]:
+		check(not occupants.views.has(id), "%d, listed late, has no figure at first" % id)
+	director.vitals.receive("Char.Vitals", {"opponent": "a cave troll"})
+	check(director.targets.opponent_id() == opponent and occupants.views.has(opponent), "the opponent has a figure though it does not fight back")
+	director.targets.select(picked)
+	check(occupants.views.has(picked) and occupants.views.has(opponent), "the figure picked is drawn, and the opponent stays")
+	occupants.party = func() -> Dictionary: return {"players": [member], "followers": [follower], "picked": -1}
+	RoomOccupantsParty.party_changed(occupants)
+	check(occupants.views.has(member) and occupants.views.has(follower), "the group and the followers have figures")
+	for id: int in chars.order.slice(0, RoomOccupants.DRAWN_MOST - 4):
+		chars.apply_update({"id": id, "fighting": "you"})
+	for id: int in [opponent, picked, member, follower]:
+		check(occupants.views.has(id), "%d keeps its figure while the rest of the room attacks" % id)
+	for id: int in chars.order.slice(RoomOccupants.DRAWN_MOST - 4, RoomOccupants.DRAWN_MOST):
+		chars.apply_update({"id": id, "fighting": "you"})
+	check(occupants.views.has(opponent) and occupants.views.has(picked), "with more attackers than places the target and the opponent stay")
+	check(not occupants.views.has(member) and not occupants.views.has(follower), "and the attackers go before the group")
+	check(occupants.views.size() == RoomOccupants.DRAWN_MOST, "never more than the limit: %d" % occupants.views.size())
+	director.free()
+	await close(occupants)
+
+func split_pairs(occupants: RoomOccupants) -> Array[int]:
+	var pairs: Dictionary[int, int] = occupants.chars.mount_pairs()
+	return pairs.keys().filter(func(rider: int) -> bool:
+		return occupants.views.has(rider) != occupants.views.has(pairs[rider]) or (occupants.views.has(rider) and occupants.partner_of(rider) != pairs[rider]))
+
+func pairs_together() -> void:
+	var occupants: RoomOccupants = await full_hall([])
+	var chars: RoomChars = occupants.chars
+	var people: Array[Dictionary] = [{"id": 1, "name": "a soldier", "type": "npc", "position": "standing"}]
+	for index: int in range(1, RoomOccupants.DRAWN_MOST / 2 + OVER):
+		people.append({"id": index * 2, "name": "*an Orc*", "type": "enemy", "position": "riding", "desc": "*an Orc* is here, riding a hungry warg."})
+		people.append({"id": index * 2 + 1, "name": "a hungry warg", "type": "npc", "position": "standing",
+			"desc": "A hungry warg is standing here, ridden by *an Orc*."})
+	chars.apply_set(people)
+	check(split_pairs(occupants).is_empty(), "a room of riders over the limit: no rider without its mount: %s" % [split_pairs(occupants)])
+	var last: int = people[-2]["id"]
+	check(not occupants.views.has(last), "the last rider has no figure")
+	chars.apply_update({"id": last, "fighting": "you"})
+	check(occupants.views.has(last) and split_pairs(occupants).is_empty(), "it attacks: drawn with its mount, and a whole pair makes room: %s" % [split_pairs(occupants)])
+	chars.apply_update({"id": int(people[-4]["id"]) + 1, "fighting": "you"})
+	check(split_pairs(occupants).is_empty(), "a mount that attacks brings its rider: %s" % [split_pairs(occupants)])
+	chars.apply_remove(1)
+	chars.apply_add({"id": 900, "name": "a dwarf", "type": "npc", "position": "standing", "fighting": "you"})
+	check(occupants.views.has(900) and split_pairs(occupants).is_empty(), "one on foot comes in and attacks: still no pair is split: %s" % [split_pairs(occupants)])
+	check(occupants.views.size() <= RoomOccupants.DRAWN_MOST, "never more than the limit: %d" % occupants.views.size())
+	await close(occupants)
+
+func turns_taken() -> void:
+	var names: Array[String] = crowd_of(RoomOccupants.DRAWN_MOST + OVER)
+	names[0] = "a cave troll"
+	var occupants: RoomOccupants = await full_hall(names)
+	var chars: RoomChars = occupants.chars
+	var director: CombatDirector = directed(occupants)
+	director.vitals.receive("Char.Vitals", {"opponent": "a cave troll"})
+	var one: int = chars.order[-1]
+	var other: int = chars.order[-2]
+	chars.apply_update({"id": one, "fighting": "you"})
+	chars.apply_update({"id": one, "fighting": null})
+	chars.apply_update({"id": other, "fighting": "you"})
+	check(occupants.views.has(one) and occupants.views.has(other), "two listed late attack in turn: both have a figure")
+	var figures: Array[EntityView] = [occupants.views[one], occupants.views[other]]
+	for turn: int in range(4):
+		var attacker: int = one if turn % 2 == 0 else other
+		chars.apply_update({"id": other if attacker == one else one, "fighting": null})
+		chars.apply_update({"id": attacker, "fighting": "you"})
+		check(occupants.view_of(one) == figures[0] and occupants.view_of(other) == figures[1], "turn %d: neither takes the other's figure" % turn)
+	director.free()
+	await close(occupants)
+
+func fallen_after_a_look() -> void:
+	var occupants: RoomOccupants = await full_hall(["an orc", "a warg"])
+	var chars: RoomChars = occupants.chars
+	var info: Dictionary = {"id": 705, "name": "Market Square"}
+	chars.receive("Room.Info", info)
+	chars.receive("Room.Chars.Set", [{"id": 20, "name": "an orc"}, {"id": 21, "name": "a warg"}, {"id": 22, "name": "a troll"}])
+	occupants.mark_dead(20)
+	chars.receive("Room.Chars.Remove", 20)
+	check(occupants.corpse_points().size() == 1, "the dead lies where it fell")
+	occupants.mark_dead(21)
+	chars.receive("Room.Chars.Set", [{"id": 22, "name": "a troll"}])
+	check(occupants.corpse_points().size() == 2, "a list of the people alone leaves the dead lying")
+	var troll: EntityView = occupants.view_of(22)
+	chars.receive("Room.Info", info)
+	chars.receive("Room.Chars.Set", [{"id": 22, "name": "a troll"}])
+	check(occupants.corpse_points().is_empty(), "a look has the room's own corpses drawn, and the fallen figures go")
+	check(occupants.view_of(22) == troll, "and nobody else is drawn anew")
+	await close(occupants)
+
+func mounted_battle() -> void:
+	var occupants: RoomOccupants = await stand(Floor.new("a hall", 48.0, 48.0), Vector2(0.0, 1.0), false, [])
+	occupants.player = EntityView.new()
+	root.add_child(occupants.player)
+	var chars: RoomChars = occupants.chars
+	var people: Array[Dictionary] = [{"id": 1, "name": "a white horse", "type": "npc", "position": "standing", "riding": "you"}]
+	for index: int in range(1, A_SIDE * 2):
+		var rider: int = index * 2
+		var foe: Variant = "you" if index == A_SIDE else ((index + A_SIDE) % (A_SIDE * 2)) * 2
+		people.append({"id": rider, "name": "*an Orc*" if index >= A_SIDE else "Rider%d" % index, "type": "enemy" if index >= A_SIDE else "ally",
+			"position": "riding", "riding": rider + 1, "fighting": foe})
+		people.append({"id": rider + 1, "name": "a hungry warg" if index >= A_SIDE else "a pony", "type": "npc", "position": "standing"})
+	chars.apply_set(people)
+	check(RoomOccupantsDrawn.undrawn(occupants) == 0 and occupants.views.size() == people.size(),
+		"%d against %d, all mounted: everyone is drawn, %d of %d" % [A_SIDE, A_SIDE, occupants.views.size(), people.size()])
+	check(occupants.riders() == A_SIDE * 2 - 1 and occupants.own_mount_view() == occupants.views[1], "and every rider sits its mount: %d" % occupants.riders())
+	await settle(2)
+	occupants.player.queue_free()
+	await close(occupants)
+
 ## Where everyone in `occupants` stands, on the level.
 func points_of(occupants: RoomOccupants) -> Array[Vector3]:
 	var points: Array[Vector3] = []
@@ -145,8 +335,8 @@ func points_of(occupants: RoomOccupants) -> Array[Vector3]:
 
 func on_floor_apart(ground: Floor, points: Array[Vector3], where: String, occupants: RoomOccupants) -> void:
 	var s: float = ground.scale
-	var half := Vector2(maxf(0.0, ground.size.x * 0.5 - RoomOccupants.WALL_MARGIN * s),
-		maxf(0.0, ground.size.y * 0.5 - RoomOccupants.WALL_MARGIN * s))
+	var margin: float = (RoomOccupants.WALL_MARGIN if occupants.crowd_pitch > 0.999 else RoomOccupants.HALF_WIDTH) * s * occupants.crowd_scale
+	var half := Vector2(maxf(0.0, ground.size.x * 0.5 - margin), maxf(0.0, ground.size.y * 0.5 - margin))
 	for point: Vector3 in points:
 		var local: Vector2 = ground.local(point)
 		check(absf(local.x) <= half.x + EPSILON * s and absf(local.y) <= half.y + EPSILON * s,
@@ -211,7 +401,7 @@ func floors() -> void:
 					else:
 						beside += 1
 				in_view(ground, ground.viewer(side), ground.facing(side), from_eyes, seen, where)
-				check(occupants._overflow.is_empty(), "%s: nobody is left to the rows (%d)" % [where, occupants._overflow.size()])
+				check(occupants.overflow_count() == 0, "%s: nobody is left without a place (%d)" % [where, occupants.overflow_count()])
 				# How much of the long side the view has places on at all: across a corridor the eyes see a few
 				# units of it.
 				var reach: float = ground.spread(spots_of(occupants))
@@ -252,7 +442,7 @@ func line_floor() -> void:
 			var points: Array[Vector3] = points_of(occupants)
 			on_floor_apart(ground, points, where, occupants)
 			in_view(ground, ground.viewer(side), ground.facing(side), from_eyes, points, where)
-			check(occupants._overflow.is_empty(), "%s: nobody is left to the rows" % where)
+			check(occupants.overflow_count() == 0, "%s: nobody is left without a place" % where)
 			await close(occupants)
 
 ## Where the view has fewer places than there are figures -- the eyes looking across a corridor -- the rest stand on
@@ -275,7 +465,7 @@ func beside_the_view() -> void:
 		if not RoomOccupantsFloor.on_floor(occupants, at):
 			beside.append(id)
 	check(not beside.is_empty() and beside.size() < NAMES.size(), "%s: some stand in view and some beside it (%d beside)" % [where, beside.size()])
-	check(occupants._overflow.is_empty(), "%s: nobody is left to the rows (%d)" % [where, occupants._overflow.size()])
+	check(occupants.overflow_count() == 0, "%s: nobody is left without a place (%d)" % [where, occupants.overflow_count()])
 	# Nobody beside the view moves when the room is laid out again with nothing changed.
 	var before: Dictionary = {}
 	for id: int in occupants.views:
@@ -307,8 +497,6 @@ func placements() -> void:
 		check(ground.at(Vector2(12.0, -6.0)).distance_to(Vector3(corner.x, 0.0, corner.z)) < 0.001, "its north-east corner is where the placement draws it: %s against %s" % [
 			ground.at(Vector2(12.0, -6.0)), corner])
 
-## On the map: the largest room of several cells that is drawn in its own frame, and a room of a miniature (small,
-## at its scale). The floor is the rectangle the layout draws, and twelve stand on it in view.
 func real_rooms(map_path: String) -> void:
 	var loaded: Dictionary = MapReportTool.load_map(map_path, MapSource.stack([]))
 	check(not loaded.has("error"), "the map loads: %s" % loaded.get("error", ""))
@@ -321,7 +509,7 @@ func real_rooms(map_path: String) -> void:
 	var odd: String = ""
 	var sized: int = 0
 	var turned: int = 0
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for value: Variant in ids:
 		var id: String = str(value)
@@ -373,7 +561,7 @@ func real_rooms(map_path: String) -> void:
 
 func small_floor() -> void:
 	for case: Array in [[Floor.new("small deck 4 x 8", 4.0, 8.0, Vector3(60.0, 2.0, -40.0)), NAMES, false],
-			[Floor.new("small deck 3 x 6", 3.0, 6.0, Vector3(80.0, 2.0, -40.0)), NAMES + NAMES, true]]:
+			[Floor.new("small deck 2 x 5", 2.0, 5.0, Vector3(80.0, 2.0, -40.0)), NAMES + NAMES, true]]:
 		var ground: Floor = case[0]
 		var names: Array = case[1]
 		var shrinks: bool = case[2]
@@ -386,21 +574,18 @@ func small_floor() -> void:
 			check(points.size() == names.size(), "%s: all have a figure (%d)" % [where, points.size()])
 			check(occupants.crowd_pitch < 1.0 and occupants.crowd_pitch >= RoomOccupants.TIGHTEST - 0.0001,
 				"%s: the crowd stands closer, no closer than the tightest (%.2f)" % [where, occupants.crowd_pitch])
-			check(occupants.crowd_scale >= RoomOccupants.SMALLEST - 0.0001, "%s: no figure smaller than %.2f (%.2f)" % [where, RoomOccupants.SMALLEST, occupants.crowd_scale])
 			check(occupants.crowd_scale > 0.9999 or is_equal_approx(occupants.crowd_pitch, RoomOccupants.TIGHTEST),
 				"%s: figures shrink only once the spacing is at its tightest (%.2f, %.2f)" % [where, occupants.crowd_pitch, occupants.crowd_scale])
 			if shrinks:
-				check(is_equal_approx(occupants.crowd_scale, RoomOccupants.SMALLEST), "%s: a crowd past the floor's places shrinks to the smallest (%.2f)" % [where, occupants.crowd_scale])
+				check(occupants.crowd_scale < 1.0, "%s: a crowd past the floor's places shrinks (%.2f)" % [where, occupants.crowd_scale])
 			var crowded: float = occupants.crowd_pitch
-			check(occupants.overflow_count() == 0 or is_equal_approx(occupants.crowd_scale, RoomOccupants.SMALLEST),
-				"%s: the rows only past the smallest (%d in rows at %.2f)" % [where, occupants.overflow_count(), occupants.crowd_scale])
+			check(occupants.overflow_count() == 0, "%s: everyone has a place (%d have none)" % [where, occupants.overflow_count()])
 			for id: int in occupants.views:
 				var size: float = occupants.views[id].scale.x
-				check(is_equal_approx(size, ground.scale * occupants.crowd_scale) and size >= RoomOccupants.SMALLEST * ground.scale - 0.0001,
+				check(is_equal_approx(size, ground.scale * occupants.crowd_scale),
 					"%s: %d is drawn at the crowd's size (%.2f)" % [where, id, size])
-			if occupants.overflow_count() == 0:
-				on_floor_apart(ground, points, where, occupants)
-			print("crowd smoke: %s: spacing %.2f, size %.2f, %d in rows" % [where, occupants.crowd_pitch, occupants.crowd_scale, occupants.overflow_count()])
+			on_floor_apart(ground, points, where, occupants)
+			print("crowd smoke: %s: spacing %.2f, size %.2f" % [where, occupants.crowd_pitch, occupants.crowd_scale])
 			occupants.chars.apply_set([{"id": 10, "name": "an orc", "position": "standing"}, {"id": 11, "name": "a warg", "position": "standing"}])
 			occupants.rebuild()
 			await process_frame
@@ -411,3 +596,228 @@ func small_floor() -> void:
 				check(is_equal_approx(occupants.views[id].scale.x, ground.scale), "%s, two left: %d is drawn at the room's size" % [where, id])
 			on_floor_apart(ground, points_of(occupants), where + ", two left", occupants)
 			await close(occupants)
+
+const SQUEEZED: Array[int] = [26, 52]
+const ACTS: Array[String] = ["standing", "pairs", "on the player", "riders"]
+const SLACK: float = 0.01
+
+class Place:
+	var ground: Floor
+	var zone := PackedVector2Array()
+	var things: Array[Vector3] = []
+	var doors: Dictionary[String, Vector3] = {}
+
+	func _init(on: Floor, outline: PackedVector2Array = PackedVector2Array()) -> void:
+		ground = on
+		zone = outline
+
+static func people(count: int, act: String, first: int = 10) -> Array[Dictionary]:
+	var list: Array[Dictionary] = []
+	for index: int in range(count):
+		var one := {"id": first + index, "name": NAMES[index * NAMES.size() / count], "type": "npc", "position": "standing"}
+		match act:
+			"pairs":
+				one["fighting"] = first + (index + 1 if index % 2 == 0 else index - 1)
+			"on the player":
+				one["fighting"] = "you"
+			"riders":
+				if index % 2 == 0:
+					one.merge({"name": "*an Orc*", "position": "riding", "riding": first + index + 1, "fighting": "you" if index % 4 == 0 else first + index - 2}, true)
+				else:
+					one["name"] = "a hungry warg"
+		list.append(one)
+	return list
+
+func tight_places() -> Array[Place]:
+	var places: Array[Place] = [
+		Place.new(Floor.new("a deck 2.0 wide", 2.0, 16.0)),
+		Place.new(Floor.new("a deck 1.4 wide", 1.4, 16.0)),
+		Place.new(Floor.new("a deck 2.0 wide turned 30 degrees", 2.0, 16.0, Vector3(40.0, 0.0, -25.0), deg_to_rad(30.0))),
+		Place.new(Floor.new("a ledge 3 wide", 16.0, 16.0), PackedVector2Array([Vector2(-1.5, -8.0), Vector2(1.5, -8.0), Vector2(1.5, 8.0), Vector2(-1.5, 8.0)])),
+		Place.new(Floor.new("an L", 16.0, 16.0), PackedVector2Array([Vector2(-1.5, -6.0), Vector2(6.0, -6.0), Vector2(6.0, -3.0), Vector2(1.5, -3.0),
+			Vector2(1.5, 6.0), Vector2(-1.5, 6.0)])),
+	]
+	var cluttered := Place.new(Floor.new("a room with four things and two doors", 16.0, 16.0))
+	cluttered.things = [Vector3(0.0, 0.8, 0.5), Vector3(-1.6, 1.2, 0.5), Vector3(1.6, 1.2, 0.6), Vector3(0.0, -1.5, 0.8)]
+	cluttered.doors = {"north": Vector3(0.0, 0.0, -7.0), "east": Vector3(6.5, 0.0, 0.0)}
+	places.append(cluttered)
+	return places
+
+func tight_floors() -> void:
+	var view := MapRoomView.new()
+	view.id = "made-up"
+	root.add_child(view)
+	for place: Place in tight_places():
+		var occupants: RoomOccupants = await stand(place.ground, Vector2(0.0, 1.0), false, [])
+		occupants.bodies_per_frame = 0
+		occupants.doors = place.doors
+		if not place.zone.is_empty():
+			occupants.ground_view = view
+			RoomArea.keep(view, ActiveArea.zoned(place.zone, Vector3.ZERO, 1.0, []))
+		for count: int in SQUEEZED:
+			for act: String in ACTS:
+				occupants.chars.apply_set(people(count, act))
+				for from_eyes: bool in [false, true]:
+					var where: String = "%s, %d %s, %s" % [place.ground.label, count, act, "from the eyes" if from_eyes else "on the map"]
+					look_on(occupants, place, from_eyes)
+					check(occupants.views.size() == count, "%s: all have a figure (%d)" % [where, occupants.views.size()])
+					stands_rightly(occupants, place, where)
+					print("crowd smoke: %s: spacing %.2f, size %.3f" % [where, occupants.crowd_pitch, occupants.crowd_scale])
+		await close(occupants)
+	view.queue_free()
+	await process_frame
+
+func look_on(occupants: RoomOccupants, place: Place, from_eyes: bool) -> void:
+	var facing: Vector3 = place.ground.facing(Vector2(0.0, 1.0))
+	occupants.set_viewer(place.ground.viewer(Vector2(0.0, 1.0)), facing, true, place.ground.rect(), place.things, facing, from_eyes, place.ground.turn)
+
+func stands_rightly(occupants: RoomOccupants, place: Place, where: String) -> void:
+	var size: float = place.ground.scale * occupants.crowd_scale
+	var half: float = RoomOccupants.HALF_WIDTH * size - SLACK
+	check(occupants.overflow_count() == 0, "%s: everyone has a place, %d have none" % [where, occupants.overflow_count()])
+	check(occupants.crowd_scale > 0.9999 or is_equal_approx(occupants.crowd_pitch, RoomOccupants.TIGHTEST),
+		"%s: closer first, then smaller (%.2f, %.2f)" % [where, occupants.crowd_pitch, occupants.crowd_scale])
+	var wrong: PackedStringArray = []
+	var points: Array[Vector3] = [occupants.viewer]
+	var bodies: Array[Vector3] = []
+	for id: int in occupants.views:
+		if occupants.views[id].saddle.mount != null:
+			continue
+		var body: Vector3 = occupants.stand_point(id, occupants.mob_of(id))
+		bodies.append(body)
+		points.append(occupants.fight_points().get(id, body))
+	for at: Vector3 in points.slice(1) + bodies:
+		if not off_the_edge(place, at, half).is_empty():
+			wrong.append("%s %s" % [at, off_the_edge(place, at, half)])
+	check(wrong.is_empty(), "%s: nobody stands off the floor, in a thing or in a doorway: %s" % [where, wrong])
+	var nearest: float = INF
+	for one: int in range(points.size()):
+		for other: int in range(one):
+			nearest = minf(nearest, RoomOccupants.flat_distance(points[one], points[other]))
+	check(nearest >= (RoomOccupants.TIGHTEST - SLACK) * size, "%s: nobody stands inside another: %.2f apart at the nearest, at size %.2f" % [where, nearest, size])
+	for key: String in occupants._pair_centre:
+		var pair: PackedStringArray = key.split(":")
+		var held: Array[RoomOccupants.FightPlace] = [occupants._fight_held[int(pair[0])], occupants._fight_held[int(pair[1])]]
+		if held[0].moved or held[1].moved or occupants.riders() > 0:
+			continue
+		var gap: float = RoomOccupants.flat_distance(held[0].point, held[1].point)
+		check(absf(gap - RoomOccupants.PAIR_GAP * size) < SLACK, "%s: a pair fights at its reach at its own size: %.2f at %.2f" % [where, gap, size])
+
+func off_the_edge(place: Place, at: Vector3, half: float) -> String:
+	var local: Vector2 = place.ground.local(at)
+	if absf(local.x) > place.ground.size.x * 0.5 - half or absf(local.y) > place.ground.size.y * 0.5 - half:
+		return "is over the floor's edge"
+	if not place.zone.is_empty():
+		if not Geometry2D.is_point_in_polygon(local, place.zone):
+			return "is outside the zone"
+		for index: int in range(place.zone.size()):
+			var on: Vector2 = Geometry2D.get_closest_point_to_segment(local, place.zone[index], place.zone[(index + 1) % place.zone.size()])
+			if on.distance_to(local) < half:
+				return "is over the zone's edge"
+	for thing: Vector3 in place.things:
+		if Vector2(at.x - thing.x, at.z - thing.y).length() < thing.z + half:
+			return "is in a thing"
+	for door: Vector3 in place.doors.values():
+		if RoomOccupants.flat_distance(at, door) < RoomOccupants.HALF_WIDTH:
+			return "is in a doorway"
+	return ""
+
+func faced_any_way() -> void:
+	for width: float in [2.0, 1.4]:
+		var place := Place.new(Floor.new("a deck %.1f wide" % width, width, 16.0))
+		for act: String in ACTS:
+			var occupants: RoomOccupants = await stand(place.ground, Vector2(0.0, 1.0), false, [])
+			occupants.bodies_per_frame = 0
+			occupants.chars.apply_set(people(14, act))
+			for along: float in [0.0, 6.0]:
+				for facing: Vector3 in [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT]:
+					for from_eyes: bool in [false, true]:
+						var where: String = "%s, 14 %s, the player %.0f from its middle facing %s, %s" % [place.ground.label, act, along, facing,
+							"from the eyes" if from_eyes else "on the map"]
+						occupants.set_viewer(place.ground.at(Vector2(0.0, along)), facing, true, place.ground.rect(), [], facing, from_eyes)
+						stands_rightly(occupants, place, where)
+						check(is_equal_approx(occupants.crowd_scale, 1.0), "%s: nobody is smaller while the deck has room behind them (%.2f)" % [where, occupants.crowd_scale])
+			await close(occupants)
+
+func few_as_ever() -> void:
+	var place := Place.new(Floor.new("a room of a cell", 16.0, 16.0))
+	for act: String in ACTS:
+		for count: int in [2, 4, 8, 12]:
+			for from_eyes: bool in [false, true]:
+				var where: String = "%s, %d %s, %s" % [place.ground.label, count, act, "from the eyes" if from_eyes else "on the map"]
+				var occupants: RoomOccupants = await stand(place.ground, Vector2(0.0, 1.0), false, [])
+				occupants.bodies_per_frame = 0
+				occupants.chars.apply_set(people(count, act))
+				look_on(occupants, place, from_eyes)
+				var stood: Dictionary[int, Vector3] = by_id(occupants)
+				check(is_equal_approx(occupants.crowd_scale, 1.0) and is_equal_approx(occupants.crowd_pitch, 1.0), "%s: few stand at full size and spacing (%.2f, %.2f)" % [
+					where, occupants.crowd_scale, occupants.crowd_pitch])
+				occupants.forget_places()
+				var laid: Array[int] = []
+				for id: int in occupants.chars.order:
+					if occupants.views[id].saddle.mount == null:
+						laid.append(id)
+				RoomOccupantsCrowd.lay_at(occupants, laid, 0, occupants.kept_places())
+				check(by_id(occupants) == stood, "%s: they stand where the unshrunk layout puts them" % where)
+				if act == "on the player":
+					var near: float = RoomOccupants.flat_distance(stood[10], occupants.viewer)
+					check(absf(near - RoomOccupants.MELEE_ROWS[0].x) < SLACK, "%s: the first stands at its full reach: %.2f" % [where, near])
+				await close(occupants)
+
+func by_id(occupants: RoomOccupants) -> Dictionary[int, Vector3]:
+	var found: Dictionary[int, Vector3] = {}
+	for id: int in occupants.views:
+		found[id] = occupants.stand_point(id, occupants.mob_of(id))
+	return found
+
+func steady_size() -> void:
+	var place := Place.new(Floor.new("a deck 2.0 wide and 8 long", 2.0, 8.0))
+	for act: String in ["standing", "on the player"]:
+		var occupants: RoomOccupants = await stand(place.ground, Vector2(0.0, 1.0), false, [])
+		occupants.bodies_per_frame = 0
+		var chars: RoomChars = occupants.chars
+		var newcomer := {"id": 900, "name": "a bat", "type": "npc", "position": "standing"}
+		if act == "on the player":
+			newcomer["fighting"] = "you"
+		for count: int in range(20, 30):
+			var where: String = "%s, %d %s" % [place.ground.label, count, act]
+			chars.apply_set(people(count, act))
+			look_on(occupants, place, false)
+			chars.apply_add(newcomer.duplicate())
+			var size: float = occupants.crowd_scale
+			for turn: int in range(3):
+				var stood: Dictionary[int, Vector3] = by_id(occupants)
+				chars.apply_remove(900)
+				check(is_equal_approx(occupants.crowd_scale, size), "%s: one leaving does not change the size (%.3f, was %.3f)" % [where, occupants.crowd_scale, size])
+				if act == "standing":
+					var moved: Array[int] = occupants.views.keys().filter(func(id: int) -> bool: return not occupants.stand_point(id, occupants.mob_of(id)).is_equal_approx(stood[id]))
+					check(moved.is_empty(), "%s: one leaving moves nobody: %s" % [where, moved])
+				chars.apply_add(newcomer.duplicate())
+				check(is_equal_approx(occupants.crowd_scale, size), "%s: one coming back does not change the size (%.3f, was %.3f)" % [where, occupants.crowd_scale, size])
+			stands_rightly(occupants, place, where + " and one who comes and goes")
+		await close(occupants)
+
+func size_eases() -> void:
+	var place := Place.new(Floor.new("a deck 2.0 wide", 2.0, 16.0))
+	var occupants: RoomOccupants = await stand(place.ground, Vector2(0.0, 1.0), false, [])
+	occupants.set_process(false)
+	occupants.bodies_per_frame = 0
+	occupants.chars.apply_set(people(52, "on the player"))
+	look_on(occupants, place, false)
+	var small: float = occupants.crowd_scale
+	check(small < 1.0 and is_equal_approx(occupants.crowd_shown, 1.0), "a crowd on a deck is to be drawn smaller, and is not at once (%.2f, %.2f)" % [small, occupants.crowd_shown])
+	var last: float = occupants.crowd_shown
+	for step: int in range(5):
+		occupants.ease_crowd(0.05)
+		check(occupants.crowd_shown < last and occupants.crowd_shown > small, "it shrinks step by step: %.3f after %.3f" % [occupants.crowd_shown, last])
+		last = occupants.crowd_shown
+	occupants.ease_crowd(60.0)
+	check(is_equal_approx(occupants.crowd_shown, small), "down to the size laid out: %.3f of %.3f" % [occupants.crowd_shown, small])
+	for id: int in occupants.chars.order.slice(2):
+		occupants.chars.apply_remove(id)
+	check(is_equal_approx(occupants.crowd_scale, 1.0) and is_equal_approx(occupants.crowd_shown, small), "the crowd gone, two grow back, not at once (%.2f, %.2f)" % [
+		occupants.crowd_scale, occupants.crowd_shown])
+	occupants.ease_crowd(60.0)
+	for id: int in occupants.views:
+		check(is_equal_approx(occupants.views[id].scale.x, 1.0), "%d is drawn at full size again (%.2f)" % [id, occupants.views[id].scale.x])
+	await close(occupants)

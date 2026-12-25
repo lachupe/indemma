@@ -37,7 +37,7 @@ func run() -> void:
 	var lines: PackedStringArray = []
 	var counts: Dictionary = {"rooms": 0, "wall": 0, "ceiling": 0, "window": 0, "hidden": 0, "painting": 0, "off": 0, "missing": 0,
 		"detail": 0, "nowall": 0, "unread": 0, "side": 0}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if not only.is_empty() and not id in only:
 			continue
 		var key: String = OverlayKeys.stable_key(catalogue, id)
@@ -63,7 +63,7 @@ func run() -> void:
 		for fault: String in faults:
 			counts[fault.get_slice(" ", 0)] += 1
 		var where: String = "ceiling" if view.has_meta("ceiling_mural") else "wall"
-		lines.append("%s\t%s\t%s\t%s\t%s" % [id, str(catalogue.rooms[id].get("name", "")), catalogue.field(id, "area", ""), where,
+		lines.append("%s\t%s\t%s\t%s\t%s" % [id, catalogue.room_table.name_of(id), catalogue.field(id, "area", ""), where,
 			"ok" if faults.is_empty() else ", ".join(faults)])
 		view.free()
 	var summary: String = ("mural places: %d rooms (%d on a wall, %d on the ceiling, %d with no wall); faults: window %d, hidden %d, " \

@@ -20,6 +20,25 @@ func run() -> void:
 	print("creatures smoke " + ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
+func unseen_name_checks(catalogue: CreatureCatalogue) -> void:
+	for name: String in ["Something", "something", "SOMETHING", " Something ", "Someone", "someone"]:
+		check(str(catalogue.resolve(name)["archetype"]).begins_with("unseen"), "%s is the figure of an unseen creature" % name)
+		check(str(catalogue.resolve(name)["archetype"]).ends_with("beast") == name.strip_edges().to_lower().ends_with("thing"), "%s: a person is a figure, a thing a beast" % name)
+		check(str(catalogue.resolve_player(name)["archetype"]).begins_with("unseen"), "an unseen player called %s is drawn alike" % name)
+	for name: String in ["a stray dog looking for something", "something of interest", "someone else", "a something",
+			"Something is here.", "Somethingwort", "something-eater"]:
+		check(not str(catalogue.resolve(name)["archetype"]).begins_with("unseen"), "%s is not an unseen creature" % name)
+	var something: Dictionary = catalogue.resolve("Something")
+	check(str(something.get("finish", "")) == "unseen_beast" and not something.has("side"), "the unseen beast wears its own finish")
+	check(str(something["model"]) != str(catalogue.resolve("Someone")["model"]), "and is another body than the unseen person")
+	var someone: Dictionary = catalogue.resolve("Someone")
+	check(str(someone.get("finish", "")) == "unseen", "an unseen person is drawn in the unseen finish")
+	check(someone == catalogue.resolve("someone"), "every unseen person is drawn alike")
+	check(not someone.has("side"), "an unseen person says nothing of its side")
+	var man: float = float(catalogue.resolve("a man")["height"])
+	check(absf(float(someone["height"]) - man) <= 0.1, "an unseen person stands about a man's height")
+	check(not CreatureCatalogue.with_model(something.duplicate(), "res://other.glb").has("finish"), "a body chosen for it is drawn in its own colours")
+
 func catalogue_checks() -> void:
 	var catalogue := CreatureCatalogue.new()
 	catalogue.load_table(CreatureCatalogue.TABLE_PATH)
@@ -55,6 +74,8 @@ func catalogue_checks() -> void:
 	check(int(catalogue.unresolved.get("a thing from beyond", 0)) == 1, "and is counted")
 	catalogue.resolve("a thing from beyond")
 	check(int(catalogue.unresolved.get("a thing from beyond", 0)) == 2, "meeting it again counts again")
+
+	unseen_name_checks(CreatureCatalogue.load_default())
 
 	var troll: Dictionary = catalogue.resolve("a cave troll")
 	check(troll["archetype"] == "troll", "a troll resolves")

@@ -32,21 +32,26 @@ func sent(line: String, now_msec: int) -> bool:
 	_touched_msec = now_msec
 	return true
 
-## The body has come from room `from` to room `to`: the move that took it there is answered, where it is the next
-## one; any other arrival empties the queue.
 func arrived(catalogue: MapCatalogue, from: String, to: String, now_msec: int) -> void:
 	if directions.is_empty():
 		return
-	if catalogue != null and catalogue.rooms.has(from) and to in ExitRule.of_room(catalogue.rooms, from, directions[0]):
+	if not answering(catalogue, from, to, now_msec).is_empty():
 		directions.remove_at(0)
 		_touched_msec = now_msec
 	else:
 		directions.clear()
 
+func answering(catalogue: MapCatalogue, from: String, to: String, now_msec: int) -> String:
+	forget_old(now_msec)
+	if directions.is_empty() or catalogue == null or not catalogue.room_table.has(from) \
+			or not to in catalogue.room_table.leads(from, directions[0]):
+		return ""
+	return directions[0]
+
 func line(catalogue: MapCatalogue, from: String, now_msec: int) -> Array[String]:
 	var rooms: Array[String] = []
 	forget_old(now_msec)
-	if catalogue == null or not catalogue.rooms.has(from):
+	if catalogue == null or not catalogue.room_table.has(from):
 		return rooms
 	var at: String = from
 	for direction: String in directions:
@@ -54,7 +59,7 @@ func line(catalogue: MapCatalogue, from: String, now_msec: int) -> Array[String]
 		if targets.is_empty():
 			break
 		at = targets[0] if targets.size() == 1 else KnownExits.target(catalogue, at, direction)
-		if not catalogue.rooms.has(at):
+		if not catalogue.room_table.has(at):
 			break
 		rooms.append(at)
 	return rooms

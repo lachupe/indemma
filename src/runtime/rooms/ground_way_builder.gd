@@ -54,12 +54,9 @@ static func natural_room(catalogue: MapCatalogue, id: String) -> bool:
 		return false
 	return not catalogue.layout.family_of(catalogue.layout.space_of(id)) in WayShape.built_spaces()
 
-## The looks of the ways over the ground the map draws (FEAT.103; tools/ways_census.gd --looks, tests/way_looks_smoke.gd): one row
-## per pair drawn, {"pair", "area", "mountain" (either end MOUNTAINS or HILLS), "piece", "look" (as drawn: drawn_look()), "look_by",
-## "planned" (GroundWays.look_of()'s)}. `cache` as RoomLayout.placed_ways() takes it.
 static func looks(catalogue: MapCatalogue) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		var placed: Dictionary = RoomAnchors.placed_ways(catalogue, id)
@@ -75,7 +72,7 @@ static func looks(catalogue: MapCatalogue) -> Array[Dictionary]:
 			var hi: String = str(way.get("hi", id))
 			var mountain: bool = false
 			for end: String in [lo, hi]:
-				mountain = mountain or (catalogue.rooms.has(end) and BakedRooms.word(catalogue, end, "floor_terrain") in ["MOUNTAINS", "HILLS"])
+				mountain = mountain or (catalogue.room_table.has(end) and BakedRooms.word(catalogue, end, "floor_terrain") in ["MOUNTAINS", "HILLS"])
 			rows.append({"pair": "%s|%s" % [lo, hi], "area": catalogue.field(id, "area", ""), "mountain": mountain, "piece": piece,
 				"look": drawn_look(piece, str(way.get("look", "")), natural_room(catalogue, id), str(way.get("look_by", ""))), "look_by": str(way.get("look_by", "")),
 				"planned": str(way.get("look", ""))})
@@ -244,8 +241,6 @@ static func stones(st: SurfaceTool, points: PackedVector3Array, first: int, last
 		var jitter: float = 0.12 * sin(float(k) * 2.3 + a.x)
 		box(st, at + Vector3(along.z, 0.0, -along.x) * jitter + Vector3.UP * (STONE_SIZE.y * 0.5 - 0.05), along, STONE_SIZE, STONE.darkened(0.06 * (k % 3)))
 
-## Treads up the whole profile, each level, its top on the profile at its middle and its body down into the ground.
-## `faceted`: into the rock's surface (build()'s "Rock"), in facets lit as the face's rock (facet()).
 static func steps(st: SurfaceTool, points: PackedVector3Array, width: float, colour: Color = TREAD, faceted: bool = false) -> void:
 	var a: Vector3 = points[0]
 	var b: Vector3 = points[points.size() - 1]
@@ -260,7 +255,7 @@ static func steps(st: SurfaceTool, points: PackedVector3Array, width: float, col
 	for k: int in range(count):
 		var from: float = k * depth
 		var to: float = (k + 1) * depth
-		var top: float = height_at(points, (from + to) * 0.5)
+		var top: float = height_at(points, (from + to) * 0.5) + SurfaceRank.offset(SurfaceRank.Layer.TRACK)
 		var low: float = minf(height_at(points, from), height_at(points, to))
 		var bottom: float = minf(low, top) - SINK
 		var middle: Vector3 = a + along * ((from + to) * 0.5)
@@ -854,17 +849,13 @@ static func quads(st: SurfaceTool, c: Vector3, x: Vector3, y: Vector3, z: Vector
 ## room's 16, with ground either side: the marble stair's 9 before part E, RoomWaysBuilder.ledge_stair() then).
 const MODEL_BED: float = 0.25
 
-## The stair model that draws the way over the ground of `anchor` (the room's way `direction`, GroundWays.anchor_for()), "" for the
-## plain pieces: a hand's model (GroundWays' "model" piece, the marble stair of Moria's east gate), else for steps whose way the
-## room's words or a hand call stairs, a kit flight as the room's own way would have had (RoomWaysBuilder.pick_model(): the
-## flights of its material and terrain that fit the way's grade, those its words name first; none where a hand said "built").
 static func stair_model(view: MapRoomView, direction: String, anchor: Dictionary) -> String:
 	var way: Dictionary = anchor.get("ground_way", {})
 	if str(way.get("piece", "")) == "model":
 		return str(way.get("model", ""))
 	if str(way.get("piece", "")) != "steps" or str(anchor.get("way_kind", "")) != "stairs" or not NatureKit.available():
 		return ""
-	if view._catalogue == null or not view._catalogue.rooms.has(view.id):
+	if view._catalogue == null or not view._catalogue.room_table.has(view.id):
 		return ""
 	var said: String = RoomWaysBuilder.hand_model(view, direction)
 	if said == "built":

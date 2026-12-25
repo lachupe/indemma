@@ -55,9 +55,9 @@ static func secret_rooms_near(catalogue: MapCatalogue, id: String) -> PackedStri
 			rooms.append(other)
 	var near: PackedStringArray = []
 	for room: String in rooms:
-		if not catalogue.rooms.has(room) or near.has(room):
+		if not catalogue.room_table.has(room) or near.has(room):
 			continue
-		var exits: Dictionary = catalogue.rooms[room]["exits"]
+		var exits: Dictionary = catalogue.room_table.exits(room)
 		for direction: String in exits:
 			if KnownWays.secret_of(catalogue, room, direction):
 				near.append(room)

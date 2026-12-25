@@ -154,6 +154,26 @@ class PlanTest(Records):
         self.assertEqual(verify_tickets.rooms_of("# FIX.9 — test_x takes ~200 s; 266 lines held\n"), [])
         self.assertEqual(verify_tickets.rooms_of("# FIX.9 — The pool in room 649 is deep\n"), ["649"])
         self.assertEqual(verify_tickets.rooms_of("# FIX.9 — 5245 south: a level step\n"), ["5245"])
+        names = {n: "Place" for n in ("5060", "1200", "1893", "1740", "105752", "105754", "8995", "8746", "8747", "105603", "14677")}
+        for title in ("PERF.9 — Idle at 50-60 % of an RTX 5060 Ti", "never taken up within 1200 frames",
+                      "the door's seat (475 of 1893 leaf ways)", "rebuilds the index of all 1740 shipped rules"):
+            self.assertEqual(verify_tickets.rooms_of(f"# FIX.9 — {title}\n", names), [])
+        for title, rooms in (("Log jam (105752, 105754)", ["105752", "105754"]), ("8995 east: a step", ["8995"]),
+                             ("from 8746 east to 8747", ["8746", "8747"]), ("Natural Staircase 105603", ["105603"]),
+                             ("14677 A Small Knoll", ["14677"]), ("A goblin in 8995 stands there", ["8995"])):
+            self.assertEqual(verify_tickets.rooms_of(f"# FIX.9 — {title}\n", names), rooms)
+        names.update({n: "Place" for n in ("5110", "5109", "5111")})
+        for title, rooms in (("Bridges (5110,5109)", ["5110", "5109"]), ("5110,5109,5111 drawn twice", ["5110", "5109", "5111"]),
+                             ("(5110,5109,3762)", []), ("worst at 3762,1191", []), ("1,191 cut quads", []),
+                             ("N 5110: a step", ["5110"]), ("NE 5110 stands open", ["5110"]), ("SW of 5110", ["5110"]),
+                             ("MUME 5110 is drawn", ["5110"]), ("UP 5110 reaches", ["5110"]), ("an RTX 5110 Ti", []),
+                             ("within 1200 frames", []), ("about 5110 and over 5109", ["5110", "5109"]),
+                             ("some 5110 rooms", ["5110"]), ("2313 > 5110 items", []), ("5110 -> 5111", ["5110", "5111"]),
+                             ("5110 => 5111", ["5110", "5111"]), ("5110\u21925111", ["5110", "5111"]), ("a drop > 5111", []),
+                             ("a drop >= 5111", []), ("ROOM 5110 is drawn", ["5110"]), ("after 5110 frames", []),
+                             ("takes 5110 ms", []), ("uses 5110 MB", []), ("at 5110 px", []), ("5110 % of it", []),
+                             ("5110 rooms east", ["5110"]), ("5110 s: a step", [])):
+            self.assertEqual(verify_tickets.rooms_of(f"# FIX.9 — {title}\n", names), rooms)
         path = write_record(self.root, "FIX.7", "fix", status="needs-verification", stage="shots",
                             body="## Goal and scope\n\nEvery exit, 649 exits in all.\n\nCapture rooms: 1234 5678\n")
         path.write_text(path.read_text().replace("Title of FIX.7", "One way records (649 exits with none of their own)"))
@@ -265,6 +285,27 @@ class ApplyTest(Records):
         from unittest import mock
         with mock.patch.dict("os.environ", {"MUME_STORAGE": str(self.root)}):
             self.assertEqual(verify_tickets.storage_path(self.root / "shots/FIX.2/a.png"), "<storage>/shots/FIX.2/a.png")
+
+    def test_night_in_a_process_phrase_sets_no_hour(self):
+        for words in ("the night plan's 1891 N", "from last night", "after the night run", "the night's taste calls"):
+            self.assertEqual(verify_tickets.setups_of("", words), [[]], words)
+        for words in ("too dark at night", "the night sky", "the gate at dusk"):
+            self.assertEqual(verify_tickets.setups_of("", words), [["#hour 22"]], words)
+
+    def test_the_judge_is_given_the_newest_check_of_a_ticket(self):
+        write_record(self.root, "FIX.6", "fix", status="needs-verification", stage="shots",
+                     body="## Goal and scope\n\nNo door at 6919 west.\n\nCapture room: 6919\n\n"
+                          "## State 2026-12-10\n\nOld state.\n\n## Checked 2026-12-19\n\nThe door seen is the next one.\n")
+        folder = self.root / "storage/room-changes"
+        folder.mkdir(parents=True)
+        (folder / "FIX.6.json").write_text(json.dumps({"landed": "abc", "changed": False, "rooms": {"6919": False}}))
+        verify_tickets.plan_capture(["FIX.6"], None, self.out, self.root)
+        brief = verify_tickets.judge(self.out)
+        for text in (brief, (self.out / "FIX.6/ticket.md").read_text()):
+            self.assertIn("> The door seen is the next one.", text)
+            self.assertNotIn("Old state.", text)
+        self.assertIn("so a pass is refused", brief)
+        self.assertNotIn("fail, 'unchanged room'", brief)
 
     def test_an_unchanged_room_cannot_pass(self):
         # FIX.791 step 5: the landing printed MAPEDIT.1's rooms before and after and they were the same.

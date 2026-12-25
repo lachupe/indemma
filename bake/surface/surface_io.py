@@ -121,6 +121,8 @@ def surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, wate
             entry["built_floor"] = True
         if i in deathtraps or i in fixed or room["terrain"] == "SHALLOW" or (room["terrain"] == "INDOORS" and CARVED_ROCK.search(room.get("desc") or "")):
             entry["desc"] = room["desc"]
+        if room.get("dry_ground"):
+            entry["dry_ground"] = room["dry_ground"]
         if room.get("deck_front"):
             entry["deck_front"] = room["deck_front"]
         if str(i) in marshy:

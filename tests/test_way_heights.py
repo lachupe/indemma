@@ -155,9 +155,12 @@ class Reach(unittest.TestCase):
         self.assertEqual(ends["1"]["up"], {"way": "hole", "reach": 4.6, "reach_by": "pair", "foot_by": "plane"})
 
 
+OPEN = {"flags": ["EXIT"]}
+
+
 class Refusals(unittest.TestCase):
     def test_each_broken_end_is_named(self):
-        exits = {"1": {"up": {}}, "2": {"down": {}}, "3": {"up": {}}, "4": {"down": {}}}
+        exits = {rid: {direction: OPEN} for rid, direction in (("1", "up"), ("2", "down"), ("3", "up"), ("4", "down"))}
         ends = {"1": {"down": {"at": [0, 0], "way": "hole"}}, "2": {"down": {"at": [0], "way": "hole"}},
                 "3": {"up": {"at": [0, 0], "way": ""}}, "4": {"down": {"at": [0, 0], "way": "hole", "column": "9", "far": "8"}}}
         lines = way_refusals.refused(ends, lambda rid: exits[rid], set(exits))
@@ -166,7 +169,14 @@ class Refusals(unittest.TestCase):
 
     def test_a_good_end_and_an_arrow_pass(self):
         ends = {"1": {"up": {"at": [0, 0], "way": "hole", "column": "2", "far": "2"}, "down": {"at": [0, 0], "way": "", "arrow": True}}}
-        self.assertEqual(way_refusals.refused(ends, lambda rid: {"up": {}, "down": {}}, {"1"}), [])
+        self.assertEqual(way_refusals.refused(ends, lambda rid: {"up": OPEN, "down": OPEN}, {"1"}), [])
+
+    def test_an_end_where_the_room_marks_no_exit_is_refused(self):
+        exits = {"1": {"down": {"flags": ["NO_EXIT", "FALL"]}, "up": OPEN}}
+        ends = {"1": {"down": {"at": [0, 0], "way": "hole"}, "up": {"at": [0, 0], "way": "hole"}}}
+        lines = way_refusals.refused(ends, lambda rid: exits[rid], set(exits))
+        self.assertEqual(len(lines), 1)
+        self.assertIn("1: an end down", lines[0])
 
     def test_ways_down_on_no_spot_of_their_plate_are_counted(self):
         ends = {"1": {"down": {"plate_fit": "nowhere", "way": "hole"}}, "2": {"down": {"plate_fit": "kept"}}, "3": {"up": {"plate_fit": "nowhere"}}}

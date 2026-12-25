@@ -339,14 +339,14 @@ def grown(name, sheet):
     return growth
 
 
-def linked(path, picture):
+def linked(path, picture, cut=True):
     with open(path, "rb") as file:
         data = file.read()
     size = struct.unpack_from("<I", data, 12)[0]
     doc, held = json.loads(data[20:20 + size]), data[28 + size:]
     made = doc["materials"][0]
-    if len(doc["images"]) != 1 or made.get("alphaMode") != "MASK" or not made.get("doubleSided"):
-        raise ValueError("%s is not a two-sided cut-out with one picture" % path)
+    if len(doc["images"]) != 1 or (made.get("alphaMode") == "MASK") != cut or bool(made.get("doubleSided")) != cut:
+        raise ValueError("%s is not %s with one picture" % (path, "a two-sided cut-out" if cut else "a solid"))
     gone = doc["images"][0]["bufferView"]
     doc["images"] = [{"name": os.path.splitext(picture)[0], "uri": picture}]
     views, packed = [], b""

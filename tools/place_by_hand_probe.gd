@@ -50,8 +50,6 @@ func _initialize() -> void:
 			if not clashes.has(str(room)):
 				clashes[str(room)] = PackedStringArray()
 			clashes[str(room)].append(OpsClashes.clash_line(ops, clash))
-	# Each room's dead lines (MapOverlay.dead_positions()) as {field, frame, reason}: what tools/place_by_hand.py takes out
-	# of the hand layer where a spec's space took the room out of the frame an older line was made in (FIX.593).
 	var dead: Dictionary[String, Array] = {}
 	for line: Dictionary in OverlayPositions.dead_positions(result.overlay, layout):
 		if not dead.has(str(line["room"])):
@@ -60,23 +58,22 @@ func _initialize() -> void:
 	var rooms: Dictionary = {}
 	var spaces: Dictionary = {}
 	for id: String in ids:
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			rooms[id] = {"error": "no such room"}
 			continue
 		var rect: Rect2 = layout.rect_of(id)
 		var exits: Array = []
 		for direction: String in DIRECTIONS:
-			for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
+			for other: String in catalogue.room_table.leads(id, direction):
 				var meets: bool = false
 				if layout.frame_of(other) == layout.frame_of(id):
 					if direction in MapLayout.HORIZONTAL:
 						var side: int = MapLayout.HORIZONTAL.find(direction)
-						# Or a storey up or down across the side, a stair along it (RectIndex.stair_across()).
 						meets = other in layout.beside(id, side) or RectIndex.stair_across(layout, id, other, side)
 					else:
 						meets = other in (RectIndex.above(layout, id) if direction == "up" else RectIndex.below(layout, id))
 				var there: Rect2 = layout.rect_of(other)
-				exits.append({"dir": direction, "to": other, "name": str(catalogue.rooms[other]["name"]), "frame": str(layout.frame_of(other)),
+				exits.append({"dir": direction, "to": other, "name": catalogue.room_table.name_of(other), "frame": str(layout.frame_of(other)),
 					"at": [there.get_center().x, there.get_center().y, layout.storey_of(other)], "meets": meets})
 		var stale: Array = []
 		for entry: Dictionary in layout.places.stale:
@@ -89,7 +86,7 @@ func _initialize() -> void:
 				"front_fit": str(record.get("front_fit", {})), "footprint_by": str(record.get("footprint_by", "")), "parent": str(record.get("parent", "")),
 				"way": SpaceSchema.front_stair(record), "fallbacks": str(record.get("fallbacks", []))}
 		var base: Vector3i = RoomPositions.base_cell(layout, id)
-		rooms[id] = {"key": OverlayKeys.stable_key(catalogue, id), "name": str(catalogue.rooms[id]["name"]), "frame": str(layout.frame_of(id)),
+		rooms[id] = {"key": OverlayKeys.stable_key(catalogue, id), "name": catalogue.room_table.name_of(id), "frame": str(layout.frame_of(id)),
 			"base": [base.x, base.y, base.z], "base_frame": "" if space == MapLayout.WORLD else str(space),
 			"lost": Array(lost.get(id, PackedStringArray())), "clashes": Array(clashes.get(id, PackedStringArray())),
 			"space": str(space), "at": [rect.get_center().x, rect.get_center().y, layout.storey_of(id)], "size": [rect.size.x, rect.size.y],
@@ -101,8 +98,6 @@ func _initialize() -> void:
 	var stale_all: Array = []
 	for entry: Dictionary in layout.places.stale:
 		stale_all.append(str(entry))
-	# The hand space entries that bind no room of this map (SpaceRulesLoad.unbound_entries(), FIX.660): the layout
-	# ignores them, so tools/place_by_hand.py check fails on any.
 	var unbound: Array[String] = []
 	if str(FoundLayer.check(result.overlay.found)["state"]) != "missing":
 		unbound = SpaceRulesLoad.unbound_entries(result.overlay, SpaceRulesLoad.from_found(result.overlay.found, catalogue), catalogue)

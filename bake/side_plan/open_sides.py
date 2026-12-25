@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from bake.shared import exit_rule
 from bake.shared.grid import CELL_UNITS, north_cells  # noqa: F401
 SIDES = ("north", "east", "south", "west")
 ## The water runs OPEN_REACH units past the side at the least, OPEN_REACH_NOISE more by a noise (no shore on the cell's line).
@@ -76,6 +77,29 @@ def hand_open_sides(map_path=None):
         if room_id is not None:
             sides[room_id] = listed
     return sides, sea
+
+
+def listed_sides(rooms, open_sides):
+    """[(room, side)] of `open_sides` (hand_open_sides(): room -> side names, [] for every side without an exit) for the rooms of `rooms`."""
+    out = []
+    for rid, sides in (open_sides or {}).items():
+        r = rooms.get(str(rid))
+        if r is None:
+            continue
+        wanted = list(sides) if sides else [d for d in SIDES if not any(e[0] == d and exit_rule.is_exit(e[2]) for e in r["exits"])]
+        out.extend((str(rid), side) for side in wanted)
+    return out
+
+
+def side_offsets(x, y, rect, side):
+    """(out, beyond) of the point (x, y), in cells, from `side` of the rect (west, south, width, height): `out` how far across the side
+    (0 or less on the rect's side of its line), `beyond` how far past the side's ends along it (0 between them)."""
+    west, south, width, height = rect[:4]
+    if side in ("west", "east"):
+        out, along, length = (west - x if side == "west" else x - west - width), y - south, height
+    else:
+        out, along, length = (y - south - height if side == "north" else south - y), x - west, width
+    return out, max(-along, along - length, 0.0)
 
 
 def side_distances(I, J, rect, side, box, fine):

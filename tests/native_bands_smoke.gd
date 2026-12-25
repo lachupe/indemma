@@ -158,7 +158,8 @@ static func random_relief(rng: RandomNumberGenerator, kind: int) -> PackedFloat3
 	var land: int = rng.randi() & ReliefMaths.LAND_MASK if rng.randf() < 0.5 else 0
 	var banks: int = rng.randi() & ReliefMaths.BANK_MASK if rng.randf() < 0.3 else 0
 	var ways: int = rng.randi() & ReliefMaths.WAY_MASK if rng.randf() < 0.4 else 0
-	relief.append(float(land | (banks << ReliefMaths.BANK_AT) | (ways << ReliefMaths.WAY_AT)))
+	var built: int = 1 << ReliefMaths.BUILT_AT if kind == 4 else 0
+	relief.append(float(land | (banks << ReliefMaths.BANK_AT) | (ways << ReliefMaths.WAY_AT) | built))
 	if kind == 0:
 		return relief
 	# A raised room: the height it stands at, its nine, and the stretches of its sides.
@@ -168,7 +169,8 @@ static func random_relief(rng: RandomNumberGenerator, kind: int) -> PackedFloat3
 		for side: int in range(4):
 			if rng.randf() < 0.5:
 				var from: float = rng.randf_range(-8.0, 2.0)
-				var code: int = side + (4 if rng.randf() < 0.3 else 0)
+				var code: int = side + (4 if rng.randf() < 0.3 else 0) if kind < 4 else side + ReliefMaths.STRAIGHT_CODE \
+					+ (ReliefMaths.RAMP_CODE if rng.randf() < 0.6 else 0)
 				relief.append_array(PackedFloat32Array([code, from, from + rng.randf_range(1.0, 6.0), rng.randf_range(-3.0, 3.0),
 					rng.randf_range(-3.0, 3.0), rng.randf_range(-3.0, 3.0)]))
 	return relief
@@ -194,7 +196,7 @@ func ground(native: Object) -> void:
 	var bad_drawn: int = 0
 	var points: int = 0
 	for r: int in range(240):
-		var relief: PackedFloat32Array = random_relief(rng, r % 4)
+		var relief: PackedFloat32Array = random_relief(rng, r % 5)
 		var edge: PackedFloat32Array = random_edge(rng)
 		for i: int in range(40):
 			var at := Vector2(rng.randf_range(-9.0, 9.0), rng.randf_range(-9.0, 9.0))

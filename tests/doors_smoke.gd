@@ -21,8 +21,8 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String) ->
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain]}, "exits": {}})
 
 func door(map: MapCatalogue, id: String, direction: String, target: String, name: String, hidden: bool) -> void:
-	map.rooms[id]["exits"][direction] = {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"] if hidden else [],
-		"door_name": name, "outgoing": [target]}
+	map.room_table.set_exit(id, direction, {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"] if hidden else [],
+		"door_name": name, "outgoing": [target]})
 
 ## A piece's bounds in the frame of the side it stands on: +Z out of the room, X along the side.
 func side_bounds(view: MapRoomView, side: int, node: MeshInstance3D, local: Transform3D) -> AABB:
@@ -55,8 +55,8 @@ func run() -> void:
 	door(map, "32", "down", "30", "trapdoor", false)
 	add_room(map, "40", Vector3i(0, 3, 0), "CAVERN")
 	add_room(map, "41", Vector3i(1, 3, 0), "FIELD")
-	map.rooms["40"]["exits"]["east"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["41"]}
-	map.rooms["41"]["exits"]["west"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["40"]}
+	map.room_table.set_exit("40", "east", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["41"]})
+	map.room_table.set_exit("41", "west", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["40"]})
 	add_room(map, "50", Vector3i(0, 4, 0), "CAVERN")
 	add_room(map, "51", Vector3i(1, 4, 0), "FIELD")
 	door(map, "50", "east", "51", "", false)
@@ -70,8 +70,8 @@ func run() -> void:
 	add_room(map, "72", Vector3i(0, 6, 1), "FIELD")
 	door(map, "70", "east", "71", "gate", false)
 	door(map, "71", "west", "70", "gate", false)
-	map.rooms["70"]["exits"]["up"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["72"]}
-	map.rooms["72"]["exits"]["down"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["70"]}
+	map.room_table.set_exit("70", "up", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["72"]})
+	map.room_table.set_exit("72", "down", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["70"]})
 	overlay.set_room_entry("70", {"place": {"exit:up": {"at": [6.0, 0.0], "facing": 0.0}}})
 	add_named_doors(map)
 	add_flagged_doors(map)
@@ -82,14 +82,14 @@ func run() -> void:
 	check(MapPresentation.boundary(map, BakedFixture.baking(overlay), "60", 2)["kind"] == "hedge", "and a door of growth between fields stands in hedge, not in a wall")
 	check(MapPresentation.door_name(map, "10", "east") == "boulder", "A door unnamed on this side takes the far side's name")
 	check(str(MapPresentation.door_entry(map, "10", 2).get("door_name", "")) == "boulder", "and so does the entry the room builds from")
-	check(str(map.rooms["10"]["exits"]["east"]["door_name"]).is_empty(), "without writing the name into the catalogue")
+	check(str(map.room_table.exit_of("10", "east")["door_name"]).is_empty(), "without writing the name into the catalogue")
 	check(MapPresentation.door_name(map, "20", "east").is_empty(), "A door named on neither side has no name")
 
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout and edges are baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
-	for id: String in map.rooms:
-		for direction: String in map.rooms[id]["exits"]:
-			if "HIDDEN" in (map.rooms[id]["exits"][direction] as Dictionary).get("door_flags", []):
+	for id: String in map.room_table.ids():
+		for direction: String in map.room_table.exits(id):
+			if "HIDDEN" in map.room_table.exit_of(id, direction).get("door_flags", []):
 				DiscoveryPolicy.of(map).learn(id, direction)
 	WayRecords.sides(map)["70:east|71:west"]["faces"]["a"]["window"]["at"] = [2.0, -3.0]
 	app = load("res://scenes/world.tscn").instantiate()
@@ -430,9 +430,6 @@ func leaves_swung_open(view: MapRoomView, direction: String) -> bool:
 # Doors by name (TODO 3.1): a door called wall, a tapestry, a bookcase, and ways down under a
 # sarcophagus, roots and a carpet.
 
-## The rooms of the doors by name, north of the others: halls joined by a secret door called wall, by a
-## tapestry the first hall's words speak of, and by a bookcase; ways down under a sarcophagus, under roots
-## out of a field and under a carpet.
 func add_named_doors(map: MapCatalogue) -> void:
 	add_room(map, "80", Vector3i(0, 7, 0), "INDOORS")
 	add_room(map, "81", Vector3i(1, 7, 0), "INDOORS")
@@ -440,7 +437,7 @@ func add_named_doors(map: MapCatalogue) -> void:
 	door(map, "81", "west", "80", "wall", true)
 	add_room(map, "90", Vector3i(0, 8, 0), "INDOORS")
 	add_room(map, "91", Vector3i(1, 8, 0), "INDOORS")
-	map.rooms["90"]["fields"]["description"] = ["A faded tapestry of a hunt hangs on the east wall."]
+	map.room_table.set_field("90", "description", ["A faded tapestry of a hunt hangs on the east wall."])
 	door(map, "90", "east", "91", "tapestry", false)
 	door(map, "91", "west", "90", "tapestry", false)
 	add_room(map, "100", Vector3i(0, 9, 0), "INDOORS")
@@ -665,8 +662,8 @@ func check_unfound_named(map: MapCatalogue, overlay: MapOverlay) -> String:
 
 func flagged(map: MapCatalogue, id: String, direction: String, target: String, name: String, exit_flags: Array,
 		door_flags: Array) -> void:
-	map.rooms[id]["exits"][direction] = {"flags": ["EXIT"] + exit_flags, "door_flags": door_flags, "door_name": name,
-		"outgoing": [target]}
+	map.room_table.set_exit(id, direction, {"flags": ["EXIT"] + exit_flags, "door_flags": door_flags, "door_name": name,
+		"outgoing": [target]})
 
 ## The rooms of the doors by flag, north of the doors by name: a climb between hills and one between woods (flagged
 ## from one side only), a door nobody can block, break or pick (flagged from one side only), a DELAYED door, a secret

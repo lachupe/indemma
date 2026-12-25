@@ -16,8 +16,8 @@ static func records(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var seeds: Dictionary = {}
 	var voters: Dictionary = {}
 	var hills: Dictionary = {}
-	for id: String in catalogue.rooms:
-		var at: Vector3i = layout.cell_of(id) if layout.frame_of(id) == MapLayout.WORLD else catalogue.coordinate(id)
+	for id: String in catalogue.room_table.ids():
+		var at: Vector3i = layout.cell_of(id) if layout.frame_of(id) == MapLayout.WORLD else catalogue.room_table.coordinate(id)
 		var cell := Vector2i(at.x, at.y)
 		var terrain: String = str(catalogue.field(id, "terrain", ""))
 		var region: String = overlay.region_of(catalogue, id)

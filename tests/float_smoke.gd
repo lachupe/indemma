@@ -62,7 +62,6 @@ static func argument(name: String, fallback: String = "") -> String:
 			return entry.trim_prefix("--%s=" % name)
 	return fallback
 
-## A: every way over the ground, drawn where planned and on the land.
 func drawn_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var layout: MapLayout = catalogue.layout
 	var ground: GroundHeight = layout.ground
@@ -75,7 +74,7 @@ func drawn_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var moved: Array[String] = []
 	var off: Array[String] = []
 	var unheld: Array[String] = []
-	var ids: Array = layout.rooms.keys()
+	var ids: Array = layout.room_table.ids()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(str(a)) < int(str(b)))
 	for key_id: Variant in ids:
 		var room: String = str(key_id)
@@ -91,7 +90,7 @@ func drawn_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			var builder: String = job[0]
 			var way: Dictionary = job[1]
 			var piece: String = str(way.get("piece", ""))
-			if seen.has(job[2]) or builder.is_empty() or not layout.rooms.has(builder) or not bool(way.get("land", false)) \
+			if seen.has(job[2]) or builder.is_empty() or not layout.room_table.has(builder) or not bool(way.get("land", false)) \
 					or piece in ["arrow", "model", "rope", ""]:
 				continue
 			seen[job[2]] = true
@@ -113,6 +112,7 @@ func drawn_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			var profile: PackedVector3Array = way.get("profile", PackedVector3Array())
 			if profile.size() >= 2:
 				points.append_array([profile[0], profile[profile.size() - 1]])
+			var profile_ends: int = points.size()
 			var stages: Array = way.get("stages", [])
 			if not stages.is_empty():
 				points.append_array([stages[0][0] as Vector3, stages[stages.size() - 1][1] as Vector3])
@@ -122,14 +122,32 @@ func drawn_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				ends += 1
 				if drawn.distance_to(points[k]) > PLACE_TOLERANCE:
 					moved.append("%s %s %.2f" % [job[2], builder, drawn.distance_to(points[k])])
-				var dy: float = drawn.y - ground.at(drawn.x, drawn.z)
+				var dy: float = drawn.y - due_height(ground, way, points[k], drawn)
+				if k >= profile_ends and absf(dy) > LAND_TOLERANCE:
+					dy = drawn.y - ground.at(drawn.x, drawn.z)
 				if absf(dy) > LAND_TOLERANCE:
 					off.append("%s %s %.2f" % [job[2], builder, dy])
 	print("Ways over the ground: %d, ends: %d, views built (stretched builders): %d" % [ways, ends, built])
 	check(ways > 400 and built > 0, "the ways and the stretched builders are found (%d ways, %d built)" % [ways, built])
 	check(unheld.is_empty(), "every stretched builder holds its ways in its land frame (%d not: %s)" % [unheld.size(), unheld.slice(0, 6)])
 	check(moved.is_empty(), "every drawn end is its planned point within %.2f (%d not: %s)" % [PLACE_TOLERANCE, moved.size(), moved.slice(0, 6)])
+	for end: String in off:
+		print("  off the ground: %s" % end)
 	check(off.is_empty(), "every drawn end stands on GroundHeight.at() within %.1f: drawn_off 0 (%d: %s)" % [LAND_TOLERANCE, off.size(), off.slice(0, 6)])
+
+## The height an end of `way` is due at: the land's, and for a way between two waters, one over the other, the water's of the room the end is in
+## wherever the land lies under it; a stage of it may start on the lip under that water (GroundWays.over_the_water(), MAPEDIT.772; bake/verification/way_rules.py ground_faults() asks the same).
+func due_height(ground: GroundHeight, way: Dictionary, end: Vector3, drawn: Vector3) -> float:
+	var land_there: float = ground.at(drawn.x, drawn.z)
+	if not way.has("lo") or not way.has("hi"):
+		return land_there
+	var lo: String = str(way["lo"])
+	var hi: String = str(way["hi"])
+	if way.has("model") or ground.reach_of(lo) <= 0 or ground.reach_of(hi) <= 0 or ground.reach_of(lo) == ground.reach_of(hi) \
+			or absf(ground.stand_height(lo) - ground.stand_height(hi)) < GroundWays.FACE_LEAST:
+		return land_there
+	var room: String = lo if end.distance_to(way["a"] as Vector3) <= end.distance_to(way["b"] as Vector3) else hi
+	return maxf(land_there, ground.stand_height(room))
 
 ## The global transform of the land frame `builder`'s view holds its ways in, the view placed as the window places it; null where a
 ## way of it is built elsewhere or the frames disagree.
@@ -161,7 +179,7 @@ func figures(catalogue: MapCatalogue, overlay: MapOverlay, ground: GroundHeight)
 	var off: Array[String] = []
 	var points: int = 0
 	for id: String in FIGURE_ROOMS:
-		if not catalogue.layout.rooms.has(id):
+		if not catalogue.layout.room_table.has(id):
 			continue
 		var view := MapRoomView.new()
 		root.add_child(view)
@@ -169,7 +187,6 @@ func figures(catalogue: MapCatalogue, overlay: MapOverlay, ground: GroundHeight)
 		var placed: Transform3D = RectIndex.room_transform(catalogue.layout, id)
 		view.transform = placed
 		if view.surfaced and view.get("_catalogue") == null:
-			# Spread over the room's cell (local units are world units, a cell Grid.SIZE wide), where the land slopes.
 			for spot: Vector2 in [Vector2.ZERO, Vector2(0.3, 0.2), Vector2(-0.35, 0.25), Vector2(0.25, -0.4), Vector2(-0.2, -0.3)]:
 				var local := Vector3(spot.x * Grid.SIZE, 0.0, spot.y * Grid.SIZE)
 				var stood: Vector3 = placed * Vector3(local.x, DrawnGround.in_room(view, local), local.z)

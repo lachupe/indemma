@@ -67,6 +67,7 @@ func run() -> void:
 	for key: String in RulesHash.RULE_WORDS:
 		patterns_keyed = patterns_keyed and constants.contains(WordLists.pattern(key))
 	check(patterns_keyed, "their patterns are in the key")
+	check(not SkyRule.open_keys().is_empty() and constants.ends_with("|" + SkyRule.open_keys()), "the rooms opened by hand are in the key")
 
 	var root: String = test_path("rules_hash_tree") + "/"
 	var copied: Array[String] = RulesHash.SOURCES.duplicate()

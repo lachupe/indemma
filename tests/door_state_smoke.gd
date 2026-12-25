@@ -40,8 +40,7 @@ var failed: bool = false
 var app: Node3D
 
 ## What DoorState reads of the explorer through Contexts, and no more: the link it listens to, the window whose new rooms it dresses,
-## the catalogue and the room the panel shows, and the call that writes the panel. Its catalogue has no index of
-## MUME's ids (server_ids), so DoorState finds no room to draw a leaf in and never asks the window for one.
+## the catalogue and the room the panel shows, and the call that writes the panel.
 class StubApp extends Node:
 	var link := OfflineLink.new()
 	var window := MapWindow.new()
@@ -95,7 +94,8 @@ func check_sources() -> void:
 	stub.add_child(stub.window)
 	stub.add_child(stub.link)
 	stub.catalogue = MapCatalogue.new()
-	stub.catalogue.rooms["1"] = {"room_id": "1", "server_id": "100", "name": "Hall", "exits": {}}
+	stub.catalogue.room_table.add(room_record("1", {"room_id": "1", "server_id": "100", "name": "Hall", "exits": {}}))
+	bake_made_up(stub.catalogue)
 	stub.current = "1"
 	var doors: DoorState = DoorState.new()
 	var contexts := Contexts.new()
@@ -163,8 +163,16 @@ func check_state() -> void:
 	stub.add_child(stub.window)
 	stub.add_child(stub.link)
 	stub.catalogue = MapCatalogue.new()
-	stub.catalogue.rooms["1"] = {"room_id": "1", "server_id": "100", "name": "Hall", "exits": {}}
-	stub.catalogue.rooms["2"] = {"room_id": "2", "server_id": "200", "name": "Yard", "exits": {}}
+	stub.catalogue.room_table.add(room_record("1", {"room_id": "1", "server_id": "100", "name": "Hall", "exits": {}}))
+	stub.catalogue.room_table.add(room_record("2", {"room_id": "2", "server_id": "200", "name": "Yard", "map_position_enu": [0, 6, 0], "exits": {}}))
+	var cells: Dictionary = {"north": Vector3i(0, 1, 0), "east": Vector3i(1, 0, 0), "south": Vector3i(0, -1, 0),
+		"west": Vector3i(-1, 0, 0), "up": Vector3i(0, 0, 1)}
+	var next: int = 3
+	for direction: String in cells:
+		add_room(stub.catalogue, str(next), cells[direction])
+		join(stub.catalogue, "1", direction, str(next))
+		next += 1
+	bake_made_up(stub.catalogue)
 	stub.current = "1"
 	var doors: DoorState = DoorState.new()
 	var contexts := Contexts.new()
@@ -183,10 +191,8 @@ func check_state() -> void:
 	check(doors.name == "DoorState" and doors.room.is_empty() and doors.open.is_empty() and doors.swings == 0,
 		"DoorState starts knowing no room and no door")
 	check(not doors.is_open("100", "east") and not doors.is_open("", "east") and not doors.is_open("", ""), "and every door is shut until it is seen open")
-	# Before any Room.Info, a Room.UpdateExits names no room and is dropped.
 	link.feed([["Room.UpdateExits", {"e": {"id": 103, "name": "gate"}}]])
 	check(doors.room.is_empty() and doors.open.is_empty() and doors.listed.is_empty() and stub.written == 0, "A Room.UpdateExits before any Room.Info is dropped")
-	# An arrival, as a frame: JSON gives the id as a float.
 	link.receive(frame("Room.Info", {"id": 100, "name": "Hall", "exits": {
 		"n": {"id": 101},
 		"e": {"id": 103, "name": "gate", "flags": ["door", "closed"]},
@@ -209,8 +215,7 @@ func check_state() -> void:
 	check(not doors.is_open("200", "north") and not doors.is_open("", "north") and not doors.is_open("100", "n"),
 		"Nothing is known of any other room, and the direction is the map's word, not MUME's letter")
 	check(stub.written == 1, "The panel, showing the body's room, is written once: %d" % stub.written)
-	check(doors.openings.is_empty(), "No side is opened where the room is not on the map")
-	# The same room restated: what changed swings, the rest is left.
+	check(doors.openings.is_empty(), "No side is opened where the map has the way MUME lists")
 	link.feed([["Room.Info", {"id": 100, "exits": {
 		"n": {"id": 101},
 		"e": {"id": 103, "name": "gate", "flags": ["door"]},
@@ -229,7 +234,6 @@ func check_state() -> void:
 		"u": {"id": 106, "name": "trapdoor", "flags": ["door"]}}}]])
 	check(doors.swings == 1 and stub.written == 2, "The same said again changes nothing")
 	check(swung_seen[0] == 1, "the swung signal came once for the one real swing and not for the restatement: %d" % swung_seen[0])
-	# Room.UpdateExits inside the gap: MUME's word is taken at once, the leaf waits.
 	link.feed([["Room.UpdateExits", {"e": {"id": 103, "name": "gate", "flags": ["door", "closed"]}}]])
 	check(not doors.open["east"] and not doors.is_open("100", "east") and doors.shown["east"] and doors.waiting == {"east": true} and doors.swings == 1,
 		"A Room.UpdateExits shutting the gate at once after its swing: shut as MUME says, the leaf waiting out its second")
@@ -242,14 +246,12 @@ func check_state() -> void:
 		"When the gap has passed the door stands where MUME left it, open, and did not swing: %d swings" % doors.swings)
 	link.feed([["Room.UpdateExits", {"e": {"id": 103, "name": "gate", "flags": ["door", "closed"]}}]])
 	check(doors.swings == 2 and not doors.shown["east"] and doors.waiting.is_empty(), "A change after the gap swings at once: %d" % doors.swings)
-	# A change that stands swings late.
 	link.feed([["Room.UpdateExits", {"e": {"id": 103, "name": "gate", "flags": ["door"]}}]])
 	check(doors.swings == 2 and doors.open["east"] and not doors.shown["east"] and doors.waiting.has("east"), "A change inside the gap waits")
 	fake_ms += GAP_MS
 	doors.advance()
 	check(doors.swings == 3 and doors.shown["east"] and doors.waiting.is_empty(), "and swings when the gap has passed: %d" % doors.swings)
 	check(swung_seen[0] == doors.swings, "the swung signal came once for each swing drawn: %d of %d" % [swung_seen[0], doors.swings])
-	# Taken away, added, unchanged, and what is no way.
 	var before: int = doors.swings
 	link.feed([["Room.UpdateExits", {"w": false}]])
 	check(not doors.open["west"] and not doors.listed.has("west") and not doors.shown["west"] and doors.swings == before + 1,
@@ -269,12 +271,10 @@ func check_state() -> void:
 	link.feed([["Char.Vitals", {"hp": 1}]])
 	link.feed([["Room.Chars.Set", []]])
 	check(doors.room == "100" and doors.swings == before + 2, "Other packages are not DoorState's")
-	# The same room restated without a way it listed: shut.
 	link.feed([["Room.Info", {"id": 100, "exits": {"n": {"id": 101}, "e": {"id": 103, "name": "gate", "flags": ["door"]},
 		"s": {"id": 104, "name": "vault", "flags": ["door", "closed", "locked"]}, "d": {"id": 107, "name": "hatch", "flags": ["door"]}}}]])
 	check(not doors.open["up"] and not doors.listed.has("up") and doors.listed.size() == 4 and doors.swings == before + 3,
 		"The room restated without its way up: the trapdoor is shut and no longer listed: %s" % [doors.listed])
-	# Leaving with a swing waiting; the id as a String.
 	link.feed([["Room.UpdateExits", {"d": {"id": 107, "name": "hatch", "flags": ["door", "closed"]}}]])
 	check(doors.waiting.has("down"), "A swing waits (the hatch shut inside its gap)")
 	before = doors.swings
@@ -285,13 +285,11 @@ func check_state() -> void:
 	check(doors.waiting.is_empty() and doors.swung_at.is_empty() and doors.swings == before, "with nothing waiting and no swing")
 	check(not doors.is_open("100", "east") and not doors.is_open("100", "north") and doors.is_open("200", "west"), "Nothing is kept of the room left")
 	check(stub.written == written + 1, "The panel, still showing the room left, is written once more, shut: %d" % (stub.written - written))
-	# Back in the first room within the second: the swing that waited there is not drawn here.
 	link.feed([["Room.Info", {"id": 100, "exits": {"d": {"id": 107, "name": "hatch", "flags": ["door"]}}}]])
 	fake_ms += GAP_MS
 	doors.advance()
 	check(doors.room == "100" and doors.swings == before and doors.shown == {"down": true} and doors.open == {"down": true},
 		"Back in the room before the gap has passed, the swing left waiting is not drawn: %d swings, %s" % [doors.swings - before, doors.shown])
-	# The panel is written only while it shows the body's room.
 	stub.current = "2"
 	written = stub.written
 	link.feed([["Room.UpdateExits", {"d": {"id": 107, "name": "hatch", "flags": ["door", "closed"]}}]])
@@ -300,7 +298,6 @@ func check_state() -> void:
 	link.feed([["Room.UpdateExits", {"d": {"id": 107, "name": "hatch", "flags": ["door"]}}]])
 	check(stub.written == written and doors.is_open("100", "down"), "nor while it shows a room the map does not have")
 	stub.current = "1"
-	# A room with no id: dark, or fog.
 	link.feed([["Room.Info", {"name": "Darkness", "exits": {"n": {"id": 1}}}]])
 	check(doors.room.is_empty() and doors.open.is_empty() and doors.shown.is_empty() and doors.listed.is_empty() and not doors.is_open("", "north"),
 		"A Room.Info with no id leaves no room known, and its ways are not kept")
@@ -308,8 +305,6 @@ func check_state() -> void:
 	link.feed([["Room.Info", {"id": null, "exits": {"n": {"id": 1}}}]])
 	check(doors.room.is_empty(), "nor does one whose id is null")
 	link.feed([["Room.Info", {"id": 100, "exits": {"n": {"id": 101}}}]])
-	# ADR 0223: a body of the wrong shape is dropped and counted by the link's one decoder and reaches no reader, so
-	# the doors keep the room they knew (FIX.825; before the decoder, DoorState read it as a room with no id).
 	var dropped_before: int = link.decoder.dropped()
 	link.feed([["Room.Info", "not a dictionary"]])
 	check(doors.room == "100" and doors.listed.has("north") and link.decoder.dropped() == dropped_before + 1,
@@ -321,7 +316,6 @@ func check_state() -> void:
 	before = doors.swings
 	link.feed([["Room.Info", {"id": 100, "exits": {"e": {"id": 103, "name": "gate", "flags": ["door"]}}}]])
 	check(doors.is_open("100", "east") and doors.swings == before + 1, "whose gate, said open after, swings")
-	# The session.
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected"}]])
 	check(doors.room == "100" and doors.is_open("100", "east"), "MMapper.Session.State with MUME connected keeps the doors")
 	link.feed([["MMapper.Session.State", "nonsense"]])
@@ -336,6 +330,18 @@ func check_state() -> void:
 	doors.forget()
 	doors.forget()
 	check(doors.room.is_empty() and doors.open.is_empty() and doors.waiting.is_empty(), "forget(), the explorer's hook for a link gone, twice over")
+	link.feed([["Room.Info", {"id": 200, "exits": {"n": {"id": 101}}}]])
+	check(doors.openings == {"2:1": true}, "A way MUME lists and the baked room lacks opens that side: %s" % [doors.openings])
+	var edges: Variant = stub.catalogue.get_meta(BakedEdges.HELD)
+	stub.catalogue.set_meta(BakedEdges.HELD, BakedEdges.new())
+	link.feed([["Room.Info", {"id": 200, "exits": {"n": {"id": 101}, "e": {"id": 102}}}]])
+	check(doors.openings.is_empty(), "No side is opened on a map with no baked edge table: %s" % [doors.openings])
+	stub.catalogue.set_meta(BakedEdges.HELD, edges)
+	add_room(stub.catalogue, "8", Vector3i(0, 12, 0))
+	link.feed([["Room.Info", {"id": 508, "exits": {"n": {"id": 101}}}]])
+	check(doors.room == "508" and doors.openings.is_empty(), "No side is opened in a room added after the bake: %s" % [doors.openings])
+	link.feed([["Room.Info", {"id": 999, "exits": {"n": {"id": 101}}}]])
+	check(doors.room == "999" and doors.openings.is_empty(), "No side is opened where the room is not on the map: %s" % [doors.openings])
 	stub.queue_free()
 	await process_frame
 
@@ -345,11 +351,10 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String = "
 	map.index_room({"room_id": id, "server_id": str(500 + int(id)), "name": "Room " + id,
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain]}, "exits": {}})
 
-## A way between two rooms, the same from both: a door where `door`, with its name and its flags.
 func join(map: MapCatalogue, a: String, direction: String, b: String, door: bool = false, name: String = "", door_flags: Array = []) -> void:
 	for pair: Array in [[a, direction, b], [b, DoorState.OPPOSITE[direction], a]]:
-		map.rooms[pair[0]]["exits"][pair[1]] = {"flags": ["EXIT", "DOOR"] if door else ["EXIT"], "door_flags": door_flags.duplicate(),
-			"door_name": name, "outgoing": [pair[2]]}
+		map.room_table.set_exit(pair[0], pair[1], {"flags": ["EXIT", "DOOR"] if door else ["EXIT"], "door_flags": door_flags.duplicate(),
+			"door_name": name, "outgoing": [pair[2]]})
 
 func panel() -> String:
 	return app.hud.info.exits_text()

@@ -317,15 +317,9 @@ func bounded(right: Vector3, back: Vector3, room: float) -> Rect2:
 		corners.append(Vector3(corner.x, 0.0, corner.y))
 	return span(corners, right, back).grow(room * BOUNDS_MARGIN_ROOMS)
 
-## The ground of the place room `id` is in, as `window` draws it (x east, y the map's z): the rectangles
-## of the rooms on its storey -- of the miniature it is in where that is drawn smaller in place or shut in
-## (enclosed()), else of the instance, the frame drawn -- or a rectangle with no area in the world, which the
-## pace does not bound. A miniature drawn at full size in place under the open sky (a stretch of wood, a
-## hamlet's lanes at the world's size) is of the frame it stands in, the world's for most: a run through
-## it is a run through the world.
 static func place_extent(window: MapWindow, id: String) -> Rect2:
 	var catalogue: MapCatalogue = window.catalogue
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return Rect2()
 	var layout: MapLayout = catalogue.layout
 	var storey: int = layout.storey_of(id)
@@ -350,7 +344,7 @@ static func place_extent(window: MapWindow, id: String) -> Rect2:
 	var box := Rect2()
 	var first: bool = true
 	for member: String in rooms:
-		if not catalogue.rooms.has(member):
+		if not catalogue.room_table.has(member):
 			continue
 		var placed: Transform3D = window.placement(member)
 		for corner: Vector3 in [Vector3(-half, 0.0, -half), Vector3(half, 0.0, -half), Vector3(-half, 0.0, half), Vector3(half, 0.0, half)]:
@@ -369,14 +363,9 @@ static func miniature_place(window: MapWindow, id: String) -> bool:
 static func instance_place(window: MapWindow, id: String) -> bool:
 	return window.active_frame != MapLayout.WORLD and window.catalogue.layout.frame_of(id) == window.active_frame
 
-## Whether the place room `id` is walked in, as place_extent() takes it, is drawn as rock: a delving
-## (MapLayout.delving(), most of its rooms under rock as the space rules counted them, or a cave or a mine by
-## its kind) -- Moria, a cave, a mine -- the rule by which a miniature gets its cap of rock
-## (LocalSpaceRoot.under_rock()). False in the world, and in a place mostly under the sky or a roof (Bree's
-## patch, a house).
 static func rock_place(window: MapWindow, id: String) -> bool:
 	var catalogue: MapCatalogue = window.catalogue
-	if catalogue == null or not catalogue.rooms.has(id):
+	if catalogue == null or not catalogue.room_table.has(id):
 		return false
 	var layout: MapLayout = catalogue.layout
 	if miniature_place(window, id):

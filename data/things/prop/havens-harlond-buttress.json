@@ -1,0 +1,61 @@
+{
+ "active": {
+  "brief": 0
+ },
+ "aliases": [],
+ "briefs": [
+  {
+   "basis": "stated",
+   "brief": "One single separate building piece for a game model kit, cut out of the city gate in the reference picture: the same smooth white sea-stained marble, the same grey-blue tinted wave carving, the same worn silver metal and the same colours. ONLY this one piece is shown, nothing else of the gate, and it is LOWER and stockier than in the reference picture, in exactly the proportions given here. A high three-quarter view from the front left, so that the front, the left side and the top are all clearly seen and the true depth can be read; the whole piece in frame and filling it, nothing cut off. Part 5, the buttress with shell. One single slim upright stone buttress, a square pillar 0.7 wide, 0.7 deep and 7 high, ten times as high as it is wide. A broader stepped foot with a moulding, a plain straight shaft with softly bevelled edges, a small capital, and on top one scallop shell finial, thick and solid. The back is flat and plain. No wall beside it. Thick chunky solid parts, no thin sticks, clear edges. Calm Elven harbour work, sea-worn, waves and shells only, no leaf ornament, not a church. Realistic, muted, worn, detailed game art, never low-poly. Even soft light from all sides, no cast shadow. It stands on nothing: no ground, no base plate, no grass. Plain light grey background. No people, no text, no letters, no frame.",
+   "category": "prop",
+   "culture": "Elves of the Grey Havens",
+   "look": "white sea-stained marble with grey-blue wave carving, worn silver; muted, calm",
+   "placement": "Grey Havens, the Harlond gate (FEAT.633): the buttress with a shell finial standing against Harlond's wall over the joint of two runs; walls 6 m high (rooms 1608 to 1611: \"some twenty feet high\")",
+   "provenance": {
+    "request": "FEAT.633",
+    "who": "the user, 2026-12-23: \"Harlond B2, Forlond C1\"",
+    "writer": "claude-sonnet-5-5",
+    "written_on": "2026-12-23"
+   },
+   "tool": "Tripo page / GPT Image 2.5 picture from the reference B-take2; Meshy image-to-3D",
+   "when": "2026-12-23",
+   "why": "the buttress with a shell finial standing against Harlond's wall over the joint of two runs"
+  }
+ ],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:havens-harlond-buttress",
+ "jobs": [
+  {
+   "at": "2026-12-23",
+   "credits": 15,
+   "job": "havens-gate-1223-buttress-harlond",
+   "model": "meshy-t2.5",
+   "status": "SUCCEEDED",
+   "step": "image3d",
+   "task": "01a2a2d7-cf94-7494-af10-0bfb46b67b0e",
+   "tool": "meshy"
+  }
+ ],
+ "models": [
+  {
+   "by": "the Havens gate session, off-screen stills and the assembled gate, 2026-12-23",
+   "bytes": 5935192,
+   "file": "buttress-harlond.glb",
+   "installed": {
+    "asset": "assets/props/meshy-havens-gate/Havens_Harlond_Buttress.glb",
+    "pack": "meshy-havens-gate-1223"
+   },
+   "job": "havens-gate-1223-buttress-harlond",
+   "made_with": "Meshy image-to-3D meshy-t2.5 smart topology, meshy-n1 paint, from the picture 5-buttress-harlond-take2",
+   "md5": "0be93fbdc3784ed7d6f1ed8759fc4ef4",
+   "verdict": "accepted",
+   "when": "2026-12-23",
+   "why": "the buttress with a shell finial standing against Harlond's wall over the joint of two runs; installed unplaced, placing at the Grey Havens later"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

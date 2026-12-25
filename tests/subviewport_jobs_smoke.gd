@@ -128,6 +128,22 @@ func sizing_pass() -> void:
 	plain.glow_enabled = false
 	check(GraphicsSettings.glow_least_side(plain) == 1, "an environment with glow off needs no glow side")
 	check(most_mips_needed() > 0, "an atmosphere the game applies has glow on")
+	fitted_glow_pass()
+
+
+func fitted_glow_pass() -> void:
+	var full: Environment = game_atmospheres()[1]
+	var fitted: Environment = game_atmospheres()[1]
+	var needed: int = glow_mips_needed(full)
+	for side: int in [1920, 256, 255, 128, 64, 32, 16, 255, 256, 1920]:
+		var drawn := Vector2i(side, side / 2)
+		GraphicsSettings.fit_glow(fitted, drawn)
+		check(glow_mips_needed(fitted) == mini(needed, mips_of(drawn)), "%s draws every glow level it holds and no more" % drawn)
+		if mips_of(drawn) < needed:
+			continue
+		for level: int in range(ENGINE_GLOW_LEVELS):
+			check(is_equal_approx(fitted.get_glow_level(level), full.get_glow_level(level)),
+					"%s keeps glow level %d as the atmosphere set it" % [drawn, level])
 
 
 func feature_pass(scale: float) -> void:

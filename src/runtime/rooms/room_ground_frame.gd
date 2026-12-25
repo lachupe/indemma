@@ -34,7 +34,7 @@ static func land_frame(view: MapRoomView, parent: Node3D = null) -> Node3D:
 	return holder
 
 static func land_basis(view: MapRoomView) -> Basis:
-	if view._catalogue == null or view._catalogue.layout == null or not view._catalogue.layout.rooms.has(view.id):
+	if view._catalogue == null or view._catalogue.layout == null or not view._catalogue.layout.room_table.has(view.id):
 		return Basis.IDENTITY
 	var drawn: Basis = RectIndex.size_basis(view._catalogue.layout, view.id) * ground_node(view).transform.basis
 	return Basis.IDENTITY if drawn.is_equal_approx(Basis.IDENTITY) else drawn.inverse()

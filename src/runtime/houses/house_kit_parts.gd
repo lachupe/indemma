@@ -468,7 +468,7 @@ static func stand(slot: String, own: String) -> MeshInstance3D:
 	for surface: int in node.mesh.get_surface_count() if node.mesh != null else 0:
 		var given := node.mesh.surface_get_material(surface)
 		var finish := TypedRead.dict(TypedRead.dict(spec, "surfaces"), given.resource_name if given != null else "")
-		node.set_surface_override_material(surface, HouseKitCrown.material_for(TypedRead.text(finish, "material", own)))
+		node.set_surface_override_material(surface, HouseScans.material_for(TypedRead.text(finish, "material", own)))
 	return node
 
 

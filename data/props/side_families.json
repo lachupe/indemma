@@ -1,5 +1,5 @@
 {
- "about": "The side meshes' families (ADR 0331, FIX.963): each mesh of side_pieces.bin, the models its variants draw (the record's variant byte is the index in `models`), whether it is long along its yaw (`linear`), the variant a closing piece draws (`closed`), and the rule that chooses the variant in the bake (bake/side_pieces/side_variants.py choose()). The bake, src/runtime/world/side_draw.gd and the censuses read this file; no other list of the meshes' models stands.",
+ "about": "The side meshes' families (ADR 0331, FIX.963): each mesh of side_pieces.bin, the models its variants draw (the record's variant byte is the index in `models`), whether it is long along its yaw (`linear`), the variant a closing piece draws (`closed`), whether its near level is the model's first lower one (`reduced`), and the rule that chooses the variant in the bake (bake/side_pieces/side_variants.py choose()). The bake, src/runtime/world/side_draw.gd and the censuses read this file; no other list of the meshes' models stands.",
  "families": {
   "rock": {
    "models": [
@@ -55,9 +55,12 @@
    "rule": "place"
   },
   "reed": {
-   "models": [],
+   "models": [
+    "tevy_cattail_clump_sparse"
+   ],
    "linear": false,
-   "rule": "place"
+   "rule": "place",
+   "reduced": true
   },
   "snow": {
    "models": [],

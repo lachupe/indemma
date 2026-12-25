@@ -15,7 +15,7 @@ func _init(owner_engine: SoundEngine, contexts: Contexts) -> void:
 	add_child(track)
 
 static func track_of(catalogue: MapCatalogue, id: String) -> String:
-	if catalogue == null or id.is_empty() or not catalogue.rooms.has(id):
+	if catalogue == null or id.is_empty() or not catalogue.room_table.has(id):
 		return ""
 	return ZoneBook.key_of(catalogue.field(id, "area"))
 

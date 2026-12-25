@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import json
 import struct
+from compression import zstd
 
 import numpy as np
-from compression import zstd
 
 from bake.floor_pictures import kinds
 

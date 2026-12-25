@@ -53,10 +53,27 @@ static func ring_material() -> StandardMaterial3D:
 	MaterialLibrary.hold(RING_KEY, material)
 	return material
 
+static func ring_mesh(radius: float, width: float, segments: int) -> ArrayMesh:
+	var vertices := PackedVector3Array()
+	var inner: float = maxf(radius - width / 2, 0.0)
+	var outer: float = radius + width / 2
+	for i: int in range(segments):
+		var a: float = TAU * i / segments
+		var b: float = TAU * (i + 1) / segments
+		var da := Vector3(cos(a), 0.0, sin(a))
+		var db := Vector3(cos(b), 0.0, sin(b))
+		vertices.append_array([da * inner, da * outer, db * outer, da * inner, db * outer, db * inner])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	var mesh := ArrayMesh.new()
+	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
 static func ring_piece(radius: float, strength: float) -> MeshInstance3D:
 	var ring := MeshInstance3D.new()
 	ring.name = "Ring"
-	ring.mesh = SelectionMarker.ring_mesh(radius, RING_WIDTH, 40)
+	ring.mesh = ring_mesh(radius, RING_WIDTH, 40)
 	ring.material_override = ring_material()
 	ring.set_meta("strength", strength)
 	shine(ring, 1.0)
@@ -188,8 +205,8 @@ func belongs() -> bool:
 		return false
 	var server: int = -1
 	var catalogue: MapCatalogue = ctx.map.catalogue()
-	if catalogue != null and catalogue.rooms.has(room):
-		var said: String = str(catalogue.rooms[room].get("server_id", ""))
+	if catalogue != null and catalogue.room_table.has(room):
+		var said: String = catalogue.room_table.server_of(room)
 		server = int(said) if said.is_valid_int() else -1
 	return contents.is_for_room(server)
 
@@ -426,7 +443,7 @@ func _viewpoint(view: Node3D) -> Array[Vector3]:
 func _boundary(side: int) -> Dictionary:
 	var catalogue: MapCatalogue = ctx.map.catalogue() if ctx != null else null
 	var overlay: MapOverlay = ctx.map.overlay() if ctx != null else null
-	if catalogue == null or overlay == null or not catalogue.rooms.has(shown_room):
+	if catalogue == null or overlay == null or not catalogue.room_table.has(shown_room):
 		return {"kind": "stone", "opening": false}
 	return KnownExits.closure_on(catalogue, shown_room, side)
 

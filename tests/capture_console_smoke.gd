@@ -225,14 +225,14 @@ func drawn_parts() -> Array[Node]:
 
 func check_discovery(console: CaptureConsole) -> void:
 	var secrets: int = 0
-	for id: String in app.catalogue.rooms:
-		for direction: String in TypedRead.dict(app.catalogue.rooms[id], "exits"):
+	for id: String in app.catalogue.room_table.ids():
+		for direction: String in app.catalogue.room_table.exits(id):
 			secrets += 1 if KnownWays.secret_of(app.catalogue, id, direction) else 0
 	check(secrets > 0, "the map has secret exits")
 	check(bool((await console.run("#cam third"))["ok"]), "#cam third ends ok")
 	var kept: Dictionary = app.settings.saved(Settings.CHARACTER, {})
 	check(bool((await console.run("#discovery unfound"))["ok"]), "#discovery unfound ends ok")
-	check(app.discovery.discovery_enabled() and found_exits() == 0 and app.knowledge.room_count() == app.catalogue.rooms.size(),
+	check(app.discovery.discovery_enabled() and found_exits() == 0 and app.knowledge.room_count() == app.catalogue.room_table.size(),
 		"#discovery unfound: Discovery mode on, every room entered, no secret exit found: %d found" % found_exits())
 	check(bool((await console.run("#discovery found"))["ok"]), "#discovery found ends ok")
 	check(app.discovery.discovery_enabled() and found_exits() == secrets,

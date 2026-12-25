@@ -1,27 +1,25 @@
 ---
 status: current
-checked: 2026-12-21
+checked: 2026-12-24
 ---
 # Editor and map edits
 
-How the map is changed by hand: the overlay (prop) editor for what stands in a room, the headless `tools/geo.gd` and
-its script commands for where rooms stand and which local space holds them, and the tickets a player files
-(`#createticket`). The typed and pointer geometry editor in the game (m- and s- words, Rooms and Spaces modes, `mview`,
-`mhelp`) was retired (the user, 2026-11-27; FEAT.364): an m- or s- word typed in play goes to MUME like any other.
-What the overlay's sections mean is in `docs/current/map-layout.md`.
+How the map is changed by hand: the headless `tools/geo.gd` and its script commands for where rooms stand and which
+local space holds them, `tools/place_by_hand.py` for a batch of placements, and the tickets a player files
+(`#createticket`). There is no editor in the game: the typed and pointer geometry editor was retired (the user,
+2026-11-27; FEAT.364) and the prop editor with its tests (the user, 2026-12-24: "Retire, remove all of its testa";
+FEAT.765, ADR 0544). An m- or s- word typed in play goes to MUME like any other. A change to what stands in a room
+is a request, applied by `tools/place_by_hand.py` into the hand layer. What the overlay's sections mean is in
+`docs/current/map-layout.md`.
 
 ## File map
 
 | Path | Role |
 |---|---|
-| `src/runtime/editor/props/overlay_editor.gd` | The PROP editor, `OverlayEditor`: selection, drag, undo stack, recovery file; props and the room's places. No geometry-editor class is left (`tests/test_prop_editor_split.py` forbids the names) |
-| `src/runtime/editor/props/editor_panel.gd` | `OverlayEditorPanel`: the prop editor's panel down the left side |
-| `src/runtime/editor/selection_marker.gd` | The rings drawn on what is selected |
 | `tools/edit/geometry_ops.gd` | `GeometryOps`: every geometry operation once, no scene; `run`, `plan`, `apply`, the verbs and help |
 | `tools/edit/ops_*.gd` | The verbs by family: rooms, occupancy, space fields, membership, groups, macros, relax, lift, clashes, where, heights |
 | `src/runtime/features/edit/mapedit_request.gd` | `#createticket` (was `mrequest`): a request's context captured and queued for the Worker |
 | `src/runtime/features/drawn_place.gd` | `DrawnPlace`: where a room is drawn (its space, group, storey) for the room panel and the dossier |
-| `src/runtime/app/overlay_document.gd` | `OverlayDocument`: load, save, watch on disk; the Map overlay group's actions |
 | `src/runtime/app/navigator.gd` | `#goto ID` (was `mgoto`) |
 | `tools/found_gd/layout/overlay_positions.gd` | `OverlayPositions.dead_positions()` |
 | `tools/found_gd/layout/room_positions.gd` | Why a hand position is not applied (`frame_reason()`, `stale_entry()`) |
@@ -30,119 +28,23 @@ What the overlay's sections mean is in `docs/current/map-layout.md`.
 | `data/lost_places_known.json` | The lost hand places the shipped layers held when FEAT.79 was built; it only shrinks |
 | `tools/place_by_hand.py`, `tools/place_by_hand/*.json` | Writes a spec of hand placements into `data/overlays/layout_hand.json` |
 | `tools/rooms_where.gd`, `tools/rooms_where_diff.py` | Where rooms stand, before and after a placement |
-| `data/world_overlay.json` | The file the game's prop editor opens and saves by default. It is no layer of the world: no bake step reads it (never written from a worktree) |
+| `data/world_overlay.json` | An old overlay of the game's own. It is no layer of the world: neither the game nor a bake step reads it (never written from a worktree) |
 | `data/overlays/layout_hand.json` | The shipped hand layer, the one file for a move a person gives (`place_by_hand.py`, `geo` without `--overlay`) |
 | `user://share/outbox/` | Requests and play updates waiting to upload to the Worker |
+| `user://geo-journal/` | geo's apply journal |
 | `user://share/sent.txt` | The ids the Worker took from this machine, `<kind>:<id>` a line: an update with the same content id is not queued again (`FindsShare.was_sent()`) |
-| `user://overlay-recovery.json`, `user://geo-journal/` | Unsaved changes after a crash; geo's apply journal |
 
-## Opening the editor
+## The overlay in play
 
-The editor is a developer's (FEAT.77): its panel and pointer are there only in developer mode, which is
-**Settings › Developer › Developer options** (`MenuRegistry.developer`). A game run by `run.sh` on a machine whose
-`machine.conf` says `DEV_MODE=1` starts in it whatever the settings say (`MenuRegistry.machine_developer()`, from
-`INDEMMA_DEV_MODE`; docs/setup.md); an exported release never does, and a `--script` run (a test, a tool) is never given
-it, so every test sets it itself. Turning it off shuts the editor. `#createticket` (any player's ticket) and `#goto` (the
-view only) are client commands of every player's, not the editor's.
+The game fills its overlay from the baked one (`BakedMapLoad`); it reads no overlay file at load, neither
+`data/world_overlay.json` nor one under `user://overlays/`. A file a player saved with the retired editor stays on disk
+and is read by nothing. **Settings › Developer › Props in this room…** lists the props the props layer holds for the room
+and why (`PropsReport`). Room keys: a room with a MUME id is keyed `mume:<id>`; one without is keyed by its MMapper
+lineage id `mm:<id>` (`OverlayKeys.stable_key()`, FIX.915). `geo rekey` rewrites files the game does not save. These keys
+are the baked map's own: the live session places the body by MUME's `serverId` alone and does not compare MMapper's map
+with the loaded one (ADR 0169).
 
-Tick **Settings › Developer › Developer options**, then **Edit the overlay** under Map overlay on the same page, or press
-Ctrl+Shift+E (`#dev editor`; developer commands answer only while the options are on). The panel
-stands down the left side. The Map overlay group also holds Load overlay…, Save overlay as…, Default overlay,
-Indoor / outdoor, Keep room props and Props in this room… (`src/runtime/app/main_menu.gd`).
-The panel has no mode selector: it is the prop editor alone (the Rooms and Spaces modes went with FEAT.364).
-
-## Things: props and the room's places
-
-A click selects a prop, one of the room's places, or the room; a drag moves it across the room's floor.
-
-| Input | Action |
-|---|---|
-| Drag | Move it; Ctrl snaps to half a unit (`OverlayEditor.SNAP`) |
-| Wheel while dragging | Turn it 15° (`TURN`), always; Shift does not change the wheel |
-| `[` `]` | Turn the selected thing 15°; Shift with them turns 90°. Read by key position. A way down always turns in quarters |
-| Delete | Take the selected prop out |
-| Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z | Undo, redo; while typing on the command line, Ctrl+Z undoes the typing |
-| Ctrl+S | Save the overlay |
-| Escape | Clear the selection |
-| Right click | Add a prop here, remove or pin the prop, put it back ("Let the rules place" it), set a spot here, reset the room's entry |
-
-A prop's origin is one of: seeded (from the region's `accents`), words (`data/props/rules.json`, baked into the props layer, so their ids read `baked:`), reading
-(`data/overlays/readings.json`), hand (the room's `hand` list), or listed (the room's own `props`). Ids name the
-origin and the count: `baked:chest#0`, `reading:bridge:stone@east#0`, `list:well#0`, `hand:bench#1`,
-`seed:crate#0`. The room's places are `exit:up`, `exit:down`, `spot:player`, `spot:mobs`, `spot:group`,
-`spot:guildmaster`, `spot:shopkeeper`, `spot:innkeeper`, `slot:quadrant:nw|ne|sw|se`, `slot:corner:...` and
-`slot:center`. **Show the room's places** draws a ring at each; a prop over a place is taken first, and a second
-click at the same point takes the next thing there. What spots and slots do to placement is in
-`docs/current/props-and-figures.md`.
-
-The panel's buttons, by section:
-- **This room:** **Go there** (a room not built in detail), **Pin all** (every prop stays where it stands now) and
-  **Reset room**, which returns the whole room's entry in the edited file to the layers below, every change made to
-  the room and not only to the selected prop; it can be undone.
-- **Selected:** **Pin here** records the prop's position and bearing. **Let go** (the room menu says "Let the rules
-  place it") is Put back: it drops the hand position and facing so the rules place the prop again, and **keeps a
-  changed scale**. **Remove** takes it out. The turn buttons turn it 15°. **Replace with ↓** swaps the selected prop for
-  the kind chosen under Add a prop, keeping where it stands (a hand's prop is changed where written; any other is
-  removed and a hand's prop put in its place). For a way up or down the **Way** chooser picks what the way is
-  (`WayShape.kinds()`), or returns it to what the room's words say (the first entry).
-- **Add a prop:** the search matches the names as shown, so spaces and underscores are the same ("stone bench" finds
-  `stone_bench`), and the placement class too; no match says so in the list.
-
-The panel lists the room's things with their origins, then the selected thing's evidence and its east, north,
-facing and scale as fields, then a filtered list of prop kinds to add (a whole name such as `flowers:red` is added
-as typed). Limits: props move only in rooms built in detail (`MapWindow.radius`, the Graphics preset's row `DrawReach.window_cells()`; fewer
-in first person, `EYES_REACH`); other rooms offer **Go there**. A prop cannot be dragged into another room. Fields
-outside `OverlayEditor.ROOM_FIELDS` (Indoor / outdoor) rebuild the whole window. A change of `LAYOUT_FIELDS` (`position`,
-`local`, `size`, `elevation`) rebuilds the room; where it stands changes with the next bake.
-
-## How an edit is written
-
-A hand's change is written beside what it changes, so the room still says why each thing is there:
-- `place`: id → `{at, facing, scale}` for things the room's own lists did not put there (words, readings, seeded
-  accents, the places); merged id by id across layers.
-- `remove`: ids taken out, whatever put them there (`suppress` still removes a whole kind).
-- `hand`: what a hand added, beside everything else.
-- `fingerprints`: id → a short hash of what a change to a baked, reading or seeded prop was made to.
-
-Positions are in the room's own frame: `at` is east and north of its middle in room units (−8 to 8; a cell is
-16, `Grid.SIZE`), optionally a height; `facing` is a compass bearing (0 north, 90 east). Writes round to 0.01
-(`PRECISION`). Keep room props writes each derived prop with its `origin` and `evidence`.
-
-A save writes only the edited layer: what differs from the layers under it. `OverlayIO.save_file()` writes one line
-per section, room, field and list item, keys sorted, so moving one prop changes one line and saving twice writes
-the same bytes. Schema, merge order and the other sections: `docs/current/map-layout.md`.
-
-### Changes that no longer match
-
-A change to a `baked:`, `reading:` or `seed:` id carries its fingerprint (`OverlayEditor.FINGERPRINTED`). When the
-rules or a new export give the id to something else, the change is not applied to it; when the id names nothing,
-the change does nothing. Both are reported: opening an overlay says how many, the panel offers **Drop them** and
-**Keep them on what they name now** for the room, and **Check every change in the file** runs the whole check. A
-change without a fingerprint is taken on trust.
-
-### Room keys and a new export
-
-A room with a MUME id is keyed `mume:<id>`; one without is keyed by its MMapper lineage id `mm:<id>`
-(`OverlayKeys.stable_key()`, FIX.915). Older map-id keys are read and saved as
-these keys; `geo rekey` rewrites files the game does not save. These keys are the baked map's own: the live
-session places the body by MUME's `serverId` alone and does not compare MMapper's map with the loaded one (ADR 0169).
-
-## The overlay file
-
-- **Default.** The game's prop editor opens `data/world_overlay.json` (`OverlaySchema.GAME_OVERLAY`), which the bake does not read, unless another was loaded (`map-loader.json`
-  in `user://` remembers it). It is read from `res://` only: no build writes the checkout (ADR 0183). A save of a
-  project file goes to `user://overlays/<name>` (`OverlayDocument.save_target()`), which is then the open overlay;
-  Save overlay as… writes any other path as given. Default overlay goes back to the shipped file.
-- **Watched on disk** about once a second (`OverlayDocument.watch_overlay()`): told by time and size, confirmed by
-  md5. With nothing unsaved the game says the map shows the change after the next bake; with changes
-  unsaved the File section offers **Reload from disk** (which drops the changes made here) and **Keep mine**. The game's own saves are noted and never taken for one.
-- **A save that finds the file changed** since it was read writes the game's version beside it,
-  `<name>.game-<time>.json`, and keeps the edits unsaved (`save_overlay_beside()`).
-- **Recovery.** Two seconds after a change (`recovery_delay`) the would-be file goes to
-  `user://overlay-recovery.json` with its overlay and map. Opening that overlay after a crash offers **Restore them**,
-  **Discard them** or **Later** (moved to `overlay-recovery-later.json`). Saving or discarding deletes it. Test runs
-  neither write nor offer it.
-- Loading another map or overlay, the default overlay, or closing the window asks first when changes are unsaved.
+What spots and slots do to placement is in `docs/current/props-and-figures.md`.
 
 ## Standing growth on dry land
 
@@ -347,7 +249,7 @@ whole text before and its md5 after.
 ## Map-edit requests
 
 `#createticket DESCRIPTION` (was `mrequest`; a bug or a request, triaged later) files a ticket without editing anything:
-it needs a loaded map, not an open editor, and works in Discovery mode for rooms entered. It captures the room viewed,
+it needs a loaded map and works in Discovery mode for rooms entered. It captures the room viewed,
 else the current room
 (`MapeditRequest.capture()`: keys, MMapper cell, authored frame and rectangle, drawn position, the map's sha256) and
 hands it to FindsShare, which queues it for the project's Worker (FEAT.280; players in the data collection program
@@ -358,7 +260,7 @@ task records once per request id and deletes each on the Worker once processed (
 ## Batch hand placements and checks
 
 - `tools/place_by_hand.py apply|check SPEC` writes a spec's room positions, sizes and spaces as hand lines with
-  `evidence` into `data/overlays/layout_hand.json`, reading `was` as the editor writes it (`RoomPositions.base_cell()`,
+  `evidence` into `data/overlays/layout_hand.json`, reading `was` as geo writes it (`RoomPositions.base_cell()`,
   through `tools/place_by_hand_probe.gd`; a `was` an older spec states is ignored, FIX.501); a later apply of the same spec replaces its own
   lines, and one that leaves a room of the spec lost or in a clash puts the layer back (exit 1). `check` lists each
   room's rectangle, frame, stale, lost and clashing lines and exits whose rooms do not meet, exit 1 where any is found.
@@ -367,16 +269,14 @@ task records once per request id and deletes each on the Worker once processed (
 
 ## Rules
 
-1. MMapper's coordinates never change; every hand change is an overlay entry with a reason (`GeometryOps`,
-   `OverlayEditor`).
+1. MMapper's coordinates never change; every hand change is an overlay entry with a reason (`GeometryOps`).
 2. Each geometry operation exists once, in `GeometryOps`, used by geo's scripts.
-3. Why a thing is in a room and where it stands are kept apart: a move is `place`, never a new list (`OverlayEditor`).
-4. A save writes only the edited layer, never the shipped regions and readings under it (`OverlayIO.save_file()`).
-5. A newer file on disk is never written over by a save (`OverlayDocument.save_overlay_beside()`).
-6. A geo script never takes a bare number for a room (`GeometryOps.run()` with `allow_bare_ids` false).
-7. A hand position whose frame or `was` no longer holds is reported, not applied (`RoomPositions`, `OpsWhere`).
-8. `render` and captures never draw on the user's screen (`GeoTool.render()`).
-9. A map-edit request never edits the overlay (`MapeditRequest`).
+3. Why a thing is in a room and where it stands are kept apart: a move is `place`, never a new list.
+4. A geo write touches only the edited layer, never the shipped regions and readings under it (`OverlayIO.save_file()`).
+5. A geo script never takes a bare number for a room (`GeometryOps.run()` with `allow_bare_ids` false).
+6. A hand position whose frame or `was` no longer holds is reported, not applied (`RoomPositions`, `OpsWhere`).
+7. `render` and captures never draw on the user's screen (`GeoTool.render()`).
+8. A map-edit request never edits the overlay (`MapeditRequest`).
 
 ## How to verify
 

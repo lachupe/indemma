@@ -17,7 +17,7 @@ const BANK_SINK: float = 0.4
 
 static func bank_shell(made: PortalIcon, path: String, across: float, deep: float, catalogue: MapCatalogue, outside: String, saturation: float) -> void:
 	made.refresh_extent()
-	if not earthen(path) or not catalogue.rooms.has(outside):
+	if not earthen(path) or not catalogue.room_table.has(outside):
 		return
 	var middle: Vector3 = made.extent.get_center()
 	var bank: Mesh = NatureMeshes.mesh(BANK)

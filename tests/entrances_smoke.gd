@@ -232,7 +232,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 					elif absf(open) > OPEN_LIMIT or faced < tall:
 						buried.append("%s seated: its threshold %.2f off its base, its face %.2f over it (%.1f needed)" % [label, open, faced,
 							tall])
-				elif under > base + BURIED_LIMIT and CaveMouth.at_water(made.icon):
+				elif under > base + BURIED_LIMIT and (CaveMouth.at_water(made.icon) or catalogue.field(room, "terrain", "FIELD") == "UNDERWATER"):
 					counts["at_water"] += 1
 				elif under > base + BURIED_LIMIT and excepted.has("%s:%s" % [room, way["dir"]]):
 					counts["excepted"] += 1

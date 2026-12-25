@@ -2090,6 +2090,178 @@
    "unit_size": 4.0,
    "max_distance": 40.0
   },
+  "mob.special.web": {
+   "what": "a spider spinning a web round somebody: threads drawn out and a soft wet tightening",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/special_web_1.ogg",
+    "mob/special_web_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "3d",
+   "band": "high",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": 5.5,
+   "cooldown_s": 0.5,
+   "max_instances": 2,
+   "source": "https://freesound.org/s/577798/ and made with Stable Audio Open 1.0",
+   "licence": "CC0, and the Stability AI Community License",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.special.wind": {
+   "what": "an ebon wraith breathing a black withering wind: a cold rasping exhalation",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/special_wind_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "3d",
+   "band": "air",
+   "variants": 1,
+   "random_pitch": 1.04,
+   "gain_db": -3.9,
+   "cooldown_s": 0.5,
+   "max_instances": 2,
+   "source": "https://freesound.org/s/730959/",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.special.shriek": {
+   "what": "an ebon wraith's piercing shriek",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/special_shriek_1.ogg",
+    "mob/special_shriek_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "3d",
+   "band": "high",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -9.4,
+   "cooldown_s": 0.5,
+   "max_instances": 2,
+   "source": "https://freesound.org/s/479610/ and https://freesound.org/s/616995/",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.special.roar": {
+   "what": "a cave-lion's thundering roar as its paw lands",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/special_roar_1.ogg",
+    "mob/special_roar_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "3d",
+   "band": "wide",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -4.7,
+   "cooldown_s": 0.5,
+   "max_instances": 2,
+   "source": "https://freesound.org/s/69570/",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.special.howl": {
+   "what": "a wolf lifting its muzzle and starting a long howl, near",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/special_howl_1.ogg",
+    "mob/special_howl_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "3d",
+   "band": "low-mid",
+   "variants": 2,
+   "random_pitch": 1.04,
+   "gain_db": -8.4,
+   "cooldown_s": 0.5,
+   "max_instances": 2,
+   "source": "https://freesound.org/s/500646/",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.special.howl_far": {
+   "what": "a wolf's long howl heard from another room, some way off",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "points/wolves_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "low-mid",
+   "variants": 1,
+   "random_pitch": 1.04,
+   "gain_db": -6.0,
+   "cooldown_s": 0.5,
+   "max_instances": 2,
+   "source": "https://freesound.org/s/130500/",
+   "licence": "CC0",
+   "unit_size": 8.0,
+   "max_distance": 60.0
+  },
+  "mob.special.whip": {
+   "what": "the Balrog's great whip lashing round somebody",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/special_whip_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "3d",
+   "band": "mid",
+   "variants": 1,
+   "random_pitch": 1.04,
+   "gain_db": 7.0,
+   "cooldown_s": 0.5,
+   "max_instances": 2,
+   "source": "https://freesound.org/s/817032/ and OpenGameArt CC0 air-whoosh, layered",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "mob.special.tail": {
+   "what": "a great scaly tail slapping at somebody, or the ground trembling under it",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "mob/special_tail_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "3d",
+   "band": "low-mid",
+   "variants": 1,
+   "random_pitch": 1.04,
+   "gain_db": 3.8,
+   "cooldown_s": 0.5,
+   "max_instances": 2,
+   "source": "made with Stable Audio Open 1.0",
+   "licence": "the Stability AI Community License",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
   "music.zone": {
    "what": "the zone's track: zones pack assets/zones/areas/<slug>.mp3 (43 tracks, Lewis Buckingham, CC BY-SA 4.0)",
    "loop": true,
@@ -4392,6 +4564,90 @@
    "unit_size": 3.0,
    "max_distance": 24.0
   },
+  "step.splash": {
+   "what": "a body falling or jumping into deep water",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "step/splash_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 2,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.08,
+   "gain_db": -9.7,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "source": "https://freesound.org/s/585744/",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "step.mount": {
+   "what": "getting on a horse: saddle leather and the body landing",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "step/mount_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -4.2,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "source": "https://freesound.org/s/481831/ and Kenney impact sounds (CC0), layered",
+   "licence": "CC0",
+   "unit_size": 3.0,
+   "max_distance": 24.0
+  },
+  "step.dismount": {
+   "what": "getting off a horse: a creak of leather and boots landing",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "step/dismount_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -2.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "source": "Kenney impact sounds and RPG audio (CC0), layered",
+   "licence": "CC0",
+   "unit_size": 3.0,
+   "max_distance": 24.0
+  },
+  "step.climb": {
+   "what": "climbing: a hand and a boot on the rock",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "step/climb_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 1,
+   "spatial": "source",
+   "band": "wide",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -4.0,
+   "cooldown_s": 0.3,
+   "max_instances": 2,
+   "source": "Kenney impact sounds and RPG audio (CC0), layered",
+   "licence": "CC0",
+   "unit_size": 3.0,
+   "max_distance": 24.0
+  },
   "step.hoof": {
    "what": "a hoof beat of a ridden mount",
    "loop": false,
@@ -5193,6 +5449,71 @@
    "unit_size": 4.0,
    "max_distance": 40.0
   },
+  "fight.arrow.miss": {
+   "what": "an arrow or a bolt that missed, passing just beyond its target",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "fight/arrow_miss_1.ogg"
+   ],
+   "bus": "world",
+   "priority": 3,
+   "spatial": "3d",
+   "band": "air",
+   "variants": 1,
+   "random_pitch": 1.05,
+   "gain_db": -5.9,
+   "cooldown_s": 0.5,
+   "max_instances": 2,
+   "source": "https://freesound.org/s/675822/",
+   "licence": "CC0",
+   "unit_size": 3.0,
+   "max_distance": 30.0
+  },
+  "fight.arrow.mail": {
+   "what": "an arrow striking a man in mail: a metal clink with a dull thud under it",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "fight/arrow_mail_1.ogg",
+    "fight/arrow_mail_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "3d",
+   "band": "low-mid",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": -7.1,
+   "cooldown_s": 0.2,
+   "max_instances": 2,
+   "source": "OpenGameArt CC0 metal-impact-sounds and 80-cc0-rpg-sfx, Kenney impact sounds and RPG audio (CC0) and https://freesound.org/s/675822/, layered",
+   "licence": "CC0",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
+  "fight.kick": {
+   "what": "a kick landing: a boot on a body, a dull heavy thud",
+   "loop": false,
+   "status": "chosen",
+   "files": [
+    "fight/kick_1.ogg",
+    "fight/kick_2.ogg"
+   ],
+   "bus": "world",
+   "priority": 4,
+   "spatial": "3d",
+   "band": "low-mid",
+   "variants": 2,
+   "random_pitch": 1.05,
+   "gain_db": 5.4,
+   "cooldown_s": 0.05,
+   "max_instances": 3,
+   "source": "made with Stable Audio Open 1.0",
+   "licence": "the Stability AI Community License",
+   "unit_size": 4.0,
+   "max_distance": 40.0
+  },
   "pt.owl": {
    "what": "an owl hooting at night",
    "loop": false,
@@ -5218,7 +5539,7 @@
  "_beds": "FEAT.530: a bed's files are under assets/sounds (the sounds pack, tools/sound_loops.py makes them from keep's CC0 downloads); an id with no files plays its `fallback` (followed until one has files, else silence); `open_air` beds never play in a room indoors or under rock (bed.indoors, under rock bed.cave instead); `roofed` beds hear the weather muffled; `<bed>.night` is mixed in by the dark (WorldClock.daylight()). Which room plays which bed: data/audio/room_sounds.json.gz (tools/readings_sound.py), BedChoice. `stingers` (FEAT.553, BedStingers): the occasional single sounds of the bed that plays, each row a pt.* `sound` heard about every `every_s` seconds and never within `gap_s` of the last, at a random bearing `near` to `far` metres from the listener, `span_s` seconds of a looped file faded in and out (0: the whole one-shot), `when` any, day or night, `weather` any, dry (not under rain, storm or snow) or wet, `seasons` the seasons it is heard in (none or an unknown season: all; WorldClock.season), `gain_db` on top of the sound's own; played as PointSounds calls on the Ambience bus; a bed that falls back plays its fallback's stingers. Settings > Sound > Occasional sounds and `#audio mute occasional` switch the layer, and each stinger sound has its own switch (`#audio mute pt.crow`, SoundSettings STINGERS_OFF).",
  "_points": "FEAT.531: a pt.* id sounds from a place: `emitter` nearest (a loop, one voice per id at the source nearest the listener, six at most, the quietest at the listener dropped) or calls (one-shots at a random bearing 6 to 14 from the listener every `interval_s` [min, max] seconds while the body's room or a next room has the row, two at once); `unit_size` and `max_distance` in world units, both doubled for a row the words call loud. Drawn sources (fire, torch, lava, waterfall, drips, spray, leaves) sound where their node is (SoundMarks); the rest from data/audio/room_sounds.json.gz `points` (tools/readings_sound.py), placed by the reading's side. All on the Ambience bus: the ambience toggle and slider act on them (Fable, S4).",
  "_places": "FEAT.564: place.* is the bed of what a place is, played over the land bed (BedPlayer's Place layer, PlaceBed): whole in the place, at three tenths one exit away; `night_db` is added by the dark. Which room plays which: `places` in data/audio/room_sounds.json.gz (tools/readings_sound.py place_of): the reading's place kind and the words of the room's name first, else the room's MUME flags in the map seed (RENT an inn; SHOP, FOOD_SHOP, WEAPON_SHOP, ARMOUR_SHOP a shop; STABLE, PET_SHOP a stable; the guild flags a guild; FERRY a quay). A place whose row has no file would be silent in its room.",
- "_mobs": "FEAT.551: mob.<voice>.<moment> is a mob's cry on its swing (attack), when a blow lands on it (hurt) and when it dies (death), played at the mob by FightSounds; the voice comes from the mob's race (data/audio/mob_cries.json, MobVoices); a voice without a moment of its own takes its kind's by the event's prefix (mob.death.beast.bear plays mob.beast.death). A blow at the hard-blow threshold is a heavy hurt, mob.hurt.<voice>.heavy: the voice's hurt cry, louder, lower and never resting, until a voice has a heavy take of its own. mob.<voice>.notice is a mob turning on you, mob.<voice>.idle one near you now and then while you are in no fight; these two play only for a voice with a line of its own in reactions.txt, never its kind's. fight.arrow.fly is a missile between shooter and target from the shot until it lands (blow.fly.missile). fight.arrow.land is that missile's hit, at the target, in place of the plain piercing hit (blow.land.missile); not for a miss, a dodge, a parry or blows catching up. fight.death_you is the player's own death in a deathtrap and no other death (you.deathtrap): it plays only when MUME had named the room the player stands in and the map marks that room as a deathtrap.",
+ "_mobs": "FEAT.551: mob.<voice>.<moment> is a mob's cry on its swing (attack), when a blow lands on it (hurt) and when it dies (death), played at the mob by FightSounds; the voice comes from the mob's race (data/audio/mob_cries.json, MobVoices); a voice without a moment of its own takes its kind's by the event's prefix (mob.death.beast.bear plays mob.beast.death). A blow at the hard-blow threshold is a heavy hurt, mob.hurt.<voice>.heavy: the voice's hurt cry, louder, lower and never resting, until a voice has a heavy take of its own. mob.<voice>.notice is a mob turning on you, mob.<voice>.idle one near you now and then while you are in no fight; these two play only for a voice with a line of its own in reactions.txt, never its kind's. fight.arrow.fly is a missile between shooter and target from the shot until it lands (blow.fly.missile). fight.arrow.land is that missile's hit, at the target, in place of the plain piercing hit (blow.land.missile); not for a miss, a dodge, a parry or blows catching up. fight.death_you is the player's own death in a deathtrap and no other death (you.deathtrap): it plays only when MUME had named the room the player stands in and the map marks that room as a deathtrap. mob.special.<detail> is a creature's own attack told in one line (FEAT.551), played at the creature by FightSounds: web (a web start and the web that follows it are one sound), wind, shriek, roar, howl, whip, tail (also a tail slap that sends somebody sprawling); howl_far is the howl heard from another room, some way off in its direction. No creature's race matters and the player's own character is never one. Every one has its take and a reactions line (mob.special.<detail> sound=mob.special.<detail>). fight.kick is a kick that lands (blow.hit.natural.kick). fight.arrow.miss is a missile that missed, passing just beyond its target when it would have arrived (event blow.miss.missile); a blade's miss is silent.",
  "_skills": "FEAT.584: skill.* is a skill used in sight, played by SkillSounds from the typed fight events (bash, a dodged bash, backstab, rescue, flee, a missile weapon made ready, any skill started as skill.use.<name>, with its own row for hide, track, butcher, scalp, drain, push, corrupt and focus; a stage of one, or its end, as skill.use.<name>.<stage> and only where a row names it); the player's own with no place, another's at its figure.",
  "_things": "item.*, note.coins, note.eat and note.drink are things you handle, coins, and what you eat or drink (played when the command is observed), door.* the doors of your room, weather.thunder the clap of a flash in the sky, played by ThingSounds from CharItems.item_event, CharItems.command_observed, TradeState.deal_seen, DoorState.swung, DoorState.lock_turned and MapLighting.thundered. The matter in an event is the item category (or the metal words of armour) and the leaf or material of the baked door. A gate has one sound for opening and one for shutting; a portcullis has one for both ways."
 }
