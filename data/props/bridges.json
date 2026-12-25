@@ -1389,9 +1389,7 @@
    ],
    "said": "A ramshackle wooden construction bridges the stream, allowing access to the village's eastern half.",
    "today": "bridge@east",
-   "note": "a village's ramshackle wooden bridge",
-   "model": "br1219_plank_rotten",
-   "model_origin": "MAPEDIT.1532, the user, 2026-12-25: \"didn't we say we will get rid of all the procedural bridges?\"; the room's words: a ramshackle wooden construction. One rule 1532: a straight span takes the installed piece its words describe (words of decay: ramshackle, rickety, not solid, rotten: the rickety plank span)"
+   "note": "a village's ramshackle wooden bridge"
   },
   "mume:7445160": {
    "map_id": 13847,
