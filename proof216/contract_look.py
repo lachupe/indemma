@@ -15,7 +15,11 @@ CURES = {
                               "float gap = smoothstep(-0.06, 0.06, mix(nD.r * 0.65 + b.nC.b * 0.35, pic.height, r5.y > 0.0 ? 1.0 - smoothstep(0.05, 0.15, e.pixel) : 0.0) - 1.0 + r2.z)")],
     "ragged last row": [(r"float road_in = \(1\.0 - smoothstep\(1\.0 - soft, 1\.0 \+ soft, ue\)\)",
                          "Ground pic = material(int(r0.x), e.xz, e.dx, e.dy);\nfloat torn = pic.height > 0.51 ? paved * r5.y / half_width * (1.0 - smoothstep(0.05, 0.15, e.pixel)) : 0.0;\nfloat road_in = (1.0 - smoothstep(1.0 - soft, 1.0 + soft, ue + torn))"),
-                        (r"(?<=e\.pixel\);\n)\s*Ground pic = material\(int\(r0\.x\), e\.xz, e\.dx, e\.dy\);", "")]}
+                        (r"(?<=e\.pixel\);\n)\s*Ground pic = material\(int\(r0\.x\), e\.xz, e\.dx, e\.dy\);", "")],
+    "border by whole stones": [(r"textureLod\(noise_map, e\.xz / 2\.3 \+ vec2\(0\.71, 0\.13\), 0\.0\)\.g",
+                                "material(int(way_row[(size > 0.0 ? here : there) * 6].x), e.xz, e.dx, e.dy).height")],
+    "waves on still water": [(r"global uniform float water_detail;", "global uniform float water_detail;\nglobal uniform float land_clock;"),
+                             (r"vec3 c = tone \* ratio;", "vec3 c = tone * ratio * (1.0 - facts.r * (0.07 - 0.12 * textureLod(noise_map, e.xz / 23.0 + vec2(0.0, land_clock * 0.01), 0.0).r));")]}
 CURED = [pair for pairs in CURES.values() for pair in pairs]
 SPOTS_AS_TODAY = [(r"layer \+ P_SPOTS, at, tone, e, told\)", "layer + P_SPOTS, at, tone, Eye(field, e.dx, e.dy, e.pixel), told)")]
 TEXT = {"newone": (("WITH_LAND",), KEEP), "newhalf": (("WITH_LAND", "HALF_TONE"), KEEP + HALF), "newnear": (("WITH_LAND", "HALF_TONE"), KEEP + HALF + NEAR)}

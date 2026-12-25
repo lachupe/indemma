@@ -5,8 +5,8 @@ here = os.path.dirname(os.path.abspath(__file__))
 MOBILE, OLD = 1, 0
 CROPS = [(r"if \(own\.a > 0\.0\) \{[^}]*\}", "")]
 FULL = CURED + SPOTS_AS_TODAY
-BORDER = [(r"textureLod\(noise_map, e\.xz / 2\.3 \+ vec2\(0\.71, 0\.13\), 0\.0\)\.g", "material(int(way_row[(size > 0.0 ? here : there) * 6].x), e.xz, e.dx, e.dy).height")]
 LESS = [p for name, pairs in CURES.items() if name != "ragged last row" for p in pairs]
+NOWAVES = [p for name, pairs in CURES.items() if name != "waves on still water" for p in pairs]
 asks = []
 for v in ("newhalf", "newnear", "newone"):
     defs, pairs = TEXT[v]
@@ -16,11 +16,12 @@ for v in ("newhalf", "newnear", "newone"):
 defs, pairs = TEXT["newhalf"]
 one = lambda words, cuts, edits: asks.append(("newhalf cured, " + words, defs + tuple(cuts), pairs + edits, MOBILE))
 one("no ragged row", (), LESS + SPOTS_AS_TODAY)
+one("no waves", (), NOWAVES + SPOTS_AS_TODAY)
+ndefs, npairs = TEXT["newnear"]
+asks.append(("newnear cured, crop rows all east-west", ndefs, npairs + FULL + CROPS, MOBILE))
+asks.append(("newnear cured, no waves", ndefs, npairs + NOWAVES + SPOTS_AS_TODAY, MOBILE))
 one("crop rows all east-west", (), FULL + CROPS)
-one("border by whole stones", (), FULL + BORDER)
-one("border by whole stones, crop rows all east-west", (), FULL + BORDER + CROPS)
-one("border by whole stones, no gap cure", (), [p for name, pairs in CURES.items() if name != "whole stones missing" for p in pairs] + SPOTS_AS_TODAY + BORDER)
-one("border by whole stones, without grass and edges in ways, crop rows all east-west", ("CUT_GRASS", "CUT_EDGES"), FULL + BORDER + CROPS)
+one("without grass and edges in ways, crop rows all east-west", ("CUT_GRASS", "CUT_EDGES"), FULL + CROPS)
 for words, cut in (("grass in ways", "CUT_GRASS"), ("leaf, mud, sand edges", "CUT_EDGES"), ("spots", "CUT_SPOTS"), ("ruts", "CUT_RUTS"), ("kerbs", "CUT_KERB"), ("pools", "CUT_POOLS")):
     one("without " + words, (cut,), FULL)
     one("without " + words + ", crop rows all east-west", (cut,), FULL + CROPS)
