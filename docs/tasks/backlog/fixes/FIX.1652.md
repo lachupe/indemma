@@ -5,13 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"visual": "3852 shows a pond at the cliff's foot with the stream falling into it, and its ways stay dry"}
 topic_plan: "self"
 fast_check: "a unit test of pool_shape() for a town room named a pond"
 deep_check: "pictures of 3852 after the bake"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 worker_size: "large"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bugfixing", "Tickets Verification", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1652-pond-under-cliff-1225"
+worktree: "mume3d-bf-1652"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1652", "branch": "fix/1652-pond-under-cliff-1225", "started": "2026-12-25T18:09:57Z"}
 ---
 
 # FIX.1652 — 3852 Small Pond under the Cliff (Fornost) draws no pond: its floor is dry paving with a puddle under the stream
