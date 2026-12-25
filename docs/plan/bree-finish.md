@@ -64,7 +64,7 @@ This replaces the ticket states of the handover below where they differ. Session
 - The user, 2026-12-24: spend less, finish what is in hand, start no new tickets.
 - Next, proposed: once House Kit's houses and the coming bake are on main, one set of day pictures of the finished street with a character in it, for the look the user is owed after step 6. The largest visible gap there decides the next step.
 
-## Handover, 2026-12-24, late evening (table brought up to date 2026-12-25 05:00)
+## Handover, 2026-12-24, late evening (table brought up to date 2026-12-25 12:00)
 
 This replaces the state of the evening and the handover of 2026-12-23 (both in this file's history on `ledger`). Everything is committed
 and pushed, no worker runs. The user asked whether this session can move to another agent. Read `AGENTS.md` first.
@@ -82,10 +82,10 @@ without the user's word. After Bree: gate posts and beams and the limbs (FEAT.66
 | FIX.1467, FIX.1607 turf roofs, exit lines | landed | done | - |
 | FIX.1554 plant colours | landed 2026-12-24 | done | remove worktree `mume3d-plants1554` |
 | FEAT.749 evening windows | landed 2026-12-24 | open | door light and the lamp-shadow trial wait for the user's word; remove worktree `mume3d-land1567` |
-| FEAT.767 thatch roofs | `feat/thatch-roofs-767-1224` @ 2b33efe9e3, `mume3d-thatch767` | cheaper version measured: at most 0.03 ms more on the laptop profile; reviewed; the farm yard 11008 looks as before; sheet `<storage>/topics/thatch-767/cost-pics.png` | after House kit's next branch is on main: merge (two small conflicts, `house_kit_crown.gd` and `house_relief.gdshaderinc`: keep both sides), pictures of 11009 and 2389 before and after (they must not change), gate, PLEASE LAND; no bake |
-| FEAT.761 floor of the webbed tunnels | `feat/webbed-floor-761-1224` @ 100765c8cb, `mume3d-floor761` | second weave pictured and good: `<storage>/topics/webbed-floor-761/106309-second-weave.png`, `others-second-weave.png` | **the user sees 106309 before and after first**; then gate, PLEASE LAND; no bake |
+| FEAT.767 thatch roofs | `feat/thatch-roofs-767-1224` @ 58bf1940c3, `mume3d-thatch767` | main with House kit's farms merged; at most 0.03 ms more on the laptop profile; reviewed | compare the farm roofs from their yards (11008, 2390), branch against main: they must not change (logs `<storage>/topics/thatch-767/yard-*.log`; 11009 and 2389 themselves show the inside, no roof); then gate, store pull, import, hand-over check, PLEASE LAND; no bake |
+| FEAT.761 floor of the webbed tunnels | `feat/webbed-floor-761-1224` @ 06fe628355, `mume3d-floor761` | **approved by the user 2026-12-25 ("I like new weave look, go on")**; gate passed at e1f043669b, main merged again since; packs loaded on the rented machine (set f69de9346195); store pulled and import done in the worktree | `rented.sh gate feat/webbed-floor-761-1224 --landing` (log `<storage>/topics/webbed-floor-761/gate.log`), `tools/handover_check.sh`, PLEASE LAND; quickly, main may be at most 60 commits ahead; no bake |
 | FIX.1470 speckled wall pictures | landed ea09d152e9 | done | - |
-| FIX.1632 modelled field wall | `fix/tharbad-walls-1632-1224` @ a094629660 and `fix/tharbad-frame-sides-1632-1225` @ c2a44e58fc, `mume3d-roadbree` | both in `merge/bake-1225`; the side probe is clean with the kept world's doorway records renewed (`<storage>/topics/tharbad-1632/probe/renew_edges.py`) | after the bake: the smokes that wait for the new world turn green; pictures of 11502, 11503, 11576 and Tharbad's low walls; triangle count |
+| FIX.1632 modelled field wall | landed with nb1225 (103a4ca853) | pictures good: `<storage>/topics/tharbad-1632/after-bake.png` | seven smokes on main (`<storage>/topics/tharbad-1632/after-bake-tests.log`: side_draw, side_dial, side_one_drawer, borders, ceilings, props, way_object), triangle count, close. Seen beside it: thin light slits in the shadow of a tall wall at 11574 and 11503, cause unknown |
 | FIX.1546, BAKE.186 | 520f12416b, e85c5c84b8 | for a coming bake | Bake holds them |
 | FEAT.660 limbs, gate posts and beams | none | limb models in `<storage>/topics/untextured-models-1224/limb/` | after the wall |
 | FIX.1538 Harry's Manor | in v0.3.1 | done | the user's look |
@@ -96,7 +96,8 @@ without the user's word. After Bree: gate posts and beams and the limbs (FEAT.66
 
 ### Waiting for others
 
-- Bake holds the wall and its frame repair for the bake of 2026-12-25 and has the list of tests that must pass on the new world.
+- Packs on the rented machine: ask its owner (session c330392c), not Bake.
+- A `rented.sh` run that still says "waiting" is lost when this session ends: start it again. One that has started goes on there: `rented.sh fetch RUN`.
 
 ### Seen in Bree by day, not yet worked on
 
