@@ -10,11 +10,12 @@ verification: {"scenario": "The named band fields and counters are gone and noth
 topic_plan: "self"
 fast_check: "search for the removed names"
 deep_check: "quick gate"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 stage: "in-progress"
 branch: "fix/1709-1225"
 worktree: "mume3d-fix-1709"
 assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-fix-1709", "branch": "fix/1709-1225", "started": "2026-12-25T10:01:53Z"}
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+review: {"reviewer": "review-five-1225 sonnet reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "24ee017a15", "verdict": "land", "remaining": "native and GDScript band code; docs/current/world-streaming.md:283", "source": "storage/verify-queue/review-five-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1709 — Band code left after FIX.1703: the native twin and its parity test, and four counters nothing writes
@@ -56,3 +57,14 @@ Blockers / unverified: <explicit, or none>
 ## Finding 2026-12-25
 
 Left on purpose by FIX.1703 (the script-side band builder is gone). 1. The native twin band_body with NativeBands, BandGrowth, SideKindBands, BandKit, NativeBandConfig, BandBodies, RoomPlans.native, PlanJob.native_body and tests/native_bands_smoke.gd: nothing in the game asks for a band any more; removing them needs a native library build. 2. RoomPlans.missed_bands and bands_at_once are always 0; readers: tests/reach_preload_smoke.gd, tools/reach_probe.gd, tools/room_fingerprint.gd. Drop after FIX.1497 has landed. 3. MapRoomView.band_depths and band_ends are never written; readers: room_fingerprint and terrain_smoke. Check every reader again first. Source: <storage>/topics/bugfixing-1224b/1703-findings.md and review-independent-1703.md
+
+## Independent review 2026-12-25 · 24ee017a15 · review-five-1225 sonnet reviewer
+
+- reviewer: review-five-1225 sonnet reviewer
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: 24ee017a15
+- verdict: land
+- remaining: native and GDScript band code; docs/current/world-streaming.md:283
+- source: storage/verify-queue/review-five-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
