@@ -26,6 +26,14 @@ class Table(unittest.TestCase):
     def setUp(self):
         self.table = way_shape.table()
 
+    def test_a_walked_way_under_a_door_opens_no_more_than_a_lid(self):
+        for kind in ("stairs", "slope"):
+            whole = way_shape.hole({"way": kind})
+            lid = way_shape.hole({"way": kind, "way_door": True})
+            self.assertLessEqual(float(max(lid[2], lid[3])), 2.0)
+            self.assertAlmostEqual(float(lid[1]), float(whole[1]))
+            self.assertLess(float(lid[3]), float(whole[3]))
+
     def test_every_row_is_of_a_known_kind(self):
         kinds = set(self.table["kinds"])
         for section in ("sizes", "titles", "holes", "stands"):

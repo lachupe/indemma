@@ -6,6 +6,7 @@ uniform vec3 tint : source_color = vec3(1.0);
 uniform float rough = 0.9;
 uniform float bump = 1.0;
 uniform float painted_coat = 0.0;
+uniform float even = 0.0;
 
 float hs_hash(vec2 p) {
 	vec3 q = fract(p.xyx * 0.1031);

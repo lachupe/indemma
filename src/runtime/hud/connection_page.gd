@@ -41,8 +41,8 @@ func bind(context: Contexts.SessionContext) -> void:
 	session = context
 	section("Connection mode")
 	mode_picker.name = "TransportMode"
-	mode_picker.add_item("Built-in core (direct to MUME)")
-	mode_picker.add_item("Local MMapper (external proxy)")
+	mode_picker.add_item(LinkChoice.KIND_WORDS["embedded"])
+	mode_picker.add_item(LinkChoice.KIND_WORDS["websocket"])
 	mode_picker.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	HudStyle.keep_keys_away(mode_picker)
 	mode_picker.item_selected.connect(on_mode_selected)
@@ -54,7 +54,7 @@ func bind(context: Contexts.SessionContext) -> void:
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(SettingsWindow.row("Next target", status_label))
 
-	section("Built-in core (direct to MUME)")
+	section(LinkChoice.KIND_WORDS["embedded"])
 	mume_host.name = "MumeHost"
 	mume_host.placeholder_text = CoreTransport.DEFAULT_HOST
 	mume_host.custom_minimum_size.x = SettingsWindow.CONTROL_WIDTH
@@ -78,7 +78,7 @@ func bind(context: Contexts.SessionContext) -> void:
 	mume_tls.toggled.connect(func(_on: bool) -> void: apply_fields())
 	add_child(SettingsWindow.row("Use TLS encryption", mume_tls, "Recommended; turn off only for plain telnet"))
 
-	section("Local MMapper (external proxy)")
+	section(LinkChoice.KIND_WORDS["websocket"])
 	mmapper_host.name = "MMapperHost"
 	mmapper_host.placeholder_text = LinkChoice.DEFAULT_MMAPPER_HOST
 	mmapper_host.custom_minimum_size.x = SettingsWindow.CONTROL_WIDTH
@@ -209,9 +209,9 @@ func update_preview() -> void:
 		var m_host: String = mume_host.text.strip_edges()
 		if m_host.is_empty():
 			m_host = CoreTransport.DEFAULT_HOST
-		status_label.text = "Built-in core -> %s:%d (%s)" % [m_host, int(mume_port.value), "TLS" if mume_tls.button_pressed else "plain telnet"]
+		status_label.text = "%s -> %s:%d (%s)" % [LinkChoice.KIND_WORDS["embedded"], m_host, int(mume_port.value), "TLS" if mume_tls.button_pressed else "plain telnet"]
 	else:
-		status_label.text = "Local MMapper -> %s" % url
+		status_label.text = "%s -> %s" % [LinkChoice.KIND_WORDS["websocket"], url]
 
 func refresh() -> void:
 	_filling = true
@@ -230,7 +230,7 @@ func refresh() -> void:
 		if online:
 			mode_row.note.text = "Disconnect before switching transport"
 		elif not core_missing.is_empty():
-			mode_row.note.text = "Built-in core unavailable: " + core_missing
+			mode_row.note.text = LinkChoice.KIND_WORDS["embedded"] + " unavailable: " + core_missing
 		else:
 			mode_row.note.text = "Changes take effect on your next connection"
 		mode_row.set_enabled(not online)
