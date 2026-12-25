@@ -1290,14 +1290,15 @@ def hollow(f, pts, tri, loops, feet, heads, seed):
 
 
 RELAX = 60     # passes evening out how far the floor's and the ceiling's points near the walls moved (relaxed())
-UNTURN = 40    # passes that set a point of a cell turned over in the middle of its neighbours (relaxed())
+UNTURN = 200
 
 
 def relaxed(pts, tri, inner, px, py):
     """(x, y) of the inner points with their moves (from `pts` to (px, py), drag()) evened out over their neighbours, RELAX passes, the
     outline's points and the points drag() left in place held: a move read off the nearest outline point jumps where the nearest changes
     (round a corner, between two walls leaning in), and the cells there turned over (FIX.796 step 3: a ceiling showing its back). Then each
-    inner point of a cell still turned over goes to the middle of its neighbours, UNTURN passes at most."""
+    inner point of a cell still turned over goes to the middle of its neighbours where that leaves the worst of its cells better, UNTURN
+    passes at most: where no place turns them all back, going there all the same drew the points together, and the roof welded to itself."""
     mx, my = px - pts[:, 0], py - pts[:, 1]
     free = inner & ((mx != 0) | (my != 0))
     e = np.unique(np.sort(np.concatenate([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]]), axis=1), axis=0)
@@ -1307,16 +1308,35 @@ def relaxed(pts, tri, inner, px, py):
         sx, sy = np.bincount(a, mx[b], len(pts)) / count, np.bincount(a, my[b], len(pts)) / count
         mx, my = np.where(free, sx, mx), np.where(free, sy, my)
     qx, qy = pts[:, 0] + mx, pts[:, 1] + my
+    order = np.random.RandomState(1).permutation(len(pts))
     for _ in range(UNTURN):
-        area = (qx[tri[:, 1]] - qx[tri[:, 0]]) * (qy[tri[:, 2]] - qy[tri[:, 0]]) - (qx[tri[:, 2]] - qx[tri[:, 0]]) * (qy[tri[:, 1]] - qy[tri[:, 0]])
+        area = areas(qx[tri], qy[tri])
         turned = np.zeros(len(pts), bool)
         turned[tri[area <= 0].reshape(-1)] = True
         turned &= inner
         if not turned.any():
             break
         sx, sy = np.bincount(a, qx[b], len(pts)) / count, np.bincount(a, qy[b], len(pts)) / count
-        qx, qy = np.where(turned, sx, qx), np.where(turned, sy, qy)
+        worst, then = np.full(len(pts), np.inf), np.full(len(pts), np.inf)
+        for corner in range(3):
+            x, y = qx[tri], qy[tri]
+            x[:, corner], y[:, corner] = sx[tri[:, corner]], sy[tri[:, corner]]
+            np.minimum.at(worst, tri[:, corner], area)
+            np.minimum.at(then, tri[:, corner], areas(x, y))
+        better = turned & (then > worst)
+        rank = np.where(better, order, -1)
+        top = np.full(len(pts), -1)
+        np.maximum.at(top, a, rank[b])
+        better &= rank > top
+        if not better.any():
+            break
+        qx, qy = np.where(better, sx, qx), np.where(better, sy, qy)
     return qx, qy
+
+
+def areas(x, y):
+    """Twice the signed plan area of each triangle of corners (x, y) [(triangles, 3)]: none or under, turned over."""
+    return (x[:, 1] - x[:, 0]) * (y[:, 2] - y[:, 0]) - (x[:, 2] - x[:, 0]) * (y[:, 1] - y[:, 0])
 
 
 def drag(pts, inner, line, to, chunk=4096):
