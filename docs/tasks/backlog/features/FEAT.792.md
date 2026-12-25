@@ -5,13 +5,19 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Guide update"
 verification: {"test": "tests/test_guide_keys.py and tests/guide_smoke.gd pass; all 9 Batch C webps refreshed from current world captures"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd"
 track: "UX & UI track"
+implementers: ["92f36bc5", "Guide update"]
+stage: "in-progress"
+branch: "feat/guide-batch-c-1225"
+worktree: "mume3d-guide-batch-c"
+stage_note: "Guide Batch C: refresh 9 world, camera, miniatures, and instances pictures"
+assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-batch-c", "branch": "feat/guide-batch-c-1225", "started": "2026-12-25T22:00:28Z"}
 ---
 
 # FEAT.792 — Guide Batch C: refresh world, camera, miniatures, and instances pictures
