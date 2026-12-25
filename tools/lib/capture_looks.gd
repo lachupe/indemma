@@ -298,7 +298,7 @@ func drawn_around(from: Vector3) -> PackedStringArray:
 			continue
 		var world: AABB = item.global_transform * item.get_aabb()
 		if world.grow(3.0).has_point(from):
-			found.append("%s %s/%s box %.1f,%.1f,%.1f size %.1f,%.1f,%.1f" % [item.get_class(), str(app.window.get_path_to(item)).get_slice("/", 0), item.name,
+			found.append("%s %s/%s faces %d box %.1f,%.1f,%.1f size %.1f,%.1f,%.1f" % [item.get_class(), str(app.window.get_path_to(item)).get_slice("/", 0), item.name, (item as MeshInstance3D).mesh.get_faces().size() / 3 if item is MeshInstance3D and (item as MeshInstance3D).mesh != null else -1,
 				world.position.x, world.position.y, world.position.z, world.size.x, world.size.y, world.size.z])
 	return found
 
