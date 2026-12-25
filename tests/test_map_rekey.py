@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -113,27 +114,27 @@ class RekeyTwiceTest(unittest.TestCase):
                 os.makedirs(os.path.dirname(os.path.join(root, name)), exist_ok=True)
                 map_rekey.write_text(os.path.join(root, name), text)
             map_rekey.write_text(os.path.join(root, "data/c.jsonl.gz"), '{"k": "mume:400"}\n')
-            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
-            subprocess.run(["git", "add", "--", *files, "data/c.jsonl.gz"], cwd=root, check=True)
-            _, written = map_rekey.rekey_tree(root, table, True)
-            self.assertEqual(sorted(written), ["data/a.json", "data/b.tsv", "data/c.jsonl.gz"])
-            self.assertEqual(map_rekey.read_text(os.path.join(root, "data/a.json")), '{"mume:300": 1, "mume:400": 2}')
-            state = Path(root, map_rekey.STATE)
-            self.assertEqual(paths.read_json(state), {"changes": table})
-            subprocess.run(["git", "add", "--", map_rekey.STATE], cwd=root, check=True)
-            before = {n: Path(root, n).read_bytes() for n in written + [map_rekey.STATE]}
-            new[5] = room("Dell", "A dell.")
-            self.assertEqual(map_rekey.rekey_tree(root, {}, True)[1], [])
-            second, written2 = map_rekey.rekey_tree(root, map_rekey.key_changes(old, new), True)
-            self.assertIsNone(second)
-            self.assertEqual(written2, [])
-            self.assertEqual({n: Path(root, n).read_bytes() for n in before}, before)
-            again, written3 = map_rekey.rekey_tree(root, table, True, again=True)
-            self.assertTrue(again)
-            self.assertEqual(sorted(written3), ["data/a.json", "data/c.jsonl.gz"])
-            new_transition = {"mume:100": "mume:900"}
-            self.assertEqual(map_rekey.rekey_tree(root, new_transition, True)[1], ["data/b.tsv"])
-            self.assertEqual(paths.read_json(state), {"changes": new_transition})
+            tracked = sorted([*files, "data/c.jsonl.gz"])
+            with mock.patch.object(map_rekey, "tracked_files", return_value=tracked):
+                _, written = map_rekey.rekey_tree(root, table, True)
+                self.assertEqual(sorted(written), ["data/a.json", "data/b.tsv", "data/c.jsonl.gz"])
+                self.assertEqual(map_rekey.read_text(os.path.join(root, "data/a.json")), '{"mume:300": 1, "mume:400": 2}')
+                state = Path(root, map_rekey.STATE)
+                self.assertEqual(paths.read_json(state), {"changes": table})
+                tracked.append(map_rekey.STATE)
+                before = {n: Path(root, n).read_bytes() for n in written + [map_rekey.STATE]}
+                new[5] = room("Dell", "A dell.")
+                self.assertEqual(map_rekey.rekey_tree(root, {}, True)[1], [])
+                second, written2 = map_rekey.rekey_tree(root, map_rekey.key_changes(old, new), True)
+                self.assertIsNone(second)
+                self.assertEqual(written2, [])
+                self.assertEqual({n: Path(root, n).read_bytes() for n in before}, before)
+                again, written3 = map_rekey.rekey_tree(root, table, True, again=True)
+                self.assertTrue(again)
+                self.assertEqual(sorted(written3), ["data/a.json", "data/c.jsonl.gz"])
+                new_transition = {"mume:100": "mume:900"}
+                self.assertEqual(map_rekey.rekey_tree(root, new_transition, True)[1], ["data/b.tsv"])
+                self.assertEqual(paths.read_json(state), {"changes": new_transition})
 
     def test_unknown_state_requires_explicit_reapply(self):
         with tempfile.TemporaryDirectory() as root:
@@ -154,11 +155,17 @@ class EveryKeyedFileTest(unittest.TestCase):
 
     def test_no_keyed_file_is_skipped(self):
         root = map_rekey.ROOT
-        names = subprocess.run(["git", "ls-files"], cwd=root, capture_output=True, text=True, check=True).stdout.split("\n")
         covered = set(map_rekey.tracked_files(root))
+        excludes = [f":(exclude)*{ext}" for ext in (*map_rekey.SUFFIXES, *map_rekey.GZ_SUFFIXES, *self.PROSE)]
+        found = subprocess.run(
+            ["git", "grep", "-I", "-l", "-E", r"mume:[0-9]+|mm:[0-9]+", "--", *map_rekey.FOLDERS, *excludes],
+            cwd=root, capture_output=True, text=True, check=False,
+        )
+        if found.returncode not in (0, 1):
+            raise AssertionError(found.stderr)
         skipped = []
-        for name in names:
-            if not name.startswith(map_rekey.FOLDERS) or name in covered or name.endswith(self.PROSE):
+        for name in found.stdout.splitlines():
+            if not name or name in covered or name.endswith(self.PROSE):
                 continue
             try:
                 with open(os.path.join(root, name), encoding="utf-8") as handle:

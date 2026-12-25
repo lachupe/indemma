@@ -113,7 +113,42 @@ def standing(rows: list[dict], side: str) -> list[dict]:
     return [r for r in rows if r["part"] == "gable" and r["key"].split("/")[1].startswith(side)]
 
 
-def sheets(block: dict[str, list[dict]]) -> list[tuple[list, list]]:
+def compile_solids(raw: list[tuple[list, list]]) -> list[tuple[tuple[float, float, float, float], list]]:
+    compiled = []
+    for points, faces in raw:
+        compiled_faces = []
+        smin_x = smin_z = math.inf
+        smax_x = smax_z = -math.inf
+        for face in faces:
+            ring = [points[i] for i in face]
+            flat = H.ccw([(p[0], p[2]) for p in ring])
+            if abs(H.area(flat)) < 1e-4:
+                continue
+            xs = [p[0] for p in flat]
+            zs = [p[1] for p in flat]
+            fmin_x, fmax_x = min(xs) - 1e-6, max(xs) + 1e-6
+            fmin_z, fmax_z = min(zs) - 1e-6, max(zs) + 1e-6
+            a, b, c = ring[0], ring[1], ring[2]
+            ux, uy, uz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+            vx, vy, vz = c[0] - a[0], c[1] - a[1], c[2] - a[2]
+            nx = uy * vz - uz * vy
+            ny = uz * vx - ux * vz
+            nz = ux * vy - uy * vx
+            compiled_faces.append((fmin_x, fmax_x, fmin_z, fmax_z, flat, a[0], a[1], a[2], nx / ny, nz / ny))
+            if fmin_x < smin_x:
+                smin_x = fmin_x
+            if fmax_x > smax_x:
+                smax_x = fmax_x
+            if fmin_z < smin_z:
+                smin_z = fmin_z
+            if fmax_z > smax_z:
+                smax_z = fmax_z
+        if compiled_faces:
+            compiled.append(((smin_x, smax_x, smin_z, smax_z), compiled_faces))
+    return compiled
+
+
+def sheets(block: dict[str, list[dict]]) -> list:
     out = []
     for key, rows in block.items():
         x, y = (int(v) * CELL_UNITS for v in key.split(":"))
@@ -122,21 +157,19 @@ def sheets(block: dict[str, list[dict]]) -> list[tuple[list, list]]:
                 continue
             points = [[p[0] + row["origin"][0] + x, p[1] + row["origin"][1], p[2] + row["origin"][2] - y] for p in row["points"]]
             out.append((points, row["faces"]))
-    return out
+    return compile_solids(out)
 
 
 def tops(solids: list, x: float, z: float) -> list[float]:
     found = []
-    for points, faces in solids:
+    for (smin_x, smax_x, smin_z, smax_z), faces in solids:
+        if x < smin_x or x > smax_x or z < smin_z or z > smax_z:
+            continue
         best = None
-        for face in faces:
-            ring = [points[i] for i in face]
-            flat = H.ccw([(p[0], p[2]) for p in ring])
-            if abs(H.area(flat)) < 1e-4 or not H.contains(flat, x, z, -1e-6):
+        for fmin_x, fmax_x, fmin_z, fmax_z, flat, ax, ay, az, kx, kz in faces:
+            if x < fmin_x or x > fmax_x or z < fmin_z or z > fmax_z or not H.contains(flat, x, z, -1e-6):
                 continue
-            a, b, c = (np.array(ring[i]) for i in (0, 1, 2))
-            normal = np.cross(b - a, c - a)
-            height = a[1] - (normal[0] * (x - a[0]) + normal[2] * (z - a[2])) / normal[1]
+            height = ay - (kx * (x - ax) + kz * (z - az))
             best = height if best is None else max(best, height)
         if best is not None:
             found.append(float(best))
@@ -144,9 +177,19 @@ def tops(solids: list, x: float, z: float) -> list[float]:
 
 
 class BlockRoofs(unittest.TestCase):
+    blocks: ClassVar[dict[tuple[str, str], dict[str, list[dict]]]]
+    block_solids: ClassVar[dict[tuple[str, str], list]]
+    written: ClassVar[dict]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.blocks = {(shape, name): planned(spots, shape) for shape in SHAPES for name, spots in BLOCKS.items()}
+        cls.block_solids = {key: sheets(block) for key, block in cls.blocks.items()}
+        cls.written = json.loads((ROOT / "data" / "house_kit" / "elven_roofs.json").read_text(encoding="utf-8"))
+
     def test_every_spot_of_a_joined_block_lies_under_one_sheet_at_the_height_of_its_neighbours(self):
         for shape, (name, spots) in itertools.product(SHAPES, BLOCKS.items()):
-            solids = sheets(planned(spots, shape))
+            solids = self.block_solids[(shape, name)]
             held = set(spots)
             for x, y in spots:
                 for at in ((-7.3, -7.1), (-7.1, 7.4), (7.33, -7.13), (7.13, 7.07), (0.4, 0.3), (-0.3, 5.3), (5.2, -0.4), (-5.1, 0.3), (3.3, 3.1), (-3.3, 3.6), (0.2, -7.9)):
@@ -162,10 +205,9 @@ class BlockRoofs(unittest.TestCase):
                         self.assertAlmostEqual(near[0][0], near[1][0], delta=0.03, msg=(shape, name, x, y, side, v))
 
     def test_the_strips_of_a_slope_share_their_edges_with_no_step_and_no_gap(self):
-        written = json.loads((ROOT / "data" / "house_kit" / "elven_roofs.json").read_text(encoding="utf-8"))
-        roofs = {f"{part}/{key}": roof["placements"] for part in ("roofs", "homes") for key, roof in written[part].items()}
-        for shape, (name, spots) in itertools.product(SHAPES, BLOCKS.items()):
-            roofs.update({f"{shape}/{name}/{key}": rows for key, rows in planned(spots, shape).items()})
+        roofs = {f"{part}/{key}": roof["placements"] for part in ("roofs", "homes") for key, roof in self.written[part].items()}
+        for (shape, name), block in self.blocks.items():
+            roofs.update({f"{shape}/{name}/{key}": rows for key, rows in block.items()})
         joints = 0
         for name, rows in roofs.items():
             solids = sheets({"0:0": rows})
@@ -193,7 +235,7 @@ class BlockRoofs(unittest.TestCase):
     def test_a_roof_meets_its_wall_all_round(self):
         for shape, (name, spots) in itertools.product(SHAPES, BLOCKS.items()):
             held = set(spots)
-            for key, rows in planned(spots, shape).items():
+            for key, rows in self.blocks[(shape, name)].items():
                 x, y = (int(v) for v in key.split(":"))
                 for side, (dx, dz) in B.SIDES.items():
                     if (x + dx, y - dz) in held:
@@ -225,9 +267,9 @@ class BlockRoofs(unittest.TestCase):
                             self.assertTrue(-0.02 < gap < 0.35, (shape, name, key, side, gap))
 
     def test_an_eave_seen_far_off_stays_under_its_tiles(self):
-        for shape, (name, spots) in itertools.product(SHAPES, BLOCKS.items()):
-            block = planned(spots, shape)
-            solids = sheets(block)
+        for shape, (name, _spots) in itertools.product(SHAPES, BLOCKS.items()):
+            block = self.blocks[(shape, name)]
+            solids = self.block_solids[(shape, name)]
             for key, rows in block.items():
                 x, y = (int(v) * CELL_UNITS for v in key.split(":"))
                 for row in (r for r in rows if r["part"] == "eave_run"):
@@ -240,9 +282,9 @@ class BlockRoofs(unittest.TestCase):
 
     def test_runs_fit_the_parts_that_are_laid_for_them(self):
         takes = {part: spec for spec in PARTS["pieces"].values() for part in spec.get("takes", [])}
-        written = json.loads((ROOT / "data" / "house_kit" / "elven_roofs.json").read_text(encoding="utf-8"))["roofs"].values()
+        written = self.written["roofs"].values()
         plain = {shape["verge"] for shape in LOOKS["shapes"].values() if "verge" in shape}
-        for rows in [rows for shape in SHAPES for spots in BLOCKS.values() for rows in planned(spots, shape).values()] + [roof["placements"] for roof in written]:
+        for rows in [rows for block in self.blocks.values() for rows in block.values()] + [roof["placements"] for roof in written]:
             for row in rows:
                 if row["shape"] in ("box", "profile") and row["part"] not in plain:
                     low, high = takes[row["part"]]["size"]
@@ -299,7 +341,7 @@ class BlockRoofs(unittest.TestCase):
         low, _ = part_mesh.bounds(part_mesh.read(ROOT / "assets" / "house_parts" / "elven" / "spire.glb"))
         for shape, name in itertools.product(SHAPES, BLOCKS):
             profile, _ = SHAPES[shape]
-            for row in (r for rows in planned(BLOCKS[name], shape).values() for r in rows if r["part"] == "spire"):
+            for row in (r for rows in self.blocks[(shape, name)].values() for r in rows if r["part"] == "spire"):
                 foot = row["origin"][1] + float(low[1]) - profile.height(0.0, CELL_UNITS / 2)
                 self.assertLessEqual(foot, SHAPES[shape][1]["sizes"]["ridge_run"][1] / 2, (shape, name))
                 self.assertGreater(foot, -0.2, (shape, name))
@@ -625,10 +667,22 @@ class JoinedHouses(unittest.TestCase):
         "two cells": {"1": (0.0, 0.0, 1.0, 1.0), "2": (1.0, 0.0, 1.0, 1.0)}, "a half between two halves": {"1": (0.0, 0.0, 1.0, 0.5), "2": (0.0, 0.5, 1.0, 0.5), "3": (0.0, 1.0, 1.0, 0.5)},
     }
 
-    def rows(self, group: dict[str, tuple]) -> dict[str, list]:
+    shared: ClassVar[dict[tuple[str, str], tuple[dict[str, list], dict[str, dict], dict[str, dict]]]]
+
+    @classmethod
+    def setUpClass(cls):
+        cls.shared = {}
+        for shape, (name, group) in itertools.product(SHAPES, cls.groups.items()):
+            rows = cls.rows(group)
+            roofs, joined = cls.shares(rows, shape)
+            cls.shared[(shape, name)] = (rows, roofs, joined)
+
+    @classmethod
+    def rows(cls, group: dict[str, tuple]) -> dict[str, list]:
         return {room: [*rect, 0, 0.0, 1.0, "kkkk", "roofed", "CITY", "", ""] for room, rect in group.items()}
 
-    def shares(self, rows: dict[str, list], shape: str) -> tuple[dict[str, dict], dict[str, dict]]:
+    @classmethod
+    def shares(cls, rows: dict[str, list], shape: str) -> tuple[dict[str, dict], dict[str, dict]]:
         world = Mapped(rows, ())
         roofs = elven_roofs.roofs_in(world, "space:made-up", rows, LOOKS, shape)
         made = elven_roofs.shares_in(world, rows, LOOKS, roofs, [sorted(room for room in rows if room != "9")], shape)
@@ -643,12 +697,13 @@ class JoinedHouses(unittest.TestCase):
             x, y = elven_roofs.middle(rows[room])
             for r in (r for r in roof["placements"] if r["part"] == "roof_plane"):
                 out.append(([[p[0] + r["origin"][0] + x * CELL_UNITS, p[1] + r["origin"][1], p[2] + r["origin"][2] - y * CELL_UNITS] for p in r["points"]], r["faces"]))
-        return out
+        return compile_solids(out)
 
     def test_the_rooms_lie_under_one_roof_whose_ridge_follows_the_longer_side(self):
-        for shape, (name, group) in itertools.product(SHAPES, self.groups.items()):
-            rows, profile = self.rows(group), SHAPES[shape][0]
-            solids = self.solids(rows, self.shares(rows, shape)[1])
+        for shape, name in itertools.product(SHAPES, self.groups):
+            rows, _, joined = self.shared[(shape, name)]
+            profile = SHAPES[shape][0]
+            solids = self.solids(rows, joined)
             west, south, east, north = self.outline(rows)
             for i, j in itertools.product(range(12), repeat=2):
                 x, y = west + (east - west) * (i + 0.47) / 12, south + (north - south) * (j + 0.43) / 12
@@ -660,9 +715,8 @@ class JoinedHouses(unittest.TestCase):
                 self.assertAlmostEqual(found[0], wanted[along[0]], delta=0.05, msg=(shape, name, x, y))
 
     def test_each_room_ends_under_the_tiles_in_a_wall_of_its_own_and_only_the_houses_ends_have_gable_boards(self):
-        for shape, (name, group) in itertools.product(SHAPES, self.groups.items()):
-            rows = self.rows(group)
-            made = self.shares(rows, shape)[1]
+        for shape, name in itertools.product(SHAPES, self.groups):
+            _, _, made = self.shared[(shape, name)]
             ends = []
             for room, roof in made.items():
                 for side, mate in roof["beside"].items():
@@ -676,9 +730,9 @@ class JoinedHouses(unittest.TestCase):
 
     def test_a_joined_house_leaves_the_roofs_of_all_rooms_as_they_are_until_it_is_known(self):
         for shape in SHAPES:
-            rows = self.rows(self.groups["a cell and a half"])
+            rows, roofs, _ = self.shared[(shape, "a cell and a half")]
             alone = elven_roofs.roofs_in(Mapped(rows, ()), "space:made-up", rows, LOOKS, shape)
-            self.assertEqual(self.shares(rows, shape)[0], alone, shape)
+            self.assertEqual(roofs, alone, shape)
 
     def test_rooms_no_ridge_runs_through_are_no_house(self):
         for group in ({"1": (0.0, 0.0, 0.5, 1.0), "2": (1.0, 0.0, 0.5, 1.0)}, {"1": (0.0, 0.0, 0.5, 1.0), "2": (0.5, 0.0, 0.5, 0.5)}, {"1": (0.0, 0.0, 1.0, 1.0), "2": (0.0, 1.0, 0.5, 1.0)}):

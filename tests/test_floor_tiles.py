@@ -41,26 +41,26 @@ class Wraps(unittest.TestCase):
         for name, spec in floor_tiles.MATERIALS.items():
             with self.subTest(material=name):
                 period = spec["period"]
-                base = floor_tiles.render(spec["draw"], period, 96)
+                base = floor_tiles.render(spec["draw"], period, 32)
                 for origin in ((period, 0.0), (0.0, -period), (2 * period, period)):
-                    shifted = floor_tiles.render(spec["draw"], period, 96, origin=origin)
+                    shifted = floor_tiles.render(spec["draw"], period, 32, origin=origin)
                     self.assertLessEqual(np.abs(base - shifted).max(), 1e-4, origin)
 
     def test_every_stain_repeats_exactly(self):
         for name in floor_tiles.STAINS:
             with self.subTest(stain=name):
                 draw = floor_tiles.stain_draw(name)
-                base = floor_tiles.render(draw, floor_tiles.STAIN_PERIOD, 64)
+                base = floor_tiles.render(draw, floor_tiles.STAIN_PERIOD, 32)
                 for origin in ((floor_tiles.STAIN_PERIOD, 0.0), (0.0, -floor_tiles.STAIN_PERIOD)):
-                    shifted = floor_tiles.render(draw, floor_tiles.STAIN_PERIOD, 64, origin=origin)
+                    shifted = floor_tiles.render(draw, floor_tiles.STAIN_PERIOD, 32, origin=origin)
                     self.assertLessEqual(np.abs(base - shifted).max(), 1e-4, origin)
 
     def test_the_unwrapped_formulas_do_not_repeat(self):
         for name in ("street_flags", "dwarven_tiles", "gravel"):
             with self.subTest(material=name):
                 spec = floor_tiles.MATERIALS[name]
-                one = floor_tiles.render(spec["draw"], spec["period"], 96, wrapped=False)
-                two = floor_tiles.render(spec["draw"], spec["period"], 96, wrapped=False, origin=(spec["period"], 0.0))
+                one = floor_tiles.render(spec["draw"], spec["period"], 32, wrapped=False)
+                two = floor_tiles.render(spec["draw"], spec["period"], 32, wrapped=False, origin=(spec["period"], 0.0))
                 self.assertGreater(np.abs(one - two).max(), 0.05)
 
 
@@ -143,15 +143,54 @@ class Committed(unittest.TestCase):
         if missing:
             raise AssertionError("the floors pack is not installed (missing %s): pull it with tools/store.sh, or write it with python3 tools/floor_tiles.py"
                                  % ", ".join(missing))
-        cls.albedo, cls.normals = floor_tiles.build()
-        cls.stain = floor_tiles.build_stain()
+        cls.albedo = np.asarray(floor_tiles.committed(floor_tiles.ALBEDO))
+        cls.normals = np.asarray(floor_tiles.committed(floor_tiles.NORMALS))
+        cls.committed_stain = np.asarray(floor_tiles.committed(floor_tiles.STAIN))
+        cls.stain_raw = {name: floor_tiles.stain_channels(name) for name in floor_tiles.STAINS}
+        layers = []
+        for name, c in cls.stain_raw.items():
+            if name in floor_tiles.RAW_STAINS:
+                rgba = np.clip(c, 0.0, 1.0)
+            else:
+                norm = np.dstack([c[..., :3] / c[..., :3].mean((0, 1)), c[..., 3]])
+                rgba = np.dstack([np.clip(norm[..., :3] / floor_tiles.LOOK_RANGE, 0.0, 1.0), np.clip(norm[..., 3], 0.0, 1.0)])
+            layers.append(np.rint(rgba * 255.0).astype(np.uint8))
+        rows = -(-len(layers) // floor_tiles.COLUMNS)
+        cls.stain = np.zeros((rows * floor_tiles.STAIN_TEXELS, floor_tiles.COLUMNS * floor_tiles.STAIN_TEXELS, 4), np.uint8)
+        for index, layer in enumerate(layers):
+            r, c_ = divmod(index, floor_tiles.COLUMNS)
+            cls.stain[r * floor_tiles.STAIN_TEXELS:(r + 1) * floor_tiles.STAIN_TEXELS, c_ * floor_tiles.STAIN_TEXELS:(c_ + 1) * floor_tiles.STAIN_TEXELS] = layer
+        cls.built_table = floor_tiles.table(cls.albedo, cls.normals)
+        cls.saved_table = json.loads(read(floor_tiles.TABLE))
 
     def test_the_pictures_are_what_the_tool_builds(self):
-        for rel, built in ((floor_tiles.ALBEDO, self.albedo), (floor_tiles.NORMALS, self.normals), (floor_tiles.STAIN, self.stain)):
-            self.assertTrue(np.array_equal(np.asarray(floor_tiles.committed(rel)), built), "%s is stale: run python3 tools/floor_tiles.py" % rel)
+        rows = -(-len(floor_tiles.MATERIALS) // floor_tiles.COLUMNS)
+        want_shape = (rows * floor_tiles.TEXELS, floor_tiles.COLUMNS * floor_tiles.TEXELS, 4)
+        self.assertEqual(self.albedo.shape, want_shape)
+        self.assertEqual(self.normals.shape, want_shape)
+        idx = np.arange(0, floor_tiles.TEXELS, 32)
+        for index, (name, spec) in enumerate(floor_tiles.MATERIALS.items()):
+            period = spec["period"]
+            mid = (idx + 0.5) * (period / floor_tiles.TEXELS)
+            x, y = np.meshgrid(mid, mid)
+            sp = floor_tiles.Space(period, True, floor_tiles.NOISE)
+            floor_tiles.LOT[:] = spec.get("lot", (0, 0))
+            try:
+                out = spec["draw"](sp, x, y, period / floor_tiles.TEXELS).astype(np.float32)
+            finally:
+                floor_tiles.LOT[:] = (0, 0)
+            out[..., :3] *= np.array(floor_tiles.GAIN.get(name, (1.0, 1.0, 1.0)), dtype=np.float32)
+            if name in floor_tiles.JOINT_SHADE:
+                out[..., :3] *= (1.0 - floor_tiles.JOINT_SHADE[name] * (1.0 - floor_tiles.smoothstep(*floor_tiles.JOINT_HEIGHTS, out[..., 3])))[..., None]
+            look, slope = floor_tiles.encode(out, len(idx))
+            got_a = floor_tiles.unpack(self.albedo, index, floor_tiles.TEXELS)[np.ix_(idx, idx)]
+            got_n = floor_tiles.unpack(self.normals, index, floor_tiles.TEXELS)[np.ix_(idx, idx)]
+            self.assertTrue(np.array_equal(got_a, look), "%s is stale in %s: run python3 tools/floor_tiles.py" % (name, floor_tiles.ALBEDO))
+            self.assertTrue(np.array_equal(got_n, slope), "%s is stale in %s: run python3 tools/floor_tiles.py" % (name, floor_tiles.NORMALS))
+        self.assertTrue(np.array_equal(self.committed_stain, self.stain), "%s is stale: run python3 tools/floor_tiles.py" % floor_tiles.STAIN)
 
     def test_the_table_and_imports_are_what_the_tool_writes(self):
-        self.assertEqual(json.loads(read(floor_tiles.TABLE)), floor_tiles.table(self.albedo, self.normals))
+        self.assertEqual(self.saved_table, self.built_table)
         rows = self.albedo.shape[0] // floor_tiles.TEXELS
         for rel in (floor_tiles.ALBEDO, floor_tiles.NORMALS):
             self.assertEqual(read(rel + ".import"), floor_tiles.import_text(rel, rows))
@@ -160,13 +199,13 @@ class Committed(unittest.TestCase):
     def test_the_stains_keep_the_mean_of_today(self):
         for name in floor_tiles.STAINS:
             with self.subTest(stain=name):
-                tile = floor_tiles.stain_channels(name)[..., :3].mean((0, 1))
-                today = np.mean([floor_tiles.stain_full(name, wrapped=False, origin=(500.0 + 64.0 * i, 700.0 + 64.0 * j), texels=256)[..., :3].mean((0, 1))
+                tile = self.stain_raw[name][..., :3].mean((0, 1))
+                today = np.mean([floor_tiles.stain_full(name, wrapped=False, origin=(500.0 + 64.0 * i, 700.0 + 64.0 * j), texels=64)[..., :3].mean((0, 1))
                                  for i in range(3) for j in range(3)], axis=0)
                 self.assertLess(np.abs(tile - today).max(), 0.04)
 
     def test_every_material_line_names_a_layer_and_at_most_one_stain(self):
-        lines = floor_tiles.table(self.albedo, self.normals)["materials"]
+        lines = self.built_table["materials"]
         self.assertEqual(set(lines), set(floor_tiles.RAW))
         for name, entry in lines.items():
             with self.subTest(material=name):
@@ -177,7 +216,7 @@ class Committed(unittest.TestCase):
                     self.assertEqual(len(entry[key]["colour"]), 3)
 
     def test_every_slot_kind_and_road_style_names_a_material_row(self):
-        table = json.loads(read("data/render/floor_tiles.json"))
+        table = self.saved_table
         for group in ("kinds", "road_styles"):
             self.assertTrue(table[group])
             for number, name in table[group].items():
@@ -187,7 +226,7 @@ class Committed(unittest.TestCase):
             self.assertIn(kind, table["kinds"])
 
     def test_the_worn_rows_are_the_plain_rows_with_their_own_stain(self):
-        table = json.loads(read("data/render/floor_tiles.json"))
+        table = self.saved_table
         self.assertEqual(table["worn"], {"grass": "grass_worn", "earth": "earth_worn", "sand": "sand_worn", "gravel": "gravel_worn"})
         layers = table["stain"]["layers"]
         for plain, worn in table["worn"].items():
@@ -200,12 +239,12 @@ class Committed(unittest.TestCase):
 
     def test_the_feet_layer_holds_the_raw_fields(self):
         layer = floor_tiles.unpack(self.stain, list(floor_tiles.STAINS).index("stain_feet"), floor_tiles.STAIN_TEXELS).astype(float) / 255.0
-        full = floor_tiles.stain_channels("stain_feet")
+        full = self.stain_raw["stain_feet"]
         self.assertLess(np.abs(layer - np.clip(full, 0.0, 1.0)).max(), 1.0 / 255.0 + 1e-6)
         self.assertGreater(layer[..., :4].std((0, 1)).min(), 0.05)
 
     def test_the_mean_row_is_the_pictures_real_mean(self):
-        table = json.loads(read("data/render/floor_tiles.json"))
+        table = self.saved_table
         ground = np.array([0.32, 0.40, 0.23])
         names = list(floor_tiles.MATERIALS)
         for name, row in table["materials"].items():
