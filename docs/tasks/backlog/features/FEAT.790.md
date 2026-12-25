@@ -11,6 +11,7 @@ worker_size: "medium"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd"
+track: "UX & UI track"
 ---
 
 # FEAT.790 — Guide new pages (Part 1): Finding your way, Fighting, Help with keys, and Reporting a problem
