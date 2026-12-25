@@ -8,6 +8,7 @@ const TOLERANCE: float = 0.05
 const BLOCK := Rect2i(436, -64, 30, 22)
 const STOP: int = 8
 const RANDOM_ROOMS: int = 300
+const HEADS_ALOFT: Array[String] = ["2123", "9655", "12702", "21562"]
 
 var failed: bool = false
 var app: MapExplorer
@@ -65,11 +66,14 @@ func run() -> void:
 	rng.seed = seed_value
 	for i: int in range(random_count):
 		await visit(world_rooms[rng.randi_range(0, world_rooms.size() - 1)], true)
+	for room: String in HEADS_ALOFT:
+		await visit(room, true)
 	print("placement_contract: %d stops (%d of the Misty block), %d placed things checked %s, %d off" % [stops.size() + random_count, stops.size(),
 		checked.size(), counts, off.size()])
 	for line: String in off.slice(0, 40):
 		print("  " + line)
 	check(not checked.is_empty(), "Placed things checked: %d" % checked.size())
+	check(int(counts.get("HEAD", 0)) >= HEADS_ALOFT.size(), "Heads of ways up judged aloft: %d" % int(counts.get("HEAD", 0)))
 	check(off.is_empty(), "Every placed thing is within %.2f of at() or its footing's rule: %d off, %s" % [TOLERANCE, off.size(), off.slice(0, 12)])
 	end_test(1 if failed else 0)
 
@@ -111,6 +115,7 @@ func visit(room: String, only_room: bool) -> void:
 		if made.icon.has_meta(Placement.META):
 			judge(made.icon, "%s icon" % key)
 		judge_settled(made, "%s icon" % key)
+		judge_head(made, "%s icon" % key)
 
 func judge_settled(made: LocalSpaceRoot, label: String) -> void:
 	var icon: PortalIcon = made.icon
@@ -122,6 +127,17 @@ func judge_settled(made: LocalSpaceRoot, label: String) -> void:
 	var feet: int = icon.pieces.filter(func(piece: MeshInstance3D) -> bool: return Placement.is_foot(piece)).size()
 	if feet > 0 or not icon.has_meta(Placement.DRAPED):
 		off.append("%s %s: a settlement on a plinth (feet %d, draped %s)" % [label, icon.kind, feet, icon.has_meta(Placement.DRAPED)])
+
+func judge_head(made: LocalSpaceRoot, label: String) -> void:
+	var icon: PortalIcon = made.icon
+	if LocalSpaceRoot.vertical_of(made.entry).is_empty() or not icon.has_meta(Placement.META):
+		return
+	var box: AABB = (icon.get_meta(Placement.META) as Dictionary).get("box", AABB())
+	if icon.position.y + Placement.bottom_of(icon, box) <= Placement.FOOT_LEAST:
+		return
+	counts["HEAD"] = int(counts.get("HEAD", 0)) + 1
+	if icon.pieces.any(func(piece: MeshInstance3D) -> bool: return Placement.is_foot(piece)):
+		off.append("%s %s: a foot of rock under a head aloft" % [label, icon.kind])
 
 func judge_piece(piece: Dictionary, label: String) -> void:
 	var batch: Node3D = piece["batch"]
