@@ -135,7 +135,7 @@ class PaintStage(unittest.TestCase):
                     paint_files.site_roads(before, None)
                 with mock.patch.object(site_roads, "roads_into", return_value={frozenset((bed, "2")): road}), \
                         mock.patch("bake.paint.surface_paint.paint_layers", layers):
-                    report = paint_stage.run(root, pickle.loads(pickle.dumps(self.inputs)), say=lambda m: None, workers=2)
+                    report = paint_stage.run(root, pickle.loads(pickle.dumps(self.inputs)), {}, say=lambda m: None, workers=2)
                 self.assertEqual(paint_files.site_roads(before, report["entry"]), [row])
                 self.assertEqual(paint_files.site_roads(WorldFolder(root).meta, None), [row])
                 self.assertRaises(KeyError, paint_files.site_roads, before, {})

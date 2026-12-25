@@ -34,6 +34,7 @@ def painted(paths, laid=frozenset()):
     C.plates, C.rooms, C.rivers = [], {}, None
     C.paint_area = (0, SIDE, 0, SIDE)
     C.paint_class_fine = np.zeros((SIDE, SIDE), np.float32)
+    C.paint_land = np.zeros((SIDE, SIDE), np.float32)
     C.paint_paths = paths
     _window, paint, ways = surface_paint.paint_tile(((0, SIDE, 0, SIDE), [], list(range(len(paths))), laid))
     return np.concatenate([paint, ways], -1)

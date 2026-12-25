@@ -261,7 +261,7 @@ func _pair_laid(map: MapCatalogue, index: int) -> bool:
 	var pair: LandPlaceFile.Pair = file.pairs[index]
 	var known_room: bool = false
 	for exit: LandPlaceFile.Exit in pair.exits:
-		if not map.rooms.has(exit.from):
+		if not map.room_table.has(exit.from):
 			continue
 		known_room = true
 		if exit.secret:
@@ -284,7 +284,7 @@ func _miniature_laid(map: MapCatalogue, index: int) -> bool:
 		return false
 	var known_room: bool = false
 	for id: String in _members_of(map, mini.space):
-		if not map.rooms.has(id):
+		if not map.room_table.has(id):
 			continue
 		known_room = true
 		if _policy.mapped(id):

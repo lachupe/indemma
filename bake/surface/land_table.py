@@ -12,5 +12,5 @@ PLACE_SET = {"field_fade": NEAR_FADE}
 PLACE_GLOBALS = {"water_detail": 1.0}
 PLACE_DRAWN = ("accents_off", "accents_probe", "bake_pixel", "crowns_flat", "hollow_flat", "rooms_drawn")
 FAR_TILE = ("spacing", "bake_pass")
-FAR_UNBOUND = ("world_near", "water_level_near", "rock_line", "snow_line", "cut_under", "cut_away")
+FAR_UNBOUND = ("world_near", "water_level_near", "rock_line", "snow_line", "cut_under", "cut_away", "sight_mask")
 GROUND_MAPS = {"gs_albedo_map": "assets/ground/ground_albedo_height.webp", "gs_normal_map": "assets/ground/ground_normals.webp"}

@@ -15,7 +15,7 @@ var pair_index: int = -1
 var mini_index: int = -1
 
 func add_exit(from: String, direction: String, to: String) -> void:
-	map.rooms[from]["exits"][direction] = {"flags": ["EXIT", "DOOR", "ROAD"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": [to]}
+	map.room_table.set_exit(from, direction, {"flags": ["EXIT", "DOOR", "ROAD"], "door_flags": ["HIDDEN"], "door_name": "slab", "outgoing": [to]})
 
 func small_map(overlay: MapOverlay) -> void:
 	map = MapCatalogue.new()
