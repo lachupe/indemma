@@ -30,9 +30,17 @@ Fact and owner: ceiling.room_form, src/runtime/rooms/room_ceiling.gd:plan_for; t
 
 ## Acceptance
 
-- Census of every roofed and underground room before and after, per culture and place (storage/topics/feat-633/review-43/claude-1221/ceilings-1225.md).
-- Eyes-up pictures in about 14 rooms: the report's examples, two dwarven halls unchanged, one room of each other kind.
-- Game code and data only, no bake.
+The user, 2026-12-25, exactly: "Many screenshots still show this dwarven stone tiles ceiling. Watch out, it should be something else in most places".
+Met when, eyes up, no room that is not dwarven-made shows the dwarven stone tiles (2 m blocks with wide joints between heavy ribs), and the ceiling is of its place:
+
+- Elven and silvan: pale boards with carved beams. Hobbit: wood panels. Orc and troll: logs (roofed) or rough rock. Natural caves and lakes, whatever their people: rough rock from their own words.
+- Houses, inns, shops, towers and keeps of Men: boards and beams, unless the words say vault. A cellar under a house: boards on joists. A ceiling of wood, read or said, wins underground too.
+- Passages, sewers, tunnels, prisons and cellars of Men, and every stone vault of any people not dwarven-made: a small-stone picture of the house atlas (dressed `stone`, or `rubble`), unjointed, no modelled blocks; a vault kept by the room's own words keeps its shape and ribs.
+- Dwarven halls and dwarven-made places (the dwarven people, or a dwarven kit when no people is stated) keep the vault of blocks and ribs. A hall or lake never changes its ceiling in the middle (ADR 0190).
+- Looks and words are data in `ceilings.json`; no room lists. No new model, texture or draw call; one shader, `ceiling_boards`, in stone mode.
+- Census before and after (storage/topics/feat-633/review-43/claude-1221/ceilings-1225.md); eyes-up pictures of the examples; game code and data only, no bake.
+
+Rules changed in this ticket that touch a check: the cave check of `ceilings_smoke` (a room of cave terrain may have a built ceiling only if its own reading says worked masonry, or a ceiling of wood is said) because a walkway of cave terrain with worked walls (118675) is built; the map-wide `blocks` check skips rooms in a hall, because a hall takes one look for all its rooms (ADR 0190). The `append(CUT)` allowance is removed: no look gives a cut ceiling now.
 
 ## Validation
 
