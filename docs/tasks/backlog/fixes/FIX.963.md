@@ -88,3 +88,7 @@ Pictures:
 ## Refresh 2026-12-22
 
 Landed: 695a127a99 (2026-12-18), with the bakes since; "no bake yet" in the handoff of 2026-12-17 is over. The verdict of 2026-12-19 named no fault, it only lacked a room. Reviewed before landing (the record did not say so): LAND (<storage>/ticket-analysis-1216/review-963.md). Open: the named check (tests/test_side_variants.py).
+
+## Verification 2026-12-26
+
+Already fixed on origin/main (7f443584cd). Named check tests/test_side_variants.py (13 synthetic tests), tests/test_side_families.py (10 contract tests) and tests/test_variant_census.py (4 tests) already exist on main and pass (104/104 OK in 36.4 s). variant_census.py against schema-4 side_pieces.bin (634,379 records) reports 0 LOPSIDED side meshes. Seven verification shots captured on rented (storage/rented/results/fix-963-side-variant-tests-1226-1226-001416-3441436): 2636 hobbit wattle fence, 111338 orc heavy-rail fence (no ruined orc fence exists in side_pieces.bin), 106402 burned-out farm broken/heavy-rail fences. Details: storage/topics/bugfixing-1225-b2/FIX.963-findings.md. No code change needed.
