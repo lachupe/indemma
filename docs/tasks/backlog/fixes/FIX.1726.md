@@ -11,9 +11,10 @@ topic_plan: "self"
 fast_check: "test_fact_owners.py"
 deep_check: "landing gate and the picture or count named in the verification"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/bugfixing-ready-1225h"
 worktree: "mume3d-bf-ready"
+stage_note: "PLEASE LAND sent, or in the 13:00 bake"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-ready", "branch": "fix/bugfixing-ready-1225h", "started": "2026-12-25T13:09:08Z"}
 ---
 
