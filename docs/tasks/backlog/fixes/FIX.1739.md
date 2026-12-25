@@ -10,11 +10,12 @@ verification: {"scenario": "set_arrow writes shape units as every other way offs
 topic_plan: "self"
 fast_check: "test_way_records_contract.py"
 deep_check: "landing gate; pictures where a room is named"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1740-walk-through-opening-1225"
 worktree: "mume3d-bf-1740"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1740", "branch": "fix/1740-walk-through-opening-1225", "started": "2026-12-25T18:09:43Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "f75cd7288906", "verdict": "land", "check": ["test_way_records_contract.py"], "remaining": "none", "source": "storage/topics/bugfixing-1224b/review-independent-1740.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1739 — way_records.set_arrow writes room units where every other way offset is in shape units (next bake)
@@ -52,3 +53,15 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-25 · f75cd7288906 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: f75cd7288906
+- verdict: land
+- check: test_way_records_contract.py
+- remaining: none
+- source: storage/topics/bugfixing-1224b/review-independent-1740.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
