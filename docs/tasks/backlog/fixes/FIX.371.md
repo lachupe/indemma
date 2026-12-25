@@ -7,11 +7,12 @@ area: "fix"
 renamed_from: []
 owner: "Tickets Verification"
 landed: "624ae509c11d 2026-12-20"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "fix/371-refix-1224"
 worktree: "mume3d-refix-f"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-f", "branch": "fix/371-refix-1224", "started": "2026-12-24T17:56:59Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "1c4a0d0ef8", "verdict": "hold", "check": ["test_long_climb_ramp.py"], "source": "storage/verify-queue/review-repaired-1225.md", "holders": ["indemma-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.371 — Long climb ways (33 units, Below a Ledge 8551 up to 8563) drawn as a spiky cliff with a stair: needs a believable ramp or switchback
@@ -134,3 +135,15 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Note 2026-12-24
 
 2026-12-24 refix, WIP on fix/371-refix-1224 @ 72d16959be, NOT landed, nothing run (no tests, gate, bake or pictures). Cause of the spiky face: the FEAT.74 step (bake/planes/massifs.py lay_step) lays the whole rise (~27 units) as one cut face on the face line that wanders up to 3.5 units. Change: a step taller than way_shape.ladder_most() uses face_line.SHARES[-1] (0.35); ladder_most() moved to bake/shared/way_shape.py, and the facts guard's allowed reader moved with it. New test in tests/test_updown_steps.py. Still not built (the request of 2026-11-04): land eased, ramp or switchback over 3 cells, face height capped; 8551 stays one tall ladder (room 0.73 under LEDGE_ROOM 0.75). That needs the floors of long climbs spread in the height solve: a larger job than this ticket's size. Wakes step 5 (planes) and what follows. Other makers that draw the same side at full wander may leave a mismatch at the face's ends and corners: check in a picture.
+
+## Independent review 2026-12-25 · 1c4a0d0ef8 · indemma-reviewer-1225
+
+- reviewer: indemma-reviewer-1225
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: 1c4a0d0ef8
+- verdict: hold
+- check: test_long_climb_ramp.py
+- source: storage/verify-queue/review-repaired-1225.md
+- holders: indemma-reviewer-1225
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
