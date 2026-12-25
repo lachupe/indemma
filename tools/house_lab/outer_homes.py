@@ -22,7 +22,7 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:an-old-mountain-hut", "hut", {}),
     ("space:abandoned-mountain-cabin", "cabin", {}),
     ("space:house-108347", "cabin", {}),
-    ("space:humble-home", "cottage", {"wall": "log"}),
+    ("space:humble-home", "cottage", {}),
     ("space:abandoned-farmhouse", "farmhouse", {}),
     ("space:house-18769", "farmhouse", {}),
     ("space:house-113072", "cabin", {}),
@@ -94,10 +94,11 @@ def build_outer_homes(world_root: Path | None = None) -> dict:
             door = tuple(at * home_site.CELL_UNITS + toward + along for at, toward, along in zip(fit["at"], fit["toward"], outside["window"]["at"], strict=True))
             site = home_site.Site(space, door, face["dir"], record["land"])
             texts = {room: world.rooms[room]["text"].partition(" . ") for room in members}
-            read = {room: (world.rooms[room]["look"].get("materials") or {}) for room in members}
+            indoor = [room for room in members if world.rooms[room].get("indoor")] or members
+            read = {room: (world.rooms[room]["look"].get("materials") or {}) for room in indoor}
             state = kit_house.state_named("cottage", {room: r.get("state") for room, r in read.items()},
-                                          {room: kit_house.old_named(texts[room][0]) for room in members},
-                                          {room: kit_house.falling_named(texts[room][0], texts[room][2]) for room in members})
+                                          {room: kit_house.old_named(texts[room][0]) for room in indoor},
+                                          {room: kit_house.falling_named(texts[room][0], texts[room][2]) for room in indoor})
             text = " ".join(part for _, _, part in texts.values()) + " " + world.rooms[face["far"]]["text"]
             near = replace(ground, homes={k: r for k, r in ground.homes.items() if k != space})
             look = home_site.chosen(site, kind, text, near)
