@@ -12,17 +12,19 @@ verification: {}
 # FIX.1683 — Small faults seen in the closing pictures of 25 Dec
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the small faults the closing review of 25 Dec found in the pictures, not covered by another ticket (review: storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md).
+Outcome: each room below looks as its own picture shows it fixed; nothing else changes.
+Depends on: none
+Constraints: House kit track (docs/plan/house-kit-track.md).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none new
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 8048 east: the four arched window recesses show one stone tone, with no hard diagonal split between a cream half and a grey half (storage/topics/feat-633/review-43/claude-1221/after-bake-1225/pics/a4-8048-east.png).
+- 1709 west: the plaster of the north wall keeps one tone; no seam a third of the way from the right pillar, right of the third window, and the right wall is not near white (storage/topics/feat-633/review-43/claude-1221/after-bake-1225/pics/a4-1709-west.png).
+
+Capture rooms: 8048 1709
 
 ## Validation
 
