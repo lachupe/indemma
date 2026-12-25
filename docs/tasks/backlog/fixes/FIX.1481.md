@@ -5,15 +5,11 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
+owner: "unassigned"
 verification: {"measurement": "after a start no water-showing land tile keeps a picture drawn before its levels were published (count at the end of the start); two captures of one list with far water in the first view agree (tools/capture_diff.py --threshold=0)"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "a headless check that publishing levels queues the reached tiles again"
 deep_check: "two captures of one list on one commit with far water in the first view"
-stage: "in-progress"
-branch: "fix/1481-1225"
-worktree: "mume3d-fix-1481"
-assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-fix-1481", "branch": "fix/1481-1225", "started": "2026-12-25T10:01:11Z"}
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 review: {"reviewer": "review-five-1225 sonnet reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "3f10f6b195", "verdict": "land", "check": ["land_bake_plan_smoke"], "remaining": "instance return, idle() and wanted levels, captures", "source": "storage/verify-queue/review-five-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
