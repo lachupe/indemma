@@ -6,42 +6,39 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "Both smokes pass on main on the rented machine"}
+topic_plan: "self"
+fast_check: "map_report_smoke, overlay_provenance_smoke"
+deep_check: "landing gate"
 ---
 
 # FIX.1695 — Two smokes are red on main: map_report_smoke counts two doubly claimed cells, overlay_provenance_smoke finds no baked looks
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: found by the Bugfixing session on 2026-12-25 while comparing FIX.937 with main; not a report of the user.
+Outcome: both smokes tell the truth about main again: the fault behind each is cured, or its outdated part is deleted with the reason. No expected number is raised without knowing the second place.
+Constraints: tests guard rules, never today's map state; outdated tests are deleted, not repaired (the user, 2026-11-08).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none found yet for the doubly claimed cells; the looks are written by the rooms step (rooms.json.gz `look`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The two places that claim a cell twice are named, and either the map fault is cured or the check no longer counts today's map.
+- overlay_provenance_smoke resolves a room's look from the baked data, or the part that expects a field the bake no longer writes is gone.
+- Both smokes pass on main on the rented machine.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+map_report_smoke, overlay_provenance_smoke.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-25, main 2b2f4c53c2, rented machine, storage/rented/results/tmp-937-main-1225-1225-035808-3589193: map_report_smoke fails with "Total claimed_twice_warned is 1: 2", in the total and in the tool's own report.
+- Same run: overlay_provenance_smoke fails with "MapOverlay.resolve: no baked looks (rooms.json.gz `look`): run the bake" and then "resolve() names a terrain or region stage: ["rule"]". Not known: whether the rented machine's data lacks the field or the bake no longer writes it.
+- FIX.937's branch shows the same lines, so it is not the cause.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25 (local time)
+Implemented: nothing
+Next action: read which second place is claimed twice, and look for `look` in the rooms.json.gz of a fresh bake.
