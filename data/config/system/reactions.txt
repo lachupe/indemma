@@ -24,6 +24,12 @@
 
 # Lines MMapper sends to the screen instead of the Log.
 #reaction log.screen zone=float
+#reaction combat.flee.escaped zone=float
+#reaction combat.flee.attempt zone=float
+#reaction room.ambush zone=float sound=ui.alert
+#reaction combat.charm.attempt zone=float sound=ui.alert
+#reaction session.void zone=toast sound=ui.alert
+#reaction session.rent_confiscated zone=toast sound=ui.alert
 
 # Calls of your group in a fight, from its leader and from anybody else in it.
 #reaction call.flee.leader zone=banner
