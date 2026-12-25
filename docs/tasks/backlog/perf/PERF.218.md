@@ -6,7 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "The startup record tells facts_ms, and it is clearly shorter on the laptop"}
+topic_plan: "self"
+fast_check: "fill_facts_wait_smoke"
+deep_check: "face_rows_smoke"
 ---
 
 # PERF.218 — Loading: the walls' facts on fewer worker threads, more rooms a batch, and their time in the log
