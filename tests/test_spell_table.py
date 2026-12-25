@@ -88,6 +88,20 @@ class SpellTable(unittest.TestCase):
         source = self.table["source"]
         self.assertTrue(source.get("spells") and source.get("made"))
 
+    def test_spell_words_are_clean_and_unique(self):
+        self.assertIn("words", self.table["source"])
+        seen = {}
+        for name, row in self.table["spells"].items():
+            if "words" not in row:
+                continue
+            words = row["words"]
+            self.assertIsInstance(words, str, name)
+            self.assertEqual(words, words.strip().lower(), name)
+            self.assertTrue(words, name)
+            self.assertNotIn(words, seen, f"{words} shared by {seen.get(words)} and {name}")
+            seen[words] = name
+        self.assertGreaterEqual(len(seen), 38)
+
     def test_no_other_table_holds_a_spell_school_or_level(self):
         for rel, path in data_tables():
             if rel == TABLE:

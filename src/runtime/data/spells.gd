@@ -64,16 +64,23 @@ static func by_words(words: String) -> String:
 	return ""
 
 static func cast_line_spell(line: String) -> String:
-	var marker: int = line.find(" utters the word")
-	if marker < 0:
+	var clean: String = line.strip_edges()
+	var marker: int = clean.find(" utters the word")
+	if marker <= 0:
 		return ""
-	var open: int = line.find("'", marker)
+	var lead: String = clean.left(marker)
+	if lead.contains("'") or lead.contains("\""):
+		return ""
+	var open: int = clean.find("'", marker)
 	if open < 0:
 		return ""
-	var close: int = line.find("'", open + 1)
+	var close: int = clean.find("'", open + 1)
 	if close <= open + 1:
 		return ""
-	return by_words(line.substr(open + 1, close - open - 1))
+	var tail: String = clean.substr(close + 1).strip_edges()
+	if not tail.is_empty() and tail != "." and tail != "!":
+		return ""
+	return by_words(clean.substr(open + 1, close - open - 1))
 
 static func identity(word: String) -> Dictionary:
 	return {"spell": named(word), "school": school_of(word), "level": level_of(word), "group": group_of(word),

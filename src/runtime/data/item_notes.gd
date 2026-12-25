@@ -19,8 +19,27 @@ static func unfolded(text: String) -> String:
 			clean = clean.left(open).strip_edges()
 	return clean
 
+static func strip_ansi(text: String) -> String:
+	if not text.contains("\u001b"):
+		return text
+	var out: String = ""
+	var i: int = 0
+	var n: int = text.length()
+	while i < n:
+		if text[i] == "\u001b" and i + 1 < n and text[i + 1] == "[":
+			i += 2
+			while i < n:
+				var code: int = text.unicode_at(i)
+				i += 1
+				if code >= 0x40 and code <= 0x7e:
+					break
+			continue
+		out += text[i]
+		i += 1
+	return out
+
 static func key_of(text: String) -> String:
-	var clean: String = " ".join(unfolded(text).replace("*", " ").split(" ", false)).to_lower()
+	var clean: String = " ".join(unfolded(strip_ansi(text)).replace("*", " ").split(" ", false)).to_lower()
 	while clean.ends_with(".") or clean.ends_with("!"):
 		clean = clean.left(clean.length() - 1)
 	for article: String in ARTICLES:

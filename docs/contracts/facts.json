@@ -12773,7 +12773,7 @@
     "tests/combat_smoke.gd",
     "tests/item_notes_smoke.gd"
    ],
-   "drawn_check": "tests/spell_sounds_smoke.gd (reads what is drawn and what sounds: a fireball's show takes the fire colour of the spell table; a spell with no look and an affect with no look sound with the table's school and level; an alias sounds as its spell)",
+   "drawn_check": "tests/spell_sounds_smoke.gd (reads what is drawn and what sounds: a fireball's show takes the fire colour of the spell table; a spell with no look and an affect with no look sound with the table's school and level; an alias sounds as its spell); tests/item_notes_smoke.gd (checks ImportantLog names a cast's spell words in the Log)",
    "ticket": "FEAT.536",
    "state": "settled"
   },
@@ -18217,9 +18217,7 @@
      "pattern": "^\\s*(const\\s+)?DETAIL_(NEAR|MIDDLE|WHOLE)\\b",
      "allow": [],
      "known": [],
-     "sample": [
-      "const DETAIL_NEAR: int = 0"
-     ],
+     "sample": ["const DETAIL_NEAR: int = 0"],
      "removed_by": "MAPEDIT.1466 (the levels' numbers live in data/house_kit/detail_levels.json only)"
     }
    ],
@@ -19270,7 +19268,7 @@
    "guards": [
     "tests/item_notes_smoke.gd"
    ],
-   "drawn_check": "tests/item_notes_smoke.gd (builds an ItemTooltip for a noted key and a noted herb and checks the note is on the card; checks WorldHover.describe() names a noted herb; checks ImportantLog names a cast spell in the Log)",
+   "drawn_check": "tests/item_notes_smoke.gd (builds an ItemTooltip for a noted key and a noted herb and checks the note is on the card; checks ThingCard.lines() and WorldHover.describe() name noted room objects and ground loot)",
    "ticket": "FEAT.587",
    "state": "settled"
   }

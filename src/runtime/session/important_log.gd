@@ -144,13 +144,23 @@ func _set_version(next: int) -> void:
 		availability_changed.emit(available())
 
 static func _annotate_spell(entry: Dictionary) -> void:
+	if TypedRead.flag(entry, "local"):
+		return
+	var tags: Variant = entry.get("tags", [])
+	if tags is Array or tags is PackedStringArray:
+		for raw_tag: Variant in tags:
+			var tag: String = str(raw_tag)
+			if tag == "comm" or tag.begins_with("comm.") or tag == "echo":
+				return
 	var plain: String = TypedRead.text(entry, "plain")
 	if plain.is_empty():
-		plain = TypedRead.text(entry, "text")
+		plain = AnsiText.strip(TypedRead.text(entry, "text"))
 	var spell: String = Spells.cast_line_spell(plain)
 	if spell.is_empty():
 		return
 	var suffix: String = " (%s)" % spell
+	if plain.strip_edges().ends_with(suffix):
+		return
 	if entry.has("plain"):
 		entry["plain"] = _append_before_newline(str(entry["plain"]), suffix)
 	if entry.has("text"):

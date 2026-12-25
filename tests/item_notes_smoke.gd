@@ -2,6 +2,8 @@
 extends "res://tests/test_support.gd"
 
 const ItemTooltip = preload("res://src/runtime/hud/item_tooltip.gd")
+const RoomContentsScript = preload("res://src/runtime/session/room_contents.gd")
+const ContainerViewScript = preload("res://src/runtime/features/container_view.gd")
 
 var failed: bool = false
 
@@ -32,9 +34,11 @@ func check_item_notes_table() -> void:
 	var plant: Dictionary = {"line": "A dark green, foul-smelling shrub grows to about a foot in height."}
 	check(ItemNotes.note_for_object(plant) == "herb: baneberry shrub",
 		"room object plant line resolves its herb note")
+	var coloured: Dictionary = {"line": "\u001b[32mA dark green, foul-smelling shrub grows to about a foot in height.\u001b[0m"}
+	check(ItemNotes.note_for_object(coloured) == "herb: baneberry shrub",
+		"room object line with ANSI resolves its herb note")
 
 func check_item_cards_and_hover() -> void:
-	var feed := ImportantLog.new()
 	var key_card: PanelContainer = ItemTooltip.build({"name": "a rigid metal key"}, {"label": "Key"}, "")
 	var key_text: String = text_of(key_card)
 	key_card.free()
@@ -49,14 +53,41 @@ func check_item_cards_and_hover() -> void:
 	var plain_text: String = text_of(plain_card)
 	plain_card.free()
 	check(plain_text == "a water skin\nDrink", "unnoted item card has no note line: %s" % plain_text.c_escape())
-	var hover: String = WorldHover.describe(null, null, null, "item",
+	var loot_hover: String = WorldHover.describe(null, null, null, "item",
 		{"loot": {"name": "some white, egg-shaped berries"}})
-	check(hover.contains("herb: baneberries"), "world hover names noted herb on the ground: %s" % hover)
-	check(feed.entries().is_empty(), "item cards and lookups print nothing to the Log")
-	feed.free()
+	check(loot_hover.contains("herb: baneberries"), "world hover names noted herb on the ground: %s" % loot_hover)
+	var room_contents: Node = RoomContentsScript.new()
+	room_contents.objects = [
+		{"line": "A dark green, foul-smelling shrub grows to about a foot in height.", "name": "a dark green shrub", "count": 1},
+		{"line": "A rigid metal key lies here.", "name": "a rigid metal key", "count": 1},
+	]
+	var cview: Node = ContainerViewScript.new()
+	cview.contents = room_contents
+	var card := ThingCard.new()
+	card.containers = cview
+	card.kind = ThingCard.THING
+	card.key = 0
+	var plant_lines: Array[Dictionary] = card.lines()
+	var plant_texts: PackedStringArray = []
+	for row: Dictionary in plant_lines:
+		plant_texts.append(str(row["text"]))
+	check("herb: baneberry shrub" in plant_texts, "ThingCard.lines() shows herb note: %s" % str(plant_texts))
+	card.key = 1
+	var key_lines: Array[Dictionary] = card.lines()
+	var key_texts: PackedStringArray = []
+	for row: Dictionary in key_lines:
+		key_texts.append(str(row["text"]))
+	check("opens: Ruin near GH - trapdoor" in key_texts, "ThingCard.lines() shows key note: %s" % str(key_texts))
+	var thing_hover: String = WorldHover.describe(null, null, card, "item", {"thing": 0})
+	check(thing_hover.contains("herb: baneberry shrub"), "WorldHover.describe() thing branch names noted herb: %s" % thing_hover)
+	card.free()
+	cview.free()
+	room_contents.free()
 
 func check_spell_words_in_log() -> void:
 	check(Spells.by_words("pabraw") == "harm", "pabraw maps to harm")
+	check(Spells.words_of("harm") == "pabraw", "words_of(harm) returns pabraw")
+	check(Spells.words_of("no such spell").is_empty(), "words_of unknown returns empty")
 	check(Spells.by_words("diesilla barh") == "lightning bolt", "diesilla barh maps to lightning bolt")
 	check(Spells.by_words("bfzahp ay bfugtizgg") == "breath of briskness", "bob maps to breath of briskness")
 	check(Spells.by_words("judicandus noselacri") == "cure blindness", "cure blind maps to cure blindness")
@@ -70,7 +101,15 @@ func check_spell_words_in_log() -> void:
 		"text": "*an Elf* utters the words 'diesilla barh'.", "route": "log"})
 	feed.add_line({"plain": "Pampa (P) utters the words 'cure light'",
 		"text": "Pampa (P) utters the words 'cure light'", "route": "log"})
-	check(lines.size() == 3, "all three lines emitted")
+	feed.add_line({"plain": "A burly orc utters the words 'pabraw' (harm)",
+		"text": "A burly orc utters the words 'pabraw' (harm)", "route": "log"})
+	feed.add_line({"plain": "Kili tells you 'A burly orc utters the words 'pabraw''",
+		"text": "Kili tells you 'A burly orc utters the words 'pabraw''", "tags": ["comm"], "route": "log"})
+	feed.add_local_group_tell("A burly orc utters the words 'pabraw'")
+	feed.add_line({"plain": "A burly orc utters the words 'pabraw'",
+		"text": "A burly orc utters the words 'pabraw'", "tags": ["echo"], "route": "log"})
+	feed.add_line({"text": "\u001b[33mA burly orc utters the words '\u001b[1mpabraw\u001b[0m'\u001b[0m", "route": "log"})
+	check(lines.size() == 8, "all eight lines emitted: %d" % lines.size())
 	check(str(lines[0]["plain"]) == "A burly orc utters the words 'pabraw' (harm)",
 		"cast line plain annotated with spell name: %s" % str(lines[0]["plain"]))
 	check(str(lines[0]["text"]) == "\u001b[33mA burly orc utters the words 'pabraw'\u001b[0m (harm)\r\n",
@@ -79,6 +118,16 @@ func check_spell_words_in_log() -> void:
 		"two-word spell incantation annotated: %s" % str(lines[1]["plain"]))
 	check(str(lines[2]["plain"]) == "Pampa (P) utters the words 'cure light'",
 		"already-known English spell name is left untouched")
+	check(str(lines[3]["plain"]) == "A burly orc utters the words 'pabraw' (harm)",
+		"already-annotated line is not double-annotated: %s" % str(lines[3]["plain"]))
+	check(str(lines[4]["plain"]) == "Kili tells you 'A burly orc utters the words 'pabraw''",
+		"comm tell quoting cast line is not annotated: %s" % str(lines[4]["plain"]))
+	check(str(lines[5]["plain"]) == "A burly orc utters the words 'pabraw'",
+		"local group tell is not annotated: %s" % str(lines[5]["plain"]))
+	check(str(lines[6]["plain"]) == "A burly orc utters the words 'pabraw'",
+		"echo line is not annotated: %s" % str(lines[6]["plain"]))
+	check(str(lines[7]["text"]).ends_with(" (harm)"),
+		"ANSI-only text fallback is stripped and annotated: %s" % str(lines[7]["text"]).c_escape())
 	feed.free()
 
 func check_core_template_cleaned() -> void:
