@@ -43,6 +43,7 @@ var _frames: int = 0
 var on_workers: bool = PerformanceSwitches.live(PerformanceSwitches.PREPARE_COVER)
 var _looks: Dictionary = {}
 var _looks_kit: String = ""
+var _model_bounds: Dictionary[String, AABB] = {}
 var _levels := ChunkLevels.new()
 
 const SOURCE: StringName = &"cover_clutter_source"
@@ -351,7 +352,7 @@ func floor_under(catalogue: MapCatalogue, id: String) -> Rect2:
 	if catalogue == null:
 		return Rect2()
 	if BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED:
-		return SmialModel.own_floor_area(catalogue, id)
+		return SmialModel.own_floor_area(catalogue, id, _model_bounds)
 	var size: Vector2 = catalogue.layout.dims_of(id) * Grid.SIZE
 	return Rect2(-size * 0.5, size)
 

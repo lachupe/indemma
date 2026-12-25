@@ -81,9 +81,7 @@ const FLOOR_PLATES: Dictionary[String, Rect2] = {
 	"res://assets/props/meshy-moria-gate/Durins_Tower.glb": Rect2(-0.48, -0.5, 1.06, 1.0),
 }
 
-static var _file_bounds: Dictionary[String, AABB] = {}
-
-static func own_floor_area(catalogue: MapCatalogue, id: String) -> Rect2:
+static func own_floor_area(catalogue: MapCatalogue, id: String, file_bounds: Dictionary[String, AABB]) -> Rect2:
 	if catalogue.layout == null:
 		return Rect2()
 	var cluster: Dictionary = BuildingIndex.cluster_of(catalogue, id)
@@ -91,9 +89,9 @@ static func own_floor_area(catalogue: MapCatalogue, id: String) -> Rect2:
 	var named: String = MapRoof.named_model_of(cluster)
 	if not FLOOR_PLATES.has(named) or not TypedRead.flag(roof, "keeps_inside") or not TypedRead.flag(roof, "model_over"):
 		return Rect2()
-	if not _file_bounds.has(named):
-		_file_bounds[named] = MapRoof.bounds_of(MapRoof.file_parts(named))
-	var bounds: AABB = _file_bounds[named]
+	if not file_bounds.has(named):
+		file_bounds[named] = MapRoof.bounds_of(MapRoof.file_parts(named))
+	var bounds: AABB = file_bounds[named]
 	if not bounds.has_volume():
 		return Rect2()
 	var rooms: Array = cluster["rooms"]
