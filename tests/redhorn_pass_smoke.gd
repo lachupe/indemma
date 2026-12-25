@@ -2,6 +2,8 @@
 extends "res://tests/test_support.gd"
 
 const MapSource = preload("res://tests/map_source.gd")
+const Audit = preload("res://tools/terrain_faults_probe.gd")
+const PassProbe = preload("res://tools/pass_ground_probe.gd")
 
 const APART_MORE: float = 0.3
 
@@ -33,6 +35,7 @@ func run() -> void:
 		if not await await_until(func() -> bool: return app.window.drawn_whole(), 60.0, "a mountain room's surroundings built"):
 			return
 		country(map)
+		hanging(map, stand)
 	end_test(1 if failed else 0)
 
 func mountain_room(map: MapCatalogue) -> String:
@@ -179,6 +182,10 @@ func country(map: MapCatalogue) -> void:
 	for id: String in map.room_table.ids():
 		if layout.frame_of(id) == MapLayout.WORLD and layout.cell_of(id).z == 0 and map.field(id, "terrain", "FIELD") == "MOUNTAINS":
 			mountains[layout.cell_of(id)] = true
+	var dark: int = 0
+	for cell: Vector3i in mountains:
+		dark += 1 if at.call(cell) <= 0.99 else 0
+	check(not mountains.is_empty() and dark == 0, "Every cell of a mountain room reads above 0.99 in the country shown: %d of %d do not" % [dark, mountains.size()])
 	var none: int = 0
 	var fields: int = 0
 	for id: String in map.room_table.ids():
@@ -192,3 +199,44 @@ func country(map: MapCatalogue) -> void:
 	check(not rings.is_empty() and bool((rings[0] as ShaderMaterial).get_shader_parameter("country_on"))
 		and (rings[0] as ShaderMaterial).get_shader_parameter("world_land") is Texture2DArray,
 		"The land's rings read the mountains' country (country_on, world_land)")
+
+func hanging(map: MapCatalogue, stand: String) -> void:
+	var layout: MapLayout = map.layout
+	var all: Array = []
+	for other: MapRoomView in app.window.views.values():
+		if other != null and other.is_visible_in_tree():
+			all.append(other)
+	var land: LandHeight = app.walker.land_height()
+	var solid: Dictionary = PassProbe.solid_index(all)
+	var cell: Vector3i = layout.cell_of(stand)
+	var hung: PackedStringArray = []
+	var pieces: int = 0
+	for other: MapRoomView in all:
+		var there: Vector3i = layout.cell_of(other.id)
+		if layout.frame_of(other.id) != MapLayout.WORLD or absi(there.x - cell.x) > 1 or absi(there.y - cell.y) > 1:
+			continue
+		var ground_node: Node = RoomGroundFrame.ground_node(other)
+		var shapes: Array[Node] = other.find_children("*", "GeometryInstance3D", true, false)
+		if other.edge_layer != null:
+			for claim: Array in other.edge_layer.claimed_by(other):
+				if bool(claim[2]):
+					shapes.append_array((claim[0] as Node).find_children("*", "GeometryInstance3D", true, false))
+		for found: Node in shapes:
+			var shape := found as GeometryInstance3D
+			if not shape.is_visible_in_tree() or not (shape is MeshInstance3D or shape is MultiMeshInstance3D) or ground_node.is_ancestor_of(shape):
+				continue
+			for box: AABB in Audit.piece_boxes(shape):
+				if box.size.y < 0.3:
+					continue
+				pieces += 1
+				var centre: Vector3 = box.get_center()
+				var least: float = INF
+				for k: Vector2 in [Vector2.ZERO, Vector2(-0.3, -0.3), Vector2(0.3, -0.3), Vector2(-0.3, 0.3), Vector2(0.3, 0.3)]:
+					least = minf(least, PassProbe.air_under(solid, land, Vector2(centre.x + box.size.x * k.x, centre.z + box.size.z * k.y), box))
+				if least > PassProbe.HANGING:
+					var named: String = "%s %s" % [other.id, PassProbe.piece_name(other, shape)]
+					if named.contains("/" + RoomExits.SIGN_PREFIX):
+						continue
+					hung.append("%s %.2f" % [named, least])
+	check(pieces > 0 and hung.is_empty(), "Nothing of %s and the eight rooms round it hangs more than %.1f over everything solid under it (%d pieces): %s" % [
+		stand, PassProbe.HANGING, pieces, hung])
