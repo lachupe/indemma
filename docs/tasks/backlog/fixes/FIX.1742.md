@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "plant_colour_smoke runs to its end and judges the colours"}
+topic_plan: "self"
+fast_check: "plant_colour_smoke"
+deep_check: "landing gate; pictures where a room is named"
 ---
 
 # FIX.1742 — Red on main: plant_colour_smoke ends in a script error (no 'parts' on a Dictionary), so plant colours are unchecked
