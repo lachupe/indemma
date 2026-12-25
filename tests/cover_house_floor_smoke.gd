@@ -59,11 +59,12 @@ func floor_of(hook: Node, id: String) -> Rect2:
 func chunks_round(hook: Node, floor_rect: Rect2) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	var grown: Rect2 = floor_rect.grow(AROUND)
-	for corner: Vector2 in [grown.position, grown.end, Vector2(grown.position.x, grown.end.y), Vector2(grown.end.x, grown.position.y)]:
-		var cell: Vector2i = CoverPlan.cell_of(corner)
-		var chunk := Vector2i(floori(float(cell.x) / hook.chunk_size()), floori(float(cell.y) / hook.chunk_size()))
-		if not out.has(chunk):
-			out.append(chunk)
+	var one: Vector2i = CoverPlan.cell_of(grown.position)
+	var other: Vector2i = CoverPlan.cell_of(grown.end)
+	var size: float = float(hook.chunk_size())
+	for x: int in range(floori(mini(one.x, other.x) / size), floori(maxi(one.x, other.x) / size) + 1):
+		for y: int in range(floori(mini(one.y, other.y) / size), floori(maxi(one.y, other.y) / size) + 1):
+			out.append(Vector2i(x, y))
 	return out
 
 func stood(hook: Node, floors: Dictionary) -> Dictionary:
