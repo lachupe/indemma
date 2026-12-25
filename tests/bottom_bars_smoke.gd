@@ -75,14 +75,17 @@ func run() -> void:
 		and hud.bars.get_rect().end.x <= stats.get_global_rect().position.x and not hud.bars.get_rect().intersects(console.get_rect()),
 		"the bars stand on the bottom inset, between the log and the lower right: %s by %s" % [hud.bars.get_rect(), console.get_rect()])
 	var settings_at: Rect2 = hud.mode_row.get_global_rect()
+	var purse_at: Rect2 = hud.status_corner.purse_money.get_global_rect()
+	var progress_at: Rect2 = hud.status_corner.progress_row.get_global_rect()
 	var system_at: Rect2 = hud.system.get_global_rect()
-	check(absf(stats.get_global_rect().end.x - right_edge) < 0.5 and absf(settings_at.end.x - right_edge) < 0.5 and absf(system_at.end.x - right_edge) < 0.5
+	check(absf(stats.get_global_rect().end.x - right_edge) < 0.5 and absf(purse_at.end.x - right_edge) < 0.5 and absf(system_at.end.x - right_edge) < 0.5
+		and settings_at.end.x <= purse_at.position.x + 0.5
 		and absf(system_at.end.y - (hud.screen.y - Hud.EDGE_PAD * 0.5)) < 0.5
 		and settings_at.end.y <= system_at.position.y
-		and absf(stats.get_global_rect().end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - 1.0)) < 0.5
-		and hud.status_corner.rule.visible and hud.status_corner.rule.get_global_rect().position.y >= stats.get_global_rect().end.y
-		and hud.status_corner.rule.get_global_rect().end.y <= settings_at.position.y,
-		"the stats, a thin rule, the settings over the alias row (where the equipment buttons stood) over the system strip on the bottom inset, right-aligned: %s, %s, %s on %s" % [stats.get_global_rect(), settings_at, system_at, hud.screen])
+		and absf(stats.get_global_rect().end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - StatusCorner.PROGRESS_HEIGHT)) < 0.5
+		and hud.status_corner.progress_row.visible and progress_at.position.y >= stats.get_global_rect().end.y
+		and progress_at.end.y <= settings_at.position.y,
+		"the stats, XP/TP bars, the settings and purse over the system strip on the bottom inset, right-aligned: %s, %s, %s on %s" % [stats.get_global_rect(), settings_at, system_at, hud.screen])
 	check(console.is_ancestor_of(modes) and console.get_global_rect().encloses(modes.get_global_rect())
 		and modes.get_global_rect().end.x <= console.input.get_global_rect().position.x + 0.5,
 		"the switches in the command row, inside the console, left of the input: %s" % modes.get_global_rect())
