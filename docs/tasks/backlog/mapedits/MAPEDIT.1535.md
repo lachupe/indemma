@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1535"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
