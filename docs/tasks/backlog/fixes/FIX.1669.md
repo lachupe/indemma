@@ -15,7 +15,7 @@ branch: "fix/1669-1225"
 worktree: "mume3d-bf-1669"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1669", "branch": "fix/1669-1225", "started": "2026-12-25T04:30:49Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "c151437e783c", "verdict": "hold", "check": ["face_opening_smoke"], "remaining": "openings of a room higher than the face's own must not cut the wall below their threshold", "source": "storage/topics/bugfixing-1224b/review-independent-1669.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "e4c2bb618ea0", "verdict": "land", "check": ["face_opening_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1669.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1669 — A door slab fills half the opening at 37392 north and 37927 north; a black slit in the wall at 9204 east
@@ -80,4 +80,16 @@ Rest of FIX.1608 after the bake nb1233. The map has no door at 37392 north and 3
 - remaining: openings of a room higher than the face's own must not cut the wall below their threshold
 - source: storage/topics/bugfixing-1224b/review-independent-1669.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-25 · e4c2bb618ea0 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: e4c2bb618ea0
+- verdict: land
+- check: face_opening_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-1669.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
