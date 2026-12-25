@@ -44,7 +44,8 @@ func webs_in(map: MapCatalogue, overlay: MapOverlay, id: String, field: CaveRoom
 			if str(child.get_meta("kind", "")) == "cobweb":
 				var got: Array = extent(child, AABB(), true)
 				var box: AABB = got[0]
-				found.append({"at": child.position, "box": box,
+				var way: Vector3 = Vector3(signf(child.position.x), 0.0, 0.0) if absf(child.position.x) >= absf(child.position.z) else Vector3(0.0, 0.0, signf(child.position.z))
+				found.append({"at": child.position, "box": box, "way": way, "face": PropSlots.held_face(view, PropSlots.side_towards(view, way)),
 					"ceiling": RoomCeiling.height_over(view, map, overlay, Vector3(child.position.x, 0.0, child.position.z))})
 	view.free()
 	return found
@@ -148,7 +149,22 @@ func run() -> void:
 		if is_corner(at):
 			var box: AABB = corner["box"]
 			cornered += 1
-			short += int(maxf(absf(box.position.x), absf(box.end.x)) < half - 0.3 or maxf(absf(box.position.z), absf(box.end.z)) < half - 0.3)
+			short += int(maxf(absf(box.position.x), absf(box.end.x)) < float(corner["face"]) - 0.3 or maxf(absf(box.position.z), absf(box.end.z)) < float(corner["face"]) - 0.3)
+	var seated: int = 0
+	var inside_wall: int = 0
+	var off_face: int = 0
+	for side_web: Dictionary in inside:
+		if is_corner(side_web["at"]) or float(side_web["face"]) >= half:
+			continue
+		var side_box: AABB = side_web["box"]
+		var way: Vector3 = side_web["way"]
+		var reach: float = maxf(side_box.end.dot(way), side_box.position.dot(way))
+		seated += 1
+		inside_wall += int(reach > float(side_web["face"]) + 0.02)
+		off_face += int(reach < float(side_web["face"]) - 0.3)
+	print("webs on a stone side: %d, behind the drawn face %d, off it %d" % [seated, inside_wall, off_face])
+	check(seated > 0, "Webs on a stone side were counted: %d" % seated)
+	check(inside_wall == 0 and off_face == 0, "A web on a stone side lies against the drawn face, not in the wall or off it: %d, %d" % [inside_wall, off_face])
 	print("web corners: %d, not reaching both walls %d" % [cornered, short])
 	check(short == 0, "A web across a corner touches both walls with its ends: %d of %d" % [short, cornered])
 	var open_room: Array[Dictionary] = webs_in(map, overlay, "2")

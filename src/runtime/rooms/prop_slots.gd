@@ -408,11 +408,34 @@ const MOUNT_IRON := Color(0.2, 0.23, 0.25)
 static func model_hangs(model: String) -> bool:
 	return bool(NatureKit.entry_of(model).get("hangs", false))
 
-static func corner_touched(slot: Dictionary, width: float) -> Dictionary:
+static func held_face(room: MapRoomView, side: int) -> float:
+	var catalogue: MapCatalogue = room.catalogue_of() if room != null else null
+	if catalogue == null or side < 0 or side >= 4 or room.cave or CaveRoomField.of(room) != null \
+			or (side < room.cave_sides.size() and not room.cave_sides[side].is_empty()):
+		return Grid.SIZE / 2.0
+	if str(BakedEdges.closure_on(catalogue, room.id, side)["kind"]) != "stone":
+		return Grid.SIZE / 2.0
+	return room_faces(room)[side] - HANG_GAP
+
+static func on_face(room: MapRoomView, slot: Dictionary) -> Dictionary:
+	var side: int = int(slot.get("side", -1))
+	if side < 0 or room == null or slot.has("off_wall"):
+		return slot
+	var face: float = held_face(room, side)
+	if face >= Grid.SIZE / 2.0:
+		return slot
+	var back: Vector3 = room.normals[side]
+	var at: Vector3 = slot["position"]
+	var seated: Dictionary = slot.duplicate()
+	seated["position"] = at + back * (face - at.dot(back))
+	return seated
+
+static func corner_touched(room: MapRoomView, slot: Dictionary, width: float) -> Dictionary:
 	var at: Vector3 = slot["position"]
 	if int(slot.get("side", -1)) >= 0 or slot.has("hang_clear") or absf(at.x) < 0.01 or absf(at.z) < 0.01:
 		return slot
-	var back: float = Grid.SIZE / 2 - width / (2.0 * sqrt(2.0)) - SPAN_GAP
+	var face: float = minf(held_face(room, side_towards(room, Vector3(signf(at.x), 0.0, 0.0))), held_face(room, side_towards(room, Vector3(0.0, 0.0, signf(at.z)))))
+	var back: float = face - width / (2.0 * sqrt(2.0)) - SPAN_GAP
 	var touched: Dictionary = slot.duplicate()
 	touched["position"] = Vector3(signf(at.x) * back, at.y, signf(at.z) * back)
 	return touched
