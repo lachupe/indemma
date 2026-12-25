@@ -103,7 +103,15 @@
     "pack": "tripo-studio-beasts-1-2026-10-27"
    },
    "job": "keep/tripo-studio/beasts-1/grey-wolf",
+   "judged_by": "source picture",
    "md5": "7358e9518f1237c3c1c0c9fb506c2e6c",
+   "names": [
+    "wolf",
+    "grey wolf"
+   ],
+   "picture": "things/mob/grey-wolf-model",
+   "shows": "grey wolf standing",
+   "source": "tripo-studio/beasts-1/grey-wolf",
    "verdict": "accepted",
    "when": "2026-10-27",
    "why": "beasts-1: the most-met beasts; also on rabid, grey wolf, starved grey wolf"

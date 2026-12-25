@@ -60,10 +60,27 @@
  "family": "mob",
  "id": "mob:heap-of-rooting-stems",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Rooting_Heap_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "roots",
+    "rooting stems",
+    "plant",
+    "stems"
+   ],
+   "picture": "inventory-1223/rooting-heap-tripo",
+   "shows": "heap of thick rooting stems with green shoots",
+   "source": "tripo-studio/tc1223/finished/F14.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "heap of rooting stems"

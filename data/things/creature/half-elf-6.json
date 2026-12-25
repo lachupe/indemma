@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:half-elf-6",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Half_Elf_Warrior_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "half-elf",
+    "warrior",
+    "man",
+    "mail"
+   ],
+   "picture": "inventory-1223/half-elf-warrior-male-meshy",
+   "shows": "young man in mail coif and mail, dark green cloak",
+   "source": "meshy/dunedain-figures-half-elf-warrior-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -2,6 +2,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source tools/machine.sh
+if ! ready="$(tools/worktree_setup.sh --check 2>&1)"; then
+  echo "warm_kinds: this checkout is not ready, the list would miss its figures and catalogues: $ready" >&2
+  exit 3
+fi
 args=()
 walk=0
 for argument in "$@"; do

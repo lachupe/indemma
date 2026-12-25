@@ -3,7 +3,7 @@ extends RefCounted
 
 const CFG: String = RendererChoice.CFG
 const SECTION: String = RendererChoice.AUTO_SECTION
-const WARM_KEY: String = "warm_up"
+const WARM_KEY: String = "shader_warm_up"
 const SHADOWS_KEY: String = "shadows"
 const PROPS_KEY: String = GraphicsWords.DETAIL_KEY
 const TREES_KEY: String = GraphicsWords.KIT_KEY
@@ -64,6 +64,7 @@ const ENHANCED_GLOW_STRENGTH: float = 0.85
 const ENHANCED_GLOW_BLOOM: float = 0.05
 const ENHANCED_GLOW_THRESHOLD: float = 1.15
 const ENHANCED_GLOW_SCALE: float = 2.0
+const ENHANCED_GLOW_LEVELS: Dictionary[int, float] = {1: 0.2, 2: 0.65, 3: 0.55, 4: 0.25, 5: 0.08}
 const GLOW_LEVELS: int = 7
 const GLOW_LEVEL_SEEN: float = 0.01
 const GLOW_MIPS_PAST_LEVEL: int = 3
@@ -87,11 +88,12 @@ const CHARACTER_TEXTURES_KEY: String = "character_texture_tier"
 const CHARACTER_TEXTURE_CHOICES: Array[String] = ["low", "medium", "high"]
 const CHARACTER_TEXTURES_DEFAULT: String = "medium"
 
-const WARM_CHOICES: Array[String] = ["auto", "on", "off"]
+const WARM_CHOICES: Array[String] = ["on", "off"]
 const PROP_CHOICES: Array[String] = GraphicsWords.DETAILS
+const LOD_PIXELS: Dictionary[String, float] = {"near": 6.0, "normal": 1.0, "far": 1.0}
 const TREE_CHOICES: Array[String] = GraphicsWords.KIT_CHOICES
 const TREE_SHADOW_CHOICES: Array[String] = ["off", "near", "all"]
-const WARM_DEFAULT: String = "auto"
+const WARM_DEFAULT: String = "on"
 const SHADOWS_DEFAULT: bool = true
 const PROPS_DEFAULT: String = GraphicsWords.DETAIL_DEFAULT
 const TREES_DEFAULT: String = GraphicsWords.KIT_DEFAULT
@@ -141,7 +143,7 @@ static func store(key: String, value: Variant, path: String = CFG) -> bool:
 		ProjectSettings.set_setting("%s/%s" % [SECTION, key], value)
 	return stored(key, null, path) == value
 
-const START_KEYS: Array[String] = [WARM_KEY, SHADOWS_KEY, PROPS_KEY, TREES_KEY, TREE_SHADOWS_KEY, CASCADES_KEY, LAND_DETAIL_KEY,
+const START_KEYS: Array[String] = [SHADOWS_KEY, PROPS_KEY, TREES_KEY, TREE_SHADOWS_KEY, CASCADES_KEY, LAND_DETAIL_KEY,
 	ANTI_ALIASING_KEY, LAND_MESH_KEY, WATER_KEY, GROUND_FINE_KEY, ATMOSPHERE_KEY, LAND_LIGHT_KEY, TEXTURES_KEY, CHARACTER_TEXTURES_KEY,
 	BARRIER_DETAIL_KEY, FULL_TEXTURES_KEY, DYNAMIC_SCALE_KEY, CACHE_MAX_KEY]
 
@@ -266,7 +268,7 @@ static func tree_kit_in(path: String = CFG) -> String:
 static func room_build() -> Dictionary:
 	var asked: String = OS.get_environment(LAND_FEATURES_ENV)
 	var features: bool = asked == "1" if asked == "1" or asked == "0" else live_land_features()
-	return {"trees": GraphicsWords.live_kit(), "features": features}
+	return {"trees": GraphicsWords.live_kit(), "features": features, "level_pixels": LOD_PIXELS[live_prop_detail()]}
 
 static func write_tree_kit(word: String, path: String = CFG) -> bool:
 	return word in TREE_CHOICES and store(TREES_KEY, word, path)
@@ -381,7 +383,7 @@ static func live_dynamic_scale() -> bool:
 static func write_dynamic_scale(on: bool, path: String = CFG) -> bool:
 	return store(DYNAMIC_SCALE_KEY, on, path)
 
-static func hand_ground_fine(materials: Array[ShaderMaterial]) -> void:
+static func hand_ground_fine(materials: Array[ShaderMaterial]) -> bool:
 	var on: bool = live_ground_fine()
 	var changed: bool = false
 	for each: ShaderMaterial in materials:
@@ -390,6 +392,7 @@ static func hand_ground_fine(materials: Array[ShaderMaterial]) -> void:
 			changed = true
 	if changed:
 		RenderingServer.global_shader_parameter_set("ground_fine", on)
+	return changed
 
 static func water_in(path: String = CFG) -> String:
 	return _word(stored(WATER_KEY, WATER_DEFAULT, path), WATER_CHOICES, WATER_DEFAULT)
@@ -505,14 +508,20 @@ static func apply_atmosphere(environment: Environment, enhanced: bool) -> void:
 	environment.glow_hdr_threshold = ENHANCED_GLOW_THRESHOLD
 	environment.glow_hdr_scale = ENHANCED_GLOW_SCALE
 	environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
-	environment.set_glow_level(1, 0.2)
-	environment.set_glow_level(2, 0.65)
-	environment.set_glow_level(3, 0.55)
-	environment.set_glow_level(4, 0.25)
-	environment.set_glow_level(5, 0.08)
+	for level: int in ENHANCED_GLOW_LEVELS:
+		environment.set_glow_level(level, ENHANCED_GLOW_LEVELS[level])
 	environment.adjustment_brightness = 1.0
 	environment.adjustment_contrast = ENHANCED_CONTRAST
 	environment.adjustment_saturation = ENHANCED_SATURATION
+
+static func fit_glow(environment: Environment, drawn: Vector2i) -> void:
+	if not environment.glow_enabled:
+		return
+	var side: int = maxi(drawn.x, drawn.y)
+	for level: int in ENHANCED_GLOW_LEVELS:
+		var held: float = ENHANCED_GLOW_LEVELS[level] if side >= 1 << (level + GLOW_MIPS_PAST_LEVEL) else 0.0
+		if not is_equal_approx(environment.get_glow_level(level), held):
+			environment.set_glow_level(level, held)
 
 static func glow_least_side(environment: Environment) -> int:
 	if environment == null or not environment.glow_enabled:
@@ -788,8 +797,6 @@ static func store_preset(name: String, path: String = CFG) -> bool:
 	held = write_cascades(int(preset["cascades"]), path) and held
 	held = write_anti_aliasing(str(preset["anti_aliasing"]), path) and held
 	held = write_cache_max(int(preset["cache_max"]), path) and held
-	if preset.has("warm_up"):
-		held = write_warm_up(str(preset["warm_up"]), path) and held
 	held = write_model_textures(str(preset.get("model_textures", TEXTURES_DEFAULT)), path) and held
 	if preset.has("character_textures"):
 		held = write_character_textures(str(preset["character_textures"]), path) and held

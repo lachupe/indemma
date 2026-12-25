@@ -151,6 +151,8 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 		if dir._answered.has(key):
 			answer_at = maxf(answer_at, float(dir._answered[key]) + REACT_SPACING)
 		dir._answered[key] = answer_at
+	if not is_spell(event):
+		dir.timed(event, attacker, defender, answer_at - now_seconds(dir))
 	var carried: FxCue = null
 	if is_spell(event) and outcome == "hit":
 		carried = dir.play_fx(FxPlayer.spell_cue(spell_of(event)), {"caster": attacker, "target": defender,

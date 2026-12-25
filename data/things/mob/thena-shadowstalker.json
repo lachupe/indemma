@@ -63,10 +63,26 @@
  "family": "mob",
  "id": "mob:thena-shadowstalker",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "black numenorean",
+    "woman",
+    "scout"
+   ],
+   "picture": "inventory-1223/black-numenorean-scout-female-tripo",
+   "shows": "pale black-haired woman in ragged black scout clothes",
+   "source": "tripo-studio/player-bodies/pb09",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "thena shadowstalker"

@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:elf-19",
+ "jobs": [],
+ "models": [
+  {
+   "deleted": "deleted 2026-12-23 by the user's word (\"Drop and delete. They also do not quite fit into the setting\")",
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "silverleaf",
+    "elf lord",
+    "warrior"
+   ],
+   "picture": "inventory-1223/silverleaf",
+   "shows": "elf man with long hair, dark leather armour and dark green cloak, front and back",
+   "verdict": "deleted",
+   "was": "meshy/silverleaf"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "deleted",
+ "subject": {}
+}

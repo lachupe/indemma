@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:hobbit-4",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Hobbit_Old_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit",
+    "halfling",
+    "old hobbit",
+    "gaffer",
+    "old man"
+   ],
+   "picture": "inventory-1223/hobbit-old-male-meshy",
+   "shows": "white-haired old hobbit man in a mustard waistcoat, front and back views",
+   "source": "meshy/hobbit-figures-hobbit-old-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

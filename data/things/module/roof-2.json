@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:roof-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "roof",
+    "elven roof",
+    "rivendell roof",
+    "spire"
+   ],
+   "picture": "inventory-1223/rivendell-roofs-1129-roof-square",
+   "shows": "pale tiled square pyramid roof with a spire",
+   "source": "meshy/rivendell-roofs-1129-roof-square",
+   "take_of": "meshy/rivendell-roofs-1129-roof-square-8k",
+   "verdict": "candidate",
+   "why": "triangular patches on a face; earlier take of meshy/rivendell-roofs-1129-roof-square-8k (installed as Rivendell_Roof_Square)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

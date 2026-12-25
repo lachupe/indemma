@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:crow-3",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "crow",
+    "raven",
+    "bird",
+    "black bird"
+   ],
+   "picture": "tripo/crow-p2/model-rendered.webp",
+   "shows": "black crow or raven with wings spread",
+   "source": "tripo/crow-p2",
+   "verdict": "candidate",
+   "why": "second round with spread wings; the installed Crow_Tripo.glb is tripo/crow-p1b"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

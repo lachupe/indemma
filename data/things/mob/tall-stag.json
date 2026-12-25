@@ -104,7 +104,17 @@
     "pack": "tripo-studio-beasts-1-2026-10-27"
    },
    "job": "keep/tripo-studio/beasts-1/tall-stag",
+   "judged_by": "source picture",
    "md5": "0dd608206dee7b11e03901c6853c403d",
+   "names": [
+    "stag",
+    "deer",
+    "red deer",
+    "hart"
+   ],
+   "picture": "things/mob/tall-stag-model",
+   "shows": "red deer stag with tall antlers",
+   "source": "tripo-studio/beasts-1/tall-stag",
    "verdict": "accepted",
    "when": "2026-10-27",
    "why": "beasts-1: the most-met beasts; also on swift buck, large red deer"

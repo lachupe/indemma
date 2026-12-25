@@ -5,6 +5,7 @@
     put_book(store, book, stage) / book_of(reader, stage)   # the book as a piece: the story's for release step 7s, then its own (SIDES) for 8w
     elevation_receipts(book, entries, floors)         # the rooms' `elevation` lines, after the story's floors are read back
     set_in_receipts(book, raw, results)               # the heights' `set_in` statements
+    dry_lines(layers, id_of_key) / dry_receipts(book, lines, rooms)   # the rooms' `water_dry` lines, against the ground each room is laid as
     ROOM_FIELD_ANSWERS / room_field_rows(layers, field)   # how each room field of a hand line is answered (FIX.1294), and its lines
 
 A receipt is (file, row, field) -> {verdict, why}: `taken` (applied as written), `moved` (applied otherwise: why says how and how far),
@@ -14,7 +15,9 @@ fields with the receipts. The book is a plain dict kept in the story (bake/land/
 
 The way lines (FIX.1297) are noted at release step 8w from the finished records (bake/ways/way_receipts.py): an incremental bake decides only the
 woken rooms, the book answers every line. A `way_models` line is `taken` where its way stands and carries it; whether the model is drawn is
-the game's choice (tests/hand_edits_hold_smoke.gd looks at the drawn world).
+the game's choice (tests/hand_edits_hold_smoke.gd looks at the drawn world). The door and wall look lines (FIX.1296) are noted at the same step
+from the finished room facts, door pieces and edge records (bake/edges/look_receipts.py). The prop and place lines (FIX.1300) are noted
+there too, from the props pieces and the way records (bake/props/prop_receipts.py).
 
 Slice a (UI Fixes): the rooms' `elevation` (layout_hand.json, readings.json) and the heights' `set_in` statements. Slices b and c
 (the models, the door and side fields) note theirs here too; the Godot stages hand theirs in through their own record's `hand` section.
@@ -24,16 +27,20 @@ from __future__ import annotations
 import json
 import os
 
-from bake.shared import hand_layer_files
+from bake.shared import dry_ground, hand_layer_files, keys
 
 VERDICTS = ("taken", "moved", "waiting", "dropped")
 FILE = "hand_receipts.json"
 SIDES = "sides"
+ROOM_FACT = "room_fact"
 ANSWER_KINDS = ("receipt", "held", "words", "open")
 ROOM_LAYERS = ("layout", "readings")
+ROOM_FILES = tuple(hand_layer_files.LAYERS[layer][0] for layer in ROOM_LAYERS) + ("readings_water.json",)
 HOLD_SMOKE = "tests/hand_edits_hold_smoke.gd"
 WAY_RECEIPTS = "bake/ways/way_receipts.py"
-HOUSES, DOORS, SPACES, LOOKS, LAND, PROPS = "FIX.1295", "FIX.1296", "FIX.1301", "FIX.1298", "FIX.1299", "FIX.1300"
+LOOK_RECEIPTS = "bake/edges/look_receipts.py"
+PROP_RECEIPTS = "bake/props/prop_receipts.py"
+HOUSES, SPACES, LOOKS, LAND = "FIX.1295", "FIX.1301", "FIX.1298", "FIX.1299"
 ROOM_FIELD_ANSWERS = {
     "elevation": ("receipt", "bake/land/story.py"),
     **{field: ("held", HOLD_SMOKE) for field in ("position", "local", "size", "instance_grade", "boundaries", "side_kinds", "suppress", "hand")},
@@ -42,10 +49,12 @@ ROOM_FIELD_ANSWERS = {
     "fingerprints": ("words", "names the room: applies nothing"),
     **{field: ("open", HOUSES) for field in ("house_model", "house_inside", "house_in_place", "built_floor", "building", "elven_roof",
                                              "complex")},
-    **{field: ("open", DOORS) for field in ("door_looks", "door_sizes", "door_leaves", "one_sided_doors", "masonry", "materials")},
+    **{field: ("receipt", LOOK_RECEIPTS) for field in ("door_looks", "door_sizes", "door_leaves", "one_sided_doors", "masonry", "materials")},
     "dressed": ("held", "tests/test_dressed_rooms_baked.py"),
+    "doorway_kits": ("held", "tests/test_doorway_kits_baked.py"),
     "roof_state": ("held", "tests/test_hand_roofs.py"),
     "climb": ("open", SPACES),
+    dry_ground.FIELD: ("receipt", "bake/land/story.py"),
     **{field: ("receipt", WAY_RECEIPTS) for field in ("way_models", "ways", "path_course", "trodden", "road_style", "streets",
                                                       "up_a_tree")},
     **{field: ("open", LOOKS) for field in ("sky", "look_sky", "lamp", "environment", "culture", "region", "biome", "ground_color",
@@ -54,7 +63,7 @@ ROOM_FIELD_ANSWERS = {
     **{field: ("open", LAND) for field in ("tree_scale", "vegetation", "variant", "canopy", "tree_height", "dead_trees", "filler",
                                            "snow", "land", "relief_scale", "scale", "water_pace", "waterfall", "waterfront",
                                            "town_edge", "envelope")},
-    **{field: ("open", PROPS) for field in ("props", "add", "baked_props", "remove", "accents", "place", "landmark")},
+    **{field: ("receipt", PROP_RECEIPTS) for field in ("props", "add", "baked_props", "remove", "accents", "place", "landmark")},
 }
 TOLERANCE = 0.05                # a floor this close to what the line asks is taken as written (the story's STORY_LEVEL_TOLERANCE is wider)
 
@@ -106,7 +115,7 @@ def book_kind(stage):
 
 def put_book(store, book, stage):
     """The book as one piece, for the step that answers the next lines in it: the story's of world bake stage `stage` for release step 7s, the
-    one with the sides answered (SIDES) for step 8w, which answers the ways and writes the file."""
+    one with the sides answered (SIDES) for step 8w, which answers the ways, the door and wall looks and the props and writes the file."""
     with store.tx() as tx:
         tx.put(book_kind(stage), "book", book, "land." + stage)
 
@@ -124,8 +133,7 @@ def receipt_fields():
 
 def room_layers(folder=hand_layer_files.OVERLAYS):
     out = {}
-    for layer in ROOM_LAYERS:
-        name = hand_layer_files.LAYERS[layer][0]
+    for name in ROOM_FILES:
         path = os.path.join(folder, name)
         if os.path.exists(path):
             with open(path, encoding="utf-8") as handle:
@@ -136,6 +144,16 @@ def room_layers(folder=hand_layer_files.OVERLAYS):
 def room_field_rows(layers, field):
     return {(name, str(key)) for name, data in layers.items() for key, entry in ((data or {}).get("rooms") or {}).items()
             if isinstance(entry, dict) and entry.get(field) is not None}
+
+
+def rooms_of(tx, wanted):
+    """{line's room key: (the store's room key, its room_fact record)} of the keys of `wanted` the map has."""
+    found = {key: (key, tx.get(ROOM_FACT, key)) for key in sorted(wanted)}
+    found = {key: held for key, held in found.items() if held[1] is not None}
+    if set(wanted) - set(found):
+        by_id = {keys.unserved_key(room["id"]): (key, room) for key, room in tx.all(ROOM_FACT).items()}
+        found.update((key, by_id[key]) for key in wanted if key not in found and key in by_id)
+    return found
 
 
 def elevation_receipts(book, entries, floors):
@@ -155,6 +173,30 @@ def elevation_receipts(book, entries, floors):
                  "%s stands %.2f over %s, the line asks %.2f (the story's solve could not hold it)" % (u, got, l, need))
         else:
             note(book, entry["file"], entry["key"], "elevation", "taken")
+
+
+def dry_lines(layers, id_of_key):
+    """The rooms' `water_dry` lines of `layers` (room_layers()): [(file, key, the ground it states, the room's id or None)]."""
+    lines = []
+    for name, key in sorted(room_field_rows(layers, dry_ground.FIELD)):
+        value = layers[name]["rooms"][key][dry_ground.FIELD]
+        lines.append((name, key, str(value.get("ground", "")) if isinstance(value, dict) else "", id_of_key.get(key)))
+    return lines
+
+
+def dry_receipts(book, lines, rooms):
+    """The receipts of dry_lines(). `rooms`: the bake's rooms as the land lays them (`dry_ground`: land or bed, none where it is laid by its
+    own terrain). A line whose ground is the room's is taken, "water" where the room is laid as no dry ground; another is moved."""
+    for name, key, ground, room in lines:
+        if room is None or room not in rooms:
+            note(book, name, key, dry_ground.FIELD, "waiting", "no room of the bake's rooms has the key (tests/test_hand_room_keys.py)")
+            continue
+        got = rooms[room].get("dry_ground") or dry_ground.WATER
+        if ground == got:
+            note(book, name, key, dry_ground.FIELD, "taken")
+        else:
+            note(book, name, key, dry_ground.FIELD, "moved", "the line states %s, the room is laid as %s (%s)" % (
+                ground or "no ground", got if got != dry_ground.WATER else "no dry ground", rooms[room]["terrain"]))
 
 
 def set_in_receipts(book, file, raw, results):

@@ -82,6 +82,18 @@ class StandIn(dict):
         return room if far else node
 
 
+def seen_table(rooms, ids, stand_in):
+    """{room: {target: the bed's node}} of every exit target of the rooms `ids` that is its gem's bed to that room (StandIn.seen_from())."""
+    out = {}
+    for i in ids:
+        for _direction, targets, _flags in rooms[i]["exits"]:
+            for t in targets:
+                node = stand_in.seen_from(t, i)
+                if node != t:
+                    out.setdefault(i, {})[t] = node
+    return out
+
+
 def beside(s, room):
     """Whether `room` (x, y cells) stands beside gem `s`'s cells (within NEAR of one): a portal of its space from a room far away (Fornost's
     town entered from its ruins, 20 cells off; a river under a castle's bridge two cells off) is that room's way, not a way to the bed. A gem

@@ -81,10 +81,26 @@
  "family": "mob",
  "id": "mob:brown-toad",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Warted_Hopper_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "toad",
+    "brown toad",
+    "frog"
+   ],
+   "picture": "inventory-1223/warted-hopper-tripo",
+   "shows": "brown warty toad",
+   "source": "tripo-studio/tc1223/finished/F9.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "brown toad"

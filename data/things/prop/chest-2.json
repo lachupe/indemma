@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:chest-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "chest",
+    "treasure chest"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-a-dark-fantasy-mediev",
+   "shows": "dark wooden chest with iron bands and a domed lid",
+   "source": "meshy/shortlist-2026-10-07/a-dark-fantasy-mediev",
+   "take_of": "meshy/single-dark-chest",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

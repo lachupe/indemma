@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:shield",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "shield",
+    "kite shield"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-gilded-guardian-shiel",
+   "shows": "ornate kite shield, steel with gold filigree",
+   "source": "meshy/shortlist-2026-10-07/gilded-guardian-shiel",
+   "take_of": "meshy/single-gilded-shield",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

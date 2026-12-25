@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:duck",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Duck_Mallard_Meshy.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "duck",
+    "mallard",
+    "drake"
+   ],
+   "picture": "creatures/night/duck",
+   "shows": "mallard drake, green head, standing",
+   "source": "meshy/creatures-night/duck",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

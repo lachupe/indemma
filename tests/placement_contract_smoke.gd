@@ -43,7 +43,7 @@ func run() -> void:
 	check(layout.has_land(), "The land is loaded")
 	var stops: Array[String] = []
 	var world_rooms: Array[String] = []
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if layout.frame_of(id) == MapLayout.WORLD and layout.storey_of(id) == 0:
 			world_rooms.append(id)
 	world_rooms.sort()

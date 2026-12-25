@@ -187,10 +187,9 @@ func on_map(map_path: String) -> void:
 		var inputs: Dictionary = GroundField.inputs_of(creek)
 		var run: Vector4 = inputs.get("pool", Vector4.ZERO)
 		check(run.x >= 1.5, "5939 draws a creek run rather than a round pond")
-		var surface := creek.get_node_or_null("Ground/TerrainSurface") as MeshInstance3D
-		var shader := surface.material_override as ShaderMaterial if surface != null else null
-		check(shader != null and shader.get_shader_parameter("floor_kind") == RoomMaterials.kind_of_floor("gravel")
+		check(creek.floor_inputs.get("floor_kind") == FloorLook.kind_of_floor("gravel")
 			and inputs.get("terrain_type") == GroundKinds.TYPES["WATER"], "5939 draws gravel under its water")
+		floor_facts(creek)
 		var kinds: Dictionary = sample_kinds(field, creek)
 		check(kinds.has(GroundField.SHALLOW) and kinds.has(GroundField.BANK) and not kinds.has(GroundField.OPEN),
 			"5939: its run is SHALLOW, its bank BANK, nothing swum: %s" % [kinds])
@@ -213,6 +212,9 @@ func on_map(map_path: String) -> void:
 				check(walker.water_at(id, kinds[GroundField.BANK]) == "", "%s: on its painted bank the figure stands" % id)
 				break
 	check(course != null, "a river course room with a channel and a painted bank is found round 4989")
+	if course != null:
+		floor_facts(course)
+	await floor_facts_of_undrawn(walker)
 	# Under the Nen-i-Sul bridge.
 	await visit("5375")
 	var under: MapRoomView = app.window.view_of("5375")
@@ -247,6 +249,128 @@ func on_map(map_path: String) -> void:
 					if absf(float(got["ground_y"]) - expected) < 1e-4 and got["kind"] == GroundField.LAND:
 						matched += 1
 		check(tried > 0 and matched == tried, "outside the rooms the field is the land as drawn: %d of %d points" % [matched, tried])
+
+func floor_facts(view: MapRoomView) -> Dictionary:
+	var made: RoomFloor = RoomFloor.of(app.catalogue, app.overlay, view.id, DiscoveryPolicy.of(app.catalogue))
+	if not made.laid or view.aloft:
+		return {}
+	var record: Dictionary = made.input
+	var params: Dictionary = TypedRead.dict(record, "params")
+	var undrawn: bool = bool(record.get("hidden", false)) or view.has_meta(CaveRoomField.META)
+	var node: Node = view.get_node_or_null("Ground/TerrainSurface")
+	check((node == null) == undrawn, "%s: the floor node is missing exactly when the floor is undrawn (undrawn %s)" % [view.id, undrawn])
+	check(view.floor_laid, "%s: the view holds its floor's facts" % view.id)
+	var inputs: Dictionary = GroundField.inputs_of(view)
+	for name: String in ["course", "pool", "map_origin", "room_scale", "cell_blend", "world_grid", "rect_count", "cell_grounds",
+			"water_edges", "land_sides", "land_spanned", "land_spans", "land_round", "quay_corners", "land_cells", "water_near", "grid_shift"]:
+		check(inputs.get(name) == params.get(name), "%s: the floor's %s equals the record's" % [view.id, name])
+	if int(params.get("terrain_type", 0)) in RoomFloors.KEEPS_ITS_WATER:
+		check(inputs.get("terrain_type") == params.get("terrain_type"), "%s: a water floor keeps its terrain type" % view.id)
+	for dressed: String in ["floor_kind", "culture_floor", "wall_grime_sides"]:
+		check(not params.has(dressed) or params[dressed] == view.floor_inputs.get(dressed), "%s: the record's own %s is not changed by dressing" % [view.id, dressed])
+	var transform: Transform3D = record.get("transform", Transform3D.IDENTITY)
+	check(is_equal_approx(GroundField.floor_offset(view), transform.origin.y) or view.bridge, "%s: the floor stands at the record's height" % view.id)
+	var material: ShaderMaterial = RoomAttach.floor_material(view)
+	check((material == null) == undrawn, "%s: the floor has a material exactly when it is drawn" % view.id)
+	if material != null:
+		for key: Variant in view.floor_inputs:
+			if not StringName(str(key)) in FloorSlots.PASSED:
+				continue
+			check(material.get_shader_parameter(StringName(str(key))) == view.floor_inputs[key], "%s: the material's %s equals the floor's facts" % [view.id, key])
+	return record
+
+func undrawn_views(cave: bool, limit: int) -> Array[String]:
+	var found: Array[String] = []
+	for id: String in app.window.views:
+		var view: MapRoomView = app.window.views[id]
+		if view != null and view.floor_laid and view.floor_undrawn and not view.aloft and not view.bridge and view.has_meta(CaveRoomField.META) == cave:
+			found.append(id)
+			if found.size() >= limit:
+				break
+	return found
+
+func floor_facts_of_undrawn(walker: Walker) -> void:
+	var layout: MapLayout = app.catalogue.layout
+	var shell: TileStore = TileStore.of(app.catalogue)
+	var water_visit: String = ""
+	var cave_visit: String = ""
+	for id: String in app.catalogue.room_table.ids():
+		if not water_visit.is_empty() and not cave_visit.is_empty():
+			break
+		if water_visit.is_empty() and layout.ground.ground_type(id) in GroundKinds.WATER_TYPES and FrameLandFile.sheet_room(layout, id):
+			water_visit = id
+		elif cave_visit.is_empty() and CaveRoomField.in_shell(shell, id) != null:
+			cave_visit = id
+	print("  undrawn floors: water on painted land to visit %s, under the cave shell %s; in the window now: water %s, cave %s" % [
+		water_visit, cave_visit, undrawn_views(false, 3), undrawn_views(true, 3)])
+	check(not water_visit.is_empty() or not undrawn_views(false, 1).is_empty(), "a water room on painted land is found")
+	check(not cave_visit.is_empty() or not undrawn_views(true, 1).is_empty(), "a room under the baked cave shell is found")
+	var compared := Vector2i.ZERO
+	var by_class: Dictionary = {"world water": 0, "water": 0, "cave": 0}
+	for entry: Array in [["world water", "", false], ["water", water_visit, false], ["cave", cave_visit, true]]:
+		if not str(entry[1]).is_empty():
+			await visit(str(entry[1]))
+		var ids: Array[String] = undrawn_views(bool(entry[2]), 3)
+		check(not ids.is_empty(), "%s: undrawn rooms stand in the window after the visit to %s" % [entry[0], entry[1]])
+		for id: String in ids:
+			var view: MapRoomView = app.window.view_of(id)
+			check(view != null, "%s (%s): the room is in the window" % [id, entry[0]])
+			if view == null:
+				continue
+			var record: Dictionary = floor_facts(view)
+			check(not record.is_empty(), "%s (%s): the floor is laid by the record (aloft %s)" % [id, entry[0], view.aloft])
+			check(view.floor_undrawn and view.get_node_or_null("Ground/TerrainSurface") == null, "%s (%s): a floor nobody sees has no node" % [id, entry[0]])
+			if record.is_empty():
+				continue
+			var field := GroundField.new(app.catalogue, walker.land_height(), app.window.views, Callable(), app.window.shaped)
+			field.origin = app.window.origin
+			var found: Vector2i = floor_points(field, view, record, shell)
+			print("  %s (%s): %d heights and %d waters compared (surfaced %s, frame %s)" % [id, entry[0], found.x, found.y, view.surfaced, layout.frame_of(id)])
+			by_class[entry[0]] = int(by_class[entry[0]]) + found.x + found.y
+			compared += found
+	check(compared.x >= 5 and compared.y >= 5, "undrawn floors are compared at %d heights and %d waters" % [compared.x, compared.y])
+	for kind: String in by_class:
+		check(int(by_class[kind]) > 0, "undrawn floors of the kind %s are compared: %d" % [kind, by_class[kind]])
+
+func floor_points(field: GroundField, view: MapRoomView, record: Dictionary, shell: TileStore) -> Vector2i:
+	var params: Dictionary = TypedRead.dict(record, "params")
+	var transform: Transform3D = record.get("transform", Transform3D.IDENTITY)
+	var cave: CaveRoomField = CaveRoomField.in_shell(shell, view.id)
+	var probe := MapRoomView.new()
+	probe.id = view.id
+	probe.floor_inputs = params
+	probe.ground_facts = view.ground_facts
+	for held: String in ["pool", "deck"]:
+		if view.has_meta(held):
+			probe.set_meta(held, view.get_meta(held))
+	var water: bool = int(params.get("terrain_type", 0)) in RoomFloors.KEEPS_ITS_WATER
+	var scale: float = view.ground_facts.relief_scale
+	var compared := Vector2i.ZERO
+	for local: Vector2 in [Vector2.ZERO, Vector2(4.0, 4.0), Vector2(-4.0, 4.0), Vector2(4.0, -4.0), Vector2(-4.0, -4.0), Vector2(0.0, 6.0)]:
+		var world: Vector3 = view.global_transform * Vector3(local.x, 0.0, local.y)
+		var expected: float = NAN
+		if cave != null:
+			expected = (view.global_transform * Vector3(local.x, cave.floor_at(local.x, local.y), local.y)).y
+		elif view.surfaced:
+			expected = field.ground_at(world.x, world.z) if is_nan(DrawnGround.swum_level(view)) else NAN
+		else:
+			var relief: PackedFloat32Array = record.get("relief", PackedFloat32Array())
+			var edge: PackedFloat32Array = record.get("edge", PackedFloat32Array())
+			expected = view.global_position.y + transform.origin.y + (GroundHeight.room_drawn_at(relief, edge, local * scale) if not relief.is_empty() else 0.0)
+		var found: Dictionary = field.surface(world.x, world.z, expected if not is_nan(expected) else view.global_position.y)
+		if str(found["room"]) != view.id:
+			print("    %s at (%.0f, %.0f): the field finds room '%s'" % [view.id, local.x, local.y, found["room"]])
+			continue
+		if not is_nan(expected):
+			compared.x += 1
+			check(absf(float(found["ground_y"]) - expected) < 0.01,
+				"%s at (%.0f, %.0f): the ground is %.3f, the record and the land say %.3f" % [view.id, local.x, local.y, float(found["ground_y"]), expected])
+		if water:
+			compared.y += 1
+			check(field.water_at(view, local * scale) == field.water_at(probe, local * scale),
+				"%s at (%.0f, %.0f): the water is what the record's own params give" % [view.id, local.x, local.y])
+	probe.free()
+	return compared
 
 func visit(id: String) -> void:
 	app.navigator.request_room(id, true)

@@ -80,10 +80,27 @@
  "family": "mob",
  "id": "mob:bloodthirsty-orc",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Uruk_Warrior_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "uruk",
+    "uruk-hai",
+    "orc",
+    "warrior"
+   ],
+   "picture": "inventory-1223/uruk-warrior-male-tripo",
+   "shows": "massive bald uruk with white hand mark, mail shoulders",
+   "source": "tripo-studio/player-bodies/pb24",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "bloodthirsty orc"

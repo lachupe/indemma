@@ -6,9 +6,9 @@ from __future__ import annotations
 import math
 
 from bake.layout.land_layout import EDGE_INSET, OFFSETS, RIM_INSET
-from bake.shared import grid, plate_rim
+from bake.shared import grid, meet, plate_rim
 from bake.shared import vec32 as v
-from bake.ways.ground_faces import FLAT, SAMPLE
+from bake.ways.ground_faces import CLIMB_RISE_LEAST, FLAT, SAMPLE
 from bake.shared.ground_reach import side_toward
 
 CELL = grid.CELL_UNITS
@@ -18,7 +18,6 @@ MODEL_INSET = 0.5
 FALL_ASIDE = CELL
 MOUTH_ASIDE = 5.0
 LEDGE_ROOM = 0.75
-MEET = 0.001
 SIDES = ("west", "north", "east", "south")
 WORLD = ""
 
@@ -131,19 +130,19 @@ def plate_head(laid, high, low, head):
     plate, other = rect(laid, high), rect(laid, low)
     plate_end, other_end = v.end(plate), v.end(other)
     if side == 0:
-        if abs(plate[0] - other_end[0]) > MEET:
+        if not meet.on_one_line(plate[0], other_end[0]):
             return head
         line = plate[0] * CELL
     elif side == 2:
-        if abs(plate_end[0] - other[0]) > MEET:
+        if not meet.on_one_line(plate_end[0], other[0]):
             return head
         line = plate_end[0] * CELL
     elif side == 1:
-        if abs(plate_end[1] - other[1]) > MEET:
+        if not meet.on_one_line(plate_end[1], other[1]):
             return head
         line = -plate_end[1] * CELL
     else:
-        if abs(plate[1] - other_end[1]) > MEET:
+        if not meet.on_one_line(plate[1], other_end[1]):
             return head
         line = -plate[1] * CELL
     at = (line, head[1], head[2]) if side in (0, 2) else (head[0], head[1], line)
@@ -187,9 +186,8 @@ def aside_of_mouth(laid, lo, hi):
 def aside_of(laid, lo, hi, fall_aside=0.0):
     if fall_aside == 0.0:
         return aside_of_mouth(laid, lo, hi)
-    sign = 1.0 if fall_aside > 0.0 else -1.0
     side = side_toward(laid, lo, hi)
-    return (FALL_ASIDE * sign, 0.0, 0.0) if side in (1, 3) else (0.0, 0.0, -FALL_ASIDE * sign)
+    return (FALL_ASIDE * fall_aside, 0.0, 0.0) if side in (1, 3) else (0.0, 0.0, -FALL_ASIDE * fall_aside)
 
 
 def shifted_end(laid, rid, end, aside):
@@ -202,6 +200,41 @@ def shifted_end(laid, rid, end, aside):
     if laid.has_land() and laid.land_holds(rid):
         moved = meet_floor(laid, rid, v.with_y(moved, laid.at(moved[0], moved[2])))
     return moved
+
+
+def within(laid, rid, point):
+    west, east, near, far = bounds(laid, rid, 0.0)
+    return west <= point[0] <= east and near <= point[2] <= far
+
+
+def over_the_water(laid, lo, hi, a, b):
+    if not (laid.reach_of(lo) > 0 and laid.reach_of(hi) > 0 and laid.reach_of(lo) != laid.reach_of(hi)):
+        return a, b
+    stands = (laid.stand_height(lo), laid.stand_height(hi))
+    if abs(stands[0] - stands[1]) < CLIMB_RISE_LEAST:
+        return a, b
+    low, high = (a, b) if stands[0] < stands[1] else (b, a)
+    bottom, top = min(stands), max(stands)
+    run = v.length(v.v2(high[0] - low[0], high[2] - low[2]))
+    count = int(run // SAMPLE)
+    if count < 2:
+        return a, b
+    points = [v.lerp(low, high, i * SAMPLE / run) for i in range(count + 1)]
+    ground = [laid.at(p[0], p[2]) for p in points]
+    first = 0
+    while first < count and ground[first + 1] <= bottom + FLAT:
+        first += 1
+    last = count
+    while last > first + 1 and ground[last - 1] >= top - FLAT:
+        last -= 1
+    below, above = (lo, hi) if stands[0] < stands[1] else (hi, lo)
+    while first > 0 and not within(laid, below, points[first]):
+        first -= 1
+    while last < count and not within(laid, above, points[last]):
+        last += 1
+    low = v.with_y(points[first], max(ground[first], bottom))
+    high = v.with_y(points[last], max(ground[last], top))
+    return (low, high) if stands[0] < stands[1] else (high, low)
 
 
 def wide_enough(laid, lo, hi):

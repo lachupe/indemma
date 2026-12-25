@@ -71,8 +71,17 @@ var herb_icons := RowWords.new()
 class RowWords extends Node3D:
 	var kind: StringName = LabelKinds.THINGS
 	var fixed_word: bool = true
+	var _seen: Array = []
 	func _ready() -> void:
 		add_to_group(LabelKinds.WORDS)
+	func _notification(what: int) -> void:
+		if what == NOTIFICATION_EXIT_TREE or what == NOTIFICATION_VISIBILITY_CHANGED:
+			LabelKinds.words_changed()
+	func note() -> void:
+		var seen: Array = [global_transform, visible]
+		if seen != _seen:
+			_seen = seen
+			LabelKinds.words_changed()
 	## The row's box on `camera`'s screen: every picture with its name (as wide as the name), empty while it is not drawn.
 	func word_box(camera: Camera3D) -> Rect2:
 		if not is_visible_in_tree():
@@ -284,6 +293,7 @@ func show_items(new_items: PackedStringArray) -> void:
 		node.set_meta("tooltip", describe(named, str(marker[2])))
 	place_icons(heap_icons, LootRows.shown(rows, false, MAX_ICONS))
 	place_icons(herb_icons, LootRows.shown(rows, true, MAX_ICONS))
+	LabelKinds.words_changed()
 
 ## The rows' maker: GroundLoot hands it in with bind().
 func rows_maker() -> LootRows:
@@ -422,10 +432,11 @@ func process_frame_work(_delta: float) -> void:
 	if camera == null:
 		return
 	hold(ReadableSize.factor(camera, pile.global_position))
-	for row_node: Node3D in [heap_icons, herb_icons]:
+	for row_node: RowWords in [heap_icons, herb_icons]:
 		if row_node.get_child_count() == 0:
 			continue
 		face(row_node, camera)
+		row_node.note()
 
 ## Turns a row of pictures to the camera and sizes it so that a picture stands ICON_PIXELS high on screen.
 func face(row_node: Node3D, camera: Camera3D) -> void:

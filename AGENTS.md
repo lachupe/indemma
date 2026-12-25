@@ -30,7 +30,7 @@ Procedures are skills, commands are the manual, and task state lives in task rec
    and archive fully replaced decisions. See [ticket refinement](docs/agents/issue-tracker.md).
 4. For new work use [indemma-refine](skills/tickets/indemma-refine/SKILL.md) before implementation.
    Every ticket needs one [indemma-review](skills/tickets/indemma-review/SKILL.md) by a fresh agent before it lands.
-   Check `tools/status.py capacity` before assigning a reviewer. Related tickets may share one review run.
+   Related tickets may share one review run.
 5. Skills are procedures, loaded only when the job needs one (ADR 0507). Find the skill in
    [the skill index](docs/agents/skills.md), then read `skills/<group>/<name>/SKILL.md` (`tools/agent_types.py` writes each
    harness's links). [Roles](docs/agent-workflow.md), [commands](docs/manual/README.md) and [terms](CONTEXT.md) are on

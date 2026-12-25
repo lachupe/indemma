@@ -57,7 +57,7 @@ def choose(ctx, hi, lo, letter_of, pr, bank, owner=None):
 
 def letter(sk):
     """A side record's letter as heights.json's `sides` takes it from the planes: C a cliff (75 and over), T a steeper face or a stair,
-    S a slope, F flat (under 0.3), W a walk (planes_faces._write_world())."""
+    S a slope, F flat (under 0.3), W a walk (tile_documents._letters())."""
     if sk["kind"] == "face":
         return "C" if sk["angle"] >= 75.0 else "T"
     if sk["kind"] == "walk":

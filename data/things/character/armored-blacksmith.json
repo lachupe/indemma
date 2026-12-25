@@ -26,7 +26,16 @@
     "pack": "meshy-community-blacksmiths-2026-10-10"
    },
    "job": "meshy-community (the user's download, 2026-10-10)",
+   "judged_by": "render",
    "md5": "1f30aaa3ddf2505f1f9b09eda0c26fc9",
+   "names": [
+    "blacksmith",
+    "weaponsmith",
+    "smith"
+   ],
+   "picture": "inventory-1223/blacksmith-armored-male-meshy",
+   "shows": "blacksmith, dark hair and beard, black leather apron with buckles, arm guards",
+   "source": "meshy/community-armored-blacksmith",
    "verdict": "accepted",
    "when": "2026-10-10",
    "why": "the weaponsmiths of Bree, Fornost and Tharbad"

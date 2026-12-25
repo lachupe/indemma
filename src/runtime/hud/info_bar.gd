@@ -80,6 +80,7 @@ var _place_roles: Array[String] = []
 var description := RichTextLabel.new()
 var people_list := RoomList.new()
 var things_list := RoomList.new()
+var undrawn_label := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var peek_badge := HudStyle.text("Holding KP 5 · Classical", HudStyle.TINY_SIZE, &"warning")
 var exits := RichTextLabel.new()
 var modern_exits := HFlowContainer.new()
@@ -226,6 +227,12 @@ func _init() -> void:
 		list.row_clicked.connect(func(kind: StringName, key: Variant) -> void: row_clicked.emit(kind, key))
 		list.row_pressed.connect(func(kind: StringName, key: Variant, press: InputEventMouseButton) -> void: row_pressed.emit(kind, key, press))
 		column.add_child(list)
+		if list == people_list:
+			undrawn_label.name = "Undrawn"
+			undrawn_label.visible = false
+			undrawn_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			HudStyle.shadowed(undrawn_label)
+			column.add_child(undrawn_label)
 	peek_badge.name = "PeekClassicalBadge"
 	peek_badge.visible = false
 	HudStyle.shadowed(peek_badge)
@@ -792,7 +799,7 @@ func words_rect() -> Rect2:
 	var panel: Rect2 = get_global_rect()
 	var words := Rect2()
 	var parts: Array[Control] = [title, flags, room_id_label, copy_id, place_mark, details_button, settings_button,
-		peek_badge, description, people_list, things_list, exits, modern_exits, doors, notes_lines.drawn,
+		peek_badge, description, people_list, undrawn_label, things_list, exits, modern_exits, doors, notes_lines.drawn,
 		notes_lines.missing, notes_lines.read, exit_flags, notice, controls]
 	for part: Control in parts:
 		if not part.is_visible_in_tree():
@@ -849,6 +856,10 @@ func show_present_entries(people: Array[Dictionary], objects: Array[Dictionary],
 	things_list.set_rows(things)
 	_show_lists()
 	write_details()
+
+func show_undrawn(count: int) -> void:
+	undrawn_label.text = "+%d more" % count if count > 0 else ""
+	undrawn_label.visible = count > 0
 
 func note_hit(actor: String) -> bool:
 	var wanted: String = actor.strip_edges().to_lower().trim_prefix("the ").trim_prefix("a ").trim_prefix("an ")

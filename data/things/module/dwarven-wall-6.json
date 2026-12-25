@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:dwarven-wall-6",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven/wall-niche.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarven wall",
+    "wall niche",
+    "wall"
+   ],
+   "shows": "grey dwarven block wall with an empty arched niche",
+   "source": "meshy/kit-dwarven/wall-niche",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

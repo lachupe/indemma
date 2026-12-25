@@ -39,7 +39,7 @@ READING_MODE_RANK = {"off": 0, "stated": 1, "soft": 2}
 
 
 def readings_settings(heights, overrides=None):
-    """bake.json heights.readings over the defaults, then a run's overrides (--readings-set KEY=VALUE)."""
+    """bake.json heights.readings over the defaults, then `overrides` (a test's)."""
     merged = dict(READINGS_DEFAULTS)
     merged.update({k: v for k, v in (heights.get("readings") or {}).items() if k in READINGS_DEFAULTS})
     merged.update(overrides or {})
@@ -60,7 +60,7 @@ def read_reading_facts(map_path, facts=None, hand_path=None):
         try:
             loaded = step_pieces.reading_facts(require_step=True)
         except (NoStore, LookupError) as error:
-            sys.exit("no reading facts (%s): release step 2 writes them (or pass --readings=off)" % error)
+            sys.exit("no reading facts (%s): release step 2 writes them" % error)
         data = {"facts": loaded}
     else:
         data = {"facts": list(facts)}
@@ -157,6 +157,15 @@ def order_states(orders, height, members):
     return {k: out[k] for k in ("broken", "short", "kept")}
 
 
+def off_the_land(fact, veto, members):
+    """Why the first solve over the rooms `members` takes nothing of `fact` whatever its rooms say: the hand's veto, or a room off the land; None else."""
+    if fact["id"] in veto:
+        return "%s: vetoed by the hand" % fact["kind"]
+    if fact["a"] not in members or fact["b"] not in members or fact["a"] == fact["b"]:
+        return "%s: a room that is not on the land" % fact["kind"]
+    return None
+
+
 def reading_pass(rooms, ids, members, edges, wire_d, limit_of, held, named, channel, height, prior_weight, prior, readings, silent=frozenset()):
     """The readings in the first map-wide solve (TODO Y.1 option A), in place in `height` (the first solve's).
 
@@ -193,11 +202,9 @@ def reading_pass(rooms, ids, members, edges, wire_d, limit_of, held, named, chan
     orders = []
     for fact in sorted(readings["facts"], key=lambda f: f["id"]):
         a, b = fact["a"], fact["b"]
-        if fact["id"] in veto:
-            dropped["%s: vetoed by the hand" % fact["kind"]] += 1
-            continue
-        if a not in members or b not in members or a == b:
-            dropped["%s: a room that is not on the land" % fact["kind"]] += 1
+        why = off_the_land(fact, veto, members)
+        if why is not None:
+            dropped[why] += 1
             continue
         mode = min(rank_of(a), rank_of(b))
         if mode == 0:

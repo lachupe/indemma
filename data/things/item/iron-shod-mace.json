@@ -103,7 +103,15 @@
     "pack": "meshy-mumedb-weapons-2026-10-10"
    },
    "job": "things-weapons-iron-shod-mace",
+   "judged_by": "render",
    "md5": "1e50d8d482e1b82d8e2cc6dcc489c204",
+   "names": [
+    "mace",
+    "spiked mace",
+    "club"
+   ],
+   "shows": "spiked round iron mace head on a wooden haft",
+   "source": "meshy/things-weapons-iron-shod-mace",
    "verdict": "accepted",
    "when": "2026-10-10"
   }

@@ -73,19 +73,16 @@ class Report(Scratch):
 
 
 class Find(Scratch):
-    def test_find_reports_files_things_requests_and_keep_jobs(self):
+    def test_find_reports_files_things_and_requests(self):
         rs.write(self.root, "props", "assets/props", ["kit/Rock.glb"])
         self.write(assets.PIECES, {"pieces": {"kit_rock": {"path": "res://assets/props/kit/Rock.glb", "what": "a mossy rock"}}})
         self.write("data/things/prop/mossy-rock.json", {"id": "prop:mossy-rock", "status": "installed", "models": [{}]})
         self.write(assets.REQUESTS, "| Thing id | For |\n| `prop:mossy-rock` | the Old Forest | FEAT.1 | P2 | installed | x |\n")
-        keep = os.path.join(self.root, "keep-meshy")
-        os.makedirs(os.path.join(keep, "mossy-rock-2026"))
-        found = assets.find(self.root, ["Rock"], LIB, keep)
+        found = assets.find(self.root, ["Rock"], LIB)
         self.assertTrue(any("Rock.glb" in f and "released" in f for f in found["files"]))
         self.assertEqual(len(found["things"]), 1)
         self.assertEqual(len(found["requests"]), 1)
-        self.assertEqual(found["keep"], [os.path.join(keep, "mossy-rock-2026")])
-        self.assertTrue(any("Tree.glb" in f for f in assets.find(self.root, ["tree"], LIB, keep)["files"]))
+        self.assertTrue(any("Tree.glb" in f for f in assets.find(self.root, ["tree"], LIB)["files"]))
 
 
 class Reserve(Scratch):

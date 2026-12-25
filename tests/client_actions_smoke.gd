@@ -9,7 +9,7 @@ extends "res://tests/test_support.gd"
 #     cannot fire on text its own command produced (the loop bound);
 #   - powwow's pattern: $n one word, &n the shortest text (the rest at the end), ^ the line's start, else anywhere;
 #   - +label / -label, #unaction, #gag / #ungag, the Character layer winning, the files written and read back;
-#   - an action may send to MUME (ADR 0156), never on the player's own echoed command, and is bounded like an Alias;
+#   - an action may send to MUME (ADR 0156), and is bounded like an Alias;
 #   - the old gags.txt migrated once into #gag lines.
 #
 #   ./run.sh --headless --script tests/client_actions_smoke.gd        (no map)
@@ -122,16 +122,12 @@ func acceptance_variable() -> void:
 	made.hear_output("*Cthar* unlocks the vault.\n")
 	check(made.vars["tmpdoor"] == "cellar", "out of the game no action hears a line")
 	made.listening = func() -> bool: return true
-	# An action may send to MUME (ADR 0156), and is not fired by the player's own command echoed back.
+	# An action may send to MUME (ADR 0156).
 	typed(made, "#action >opened ^The $1 is closed.=open $1")
 	sent.clear()
 	made.hear("The door is closed.")
 	check(sent == ["open door"], "an action sends to MUME: %s" % [sent])
 	sent.clear()
-	typed(made, "#action >echo ^open door=say heard myself")
-	made.run_typed("open door")
-	made.hear("open door")
-	check(sent == ["open door"], "the player's own command echoed fires no action: %s" % [sent])
 	# Bounded as an Alias is.
 	typed(made, "#alias spin=spin")
 	typed(made, "#action >spinner ^A wheel turns.=spin")

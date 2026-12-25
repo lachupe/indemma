@@ -15,12 +15,30 @@ class ThroughClock extends WorkerClock:
 	func through() -> bool:
 		return true
 
+class PlantedClock extends WorkerClock:
+	var busy: bool = false
+
+	func readable() -> bool:
+		return true
+
+	func working() -> bool:
+		return busy
+
+	func through() -> bool:
+		return not busy
+
 class UnreadClock extends WorkerClock:
 	func readable() -> bool:
 		return false
 
 	func through() -> bool:
 		return true
+
+class PlantedTerrain extends Node3D:
+	var rings: Array = []
+	var land_bake: Node = null
+	var land_detail: String = ""
+
 
 func run() -> void:
 	var bake: Node = LandBakeScript.new()
@@ -178,20 +196,70 @@ func check_rounds(bake_path: String, sampled_path: String) -> void:
 	await await_until(func() -> bool:
 		Workers.collect_let_go()
 		return Workers.let_go_out() == 0, 10.0, "the markers let go before")
-	var capped := CompileWait.new()
-	capped.cap_ms = 0
+	await check_gives_up()
+	check_compiled_for()
+
+func check_compiled_for() -> void:
+	var terrain := PlantedTerrain.new()
+	check(LandBakeScript.compiled_for(null) and LandBakeScript.compiled_for(terrain), "no terrain, or one with no land, has nothing to wait for")
+	terrain.rings = [Node3D.new()]
+	check(LandBakeScript.compiled_for(terrain) == (not LandBakeScript.available()), "a land whose bake is not made yet is waited for where one will be made")
+	terrain.land_detail = "low"
+	check(LandBakeScript.compiled_for(terrain), "one decided against (off, not allowed, stopped) is not")
+	terrain.land_detail = ""
+	var bake: Node = LandBakeScript.new()
+	terrain.land_bake = bake
+	check(not LandBakeScript.compiled_for(terrain), "a bake not through its variants is waited for")
+	bake.warm_stage = 2
+	check(LandBakeScript.compiled_for(terrain), "and not once they are")
+	bake.free()
+	for ring: Node in terrain.rings:
+		ring.free()
+	terrain.free()
+
+
+func check_gives_up() -> void:
+	var record := FeatureWarm.new()
+	var frame: Array[int] = [0]
+	var now: Array[int] = [1000]
+	var threads := PlantedClock.new()
+	threads.busy = true
+	var bake: Node = warm_bake(record, frame)
+	bake.clock_ms = func() -> int: return now[0]
+	bake.wait = CompileWait.new(threads)
 	var gate := Semaphore.new()
 	var blockers: Array[int] = []
 	for index: int in range(OS.get_processor_count() * 2):
 		blockers.append(WorkerThreadPool.add_task(gate.wait, true, "land_bake_held_smoke blocker"))
-	capped.begin_rounds(2, Time.get_ticks_msec() - 1, 0)
-	check(capped.through(), "the cap holds while a round's marker is still queued")
-	check(capped.timed_out and not capped.begun(), "and the wait ends timed out")
-	check_eq(capped.markers_out(), 1, "the queued marker is let go to Workers, not waited on")
+	bake.warm_step()
+	pieces_drawn(bake, frame, "a full pool")
+	for minute: int in range(20):
+		now[0] += 60000
+		bake.warm_step()
+	check(not bake.compiled() and bake.wait.begun(), "twenty minutes of compiling: the land still waits, and so does play")
+	threads.busy = false
+	now[0] += 1000
+	bake.warm_step()
+	check(not bake.compiled(), "a pool that stands still is waited for too")
+	bake.draws = func() -> bool: return false
+	bake.wait.stall.still_ms = CompileStall.MOST_MS - 5000
+	now[0] += 1000
+	bake.warm_step()
+	check(not bake.compiled() and bake.wait.stall.still_ms == CompileStall.MOST_MS - 5000, "a window that is not drawn adds nothing to the count and does not end the wait")
+	bake.draws = func() -> bool: return true
+	bake.wait.stall.still_ms = CompileStall.MOST_MS
+	now[0] += 1000
+	bake.warm_step()
+	check(bake.compiled() and bake.stopped and str(bake.stats["warm_way"]) == "hung",
+		"past it the land draws live: it never draws with a variant that has not come through")
+	check(bake.wait.timed_out and not bake.wait.begun(), "and the wait ends timed out")
+	check_eq(int(bake.wait.markers_out()), 1, "the queued marker is let go to Workers, not waited on")
 	gate.post(blockers.size())
 	for task: int in blockers:
 		WorkerThreadPool.wait_for_task_completion(task)
 	await await_until(func() -> bool:
 		Workers.collect_let_go()
-		return capped.markers_out() == 0, 10.0, "the let-go marker")
-	check_eq(capped.markers_out(), 0, "a marker let go is collected by Workers once it has run")
+		return int(bake.wait.markers_out()) == 0, 10.0, "the let-go marker")
+	check_eq(int(bake.wait.markers_out()), 0, "a marker let go is collected by Workers once it has run")
+	bake.free()
+	record.free()

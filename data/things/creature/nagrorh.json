@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:nagrorh",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Nagrorh_The_Vampire_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "nagrorh",
+    "vampire",
+    "undead",
+    "man"
+   ],
+   "picture": "inventory-1223/nagrorh-the-vampire-male-meshy",
+   "shows": "pale bald-browed vampire man in long black high-collared coat and cloak",
+   "source": "meshy/dol-guldur-figures-nagrorh-the-vampire-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

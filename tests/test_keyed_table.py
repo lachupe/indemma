@@ -23,7 +23,7 @@ from bake import bake_inputs, needs, step_folders  # noqa: E402
 from bake.cave_shell import rooms as cave_rooms, space  # noqa: E402
 from bake.coarse_plan import plan_world  # noqa: E402
 from bake.far import far_levels  # noqa: E402
-from bake.inputs import hand_layers, regions, room_reading, sky  # noqa: E402
+from bake.inputs import hand_layers, regions, room_materials, room_reading, sky  # noqa: E402
 from bake.layout_py import overlay_check  # noqa: E402
 from bake.props import contents, decide, registry, word_rules  # noqa: E402
 from bake.room_rules import model_pool  # noqa: E402
@@ -33,7 +33,7 @@ from bake.sockets import socket_bed  # noqa: E402
 from bake.shared import code_ran, hand_layer_files, keyed_table, manifest, mapxml, paths, reads  # noqa: E402
 from bake.side_pieces import side_city  # noqa: E402
 from bake.side_plan import side_hand  # noqa: E402
-from bake.surface import desolation, road_surfaces  # noqa: E402
+from bake.surface import desolation  # noqa: E402
 
 PIECES = {
     "tower_a": {"path": "res://a.glb", "width": 4.0, "height": 9.0, "entrance": {"looks": ["tower_elven"], "storeys": 2}},
@@ -604,7 +604,7 @@ class LayerReaders(Folder):
             self.addCleanup(patch.stop)
         self.readers = {
             "sea cliffs": lambda: side_hand.sea_cliffs("map", self.overlays), "town edges": lambda: side_city.town_edges("map", self.overlays), "coarse plan": self.coarse_plan,
-            "materials": lambda: road_surfaces.load_materials(self.at("readings_materials.json")), "ceilings": space.read_ceilings, "envelopes": space.read_envelopes,
+            "materials": lambda: room_materials.resolve([self.at("readings_materials.json")]), "ceilings": space.read_ceilings, "envelopes": space.read_envelopes,
             "shafts": cave_rooms.open_shafts, "regions": lambda: regions.land_of_room("A", "k1", regions.load(self.at("regions.json")))}
         self.addCleanup(regions.load.cache_clear)
 
@@ -616,8 +616,16 @@ class LayerReaders(Folder):
             json.dump(doc, handle)
 
     def coarse_plan(self):
-        world = plan_world.load_world("map", {"1": 0.0}, self.overlays, None, set())
+        world = plan_world.load_world("map", {"1": 0.0}, self.overlays, None, set(), {})
         return {"A": world["rooms"]["1"]["region"]}, dict(world["filler"]), world["biomes"]
+
+    def test_a_room_of_water_stated_dry_is_land_to_the_plan(self):
+        with mock.patch.object(mapxml, "rooms_of", return_value=[SimpleNamespace(
+                id="1", x=1, y=0, z=0, terrain="SHALLOW", name="A Marsh", area="A", desc="", loadflags=())]):
+            wet = plan_world.load_world("map", {"1": 0.0}, self.overlays, None, set(), {})
+            dry = plan_world.load_world("map", {"1": 0.0}, self.overlays, None, set(), {"1": {"terrain": "FIELD", "ground": "land"}})
+        self.assertEqual((wet["rooms"]["1"]["terrain"], wet["marsh"]), ("SHALLOW", {"1"}))
+        self.assertEqual((dry["rooms"]["1"]["terrain"], dry["marsh"]), ("FIELD", set()))
 
     def test_each_reader_answers_from_its_columns(self):
         for name, read in self.readers.items():
@@ -665,6 +673,7 @@ class GodotParts(unittest.TestCase):
         self.table = os.path.join(self.folder, keyed_table.PIECES)
         self.part = keyed_table.PIECES + "#pieces/"
         os.makedirs(os.path.dirname(self.table))
+        self.written = 0
         self.write(PIECES)
         patch = mock.patch.object(code_ran, "PROJECT", self.folder)
         patch.start()
@@ -674,6 +683,8 @@ class GodotParts(unittest.TestCase):
     def write(self, pieces):
         with open(self.table, "w", encoding="utf-8") as handle:
             json.dump({"pieces": pieces}, handle)
+        self.written += 1
+        os.utime(self.table, ns=(self.written, self.written))
 
     def godot_wrote(self, *names):
         os.makedirs(self.parts, exist_ok=True)

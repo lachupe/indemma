@@ -1,0 +1,40 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:cave-mouth-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "cave mouth",
+    "cave entrance"
+   ],
+   "picture": "inventory-1223/way-kit-way-cave-mouth-wide",
+   "shows": "wide cave mouth in a grey rock wall, the finished copy",
+   "source": "meshy/way-kit/Way_Cave_Mouth_Wide.glb",
+   "take_of": "meshy/way-cave-mouth-wide",
+   "verdict": "candidate"
+  },
+  {
+   "installed": {
+    "asset": "assets/props/meshy-ways/Way_Cave_Mouth_Wide.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "cave mouth",
+    "cave entrance"
+   ],
+   "shows": "wide low cave mouth in brown-grey rock",
+   "source": "meshy/way-cave-mouth-wide",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:pavilion",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "pavilion",
+    "bandstand",
+    "shrine",
+    "market stall"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-enchanted-woodland-st",
+   "shows": "small wooden pavilion: plank roof on carved posts with plants and a tiny waterfall",
+   "source": "meshy/shortlist-2026-10-07/enchanted-woodland-st",
+   "verdict": "candidate",
+   "why": "raw download, never decided (SHORTLIST.md)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

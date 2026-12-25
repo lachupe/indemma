@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-16",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Hill_Bellower_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "hill troll"
+   ],
+   "picture": "inventory-1223/hill-bellower-tripo",
+   "shows": "hill troll, mossy green warty hide, pale belly, hide shawl and rope belt",
+   "source": "tripo-studio/tc1222t/finished/T2-hill-troll.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:elf-6",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Elf_Sage_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "sage",
+    "herbalist",
+    "healer",
+    "woman"
+   ],
+   "picture": "inventory-1223/elf-sage-female-meshy",
+   "shows": "elf woman with black braid, grey hood cape, blue dress, herb satchels",
+   "source": "meshy/elven-noldor-figures-elf-sage-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

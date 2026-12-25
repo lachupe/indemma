@@ -83,10 +83,26 @@
  "family": "mob",
  "id": "mob:young-man-in-ranger-s-attire",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Ranger_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ranger",
+    "dunadan",
+    "man"
+   ],
+   "picture": "inventory-1223/ranger-meshy",
+   "shows": "ranger man, shoulder-long dark hair, brown leather jerkin, white sleeves, long black cloak",
+   "source": "meshy/ranger",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "young man in ranger's attire"

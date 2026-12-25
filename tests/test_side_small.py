@@ -13,6 +13,7 @@ from bake.side_pieces import side_pieces as sp
 from bake.side_pieces import hold_proofs
 from bake.side_pieces import gap_rule
 from bake.layout_py import overlay_check
+from bake.shared import walk_opening
 from bake.side_pieces import way_clear
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_kits as sk
@@ -21,6 +22,7 @@ from bake.planes import building_size
 from bake.side_pieces import side_water as sw
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
+from tests.old_bake_support import needs_bake  # noqa: E402
 
 
 class Flat:
@@ -109,6 +111,14 @@ class Scaled(unittest.TestCase):
         for p, was in zip(sm.shrink(g, whole, s, 10.0), before, strict=True):
             for now, full in zip((p.wr, p.h, p.deep), was, strict=True):
                 self.assertAlmostEqual(now, full * s, msg=p.role)
+
+    def test_a_gates_offset_across_shrinks_with_it(self):
+        g, s = side(), 0.25
+        gate = sk.piece(sp, sm.virtual(sp, g, s), "kit:dungeonkit/gate", "kit_door", 8.0, -1.25, 4.4, 4.4, 0.0, 0, 1, 10.0, True, 0.7)
+        gate.moved = -1.0
+        sm.shrink(g, [gate], s, 10.0)
+        self.assertAlmostEqual(gate.moved, -s)
+        self.assertAlmostEqual(gate.v, -1.25 * s)
 
     def test_a_side_over_a_drawn_floor_stands_on_the_land_that_holds_it(self):
         # B5, FIX.792: a small room's walls stand on the floor its plate is drawn at (117951's walls stood at the lower neighbour's 0, under its
@@ -218,6 +228,7 @@ class OwnStretch(unittest.TestCase):
         self.assertEqual(list(sp.past_stretch({g.key: [near, far]}, {g.key: g}, {})), [g.key])
         self.assertEqual(sp.past_stretch({g.key: [near]}, {g.key: g}, {}), {})
 
+    @needs_bake
     def test_the_shipped_sides_have_no_piece_past_their_stretch(self):
         import os
         from bake.tools import place_walls_census as census
@@ -315,6 +326,14 @@ class Ways(unittest.TestCase):
         self.assertTrue(sm.on_own(g, dict(twin, h=way_clear.LEAF_CLEAR_H), mine))
         self.assertEqual(sm.doorway_clear(g, mine, [twin, beside])[0]["h"], way_clear.CLEAR_H)
         self.assertEqual(sm.doorway_clear(g, mine, [dict(twin, h=way_clear.LEAF_CLEAR_H), beside])[0]["h"], way_clear.LEAF_CLEAR_H)
+
+    def test_a_wider_way_through_the_sides_own_doorway_clears_the_own_way_as_wide(self):
+        g = side()
+        mine = [{"cx": 4.0, "cy": 0.0, "ax": 0.0, "ay": 1.0, "hw": 1.0, "u": 4.0}]
+        road = {"cx": 4.5, "cy": 0.1, "ax": 0.0, "ay": 1.0, "hw": 3.0}
+        beside = dict(road, cx=12.0)
+        self.assertAlmostEqual(sm.doorway_clear(g, mine, [road, beside])[0]["hw"], 3.5)
+        self.assertEqual(sm.doorway_clear(g, mine, [dict(road, cx=4.0, hw=0.5), beside])[0]["hw"], 1.0)
 
 
 
@@ -578,6 +597,7 @@ class ShellRooms(unittest.TestCase):
 
 
 class Shipped(unittest.TestCase):
+    @needs_bake
     def test_no_piece_is_laid_for_a_room_a_model_stands_over(self):
         import gzip
         import json
@@ -641,8 +661,8 @@ class InsideOnly(unittest.TestCase):
 
     def test_inside_only_lists_only_sides_with_pieces(self):
         from bake.side_pieces import side_frames as sf
-        parts = [("", 0, {"inside": {"k:north|": ["k"], "gone:north|": ["gone"]}})]
-        self.assertEqual(sf.inside_only(parts, {"k:north|"}), {"k:north|": ["k"]})
+        parts = [("", 0, {"inside": {"k:north|": ["k"], "gone:north|": ["gone"]}, "pieces": {"k:north|": [1]}})]
+        self.assertEqual(sf.inside_only(parts), {"k:north|": ["k"]})
 
     def test_a_kit_wall_is_listed_with_its_whole_buildings_rooms(self):
         inside = {"w:west|": ["w"], "e:east|": ["e"], "up:north|": ["up"], "hut:north|": ["hut"], "w:east|e:west": ["e", "w"]}
@@ -677,6 +697,41 @@ class MouthFace(unittest.TestCase):
         self.assertTrue(3.5 <= a <= 6.5 and 9.5 <= b <= 12.5, spans)
         self.assertGreaterEqual(g.L - (b - a), gap_rule.GAP_MOST, "past the footprint the side keeps its line")
         self.assertEqual(sm.mouth_spans(g, set(), west, north), [])
+
+
+class KnobMouth(unittest.TestCase):
+    def test_the_rock_takes_its_own_width_and_the_rest_of_the_line_is_coursed(self):
+        ground = types.SimpleNamespace(west=0, north=0)
+        g, knobs = side(16.0), {("7", "n"): sm.KNOB}
+        e, rec = {"key": "7:north|", "kind": "drawn"}, {"enclosure": {"kind": "rock"}, "entrance": {}}
+        spans = sm.face_spans(e, rec, {}, ground, lambda: g, gap_rule.GAP_MOST, knobs)
+        (a, b), = spans
+        self.assertAlmostEqual(b - a, sm.knob_width())
+        self.assertAlmostEqual((a + b) / 2.0, g.L / 2.0)
+        self.assertGreater(a, gap_rule.GAP_MOST)
+        self.assertGreater(g.L - b, gap_rule.GAP_MOST)
+        self.assertGreater(b - a, walk_opening.CLEAR_WAY)
+
+    def test_a_side_no_wider_than_the_rock_and_other_rocks_stay_held(self):
+        ground = types.SimpleNamespace(west=0, north=0)
+        rec = {"enclosure": {"kind": "rock"}}
+        for length, word in ((sm.knob_width() + 1.0, sm.KNOB), (16.0, "water_rock")):
+            self.assertIsNone(sm.face_spans({"key": "7:north|"}, rec, {}, ground, lambda n=length: side(n), gap_rule.GAP_MOST, {("7", "n"): word}))
+
+    def test_a_side_whose_line_another_course_keeps_stays_held(self):
+        ground = types.SimpleNamespace(west=0, north=0)
+        rec = {"enclosure": {"kind": "rock"}}
+        e, knobs = {"key": "7:north|"}, {("7", "n"): sm.KNOB}
+        self.assertIsNone(sm.face_spans(e, rec, {}, ground, lambda: side(16.0), gap_rule.GAP_MOST, knobs, lambda other: True))
+
+    def test_a_course_keeps_the_line_where_the_two_cannot_give_way(self):
+        def edge(key, x0, x1):
+            return {"key": key, "a": key.split(":")[0], "dir_a": "north", "stretch": [[x0, 1], [x1, 1]]}
+        rooms = {"7": {"z": 0}, "8": {"z": 0}, "9": {"z": -1}}
+        mine, level, below = edge("7:north|", 0, 1), edge("8:south|", 0, 1), edge("9:south|", 0, 1)
+        for other, together, kept in ((level, True, False), (level, False, True), (below, True, True), (edge("7:south|", 0, 1), False, False),
+                                      (edge("8:south|", 1, 2), False, False)):
+            self.assertEqual(sm.line_kept(rooms, sm.course_lines(rooms, [other]), mine, lambda a, b, t=together: t), kept, other["key"])
 
 
 class MouthHold(unittest.TestCase):

@@ -89,10 +89,45 @@
  "family": "mob",
  "id": "mob:tall",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Hornbeam_Shepherd_Copper_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hornbeam",
+    "ent",
+    "treant",
+    "tree",
+    "tree shepherd"
+   ],
+   "picture": "inventory-1223/hornbeam-shepherd-copper-tripo",
+   "shows": "tall thin pale-barked ent with round yellow-green leaf crown, recoloured (copper)",
+   "source": "tripo-studio/tc1222f/finished/F09-hornbeam-ent.glb",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Hornbeam_Shepherd_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hornbeam",
+    "ent",
+    "treant",
+    "tree",
+    "tree shepherd"
+   ],
+   "picture": "inventory-1223/hornbeam-shepherd-tripo",
+   "shows": "tall thin pale-barked ent with round yellow-green leaf crown",
+   "source": "tripo-studio/tc1222f/finished/F09-hornbeam-ent.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "line:a tall, beech-like ent sniffs sadly and weeps with a deep, resonant hrroom"

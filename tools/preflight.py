@@ -275,6 +275,53 @@ def layout_changes(world, record):
     return changes
 
 
+KIT_FILES = ("file", "drawn", "arch")
+
+
+def renew_kits(world, table=None):
+    """Writes this code's kit table into the probe's copy of edges.json.gz, and into each way's record the kit file that table gives its
+    piece, as the bake's edge stage writes both: the kept world's names are the table's of its own bake, and T11 judges by this code's.
+    Returns (kits whose row differs, files renewed); a copy that holds this code's table is left as it is."""
+    from bake.edges import kit_face, step
+    from bake.room_rules import wall_kits
+    from bake.shared.gzip_io import gzip_writer
+    path = os.path.join(world, "edges.json.gz")
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
+        doc = json.load(handle)
+    now = json.loads(json.dumps(table if table is not None else step.kit_table()))
+    was = doc.get("kit_table") or {}
+    differ = sorted(kit for kit in set(now) | set(was) if now.get(kit) != was.get(kit))
+    if not differ:
+        return 0, 0
+
+    def named(own):
+        return kit_face.model_file(wall_kits.kit_path(own))
+
+    moved = {}
+    for kit in differ:
+        fresh = (now.get(kit) or {}).get("files", {})
+        for piece, own in (was.get(kit) or {}).get("files", {}).items():
+            if fresh.get(piece, own) != own:
+                moved[(kit, piece, named(own))] = named(fresh[piece])
+    renewed, waiting = 0, [doc["edges"]]
+    while waiting:
+        held = waiting.pop()
+        if isinstance(held, dict):
+            for key in KIT_FILES:
+                if isinstance(held.get(key), str):
+                    file = moved.get((held.get("kit"), held.get("of") or held.get("piece"), held[key]))
+                    if file:
+                        held[key] = file
+                        renewed += 1
+            waiting.extend(held.values())
+        elif isinstance(held, list):
+            waiting.extend(held)
+    doc["kit_table"] = now
+    with gzip_writer(path, "wt", compresslevel=1) as handle:
+        json.dump(doc, handle)
+    return len(differ), renewed
+
+
 def sides_probe(map_path, world, scratch):
     """Prints the probe's lines; 0 when the side rules hold, 1 when one fails (or the stage stops), NOT_RUN when it could not run (a line
     `sides: NOT RUN: why`)."""
@@ -295,6 +342,9 @@ def sides_probe(map_path, world, scratch):
         print("sides: note: %d check-only outputs not in the world nor the keep (the side stage reads none): %s" % (len(left), ", ".join(left)))
     named = world_named(copy, needs.record(world) or {})
     try:
+        kits, files = renew_kits(copy)
+        if kits:
+            print("sides: note: %d kits' rows changed since the kept world's bake: this code's kit table and %d way files stand in its copy" % (kits, files))
         failures, frames, text = side_rules(map_path, copy)
     except Exception:   # noqa: BLE001  (the bake's side stage would stop on it too: a red, with its traceback)
         import traceback

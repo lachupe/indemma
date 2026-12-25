@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:beorning-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Beorning_Warrior_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "beorning",
+    "woodman",
+    "man",
+    "warrior",
+    "bearded man"
+   ],
+   "picture": "inventory-1223/beorning-warrior-male-meshy",
+   "shows": "big black-bearded man in bear fur and tunic, front and back views",
+   "source": "meshy/woodmen-figures-beorning-warrior-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

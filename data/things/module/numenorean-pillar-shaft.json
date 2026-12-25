@@ -41,7 +41,14 @@
     "pack": "wallkits"
    },
    "job": "ks2-003-numenorean-pillar-shaft",
+   "judged_by": "render",
    "md5": "ddf60a0aacc4b0e6a7f9246364776bb8",
+   "names": [
+    "pillar shaft",
+    "column"
+   ],
+   "shows": "plain square-cut shaft of a Numenorean pillar, pale grey stone",
+   "source": "meshy/ks2-003-numenorean-pillar-shaft",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed uniformly scaled by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

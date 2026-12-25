@@ -81,10 +81,43 @@
  "family": "mob",
  "id": "mob:orkish-loremaster",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Uruk_Caster_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "uruk",
+    "uruk-hai",
+    "orc",
+    "shaman"
+   ],
+   "picture": "inventory-1223/uruk-caster-male-tripo",
+   "shows": "uruk with white face paint and tooth necklace",
+   "source": "tripo-studio/player-bodies/pb25",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Uruk_Shaman_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "uruk",
+    "uruk-hai",
+    "orc",
+    "shaman"
+   ],
+   "picture": "inventory-1223/uruk-shaman-male-tripo",
+   "shows": "uruk with white face paint and tooth necklace",
+   "source": "tripo-studio/player-bodies/pb25",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "orkish loremaster"

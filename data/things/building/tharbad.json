@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:tharbad",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "tharbad",
+    "walled town",
+    "town"
+   ],
+   "picture": "inventory-1223/models-1123-tharbad-town",
+   "shows": "walled town of Tharbad: round tower, long wall, roofs behind",
+   "source": "meshy/models-1123/tharbad-town.glb",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

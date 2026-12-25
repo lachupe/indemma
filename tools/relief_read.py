@@ -2865,9 +2865,9 @@ def world_refusal(world, names):
     if not there:
         return ""
     return ("%s was baked WITH %s: the reading's ring would come out empty. Give --world a land without it, a scratch "
-            "bake outside the tree:\n  python3 tools/world_bake.py --map <map> --arda <arda> --areas=%s --out <scratch>\n"
+            "checkout's bake (bake/release.sh --out=DIR) with %s marked `draft` in its data/world/pandora_areas.json.\n"
             "(--world-with-area reads anyway, for a look; never bake that output)" % (
-                world, " and ".join(there), ",".join(name for name in applied if name not in names) or "none"))
+                world, " and ".join(there), ", ".join(there)))
 
 
 def generated_sides(generated, names, by_key, hand_sides):

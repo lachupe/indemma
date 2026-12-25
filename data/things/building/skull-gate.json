@@ -1,0 +1,26 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:skull-gate",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "skull gate",
+    "skull portal",
+    "gate"
+   ],
+   "shows": "dark horned skull gate with braziers and an arch",
+   "source": "meshy/single-infernal-skull-portal",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

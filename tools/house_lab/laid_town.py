@@ -10,12 +10,14 @@ import copy
 import functools
 import gzip
 import json
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
 from bake.edges import frames as edge_frames
-from bake.edges import records, way_sides
+from bake.edges import plots, records, way_sides
 from bake.edges import step as edge_step
+from bake.inputs import open_air
 from bake.layout_py import map_layout
 from bake.layout_rooms import solve
 from bake.room_rules.room_facts.layout import Layout
@@ -76,14 +78,28 @@ def read_again(sides: dict, held: records.Records) -> None:
             face.update({fact: now[name][fact] for fact in READ_NOW if name in now})
 
 
+def frame_head(world, frame: str) -> dict:
+    space = world.layout.space(frame)
+    if not space:
+        return {}
+    front = space.get("front_way") or {}
+    head = {"kind": str(space.get("display", "")) if space.get("has_display") else "portal"}
+    if front.get("room"):
+        head["front"] = {"room": str(front["room"]), "dir": str(front["dir"])}
+    if bool(space.get("legend_house", False)) and str(space.get("front_to", "")):
+        head["entrance"] = str(space.get("front_to", ""))
+    return head
+
+
 @functools.lru_cache(maxsize=1)
 def laid_out(frames: tuple[str, ...]) -> tuple[dict, dict]:
-    """({frame: {"rooms": {room: edge table row}}}, {way: side row}) of `frames`."""
+    """({frame: {"rooms": {room: edge table row}, its kind, front and entrance}}, {way: side row}) of `frames`."""
     made, world = laid()
     layout, held = made.state.layout, records_over(world)
     table = baked("edges.json.gz")
-    towns = {frame: {"rooms": {room: row_again(map_layout.rect_of(layout, room), row, edge_frames.row_of(held.step, room))
-                               for room, row in rows.items()}}
+    held_frames = table["frames"]
+    towns = {frame: {**frame_head(world, frame), **{word: held_frames[frame][word] for word in ("rings",) if word in held_frames.get(frame, {})}, "rooms": {room: row_again(map_layout.rect_of(layout, room), row, edge_frames.row_of(held.step, room))
+                                                            for room, row in rows.items()}}
              for frame, rows in rows_in(table["frames"], functools.partial(map_layout.frame_of, layout), frames).items()}
     rooms = {room for town in towns.values() for room in town["rooms"]}
     edges = {edge["key"]: edge for edge in table["edges"]}
@@ -96,3 +112,13 @@ def laid_out(frames: tuple[str, ...]) -> tuple[dict, dict]:
         way_sides.centre_windows(step, edges[key], row["faces"], placed)
     read_again(sides, held)
     return towns, sides
+
+
+def sight(frames: dict) -> plots.Sight:
+    _made, world = laid()
+    return sight_over(world, frames, baked("edges.json.gz"))
+
+
+def sight_over(world, frames: dict, table: dict) -> plots.Sight:
+    tops = {room: open_air.house_top(plots.Plot.read(plot["design"]).storeys) for plot in table["plots"] for room in plot["rooms"]}
+    return replace(plots.sight_of(world.catalogue, world.overlay, frames, table["edges"]), tops=tops)

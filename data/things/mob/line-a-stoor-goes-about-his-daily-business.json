@@ -78,10 +78,28 @@
  "family": "mob",
  "id": "mob:line-a-stoor-goes-about-his-daily-business",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Stoor_Riverfolk_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "stoor",
+    "hobbit",
+    "riverfolk",
+    "halfling",
+    "fisherman"
+   ],
+   "picture": "inventory-1223/stoor-riverfolk-tripo",
+   "shows": "stout river hobbit in hooded grey cape and green waistcoat, boots",
+   "source": "tripo-studio/tc1222/finished/C17-stoor.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "line:a stoor goes about his daily business"

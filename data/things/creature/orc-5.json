@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:orc-5",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Orc_Warrior_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "orc warrior"
+   ],
+   "picture": "inventory-1223/orc-warrior-meshy",
+   "shows": "pale scarred orc in black plate, ragged kilt",
+   "source": "meshy/creature-realistic-c",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

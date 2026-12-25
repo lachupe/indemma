@@ -6,10 +6,12 @@ import os
 import re
 from collections import defaultdict
 
+from bake.inputs.side_words import side_sentences
 from bake.surface import desolation
 from bake.rooms import drawn_sides
 from bake.side_plan import side_stand as sstand
-from bake.shared import grid
+from bake.shared import dry_ground
+from bake.shared import grid, meet
 from bake.shared import vocab
 
 
@@ -30,8 +32,6 @@ WORD_LISTS = {
     "hedge": ("hedges?", "hedgerows?"),
 }
 WORDS = {name: re.compile(r"\b(%s)\b" % "|".join(names)) for name, names in WORD_LISTS.items()}
-DIRECTION_WORDS = {"north": ("north", "northern"), "south": ("south", "southern"), "east": ("east", "eastern"), "west": ("west", "western")}
-ALL_SIDES = re.compile(r"\b(?:on (?:either|both|all|every) sides?|(?:either|both|all|every) sides? of|all (?:a)?round|on all hands)\b")
 def make_world(rooms, filler=None, hand_rooms=(), landmarks=(), indoor=(), land_at=None, regions=None):
     """The inputs of the pass. `rooms`: id -> {"x","y","z","terrain", optional "region","floor","text"}; `filler`: region -> the regions.json `filler`
     block; `hand_rooms`: rooms a hand layer (land_hand ridges, summits, massifs) covers; `landmarks`: [{"id","rooms","kind"}]; `indoor`: rooms under
@@ -81,10 +81,10 @@ def drawn_rect(room):
     if "x" not in room or "y" not in room:
         return None
     return (room["x"], room["y"], room["x"] + 1, room["y"] + 1)
-def rects_share(p, q, touch=1e-6):
+def rects_share(p, q, touch=meet.MEET_WITHIN):
     """Whether two rectangles (west, south, east, north) share an area (bake/grid.rects_overlap(): more than `touch` along each axis); False
     for None."""
-    return p is not None and q is not None and grid.rects_overlap((p[0], p[1], p[2] - p[0], p[3] - p[1]), (q[0], q[1], q[2] - q[0], q[3] - q[1]), touch)
+    return p is not None and q is not None and grid.rects_overlap(grid.sized(p), grid.sized(q), touch)
 def storey_apart(r, q, full=False):
     """Whether rooms `r` and `q` ({floor, scale}) stand a storey apart: the higher's floor a wall's height of the lower room (wall_of(), at its
     drawn scale; `full`: at full scale, DECK_APART) or more over the lower's, so their walls' height ranges do not meet. False where a floor is
@@ -111,7 +111,7 @@ def stacked(r, q, one_cell=False):
     share an area), or, `one_cell`, drawn in one cell of the map a full storey apart whether or not their rectangles overlap (decks_of(): two
     miniatures side by side in a cell with a cliff step between keep their own walls, as main laid them; Cities' decision, FIX.793 r8c; side
     by side nearer than a full-scale wall they keep one plan, FIX.411). Each is a deck of its own; rooms nearer share one deck."""
-    return storey_apart(r, q) and rects_share(drawn_rect(r), drawn_rect(q)) or one_cell and storey_apart(r, q, full=True)
+    return (storey_apart(r, q) and rects_share(drawn_rect(r), drawn_rect(q))) or (one_cell and storey_apart(r, q, full=True))
 def apart(r, q):
     """Whether rooms `r` and `q` each keep their own walls on a line they share: a storey apart (storey_apart(): two rooms side by side in one
     cell with a cliff step between, a miniature over its full-cell neighbour) or one over the other on one rectangle not at one floor
@@ -171,10 +171,10 @@ def stretch_of(rooms, e):
     r, t = corners_of(b, db)
     r, t = min(r, t), max(r, t)
     k = 1 if da in ("north", "south") else 0
-    if abs(p[k] - r[k]) > 1e-6:
+    if not meet.on_one_line(p[k], r[k]):
         return (r, t) if b.get("scale", 1.0) < a.get("scale", 1.0) else (p, q)
     lo, hi = max(p[1 - k], r[1 - k]), min(q[1 - k], t[1 - k])
-    if hi - lo <= 1e-6 or (lo <= p[1 - k] + 1e-6 and hi >= q[1 - k] - 1e-6):
+    if hi - lo <= meet.MEET_WITHIN or (meet.on_one_line(lo, p[1 - k]) and meet.on_one_line(hi, q[1 - k])):
         return p, q
     return ((lo, p[1]), (hi, p[1])) if k == 1 else ((p[0], lo), (p[0], hi))
 def segments(world, edges):
@@ -214,21 +214,6 @@ def chains_of(segs):
     for i in range(len(segs)):
         groups[find(i)].append(segs[i])
     return sorted(groups.values(), key=lambda g: (g[0]["z"], g[0].get("deck", 0), g[0]["p"], g[0]["q"]))
-CLAUSE_SPLIT = re.compile(r";|,\s*(?:and|but|while)\b|\swhile\s")
-def side_sentences(text, side, whole=None):
-    """The words of `text` (lower case) about compass side `side`: of each sentence that names it, only the clauses that do, so that "A sturdy
-    wooden fence stands to the south, while dense thorny bushes grow in abundance to the north" (Grazing Land 110579) gives its south the fence
-    and not the thorns; a sentence `whole` (a compiled pattern) matches is kept whole, and so is one about every side at once (ALL_SIDES: "huge
-    cliff walls on either side of you", Nan Duin 297)."""
-    names = DIRECTION_WORDS.get(side, ())
-    named = [re.compile(r"\b%s\b" % n) for n in names]
-    out = []
-    for sent in re.split(r"(?<=[.!?])\s+", (text or "").lower()):
-        if (whole is not None and whole.search(sent)) or ALL_SIDES.search(sent):
-            out.append(sent)
-        elif any(rx.search(sent) for rx in named):
-            out.extend(c.strip() for c in CLAUSE_SPLIT.split(sent) if any(rx.search(c) for rx in named))
-    return " ".join(out)
 def both_say_hedge(rooms, a, b, side, kinds=("", "")):
     """Whether BOTH faces (rooms `a` and `b`, `a` on compass `side`) of a side say hedge: each by the words about its own side of it or by its
     closure kind (`kinds`, the edge bake's reading of the face), and at least one in words (those sentences or its room's name), because a closure
@@ -240,10 +225,10 @@ def both_say_hedge(rooms, a, b, side, kinds=("", "")):
     said = [bool(WORDS["hedge"].search(side_sentences(rooms[r].get("text"), d) + " " + (rooms[r].get("name") or "").lower()))
             for r, d in ((a, side), (b, opp))]
     return any(said) and all(said[i] or kinds[i] == "hedge" for i in (0, 1))
-def load_world(map_path, floors, overlays_dir, drawn, hill):
+def load_world(map_path, floors, overlays_dir, drawn, hill, dry):
     """The world of the pass from the bake's own files: the MMapper map (cells, terrain, text), `floors` (room id -> floor, and so which rooms
     stand on the world's land: bake/inputs/spaces.py land_floors()), regions.json (region by area, filler, biome), the hand's rooms (land_hand ridges,
-    massifs) and the landmarks. `hill`: the rooms of hill land (bake/land/landform_field.py hill_rooms()). `drawn`: the edge bake's `world`
+    massifs) and the landmarks. `hill`: the rooms of hill land, `dry`: the rooms of water stated dry (bake/land/landform_field.py hill_and_dry()). `drawn`: the edge bake's `world`
     (FrameGeometry.world_moved(): the world's rooms the game draws off their MMapper cell); such a room stands where it is drawn (drawn_at())."""
     from bake.shared import keyed_table, mapxml
     from bake.inputs import room_reading as rr
@@ -264,6 +249,8 @@ def load_world(map_path, floors, overlays_dir, drawn, hill):
         if rid in rooms:
             drawn_at(rooms[rid], row)
 
+    rooms = dry_ground.laid(rooms, dry)
+
     from bake.inputs import hand_layers
     hand = set()
     for ridge in hand_layers.read("land").get("ridges") or []:
@@ -278,7 +265,7 @@ def load_world(map_path, floors, overlays_dir, drawn, hill):
     world["hill"] = set(hill) & set(rooms)
     from bake.water import marsh
     world["marsh"] = marsh.marsh_rooms({rid: {"terrain": r["terrain"], "name": r["name"], "desc": r.get("text") or "", "x": r["x"], "y": r["y"],
-                                              "z": r["z"]} for rid, r in rooms.items()}) & set(rooms)
+                                              "z": r["z"], "dry_ground": r.get("dry_ground")} for rid, r in rooms.items()}) & set(rooms)
     return world
 FULL = 0.999
 def drawn_at(room, row):

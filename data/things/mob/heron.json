@@ -93,7 +93,24 @@
  "family": "mob",
  "id": "mob:heron",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Grey_Ardea_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "heron",
+    "grey heron",
+    "egret",
+    "crane"
+   ],
+   "picture": "things/mob/heron-model",
+   "shows": "grey heron standing",
+   "source": "tripo-studio/beasts-2/heron",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "beasts-2",
@@ -104,7 +121,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "heron"

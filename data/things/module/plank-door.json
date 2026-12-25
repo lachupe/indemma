@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:plank-door",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/mannish/door-leaf.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "plank door",
+    "arched door",
+    "door"
+   ],
+   "shows": "round-topped door leaf of warm brown planks with two iron straps and a ring",
+   "source": "meshy/kit-mannish/door-leaf",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

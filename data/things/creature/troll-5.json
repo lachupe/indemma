@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-5",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Troll_Gruff_Brown_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "brown troll",
+    "hill troll"
+   ],
+   "picture": "inventory-1223/troll-gruff-brown-meshy",
+   "shows": "huge brown troll, long arms, big ears, hide loincloth",
+   "source": "meshy/creature-gruff-troll-b",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -5,7 +5,7 @@ extends SceneTree
 # game through a link that only pretends to be attached, fed the Char.Vitals and MMapper.Char.Stat a session
 # gives. Off screen only, in a virtual display, so nothing opens on the desktop:
 #
-#   env -u DISPLAY -u WAYLAND_DISPLAY XDG_DATA_HOME=<scratch> xvfb-run -a -s "-screen 0 1920x1080x24" \
+#   env -u DISPLAY -u WAYLAND_DISPLAY XDG_DATA_HOME=<scratch> tools/xvfb.sh -s "-screen 0 1920x1080x24" \
 #       ./run.sh --display-driver x11 --rendering-method forward_plus --log-file <scratch>/capture.log \
 #       --script tools/status_line_capture.gd -- --map=$(tools/store_paths.py map) --out=<folder> \
 #       [--room=117089] [--limit=600] [--before] [--skills] [--slots] [--words] [--effects]

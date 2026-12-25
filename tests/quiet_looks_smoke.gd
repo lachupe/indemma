@@ -108,6 +108,7 @@ func run() -> void:
 	app.overlay = MapOverlay.new()
 	app.window.configure(map, app.overlay, "1")
 	app.session_controller.auto_commands.clock = func() -> int: return at
+	settle_reads_at_once(app.contexts.session.quiet)
 	var gate: SessionGate = app.contexts.session.gate
 	gate.clock = func() -> float:
 		gate_seconds += 10.0
@@ -271,6 +272,9 @@ func other_senders() -> void:
 	check(log_since(from) == PackedStringArray(["· inventory (auto: inventory window)"]), "and says so, labelled: %s" % [log_since(from)])
 	var entry: Dictionary = console.log_entries[-1]
 	check("auto:inventory-window" in entry.get("tags", []), "tagged with its source: %s" % [entry.get("tags")])
+	var held: String = app.session_controller.quiet.gate.auto_wait()
+	check(held == SessionGate.UNANSWERED, "the client's own gate holds while the read is out: '%s'" % held)
+	await answer_out()
 	from = console.lines_of("log").size()
 	for i: int in range(5):
 		at += 10000

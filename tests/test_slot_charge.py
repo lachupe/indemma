@@ -16,7 +16,7 @@ class SlotCharge(unittest.TestCase):
 
     def test_the_charge_is_the_largest_kept_peak_with_the_margin(self):
         peaks = {"tests/a_smoke.gd": [4000, 10000, 6000]}
-        self.assertEqual(slot_charge.charge(peaks, "tests/a_smoke.gd", 8.0), 11.3)
+        self.assertEqual(slot_charge.charge(peaks, "tests/a_smoke.gd", 8.0), 10.3)
 
     def test_only_the_last_runs_are_kept(self):
         peaks = {}
@@ -81,15 +81,15 @@ class SlotCharge(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             record = str(Path(folder) / "peaks.json")
             slot_charge.note(record, "k", 8000, True, 4.5)
-            self.assertEqual(self.charged(record), 9.0)
+            self.assertEqual(self.charged(record), 8.3)
             slot_charge.note(record, "k", 500, False, 4.5)
-            self.assertEqual(self.charged(record), 9.0)
+            self.assertEqual(self.charged(record), 8.3)
             slot_charge.note(record, "k", 20000, False, 4.5)
-            self.assertEqual(self.charged(record), 22.5)
+            self.assertEqual(self.charged(record), 20.6)
             slot_charge.note(record, "new", 3000, False, 4.5)
             self.assertEqual(self.charged(record, "new"), 4.5)
             slot_charge.note(record, "new", 8000, False, 4.5)
-            self.assertEqual(self.charged(record, "new"), 9.0)
+            self.assertEqual(self.charged(record, "new"), 8.3)
 
     def test_the_charge_a_failed_run_raised_falls_after_five_passed_runs(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -101,9 +101,9 @@ class SlotCharge(unittest.TestCase):
             for _ in range(slot_charge.KEPT):
                 charges.append(self.charged(record))
                 slot_charge.note(record, "k", 4000, True, 4.5)
-            self.assertEqual(charges, [18.0] * slot_charge.KEPT)
+            self.assertEqual(charges, [16.5] * slot_charge.KEPT)
             self.assertEqual(slot_charge.load(record)["k"], [4000] * slot_charge.KEPT, "the failed peak took no passed run's place")
-            self.assertEqual(self.charged(record), 4.5)
+            self.assertEqual(self.charged(record), 4.2)
 
     def test_the_charge_a_failed_run_raised_falls_though_nothing_can_start(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -111,13 +111,13 @@ class SlotCharge(unittest.TestCase):
             slot_charge.note(record, "k", 8000, True, 4.5)
             slot_charge.note(record, "k", 26000, False, 4.5)
             for left in (4, 3, 2, 1, 0):
-                self.assertEqual(self.charged(record), 29.2)
+                self.assertEqual(self.charged(record), 26.7)
                 said = slot_charge.gave_up(record, "k", 4.5)
                 self.assertIn("26000 MB in a failed run", said)
                 self.assertIn(f"{left} more tries", said)
-            self.assertEqual(self.charged(record), 9.0)
+            self.assertEqual(self.charged(record), 8.3)
             self.assertIn("8000 MB in a passed run", slot_charge.gave_up(record, "k", 4.5))
-            self.assertEqual(self.charged(record), 9.0, "giving up never lowers what passed runs needed")
+            self.assertEqual(self.charged(record), 8.3, "giving up never lowers what passed runs needed")
 
     def test_locked_slots_keep_the_default_charge_without_a_live_record(self):
         with tempfile.TemporaryDirectory() as folder:

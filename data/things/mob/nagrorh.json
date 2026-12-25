@@ -114,10 +114,27 @@
  "family": "mob",
  "id": "mob:nagrorh",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Nagrorh_Abomination_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "nagrorh",
+    "vampire",
+    "sorcerer",
+    "abomination"
+   ],
+   "picture": "inventory-1223/nagrorh-abomination-tripo",
+   "shows": "gaunt pale vampire-like man with long black hair, black and red robes, claws",
+   "source": "tripo-studio/mobs-e-1119/008-nagrorh",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "nagrorh"

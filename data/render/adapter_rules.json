@@ -13,7 +13,6 @@
       "adapter": ["radeon pro 5300m"],
       "os": "macOS",
       "preset": "minimum",
-      "warm_up": "off",
       "renderer": "mobile",
       "why": "a graphics card known to need the lightest settings",
       "ticket": "FIX.996"
@@ -23,7 +22,6 @@
       "tier": "careful",
       "adapter": ["llvmpipe", "lavapipe", "softpipe", "swiftshader", "basic render driver"],
       "preset": "minimum",
-      "warm_up": "off",
       "renderer": "mobile",
       "why": "drawn by the processor, with no graphics card"
     },
@@ -32,7 +30,6 @@
       "tier": "careful",
       "kind": "cpu",
       "preset": "minimum",
-      "warm_up": "off",
       "renderer": "mobile",
       "why": "drawn by the processor, with no graphics card"
     },

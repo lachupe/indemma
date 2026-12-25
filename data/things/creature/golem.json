@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:golem",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Stone_Golem_Construct_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "golem",
+    "stone golem",
+    "construct",
+    "guardian statue"
+   ],
+   "picture": "inventory-1223/stone-golem-construct-meshy",
+   "shows": "dark green-grey stone golem with carved dwarf face and beard on a square plinth",
+   "source": "meshy/dwarven-ruined-figures-stone-golem-construct",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

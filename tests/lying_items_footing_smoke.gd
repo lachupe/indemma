@@ -24,6 +24,8 @@ func run() -> void:
 	floor_mesh.mesh = plane
 	floor_mesh.position = Vector3.DOWN * 0.7
 	ground.add_child(floor_mesh)
+	room.floor_laid = true
+	room.floor_transform = Transform3D(Basis.IDENTITY, Vector3.DOWN * 0.7)
 
 	var props := Node3D.new()
 	props.name = "Props"
@@ -76,6 +78,7 @@ func run() -> void:
 		var original_xz := Vector2(corpse.position.x, corpse.position.z)
 
 		floor_mesh.position = Vector3.DOWN * 1.6
+		room.floor_transform = Transform3D(Basis.IDENTITY, Vector3.DOWN * 1.6)
 		window.shaped.shaped_changed()
 		heap.process_frame_work(0.0)
 		containers.process_frame_work(0.0)

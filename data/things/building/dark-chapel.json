@@ -72,7 +72,14 @@
    "bytes": 2143916,
    "file": "model.glb",
    "job": "rejected/n1trial-small-dark-stone-chapel",
+   "judged_by": "render",
    "md5": "05485bd63b777c9707a408131af3c157",
+   "names": [
+    "dark chapel",
+    "chapel"
+   ],
+   "shows": "small dark stone chapel with a slate roof and a bell turret",
+   "source": "meshy/rejected/n1trial-small-dark-stone-chapel",
    "verdict": "rejected",
    "when": "2026-11-05",
    "why": "meshy-t2.5 with Meshy 7 paint: good and half the price, a little lumpier than the 7.1 control"

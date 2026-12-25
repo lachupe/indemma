@@ -162,8 +162,6 @@ func _front() -> void:
 	check(absf(ring.transform.origin.y) <= 1e-4, "the ring stands on the bed (a pad: no sink)")
 	ring.free()
 
-## FIX.604: a fixture gem entered from three rooms, through a door (31, from the north), a hidden door (32, from the east) and no door (33,
-## from the west): its gate rule (PalisadeRing.gate_doors()) and, where the gate models are installed, the leaf hung in a room's view.
 func _gate_leaves() -> void:
 	var map := MapCatalogue.new()
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
@@ -171,9 +169,9 @@ func _gate_leaves() -> void:
 	LayoutOrder.add_room(map, "31", Vector3i(0, 1, 0), "FIELD", {"south": "40"})
 	LayoutOrder.add_room(map, "32", Vector3i(1, 0, 0), "FIELD", {"west": "40"})
 	LayoutOrder.add_room(map, "33", Vector3i(-1, 0, 0), "FIELD", {"east": "40"})
-	map.rooms["31"]["exits"]["south"]["flags"] = ["EXIT", "DOOR"]
-	map.rooms["32"]["exits"]["west"]["flags"] = ["EXIT", "DOOR"]
-	map.rooms["32"]["exits"]["west"]["door_flags"] = ["HIDDEN"]
+	map.room_table.change_exit("31", "south", {"flags": ["EXIT", "DOOR"]})
+	map.room_table.change_exit("32", "west", {"flags": ["EXIT", "DOOR"]})
+	map.room_table.change_exit("32", "west", {"door_flags": ["HIDDEN"]})
 	map.layout.frames.spaces[&"space:g"] = {"members": ["40"]}
 	var row: Dictionary = {"id": "gem.g", "gem": "instance_front", "space": "space:g", "laid": true, "drawn": true, "centre": [0.0, 0.0],
 		"turn": 0.0, "level": 0.0, "base": "pad", "sink": 0.0, "rooms": {"31": "away", "32": "away", "33": "away"}, "carrier": "31",
@@ -188,7 +186,6 @@ func _gate_leaves() -> void:
 	var no_ring: Dictionary = row.duplicate(true)
 	no_ring.erase("enclosure")
 	check(PalisadeRing.gate_doors(map, no_ring, "31").is_empty(), "a gem with no ring has no gate to hang a leaf in")
-	# the gate's frame: its middle on the ring's north side, its +Z into the ring, so the leaf (opening to its frame's -Z) swings outward
 	var frame: Transform3D = Transform3D(Basis(Vector3.UP, GemStand.FRONT_YAW), Vector3.ZERO) * (door[0]["frame"] as Transform3D)
 	check(frame.origin.z < -6.0 and absf(frame.origin.x) < 0.1, "the north gate stands on the ring's north side: %s" % frame.origin)
 	check((frame.basis * Vector3.BACK).dot(Vector3(0, 0, 1)) > 0.99, "its +Z points into the ring: %s" % (frame.basis * Vector3.BACK))
@@ -200,7 +197,6 @@ func _gate_leaves() -> void:
 		check(true, "the gate leaf's model set is not installed here: the leaf is not hung")
 		view.queue_free()
 		return
-	# (the fixture's room hangs its own side's door too: its exit leads to a room off on its own, no gem's way in)
 	var leaves: Array[MeshInstance3D] = WayLid.door_leaves(view, "south").filter(func(leaf: MeshInstance3D) -> bool:
 		return str(leaf.get_parent().name) == Door.GEM_GATE + "south")
 	check(leaves.size() == 1 and Door.of(leaves[0]).fixed, "the room's door state finds the gate's leaf on its exit south (%d)" % leaves.size())
@@ -213,9 +209,6 @@ func _gate_leaves() -> void:
 			"opened as from the room (away), it swings outward, away from the gem: %.2f to %.2f" % [Vector2(shut.x, shut.z).length(), Vector2(opened.x, opened.z).length()])
 	view.queue_free()
 
-## A gem turned 90 and scaled 1.4, drawn by room 31 (north, through a door), entered also from 32 (east, a door; drawn 1.5 cells wide and off
-## its cell's middle) and 34 (south, a door; off its middle too): each leaf, hung in its own room's view, stands in its gate of the ring the
-## carrier's view stands, on the gate's side line within its width. And the room's side hangs none of its own there: the gate holds the door.
 func _leaves_in_their_gates() -> void:
 	var map := MapCatalogue.new()
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
@@ -225,7 +218,7 @@ func _leaves_in_their_gates() -> void:
 	LayoutOrder.add_room(map, "34", Vector3i(0, -1, 0), "FIELD", {"north": "40"})
 	LayoutOrder.add_room(map, "41", Vector3i(2, 0, 0))
 	for each: Array in [["31", "south"], ["32", "west"], ["32", "east"], ["34", "north"]]:
-		map.rooms[each[0]]["exits"][each[1]]["flags"] = ["EXIT", "DOOR"]
+		map.room_table.change_exit(each[0], each[1], {"flags": ["EXIT", "DOOR"]})
 	map.layout.frames.spaces[&"space:h"] = {"members": ["40"]}
 	map.layout.rects.sizes["32"] = Vector2(1.5, 1.0)
 	map.layout.rects.centres["32"] = Vector2(1.3, 0.2)
@@ -241,8 +234,6 @@ func _leaves_in_their_gates() -> void:
 	map.layout.ground.land.surface = surface
 	check(PalisadeRing.holds_door(map, "32", "west") and not PalisadeRing.holds_door(map, "32", "east") and not PalisadeRing.holds_door(map, "41", "west"),
 		"the gate holds the door of the way in only: the room's other door and any other room's are their sides'")
-	# a gem drawn by its own model (no ring) draws its ways' doors itself: the side of a room whose door leads into its space hangs no
-	# second leaf (the Blackened Outpost's 111659 west stood an extra gate outside the camp's, MAPEDIT.1089)
 	var model_row: Dictionary = row.duplicate(true)
 	model_row.erase("enclosure")
 	model_row["piece"] = "p"
@@ -285,7 +276,6 @@ func _leaves_in_their_gates() -> void:
 		for gate: Vector3 in gates:
 			if Vector2(gate.x - at.x, gate.z - at.z).length() < Vector2(near.x - at.x, near.z - at.z).length():
 				near = gate
-		# the gate's side line runs along z where the gate stands east or west of the ring's middle, along x where north or south
 		var across: float = absf(near.x - at.x) if absf(near.x) > absf(near.z) else absf(near.z - at.z)
 		var along: float = absf(near.z - at.z) if absf(near.x) > absf(near.z) else absf(near.x - at.x)
 		check(across <= 0.3 and along <= width * 0.5, "room %s's leaf stands in its gate: %.2f off the side line, %.2f along it (gate %.2f wide)" % [each[0], across, along, width])

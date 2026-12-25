@@ -78,10 +78,27 @@
  "family": "mob",
  "id": "mob:black-moth",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Dusky_Moth_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "moth",
+    "black moth",
+    "butterfly",
+    "insect"
+   ],
+   "picture": "inventory-1223/dusky-moth-tripo",
+   "shows": "black moth, wings spread",
+   "source": "tripo-studio/tc1223/finished/F20.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "black moth"

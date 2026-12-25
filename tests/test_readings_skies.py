@@ -211,8 +211,8 @@ class Run(unittest.TestCase):
         self.classes = os.path.join(folder.name, 'classes.json')
         self.joined = os.path.join(folder.name, 'joined.jsonl')
         with open(self.classes, 'w') as f:
-            json.dump([{'id': 'T2', 'keys': ['fp:0123456789ab']}, {'id': 'I4', 'keys': ['local:reading:2']}], f)
-        self.join(('fp:0123456789ab', 1, 'A Flet'), ('local:reading:2', 2, 'A Lake'))
+            json.dump([{'id': 'T2', 'keys': ['fp:0123456789ab']}, {'id': 'I4', 'keys': ['fp:ba9876543210']}], f)
+        self.join(('fp:0123456789ab', 1, 'A Flet'), ('fp:ba9876543210', 2, 'A Lake'))
         for target, name, value in [(rs.rr, 'load', lambda path: mm), (rs.rr, 'by_key', lambda got: (keys, index)),
                                     (rs.rr, 'stored_readings', lambda dirs: readings),
                                     (rs.rr, 'text_hash', FakeRR.text_hash), (rs, 'decided_by', lambda path: {}),
@@ -250,7 +250,7 @@ class Run(unittest.TestCase):
         self.assertIn('Y.8', self.written()['k:1']['note'])
 
     def test_a_retired_key_whose_id_now_names_another_room_is_not_followed(self):
-        self.join(('local:reading:2', 2, 'Another Room'))
+        self.join(('fp:ba9876543210', 2, 'Another Room'))
         self.run_tool()
         self.assertNotIn('k:2', self.written())
 

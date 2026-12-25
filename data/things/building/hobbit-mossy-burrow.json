@@ -16,11 +16,26 @@
    "verdict": "rejected",
    "when": "2026-10-10",
    "why": "A Shire hobbit house (SmialModel, data/props/hobbit_holes.json): the user, 2026-10-10: \"Existing house is too catrooney and bright. Take over those.\" Rejected later the same day: \"the hobbit house north of it is too bright, we should remove this model\" (the user, of the one north of Bree's East Gate tower); removed from the pools, its finished file kept in storage/meshy-community/removed/Hobbit_Mossy_Burrow.glb."
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "hobbit hole",
+    "hobbit house",
+    "smial",
+    "burrow",
+    "red door"
+   ],
+   "picture": "inventory-1223/single-mossy-hobbit-burrow",
+   "shows": "mossy mound hobbit hole with round red door and round windows",
+   "source": "meshy/single-mossy-hobbit-burrow",
+   "verdict": "candidate",
+   "why": "kept, not used: colour faults round the door (House kit, 2026-12-23); the user of the same model, 2026-10-10: \"the hobbit house north of it is too bright, we should remove this model\""
   }
  ],
  "pictures": [],
  "prompts": [],
- "status": "wanted",
+ "status": "modelled",
  "subject": {
   "db": "hand"
  }

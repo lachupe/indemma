@@ -49,20 +49,25 @@ def git(root: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout
 
 
-def fixes(root: Path, base: str, head: str = "HEAD", key: str = "Fixes") -> dict[str, str]:
-    """Per ticket id: the newest commit of base..head whose `Fixes:` trailer (or `key`'s) names it (tools/trailers.py: every
-    trailing trailer paragraph, not only git's last one). A trailer that names a former id names the ticket that holds it."""
-    found: dict[str, str] = {}
-    for sha, values in trailers.log(root, f"{base}..{head}", key):
-        for ident in IDS.findall(" ".join(values)):
-            found.setdefault(ident, sha)
+def naming(root: Path, base: str, head: str = "HEAD", key: str = "Fixes") -> dict[str, list[str]]:
+    """Per ticket id: the commits of base..head whose `Fixes:` trailer (or `key`'s) names it, newest first (tools/trailers.py:
+    every trailing trailer paragraph, not only git's last one). A trailer that names a former id names the ticket that holds it."""
+    found: list[tuple[str, str]] = [(ident, sha) for sha, values in trailers.log(root, f"{base}..{head}", key)
+                                    for ident in IDS.findall(" ".join(values))]
     if not found:
-        return found
+        return {}
     held = task_index.by_id(task_index.load(root))
-    current: dict[str, str] = {}
-    for ident, sha in found.items():
-        current.setdefault(held.current(ident), sha)
+    current: dict[str, list[str]] = {}
+    for ident, sha in found:
+        shas = current.setdefault(held.current(ident), [])
+        if sha not in shas:
+            shas.append(sha)
     return current
+
+
+def fixes(root: Path, base: str, head: str = "HEAD", key: str = "Fixes") -> dict[str, str]:
+    """Per ticket id: the newest commit of base..head that names it (naming())."""
+    return {ident: shas[0] for ident, shas in naming(root, base, head, key).items()}
 
 
 def before(current: str, stage: str) -> bool:
@@ -195,9 +200,47 @@ def tests_of(text: str) -> list[str]:
 
 def branch_files(root: Path, base: str, sha: str) -> set[str]:
     """The files the commits of base..sha changed (the fixing branch's own commits up to its `Fixes:` commit)."""
-    out = subprocess.run(["git", "-C", str(root), "log", "--format=", "--name-only", f"{base}..{sha}"],
-                         capture_output=True, text=True)
-    return {line for line in out.stdout.split("\n") if line.strip()}
+    return {line for line in git(root, "log", "--format=", "--name-only", f"{base}..{sha}").split("\n") if line.strip()}
+
+
+def work_files(root: Path, base: str, head: str, shas: list[str]) -> set[str]:
+    """The files of the branches that brought the commits `shas` into base..head. A branch is the merged side of the innermost
+    merge that brought the commit, up to its tip, so work committed after a trailer counts; a commit no merge brought (a
+    fast-forward, a commit on the landing) belongs to the unbroken run of plain commits around it."""
+    def parents(*order: str) -> list[list[str]]:
+        return [line.split() for line in git(root, "rev-list", "--reverse", "--parents", *order, f"{base}..{head}").splitlines()]
+
+    merges, runs = parents("--topo-order", "--merges"), [[]]
+    for sha, *before in parents("--first-parent"):
+        if len(before) == 1:
+            runs[-1].append((sha, before[0]))
+        else:
+            runs.append([])
+    files: set[str] = set()
+    for sha in shas:
+        side = next((s for _, into, *sides in merges for s in sides
+                     if task_index.is_ancestor(root, sha, s) and not task_index.is_ancestor(root, sha, into)), "")
+        if side:
+            files |= branch_files(root, base, side)
+        for run in runs:
+            if sha in {one for one, _ in run}:
+                files |= branch_files(root, run[0][1], run[-1][0])
+    return files
+
+
+BAKED_WORLD = "data/world/manifest.json"
+
+
+def not_baked(root: Path, base: str, head: str, files: set[str]) -> str:
+    """Why the package's room prints say nothing against the ticket whose work changed `files`, "" when they do. An unchanged
+    print is a failed fix only where the landing base..head carries a new bake and that work changed something the bake reads."""
+    if not git(root, "diff", "--name-only", base, head, "--", BAKED_WORLD).strip():
+        return "the landing baked nothing"
+    import landing_kind  # noqa: PLC0415
+    rows = [(path, False) for path in sorted(files)]
+    if landing_kind.decide(rows, bake_kind=landing_kind.bake_kinds(root), rule_files=landing_kind.rules(root))["bake"]:
+        return ""
+    return "its work changes nothing the bake reads"
 
 
 def test_only(root: Path, row: dict, base: str, sha: str) -> list[str]:
@@ -341,7 +384,7 @@ def feed(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool =
 
 def hold_unchanged(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool = False) -> list[str]:
     """The landing's own `Fixes:` tickets whose rooms the package printed unchanged (tools/room_changes.py judge --feed:
-    id -> {"changed", "prints"}) go back to the pool with a `## Verification DAY: failed` section, so none waits for
+    id -> {"changed", "prints"}; a ticket the prints cannot judge, not_baked(), is not in it) go back to the pool with a `## Verification DAY: failed` section, so none waits for
     pictures that apply must refuse. A record at user, one proven by its tests (prove_by) or a closed one is left, and so
     is one whose `landed:` commit is not in `sha`: a newer landing staged it, and a replayed feed never undoes that."""
     day = day or datetime.date.today().isoformat()

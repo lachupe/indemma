@@ -40,7 +40,7 @@ var figures: String = ""
 var estimated: bool = false
 ## A mark across the trough at this share of the pool, or -1 for none: the wimpy threshold on
 ## hit points (UnitFrame.set_wimpy(), from MMapper.Char.Stat or .Score through
-## CharVitals.wimpy()). Below it the fill turns to the warning colour.
+## CharVitals.wimpy()).
 var marker: float = -1.0
 ## The marker can be dragged (the hero's wimpy line; the user, 2026-10-15): a press anywhere on the bar takes it
 ## there (FEAT.512: a click sets the level under the pointer; grabs()); while held it follows
@@ -60,12 +60,22 @@ var ghost_until: float = 0.0
 const GRAB: float = 6.0
 ## How long an unconfirmed asked value is shown faintly.
 const GHOST_SECONDS: float = 5.0
-## MUME's word says the pool is nearly gone ("bad", "awful"): the fill turns to danger.
+enum Tier { NONE, GOOD, HURT, WOUNDED, DANGER, DYING }
+const TIER_OF_WORD: Dictionary[String, Tier] = {
+	"healthy": Tier.GOOD, "fine": Tier.GOOD, "hurt": Tier.HURT, "wounded": Tier.WOUNDED,
+	"bad": Tier.DANGER, "awful": Tier.DANGER, "dying": Tier.DYING}
+const TIER_INKS: Dictionary[Tier, StringName] = {
+	Tier.GOOD: &"good", Tier.HURT: &"partial", Tier.WOUNDED: &"warning", Tier.DANGER: &"danger"}
+const PULSE_SECONDS: float = 0.7
+const PULSE_DEPTH: float = 0.35
+const PLATE_ALPHA: float = 0.68
+const PLATE_PAD: float = 5.0
+var tier: Tier = Tier.NONE
+var levels: bool = false
 var danger: bool = false
-## Dying, or at no hit points at all: the bar turns black, with a red edge so that it still reads as
-## a bar, and its text is drawn light. It lasts a moment: a dead character comes back in the Halls
-## of Mandos at "awful", and the bar simply follows the vitals back to red.
 var dying: bool = false
+var pulse: float = 0.0
+var _pulse_tween: Tween = null
 ## False for the thin bars of a group member's compact frame (GroupFrames), too low for type.
 var show_text: bool = true
 ## The palette token the fill is drawn in (HUD v1): when set it wins over `fill`, and follows a palette change.
@@ -107,8 +117,14 @@ func repaint() -> void:
 	queue_redraw()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
-		cancel_drag()
+	if what == NOTIFICATION_VISIBILITY_CHANGED:
+		if not is_visible_in_tree():
+			cancel_drag()
+		sync_pulse()
+	elif what == NOTIFICATION_ENTER_TREE:
+		sync_pulse()
+	elif what == NOTIFICATION_EXIT_TREE:
+		stop_pulse()
 
 ## `fraction` is the pool's fill, 0..1, or negative when unknown; `figures_text` is "94/120" or "";
 ## `is_estimate` is true when the fill comes from the word alone.
@@ -227,15 +243,44 @@ func cancel_drag() -> void:
 func dragging_words() -> String:
 	return str(drag_text.call(dragging)) if drag_text.is_valid() else "%d%%" % roundi(dragging * 100.0)
 
-func set_danger(on: bool) -> void:
-	if on != danger:
-		danger = on
+func grade(said: String, current: float) -> void:
+	var now: Tier = Tier.NONE
+	if known:
+		var key: String = said.to_lower()
+		if key == "dying" or current <= 0.0:
+			now = Tier.DYING
+		elif TIER_OF_WORD.has(key):
+			now = TIER_OF_WORD[key]
+	if now == tier:
+		return
+	tier = now
+	danger = tier == Tier.DANGER
+	dying = tier == Tier.DYING
+	sync_pulse()
+	queue_redraw()
+
+func sync_pulse() -> void:
+	if levels and tier == Tier.DANGER and is_visible_in_tree():
+		if _pulse_tween == null:
+			_pulse_tween = create_tween().set_loops()
+			_pulse_tween.tween_method(set_pulse, 0.0, 1.0, PULSE_SECONDS).set_trans(Tween.TRANS_SINE)
+			_pulse_tween.tween_method(set_pulse, 1.0, 0.0, PULSE_SECONDS).set_trans(Tween.TRANS_SINE)
+	elif _pulse_tween != null:
+		stop_pulse()
 		queue_redraw()
 
-func set_dying(on: bool) -> void:
-	if on != dying:
-		dying = on
-		queue_redraw()
+func stop_pulse() -> void:
+	if _pulse_tween != null:
+		_pulse_tween.kill()
+		_pulse_tween = null
+	pulse = 0.0
+
+func pulsing() -> bool:
+	return _pulse_tween != null and _pulse_tween.is_valid()
+
+func set_pulse(value: float) -> void:
+	pulse = value
+	queue_redraw()
 
 ## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
@@ -252,13 +297,17 @@ func process_frame_work(delta: float) -> void:
 	set_process(level != target or ghost >= 0.0)
 	queue_redraw()
 
-## The colour the fill is drawn in now.
+static func shade(ink: Color, level_tier: Tier, beat: float) -> Color:
+	return ink.darkened(PULSE_DEPTH * beat) if level_tier == Tier.DANGER else ink
+
 func fill_colour() -> Color:
-	if dying:
+	if tier == Tier.DYING:
 		return DYING_FILL
+	if levels and TIER_INKS.has(tier):
+		return shade(HudStyle.ink(self, TIER_INKS[tier]), tier, pulse)
 	if danger:
 		return HudStyle.ink(self, &"danger").darkened(0.2)
-	if marker >= 0.0 and level < marker:
+	if not levels and marker >= 0.0 and level < marker:
 		return HudStyle.ink(self, &"warning").darkened(0.3)
 	return HudStyle.ink(self, fill_token) if not fill_token.is_empty() else fill
 
@@ -281,6 +330,8 @@ func _draw() -> void:
 		for index: int in range(1, segments):
 			var at: float = roundf(inner.position.x + inner.size.x * float(index) / float(segments))
 			draw_line(Vector2(at, inner.position.y), Vector2(at, inner.end.y), line, 2.0 if size.y > 12.0 else 1.0)
+	if show_text and levels and not dying:
+		draw_plate()
 	if dragging >= 0.0:
 		var held: float = x_of(dragging)
 		draw_line(Vector2(held, 0.0), Vector2(held, size.y), HudStyle.ink(self, &"title"), 2.0)
@@ -341,6 +392,27 @@ func draw_text() -> void:
 			short_word = short_word + "…" if not short_word.is_empty() else ""
 		shadowed(font, Vector2(INSET, baseline), short_word, HORIZONTAL_ALIGNMENT_RIGHT, available, font_size,
 			text_colour if dying else HudStyle.ink(self, &"text_dim"))
+
+static func behind_words(ink: Color, plate: Color) -> Color:
+	return ink.lerp(Color(plate, 1.0), PLATE_ALPHA)
+
+func draw_plate() -> void:
+	var words: String = figures
+	if dragging >= 0.0:
+		words = dragging_words()
+	elif not known:
+		words = "—"
+	elif figures.is_empty():
+		words = word
+	var right: bool = words == figures and dragging < 0.0 and not centred
+	draw_rect(plate_rect(get_theme_default_font(), INSET, words, HORIZONTAL_ALIGNMENT_RIGHT if right else HORIZONTAL_ALIGNMENT_CENTER,
+		size.x - INSET * 2.0, HudStyle.BODY_SIZE if centred else HudStyle.SMALL_SIZE), Color(HudStyle.ink(self, &"shadow"), PLATE_ALPHA))
+
+func plate_rect(font: Font, left: float, text: String, align: HorizontalAlignment, width: float, font_size: int) -> Rect2:
+	var words: float = minf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x, width)
+	var spare: float = 0.5 if align == HORIZONTAL_ALIGNMENT_CENTER else 1.0
+	var from: float = left + (width - words) * spare - PLATE_PAD
+	return Rect2(from, 1.0, words + PLATE_PAD * 2.0, size.y - 2.0).intersection(Rect2(Vector2.ONE, size - Vector2(2.0, 2.0)))
 
 ## Text with a dark outline all round, so that it reads over the fill and the trough alike, and where it stands across
 ## the fill's end ("70/120" half on red, half on the dark trough: the picture verdict of 2026-12-03, FIX.857 point 12; a

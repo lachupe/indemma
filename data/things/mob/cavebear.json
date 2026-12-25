@@ -93,10 +93,26 @@
  "family": "mob",
  "id": "mob:cavebear",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Spelaean_Ursus_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "bear",
+    "cave bear",
+    "grizzly bear"
+   ],
+   "picture": "tripo-studio/mobs-b-1119/cave-bear/cave-bear-render-front.png",
+   "shows": "big grey-brown cave bear on four legs",
+   "source": "tripo-studio/mobs-b-1119/cave-bear",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "cavebear"

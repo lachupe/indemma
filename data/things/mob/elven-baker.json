@@ -99,10 +99,27 @@
  "family": "mob",
  "id": "mob:elven-baker",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Eldar_Craftsman_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "craftsman",
+    "elven craftsman",
+    "apprentice"
+   ],
+   "picture": "inventory-1223/eldar-craftsman-tripo",
+   "shows": "young blond elf in green tabard and pale apron",
+   "source": "tripo-studio/tc1222f/finished/F10-elven-craftsman.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "elven baker"

@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:coral",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "coral",
+    "coral reef"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-rainbow-coral-reef",
+   "shows": "bright rainbow coral reef",
+   "source": "meshy/shortlist-2026-10-07/rainbow-coral-reef",
+   "verdict": "candidate",
+   "why": "skipped in SHORTLIST.md"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

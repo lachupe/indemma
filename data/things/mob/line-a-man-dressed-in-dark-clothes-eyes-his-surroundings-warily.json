@@ -90,10 +90,43 @@
  "family": "mob",
  "id": "mob:line-a-man-dressed-in-dark-clothes-eyes-his-surroundings-warily",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Black_Numenorean_Caster_Scout_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "black numenorean",
+    "mage scout",
+    "man",
+    "spy"
+   ],
+   "picture": "inventory-1223/black-numenorean-caster-scout-male-tripo",
+   "shows": "Black Numenorean man, dark hair, long black coat, high boots",
+   "source": "tripo-studio/player-bodies/pb07",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "black numenorean",
+    "scout",
+    "man",
+    "spy"
+   ],
+   "picture": "inventory-1223/black-numenorean-scout-male-2-tripo",
+   "shows": "Black Numenorean man, dark hair, long black coat, high boots",
+   "source": "tripo-studio/player-bodies/pb07",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "line:a man dressed in dark clothes eyes his surroundings warily"

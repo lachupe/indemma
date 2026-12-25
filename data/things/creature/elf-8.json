@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:elf-8",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Elf_Soldier_Guard_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "soldier",
+    "guard",
+    "noldor",
+    "warrior"
+   ],
+   "picture": "inventory-1223/elf-soldier-guard-male-meshy",
+   "shows": "elf soldier in tall winged helm, mail, grey cloak",
+   "source": "meshy/elven-noldor-figures-elf-soldier-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

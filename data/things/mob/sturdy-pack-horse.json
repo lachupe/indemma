@@ -106,7 +106,17 @@
     "pack": "tripo-studio-beasts-1-2026-10-27"
    },
    "job": "keep/tripo-studio/beasts-1/sturdy-pack-horse",
+   "judged_by": "source picture",
    "md5": "fdc9cc24d69f02e4900bb2ea9c6e3b29",
+   "names": [
+    "pack horse",
+    "horse",
+    "pony",
+    "packhorse"
+   ],
+   "picture": "things/mob/sturdy-pack-horse-model",
+   "shows": "bay pack horse with loaded packs",
+   "source": "tripo-studio/beasts-1/sturdy-pack-horse",
    "verdict": "accepted",
    "when": "2026-10-27",
    "why": "beasts-1: the most-met beasts; also on pack horse"

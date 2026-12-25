@@ -35,11 +35,10 @@ static func lift(ops: GeometryOps, group: Array[String], sel: EditSelection) -> 
 	return GeometryOps.done("lifted %s from %s%s; mput X Y [Z] [in SPACE|world] or mput front [SPACE] puts them down." % [ops.label_of(group),
 		"the world" if frame == MapLayout.WORLD else ops.space_name(frame), ", with %d over and under them" % carried if carried > 0 else ""], sel)
 
-## The rooms lifted that the map still has, in the order lifted (the first is the one mput X Y puts at X, Y).
 static func lifted_rooms(ops: GeometryOps) -> Array[String]:
 	var rooms: Array[String] = []
 	for room: Variant in ops.lifted.get("rooms", []):
-		if ops.catalogue.rooms.has(str(room)):
+		if ops.catalogue.room_table.has(str(room)):
 			rooms.append(str(room))
 	return rooms
 
@@ -58,10 +57,6 @@ static func put(ops: GeometryOps, frame: StringName, at: Variant, sel: EditSelec
 	return put_by(ops, rooms, frame, delta, "Put %s into %s, %s at %s, %s, %s" % [ops.label_of(rooms), frame_name(ops, frame),
 		ops.label_of([rooms[0]]), shown[0], shown[1], shown[2]], sel)
 
-## mput front [SPACE]: the rooms lifted put down in front of the space's front Portal, in the frame it stands in (the
-## space's parent): beside the Portal on the side its way comes from -- the room outside, or against the way's direction
-## where the Portal stands on that room -- centred on it, the nearest place within FRONT_REACH cells where nothing stands,
-## shifted by whole cells so they keep their places on the grid, the first on the storey of the room outside.
 static func put_front(ops: GeometryOps, id: StringName, sel: EditSelection) -> GeometryOps.OpResult:
 	var rooms: Array[String] = lifted_rooms(ops)
 	if rooms.is_empty():
@@ -75,7 +70,7 @@ static func put_front(ops: GeometryOps, id: StringName, sel: EditSelection) -> G
 		return GeometryOps.refused(&"invalid_value", "%s is a group, which has no Portal; mput X Y puts rooms beside its rooms." % ops.space_name(id), [id], sel)
 	var way: Dictionary = ops.layout.front_way(id)
 	var outside: String = str(way.get("room", ""))
-	if outside.is_empty() or not ops.catalogue.rooms.has(outside):
+	if outside.is_empty() or not ops.catalogue.room_table.has(outside):
 		return GeometryOps.refused(&"invalid_value", "%s has no way in, so no front Portal to put rooms in front of." % ops.space_name(id), [id], sel)
 	var parent: StringName = ops.layout.space(id).get("parent", MapLayout.WORLD)
 	var footprint: Dictionary = OpsPortals.footprint_now(ops, id)
@@ -90,7 +85,6 @@ static func put_front(ops: GeometryOps, id: StringName, sel: EditSelection) -> G
 	var storey: int = ops.authored_now(outside).z
 	var lift_z: float = (ops.lifted["centres"][rooms[0]] as Vector3).z
 	for step: int in range(FRONT_REACH + 1):
-		# The middle of the rooms' box: its near side on the Portal's far side `step` cells out, centred across.
 		var reach: float = (half.x if out.x != 0.0 else half.y) + float(step) + (bounds.size.x if out.x != 0.0 else bounds.size.y) * 0.5
 		var goal: Vector2 = middle + out * reach
 		var shift: Vector2 = goal - bounds.get_center()

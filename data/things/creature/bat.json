@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:bat",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Bat_Meshy.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "bat"
+   ],
+   "picture": "creatures/night/bat",
+   "shows": "brown bat, wings spread, faceted low-detail look",
+   "source": "meshy/creatures-night/bat",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

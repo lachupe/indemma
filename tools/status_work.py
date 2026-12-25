@@ -8,7 +8,7 @@ import status_store
 
 def requests(events):
     result = {}
-    for entry in status_messages.Messages(events).entries:
+    for entry in status_messages.threads_of(events).entries:
         action = entry.get("work_action")
         if (entry.get("actor") == "user" and entry.get("request") and entry.get("to") == "coordinator"
                 and action in ("topic", "next")):
@@ -48,7 +48,7 @@ def apply(board, data, write):
         if active(prior):
             raise ValueError("Already requested.")
         if action == "next" and any(k[0] == "next" and active(v) for k, v in current.items()):
-            raise ValueError("Another ticket is already next. Withdraw it on Overview first.")
+            raise ValueError("Another ticket is already next. Withdraw it on the Topics tab first.")
         rows = status_board.topic_reports({**board, "events": events}, status_store.now())
         row = next((r for r in rows if r["name"] == topic), None)
         if not row:

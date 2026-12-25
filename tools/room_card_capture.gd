@@ -5,7 +5,7 @@ extends SceneTree
 # that only pretends to be attached, fed the Room.Chars, Group and MMapper.Room.Contents a session gives. Off
 # screen only, in a virtual display, so nothing opens on the desktop:
 #
-#   env -u DISPLAY -u WAYLAND_DISPLAY XDG_DATA_HOME=<scratch> xvfb-run -a -s "-screen 0 1920x1080x24" \
+#   env -u DISPLAY -u WAYLAND_DISPLAY XDG_DATA_HOME=<scratch> tools/xvfb.sh -s "-screen 0 1920x1080x24" \
 #       ./run.sh --display-driver x11 --rendering-method forward_plus --log-file <scratch>/capture.log \
 #       --script tools/room_card_capture.gd -- --map=$(tools/store_paths.py map) --out=<folder> \
 #       [--room=117089] [--limit=600] [--before]
@@ -73,10 +73,9 @@ static func thing(index: int, line: String, name: Variant = null, count: int = 1
 	return {"index": index, "line": line, "name": name, "count": count, "container": keyword != null, "keyword": keyword,
 		"target": target if target != null else keyword, "state": full}
 
-## The room's objects, as MMapper sends them at the prompt after a room display.
 func contents(objects: Array) -> void:
 	var payload: Dictionary = {"seen": true, "entered": true, "objects": objects}
-	var server: String = str(app.catalogue.rooms[app.body_view.body_room].get("server_id", ""))
+	var server: String = app.catalogue.room_table.server_of(app.body_view.body_room)
 	if server.is_valid_int():
 		payload["serverId"] = int(server)
 	(app.link as OfflineLink).feed([[Protocol.MMAPPER_ROOM_CONTENTS, payload]])

@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:scout-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "scout",
+    "ranger",
+    "hunter",
+    "archer",
+    "man"
+   ],
+   "picture": "inventory-1223/man-scout-male-meshy",
+   "shows": "bearded man in green hood and cloak, leather jerkin, quiver on back",
+   "source": "meshy/bree-figures-man-scout-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

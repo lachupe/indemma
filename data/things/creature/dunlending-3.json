@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:dunlending-3",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Dunlending_Soldier_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dunlending",
+    "soldier",
+    "warrior",
+    "man"
+   ],
+   "picture": "inventory-1223/dunlending-soldier-male-meshy",
+   "shows": "bearded man in iron cap, leather scale coat and dark cloak",
+   "source": "meshy/dunlending-figures-dunlending-soldier-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

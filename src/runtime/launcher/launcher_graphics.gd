@@ -10,7 +10,7 @@ const ROW_KEYS: Array[String] = ["renderer", "warm_up", "land", "scale", "fps", 
 const ROW_LABELS: Dictionary[String, String] = {"display_driver": "Game display driver", "preset": "Preset", "renderer": "Renderer", "warm_up": "Shader warm-up",
 	"land": "Land detail", "scale": "Render scale", "fps": "Frame rate cap", "vsync": "VSync", "model_textures": "Model textures",
 	"character_textures": "Character textures", "full_textures": "Full-quality textures"}
-const WARM_WORDS: Dictionary[String, String] = {"auto": "Auto", "on": "On", "off": "Off"}
+const WARM_WORDS: Dictionary[String, String] = {"on": "On", "off": "Off"}
 const LAND_WORDS: Dictionary[String, String] = {"off": "Off", "low": "Low", "medium": "Medium", "high": "High"}
 const TEXTURE_WORDS: Dictionary[String, String] = {"low": "Low", "medium": "Medium", "high": "High"}
 const AUTO_SCALE: float = -1.0
@@ -123,7 +123,7 @@ static func read_current(path: String = RendererChoice.CFG) -> Dictionary:
 		if str(mark) != "":
 			rows["marks"][key] = mark
 	var named: String = GraphicsSettings.preset_of(GraphicsSettings.preset_rows(path))
-	if same_rows(rows, auto):
+	if same_rows(rows, auto, ["warm_up"]):
 		rows["preset"] = "auto"
 	elif named != "custom" and same_rows(rows, default_selection(named, renderer), free_rows(named)):
 		rows["preset"] = named
@@ -157,7 +157,7 @@ static func free_rows(preset: String) -> Array[String]:
 
 static func name_of_rows(rows: Dictionary) -> String:
 	var renderer: String = str(rows["renderer"])
-	if same_rows(rows, default_selection("auto", renderer)):
+	if same_rows(rows, default_selection("auto", renderer), ["warm_up"]):
 		return "auto"
 	for name: String in GraphicsSettings.PRESETS:
 		if same_rows(rows, default_selection(name, renderer), free_rows(name)):
@@ -174,6 +174,7 @@ static func with_preset(current: Dictionary, preset: String) -> Dictionary:
 			if current.has(key) and out.has(key):
 				out[key] = current[key]
 	out["vsync"] = current.get("vsync", true)
+	out["warm_up"] = current.get("warm_up", GraphicsSettings.WARM_DEFAULT)
 	var held: Dictionary = current.get("marks", {})
 	out["marks"] = held.duplicate()
 	return out
@@ -251,6 +252,10 @@ static func write(rows: Dictionary, path: String = RendererChoice.CFG) -> Packed
 	var problems := PackedStringArray()
 	if not RendererChoice.write_vsync(TypedRead.flag_of(rows.get("vsync", true)), path):
 		problems.append("VSync")
+	if str(rows["warm_up"]) == GraphicsSettings.WARM_DEFAULT:
+		GraphicsSettings.forget(GraphicsSettings.WARM_KEY, path)
+	elif not GraphicsSettings.write_warm_up(str(rows["warm_up"]), path):
+		problems.append("the shader warm-up")
 	if str(rows["preset"]) == "auto":
 		GraphicsSettings.forget_start_rows(path)
 		RendererChoice.forget(path)
@@ -276,7 +281,6 @@ static func write(rows: Dictionary, path: String = RendererChoice.CFG) -> Packed
 	else:
 		RendererChoice.forget_fps(path)
 	var checks: Dictionary[String, bool] = {
-		"the shader warm-up": GraphicsSettings.write_warm_up(str(rows["warm_up"]), path),
 		"land detail": GraphicsSettings.write_land_detail(str(rows["land"]), path),
 		"the model textures": GraphicsSettings.write_model_textures(str(rows["model_textures"]), path),
 		"the character textures": GraphicsSettings.write_character_textures(str(rows["character_textures"]), path),

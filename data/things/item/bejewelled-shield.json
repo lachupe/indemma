@@ -87,10 +87,25 @@
  "family": "item",
  "id": "item:bejewelled-shield",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/weapons/meshy/Bejewelled_Shield.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "bejewelled shield",
+    "round shield",
+    "shield"
+   ],
+   "shows": "round dark shield with gold star tracery set with small gems",
+   "source": "meshy/bejewelled-shield",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/items/items.json",
   "key": "bejewelled shield"

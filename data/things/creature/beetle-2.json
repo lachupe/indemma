@@ -1,0 +1,49 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:beetle-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Beetle_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "beetle",
+    "scarab",
+    "dung beetle",
+    "insect",
+    "bug"
+   ],
+   "picture": "tripo/beetle-p1b/model-rendered.webp",
+   "shows": "brown-grey dung/scarab-like beetle with rounded wing cases and toothed legs",
+   "source": "tripo/beetle-p1b",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Ladybird_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "beetle",
+    "scarab",
+    "dung beetle",
+    "insect",
+    "bug"
+   ],
+   "picture": "tripo/beetle-p1b/model-rendered.webp",
+   "shows": "brown-grey dung/scarab-like beetle with rounded wing cases and toothed legs",
+   "source": "tripo/beetle-p1b",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

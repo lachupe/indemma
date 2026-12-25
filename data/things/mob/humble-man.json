@@ -84,10 +84,27 @@
  "family": "mob",
  "id": "mob:humble-man",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Humble_Keeper_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "old man",
+    "servant",
+    "keeper",
+    "humble man"
+   ],
+   "picture": "tripo-studio/mobs-b-1119/humble-man/humble-man-render-front.png",
+   "shows": "humble old man, balding, brown sleeveless tunic, rope belt",
+   "source": "tripo-studio/mobs-b-1119/humble-man",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "humble man"

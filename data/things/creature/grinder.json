@@ -1,0 +1,34 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:grinder",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Grinder_Matriarch_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "grinder",
+    "matriarch",
+    "hag",
+    "troll",
+    "orc",
+    "shaman",
+    "old woman"
+   ],
+   "picture": "inventory-1223/grinder-matriarch-tripo",
+   "shows": "squat old hag-like troll/orc matriarch with grey dreadlocks, hide cloak, bone necklace",
+   "source": "tripo-studio/supermobs-1119/grinder",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

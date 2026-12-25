@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:dwarf-4",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Dwarf_Smith_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarf",
+    "smith",
+    "blacksmith"
+   ],
+   "picture": "inventory-1223/dwarf-smith-male-meshy",
+   "shows": "black-haired muscular dwarf with braided beard, bare arms, leather apron",
+   "source": "meshy/dwarven-figures-dwarf-smith-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

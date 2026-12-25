@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:squirrel",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Squirrel_Meshy.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "squirrel",
+    "red squirrel"
+   ],
+   "picture": "creatures/night/squirrel",
+   "shows": "red squirrel sitting up",
+   "source": "meshy/creatures-night/squirrel",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -3,10 +3,17 @@
 
     tools/perf_tour.py extract RUN/godot.log RUN/tour.txt
     tools/perf_tour.py add RUN/tour.txt --commit=SHA --machine=HOST --mode=gpu --preset=laptop --caches=warm --table=PATH
+    tools/perf_tour.py proof RUN/tour.txt --mode=gpu --method=forward_plus [--tour=tools/perf_tour.json]
     tools/perf_tour.py compare BEFORE_LABEL AFTER_LABEL [--machine=HOST] [--noise=PCT] [--table=PATH]
 
 extract: the lines of KINDS from a run's godot.log into RUN/tour.txt, the one list of what the table reads.
 add: one row per leg of the run's TOUR lines and its total, appended under the table's header (made where missing).
+proof: the result of tools/perf_tour.sh --every-place (PERF.18): exit 1 on any SURFACE or DRAW pipeline compiled in
+play, any kind drawn but not held, an unmeasured run, a start that never ended, a number of finished proof legs other
+than the tour's (the missing ones named), a leg that failed (no room, never arrived, not built in time), a state the
+console refused or that did not take, or a script error in the log; the list of each compile (place, kind, cause), the
+legs, the mesh, canvas and specialization rises (shown, not red), the held kinds no leg showed to the camera, and the
+classes of drawing this tour cannot prove.
 compare: the deciding numbers of two labels' total rows on one machine (the latest row of each), with the legs whose
 sign agrees. The rule (decided by Fable, 2026-11-21): a move counts when a deciding number changes by more than
 max(2 x noise, 5 %) and all legs but one agree in sign; between 1x and 2x noise run both sides again; under 1x it
@@ -42,7 +49,8 @@ the hottest CPU zone at the start and end in degrees, and AC power.
 
 """
 TABLE = "docs/perf/tour-results.md"
-KINDS = ("ENV", "START", "PRESET", "STAMP", "TOUR", "TOUR_LAND", "TOUR_WARM", "MODELS_LATE")
+KINDS = ("TOUR_NOTE", "ENV", "START", "PRESET", "STAMP", "TOUR", "TOUR_LAND", "TOUR_WARM", "MODELS_LATE", "RISES_START", "SURFACE_RISE", "DRAW_RISE",
+         "PROOF_LEG", "PROOF_UNREACHED", "TOUR_STATE", "PROOF_FAIL", "OTHER_RISE", "SCRIPT")
 
 
 def parse_line(line: str) -> dict[str, str]:
@@ -78,6 +86,160 @@ def warm_red(found: list[dict[str, str]], release: bool, counted: bool) -> tuple
         if release and unheld:
             red.append("kinds drawn but not held: %d" % unheld)
     return red, said
+
+
+COMPILE = re.compile(r"^(SURFACE_RISE|DRAW_RISE) \S+ place=(\S+) (?:cause=(\S+) )?.*? pipelines=(\d+) (?:long=\d+ )?new=\d+ (?:late_kinds=\d+ added_kinds=\d+ )?(.*)$")
+KIND_LIST_MOST = 160
+
+
+def kind_words(text: str) -> str:
+    words = []
+    for item in text.split("; "):
+        material, _, by = item.partition(" by ")
+        shader = material.split("#")[0].split("|")[0].rsplit("/", 1)[-1]
+        words.append("%s by %s" % (shader, by) if by else shader)
+    return "; ".join(words)[:KIND_LIST_MOST]
+
+
+def compiles_of(lines: list[str]) -> list[dict[str, str]]:
+    found = []
+    for line in lines:
+        match = COMPILE.match(line)
+        if match:
+            kind, place, cause, count, text = match.groups()
+            found.append({"place": place, "pipelines": count, "cause": cause or "draw",
+                          "kind": kind_words(text), "type": kind.split("_")[0]})
+    return found
+
+
+BETWEEN = "between_start_and_first_leg"
+CANNOT_PROVE = (
+    "spells and fight effects (fx_beam, fx_glow, fx_ring, cast_ring, body_shell)",
+    "the mouse's hover rim (hover_rim)",
+    "the 3D previews of the character, roster and equipment doll windows",
+    "world_terrain_bake",
+    "stand_in",
+    "UI and canvas drawing",
+    "the player's figure and equipment",
+    "corpses and items on the ground",
+    "open doors",
+    "secret ways",
+    "moons and stars",
+)
+TOUR_JSON = Path(__file__).with_name("perf_tour.json")
+
+
+def place_name(place: str) -> str:
+    return place.replace(BETWEEN, "between start and first leg")
+
+
+def proof_legs(path: Path) -> list[str]:
+    import json
+    tour = json.loads(path.read_text())
+    return [str(leg["name"]) for leg in tour["legs"] if leg.get("proof")]
+
+
+def proof(args: argparse.Namespace) -> int:
+    lines = Path(args.run).read_text().splitlines()
+    warm = [parse_line(line) for line in lines if line.startswith("TOUR_WARM ")]
+    legs = [line for line in lines if line.startswith("PROOF_LEG ")]
+    red: list[str] = []
+    try:
+        asked = proof_legs(Path(args.tour))
+    except (OSError, ValueError, KeyError) as problem:
+        asked = []
+        red.append("the tour's proof legs cannot be read (%s): the count of finished legs is unchecked" % problem)
+    finished = [parse_line(line).get("leg", "?") for line in legs]
+    if asked and len(finished) != len(asked):
+        red.append("%d of %d proof legs finished; missing: %s" % (len(finished), len(asked),
+                   ", ".join(name for name in asked if name not in finished) or "none (duplicates in the log)"))
+    for line in legs:
+        fields = parse_line(line)
+        if int(fields.get("steps", "0")) > 0 and int(fields.get("rooms", "2")) < 2:
+            red.append("leg %s never left its start room (rooms=%s of %s steps)" % (fields.get("leg", "?"), fields.get("rooms"), fields.get("steps")))
+    if any(name not in asked for name in finished):
+        red.append("proof legs the tour does not ask for: %s" % ", ".join(name for name in finished if name not in asked))
+    for line in lines:
+        if line.startswith("PROOF_FAIL "):
+            red.append("leg failed: %s" % line.split(" ", 2)[2])
+        elif line.startswith("TOUR_STATE ") and (" refused " in line or " did_not_take " in line):
+            red.append("state not applied: %s" % line.split(" ", 2)[2])
+        elif line.startswith("TOUR ") and (": no room " in line or ": no way " in line):
+            red.append("leg not walked: %s" % line.split(" ", 2)[2])
+        elif line.startswith("SCRIPT ERROR"):
+            red.append("script error in the run: %s" % line)
+    if args.mode != "gpu":
+        red.append("unmeasured: --mode=gpu, a headless run draws nothing")
+    if not warm or not any(int(fields.get("running", "0")) for fields in warm):
+        red.append(UNMEASURED)
+    if not legs:
+        red.append("no proof leg ran")
+    if any(parse_line(line).get("ended") == "0" for line in lines if line.startswith("RISES_START ")):
+        red.append("the start never ended")
+    for fields in warm:
+        for word, name in (("surface", "SURFACE pipelines compiled in play"), ("draw", "DRAW pipelines compiled in play"),
+                           ("unheld", "kinds drawn but not held")):
+            if int(fields.get(word, "0")):
+                red.append("%s: %s" % (name, fields[word]))
+        if int(fields.get("rise_before", "0")):
+            red.append("SURFACE pipelines compiled before the first leg, after the start: %s" % fields["rise_before"])
+    held = reached = 0
+    for fields in warm:
+        held, reached = int(fields.get("proof_held", "0")), int(fields.get("proof_reached", "0"))
+    if warm and held == 0:
+        red.append("no held kind was counted: nothing is proved")
+    if not any(line.startswith("TOUR ") and "leg=total" in line for line in lines):
+        red.append("the run ended before its total line (cut at the limit or aborted)")
+    late_models = sum(int(parse_line(line).get("read_after_play", "0")) for line in lines if line.startswith("MODELS_LATE "))
+    listed = compiles_of(lines)
+    for each in listed:
+        if BETWEEN in each["place"]:
+            red.append("%s compiled between the start and the first leg: kind=%s" % (each["type"], each["kind"]))
+    print("every-place proof (%s, %s): %d legs" % (args.mode, args.method, len(legs)))
+    for each in listed:
+        print("  compile %s place=%s kind=%s cause=%s pipelines=%s" % (each["type"], place_name(each["place"]), each["kind"], each["cause"], each["pipelines"]))
+    for line in legs:
+        fields = parse_line(line)
+        print("  leg %-22s start=%-7s new=%-4s kinds=%s" % (fields.get("leg", "?"), fields.get("start", "?"), fields.get("reached_new", "?"), fields.get("kinds", "")))
+    left: dict[str, int] = {}
+    for line in lines:
+        if line.startswith("PROOF_UNREACHED "):
+            shader = parse_line(line).get("shader", "?")
+            left[shader] = left.get(shader, 0) + 1
+    others: dict[str, list[int]] = {}
+    for line in lines:
+        if line.startswith("OTHER_RISE "):
+            fields = parse_line(line)
+            sums = others.setdefault(fields.get("place", "?"), [0, 0, 0])
+            for index, word in enumerate(("mesh", "canvas", "specialization")):
+                sums[index] += int(fields.get(word, "0"))
+    print("held kinds seen visible, with something to draw, in the camera's view at some place: %d of %d; not seen: %d" % (reached, held, held - reached))
+    print("  this is the most the tour shows: the GPU's own draw of a piece is not observed")
+    for shader, count in sorted(left.items(), key=lambda item: (-item[1], item[0])):
+        print("  not seen %s: %d" % (shader, count))
+    totals = {}
+    for fields in warm:
+        for word in ("rise_mesh", "rise_canvas", "rise_specialization"):
+            totals[word] = int(fields.get(word, "0"))
+    print("other pipeline rises (shown, not red): %s" % (" ".join("%s=%d" % item for item in totals.items()) or "none counted"))
+    for place, sums in sorted(others.items()):
+        print("  rise place=%s mesh=%d canvas=%d specialization=%d" % (place_name(place), *sums))
+    print("not proven by this tour (no leg draws them):")
+    for each in CANNOT_PROVE:
+        print("  - %s" % each)
+    if late_models:
+        print("model files read after Play opened: %d (not red here: the tour jumps beyond the Loading step's list; the table run stays red on it)" % late_models)
+    for line in red:
+        print("perf_tour.py: %s" % line, file=sys.stderr)
+    notes = [line.split(" ", 2)[2] for line in lines if line.startswith("TOUR_NOTE ")]
+    for note in notes:
+        print("  note: %s" % note)
+    if red:
+        print("every-place proof: RED")
+    else:
+        unseen = ", ".join(sorted(left)) or "none"
+        print("every-place proof: green for %d of %d held kinds (not seen: %s)" % (reached, held, unseen))
+    return 1 if red else 0
 
 
 def extract(args: argparse.Namespace) -> int:
@@ -195,6 +357,11 @@ def main() -> int:
     for name in ["commit", "machine", "mode", "preset", "caches", "method", "display"]:
         one.add_argument("--" + name, required=True)
     one.add_argument("--table", default=TABLE)
+    four = sub.add_parser("proof")
+    four.add_argument("run")
+    four.add_argument("--mode", required=True)
+    four.add_argument("--method", required=True)
+    four.add_argument("--tour", default=str(TOUR_JSON))
     two = sub.add_parser("compare")
     two.add_argument("before")
     two.add_argument("after")
@@ -202,7 +369,7 @@ def main() -> int:
     two.add_argument("--noise", type=float, default=5.0)
     two.add_argument("--table", default=TABLE)
     args = parser.parse_args()
-    return {"add": add, "compare": compare, "extract": extract}[args.command](args)
+    return {"add": add, "compare": compare, "extract": extract, "proof": proof}[args.command](args)
 
 
 if __name__ == "__main__":

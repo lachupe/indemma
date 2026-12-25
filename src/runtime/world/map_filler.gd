@@ -54,6 +54,7 @@ var _jobs := JobQueue.new()
 var _asked: Dictionary[Vector2i, bool] = {}
 var _renewing: Dictionary[Vector2i, bool] = {}
 var _shadows_stale: bool = true
+var _near_stale: bool = true
 var _levels := ChunkLevels.new()
 
 func _init() -> void:
@@ -135,14 +136,13 @@ func refresh(window: MapWindow) -> void:
 		if policy.enabled:
 			grown(lit(entered_seeds(policy)))
 	var wanted: String = _detail_word()
-	var kit: String = str(GraphicsSettings.room_build()["trees"])
-	var trees: String = kit + "|" + shadows_now()
+	var trees: String = NatureMeshes.made_for() + "|" + shadows_now()
 	var dial: Dictionary = DistanceDial.numbers(window.catalogue)
 	if wanted != _detail_seen or trees != _trees_seen or not is_same(dial, _dial):
 		_detail_seen = wanted
 		_dial = dial
 		if trees != _trees_seen:
-			NatureMeshes.follow_kit(kit)
+			NatureMeshes.follow_build()
 			_trees_seen = trees
 			_looks = NatureKit.trial_looks()
 			_shadows = shadows_now()
@@ -154,6 +154,7 @@ func refresh(window: MapWindow) -> void:
 		for chunk: Vector2i in chunks:
 			chunks[chunk].position = chunk_origin(chunk)
 		_player = Vector2i(1 << 30, 1 << 30)
+		_near_stale = true
 
 func prepare(policy: DiscoveryPolicy) -> void:
 	if _task >= 0:
@@ -255,7 +256,7 @@ func chunk_origin(chunk: Vector2i) -> Vector3:
 	return Vector3((chunk.x * CHUNK - _origin.x) * Grid.SIZE, -_origin.z * Grid.LEVEL_HEIGHT, -(chunk.y * CHUNK - _origin.y) * Grid.SIZE)
 
 func player_cell(window: MapWindow) -> Vector2:
-	if not window.catalogue.rooms.has(window.current):
+	if not window.catalogue.room_table.has(window.current):
 		return Vector2(_origin.x, _origin.y)
 	var here: Vector3 = window.center(window.current)
 	return Vector2(here.x / Grid.SIZE + _origin.x, -here.z / Grid.SIZE + _origin.y)
@@ -264,6 +265,9 @@ func build_near(window: MapWindow, most: int, now: bool = not threaded) -> void:
 	var wanted: Dictionary = detail_now()
 	var reach_cells: float = reach_now() / Grid.SIZE
 	var here: Vector2 = player_cell(window)
+	if not _near_stale and here == _here and reach_cells == _reach_cells:
+		return
+	_near_stale = false
 	_here = here
 	_reach_cells = reach_cells
 	for chunk: Vector2i in chunks.keys():
@@ -278,6 +282,8 @@ func build_near(window: MapWindow, most: int, now: bool = not threaded) -> void:
 			missing.append([far, chunk])
 	missing.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	var room: int = most if now else most - _asked.size()
+	if missing.size() > maxi(room, 0):
+		_near_stale = true
 	for k: int in range(mini(maxi(room, 0), missing.size())):
 		if now:
 			take_chunk(missing[k][1], pose_now(missing[k][1], wanted), wanted)
@@ -311,11 +317,16 @@ func ask_chunk(chunk: Vector2i, wanted: Dictionary) -> void:
 
 func took(posed: Dictionary, chunk: Vector2i) -> void:
 	_asked.erase(chunk)
+	_near_stale = true
 	var names: PackedStringArray = posed["missing"]
 	if not names.is_empty():
 		FrameBudget.begin(&"map_filler.learn")
 		learn(names)
 		FrameBudget.end(&"map_filler.learn")
+		if wanted_now(chunk) or _renewing.has(chunk):
+			ask_chunk(chunk, detail_now())
+		return
+	if _posed_from_old_facts(posed):
 		if wanted_now(chunk) or _renewing.has(chunk):
 			ask_chunk(chunk, detail_now())
 		return
@@ -328,6 +339,21 @@ func took(posed: Dictionary, chunk: Vector2i) -> void:
 		return
 	if wanted_now(chunk):
 		take_chunk(chunk, posed, detail_now())
+
+func _posed_from_old_facts(posed: Dictionary) -> bool:
+	var palettes: Dictionary = posed.get("palettes", {})
+	var gone: PackedStringArray = []
+	for key: String in palettes:
+		if not _facts.has(key):
+			gone.append(key)
+	if not gone.is_empty():
+		FrameBudget.begin(&"map_filler.learn")
+		learn(gone)
+		FrameBudget.end(&"map_filler.learn")
+	for key: String in palettes:
+		if bool((_facts[key] as Dictionary)["palette"]) != bool(palettes[key]):
+			return true
+	return false
 
 func take_posed() -> void:
 	var budget: FrameBudget = FrameBudget.shared()
@@ -347,14 +373,18 @@ func forget_asked() -> void:
 	_jobs.bump(JOBS)
 	_asked.clear()
 	_renewing.clear()
+	_near_stale = true
 
 func forget_meshes() -> void:
 	_meshes.clear()
 	_facts.clear()
+	for layer: MultiMeshInstance3D in shadow_layers.values():
+		layer.queue_free()
+	shadow_layers.clear()
 	forget_asked()
 
 func building() -> bool:
-	return not _asked.is_empty()
+	return visible and not _asked.is_empty()
 
 func pose_now(chunk: Vector2i, wanted: Dictionary, cached: bool = true) -> Dictionary:
 	var job: Dictionary = chunk_job(chunk, wanted, cached)
@@ -403,7 +433,7 @@ func learn(names: PackedStringArray) -> void:
 			continue
 		if fact.begins_with(FillerPose.FACT_KIND):
 			var kind: String = fact.trim_prefix(FillerPose.FACT_KIND)
-			_facts[fact] = {"height": NatureKit.height_of(kind), "radius": NatureKit.radius_of(kind) if NatureKit.has(kind) else 0.5}
+			_facts[fact] = {"height": NatureKit.height_of(kind), "radius": NatureMeshes.drawn_radius_of(kind) if NatureKit.has(kind) else 0.5}
 		else:
 			_facts[fact] = {"palette": DialRanks.palette_drawn(mesh_for(fact), null)}
 
@@ -420,6 +450,7 @@ func free_chunk(chunk: Vector2i) -> void:
 			_totals[key] = maxi(0, int(_totals.get(key, 0)) - own)
 			_extras[key] = maxi(0, int(_extras.get(key, 0)) - (layer.multimesh.instance_count - own))
 	chunks.erase(chunk)
+	_near_stale = true
 	_levels.drop(node)
 	capped.erase(chunk)
 	remove_child(node)
@@ -446,7 +477,7 @@ static func is_dead(kind: String) -> bool:
 
 func seed_name(seed: Vector2i) -> String:
 	var ids: Array = band.seed_ids(seed)
-	return str((_catalogue.rooms.get(str(ids[0]), {}) as Dictionary).get("name", "")) if not ids.is_empty() else ""
+	return _catalogue.room_table.name_of(str(ids[0])) if not ids.is_empty() else ""
 
 func take_chunk(chunk: Vector2i, posed: Dictionary, wanted: Dictionary) -> void:
 	_pieces[chunk] = posed["pieces"]
@@ -477,6 +508,7 @@ func take_chunk(chunk: Vector2i, posed: Dictionary, wanted: Dictionary) -> void:
 		capped[chunk] = left_out
 	chunk_builds += 1
 	_shadows_stale = true
+	_near_stale = true
 	KitLoad.when_in(ModelMeshes.under(node), _renew_chunk.bind(chunk, node.get_instance_id()))
 
 func _renew_chunk(chunk: Vector2i, id: int) -> void:
@@ -546,21 +578,25 @@ func make_layer(key: String, largest_scale: float, dial: bool = false) -> MultiM
 	return layer
 
 func mesh_for(key: String) -> Mesh:
-	return ModelMeshes.keep(_meshes, key, _make_mesh.bind(key))
+	return ModelMeshes.keep(_meshes, key, _make_mesh.bind(key), _forget_fact)
+
+func _forget_fact(key: String) -> void:
+	_facts.erase(key)
 
 func _make_mesh(key: String) -> Mesh:
 	var region: String = key.get_slice("|", 0)
-	var kind: String = key.get_slice("|", 1)
-	var source: Mesh = TerrainDressing.mesh_for(kind)
 	var patch: Dictionary = (_overlay.regions() as Dictionary).get(region, {})
-	var colours: Array = Palette.for_room(patch)
 	var canopy: bool = bool((band.specs.get(region, {}) as Dictionary).get("canopy", false))
+	return dressed(key.get_slice("|", 1), region, patch, canopy)
+
+static func dressed(kind: String, region: String, patch: Dictionary, canopy: bool) -> Mesh:
+	var source: Mesh = TerrainDressing.mesh_for(kind)
 	var copy: Mesh = GpuReadback.copy(source)
 	for surface: int in range(copy.get_surface_count()):
 		var own := source.surface_get_material(surface) as StandardMaterial3D
 		if own == null:
 			continue
-		var shaded: ShaderMaterial = Palette.shade(own, colours[0], float(colours[1]))
+		var shaded: ShaderMaterial = RegionTint.shade_for(own, patch, region)
 		if canopy and not is_dead(kind):
 			copy.surface_set_material(surface, Palette.crowned(Palette.canopy(shaded), source, surface))
 		else:

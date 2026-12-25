@@ -41,7 +41,7 @@ for kind in "${kinds[@]}"; do
   echo "export_bench.sh: exporting the $kind build to $out (minutes)" >&2
   if [[ -n $baked ]]; then
     rm -rf .godot/exported
-    display=(env -u DISPLAY -u WAYLAND_DISPLAY xvfb-run -a -s "-screen 0 1280x720x24")
+    display=(env -u DISPLAY -u WAYLAND_DISPLAY tools/xvfb.sh -s "-screen 0 1280x720x24")
     godot_args=(--display-driver x11 --rendering-driver vulkan --rendering-method "$baked")
   else
     display=() godot_args=(--headless)
@@ -51,6 +51,7 @@ for kind in "${kinds[@]}"; do
   ${display[@]+"${display[@]}"} nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-900}" ./run.sh "${godot_args[@]}" "--export-$kind" "$preset" "$out/indemma_$kind.x86_64" > "$out/export_$kind.log" 2>&1 \
     || exported=$?
   mv "$out/project.godot.kept" project.godot
+  (( exported != 69 )) || { echo "export_bench.sh: the display could not start, nothing was exported; see $out/export_$kind.log" >&2; exit 69; }
   (( exported == 0 )) || { echo "export_bench.sh: the $kind export failed; see $out/export_$kind.log" >&2; exit 1; }
   [[ -x "$out/indemma_$kind.x86_64" && -s "$out/indemma_$kind.pck" ]] \
     || { echo "export_bench.sh: no $kind build came out; see $out/export_$kind.log" >&2; exit 1; }

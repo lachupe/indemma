@@ -77,10 +77,27 @@
  "family": "mob",
  "id": "mob:old-man-willow",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Hoary_Withywindle_Willow_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "old man willow",
+    "willow",
+    "tree",
+    "weeping willow"
+   ],
+   "picture": "inventory-1223/hoary-withywindle-willow-tripo",
+   "shows": "Old Man Willow: great weeping willow with a face-like twisted trunk",
+   "source": "tripo-studio/supermobs-1119/old-man-willow",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "old man willow"

@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:mouse",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Mouse_Meshy.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "mouse",
+    "rat"
+   ],
+   "picture": "creatures/night/mouse",
+   "shows": "grey-brown mouse",
+   "source": "meshy/creatures-night/mouse",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -76,10 +76,29 @@
  "family": "mob",
  "id": "mob:unqalome-the-great-dark",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Unqalome_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "unqalome",
+    "wraith",
+    "ghost",
+    "spectre",
+    "shade",
+    "undead"
+   ],
+   "picture": "inventory-1223/unqalome-tripo",
+   "shows": "tall faceless hooded spectre in tattered dark grey wrappings",
+   "source": "tripo-studio/tc1222e/finished/E01-unqalome.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "unqalome the great dark"

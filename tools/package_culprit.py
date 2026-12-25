@@ -2,6 +2,7 @@
 """Which merged branch of a failed package a gate red belongs to (FIX.791 step 9c: a fix that passed its own gate lands).
 
     python3 tools/package_culprit.py --base=REV --reds=a_smoke,tests.test_x BRANCH [BRANCH ...]
+    python3 tools/package_culprit.py --base=REV --woken=bake/a.py,data/x/ BRANCH [BRANCH ...]
 
 tools/land_package.sh asks it when the package's quick gate is red: the reds are the gate record's `new_reds` (not shared
 with main), the branches the ones the package merged (origin/NAME), REV the main the package started from. A red belongs to
@@ -72,12 +73,27 @@ def culprits(base: str, reds: list[str], branches: list[str],
     return drop, owners
 
 
+def woke(base: str, woken: list[str], branches: list[str], root: Path = ROOT) -> list[str]:
+    """The branches whose own change (REV...origin/NAME) touches a file of `woken` (bake/needs.py waking_files(); a name ending in a slash is a
+    folder): the culprits of a bake step that failed on what woke it."""
+    def hit(path: str) -> bool:
+        return any(path == name or (name.endswith("/") and path.startswith(name)) for name in woken)
+    return [b for b in branches if any(hit(f) for f in git("diff", "--name-only", f"{base}...origin/{b}", root=root).split())]
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--base", required=True)
-    parser.add_argument("--reds", required=True, help="comma-separated: the gate record's new_reds")
+    parser.add_argument("--reds", help="comma-separated: the gate record's new_reds")
+    parser.add_argument("--woken", help="comma-separated: the files that woke the failed bake step (python3 -m bake.needs --wakes=STEP)")
     parser.add_argument("branches", nargs="+")
     args = parser.parse_args(argv)
+    if args.woken is not None:
+        found = woke(args.base, [w for w in args.woken.split(",") if w.strip()], args.branches)
+        print("\n".join(found))
+        return 0 if found else 1
+    if args.reds is None:
+        parser.error("--reds or --woken")
     reds = [r for r in args.reds.split(",") if r.strip()]
     if not reds:
         print("package_culprit: no red named: nothing to attribute", file=sys.stderr)

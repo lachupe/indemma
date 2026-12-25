@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:dais",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "dais",
+    "altar",
+    "orc altar"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-barbarian-diorama-bas",
+   "shows": "round cracked stone dais with skulls, horns and a fire bowl",
+   "source": "meshy/shortlist-2026-10-07/barbarian-diorama-bas",
+   "verdict": "candidate",
+   "why": "raw download"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

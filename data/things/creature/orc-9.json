@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:orc-9",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "orc man",
+    "scout",
+    "archer"
+   ],
+   "picture": "inventory-1223/orc-scout-male-meshy",
+   "shows": "lean hooded orc man with quiver, front and back views",
+   "source": "meshy/orc-figures-orc-scout-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

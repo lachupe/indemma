@@ -302,9 +302,9 @@ def validate(file):
         return "Expected overlay schema %d or %d in the found layer" % (overlay_schema.SCHEMA_V3, overlay_schema.SCHEMA)
     if not overlay_schema.is_found(file):
         return "Found layer has no header"
-    form = file["found"].get("format", layout_found.FORMAT)
-    if not overlay_check.finite_number(form) or int(form) > layout_found.FORMAT:
-        return "Found layer format %s is newer than %d" % (form, layout_found.FORMAT)
+    refused = found_fresh.format_error(file)
+    if refused:
+        return refused
     for section in file:
         if section not in layout_found.SECTIONS + ("world", "schema"):
             return "Unknown section '%s'" % section

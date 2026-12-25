@@ -91,10 +91,28 @@
  "family": "mob",
  "id": "mob:dead-knight",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Celepharn_Champion_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dead knight",
+    "knight",
+    "undead",
+    "wight",
+    "ghost"
+   ],
+   "picture": "inventory-1223/celepharn-champion-tripo",
+   "shows": "pale dead knight, long white hair, silver plate with star, mail, dark cloak",
+   "source": "tripo-studio/tc1222e/finished/E02-dead-knight.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "dead knight"

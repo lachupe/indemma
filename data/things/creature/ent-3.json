@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:ent-3",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "ent",
+    "old ent",
+    "tree man"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-lanternwood-guardian",
+   "shows": "tall shaggy tree creature with hanging moss and mushrooms",
+   "source": "meshy/shortlist-2026-10-07/lanternwood-guardian",
+   "verdict": "candidate",
+   "why": "raw download of 3 million triangles, not rigged (SHORTLIST.md)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

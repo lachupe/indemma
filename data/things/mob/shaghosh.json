@@ -65,10 +65,27 @@
  "family": "mob",
  "id": "mob:shaghosh",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Shaghosh_Durghash_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "shaghosh",
+    "orc",
+    "orc chieftain",
+    "uruk"
+   ],
+   "picture": "inventory-1223/shaghosh-durghash-tripo",
+   "shows": "Shaghosh: very broad black-clad orc captain, dark fur cloak",
+   "source": "tripo-studio/supermobs-1119/shaghosh",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "shaghosh"

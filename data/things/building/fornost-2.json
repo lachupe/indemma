@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:fornost-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "fornost",
+    "town",
+    "castle",
+    "ruins",
+    "map tile"
+   ],
+   "picture": "inventory-1223/fornost-v30-remesh50k",
+   "shows": "Fornost walled ruined-town tile, clean brown earth edges, about 49k triangles",
+   "source": "hi3d/fornost-v30-remesh50k",
+   "verdict": "rejected",
+   "why": "Fornost tile, retired by the user (data/things/building/fornost-tile.json): \"It looks real crappy\", \"does not look like it has proper size\""
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

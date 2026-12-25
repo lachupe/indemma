@@ -49,7 +49,7 @@ func run() -> void:
 	var again: Array[String] = []
 	var filled: Dictionary = BakedLayout.state_of(fresh.catalogue, again)
 	var grounds: Dictionary = {}
-	for id: String in laid.catalogue.rooms:
+	for id: String in laid.catalogue.room_table.ids():
 		if BakedLayout.baked_room(fresh.catalogue, id):
 			grounds[id] = BakedLayout.encode(fresh.layout.ground_record(id), again)
 	(filled["layout"] as Dictionary)["grounds"] = grounds
@@ -65,7 +65,7 @@ func run() -> void:
 			differing.append("%s / %s" % [before[i], after[i]])
 	check(before.size() == after.size() and differing.is_empty(), "every room and space stands where the bake laid it: %d of %d lines differ %s" % [
 		differing.size(), before.size(), differing.slice(0, 5)])
-	for id: String in laid.catalogue.rooms:
+	for id: String in laid.catalogue.room_table.ids():
 		if laid.layout.fall_cell(id) != fresh.layout.fall_cell(id) or laid.layout.storey_of(id) != fresh.layout.storey_of(id) \
 				or laid.layout.rect_of(id) != fresh.layout.rect_of(id) or laid.layout.beside(id, 0) != fresh.layout.beside(id, 0):
 			differing.append(id)
@@ -88,7 +88,7 @@ func _hold_every_class(layout: MapLayout) -> void:
 		held = held or not layout.paths[id].crossings.is_empty()
 	if held:
 		return
-	var ids: Array = layout.rooms.keys()
+	var ids: Array = layout.room_table.ids()
 	ids.sort()
 	var record := PathRecord.new()
 	record.kind = PathRecord.W
@@ -132,7 +132,7 @@ func _check_foreign_refused(laid: LayoutPipeline.LayoutResult) -> void:
 	var why: String = BakedFixture.layout_file(laid.catalogue, folder)
 	laid.layout.grounds.erase("foreign")
 	check(not why.is_empty() and not FileAccess.file_exists(BakedLayout.path_in(folder)), "the bake hands over no layout that would lose an object: %s" % why)
-	var ids: Array = laid.catalogue.rooms.keys()
+	var ids: Array = laid.catalogue.room_table.ids()
 	var stored := WorldRows.new()
 	stored.fill({"head": {"room_ids": PackedStringArray(ids), "world_cells": null}, "tables": {
 		BakedLayout.FIELD_TABLE: _table({"layout/found_moves": {BakedLayout.VALUE: {"held": {BakedLayout.REFERENCE: 0}}}}),

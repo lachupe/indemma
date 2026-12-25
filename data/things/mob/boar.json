@@ -126,7 +126,17 @@
     "pack": "tripo-studio-beasts-1-2026-10-27"
    },
    "job": "keep/tripo-studio/beasts-1/boar",
+   "judged_by": "source picture",
    "md5": "fb1646fa111829ca75ee13daaa19293e",
+   "names": [
+    "boar",
+    "wild boar",
+    "wild pig",
+    "sow"
+   ],
+   "picture": "things/mob/boar-model",
+   "shows": "big brown wild boar with tusks, standing",
+   "source": "tripo-studio/beasts-1/boar",
    "verdict": "accepted",
    "when": "2026-10-27",
    "why": "beasts-1: the most-met beasts; also on tusky boar"

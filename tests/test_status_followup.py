@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import status_board
 import status_dispatch
 import status_followup
 import status_messages
@@ -128,7 +129,8 @@ class Followup(unittest.TestCase):
         self.assertEqual(len(self.due()), 1)
         self.assertTrue(status_followup.review_holds(self.events, "fix/doors"))
         self.assertFalse(status_followup.review_holds(self.events, "fix/other"))
-        html = status_overview.issues(dict(records=[], events=self.events, machines=[], branches=[]), self.now)
+        data = dict(records=[], events=self.events, machines=[], branches=[])
+        html = status_overview.issues(data, self.now, found=status_board.attention(data, self.now))
         self.assertIn("Missing &lt;hinge&gt; test", html)
         self.assertNotIn("Checked plan", html)
         with self.assertRaises(ValueError):

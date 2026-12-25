@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:mossy-stone-kit",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "mossy stone kit",
+    "arch",
+    "pillar",
+    "ruined wall",
+    "door"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-create-a-realistic-pr",
+   "shows": "kit of 12 mossy grey-green stone pieces: arch frames, plank doors, pillars, ruined walls, floor slab",
+   "source": "meshy/shortlist-2026-10-07/create-a-realistic-pr",
+   "take_of": "meshy/kit-mossy-stone-pieces",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

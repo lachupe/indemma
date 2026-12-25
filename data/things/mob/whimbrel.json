@@ -92,10 +92,28 @@
  "family": "mob",
  "id": "mob:whimbrel",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Whimbrel_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "whimbrel",
+    "curlew",
+    "wader",
+    "shorebird",
+    "bird"
+   ],
+   "picture": "inventory-1223/whimbrel-tripo",
+   "shows": "whimbrel: brown streaked wading bird with long down-curved bill, striped head",
+   "source": "tripo-studio/tc1221/finished/040-whimbrel.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "whimbrel"

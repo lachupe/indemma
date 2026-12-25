@@ -116,7 +116,16 @@
     "pack": "tripo-studio-beasts-1-2026-10-27"
    },
    "job": "keep/tripo-studio/beasts-1/trained-horse",
+   "judged_by": "source picture",
    "md5": "2a2d4d25a35ba4ac09bb8572e64520b2",
+   "names": [
+    "horse",
+    "riding horse",
+    "trained horse"
+   ],
+   "picture": "things/mob/trained-horse-model",
+   "shows": "chestnut riding horse",
+   "source": "tripo-studio/beasts-1/trained-horse",
    "verdict": "accepted",
    "when": "2026-10-27",
    "why": "beasts-1: the most-met beasts; also on horse, docile horse"

@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:dunlending-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Dunlending_Sage_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dunlending",
+    "sage",
+    "shaman",
+    "elder",
+    "old man"
+   ],
+   "picture": "inventory-1223/dunlending-sage-male-meshy",
+   "shows": "old man with long grey hair and beard, fur mantle, bone necklace, pouches",
+   "source": "meshy/dunlending-figures-dunlending-sage-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

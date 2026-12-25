@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:elven-pier",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "elven pier",
+    "pier",
+    "jetty",
+    "quay lamp"
+   ],
+   "picture": "inventory-1223/elven-pier-head",
+   "shows": "pale stone pier head on arches with a curved lamp post",
+   "source": "meshy/elven-pier-head",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

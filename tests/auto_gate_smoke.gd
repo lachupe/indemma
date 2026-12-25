@@ -131,6 +131,7 @@ func the_reads() -> void:
 	reads.may_send = func() -> bool: return true
 	reads.send_package = func(package: String, payload: Variant) -> void: packages.append([package, payload])
 	reads.gate = gate
+	gate.reading_source = reads.reading
 	reads.listen(link)
 	var stat := CharStatRequest.new()
 	root.add_child(stat)
@@ -171,7 +172,10 @@ func the_reads() -> void:
 	reads.tick()
 	reads.tick()
 	check(packages.size() == 3 and (packages[2][1] as Dictionary).get("text") == "prac", "and goes after the quiet: %s" % [packages])
+	check(gate.auto_wait() == SessionGate.UNANSWERED, "the prac out, its reply not come: an automatic command waits: %s" % gate.auto_wait())
+	check(gate.read_wait().is_empty(), "while a read behind it still takes its turn in the queue")
 	link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": str((packages[2][1] as Dictionary)["id"]), "text": "prac", "status": "done", "lines": []}]])
+	check(gate.auto_wait() != SessionGate.UNANSWERED, "its reply come: no longer held for it")
 	t += 6.0
 	check(reads.ask("info MMXP", Callable(), AutoCommands.SOURCE_LEVEL) == QuietRead.Way.QUIET and packages.size() == 4, "a level check goes")
 	link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": str((packages[3][1] as Dictionary)["id"]), "text": "info MMXP", "status": "refused",

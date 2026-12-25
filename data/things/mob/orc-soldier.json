@@ -81,10 +81,25 @@
  "family": "mob",
  "id": "mob:orc-soldier",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Orc_Warrior_Defender_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "warrior"
+   ],
+   "picture": "inventory-1223/orc-warrior-defender-male-tripo",
+   "shows": "orc with topknot and beard, mail and plates",
+   "source": "tripo-studio/player-bodies/pb27",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "orc soldier"

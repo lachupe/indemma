@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:bear-3",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Beorning_Bear_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "bear",
+    "brown bear",
+    "beorning bear"
+   ],
+   "picture": "inventory-1223/beorning-bear-tripo",
+   "shows": "big shaggy brown bear",
+   "source": "tripo-studio/player-bodies/pb21",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -3,23 +3,19 @@ extends Node3D
 
 signal room_context_requested(screen_position: Vector2)
 signal middle_clicked(point: Vector2)
-## The app maps physical buttons to camera gestures. Preview leaves drag state to unhandled input.
-var map_pointer: Callable
+var pointer: CameraPointer
 var room_context_enabled: bool = false
 var look: MouseLook = null
-var context_press_active: bool = false
-var context_dragged: bool = false
-var context_motion: float = 0.0
 var touchpad_gestures: bool = true
 var alt_left_orbit: bool = true
 var touchpad_pan_speed: float = 1.0
-var _primary_down: bool = false
-var _primary_motion := Vector2.ZERO
-var _primary_dragged: bool = false
-var _middle_down: bool = false
-var _middle_dragged: bool = false
-var _middle_at := Vector2.ZERO
-var _alt_orbit_down: bool = false
+var _drag: MouseButton = MOUSE_BUTTON_NONE
+var _drag_alt: bool = false
+var _drag_ended: bool = false
+var _drag_dragged: bool = false
+var _drag_at := Vector2.ZERO
+var _drag_motion := Vector2.ZERO
+var _drag_path: float = 0.0
 const CONTEXT_DRAG_THRESHOLD: float = 6.0
 
 var camera := Camera3D.new()
@@ -831,23 +827,48 @@ func turn_by(relative: Vector2) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var button := event as InputEventMouseButton
-		if map_pointer.is_valid():
-			button = map_pointer.call(event, true) as InputEventMouseButton
-		if button.button_index == MOUSE_BUTTON_LEFT:
-			_primary_down = false
+		if pointer != null:
+			button = pointer.mapped(event, true) as InputEventMouseButton
+		if _drag == MOUSE_BUTTON_NONE or button.button_index != _drag:
+			return
 		if button.pressed:
-			if button.button_index == MOUSE_BUTTON_RIGHT:
-				context_press_active = false
-			elif button.button_index == MOUSE_BUTTON_MIDDLE:
-				_middle_down = false
-				_middle_dragged = false
-			elif button.button_index == MOUSE_BUTTON_LEFT:
-				_alt_orbit_down = false
-		elif is_inside_tree() and pointer_over_panel(get_viewport()):
-			if button.button_index == MOUSE_BUTTON_MIDDLE:
-				_middle_down = false
-			elif button.button_index == MOUSE_BUTTON_LEFT:
-				_alt_orbit_down = false
+			drop_drag()
+		else:
+			_drag_ended = true
+	elif event is InputEventMouseMotion and pointer != null:
+		pointer.prune((event as InputEventMouseMotion).button_mask, _drag)
+
+func drop_drag() -> void:
+	_drag = MOUSE_BUTTON_NONE
+	_drag_alt = false
+	_drag_ended = false
+	_drag_dragged = false
+	_drag_motion = Vector2.ZERO
+	_drag_path = 0.0
+
+func drags(role: MouseButton) -> bool:
+	return _drag == role and not _drag_ended
+
+func lose_pointer() -> void:
+	drop_drag()
+	if pointer != null:
+		pointer.clear()
+
+func set_map_input(on: bool) -> void:
+	set_process_unhandled_input(on)
+	if not on:
+		lose_pointer()
+
+func begin_drag(role: MouseButton, at: Vector2, alt: bool = false) -> void:
+	if _drag != MOUSE_BUTTON_NONE and _drag != role and not _drag_ended:
+		return
+	_drag = role
+	_drag_alt = alt
+	_drag_ended = false
+	_drag_dragged = false
+	_drag_at = at
+	_drag_motion = Vector2.ZERO
+	_drag_path = 0.0
 
 ## Whether the pointer stands over a panel or a window of the interface: the control under it stops the mouse, or
 ## stands inside one that does. Godot hands the wheel on through such a control unless it is taken
@@ -869,8 +890,8 @@ func handle_event(event: InputEvent) -> void:
 	_unhandled_input(event)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if map_pointer.is_valid():
-		event = map_pointer.call(event, false) as InputEvent
+	if pointer != null:
+		event = pointer.mapped(event, false)
 	if event is InputEventPanGesture:
 		var gesture := event as InputEventPanGesture
 		if touchpad_gestures and (look == null or not look.looking) and not (is_inside_tree() and pointer_over_panel(get_viewport())):
@@ -895,30 +916,33 @@ func _unhandled_input(event: InputEvent) -> void:
 			if is_inside_tree():
 				get_viewport().set_input_as_handled()
 			return
-		if alt_left_orbit and ((mouse.alt_pressed and (mouse.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0) or _alt_orbit_down):
+		if _drag != MOUSE_BUTTON_NONE and (mouse.button_mask & (1 << (_drag - 1))) == 0:
+			_drag_ended = true
+		var left: bool = (mouse.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0
+		if alt_left_orbit and left and drags(MOUSE_BUTTON_LEFT) and _drag_alt:
 			turn_by(mouse.relative)
 			update_camera()
 			if is_inside_tree():
 				get_viewport().set_input_as_handled()
 			return
-		if not map_pointer.is_valid() and mouse.shift_pressed and (mouse.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+		if pointer == null and mouse.shift_pressed and left:
 			pan(mouse.relative)
 			update_camera()
 			return
-		if _primary_down and (mouse.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
-			_primary_motion += mouse.relative
-			if not _primary_dragged and _primary_motion.length() < CONTEXT_DRAG_THRESHOLD:
+		if drags(MOUSE_BUTTON_LEFT) and not _drag_alt and left:
+			_drag_motion += mouse.relative
+			if not _drag_dragged and _drag_motion.length() < CONTEXT_DRAG_THRESHOLD:
 				return
-			_primary_dragged = true
-			pan(_primary_motion)
-			_primary_motion = Vector2.ZERO
+			_drag_dragged = true
+			pan(_drag_motion)
+			_drag_motion = Vector2.ZERO
 			if is_inside_tree():
 				get_viewport().set_input_as_handled()
 			update_camera()
 			return
-		if (mouse.button_mask & MOUSE_BUTTON_MASK_MIDDLE) != 0 or _middle_down:
-			if _middle_down and mouse.position.distance_to(_middle_at) > CONTEXT_DRAG_THRESHOLD:
-				_middle_dragged = true
+		if drags(MOUSE_BUTTON_MIDDLE) and (mouse.button_mask & MOUSE_BUTTON_MASK_MIDDLE) != 0:
+			if mouse.position.distance_to(_drag_at) > CONTEXT_DRAG_THRESHOLD:
+				_drag_dragged = true
 			pan(mouse.relative)
 			update_camera()
 			if is_inside_tree():
@@ -926,50 +950,47 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if (mouse.button_mask & MOUSE_BUTTON_MASK_RIGHT) != 0:
 			if room_context_enabled:
-				if not context_press_active: return
-				context_motion += mouse.relative.length()
-				if context_motion < CONTEXT_DRAG_THRESHOLD: return
-				context_dragged = true
+				if not drags(MOUSE_BUTTON_RIGHT): return
+				_drag_path += mouse.relative.length()
+				if not _drag_dragged and _drag_path < CONTEXT_DRAG_THRESHOLD: return
+				_drag_dragged = true
 			turn_by(mouse.relative)
 		update_camera()
 	elif event is InputEventMouseButton:
 		var button := event as InputEventMouseButton
 		if button.button_index == MOUSE_BUTTON_MIDDLE:
 			if button.pressed:
-				_middle_down = true
-				_middle_dragged = false
-				_middle_at = button.position
-			elif _middle_down:
-				var bare_click: bool = not _middle_dragged
-				_middle_down = false
+				begin_drag(MOUSE_BUTTON_MIDDLE, button.position)
+			elif _drag == MOUSE_BUTTON_MIDDLE:
+				var bare_click: bool = not _drag_dragged
+				drop_drag()
 				if bare_click:
 					middle_clicked.emit(button.position)
 			if is_inside_tree():
 				get_viewport().set_input_as_handled()
 			return
 		if button.button_index == MOUSE_BUTTON_LEFT:
-			_primary_down = button.pressed and map_pointer.is_valid()
-			_primary_motion = Vector2.ZERO
-			_primary_dragged = false
-		if button.button_index == MOUSE_BUTTON_LEFT and alt_left_orbit:
-			if button.pressed and button.alt_pressed:
-				_alt_orbit_down = true
-				if is_inside_tree():
-					get_viewport().set_input_as_handled()
-				return
-			if not button.pressed and _alt_orbit_down:
-				_alt_orbit_down = false
+			var orbit: bool = alt_left_orbit and button.pressed and button.alt_pressed
+			if button.pressed and (orbit or pointer != null):
+				begin_drag(MOUSE_BUTTON_LEFT, button.position, orbit)
+			elif _drag == MOUSE_BUTTON_LEFT:
+				var was_orbit: bool = _drag_alt
+				drop_drag()
+				if was_orbit and alt_left_orbit:
+					if is_inside_tree():
+						get_viewport().set_input_as_handled()
+					return
+			if orbit:
 				if is_inside_tree():
 					get_viewport().set_input_as_handled()
 				return
 		if room_context_enabled and button.button_index == MOUSE_BUTTON_RIGHT:
 			if button.pressed:
-				context_press_active = true
-				context_dragged = false
-				context_motion = 0.0
+				begin_drag(MOUSE_BUTTON_RIGHT, button.position)
 			else:
-				var clicked: bool = context_press_active and not context_dragged
-				context_press_active = false
+				var clicked: bool = _drag == MOUSE_BUTTON_RIGHT and not _drag_dragged
+				if _drag == MOUSE_BUTTON_RIGHT:
+					drop_drag()
 				if clicked:
 					if is_inside_tree():
 						get_viewport().set_input_as_handled()

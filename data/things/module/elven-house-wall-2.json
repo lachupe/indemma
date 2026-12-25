@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:elven-house-wall-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/elven_house/wall-plain.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elven house wall",
+    "plain wall",
+    "wall"
+   ],
+   "shows": "plain white plastered elven house wall on a low pale stone footing",
+   "source": "meshy/kit-elven/house-wall-plain",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

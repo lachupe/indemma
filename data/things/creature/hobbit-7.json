@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:hobbit-7",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Hobbit_Scout_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit",
+    "halfling",
+    "hobbit woman",
+    "scout",
+    "archer"
+   ],
+   "picture": "inventory-1223/hobbit-scout-female-meshy",
+   "shows": "hobbit woman with green cloak and skirt, quiver on the back, front and back views",
+   "source": "meshy/hobbit-figures-hobbit-scout-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

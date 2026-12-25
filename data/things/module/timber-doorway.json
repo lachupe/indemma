@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:timber-doorway",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/timber/gate.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "timber doorway",
+    "opening",
+    "door frame"
+   ],
+   "shows": "open doorway between plank walls with heavy dark timber posts and lintel",
+   "source": "meshy/kit-timber/doorway",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

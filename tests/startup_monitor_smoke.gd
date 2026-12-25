@@ -606,7 +606,7 @@ func check_real_load(map_path: String) -> void:
 	var by_id: Dictionary = {}
 	for row: Dictionary in shot["stages"]:
 		by_id[row["id"]] = row
-	check(int(by_id["map"]["done"]) == app.catalogue.rooms.size(), "the map's step counted the rooms")
+	check(int(by_id["map"]["done"]) == app.catalogue.room_table.size(), "the map's step counted the rooms")
 	check(int(by_id["layout"]["done"]) == app.layout.frames.spaces.size(), "the layout step counted the spaces read")
 	var graphics: Dictionary = by_id["graphics"]
 	check(graphics["id"] == "graphics" and graphics["state"] == "skipped" and "headless" in str(graphics["note"]),

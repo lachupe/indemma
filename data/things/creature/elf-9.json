@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:elf-9",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Elf_Caster_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "elf woman",
+    "noldor",
+    "caster"
+   ],
+   "picture": "inventory-1223/elf-caster-female-meshy",
+   "shows": "elf woman with long dark hair and circlet, olive gown, dark teal cloak",
+   "source": "meshy/elven-noldor-figures-elf-caster-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

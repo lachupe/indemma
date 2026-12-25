@@ -92,10 +92,26 @@
  "family": "mob",
  "id": "mob:king-crab",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Spiny_Crab_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "crab",
+    "king crab",
+    "spider crab"
+   ],
+   "picture": "inventory-1223/spiny-crab-tripo",
+   "shows": "king crab, orange-brown, spiny legs",
+   "source": "tripo-studio/tc1223/finished/P13.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "king crab"

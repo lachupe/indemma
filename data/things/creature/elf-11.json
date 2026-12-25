@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:elf-11",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Elf_Scout_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "silvan",
+    "wood elf",
+    "scout",
+    "woman"
+   ],
+   "picture": "inventory-1223/elf-scout-female-meshy",
+   "shows": "elf woman in grey-green hood and long cloak, leathers",
+   "source": "meshy/elven-silvan-figures-elf-scout-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

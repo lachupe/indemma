@@ -1,0 +1,40 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:cave-mouth",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "cave mouth",
+    "cave entrance"
+   ],
+   "picture": "inventory-1223/way-kit-way-cave-mouth-narrow",
+   "shows": "narrow cave mouth in a grey rock wall, the finished copy",
+   "source": "meshy/way-kit/Way_Cave_Mouth_Narrow.glb",
+   "take_of": "meshy/way-cave-mouth-narrow",
+   "verdict": "candidate"
+  },
+  {
+   "installed": {
+    "asset": "assets/props/meshy-ways/Way_Cave_Mouth_Narrow.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "cave mouth",
+    "cave entrance"
+   ],
+   "shows": "narrow cave mouth in rounded grey rock",
+   "source": "meshy/way-cave-mouth-narrow",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -29,6 +29,7 @@ extends "res://tests/test_support.gd"
 
 const Model = preload("res://src/runtime/hud/inventory_model.gd")
 const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
+const PLACED_ORDER: String = "res://tests/fixtures/placed_order.json"
 const CARRIED_ORDER: String = "res://tests/fixtures/carried_order.json"
 
 ## azazello.txt:474-496, as MMapper's ItemLines splits it (tests/inventory_smoke.gd's): slot, label, name.
@@ -119,7 +120,11 @@ func into(tab: String) -> Dictionary:
 
 ## Everything the model keeps, copied, to see that something left it as it was.
 func snapshot(model: Model) -> Array:
-	return [model.equipment.duplicate(true), model.inventory.duplicate(true), model.tabs.duplicate(true), model.contents.duplicate(true)]
+	var held: Dictionary = model.contents.duplicate(true)
+	for tab_id: String in held:
+		var one: Dictionary = held[tab_id]
+		one.erase("unplaced")
+	return [model.equipment.duplicate(true), model.inventory.duplicate(true), model.tabs.duplicate(true), held]
 
 func run() -> void:
 	check_listings()
@@ -133,6 +138,9 @@ func run() -> void:
 	check_events()
 	check_event_edges()
 	check_carried_order()
+	check_contained_order()
+	check_worn_order()
+	check_unsure_places()
 	check_find_and_forget()
 	print("inventory_model_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "all passed"])
 	end_test(1 if failed else 0)
@@ -601,6 +609,137 @@ func check_carried_order() -> void:
 			check(meant(listed, word, classifier) == i, "%s: listed, %s names row %d" % [one["name"], word, i])
 		items.free()
 	check(said > 10, "what has a word of its own keeps it: %d" % said)
+
+func check_words(model: Model, role: Dictionary, shown: Array, listed: Array, title: String) -> int:
+	var said: int = 0
+	for i: int in range(shown.size()):
+		var word: String = model.selector_of(role.merged({"index": i}))
+		if word.is_empty():
+			continue
+		said += 1
+		var at: int = meant(listed, word, sorter)
+		check(at >= 0 and str(listed[at]) == str(shown[i]), "%s: %s names %s and MUME takes %s" % [title, word, shown[i], listed[at] if at >= 0 else "nothing"])
+	return said
+
+func separate(held: Array) -> Dictionary:
+	return {"keyword": "backpack", "where": "used", "target": "equipment.backpack", "listingMode": "separate",
+		"items": held.map(func(name: String) -> Dictionary: return item(name))}
+
+func packed(held: Array, inventory: Array) -> Model:
+	var model := Model.new(sorter)
+	model.set_equipment([{"slot": "back", "label": "worn on back", "name": "a leather backpack", "count": 1}])
+	model.set_inventory(carried(inventory))
+	model.set_container(separate(held))
+	return model
+
+func check_contained_order() -> void:
+	var recorded: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PLACED_ORDER))
+	var said: int = 0
+	for one: Dictionary in recorded["contained"]:
+		var put_in: Array = one["events"].filter(func(event: Dictionary) -> bool: return event["action"] == "put")
+		var model: Model = packed(one["start"], put_in.map(func(event: Dictionary) -> String: return event["item"]))
+		for event: Dictionary in one["events"]:
+			check(model.apply_event(event.merged({"container": "a leather backpack"})), "%s: %s moves" % [one["name"], event])
+		var listed: Array = one["listed"]
+		var shown: Array = names(model.contents_of(BACKPACK_TAB).items)
+		check(shown == listed, "%s: the window's list is the one MUME gave next: %s" % [one["name"], shown])
+		said += check_words(model, {"role": "container", "tab": BACKPACK_TAB}, shown, listed, one["name"])
+		model.set_container(separate(listed))
+		for i: int in range(listed.size()):
+			check(meant(listed, model.selector_of(held_at(i)), sorter) == i, "%s: looked into again, row %d has its word" % [one["name"], i])
+	check(said > 10, "what no thing put in shares a word with keeps its own: %d" % said)
+
+func check_worn_order() -> void:
+	var recorded: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PLACED_ORDER))
+	var said: int = 0
+	for one: Dictionary in recorded["worn"]:
+		var rows := func(pairs: Array) -> Array:
+			return pairs.map(func(pair: Array) -> Dictionary: return {"slot": "", "label": pair[0], "name": pair[1], "count": 1})
+		var model := Model.new(sorter)
+		model.set_equipment(rows.call(one["start"]))
+		var put_on: Array = one["events"].filter(func(event: Dictionary) -> bool: return event["action"] == "wear")
+		model.set_inventory(carried(put_on.map(func(event: Dictionary) -> String: return event["item"])))
+		for event: Dictionary in one["events"]:
+			check(model.apply_event(event), "%s: %s moves" % [one["name"], event])
+		var listed: Array = one["listed"].map(func(pair: Array) -> String: return pair[1])
+		said += check_words(model, {"role": "equipment"}, names(model.equipment), listed, one["name"])
+		model.set_equipment(rows.call(one["listed"]))
+		check(not model.worn_unsure(), "%s: the next list leaves nothing unsure" % one["name"])
+		for i: int in range(listed.size()):
+			check(meant(listed, model.selector_of(worn_at(i)), sorter) == i, "%s: listed, row %d has its word" % [one["name"], i])
+	check(said > 30, "what no thing put on shares a word with keeps its own: %d" % said)
+
+func contained_words(model: Model, tab: String = BACKPACK_TAB) -> Array:
+	return range(model.contents_of(tab).items.size()).map(func(i: int) -> String: return model.selector_of(held_at(i, tab)))
+
+func worn_words(model: Model) -> Array:
+	return range(model.equipment.size()).map(func(i: int) -> String: return model.selector_of(worn_at(i)))
+
+func check_unsure_places() -> void:
+	var into_pack: Dictionary = {"container": "a leather backpack"}
+	var model: Model = packed(["a great helm", "a pot helm", "a lantern", "a rope"], ["an iron helm"])
+	check(contained_words(model) == ["helm", "2.helm", "lantern", "rope"], "listed, two helms are numbered: %s" % [contained_words(model)])
+	model.apply_event({"action": "put", "item": "an iron helm"}.merged(into_pack))
+	check(names(model.contents_of(BACKPACK_TAB).items)[0] == "an iron helm" and contained_words(model) == ["", "", "", "lantern", "rope"],
+		"a third put in leaves no helm a word, all else keeps its own: %s" % [contained_words(model)])
+	check(model.command_for(held_at(1), {"role": "inventory", "index": -1}).is_empty() and model.contents_unsure(BACKPACK_TAB)
+		and model.held_note(held_at(1)) == Model.LOOK_AGAIN and model.held_note(held_at(3)).is_empty(), "no get is sent for one, and the window can say why")
+	model.apply_event({"action": "get", "item": "an iron helm"}.merged(into_pack))
+	check(contained_words(model) == ["helm", "2.helm", "lantern", "rope"], "taken out again, the two are as they were: %s" % [contained_words(model)])
+	model = packed(["a pot helm", "a great helm", "a pot helm", "a rope"], [])
+	model.apply_event({"action": "get", "item": "a pot helm"}.merged(into_pack))
+	check(contained_words(model) == ["", "", "rope"], "one of two pot helms taken, nobody knows which is left where: %s" % [contained_words(model)])
+	model = packed(["a pot helm", "a rope"], ["a lantern"])
+	model.apply_event({"action": "put", "item": "something"}.merged(into_pack))
+	check(contained_words(model) == ["", ""], "something put in unseen may answer to any word")
+	model = packed(["a pot helm", "a rope"], ["a lantern"])
+	model.apply_event({"action": "put", "item": "a great helm"}.merged(into_pack))
+	check(contained_words(model) == ["", "rope"], "a helm put in that the inventory did not know of counts too")
+
+	model = packed(["a red potion", "a red potion", "a red potion", "a blue potion"], [])
+	model.apply_event({"action": "get", "item": "a red potion"}.merged(into_pack))
+	check(contained_words(model) == ["potion", "2.potion", "3.potion"], "one of three alike side by side: the order is known: %s" % [contained_words(model)])
+
+	var bags := Model.new(sorter)
+	bags.set_equipment([{"slot": "belt", "label": "worn on belt", "name": "a sable pouch", "count": 1},
+		{"slot": "belt", "label": "worn on belt", "name": "a small pouch", "count": 1}])
+	bags.set_inventory([])
+	bags.set_container({"keyword": "pouch", "where": "used", "target": "equipment.pouch", "listingMode": "separate", "items": [item("a ruby ring")]})
+	bags.set_container({"keyword": "pouch", "where": "used", "target": "equipment.2.pouch", "listingMode": "separate", "items": [item("an iron ring")]})
+	bags.apply_event({"action": "remove", "item": "a sable pouch"})
+	check(bags.contents_of("used|pouch|1").is_empty() and bags.contents_of("carried|pouch|1").is_empty(),
+		"a pouch taken off: the other, now the first, does not take over what it held")
+
+	var pouches := Model.new(sorter)
+	pouches.set_equipment([{"slot": "belt", "label": "worn on belt", "name": "a sable pouch", "count": 1},
+		{"slot": "belt", "label": "worn on belt", "name": "a sable pouch", "count": 1}])
+	pouches.set_inventory(carried(["a ruby ring"]))
+	for target: String in ["equipment.pouch", "equipment.2.pouch"]:
+		pouches.set_container({"keyword": "pouch", "where": "used", "target": target, "listingMode": "separate", "items": [item("an iron ring")]})
+	pouches.apply_event({"action": "put", "item": "a ruby ring", "container": "a sable pouch"})
+	check(contained_words(pouches, "used|pouch|1") == ["", ""] and contained_words(pouches, "used|pouch|2") == [""],
+		"put into one of two pouches of one name, the ring has no word in either")
+
+	var body := Model.new(sorter)
+	var fingers: Array = [{"slot": "finger", "label": "worn on finger", "name": "a ruby ring", "count": 1},
+		{"slot": "finger", "label": "worn on finger", "name": "an iron ring", "count": 1},
+		{"slot": "belt", "label": "worn on belt", "name": "a sable pouch", "count": 1}]
+	body.set_equipment(fingers)
+	body.set_inventory(carried(["a jade ring", "a small pouch"]))
+	body.apply_event({"action": "remove", "item": "a ruby ring"})
+	check(worn_words(body) == ["ring", "pouch"], "a ring taken off leaves the other its word: %s" % [worn_words(body)])
+	body.apply_event({"action": "wear", "item": "a jade ring", "slot": "finger"})
+	check(worn_words(body) == ["", "pouch", ""] and body.command_for(worn_at(0), {"role": "inventory", "index": -1}).is_empty()
+		and body.held_note(worn_at(0)) == Model.READING_WORN and body.container_target("used|pouch|1") == "equipment.pouch",
+		"another put on, neither is taken off until the next list, and the pouch still opens: %s" % [worn_words(body)])
+	body.apply_event({"action": "wear", "item": "a small pouch", "slot": "belt"})
+	check(body.container_target("used|pouch|1").is_empty() and body.worn_then_carried("equipment", 1).is_empty(), "nor is either pouch named after a second is worn")
+	body.set_equipment(fingers)
+	check(worn_words(body) == ["ring", "2.ring", "pouch"] and not body.worn_unsure(), "the next list gives the numbers back")
+	body.predict(worn_at(0), {"role": "inventory", "index": -1}, 1)
+	body.predict(carried_at(0), slot("finger"), 1)
+	body.revert()
+	check(worn_words(body) == ["ring", "2.ring", "pouch"], "and so does a move taken back: %s" % [worn_words(body)])
 
 func check_find_and_forget() -> void:
 	var model: Model = full()

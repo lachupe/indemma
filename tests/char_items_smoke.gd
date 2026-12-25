@@ -272,7 +272,8 @@ func doubt_checks() -> void:
 		each.on_item({"action": action, "item": "a great helm", "text": "No."})
 		check(not each.carried_doubted, "%s does not" % action)
 		each.free()
-	for case: Array in [["eat", "done", true, false], ["butcher", "done", true, true], ["scalp", "done", true, true], ["cook", "done", true, true],
+	for case: Array in [["eat", "done", true, false], ["quaff", "observed", true, false], ["quaff", "refused", false, false],
+			["draw", "observed", false, false], ["draw", "ambiguous", true, false], ["butcher", "done", true, true], ["scalp", "done", true, true], ["cook", "done", true, true],
 			["empty", "done", true, true], ["get", "unknown", true, false], ["put", "ambiguous", true, false], ["get", "refused", false, false],
 			["butcher", "refused", false, false], ["examine", "unknown", false, false], ["look", "done", false, false]]:
 		var each: CharItems = carrying(names)
@@ -351,6 +352,20 @@ func equal_things() -> void:
 	items.on_command({"id": "d1", "command": "drink flask", "action": "drink", "status": "pending"})
 	items.on_command({"id": "d1", "status": "unknown"})
 	check(words_of(items) == ["", "", "", "sword"], "a flask drunk may be gone, so no flask is counted: %s" % [words_of(items)])
+	items.free()
+	items = carrying(["a red potion", "a blue potion", "a long sword"])
+	items.on_command({"id": "q1", "command": "quaff potion", "action": "quaff", "status": "pending"})
+	items.on_command({"id": "q1", "status": "observed"})
+	check(items.carried_wanted() and words_of(items) == ["", "", "sword"], "a potion quaffed, MUME does not say which: the list is read again: %s" % [words_of(items)])
+	items.on_inventory(listed(["a blue potion", "a long sword"]))
+	check(names_of(items) == ["a blue potion", "a long sword"] and not items.carried_doubted, "and the potion is gone from it: %s" % [names_of(items)])
+	items.free()
+	items = carrying(["a great helm"])
+	items.on_command({"id": "w1", "command": "draw bow", "action": "draw", "status": "pending"})
+	check(words_of(items) == [""], "while a weapon is drawn the one in hand may come into the list: %s" % [words_of(items)])
+	items.on_item({"action": "remove", "item": "a plain blade", "text": "You remove a plain blade."})
+	items.on_command({"id": "w1", "status": "observed"})
+	check(names_of(items) == ["a plain blade", "a great helm"] and items.carried_doubted, "the weapon put away is carried: %s" % [names_of(items)])
 	items.free()
 	items = carrying(["a sable pouch", "a sable pouch", "a great helm"])
 	items.on_item({"action": "receive", "item": "a great helm", "text": "Bill gives you a great helm."})
@@ -439,6 +454,7 @@ func asking_checks() -> void:
 	var items: CharItems = CharItems.new()
 	items.classifier = ItemClassifier.new()
 	var reader := QuietRead.new()
+	settle_reads_at_once(reader)
 	reader.playing = true
 	reader.quiet = 1
 	var asked: Array[Dictionary] = []

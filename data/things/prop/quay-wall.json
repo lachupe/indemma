@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:quay-wall",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-elven/Elven_Quay_Edge.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "quay wall",
+    "quay edge",
+    "harbour wall"
+   ],
+   "shows": "pale carved elven quay wall, dark with water in its lower half",
+   "source": "meshy/elven-quay-edge",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

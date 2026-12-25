@@ -27,7 +27,7 @@ func run() -> void:
 	var map := MapCatalogue.new()
 	map.index_room(room("1", "Great Cavern", [0, 0, 0], {"east": "2", "north": "4", "south": "5"}, ["south"]))
 	map.index_room(room("2", "Great Cavern", [1, 0, 0], {"west": "1", "east": "3", "north": "6", "south": "7"}))
-	map.index_room(room("3", "The Pool", [2, 0, 0], {"west": "2", "east": "8"}))
+	map.index_room(room("3", "Tunnel Pool", [2, 0, 0], {"west": "2", "east": "8"}))
 	map.index_room(room("4", "A Shop", [0, 1, 0], {"south": "1"}, [], ["SHOP"]))
 	map.index_room(room("5", "Store Room", [0, -1, 0], {"north": "1"}, ["north"]))
 	map.index_room(room("6", "Carved Hall", [1, 1, 0], {"south": "2"}))
@@ -48,7 +48,7 @@ func run() -> void:
 		"the pool open onto the hall is one ceiling with it, under its dark: %s" % [RoomCeiling.hall_of(map, overlay, "3")])
 	check(bool(RoomCeiling.outline_of(map, overlay, "3").get("unseen", false)), "the pool's ceiling is out of sight, as the hall's")
 	for id: String in ["4", "5", "6", "7", "8"]:
-		check(RoomCeiling.hall_of(map, overlay, id).is_empty(), "room %s %s keeps its own ceiling" % [id, map.rooms[id].get("name", "")])
+		check(RoomCeiling.hall_of(map, overlay, id).is_empty(), "room %s %s keeps its own ceiling" % [id, map.room_table.name_of(id)])
 	var risen := MapOverlay.new()
 	for id: String in ["1", "2"]:
 		risen.set_room_entry(id, {"ceiling_hall": "h2", "ceiling_rise": 6.0, "masonry": "natural"})
@@ -74,6 +74,17 @@ func run() -> void:
 	var high: Dictionary = RoomCeiling.outline_of(map, dark_high, "8")
 	check(bool(high.get("unseen", false)), "a dark said with a rise is still the dark: %s" % [high])
 	check(float(high["lift"]) <= RoomCeiling.LIFT_MOST_UNDER + 0.01, "on the world's land it is capped as under rock: lift %.2f" % float(high["lift"]))
+	var worked := MapOverlay.new()
+	for id: String in ["1", "2"]:
+		worked.set_room_entry(id, {"ceiling_hall": "h3", "masonry": "worked", "materials": {"roof": "stone", "how": {"roof": "implied"}}})
+	worked.set_room_entry("3", {"masonry": "worked", "materials": {"roof": "stone", "how": {"roof": "implied"}}})
+	check_eq(BakedFixture.layout(map, worked), "", "the made-up map's layout is baked under worked")
+	check_eq(BakedFixture.ways(map, worked), "", "the made-up map's edges are baked")
+	check(str(RoomCeiling.hall_of(map, worked, "3").get("id", "")) == str(RoomCeiling.hall_of(map, worked, "1").get("id", "x")), "the pool of the same walls is joined to the worked hall")
+	var made: Dictionary = {}
+	for id: String in ["1", "2", "3"]:
+		made[id] = [RoomCeiling.ceiling_kind(map, worked, id), RoomCeiling.ceiling_look(map, worked, id)]
+	check(made["1"] == made["2"] and made["2"] == made["3"], "a hall and its joined room keep one ceiling and one look: %s" % [made])
 	if failed:
 		end_test(1)
 		return

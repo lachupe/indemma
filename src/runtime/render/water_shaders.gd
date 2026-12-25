@@ -5,6 +5,7 @@ const SURFACE_PLAIN: Shader = preload("res://src/runtime/world/shaders/water_sur
 const SURFACE_SSR: Shader = preload("res://src/runtime/world/shaders/water_surface_ssr.gdshader")
 const REACH_PLAIN: Shader = preload("res://src/runtime/world/shaders/water_reach.gdshader")
 const REACH_SSR: Shader = preload("res://src/runtime/world/shaders/water_reach_ssr.gdshader")
+const WAVES: Texture2D = preload("res://assets/noise/wave_tile.png")
 const SURFACE_GROUP: StringName = &"water_surface_meshes"
 const REACH_GROUP: StringName = &"water_reach_nodes"
 
@@ -20,14 +21,20 @@ static func reach_shader() -> Shader:
 static func is_surface_shader(shader: Shader) -> bool:
 	return shader == SURFACE_PLAIN or shader == SURFACE_SSR
 
+static func apply_inputs(material: ShaderMaterial, inputs: Dictionary) -> void:
+	for name: Variant in inputs:
+		material.set_shader_parameter(StringName(name), inputs[name])
+
 static func bind_surface(node: MeshInstance3D, material: ShaderMaterial) -> ShaderMaterial:
 	material.shader = surface_shader()
+	material.set_shader_parameter(&"wave_tile", WAVES)
 	node.material_override = material
 	node.add_to_group(SURFACE_GROUP)
 	return material
 
 static func bind_reach(node: Node, material: ShaderMaterial) -> ShaderMaterial:
 	material.shader = reach_shader()
+	material.set_shader_parameter(&"wave_tile", WAVES)
 	node.add_to_group(REACH_GROUP)
 	return material
 

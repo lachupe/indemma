@@ -29,8 +29,8 @@ const THINGS: Array[String] = ["mob", "player", "item", "door", "room"]
 class Chord extends RefCounted:
 	var text: String = ""
 	var keycode: Key = KEY_NONE
-	## Read by the key's position (the keypad's digits) rather than its meaning.
 	var physical: bool = false
+	var pad: bool = false
 	var ctrl: bool = false
 	var shift: bool = false
 	var alt: bool = false
@@ -59,13 +59,11 @@ class Chord extends RefCounted:
 	static func on_keypad(code: Key) -> bool:
 		return code >= KEY_KP_MULTIPLY and code <= KEY_KP_9
 
-	## Whether a press of it would type a character into a field: no Ctrl, Alt or Meta, and a key that prints.
 	func types_a_character() -> bool:
-		return not (ctrl or alt or meta) and not physical and keycode >= KEY_SPACE and keycode <= KEY_ASCIITILDE
+		return not (ctrl or alt or meta) and keycode >= KEY_SPACE and keycode <= KEY_ASCIITILDE
 
-	## As the menu and the help show it: "Ctrl+T", "keypad 8".
 	func shown() -> String:
-		return text.replace("Keypad ", "keypad ").replace("Escape", "Esc").replace("BracketLeft", "[") \
+		return text.replace("Physical QuoteLeft", "key left of 1").replace("Keypad ", "keypad ").replace("Escape", "Esc").replace("BracketLeft", "[") \
 			.replace("BracketRight", "]").replace("Comma", ",").replace("Period", ".").replace("Delete", "Del")
 
 	## An event that is this chord, for the tests and the keys window's preview.
@@ -115,6 +113,8 @@ static func keycode_named(written: String) -> Key:
 static func modifier_word(written: String) -> Key:
 	return MODIFIER_WORDS.get(written.strip_edges().to_lower(), KEY_NONE) as Key
 
+const POSITION_WORD: String = "physical "
+
 ## "Ctrl+Shift+Keypad 8" as a Chord, or null when the key's name is not one.
 static func parse_chord(text: String) -> Chord:
 	var chord := Chord.new()
@@ -138,16 +138,20 @@ static func parse_chord(text: String) -> Chord:
 		if rest.is_valid_int() and rest.length() == 1:
 			chord.keycode = (KEY_KP_0 + int(rest)) as Key
 			chord.physical = true
+			chord.pad = true
 		else:
 			chord.keycode = keycode_named("Kp " + rest.capitalize())
 			# The pad's other keys by position too (its dot is Delete with Num Lock off), its Enter among them: a pad key acts
 			# while the command line is typed into (Keypad Enter held is the stat peek, FEAT.479).
 			chord.physical = true
+			chord.pad = true
 	else:
-		chord.keycode = keycode_named(key_name)
+		chord.physical = lowered.begins_with(POSITION_WORD)
+		var plain: String = key_name.substr(POSITION_WORD.length()).strip_edges() if chord.physical else key_name
+		chord.keycode = keycode_named(plain)
 		# Godot's names are joined ("PageUp", "NumLock"): "Page Up" and "Page_Up" are read as them too.
 		if chord.keycode == KEY_NONE:
-			chord.keycode = keycode_named(key_name.replace("_", "").replace(" ", ""))
+			chord.keycode = keycode_named(plain.replace("_", "").replace(" ", ""))
 	if chord.keycode == KEY_NONE:
 		return null
 	var mods: Array[String] = []
@@ -235,7 +239,7 @@ func lay_one(layer: InputProfile) -> void:
 		if holding != key:
 			_bound.erase(holding)
 		_slots[slot] = key
-		_bound[key] = {"command": command, "source": layer.name, "spec": spec}
+		_bound[key] = {"command": command, "source": layer.name, "spec": spec, "rank": laid}
 
 ## A `#list` line's options, "world, log" as ["world", "log"]: trimmed, lower case, none twice.
 static func list_options(written: String) -> PackedStringArray:
@@ -271,7 +275,7 @@ func refusal(key: String, command: String) -> String:
 		return ""
 	if spec.mouse and context != PLAY:
 		return "Mouse bindings use the Play context"
-	if command in ["#camera primary", "#camera orbit", "#camera pan"] and (not spec.mouse or is_wheel(spec.button) or not spec.on.is_empty()):
+	if command in ["#camera primary", "#camera orbit", "#camera pan"] and (not spec.mouse or CameraPointer.is_wheel(spec.button) or not spec.on.is_empty()):
 		return "Bind a drag to a mouse button without a target"
 	if spec.mouse or is_combo(spec):
 		return ""
@@ -305,16 +309,24 @@ func taken() -> Array[Dictionary]:
 
 # -- Answers ---------------------------------------------------------------------------------------------------------
 
-## The command a key press is in a context, "" for none (or unbound, or a developer command with the switch off).
-func command_for(context: String, event: InputEventKey) -> String:
+func answering(context: String, event: InputEventKey, released: bool = false) -> Dictionary:
+	var best: Dictionary = {}
+	var best_rank: int = -1
 	for key: String in _bound:
 		if not key.begins_with(context + "|"):
 			continue
-		var entry: Dictionary = _bound[key]
-		if key_matches(entry["spec"], event):
-			var command: String = entry["command"]
-			return command if live(command) else ""
-	return ""
+		var spec: Spec = _bound[key]["spec"]
+		if not (release_matches(spec, event) if released else key_matches(spec, event)):
+			continue
+		var rank: int = int(_bound[key]["rank"]) * 2 + (0 if spec.chord.physical and not spec.chord.pad else 1)
+		if rank > best_rank:
+			best = _bound[key]
+			best_rank = rank
+	return best
+
+func command_for(context: String, event: InputEventKey) -> String:
+	var command: String = str(answering(context, event).get("command", ""))
+	return command if live(command) else ""
 
 ## Whether a play key press is bound exactly to `command`.
 func is_bound_to(event: InputEventKey, command: String) -> bool:
@@ -323,50 +335,36 @@ func is_bound_to(event: InputEventKey, command: String) -> bool:
 func opens_a_window(event: InputEventKey) -> bool:
 	return first_word(normal(command_for(PLAY, event))) == WindowRegistry.COMMAND
 
-## Whether a context binds a key press at all (an unbound entry counts: it hides what is under it).
 func binds(context: String, event: InputEventKey) -> bool:
-	for key: String in _bound:
-		if key.begins_with(context + "|") and key_matches(_bound[key]["spec"], event):
-			return true
-	return false
+	return not answering(context, event).is_empty()
 
-## The play command of a keypad key (read by position, ahead of the GUI), "" for any other key.
 func pad_command(event: InputEventKey) -> String:
-	for key: String in _bound:
-		var entry: Dictionary = _bound[key]
-		var spec: Spec = entry["spec"]
-		if key.begins_with(PLAY + "|") and key_matches(spec, event) and spec.chord.physical:
-			return str(entry["command"]) if live(str(entry["command"])) else ""
-	return ""
+	return command_for(PLAY, event) if on_pad(event) else ""
 
-## Whether a key is on the movement pad: any keypad chord the play context binds.
 func on_pad(event: InputEventKey) -> bool:
-	for key: String in _bound:
-		var spec: Spec = _bound[key]["spec"]
-		if key.begins_with(PLAY + "|") and key_matches(spec, event) and spec.chord.physical \
-				and not str(_bound[key]["command"]).is_empty():
-			return true
-	return false
+	var entry: Dictionary = answering(PLAY, event)
+	return not entry.is_empty() and (entry["spec"] as Spec).chord.pad and not str(entry["command"]).is_empty()
+
+func by_position(event: InputEventKey) -> bool:
+	var entry: Dictionary = answering(PLAY, event)
+	if entry.is_empty():
+		return false
+	var chord: Chord = (entry["spec"] as Spec).chord
+	return chord.physical and not chord.pad and not (chord.ctrl or chord.alt or chord.meta)
 
 func global_command(event: InputEventKey) -> String:
 	return command_for(GLOBAL, event)
 
-## A key press's binding in a context, for KeyPresses: {"command", "when": "" (the default rule), "press" or "hold"},
-## {} for none (an unbound entry, or a developer command with the switch off, gives "" as its command).
 func press_binding(context: String, event: InputEventKey) -> Dictionary:
-	for key: String in _bound:
-		if key.begins_with(context + "|") and key_matches(_bound[key]["spec"], event):
-			var command: String = _bound[key]["command"]
-			return {"command": command if live(command) else "", "when": (_bound[key]["spec"] as Spec).event}
-	return {}
+	var entry: Dictionary = answering(context, event)
+	if entry.is_empty():
+		return {}
+	var command: String = entry["command"]
+	return {"command": command if live(command) else "", "when": (entry["spec"] as Spec).event}
 
-## A key's `release:` command in a context, "" for none.
 func release_command(context: String, event: InputEventKey) -> String:
-	for key: String in _bound:
-		if key.begins_with(context + "|") and release_matches(_bound[key]["spec"], event):
-			var command: String = _bound[key]["command"]
-			return command if live(command) else ""
-	return ""
+	var command: String = str(answering(context, event, true).get("command", ""))
+	return command if live(command) else ""
 
 ## The play context's bound combos (FEAT.45, FEAT.478): {keys: [Key, Key], ctrl, alt, shift, meta, command, text}.
 func combos() -> Array[Dictionary]:
@@ -403,46 +401,6 @@ func camera_button(button: InputEventMouseButton) -> MouseButton:
 		plain.button_index = button.button_index
 		bound = mouse_binding(of_mouse(plain))
 	return CAMERA_BUTTONS.get(bound[1], MOUSE_BUTTON_NONE)
-
-static func is_wheel(button: MouseButton) -> bool:
-	return button in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]
-
-class Pointer extends RefCounted:
-	var bindings: InputBindings
-	var held: Dictionary[MouseButton, MouseButton] = {}
-
-	func mapped(event: InputEvent, preview: bool = false) -> InputEvent:
-		if bindings == null:
-			return event
-		if event is InputEventMouseButton:
-			var button := event as InputEventMouseButton
-			var physical: MouseButton = button.button_index
-			var role: MouseButton
-			if not button.pressed and held.has(physical):
-				role = held[physical]
-				if not preview:
-					held.erase(physical)
-			else:
-				role = bindings.camera_button(button)
-				if not preview and button.pressed and not InputBindings.is_wheel(physical):
-					held[physical] = role
-			if role == physical:
-				return button
-			var mapped_button := button.duplicate() as InputEventMouseButton
-			mapped_button.button_index = role
-			return mapped_button
-		if event is InputEventMouseMotion:
-			var motion := event as InputEventMouseMotion
-			var mask: int = 0
-			for physical: MouseButton in held:
-				var role: MouseButton = held[physical]
-				if role != MOUSE_BUTTON_NONE and motion.button_mask & (1 << (physical - 1)):
-					mask |= 1 << (role - 1)
-			if mask != motion.button_mask:
-				var mapped_motion := motion.duplicate() as InputEventMouseMotion
-				mapped_motion.button_mask = mask as MouseButtonMask
-				return mapped_motion
-		return event
 
 ## Who laid a key's binding: "system", "include:NAME", "core", "character:NAME"; "" for none.
 func source_of(key: String) -> String:
@@ -603,6 +561,8 @@ static func _parse_input(written: String) -> Spec:
 		var named: String = key_name(spec.chord.keycode)
 		if named.begins_with("Kp "):
 			named = "Keypad " + named.trim_prefix("Kp ")
+		elif spec.chord.physical:
+			named = "Physical " + named
 		var mods: String = spec.chord.text.substr(0, spec.chord.text.length() - last.length())
 		var again: Chord = parse_chord(mods + named)
 		if again != null and again.keycode == spec.chord.keycode:

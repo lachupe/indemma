@@ -24,6 +24,7 @@ job_begin() {
   printf '%s %s %s\n' "$identity" "${log:--}" "$*" > "$dir/$name.job.$$" || return 1
   [[ ! -e "$dir/$name.status" ]] || mv -f "$dir/$name.status" "$dir/$name.status.old"
   echo "$(uname -n) $(readlink /proc/self/ns/pid 2>/dev/null || echo -)" > "$dir/$name.host.$$" && mv -f "$dir/$name.host.$$" "$dir/$name.host"
+  run_record started --kind=job "--name=$name" "--command=$*"
   mv -f "$dir/$name.who.$$" "$dir/$name.who" && mv -f "$dir/$name.job.$$" "$dir/$name.job" || return 1
   job_current="$dir/$name"
 }
@@ -68,9 +69,10 @@ job_queue_wait() {
   echo "$(date +%s%N) $$ $(proc_start $$) waiting" > "$dir/$name.$$" && mv -f "$dir/$name.$$" "$dir/$name" || return 1
   job_queue_entry="$dir/$name"
   until job_queue_free "$name"; do
-    [[ "$said" == "$job_queue_why" ]] || { echo "job.sh: $name waits: $job_queue_why"; said="$job_queue_why"; }
+    [[ "$said" == "$job_queue_why" ]] || { echo "job.sh: $name waits: $job_queue_why"; said="$job_queue_why"; run_record asked "--for=the job queue: $job_queue_why"; }
     sleep "${JOB_QUEUE_POLL:-5}"
   done
   sed -i 's/ waiting$/ running/' "$dir/$name"
+  run_record started
   echo "job.sh: $name starts (first in the queue, no package, memory pressure low)"
 }

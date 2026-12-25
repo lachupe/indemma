@@ -1,0 +1,45 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-19",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Troll_Cave_Warrior_Male_10k_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "cave troll",
+    "warrior"
+   ],
+   "picture": "inventory-1223/troll-cave-warrior-male-10k-tripo",
+   "shows": "huge scarred pale troll with spiked pauldrons",
+   "source": "tripo-studio/player-bodies/pb35",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Troll_Cave_Warrior_Male_2_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "cave troll",
+    "warrior"
+   ],
+   "picture": "inventory-1223/troll-cave-warrior-male-2-tripo",
+   "shows": "huge scarred pale troll with spiked pauldrons",
+   "source": "tripo-studio/player-bodies/pb35",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

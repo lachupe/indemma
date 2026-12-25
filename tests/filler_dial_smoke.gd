@@ -19,6 +19,21 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/filler_dial_smoke.gd
 
 const MapFillerScript = preload("res://src/runtime/world/map_filler.gd")
+const POLLS_MOST: int = 10000
+
+class HeldReader:
+	extends KitLoad.Reader
+
+	var done: bool = false
+
+	func ask(_resolved: String) -> bool:
+		return true
+
+	func status(_resolved: String) -> ResourceLoader.ThreadLoadStatus:
+		return ResourceLoader.THREAD_LOAD_LOADED if done else ResourceLoader.THREAD_LOAD_IN_PROGRESS
+
+	func take(resolved: String) -> Resource:
+		return ResourceLoader.load(resolved)
 
 var failed: bool = false
 var dial: Dictionary = {}
@@ -27,8 +42,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String) ->
 	map.index_room({"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {},
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain]}, "exits": {}})
 
-func run() -> void:
-	dial = DistanceDial.numbers()
+func wood() -> Array:
 	var map := MapCatalogue.new()
 	var overlay := MapOverlay.new()
 	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/overlays/regions.json"))
@@ -46,6 +60,14 @@ func run() -> void:
 			add_room(map, id, Vector3i(x, y - 5, 0), "FOREST")
 			overlay.set_room_entry(id, {"region": "mirkwood"})
 			rooms[Vector2i(x, y - 5)] = id
+	return [map, overlay]
+
+func run() -> void:
+	await late_model_equals_early()
+	dial = DistanceDial.numbers()
+	var made: Array = wood()
+	var map: MapCatalogue = made[0]
+	var overlay: MapOverlay = made[1]
 	var window := MapWindow.new()
 	root.add_child(window)
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
@@ -382,3 +404,69 @@ func over_ground_min(batch: MultiMeshInstance3D, ground: Callable) -> float:
 	for pose: Transform3D in BatchPoses.of(batch):
 		low = minf(low, float(ground.call(Vector3(pose.origin.x, 0.0, pose.origin.z))))
 	return low
+
+func layer_lines(filler: Node) -> PackedStringArray:
+	var found: PackedStringArray = []
+	for chunk: Vector2i in filler.chunks:
+		for child: Node in filler.chunks[chunk].get_children():
+			var layer := child as MultiMeshInstance3D
+			if layer != null:
+				found.append("%s %s %d %d %s" % [chunk, str(layer.get_meta("key", "")), layer.multimesh.instance_count,
+					int(layer.get_meta(DialRanks.BASE, -1)), var_to_str(BatchPoses.of(layer))])
+	found.sort()
+	return found
+
+func late_model_equals_early() -> void:
+	var held := HeldReader.new()
+	var was: KitLoad.Reader = KitLoad.reader
+	KitLoad.reader = held
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var made: Array = wood()
+	var window := MapWindow.new()
+	root.add_child(window)
+	check_eq(BakedFixture.layout(made[0], made[1]), "", "the late model's made-up layout is baked")
+	window.configure(made[0], made[1], "13")
+	await await_frames_until(func() -> bool: return window.drawn_whole())
+	var filler: Node = window.map_filler
+	filler.detail = "normal"
+	filler.threaded = false
+	filler.tree_shadows = "off"
+	filler.set("_version", -1)
+	filler.build_all(window)
+	var standing: int = ModelMeshes.waiting()
+	check(standing > 0, "the chunk was first drawn with stand-ins: %d meshes wait for their model" % standing)
+	var all: Array = filler.chunks.keys()
+	all.sort()
+	for at: int in range(1, all.size(), 2):
+		filler.free_chunk(all[at])
+	filler.forget_asked()
+	filler.threaded = true
+	filler.set_process(false)
+	filler.build_near(window, 1 << 20, false)
+	check(filler.building(), "chunks without their model were asked on a worker before it came")
+	held.done = true
+	var polls: int = 0
+	while (ModelMeshes.waiting() > 0 or KitLoad.pending() > 0 or KitLoad.in_flight() > 0) and polls < POLLS_MOST:
+		KitLoad.poll()
+		await process_frame
+		polls += 1
+	check_eq(ModelMeshes.waiting(), 0, "every model came")
+	filler.set_process(true)
+	var drawn_all: bool = await await_frames_until(func() -> bool: return not filler.building() and filler.chunks.size() == all.size())
+	check(drawn_all, "every chunk was drawn again after its model came: %d of %d" % [filler.chunks.size(), all.size()])
+	filler.threaded = false
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	KitLoad.reader = was
+	var late: PackedStringArray = layer_lines(filler)
+	var late_extras: int = filler.extra_count()
+	filler.forget_meshes()
+	ModelMeshes.forget("")
+	filler.clear_chunks()
+	filler.build_all(window)
+	var early: PackedStringArray = layer_lines(filler)
+	check(late_extras > 0 and late_extras == filler.extra_count(),
+		"a chunk first drawn with stand-ins has the extra trees of one built with the models in: %d and %d" % [late_extras, filler.extra_count()])
+	check(not early.is_empty() and late == early,
+		"a chunk first drawn with stand-ins and renewed equals one built with the models in (%d and %d layers)" % [late.size(), early.size()])
+	window.queue_free()
+	await process_frame

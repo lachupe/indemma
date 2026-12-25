@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:dwarf-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Dwarf_Noble_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarf",
+    "dwarf noble",
+    "dwarf woman",
+    "lady"
+   ],
+   "picture": "inventory-1223/dwarf-noble-female-meshy",
+   "shows": "red-haired bearded dwarf in crimson fur-edged coat over mail",
+   "source": "meshy/dwarven-figures-dwarf-noble-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

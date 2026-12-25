@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:rock-steps-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "rock steps",
+    "stairs"
+   ],
+   "picture": "inventory-1223/way-kit-way-rock-cut-steps",
+   "shows": "rock-cut steps, the finished copy",
+   "source": "meshy/way-kit/Way_Rock_Cut_Steps.glb",
+   "take_of": "meshy/way-rock-cut-steps",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

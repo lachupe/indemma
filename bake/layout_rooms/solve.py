@@ -69,13 +69,11 @@ def place(state, surface=None):
     return state
 
 
-def lay_out(map_path, people, props, props_layer, project=PROJECT, land=None, state=None):
+def lay_out(map_path, people, props, props_layer, project=PROJECT, land=None):
     """Layers 1-9 of the layout over the map seed: the load (layout_load.load; `land` a land step's inputs, land_input.of_step, None for
-    3l's no land; `state` an already loaded state, the found tool's), place(), then the vertical seat over the way rules on the live
-    state."""
+    3l's no land), place(), then the vertical seat over the way rules on the live state."""
     from bake.layout_py import layout_load
-    if state is None:
-        state = layout_load.load(map_path, project, people, props, props_layer, land=land)
+    state = layout_load.load(map_path, project, people, props, props_layer, land=land)
     place(state, land.surface if land is not None else None)
     return seated(state, map_path, people, props, project, land)
 
@@ -121,11 +119,11 @@ def seated(state, map_path, people, props, project=PROJECT, land=None):
     return made
 
 
-def land_step(mode, map_path, folder, props, people, front, project=PROJECT, edges=None, shell=None):
-    """A land step's layout (6e, 6w, 8s) on its own in/ folder `folder` (land_input.of_step: the land, the story, the edge table where the
-    mode reads one, the way records' ends, the front stairs, the people record and the cave shell's rooms), laid out through the seat."""
+def land_step(mode, map_path, folder, props, people, front, project=PROJECT, shell=None):
+    """A land step's layout (6e, 6w, 8s) on its own in/ folder `folder` (land_input.of_step: the land, the story,
+    the way records' ends, the front stairs, the people record and the cave shell's rooms), laid out through the seat."""
     from bake.layout_py import land_input
-    land = land_input.of_step(mode, folder, edges=edges, people=people, front=front, shell=shell)
+    land = land_input.of_step(mode, folder, people=people, front=front, shell=shell)
     return lay_out(map_path, land.people, props, PROPS_LAYER, project, land)
 
 

@@ -84,10 +84,26 @@
  "family": "mob",
  "id": "mob:elven-garrison-commander",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "warrior",
+    "elf lieutenant"
+   ],
+   "picture": "inventory-1223/elf-warrior-male-tripo",
+   "shows": "elf man warrior, long silver hair, dark leather coat",
+   "source": "tripo-studio/player-bodies/pb10",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "elven garrison commander"

@@ -1,6 +1,7 @@
 """BAKE.2 / SS-2: the bake's code is its entries' import graph (bake/shared/manifest.py), and the quick tile cache
 (world_bake.py --surface-cache) misses when the code or anything a tile reads changes."""
 # reads: world
+import itertools
 import json
 import os
 import sys
@@ -18,13 +19,14 @@ from bake.shared import code_ran, found_layer, manifest, step_rows  # noqa: E402
 from bake import bake_inputs  # noqa: E402
 
 
+_STAMPS = itertools.count(1_000_000_000, 1_000_000_000)
+
+
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as handle:
         handle.write(text)
-    # a new mtime even on a coarse clock: the per-process cache keys on (mtime, size)
-    stat = os.stat(path)
-    os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns + 1_000_000_000))
+    os.utime(path, ns=(0, next(_STAMPS)))
 
 
 class CodeKey(unittest.TestCase):
@@ -256,7 +258,7 @@ class Declaration(unittest.TestCase):
             self.assertEqual(needs.differences(needs.record(out), needs.now(None, project)), [("world", "input data/overlays/heights_hand.json")])
 
     def test_a_found_rewrite_of_the_header_time_leaves_the_bake_fresh(self):
-        """BAKE.16 step 1: found.json holds no land stamp and no placement answer (found_land.json is a bake output), so only the header's
+        """BAKE.16 step 1: found.json holds no land stamp and no placement answer (every layout searches them itself), so only the header's
         time and the facts the bake does not read (found_layer.FACTS) may change under a fresh bake; a change of the `bake` section, of
         `spaces` or of a fact the bake reads is stale (FIX.972)."""
         import json

@@ -107,7 +107,14 @@
     "pack": "meshy-mumedb-weapons-2026-10-10"
    },
    "job": "things-weapons-flail",
+   "judged_by": "render",
    "md5": "9d9f3563e845262a44aa41b208dae6b2",
+   "names": [
+    "flail",
+    "threshing flail"
+   ],
+   "shows": "wooden flail, a short block hanging by a rope from a long staff",
+   "source": "meshy/things-weapons-flail",
    "verdict": "accepted",
    "when": "2026-10-10"
   }

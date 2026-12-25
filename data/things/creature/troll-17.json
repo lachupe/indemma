@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-17",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Scarred_Delver_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "cave troll",
+    "stone troll"
+   ],
+   "picture": "inventory-1223/scarred-delver-tripo",
+   "shows": "grey cave troll with chain belt and pale scaly shoulder patches",
+   "source": "tripo-studio/tc1222t/finished/T3-cave-troll.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

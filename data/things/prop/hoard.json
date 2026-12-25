@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:hoard",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "hoard",
+    "chests",
+    "treasure"
+   ],
+   "picture": "inventory-1223/props-troll-hoard",
+   "shows": "troll hoard: open chests and barrels fused together, half rough",
+   "source": "meshy/props-troll/hoard",
+   "verdict": "rejected",
+   "why": "the coins came as grey blobs, rejected (data/asset-provenance.json)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

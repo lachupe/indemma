@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:innkeeper-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Forsaken_Host_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "innkeeper",
+    "forsaken innkeeper",
+    "man",
+    "publican",
+    "barman"
+   ],
+   "picture": "inventory-1223/forsaken-host-tripo",
+   "shows": "stout bearded innkeeper in brown waistcoat, rolled sleeves and stained apron",
+   "source": "tripo-studio/supermobs-1119/forsaken-innkeeper",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

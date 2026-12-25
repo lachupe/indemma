@@ -1,0 +1,63 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:weapon-sheet-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "weapon sheet",
+    "demonic weapons",
+    "staff",
+    "bow",
+    "arrow",
+    "mace",
+    "axe",
+    "greatsword",
+    "longsword",
+    "shield",
+    "dagger"
+   ],
+   "picture": "inventory-1223/creature-lava-golem-b",
+   "shows": "weapon sheet in black and red: fire staff, bow, arrow, mace, horned axe, greatsword, longsword, skull shield, dagger, pistol",
+   "source": "meshy/creature-lava-golem-b",
+   "verdict": "candidate"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "longsword",
+    "black sword",
+    "sword"
+   ],
+   "picture": "inventory-1223/community-weapon-sheets-dark-horned-longsword-double",
+   "shows": "black horned longsword with a second hilt where the point belongs",
+   "source": "meshy/community-weapon-sheets/Dark_Horned_Longsword_double.glb",
+   "take_of": "meshy/creature-lava-golem-b",
+   "verdict": "candidate",
+   "why": "the uncut item of the demonic weapon sheet"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "greatsword",
+    "lava sword",
+    "sword"
+   ],
+   "picture": "inventory-1223/community-weapon-sheets-dark-lava-greatsword-double",
+   "shows": "black and red greatsword with a glowing crack and a second hilt where the point belongs",
+   "source": "meshy/community-weapon-sheets/Dark_Lava_Greatsword_double.glb",
+   "take_of": "meshy/creature-lava-golem-b",
+   "verdict": "candidate",
+   "why": "the uncut item of the demonic weapon sheet"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

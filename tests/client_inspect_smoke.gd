@@ -19,7 +19,6 @@ func run() -> void:
 	app.link.free()
 	app.link = link
 	app.commands.root = ROOT
-	app.inspector_attach.join_file = ROOT.path_join("join.json")
 	root.add_child(app)
 	await settle(5)
 	app.hud.menu.registry.set_developer(false)
@@ -148,10 +147,10 @@ func who_records() -> void:
 	registry.set_developer(true)
 	await typed("#script more")
 	await typed("#script stop more")
-	check(app.inspector.recording, "a script's end leaves the attach its record")
+	check(app.inspector.recording, "a script's end leaves the developer options their record")
 	await typed("#script more")
 	registry.set_developer(false)
-	check(app.inspector.recording, "and the attach's end leaves the script its own")
+	check(app.inspector.recording, "and their end leaves the script its own")
 	write("falls", "func run():\n\ton_flow(heard)\nfunc heard(_entry):\n\tvar nothing = null\n\tnothing.fall()\n")
 	await typed("#script stop more")
 	var errors: int = _script_errors.count

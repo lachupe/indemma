@@ -102,7 +102,7 @@ class Wells(unittest.TestCase):
         down = placed("stairs", "down", rs.place_in_slot("stairs", "down", "nw", OPEN, SHUT))
         down["placed_by"] = "default"
         ways = {"up": up, "down": down}
-        well_ways.arrange(ways, {"up": OPEN, "down": OPEN}, SHUT)
+        well_ways.arrange(ways, {"up": OPEN, "down": OPEN}, SHUT, lambda direction, placed: True)
         parted = not ws.rect_intersects(ws.rect_grow(ws.stairwell_rect("up", ways["up"]), rs.WAY_CLEARANCE), ws.stairwell_rect("down", ways["down"]))
         self.assertTrue(parted or ways["up"].get("well"))
         self.assertTrue(ways["up"].get("well") or ways["up"].get("stepped"))
@@ -115,7 +115,7 @@ class Wells(unittest.TestCase):
         down = placed("stairs", "down", rs.place_in_slot("stairs", "down", "nw", OPEN, SHUT))
         down["placed_by"] = "default"
         ways = {"up": up, "down": down}
-        well_ways.arrange(ways, {"up": OPEN, "down": OPEN}, SHUT)
+        well_ways.arrange(ways, {"up": OPEN, "down": OPEN}, SHUT, lambda direction, placed: True)
         self.assertIn("stepped", ways["up"])
         self.assertFalse(ws.rect_intersects(ws.stairwell_rect("up", ways["up"]), ws.rect_grow(ws.stairwell_rect("down", ways["down"]), rs.WAY_CLEARANCE)))
 

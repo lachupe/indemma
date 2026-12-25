@@ -9,7 +9,7 @@ import sys
 import time
 from contextlib import nullcontext
 
-from bake.room_tiles import kinds
+from bake.room_tiles import kinds, table_versions
 from bake.shared import code_ran, game_file, keyed_table, manifest, paths, reads, step_record
 from bake.shared.store import Store, canon, store_path
 
@@ -20,19 +20,26 @@ POLL_S = 1.0
 
 FACT = "room_fact"
 ROW = "room_encoded"
-INPUTS = (FACT, ROW, "room", "exit")
+FLOOR = "room_floor"
+FEET = "shard_0.feet"
+FEET_LIST = "feet"
+INPUTS = (FACT, ROW, FLOOR, "room", "exit")
 
 
 def shape(fact):
     return hashlib.sha256(canon({key: value for key, value in fact.items() if key != "look"})).hexdigest()
 
 
-def proof(tx, world, code, data):
+def world_sums(world):
     files = step_record.input_sums()
     if files is None:
         files = {entry.name: reads.file_sha(entry.path) for entry in os.scandir(world)
                  if entry.name != kinds.OUT and entry.is_file()}
         files["data/world/features.json.gz"] = reads.file_sha(os.path.join(manifest.PROJECT, "data/world/features.json.gz"))
+    return files
+
+
+def proof(files, code, data):
     rooms = files.get("rooms.var", "none")
     files = {name: value for name, value in files.items() if name != "rooms.var"}
     global_key = hashlib.sha256(canon([code, data, files])).hexdigest()
@@ -67,6 +74,9 @@ def select(tx, step, key):
         return set(), "no input changed"
     rooms = set()
     for kind, token in changes:
+        if kind == FLOOR:
+            rooms.add(token)
+            continue
         if kind != FACT:
             return None, kind + " changed"
         fact = tx.get(FACT, token)
@@ -111,7 +121,7 @@ def family_keys(rooms):
     return [room + "|" + family for room in sorted(rooms) for family in kinds.FAMILIES]
 
 
-def kept_stamps(store, code, data, rooms=None):
+def kept_stamps(store, code, tokens, rooms=None):
     if kinds.forced():
         return {}
     tx = store.reader()
@@ -119,7 +129,7 @@ def kept_stamps(store, code, data, rooms=None):
         out = {}
         for key in family_keys(rooms):
             value = tx.get(kinds.IN, key)
-            if value and value["code"] == code and value["data"] == data and tx.get_bytes(*kinds.payload(key)) is not None:
+            if value and value["code"] == code and value["data"] in tokens and tx.get_bytes(*kinds.payload(key)) is not None:
                 out[key] = value["stamp"]
         return out
     held = tx.all(kinds.IN)
@@ -127,16 +137,58 @@ def kept_stamps(store, code, data, rooms=None):
     out = {}
     for key, value in held.items():
         kind, name = kinds.payload(key)
-        if value.get("code") == code and value.get("data") == data and name in payloads[kind]:
+        if value.get("code") == code and value.get("data") in tokens and name in payloads[kind]:
             out[key] = value["stamp"]
     return out
 
 
-def put_chunk(store, rooms, code, seen, data, transaction=None):
+def numbers_row(room, held, code, data):
+    def shown(entry):
+        return {"digest": str(entry["digest"]), "raw": bytes(entry["raw"]).hex(),
+                "asks": [[int(a[0]), bool(a[1]), str(a[2]), str(a[3]), str(a[4])] for a in entry["asks"]]}
+    row = shown(held)
+    row["others"] = [shown(other) for other in held["others"]]
+    row.update({"code": code, "data": data, "frame": room["frame"], "storey": int(room["storey"]), "cell": [int(c) for c in room["cell"]]})
+    return row
+
+
+def take_feet(store, folder, code, data, transaction=None):
+    path = os.path.join(folder, FEET)
+    if not os.path.exists(path):
+        raise RuntimeError("room_tiles: the first shard wrote no footprint numbers")
+    with open(path, "rb") as handle:
+        cells = game_file.decode(handle.read())
+    os.remove(path)
+    return put_feet(store, cells, code, data, transaction)
+
+
+def put_feet(store, cells, code, data, transaction=None):
+    seen, written = set(), 0
+    with (store.tx() if transaction is None else nullcontext(transaction)) as tx:
+        for cell in cells:
+            row = numbers_row(cell, cell["numbers"], code, data)
+            seen.add(cell["id"])
+            if tx.get(kinds.NUMBERS, cell["id"]) != row:
+                tx.put(kinds.NUMBERS, cell["id"], row, STEP)
+                written += 1
+        held = list(tx.get(kinds.FILE, FEET_LIST) or [])
+        for name in held:
+            if name not in seen:
+                tx.remove(kinds.NUMBERS, name, STEP)
+        if held != sorted(seen):
+            tx.put(kinds.FILE, FEET_LIST, sorted(seen), STEP)
+    return seen, written
+
+
+def put_chunk(store, rooms, code, seen, data, transaction=None, numbers_seen=None):
     produced = 0
     with (store.tx() if transaction is None else nullcontext(transaction)) as tx:
         for room in rooms:
             inputs = sources(tx, room)
+            if "numbers" in room:
+                tx.put(kinds.NUMBERS, room["id"], numbers_row(room, room["numbers"], code, data), STEP)
+                if numbers_seen is not None:
+                    numbers_seen.add(room["id"])
             for family, made in sorted(room["families"].items()):
                 key = "%s|%s" % (room["id"], family)
                 seen.add(key)
@@ -150,18 +202,22 @@ def put_chunk(store, rooms, code, seen, data, transaction=None):
     return produced
 
 
-def take_chunks(store, folder, code, seen, data, transaction=None):
+def take_chunks(store, folder, code, seen, data, transaction=None, numbers_seen=None):
     produced = 0
     for path in sorted(glob.glob(os.path.join(folder, "shard_*.emit"))):
         with open(path, "rb") as handle:
             rooms = game_file.decode(handle.read())
-        produced += put_chunk(store, rooms, code, seen, data, transaction)
+        produced += put_chunk(store, rooms, code, seen, data, transaction, numbers_seen)
         os.remove(path)
     return produced
 
 
-def sweep(store, seen, rooms=None, transaction=None):
+def sweep(store, seen, rooms=None, transaction=None, numbers_seen=None):
     with (store.tx() if transaction is None else nullcontext(transaction)) as tx:
+        if numbers_seen is not None:
+            for name in tx.keys(kinds.NUMBERS) if rooms is None else sorted(rooms):
+                if name not in numbers_seen and tx.get(kinds.NUMBERS, name) is not None:
+                    tx.remove(kinds.NUMBERS, name, STEP)
         keys = tx.keys(kinds.IN) if rooms is None else family_keys(rooms)
         gone = [key for key in keys if key not in seen and (rooms is None or tx.get_bytes(kinds.IN, key) is not None)]
         for key in gone:
@@ -178,11 +234,49 @@ def shard_command(map_path, folder, stamps, shard, shards):
 
 
 def step_data(parts):
-    """The data field of 8t: its declared tables (manifest.step_data()) and the sum now of each keyed-table part its last runs read
-    (`parts`, kept as kinds.FILE "parts"), so a change to a part it read re-runs it and a change to any other part of the table does not."""
     sums = dict(manifest.step_data(STEP))
     sums.update((name, keyed_table.sum_of(keyed_table.path_of(name))) for name in parts)
     return code_ran.data_state(sums)
+
+
+def whole_parts():
+    names = []
+    for rel in sorted(keyed_table.RECORDERS):
+        names.append(rel + keyed_table.PART + keyed_table.NAMES)
+        try:
+            names += [rel + keyed_table.PART + keyed_table.escape(section) for section in keyed_table.load(keyed_table.path_of(rel))]
+        except (OSError, ValueError):
+            continue
+    return names
+
+
+def tables_token():
+    return hashlib.sha256(step_data(whole_parts()).encode()).hexdigest()
+
+
+def row_tokens(held, pending, data, whole):
+    def usable(name):
+        return all(tables == whole for token, tables in pending if token == name)
+
+    token = held.get("token", "")
+    if held.get("state") == data and token and usable(token):
+        return token, {token}
+    token = hashlib.sha256((whole + token).encode()).hexdigest()
+    while not usable(token):
+        token = hashlib.sha256((whole + token).encode()).hexdigest()
+    return token, {token}
+
+
+def leave(store, pending, token, whole, begun, scope):
+    if scope is None and (tables_token() != whole or table_versions.moved(begun)):
+        with store.tx() as tx:
+            tx.put(kinds.HELD, "pending", sorted({*map(tuple, pending), (token, whole), (token, "")}), STEP)
+
+
+def parts_read(read, held, pending, scope, kept):
+    if scope is None and not kept:
+        return read
+    return sorted({*read, *held, *(whole_parts() if pending else ())})
 
 
 def run(world, map_path, shards, store, say=print):
@@ -190,24 +284,33 @@ def run(world, map_path, shards, store, say=print):
     stamp = kinds.code_stamp()
     code = kinds.code_key(stamp)
     with store.tx() as tx:
-        held_parts = list(tx.get(kinds.FILE, "parts") or [])
-        data = step_data(held_parts)
+        held = tx.get(kinds.HELD, "run") or {}
+        pending = tx.get(kinds.HELD, "pending") or []
+        held_parts = held.get("parts", [])
+        data, whole = step_data(held_parts), tables_token()
+        token, tokens = row_tokens(held, pending, data, whole)
+        begun = table_versions.versions()
         seq = tx.seq_now()
-        signature = proof(tx, world, code, data)
-        scope, reason = select(tx, STEP, signature)
+        files = world_sums(world)
+        scope, reason = select(tx, STEP, proof(files, code, data))
         if scope is None:
             tx.forget([STEP])
+            floors = tx.all(FLOOR)
+            tx.put(kinds.HELD, "pending", sorted({*map(tuple, pending), (token, whole)}), STEP)
+        else:
+            floors = {room: tx.get(FLOOR, room) for room in scope if tx.get(FLOOR, room) is not None}
     say("room tiles: %s (%s)" % (reason, "global" if scope is None else "%d rooms" % len(scope)))
     if scope is not None and not scope:
+        keyed_table.hand(held_parts)
         return 0
     if scope is not None:
         shards = min(shards, (len(scope) + 255) // 256)
-    seen, produced = set(), 0
+    seen, produced, numbers_seen = set(), 0, set()
     with paths.handover(STEP) as folder:
         stamps = os.path.join(folder, "stamps.var")
-        kept = kept_stamps(store, code, data, scope)
+        kept = kept_stamps(store, code, tokens, scope)
         with open(stamps, "wb") as handle:
-            handle.write(game_file.encode({"stamps": kept, "rooms": sorted(scope) if scope is not None else None}, native=True))
+            handle.write(game_file.encode({"stamps": kept, "rooms": sorted(scope) if scope is not None else None, "floors": floors}, native=True))
         parts_folder = os.path.join(folder, "parts")
         env = keyed_table.godot_env(parts_folder, dict(os.environ, MUME_WORLD_FINE=os.path.realpath(world)))
         runs = []
@@ -217,7 +320,7 @@ def run(world, map_path, shards, store, say=print):
                                                  stdout=log, stderr=subprocess.STDOUT), log))
         while any(run.poll() is None for _, run, _ in runs):
             if scope is None:
-                produced += take_chunks(store, folder, code, seen, data)
+                produced += take_chunks(store, folder, code, seen, token, None, numbers_seen)
             time.sleep(POLL_S)
         failed, dial = [], set()
         for shard, run, log in runs:
@@ -225,7 +328,10 @@ def run(world, map_path, shards, store, say=print):
             with open(log.name, encoding="utf-8", errors="replace") as handle:
                 lines = handle.read().splitlines()
             said = [line for line in lines if line.startswith("room_tiles: ")]
-            say(said[-1] if said else "room_tiles: shard %d said nothing" % shard)
+            if not said:
+                say("room_tiles: shard %d said nothing" % shard)
+            for line in said[-2:]:
+                say(line)
             dial_path = os.path.join(folder, "shard_%d.dial" % shard)
             if run.returncode != 0 or not os.path.exists(dial_path):
                 failed.append("shard %d exited %d:\n  %s" % (shard, run.returncode, "\n  ".join(lines[-25:])))
@@ -233,26 +339,34 @@ def run(world, map_path, shards, store, say=print):
             with open(dial_path) as handle:
                 dial.add(handle.read().strip())
         if failed:
+            leave(store, pending, token, whole, begun, scope)
             say("room_tiles: the incomplete run keeps its work queued\n" + "\n".join(failed))
             raise SystemExit(1)
         if len(dial) != 1:
+            leave(store, pending, token, whole, begun, scope)
             raise SystemExit("room_tiles: the shards read different distance dials: %s" % sorted(dial))
         try:
             read_parts = keyed_table.godot_parts(parts_folder, shards)
         except keyed_table.PartsLost as lost:
+            leave(store, pending, token, whole, begun, scope)
             say("room_tiles: the incomplete run keeps its work queued\n%s" % lost)
             raise SystemExit(1)
-        parts_now = read_parts if scope is None else sorted(set(held_parts) | set(read_parts))
-        keyed_table.hand(parts_now)
+        parts_now = parts_read(read_parts, held_parts, pending, scope, kept)
+        state = None if tables_token() != whole or table_versions.moved(begun) else step_data(parts_now)
+        table_versions.hand(parts_now, begun)
         with store.tx() as tx:
-            produced += take_chunks(store, folder, code, seen, data, tx)
-            gone = sweep(store, seen, scope, tx)
+            produced += take_chunks(store, folder, code, seen, token, tx, numbers_seen)
+            feet_seen, feet_written = take_feet(store, folder, code, token, tx)
+            numbers_seen.update(feet_seen)
+            gone = sweep(store, seen, scope, tx, numbers_seen)
             tx.put(kinds.FILE, "code", stamp, STEP)
             tx.put(kinds.FILE, "dial", dial.pop(), STEP)
-            tx.put(kinds.FILE, "parts", parts_now, STEP)
-            finish(tx, STEP, signature, seq, scope is None)
-    say("room tiles: %d room families seen, %d produced, %d gone, in %.0f s (%d shards, %d stamps kept)" % (
-        len(seen), produced, len(gone), time.time() - began, shards, len(kept)))
+            tx.remove(kinds.FILE, "parts", STEP)
+            tx.put(kinds.HELD, "run", {"parts": parts_now, "state": state, "token": token}, STEP)
+            tx.put(kinds.HELD, "pending", [], STEP)
+            finish(tx, STEP, proof(files, code, state), seq, scope is None)
+    say("room tiles: %d room families seen, %d produced, %d gone, %d floor numbers kept (%d footprint cells, %d written), in %.0f s (%d shards, %d stamps kept)" % (
+        len(seen), produced, len(gone), len(numbers_seen), len(feet_seen), feet_written, time.time() - began, shards, len(kept)))
     return produced
 
 

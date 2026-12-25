@@ -80,10 +80,29 @@
  "family": "mob",
  "id": "mob:tall-orc",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/White_Hand_Captain_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "uruk",
+    "tall orc",
+    "white hand",
+    "isengard",
+    "soldier"
+   ],
+   "picture": "inventory-1223/white-hand-captain-tripo",
+   "shows": "tall grey-skinned orc in black plate armour and helmet with white hand emblem",
+   "source": "tripo-studio/tc1221/finished/044-tall-orc.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "tall orc"

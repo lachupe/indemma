@@ -71,7 +71,7 @@
 
 # Your own moments.
 #reaction moment.death.got zone=change sound=ui.alert
-#reaction moment.level.got zone=change
+#reaction moment.level.got zone=change sound=note.level_up
 #reaction moment.level.lost zone=change sound=ui.alert
 #reaction moment.experience.lost zone=change
 #reaction moment.achievement.got zone=change
@@ -121,6 +121,7 @@
 
 # Blows (sound only).
 #reaction blow.dodge sound=fight.dodge
+#reaction blow.fly.missile sound=fight.arrow.fly
 #reaction blow.hard sound=fight.hit.heavy
 #reaction blow.hard.shatter sound=fight.hit.shatter
 #reaction blow.hit sound=fight.hit.crush
@@ -130,12 +131,15 @@
 #reaction blow.hit.natural sound=fight.hit.beast
 #reaction blow.hit.natural.butt sound=fight.hit.crush
 #reaction blow.hit.natural.charge sound=fight.hit.crush
-#reaction blow.hit.natural.kick sound=fight.hit.crush
+#reaction blow.hit.natural.kick sound=fight.kick
 #reaction blow.hit.natural.trample sound=fight.hit.crush
 #reaction blow.hit.pierce sound=fight.hit.pierce
 #reaction blow.hit.slash sound=fight.hit.slash
 #reaction blow.hit.stab sound=fight.hit.pierce
 #reaction blow.hit.whip sound=fight.hit.crush
+#reaction blow.land.missile sound=fight.arrow.land
+#reaction blow.land.missile.mail sound=fight.arrow.mail
+#reaction blow.miss.missile sound=fight.arrow.miss
 #reaction blow.parry sound=fight.parry
 #reaction blow.parry.block sound=fight.block
 #reaction blow.swing sound=fight.swing
@@ -145,6 +149,7 @@
 #reaction you.cry sound=voice.man.cry
 #reaction you.cry.woman sound=voice.woman.cry
 #reaction you.cry.woman.shadow sound=voice.woman_dark.cry
+#reaction you.deathtrap sound=fight.death_you
 #reaction you.hurt sound=fight.hurt
 #reaction you.scream sound=voice.man.scream
 #reaction you.scream.woman sound=voice.woman.scream
@@ -179,6 +184,26 @@
 #reaction mob.hurt.person sound=mob.person.hurt
 #reaction mob.hurt.troll sound=mob.troll.hurt
 #reaction mob.hurt.undead sound=mob.undead.hurt
+#reaction mob.idle.beast.bear sound=mob.beast.idle
+#reaction mob.idle.beast.wolf sound=mob.wolf.idle
+#reaction mob.idle.insect sound=mob.insect.idle
+#reaction mob.idle.orc sound=mob.orc.idle
+#reaction mob.idle.troll sound=mob.troll.idle
+#reaction mob.idle.undead sound=mob.undead.idle
+#reaction mob.notice.beast sound=mob.beast.notice
+#reaction mob.notice.beast.wolf sound=mob.wolf.notice
+#reaction mob.notice.insect sound=mob.insect.notice
+#reaction mob.notice.orc sound=mob.orc.notice
+#reaction mob.notice.troll sound=mob.troll.notice
+#reaction mob.notice.undead sound=mob.undead.notice
+#reaction mob.special.howl sound=mob.special.howl
+#reaction mob.special.howl_far sound=mob.special.howl_far
+#reaction mob.special.roar sound=mob.special.roar
+#reaction mob.special.shriek sound=mob.special.shriek
+#reaction mob.special.tail sound=mob.special.tail
+#reaction mob.special.web sound=mob.special.web
+#reaction mob.special.whip sound=mob.special.whip
+#reaction mob.special.wind sound=mob.special.wind
 
 # Skills (sound only).
 #reaction skill.backstab sound=skill.backstab
@@ -240,6 +265,8 @@
 #reaction spell.received sound=spell.land.received
 
 # Steps (sound only).
+#reaction step.climb sound=step.climb
+#reaction step.dismount sound=step.dismount
 #reaction step.foot sound=step.foot
 #reaction step.foot.grass sound=step.foot.grass
 #reaction step.foot.gravel sound=step.foot.gravel
@@ -249,7 +276,40 @@
 #reaction step.foot.wood sound=step.foot.wood
 #reaction step.hoof sound=step.hoof
 #reaction step.hoof.wade sound=step.wade
+#reaction step.mount sound=step.mount
+#reaction step.splash sound=step.splash
 #reaction step.swim sound=step.swim
+
+# Things you handle (sound only).
+#reaction item.take sound=item.light
+#reaction item.take.metal sound=item.metal
+#reaction item.take.cloth sound=item.cloth
+#reaction item.take.coins sound=note.coins
+#reaction item.drop sound=item.light.drop
+#reaction item.drop.metal sound=item.metal.drop
+#reaction item.drop.cloth sound=item.cloth
+#reaction item.drop.coins sound=note.coins
+#reaction item.wear sound=item.dress
+#reaction item.wear.metal sound=item.mail
+#reaction item.wield sound=item.wield
+#reaction item.sheathe sound=item.sheathe
+#reaction item.eat sound=note.eat
+#reaction item.drink sound=note.drink
+
+# The doors of your room (sound only).
+#reaction door.wood.open sound=door.wood.open
+#reaction door.wood.close sound=door.wood.close
+#reaction door.gate.open sound=door.gate.open
+#reaction door.gate.close sound=door.gate.close
+#reaction door.portcullis sound=door.portcullis
+#reaction door.stone sound=door.stone
+#reaction door.growth sound=door.growth
+#reaction door.cloth sound=door.cloth
+#reaction door.lock sound=door.lock
+
+# The sky and falling bodies (sound only).
+#reaction sky.thunder sound=weather.thunder
+#reaction body.fall sound=fight.fall
 
 # Buttons and windows (sound only).
 #reaction ui.click sound=ui.click

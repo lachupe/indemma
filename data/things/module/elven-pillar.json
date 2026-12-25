@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:elven-pillar",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/elven/corner.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elven pillar",
+    "corner post",
+    "pillar"
+   ],
+   "shows": "square pale elven stone pillar with leaf carving and a small pointed cap, the corner of the elven walls",
+   "source": "meshy/elven-wall-pillar",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:wuda",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Wuda_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "wuda",
+    "chieftain",
+    "man",
+    "dunlending",
+    "king"
+   ],
+   "picture": "inventory-1223/wuda-tripo",
+   "shows": "bearded dark-haired chieftain with gold headband, green fur-collared cloak, brown tunic",
+   "source": "tripo-studio/tc1221/finished/001-wuda.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

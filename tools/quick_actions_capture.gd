@@ -5,7 +5,7 @@ extends SceneTree
 # the game through a link that only pretends to be attached, as tools/status_line_capture.gd does it. Off screen
 # only, in a virtual display:
 #
-#   env -u DISPLAY -u WAYLAND_DISPLAY XDG_DATA_HOME=<scratch> xvfb-run -a -s "-screen 0 1920x1080x24" \
+#   env -u DISPLAY -u WAYLAND_DISPLAY XDG_DATA_HOME=<scratch> tools/xvfb.sh -s "-screen 0 1920x1080x24" \
 #       ./run.sh --display-driver x11 --rendering-method forward_plus --log-file <scratch>/capture.log \
 #       --script tools/quick_actions_capture.gd -- --map=$(tools/store_paths.py map) --out=<folder> \
 #       [--room=117089] [--limit=600] [--prefix=r2-] [--default]
@@ -169,11 +169,9 @@ func calm() -> void:
 		"sneak": null, "hidden": false, "position": "standing", "opponent": "", "opponent-hits": ""}]])
 	link.feed([[Protocol.MMAPPER_CHAR_STAT, {"ob": 60, "db": 42, "pb": 55, "armour": 66, "wimpy": 30, "mood": "normal", "affects": [], "wounds": []}]])
 
-## One of the situations, as MUME's packages would say it. In the fights Gandalf is first in the group: the leader,
-## whom the fight line names, so that his Rescue is listed as not yet possible.
 func stage(situation: String) -> void:
 	var link: MumeLink = app.link
-	var here: int = int(app.catalogue.rooms[app.body_view.body_room].get("server_id", 0))
+	var here: int = int(app.catalogue.room_table.server_of(app.body_view.body_room))
 	var with_gandalf: Array = [{"id": 2, "name": "Gandalf", "type": "ally", "mapid": here, "hp": 80, "maxhp": 100},
 		{"id": 1, "name": "Tester", "type": "you", "mapid": here}]
 	calm()

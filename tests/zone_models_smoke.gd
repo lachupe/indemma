@@ -26,7 +26,7 @@ extends "res://tests/test_support.gd"
 # - The room freed, nothing is left and the engine reported nothing.
 
 const ORC: String = "res://assets/creatures/meshy/Orc_Warrior_Meshy.glb"
-const HUNTER: String = "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb"
+const HUNTER: String = "res://assets/creatures/meshy/Man_Ranger_Male_Meshy.glb"
 const WOMAN: String = "res://assets/creatures/quaternius/people/Medieval_Woman.gltf"
 ## A four-legged body: the Quaternius husky (the pack's wolf is a clip source only since FEAT.399).
 const WOLF: String = "res://assets/creatures/quaternius/animals/Husky.gltf"
@@ -224,9 +224,9 @@ func check_seed_tool() -> void:
 			fields["area"] = [rooms[id][1]]
 		if not str(rooms[id][2]).is_empty():
 			fields["contents"] = [rooms[id][2]]
-		catalogue.rooms[id] = {"room_id": id, "server_id": rooms[id][0], "name": "Room " + id, "fields": fields, "exits": {}}
+		catalogue.room_table.add(room_record(id, {"room_id": id, "server_id": rooms[id][0], "name": "Room " + id, "fields": fields, "exits": {}}))
 		if not str(rooms[id][0]).is_empty():
-			catalogue.server_ids[rooms[id][0]] = id
+			catalogue.room_table.set_server(id, rooms[id][0])
 	catalogue.mob_marks["3"] = PackedStringArray(["Balrog", "Nobody Known"])
 	var mobs: Dictionary = {
 		"grey wolf": {"names": ["A grey wolf"], "room": ["A grey wolf is here, snarling."], "sources": {}},
@@ -252,7 +252,6 @@ func check_seed_tool() -> void:
 		and int(made["marks_used"]) == 1 and int(made["seen_rooms_used"]) == 1 and int(made["mobs_placed"]) == 3,
 		"the seed says what it was made from (%s)" % str(made))
 	check("the Balrog" in asked and not "The Balrog" in asked, "a name is resolved with its article in lower case")
-	# What the tool writes is what the store reads.
 	var seed_path: String = folder.path_join("seed.json")
 	AtomicFile.write_text(seed_path, JsonFile.text(data))
 	var store := ZoneModels.new()

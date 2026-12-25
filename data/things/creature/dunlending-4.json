@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:dunlending-4",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Dunlending_Woman_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dunlending",
+    "dunlending woman",
+    "woman"
+   ],
+   "picture": "inventory-1223/dunlending-woman-female-meshy",
+   "shows": "woman with long black braids, undyed dress and fur shoulder cape",
+   "source": "meshy/dunlending-figures-dunlending-woman",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

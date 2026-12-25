@@ -60,6 +60,15 @@ func run() -> void:
 		% [UnseenWindow.HELD_FRAMES, UnseenWindow.HELD_SPAN_USEC / 1_000_000.0])
 	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
 
+	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	feed(window, HELD, UnseenWindow.HELD_FRAMES + 1)
+	var held_before: int = window.held_frames
+	for index: int in range(UnseenWindow.PROBE_FRAMES + 1):
+		check(CompileStall.draw_hidden(), "a hidden draw counts as a drawn frame")
+	check(not window.drawing() and not RenderingServer.render_loop_enabled and window.held_frames == held_before and held_before > 0,
+		"and is never measured as a present: the stopped window stays stopped")
+	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+
 	# The pointer in the window asks for longer.
 	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	window.pointer_inside = true

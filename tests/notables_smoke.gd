@@ -143,11 +143,8 @@ func table_checks() -> void:
 	var troll: Dictionary = notables.look_of("tom-troll")
 	check(is_equal_approx(float(troll.get("height", 0.0)), 2.8) and troll.get("title") == "Tom", "Tom the troll stands 2.8, titled Tom")
 	var witch: Dictionary = notables.look_of("witch-king")
-	check(str(witch.get("model", "")).ends_with("Ringwraith_Wraith_Male_Meshy.glb"), "the Witch-king is the Ringwraith: " + str(witch.get("model", "")))
-	var crowned: bool = false
-	for piece: Dictionary in witch.get("accessories", []):
-		crowned = crowned or piece.get("kind") == "crown"
-	check(crowned, "and crowned")
+	check(str(witch.get("model", "")).ends_with("Witch_King_Tripo.glb") and not witch.has("accessories"),
+		"the Witch-king is the body made for him, which wears its own crown and cloak: %s" % witch.get("model", ""))
 	var shelob: Dictionary = notables.look_of("shelob")
 	check(str(shelob.get("archetype", "")) == "spider" and str(shelob.get("model", "")).begins_with("res://assets/creatures/tripo/"),
 		"Shelob is a Tripo spider, scaled up: %s" % shelob.get("model", ""))
@@ -286,11 +283,11 @@ func spot_checks() -> void:
 # -- The map's flags ----------------------------------------------------------------------------
 
 func room_named(name: String, flag: String = "") -> String:
-	for id: String in app.catalogue.rooms:
-		if str(app.catalogue.rooms[id]["name"]) != name:
+	for id: String in app.catalogue.room_table.ids():
+		if app.catalogue.room_table.name_of(id) != name:
 			continue
-		if flag.is_empty() or flag in app.catalogue.rooms[id]["fields"].get("mobflag", []) \
-				or flag in app.catalogue.rooms[id]["fields"].get("loadflag", []):
+		if flag.is_empty() or flag in app.catalogue.room_table.values(id, "mobflag") \
+				or flag in app.catalogue.room_table.values(id, "loadflag"):
 			return id
 	return ""
 
@@ -326,8 +323,8 @@ func service_checks() -> void:
 		check("guild" in MapPresentation.services(app.catalogue, kennels), "a guild nothing names is just a guild")
 	var mail: String = ""
 	var stable: String = ""
-	for id: String in app.catalogue.rooms:
-		var loads: Array = app.catalogue.rooms[id]["fields"].get("loadflag", [])
+	for id: String in app.catalogue.room_table.ids():
+		var loads: Array = app.catalogue.room_table.values(id, "loadflag")
 		if mail.is_empty() and "MAIL" in loads:
 			mail = id
 		if stable.is_empty() and "STABLE" in loads:
@@ -343,8 +340,6 @@ func service_checks() -> void:
 	check(not faldor.is_empty(), "the map has a room named %s" % "Faldor's Fine Weapons")
 	if not faldor.is_empty() and app.navigator.request_room(faldor, true):
 		app.update_room_details()
-		# Since 7613ea0ac (HUD v1 second round, merged in 60bb172cb) the line beside the name holds only the symbols of
-		# InfoBar.SYMBOLS (⌂ ☼ ...); every word is on its hover and in the Details window's Kind (flag_words()).
 		check("weapon shop" in app.hud.info.flag_words() and app.hud.info.flags.tooltip_text.contains("weapon shop"),
 			"the words reach the room panel, on the name's hover and in Details: " + app.hud.info.flags.tooltip_text)
 
@@ -426,7 +421,12 @@ func keeper_checks() -> void:
 	check(keeper.position.distance_to(occupants.role_spots["shopkeeper"]) < 0.05, "on the shopkeeper's spot")
 	check(keeper.plate.label.text == "Faldor", "his plate says Faldor: " + keeper.plate.label.text)
 	var look: Dictionary = RoomOccupantsBodies.appearance_for(occupants, occupants.chars.occupants[61])
-	check(look.get("notable") == "faldor" and str(look.get("model", "")).ends_with("Elf_Noble_Male_Meshy.glb"), "he is drawn from the table: " + str(look.get("model", "")))
+	var bound: String = occupants.database.made_for.model_of_mob([MobDatabase.key_of("Faldor the weaponsmith")])
+	check(not bound.is_empty() and str(look.get("model", "")) == bound, "he is drawn with the model made for him, %s: %s" % [bound, look.get("model", "")])
+	var fletcher: Dictionary = RoomOccupantsBodies.appearance_for(occupants, npc("Curundil the master fletcher"))
+	check(occupants.database.assignment(MobDatabase.key_of("Curundil the master fletcher")).is_empty(), "no mob row and no binding names Curundil: only the table does")
+	check(fletcher.get("notable") == "curundil" and str(fletcher.get("model", "")) == MadeFor.load_default().model_of_notable("curundil"),
+		"Curundil is drawn from the table: " + str(fletcher.get("model", "")))
 	var uruk: EntityView = occupants.views.get(60)
 	check(uruk != null and uruk.position.distance_to(keeper.position) > 0.5, "the uruk stands in the rows, not on the keeper's spot")
 	var player: EntityView = occupants.views.get(62)
@@ -466,7 +466,7 @@ func keeper_checks() -> void:
 	check(occupants.role_spots.get("shopkeeper") == hand and keeper.position.distance_to(hand) < 0.05, "a hand's spot for the keeper wins")
 
 	# Ordinary creatures are drawn as they were.
-	for name: String in ["a grouchy uruk", "an elven cook", "a hunting warg", "a Beorning captain"]:
+	for name: String in ["an animated uruk", "an elven cook", "a hunting warg", "a Beorning captain"]:
 		var mob: Dictionary = npc(name)
 		var drawn: Dictionary = RoomOccupantsBodies.appearance_for(occupants, mob)
 		var catalogue: Dictionary = occupants.catalogue.resolve(RoomChars.identity(mob))
@@ -501,7 +501,7 @@ func mark_checks() -> void:
 	check(not lairs.is_empty(), "the Balrog's infomark names a room")
 	var hall: String = room_named("Hall of the Valarauko")
 	if not lairs.is_empty() and not hall.is_empty():
-		var distance: float = Vector3(catalogue.coordinate(lairs[0]) - catalogue.coordinate(hall)).length()
-		check(distance <= 4.0, "beside the Hall of the Valarauko: %s is %.1f rooms away" % [catalogue.rooms[lairs[0]]["name"], distance])
+		var distance: float = Vector3(catalogue.room_table.coordinate(lairs[0]) - catalogue.room_table.coordinate(hall)).length()
+		check(distance <= 4.0, "beside the Hall of the Valarauko: %s is %.1f rooms away" % [catalogue.room_table.name_of(lairs[0]), distance])
 	check(not notables.usual_rooms(catalogue, "witch-king").is_empty(), "and the Witch-king's too")
 	notables.free()

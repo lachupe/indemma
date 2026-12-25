@@ -59,7 +59,7 @@ func run() -> void:
 		var rect: Rect2 = miniature["rect"]
 		var holes: Array[Rect2] = []
 		for member: Variant in layout.space(space).get("members", []):
-			if layout.rooms.has(str(member)) and layout.frame_of(str(member)) == MapLayout.WORLD:
+			if layout.room_table.has(str(member)) and layout.frame_of(str(member)) == MapLayout.WORLD:
 				holes.append(layout.rect_of(str(member)))
 		var texels: Rect2i = SettledLand.texels_in(rect, per, west, north, classes.get_width(), classes.get_height())
 		var terrain: String = str(miniature["terrain"])
@@ -99,7 +99,7 @@ func one_ground(layout: MapLayout) -> void:
 			continue
 		for member: Variant in layout.space(space).get("members", []):
 			var id: String = str(member)
-			if not layout.rooms.has(id) or not layout.realised(id) or layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0:
+			if not layout.room_table.has(id) or not layout.realised(id) or layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0:
 				continue
 			rooms += 1
 			var cell: Vector3i = layout.cell_of(id)

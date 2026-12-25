@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:huorn",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Old_Treefolk_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "huorn",
+    "tree",
+    "ent",
+    "treant",
+    "tree spirit"
+   ],
+   "picture": "inventory-1223/old-treefolk-tripo",
+   "shows": "man-shaped tree covered in ivy and dark leaves, bare twigs on head",
+   "source": "tripo-studio/tc1221/finished/042-huorn.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

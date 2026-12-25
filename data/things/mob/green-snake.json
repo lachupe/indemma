@@ -82,10 +82,27 @@
  "family": "mob",
  "id": "mob:green-snake",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Coiled_Fang_Green_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "snake",
+    "green snake",
+    "viper",
+    "serpent"
+   ],
+   "picture": "inventory-1223/coiled-fang-green-tripo",
+   "shows": "coiled viper with raised head, plain green",
+   "source": "tripo-studio/tc1222t/finished/G14-viper-green.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "green snake"

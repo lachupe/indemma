@@ -106,10 +106,27 @@
  "family": "mob",
  "id": "mob:black-widow",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Mormaeg_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "spider",
+    "giant spider",
+    "tarantula",
+    "mormaeg"
+   ],
+   "picture": "tripo/mormaeg-p1/model-rendered.webp",
+   "shows": "big dark brown hairy tarantula-like spider",
+   "source": "tripo/mormaeg-p1",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "black widow"

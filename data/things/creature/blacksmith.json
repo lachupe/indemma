@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:blacksmith",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Townsfolk_Blacksmith_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "blacksmith",
+    "smith",
+    "man"
+   ],
+   "picture": "inventory-1223/townsfolk-blacksmith-male-meshy",
+   "shows": "muscular black-bearded man in scorched leather apron, bare arms",
+   "source": "meshy/bree-figures-townsfolk-blacksmith-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

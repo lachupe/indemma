@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import collections
 import math
+import os
 import re
 
 import numpy as np
@@ -14,7 +15,7 @@ from bake.land.fine import fine_field, stamped_rooms
 from bake.shared.grid import CLIFF_WORDS, cell_texels, rect_texels
 from bake.land.hand import flows_let_down, hand_floors, keep_statements, read_at_statements, water_floors
 from bake.land.settle import HORIZONTAL, deck_held, settle_surface, settling_of
-from bake.shared import hand_layer_files
+from bake.shared import hand_layer_files, keyed_table
 from bake.shared import vocab
 
 # terrain_kinds.json: the water a room holds a fixed height of (with UNDERWATER), and the water that keeps its level
@@ -25,7 +26,7 @@ OPEN_WATER = vocab.terrain("open_water")
 # What fine_stamp() reads of `solved` (BAKE.4): the stamp's key holds these and no other key of it (a whitelist; the rest is the surface's
 # own settings and what fine_stage() writes), and tests/test_bake_speedups.py checks that fine_stamp() reads no other.
 STAMP_READS = ("house_rooms", "land_rooms", "hand", "statement_edges", "unions", "statements", "land_extras", "steps", "sea_rooms", "sea_level", "falls",
-               "entrances", "levels", "floors_only", "tile_keep")
+               "entrances", "levels", "floors_only", "tile_keep", "aloft")
 
 
 def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised, box, texels, width, rows, detail, settle=None, flows=None, solved=None):
@@ -40,6 +41,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     specs = []
     left_out_floor = 0
     land_ids = set((solved or {}).get("land_rooms") or {})
+    aloft = set((solved or {}).get("aloft") or ())
     perches = {t for i in land_ids if i in rooms for d, ts, fl in rooms[i]["exits"] if d in ("up", "down") for t in ts if t not in land_ids}
     for room_id, rect in stamped_rooms(rooms, in_spaces, realised).items():
         room = rooms[room_id]
@@ -58,13 +60,16 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
             left_out_floor += 1
         if room_id in perches:
             f = final_mean          # FEAT.118: a room of the world a land room's way up leads to (Hidden Perch) stands on the land it is drawn on
+        up_a_tree = room_id in aloft and room_id in height and room_id not in realised
+        if up_a_tree:
+            f = height[room_id]
         exits = {}
         for direction, targets, flags in room["exits"]:
             if direction in ("north", "east", "south", "west"):
                 for target in targets:
                     exits.setdefault(direction, {})[target] = exits.get(direction, {}).get(target, True) and "CLIMB" in flags
         specs.append({"id": room_id, "rect": rect, "f": float(np.float16(f)),
-                      "words": bool(CLIFF_WORDS.search((room["desc"] + " " + room["name"]).lower())), "exits": exits})
+                      "words": bool(CLIFF_WORDS.search((room["desc"] + " " + room["name"]).lower())), "exits": exits, "aloft": up_a_tree})
     clock.lap("specs")
     extra = {"fixed": {}}
     settled = {}
@@ -85,7 +90,8 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
                 extra["fixed"][room_id].update({"river": river, "held": deck_held(settling, surf, room_id, river)})
             elif room_id in result["deck_water"]:
                 extra["fixed"][room_id]["over"] = sorted({t for d in HORIZONTAL for t in settling.targets(room_id, d) if settling.water(t)}, key=int)
-        extra["deck_ends"] = {"pairs": [list(pair) for pair in result["deck_end_pairs"]], "unmet": result["deck_ends_unmet"]}
+        extra["deck_ends"] = {"pairs": [list(pair) for pair in result["deck_end_pairs"]], "unmet": result["deck_ends_unmet"],
+                              "sides": [list(side) for side in result["deck_end_sides"]]}
         left = set(extra["fixed"])
         for spec in specs:
             if spec["id"] in surf and spec["id"] not in left:
@@ -110,8 +116,6 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
                     if bank in by_id and not settling.water(bank) and bank not in left:
                         by_id[bank].setdefault("ramp", {})[opposite[direction][0]] = float(np.float16(surf[bridge]))
         settled = {"settled_rooms": len(settling.ids), "touched_by_the_rules": len(result["touched"]), "fixed_floors": len(extra["fixed"])}
-    # The hand's statements after the settle (keep_statements()), before the rivers' let-down, which keeps the water from rising downstream of a
-    # river room a statement takes down; not in the trial passes of --story-passes (as the `at` floors below)
     kept_rows = []
     if (solved or {}).get("hand", True) and ((solved or {}).get("statement_edges") or (solved or {}).get("unions")):
         at_rows, _ = read_at_statements((solved or {}).get("statements") or hand_layer_files.path_of("heights"), rooms)
@@ -136,7 +140,6 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     if flows:
         settled["flow_floors_lowered"] = flows_let_down(specs, flows)
     clock.lap("flows_let_down")
-    # not in the trial passes of --story-passes (they only write the floor shifts: the hand's floors would count as the land's doing there)
     hand_rows = hand_floors(specs, rooms, (solved or {}).get("statements") or hand_layer_files.path_of("heights"), (solved or {}).get("land_extras") or {"lakes": []}) if (solved or {}).get("hand", True) else []
     hand_rows = hand_rows + kept_rows
     clock.lap("hand_floors")
@@ -158,6 +161,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
                                 (solved or {}).get("land_extras") or {"lakes": []}, (solved or {}).get("falls") or [], sea=sea, held=stated,
                                 offsets=((solved or {}).get("levels") or {}).get("rooms") or {}, reach_levels=reach_levels)
         settled["water_floors_lowered"] = levelled
+        extra["reach_levels"] = reach_levels
         clock.lap("water_floors")
         if sea is not None:
             made["sea_water"] = sorted(sea["water"], key=int)
@@ -166,7 +170,8 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
         if flows and levelled:
             settled["flow_floors_lowered_after_water"] = flows_let_down(specs, flows)
         if settle:
-            from bake.land.deck_floor import deck_water, rim_decks
+            from bake.land.deck_floor import below_of, deck_water, down_of, model_hang, rim_decks
+            from bake.shared.paths import ROOT as _root
             spec_of = {spec["id"]: spec for spec in specs}
             from bake.inputs.rect_points import rect_of as _rect_of
             under_of = {}
@@ -183,7 +188,8 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
                         under_of.setdefault(bid, []).append(s_["f"])
             clock.lap("decks_under")
             floor_of = {i: s_["f"] for i, s_ in spec_of.items()}
-            raised = rim_decks(extra["fixed"], rooms, floor_of, under_of, deck_water(extra["fixed"], reach_levels, floor_of, settling.afloat))
+            hung_of = below_of(extra["fixed"], down_of(rooms), {**floor_of, **reach_levels}, model_hang(os.path.join(_root, "data/props/bridges.json"), keyed_table.path_of(keyed_table.PIECES)))
+            raised = rim_decks(extra["fixed"], rooms, floor_of, under_of, deck_water(extra["fixed"], reach_levels, floor_of, settling.afloat), hung_of)
             clock.lap("rim_decks")
             for bid, (_was, now) in raised.items():
                 extra["fixed"][bid]["floor"] = now
@@ -208,6 +214,10 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
                 "info": {spec["id"]: {"floor": float(np.float32(spec["f"]))} for spec in specs}, "overlaps": [], "mountain_report": None,
                 "solved": made, "deathtraps": list(settling.deathtraps) if settle else [],
                 "waded": sorted(settling.waded, key=int) if settle else []}
+    for spec in specs:
+        if spec["aloft"]:
+            extra["fixed"][spec["id"]] = {"floor": spec["f"], "kind": "aloft", "rect": [float(v) for v in spec["rect"]]}
+    specs = [spec for spec in specs if not spec["aloft"]]
     # The mountains' shape (bake/mountain/field.py): one field, made once here, which the fine grid's land and the surface both read.
     from bake.shared.common import log
     from bake.land.fine import natural_places
@@ -250,7 +260,7 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
     from the coarse steps after laid() (the final mean of its texels minus laid()'s), as float16 (SPEC section 3), then
     the rules of MapLayout.settle_surface() (settle_surface() above; step 2a) where `settle` is given: built
     groups level, rivers under bridges let down, banks risen, decks. A bridge is not stamped: its deck stands over the land,
-    its floor is a `fixed` one of heights.json.
+    its floor is a `fixed` one of heights.json; so is the deck of a room up a tree, and the land under it is the land round it.
     Returns (fine, heights.json's `rooms` and `overlaps`, a report, {"fixed": {room: floor}}, what the surface stage is handed besides
     `solved` ({specs, deathtraps, coarse}), or None where no surface is made): the world's stage runs the surface after this one."""
     from bake.shared import step_pieces

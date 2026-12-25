@@ -7,7 +7,7 @@ import math
 
 import numpy as np
 
-from bake.shared import exit_rule
+from bake.shared import exit_rule, grid
 from bake.shared.noise import value_noise
 from bake.surface.surface_plates import plate_sd
 from bake.shared.surface_recipe import G_CLIMB, G_STAIR, G_WALK, NEED_PAD, STEEP_CUT, UNIT, WIDTH
@@ -24,10 +24,7 @@ def walked_pairs(rooms, bridges):
     allr.update(bridges)
 
     def touches(a, b):
-        ra, rb = allr[a]["rect"], allr[b]["rect"]
-        ov_x = min(ra[0] + ra[2], rb[0] + rb[2]) - max(ra[0], rb[0])
-        ov_y = min(ra[1] + ra[3], rb[1] + rb[3]) - max(ra[1], rb[1])
-        return ov_x > -1e-6 and ov_y > -1e-6
+        return grid.rects_meet(allr[a]["rect"], allr[b]["rect"])
     for i, r in allr.items():
         for direction, targets, flags in r["exits"]:
             if not exit_rule.is_exit(flags):

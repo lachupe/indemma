@@ -31,10 +31,8 @@ func run() -> void:
 	check(OverlayMerge.load_file(overlay, MapOverlay.REGIONS, catalogue), overlay.error)
 	overlay.looks = BakedRooms.looks(catalogue)
 
-	# Every area the map actually uses must name a region, or rooms there quietly fall back
-	# to the unregioned default and the world looks uniform again.
 	var areas: Dictionary[String, int] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var area: String = catalogue.field(id, "area", "")
 		areas[area] = int(areas.get(area, 0)) + 1
 	var unassigned: Array[String] = []
@@ -45,31 +43,28 @@ func run() -> void:
 			unassigned.append("%s (%d rooms)" % [area, areas[area]])
 	check(unassigned.is_empty(), "Areas with no region: " + ", ".join(unassigned))
 
-	# Every named region must exist; an area pointing at a typo would resolve to nothing.
 	for area: String in overlay.data["areas"]:
 		var region: String = str(overlay.data["areas"][area]["region"])
 		check(overlay.data["regions"].has(region), "Area %s names unknown region %s" % [area, region])
 
-	# Coverage is bounded by the map itself: a sizeable minority of rooms carry no area
-	# element at all, and nothing in the authored layer can reach them. Those fall back to
-	# terrain defaults, which is correct but plain; inferring a region from their neighbours
-	# is the obvious next step.
 	var regioned: int = 0
 	var arealess: int = 0
-	for id: String in catalogue.rooms:
+	var bare: Array[String] = []
+	for id: String in catalogue.room_table.ids():
 		if catalogue.field(id, "area", "").is_empty():
 			arealess += 1
 		if not overlay.region_of(catalogue, id).is_empty():
 			regioned += 1
-	var coverage: float = float(regioned) / float(catalogue.rooms.size())
+		elif not catalogue.field(id, "area", "").is_empty():
+			bare.append(id)
+	var coverage: float = float(regioned) / float(catalogue.room_table.size())
 	print("region coverage: %d/%d rooms (%.1f%%); %d rooms have no area" % [
-		regioned, catalogue.rooms.size(), coverage * 100.0, arealess])
-	check(regioned + arealess == catalogue.rooms.size(), "Every room that has an area has a region")
+		regioned, catalogue.room_table.size(), coverage * 100.0, arealess])
+	check(bare.is_empty(), "Every room that has an area has a region: %d without, %s" % [bare.size(), bare.slice(0, 12)])
 	check(coverage > 0.8, "The regional layer reaches most of the map")
 
-	# A room keeps its look, and a wood is not all one wood.
 	var forests: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.field(id, "terrain", "") == "FOREST":
 			forests.append(id)
 			if forests.size() >= 400:
@@ -85,15 +80,9 @@ func run() -> void:
 	print("forest variants: ", seen)
 	check(seen.size() >= 3, "Forest rooms use several of the available looks")
 
-	# An authored variant overrides the derived one, which is what makes a landmark room
-	# possible at all.
 	var forced: Dictionary = {"variant": 2}
 	check(TerrainPlacing.variant_of(catalogue, forests[0], "FOREST", forced) == 2, "An authored variant wins")
 
-	# Ordinary country is one country: its regions share the terrain's ground and the country's
-	# palette within a shade, and differ in what grows there. This used to demand that the Shire
-	# and Mirkwood differ in ground colour through the Shire having one of its own, which is what
-	# made every region a different green.
 	var shire: Dictionary = overlay.data["regions"]["shire"]
 	var mirkwood: Dictionary = overlay.data["regions"]["mirkwood"]
 	check(shire["vegetation"] != mirkwood["vegetation"], "Regions differ in planting density")
@@ -109,10 +98,8 @@ func run() -> void:
 		check(apart <= 0.04, "%s is drawn in the country's palette within a shade (%.3f apart)" % [name, apart])
 		check(absf(float(region.get("saturation", Palette.SATURATION)) - Palette.SATURATION) <= 0.05,
 			"%s keeps the country's saturation within a little" % name)
-	# The same terrain resolves to the same ground in two ordinary regions and to a different one
-	# in a special place.
 	var ground: Dictionary[String, String] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.field(id, "terrain", "") != "FOREST":
 			continue
 		var region: String = overlay.region_of(catalogue, id)
@@ -124,8 +111,6 @@ func run() -> void:
 		check(ground["shire"] != ground["mirkwood"], "and Mirkwood's is its own")
 	print("forest ground by region: ", ground)
 
-	# The active area (FEAT.303) is where the player, mobs and any fight between them are staged, so nothing taller than
-	# ActiveArea.LOW scattered may reach onto it or a way -- including a large tree planted beside it, whose canopy intrudes.
 	var active: ActiveArea = RoomArea.plain()
 	check(TerrainPlacing.fits(active, Vector3(6.0, 0, 6.0), 1.0), "A small object near the corner is fine")
 	check(not TerrainPlacing.fits(active, Vector3(6.0, 0, 6.0), 4.5), "A wide canopy at the same spot is not")
@@ -149,16 +134,14 @@ func run() -> void:
 					onto += 1
 	check(placed > 0 and onto == 0, "Canopies never reach the active area or a way: %d of %d did" % [onto, placed])
 
-	# Worked stone is set out; natural rock is not. A hall gets a colonnade, a stretch of
-	# tunnel between two ends gets nothing, and a cave gets stalagmites wherever they fell.
 	var hall: String = ""
 	var tunnel: String = ""
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if overlay.region_of(catalogue, id) != "moria":
 			continue
 		var ways: int = 0
 		for direction: String in Grid.SIDES:
-			if MapPresentation.visible_exit(catalogue.rooms[id]["exits"].get(direction, {})):
+			if MapPresentation.visible_exit(catalogue.room_table.exit_of(id, direction)):
 				ways += 1
 		if ways >= 3 and hall.is_empty():
 			hall = id
@@ -184,7 +167,6 @@ func run() -> void:
 		check(TerrainDressing.colonnade(plain, catalogue).is_empty(), "A tunnel is left plain")
 		plain.free()
 
-	# No street has buildings along it (the user, 2026-11-07; FEAT.116).
 	check_town(catalogue, overlay)
 
 	if "--capture" in OS.get_cmdline_user_args():
@@ -196,20 +178,17 @@ func run() -> void:
 	print("PASS: region coverage, stable and varied terrain looks, distinct regional identity")
 	end_test(0)
 
-## No buildings along a town's streets (FEAT.116, the user 2026-11-07, of the cottages and the houses made for our rooms
-## standing as a street's fronts: "Please remove them from all cities. They may be placed outside in the outdoor map"):
-## streets of Bree, the Shire, Dunland and the Grey Havens, and Armazac's Entrance (1761, elven builders), build none.
 func check_town(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var streets: Array[String] = []
 	var counts: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if catalogue.field(id, "terrain", "") != "CITY":
 			continue
 		var in_region: String = overlay.region_of(catalogue, id)
 		if in_region in ["bree", "shire", "dunland", "grey_havens"] and int(counts.get(in_region, 0)) < 10:
 			counts[in_region] = int(counts.get(in_region, 0)) + 1
 			streets.append(id)
-	if catalogue.rooms.has("1761"):
+	if catalogue.room_table.has("1761"):
 		streets.append("1761")
 	check(not streets.is_empty(), "The map has streets in settled regions")
 	var built: Array[String] = []
@@ -222,9 +201,6 @@ func check_town(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		room.free()
 	check(built.is_empty(), "No street has buildings along it (%d of %d do: %s)" % [built.size(), streets.size(), built.slice(0, 10)])
 
-## Renders the same kind of room in several regions, for eyeballing side by side. The
-## terrain is pinned so that the comparison shows the regional difference rather than the
-## difference between whatever room happened to come first in each area.
 func capture(catalogue: MapCatalogue, map_path: String) -> void:
 	var wanted: Array[Array] = [
 		["the Shire", "FOREST"],
@@ -234,8 +210,6 @@ func capture(catalogue: MapCatalogue, map_path: String) -> void:
 		["the Misty Mountains", "MOUNTAINS"],
 		["Moria", "TUNNEL"],
 		["Moria", "CAVERN"],
-		# A town and a village, because a street is where a wall is most obviously built
-		# rather than cut, and the two draw on different buildings.
 		["the Grey Havens", "CITY"],
 		["Bree", "CITY"],
 	]
@@ -245,8 +219,6 @@ func capture(catalogue: MapCatalogue, map_path: String) -> void:
 	root.add_child(app)
 	await process_frame
 	app.startup_watch.begin_load(map_path, MapOverlay.REGIONS)
-	# Until the load has ended (the explorer says so), not a minute on the clock: with a renderer the load takes longer and
-	# the check ran on no map (FEAT.355).
 	while app.loading or app.catalogue == null:
 		await process_frame
 
@@ -256,18 +228,17 @@ func capture(catalogue: MapCatalogue, map_path: String) -> void:
 		var area: String = str(entry[0])
 		var terrain: String = str(entry[1])
 		var target: String = ""
-		for id: String in catalogue.rooms:
+		for id: String in catalogue.room_table.ids():
 			if catalogue.field(id, "area", "") == area and catalogue.field(id, "terrain", "") == terrain:
 				target = id
 				break
 		if target.is_empty():
 			print("no %s room in %s" % [terrain, area])
 			continue
-		# The capture console (FEAT.355): the goto waits for the room's fill, the shot for settled; nothing counts frames.
 		var label: String = "%s-%s" % [area.to_lower().replace("the ", "").replace(" ", "-"), terrain.to_lower()]
 		check(bool((await console.run("#goto %s" % target))["ok"]), "The console went to %s" % target)
 		var shot: Dictionary = await console.run("#shot region-%s" % label)
 		check(bool(shot["ok"]), "The console took region-%s: %s" % [label, shot.get("error", shot.get("path", ""))])
 		print("captured %s in %s (%s, variant %d)" % [
-			catalogue.rooms[target]["name"], area, terrain,
+			catalogue.room_table.name_of(target), area, terrain,
 			TerrainPlacing.variant_of(catalogue, target, terrain, app.overlay.resolve(catalogue, target))])

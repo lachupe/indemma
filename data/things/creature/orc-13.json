@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:orc-13",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "orc warrior"
+   ],
+   "picture": "inventory-1223/orc-warrior-male-03-before-proportions",
+   "shows": "orc warrior with mail coif, plate shoulders and long dark cloak (backup from before a proportion change)",
+   "source": "tripo-studio/orc-warrior-male-03/before-proportions",
+   "verdict": "candidate",
+   "why": "backup: earlier take of the installed Orc_Warrior_Male_Tripo.glb (three tier copies)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

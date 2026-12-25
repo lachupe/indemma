@@ -15,6 +15,7 @@ const SIDE_CLEAR: float = 1.6
 
 static var _loaded: bool = false
 static var _kind_rules: Array[Dictionary] = []
+static var _landscape: RegEx
 static var _up_words: RegEx
 static var _down_words: RegEx
 static var _door_rules: Array[Dictionary] = []
@@ -36,7 +37,9 @@ static func load_rules() -> bool:
 	for row: Variant in _rules.get("kinds", []):
 		var pattern := RegEx.create_from_string("(?:%s)(?!%s)" % [row["words"], _rules["not_before"]])
 		if pattern != null and pattern.is_valid():
-			_kind_rules.append({"kind": str(row["kind"]), "words": pattern, "sided": bool((row as Dictionary).get("sided", false))})
+			_kind_rules.append({"kind": str(row["kind"]), "words": pattern, "sided": bool((row as Dictionary).get("sided", false)),
+				"of_the_land": bool((row as Dictionary).get("of_the_land", false))})
+	_landscape = RegEx.create_from_string(str(_rules["landscape"]))
 	_up_words = RegEx.create_from_string(str(_rules.get("up", "\\bup\\b")))
 	_down_words = RegEx.create_from_string(str(_rules.get("down", "\\bdown\\b")))
 	_door_rules.clear()
@@ -99,7 +102,7 @@ static func hand_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	return ""
 
 static func far_end(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	return ExitRule.far(catalogue.exits_of(id).get(direction, {}), id, direction, catalogue.rooms)
+	return ExitRule.far(catalogue.room_table, catalogue.known_targets(id, direction), id, direction)
 
 static func ends_of(catalogue: MapCatalogue, id: String, direction: String) -> Array[Dictionary]:
 	var own: Dictionary = {"room": id, "direction": direction, "entry": catalogue.exits_of(id).get(direction, {})}
@@ -186,7 +189,7 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String, overl
 		var said: String = said_of_kind(candidates, best)
 		result["material"] = material_for(str(best["kind"]), said if not said.is_empty() else built_of(catalogue, overlay, id, direction), terrains)
 		var lowered: String = str(best["sentence"]).to_lower()
-		var found: RegExMatch = (_kind_rules[int(best["priority"])]["words"] as RegEx).search(lowered)
+		var found: RegExMatch = of_the_way(_kind_rules[int(best["priority"])], lowered)
 		var sides: Array[String] = RoomProps.directions_near(lowered, found) if found != null else ([] as Array[String])
 		result["side"] = sides[0] if sides.size() == 1 else ""
 		result["side_room"] = str(best["room"])
@@ -234,11 +237,34 @@ static func better(a: Dictionary, b: Dictionary) -> bool:
 		return str(a["room"]) < str(b["room"])
 	return str(a["sentence"]) < str(b["sentence"])
 
+const VIEW_CUTS: Array[String] = [", ", "; ", " while ", " whereas ", " but ", " which "]
+
+static func clause_of(text: String, start: int, end: int) -> String:
+	var before: String = text.substr(0, start)
+	var clause_from: int = 0
+	var clause_to: int = text.length()
+	for cut: String in VIEW_CUTS:
+		var at: int = before.rfind(cut)
+		if at >= 0:
+			clause_from = maxi(clause_from, at + cut.length())
+		var after: int = text.find(cut, end)
+		if after >= 0:
+			clause_to = mini(clause_to, after)
+	return text.substr(clause_from, clause_to - clause_from)
+
+static func of_the_way(rule: Dictionary, said: String) -> RegExMatch:
+	var pattern: RegEx = rule["words"]
+	if not bool(rule["of_the_land"]):
+		return pattern.search(said)
+	for found: RegExMatch in pattern.search_all(said):
+		if _landscape.search(clause_of(said, found.get_start(), found.get_end())) == null:
+			return found
+	return null
+
 static func gather(catalogue: MapCatalogue, id: String, direction: String, into: Array[Dictionary]) -> void:
-	var room: Dictionary = catalogue.rooms[id]
-	var other_way: bool = MapPresentation.visible_exit(room["exits"].get(MapPresentation.opposite(direction), {}))
+	var other_way: bool = MapPresentation.visible_exit(catalogue.room_table.exit_of(id, MapPresentation.opposite(direction)))
 	for where: String in ["name", "description"]:
-		var text: String = str(room.get("name", "")) if where == "name" else catalogue.field(id, "description", "")
+		var text: String = catalogue.room_table.name_of(id) if where == "name" else catalogue.field(id, "description", "")
 		for sentence: String in sentences(text):
 			var said: String = RoomWords.normalize(sentence)
 			var says_up: bool = _up_words.search(said) != null
@@ -251,7 +277,7 @@ static func gather(catalogue: MapCatalogue, id: String, direction: String, into:
 			if where == "name" and score > 0:
 				score += 1
 			for priority: int in range(_kind_rules.size()):
-				var found: RegExMatch = (_kind_rules[priority]["words"] as RegEx).search(said)
+				var found: RegExMatch = of_the_way(_kind_rules[priority], said)
 				if found != null and not (score == 0 and bool(_kind_rules[priority]["sided"])):
 					into.append({"score": score, "priority": priority, "kind": _kind_rules[priority]["kind"],
 						"room": id, "where": where, "match": found.get_string(), "sentence": sentence.strip_edges()})
@@ -316,7 +342,7 @@ static func built_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, d
 		return ""
 	var found: String = ""
 	for room: String in [id, far_end(catalogue, id, direction)]:
-		if room.is_empty() or not catalogue.rooms.has(room):
+		if room.is_empty() or not catalogue.room_table.has(room):
 			continue
 		var resolved: Dictionary = overlay.resolve(catalogue, room)
 		var materials: Variant = resolved.get("materials")
@@ -362,8 +388,8 @@ static func material_for(kind: String, said: String, terrains: Array[String]) ->
 
 static func wall_depths(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> Array[float]:
 	var result: Array[float] = []
-	var masonry: String = str(overlay.resolve(catalogue, id).get("masonry",
-		CaveRule.default_family(catalogue.field(id, "terrain", ""))))
+	var masonry: String = CaveRule.family_of(overlay.resolve(catalogue, id), catalogue.field(id, "terrain", ""),
+		RoomFacts.up_a_tree(catalogue, overlay, id))
 	var aloft: bool = RoomFacts.stands_aloft(catalogue, overlay, id, layout)
 	for side: int in range(4):
 		var boundary: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side, null, true, layout)
@@ -540,7 +566,7 @@ static func deck_mode(catalogue: MapCatalogue, overlay: MapOverlay, river: Strin
 	var named: Array[String] = []
 	for end: Array in [[river, "up"], [bridge, "down"]]:
 		var id: String = str(end[0])
-		if not catalogue.rooms.has(id):
+		if not catalogue.room_table.has(id):
 			continue
 		var way: Dictionary = way_of(catalogue, overlay, id, str(end[1]))
 		var said: String = (str(derived_way(catalogue, id, str(end[1]), overlay).get("sentence", "")) + " " + str(way.get("evidence", ""))).to_lower()
@@ -558,7 +584,7 @@ static func finish_of_room(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	var patch: Dictionary = overlay.resolve(catalogue, id) if overlay != null else {}
 	var terrain: String = PlaceFloor.terrain_of(catalogue, id)
 	var in_rock: bool = terrain in ["TUNNEL", "CAVERN"] or SkyRule.on(catalogue, overlay).look_sky(id) == SkyRule.UNDERGROUND
-	return WayShape.finish(bool(patch.get("hewn", false)), str(patch.get("masonry", CaveRule.default_family(terrain))), in_rock,
+	return WayShape.finish(bool(patch.get("hewn", false)), CaveRule.family_of(patch, terrain, RoomFacts.up_a_tree(catalogue, overlay, id)), in_rock,
 		natural_ground(catalogue, id, terrain))
 
 static func natural_ground(catalogue: MapCatalogue, id: String, terrain: String) -> bool:

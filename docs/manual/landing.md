@@ -32,7 +32,8 @@ advisory only. Never stash, reset, `git add -A`, or touch another session's work
 old task views dropped and rebuilt, `tests/architecture_allowlist.json` merged three-way by `tools/merge_allowlist.py`),
 brings what the merge changed into the worktree (`tools/sync_checkout.sh`), gates, writes the CHANGELOG entry, pushes
 fast-forward only, brings the shared checkout along, and with `--cleanup` removes the worktree and branch once the branch
-is on main. The coordinator lands batches through `tools/land_package.sh`, which calls land.sh (skill indemma-run-batch); land.sh
+is on main. After every landing, each branch on GitHub whose tip the landing brought to main is deleted there; a branch
+with newer commits stays, and so do `release` and `ledger`. The coordinator lands batches through `tools/land_package.sh`, which calls land.sh (skill indemma-run-batch); land.sh
 alone is for a single branch or text only.
 
 ```
@@ -130,11 +131,22 @@ is dropped from `tests/tiers.txt` whatever the folder holds, and one tracked but
 reads only `docs/contracts/facts.json` and the page, so it has no such choice. A generator that fails stops the landing (land.sh exit 1,
 before any lock or push; a package fails, naming the generator and `regenerate.log`). It prints one line when it committed.
 
+**After the bake: every test once, then the failed ones alone** (the user, 2026-12-24: "We do bake, we run tests. All tests. Then we see
+which tests failed, we fix them once by one, see if this is a small fix, neglectible or may be postponed. Then we rerun SINGLE TESTS and
+land it"; the checks before the bake stay as they are). A package whose tests failed names them and stops; nothing restarts by itself. Fix
+each, then `tools/land_package.sh --resume NAME fix/BRANCH`: when no bake is needed, `land.sh --gate --retest` reruns only the tests
+that failed in the package's own last whole gate of this same baked world and have not passed since (`tools/gate_retest.py` names them), with the compile test and the lint checks, and lands. `--tests=a,b`
+adds some, `--all-tests` runs every one, `--postpone=TEST:TICKET,...` lands with that test red, only by the user's word. A new bake, or a gate that did not
+finish, means every test again.
+
 **Resume (FEAT.326).** A failed package keeps `land/NAME`, its worktree and its bake (a failed run commits tracked leftovers there as
 a WIP commit, so the next package cannot reset them). `tools/land_package.sh --resume NAME [BRANCH...]` continues it instead of starting
 from main: `origin/main` (when it moved) is merged first, then the listed branches' new commits (the fixes); the shared lists (`tests/tiers.txt`, the facts table) are regenerated after every merge (FIX.1212), and the run starts at the first phase not done
 (`<storage>/packages/NAME/phases`: sync, specs, found, preflight, props, bands, land; FIX.1074). A merge that brings new commits changed
-the inputs: every phase after it runs again; a specs phase done before applies only the listed branches' new specs, never main's. `--bake-manual` is refused (exit 5) when main brings commits. `land.sh` merges `origin/main` again if it moved since, `bake/needs.py`
+the inputs: every phase after it runs again; a specs phase done before applies only the listed branches' new specs, never main's. `--bake-manual` is refused (exit 5) when main brings commits.
+`--drop=BRANCH` takes a merged branch out again (FIX.1213): the rest are merged beside `land/NAME`, at the commits they had, and the package switches
+to the result only when it is whole. A conflict (its files are named), a kept branch built on the dropped one, or a kill before the switch leaves the package as it was; a kill
+inside the switch is finished at the start of the next `--resume`. The top of a stack can be dropped alone, its bottom only together with the top. `land.sh` merges `origin/main` again if it moved since, `bake/needs.py`
 decides whether that needs a bake (a test, ticket or docs fix: none; a data or bake-code fix: a release), then the gate and the landing.
 A failed bake is kept: `<storage>/packages/NAME/bake-kept` names its folder (`release.sh --kept-record`), and the resume's bake continues
 it (`land.sh --bake-resume`): every step whose folder still holds (its done.json) is not run again; `--resume NAME --bake-from=TAG`
@@ -191,7 +203,7 @@ ending 7 is landed), 75 no slot (below). **Traps**: take `--gate` when main move
 each landing appends a line to `<git common dir>/landing.log` (with how far the verifier is behind main).
 
 **No slot (FIX.1345).** 75 has one meaning along a landing: a Godot of the import, the gate or the bake got no slot or no memory. It is
-neither pass nor failure, and a true red beside it still wins (exit 1, handled as any red). `tools/godot_slot.sh` writes the reason of each
+neither pass nor failure, and a true red beside it still wins (exit 1, handled as any red). The same holds for `run.sh`'s own import of a test or tool script, `tools/place_by_hand.py`'s probe, the preflight and a Python test that raises `NoSlot` (`tools/python_test_timeout.py`; `py_tests.sh` lists it in `noslot.txt`). `tools/godot_slot.sh` writes the reason of each
 such refusal to `godot-slots/refused.log`, and `--refusal=SINCE` prints this worktree's largest one; `land.sh` and `land_package.sh` say it
 as `NO SLOT ...` and end with 75. Nothing is pushed, no branch is dropped, `land/NAME` and its bake stay. A bake step that failed
 after its job was refused ends `bake/release.sh` with 75 and its kept run goes on with the resume. When the import after the merge gets no slot,
@@ -212,6 +224,30 @@ the machine's beat looks too, and a job in another pid namespace counts as there
 the shared checkout** (`tools/landing_queue.py` there): a held line lies in the hold's record, so an older copy of the tool in another
 worktree cannot start it, but such a copy knows no hold and starts the lines behind it. A package whose wait for the bake lock ran out (`PACKAGE_LOCK_WAIT`) goes back first the same way, and the queue is held until
 that lock is free. Where the shared checkout's queue tool is older than the package's, nothing starts and the notice names the command.
+
+### The machine lease
+
+(BAKE.189, ADR 0550) From the start of its bake until it has landed the test machine is one package's (`tools/machine_lease.py`, record
+`<storage>/machine-lease.json`; not "the hold" above, which is the queue's). `land.sh` takes it for a package right before the bake, when the tests before the bake have
+passed; it stays through every failure and `--resume` and goes with `LANDED`. A package without a bake never takes it. What ran already ends undisturbed: the
+bake waits for it (30 min at most) and says for what. Meanwhile:
+
+- a slot job (`godot_slot.sh`) or a Python run (`py_tests.sh`) of anybody else ends at once with 75, neither pass nor failure, naming the holder. Test on the rented machine;
+- other packages wait (`add` starts one, which takes the later lines along when it goes on), and so do `job.sh --when-free` and `land.sh --after-package=MIN`; a plain
+  `land.sh` with tests, a preview and a bake by hand are refused as beside a package. Text landings go on;
+- the user's own game is never refused or delayed: `run.sh` starts it, and its import in the shared checkout does not look at the lease.
+
+A session that fixes the held package says so on each command: `MACHINE_LEASE=NAME tools/quick_gate.sh x_smoke`, `MACHINE_LEASE=NAME tools/py_tests.sh OUT test_x.py`.
+Each such command, `tools/preview_bake.sh` too, is a sign of work for as long as it runs, and so is the package; `tools/machine_lease.py renew NAME` is one while you read or
+edit. 30 minutes after the last sign the lease ends by itself, also after a package that was killed; a reboot ends it too, and the package's `--resume` has it again. A package given up: `tools/machine_lease.py release NAME`. `show` says who has the
+machine. A record that cannot be read is moved aside, said once, and holds nobody.
+
+### Candidates of the next bake
+
+(BAKE.189) `tools/bake_candidates.py add BRANCH...` when a branch is meant for the next bake, `list`, `drop BRANCH...`. Each line is read
+from the gate record of exactly the commit that was added: `green`, `waits for the bake` (red only in tests the gate says need the new world), `red`, or `not tested`, with the
+command that tests it on the rented machine (nothing is started). A branch that moved is not tested until it is added again. A starting package writes its candidates that are not green into
+`steps.log` and refuses none; the landing drops those that landed. The rented gate brings home only the record of a gate that passed; after a red one run `rented.sh fetch RUN`.
 
 `tools/sync_checkout.sh [--to=REV] [--from=REV] [--local] [--no-import] [--background]` is the one place that knows what a
 commit needs beyond git (store pull, native libraries, Godot import); land.sh, the verifier, the remote gate and the
@@ -270,6 +306,7 @@ python3 tools/task_index.py list --kind=mapedit --priority=P0  # filtered, tab s
 python3 tools/task_index.py find "Bree"                        # id, status, path: ids, former ids, titles, bodies
 python3 tools/task_index.py new --kind=mapedit --title="Bree gate, closer to the road"   # WRITES a record; reserves the ID on origin
 python3 tools/task_index.py set FIX.12 needs-verification      # status (clears the owner of a finished record); `done` is refused with what is missing (ADR 0521)
+python3 tools/task_index.py assign FIX.12 --track="House kit"  # the track that owns the ticket; `--clear` removes it; the assigned category is derived
 python3 tools/task_index.py close FIX.12 --quote="WORDS" --day=2026-12-21 --source="chat"   # the user's own word closes it, never a session's opinion
 python3 tools/ticket_review.py closing                         # read only: every landed ticket still open, `closes` or what is missing
 python3 tools/accept.py [IDS...]                               # the user's Done/Broken/Skip page (stage `user` only); then `accept.py apply RESULTS.json` (written on the records branch at once); a ticket with a `## Cases to check` table opens at any stage and lists its rooms
@@ -300,6 +337,7 @@ python3 tools/task_index.py check                              # "Records checke
   it (exit 5, before the merge; `--sha` and text-only landings too) and land_package.sh drops it before merging it. Fix it
   with the trailer, or move the record back to `fixing` when the branch does not finish the ticket.
 - A task's remaining scope and status say what is left; set `needs-verification` for finished work; it closes by the rule of ADR 0521.
+- `assigned` is a derived category: an `open` ticket with no pipeline stage and a track (the `track` field, a goals or bake-track listing, or owner/assignment). Never write `status: "assigned"` into a record; old checkouts reject unknown statuses. `assign ID [ID...] --track=NAME` writes the optional `track` field, which old checkouts ignore.
 
 ## Screenshot check
 
@@ -312,10 +350,16 @@ commit's `Fixes:` trailer names (`tools/land_stages.py`) to stage `shots` and wr
 in one commit beside the CHANGELOG entry. The trailer is the ONLY source of "landed" (FIX.791): an id in a subject, a body, a
 branch field or a file name lands nothing, so an intake, verdict or triage commit can never put a ticket on the page.
 A fix commit carries it in its last paragraph, like `Changelog:` (`Fixes: MAPEDIT.1119, MAPEDIT.795`); name only the tickets
-the branch really changed, never one it left. The package prints those tickets' rooms (tools/room_fingerprint.gd --rooms: the room's view and the space roots and side doors a window draws for it, tools/lib/space_roots.gd) on
+the branch really changed, never one it left. The package prints those tickets' rooms (tools/room_fingerprint.gd --rooms: the room's view, the space roots and side doors a window draws for it, tools/lib/space_roots.gd, and what the bake
+lays round it: particles, ground cover, mist, light, land, water, cave rock and its house, each asked of its owner, tools/lib/room_around.gd; sound, the forest filler,
+the distant map and exit lines are not in it; it holds what was baked to the last step of its rounding, so land that moved by millimetres near a
+rebaked place also reads as changed, which only leaves the word to the pictures) on
 main's world before its merges and on the landed world after; tools/room_changes.py writes per ticket whether they changed
 (<storage>/room-changes/ID.json, steps.log "room changes: N changed, M UNCHANGED"); an UNCHANGED ticket goes back to the
 pool at the feed with a `## Verification DAY: failed` section (steps.log "feed: held"), so it never waits for pictures;
+"unchanged" is written only where the landing carries a new bake (`data/world/manifest.json` changed) and the ticket's branch as
+merged (for a tied one, its root's branch) changed something the bake reads; a window, the log, light or a shader gets no word
+and stays where the closing rule put it (`land_stages.not_baked()`, room-changes.log "unchanged, no word", FIX.1571);
 two prints of different formats (the file's `_format`) give no word: no ticket is judged changed or unchanged and the pictures decide; capture shows the word to the verifier and apply refuses a pass on an unchanged room (FIX.791 step 5). After each package the coordinator runs:
 
 ```

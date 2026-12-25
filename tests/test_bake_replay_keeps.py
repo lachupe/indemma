@@ -23,7 +23,7 @@ from bake.shared.store import ENV as STORE_ENV, Tx  # noqa: E402
 
 
 def args(**more):
-    values = {"tile_pieces": True, "story_shifts_only": False}
+    values = {"tile_pieces": True}
     values.update(more)
     return argparse.Namespace(**values)
 
@@ -39,9 +39,8 @@ class Keeps(unittest.TestCase):
         self.addCleanup(patch.stop)
         self.store = store
 
-    def test_a_run_with_tile_pieces_keeps_in_the_store_and_a_story_pass_or_another_tier_does_not(self):
+    def test_a_run_with_tile_pieces_keeps_in_the_store_and_another_tier_does_not(self):
         self.assertEqual(tile_keep.resume_of(args()), surface_resume.StoreKeep())
-        self.assertIsNone(tile_keep.resume_of(args(story_shifts_only=True)))
         self.assertIsNone(tile_keep.resume_of(args(tile_pieces=False)))
 
     def test_the_release_lays_its_land_with_tile_pieces_and_the_baselines_do_not(self):

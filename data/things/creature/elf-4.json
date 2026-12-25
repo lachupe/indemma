@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:elf-4",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Elf_Noble_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "elf lord",
+    "noble",
+    "noldor",
+    "man"
+   ],
+   "picture": "inventory-1223/elf-noble-male-meshy",
+   "shows": "black-haired elf lord with circlet, blue-grey tunic and grey cloak",
+   "source": "meshy/elven-noldor-figures-elf-noble-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

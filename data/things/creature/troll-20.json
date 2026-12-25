@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-20",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Troll_Warrior_Female_2_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "troll woman",
+    "warrior"
+   ],
+   "picture": "inventory-1223/troll-warrior-female-2-tripo",
+   "shows": "troll woman with pale braids and spiked shoulder",
+   "source": "tripo-studio/player-bodies/pb34",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

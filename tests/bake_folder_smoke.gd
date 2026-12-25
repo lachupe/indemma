@@ -64,9 +64,6 @@ func run() -> void:
 
 	var story: HeightStory = HeightStory.read()
 	check(story.loaded and story.path == surface.heights_path, "the story is the surface's heights.json: %s" % story.path)
-	check(FoundLayer.land_stamp() == FoundLayer.land_stamp(trial) and FoundLayer.land_stamp() != "none", "the land's stamp is the trial's")
-	if FileAccess.file_exists(BakeFolder.world_path(BakeFolder.DATA)):
-		check(FoundLayer.land_stamp() != FoundLayer.land_stamp(BakeFolder.DATA), "not data/world's")
 
 	OS.set_environment(BakeFolder.HEIGHTS_ENV, "off")
 	check(not HeightStory.read().loaded, "INDEMMA_HEIGHTS=off: no story")

@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:elven-column",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/elven/pillar-foot.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elven column",
+    "pillar",
+    "column"
+   ],
+   "shows": "round pale elven stone column in three parts: ringed foot, shaft and head",
+   "source": "meshy/kit-elven/pillar",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

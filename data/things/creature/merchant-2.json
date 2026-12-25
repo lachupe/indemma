@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:merchant-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Townsfolk_Merchant_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "merchant",
+    "trader",
+    "shopkeeper",
+    "man"
+   ],
+   "picture": "inventory-1223/townsfolk-merchant-male-meshy",
+   "shows": "bearded man in mustard cap, long green coat, satchels",
+   "source": "meshy/bree-figures-townsfolk-merchant-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

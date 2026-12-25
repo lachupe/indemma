@@ -84,10 +84,28 @@
  "family": "mob",
  "id": "mob:chief-of-tharbad",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Tharbad_Chief_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "chief of tharbad",
+    "man",
+    "merchant",
+    "mayor",
+    "boss"
+   ],
+   "picture": "inventory-1223/tharbad-chief-tripo",
+   "shows": "heavy grey-bearded man in fur-collared rust-red coat, green waistcoat, keys",
+   "source": "tripo-studio/tc1222e/finished/E08-chief-of-tharbad.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "chief of tharbad"

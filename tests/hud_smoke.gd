@@ -146,8 +146,8 @@ func settings_checks(hud: Hud) -> void:
 func layout_checks(hud: Hud, screen: Vector2) -> void:
 	for feature: Node in app.features:
 		if feature is LiveCapture:
-			check((feature as LiveCapture).mark.get_parent() == hud.top_status,
-				"live capture button is attached beside MMapper status in the shared top row")
+			check((feature as LiveCapture).mark.get_parent() == hud.top_strip.status,
+				"live capture button is attached beside the link mark in the one top strip")
 	var console: ConsolePanel = app.console
 	var log_width: float = clampf(screen.x * Hud.LOG_SHARE, Hud.LOG_MIN, Hud.LOG_MAX)
 	check(near(console.position.x, Hud.INSET, 0.5) and near(console.size.x, log_width, 0.5),
@@ -175,7 +175,7 @@ func layout_checks(hud: Hud, screen: Vector2) -> void:
 		and (hud.log_layer.layer > hud.base.layer or (hud.log_layer.layer == hud.base.layer and hud.log_layer.get_index() > hud.base.get_index())),
 		"drawn under the transcript, whose layer is drawn over the frame's")
 	var group: GroupFrames = hud.group
-	check(group.position == Vector2(maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, hud.top_status.get_rect().end.y + Hud.EDGE_PAD)
+	check(group.position == Vector2(maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, hud.below_line(hud.top_strip.get_rect().end.y + Hud.EDGE_PAD))
 		and near(group.column_width, maxf(hud.map_corner.position.x - Hud.REGION_GAP - group.position.x, 0.0), 0.5),
 		"the group's place runs across the top from the frame's right to the minimap's left: %s, %f wide" % [group.position, group.column_width])
 	check(hud.bars.position.x >= console.get_rect().end.x and near(hud.bars.get_rect().end.y, screen.y - Hud.BOTTOM_INSET, 0.5)
@@ -229,8 +229,7 @@ func dock_checks(hud: Hud, screen: Vector2) -> void:
 	hud.layout()
 
 func room_panel_checks(hud: Hud) -> void:
-	var room: Dictionary = app.catalogue.rooms["1"]
-	check(hud.info.title.text == str(room["name"]), "the room panel names the room")
+	check(hud.info.title.text == app.catalogue.room_table.name_of("1"), "the room panel names the room")
 	check(hud.info.flag_words() == PackedStringArray(["City", "lit"]) and hud.info.flags.text == "⌂ ☼" and hud.info.flags.tooltip_text == "City · lit",
 		"says beside the name what kind of place it is, in symbols, the words on hover: %s" % hud.info.flags.text)
 	check(not hud.info.description.visible and not hud.info.description_shown(), "keeps its words hidden to begin with")
@@ -354,7 +353,7 @@ func room_id_checks(hud: Hud) -> void:
 	app.navigator.confirm_room("7", true)
 	await settle(3)
 	check(id_label.text == "#7", "a move shows the new room's number: %s" % id_label.text)
-	var server: String = str(app.catalogue.rooms["7"]["server_id"])
+	var server: String = app.catalogue.room_table.server_of("7")
 	info.open_details()
 	await settle(2)
 	check(server in info.details.text(),
@@ -382,19 +381,25 @@ func room_id_checks(hud: Hud) -> void:
 	await settle(2)
 
 func menu_checks(hud: Hud) -> void:
-	var corner: Rect2 = hud.menu.get_rect()
-	var clock: Rect2 = hud.game_clock.get_rect()
+	var strip: Rect2 = hud.top_strip.get_rect()
+	var clock: Rect2 = hud.game_clock.get_global_rect()
+	var gear: Rect2 = hud.menu.menu_button.get_global_rect()
 	var screen: Vector2 = hud.get_viewport().get_visible_rect().size
-	check(hud.menu.visible and hud.menu.menu_button.visible and hud.menu.search_button.visible, "the corner buttons are shown")
-	check(near(clock.end.x, screen.x - Hud.EDGE_PAD, 1.0) and clock.position.y < 4.0,
-		"the game clock in the very top-right corner: %s" % clock)
-	check(near(corner.end.x, clock.position.x - Hud.EDGE_PAD, 1.0) and corner.position.y < 4.0
-		and corner.end.y <= hud.map_corner.position.y,
-		"the buttons left of it on its row, over the minimap: %s" % corner)
-	check(hud.menu.search_button.get_global_rect().end.x <= hud.menu.menu_button.get_global_rect().position.x + 0.5,
-		"the magnifier left of the game menu's button")
-	check(not corner.intersects(hud.info.get_rect()) and not corner.intersects(hud.frame.get_rect())
-		and not corner.intersects(hud.game_clock.get_rect()), "covering neither the room panel, the frame nor the game time")
+	check(hud.menu.visible and hud.menu.menu_button.visible and hud.menu.report_button.visible, "the strip's buttons are shown")
+	check(near(gear.end.x, screen.x - Hud.EDGE_PAD, 1.0) and gear.position.y < 4.0 and near(strip.end.x, gear.end.x, 1.0),
+		"the settings gear in the very top-right corner, the strip ending on it: %s" % gear)
+	check(clock.end.x <= hud.link.get_global_rect().position.x + 0.5
+		and hud.link.get_global_rect().end.x <= hud.menu.report_button.get_global_rect().position.x + 0.5
+		and hud.menu.report_button.get_global_rect().end.x <= gear.position.x + 0.5
+		and strip.end.y <= hud.map_corner.position.y,
+		"the time, the link mark, the report flag and the gear in that order, over the minimap: %s" % strip)
+	var search: Rect2 = hud.menu.search_button.get_global_rect()
+	var grid: Rect2 = hud.menu.grid_button.get_global_rect()
+	check(hud.map_corner.encloses(search) and hud.map_corner.encloses(grid) and near(search.get_center().x, gear.get_center().x, 0.5)
+		and grid.end.x <= search.position.x + 0.5 and near(search.position.y, hud.map_corner.position.y, 1.0) and near(grid.position.y, search.position.y, 0.5),
+		"find right below the gear and the room grid beside it, in the minimap's upper right corner: %s %s" % [search, grid])
+	check(not strip.intersects(hud.info.get_rect()) and not strip.intersects(hud.frame.get_rect()),
+		"the strip covers neither the room panel nor the frame")
 	hud.set_panels_shown(false)
 	await settle(2)
 	check(hud.menu.visible, "and shown with the HUD panels off")
@@ -408,8 +413,8 @@ func menu_checks(hud: Hud) -> void:
 		game.hide()
 	var exits: PopupMenu = hud.menu.popup_of("Minimap/Map/Go through")
 	var wanted: int = 0
-	for direction: String in app.catalogue.rooms["1"]["exits"]:
-		wanted += ExitRule.of_room(app.catalogue.rooms, "1", direction).size()
+	for direction: String in app.catalogue.room_table.exits("1"):
+		wanted += app.catalogue.room_table.leads("1", direction).size()
 	check(exits.item_count == wanted, "the minimap's Go through lists every way out of the room: %d of %d" % [exits.item_count, wanted])
 
 func vitals_checks(hud: Hud, link: OfflineLink) -> void:
@@ -499,8 +504,8 @@ func minimap_checks(hud: Hud) -> void:
 	check(map.square("5").position.x > map.square("1").position.x, "east is to the right")
 	check(map.square("3").position.y < map.square("1").position.y, "and north is up")
 	var shop: String = ""
-	for id: String in app.catalogue.rooms:
-		if "SHOP" in app.catalogue.rooms[id]["fields"].get("mobflag", []):
+	for id: String in app.catalogue.room_table.ids():
+		if "SHOP" in app.catalogue.room_table.values(id, "mobflag"):
 			shop = id
 			break
 	check(not shop.is_empty() and map.look(shop)["shop"], "shops are marked")
@@ -552,7 +557,7 @@ func minimap_pointer_checks(hud: Hud) -> void:
 	var size_before: float = app.rig.camera.size
 	await right_click(point)
 	var menu: PopupMenu = app.room_context
-	check(menu.visible and menu.get_item_text(0) == str(app.catalogue.rooms[target]["name"]).left(70)
+	check(menu.visible and menu.get_item_text(0) == app.catalogue.room_table.name_of(target).left(70)
 		and menu.get_item_text(1) == "Go to this room", "a right click on it opens the room menu, as on the map: %s" %
 		[[menu.get_item_text(0), menu.get_item_text(1)] if menu.item_count > 1 else []])
 	check(app.body_view.current == start, "and goes nowhere by itself")

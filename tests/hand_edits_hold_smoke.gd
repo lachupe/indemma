@@ -38,6 +38,7 @@ func run() -> void:
 	sides_and_props()
 	no_clashes()
 	none_lost()
+	receipts_answer_hand_lines()
 	print("hand_edits_hold_smoke: %s, %d checks" % ["FAILED" if failed else "passed", checks_run])
 	end_test(1 if failed else 0)
 
@@ -69,8 +70,8 @@ func keys_resolve() -> void:
 					missing.append("%s %s" % [path.get_file(), key])
 			elif room.is_empty():
 				dead.append("%s %s (%s)" % [path.get_file(), key, catalogue.unresolved_keys.get(key, "")])
-			elif not str(catalogue.rooms[room].get("server_id", "")).is_empty():
-				unserved.append("%s %s (now mume:%s)" % [path.get_file(), key, catalogue.rooms[room]["server_id"]])
+			elif not catalogue.room_table.server_of(room).is_empty():
+				unserved.append("%s %s (now mume:%s)" % [path.get_file(), key, catalogue.room_table.server_of(room)])
 	check(dead.is_empty(), "every mm: key of the shipped layers names a room of the map, and no old key form stands: %d of %d dead, %s"
 		% [dead.size(), keys, ", ".join(dead.slice(0, 10))])
 	check(unserved.is_empty(), "every mm: key names a room MUME gave no id (one that has one is rekeyed: tools/map_rekey.py): %s"
@@ -106,8 +107,46 @@ func none_lost() -> void:
 		print("hand_edits_hold_smoke: %d lost places of data/lost_places_known.json are answered now; take them out of it: %s"
 			% [answered.size(), ", ".join(answered)])
 
+const RECEIPT_FIELDS: Array[String] = ["accents", "add", "baked_props", "door_leaves", "door_looks", "door_sizes", "elevation", "landmark", "masonry", "materials", "one_sided_doors", "path_course", "place", "props", "remove", "road_style", "streets", "trodden", "up_a_tree", "water_dry", "way_models", "ways"]
+const RECEIPT_LAYERS: Array[String] = ["layout_hand.json", "readings.json"]
+const RECEIPT_VERDICTS: Array[String] = ["taken", "moved", "waiting", "dropped"]
+
+func receipts_answer_hand_lines() -> void:
+	var path: String = BakeFolder.folder().path_join("hand_receipts.json")
+	if not FileAccess.file_exists(path):
+		print("  note: no hand_receipts.json in %s (only the folder a bake wrote holds it); the receipts are not checked here" % BakeFolder.folder())
+		return
+	var book: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	check(book is Dictionary and (book as Dictionary).get("receipts") is Array, "the bake wrote its hand receipts: %s" % path)
+	if not (book is Dictionary and (book as Dictionary).get("receipts") is Array):
+		return
+	var held: Dictionary[String, Dictionary] = {}
+	for receipt: Variant in (book as Dictionary)["receipts"]:
+		var row: Dictionary = receipt as Dictionary
+		held["%s\t%s\t%s" % [row.get("file", ""), row.get("row", ""), row.get("field", "")]] = row
+	var unanswered: PackedStringArray = []
+	var unknown: PackedStringArray = []
+	var lines: int = 0
+	for file: String in RECEIPT_LAYERS:
+		var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/overlays".path_join(file)))
+		var rooms: Dictionary = (layer as Dictionary).get("rooms", {}) if layer is Dictionary else {}
+		for key: String in rooms:
+			var entry: Variant = rooms[key]
+			for field: String in RECEIPT_FIELDS:
+				if not (entry is Dictionary and (entry as Dictionary).get(field) != null):
+					continue
+				lines += 1
+				var at: String = "%s\t%s\t%s" % [file, key, field]
+				if not held.has(at):
+					unanswered.append("%s %s %s" % [file, key, field])
+				elif not str(held[at].get("verdict", "")) in RECEIPT_VERDICTS or (held[at].get("verdict") != "taken" and str(held[at].get("why", "")).is_empty()):
+					unknown.append("%s %s %s" % [file, key, field])
+	check(lines > 0, "the shipped layers hold lines of the receipt fields")
+	check(unanswered.is_empty(), "every hand line of a receipt field has a receipt: %d of %d lack one, %s" % [unanswered.size(), lines, ", ".join(unanswered.slice(0, 10))])
+	check(unknown.is_empty(), "every receipt names a verdict and, but for taken, its why: %d, %s" % [unknown.size(), ", ".join(unknown.slice(0, 10))])
+
 func room_id(key: String) -> String:
-	if catalogue.rooms.has(key):
+	if catalogue.room_table.has(key):
 		return key
 	if key.begins_with(OverlayKeys.SERVER_PREFIX):
 		return MapLayout.resolve_key(layout, key)
@@ -124,7 +163,7 @@ func holds(id: StringName, room: String) -> bool:
 	return false
 
 func label(id: String) -> String:
-	return "%s (%s)" % [str(catalogue.rooms[id].get("name", "")), id] if catalogue.rooms.has(id) else id
+	return "%s (%s)" % [catalogue.room_table.name_of(id), id] if catalogue.room_table.has(id) else id
 
 func is_hand(value: Variant) -> bool:
 	return value is Dictionary and str((value as Dictionary).get("origin", "")) == "hand"

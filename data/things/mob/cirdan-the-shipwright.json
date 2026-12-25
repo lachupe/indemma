@@ -91,10 +91,27 @@
  "family": "mob",
  "id": "mob:cirdan-the-shipwright",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Cirdan_Shipwright_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "cirdan",
+    "elf",
+    "old elf",
+    "shipwright"
+   ],
+   "picture": "inventory-1223/cirdan-shipwright-tripo",
+   "shows": "Cirdan the shipwright: old elf, long white beard, blue cloak, white tunic",
+   "source": "tripo-studio/supermobs-1119/cirdan",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "cirdan the shipwright"

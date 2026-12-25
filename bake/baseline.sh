@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The bake's behaviour baseline (docs/tasks/optimize/B0.md): frozen Godot inputs, two tiers of tools/world_bake.py run on
+# The bake's behaviour baseline (docs/tasks/optimize/B0.md): frozen Godot inputs, two tiers of the land (bake/recipe.py) run on
 # them, and a byte-for-byte comparison with a stored reference, so that a refactor of the Python bake (B1-B8 of
 # docs/tasks/optimize/PLAN.md) can show it changes nothing.
 #
@@ -13,15 +13,14 @@
 # were frozen at, read from $BASE/CURRENT (written by freeze) unless MUME_BAKE_INPUTS=<sha8> names another; the
 # references carry the same sha8, so a check always compares a bake of the same inputs.
 #
-# Tiers. fast (about 3 min): --surface quick --story-passes 1 --planes-faces off, with --surface-dump OUT/inputs.pkl
+# Tiers. fast (about 3 min): --surface quick --planes-faces off, with --surface-dump OUT/inputs.pkl
 # (`python3 tools/surface_bake.py --inputs OUT/inputs.pkl` reruns the surface alone). full (about 10 min): the release
-# bake's settings in ONE run (--story-passes 3 --surface release --planes-faces=all; the release's steps are
-# bake/release.sh's, and the arguments of both tiers are bake/recipe.py's). Both with a fixed --surface-workers (MUME_BAKE_WORKERS,
+# bake's settings in ONE run (--surface release --planes-faces=all; the release's steps are
+# bake/release.sh's, and the arguments of both tiers are bake/recipe.py's). Both run the heights first (release step 5h), and both with a fixed --surface-workers (MUME_BAKE_WORKERS,
 # 8 by default: the tiles' order of work must not depend on the machine) and PYTHONHASHSEED=0 (world_bake.py re-execs
 # with it anyway). Everything at NICE (machine.conf); the Godot runs of freeze go through ./run.sh --headless (tools/godot_slot.sh).
 #
-# The bake reads the frozen reading_facts.json through --readings everywhere, the planes stage's orders included
-# (tools/room_planes.py story_orders(), B4): data/world/reading_facts.json is not read. Exit: 0 ok / equal, 1 a step
+# The bake reads the reading facts of the frozen piece store. Exit: 0 ok / equal, 1 a step
 # failed or the bakes differ, 3 no reference or no frozen inputs, 5 usage.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -101,15 +100,17 @@ bake() {  # bake TIER OUT
   [[ ! -e "$out/world" ]] || { say "$out/world exists; give an empty OUT" >&2; return 5; }
   say "$tier bake of inputs-$id into $out/world (workers $workers, log $out/bake.log)"
   began=$(date +%s)
-  local -a command
+  local -a heights command
+  mapfile -t heights < <(python3 -m bake.recipe heights "--map=$map" "--arda=$arda" "--out=$out/world")
   mapfile -t command < <(python3 -m bake.recipe command "baseline-$tier" "--map=$map" "--arda=$arda" \
     "--workers=$workers" "--dump=$out/inputs.pkl" "--out=$out/world")
   cp "$inputs/pieces.sqlite" "$out/pieces.sqlite" || return 1
-  nice -n "$NICE" env "MUME_BAKE_STORE=$out/pieces.sqlite" "${command[@]}" > "$out/bake.log" 2>&1
+  { nice -n "$NICE" env "MUME_BAKE_STORE=$out/pieces.sqlite" "${heights[@]}" \
+      && nice -n "$NICE" env "MUME_BAKE_STORE=$out/pieces.sqlite" "${command[@]}"; } > "$out/bake.log" 2>&1
   code=$?
   local wall=$(( $(date +%s) - began ))
   printf 'tier %s\ninputs %s\nworkers %s\ncommit %s\nwall_seconds %s\nexit %s\n' "$tier" "$id" "$workers" "$(git rev-parse HEAD)" "$wall" "$code" > "$out/run.txt"
-  (( code == 0 )) || { say "FAILED: world_bake.py exit $code after $wall s ($out/bake.log)" >&2; return 1; }
+  (( code == 0 )) || { say "FAILED: the land, exit $code after $wall s ($out/bake.log)" >&2; return 1; }
   say "$tier bake done in $wall s"
 }
 

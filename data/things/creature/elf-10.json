@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:elf-10",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Elf_Caster_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "noldor",
+    "caster",
+    "loremaster"
+   ],
+   "picture": "inventory-1223/elf-caster-male-meshy",
+   "shows": "elf man with long grey-dark hair and circlet, pale grey robes",
+   "source": "meshy/elven-noldor-figures-elf-caster-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

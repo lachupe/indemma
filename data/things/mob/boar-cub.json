@@ -93,10 +93,27 @@
  "family": "mob",
  "id": "mob:boar-cub",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Striped_Boarlet_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "boar cub",
+    "piglet",
+    "boar",
+    "wild pig"
+   ],
+   "picture": "inventory-1223/striped-boarlet-tripo",
+   "shows": "striped wild boar piglet",
+   "source": "tripo-studio/tc1223/finished/P1.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "boar cub"

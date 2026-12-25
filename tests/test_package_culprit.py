@@ -37,6 +37,12 @@ class CulpritTest(unittest.TestCase):
             code = package_culprit.main(["--base=abc", f"--reds={reds}", *branches])
         return code, out.getvalue().split(), err.getvalue()
 
+    def test_a_woken_file_names_the_branches_that_change_it_and_a_folder_its_files(self):
+        changed = {"a": "bake/x.py\ndocs/a.md", "b": "data/woken/one.json", "c": "data/wokenish.json"}
+        with mock.patch.object(package_culprit, "git", lambda *args, root=None: changed[args[-1].split("origin/")[1]]):
+            self.assertEqual(package_culprit.woke("abc", ["bake/x.py", "data/woken/"], ["a", "b", "c"]), ["a", "b"])
+            self.assertEqual(package_culprit.woke("abc", ["nothing.py"], ["a", "b", "c"]), [])
+
     def test_one_red_one_branch_drops_it_and_keeps_the_rest(self):
         code, drop, _ = self.run_main("props_smoke", list(REACH))
         self.assertEqual((code, drop), (0, ["fix/lamp-room"]))

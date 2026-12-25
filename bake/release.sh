@@ -82,12 +82,15 @@ if (( run )) && ! refusal="$(python3 -m bake.far.far_levels --machine 2>&1)"; th
 if (( run )) && [[ "${LANDING_QUEUE_HELD:-}" != 1 ]] && busy="$(tools/godot_slot.sh --package-status)"; then
   echo "release.sh: refused, $busy; run it again after the package's ENDED line" >&2; exit 75
 fi
+bake_kind=bake
+(( ! trial )) || bake_kind="trial bake"
 if (( run )) && [[ "${BAKE_LOCK_HELD:-}" != 1 ]]; then
   lock="${BAKE_LOCK:-$(python3 tools/store_paths.py storage)/bake.lock}"
   exec 9>>"$lock" || { echo "release.sh: cannot open the bake lock $lock" >&2; exit 5; }
-  flock -n 9 || { echo "release.sh: waiting for the bake lock $lock (another bake runs, or a look-ahead copies)"; flock 9; }
+  flock -n 9 || { echo "release.sh: waiting for the bake lock $lock (another bake runs, or a look-ahead copies)"; run_record asked "--kind=$bake_kind" "--for=the bake lock"; flock 9; }
   export BAKE_LOCK_HELD=1
 fi
+(( ! run )) || run_record started "--kind=$bake_kind"
 (( ! run )) || python3 -m bake.look_ahead stop >&2 || echo "release.sh: the look-ahead was not stopped (above); it can change nothing here" >&2
 if (( run )); then
   ready_or_stop "$SCRATCH/release-ready-$$.txt" release.sh || exit $?
@@ -179,8 +182,8 @@ step() {
   local wall=$(( $(date +%s) - start ))
   times+=("[$tag] $title: $wall s")
   if (( code != 0 )); then
-    echo "    FAILED (exit $code after $wall s); the end of its log $work/$tag/step.log:" >&2
-    tail -n 25 "$work/$tag/step.log" 2>/dev/null | sed 's/^/      /' >&2
+    echo "    FAILED (exit $code after $wall s)" >&2
+    python3 -m bake.step_folders failure "$work/$tag/step.log" | sed 's/^/      /' >&2
     local refused; refused="$(tools/godot_slot.sh "--refusal=$start" 2>/dev/null)"
     [[ -z "$refused" ]] || { echo "release.sh: NO SLOT for step $tag: ${refused#*$'\t'}" >&2; exit 75; }
     exit 1
@@ -212,6 +215,8 @@ done < <(python3 -m bake.recipe inputs "--map=$map" "--work=$work")
 if (( verify )); then
   step 3y "verify of the doors: whom each hides from, before the land" python3 -m bake.tools.verify "$(in_of 3y)" --stage=rooms
 else skip 3y "verify of the doors" "--no-verify"; fi
+mapfile -t command < <(python3 -m bake.recipe heights "--map=$map" "--arda=$arda" "--out=$(out_of 5h)")
+step 5h "the heights of the rooms and the coarse land" "${command[@]}"
 bake_command 5 release-land "--out=$(out_of 5)"
 step 5 "the land, laid once, and the pieces later steps read of it" "${command[@]}"
 step 6e "edges on the land (the edge table's land-dependent sides answered)" python3 -m bake.edge_land.transform_edge_land "--map=$map" --stage=land --ingested
@@ -235,7 +240,7 @@ if (( verify )); then
 else skip 7ky "verify of the caves" "--no-verify"; fi
 step 8s "the ground ways seated on the final land (its layout, the ends decided on it) and every way's heights, as pieces" python3 -m bake.ways.seat_pieces \
   "--map=$map" "--world=$(in_of 8s)"
-step 8w "the game's way records from the pieces, and the way lines' hand receipts" python3 -m bake.ways.way_export export "--out=$(out_of 8w)"
+step 8w "the game's way records from the pieces, and the way, look and prop lines' hand receipts" python3 -m bake.ways.way_export export "--out=$(out_of 8w)"
 step 8 "found land (the placement answers searched on the land, the game's layout into the store)" python3 -m bake.layout.transform_layout step "--map=$map" "--in=$(in_of 8)" "--out=$(out_of 8)"
 step 8o "who draws the ground at every point" python3 -m bake.ground_owners.ground_owners "--in=$(in_of 8o)" "--out=$(out_of 8o)"
 step 8i "the land's inputs: country, regions' rock, owned cells, palette" python3 -m bake.land_inputs.land_inputs "--in=$(in_of 8i)" "--map=$map" "--out=$(out_of 8i)"
@@ -248,8 +253,11 @@ step 8f "the far levels drawn and packed (one Godot run where a tile changed; ma
 step 8t "the rooms' ground and trees produced into the store where their input changed (Godot shards)" python3 -m bake.room_tiles.produce "$(in_of 8t)" "--map=$map"
 step 8tp "the room tiles packed where a room changed" python3 -m bake.room_tiles.packed
 step 8te "room_tiles.bin from the store" python3 -m bake.room_tiles.export "$(out_of 8te)"
+step 8u "the floor pictures of the rooms with a road, a border or a shore drawn into the store (Mesa software renderer)" python3 -m bake.floor_pictures.produce
+step 8ue "floor_pictures.bin from the store" python3 -m bake.floor_pictures.export "$(out_of 8ue)"
 step 8c "the side tiles' model-free rows where a side tile piece moved" python3 -m bake.side_chunks.produce
 step 8ce "side_chunks.bin from the store" python3 -m bake.side_chunks.export "$(out_of 8ce)"
+step 8m "map.var, the map seed as the game's packed room table" python3 -m bake.rooms.map_table "--map=$map" "--out=$(out_of 8m)"
 step 9 "the release's manifest and the game's files of its JSON files" python3 -m bake.bake_inputs release "$(in_of 9)" "--out=$(out_of 9)"
 if (( verify )); then
   step 10 "verify of the far levels and the manifest, every earlier verdict read back, and its stamp" python3 -m bake.tools.verify "$(in_of 10)" --stage=release --layout-exported "--out=$(out_of 10)"

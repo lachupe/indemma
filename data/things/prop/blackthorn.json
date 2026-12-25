@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:blackthorn",
+ "jobs": [],
+ "models": [
+  {
+   "deleted": "deleted 2026-12-23 by the user's word (\"Yes, all broken. Drop and delete all of them fully.\")",
+   "judged_by": "render",
+   "names": [
+    "blackthorn",
+    "thorn bush",
+    "scrub"
+   ],
+   "picture": "inventory-1223/models1121-011-blackthorn-thorn-scrub-r3",
+   "shows": "grey faceted mound with small dark spikes",
+   "verdict": "deleted",
+   "was": "meshy/models1121-011-blackthorn-thorn-scrub-r3",
+   "why": "texture grey, not a bush; later take than the r2 one"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "deleted",
+ "subject": {}
+}

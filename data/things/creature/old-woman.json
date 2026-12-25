@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:old-woman",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Townsfolk_Old_Woman_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "old woman",
+    "elder",
+    "granny"
+   ],
+   "picture": "inventory-1223/townsfolk-old-woman-female-meshy",
+   "shows": "old woman with white bun, brown shawl, apron",
+   "source": "meshy/bree-figures-townsfolk-old-woman-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -78,10 +78,26 @@
  "family": "mob",
  "id": "mob:broomrape-plant",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Broomrape_Spike_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "broomrape",
+    "plant",
+    "flower"
+   ],
+   "picture": "inventory-1223/broomrape-spike-tripo",
+   "shows": "broomrape: brown flower spikes without leaves",
+   "source": "tripo-studio/tc1223/finished/F15.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "broomrape plant"

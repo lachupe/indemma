@@ -1,17 +1,16 @@
-"""The story passes' floor shifts, kept by what the passes read and the code they run (BAKE.10 step 3).
+"""The trial passes' floor shifts, kept by what the passes read and the code they run (BAKE.10 step 3).
 
-`world_bake.py --story-passes N` (release step 5: N = 3) first runs N-1 story passes, read..fine_field with the surface off, whose
-only output is the rooms' floor shifts (a JSON file, --story-shifts-out), then the bake proper allowing for them. A pass stops at the
-rooms' floors (bake/land/fine_stage.py fine_stamp() "floors_only": no mountains, no fine grid; about 55 s, the solve most of it). An edit of
-the surface, the water, the planes, the paint, the manifest or verify cannot change the shifts. This module keeps the shifts file's bytes under store_paths.cache("bake-story") and hands them back when the key
-matches: a hit skips both passes; `world_bake.py --story-check` runs them anyway and compares the bytes.
+Step 5h (bake/land/heights_step.py) first runs two trial passes, read..land and the rooms' floors stamped, whose only output is what the land did
+to the floors; then the real pass, allowing for it. This module keeps that as JSON bytes under store_paths.cache("bake-story") and hands them
+back when the key matches: a hit skips both passes. MUME_BAKE_CALL_CACHE=off keeps nothing and reads nothing back.
 
-The key (parts(), surface_resume.key_parts(), so a miss names the parts that changed, as the stamp's):
-- `value arguments`: the bake's arguments but those naming an input file (hashed by content below) and those that only say where
-  output, scratch, keeps or snapshots go, or how many workers run (NOT_SHAPING);
-- `value inputs`: the sums (bake/bake_inputs.py input_sums()) of the handed files a pass reads (the arguments naming one: the map, Arda,
-  the readings' facts, the settle file, ...), and the shifts file a first pass starts from (--story-shifts); the checkout's own data
-  files count through the recorded reads kept beside the entry (below);
+The key (surface_resume.key_parts(), so a miss names the parts that changed, as the stamp's):
+- `value passes`: how many trial passes made the shifts;
+- `value inputs`: the sums (bake/bake_inputs.py input_sums()) of the handed files a pass reads (the arguments naming one: the map, Arda);
+  the checkout's own data files count through the recorded reads kept beside the entry (below);
+- `value objects`: the sums of the compiled landform objects, which step 5h makes in its scratch folder before the passes: the recorded reads leave
+  that folder out, and the code that makes them runs before the record opens;
+- `value area_masks`, `value pieces`: the pieces of the steps before that a pass reads, the settle input among them;
 - `value knobs`: manifest.knobs() (the environment that can change what a bake makes), and the Python and numpy versions;
 - `code <file>`: each file under tools/ the passes really ran, recorded (bake/shared/code_ran.py: a file whose function started during a pass, the kernels native.library() loaded), closed by the
   import rule (the record's Run.hand_up()); a cache a pass hits hands over the code of its making (code_ran.saw()). The list is kept with each entry
@@ -28,28 +27,22 @@ import json
 import os
 import pickle
 
-from bake.shared import code_ran
+from bake.shared import code_ran, common
 
 ROOTS = code_ran.ROOTS
 LABEL = "story shifts"
 KEEP = 4
 
 
-NOT_SHAPING = ("out", "preview", "table", "surface_dump", "surface_cache", "surface_workers", "snapshots",
-               "snapshot_label", "snapshot_run", "from_stage", "force", "status", "manifest_only", "story_shifts",
-               "story_shifts_out", "story_shifts_only", "story_cache", "story_check", "tile_pieces")
-
 PASS_STAGES = ("read", "fit", "solve", "land", "fine_field")
 
 OWN = ("bake/shared/story_cache.py",)
 
 
-def cache_dir(value=None):
-    """The cache folder: `value` (world_bake.py --story-cache) when given, None for "off", else store_paths.cache("bake-story")."""
-    if value == "off":
+def cache_dir():
+    """The cache folder, or None with MUME_BAKE_CALL_CACHE=off."""
+    if common.env("MUME_BAKE_CALL_CACHE") == "off":
         return None
-    if value:
-        return value
     from bake.shared import paths as store_paths
     return store_paths.cache("bake-story")
 
@@ -64,24 +57,15 @@ def code_of(closed, root=ROOTS):
     return sorted(p for p in files if p.startswith(under) and p not in code_ran.runner_files())
 
 
-def arguments_of(args):
-    """The arguments of the key's `value arguments` part: the bake's but NOT_SHAPING and those naming an input (hashed by content)."""
-    from bake import bake_inputs
-    return {k: v for k, v in sorted(vars(args).items()) if k not in NOT_SHAPING and k not in bake_inputs.ARGUMENT_INPUTS}
-
-
-def input_sums(arguments, shifts_file=None, project=None):
+def input_sums(arguments, project=None):
     """{input: sum} of the files the bake was handed (the ARGUMENT_INPUTS named in `arguments` that a pass reads, by their bytes,
-    wherever the release put them), and --story-shifts' file. The checkout's own data files count through the passes' recorded reads
+    wherever the release put them). The checkout's own data files count through the passes' recorded reads
     (store()'s `made_reads`), not here."""
     from bake.shared import manifest
     from bake import bake_inputs
     project = project or manifest.PROJECT
     early = {k: v for k, v in (arguments or {}).items() if bake_inputs.ARGUMENT_INPUTS.get(k) in PASS_STAGES}
-    sums = bake_inputs.input_sums(early, project, names=())
-    if shifts_file:
-        sums["story_shifts"] = manifest.file_sha(shifts_file) if os.path.exists(shifts_file) else "missing"
-    return sums
+    return bake_inputs.input_sums(early, project, names=())
 
 
 def _area_mask_hashes():
@@ -96,14 +80,15 @@ def _area_mask_hashes():
         store.close()
 
 
-def base_parts(args, arguments, environ=None, project=None, settle=None):
-    """The key's parts but its code: the label, the versions, the arguments, the inputs and the knobs."""
+def base_parts(passes, arguments, settle, objects, environ=None, project=None):
+    """The key's parts but its code: the label, the versions, the passes, the inputs and the knobs."""
     from bake.shared import step_pieces
     from bake.shared import manifest, surface_resume
     pieces = step_pieces.kinds_digest((step_pieces.TERRAIN_FACT, step_pieces.TERRAIN_FACT_AREA, step_pieces.RELIEF, step_pieces.FACT))
-    pieces["settle_input"] = None if settle is None else step_pieces.digest(settle)
-    values = {"passes": args.story_passes - 1, "arguments": arguments_of(args),
-              "inputs": input_sums(arguments, getattr(args, "story_shifts", None), project),
+    pieces["settle_input"] = step_pieces.digest(settle)
+    values = {"passes": passes,
+              "inputs": input_sums(arguments, project),
+              "objects": objects,
               "area_masks": _area_mask_hashes(),
               "pieces": pieces,
               "knobs": manifest.knobs(environ)}
@@ -166,44 +151,26 @@ def store(folder, base, closed, shifts, made_reads, root=ROOTS):
     return key, len(files)
 
 
-def run_passes(args, kept, made, main, arguments, log, settle=None):
-    """The N-1 story passes of world_bake.py --story-passes N (each `main` (world_bake.main()) in this process, `kept` its argv), or
-    their shifts read back from the cache when the key matches (a hit skips them; --story-check runs them and compares the bytes).
-    `arguments`: the input-naming arguments as the bake resolved them (world_bake.manifest_arguments()); `made`: the bake's scratch
-    folders, removed when it ends; `settle`: the settle input the passes read (bake/room_rules/settle_input.py; None without one). Returns (the last pass's shifts file, an exit code or 0)."""
-    from bake.shared import paths as store_paths
-    from bake.shared import surface_resume
-    folder = cache_dir(args.story_cache)
-    base = base_parts(args, arguments, settle=settle) if folder else None
-    kept_key, found = lookup(folder, base) if folder else (None, None)
-    if kept_key is not None and not args.story_check:
-        made.append(store_paths.scratch_dir("bake-shifts-"))
-        shifts_file = os.path.join(made[-1], "shifts.json")
-        with open(shifts_file, "wb") as handle:
-            handle.write(found)
-        log("story passes: the shifts read back from the story cache (%s, the same inputs, arguments and code; %d passes skipped)"
-            % (kept_key[:12], args.story_passes - 1))
-        return shifts_file, 0
-    if folder and kept_key is None:
-        log("  story cache: no shifts kept under this key; %s" % surface_resume.changed(folder, found))
-    from bake.shared import reads
-    shifts_file = args.story_shifts
-    with surface_resume.making("story") as (passes_read, record):
-        for number in range(args.story_passes - 1):
-            made.append(store_paths.scratch_dir("bake-shifts-"))
-            trial = os.path.join(made[-1], "shifts.json")
-            log("story pass %d of %d (writes nothing but the floor shifts)" % (number + 1, args.story_passes))
-            code = main(kept + ["--story-shifts-out", trial, "--story-shifts-only"] + (["--story-shifts", shifts_file] if shifts_file else []))
-            if code:
-                return shifts_file, code
-            shifts_file = trial
-    with open(shifts_file, "rb") as handle:
-        shifts = handle.read()
-    if kept_key is not None:
-        same = shifts == found
-        log("story cache check: the passes' shifts %s the kept ones (%s)" % ("are byte-identical to" if same else "DIFFER from", kept_key[:12]))
-        return shifts_file, 0 if same else 1
+def kept_shifts(arguments, settle, objects, passes, run, log):
+    """The floor shifts the last of the trial passes `passes` leaves, {room: shift}: each pass run by `run(name, the shifts of the pass before)`
+    (None for the first), or, where the key matches, read back with none of them run. `arguments`: the arguments naming an input as step 5h
+    resolved them; `settle`: the settle input the passes read; `objects`: the sums of the compiled landform objects they read
+    (bake/land/landform_field.py sums())."""
+    from bake.shared import reads, surface_resume
+    folder = cache_dir()
+    base = base_parts(len(passes), arguments, settle, objects) if folder else None
     if folder:
-        key, count = store(folder, base, record.hand_up(), shifts, reads.data_fingerprint(passes_read))
+        key, found = lookup(folder, base)
+        if key is not None:
+            log("the trial passes: their shifts read back from the story cache (%s, the same inputs and code; %d passes skipped)" % (key[:12], len(passes)))
+            return json.loads(found)
+        log("  story cache: no shifts kept under this key; %s" % surface_resume.changed(folder, found))
+    shifts = None
+    with surface_resume.making("story") as (passes_read, record):
+        for name in passes:
+            log("%s (keeps nothing but what the land did to the floors)" % name)
+            shifts = run(name, shifts)
+    if folder:
+        key, count = store(folder, base, record.hand_up(), json.dumps(shifts, separators=(",", ":")).encode("utf-8"), reads.data_fingerprint(passes_read))
         log("  story cache: the shifts kept (%s, %d code files run by the passes)" % (key[:12], count))
-    return shifts_file, 0
+    return shifts

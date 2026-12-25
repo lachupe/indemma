@@ -41,7 +41,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-008-troll-wall",
+   "judged_by": "render",
    "md5": "2ab0b57ac22eb4354bec14fbcdc0b95c",
+   "names": [
+    "troll wall",
+    "rock wall",
+    "wall"
+   ],
+   "shows": "flat wall of rough dark grey rock, for troll lairs",
+   "source": "meshy/ks2-008-troll-wall",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed uniformly scaled by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

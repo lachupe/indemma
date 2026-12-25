@@ -95,10 +95,26 @@
  "family": "mob",
  "id": "mob:small-centipede",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Centipede_Bug_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "centipede",
+    "millipede",
+    "insect"
+   ],
+   "picture": "tripo-studio/mobs-b-1119/centipede/centipede-render-front.png",
+   "shows": "red-brown centipede",
+   "source": "tripo-studio/mobs-b-1119/centipede",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "small centipede"

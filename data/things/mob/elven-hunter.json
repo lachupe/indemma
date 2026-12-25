@@ -107,7 +107,24 @@
  "family": "mob",
  "id": "mob:elven-hunter",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Silvan_Hunter_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "elf",
+    "hunter",
+    "elven hunter",
+    "wood-elf"
+   ],
+   "picture": "things/mob/elven-hunter-model",
+   "shows": "elven hunter, green hood and cloak, brown boots",
+   "source": "tripo-studio/people-1/elven-hunter",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "people-1",
@@ -118,7 +135,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "elven hunter"

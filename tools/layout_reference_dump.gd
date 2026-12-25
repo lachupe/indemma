@@ -40,7 +40,7 @@ func _initialize() -> void:
 		}
 	var rooms: Dictionary = {}
 	var cache: Dictionary = {}
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		var space: StringName = layout.space_of(id)
@@ -57,13 +57,13 @@ func _initialize() -> void:
 			ways[str(direction)] = {"kind": str(anchor.get("kind", "")), "at": plain(anchor.get("at", [])),
 				"facing": plain(anchor.get("facing", 0.0)), "placed_by": str(anchor.get("placed_by", ""))}
 		rooms[id] = {
-			"key": SpaceRead.key_of(layout, id), "name": str(catalogue.rooms[id].get("name", "")),
+			"key": SpaceRead.key_of(layout, id), "name": catalogue.room_table.name_of(id),
 			"area": str(catalogue.field(id, "area", "")), "region": overlay.region_of(catalogue, id),
 			"frame": str(layout.frame_of(id)), "space": str(space), "display": display, "kind": layout.family_of(space),
 			"centre": plain(layout.centre_of(id)), "rect": plain(rect), "storey": layout.storey_of(id),
 			"cell": plain(layout.cell_of(id)), "size": plain(layout.dims_of(id)), "scale": layout.scale_of(id),
 			"floor": layout.ground.room_floor(id), "world": plain(placed.origin), "realised": layout.realised(id),
-			"mm": plain(catalogue.rooms[id]["map_position_enu"]), "ways": ways,
+			"mm": plain(catalogue.room_table.position(id)), "ways": ways,
 		}
 	var counts: Dictionary = {}
 	for id: String in rooms:

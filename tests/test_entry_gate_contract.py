@@ -2,9 +2,10 @@
 
 A login window's pass phrase and the account screen's Play can each put a character in the game. Both go through the
 command sink's gated sends (send_login() for a window's answer, send_entry() for Play), which refuse while the world is
-prepared; the windows only show the words. The one ungated way is a pass phrase typed on the command line
-(send_typed_login(), ADR 0242 item 9), called from the session controller's typed-line path alone. This test forbids
-naming those sends anywhere else, and a `play NAME` line sent by a window other than through the gated send.
+prepared; the windows only show the words. A pass phrase typed on the command line
+(send_typed_login()) comes from the session controller's typed-line path alone. This test forbids naming those sends
+anywhere else, and a `play NAME` line sent by a window other than through the gated send. The connection itself waits for
+the shaders in SessionController.open_link() (PERF.18), so nothing else under src/ opens the link.
 
     python3 -m unittest tests.test_entry_gate_contract
 """
@@ -23,6 +24,7 @@ ALLOWED = {
     "send_login": {SINK, CONTROLLER},
     "send_entry": {SINK, CONTROLLER},
 }
+LINK_OPEN = re.compile(r"\b(?:link|link_now\(\)|host_link\(\))\.open\(")
 PLAY_LINE = re.compile(r'"play "\s*\+')
 PLAY_GATED = re.compile(r'"play "\s*\+\s*\w+\s*,\s*enter\s*\)')
 
@@ -63,6 +65,14 @@ class EntryGateContract(unittest.TestCase):
                 if PLAY_LINE.search(line) and not PLAY_GATED.search(line):
                     found.append("%s:%d %s" % (rel, number, line.strip()))
         self.assertEqual(found, [], "a `play NAME` sent around CommandSink.send_entry() (FIX.1009):\n" + "\n".join(found))
+
+    def test_the_link_opens_only_behind_the_wait(self):
+        found = []
+        for rel, path in scripts():
+            for number, line in code_lines(path):
+                if rel != CONTROLLER and LINK_OPEN.search(line):
+                    found.append("%s:%d %s" % (rel, number, line.strip()))
+        self.assertEqual(found, [], "a link opened around SessionController.open_link() (PERF.18):\n" + "\n".join(found))
 
     def test_the_gated_sends_ask_the_gate(self):
         with open(os.path.join(ROOT, SINK), encoding="utf-8") as handle:

@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:stone-course",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/rough/wall-course.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "stone course",
+    "rough wall",
+    "low wall"
+   ],
+   "picture": "inventory-1223/rough-stone-walls-2026-11-15-005-rough-wall-course",
+   "shows": "one low course of rough stones",
+   "source": "meshy/rough-stone-walls-2026-11-15/005-rough-wall-course.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

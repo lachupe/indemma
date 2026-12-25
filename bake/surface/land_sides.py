@@ -107,6 +107,6 @@ def room_rows(rooms, doc, layout=None):
         sides = merge(room)
         if sides:
             row = {**row, 'sides': sides}
-        row['edges'] = land_edges.edges_of(room, rooms, layout, bodies, doc['name_facts'], inbound)
+        row['edges'] = land_edges.edges_of(room, rooms, layout, bodies, doc['name_facts'], inbound, doc['not_hill'])
         out[str(i)] = row
     return out

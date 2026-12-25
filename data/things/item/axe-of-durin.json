@@ -89,10 +89,26 @@
  "family": "item",
  "id": "item:axe-of-durin",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/weapons/meshy/Axe_of_Durin.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "durin's axe",
+    "battle axe",
+    "two-handed axe",
+    "axe"
+   ],
+   "shows": "great dwarven two-bladed battle axe with a leather-bound haft and gold and gem inlay",
+   "source": "meshy/axe-of-durin",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/items/items.json",
   "key": "axe of durin"

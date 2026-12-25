@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:iron-bound-door",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven/door-leaf-iron.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "iron-bound door",
+    "door",
+    "door leaf"
+   ],
+   "shows": "dark red-brown wooden door leaf crossed by broad studded iron bands",
+   "source": "meshy/kit-dwarven/door-leaf-iron",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

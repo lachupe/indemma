@@ -7,6 +7,7 @@ import json
 import math
 import struct
 import unittest
+import unittest.mock
 import zlib
 
 import numpy as np
@@ -20,7 +21,7 @@ from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_frames as sf
 from bake.side_pieces import side_kits as sk
 from bake.side_pieces import side_pieces as sp
-from bake.inputs import spaces
+from bake.inputs import gate_assembly, spaces
 from bake.side_pieces.support import SLACK
 from tests import way_windows  # noqa: E402,F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
@@ -106,6 +107,74 @@ class Frames(unittest.TestCase):
         composed = {k: rec for r in sf.lay_frames(base, table) for k, rec in r["result"]["composed"].items()}
         self.assertEqual(composed["s0r1:north|"].get("blocker"), "ruined_wall")       # MAPEDIT.750, 914: the frames read no hand line before
         self.assertNotEqual(composed["s0r0:north|"].get("blocker"), "ruined_wall")
+
+    def test_a_side_a_house_fills_and_a_hands_model_count_in_a_frame(self):
+        table, facts = frame_table(n=3, storeys=(0,))
+        base = pw.make_world(facts)
+        base["hand_sides"] = {(r, "north"): ("drystone_wall", "line") for r in facts}
+        held, handed = ("s0r0", "north"), ("s0r2", "north")
+        seen = []
+        real = sp.lay_stone_wall
+
+        def spied(*args, **more):
+            seen.append(sp.PLACES)
+            return real(*args, **more)
+
+        for housed in (True, False):
+            base["places"] = {"desolation": {}, "people": {}, "hand": {handed: "tharbad_low_wall"}, "housed": {held: "line"} if housed else {}}
+            with unittest.mock.patch.object(sp, "lay_stone_wall", spied):
+                result, = [f["result"] for f in sf.lay_frames(base, table)]
+            self.assertEqual(result["failures"]["T0"], [])
+            self.assertEqual(result["held"].get("s0r0:north|") == sp.HOUSE_HELD, housed)
+            self.assertEqual(bool(result["pieces"].get("s0r0:north|")), not housed)
+            self.assertTrue(result["pieces"]["s0r1:north|"])
+            self.assertTrue(result["pieces"]["s0r2:north|"])
+        self.assertTrue(seen)
+        self.assertTrue(all(p["hand"] == {handed: "tharbad_low_wall"} for p in seen))
+
+    def test_a_frame_of_an_elven_town_with_a_low_edge_stands_its_own_low_wall(self):
+        table, facts = frame_table(n=4, storeys=(0,))
+        for r in facts.values():
+            r["terrain"] = "CITY"
+        for e in table["edges"]:
+            e.update(closure_a={"kind": "stone"}, kit_a={"roofed": False, "cause": "stone", "kit": "elven", "family": "worked", "built": True, "culture": "elven"})
+        base = pw.make_world(facts)
+        base["town_edge"] = ({r: "Town" for r in facts}, {"Town": "low_wall"})
+        wall = "kit:" + sk.wall_kits.kit_file(sk.CRESTS[sk.ELVEN_LOW][0])
+        framed = sf.lay_frames(base, table)
+        self.assertEqual(sf.failures(framed), [])
+        for key in (e["key"] for e in table["edges"]):
+            self.assertEqual({p.mesh for f in framed for p in f["result"]["pieces"].get(key, ())}, {wall}, key)
+
+    def test_a_side_beside_a_room_of_another_storey_is_laid_as_one_beside_nobody(self):
+        """Rivendell's ledge 111189 (12-25): its south side names the river room beside it, which lies a storey higher."""
+        key = "s0r0:south|"
+
+        def standing(beside):
+            table, facts = frame_table(n=1)
+            next(e for e in table["edges"] if e["key"] == key).update({"beside": beside} if beside else {})
+            framed = laid(table, facts)
+            self.assertEqual(sf.failures(framed), [])
+            return [(p.x, p.y) for f in framed for p in f["result"]["pieces"].get(key, ())]
+        self.assertTrue(standing(""))
+        self.assertEqual(standing("s1r0"), standing(""))
+
+    def test_a_room_a_hair_off_the_line_leaves_the_rests_beside_it(self):
+        for gap, rested in ((0.0, True), (0.0002, True), (-0.0002, True), (0.01, False)):
+            here = {"a": {"rect": (0, 0, 1, 1), "floor": 0.0}, "b": {"rect": (0.25, -0.5 - gap, 0.75, -gap), "floor": 0.0, "scale": 0.5}}
+            edges = [{"key": "a:south|b:north", "a": "a", "dir_a": "south", "b": "b", "dir_b": "north", "kind": "opening", "kit_a": {"kit": "mannish"}}]
+            stretch = pw.stretch_of(here, edges[0])
+            self.assertEqual([x for x, _ in stretch], [0.25, 0.75], gap)
+            rests = {r["key"]: [x for x, _ in r["stretch"]] for r in sf.rests(here, {rid: r["rect"] for rid, r in here.items()}, edges, 0)}
+            self.assertEqual(rests, {"rest:south/a#0": [0.0, 0.25], "rest:south/a#1": [0.75, 1.0]} if rested else {}, gap)
+
+    def test_a_wall_a_hair_off_the_line_is_not_doubled(self):
+        for gap, rested in ((0.0, False), (0.0003, False), (0.01, True)):
+            here = {rid: {"rect": rect, "floor": 0.0} for rid, rect in (("a", (0, 0, 1, 1)), ("b", (0, -1, 0.5, 0)), ("c", (0.5, -0.5 - gap, 1, -gap)))}
+            edges = [{"key": "a:south|b:north", "a": "a", "dir_a": "south", "b": "b", "dir_b": "north", "kind": "opening"},
+                     {"key": "c:north|", "a": "c", "dir_a": "north", "kind": "closed"}]
+            keys = {r["key"] for r in sf.rests(here, {rid: r["rect"] for rid, r in here.items()}, edges, 0)}
+            self.assertEqual("rest:south/a#0" in keys, rested, gap)
 
     def test_a_side_along_a_lower_rooms_lone_wall_lays_its_own_rest(self):
         """MAPEDIT.985 (Moria 38203): a room's side met by a room squeezed beside it (one edge) and, along the rest, by another room's lone wall 4 units
@@ -324,6 +393,19 @@ class WaterAndDrops(unittest.TestCase):
         self.assertEqual(listing.get(sf.DROP), len(drops))
         self.assertFalse(listing.get("unlisted"))
 
+    def test_a_bridges_edge_over_its_river_is_the_drops_and_only_an_open_airs_one(self):
+        river = {"terrain": "WATER", "floor": -3.85, "rect": (9.0, 0.0, 12.0, 1.0), "sky": "open"}
+        bridge = {"terrain": "ROAD", "floor": 0.0, "rect": (10.0, 0.0, 11.0, 1.0), "sky": "open"}
+        lone, to_bank = closed("bridge", "east"), closed("bridge", "north", "bank", "south")
+        here = {"bridge": bridge, "river": river, "bank": dict(bridge, rect=(10.0, 1.0, 11.0, 2.0))}
+        self.assertTrue(sf.over_river(here, lone))
+        self.assertFalse(sf.over_river(here, to_bank))
+        self.assertFalse(sf.over_river(here, closed("river", "east")))
+        self.assertFalse(sf.over_river(here, closed("bank", "east")))
+        for changed in ({"floor": -3.0}, {"rect": (8.0, 0.0, 11.0, 1.0)}, {"terrain": "CITY"}, {"sky": "roofed"}):
+            self.assertFalse(sf.over_river(dict(here, bridge=dict(bridge, **changed)), lone), changed)
+        self.assertEqual(sf.drop_keys({lone["key"]}, {lone["key"]: {"blocker": "bramble"}}, {lone["key"]: lone}, here), {lone["key"]})
+
     def test_a_side_over_the_drop_is_the_drops_with_no_piece_whatever_the_seed(self):
         """FIX.439: the drop is the map's (over_drop()), never the seeded laying's: under two seeds the same sides are DROP, none with a piece."""
         from unittest import mock
@@ -388,6 +470,14 @@ class SideIndex(unittest.TestCase):
         self.assertEqual(head["concealed_frames"], {"1:north|2:south": ["2"]})
         plain, _ = decoded(sp.encode(land_result(), []))
         self.assertEqual(plain["concealed_frames"], {})
+
+    def test_a_gate_piece_beside_its_way_names_the_way_in_the_header(self):
+        land = land_result()
+        land["frame_ways"] = {"ring:town/1#course.1": "1:north|2:south"}
+        head, _ = decoded(sp.encode(land, []))
+        self.assertEqual(head["frame_ways"], {"ring:town/1#course.1": "1:north|2:south"})
+        plain, _ = decoded(sp.encode(land_result(), []))
+        self.assertEqual(plain["frame_ways"], {})
 
     def test_encoded_kit_keeps_its_gate_and_height_above_the_storey(self):
         head, rec = decoded(sp.encode(land_result(), laid(*house_frame())))
@@ -1105,6 +1195,25 @@ class LongWays(unittest.TestCase):
         self.assertEqual(way["doorway"], doorway)
         self.assertNotIn("doorway", sc.void_way({k: v for k, v in e.items() if k != "doorway"}))
         self.assertEqual(sc.void_way(dict(e, exit_a=False))["kind"], "void")          # a void with no exit stays the face's closure
+
+
+class RailsOnACourseWall(unittest.TestCase):
+    def test_only_an_upper_storeys_rail_below_the_top_of_a_walkless_wall_is_not_laid(self):
+        table, facts = frame_table(n=2, storeys=(0, 1, 2))
+        for e in table["edges"]:
+            e["kit_a"] = dict(tk.stone("building", "dwarven"), low=1.6)
+        world = pw.make_world(facts)
+        world["ring_courses"] = {FRAME: [{"open": True, "parts": [{"kind": "stone", "points": [[99.5, 50.5], [101.5, 50.5]], "reason": "the city wall",
+                                                                    "assembly": "harlond"}]}]}
+        world["gate_assemblies"] = gate_assembly.read(sk.box)
+        framed = sf.lay_frames(world, table)
+        self.assertEqual(sf.failures(framed), [])
+        pieces, held = kit_pieces(framed), {k: v for f in framed for k, v in f["result"]["held"].items()}
+        for key in ("s1r0:north|", "s1r1:north|"):
+            self.assertNotIn(key, pieces)
+            self.assertEqual(held[key], sf.COURSE_WALL)
+        for key in ("s1r0:south|", "s1r1:south|", "s0r0:north|", "s0r0:south|", "s2r0:north|", "s2r1:north|"):
+            self.assertIn(key, pieces)
 
 
 class RingsAndTrees(unittest.TestCase):

@@ -6,7 +6,7 @@ extends SceneTree
 # OverlaySchema declares the field; once it does, `--overlay=` on tools/capture_console.gd does the same. Run inside a
 # virtual display, so nothing opens on the desktop:
 #
-#   xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
+#   tools/xvfb.sh -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #       --script tools/relief_capture.gd -- --map=/path/to/adra.xml --relief=/path/to/layer.json --out=/tmp/relief \
 #       [--rooms=2] [--limit=300]
 #
@@ -62,12 +62,11 @@ func run() -> void:
 	for layer: Node in app.hud.find_children("*", "CanvasLayer", true, false):
 		(layer as CanvasLayer).visible = false
 	app.window.tooltip.visible = false
-	# The layer's rooms by map id.
 	var scales: Dictionary = {}
 	var given: Dictionary = (parsed as Dictionary).get("rooms", {})
 	for key: String in given:
 		var id: String = SpaceIds.bound_key(key, app.catalogue)
-		if app.catalogue.rooms.has(id):
+		if app.catalogue.room_table.has(id):
 			scales[id] = ReliefScale.asked(given[key])
 	var views: Array[Dictionary] = pick(scales, int(HeadlessWorld.argument("rooms", "2")))
 	print("Relief capture: %d of the layer's %d rooms on the map; pictured %s" % [scales.size(), given.size(), views])

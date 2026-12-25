@@ -1,16 +1,17 @@
 import os
 import sys
 import unittest
+from types import MappingProxyType
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 from bake.layout import land_layout
-from bake.layout_py import face_depth, ground_choice, ground_records, map_elevation, map_layout, rule_views, space_elevation, terrain_facts
-from bake.layout_rooms import front_stairs
-from bake.ways import way_encode, way_heights
-from bake.layout_py import world_surface
+from bake.layout_py import face_depth, ground_choice, ground_records, map_elevation, map_layout, rule_views, space_elevation, terrain_facts, world_surface
 from bake.layout_py.godot_values import NULL_CALLABLE, Bound, GodotObject, Vector3i
+from bake.layout_rooms import front_stairs
 from bake.shared import relief_height
+from bake.ways import way_encode, way_heights
 
 FRAME = "space:t"
 
@@ -208,6 +209,45 @@ class GroundRecords(unittest.TestCase):
             positions = {rid: tuple(entry["map_position_enu"]) for rid, entry in layout.rooms.items()}
             laid = front_stairs.laid_of(reads_of(catalogue, overlay, layout), layout, land_layout.SampledLand(""), positions)
             self.assertEqual(way_heights.foot(laid, "c", "down", way_down(), "")["by"], by, terrain)
+
+
+class WayRecords(unittest.TestCase):
+    """The ground records of the ways steps: the land heights round a room (`ed`) stand only where its drawn floor asks for them."""
+
+    CASES = MappingProxyType({"on the grid": (("FIELD", "FIELD"), ""), "indoors": (("INDOORS", "INDOORS"), ""), "hills off the grid": (("HILLS", "HILLS"), FRAME),
+             "flat off the grid": (("FIELD", "FIELD"), FRAME)})
+
+    def grounds(self, terrains, frame):
+        """The records of a made-up layout, asked only for the keys its few parts can answer."""
+        catalogue, overlay, layout = made(square(*terrains), frame=frame)
+        grounds = ground_records.Grounds(reads_of(catalogue, overlay, layout), layout)
+        for asks in (grounds.asks, grounds.surfaced_asks):
+            asks.update(dict.fromkeys(set(ground_records.WAY_KEYS) - {"f", "g", "rl", "ed", "s", "q"}, lambda _rid: None))
+        return grounds
+
+    def test_a_surfaced_rooms_relief_is_the_one_its_edge_would_give(self):
+        for eased in ([], [1.0]):
+            for name, given in self.CASES.items():
+                with self.subTest(name=name, eased=eased), mock.patch.object(terrain_facts, "eased_edge", return_value=eased):
+                    grounds = self.grounds(*given)
+                    self.assertEqual(ground_records.bare_relief(grounds.reads, grounds.layout, "c"),
+                                     ground_records.ground_shape(grounds.reads, grounds.layout, "c")[0])
+
+    def test_a_surfaced_room_keeps_every_way_key_but_the_edge_and_reads_no_land_for_it(self):
+        with mock.patch.object(ground_records.Grounds, "surfaced", return_value=True):
+            whole = self.grounds(*self.CASES["on the grid"])
+            asked = {key: found for key in ground_records.WAY_KEYS if (found := whole.value("c", key)) is not None}
+            self.assertIn("ed", asked)
+            with mock.patch.object(terrain_facts, "floor_grid", side_effect=AssertionError("the land round the room")):
+                record = self.grounds(*self.CASES["on the grid"]).way_record("c")
+        del asked["ed"]
+        self.assertIn("rl", asked)
+        self.assertEqual((record, list(record)), (asked, list(asked)))
+
+    def test_a_room_that_is_not_surfaced_keeps_its_edge(self):
+        with mock.patch.object(ground_records.Grounds, "surfaced", return_value=None):
+            grounds = self.grounds(*self.CASES["on the grid"])
+            self.assertEqual(len(grounds.way_record("c")["ed"]), relief_height.GRID_SIZE)
 
 
 class FaceDepth(unittest.TestCase):

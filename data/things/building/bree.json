@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:bree",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/town/meshy-mannish/Bree_Village.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "bree",
+    "village",
+    "walled village"
+   ],
+   "shows": "village of Bree seen from outside: green hedge and dyke, timber gatehouse, roofs against a green hill",
+   "source": "meshy/outside-bree-village",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

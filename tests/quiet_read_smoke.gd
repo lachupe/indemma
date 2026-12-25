@@ -62,10 +62,16 @@ func reply(id: String, text: String, status: String, reason: String = "", lines:
 	link.feed([[Protocol.MMAPPER_INPUT_REPLY, {"id": id, "text": text, "status": status, "reason": reason, "lines": lines,
 		"paged": false, "complete": status == "done"}]])
 
+func next_turn() -> void:
+	t += QuietRead.SETTLE_SECONDS
+	reads.tick()
+
 func run() -> void:
 	build()
 	the_quiet_command()
 	one_at_a_time()
+	after_a_fast_reply()
+	the_player_takes_over()
 	every_status()
 	when_nothing_goes()
 	the_skills()
@@ -93,6 +99,7 @@ func the_quiet_command() -> void:
 	check(replies.size() == 1 and info.is_empty() and packages.size() == 1, "the same id again, late, is nobody's: nothing told, written or sent")
 
 func one_at_a_time() -> void:
+	next_turn()
 	packages.clear()
 	replies.clear()
 	check(reads.ask("prac", remember) == QuietRead.Way.QUIET and packages.size() == 1, "one request out")
@@ -105,12 +112,81 @@ func one_at_a_time() -> void:
 	check(reads.queue.size() == QuietRead.QUEUE_LIMIT and reads.ask("who") == QuietRead.Way.NONE and packages.size() == 1,
 		"no more than %d wait" % QuietRead.QUEUE_LIMIT)
 	reply(first, "prac", "done")
+	next_turn()
 	check(packages.size() == 2 and (packages[1][1] as Dictionary).get("text") == LevelRequest.REQUEST and last_id() != first,
 		"the reply sends the next, with an id of its own: %s" % [packages[1]])
 	for count: int in range(4):
 		reply(last_id(), "x", "done")
+		next_turn()
 	check(packages.size() == 5 and reads.out.is_empty() and reads.queue.is_empty(), "each reply sends the next until none waits")
 	check(replies.size() == 2, "and each asker with a callback heard once: %d" % replies.size())
+
+func after_a_fast_reply() -> void:
+	next_turn()
+	packages.clear()
+	replies.clear()
+	info.clear()
+	reads.ask("prac")
+	reads.ask("stat", remember)
+	t += 0.1
+	reply(last_id(), "prac", "done")
+	reads.tick()
+	check(packages.size() == 1 and reads.waiting_for("stat"), "after a reply in 0.1 s the next read waits: MMapper is not idle yet")
+	check(reads.ask("time") == QuietRead.Way.QUIET and packages.size() == 1, "so does a read asked for just after the reply")
+	t += QuietRead.SETTLE_SECONDS - 0.05
+	reads.tick()
+	check(packages.size() == 1, "still within the half second")
+	t += 0.05
+	reads.tick()
+	check(packages.size() == 2 and (packages[1][1] as Dictionary).get("text") == "stat", "then it goes: %s" % [packages])
+	reply(last_id(), "stat", "refused", QuietRead.NOT_IDLE)
+	check(replies.is_empty() and info.is_empty() and packages.size() == 2, "refused as not idle, the player typed meanwhile: not lost, nothing said")
+	next_turn()
+	check(packages.size() == 3 and (packages[2][1] as Dictionary).get("text") == "stat", "it is tried once more, before the others: %s" % [packages])
+	reply(last_id(), "stat", "refused", QuietRead.NOT_IDLE)
+	check(replies.size() == 1 and info.size() == 1, "refused again: told and said, once: %s" % [info])
+	next_turn()
+	check(packages.size() == 4 and (packages[3][1] as Dictionary).get("text") == "time", "and not a third time: the next goes")
+	reply(last_id(), "time", "done")
+	next_turn()
+	info.clear()
+
+func the_player_takes_over() -> void:
+	var gate := SessionGate.new()
+	var fight: Array[bool] = [true]
+	gate.clock = func() -> float: return t
+	gate.room_fight_source = func() -> bool: return fight[0]
+	reads.gate = gate
+	var known := KnownSkills.new()
+	root.add_child(known)
+	known.clock = func() -> float: return t
+	known.reader = reads
+	known.playing = true
+	packages.clear()
+	replies.clear()
+	check(known.ask(AutoCommands.SOURCE_SKILLS) and packages.is_empty() and reads.holds("prac"), "the login's prac is held")
+	check(known.request() and packages.size() == 1 and (packages[0][1] as Dictionary).get("text") == "prac", "Refresh skills sends it at once: %s" % [packages])
+	check(reads.held.is_empty() and known.outstanding(), "nothing is held any more, the answer is waited for")
+	check(not known.request() and packages.size() == 1, "and a second press sends no second one")
+	reply(last_id(), "prac", "done")
+	check(not known.outstanding(), "the reply ends the wait")
+	next_turn()
+	reads.ask("info", remember, AutoCommands.SOURCE_CHARACTER_SHEET)
+	reads.ask("info")
+	check(replies.size() == 1 and replies[0].get("status") == "stopped" and packages.size() == 2, "another asker whose read is taken over is told")
+	reply(last_id(), "info", "done")
+	next_turn()
+	reads.gate = null
+	packages.clear()
+	reads.ask("stat")
+	check(known.ask(AutoCommands.SOURCE_SKILLS) and packages.size() == 1 and reads.holds("prac"), "the login's prac waits behind another read")
+	check(known.request() and reads.queue.size() == 1 and not bool(reads.queue[0]["auto"]), "Refresh skills makes it the player's own, once")
+	reply(last_id(), "stat", "done")
+	next_turn()
+	check(packages.size() == 2 and (packages[1][1] as Dictionary).get("text") == "prac", "and it goes in its turn: %s" % [packages])
+	reply(last_id(), "prac", "done")
+	next_turn()
+	known.free()
 
 ## Each status and reason: its line for Info, in the warning colour, in plain words ("" for none: the link or the
 ## game went, which explains itself); and nothing sent again.
@@ -140,6 +216,7 @@ func every_status() -> void:
 		packages.clear()
 		info.clear()
 		replies.clear()
+		next_turn()
 		reads.ask("prac", remember)
 		reply(last_id(), "prac", case[0], case[1])
 		if str(case[2]).is_empty():
@@ -148,15 +225,15 @@ func every_status() -> void:
 			check(info.size() == 1 and info[0][0] == case[2] and info[0][1] == TranscriptFilter.WARNING_COLOR, "%s, %s: %s" % [case[0], case[1], info])
 		check(packages.size() == 1 and reads.out.is_empty() and replies.size() == 1 and replies[0].get("status") == case[0],
 			"  whoever asked is told, and nothing is sent again")
-	# The level request's refusal reads in its own words.
 	info.clear()
+	next_turn()
 	reads.ask(LevelRequest.REQUEST)
 	reply(last_id(), LevelRequest.REQUEST, "refused", "not idle")
 	check(info.size() == 1 and info[0][0] == "level and experience: not read (MUME busy)", "the level request's: %s" % [info])
-	# A reply that never comes: given up, said, and the next one goes; nothing is sent twice.
 	packages.clear()
 	info.clear()
 	replies.clear()
+	next_turn()
 	reads.ask("prac", remember)
 	reads.ask("stat")
 	t += QuietRead.ANSWER_SECONDS - 1.0
@@ -170,6 +247,7 @@ func every_status() -> void:
 	reply(last_id(), "stat", "done")
 
 func when_nothing_goes() -> void:
+	next_turn()
 	packages.clear()
 	replies.clear()
 	info.clear()
@@ -178,12 +256,12 @@ func when_nothing_goes() -> void:
 	driving = true
 	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING.merged({"game": "menu"}, true)]])
 	check(reads.ask("prac", remember) == QuietRead.Way.NONE and packages.is_empty(), "no character in the game: nothing goes")
-	# A turn that comes while this client may not send: ended here, said, never sent.
 	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING]])
 	reads.ask("prac", remember)
 	reads.ask("stat", remember)
 	driving = false
 	reply(last_id(), "prac", "done")
+	next_turn()
 	check(packages.size() == 1 and replies.size() == 2 and replies[1].get("status") == "refused" and bool(replies[1].get("local", false)),
 		"a turn that comes while this client does not drive is ended here: %s" % [replies])
 	check(info.size() == 1 and info[0][0] == "stat: not read (this client could not send it)", "and said: %s" % [info])
@@ -231,7 +309,7 @@ func the_skills() -> void:
 	check(known.rows.size() == 2 and changes[0] == before, "the reply after it changes nothing: its lines are not read")
 	link.feed([[Protocol.ROOM_INFO, {"id": 101, "name": "A lane"}]])
 	check(packages.size() == 1, "and no second prac with the next room")
-	# The player's Refresh, refused: the wait ends, the table stands, nothing is sent again.
+	next_turn()
 	check(known.request() and packages.size() == 2 and known.outstanding(), "Refresh skills sends one")
 	check(not known.request() and packages.size() == 2, "never two outstanding")
 	reply(last_id(), "prac", "refused", "busy")
@@ -251,9 +329,9 @@ func the_skills() -> void:
 	reply(last_id(), "prac", "refused", "not idle")
 	link.feed([[Protocol.ROOM_INFO, {"id": 101, "name": "A lane"}]])
 	check(packages.size() == 1 and not known.due and not known.known, "the session's one prac, refused, is not sent again with the next room")
-	# The table of a quiet prac: it is kept as it arrives, and MMapper's reply ends the wait.
 	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING.merged({"game": "menu"}, true)]])
 	known.forget()
+	next_turn()
 	packages.clear()
 	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING]])
 	link.feed([[Protocol.ROOM_INFO, {"id": 100, "name": "A street"}]])
@@ -279,6 +357,7 @@ func the_stat() -> void:
 	stat.reader = reads
 	stat.listen(link)
 	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING.merged({"game": "menu"}, true)]])
+	next_turn()
 	packages.clear()
 	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING]])
 	check(packages.is_empty() and stat.due, "stat: in the game, no room yet, nothing is sent")
@@ -289,6 +368,7 @@ func the_stat() -> void:
 	link.feed([[Protocol.ROOM_INFO, {"id": 101, "name": "A lane"}]])
 	check(packages.size() == 1 and stat.sent == 1, "and no second stat with the next room")
 	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING.merged({"game": "menu"}, true)]])
+	next_turn()
 	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING]])
 	link.feed([[Protocol.ROOM_INFO, {"id": 100, "name": "A street"}]])
 	check(stat.sent == 2, "back in the game from the menu: one more")
@@ -307,6 +387,7 @@ func the_level() -> void:
 	request.bind(vitals, reads)
 	link.session_state_changed.connect(request.on_session_state)
 	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING.merged({"game": "menu"}, true)]])
+	next_turn()
 	packages.clear()
 	info.clear()
 	link.feed([[Protocol.MMAPPER_SESSION_STATE, PLAYING]])

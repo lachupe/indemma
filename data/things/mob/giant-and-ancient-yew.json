@@ -79,10 +79,28 @@
  "family": "mob",
  "id": "mob:giant-and-ancient-yew",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Great_Evergreen_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "yew",
+    "tree",
+    "ent",
+    "treant",
+    "evergreen"
+   ],
+   "picture": "inventory-1223/great-evergreen-tripo",
+   "shows": "thick man-shaped yew tree with flat dark evergreen crown, reddish bark",
+   "source": "tripo-studio/tc1222/finished/C32-yew.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "giant and ancient yew"

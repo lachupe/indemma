@@ -152,31 +152,5 @@ static func same_family(find: Dictionary, space: Dictionary) -> bool:
 	var said: String = str(find.get("family_read", ""))
 	return FoundFamily.refine(str(find["family"]), said) == FoundFamily.refine(stored_family(space), said)
 
-static func placed_was(layout: MapLayout, record: Dictionary) -> Dictionary:
-	var front_room: String = SpaceSchema.front_room(record)
-	var cell: Vector3i = layout.cell_of(front_room)
-	var low: Vector3i = (record.get("box", {}) as Dictionary).get("low", Vector3i.ZERO)
-	var high: Vector3i = (record.get("box", {}) as Dictionary).get("high", Vector3i.ZERO)
-	var was: Dictionary = {"front": [cell.x, cell.y, cell.z], "rooms": (record.get("members", []) as Array).size(),
-		"box": [[low.x, low.y, low.z], [high.x, high.y, high.z]]}
-	if SpaceSchema.front_stair(record).is_empty():
-		was["side"] = SpaceSchema.front_side(record)
-	else:
-		was["way"] = SpaceSchema.front_stair(record)
-	return was
-
 static func stored_family(stored: Dictionary) -> String:
 	return str(stored.get("family", ""))
-
-static func placements(layout: MapLayout, portable: Callable) -> Dictionary:
-	var answers: Dictionary = {}
-	for id: StringName in layout.fit_answers:
-		var fit: Array = layout.fit_answers[id]["fit"]
-		var placed: Dictionary = {"by": "fit", "fit": fit.duplicate(), "was": FoundMatch.placed_was(layout, layout.space(id))}
-		if fit.size() == 4:
-			placed["scale"] = snappedf(float(layout.fit_answers[id]["scale"]), 0.001)
-		answers[str(portable.call(str(id)))] = placed
-	return answers
-
-static func placed_holds(layout: MapLayout, record: Dictionary, placed: Dictionary) -> bool:
-	return OverlayIO.same(placed.get("was"), FoundMatch.placed_was(layout, record))

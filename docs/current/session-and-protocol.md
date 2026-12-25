@@ -37,6 +37,7 @@ not copy them. See ADRs [0213](../adr/0213-one-line-engine-recognise-the-player-
 | `data/place_actions.json`, `data/socials/socials.json`, `data/socials/glyphs.json` | Shipped place actions; MUME's 148 socials; their OpenMoji glyphs |
 | `data/world/exits.json`, `data/items/items.json`, `data/items/item_stats.json` | Collector output as reviewed into main (exits, items; read-only to the client, ADR 0175); players' item numbers |
 | `user://play/items.json`, `exits.json`, `mobs.json` | What this install learned in play, over the shipped files; each saved entry goes as an `update` record in the data program (FEAT.417) |
+| `user://unknown_rooms.json` | The rooms MUME named by id that the loaded map did not hold when met in play (id, name, first day); it stays on this machine, is never sent, and is a history: a row stays after a later map gains the room |
 | `*-state.json`, `place_actions.json`, `action_reports.log`, `captures/` | The player's rules, layers, reports and captures |
 
 ## The MUME link
@@ -174,10 +175,13 @@ from a watch tower has no row: no capture shows its reply.
 `examine`, `KnownSkills`'s `prac` and `CharLevelRequest`'s `info MMXP %l %x %X %t %T`. With `quiet` >= 1 it goes as `MMapper.Input.Quiet {id,
 text}`; MMapper sends it at once when MUME is idle (else refuses it as `not idle`), answers the pager, hides the reply and ends with `MMapper.Input.Reply`
 ([spec §36](../specs/mmapper_frontend_protocol_spec.md#36-quiet-commands)). One out, four waiting, duplicates dropped,
-given up after 60 s while playing, driving and no trade runs. Skills and level use `MMapper.Char.Skills` and
+given up after 60 s while playing, driving and no trade runs. MMapper is idle only 500 ms after the last line sent, so
+the next read goes half a second after a reply (`SETTLE_SECONDS`, looked at in `tick()`), and one that waited its turn
+and is still refused as `not idle` (the player typed meanwhile) is tried once more, an automatic one only while the gate is open (FIX.1477). A read the player asks
+for takes over the same automatic one waiting for the gate or its turn: "Refresh skills" sends the login's held `prac` at once. Skills and level use `MMapper.Char.Skills` and
 `MMapper.Char.Level`. The details dialog uses the matched reply's lines and `MMapper.Char.Equipment` to fill its
 prose, condition and gear. A refused, failed or cut-short read writes one warning line
-in Info (`TranscriptFilter.on_read_ended()`) and is not resent. `prac` goes once a session after the first room and
+in Info (`TranscriptFilter.on_read_ended()`) and is not resent but for that one retry. `prac` goes once a session after the first room and
 on "Refresh skills"; the level read on entering the game, on a level-up, and at most every 45 s after experience
 changes, never in a fight.
 
@@ -189,8 +193,17 @@ the character's vitals and the room's people are known; until MUME has answered 
 `SessionGate.QUIET_SECONDS` (5 s, never below 4) after the latest of the player's last command, its prompt, the fight's
 end, a room change and a delayed action or bash ending. A command the player typed or pressed a button for is never held
 (`QuietRead.ask(..., by_player)`). Owed reads wait for it (`QuietRead.HELD_SOURCES`: the login's `stat` and `prac`, the
-level check, the character sheet's `info`), and wait again when MMapper refuses them as `not idle`; any other automatic
-command is dropped and asked again by its window's own schedule.
+level check, the character sheet's `info`), and wait again when MMapper refuses them as `not idle`. A trade window's
+opening request (the shop's `list`, the guild's practice table, the trophies) is owed the same way in `TradeState`
+(FIX.1645, `TradeState.HELD_SOURCES`): `request()` with one of those sources keeps it in `owed`, status `waiting` ("The practice table: waiting
+for a quiet moment to ask…"), while another trade runs, a quiet read is out or the gate is shut, and `send_owed()` sends
+it each frame the session is free; closing the window cancels it. Before, it was refused once and never asked again
+(Info, then Guild at once: "The practice table: refused — busy" for good). The innkeeper card's click and the log off
+dialog ask once and say why when they may not. Any other automatic command is dropped and
+asked again by its window's own schedule. While a quiet read is out (`QuietRead.reading()`),
+`auto_wait()` also says `command unanswered` (FIX.1644): MMapper's item command tracker calls a reply ambiguous when two
+commands wait for one prompt, so an automatic `equipment` sent behind the login's `prac` took the practice table as its
+reply. `QuietRead` asks `read_wait()`, the same gate without its own read, so the reads behind it keep their queue.
 
 **Automatic commands.** An automatic sender writes one muted Log line through `AutoCommands.note()`
 ("· examining the hardened ranger (auto: collector)"), repeats counted. Collector and typed looks still use the
@@ -204,13 +217,21 @@ drop, put, give, receive, light, eat or shop deal changes the list at once and p
 word only while nothing else carried answers to it, or only its equals among potions and scrolls by those words, food and herbs ("sword",
 three red potions, never "2.helm", two flasks or two letters), and everything else has none: its command is not sent, and the window says "Reading your inventory again…". While a get is under way nothing has a word. Any prompt ends a
 command for MMapper, in a fight often before its answer; a get without its line is waited for until the line comes, at most
-8 s (the slowest recorded answer took 5.5 s). MUME names what a get brings but for a dozen gems and cranks pulled out of a
+8 s (the slowest recorded answer took 5.5 s). A quaff is answered "Ok." and names no potion, so the list is read again; a draw says "You remove X." of what was in hand, which is carried from then on (FIX.1520). MUME names what a get brings but for a dozen gems and cranks pulled out of a
 wall in 364 logs (FIX.1512), so without a line nothing came; the doubt stays until the listing. `carried_doubt_changed` tells the windows when such a
 command starts and ends, since they keep the word of a drawn row; MMapper ends an unanswered command after 15 seconds. A scroll goes from the list when
 the `cast` event says it dissolved. A deal without a clear answer, and butcher, scalp, cook and empty, whose finds MUME does not name, leave nothing with a word. Only a whole `MMapper.Char.Inventory`
 ends the doubt; the answer to a quiet read asked before the latest change is passed over, and the read goes again. `CharItems.ask_carried()` is the one asker, with or
 without an open window: 3 s after the change, once the gate for automatic commands is open, as a quiet read (`quiet` >= 1)
 or a plain `inventory`; after two listings cut short it stops, and the window says to type `inventory`.
+
+**What a container holds and what is worn, and their words (FIX.1518).** `examine` lists a container's newest thing first
+(44 of 45 puts in 1,088 recorded logs) and keeps the order of the rest; `look in` groups and sorts, so there a word several
+things answer to is never sent. A worn thing takes the first free place of its slot, right hand before left, and which place
+is free the list does not say. So `InventoryModel` keeps the names whose place is not known (`unplaced`, `unplaced_worn`) from
+the put, wear, wield, hold or light until that container's or the equipment's next list; a get or remove of one of several things of
+one name counts too where the copies stand apart (a room's container keeps the same in `RoomContents.looked`). A bag that moves takes what its namesakes' tabs held with it. `ItemClassifier.sure_in()` then gives a word only where none of those names answers to it, or the one thing
+that does is the one moved; every other thing keeps its number. The window lists again by itself what has a thing without a word.
 
 ## Gags and Highlights
 
@@ -285,6 +306,10 @@ see-through with `MaterialLibrary.see_through()` twins of its materials (`neares
 the fade at a door, its nameplate whole. Not the meshes' `transparency`: only Forward+ draws that. A veiled
 figure casts no shadow, and a tint, shell or rim on it shows weaker; silhouette creatures (a shader material) and the capsule stay solid. MUME marks others standing in hiding only in the room's text ("(hidden)"), which is not read. Sounds: `skill.use.<name>` and, where
 `data/config/system/reactions.txt` has a row, `skill.use.<name>.<stage>` (`SkillSounds.told_event()`).
+
+**Special attacks** (FEAT.551). A creature's own attack told in one line (a spider's web start and web, a wraith's wind and shriek, a lion's roar, a wolf's howl, the howl heard from another room with its `direction`, the Balrog's whip, a tail) is MMapper's `special` and goes out on `CombatFeed.special(detail, actor, target, direction, event)`; a tail slap that knocks somebody down is a `bash` with detail `tail` on the wire, never a `special`: CombatFeed derives the `special` and sends it on `bash` too, and `SkillSounds` skips the bash sound for it while `mob.special.tail` has a sound, so a slap is one sound. Only `FightSounds.on_special()` reads it: `mob.special.<web|wind|shriek|roar|howl|howl_far|whip|tail>` at the creature's figure, a web start and its web one sound (keyed on the creature and its target, so two spiders of one name webbing one victim are still one), a missed arrow (`blow.miss.missile`) 1.5 m beyond the target at the landing strike's delay from `blow_timed` (a miss never reaches `blow_contact`), the far howl 24 m off towards its direction, a sound only where reactions.txt has a line for it.
+
+**Riding, climbing, deep water, arrow on mail** (FEAT.550, FEAT.584). Getting on or off a mount is MMapper's `ride` (`mount`, `dismount`, `unseated`) and goes out on `CombatFeed.ride(detail, actor, mount, event)`; a `dismount` of you straight after the `refused` `thrown` is sent as `unseated`. `StepSounds.on_ride()` plays `step.mount` or `step.dismount` (a reactions line each) at once: yours with no place, another's at its figure, quieter and dropped when busy; `unseated` is silent. `StepSounds.tick()` plays `step.climb` when a figure's shown pose turns to `climb` or `climb_down` (the walker's climb) and `step.splash` when `EntityView.swims()` turns true for a figure whose body was seen out of the water (`water` empty) on the tick before (a figure with no body yet, or one already in the water, is never a splash), the climb for a figure seen on the tick before; no text is read for either. An arrow that hits you (`blow.land.missile`) is `blow.land.missile.mail` (`fight.arrow.mail`) when the event's `part` is worn in a slot (body, arms, legs, hands, feet, head) whose item name has `mail` in your equipment (`CharItems.worn_in`); another's arrow is never mail, and nothing known is the plain landing.
 
 ## The fight on the figures
 
@@ -392,13 +417,15 @@ user 2026-12-06: "I love fables list!"). The sound engine never looks at figures
   yet: FEAT.543 marks those two lines, and until then `strained` is always false. No line text is read in fx or
   combat code.
 
-A blow's own sounds hang off two signals of the director,
+A blow's own sounds hang off three signals of the director,
 emitted at the blow's times and never for a spell: `blow_swung(event, attacker, defender, lands, catching_up)` as the
-swing starts (`lands` seconds before the impact) and `blow_contact(event, attacker, defender, catching_up)` at the
+swing starts (`lands` seconds before the impact), `blow_timed(event, attacker, defender, wait, catching_up)`
+once it is known how long the contact waits (longer than `lands` where the one struck is still answering an earlier blow;
+an arrow's strike starts from it) and `blow_contact(event, attacker, defender, catching_up)` at the
 impact for a hit or a dodge and at the clang for a parry; a miss has no contact. `catching_up` is true while
 `CombatBlows.flush()` plays stale blows in one frame. Only `FightSounds` (`src/runtime/audio/fight_sounds.gd`, fact
 `sound.world_source`) listens; each event's sound is its line in `data/config/system/reactions.txt`
-(`blow.swing`, `blow.hit.<class>`, `blow.hard[.shatter]`, `blow.parry[.block]`, `blow.dodge`, `you.hurt`, `comm.tell`, `comm.gtell`), found by
+(`blow.swing`, `blow.fly.missile`, `blow.hit.<class>`, `blow.land.missile`, `blow.hard[.shatter]`, `blow.parry[.block]`, `blow.dodge`, `you.hurt`, `you.deathtrap`, `comm.tell`, `comm.gtell`), found by
 `SoundCatalogue.heard_on()`, the nearest named prefix. To hear a fight without the character:
 `./run.sh --script tools/sound_replay.gd -- --map=data/map --sound [--rounds=N] [--room=ID] [--tell]`.
 
@@ -613,6 +640,17 @@ sender: a control asks `ActionModel.press(action, target)`, then sends its own c
   block to `user://action_reports.log`.
 - **Noride**: riding beside an exit into a noride room, quick actions offer `lead`; a step that way is sent and
   warned of (`line_sent()`). MUME's refusal teaches the way for the session. Nothing dismounts by itself.
+
+### The room's people as MUME states them
+
+`RoomChars` takes a `Room.Chars.Set` as another room's (`occupants_reset`: everyone is drawn anew) or as the same room
+restated (`apply_restated()`). It is another room's when a `Room.Info` since the last Set had another `id`, or none,
+when that id is 0, when it is the first Set, or after the link was lost; names and people do not count, so a like room is still another. In every
+other case, a `look` included, whoever is no longer listed leaves, whoever is new arrives, whoever changed is updated,
+and nobody else moves or is rebuilt; `order` becomes the Set's and `occupants_restated(looked)` closes it, `looked` where a `Room.Info` came with it: the fallen
+figures then go, as the room's own listing draws their corpses. `people_changed` is said once after each Set, arrival, change or
+departure, when all of it is known, and also where only the order changed: a reader that shows or counts the whole room
+hears that one alone. `mount_pairs()` is worked out once per change of who is there, their names, their order or their mount words.
 
 ### Friend guard and exact targets
 

@@ -46,13 +46,19 @@
    "by": "the culture-kits session, off-screen Godot stills on arch, 2026-11-12 (storage-notes/kit-models-2026-11-12/part2-sheet.png)",
    "bytes": 2800852,
    "file": "model.glb",
-   "installed": {
-    "asset": "assets/wallkits/eaves/eaves-thatch.glb",
-    "pack": "wallkits"
-   },
    "job": "ks2-018-eaves-thatch",
+   "judged_by": "render",
    "md5": "56cb8511a835b7e0d850de7970b79a3f",
-   "verdict": "replaced by ks2-018-eaves-thatch-b (kept in keep/meshy)",
+   "names": [
+    "thatch eaves",
+    "roof edge",
+    "eaves"
+   ],
+   "note": "replaced by ks2-018-eaves-thatch-b (kept in keep/meshy)",
+   "shows": "straight strip of roof edge in yellow straw thatch",
+   "source": "meshy/ks2-018-eaves-thatch",
+   "take_of": "meshy/ks2-018-eaves-thatch-b",
+   "verdict": "rejected",
    "when": "2026-11-12",
    "why": "installed scaled uniformly by length (x) to 4.0 m (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"
   },
@@ -65,7 +71,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-018-eaves-thatch-b",
+   "judged_by": "render",
    "md5": "3909684d3b1d69647050d1d9b1c02bd3",
+   "names": [
+    "thatch eaves",
+    "roof edge",
+    "eaves"
+   ],
+   "shows": "straight strip of roof edge in yellow straw thatch, second try",
+   "source": "meshy/ks2-018-eaves-thatch-b",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed in place of the first model, scaled uniformly by length (x) to 4.0 m (0.63 high, 0.70 deep), never per axis, cut or decimated; no rule uses it yet"

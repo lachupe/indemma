@@ -16,7 +16,19 @@
     "pack": "meshy-community-imports-2026-10-10"
    },
    "job": "meshy-community (the user's download, 2026-10-10)",
+   "judged_by": "render",
    "md5": "495c198464ab7edf067e2a9c7c21125d",
+   "names": [
+    "cave door",
+    "door",
+    "entrance",
+    "rock door",
+    "lantern"
+   ],
+   "note": "community download remeshed; matched by side-by-side render with the installed model (same shape and details; triangle count differs)",
+   "picture": "inventory-1223/remesh-cave-door",
+   "shows": "rock pile with an arched wooden door and lantern glow",
+   "source": "meshy/remesh-cave-door",
    "verdict": "accepted",
    "when": "2026-10-10",
    "why": "A cave entered through a door (EntranceModels \"cave_door\": MUME's DOOR on the way in); the user, 2026-10-10: \"cave entrance with a door\"."

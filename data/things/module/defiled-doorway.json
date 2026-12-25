@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:defiled-doorway",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven_defiled/gate.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "defiled doorway",
+    "doorway",
+    "opening"
+   ],
+   "shows": "grey dwarven stone doorway defiled by orcs: soot, red daubs and rust",
+   "source": "meshy/kit-dwarven/doorway-defiled",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

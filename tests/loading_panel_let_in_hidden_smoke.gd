@@ -33,9 +33,7 @@ func run() -> void:
 			monitor.end(stage["id"])
 	monitor.note_frame()
 	monitor.poll()
-	var bar := Control.new()
-	root.add_child(bar)
-	panel.above_of = bar
+	panel.gate = MapGate.new()
 	await frames(3)
 	check(panel.visible and panel.in_play(), "loaded and in play, the panel still shows: %s" % panel.title.text)
 	never_shown(panel, "in play, settling, the warm-up still offering LET ME IN")
@@ -52,7 +50,6 @@ func run() -> void:
 	never_shown(panel, "settled")
 	check(pressed == 0, "nothing let the player in: %d" % pressed)
 	panel.queue_free()
-	bar.queue_free()
 	print("loading_panel_let_in_hidden_smoke: %s" % ("FAIL" if failed else "ok"))
 	end_test(1 if failed else 0)
 

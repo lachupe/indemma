@@ -89,10 +89,27 @@
  "family": "mob",
  "id": "mob:wight-lord",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Barrow_King_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "wight",
+    "wight lord",
+    "barrow-wight",
+    "undead king"
+   ],
+   "picture": "inventory-1223/barrow-king-tripo",
+   "shows": "barrow-wight lord: grey dead king, crown, grey cloak",
+   "source": "tripo-studio/supermobs-1119/wight-lord",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "wight lord"

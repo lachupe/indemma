@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:windmill",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-models-1123/Tower_Mill_Rundown.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "windmill",
+    "tower mill",
+    "mill"
+   ],
+   "shows": "run-down round stone windmill with bare lattice sails and ivy",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

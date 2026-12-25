@@ -10,8 +10,7 @@ sea_sides_hand.json, data/world/terrain_facts_hand.json (and the `elevation` the
   statements(path)    heights_hand.json's statements (any kind; the story, the floors, the side facts and the planes take views of it).
   landmarks(path)     the landmark registry's entries (landmarks_hand.json, FEAT.137; [] without the file).
   gems(path)          the special places' rows (gems_hand.json, FEAT.287), each held by gem_fault() when the file is read.
-  solve_rows(path)    per room entry of a layer, only the fields the height solve takes (SOLVE_FIELDS); solve_rooms() the same by room id
-                      and layer, over SOLVE_LAYERS.
+  solve_rows(path)    per room entry of a layer, only the fields the height solve takes (SOLVE_FIELDS).
   path_of(layer)      the shipped file of a layer (LAYERS: "heights", "land", "rivers", "sea_sides", "facts", "layout", "readings", "landmarks", "instances", "gems"); the bake passes its own --statements
                       path on (ctx), so a trial given another file reads no heights_hand.json.
 """
@@ -249,6 +248,9 @@ def gem_fault(row):
         why = settlement_fault(row)
         if why:
             return why
+    if "seen_only" in row and (not isinstance(row["seen_only"], bool) or (row["seen_only"] and (
+            set(row["rooms"].values()) != {"away"} or row.get("exits") or row.get("space") or not _number(row.get("level"))))):
+        return "seen_only is not true or false on a row of away rooms with a number level and no exits or space"
     if "exits" in row:
         why = exits_fault(row["exits"])
         if why:
@@ -325,7 +327,7 @@ def exit_key(key):
 
 
 def exits_fault(exits):
-    """Why a gem row's exit table is refused ("" when sound): a list of {key, side, way, size, leaf[, main, at, sill]}, each key the map's own
+    """Why a gem row's exit table is refused ("" when sound): a list of {key, side, way, size, leaf[, main, road, at, sill]}, each key the map's own
     "<room> <direction>" once. The same rule as GemSchema.exits_fault()."""
     if not isinstance(exits, list):
         return "exits is not a list"
@@ -338,8 +340,9 @@ def exits_fault(exits):
         for field, words in (("side", EXIT_SIDES), ("way", EXIT_WAYS), ("size", EXIT_SIZES), ("leaf", EXIT_LEAVES)):
             if entry.get(field) not in words:
                 return "exit %d: %s is not one of %s" % (n, field, ", ".join(words))
-        if "main" in entry and not isinstance(entry["main"], bool):
-            return "exit %d: main is not true or false" % n
+        for field in ("main", "road"):
+            if field in entry and not isinstance(entry[field], bool):
+                return "exit %d: %s is not true or false" % (n, field)
         for field in ("at", "sill"):
             if field in entry and not _number(entry[field]):
                 return "exit %d: %s is not a number" % (n, field)
@@ -397,26 +400,13 @@ SOLVE_LAYERS = ("layout", "readings")
 def solve_rows(path="readings"):
     """{overlay key: {field: value}} of a layer's room entries, each holding only the fields the height solve takes (SOLVE_FIELDS: the story's
     elevation steps, the hand's waterfalls, the sea cliffs' side kinds), sorted by key; entries without one are left out. The one reader of
-    those fields for the solve's readers (story.read_elevation_entries(), water_falls.hand_falls()) and for the
-    height windows' keys (solve_regions.window_keys())."""
+    those fields for the solve's readers (story.read_elevation_entries(), water_falls.hand_falls())."""
     out = {}
     for key, room in sorted((read(path).get("rooms") or {}).items()):
         if isinstance(room, dict):
             row = {field: room[field] for field in SOLVE_FIELDS if field in room}
             if row:
                 out[key] = row
-    return out
-
-
-def solve_rooms(id_of_key):
-    """{room id: {layer: its solve_rows() row}} over SOLVE_LAYERS (the layers whose room entries the solve takes: the layout's and the readings')
-    of the rooms `id_of_key` ({overlay key: room id}) names: what a height window's key holds per room, the one rule for every such layer
-    (window_leave() leaves each file out of the window's reads)."""
-    out = {}
-    for layer in SOLVE_LAYERS:
-        for key, row in solve_rows(layer).items():
-            if key in id_of_key:
-                out.setdefault(id_of_key[key], {})[layer] = row
     return out
 
 

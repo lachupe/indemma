@@ -408,7 +408,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     print("planes and faces: faces off the cell lines after the banks: %(runs)d runs moved, %(points)d points" % late_wander, flush=True)
     lap("pits.fill after the banks")
     # ... and after it the land under every deck let down off its plane, the last change of all (FIX.293, bridges_under.clear_under_decks():
-    # "Bridges like 13847 flaking, because they touch the ground texture"; in planes_faces.write_world() it ran before the pits' fill, the
+    # "Bridges like 13847 flaking, because they touch the ground texture"; in the laying of the tiles it ran before the pits' fill, the
     # doors' hold and the faces' wander, which raised it again under 12132, 13669, 15265 and 120627 in the trial of 2026-10-25)
     from bake.water import dock_wet
     faces.release(water_verdict.deck_mask(surface_doc["plates"], meta["box"], fine.shape))  # a deck owns its cell: a canyon's lip there is let down

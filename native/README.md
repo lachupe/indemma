@@ -65,8 +65,8 @@ earlier gag and highlight matchers; there is no fallback where the library does 
 `MumeCoreGodot` (`native/mumecore_godot/`, `native/bin/libmumecore_godot.so`, loaded by `native/mumecore_godot.gdextension`)
 is MMapper's core library inside the game: telnet, GMCP, MCCP, MUME's XML and the `MMapper.*` packages, with no I/O of its own. It is a Node
 with thin bindings of indemma-libs' `mumecore/src/core/MumeCore.h` (`mumecore/CORE-BACKEND.md` there): `connected()`, `disconnected()`,
-`connection_failed(reason)`, `feed_from_mud(PackedByteArray)`, `take_to_mud() -> PackedByteArray`, `take_close_request()`,
-`send_from_frontend(name, json)`, `type_line(line)`, `take_packages()` (an Array of `[name, json]`: the WebSocket frame
+`connection_failed(reason)`, `feed_from_mud(PackedByteArray)`, `take_to_mud() -> PackedByteArray`, `keep_from_mud(bool)` and `take_from_mud()` (MUME's bytes, exact, MCCP undone), `from_mud_at()` (the place of the next one it gives), `take_close_request()`,
+`send_from_frontend(name, json)`, `type_line(line)`, `take_packages()` (an Array of `[name, json]`, with `{cause, from, to, since}` as a third element while the bytes are kept: the WebSocket frame
 `name + " " + json`, the JSON left as text for the caller to parse as MumeLink does), `take_log()`, `tick(ms)`,
 `next_timer_due_ms()` (-1 for none), `is_core()`. `CoreTransport` (src/runtime/session/core_transport.gd), the game link's
 embedded transport, has one made, called and freed on its link thread (`LinkThread`, src/runtime/session/link_thread.gd,
@@ -144,14 +144,13 @@ GDScript stays the fallback; it is on by default with fast rooms (above).
   - plain;
   - against `--native-bands --plan-workers=2`.
 - The bodies themselves are about 50 times faster: 19 bands/s in GDScript against 970 bands/s on one C++ worker and
-  about 1,800 on two (tools/band_body_probe.gd --mode=throughput).
+  about 1,800 on two (a probe since removed).
 - One window run with C++ on 2 workers took 105-170 ms a room, against 89 ms plain, on battery. Those fill frames were main-thread work. This is not measured headless yet.
 
 ## Checks
 
 - `tests/native_bands_smoke.gd` (no map) compares the C++ code with GDScript: the random draws, the ground and 60 bodies.
-- `tools/band_body_probe.gd --mode=compare` does the same over the map's own bands. 2,656 bands were identical, with 55,132
-  transforms bit for bit.
+- A probe over the map's own bands (since removed) found 2,656 bands identical, with 55,132 transforms bit for bit.
 
 # Tracy (developer build)
 

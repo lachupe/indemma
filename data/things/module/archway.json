@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:archway",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "archway",
+    "rock arch",
+    "mossy arch"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-ancient-mossy-archway",
+   "shows": "rough arch of stacked mossy rock slabs",
+   "source": "meshy/shortlist-2026-10-07/ancient-mossy-archway",
+   "take_of": "meshy/single-mossy-archway",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

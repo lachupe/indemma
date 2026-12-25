@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:stone-wall-3",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/rough/wall.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "stone wall",
+    "rough wall",
+    "fieldstone wall",
+    "wall"
+   ],
+   "picture": "inventory-1223/rough-stone-walls-2026-11-15-001-rough-wall",
+   "shows": "rough fieldstone wall",
+   "source": "meshy/rough-stone-walls-2026-11-15/001-rough-wall.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

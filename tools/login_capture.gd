@@ -9,7 +9,7 @@ const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 # hand. Each is saved whole and as a crop of the window, enlarged twice. Run inside a virtual display, so nothing
 # opens on the desktop:
 #
-#   xvfb-run -a -s "-screen 0 1920x1080x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
+#   tools/xvfb.sh -s "-screen 0 1920x1080x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #       --script tools/login_capture.gd -- --out=/tmp/login [--size=1920x1080] [--limit=120]
 #
 # --size is the window's; give one that fits the virtual screen (xvfb-run's own default screen is 1280x1024).

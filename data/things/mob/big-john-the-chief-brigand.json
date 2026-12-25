@@ -63,10 +63,27 @@
  "family": "mob",
  "id": "mob:big-john-the-chief-brigand",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Red_Fist_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "river master",
+    "chief smuggler",
+    "captain",
+    "man"
+   ],
+   "picture": "inventory-1223/red-fist-tripo",
+   "shows": "grey-goateed man in long dark blue coat with sword",
+   "source": "tripo-studio/tc1222g/finished/G07-red-fist.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "big john, the chief brigand"

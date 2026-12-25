@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:cabin",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Small_Cabin.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "cabin",
+    "plank cabin",
+    "hut"
+   ],
+   "shows": "a small weathered plank cabin under ragged thatch with a stone chimney, a plank door and a shuttered window",
+   "source": "meshy/houses-1123/small-cabin.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

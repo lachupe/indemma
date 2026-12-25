@@ -11,6 +11,7 @@ const LOOKS_PER_FRAME: int = 4
 ## How long a figure that came in without a name waits for one before it is given a body anyway (FIX.185): a mount
 ## that comes in under its rider is announced by its id alone, and its name follows in an Update a few tenths later.
 const NAMELESS_WAIT_SECONDS: float = 3.0
+const UNNAMED: StringName = &"bodied_unnamed"
 
 static func build_view(occ: RoomOccupants, mob: Dictionary) -> EntityView:
 	var view := EntityView.new()
@@ -48,6 +49,7 @@ static func build_view(occ: RoomOccupants, mob: Dictionary) -> EntityView:
 		occ._unbodied.append(waiting)
 		return view
 	view.configure_creature(appearance, RoomChars.plate_title(mob))
+	note_unnamed(occ, view, mob)
 	occ.catalogue.dress(view, appearance)
 	keep_looks(view, appearance)
 	occ.zones.saw(mob, model)
@@ -134,15 +136,20 @@ static func give_bodies(occ: RoomOccupants) -> void:
 		if appearance.is_empty():
 			appearance = dressed(occ, mob)
 		view.rebody(appearance, view.plate.label.text)
-		if RoomChars.identity(mob).is_empty():
-			# Waited long enough and still nameless: given the catalogue's body, to be chosen again when a name comes.
-			view.set_meta(&"bodied_nameless", true)
+		note_unnamed(occ, view, mob)
 		occ.catalogue.dress(view, appearance)
 		keep_looks(view, appearance)
 		occ.zones.saw(mob, str(appearance.get("model", "")))
 		RoomOccupants.arm(view, mob, usual_gear(occ, mob))
 		# One that came in before its body walks in now (RoomOccupants.arrive()).
 		occ.body_came(view)
+
+static func note_unnamed(occ: RoomOccupants, view: EntityView, mob: Dictionary) -> void:
+	var identity: String = RoomChars.identity(mob)
+	if identity.is_empty() or occ.catalogue.is_unseen(identity):
+		view.set_meta(UNNAMED, true)
+	else:
+		view.remove_meta(UNNAMED)
 
 ## What a character is drawn as, coloured for who it is: the catalogue's tint says what kind of
 ## creature this is, and who it is fighting, and whether it is a player, outranks that and is
@@ -226,9 +233,8 @@ static func update_occupant(occ: RoomOccupants, id: int, mob: Dictionary, change
 		# changes -- a magpie becomes an angry magpie -- and swapping the model for that
 		# would read as one creature replacing another.
 		view.plate.set_title(RoomChars.plate_title(mob))
-		# A first name is not a rename (FIX.185): a body given before any name came is chosen again from it.
-		if view.has_meta(&"bodied_nameless") and not RoomChars.identity(mob).is_empty():
-			view.remove_meta(&"bodied_nameless")
+		if view.has_meta(UNNAMED) and not RoomChars.identity(mob).is_empty():
+			note_unnamed(occ, view, mob)
 			var appearance: Dictionary = dressed(occ, mob)
 			view.rebody(appearance, RoomChars.plate_title(mob))
 			occ.catalogue.dress(view, appearance)

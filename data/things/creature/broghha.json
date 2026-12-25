@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:broghha",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Broghha_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "broghha",
+    "chieftain",
+    "fat man",
+    "king",
+    "man"
+   ],
+   "picture": "inventory-1223/broghha-tripo",
+   "shows": "very fat bearded chieftain, gold headband, red tunic, fur mantle and brown cloak",
+   "source": "tripo-studio/tc1221/finished/021-broghha.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

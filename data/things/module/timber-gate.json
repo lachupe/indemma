@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:timber-gate",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/timber/gate-leaf.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "timber gate",
+    "plank gate",
+    "gate leaf"
+   ],
+   "shows": "grey-brown plank gate leaf with a diagonal brace, iron strap hinges and a ring",
+   "source": "meshy/kit-bree/timber-gate-leaf",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

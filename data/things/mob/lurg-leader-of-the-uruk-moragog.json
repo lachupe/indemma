@@ -85,10 +85,27 @@
  "family": "mob",
  "id": "mob:lurg-leader-of-the-uruk-moragog",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Black_Iron_Captain_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "uruk",
+    "orc",
+    "captain",
+    "soldier"
+   ],
+   "picture": "inventory-1223/black-iron-captain-tripo",
+   "shows": "big uruk in rusty red-stained plate armour and helmet, red skirt",
+   "source": "tripo-studio/tc1222f/finished/F07-uruk-captain.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "lurg leader of the uruk-moragog"

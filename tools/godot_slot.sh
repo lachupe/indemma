@@ -155,15 +155,30 @@ package_live() {
 }
 member=0
 package_live && [[ "${GODOT_SLOT_PACKAGE:-}" == "$pkg_pid" ]] && member=1
+if [[ -n "${GODOT_SLOT_DIR:-}" ]]; then lease_file="$dir/machine-lease.json"
+else lease_file="${MUME_STORAGE:-$dir/../../../storage}/machine-lease.json"; fi
+lease_line=""
+lease_refuses() {
+  [[ -e "$lease_file" ]] && (( ! member )) || return 1
+  lease_line="$(python3 -B "$(dirname "$0")/machine_lease.py" check)"
+  (( $? == 75 ))
+}
 if (( package_status )); then
   if package_live && (( ! member )); then echo "package $pkg_name runs (pid $pkg_pid): packages first"; exit 0; fi
+  if lease_refuses; then echo "$lease_line"; exit 0; fi
   exit 1
 fi
 if [[ -n "$package_wait" ]]; then
   said=0
   while package_live && (( ! member )); do
-    (( said )) || { echo "godot_slot.sh: package $pkg_name runs (pid $pkg_pid): waiting for its end, $package_wait s at most" >&2; said=1; }
+    (( said )) || { echo "godot_slot.sh: package $pkg_name runs (pid $pkg_pid): waiting for its end, $package_wait s at most" >&2; said=1; run_record asked "--for=package $pkg_name"; }
     (( SECONDS < package_wait )) || { echo "godot_slot.sh: package $pkg_name still runs after $package_wait s" >&2; exit 75; }
+    sleep "${GODOT_SLOT_POLL:-2}"
+  done
+  said=0
+  while lease_refuses; do
+    (( said )) || { echo "godot_slot.sh: waiting, $package_wait s at most: $lease_line" >&2; said=1; run_record asked "--for=the machine, held for a package"; }
+    (( SECONDS < package_wait )) || { echo "godot_slot.sh: still after $package_wait s: $lease_line" >&2; exit 75; }
     sleep "${GODOT_SLOT_POLL:-2}"
   done
   (( $# )) || exit 0
@@ -173,12 +188,17 @@ if [[ -n "$package" ]]; then
   if ! flock -x -n "$package_lock"; then
     { read -r pkg_pid _ pkg_name < "$package_file"; } 2>/dev/null
     echo "godot_slot.sh: package ${pkg_name:-?} runs (pid ${pkg_pid:-?}); $package waits for its end" >&2
+    run_record asked --kind=package "--name=$package" "--for=package ${pkg_name:-?}"
     flock -x "$package_lock" || exit 1
   fi
   echo "$$ $(proc_start $$) $package" > "$package_file.$$" && mv "$package_file.$$" "$package_file" || exit 1
   trap 'rm -f "$package_file"' EXIT
+  run_record started --kind=package "--name=$package"
+  lease_beat "$package"
   GODOT_SLOT_PACKAGE=$$ "$@" {package_lock}>&-
-  exit $?
+  code=$?
+  if [[ -e "$lease_file" ]] && python3 -B "$(dirname "$0")/machine_lease.py" holds "$package"; then python3 -B "$(dirname "$0")/machine_lease.py" renew "$package"; fi
+  exit "$code"
 fi
 
 # A live waiter of the package's own (a `queue/p` ticket whose process lives): outside jobs then take no new slot.
@@ -564,6 +584,24 @@ note_refusal() {
   exec {lock}>&-
 }
 
+slot_wait_said=""
+tell_slot_wait() {
+  local text="a slot"
+  if (( ahead > 0 )); then text="a slot, $ahead ahead"
+  elif (( refused )); then text="memory"
+  else
+    case "$why" in
+      package\ *) text="package $pkg_name" ;;
+      "the load"*) text="a lower load" ;;
+      *"of memory available"|"the memory pressure"*) text="memory" ;;
+      hot*) text="the machine to cool down" ;;
+      "every slot"*) text="all slots to be free" ;;
+    esac
+  fi
+  [[ "$text" == "$slot_wait_said" ]] && return
+  slot_wait_said="$text"
+  run_record asked "--key=$what" "--folder=$dir" "--limit=$count_limit" "--for=$text"
+}
 micros
 asked=$now
 started_s=$EPOCHSECONDS
@@ -575,6 +613,13 @@ trap 'exit 129' HUP
 deadline=$(( SECONDS + wait_s ))
 said=$SECONDS
 while true; do
+  if (( ! inside && ! user_exclusive )) && lease_refuses; then
+    echo "godot_slot.sh: not started (neither pass nor failure): $lease_line" >&2
+    note_refusal "$lease_line"
+    waited="$(seconds_since "$asked")" ran=- code=75
+    record "$code"
+    exit 75
+  fi
   ahead=0 why="" refused=0 starved=0
   if (( exclusive && ! member && ! inside && ! user_exclusive )) && [[ "${BAKE_LOCK_HELD:-}" != 1 && "${LANDING_QUEUE_HELD:-}" != 1 ]] && package_live; then
     [[ -z "$ticket" ]] || { rm -f "$ticket"; ticket=""; }
@@ -623,6 +668,7 @@ while true; do
     else echo "godot_slot.sh: waiting, 0 ahead: $why ($(( SECONDS )) s so far)" >&2
     fi
   fi
+  tell_slot_wait
   # The one wait on the whole machine's behalf; callers need no pgrep or sleep loops of their own.
   sleep "$poll"
 done
@@ -638,8 +684,12 @@ slots=("${nested[@]}" "${!held[@]}")
 export GODOT_SLOT_HELD="${slots[*]}"
 printf -v GODOT_SLOT_COMMAND '%q' "$1"
 export GODOT_SLOT_COMMAND
+run_record started "--key=$what" "--folder=$dir" "--limit=$count_limit" "--slots=${slots[*]}"
+[[ -z "${MACHINE_LEASE:-}" || ! -e "$lease_file" ]] || (( member )) || lease_beat "$MACHINE_LEASE"
 run "$@"
 code=$?
 ran="$(seconds_since "$began")"
 record "$code"
+[[ -z "${MACHINE_LEASE:-}" ]] || lease_refuses || true
+run_record ended
 exit "$code"

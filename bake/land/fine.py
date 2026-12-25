@@ -9,11 +9,11 @@ import collections
 import numpy as np
 
 from bake.shared.grid import (BAND_OF_KIND, CLIFF_WORDS_FROM, FINE, FLAT_UNDER, SIDE_DIRS, SIDE_LETTERS, STEEP_MIN, STEP_MAX, Upsampler, east_cells,
-                       fine_dims, fine_points, north_cells)
+                       fine_dims, fine_points, north_cells, rects_overlap)
 from bake.inputs import core_claims
 from bake.shared.noise import value_noise
 from bake.inputs.rect_points import rect_of
-from bake.shared import vocab
+from bake.shared import dry_ground, vocab
 from bake.inputs.miniature_levels import on_ground
 
 
@@ -346,16 +346,22 @@ def natural_places(rooms):
 
 
 def attach_natural(rooms, settle):
-    """Put the client's natural places (settle_input.py's `natural`) on `rooms` as each room's `natural`. Returns how many; 0
-    without a settle input (the bake then lays every room as its map terrain)."""
+    """Put the client's natural places (settle_input.py's `natural`) on `rooms` as each room's `natural`. A room MUME calls water that a line
+    states dry (`dry`: a reading's or the hand's `water_dry`) is land to the whole bake: its `terrain` is its natural place, its `dry_ground`
+    "land" or "bed" (a river's dry bed), its `map_terrain` what the map calls it. Another room of water over a natural place on land keeps its
+    terrain. Returns how many; 0 without a settle input (the bake then lays every room as its map terrain). A settle input made before `dry`
+    stops the bake (ValueError)."""
     if not settle:
         return 0
     natural = settle.get("natural") or {}
+    dry = dry_ground.of_settle(settle, lambda room_id: (rooms.get(room_id) or {}).get("terrain"))
     count = 0
     for room_id, terrain in natural.items():
         if str(room_id) in rooms:
             rooms[str(room_id)]["natural"] = str(terrain)
             count += 1
+    for room_id, row in dry.items():
+        rooms[room_id].update(map_terrain=rooms[room_id]["terrain"], terrain=row["terrain"], dry_ground=row["ground"])
     return count
 
 
@@ -404,6 +410,6 @@ def realised_over_cellars(realised):
     for i, r in realised.items():
         if int(r[4]) != 0:
             continue
-        if any(min(r[0] + r[2], q[0] + q[2]) - max(r[0], q[0]) > 1e-6 and min(r[1] + r[3], q[1] + q[3]) - max(r[1], q[1]) > 1e-6 for q in low):
+        if any(rects_overlap(r, q) for q in low):
             out.append(i)
     return sorted(out, key=int)

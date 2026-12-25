@@ -35,7 +35,7 @@ def context(rooms):
     pairs = walked_pairs(rooms, {})
     recs = [{"a": a, "b": b, "touching": True} for a, b in sorted(pairs, key=lambda k: (int(k[0]), int(k[1])))]
     plates = {i: {"ci": r["cx"] * 8.0, "cj": -r["cy"] * 8.0} for i, r in rooms.items()}
-    return types.SimpleNamespace(rooms=rooms, bridges={}, corridor_records=recs, plate_by_id=plates, index=RectIndex(rooms))
+    return types.SimpleNamespace(rooms=rooms, bridges={}, corridor_records=recs, plate_by_id=plates, index=RectIndex(rooms), site_roads={})
 
 
 def end_kind(edge, rid):
@@ -59,6 +59,15 @@ class TrailRules(unittest.TestCase):
         (edge,) = sp._edge_lines(context(rooms))
         self.assertEqual(edge["rank"], 1)
         self.assertGreaterEqual(float(edge["kind"].min()), TRAIL_KIND)
+
+    def test_a_hand_trodden_side_walks_a_trail_on_open_land(self):
+        here = room("1", 0, 0, exits=[("east", "2", ())])
+        there = room("2", 1, 0, exits=[("west", "1", ())])
+        here["trodden"] = ["east"]
+        self.assertEqual(sp.way_of(here, there), "trail")
+        self.assertEqual(sp.way_of(there, here), "trail")
+        here["terrain"] = "INDOORS"
+        self.assertEqual(sp.way_of(here, there), "")
 
     def test_where_paths_join_the_trail_runs_through(self):
         """MAPEDIT.802 (593): a room named for paths meeting joins its trail neighbours' trails, no ROAD flags, no words needed."""

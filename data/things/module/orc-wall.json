@@ -1,0 +1,44 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:orc-wall",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "orc wall",
+    "eye wall",
+    "skulls",
+    "red eye",
+    "rock"
+   ],
+   "picture": "inventory-1223/kit-orcish-wall-eye",
+   "shows": "black rock slab with a painted red eye and three skulls on stakes",
+   "source": "meshy/kit-orcish/wall-eye",
+   "verdict": "candidate",
+   "why": "earlier take of the installed orcish wall-eye (made from wall-eye-latest); this one is a boulder, not a wall panel"
+  },
+  {
+   "installed": {
+    "asset": "assets/wallkits/orcish/wall-eye.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc wall",
+    "red eye",
+    "wall"
+   ],
+   "shows": "rough dark orc tunnel wall with a red eye painted on it and bone spikes above",
+   "source": "meshy/kit-orcish/wall-eye-latest",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

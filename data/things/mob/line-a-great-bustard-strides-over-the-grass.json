@@ -80,10 +80,27 @@
  "family": "mob",
  "id": "mob:line-a-great-bustard-strides-over-the-grass",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Great_Bustard_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "great bustard",
+    "bustard",
+    "bird",
+    "game bird"
+   ],
+   "picture": "inventory-1223/great-bustard-tripo",
+   "shows": "great bustard: large bird with grey head and neck, rusty breast, barred brown back, white belly",
+   "source": "tripo-studio/tc1221/finished/038-great-bustard.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "line:a great bustard strides over the grass"

@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:bollard",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-elven/Elven_Bollard.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "bollard",
+    "mooring post"
+   ],
+   "shows": "squat pale stone elven mooring post with a rounded cap, dark with water at the foot",
+   "source": "meshy/elven-bollard",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

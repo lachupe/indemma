@@ -234,6 +234,25 @@ class Enclosure(unittest.TestCase):
                 {"laid": True, "drawn": True, "replaces": ["props"], "rooms": {"7": "on"}}]
         self.assertEqual(side_city.gem_sides(rows), [({(1, 1)}, set())])
 
+    def test_a_gem_wall_curtain_reaches_the_surface_row(self):
+        inputs = camp()
+        inputs["sockets"][0]["curtain"] = {"kit": "numenorean-ashlar", "height": 4.5, "tower_height": 6.5, "gate": True, "gate_scale": 1.0}
+        row = constraints(inputs)["rows"][0]
+        self.assertEqual(row["curtain"]["kit"], "numenorean-ashlar")
+        self.assertEqual(row["curtain"]["height"], 4.5)
+
+    def test_resolve_carries_a_gems_curtain_into_its_row(self):
+        curtain = {"kit": "numenorean-ashlar", "height": 4.5, "tower_height": 6.5, "gate": True}
+        row = {"id": "gem.t", "socket": "land", "gem": "room_model", "space": "space:t", "rooms": {"mm:1": "away"},
+               "cells": [[1, 1]], "turn": 0, "size": [4.0, 4.0], "curtain": curtain}
+        rows, refused = sbed.resolve([row], {"mm:1": "1"}, {}, works={})
+        self.assertEqual(refused, [])
+        self.assertEqual(rows[0]["curtain"], curtain)
+        self.assertIsNot(rows[0]["curtain"], curtain)
+        rows, refused = sbed.resolve([dict(row, curtain=None)], {"mm:1": "1"}, {}, works={})
+        self.assertEqual(refused, [])
+        self.assertNotIn("curtain", rows[0])
+
 
 def camp(north=12.0, table=True, portal=False):
     """A made-up field (rooms 2..8 along y 1..3, floors 9) round an empty cell (5, 2): an instance front AWAY from three rooms, 4 (west), 6
@@ -271,6 +290,21 @@ def constraints(inputs):
     C = sb.build_constraints(inputs, 1, lambda m: None)
     return {"beds": dict(C.beds), "plates": dict(C.plate_by_id), "rows": list(C.sockets), "recs": list(C.corridor_records),
             "portal_sides": dict(C.portal_sides), "rooms": dict(C.rooms)}
+
+
+class SeenOnly(unittest.TestCase):
+    """A gem that is only seen: in view of its AWAY room, with no way to it."""
+
+    def test_it_lays_no_way_and_no_arrow(self):
+        inputs = camp(table=False)
+        s = dict(inputs["sockets"][0], rooms={"42": "away"}, seen_only=True, level=-5.0)
+        C = constraints(dict(inputs, sockets=[s]))
+        row = C["rows"][0]
+        self.assertTrue(row["laid"] and row["drawn"], row.get("reason"))
+        self.assertEqual((row["approaches"], row["ways_in"], row["climbs"]), ([], [], []))
+        self.assertEqual(row["carrier"], "42", "the room it is seen from draws it")
+        self.assertEqual(row["level"], -5.0)
+        self.assertEqual(C["beds"][row["bed"]]["exits"], [])
 
 
 class OwnPlate(unittest.TestCase):

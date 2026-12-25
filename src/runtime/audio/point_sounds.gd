@@ -13,6 +13,8 @@ const CALLS: String = "calls"
 const LOUD: String = "loud"
 const UP: String = "above"
 const DOWN: String = "below"
+const WAY_UP: String = "up"
+const WAY_DOWN: String = "down"
 const SIDES: Dictionary[String, Vector2] = {
 	"north": Vector2(0.0, -1.0), "south": Vector2(0.0, 1.0), "east": Vector2(1.0, 0.0), "west": Vector2(-1.0, 0.0),
 	"northeast": Vector2(1.0, -1.0), "northwest": Vector2(-1.0, -1.0), "southeast": Vector2(1.0, 1.0),
@@ -173,11 +175,25 @@ func marked(window: MapWindow, reached: Dictionary[String, int]) -> Array[Source
 func rows_of(map: MapCatalogue, id: String) -> Array:
 	return TypedRead.arr(points, RoomKey.of(map, id, RoomKey.Purpose.PORTABLE))
 
-func floor_of(window: MapWindow, id: String) -> float:
+static func floor_of(window: MapWindow, id: String) -> float:
 	var view: MapRoomView = window.view_of(id)
 	if view != null:
 		return view.global_position.y + FigureWalk.offset_of(view)
 	return window.to_global(window.center(id)).y
+
+static func way_at(window: MapWindow, id: String, side: String) -> Vector3:
+	return at_side(window.global_transform * window.placement(id), side, floor_of(window, id), window.drawn_scale(id))
+
+static func at_side(placed: Transform3D, direction: String, floor_y: float, size: float) -> Vector3:
+	var toward: Vector2 = SIDES.get(direction, Vector2.ZERO)
+	var at: Vector3 = placed * (Vector3(toward.x, 0.0, toward.y) * Grid.SIZE * 0.5)
+	var lift: float = SoundPlace.CHEST
+	if direction == WAY_UP:
+		lift = ABOVE * size
+	elif direction == WAY_DOWN:
+		lift = 0.0
+	at.y = floor_y + lift
+	return at
 
 func written(map: MapCatalogue, window: MapWindow, reached: Dictionary[String, int], ear: Vector3) -> Array[Source]:
 	var out: Array[Source] = []

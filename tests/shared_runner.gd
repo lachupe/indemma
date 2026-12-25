@@ -51,7 +51,6 @@ const STATICS: Dictionary = {
 	"res://tools/found_gd/layout/space_rules_load.gd": ["cache_dir"],
 	"res://src/runtime/session/spider_comfort.gd": ["ladybirds"],
 	"res://src/runtime/world/instance_surround.gd": ["threaded"],
-	"res://src/runtime/rooms/prop_tooltip.gd": ["show_scenery"],
 	"res://src/runtime/rooms/rock_mass.gd": ["forced"],
 	"res://src/runtime/world/exit_lines.gd": ["shown"],
 	"res://src/runtime/rooms/prop_looks.gd": ["accent_look"],

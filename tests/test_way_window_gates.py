@@ -4,12 +4,16 @@ import gzip
 import json
 import math
 import os
+import struct
 import types
 import unittest
+
+import numpy as np
 
 from bake.edges import way_sides
 from bake.shared import mapxml
 from bake.side_pieces import side_pieces_file
+from tests.old_bake_support import needs_bake  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORLD = os.path.join(ROOT, "data", "world")
@@ -17,6 +21,7 @@ PIECES = os.path.join(WORLD, "side_pieces.bin")
 UNITS = 16.0
 TILE = 64.0
 CLOSE = 0.03
+INTO = {"north": (0, -1), "south": (0, 1), "east": (-1, 0), "west": (1, 0)}
 
 
 def table(name):
@@ -46,14 +51,37 @@ def layout_of(rooms, frame):
     return types.SimpleNamespace(of=of, storey_of=lambda rid: rooms[(frame, rid)][1])
 
 
+@needs_bake
 def gates():
     head, rows = side_pieces_file.read(PIECES)
     role = head["roles"].index("kit_door")
-    found = collections.defaultdict(list)
+    found, deep = collections.defaultdict(list), drawn_depths(head)
     for tile in head["tiles"]:
-        for row in rows[tile[2]:tile[2] + tile[3]]:
+        for n, row in enumerate(rows[tile[2]:tile[2] + tile[3]], tile[2]):
             if int(row["role"]) & 0x7F == role:
-                found[head["edges"][int(row["edge"])]].append([(tile[k] + float(row["xy"[k]]) / 65535.0) * TILE for k in (0, 1)])
+                at = [(tile[k] + float(row["xy"[k]]) / 65535.0) * TILE for k in (0, 1)]
+                found[head["edges"][int(row["edge"])]].append((*at, deep[n]))
+    return found
+
+
+def drawn_depths(head):
+    """{record index: how deep the game draws that kit piece, a share of its model}: the poses after the records (kit_batches.py assemble())."""
+    with open(PIECES, "rb") as file:
+        raw = side_pieces_file.unpack(file.read())
+    at = side_pieces_file.split(raw)[1] + int(head["count"]) * side_pieces_file.RECORD.itemsize
+    if raw[at:at + 4] != b"KTB1":
+        raise ValueError("side_pieces.bin holds no kit batches")
+    tiles = struct.unpack_from("<I", raw, at + 4)[0]
+    words = np.frombuffer(raw, "<u4", offset=at + 8)
+    ends, words, found, start = words[:tiles], words[tiles:], {}, 0
+    for tile, end in zip(head["tiles"], ends, strict=True):
+        i, stop = start, int(end) // 4
+        while i < stop:
+            n = int(words[i])
+            poses = words[i + 1 + n:i + 1 + 13 * n].view("<f4").reshape(n, 12)
+            found.update(zip((tile[2] + words[i + 1:i + 1 + n]).tolist(), np.hypot(poses[:, 2], poses[:, 10]).tolist(), strict=True))
+            i += 1 + 13 * n
+        start = stop
     return found
 
 
@@ -94,8 +122,10 @@ class WindowsMeetTheirGates(unittest.TestCase):
                 continue
             face = faces[hinge]
             rect = rooms[(face["frame"], face["room"])][0]
-            at = [(rect[k] + rect[2 + k] / 2) * UNITS + face["window"]["at"][k] * rect[2 + k] for k in (0, 1)]
-            apart = min(math.dist(at, gate) for gate in doorways)
+            window, into = face["window"], INTO[face["dir"]]
+            leaf = [(rect[k] + rect[2 + k] / 2) * UNITS + (window["at"][k] + into[k] * window["near"]) * rect[2 + k] for k in (0, 1)]
+            jamb = row["leaf"]["opening"]["depth"] / 2.0
+            apart = min(math.dist(leaf, [gate[k] + into[k] * jamb * gate[2] for k in (0, 1)]) for gate in doorways)
             met += 1
             if apart >= CLOSE:
                 off["%s %s" % (key, hinge)] = round(apart, 2)

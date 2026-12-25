@@ -16,8 +16,7 @@ func run() -> void:
 	var by_building: Array[String] = []
 	var others: Array[String] = []
 	var at: int = 0
-	for key: Variant in map.rooms:
-		var id: String = str(key)
+	for id: String in map.room_table.ids():
 		if ground.building_sockets.has(id) or ground.building_approaches.has(id):
 			by_building.append(id)
 		elif at % OTHER_STRIDE == 0:

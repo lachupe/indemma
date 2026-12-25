@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:dwarf-13",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Dwarf_Warrior_Male_2_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarf",
+    "warrior"
+   ],
+   "picture": "inventory-1223/dwarf-warrior-male-2-tripo",
+   "shows": "brown-bearded dwarf man in mail and leather",
+   "source": "tripo-studio/player-bodies/pb16",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

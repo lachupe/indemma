@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-10",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "troll woman",
+    "troll warrior"
+   ],
+   "picture": "inventory-1223/troll-warrior-female-meshy",
+   "shows": "broad troll woman in a shaggy fur mantle and boots, front and back views",
+   "source": "meshy/troll-figures-troll-warrior-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

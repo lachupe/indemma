@@ -7,6 +7,7 @@ const IN_FLIGHT_MOST: int = 6
 const BACKGROUND: int = 2
 const LOOK_AHEAD: int = 32
 const ROOMS_MOST: int = 6000
+const SHELL_STEP_USEC: int = 1000
 
 var _rooms_queue: Array[String] = []
 var _queue: Array[String] = []
@@ -29,6 +30,7 @@ var route_reads: int = 0
 var hot_reads: int = 0
 var _kind_pieces: Dictionary[String, Array] = {}
 var space_files: Dictionary[StringName, PackedStringArray] = {}
+var shell_drafts: Dictionary[StringName, HouseDraft] = {}
 
 var requested: int = 0
 var scanned: int = 0
@@ -87,7 +89,7 @@ func waiting(nearby: bool, predict: bool) -> bool:
 func want_piece(piece: String) -> void:
 	if piece.is_empty() or NatureMeshes.cached(piece):
 		return
-	want(NatureKit.path_of(piece))
+	want(NatureMeshes.model_path(piece))
 
 func want(path: String, of_room: bool = false) -> void:
 	if path.is_empty():
@@ -219,7 +221,7 @@ func room_files(id: String) -> PackedStringArray:
 	scanned += 1
 	var started: int = Time.get_ticks_usec()
 	var paths := PackedStringArray()
-	if not _catalogue.rooms.has(id):
+	if not _catalogue.room_table.has(id):
 		return paths
 	var pieces: Dictionary[String, bool] = {}
 	var patch: Dictionary = _overlay.resolve(_catalogue, id)
@@ -238,7 +240,7 @@ func room_files(id: String) -> PackedStringArray:
 	for piece: String in pieces:
 		if not NatureKit.has(piece):
 			continue
-		var path: String = NatureKit.path_of(piece)
+		var path: String = NatureMeshes.model_path(piece)
 		if not path.is_empty():
 			paths.append(path)
 	scan_usec += Time.get_ticks_usec() - started
@@ -258,7 +260,23 @@ func space_read(space: StringName) -> bool:
 		if not KitLoad.has(path):
 			want(path, true)
 			read = false
-	return read
+	return shell_ready(space) and read
+
+func shell_ready(space: StringName) -> bool:
+	if not enabled or _catalogue == null:
+		return true
+	if not shell_drafts.has(space):
+		var path: String = LocalSpaceRoot.shell_plan(_catalogue, space)
+		if path.is_empty():
+			return true
+		shell_drafts[space] = HouseDraft.of_shell(path, str(space))
+	return shell_drafts[space].step(Time.get_ticks_usec() + SHELL_STEP_USEC)
+
+func drop_shells() -> void:
+	for draft: HouseDraft in shell_drafts.values():
+		if draft.task >= 0:
+			draft.finish_task()
+	shell_drafts.clear()
 
 static func gather(value: Variant, into: Dictionary[String, bool], depth: int) -> void:
 	if depth > 6:

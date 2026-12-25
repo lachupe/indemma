@@ -16,7 +16,7 @@ const SENT: String = ("What is sent\n" +
 	"  • the items, exits and mobs this install learns as you play, with the version of the data they add to;\n" +
 	"  • with each map request and bug ticket, your character's name and the client's version.")
 const WHEN: String = ("When\n" +
-	"Nothing is sent before you join, and you can leave at any time in Game › Data collection program.")
+	"Nothing is sent before you join, and you can leave at any time in Settings › Profiles & Data.")
 const PRIVATE: String = ("What stays private\n" +
 	"It never sends your password, or anything you type other than the words of your requests and tickets. " +
 	"What you say or hear in the game leaves this computer only as far as it shows in a picture you allowed.")

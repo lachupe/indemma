@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:fountain",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "fountain",
+    "lion fountain"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-lion-head-fountain",
+   "shows": "stone wall fountain with a lion's head",
+   "source": "meshy/shortlist-2026-10-07/lion-head-fountain",
+   "take_of": "meshy/single-lion-fountain",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

@@ -2,7 +2,7 @@
 """Shows a relief reading (tools/relief_read.py, docs/current/map-knowledge.md, "The relief reading"): flat maps, profiles, the land a dry-run
 bake drew from it, side-by-side panels and a README. Reads data/world/relief.json (or --relief); writes only
 where it is told to. Nothing here is read by the game, and this tool draws no land of its own: the land is the
-bake's (tools/world_bake.py --areas=<area> --set <area>.prior=relief --out DIR).
+bake's (bake/release.sh --out=DIR in a scratch checkout whose data/world/bake.json gives <area> the prior "relief").
 
   tools/relief_show.py --charts=DIR [--land-from=DIR]   map-classes.png, map-heights.png, profile-spine.png,
                                                     profile-sides.png; with --land-from (a dry-run bake's folder)

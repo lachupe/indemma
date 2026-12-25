@@ -491,22 +491,19 @@ func world_miniature(discover := false) -> Array:
 		return [outside, inside, "%s (%s)" % [space, inside]]
 	return []
 
-## A way up or down within a frame: the storey left is kept as a frame is, and shown again coming back.
 func storeys(gate: String) -> void:
 	print("Storeys")
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
-	# The first way up or down of the map between two storeys of one frame, in Bree and then anywhere: two storeys kept
-	# apart (MapWindow.key_storey()), not a storey of the world over the ground, kept under the ground's (FIX.211).
 	var pair: Array[String] = []
 	for space: StringName in [bree, MapLayout.WORLD]:
-		for id: String in (SpaceRead.members_of(layout, space) if space != MapLayout.WORLD else catalogue.rooms.keys()):
+		for id: String in (SpaceRead.members_of(layout, space) if space != MapLayout.WORLD else catalogue.room_table.ids()):
 			if not pair.is_empty() or layout.frame_of(id) != space or not catalogue.drawn(id):
 				continue
 			for direction: String in ["up", "down"]:
-				for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
-					if pair.is_empty() and catalogue.rooms.has(other) and layout.frame_of(other) == space and catalogue.drawn(other) \
-							and window.key_storey(other) != window.key_storey(id) and id in ExitRule.of_room(catalogue.rooms, other, "down" if direction == "up" else "up"):
+				for other: String in catalogue.room_table.leads(id, direction):
+					if pair.is_empty() and catalogue.room_table.has(other) and layout.frame_of(other) == space and catalogue.drawn(other) \
+							and window.key_storey(other) != window.key_storey(id) and id in catalogue.room_table.leads(other, "down" if direction == "up" else "up"):
 						pair = [id, other]
 	check(pair.size() == 2, "the map has a way between two storeys of one frame: %s" % [pair])
 	if pair.size() != 2:

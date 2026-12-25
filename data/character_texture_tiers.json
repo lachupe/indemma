@@ -302,6 +302,12 @@
 			"source": "tripo/dwarf-warrior-female-schu/schu_fbx_4k.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Adragor_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Adragor_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/adragor.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Aldereon_Noldo_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Aldereon_Noldo_Tripo.glb",
@@ -314,6 +320,18 @@
 			"source": "tripo-studio/supermobs-1119/amanrandil/amanrandil-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Angmar_Faceless_Warden_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Angmar_Faceless_Warden_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E04-angmar-wraith.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Apron_Lass_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Apron_Lass_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/P7.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Armoured_Stonehide_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Armoured_Stonehide_Tripo.glb",
@@ -324,6 +342,24 @@
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Arwen_Tripo.glb",
 			"source": "tripo-studio/tc1221/finished/009-arwen-undomiel.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Bare_Bones_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Bare_Bones_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/P8.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Barefoot_Lad_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Barefoot_Lad_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/P6.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Bark_Prowler_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Bark_Prowler_Tripo.glb",
+			"source": "tripo-studio/tc1222t/finished/T1-forest-troll.glb",
 			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Barliman_Butterbur_Tripo.glb": {
@@ -380,6 +416,18 @@
 			"source": "tripo-studio/beasts-2/line-a-black-alder-looms-threateningly-over-its-surroundings/line-a-black-alder-looms-threateningly-over-its-surroundings-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Black_Iron_Captain_Dark_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Black_Iron_Captain_Dark_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F07-uruk-captain.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Black_Iron_Captain_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Black_Iron_Captain_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F07-uruk-captain.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Border_Walker_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Border_Walker_Tripo.glb",
@@ -402,6 +450,30 @@
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Brushman_Tripo.glb",
 			"source": "tripo-studio/tc1221/finished/029-brushman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Cave_Drillmaster_Dark_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Cave_Drillmaster_Dark_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F06-orc-drillmaster.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Cave_Drillmaster_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Cave_Drillmaster_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F06-orc-drillmaster.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Celeborn_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Celeborn_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/celeborn.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Celepharn_Champion_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Celepharn_Champion_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E02-dead-knight.glb",
 			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Cirdan_Shipwright_Tripo.glb": {
@@ -428,17 +500,59 @@
 			"source": "tripo-studio/people-1/thief/thief-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Dark_Cult_Priest_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Dark_Cult_Priest_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E09-evil-priest.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Dark_Ork_Archer_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Dark_Ork_Archer_Tripo.glb",
 			"source": "tripo-studio/orcs-trolls-1/dark-orkish-archer/dark-orkish-archer-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Delver_Youngling_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Delver_Youngling_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C13-young-dwarf.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Dunland_Chieftain_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Dunland_Chieftain_Tripo.glb",
 			"source": "tripo-studio/dunland-chieftain/orc1.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Dunland_Mother_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Dunland_Mother_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/P11.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Dunland_Stalker_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Dunland_Stalker_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C05-dunlending-hunter.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Dwarven_Craftsman_Moss_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Dwarven_Craftsman_Moss_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F01-dwarven-craftsman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Dwarven_Craftsman_Russet_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Dwarven_Craftsman_Russet_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F01-dwarven-craftsman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Dwarven_Craftsman_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Dwarven_Craftsman_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F01-dwarven-craftsman.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Earth_Delver_Hulk_Tripo.glb": {
 			"class": "big",
@@ -452,11 +566,59 @@
 			"source": "tripo-studio/tc1221/finished/017-eblees.glb",
 			"finish": "--smooth --turn -90.0"
 		},
+		"res://assets/creatures/tripo/Eldar_Captain_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Eldar_Captain_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F04-elven-captain.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Eldar_Craftsman_Blue_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Eldar_Craftsman_Blue_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F10-elven-craftsman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Eldar_Craftsman_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Eldar_Craftsman_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F10-elven-craftsman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Eldar_Lord_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Eldar_Lord_Tripo.glb",
 			"source": "tripo-studio/people-1/noble-elf/noble-elf-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Eldar_Loremaster_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Eldar_Loremaster_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F03-elven-loremaster.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Eldar_Smith_Blue_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Eldar_Smith_Blue_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F02-elven-smith.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Eldar_Smith_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Eldar_Smith_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F02-elven-smith.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Elladan_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Elladan_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/elladan.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Elrond_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Elrond_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/elrond.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Flame_Of_Udun_Tripo.glb": {
 			"class": "big",
@@ -482,6 +644,24 @@
 			"source": "tripo-studio/people-2/warrior-of-goblin-gate/warrior-of-goblin-gate-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Glorfindel_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Glorfindel_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/glorfindel.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Gnarled_Doorkeep_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Gnarled_Doorkeep_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/P9.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Gnarled_Frowner_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Gnarled_Frowner_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C33-gnarled-tree.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Goldberry_Riverdaughter_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Goldberry_Riverdaughter_Tripo.glb",
@@ -500,11 +680,29 @@
 			"source": "tripo-studio/orcs-trolls-1/huge-stone-troll-looms-overhead/huge-stone-troll-looms-overhead-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Great_Evergreen_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Great_Evergreen_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C32-yew.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Green_Hood_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Green_Hood_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/G10.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Grey_Ranger_Guard_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Grey_Ranger_Guard_Tripo.glb",
 			"source": "tripo-studio/people-2/dunadan-soldier/dunadan-soldier-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Grey_Shroud_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Grey_Shroud_Tripo.glb",
+			"source": "tripo-studio/tc1222t/finished/G11-master-assassin.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Grimed_Renegade_Tripo.glb": {
 			"class": "big",
@@ -518,11 +716,29 @@
 			"source": "tripo-studio/supermobs-1119/grinder/grinder-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Haughty_Reader_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Haughty_Reader_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/P10.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Headscarf_Stabber_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Headscarf_Stabber_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/G13.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Highway_Robber_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Highway_Robber_Tripo.glb",
 			"source": "tripo-studio/people-1/mean-brigand/mean-brigand-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Hill_Bellower_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Hill_Bellower_Tripo.glb",
+			"source": "tripo-studio/tc1222t/finished/T2-hill-troll.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Hill_Colossus_Tripo.glb": {
 			"class": "big",
@@ -548,6 +764,12 @@
 			"source": "tripo-studio/people-1/citizen-mercenary/citizen-mercenary-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Hoary_Delver_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Hoary_Delver_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C25-wizened-dwarf.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Hoary_Withywindle_Willow_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Hoary_Withywindle_Willow_Tripo.glb",
@@ -566,11 +788,29 @@
 			"source": "tripo-studio/people-2/dwarf/dwarf-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Hornbeam_Shepherd_Copper_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Hornbeam_Shepherd_Copper_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F09-hornbeam-ent.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Hornbeam_Shepherd_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Hornbeam_Shepherd_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F09-hornbeam-ent.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Humble_Keeper_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Humble_Keeper_Tripo.glb",
 			"source": "tripo-studio/mobs-b-1119/humble-man/humble-man-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Huor_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Huor_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/huor.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Iarwain_Bombadil_Tripo.glb": {
 			"class": "big",
@@ -632,17 +872,41 @@
 			"source": "tripo-studio/mobs-e-1119/011-uruk-morgundul/011-uruk-morgundul-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Morthan_Blacksoul_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Morthan_Blacksoul_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E07b-morthan.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb",
 			"source": "tripo-studio/orcs-trolls-1/ugly-forest-troll/ugly-forest-troll-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Mound_Captain_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Mound_Captain_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E05-wight-captain.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Mountain_Troll_Hulk_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Mountain_Troll_Hulk_Tripo.glb",
 			"source": "tripo-studio/mobs-e-1119/016-mountain-troll/016-mountain-troll-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Muranog_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Muranog_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/muranog.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Nagash_The_Dark_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Nagash_The_Dark_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E03-nagash.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Nagrorh_Abomination_Tripo.glb": {
 			"class": "big",
@@ -662,11 +926,35 @@
 			"source": "tripo-studio/supermobs-1119/necromancer/necromancer-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Night_Ferryman_Moss_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Night_Ferryman_Moss_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G05-night-ferryman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Night_Ferryman_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Night_Ferryman_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G05-night-ferryman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Ohurk_Uai_Grunt_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Ohurk_Uai_Grunt_Tripo.glb",
 			"source": "tripo-studio/orcs-trolls-1/ohurk-uai-soldier/ohurk-uai-soldier-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Old_Boatman_Russet_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Old_Boatman_Russet_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G06-old-boatman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Old_Boatman_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Old_Boatman_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G06-old-boatman.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Old_Treefolk_Tripo.glb": {
 			"class": "big",
@@ -717,6 +1005,12 @@
 			"source": "tripo-studio/orcs-trolls-1/very-strong-orkish-leader/very-strong-orkish-leader-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Pale_Birch_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Pale_Birch_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C30-birch.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Plain_Townsman_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Plain_Townsman_Tripo.glb",
@@ -735,11 +1029,29 @@
 			"source": "tripo-studio/supermobs-1119/quickbeam/quickbeam-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Ragged_Gobbo_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Ragged_Gobbo_Tripo.glb",
+			"source": "tripo-studio/tc1222t/finished/T4-goblin.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Ragged_Idler_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Ragged_Idler_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G02-ragged-idler.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Red_Eyed_Shroud_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Red_Eyed_Shroud_Tripo.glb",
 			"source": "tripo-studio/people-1/dark-wraith/dark-wraith-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Red_Fist_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Red_Fist_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G07-red-fist.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Restless_Revenant_Tripo.glb": {
 			"class": "big",
@@ -759,6 +1071,42 @@
 			"source": "tripo-studio/supermobs-1119/ice-demon/ice-demon-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/River_Master_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/River_Master_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G08-river-master.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Road_Captain_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Road_Captain_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G09-road-captain.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Road_Stray_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Road_Stray_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G01-road-stray.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Roadworn_Wayfarer_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Roadworn_Wayfarer_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C09-man.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Saruman_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Saruman_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/saruman.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Scarred_Delver_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Scarred_Delver_Tripo.glb",
+			"source": "tripo-studio/tc1222t/finished/T3-cave-troll.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Shackled_Silvan_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Shackled_Silvan_Tripo.glb",
@@ -770,6 +1118,18 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Shaghosh_Durghash_Tripo.glb",
 			"source": "tripo-studio/supermobs-1119/shaghosh/shaghosh-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Shire_Elder_Moss_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Shire_Elder_Moss_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F08-old-hobbit-slate.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Shire_Elder_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Shire_Elder_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F08-old-hobbit-slate.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Shire_Goodwife_Tripo.glb": {
 			"class": "big",
@@ -788,6 +1148,12 @@
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Shire_Watchman_Tripo.glb",
 			"source": "tripo-studio/people-2/shirriff/shirriff-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Shire_Youngling_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Shire_Youngling_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C01-young-hobbit.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Silent_Knife_Tripo.glb": {
 			"class": "big",
@@ -819,6 +1185,12 @@
 			"source": "tripo-studio/people-2/elf/elf-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Silvan_Youngling_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Silvan_Youngling_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C21-elven-youth.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Small_Wood_Sprite_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Small_Wood_Sprite_Tripo.glb",
@@ -837,11 +1209,35 @@
 			"source": "tripo-studio/people-2/dwarven-miner/dwarven-miner-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Stoor_Riverfolk_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Stoor_Riverfolk_Tripo.glb",
+			"source": "tripo-studio/tc1222/finished/C17-stoor.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Straw_Hat_Yeoman_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Straw_Hat_Yeoman_Tripo.glb",
 			"source": "tripo-studio/people-2/farmer/farmer-rigged.glb",
 			"finish": "--smooth"
+		},
+		"res://assets/creatures/tripo/Tavern_Bruiser_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Tavern_Bruiser_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G04-tavern-bruiser.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Tharbad_Chief_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Tharbad_Chief_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E08-chief-of-tharbad.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Tharbad_Host_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Tharbad_Host_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/G12.glb",
+			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Thorin_Oakenshield_Tripo.glb": {
 			"class": "big",
@@ -855,6 +1251,18 @@
 			"source": "tripo-studio/mobs-e-1119/002-tom-troll/002-tom-troll-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Tomb_Guardian_Of_Stone_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Tomb_Guardian_Of_Stone_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E06-dwarven-statue.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Town_Blacksmith_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Town_Blacksmith_Tripo.glb",
+			"source": "tripo-studio/tc1222f/finished/F05-human-blacksmith.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Town_Clerk_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Town_Clerk_Tripo.glb",
@@ -867,16 +1275,52 @@
 			"source": "tripo-studio/people-1/guard/guard-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Treebeard_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Treebeard_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/treebeard.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Unqalome_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Unqalome_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E01-unqalome.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/Wandering_Recluse_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Wandering_Recluse_Tripo.glb",
 			"source": "tripo-studio/people-2/solitary-hermit/solitary-hermit-rigged.glb",
 			"finish": "--smooth"
 		},
+		"res://assets/creatures/tripo/Watchful_Guard_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Watchful_Guard_Tripo.glb",
+			"source": "tripo-studio/tc1222g/finished/G03-watchful-guard.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Weary_Thrall_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Weary_Thrall_Tripo.glb",
+			"source": "tripo-studio/tc1223/finished/P12.glb",
+			"finish": "--smooth --turn -90.0"
+		},
 		"res://assets/creatures/tripo/White_Hand_Captain_Tripo.glb": {
 			"class": "big",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/White_Hand_Captain_Tripo.glb",
 			"source": "tripo-studio/tc1221/finished/044-tall-orc.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Willow_Soul_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Willow_Soul_Tripo.glb",
+			"source": "tripo-studio/tc1222e/finished/E10-willow-soul.glb",
+			"finish": "--smooth --turn -90.0"
+		},
+		"res://assets/creatures/tripo/Witch_King_Tripo.glb": {
+			"class": "big",
+			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/Witch_King_Tripo.glb",
+			"source": "tripo-studio/tc1222d/finished/witch-king.glb",
 			"finish": "--smooth --turn -90.0"
 		},
 		"res://assets/creatures/tripo/Wuda_Tripo.glb": {
@@ -915,7 +1359,7 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Beorning_Warrior_Male_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Beorning_Warrior_Male_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb38/pb38-beorning-warrior-male-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb38/pb38-beorning-warrior-male-mcp-fix-eyes2.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Black_Numenorean_Caster_Female_Tripo.glb": {
@@ -943,21 +1387,21 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Black_Numenorean_Mage_Female_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Black_Numenorean_Mage_Female_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb08/pb08-numenorean-mage-female-02-mcp-swap.glb",
+			"source": "tripo-studio/player-bodies/pb08/pb08-numenorean-mage-female-02-mcp-swap-8k-eyes-eyes2.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Black_Numenorean_Mage_Male_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Black_Numenorean_Mage_Male_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Black_Numenorean_Mage_Male_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb06/pb06-numenorean-mage-male-02-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb06/pb06-numenorean-mage-male-02-mcp-fix-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Black_Numenorean_Scout_Female_2_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Black_Numenorean_Scout_Female_2_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Black_Numenorean_Scout_Female_2_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb09/pb09-numenorean-scout-female-01-mcp-b12.glb",
+			"source": "tripo-studio/player-bodies/pb09/pb09-numenorean-scout-female-01-mcp-b12-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo.glb": {
@@ -971,14 +1415,14 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Black_Numenorean_Scout_Male_2_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb07/pb07-numenorean-mage-scout-male-02-mcp-front.glb",
+			"source": "tripo-studio/player-bodies/pb07/pb07-numenorean-mage-scout-male-02-mcp-front-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Dwarf_Scout_Female_2_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb18/pb18-dwarf-scout-female-01-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb18/pb18-dwarf-scout-female-01-mcp-fix-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Dwarf_Scout_Female_Tripo.glb": {
@@ -999,14 +1443,14 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Dwarf_Warrior_Mage_Female_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Dwarf_Warrior_Mage_Female_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb17/pb17-dwarf-warrior-mage-female-01-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb17/pb17-dwarf-warrior-mage-female-01-mcp-fix-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Dwarf_Warrior_Male_2_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Dwarf_Warrior_Male_2_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Dwarf_Warrior_Male_2_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb16/pb16-dwarf-warrior-male-01-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb16/pb16-dwarf-warrior-male-01-mcp-fix-8k-eyes-eyes2.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Dwarf_Warrior_Male_Tripo.glb": {
@@ -1027,14 +1471,14 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Elf_Cleric_Male_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Elf_Cleric_Male_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb15/pb15-elf-cleric-male-01-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb15/pb15-elf-cleric-male-01-mcp-fix-8k-eyes-eyes2.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Elf_Scout_Male_2_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Elf_Scout_Male_2_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Elf_Scout_Male_2_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb12/pb12-elf-scout-male-02-mcp-b12.glb",
+			"source": "tripo-studio/player-bodies/pb12/pb12-elf-scout-male-02-mcp-b12-8k-eyes3.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Elf_Scout_Male_Tripo.glb": {
@@ -1055,7 +1499,7 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Elf_Warrior_Female_2_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Elf_Warrior_Female_2_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb11/pb11-elf-defensive-warrior-female-02-hardened-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb11/pb11-elf-defensive-warrior-female-02-hardened-mcp-fix-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Elf_Warrior_Female_Tripo.glb": {
@@ -1069,7 +1513,7 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Elf_Warrior_Male_2_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Elf_Warrior_Male_2_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb10/pb10-elf-defensive-warrior-male-02-hardened-mcp-fix-fingers.glb",
+			"source": "tripo-studio/player-bodies/pb10/pb10-elf-defensive-warrior-male-02-hardened-mcp-fix-8k-eyes2-fingers.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb": {
@@ -1083,7 +1527,7 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Elf_Warrior_Scout_Female_2_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Elf_Warrior_Scout_Female_2_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb14/pb14-elf-warrior-scout-female-01-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb14/pb14-elf-warrior-scout-female-01-mcp-fix-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Elf_Warrior_Scout_Female_Tripo.glb": {
@@ -1104,7 +1548,7 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Half_Elf_Thief_Female_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Half_Elf_Thief_Female_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb36/pb36-halfelf-thief-female-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb36/pb36-halfelf-thief-female-mcp-fix-eyes3.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Hobbit_Scout_Female_Tripo.glb": {
@@ -1125,7 +1569,7 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Hobbit_Warrior_Male_2_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Hobbit_Warrior_Male_2_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb20/pb20-hobbit-warrior-male-02-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb20/pb20-hobbit-warrior-male-03-mcp-1224-8k-hair-eyes-sorted.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Hobbit_Warrior_Male_Tripo.glb": {
@@ -1153,21 +1597,21 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Man_Cleric_Male_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Man_Cleric_Male_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb02/pb02-man-cleric-male-mcp-fix-fingers.glb",
+			"source": "tripo-studio/player-bodies/pb02/pb02-man-cleric-male-mcp-fix-8k-eyes-fingers.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Man_Mage_Female_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Man_Mage_Female_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Man_Mage_Female_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb04/pb04-man-mage-female-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb04/pb04-man-mage-female-02-mcp-1224-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Man_Rohir_Warrior_Male_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Man_Rohir_Warrior_Male_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Man_Rohir_Warrior_Male_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb40/pb40-rohir-warrior-male-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb40/pb40-rohir-warrior-male-mcp-fix-eyes2.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb": {
@@ -1181,7 +1625,7 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Man_Thief_Male_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Man_Thief_Male_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb01/pb01-man-thief-male-02-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb01/pb01-man-thief-male-02-mcp-fix-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Man_Warrior_Caster_Female_Tripo.glb": {
@@ -1202,14 +1646,14 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Man_Warrior_Mage_Female_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Man_Warrior_Mage_Female_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb05/pb05-man-warrior-mage-female-02-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb05/pb05-man-warrior-mage-female-02-mcp-fix-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Man_Warrior_Mage_Male_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Man_Warrior_Mage_Male_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Man_Warrior_Mage_Male_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb03/pb03-man-warrior-mage-male-01-mcp-fix2.glb",
+			"source": "tripo-studio/player-bodies/pb03/pb03-man-warrior-mage-male-01-mcp-fix2-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Orc_Caster_Female_Tripo.glb": {
@@ -1223,7 +1667,7 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Orc_Defensive_Warrior_Male_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Orc_Defensive_Warrior_Male_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb27/pb27-orc-defensive-warrior-male-02-mcp-b12.glb",
+			"source": "tripo-studio/player-bodies/pb27/pb27-orc-defensive-warrior-male-02-mcp-b12-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Orc_Scout_Male_Tripo.glb": {
@@ -1237,14 +1681,14 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb29/pb29-orc-shaman-female-02-mcp-front.glb",
+			"source": "tripo-studio/player-bodies/pb29/pb29-orc-shaman-female-02-mcp-tusks-8k-eyes2.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Orc_Thief_Male_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Orc_Thief_Male_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Orc_Thief_Male_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb23/pb23-orc-thief-male-01-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb23/pb23-orc-thief-male-01-mcp-fix-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Orc_Warrior_Caster_Female_Tripo.glb": {
@@ -1272,14 +1716,14 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Orc_Warrior_Shaman_Female_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Orc_Warrior_Shaman_Female_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb30/pb30-orc-warrior-shaman-female-01-mcp-b12.glb",
+			"source": "tripo-studio/player-bodies/pb30/pb30-orc-warrior-shaman-female-01-mcp-b12-8k-eyes-skin.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Orc_Warrior_Shaman_Male_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Orc_Warrior_Shaman_Male_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Orc_Warrior_Shaman_Male_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb28/pb28-orc-warrior-shaman-male-02-mcp-b12.glb",
+			"source": "tripo-studio/player-bodies/pb28/pb28-orc-warrior-shaman-male-02-mcp-b12-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Troll_Cave_Warrior_Male_10k_Tripo.glb": {
@@ -1293,7 +1737,7 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Troll_Cave_Warrior_Male_2_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Troll_Cave_Warrior_Male_2_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb35/pb35-troll-defensive-warrior-male-03-cave-mcp-b12.glb",
+			"source": "tripo-studio/player-bodies/pb35/pb35-troll-defensive-warrior-male-03-cave-mcp-b12-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Troll_Cave_Warrior_Male_Tripo.glb": {
@@ -1307,7 +1751,7 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Troll_Warrior_Female_2_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Troll_Warrior_Female_2_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb34/pb34-troll-weapon-warrior-female-02-mcp-b12.glb",
+			"source": "tripo-studio/player-bodies/pb34/pb34-troll-weapon-warrior-female-02-mcp-b12-8k-eyes-eyes2.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb": {
@@ -1321,7 +1765,7 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Troll_Warrior_Male_Monstrous_2_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Troll_Warrior_Male_Monstrous_2_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb33/pb33-troll-warrior-male-03-monstrous-mcp-b12.glb",
+			"source": "tripo-studio/player-bodies/pb33/pb33-troll-warrior-male-03-monstrous-mcp-b12-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_Tripo.glb": {
@@ -1349,21 +1793,21 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Uruk_Shaman_Female_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Uruk_Shaman_Female_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb26/pb26-orc-shaman-female-01-uruk-hai-mcp-b12.glb",
+			"source": "tripo-studio/player-bodies/pb26/pb26-orc-shaman-female-01-uruk-hai-mcp-b12-8k-eyes-skin-eyes2.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Uruk_Shaman_Male_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Uruk_Shaman_Male_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Uruk_Shaman_Male_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb25/pb25-orc-shaman-male-01-uruk-hai-mcp-b12.glb",
+			"source": "tripo-studio/player-bodies/pb25/pb25-orc-shaman-male-01-uruk-hai-mcp-b12-8k-eyes-eyes3.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Uruk_Warrior_Male_2_Tripo.glb": {
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Uruk_Warrior_Male_2_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Uruk_Warrior_Male_2_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb24/pb24-orc-warrior-male-01-uruk-hai-mcp-b12.glb",
+			"source": "tripo-studio/player-bodies/pb24/pb24-orc-warrior-male-01-uruk-hai-mcp-b12-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Uruk_Warrior_Male_Tripo.glb": {
@@ -1377,7 +1821,7 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Zaugurz_Warrior_Female_2_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Zaugurz_Warrior_Female_2_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb32/pb32-zaugurz-warrior-female-01-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb32/pb32-zaugurz-warrior-female-01-mcp-fix-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Zaugurz_Warrior_Female_Tripo.glb": {
@@ -1391,7 +1835,7 @@
 			"class": "player",
 			"medium": "res://assets/texture_variants/characters/medium/creatures/tripo/players/Zaugurz_Warrior_Male_2_Tripo.glb",
 			"high": "res://assets/texture_variants/characters/high/creatures/tripo/players/Zaugurz_Warrior_Male_2_Tripo.glb",
-			"source": "tripo-studio/player-bodies/pb31/pb31-zaugurz-warrior-male-02-mcp-fix.glb",
+			"source": "tripo-studio/player-bodies/pb31/pb31-zaugurz-warrior-male-02-mcp-fix-8k-eyes.glb",
 			"finish": "--smooth"
 		},
 		"res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo.glb": {

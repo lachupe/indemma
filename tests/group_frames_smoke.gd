@@ -99,7 +99,7 @@ func run() -> void:
 	check(worded.hp.estimated and worded.hp.word == "Wounded" and worded.hp.figures.is_empty() and worded.portrait.race == "dwarf",
 		"MUME's word alone over a hatched estimate, and the race's head where it is known")
 	var group_end: float = hud.map_corner.position.x - Hud.REGION_GAP
-	check(near(column.position.y, hud.top_status.get_rect().end.y + Hud.EDGE_PAD, 0.5)
+	check(near(column.position.y, hud.top_strip.get_rect().end.y + Hud.EDGE_PAD, 0.5)
 		and near(column.position.x, maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, 0.5)
 		and near(column.column_width, group_end - column.position.x, 0.5)
 		and worded.get_global_rect().end.x <= group_end + 1.0
@@ -116,6 +116,11 @@ func run() -> void:
 		"a blow eases the member's bar, in the same frame")
 	group.receive("Group.Update", {"id": 10, "hp": 10, "hp-string": "bad"})
 	check(first.hp.danger, "and turns it red at bad, as the player's")
+	check(not first.hp.levels and first.hp.fill_colour().is_equal_approx(HudStyle.ink(first.hp, &"danger").darkened(0.2)) and not first.hp.pulsing(),
+		"the member's bar keeps the old look at bad: the darker danger red, no pulse, no level scale")
+	group.receive("Group.Update", {"id": 10, "hp": 30, "hp-string": "wounded"})
+	check(first.hp.fill_colour().is_equal_approx(HudStyle.ink(first.hp, &"hp")), "and the plain red at wounded")
+	group.receive("Group.Update", {"id": 10, "hp": 10, "hp-string": "bad"})
 
 	group.receive("Group.Set", members(7, {3: {"mapid": 200}, 4: {"position": "dead", "hp": 0, "hp-string": "dying"}}))
 	var cores: int = mini(int(column.view.settings()["core_places"]), column.view.fit_cards)

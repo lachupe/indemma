@@ -91,10 +91,27 @@
  "family": "mob",
  "id": "mob:barliman-butterbur",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Barliman_Butterbur_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "butterbur",
+    "barliman",
+    "innkeeper",
+    "man"
+   ],
+   "picture": "inventory-1223/barliman-butterbur-tripo",
+   "shows": "stout bald innkeeper in waistcoat and white apron",
+   "source": "tripo-studio/mobs-e-1119/007-butterbur",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "barliman butterbur"

@@ -125,10 +125,25 @@
  "family": "mob",
  "id": "mob:dwarven-sergeant",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Dwarf_Warrior_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarf",
+    "warrior"
+   ],
+   "picture": "inventory-1223/dwarf-warrior-male-tripo",
+   "shows": "brown-bearded dwarf man in mail and leather",
+   "source": "tripo-studio/player-bodies/pb16",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "dwarven sergeant"

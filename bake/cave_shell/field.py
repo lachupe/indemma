@@ -28,6 +28,8 @@ from bake.cave_shell import outline
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
 from bake.cave_shell.ways import SEAT_CLEAR
+from bake.shared.cave_way_size import WAY_NARROW
+from bake.shared.meet import MEET_WITHIN
 from bake.shared.noise import value_noise
 
 STEP = 0.5
@@ -90,7 +92,6 @@ FINISHES = {"natural": Finish(0.55, 1.10, 0.80, 0.68, 0.44, 1.00, 2.0, 1.00),
 ROUND_FORMS = ("natural", "burrow", "tree", "columnar", "water-worn", "collapsed")
 PLAN_MOST = 0.95                # the most of its cell's half a hollow takes, whatever its folk: a rib stays beside it
 WAY_CHAMBERS = 4.0              # radius of a way between two natural chambers
-WAY_NARROW = 2.6                # radius of any other way
 MELT_WIDE = 3.5
 BLOCK_RADIUS = 5.5              # the hollow at the middle of four rooms joined all round
 RIB_HALF = 0.8                  # half a rock rib's thickness
@@ -587,7 +588,7 @@ def prepared_side(r, side):
     return (x, cy - hy * PREPARED_SPAN, x, cy + hy * PREPARED_SPAN)
 
 
-LEDGE_EPS = 0.01
+LEDGE_EPS = MEET_WITHIN * CELL
 LEDGE_LAP = 1.0
 
 

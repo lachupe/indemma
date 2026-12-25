@@ -10,7 +10,7 @@ static func listener_room(view: BodyView) -> String:
 
 static func reached(map: MapCatalogue, here: String, doors: DoorStateScript, rings: int = RINGS) -> Dictionary[String, int]:
 	var steps: Dictionary[String, int] = {}
-	if map == null or not map.rooms.has(here):
+	if map == null or not map.room_table.has(here):
 		return steps
 	steps[here] = 0
 	var edge: Array[String] = [here]
@@ -19,7 +19,7 @@ static func reached(map: MapCatalogue, here: String, doors: DoorStateScript, rin
 		for id: String in edge:
 			for way: String in map.exits_of(id):
 				for target: String in map.known_targets(id, way):
-					if steps.has(target) or not map.rooms.has(target) or not passes(map, id, way, target, doors):
+					if steps.has(target) or not map.room_table.has(target) or not passes(map, id, way, target, doors):
 						continue
 					steps[target] = ring + 1
 					next.append(target)

@@ -1,0 +1,48 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:duck-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Duck_Mallard_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "duck",
+    "mallard",
+    "drake",
+    "bird",
+    "waterfowl"
+   ],
+   "picture": "tripo/duck-p2/model-rendered.webp",
+   "shows": "mallard drake duck with wings spread: green head, yellow bill, grey wings with teal patch",
+   "source": "tripo/duck-p2",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "duck",
+    "mallard",
+    "drake",
+    "bird",
+    "waterfowl"
+   ],
+   "picture": "tripo/duck-p1b/model-rendered.webp",
+   "shows": "mallard drake duck: green head, yellow bill, white collar, chestnut breast, orange feet",
+   "source": "tripo/duck-p1b",
+   "take_of": "tripo/duck-p2",
+   "verdict": "candidate",
+   "why": "earlier take of tripo/duck-p2; replaced in Duck_Mallard_Tripo.glb"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

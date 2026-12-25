@@ -1,6 +1,5 @@
 import collections
 import copy
-import json
 import struct
 import sys
 import time
@@ -19,6 +18,7 @@ from bake.land.room_land import room_land
 from bake.shared import land_codecs
 from bake.shared.common import WATERY, flow_order, log
 from bake.shared.grid import cell_texels, cell_texels_of, rect_texels
+from bake.side_plan.open_sides import hand_open_sides, listed_sides
 
 
 CHANGED_TEXEL = 1e-6
@@ -35,7 +35,7 @@ def land_stage(ctx):
         inputs.shaping)
     recipe, arda, areas, height = ctx.recipe, ctx.arda, ctx.layer["surface"], ctx.height
     hand_courses, hand_summits, hand_horns = copy.deepcopy(read_hand_rivers()), read_hand_summits(), horns.read_hand_horns()
-    falls, pieces = settle_rows.solve_part(getattr(ctx, "settle", None)).get("fall_cells") or [], land_pieces.of(ctx.args)
+    falls, pieces = settle_rows.solve_part(getattr(ctx, "settle", None)).get("fall_cells") or [], land_pieces.of(ctx.pass_name)
     heights, land_inputs = recipe["heights"], inputs
     height_report, added, coast_carved = {}, {}, None
     if not areas:
@@ -122,9 +122,10 @@ def land_stage(ctx):
     height_report["footprint_classes_cleared"] = clear_footprint_classes(masks, spaces, rooms, box, per_room)
     if per_room != texels:
         sys.exit("the coast needs the ground and the heights at the same texels a cell")
+    open_sides, sea_rooms = hand_open_sides(ctx.args.map)
     height_report["coast_stands_back"] = stand_back(
         rooms, left_out, settle_rows.solve_part(getattr(ctx, "settle", None)).get("floors") or set(), box, per_room, masks, surface,
-        rooms_height)
+        rooms_height, listed_sides(rooms, {i: open_sides[i] for i in sea_rooms}))
     log("  the coast stands back from %(rooms)d dry rooms (%(texels)d texels of the sea taken back, %(raised)d raised)" % height_report["coast_stands_back"])
     height_report["course_joins"] = course_joins.join_ends(hand_courses, far_blue, horns.rooms_of(rooms), box, per_room)
     river_mask = masks[2].load()

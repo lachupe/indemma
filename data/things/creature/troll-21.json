@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-21",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_2_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "warrior"
+   ],
+   "picture": "inventory-1223/troll-warrior-male-monstrous-2-tripo",
+   "shows": "huge bare-chested grey troll with iron collar",
+   "source": "tripo-studio/player-bodies/pb33",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

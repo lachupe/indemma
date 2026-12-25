@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Olog_Hai_Warrior_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "olog-hai",
+    "olog hai",
+    "war troll"
+   ],
+   "picture": "inventory-1223/olog-hai-warrior-meshy",
+   "shows": "big dark troll in black plate shoulders and helm, front and back views",
+   "source": "meshy/troll-figures-olog-hai-warrior",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

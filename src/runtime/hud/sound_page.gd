@@ -10,6 +10,8 @@ var sliders: Dictionary[StringName, HSlider] = {}
 var readouts: Dictionary[StringName, Label] = {}
 var choices: Dictionary[StringName, OptionButton] = {}
 var stingers: Dictionary[String, CheckBox] = {}
+var paths := PathTeller.new()
+var folder_told: Label = HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 
 func _init() -> void:
 	name = "SoundPage"
@@ -46,15 +48,21 @@ func bind(source: SoundSettings, catalogue: SoundCatalogue = null) -> void:
 	tick(SoundSettings.EFFECTS_ON, "Effects", "Fights, spells and skills")
 	slider(SoundSettings.EFFECTS, "Effects volume", "Fights, spells and skills, from where they happen")
 	tick(SoundSettings.STEPS_ON, "Footsteps", "Steps by the ground, hooves, wading and swimming")
+	tick(SoundSettings.DOORS_ON, "Doors", "Doors, gates and hatches opening and closing in your room")
+	tick(SoundSettings.ITEMS_ON, "Items", "Things picked up, dropped, worn and wielded, and coins at a shop")
 	tick(SoundSettings.NOTIFY_ON, "Notifications", "Tells and alerts")
 	slider(SoundSettings.NOTIFY, "Notifications volume")
 	tick(SoundSettings.UI_ON, "Interface sounds", "Clicks, windows opening and closing, pages and alerts")
 	choice(SoundSettings.TELL, "Tell sound", ["When idle", "Always", "Never"],
 		"A ping when a player tells you something; idle is a minute with no key or click, or the window in the background")
 	section("My sounds")
-	button("Open my sounds folder", "Sounds folder",
+	button("Copy my sounds folder path", "Sounds folder",
 		"A file there named after a sound id (#audio {list}) plays instead of the game's; ogg, mp3 or wav; #audio {reload} reads the folder again",
-		func() -> void: OS.shell_open(PlayerSounds.make_folder()))
+		copy_folder_path)
+	folder_told.name = "SoundsFolderPath"
+	folder_told.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	folder_told.visible = false
+	add_child(folder_told)
 	choice(SoundSettings.OWN_BUS, "New sounds", ["Effects", "Notifications"],
 		"Which volume a file with a new name plays on; #audio {play} {name} plays it")
 	settings.changed.connect(func(_key: StringName) -> void: refresh())
@@ -121,12 +129,16 @@ func choice(key: StringName, words: String, labels: PackedStringArray, note: Str
 
 func button(words: String, label: String, note: String, pressed: Callable) -> void:
 	var press := Button.new()
-	press.name = "OpenSounds"
+	press.name = "CopySoundsPath"
 	press.text = words
 	press.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	HudStyle.keep_keys_away(press)
 	press.pressed.connect(pressed)
 	add_child(SettingsWindow.row(label, press, note))
+
+func copy_folder_path() -> void:
+	folder_told.text = paths.tell("Sounds folder", PlayerSounds.make_folder())
+	folder_told.visible = true
 
 func refresh() -> void:
 	if settings == null:

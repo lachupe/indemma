@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-18",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Tom_Stoneskin_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "stone troll",
+    "tom"
+   ],
+   "picture": "inventory-1223/tom-stoneskin-tripo",
+   "shows": "lanky troll with long grey-brown hair and beard, ragged hides (Tom)",
+   "source": "tripo-studio/mobs-e-1119/002-tom-troll",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

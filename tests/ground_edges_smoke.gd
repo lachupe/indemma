@@ -81,7 +81,7 @@ func made_up_foot() -> void:
 	var overlay := MapOverlay.new()
 	map.index_room({"room_id": "2", "server_id": "", "name": "A Hut", "attributes": {}, "map_position_enu": [0, 1, 0],
 		"fields": {"terrain": ["BUILDING"]}, "exits": {"south": {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]}}})
-	map.rooms["1"]["exits"]["north"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]}
+	map.room_table.set_exit("1", "north", {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]})
 	var id := &"space:made-up"
 	var instance: Dictionary = lay_made_up(map, overlay, "instance", 6.5, ["1"])
 	check(str(layout.front_way(id).get("room", "")) == "1", "The made-up space has its front way, outside at room 1")
@@ -123,9 +123,8 @@ func real_map() -> void:
 	var layout: MapLayout = catalogue.layout
 	check(layout.has_land(), "The world has its land")
 	var started: int = Time.get_ticks_msec()
-	# The cells of level 0 a room of the world or a footprint stands in.
 	var cells: Dictionary[Vector3i, bool] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0:
 			continue
 		for cell: Vector3i in layout.cells_under(id):
@@ -153,14 +152,12 @@ func real_map() -> void:
 	for cell: Vector3i in cells:
 		for side: int in range(4):
 			var other: Vector3i = cell + Grid.OFFSETS[side]
-			# Each edge once: from the cell west or south of it where both are listed.
 			if cells.has(other) and side in [0, 3]:
 				continue
 			var a: Dictionary = ground_of.call(cell)
 			var b: Dictionary = ground_of.call(other)
 			if int(a["owner"]) == GroundKinds.NONE or int(b["owner"]) == GroundKinds.NONE:
 				continue
-			# Inside one room or one footprint: one ground.
 			if int(a["owner"]) == int(b["owner"]) and str(a["who"]) == str(b["who"]):
 				continue
 			edges += 1
@@ -184,8 +181,6 @@ func real_map() -> void:
 					else:
 						foot_straight["without"] += 1
 						unfaced.append("%s %s (%s) | %s" % [room, Grid.SIDES[room_side], layout.room_name(room), space])
-			# A room of dry land under a bridge is ground only to the water on its course (GroundEdges.cell_room()), while
-			# the rooms beside it take its ground for theirs: the one disagreement the rules always had, under the deck.
 			var under_deck: bool = [a, b].any(func(g: Dictionary) -> bool:
 				return int(g["owner"]) == GroundKinds.ROOM and not LandRead.under_bridge(layout, str(g["who"])).is_empty())
 			if here != there:
@@ -193,18 +188,12 @@ func real_map() -> void:
 				disagree[key] = disagree.get(key, 0) + 1
 				note(examples, "disagree " + pair, "%s %s %s|%s" % [cell, Grid.SIDES[side], a["who"], b["who"]])
 			var plates: bool = int(a["owner"]) in [GroundKinds.ROOM, GroundKinds.FOOT] and int(b["owner"]) in [GroundKinds.ROOM, GroundKinds.FOOT]
-			# A street (paving, or bare earth or sand, FIX.116) keeps its edge where a wall, a fence or a hedge stands
-			# along it (L3b).
 			var paving: bool = int(a["owner"]) == GroundKinds.ROOM and int(b["owner"]) == GroundKinds.ROOM \
 				and (int(a["kind"]) in GroundKinds.STREET_KINDS or int(b["kind"]) in GroundKinds.STREET_KINDS)
 			if paving and here == GroundKinds.GROUND:
 				street_blends += 1
 			if paving and not GroundEdges.paving_open(catalogue, overlay, str(a["who"]), [-1, 0, 1, 0][side], [0, -1, 0, 1][side], str(b["who"])):
 				plates = false
-			# A way up or down drawn as a ledge on the side (RoomFacts.climb_side(), docs/current/ground-and-ways.md, "Ways up and down") keeps its face
-			# from both rooms (GroundEdges.room_join()): the ledge is the edge, whatever the step. Since FIX.125 P1 and P4
-			# (c3f282dd, 6d6ecf32; landed in the one bake for all, 423026b0, 2026-10-09) the readings' and the hand's ways
-			# in the open are such ledges with steps of 1.5 too, under SEAM_GAP: a face kept on purpose, no seam.
 			var ledge: bool = int(a["owner"]) == GroundKinds.ROOM and int(b["owner"]) == GroundKinds.ROOM \
 				and (RoomFacts.climb_side(layout, str(a["who"])) == side or RoomFacts.climb_side(layout, str(b["who"])) == (side + 2) % 4)
 			if plates and int(a["kind"]) >= 0 and int(b["kind"]) >= 0 and absf(float(a["level"]) - float(b["level"])) <= SEAM_GAP \
@@ -214,8 +203,6 @@ func real_map() -> void:
 					note(examples, "ledge kept " + pair, "%s %s %s|%s gap %.2f" % [cell, Grid.SIDES[side], a["who"], b["who"],
 						absf(float(a["level"]) - float(b["level"]))])
 					continue
-				# The room under a bridge's deck kept apart on purpose (the one disagreement allowed above): its one-sided
-				# straight edge is that rule, not a seam (FIX.159's rope bridge over the Sloping Ravine, 113179|113156).
 				if under_deck and here != there:
 					note(examples, "deck kept " + pair, "%s %s %s|%s gap %.2f" % [cell, Grid.SIDES[side], a["who"], b["who"],
 						absf(float(a["level"]) - float(b["level"]))])
@@ -228,8 +215,6 @@ func real_map() -> void:
 	print("  seams (open grounds within %.1f, straight): %s; ledges' faces kept within it: %d" % [SEAM_GAP, seams, ledges])
 	for key: String in examples:
 		print("  %s: %s" % [key, ", ".join(PackedStringArray(examples[key]))])
-	# L2: a footprint meets the rooms and the footprints beside it as one ground. Every edge agrees but beside the room
-	# under the Wooden Bridge's deck (kept apart on purpose), and no two open grounds within SEAM_GAP meet straight.
 	for key: String in disagree:
 		check(key.contains("under a deck"), "Both sides of an edge answer alike: %s (%d)" % [key, disagree[key]])
 	for pair: String in seams:
@@ -281,9 +266,6 @@ func check_foot_roads(catalogue: MapCatalogue) -> void:
 	check(painted > 0 and changed > 0, "Some footprint carries the roads beside it: %d cells, %d bytes" % [painted, changed])
 	check(outside.is_empty(), "Every road byte that differs is in a footprint's cell: %s" % [outside])
 
-## Seam 4, the streets (landing L3): a room of CITY under the open sky gives way to the land on a side nothing is built
-## along (GroundEdges.open_city_sides(): MapPresentation.boundary()'s kind "none"); a walled, fenced or hedged side, a
-## room INDOORS or under a roof keeps its straight edge.
 func check_streets(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var layout: MapLayout = catalogue.layout
 	var streets: int = 0
@@ -291,7 +273,7 @@ func check_streets(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var givers: Array[String] = []
 	var indoors_spanned: Array[String] = []
 	var walled_spanned: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0:
 			continue
 		var terrain: String = catalogue.field(id, "terrain", "")
@@ -299,7 +281,6 @@ func check_streets(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			continue
 		var spans: Array = catalogue.layout.ground.land_spans(id)
 		var any: bool = spans.any(func(s: Array) -> bool: return not s.is_empty())
-		# an INDOORS room that is a natural place (a pen, a roofless ruin under the open sky: PlaceFloor, FIX.266) is the land's ground
 		if terrain == "INDOORS" and not PlaceFloor.natural_terrain(catalogue, id).is_empty():
 			continue
 		if terrain == "INDOORS" or MapPresentation.is_indoor(catalogue, overlay, id):
@@ -312,7 +293,6 @@ func check_streets(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			givers.append(id)
 		var open: Array[bool] = GroundEdges.open_city_sides(catalogue, overlay, id)
 		for side: int in range(4):
-			# A side's own stretch (the corner's stretch of no length lies on a west or east side and is the corner's).
 			var real: bool = (spans[side] as Array).any(func(s: Vector2) -> bool: return s.y - s.x > 0.01)
 			if real and not open[side] and walled_spanned.size() < 6:
 				walled_spanned.append("%s %s" % [id, Grid.SIDES[side]])
@@ -328,14 +308,13 @@ func check_eased_edges(catalogue: MapCatalogue) -> void:
 	var edges: Dictionary[String, PackedFloat32Array] = {}
 	var asked: int = 0
 	var reliefs: Dictionary[String, PackedFloat32Array] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0:
 			continue
 		var at_start: int = Time.get_ticks_usec()
 		var whole: PackedFloat32Array = TerrainFacts.land_edge(catalogue, id)
 		us += Time.get_ticks_usec() - at_start
 		asked += 1
-		# The eased edge alone (land_edge() is it, or a grid edge where the floor is the grid's).
 		var edge: PackedFloat32Array = whole.slice(0, ReliefMaths.EDGE_SIZE) if not TerrainFacts.eased_edge(catalogue, id).is_empty() else PackedFloat32Array()
 		if edge.is_empty():
 			continue
@@ -347,8 +326,6 @@ func check_eased_edges(catalogue: MapCatalogue) -> void:
 	var worst_side: float = 0.0
 	var sides: int = 0
 	var off_sides: Array[String] = []
-	# The easing by side: the rooms with a face against the land on a side (TerrainFacts.land_side() FACED) that ease
-	# alone towards the land across another.
 	var alone: int = 0
 	var alone_lines: int = 0
 	var alone_sides: int = 0
@@ -364,7 +341,6 @@ func check_eased_edges(catalogue: MapCatalogue) -> void:
 			var along := Vector2(absf(normal.y), absf(normal.x))
 			var k: int = [3, 7, 5, 1][side]
 			if faced:
-				# It eases on its MERGED sides only, and stands at its own height all along a FACED one and a room's.
 				var meets: int = TerrainFacts.land_side(catalogue, id, side)
 				var weight: float = 0.0
 				for s: int in range(17):
@@ -374,14 +350,12 @@ func check_eased_edges(catalogue: MapCatalogue) -> void:
 				if weight > 0.0 and (meets == ReliefMaths.FACED or not layout.rooms_at(MapLayout.WORLD, cell + Grid.OFFSETS[side]).is_empty()):
 					alone_wrong.append("%s %s: %.3f of the land's height along a faced side or a room's" % [id, Grid.SIDES[side], weight])
 			if bits & (1 << k):
-				# Along the line: the point of the side's normal where the land's reach is (a fixed point of edge_reach()).
 				for a: float in [-4.0, -2.0, 0.0, 2.0, 4.0]:
 					var d: float = 0.0
 					for _i: int in range(6):
 						var local: Vector2 = normal * (8.0 - d) + along * a
 						d = ReliefMaths.edge_reach(Vector2(edges[id][0] + local.x, edges[id][1] + local.y))
 					var at: Vector2 = normal * (8.0 - d) + along * a
-					# Where a side that does not ease is near, the easing fades out (EASE_TAPER): not on the land there.
 					if ReliefMaths.ease_weight(edges[id], at) < 0.999:
 						continue
 					var ground: float = floor + GroundHeight.room_ground_at(reliefs[id], edges[id], at)
@@ -390,7 +364,6 @@ func check_eased_edges(catalogue: MapCatalogue) -> void:
 					worst_line = maxf(worst_line, absf(ground - land - SurfaceRank.EASE_OVER_LAND))
 					lines += 1
 					alone_lines += 1 if faced else 0
-			# A side shared with another room that eases: one height along it.
 			if side < 2:
 				continue
 			for other: Variant in layout.rooms_at(MapLayout.WORLD, cell + Grid.OFFSETS[side]):
@@ -405,7 +378,6 @@ func check_eased_edges(catalogue: MapCatalogue) -> void:
 					var their_at: Vector2 = -normal * 8.0 + along * a
 					var mine: float = floor + GroundHeight.room_ground_at(reliefs[id], edges[id], mine_at)
 					var their: float = layout.ground.room_floor(theirs) + GroundHeight.room_ground_at(reliefs[theirs], edges[theirs], their_at)
-					# Against what the two met at before (their relief alone): a face or a step there is the layout's.
 					var before: float = absf(floor + GroundHeight.room_ground_at(reliefs[id], none, mine_at)
 						- layout.ground.room_floor(theirs) - GroundHeight.room_ground_at(reliefs[theirs], none, their_at))
 					worst = maxf(worst, absf(mine - their) - before)
@@ -413,22 +385,16 @@ func check_eased_edges(catalogue: MapCatalogue) -> void:
 				worst_side = maxf(worst_side, worst)
 				if worst > 0.01:
 					off_sides.append("%s|%s %.3f" % [id, theirs, worst])
-				# A room that eases alone and the room beside it: each at its own height along the side, exactly.
 				if faced or not TerrainFacts.eases_whole(catalogue, theirs):
 					alone_sides += 1
 					if worst > 0.001:
 						alone_wrong.append("%s|%s %.3f apart along their side" % [id, theirs, worst])
 	print("  eased edges: %d rooms in steep country (land_edge() %.1f us a room asked, %d asked); on the line %d points, worst %.3f off the land; %d shared sides, worst %.3f %s" % [
 		edges.size(), float(us) / maxi(asked, 1), asked, lines, worst_line, sides, worst_side, off_sides])
-	# Cut (step 2b): "some rooms ease down to the land". No eased edge is drawn for world rooms any more (may_ease() is
-	# false on storey 0); the floor mesh is the grid's (land_edge() is a grid edge). Step 3/4 re-establish the ground.
 	check(worst_line < 0.02, "On the line the ground stands on the land: %.3f off" % worst_line)
-	# TODO FIX.93: shared sides in the Misty block did not meet; no per-room exception (FIX.345).
 	check(off_sides.is_empty(), "Two rooms that ease meet along their side; these do not (FIX.93): %s" % [off_sides])
 	print("  eased by side: %d rooms with a face against the land ease alone; on their merged sides' lines %d points on the land; %d sides shared with a room that eases; wrong %s" % [
 		alone, alone_lines, alone_sides, alone_wrong.slice(0, 8)])
-	# Cut (step 2b): "some room with a face on one side eases towards the land across another". No face on a cell line
-	# is drawn for world rooms since step 2b (land_side() is NONE); the bake's bands and cliffs bring them back (step 3/4).
 	check(alone_wrong.is_empty(), "A room with a face on a side eases on its merged sides only, and meets the rooms beside it: %s" % [alone_wrong.slice(0, 8)])
 
 ## Keeps the first few examples of a kind.

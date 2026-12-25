@@ -86,7 +86,24 @@
  "family": "mob",
  "id": "mob:orkish-scout",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Ork_Hooded_Scout_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "orc",
+    "orc scout",
+    "scout",
+    "archer"
+   ],
+   "picture": "things/mob/orkish-scout-model",
+   "shows": "hooded orc scout, bow and quiver on the back",
+   "source": "tripo-studio/orcs-trolls-1/orkish-scout",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "orcs-trolls-1",
@@ -97,7 +114,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "orkish scout"

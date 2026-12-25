@@ -1,0 +1,14 @@
+{
+ "_comment": "FEAT.633: whether a legend home is a garden of a town with the town look. bake/layout_py/layout_placement.py legend_garden() and LayoutPlacement.legend_garden() (tools/found_gd/layout/layout_placement.gd) answer every row alike (tests/test_legend_garden_parity.py, tests/legend_garden_parity_smoke.gd). `frame` is the frame of the front room, `parent` the record's own parent where there is no front room; plot_houses.json `towns` names space:fornost-erain and space:tharbad.",
+ "rows": [
+  {"name": "a garden home in a town with a look", "record": {"display": "legendhome", "legend_house": true, "door_look": "garden", "front": {"room": "2", "dir": "north", "to": "1"}}, "frame": "space:fornost-erain", "garden": true},
+  {"name": "a garden home in the other town with a look", "record": {"display": "legendhome", "legend_house": true, "door_look": "garden", "front": {"room": "2", "dir": "north", "to": "1"}}, "frame": "space:tharbad", "garden": true},
+  {"name": "a house-looking home in a town with a look", "record": {"display": "legendhome", "legend_house": true, "door_look": "house", "front": {"room": "2", "dir": "north", "to": "1"}}, "frame": "space:fornost-erain", "garden": false},
+  {"name": "a garden home in a town without a look", "record": {"display": "legendhome", "legend_house": true, "door_look": "garden", "front": {"room": "2", "dir": "north", "to": "1"}}, "frame": "space:somewhere", "garden": false},
+  {"name": "a garden home in the world", "record": {"display": "legendhome", "legend_house": true, "door_look": "garden", "front": {"room": "2", "dir": "north", "to": "1"}}, "frame": "world", "garden": false},
+  {"name": "a garden's door alone, no house placed", "record": {"display": "legendhome", "door_look": "garden", "front": {"room": "2", "dir": "north", "to": "1"}}, "frame": "space:fornost-erain", "garden": false},
+  {"name": "a garden space that is no legend home", "record": {"display": "instance", "door_look": "garden", "front": {"room": "2", "dir": "north", "to": "1"}}, "frame": "space:fornost-erain", "garden": false},
+  {"name": "a garden home with no front room reads its parent", "record": {"display": "legendhome", "legend_house": true, "door_look": "garden", "parent": "space:fornost-erain"}, "frame": "", "garden": true},
+  {"name": "an old garden mark goes when the home is no garden", "record": {"display": "legendhome", "legend_house": true, "door_look": "house", "legend_garden": true, "front": {"room": "2", "dir": "north", "to": "1"}}, "frame": "space:fornost-erain", "garden": false}
+ ]
+}

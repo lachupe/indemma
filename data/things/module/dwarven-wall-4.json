@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:dwarven-wall-4",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven/wall-band.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarven wall",
+    "wall with knot band",
+    "wall"
+   ],
+   "shows": "grey dwarven block wall with a carved knotwork band across the middle",
+   "source": "meshy/kit-dwarven/wall-band-b",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -92,10 +92,26 @@
  "family": "mob",
  "id": "mob:blue-dragonfly",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Blue_Darter_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dragonfly",
+    "blue dragonfly",
+    "insect"
+   ],
+   "picture": "inventory-1223/blue-darter-tripo",
+   "shows": "blue dragonfly with black-banded tail",
+   "source": "tripo-studio/tc1223/finished/P5.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "blue dragonfly"

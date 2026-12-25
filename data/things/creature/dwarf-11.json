@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:dwarf-11",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/private/Dwarf_Warrior_Female_Schu.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarf",
+    "dwarf woman",
+    "dwarf warrior female",
+    "schu"
+   ],
+   "picture": "inventory-1223/dwarf-warrior-female-schu",
+   "shows": "dwarf woman with red braids, chain mail hauberk, belt pouches, boots",
+   "source": "tripo/dwarf-warrior-female-schu",
+   "verdict": "accepted",
+   "why": "private body; file proven by identical texture-tier copy"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

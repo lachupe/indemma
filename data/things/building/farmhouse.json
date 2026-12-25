@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:farmhouse",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Farmhouse.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "farmhouse",
+    "thatched long house",
+    "longhouse"
+   ],
+   "shows": "the thatched long house, its door cut into a leaf for the Small Farmhouse",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

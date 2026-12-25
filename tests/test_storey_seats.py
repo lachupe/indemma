@@ -17,11 +17,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.land import story  # noqa: E402
 from bake.planes import planes_keep  # noqa: E402
-from bake.planes.planes_context import PlanesContext, WorldKeep  # noqa: E402
+from bake.planes.planes_context import PlanesContext  # noqa: E402
 from bake.shared import count_bands, game_file, godot_variant  # noqa: E402
 from bake.shared import store as store_mod  # noqa: E402
 from bake.shared.grid import FINE, LEVEL_HEIGHT  # noqa: E402
 from bake.verification import checks  # noqa: E402
+from tests import plane_tiles_sample  # noqa: E402
 
 BOX = {"west": 0, "north": 70, "east": 210, "south": 0}
 SHAPE = (71 * FINE, 211 * FINE)
@@ -176,27 +177,28 @@ class Keys(unittest.TestCase):
         self.addCleanup(self.store.close)
         self.dump("world.json", {"height_fine": {"height": SHAPE[0], "width": SHAPE[1]}, "box": BOX})
         self.dump("water.json", {"reaches": [], "rooms": {}})
-        self.runs = 0
 
     def dump(self, name, document):
         with open(os.path.join(self.world, name), "w") as handle:
             json.dump(document, handle)
 
     def planes(self):
-        self.runs += 1
-        pc = PlanesContext(world=self.world, world_out=None, out=self.tmp.name, mapxml="", keep=WorldKeep(self.world))
+        pc = PlanesContext(world=self.world, mapxml="")
         pc.global_planes.update({"1": (7.4, 0.0, 0.0), "3": (2.0, 0.0, 0.0)})
         coarse = np.zeros((SHAPE[0] // 4, SHAPE[1] // 4), np.float32)
         rects = {i: {"rect": (r["x"] - 0.5, r["y"] - 0.5, 1.0, 1.0)} for i, r in self.rooms.items()}
-        kept = planes_keep.PieceKeep("planes.land", os.path.join(self.tmp.name, "s%d" % self.runs), TILES, BOX, lambda line: None, pc,
+        kept = planes_keep.PieceKeep("planes.land", TILES, BOX, lambda line: None, pc,
                                      {"map": rects, "coarse": coarse, "box": BOX}, {}, self.world, {"up_land": types.SimpleNamespace(coarse=coarse)},
+                                     (np.zeros(SHAPE, "<f2"), {}, np.zeros(1, np.float32), np.zeros((0, 4), "<i4")),
                                      store=self.store)
         solved = set()
         for k in range(len(TILES)):
-            if kept.replay(k) is None:
-                solved.add(k)
-                kept.save(k, ("solved", {"k": k}, {"k": k}))
-        kept.finish({})
+            if kept.stands(k, "the land"):
+                kept.pasted(k, "the land")
+                continue
+            solved.add(k)
+            kept.take(k, "the land", planes_keep.outcome_bytes({"k": k}, plane_tiles_sample.blank(TILES[k], BOX)), planes_keep.block_bytes({"key": "a block"}))
+        kept.finish()
         with open(os.path.join(self.world, "heights.json")) as handle:
             document = json.load(handle)
         document["rooms"]["1"]["floor"] = 7.4

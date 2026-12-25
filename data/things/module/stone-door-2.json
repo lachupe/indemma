@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:stone-door-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven/door-leaf.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "stone door",
+    "door",
+    "door leaf"
+   ],
+   "shows": "plain grey dwarven stone door leaf with sunk panels",
+   "source": "meshy/kit-dwarven/door-leaf-stone",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:wraith",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Wraith_Ghost_Hooded_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "wraith",
+    "ghost",
+    "spirit",
+    "hooded figure"
+   ],
+   "picture": "inventory-1223/wraith-ghost-hooded-meshy",
+   "shows": "hooded faceless wraith in tattered brown-grey robes",
+   "source": "meshy/angmar-figures-wraith-ghost-hooded",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

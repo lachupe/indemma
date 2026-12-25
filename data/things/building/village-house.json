@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:village-house",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Village_Timber.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "village house",
+    "timber house",
+    "house"
+   ],
+   "shows": "a Mannish village house, stone below and timber frame above, a plank door",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

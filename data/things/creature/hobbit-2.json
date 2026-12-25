@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:hobbit-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Hobbit_Meshy.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "hobbit",
+    "halfling"
+   ],
+   "picture": "things/mob/hobbit-model",
+   "shows": "hobbit boy, purple pointed hat, red shirt and breeches, purple waistcoat, barefoot",
+   "source": "meshy/creatures-night/hobbit",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

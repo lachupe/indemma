@@ -17,6 +17,7 @@ extends RefCounted
 const WeaponKinds = preload("res://src/runtime/data/weapon_kinds.gd")
 const HandSettle = preload("res://src/runtime/bodies/hand_settle.gd")
 const KINDS: PackedStringArray = ["staff", "hat", "light", "crown", "circlet", "cloak"]
+const WARM_LOOKS: Array[Dictionary] = [{}, {"lit": false}, {"glow": Color.WHITE}, {"style": "gem"}, {"style": "lantern"}]
 ## How many times a body is drawn before a prop in its hand is placed.
 const SETTLE_UPDATES: int = 4
 
@@ -57,9 +58,6 @@ const BONE: Color = WeaponKinds.BONE
 ## the same weapon share every resource.
 static var _shared: Dictionary[String, StandardMaterial3D] = {}
 
-## Hangs a prop of `kind` on `skeleton`, which draws the body of `view`, a figure `height` tall.
-## Returns the prop's root, or null when the kind is unknown or the body has no bone for it.
-## `upright` answers whether the figure is standing now: a prop in a hand waits for that.
 static func attach(view: Node3D, skeleton: Skeleton3D, kind: String, params: Dictionary, height: float,
 		upright: Callable) -> Node3D:
 	if skeleton == null or not kind in KINDS:
@@ -85,17 +83,13 @@ static func attach(view: Node3D, skeleton: Skeleton3D, kind: String, params: Dic
 	mount.add_child(prop)
 	var unit: float = height
 	var place: Transform3D = view_transform(skeleton, view)
+	var bounds := AABB()
 	match kind:
-		"staff":
-			build_staff(prop, unit, params)
-		"light":
-			build_light(prop, unit, params)
-		"hat":
-			build_hat(prop, unit, params, head_of(skeleton, bone, place))
-		"crown", "circlet":
-			build_crown(prop, unit, params, head_of(skeleton, bone, place), kind == "circlet" or str(params.get("style", "")) == "circlet")
+		"hat", "crown", "circlet":
+			bounds = head_of(skeleton, bone, place)
 		"cloak":
-			build_cloak(prop, unit, params, back_of(skeleton, bone, place, height))
+			bounds = back_of(skeleton, bone, place, height)
+	build(prop, unit, kind, params, bounds)
 	if kind == "staff" or kind == "light" and str(params.get("at", "hand")) != "belt":
 		prop.visible = false
 		var settle := HandSettle.new()
@@ -109,11 +103,31 @@ static func attach(view: Node3D, skeleton: Skeleton3D, kind: String, params: Dic
 		settle.upright = upright
 		prop.add_child(settle)
 	else:
-		# The builder placed it in the figure's space; the rest pose stands upright, and a head or a
-		# back barely turns from it standing.
 		var bone_rest: Transform3D = place * skeleton.get_bone_global_rest(bone)
 		prop.transform = bone_rest.affine_inverse() * prop.transform
 	return mount
+
+static func build(prop: Node3D, unit: float, kind: String, params: Dictionary, bounds: AABB) -> void:
+	match kind:
+		"staff":
+			build_staff(prop, unit, params)
+		"light":
+			build_light(prop, unit, params)
+		"hat":
+			build_hat(prop, unit, params, bounds)
+		"crown", "circlet":
+			build_crown(prop, unit, params, bounds, kind == "circlet" or str(params.get("style", "")) == "circlet")
+		"cloak":
+			build_cloak(prop, unit, params, bounds)
+
+static func warm_drawn() -> Array[Dictionary]:
+	var drawn: Array[Dictionary] = []
+	for kind: String in KINDS:
+		for params: Dictionary in WARM_LOOKS:
+			var prop := Node3D.new()
+			build(prop, 1.8, kind, params, AABB())
+			drawn.append({"piece": prop, "worn": true})
+	return drawn
 
 static func first_bone(skeleton: Skeleton3D, names: Array) -> int:
 	for name: Variant in names:

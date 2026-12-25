@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:field-gate",
+ "jobs": [],
+ "models": [
+  {
+   "deleted": "deleted 2026-12-23 by the user's word (\"Yes, all broken. Drop and delete all of them fully.\")",
+   "judged_by": "render",
+   "names": [
+    "field gate",
+    "wooden gate",
+    "gate",
+    "fence"
+   ],
+   "picture": "inventory-1223/models1121-030-light-gate-field",
+   "shows": "wooden field gate with posts and crossed boards, several bars missing",
+   "take_of": "meshy/models1121-030-light-gate-field-300",
+   "verdict": "deleted",
+   "was": "meshy/models1121-030-light-gate-field",
+   "why": "earlier take of meshy/models1121-030-light-gate-field-300 (installed as Light_Gate_Field)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "deleted",
+ "subject": {}
+}

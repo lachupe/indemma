@@ -20,6 +20,9 @@ extends "res://tests/test_support.gd"
 #   - the navigator's step walks it: the body goes to the far room's spot by the course.
 #   - LandHeight: its trilinear read of a made-up mipmapped image, and how far the mesh between its vertices
 #     (drawn_at()) stands off it on the made-up slope.
+#   - a deck's end over a bank drawn lower at its seam: the straight walk onto and off the deck, and the ride off it from
+#     the saddle's height, never runs under it, for an arched and a level deck, along both axes; a walk
+#     upon it, under it or with no deck there is as it was.
 
 var failed: bool = false
 var app: MapExplorer
@@ -46,6 +49,12 @@ func made_up_map() -> MapCatalogue:
 	add(map, "120", Vector3i(40, 0, 0), {"north": "121"})
 	add(map, "121", Vector3i(41, 1, 0), {"south": "120"})
 	add(map, "122", Vector3i(40, 1, 0), {})
+	add(map, "150", Vector3i(60, 0, 0), {"east": "151", "north": "151"})
+	add(map, "151", Vector3i(61, 1, 0), {"west": "150", "south": "150"})
+	add(map, "160", Vector3i(70, 0, 0), {"east": "161", "north": "161"})
+	add(map, "161", Vector3i(71, 0, 0), {"west": "160", "south": "160"})
+	map.room_table.change_exit("160", "east", {"flags": ["EXIT", "SPECIAL"]})
+	map.room_table.change_exit("161", "west", {"flags": ["EXIT", "SPECIAL"]})
 	return map
 
 func frames(count: int) -> void:
@@ -214,6 +223,104 @@ func check_walk(name: String, from: String, land: LandHeight) -> void:
 func record_to(from: String) -> String:
 	return {"100": "101", "101": "100", "140": "141", "120": "121"}[from]
 
+func plain_path(from: Vector3, to: Vector3) -> PackedVector3Array:
+	var points := PackedVector3Array()
+	for k: int in range(1, 8):
+		points.append(app.walker.on_drawn_ground(from.lerp(to, k / 8.0)))
+	points.append(to)
+	return points
+
+static func same_path(a: PackedVector3Array, b: PackedVector3Array) -> bool:
+	if a.size() != b.size():
+		return false
+	for k: int in range(a.size()):
+		if not a[k].is_equal_approx(b[k]):
+			return false
+	return true
+
+static func under_deck(deck: MapRoomView, from: Vector3, points: PackedVector3Array) -> float:
+	var worst: float = -INF
+	var previous: Vector3 = from
+	for point: Vector3 in points:
+		for n: int in range(101):
+			var at: Vector3 = previous.lerp(point, n / 100.0)
+			var local: Vector3 = deck.to_local(at)
+			if maxf(absf(local.x), absf(local.z)) <= 7.94:
+				worst = maxf(worst, deck.global_position.y + DrawnGround.deck_lift(deck, at) - at.y)
+		previous = point
+	return worst
+
+func made_up_room(holder: Node3D, id: String, at: Vector3) -> MapRoomView:
+	var view := MapRoomView.new()
+	view.id = id
+	view.position = at
+	holder.add_child(view)
+	app.window.views[id] = view
+	return view
+
+func check_deck_ends() -> void:
+	var walker: Walker = app.walker
+	var layout: MapLayout = app.catalogue.layout
+	var elevation: Dictionary[String, float] = layout.land.elevation
+	layout.land.elevation = {"100": 0.0}
+	var arch: Dictionary = {"rise": 0.5, "origin": Vector3.ZERO, "along": Vector3.RIGHT, "length": 16.0}
+	for turned: Basis in [Basis.IDENTITY, Basis(Vector3(0, 0, 1), Vector3.UP, Vector3(-1, 0, 0))]:
+		var holder := Node3D.new()
+		holder.transform = Transform3D(turned, Vector3(1600.0, 40.0, 1600.0))
+		root.add_child(holder)
+		var bank: MapRoomView = made_up_room(holder, "bank", Vector3.ZERO)
+		var floor_mesh := ArrayMesh.new()
+		floor_mesh.set_meta("floor_grid", {"xs": PackedFloat32Array([-8.0, 4.0, 8.0]), "zs": PackedFloat32Array([-8.0, 8.0]),
+			"ys": PackedFloat32Array([0.0, 0.0, -0.2, 0.0, 0.0, -0.2])})
+		bank.set_meta("floor_mesh", floor_mesh)
+		bank.ground_facts.relief = PackedFloat32Array([0.0])
+		app.window.shaped.add(bank)
+		var deck: MapRoomView = made_up_room(holder, "deck", Vector3(16, 0, 0))
+		deck.bridge = true
+		made_up_room(holder, "river", Vector3(16, -2, 0))
+		made_up_room(holder, "downstream", Vector3(16, -2, 16))
+		app.window.shaped.shaped_changed()
+		for arched: bool in [true, false]:
+			bank.position.y = 0.0 if arched else -0.3
+			if arched:
+				deck.set_meta(DrawnGround.DECK_ARCH, arch)
+			else:
+				deck.remove_meta(DrawnGround.DECK_ARCH)
+			var name: String = "%s deck%s" % ["an arched" if arched else "a level", "" if turned == Basis.IDENTITY else ", turned"]
+			var ashore: Vector3 = holder.to_global(Vector3(3.0, bank.position.y, 0.0))
+			var aboard: Vector3 = holder.to_global(Vector3(13.0, 0.0, 0.0))
+			aboard.y += DrawnGround.deck_lift(deck, aboard)
+			var mounted: Vector3 = aboard + Vector3.UP * 0.6
+			for walk: Array in [["onto", ashore, aboard], ["off", aboard, ashore], ["ridden off", mounted, ashore]]:
+				var from: Vector3 = walk[1]
+				var to: Vector3 = walk[2]
+				var plain: float = under_deck(deck, from, plain_path(from, to))
+				var walked: float = under_deck(deck, from, walker.ground_path(from, to))
+				check(plain > 0.1, "%s %s: the ground at every eighth alone runs under its end: %.3f" % [walk[0], name, plain])
+				check(walked <= 0.02, "%s %s: the walk never runs under it: %.3f" % [walk[0], name, walked])
+			var across: Vector3 = holder.to_global(Vector3(19.0, 0.0, 2.0))
+			across.y += DrawnGround.deck_lift(deck, across)
+			if arched:
+				check(same_path(walker.ground_path(aboard, across), plain_path(aboard, across)), "%s: a walk upon it is as it was" % name)
+			var below: Vector3 = holder.to_global(Vector3(16.0, -2.0, 0.0))
+			var beyond: Vector3 = holder.to_global(Vector3(16.0, -2.1, 14.0))
+			check(same_path(walker.ground_path(below, beyond), plain_path(below, beyond)), "%s: a walk under it is as it was" % name)
+		deck.bridge = false
+		deck.position.y = 0.6
+		app.window.shaped.shaped_changed()
+		var low: Vector3 = holder.to_global(Vector3(3.0, -0.3, 0.0))
+		var high: Vector3 = holder.to_global(Vector3(13.0, 0.6, 0.0))
+		for walk: Array in [[low, high], [high, low], [low, holder.to_global(Vector3(-6.0, 0.1, 5.0))]]:
+			var from: Vector3 = walk[0]
+			var to: Vector3 = walk[1]
+			var points: PackedVector3Array = walker.ground_path(from, to)
+			check(points.size() == 8 and same_path(points, plain_path(from, to)), "No deck there: the walk is as it was, %d points" % points.size())
+		for id: String in ["bank", "deck", "river", "downstream"]:
+			app.window.views.erase(id)
+		holder.free()
+		app.window.shaped.shaped_changed()
+	layout.land.elevation = elevation
+
 func run() -> void:
 	var map: MapCatalogue = made_up_map()
 	var overlay := MapOverlay.new()
@@ -273,6 +380,28 @@ func run() -> void:
 	walker.land_fixed = true
 	check(walker.step_way("100", "101") == "east" and walker.step_way("101", "100") == "west" and walker.step_way("140", "141") == "east"
 		and walker.step_way("120", "121") == "north", "On, a path's step goes the way of its exit")
+	for direction: String in ["east", "north"]:
+		check(walker.step_way("150", "151", direction) == direction and walker.path_record("150", "151", direction) == map.layout.path_of("150", direction),
+			"Two rooms joined twice: walked %s takes that exit's path" % direction)
+	check(map.layout.path_of("150", "east") != map.layout.path_of("150", "north"), "and the two exits have paths of their own")
+	check(map.layout.path_of("160", "north") == null and map.layout.path_of("161", "south") == null,
+		"Rooms that already meet by a level exit have no path laid by another")
+	check(walker.step_way("160", "161", "east") == "east" and walker.path_record("160", "161", "east") == null
+		and walker.step_way("161", "160", "west") == "west", "and the exit they meet by is a straight step")
+	check(walker.step_way("160", "161", "north") == "east" and walker.step_way("161", "160", "south") == "west"
+		and walker.path_record("160", "161", "east") == null,
+		"The exit without a path of rooms that meet by another side is a straight step by that side: %s, %s" % [
+			walker.step_way("160", "161", "north"), walker.step_way("161", "160", "south")])
+	check(walker.step_way("160", "161") == "east" and walker.step_way("161", "160") == "west",
+		"and so is a step no direction is known for")
+	for walked: String in ["north", ""]:
+		app.navigator.confirm_room("160", true)
+		await settle_scene()
+		app.navigator.confirm_room("161", false, -1, walked)
+		check(app.actor.moving(), "The body walks from 160 to 161, walked '%s'" % walked)
+		await frames(2)
+	app.navigator.confirm_room("100", true)
+	await settle_scene()
 	check(walker.came_in_by("100", "101", "east") == "east" and walker.came_in_by("101", "100", "west") == "east"
 		and walker.came_in_by("140", "141", "east") == "west", "The X comes into 101 by its east side, round the corner, and back "
 		+ "into 100 by its east side, its named side; the W into 141 by its west side")
@@ -286,6 +415,8 @@ func run() -> void:
 		var at := Vector2(-40.0 + n * 1.37, -20.0 + fmod(n * 7.3, 60.0))
 		gap = maxf(gap, absf(land.at(at) - land.drawn_at(at)))
 	check(gap < 0.01, "On a surface of one texel a cell the mesh between its vertices stands within %.4f of LandHeight.at()" % gap)
+
+	check_deck_ends()
 
 	print("Path walk smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

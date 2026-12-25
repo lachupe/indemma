@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:elven-door-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "elven door",
+    "doorway",
+    "door",
+    "elven wall"
+   ],
+   "picture": "inventory-1223/elven-doorway-mv",
+   "shows": "pale grey elven wall section with a tall pointed double door of silver leaf tracery, arched frieze",
+   "source": "meshy/elven-doorway-mv",
+   "take_of": "meshy/elven-doorway",
+   "verdict": "candidate",
+   "why": "back face repeats the front, slight creases; another take of the elven doorway idea (different picture from meshy/elven-doorway)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

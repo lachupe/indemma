@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:warg",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Great_Warg_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "warg",
+    "great warg",
+    "wolf",
+    "dire wolf"
+   ],
+   "picture": "tripo/greatwarg-p1/model-rendered.webp",
+   "shows": "huge black-grey shaggy wolf, snarling",
+   "source": "tripo/greatwarg-p1",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

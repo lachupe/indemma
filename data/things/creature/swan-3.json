@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:swan-3",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "swan",
+    "mute swan",
+    "bird",
+    "waterfowl"
+   ],
+   "picture": "tripo/swan-p2/model-rendered.webp",
+   "shows": "white mute swan with wings spread, standing",
+   "source": "tripo/swan-p2",
+   "verdict": "candidate",
+   "why": "good but not installed: Swan_Tripo.glb is tripo/swan-p1b"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

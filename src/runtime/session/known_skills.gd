@@ -296,7 +296,7 @@ func outstanding() -> bool:
 ## section 36). `source`: the automation that asks, said in the Log (FIX.213);
 ## "" for the player's own "Refresh skills", which writes no line.
 func ask(source: String = "") -> bool:
-	if not playing or reader == null or outstanding():
+	if not playing or reader == null or (outstanding() and not (source.is_empty() and reader.holds(REQUEST))):
 		return false
 	if reader.ask(REQUEST, on_read, source) == QuietRead.Way.NONE:
 		return false

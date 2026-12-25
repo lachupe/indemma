@@ -2,11 +2,14 @@
 local folder, never the real bucket): dry run changes nothing; --apply uploads the chunks, the signature and the
 manifest last, deletes the old delta's objects and those a broken publish left (its journal) and reads back; a bad
 signature, an object over wrangler's 300 MiB and a second publish at once are refused. tools/release/publish_base.py
-stages a base release as a GitHub draft.
+stages a base release as a GitHub draft. FEAT.740 (ADR 0537): every platform's manifest, manifest.json last; a partial
+release needs a manifest.json made by this tooling or the launcher refresh; a serial never goes back per name; the
+chunks a held platform's manifest names stay.
 
     python3 -m unittest tests.test_release_publish        (or tests/run_all.sh python_unittests)
 """
 # guards: tools/release/publish.py, tools/release/publish_base.py, tools/release/delta.py
+import json
 import os
 import shutil
 import sys
@@ -47,8 +50,9 @@ elif op == "delete":
 """
 
 
-@unittest.skipUnless(shutil.which("zstd") and shutil.which("openssl"), "no zstd or openssl")
-class PublishTest(fake.FakeReleases, unittest.TestCase):
+class BucketStandIn:
+    """The bucket as a stand-in for wrangler over a local folder."""
+
     def setUp(self):
         super().setUp()
         self.root = os.path.join(self.tmp, "r2")
@@ -59,13 +63,6 @@ class PublishTest(fake.FakeReleases, unittest.TestCase):
         self.held = os.path.join(self.root, "indemma-releases", "delta")
         self.state = os.path.join(self.tmp, "state")
 
-    def delta_of(self, name, changes, serial):
-        folder, manifest = self.new(changes, serial=serial, name=name)
-        out = os.path.join(self.tmp, "delta-" + name)
-        made = delta.make(self.base, manifest, os.path.join(folder, compress.FOLDER), out, key=self.key, pem=self.pem,
-                          say=lambda _line: None)
-        return out, made
-
     def publish(self, folder, apply=True):
         return publish.publish(folder, self.bucket, apply=apply, pem=self.pem, state=self.state,
                                say=lambda _line: None)
@@ -73,20 +70,29 @@ class PublishTest(fake.FakeReleases, unittest.TestCase):
     def objects(self):
         return set(os.listdir(self.held)) if os.path.isdir(self.held) else set()
 
+
+@unittest.skipUnless(shutil.which("zstd") and shutil.which("openssl"), "no zstd or openssl")
+class PublishTest(BucketStandIn, fake.FakeReleases, unittest.TestCase):
+    def delta_of(self, name, changes, serial):
+        folder, manifest = self.new(changes, serial=serial, name=name)
+        out = os.path.join(self.tmp, "delta-" + name)
+        made = delta.make(self.base, manifest, os.path.join(folder, compress.FOLDER), out, key=self.key, pem=self.pem,
+                          say=lambda _line: None)
+        return out, made
+
     def test_dry_run_changes_nothing_and_apply_publishes_then_replaces(self):
         out, made = self.delta_of("r2", {"world": ("world-2", b"W" * 3000)}, 200)
         uploads, _ = self.publish(out, apply=False)
         self.assertEqual(len(uploads), 3)
         self.assertEqual(self.objects(), set())
         self.publish(out)
-        self.assertEqual(self.objects(),
-                         {publish.MANIFEST, publish.SIGNATURE} | {c["file"] for c in delta.chunks_of(made["packs"])})
+        names = {publish.MANIFEST, publish.SIGNATURE, "manifest-linux.x86_64.json", "manifest-linux.x86_64.json.sig"}
+        self.assertEqual(self.objects(), names | {c["file"] for c in delta.chunks_of(made["packs"])})
         # the next delta (cumulative over the same base): world changed again, props too; r2's chunks go
         out3, made3 = self.delta_of("r3", {"world": ("world-3", b"V" * 3000), "props": ("props-3", b"q" * 500)}, 300)
         uploads, deletes = self.publish(out3)
         self.assertEqual(sorted(deletes), sorted(c["file"] for c in delta.chunks_of(made["packs"])))
-        self.assertEqual(self.objects(),
-                         {publish.MANIFEST, publish.SIGNATURE} | {c["file"] for c in delta.chunks_of(made3["packs"])})
+        self.assertEqual(self.objects(), names | {c["file"] for c in delta.chunks_of(made3["packs"])})
         self.assertEqual((self.publish(out3)), ([], []))  # again: nothing to do
 
     def test_uploads_of_a_publish_that_broke_before_its_switch_are_deleted_next_time(self):
@@ -139,6 +145,121 @@ class PublishTest(fake.FakeReleases, unittest.TestCase):
         bucket = publish.Bucket()
         self.assertEqual(bucket.command[-1], "wrangler")
         self.assertEqual(bucket.path("manifest.json"), "indemma-releases/delta/manifest.json")
+
+
+@unittest.skipUnless(shutil.which("zstd") and shutil.which("openssl"), "no zstd or openssl")
+class PlatformPublishTest(BucketStandIn, fake.ThreePlatforms, unittest.TestCase):
+    def released(self, name, serial, changes, built=fake.PLATFORMS, **kw):
+        folder, manifest = self.build(name, serial, changes, built)
+        out = "d-" + name
+        made = self.make_in(out, folder, manifest, **kw)
+        return os.path.join(self.tmp, out), made
+
+    def live(self, name):
+        with open(os.path.join(self.held, name)) as handle:
+            return json.load(handle)
+
+    def test_a_full_publish_writes_every_name_with_the_legacy_manifest_last(self):
+        out, _ = self.released("r2", 200, {"world": ("world-2", b"W" * 3000)})
+        order = []
+        put = self.bucket.put
+        self.bucket.put = lambda local, name: (order.append(name), put(local, name))
+        self.publish(out)
+        manifests = [n for n in order if n.startswith("manifest")]
+        self.assertEqual(manifests[-2:], [publish.SIGNATURE, publish.MANIFEST])
+        self.assertEqual(len(manifests), 8)
+        first = order.index(manifests[0])
+        self.assertTrue(all(i < first for i, n in enumerate(order) if not n.startswith("manifest")))
+
+    def test_a_partial_publish_needs_the_refresh_until_the_legacy_manifest_is_new(self):
+        linux = {"world": ("world-2", b"W" * 3000), "engine-linux.x86_64": fake.engine("linux.x86_64", "lin2"),
+                 "launcher": ("launcher-2", b"L" * 700)}
+        out, _ = self.released("r2", 200, linux, ("linux.x86_64",), platforms=["linux"])
+        with self.assertRaisesRegex(publish.Refused, "missing"):
+            self.publish(out)
+        self.assertEqual(self.objects(), set())
+        old = {"schema": 1, "release": "r1b", "kind": "delta", "base": "r1", "serial": 150, "packs": []}
+        os.makedirs(self.held)
+        with open(os.path.join(self.held, publish.MANIFEST), "w") as handle:
+            json.dump(old, handle)
+        with self.assertRaisesRegex(publish.Refused, "before ADR 0537"):
+            self.publish(out)
+        refreshed, _ = self.released("r3", 300, linux, ("linux.x86_64",), platforms=["linux"],
+                                     refresh_held=os.path.join(self.held, publish.MANIFEST))
+        self.publish(refreshed)
+        self.assertEqual([e["name"] for e in self.live(publish.MANIFEST)["packs"]], ["launcher"])
+        self.assertEqual(self.live("manifest-macos.universal.json")["release"], "r1b")
+        self.assertEqual(self.live("manifest-linux.x86_64.json")["release"], "r3")
+        mac = {"props": ("props-4", b"q" * 500), "engine-macos.universal": fake.engine("macos.universal", "mac4")}
+        out4, _ = self.released("r4", 400, dict(linux, **mac), ("linux.x86_64", "macos.universal"),
+                                platforms=["macos"])
+        self.publish(out4)
+        self.assertEqual(self.live("manifest-macos.universal.json")["release"], "r4")
+        self.assertEqual(self.live("manifest-linux.x86_64.json")["release"], "r3", "a platform not named stays")
+        self.assertEqual(self.live(publish.MANIFEST)["serial"], 300)
+
+    def test_a_refresh_never_changes_the_release_its_readers_stand_on(self):
+        out2, _ = self.released("r2", 200, {"props": ("props-2", b"P" * 500)})
+        self.publish(out2)
+        linux = {"world": ("world-3", b"V" * 3000), "launcher": ("launcher-3", b"M" * 700)}
+        from_base, _ = self.released("r3", 300, linux, ("linux.x86_64",), platforms=["linux"], refresh_held="base")
+        with self.assertRaisesRegex(publish.Refused, "stand on r2"):
+            self.publish(from_base)
+        self.assertEqual(self.live("manifest-macos.universal.json")["release"], "r2")
+        held = os.path.join(out2, publish.MANIFEST)
+        over, _ = self.released("r3b", 310, linux, ("linux.x86_64",), platforms=["linux"], refresh_held=held,
+                                held_chunks=os.path.join(self.tmp, "r2", compress.FOLDER))
+        self.publish(over)
+        mac = self.live("manifest-macos.universal.json")
+        self.assertEqual((mac["release"], sorted(e["name"] for e in mac["packs"])), ("r2", ["launcher", "props"]))
+        self.assertEqual(self.live("manifest-linux.x86_64.json")["release"], "r3b")
+
+    def test_the_worker_must_serve_manifests_short_lived(self):
+        self.assertTrue(publish.short_lived("public, max-age=60"))
+        for cache in ("public, max-age=31536000, immutable", "", "max-age=61", "max-age=60, immutable"):
+            self.assertFalse(publish.short_lived(cache), cache)
+        out, _ = self.released("r2", 200, {"world": ("world-2", b"W" * 3000)})
+        served = {}
+        real = publish.fetch_url
+        publish.fetch_url = lambda url: (served[url.rsplit("/", 1)[1]], "public, max-age=31536000, immutable")
+        self.addCleanup(setattr, publish, "fetch_url", real)
+        put = self.bucket.put
+
+        def keep(local, name):
+            with open(local, "rb") as handle:
+                served[name] = handle.read()
+            put(local, name)
+
+        self.bucket.put = keep
+        with self.assertRaisesRegex(publish.Refused, "Cache-Control"):
+            publish.publish(out, self.bucket, apply=True, pem=self.pem, url="https://worker.test/delta", state=self.state,
+                            say=lambda _line: None)
+
+    def test_a_serial_never_goes_back_per_name(self):
+        out3, _ = self.released("r3", 300, {"world": ("world-3", b"V" * 3000)})
+        self.publish(out3)
+        out2, _ = self.released("r2", 200, {"world": ("world-2", b"W" * 3000)})
+        with self.assertRaisesRegex(publish.Refused, "below the published"):
+            self.publish(out2)
+        again, _ = self.released("r3b", 300, {"world": ("world-4", b"U" * 3000)})
+        with self.assertRaisesRegex(publish.Refused, "other bytes"):
+            self.publish(again)
+        self.assertEqual(self.live(publish.MANIFEST)["release"], "r3")
+
+    def test_chunks_a_held_platform_names_stay_and_the_unnamed_go(self):
+        out2, made2 = self.released("r2", 200, {"props": ("props-2", b"P" * 500), "world": ("world-2", b"W" * 3000)})
+        self.publish(out2)
+        linux = {"world": ("world-3", b"V" * 3000), "engine-linux.x86_64": fake.engine("linux.x86_64", "lin3")}
+        out3, made3 = self.released("r3", 300, linux, ("linux.x86_64",), platforms=["linux"])
+        _, deletes = self.publish(out3)
+        self.assertEqual(deletes, [], "r2's chunks are still named by the held platforms' manifests")
+        before = {c["file"] for c in delta.chunks_of(made2["packs"] + made3["packs"])}
+        self.assertTrue(before <= self.objects())
+        out4, made4 = self.released("r4", 400, dict(linux, props=("props-4", b"Q" * 500)))
+        _, deletes = self.publish(out4)
+        now = {c["file"] for c in delta.chunks_of(made4["packs"])}
+        self.assertEqual(set(deletes), before - now)
+        self.assertEqual({n for n in self.objects() if not n.startswith("manifest")}, now)
 
 
 @unittest.skipUnless(shutil.which("zstd") and shutil.which("openssl"), "no zstd or openssl")

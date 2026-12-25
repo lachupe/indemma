@@ -51,7 +51,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-rt-elven-pillar-stump",
+   "judged_by": "render",
    "md5": "c3c1bde2273a33ae7ca05b03215a34b9",
+   "names": [
+    "pillar stump",
+    "broken pillar",
+    "broken column"
+   ],
+   "shows": "broken stump of a round grey-green stone pillar on a cracked square base",
+   "source": "meshy/ks2-rt-elven-pillar-stump",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "Elven pillar stump: the ruined column stump (urgent-column-stump-ruin, meshy-t2.5) retextured with Meshy meshy-7 as pale Eregion stone, installed uniformly scaled to the original stump's 2.0 m height; no rule uses it yet, the user sees the stills first"

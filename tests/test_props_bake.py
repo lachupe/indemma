@@ -74,6 +74,26 @@ class Regions(unittest.TestCase):
         self.assertNotIn('chimney_tower', self.baked(''))
 
 
+class NoTrees(unittest.TestCase):
+    """A vegetation row whose words say there is no tree, or barely one, bakes no tree row (FIX.1546); the game reads the same
+    words from data/props/named_trees.json."""
+
+    def trees(self, said, tree='trees'):
+        return [n for n in names(bake(features=[['vegetation', 'trees', said, 'stated', tree]], terrain='FOREST')[0])
+                if pb.kind_of(n) == 'tree']
+
+    def test_none_and_barely_a_tree_bake_no_tree(self):
+        for said in ('none', 'no trees', 'no tree', 'barely a tree or bush'):
+            self.assertEqual(self.trees(said), [], said)
+
+    def test_the_pattern_is_the_games(self):
+        with open(os.path.join(ROOT, 'data', 'props', 'named_trees.json'), encoding='utf-8') as f:
+            self.assertEqual(pb.NO_TREES.pattern, json.load(f)['states']['none'])
+
+    def test_a_real_tree_row_still_bakes(self):
+        self.assertTrue(self.trees('a few oaks'))
+
+
 class Precedence(unittest.TestCase):
     def test_the_reading_wins_and_carries_what_it_says(self):
         entry, _, _ = bake(props=[prop('archway', 'natural archway of living rock stands to the east',
@@ -636,6 +656,17 @@ class Amounts(unittest.TestCase):
         self.assertEqual(pb.amount_word({'e': 'a few'}, {'amount': 'few'}), 'few')
         self.assertIsNone(pb.amount_word({'e': 'x'}, {'amount': 'lots'}))
 
+    def test_a_littered_mass_keeps_no_count_the_reread_did_not_give(self):
+        first = {'kind': 'corpse', 'what': 'decaying corpses', 'n': 4}
+        self.assertNotIn('n', pb.with_reread(first, {'n': 0, 'amount': 'covers'}))
+        self.assertEqual(pb.with_reread(first, {'n': 7, 'amount': 'covers'})['n'], 7)
+        self.assertEqual(pb.with_reread(first, {'n': 0, 'amount': 'few'})['n'], 4)
+
+    def test_corpses_of_animals_are_carcasses(self):
+        for what, look in (('decaying corpses of deer and elk', 'carcass'), ('animal corpses', 'carcass'),
+                           ('corpses of orcs and their wolves', 'body'), ('a corpse gnawed by rats', 'body')):
+            self.assertEqual(pb.corpse_look('corpse', {'kind': 'corpse', 'what': what}, 'mume:1'), ('corpse', look), what)
+
     def test_one_and_no_amount_write_nothing(self):
         for said in ({'kind': 'bones', 'n': 0, 'amount': 'one'}, {'kind': 'bones', 'n': 1}, None):
             entry, _, _ = bake(props=[prop('bones', 'littered with bones')], desc=self.BONES,
@@ -736,6 +767,14 @@ class Reread(unittest.TestCase):
         entry, _, _ = bake(props=[prop('statue', self.STONE)], desc=self.STONE, rr7_items={'p0': self.said('statue')})
         self.assertEqual(names(entry), ['statue'])
         self.assertTrue(entry['baked_props'][0]['evidence'].endswith('[rr-7]'))
+
+    def test_rubble_is_stone_and_a_mess_of_refuse_is_not(self):
+        for what, drawn in (('garbage and bones', ['bones']), ('piles of garbage', []),
+                            ('old rags and rubble', ['rubble'])):
+            quote = 'The floor is covered with ' + what
+            entry, _, _ = bake(props=[prop('rubble', quote, what=what)], desc=quote,
+                               rr7_items={'p0': self.said('rubble')})
+            self.assertEqual(names(entry), drawn, what)
 
     def test_mismap_is_not_drawn(self):
         entry, report, _ = bake(props=[prop('statue', self.STONE)], desc=self.STONE,
@@ -930,6 +969,13 @@ class ContentsSource(unittest.TestCase):
         self.assertTrue(data['lines'])
         for noun, key in data['kinds'].items():
             self.assertIn(key, REG, 'contents_kinds.json maps %r to %r: no such registry row' % (noun, key))
+
+    def test_hanging_formations_have_no_floor_prop(self):
+        for kind in ('stalactite', 'stalactites', 'icicles', 'stalagmites'):
+            with self.subTest(kind=kind):
+                desc = 'Stalactites and icicles hang from the ceiling.'
+                entry, _, _ = bake(props=[prop(kind, desc)], desc=desc, terrain='CAVERN')
+                self.assertEqual(names(entry), [])
 
 
 if __name__ == '__main__':
@@ -1182,6 +1228,12 @@ class SeenBeyond(unittest.TestCase):
     def test_no_way_there_or_no_well_beyond_keeps_it(self):
         self.assertIn('well', self.baked(way=False)[0])
         self.assertIn('well', self.baked(beyond_has=False)[0])
+
+    def test_the_ford_seen_through_the_way_is_only_beyond(self):
+        ford = 'You can ford the river here.'
+        square, beyond, _ = self.baked(kind='ford', square=ford, quotes=('ford the river', 'ford the river'))
+        self.assertNotIn('ford', square)
+        self.assertIn('ford', beyond)
 
     def test_a_fence_running_on_stands_in_both(self):
         fence = 'An old wooden fence runs along the road to the south.'

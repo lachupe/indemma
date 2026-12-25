@@ -1,0 +1,33 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:adragor",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Adragor_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "adragor",
+    "man",
+    "captain",
+    "lord",
+    "black numenorean",
+    "soldier"
+   ],
+   "picture": "inventory-1223/adragor-tripo",
+   "shows": "dark-haired bearded man in black coat, breastplate, red sash",
+   "source": "tripo-studio/tc1222d/finished/adragor.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

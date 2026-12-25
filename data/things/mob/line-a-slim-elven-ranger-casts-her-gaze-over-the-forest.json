@@ -80,10 +80,26 @@
  "family": "mob",
  "id": "mob:line-a-slim-elven-ranger-casts-her-gaze-over-the-forest",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Elf_Warrior_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "elf woman",
+    "warrior"
+   ],
+   "picture": "inventory-1223/elf-warrior-female-tripo",
+   "shows": "elf woman with long blonde braid in green leather and mail",
+   "source": "tripo-studio/player-bodies/pb11",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "line:a slim elven ranger casts her gaze over the forest"

@@ -18,7 +18,7 @@ RULE = re.compile(r"^\*\*(\d+)\.(\d+) ")
 NAMED = re.compile(r"`(test_\w+)((?:\.\w+)*)`")
 
 WORKS_ON_FINISHED_FILES = ("bake.bake_inputs", "bake.tools.verify")
-FILES_FROM_OTHER_STEPS = {"7p": 3, "7c": 2, "7s": 14, "8s": 22, "8": 56, "8o": 4, "8i": 4, "8g": 25, "8f": 26, "8t": 28}
+FILES_FROM_OTHER_STEPS = {"7p": 3, "7c": 2, "7s": 14, "8s": 21, "8": 55, "8o": 4, "8i": 4, "8g": 25, "8f": 26, "8t": 28}
 
 HAND_KEPT = {
     ("bake/inputs/layout_members.py", "tokens.index_version"),
@@ -33,6 +33,7 @@ FILE_FORMATS = {
     ("bake/land_inputs/land_inputs.py", "VERSION"): "land_inputs.bin",
     ("bake/layout_py/overlay_bake.py", "VERSION"): "overlay.var",
     ("bake/layout_py/world_surface.py", "ROWS_VERSION"): "the row files",
+    ("bake/rooms/map_table.py", "VERSION"): "map.var",
     ("bake/shared/game_file.py", "ROWS_VERSION"): "the row files",
     ("bake/shared/glb.py", "VERSION"): "GLB models",
     ("bake/side_chunks/export.py", "VERSION"): "side_chunks.bin",

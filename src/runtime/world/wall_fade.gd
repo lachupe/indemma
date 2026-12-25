@@ -20,8 +20,8 @@ var local_spaces: LocalSpaces
 func _init(owner_window: MapWindow) -> void:
 	window = owner_window
 
-## Lets go of the links so the subsystems do not hold each other alive.
 func unlink() -> void:
+	keep_clear(AABB())
 	reach_preload = null
 	roofing = null
 	local_spaces = null
@@ -32,8 +32,12 @@ var _tree_inside: int = 0
 var _trunk_inside: int = 0
 var over_rooms: Dictionary[String, bool] = {}
 var cut_rooms: Dictionary[String, float] = {}
+var clear_volume := AABB()
 var _cut_views: Dictionary[int, Vector2] = {}
 var _cut_spaces: Dictionary[int, float] = {}
+var _cuts_for: Array = []
+var _decks_for: Array = []
+var _decks: Array[String] = []
 const STOREY_UNCUT: float = 1.0e6
 const STOREY_CUT_MARGIN: float = 0.05
 
@@ -92,8 +96,10 @@ func forget_covers() -> void:
 	_trunk_inside = 0
 	over_rooms = {}
 	cut_rooms = {}
+	keep_clear(AABB())
 	_cut_views = {}
 	_cut_spaces = {}
+	_cuts_for = []
 
 ## The rooms seen through over the body and the roof taken off, by instance (0 for no roof).
 func covers() -> Array[int]:
@@ -105,6 +111,7 @@ func covers() -> Array[int]:
 func release(view: MapRoomView) -> void:
 	_faded_decks.erase(view.get_instance_id())
 	_cut_views.erase(view.get_instance_id())
+	_cuts_for = []
 	if _tree_inside == view.get_instance_id():
 		_tree_inside = 0
 	if _trunk_inside == view.get_instance_id():
@@ -256,6 +263,7 @@ func fade_room(id: String, view: MapRoomView, camera: Camera3D, focus: Vector3) 
 	var vid: int = view.get_instance_id()
 	if _cut_views.has(vid):
 		_cut_views[vid] = Vector2(STOREY_UNCUT, -1.0)
+		_cuts_for = []
 	if view.any_wall_faded():
 		faded_rooms[id] = view.get_instance_id()
 	elif was_faded:
@@ -294,8 +302,9 @@ func update_bridge() -> void:
 	var wanted: Array[int] = []
 	var next_over: Dictionary[String, bool] = {}
 	var catalogue: MapCatalogue = window.catalogue
-	if catalogue != null and not window.current.is_empty() and catalogue.layout.rooms.has(window.current):
-		for id: String in decks_over(catalogue.layout, window.current, window.shown_storey(window.current)):
+	var from_outside: bool = window.view_regime() != ViewRegime.EYES
+	if from_outside and catalogue != null and not window.current.is_empty() and catalogue.layout.room_table.has(window.current):
+		for id: String in decks_now(catalogue.layout):
 			next_over[id] = true
 			var view: MapRoomView = window.views.get(id) as MapRoomView
 			if view != null:
@@ -321,8 +330,46 @@ func update_bridge() -> void:
 		view.set_meta("deck_faded", true)
 		_faded_decks[id] = view.rung
 
+func decks_now(layout: MapLayout) -> Array[String]:
+	var seen: Array = [layout.get_instance_id(), layout.version, layout.places.version, window.current]
+	if seen != _decks_for:
+		_decks_for = seen
+		_decks = decks_over(layout, window.current, window.shown_storey(window.current))
+	return _decks
+
 func update_storey_cuts() -> void:
 	var catalogue: MapCatalogue = window.catalogue
+	var seen: Array = [window.views_serial, window.global_position]
+	if catalogue != null:
+		seen.append_array([catalogue.layout.get_instance_id(), catalogue.layout.version, catalogue.layout.places.version])
+	if seen != _cuts_for:
+		_cuts_for = seen
+		cut_views(catalogue)
+	cut_spaces()
+	keep_clear(room_volume(catalogue, window.views, window.current, cut_rooms))
+
+func keep_clear(volume: AABB) -> void:
+	if volume == clear_volume:
+		return
+	clear_volume = volume
+	RenderingServer.global_shader_parameter_set("storey_room",
+		Vector4(volume.position.x, volume.position.z, volume.end.x, volume.end.z))
+	RenderingServer.global_shader_parameter_set("storey_floor", volume.position.y)
+
+static func room_volume(catalogue: MapCatalogue, views: Dictionary, current: String, cuts: Dictionary[String, float]) -> AABB:
+	var view := views.get(current) as MapRoomView
+	if catalogue == null or view == null or not view.is_inside_tree() or not BakedRooms.indoor(catalogue, current):
+		return AABB()
+	var layout: MapLayout = catalogue.layout
+	var rect: Rect2 = layout.rect_of(current)
+	for id: String in cuts:
+		if layout.storey_of(id) < layout.storey_of(current) and layout.frame_of(id) == layout.frame_of(current) \
+				and layout.rect_of(id).intersects(rect):
+			var size := Vector3(rect.size.x * Grid.SIZE, STOREY_UNCUT, rect.size.y * Grid.SIZE)
+			return AABB(view.global_position - Vector3(size.x * 0.5, STOREY_CUT_MARGIN, size.z * 0.5), size)
+	return AABB()
+
+func cut_views(catalogue: MapCatalogue) -> void:
 	var cuts: Dictionary[String, float] = {}
 	if catalogue != null:
 		cuts = storey_cuts(catalogue.layout, window.views)
@@ -348,6 +395,9 @@ func update_storey_cuts() -> void:
 			apply_storey_cut(view, state.x)
 			view.set_meta("storey_cut", true)
 			_cut_views[vid] = state
+
+func cut_spaces() -> void:
+	var cuts: Dictionary[String, float] = cut_rooms
 	var wanted_spaces: Dictionary[int, float] = {}
 	if local_spaces != null and not cuts.is_empty():
 		for root: LocalSpaceRoot in local_spaces.space_roots.values():
@@ -376,7 +426,7 @@ static func storey_cuts(layout: MapLayout, views: Dictionary) -> Dictionary[Stri
 	var high_z: int = 0
 	var first: bool = true
 	for id: String in views:
-		if not layout.rooms.has(id):
+		if not layout.room_table.has(id):
 			continue
 		var z: int = layout.storey_of(id)
 		if first:
@@ -389,7 +439,7 @@ static func storey_cuts(layout: MapLayout, views: Dictionary) -> Dictionary[Stri
 	if first or low_z == high_z:
 		return cuts
 	for id: String in views:
-		if not layout.rooms.has(id):
+		if not layout.room_table.has(id):
 			continue
 		var z: int = layout.storey_of(id)
 		if z >= high_z:
@@ -409,12 +459,10 @@ static func storey_cuts(layout: MapLayout, views: Dictionary) -> Dictionary[Stri
 static func clear_storey_cut(piece: MeshInstance3D) -> void:
 	if piece.has_meta("storey_cut_materials"):
 		var kept: Array = piece.get_meta("storey_cut_materials")
-		var cur_override := piece.material_override as ShaderMaterial
-		if cur_override != null and cur_override.shader == Palette.CUT_SHADER:
+		if Palette.is_cut(piece.material_override):
 			piece.material_override = kept[0]
 		for index: int in range(mini(kept.size() - 1, piece.get_surface_override_material_count())):
-			var cur_surf := piece.get_surface_override_material(index) as ShaderMaterial
-			if cur_surf != null and cur_surf.shader == Palette.CUT_SHADER:
+			if Palette.is_cut(piece.get_surface_override_material(index)):
 				piece.set_surface_override_material(index, kept[index + 1])
 		piece.remove_meta("storey_cut_materials")
 	if piece.has_meta("storey_cut_fade"):
@@ -435,9 +483,8 @@ static func is_cut_applied(piece: MeshInstance3D, cut_y: float) -> bool:
 		return false
 	if is_fade_material(piece.material_override):
 		return piece.has_meta("storey_cut_fade")
-	var cur := piece.material_override as ShaderMaterial
-	if cur != null:
-		return cur.shader == Palette.CUT_SHADER
+	if piece.material_override is ShaderMaterial:
+		return Palette.is_cut(piece.material_override)
 	return piece.has_meta("storey_cut_materials")
 
 static func apply_storey_cut(node: Node, cut_y: float) -> void:

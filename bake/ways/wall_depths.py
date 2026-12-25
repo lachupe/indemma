@@ -3,7 +3,7 @@ the land's answers), a wall kit of its masonry or cave family, a canopy round a 
 `fd`, LandLayout.face_depth)."""
 from __future__ import annotations
 
-from bake.edges import kit_face
+from bake.room_rules import wall_packs
 from bake.room_rules.room_facts import look, presentation
 from bake.room_rules.side_records import boundary
 from bake.shared import way_shape as ws
@@ -11,14 +11,14 @@ from bake.shared import way_shape as ws
 
 def wall_depths(ctx, rid):
     w = ctx.w
-    masonry = str(w.resolve(rid).get("masonry", look.default_family(w.catalogue.field(rid, "terrain", ""))))
+    masonry = look.family_of(w.resolve(rid), w.catalogue.field(rid, "terrain", ""), w.up_a_tree(rid))
     aloft = presentation.stands_aloft(w, rid)
     result = []
     for side in range(4):
         side_boundary = boundary.boundary(w, rid, side, ctx.land)
         kind = str(side_boundary["kind"])
         family = presentation.cave_masonry(w, rid, side)
-        kit = (bool(family) and kind != "none" and kit_face.available(family)) or (kind == "stone" and kit_face.available(masonry))
+        kit = (bool(family) and kind != "none" and wall_packs.available(family)) or (kind == "stone" and wall_packs.available(masonry))
         depth = ws.wall_open()
         if aloft and not bool(side_boundary["door"]) and kind != "none":
             depth = ws.number("wall_canopy")

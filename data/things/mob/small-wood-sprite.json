@@ -79,10 +79,28 @@
  "family": "mob",
  "id": "mob:small-wood-sprite",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Small_Wood_Sprite_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "wood sprite",
+    "sprite",
+    "fairy",
+    "forest spirit",
+    "woodland creature"
+   ],
+   "picture": "inventory-1223/small-wood-sprite-tripo",
+   "shows": "thin grey-skinned wood sprite with pointed ears, yellow leaf crown, leaf tunic",
+   "source": "tripo-studio/tc1221/finished/025-small-wood-sprite.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "small wood sprite"

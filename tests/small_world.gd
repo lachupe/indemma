@@ -56,8 +56,7 @@ static func _failed(test: SceneTree, why: String) -> bool:
 	return false
 
 
-static func made() -> Dictionary:
-	var text: String = rooms_text()
+static func made(text: String = rooms_text()) -> Dictionary:
 	var hand: String = OverlayIO.layout(layer())
 	var folder: String = HOME.path_join("|".join([BakedFixture.code_key(), BakedFixture.ways_key(), text, hand]).sha256_text())
 	var whole: Dictionary = {"map": folder.path_join("map"), "bake": folder.path_join("bake"),
@@ -73,6 +72,7 @@ static func made() -> Dictionary:
 	var why: String = await BakedFixture.within(bake, func() -> String: return BakedFixture.bake(map_path, hand_path, bake, [hand_path]))
 	WayRules.use_rules(rules)
 	if not why.is_empty():
+		BakedFixture._remove_tree(making)
 		return {"error": why}
 	BakedFixture._settle(making, folder)
 	return whole

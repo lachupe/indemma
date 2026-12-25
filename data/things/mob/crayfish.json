@@ -92,7 +92,23 @@
  "family": "mob",
  "id": "mob:crayfish",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/River_Crawdad_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "crayfish",
+    "crawdad",
+    "lobster"
+   ],
+   "picture": "things/mob/crayfish-model",
+   "shows": "brown-red crayfish with claws",
+   "source": "tripo-studio/beasts-2/crayfish",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "beasts-2",
@@ -103,7 +119,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "crayfish"

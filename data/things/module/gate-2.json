@@ -1,0 +1,191 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:gate-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "gate",
+    "city gate",
+    "harbour gate",
+    "elven gate",
+    "wall",
+    "tower",
+    "swan ship door",
+    "forlond",
+    "harlond",
+    "grey havens"
+   ],
+   "picture": "meshy/havens-gate-1223/harlond-assembled.jpg",
+   "shows": "Grey Havens gates, two sets assembled: Forlond (pale wall with wave frieze, pointed arch, dark wooden doors, two towers) and Harlond (scalloped wall, swan-ship doors, shell finials, towers, buttresses)",
+   "source": "meshy/havens-gate-1223",
+   "verdict": "candidate",
+   "why": "made 2026-12-23; not installed yet. Parts in models/ are byte-identical to the meshy/havens-gate-1223-*/model.glb folders"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "gate arch",
+    "archway",
+    "stone arch",
+    "gate",
+    "forlond"
+   ],
+   "picture": "inventory-1223/havens-gate-1223-arch-forlond",
+   "shows": "tall pointed stone gate arch with pinnacles and dark weathered base",
+   "source": "meshy/havens-gate-1223-arch-forlond",
+   "take_of": "meshy/havens-gate-1223",
+   "verdict": "candidate",
+   "why": "duplicate of meshy/havens-gate-1223 (byte-identical to models/arch-forlond.glb); not installed yet"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "gate arch",
+    "archway",
+    "shell arch",
+    "gate",
+    "harlond"
+   ],
+   "picture": "inventory-1223/havens-gate-1223-arch-harlond",
+   "shows": "pale pointed gate arch with carved waves and a scallop shell on top",
+   "source": "meshy/havens-gate-1223-arch-harlond",
+   "take_of": "meshy/havens-gate-1223",
+   "verdict": "candidate",
+   "why": "duplicate of meshy/havens-gate-1223 (byte-identical to models/arch-harlond.glb); not installed yet"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "pillar",
+    "buttress",
+    "column",
+    "post",
+    "shell pillar",
+    "harlond"
+   ],
+   "picture": "inventory-1223/havens-gate-1223-buttress-harlond",
+   "shows": "slim stone pillar with a scallop shell on top",
+   "source": "meshy/havens-gate-1223-buttress-harlond",
+   "take_of": "meshy/havens-gate-1223",
+   "verdict": "candidate",
+   "why": "duplicate of meshy/havens-gate-1223 (byte-identical to models/buttress-harlond.glb); not installed yet"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "gate door",
+    "door leaf",
+    "wooden door",
+    "forlond"
+   ],
+   "picture": "inventory-1223/havens-gate-1223-leaf-forlond",
+   "shows": "one dark wooden gate door with black iron strap hinges, arched top",
+   "source": "meshy/havens-gate-1223-leaf-forlond",
+   "take_of": "meshy/havens-gate-1223",
+   "verdict": "candidate",
+   "why": "duplicate of meshy/havens-gate-1223 (byte-identical to models/leaf-forlond.glb); not installed yet"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "gate door",
+    "door leaf",
+    "swan ship",
+    "swan door",
+    "harlond"
+   ],
+   "picture": "inventory-1223/havens-gate-1223-leaf-harlond",
+   "shows": "one silver-grey gate door carved with a swan ship on waves",
+   "source": "meshy/havens-gate-1223-leaf-harlond",
+   "take_of": "meshy/havens-gate-1223",
+   "verdict": "candidate",
+   "why": "duplicate of meshy/havens-gate-1223 (byte-identical to models/leaf-harlond.glb); not installed yet"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "tower",
+    "turret",
+    "elven tower",
+    "harlond"
+   ],
+   "picture": "inventory-1223/havens-gate-1223-tower-harlond",
+   "shows": "slender octagonal white tower with pointed roof and shell finial",
+   "source": "meshy/havens-gate-1223-tower-harlond",
+   "take_of": "meshy/havens-gate-1223",
+   "verdict": "candidate",
+   "why": "duplicate of meshy/havens-gate-1223 (byte-identical to models/tower-harlond.glb); not installed yet"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "wall",
+    "city wall",
+    "sea wall",
+    "wall section",
+    "forlond"
+   ],
+   "picture": "inventory-1223/havens-gate-1223-wall-forlond",
+   "shows": "straight wall section with wave frieze, blind pointed arches and dark stained base",
+   "source": "meshy/havens-gate-1223-wall-forlond",
+   "take_of": "meshy/havens-gate-1223",
+   "verdict": "candidate",
+   "why": "duplicate of meshy/havens-gate-1223 (byte-identical to models/wall-forlond.glb); not installed yet"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "wall",
+    "city wall",
+    "wall section",
+    "harlond"
+   ],
+   "picture": "inventory-1223/havens-gate-1223-wall-harlond",
+   "shows": "straight wall section with a wavy top and blind pointed arches",
+   "source": "meshy/havens-gate-1223-wall-harlond",
+   "take_of": "meshy/havens-gate-1223",
+   "verdict": "candidate",
+   "why": "duplicate of meshy/havens-gate-1223 (byte-identical to models/wall-harlond.glb); not installed yet"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "watchtower",
+    "tower",
+    "turret",
+    "forlond"
+   ],
+   "picture": "inventory-1223/havens-gate-1223-watchtower-forlond",
+   "shows": "octagonal tower with pointed roof on a dark flared base",
+   "source": "meshy/havens-gate-1223-watchtower-forlond",
+   "take_of": "meshy/havens-gate-1223",
+   "verdict": "candidate",
+   "why": "duplicate of meshy/havens-gate-1223 (byte-identical to models/watchtower-forlond.glb); not installed yet"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "watchtower",
+    "tower",
+    "turret",
+    "harlond"
+   ],
+   "picture": "inventory-1223/havens-gate-1223-watchtower-harlond",
+   "shows": "white octagonal watchtower with open lantern top and shell finial",
+   "source": "meshy/havens-gate-1223-watchtower-harlond",
+   "take_of": "meshy/havens-gate-1223",
+   "verdict": "candidate",
+   "why": "duplicate of meshy/havens-gate-1223 (byte-identical to models/watchtower-harlond.glb); not installed yet"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

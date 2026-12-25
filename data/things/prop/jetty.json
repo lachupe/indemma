@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:jetty",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-elven/Elven_Jetty.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "jetty",
+    "pier",
+    "landing stage"
+   ],
+   "shows": "pale elven jetty on arched legs with a curved railing and a tall mooring post",
+   "source": "meshy/elven-jetty",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

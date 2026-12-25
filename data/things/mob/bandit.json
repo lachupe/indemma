@@ -95,10 +95,28 @@
  "family": "mob",
  "id": "mob:bandit",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Road_Stray_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "bandit",
+    "stray",
+    "man",
+    "thief",
+    "vagrant"
+   ],
+   "picture": "inventory-1223/road-stray-tripo",
+   "shows": "thin dark-haired man in ragged brown jerkin with knife",
+   "source": "tripo-studio/tc1222g/finished/G01-road-stray.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "bandit"

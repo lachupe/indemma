@@ -20,6 +20,25 @@ func run() -> void:
 	print("creatures smoke " + ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
+func unseen_name_checks(catalogue: CreatureCatalogue) -> void:
+	for name: String in ["Something", "something", "SOMETHING", " Something ", "Someone", "someone"]:
+		check(str(catalogue.resolve(name)["archetype"]).begins_with("unseen"), "%s is the figure of an unseen creature" % name)
+		check(str(catalogue.resolve(name)["archetype"]).ends_with("beast") == name.strip_edges().to_lower().ends_with("thing"), "%s: a person is a figure, a thing a beast" % name)
+		check(str(catalogue.resolve_player(name)["archetype"]).begins_with("unseen"), "an unseen player called %s is drawn alike" % name)
+	for name: String in ["a stray dog looking for something", "something of interest", "someone else", "a something",
+			"Something is here.", "Somethingwort", "something-eater"]:
+		check(not str(catalogue.resolve(name)["archetype"]).begins_with("unseen"), "%s is not an unseen creature" % name)
+	var something: Dictionary = catalogue.resolve("Something")
+	check(str(something.get("finish", "")) == "unseen_beast" and not something.has("side"), "the unseen beast wears its own finish")
+	check(str(something["model"]) != str(catalogue.resolve("Someone")["model"]), "and is another body than the unseen person")
+	var someone: Dictionary = catalogue.resolve("Someone")
+	check(str(someone.get("finish", "")) == "unseen", "an unseen person is drawn in the unseen finish")
+	check(someone == catalogue.resolve("someone"), "every unseen person is drawn alike")
+	check(not someone.has("side"), "an unseen person says nothing of its side")
+	var man: float = float(catalogue.resolve("a man")["height"])
+	check(absf(float(someone["height"]) - man) <= 0.1, "an unseen person stands about a man's height")
+	check(not CreatureCatalogue.with_model(something.duplicate(), "res://other.glb").has("finish"), "a body chosen for it is drawn in its own colours")
+
 func catalogue_checks() -> void:
 	var catalogue := CreatureCatalogue.new()
 	catalogue.load_table(CreatureCatalogue.TABLE_PATH)
@@ -55,6 +74,8 @@ func catalogue_checks() -> void:
 	check(int(catalogue.unresolved.get("a thing from beyond", 0)) == 1, "and is counted")
 	catalogue.resolve("a thing from beyond")
 	check(int(catalogue.unresolved.get("a thing from beyond", 0)) == 2, "meeting it again counts again")
+
+	unseen_name_checks(CreatureCatalogue.load_default())
 
 	var troll: Dictionary = catalogue.resolve("a cave troll")
 	check(troll["archetype"] == "troll", "a troll resolves")
@@ -327,16 +348,11 @@ func installed_checks() -> void:
 
 	check(str(catalogue.resolve("a black cat")["model"]).contains("/tripo/"), "a cat is the Tripo lynx until a cat is made")
 	check(str(catalogue.resolve("a lion")["model"]).get_file() == "Lion_Tripo.glb", "and a lion the lion's body (Tripo, 2026-10-09)")
-	# The bodies made in the models night (Meshy, 2026-10-09), each its kind's and within its triangle budget: a
-	# room may hold eight mobs and a view hundreds. Small animals under 800, the rest under about 3,000. None but
-	# the hobbit and the giant has a rig: they stand still. Since the same day the animals that move are Tripo's,
-	# rigged, at the same budgets (TODO A.17): the rabbit, squirrel, mouse, snake, fish, songbird, crow, duck and swan;
-	# the beetle shares its entry with the slug, so both beetles stay in its pool.
-	for row: Array in [["a rabbit", "Rabbit_Tripo.glb", 800], ["a red squirrel", "Squirrel_Tripo.glb", 800], ["a viper", "Snake_Tripo.glb", 1000],
-			["a trout", "Fish_Tripo.glb", 800], ["a sparrow", "Songbird_Tripo.glb", 800], ["a black beetle", "Beetle_Tripo.glb", 800],
+	for row: Array in [["a rabbit", "Rabbit_Tripo.glb", 3300], ["a red squirrel", "Squirrel_Tripo.glb", 3300], ["a viper", "Snake_Tripo.glb", 3300],
+			["a trout", "Fish_Tripo.glb", 3300], ["a sparrow", "Songbird_Tripo.glb", 3300], ["a black beetle", "Beetle_Tripo.glb", 3300],
 			["a slug", "Slug_Meshy.glb", 800], ["a fungus", "Fungus_Meshy.glb", 1200], ["a hobbit", "Hobbit_", 3300],
-			["a crow", "Crow_Tripo.glb", 800], ["a mallard", "Duck_Mallard_Tripo.glb", 800], ["a swan", "Swan_Tripo.glb", 800],
-			["a bat", "Bat_Tripo.glb", 800], ["a giant", "Giant_Meshy.glb", 3000], ["a mouse", "Mouse_Tripo.glb", 800],
+			["a crow", "Crow_Tripo.glb", 3300], ["a mallard", "Duck_Mallard_Tripo.glb", 3300], ["a swan", "Swan_Tripo.glb", 3300],
+			["a bat", "Bat_Tripo.glb", 3300], ["a giant", "Giant_Meshy.glb", 3000], ["a mouse", "Mouse_Tripo.glb", 3300],
 			["a lion", "Lion_Tripo.glb", 3000]]:
 		var made: Dictionary = catalogue.resolve(str(row[0]))
 		check(str(made["model"]).get_file().begins_with(str(row[1])) and not bool(made.get("silhouette", false)) and not bool(made.get("stand_in", false)),

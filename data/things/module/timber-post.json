@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:timber-post",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/timber/post-foot.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "timber post",
+    "post",
+    "pillar"
+   ],
+   "shows": "square timber post in three parts: iron-shod foot, shaft and head",
+   "source": "meshy/kit-timber/post",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

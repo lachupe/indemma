@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:tom-bombadil",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Tom_Bombadil_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "tom bombadil",
+    "bombadil"
+   ],
+   "picture": "inventory-1223/tom-bombadil-male-meshy",
+   "shows": "stout bearded man in tall yellow hat with blue feather, blue jacket, yellow boots",
+   "source": "meshy/bree-figures-tom-bombadil-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

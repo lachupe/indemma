@@ -107,10 +107,27 @@
  "family": "mob",
  "id": "mob:smuggler",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Night_Ferryman_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "smuggler",
+    "ferryman",
+    "sailor",
+    "man"
+   ],
+   "picture": "inventory-1223/night-ferryman-tripo",
+   "shows": "moustached man in knit cap, patched blue jacket, satchel",
+   "source": "tripo-studio/tc1222g/finished/G05-night-ferryman.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "smuggler"

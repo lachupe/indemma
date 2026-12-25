@@ -52,18 +52,33 @@ class TopicDetail(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         self.assertNotEqual(status_overview.key("focus", "A/B"), status_overview.key("focus", "A B"))
 
-    def test_observations_stop_at_last_record(self):
+    def test_timeline_stops_at_last_record(self):
         self.ticket["schedule"] = ("2026-12-17", "2026-12-20")
         self.board["created"] = {"FIX.2": status_store.moment("2026-12-01T10:00:00Z").timestamp()}
         self.board["events"] = [dict(kind="status", at="2026-12-06T10:00:00Z", ticket="FIX.2", branch="branch", status="done"),
                                 dict(kind="stage", at="2026-12-06T11:00:00Z", ticket="FIX.1", branch="branch", stage="gate"),
                                 dict(kind="gate", at="2026-12-06T11:05:00Z", branch="branch", seconds="120")]
         text = status_topic.details(self.board, self.now, False)
-        self.assertIn('recorded · 2026-12-01 to 2026-12-06', text)
-        self.assertIn('scheduled · 2026-12-17 to 2026-12-20', text)
+        self.assertIn('Plan · 01 Dec 10:00 to 06 Dec 10:00 UTC', text)
+        self.assertIn('Plan 2026-12-17 \u2013 2026-12-20', text)
+        self.assertIn('Landed in this window · 1', text)
         self.assertIn('Gate runtime on linked branches 2m 0s', text)
         self.assertIn('Spent</b> Unreported', text)
         self.assertNotIn('data-prio=', text)
+
+    def test_a_topic_also_holds_open_tickets_assigned_to_it(self):
+        def record(ident, **more):
+            return dict(id=ident, title=f"Door {ident}", status=more.pop("status", "open"), kind="fix", priority="P2", **more)
+        self.board["records"] += [record("FIX.7", assigned_track="Doors"), record("FIX.8"), record("FIX.9"), record("FIX.10", assigned_track="Other"),
+                                  record("FIX.11", status="done", assigned_track="Doors")]
+        self.board["events"] = [dict(kind="ticket", at="2026-12-15T10:00:00Z", ticket="FIX.8", name="Doors"),
+                                dict(kind="ticket", at="2026-12-15T10:00:00Z", ticket="FIX.9", name="Elsewhere"),
+                                dict(kind="ticket", at="2026-12-15T10:00:00Z", ticket="FIX.10", name="Doors")]
+        (row,) = status_board.topic_reports(self.board, self.now, assigned=True)
+        self.assertEqual([t["id"] for t in row["tickets"]], ["FIX.1", "FIX.2", "FIX.7"])
+        (plain,) = status_board.topic_reports(self.board, self.now)
+        self.assertEqual([t["id"] for t in plain["tickets"]], ["FIX.1", "FIX.2"])
+        self.assertNotIn("FIX.8", [t["id"] for t in row["tickets"]])
 
     def test_short_registration_maps_only_to_an_unambiguous_track(self):
         self.board["goals"] = self.board["goals"].replace("Doors", "Doors track")
@@ -91,7 +106,7 @@ class TopicDetail(unittest.TestCase):
         self.assertNotIn("Old &lt;package&gt;", topics.split("Report history")[0])
         self.assertNotIn('class="state state-blocked"', topics)
         self.assertIn('href="#' + status_overview.key("focus", "Doors") + '-FIX.1"', topics)
-        self.assertIn('!field.closest(".worker-settings")', page)
+        self.assertNotIn(".worker-settings", page)
 
     def test_decision_overrides_live_work_and_queue_without_hiding_them(self):
         self.board["machines"] = [dict(machine="one", at=status_store.stamp(self.now), sessions=[
@@ -107,7 +122,8 @@ class TopicDetail(unittest.TestCase):
         text = topics()
         self.assertIn("Needs your decision · 1", text)
         self.assertIn('href="#accept"', text)
-        self.assertIn("Check &lt;hold&gt;", text)
+        self.assertIn("FIX.1 · worker queued", text)
+        self.assertNotIn("Check &lt;hold&gt;", text)
         self.assertIn("Worker</b> · working", text)
         self.assertEqual(text.count('class="topic-card"'), 1)
         self.ticket["stage"] = "fixing"
@@ -123,7 +139,7 @@ class TopicDetail(unittest.TestCase):
         self.board["events"] = [question]
         text = status_page.page(self.board, self.now)
         self.assertIn("Needs your decision · 1", text)
-        self.assertIn('href="#waits-on-you">Answer on Overview', text)
+        self.assertIn('href="#waits-on-you">Answer on For you', text)
         self.board["events"].append(dict(kind="message", type="answer", parent="q", id="a", to="s", at=status_store.stamp(self.now),
                                          machine="one", actor="user", text="First"))
         self.board["events"].append(dict(kind="message", at=status_store.stamp(self.now), id="m",

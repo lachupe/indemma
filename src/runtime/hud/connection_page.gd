@@ -1,6 +1,8 @@
 class_name ConnectionPage
 extends VBoxContainer
 
+const CLIENTS_NOTE: String = "Any program of this computer may then read the terminal and play your character; with Player scripts on it can also run scripts, which can do anything on this computer"
+
 var session: Contexts.SessionContext = null
 var mode_picker := OptionButton.new()
 var mode_row: SettingsWindow.Row = null
@@ -12,6 +14,14 @@ var mmapper_port := SpinBox.new()
 var url_preview := HudStyle.text(MumeLink.DEFAULT_URL, HudStyle.SMALL_SIZE, &"text_dim")
 var status_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"accent")
 var reset_button := Button.new()
+var clients_on := CheckBox.new()
+var clients_port := SpinBox.new()
+var clients_row: SettingsWindow.Row = null
+var mmapper_on := CheckBox.new()
+var mmapper_prefix := LineEdit.new()
+var client_port: ClientPort = null
+var mmapper: MmapperCommands = null
+var remember: Callable
 var _filling: bool = false
 
 func _init() -> void:
@@ -31,8 +41,8 @@ func bind(context: Contexts.SessionContext) -> void:
 	session = context
 	section("Connection mode")
 	mode_picker.name = "TransportMode"
-	mode_picker.add_item("Built-in core (direct to MUME)")
-	mode_picker.add_item("Local MMapper (external proxy)")
+	mode_picker.add_item(LinkChoice.KIND_WORDS["embedded"])
+	mode_picker.add_item(LinkChoice.KIND_WORDS["websocket"])
 	mode_picker.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	HudStyle.keep_keys_away(mode_picker)
 	mode_picker.item_selected.connect(on_mode_selected)
@@ -44,7 +54,7 @@ func bind(context: Contexts.SessionContext) -> void:
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(SettingsWindow.row("Next target", status_label))
 
-	section("Built-in core (direct to MUME)")
+	section(LinkChoice.KIND_WORDS["embedded"])
 	mume_host.name = "MumeHost"
 	mume_host.placeholder_text = CoreTransport.DEFAULT_HOST
 	mume_host.custom_minimum_size.x = SettingsWindow.CONTROL_WIDTH
@@ -68,7 +78,7 @@ func bind(context: Contexts.SessionContext) -> void:
 	mume_tls.toggled.connect(func(_on: bool) -> void: apply_fields())
 	add_child(SettingsWindow.row("Use TLS encryption", mume_tls, "Recommended; turn off only for plain telnet"))
 
-	section("Local MMapper (external proxy)")
+	section(LinkChoice.KIND_WORDS["websocket"])
 	mmapper_host.name = "MMapperHost"
 	mmapper_host.placeholder_text = LinkChoice.DEFAULT_MMAPPER_HOST
 	mmapper_host.custom_minimum_size.x = SettingsWindow.CONTROL_WIDTH
@@ -98,6 +108,65 @@ func bind(context: Contexts.SessionContext) -> void:
 	reset_button.name = "ResetConnectionDefaults"
 	add_child(SettingsWindow.row("", reset_button))
 	refresh()
+
+func bind_clients(port: ClientPort, layer: MmapperCommands, keep: Callable) -> void:
+	client_port = port
+	mmapper = layer
+	remember = keep
+	section("Other clients")
+	clients_on.name = "OtherClient"
+	clients_on.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.keep_keys_away(clients_on)
+	clients_on.toggled.connect(func(_on: bool) -> void: apply_clients())
+	clients_row = SettingsWindow.row("Let another client connect", clients_on, CLIENTS_NOTE)
+	add_child(clients_row)
+	clients_port.name = "OtherClientPort"
+	clients_port.min_value = 1
+	clients_port.max_value = 65535
+	clients_port.step = 1
+	clients_port.rounded = true
+	clients_port.custom_minimum_size.x = SettingsWindow.CONTROL_WIDTH
+	clients_port.value_changed.connect(func(_v: float) -> void: apply_clients())
+	add_child(SettingsWindow.row("Port for the other client", clients_port, "Default %d, MMapper's own; choose another while MMapper runs" % ClientPort.DEFAULT_PORT))
+	mmapper_on.name = "MmapperCommands"
+	mmapper_on.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	HudStyle.keep_keys_away(mmapper_on)
+	mmapper_on.toggled.connect(func(_on: bool) -> void: apply_mmapper())
+	add_child(SettingsWindow.row("MMapper commands", mmapper_on, "Lines such as _open north and _timer countdown run as the client's own; _help lists them"))
+	mmapper_prefix.name = "MmapperPrefix"
+	mmapper_prefix.max_length = 1
+	mmapper_prefix.custom_minimum_size.x = SettingsWindow.CONTROL_WIDTH
+	mmapper_prefix.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	mmapper_prefix.text_submitted.connect(func(_text: String) -> void: apply_mmapper())
+	mmapper_prefix.focus_exited.connect(apply_mmapper)
+	add_child(SettingsWindow.row("MMapper commands start with", mmapper_prefix, "Default %s" % MmapperCommands.DEFAULT_PREFIX))
+	client_port.changed.connect(refresh_clients)
+	refresh_clients()
+
+func apply_clients() -> void:
+	if _filling or client_port == null:
+		return
+	client_port.use(clients_on.button_pressed, int(clients_port.value))
+	remember.call()
+
+func apply_mmapper() -> void:
+	if _filling or mmapper == null:
+		return
+	mmapper.use(mmapper_on.button_pressed, mmapper_prefix.text)
+	refresh_clients()
+
+func refresh_clients() -> void:
+	if client_port == null:
+		return
+	var was: bool = _filling
+	_filling = true
+	clients_on.set_pressed_no_signal(client_port.on)
+	clients_on.disabled = not ClientPort.possible()
+	clients_port.value = client_port.port
+	clients_row.note.text = "%s. %s" % [client_port.state_words(), CLIENTS_NOTE]
+	mmapper_on.set_pressed_no_signal(mmapper.on)
+	mmapper_prefix.text = mmapper.prefix
+	_filling = was
 
 func on_mode_selected(index: int) -> void:
 	if _filling or session == null:
@@ -140,9 +209,9 @@ func update_preview() -> void:
 		var m_host: String = mume_host.text.strip_edges()
 		if m_host.is_empty():
 			m_host = CoreTransport.DEFAULT_HOST
-		status_label.text = "Built-in core -> %s:%d (%s)" % [m_host, int(mume_port.value), "TLS" if mume_tls.button_pressed else "plain telnet"]
+		status_label.text = "%s -> %s:%d (%s)" % [LinkChoice.KIND_WORDS["embedded"], m_host, int(mume_port.value), "TLS" if mume_tls.button_pressed else "plain telnet"]
 	else:
-		status_label.text = "Local MMapper -> %s" % url
+		status_label.text = "%s -> %s" % [LinkChoice.KIND_WORDS["websocket"], url]
 
 func refresh() -> void:
 	_filling = true
@@ -161,7 +230,7 @@ func refresh() -> void:
 		if online:
 			mode_row.note.text = "Disconnect before switching transport"
 		elif not core_missing.is_empty():
-			mode_row.note.text = "Built-in core unavailable: " + core_missing
+			mode_row.note.text = LinkChoice.KIND_WORDS["embedded"] + " unavailable: " + core_missing
 		else:
 			mode_row.note.text = "Changes take effect on your next connection"
 		mode_row.set_enabled(not online)
@@ -172,3 +241,4 @@ func refresh() -> void:
 	mmapper_port.value = TypedRead.int_of(data, "mmapper_port", LinkChoice.DEFAULT_MMAPPER_PORT)
 	_filling = false
 	update_preview()
+	refresh_clients()

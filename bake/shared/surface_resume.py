@@ -236,12 +236,13 @@ def sweep_parts(folder):
 
 
 @contextlib.contextmanager
-def making(label):
+def making(label, callers=True):
     """The one record of a kept result's making: (its data reads, its code record). The code record is a span, so the code of every step record
     run inside it joins it: the state is keyed by its inputs, never by what the inner steps made, so all of their code made it. At the end the
-    reads also hold the files the code record knows and the making did not open (reads.Recording.hold())."""
+    reads also hold the files the code record knows and the making did not open (reads.Recording.hold()). `callers` False: the functions on the stack
+    are no part of the making, for a result keyed by every value they hand it."""
     from bake.shared import code_ran, reads
-    with reads.recording() as made, code_ran.span(label) as record:
+    with reads.recording() as made, code_ran.span(label, callers=callers) as record:
         yield made, record
     made.hold(record.handed_data())
 

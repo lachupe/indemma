@@ -102,7 +102,16 @@
     "pack": "tripo-studio-beasts-1-2026-10-27"
    },
    "job": "keep/tripo-studio/beasts-1/brown-fox",
+   "judged_by": "source picture",
    "md5": "cf8ca50f60a971e46085bbfc86c1280f",
+   "names": [
+    "fox",
+    "red fox",
+    "brown fox"
+   ],
+   "picture": "things/mob/brown-fox-model",
+   "shows": "red fox, white chest and tail tip, standing",
+   "source": "tripo-studio/beasts-1/brown-fox",
    "verdict": "accepted",
    "when": "2026-10-27",
    "why": "beasts-1: the most-met beasts; also on "

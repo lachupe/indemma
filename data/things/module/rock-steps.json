@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:rock-steps",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "rock steps",
+    "hewn stairs",
+    "stairs"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-a-high-resolution-car",
+   "shows": "pale tan rock-cut steps between melted-looking walls",
+   "source": "meshy/shortlist-2026-10-07/a-high-resolution-car",
+   "verdict": "candidate",
+   "why": "clay-like (SHORTLIST.md)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

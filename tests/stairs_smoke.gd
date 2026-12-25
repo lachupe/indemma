@@ -6,7 +6,7 @@ const MapSource = preload("res://tests/map_source.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const SAMPLED: int = 3
 const KEPT: Dictionary = {"11145": "up", "106703": "down"}
-const KNIGHT: String = "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb"
+const KNIGHT: String = "res://assets/creatures/meshy/players/Man_Warrior_Male_Fists_Meshy.glb"
 
 var failed: bool = false
 
@@ -35,6 +35,7 @@ func run() -> void:
 	await word_checks()
 	await geometry_checks()
 	stepped_checks()
+	tree_checks()
 	way_pick_parity()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
@@ -221,6 +222,8 @@ func stair_model_checks() -> void:
 		var box: AABB = node.transform * node.mesh.get_aabb()
 		check(absf(box.size.y - h) < 0.05 and absf(box.position.y - (0.0 if up else -h)) < 0.05,
 			"The spiral stands the way's reach, %s from the floor: %s" % [direction, str(box)])
+		check(node.transform.basis.determinant() > 0.0, "The spiral %s is not drawn through a mirroring transform" % direction)
+		check(faces_agree_with_normals(node), "and its faces wind with its normals, %s" % direction)
 		check(box.size.x > 2.6 and box.size.x < 3.4 and box.size.z > 2.6 and box.size.z < 3.4,
 			"and about the built steps' width across: %s" % str(box.size))
 		check(towards(node, box, up, 0.75).normalized().dot(Vector2(0.0, -1.0)) > 0.9,
@@ -234,6 +237,70 @@ func stair_model_checks() -> void:
 			check(high.y > 0.3 if up else high.y < -0.3, "and %s to the back: its high end at %s" % ["rises" if up else "falls", str(high)])
 			flight.free()
 		node.free()
+
+func spiral_turn_checks() -> void:
+	var source: Mesh = NatureMeshes.mesh(NatureKit.way_pieces("winding", "stone")[0])
+	for mirror: bool in [false, true]:
+		var node := MeshInstance3D.new()
+		node.mesh = RoomWaysBuilder.spiral_mesh(source, 0.7, mirror)
+		check(faces_agree_with_normals(node), "A spiral turning %s has its faces wound with its normals" % ["left" if mirror else "right"])
+		node.free()
+
+func flight_mirror_checks() -> void:
+	var pieces: Array[String] = []
+	for pair: Array in [["stairs", "stone"], ["stairs", "wood"], ["slope", "rock"]]:
+		pieces.append_array(NatureKit.way_pieces(str(pair[0]), str(pair[1])))
+	check(pieces.size() >= 8, "Flights and slopes have models: %s" % str(pieces))
+	var h: float = Grid.LEVEL_HEIGHT
+	for piece: String in pieces:
+		var way: Dictionary = NatureKit.entry_of(piece).get("way", {})
+		var size: Vector2 = WayShape.size(str(way.get("kind", "")))
+		var source: Mesh = NatureMeshes.mesh(piece)
+		for up: bool in [true, false]:
+			var node: MeshInstance3D = RoomWaysBuilder.way_model(piece, up, h, size)
+			var label: String = "%s %s" % [piece, "up" if up else "down"]
+			check(node.transform.basis.determinant() > 0.0, "%s is not drawn through a mirroring transform" % label)
+			check(faces_agree_with_normals(node), "%s has its faces wound with its normals" % label)
+			var placed: Transform3D = Transform3D(laid_out(way, piece, up, h, size), node.position)
+			var apart: float = 0.0
+			check(node.mesh.get_surface_count() == source.get_surface_count(), "%s keeps the model's surfaces" % label)
+			for surface: int in range(mini(node.mesh.get_surface_count(), source.get_surface_count())):
+				var drawn: PackedVector3Array = node.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+				var whole: PackedVector3Array = source.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+				check(drawn.size() == whole.size(), "%s keeps the model's vertices" % label)
+				for i: int in range(mini(drawn.size(), whole.size())):
+					apart = maxf(apart, (node.transform * drawn[i]).distance_to(placed * whole[i]))
+			check(apart < 0.0001, "%s stands where the mirroring scale put it: %.5f apart" % [label, apart])
+			node.free()
+
+func laid_out(way: Dictionary, piece: String, up: bool, h: float, size: Vector2) -> Basis:
+	var along_x: bool = str(way.get("run_axis", "z")) == "x"
+	var toward: float = float(way.get("rise_toward", 1.0))
+	var turn: float = (-90.0 if toward > 0.0 else 90.0) if along_x else (0.0 if toward > 0.0 else 180.0)
+	var stretch := Vector3((size.x - 0.2) / float(way.get("across", 1.0)), h / NatureKit.height_of(piece),
+		size.y / float(way.get("run", 1.0)) * (1.0 if up else -1.0))
+	return Basis.from_scale(stretch) * Basis(Vector3.UP, deg_to_rad(turn))
+
+func faces_agree_with_normals(node: MeshInstance3D) -> bool:
+	var lit: int = 0
+	var total: int = 0
+	for surface: int in range(node.mesh.get_surface_count()):
+		var arrays: Array = node.mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		for i: int in range(0, index.size() - 2, 3):
+			var a: Vector3 = node.transform * vertices[index[i]]
+			var b: Vector3 = node.transform * vertices[index[i + 1]]
+			var c: Vector3 = node.transform * vertices[index[i + 2]]
+			var face: Vector3 = (b - a).cross(c - a)
+			if face.length_squared() < 0.000001:
+				continue
+			var normal: Vector3 = node.transform.basis * (normals[index[i]] + normals[index[i + 1]] + normals[index[i + 2]])
+			total += 1
+			if face.dot(normal) < 0.0:
+				lit += 1
+	return total > 0 and float(lit) / float(total) > 0.99
 
 func way_pick_parity() -> void:
 	var fixture: Dictionary = TypedRead.dict_of(JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/way_pick.json")))
@@ -289,6 +356,8 @@ func stepped_checks() -> void:
 			if direction == "down" and kind != "winding":
 				check(mesher.edges > 0, "The opening of a %s down of %s has an edge round it" % [kind, material])
 	stair_model_checks()
+	spiral_turn_checks()
+	flight_mirror_checks()
 	var catalogue := MapCatalogue.new()
 	var plain: Array[String] = ["Plain rock and a floor."]
 	var carved: Array[String] = ["Steps are carved into the rock here, leading up."]
@@ -412,9 +481,8 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 			if not item.is_empty() and MapOverlay.is_span(PropNames.kind_of(OverlaySchema.item_name(item))):
 				continue
 			if prop is Node3D:
-				var piece: AABB = boxed(view, prop as Node3D)
-				var prop_flat := Rect2(piece.position.x, piece.position.z, piece.size.x, piece.size.z)
-				if prop_flat.intersection(well).has_area() and minf(prop_flat.intersection(well).size.x, prop_flat.intersection(well).size.y) > 0.05:
+				var prop_flat: Rect2 = solid_flat(view, prop as Node3D)
+				if stands_in(prop_flat, well):
 					problems.append("into the prop %s" % prop.name)
 				nearest_prop = minf(nearest_prop, rect_gap(well, prop_flat))
 	result["prop_gap"] = snappedf(nearest_prop, 0.01) if nearest_prop != INF else -1.0
@@ -486,6 +554,39 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 		nearest_spot, box.end.y, box.position.y, "" if problems.is_empty() else " " + ", ".join(problems)]
 	return result
 
+static func stands_in(prop: Rect2, well: Rect2) -> bool:
+	var shared: Rect2 = prop.intersection(well)
+	return shared.has_area() and minf(shared.size.x, shared.size.y) > 0.05
+
+static func solid_flat(view: Node3D, prop: Node3D) -> Rect2:
+	var into: Transform3D = view.global_transform.affine_inverse()
+	var result := Rect2()
+	var first: bool = true
+	for mesh: MeshInstance3D in meshes_under(prop):
+		var solid: AABB = into * TreeStand.solid_of(mesh, mesh.global_transform * mesh.get_aabb())
+		var flat := Rect2(solid.position.x, solid.position.z, solid.size.x, solid.size.z)
+		result = flat if first else result.merge(flat)
+		first = false
+	return result
+
+func tree_checks() -> void:
+	var view := Node3D.new()
+	root.add_child(view)
+	var tree := Node3D.new()
+	view.add_child(tree)
+	var crown := MeshInstance3D.new()
+	var shape := BoxMesh.new()
+	shape.size = Vector3(15.0, 13.0, 15.0)
+	crown.mesh = shape
+	tree.add_child(crown)
+	var well := Rect2(6.5, -7.6, 1.2, 1.4)
+	check(stands_in(solid_flat(view, tree), well), "A thing that is no tree is in the way with all of its width")
+	tree.set_meta(TreeStand.TRUNK, 1.2)
+	check(not stands_in(solid_flat(view, tree), well), "A way up under a tree's crown is not in the tree: %s" % solid_flat(view, tree))
+	tree.position = Vector3(6.4, 0.0, -6.4)
+	check(stands_in(solid_flat(view, tree), well), "and one in its trunk is: %s" % solid_flat(view, tree))
+	view.free()
+
 static func rect_gap(a: Rect2, b: Rect2) -> float:
 	var dx: float = maxf(0.0, maxf(a.position.x - b.end.x, b.position.x - a.end.x))
 	var dz: float = maxf(0.0, maxf(a.position.y - b.end.y, b.position.y - a.end.y))
@@ -501,16 +602,21 @@ static func boxed(view: MapRoomView, node: Node3D) -> AABB:
 
 static func boxes_under(view: MapRoomView, node: Node) -> Array[AABB]:
 	var result: Array[AABB] = []
+	for mesh: MeshInstance3D in meshes_under(node):
+		result.append(view.global_transform.affine_inverse() * (mesh.global_transform * mesh.get_aabb()))
+	return result
+
+static func meshes_under(node: Node) -> Array[MeshInstance3D]:
+	var result: Array[MeshInstance3D] = []
 	if node == null:
 		return result
-	var meshes: Array[Node] = node.find_children("*", "MeshInstance3D", true, false)
+	var found: Array[Node] = node.find_children("*", "MeshInstance3D", true, false)
 	if node is MeshInstance3D:
-		meshes.append(node)
-	for child: Node in meshes:
+		found.append(node)
+	for child: Node in found:
 		var mesh: MeshInstance3D = child
-		if not mesh.is_visible_in_tree() or mesh.mesh == null:
-			continue
-		result.append(view.global_transform.affine_inverse() * (mesh.global_transform * mesh.get_aabb()))
+		if mesh.is_visible_in_tree() and mesh.mesh != null:
+			result.append(mesh)
 	return result
 
 static func faces_of(view: MapRoomView, node: Node3D) -> PackedVector3Array:
@@ -530,6 +636,10 @@ static func hits(faces: PackedVector3Array, from: Vector3, direction: Vector3, r
 	return false
 
 
+static func names_tree(visuals: MapOverlay, id: String) -> bool:
+	return TypedRead.arr(TypedRead.dict(TypedRead.dict(visuals.data, "rooms"), id), "baked_props").any(func(item: Dictionary) -> bool: return TreeWords.is_one(item))
+
+
 func map_checks(map_path: String) -> void:
 	var opts := BakedMapLoad.Options.new()
 	opts.seeding = RoomSeeding.seeded_items
@@ -544,13 +654,14 @@ func map_checks(map_path: String) -> void:
 	var counts: Dictionary = {}
 	var origins: Dictionary = {}
 	var samples: Dictionary = {}
+	var in_trees: Array[Array] = []
 	var total: int = 0
 	var disagree: int = 0
-	var ids: Array = world.rooms.keys()
+	var ids: Array = world.room_table.ids()
 	ids.sort()
 	for id: String in ids:
 		for direction: String in ["up", "down"]:
-			if not MapPresentation.visible_exit(world.rooms[id]["exits"].get(direction, {})):
+			if not MapPresentation.visible_exit(world.room_table.exit_of(id, direction)):
 				continue
 			total += 1
 			var way: Dictionary = RoomWays.way_of(world, visuals, id, direction)
@@ -560,15 +671,21 @@ func map_checks(map_path: String) -> void:
 			var key: String = kind + " " + direction
 			if not samples.has(key):
 				samples[key] = []
-			if ((samples[key] as Array).size() < SAMPLED and int(id) % 5 == 0) or KEPT.get(id, "") == direction:
+			if direction == "up" and kind in WayRules.HANGING and names_tree(visuals, id):
+				in_trees.append([key, id])
+			elif ((samples[key] as Array).size() < SAMPLED and int(id) % 5 == 0) or KEPT.get(id, "") == direction:
 				if id not in (samples[key] as Array):
 					samples[key].append(id)
 			var other: String = RoomWays.far_end(world, id, direction)
 			var back: String = MapPresentation.opposite(direction)
-			if not other.is_empty() and MapPresentation.visible_exit(world.rooms[other]["exits"].get(back, {})) \
-					and id in world.rooms[other]["exits"][back]["outgoing"]:
+			if not other.is_empty() and MapPresentation.visible_exit(world.room_table.exit_of(other, back)) \
+					and id in world.room_table.outgoing(other, back):
 				if RoomWays.way_of(world, visuals, other, back)["kind"] != kind:
 					disagree += 1
+	check(not in_trees.is_empty(), "Some rope or rope ladder on the map goes up in a room that names a tree")
+	for hung: Array in in_trees:
+		samples[hung[0]].append(hung[1])
+	print("Hanging ways up in rooms that name a tree: %s" % [in_trees])
 	print("Ways up and down on the map: %d; by kind %s; by origin %s; ends disagreeing %d" % [total, counts, origins, disagree])
 	for kind: String in WayShape.kinds():
 		if RoomWays.OWN_KIND.has(kind):
@@ -589,15 +706,15 @@ func map_checks(map_path: String) -> void:
 			window.configure(world, visuals, id)
 			window.build_all_pending()
 			window.update_boundaries()
-			if world.rooms[id]["exits"].has("up") or world.rooms[id]["exits"].has("down"):
+			if world.room_table.exits(id).has("up") or world.room_table.exits(id).has("down"):
 				window.roofing.set_ceilings(true)
 			var view: MapRoomView = window.views[id]
 			sampled += 1
-			check(view.anchors.has("exit:" + direction), "Room %s (%s) %s has its way's anchor" % [id, world.rooms[id]["name"], key])
+			check(view.anchors.has("exit:" + direction), "Room %s (%s) %s has its way's anchor" % [id, world.room_table.name_of(id), key])
 			if view.anchors.has("exit:" + direction):
 				var found: Dictionary = measure_way(view, direction)
 				measured += 1
-				check(bool(found["fits"]), "Room %s (%s) %s %s: %s" % [id, world.rooms[id]["name"], key, view.terrain, found["summary"]])
+				check(bool(found["fits"]), "Room %s (%s) %s %s: %s" % [id, world.room_table.name_of(id), key, view.terrain, found["summary"]])
 				for gap: String in ["wall_gap", "prop_gap", "spot_gap"]:
 					if float(found[gap]) >= 0.0:
 						worst[gap] = minf(float(worst[gap]), float(found[gap]))
@@ -610,7 +727,7 @@ func map_checks(map_path: String) -> void:
 	var flights: int = 0
 	var facing: int = 0
 	for id: String in ids:
-		var exits: Dictionary = world.rooms[id]["exits"]
+		var exits: Dictionary = world.room_table.exits(id)
 		if not (MapPresentation.visible_exit(exits.get("up", {})) and MapPresentation.visible_exit(exits.get("down", {}))):
 			continue
 		var two: Dictionary = RoomLayout.resolve(world, visuals, id, ["up", "down"])
@@ -627,7 +744,7 @@ func map_checks(map_path: String) -> void:
 	check(flights > 0 and (not shared.is_empty() or facing > 0), "Some real room's two flights share one well or face their partners (%d rooms, %d facing)" % [
 		flights, facing])
 	for id: String in ["37199", shared]:
-		if id.is_empty() or not world.rooms.has(id):
+		if id.is_empty() or not world.room_table.has(id):
 			continue
 		var window := MapWindow.new()
 		window.radius = 1
@@ -642,7 +759,7 @@ func map_checks(map_path: String) -> void:
 			var anchor: Dictionary = view.anchors["exit:" + direction]
 			print("Room %s %s: %s %s at %s%s: %s" % [id, direction, anchor["way"], anchor["placed_by"], anchor["at"],
 				" (%s)" % anchor["joined"] if anchor.has("joined") else "", found["summary"]])
-			check(bool(found["fits"]), "Room %s (%s), both ways, %s: %s" % [id, world.rooms[id]["name"], direction, found["summary"]])
+			check(bool(found["fits"]), "Room %s (%s), both ways, %s: %s" % [id, world.room_table.name_of(id), direction, found["summary"]])
 		window.queue_free()
 		await process_frame
 
@@ -658,10 +775,10 @@ func figure_checks(map_path: String) -> void:
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
 	var wanted: Dictionary = {"ladder": "", "stairs": ""}
-	var ids: Array = app.catalogue.rooms.keys()
+	var ids: Array = app.catalogue.room_table.ids()
 	ids.sort()
 	for id: String in ids:
-		var entry: Dictionary = app.catalogue.rooms[id]["exits"].get("up", {})
+		var entry: Dictionary = app.catalogue.room_table.exit_of(id, "up")
 		if not MapPresentation.visible_exit(entry):
 			continue
 		var above: String = RoomWays.far_end(app.catalogue, id, "up")

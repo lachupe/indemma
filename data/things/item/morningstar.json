@@ -105,7 +105,15 @@
     "pack": "meshy-mumedb-weapons-2026-10-10"
    },
    "job": "things-weapons-morningstar",
+   "judged_by": "render",
    "md5": "d3682cd978add3f6084a919a126acf15",
+   "names": [
+    "morningstar",
+    "morning star",
+    "flail"
+   ],
+   "shows": "spiked iron ball on a chain from a wooden handle",
+   "source": "meshy/things-weapons-morningstar",
    "verdict": "accepted",
    "when": "2026-10-10"
   }

@@ -177,6 +177,9 @@ func run() -> void:
 	# Dead: greyed. Bad: the word in the danger colour.
 	say("Group.Update", {"id": 30, "hp": 8, "hp-string": "awful"})
 	check(line(30) == eagle and eagle.hp.danger and eagle.hp.word == "Awful", "at awful the word warns, in the same line")
+	check(not eagle.hp.levels and eagle.hp.fill_colour().is_equal_approx(HudStyle.ink(eagle.hp, &"danger").darkened(0.2)) and not eagle.hp.pulsing(),
+		"a follower's bar keeps the old look at awful: the darker danger red, no pulse")
+	check(horse.hp.fill_colour().is_equal_approx(HudStyle.ink(horse.hp, &"hp")), "and the plain red while wounded")
 	say("Group.Update", {"id": 30, "position": "dead", "hp": 0, "hp-string": "dying"})
 	check(eagle.modulate.r < 0.7 and near(eagle.modulate.a, 1.0) and eagle.stance == "dead", "a dead one is greyed: %s" % eagle.stance)
 	say("Group.Update", {"id": 30, "position": "standing", "hp": 62, "hp-string": "hurt"})

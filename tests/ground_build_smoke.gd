@@ -186,7 +186,7 @@ func check_map(map_path: String) -> void:
 
 	var sorter := MapHorizon.new()
 	var levels: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		levels[layout.storey_of(id)] = true
 	var levels_same: bool = true
 	for z: int in levels:
@@ -201,12 +201,12 @@ func check_map(map_path: String) -> void:
 	var found: Dictionary = {}
 	var hidden_doors: Array = []
 	var unknown: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if rng.randf() < 0.5 or id == app.body_view.current:
 			known[id] = {"src": "live"}
 		elif layout.frame_of(id) == MapLayout.WORLD and layout.storey_of(id) == 0:
 			unknown.append(id)
-		var exits: Dictionary = catalogue.rooms[id]["exits"]
+		var exits: Dictionary = catalogue.room_table.exits(id)
 		for direction: String in exits:
 			if MapPresentation.secret_door(exits[direction]):
 				if rng.randf() < 0.5:
@@ -235,7 +235,6 @@ func check_map(map_path: String) -> void:
 	var takeups: int = int(terrain.stats.get("base_takeups", 0))
 	var mask_before: String = md5(terrain.takeup.base.mask)
 	terrain.ways.forget()
-	terrain.defer_base()
 	app.profile["mode"] = "cartographer"
 	app.discovery.refresh_discovery(true)
 	check(not policy.enabled and int(terrain.stats.get("base_deferred", 0)) >= 1 and int(terrain.stats.get("mask_builds", 0)) == builds
@@ -259,7 +258,6 @@ func check_map(map_path: String) -> void:
 	terrain.reset_mask()
 	policy.seen[str(app.window.current)] = true
 	policy.sight_revision += 1
-	terrain.defer_base()
 	terrain.update_mask(catalogue, app.window)
 	check(int(terrain.stats.get("base_deferred", 0)) == first_deferred + 1 and int(terrain.stats.get("mask_builds", 0)) == first_builds,
 		"first entry with no mask yet defers to the worker even with seen rooms")

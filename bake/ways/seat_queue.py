@@ -22,13 +22,13 @@ def laid_of(shell_ends, ground):
     return laid
 
 
-def seated(tx, ways, shell_ends, whole):
+def seated(tx, ways, shell_ends, whole, say=print):
     from bake.layout import baked_layout
     from bake.room_rules.room_facts import reads
-    from bake.ways import placed_ways, way_pieces, way_trace
+    from bake.ways import way_pieces, way_trace
     catalogue = ways.w.catalogue
     state = tx.step(BY)
-    kept_all = {} if whole else tx.all(READS)
+    kept_all = way_trace.kept_of(tx, ways, READS, whole)
     is_whole = whole or not kept_all
     gone = set() if is_whole else set(kept_all) - set(catalogue.keys)
     kept = {rid: held for rid, held in kept_all.items() if rid in catalogue.keys}
@@ -41,9 +41,8 @@ def seated(tx, ways, shell_ends, whole):
     found = {}
     done = set()
     while decide - done:
-        for rid in placed_ways.ordered(list(decide - done)):
+        for rid, (own, found[rid]) in way_trace.decided_on_pool(ways, decide - done, unit, say).items():
             before = ground.pop(rid, {})
-            own, found[rid] = unit(ways, rid)
             done.add(rid)
             if own:
                 ground[rid] = own
@@ -71,7 +70,7 @@ def decided(tx, ways, shell_ends, say=print, outer_run=None, land_stamp=None):
     state = tx.step(BY)
     def run_body():
         kept = code_ran.Kept.of(tx, BY, state["code"])
-        made = seated(tx, ways, shell_ends, not kept.fresh())
+        made = seated(tx, ways, shell_ends, not kept.fresh(), say)
         before = dict(tx.puts)
         new = put(tx, shell_ends, made)
         after = dict(tx.puts)
@@ -94,10 +93,10 @@ def decided(tx, ways, shell_ends, say=print, outer_run=None, land_stamp=None):
 
 
 def seat(store, map_folder, world, say=print):
-    from bake.ways import land_ways
+    from bake.ways import land_ways, shell_pieces
     from bake.layout import baked_layout
     from bake.shared import code_ran
-    stamp = land_ways.folder_stamp(world, land_ways.SEAT_FILES)
+    stamp = land_ways.folder_stamp(world, land_ways.LAND_FILES)
     stage_kinds = tuple(baked_layout.kind_of(kind, baked_layout.SEAT) for kind in baked_layout.KINDS)
     kinds = inputs() + stage_kinds
     with store.tx() as tx:
@@ -112,7 +111,7 @@ def seat(store, map_folder, world, say=print):
             return tx.live_counts((SEAT,))[SEAT]
     with code_ran.step(BY) as run:
         made = land_ways.laid_out(store, map_folder, world, say=say, stage=baked_layout.SEAT, mode=STEP)
-        doc = way_records.taken(store, "shell")
+        shell_ends = shell_pieces.ends_through(store.reader())
         with store.tx() as tx:
             ways = land_ways.ways_of(tx, made, baked_layout.SEAT)
-            return len(decided(tx, ways, doc["ends"], say, outer_run=run, land_stamp=stamp).ground)
+            return len(decided(tx, ways, shell_ends, say, outer_run=run, land_stamp=stamp).ground)

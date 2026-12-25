@@ -80,10 +80,27 @@
  "family": "mob",
  "id": "mob:insolent-scholar",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Haughty_Reader_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "scholar",
+    "man",
+    "clerk",
+    "teacher"
+   ],
+   "picture": "inventory-1223/haughty-reader-tripo",
+   "shows": "scholar man, brown long coat, white collar",
+   "source": "tripo-studio/tc1223/finished/P10.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "insolent scholar"

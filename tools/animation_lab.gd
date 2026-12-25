@@ -10,7 +10,7 @@ extends SceneTree
 # Off-screen pictures, under xvfb (nothing opens on the screen): --capture=DIR writes lab-<n>.png every --every=0.5
 # seconds of a clip or a fight (--fight), then quits.
 #
-#   xvfb-run -a -s "-screen 0 1600x900x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
+#   tools/xvfb.sh -s "-screen 0 1600x900x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 \
 #     --script tools/animation_lab.gd -- --capture=/tmp/lab --model=Elf_Fingers_Tripo --pack=kevin_melee --fight
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")

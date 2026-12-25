@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:rocks",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "rocks",
+    "boulder",
+    "rock stack"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-cracked-gray-rock-sta",
+   "shows": "stack of cracked grey rock slabs",
+   "source": "meshy/shortlist-2026-10-07/cracked-gray-rock-sta",
+   "take_of": "meshy/single-cracked-rock-stack",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

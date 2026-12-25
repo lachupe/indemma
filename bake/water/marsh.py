@@ -18,7 +18,7 @@ import re
 
 import numpy as np
 
-from bake.shared import paths as store_paths, vocab, words
+from bake.shared import dry_ground, paths as store_paths, vocab, words
 from bake.shared.noise import smoothstep, value_noise
 from bake.shared import code_ran
 
@@ -65,7 +65,8 @@ def marshiness(rooms):
     """{room id (str): how much of a SHALLOW room is marsh rather than a stream, 0 to 1} for every SHALLOW room of `rooms` (a mapxml room dict:
     terrain, name, desc, x, y, z). The one marsh rule (BAKE.5 M1), the room's own words and nothing round it:
       0.0  a roofed or built place (its name says a cave, a house, a pier: the client's own built names), or open water (a beach or waves in its words, a lake, a tarn or a mere in its
-           name, or in the words of a room with no marsh word of its own), or a stream word alone;
+           name, or in the words of a room with no marsh word of its own), or a stream word alone in the name or the description, unless the name only places the room beside the water (a bank, brink, shore
+           or path to it: words.BESIDE_WATER), when the description is read on: its marsh word then gives 0.5, none gives 0.0;
       0.2  a lone pond (no water or shallows beside it: the land round its pool), and a room whose words say nothing of wetness;
       1.0  a marsh word and no stream word, in its name first, then its description; 0.5 both. A marsh word that names a neighbour by
            its direction ("the marsh to the south") is not the room's.
@@ -90,9 +91,13 @@ def marshiness(rooms):
             around = [cells.get((room["x"] + dx, room["y"] + dy, room["z"]), ()) for dx, dy in OFFSETS]
             if all(rooms[q]["terrain"] not in water for side in around for q in side):
                 value = 0.2
-        for text in (name, desc) if value is None else ():
+        beside = False
+        for of_name, text in ((True, name), (False, desc)) if value is None else ():
             text = words.MARSH_BY_DIRECTION.sub(" ", text)
-            marshy, streamy = bool(words.MARSH_ROOM.search(text)), bool(stream.search(text))
+            marshy, streamy = bool(words.MARSH_ROOM.search(text)), bool(stream.search(text)) or beside
+            if of_name and streamy and not marshy and words.BESIDE_WATER.search(text):
+                beside = True
+                continue
             if marshy and not streamy:
                 value = 1.0
             elif streamy and not marshy:
@@ -111,10 +116,10 @@ MARSH_LAND_TERRAINS = ("FIELD", "FOREST", "BRUSH", "HILLS")
 def marsh_rooms(rooms):
     """{room id (str)} of the marshes of `rooms` (mapxml rooms: terrain, name, desc, x, y, z), the one marsh rule for what grows and lies there
     (FIX.547, the user 2026-11-16: "rocks in the marshes"): a SHALLOW room whose marshiness() is MARSH_FROM or more, and a room of the open
-    land (MARSH_LAND_TERRAINS) whose own name is a marsh's (words.MARSH_ROOM, not one naming a neighbour by its direction)."""
+    land (MARSH_LAND_TERRAINS), none stated dry, whose own name is a marsh's (words.MARSH_ROOM, not one naming a neighbour by its direction)."""
     out = {rid for rid, value in marshiness(rooms).items() if value >= MARSH_FROM}
     for rid, room in rooms.items():
-        if room["terrain"] in MARSH_LAND_TERRAINS and words.MARSH_ROOM.search(words.MARSH_BY_DIRECTION.sub(" ", room.get("name") or "")):
+        if room["terrain"] in MARSH_LAND_TERRAINS and not room.get("dry_ground") and words.MARSH_ROOM.search(words.MARSH_BY_DIRECTION.sub(" ", room.get("name") or "")):
             out.add(str(rid))
     return out
 
@@ -129,7 +134,7 @@ def with_marshiness(hdoc, map_path):
     """`hdoc` (heights.json) with `marshiness`: marshiness() of every SHALLOW room of the map, and `marsh_land` (marsh_land()), which the
     client reads."""
     from bake.shared import mapxml
-    rooms = mapxml.read_map(map_path)
+    rooms = dry_ground.laid(mapxml.read_map(map_path), hdoc.get(dry_ground.RECORD))
     hdoc["marshiness"] = marshiness(rooms)
     hdoc["marsh_land"] = marsh_land(rooms)
     return hdoc

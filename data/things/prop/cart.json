@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:cart",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "cart",
+    "wagon"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-weathered-wagon",
+   "shows": "two-wheeled cart with stake sides",
+   "source": "meshy/shortlist-2026-10-07/weathered-wagon",
+   "take_of": "meshy/single-weathered-wagon",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

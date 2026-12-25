@@ -837,8 +837,8 @@ func check_gradual_reload() -> void:
 		"the body's room leads the rebuild, its old view shown until the new one's shell is laid")
 	check(window.pending.size() == count and window.pending[0] != window.pending[-1],
 		"every room waits to be built again (%d)" % window.pending.size())
-	var first: Vector3i = map.coordinate(window.pending[0]) - map.coordinate("3_3")
-	var last: Vector3i = map.coordinate(window.pending[-1]) - map.coordinate("3_3")
+	var first: Vector3i = map.room_table.coordinate(window.pending[0]) - map.room_table.coordinate("3_3")
+	var last: Vector3i = map.room_table.coordinate(window.pending[-1]) - map.room_table.coordinate("3_3")
 	check(maxi(absi(first.x), absi(first.y)) <= maxi(absi(last.x), absi(last.y)), "nearest the body first")
 	check(window.roofing.roofs.size() == lids, "the lids are kept meanwhile")
 	var fewest: int = count

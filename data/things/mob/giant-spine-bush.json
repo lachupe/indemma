@@ -78,10 +78,29 @@
  "family": "mob",
  "id": "mob:giant-spine-bush",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Spined_Bramble_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "spine bush",
+    "thornbush",
+    "bramble",
+    "thorn",
+    "bush",
+    "plant"
+   ],
+   "picture": "inventory-1223/spined-bramble-tripo",
+   "shows": "spiny thornbush with long pale thorns and small leaf tufts",
+   "source": "tripo-studio/tc1223/finished/F12.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "giant spine-bush"

@@ -82,10 +82,28 @@
  "family": "mob",
  "id": "mob:dunlending-hunter",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Dunland_Stalker_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dunlending",
+    "hunter",
+    "man",
+    "trapper",
+    "wildman"
+   ],
+   "picture": "inventory-1223/dunland-stalker-tripo",
+   "shows": "hunter in fur hood and hide coat with wrapped leggings",
+   "source": "tripo-studio/tc1222/finished/C05-dunlending-hunter.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "dunlending hunter"

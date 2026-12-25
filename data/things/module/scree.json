@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:scree",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "scree",
+    "scree slope",
+    "steps"
+   ],
+   "picture": "inventory-1223/way-kit-way-scree-slope",
+   "shows": "scree slope with rough steps, the finished copy",
+   "source": "meshy/way-kit/Way_Scree_Slope.glb",
+   "take_of": "meshy/way-scree-slope",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

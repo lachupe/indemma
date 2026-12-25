@@ -70,10 +70,27 @@
  "family": "mob",
  "id": "mob:goldberry",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Goldberry_Riverdaughter_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "goldberry",
+    "river-daughter",
+    "woman",
+    "nymph"
+   ],
+   "picture": "inventory-1223/goldberry-riverdaughter-tripo",
+   "shows": "Goldberry: woman with golden curls, short green gown, yellow belt, barefoot",
+   "source": "tripo-studio/supermobs-1119/goldberry",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "goldberry"

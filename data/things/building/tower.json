@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:tower",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "tower",
+    "wizard's tower",
+    "tower house"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-winding-stone-tower",
+   "shows": "crooked fairy-tale tower house on a rock",
+   "source": "meshy/shortlist-2026-10-07/winding-stone-tower",
+   "verdict": "candidate",
+   "why": "storybook, not Tolkien's towers (SHORTLIST.md)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:dunadan",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Dunadan_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dunadan",
+    "soldier",
+    "ranger"
+   ],
+   "shows": "tall Dunadan soldier: leather cap and breastplate, long blue cloak",
+   "source": "meshy/soldier2.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

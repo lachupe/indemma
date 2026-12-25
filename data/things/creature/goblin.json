@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:goblin",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Goblin_Leader_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "goblin",
+    "orc",
+    "goblin leader",
+    "goblin chief"
+   ],
+   "picture": "inventory-1223/goblin-leader-meshy",
+   "shows": "bald goblin chief with red cloak and dark armour, front and back views",
+   "source": "meshy/orc-figures-goblin-leader",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

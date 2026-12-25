@@ -62,10 +62,27 @@
  "family": "mob",
  "id": "mob:worm-like-creature",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Pallid_Grub_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "worm",
+    "white worm",
+    "grub",
+    "larva"
+   ],
+   "picture": "inventory-1223/pallid-grub-tripo",
+   "shows": "fat pale worm with a ring of teeth and short feelers",
+   "source": "tripo-studio/tc1223/finished/F10.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "worm-like creature"

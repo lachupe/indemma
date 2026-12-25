@@ -41,7 +41,14 @@
     "pack": "wallkits"
    },
    "job": "ks2-002-numenorean-pillar-foot",
+   "judged_by": "render",
    "md5": "d4e3a0706e9c6d6f967157178f2ca10d",
+   "names": [
+    "pillar foot",
+    "column base"
+   ],
+   "shows": "wide stepped foot of a Numenorean pillar, pale grey stone with moss in the joints",
+   "source": "meshy/ks2-002-numenorean-pillar-foot",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed uniformly scaled by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

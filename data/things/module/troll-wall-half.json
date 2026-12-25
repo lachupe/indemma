@@ -41,7 +41,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-009-troll-wall-half",
+   "judged_by": "render",
    "md5": "a41b42ca09ee986c02b20c1bfaeb7100",
+   "names": [
+    "troll wall",
+    "rock wall",
+    "half wall"
+   ],
+   "shows": "narrow half panel of rough dark grey rock, for troll lairs",
+   "source": "meshy/ks2-009-troll-wall-half",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed uniformly scaled by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

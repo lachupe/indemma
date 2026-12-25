@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:hollow-tree",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "hollow tree",
+    "dead tree",
+    "old tree"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-old-tree",
+   "shows": "huge split hollow dead tree with a dark opening",
+   "source": "meshy/shortlist-2026-10-07/old-tree",
+   "take_of": "meshy/single-hollow-old-tree",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

@@ -1,0 +1,45 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:hobbit-11",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Hobbit_Scout_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit",
+    "hobbit woman",
+    "thief"
+   ],
+   "picture": "inventory-1223/hobbit-scout-female-tripo",
+   "shows": "smiling red-haired hobbit woman with green cloak, bare feet",
+   "source": "tripo-studio/player-bodies/pb19",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Hobbit_Thief_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit",
+    "hobbit woman",
+    "thief"
+   ],
+   "picture": "inventory-1223/hobbit-thief-female-tripo",
+   "shows": "smiling red-haired hobbit woman with green cloak, bare feet",
+   "source": "tripo-studio/player-bodies/pb19",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

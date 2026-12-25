@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:log-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "log",
+    "driftwood",
+    "fallen log"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-driftwood-arch",
+   "shows": "thick hollow gnarled log, red-brown",
+   "source": "meshy/shortlist-2026-10-07/driftwood-arch",
+   "verdict": "candidate",
+   "why": "raw download"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

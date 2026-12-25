@@ -1,0 +1,42 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:orc-wall-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "orc wall",
+    "rock wall",
+    "wall"
+   ],
+   "picture": "inventory-1223/kit-orcish-wall",
+   "shows": "flat black rock wall slab",
+   "source": "meshy/kit-orcish/wall",
+   "verdict": "rejected",
+   "why": "a flat slab with blotches, rejected (data/asset-provenance.json)"
+  },
+  {
+   "installed": {
+    "asset": "assets/wallkits/orcish/wall.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc tunnel wall",
+    "rock wall",
+    "wall"
+   ],
+   "shows": "rough dark grey rock wall of an orc tunnel, cracked and slabby",
+   "source": "meshy/kit-orcish/wall-b",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

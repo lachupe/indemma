@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:swan-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Swan_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "swan",
+    "mute swan",
+    "bird",
+    "waterfowl"
+   ],
+   "picture": "tripo/swan-p1b/model-rendered.webp",
+   "shows": "white mute swan: orange bill with black knob, wings folded, sitting as on water",
+   "source": "tripo/swan-p1b",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

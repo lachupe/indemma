@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:desk",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "desk",
+    "marble desk",
+    "table",
+    "books",
+    "scrolls"
+   ],
+   "picture": "inventory-1223/m75-marble-desk",
+   "shows": "carved marble desk with sun emblem, covered in books and scrolls",
+   "source": "meshy/m75-marble-desk",
+   "take_of": "meshy/east-temple-temple-marble-desk",
+   "verdict": "candidate",
+   "why": "later take (meshy-7.5) of meshy/east-temple-temple-marble-desk, whose take is the installed one; this one is not installed"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

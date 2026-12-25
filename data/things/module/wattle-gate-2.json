@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:wattle-gate-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "wattle gate",
+    "hurdle",
+    "gate",
+    "fence"
+   ],
+   "picture": "inventory-1223/models1121-031-light-gate-wattle-300",
+   "shows": "wooden hurdle gate with a few flat slats",
+   "source": "meshy/models1121-031-light-gate-wattle-300",
+   "verdict": "candidate",
+   "why": "300-face take after meshy/models1121-031-light-gate-wattle"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

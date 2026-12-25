@@ -165,6 +165,8 @@ PACKS = (
     # files; the README and pack_ground.py in git.
     ('ground', 'assets/ground', ('ground_albedo_height.webp', 'ground_albedo_height.webp.import', 'ground_normals.webp',
                                  'ground_normals.webp.import')),
+    ('floors', 'assets/floors', ('floor_albedo_height.webp', 'floor_albedo_height.webp.import', 'floor_normals.webp',
+                                 'floor_normals.webp.import', 'floor_stain.webp', 'floor_stain.webp.import')),
     ('house_materials', 'assets/house_materials', ('house_albedo_height.webp', 'house_albedo_height.webp.import',
                                                    'house_normal_rough.webp', 'house_normal_rough.webp.import',
                                                    house_pack.STAMP)),

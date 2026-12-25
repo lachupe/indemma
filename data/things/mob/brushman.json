@@ -103,10 +103,28 @@
  "family": "mob",
  "id": "mob:brushman",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Brushman_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "brushman",
+    "wild man",
+    "savage",
+    "woses",
+    "drughu"
+   ],
+   "picture": "inventory-1223/brushman-tripo",
+   "shows": "small scrawny brown wild man, long matted hair with seed balls, loincloth, barefoot",
+   "source": "tripo-studio/tc1221/finished/029-brushman.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "brushman"

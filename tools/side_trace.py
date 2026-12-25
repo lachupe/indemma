@@ -3,21 +3,18 @@
 
     python3 tools/side_trace.py TRIAL A B [--along=0.25,0.5,0.75] [--reach=8] [--out=WORLD]
 
-TRIAL is a bake's scratch folder kept by hand, with its snapshot runs and planes tiles.
+TRIAL is a bake's scratch folder kept by hand, with its snapshot runs.
 A and B are two rooms whose cells share a side (the same z). For lines across that side (at the fractions --along of it), each reaching
 --reach points into both cells, it prints the land:
-  - in the planes tile that solved the side (TRIAL/planes*/tile_*.pkl, planes_region.outputs_step()'s result): the face band's weight
-    and pair (debug band_w, band_pair, face_list), the solve before the style (`new`) and after it (`newstyle`);
   - in every snapshot of each run (runs/*/NN-name: the world's height_fine at a stage, a planes probe's height.npz);
   - in --out's height_fine.bin (the preview's output), when given.
 So the pass that turned a face into a ramp is the first row where the step across the side goes soft. It reads only; nothing is baked.
+What one planes tile did there, step by step: tools/planes_tile_replay.py.
 """
 import argparse
 import glob
 import json
 import os
-import pickle
-import re
 import sys
 
 import numpy as np
@@ -99,29 +96,6 @@ def main(argv=None):
             break
     lines = lines_across(cells[args.a], cells[args.b], box, [float(v) for v in args.along.split(",")], args.reach)
     print("side %s %s -> %s %s: %d points each way, a's points first" % (args.a, cells[args.a], args.b, cells[args.b], args.reach))
-    # the planes tiles that hold the side
-    for keep in sorted(glob.glob(os.path.join(args.trial, "planes*"))):
-        for path in sorted(glob.glob(os.path.join(keep, "tile_*.pkl"))):
-            x0, x1, y0, y1 = (int(v) for v in re.findall(r"-?\d+", os.path.basename(path))[:4])
-            if not all(x0 <= c[0] <= x1 and y0 <= c[1] <= y1 for c in cells.values()):
-                continue
-            outcome = pickle.load(open(path, "rb"))
-            if outcome[0] != "solved":
-                print("%s: %s" % (path, outcome[0]))
-                continue
-            res = outcome[2]
-            j0, j1, i0, i1 = res["win"]
-            dbg = res["debug"]
-            print("\n== %s/%s (window rows %d.., columns %d..)" % (os.path.basename(keep), os.path.basename(path), j0, i0))
-            names = {n: "%s-%s" % pair for n, (pair, _rec) in enumerate(dbg["face_list"])}
-            for n, (pair, rec) in enumerate(dbg["face_list"]):
-                if set(pair) == {args.a, args.b}:
-                    print("   face record: %s" % {k: v for k, v in rec.items() if not k.startswith("_")})
-            for f, pts in lines:
-                print("  along %.2f" % f)
-                for label, arr in (("band_w", dbg["band_w"]), ("sd1", dbg["sd1"]), ("new", res["new"][0]), ("newstyle", res["newstyle"][0])):
-                    print("    %-14s %s" % (label, fmt([float(arr[r - j0, c - i0]) for r, c in pts])))
-                print("    %-14s %s" % ("band_pair", " ".join("%5s" % (names.get(int(dbg["band_pair"][r - j0, c - i0]), "-")[-5:]) for r, c in pts)))
     for run in runs:
         print("\n== run %s" % os.path.basename(run))
         fields = list(snapshot_fields(run))

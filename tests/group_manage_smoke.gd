@@ -158,6 +158,12 @@ func run() -> void:
 	await settle()
 	check(leads_tagged().is_empty(), "with nobody known to lead no card carries the leads tag: %s" % [leads_tagged()])
 	check(of_kind(column.menu_entries(3)) == [GroupState.REMOVE, GroupState.TRANSFER], "Remove and Make leader: %s" % [of_kind(column.menu_entries(3))])
+	column.open_menu(0, Vector2(40, 40))
+	check(labels() == ["Leave group", "Disband group"], "with nobody known to lead the own menu offers Leave and Disband: %s" % [labels()])
+	check(press("Disband group").is_empty() and column.confirm.visible, "Disband asks first while the leader is unknown")
+	column.confirm.get_ok_button().pressed.emit()
+	check(sent == ["group tester"], "confirmed while the leader is unknown, exactly `group <own name>` is sent: %s" % [sent])
+	column.confirm.hide()
 
 	group.receive("Group.Set", [{"id": 1, "name": "Tester", "type": "you"}, {"id": 5, "name": "-Brego the Rider-", "type": "ally"},
 		{"id": 6, "name": "Sam", "type": "ally"}, {"id": 7, "name": "Samwise", "type": "ally"}])

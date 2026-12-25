@@ -82,10 +82,27 @@
  "family": "mob",
  "id": "mob:necromancer",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Nenisul_Sorcerer_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "necromancer",
+    "sorcerer",
+    "mage",
+    "man"
+   ],
+   "picture": "inventory-1223/nenisul-sorcerer-tripo",
+   "shows": "necromancer man, green-brown hooded cloak over dark red robe",
+   "source": "tripo-studio/supermobs-1119/necromancer",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "necromancer"

@@ -23,7 +23,7 @@ static func shipped(sounds: SoundCatalogue) -> BedChoice:
 	return BedChoice.new(TypedRead.dict_of(JsonFile.fixed(TABLE)), sounds)
 
 func bed_of(map: MapCatalogue, id: String) -> String:
-	if map == null or not map.rooms.has(id):
+	if map == null or not map.room_table.has(id):
 		return ""
 	var bed: String = said_bed(map, id)
 	if not catalogue.open_air(bed) or not BakedRooms.indoor(map, id):
@@ -57,7 +57,7 @@ func shared_bed(map: MapCatalogue, members: Array) -> String:
 	var counts: Dictionary[String, int] = {}
 	var read: int = 0
 	for member: Variant in members:
-		var key: String = RoomKey.of(map, str(member), RoomKey.Purpose.PORTABLE) if map.rooms.has(str(member)) else ""
+		var key: String = RoomKey.of(map, str(member), RoomKey.Purpose.PORTABLE) if map.room_table.has(str(member)) else ""
 		if not rooms.has(key):
 			continue
 		read += 1

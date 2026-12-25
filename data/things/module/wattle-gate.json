@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:wattle-gate",
+ "jobs": [],
+ "models": [
+  {
+   "deleted": "deleted 2026-12-23 by the user's word (\"Yes, all broken. Drop and delete all of them fully.\")",
+   "judged_by": "render",
+   "names": [
+    "wattle gate",
+    "hurdle",
+    "gate",
+    "fence"
+   ],
+   "picture": "inventory-1223/models1121-031-light-gate-wattle",
+   "shows": "brown wooden gate of flat crossed boards between posts",
+   "verdict": "deleted",
+   "was": "meshy/models1121-031-light-gate-wattle",
+   "why": "wattle weave lost"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "deleted",
+ "subject": {}
+}

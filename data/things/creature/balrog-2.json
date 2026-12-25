@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:balrog-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Flame_Of_Udun_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "balrog",
+    "demon",
+    "fire demon"
+   ],
+   "picture": "inventory-1223/flame-of-udun-tripo",
+   "shows": "balrog: red-black horned fire demon with a mane of flame",
+   "source": "tripo-studio/supermobs-1119/balrog",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

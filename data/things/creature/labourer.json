@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:labourer",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Townsfolk_Labourer_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "labourer",
+    "worker",
+    "porter",
+    "man"
+   ],
+   "picture": "inventory-1223/townsfolk-labourer-male-meshy",
+   "shows": "man with brown hair in patched vest, sacking on shoulder",
+   "source": "meshy/bree-figures-townsfolk-labourer-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

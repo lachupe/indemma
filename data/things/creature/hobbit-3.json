@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:hobbit-3",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Hobbit_Noble_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit",
+    "halfling",
+    "gentlehobbit",
+    "noble",
+    "hobbit man"
+   ],
+   "picture": "inventory-1223/hobbit-noble-male-meshy",
+   "shows": "hobbit man in a russet coat and green waistcoat, front and back views",
+   "source": "meshy/hobbit-figures-hobbit-noble-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

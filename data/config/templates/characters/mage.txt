@@ -5,6 +5,9 @@
 #bind F2=cast 'burning hands' $target
 #bind F3=cast 'lightning bolt' $target
 #bind F4=cast 'fireball' $target
+# F10 and F12 work on the current door.
+#bind F10=cast 'break door' $door
+#bind F12=cast 'block door' $door
 
 # --- Action bar
 # Select a target with Tab, then use the spell button. Right click a slot to change what it holds.

@@ -115,6 +115,13 @@ func run() -> void:
 	link.package_received.emit(Protocol.MMAPPER_ROOM_HAND_RAISED, {"name": "Thor", "keyword": "Thor", "text": "Thor raises his hand."})
 	await process_frame
 	check(not asks.hands.has("thor"), "a raised hand whose word also begins a follower's name gets no button: %s" % [asks.hands.keys()])
+	clock[0] += GroupAsks.HAND_SECONDS + 1.0
+	await process_frame
+	seen["thorin"] = Vector2(600, 200)
+	link.package_received.emit(Protocol.MMAPPER_ROOM_HAND_RAISED, {"name": "Thorin the Tall", "keyword": "Thorin", "text": "-Thorin the Tall- raises his hand."})
+	await process_frame
+	check(asks.hands.has("thorin") and (asks.hands["thorin"]["button"] as Button).visible,
+		"a raised hand named differently from its own follower entry still gets a button: %s" % [asks.hands.keys()])
 	sent.clear()
 	link.package_received.emit(Protocol.MMAPPER_ROOM_HAND_RAISED, {"name": "Gimli", "keyword": "Gimli", "text": "Gimli raises his hand."})
 	await process_frame

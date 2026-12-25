@@ -93,27 +93,45 @@ func drawn() -> Dictionary[String, bool]:
 			found[id] = true
 	return found
 
+func view_modes_under_the_deck(window: MapWindow) -> void:
+	var regimes: Array[StringName] = []
+	for mode: StringName in [CameraController.HIGH_VIEW, CameraController.FIRST_PERSON, CameraController.THIRD_PERSON, CameraController.FIRST_PERSON, CameraController.HIGH_VIEW]:
+		app.camera_controller.set_view_mode(mode, true)
+		await settle_scene()
+		var eyes: bool = mode == CameraController.FIRST_PERSON
+		regimes.append(window.view_regime())
+		check((window.view_regime() == ViewRegime.EYES) == eyes, "%s has its own view: %s" % [mode, window.view_regime()])
+		check(window.current == "t-R2" and drawn().has("t-B"), "%s: the body stays in the water and the deck over it is drawn" % mode)
+		check(deck_faded("t-B") != eyes, "%s: the deck overhead is %s" % [mode, "solid" if eyes else "seen through"])
+		check(see_through_pieces("t-B").is_empty() == eyes, "%s: its pieces are drawn %s: %s" % [mode, "solid" if eyes else "seen through", see_through_pieces("t-B")])
+		check(window.wall_fade.over_rooms.has("t-B") != eyes, "%s: the roofs and walls of the storey overhead follow it" % mode)
+	print("  regimes under the deck: %s" % [regimes])
+
+func see_through_pieces(id: String) -> Array[String]:
+	var found: Array[String] = []
+	for node: Node in (app.window.views[id] as Node).find_children("*", "MeshInstance3D", true, false):
+		if node.has_meta("solid_materials"):
+			found.append(str(node.name))
+	return found
+
 ## Whether the room's view is seen through as a deck over the body (WallFade.update_bridge()).
 func deck_faded(id: String) -> bool:
 	var view: Node3D = app.window.views.get(id) as Node3D
 	return view != null and bool(view.get_meta("deck_faded", false))
 
-## The test's own reading of a room's banks: the rooms of the next storey up of its frame under the open sky whose
-## rectangle lies within half a cell of its own in plan.
 func banks(map: MapCatalogue, overlay: MapOverlay, id: String) -> Array[String]:
 	var layout: MapLayout = map.layout
 	var found: Array[String] = []
-	for other: String in map.rooms:
+	for other: String in map.room_table.ids():
 		if layout.frame_of(other) == layout.frame_of(id) and layout.storey_of(other) == layout.storey_of(id) + 1 \
 				and SkyRule.on(map, overlay, layout).sky(other) == SkyRule.OPEN \
 				and layout.rect_of(id).grow(0.5).intersects(layout.rect_of(other)):
 			found.append(other)
 	return found
 
-## Every room of open water of the frame: water (Vocab "water") under the open sky.
 func open_water(map: MapCatalogue, overlay: MapOverlay, frame: StringName) -> Array[String]:
 	var found: Array[String] = []
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if map.layout.frame_of(id) == frame and map.layout.terrain_of(id) in Vocab.terrain("water") \
 				and SkyRule.on(map, overlay, map.layout).sky(id) == SkyRule.OPEN:
 			found.append(id)
@@ -123,6 +141,7 @@ func run() -> void:
 	var map: MapCatalogue = made_up_map()
 	var layout: MapLayout = map.layout
 	var overlay := MapOverlay.new()
+	overlay.set_room_entry("t-B", {"props": [{"prop": "bridge@north", "origin": "words", "evidence": "a bridge spans the river"}]})
 	var town: StringName = layout.frame_of("t-N1")
 	check(town != MapLayout.WORLD and layout.frame_of("t-R1") == town and layout.storey_of("t-R1") == layout.storey_of("t-N1") - 1,
 		"The town is an instance, its river a storey under its streets (%d, %d)" % [layout.storey_of("t-N1"), layout.storey_of("t-R1")])
@@ -208,6 +227,7 @@ func run() -> void:
 		"On the deck it is solid: nothing is over the body there")
 	await go("t-R2")
 	check(deck_faded("t-B"), "Back in the water under it, seen through again")
+	await view_modes_under_the_deck(window)
 	await go("t-R1")
 	check(not deck_faded("t-B"), "In the water beside it, solid again")
 	await go("t-C")

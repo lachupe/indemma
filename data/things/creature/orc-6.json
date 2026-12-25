@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:orc-6",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Orc_Caster_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "orc woman",
+    "caster",
+    "sorceress"
+   ],
+   "picture": "inventory-1223/orc-caster-female-meshy",
+   "shows": "hooded orc woman in dark robes with bone necklace, front and back views",
+   "source": "meshy/orc-figures-orc-caster-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

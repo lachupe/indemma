@@ -23,7 +23,7 @@ func pair(map: MapCatalogue, rooms: Array[String], x: int, door: String, hidden:
 		var exit: Dictionary = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [end[2]]}
 		if not door.is_empty():
 			exit = {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"] if hidden else [], "door_name": door, "outgoing": [end[2]]}
-		map.rooms[end[0]]["exits"][end[1]] = exit
+		map.room_table.set_exit(end[0], end[1], exit)
 
 func arrows(view: MapRoomView, direction: String) -> int:
 	var count: int = 0
@@ -75,7 +75,7 @@ func run() -> void:
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's ways are baked")
 	DiscoveryPolicy.of(map).configure(map, {}, true)
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		DiscoveryPolicy.of(map).visit(id)
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false

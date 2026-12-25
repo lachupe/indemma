@@ -41,7 +41,15 @@
     "pack": "meshy-urgent-batch-2026-11-06"
    },
    "job": "urgent-bank-notched-lip",
+   "judged_by": "render",
    "md5": "e0e1c4e23ca20a9efe7b0f1ae1b85e92",
+   "names": [
+    "river bank",
+    "earth bank",
+    "bank"
+   ],
+   "shows": "low brown earth bank with grey rocks and a notch in its grassy lip",
+   "source": "meshy/urgent-bank-notched-lip",
    "verdict": "accepted",
    "when": "2026-11-06",
    "why": "looks right: two turf-topped stands with a notch cut through (plain back); turf green toned down; 3042 triangles, 6 m wide"

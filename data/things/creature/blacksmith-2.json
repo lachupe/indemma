@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:blacksmith-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Town_Blacksmith_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "blacksmith",
+    "smith",
+    "man",
+    "craftsman"
+   ],
+   "picture": "inventory-1223/town-blacksmith-tripo",
+   "shows": "burly grey-bearded human blacksmith, green shirt, leather apron",
+   "source": "tripo-studio/tc1222f/finished/F05-human-blacksmith.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

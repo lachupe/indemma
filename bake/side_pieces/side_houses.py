@@ -33,7 +33,9 @@ import json
 import os
 import re
 
+from bake.inputs import side_words
 from bake.room_rules import model_pool
+from bake.shared import meet
 
 ROW = "town_row"
 OPEN = "town_open"
@@ -123,7 +125,7 @@ def what(world, e, named=()):
     rooms = world["rooms"]
     for k, rid, _ in faces(e):
         side = e.get("dir_" + k) or (pw.OPPOSITE.get(e.get("dir_a")) if k == "b" else e.get("dir_a"))
-        if cr.WALL_NAMED.search(pw.side_sentences(cr.COMPOUND_SIDE.sub("corner", rooms[rid].get("text") or ""), side)):
+        if cr.WALL_NAMED.search(side_words.side_sentences(cr.COMPOUND_SIDE.sub("corner", rooms[rid].get("text") or ""), side)):
             return WALL_COURSE
     if named:
         return None
@@ -171,7 +173,7 @@ def busy(world, e, k, rid):
             continue
         a, b = pw.corners_of(world["rooms"][rid], other)
         line = a[1]
-        out += [end for end, pt in (("lo", p), ("hi", q)) if abs(pt[1] - line) < 1e-6 and abs(a[1] - b[1]) < 1e-6]
+        out += [end for end, pt in (("lo", p), ("hi", q)) if meet.on_one_line(pt[1], line) and meet.on_one_line(a[1], b[1])]
     return sorted(set(out))
 
 

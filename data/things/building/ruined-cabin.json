@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:ruined-cabin",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Ruined_Cabin.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ruined cabin",
+    "log cabin",
+    "hut"
+   ],
+   "shows": "an abandoned log and plank cabin, its ridge sagging and half its roof fallen in, a battered plank door",
+   "source": "meshy/buildings-1123/001-ruined-wooden-cabin.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

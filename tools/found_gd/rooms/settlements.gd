@@ -19,7 +19,7 @@ static func palisaded_space(catalogue: MapCatalogue, _overlay: MapOverlay, laid:
 	var palisade := WordLists.rx("map_presentation.PALISADE_WORDS")
 	for member: Variant in members:
 		var room: String = str(member)
-		if not catalogue.rooms.has(room):
+		if not catalogue.room_table.has(room):
 			continue
 		if not catalogue.field(room, "terrain", "") in ["INDOORS", "TUNNEL", "CAVERN"]:
 			open_rooms += 1
@@ -32,10 +32,10 @@ static func palisaded_space(catalogue: MapCatalogue, _overlay: MapOverlay, laid:
 	if named >= 2:
 		return true
 	var front: String = str((record.get("front", {}) as Dictionary).get("room", ""))
-	if catalogue.rooms.has(front) and palisade.search(MapPresentation.room_text(catalogue, front)) != null:
+	if catalogue.room_table.has(front) and palisade.search(MapPresentation.room_text(catalogue, front)) != null:
 		return true
 	for nested: Variant in record.get("claimed", []):
-		if not nested in members and catalogue.rooms.has(str(nested)) and palisade.search(MapPresentation.room_text(catalogue, str(nested))) != null:
+		if not nested in members and catalogue.room_table.has(str(nested)) and palisade.search(MapPresentation.room_text(catalogue, str(nested))) != null:
 			return true
 	return false
 
@@ -56,7 +56,7 @@ static func ring_inside(catalogue: MapCatalogue, overlay: MapOverlay, laid: MapL
 	var front: Dictionary = laid.front_way(space)
 	var side: int = Grid.SIDES.find(str(front.get("dir", "")))
 	var into: String = str(front.get("to", ""))
-	var gate: String = Grid.SIDES[(side + 2) % 4] if side >= 0 and laid.rooms.has(into) else ""
+	var gate: String = Grid.SIDES[(side + 2) % 4] if side >= 0 and laid.room_table.has(into) else ""
 	return {"rect": bounds.grow(0.5), "gate": gate, "at": laid.rect_of(into).get_center() if not gate.is_empty() else Vector2.ZERO,
 		"room": into if not gate.is_empty() else anchor}
 
@@ -75,7 +75,7 @@ static func palisade_inner(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 
 static func faces_ring(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, laid: MapLayout = null) -> bool:
 	laid = MapPresentation.on(catalogue, laid)
-	if side < 0 or laid == null or not catalogue.rooms.has(id) or laid.frame_of(id) != MapLayout.WORLD:
+	if side < 0 or laid == null or not catalogue.room_table.has(id) or laid.frame_of(id) != MapLayout.WORLD:
 		return false
 	var space: Variant = SpaceRead.footprints(laid, MapLayout.WORLD).get(laid.cell_of(id) + Grid.OFFSETS[side])
 	return space != null and SettleRead.ring_on_footprint(laid, StringName(str(space))) \
@@ -104,10 +104,10 @@ static func ring_space(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 
 static func palisade_gate(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, layout: MapLayout = null) -> int:
 	var across: String = MapPresentation.outdoor_edge(catalogue, overlay, id, side, layout)
-	if across.is_empty() or not catalogue.rooms.has(across):
-		var targets: Array = (catalogue.exits_of(id).get(MapPresentation.SIDES[side], {}) as Dictionary).get("outgoing", [])
+	if across.is_empty() or not catalogue.room_table.has(across):
+		var targets: Array = catalogue.known_outgoing(id, MapPresentation.SIDES[side])
 		across = str(targets[0]) if not targets.is_empty() else ""
-	if across.is_empty() or not catalogue.rooms.has(across):
+	if across.is_empty() or not catalogue.room_table.has(across):
 		return 0
 	if palisade_ring(catalogue, overlay, id, side, layout) or palisade_ring(catalogue, overlay, across, (side + 2) % 4, layout):
 		return PALISADE_RING_GATE
@@ -119,7 +119,7 @@ static func palisade_gate(catalogue: MapCatalogue, overlay: MapOverlay, id: Stri
 	var palisade := WordLists.rx("map_presentation.PALISADE_WORDS")
 	if palisade.search(MapPresentation.room_text(catalogue, id)) == null and palisade.search(MapPresentation.room_text(catalogue, across)) == null:
 		return 0
-	return 2 if WordLists.rx("map_presentation.GATE_NAME").search(str(catalogue.rooms[town].get("name", ""))) != null else 1
+	return 2 if WordLists.rx("map_presentation.GATE_NAME").search(catalogue.room_table.name_of(town)) != null else 1
 
 const DUNLAND_HUT_MODEL: String = "res://assets/props/meshy-next/Dunland_Round_House.glb"
 const DUNLAND_LODGE_MODEL: String = "res://assets/props/meshy-next/Dunland_Longhouse.glb"
@@ -127,7 +127,7 @@ const DUNLAND_HALL_MODEL: String = "res://assets/props/meshy-next/Dunland_Chiefs
 static func dunland_hut(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> bool:
 	if catalogue.field(room, "terrain", "") != "INDOORS" or catalogue.layout == null:
 		return false
-	var name: String = str(catalogue.rooms[room].get("name", ""))
+	var name: String = catalogue.room_table.name_of(room)
 	if WordLists.rx("settlements.TENT").search(name) != null:
 		return false
 	var own: bool = PlacePeople.kit_culture(catalogue, room) == SettleRead.DUNLAND_CULTURE
@@ -155,7 +155,7 @@ static func settlement_culture(catalogue: MapCatalogue, _overlay: MapOverlay, sp
 	var read: Dictionary = {}
 	var given: Dictionary = {}
 	for member: Variant in catalogue.layout.space(space).get("members", []):
-		if not catalogue.rooms.has(str(member)):
+		if not catalogue.room_table.has(str(member)):
 			continue
 		var own: String = PlacePeople.read_culture(catalogue, str(member))
 		var tally: Dictionary = read if not own.is_empty() else given
@@ -174,15 +174,15 @@ static func ring_gate(catalogue: MapCatalogue, space: StringName) -> String:
 	var rooms: Array = (record.get("members", []) as Array).duplicate()
 	rooms.append(str(catalogue.layout.front_way(space).get("room", "")))
 	for room: Variant in rooms:
-		if catalogue.rooms.has(str(room)) and WordLists.rx("settlements.BRONZE_GATE").search(str(catalogue.field(str(room), "description", ""))) != null:
+		if catalogue.room_table.has(str(room)) and WordLists.rx("settlements.BRONZE_GATE").search(str(catalogue.field(str(room), "description", ""))) != null:
 			return "bronze"
 	return ""
 
 static func hut_model(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array[String]) -> String:
 	for room: String in rooms:
-		if not catalogue.rooms.has(room) or not dunland_hut(catalogue, overlay, room):
+		if not catalogue.room_table.has(room) or not dunland_hut(catalogue, overlay, room):
 			continue
-		var name: String = str(catalogue.rooms[room].get("name", ""))
+		var name: String = catalogue.room_table.name_of(room)
 		var path: String = DUNLAND_HALL_MODEL if WordLists.rx("settlements.DUNLAND_HALL").search(name) != null \
 			else DUNLAND_LODGE_MODEL if WordLists.rx("settlements.DUNLAND_LODGE").search(name) != null else DUNLAND_HUT_MODEL
 		return path if ResourceLoader.exists(path) else ""
@@ -196,8 +196,8 @@ static func in_place_rooms(catalogue: MapCatalogue, overlay: MapOverlay, room: S
 	var queue: Array[String] = [room]
 	while not queue.is_empty():
 		var at: String = queue.pop_back()
-		for direction: Variant in TypedRead.dict(catalogue.rooms[at], "exits"):
-			for next: String in ExitRule.of_room(catalogue.rooms, at, str(direction)):
+		for direction: Variant in catalogue.room_table.exits(at):
+			for next: String in catalogue.room_table.leads(at, str(direction)):
 				if found.has(next):
 					continue
 				if str(TypedRead.dict(overlay.resolve(catalogue, next), "house_in_place").get("with", "")) == building:
@@ -218,7 +218,7 @@ static func is_home(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array) 
 	var home_words: RegEx = WordLists.rx("smial.HOME_WORDS")
 	var named: bool = false
 	for id: Variant in rooms:
-		if catalogue.rooms.has(str(id)) and home_words.search(str(catalogue.rooms[str(id)].get("name", ""))) != null:
+		if catalogue.room_table.has(str(id)) and home_words.search(catalogue.room_table.name_of(str(id))) != null:
 			named = true
 	return named and not region_around(catalogue, overlay, rooms) in SMIAL_REGIONS
 
@@ -232,7 +232,7 @@ static func is_smial(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array)
 		return false
 	var text: String = ""
 	for id: Variant in rooms:
-		if catalogue.rooms.has(str(id)):
+		if catalogue.room_table.has(str(id)):
 			text += " " + MapPresentation.room_text(catalogue, str(id))
 	if WordLists.rx("smial.HOLE_WORDS").search(text) != null:
 		return true
@@ -244,7 +244,7 @@ const TOWN_WALLS: Array[String] = ["low_wall", "town_wall"]
 const TOWN_WALL_EVIDENCE: String = "town_edge %s of its area (FIX.57)"
 
 static func town_wall_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> String:
-	if overlay == null or not catalogue.rooms.has(id):
+	if overlay == null or not catalogue.room_table.has(id):
 		return ""
 	var edge: String = overlay.town_edge(catalogue, id)
 	if not edge in TOWN_WALLS:
@@ -263,7 +263,7 @@ static func nearest_named(catalogue: MapCatalogue, rooms: Array, reading: Callab
 	var seen: Dictionary[String, bool] = {}
 	var ring: Array[String] = []
 	for id: Variant in rooms:
-		if catalogue.rooms.has(str(id)) and not seen.has(str(id)):
+		if catalogue.room_table.has(str(id)) and not seen.has(str(id)):
 			seen[str(id)] = true
 			ring.append(str(id))
 	for step: int in range(REGION_STEPS + 1):
@@ -281,7 +281,7 @@ static func nearest_named(catalogue: MapCatalogue, rooms: Array, reading: Callab
 		var next: Array[String] = []
 		for room: String in ring:
 			for direction: String in catalogue.exits_of(room):
-				for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
+				for target: String in catalogue.room_table.leads(room, direction):
 					if not seen.has(target):
 						seen[target] = true
 						next.append(target)
@@ -305,7 +305,7 @@ const ENCLOSURE_NAMES: Array[String] = ["pen", "pens", "corral", "corrals", "sta
 const BESIDE_NAMES: Array[String] = ["by", "beside", "near", "behind", "path", "trail"]
 
 static func roofless_building(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> bool:
-	if catalogue == null or not catalogue.rooms.has(id) or str(catalogue.field(id, "terrain", "")) != "INDOORS":
+	if catalogue == null or not catalogue.room_table.has(id) or str(catalogue.field(id, "terrain", "")) != "INDOORS":
 		return false
 	var laid: MapLayout = MapPresentation.on(catalogue, layout)
 	if (laid != null and laid.deathtrap(id)) or MapPresentation.is_indoor(catalogue, overlay, id, layout) or RoomFacts.stands_aloft(catalogue, overlay, id, layout):
@@ -321,7 +321,7 @@ static func enclosure_name(name: String) -> bool:
 static func ring_own_side(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> String:
 	if walled_building(catalogue, overlay, id, layout):
 		return "stone"
-	if catalogue != null and catalogue.rooms.has(id) and enclosure_name(RoomWords.name_of(catalogue, id).to_lower()):
+	if catalogue != null and catalogue.room_table.has(id) and enclosure_name(RoomWords.name_of(catalogue, id).to_lower()):
 		return "fence"
 	return ""
 
@@ -329,7 +329,7 @@ static func walled_building(catalogue: MapCatalogue, overlay: MapOverlay, id: St
 	return MapPresentation.is_indoor(catalogue, overlay, id, layout) or roofless_building(catalogue, overlay, id, layout)
 
 static func open_place(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> bool:
-	if catalogue == null or not catalogue.rooms.has(id) or catalogue.field(id, "terrain", "") != "CITY" \
+	if catalogue == null or not catalogue.room_table.has(id) or catalogue.field(id, "terrain", "") != "CITY" \
 			or MapPresentation.is_indoor(catalogue, overlay, id, layout):
 		return false
 	return MapPresentation.names_word(RoomWords.name_of(catalogue, id).to_lower(), OPEN_PLACE_NAMES)

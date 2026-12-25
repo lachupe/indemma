@@ -105,6 +105,12 @@ def write_inputs(folder, rooms, readings, layers):
     return map_path, rdir, project
 
 
+def put_map(tx, map_path):
+    """The map's own pieces (rooms, exits, cells), as the bake's begin puts them."""
+    from bake.inputs import ingest, input_view
+    ingest._map(tx, input_view.current(tx, map_path, None, os.path.dirname(map_path)))
+
+
 BAKE_ORDER = ("facts", "people")
 ORDERS = (BAKE_ORDER, ("people", "facts"), ("people", "facts", "people"))
 

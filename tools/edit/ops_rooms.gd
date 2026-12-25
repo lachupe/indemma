@@ -9,9 +9,6 @@ const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 # commands"). GeometryOps holds the state; everything here is a static function given the ops, keeping nothing between
 # calls. Callers call them here directly: GeometryOps' forwarders went in FEAT.83 step 6 (R8).
 
-## The rooms stacked over and under a room in its frame and joined to it by ways up and down: what goes with
-## it when it moves, with carry on. Where they stand now, or, `drawn`, where the layout draws them, which is
-## what a drag moves.
 static func with_carried(ops: GeometryOps, group: Array[String], drawn: bool = false) -> Array[String]:
 	var result: Array[String] = group.duplicate()
 	if not ops.carry:
@@ -22,7 +19,7 @@ static func with_carried(ops: GeometryOps, group: Array[String], drawn: bool = f
 		head += 1
 		var cell: Vector3i = RectIndex.authored_cell(ops.layout, room) if drawn else ops.cell_now(room)
 		for direction: String in ["up", "down"]:
-			for other: String in ExitRule.of_room(ops.catalogue.rooms, room, direction):
+			for other: String in ops.catalogue.room_table.leads(room, direction):
 				var there: Vector3i = RectIndex.authored_cell(ops.layout, other) if drawn else ops.cell_now(other)
 				if not other in result and ops.layout.space_of(other) == ops.layout.space_of(room) and there.x == cell.x and there.y == cell.y:
 					result.append(other)
@@ -75,7 +72,7 @@ static func cells_from(cell: Vector3i, size: Vector2i) -> Array[Vector3i]:
 ## centre -- the position's `at` in schema 3 -- is written with the size. `keep` says which corner stays instead,
 ## as the editor's corner handles do: 0 or 1 on each axis, (1, 1) the north-east corner, so that the size and the
 ## centre are one line and one step (msize then mset typed would be two). One by one takes the size off. Where
-## the room's position was made in another frame (kept for when it goes back there, add_rooms_to_space()), that
+## the room's position was made in another frame (a line mput keeps, ops_lift.placed_in()), that
 ## line is left alone and the size grows from the room's cell (`"grow": "ne"`, MapLayout.hand_shift()).
 ## Refused where a room not being sized on the same storey band, a space's footprint or a side way's model
 ## stands where they would take (a room not where the sizing is rough, GeometryOps.rough: a Clash), or for a size out

@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:golem-2",
+ "jobs": [],
+ "models": [
+  {
+   "deleted": "deleted 2026-12-23 by the user's word (\"Drop and delete. They also do not quite fit into the setting\")",
+   "judged_by": "render",
+   "names": [
+    "golem",
+    "stone guardian",
+    "rock golem",
+    "stone giant",
+    "troll"
+   ],
+   "picture": "inventory-1223/stone-guardian",
+   "shows": "hulking golem made of grey boulders",
+   "verdict": "deleted",
+   "was": "meshy/stone-guardian"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "deleted",
+ "subject": {}
+}

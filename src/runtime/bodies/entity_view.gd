@@ -517,6 +517,7 @@ var saddle := BodySaddle.new(self)
 var weapons := BodyWeapons.new(self)
 var fader := BodyFade.new(self)
 var sizing := BodyHold.new(self)
+var finish: String = ""
 ## True while this figure is drawn as a spirit: see BodyMarks.set_spirit().
 var spirit: bool = false
 ## True while a camera looks out through this figure's eyes, and the figure is hidden for it: see
@@ -624,11 +625,14 @@ func configure_creature(appearance: Dictionary, title: String) -> void:
 	var height: float = TypedRead.num(appearance, "height", HEIGHT)
 	_height = height
 	weapons.side = str(appearance.get("side", ""))
+	finish = str(appearance.get("finish", ""))
 	var path: String = str(appearance.get("model", ""))
 	if not BodyModel.build_model(self, path, height):
 		BodyModel.build_capsule(self, MaterialLibrary.standard(tint, 0.65))
 	elif Silhouettes.is_path(path):
 		Silhouettes.paint(model, tint)
+	elif UnseenLook.SKINS.has(finish):
+		UnseenLook.wear(model, finish)
 	var own: Variant = appearance.get("clips", {})
 	if own is Dictionary:
 		var own_clips: Dictionary = own

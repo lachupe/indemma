@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:redwood",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "redwood",
+    "conifer",
+    "tree",
+    "pine"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-lone-redwood",
+   "shows": "tall redwood with a red trunk",
+   "source": "meshy/shortlist-2026-10-07/lone-redwood",
+   "verdict": "candidate",
+   "why": "raw download of 1.3 million triangles (SHORTLIST.md)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

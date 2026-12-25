@@ -42,6 +42,14 @@ class ScratchTree(unittest.TestCase):
         rows, _notes = ac.census_of(self.root, PACKS, tracked=self.tracked)
         return {rel: row["status"] for rel, row in rows.items()}, rows
 
+    def test_a_table_left_unread_names_nothing(self):
+        self.put("src/a.gd", 'const DOORS: String = "res://data/doors.json"\n', True)
+        self.put("data/doors.json", '{"models": {"p/listed_model": {}}}', True)
+        self.put("assets/p/listed_model.glb", b"glTF")
+        self.assertEqual(self.census()[0]["assets/p/listed_model.glb"], "used")
+        rows, _notes = ac.census_of(self.root, PACKS, tracked=self.tracked, unread=("data/doors.json",))
+        self.assertEqual(rows["assets/p/listed_model.glb"]["status"], "unreferenced")
+
     def test_the_statuses(self):
         # a script names a model; its extracted picture and its .import follow it
         self.put("src/a.gd", 'const MODEL: String = "res://assets/p/used.glb"\n# "res://assets/p/commented.glb"\n', True)

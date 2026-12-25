@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:dead-tree-3",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "dead tree",
+    "bare tree",
+    "huorn"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-unnamed-085411",
+   "shows": "bare dead tree with wide crooked branches",
+   "source": "meshy/shortlist-2026-10-07/unnamed-085411",
+   "take_of": "meshy/single-dead-tree-spreading",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

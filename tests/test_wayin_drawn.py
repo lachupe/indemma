@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.planes import mouth_choice as mc  # noqa: E402
 from bake.verification import world_rules  # noqa: E402
+from bake.water import mouth_water  # noqa: E402
 
 
 def edge(room, side, portal, cls="land", into="under", kind="drawn"):
@@ -90,10 +91,18 @@ class Rules(unittest.TestCase):
         self.assertEqual((table["1:north"], table["4:north"]), ({"drawn": "abutment_opening"}, {"drawn": "water_rock"}))
         self.assertIn("abutment_opening", mc.MOUTHS)
 
+    def test_a_way_out_of_a_room_under_the_water_is_its_rock_whatever_the_land_stage_says(self):
+        for doc in ({}, {"unlaid": {"1:west": "under the water"}}, {"unlaid": {"1:west": "water before the side"}},
+                    {"unlaid": {"1:west": "the room has no plate on the land"}}, {"seats": {"1:west": [2.0, 0.0]}}):
+            self.assertEqual(self.word(edge("1", "west", CAVE, cls="underwater"), doc), {"drawn": "knob"}, doc)
+
+    def test_the_land_stage_seats_no_mouth_under_the_water_even_where_the_plate_has_no_water_yet(self):
+        for plate in ({"c": [0, 0]}, {"c": [0, 0], "water": 1.0}):
+            self.assertEqual(mouth_water.excluded({"ground": "underwater"}, plate, {}, None), mouth_water.UNDER, plate)
+
     def test_falls_and_none(self):
         self.assertEqual(self.word(edge("1", "west", CAVE), falls={"1": "w"}), {"drawn": "fall_opening"})
         self.assertEqual(self.word(edge("1", "west", CAVE), {"unlaid": {"1:west": "behind a waterfall"}}), {"drawn": "fall_opening"})
-        self.assertEqual(self.word(edge("1", "west", CAVE), {"unlaid": {"1:west": "under the water"}}), {"drawn": "none", "why": "under water"})
         self.assertEqual(self.word(edge("1", "west", CAVE, cls="water"), {"unlaid": {"1:west": "the room has no plate on the land"}}),
                          {"drawn": "water_rock"}, "a room of a place's own frame has no plate on the land: its rock all the same (with no deck over it)")
         self.assertEqual(self.word(edge("1", "west", {"icon": "town", "piece": "", "gem": "gem.x"})), {"drawn": "none", "why": "a gem is its front"})

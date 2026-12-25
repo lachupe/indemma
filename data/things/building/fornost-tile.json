@@ -75,7 +75,15 @@
    "captures": "storage/captures/fornost-hi3d-2026-10-30/fornost-v21-{south,north,west,east,above}.png",
    "file": "model.glb",
    "job": "keep/hi3d/fornost-v21",
+   "judged_by": "render",
    "md5": "72a03b3cef2ee81d7dd168e5de73a6d8",
+   "names": [
+    "fornost",
+    "ruined city",
+    "ruins"
+   ],
+   "shows": "long low tile of ruined Fornost: broken grey walls and towers on brown ground",
+   "source": "hi3d/fornost-v21",
    "verdict": "rejected",
    "when": "2026-10-30",
    "why": "Hi3D v2.1 fast, four views: the layout holds but soft and blobby, the castle a blur, 991884 triangles though 300000 were asked; 1.60 x 1.14 x 0.35."
@@ -86,14 +94,36 @@
    "captures": "storage/captures/fornost-hi3d-2026-10-30/fornost-v30-{south,north,west,east,above}.png",
    "file": "model.glb",
    "job": "keep/hi3d/fornost-v30",
+   "judged_by": "render",
    "md5": "1a649e5a7952dd13925b45dcc0913f99",
-   "verdict": "rejected for use",
-   "when": "2026-10-30",
-   "why": "tried as gem.fornost (landing s1122i, 2026-11-22) and taken out: the user, in the game: \"It looks real crappy\", \"does not look like it has proper size\", \"the road does a strange turn\" (the tile 20.33 x 15 m at scale 1.0 filled 63% of its 32 x 16 bed, 4.86 m tall, a 0.75 m gatehouse 1.44 m off its side's middle); kept installed (icons_fornost_tile); Fornost gets a new model from a place study",
+   "names": [
+    "fornost",
+    "ruined city",
+    "ruins"
+   ],
    "retired": {
     "when": "2026-12-16",
     "why": "retired, the user, 2026-12-16: \"Oh, replace it, asap.\"; \"codex is out, render the image using meshy\"; \"Oh, do we even use the model?? Because we replaced it with something self built\"; \"There is another one, of rivendell, get rid of both of them, if they are even loaded\" (FEAT.651); Fornost is drawn from fornost_citadel and the other self-built pieces; Fornost_Tile.glb and Fornost_Tile_Image_0.jpg left the release set, the library pack and the catalogue rows (the stand-in, the doors, the piece icons_fornost_tile, the provenance row); the file as installed is kept in keep/meshy/fornost-tile-full"
-   }
+   },
+   "shows": "long low tile of ruined Fornost: broken grey walls and one tall keep on brown ground",
+   "source": "hi3d/fornost-v30",
+   "verdict": "rejected for use",
+   "when": "2026-10-30",
+   "why": "tried as gem.fornost (landing s1122i, 2026-11-22) and taken out: the user, in the game: \"It looks real crappy\", \"does not look like it has proper size\", \"the road does a strange turn\" (the tile 20.33 x 15 m at scale 1.0 filled 63% of its 32 x 16 bed, 4.86 m tall, a 0.75 m gatehouse 1.44 m off its side's middle); kept installed (icons_fornost_tile); Fornost gets a new model from a place study"
+  },
+  {
+   "installed": {
+    "asset": "assets/props/meshy-fornost-1123/Fornost_Town.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "fornost",
+    "walled town",
+    "town"
+   ],
+   "shows": "green-grey walled town with four pointed towers and roofs behind the wall, a first Fornost",
+   "verdict": "rejected",
+   "why": "replaced by the later Fornost models"
   }
  ],
  "pictures": [

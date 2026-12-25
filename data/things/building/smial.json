@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:smial",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Hobbit_Two_Wing.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "smial",
+    "hobbit hole",
+    "hobbit house"
+   ],
+   "shows": "a broad turfed smial with two whitewashed wings, a round blue door in its recessed middle, two chimneys",
+   "source": "meshy/buildings-1123/008-hobbit-two-wing-smial.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

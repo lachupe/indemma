@@ -67,10 +67,26 @@
  "family": "mob",
  "id": "mob:dunadan-ranger",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Ranger_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ranger",
+    "man",
+    "ranger of the north"
+   ],
+   "picture": "tripo/ranger-p1/model-rendered.webp",
+   "shows": "bearded grey-haired ranger in brown leather jerkin with a dark green cloak",
+   "source": "tripo/ranger-p1",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "dúnadan ranger"

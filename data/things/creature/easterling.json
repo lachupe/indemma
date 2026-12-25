@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:easterling",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Easterling_Warrior_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "easterling",
+    "warrior",
+    "soldier",
+    "man"
+   ],
+   "picture": "inventory-1223/easterling-warrior-male-meshy",
+   "shows": "bearded Easterling warrior in conical helm, scale armour and red quilted coat",
+   "source": "meshy/angmar-figures-easterling-warrior-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

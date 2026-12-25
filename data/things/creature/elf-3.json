@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:elf-3",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Elf_Noble_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "elf lady",
+    "noble",
+    "noldor",
+    "woman"
+   ],
+   "picture": "inventory-1223/elf-noble-female-meshy",
+   "shows": "elf lady with long golden hair, white-green gown and pale cloak",
+   "source": "meshy/elven-noldor-figures-elf-noble-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

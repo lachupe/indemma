@@ -116,10 +116,26 @@
  "family": "mob",
  "id": "mob:animated-skeleton",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Bare_Bones_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "skeleton",
+    "undead",
+    "bones"
+   ],
+   "picture": "inventory-1223/bare-bones-tripo",
+   "shows": "bare human skeleton",
+   "source": "tripo-studio/tc1223/finished/P8.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "animated skeleton"

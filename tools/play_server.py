@@ -24,7 +24,9 @@ def main(words=None):
         one.add_argument("--size", default="1600x900")
         if name == "serve":
             one.add_argument("--folder", required=True)
-    one = actions.add_parser("join", help="look into the game the player runs, developer options on")
+            one.add_argument("--port", type=int, default=0)
+    one = actions.add_parser("join", help="look into the game the player runs, its setting Let another client connect on")
+    one.add_argument("--port", type=int, default=0, help="the port of that setting (4242)")
     one.add_argument("--name", default="joined")
     one = actions.add_parser("do")
     one.add_argument("--name", default="play")
@@ -53,12 +55,12 @@ def main(words=None):
         print(json.dumps(answer, ensure_ascii=False, indent=1))
         return 0 if answer["ok"] else 1
     if given.action == "join":
-        answer = front.join(given.name)
+        answer = front.join(given.name, port=given.port)
         print(json.dumps(answer, ensure_ascii=False, indent=1))
         return 0 if answer["ok"] else 1
     if given.action == "serve":
         login = os.path.join(front.storage(), "play-test", "login.env")
-        asyncio.run(server.serve(server.PlayServer(given.name, given.world, given.folder, given.pictures, given.size, login)))
+        asyncio.run(server.serve(server.PlayServer(given.name, given.world, given.folder, given.pictures, given.size, login, port=given.port)))
         return 0
     if given.action == "do":
         answers = front.do(given.name, given.commands)

@@ -89,6 +89,7 @@ class LayoutEditorServerTests(unittest.TestCase):
         return data
 
     def test_open_and_serve_static_files(self):
+        self.assertEqual(self.request("GET", "/health"), (200, {"editor": "layout-editor"}))
         view = self.open_layout()
         self.assertEqual(view["open"], {"requested": DISPLAY, "kind": "space", "id": SPACE, "name": DISPLAY})
         self.assertEqual(view["frame"], {"id": SPACE, "kind": "space", "grid": 1.0})

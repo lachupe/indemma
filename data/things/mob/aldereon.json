@@ -91,10 +91,27 @@
  "family": "mob",
  "id": "mob:aldereon",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Aldereon_Noldo_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "aldereon",
+    "elf",
+    "noldo",
+    "elf lord"
+   ],
+   "picture": "inventory-1223/aldereon-noldo-tripo",
+   "shows": "Aldereon: elf man, black braided hair, white tunic, dark blue cloak",
+   "source": "tripo-studio/supermobs-1119/aldereon",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "aldereon"

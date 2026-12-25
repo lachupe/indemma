@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:elven-wall",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "elven wall",
+    "garden wall",
+    "wall"
+   ],
+   "picture": "inventory-1223/elven-garden-wall",
+   "shows": "straight pale stone block wall with carved vine frieze under the coping",
+   "source": "meshy/elven-garden-wall",
+   "verdict": "rejected",
+   "why": "dropped by the user, 2026-12-23: \"drop, we rendered new ones\"; superseded by the meshy/havens-gate-1223 set"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

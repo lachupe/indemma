@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:elf-14",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Elf_Warrior_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "warrior",
+    "noldor",
+    "man"
+   ],
+   "picture": "inventory-1223/elf-warrior-male-meshy",
+   "shows": "dark-haired elf man with circlet, silver-white coat, grey-green cloak",
+   "source": "meshy/elven-noldor-figures-elf-warrior-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

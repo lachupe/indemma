@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:treehouse",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Treehouse.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "treehouse",
+    "tree platform"
+   ],
+   "shows": "a small plank house on a railed round deck in the fork of an old oak, a rope ladder up to its door",
+   "source": "meshy/buildings-1123/003-treehouse-platform.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

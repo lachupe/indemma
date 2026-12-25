@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:elven-enclosures",
+ "jobs": [],
+ "models": [
+  {
+   "deleted": "deleted 2026-12-23 by the user's word (\"Yes, all broken. Drop and delete all of them fully.\")",
+   "judged_by": "render",
+   "names": [
+    "elven enclosures",
+    "walls",
+    "fence"
+   ],
+   "picture": "inventory-1223/elven-enclosures",
+   "shows": "only flat thin wall runs and pillar stumps lying as L shapes; none of the fences and gates of the picture",
+   "verdict": "deleted",
+   "was": "meshy/elven-enclosures",
+   "why": "mesh is only 0.07 high against 1.9 wide: walls flattened or missing, gates and fences lost; 296k triangles"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "deleted",
+ "subject": {}
+}

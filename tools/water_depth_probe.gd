@@ -29,7 +29,7 @@ func run() -> void:
 		await process_frame
 	if HeadlessWorld.argument("pools") == "1":
 		var found: PackedStringArray = []
-		for id: String in app.catalogue.rooms:
+		for id: String in app.catalogue.room_table.ids():
 			if app.catalogue.field(id, "terrain", "") in Vocab.terrain("open_water") and WaterRooms.pool_shape(app.catalogue, app.overlay, id) != Vector4.ZERO:
 				found.append("%s %s %s" % [id, app.catalogue.field(id, "name", ""), str(WaterRooms.pool_shape(app.catalogue, app.overlay, id).x)])
 		print("lone rooms of open water (pool 1, run 2): %d\n  %s" % [found.size(), "\n  ".join(found)])
@@ -43,7 +43,7 @@ func run() -> void:
 static func survey(tree: SceneTree, explorer: Node3D, rooms: Array[String]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for id: String in rooms:
-		if not explorer.catalogue.rooms.has(id):
+		if not explorer.catalogue.room_table.has(id):
 			push_warning("water_depth_probe: no room %s on this map" % id)
 			continue
 		explorer.navigator.request_room(id, true)

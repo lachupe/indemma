@@ -15,6 +15,7 @@ const THINNED: StringName = &"dial_thinned"
 
 static func mark_landmark(room: Node3D, holder: Node3D) -> void:
 	room.remove_meta(LANDMARK)
+	LabelKinds.held_changed()
 	if holder != null:
 		room.set_meta(LANDMARK, [weakref(holder), holder.scale, MapProps.extent_of(holder).size.y * holder.scale.y,
 			holder.find_children("*", "MeshInstance3D", true, false)])
@@ -24,6 +25,7 @@ static func thin(room: Node3D, holder: Node3D, end: float) -> void:
 	var kept: Array = room.get_meta(THINNED, [])
 	kept.append([weakref(holder), holder.scale, end])
 	room.set_meta(THINNED, kept)
+	LabelKinds.held_changed()
 
 static func size_thinned(room: Node3D, dial: Dictionary, t_of: Callable) -> void:
 	for mark: Array in room.get_meta(THINNED, []):

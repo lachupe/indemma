@@ -23,7 +23,7 @@ func run() -> void:
 	var seen: Dictionary[String, bool] = {}
 	var measured: int = 0
 	var stacks: Dictionary[String, Array] = {}
-	for id: String in laid.catalogue.rooms:
+	for id: String in laid.catalogue.room_table.ids():
 		if not layout.inside_instance(id):
 			continue
 		measured += 1

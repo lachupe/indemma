@@ -1,0 +1,45 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:prancing-pony",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "prancing pony",
+    "inn",
+    "tavern",
+    "house",
+    "building"
+   ],
+   "picture": "inventory-1223/bree-prancing-pony",
+   "shows": "three-storey half-timbered inn, pale blue walls, white horse sign, door in gable end",
+   "source": "meshy/bree-prancing-pony",
+   "take_of": "meshy/bree-prancing-pony-front",
+   "verdict": "candidate",
+   "why": "earlier take of meshy/bree-prancing-pony-front (that one is installed); meshy-t2 take, same picture as meshy/bree-prancing-pony-latest; blurrier windows and sign"
+  },
+  {
+   "installed": {
+    "asset": "assets/town/meshy-mannish/Prancing_Pony_Inn.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "prancing pony",
+    "inn",
+    "tavern"
+   ],
+   "shows": "long half-timbered inn of three storeys under a shingle roof with dormers and a porch, the Prancing Pony of Bree",
+   "source": "meshy/bree-prancing-pony-front",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

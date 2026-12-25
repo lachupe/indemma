@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:elf-16",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Elf_Warrior_Female_2_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "elf woman",
+    "warrior"
+   ],
+   "picture": "inventory-1223/elf-warrior-female-2-tripo",
+   "shows": "elf woman with long blonde braid in green leather and mail",
+   "source": "tripo-studio/player-bodies/pb11",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

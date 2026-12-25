@@ -74,10 +74,27 @@
  "family": "mob",
  "id": "mob:erestor-the-high-mage-of-rivendell",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Eldar_Loremaster_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "loremaster",
+    "scholar",
+    "sage"
+   ],
+   "picture": "inventory-1223/eldar-loremaster-tripo",
+   "shows": "elf scholar with long black hair, long dark blue robe, medallion",
+   "source": "tripo-studio/tc1222f/finished/F03-elven-loremaster.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "erestor the high mage of rivendell"

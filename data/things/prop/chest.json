@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:chest",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "chest",
+    "treasure chest"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-medieval-dungeon-ches",
+   "shows": "orange wooden chest with heavy iron bands",
+   "source": "meshy/shortlist-2026-10-07/medieval-dungeon-ches",
+   "verdict": "candidate",
+   "why": "cartoonish orange"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

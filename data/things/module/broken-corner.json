@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:broken-corner",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven/corner-broken.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "broken corner",
+    "broken pillar",
+    "corner post"
+   ],
+   "shows": "grey dwarven corner pillar of square blocks, broken off at the top, a fallen block at its foot",
+   "source": "meshy/kit-dwarven/corner-broken",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:treebeard",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Treebeard_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "treebeard",
+    "ent",
+    "treant",
+    "tree",
+    "fangorn"
+   ],
+   "picture": "inventory-1223/treebeard-tripo",
+   "shows": "old ent: man-shaped mossy tree with long beard of lichen",
+   "source": "tripo-studio/tc1222d/finished/treebeard.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

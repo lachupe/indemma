@@ -108,7 +108,23 @@
  "family": "mob",
  "id": "mob:elven-guard",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Silvan_Warden_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "elf",
+    "elven guard",
+    "wood-elf"
+   ],
+   "picture": "things/mob/elven-guard-model",
+   "shows": "elven guard, blonde hair, green tunic, white trousers, grey cloak",
+   "source": "tripo-studio/people-1/elven-guard",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "people-1",
@@ -119,7 +135,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "elven guard"

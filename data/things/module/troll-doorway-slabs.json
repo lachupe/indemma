@@ -41,7 +41,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-012-troll-doorway-slabs",
+   "judged_by": "render",
    "md5": "356563db88aa730ba4a9e218252a987b",
+   "names": [
+    "troll doorway",
+    "stone slabs",
+    "opening"
+   ],
+   "shows": "doorway of huge rough stone slabs, two uprights and a lintel",
+   "source": "meshy/ks2-012-troll-doorway-slabs",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed uniformly scaled by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

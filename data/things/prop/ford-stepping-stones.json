@@ -41,7 +41,14 @@
     "pack": "meshy-urgent-batch-2-2026-11-07"
    },
    "job": "urgent-ford-stepping-stones",
+   "judged_by": "render",
    "md5": "16bd66983f0b05871cde48fddb28e40c",
+   "names": [
+    "stepping stones",
+    "ford"
+   ],
+   "shows": "row of flat mossy stepping stones across a ford",
+   "source": "meshy/urgent-ford-stepping-stones",
    "verdict": "accepted",
    "when": "2026-11-07",
    "why": "looks right against its picture; good; five stones on a thin base plate; 2966 triangles, never decimated"

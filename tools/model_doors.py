@@ -41,6 +41,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [HERE]
 
+from bake.room_rules.model_doors import SHELLS  # noqa: E402
 from bake.room_rules.side_records import kit_house  # noqa: E402
 from tools import doorway_openings  # noqa: E402  (the glb reader and the leaf outline measure: one measurer of a leaf's form)
 
@@ -144,10 +145,11 @@ def table(root=HERE):
     models = {name: measure(os.path.join(root, "assets", name + ".glb"), recorded.get(name, ())) for name in names(root)}
     with open(os.path.join(root, "data", "house_kit", "standing.json")) as handle:
         models.update(json.load(handle))
-    for path in sorted(glob.glob(os.path.join(root, "data", "house_kit", "plain", "*.json"))):
-        with open(path) as handle:
-            plan = json.load(handle)
-        models[kit_house.FOLDER + os.path.basename(path)] = {key: plan[key] for key in ("size", "faces", "doorways")}
+    for folder in (kit_house.FOLDER, SHELLS):
+        for path in sorted(glob.glob(os.path.join(root, folder.removeprefix("res://"), "*.json"))):
+            with open(path) as handle:
+                plan = json.load(handle)
+            models[folder + os.path.basename(path)] = {key: plan[key] for key in ("size", "faces", "doorways")}
     return models
 
 
@@ -166,6 +168,10 @@ def seat_models(world_dir):
     return sorted(out)
 
 
+def vanishing(kept, made):
+    return [k for k in sorted(kept) if k not in made and not k.startswith("res://")]
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true")
@@ -173,9 +179,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     made = table()
     path = os.path.join(HERE, OUT)
+    with open(path) as handle:
+        kept = json.load(handle).get("models", {})
+    lost = vanishing(kept, made)
+    if lost:
+        print("model_doors: refused, %d rows would vanish because their model files are absent here (first: %s); run it where assets/ holds the models" % (len(lost), lost[0]))
+        return 2
     if args.check:
-        with open(path) as handle:
-            kept = json.load(handle).get("models", {})
         wrong = [k for k in sorted(set(kept) | set(made)) if kept.get(k) != made.get(k)]
         for k in wrong:
             print("model %s: table %s, mesh %s" % (k, kept.get(k), made.get(k)))

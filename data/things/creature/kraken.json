@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:kraken",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Fornost_Cephalopod_Meshy.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "kraken",
+    "octopus",
+    "squid",
+    "cephalopod"
+   ],
+   "picture": "beasts/kraken/kraken",
+   "shows": "dark green octopus-like sea monster, arms spread",
+   "source": "meshy/kraken",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

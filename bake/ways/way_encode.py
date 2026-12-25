@@ -144,6 +144,8 @@ def encode(direction, place, kept=()):
         row["plate_fit"] = str(place["plate_fit"])
     if "small_kind" in place:
         row["small_kind"] = str(place["small_kind"])
+    if "in_passage" in place:
+        row["in_passage"] = str(place["in_passage"])
     row["branch"] = str(place.get("branch", place.get("placed_by", "")))
     if "passage" in place:
         row["passage"] = place["passage"]

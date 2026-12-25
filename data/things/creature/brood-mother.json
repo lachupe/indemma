@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:brood-mother",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Brood_Mother_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "brood mother",
+    "spider",
+    "spider queen",
+    "giant spider"
+   ],
+   "picture": "inventory-1223/brood-mother-tripo",
+   "shows": "huge grey-brown spider with swollen pale egg-like abdomen",
+   "source": "tripo-studio/tc1221/finished/055-great-brood-mother.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

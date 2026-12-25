@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:half-elf",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Half_Elf_Caster_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "half-elf",
+    "caster",
+    "woman"
+   ],
+   "picture": "inventory-1223/half-elf-caster-female-meshy",
+   "shows": "woman in grey hood and cloak, black braids, blue-grey dress, pendant",
+   "source": "meshy/elven-noldor-figures-half-elf-caster-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

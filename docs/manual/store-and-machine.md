@@ -139,7 +139,7 @@ source tools/machine.sh              # in a script: sets NICE, SCRATCH, TMPDIR, 
 | `NICE` | niceness of tests, probes, builds, bakes (0) |
 | `SCRATCH` | base folder for temporary files (`<storage>/tmp`, never `/tmp`); `tools/machine.sh` scopes `$SCRATCH` and `$TMPDIR` to `<base>/<agent>/<session>/<ticket>` using `INDEMMA_AGENT`/`INDEMMA_HARNESS`, `INDEMMA_SESSION_NAME`/`INDEMMA_SESSION_ID` (fallback: worktree name), and `INDEMMA_TICKET` (fallback: branch ticket/name or `general`). Setting `SCRATCH` in the environment uses that exact path unchanged. Inspect and sweep with `python3 tools/sweep_scratch.py`. |
 | `BAKE_WORKERS`, `BAKE_JOBS` | processes of the surface bake, of the one-core passes (all cores) |
-| `DEV_MODE` | 1: the game starts in developer mode, for the editor commands (0; never in a script run) |
+| `DEV_MODE` | 1: the game starts with the developer options on (0; never in a script run) |
 | `GODOT_SLOT_GB` | the charge of a command with no measured peak, and the unit of the memory budget of commands side by side: min(GODOT_SLOTS, MemTotal / this) x this GB (4.5; 0 for no memory budget); [memory](#godot-slots-and-memory) |
 | `GODOT_SLOT_LOAD` | no new Godot while the 1-minute load average is over this (12, the laptop's heat guard; 0 = off; PERF.51 rule A) |
 | `GODOT_SLOT_PACKAGE_RESERVE` | slots a running landing package keeps for its own jobs; other sessions may take the rest (2; PERF.51 rule C) |
@@ -154,6 +154,7 @@ source tools/machine.sh              # in a script: sets NICE, SCRATCH, TMPDIR, 
 | `CAPTURES` | `ask`\|`ok`: may an agent take off-screen pictures (xvfb, a GPU run) unasked (`ask`: only when requested) |
 | `DISK_FLOOR_GB` | free GB a landing keeps: below it `land.sh` and `land_package.sh` make no new worktree and start no bake, and say so (40; 0 turns it off) |
 | `FAR_TILES` | `on`\|`off`: may the bake's far step (`bake/far/far_levels.py`) draw far tiles here, on a capture-class GPU (`off`); `bake/release.sh --run` refuses at its start where it is `off` |
+| `REHEARSAL_KEEPS` | most kept rehearsal folders in one `--out` folder, for all sessions together (4); at the limit folders without a maker, then those of ended sessions, give way; never the new folder or a red run of a live session, and when nothing may give way the rehearsal is not run, naming the folders |
 | `ROLE` | `integrator`\|`worker`: whether sessions on this machine land and push main (`worker`; no landing script reads it yet, FEAT.449) |
 | `TEST_HOST` | the test machine's ssh name when it is not this one (empty: here) |
 
@@ -181,7 +182,7 @@ tools/godot_slot.sh --exclusive ./run.sh --headless --import        # waits for 
 
 `GODOT_SLOTS` caps how many commands run at once; memory is a separate budget of min(`GODOT_SLOTS`, MemTotal / `GODOT_SLOT_GB`)
 x `GODOT_SLOT_GB` GB (24 GB on a 30 GB machine with 8). Each command is charged its own measured peak: the largest `peak=` of
-its last five passed runs (the script a Godot ran, else the command's first words, as runs.log's `cmd=`), plus 15 %, kept in
+its last five passed runs (the script a Godot ran, else the command's first words, as runs.log's `cmd=`), plus 5 %, kept in
 `<git common dir>/godot-slots/peaks.json` by `bake/shared/slot_charge.py` (godot_slot.sh notes each passed run). A failed or
 cut run never lowers a charge. One that held more than the charge of the passed runs raises it for the command's next five tries
 (`peaks-failed.json` beside it); a try is a run, or a start given up for memory, so the charge falls again even where it lets
@@ -232,7 +233,7 @@ Never bypass it, and never take another session's lock.
 | `./run_core.sh` | the game with MMapper's core built in (`./run.sh -- --link=embedded`, other arguments passed on): connects to MUME itself, `mume.org` 4242 with TLS; `-- --mume-host=H --mume-port=P [--mume-insecure]` for another; stops with a message where `native/bin/libmumecore_godot.so` is missing ([two transports](../current/session-and-protocol.md#two-transports)) |
 | `./run.sh -- --link=embedded\|websocket` | the link's transport for this run; without it the setting `"link"` in `user://map-loader.json`, else the WebSocket |
 | `./run.sh --room-budget-gb=4` | cap the game's room buffer |
-| `./run.sh --display-driver x11 --rendering-method mobile --script ...` | with `xvfb-run -a`, an off-screen run on a chosen renderer |
+| `./run.sh --display-driver x11 --rendering-method mobile --script ...` | with `tools/xvfb.sh`, an off-screen run on a chosen renderer |
 
 Scripts and imports are killed after `INDEMMA_TIMEOUT` seconds (900, 0 for none; exit 124). A tool's log goes to
 `INDEMMA_TOOL_LOGS` (kept a week). Without `--headless`, `DISPLAY` stays set: a window can open.
@@ -280,7 +281,7 @@ INDEMMA_ROOM_BUDGET_GB=0.5 ./run.sh --headless --script tools/long_frames_probe.
 
 **See**: a table per place and phase, and the frames over the limit with their owners. `--route=a>b>c` walks given
 rooms; `--live`, `--discovery`, `--crowd=N` change the load; for the renderer's part wrap it in
-`xvfb-run -a -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 --rendering-method mobile ...`.
+`tools/xvfb.sh -s "-screen 0 1280x800x24" env -u WAYLAND_DISPLAY ./run.sh --display-driver x11 --rendering-method mobile ...`.
 Headless numbers say nothing about the GPU. **Trap**: a timing taken on a busy machine is not a measurement; see the
 idle rule in [tests-and-gates.md](tests-and-gates.md#timing-checks-warn).
 

@@ -20,13 +20,16 @@ each, are in docs/tasks/player-bodies/README.md.
     tools/player_bodies.py intake [--from DIR] [--dry]
                                                  take Tripo zips or GLBs named with a body's code (pb01..) from the downloads
                                                  folder into keep/tripo-studio/player-bodies/<code>/
-    tools/player_bodies.py install CODE NAME [--park FILE ...] [--zip FILE] [--fingers Right[:Ring,Pinky]]
+    tools/player_bodies.py install CODE NAME --shows WORDS [--names WORD,WORD] [--park FILE ...] [--zip FILE]
+                                      [--fingers Right[:Ring,Pinky]]
                                                  the body's newest zip in keep/ as assets/creatures/tripo/players/
                                                  NAME.glb: refused without a rig; 1K with its 2K/4K tiers, its portrait's
                                                  `body` (assets/ui/avatars/index.json, the one list of player bodies),
                                                  the earlier body --park names added to the race's parked_bodies in
                                                  data/races.json; then ./run.sh --headless
                                                  --import, the gate, tools/store.sh push --only=creatures,texture_variants;
+                                                 --shows and --names say what the body shows and how somebody would
+                                                 search it (its race is added), kept in the things database;
                                                  --fingers SIDE[:FINGER,...] (repeatable) first gives that hand's finger
                                                  skin back to the finger it lies on (tools/blender/finger_weights.py),
                                                  for a body whose finger-tip check fails (pb10, 2026-12-20)
@@ -50,6 +53,9 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+from thingsdb import core  # noqa: E402
+
 from bake.shared import paths as store_paths  # noqa: E402
 
 PLAN = os.path.join(ROOT, "data", "players", "body-plan.json")
@@ -306,11 +312,15 @@ def set_list(text, race_id, field, paths):
     return text[:start] + block + text[end:]
 
 
-def install(code, name, park, chosen, fingers=()):
+def install(code, name, park, chosen, fingers=(), shows="", names=()):
     plan = read(PLAN)
     body = next((b for b in plan["bodies"] if b["code"] == code), None)
     if body is None:
         sys.exit("player_bodies.py: no body %s in the plan" % code)
+    try:
+        names = core.body_names(shows, [*names, body["race"]])
+    except ValueError as lacking:
+        sys.exit("player_bodies.py: %s" % lacking)
     zips = [m for m in body["models"] if "zip" in m]
     model = next((m for m in zips if os.path.basename(m["zip"]) == chosen), None) if chosen else \
         max(zips, key=lambda m: m["at"], default=None)
@@ -355,6 +365,7 @@ def install(code, name, park, chosen, fingers=()):
         model["fingers"] = {"hands": list(fingers), "moved": [f["moved"] for f in fixed],
                             "tips_set": [t for f in fixed for t in f["tips_set"]]}
     write(PLAN, plan)
+    core.record_body(path, shows, names, source=os.path.dirname(model["zip"]))
     earlier = []
     for where, key in (("index.json", "avatars"), ("prompts.json", "assets")):
         table = read(os.path.join(AVATARS, where))
@@ -517,6 +528,8 @@ def main():
     put = sub.add_parser("install")
     put.add_argument("code")
     put.add_argument("name", help="the body's file name without .glb, e.g. Orc_Scout_Male_Tripo")
+    put.add_argument("--shows", help="what the body really shows, in plain words (required)")
+    put.add_argument("--names", default="", help="the ordinary names somebody would search, comma-separated")
     put.add_argument("--park", action="append", default=[], help="an earlier body's file name it replaces")
     put.add_argument("--zip", default="", help="which of the body's zips (default: the newest)")
     put.add_argument("--fingers", action="append", default=[],
@@ -532,7 +545,7 @@ def main():
     elif args.command == "body-proportions":
         body_proportions(set(args.codes), args.dry)
     elif args.command == "install":
-        install(args.code, args.name, args.park, args.zip, args.fingers)
+        install(args.code, args.name, args.park, args.zip, args.fingers, args.shows, args.names.split(","))
     else:
         intake(args.source or store_paths.downloads(), args.dry)
 

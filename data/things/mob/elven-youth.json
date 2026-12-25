@@ -78,10 +78,27 @@
  "family": "mob",
  "id": "mob:elven-youth",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Silvan_Youngling_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "elven youth",
+    "silvan elf",
+    "young elf"
+   ],
+   "picture": "inventory-1223/silvan-youngling-tripo",
+   "shows": "young blond elf man, long hair, olive sleeveless jerkin, grey shirt",
+   "source": "tripo-studio/tc1222/finished/C21-elven-youth.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "elven youth"

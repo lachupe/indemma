@@ -19,6 +19,9 @@ KIND = "side_tile:rec"
 STEP = "side_tile"
 MAGIC = b"STP1"
 LAND_MARGIN = 10.0
+RECORD = np.dtype([("mesh", "u1"), ("role", "u1"), ("x", "<u2"), ("y", "<u2"), ("z", "<i2"), ("yaw", "<u2"), ("w", "<u2"),
+                   ("h", "<u2"), ("rgb", "u1", 3), ("edge", "<u4"),
+                   ("variant", "u1")])
 FINE = np.dtype("<f2")
 ROLE_MASK = 0x7F
 CLOSES_BIT = 0x80
@@ -88,8 +91,11 @@ def encode(frame, storey, x, y, size, meshes, roles, edges, flags, rec, kits, la
     plain_roles = rec["role"] & ROLE_MASK
     used_roles, role_at = np.unique(plain_roles, return_inverse=True)
     used_edges, edge_at = np.unique(rec["edge"], return_inverse=True)
-    out = np.array(rec, copy=True)
-    out["mesh"] = mesh_at
+    if len(used_meshes) > 256:
+        raise ValueError("side tile %s|%d|%d|%d: %d meshes, a tile's own mesh number is a byte" % (frame, storey, x, y, len(used_meshes)))
+    out = np.zeros(len(rec), RECORD)
+    for name in RECORD.names or ():
+        out[name] = rec[name] if name != "mesh" else mesh_at
     out["role"] = role_at.astype(np.uint8) | (rec["role"] & CLOSES_BIT)
     out["edge"] = edge_at
     land_head, land_body = (None, b"") if land is None else land.part(x, y, size)
@@ -107,8 +113,8 @@ def decode(data):
     head = json.loads(data[8:8 + size])
     at = 8 + size
     count = int(head["count"])
-    rec = np.frombuffer(data, side_pieces_file.RECORD, count, at)
-    at += count * side_pieces_file.RECORD.itemsize
+    rec = np.frombuffer(data, RECORD, count, at)
+    at += count * RECORD.itemsize
     kits = bytes(data[at:at + int(head["kits"])])
     at += int(head["kits"])
     land = head["land"]

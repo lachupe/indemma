@@ -59,7 +59,8 @@ PIECES = "data/props/imported_pieces.json"
 RULES = "data/props/rules.json"
 FAMILIES = "data/props/side_families.json"
 UNUSED = ("rule-only", "unused")
-CATALOGUE_ONLY = frozenset({"model_doors:models", "model_stand_ins:models", "tree_trial:_comment"})
+CATALOGUE_ONLY = frozenset({"model_doors:models", "model_stand_ins:models", "tree_trial:_comment", "library:images"})
+CATALOGUE_FILES = ("data/model_doors.json", "data/render/model_stand_ins.json", "data/images/library.json")
 STATUSES = ("drawn", "may", "named", "rule-only", "unused")
 
 
@@ -217,10 +218,10 @@ def edge_uses(uses, edges):
         face = edge.get(portal.get("face") or "a")
         for field in ("model", "entrance_model", "in_piece"):
             uses.use(face, portal.get(field), True, "portal " + field)
-        doorway = edge.get("doorway") or {}
-        if doorway.get("file"):
-            for room in (edge.get("a"), edge.get("b")):
-                uses.use(room, "res://assets/%s.glb" % doorway["file"], True, "doorway")
+        for doorway in (edge.get(name) or {} for name in ("doorway", "doorway_a", "doorway_b")):
+            if doorway.get("file"):
+                for room in (edge.get("a"), edge.get("b")):
+                    uses.use(room, "res://assets/%s.glb" % doorway["file"], True, "doorway")
 
 
 def socket_uses(uses, surface):

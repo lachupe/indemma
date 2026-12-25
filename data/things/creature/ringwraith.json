@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:ringwraith",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Ringwraith_Wraith_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ringwraith",
+    "nazgul",
+    "black rider",
+    "wraith",
+    "hooded figure"
+   ],
+   "picture": "inventory-1223/ringwraith-wraith-male-meshy",
+   "shows": "black hooded figure with empty face, ragged black robe and iron gauntlets",
+   "source": "meshy/angmar-figures-ringwraith-wraith-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

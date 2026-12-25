@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:table",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "table",
+    "stools"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-rustic-wooden-table-a",
+   "shows": "plank table with two round stools",
+   "source": "meshy/shortlist-2026-10-07/rustic-wooden-table-a",
+   "take_of": "meshy/single-wooden-table-stools",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

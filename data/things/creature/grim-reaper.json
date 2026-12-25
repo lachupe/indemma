@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:grim-reaper",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Grim_Reaper_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "grim reaper",
+    "death",
+    "undead",
+    "shadowy priest",
+    "skeleton"
+   ],
+   "picture": "inventory-1223/grim-reaper-meshy",
+   "shows": "grim reaper: black hooded robe, skull face, bone hands",
+   "source": "meshy/grim-reaper",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

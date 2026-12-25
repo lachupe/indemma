@@ -1,0 +1,33 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:hobbit-5",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Hobbit_Caster_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit",
+    "halfling",
+    "hobbit woman",
+    "caster",
+    "healer",
+    "housewife"
+   ],
+   "picture": "inventory-1223/hobbit-caster-female-meshy",
+   "shows": "hobbit woman in a yellow checked dress, brown shawl, apron and white cap, front and back views",
+   "source": "meshy/hobbit-figures-hobbit-caster-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

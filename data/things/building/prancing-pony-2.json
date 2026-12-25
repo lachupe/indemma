@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:prancing-pony-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "prancing pony",
+    "inn",
+    "tavern",
+    "house",
+    "building"
+   ],
+   "picture": "inventory-1223/bree-prancing-pony-latest",
+   "shows": "three-storey half-timbered inn, pale blue walls, clear white horse sign, door in gable end",
+   "source": "meshy/bree-prancing-pony-latest",
+   "take_of": "meshy/bree-prancing-pony-front",
+   "verdict": "candidate",
+   "why": "earlier take of meshy/bree-prancing-pony-front (that one is installed); same picture as meshy/bree-prancing-pony"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

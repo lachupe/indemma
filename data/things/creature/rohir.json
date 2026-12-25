@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:rohir",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Man_Rohir_Warrior_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "rohir",
+    "rohan",
+    "man",
+    "warrior",
+    "player body"
+   ],
+   "picture": "inventory-1223/man-rohir-warrior-male-tripo",
+   "shows": "blond bearded man of Rohan, green and brown tunic, belt, tall boots",
+   "source": "tripo-studio/player-bodies/pb40",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

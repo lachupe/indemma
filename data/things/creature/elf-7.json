@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:elf-7",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Elf_Sage_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "sage",
+    "loremaster",
+    "scholar"
+   ],
+   "picture": "inventory-1223/elf-sage-male-meshy",
+   "shows": "silver-haired elf man in green coat with scroll satchel",
+   "source": "meshy/elven-noldor-figures-elf-sage-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

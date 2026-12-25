@@ -82,10 +82,41 @@
  "family": "mob",
  "id": "mob:mrak-the-orkish-shaman",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Orc_Warrior_Caster_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "shaman",
+    "warrior"
+   ],
+   "picture": "inventory-1223/orc-warrior-caster-male-tripo",
+   "shows": "bald bearded orc with red scarf and sash",
+   "source": "tripo-studio/player-bodies/pb28",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Orc_Warrior_Shaman_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "shaman",
+    "warrior"
+   ],
+   "picture": "inventory-1223/orc-warrior-shaman-male-tripo",
+   "shows": "bald bearded orc with red scarf and sash",
+   "source": "tripo-studio/player-bodies/pb28",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "mrak the orkish shaman"

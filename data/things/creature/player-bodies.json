@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:player-bodies",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "player bodies",
+    "players",
+    "repaint",
+    "characters"
+   ],
+   "picture": "inventory-1223/player-bodies-installed-1223",
+   "shows": "set of 31 repainted player bodies: men, elves, dwarves, hobbit, Black Numenoreans, orcs, uruks, trolls",
+   "source": "tripo-studio/player-bodies/installed-1223",
+   "verdict": "candidate",
+   "why": "copy of what is installed: all 93 glb files (main, high, medium) byte-identical to assets"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

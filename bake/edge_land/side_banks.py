@@ -1,14 +1,14 @@
 """The river's bank on each side of a room (FEAT.586): the rule is bank() (the room's own row of the land's `borders.banks`, else the back
 row of the first room beside that side), resolved once with the rooms beside each side as the layout holds them (the `layout_room` pieces,
-bake/room_rules/room_facts/layout.py beside()). The step `side_bank` reads the `layout_room` pieces through its Dirty and the land folder's surface.json
+bake/room_rules/room_facts/layout.py beside()). The step `side_bank` reads the `layout_room` pieces through its Dirty, the rooms' map ids (bake/shared/room_ids.py) and the land folder's surface.json
 (the planes stage's own file), and puts one piece of kind `side_bank.<stage>` (kind()) a room keyed by the room (stage `land`, the release's step 5, or
 `bake` for the tiers with no tile pieces, bake/shared/tile_keep.py stage_name()), only rooms with a bank on some side, and one piece
 keyed MADE saying the stage was made. The edge step reads those pieces; the world
 folder's side_banks.json {"schema", "banks": {room id: [w, n, e, s]}} and its row file (bake/shared/game_rows.py), which the game reads, are
 exported from the stage's pieces by the planes stage.
 
-    python3 -m bake.edge_land.side_banks --map=M --land=DIR --stage=S [--store=P]         (the pieces only: no file is written)
-    run(folder, map_path, stage, store=None, export=True) -> rooms with a bank
+    python3 -m bake.edge_land.side_banks --land=DIR --stage=S [--store=P]         (the pieces only: no file is written)
+    run(folder, stage, store=None, export=True) -> rooms with a bank
 """
 from __future__ import annotations
 
@@ -16,13 +16,14 @@ import argparse
 import json
 import sys
 
+from bake.shared import room_ids
 from bake.shared.world_io import as_folder
 
 KIND = "side_bank"
 MADE = "made"
 LAYOUT = "layout_room"
 META = "meta"
-INPUTS = (LAYOUT,)
+INPUTS = (LAYOUT, room_ids.KIND)
 FILE = "side_banks.json"
 TABLE = "banks"
 SCHEMA = 1
@@ -75,15 +76,13 @@ def table(banks, beside):
     return out
 
 
-def beside_of(d, map_path):
+def beside_of(d):
     """{room id: its beside lists} of the `layout_room` pieces `d` (a Dirty declaring them) reads."""
-    from bake.inputs import room_reading
-    from bake.shared import keys as keys_mod
     from bake.shared.store import load
-    ids = {key: str(mm_id) for mm_id, key in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
     views = {key: load(data) for key, data in d.all_bytes(LAYOUT).items() if key != META}
     if not views:
         raise NoLayout("side_banks: the store holds no layout_room pieces (bake/layout_rooms/transform_layout_rooms.py)")
+    ids = room_ids.ids_of(d.store.reader())
     lost = sorted(set(views) - set(ids))
     if lost:
         raise NoRoom("side_banks: layout_room pieces of rooms the map lacks: %s" % ", ".join(lost[:5]))
@@ -96,11 +95,12 @@ def pieces(stage, store=None):
     return Dirty(kind(stage), INPUTS, store=store)
 
 
-def run(folder, map_path, stage, store=None, say=print, export=True):
+def run(folder, stage, store=None, say=print, export=True):
+    """The banks of the land in `folder`, put as the stage's pieces."""
     world = as_folder(folder)
     d = pieces(stage, store)
     try:
-        made = put(stage, table(banks_of(world), beside_of(d, map_path)), d, say)
+        made = put(stage, table(banks_of(world), beside_of(d)), d, say)
     finally:
         d.close()
     if export:
@@ -147,7 +147,6 @@ def write(world, made):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="The river banks of each room as `side_bank` pieces (FEAT.586).")
-    parser.add_argument("--map", required=True)
     parser.add_argument("--land", required=True, help="the land folder whose surface.json holds borders.banks")
     parser.add_argument("--stage", required=True, help="the name of the pieces: land (the release's, step 5)")
     parser.add_argument("--store", default=None)
@@ -155,8 +154,8 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
-        run(a.land, a.map, a.stage, store, export=False)
-    except (NoLayout, NoRoom) as error:
+        run(a.land, a.stage, store, export=False)
+    except (NoLayout, NoRoom, room_ids.NoRooms) as error:
         print("side_banks: %s; nothing put" % error, file=sys.stderr)
         return 1
     finally:

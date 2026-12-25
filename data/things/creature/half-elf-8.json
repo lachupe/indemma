@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:half-elf-8",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Half_Elf_Thief_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "half-elf",
+    "woman",
+    "thief"
+   ],
+   "picture": "inventory-1223/half-elf-thief-female-tripo",
+   "shows": "dark-braided woman in dark leathers and grey-green cloak",
+   "source": "tripo-studio/player-bodies/pb36",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -1,0 +1,26 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:blackthorn-3",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "blackthorn",
+    "thorn bush",
+    "bush"
+   ],
+   "shows": "dense dark green thorn bush with small blue sloes",
+   "source": "meshy/models1121-011-blackthorn-thorn-scrub-r2",
+   "verdict": "rejected"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

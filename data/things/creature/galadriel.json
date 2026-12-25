@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:galadriel",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Galadriel_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "galadriel",
+    "elf",
+    "elf woman",
+    "lady",
+    "queen"
+   ],
+   "picture": "inventory-1223/galadriel-tripo",
+   "shows": "elf woman, very long golden hair, white gown with wide sleeves and grey girdle",
+   "source": "tripo-studio/tc1221/finished/013-galadriel.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

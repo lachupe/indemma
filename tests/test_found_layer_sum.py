@@ -21,7 +21,7 @@ from unittest import mock
 from bake import bake_inputs, step_folders
 from bake.inputs import spaces
 from bake.inputs import ingest
-from bake.layout_py import found_fresh, found_tool, layout_found, layout_load, overlay_load, space_rules_load
+from bake.layout_py import found_fresh, overlay_load
 from bake.shared import call_cache, code_ran, found_layer, manifest, reads
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -200,15 +200,13 @@ class Layer(Folder):
 
     def readers(self):
         """What the bake's readers see of the file: each is the accessor's view or a shape made of it alone."""
-        return {"load": found_layer.load(self.path), "found_part": spaces.found_part(self.path),
-                "layout": layout_found.read(self.path)}
+        return {"load": found_layer.load(self.path), "found_part": spaces.found_part(self.path)}
 
     def test_the_readers_see_the_view(self):
         self.write(FOUND)
         view = found_layer.view(FOUND)
         self.assertEqual(found_layer.load(self.path), view)
         self.assertEqual(spaces.found_part(self.path), spaces.found_read(view))
-        self.assertEqual(json.loads(json.dumps(layout_found.read(self.path))), json.loads(json.dumps(floats(view))))
         self.assertNotIn("held", view)
         self.assertNotIn("retired", view)
         self.assertNotIn("made", view["found"])
@@ -332,32 +330,6 @@ class Stamps(Folder):
                 with self.assertRaises(found_fresh.StaleAuthoring):
                     found_fresh.check_found(self.path, dict(today, **{name: "other"}))
 
-    def test_step_8s_found_path_carries_the_stamps_to_the_space_rules(self):
-        """found_tool.land() (step 8's found path) lays the file's view with its stamps, so space_rules_load.for_load() reads the
-        rules and the layers the file was made with, never an empty stamp."""
-        self.write(FOUND)
-        laid = []
-
-        class Stop(Exception):
-            pass
-
-        def load(*_args, found=None, found_stamps=None, **_kwargs):
-            overlay = overlay_load.make_overlay({})
-            with mock.patch.object(overlay_load, "bind_found"):
-                overlay_load.lay_found(overlay, found, found_stamps, None)
-            laid.append(overlay)
-            raise Stop()
-        with mock.patch.object(layout_load, "load", side_effect=load), self.assertRaises(Stop):
-            found_tool.land("map.xml", self.project, {}, self.path, "", "", None, None)
-        props = laid[0].props
-        self.assertEqual(props["_found_stamps"], found_layer.stamps(FOUND))
-        self.assertEqual(space_rules_load.check(props["found"], props["_found_stamps"], "rules-1")["state"], "fresh")
-        self.assertEqual(space_rules_load.check(props["found"], props["_found_stamps"], "rules-2")["state"], "rules changed")
-
-    def test_a_found_layer_is_never_laid_without_its_stamps(self):
-        with self.assertRaises(TypeError):
-            overlay_load.lay_found(overlay_load.make_overlay({}), found_layer.view(FOUND), None, None)
-
     def test_every_reader_refuses_a_missing_found_layer(self):
         """Each bake reader of the found layer, handed a path where there is none, refuses: none reads it as empty."""
         from bake.cave_shell import masonry
@@ -366,11 +338,13 @@ class Stamps(Folder):
         from bake.side_pieces import side_bodies, side_miniature
         from bake.surface import road_surfaces
         hand = os.path.join(self.project, "no-hand.json")
+        with open(os.path.join(self.project, overlay_load.SPACE_IDS), "w") as handle:
+            json.dump({"ids": {}}, handle)
         readers = {
             "found_layer.load": lambda: found_layer.load(self.path),
             "spaces.found_part": lambda: spaces.found_part(self.path),
             "spaces.bake_paths": lambda: spaces.bake_paths(None, self.path),
-            "layout_found.read": lambda: layout_found.read(self.path),
+            "overlay_load.load_files": lambda: overlay_load.load_files(None, self.project, layers=[self.path]),
             "ingest._read": lambda: ingest._read(found_layer.REL, self.project),
             "side_miniature.read_found": lambda: side_miniature.read_found(os.path.dirname(self.path)),
             "aloft_tree._found_at": lambda: aloft_tree._found_at(self.path),
@@ -382,7 +356,7 @@ class Stamps(Folder):
             "found_fresh.check_found": lambda: found_fresh.check_found(self.path, {}),
         }
         for name, read in readers.items():
-            with self.subTest(name), self.assertRaises((OSError, SystemExit, layout_found.NotAFoundLayer, found_fresh.StaleAuthoring)):
+            with self.subTest(name), self.assertRaises((OSError, SystemExit, found_fresh.StaleAuthoring)):
                 read()
 
     def test_the_store_holds_one_value_however_a_number_is_written(self):

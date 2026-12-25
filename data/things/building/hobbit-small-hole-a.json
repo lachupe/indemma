@@ -26,7 +26,15 @@
     "pack": "meshy-community-hobbit-houses-2026-10-10"
    },
    "job": "storage/meshy/remesh-hobbit-small-hole-a",
+   "judged_by": "render",
    "md5": "8416d757ece482705415ec5512d6a938",
+   "names": [
+    "hobbit hole",
+    "small hobbit hole",
+    "thatched house"
+   ],
+   "shows": "low hobbit house under a grey-brown thatch with an arched door, on a grassy mound",
+   "source": "meshy/remesh-hobbit-small-hole-a",
    "verdict": "accepted",
    "when": "2026-10-10",
    "why": "Remeshed from the original download in place of the local decimation (the user: \"The models look so-so. Have you used meshy to downscale polygons?\"): one closed shell instead of hundreds of loose patches."

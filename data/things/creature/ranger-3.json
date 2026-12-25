@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:ranger-3",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "ranger",
+    "man"
+   ],
+   "picture": "inventory-1223/ranger-t2",
+   "shows": "ranger man with crossed arms and a lumpy black cloak",
+   "source": "meshy/ranger-t2",
+   "verdict": "rejected",
+   "why": "came out arms-crossed with a lumpy cloak and was dropped (data/asset-provenance.json)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

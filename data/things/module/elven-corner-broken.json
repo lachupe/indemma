@@ -41,7 +41,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-017-elven-corner-broken",
+   "judged_by": "render",
    "md5": "4de350e43cdfc31746cb759a48d2ecd8",
+   "names": [
+    "broken pillar",
+    "elven corner",
+    "corner post"
+   ],
+   "shows": "cream elven corner pillar with leaf arches, its top broken off",
+   "source": "meshy/ks2-017-elven-corner-broken",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed scaled uniformly by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

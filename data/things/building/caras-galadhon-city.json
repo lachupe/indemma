@@ -47,6 +47,21 @@
    "verdict": "accepted",
    "when": "2026-11-17",
    "why": "good against its picture: closed green wall ring, gate lane on the front, mallorns, flets, lamps; slightly oval in plan; 14695 triangles as Meshy made it, never decimated, smoothed or reshaped, texture 2048"
+  },
+  {
+   "installed": {
+    "asset": "assets/town/meshy-elven/Caras_Galadhon.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "caras galadhon",
+    "tree city",
+    "mallorn"
+   ],
+   "shows": "tree city of golden mallorn crowns with white platforms and stairs on a green mound, the first Caras Galadhon",
+   "source": "meshy/outside-caras-galadhon",
+   "verdict": "rejected",
+   "why": "replaced by the later Caras Galadhon city model"
   }
  ],
  "pictures": [

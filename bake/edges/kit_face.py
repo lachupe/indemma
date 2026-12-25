@@ -5,23 +5,22 @@ import os
 
 import numpy as np
 
-from bake.shared import gate_tower, keyed_table, walk_opening
-from bake.room_rules import wall_kits
+from bake.shared import gate_tower, keyed_table, kit_ways, walk_opening
+from bake.room_rules import wall_kits, wall_packs
 from bake.edges import doors, doorway_openings, houses
 from bake.room_rules.room_facts import look, wear as room_wear
 from bake.room_rules.room_facts import presentation as p
 from bake.room_rules.room_facts.catalogue import SIDES
 from bake.room_rules.room_facts.layout import WORLD
-from bake.room_rules.side_records import boundary, door_models
+from bake.room_rules.side_records import boundary, geometry, split_way
 
 PARAPET_LOW = 1.6
 CREST_LOW = 1.2
+RAIL_LOW = 1.0
 EARTH_CREST = "earth"
 NATURAL_FAMILIES = ("den", "perch")
 MODEL_FAMILY = "worked"
 UNDER_MODEL = "under_model"
-PACK_FILE = "res://assets/%s/%s.glb"
-DEFAULT_FAMILY = "natural"
 ASSETS = "res://assets/"
 MODEL = ".glb"
 FAMILY_CAUSES = ("cave", "building", "stone")
@@ -29,7 +28,7 @@ LOOK_CAUSES = ("cave", "building", "")
 WALL_DOORS = ("wall", "furniture", "cloth")
 LOOK_DOORS = ("cloth", "barred")
 CLOSURES = ("closure_a", "closure_b")
-TABLE_PIECES = ("wall", "wall_half", "wall_detail", "corner", "gate", "gate_hewn", "gate_open")
+TABLE_PIECES = ("wall", "wall_half", "wall_detail", "corner", "gate", "gate_hewn", "gate_open", "gate_small", "gate_carved")
 WIDENED = ("gate", "gate_open")
 WALLED_KINDS = ("closed", "void", "opening", "open", "drawn")
 WAY_KINDS = ("opening", "open", "drawn")
@@ -41,17 +40,8 @@ WORN = ("family", "hewn", "kit", "look", "tint", "walls", "culture", "palette", 
 LOWERED = ("low", "crest")
 
 
-def pack_of(family):
-    packs = wall_kits.packs()
-    return str(packs.get(family, packs[DEFAULT_FAMILY]))
-
-
-def available(family):
-    return door_models.exists(PACK_FILE % (pack_of(family), wall_kits.PACK_WALL))
-
-
 def pack_has(pack, piece):
-    return door_models.exists(PACK_FILE % (pack, wall_kits.way_files()[piece]))
+    return wall_packs.has(pack, wall_kits.way_files()[piece])
 
 
 def under_assets(path):
@@ -131,13 +121,13 @@ def cut_in_rock(patch):
 def model_face(step, rid):
     patch = step.resolve(rid)
     wears = room_wear.of(step, rid, patch, MODEL_FAMILY)
-    tint = tint_of(step.resolve(wears["from"]).get("materials"), step.people.read_culture(wears["from"]))
+    tint = tint_of(step.resolve(wears["from"]).get("materials"), look.read_culture(step.catalogue, step.overlay, step.people, step.sky, wears["from"]))
     face = {"cause": "building", "family": MODEL_FAMILY, "hewn": cut_in_rock(patch),
             "plain": not wears["kit"] and not wears["look"] and tuple(tint) == look.WHITE, "built": True, "kit": wears["kit"],
             "roofed": wears["roofed"], "look": wears["look"], "tint": rgb(tint), "palette": str(patch.get("palette", "")),
             "saturation": float(patch.get("saturation", -1.0))}
     face[STANDS] = {"hand": wears["hand"], "rock": False, "walled": p.walled_building(step, rid), "says": not wears["default"] and bool(wears["kit"] or wears["look"] or wears["walls"]),
-                    "first": room_wear.by_id(min(step.layout.house(rid) or [rid], key=room_wear.by_id))}
+                    "first": room_wear.by_id(min(step.layout.house(rid) or [rid], key=room_wear.by_id)), "places": room_wear.place_kits(step, rid)}
     note_own(face, step, rid, patch, MODEL_FAMILY, wears)
     if wears["fallback"]:
         face["fallback"] = True
@@ -160,6 +150,21 @@ def uncut_inside(patch, description):
     return (patch.get("masonry") == "natural" and not patch.get("hewn")
             and isinstance(materials, dict) and materials.get("walls") in look.UNCUT_WALLS
             and look.walls_said_uncut(materials, description))
+
+
+def crest_of(step, rid, side, face, placed, open_side, beside):
+    """(crest, how high) of what closes stone side `side` of room `rid` in place of a room-high wall, ("", 0.0) for none: a hand's railing on
+    this very side (`side_kinds` railing, its `make`) first, under a roof too; else on a side under the open sky (`open_side`) an earth wall
+    top's turf, or the balustrade of the place's kit where the room's words name a rail."""
+    said = p.hand_rail(step.resolve(rid), side)
+    if said:
+        return said, RAIL_LOW
+    if p.earth_wall_top(step, rid):
+        return EARTH_CREST, CREST_LOW
+    rail = wall_kits.placed_rail(placed, face["kit"])
+    if rail and open_side and not beside and p.railed(step, rid):
+        return rail, RAIL_LOW
+    return "", 0.0
 
 
 def builds_its_own(step, rid):
@@ -185,22 +190,23 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
     rock = family = p.cave_masonry(step, rid, side, beside)
     if family and builds_its_own(step, rid):
         family = room_wear.family_of(step, rid, patch)
-    if not family or not available(family):
+    if not family or not wall_packs.available(family):
         family = room_wear.family_of(step, rid, patch)
-        if not (kind == "stone" or (kind == "rock" and p.is_indoor(step, rid)) or (walled_arch and (built or p.is_indoor(step, rid)))) or not available(family):
+        if not (kind == "stone" or (kind == "rock" and p.is_indoor(step, rid)) or (walled_arch and (built or p.is_indoor(step, rid)))) or not wall_packs.available(family):
             return model_face(step, rid) if taken_off(step, rid) else {}
         cause = "building" if built else "stone"
     wears = room_wear.of(step, rid, patch, family)
     if cause == "cave" and layout.frame_of(rid) == WORLD:
         return model_face(step, rid) if taken_off(step, rid) else {}
-    tint = tint_of(step.resolve(wears["from"]).get("materials"), step.people.read_culture(wears["from"]))
+    tint = tint_of(step.resolve(wears["from"]).get("materials"), look.read_culture(step.catalogue, step.overlay, step.people, step.sky, wears["from"]))
     face = {"cause": cause, "family": family, "hewn": cut_in_rock(patch),
             "plain": not wears["kit"] and not wears["look"] and tuple(tint) == look.WHITE, "built": built, "kit": wears["kit"],
             "roofed": wears["roofed"], "look": wears["look"], "tint": rgb(tint), "palette": str(patch.get("palette", "")),
             "saturation": float(patch.get("saturation", -1.0))}
     face[STANDS] = {"hand": wears["hand"], "rock": p.in_rock(step, rid) or p.natural_city(step, rid), "walled": p.walled_building(step, rid),
                     "says": not wears["default"] and bool(wears["kit"] or wears["look"] or wears["walls"]),
-                    "first": room_wear.by_id(min(layout.house(rid) or [rid], key=room_wear.by_id)), "across": rock if rock != family else ""}
+                    "first": room_wear.by_id(min(layout.house(rid) or [rid], key=room_wear.by_id)), "across": rock if rock != family else "",
+                    "places": room_wear.place_kits(step, rid)}
     note_own(face, step, rid, patch, family, wears)
     stands = face[STANDS]
     if family == "natural" and stands["walled"] and not (stands["rock"] or stands["says"]):
@@ -214,10 +220,11 @@ def room_face(step, rid, side, narrowed, walled_arch=False):
     if wears["culture"]:
         face["culture"] = wears["culture"]
     if kind == "stone":
-        if p.earth_wall_top(step, rid):
-            face["low"] = CREST_LOW
-            face["crest"] = EARTH_CREST
-        elif p.wall_top(step, rid) or (town_wall and not roofed_here and (open_place(step, rid) or any(open_place(step, o) for o in beside))):
+        crest, low = crest_of(step, rid, side, face, stands["places"], not roofed_here, beside)
+        if crest:
+            face["low"] = low
+            face["crest"] = crest
+        elif p.hand_parapet(step.resolve(rid), side) or p.wall_top(step, rid) or (town_wall and not roofed_here and (open_place(step, rid) or any(open_place(step, o) for o in beside))):
             face["low"] = PARAPET_LOW
     return face
 
@@ -434,6 +441,7 @@ def read_owner(face, owner, outside):
     kit = room_wear.open_kit(str(owner.get("kit", "")))
     if face.get("roofed", False):
         kit = wall_kits.under_roof(kit)
+        kit = face.get(STANDS, {}).get("places", {}).get(kit, kit)
     wall = str(owner.get("look", ""))
     if outside:
         for name in LOWERED:
@@ -502,7 +510,7 @@ def face_pack(face):
 
 
 def mouth_piece(family):
-    return "gate_rock" if pack_has(pack_of(family), "gate_rock") else "gate"
+    return "gate_rock" if pack_has(wall_packs.pack_of(family), "gate_rock") else "gate"
 
 
 def by_cause(faces):
@@ -536,6 +544,13 @@ def clear_gate(record, faces, kit, piece):
     return "gate_hewn" if any(face.get("hewn", False) for face in faces) or (open_way and wall_kits.part("wide_open_ways")) else piece
 
 
+def wanted_pieces(record, piece):
+    if piece == "gate_rock":
+        return (piece, "gate")
+    form = str(record.get("arch", {}).get("form", "")) if piece == "gate_open" and isinstance(record.get("arch"), dict) else ""
+    return ("gate_" + form, piece) if form else (piece,)
+
+
 def way_piece(record, family, piece):
     both = owner_first(record)
     faces = both[:1] if record.get("owned_by") else both
@@ -543,7 +558,7 @@ def way_piece(record, family, piece):
     kits = [str(record.get("side_kit", ""))] + [str(face.get("kit", "")) for face in faces]
     if looked:
         kits = [str(face.get("kit", "")) for face in faces if not face.get("fallback", False)]
-    for wanted in ((piece, "gate") if piece == "gate_rock" else (piece,)):
+    for wanted in wanted_pieces(record, piece):
         for kit in kits:
             if kit and wall_kits.base(kit) == family and wall_kits.has_piece(kit, wanted):
                 stands = clear_gate(record, faces, kit, wanted)
@@ -590,8 +605,14 @@ def walled_door(door):
         or p.seamless_door({"door_flags": door.get("flags", [])})
 
 
+def walked(record):
+    portal = record.get("portal") or {}
+    door = record.get("door") or {}
+    return portal.get("piece") == "path" and portal.get("by") == "hand" and not any(door.get(key) for key in ("named", "hidden", "secret"))
+
+
 def piece_in(record, family, door, mouth, arch, open_arch):
-    if not door and client_arch(record):
+    if walked(record) or (not door and client_arch(record)):
         return ""
     if mouth:
         return mouth_piece(family)
@@ -633,13 +654,59 @@ def tower_leaf():
     return doorway_openings.leaves()[model_file(wall_kits.leaf_path(wall_kits.leaf_from({"leaf": gate_tower.LEAF})))]
 
 
+def of_rock(file):
+    return file.startswith(str(wall_kits.packs()["natural"]) + "/")
+
+
+def built_face(face):
+    return bool(face) and face.get("family", "") != "natural" and wall_kits.base(str(face.get("kit", ""))) != "natural"
+
+
+def wall_gates(record, wall):
+    stands = way_piece({**record, "kit_a": wall, "kit_b": {}, "owned_by": None, "side_kit": ""}, str(wall.get("family", "")), "gate")
+    wide = []
+    if stands["own"] and wall_kits.has_piece(stands["kit"], "gate_hewn"):
+        wide = [{**stands, "piece": "gate_hewn", "file": model_file(wall_kits.path_of(stands["kit"], "gate_hewn"))}]
+    return [made for made in [stands, *wide] if made["file"] and not of_rock(made["file"])]
+
+
+def from_its_wall(record, way):
+    faces = {"a": record.get("kit_a") or {}, "b": record.get("kit_b") or {}}
+    wall = faces[wall_kits.standing_face(faces)]
+    if not of_rock(way.get("file", "")) or not built_face(wall):
+        return way
+    for stands in wall_gates(record, wall):
+        file = worn_file(record, stands)
+        opening = doorway_openings.of(file)
+        if opening and opening["width"] >= width_of(way):
+            return {**way, "piece": "gate", "file": file, "family": str(wall.get("family", "")), "kit": stands["kit"], "arch": file,
+                    "of": stands["piece"], "opening": opening, "drawn": doorway_openings.drawn_file(file)}
+    return way
+
+
+def half_ways(record, way):
+    faces = {"a": record.get("kit_a") or {}, "b": record.get("kit_b") or {}}
+    standing = wall_kits.standing_face(faces)
+    order = (standing, "b" if standing == "a" else "a")
+    return {face: from_its_wall({**record, "kit_a": faces[face], "kit_b": {}}, way) for face in order if faces[face]}
+
+
 def doorway(record):
+    return doorways(record)["doorway"]
+
+
+def doorways(record):
     if record.get("holds"):
         leaf = tower_leaf()
-        return {"piece": gate_tower.KIND, "holds": record["holds"], "file": "", "family": family_of(record), "kit": "", "arch": "", "of": "", "drawn": "",
-                "opening": {"width": 2.0 * leaf["width"], "height": leaf["height"], "depth": leaf["depth"], "shape": leaf["shape"]}}
+        return {"doorway": {"piece": gate_tower.KIND, "holds": record["holds"], "file": "", "family": family_of(record), "kit": "", "arch": "", "of": "", "drawn": "",
+                            "opening": {"width": 2.0 * leaf["width"], "height": leaf["height"], "depth": leaf["depth"], "shape": leaf["shape"]}}}
     ways = [doorway_in(record, family) for family in [family_of(record)] + [face["across"] for face in owner_first(record) if face.get("across")]]
-    return max(ways, key=width_of)
+    way = max(ways, key=width_of)
+    if not record.get("laid_apart"):
+        return {"doorway": from_its_wall(record, way)}
+    halves = half_ways(record, way)
+    narrowest = min(halves.values(), key=width_of, default=way)
+    return {"doorway": narrowest, **{"doorway_" + face: own for face, own in halves.items() if own != narrowest}}
 
 
 def doorway_in(record, family):
@@ -701,11 +768,12 @@ def wear(step, record, narrowing):
     if a_id in c.rooms and b_id in c.rooms and step.layout.eased(a_id, b_id) and record["kind"] in WAY_KINDS:
         record["eased"] = True
     walled_arch = arch_way(record)
+    named = kit_ways.kit_of(record)
     for face in ("a", "b"):
         direction = str(record.get("dir_" + face, ""))
         said = stated(step, str(record.get(face, "")), SIDES.index(direction) if direction in SIDES else -1, narrowing, walled_arch)
         if said:
-            record["kit_" + face] = said
+            record["kit_" + face] = dict(said, kit=named) if named else said
     a, b = record.get("kit_a", {}), record.get("kit_b", {})
     if not a and not b:
         return False
@@ -733,15 +801,43 @@ def wear(step, record, narrowing):
     return True
 
 
-def stand(record, narrowing, holds=""):
+def stated_kit(step, record):
+    """The kit a hand line gives the doorway of this way (`doorway_kits` {side: kit} of either room, MAPEDIT.712), whoever owns the wall; "" without one."""
+    for face in ("a", "b"):
+        rid, direction = str(record.get(face, "")), str(record.get("dir_" + face, ""))
+        kit = str((step.resolve(rid).get("doorway_kits") or {}).get(direction, "")) if rid in step.catalogue.rooms else ""
+        if kit:
+            if not wall_kits.has_piece(kit, "gate"):
+                raise ValueError("doorway_kits: %s %s states %s, a kit with no gate" % (rid, direction, kit))
+            return kit
+    return ""
+
+
+def in_stated_kit(kit):
+    file = model_file(wall_kits.path_of(kit, "gate"))
+    return {"piece": "gate", "file": file, "family": wall_kits.base(kit), "kit": kit, "arch": file, "of": "gate",
+            "opening": doorway_openings.of(file), "drawn": doorway_openings.drawn_file(file)}
+
+
+def laid_apart(step, record):
+    from bake.edges import frames
+    rooms = [rid for rid in (str(record.get(face, "")) for face in ("a", "b")) if rid in step.catalogue.rooms]
+    if len(rooms) < 2:
+        return False
+    layout = step.layout
+    rows = {rid: [*frames.laid_rect(*geometry.piece_rect(layout, rid)), layout.storey_of(rid)] for rid in rooms}
+    return split_way.apart(record, {rid: layout.frame_of(rid) for rid in rooms}, rows, {})
+
+
+def stand(record, narrowing, holds="", stated="", apart=False):
     if record["kind"] not in ("closed", "void"):
-        record["doorway"] = doorway({**record, "narrows": narrowing, "holds": holds})
+        record.update({"doorway": in_stated_kit(stated)} if stated else doorways({**record, "narrows": narrowing, "holds": holds, "laid_apart": apart}))
     elif void_way(record):
         record["doorway"] = doorway({**record, "kind": "opening", "narrows": narrowing})
     blind_arch = blind(record)
     if blind_arch:
         record["blind"] = blind_arch
-    record["climb_doorway"] = climb_doorway(record)
+    record["climb_doorway"] = climb_doorway({**record, "laid_apart": apart})
 
 
 def annotate(step, record):
@@ -749,4 +845,4 @@ def annotate(step, record):
         return
     narrowing = narrows(step, record)
     if wear(step, record, narrowing):
-        stand(record, narrowing, gate_tower.holder(record, step.catalogue.keys))
+        stand(record, narrowing, gate_tower.holder(record, step.catalogue.keys), stated_kit(step, record), laid_apart(step, record))

@@ -94,7 +94,24 @@
  "family": "mob",
  "id": "mob:elf-of-the-galadhrim",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Golden_Wood_Warden_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "elf",
+    "galadhrim",
+    "lorien elf",
+    "archer"
+   ],
+   "picture": "things/mob/elf-of-the-galadhrim-model",
+   "shows": "elf of the Galadhrim, grey-green hooded cloak, bow on the back",
+   "source": "tripo-studio/people-2/elf-of-the-galadhrim",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "people-2",
@@ -105,7 +122,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "elf of the galadhrim"

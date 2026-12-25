@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:sheep",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Sheep_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "sheep",
+    "ram",
+    "blackface"
+   ],
+   "picture": "tripo/sheep-p2/model-rendered.webp",
+   "shows": "sheep with black face, curled horns and cream fleece (blackface ram)",
+   "source": "tripo/sheep-p2",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

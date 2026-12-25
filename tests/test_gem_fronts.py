@@ -85,6 +85,17 @@ class Rule(unittest.TestCase):
         self.assertEqual((plain["portal"]["piece"], plain["doorway"]), ("hut", DOORWAY), "a plain space's way keeps its pieces")
         self.assertEqual((other["portal"]["piece"], other["doorway"]), ("waymark", DOORWAY), "a room not of the gem keeps its way's pieces")
 
+    def test_neither_half_of_a_fronted_way_keeps_a_piece_of_its_own(self):
+        fronts = self.fronts([gem_row("gem.camp", "space:camp", {"mume:1": "away"})])
+        edges = table()
+        edges[0].update(doorway_a=dict(DOORWAY), doorway_b=dict(DOORWAY))
+        held = copy.deepcopy(edges)
+        gem_fronts.apply(edges, fronts)
+        gem_fronts.apply(edges, fronts)
+        self.assertEqual([name for name in ("doorway_a", "doorway_b") if name in edges[0]], [])
+        gem_fronts.apply(edges, {})
+        self.assertEqual(edges, held)
+
     def test_refused_gem_keeps_old_pieces(self):
         edges = table()
         self.assertEqual(gem_fronts.apply(edges, self.fronts([gem_row("gem.camp", "space:camp", {"mume:1": "away", "mume:99": "away"})])), {})

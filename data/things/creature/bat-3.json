@@ -1,0 +1,42 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:bat-3",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Bat_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "bat",
+    "brown bat"
+   ],
+   "picture": "tripo/bat-p2/model-rendered.webp",
+   "shows": "dark brown bat, wings spread wide",
+   "source": "tripo/bat-p2",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "bat",
+    "brown bat"
+   ],
+   "picture": "tripo/bat-p1b/model-rendered.webp",
+   "shows": "brown bat with long ears, wings spread",
+   "source": "tripo/bat-p1b",
+   "take_of": "tripo/bat-p2",
+   "verdict": "candidate",
+   "why": "earlier take of tripo/bat-p2"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

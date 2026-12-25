@@ -118,6 +118,8 @@ func pointer_in(inside: bool) -> void:
 
 
 func _on_pre_draw() -> void:
+	if not RenderingServer.render_loop_enabled or not DisplayServer.window_can_draw():
+		return
 	_pre_draw_at = Time.get_ticks_usec()
 
 

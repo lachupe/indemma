@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:black-numenorean-6",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Black_Numenorean_Scout_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "black numenorean",
+    "scout",
+    "man"
+   ],
+   "picture": "inventory-1223/black-numenorean-scout-male-meshy",
+   "shows": "young man in black beret, black cloak, bandolier and gloves",
+   "source": "meshy/black-numenorean-figures-black-numenorean-scout-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

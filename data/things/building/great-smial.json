@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:great-smial",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Hobbit_Great.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "great smial",
+    "hobbit hole",
+    "hobbit mansion"
+   ],
+   "shows": "a great smial in a long green hill, a round green door under a timber porch, rows of round windows on both sides, two chimneys",
+   "source": "meshy/buildings-1123/011-hobbit-great-smial.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

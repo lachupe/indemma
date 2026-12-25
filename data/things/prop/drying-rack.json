@@ -1,0 +1,44 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:drying-rack",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "drying rack",
+    "herbs",
+    "drying herbs",
+    "herb bundles"
+   ],
+   "picture": "inventory-1223/vis612-07-drying-herbs-bundle",
+   "shows": "wooden A-frame drying rack hung with bundles and garlic",
+   "source": "meshy/vis612-07-drying-herbs-bundle",
+   "verdict": "rejected",
+   "why": "herbs read as paper bags; a rejected attempt (visuals-batch2.json)"
+  },
+  {
+   "deleted": "deleted 2026-12-23 by the user's word (\"Yes, all broken. Drop and delete all of them fully.\")",
+   "judged_by": "render",
+   "names": [
+    "drying rack",
+    "herbs",
+    "drying herbs"
+   ],
+   "picture": "inventory-1223/vis612-07b-drying-herbs-bundle",
+   "shows": "two bare posts with herb bunches floating between them",
+   "take_of": "meshy/vis612-07-drying-herbs-bundle",
+   "verdict": "deleted",
+   "was": "meshy/vis612-07b-drying-herbs-bundle",
+   "why": "cross bars missing; second take of meshy/vis612-07-drying-herbs-bundle, rejected"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

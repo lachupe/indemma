@@ -20,7 +20,7 @@ const SPACING := 0.55
 static func purpose(room: MapRoomView, catalogue: MapCatalogue) -> String:
 	if room.sky != BakedRooms.ROOFED or room.miniature or room.bridge or PlayZone.dressing_in(room.play_zone) == PlayZone.BARE:
 		return ""
-	if catalogue == null or catalogue.layout == null or not catalogue.rooms.has(room.id):
+	if catalogue == null or catalogue.layout == null or not catalogue.room_table.has(room.id):
 		return ""
 	var dims := catalogue.layout.dims_of(room.id)
 	if dims.x <= 0 or dims.y <= 0:
@@ -130,7 +130,7 @@ static func batch(holder: Node3D, label: String, boxes: Array[AABB], kind: Strin
 	var mesh := MeshInstance3D.new()
 	mesh.name = label
 	mesh.mesh = GpuReadback.made(tool)
-	mesh.material_override = HouseKitCrown.material_for(kind, tint)
+	mesh.material_override = HouseScans.material_for(kind, tint)
 	holder.add_child(mesh)
 
 static func block(x: float, y: float, z: float, w: float, h: float, d: float) -> AABB:

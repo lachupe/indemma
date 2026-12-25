@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:orc-pillar",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/orcish/pillar-foot.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc pillar",
+    "rough pillar",
+    "pillar"
+   ],
+   "shows": "orcish pillar in three parts: heaped dark rocks bound with rusty iron at the foot, rough shaft and head",
+   "source": "meshy/kit-orcish/pillar",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

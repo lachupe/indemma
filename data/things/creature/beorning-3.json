@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:beorning-3",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Beorning_Cleric_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "beorning",
+    "woman",
+    "cleric",
+    "healer",
+    "player body"
+   ],
+   "picture": "inventory-1223/beorning-cleric-female-tripo",
+   "shows": "Beorning woman, brown hair in braids, brown apron dress over grey underdress, pouch",
+   "source": "tripo-studio/player-bodies/pb39",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

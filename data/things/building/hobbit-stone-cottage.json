@@ -26,7 +26,15 @@
     "pack": "meshy-community-hobbit-houses-2026-10-10"
    },
    "job": "storage/meshy/remesh-hobbit-stone-cottage",
+   "judged_by": "render",
    "md5": "d068d0e78c2e7762885336e3fe4f3b06",
+   "names": [
+    "hobbit cottage",
+    "stone cottage",
+    "hobbit house"
+   ],
+   "shows": "hobbit cottage of field stones under a turf roof, a big round orange door between two round windows",
+   "source": "meshy/remesh-hobbit-stone-cottage",
    "verdict": "accepted",
    "when": "2026-10-10",
    "why": "Remeshed from the original download in place of the local decimation (the user: \"The models look so-so. Have you used meshy to downscale polygons?\"): one closed shell instead of hundreds of loose patches."

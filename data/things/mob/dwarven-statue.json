@@ -97,10 +97,28 @@
  "family": "mob",
  "id": "mob:dwarven-statue",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Tomb_Guardian_Of_Stone_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarven statue",
+    "statue",
+    "golem",
+    "stone dwarf",
+    "dwarf"
+   ],
+   "picture": "inventory-1223/tomb-guardian-of-stone-tripo",
+   "shows": "grey stone statue of an armoured, braided-beard dwarf with runes",
+   "source": "tripo-studio/tc1222e/finished/E06-dwarven-statue.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "dwarven statue"

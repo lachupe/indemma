@@ -84,10 +84,27 @@
  "family": "mob",
  "id": "mob:maheel-the-elven-captain",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Eldar_Captain_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "captain",
+    "elven warrior",
+    "soldier"
+   ],
+   "picture": "inventory-1223/eldar-captain-tripo",
+   "shows": "elf captain with blond braid, brown leaf-scale armour over green tunic",
+   "source": "tripo-studio/tc1222f/finished/F04-elven-captain.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "maheel the elven captain"

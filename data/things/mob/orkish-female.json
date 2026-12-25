@@ -81,10 +81,43 @@
  "family": "mob",
  "id": "mob:orkish-female",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Orc_Caster_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "orc woman",
+    "shaman",
+    "mage"
+   ],
+   "picture": "inventory-1223/orc-caster-female-tripo",
+   "shows": "orc woman shaman, grey hair, patched hides",
+   "source": "tripo-studio/player-bodies/pb29",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Orc_Shaman_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "orc woman",
+    "shaman",
+    "nurse"
+   ],
+   "picture": "inventory-1223/orc-shaman-female-tripo",
+   "shows": "orc woman shaman, grey hair, patched hides",
+   "source": "tripo-studio/player-bodies/pb29",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "orkish female"

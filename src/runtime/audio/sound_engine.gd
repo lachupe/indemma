@@ -72,6 +72,7 @@ var spells: SpellSounds = null
 var steps: StepSounds = null
 var acoustics: RoomAcoustics = null
 var ui: UiSounds = null
+var things: ThingSounds = null
 var _body: Contexts.BodyContext = null
 var _view: BodyView = null
 
@@ -141,6 +142,8 @@ func bind_contexts(contexts: Contexts) -> void:
 		fights = FightSounds.new(shots)
 		add_child(fights)
 		fights.profile = func() -> Dictionary: return contexts.session.profiles().opened if contexts.session.profiles() != null else {}
+		fights.trapped = SoundEngine.in_deathtrap.bind(contexts)
+		fights.worn_in = func(slot: String) -> Array: return contexts.session.readers.char_items.worn_in(slot)
 		notes = NotifySounds.new(shots)
 		add_child(notes)
 		spells = SpellSounds.new(shots)
@@ -153,14 +156,22 @@ func bind_contexts(contexts: Contexts) -> void:
 		add_child(ui)
 		skills = SkillSounds.new(shots)
 		add_child(skills)
+		things = ThingSounds.new(shots, contexts)
+		add_child(things)
 	if fights.mobs == null:
 		fights.mobs = MobVoices.shipped(contexts.session.mob_db)
 	fights.bind(contexts.ui.combat, contexts.session.vitals)
 	skills.bind(contexts.ui.combat)
+	steps.bind(contexts.ui.combat)
+	things.bind(contexts.session.readers.trade)
 	spells.bind(contexts.ui.combat.fx if contexts.ui.combat != null else null)
 	if contexts.ui.hud != null:
 		contexts.ui.hud.bind_sound(settings)
 		ui.watch(contexts.ui.hud, HudStyle.WINDOW_GROUP)
+
+static func in_deathtrap(contexts: Contexts) -> bool:
+	var map: MapCatalogue = contexts.map.catalogue()
+	return map != null and contexts.body_view.body_confirmed and BakedRooms.deathtrap(map, contexts.body_view.body_room)
 
 func notice(id: String) -> void:
 	if ui != null:

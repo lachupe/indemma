@@ -289,7 +289,7 @@ static func item_target(looked: Dictionary, i: int, classifier: ItemClassifier) 
 				answering += 1
 		if answering > 1:
 			return ""
-	return classifier.target_in(items, i)
+	return classifier.target_in(items, i) if classifier.sure_in(items, word, looked.get("unplaced", [])) else ""
 
 ## The verbs on a card's or a menu's first part, and those of its second (the marks): [[...], [...]].
 static func parted(verbs: Array[Dictionary]) -> Array:

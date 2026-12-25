@@ -33,7 +33,7 @@ func run() -> void:
 	var chosen: Dictionary[String, int] = {}
 	var outside: String = ""
 	var started: int = Time.get_ticks_msec()
-	for id: String in laid.catalogue.rooms:
+	for id: String in laid.catalogue.room_table.ids():
 		var key: String = index.key_of(id)
 		if key.is_empty() or seen.has(key):
 			continue
@@ -48,7 +48,7 @@ func run() -> void:
 		roof.map_overlay = holder.get("overlay")
 		holder.add_child(roof)
 		roof.build(building, {"tint": Palette.COUNTRY, "saturation": Palette.SATURATION, "roof": Color.GRAY, "gable": Color.GRAY})
-		var label: String = "%s %s" % [key, laid.catalogue.rooms[str(building["anchor"])].get("name", "")]
+		var label: String = "%s %s" % [key, laid.catalogue.room_table.name_of(str(building["anchor"]))]
 		check(roof.covering == "turf", "%s has a turf lid: %s" % [label, roof.covering])
 		if roof.has_meta("turf_model"):
 			modelled.append(label)
@@ -142,7 +142,7 @@ static func outside_of(catalogue: MapCatalogue, rooms: Array) -> String:
 	for id: String in own:
 		for dir: Variant in catalogue.exits_of(id):
 			for to: String in catalogue.known_targets(id, str(dir)):
-				if not own.has(to) and catalogue.rooms.has(to) and catalogue.layout.frame_of(to) == MapLayout.WORLD:
+				if not own.has(to) and catalogue.room_table.has(to) and catalogue.layout.frame_of(to) == MapLayout.WORLD:
 					return to
 	return ""
 

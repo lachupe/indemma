@@ -89,6 +89,19 @@ func run() -> void:
 	window.active_frame = MapLayout.WORLD
 	await step()
 	check(draw.built.is_empty(), "a place left with nothing in the cache keeps no walls")
+	window.active_frame = PLACE
+	await step()
+	stood = stand_tiles()
+	rock = stand_shell()
+	put(0)
+	window.active_frame = MapLayout.WORLD
+	await step()
+	check(stands(stood), "a place just left keeps its walls while its rooms are kept")
+	window.cache.drop_all()
+	put(0)
+	window.cache.peek(PLACE, 0).speculative = true
+	await step()
+	check(draw.built.is_empty() and gone(rock), "a place let go and built ahead again before the next frame frees the walls of the visit")
 	draw.free()
 	window.free()
 	end_test(1 if failed else 0)

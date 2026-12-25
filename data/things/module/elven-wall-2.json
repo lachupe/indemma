@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:elven-wall-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "elven wall",
+    "garden wall",
+    "wall",
+    "ivy wall",
+    "fence"
+   ],
+   "picture": "inventory-1223/elven-wall",
+   "shows": "low pale elven stone wall with pointed tracery, two end posts with finials and hanging ivy",
+   "source": "meshy/elven-wall",
+   "verdict": "candidate",
+   "why": "kept, not installed, reserved for FEAT.633 (low garden and terrace walls in Rivendell, installed after its package lands; House kit, 2026-12-23)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

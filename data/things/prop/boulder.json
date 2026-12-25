@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:boulder",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/tripo/Boulder_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "boulder",
+    "rock",
+    "stone"
+   ],
+   "picture": "tripo/boulder-p1/model-rendered.webp",
+   "shows": "rounded dark grey boulder with moss and pale lichen",
+   "source": "tripo/boulder-p1",
+   "verdict": "accepted",
+   "why": "installed as a prop, assets/props/tripo/"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -19,7 +19,10 @@ The model, the six cases (first release, update, another update, bug fix, rollba
 1. **Which case.** New MAJOR (a new base on GitHub Releases) when the delta would pass half the base or the 5 GB
    budget, a pack is dropped, or the user calls a major; otherwise a delta (MINOR for an update, PATCH for a fix).
    Read the current base and delta: the newest GitHub release (`gh release list --repo lachupe/indemma`) and the
-   delta manifest (`curl -s https://releases.indemma.workers.dev/delta/manifest.json`).
+   delta manifests (`curl -s https://releases.indemma.workers.dev/delta/manifest-<platform>.json` for `linux.x86_64`,
+   `windows.x86_64`, `macos.universal`, and `manifest.json`, the one launchers from before ADR 0537 read). A platform
+   that cannot be built does not hold the others: a partial delta (`--platforms=linux,windows`, ADR 0537); the base is
+   never split.
 2. **The commit.** A `main` commit with a recorded map-tier result (`tools/gate_results.py`); its reds named or fixed.
    Ask the user before any release that players will get: the version, what is in it, the reds.
 3. **Promote** (the integrator only): `python3 tools/release/promote.py SHA vX.Y.Z [--allow-reds=..]` dry run, then
@@ -34,7 +37,9 @@ The model, the six cases (first release, update, another update, bug fix, rollba
    `tools/release/update.sh vX.Y.Z --base=<base> [--from=<checkout at the tag>]`, ending in publish.py's dry run.
 5. **Publish**, dry run first, the `--apply` only after the user's go:
    - base: `publish_base.py --manifest OUT/packs/manifest.json --dir OUT --tag vX.0.0 --apply`; the USER publishes the draft;
-   - delta: `delta.py --base .. --new .. --chunks .. --out ..`, then `publish.py DELTA --apply`.
+   - delta: `delta.py --base .. --new .. --chunks .. --out .. [--platforms=..] [--refresh-held=..|base]`, then
+     `publish.py DELTA --apply`. publish.py refuses a partial release while the published `manifest.json` predates
+     ADR 0537: add the launcher refresh (manual, "A release for some platforms").
 6. **Check** as a player: a launcher from the previous release in an empty or old install folder updates to the new
    one (Linux; Windows under Wine off-screen); the game starts. Say what was published, where, and its version.
 7. **Rollback**: never take the delta down to roll back (launchers keep the higher serial). Re-release the last good

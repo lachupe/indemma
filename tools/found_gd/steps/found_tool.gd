@@ -306,7 +306,7 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 		return refusal("Could not write " + record_path())
 	var lines: PackedStringArray = []
 	lines.append("found run: %d rooms, %d spaces found (%s), %d skies kept (%s), %d drawn by the cave shell, %d maze rooms, %d rooms aloft" % [
-		catalogue.rooms.size(), (next["spaces"] as Dictionary).size(), counts_text(census.get("rules", {})),
+		catalogue.room_table.size(), (next["spaces"] as Dictionary).size(), counts_text(census.get("rules", {})),
 		(facts["sky"] as Dictionary).size(), counts_text(census.get("skies", {})), (facts["masonry"] as Dictionary).size(),
 		(facts["maze"] as Array).size(), (facts["aloft"] as Array).size()])
 	lines.append("found run: ids %s against %s%s" % [counts_text(census.get("ids", {})), found_path,
@@ -444,15 +444,12 @@ func stored_space(entry: Dictionary, today: Dictionary) -> Dictionary:
 		space["into"] = key(str(entry["into"]))
 	return space
 
-## Step 3: the sky over every room (K-1 to K-4), on MMapper's grid with the shipped layers' statements, as the rules'
-## own reader (SpaceRules.GridSky) answers it with the step for water under rock taken (the light takes it; the rules
-## do not yet, docs/current/map-knowledge.md, "The found layer", duplicate 7). Kept by room key where it is not the terrain's own sky.
 func skies() -> Dictionary:
 	var reader := SpaceRules.new(catalogue, overlay)
 	reader.index_map()
 	reader.sky_rule().reads_water = true
 	var result: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var said: String = reader.sky_name(id)
 		if not said.is_empty() and said != SkyRule.terrain_sky(catalogue.field(id, "terrain", "")):
 			result[key(id)] = said
@@ -464,7 +461,7 @@ func masonries() -> Dictionary:
 	reader.index_map()
 	reader.sky_rule().reads_water = true
 	var result: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var resolved: Dictionary = overlay.resolve(catalogue, id)
 		var terrain: String = catalogue.field(id, "terrain", "")
 		var votes: Dictionary = {}
@@ -479,16 +476,17 @@ func masonries() -> Dictionary:
 		var up_a_tree: bool = RoomFacts.up_a_tree(catalogue, overlay, id)
 		if family.is_empty():
 			family = str(resolved.get("masonry", CaveRule.default_family(terrain, sky, up_a_tree)))
-		if resolved.get("materials") == null and (MasonryRule.wet(terrain) or CaveRule.hollow(terrain, sky, up_a_tree)):
+		if resolved.get("materials") == null and (MasonryRule.wet(terrain) or CaveRule.hollow(terrain, sky, up_a_tree)
+				and CaveRule.cellar_house(catalogue, overlay, id).is_empty()):
 			family = "natural" if family == "worked" else family
 		var room_walls: Dictionary = KitFace.room_kit(catalogue, overlay, id, resolved, family)
 		var kit: String = str(room_walls["kit"])
 		var look: String = str(room_walls["look"])
 		var answer: Dictionary = {"masonry": str(resolved.get("masonry", "")), "hewn": bool(resolved.get("hewn", false))}
-		var drawn: Dictionary = MasonryRule.drawer(answer, terrain, str(catalogue.rooms[id].get("name", "")),
+		var drawn: Dictionary = MasonryRule.drawer(answer, terrain, catalogue.room_table.name_of(id),
 			catalogue.field(id, "description", ""), sky == SkyRule.UNDERGROUND, up_a_tree, kit, family, look)
 		if debug_ids.has(id):
-			print("masonry %s %s terrain=%s resolved.masonry=%s hewn=%s wall_kit=%s family=%s kit=%s look=%s sky=%s -> %s" % [id, catalogue.rooms[id].get("name", ""),
+			print("masonry %s %s terrain=%s resolved.masonry=%s hewn=%s wall_kit=%s family=%s kit=%s look=%s sky=%s -> %s" % [id, catalogue.room_table.name_of(id),
 				terrain, resolved.get("masonry", "-"), resolved.get("hewn", false), resolved.get("wall_kit", "-"), family, kit, look, sky, drawn])
 		if str(drawn["drawer"]) == MasonryRule.SHELL:
 			answer.merge(drawn, true)
@@ -496,82 +494,59 @@ func masonries() -> Dictionary:
 			result[key(id)] = answer
 	return result
 
-## Step 2: the rooms the cave shell hollows as chambers, not passages (MasonryRule.chamber(): a cavern or a chamber by its name, never a
-## passage by its name), of the terrains it may hollow (under the rock, or water), by room key: the shell reads it (bake/cave_shell/masonry.py
-## chambers(); FIX.816 step 3, its own WORD_CHAMBER and WORD_PASSAGE deleted).
 func chambers() -> Array:
 	var result: Array = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var terrain: String = catalogue.field(id, "terrain", "")
 		if (MasonryRule.cave_terrain(terrain) or MasonryRule.wet(terrain)) \
-				and MasonryRule.chamber(str(catalogue.rooms[id].get("name", "")), terrain):
+				and MasonryRule.chamber(catalogue.room_table.name_of(id), terrain):
 			result.append(key(id))
 	result.sort()
 	return result
 
-## Step 2: the maze rooms, every room with a RANDOM exit (the user, 2026-10-01: the mist's definition).
 func maze_rooms() -> Array:
 	var result: Array = []
 	var rule: MazeRule = MazeRule.of(catalogue)
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if rule.is_maze(id):
 			result.append(key(id))
 	result.sort()
 	return result
 
-## Step 2: the rooms up a tree (RoomFacts.up_a_tree(): what the shipped layers say, the readings' `up_a_tree` under a
-## hand's, else the climb from the forest floor for a room nobody has said anything of; ARCH.26), before the indoors and
-## the span props have their say.
 func aloft_rooms() -> Array:
 	var result: Array = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if RoomFacts.up_a_tree(catalogue, overlay, id):
 			result.append(key(id))
 	result.sort()
 	return result
 
-## The map laid out again (LayoutPipeline.relayout()) with the shipped layers the tool read: with `use_found`, the
-## spaces, the rule's moves and the placements from `overlay.found` where it holds (the step-5 and step-6 checks);
-## without, the spaces `given` (matched_rules(): the run's own, under their matched ids), the moves worked out and the
-## placements searched (step 5: the reference). No land, no check of the hand's changes: the moves read neither.
-## With `prepare`, the ways into the spaces entered up or down worked out ahead as a load works them out (step 6).
-func lay_out(use_found: bool, prepare: bool = false, given: SpaceRules = null, search: bool = false) -> LayoutPipeline.LayoutResult:
+func lay_out(use_found: bool, prepare: bool = false, given: SpaceRules = null) -> LayoutPipeline.LayoutResult:
 	var options := LayoutPipeline.Options.new()
 	options.use_found = use_found
 	options.check_edits = false
 	options.prepare_vertical = prepare
-	options.search_placements = search
 	var started: int = Time.get_ticks_msec()
-	var what: String = "%s%s" % ["from the found layer" if use_found else "from the rules", ", placements searched" if search else ""]
+	var what: String = "from the found layer" if use_found else "from the rules"
 	if use_found:
 		var stored: LayoutPipeline.LayoutResult = LayoutPipeline.relayout(catalogue, overlay, options)
 		say("found: laid out %s in %.1f s" % [what, (Time.get_ticks_msec() - started) / 1000.0])
 		return stored
 	options.rules = given
-	# Nothing of the reference reads the found layer on disk: the spaces are given, and with use_found off the moves and
-	# the placements are worked out. Hidden all the same, so that a later reader of it cannot make the reference lean on
-	# the file it is the measure of.
 	var kept: Dictionary = overlay.found
-	var kept_land: Dictionary = overlay.found_land
 	overlay.found = {}
-	overlay.found_land = {}
 	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.relayout(catalogue, overlay, options)
 	overlay.found = kept
-	overlay.found_land = kept_land
 	say("found: laid out %s in %.1f s" % [what, (Time.get_ticks_msec() - started) / 1000.0])
 	return laid
 
-## The map laid out from `next` as a load reads the found layer (written, read back and bound), on no land, the placements searched.
 func lay_out_from(next: Dictionary) -> LayoutPipeline.LayoutResult:
 	var found: Dictionary = JSON.parse_string(FoundLayer.layout(next))
 	OverlayKeys.bind_found(found, catalogue, null, OverlayIO.key_source(found_path))
 	var kept: Dictionary = overlay.found
-	var kept_land: Dictionary = overlay.found_land
 	overlay.found = found
-	overlay.found_land = {}
-	var laid: LayoutPipeline.LayoutResult = lay_out(true, true, null, true)
+	var laid: LayoutPipeline.LayoutResult = lay_out(true, true)
 	overlay.found = kept
-	overlay.found_land = kept_land
 	return laid
 
 ## The run's own spaces (`rules`) under the ids `matched` (FoundMatch.match_ids() in run()) gave them, every `parent_id`
@@ -630,12 +605,6 @@ static func layout_text(result: LayoutPipeline.LayoutResult, rename: Callable) -
 	lines.sort()
 	return "\n".join(lines)
 
-## Step 5: the rule's moves of a laid-out layout, as found.json's `rooms` holds them, by room key: L-4's moves
-## (RoomPositions.detached_moves_of()) and the rivers under their bridges as `position`s with `origin: "rule"`, the rule
-## and the evidence; beside them in `found` what the load needs to make them again (`move`: the rule's words, the
-## anchor, its exit, the room the group grew from and the room's place in it, which give the rule's order; `under`: the
-## bridge and the river's course either side of it); and the rooms of water a deck may stand in with their banks
-## (`found.banks`, LayoutLand.bank_pairs()).
 func rule_moves(layout: MapLayout) -> Dictionary:
 	var result: Dictionary = {}
 	for move: Dictionary in RoomPositions.detached_moves_of(layout):
@@ -651,7 +620,7 @@ func rule_moves(layout: MapLayout) -> Dictionary:
 		var entry: Dictionary = result.get_or_add(key(river), {})
 		entry["position"] = {"at": cell_list(layout.cell_of(river)), "was": cell_list(layout.mmapper_cell(river)), "origin": "rule",
 			"rule": RoomPositions.UNDER_RULE, "evidence": "%s runs under %s (%s), on its course between %s and %s" % [
-				catalogue.rooms[river].get("name", ""), catalogue.rooms[bridge].get("name", ""), key(bridge), key(str(under[1])),
+				catalogue.room_table.name_of(river), catalogue.room_table.name_of(bridge), key(bridge), key(str(under[1])),
 				key(str(under[2]))]}
 		(entry.get_or_add("found", {}) as Dictionary)["under"] = {"bridge": key(bridge), "course": [key(str(under[1])), key(str(under[2]))]}
 	var banks: Dictionary = LayoutLand.bank_pairs(layout)
@@ -670,8 +639,6 @@ static func cell_list(cell: Vector3i) -> Array:
 ## as OverlayIO binds it) stands exactly as `laid`, the rule's own layout: the same LayoutPipeline.fingerprint(), the
 ## same moves of the hand and the rule in the same order, the same rivers under the same bridges and the same decks.
 ## The moves must come from the file (state "stored", none refused).
-##
-## (The placement answers' own check is land_check().)
 ##
 ## Both layouts stand under the file's ids (matched_rules()), so the two are compared as they are. One line a part that
 ## differs, and under it the spaces and the rooms that do (differing_lines()): the stored form's line and the rules'.
@@ -742,7 +709,6 @@ static func moves_text(layout: MapLayout, part: String) -> String:
 			return var_to_str(layout.under_bridges())
 	return var_to_str(layout.deck_pairs())
 
-## What a run found, in counts: spaces by rule, the skies kept by sky, and how the ids were given.
 func census_of(next: Dictionary, matched: Dictionary) -> Dictionary:
 	var by_rule: Dictionary = {}
 	for id: Variant in next["spaces"]:
@@ -759,7 +725,7 @@ func census_of(next: Dictionary, matched: Dictionary) -> Dictionary:
 	if not (matched.get("gone", []) as Array).is_empty():
 		how["gone"] = (matched["gone"] as Array).size()
 	return {"spaces": (next["spaces"] as Dictionary).size(), "rules": by_rule, "skies": by_sky, "ids": how,
-		"rooms": catalogue.rooms.size(), "moves": moves_census(next)}
+		"rooms": catalogue.room_table.size(), "moves": moves_census(next)}
 
 ## The rule's moves a found file holds, by rule (L-4, L-2b), and the rooms of water a deck may stand in (`banks`).
 static func moves_census(found: Dictionary) -> Dictionary:
@@ -1271,10 +1237,9 @@ func layer_change(layer: String, section: String, entry_key: String, was: Varian
 	return {"layer": layer, "section": section, "key": entry_key, "how": "added" if was == null else ("taken out" if now == null else "changed"),
 		"fields": fields, "said": said.left(SAID_LENGTH) + ("..." if said.length() > SAID_LENGTH else ""), "rooms": rooms.keys(), "spaces": spaces.keys()}
 
-## A room's key as found.json writes it, from any form a layer has it in; "" for a room the map does not have.
 func room_key(written: String) -> String:
 	var bound: String = OverlayKeys.found_room(written, catalogue, OverlayIO.key_source(found_path))
-	return key(bound) if catalogue.rooms.has(bound) else ""
+	return key(bound) if catalogue.room_table.has(bound) else ""
 
 static func changes_summary(changes: Array[Dictionary]) -> String:
 	var counts: Dictionary = {}
@@ -1474,13 +1439,12 @@ const NO_CELL: Vector2i = Vector2i(-999999, -999999)
 static func is_room_type(type: String) -> bool:
 	return type in ROOM_MOVE_TYPES or FoundLayer.facts_spec().has(type)
 
-## Where a room (by key) stands on MMapper's grid, east and north; NO_CELL for one the map does not have.
 func grid_cell(room: String) -> Vector2i:
 	var id: String = OverlayKeys.found_room(room, catalogue, OverlayIO.key_source(found_path))
-	if not catalogue.rooms.has(id) or not (catalogue.rooms[id] as Dictionary).has("map_position_enu"):
+	if not catalogue.room_table.has(id):
 		return NO_CELL
-	var at: Array = catalogue.rooms[id]["map_position_enu"]
-	return Vector2i(int(at[0]), int(at[1]))
+	var at: Vector3i = catalogue.room_table.coordinate(id)
+	return Vector2i(at.x, at.y)
 
 ## The entries with what explains each, grouped by space (a room's entry under the smallest space holding it, or the
 ## world), the spaces in the order of their ids, the unexplained marked.

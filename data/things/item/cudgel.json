@@ -106,7 +106,15 @@
     "pack": "meshy-mumedb-weapons-2026-10-10"
    },
    "job": "wild-weapons-cudgel",
+   "judged_by": "render",
    "md5": "219b38559c1dfda0934a580ec1020846",
+   "names": [
+    "cudgel",
+    "wooden club",
+    "club"
+   ],
+   "shows": "knotted wooden cudgel with branch stubs",
+   "source": "meshy/wild-weapons-cudgel",
    "verdict": "accepted",
    "when": "2026-10-10"
   }

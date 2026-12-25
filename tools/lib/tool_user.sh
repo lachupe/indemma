@@ -1,4 +1,4 @@
-TOOL_OWN_STATE=" vulkan warm_up_stamp.json start_record.json "
+TOOL_OWN_STATE=" vulkan warm_up_stamp.json warm_up_stamp_note.json start_record.json "
 
 tool_user_view() {
   local player="$1" own="$2"

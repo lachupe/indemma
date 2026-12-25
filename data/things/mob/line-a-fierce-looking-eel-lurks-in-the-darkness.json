@@ -90,10 +90,27 @@
  "family": "mob",
  "id": "mob:line-a-fierce-looking-eel-lurks-in-the-darkness",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Dark_Eel_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "eel",
+    "fierce eel",
+    "catfish",
+    "fish"
+   ],
+   "picture": "inventory-1223/dark-eel-tripo",
+   "shows": "dark brown eel with open toothed mouth",
+   "source": "tripo-studio/tc1223/finished/F17.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "line:a fierce-looking eel lurks in the darkness"

@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:ost-in-edhil",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/town/meshy-elven/Ost_in_Edhil_Ruins.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ost-in-edhil",
+    "ruined city",
+    "ruins"
+   ],
+   "shows": "ruined grey elven city of domed halls and broken colonnades on a terrace, Ost-in-Edhil",
+   "source": "meshy/outside-ost-in-edhil",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

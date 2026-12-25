@@ -4,7 +4,9 @@ along a line of the frame's cells.
 It is dug its `depth` under the land as it lies, FOSSE_HALF units either side of the line at full depth, its sides rising STEEP. It never
 undermines a room: no nearer than ROOM_CLEAR to an open room, BUILDING_CLEAR to a roofed one (its footing and the town's ring stand there), and
 it leaves the cell past each way out of the frame whole (a road without a bridge crosses on a causeway). A room named in `spans` is a bridge: the
-dike runs on under it from side to side, ROOM_CLEAR off the rooms along those sides, roofed or not, and a room at a corner narrows nothing. Water and rock are never moved."""
+dike runs on under it from side to side, ROOM_CLEAR off the rooms along those sides, roofed or not, and a room at a corner narrows nothing. Where a bridge's deck ends past the road it
+meets, the space states the ground its end stands on (`landings`): it stays whole, its sides cut LANDING_STEEP. Water and rock are never moved.
+The turf bank of the town's great hedge (`hedge`) is raised beside it on open land, never on a room, a causeway or the dug ground."""
 from __future__ import annotations
 
 import math
@@ -12,20 +14,21 @@ from itertools import pairwise
 
 import numpy as np
 
-from bake.inputs import earthworks_spec
-from bake.shared import grid
+from bake.inputs import earthworks_spec, town_hedge
+from bake.shared import grid, meet
 from bake.shared.noise import value_noise
 from bake.side_pieces.shell_rock import OUT_SIDES, outside_box
 
 CELL = grid.CELL_UNITS
 FOSSE_HALF = 4.0
 STEEP = 0.9
+LANDING_STEEP = 3.0
 ROOM_CLEAR = 1.0
 BUILDING_CLEAR = 3.6
 LIP_WANDER = 1.2
 LIP_LENGTH = 11.0
 CUT_SHARE = 0.5
-TOUCH = 1e-6
+BANK_SLOPE = 1.6
 ROOFED = "roofed"
 
 
@@ -60,8 +63,13 @@ def room_left(rooms, rects, gx, gy):
 
 def beside(a, b):
     """Whether two boxes touch along a stretch of a side, not at a corner alone."""
-    over = [min(a[k + 2], b[k + 2]) - max(a[k], b[k]) for k in (0, 1)]
-    return min(over) >= -TOUCH and max(over) > TOUCH
+    over = grid.rect_overlaps(grid.sized(a), grid.sized(b))
+    return grid.rects_meet(grid.sized(a), grid.sized(b)) and max(over) > meet.MEET_WITHIN
+
+
+def landing_boxes(works):
+    """The town's `landings`, each [west, south, east, north] in cells of its frame, as lattice boxes."""
+    return [tuple(float(v) + 0.5 for v in box) for box in works.get("landings", ())]
 
 
 def causeways(rects, ways):
@@ -71,7 +79,7 @@ def causeways(rects, ways):
 def approach_levels(works, rects, tops, footing):
     """{bridge: the level its ground spreads at past it}, the lowest floor beside it: the deck stands over its approaches, the open land does not."""
     spans = [rid for rid in works.get("spans", ()) if rid in rects]
-    beside = {rid: [tops[other] for other in footing if other not in spans and box_apart(rects[rid], rects[other]) <= 1e-6] for rid in spans}
+    beside = {rid: [tops[other] for other in footing if other not in spans and grid.rects_meet(grid.sized(rects[rid]), grid.sized(rects[other]))] for rid in spans}
     return {rid: min([tops[rid], *levels]) for rid, levels in beside.items()}
 
 
@@ -92,15 +100,28 @@ def lay(works, rows, rects, tops, footing, ways, kind, height, water, px, py, so
         left = np.where(under, room_left({other: ROOM_CLEAR for other in ashore if beside(rects[rid], rects[other])}, rects, gx, gy), left)
     for box in causeways(rects, ways):
         left = np.minimum(left, box_distance(box, gx, gy) * STEEP)
+    for box in landing_boxes(works):
+        left = np.minimum(left, box_distance(box, gx, gy) * LANDING_STEEP)
     cut = np.minimum(np.clip(depth - np.maximum(reach - FOSSE_HALF, 0.0) * STEEP, 0.0, depth), left)
     dug = free & (kind == earthworks_spec.OPEN) & (cut > 0.0)
     drop[dug] = cut[dug]
     height[dug] -= cut[dug]
+    if "hedge" in works:
+        raised = bank_of(works["hedge"], gx, gy)
+        for box in causeways(rects, ways):
+            raised[box_distance(box, gx, gy) == 0.0] = 0.0
+        laid = free & (kind == earthworks_spec.OPEN) & ~dug
+        height[laid] += np.minimum(raised, room_left(dict.fromkeys(footing, ROOM_CLEAR), rects, gx, gy))[laid]
     return drop
 
 
-def box_apart(a, b):
-    return math.hypot(max(a[0] - b[2], b[0] - a[2], 0.0), max(a[1] - b[3], b[1] - a[3], 0.0))
+def bank_of(hedge, gx, gy):
+    """How high the turf under a town's hedge (bake/inputs/town_hedge.py) lies over the land at each point: whole under the hedge, BANK_SLOPE metres down to it."""
+    near = np.full(np.shape(gx), np.inf)
+    for line in town_hedge.curves(hedge):
+        for x, y in line:
+            near = np.minimum(near, np.hypot(gx - x, gy - y) * CELL)
+    return float(hedge["bank"]) * np.clip(1.0 + (float(hedge["width"]) / 2.0 - near) / BANK_SLOPE, 0.0, 1.0)
 
 
 def breaks(works, drop, rects, ways, px, py):

@@ -166,7 +166,7 @@ func alone(map_path: String, room: String) -> void:
 		push_error("minimap_probe: " + laid.error)
 		return
 	BakedMapLoad.commit(laid.overlay)
-	out("rooms", laid.catalogue.rooms.size())
+	out("rooms", laid.catalogue.room_table.size())
 	out("load_ms", (Time.get_ticks_usec() - started) / 1000.0)
 	var sizes: PackedStringArray = HeadlessWorld.argument("size", "300x300").split("x")
 	minimap = Minimap.new()

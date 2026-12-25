@@ -1,4 +1,4 @@
-"""A room the spaces cut off from the land (bake/inputs/spaces.py cut_off_ways()): every exit of it leads into a space the land leaves out, so the
+"""A room the spaces cut off from the land (bake/inputs/way_in.py cut_off_ways()): every exit of it leads into a space the land leaves out, so the
 height solve and the story heard no room for it and it stood on the bare prior (The Rock Top 14719 over the Crevice in the Rock 14720, a cave
 instance since FEAT.212 step 2: a ringed stand 8.9 deep at package s1126a's verify, 2026-11-26). Its ways are heard through each space's
 front room. Rules on made-up rooms, no map, through the bake's own solve (story_begin(), room_heights(), story_enforce()):
@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake.land import story
-from bake.inputs import spaces as spaces_mod  # noqa: E402
+from bake.inputs import way_in as ways_in  # noqa: E402
 from bake.land.room_heights import room_heights  # noqa: E402
 
 
@@ -57,7 +57,7 @@ def pit(x, y):
 def solve(rooms, spaces, way_in=True):
     left_out = set().union(*(s["rooms"] for s in spaces.values()))
     body = set(rooms)
-    links = spaces_mod.way_in_of(spaces) if way_in else None
+    links = ways_in.way_in_of(spaces) if way_in else None
     with tempfile.TemporaryDirectory() as folder:
         path = os.path.join(folder, "heights_hand.json")
         with open(path, "w") as handle:
@@ -83,12 +83,12 @@ class CutOff(unittest.TestCase):
     def test_a_room_joined_to_the_land_or_far_from_the_front_hears_nothing_new(self):
         rooms, spaces = field("down")
         rooms["30"]["exits"].append(("south", ["3"], ["EXIT"]))
-        way_in = spaces_mod.way_in_of(spaces)
-        self.assertEqual(spaces_mod.cut_off_ways(rooms, set(rooms) - {"50"}, way_in), {}, "an exit to the land: the room is heard already")
-        rooms, spaces = field("down", at=(3, 1 + spaces_mod.WAY_IN_REACH + 1))
-        self.assertEqual(spaces_mod.cut_off_ways(rooms, set(rooms) - {"50"}, spaces_mod.way_in_of(spaces)), {}, "a front too far away")
+        way_in = ways_in.way_in_of(spaces)
+        self.assertEqual(ways_in.cut_off_ways(rooms, set(rooms) - {"50"}, way_in), {}, "an exit to the land: the room is heard already")
+        rooms, spaces = field("down", at=(3, 1 + ways_in.WAY_IN_REACH + 1))
+        self.assertEqual(ways_in.cut_off_ways(rooms, set(rooms) - {"50"}, ways_in.way_in_of(spaces)), {}, "a front too far away")
         rooms, spaces = field("down")
-        self.assertEqual(spaces_mod.cut_off_ways(rooms, set(rooms) - {"50"}, spaces_mod.way_in_of(spaces)), {"30": [("down", "4", ["EXIT"])]})
+        self.assertEqual(ways_in.cut_off_ways(rooms, set(rooms) - {"50"}, ways_in.way_in_of(spaces)), {"30": [("down", "4", ["EXIT"])]})
 
 
 if __name__ == "__main__":

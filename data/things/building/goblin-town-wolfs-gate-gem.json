@@ -34,6 +34,14 @@
     "when": "2026-11-22"
    },
    "job": "keep/meshy/places-2/wolfs-gate",
+   "judged_by": "render",
+   "names": [
+    "wolf's gate",
+    "goblin gate",
+    "cave gate"
+   ],
+   "shows": "block of grey mountainside with a dark iron-bound gate in a hollow, the Wolf's Gate of Goblin-town",
+   "source": "meshy/places-2/wolfs-gate",
    "triangles": 14355,
    "verdict": "installed",
    "why": "kept whole; its shut gate measured 3.37 m wide and high; row gem.goblin-town passes check-row but for the gate leaf (FEAT.324)"
@@ -46,6 +54,6 @@
   }
  ],
  "prompts": [],
- "status": "installed",
+ "status": "use",
  "subject": "Goblin-town's Wolf's Gate outside, 15 x 15 m: a shoulder of mountain rock with one cave mouth, steps and a shut studded double gate inside it, the other faces closed rock (gem.goblin-town)"
 }

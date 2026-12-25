@@ -1,0 +1,56 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:fornost-5",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "fornost",
+    "walled town",
+    "ruined town",
+    "town"
+   ],
+   "picture": "inventory-1223/fornost-1123-town-tall-noplate",
+   "shows": "walled ruined town of Fornost with towers and houses, without a base plate",
+   "source": "meshy/fornost-1123/town-tall-noplate.glb",
+   "verdict": "candidate"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "fornost",
+    "walled town",
+    "ruined town",
+    "town"
+   ],
+   "picture": "inventory-1223/fornost-1123-town-tall",
+   "shows": "walled ruined town of Fornost with towers and houses, tall take on a base plate",
+   "source": "meshy/fornost-1123/town-tall.glb",
+   "take_of": "meshy/fornost-1123/town-tall-noplate.glb",
+   "verdict": "candidate"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "fornost",
+    "walled town",
+    "ruined town",
+    "town"
+   ],
+   "picture": "inventory-1223/fornost-1123-town",
+   "shows": "walled ruined town of Fornost, first low take on a base plate",
+   "source": "meshy/fornost-1123/town.glb",
+   "take_of": "meshy/fornost-1123/town-tall-noplate.glb",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:washerwoman",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Townsfolk_Washerwoman_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "washerwoman",
+    "laundress",
+    "woman"
+   ],
+   "picture": "inventory-1223/townsfolk-washerwoman-female-meshy",
+   "shows": "sturdy woman in yellow headscarf, brown dress, wet grey apron",
+   "source": "meshy/bree-figures-townsfolk-washerwoman-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

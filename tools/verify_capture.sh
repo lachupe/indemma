@@ -36,6 +36,7 @@ for s in "${specs[@]}"; do
   if [[ "$s" == @* ]]; then seen+=("#${s#@}"); run+="#${s#@}"$'\n'; continue; fi
   if (( in_run == per_run )); then
     runs+=("$run"); run="" in_run=0
+    [[ ${#seen[@]} -eq 0 ]] || run+="## replayed set-up lines"$'\n'
     for l in "${seen[@]}"; do run+="$l"$'\n'; done
     [[ "$s" == warmup:* ]] || run+="#view warmup:$(cut -d: -f2 <<< "$s"):orbit:0:1.1:120"$'\n'
   fi
@@ -44,7 +45,7 @@ for s in "${specs[@]}"; do
 done
 [[ -z "$run" ]] || runs+=("$run")
 report "Starting $count off-screen views"
-code=0 n=0
+code=0 n=0 refused_setup=6
 for run in "${runs[@]}"; do
   n=$(( n + 1 ))
   views_here="$(grep -c '^#view ' <<< "$run")"
@@ -58,6 +59,7 @@ for run in "${runs[@]}"; do
   part=$?
   (( ${#runs[@]} == 1 )) || [[ ! -f "$out/run/godot.log" ]] || mv -f "$out/run/godot.log" "$out/run/godot.$n.log"
   (( code != 0 )) || code="$part"
+  (( part == refused_setup )) && break
 done
 taken="$(find "$out" -maxdepth 1 -name '*.png' | wc -l)"
 report "Capture ended with rc=$code, $taken of $count pictures"

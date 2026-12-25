@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:dwarven-wall-5",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven/wall-half-column.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarven wall",
+    "wall with half column",
+    "wall"
+   ],
+   "shows": "grey dwarven block wall with a half column standing out of its middle",
+   "source": "meshy/kit-dwarven/wall-half-column",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

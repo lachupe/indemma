@@ -17,6 +17,8 @@ const MUSIC_FADE: StringName = &"sound_music_fade"
 const TELL: StringName = &"sound_tell"
 const STEPS_ON: StringName = &"sound_steps_on"
 const UI_ON: StringName = &"sound_ui_on"
+const ITEMS_ON: StringName = &"sound_items_on"
+const DOORS_ON: StringName = &"sound_doors_on"
 const MUSIC_SOURCE: StringName = &"sound_music_source"
 const OWN_BUS: StringName = &"sound_own_bus"
 const MUSIC_GAME: String = "game"
@@ -33,7 +35,7 @@ const LEVELS: Array[StringName] = [MASTER, MUSIC, AMBIENCE, EFFECTS, NOTIFY]
 const DEFAULTS: Dictionary[StringName, Variant] = {
 	MASTER: 0.7, MUSIC: 0.5, AMBIENCE: 0.6, EFFECTS: 0.8, NOTIFY: 0.7,
 	MUTE: false, MUSIC_ON: true, AMBIENCE_ON: true, EFFECTS_ON: true, NOTIFY_ON: true, MUSIC_FADE: 25.0,
-	TELL: TELL_IDLE, STEPS_ON: true, UI_ON: true, MUSIC_SOURCE: MUSIC_MINE, OWN_BUS: OWN_EFFECTS, STINGERS_ON: true, STINGERS_OFF: [],
+	TELL: TELL_IDLE, STEPS_ON: true, UI_ON: true, ITEMS_ON: true, DOORS_ON: true, MUSIC_SOURCE: MUSIC_MINE, OWN_BUS: OWN_EFFECTS, STINGERS_ON: true, STINGERS_OFF: [],
 }
 const TELLS: PackedStringArray = [TELL_IDLE, TELL_ALWAYS, TELL_NEVER]
 const MUSIC_SOURCES: PackedStringArray = [MUSIC_GAME, MUSIC_MINE, MUSIC_NONE]

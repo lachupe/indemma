@@ -77,10 +77,26 @@
  "family": "mob",
  "id": "mob:heidi-the-stable-hand",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Dwarf_Scout_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarf",
+    "dwarf woman",
+    "scout"
+   ],
+   "picture": "inventory-1223/dwarf-scout-female-tripo",
+   "shows": "dwarf woman with beard and top bun in brown leather",
+   "source": "tripo-studio/player-bodies/pb18",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "heidi the stable-hand"

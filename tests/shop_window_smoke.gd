@@ -185,10 +185,10 @@ func build() -> void:
 	items.set_process(false)
 	app.features.append(items)
 	app.catalogue = MapCatalogue.new()
-	app.catalogue.rooms["smithy"] = {"fields": {"mobflag": ["SHOP", "WEAPON_SHOP"]}}
-	app.catalogue.rooms["armoury"] = {"fields": {"mobflag": ["SHOP", "ARMOUR_SHOP"]}}
-	app.catalogue.rooms["bakery"] = {"fields": {"mobflag": ["FOOD_SHOP"]}}
-	app.catalogue.rooms["market"] = {"fields": {"mobflag": ["SHOP"]}}
+	app.catalogue.room_table.add(room_record("smithy", {"fields": {"mobflag": ["SHOP", "WEAPON_SHOP"]}}))
+	app.catalogue.room_table.add(room_record("armoury", {"fields": {"mobflag": ["SHOP", "ARMOUR_SHOP"]}}))
+	app.catalogue.room_table.add(room_record("bakery", {"fields": {"mobflag": ["FOOD_SHOP"]}}))
+	app.catalogue.room_table.add(room_record("market", {"fields": {"mobflag": ["SHOP"]}}))
 	app.body_room = "market"
 	feature = TradeWindowsScript.new()
 	feature.use_state(TradeState.new())
@@ -914,6 +914,7 @@ func a_command_under_way() -> void:
 
 func a_quiet_listing() -> void:
 	var reader := QuietRead.new()
+	settle_reads_at_once(reader)
 	reader.playing = true
 	reader.quiet = 1
 	var asked: Array[Dictionary] = []
@@ -1119,9 +1120,13 @@ func check_leaving() -> void:
 	check(trade.busy() and bool(trade.operation(id).get("cancelling", false)), "which is over only when MMapper says so")
 	var before: int = mark()
 	feature.open_shop("Angdil")
-	check(requests(before).is_empty() and shop.status.text.begins_with("Waiting for MMapper to finish"), "until then a new open asks nothing: %s" % shop.status.text)
+	check(requests(before).is_empty() and "waiting for a quiet moment" in shop.status.text, "until then a new open asks nothing and says it waits: %s" % shop.status.text)
 	feed("MMapper.Trade.Operation", {"id": id, "action": "shop.list", "status": "cancelled"})
-	check(not trade.busy() and shop.status.text == "The list: cancelled.", "then it is: %s" % shop.status.text)
+	check(not trade.busy() and requests(before).is_empty(), "then the old one is over and nothing is asked before the frame's look")
+	trade.process_frame_work(0.0)
+	var asked: Array[Dictionary] = requests(before)
+	check(asked.size() == 1 and asked[0]["action"] == "shop.list" and trade.busy(), "the open's list is asked once the session is free: %s" % str(asked))
+	finish()
 	# Leaving the room closes it and a new room's shop starts empty.
 	shop.choose(636)
 	app.last_remote_position = {"serverId": 101}
@@ -1212,6 +1217,7 @@ func check_late_show() -> void:
 	check(shop.show_pane.text == "First description." and shop.mine.is_empty(), "finished operations detach once")
 	var quiet := QuietRead.new()
 	app.add_child(quiet)
+	settle_reads_at_once(quiet)
 	quiet.playing = true
 	quiet.quiet = 1
 	quiet.send_package = link.send_package

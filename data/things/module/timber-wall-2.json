@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:timber-wall-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/timber/wall-braced.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "timber wall",
+    "braced wall",
+    "plank wall"
+   ],
+   "shows": "brown plank wall with crossed dark timber braces",
+   "source": "meshy/kit-timber/wall-braced",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

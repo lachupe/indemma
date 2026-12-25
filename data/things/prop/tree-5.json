@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:tree-5",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "tree",
+    "oak",
+    "old tree"
+   ],
+   "picture": "inventory-1223/grove-2k-old-leaning-heavy",
+   "shows": "old heavy leaning broadleaf tree",
+   "source": "meshy/grove-2k/old_leaning_heavy",
+   "verdict": "rejected",
+   "why": "the light tree set of the Evolution kit: taken out of the game by the user, 2026-11-28 (data/asset-provenance.json); the Meshy trees of 2026-11-21 replaced it"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

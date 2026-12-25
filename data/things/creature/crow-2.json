@@ -1,0 +1,45 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:crow-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Crow_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "crow",
+    "raven",
+    "bird",
+    "black bird"
+   ],
+   "picture": "tripo/crow-p1b/model-rendered.webp",
+   "shows": "black crow or raven, thick beak, wings folded",
+   "source": "tripo/crow-p1b",
+   "verdict": "accepted"
+  },
+  {
+   "deleted": "deleted 2026-12-23 by the user's word (\"Yes, all broken. Drop and delete all of them fully.\")",
+   "judged_by": "render",
+   "names": [
+    "crow",
+    "failed model"
+   ],
+   "picture": "unsorted/crow-p1",
+   "shows": "a plain black cube, no bird at all (meant to be a crow)",
+   "take_of": "tripo/crow-p1b",
+   "verdict": "deleted",
+   "was": "tripo/crow-p1",
+   "why": "model.glb and rigged.glb are both a black cube; redone as tripo/crow-p1b"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

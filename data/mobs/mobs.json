@@ -105,6 +105,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "lizard",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.14
    }
   },
   "alchemist": {
@@ -120,6 +126,11 @@
       "name_from": "guessed from the line"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "aldereon": {
@@ -238,9 +249,9 @@
    },
    "model": {
     "archetype": "dwarf",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.95
+    "height": 1.18
    }
   },
   "aloof hobbit": {
@@ -355,6 +366,15 @@
     "sides": {
      "do_not_anger": "name"
     }
+   },
+   "model": {
+    "archetype": "dwarf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle_FoldArms"
+    },
+    "height": 1.25
    }
   },
   "amanrandil": {
@@ -473,6 +493,12 @@
       "pb": "FA"
      }
     ]
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "ancient oak": {
@@ -700,8 +726,12 @@
    },
    "model": {
     "archetype": "elf",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle_FoldArms"
+    },
+    "height": 1.95
    }
   },
   "angrim's ghost": {
@@ -870,6 +900,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "skeleton",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.76
    }
   },
   "animated uruk": {
@@ -1438,9 +1474,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Brigand_Chief_Male_Meshy.glb"
+    "height": 1.62
    }
   },
   "bandit bodyguard": {
@@ -1535,9 +1571,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Brigand_Chief_Male_Meshy.glb"
+    "height": 1.85
    }
   },
   "bandit leader": {
@@ -1589,9 +1625,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Brigand_Chief_Male_Meshy.glb"
+    "height": 1.88
    }
   },
   "barliman": {
@@ -1658,6 +1694,11 @@
       "url": "https://mumedb.org/mob/barliman/"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "barliman butterbur": {
@@ -1870,6 +1911,12 @@
       "pb": "GO"
      }
     ]
+   },
+   "model": {
+    "archetype": "troll",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.6
    }
   },
   "beagle": {
@@ -1937,6 +1984,26 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "dog",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "attack": "Attack",
+     "attack_unarmed": "Attack",
+     "die": "Death",
+     "dodge": "Jump_ToIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_2_HeadLow",
+     "walk": "Walk"
+    },
+    "height": 0.5
    }
   },
   "beaver": {
@@ -2081,6 +2148,15 @@
       "pb": "VG"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "walk": "Walk_Formal"
+    },
+    "height": 4.5
    }
   },
   "beggar": {
@@ -2197,6 +2273,12 @@
       "trophy": "Big John, the chief brigand"
      }
     ]
+   },
+   "model": {
+    "archetype": "brigand",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.98
    }
   },
   "big, brown, angry-looking bear": {
@@ -2280,6 +2362,12 @@
       "pb": "PO"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 6.0
    }
   },
   "black alder": {
@@ -2568,6 +2656,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "black merlin": {
@@ -2609,6 +2703,19 @@
     "sides": {
      "race": "name",
      "side": "name"
+    }
+   },
+   "model": {
+    "archetype": "insect",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.07,
+    "clips": {
+     "idle": "Fly",
+     "walk": "Fly",
+     "run": "Fly",
+     "fly": "Fly",
+     "die": "Death"
     }
    }
   },
@@ -2701,6 +2808,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "uruk",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.95
    }
   },
   "black widow": {
@@ -2975,9 +3088,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb"
+    "height": 1.65
    }
   },
   "bloodwight": {
@@ -3068,6 +3181,19 @@
     "sides": {
      "race": "name",
      "side": "name"
+    }
+   },
+   "model": {
+    "archetype": "insect",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.05,
+    "clips": {
+     "idle": "Fly",
+     "walk": "Fly",
+     "run": "Fly",
+     "fly": "Fly",
+     "die": "Death"
     }
    }
   },
@@ -3243,6 +3369,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "boar",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.4
    }
   },
   "bob the hobbit stable-lad": {
@@ -3267,8 +3399,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.0
    }
   },
   "bouncing rabbit": {
@@ -3454,6 +3587,11 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "soldier",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "bree gateguard": {
@@ -3799,6 +3937,11 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "soldier",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "broad orc works here": {
@@ -3949,6 +4092,12 @@
       "pb": "BA"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.2
    }
   },
   "brown bear": {
@@ -4271,6 +4420,12 @@
       "pb": "AV"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.6
    }
   },
   "brown hen": {
@@ -4385,6 +4540,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "frog",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.13
    }
   },
   "brown-skinned orc": {
@@ -4441,7 +4602,8 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-27",
-    "by": "hand"
+    "by": "hand",
+    "height": 2.45
    },
    "names": [
     "A brutish forest troll"
@@ -5193,8 +5355,9 @@
   "celebrindal": {
    "model": {
     "archetype": "elf",
-    "at": "2026-09-25",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    },
    "names": [
     "Celebrindal"
@@ -5291,6 +5454,12 @@
       "url": "https://mumedb.org/mob/cerbus/"
      }
     ]
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.85
    }
   },
   "chief guard of bree": {
@@ -5390,6 +5559,12 @@
       "trophy": "A chief of smugglers"
      }
     ]
+   },
+   "model": {
+    "archetype": "brigand",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.83
    }
   },
   "chief of tharbad": {
@@ -5418,6 +5593,12 @@
       ]
      }
     ]
+   },
+   "model": {
+    "archetype": "brigand",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "chief of the stoor village": {
@@ -5442,8 +5623,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.15
    }
   },
   "chief thug": {
@@ -5468,10 +5650,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Brigand_Cutthroat_Male_Meshy.glb",
-    "girth": 1.1
+    "height": 1.95
    }
   },
   "cinard the master thief": {
@@ -5512,6 +5693,12 @@
       "pb": "FA"
      }
     ]
+   },
+   "model": {
+    "archetype": "brigand",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.82
    }
   },
   "cirdan the shipwright": {
@@ -5594,6 +5781,12 @@
       "url": "https://mumedb.org/mob/cirdan+the+shipwright/"
      }
     ]
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.05
    }
   },
   "citizen mercenary": {
@@ -6000,6 +6193,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "snake",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 0.26
    }
   },
   "cow": {
@@ -6088,9 +6287,10 @@
   "cowled sorcerer": {
    "model": {
     "archetype": "wizard",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Black_Numenorean_Caster_Male_Meshy.glb"
+    "body_tint": "#b4b0b4",
+    "height": 1.8
    },
    "names": [
     "A cowled sorcerer"
@@ -6296,9 +6496,10 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb"
+    "girth": 0.92,
+    "height": 1.45
    }
   },
   "crooked man": {
@@ -6329,9 +6530,10 @@
   "crudely armed durbuk-hai warrior": {
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb"
+    "body_tint": "#cfc8bd",
+    "height": 1.55
    },
    "names": [
     "A crudely armed Durbuk-hai warrior"
@@ -6452,6 +6654,12 @@
       "url": "https://mumedb.org/mob/curifil/"
      }
     ]
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "curifil the elven guide": {
@@ -6473,6 +6681,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "cute little girl": {
@@ -6492,6 +6706,12 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "child",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.0
    }
   },
   "cute rabbit": {
@@ -6704,6 +6924,12 @@
       "pb": "SP"
      }
     ]
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.05
    }
   },
   "dales-pony": {
@@ -6773,6 +6999,12 @@
      "race": "hand",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.6
    }
   },
   "dark iridescent dragonfly": {
@@ -6793,6 +7025,19 @@
     "sides": {
      "race": "name",
      "side": "name"
+    }
+   },
+   "model": {
+    "archetype": "insect",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.05,
+    "clips": {
+     "idle": "Fly",
+     "walk": "Fly",
+     "run": "Fly",
+     "fly": "Fly",
+     "die": "Death"
     }
    }
   },
@@ -6879,6 +7124,11 @@
       "name_from": "guessed from the line"
      }
     ]
+   },
+   "model": {
+    "archetype": "wraith",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "dark troll": {
@@ -7035,6 +7285,12 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "soldier",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "dark-maned lion": {
@@ -7117,10 +7373,10 @@
   },
   "dead knight": {
    "model": {
-    "archetype": "undead",
-    "at": "2026-10-06",
+    "archetype": "wraith",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Azure_Crest_Knight_Meshy.glb"
+    "height": 2.0
    },
    "names": [
     "Dead Knight"
@@ -7237,10 +7493,10 @@
   },
   "death knight": {
    "model": {
-    "archetype": "undead",
-    "at": "2026-10-06",
+    "archetype": "wraith",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Azure_Crest_Knight_Meshy.glb"
+    "height": 1.9
    },
    "names": [
     "Death Knight"
@@ -7482,6 +7738,11 @@
       "url": "https://mumedb.org/mob/dolbeth+the+seer/"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "doorwarden": {
@@ -7534,6 +7795,12 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "dori the armourer": {
@@ -7549,6 +7816,15 @@
       "name_from": "guessed from the line"
      }
     ]
+   },
+   "model": {
+    "archetype": "dwarf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle_FoldArms"
+    },
+    "height": 1.3
    }
   },
   "dove": {
@@ -7687,6 +7963,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "snake",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 0.48
    }
   },
   "dripping yellow fungus": {
@@ -7708,6 +7990,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.4
    }
   },
   "drone bee": {
@@ -8228,8 +8516,9 @@
    },
    "model": {
     "archetype": "dunlending",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "dunlending huntsman": {
@@ -8252,8 +8541,9 @@
    },
    "model": {
     "archetype": "dunlending",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.78
    }
   },
   "dunlending outcast": {
@@ -8302,8 +8592,9 @@
    },
    "model": {
     "archetype": "dunlending",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.72
    }
   },
   "dunlending warrior": {
@@ -8347,14 +8638,20 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "dunlending",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.68
    }
   },
   "durbuk-hai warrior": {
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb"
+    "height": 1.55
    },
    "names": [
     "A Durbuk-hai warrior"
@@ -8575,9 +8872,9 @@
    },
    "model": {
     "archetype": "dwarf",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.7
+    "height": 0.95
    }
   },
   "dwarven cityguard": {
@@ -9134,9 +9431,9 @@
    "do_not_anger": true,
    "model": {
     "archetype": "dwarf",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb"
+    "height": 1.25
    },
    "names": [
     "A dwarven sergeant",
@@ -9444,6 +9741,12 @@
       ]
      }
     ]
+   },
+   "model": {
+    "archetype": "construct",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.0
    }
   },
   "dwarven steward": {
@@ -9861,6 +10164,12 @@
       ]
      }
     ]
+   },
+   "model": {
+    "archetype": "wizard",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.85
    }
   },
   "eblees": {
@@ -9949,6 +10258,15 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle_FoldArms"
+    },
+    "height": 1.85
    }
   },
   "elderly herbalist": {
@@ -10649,6 +10967,12 @@
      "race": "hand",
      "side": "hand"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.9
    }
   },
   "elrohir": {
@@ -10670,6 +10994,12 @@
      "race": "hand",
      "side": "hand"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.9
    }
   },
   "elrond": {
@@ -10691,6 +11021,15 @@
      "race": "hand",
      "side": "hand"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "walk": "Walk_Formal"
+    },
+    "height": 1.95
    }
   },
   "elven archer": {
@@ -10840,8 +11179,9 @@
    },
    "model": {
     "archetype": "elf",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.85
    }
   },
   "elven bartender": {
@@ -10925,8 +11265,9 @@
    },
    "model": {
     "archetype": "elf",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.88
    }
   },
   "elven beekeeper": {
@@ -11140,9 +11481,9 @@
    },
    "model": {
     "archetype": "elf",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.78
+    "height": 1.4
    }
   },
   "elven caretaker": {
@@ -11172,8 +11513,9 @@
    },
    "model": {
     "archetype": "elf",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.83
    }
   },
   "elven citizen": {
@@ -11706,6 +12048,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.9
    }
   },
   "elven girl": {
@@ -12002,9 +12350,9 @@
    "do_not_anger": true,
    "model": {
     "archetype": "elf",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Elf_Caster_Male_Meshy.glb"
+    "height": 1.85
    },
    "names": [
     "An elven herbalist",
@@ -12430,8 +12778,9 @@
    },
    "model": {
     "archetype": "elf",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.85
    }
   },
   "elven knight": {
@@ -12468,9 +12817,9 @@
   "elven lady": {
    "model": {
     "archetype": "elf",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Elf_Warrior_Female_Meshy.glb"
+    "height": 1.75
    },
    "names": [
     "An elven lady"
@@ -12661,6 +13010,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "elven lieutenant": {
@@ -12770,9 +13125,9 @@
    },
    "model": {
     "archetype": "elf",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Elf_Warrior_Male_Meshy.glb"
+    "height": 1.85
    }
   },
   "elven maid": {
@@ -12900,8 +13255,9 @@
    },
    "model": {
     "archetype": "elf",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.85
    }
   },
   "elven navigator": {
@@ -13246,9 +13602,9 @@
   "elven scout": {
    "model": {
     "archetype": "elf",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb"
+    "height": 1.8
    },
    "names": [
     "An elven scout"
@@ -13499,8 +13855,9 @@
    },
    "model": {
     "archetype": "elf",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "elven trapper": {
@@ -13716,9 +14073,9 @@
    },
    "model": {
     "archetype": "elf",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.96
+    "height": 1.7
    }
   },
   "enslaved troll": {
@@ -13766,6 +14123,12 @@
      "race": "hand",
      "side": "hand"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.9
    }
   },
   "erienal": {
@@ -13812,6 +14175,12 @@
      "race": "logs",
      "side": "logs"
     }
+   },
+   "model": {
+    "archetype": "wizard",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.85
    }
   },
   "experienced dwarven captain": {
@@ -13982,8 +14351,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "falcon": {
@@ -14145,6 +14515,15 @@
     "sides": {
      "do_not_anger": "flags"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle_FoldArms"
+    },
+    "height": 1.75
    }
   },
   "fallow deer": {
@@ -14527,9 +14906,9 @@
   "female dwarf": {
    "model": {
     "archetype": "dwarf",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Dwarf_Caster_Female_Meshy.glb"
+    "height": 1.25
    },
    "names": [
     "A female dwarf"
@@ -14577,9 +14956,9 @@
   "female orc": {
    "model": {
     "archetype": "orc",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Warrior_Female_Meshy.glb"
+    "height": 1.55
    },
    "names": [
     "A female orc"
@@ -14957,6 +15336,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "finch": {
@@ -15132,6 +15517,12 @@
       "name_from": "guessed from the line"
      }
     ]
+   },
+   "model": {
+    "archetype": "soldier",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "foot-soldier of rohan": {
@@ -15389,6 +15780,15 @@
       "url": "https://mumedb.org/mob/frar+the+baker/"
      }
     ]
+   },
+   "model": {
+    "archetype": "dwarf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle_FoldArms"
+    },
+    "height": 1.25
    }
   },
   "frightful spectre comes to you": {
@@ -15887,10 +16287,9 @@
    },
    "model": {
     "archetype": "plant",
-    "at": "2026-10-29",
+    "at": "2026-12-22",
     "by": "hand",
-    "girth": 1.2,
-    "height": 7.5
+    "height": 8.5
    }
   },
   "giant earth beetle": {
@@ -15992,6 +16391,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.3
    }
   },
   "giant lizard": {
@@ -16218,6 +16623,12 @@
       "pb": "AW"
      }
     ]
+   },
+   "model": {
+    "archetype": "crawler",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.55
    }
   },
   "giant spine-bush": {
@@ -16241,6 +16652,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "giant termite": {
@@ -16332,6 +16749,12 @@
       "pb": "PO"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 8.0
    }
   },
   "gildor the blacksmith": {
@@ -16417,6 +16840,15 @@
     "sides": {
      "do_not_anger": "flags"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle_FoldArms"
+    },
+    "height": 1.88
    }
   },
   "ginnar the weaponsmith": {
@@ -16432,6 +16864,15 @@
       "name_from": "guessed from the line"
      }
     ]
+   },
+   "model": {
+    "archetype": "dwarf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle_FoldArms"
+    },
+    "height": 1.3
    }
   },
   "gnarled and crouching old orc": {
@@ -16456,9 +16897,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb"
+    "height": 1.35
    }
   },
   "goat": {
@@ -16631,8 +17072,23 @@
    },
    "model": {
     "archetype": "dog",
-    "at": "2026-10-29",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "attack": "Attack",
+     "attack_unarmed": "Attack",
+     "die": "Death",
+     "dodge": "Jump_ToIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_2_HeadLow",
+     "walk": "Walk"
+    },
+    "height": 0.85
    }
   },
   "goldberry": {
@@ -16669,6 +17125,12 @@
       "pb": "SP"
      }
     ]
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "golden spider": {
@@ -16925,6 +17387,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "insect",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.05
    }
   },
   "great feline": {
@@ -17230,6 +17698,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "snake",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 0.4
    }
   },
   "grey cloud of mist": {
@@ -17482,9 +17956,9 @@
   "grey-cloaked man": {
    "model": {
     "archetype": "man",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Man_Caster_Male_Meshy.glb"
+    "height": 1.8
    },
    "names": [
     "A grey-cloaked man"
@@ -18018,6 +18492,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "uruk",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.85
    }
   },
   "guard": {
@@ -18297,8 +18777,12 @@
    },
    "model": {
     "archetype": "elf",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle_FoldArms"
+    },
+    "height": 1.9
    }
   },
   "half wolf": {
@@ -18715,6 +19199,12 @@
       "pb": "BA"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.8
    }
   },
   "heavily-scarred orc": {
@@ -18740,7 +19230,8 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand"
+    "by": "hand",
+    "height": 1.65
    }
   },
   "heidi the stable-hand": {
@@ -18784,6 +19275,12 @@
       "url": "https://mumedb.org/mob/heidi+the+stable-hand/"
      }
     ]
+   },
+   "model": {
+    "archetype": "dwarf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.2
    }
   },
   "helpful elven citizen": {
@@ -19247,9 +19744,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.7
+    "height": 0.75
    }
   },
   "hobbit farmer": {
@@ -19481,9 +19978,9 @@
    "do_not_anger": true,
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Hobbit_Warrior_Male_Meshy.glb"
+    "height": 1.1
    },
    "names": [
     "A hobbit guard"
@@ -19665,9 +20162,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Hobbit_Scout_Female_Meshy.glb"
+    "height": 1.05
    }
   },
   "hobbit merchant": {
@@ -19837,6 +20334,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "hobbit",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.1
    }
   },
   "hobbit stable-lad": {
@@ -20270,13 +20773,20 @@
       "pb": "BA"
      }
     ]
+   },
+   "model": {
+    "archetype": "crawler",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.21
    }
   },
   "huge olog-hai troll": {
    "model": {
     "archetype": "troll",
     "at": "2026-10-28",
-    "by": "hand"
+    "by": "hand",
+    "height": 2.9
    },
    "names": [
     "A huge olog-hai troll"
@@ -20355,7 +20865,8 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-28",
-    "by": "hand"
+    "by": "hand",
+    "height": 2.9
    },
    "names": [
     "A huge stone troll looms overhead"
@@ -20438,7 +20949,8 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-27",
-    "by": "hand"
+    "by": "hand",
+    "height": 2.9
    },
    "names": [
     "A huge troll",
@@ -20807,9 +21319,9 @@
   "hunter": {
    "model": {
     "archetype": "civilian",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb"
+    "height": 1.8
    },
    "names": [
     "a hunter"
@@ -20873,6 +21385,15 @@
       ]
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle_FoldArms"
+    },
+    "height": 1.9
    }
   },
   "huor of dor-lómin": {
@@ -20895,6 +21416,15 @@
     "sides": {
      "do_not_anger": "flags"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle_FoldArms"
+    },
+    "height": 1.9
    }
   },
   "ibex": {
@@ -21076,6 +21606,12 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.76
    }
   },
   "isengard guard": {
@@ -21138,6 +21674,11 @@
       "name_from": "guessed from the line"
      }
     ]
+   },
+   "model": {
+    "archetype": "soldier",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "janice the guide": {
@@ -21207,6 +21748,11 @@
       "url": "https://mumedb.org/mob/jari+the+animal-trainer/"
      }
     ]
+   },
+   "model": {
+    "archetype": "dwarf",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "jhadur the southron": {
@@ -21351,6 +21897,15 @@
       "url": "https://mumedb.org/mob/kevlar+the+armourer/"
      }
     ]
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle_FoldArms"
+    },
+    "height": 1.85
    }
   },
   "kevlar the elven armourer": {
@@ -21377,6 +21932,15 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle_FoldArms"
+    },
+    "height": 1.85
    }
   },
   "khorg the ohurk-gothai": {
@@ -21508,6 +22072,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "crawler",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.16
    }
   },
   "king thorin ii": {
@@ -21529,6 +22099,12 @@
      "race": "hand",
      "side": "hand"
     }
+   },
+   "model": {
+    "archetype": "dwarf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.35
    }
   },
   "kormock the orkish armourer": {
@@ -21676,6 +22252,12 @@
       "url": "https://mumedb.org/mob/lairesur/"
      }
     ]
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.13
    }
   },
   "lamp-lighter": {
@@ -21812,7 +22394,8 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-28",
-    "by": "hand"
+    "by": "hand",
+    "height": 2.6
    },
    "names": [
     "A large earth troll"
@@ -22044,7 +22627,8 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-27",
-    "by": "hand"
+    "by": "hand",
+    "height": 2.6
    },
    "names": [
     "A large mean-looking troll"
@@ -22327,10 +22911,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "height": 1.6,
-    "model": "res://assets/creatures/meshy/players/Orc_Warrior_Female_Meshy.glb"
+    "height": 1.6
    }
   },
   "lean and well-travelled hobbit": {
@@ -22378,6 +22961,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "civilian",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.7
    }
   },
   "liche": {
@@ -22456,9 +23045,10 @@
    },
    "model": {
     "archetype": "man",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "body_tint": "#a39684"
+    "body_tint": "#c9bda8",
+    "height": 1.74
    }
   },
   "line:a beggar begs you for money. you graciously let her peep at your fortune": {
@@ -22474,6 +23064,11 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "line:a big, brown, angry-looking bear is here": {
@@ -22672,8 +23267,9 @@
    },
    "model": {
     "archetype": "fish",
-    "at": "2026-10-29",
-    "by": "hand"
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.17
    }
   },
   "line:a furious, wild dog is snarling here and lurking to rip you apart": {
@@ -22713,6 +23309,12 @@
      "race": "hand",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 2.0
    }
   },
   "line:a great bustard strides over the grass": {
@@ -22815,6 +23417,11 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "bird",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "line:a haggard man dressed in tattered robes is here, willing to teach his art": {
@@ -23051,6 +23658,13 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand",
+    "body_tint": "#d8d0c6",
+    "height": 1.85
    }
   },
   "line:a large, yellow crab is crawling around here": {
@@ -23068,6 +23682,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "crawler",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.16
    }
   },
   "line:a little rohir girl peers about shyly": {
@@ -23085,6 +23705,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "child",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.1
    }
   },
   "line:a lone hawk soars high above you": {
@@ -23203,6 +23829,11 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "bird",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "line:a majestic, white stag stands here, eyeing the surroundings carefully": {
@@ -23238,9 +23869,9 @@
    },
    "model": {
     "archetype": "man",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Black_Numenorean_Scout_Male_Meshy.glb"
+    "height": 1.75
    }
   },
   "line:a mass of low-spreading shrub quivers on the ground": {
@@ -23258,6 +23889,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.7
    }
   },
   "line:a pair of tiny eyes gleam at you from the shadows": {
@@ -23274,6 +23911,11 @@
       "warning": "Packrat!"
      }
     ]
+   },
+   "model": {
+    "archetype": "rodent",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "line:a partridge attempts to hide in the undergrowth": {
@@ -23504,6 +24146,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "line:a slobbering giant greedily lumbers towards you": {
@@ -23581,6 +24229,11 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "bird",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "line:a small grasshopper clings to a blade of grass, ready to spring": {
@@ -23598,6 +24251,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "insect",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.04
    }
   },
   "line:a small rabbit glares angrily at you": {
@@ -23632,6 +24291,26 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "dog",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "attack": "Attack",
+     "attack_unarmed": "Attack",
+     "die": "Death",
+     "dodge": "Jump_ToIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_2_HeadLow",
+     "walk": "Walk"
+    },
+    "height": 0.5
    }
   },
   "line:a small, mean earth troll is standing here, thinking of something hideous": {
@@ -23649,6 +24328,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "troll",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.95
    }
   },
   "line:a small, muscled man sneaks by, measuring you with a quick glance": {
@@ -23703,8 +24388,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.1
    }
   },
   "line:a stray dog snuffles around as he searches for something of interest": {
@@ -23748,6 +24434,12 @@
      "race": "hand",
      "side": "hand"
     }
+   },
+   "model": {
+    "archetype": "orc",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.7
    }
   },
   "line:a sturdy old dwarf wonders if you want something": {
@@ -23768,8 +24460,9 @@
    },
    "model": {
     "archetype": "dwarf",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.25
    }
   },
   "line:a suspicious innkeeper watches you carefully as you enter, wondering whether to give you a room": {
@@ -23825,6 +24518,15 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "walk": "Walk_Formal"
+    },
+    "height": 3.8
    }
   },
   "line:a tall, slender hornbeam ent walks around here, keeping watch over his trees": {
@@ -23842,6 +24544,15 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "walk": "Walk_Formal"
+    },
+    "height": 3.8
    }
   },
   "line:a tall, thin ghost paces the room, looking about malevolently": {
@@ -23891,6 +24602,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.3
    }
   },
   "line:a tiny firefly flits around the foliage": {
@@ -23944,6 +24661,12 @@
      "race": "hand",
      "side": "hand"
     }
+   },
+   "model": {
+    "archetype": "orc",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.7
    }
   },
   "line:a weary slave who has lost all hope sits here staring into space": {
@@ -23955,6 +24678,12 @@
     "mobs.yml": [
      {}
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.74
    }
   },
   "line:a well-fed hobbit has set up an inn here, renting out rooms": {
@@ -23994,6 +24723,12 @@
      "race": "hand",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "lizard",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.9
    }
   },
   "line:a young and vicious olog-hai eagerly awaits intruders": {
@@ -24011,6 +24746,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "troll",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.2
    }
   },
   "line:an ancient she-troll awaits her next meal": {
@@ -24028,6 +24769,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "troll",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.3
    }
   },
   "line:an apprentice scurries about the room": {
@@ -24039,6 +24786,11 @@
     "mobs.yml": [
      {}
     ]
+   },
+   "model": {
+    "archetype": "dwarf",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "line:an eerie spectyre hovers over a sarcophagus": {
@@ -24194,6 +24946,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "uruk",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.9
    }
   },
   "line:an old, deaf shopkeeper attends to his shop": {
@@ -24417,6 +25175,12 @@
     "mobs.yml": [
      {}
     ]
+   },
+   "model": {
+    "archetype": "civilian",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.7
    }
   },
   "line:you catch sight of the lithe form of kraksh, the scoutmaster": {
@@ -24574,9 +25338,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb"
+    "height": 1.55
    }
   },
   "little boy": {
@@ -24678,6 +25442,12 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "child",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.15
    }
   },
   "little dog": {
@@ -24766,9 +25536,23 @@
    },
    "model": {
     "archetype": "dog",
-    "at": "2026-10-29",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.6
+    "clips": {
+     "attack": "Attack",
+     "attack_unarmed": "Attack",
+     "die": "Death",
+     "dodge": "Jump_ToIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_2_HeadLow",
+     "walk": "Walk"
+    },
+    "height": 0.42
    }
   },
   "little girl": {
@@ -24846,6 +25630,12 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "child",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.1
    }
   },
   "lobelia sackville": {
@@ -24917,6 +25707,11 @@
       "url": "https://mumedb.org/mob/lobelia+sackville/"
      }
     ]
+   },
+   "model": {
+    "archetype": "hobbit",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "lonely elf": {
@@ -25113,9 +25908,9 @@
    },
    "model": {
     "archetype": "elf",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Elf_Scout_Female_Meshy.glb"
+    "height": 1.7
    }
   },
   "loyal shepherd's dog": {
@@ -25140,8 +25935,23 @@
    },
    "model": {
     "archetype": "dog",
-    "at": "2026-10-29",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "attack": "Attack",
+     "attack_unarmed": "Attack",
+     "die": "Death",
+     "dodge": "Jump_ToIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_2_HeadLow",
+     "walk": "Walk"
+    },
+    "height": 0.95
    }
   },
   "lurg leader": {
@@ -25218,6 +26028,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "uruk",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.95
    }
   },
   "lynx": {
@@ -25335,6 +26151,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.9
    }
   },
   "malevolent bat": {
@@ -25412,9 +26234,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Brigand_Cutthroat_Male_Meshy.glb"
+    "height": 1.8
    }
   },
   "malindon the elven mage": {
@@ -25558,8 +26380,9 @@
    },
    "model": {
     "archetype": "man",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "man passes by": {
@@ -25753,6 +26576,12 @@
       "pb": "BA"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.5
    }
   },
   "mass of vines": {
@@ -25803,6 +26632,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 2.4
    }
   },
   "massive lion": {
@@ -25883,8 +26718,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "master thief": {
@@ -25981,8 +26817,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.78
    }
   },
   "mature linden tree": {
@@ -26278,7 +27115,7 @@
    },
    "model": {
     "archetype": "plant",
-    "at": "2026-10-29",
+    "at": "2026-12-22",
     "by": "hand",
     "height": 6.0
    }
@@ -26331,9 +27168,9 @@
   "mercenary-guard": {
    "model": {
     "archetype": "soldier",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb"
+    "height": 1.6
    },
    "names": [
     "A mercenary-guard",
@@ -26519,14 +27356,19 @@
       "pb": "SP"
      }
     ]
+   },
+   "model": {
+    "archetype": "bear",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "middle-aged woman": {
    "model": {
     "archetype": "man",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Man_Caster_Female_Meshy.glb"
+    "height": 1.68
    },
    "names": [
     "A middle-aged woman"
@@ -26884,6 +27726,12 @@
       ]
      }
     ]
+   },
+   "model": {
+    "archetype": "brigand",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "mosquito swarm": {
@@ -27556,9 +28404,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb"
+    "height": 1.5
    }
   },
   "mrs. brown": {
@@ -27574,6 +28422,11 @@
       "name_from": "guessed from the line"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "muranog": {
@@ -27616,6 +28469,12 @@
       "pb": "SP"
      }
     ]
+   },
+   "model": {
+    "archetype": "troll",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 3.0
    }
   },
   "murog": {
@@ -27631,6 +28490,11 @@
       "name_from": "guessed from the line"
      }
     ]
+   },
+   "model": {
+    "archetype": "orc",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "nagash the dark": {
@@ -27652,6 +28516,18 @@
        "gear",
        "pve"
       ]
+     }
+    ]
+   },
+   "model": {
+    "archetype": "wizard",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.9,
+    "accessories": [
+     {
+      "kind": "staff",
+      "tint": "#1a1a1c"
      }
     ]
    }
@@ -27733,9 +28609,9 @@
   "nasty troll female crouches here": {
    "model": {
     "archetype": "troll",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Female_Meshy.glb"
+    "height": 2.2
    },
    "names": [
     "A nasty troll female crouches here"
@@ -27919,6 +28795,11 @@
       "url": "https://mumedb.org/mob/a+neekerbreeker/"
      }
     ]
+   },
+   "model": {
+    "archetype": "insect",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "neglectful hobbit farmer": {
@@ -28105,6 +28986,12 @@
       "url": "https://mumedb.org/mob/nob/"
      }
     ]
+   },
+   "model": {
+    "archetype": "hobbit",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.0
    }
   },
   "nob the hobbit": {
@@ -28129,8 +29016,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.0
    }
   },
   "noble elf": {
@@ -28256,6 +29144,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "uruk",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.9
    }
   },
   "ohurk-uai soldier": {
@@ -28434,8 +29328,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.1
    }
   },
   "old innkeeper": {
@@ -28612,6 +29507,18 @@
       "pb": "GO"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.95,
+    "accessories": [
+     {
+      "kind": "staff",
+      "tint": "#2e2c2a"
+     }
+    ]
    }
   },
   "old man willow": {
@@ -28716,9 +29623,9 @@
   "old wight": {
    "model": {
     "archetype": "undead",
-    "at": "2026-10-06",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Grim_Reaper_Meshy.glb"
+    "height": 1.85
    },
    "names": [
     "The old wight"
@@ -28764,6 +29671,11 @@
      "do_not_anger": "flags",
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "old woman": {
@@ -28864,8 +29776,9 @@
    },
    "model": {
     "archetype": "man",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.76
    }
   },
   "one of the strong town gatekeepers": {
@@ -28992,9 +29905,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb"
+    "height": 1.5
    }
   },
   "orc apprentice": {
@@ -29019,10 +29932,10 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "height": 1.45,
-    "model": "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb"
+    "body_tint": "#cdbfae",
+    "height": 1.45
    }
   },
   "orc assassin": {
@@ -29047,8 +29960,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
-    "by": "hand"
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.55
    }
   },
   "orc sentry": {
@@ -29111,9 +30025,9 @@
    "do_not_anger": true,
    "model": {
     "archetype": "orc",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb"
+    "height": 1.55
    },
    "names": [
     "An orc soldier"
@@ -29200,9 +30114,9 @@
   "orcish shaman": {
    "model": {
     "archetype": "orc",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb"
+    "height": 1.55
    },
    "names": [
     "An orcish shaman"
@@ -29248,9 +30162,9 @@
   "orkish chieftain": {
    "model": {
     "archetype": "orc",
-    "at": "2026-10-24",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Dunland_Chieftain_Tripo.glb"
+    "height": 1.8
    },
    "names": [
     "An orkish chieftain",
@@ -29308,9 +30222,9 @@
   "orkish female": {
    "model": {
     "archetype": "orc",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Caster_Female_Meshy.glb"
+    "height": 1.5
    },
    "names": [
     "An orkish female"
@@ -29354,9 +30268,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb"
+    "height": 1.55
    }
   },
   "orkish scout": {
@@ -29389,9 +30303,9 @@
   "orkish shaman": {
    "model": {
     "archetype": "orc",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb"
+    "height": 1.55
    },
    "names": [
     "orkish shaman"
@@ -29416,9 +30330,10 @@
    "do_not_anger": true,
    "model": {
     "archetype": "orc",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb"
+    "body_tint": "#d6cec4",
+    "height": 1.55
    },
    "names": [
     "An orkish soldier"
@@ -29490,9 +30405,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb"
+    "height": 1.55
    }
   },
   "orm": {
@@ -29533,6 +30448,11 @@
       "pb": "FA"
      }
     ]
+   },
+   "model": {
+    "archetype": "snake",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "orophin": {
@@ -29636,6 +30556,11 @@
       "url": "https://mumedb.org/mob/otho+sackville/"
      }
     ]
+   },
+   "model": {
+    "archetype": "hobbit",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "otter": {
@@ -29966,6 +30891,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.8
    }
   },
   "patrolling ranger roams the land": {
@@ -30628,6 +31559,15 @@
       "pb": "GO"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "walk": "Walk_Formal"
+    },
+    "height": 4.5
    }
   },
   "rabbit": {
@@ -31198,6 +32138,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "snake",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 0.34
    }
   },
   "reckless durbuk-hai warrior": {
@@ -31274,6 +32220,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "insect",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.8
    }
   },
   "red grouse": {
@@ -31382,6 +32334,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.85
    }
   },
   "rekk the pipeweed trader": {
@@ -31468,6 +32426,15 @@
       "url": "https://mumedb.org/mob/rekk+the+pipeweed+trader/"
      }
     ]
+   },
+   "model": {
+    "archetype": "dwarf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle_Talking"
+    },
+    "height": 1.25
    }
   },
   "renegade uruk": {
@@ -32225,16 +33192,17 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "rugged-looking man": {
    "model": {
     "archetype": "man",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb"
+    "height": 1.75
    },
    "names": [
     "A rugged-looking man"
@@ -32385,6 +33353,11 @@
       "url": "https://mumedb.org/mob/ruhnor+the+lumberjack/"
      }
     ]
+   },
+   "model": {
+    "archetype": "dwarf",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "rumil the master bard of lothlórien": {
@@ -32409,8 +33382,12 @@
    },
    "model": {
     "archetype": "elf",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle_Talking"
+    },
+    "height": 1.9
    }
   },
   "rumpled-looking dwarf": {
@@ -32468,9 +33445,9 @@
   "sage": {
    "model": {
     "archetype": "civilian",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Man_Caster_Male_Meshy.glb"
+    "height": 1.7
    },
    "names": [
     "Sage"
@@ -32551,6 +33528,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "snake",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 0.24
    }
   },
   "scaly beast": {
@@ -32696,10 +33679,11 @@
   "scrawny durbuk-hai orc": {
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "height": 1.4,
-    "model": "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb"
+    "body_tint": "#d8d2c4",
+    "girth": 0.9,
+    "height": 1.4
    },
    "names": [
     "A scrawny Durbuk-hai orc"
@@ -33261,6 +34245,26 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "dog",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "attack": "Attack",
+     "attack_unarmed": "Attack",
+     "die": "Death",
+     "dodge": "Jump_ToIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_2_HeadLow",
+     "walk": "Walk"
+    },
+    "height": 0.95
    }
   },
   "shifting shadow": {
@@ -33588,6 +34592,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.85
    }
   },
   "skeletal warrior": {
@@ -33702,6 +34712,12 @@
       "url": "https://mumedb.org/mob/a+skilled+fletcher/"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.72
    }
   },
   "skunk": {
@@ -33748,9 +34764,10 @@
    },
    "model": {
     "archetype": "dwarf",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Dwarf_Warrior_Female_Meshy.glb"
+    "girth": 0.88,
+    "height": 1.25
    }
   },
   "slender hornbeam": {
@@ -33793,6 +34810,12 @@
       "pb": "PO"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 5.5
    }
   },
   "sleuthing orc": {
@@ -33817,9 +34840,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb"
+    "height": 1.5
    }
   },
   "slithering snake": {
@@ -33945,6 +34968,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "insect",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.05
    }
   },
   "small brown snake": {
@@ -34109,6 +35138,26 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "dog",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "attack": "Attack",
+     "attack_unarmed": "Attack",
+     "die": "Death",
+     "dodge": "Jump_ToIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_2_HeadLow",
+     "walk": "Walk"
+    },
+    "height": 0.47
    }
   },
   "small fat hedgehog": {
@@ -34310,9 +35359,23 @@
    },
    "model": {
     "archetype": "dog",
-    "at": "2026-10-29",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.6
+    "clips": {
+     "attack": "Attack",
+     "attack_unarmed": "Attack",
+     "die": "Death",
+     "dodge": "Jump_ToIdle",
+     "fidget": "Eating",
+     "hit_body": "Idle_HitReact2",
+     "hit_head": "Idle_HitReact1",
+     "idle": "Idle",
+     "knockdown": "Idle_HitReact1",
+     "run": "Gallop",
+     "sit": "Idle_2_HeadLow",
+     "walk": "Walk"
+    },
+    "height": 0.45
    }
   },
   "small tangle of roots": {
@@ -34485,9 +35548,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.7
+    "height": 0.75
    }
   },
   "smiling innkeeper": {
@@ -34532,8 +35595,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.78
    }
   },
   "snaga orc": {
@@ -34566,10 +35630,9 @@
    },
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "height": 1.35,
-    "model": "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb"
+    "height": 1.35
    }
   },
   "snowy-white egret": {
@@ -34706,9 +35769,9 @@
    "do_not_anger": true,
    "model": {
     "archetype": "wizard",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Black_Numenorean_Caster_Male_Meshy.glb"
+    "height": 1.8
    },
    "names": [
     "A sorcerer",
@@ -35437,9 +36500,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.7
+    "height": 0.78
    }
   },
   "storyteller": {
@@ -35961,6 +37024,11 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "suspicious innkeeper": {
@@ -36206,9 +37274,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Brigand_Chief_Male_Meshy.glb"
+    "height": 1.6
    }
   },
   "swarthy dunlending warrior": {
@@ -36396,9 +37464,9 @@
   "tall and strong hunter": {
    "model": {
     "archetype": "civilian",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb"
+    "height": 1.8
    },
    "names": [
     "A tall and strong hunter"
@@ -36441,9 +37509,8 @@
    },
    "model": {
     "archetype": "plant",
-    "at": "2026-10-29",
+    "at": "2026-12-22",
     "by": "hand",
-    "body_tint": "#c8c0b0",
     "height": 6.5
    }
   },
@@ -36596,6 +37663,12 @@
       "pb": "PO"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 8.0
    }
   },
   "tall stag": {
@@ -36807,6 +37880,12 @@
       "pb": "BA"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.3
    }
   },
   "tarantula": {
@@ -36975,6 +38054,12 @@
       "pb": "BA"
      }
     ]
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.7
    }
   },
   "thick tangle of dark vines": {
@@ -36995,6 +38080,12 @@
       "notes": "good moves, arachnia, mediocre damage, rescue, cannot be slept/blinded"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 1.6
    }
   },
   "thick tangle of vines": {
@@ -37077,6 +38168,12 @@
       "pb": "GO"
      }
     ]
+   },
+   "model": {
+    "archetype": "plant",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 2.0
    }
   },
   "thief": {
@@ -37333,6 +38430,15 @@
      "do_not_anger": "flags",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "orc",
+    "at": "2026-12-22",
+    "by": "hand",
+    "clips": {
+     "idle": "Idle_FoldArms"
+    },
+    "height": 1.6
    }
   },
   "thug": {
@@ -37356,9 +38462,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/Brigand_Cutthroat_Male_Meshy.glb"
+    "height": 1.83
    }
   },
   "tiny barn mouse": {
@@ -38066,7 +39172,8 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-28",
-    "by": "hand"
+    "by": "hand",
+    "height": 2.2
    },
    "names": [
     "An ugly forest troll"
@@ -38093,9 +39200,9 @@
   "ugly troll mother": {
    "model": {
     "archetype": "troll",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb"
+    "height": 2.3
    },
    "names": [
     "The ugly troll mother"
@@ -38137,6 +39244,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "umuk": {
@@ -38179,6 +39292,12 @@
       "pb": "VG"
      }
     ]
+   },
+   "model": {
+    "archetype": "troll",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 3.0
    }
   },
   "undead chieftain": {
@@ -38243,6 +39362,12 @@
       "pb": "BA"
      }
     ]
+   },
+   "model": {
+    "archetype": "wraith",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.8
    }
   },
   "unqalome the great dark": {
@@ -38269,6 +39394,12 @@
       ]
      }
     ]
+   },
+   "model": {
+    "archetype": "wraith",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.8
    }
   },
   "urgorl": {
@@ -38311,6 +39442,12 @@
       "pb": "GO"
      }
     ]
+   },
+   "model": {
+    "archetype": "troll",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 2.9
    }
   },
   "uruk of the morgundul tribe": {
@@ -38353,6 +39490,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "uruk",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.85
    }
   },
   "ushurg": {
@@ -38395,14 +39538,19 @@
       "pb": "VG"
      }
     ]
+   },
+   "model": {
+    "archetype": "boar",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "venerable elven priest": {
    "model": {
     "archetype": "elf",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Elf_Caster_Male_Meshy.glb"
+    "height": 1.8
    },
    "names": [
     "A venerable elven priest"
@@ -38428,7 +39576,8 @@
    "model": {
     "archetype": "orc",
     "at": "2026-10-28",
-    "by": "hand"
+    "by": "hand",
+    "height": 1.7
    },
    "names": [
     "A very strong orkish leader"
@@ -38731,6 +39880,12 @@
       "pb": "BA"
      }
     ]
+   },
+   "model": {
+    "archetype": "bird",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.85
    }
   },
   "warrior of goblin gate": {
@@ -38833,6 +39988,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "snake",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 0.3
    }
   },
   "water-drake": {
@@ -39130,6 +40291,12 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "man",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.75
    }
   },
   "well-fed cow": {
@@ -39340,6 +40507,12 @@
       "pb": "FA"
      }
     ]
+   },
+   "model": {
+    "archetype": "undead",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "wight captain": {
@@ -39400,6 +40573,12 @@
       ]
      }
     ]
+   },
+   "model": {
+    "archetype": "undead",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.85
    }
   },
   "wight lord": {
@@ -39474,6 +40653,12 @@
       "pb": "FA"
      }
     ]
+   },
+   "model": {
+    "archetype": "undead",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.85
    }
   },
   "wight- lord": {
@@ -39539,6 +40724,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "undead",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.8
    }
   },
   "wild bull": {
@@ -39808,6 +40999,12 @@
       ]
      }
     ]
+   },
+   "model": {
+    "archetype": "wraith",
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.9
    }
   },
   "wise old hobbit": {
@@ -39832,8 +41029,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.1
    }
   },
   "wise old hobbit sage": {
@@ -39914,8 +41112,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.05
    }
   },
   "wise-looking barn-owl": {
@@ -39950,9 +41149,9 @@
   "witch": {
    "model": {
     "archetype": "wizard",
-    "at": "2026-10-27",
+    "at": "2026-12-22",
     "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Black_Numenorean_Caster_Female_Meshy.glb"
+    "height": 1.7
    },
    "names": [
     "The witch"
@@ -39998,7 +41197,7 @@
    },
    "model": {
     "archetype": "plant",
-    "at": "2026-10-29",
+    "at": "2026-12-22",
     "by": "hand",
     "body_tint": "#9a948a",
     "height": 5.0
@@ -40026,8 +41225,9 @@
    },
    "model": {
     "archetype": "dwarf",
-    "at": "2026-10-28",
-    "by": "hand"
+    "at": "2026-12-22",
+    "by": "hand",
+    "height": 1.2
    }
   },
   "wolf cub": {
@@ -40076,6 +41276,12 @@
      "race": "name",
      "side": "name"
     }
+   },
+   "model": {
+    "archetype": "wolf",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.7
    }
   },
   "wolf spider": {
@@ -40416,6 +41622,12 @@
       "pb": "GO"
      }
     ]
+   },
+   "model": {
+    "archetype": "crawler",
+    "at": "2026-12-23",
+    "by": "hand",
+    "height": 0.6
    }
   },
   "wuda": {
@@ -40697,9 +41909,9 @@
    },
    "model": {
     "archetype": "dwarf",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.95
+    "height": 1.15
    }
   },
   "young farm-hand": {
@@ -40813,9 +42025,9 @@
    },
    "model": {
     "archetype": "hobbit",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.92
+    "height": 0.9
    }
   },
   "young ill-tempered stone giant": {
@@ -41152,9 +42364,9 @@
    },
    "model": {
     "archetype": "brigand",
-    "at": "2026-10-28",
+    "at": "2026-12-22",
     "by": "hand",
-    "size": 0.95
+    "height": 1.7
    }
   },
   "young stable hand": {
@@ -41230,13 +42442,19 @@
     "sides": {
      "race": "name"
     }
+   },
+   "model": {
+    "archetype": "elf",
+    "at": "2026-12-22",
+    "by": "hand"
    }
   },
   "young troll": {
    "model": {
     "archetype": "troll",
     "at": "2026-10-28",
-    "by": "hand"
+    "by": "hand",
+    "height": 1.9
    },
    "names": [
     "A young troll"
@@ -41288,10 +42506,9 @@
   "young, eager durbuk-hai warrior": {
    "model": {
     "archetype": "orc",
-    "at": "2026-11-19",
+    "at": "2026-12-22",
     "by": "hand",
-    "height": 1.45,
-    "model": "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb"
+    "height": 1.45
    },
    "names": [
     "A young, eager Durbuk-hai warrior"

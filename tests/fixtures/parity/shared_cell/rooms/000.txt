@@ -1,0 +1,23 @@
+room mm:1
+id 1
+name Stacked 1
+coord 4 5 0
+terrain CITY
+
+room mm:2
+id 2
+name Stacked 2
+coord 4 5 0
+terrain CITY
+
+room mm:3
+id 3
+name Stacked 3
+coord 4 6 0
+terrain CITY
+
+room mm:4
+id 4
+name Stacked 4
+coord 4 5 0
+terrain CITY

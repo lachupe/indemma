@@ -79,10 +79,28 @@
  "family": "mob",
  "id": "mob:man",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Roadworn_Wayfarer_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "man",
+    "traveller",
+    "wayfarer",
+    "ranger",
+    "cloaked man"
+   ],
+   "picture": "inventory-1223/roadworn-wayfarer-tripo",
+   "shows": "brown-bearded man in grey tunic and green cloak",
+   "source": "tripo-studio/tc1222/finished/C09-man.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "man"

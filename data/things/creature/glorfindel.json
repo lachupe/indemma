@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:glorfindel",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Glorfindel_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "glorfindel",
+    "elf",
+    "elf lord",
+    "warrior"
+   ],
+   "picture": "inventory-1223/glorfindel-tripo",
+   "shows": "blond elf in mail shirt with green surcoat, brown boots",
+   "source": "tripo-studio/tc1222d/finished/glorfindel.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

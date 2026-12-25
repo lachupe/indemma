@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:hobbit-hole-3",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Hobbit_Hole.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit hole",
+    "small hobbit hole",
+    "smial"
+   ],
+   "shows": "a small turfed hobbit hole, a round olive door in a front of old stone and timber, one round window, a stubby chimney",
+   "source": "meshy/buildings-1123/009-hobbit-one-room-hole.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

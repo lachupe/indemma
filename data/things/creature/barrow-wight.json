@@ -1,0 +1,33 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:barrow-wight",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Barrow_Wight_Wraith_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "barrow-wight",
+    "wight",
+    "wraith",
+    "undead",
+    "dead king",
+    "man"
+   ],
+   "picture": "inventory-1223/barrow-wight-wraith-male-meshy",
+   "shows": "pale skull-faced undead king with long white hair, gold circlet, dark armour and torn grey cloak",
+   "source": "meshy/angmar-figures-barrow-wight-wraith-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

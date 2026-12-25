@@ -79,10 +79,27 @@
  "family": "mob",
  "id": "mob:line-a-weary-slave-who-has-lost-all-hope-sits-here-staring-into-space",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Weary_Thrall_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "slave",
+    "prisoner",
+    "man",
+    "thrall"
+   ],
+   "picture": "inventory-1223/weary-thrall-tripo",
+   "shows": "tired slave man, plain grey shirt, leg wraps",
+   "source": "tripo-studio/tc1223/finished/P12.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "line:a weary slave who has lost all hope sits here staring into space"

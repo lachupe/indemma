@@ -81,10 +81,28 @@
  "family": "mob",
  "id": "mob:clump-of-roots",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Roots_Tangle_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "root tangle",
+    "roots",
+    "vines",
+    "creature",
+    "tree"
+   ],
+   "picture": "inventory-1223/roots-tangle-tripo",
+   "shows": "mound of gnarled mossy roots with curling tendrils",
+   "source": "tripo-studio/mobs-b-1119/root-tangle",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "clump of roots"

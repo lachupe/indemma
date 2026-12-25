@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:wyrdda",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Wyrdda_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "wyrdda",
+    "man",
+    "chieftain",
+    "warrior",
+    "dunlending"
+   ],
+   "picture": "inventory-1223/wyrdda-tripo",
+   "shows": "dark-haired bearded man, grey tunic, brown fur-shouldered cloak, satchel",
+   "source": "tripo-studio/tc1221/finished/005-wyrdda.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

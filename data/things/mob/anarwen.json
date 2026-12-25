@@ -75,10 +75,27 @@
  "family": "mob",
  "id": "mob:anarwen",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Elf_Warrior_Scout_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "elf woman",
+    "scout",
+    "warrior"
+   ],
+   "picture": "inventory-1223/elf-warrior-scout-female-tripo",
+   "shows": "elf woman in silver scale armour with dark green cloak",
+   "source": "tripo-studio/player-bodies/pb14",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "anarwen"

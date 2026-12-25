@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:castle-2",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "castle",
+    "castle kit",
+    "medieval castle",
+    "towers"
+   ],
+   "picture": "inventory-1223/kit-medieval-castle",
+   "shows": "big sandstone castle kit: towers, walls and flags in one mesh",
+   "source": "meshy/kit-medieval-castle",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

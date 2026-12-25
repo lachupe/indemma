@@ -41,7 +41,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-001-numenorean-corner",
+   "judged_by": "render",
    "md5": "73f4477a87d75eb0ccece1cc06316742",
+   "names": [
+    "stone corner",
+    "corner post",
+    "pillar"
+   ],
+   "shows": "corner pier of pale grey dressed Numenorean stone, moss in the joints",
+   "source": "meshy/ks2-001-numenorean-corner",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed uniformly scaled by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

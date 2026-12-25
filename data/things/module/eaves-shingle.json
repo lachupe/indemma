@@ -41,7 +41,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-019-eaves-shingle",
+   "judged_by": "render",
    "md5": "f28eb87f10e5728776f57ffbf08644d5",
+   "names": [
+    "shingle eaves",
+    "roof edge",
+    "eaves"
+   ],
+   "shows": "straight strip of roof edge in grey-brown wooden shingles",
+   "source": "meshy/ks2-019-eaves-shingle",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed scaled uniformly by length (x) to 4.0 m (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

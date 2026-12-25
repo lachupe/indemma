@@ -1,0 +1,34 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:gate",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "gate",
+    "wooden gate",
+    "gatehouse",
+    "watchtower",
+    "palisade",
+    "stockade",
+    "cabin",
+    "guard house",
+    "fornost"
+   ],
+   "picture": "meshy/fornost-gate-1223/fornost-gate-assembled.jpg",
+   "shows": "Fornost timber gate set: two wooden watchtowers on stone footings, plank double gate, walkway, pointed-stake palisade, log guard cabin",
+   "source": "meshy/fornost-gate-1223",
+   "verdict": "candidate",
+   "why": "made 2026-12-23; not installed yet. models/: tower, walkway, leaf, palisade, cabin, frame (frame built by script, per repair/frame.py); rejected/ holds leaf2 and walkway takes"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

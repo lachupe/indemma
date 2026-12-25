@@ -82,10 +82,27 @@
  "family": "mob",
  "id": "mob:small-black-cricket",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Black_Cricket_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "cricket",
+    "black cricket",
+    "insect",
+    "bug"
+   ],
+   "picture": "inventory-1223/black-cricket-tripo",
+   "shows": "black cricket with very long antennae",
+   "source": "tripo-studio/tc1223/finished/F19.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "small black cricket"

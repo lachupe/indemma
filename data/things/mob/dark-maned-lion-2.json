@@ -65,10 +65,26 @@
  "family": "mob",
  "id": "mob:dark-maned-lion-2",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Lion_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "lion",
+    "big cat",
+    "cat"
+   ],
+   "picture": "tripo/lion-p1/model-rendered.webp",
+   "shows": "male lion with dark brown mane",
+   "source": "tripo/lion-p1",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "dark maned lion"

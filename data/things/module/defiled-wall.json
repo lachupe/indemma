@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:defiled-wall",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven_defiled/wall-frieze.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "defiled wall",
+    "wall with frieze",
+    "wall"
+   ],
+   "shows": "grey dwarven wall with a hacked pale frieze, red orc scrawls above it",
+   "source": "meshy/kit-dwarven/wall-defiled-frieze",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

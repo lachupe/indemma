@@ -1,0 +1,43 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:timber-wall",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "timber wall",
+    "half-timbered wall",
+    "plank wall",
+    "wall"
+   ],
+   "picture": "inventory-1223/kit-timber-wall",
+   "shows": "timber-framed plaster wall panel",
+   "source": "meshy/kit-timber/wall",
+   "verdict": "rejected",
+   "why": "came as a slatted fence, skewed; not used (data/asset-provenance.json)"
+  },
+  {
+   "installed": {
+    "asset": "assets/wallkits/timber/wall.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "timber wall",
+    "plank wall",
+    "wall"
+   ],
+   "shows": "solid brown plank wall between dark timber rails",
+   "source": "meshy/kit-timber/wall-solid",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

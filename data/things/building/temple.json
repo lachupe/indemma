@@ -1,0 +1,50 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:temple",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-mapedits/East_Priest_Temple.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "temple",
+    "ruined temple",
+    "east priest temple",
+    "shrine",
+    "building"
+   ],
+   "picture": "inventory-1223/east-priest-temple",
+   "shows": "ruined round stone temple with mossy dome, small bell tower and rubble side",
+   "source": "meshy/east-priest-temple",
+   "verdict": "accepted",
+   "why": "installed file is temple_open.glb (door opened); model.glb is the closed original"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "temple",
+    "dome",
+    "church",
+    "shrine",
+    "bell tower",
+    "east priest temple"
+   ],
+   "picture": "inventory-1223/m75-east-priest-temple",
+   "shows": "domed grey stone temple with a small bell tower, ruined",
+   "source": "meshy/m75-east-priest-temple",
+   "take_of": "meshy/east-priest-temple",
+   "verdict": "candidate",
+   "why": "another take; installed East_Priest_Temple comes from meshy/east-priest-temple/temple_open.glb. Entrance much less open than in the source picture"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

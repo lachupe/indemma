@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-13",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Troll_Warrior_Slender_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "slender troll",
+    "troll warrior"
+   ],
+   "picture": "inventory-1223/troll-warrior-slender-male-meshy",
+   "shows": "slender bald grey troll in ragged hooded cloak, front and back views",
+   "source": "meshy/troll-figures-troll-warrior-slender-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -59,10 +59,28 @@
  "family": "mob",
  "id": "mob:birch-tree",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Pale_Birch_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "birch",
+    "tree",
+    "ent",
+    "treant",
+    "tree spirit"
+   ],
+   "picture": "inventory-1223/pale-birch-tripo",
+   "shows": "man-shaped birch tree, white black-flecked bark, small light green leaves",
+   "source": "tripo-studio/tc1222/finished/C30-birch.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "birch tree"

@@ -83,10 +83,27 @@
  "family": "mob",
  "id": "mob:cerbus",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Eldar_Craftsman_Blue_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "craftsman",
+    "elven craftsman",
+    "apprentice"
+   ],
+   "picture": "inventory-1223/eldar-craftsman-blue-tripo",
+   "shows": "young blond elf in green tabard and pale apron, recoloured (blue)",
+   "source": "tripo-studio/tc1222f/finished/F10-elven-craftsman.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "cerbus"

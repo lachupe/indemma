@@ -210,7 +210,7 @@ def laid():
 class LandBase(unittest.TestCase):
     """tools/land.sh in a worktree of a scratch repository against a bare origin; the gate is a stub."""
 
-    FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/sync_checkout.sh", "tools/gate_results.py",
+    FILES = ("tools/land.sh", "tools/machine.sh", "tools/lib/machine.sh", "tools/lib/disk_floor.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/lib/path_lists.sh", "tools/sync_checkout.sh", "tools/gate_results.py", "tools/gate_retest.py",
              "tools/changelog_add.py", "tools/changelog_roll.py", "tools/merge_allowlist.py", "tools/land_stages.py", "tools/trailers.py", "tools/adr_index.py",
              "tools/facts.py", "tools/tiers.py", "tools/worktree_remove.py", "bake/__init__.py", "bake/shared/paths.py", "bake/shared/code_ran.py")
 
@@ -327,6 +327,27 @@ class LandShTest(LandBase):
         self.assertNotIn("a", git(self.main, "branch", "--list", "a").stdout.split())
         self.assertIn("verifier", (self.main / ".git/landing.log").read_text())
 
+    def test_the_landed_branches_leave_origin_and_the_others_stay(self):
+        git(self.main, "push", "-q", "origin", "origin/main:refs/heads/nothing-yet")
+        part = self.worktree("part")
+        self.commit(part, "one part", part_dot_txt="x")
+        git(part, "push", "-q", "origin", "part", "part:moved-on", "part:release")
+        more = self.worktree("moved-on")
+        git(more, "reset", "-q", "--hard", "part")
+        self.commit(more, "not landed yet", more_dot_txt="y")
+        git(more, "push", "-q", "origin", "moved-on")
+        wt = self.worktree("whole")
+        git(wt, "merge", "-q", "--no-ff", "part", "-m", "package")
+        self.commit(wt, "feature\n\nChangelog: Feature landed (T.1)", feature_dot_txt="x")
+        git(wt, "push", "-q", "origin", "whole")
+        done = self.land(wt, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        heads = git(self.scratch.origin, "for-each-ref", "--format=%(refname:short)", "refs/heads").stdout.split()
+        self.assertEqual([name for name in ("main", "release", "nothing-yet", "moved-on", "part", "whole") if name in heads],
+                         ["main", "release", "nothing-yet", "moved-on"])
+        self.assertIn("part@", done.stdout)
+        self.assertIn("part ", (self.main / ".git/landed-branches.log").read_text())
+
     def test_a_value_option_with_a_space_is_named_before_anything_runs(self):
         """FIX.856 (land-847c): `--sha d8380d815 --session "Release train"` was refused as an unknown argument with no hint."""
         wt = self.worktree("spaced")
@@ -354,6 +375,25 @@ class LandShTest(LandBase):
         self.assertTrue(any("review.pdf" in line for line in red), said)
         self.assertIn(f"LANDED {landed} on origin", red[-2])
         self.assertIn("tools/sync_checkout.sh --to=origin/main", red[-1])
+
+    def test_a_game_running_from_the_shared_checkout_keeps_its_code_and_the_landing_exits_7(self):
+        wt = self.worktree("gamerun")
+        self.commit(wt, "a plain file\n\nChangelog: Plain (T.8)", plain_dot_txt="x")
+        before = git(self.main, "rev-parse", "HEAD").stdout.strip()
+        game = Path(self.tmp.name, "Godot_test")
+        shutil.copy2(shutil.which("python3"), game)
+        wait = "import sys; print('up', flush=True); sys.stdin.read()"
+        with subprocess.Popen([game, "-c", wait], cwd=self.main, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as running:
+            running.stdout.readline()
+            done = self.land(wt, "--gate")
+            running.stdin.close()
+            running.wait(timeout=10)
+        said = done.stdout + done.stderr
+        self.assertEqual(done.returncode, 7, said)
+        self.assertIn("runs from this checkout", said)
+        self.assertEqual(git(self.main, "rev-parse", "HEAD").stdout.strip(), before)
+        landed = git(self.scratch.origin, "rev-parse", "--short", "main").stdout.strip()
+        self.assertIn(f"LANDED {landed} on origin", said)
 
     def test_landed_tickets_are_staged_on_the_records_branch_and_others_stay(self):
         seed = self.scratch.seed

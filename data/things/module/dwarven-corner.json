@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:dwarven-corner",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven/corner.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarven corner",
+    "corner post",
+    "pillar"
+   ],
+   "shows": "square grey dwarven corner pillar with a stepped foot and head",
+   "source": "meshy/moria/walls/dwarven-wall-corner",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

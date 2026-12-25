@@ -84,7 +84,7 @@ static func colonnade(room: MapRoomView, catalogue: MapCatalogue) -> Array[Trans
 	return placed
 
 static func smooth_floor(catalogue: MapCatalogue, id: String) -> bool:
-	return catalogue != null and catalogue.rooms.has(id) and WordLists.rx("terrain_dressing.SMOOTH_FLOOR").search(RoomWords.joined(catalogue, id)) != null
+	return catalogue != null and catalogue.room_table.has(id) and WordLists.rx("terrain_dressing.SMOOTH_FLOOR").search(RoomWords.joined(catalogue, id)) != null
 
 static func stalagmites(rng: RandomNumberGenerator, area: ActiveArea) -> Array[Transform3D]:
 	var placed: Array[Transform3D] = []
@@ -402,7 +402,12 @@ static func eye_batch(count: int) -> MultiMeshInstance3D:
 	return batch
 
 static func warm_drawn() -> Array[Dictionary]:
-	return [{"piece": eye_batch(1)}]
+	var drawn: Array[Dictionary] = [{"piece": eye_batch(1)}]
+	for mesh: ArrayMesh in [web_mesh(), vine_mesh()]:
+		var webs := MeshInstance3D.new()
+		webs.mesh = mesh
+		drawn.append({"piece": webs, "bare": true})
+	return drawn
 
 static var _canopies: Dictionary[String, Mesh] = {}
 static func canopy_mesh(tone: RoomTone, mesh: Mesh, from_above: bool = true) -> Mesh:

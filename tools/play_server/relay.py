@@ -8,6 +8,7 @@ import ssl
 import time
 
 from tools.play_server import attendance, wire
+from tools.play_server.exact import FROM_MUME, TO_MUME
 
 HOST, PORT = "mume.org", 4242
 LINES_PER_WINDOW, WINDOW_S = 20, 10.0
@@ -27,7 +28,9 @@ ENDING = {"rent", "quit", "yes"}
 BARE_ONLY = {"practice", "prac", "who"}
 CLIENT_LINES = {"change viewer external"}
 MENU_WORDS = {"list", "li", "menu", "quit"}
+ACCOUNT, PASS_PHRASE = "<account>", "<pass phrase>"
 ONE_LINE = re.compile(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]")
+OPEN_COLOUR = re.compile(rb"\x1b(?:\[[0-9;]{0,20})?\Z")
 IN_THE_GAME = ("char.", "room.")
 QUIET_PACKAGES = ("core.hello", "core.supports.", "core.keepalive", "core.ping", "mume.client.xml", "external.discord.")
 
@@ -55,11 +58,36 @@ class Guard:
         elif last.endswith("account>") and (self.phase != "playing" or last.rpartition("\n")[2].strip() == "account>"):
             self.phase = "menu"
 
+    def hidden(self):
+        secrets = [(word, instead) for word, instead in self.private.items() if self.phase != "playing" or instead == PASS_PHRASE]
+        return [(word.encode("utf-8"), instead.encode("utf-8")) for word, instead in sorted(secrets, key=lambda one: -len(one[0]))]
+
     def recorded(self, shown):
-        if self.phase != "playing" and "text" in shown:
-            for word, instead in self.private.items():
-                shown["text"] = re.sub(r"(?i)(?<!\w)%s(?!\w)" % re.escape(word), instead, shown["text"])
+        if "text" in shown:
+            shown["text"] = self.recorded_bytes(shown["text"].encode("utf-8")).decode("utf-8")
         return shown
+
+    def recorded_bytes(self, data):
+        for word, instead in self.hidden():
+            data = re.sub(rb"(?i)(?:(?<!\w)|(?P<colour>\x1b\[[0-9;]*m))%s(?!\w)" % re.escape(word),
+                          functools.partial(self.replaced, instead), data)
+        return data
+
+    @staticmethod
+    def replaced(instead, found):
+        return (found["colour"] or b"") + instead
+
+    def begun(self, data):
+        ends, words = data.lower(), [word.lower() for word, _ in self.hidden()]
+        colour = OPEN_COLOUR.search(data)
+        start = min([colour.start() if colour else len(data)]
+                    + [len(data) - size for word in words for size in range(1, len(word)) if ends.endswith(word[:size])])
+        while start < len(data):
+            across = [at for word in words if 0 <= (at := ends.find(word, max(0, start - len(word) + 1))) < start]
+            if not across:
+                break
+            start = min(across)
+        return len(data) - start
 
     def sent(self, line):
         if self.shown(line) != line and line.strip():
@@ -71,7 +99,7 @@ class Guard:
             self.phase, self.tail = after, ""
 
     def shown(self, line):
-        return {"greeting": "<account>", "name": "<account>", "password": "<pass phrase>", "checking": "<pass phrase>"}.get(self.phase, line)
+        return {"greeting": ACCOUNT, "name": ACCOUNT, "password": PASS_PHRASE, "checking": PASS_PHRASE}.get(self.phase, line)
 
     def look(self):
         present = self.attended()
@@ -165,6 +193,7 @@ class Relay:
             self.opening = False
         for option, value, level in DEAD_LINK:
             self.upstream.get_extra_info("socket").setsockopt(level, option, value)
+        self.record.connected()
         self.heard_at = time.monotonic()
         listening = asyncio.create_task(self.hear(mume))
         watching = asyncio.create_task(self.watch_attendance())
@@ -196,29 +225,36 @@ class Relay:
             await asyncio.sleep(ATTENDANCE_EVERY_S)
 
     async def hear(self, mume):
-        inbound = wire.Splitter()
+        inbound, held = wire.Splitter(), b""
         try:
             while True:
                 data = await mume.read(65536)
                 if not data:
                     break
                 self.heard_at = time.monotonic()
+                held = self.keep_bytes(held + data)
                 for kind, value in inbound.feed(data):
                     self.record.add("mume", self.guard.recorded(wire.describe(kind, value)))
                     self.guard.heard(kind, value)
                     if kind == "option" and value == (wire.WILL, wire.MCCP2):
-                        self.upstream.write(wire.option(wire.DONT, wire.MCCP2))
+                        self.give(wire.option(wire.DONT, wire.MCCP2))
                         continue
                     if self.client is not None and not self.client.is_closing():
                         self.client.write(wire.encode(kind, value))
         except (OSError, ssl.SSLError) as error:
             self.record.add("guard", {"closed": str(error)})
         finally:
+            self.record.passed(FROM_MUME, held, self.guard.recorded_bytes(held))
             self.record.add("guard", {"closed": "mume.org closed the connection"})
             self.upstream = None
             self.guard.phase = "closed"
             if self.client is not None:
                 self.client.close()
+
+    def keep_bytes(self, data):
+        whole = len(data) - self.guard.begun(data)
+        self.record.passed(FROM_MUME, data[:whole], self.guard.recorded_bytes(data[:whole]))
+        return data[whole:]
 
     def from_client(self, kind, value):
         if kind == "text":
@@ -238,7 +274,11 @@ class Relay:
                 return
         self.record.add("client", wire.describe(kind, value))
         if self.upstream is not None:
-            self.upstream.write(wire.encode(kind, value))
+            self.give(wire.encode(kind, value))
+
+    def give(self, data, shown=None):
+        self.record.passed(TO_MUME, data, shown)
+        self.upstream.write(data)
 
     def refuse(self, shown, why, who):
         self.refused += 1
@@ -256,7 +296,7 @@ class Relay:
             return why
         self.record.add(who, {"text": shown + "\r\n"})
         self.guard.sent(words)
-        self.upstream.write(wire.text(words + "\r\n"))
+        self.give(wire.text(words + "\r\n"), wire.text(shown + "\r\n"))
         return ""
 
     def passes(self, words):

@@ -84,10 +84,42 @@
  "family": "mob",
  "id": "mob:scaly-beast",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Scaly_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "scaly beast",
+    "lizard",
+    "reptile",
+    "drake",
+    "monster"
+   ],
+   "picture": "inventory-1223/scaly-tripo",
+   "shows": "heavy low olive scaly beast with curved horns, claws and thick tail",
+   "source": "tripo-studio/tc1221/finished/052-scaly-beast.glb",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "scaly beast",
+    "reptile",
+    "lizard",
+    "drake"
+   ],
+   "picture": "tripo/scaly-beast-p1/model-rendered.webp",
+   "shows": "grey-green scaly long-bodied reptile beast with a curled spiny tail",
+   "source": "tripo/scaly-beast-p1",
+   "take_of": "tripo-studio/tc1221/finished/052-scaly-beast.glb",
+   "verdict": "candidate"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "scaly beast"

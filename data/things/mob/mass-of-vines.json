@@ -94,10 +94,28 @@
  "family": "mob",
  "id": "mob:mass-of-vines",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Wriggling_Tendrils_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "vines",
+    "tendrils",
+    "wriggling vines",
+    "plant creature",
+    "creeper"
+   ],
+   "picture": "inventory-1223/wriggling-tendrils-tripo",
+   "shows": "hanging mass of writhing olive-green tendrils",
+   "source": "tripo-studio/tc1223/finished/F4.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "mass of vines"

@@ -11,7 +11,8 @@ Per room (every room of the release map has an entry, an empty list included):
      first pass of material, make, size and state from its words (the reread, stage 4, fills the rest);
   2. what the word rules (bake/props/word_rules.py, the port of RoomProps.derive()) name that the reading does not is kept
      as `origin: words` only where the registry row of the kind says `words_fill: true` (Q1 answered "reading only +
-     features"; the user excepted `roof_timbers` on 2026-12-23) and none of its `words_fill_unless` stands there; a room no reading covers gets no props (Q3);
+     features"; the user excepted `roof_timbers` on 2026-12-23) and none of its `words_fill_unless` stands there, or
+     where the rule's row says `fill` (a ruined house's props, the user, 2026-12-11); a room no reading covers gets no props (Q3);
      where both name a kind the words' record rides on the reading's item as `also`;
   2b. the game's own flags (MMapper mob and load flags: the shops, inns, guilds, stables, mail, clocks, herbs) add the
      furniture set the registry's `flag_sets` gives the flag, `origin: flag` with the flag as its provenance (the
@@ -30,7 +31,9 @@ its kind and verdict (bake/props/amounts.py reread_decision), its closed fields 
 did not answer keeps Y.4b's guard (`decided:unverified`) and the catch-alls' `decided:reread`.
 """
 import collections
+import json
 import math
+import os
 import re
 import sys
 
@@ -147,7 +150,7 @@ NAMES = {
     'candle_stand': r'candle|candelabr|taper',
     'crate': r'crates?\b|box\b|boxes\b|packing|cases?\b',
     'cairn': r'cairn|(?:pile|heap|mound|stack)s? of (?:\w+ )?stones?\b|stones? (?:piled|heaped|stacked)|piled stones',
-    'stalagmites': r'stalagm|stalact|dripstone|formation',
+    'stalagmites': r'stalagm|dripstone|formation',
     'ladder': r'ladder|rungs?\b',
     'herbs': r'herb|thyme|sage\b|mint\b|rosemary|parsley|basil|athelas|kingsfoil|camomile|chamomile|oregano|dill\b|'
              r'fennel|tarragon|lovage|aromatic|fragran',
@@ -462,6 +465,17 @@ RACK_WORDS = {'bow_rack': re.compile(r'\b(?:bows?|quivers?|arrows?)\b'),
               'weapon_rack': re.compile(r'\b(?:weapons?|arms|armou?r|spears?|swords?|axes?|polearms?|pikes?|halberds?|'
                                         r'maces?|blades?|shields?|backswords?|shortswords?|longspears?)\b'),
               'tool_rack': re.compile(r'\btools?\b|\b(?:shovels?|rakes?|saws?|hammers?|picks?)\b')}
+REFUSE_WORDS = re.compile(r'\b(?:garbage|refuse|rubbish|trash|offal|filth|junk|rags?|dung|guano)\b')
+STONE_WORDS = re.compile(r'\b(?:stones?|stonework|rocks?|rubble|boulders?|masonry|bricks?|gravel|pebbles?|slabs?|scree|marble|'
+                         r'obsidian)\b')
+BONE_WORDS = re.compile(r'\bbones?\b')
+
+
+def heap_matter(p):
+    said = norm('%s %s' % (p.get('what', ''), p.get('e', '')))
+    if STONE_WORDS.search(said) or not REFUSE_WORDS.search(said):
+        return ''
+    return 'bones' if BONE_WORDS.search(said) else 'refuse'
 
 
 def aliases_of(reg):
@@ -560,6 +574,14 @@ class Room:
     def find(self, kind, side=None):
         return next((it for it in self.items if kind_of(it['prop']) == kind
                      and (side is None or it['prop'].split('@')[-1] == side)), None)
+
+
+def no_trees_pattern():
+    with open(os.path.join(rr.ROOT, 'data', 'props', 'named_trees.json')) as f:
+        return re.compile(json.load(f)['states']['none'], re.I)
+
+
+NO_TREES = no_trees_pattern()
 
 
 def row_value(f):
@@ -714,6 +736,9 @@ class Baker:
                 self.reread[REREAD_TALLIES[4]][rekind] += 1
                 r.record(category, regkey, 'decided:placement')
                 return
+        matter = heap_matter(p) if end is self.row_of('rubble') else ''
+        if matter:
+            end, pick = self.row_of(matter), matter
         d = end['decision']
         if d == 'undecided':
             raise BakeError('kind %r is undecided in data/props/registry.json' % regkey)
@@ -730,6 +755,9 @@ class Baker:
         r.kinds[at] = kind
         if not kind:
             decide('skip')
+            return
+        if category == 'row' and kind == 'tree' and NO_TREES.search(str(p.get('what', '')).strip()):
+            decide('none')
             return
         builder = end['builder']
         spec = self.kinds[kind]
@@ -840,11 +868,11 @@ class Baker:
             r.items.append(dict(item, evidence=evidence + ' [the second of several]', _second=True))
 
     def landmark_side(self, item):
-        """(kind, side) of a baked item that is a landmark (LANDMARK_PLACES, one a room) placed on one side (north, east, south,
-        west), else (kind, '')."""
+        """(kind, side) of a baked item that is a landmark (LANDMARK_PLACES, one a room, or a kind the rules mark `landmark`) placed on one side
+        (north, east, south, west), else (kind, '')."""
         kind = kind_of(item['prop'])
         spec = self.kinds.get(kind, NO_KIND)
-        if spec.place not in LANDMARK_PLACES or spec.max != 1:
+        if not spec.landmark and (spec.place not in LANDMARK_PLACES or spec.max != 1):
             return kind, ''
         side = where_of(item.get('where', ''), False)[0]
         return kind, side if side in SIDE_EXIT else ''
@@ -913,7 +941,7 @@ class Baker:
                 self.words['dropped'][(kind, 'a hand layer suppresses the kind')] += 1
                 r.dropped.append((kind, 'hand'))
                 continue
-            if not row.get('words_fill'):
+            if not (row.get('words_fill') or w.get('fill')):
                 self.words['dropped'][(kind, 'words_fill is false for the kind in a read room')] += 1
                 r.dropped.append((kind, 'words_fill false'))
                 continue
@@ -923,7 +951,7 @@ class Baker:
                 self.words['dropped'][(kind, 'no built roof over the room')] += 1
                 r.dropped.append((kind, 'no built roof'))
                 continue
-            beside = next((kind_of(it['prop']) for it in r.items if kind_of(it['prop']) in row.get('words_fill_unless', ())), '')
+            beside = '' if w.get('fill') else next((kind_of(it['prop']) for it in r.items if kind_of(it['prop']) in row.get('words_fill_unless', ())), '')
             if beside:
                 self.words['dropped'][(kind, 'the room has ' + beside)] += 1
                 r.dropped.append((kind, 'the room has ' + beside))

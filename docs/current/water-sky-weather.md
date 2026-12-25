@@ -31,11 +31,11 @@ reported. The client invents detail inside a state, never a state.
 | `src/runtime/world/horizon_view.gd` | `HorizonView`: the relief of distant ranges and the landmark meshes, built once per map |
 | `src/runtime/map/horizon_landmarks.gd` | `HorizonLandmarks`: `data/landmarks.json` resolved to cells; which parts a room sees |
 | `src/runtime/world/map_horizon.gd` | `MapHorizon`: the distant map batch, darkened with `set_darkness()` and `set_tint()` (residency is in the world-streaming doc) |
-| `src/runtime/world/shaders/water_reach.gdshader`, `waterfall.gdshader`, `water_surface.gdshader`, `water.gdshaderinc`, `water_level.gdshaderinc` | reach water, falls, the sheet over a room under water, shared ripples, the reaches' levels for the land shader |
+| `src/runtime/world/shaders/water_reach.gdshader`, `waterfall.gdshader`, `water_surface.gdshader`, `water_waves.gdshaderinc`, `water.gdshaderinc`, `water_level.gdshaderinc` | reach water, falls, the sheet of a room's water and over a room under water, the waves of reaches and sheets read from `assets/noise/wave_tile.png` (`tools/fbm_tile.py`; `WaterShaders` binds it), the reaches' levels for the land shader |
 | `src/runtime/world/shaders/sky.gdshader`, `sky_dome.gdshaderinc` | the dome and its body; colours authored in sRGB, converted once on Forward+ and Mobile |
 | `src/runtime/world/shaders/horizon_relief.gdshader`, `horizon.gdshader` | the horizon's relief and landmarks; the distant map's tiles (`sky_tint`) |
 | `data/landmarks.json` | the horizon's landmarks (`ered_luin`, `fornost`) |
-| `data/overlays/readings_water.json` | per-room `water_pace` and `waterfall`, written by `tools/readings_water.py` |
+| `data/overlays/readings_water.json` | per-room `water_pace`, `waterfall` and `water_dry`, written by `tools/readings_water.py` |
 | `bake/water/water_bake.py`, `bake/land/sea.py`, `bake/tools/water_spikes.py` | the bake's reaches and beds, the sea mask, a check for water spikes |
 | `tools/sky_capture.gd`, `tools/horizon_capture.gd`, `tools/water_depth_probe.gd` | off-screen pictures of the presets and the horizon; water depth by room |
 
@@ -56,12 +56,18 @@ The water comes from three sources.
      floor draws its own water, so nothing is drawn twice.
    - `publish_levels()` hands the reaches' levels to the land's shader (`water_level.gdshaderinc`), which paints bed
      and wet shore by `ground < level`.
-2. **A room's own water floor** (`MapTerrain`, `terrain.gdshader` with `water.gdshaderinc`). It has ripples, streaks
-   and foam carried by the flow. A room at the bottom of water gets a see-through sheet a storey up
-   (`build_water_over()`, `water_surface.gdshader`). Over a sea-floor room that sheet takes the open sea's look
+2. **A room's own water** (`MapTerrain.build_floor_water()`, `water_surface.gdshader` with its room look). The floor's own mesh plus
+   0.04, so that it falls and rises with the floor, draws the shore, depth, tint, lap line, foam seams, rapids, marsh, caustics and the ice fade from the room's `FloorPicture`
+   (`where.a` is the shore margin) and `WaterLook.sheet_inputs()`; the floor under it is bed and bank. Ripples and foam are carried
+   by the flow. A room at the bottom of water gets a see-through sheet a storey up
+   (`build_water_over()`, the same maker). Over a sea-floor room that sheet takes the open sea's look
    (`sea_color`, the swell).
 3. **Falls between rooms** (`waterfalls.gd`). A room's overlay `waterfall` names its `partner` ("across" a side,
-   "down", "up") and optionally `side`, `corner` and `behind` ("opening").
+   "down", "up", "wall") and optionally `side`, `corner` and `behind` ("opening").
+   - "wall": the stream comes out of the closed side itself and falls into the room. `hole` (metres over the foot)
+     states the height of the hole it leaves by, drawn as a dark hole in
+     the rock of the frame's land past that side; with no such rock there the fall is an ordinary one.
+     A climb laid on that side stands close beside the hole (`HOLE_ASIDE`, bake/ways/ground_placed.py), not a cell away.
    - No fall under `MIN_DROP`. None where neither room is water and no stream channel is painted at the side.
    - A fall to a storey not drawn hangs a storey down. The spray stands only where the foot is drawn.
    - Built only for the window's rooms, and only rebuilt when the rooms change (`stale()`). There are caps on
@@ -78,6 +84,15 @@ The water comes from three sources.
 The pace depends on the kind (`PACE`: RAPIDS 1.8, WATER 1.0, SHALLOW 0.55, UNDERWATER 0.45), and is slower where
 water spreads round a room. An overlay `water_pace` replaces the kind's pace. The words never set the way. Vectors
 are world XZ, handed to shaders per corner (`water_corners()`), so neighbours' sheets run on across a side.
+
+**Rooms stated dry.** A room MUME calls water whose words or whose hand line say dry carries the overlay field
+`water_dry`: `{"ground": "land" | "bed" | "water", "origin", "evidence"}`; `water` takes a reading back. The readings are listed
+with their quotes in `data/world/readings/water_dry.json`. `Floors.natural_terrain()` (`bake/room_rules/room_facts/floor.py`) lays such
+a room as the land beside it, and every later stage of the bake then takes it as land: no reach, a bank for a bridge, no marsh. A `bed`
+(a river's dry bed) is let down under its banks, stands over the water beside it and has gravel and stones where its words name no
+ground. The minimap, the move cautions and the layout keep MUME's own terrain. Code asks `Floors.water_terrain()`, the client
+`BakedRooms.water_terrain()`, a bake reader of the map file `dry_ground.laid()`; `docs/contracts/facts.json` (`room.water`) forbids
+asking the map's terrain for it.
 
 **Sea level and the sea mask.**
 
@@ -128,8 +143,9 @@ tint, exposure, zenith, horizon (`SKIES`).
 - A cave's mouth takes `MOUTH_SHARE` = 0.35 of the open sky (0.12 one room in), plus daylight standing in the mouth
   (`build_mouth_lights()`). A dark wood (`gloom`, `canopy`) dims the open sky under its crowns (`DarkWood.under_trees()`; its murk begins past the character, FIX.300).
 - Lamps are lit only within `LAMP_NEAR` = 24 to `LAMP_FAR` = 40 units of the body. The carried light reaches
-  `LANTERN_RANGE` = 26 and follows MUME's light symbol. Under rock, and only there, its strength is `CaveLight.LANTERN` = 1.1 and it falls to half
-  of its light at `CaveLight.LANTERN_POOL` = 3 body lengths; both are proposals until the user has seen them. Orcs and trolls see in the dark (`DARK_SIGHT_RACES`).
+  `LANTERN_RANGE` = 26 and follows MUME's light symbol. Under rock, and only there, its strength is `CaveLight.LANTERN` = 1.8, and the floor
+  `CaveLight.LANTERN_POOL` = 3 body lengths away gets `CaveLight.LANTERN_POOL_SHARE` = a quarter of what the floor under it gets
+  (the slant of the light included); the values are proposals until the user has seen a picture. Orcs and trolls see in the dark (`DARK_SIGHT_RACES`).
 - The zoom never changes the light. `closeness()` (zoom 110 to 220) only thins the falling weather, the horizon's
   relief and the distant map's readable reach.
 - The distant map gets no light. It is darkened through `MapHorizon.set_darkness()` and `set_tint()`.
@@ -144,8 +160,12 @@ tint, exposure, zenith, horizon (`SKIES`).
   `Event.Moon` says rise or set.
 - **Between messages** the clock runs on by itself. The moon's zenith drifts `MOON_DRIFT` a minute (a synodic month
   of 42,524 minutes), and the moon is up 6 hours either side of its zenith.
-- **Outputs**: `phase()`, `daylight()` (an hour-long change at each end), `warmth()`, `sun_arc()`, `moon_arc()`,
-  `moon_fullness()`, `ticks_to_night()`.
+- **Outputs**: `phase()`, `daylight()` (an hour-long change at each end), `twilight()`, `warmth()`, `sun_arc()`,
+  `moon_arc()`, `moon_fullness()`, `ticks_to_night()`.
+- **The blue hour** (ADR 0538). `twilight()` lightens the sky, the ambient light and the distant map for `TWILIGHT_HOURS` = 1.5
+  before the dawn hour and after the dusk hour, by at most `TWILIGHT_SHARE` = 0.25 of the way from night to day, and runs
+  into the dawn and dusk hours without a dip. It adds light only. The sun, the moon, the carried light and the glow of
+  windows and lamps (`night_glow()`) do not follow it, and neither do `phase()` and `ticks_to_night()`: MUME still calls these hours night.
 - **The sky.** `SkyModel` places the sun east to south to west, higher in summer, and turns the same light into a
   blue moon at night. Night stays readable: `AMBIENT_FLOOR` = 0.34.
 
@@ -179,6 +199,9 @@ does.
   called on a point (`strike_at()`, the spell) stands in the room.
 - `GroundCover` lays MUME's reported snow, frost and ice on the reported room. It lends a share to rooms up to
   `SPREAD` = 3 away, half across an area's edge. A report is trusted for 15 minutes.
+  - A cold region's snow lies only on the high tops (`HIGH_TOPS`, room floor 125 to 150) and in rooms whose own words
+    say snow. On the land its edge is a wide ramp that the snow noise breaks up; weather snow keeps the narrow one.
+    The land's map holds which of the two a room's snow is.
   - Rain soaks rooms within 2 over `SOAK_SECONDS` = 45 and dries over 300.
   - Only open rooms are covered. A floor takes `cover`, and the land takes `cover_land` for the rooms it holds.
   - What stands in a room is dusted through the global `cover_map` (`PROP_SHARE` = 0.4).

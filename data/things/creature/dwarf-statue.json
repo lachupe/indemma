@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:dwarf-statue",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Dwarven_Statue_Visored_Helm_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarf statue",
+    "statue",
+    "stone dwarf"
+   ],
+   "picture": "inventory-1223/dwarven-statue-visored-helm-meshy",
+   "shows": "grey stone dwarf figure with visored helm, beard, armour and cloak",
+   "source": "meshy/dwarven-figures-dwarven-statue-visored-helm",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

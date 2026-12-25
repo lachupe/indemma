@@ -166,12 +166,11 @@ class InOrder(unittest.TestCase):
     def test_every_holding_core_counts_and_an_unheld_stair_is_named(self):
         boxes = {"held": CORE, "moves": CORE, "lost": CORE, "none": CORE}
         stairs = {"held": [at(0.0, 0.0)], "moves": [at(6.7, 6.7)], "lost": [at(-20.0, 0.0), at(20.0, 0.0)]}
-        at_stairs, moved, held, unheld = R.cores_at_stairs(boxes, stairs, lambda i, b, s, o: self.place(i, b, s, []))
+        moved, held, unheld = R.cores_at_stairs(boxes, stairs, lambda i, b, s, o: self.place(i, b, s, []))
         self.assertEqual(moved, {"moves"})
         self.assertEqual(held, {"held", "moves"})
         self.assertEqual(unheld, ["lost"])
-        self.assertIsNone(at_stairs["lost"]["to"])
-        self.assertNotIn("held", at_stairs)
+        self.assertEqual(boxes["lost"], CORE)
         self.assertNotEqual(boxes["moves"], CORE)
 
     def test_a_core_moved_first_is_another_cores_where_it_moved(self):

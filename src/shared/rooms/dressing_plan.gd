@@ -25,8 +25,8 @@ static func of(facts: DressingSite, groups: Dictionary[String, Array], colour_se
 	if dialled:
 		extras = plan.place_extras(groups, facts, ranked)
 	var own: Dictionary[String, Array] = groups.duplicate()
-	facts.keep_outs.apply(own, facts.light)
-	facts.keep_outs.apply(extras, facts.light)
+	facts.keep_outs.apply_standing(own, facts.light)
+	facts.keep_outs.apply_standing(extras, facts.light)
 	var tone_rng := RandomNumberGenerator.new()
 	tone_rng.seed = (facts.key + ":rock-tone").hash()
 	var tones: Array[Color] = TerrainPlacing.rock_tone(facts.terrain, tone_rng)
@@ -45,11 +45,13 @@ static func of(facts: DressingSite, groups: Dictionary[String, Array], colour_se
 		var placements: Array = raw
 		if not facts.relief.is_empty() or facts.land:
 			placements = settle(raw, facts.relief, kind, facts.edge, facts.relief_scale, facts.heights if facts.land else Callable(), facts.light)
-		plan.settled[kind] = placements.slice(0, base)
+		var kept: Array[int] = facts.keep_outs.standing_under_roofs(kind, placements, facts.light)
+		var own_kept: int = kept.filter(func(i: int) -> bool: return i < base).size()
+		plan.settled[kind] = kept.slice(0, own_kept).map(func(i: int) -> Transform3D: return placements[i])
 		var rock: bool = NatureKit.is_rock(kind, facts.light)
 		var out := DressingRows.new(kind)
-		out.own = base
-		for i: int in range(placements.size()):
+		out.own = own_kept
+		for i: int in kept:
 			var pose: Transform3D = placements[i]
 			var tint: Color = TerrainPlacing.weathered(own_rng if i < base else extra_rng)
 			if rock:
@@ -124,7 +126,7 @@ func place_extras(groups: Dictionary[String, Array], facts: DressingSite, ranked
 			var size: Vector3 = d[3]
 			if not TerrainPlacing.stands(area, facts.roads, facts.side, kind, point, size, foot, facts.light):
 				return PiecePlacer.AGAIN
-			var pose := Transform3D(Basis(Vector3.UP, float(d[4])).scaled(size), point)
+			var pose := Transform3D(Basis(Vector3.UP, float(d[4])).scaled(size), NatureKit.rooted(kind, point, size.y, facts.light))
 			if not placed.has(kind):
 				placed[kind] = []
 			(placed[kind] as Array).append(pose)

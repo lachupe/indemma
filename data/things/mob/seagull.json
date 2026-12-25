@@ -106,10 +106,27 @@
  "family": "mob",
  "id": "mob:seagull",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Seagull_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "seagull",
+    "gull",
+    "bird",
+    "sea bird"
+   ],
+   "picture": "inventory-1223/seagull-tripo",
+   "shows": "seagull with wings spread, white head and body, grey wings, yellow bill",
+   "source": "tripo-studio/tc1221/finished/039b-seagull.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "seagull"

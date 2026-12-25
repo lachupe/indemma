@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:ivy-arch",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "ivy arch",
+    "garden arch",
+    "archway"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-a-large-arch-made-fr",
+   "shows": "round arch made of ivy and creepers",
+   "source": "meshy/shortlist-2026-10-07/a-large-arch-made-fr",
+   "verdict": "rejected",
+   "why": "the remeshed take was shredded by thinning and rejected by the user on 2026-10-07"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "rejected",
+ "subject": {}
+}

@@ -79,10 +79,27 @@
  "family": "mob",
  "id": "mob:patch-of-weeds",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Rank_Weeds_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "weeds",
+    "plant",
+    "fern",
+    "patch of weeds"
+   ],
+   "picture": "inventory-1223/rank-weeds-tripo",
+   "shows": "patch of tall green weeds with curling tops",
+   "source": "tripo-studio/tc1223/finished/F11.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "patch of weeds"

@@ -3,12 +3,14 @@ that no table names is told apart from a failure, and a run neither meets nor to
 # preflight: change-only
 import contextlib
 import io
+import json
 import os
 import shutil
 import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -183,6 +185,10 @@ class Folder(OneStep):
             code = rehearsal.main(["--out=" + self.out, *more])
         return code, out.getvalue()
 
+    def run_as(self, session, *more):
+        with mock.patch.dict(os.environ, {"INDEMMA_SESSION_ID": session}):
+            return self.run_it(*more)
+
     def left(self, name, side, **said):
         folder = os.path.join(self.out, name)
         os.makedirs(os.path.join(folder, side))
@@ -213,15 +219,17 @@ class Folder(OneStep):
         self.assertEqual(held, sorted([paths.OWNER_FILE, rehearsal.NEW]))
         self.assertEqual(os.listdir(self.out), [os.path.basename(live)])
 
-    def test_a_failure_and_a_difference_keep_their_folder_the_newest_only(self):
+    def test_a_failure_and_a_difference_keep_their_folder(self):
         for more, code in (({"cold": {"code": 1}}, rehearsal.FAILED), ({"again": {"moved": ["kind k"]}}, rehearsal.DIFFERS),
                            (rehearsal.Failed("run `first`, step 2 stopped"), rehearsal.FAILED), (KeyError("border"), rehearsal.FAILED)):
             self.more = more
             got, said = self.run_it()
             folder = self.met[-1][0]
-            self.assertEqual((got, os.listdir(self.out)), (code, [os.path.basename(folder)]))
+            self.assertEqual(got, code)
+            self.assertIn(os.path.basename(folder), os.listdir(self.out))
             self.assertIn("rehearsal: kept: " + folder, said)
         self.assertEqual(len(self.met), 4, "a rehearsal that did not pass was remembered as passed")
+        self.assertEqual(len(os.listdir(self.out)), 4)
 
     def test_a_stopped_rehearsal_leaves_nothing(self):
         self.more = SystemExit(143)
@@ -245,6 +253,208 @@ class Folder(OneStep):
             self.assertEqual(code, rehearsal.FAILED)
             self.assertIn("no folder a rehearsal kept", said)
 
+    def test_two_sessions_keep_both_folders_after_a_red_run(self):
+        cases = (({"cold": {"code": 1}}, ()), ({"again": {"moved": ["kind k"]}}, ()), ({}, ("--keep",)))
+        for index, (more, flags) in enumerate(cases):
+            self.out = os.path.join(self.root, "out-%d" % index)
+            os.mkdir(self.out)
+            shutil.rmtree(os.path.join(self.root, "passes"), ignore_errors=True)
+            self.more = {"cold": {"code": 1}}
+            self.assertEqual(self.run_as("session-a", "--fresh")[0], rehearsal.FAILED)
+            first = self.met[-1][0]
+            self.more = more
+            expected = rehearsal.DIFFERS if "again" in more else rehearsal.FAILED if more else rehearsal.PASSED
+            self.assertEqual(self.run_as("session-b", "--fresh", *flags)[0], expected)
+            second = self.met[-1][0]
+            self.assertEqual(sorted(os.listdir(self.out)), sorted([os.path.basename(first), os.path.basename(second)]))
+            self.assertEqual(rehearsal.owner(second).get("maker"), "session-b")
+
+    def test_the_same_makers_older_green_folder_goes_and_a_red_one_stays(self):
+        self.more = {}
+        self.run_as("session-a", "--fresh", "--keep")
+        green = self.met[-1][0]
+        self.more = {"cold": {"code": 1}}
+        self.run_as("session-a", "--fresh")
+        red = self.met[-1][0]
+        self.run_as("session-a", "--fresh")
+        newest = self.met[-1][0]
+        self.assertFalse(os.path.exists(green))
+        self.assertEqual(sorted(os.listdir(self.out)), sorted(os.path.basename(folder) for folder in (red, newest)))
+
+    def kept_by(self, name, maker, **said):
+        folder = self.left(rehearsal.PREFIX + name, "first", kept=True, **({"maker": maker} if maker else {}), **said)
+        return folder
+
+    def test_at_the_limit_what_has_no_maker_goes_first_then_ended_sessions_and_never_a_live_ones_red_run(self):
+        self.more = {"cold": {"code": 1}}
+        nobody = self.kept_by("1", "")
+        ended = self.kept_by("2", "gone")
+        alive = self.kept_by("3", "alive")
+        with mock.patch.object(rehearsal, "kept_limit", return_value=3), mock.patch.object(rehearsal, "board", return_value={"closed": {"gone"}, "process": {"alive"}}):
+            code, said = self.run_as("session-a", "--fresh")
+        mine = self.met[-1][0]
+        self.assertEqual(code, rehearsal.FAILED)
+        self.assertEqual(sorted(os.listdir(self.out)), sorted(os.path.basename(folder) for folder in (alive, mine, ended)))
+        self.assertIn("rehearsal: removed: " + nobody, said)
+        self.assertNotIn(ended + ",", said)
+
+    def test_at_the_limit_an_ended_sessions_folder_goes_when_none_lacks_a_maker(self):
+        self.more = {"cold": {"code": 1}}
+        ended = self.kept_by("2", "gone")
+        alive = self.kept_by("3", "alive")
+        with mock.patch.object(rehearsal, "kept_limit", return_value=2), mock.patch.object(rehearsal, "board", return_value={"closed": {"gone"}, "process": {"alive"}}):
+            code, said = self.run_as("session-a", "--fresh")
+        self.assertEqual(sorted(os.listdir(self.out)), sorted([os.path.basename(alive), os.path.basename(self.met[-1][0])]))
+        self.assertIn("rehearsal: removed: " + ended, said)
+
+    def test_without_the_board_a_folder_older_than_two_days_is_an_ended_sessions(self):
+        self.more = {"cold": {"code": 1}}
+        old = self.kept_by("2", "gone")
+        os.utime(old, (0, 0))
+        young = self.kept_by("3", "young")
+        with mock.patch.object(rehearsal, "kept_limit", return_value=2), mock.patch.object(rehearsal, "board", return_value=None):
+            self.run_as("session-a", "--fresh")
+        self.assertEqual(sorted(os.listdir(self.out)), sorted([os.path.basename(young), os.path.basename(self.met[-1][0])]))
+
+    def test_when_nothing_may_give_way_the_rehearsal_is_refused_before_it_starts(self):
+        first = self.kept_by("1", "alive")
+        second = self.kept_by("2", "alive-too")
+        with mock.patch.object(rehearsal, "kept_limit", return_value=2), mock.patch.object(rehearsal, "board", return_value={"closed": set(), "process": {"alive", "alive-too"}}):
+            code, said = self.run_as("session-a", "--fresh")
+        self.assertEqual((code, self.met), (rehearsal.NOT_RUN, []))
+        self.assertEqual(sorted(os.listdir(self.out)), sorted(os.path.basename(folder) for folder in (first, second)))
+        for name in (first, second, "alive-too", "rm -r", "REHEARSAL_KEEPS=2"):
+            self.assertIn(name, said)
+
+    def test_a_held_pass_is_reported_though_no_kept_folder_may_give_way_but_keeping_it_is_refused(self):
+        self.kept_by("1", "alive")
+        self.kept_by("2", "alive-too")
+        os.makedirs(os.path.join(self.root, "passes"))
+        with open(os.path.join(self.root, "passes", "sum"), "w", encoding="utf-8") as handle:
+            handle.write("held")
+        limit = mock.patch.object(rehearsal, "kept_limit", return_value=2)
+        full = mock.patch.object(rehearsal, "board", return_value={"closed": set(), "process": {"alive", "alive-too"}})
+        with limit, full:
+            code, said = self.run_as("session-a")
+            self.assertEqual((code, self.met), (rehearsal.PASSED, []))
+            self.assertIn("passed before", said)
+            code, said = self.run_as("session-a", "--keep")
+        self.assertEqual((code, self.met), (rehearsal.NOT_RUN, []))
+        self.assertIn("NOT RUN", said)
+        self.assertEqual(len(os.listdir(self.out)), 2)
+
+    def test_the_session_is_the_one_the_status_store_names(self):
+        with mock.patch.object(rehearsal, "maker", wraps=rehearsal.maker), mock.patch.object(rehearsal.status_tool("status_store"), "session", return_value={"session": "from-the-store"}), \
+                mock.patch.dict(os.environ, {"INDEMMA_SESSION_NAME": "a name"}):
+            self.assertEqual(rehearsal.maker(), "from-the-store")
+
+
+class Ended(unittest.TestCase):
+    """Which session is over, asked of the real board (tools/status.py sessions_here()) on made-up stores and session folders."""
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(rehearsal_world.remove, self.root)
+        self.store = os.path.join(self.root, "store")
+        self.sessions = os.path.join(self.root, "sessions")
+        self.folder = os.path.join(self.root, "kept")
+        os.mkdir(self.folder)
+        env = mock.patch.dict(os.environ, {"INDEMMA_STATUS_REPO": self.store, "INDEMMA_SESSIONS_DIR": self.sessions, "CODEX_HOME": os.path.join(self.root, "codex"),
+                                           "INDEMMA_MACHINE": "here"})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def process(self, name, status="busy", pid=None):
+        os.makedirs(self.sessions, exist_ok=True)
+        with open(os.path.join(self.sessions, name + ".json"), "w", encoding="utf-8") as handle:
+            json.dump({"pid": pid or os.getpid(), "cwd": "/somewhere/mume3d-worker", "sessionId": name, "status": status, "updatedAt": 1000}, handle)
+
+    def event(self, session, state):
+        status_store = rehearsal.status_tool("status_store")
+        day = os.path.join(self.store, "events", "here")
+        os.makedirs(day, exist_ok=True)
+        with open(os.path.join(day, status_store.now().strftime("%Y-%m-%d") + ".jsonl"), "a", encoding="utf-8") as handle:
+            handle.write(json.dumps({"at": status_store.stamp(), "machine": "here", "session": session, "kind": "session", "state": state}) + "\n")
+
+    def old(self, days=3):
+        os.utime(self.folder, (time.time() - days * 24 * 3600, time.time() - days * 24 * 3600))
+
+    def ended(self, maker, **said):
+        return rehearsal.ended(self.folder, {"maker": maker, **said}, rehearsal.board())
+
+    def test_a_session_the_board_calls_unknown_but_with_a_live_process_is_living_however_old_its_folder(self):
+        self.process("worker")
+        self.old()
+        self.assertEqual(next(row["status"] for row in rehearsal.status_tool("status").sessions_here() if row["id"] == "worker"), "unknown")
+        self.assertFalse(self.ended("worker"))
+
+    def test_a_session_the_board_calls_closed_is_ended_whatever_its_folder(self):
+        self.event("done", "closed")
+        self.assertTrue(self.ended("done"))
+
+    def test_a_session_without_a_process_is_ended_once_its_folder_is_old_and_not_before(self):
+        self.process("worker", pid=2 ** 22 + 1)
+        self.assertFalse(self.ended("worker"))
+        self.old()
+        self.assertTrue(self.ended("worker"))
+
+    def test_a_missing_or_empty_store_or_sessions_folder_does_not_make_a_living_session_look_ended(self):
+        self.assertFalse(self.ended("worker"))
+        os.makedirs(os.path.join(self.store, "events"))
+        os.makedirs(self.sessions)
+        self.assertFalse(self.ended("worker"))
+        self.old()
+        self.assertTrue(self.ended("worker"))
+
+    def test_a_folder_of_another_machine_is_living(self):
+        self.old()
+        self.assertTrue(self.ended("worker"))
+        self.assertFalse(self.ended("worker", machine="elsewhere"))
+
+    def test_a_folder_gone_while_asking_is_not_ended(self):
+        rehearsal_world.remove(self.folder)
+        self.assertFalse(self.ended("worker"))
+
+    def test_a_new_folder_names_its_machine(self):
+        folder = rehearsal.new_folder(os.path.join(self.root, "out"))
+        self.assertEqual(rehearsal.owner(folder)["machine"], "here")
+
+
+class Models(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(rehearsal_world.remove, self.root)
+        os.makedirs(os.path.join(self.root, "assets", "kit"))
+        with open(os.path.join(self.root, "assets", "kit", "present.glb"), "wb") as handle:
+            handle.write(b"x")
+        world = os.path.join(self.root, "data", "world")
+        os.makedirs(world)
+        with open(os.path.join(world, "manifest.json"), "w", encoding="utf-8") as handle:
+            handle.write('{"code": {"5": {"reads": [["f", "assets/kit/present.glb", "x"], ["s", "assets/kit/missing.glb", "x"], ["f", "data/table.json", "x"], ["s", "assets/kit/absent-when-baked.glb", "none"]]}, "8f": {"reads": []}}}')
+
+    def test_missing_models_come_from_the_steps_read_records(self):
+        self.assertEqual(rehearsal.missing_models(self.root), ["assets/kit/missing.glb"])
+
+    def test_a_row_whose_sum_is_none_is_not_missing(self):
+        self.assertNotIn("assets/kit/absent-when-baked.glb", rehearsal.missing_models(self.root))
+
+    def test_a_checkout_without_a_model_is_not_run_before_the_first_step(self):
+        out = os.path.join(self.root, "out")
+        printed = io.StringIO()
+        with mock.patch.object(rehearsal, "PROJECT", self.root), mock.patch.object(rehearsal, "bwrap_reason", return_value=""), mock.patch.object(signal, "signal"), contextlib.redirect_stdout(printed):
+            code = rehearsal.main(["--out=" + out])
+        self.assertEqual(code, rehearsal.NOT_RUN)
+        self.assertIn("assets/kit/missing.glb", printed.getvalue())
+        self.assertFalse(os.path.exists(out))
+
+    def test_without_a_record_the_model_check_is_left_out(self):
+        empty = tempfile.mkdtemp(dir=self.root)
+        self.assertIsNone(rehearsal.recorded_models(empty))
+        stderr = io.StringIO()
+        with mock.patch.object(rehearsal, "PROJECT", empty), mock.patch.object(rehearsal, "bwrap_reason", return_value=""), contextlib.redirect_stderr(stderr):
+            self.assertEqual(rehearsal.refused(), "")
+        self.assertIn("no record of the steps' reads", stderr.getvalue())
+
 
 class Sums(unittest.TestCase):
     def test_the_sums_follow_every_file_and_no_compiled_one(self):
@@ -265,8 +475,9 @@ class Sums(unittest.TestCase):
 @unittest.skipUnless(shutil.which("bwrap"), "no bwrap: the rehearsal does not run here")
 class Planted(unittest.TestCase):
     def test_a_planted_fault_stops_its_step_and_names_it(self):
-        folder = rehearsal.new_folder(paths.scratch())
-        self.addCleanup(rehearsal_world.remove, folder)
+        self.root = tempfile.mkdtemp()
+        self.addCleanup(rehearsal_world.remove, self.root)
+        folder = rehearsal.new_folder(self.root)
         rehearsal.lay(folder)
         rehearsal.make(folder, "first")
         driver = os.path.join(folder, "first", "checkout", "tools", "rehearsal.py")

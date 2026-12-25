@@ -41,7 +41,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-007-numenorean-wall-weathered",
+   "judged_by": "render",
    "md5": "7c998c86403ec6648d3907d61aef093e",
+   "names": [
+    "weathered stone wall",
+    "stone wall",
+    "wall"
+   ],
+   "shows": "weathered pale grey Numenorean wall of long blocks with moss in the joints",
+   "source": "meshy/ks2-007-numenorean-wall-weathered",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed uniformly scaled by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

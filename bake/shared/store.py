@@ -92,8 +92,13 @@ def canon(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=_plain).encode("utf-8")
 
 
+MARKS = ('"__set__"', '"__tuple__"')
+MARK_BYTES = tuple(mark.encode("utf-8") for mark in MARKS)
+
+
 def load(data):
-    return json.loads(data, object_hook=_hook)
+    marks = MARKS if isinstance(data, str) else MARK_BYTES
+    return json.loads(data, object_hook=_hook if any(mark in data for mark in marks) else None)
 
 
 def digest(data):
@@ -412,6 +417,12 @@ class Tx:
     def all(self, kind):
         _note("r", kind)
         return {k: load(v) for k, v in self.db.execute("SELECT key, value FROM piece WHERE kind=? AND hash IS NOT NULL ORDER BY key", (kind,))}
+
+    def field(self, kind, name):
+        """{key: the field `name` of its value, None for none} of every live piece of a kind, without the rest of the values."""
+        _note("r", kind)
+        return dict(self.db.execute("SELECT key, json_extract(CAST(value AS TEXT), ?) FROM piece WHERE kind=? AND hash IS NOT NULL ORDER BY key",
+                                    ('$."%s"' % name, kind)))
 
     def changed(self, kinds, since):
         """The changed-pieces queue: (kind, key) of every piece of `kinds` whose seq is past `since`, removals included."""

@@ -1,0 +1,42 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:ruined-tower",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ruined tower",
+    "tower",
+    "ruin"
+   ],
+   "picture": "inventory-1223/mapedit-models-1115-010-numenorean-tower-ruined-shell",
+   "shows": "shell of a round ruined Numenorean tower",
+   "source": "meshy/mapedit-models-1115/010-numenorean-tower-ruined-shell.glb",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "ruined tower",
+    "tower",
+    "ruins"
+   ],
+   "shows": "hollow shell of a grey Numenorean tower, one side broken down in steps; a finished copy of the installed one",
+   "source": "meshy/mapedit-models-1115-numenorean-tower-ruined-shell",
+   "take_of": "meshy/mapedit-models-1115/010-numenorean-tower-ruined-shell.glb",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

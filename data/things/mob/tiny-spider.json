@@ -92,10 +92,26 @@
  "family": "mob",
  "id": "mob:tiny-spider",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Tiny_Spiderling_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "spider",
+    "tiny spider",
+    "garden spider"
+   ],
+   "picture": "tripo-studio/mobs-b-1119/tiny-spider/tiny-spider-render-front.png",
+   "shows": "small spider with a white cross on the back, banded legs",
+   "source": "tripo-studio/mobs-b-1119/tiny-spider",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "tiny spider"

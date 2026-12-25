@@ -23,9 +23,14 @@ static func part_on_rooms(part: Dictionary, cells: Array, rooms: Array) -> Dicti
 	stood["front"] = str(rooms[front]) if front >= 0 else ""
 	return stood
 
+static func house_rooms(plan: Dictionary) -> Array:
+	var members := TypedRead.arr(plan, "members")
+	return members if not members.is_empty() else TypedRead.arr(plan, "rooms")
+
+
 static func painted_on(catalogue: MapCatalogue, plan: Dictionary, side: String) -> Dictionary:
 	var part := TypedRead.dict(plan, PAINTED)
-	return part if TypedRead.text(part, "side") == side and catalogue.house_shut(TypedRead.arr(plan, "rooms")) else {}
+	return part if TypedRead.text(part, "side") == side and catalogue.house_shut(house_rooms(plan)) else {}
 
 static func known_on(catalogue: MapCatalogue, plan: Dictionary, side: String) -> Array[String]:
 	var known: Array[String] = []

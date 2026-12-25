@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:tent",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-houses/Large_Tent.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "tent",
+    "large tent",
+    "canvas tent"
+   ],
+   "shows": "a large ridge tent of patched canvas and hide on oak poles, one door flap (the far end's flap stays shut)",
+   "source": "meshy/buildings-1123/006-large-tent.glb",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

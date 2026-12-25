@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:ruined-dwarven-wall-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven/wall-ruined.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ruined dwarven wall",
+    "cracked wall",
+    "wall"
+   ],
+   "shows": "grey dwarven wall split by a wide crack, its top broken",
+   "source": "meshy/moria/walls/dwarven-wall-ruined",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

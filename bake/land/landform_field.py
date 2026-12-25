@@ -52,11 +52,12 @@ The canyons (FEAT.227 round R1; storage-notes canyons/canyon-design-2026-11-12.m
     lf.room_canyons(...), lf.canyon_census(...)   # room_heights()'s call and its report `canyons`
 """
 import gzip
+import hashlib
 import json
 import os
 from typing import NamedTuple
 
-from bake.shared import solver
+from bake.shared import dry_ground, solver
 from bake.shared.common import PROJECT
 from bake.shared.grid import STEEP_MIN, STEP_MAX
 
@@ -89,6 +90,7 @@ class Land(NamedTuple):
     crests: list = []       # [{"line": [str], "rooms": {str: crest row}, ...}] (tools/land_crest.py; bake/planes/crest_planes.py lays them)
     saddles: list = []      # [{"top", "crossing" (str), "members" (the chain's room ids), "seat", "up", "down"}] (tools/land_crest.py saddles())
     perches: dict | None = None
+    dry: dict | None = None
 
 
 def _ids(xs):
@@ -107,7 +109,8 @@ def from_docs(groups, rooms):
               for c in (groups or {}).get("crest") or () if c.get("line")]
     saddles = [dict(s, top=str(s["top"]), crossing=str(s["crossing"])) for s in (groups or {}).get("saddle") or ()]
     perches = {str(k): v for k, v in ((groups or {}).get("perch") or {}).items()}
-    return Land(hills, {str(k): v for k, v in ((rooms or {}).get("rooms") or {}).items()}, canyons, crests, saddles, perches)
+    return Land(hills, {str(k): v for k, v in ((rooms or {}).get("rooms") or {}).items()}, canyons, crests, saddles, perches,
+                (groups or {}).get(dry_ground.RECORD) or {})
 
 
 def load(world_dir):
@@ -119,12 +122,22 @@ def load(world_dir):
     return from_docs(*docs)
 
 
+def sums(world_dir):
+    """{file: the sha256 of its unpacked text} of the compiled objects of `world_dir`."""
+    made = {}
+    for name in (GROUPS, ROOMS):
+        with (gzip.open if name.endswith(".gz") else open)(os.path.join(world_dir, name), "rb") as handle:
+            made[name] = hashlib.sha256(handle.read()).hexdigest()
+    return made
+
+
 def hill_rooms(land):
     return {i for h in land.hills for i in h["members"]}
 
 
-def hill_of(world_dir):
-    return hill_rooms(load(world_dir))
+def hill_and_dry(world_dir):
+    land = load(world_dir)
+    return hill_rooms(land), land.dry or {}
 
 
 def side_forms(land):
@@ -189,8 +202,14 @@ def level_pairs(land, members):
                    if relation == "level" and b in members})
 
 
+def level_summits(land, tops):
+    said = lambda i: [b for b, relation in (land.rows.get(i) or {}).get("summit_sides", {}).items() if relation == "level"]
+    level = {i for i in tops if i in land.rows and any(b in land.rows for b in said(i))}
+    return level | {b for a in land.rows for b in said(a) if b in tops and b in land.rows}
+
+
 def standing_summits(land, rims, results, before, skip):
-    joined = {i for pair in level_pairs(land, land.rows) for i in pair}
+    joined = level_summits(land, rims)
     lower = {j for rim in rims.values() for j in rim}
     return {i: (sorted(rim), before[i] + FACE_LIFT_MOST) for i, rim in rims.items()
             if rim and i not in skip and i not in lower and i not in joined and results[i]["met"]}

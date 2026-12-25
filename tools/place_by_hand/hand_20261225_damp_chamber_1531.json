@@ -1,0 +1,31 @@
+{
+ "name": "hand-20261225-damp-chamber-1531",
+ "who": "the user, 2026-12-25 (MAPEDIT.1531, the orc hovel at 101581)",
+ "rooms": [
+  {
+   "room": "map:101674",
+   "frame": "",
+   "fields": {
+    "culture": "orcish",
+    "sky": "underground"
+   },
+   "evidence": "MAPEDIT.1531 (the user, 2026-12-25, at Filthy Living Quarters (101675) of the instance space:entering-a-damp-chamber: \"This room is part of the instance 1s, why is it drawn this way?\" (MAPEDIT.1531); the three rooms are one orc hovel with its lookout: 101674 \"inside the walls are dark and crude\", 101675 \"the walls in this room are mostly made of the dirt of the very earth. only close to the rocky ceiling stones and debris form the protection from the fields above\", 101676 \"a small crude watch tower\"): the hovel's first room stood alone: orcish by its own words but roofed, while its two neighbours read mannish from the site, so the instance came out in two kits. One people (orcish) for all three, and this room underground like the quarters beside it, which it opens into by a slope dug in the earth. Undo: drop this line (spec hand-20261225-damp-chamber-1531)"
+  },
+  {
+   "room": "map:101675",
+   "frame": "",
+   "fields": {
+    "culture": "orcish"
+   },
+   "evidence": "MAPEDIT.1531 (the user, 2026-12-25, at Filthy Living Quarters (101675) of the instance space:entering-a-damp-chamber: \"This room is part of the instance 1s, why is it drawn this way?\" (MAPEDIT.1531); the three rooms are one orc hovel with its lookout: 101674 \"inside the walls are dark and crude\", 101675 \"the walls in this room are mostly made of the dirt of the very earth. only close to the rocky ceiling stones and debris form the protection from the fields above\", 101676 \"a small crude watch tower\"): one people for the three rooms: the quarters read mannish from the site, against the orcish room they open from. Undo: drop this line (spec hand-20261225-damp-chamber-1531)"
+  },
+  {
+   "room": "map:101676",
+   "frame": "",
+   "fields": {
+    "culture": "orcish"
+   },
+   "evidence": "MAPEDIT.1531 (the user, 2026-12-25, at Filthy Living Quarters (101675) of the instance space:entering-a-damp-chamber: \"This room is part of the instance 1s, why is it drawn this way?\" (MAPEDIT.1531); the three rooms are one orc hovel with its lookout: 101674 \"inside the walls are dark and crude\", 101675 \"the walls in this room are mostly made of the dirt of the very earth. only close to the rocky ceiling stones and debris form the protection from the fields above\", 101676 \"a small crude watch tower\"): one people for the three rooms: the crude watchtower above the hovel read mannish from the site. Undo: drop this line (spec hand-20261225-damp-chamber-1531)"
+  }
+ ]
+}

@@ -75,10 +75,27 @@
  "family": "mob",
  "id": "mob:amanrandil",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Amanrandil_Daedeltir_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "amanrandil",
+    "elf",
+    "high elf",
+    "priest"
+   ],
+   "picture": "inventory-1223/amanrandil-daedeltir-tripo",
+   "shows": "Amanrandil: elf man in white and gold robes",
+   "source": "tripo-studio/supermobs-1119/amanrandil",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "amanrandil"

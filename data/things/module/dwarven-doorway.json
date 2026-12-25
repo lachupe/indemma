@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:dwarven-doorway",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/dwarven/gate.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarven doorway",
+    "stone doorway",
+    "opening"
+   ],
+   "shows": "open dwarven doorway in grey square-cut stone under a heavy lintel",
+   "source": "meshy/moria/doorways/dwarven-doorway",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

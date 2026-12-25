@@ -38,20 +38,30 @@ func drawn_layers(filler: Node) -> PackedStringArray:
 	found.sort()
 	return found
 
+func worker_done(window: MapWindow, filler: Node) -> bool:
+	filler.build_near(window, MapFillerScript.ASKED_AT_ONCE)
+	while filler.building():
+		(filler.get("_jobs") as JobQueue).drain()
+		var before: int = filler.chunk_builds
+		filler.take_posed()
+		filler.build_near(window, MapFillerScript.ASKED_AT_ONCE)
+		if filler.chunk_builds == before:
+			return false
+	return true
+
 func worker_as_at_once(window: MapWindow, filler: Node) -> void:
 	var at_once: PackedStringArray = drawn_layers(filler)
 	var totals: Dictionary = filler.totals()
 	filler.clear_chunks()
 	(filler.get("_pieces") as Dictionary).clear()
 	filler.threaded = true
-	var rounds: int = 0
-	while rounds < 1000:
-		filler.build_near(window, MapFillerScript.ASKED_AT_ONCE)
-		if not filler.building():
-			break
-		(filler.get("_jobs") as JobQueue).drain()
-		filler.take_posed()
-		rounds += 1
+	filler.set_process(false)
+	check(FrameBudget.shared() != null, "The window shares its frame budget")
+	FrameBudget.charge(&"test", FrameBudget.shared().cap())
+	var begun: int = Engine.get_process_frames()
+	var finished: bool = await await_frames_until(func() -> bool: return worker_done(window, filler))
+	var waited: int = Engine.get_process_frames() - begun
+	filler.set_process(true)
 	filler.threaded = false
 	var on_worker: PackedStringArray = drawn_layers(filler)
 	var differ: PackedStringArray = []
@@ -61,9 +71,10 @@ func worker_as_at_once(window: MapWindow, filler: Node) -> void:
 	for line: String in at_once:
 		if not on_worker.has(line) and differ.size() < 6:
 			differ.append("at once: " + line.left(300))
-	check(rounds > 0 and on_worker == at_once and filler.totals() == totals,
-		"Chunks posed on a worker are the chunks built at once: %d rounds, %d layers (%d on the worker), %s vs %s; first differences %s" % [
-			rounds, at_once.size(), on_worker.size(), filler.totals(), totals, differ])
+	check(finished, "The worker's chunks are all taken up: %d frames, still building %s" % [waited, filler.building()])
+	check(waited > 0 and on_worker == at_once and filler.totals() == totals,
+		"Chunks posed on a worker are the chunks built at once: %d frames, %d layers (%d on the worker), %s vs %s; first differences %s" % [
+			waited, at_once.size(), on_worker.size(), filler.totals(), totals, differ])
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String) -> void:
 	map.index_room({"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {},
@@ -171,7 +182,7 @@ func synthetic() -> void:
 			stray += 1
 	check(stray == 0, "No piece on a room or the footprint: %d" % stray)
 	not_pickable(filler)
-	worker_as_at_once(window, filler)
+	await worker_as_at_once(window, filler)
 	var wide: int = 0
 	for chunk: Vector2i in filler.chunks:
 		for child: Node in filler.chunks[chunk].get_children():
@@ -320,7 +331,7 @@ func real_map(map_path: String) -> void:
 				int(all.get(name, 0))])
 	rule_checks(band)
 	var edge: String = "106088"
-	if catalogue.rooms.has(edge):
+	if catalogue.room_table.has(edge):
 		var at: Vector3i = catalogue.layout.cell_of(edge)
 		var beside: int = 0
 		var pieces: int = 0
@@ -444,7 +455,7 @@ func look_at(catalogue: MapCatalogue, band: ForestBand) -> void:
 		if hilly and banded >= 3 and not found.has("hills"):
 			found["hills"] = id
 	if not found.has("old_forest"):
-		var ids: Array = catalogue.rooms.keys()
+		var ids: Array = catalogue.room_table.ids()
 		ids.sort()
 		for id: Variant in ids:
 			if catalogue.layout.frame_of(str(id)) != MapLayout.WORLD:
@@ -460,4 +471,4 @@ func look_at(catalogue: MapCatalogue, band: ForestBand) -> void:
 				found["old_forest"] = str(id)
 				break
 	for what: String in found:
-		print("Look at %s: %s %s" % [what, found[what], str(catalogue.rooms[found[what]].get("name", ""))])
+		print("Look at %s: %s %s" % [what, found[what], catalogue.room_table.name_of(found[what])])

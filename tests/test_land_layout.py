@@ -81,6 +81,15 @@ class Stored(unittest.TestCase):
             self.assertIsNone(tx.get("land.baked_ground", "2"))
             self.assertEqual(tx.get(baked_layout.GROUND, "1"), {"f": 9.0})
 
+    def test_a_surfaced_room_draws_the_land_and_stops_when_asked_for_the_heights_round_it(self):
+        row = [0.0] * 12
+        land_ways.put(self.store, state({"1": {"f": 1.0, "S": True, "rl": row}, "2": {"f": 1.0, "rl": row, "ed": [0.5, 0.25]}, "3": {"f": 1.0, "rl": row}}))
+        laid = self.laid(None, {"1": (0, 0, 0), "2": (1, 0, 0), "3": (2, 0, 0)}, FlatLand(3.0))
+        self.assertAlmostEqual(laid.drawn_floor("1", (0.0, 0.0, 0.0)), 3.0 - laid.room_transform("1")[10])
+        with self.assertRaises(land_layout.NoLandEdge):
+            laid.edge("1")
+        self.assertEqual((laid.edge("2"), laid.edge("3")), ([0.5, 0.25], []))
+
     def test_an_unchanged_land_writes_nothing(self):
         made = state({"1": {"f": 2.0}}, centres={"1": (0.5, 0.0)})
         land_ways.put(self.store, made)

@@ -80,7 +80,24 @@
  "family": "mob",
  "id": "mob:shade",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Inky_Shade_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "shade",
+    "wraith",
+    "ghost",
+    "shadow"
+   ],
+   "picture": "things/mob/shade-model",
+   "shows": "shade: empty black hood and torn black robe",
+   "source": "tripo-studio/people-1/shade",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "people-1",
@@ -98,7 +115,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "shade"

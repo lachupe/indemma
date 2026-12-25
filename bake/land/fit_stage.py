@@ -4,14 +4,15 @@ import time
 from bake.inputs.hand_readers import read_hand_summits
 from bake.inputs.spaces import mmapper_cells
 from bake.land import arda_cache, horns
+from bake.land.read_stage import RECIPE
 from bake.land.warp import with_stand_cells, with_summit_cells
 from bake.shared.common import OUTDOOR, log
 
 
 def fit_stage(ctx):
     """Arda's heightmap bent to MUME's cells (the warp, its scale and folds)."""
-    (args, started, recipe, dem_path, gis_root, rooms, mark) = (
-        ctx.args, ctx.started, ctx.recipe, ctx.dem_path, ctx.gis_root, ctx.rooms, ctx.mark)
+    (started, recipe, dem_path, gis_root, rooms, mark) = (
+        ctx.started, ctx.recipe, ctx.dem_path, ctx.gis_root, ctx.rooms, ctx.mark)
     log("fitting Arda to MUME's cells")
     box = recipe["box"]
     cells = mmapper_cells(rooms)
@@ -31,6 +32,6 @@ def fit_stage(ctx):
     log("  %d named places, %d river and road points, %d folds, %.2f km of Arda to a room (%.0fs)" % (
         len(fit_report["named"]), fit_report["curve_points"], fit_report["folds"], fit_report["km_per_room"]["median"], time.time() - started))
     if fit_report["folds"]:
-        sys.exit("the warp folds in %d places; stiffen it in %s" % (fit_report["folds"], args.recipe))
+        sys.exit("the warp folds in %d places; stiffen it in %s" % (fit_report["folds"], RECIPE))
     mark("fit")
     ctx.arda, ctx.fit_report, ctx.box, ctx.grid = arda, fit_report, box, grid

@@ -77,10 +77,26 @@
  "family": "mob",
  "id": "mob:line-an-ancient-she-troll-awaits-her-next-meal",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "troll woman",
+    "warrior"
+   ],
+   "picture": "inventory-1223/troll-warrior-female-tripo",
+   "shows": "troll woman with pale braids and spiked shoulder",
+   "source": "tripo-studio/player-bodies/pb34",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "line:an ancient she-troll awaits her next meal"

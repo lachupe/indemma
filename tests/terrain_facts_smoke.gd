@@ -145,7 +145,7 @@ func check_cells() -> void:
 	add_room(map, "stair", Vector3i(40, 0, 0), "HILLS", {"up": "over"})
 	add_room(map, "over", Vector3i(40, 0, 1), "HILLS", {"down": "stair"})
 	add_room(map, "undrawn", Vector3i(43, 0, 0), "HILLS")
-	map.rooms["undrawn"]["exits"]["up"] = way("over", false)
+	map.room_table.set_exit("undrawn", "up", way("over", false))
 	add_room(map, "sideways", Vector3i(46, 0, 0), "HILLS", {"east": "undrawn"})
 	check(TerrainFacts.rooms_relief(map, ["stair"]) == -1.0 and TerrainFacts.rooms_relief(map, ["over"]) == -1.0,
 		"Hills with a way up, and the hills over them with the way down, stay level")
@@ -575,14 +575,14 @@ const KNOWN_ROOMS: int = 29991
 func check_map(path: String) -> void:
 	var map := MapCatalogue.new()
 	check(map.load_map(path), "The map loads: %s" % path)
-	if map.rooms.is_empty():
+	if map.room_table.is_empty():
 		return
 	var layout: MapLayout = map.layout
-	var ours: bool = map.rooms.size() == KNOWN_ROOMS
+	var ours: bool = map.room_table.size() == KNOWN_ROOMS
 	for entry: Array in KNOWN:
-		ours = ours and map.rooms.has(entry[0]) and str(map.rooms[entry[0]]["name"]) == entry[1]
+		ours = ours and map.room_table.has(entry[0]) and map.room_table.name_of(entry[0]) == entry[1]
 	if not ours:
-		print("Terrain facts smoke: %s is not the adra.xml the ten rooms' values were worked out from (%d rooms); they are not checked" % [path, map.rooms.size()])
+		print("Terrain facts smoke: %s is not the adra.xml the ten rooms' values were worked out from (%d rooms); they are not checked" % [path, map.room_table.size()])
 	else:
 		for entry: Array in KNOWN:
 			var id: String = entry[0]
@@ -592,9 +592,9 @@ func check_map(path: String) -> void:
 				"%s %s is %s at %s, one whole cell: %s at %s" % [id, entry[1], entry[3], entry[2], map.field(id, "terrain"), layout.cell_of(id)])
 			check(relief.is_empty(), "%s %s has no relief, its floor is the grid's (the nine %s were its hills'): %s" % [id, entry[1], expected, relief])
 	var with_relief: int = 0
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		if layout.storey_of(id) == 0 and layout.frame_of(id) == MapLayout.WORLD and TerrainFacts.grid_floor(layout, id) \
 				and not TerrainFacts.relief_of(map, id).is_empty():
 			with_relief += 1
 	check(with_relief == 0, "No whole-cell room of the world's storey 0 has a relief: %d have" % with_relief)
-	print("Terrain facts smoke: %s: %d rooms, none with a relief on the grid" % [path.get_file(), map.rooms.size()])
+	print("Terrain facts smoke: %s: %d rooms, none with a relief on the grid" % [path.get_file(), map.room_table.size()])

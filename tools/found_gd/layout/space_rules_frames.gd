@@ -175,19 +175,13 @@ func find_frames() -> void:
 		"single_rooms": singles, "world_rooms": cut_sizes[_world]}
 	merge_split_places()
 
-## One place drawn in two pieces: two patches of the same parent and the same area, joined to each
-## other by SPLIT_LINKS ways or more and at least half as many as either has to the parent, are
-## merged into one (the survey's "split place"). A patch joined that way to a patch nested in it is
-## left alone, since that is what nesting is; so are two of different places, such as the Trollshaws
-## caves and the Troll Warrens beside them.
-## Whether a room stands beside a room of one part, on MMapper's grid.
 func beside_part(i: int, parts: PackedInt32Array, part: int) -> bool:
 	for side: int in range(4):
 		var offset: Vector3i = Grid.OFFSETS[side]
 		var cell := Vector3i(_x[i] + offset.x, _y[i] + offset.y, _z[i])
-		if not _cells.has(cell):
+		if not _rooms.has_cell(cell):
 			continue
-		for other: Variant in _cells[cell]:
+		for other: Variant in _rooms.rooms_at(cell):
 			if parts[_index[str(other)]] == part:
 				return true
 	return false
@@ -268,11 +262,6 @@ func merge_split_places() -> void:
 	census["merged"] = merged
 	census["merged_into"] = into
 
-## The survey's maze flag, for each patch: its ways inside mostly skip the grid neighbour, or it
-## has RANDOM or SPECIAL ways or maze words in its names. A maze is kept as a space only where it is
-## drawn apart from its parent, as the Barrow-downs are, so that its long ways are displacement; a
-## maze drawn among its parent's rooms is paths shifting in place, and its rooms go back to the
-## parent, with any patch nested in it.
 func find_mazes() -> void:
 	var rooms_of: Dictionary[int, PackedInt32Array] = {}
 	for i: int in range(_ids.size()):
@@ -318,9 +307,9 @@ func find_mazes() -> void:
 			for side: int in range(4):
 				var offset: Vector3i = Grid.OFFSETS[side]
 				var cell := Vector3i(_x[i] + offset.x, _y[i] + offset.y, _z[i])
-				if not _cells.has(cell):
+				if not _rooms.has_cell(cell):
 					continue
-				for other: Variant in _cells[cell]:
+				for other: Variant in _rooms.rooms_at(cell):
 					if _frame[_index[str(other)]] == parent:
 						near = true
 			if near:
@@ -335,7 +324,6 @@ func find_mazes() -> void:
 				"; kept as a space: it is drawn apart from its parent (%d of %s beside it), so its long ways are displacement, and the ways inside it shift rather than lead elsewhere" % [
 					beside, counted(rooms.size(), "room")]})
 			continue
-		# Drawn among its parent's rooms: shifting paths in place, not a place drawn elsewhere.
 		dissolved += 1
 		dropped.append({"rule": "displaced", "rooms": rooms.size(), "name": most_common_name(rooms),
 			"reason": reason + "; it is drawn among its parent's rooms (%d of %s beside them), so its long ways shift in place: its rooms stay in the parent" % [

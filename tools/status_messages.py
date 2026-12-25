@@ -3,6 +3,7 @@ import datetime
 import getpass
 import re
 import sys
+import threading
 import uuid
 
 import status_store
@@ -297,9 +298,23 @@ def user(machine: str | None = None) -> dict:
     return me([], {"session": "", "name": ""}, machine)
 
 
+_threads: dict = {"events": None, "size": -1, "made": None}
+_threads_lock = threading.Lock()
+
+
+def threads_of(events: list[dict]) -> Messages:
+    with _threads_lock:
+        if _threads["events"] is events and _threads["size"] == len(events):
+            return _threads["made"]
+    made = Messages(events)
+    with _threads_lock:
+        _threads.update(events=events, size=len(events), made=made)
+    return made
+
+
 def unread_for_user(events: list[dict], now: datetime.datetime) -> list[dict]:
     who = user()
-    return [m for m in Messages(events).unread(who, now) if recipient(m) != who["machine"].casefold()]
+    return [m for m in threads_of(events).unread(who, now) if recipient(m) != who["machine"].casefold()]
 
 
 def answers_of(messages: list[dict]) -> list[dict]:
@@ -307,12 +322,12 @@ def answers_of(messages: list[dict]) -> list[dict]:
 
 
 def unread(events: list[dict], who: dict, now: datetime.datetime, days: float = WINDOW_DAYS) -> list[dict]:
-    return Messages(events).unread(who, now, days)
+    return threads_of(events).unread(who, now, days)
 
 
 def unanswered(events: list[dict], now: datetime.datetime, minutes: float = UNANSWERED_MINUTES) -> list[dict]:
     late = now - datetime.timedelta(minutes=minutes)
-    return [e for e in Messages(events).entries if e["kind"] == "message" and recipient(e) not in ("", EVERYONE)
+    return [e for e in threads_of(events).entries if e["kind"] == "message" and recipient(e) not in ("", EVERYONE)
             and ("answer" not in e if e.get("type") == "question" else not acked(e))
             and status_store.moment(e["at"]) <= late]
 

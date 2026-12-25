@@ -75,10 +75,29 @@
  "family": "mob",
  "id": "mob:ashen-aberration",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Ashen_Aberration_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "ashen aberration",
+    "beast",
+    "monster",
+    "hound",
+    "warg",
+    "mutant wolf"
+   ],
+   "picture": "inventory-1223/ashen-aberration-tripo",
+   "shows": "gaunt grey mangy four-legged beast like a starved hyena-wolf with hoofed paws",
+   "source": "tripo-studio/tc1221/finished/037-ashen-aberration.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "ashen aberration"

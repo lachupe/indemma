@@ -49,7 +49,7 @@ import os
 
 from bake.shared import exit_rule
 from bake.shared import paths as store_paths
-from bake.shared.grid import UNIT
+from bake.shared.grid import UNIT, shared_side
 from bake.land import face_line
 from bake.surface import surface_plates
 from bake.shared import noise, vocab
@@ -291,24 +291,6 @@ def build(map_path, features_path=None, side_facts=None, mm=None, read=None, use
     return {"walls": walls, "shapes": shapes, "report": report}
 
 
-def _shared_side(ra, rb):
-    """planes_faces.shared_side: the letter of a's side toward b if the rects (w, s, ww, hh cells) share a stretch of side."""
-    aw, as_, aww, ahh = ra
-    bw, bs, bww, bhh = rb
-    e = 1e-6
-    oy = min(as_ + ahh, bs + bhh) - max(as_, bs)
-    ox = min(aw + aww, bw + bww) - max(aw, bw)
-    if abs((aw + aww) - bw) < e and oy > e:
-        return "e"
-    if abs(aw - (bw + bww)) < e and oy > e:
-        return "w"
-    if abs((as_ + ahh) - bs) < e and ox > e:
-        return "n"
-    if abs(as_ - (bs + bhh)) < e and ox > e:
-        return "s"
-    return None
-
-
 def fit_to_bake(lf, rooms, bridges=None):
     """Once before merge_walls(), with the stage's surface inputs (or its rooms and bridge ids): no land feature on a bridge deck (a
     natural bridge's "fissure" is under it, not its rims), and none on a side that meets a side another room walks (a face there
@@ -339,7 +321,7 @@ def fit_to_bake(lf, rooms, bridges=None):
                 near.update(cells.get((cx, cy), ()))
         for b in near:
             if b != a:
-                la = _shared_side(rooms[a]["rect"], rooms[b]["rect"])
+                la = shared_side(rooms[a]["rect"], rooms[b]["rect"])
                 if la:
                     across[(a, la)].append(b)
     counts = collections.Counter()

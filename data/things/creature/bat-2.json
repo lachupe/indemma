@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:bat-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Bat_Great_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "bat",
+    "great bat",
+    "giant bat",
+    "vampire bat"
+   ],
+   "picture": "tripo/greatbat-p1/model-rendered.webp",
+   "shows": "large pinkish-brown bat with grey wings spread and bared teeth",
+   "source": "tripo/greatbat-p1",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -458,6 +458,7 @@ func open() -> void:
 	show_body()
 	window.refresh()
 	refresh_status()
+	ask_what_moved()
 	if confirmed_mode and not operations.active:
 		schedule_recovery("Inventory opened.")
 		_recovery_retry_ms = 0
@@ -1077,18 +1078,7 @@ func carried_listed() -> void:
 		window.say("State refreshed. " + _recovery_result)
 
 func held_words(source: Dictionary, target: Dictionary = {}) -> String:
-	if char_items == null:
-		return ""
-	for end: Dictionary in [source, target]:
-		var role: String = str(end.get("role", ""))
-		var index: int = int(end.get("index", -1))
-		if role == "container":
-			var tab: Dictionary = model.tab_of(str(end.get("tab", "")))
-			role = str(tab.get("source", ""))
-			index = int(tab.get("index", -1))
-		if role == "inventory" and index >= 0 and model.carried_word(index).is_empty():
-			return char_items.carried_note()
-	return ""
+	return model.held_note(source, target)
 
 func say_unnamed(otherwise: String, source: Dictionary, target: Dictionary = {}) -> void:
 	var held: String = held_words(source, target)
@@ -1427,7 +1417,18 @@ func on_item_event(event: Dictionary) -> void:
 		if not operations.active:
 			schedule_recovery("Item state changed outside this inventory operation.")
 	model.confirm(event)
+	ask_what_moved()
 	refresh_if_open()
+
+func ask_what_moved() -> void:
+	for tab: Dictionary in model.tabs:
+		if tab.id not in _relook and model.contents_unsure(str(tab.id)):
+			_relook.append(str(tab.id))
+	var worn_unsure: bool = model.worn_unsure()
+	_equipment_dirty = _equipment_dirty or worn_unsure
+	if not confirmed_mode and (worn_unsure or not _relook.is_empty()):
+		_last_command_ms = Time.get_ticks_msec()
+		_refresh_due_ms = _last_command_ms + REFRESH_DELAY_MS
 
 ## The window's one line about whether it can act.
 func refresh_status() -> void:
@@ -1490,7 +1491,7 @@ func process_frame_work(_delta: float) -> void:
 		request_fresh()
 		var waiting: bool = (stale(model.equipment_ms, now) and _asked_equipment_ms < _last_command_ms) \
 			or (stale(model.inventory_ms, now) and _asked_inventory_ms < _last_command_ms) or not _relook.is_empty()
-		if not waiting or now - _last_command_ms > GIVE_UP_MS:
+		if not waiting or (may_speak() and now - _last_command_ms > GIVE_UP_MS):
 			_refresh_due_ms = 0
 
 # -- Keys -----------------------------------------------------------------------------------------------

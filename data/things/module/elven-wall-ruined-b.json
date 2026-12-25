@@ -41,7 +41,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-014-elven-wall-ruined-b",
+   "judged_by": "render",
    "md5": "58e397486cb54b1eb87df16f613d60f9",
+   "names": [
+    "ruined elven wall",
+    "ruined wall",
+    "wall"
+   ],
+   "shows": "cream elven wall with pointed blind arches, a deep notch broken out of its top, sooty",
+   "source": "meshy/ks2-014-elven-wall-ruined-b",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed scaled uniformly by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

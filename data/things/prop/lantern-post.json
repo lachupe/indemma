@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:lantern-post",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "lantern post",
+    "lamp post",
+    "street lamp"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-medieval-lantern-post",
+   "shows": "timber lantern post with a hanging lantern",
+   "source": "meshy/shortlist-2026-10-07/medieval-lantern-post",
+   "take_of": "meshy/single-lantern-post",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

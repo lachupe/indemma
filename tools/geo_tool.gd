@@ -18,7 +18,7 @@ const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script to
     about 5 s a place with the normalise; without --overlay it writes data/overlays/layout_hand.json; undo takes back the last apply
     of the file written)
   verify [--area=NAME ...] | clashes | lost | undo | rekey [FILE ...] [--dry-run]
-  render --view=NAME|NAME:ROOM:CAMERA[:BEARING:PITCH:SIZE] [--out=DIR|FILE.png] (under xvfb-run only)
+  render --view=NAME|NAME:ROOM:CAMERA[:BEARING:PITCH:SIZE] [--out=DIR|FILE.png] (under tools/xvfb.sh only)
 See the header of tools/geo_tool.gd and docs/current/editor-and-map-edits.md, "From the shell: tools/geo.gd"."""
 
 const RELAX_FLAGS: Array[String] = ["--select=", "--pin=", "--scale=", "--keep-order=", "--iterations=", "--space="]
@@ -33,7 +33,7 @@ var map_path: String = ""
 var journal := GeoJournal.new()
 var load_ms: int = 0
 var surface: WorldSurfaceScript
-var xvfb: String = "xvfb-run"
+var xvfb: String = "Xvfb"
 var render_limit: int = 240
 
 
@@ -236,7 +236,7 @@ func query_room(word: String) -> Dictionary:
 		return {"error": "No room %s in this map." % word}
 	var layout: MapLayout = catalogue.layout
 	var key: String = SpaceRead.key_of(layout, room)
-	var server: String = str(catalogue.rooms[room].get("server_id", ""))
+	var server: String = catalogue.room_table.server_of(room)
 	var chain: Array = []
 	var scale: float = 1.0
 	var drawn_apart: bool = false
@@ -268,7 +268,7 @@ func query_room(word: String) -> Dictionary:
 	for id: StringName in SpaceRead.fronts_from(layout, room):
 		spaces.append(str(id))
 	return {"key": key, "ids": {"mume": server if not server.is_empty() else null, "map": room, "mm": key if key.begins_with(MapCatalogue.LINEAGE_PREFIX) else null},
-		"name": str(catalogue.rooms[room]["name"]), "area": MapMeasures.room_area(catalogue, room), "mmapper_cell": cell_json(layout.mmapper_cell(room)),
+		"name": catalogue.room_table.name_of(room), "area": MapMeasures.room_area(catalogue, room), "mmapper_cell": cell_json(layout.mmapper_cell(room)),
 		"frame": str(layout.frame_of(room)), "chain": chain, "at": cell_json(layout.cell_of(room)), "size": [layout.size_of(room).x, layout.size_of(room).y],
 		"scale": snappedf(scale, 0.0001), "elevation": {"value": snappedf(layout.ground.raise_of(room), 0.01), "origin": record.get("origin") if record.has("origin") else null},
 		"why": why, "kept": layout.kept(room), "stale": stale, "exits": exits_of(room), "spaces_entered": spaces}
@@ -277,7 +277,7 @@ func exits_of(room: String) -> Array:
 	var layout: MapLayout = catalogue.layout
 	var found: Array = []
 	for direction: String in MapMeasures.DIRECTIONS:
-		for other: String in ExitRule.of_room(catalogue.rooms, room, direction):
+		for other: String in catalogue.room_table.leads(room, direction):
 			var exit: Dictionary = {"dir": direction, "to": SpaceRead.key_of(layout, other), "to_at": cell_json(layout.cell_of(other)), "beside": false, "jump": 0}
 			var cell: Vector3i = layout.cell_of(room)
 			var there: Vector3i = layout.cell_of(other)
@@ -316,7 +316,7 @@ func query_box(low: Vector2, high: Vector2, frame: StringName = &"") -> Dictiona
 	var box_low := Vector2(minf(low.x, high.x), minf(low.y, high.y))
 	var box_high := Vector2(maxf(low.x, high.x), maxf(low.y, high.y))
 	var inside: Array[String] = []
-	for room: String in catalogue.rooms:
+	for room: String in catalogue.room_table.ids():
 		if layout.frame_of(room) != frame or layout.deathtrap(room):
 			continue
 		for cell: Vector3i in RoomPositions.covered_cells(layout, room):
@@ -343,7 +343,7 @@ func query_area(name: String) -> Dictionary:
 	var area_of: Dictionary[String, String] = {}
 	var inside: Array[String] = []
 	var tag: String = ""
-	for room: String in catalogue.rooms:
+	for room: String in catalogue.room_table.ids():
 		area_of[room] = MapMeasures.room_area(catalogue, room)
 		if MapMeasures.normal_area(area_of[room]) == wanted:
 			tag = area_of[room]
@@ -429,7 +429,7 @@ func relax_command(words: PackedStringArray, arguments: PackedStringArray) -> Di
 		for argument: String in arguments:
 			if argument.begins_with("--frame="):
 				only = argument.trim_prefix("--frame=")
-		for room: String in catalogue.rooms:
+		for room: String in catalogue.room_table.ids():
 			if not layout.deathtrap(room) and MapMeasures.normal_area(MapMeasures.room_area(catalogue, room)) == wanted \
 					and (only.is_empty() or str(layout.space_of(room)) == ("" if only == "world" else only)):
 				members.append(room)
@@ -507,12 +507,12 @@ func jumps_among(layout: MapLayout, members: Array[String]) -> int:
 	for id: String in members:
 		if layout.deathtrap(id):
 			continue
-		var exits: Dictionary = catalogue.rooms[id]["exits"]
+		var exits: Dictionary = catalogue.room_table.exits(id)
 		for direction: String in exits:
 			var side: int = Grid.SIDES.find(direction)
 			if side < 0 and direction != "up" and direction != "down":
 				continue
-			for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
+			for target: String in catalogue.room_table.leads(id, direction):
 				if target == id or not inside.has(target) or layout.deathtrap(target) or layout.frame_of(target) != layout.frame_of(id):
 					continue
 				if side >= 0:
@@ -579,7 +579,7 @@ func shown_plan(planned: Dictionary, entries: Array[Dictionary]) -> Dictionary:
 func keys_of(ids: Array) -> Array:
 	var found: Array = []
 	for id: Variant in ids:
-		found.append(SpaceRead.key_of(catalogue.layout, str(id)) if catalogue.rooms.has(str(id)) else str(id))
+		found.append(SpaceRead.key_of(catalogue.layout, str(id)) if catalogue.room_table.has(str(id)) else str(id))
 	return found
 
 func keyed(diff: Dictionary, group: String) -> Dictionary:
@@ -589,7 +589,7 @@ func keyed(diff: Dictionary, group: String) -> Dictionary:
 	return found
 
 func overlay_key(id: String) -> String:
-	return SpaceRead.key_of(catalogue.layout, id) if catalogue.rooms.has(id) else id
+	return SpaceRead.key_of(catalogue.layout, id) if catalogue.room_table.has(id) else id
 
 func files_now() -> Dictionary:
 	var texts: Dictionary = {}
@@ -680,7 +680,7 @@ func undo() -> Dictionary:
 
 func verify(areas: PackedStringArray = PackedStringArray()) -> Dictionary:
 	var report: Dictionary = MapMeasures.measure(catalogue, catalogue.layout, overlay, areas)
-	report.merge({"tool": "tools/geo.gd verify", "map": map_path.get_file(), "map_sha256": catalogue.source_hash, "map_rooms": catalogue.rooms.size(),
+	report.merge({"tool": "tools/geo.gd verify", "map": map_path.get_file(), "map_sha256": catalogue.source_hash, "map_rooms": catalogue.room_table.size(),
 		"layers": layers, "spaces_laid_out": SpaceRead.space_ids(catalogue.layout).size()})
 	return report
 
@@ -704,7 +704,7 @@ func rekey(files: Array[String], dry_run: bool = false) -> Dictionary:
 static func census_line(map: MapCatalogue, path_of_map: String) -> String:
 	var census: Dictionary = map.fingerprint_census
 	return "%s: %d rooms, %d without a MUME id: %d keyed by their own fingerprint, %d by it with their neighbours' descriptions, %d alike to another and keyed by this export's map id%s" % [
-		path_of_map.get_file(), map.rooms.size(), int(census.get("rooms", 0)), int(census.get("unique", 0)),
+		path_of_map.get_file(), map.room_table.size(), int(census.get("rooms", 0)), int(census.get("unique", 0)),
 		int(census.get("extended", 0)), int(census.get("ambiguous", 0)),
 		"; %d rooms carried MMapper's fingerprint" % map.fingerprints_carried if map.fingerprints_carried > 0 else ""]
 
@@ -844,7 +844,7 @@ static func room_key(key: String, map: MapCatalogue, recorded: String = "") -> D
 		return {"key": key, "note": ""}
 	if not recorded.is_empty():
 		return {"key": OverlayKeys.SERVER_PREFIX + recorded, "note": ""}
-	if not map.rooms.has(id):
+	if not map.room_table.has(id):
 		return {"key": key, "note": "not in this map"}
 	return {"key": map.stable_key(id), "note": ""}
 
@@ -864,7 +864,7 @@ static func space_id(id: String, map: MapCatalogue, kept: Array, where: String) 
 		if not (part.is_valid_int() or SpaceIds.stored_key(part)):
 			return part
 		var room: String = part if part.is_valid_int() else map.room_of_key(part)
-		if room.is_empty() or not map.rooms.has(room):
+		if room.is_empty() or not map.room_table.has(room):
 			if SpaceIds.stored_key(part) or not room.is_empty():
 				kept.append("%s: %s, not in this map" % [where, part])
 			return part
@@ -932,14 +932,14 @@ func render(arguments: PackedStringArray) -> Dictionary:
 		return {"ok": false, "error": "Could not write the capture script %s." % script_path}
 	commands.store_string("#view %s\n" % view)
 	commands.close()
-	var command: PackedStringArray = ["-a", "-s", "-screen 0 1280x800x24", "env", "-u", "WAYLAND_DISPLAY",
+	var command: PackedStringArray = ["-s", "-screen 0 1280x800x24", "env", "-u", "WAYLAND_DISPLAY",
 		ProjectSettings.globalize_path("res://run.sh"), "--display-driver", "x11",
 		"--script", "tools/capture_console.gd", "--", "--map=" + ProjectSettings.globalize_path(map_path), "--out=" + directory,
 		"--capture-script=" + script_path, "--watchdog=%d" % render_limit]
 	command.append_array(overlays)
 	var started: int = Time.get_ticks_msec()
 	var output: Array = []
-	var code: int = OS.execute(xvfb, command, output, true)
+	var code: int = OS.execute(ProjectSettings.globalize_path("res://tools/xvfb.sh"), command, output, true)
 	var ms: int = Time.get_ticks_msec() - started
 	DirAccess.remove_absolute(script_path)
 	var lines: PackedStringArray = "".join(PackedStringArray(output)).strip_edges().split("\n")

@@ -66,9 +66,6 @@ static func slot(group: StringName) -> Vector2:
 			return Vector2(0.0, -0.31)
 	return Vector2.ZERO
 
-## The shapes worked out once (a const Dictionary is filled in place: no static var, ARCH.27).
-const _SHAPES: Dictionary = {}
-
 ## The glyph `kind` in `style`, `size` pixels across, centred at `at`.
 static func draw(canvas: CanvasItem, kind: StringName, at: Vector2, size: float, style: Style, ink: Callable) -> void:
 	var parts: Array = shape(kind)
@@ -234,13 +231,6 @@ static func _dashed_frame(canvas: CanvasItem, box: Rect2, colour: Color, pen: fl
 			else:
 				canvas.draw_line(from, a.lerp(b, (float(j) + 0.55) / float(count)), colour, pen)
 
-## The glyph's parts: each {"kind": &"line" (an open polyline), &"solid" (a closed shape, its body), &"dot" (a round
-## dot, "radius"), &"hole" (a cut in the body, drawn last in the dark), "points"}.
-static func shape(kind: StringName) -> Array:
-	if _SHAPES.is_empty():
-		_SHAPES.merge(_make_shapes())
-	return _SHAPES.get(kind, [])
-
 static func _line(points: Array) -> Dictionary:
 	return {"kind": &"line", "points": PackedVector2Array(points)}
 
@@ -268,105 +258,105 @@ static func _circle(centre: Vector2, radius: float, steps: int = 20) -> PackedVe
 static func _rect(from: Vector2, to: Vector2) -> PackedVector2Array:
 	return PackedVector2Array([from, Vector2(to.x, from.y), to, Vector2(from.x, to.y)])
 
-static func _make_shapes() -> Dictionary[StringName, Array]:
-	var shapes: Dictionary[StringName, Array] = {}
-	# A pin: a round head, its needle slanting down to the left.
-	shapes[&"note"] = [_line([Vector2(0.05, -0.15), Vector2(-0.7, 0.8)]), _solid(_circle(Vector2(0.25, -0.38), 0.45))]
-	# A leaf: two arcs meeting at the tip, a midrib and a stalk.
-	var leaf := PackedVector2Array()
-	var base := Vector2(-0.65, 0.65)
-	var tip := Vector2(0.8, -0.8)
-	var axis: Vector2 = tip - base
-	var normal := Vector2(-axis.y, axis.x).normalized()
-	for i: int in range(13):
-		var t: float = float(i) / 12.0
-		leaf.append(base + axis * t + normal * sin(PI * t) * 0.5)
-	for i: int in range(11, 0, -1):
-		var t: float = float(i) / 12.0
-		leaf.append(base + axis * t - normal * sin(PI * t) * 0.5)
-	shapes[&"herb"] = [_solid(leaf), _line([Vector2(-0.95, 0.95), base, base + axis * 0.8])]
-	# Aggressive: two crossed blades with their hilts.
-	shapes[&"aggressive"] = [_line([Vector2(-0.8, 0.8), Vector2(0.85, -0.85)]), _line([Vector2(0.8, 0.8), Vector2(-0.85, -0.85)]),
-		_line([Vector2(-0.85, 0.35), Vector2(-0.35, 0.85)]), _line([Vector2(0.85, 0.35), Vector2(0.35, 0.85)])]
-	# Elite: two chevrons, a rank.
-	shapes[&"elite"] = [_line([Vector2(-0.75, 0.05), Vector2(0.0, -0.6), Vector2(0.75, 0.05)]),
-		_line([Vector2(-0.75, 0.75), Vector2(0.0, 0.1), Vector2(0.75, 0.75)])]
-	# Super: a five-pointed star.
-	var star := PackedVector2Array()
-	for i: int in range(10):
-		var angle: float = -PI * 0.5 + PI * float(i) / 5.0
-		star.append(Vector2(cos(angle), sin(angle)) * (0.95 if i % 2 == 0 else 0.4))
-	shapes[&"super"] = [_solid(star)]
-	# Quest: a question mark.
-	var hook: PackedVector2Array = _arc(Vector2(0.0, -0.38), 0.42, PI, TAU + PI * 0.4, 14)
-	hook.append(Vector2(0.0, 0.05))
-	hook.append(Vector2(0.0, 0.32))
-	shapes[&"quest"] = [_line(Array(hook)), _dot(Vector2(0.0, 0.72), 0.14)]
-	# Passive: an open ring, nothing in it.
-	var ring: PackedVector2Array = _circle(Vector2.ZERO, 0.6)
-	ring.append(ring[0])
-	shapes[&"passive"] = [_line(Array(ring))]
-	# Treasure: a chest, its rounded lid, its lock.
-	var lid: PackedVector2Array = _arc(Vector2(0.0, -0.1), 0.8, PI, TAU, 10)
-	for i: int in range(lid.size()):
-		lid[i] = Vector2(lid[i].x, -0.1 + (lid[i].y + 0.1) * 0.6)
-	shapes[&"treasure"] = [_solid(_rect(Vector2(-0.8, -0.1), Vector2(0.8, 0.75))), _solid(lid),
-		_hole(_rect(Vector2(-0.12, 0.0), Vector2(0.12, 0.3)))]
-	# Key: a ring bow, a shaft, two teeth.
-	var bow: PackedVector2Array = _circle(Vector2(-0.5, 0.0), 0.33, 14)
-	bow.append(bow[0])
-	shapes[&"key"] = [_line(Array(bow)), _line([Vector2(-0.17, 0.0), Vector2(0.9, 0.0)]),
-		_line([Vector2(0.55, 0.0), Vector2(0.55, 0.35)]), _line([Vector2(0.82, 0.0), Vector2(0.82, 0.35)])]
-	# Weapon: one upright sword.
-	shapes[&"weapon"] = [_solid(PackedVector2Array([Vector2(0.0, -0.95), Vector2(0.14, -0.75), Vector2(0.14, 0.35),
-		Vector2(-0.14, 0.35), Vector2(-0.14, -0.75)])), _line([Vector2(-0.5, 0.38), Vector2(0.5, 0.38)]),
-		_line([Vector2(0.0, 0.38), Vector2(0.0, 0.9)])]
-	# Armour: a shield.
-	shapes[&"armour"] = [_solid(PackedVector2Array([Vector2(-0.72, -0.78), Vector2(0.72, -0.78), Vector2(0.72, 0.0),
-		Vector2(0.45, 0.5), Vector2(0.0, 0.9), Vector2(-0.45, 0.5), Vector2(-0.72, 0.0)]))]
-	# Food: an apple with its stalk and a leaf.
-	shapes[&"food"] = [_solid(_circle(Vector2(0.0, 0.2), 0.62)), _line([Vector2(0.0, -0.38), Vector2(0.12, -0.85)]),
-		_line([Vector2(0.06, -0.62), Vector2(0.45, -0.75)])]
-	# Water: a drop.
-	var drop: PackedVector2Array = _arc(Vector2(0.0, 0.3), 0.58, -PI * 0.15, PI * 1.15, 14)
-	drop.append(Vector2(0.0, -0.9))
-	shapes[&"water"] = [_solid(drop)]
-	# Boat: a hull, a mast, a sail.
-	shapes[&"boat"] = [_solid(PackedVector2Array([Vector2(-0.9, 0.35), Vector2(0.9, 0.35), Vector2(0.55, 0.82),
-		Vector2(-0.55, 0.82)])), _line([Vector2(0.0, 0.35), Vector2(0.0, -0.9)]),
-		_solid(PackedVector2Array([Vector2(0.1, -0.8), Vector2(0.7, 0.18), Vector2(0.1, 0.18)]))]
-	# Horses: a horseshoe, open below, with its nails.
-	shapes[&"horse"] = [_line(Array(_arc(Vector2(0.0, -0.05), 0.65, PI * 0.72, PI * 2.28, 18))),
-		_dot(Vector2(-0.6, -0.15), 0.1), _dot(Vector2(0.6, -0.15), 0.1)]
-	# Stable: a barn, its doors crossed.
-	shapes[&"stable"] = [_solid(PackedVector2Array([Vector2(-0.85, 0.85), Vector2(-0.85, -0.15), Vector2(0.0, -0.85),
-		Vector2(0.85, -0.15), Vector2(0.85, 0.85)])), _hole(_rect(Vector2(-0.35, 0.2), Vector2(0.35, 0.85)))]
-	# Mail: an envelope.
-	shapes[&"mail"] = [_solid(_rect(Vector2(-0.88, -0.58), Vector2(0.88, 0.58))),
-		_line([Vector2(-0.88, -0.58), Vector2(0.0, 0.1), Vector2(0.88, -0.58)])]
-	# Clock: a face with two hands.
-	shapes[&"clock"] = [_solid(_circle(Vector2.ZERO, 0.82)), _line([Vector2(0.0, -0.55), Vector2.ZERO, Vector2(0.42, 0.18)])]
-	# Attention: a warning triangle with its bar and dot.
-	shapes[&"attention"] = [_solid(PackedVector2Array([Vector2(0.0, -0.9), Vector2(0.92, 0.75), Vector2(-0.92, 0.75)])),
-		_hole(PackedVector2Array([Vector2(-0.08, -0.35), Vector2(0.08, -0.35), Vector2(0.05, 0.2), Vector2(-0.05, 0.2)])),
-		_hole(_circle(Vector2(0.0, 0.45), 0.1, 8))]
-	# Deathtrap: a skull, its jaw and its eyes.
-	shapes[&"deathtrap"] = [_solid(_circle(Vector2(0.0, -0.15), 0.72)), _solid(_rect(Vector2(-0.42, 0.3), Vector2(0.42, 0.85))),
-		_hole(_circle(Vector2(-0.28, -0.12), 0.2, 10)), _hole(_circle(Vector2(0.28, -0.12), 0.2, 10)),
-		_hole(PackedVector2Array([Vector2(0.0, 0.18), Vector2(0.1, 0.38), Vector2(-0.1, 0.38)]))]
-	# Dark: a crescent moon.
-	var moon: PackedVector2Array = _arc(Vector2.ZERO, 0.8, PI * 0.35, PI * 1.65, 14)
-	var bite: PackedVector2Array = _arc(Vector2(0.38, -0.12), 0.62, PI * 1.45, PI * 0.62, 12)
-	moon.append_array(bite)
-	shapes[&"dark"] = [_solid(moon)]
-	# No-ride: a horseshoe struck through.
-	shapes[&"noride"] = [_line(Array(_arc(Vector2(0.0, -0.05), 0.6, PI * 0.72, PI * 2.28, 16))),
-		_line([Vector2(-0.85, 0.85), Vector2(0.85, -0.85)])]
-	# No-sundeath: a sun half hidden under a roof line, a shade.
-	var sun: Array = [_solid(_arc(Vector2(0.0, 0.25), 0.5, PI, TAU, 10))]
-	for i: int in range(5):
-		var angle: float = PI + PI * (float(i) + 0.5) / 5.0
-		sun.append(_line([Vector2(0.0, 0.25) + Vector2(cos(angle), sin(angle)) * 0.65, Vector2(0.0, 0.25) + Vector2(cos(angle), sin(angle)) * 0.92]))
-	sun.append(_line([Vector2(-0.95, 0.4), Vector2(0.95, 0.4)]))
-	shapes[&"nosun"] = sun
-	return shapes
+static func shape(kind: StringName) -> Array:
+	match kind:
+		&"note":
+			return [_line([Vector2(0.05, -0.15), Vector2(-0.7, 0.8)]), _solid(_circle(Vector2(0.25, -0.38), 0.45))]
+		&"herb":
+			var leaf := PackedVector2Array()
+			var base := Vector2(-0.65, 0.65)
+			var tip := Vector2(0.8, -0.8)
+			var axis: Vector2 = tip - base
+			var normal := Vector2(-axis.y, axis.x).normalized()
+			for i: int in range(13):
+				var t: float = float(i) / 12.0
+				leaf.append(base + axis * t + normal * sin(PI * t) * 0.5)
+			for i: int in range(11, 0, -1):
+				var t: float = float(i) / 12.0
+				leaf.append(base + axis * t - normal * sin(PI * t) * 0.5)
+			return [_solid(leaf), _line([Vector2(-0.95, 0.95), base, base + axis * 0.8])]
+		&"aggressive":
+			return [_line([Vector2(-0.8, 0.8), Vector2(0.85, -0.85)]), _line([Vector2(0.8, 0.8), Vector2(-0.85, -0.85)]),
+				_line([Vector2(-0.85, 0.35), Vector2(-0.35, 0.85)]), _line([Vector2(0.85, 0.35), Vector2(0.35, 0.85)])]
+		&"elite":
+			return [_line([Vector2(-0.75, 0.05), Vector2(0.0, -0.6), Vector2(0.75, 0.05)]),
+				_line([Vector2(-0.75, 0.75), Vector2(0.0, 0.1), Vector2(0.75, 0.75)])]
+		&"super":
+			var star := PackedVector2Array()
+			for i: int in range(10):
+				var angle: float = -PI * 0.5 + PI * float(i) / 5.0
+				star.append(Vector2(cos(angle), sin(angle)) * (0.95 if i % 2 == 0 else 0.4))
+			return [_solid(star)]
+		&"quest":
+			var hook: PackedVector2Array = _arc(Vector2(0.0, -0.38), 0.42, PI, TAU + PI * 0.4, 14)
+			hook.append(Vector2(0.0, 0.05))
+			hook.append(Vector2(0.0, 0.32))
+			return [_line(Array(hook)), _dot(Vector2(0.0, 0.72), 0.14)]
+		&"passive":
+			var ring: PackedVector2Array = _circle(Vector2.ZERO, 0.6)
+			ring.append(ring[0])
+			return [_line(Array(ring))]
+		&"treasure":
+			var lid: PackedVector2Array = _arc(Vector2(0.0, -0.1), 0.8, PI, TAU, 10)
+			for i: int in range(lid.size()):
+				lid[i] = Vector2(lid[i].x, -0.1 + (lid[i].y + 0.1) * 0.6)
+			return [_solid(_rect(Vector2(-0.8, -0.1), Vector2(0.8, 0.75))), _solid(lid),
+				_hole(_rect(Vector2(-0.12, 0.0), Vector2(0.12, 0.3)))]
+		&"key":
+			var bow: PackedVector2Array = _circle(Vector2(-0.5, 0.0), 0.33, 14)
+			bow.append(bow[0])
+			return [_line(Array(bow)), _line([Vector2(-0.17, 0.0), Vector2(0.9, 0.0)]),
+				_line([Vector2(0.55, 0.0), Vector2(0.55, 0.35)]), _line([Vector2(0.82, 0.0), Vector2(0.82, 0.35)])]
+		&"weapon":
+			return [_solid(PackedVector2Array([Vector2(0.0, -0.95), Vector2(0.14, -0.75), Vector2(0.14, 0.35),
+				Vector2(-0.14, 0.35), Vector2(-0.14, -0.75)])), _line([Vector2(-0.5, 0.38), Vector2(0.5, 0.38)]),
+				_line([Vector2(0.0, 0.38), Vector2(0.0, 0.9)])]
+		&"armour":
+			return [_solid(PackedVector2Array([Vector2(-0.72, -0.78), Vector2(0.72, -0.78), Vector2(0.72, 0.0),
+				Vector2(0.45, 0.5), Vector2(0.0, 0.9), Vector2(-0.45, 0.5), Vector2(-0.72, 0.0)]))]
+		&"food":
+			return [_solid(_circle(Vector2(0.0, 0.2), 0.62)), _line([Vector2(0.0, -0.38), Vector2(0.12, -0.85)]),
+				_line([Vector2(0.06, -0.62), Vector2(0.45, -0.75)])]
+		&"water":
+			var drop: PackedVector2Array = _arc(Vector2(0.0, 0.3), 0.58, -PI * 0.15, PI * 1.15, 14)
+			drop.append(Vector2(0.0, -0.9))
+			return [_solid(drop)]
+		&"boat":
+			return [_solid(PackedVector2Array([Vector2(-0.9, 0.35), Vector2(0.9, 0.35), Vector2(0.55, 0.82),
+				Vector2(-0.55, 0.82)])), _line([Vector2(0.0, 0.35), Vector2(0.0, -0.9)]),
+				_solid(PackedVector2Array([Vector2(0.1, -0.8), Vector2(0.7, 0.18), Vector2(0.1, 0.18)]))]
+		&"horse":
+			return [_line(Array(_arc(Vector2(0.0, -0.05), 0.65, PI * 0.72, PI * 2.28, 18))),
+				_dot(Vector2(-0.6, -0.15), 0.1), _dot(Vector2(0.6, -0.15), 0.1)]
+		&"stable":
+			return [_solid(PackedVector2Array([Vector2(-0.85, 0.85), Vector2(-0.85, -0.15), Vector2(0.0, -0.85),
+				Vector2(0.85, -0.15), Vector2(0.85, 0.85)])), _hole(_rect(Vector2(-0.35, 0.2), Vector2(0.35, 0.85)))]
+		&"mail":
+			return [_solid(_rect(Vector2(-0.88, -0.58), Vector2(0.88, 0.58))),
+				_line([Vector2(-0.88, -0.58), Vector2(0.0, 0.1), Vector2(0.88, -0.58)])]
+		&"clock":
+			return [_solid(_circle(Vector2.ZERO, 0.82)), _line([Vector2(0.0, -0.55), Vector2.ZERO, Vector2(0.42, 0.18)])]
+		&"attention":
+			return [_solid(PackedVector2Array([Vector2(0.0, -0.9), Vector2(0.92, 0.75), Vector2(-0.92, 0.75)])),
+				_hole(PackedVector2Array([Vector2(-0.08, -0.35), Vector2(0.08, -0.35), Vector2(0.05, 0.2), Vector2(-0.05, 0.2)])),
+				_hole(_circle(Vector2(0.0, 0.45), 0.1, 8))]
+		&"deathtrap":
+			return [_solid(_circle(Vector2(0.0, -0.15), 0.72)), _solid(_rect(Vector2(-0.42, 0.3), Vector2(0.42, 0.85))),
+				_hole(_circle(Vector2(-0.28, -0.12), 0.2, 10)), _hole(_circle(Vector2(0.28, -0.12), 0.2, 10)),
+				_hole(PackedVector2Array([Vector2(0.0, 0.18), Vector2(0.1, 0.38), Vector2(-0.1, 0.38)]))]
+		&"dark":
+			var moon: PackedVector2Array = _arc(Vector2.ZERO, 0.8, PI * 0.35, PI * 1.65, 14)
+			var bite: PackedVector2Array = _arc(Vector2(0.38, -0.12), 0.62, PI * 1.45, PI * 0.62, 12)
+			moon.append_array(bite)
+			return [_solid(moon)]
+		&"noride":
+			return [_line(Array(_arc(Vector2(0.0, -0.05), 0.6, PI * 0.72, PI * 2.28, 16))),
+				_line([Vector2(-0.85, 0.85), Vector2(0.85, -0.85)])]
+		&"nosun":
+			var sun: Array = [_solid(_arc(Vector2(0.0, 0.25), 0.5, PI, TAU, 10))]
+			for i: int in range(5):
+				var angle: float = PI + PI * (float(i) + 0.5) / 5.0
+				sun.append(_line([Vector2(0.0, 0.25) + Vector2(cos(angle), sin(angle)) * 0.65, Vector2(0.0, 0.25) + Vector2(cos(angle), sin(angle)) * 0.92]))
+			sun.append(_line([Vector2(-0.95, 0.4), Vector2(0.95, 0.4)]))
+			return sun
+	return []

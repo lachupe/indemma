@@ -51,7 +51,7 @@ class Collector(unittest.TestCase):
 
     def test_every_reading_method_notes_its_kind(self):
         tx = self.store.reader()
-        calls = {"get": ("a", "1"), "get_bytes": ("a", "1"), "all_bytes": ("a",), "keys": ("a",), "all": ("a",), "rows": ("a",), "moved": ("a", 0, 9)}
+        calls = {"get": ("a", "1"), "get_bytes": ("a", "1"), "all_bytes": ("a",), "keys": ("a",), "all": ("a",), "rows": ("a",), "field": ("a", "x"), "moved": ("a", 0, 9)}
         for name, args in calls.items():
             with store_mod.recording() as rec:
                 getattr(tx, name)(*args)

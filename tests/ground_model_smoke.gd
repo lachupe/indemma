@@ -170,8 +170,8 @@ func run() -> void:
 	var terrain: Node3D = app.world_terrain
 	var needed: Array[String] = ["1378", "1379", "116702", "117184"]
 	for id: String in needed:
-		check(catalogue.rooms.has(id), "the map has room %s" % id)
-		if not catalogue.rooms.has(id):
+		check(catalogue.room_table.has(id), "the map has room %s" % id)
+		if not catalogue.room_table.has(id):
 			end_test(1)
 			return
 	await go("1378")
@@ -282,7 +282,7 @@ func discovery(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	for space: StringName in RectIndex.spaces_in(layout, MapLayout.WORLD):
 		var record: Dictionary = layout.space(space)
 		for id: String in [SpaceSchema.front_room(record), SpaceSchema.front_into(record)]:
-			if catalogue.rooms.has(id) and not known.has(id) and not doors.has(id):
+			if catalogue.room_table.has(id) and not known.has(id) and not doors.has(id):
 				doors.append(id)
 		var members: Array = record.get("members", [])
 		if not members.is_empty() and rng.randf() < 0.3:
@@ -290,8 +290,8 @@ func discovery(terrain: Node3D, catalogue: MapCatalogue) -> void:
 			if not known.has(member) and not doors.has(member):
 				doors.append(member)
 	var secrets: Array[Array] = []
-	for id: String in catalogue.rooms:
-		var exits: Dictionary = catalogue.rooms[id]["exits"]
+	for id: String in catalogue.room_table.ids():
+		var exits: Dictionary = catalogue.room_table.exits(id)
 		for direction: String in exits:
 			if MapPresentation.secret_door(exits[direction]):
 				secrets.append([id, direction])
@@ -378,21 +378,24 @@ func discovery(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	check(int(terrain.stats.get("mask_builds", 0)) == builds, "the knowledge read again with more rooms known is taken in, not worked out again")
 	compare_fresh(terrain, "after the knowledge was read again")
 	builds = int(terrain.stats.get("mask_builds", 0))
+	var takeups: int = int(terrain.stats.get("base_takeups", 0))
 	app.profile["mode"] = "cartographer"
 	app.discovery.refresh_discovery(true)
 	await settle()
-	check(int(terrain.stats.get("mask_builds", 0)) == builds + 1, "Discovery mode switched off works the base out once: %d" % [
-		int(terrain.stats.get("mask_builds", 0)) - builds])
+	terrain.settle_ground()
+	check(int(terrain.stats.get("mask_builds", 0)) == builds and int(terrain.stats.get("base_takeups", 0)) == takeups + 1,
+		"Discovery mode switched off takes one base up from a worker: %d taken up, %d worked out here" % [
+			int(terrain.stats.get("base_takeups", 0)) - takeups, int(terrain.stats.get("mask_builds", 0)) - builds])
 	compare_fresh(terrain, "with Discovery mode off")
 
 func sight(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
 	var rooms: Array[String] = []
 	for id: String in ["117986", "119546", "1379", "1378"]:
-		if catalogue.rooms.has(id):
+		if catalogue.room_table.has(id):
 			rooms.append(id)
 	var known: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var cell: Vector3i = layout.cell_of(id)
 		var near: bool = false
 		for room: String in rooms:

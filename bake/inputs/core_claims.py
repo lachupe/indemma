@@ -111,14 +111,10 @@ def same_land(i, rects):
     return Mates({}, rects, {}).same_land(i)
 
 
-TOUCH = 1e-3            # cells: rectangles overlapping less than this only touch (the layout's float32 edges: 162.0 + 1/6 is 162.16666...7
-                        # against its neighbour's west 162.166656; a fine point is 0.125)
-
-
 def share_land(a, b):
-    """Whether two rectangles share land (more than an edge or a corner, TOUCH): bake/shared/grid.py rects_overlap() at the layout's float32 width."""
+    """Whether two rectangles share land, more than an edge or a corner."""
     a, b = _rect(a), _rect(b)
-    return a is not None and b is not None and grid.rects_overlap(a, b, TOUCH)
+    return a is not None and b is not None and grid.rects_overlap(a, b)
 
 
 def boxes_overlap(a, b):

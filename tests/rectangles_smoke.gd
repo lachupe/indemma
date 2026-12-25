@@ -163,7 +163,7 @@ static func near_off_cells(layout: MapLayout, id: String, reach: int) -> bool:
 
 func squashed_rooms(layout: MapLayout) -> Array[String]:
 	var found: Array[String] = []
-	for id: String in layout.rooms.keys():
+	for id: String in layout.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or layout.realised(id) or near_realised(layout, id, 4):
 			continue
 		if off_cells(layout, id):
@@ -241,7 +241,7 @@ func squashed_agree(layout: MapLayout, rooms: Array[String], label: String) -> v
 func squashed_pairs(layout: MapLayout, rooms: Array[String], label: String) -> void:
 	var banded: bool = not layout.lifted.lifts.is_empty()
 	var by_storey: Dictionary[int, Array] = {}
-	for room: String in layout.rooms.keys():
+	for room: String in layout.room_table.ids():
 		if layout.frame_of(room) != MapLayout.WORLD:
 			continue
 		var storey: int = layout.storey_of(room)
@@ -289,7 +289,7 @@ func agrees(layout: MapLayout, id: String, label: String, sampler: RandomNumberG
 		check(now == then, "%s: beside(%s, %s) %s against %s" % [label, id, Grid.SIDES[side], now, then])
 		count("beside")
 		var expected: String = ""
-		for target: String in ExitRule.of_room(layout.rooms, id, Grid.SIDES[side]):
+		for target: String in layout.room_table.leads(id, Grid.SIDES[side]):
 			if target in then:
 				expected = target
 				break
@@ -300,7 +300,7 @@ func agrees(layout: MapLayout, id: String, label: String, sampler: RandomNumberG
 			check(shared.y - shared.x >= 1.0 - 0.0001 and RectIndex.touching(layout, id, str(other)) and not RectIndex.overlaps(layout, id, str(other)),
 				"%s: %s beside %s shares %s of its side" % [label, other, id, shared])
 			count("overlap")
-		for target: String in ExitRule.of_room(layout.rooms, id, Grid.SIDES[side]):
+		for target: String in layout.room_table.leads(id, Grid.SIDES[side]):
 			if layout.frame_of(target) == frame:
 				var walked: bool = target in then or target in old_stair(layout, id, side)
 				check(RectIndex.adjacent(layout, id, target, side) == walked, "%s: adjacent(%s, %s, %s) %s" % [label, id, target, side, RectIndex.adjacent(layout, id, target, side)])
@@ -332,7 +332,7 @@ func agrees(layout: MapLayout, id: String, label: String, sampler: RandomNumberG
 func all_agree(layout: MapLayout, rooms: Array, label: String) -> void:
 	var sampler := RandomNumberGenerator.new()
 	sampler.seed = 20260929
-	index_matches(layout, layout.rooms.keys(), label)
+	index_matches(layout, layout.room_table.ids(), label)
 	for id: Variant in rooms:
 		agrees(layout, str(id), label, sampler)
 
@@ -344,12 +344,12 @@ func made_up_spaces() -> void:
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(LocalSpaces.made_up_spaces())) == OK, "The made-up overlay is written")
 	var map := MapCatalogue.new()
 	check(map.load_map(xml_path), map.error)
-	all_agree(map.layout, map.rooms.keys(), "made-up, no spaces")
+	all_agree(map.layout, map.room_table.ids(), "made-up, no spaces")
 	var overlay := MapOverlay.new()
 	check(OverlayMerge.load_files(overlay, [overlay_path], map), "The made-up overlay loads: " + overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	check(map.layout.space_of("30") != MapLayout.WORLD and map.layout.realised("30"), "The house is a space of its own, drawn in the world")
-	all_agree(map.layout, map.rooms.keys(), "made-up, spaces")
+	all_agree(map.layout, map.room_table.ids(), "made-up, spaces")
 
 func made_up_sizes() -> void:
 	var map := MapCatalogue.new()
@@ -388,7 +388,7 @@ func made_up_sizes() -> void:
 	check(RectIndex.authored_rect(layout, "60").size == Vector2(2, 2) and layout.space_of("60") == &"cottage:sized",
 		"Room 60 is sized in its space: %s in %s %s" % [RectIndex.authored_rect(layout, "60"), layout.space_of("60"), layout.warnings])
 	check(layout.beside("60", 2) == ["61"] and layout.beside("61", 0) == ["60"], "60 of four cells in its space and 61 are beside each other")
-	all_agree(layout, map.rooms.keys(), "made-up, sizes")
+	all_agree(layout, map.room_table.ids(), "made-up, sizes")
 	check("8" in layout.beside("7", 2) and "7" in layout.beside("8", 0), "8 of two cells and 7 are beside each other")
 	check(layout.beside("11", 2) == ["12"] and "11" in layout.beside("12", 0) and layout.beside("13", 1) == ["30"],
 		"11 of three cells has 12 across its east side: %s" % [layout.beside("11", 2)])
@@ -521,7 +521,7 @@ func converted() -> void:
 	check(OverlayMerge.load_files(reread, [again], map), "The schema-3 file loads: " + reread.error)
 	var second := MapCatalogue.new()
 	for id: String in ["1", "2", "3", "4"]:
-		second.index_room(map.rooms[id].duplicate(true))
+		second.index_room(map.room_table.record(id))
 	LayoutSpaces.apply_spaces(second.layout, reread.spaces(), null, OverlayPositions.room_positions(reread))
 	check(second.layout.rect_of("1") == layout.rect_of("1") and second.layout.rect_of("3") == layout.rect_of("3") and second.layout.rect_of("4") == layout.rect_of("4"),
 		"and read again it gives the same rectangles: %s %s" % [second.layout.rect_of("1"), second.layout.rect_of("3")])
@@ -535,7 +535,7 @@ func real_map(map_path: String) -> void:
 	var catalogue: MapCatalogue = loaded["catalogue"]
 	var layout: MapLayout = catalogue.layout
 	print("Rectangles smoke: %s loaded and laid out in %d ms; the layout %s ms" % [map_path.get_file(), Time.get_ticks_msec() - started, layout.apply_ms])
-	var every: Array = catalogue.rooms.keys()
+	var every: Array = catalogue.room_table.ids()
 	every.sort()
 	var sample: Array = []
 	var sampler := RandomNumberGenerator.new()

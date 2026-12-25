@@ -1,6 +1,6 @@
 """Step 3 of land_compile (FEAT.226): `hill` objects.
 
-A member is a room whose name names a hill form (name_facts: hill, ridge, tor, knoll) or whose land shape (land_world.form(): the
+A member is a room whose name names a hill form (name_facts: hill, ridge, tor, knoll; a name beside a hill names none) or whose land shape (land_world.form(): the
 land reading lc-3, FEAT.289) is a hill form: hilltop, hillside, ridge or downs. A body is a set of touching members (one plateau or pass room may sit between two). Per body: `summits` (outdoor tops identified by the reading, then the name), `ridge` (the longest exit path through crest members: found by two sweeps, exact
 on a tree of crest rooms), and `flanks` (rooms of the body that read '-' toward a side with no exit: the hill falls away
 there with no room to show it, as 11781 Small Hill falls west).
@@ -23,10 +23,14 @@ BRIDGE_LANDFORMS = ('plateau', 'pass')
 BRIDGE_NAMES = ('plateau', 'saddle', 'pass')
 
 
-def members_of(rooms, facts):
-    """Sorted ids of the hill members (see the module text)."""
+def members_of(rooms, facts, not_hill=()):
+    """Sorted ids of the hill members (see the module text). `not_hill` (room ids, land_hand.json's `not_hill`,
+    bake/inputs/hand_readers.py read_land_extras()): rooms the hand says are no hill, whatever their words."""
+    never = {str(i) for i in not_hill or ()}
     out = []
     for i, room in sorted(rooms.items()):
+        if str(i) in never:
+            continue
         named = facts.get(i)
         if (named and any(f in NAME_FORMS for f in named['forms'])) or form(room) in HILL_LANDFORMS:
             out.append(i)
@@ -151,10 +155,10 @@ def flanks_of(rooms, body):
     return out
 
 
-def hills(rooms, facts):
+def hills(rooms, facts, not_hill=()):
     """The hill objects, one per body, ordered by their first member."""
     out = []
-    for body in bodies_of(rooms, members_of(rooms, facts)):
+    for body in bodies_of(rooms, members_of(rooms, facts, not_hill)):
         out.append({'members': body, 'summits': summits_of(rooms, body, facts),
                     'ridge': ridge_line(rooms, body, facts), 'flanks': flanks_of(rooms, body)})
     return out

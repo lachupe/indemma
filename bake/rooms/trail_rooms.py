@@ -16,7 +16,7 @@ import re
 
 import numpy as np
 
-from bake.shared import exit_rule
+from bake.shared import exit_rule, grid
 from bake.shared import words
 
 # The words (built on bake/shared/words.py's pattern(); kept here, not in words.py, which every stage from `read` imports, so that they bake only the
@@ -83,8 +83,7 @@ def far_pairs(rooms, way_of):
                 o = rooms.get(t)
                 if o is None or t == i or "water" in (r.get("cls"), o.get("cls")):
                     continue
-                gap = _gap(r, o)
-                if gap <= 1e-6 or gap > FAR_GAP + 1e-6:
+                if grid.rects_meet(r["rect"], o["rect"]) or _gap(r, o) > FAR_GAP + 1e-6:
                     continue
                 if way_of(r, o) or (trail_room(r) and trail_room(o)):
                     out.add(tuple(sorted((i, t), key=int)))

@@ -1,0 +1,32 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:elf-5",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Elf_Ranger_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "silvan",
+    "wood elf",
+    "ranger",
+    "archer"
+   ],
+   "picture": "inventory-1223/elf-ranger-male-meshy",
+   "shows": "elf in grey hood and cloak, silver shoulder guards, olive jerkin, quiver",
+   "source": "meshy/elven-silvan-figures-elf-ranger-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -1,0 +1,25 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:hawthorn",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "hawthorn",
+    "blossoming bush"
+   ],
+   "shows": "hawthorn bush in blossom",
+   "source": "meshy/models1121-016-hawthorn-bush-blossom",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

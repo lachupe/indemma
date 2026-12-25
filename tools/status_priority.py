@@ -106,6 +106,6 @@ document.addEventListener("click", async (ev) => {
   document.querySelectorAll(".prio").forEach((g) => { if (g.dataset.ticket !== group.dataset.ticket) return;
     g.querySelectorAll("button").forEach((b) => b.classList.toggle("asked", b === g.querySelector(`[data-prio="${button.dataset.prio}"]`)
       && b.getAttribute("aria-pressed") !== "true")); });
-  again();
+  refreshAfter(group);
 }, true);
 """

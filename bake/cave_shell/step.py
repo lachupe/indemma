@@ -93,14 +93,9 @@ def storey_parts(f, place, storey):
 
 
 def built_parts(f, place, storey):
-    """The mesh parts of one storey whose ways up are seated: the shell's, a void's column left open down, a way down's shaft cut through ground
-    and lid (ways.cut_shafts(), B10b: the one place the vertical ways' footprint is cut, at the spot the way records give), and a way up's
-    opening through the ceiling (B10c, ADR 0185)."""
-    whole = mesh.open_voids(mesh.build(f), place.open_over(storey))
-    downs = [box for _k, box in ways.shaft_boxes(place, storey)]
-    ups = [box for _k, box in ways.up_boxes(place, storey)]
-    parts = ways.cut_shafts(ways.cut_shafts(whole, downs), ups, ways.CEILING_PARTS)
-    return ways.lined(ways.lined(parts, whole, downs, "down"), whole, ups, "up")
+    """The mesh parts of one storey whose ways up are seated: the shell's, a void's column left open down, its ways up and down opened
+    (ways.opened())."""
+    return ways.opened(mesh.open_voids(mesh.build(f), place.open_over(storey)), place, storey)
 
 
 PLAN_ROOMS = 25

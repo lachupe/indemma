@@ -94,7 +94,23 @@
  "family": "mob",
  "id": "mob:mountain-ibex",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Capra_Ibex_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "ibex",
+    "goat",
+    "mountain goat"
+   ],
+   "picture": "things/mob/mountain-ibex-model",
+   "shows": "mountain ibex with long curved horns",
+   "source": "tripo-studio/beasts-2/mountain-ibex",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "beasts-2",
@@ -105,7 +121,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "mountain ibex"

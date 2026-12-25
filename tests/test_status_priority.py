@@ -12,7 +12,6 @@ import threading
 import unittest
 from contextlib import closing
 from pathlib import Path
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -56,7 +55,7 @@ class KeptOpen(unittest.TestCase):
 
     def test_the_parts_a_refresh_swaps_have_ids(self):
         text = status_page.page(board(), NOW, token="t")
-        for part in ("head", "notes", "sessions", "tracks", "comms", "accept", "waits-on-you"):
+        for part in ("head", "notes", "session-stats", "tracks", "comms", "accept"):
             self.assertIn(f'id="{part}"', text)
 
 
@@ -100,7 +99,7 @@ class Priority(unittest.TestCase):
         events.extend([{"at": stamp, "machine": "one", "kind": "message", "id": "original", "text": "Land",
                         "to": "coordinator", "request": True, "about": "FIX.1"},
                        {"at": stamp, "machine": "one", "kind": "message_state", "of": "original",
-                        "state": "blocked", "text": "Missing input"},
+                        "state": "blocked", "text": "Needs the user's input"},
                        {"at": stamp, "machine": "one", "kind": "session", "session": "worker", "state": "working",
                         "name": "Caves"}])
         self.source.collect = lambda: board(events)
@@ -121,7 +120,7 @@ class Priority(unittest.TestCase):
         self.assertEqual(self.post(request, "/alert")[0], 409)
         task = events[-1]
         self.assertEqual((task["to"], task["actor"], task["request"]), ("worker", "user", True))
-        self.assertIn("Missing input", task["text"])
+        self.assertIn("Needs the user's input", task["text"])
         self.assertIn("original", task["text"])
         events.append({"at": stamp, "machine": "one", "kind": "message_state", "of": task["id"],
                        "state": "blocked", "text": "Waiting on the owner"})
@@ -131,13 +130,13 @@ class Priority(unittest.TestCase):
                        "state": "done", "text": "Report supplied"})
         card = self.source.text().split('id="issues"', 1)[1].split("</section>", 1)[0]
         self.assertIn("Report supplied", card)
-        self.assertIn("Missing input", card)
+        self.assertIn("Needs the user", card)
         events.append({"at": stamp, "machine": "one", "kind": "message_state", "of": "original",
-                       "state": "blocked", "text": "New problem"})
+                       "state": "blocked", "text": "New problem for the user"})
         self.assertEqual(self.post(request, "/alert")[0], 409)
         self.assertNotIn('<span class="dim">Seen</span>', self.source.text().split('id="issues"', 1)[1].split("</section>", 1)[0])
         events.append({"at": stamp, "machine": "one", "kind": "message_state", "of": "original", "state": "done"})
-        self.assertIn("0 new · 0 open", self.source.text())
+        self.assertNotIn('id="issues"', self.source.text())
 
     def test_a_click_is_one_event_to_the_owner_and_the_page_shows_it_pending_at_once(self):
         code, said = self.post({"ticket": "FIX.1", "priority": "P0"})
@@ -174,14 +173,27 @@ class Priority(unittest.TestCase):
         self.assertEqual(self.post({"ticket": "FIX.1", "priority": "P2"})[0], 200)
         self.assertEqual(status_priority.pending(self.store.events, {"FIX.1": "P2"}), {})
 
-    def test_a_session_card_sends_a_plain_message_to_that_session(self):
+    def test_the_message_form_still_addresses_a_session_and_there_is_no_quick_card(self):
         text = self.source.text()
-        self.assertIn('<form class="quick" data-to="s1"', text)
-        self.assertNotIn('class="quick"', status_page.page(board(), NOW))
+        self.assertIn('<form id="send"', text)
+        self.assertNotIn('class="quick"', text)
+        self.assertIn('value="s1"', text)
         self.assertEqual(self.post({"to": "s1", "text": "look at FIX.1 first"}, path="/say")[0], 200)
         caves = {"session": "s1", "name": "Caves", "role": "", "machine": "one"}
         [said] = status_messages.unread(self.store.events, caves, NOW)
         self.assertEqual((said["text"], said.get("type"), said["actor"]), ("look at FIX.1 first", None, "user"))
+
+    def test_priority_buttons_are_in_the_topics_tab_only(self):
+        self.records[0]["stage"] = "in-progress"
+        self.source.refresh()
+        text = self.source.text(force=True)
+        panels = re.findall(r'<div class="tab-panel" id="panel-([a-z-]+)" role="tabpanel"(?: hidden)?>', text)
+        starts = [text.index(f'<div class="tab-panel" id="panel-{name}"') for name in panels] + [text.index("</main>")]
+        parts = {name: text[starts[n]:starts[n + 1]] for n, name in enumerate(panels)}
+        self.assertIn("data-prio=", parts["topics"])
+        for name in ("overview", "communication", "acceptance", "landed"):
+            self.assertNotIn("data-prio=", parts[name], name)
+        self.assertIn("<b>P2</b>", parts["overview"])
 
 
 class Apply(unittest.TestCase):
@@ -213,8 +225,7 @@ class Blockers(unittest.TestCase):
             return {"key": name, "title": name, "text": "why", "acknowledged": acknowledged,
                     "assignment": {"id": "a", "to": "worker", "resolution": {"state": state}} if state else None}
         found = [issue("quiet", True), *(issue(f"new{n}") for n in range(6)), issue("again", True, "blocked")]
-        with mock.patch.object(status_page.status_board, "attention", return_value=found):
-            text = status_page.status_overview.issues({}, status_store.now())
+        text = status_page.status_overview.issues({}, status_store.now(), found=found)
         self.assertIn("7 new · 8 open", text)
         self.assertLess(text.index('id="issue-again"'), text.index('id="issue-new0"'))
         folded = text.split('id="more-issues"', 1)[1]

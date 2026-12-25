@@ -102,10 +102,28 @@
  "family": "mob",
  "id": "mob:young-hobbit",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Shire_Youngling_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "hobbit",
+    "young hobbit",
+    "halfling",
+    "boy",
+    "shire"
+   ],
+   "picture": "inventory-1223/shire-youngling-tripo",
+   "shows": "young hobbit boy, curly brown hair, rust-red jacket, braces, brown breeches, barefoot",
+   "source": "tripo-studio/tc1222/finished/C01-young-hobbit.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "young hobbit"

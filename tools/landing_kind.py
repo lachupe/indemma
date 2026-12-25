@@ -26,7 +26,7 @@ ORDER = (FULL, BAKE, RUNTIME, DOCS)
 LABELS = {FULL: "full bake (maybe)", BAKE: "needs bake", RUNTIME: "runtime code only", DOCS: "docs only"}
 BAKING = (FULL, BAKE)
 PIPELINE = ("bake/release.sh", "bake/shared/call_cache.py", "bake/needs.py", "bake/recipe.py", "bake/shared/manifest.py")
-LANDING_TOOLS = ("tools/land*.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/godot_slot.sh")
+LANDING_TOOLS = ("tools/land*.sh", "tools/lib/land_turns.sh", "tools/lib/conflict_resolvers.sh", "tools/lib/path_lists.sh", "tools/godot_slot.sh")
 TEXT = re.compile(r"(\.md$|^docs/)")
 LINK = "120000"
 CUTOFFS = (13, 22)
@@ -65,39 +65,44 @@ def rules(root: Path = ROOT) -> set[str]:
 TRIGGERS: dict[str, tuple] = {}
 
 
+def kept_lists(root: Path, head: str):
+    store = Path(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir") or root) / "landing-kind" / f"{head}.json"
+    try:
+        saved = json.loads(store.read_text())
+        return store, (set(saved["triggers"]), set(saved["reach"]))
+    except (OSError, ValueError, KeyError):
+        return store, None
+
+
 def bake_kinds(root: Path = ROOT):
+    from bake import bake_inputs
     head = git(root, "rev-parse", "HEAD")
-    if head not in TRIGGERS:
-        store = Path(git(root, "rev-parse", "--path-format=absolute", "--git-common-dir") or root) / "landing-kind" / f"{head}.json"
-        try:
-            saved = json.loads(store.read_text())
-            TRIGGERS[head] = (set(saved["triggers"]), set(saved["reach"]))
-        except (OSError, ValueError, KeyError):
-            from bake import bake_inputs
-            triggers, reach = bake_inputs.trigger_paths(), bake_inputs.godot_reach()
-            TRIGGERS[head] = (triggers, reach)
-            try:
-                store.parent.mkdir(parents=True, exist_ok=True)
-                store.write_text(json.dumps({"triggers": sorted(triggers), "reach": sorted(reach)}))
-            except OSError:
-                pass
-    triggers, reach = TRIGGERS[head]
+    if head and not git(root, "status", "--porcelain", "--untracked-files=no"):
+        if head not in TRIGGERS:
+            store, TRIGGERS[head] = kept_lists(root, head)
+            if TRIGGERS[head] is None:
+                TRIGGERS[head] = (bake_inputs.trigger_paths(), bake_inputs.godot_reach())
+                try:
+                    store.parent.mkdir(parents=True, exist_ok=True)
+                    store.write_text(json.dumps({"triggers": sorted(TRIGGERS[head][0]), "reach": sorted(TRIGGERS[head][1])}))
+                except OSError:
+                    pass
+        triggers, reach = TRIGGERS[head]
+    else:
+        triggers, reach = bake_inputs.trigger_paths(), bake_inputs.godot_reach()
 
     def kind(path: str) -> str:
-        from bake import bake_inputs
         return bake_inputs.kind_of_path(path, triggers, reach)
     return kind
 
 
-def decide(rows: list[tuple[str, bool]], needs_bake: str = "", branch: str = "", bake_kind=None,
+def decide(rows: list[tuple[str, bool]], needs_bake: str = "", bake_kind=None,
            rule_files: set[str] | frozenset = frozenset()) -> dict:
     bake_kind = bake_kind or (lambda path: "not")
     paths = [path for path, _ in rows]
     code = [path for path, link in rows if not is_text(path, link)]
     alone = [path for path in paths if is_landing_tool(path)]
     pipeline = [path for path in paths if path in PIPELINE or path in rule_files]
-    if branch.startswith("perf/") and any(path.startswith("bake/") for path in code):
-        pipeline.append(f"{branch} (a perf branch of the bake)")
     baked = [path for path in code if bake_kind(path) in ("bake", "godot") or path.startswith("bake/")]
     if pipeline:
         kind, why = FULL, f"bake pipeline or found's rules (rides once reviewed, ADR 0524): {', '.join(pipeline[:3])}"
@@ -126,7 +131,7 @@ def gate_needs(root: Path, sha: str) -> str:
 KNOWN: dict[tuple[str, str], dict] = {}
 
 
-def of_branch(root: Path, sha: str, branch: str = "", base: str = "origin/main") -> dict:
+def of_branch(root: Path, sha: str, base: str = "origin/main") -> dict:
     tip = git(root, "rev-parse", "--verify", "-q", f"{sha}^{{commit}}")
     key = (tip, git(root, "rev-parse", "--verify", "-q", base))
     if not tip:
@@ -136,7 +141,7 @@ def of_branch(root: Path, sha: str, branch: str = "", base: str = "origin/main")
         diff = subprocess.run(["git", "diff", "--raw", "--no-renames", start, tip], cwd=root, capture_output=True, text=True) if start else None
         if diff is None or diff.returncode != 0:
             return {"kind": "", "label": "unknown", "why": f"no diff of {sha} against {base}", "alone": False, "bake": False}
-        KNOWN[key] = decide(changed_rows(diff.stdout.strip()), gate_needs(root, tip), branch, bake_kinds(root), rules(root))
+        KNOWN[key] = decide(changed_rows(diff.stdout.strip()), gate_needs(root, tip), bake_kinds(root), rules(root))
     return KNOWN[key]
 
 
@@ -164,9 +169,8 @@ def main(argv: list[str] | None = None) -> int:
     cut = window(datetime.datetime.now(datetime.timezone.utc))
     found = {}
     for ref in args.refs:
-        name = ref if ref != "HEAD" else git(ROOT, "rev-parse", "--abbrev-ref", "HEAD")
         sha = git(ROOT, "rev-parse", "--verify", "-q", ref) or git(ROOT, "rev-parse", "--verify", "-q", f"origin/{ref}")
-        found[ref] = {**of_branch(ROOT, sha or ref, name, args.base), "window": cut["label"]}
+        found[ref] = {**of_branch(ROOT, sha or ref, args.base), "window": cut["label"]}
     if args.json:
         print(json.dumps(found, indent=1))
         return 0

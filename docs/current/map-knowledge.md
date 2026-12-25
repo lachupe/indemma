@@ -53,6 +53,8 @@ them and drops what contradicts them (`normalised`).
 - **Stamps.** Each stored line carries `key` (`mume:<id>` or `mm:<id>`, the overlay's keys), `text_hash` (12 hex of
   the sha256 of the room's name, texts, flags and exits, kept by `prepare` and stamped by `check` and `store`), and
   `reader` `{model, prompt, date}`. A changed text makes the line stale (`room_reading.py stale`).
+  The loader (`bake/surface/land_world.py` `load`) uses the rows without looking at the hash, so
+  `tests/test_readings_stale.py` is what guards it.
 - **Coverage.** `index.json` lists per area the rooms, prompts and readers: 29,937 rooms, all rr-6, all
   `claude-sonnet-5-5`. The sides reading holds 10,094 rooms at sd-2.
 - **Check.** Key known, hash current, every quote a verbatim substring of the room's own text (whitespace folded),
@@ -209,15 +211,10 @@ a load reads it instead of finding again (`SpaceRules.for_load()`, `FoundLayer`)
   asks for a new run.
   It refuses during a merge: never hand-merge found.json, take
   either side and refresh.
-- **Order with the bake.** found refresh → world bake → step 8 (found land). found.json holds nothing that depends on the baked land
-  (no `placed`, no `layers.land`), so a bake never makes it stale. The land-dependent answers, each space's fit beside its
-  anchor, are `found_land.json` in the bake folder
-  (`BakeFolder.folder()`): a bake output of the world pack (`bake/shared/manifest.py` OUTPUTS), written by step 8
-  (`python3 -m bake.layout.transform_layout step --map=MAP --in=LAND_DIR --out=DIR`, Python `bake/layout_py/found_tool.py`; also in a trial) and read by the game into
-  `MapOverlay.found_land`. Its header names the map, the land searched (`land`) and the layers' statements (`placements`); a
-  space's answer holds only while its `was` does, else that space is searched at load, and without the file every space is.
-  A way's spots are not among them: the way records (`ways.json.gz`, fact `way.vertical`) are their one place, read alike by a
-  load, a relayout and the seat (`Storeys.resolve_vertical()`; the copy the file kept until 2026-12-03 made a reload differ).
+- **Order with the bake.** found refresh → world bake → step 8 (the layout). found.json holds nothing that depends on the baked land
+  (no `placed`, no `layers.land`), so a bake never makes it stale. Each space's fit beside its
+  anchor reads no land and is handed to no layout: every layout of the bake and of the found tool searches it for itself (`fit_answers` in layout.var is a record). A way's spots are the way records' (`ways.json.gz`, fact `way.vertical`), read alike by a
+  load, a relayout and the seat (`Storeys.resolve_vertical()`).
 - `tools/place_readings_land.sh --map=MAP [--refresh]` is the place-reading batch check; `--refresh` is the owner's step.
 
 ## The dynamic rules
@@ -245,7 +242,7 @@ fitted thresholds. A changed value changes `digest()`, which re-runs the space r
    written.
 5. found.json is written only by the found tool. The bake refuses its `bake` section when stamped for other layers
    (`bake/inputs/spaces.py found_bake()`); `found_fresh_smoke` fails when it is stale for the code or layers, or holds a land
-   stamp or an answer; found_land.json, where the bake folder has one, was searched on that folder's land.
+   stamp or an answer.
 6. A Pandora area is matched before it seeds positions. A draft area is never baked into `data/world` (`world_bake.py`).
 7. `terrain_facts_hand.json` and `relief_hand.json` are read, never written, by the tools.
 
@@ -254,7 +251,10 @@ fitted thresholds. A changed value changes `digest()`, which re-runs the space r
 Inputs: the map (`python3 tools/store_paths.py map`), the Pandora map (`store_paths.py pandora`) and Arda come from the
 store (`tools/store.sh pull`). Every step is a command:
 
-1. **Stale rooms.** `python3 tools/room_reading.py stale --map=MAP data/world/readings/`.
+1. **Stale rooms.** `python3 tools/room_reading.py stale --map=MAP data/world/readings/`. It names one line a room (`stale` for a room reading,
+   `stale-sides` for a sides reading, `double` for a key stored twice) and exits 1 on doubles. `--drop-doubles` removes
+   the older copy of a key that lies in another area's file and no longer fits its room (only in `.jsonl.gz`; a copy
+   that still fits stays); it never restamps a hash. `tests/test_readings_stale.py` runs the same check in the quick gate.
 2. **Room reading.** One room or a list: `room_reading.py prepare --map=MAP --keys=mume:ID,... --out=b.json`. An area:
    `prepare --map=MAP --area=AREA --all --out-dir=DIR --skip-done=data/world/readings`, then
    `room_reading.py runner-args DIR` and the Workflow runner `tools/room_reading_workflow.js` with those args.

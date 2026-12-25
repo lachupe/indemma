@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:trout",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Fish_Meshy.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "trout",
+    "brown trout",
+    "fish"
+   ],
+   "picture": "creatures/night/fish-b",
+   "shows": "brown trout with dark spots, side view",
+   "source": "meshy/creatures-night/fish",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -41,7 +41,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-011-troll-wall-gouged",
+   "judged_by": "render",
    "md5": "1896c564c248f9d315a89f2385d09a23",
+   "names": [
+    "troll wall",
+    "claw marks",
+    "wall"
+   ],
+   "shows": "dark rock wall scored with long pale claw gouges",
+   "source": "meshy/ks2-011-troll-wall-gouged",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed uniformly scaled by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

@@ -99,9 +99,9 @@ func put(frame: StringName, storey: int, put_away: FrameState, stamp: Dictionary
 func has(frame: StringName, storey: int) -> bool:
 	return entries.has(key(frame, storey))
 
-func keeps(frame: StringName) -> bool:
+func keeps_visited(frame: StringName) -> bool:
 	for entry: Entry in entries.values():
-		if entry.frame == frame:
+		if entry.frame == frame and not entry.speculative:
 			return true
 	return false
 

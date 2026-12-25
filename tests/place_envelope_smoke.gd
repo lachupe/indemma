@@ -475,6 +475,26 @@ func check_explorer() -> void:
 	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder), "", "the made-up map is baked for the game to load")
 	await BakedFixture.within(baked_folder, explore.bind(xml_path, overlay_path))
 
+func check_queued_work(window: MapWindow) -> void:
+	var envelope_node: PlaceEnvelope = window.place_envelope
+	await await_frames_until(func() -> bool: return not window.hooks_building())
+	check(not window.hooks_building(), "With every envelope taken up the window's hooks build nothing")
+	envelope_node.threaded = true
+	envelope_node.rebuild()
+	check(envelope_node.made.is_empty() and envelope_node.building(), "An envelope being made is work not done")
+	check(window.hooks_building() and window.building(), "and the window counts it")
+	envelope_node.finish()
+	check(envelope_node.made.size() == 1 and not envelope_node.building(), "Taken up, it is done")
+	var frame: StringName = window.active_frame
+	envelope_node.rebuild()
+	window.active_frame = MapLayout.WORLD
+	envelope_node.rebuild()
+	check(envelope_node.plans.is_empty() and not envelope_node.building(), "Work for a window left behind does not count")
+	window.active_frame = frame
+	envelope_node.threaded = false
+	envelope_node.rebuild()
+	check(envelope_node.made.size() == 1 and not envelope_node.building(), "Made at once, it leaves no work")
+
 func explore(xml_path: String, overlay_path: String) -> void:
 	app.startup_watch.begin_load(xml_path, overlay_path)
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
@@ -604,6 +624,7 @@ func explore(xml_path: String, overlay_path: String) -> void:
 	var hall_floor: float = window.center("10").y
 	check(surround.height_at(Vector2(window.center("20").x - 40.0, window.center("20").z - 40.0)) - hall_floor > -100.0,
 		"The surround stands round the tunnel too")
+	await check_queued_work(window)
 	DiscoveryPolicy.of(app.catalogue).configure(app.catalogue, {}, true)
 	for id: String in ["2", "21", "20", "10"]:
 		DiscoveryPolicy.of(app.catalogue).visit(id)

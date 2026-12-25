@@ -94,44 +94,45 @@ func exits() -> void:
 	told.clear()
 
 func mobs() -> void:
+	# Names no real creature has: a body made for one (data/mobs/made_for.json) would stand over the hand's choice.
 	var base: String = file("mobs-base.json")
 	AtomicFile.write_text(base, JSON.stringify({"about": "shipped", "schema": 2, "sources": {}, "mobs": {
-		"orc": {"names": ["orc"], "room": ["An orc is here."], "sources": {"wiki": [{"level": 5}]},
+		"stand-in orc": {"names": ["stand-in orc"], "room": ["An orc is here."], "sources": {"wiki": [{"level": 5}]},
 			"model": {"by": "hand", "archetype": "orc", "at": "2026-10-01"}},
-		"wolf": {"names": ["wolf"], "room": ["A wolf is here."], "sources": {}}}}))
+		"stand-in wolf": {"names": ["stand-in wolf"], "room": ["A wolf is here."], "sources": {}}}}))
 	var shipped: PackedByteArray = bytes_of(base)
 	var db := MobDatabase.new()
 	db.persist = false
 	db.local_path = file("play/mobs.json")
 	db.learned.connect(func(key: String, entry: Dictionary) -> void: told.append(["mobs", key, entry]))
 	check(db.load_file(base) and db.base_version == JsonStore.BASE_DEV, "the shipped mobs are read; no version means dev")
-	check(str(db.assignment("orc").get("archetype")) == "orc", "the shipped model stands")
-	db.assign("wolf", "wolf")
-	db.unassign("orc")
+	check(str(db.assignment("stand-in orc").get("archetype")) == "orc", "the shipped model stands")
+	db.assign("stand-in wolf", "wolf")
+	db.unassign("stand-in orc")
 	check(db.save_file() == OK and bytes_of(base) == shipped, "saved, and the shipped file is untouched")
 	var mine: Variant = JSON.parse_string(FileAccess.get_file_as_string(file("play/mobs.json")))
 	var own: Dictionary = (mine as Dictionary).get("mobs", {}) if mine is Dictionary else {}
-	check(own.keys().size() == 2 and (own.get("wolf", {}) as Dictionary).get("model") is Dictionary and not (own.get("wolf", {}) as Dictionary).has("names"),
+	check(own.keys().size() == 2 and (own.get("stand-in wolf", {}) as Dictionary).get("model") is Dictionary and not (own.get("stand-in wolf", {}) as Dictionary).has("names"),
 		"the own file holds only the parts this install set: %s" % [own])
-	check((own.get("orc", {}) as Dictionary).has("model") and (own["orc"] as Dictionary)["model"] == null,
-		"a shipped model cleared by hand is kept as null: %s" % [own.get("orc")])
+	check((own.get("stand-in orc", {}) as Dictionary).has("model") and (own["stand-in orc"] as Dictionary)["model"] == null,
+		"a shipped model cleared by hand is kept as null: %s" % [own.get("stand-in orc")])
 	check(told.size() == 2, "both told once: %d" % told.size())
 	db.free()
 	var again := MobDatabase.new()
 	again.persist = false
 	again.local_path = file("play/mobs.json")
 	check(again.load_file(base), "read again")
-	check(again.assignment("orc").is_empty() and str(again.assignment("wolf").get("archetype")) == "wolf",
+	check(again.assignment("stand-in orc").is_empty() and str(again.assignment("stand-in wolf").get("archetype")) == "wolf",
 		"after a restart the hand's choices stand over the shipped file")
 	again.free()
 	# A newer shipped file gives the wolf that model: the own file drops the wolf, keeps the orc's cleared model.
 	var newer: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(base))
-	newer["mobs"]["wolf"]["model"] = {"by": "hand", "archetype": "wolf", "at": "2026-12-01"}
+	newer["mobs"]["stand-in wolf"]["model"] = {"by": "hand", "archetype": "wolf", "at": "2026-12-01"}
 	AtomicFile.write_text(base, JSON.stringify(newer))
 	var updated := MobDatabase.new()
 	updated.persist = false
 	updated.local_path = file("play/mobs.json")
-	check(updated.load_file(base) and updated.own_entries.keys() == ["orc"] and updated.dirty,
+	check(updated.load_file(base) and updated.own_entries.keys() == ["stand-in orc"] and updated.dirty,
 		"over a newer shipped file, a creature it already holds leaves the own file: %s" % [updated.own_entries.keys()])
 	updated.free()
 	told.clear()

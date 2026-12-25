@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:elven-door-3",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/elven/door-leaf.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elven door",
+    "door leaf",
+    "door"
+   ],
+   "shows": "half of a pointed elven double door, grey with a pale swan carved at its foot",
+   "source": "meshy/kit-elven/door-leaf",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

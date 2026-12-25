@@ -138,6 +138,7 @@ func build() -> void:
 	known.clock = func() -> float: return t
 	# The helper every quiet read goes through: the quiet command, to the recorder.
 	var reader := QuietRead.new()
+	settle_reads_at_once(reader)
 	hud.add_child(reader)
 	reader.playing = true
 	reader.quiet = 1

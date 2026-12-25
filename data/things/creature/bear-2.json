@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:bear-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Bear_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "bear",
+    "brown bear",
+    "grizzly"
+   ],
+   "picture": "tripo/bear-p1b/model-rendered.webp",
+   "shows": "brown bear (grizzly-like), pale muzzle, low-poly",
+   "source": "tripo/bear-p1b",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

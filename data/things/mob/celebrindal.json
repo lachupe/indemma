@@ -93,10 +93,27 @@
  "family": "mob",
  "id": "mob:celebrindal",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Elf_Warrior_Defender_Female_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "elf woman",
+    "defender",
+    "warrior"
+   ],
+   "picture": "inventory-1223/elf-warrior-defender-female-tripo",
+   "shows": "elf woman with white hair and circlet, ornate green-and-ivory armour, green cape",
+   "source": "tripo-studio/player-bodies/pb13",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "celebrindal"

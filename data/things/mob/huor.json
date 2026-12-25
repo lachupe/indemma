@@ -58,10 +58,27 @@
  "family": "mob",
  "id": "mob:huor",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Huor_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "huor",
+    "man",
+    "warrior",
+    "captain"
+   ],
+   "picture": "tripo-studio/tc1222d/pictures/huor-sheet.jpg",
+   "shows": "Huor: man warrior, short beard, red-brown long coat, steel shoulder plates",
+   "source": "tripo-studio/tc1222d/finished/huor.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "huor"

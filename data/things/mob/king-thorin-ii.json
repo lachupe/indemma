@@ -68,10 +68,26 @@
  "family": "mob",
  "id": "mob:king-thorin-ii",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Thorin_Oakenshield_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarf",
+    "thorin",
+    "thorin oakenshield"
+   ],
+   "picture": "inventory-1223/thorin-oakenshield-tripo",
+   "shows": "dwarf lord with blue hood and fur-trimmed blue cloak, mail, round shield on back",
+   "source": "tripo-studio/mobs-e-1119/004-thorin",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "king thorin ii"

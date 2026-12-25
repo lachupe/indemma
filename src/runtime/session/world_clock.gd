@@ -31,6 +31,8 @@ signal changed
 const DAWN_DEFAULT: int = 6
 const DUSK_DEFAULT: int = 18
 const SECONDS_PER_HOUR_DEFAULT: float = 60.0
+const TWILIGHT_HOURS: float = 1.5
+const TWILIGHT_SHARE: float = 0.25
 const MINUTES_PER_DAY: float = 1440.0
 ## MMapper's synodic month, in MUME minutes: 29 days, 12 hours and 44 minutes.
 const MINUTES_PER_MOON_CYCLE: float = 42524.0
@@ -70,6 +72,7 @@ var _game: Dictionary = {}
 ## Hours per real second added on top of the clock's own pace, for the time-lapse preview.
 var lapse: float = 0.0
 var preview_choice: StringName = &""
+var held: bool = false
 
 func listen(link: MumeLink) -> void:
 	PackageRouter.of(link).on_each([Protocol.EVENT_SUN, Protocol.EVENT_MOON, Protocol.MMAPPER_TIME_STATE], receive)
@@ -157,7 +160,7 @@ func on_time(fields: Dictionary) -> void:
 
 ## Moves the clock on by `delta` real seconds.
 func advance(delta: float) -> void:
-	if source == "none":
+	if source == "none" or held:
 		return
 	var hours: float = maxf(delta, 0.0) * (1.0 / seconds_per_hour + lapse)
 	hour = fposmod(hour + hours, 24.0)
@@ -204,6 +207,13 @@ func daylight() -> float:
 	if hour < dawn_hour + 1: return smoothstep(float(dawn_hour), float(dawn_hour + 1), hour)
 	if hour < dusk_hour: return 1.0
 	return 1.0 - smoothstep(float(dusk_hour), float(dusk_hour + 1), hour)
+
+func twilight() -> float:
+	var since_dark: float = fposmod(hour - float(dusk_hour + 1), 24.0)
+	var night_length: float = fposmod(float(dawn_hour - dusk_hour - 1), 24.0)
+	if since_dark >= night_length: return TWILIGHT_SHARE
+	var from_the_sun: float = minf(since_dark, night_length - since_dark)
+	return TWILIGHT_SHARE * (1.0 - smoothstep(0.0, TWILIGHT_HOURS, from_the_sun))
 
 ## How much the light is coloured by a sunrise or a sunset: most in the middle of the dawn
 ## and dusk hours, fading within an hour either side.
@@ -311,8 +321,12 @@ func set_moon_preview(fullness: float, waxing: bool, choice: StringName = &"") -
 	moon_position = "south" if moon_up else ""
 	changed.emit()
 
+func hold(wanted: bool) -> void:
+	held = wanted and previewing()
+
 func set_time_lapse(seconds: float = 120.0, choice: StringName = &"") -> void:
 	preview_choice = choice
+	held = false
 	if not previewing():
 		_game = snapshot()
 		source = "preview"
@@ -336,6 +350,7 @@ func stop_preview() -> void:
 	var elapsed: float = (Time.get_ticks_msec() - int(_game.get("taken_msec", Time.get_ticks_msec()))) / 1000.0
 	restore(_game)
 	preview_choice = &""
+	held = false
 	if known(): advance(elapsed)
 	lapse = 0.0
 	_game = {}

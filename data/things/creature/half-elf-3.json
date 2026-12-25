@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:half-elf-3",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Half_Elf_Scout_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "half-elf",
+    "scout",
+    "ranger",
+    "woman"
+   ],
+   "picture": "inventory-1223/half-elf-scout-female-meshy",
+   "shows": "woman in grey hood and cloak, dark leather jerkin, green tunic, pouches",
+   "source": "meshy/dunedain-figures-half-elf-scout-female",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

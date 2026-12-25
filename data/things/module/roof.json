@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:roof",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "roof",
+    "pavilion roof",
+    "plank roof"
+   ],
+   "picture": "inventory-1223/rivendell-roofs-1129-pavilion-roof-span",
+   "shows": "long low plank roof span with white flowers along the eaves",
+   "source": "meshy/rivendell-roofs-1129-pavilion-roof-span",
+   "take_of": "meshy/rivendell-roofs-1129-pavilion-roof-span-6k",
+   "verdict": "candidate",
+   "why": "replaced by the 6k span (data/asset-provenance.json)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

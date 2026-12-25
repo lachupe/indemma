@@ -10,6 +10,8 @@ func run() -> void:
 	voice_checks()
 	rest_checks()
 	fallback_checks()
+	own_only_checks()
+	special_checks()
 	shipped_checks()
 	shot_checks()
 	end_test(0)
@@ -34,6 +36,7 @@ func rest_checks() -> void:
 	check(voices.said(MobVoices.HURT, "a grey wolf", 10.5, true) == "mob.hurt.beast.wolf.heavy", "a heavy blow cries out even while it rests")
 	check(not voices.said(MobVoices.DEATH, "a grey wolf", 10.1).is_empty(), "a death cry never waits")
 	check(not voices.said(MobVoices.HURT, "a brown bear", 10.5).is_empty(), "each mob rests on its own")
+	check(voices.said(MobVoices.ATTACK, "grey wolf", 10.5).is_empty(), "a mob rests by its name with or without the article")
 	voices.forget()
 	check(not voices.said(MobVoices.ATTACK, "a grey wolf", 10.1).is_empty(), "a new room forgets the rests")
 
@@ -66,6 +69,39 @@ func fallback_checks() -> void:
 	check(sounds.heard_on(MobVoices.resolve_event(sounds, voices.said(MobVoices.HURT, "a brown bear", 0.0, true))) == "bear.hurt.heavy",
 		"a voice's own heavy cry still wins over its kind's heavy cry")
 
+func special_checks() -> void:
+	var voices: MobVoices = made()
+	var details: Dictionary[String, String] = {"web-start": "web", "web": "web", "wind": "wind", "shriek": "shriek", "roar": "roar",
+		"howl": "howl", "far-howl": "howl_far", "whip": "whip", "tail": "tail"}
+	for detail: String in details:
+		check(MobVoices.special_event(detail) == "mob.special." + details[detail], "%s is mob.special.%s" % [detail, details[detail]])
+		check(voices.said_special(detail, "a creature nobody knows", "", 0.0) == "mob.special." + details[detail], "%s needs no race" % detail)
+	check(MobVoices.special_event("mystery").is_empty(), "an attack this client does not know has no event")
+	check(voices.said_special("wind", "you", "", 0.0).is_empty(), "the player's own character is never a mob")
+	voices.special_spoken("web-start", "a grey wolf", "you", 10.0)
+	check(voices.said_special("web", "a grey wolf", "you", 11.0).is_empty(), "a web after its start is the same attack")
+	check(not voices.said_special("web", "a grey wolf", "a tall man", 11.0).is_empty(), "the same creature webbing somebody else is another attack")
+	check(not voices.said_special("web", "a brown bear", "you", 11.0).is_empty(), "another creature's is its own")
+	check(not voices.said_special("web", "a grey wolf", "you", 10.0 + MobVoices.SPECIAL_RESTS["web"]).is_empty(), "a later one sounds")
+	voices.special_spoken("wind", "a grey wolf", "", 10.0)
+	check(not voices.said_special("wind", "a grey wolf", "", 10.0).is_empty(), "two winds are two sounds")
+	voices.forget()
+	check(not voices.said_special("web", "a grey wolf", "you", 11.0).is_empty(), "a new room forgets them")
+	check(MobVoices.way_of("east") == Vector3.RIGHT and MobVoices.way_of("north") == Vector3.FORWARD and MobVoices.way_of("up") == Vector3.UP, "east is +x, north is -z")
+	check(MobVoices.way_of("sideways") == Vector3.ZERO, "no such way")
+
+func own_only_checks() -> void:
+	var files: Dictionary = {"files": ["a.ogg"]}
+	var sounds := SoundCatalogue.new({"wolf.notice": files, "beast.notice": files, "beast.idle": files, "undead.attack": files},
+		SoundCatalogue.FILES, ReactionRules.of_text("#reaction mob.notice.beast.wolf sound=wolf.notice\n#reaction mob.notice.beast sound=beast.notice\n#reaction mob.idle.beast sound=beast.idle\n#reaction mob.attack.undead sound=undead.attack"))
+	var voices: MobVoices = made()
+	var heard: Callable = func(moment: String, mob: String) -> String:
+		return sounds.heard_on(MobVoices.resolve_event(sounds, voices.said(moment, mob, 0.0)))
+	check(heard.call(MobVoices.NOTICE, "a grey wolf") == "wolf.notice", "a voice with its own notice plays it")
+	check(heard.call(MobVoices.NOTICE, "a brown bear") == "", "one without is silent, not its kind's")
+	check(heard.call(MobVoices.IDLE, "a grey wolf") == "", "nor does it idle with its kind's")
+	check(heard.call(MobVoices.NOTICE, "a wight") == "" and heard.call(MobVoices.IDLE, "a wight") == "", "nor with its attack cry")
+
 func shipped_checks() -> void:
 	var sounds: SoundCatalogue = SoundCatalogue.shipped()
 	var table: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(MobVoices.TABLE)), "races")
@@ -74,6 +110,24 @@ func shipped_checks() -> void:
 		var voice: String = str(table[race])
 		var id: String = sounds.heard_on(MobVoices.ATTACK + SoundCatalogue.PART + voice)
 		check(not sounds.playable(id).is_empty(), "race %s (%s) has an attack cry with a file" % [race, voice])
+		for moment: String in MobVoices.OWN_ONLY:
+			var own: String = sounds.heard_on(MobVoices.resolve_event(sounds, moment + SoundCatalogue.PART + voice))
+			var kind: String = moment.get_slice(SoundCatalogue.PART, 1)
+			check(own.is_empty() or (own.ends_with(SoundCatalogue.PART + kind) and not sounds.playable(own).is_empty()),
+				"race %s (%s) has a take of its own for %s or none: %s" % [race, voice, moment, own])
+	var wanted: Dictionary[String, Array] = {"troll": ["mob.troll.notice", "mob.troll.idle"], "wolf": ["mob.wolf.notice", "mob.wolf.idle"],
+		"undead": ["mob.undead.notice", "mob.undead.idle"]}
+	for race: String in ["cat", "badger", "animal"]:
+		wanted[race] = ["mob.beast.notice", ""]
+	wanted["bear"] = ["", "mob.beast.idle"]
+	for race: String in ["boar", "rat", "bat", "bird"]:
+		wanted[race] = ["", ""]
+	for race: String in wanted:
+		check(table.has(race), "the table has the race %s" % race)
+		for index: int in 2:
+			var moment: String = [MobVoices.NOTICE, MobVoices.IDLE][index]
+			var own: String = sounds.heard_on(MobVoices.resolve_event(sounds, moment + SoundCatalogue.PART + str(table.get(race, ""))))
+			check(own == wanted[race][index], "%s of %s is '%s', not '%s'" % [moment, race, wanted[race][index], own])
 
 func shot_checks() -> void:
 	var engine := SoundEngine.new(SoundSettings.new(PATH, false), true)

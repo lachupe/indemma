@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:elven-wall-4",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "elven wall",
+    "wall panel",
+    "wall"
+   ],
+   "picture": "inventory-1223/elven-wall-panel",
+   "shows": "flat pale elven wall panel with a faint arched frieze",
+   "source": "meshy/elven-wall-panel",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

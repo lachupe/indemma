@@ -45,7 +45,7 @@ CLASS = re.compile(r"^class_name\s+(\w+)", re.M)
 # src/ files that name a twinned file and keep other JSON reads, each counted (a ratchet: only down, never a new file): the line
 # counts of PARSE in the file and what they read.
 ALLOWED = {
-    "tools/found_gd/layout/found_layer.gd": (2, "found.json (the found layer, an input in git) and found_land.json (the found tool's, not twinned)"),
+    "tools/found_gd/layout/found_layer.gd": (1, "found.json (the found layer, an input in git)"),
 }
 
 
@@ -173,7 +173,7 @@ class WorldPackTwins(unittest.TestCase):
 
     def test_no_twin_written_in_gdscript(self):
         allowed = {"tools/found_gd/layout/space_rules_load.gd", "src/runtime/core/gpu_readback.gd", "tests/held_floor_land_smoke.gd",
-                   "tests/ledge_rock_smoke.gd"}
+                   "tests/ledge_rock_smoke.gd", "tests/door_leaf_fit_smoke.gd"}
         found = []
         for top in ("tests", "tools", "src", "bake"):
             for folder, _dirs, files in os.walk(os.path.join(ROOT, top)):
@@ -188,6 +188,14 @@ class WorldPackTwins(unittest.TestCase):
     def test_no_json_parse_of_twinned_files_in_src(self):
         """Ratchet 0: src/ reads a twinned file through WorldPack alone."""
         self.assertEqual(offenders(), [])
+
+    def test_a_compressed_file_is_read_by_one_reader(self):
+        """Ratchet 0: the engine's compressed FileAccess answers a damaged block as good data; src/ reads through CompressedFile."""
+        found = [rel for rel, code in _sources(ROOT).items() if any("open_compressed(" in line for line in code)]
+        with open(os.path.join(ROOT, "src", "shared", "map", "world_pack.gd"), encoding="utf-8") as handle:
+            if "open_compressed(" in handle.read():
+                found.append("src/shared/map/world_pack.gd")
+        self.assertEqual(found, [])
 
     def test_forbid_catches_the_old_way(self):
         with tempfile.TemporaryDirectory() as root:

@@ -32,10 +32,6 @@ const BANK_ARROW: float = 2.4
 ## The sides of a way, in Grid.OFFSETS' order.
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 
-## The baked `mouth` of the way into the cave `record` (the edge's portal, FEAT.224): "" where the bake set none or the edge is unbaked;
-## a raising mouth the land stage laid as a small hill is a hump (laid_value()); a way up out of a river at its bank side (BankMouth.way_of():
-## the bake's `banks` row, no edge on that side) a bank where the land stage seated its pocket in the bank (bake/planes/mouth_land.py
-## up_bank_mouths(), FIX.645), else none (the rock at the water, BankMouth.build()).
 static func mouth_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}) -> String:
 	if catalogue == null:
 		return ""
@@ -43,7 +39,7 @@ static func mouth_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	if way.has(BankMouth.SILL):
 		return BANK if not is_nan(seat_of(catalogue, record, way).x) else ""
 	var outside: String = str(way.get("room", ""))
-	if not catalogue.rooms.has(outside):
+	if not catalogue.room_table.has(outside):
 		return ""
 	var mouth: String = str(BakedEdges.portal_on(catalogue, outside, str(way.get("dir", "")), str(record.get("id", ""))).get("mouth", ""))
 	return laid_value(mouth, KeptClear.mouth_seats(catalogue), "%s:%s" % [outside, str(way.get("dir", ""))])
@@ -101,7 +97,7 @@ static func seat_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 ## same rock at the water (`water_rock`, BankMouth.build()), the dark opening cut into a bridge's abutment where the way's room of water lies
 ## under the deck (`abutment_opening`, build_abutment_opening(); the user, 2026-12-04, FIX.904), the dark opening behind the waterfall the way passes behind (`fall_opening`:
 ## Waterfalls.opening_mesh(), the user's standing rule: the falling water and its opening are the way in, never a rock or a door piece;
-## 16444 W), or nothing (`none`, with the bake's reason: a hand's outside: none, a gem is its front, under water). The game decides none of it.
+## 16444 W), or nothing (`none`, with the bake's reason: a hand's outside: none, a gem is its front). The game decides none of it.
 const INSET: String = "inset"
 const KNOB_LOOK: String = "knob"
 const BANK: String = "bank"
@@ -159,12 +155,10 @@ static func look_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 		found["clear"] = town_across(catalogue, way)
 	return found
 
-## Whether a town's or a village's footprint lies across the side `way` leaves its room by (104383 S into the Grey Havens: the rock stood
-## on the town's roofs): its mouth keeps its back on the side line (CLEAR), clear of the roofs. Where it stands, never what it is.
 static func town_across(catalogue: MapCatalogue, way: Dictionary) -> bool:
 	var room: String = str(way.get("room", ""))
 	var side: int = SIDES.find(str(way.get("dir", "")))
-	if not catalogue.rooms.has(room) or side < 0:
+	if not catalogue.room_table.has(room) or side < 0:
 		return false
 	var layout: MapLayout = catalogue.layout
 	var rect: Rect2 = layout.rect_of(room)
@@ -180,11 +174,7 @@ const KNOB: StringName = &"knob"
 
 ## The frame models that are a whole rock with a hole through it, which may stand free as a knob (data/props/mouth_frames.json ids).
 const KNOB_FRAMES: Array[String] = ["urgent_cave_mouth_overhang_rock", "opening_rockface_cleft_mouth", "p1_natural_rock_arch", "next_cave_mouth_rock_shoulder"]
-## The most a knob's model stands wide, tall and deep (units).
-## A rock with a little black entrance (the user, 2026-11-15: "a sort of small boulder/rock like thing with very little black entrance"),
-## 1.75 times the first small one (ADR 0401, the user 2026-12-16: "place the known icon. But possibly make it bigger, like 1.5-2 times
-## bigger, so that it is obvious, this is the cave, this is the entrance").
-const KNOB_MOST := Vector3(5.25, 4.2, 3.5)
+
 ## The knob's rock against the country's tint: the grey of the boulders along the rooms' sides (PortalIcon.build_cave_mouth()).
 const KNOB_TONE := Color(0.86, 0.85, 0.84)
 ## The most a knob stands in a room of a drawn place (an instance's ledge, a town's quay: no land of the world round it to tear, and
@@ -201,7 +191,7 @@ const FREE_FRAMES: Array[String] = ["rock_entrance_free"]
 const HAND_MOUTH: StringName = &"hand_mouth"
 
 ## The frame ({"model", "scale"}, as the bake's: MouthFrame.build()) of a knob, by `seed`: the closed rock (FREE_FRAMES) where installed,
-## scaled alike every way to stand within KNOB_MOST (on the world's land: the user's small boulder with a very little black entrance) or
+## scaled alike every way to stand within knob_most() (on the world's land: the user's small boulder with a very little black entrance) or
 ## KNOB_FREE (`free`: a room of a drawn place); else one of KNOB_FRAMES whose row and file are there, scaled alike across and up and
 ## squeezed to the depth; {} where none is installed.
 ## `hand`: the mouth model a hand gave the place (HAND_MOUTH; MAPEDIT.1049, the user of 106051 W's dark rock entrance: "nice. could be a
@@ -235,7 +225,7 @@ static func knob_frame(seed: int, free: bool = false, hand: String = "") -> Dict
 	for axis: int in range(3):
 		var span: Array = bounds.get(["x", "y", "z"][axis], [0.0, 1.0])
 		size[axis] = maxf(float(span[1]) - float(span[0]), 0.01)
-	var most: Vector3 = KNOB_FREE if free else KNOB_MOST
+	var most: Vector3 = KNOB_FREE if free else MouthFrame.knob_most()
 	var fit: float = minf(most.x / size.x, most.y / size.y)
 	if free:
 		fit = minf(fit, KNOB_FREE_GROW)
@@ -413,7 +403,7 @@ static func build_cave(icon: PortalIcon, record: Dictionary, across: float, deep
 		KNOB_LOOK:
 			build_knob(icon, look, bool(mouth["whole"]))
 		ABUTMENT:
-			build_abutment_opening(icon)
+			build_abutment_opening(icon, BridgeFace.over(catalogue, str(EntranceModels.way_of(catalogue, record, way).get("room", "")), ABUT_OPENING))
 		FALLS, NONE:
 			pass    # the waterfall draws the way in (the falling water and its dark opening, Waterfalls); `none`: the bake's reason
 		HOLE:
@@ -434,15 +424,7 @@ static func at_water(icon: Node) -> bool:
 	return str(icon.get_meta(MOUTH, "")) == "bank" or str(icon.get_meta(LOOK, "")) in [BANK, ABUTMENT]
 
 
-## The dark opening in a bridge's abutment (ABUTMENT, the bake's `abutment_opening`; the user, 2026-12-04, FIX.904: "Dark opening in the
-## abutment", over the rock at the waterline): the abutment's face stands BridgeAbutment.DEPTH into the river's cell from its bank's side
-## line, so the opening is drawn on that face, its sill at the water, never standing free in it: the one upright dark opening's drawing
-## (OpeningDark.arch_fan() and fan()) set in a block of the abutment's stone from the face back to the side line (where
-## BridgeAbutment draws the wall too, the block's face stands a hair behind its, ABUT_RECESS; a bridge with a model, or one in a place's own
-## frame, has none there, and the block is the abutment's face round the opening). Its foot at the water (WATER, ModelFooting.knob_on_land()),
-## its back on the side line (`mouth_front`, ModelFooting.to_side()). No leaf: the way's leaf is WayObject's.
-static func build_abutment_opening(icon: PortalIcon) -> void:
-	var depth: float = BridgeAbutment.DEPTH
+static func build_abutment_opening(icon: PortalIcon, depth: float) -> void:
 	var stone: Color = BridgeAbutment.colour_for("stone")
 	var wide: float = ABUT_OPENING.x + 2.0 * ABUT_STONE_MARGIN
 	var block := BoxMesh.new()
@@ -454,7 +436,7 @@ static func build_abutment_opening(icon: PortalIcon) -> void:
 	var dark: MeshInstance3D = icon.add_piece(fan, Transform3D(), OpeningDark.fan(stone), "Opening")
 	DrawReach.none(dark)
 	icon.set_meta(WATER, true)
-	icon.set_meta(KNOB, true)       # stood at the water by ModelFooting.knob_on_land(), as the rock at the water is
+	icon.set_meta(KNOB, true)
 	icon.set_meta(MIDDLE, 0.0)
 	icon.set_meta("mouth_front", depth)
 	icon.earthen = true

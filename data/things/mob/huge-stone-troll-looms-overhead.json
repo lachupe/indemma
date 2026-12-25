@@ -82,7 +82,22 @@
  "family": "mob",
  "id": "mob:huge-stone-troll-looms-overhead",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Granite_Hulk_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "troll",
+    "stone troll"
+   ],
+   "picture": "things/mob/huge-stone-troll-looms-overhead-model",
+   "shows": "stone troll, grey scaly skin, hide kilt",
+   "source": "tripo-studio/orcs-trolls-1/huge-stone-troll-looms-overhead",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "orcs-trolls-1",
@@ -93,7 +108,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "huge stone troll looms overhead"

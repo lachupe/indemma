@@ -37,10 +37,10 @@ class ToolUserView(unittest.TestCase):
         self.assertEqual((self.own / "vulkan/pipelines.cache").read_text(), "the tool's")
 
     def test_a_tool_never_vouches_for_the_players_start(self):
-        for name in ("warm_up_stamp.json", "start_record.json"):
+        for name in ("warm_up_stamp.json", "warm_up_stamp_note.json", "start_record.json"):
             (self.player / name).write_text("the player's")
         self.view()
-        for name in ("warm_up_stamp.json", "start_record.json"):
+        for name in ("warm_up_stamp.json", "warm_up_stamp_note.json", "start_record.json"):
             self.assertFalse((self.own / name).exists())
             (self.own / name).write_text("the tool's")
             self.assertEqual((self.player / name).read_text(), "the player's")

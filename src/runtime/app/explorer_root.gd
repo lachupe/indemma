@@ -2,11 +2,11 @@ class_name ExplorerRoot
 extends RefCounted
 
 
-const DemoEntryScript = preload("res://src/runtime/features/demo_entry.gd")
 const AccountScreenScript = preload("res://src/runtime/hud/account_screen.gd")
 const ProfileKnowledgeScript = preload("res://src/runtime/profile/profile_knowledge.gd")
 const ProfileRacesScript = preload("res://src/runtime/profile/profile_races.gd")
 const NotableMobsScript = preload("res://src/runtime/features/notable_mobs.gd")
+const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
 const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
 
 static func add_features(explorer: MapExplorer) -> void:
@@ -28,6 +28,8 @@ static func add_features(explorer: MapExplorer) -> void:
 	var inventory: Node = preload("res://src/runtime/hud/inventory.gd").new()
 	explorer.add_feature(inventory)
 	var char_items: CharItemsScript = inventory.get("char_items")
+	explorer.contexts.ui.sound.things.bind_items(char_items.item_event)
+	explorer.contexts.ui.sound.things.bind_commands(char_items.command_observed)
 	char_items.equipment_changed.connect(func(items: Array) -> void:
 		var light: Dictionary = RoomOccupantsBodies.set_player_equipment(explorer.occupants, items, [explorer.ghost], explorer.readers.classifier())
 		explorer.lighting.set_carried_light_color(MapExplorer.CarriedLight.light_color(light)))
@@ -41,9 +43,12 @@ static func add_features(explorer: MapExplorer) -> void:
 	explorer.thing_card.bind_keepers(keepers, trade_windows, explorer.keeper_roles)
 	trade_windows.state.keeper_answered.connect(func(_keeper: String, _role: String, _refused: bool, _words: String) -> void:
 		explorer.refresh_present.call_deferred())
-	var door_state: Node = preload("res://src/runtime/features/door_state.gd").new()
+	var door_state: DoorStateScript = DoorStateScript.new()
 	explorer.add_feature(door_state)
 	explorer.readers.doors = door_state
+	explorer.contexts.ui.sound.things.bind_doors(door_state.swung, door_state.lock_turned,
+		func() -> String: return door_state.local_of(explorer.contexts.map.catalogue(), door_state.room))
+	explorer.contexts.ui.sound.things.bind_sky(explorer.lighting.thundered)
 	explorer.readers.use_clock()
 	explorer.add_feature(FarWays.new())
 	var live_capture := LiveCapture.new()
@@ -65,9 +70,6 @@ static func add_features(explorer: MapExplorer) -> void:
 	explorer.guide.restarting = func() -> bool: return explorer.restarting
 	explorer.add_feature(explorer.guide)
 	explorer.add_feature(GroupAsks.new())
-	var demo_entry: DemoEntryScript = DemoEntryScript.new()
-	demo_entry.app = explorer
-	explorer.add_feature(demo_entry)
 
 static func register_settings(explorer: MapExplorer) -> void:
 	var store: Settings = explorer.settings
@@ -85,7 +87,7 @@ static func register_settings(explorer: MapExplorer) -> void:
 		PackedStringArray(["first_person"]))
 	store.section(&"guide", Settings.USER, explorer.guide.settings, explorer.guide.restore_settings)
 	store.section(&"hud", Settings.USER, func() -> Dictionary: return explorer.hud.settings(),
-		func(kept: Dictionary) -> void: explorer.hud.restore_settings(kept), PackedStringArray(["quick_actions"]))
+		func(kept: Dictionary) -> void: explorer.hud.restore_settings(kept), PackedStringArray(["quick_actions", "view"]))
 	store.section(&"log", Settings.USER, func() -> Dictionary: return explorer.console.settings(),
 		func(kept: Dictionary) -> void: explorer.console.restore_settings(kept))
 	store.section(&"sky", Settings.USER, func() -> Dictionary: return explorer.lighting.settings(),
@@ -102,6 +104,8 @@ static func register_settings(explorer: MapExplorer) -> void:
 		func(kept: Dictionary) -> void: explorer.hud.menu.registry.set_developer(TypedRead.flag(kept, "developer", false) or MenuRegistry.machine_developer()))
 	store.section(&"player_scripts", Settings.USER, func() -> Dictionary: return {"player_scripts": explorer.commands.scripts.allowed},
 		func(kept: Dictionary) -> void: explorer.commands.scripts.allowed = TypedRead.flag(kept, "player_scripts", false))
+	store.section(&"client_port", Settings.USER, explorer.client_port.settings, func(kept: Dictionary) -> void: explorer.client_port.restore(kept if explorer.persist_settings else {}))
+	store.section(&"mmapper_commands", Settings.USER, explorer.commands.engine.mmapper.settings, explorer.commands.engine.mmapper.restore)
 	store.section(&"hints", Settings.USER, func() -> Dictionary: return {"hint_hold": explorer.hud.hints.hold_seconds},
 		func(kept: Dictionary) -> void: explorer.hud.hints.hold_seconds = TypedRead.num(kept, "hint_hold", KeyHints.DEFAULT_HOLD))
 	store.section(&"theory_mobs", Settings.USER, func() -> Dictionary: return {"theory_mobs": explorer.theory_mobs()},
@@ -145,17 +149,15 @@ static func register_settings(explorer: MapExplorer) -> void:
 static func wire_controllers(explorer: MapExplorer) -> void:
 	explorer.start_controller.session_controller = explorer.session_controller
 	explorer.start_controller.profiles_controller = explorer.profiles_controller
-	explorer.start_controller.editor = explorer.editor
 	explorer.start_controller.loading_panel = explorer.loading_panel
 	explorer.start_controller.guide = explorer.guide
-	explorer.loading_panel.above_of = explorer.hud.fight_row
+	explorer.loading_panel.gate = explorer.hud.gate
 	explorer.loading_panel.let_in_offered = explorer.startup_watch.warmup.offers_let_in
 	explorer.loading_panel.let_in = explorer.startup_watch.warmup.let_in
 	explorer.hud.info.place_art.loader = KitLoad.late
 	explorer.zones.camera = explorer.camera_controller
 	var cameras: CameraController = explorer.camera_controller
 	cameras.walker = explorer.walker
-	cameras.editor = explorer.editor
 	cameras.discovery = explorer.discovery
 	var body: Contexts.BodyContext = explorer.contexts.body
 	body.host_set_zoom_base = func(value: float) -> void: explorer.zoom_base = value
@@ -182,6 +184,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	var session: Contexts.SessionContext = explorer.contexts.session
 	session.host_link = func() -> MumeLink: return explorer.link
 	session.host_auto_connect = func() -> bool: return explorer.auto_connect
+	session.host_link_held = explorer.startup_watch.holds_link
 	session.host_set_game_away = func(why: String) -> void: explorer.game_away = why
 	session.host_set_last_position = func(payload: Dictionary) -> void: explorer.last_remote_position = payload
 	session.host_set_remote_echo = func(on: bool) -> void: explorer.remote_echo = on
@@ -219,8 +222,8 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	link_session.char_sheet = explorer.char_sheet
 	link_session.char_modes = explorer.char_modes
 	link_session.examine_popup = explorer.examine_popup
-	link_session.editor = explorer.editor
 	link_session.main_menu = explorer.main_menu
+	explorer.main_menu.client_port = explorer.client_port
 	link_session.commands = explorer.commands
 	link_session.navigator = explorer.navigator
 	link_session.discovery = explorer.discovery
@@ -228,9 +231,19 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	link_session.profiles_controller = explorer.profiles_controller
 	explorer.inspector.root = explorer
 	explorer.inspector.error_ring = explorer.error_ring
-	explorer.inspector_attach.root = explorer
-	explorer.inspector_attach.session_controller = explorer.session_controller
-	explorer.inspector_attach.commands = explorer.commands
+	explorer.inspector.rules = explorer.commands.engine
+	explorer.game_hands.root = explorer
+	explorer.game_hands.session_controller = explorer.session_controller
+	explorer.game_hands.commands = explorer.commands
+	explorer.commands.scripts.visited = func() -> bool: return explorer.game_hands.visited()
+	explorer.commands.hands = explorer.game_hands
+	explorer.client_port.submit = explorer.session_controller.submit_typed
+	explorer.client_port.echoes = explorer.contexts.session.remote_echo
+	explorer.client_port.waits = explorer.session_controller.connect_wait_words
+	explorer.client_port.said.connect(func(text: String, bad: bool) -> void: explorer.console.write_notice(text, "#ef2929" if bad else ""))
+	explorer.console.shown.connect(explorer.client_port.hear)
+	explorer.console.line_shown.connect(explorer.client_port.hear_own)
+	explorer.commands.engine.mmapper.remember = func() -> void: explorer.contexts.ui.remember_settings()
 	var map: Contexts.MapContext = explorer.contexts.map
 	map.host_map_path = func() -> String: return explorer.map_path
 	map.host_overlay_path = func() -> String: return explorer.overlay_path
@@ -266,13 +279,6 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	session.host_set_knowledge = func(node: ProfileKnowledgeScript) -> void: explorer.knowledge = node
 	session.host_set_race_table = func(table: ProfileRacesScript) -> void: explorer.race_table = table
 	session.host_set_mume_upstream = func(state: String) -> void: explorer.mume_upstream = state
-	var writer: OverlayDocument = explorer.document
-	writer.editor = explorer.editor
-	writer.discovery = explorer.discovery
-	writer.walker = explorer.walker
-	writer.navigator = explorer.navigator
-	writer.camera_controller = explorer.camera_controller
-	writer.startup_watch = explorer.startup_watch
 	var loader: StartupWatch = explorer.startup_watch
 	loader.map_match = explorer.readers.map_match
 	loader.startup = explorer.startup
@@ -280,7 +286,6 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	loader.navigator = explorer.navigator
 	loader.discovery = explorer.discovery
 	loader.camera_controller = explorer.camera_controller
-	loader.editor = explorer.editor
 	loader.zones = explorer.zones
 	loader.mob_panel = explorer.mob_panel
 	loader.room_menu = explorer.room_menu
@@ -291,7 +296,6 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	players.main_menu = explorer.main_menu
 	players.navigator = explorer.navigator
 	players.camera_controller = explorer.camera_controller
-	players.editor = explorer.editor
 	players.commands = explorer.commands
 	players.loading_panel = explorer.loading_panel
 	var runner: CommandRunner = explorer.commands
@@ -313,20 +317,14 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	input.room_menu = explorer.room_menu
 	input.thing_card = explorer.thing_card
 	input.profiles_controller = explorer.profiles_controller
-	input.document = explorer.document
-	input.editor = explorer.editor
 	input.search = explorer.search
 	input.mob_panel = explorer.mob_panel
 	input.collector = explorer.collector
 	input.map_picker = explorer.map_picker
-	input.overlay_picker = explorer.overlay_picker
-	input.save_picker = explorer.save_picker
 	var found: DiscoveryController = explorer.discovery
 	found.walker = explorer.walker
 	found.zones = explorer.zones
-	found.editor = explorer.editor
 	found.navigator = explorer.navigator
-	found.document = explorer.document
 	found.mob_panel = explorer.mob_panel
 	found.main_menu = explorer.main_menu
 	found.camera_controller = explorer.camera_controller
@@ -341,13 +339,10 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	main.input_controller = explorer.input_controller
 	main.commands = explorer.commands
 	main.discovery = explorer.discovery
-	main.document = explorer.document
-	main.editor = explorer.editor
 	main.navigator = explorer.navigator
 	main.mob_panel = explorer.mob_panel
 	var menu: RoomMenu = explorer.room_menu
 	menu.commands = explorer.commands
-	menu.editor = explorer.editor
 	menu.walker = explorer.walker
 	menu.navigator = explorer.navigator
 	menu.camera_controller = explorer.camera_controller

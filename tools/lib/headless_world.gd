@@ -333,11 +333,11 @@ static func view_drawn(tree: SceneTree, app: MapExplorer, room: String, most_sec
 static func space_holding(catalogue: MapCatalogue, room: String) -> StringName:
 	var layout: MapLayout = catalogue.layout
 	var id: String = room
-	if not layout.rooms.has(id):
+	if not layout.room_table.has(id):
 		id = MapLayout.resolve_key(layout, room)
 		if id.is_empty():
 			id = catalogue.room_of_key(room)
-	return layout.space_of(id) if layout.rooms.has(id) else &""
+	return layout.space_of(id) if layout.room_table.has(id) else &""
 
 static func scratch() -> String:
 	var folder: String = OS.get_environment("TMPDIR")

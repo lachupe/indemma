@@ -38,7 +38,7 @@ def exempt_spans(g, ways):
     return out
 
 
-LINEAR = ("wall", "fence", "log", "block", "post", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean")
+LINEAR = ("wall", "fence", "log", "field_wall", "field_wall_short", "post", "wall_broken", "fence_fallen", "ruin_run", "ruin_breach", "ruin_run_numenorean")
 ON_LINE = 0.4
 
 
@@ -55,7 +55,8 @@ def body(g, p):
     file, _, made = name.partition(":")
     if kind != "kit" or file.startswith(side_kits.LOOK) or made in (side_kits.BOX, side_kits.LINED):
         return u, v, 0.0
-    lo, hi = side_kits.box(file)
+    cut = side_kits.cut_of(made)
+    lo, hi = side_kits.cut_box(file, cut) if cut else side_kits.box(file)
     along = 2.0 * p.ar / max(hi[0] - lo[0], 0.01) * (-1.0 if made == "m" else 1.0)
     cos, sin = math.cos(p.yaw), math.sin(p.yaw)
     ends = [g.uv(p.x + x * along * cos + z * p.deep * sin, p.y + x * along * sin - z * p.deep * cos) for x in (lo[0], hi[0]) for z in (lo[2], hi[2])]

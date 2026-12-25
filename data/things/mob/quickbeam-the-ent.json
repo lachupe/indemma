@@ -66,10 +66,27 @@
  "family": "mob",
  "id": "mob:quickbeam-the-ent",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Quickbeam_Rowan_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "quickbeam",
+    "ent",
+    "rowan",
+    "tree man"
+   ],
+   "picture": "inventory-1223/quickbeam-rowan-tripo",
+   "shows": "Quickbeam the ent: slim pale rowan man with leaf crown and red berries",
+   "source": "tripo-studio/supermobs-1119/quickbeam",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "quickbeam the ent"

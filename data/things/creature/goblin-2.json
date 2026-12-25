@@ -1,0 +1,30 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:goblin-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Goblin_Scout_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "goblin",
+    "orc",
+    "goblin scout"
+   ],
+   "picture": "inventory-1223/goblin-scout-meshy",
+   "shows": "hooded goblin in ragged cloak, front and back views",
+   "source": "meshy/orc-figures-goblin-scout",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -1,0 +1,27 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:boulders",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "boulders",
+    "rocks"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-rock-formation",
+   "shows": "cluster of dark angular boulders with moss",
+   "source": "meshy/shortlist-2026-10-07/rock-formation",
+   "take_of": "meshy/single-rock-formation",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

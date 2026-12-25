@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:orc-11",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "orc man",
+    "warrior",
+    "soldier"
+   ],
+   "picture": "inventory-1223/orc-warrior-male-meshy",
+   "shows": "heavy armoured orc man with black cloak, front and back views",
+   "source": "meshy/orc-figures-orc-warrior-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

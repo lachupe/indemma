@@ -1,8 +1,7 @@
-# tier: capture
+# tier: capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 extends "res://tests/test_support.gd"
 
 const SIDE: int = 256
-const TERRAIN_LAND_SHADER: Shader = preload("res://src/runtime/world/shaders/terrain_land.gdshader")
 const ROCK_COLOUR: Color = Color(0.3843, 0.3843, 0.3686, 1.0)
 
 var failed: bool = false
@@ -55,13 +54,8 @@ func measure_floor(terrain_type: int, floor_kind: int, tag: String) -> Dictionar
 	camera.look_at_from_position(camera.position, Vector3.ZERO, Vector3.UP)
 	camera.fov = 45.0
 	viewport.add_child(camera)
-	var material := ShaderMaterial.new()
-	material.shader = TERRAIN_LAND_SHADER
-	material.set_shader_parameter("terrain_type", terrain_type)
-	material.set_shader_parameter("floor_kind", floor_kind)
-	material.set_shader_parameter("ground_color", ROCK_COLOUR)
-	material.set_shader_parameter("map_origin", Vector2(5248.0, 1040.0))
-	material.set_shader_parameter("room_scale", Vector2.ONE)
+	var material := RoomAttach.ground_material(null, {"terrain_type": terrain_type, "floor_kind": floor_kind, "ground_color": ROCK_COLOUR,
+		"map_origin": Vector2(5248.0, 1040.0), "room_scale": Vector2.ONE})
 	var quad := MeshInstance3D.new()
 	var arrays: Array = GroundProducer.flat_arrays([Rect2(-8.0, -8.0, 16.0, 16.0)], 0.0)
 	var mesh := ArrayMesh.new()
@@ -90,11 +84,13 @@ func image_metrics(image: Image) -> Dictionary:
 	var lumas: Array[float] = []
 	var edge_sum: float = 0.0
 	var edge_count: int = 0
+	var luma_sum: float = 0.0
 	for y: int in range(margin, SIDE - margin):
 		for x: int in range(margin, SIDE - margin):
 			var c: Color = image.get_pixel(x, y)
 			var l: float = c.r * 0.299 + c.g * 0.587 + c.b * 0.114
 			lumas.append(l)
+			luma_sum += l
 			var cx: Color = image.get_pixel(x + 2, y)
 			var cy: Color = image.get_pixel(x, y + 2)
 			var lx: float = cx.r * 0.299 + cx.g * 0.587 + cx.b * 0.114
@@ -105,4 +101,4 @@ func image_metrics(image: Image) -> Dictionary:
 	var n: int = lumas.size()
 	var p10: float = lumas[int(n * 0.10)]
 	var p90: float = lumas[int(n * 0.90)]
-	return {"edge": edge_sum / float(maxi(edge_count, 1)), "span": p90 - p10, "p10": p10, "p90": p90}
+	return {"edge": edge_sum / float(maxi(edge_count, 1)), "span": p90 - p10, "p10": p10, "p90": p90, "mean": luma_sum / float(maxi(n, 1))}

@@ -106,7 +106,22 @@
  "family": "mob",
  "id": "mob:badger",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Grey_Brock_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "badger",
+    "wolverine"
+   ],
+   "picture": "things/mob/badger-model",
+   "shows": "badger with black and white striped face",
+   "source": "tripo-studio/beasts-2/badger",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "beasts-2",
@@ -117,7 +132,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "badger"

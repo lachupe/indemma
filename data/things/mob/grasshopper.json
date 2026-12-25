@@ -71,10 +71,27 @@
  "family": "mob",
  "id": "mob:grasshopper",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Green_Hopper_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "grasshopper",
+    "locust",
+    "insect",
+    "bug"
+   ],
+   "picture": "inventory-1223/green-hopper-tripo",
+   "shows": "green grasshopper",
+   "source": "tripo-studio/tc1223/finished/G15.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "grasshopper"

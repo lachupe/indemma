@@ -1,0 +1,46 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:forest-sentinel",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Forest_Sentinel_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "forest sentinel",
+    "treant",
+    "tree creature",
+    "ent",
+    "huorn",
+    "tree"
+   ],
+   "picture": "inventory-1223/forest-sentinel-meshy",
+   "shows": "tall thin tree creature of bare brown wood with branch spikes and root feet",
+   "source": "meshy/creature-forest-sentinel",
+   "verdict": "accepted"
+  },
+  {
+   "judged_by": "render",
+   "names": [
+    "ent",
+    "huorn",
+    "tree man"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-forest-sentinel-hal",
+   "shows": "leafless humanoid of twisted boughs with a hollow face",
+   "source": "meshy/shortlist-2026-10-07/forest-sentinel-hal",
+   "take_of": "meshy/creature-forest-sentinel",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

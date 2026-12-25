@@ -108,10 +108,25 @@
  "family": "mob",
  "id": "mob:brutish-forest-troll",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Bark_Prowler_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "forest troll"
+   ],
+   "picture": "inventory-1223/bark-prowler-tripo",
+   "shows": "forest troll, green-grey skin, bear pelt on shoulder, belt of skulls and bones",
+   "source": "tripo-studio/tc1222t/finished/T1-forest-troll.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "brutish forest troll"

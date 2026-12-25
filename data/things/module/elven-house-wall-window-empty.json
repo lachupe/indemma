@@ -41,7 +41,15 @@
     "pack": "wallkits"
    },
    "job": "ks2-024-elven-house-wall-window-empty",
+   "judged_by": "render",
    "md5": "22381f43e3472ac7b8a39236d7c326a1",
+   "names": [
+    "ruined elven window",
+    "window wall",
+    "ruined wall"
+   ],
+   "shows": "cream elven house wall with an empty pointed window, scorched and chipped",
+   "source": "meshy/ks2-024-elven-house-wall-window-empty",
    "verdict": "accepted",
    "when": "2026-11-12",
    "why": "installed scaled uniformly by height only (never per axis, cut or decimated); no rule uses it yet, the user sees the stills first"

@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:rock-lintel",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-ways/Way_Rock_Lintel.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "rock lintel",
+    "stone slab"
+   ],
+   "shows": "long rough grey slab of rock, the lintel over a way in",
+   "source": "meshy/way-rock-lintel",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

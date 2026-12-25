@@ -141,6 +141,12 @@ class LedgePoints(unittest.TestCase):
             for got, wanted in zip(legs, case["legs"], strict=True):
                 self.near(got, wanted, case["name"])
 
+    def test_a_course_never_falls_on_its_way_from_the_foot_to_the_top(self):
+        for case in self.cases:
+            course, _legs = ledge_course.planned(Grid(case["heights"]).at, self.way(case))
+            heights = [p[1] for p in course]
+            self.assertEqual(heights, sorted(heights), case["name"])
+
     def test_every_leg_is_on_the_land_from_a_door_to_its_tread(self):
         for case in self.cases:
             if not case["course"]:

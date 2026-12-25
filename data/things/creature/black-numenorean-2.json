@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:black-numenorean-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Black_Numenorean_Sorcerer_Male_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "black numenorean",
+    "sorcerer",
+    "mage",
+    "man"
+   ],
+   "picture": "inventory-1223/black-numenorean-sorcerer-male-meshy",
+   "shows": "pale long-haired man in black high-collared cape and long dark coat",
+   "source": "meshy/black-numenorean-figures-black-numenorean-sorcerer-male",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

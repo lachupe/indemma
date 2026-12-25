@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:dwarven-hold",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/town/meshy-dwarven/Blue_Mountains_Hold.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarven hold",
+    "blue mountains",
+    "mountain hall"
+   ],
+   "shows": "dwarven hold in a stepped blue-grey rock, a gate at its foot, the hold of the Blue Mountains seen from outside",
+   "source": "meshy/outside-blue-mountains-hold",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

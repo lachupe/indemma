@@ -193,7 +193,7 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 		# Mid-publish (the manifest not up yet) is not a broken install: with a whole install, play it (F10).
 		_unreached = _unreached or whole_install
 	else:
-		var why: String = await _signature_problem(base, base_reply)
+		var why: String = await _signature_problem(base, base_reply, LauncherPlan.MANIFEST)
 		if why.is_empty():
 			base_manifest = ReleaseManifest.parse(base_reply.body.get_string_from_utf8(), base.describe())
 		else:
@@ -203,7 +203,8 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 	var delta_installed: bool = installed != null and not installed.base.is_empty() \
 		and installed.release != installed.base
 	if delta != null and problems.is_empty():
-		var reply: LauncherSource.Reply = await delta.read(LauncherPlan.MANIFEST)
+		var delta_name: String = LauncherPlan.delta_manifest(platform)
+		var reply: LauncherSource.Reply = await delta.read(delta_name)
 		match reply.found:
 			LauncherSource.Found.MISSING:
 				if delta_installed:
@@ -217,7 +218,7 @@ func _install(base: LauncherSource, delta: LauncherSource, platform: String, win
 				else:
 					_say("note: " + unread)
 			_:
-				var why: String = await _signature_problem(delta, reply)
+				var why: String = await _signature_problem(delta, reply, delta_name)
 				if not why.is_empty():
 					problems.append("the delta: " + why)
 				else:
@@ -350,15 +351,15 @@ func game_running() -> String:
 ## match is read again once with the manifest, after `signature_retry_s`: tools/release/publish.py puts the new
 ## signature a moment before the new manifest, and a launcher reading in between holds a pair that does not match
 ## (FEAT.424, decided 2026-12-02). When the second pair is good, `manifest.body` becomes the manifest read then.
-func _signature_problem(source: LauncherSource, manifest: LauncherSource.Reply) -> String:
+func _signature_problem(source: LauncherSource, manifest: LauncherSource.Reply, name: String) -> String:
 	if keys.is_empty():
 		return "this launcher holds no release key"
 	for attempt: int in 2:
-		var reply: LauncherSource.Reply = await source.read(LauncherPlan.MANIFEST + LauncherSignature.SUFFIX,
+		var reply: LauncherSource.Reply = await source.read(name + LauncherSignature.SUFFIX,
 			SIGNATURE_CAP)
 		if reply.found == LauncherSource.Found.MISSING:
 			_unsigned = true
-			return "%s is not signed (no %s%s): refused" % [source.describe(), LauncherPlan.MANIFEST,
+			return "%s is not signed (no %s%s): refused" % [source.describe(), name,
 				LauncherSignature.SUFFIX]
 		if reply.found == LauncherSource.Found.FAILED:
 			_broke = true
@@ -372,7 +373,7 @@ func _signature_problem(source: LauncherSource, manifest: LauncherSource.Reply) 
 		var until: int = Time.get_ticks_msec() + int(signature_retry_s * 1000.0)
 		while Time.get_ticks_msec() < until:
 			await LauncherSource.next_frame()
-		var again: LauncherSource.Reply = await source.read(LauncherPlan.MANIFEST)
+		var again: LauncherSource.Reply = await source.read(name)
 		if again.found != LauncherSource.Found.THERE:
 			break
 		manifest.body = again.body

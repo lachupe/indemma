@@ -9,6 +9,7 @@ import io
 import json
 import mmap
 import pathlib
+import re
 import struct
 import sys
 
@@ -16,9 +17,14 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))  # the project, for the package bake
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import stale_imports  # noqa: E402
+import texture_imports as texture_rule  # noqa: E402
+
 from bake.shared import paths as store_paths  # noqa: E402
 
 ROOT = pathlib.Path(store_paths.ROOT)
+UID_LINE = re.compile(r'(?m)^uid="uid://([a-y0-8]+)"$')
 
 
 def read(path):
@@ -104,6 +110,34 @@ def resize(data, maximum):
         return output.getvalue(), "image/jpeg"
 
 
+def image_uid(picture):
+    res = texture_rule.res_path(picture)
+    value = int.from_bytes(hashlib.sha256(res.encode("utf-8")).digest()[:8], "big") & 0x7FFFFFFFFFFFFFFF
+    return stale_imports.uid_text(value)
+
+
+def write_import(picture, is_normal):
+    settings = picture.with_name(picture.name + ".import")
+    if not settings.exists():
+        uid = image_uid(picture)
+        template = texture_rule.IMPORT.replace('type="CompressedTexture2D"\n', 'type="CompressedTexture2D"\nuid="%s"\n' % uid)
+        settings.write_text(texture_rule.rewrite(template, is_normal, texture_rule.res_path(picture), texture_rule.wants_hq(picture)),
+                            encoding="utf-8")
+        return
+    text = settings.read_text(encoding="utf-8")
+    if UID_LINE.search(text):
+        return
+    line = 'uid="%s"\n' % image_uid(picture)
+    if re.search(r'(?m)^uid=".*"\n', text):
+        text = re.sub(r'(?m)^uid=".*"\n', line, text, count=1)
+    else:
+        anchor = re.search(r'(?m)^(?:type|importer)=.*\n', text)
+        head = text[:anchor.end()] if anchor else '[remap]\n\n'
+        rest = text[anchor.end():] if anchor else '\n' + text
+        text = head + line + rest
+    settings.write_text(text, encoding="utf-8")
+
+
 def write_model(source, output, textures):
     """Repack buffer views, replacing image bytes only; accessor/skin/animation data is unchanged."""
     data = source.read_bytes()
@@ -130,11 +164,13 @@ def write_model(source, output, textures):
     output.write_bytes(struct.pack("<III", 0x46546C67, 2, 28 + len(encoded) + len(binary)) +
                        struct.pack("<II", len(encoded), 0x4E4F534A) + encoded +
                        struct.pack("<II", len(binary), 0x004E4942) + binary)
-    # Replace extracted sidecars too: Godot preserves manually extracted images on GLB reimport.
+    normals = texture_rule.image_names(doc)[1]
     for index, (image, (pixels, mime)) in enumerate(zip(doc.get("images", []), textures)):
         name = image.get("name", str(index))
         ext = "png" if mime == "image/png" else "jpg"
-        output.with_name(f"{output.stem}_{name}.{ext}").write_bytes(pixels)
+        picture = output.with_name(f"{output.stem}_{name}.{ext}")
+        picture.write_bytes(pixels)
+        write_import(picture, index in normals)
 
 
 def build(rows, backup):

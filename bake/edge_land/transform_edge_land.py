@@ -1,19 +1,20 @@
 """The edges on the land (FEAT.517, FEAT.586): the edge table with each record that asked the land (the edge step's `land_if`,
-bake/edges/edge_pieces.py kind edge_land) answered by THIS bake's land, stored as `land_answer` pieces for the steps after the land's.
+bake/edges/edge_pieces.py kind edge_land) answered by THIS bake's land, stored as `land_answer` pieces for the steps after the land's, and
+every way through a side (`side_way`): the edge's side row, or the row of the alternative the answers pick.
 
     python3 -m bake.edge_land.transform_edge_land --map=M --stage=S [--store=P]
 
 An edge whose alternatives changed can ask the same questions. Reuse those answers without loading the map, the land
 or the other edges. An edit confined to non-realised rooms of an unchanged local frame uses the same land. The question
 itself includes the local face decision. A new question, a change to the frame or land, or incomplete history requires a
-fresh decision. Answers, the question lists, membership, counts and the cursor commit together.
+fresh decision. Answers, side rows, the question lists, membership, counts and the cursor commit together.
 """
 from __future__ import annotations
 
 import argparse
 import sys
 
-from bake.edge_land import land_cells_step, side_banks
+from bake.edge_land import land_cells_step, side_banks, side_way_pieces
 from bake.edges import edge_pieces
 from bake.inputs import input_view
 from bake.edge_land import answers as land_answers
@@ -25,15 +26,16 @@ from bake.props import kinds as props_kinds, pieces as props_pieces
 from bake.edge_land.land_cells import NoLand
 from bake.edge_land.side_banks import NoBanks
 from bake.layout_py import world_surface
-from bake.shared import land_surface_pieces
+from bake.shared import land_surface_pieces, room_ids
 
 NAME = "edge_land"
 FACE_INPUTS = "edge_land.inputs"
+BY_EDGE = ("edge", side_way_pieces.EDGE_ROW, edge_pieces.LAND)
 
 
 def inputs(stage):
     return ("room", "cell", "exit", "entry", layout_kinds.OUTPUT, layout_kinds.SPACE, layout_kinds.STOREY, layout_kinds.LAND, layout_kinds.ELEVATION,
-            "edge", edge_pieces.LAND, edge_pieces.TABLE, land_cells_step.kind(stage), side_banks.kind(stage),
+            "edge", side_way_pieces.EDGE_ROW, edge_pieces.LAND, edge_pieces.TABLE, land_cells_step.kind(stage), side_banks.kind(stage),
             land_surface_pieces.kind(stage), props_kinds.ROOM, people_pieces.KIND, layout_kinds.STAIR)
 
 
@@ -55,7 +57,7 @@ def faces_of(questions, map_path, land, props, people, front):
 
 def faces_key(reader, stage, map_path, ingested):
     from bake.shared import manifest
-    versions = reader.seqs([kind for kind in inputs(stage) if kind not in ("edge", edge_pieces.LAND, "entry", layout_kinds.OUTPUT)])
+    versions = reader.seqs([kind for kind in inputs(stage) if kind not in BY_EDGE + ("entry", layout_kinds.OUTPUT)])
     sources = {}
     if not ingested:
         import os
@@ -86,55 +88,71 @@ def local_moves(d, reader):
     return bool(moved)
 
 
-def alternate(reader, edge, entry, answers):
-    chosen = pick(entry, answers)
+def decided(reader, edge, entry, answers, row):
+    """(whether an alternative of the edge stands, its side row): `row`, the edge step's own, where none does; None for no row."""
+    chosen = pick(entry, answers) if entry else None
     if chosen is None:
-        return False
-    record, _ = chosen
+        return False, row
+    record, other = chosen
     source = reader.get("edge", edge)
     if not source or source["key"] != record["key"]:
         raise NoAlternative("edge_land: %s answered as %s" % (edge, record["key"]))
-    return True
+    return True, other or None
 
 
 def reuse(d, reader, context, say):
-    """A changed alternative can ask the same questions. Recheck that edge alone against its answers."""
+    """A changed alternative can ask the same questions. Recheck that edge alone against its answers. The map's ids and the list of the edges
+    are in `context`, so an edge here keeps its file key."""
     old = reader.get(FACE_INPUTS, FACES)
     if d.all or not old or old["context"] != context or not reader.get(ASKED, FACES):
         return
     if d.keys("entry") or d.keys(layout_kinds.OUTPUT):
         if not d.keys("entry") or not local_moves(d, reader):
             return
-    changes = {}
+    changes, rows = {}, {}
     counts = old["counts"]
-    pending = set(d.keys("edge")) | set(d.keys(edge_pieces.LAND))
+    pending = {edge for kind in BY_EDGE for edge in d.keys(kind)}
     for edge in pending:
+        source = reader.get("edge", edge)
+        if source is None:
+            return
         entry = reader.get(edge_pieces.LAND, edge)
         saved = reader.get(FACE_INPUTS, "edge/" + edge)
-        if not entry and not saved:
-            continue
-        if not entry or not saved or entry["questions"] != saved[0]:
-            return
-        answers = {q: reader.get(ANSWER, q) for q in saved[0]}
-        if None in answers.values():
-            return
-        chosen = alternate(reader, edge, entry, answers)
-        if chosen != saved[1]:
+        answers = {}
+        if entry or saved:
+            if not entry or not saved or entry["questions"] != saved[0]:
+                return
+            answers = {q: reader.get(ANSWER, q) for q in saved[0]}
+            if None in answers.values():
+                return
+        chosen, rows[source["key"]] = decided(reader, edge, entry, answers, reader.get(side_way_pieces.EDGE_ROW, edge))
+        if saved and chosen != saved[1]:
             changes[edge] = (saved[0], chosen)
             counts["answered"] += 1 if chosen else -1
     for edge, record in changes.items():
         d.put(FACE_INPUTS, "edge/" + edge, record)
+    for key, row in rows.items():
+        if row is None:
+            d.remove(side_way_pieces.KIND, key)
+        else:
+            d.put(side_way_pieces.KIND, key, side_way_pieces.row_of(row))
     if changes:
         d.put(FACE_INPUTS, FACES, old)
-    d.done()
-    say("edge_land: %d changed question lists checked, no land or face queries" % len(pending))
+    put = d.done()
+    say("edge_land: %d changed edges checked, no land or face queries; pieces %d changed, %d the same, %d removed" % (
+        len(pending), put["changed"], put["same"], put["removed"]))
     return dict(counts, moved=0, read_back=True, visited=len(pending))
+
+
+def anchor_rooms(reader, meta):
+    """{MMapper id: {name, at}} of the rooms in the cells that the land's anchors name: all that world_surface.fits_rooms() asks of a map."""
+    cells = {"%s,%s,0" % (anchor.get("x"), anchor.get("y")) for anchor in meta.get("anchors") or () if isinstance(anchor, dict)}
+    rows = [reader.get(room_ids.KIND, key) for cell in sorted(cells) for key in reader.get("cell", cell) or ()]
+    return {str(row["map_id"]): {"name": row["name"], "at": [row["x"], row["y"], row["z"]]} for row in rows}
 
 
 def run_step(store, map_path, stage, say=print, ask=None, *, ingested=False):
     """Use queued alternatives before loading a map, terrain, or all the questions."""
-    from bake.inputs import room_reading
-    from bake.shared import keys as keys_mod
     from bake.shared.dirty import Dirty
     from bake.shared.store import canon, load
     reader = store.reader()
@@ -145,12 +163,10 @@ def run_step(store, map_path, stage, say=print, ask=None, *, ingested=False):
     result = reuse(d, reader, context, say)
     if result is not None:
         return result
-    mm = room_reading.load(map_path)
-    keys = {str(i): k for i, k in keys_mod.overlay_keys(mm).items()}
     reader = store.reader()
     land = land_surface_pieces.of_reader(reader, stage)
     meta = land.read_json("world.json")
-    if not world_surface.fits_rooms(meta, mm):
+    if not world_surface.fits_rooms(meta, anchor_rooms(reader, meta)):
         raise world_surface.NoLand("land at store:land_surface.%s does not fit this map" % stage)
     entries = reader.all(edge_pieces.LAND)
     questions = sorted({q for entry in entries.values() for q in entry["questions"]})
@@ -170,7 +186,7 @@ def run_step(store, map_path, stage, say=print, ask=None, *, ingested=False):
         answers.update({q: load(held[q]) for q in faces})
     else:
         people = people_pieces.doc_of(reader)
-        front = stair_pieces.ids_of(reader, {k: i for i, k in keys.items()})
+        front = stair_pieces.ids_of(reader)
         props = props_pieces.rooms_of(reader)
         if faces:
             answers.update(ask(faces, map_path, land, props) if ask else faces_of(faces, map_path, land, props, people, front))
@@ -189,11 +205,17 @@ def run_step(store, map_path, stage, say=print, ask=None, *, ingested=False):
         moved += 1
     changed = 0
     stale = set(reader.keys(FACE_INPUTS)) - {FACES}
+    rows = reader.all(side_way_pieces.EDGE_ROW)
     for edge, entry in entries.items():
-        chosen = alternate(reader, edge, entry, answers)
+        chosen, rows[edge] = decided(reader, edge, entry, answers, rows.get(edge))
         changed += chosen
         stale.discard("edge/" + edge)
         d.put(FACE_INPUTS, "edge/" + edge, [entry["questions"], chosen])
+    sides = {row["key"]: side_way_pieces.row_of(row) for row in rows.values() if row is not None}
+    for key, row in sides.items():
+        d.put(side_way_pieces.KIND, key, row)
+    for key in set(reader.keys(side_way_pieces.KIND)) - set(sides):
+        d.remove(side_way_pieces.KIND, key)
     for key, view in reader.all(layout_kinds.OUTPUT).items():
         frame = local_frame(view)
         if frame:
@@ -204,9 +226,10 @@ def run_step(store, map_path, stage, say=print, ask=None, *, ingested=False):
     counts = dict(asked=len(entries), questions=len(questions), faces=len(faces), answered=changed)
     d.put(FACE_INPUTS, FACES, dict(context=context, counts=counts))
     d.done()
-    say("edge_land: %d records asked the land (%d questions, %d faces %s, %d answers moved); %d answered other than no land -> store" % (
+    say("edge_land: %d records asked the land (%d questions, %d faces %s, %d answers moved); %d answered other than no land; "
+        "%d ways through a side -> store" % (
         len(entries), len(questions), len(faces), "read back" if read_back or not faces else "laid out", moved,
-        changed))
+        changed, len(sides)))
     return dict(counts, moved=moved, read_back=read_back, visited=len(entries))
 
 

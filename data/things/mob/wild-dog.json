@@ -94,7 +94,24 @@
  "family": "mob",
  "id": "mob:wild-dog",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Feral_Canid_Tripo.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "dog",
+    "wild dog",
+    "stray dog",
+    "cur"
+   ],
+   "picture": "things/mob/wild-dog-model",
+   "shows": "thin scruffy brown wild dog",
+   "source": "tripo-studio/beasts-2/wild-dog",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [
   {
    "batch": "beasts-2",
@@ -105,7 +122,7 @@
   }
  ],
  "prompts": [],
- "status": "pictured",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "wild dog"

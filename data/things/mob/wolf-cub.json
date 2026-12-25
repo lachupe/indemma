@@ -92,10 +92,28 @@
  "family": "mob",
  "id": "mob:wolf-cub",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Lupine_Whelp_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "wolf",
+    "wolf cub",
+    "whelp",
+    "puppy",
+    "dog"
+   ],
+   "picture": "inventory-1223/lupine-whelp-tripo",
+   "shows": "young grey-brown wolf, standing",
+   "source": "tripo-studio/tc1223/finished/P2.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "wolf cub"

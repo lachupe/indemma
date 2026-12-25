@@ -316,6 +316,7 @@ func request_checks() -> void:
 	reader.playing = true
 	reader.quiet = 1
 	reader.may_send = func() -> bool: return driving[0]
+	settle_reads_at_once(reader)
 	# MMapper answers each quiet command at once.
 	reader.send_package = func(package: String, payload: Variant) -> void:
 		if package == Protocol.MMAPPER_INPUT_QUIET:

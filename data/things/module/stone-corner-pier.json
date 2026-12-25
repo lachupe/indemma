@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:stone-corner-pier",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/mannish/corner.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "stone corner pier",
+    "corner post",
+    "pillar"
+   ],
+   "shows": "square pier of rough brown-grey field stones with two flat bands, the corner of the Mannish stone walls",
+   "source": "meshy/kit-mannish/corner",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

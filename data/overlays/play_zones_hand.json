@@ -12,6 +12,17 @@
 			"reason": "FEAT.268 first proof (the user, 2026-11-13): \"a single great spring of fifty feet\", \"extremely slender\": the people small on the narrow deck over the abyss, the play strip mid-span",
 			"author": "Claude (FEAT.268 worker) for the user",
 			"made": "2026-11-24"
+		},
+		{
+			"id": "PZ.peak-112047",
+			"place": "Forested Mountain Peak",
+			"scale": 1.0,
+			"rooms": {
+				"mume:5503141": {"zone": {"disc": {"at": [0.0, 0.0], "radius": 2.2}}, "note": "people full size; the walking area narrowed from the radius 4 disc so the trees stand over the floor and not only on the rim"}
+			},
+			"reason": "MAPEDIT.1159 rework 2026-12-24 (the user: \"room name say this is a peak, forested. I see none of this\"): the middle of the room was a bare rock clearing. Undo: delete this row",
+			"author": "Claude (map-edit worker)",
+			"made": "2026-12-24"
 		}
 	]
 }

@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:swan",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Swan_Meshy.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "swan",
+    "mute swan"
+   ],
+   "picture": "creatures/night/swan",
+   "shows": "white swan sitting",
+   "source": "meshy/creatures-night/swan",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

@@ -79,8 +79,8 @@ static func level_floor(layout: MapLayout, id: String) -> bool:
 		and absf(layout.ground.raise_of(id)) <= SAME and not layout.deathtrap(id)
 
 static func joined_across(catalogue: MapCatalogue, id: String, side: int, other: String) -> bool:
-	return other in ExitRule.of_room(catalogue.rooms, id, Grid.SIDES[side]) \
-		or id in ExitRule.of_room(catalogue.rooms, other, Grid.SIDES[(side + 2) % 4])
+	return other in catalogue.room_table.leads(id, Grid.SIDES[side]) \
+		or id in catalogue.room_table.leads(other, Grid.SIDES[(side + 2) % 4])
 
 static func eased_between(layout: MapLayout, id: String, other: String) -> bool:
 	if not LandRead.has_ledge(layout, id):

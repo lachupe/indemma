@@ -90,10 +90,45 @@
  "family": "mob",
  "id": "mob:thrakghash-of-the-mordor-flame",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Cave_Drillmaster_Dark_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "drillmaster",
+    "overseer",
+    "slaver",
+    "goblin"
+   ],
+   "picture": "inventory-1223/cave-drillmaster-dark-tripo",
+   "shows": "scarred orc with topknot, studded leather vest, keys and coiled rope, recoloured (dark)",
+   "source": "tripo-studio/tc1222f/finished/F06-orc-drillmaster.glb",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Cave_Drillmaster_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "orc",
+    "drillmaster",
+    "overseer",
+    "slaver",
+    "goblin"
+   ],
+   "picture": "inventory-1223/cave-drillmaster-tripo",
+   "shows": "scarred orc with topknot, studded leather vest, keys and coiled rope",
+   "source": "tripo-studio/tc1222f/finished/F06-orc-drillmaster.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "thrakghash of the mordor flame"

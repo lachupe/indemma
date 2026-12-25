@@ -80,10 +80,27 @@
  "family": "mob",
  "id": "mob:albino-salamander",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Pale_Axolotl_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "salamander",
+    "albino salamander",
+    "axolotl",
+    "newt"
+   ],
+   "picture": "inventory-1223/pale-axolotl-tripo",
+   "shows": "pink-white axolotl with red gills",
+   "source": "tripo-studio/tc1223/finished/F7.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "albino salamander"

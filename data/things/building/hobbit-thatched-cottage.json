@@ -26,7 +26,15 @@
     "pack": "meshy-community-hobbit-houses-2026-10-10"
    },
    "job": "storage/meshy/remesh-hobbit-thatched-cottage",
+   "judged_by": "render",
    "md5": "5e22c75b39e1c7c0e11f6601ed2a9224",
+   "names": [
+    "hobbit cottage",
+    "thatched cottage",
+    "hobbit house"
+   ],
+   "shows": "cream-walled hobbit cottage under a brown thatch with a tall chimney and an arched door",
+   "source": "meshy/remesh-hobbit-thatched-cottage",
    "verdict": "accepted",
    "when": "2026-10-10",
    "why": "Remeshed from the original download in place of the local decimation (the user: \"The models look so-so. Have you used meshy to downscale polygons?\"): one closed shell instead of hundreds of loose patches."

@@ -4,7 +4,9 @@ rooms behind a secret way. Made-up rooms, no map."""
 import json
 import os
 import sys
+import types
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -85,6 +87,36 @@ class BehindRooms(unittest.TestCase):
         catalogue = type("Catalogue", (), {"rooms": rooms({"1": {"west": way("2", secret=True), "south": way("3", secret=True),
                                                                   "north": way("4")}})})
         self.assertEqual(ground_model.secret_sides(catalogue, "1"), 0b1001)
+
+
+def watch_layout(case):
+    return types.SimpleNamespace(
+        doors=types.SimpleNamespace(front_ways={space["id"]: space["front"] for space in case["spaces"] if space["front"]}),
+        frames=types.SimpleNamespace(spaces={space["id"]: {"members": space["members"]} for space in case["spaces"]}, groups={}))
+
+
+class Watchers(unittest.TestCase):
+    def test_the_lists_are_the_ones_the_game_makes(self):
+        for case in read_fixture()["foot_watch"]:
+            with self.subTest(case["name"]):
+                found = ground_model.watchers(types.SimpleNamespace(rooms=rooms({rid: {} for rid in case["rooms"]})),
+                                              watch_layout(case), {space["id"]: [] for space in case["spaces"]})
+                self.assertEqual({space: list(held) for space, held in found.items()}, case["watch"])
+
+    def test_the_feet_the_bake_writes_carry_them(self):
+        case = read_fixture()["foot_watch"][0]
+        layout = watch_layout(case)
+        layout.claimed = types.SimpleNamespace(cells={ground_model.ml.WORLD: {(0, 0, 0): "s"}})
+        catalogue = types.SimpleNamespace(rooms=rooms({rid: {} for rid in case["rooms"]}))
+        rule = {"rects": [], "blend": False, "paint": True, "colour": None, "kind": 0}
+        with mock.patch.object(ground_model.ground_edges, "stands_on_land", return_value=False), \
+                mock.patch.object(ground_model.foot_read, "under_land", return_value=False), \
+                mock.patch.object(ground_model.layout_land, "ground_cells", side_effect=lambda _l, _s, cells: cells), \
+                mock.patch.object(ground_model.foot_read, "beside_rooms", return_value=[]), \
+                mock.patch.object(ground_model, "foot_rule", return_value=rule), \
+                mock.patch.object(ground_model, "foot_hidden", return_value=False):
+            made = ground_model.feet(catalogue, layout, {})
+        self.assertEqual(list(made["s"]["watch"]), ["1", "2"])
 
 
 if __name__ == "__main__":

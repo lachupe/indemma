@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "building",
+ "id": "building:boathouse",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "boathouse",
+    "boat house",
+    "shed"
+   ],
+   "picture": "inventory-1223/houses-1123-boat-house",
+   "shows": "dark timber boathouse with a hipped roof and a small jetty",
+   "source": "meshy/houses-1123/boat-house.glb",
+   "take_of": "meshy/models-1123/boat-house-v2.glb",
+   "verdict": "candidate"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

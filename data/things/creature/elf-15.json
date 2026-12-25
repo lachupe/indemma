@@ -1,0 +1,43 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:elf-15",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Elf_Scout_Male_2_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "scout"
+   ],
+   "picture": "inventory-1223/elf-scout-male-2-tripo",
+   "shows": "elf man with white-blond hair in cream and green, grey-blue eyes",
+   "source": "tripo-studio/player-bodies/pb12",
+   "verdict": "accepted"
+  },
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/players/Elf_Scout_Male_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elf",
+    "scout"
+   ],
+   "picture": "inventory-1223/elf-scout-male-tripo",
+   "shows": "elf man with white-blond hair in cream and green",
+   "source": "tripo-studio/player-bodies/pb12",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

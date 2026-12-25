@@ -124,6 +124,7 @@ func run() -> void:
 		and window.refresh_button.mouse_filter == Control.MOUSE_FILTER_STOP, "Refresh takes the pointer, never the keys")
 	check(window.button_for("stat") == null and window.button_for("score") == null, "no Stat or Score buttons (FEAT.30)")
 	var quiet: QuietRead = app.contexts.session.quiet
+	settle_reads_at_once(quiet)
 	check(quiet != null, "the session context carries the quiet reader")
 
 	# -- Not in the game: opening asks nothing, and says so --
@@ -221,6 +222,10 @@ func run() -> void:
 	check(progress.contains("TP 271,013 · 0 to level"), "tp from MMapper.Char.Level: %s" % progress)
 	check(window.dot_state("progress") == "fresh", "progress is green")
 
+	app.loading_panel.linger = 0.0
+	while app.loading_panel.visible:
+		await settle(1)
+	check(WindowPlace.top_band() == 0.0, "the loading line has gone before the page is measured: %s" % WindowPlace.top_band())
 	var prev_size: Vector2i = root.size
 	root.size = Vector2i(1280, 800)
 	app.hud.layout(Vector2(1280, 800))

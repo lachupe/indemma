@@ -1,0 +1,31 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:troll-7",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Troll_She_Female_Meshy.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "troll",
+    "she-troll",
+    "troll woman",
+    "female troll"
+   ],
+   "picture": "inventory-1223/troll-she-female-meshy",
+   "shows": "tall thin grey-green troll woman with long hair in a sack dress, front and back views",
+   "source": "meshy/troll-figures-troll-she-troll",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

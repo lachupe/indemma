@@ -97,10 +97,26 @@
  "family": "mob",
  "id": "mob:little-boy",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Barefoot_Lad_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "boy",
+    "little boy",
+    "child"
+   ],
+   "picture": "inventory-1223/barefoot-lad-tripo",
+   "shows": "boy, brown hair, brown tunic, grey trousers",
+   "source": "tripo-studio/tc1223/finished/P6.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "little boy"

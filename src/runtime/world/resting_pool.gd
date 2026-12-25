@@ -65,8 +65,7 @@ func wake(id: String) -> void:
 	var old: MapRoomView = window.views.get(id)
 	if old != null and old != view:
 		window.unwelcome(old)
-		window.retire(old)
-		window.erase_view(id)
+		window.replace_view(id)
 		local_spaces.settle_inside(id)
 	window.show_view(id, view)
 	if view.plan_pending:

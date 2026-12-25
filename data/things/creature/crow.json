@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:crow",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/meshy/Crow_Meshy.glb"
+   },
+   "judged_by": "source picture",
+   "names": [
+    "crow",
+    "raven"
+   ],
+   "picture": "creatures/night/crow",
+   "shows": "black crow perched",
+   "source": "meshy/creatures-night/crow",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

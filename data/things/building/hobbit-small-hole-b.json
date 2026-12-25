@@ -26,7 +26,15 @@
     "pack": "meshy-community-hobbit-houses-2026-10-10"
    },
    "job": "storage/meshy/remesh-hobbit-small-hole-b",
+   "judged_by": "render",
    "md5": "221e16d66e1340dcf028cc5792bad49d",
+   "names": [
+    "hobbit hole",
+    "small hobbit hole",
+    "round house"
+   ],
+   "shows": "small round hobbit house under a mossy cone roof, an arched door and cream walls",
+   "source": "meshy/remesh-hobbit-small-hole-b",
    "verdict": "accepted",
    "when": "2026-10-10",
    "why": "Remeshed from the original download in place of the local decimation (the user: \"The models look so-so. Have you used meshy to downscale polygons?\"): one closed shell instead of hundreds of loose patches."

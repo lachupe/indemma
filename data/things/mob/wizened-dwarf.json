@@ -82,10 +82,27 @@
  "family": "mob",
  "id": "mob:wizened-dwarf",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Hoary_Delver_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "dwarf",
+    "old dwarf",
+    "wizened dwarf",
+    "craftsman"
+   ],
+   "picture": "inventory-1223/hoary-delver-tripo",
+   "shows": "old dwarf with long white beard, blue hood, leather apron",
+   "source": "tripo-studio/tc1222/finished/C25-wizened-dwarf.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "wizened dwarf"

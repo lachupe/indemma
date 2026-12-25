@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "creature",
+ "id": "creature:warg-2",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Warg_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "warg",
+    "wolf"
+   ],
+   "picture": "tripo/warg-p1/model-rendered.webp",
+   "shows": "black gaunt warg with pale eyes and bared teeth",
+   "source": "tripo/warg-p1",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

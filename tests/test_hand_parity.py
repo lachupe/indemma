@@ -12,6 +12,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from bake.inputs import curtain_spec, ditch_spec, waterway_spec
 from bake.inputs import hand_layers  # noqa: E402
+from bake.layout_py import overlay_check  # noqa: E402
 import place_envelopes  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "parity", "hand_rows.json")
@@ -23,6 +24,7 @@ COPIES = {
     "curtain_fault": (curtain_spec.fault, True),
     "ditch_fault": (ditch_spec.ditch_fault, True),
     "waterway_fault": (waterway_spec.fault, True),
+    "water_dry": (lambda value: overlay_check.valid_value("water_dry", value), False),
     "envelope": (lambda value: place_envelopes.valid_envelope(value) == "", False),
     "envelope_side": (lambda value: place_envelopes.valid_side("east", value) == "", False),
 }

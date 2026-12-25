@@ -1,0 +1,28 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:log",
+ "jobs": [],
+ "models": [
+  {
+   "judged_by": "render",
+   "names": [
+    "log",
+    "mossy log",
+    "fallen log"
+   ],
+   "picture": "inventory-1223/shortlist-2026-10-07-a-dense-vibrant-emer",
+   "shows": "log covered in bright emerald moss",
+   "source": "meshy/shortlist-2026-10-07/a-dense-vibrant-emer",
+   "verdict": "candidate",
+   "why": "the green is too vivid (SHORTLIST.md)"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "modelled",
+ "subject": {}
+}

@@ -38,6 +38,10 @@ const LAUNCHER: String = "launcher"
 const MANIFEST: String = "manifest.json"
 
 
+static func delta_manifest(platform: String) -> String:
+	return "manifest-%s.json" % platform
+
+
 ## One file to fetch: where it comes from (`source`, under the name `remote`) and where it goes (`file`, relative to the
 ## install root), with the size and sha256 it must have.
 class Fetch:
@@ -114,6 +118,10 @@ static func make(installed: ReleaseManifest, base: ReleaseManifest, delta: Relea
 	elif delta != null and delta.base != base.release:
 		plan.notes.append("the delta %s is for base %s, the base is %s: ignored" % [delta.release, delta.base,
 			base.release])
+		laid_over = null
+	elif delta != null and not delta.platforms.is_empty() and platform not in delta.platforms:
+		plan.notes.append("the delta %s is for %s, not %s: ignored" % [delta.release, ", ".join(delta.platforms),
+			platform])
 		laid_over = null
 	var chosen: Array[ReleaseManifest.Entry] = []
 	var source_of: Dictionary[String, String] = {}

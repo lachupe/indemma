@@ -82,10 +82,27 @@
  "family": "mob",
  "id": "mob:grey-cloaked-man",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Grey_Shroud_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "assassin",
+    "master assassin",
+    "man",
+    "cloaked man"
+   ],
+   "picture": "inventory-1223/grey-shroud-tripo",
+   "shows": "pale man in black hood and clothes with grey cloak and daggers",
+   "source": "tripo-studio/tc1222t/finished/G11-master-assassin.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "grey-cloaked man"

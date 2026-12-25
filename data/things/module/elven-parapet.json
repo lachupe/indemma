@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "module",
+ "id": "module:elven-parapet",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/wallkits/low_walls/parapet-elven.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "elven parapet",
+    "parapet",
+    "city wall top"
+   ],
+   "shows": "white elven parapet with a carved leaf band and two pointed-arch merlons",
+   "source": "meshy/wall-elven-parapet",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

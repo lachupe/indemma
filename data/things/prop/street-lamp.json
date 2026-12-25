@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:street-lamp",
+ "jobs": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/props/meshy-elven/Elven_Street_Lamp.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "street lamp",
+    "lamp post",
+    "lantern"
+   ],
+   "shows": "slender grey elven lamp post with a curled arm and a hanging glass lantern",
+   "source": "meshy/elven-street-lamp",
+   "verdict": "accepted"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "installed",
+ "subject": {}
+}

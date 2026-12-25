@@ -97,10 +97,27 @@
  "family": "mob",
  "id": "mob:doorwarden",
  "jobs": [],
- "models": [],
+ "models": [
+  {
+   "installed": {
+    "asset": "assets/creatures/tripo/Gnarled_Doorkeep_Tripo.glb"
+   },
+   "judged_by": "render",
+   "names": [
+    "doorwarden",
+    "old man",
+    "gatekeeper",
+    "porter"
+   ],
+   "picture": "inventory-1223/gnarled-doorkeep-tripo",
+   "shows": "old door guard man, bald, blue tunic, brown waistcoat, keys at the belt",
+   "source": "tripo-studio/tc1223/finished/P9.glb",
+   "verdict": "accepted"
+  }
+ ],
  "pictures": [],
  "prompts": [],
- "status": "briefed",
+ "status": "installed",
  "subject": {
   "db": "data/mobs/mobs.json",
   "key": "doorwarden"

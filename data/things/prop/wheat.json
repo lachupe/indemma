@@ -1,0 +1,29 @@
+{
+ "active": {},
+ "aliases": [],
+ "briefs": [],
+ "decision": null,
+ "family": "prop",
+ "id": "prop:wheat",
+ "jobs": [],
+ "models": [
+  {
+   "deleted": "deleted 2026-12-23 by the user's word (\"Keep ours, drop and delete proposed one\")",
+   "judged_by": "render",
+   "names": [
+    "wheat",
+    "crops",
+    "field",
+    "grain"
+   ],
+   "picture": "inventory-1223/models1121-015-wheat-standing-patch",
+   "shows": "square patch of standing golden wheat",
+   "verdict": "deleted",
+   "was": "meshy/models1121-015-wheat-standing-patch"
+  }
+ ],
+ "pictures": [],
+ "prompts": [],
+ "status": "deleted",
+ "subject": {}
+}
