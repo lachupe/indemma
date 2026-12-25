@@ -61,6 +61,8 @@ func run() -> void:
 		map.index_room({"room_id": room, "server_id": str(SERVERS[room]), "name": "Street " + room,
 			"map_position_enu": [int(room) - 1, 0, 0],
 			"fields": {"terrain": ["CITY"], "mobflag": [], "description": ["A street."]}, "exits": exits})
+	var overlay := MapOverlay.new()
+	bake_made_up(map, overlay)
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -71,7 +73,7 @@ func run() -> void:
 	current_scene = app
 	await settle(3)
 	app.catalogue = map
-	app.overlay = MapOverlay.new()
+	app.overlay = overlay
 	app.window.configure(map, app.overlay, "1")
 	app.navigator.confirm_room("1", true)
 	await settle(3)
@@ -81,11 +83,13 @@ func run() -> void:
 	link.feed([position_of("2"), people()])
 	check(app.occupants.views.size() == PEOPLE, "the people are drawn: %d" % app.occupants.views.size())
 	var bare: Dictionary = places()
+	print("ground_entry_smoke: room ", app.body_view.body_room, " people ", bare.values())
 	var player_at: Vector3 = app.actor.position
 	var player_walked: bool = app.actor.moving()
 	check(player_walked, "the player walks into the next room")
 	link.feed([listing("2", true)])
 	check(walking() == 0, "nobody walks when the first listing of the room arrives: %d do" % walking())
+	print("ground_entry_smoke: lying ", app.objects_view.lying(), " people ", places().values())
 	check(shifted(bare) > 0, "and they are put off the heap's place at once")
 	check(app.actor.position == player_at and app.actor.moving() == player_walked, "the player's own walk goes on")
 
