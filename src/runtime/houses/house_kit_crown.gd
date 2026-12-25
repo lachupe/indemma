@@ -15,6 +15,8 @@ const DOOR_FOOT_META: StringName = &"house_kit_door_foot"
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const PROUD: float = 0.46
 const OLD: float = 0.55
+const GROUND_PARTS: Array[String] = ["home_foot", "home_foot_corner", "home_wood_stack"]
+const GROUND_STONE: String = "home_stone"
 const GOLDEN: float = 0.6180339887498949
 const LAP: float = 0.01
 const LAP_STEP: float = 0.016
@@ -150,6 +152,12 @@ static func portal_plan(space_id: String, way: String = "") -> Dictionary:
 static func gem_plan(space_id: String) -> Dictionary:
 	var src := outer_row(space_id)
 	return src if TypedRead.flag(src, "gem") else {}
+
+
+static func portal_ids() -> Array[String]:
+	var found: Array[String] = []
+	found.assign(_outer_spaces().keys())
+	return found
 
 
 static func has_space(space_id: String) -> bool:
@@ -492,6 +500,8 @@ static func _crown_material(kind: String, colour: String) -> Material:
 	var mat := HouseScans.material_for(kind, colour)
 	if TypedRead.flag(TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind), "courses") and mat is ShaderMaterial:
 		(mat as ShaderMaterial).set_shader_parameter("roof_courses", true)
+	if TypedRead.flag(TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), kind), "own_grain") and mat is ShaderMaterial:
+		(mat as ShaderMaterial).set_shader_parameter("own_grain", true)
 	return mat
 
 
@@ -721,11 +731,14 @@ static func _append_plan(src: Dictionary, shift: Vector3, body: Pour, foot: Pour
 		body.lanterns.append(at + shift)
 	for laid: HouseKitParts.Laid in filled.laid:
 		laid.vertices = Transform3D(Basis.IDENTITY, shift) * laid.vertices
-		body.lay(laid)
+		var held_by := TypedRead.text(TypedRead.dict_of(placements[laid.rows[0]]), "part")
+		(foot if held_by in GROUND_PARTS or laid.material == GROUND_STONE else body).lay(laid)
 	for at: int in placements.size():
 		var p := TypedRead.dict_of(placements[at])
 		var sz: Vector3 = _as_vec3(p.get("size"))
 		var kind: String = str(p.get("shape", "box"))
+		if kind == "anchor" and filled.taken.has(at):
+			continue
 		if kind != "hull" and (sz.x <= 0.001 or sz.y <= 0.001 or sz.z <= 0.001):
 			continue
 		var part: String = str(p.get("part", ""))
@@ -1290,7 +1303,7 @@ static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, cata
 	var panels := TypedRead.arr(src, "placements").filter(func(p: Dictionary) -> bool: return p.get("part") == "door_leaf")
 	if panels.size() != 1:
 		return false
-	var size := _as_vec3(TypedRead.arr(TypedRead.dict_of(panels[0]), "size"))
+	var planned := TypedRead.arr(src, "way_opening") if src.has("way_opening") else TypedRead.arr(TypedRead.dict_of(panels[0]), "size")
 	var faces := TypedRead.dict(row, "faces")
 	var inside := false
 	for key: String in faces:
@@ -1298,7 +1311,7 @@ static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, cata
 		if TypedRead.arr(src, "rooms").has(face.get("room")):
 			inside = face.get("dir") == src["door_side"] and TypedRead.flag(face, "exit")
 		var opening := WayObject.opening_of(row, key, catalogue)
-		if not is_equal_approx(size.x, _as_float(opening.get("width"))) or not is_equal_approx(size.y, _as_float(opening.get("height"))):
+		if not is_equal_approx(TypedRead.num_of(planned[0]), _as_float(opening.get("width"))) or not is_equal_approx(TypedRead.num_of(planned[1]), _as_float(opening.get("height"))):
 			return false
 	return inside and faces.size() == 2
 

@@ -1,0 +1,17 @@
+{
+ "name": "mapedit-20261224-old-farmhouse",
+ "who": "the user, 2026-12-24",
+ "rooms": [],
+ "spaces": {
+  "space:an-old-farmhouse": {
+   "replace": true,
+   "display": "instance",
+   "icon": "house",
+   "evidence": "MAPEDIT.387 (the user, 2026-11-07, \"make this an actual instance and a cottage i guess\"): the Old Farmhouse 11009 (6 rooms, entered north from the Farm Yard 11008) an instance, drawn as a house. Later (the user, 2026-12-24, \"go on and reshape all houses, forts, villages out there\"; of the side-by-side pictures of this house and the barn: \"Great barnhouses and farm houses, they look amazing\"): it is the kit's own farmhouse, data/house_kit/outer_crowns.json, a low thatched cottage for \"simple and rustic. It is lacking in maintenance\". Medieval_Cottage.glb, a tall town house a worker had picked, is no longer named here. Undo: put `model` res://assets/town/meshy-mannish/Medieval_Cottage.glb back"
+  }
+ },
+ "watch": [
+  11008,
+  11009
+ ]
+}

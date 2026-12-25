@@ -17,7 +17,12 @@ CAPS = {"beam": 48, "post": 150, "window": 900, "shutter_left": 200, "shutter_ri
         "chimney": 700, "inn_sign": 850, "eave_run": 500, "eave_corner": 250, "ridge_run": 300, "hip_run": 200, "valley_run": 200, "verge_run": 250,
         "verge_foot_left": 250, "verge_foot_right": 250, "spire": 200, "gable_light": 500,
         "fort_old_watchtower": 5200, "fort_ranger_house": 10600, "fort_lone_lands_walls": 22000, "fort_lone_lands_keep": 28500, "fort_lone_lands_yard": 6500,
-        "fort_river_fort": 18500, "fort_door": 520}
+        "fort_river_fort": 18500, "fort_door": 520,
+        "home_thatch_run_narrow": 1200, "home_thatch_run_wide": 1450, "home_thatch_gable_narrow": 950, "home_thatch_gable_wide": 1100,
+        "home_thatch_half_narrow": 1050, "home_thatch_half_wide": 1250, "home_timber": 44, "home_log_wall": 320, "home_log_corner": 300, "home_log_gable": 300,
+        "home_log_gable_half": 200, "home_board_wall": 170, "home_board_gable": 430, "home_board_gable_half": 470, "home_lap_wall": 180, "home_lap_gable": 240,
+        "home_lap_gable_half": 150, "home_foot": 240, "home_foot_corner": 150, "home_window": 350, "home_door_frame": 300, "home_barn_door_frame": 340,
+        "home_hatch": 300, "home_porch": 870, "home_dormer": 870, "home_chimney": 950, "home_wood_stack": 730}
 
 
 def files_of(name: str, spec: dict) -> list[str]:
