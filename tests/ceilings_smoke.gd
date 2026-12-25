@@ -33,6 +33,11 @@ func crowned_rooms() -> Dictionary[String, PackedStringArray]:
 func run() -> void:
 	check(RoomCeiling.kind_of(SkyRule.UNDERGROUND, "natural", "", "") == RoomCeiling.ROCK, "A cave has rock over it")
 	check(RoomCeiling.kind_of(SkyRule.UNDERGROUND, "worked", "worked", "") == RoomCeiling.HEWN, "A hall cut into the rock has a hewn vault")
+	check(is_equal_approx(RoomCeiling.skirt_start(2.08, 4.15, 0.0, true, -1.0), 2.05), "A worked room's wall lower than its ceiling is met by the skirt over its whole height")
+	check(is_equal_approx(RoomCeiling.skirt_start(0.9, 4.15, 0.0, false, -1.0), 2.85), "A low rail on an open side keeps the capped skirt and is not closed to the ceiling")
+	check(is_equal_approx(RoomCeiling.skirt_start(2.08, 4.15, 0.0, false, -1.0), 2.85), "A natural room's skirt is capped")
+	check(is_equal_approx(RoomCeiling.skirt_start(2.08, 4.15, 0.0, true, 3.0), 2.95), "A lower room beyond sets the skirt")
+	check(is_equal_approx(RoomCeiling.skirt_start(0.0, 4.15, 0.0, true, -1.0), -1.0), "A side with no wall has no skirt")
 	var posted := MapRoomView.new()
 	posted.bake_sides = [{"top": 4.4, "own_top": 4.15}, {"top": 4.4}, {"top": 4.4, "own_top": 4.15, "storey_top": 9.2}] as Array[Dictionary]
 	check_eq(RoomBuild.wall_top(posted, 0), 4.4, "A wall's top for a roof counts the posts at its ends")
@@ -958,13 +963,15 @@ func survey_risen(window: MapWindow, world: MapCatalogue) -> Dictionary:
 				var said: float = RoomCeiling.vault_height(plan, 0.0)
 				var middle: float = height_over(view, Vector2.ZERO)
 				found["ridges_apart"] += int(middle != INF and absf(middle - said) > 0.6)
-		if float(plan.get("lift", 0.0)) <= 0.0:
+		if float(plan.get("lift", 0.0)) <= 0.0 and str(plan.get("family", "")) != "worked":
 			continue
 		found["rooms"] += 1
 		for side: int in range(4):
 			if plan["room_sides"][side] != RoomCeiling.WALL or side >= view.wall_groups.size():
 				continue
 			var top: float = RoomSides.side_top(view, side, false)
+			if top <= 0.0 and float(plan.get("lift", 0.0)) <= 0.0:
+				continue
 			top -= GroundHeight.room_lift_at(view.ground_facts.relief, Vector2(RoomCeiling.NORMALS[side].x, RoomCeiling.NORMALS[side].z) * Grid.SIZE * 0.5) if top > 0.0 else 0.0
 			var meets: float = float(plan["tops"][side]) * scale
 			if top >= meets - 0.1:
