@@ -17,7 +17,7 @@ branch: "fix/1251-refix-1224"
 worktree: "mume3d-refix-d"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-d", "branch": "fix/1251-refix-1224", "started": "2026-12-24T17:57:01Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "agy-ca702afd"]
-review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "28359efba8", "verdict": "hold", "check": ["tile_store_smoke"], "source": "storage/verify-queue/review-repaired-1225.md", "holders": ["indemma-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "eab1fa2129a8", "verdict": "land", "check": ["tile_store_smoke"], "source": "storage/verify-queue/review-repaired-1225.md", "held_by": ["indemma-reviewer-1225"], "answers": "origin/main merged; branch const renamed CAVE_TOP_SHADER, no duplicate; fades() and cuts() keep SCAN_SHADER and the cave top; stone arrays have one owner (RockMass), CaveShellDraw.pictures() reads it", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1251 — A cave junction's shell is drawn in five different materials (60833 Junction in the Chasm Trail)
@@ -106,4 +106,17 @@ Rework 2026-12-24, branch fix/1251-refix-1224 @ 8f568dc854. Cause (read from cod
 - check: tile_store_smoke
 - source: storage/verify-queue/review-repaired-1225.md
 - holders: indemma-reviewer-1225
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Independent review 2026-12-25 · eab1fa2129a8 · indemma-reviewer-1225
+
+- reviewer: indemma-reviewer-1225
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: eab1fa2129a8
+- verdict: land
+- check: tile_store_smoke
+- source: storage/verify-queue/review-repaired-1225.md
+- held_by: indemma-reviewer-1225
+- answers: origin/main merged; branch const renamed CAVE_TOP_SHADER, no duplicate; fades() and cuts() keep SCAN_SHADER and the cave top; stone arrays have one owner (RockMass), CaveShellDraw.pictures() reads it
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
