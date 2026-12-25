@@ -22,6 +22,9 @@
   {"name":"A House", "region":"bree", "named":"barn door", "want":"barn"},
   {"name":"A House", "region":"bree", "own_names":"A Mill", "instance_look":"tent", "want":"tent"},
   {"name":"The Alehouse", "region":"shire", "want":"hobbit_house"},
-  {"name":"A House", "region":"bree", "city":true, "want":""}
+  {"name":"A House", "region":"bree", "city":true, "want":""},
+  {"name":"A House", "region":"bree", "rough_build":true, "want":"cabin"},
+  {"name":"A House", "region":"dunland", "rough_build":true, "want":"dunland_house"},
+  {"name":"A House", "region":"bree", "rough_build":true, "instance_look":"tent", "want":"tent"}
  ]
 }

@@ -59,6 +59,10 @@ def named_house(region, text):
     return ""
 
 
+def rough_build(kind, told):
+    return kind == "hut" or (kind == "house" and said("ROUGH_BUILD_WORDS", told))
+
+
 def house_look(region, text, building=False, evidence=None):
     evidence = evidence or {}
     primary = named_house(region, text)
@@ -88,7 +92,7 @@ def house_look(region, text, building=False, evidence=None):
         return door
     if region in SHIRE_REGIONS:
         return HOBBIT_HOUSE
-    if region in TOWN_REGIONS:
+    if region in TOWN_REGIONS and not evidence.get("rough_build"):
         return "cottage"
     if region in DUNLAND_REGIONS:
         return "dunland_house"
