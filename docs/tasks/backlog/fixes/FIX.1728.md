@@ -10,11 +10,12 @@ verification: {"scenario": "crowd_smoke charmed_beside_its_owner: the troll keep
 topic_plan: "self"
 fast_check: "tests/crowd_smoke.gd"
 deep_check: "friend_sides_smoke, friends_fight_smoke, combat_smoke, fight_wells_smoke"
-implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
 stage: "in-progress"
 branch: "fix/1728-charmed-keeps-side"
 worktree: "mume3d-combat1728"
 assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat1728", "branch": "fix/1728-charmed-keeps-side", "started": "2026-12-25T21:31:00Z"}
+implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
+review: {"reviewer": "indemma-reviewer (fresh context, second look after its HOLD)", "model": "opus", "day": "2026-12-25", "sha": "0b04bfcd6f17", "verdict": "land", "check": ["crowd_smoke"], "source": "storage/topics/crowd-review-1224/review-1728.md", "topic": {}, "recorded_by": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"}
 ---
 
 # FIX.1728 — A charmed mob outside the group changes sides in a fight when the player's blow runs out
@@ -54,3 +55,14 @@ Blockers / unverified: <explicit, or none>
 ## Cause, from the review of FEAT.756, 2026-12-25
 
 S1 and S2, read in the code. room_occupants_line.gd settle() asks by_facts() before the sides people already have. An ungrouped ally's charmed troll fights an orc; the player bashes the orc and stops: after 10 s nobody of the company is in that group of blows, the sides are worked out again and the troll changes sides; the next bash brings it back. With the player only watching, the friendly troll can stand in the enemy's line. Way out: sides worked out with the company stay while the fight lasts, and an ally's own blow settles both.
+
+## Independent review 2026-12-25 · 0b04bfcd6f17 · indemma-reviewer (fresh context, second look after its HOLD)
+
+- reviewer: indemma-reviewer (fresh context, second look after its HOLD)
+- model: opus
+- day: 2026-12-25
+- sha: 0b04bfcd6f17
+- verdict: land
+- check: crowd_smoke
+- source: storage/topics/crowd-review-1224/review-1728.md
+- recorded_by: ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c
