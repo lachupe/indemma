@@ -35,6 +35,7 @@ func run() -> void:
 	await word_checks()
 	await geometry_checks()
 	stepped_checks()
+	stretched_room_checks()
 	tree_checks()
 	way_pick_parity()
 	var map_path: String = ""
@@ -400,6 +401,74 @@ func stepped_checks() -> void:
 		var natural := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
 		RoomWaysBuilder.shape(natural, "slope", "up", WayShape.size("slope"), material, "rock", false, {"way": "slope", WayShape.REACH: WayShape.reach("up")})
 		check(natural.ramps == 1 and natural.steps == 0, "A slope of %s stays a ramp" % material)
+
+func stretched_room_checks() -> void:
+	var catalogue := MapCatalogue.new()
+	var overlay := MapOverlay.new()
+	var stretches: Dictionary = {}
+	var index: int = 0
+	for stretch: Vector2 in [Vector2(2, 1), Vector2(1, 2), Vector2(0.5, 1)]:
+		for kind: String in ["stairs", "ladder", "winding"]:
+			var x: int = index * 4
+			var middle: String = str(3000 + index * 3)
+			var over: String = str(3001 + index * 3)
+			var under: String = str(3002 + index * 3)
+			catalogue.index_room(room(middle, "INDOORS", "Middle Room", "A plain chamber.", [x, 0, 0], {"up": over, "down": under}))
+			catalogue.index_room(room(over, "INDOORS", "Upper Room", "A plain chamber.", [x, 0, 1], {"down": middle}))
+			catalogue.index_room(room(under, "INDOORS", "Lower Room", "A plain chamber.", [x, 0, -1], {"up": middle}))
+			overlay.set_room_entry(middle, {"ways": {"up": kind, "down": kind}})
+			stretches[middle] = stretch
+			index += 1
+	check_eq(BakedFixture.layout(catalogue, overlay), "", "the made-up stretched rooms' layout is baked")
+	check_eq(BakedFixture.ways(catalogue, overlay), "", "the made-up stretched rooms' ways are baked")
+	for id: String in stretches:
+		catalogue.layout.rects.sizes[id] = stretches[id]
+	var window := MapWindow.new()
+	window.radius = 1
+	root.add_child(window)
+	window.configure(catalogue, overlay, str(stretches.keys()[0]))
+	for id: String in stretches:
+		if not window.views.has(id):
+			window.create_room(id)
+	for id: String in stretches:
+		var view: MapRoomView = window.views[id]
+		var scale: float = clampf(catalogue.layout.scale_of(id), 0.01, 1.0)
+		for direction: String in ["up", "down"]:
+			var anchor: Dictionary = view.anchors["exit:" + direction]
+			var said: String = "%s %s in a %s room" % [anchor["way"], direction, stretches[id]]
+			var well: Node3D = view.stair_frames[direction].get_parent() as Node3D
+			check_true_size(well.global_basis, scale, said + " is built at its true size")
+			var out: Vector3 = view.global_basis * (WayShape.in_room(direction, anchor, WayShape.mouth(anchor)) - WayShape.point(anchor))
+			check(is_equal_approx(Vector2(out.x, out.z).length(), scale * WayShape.mouth(anchor).length()),
+				said + " keeps its arrow as far off as it was recorded: %s" % out)
+			view._catalogue = catalogue
+			view.room_build = RoomBuild.new(catalogue, overlay)
+			ground_way_checks(view, direction, anchor, said)
+			view.room_build = null
+			view._catalogue = null
+	window.queue_free()
+
+func check_true_size(basis: Basis, scale: float, said: String) -> void:
+	check(is_equal_approx(basis.x.length(), scale) and is_equal_approx(basis.z.length(), scale) and is_zero_approx(basis.x.dot(basis.z)),
+		said + ": %s" % basis)
+
+func ground_way_checks(view: MapRoomView, direction: String, room_end: Dictionary, said: String) -> void:
+	var rise: float = 2.0 if direction == "up" else -2.0
+	var profile := PackedVector3Array([Vector3(0, 0, 0), Vector3(1, rise * 0.5, -2), Vector3(2, rise, -4)])
+	var anchor: Dictionary = {"way": "stairs", "at": [1.0, 2.0, 0.0], "facing": 90.0, "drawn_here": true, "ground_route": profile,
+		"ground_way": {"piece": "steps", "lo": view.id, "profile": profile}, WayShape.BACK: room_end[WayShape.BACK]}
+	var well := Node3D.new()
+	well.transform = WayShape.frame(direction, anchor)
+	RoomGroundFrame.ground_node(view).add_child(well)
+	var stairs := Node3D.new()
+	well.add_child(stairs)
+	WayBuilder.build(view, well, stairs, direction, anchor)
+	var land: Node3D = well.get_node(NodePath(String(RoomGroundFrame.LAND_FRAME))) as Node3D
+	check(land.global_basis.is_equal_approx(Basis.IDENTITY), said + ": a way over the ground is laid on the land as planned: %s" % land.global_basis)
+	var walked: PackedVector3Array = WayShape.route(anchor, direction)
+	for i: int in range(profile.size()):
+		check(WayShape.in_room(direction, anchor, walked[i]).is_equal_approx(profile[i]), said + ": the walked way over the ground keeps its points")
+	well.free()
 
 func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 	var result: Dictionary = {"fits": true}

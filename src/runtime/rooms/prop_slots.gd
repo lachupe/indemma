@@ -575,7 +575,7 @@ static func deck_openings(room: MapRoomView, yaw: float) -> Array[Vector3]:
 	var size: Vector2 = WayShape.size_of(anchor)
 	var back: float = size.y / 2.0
 	var landing := Rect2(-size.x / 2.0, back - 0.7, size.x, 0.7)
-	var basis := Basis(Vector3.UP, WayShape.exit_turn("down", anchor))
+	var basis: Basis = WayShape.turned("down", anchor)
 	var pivot: Vector3 = WayShape.point(anchor)
 	var unturn := Basis(Vector3.UP, -yaw)
 	var low := Vector2(INF, INF)
