@@ -145,6 +145,8 @@ class Slots extends RefCounted:
 		var own: float = half + person * 0.5
 		own = (minf(own, maxf(foe_room, own - air)) if foe else own) - 0.001
 		for index: int in range(points.size()):
+			if taken[index] != 0:
+				continue
 			var x: float = points[index].x - circle.x
 			var z: float = points[index].z - circle.y
 			if x > reach or x < -reach or z > reach or z < -reach:
