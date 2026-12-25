@@ -12,10 +12,10 @@ fast_check: "fill_facts_wait_smoke"
 deep_check: "none: two counters"
 implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"]
 stage: "handed-over"
-branch: "perf/wall-facts-time-1225@89466c0bc3"
+branch: "perf/wall-facts-time-1225@a3662e7293"
 worktree: "mume3d-wallworkers"
 stage_note: "NO BAKE; gate passed"
-assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-wallworkers", "branch": "perf/wall-facts-time-1225@89466c0bc3", "started": "2026-12-25T01:51:04Z"}
+assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-wallworkers", "branch": "perf/wall-facts-time-1225@a3662e7293", "started": "2026-12-25T01:52:32Z"}
 ---
 
 # PERF.218 — Loading: the walls' facts on fewer worker threads, more rooms a batch, and their time in the log
