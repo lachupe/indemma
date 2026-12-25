@@ -162,6 +162,8 @@ def fronts_of(edges):
             front["course"] = True
         elif hand_model_of(p):
             front["model_file"] = hand_model_of(p)
+        if p.get("gated", False):
+            front["gated"] = True
         hand = hand_of(e, p.get("hand_front"))
         space = str(p.get("space") or "")
         if space:
@@ -200,7 +202,7 @@ def beyond(e, room):
     building's, ADR 0163), else None: that model is the side (side_compose: no wall either side of its way; city_ring.front_of(): the
     town's ring goes round it; the user, 2026-11-16, at the Dunland camp's hide hut 12858: "cut off the village like twice")."""
     fronts = fronts_of([e])
-    if not fronts or fronts[0]["room"] != room or fronts[0].get("course"):
+    if not fronts or fronts[0]["room"] != room or fronts[0].get("course") or fronts[0].get("gated"):
         return None
     return fronts[0]
 
@@ -568,7 +570,7 @@ def lay(m, plate, h, win, box, held, key, wet=None, house_doors=None, core=None,
     if rock_door and not rock_at(hd, out, along, floor, at0, width):
         return None, None, None
     up_most, down_most = rim_of(m.get("set_into"), 0.0)
-    gaps = (COURSE_GAP,) if m.get("course") else GAPS[1:] if seen is not None else GAPS[:1]
+    gaps = (COURSE_GAP,) if m.get("course") else (COURSE_GAP,) + GAPS[3:] if m.get("gated") else GAPS[1:] if seen is not None else GAPS[:1]
     if m.get("course"):
         row["course"] = True
     spots = (at0,) if m.get("course") else slides_of(at0, run)

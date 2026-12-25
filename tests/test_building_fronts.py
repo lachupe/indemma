@@ -28,10 +28,12 @@ PLATE = {"c": [5.0, 5.0], "f": 15.0, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}
 SHAPE = (100, 100)
 
 
-def lay(letter="e", land_at=None, held_at=None, piece="tower", plate=None, hand=None, set_into="", wet_at=None, core_at=None, houses=(), on_water=False):
+def lay(letter="e", land_at=None, held_at=None, piece="tower", plate=None, hand=None, set_into="", wet_at=None, core_at=None, houses=(), on_water=False, gated=False):
     m = {"key": "100:%s|2:x" % letter, "room": "100", "side": letter, "piece": piece, "set_into": set_into}
     if on_water:
         m["on_water"] = True
+    if gated:
+        m["gated"] = True
     if hand:
         m["hand"] = hand
     win = ml.window_of(PLATE, letter, BOX, bf.WINDOW_IN)
@@ -440,6 +442,21 @@ class Fronts(unittest.TestCase):
                   "portal": {"face": "a", "look": "model", "piece": "gate", "by": "hand"}}]
         got = [(f["room"], f["side"], f["piece"]) for f in bf.fronts_of(edges)]
         self.assertEqual(got, [("1", "e", "tower"), ("5", "w", "town")])
+
+    def test_a_gated_front_is_no_side_model_to_beyond_and_keeps_its_hand_model(self):
+        edge = {"key": "1:south|2:north", "a": "1", "b": "2", "dir_a": "south", "dir_b": "north", "way_kind": "portal",
+                "portal": {"face": "a", "look": "model", "piece": "house", "by": "hand", "model": "res://x.glb", "gated": True}}
+        plain = {**edge, "portal": {**edge["portal"], "gated": False}}
+        self.assertIsNone(bf.beyond(edge, "1"))
+        self.assertTrue(bf.fronts_of([edge])[0]["gated"])
+        self.assertIsNotNone(bf.beyond(plain, "1"))
+        self.assertNotIn("gated", bf.fronts_of([plain])[0])
+
+    def test_a_gated_house_stands_behind_the_gap_of_a_course_gate_never_on_the_fence_line(self):
+        _l, _n, plain, _laid, _o, _a = lay("s", piece="house")
+        _l, _n, gated, _laid, _o, _a = lay("s", piece="house", gated=True)
+        self.assertFalse(plain.get("gap"), plain)
+        self.assertGreaterEqual(gated.get("gap", 0.0), bf.COURSE_GAP, gated)
 
     def test_a_rock_door_front_belongs_to_the_room_that_states_the_look(self):
         for face, room, side in (("a", "1", "n"), ("b", "2", "s")):
