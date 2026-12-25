@@ -272,6 +272,7 @@ class Run(unittest.TestCase):
                 with patch.dict(os.environ, {"BAKE_PIECE_WORKERS": workers}):
                     transform.run(transform_props, store, seed, self.readings, project=self.project, say=lambda _: None)
             r1, r4 = stores["1"].reader(), stores["4"].reader()
+            self.assertEqual(r1.step(transform_props.NAME), r4.step(transform_props.NAME))
             for kind in kinds.KINDS + prop_queue.PRIVATE:
                 keys1, keys4 = r1.keys(kind), r4.keys(kind)
                 self.assertEqual(keys1, keys4, kind)

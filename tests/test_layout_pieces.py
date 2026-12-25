@@ -286,6 +286,7 @@ class Runs(unittest.TestCase):
                         mock.patch.dict(T.RUN, {"map": small.map, "front_stairs": out}):
                     transform.run(T, store, small.map, readings, small.project, say=QUIET, ingest=False)
             r1, r4 = stores["1"].reader(), stores["4"].reader()
+            self.assertEqual(r1.step(T.NAME), r4.step(T.NAME))
             for kind in (T.OUTPUT, T.SPACE, T.STAIR, T.STAIR_FILE, T.STOREY, T.LAND, T.ELEVATION):
                 keys1, keys4 = r1.keys(kind), r4.keys(kind)
                 self.assertEqual(keys1, keys4, kind)
@@ -297,6 +298,66 @@ class Runs(unittest.TestCase):
         finally:
             for store in stores.values():
                 store.close()
+
+    def test_partial_run_after_portal_move_equals_cold_run(self):
+        from bake.people import transform_people
+        from bake.props import transform_props
+        from bake.shared import overlay_defaults
+        from tests import test_layout_layers
+        folder = os.path.join(self.tmp, "partial_world")
+        small = test_layout_layers.Small(folder, stairs_down=False)
+        many = {
+            1: ["101", "A Street", "Bree", "CITY", (0, 0, 0), {"east": [2]}, {}, "A street."],
+            2: ["102", "By the Door", "Bree", "CITY", (1, 0, 0), {"west": [1], "east": [4]}, {}, "A door east."],
+            3: ["103", "Blocking Wall", "Bree", "CITY", (2, 0, 0), {}, {}, "A wall."],
+            4: ["104", "Portal Entry", "Bree", "CAVERN", (20, 0, 0), {"west": [2], "east": [5]}, {}, "Inside the portal."],
+            5: ["105", "Back Room", "Bree", "CAVERN", (21, 0, 0), {"west": [4]}, {}, "The back room."],
+        }
+        for k in range(8):
+            rid = 10 + k
+            many[rid] = [str(100 + rid), "Meadow %d" % k, "Bree", "FIELD", (0, 2 + k, 0), {}, {}, "Open grass."]
+        write_map(small.map, many)
+        portal = dict(test_layout_layers.FOUND_SPACE, front="mume:102 east", frame={"base": [20, 0, 0]})
+        found_path = os.path.join(small.project, overlay_defaults.FOUND)
+        with open(found_path, encoding="utf-8") as handle:
+            found_doc = json.load(handle)
+        found_doc["spaces"] = {test_layout_layers.CAVE: portal}
+        small.write(overlay_defaults.FOUND, found_doc)
+        small.write(overlay_defaults.HAND, {"schema": 4, "world": "mume"})
+        readings = os.path.join(self.tmp, "partial_readings")
+        os.makedirs(readings, exist_ok=True)
+        warm = Store(os.path.join(self.tmp, "partial_warm.db"))
+        cold = Store(os.path.join(self.tmp, "partial_cold.db"))
+        try:
+            with mock.patch.dict(transform_people.RUN, {"out": os.path.join(self.tmp, "p_people.json")}), \
+                    mock.patch.dict(transform_props.RUN, {"map": small.map}), \
+                    mock.patch.dict(T.RUN, {"map": small.map, "front_stairs": self.stairs_file("p_warm")}):
+                transform.run(transform_people, warm, small.map, readings, small.project, say=QUIET)
+                transform.run(transform_props, warm, small.map, readings, small.project, say=QUIET, ingest=False)
+                transform.run(T, warm, small.map, readings, small.project, say=QUIET, ingest=False)
+                small.write(overlay_defaults.HAND, {
+                    "schema": 4, "world": "mume",
+                    "rooms": {"mume:105": {"local": {"space": test_layout_layers.CAVE, "at": [2, 1, 0]}}},
+                })
+                partial = transform.run(T, warm, small.map, readings, small.project, say=QUIET)
+            self.assertGreater(partial["woken"], 0)
+            self.assertLess(partial["woken"], partial["rooms"])
+            with mock.patch.dict(transform_people.RUN, {"out": os.path.join(self.tmp, "p_people_cold.json")}), \
+                    mock.patch.dict(transform_props.RUN, {"map": small.map}), \
+                    mock.patch.dict(T.RUN, {"map": small.map, "front_stairs": self.stairs_file("p_cold")}):
+                transform.run(transform_people, cold, small.map, readings, small.project, say=QUIET)
+                transform.run(transform_props, cold, small.map, readings, small.project, say=QUIET, ingest=False)
+                transform.run(T, cold, small.map, readings, small.project, say=QUIET, ingest=False)
+            rw, rc = warm.reader(), cold.reader()
+            for kind in (T.OUTPUT, T.SPACE, T.STAIR, T.STAIR_FILE, T.STOREY, T.LAND, T.ELEVATION):
+                kw, kc = rw.keys(kind), rc.keys(kind)
+                self.assertEqual(kw, kc, kind)
+                for key in kw:
+                    self.assertEqual(rw.get_bytes(kind, key), rc.get_bytes(kind, key), (kind, key))
+            self.assertEqual(self.read(self.stairs_file("p_warm")), self.read(self.stairs_file("p_cold")))
+        finally:
+            warm.close()
+            cold.close()
 
 
 class Freshness(unittest.TestCase):

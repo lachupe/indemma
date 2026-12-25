@@ -358,24 +358,19 @@ class Emit:
     def room_of(self, rid, flows=None):
         layout = self.layout
         beside = [list(ml.beside(layout, rid, side)) for side in range(4)]
-        view = {}
-        for name, made in self.fields.items():
-            if name == "beside":
-                view[name] = beside
-            elif name == "flow":
-                view[name] = list(flow_of(self.catalogue, layout, rid, beside, flows))
-            elif name == "eased":
-                view[name] = eased_of(layout, rid, beside)
-            elif name == "steps":
-                view[name] = steps_of(self.catalogue, layout, rid, beside)
-            else:
-                view[name] = made(rid)
+        over = {
+            "beside": beside,
+            "flow": list(flow_of(self.catalogue, layout, rid, beside, flows)),
+            "eased": eased_of(layout, rid, beside),
+            "steps": steps_of(self.catalogue, layout, rid, beside),
+        }
+        view = {name: over[name] if name in over else made(rid) for name, made in self.fields.items()}
         for name in ("own_size", "ways"):
             if self.holds(rid, name):
                 view[name] = self.field(rid, name)
         return view
 
-    def rooms(self, only=None, pooled=False, encode=False):
+    def rooms(self, only=None):
         layout = self.layout
         ml.build_incoming(layout)
         flows = water_flow.field(self.catalogue, layout)
@@ -386,24 +381,20 @@ class Emit:
             frame = ml.frame_of(layout, rid)
             if frame != ml.WORLD:
                 view["grounds_differ"] = self.field(rid, "grounds_differ")
-            return rid, (godot_json(view) if encode else view), frame
+            return rid, godot_json(view), frame
 
-        rooms, spaces = {}, {}
-        if pooled and len(ids) >= piece_runner.MIN_KEYS:
+        if len(ids) >= piece_runner.MIN_KEYS:
             for rid in ids:
                 self.readers.key_of(rid)
             batches = [made for _, made in piece_runner.parts("layout_rooms", ids, lambda part: [emit_one(rid) for rid in part])]
-            for batch in batches:
-                for rid, view, frame in batch:
-                    rooms[rid] = view
-                    if frame != ml.WORLD and str(frame) not in spaces:
-                        spaces[str(frame)] = frame_space(layout, frame)
-            return rooms, spaces
-        for rid in ids:
-            _, view, frame = emit_one(rid)
-            rooms[rid] = view
-            if frame != ml.WORLD and str(frame) not in spaces:
-                spaces[str(frame)] = frame_space(layout, frame)
+        else:
+            batches = [[emit_one(rid) for rid in ids]]
+        rooms, spaces = {}, {}
+        for batch in batches:
+            for rid, view, frame in batch:
+                rooms[rid] = view
+                if frame != ml.WORLD and str(frame) not in spaces:
+                    spaces[str(frame)] = frame_space(layout, frame)
         return rooms, spaces
 
 

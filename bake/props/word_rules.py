@@ -113,31 +113,9 @@ class Rules:
         self.portable_contents = objects.get("also_props", {})
         self.loadflags_off = [str(flag) for flag in data.get("loadflags_off", [])]
         self.rules, self.variant_rules = [], []
-        self._rules_src, self._rules_by_terrain = None, {}
-        self._variant_src, self._variant_by_terrain = None, {}
         for raw in keyed_table.whole(data["rules"]).values():
             rule = self.compile_rule(raw)
             (self.variant_rules if rule["variant"] >= 0 else self.rules).append(rule)
-
-    def rules_for(self, terrain):
-        if self._rules_src is not self.rules:
-            self._rules_src = self.rules
-            self._rules_by_terrain = {}
-        found = self._rules_by_terrain.get(terrain)
-        if found is None:
-            found = tuple(rule for rule in self.rules if applies(rule, terrain))
-            self._rules_by_terrain[terrain] = found
-        return found
-
-    def variant_rules_for(self, terrain):
-        if self._variant_src is not self.variant_rules:
-            self._variant_src = self.variant_rules
-            self._variant_by_terrain = {}
-        found = self._variant_by_terrain.get(terrain)
-        if found is None:
-            found = tuple(rule for rule in self.variant_rules if applies(rule, terrain))
-            self._variant_by_terrain[terrain] = found
-        return found
 
     def compile_rule(self, source):
         rule = {
@@ -331,7 +309,9 @@ def derive(catalogue, rid, book=None, tally=None):
     loadflags, mobflags = fields.get("loadflag", []), fields.get("mobflag", [])
     counts, drawn_elsewhere = {}, {}
     cap = int(book.limits["max_props"])
-    for rule in book.rules_for(terrain):
+    for rule in book.rules:
+        if not applies(rule, terrain):
+            continue
         matches = []
         for flag in loadflags:
             if flag in rule["loadflags"] and str(flag) not in book.loadflags_off:
@@ -425,7 +405,9 @@ def derive_variant(catalogue, rid, book=None):
     terrain = catalogue.field(rid, "terrain", "FIELD")
     texts = None
     scores = {}
-    for rule in book.variant_rules_for(terrain):
+    for rule in book.variant_rules:
+        if not applies(rule, terrain):
+            continue
         if texts is None:
             texts = texts_of(catalogue, rid, book)
         score = 0
@@ -461,16 +443,3 @@ def answer(catalogue, rid, book=None):
             if "DOOR" in exits[side].get("flags", []):
                 doors.append(side)
     return {"words": words, "tally": tally, "variant": derive_variant(catalogue, rid, book), "doors": doors, "open": open_sides}
-
-
-class Answers:
-    """{MMapper id: answer} made as it is asked, once for each room."""
-
-    def __init__(self, catalogue, book=None):
-        self.catalogue, self.book, self.made = catalogue, book or rules(), {}
-
-    def __getitem__(self, i):
-        rid = str(i)
-        if rid not in self.made:
-            self.made[rid] = answer(self.catalogue, rid, self.book)
-        return self.made[rid]

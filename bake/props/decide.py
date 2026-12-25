@@ -610,6 +610,12 @@ class Baker:
                 self.cells[tuple(room['at'])].append(room.get('name', ''))
         self.reset_counts()
 
+    COUNT_FIELDS = (
+        'contents_filled', 'sky_dropped', 'reread', 'flag_items', 'flag_rooms', 'flag_skipped',
+        'water_guard', 'outcomes', 'by_kind', 'unregistered', 'words', 'huts', 'no_gateway',
+        'beyond', 'where_how', 'skipped_guard', 'items_by',
+    )
+
     def reset_counts(self):
         self.contents_filled = collections.Counter()
         self.sky_dropped = collections.Counter()
@@ -630,6 +636,13 @@ class Baker:
         self.where_how = collections.Counter()
         self.skipped_guard = collections.Counter()
         self.items_by = collections.Counter()
+
+    def take_counts(self):
+        return {name: getattr(self, name) for name in self.COUNT_FIELDS}
+
+    def set_counts(self, counts):
+        for name, value in counts.items():
+            setattr(self, name, value)
 
     def row_of(self, key):
         row = self.reg.get(key)
