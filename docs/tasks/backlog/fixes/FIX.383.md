@@ -5,13 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "fixer FIX.383"
+owner: "Bake"
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bake", "d869c508-761f-535d-9205-e0d6efccbc04", "fixer FIX.383"]
 stage: "in-progress"
-branch: "fix/383-refix-1224"
-worktree: "mume3d-refix-a"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "fixer FIX.383", "machine": "archalpha", "worktree": "mume3d-refix-a", "branch": "fix/383-refix-1224", "started": "2026-12-24T18:27:28Z"}
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "fixer FIX.383"]
-review: {"reviewer": "fresh reviewer 1225", "model": "opus", "day": "2026-12-25", "sha": "69b47257b1c3", "verdict": "land", "check": ["redhorn_pass_smoke"], "source": "storage/verify-queue/reviews-1225.md", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+branch: "land/nobake-a-1225"
+worktree: "mume3d-nobake-a"
+assignment: {"session": "d869c508-761f-535d-9205-e0d6efccbc04", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-nobake-a", "branch": "land/nobake-a-1225", "started": "2026-12-25T00:30:46Z"}
 ---
 
 # FIX.383 — Tests: rewrite the remaining map-pinning tests as rules (room_mobs, redhorn_pass, notables, stairs/height_invariants pins, place_reading list, ways_ends)
