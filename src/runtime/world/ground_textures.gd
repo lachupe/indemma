@@ -27,7 +27,6 @@ var _detail_image: Image
 const DETAIL_CELLS: int = 96
 var room_fields: Texture2DArray
 var detail_bytes := PackedByteArray()
-var _detail_corner := Vector2i.ZERO
 var _detail_key: String = ""
 
 class Patch:
@@ -37,10 +36,8 @@ class Patch:
 	var room: int = 0
 	var space: int = 0
 	var cell: int = 0
-	var row: int = 0
 	var bytes := PackedByteArray()
 	var partial: Dictionary = {}
-	var changed := Rect2i()
 
 var _patch: Patch
 
@@ -185,67 +182,6 @@ func seen_marks(rects: Array[Rect2]) -> Dictionary[int, int]:
 	var drawn: bool = terrain.rooms_drawn and takeup.base.mask.size() == terrain.surface.width * terrain.surface.height * MASK_TEXELS * MASK_TEXELS
 	return GroundRaster.seen_marks(takeup.base if drawn else null, terrain.surface.west, terrain.surface.north, terrain.surface.width, terrain.surface.height, rects)
 
-static func detail_changed(before: PackedByteArray, before_corner: Vector2i, after: PackedByteArray, after_corner: Vector2i,
-		side: int, start_row: int = 0, rows: int = -1) -> Rect2i:
-	var held_before: bool = before.size() == side * side
-	var held_after: bool = after.size() == side * side
-	if not held_before and not held_after:
-		return Rect2i()
-	if held_before and held_after and before_corner == after_corner:
-		var start: int = start_row * side
-		var stop: int = mini(start_row + rows, side) * side if rows >= 0 else before.size()
-		if before.slice(start, stop) == after.slice(start, stop):
-			return Rect2i()
-	if held_before and held_after and (absi(before_corner.x - after_corner.x) >= side or absi(before_corner.y - after_corner.y) >= side):
-		var lost: Rect2i = detail_changed(before, before_corner, PackedByteArray(), before_corner, side, start_row, rows)
-		var gained: Rect2i = detail_changed(PackedByteArray(), after_corner, after, after_corner, side, start_row, rows)
-		if not lost.has_area():
-			return gained
-		return lost.merge(gained) if gained.has_area() else lost
-	var low := Vector2i(1 << 30, 1 << 30)
-	var high := Vector2i(-(1 << 30), -(1 << 30))
-	var first_row: int = mini(before_corner.y if held_before else after_corner.y, after_corner.y if held_after else before_corner.y)
-	var last_row: int = maxi(before_corner.y if held_before else after_corner.y, after_corner.y if held_after else before_corner.y) + side
-	var first: int = mini(before_corner.x if held_before else after_corner.x, after_corner.x if held_after else before_corner.x)
-	var last: int = maxi(before_corner.x if held_before else after_corner.x, after_corner.x if held_after else before_corner.x) + side
-	var shared_first: int = maxi(before_corner.x, after_corner.x)
-	var shared_last: int = mini(before_corner.x, after_corner.x) + side
-	first_row += start_row
-	if rows >= 0:
-		last_row = mini(first_row + rows, last_row)
-	for row: int in range(first_row, last_row):
-		var b: int = row - before_corner.y
-		var a: int = row - after_corner.y
-		var in_before: bool = held_before and b >= 0 and b < side
-		var in_after: bool = held_after and a >= 0 and a < side
-		if not in_before and not in_after:
-			continue
-		if in_before and in_after and shared_last > shared_first:
-			var b_row: PackedByteArray = before.slice(b * side, (b + 1) * side)
-			var a_row: PackedByteArray = after.slice(a * side, (a + 1) * side)
-			var b_in: PackedByteArray = b_row.slice(shared_first - before_corner.x, shared_last - before_corner.x)
-			var a_in: PackedByteArray = a_row.slice(shared_first - after_corner.x, shared_last - after_corner.x)
-			if b_in == a_in and b_row.count(0) - b_in.count(0) == side - b_in.size() and a_row.count(0) - a_in.count(0) == side - a_in.size():
-				continue
-		elif (in_before and before.slice(b * side, (b + 1) * side).count(0) == side and not in_after) \
-				or (in_after and after.slice(a * side, (a + 1) * side).count(0) == side and not in_before):
-			continue
-		for x: int in range(first, last):
-			var bx: int = x - before_corner.x
-			var ax: int = x - after_corner.x
-			var was: bool = in_before and bx >= 0 and bx < side and before[b * side + bx] > 127
-			var now: bool = in_after and ax >= 0 and ax < side and after[a * side + ax] > 127
-			if was != now:
-				low = low.min(Vector2i(x, row))
-				high = high.max(Vector2i(x, row))
-	if high.x < low.x:
-		return Rect2i()
-	return Rect2i(low, high - low + Vector2i.ONE)
-
-static func detail_cells(texels: Rect2i) -> Rect2:
-	var per: float = float(MASK_TEXELS)
-	return Rect2(float(texels.position.x) / per - 0.5, -float(texels.end.y) / per + 0.5, float(texels.size.x) / per, float(texels.size.y) / per)
-
 static func left_to_land(land_draws: bool, held: Dictionary[String, bool], id: String, floor_drawn: Callable) -> bool:
 	return land_draws or (held.has(id) and not bool(floor_drawn.call(id)))
 
@@ -328,28 +264,9 @@ func advance_detail(layout: MapLayout, centre: Vector2i, until: int) -> void:
 					_patch.cell += 1
 			_patch.cell = 0
 			_patch.space += 1
-	var corner := Vector2i(west * MASK_TEXELS, -north * MASK_TEXELS)
-	var height: int = side
-	var shift: Vector2i = (corner - _detail_corner).abs()
-	if not detail_bytes.is_empty() and shift.x < side and shift.y < side:
-		height += shift.y
-	while _patch.row < height:
-		if until >= 0 and Time.get_ticks_usec() >= until:
-			return
-		var change: Rect2i = detail_changed(detail_bytes, _detail_corner, bytes, corner, side, _patch.row, 8)
-		if change.has_area():
-			_patch.changed = _patch.changed.merge(change) if _patch.changed.has_area() else change
-		_patch.row += 8
-	if until >= 0 and Time.get_ticks_usec() >= until:
-		return
-	var moved: Rect2i = _patch.changed
 	_detail_key = _patch.key
 	_patch = null
-	_detail_corner = corner
 	detail_bytes = bytes
-	if moved.has_area():
-		var region: Array[Rect2] = [detail_cells(moved)]
-		terrain.land_changed_in(region, "the detail mask")
 	if _detail_image == null:
 		terrain.count("images_made")
 		_detail_image = Image.new()

@@ -4,7 +4,7 @@ extends "res://tests/test_support.gd"
 const SIDE: int = 8
 const TOLERANCE: int = 2
 const CODE: String = """shader_type spatial;
-#include "res://src/shared/world/shaders/land_bake_blend.gdshaderinc"
+render_mode unshaded, cull_back, shadows_disabled, blend_premul_alpha;
 #include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://bake/land_painter/land_foam.gdshaderinc"
 void fragment() {

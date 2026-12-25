@@ -35,11 +35,6 @@ static func land_of(inputs: LandInputsFile) -> Texture2DArray:
 	return land
 
 
-static func land_inputs(materials: Array[ShaderMaterial], land: Texture2DArray) -> void:
-	for each: ShaderMaterial in materials:
-		each.set_shader_parameter("world_land", land)
-
-
 static func country(materials: Array[ShaderMaterial], on: bool, rock: bool) -> void:
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("country_on", on)
@@ -124,13 +119,6 @@ static func detail_box(materials: Array[ShaderMaterial], box: Vector4i) -> void:
 		each.set_shader_parameter("detail_box", box)
 
 
-static func paint(materials: Array[ShaderMaterial], texture: Texture2D) -> void:
-	for each: ShaderMaterial in materials:
-		each.set_shader_parameter("world_paint", texture)
-		each.set_shader_parameter("paint_on", texture != null)
-		each.set_shader_parameter("paint_ways_on", texture != null)
-
-
 static func ground_maps(pictures: Dictionary[String, Texture]) -> Dictionary[String, Texture]:
 	var maps: Dictionary[String, Texture] = {}
 	for parameter: String in LandTable.GROUND_MAPS:
@@ -150,26 +138,12 @@ static func ground(materials: Array[ShaderMaterial], maps: Dictionary[String, Te
 			each.set_shader_parameter(parameter, maps[parameter])
 
 
-static func field(material: ShaderMaterial, texture: Texture2DArray, first: Vector2i, held: int, unit: float, corner: Vector2,
-		pictures: int = CoverCodecs.FIELD_PICTURES) -> void:
-	material.set_shader_parameter("ground_field", texture)
-	material.set_shader_parameter("field_first", first)
-	material.set_shader_parameter("field_held", held)
-	material.set_shader_parameter("field_pictures", pictures)
-	material.set_shader_parameter("field_unit", unit)
-	material.set_shader_parameter("field_corner", corner)
-
-
 static func ring(material: ShaderMaterial, spacing: float, coarse: float, half: float, skirt: float, split: bool) -> void:
 	material.set_shader_parameter("spacing", spacing)
 	material.set_shader_parameter("coarse", coarse)
 	material.set_shader_parameter("ring_half", half)
 	material.set_shader_parameter("skirt_depth", skirt)
 	material.set_shader_parameter("split_on", split)
-
-
-static func clock(seconds: float) -> void:
-	RenderingServer.global_shader_parameter_set("land_clock", seconds)
 
 
 static func tables_texture() -> ImageTexture:
