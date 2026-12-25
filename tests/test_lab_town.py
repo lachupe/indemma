@@ -63,7 +63,7 @@ class LabTown(unittest.TestCase):
     def test_the_town_passes_its_own_checks(self):
         self.assertEqual(town.town_faults(self.town), {})
 
-    def test_every_house_passes_the_house_lab_check_at_four_headings(self):
+    def test_every_house_passes_the_house_lab_check_and_six_of_them_at_four_headings(self):
         for h in self.town.houses:
             if h.fixture:
                 headings = (0, 90, 180, 270) if h.key in self.FOUR_HEADINGS else (0,)
