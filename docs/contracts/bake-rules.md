@@ -289,7 +289,7 @@ and from line to line, in metres over the floor of the storey it names. `bake/in
 own (`elevation`, `instance_grade`): the layout stops on both. The town's land, the floors, the homes' doors, the walls' feet and the storey shown to a walker all follow from the one statement: on a ledge below the storey the slope is measured from, that storey is shown, for the ground is its land. Where one of two rooms stands on the hillside they meet across a side where their
 floors do, within `FLOORS_MEET`, whatever their storeys and the word of their exit, and the way between them is the ground itself, no stair; a way up or down over a greater rise, a storey at most, is a stair between them (`bake/layout_py/town_hill.py` `beside`, the ground record's `hb`, which the game reads). A town that states none keeps every byte of its land. No code names a town, a room or a height of one.
 *Held by* `tests/test_hillside.py`, `tests/test_way_placement.py`, `tests/test_hand_exits_meet.py`, `tests/test_overlay_check.py`, `tests/town_hillside_smoke.gd`.
-*From* FEAT.763.
+*From* FEAT.763, MAPEDIT.1527.
 
 **5.17 The words name the way, never the view.** The kind of a way up or down is read from the rooms' sentences. A shape the land has as well (a slope, a climb) does not count in a clause about the distance or the horizon. A walked way with a door in the floor opens
 the floor only as wide as its lid (`under_door` in `data/props/way_shapes.json`), in the bake and in the game alike. A hidden lid of planks stays planks when it is found; it is a face of rock only where the room above it is natural rock underground.
