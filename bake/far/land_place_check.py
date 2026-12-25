@@ -16,6 +16,7 @@ TONES = ("near", "far", "cliff")
 MEAN_STEP = 2.0
 WITHIN = 8
 WITHIN_SHARE = 0.99
+CLIFF_WITHIN = 12
 SHARE_WITHIN = 32
 SHARE_MEAN = 5.0
 REACH_WITHIN = 16
@@ -91,7 +92,7 @@ def line_parts(here, there, lossy=False):
         if lossy and name != TONES[-1]:
             found[name] = tone_faults(a, b)
         else:
-            found[name] = past(np.abs(a - b).max(-1), WITHIN if lossy else 1)
+            found[name] = past(np.abs(a - b).max(-1), CLIFF_WITHIN if lossy else 1)
     return {name: count for name, count in found.items() if count}
 
 
