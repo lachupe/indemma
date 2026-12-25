@@ -139,3 +139,7 @@ FIX.922 is only the work during which a session found this fault; no player repo
 ## Measured again 2026-12-25 (Bugfixing)
 
 All 18 ways measured on main 56b35d0fab: 15 pass, 1 is no longer a model way, 2 are really walled: 2224 to 2227 (FIX.1714) and 14428 to 14432 (FIX.1715), with different causes. About 12 of the old findings were the tool's own error at small scale (cured by 2c55ce4d25; inferred from the old logs, the old code was not run again), 4 were cured by data and bakes. No pictures were taken. Proposed: close as cured, with the rest in the two new tickets; needs someone other than Bugfixing to confirm. FIX.934 then waits only for those two.
+
+## Correction 12-25
+
+The Large_Tent item (14428 to 14432) is no niche: the shrunken tent's door is too small for the way (FIX.1715).
