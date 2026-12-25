@@ -1495,6 +1495,7 @@ func charmed_beside_its_owner(place: Place, from_eyes: bool) -> void:
 		fight.wait(0)
 		check(line.camps == kept, "%s: asked again, the same sides" % fight.where)
 		fight.wait(RoomOccupantsLine.HOLD_MSEC + 1000)
+		line.refresh(fight.occupants)
 		check(line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS and line.camp_of(250) == RoomOccupantsLine.Camp.OURS,
 			"%s: the player leaves off, the two keep their sides: %d, %d" % [fight.where, line.camp_of(251), line.camp_of(250)])
 		await close(fight.occupants)
@@ -1515,6 +1516,7 @@ func charmed_beside_its_owner(place: Place, from_eyes: bool) -> void:
 			"%s: the troll stands with the ally: %d, %d, %d" % [fight.where, line.camp_of(151), line.camp_of(250), line.camp_of(251)])
 		fight.say(151, null)
 		fight.wait(RoomOccupantsLine.HOLD_MSEC + 1000)
+		line.refresh(fight.occupants)
 		check(line.camp_of(250) == RoomOccupantsLine.Camp.OURS and line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS,
 			"%s: the ally leaves off, the troll stays: %d, %d" % [fight.where, line.camp_of(250), line.camp_of(251)])
 		await close(fight.occupants)
