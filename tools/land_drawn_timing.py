@@ -11,10 +11,7 @@ from contextlib import closing
 
 import numpy as np
 
-import store_paths
-
-ROOT = store_paths.ROOT
-sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.far import far_levels, land_drawn  # noqa: E402
 from bake.shared import world_io  # noqa: E402
