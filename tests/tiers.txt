@@ -883,7 +883,10 @@ house_floor_map_smoke map
 client_columns_smoke fast
 quit_pool_smoke fast timeout=120
 way_rules_smoke fast
+top_strip_smoke fast
+face_opening_smoke map
 bridge_air_rules_smoke fast
 cave_formation_loose_smoke fast
 ring0_snap_parity_smoke capture xvfb --rendering-method gl_compatibility --rendering-driver opengl3
 knob_seat_smoke map
+side_pieces_refused_smoke fast

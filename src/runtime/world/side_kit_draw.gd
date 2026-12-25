@@ -521,7 +521,7 @@ static func wall_line(pieces: SidePieces, edge: String, sockets: Dictionary, lay
 		var id := str(face[0])
 		if sockets.has(id):
 			var stretch := pieces.stretch_of(layout, edge, id)
-			var middle := RectIndex.stretch_middle(layout.rect_of(id), int(face[1]), stretch) - Vector3(tile.z * SidePieces.TILE, 0, -tile.w * SidePieces.TILE)
+			var middle := pieces.way_middle(layout, edge, id, int(face[1])) - Vector3(tile.z * SidePieces.TILE, 0, -tile.w * SidePieces.TILE)
 			return Vector4(middle.x, middle.y, middle.z, (stretch.y - stretch.x) * Grid.SIZE * 0.5)
 	return Vector4.ZERO
 
