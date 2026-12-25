@@ -15,6 +15,7 @@ const PATH_CLEAR_TREE: float = 0.12
 const VERGE_PIECES: Array[String] = ["apple_tree"]
 const STEEP: float = 0.7
 const WATER_CLEAR: float = 0.25
+const ROOF_SHARE_LEAST: float = 0.2
 const WET_REACH: float = 3.0
 const WORN_EDGE: float = 0.5
 const ROAD_STONE_REACH: float = 0.4
@@ -54,6 +55,7 @@ var base := Vector3.ZERO
 var dial_on: bool = false
 var looks: Dictionary = {}
 var known: Dictionary = {}
+var roofs: Array[Rect2] = []
 var _cells: Dictionary[Vector2i, Array] = {}
 
 class LushBuild:
@@ -251,6 +253,15 @@ func settle_row(row: Array) -> Array:
 	var look: Array = look_row(looks, piece, row[4], fposmod(float(row[2]) * 1.618, 1.0))
 	if look.is_empty():
 		return []
+	if not roofs.is_empty() and look[1] == "clump" and piece != "stalks":
+		var reach: float = (looks[piece]["reach"] as PackedFloat32Array)[int(look[4][2])] * float(look[2]) * height
+		var stood: Vector2 = stand_clear(p, reach, roofs)
+		if stood != p:
+			p = stood
+			distance = path_distance(p, west, north, paint, paint_origin, trail)
+		height *= roof_share(p, reach, roofs)
+		if height <= 0.0:
+			return []
 	var y: float = ground_at(p, -1.0 if on_way else (PATH_CLEAR_TREE if piece in VERGE_PIECES else PATH_CLEAR), distance)
 	if is_nan(y):
 		return []
@@ -263,6 +274,36 @@ func settle_row(row: Array) -> Array:
 	var bunch: Variant = row[CoverPlan.ROW_BUNCH] if row.size() > CoverPlan.ROW_BUNCH else null
 	return [look[0], Transform3D(scale_basis(piece, row, float(row[2]), float(look[2]), height), at - base), custom, start, counted, look[4],
 		piece, bunch]
+
+static func stand_clear(p: Vector2, reach: float, over: Array[Rect2]) -> Vector2:
+	for rect: Rect2 in over:
+		var near: Vector2 = p.clamp(rect.position, rect.end)
+		if p.distance_to(near) >= reach:
+			continue
+		if p == near:
+			var sides: Array[float] = [p.x - rect.position.x, rect.end.x - p.x, p.y - rect.position.y, rect.end.y - p.y]
+			var side: int = sides.find(sides.min())
+			near = Vector2([rect.position.x, rect.end.x, p.x, p.x][side], [p.y, p.y, rect.position.y, rect.end.y][side])
+			p = near + [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN][side] * reach
+		else:
+			p = near + near.direction_to(p) * reach
+	return p
+
+static func roof_share(p: Vector2, reach: float, over: Array[Rect2]) -> float:
+	var share: float = 1.0
+	for rect: Rect2 in over:
+		share = minf(share, p.distance_to(p.clamp(rect.position, rect.end)) / maxf(reach, 0.001))
+	return share if share >= ROOF_SHARE_LEAST else 0.0
+
+static func reaches(clump: String) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for variant: int in range(CoverPlan.VARIANTS.size()):
+		var far: float = 0.0
+		if not clump.is_empty() and not bool((CoverPlan.CLUMPS[clump] as Dictionary).get("wheat", false)):
+			for v: Vector3 in clump_arrays(CoverPlan.CLUMPS[clump], Color.WHITE, variant)[Mesh.ARRAY_VERTEX]:
+				far = maxf(far, Vector2(v.x, v.z).length())
+		out.append(far)
+	return out
 
 static func adjust_row(piece: String, row: Array, layer: String, distance: float) -> Array:
 	var height: float = float(row[3])
@@ -402,8 +443,16 @@ static func wheat_path_open(p: Vector2, west: int, north: int, paint: Image, pai
 
 static func look_table() -> Dictionary:
 	var table: Dictionary = {}
+	var far: Dictionary = {}
 	for piece: String in PiecePlacer.kinds():
-		table[piece] = look_facts(PiecePlacer.kind_row(piece))
+		var facts: Dictionary = look_facts(PiecePlacer.kind_row(piece))
+		table[piece] = facts
+		if facts.is_empty():
+			continue
+		var clump: String = facts["clump"]
+		if not far.has(clump):
+			far[clump] = reaches(clump)
+		facts["reach"] = far[clump]
 	return table
 
 static func look_facts(spec: Dictionary) -> Dictionary:

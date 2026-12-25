@@ -973,6 +973,11 @@ func build_shade() -> void:
 	sheet.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, CeilingScript.standard_edge() * wall_scale, 0.0))
 	add_child(sheet)
 
+func show_shade(on: bool) -> void:
+	var sheet := get_node_or_null(SHADE) as MeshInstance3D
+	if sheet != null:
+		sheet.visible = on
+
 func set_ceiling(on: bool) -> void:
 	if not ceiled or CaveRoomField.takes_ceiling(self):
 		return
