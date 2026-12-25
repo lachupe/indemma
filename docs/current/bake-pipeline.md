@@ -269,7 +269,7 @@ Run the found refresh first ([map-knowledge.md](map-knowledge.md), "The found la
 | `land_inputs.bin` | The land's pictures made once in the bake (`bake/land_inputs/land_inputs.py`): country, the regions' rock, owned cells, plate cuts and the palette (kept as pieces in the store) | `LandInputsFile`, on the loader's thread; nothing in the game computes them again |
 | `room_rows.bin` | The rooms' rows the land and the far step read (`b` for a room behind a secret way, the feet's `hidden`), beside `layout.var` | `RoomRowsFile` |
 | `far_levels.0.bin` .. `far_levels.3.bin` | The land past the near levels (2, 8 and 32 units a texel; colour, bump and water, cover) drawn once by the far step (`bake/far/far_levels.py`, harness `bake/steps/far_tiles.gd`) with the land painter, as BC3 tiles with a 4-texel apron and their mips to mip 2 (about 211 MB), four parts each under 95 MB (ADR 0312) | `FarLevelsFile`, `FarLevelsWindow` |
-| `land_place.bin` | The near land as place pictures, a block a tile of 256 units with a 4-texel apron, and the patches of the secret walks and the miniatures (`bake/far/land_place.py`, the format `bake/far/land_place_file.py`), one file under 95 MB (PERF.216) | `LandPlaceFile`, `LandPlace` |
+| `land_place.N.bin` | The near land as place pictures, a block a tile of 256 units with a 4-texel apron, and the patches of the secret walks and the miniatures (`bake/far/land_place.py`, the format `bake/far/land_place_file.py`), four parts, each under 95 MB, whole tiles to a part (PERF.216) | `LandPlaceFile`, `LandPlace` |
 | `reading_targets.json` | Rooms worth a sides reading (`tools/reading_targets.py`, not the bake) | Tools only |
 
 The bake's outputs above (but `world.json`, `massifs.json` and `steps.json`) are the store's world pack (`WORLD_FILES` in
@@ -422,7 +422,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 8y | verify the ways, the hand receipts, the layout and the standing houses, before the first Godot step | Python | 3r 5 7 7c 7k 8w 8x; store (layout) | verdict pieces | not timed |
 | 8g | the far land's ground rasters as the far draw binds them: grounds, roads, offsets, cover cells, room mask (the game's GroundRaster) | Godot | 5 7c; store 8 | 2 kinds | |
 | 8f | the far levels drawn and packed: the planner keys every tile by the bytes the far shader samples in its footprint (the stored rasters, heights, classes, sea mask, faces, land layers, its field picture) and Godot draws only the tiles whose bytes changed or have no kept draw on this driver; `python3 -m bake.far.far_levels --plan --in=DIR` lists them with the parts and rooms that changed, drawing nothing | Godot | 5 7c 7s; store 7 7p 8 8i 8g | far_levels.0-3.bin, 21 kinds | 367.9 s |
-| 8n | the near land as place pictures: materials, water, ways, tone and marks of every near tile, with the patches of the secret walks and the miniatures | Python | store 7p 8 8i 8g 8f | land_place.bin, 6 kinds | not timed |
+| 8n | the near land as place pictures: materials, water, ways, tone and marks of every near tile, with the patches of the secret walks and the miniatures | Python | store 7p 8 8i 8g 8f | land_place.N.bin, 6 kinds | not timed |
 | 8t | the rooms' ground and trees produced where their input changed | Godot shards | 3r 5 7 7c 7s 7k 8w 8 8x, features.json.gz; store 3r | 6 kinds | 177.0 s |
 | 8tp | the room tiles packed where a room changed | Python | store 3 | 3 kinds | 38.4 s |
 | 8te | room_tiles.bin from the store | Python | store 4 | room_tiles.bin | 0.7 s |

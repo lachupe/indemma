@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import struct
 import zlib
 from compression import zstd
@@ -10,11 +11,15 @@ from typing import NamedTuple
 import numpy as np
 from PIL import Image
 
+from bake.far import far_levels_file
 from bake.shared.grid import CELL_UNITS
 
-NAME = "land_place.bin"
+PARTS = far_levels_file.PARTS
+PART_LIMIT = far_levels_file.PART_LIMIT
+PART_NAME = "land_place.%d.bin"
+NAMES = tuple(PART_NAME % index for index in range(PARTS))
 MAGIC = b"LPLC"
-VERSION = 3
+VERSION = 4
 TILE_UNITS = 256
 SIDE = 264
 APRON = 4
@@ -23,9 +28,7 @@ SHARE_LAYERS = 3
 TONE_HALVES = 1
 TONE_CODEC = 2
 TONE_QUALITY = 96
-ROOMS_QUALITY = 90
 PACKING = 4
-ROOMS_PACKING = 6
 LAYERS = 12
 PALETTE = 12
 UNUSED = 255
@@ -49,10 +52,9 @@ LAYER_RAW = SIDE * SIDE * 4
 TILE_RAW = LAYERS * LAYER_RAW
 ROOMS_RAW = SIDE * SIDE + WHOLE * WHOLE * 3 + SIDE * SIDE * 3
 MINI_POINT = 1 + 16 * (SHARE_LAYERS + 2 + SQUARES + 1) + 24
-LARGEST = 95_000_000
 LEVEL = 19
 CELL = int(CELL_UNITS)
-HEAD = struct.Struct("<4sIIHHBBBBIIIII24x")
+HEAD = struct.Struct("<4sIIHHBBBBIIIIIBB22x")
 TILE = struct.Struct("<iiIIIIIHH12s12sII")
 PATCH = struct.Struct("<BBH4HIII")
 ROOMS_HEAD = struct.Struct("<II")
@@ -206,8 +208,8 @@ def rooms_patch_of(owner, near_bare, far_bare, near, far, codec=TONE_CODEC):
         raise ValueError("land place: the patch without rooms changes nothing")
     said = (owner > 0)[..., None]
     told = frame_of(np.ascontiguousarray(owner, np.uint8).tobytes())
-    whole = webp_of(np.where(said.repeat(2, 0).repeat(2, 1), near_bare, near), codec or 1, ROOMS_QUALITY, ROOMS_PACKING)
-    coarse = webp_of(np.where(said, far_bare, far), codec or 1, ROOMS_QUALITY, ROOMS_PACKING)
+    whole = webp_of(np.where(said.repeat(2, 0).repeat(2, 1), near_bare, near), codec or 1)
+    coarse = webp_of(np.where(said, far_bare, far), codec or 1)
     return Patch(ROOMS, 0, (0, 0, POINTS, POINTS), sealed(ROOMS_HEAD.pack(len(told), len(whole)) + told + whole + coarse), ROOMS_RAW)
 
 
@@ -252,7 +254,15 @@ def words_of(words):
     return json.dumps(words, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
 
 
-def pack_file(tiles, words, codec=TONE_CODEC):
+def tile_weight(tile):
+    return len(tile.frame) + len(tile.near) + len(tile.far) + len(tile.cliff) + sum(len(patch.frame) for patch in tile.patches)
+
+
+def part_head(codec, index, parts, tiles=0, patches=0, words_at=HEAD.size, words_length=0, words_raw=0):
+    return HEAD.pack(MAGIC, VERSION, TILE_UNITS, SIDE, APRON, SHARE_LAYERS, TONE_HALVES, LAYERS, codec, tiles, patches, words_at, words_length, words_raw, index, parts)
+
+
+def split(tiles, words, codec=TONE_CODEC, limit=PART_LIMIT, parts=PARTS):
     subjects = {(PAIR, (row["a"], row["b"])): n for n, row in enumerate(words["pairs"])}
     subjects.update({(MINIATURE, row["space"]): n for n, row in enumerate(words["miniatures"])})
     subjects[(ROOMS, 0)] = 0
@@ -261,23 +271,64 @@ def pack_file(tiles, words, codec=TONE_CODEC):
     said = words_of(words)
     head_words = frame_of(said)
     count = sum(len(rows) for rows in patches)
-    at = HEAD.size + TILE.size * len(laid) + PATCH.size * count
-    head = HEAD.pack(MAGIC, VERSION, TILE_UNITS, SIDE, APRON, SHARE_LAYERS, TONE_HALVES, LAYERS, codec, len(laid), count, at, len(head_words), len(said))
-    at += len(head_words)
-    tile_rows, first = [], 0
-    for tile, rows in zip(laid, patches, strict=True):
+    rows_at = HEAD.size
+    words_at = rows_at + TILE.size * len(laid) + PATCH.size * count
+    room, at = words_at + len(head_words), 0
+    where = []
+    for tile in laid:
+        need = tile_weight(tile)
+        if room + need >= limit:
+            at, room = at + 1, HEAD.size
+            if at >= parts or room + need >= limit:
+                raise ValueError("land place: the tiles do not fit %d parts under %d bytes: raise the number of parts (PARTS)" % (parts, limit))
+        where.append(at)
+        room += need
+    cursor = [HEAD.size] * parts
+    cursor[0] = words_at + len(head_words)
+    bodies = [[] for _ in range(parts)]
+    tile_rows, patch_rows, first = [], [], 0
+    for tile, rows, index in zip(laid, patches, where, strict=True):
         grounds = bytes(tile.grounds) + bytes([UNUSED]) * (PALETTE - len(tile.grounds))
         spots = bytes(tile.spots) + bytes([UNUSED]) * (PALETTE - len(tile.spots))
-        tile_rows.append(TILE.pack(tile.x, tile.s, at, len(tile.frame), len(tile.near), len(tile.far), first, len(rows), 0, grounds, spots, tile.crc, len(tile.cliff)))
-        at, first = at + len(tile.frame) + len(tile.near) + len(tile.far) + len(tile.cliff), first + len(rows)
-    patch_rows, frames = [], []
-    for kind, subject, patch in (row for rows in patches for row in rows):
-        patch_rows.append(PATCH.pack(kind, 0, subject, *patch.rect, at, len(patch.frame), patch.raw))
-        frames.append(patch.frame)
-        at += len(patch.frame)
-    if at >= LARGEST:
-        raise ValueError("land place: %d bytes, not under %d" % (at, LARGEST))
-    return b"".join([head, *tile_rows, *patch_rows, head_words, *(part for tile in laid for part in (tile.frame, tile.near, tile.far, tile.cliff)), *frames])
+        tile_rows.append(TILE.pack(tile.x, tile.s, cursor[index], len(tile.frame), len(tile.near), len(tile.far), first, len(rows), index, grounds, spots, tile.crc, len(tile.cliff)))
+        bodies[index] += [tile.frame, tile.near, tile.far, tile.cliff]
+        cursor[index] += len(tile.frame) + len(tile.near) + len(tile.far) + len(tile.cliff)
+        for kind, subject, patch in rows:
+            patch_rows.append(PATCH.pack(kind, index, subject, *patch.rect, cursor[index], len(patch.frame), patch.raw))
+            bodies[index].append(patch.frame)
+            cursor[index] += len(patch.frame)
+        first += len(rows)
+    head = part_head(codec, 0, parts, len(laid), count, words_at, len(head_words), len(said))
+    out = [b"".join([head, *tile_rows, *patch_rows, head_words, *bodies[0]])]
+    out += [b"".join([part_head(codec, index, parts), *bodies[index]]) for index in range(1, parts)]
+    return out
+
+
+def write(folder, tiles, words, codec=TONE_CODEC, limit=PART_LIMIT, parts=PARTS, write_bytes=None):
+    files = []
+    for index, data in enumerate(split(tiles, words, codec, limit, parts)):
+        name = PART_NAME % index
+        if write_bytes is None:
+            with open(os.path.join(folder, name), "wb") as handle:
+                handle.write(data)
+        else:
+            write_bytes(name, data)
+        files.append({"file": name, "bytes": len(data)})
+    return files
+
+
+def read(folder):
+    datas, parts, index = [], 1, 0
+    while index < parts:
+        path = os.path.join(folder, PART_NAME % index)
+        if not os.path.isfile(path):
+            raise ValueError("land place: %s is missing" % (PART_NAME % index))
+        with open(path, "rb") as handle:
+            datas.append(handle.read())
+        if index == 0 and len(datas[0]) >= HEAD.size:
+            parts = HEAD.unpack_from(datas[0])[-1]
+        index += 1
+    return read_parts(datas)
 
 
 def cut(data, offset, length, what):
@@ -286,14 +337,23 @@ def cut(data, offset, length, what):
     return data[offset:offset + length]
 
 
-def read_file(data):
-    if len(data) < HEAD.size or len(data) >= LARGEST:
-        raise ValueError("land place: %d bytes" % len(data))
-    magic, version, units, side, apron, shares, halves, layers, codec, tiles, patches, words_at, words_length, words_raw = HEAD.unpack_from(data)
-    if (magic, version) != (MAGIC, VERSION):
-        raise ValueError("land place: a file of %r %d, not %r %d" % (magic, version, MAGIC, VERSION))
-    if (units, side, apron, shares, halves, layers) != (TILE_UNITS, SIDE, APRON, SHARE_LAYERS, TONE_HALVES, LAYERS) or codec not in (0, 1, 2):
-        raise ValueError("land place: a head of another shape")
+def read_parts(datas):
+    heads = []
+    for index, data in enumerate(datas):
+        if len(data) < HEAD.size or len(data) >= PART_LIMIT:
+            raise ValueError("land place: part %d is %d bytes" % (index, len(data)))
+        heads.append(HEAD.unpack_from(data))
+    first = heads[0]
+    for index, head in enumerate(heads):
+        magic, version, units, side, apron, shares, halves, layers, codec = head[:9]
+        if (magic, version) != (MAGIC, VERSION):
+            raise ValueError("land place: a file of %r %d, not %r %d" % (magic, version, MAGIC, VERSION))
+        if (units, side, apron, shares, halves, layers) != (TILE_UNITS, SIDE, APRON, SHARE_LAYERS, TONE_HALVES, LAYERS) or codec not in (0, 1, 2):
+            raise ValueError("land place: a head of another shape")
+        if head[-2:] != (index, len(datas)) or codec != first[8] or (index > 0 and head[9:14] != (0, 0, HEAD.size, 0, 0)):
+            raise ValueError("land place: %s is not part %d of %d of this file" % (PART_NAME % index, index, len(datas)))
+    codec, tiles, patches, words_at, words_length, words_raw = first[8:14]
+    data = datas[0]
     said = zstd.decompress(cut(data, words_at, words_length, "the words"))
     if len(said) != words_raw:
         raise ValueError("land place: the words are %d bytes, not %d" % (len(said), words_raw))
@@ -303,17 +363,19 @@ def read_file(data):
     base = HEAD.size + tiles * TILE.size
     held = []
     for n in range(patches):
-        kind, _, subject, x0, y0, wide, high, offset, length, raw = PATCH.unpack_from(data, base + n * PATCH.size)
-        if kind not in names or subject >= len(names[kind]):
+        kind, part, subject, x0, y0, wide, high, offset, length, raw = PATCH.unpack_from(data, base + n * PATCH.size)
+        if kind not in names or subject >= len(names[kind]) or part >= len(datas):
             raise ValueError("land place: a patch of the kind %d and the subject %d" % (kind, subject))
-        held.append(Patch(kind, names[kind][subject], (x0, y0, wide, high), bytes(cut(data, offset, length, "a patch")), raw))
+        held.append((part, Patch(kind, names[kind][subject], (x0, y0, wide, high), bytes(cut(datas[part], offset, length, "a patch")), raw)))
     out = {}
     for n in range(tiles):
-        x, s, offset, length, near, far, first, count, _, grounds, spots, crc, cliff = TILE.unpack_from(data, HEAD.size + n * TILE.size)
-        pieces = [bytes(cut(data, offset + at, size, "a tile")) for at, size in ((0, length), (length, near), (length + near, far), (length + near + far, cliff))]
-        tile = Tile(x, s, tuple(g for g in grounds if g != UNUSED), tuple(k for k in spots if k != UNUSED), crc, *pieces, tuple(held[first:first + count]))
-        if (x, s) in out or first + count > patches:
-            raise ValueError("land place: the tile %d %d stands twice or has patches past the last" % (x, s))
+        x, s, offset, length, near, far, first_patch, count, part, grounds, spots, crc, cliff = TILE.unpack_from(data, HEAD.size + n * TILE.size)
+        if part >= len(datas):
+            raise ValueError("land place: the tile %d %d lies in the part %d of %d" % (x, s, part, len(datas)))
+        pieces = [bytes(cut(datas[part], offset + at, size, "a tile")) for at, size in ((0, length), (length, near), (length + near, far), (length + near + far, cliff))]
+        if (x, s) in out or first_patch + count > patches or any(held[k][0] != part for k in range(first_patch, first_patch + count)):
+            raise ValueError("land place: the tile %d %d stands twice, has patches past the last or patches in another part" % (x, s))
+        tile = Tile(x, s, tuple(g for g in grounds if g != UNUSED), tuple(k for k in spots if k != UNUSED), crc, *pieces, tuple(row[1] for row in held[first_patch:first_patch + count]))
         out[(x, s)] = checked(codec, tile)
     return LandPlaceDoc(codec, out, words)
 

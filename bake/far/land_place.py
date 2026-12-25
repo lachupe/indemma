@@ -24,6 +24,7 @@ from bake.shared.tile_pieces import digest_of
 STEP = "land_place"
 EXPORT = "land_place.export"
 EXPORTER = "land_place_export"
+EXPORT_KEY = "land_place"
 DRAWN = "%s.tile" % land_drawn.STEP
 CELL = int(CELL_UNITS)
 TILE_POINTS = lpf.TILE_UNITS // 2
@@ -680,7 +681,7 @@ def trial_file(store, layout, pieces, say=print, secret=True):
     made = inputs_of(store, layout, pieces, say, secret)
     tiles = [built(key, land_drawn.unpack(pieces[key]), neighbours(made.held, key), *made.points.cut(key), made.homes.at(key), made.homes.blank(key), made.pairs, made.minis,
                    land_shown.miniature_share, codec=lpf.TONE_CODEC) for key in made.keys]
-    return lpf.pack_file(tiles, words_of(tiles, made.exits, made.minis), lpf.TONE_CODEC)
+    return lpf.split(tiles, words_of(tiles, made.exits, made.minis), lpf.TONE_CODEC)
 
 
 def step(store, layout, say=print):
@@ -694,7 +695,7 @@ def step(store, layout, say=print):
     try:
         names = {key: tile_name(key) for key in keys}
         tile_in = piece_runner.compute(STEP, keys, lambda key: tile_inputs(key, digests, neighbours(held, key), points, homes, pairs, minis))
-        dirty = record.plan([names[key] for key in keys], ctx={"format": lpf.VERSION, "codec": lpf.TONE_CODEC, "quality": [lpf.TONE_QUALITY, lpf.ROOMS_QUALITY, lpf.PACKING, lpf.ROOMS_PACKING], "webp": features.version("webp")}, tile_in={names[key]: tile_in[key] for key in keys})
+        dirty = record.plan([names[key] for key in keys], ctx={"format": lpf.VERSION, "codec": lpf.TONE_CODEC, "quality": [lpf.TONE_QUALITY, lpf.PACKING], "webp": features.version("webp")}, tile_in={names[key]: tile_in[key] for key in keys})
         todo = [key for key in keys if names[key] in dirty]
 
         def solve(key):
@@ -726,7 +727,6 @@ def file_sha(path):
 
 def export(store, out_dir, exits, minis, say=print):
     from bake.shared import manifest
-    path = os.path.join(out_dir, lpf.NAME)
     with store.tx() as tx:
         held = [unpack_tile(name, data) for name, data in sorted(tx.all_bytes("%s.tile" % STEP).items())]
         codecs = {codec for codec, _tile in held}
@@ -736,16 +736,15 @@ def export(store, out_dir, exits, minis, say=print):
         words = words_of(tiles, exits, minis)
         said = {"code": manifest.code_key("bake.far.land_place_file"), "words": digest_of(words), "webp": features.version("webp"),
                 "tiles": digest_of([(tile.x, tile.s, tile.crc, tile.grounds, tile.spots, [(patch.subject, patch.rect, zlib.crc32(patch.frame)) for patch in tile.patches]) for tile in tiles])}
-        kept = tx.get(EXPORT, lpf.NAME)
-        if kept and os.path.isfile(path) and kept == {**said, "file": file_sha(path)}:
-            say("land place: %s is the tiles' file already" % path)
+        paths = [os.path.join(out_dir, name) for name in lpf.NAMES]
+        kept = tx.get(EXPORT, EXPORT_KEY)
+        if kept and all(os.path.isfile(path) for path in paths) and kept == {**said, "files": [file_sha(path) for path in paths]}:
+            say("land place: %s are the tiles' files already" % ", ".join(lpf.NAMES))
             return False
-        data = lpf.pack_file(tiles, words, codecs.pop())
-        with open(path, "wb") as handle:
-            handle.write(data)
-        tx.put(EXPORT, lpf.NAME, {**said, "file": hashlib.sha256(data).hexdigest()}, EXPORTER)
-    say("land place: %d tiles, %d patches of %d secret pairs and %d miniatures, %.1f MB -> %s" % (
-        len(tiles), sum(len(tile.patches) for tile in tiles), len(words["pairs"]), len(words["miniatures"]), len(data) / 1e6, path))
+        files = lpf.write(out_dir, tiles, words, codecs.pop())
+        tx.put(EXPORT, EXPORT_KEY, {**said, "files": [file_sha(path) for path in paths]}, EXPORTER)
+    say("land place: %d tiles, %d patches of %d secret pairs and %d miniatures, %s MB -> %s" % (
+        len(tiles), sum(len(tile.patches) for tile in tiles), len(words["pairs"]), len(words["miniatures"]), " + ".join("%.1f" % (row["bytes"] / 1e6) for row in files), out_dir))
     return True
 
 
@@ -757,7 +756,7 @@ def run(store, out_dir, say=print):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="python3 -m bake.far.land_place", description="land_place.bin, the near land as place pictures (8n).")
+    parser = argparse.ArgumentParser(prog="python3 -m bake.far.land_place", description="land_place.0.bin .. land_place.3.bin, the near land as place pictures (8n).")
     parser.add_argument("world")
     parser.add_argument("--store", default=None)
     args = parser.parse_args(argv)

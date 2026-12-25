@@ -33,7 +33,7 @@ down over the ground, and exits drawn as trodden paths. This is the runtime half
 | `src/runtime/rooms/path_climbs.gd` | `PathClimbs`: the climbing piece of a steep path |
 | `tools/found_gd/layout/relief_scale.gd` | `ReliefScale`: the mild miniature (`relief_scale` overlay field) |
 | `src/runtime/world/world_terrain.gd`, `src/runtime/world/shaders/land.gdshader`, `land_lit.gdshader` | `WorldTerrain`: the land drawn as a clipmap round the camera; the near land reads the bake's place pictures, farther land the shipped far levels (`FarLevelsWindow`) |
-| `src/runtime/world/land_place.gd`, `land_materials.gd`, `src/shared/map/land_place_file.gd` | `LandPlace`: the place pictures of `land_place.bin` round the camera, the secrets not yet met patched out; `LandMaterials`: binds `land_look.dds`, `land_slope.dds` and `data/render/land_tiles.json` |
+| `src/runtime/world/land_place.gd`, `land_materials.gd`, `src/shared/map/land_place_file.gd` | `LandPlace`: the place pictures of `land_place.N.bin` round the camera, the secrets not yet met patched out; `LandMaterials`: binds `land_look.dds`, `land_slope.dds` and `data/render/land_tiles.json` |
 | `src/shared/map/land_bind.gd` | `LandBind`: binds the land's shared inputs (the noise among them), in the game and in the bake's harnesses |
 | `src/runtime/world/tile_ring.gd`, `far_levels_window.gd`, `far_levels_file.gd` | Rings of tiles on the generic `TileRing`: the far levels' 5 x 5 for the 2- and 8-unit levels and the coarsest whole (`FarLevelsWindow`); `FarLevelsFile` reads the shipped parts |
 | `bake/far/far_levels.py`, `bake/steps/far_tiles.gd`, `bake/far/far_levels_file.py`, `bake/shared/bc3.py` | The far step: the land painter (`bake/land_painter/`) drawn once for the three far levels, BC3 encoded, written as four parts (ADR 0312) |
@@ -162,7 +162,7 @@ floor, the nearest along the road, the area's sure vote, the terrain's. They rid
 
 ### The land's pictures and ground field (PERF.62, PERF.216)
 
-The game does not work out the land's look. The bake draws it: step `8n` writes `land_place.bin`, place pictures of the
+The game does not work out the land's look. The bake draws it: step `8n` writes `land_place.N.bin`, place pictures of the
 near land (what lies at each point and its colour), and the far step writes `far_levels.0.bin` .. `far_levels.3.bin`
 (BC3 tiles with an apron, ADR 0312). The land's shader reads the place pictures near the camera and the far levels
 beyond, and lays the material layers of `land_look.dds` and `land_slope.dds` over them; the cutaway, cut faces, cover

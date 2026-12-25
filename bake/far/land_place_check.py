@@ -114,8 +114,7 @@ def pair_faults(doc, key, walks, corners, owned):
 
 def faults(folder, store):
     reader = store.reader()
-    with open(os.path.join(folder, lpf.NAME), "rb") as handle:
-        doc = lpf.read_file(handle.read())
+    doc = lpf.read(folder)
     with open(os.path.join(folder, "world.json"), encoding="utf-8") as handle:
         meta = json.load(handle)
     said, box = meta["surface"]["paint"], meta["box"]

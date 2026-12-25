@@ -11,6 +11,7 @@ UNITS = 3 * lpf.SIDE
 POINTS = UNITS // 2
 ORIGIN = 8
 TILES = [(x, s) for s in (0, 1) for x in (0, 1)]
+SPLIT_LIMIT = 400000
 PAIR = ("9", "10")
 SPOT_KINDS = tuple(range(1, 17))
 ROOM_SHIFT = 30
@@ -135,7 +136,7 @@ def composed(land, minis=(), pairs=(), points=None, homes=None, laid=(), lit=Non
     tiles = [land_place.built(key, land.tile(key), land_place.neighbours(held, key), *points_at(points, key), (homes or {}).get(key) or no_home(), blank_at(key), pairs, minis,
                               weaker_far, look, codec) for key in TILES]
     exits = {pair: [("9", "north", True)] for pair, *_ in pairs}
-    doc = lpf.read_file(lpf.pack_file(tiles, land_place.words_of(tiles, exits, minis), codec))
+    doc = lpf.read_parts(lpf.split(tiles, land_place.words_of(tiles, exits, minis), codec))
     return doc, {key: lpf.compose(doc, key, set(laid), lit) for key in TILES}
 
 
@@ -144,7 +145,7 @@ def no_home():
     return land_place.Way(np.full(side, np.inf), np.zeros((*side, 2)), np.zeros(side), np.zeros(side, bool))
 
 
-def made_up_file(codec=lpf.TONE_CODEC):
+def made_up_file(codec=lpf.TONE_CODEC, limit=lpf.PART_LIMIT):
     box = (30, 40, 30, 20)
     land = Land()
     minis = [mini("space:hall", box, Land(change=other_ground(box, 14, 40.0)))]
@@ -155,12 +156,13 @@ def made_up_file(codec=lpf.TONE_CODEC):
     tiles = [land_place.built(key, land.tile(key), land_place.neighbours(held, key), *points_at(points, key), no_home(), blank_at(key), pairs, minis, weaker_far,
                               land_place.accent_look, codec) for key in TILES]
     exits = {PAIR: [("9", "north", True), ("10", "south", True)]}
-    return lpf.pack_file(tiles, land_place.words_of(tiles, exits, minis), codec)
+    return lpf.split(tiles, land_place.words_of(tiles, exits, minis), codec, limit)
 
 
-def write_made_up_file(path, codec=lpf.TONE_CODEC):
-    with open(path, "wb") as handle:
-        handle.write(made_up_file(codec))
+def write_made_up_file(folder, codec=lpf.TONE_CODEC, limit=lpf.PART_LIMIT):
+    for name, data in zip(lpf.NAMES, made_up_file(codec, limit), strict=True):
+        with open(os.path.join(folder, name), "wb") as handle:
+            handle.write(data)
 
 
 def dumps_of(doc, folder):
@@ -177,10 +179,14 @@ def write_sample(folder, full=True):
             continue
         there = os.path.join(folder, name)
         os.makedirs(there, exist_ok=True)
-        write_made_up_file(os.path.join(there, lpf.NAME), codec)
+        write_made_up_file(there, codec)
         if full:
-            with open(os.path.join(there, lpf.NAME), "rb") as handle:
-                dumps_of(lpf.read_file(handle.read()), there)
+            dumps_of(lpf.read(there), there)
+    there = os.path.join(folder, "split")
+    os.makedirs(there, exist_ok=True)
+    write_made_up_file(there, lpf.TONE_CODEC, SPLIT_LIMIT)
+    if full:
+        dumps_of(lpf.read(there), there)
 
 
 if __name__ == "__main__":

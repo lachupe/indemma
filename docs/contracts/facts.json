@@ -748,7 +748,7 @@
    "sees": "the near land's colour, materials, water, ways and marks, drawn once in the bake by the land painter and written as one block of pictures for every near tile (256 units, 12 layers, the near tone at half a unit), with a patch for every secret walk and every miniature that changes it; two tiles show the same at the texels they share",
    "stage": "3 bake step 8n",
    "owner": "bake/far/land_place.py:built",
-   "record": "the piece store's land_place.tile, exported to data/world/land_place.bin (bake/far/land_place_file.py)",
+   "record": "the piece store's land_place.tile, exported to data/world/land_place.N.bin (bake/far/land_place_file.py)",
    "readers": [
     "bake/far/land_place_check.py",
     "src/shared/map/land_place_file.gd",
@@ -803,7 +803,7 @@
    "sees": "which points of the land's ways a secret walk alone makes: the shipped paint holds none of them, each pair of rooms has its own patch with a rank a point, and all patches laid are the paint with every walk in; a road of another walk through the same cells stays",
    "stage": "3 bake step 7p",
    "owner": "bake/paint/secret_walks.py:patches",
-   "record": "the piece store's paint.secret, carried by data/world/land_place.bin",
+   "record": "the piece store's paint.secret, carried by data/world/land_place.N.bin",
    "readers": [
     "bake/paint/surface_paint.py",
     "bake/far/land_place.py",
