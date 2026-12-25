@@ -77,6 +77,11 @@ class ValeParts(unittest.TestCase):
         for name in GREEN:
             self.assertLessEqual(built(name).arrays()[0][:, 1].max(), wall + 1e-3, name)
 
+    def test_no_level_of_a_shoulder_stands_over_its_near_body(self):
+        for name in ("gate-shoulder-left", "gate-shoulder-right"):
+            tops = [built(name, level).arrays()[0][:, 1].max() for level in range(len(vale_parts.SPRAYS))]
+            self.assertLessEqual(max(tops), tops[0] + 1e-6, (name, tops))
+
     def test_every_picture_cell_lies_inside_the_sheet_and_meets_no_other(self):
         cells = list(vale_parts.CELLS.items())
         for i, (name, (x, y, wide, high)) in enumerate(cells):

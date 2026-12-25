@@ -47,7 +47,7 @@ class Living(Part):
     into the next; `thin` and `crest` give the share of the depth and the height along it. `level` 1 is its body for the middle distance, 2 the far one: the
     same closed heart with fewer and larger sprays, so the ends still meet whatever level the neighbour shows."""
 
-    def __init__(self, name, half, caps=(), thin=lambda x: 1.0, crest=lambda x: CREST, rough=1.0, lap=0.0, level=0):
+    def __init__(self, name, half, caps=(), thin=lambda x: 1.0, crest=lambda x: CREST, rough=1.0, lap=0.0, level=0, tall=TALL):
         super().__init__(name)
         self.level, self.inset = level, 0.0 if level else INSET
         rng = self.rng
@@ -69,7 +69,7 @@ class Living(Part):
             self.briars()
             self.ropes()
             self.stems()
-        self.rows = [(min(self.reach, max(-self.reach, x)), min(TALL, max(0.0, y)), min(OUT, max(IN, z)), *rest) for x, y, z, *rest in self.rows]
+        self.rows = [(min(self.reach, max(-self.reach, x)), min(tall, max(0.0, y)), min(OUT, max(IN, z)), *rest) for x, y, z, *rest in self.rows]
 
     def many(self, count):
         return max(1, round(count * self.dense * SPRAYS[self.level]))
@@ -336,7 +336,8 @@ def gate_thin(x):
 def shoulder(way):
     def make(name, level=0):
         side = lambda x: x * way
-        return Living(name, SHOULDER, (-way,), lambda x: gate_thin(side(x)), lambda x: LEAF_CREST + (CREST - LEAF_CREST) * smooth((side(x) + SHOULDER) / (2 * SHOULDER)), 0.4, level=level)
+        tall = make(name).arrays()[0][:, 1].max() if level else TALL
+        return Living(name, SHOULDER, (-way,), lambda x: gate_thin(side(x)), lambda x: LEAF_CREST + (CREST - LEAF_CREST) * smooth((side(x) + SHOULDER) / (2 * SHOULDER)), 0.4, level=level, tall=tall)
     return make
 
 

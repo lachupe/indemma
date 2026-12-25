@@ -253,6 +253,27 @@ class WhereTheWindowStands(MadeUpSides):
         apart = self.row(portal={"face": "b", "hand_front": {"along": 5.25}})["faces"]
         self.assertEqual((apart["a"]["window"]["at"], apart["b"]["window"]["at"]), ([8.0, 0.0], [-8.0, 5.25]))
 
+    def test_a_gated_portals_hand_front_places_its_house_and_never_the_window(self):
+        front = {"face": "b", "hand_front": {"along": -8.0}}
+        self.assertEqual(self.row(portal=dict(front, gated=True))["faces"], self.row()["faces"])
+        self.assertNotEqual(self.row(portal=front)["faces"], self.row()["faces"])
+
+    def test_a_room_inside_its_neighbour_with_their_far_edges_level_shares_no_stretch_whatever_the_rounding(self):
+        for noise in (-3e-5, 0.0, 3e-5):
+            self.piece("1").update(centre=[1.0, 0.75], size=[0.5, 0.5])
+            self.piece("2").update(centre=[0.75 + noise, 1.0], size=[1.0, 1.0])
+            faces = self.row()["faces"]
+            self.assertIsNone(way_sides.shared_stretch(self.step, faces), noise)
+            self.assertEqual((faces["a"]["window"]["at"], faces["b"]["window"]["at"]), ([8.0, 0.0], [-8.0, 0.0]), noise)
+
+    def test_a_neighbour_that_reaches_past_the_side_shares_a_stretch_on_every_side(self):
+        for side, other in (("east", [1, 0]), ("west", [-1, 0]), ("north", [0, 1]), ("south", [0, -1])):
+            k = way_sides.SIDES.index(side)
+            rect, past = [0.0, 0.0, 1.0, 1.0], [*map(float, other), 1.0, 1.0]
+            self.assertTrue(way_sides.reaches_over(rect, past, k), side)
+            self.assertFalse(way_sides.reaches_over(rect, rect, k), side)
+            self.assertFalse(way_sides.reaches_over(past, rect, k), side)
+
 
 class TheFaces(MadeUpSides):
     def test_one_face_per_room_that_has_the_side(self):
