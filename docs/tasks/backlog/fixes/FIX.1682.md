@@ -6,9 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 requests: ["4329683b6fabf8210fca4ba1e028da4f"]
 track: "House kit"
+verification: {"visual": "11794 east: the hut's door is lower than its wall and in scale"}
+topic_plan: "self"
+fast_check: "python3 -m unittest tests.test_door_height"
+deep_check: "shots of 11794 after the bake"
 ---
 
 # FIX.1682 — 11794 Brushy Grassland: the hut's door is far too big for the hut
@@ -23,8 +26,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+Capture rooms: 11794, 11793, 11792
+- The hut's door is never taller than the wall it stands in and is scaled with its model.
+- The huts and gems that change by the rule are listed in this ticket.
+- The hidden way of 11473 east stays unmarked.
 
 ## Validation
 
