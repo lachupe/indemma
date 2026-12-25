@@ -117,6 +117,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0457 — The library keeps every asset; a list in git says what ships; closed files never go public](0457-the-library-keeps-every-asset-a-list-in-git-says-what-ships-closed-fil.md) · accepted · store, release, tooling, models, assets
 - [0532 — The rooms stepped into next pass the window's queue up to their shell](0532-the-rooms-stepped-into-next-pass-the-window-s-queue-up-to-their-shell.md) · accepted · perf, streaming, rooms
 - [0539 — For now every way into MUME waits until the shaders are ready](0539-for-now-every-way-into-mume-waits-until-the-shaders-are-ready.md) · accepted · start-up, render, shaders, ui
+- [0553 — The land near the camera is read from pictures the bake draws](0553-the-land-near-the-camera-is-read-from-pictures-the-bake-draws.md) · accepted · land, shaders, bake, perf, graphics
 
 ## Land, layout and sides
 
@@ -304,7 +305,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **art**: 0003, 0012, 0074, 0075, 0076, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377, 0385, 0449, 0484, 0498, 0538
 - **assets**: 0208, 0254, 0274, 0457, 0485, 0489, 0540
 - **audio**: 0213, 0272, 0274, 0276, 0380
-- **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529, 0531, 0543, 0550, 0551
+- **bake**: 0017, 0033, 0041, 0050, 0051, 0136, 0150, 0151, 0168, 0180, 0212, 0216, 0231, 0265, 0266, 0289, 0291, 0300, 0312, 0330, 0331, 0337, 0350, 0360, 0395, 0396, 0414, 0415, 0425, 0428, 0432, 0440, 0450, 0451, 0458, 0459, 0460, 0461, 0462, 0464, 0466, 0467, 0472, 0493, 0494, 0495, 0497, 0505, 0506, 0515, 0517, 0518, 0522, 0523, 0524, 0525, 0526, 0529, 0531, 0543, 0550, 0551, 0553
 - **blue-mountains**: 0087, 0479, 0490
 - **bridges**: 0332, 0506
 - **bugs**: 0019
@@ -344,7 +345,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **fonts**: 0489
 - **gems**: 0318
 - **goals**: 0417
-- **graphics**: 0478, 0527, 0536
+- **graphics**: 0478, 0527, 0536, 0553
 - **ground**: 0498
 - **growth**: 0498
 - **guide**: 0489
@@ -361,7 +362,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **kits**: 0095, 0150, 0174, 0208, 0384, 0386, 0456, 0490, 0505, 0530, 0531, 0548
 - **ladders**: 0506
 - **lamps**: 0395
-- **land**: 0003, 0005, 0017, 0018, 0033, 0062, 0144, 0151, 0167, 0168, 0171, 0180, 0187, 0281, 0414, 0443, 0451, 0467, 0492, 0494, 0495, 0496, 0499, 0523, 0543, 0552
+- **land**: 0003, 0005, 0017, 0018, 0033, 0062, 0144, 0151, 0167, 0168, 0171, 0180, 0187, 0281, 0414, 0443, 0451, 0467, 0492, 0494, 0495, 0496, 0499, 0523, 0543, 0552, 0553
 - **land-cover**: 0076, 0498, 0503
 - **landing**: 0051, 0139, 0200, 0485, 0512, 0513, 0515, 0517, 0518, 0519, 0524, 0550
 - **launcher**: 0209, 0221, 0296, 0465, 0468, 0537
@@ -387,7 +388,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **overlays**: 0010, 0255, 0471, 0487, 0529
 - **palette**: 0489
 - **pandora**: 0005, 0471
-- **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525, 0527, 0532
+- **perf**: 0258, 0270, 0271, 0312, 0350, 0360, 0361, 0372, 0415, 0428, 0458, 0459, 0460, 0463, 0464, 0465, 0467, 0469, 0476, 0478, 0503, 0525, 0527, 0532, 0553
 - **performance**: 0031, 0484
 - **placement**: 0133, 0151, 0163, 0210, 0425, 0498, 0542
 - **privacy**: 0250, 0296, 0438
@@ -414,7 +415,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **security**: 0468
 - **sessions**: 0365, 0448, 0455, 0507, 0509, 0510, 0512, 0516, 0519, 0533
 - **settings**: 0372, 0393, 0489, 0491
-- **shaders**: 0312, 0350, 0465, 0478, 0527, 0536, 0539
+- **shaders**: 0312, 0350, 0465, 0478, 0527, 0536, 0539, 0553
 - **sheet**: 0246
 - **sides**: 0003, 0041, 0050, 0135, 0311, 0331, 0499, 0505, 0531
 - **sight**: 0311
