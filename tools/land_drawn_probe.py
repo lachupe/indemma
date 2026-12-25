@@ -165,4 +165,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    finally:
+        for left in sys.argv:
+            if left.startswith("--work="):
+                shutil.rmtree(left.split("=", 1)[1], ignore_errors=True)
