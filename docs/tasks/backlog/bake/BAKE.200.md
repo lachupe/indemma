@@ -58,8 +58,10 @@ The simulation knows nothing of memory: a second pool may get fewer workers than
 ## Handoff / resume
 
 Updated: 2026-12-25 (Europe/Berlin)
-Commit: perf/200-steps-at-once-1225 @ 056c3c8aed2353adf192698ec7f1f0f193220223 (holds BAKE.198, BAKE.199 and main of 19:25)
+Commit: perf/200-steps-at-once-1225 @ dfef0e5a7b2a6e079b0f026b6cb2b3d3f9aa8e97 (holds BAKE.198, BAKE.199 and main of 19:25)
 Implemented: the scheduler, the folder rule beside a running step, one lock around pool sizing; `BAKE_STEPS`, 1 by default
 Validation: fast tests on this commit; no real bake with 1 or 2
-Next action: independent review; then a full trial bake with 1 and with 2 on a free machine, compared; then hand over
+Review: independent, 2026-12-25 (<storage>/bake-review-1221/review-200.md): land with 1; with 2 after fixes. Fixed: the look-ahead runs an earlier step the red one overtook; pools are sized under the lock that decides a Godot start. Accepted: a write by shell, C or Godot code into the neighbour's folder goes unseen with 2; two Godot steps cannot be told apart in a slot refusal
+Wakes: nearly every step once, for bake/shared/piece_runner.py changed; so it goes into a bake that is a full one anyway
+Next action: the coordinator lands it with BAKE_STEPS unset (1); a full trial bake with 1 and with 2 on a free machine, compared; only then BAKE_STEPS=2 in the machine.conf of arch
 Blockers / unverified: the full comparison needs a free machine
