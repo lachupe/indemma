@@ -402,7 +402,7 @@ street already name a sign, since that one stands in the street, or call the hou
 
 `data/house_kit/homes.json` lists six types (hut, cabin, cottage, farmhouse, barn, byre) with the lengths, depths, walls, roof ends, chimneys and extras each may
 have. `tools/house_lab/homes.py` picks among them by a hash of the space, so a home never changes from run to run; the room's words outrank the pick (split logs, red, freshly painted).
-`tools/blender/home_parts.py` makes the parts in `assets/house_parts/home`. `python3 -m tools.house_lab.outer_crowns` writes the homes named in its `HOMES` into `outer_crowns.json`:
+`tools/blender/home_parts.py` makes the parts in `assets/house_parts/homestead`. `python3 -m tools.house_lab.outer_crowns` writes the homes named in its `HOMES` into `outer_crowns.json`:
 the door on the side of the way, windows on the front and on the sides that `bake/inputs/open_air.py` calls open (rule 5.15 of the bake rules).
 
 - `tools/house_lab/home_site.py` chooses the size: the picked look first, then the type's other lengths and shifts. It refuses a look where the land falls more than 1.2 m under the 1.4 m foot
