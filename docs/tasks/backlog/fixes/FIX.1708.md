@@ -11,11 +11,12 @@ verification: {"visual": "9204: every cobweb hangs from a wall, a ceiling or a t
 topic_plan: "self"
 fast_check: "cocoon smoke"
 deep_check: "landing gate and the look or count named in the verification"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1708b-cobwebs-hang-1225"
 worktree: "mume3d-bf-1708"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1708", "branch": "fix/1708b-cobwebs-hang-1225", "started": "2026-12-25T13:04:35Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "6d47ac156c58", "verdict": "hold", "check": ["cobweb_holds_smoke"], "remaining": "the smoke cannot pass as written; cave corner webs untested", "source": "storage/topics/bugfixing-1224b/review-independent-1708.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1708 — Cobwebs hang in the open in the middle of a room, with nothing to hang from (An Ancient Cellar 9204)
@@ -43,3 +44,16 @@ Fact and owner: the prop rule `cobweb` in data/props/rules.json and the place of
 
 A rule test on made-up rooms, red without the fix. Pictures of 9204 and of one spider room in Mirkwood.
 Capture rooms: 9204
+
+## Independent review 2026-12-25 · 6d47ac156c58 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 6d47ac156c58
+- verdict: hold
+- check: cobweb_holds_smoke
+- remaining: the smoke cannot pass as written; cave corner webs untested
+- source: storage/topics/bugfixing-1224b/review-independent-1708.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
