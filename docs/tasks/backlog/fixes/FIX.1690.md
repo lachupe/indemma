@@ -36,3 +36,7 @@ Not chosen yet. A look at 15290 north, before and after, is required.
 ## Handoff / resume
 
 Updated: 2026-12-25
+
+## Note 2026-12-25
+
+In work since 2026-12-25 04:15: branch fix/1690-rack-cover-1225, a worker of the Bugfixing session.
