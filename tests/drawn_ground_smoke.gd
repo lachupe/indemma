@@ -12,6 +12,7 @@ var roots: Dictionary[StringName, LocalSpaceRoot] = {}
 var hidden: Dictionary[String, StringName] = {}
 var ground_rects: Array[Rect2] = []
 var shell_plates: Array[Rect2] = []
+var unseen: bool = false
 
 func run() -> void:
 	var map_path: String = real_map_path()
@@ -39,6 +40,10 @@ func run() -> void:
 			check(world_points == 0, "World, %s: no point of the land is cut with nothing drawn in it: %d points" % [told, world_points])
 			var frame_points: int = frame_holes(standing, floors, told)
 			check(frame_points == 0, "Frames, %s: no point of a footprint the surround gives way to is left with nothing drawn: %d points" % [told, frame_points])
+		unseen = true
+		var unseen_points: int = world_holes(standing, false, "%s, no room seen yet" % state)
+		unseen = false
+		check(unseen_points == 0, "World, %s, no room seen yet: no point of the land is cut with nothing drawn in it: %d points" % [state, unseen_points])
 	holder.free()
 	print("drawn_ground_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
@@ -93,7 +98,7 @@ func held_plate_drawn(id: String, held: Dictionary[String, bool], standing: bool
 	return plate_drawn(id, standing) and (floors or not held.has(id))
 
 func world_plate_drawn(id: String, standing: bool, floors: bool) -> bool:
-	return held_plate_drawn(id, held_in(MapLayout.WORLD), standing, floors)
+	return not unseen and held_plate_drawn(id, held_in(MapLayout.WORLD), standing, floors)
 
 func left_in(frame: StringName, standing: bool, floors: bool) -> Dictionary[String, bool]:
 	var held: Dictionary[String, bool] = held_in(frame)

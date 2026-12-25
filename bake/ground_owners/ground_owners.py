@@ -332,7 +332,7 @@ def world_cells_laid(inputs):
 
 def land_waits(inputs, rid, laid):
     when = drawn_when(inputs, rid)
-    return when.startswith(FLOOR) or (when.startswith(INSIDE) and any(cell not in laid for cell in cells_of(inputs.rooms[rid][2])))
+    return not when.startswith(INSIDE) or any(cell not in laid for cell in cells_of(inputs.rooms[rid][2]))
 
 
 def compose(inputs):

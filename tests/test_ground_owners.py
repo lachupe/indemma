@@ -245,6 +245,9 @@ class TheLandFollowsTheOwners(unittest.TestCase):
     def test_no_point_the_land_owns_is_cut_from_it_in_any_state(self):
         self.assertEqual(self.holes(set(self.world_rooms()), self.points), [])
 
+    def test_with_discovery_on_nothing_not_yet_seen_is_cut(self):
+        self.assertEqual(self.holes(set(), self.points), [])
+
     def test_with_discovery_on_a_held_room_not_yet_seen_keeps_its_land(self):
         everyone = set(self.world_rooms())
         for rid in self.held:
@@ -257,8 +260,22 @@ class TheLandFollowsTheOwners(unittest.TestCase):
         self.assertNotIn((40, 0), self.whole)
         self.assertFalse(any(rect[0] >= 50.167 - 1e-6 and rect[2] <= 50.5 + 1e-6 and rect[3] <= -0.167 + 1e-6 for rect in self.partial))
 
+    def test_every_plate_that_draws_when_seen_is_held(self):
+        seen = {rid for rid in self.world_rooms() if owners.drawn_when(self.inputs, rid) == "seen:" + rid and not owners.land_draws(self.inputs, rid)}
+        self.assertTrue(seen)
+        self.assertEqual(seen - set(self.held), set())
+
+    def test_the_land_is_cut_for_good_only_where_a_places_ground_is_laid(self):
+        self.assertEqual(self.whole, set())
+        self.assertEqual(sorted(self.partial), sorted(self.inputs.rooms[rid][2] for rid in ("10", "11")))
+
+    def test_a_room_not_yet_seen_cut_for_good_is_a_hole(self):
+        self.whole.add((1, 0))
+        self.assertTrue(any(point[0] == 1.0 for _what, point, _why in self.holes(set(self.world_rooms()) - {"2"}, self.points)))
+
     def test_a_room_under_a_places_model_is_held_where_the_place_lays_no_ground(self):
-        self.assertEqual(sorted(set(self.held) - MODELLED), ["60"])
+        self.assertIn("60", self.held)
+        self.assertFalse({"10", "11"} & set(self.held))
         self.assertNotIn((59.75, -0.25, 60.25, 0.25), self.partial)
 
     def test_a_room_under_a_places_model_cut_for_good_is_a_hole(self):
