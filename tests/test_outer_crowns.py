@@ -217,6 +217,26 @@ class OuterCrownsTest(unittest.TestCase):
             leaf, = [p for p in held["placements"] if p["part"] == "door_leaf"]
             self.assertTrue(all(part <= whole for part, whole in zip(leaf["size"][:2], held["way_opening"], strict=True)), space)
 
+    def test_the_outer_open_homes_match_the_rule_and_overlap_nothing(self):
+        path = os.path.join(ROOT, "data", "house_kit", "outer", "homes.json")
+        with open(path, encoding="utf-8") as handle:
+            spaces = json.load(handle)["spaces"]
+        self.assertTrue(spaces)
+        all_rows = house_drawers.outer_rows(os.path.join(ROOT, "data", "house_kit"))
+        for space, held in spaces.items():
+            self.assertIn(space, all_rows)
+            look = held["look"]
+            made = homes.laid(homes.Look(**{key: tuple(value) if isinstance(value, list) else value for key, value in look.items() if key != "seed"}), look["seed"], held["door_side"])
+            if held["leaf_kind"] == "none":
+                self.assertNotIn("way", held)
+                self.assertFalse(any(p["part"] == "door_leaf" for p in held["placements"]))
+                expected = [p for p in json.loads(json.dumps(made["placements"])) if p["part"] != "door_leaf"]
+            else:
+                self.assertIn("way", held)
+                self.assertEqual(len([p for p in held["placements"] if p["part"] == "door_leaf"]), 1)
+                expected = json.loads(json.dumps(made["placements"]))
+            self.assertEqual(expected, held["placements"])
+
 
 if __name__ == "__main__":
     unittest.main()

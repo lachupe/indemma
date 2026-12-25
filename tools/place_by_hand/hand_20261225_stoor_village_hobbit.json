@@ -1,0 +1,54 @@
+{
+ "name": "hand-20261225-stoor-village-hobbit",
+ "who": "the user, 2026-12-25 (\"Stoor village is hobbit\")",
+ "rooms": [
+  {
+   "room": "map:5432",
+   "frame": "",
+   "fields": {
+    "culture": "hobbit"
+   },
+   "evidence": "the user, 2026-12-25: \"Stoor village is hobbit\". Every built room of space:the-stoor-village is the hobbit people (ADR 0126: a hobbit room outside the Shire is drawn as Men's unless the hand says so). Undo: drop this line (spec hand-20261225-stoor-village-hobbit)"
+  },
+  {
+   "room": "map:5433",
+   "frame": "",
+   "fields": {
+    "culture": "hobbit"
+   },
+   "evidence": "the user, 2026-12-25: \"Stoor village is hobbit\". Every built room of space:the-stoor-village is the hobbit people (ADR 0126: a hobbit room outside the Shire is drawn as Men's unless the hand says so). Undo: drop this line (spec hand-20261225-stoor-village-hobbit)"
+  },
+  {
+   "room": "map:5438",
+   "frame": "",
+   "fields": {
+    "culture": "hobbit"
+   },
+   "evidence": "the user, 2026-12-25: \"Stoor village is hobbit\". Every built room of space:the-stoor-village is the hobbit people (ADR 0126: a hobbit room outside the Shire is drawn as Men's unless the hand says so). Undo: drop this line (spec hand-20261225-stoor-village-hobbit)"
+  },
+  {
+   "room": "map:5439",
+   "frame": "",
+   "fields": {
+    "culture": "hobbit"
+   },
+   "evidence": "the user, 2026-12-25: \"Stoor village is hobbit\". Every built room of space:the-stoor-village is the hobbit people (ADR 0126: a hobbit room outside the Shire is drawn as Men's unless the hand says so). Undo: drop this line (spec hand-20261225-stoor-village-hobbit)"
+  },
+  {
+   "room": "map:5440",
+   "frame": "",
+   "fields": {
+    "culture": "hobbit"
+   },
+   "evidence": "the user, 2026-12-25: \"Stoor village is hobbit\". Every built room of space:the-stoor-village is the hobbit people (ADR 0126: a hobbit room outside the Shire is drawn as Men's unless the hand says so). Undo: drop this line (spec hand-20261225-stoor-village-hobbit)"
+  },
+  {
+   "room": "map:110116",
+   "frame": "",
+   "fields": {
+    "culture": "hobbit"
+   },
+   "evidence": "the user, 2026-12-25: \"Stoor village is hobbit\". Every built room of space:the-stoor-village is the hobbit people (ADR 0126: a hobbit room outside the Shire is drawn as Men's unless the hand says so). Undo: drop this line (spec hand-20261225-stoor-village-hobbit)"
+  }
+ ]
+}

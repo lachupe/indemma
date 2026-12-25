@@ -2118,6 +2118,9 @@
 			"position": {"at": [197.0, -82.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) A loosely connected Old Forest room that makes way for the bank and the hills of the block, or keeps its neighbour in reach. Every pair of rooms whose exit met on the map still meets. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [198.0, -80.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
+		"mume:11648730": {
+			"culture": "hobbit"
+		},
 		"mume:11656483": {
 			"position": {"at": [355.0, -140.0, 0.0], "evidence": "MAPEDIT.147 (the user, 2026-10-26, at 118662 Mountain Slope: \"this room, room 1w and 1e of it may be moved S E E of this. there is a perfect 3 room spot for them. THen room 118647, and 118662 will be able to move like S E, which will make the exit UP and DOWN in the room 118647 work properly. THe exit south in 118662 will be an entrace \\\"on the wall\\\" then\"): the spur's cluster moved together one south and two east into the free cells 354-356,-141 and 355,-140 (every exit in it keeps its direction), so 118647 stands directly south of the Box Canyon 118646 (its way down, 118646's way up) and 118658 directly east of the Tiny Mountain Vale 118657 (its way down, the Vale's way up). Mountain Slope, directly east of 118647 (its west exit); its way south into the Weatherworn Gully (118664, an instance) a mouth on the wall of its south side. Undo: drop this line (the user, 2026-10-26) (tools/place_by_hand.py, mapedit142-147-redhorn-west)", "origin": "hand", "was": [353.0, -139.0, 0.0]}
 		},
@@ -4269,6 +4272,9 @@
 			"position": {"at": [248.0, -66.75, 0.0], "evidence": "MAPEDIT.928 (the user, 2026-11-17, at Hidden Trail 3505: \"let this room take 0.5 room to the north as well\") and MAPEDIT.929 (the user, 2026-11-17, at Hilltop Plateau 17761: \"this room should take only 0.5 room to the north and let southern 3505 take half of the room\"): Hidden Trail 3505 takes its own cell and the south half of the row north of it (248,-66), east of it Cleft in the Weather Hills 17765. Undo: drop this line (the user, 2026-11-14 and 2026-11-17 (MAPEDIT.755, 925, 926, 928, 929; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-weather-hills-tower)", "origin": "hand", "was": [248.0, -67.0, 0.0]},
 			"size": {"cells": [1.0, 1.5], "evidence": "MAPEDIT.928 (the user, 2026-11-17, at Hidden Trail 3505; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-weather-hills-tower)", "origin": "hand"}
 		},
+		"mume:14465371": {
+			"culture": "hobbit"
+		},
 		"mume:14475497": {
 			"elevation": 0.1,
 			"local": {"at": [243.25, -113.75, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further north, up to the lane, it reaches 8 m further east, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [243.0, -114.0, 0.0]},
@@ -5508,6 +5514,9 @@
 		},
 		"mume:15987196": {
 			"position": {"at": [424.0, -59.0, 0.0], "evidence": "MAPEDIT.137 (the user, 2026-10-26, playing main: \"The burning forest should take more space. I think it should fit as a non miniature. In the space where it is placed right now plus some more rooms north and west of it.\"; and: \"The burning forest apparently does not have 3x3 space, but only 3x2. Unless the room 7830 is moved N W of its current position.\"): the Burned Forest's block (MMapper 422..424,-71..-69, 7841 in the hole of MAPEDIT.119) drawn at full size as land rooms in the world cells 423..425,-61..-59 west of A Way through the Burned Forest 7832 (426,-61), the block as MMapper lays it, 7840 against 7832's west side under its way down; this room at (424,-59). Undo: drop this line and the rejection of space:burned-forest (tools/place_by_hand/mapedit137_burned_forest.json) (the user, 2026-10-26) (tools/place_by_hand.py, mapedit137-burned-forest)", "origin": "hand", "was": [423.0, -69.0, 0.0]}
+		},
+		"mume:15994514": {
+			"culture": "hobbit"
 		},
 		"mume:16021034": {
 			"position": {"at": [363.0, -162.0, 0.0], "evidence": "MAPEDIT.77 (d) (the user, 2026-10-20: \"14969 and then 14968, 14963, 14738, 14737, 14740 and consequently all rooms to the east all need to move west and connect straight to their actual western neighbours\"): Icy Trail 14959 four west with the climb, (367,-162) to (363,-162). Undo: drop this line (tools/place_by_hand/mapedit77_festering_lake.json) (the user, 2026-10-20) (tools/place_by_hand.py, mapedit77-festering-lake)", "origin": "hand", "was": [367.0, -162.0, 0.0]}
@@ -8312,6 +8321,9 @@
 			"local": {"at": [333.0, -159.0, -1.0], "evidence": "Laptop map-edit batch, 2026-11-29: MAPEDIT.1287 (the user, 2026-11-28, at Obsidian Room 13414: \"make sure this and 1d are one instance. place this room and this block next to the room 1. Place this line of rooms and the rest W U of the room 1d\"): Wet Corridor 13409 moves with the Obsidian Room line, one cell east and two south in the instance, from local (332,-157) to (333,-159), on the storey over Dank Passageway 13415; the whole west block (the Obsidian Room line 13414-13409 and the halls, kitchen, throne room, quarters and passages behind it) keeps its shape, west and up of 13415. Undo: drop this line (spec hand-20261129-misty-west) (the user, 2026-11-28 (MAPEDIT.1265, 1276-1283, 1286, 1287, 1290; Misty Mountains west: the Crevice, the Shadowy Lake, the Hall of Celebration, the Covered Bridge; laptop map-edit batch, 2026-11-29)) (tools/place_by_hand.py, hand-20261129-misty-west)", "origin": "hand", "space": "space:hall-of-celebration", "was": [332.0, -157.0, -1.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "Laptop map-edit batch, 2026-11-29; the size its position's evidence gives (tools/place_by_hand.py, hand-20261129-misty-west)", "in": "local", "origin": "hand"}
 		},
+		"mume:4952720": {
+			"culture": "hobbit"
+		},
 		"mume:4956618": {
 			"elevation": 1.0,
 			"local": {"at": [240.25, -113.25, 0.0], "evidence": "MAPEDIT.1490, the user, 2026-12-19: \"I was promised narrow street, like in the POC\". Houses stand up to the lane, the cell is unchanged: it reaches 8 m further east, up to the lane, it reaches 8 m further south, up to the lane. Undo: drop this line and its size (the user, 2026-12-22, House kit MAPEDIT.1490) (tools/place_by_hand.py, bree-street-fronts)", "origin": "hand", "space": "space:bree", "was": [240.0, -113.0, 0.0]},
@@ -9160,6 +9172,9 @@
 		},
 		"mume:6100945": {
 			"local": {"at": [366.0, -138.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [367.0, -138.0, -1.0]}
+		},
+		"mume:6105117": {
+			"culture": "hobbit"
 		},
 		"mume:6111637": {
 			"local": {"at": [298.0, -199.75, -2.0], "evidence": "MAPEDIT.540/541 (the user at 13282: \"placed rather well next to the upper layer with down exit leading like south and down to the layer below\"; at 99129: \"similar with this layer\"): the Depot, north half of its cell, north of 13294 (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [298.0, -197.0, -2.0]},
@@ -11045,6 +11060,9 @@
 			"dressed": true,
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: part of the hall of A Dwarven Hall 102618, whose words are \"polished by the wise and skillful hands of master Dwarven craftsmen\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
+		},
+		"mume:8757377": {
+			"culture": "hobbit"
 		},
 		"mume:8764279": {
 			"position": {"at": [200.0, -83.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) A loosely connected Old Forest room that makes way for the bank and the hills of the block, or keeps its neighbour in reach. Every pair of rooms whose exit met on the map still meets. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [200.0, -81.0, 0.0]},

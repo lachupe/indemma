@@ -127,8 +127,8 @@ def porch_problem(site: Site, world: World) -> str:
     return ""
 
 
-def looks(kind: str, seed: str, text: str, sides: tuple[str, ...] = ("back", "left", "right")) -> Iterator[homes.Look]:
-    first, spec = homes.look_of(kind, seed, text, sides), homes.spec_of(kind, text)
+def looks(kind: str, seed: str, text: str, sides: tuple[str, ...] = ("back", "left", "right"), facing: str = "south") -> Iterator[homes.Look]:
+    first, spec = homes.look_of(kind, seed, text, sides, facing), homes.spec_of(kind, text)
     yield first
     for length in sorted(spec["length"], reverse=True):
         for shift in (*spec["shift"], *spec.get("site_shift", ())):
@@ -137,12 +137,12 @@ def looks(kind: str, seed: str, text: str, sides: tuple[str, ...] = ("back", "le
 
 def chosen(site: Site, kind: str, text: str, world: World) -> homes.Look:
     why = []
-    for at, plain in enumerate(looks(kind, site.space, text)):
+    for at, plain in enumerate(looks(kind, site.space, text, facing=site.side)):
         found = problem(site, plain, world)
         if found:
             why.append(found)
             continue
-        look = next(look for i, look in enumerate(looks(kind, site.space, text, open_sides(site, plain, world))) if i == at)
+        look = next(look for i, look in enumerate(looks(kind, site.space, text, open_sides(site, plain, world), facing=site.side)) if i == at)
         return replace(look, porch=False) if look.porch and porch_problem(site, world) else look
     raise ValueError(f"{site.space}: no {kind} fits its site: {', '.join(sorted(set(why)))}")
 
