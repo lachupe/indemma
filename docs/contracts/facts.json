@@ -8766,7 +8766,7 @@
    "sees": "the memory a start reports: resident, swapped, Godot's own and video on every startup.jsonl line, the settle line's words, and the warning over half the RAM",
    "stage": "game runtime",
    "owner": "src/runtime/core/process_memory.gd:read",
-   "record": "user://logs/startup.jsonl (rss_mb, swap_mb, static_mb, video_mb; memory_warning on the settled line)",
+   "record": "user://logs/startup.jsonl (rss_mb, swap_mb, static_mb, video_mb; memory_warning on the settled line, which reads after the heap return since PERF.2)",
    "readers": [
     "src/runtime/core/startup_monitor.gd",
     "tools/long_frames_probe.gd",
@@ -8796,6 +8796,77 @@
    ],
    "drawn_check": "tests/startup_monitor_smoke.gd (every stage line and the settled line carry the four figures; over the share the settled line warns and still settles done)",
    "ticket": "FIX.821",
+   "state": "settled"
+  },
+  {
+   "id": "machine.memory",
+   "sees": "how much memory the machine still has and how much swap is used: the room cache's available-memory rules and the two machine figures of every 10 s window",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/machine_memory.gd:field_bytes",
+   "record": "user://logs/frames.history.jsonl (machine_available_mb, machine_swap_used_mb; -1 where unreadable)",
+   "readers": [
+    "src/runtime/world/memory_budget.gd",
+    "src/runtime/core/render_history.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "/proc/meminfo\"",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/machine_memory.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.2 (one reader)",
+     "sample": [
+      "const MEMINFO: String = \"/proc/meminfo\""
+     ]
+    }
+   ],
+   "guards": [
+    "tests/frame_budget_smoke.gd",
+    "tests/frame_cache_smoke.gd"
+   ],
+   "drawn_check": "tests/frame_budget_smoke.gd (a window record carries both figures; the parser on made-up text; -1 when unreadable)",
+   "ticket": "PERF.2",
+   "state": "settled"
+  },
+  {
+   "id": "start.heap_return",
+   "sees": "freed memory is given back to the system once, as the start settles, or after the fight when the character is in one then",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/heap_return.gd:give_back",
+   "record": "user://logs/startup.jsonl (heap_return on the settled line: state, rss and swap before and after, ms; its own heap_return line when it waited for a fight)",
+   "readers": [
+    "src/runtime/app/startup_watch.gd",
+    "src/runtime/core/startup_monitor.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "HeapTrim",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/heap_return.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.2 (one caller)",
+     "sample": [
+      "ClassDB.instantiate(&\"HeapTrim\")"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/heap_return_smoke.gd"
+   ],
+   "drawn_check": "tests/heap_return_smoke.gd (called once as the start settles, in the game too, after the fight in a fight, a missing class is harmless)",
+   "ticket": "PERF.2",
    "state": "settled"
   },
   {
