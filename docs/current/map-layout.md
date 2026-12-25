@@ -46,7 +46,7 @@ Indemma's [map seed](map-seed.md) owns the integer grid and room graph (ADR 0265
 `Grid.SIDES` is `west, north, east, south` and `Grid.OFFSETS` the step to each neighbour (MMapper's y points north).
 `MapRoomView` keeps aliases of these.
 
-`MapCatalogue` takes the bake's `map.var` where it was made of this very seed, else reads the seed's text, on the loader thread, and makes `layout` (a `MapLayout`) over its own rooms and cells.
+`MapCatalogue` takes the bake's `map.var` where the release's `manifest.json` says it was made of this very seed, else reads the seed's text, on the loader thread, and makes `layout` (a `MapLayout`) over its own rooms and cells.
 Every room of the map is in it, also with Discovery mode on; the views ask `DiscoveryPolicy` what they may draw.
 
 **Room keys.** In a file a room is named by its identity (ADR 0255, FIX.915), never by the map file's hash nor by its words:

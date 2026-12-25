@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import json
 import re
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BINDINGS = ROOT / "data/config/system/keys.txt"
+SKILLS = ROOT / "data/ui/skills.json"
 
 CONTEXTS = ("dialog", "text", "line", "play", "global")
 EVENTS = ("press", "release", "hold")
@@ -95,10 +97,13 @@ class TheShippedKeys(unittest.TestCase):
 
     def test_default_door_and_combat_bindings(self) -> None:
         by_key = {(context, event, written): command for _, context, event, written, command in entries()}
-        assert by_key[("play", "", "F5")] == "open $door"
-        assert by_key[("play", "", "F6")] == "close $door"
-        assert by_key[("play", "", "F7")] == "unlock $door"
-        assert by_key[("play", "", "F8")] == "lock $door"
+        for number in range(1, 13):
+            assert by_key[("play", "", f"F{number}")] == f"#slot {number}"
+        assert by_key[("play", "", "Shift+F9")] == "#rescue worst"
+        for number in (1, 2, 3, 4, 9, 12):
+            assert ("play", "", f"Ctrl+F{number}") in by_key
+        for digit in range(1, 10):
+            assert ("play", "", str(digit)) not in by_key
         for digit, direction in [("8", "north"), ("4", "west"), ("2", "south"), ("6", "east"), ("7", "up"), ("1", "down")]:
             assert by_key[("play", "", f"Ctrl+Keypad {digit}")] == f"open $map.door.{direction} {direction}"
             assert by_key[("play", "", f"Alt+Keypad {digit}")] == f"close $map.door.{direction} {direction}"
@@ -112,7 +117,7 @@ class TheShippedKeys(unittest.TestCase):
         expected = {
             "L": "look", "C": "score", "O": "#comms", "Y": "#prompt -value=$target target: #var target=$0",
             "Z": "#peek exits", "X": "#prompt -value=$door door: #var door=$0", "Shift+X": "#var door=exit",
-            "F1": "kill $target", "Shift+F": "escape", "H": "#change mood swap", "J": "#change cast swap",
+            "F1": "#slot 1", "Shift+F": "escape", "H": "#change mood swap", "J": "#change cast swap",
             "Ctrl+H": "#cycle mood", "Ctrl+J": "#cycle cast", "Physical QuoteLeft": "#peek stat",
         }
         wrong = {key: by_key.get(("play", "", key)) for key, command in expected.items()
@@ -121,34 +126,65 @@ class TheShippedKeys(unittest.TestCase):
         removed = {chord(key) for key in ("Ctrl+T", "Ctrl+D", "Ctrl+M")}
         assert not [written for _, _, _, written, _ in entries() if chord(written) in removed]
 
-    def test_slots_and_bug_report_ship_without_keys(self) -> None:
-        bound = [f"line {number}: {written}={command}" for number, _, _, written, command in entries()
-                 if command.startswith("#slot") or "#createticket" in command]
-        assert not bound, "\n".join(bound)
+    def test_f_keys_drive_slots_and_bug_report_ships_without_keys(self) -> None:
+        bug = [f"line {number}: {written}={command}" for number, _, _, written, command in entries()
+               if "#createticket" in command]
+        assert not bug, "\n".join(bug)
+        slot_binds = {written: command for _, _, _, written, command in entries() if command.startswith("#slot")}
+        assert slot_binds == {f"F{n}": f"#slot {n}" for n in range(1, 13)}, slot_binds
+
+    def test_default_slot_contents(self) -> None:
+        data = json.loads(SKILLS.read_text(encoding="utf-8"))
+        slots = data["default_slots"]
+        assert slots["skills"]["0"] == {"label": "Kill", "command": "kill $target"}
+        assert slots["skills"]["4"] == {"label": "Open", "command": "open $door"}
+        assert slots["skills"]["5"] == {"label": "Close", "command": "close $door"}
+        assert slots["spells"]["0"] == {"label": "Unlock", "command": "unlock $door"}
+        assert slots["spells"]["1"] == {"label": "Lock", "command": "lock $door"}
 
     def test_alt_digits_press_the_quick_action_bar(self) -> None:
         by_key = {(context, event, written): command for _, context, event, written, command in entries()}
         for number in range(1, 7):
             assert by_key[("play", "", f"Alt+{number}")] == f"#quick {number}"
 
-    def test_character_templates_bind_f2_f3_f4(self) -> None:
+    def test_character_templates_place_starters_in_slots(self) -> None:
         templates = ROOT / "data/config/templates/characters"
-        expected = {
-            "warrior": ("bash", "bash $target", "bash dis $target"),
-            "mage": ("cast 'burning hands' $target", "cast 'lightning bolt' $target", "cast 'fireball' $target"),
-            "healer": ("cast 'burning hands' $target", "cast 'lightning bolt' $target", "cast 'harm' $target"),
-            "scout": ("shoot $target", "backstab $target", "shoot"),
-            "ranger": ("shoot $target", "backstab $target", "shoot"),
+        expected_slots = {
+            "warrior": {2: "bash", 3: "bash $target", 4: "bash dis $target"},
+            "mage": {
+                2: "cast 'burning hands' $target",
+                3: "cast 'lightning bolt' $target",
+                4: "cast 'fireball' $target",
+                10: "cast 'break door' $door",
+                12: "cast 'block door' $door",
+            },
+            "healer": {
+                2: "cast 'burning hands' $target",
+                3: "cast 'lightning bolt' $target",
+                4: "cast 'harm' $target",
+            },
+            "scout": {2: "shoot $target", 3: "backstab $target", 4: "shoot"},
+            "ranger": {2: "shoot $target", 3: "backstab $target", 4: "shoot"},
         }
-        for name, (f2, f3, f4) in expected.items():
+        for name, wanted in expected_slots.items():
             lines = (templates / f"{name}.txt").read_text(encoding="utf-8").splitlines()
             binds = {}
+            slotted = {}
             for raw in lines:
                 stripped = raw.strip()
                 if stripped.startswith("#bind "):
                     key, _, cmd = stripped[len("#bind "):].partition("=")
                     binds[key.strip()] = cmd.strip()
-            assert (binds.get("F2"), binds.get("F3"), binds.get("F4")) == (f2, f3, f4), (name, binds)
+                elif stripped.startswith("#button -slot "):
+                    rest = stripped[len("#button -slot "):].strip()
+                    num_str, _, after = rest.partition(" ")
+                    _, _, cmd = after.partition("=")
+                    slotted[int(num_str)] = cmd.strip()
+            assert slotted == wanted, (name, slotted, wanted)
+            for fkey in ("F2", "F3", "F4", "F10", "F12"):
+                assert fkey not in binds, (name, fkey, binds)
+            if name == "scout":
+                assert binds.get("Alt+F11") == "pick $door"
 
 
 if __name__ == "__main__":

@@ -279,14 +279,23 @@ func run() -> void:
 	typed("#button Early=say early")
 	check(bar.migrate() == 0 and extras.entries.is_empty(), "buttons wait for the first fill from prac")
 
-	# Filled once.
 	link.feed([["Char.StatusVars", {"name": "Tester", "level": 10}]])
 	link.feed([[Protocol.MMAPPER_CHAR_SKILLS, {"sessionsLeft": 3, "complete": true, "paged": false, "rows": TABLE_A}]])
 	await settle(4)
 	var first_skills: Array = names(skills)
 	var first_spells: Array = names(spells)
+	var first_saved_skills: Array = skills.saved_items()
+	var first_saved_spells: Array = spells.saved_items()
 	check(first_skills.size() >= 2 and first_spells.size() >= 1, "the first table fills the cells: %s | %s" % [first_skills, first_spells])
-	check(kept(skills).get("skills") is Array and (kept(skills)["skills"] as Array) == first_skills and (kept(skills)["spells"] as Array) == first_spells,
+	check(str(skills.entry_at(0).get("command", "")) == "kill $target" and skills.faces[0].hint == "F1",
+		"slot 1 defaults to Kill with F1 hint: %s / '%s'" % [skills.entry_at(0), skills.faces[0].hint])
+	check(str(skills.entry_at(4).get("command", "")) == "open $door" and skills.faces[4].hint == "F5"
+		and str(skills.entry_at(5).get("command", "")) == "close $door" and skills.faces[5].hint == "F6"
+		and str(spells.entry_at(0).get("command", "")) == "unlock $door" and spells.faces[0].hint == "F7"
+		and str(spells.entry_at(1).get("command", "")) == "lock $door" and spells.faces[1].hint == "F8",
+		"slots 5-8 default to Open/Close/Unlock/Lock with F5-F8 hints")
+	check(clicked(skills, "Open") == ["open exit"], "clicking default Open slot sends open $door: %s" % [link.sent])
+	check(kept(skills).get("skills") is Array and (kept(skills)["skills"] as Array) == first_saved_skills and (kept(skills)["spells"] as Array) == first_saved_spells,
 		"and the filled set is kept in the profile's slots: %s" % [kept(skills)])
 	link.feed([[Protocol.MMAPPER_CHAR_SKILLS, {"sessionsLeft": 3, "complete": true, "paged": false, "rows": TABLE_B}]])
 	await settle(4)
@@ -296,13 +305,12 @@ func run() -> void:
 	link.feed([[Protocol.MMAPPER_CHAR_SKILLS, {"sessionsLeft": 3, "complete": true, "paged": false, "rows": TABLE_B}]])
 	await settle(4)
 	check(names(skills) == first_skills.slice(1), "a cell the player emptied stays empty: %s" % [names(skills)])
-	skills.put(0, first_skills[0])
+	skills.set_choice(first_saved_skills)
 	await settle()
 
-	# Command cells.
 	typed("#slot 2 =rest")
 	await settle()
-	var second: Dictionary = skills.entries[1]
+	var second: Dictionary = skills.entry_at(1)
 	check(ActionButtons.is_command(second) and str(second["name"]) == "Rest" and str(second["command"]) == "rest",
 		"#slot 2 =rest puts a command cell, its label made from the line: %s" % [second])
 	check(clicked(skills, "Rest") == ["rest"], "a click sends it")
@@ -313,18 +321,22 @@ func run() -> void:
 	var saved: Array = kept(skills)["skills"]
 	check(saved[1] is Dictionary and saved[1]["command"] == "rest" and saved[2] is Dictionary and saved[2]["label"] == "Run",
 		"command cells are kept in the profile beside the names: %s" % [saved])
-	check(skills.faces[skills.place_named("Rest")].hint.is_empty(), "a cell nobody bound shows no key: '%s'" % skills.faces[skills.place_named("Rest")].hint)
+	check(skills.faces[skills.place_named("Rest")].hint == "F2", "slot 2 ships with F2: '%s'" % skills.faces[skills.place_named("Rest")].hint)
+	typed("#unbind F2")
+	await settle()
+	check(skills.faces[skills.place_named("Rest")].hint.is_empty(), "an unbound cell shows no key: '%s'" % skills.faces[skills.place_named("Rest")].hint)
 	typed("#bind F2=#slot 2")
 	await settle()
 	check(skills.faces[skills.place_named("Rest")].hint == "F2", "and a bound one shows its key: '%s'" % skills.faces[skills.place_named("Rest")].hint)
 	skills.casting_slot = true
 	skills.refresh()
+	var skill_place: int = skills.place_named("rescue")
 	check(not (skills.buttons[skills.place_named("Rest")] as Button).disabled and (skills.buttons[skills.place_named("Rest")] as Button).modulate.a == 1.0
-		and (skills.buttons[skills.place_named(str(skills.entries[0]["name"]))] as Button).disabled, "a cast under way holds the skills, not a command cell")
+		and (skills.buttons[skill_place] as Button).disabled, "a cast under way holds the skills, not a command cell")
 	skills.casting_slot = false
 	skills.refresh()
 	typed("#slot 2 =")
-	check(skills.entries.size() >= 3 and ActionButtons.is_command(skills.entries[1]), "#slot N = with no command changes nothing")
+	check(skills.entries.size() >= 3 and ActionButtons.is_command(skills.entry_at(1)), "#slot N = with no command changes nothing")
 	typed("#unslot 2")
 	await settle()
 	check(skills.entries.size() == saved.size() - 1 and not skills.cell_names().has("Rest"), "#unslot 2 empties the cell")
@@ -351,6 +363,8 @@ func run() -> void:
 	page.set_slot()
 	await settle()
 	check("Hail" in names(skills) and clicked(skills, "Hail") == ["say hail"], "its Command line puts a command in the cell: %s" % [names(skills)])
+	skills.put(3, "")
+	await settle()
 	skills.open_slot(skills.first_free())
 	await settle()
 	hold(SlotsPage.ALIAS_PREFIX + "f")
@@ -365,14 +379,16 @@ func run() -> void:
 	check(not "f" in names(skills), "Clear slot empties the cell")
 	app.main_menu.settings.close()
 
-	# buttons.txt moves into free cells.
 	var free_in_skills: int = skills.places - skills.entries.size()
 	var free_in_spells: int = spells.places - spells.entries.size()
+	typed("#button -slot 4 Pinned=say pinned")
 	typed("#button Section=look")
 	typed("#button |rings")
 	typed("#button -icon flee Flee=f")
-	check(bar.migrate() >= 2, "buttons (and the one typed early) move into the bar")
+	check(bar.migrate() >= 3, "buttons (including -slot and the one typed early) move into the bar")
 	await settle()
+	check(str(skills.entry_at(3).get("name", "")) == "Pinned" and str(skills.entry_at(3).get("command", "")) == "say pinned",
+		"#button -slot 4 lands in slot 4: %s" % [skills.entry_at(3)])
 	var free_after: int = skills.places - skills.entries.size() + spells.places - spells.entries.size()
 	check(free_after == maxi(free_in_skills + free_in_spells - 3, 0) or free_in_skills + free_in_spells < 3 and free_after == 0,
 		"they take the free cells of the twelve first: skills %s spells %s extras %s" % [names(skills), names(spells), names(extras)])

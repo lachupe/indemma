@@ -38,6 +38,48 @@ PRACTICE = "\r\n".join(("You have <status>-1</status> practice sessions left.",
                         "<header>Skill             Knowledge  Difficulty  Class</header>", "\u2500" * 48,
                         "Bandage           Bad        Easy        None", "Climb             Bad        Very easy   None",
                         "Parry             Fair       Normal      Warrior"))
+INN_OFFER = (
+    "An old innkeeper tells you 'It will cost you 1 gold coin, 2 silver pennies, and 27 copper pennies per day.'\r\n"
+    "You have enough money for at least five years!"
+)
+SHOPKEEPER_WORDS = ("shopkeeper", "keeper", "armourer", "grocer", "merchant", "smith", "butcher", "weaponsmith", "trader", "vendor", "shop")
+SHOP_STOCK = (
+    {"number": 101, "count": "twelve", "plural": "fine leather helmets", "singular": "a fine leather helmet",
+     "condition": "flawless", "age": "new", "price": "4 silver 41 copper", "group": 0},
+    {"number": 102, "count": "four", "plural": "great helms", "singular": "a great helm",
+     "condition": "flawless", "age": "new", "price": "4 gold 17 silver", "group": 0},
+    {"number": 203, "count": "six", "plural": "iron broadswords", "singular": "an iron broadsword",
+     "condition": "flawless", "age": "new", "price": "2 gold 15 silver", "group": 1},
+    {"number": 304, "count": "nine", "plural": "strips of dried meat", "singular": "a strip of dried meat",
+     "condition": "flawless", "age": "fresh", "price": "17 copper", "group": 2},
+)
+GUILD_SKILLS = (
+    {"name": "Bash", "used": 1, "most": 11, "pct": 25, "difficulty": "Hard", "advice": "Hard to improve"},
+    {"name": "Parry", "used": 3, "most": 11, "pct": 45, "difficulty": "Normal", "advice": "Learning more could help you"},
+    {"name": "Rescue", "used": 0, "most": 8, "pct": 0, "difficulty": "Easy", "advice": "Easy to improve"},
+    {"name": "Slashing", "used": 2, "most": 11, "pct": 38, "difficulty": "Normal", "advice": "Learning more could help you"},
+)
+GUILD_SPELLS = (
+    {"name": "Block door", "used": 2, "most": 11, "pct": 35, "difficulty": "Normal", "advice": "Hard to improve"},
+    {"name": "Detect magic", "used": 1, "most": 8, "pct": 51, "difficulty": "Easy", "advice": "Easy to improve"},
+    {"name": "Identify", "used": 0, "most": 16, "pct": 0, "difficulty": "Hard", "advice": "Takes some time to learn"},
+)
+TROPHY_ROWS = (
+    (2, 3, "a grey wolf"),
+    (1, 1, "an orc scout"),
+    (3, 4, "a wild boar"),
+    (1, 0, "#Ugluk"),
+)
+NEWS_POSTS = (
+    {"number": 21000, "flag": "-", "title": "Welcome to Arda", "author": "Varda",
+     "body": "Welcome to the lands of Middle-earth. Mind the roads after dusk."},
+    {"number": 21001, "flag": "+", "title": "Ranger patrols along the Greenway", "author": "Elrond",
+     "body": "Rangers report quiet crossings north of Bree and clear weather along the Greenway."},
+    {"number": 21002, "flag": "*", "title": "Bree market hours", "author": "Manwe",
+     "body": "The shops of Bree-town are open from dawn until dusk for travellers and merchants."},
+    {"number": 21003, "flag": "*", "title": "Winter roads in Eriador", "author": "Estel",
+     "body": "Frost has settled over the Downs. Carry a torch and warm provisions on the road."},
+)
 VOID = "You have been idle, and are pulled into a void."
 SELF = 1
 SPLIT_S = 0.05
@@ -79,6 +121,11 @@ class Session:
         self.people, self.carried, self.pile = [], ["a torch"], {}
         self.partial, self.spam, self.word = b"", {}, ""
         self.hp, self.mana, self.moves = 52, 64, 126
+        self.practice_sessions = 5
+        self.guild_progress = {
+            "skills": [dict(row) for row in GUILD_SKILLS],
+            "spells": [dict(row) for row in GUILD_SPELLS],
+        }
 
     def write(self, data):
         if not self.writer.is_closing():
@@ -324,6 +371,218 @@ class Session:
         self.state = "menu"
         self.prompt()
 
+    def offer(self):
+        if "RENT" not in self.world.room(self.room).all("mobflag"):
+            self.answer("There is no innkeeper here.")
+            return
+        self.answer(INN_OFFER)
+
+    def shopkeeper(self):
+        for person in self.people:
+            low = person["name"].lower()
+            if any(word in low for word in SHOPKEEPER_WORDS):
+                return person["name"].capitalize()
+        flags = self.world.room(self.room).all("mobflag")
+        if "ARMOUR_SHOP" in flags:
+            return "An armourer"
+        if "WEAPON_SHOP" in flags:
+            return "A weaponsmith"
+        if "FOOD_SHOP" in flags:
+            return "A grocer"
+        if "PET_SHOP" in flags:
+            return "A pet keeper"
+        if any(flag == "SHOP" or flag.endswith("_SHOP") for flag in flags):
+            return "A shopkeeper"
+        return ""
+
+    def shop_item(self, query):
+        cleaned = query.strip().lstrip("#")
+        if not cleaned:
+            return None
+        if cleaned.isdigit():
+            number = int(cleaned)
+            return next((item for item in SHOP_STOCK if item["number"] == number), None)
+        return next((item for item in SHOP_STOCK if cleaned in item["singular"].lower() or cleaned in item["plural"].lower()), None)
+
+    def carried_item(self, query):
+        if not query:
+            return None
+        found = next((t for t in self.carried if query in t.lower().split()), None)
+        if found is not None:
+            return found
+        return next((t for t in self.carried if query in t.lower()), None)
+
+    def shop_list(self, rest):
+        if not self.shopkeeper():
+            self.answer("There is no shopkeeper here.")
+            return
+        items = [item for item in SHOP_STOCK if not rest or rest in item["plural"].lower() or rest in item["singular"].lower()]
+        if not items:
+            self.answer("There are no such things for sale.")
+            return
+        lines = ["You can buy:", ""]
+        last_group = None
+        for item in items:
+            if last_group is not None and item["group"] != last_group:
+                lines.append("-----")
+            last_group = item["group"]
+            lines.append("%4d. %s %s (%s, %s) up to %s." % (
+                item["number"], item["count"], item["plural"], item["condition"], item["age"], item["price"]))
+        self.answer("\r\n".join(lines))
+
+    def shop_buy(self, rest):
+        keeper = self.shopkeeper()
+        if not keeper:
+            self.answer("There is no shopkeeper here.")
+            return
+        item = self.shop_item(rest)
+        if item is None:
+            self.answer("There is no such thing for sale.")
+            return
+        self.carried.append(item["singular"])
+        self.answer("%s tells you 'That'll be %s, please.'\r\nYou now have %s." % (keeper, item["price"], item["singular"]))
+
+    def shop_sell(self, rest):
+        keeper = self.shopkeeper()
+        if not keeper:
+            self.answer("There is no shopkeeper here.")
+            return
+        found = self.carried_item(rest)
+        if found is None:
+            self.answer("You don't have that.")
+            return
+        self.carried.remove(found)
+        self.answer("%s tells you 'Here you have 2 silver and 15 copper for that.'\r\nYou sell %s." % (keeper, found))
+
+    def shop_value(self, rest):
+        keeper = self.shopkeeper()
+        if not keeper:
+            self.answer("There is no shopkeeper here.")
+            return
+        found = self.carried_item(rest)
+        if found is None:
+            self.answer("You don't have that.")
+            return
+        self.answer("%s tells you 'Well ... I wouldn't give more than 2 silver and 15 copper for that.'" % keeper)
+
+    def shop_show(self, rest):
+        keeper = self.shopkeeper()
+        if not keeper:
+            self.answer("There is no shopkeeper here.")
+            return
+        item = self.shop_item(rest)
+        if item is None:
+            self.answer("There is no such thing for sale.")
+            return
+        self.answer("%s shows you %s.\r\nIt is in %s condition and looks %s. The price is %s." % (
+            keeper, item["singular"], item["condition"], item["age"], item["price"]))
+
+    def guild_info(self):
+        flags = self.world.room(self.room).all("mobflag")
+        if not any(flag == "GUILD" or flag.endswith("_GUILD") for flag in flags):
+            return "", ""
+        if "MAGE_GUILD" in flags or "CLERIC_GUILD" in flags:
+            return "Erestor", "spells"
+        return "Glorfindel", "skills"
+
+    def practice(self, rest):
+        teacher, kind = self.guild_info()
+        if not teacher:
+            self.answer(PRACTICE)
+            return
+        rows = self.guild_progress[kind]
+        unit = "spell" if kind == "spells" else "skill"
+        if not rest:
+            heading = "Spell" if kind == "spells" else "Skill"
+            lines = [
+                "You have %d practice sessions left." % self.practice_sessions,
+                "%s can teach you the %s below." % (teacher, kind),
+                "",
+                "%-14sSessions  Knowledge  Difficulty  Advice" % heading,
+            ]
+            for row in rows:
+                lines.append("%-16s%2d/%2d       %3d%%  %-12s%s" % (
+                    row["name"], row["used"], row["most"], row["pct"], row["difficulty"], row["advice"]))
+            self.answer("\r\n".join(lines))
+            return
+        if self.position != "standing":
+            self.answer("You have to stand in order to practice anything.")
+            return
+        match = next((row for row in rows if row["name"].lower().startswith(rest)), None)
+        if match is None:
+            match = next((row for row in rows if rest in row["name"].lower()), None)
+        if match is None or self.practice_sessions <= 0:
+            self.answer("You do not seem to be able to practice now.")
+            return
+        if match["used"] >= match["most"]:
+            self.answer("You need to be more experienced before practicing this %s further." % unit)
+            return
+        match["used"] += 1
+        self.practice_sessions -= 1
+        match["pct"] = min(100, match["pct"] + 15)
+        self.answer("You took %d out of %d sessions in this %s. Your knowledge is now %d%%." % (
+            match["used"], match["most"], unit, match["pct"]))
+
+    def trophies(self, rest):
+        rows = [row for row in TROPHY_ROWS if not rest or rest in row[2].lower()]
+        lines = ["*** TROPHY *** (Kills, Knowledge, Name)", ""]
+        for idx in range(0, len(rows), 2):
+            pair = rows[idx:idx + 2]
+            cells = ["%4d,%3d%%,  %-25s |" % (kills, pct, name) for kills, pct, name in pair]
+            lines.append("".join(cells))
+        total = sum(row[0] for row in rows)
+        label = "Total matching kills" if rest else "Total kills"
+        lines.append("")
+        lines.append("%s: %d (%d distinct)." % (label, total, len(rows)))
+        self.answer("\r\n".join(lines))
+
+    def news(self, rest):
+        parts = rest.split()
+        if not parts or parts[0] in ("list", "ls", "unread"):
+            posts = [post for post in NEWS_POSTS if "*" in post["flag"]]
+            self.answer(self._format_news_list(posts))
+            return
+        if parts[0] == "tail":
+            limit = int(parts[1]) if len(parts) >= 2 and parts[1].isdigit() else 20
+            self.answer(self._format_news_list(NEWS_POSTS[-limit:]))
+            return
+        if parts[0] in ("whole", "all"):
+            self.answer(self._format_news_list(NEWS_POSTS))
+            return
+        if parts[0] == "search":
+            needle = " ".join(parts[1:]).strip()
+            posts = [post for post in NEWS_POSTS if not needle or needle in post["title"].lower()
+                     or needle in post["author"].lower() or needle in post["body"].lower()]
+            if not posts:
+                self.answer("News of Arda\r\nNo matching messages.")
+                return
+            self.answer(self._format_news_list(posts))
+            return
+        if parts[0] == "next":
+            unread = next((post for post in NEWS_POSTS if "*" in post["flag"]), None)
+            if unread is None:
+                self.answer("There are no unread messages.")
+                return
+            self.answer(self._format_news_post(unread))
+            return
+        ref = parts[1] if parts[0] in ("read", "view") and len(parts) >= 2 else parts[0]
+        ref = ref.lstrip("#")
+        if ref.isdigit():
+            post = next((p for p in NEWS_POSTS if p["number"] == int(ref)), None)
+            if post is not None:
+                self.answer(self._format_news_post(post))
+                return
+        self.answer("That message exists only within your imagination.")
+
+    def _format_news_list(self, posts):
+        lines = ["News of Arda"]
+        for post in posts:
+            lines.append("%d%s : %s (%s)" % (post["number"], post["flag"], post["title"], post["author"]))
+        return "\r\n".join(lines)
+
+    def _format_news_post(self, post):
+        return "Message %d : %s (%s)\r\n\r\n%s" % (post["number"], post["title"], post["author"], post["body"])
+
     def quit(self):
         if self.carried:
             self.say("If you quit while carrying items, your character will remain linkless in the game for a period of time. "
@@ -372,8 +631,18 @@ COMMANDS = {
                                      "Needed: 1,523 xp, 109 tp. Gold: 0. Alert: normal."),
     "info": lambda s, rest: s.info(rest),
     "change": lambda s, rest: s.answer("Ok." if rest == "viewer external" else "Arglebargle, glop-glyf!?!"),
-    "prac": lambda s, rest: s.answer(PRACTICE),
-    "practice": lambda s, rest: s.answer(PRACTICE),
+    "prac": lambda s, rest: s.practice(rest),
+    "practice": lambda s, rest: s.practice(rest),
+    "offer": lambda s, rest: s.offer(),
+    "list": lambda s, rest: s.shop_list(rest),
+    "li": lambda s, rest: s.shop_list(rest),
+    "buy": lambda s, rest: s.shop_buy(rest),
+    "sell": lambda s, rest: s.shop_sell(rest),
+    "value": lambda s, rest: s.shop_value(rest),
+    "show": lambda s, rest: s.shop_show(rest),
+    "trop": lambda s, rest: s.trophies(rest),
+    "trophy": lambda s, rest: s.trophies(rest),
+    "news": lambda s, rest: s.news(rest),
     "open": lambda s, rest: s.turn_door(rest, True),
     "close": lambda s, rest: s.turn_door(rest, False),
     "sit": lambda s, rest: s.settle("sitting", "You sit down."),

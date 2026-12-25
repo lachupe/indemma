@@ -231,7 +231,10 @@ func run() -> void:
 	if setup.question.visible:
 		setup.replace_button.pressed.emit()
 	await settle()
-	check_eq(app.commands.engine.binding("play", "F2"), "bash", "the starter's keys work at once: %s" % setup.page.status.text)
+	check_eq(app.commands.engine.binding("play", "F2"), "#slot 2", "F2 presses slot 2: %s" % setup.page.status.text)
+	check(app.commands.engine.character.buttons.get("Bash") == "bash"
+		and app.commands.engine.character.button_slots.get("Bash") == 2,
+		"the warrior starter places Bash in slot 2: %s" % [app.commands.engine.character.buttons])
 	setup.close()
 	settings.close()
 	app.queue_free()

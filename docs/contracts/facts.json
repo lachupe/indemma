@@ -11861,7 +11861,7 @@
    "sees": "what the map says of a room (its name, texts, words, place, server id) and of an exit (its flags, door, the rooms it leads to), read by room id or by room number, and that no reader holds a record it could change",
    "stage": "release world pack",
    "owner": "src/shared/map/room_table.gd",
-   "record": "data/world/map.var (bake/rooms/map_table.py, step 8m): the seed as the table's columns, taken where its head holds the hash of the seed being read, else the seed's text packed at the start; a world-pack output carried by the store push",
+   "record": "data/world/map.var (bake/rooms/map_table.py, step 8m): the seed as the table's columns, taken where data/world/manifest.json names the sum of the seed being read (inputs, arg:map) and of this file, else the seed's text packed at the start; a world-pack output carried by the store push",
    "readers": [
     "src/shared/map/map_catalogue.gd",
     "src/shared/map/map_layout.gd"
@@ -11871,6 +11871,11 @@
      "file": "bake/rooms/map_table.py",
      "of": "src/shared/map/room_table.gd",
      "parity": "tests/room_table_smoke.gd"
+    },
+    {
+     "file": "src/shared/map/map_seed.gd",
+     "of": "bake/shared/manifest.py",
+     "parity": "tests/room_table_parts_smoke.gd"
     }
    ],
    "forbid": [
@@ -19207,6 +19212,24 @@
    "ticket": "FIX.1569",
    "state": "open",
    "drawn_check": "tests/test_room_materials.py (each layer in turn holds the value that must count over every layer below it, and each reader of a floor or a state is asked for it)"
+  },
+  {
+   "id": "crowd.listing",
+   "sees": "whether the people of a room walk out of the way of the things on the floor or stand clear of them at once: at once on the first MMapper.Room.Contents of a room entered, on foot for anything that comes to lie there later",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/room_occupants.gd:take_listing",
+   "record": "",
+   "readers": [
+    "src/runtime/features/container_view.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/ground_entry_smoke.gd"
+   ],
+   "drawn_check": "tests/ground_entry_smoke.gd",
+   "ticket": "FIX.1727",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
