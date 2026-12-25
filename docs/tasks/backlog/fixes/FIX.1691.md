@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit track"
+verification: {"scenario": "Rickety Residence 117590 is drawn as type house (intact) while 117589 keeps its broken roof"}
+topic_plan: "self"
+fast_check: "test_kit_house.py, test_house_type.py"
+deep_check: "plain_houses.py --check and post-bake look"
 ---
 
 # FIX.1691 — 117590, whose text says the room is intact, is drawn as a ruin like the rest of the Rickety Residence
