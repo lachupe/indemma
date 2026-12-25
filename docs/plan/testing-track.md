@@ -26,7 +26,9 @@ A proposed order; the user has not set one. Each step files tickets only for wha
    timed powwow `.mov` log replay (FEAT.785, FIX.1743).
 3. **The test tool.** Done 2026-12-25: `type` on `TextEdit`/`CodeEdit`, exact `press` matching, open `PopupMenu` item
    pressing (FIX.1745); client lifetime counted from `ready` and `check PLAN --pictures` per-step shots (FIX.1746).
-4. **Layout at several screen sizes**, window by window, for clipped or overlapping panels.
+4. **Layout at several screen sizes**, window by window, for clipped or overlapping panels. Done 2026-12-25: audited all
+   24 registered windows/dialogs and Shop/Guild/Inn at 1280x720, 1600x900 and 1920x1080; fixed autowrap `AcceptDialog`
+   sizing in `WindowPlace.popup()` (FIX.1752: `MapRequestsPage`, `DataProgramDialog`, `RequestPictureDialog`).
 5. **Saved plans.** Turn the sessions of steps 1 and 2 worth repeating into `tools/play_tests/` files.
 6. **With the user, on the real MUME** (tell them before and after): the text of score, skills, shop, inn and guild,
    position tracking while walking, and "Let another client connect" to look into their running game.
