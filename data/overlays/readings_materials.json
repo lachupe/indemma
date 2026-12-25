@@ -57718,16 +57718,17 @@
   "mume:15869753": {
    "materials": {
     "culture": "silvan",
-    "evidence": "reading (Y.21): walls dressed_stone (building) as Black Stone Tower, 1 step away, black stone with white mortar: \"made of black stone laid\"; floor flagstones (stated) ground stone: \"Black stone was used to\"; built by silvan (lore) \"src:LotR II.6\"; roof stone (implied, its own words)",
+    "evidence": "reading (Y.21): walls dressed_stone (building) as Black Stone Tower, 1 step away, black stone with white mortar: \"made of black stone laid\"; floor flagstones (stated) ground stone: \"Black stone was used to\"; built by silvan (lore) \"src:LotR II.6\"; roof stone (named, its own words); roof stone dark_slate (its own words)",
     "family": "worked",
     "floor": "flagstones",
     "how": {
      "culture": "lore",
      "floor": "stated",
-     "roof": "implied",
+     "roof": "named",
      "walls": "building"
     },
     "roof": "stone",
+    "roof_stone": "dark_slate",
     "tone": "dark",
     "walls": "dressed_stone"
    }
@@ -69026,7 +69027,7 @@
   "mume:2181722": {
    "materials": {
     "culture": "silvan",
-    "evidence": "reading (Y.21): walls dressed_stone (stated) black stone and slate: \"The walls are of black stone\"; floor flagstones (stated) ground flagstones: \"black-grooved slate lies as the flooring\"; built by silvan (lore) \"src:LotR II.6\"; roof stone (named, its own words)",
+    "evidence": "reading (Y.21): walls dressed_stone (stated) black stone and slate: \"The walls are of black stone\"; floor flagstones (stated) ground flagstones: \"black-grooved slate lies as the flooring\"; built by silvan (lore) \"src:LotR II.6\"; roof stone (named, its own words); roof stone dark_slate (its own words)",
     "family": "worked",
     "floor": "flagstones",
     "how": {
@@ -69036,6 +69037,7 @@
      "walls": "stated"
     },
     "roof": "stone",
+    "roof_stone": "dark_slate",
     "tone": "dark",
     "walls": "dressed_stone"
    }
@@ -103662,7 +103664,7 @@
   },
   "mume:6413731": {
    "materials": {
-    "evidence": "reading (Y.21): walls hewn_rock (stated) slate: \"a black sheet of slate\"; floor flagstones (stated) ground slate: \"The flooring is of the\"; roof stone (named, its own words)",
+    "evidence": "reading (Y.21): walls hewn_rock (stated) slate: \"a black sheet of slate\"; floor flagstones (stated) ground slate: \"The flooring is of the\"; roof stone (named, its own words); roof stone dark_slate (its own words)",
     "family": "worked",
     "floor": "flagstones",
     "how": {
@@ -103671,6 +103673,7 @@
      "walls": "stated"
     },
     "roof": "stone",
+    "roof_stone": "dark_slate",
     "tone": "dark",
     "walls": "hewn_rock"
    }
@@ -103834,14 +103837,15 @@
   "mume:6436129": {
    "materials": {
     "culture": "silvan",
-    "evidence": "reading (Y.21): floor flagstones (stated) hewn stone: \"smoothly hewn stone\"; built by silvan (stated) \"Lothlorien craftsmanship\"; roof stone (named, its own words)",
+    "evidence": "reading (Y.21): floor flagstones (stated) hewn stone: \"smoothly hewn stone\"; built by silvan (stated) \"Lothlorien craftsmanship\"; roof stone (named, its own words); roof stone slate (its own words)",
     "floor": "flagstones",
     "how": {
      "culture": "stated",
      "floor": "stated",
      "roof": "named"
     },
-    "roof": "stone"
+    "roof": "stone",
+    "roof_stone": "slate"
    }
   },
   "mume:6437583": {
