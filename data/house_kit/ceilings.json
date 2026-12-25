@@ -13,6 +13,7 @@
  "people_looks": {"elven": "pale_boards", "silvan": "pale_boards", "hobbit": "panelled", "orc": {"roofed": "logs", "underground": "rough_rock"}, "orcish": {"roofed": "logs", "underground": "rough_rock"}, "troll": {"roofed": "logs", "underground": "rough_rock"}, "trollish": {"roofed": "logs", "underground": "rough_rock"}},
  "men_look": "plain_masonry",
  "under_house": {"names": ["cellar", "cellars", "basement"], "look": "joists", "above": "\\b(house|houses|building|buildings|home|farm|inn|shop|tavern|cottage)\\b[^.;!?]{0,30}\\babove\\b|\\b(underneath|beneath|under)\\b[^.;!?]{0,40}\\b(buildings?|house|farm|inn|shop|tavern|cottage)\\b|\\bfloor ?boards?\\b[^.;!?]{0,40}\\b(above|overhead)\\b"},
+ "stone_picture": {"peoples": ["mannish", "dunedain", "numenorean", ""], "not_kits": ["dwarven"], "default": "stone", "rubble": "rubble", "rubble_walls": ["rough_stone", "earth", "fieldstone"], "rubble_kits": ["ruined"]},
  "cave_look": "rough_rock",
  "cave_terrains": ["TUNNEL", "CAVERN"],
  "looks": {
@@ -20,7 +21,7 @@
   "panelled": {"kind": "timber", "material": "oak", "board": "4a3626", "beam": "30221a"},
   "rough_rock": {"kind": "rock"},
   "logs": {"kind": "timber", "material": "timber", "board": "4a3b2c", "beam": "2c2118"},
-  "plain_masonry": {"kind": "vault", "family": "worked", "rise": 0.0, "plain": true},
+  "plain_masonry": {"kind": "vault", "family": "worked", "rise": 0.0, "plain": true, "picture": true},
   "joists": {"kind": "timber"}
  }
 }

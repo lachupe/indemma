@@ -135,7 +135,24 @@ func run() -> void:
 	check_eq(RoomCeiling.said_over(RoomWords.joined(houses, "21")), RoomCeiling.VAULT, "A rounded ceiling missing a few stones is a stone ceiling by its own words")
 	check_eq(RoomCeiling.said_over("the elven hall has a high arched ceiling covered with carvings"), "", "but an arched ceiling with no stone named stays unsaid")
 	check_eq(RoomCeiling.said_over("a domed ceiling hung with stalactites over a wet cave"), "", "and a cave's domed ceiling is not a built one")
-	var flat_plan: Dictionary = {"hole": Rect2(), "kind": RoomCeiling.VAULT, "variant": 3, "edge": 2.8, "rise": 0.0, "family": "worked", "look": "plain_masonry",
+	for field: String in ["stone", "rubble"]:
+		check(HouseScans.material_layer(field) >= 0 and not HouseScans.scan_values(field).is_empty(), "The small-stone picture '%s' is a material the house scans hold" % field)
+	for each: Array in [["22", "dressed_stone", "", "stone"], ["23", "rough_stone", "", "rubble"], ["24", "", "mannish_ruined", "rubble"], ["25", "", "dwarven_cut", ""]]:
+		var seen := MapRoomView.new()
+		seen.id = each[0]
+		seen.wall_kit = each[2]
+		var made := room(each[0], "INDOORS", "Stone walls.", "NO_SUNDEATH", [int(each[0]) * 3, 0, 0])
+		houses.index_room(made)
+		looks.set_room_entry(each[0], {"masonry": "worked", "materials": {"walls": each[1]}})
+		check_eq(RoomCeiling.stone_picture(seen, houses, looks, RoomCeiling.VAULT, "", false), each[3], "A vault over walls '%s' (kit '%s') has the small-stone picture '%s'" % [each[1], each[2], each[3]])
+		seen.free()
+	var seen_room := MapRoomView.new()
+	seen_room.id = "22"
+	check_eq(RoomCeiling.stone_picture(seen_room, houses, looks, RoomCeiling.TIMBER, "", false), "", "Boards have no stone picture")
+	check_eq(RoomCeiling.stone_picture(seen_room, houses, looks, RoomCeiling.VAULT, "", true), "", "nor a dome")
+	check_eq(RoomCeiling.stone_picture(seen_room, houses, looks, RoomCeiling.VAULT, "plain_masonry", false), "stone", "and plain masonry has it")
+	seen_room.free()
+	var flat_plan: Dictionary = {"hole": Rect2(), "kind": RoomCeiling.VAULT, "variant": 3, "edge": 2.8, "rise": 0.0, "family": "worked", "look": "plain_masonry", "picture": "stone",
 		"large": false, "turn": 0, "skirts": [], "sides": [RoomCeiling.WALL, RoomCeiling.WALL, RoomCeiling.WALL, RoomCeiling.WALL], "through": [], "hall": Rect2(), "tops": []}
 	var flat_arrays: Array = RoomCeiling.mesh_for(flat_plan).surface_get_arrays(0)
 	var flat_points: PackedVector3Array = flat_arrays[Mesh.ARRAY_VERTEX]
@@ -146,8 +163,8 @@ func run() -> void:
 		if flat_normals[k].y < -0.9:
 			worst = maxf(worst, absf(flat_points[k].y - 2.8))
 			levels[snappedf(flat_points[k].y, 0.01)] = true
-	check(worst <= 0.08, "No face of a plain masonry ceiling leaves its surface: %f" % worst)
-	check(levels.size() >= 2 and flat_points.size() / 3 <= 700, "yet its joints lie back from the stones: %d levels, %d triangles" % [levels.size(), flat_points.size() / 3])
+	check(worst <= 0.001, "No face of a plain masonry ceiling leaves its surface: %f" % worst)
+	check(levels.size() == 1 and flat_points.size() / 3 <= 100, "and it is one unjointed surface drawn with a stone picture: %d levels, %d triangles" % [levels.size(), flat_points.size() / 3])
 	check_eq(RoomCeiling.look_family("plain_masonry"), "worked", "in the stone of the walls")
 	for look: String in ["pale_boards", "panelled"]:
 		check(HouseScans.material_layer(RoomCeiling.look_material(look)) >= 0, "The boards of '%s' are a material the house scans hold" % look)

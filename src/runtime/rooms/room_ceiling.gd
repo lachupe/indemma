@@ -193,7 +193,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 	return {"skirts": skirts, "scale": scale,
 		"kind": kind, "edge": snappedf(edge, 0.01), "rise": snappedf(rise, 0.05),
 		"variant": seed % (VARIANTS if kind == ROCK or kind == CUT else BUILT_VARIANTS), "turn": turn,
-		"family": family, "look": look, "board": look_colour(look, "board", BOARD), "beam": look_colour(look, "beam", BEAM),
+		"family": family, "look": look, "picture": "" if bool(outline.get("unseen", false)) else stone_picture(view, catalogue, overlay, kind, look, bool(outline.get("domed", false))), "board": look_colour(look, "board", BOARD), "beam": look_colour(look, "beam", BEAM),
 		"hole": turn_rect(room_hole, -turn), "room_hole": room_hole,
 		"large": outline["large"], "cap": outline["cap"],
 		"sides": sides, "through": through, "room_sides": room_sides.duplicate(),
@@ -824,6 +824,24 @@ static func men_look(sky: String, title: String) -> String:
 		return TypedRead.text(doc, "men_look")
 	return ""
 
+static func stone_picture(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, kind: String, look: String, domed: bool) -> String:
+	if (kind != VAULT and kind != HEWN) or domed or catalogue == null or overlay == null:
+		return ""
+	var held: Dictionary = TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture")
+	var kit: String = view.wall_kit
+	if not bool(look_row(look).get("picture", false)):
+		if not TypedRead.arr(held, "peoples").has(BakedRooms.word(catalogue, view.id, "people")):
+			return ""
+		for word: String in TypedRead.arr(held, "not_kits"):
+			if kit.begins_with(word) or BakedRooms.word(catalogue, view.id, "kit").begins_with(word):
+				return ""
+	if ceiling_picture(view, catalogue, false) != "":
+		return ""
+	var rough: bool = walls_of(overlay.resolve(catalogue, view.id)) in TypedRead.arr(held, "rubble_walls")
+	for word: String in TypedRead.arr(held, "rubble_kits"):
+		rough = rough or kit.contains(word) or BakedRooms.word(catalogue, view.id, "kit").contains(word)
+	return TypedRead.text(held, "rubble") if rough else TypedRead.text(held, "default")
+
 static func look_row(look: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(JsonFile.fixed(CEILINGS), "looks"), look)
 
@@ -943,7 +961,7 @@ static func mesh_for(plan: Dictionary) -> ArrayMesh:
 	for skirt: float in plan.get("skirts", []):
 		skirted = skirted or skirt >= 0.0
 	var key: String = "%s|%d|%.2f|%.2f|%s|%s|%s|%.2f|%s|%s|%s|%s|%s|%s" % [plan["kind"], plan["variant"], plan["edge"], plan["rise"],
-		plan["family"], plan.get("look", ""), plan["large"], minf(float(plan.get("cap", INF)), 99.0), str(plan["turn"]) if skirted else "-",
+		plan["family"], str(plan.get("look", "")) + str(plan.get("picture", "")), plan["large"], minf(float(plan.get("cap", INF)), 99.0), str(plan["turn"]) if skirted else "-",
 		plan.get("skirts", []), plan.get("sides", []), plan.get("through", []), plan.get("hall", Rect2()),
 		plan.get("tops", []) if skirted else "-"] + ("|unseen" if bool(plan.get("unseen", false)) else "") \
 		+ ("|domed" if bool(plan.get("domed", false)) else "") \
@@ -1082,6 +1100,11 @@ static func material_for(view: MapRoomView, plan: Dictionary) -> Material:
 			var grain := HouseScans.albedo_atlas()
 			if grain != null:
 				return MaterialLibrary.shaded_with(PLANK_SHADER, {"grain":grain, "layer":float(layer), "tint":view.kit_tint.lerp(Color.WHITE, 0.6)})
+	if kind != TIMBER and not str(plan.get("picture", "")).is_empty():
+		var scan: Dictionary = HouseScans.scan_values(str(plan["picture"]))
+		if not scan.is_empty():
+			return MaterialLibrary.shaded_with(PLANK_SHADER, {"grain": scan["albedo_height"], "normals": scan["normal_rough"], "layer": scan["layer"],
+				"metres": scan["metres"], "rough": scan["rough"], "bump": scan["bump"], "tint": (scan["tint"] as Color) * view.kit_tint.lerp(Color.WHITE, 0.6)})
 	if kind != TIMBER and WallKits.own_colour(view.wall_kit) and WallKits.base(view.wall_kit) == str(plan["family"]):
 		return Palette.shade(null, view.wall_rock(str(plan["family"])), 0.0, 0.0, Palette.DETAIL_ROCK)
 	if kind != TIMBER:
@@ -1594,10 +1617,6 @@ static func vault_height(plan: Dictionary, across: float) -> float:
 
 const COURSES: int = 12
 
-const PLAIN_BLOCK: float = 1.6
-
-const PLAIN_JOINT: float = 0.07
-
 static func course_height(plan: Dictionary, across: float) -> float:
 	var half: float = Grid.SIZE / 2.0
 	var width: float = Grid.SIZE / COURSES
@@ -1609,20 +1628,22 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 	var hole: Rect2 = plan["hole"]
 	var half: float = Grid.SIZE / 2.0
 	var plain: bool = bool(look_row(str(plan.get("look", ""))).get("plain", false))
-	var block: float = PLAIN_BLOCK if plain else 2.0
-	var joint: float = PLAIN_JOINT if plain else 0.05
+	var picture: bool = not str(plan.get("picture", "")).is_empty()
+	var block: float = 2.0
+	var joint: float = 0.05
 	var seed: int = int(plan["variant"]) * 104729 + 3
 	var bed := Color(0.55, 0.55, 0.55)
 	var edge: float = float(plan["edge"])
 	var crown: float = maxf(vault_height(plan, 0.0), maxf(vault_height(plan, -half), vault_height(plan, half)))
-	if stone != null:
+	if stone != null or picture:
 		for course: int in range(COURSES):
 			var z0: float = -half + Grid.SIZE * course / COURSES
 			var z1: float = -half + Grid.SIZE * (course + 1) / COURSES
 			for piece: Rect2 in outside_of(-half, half, z0, z1, hole):
 				strip(surface, piece, z0, vault_height(plan, z0), z1, vault_height(plan, z1), Color.WHITE, uv)
-		surface = stone
-	for course: int in range(COURSES if stone == null else 0):
+		if stone != null:
+			surface = stone
+	for course: int in range(COURSES if stone == null and not picture else 0):
 		var z0: float = -half + Grid.SIZE * course / COURSES
 		var z1: float = -half + Grid.SIZE * (course + 1) / COURSES
 		var h0: float = vault_height(plan, z0)
