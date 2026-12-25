@@ -1045,6 +1045,11 @@
 			"evidence": "The home stands south of the garden's east home: the bank under the vineyard lane takes the plot north of the garden. Undo: drop `at` and `size`"
 		},
 		"space:northern-entrance-of-the-last-homely-home": {
+			"add": [
+				"map:110118",
+				"map:105227",
+				"map:105252"
+			],
 			"portals": {
 				"map:105226 west": {
 					"at": [
@@ -1053,7 +1058,7 @@
 					]
 				}
 			},
-			"evidence": "The northern part stays where it stands: its garden path 105227 now reaches four cells south of it. Undo: drop this line"
+			"evidence": "The northern part stays where it stands: its garden path 105227 now reaches four cells south of it; the path is under the open sky (readings.json), so it and the workshop 105252 beside it are named here as rooms of this miniature. Undo: drop this line"
 		},
 		"space:the-entrance-hall": {
 			"portals": {
