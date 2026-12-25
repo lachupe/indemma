@@ -22,8 +22,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Entering a room with things on the floor, nobody is drawn on the heap's place and then walks off it in view.
 
 ## Validation
 

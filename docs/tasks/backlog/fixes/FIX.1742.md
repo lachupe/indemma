@@ -21,8 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- plant_colour_smoke runs to its end without a script error and judges the plant colours.
 
 ## Validation
 

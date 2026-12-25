@@ -21,8 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- instance_floors_smoke is green: no land lies over the drawn floor in 18155 and 101329, and no limit was raised for it.
 
 ## Validation
 

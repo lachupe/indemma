@@ -21,8 +21,10 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 116587 north and 38534 south: the doorway shows the dark way in, no earth or land stands in its opening.
+- The doorways of the same fault are counted over the whole map before and after; none is left with land in its opening.
+
+Capture rooms: 2
 
 ## Validation
 

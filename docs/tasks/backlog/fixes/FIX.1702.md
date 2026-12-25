@@ -21,8 +21,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- The seven rooms show pale dressed stone overhead; no other room's ceiling changes, or each one is listed with its words.
+
+Capture rooms: 7
 
 ## Validation
 

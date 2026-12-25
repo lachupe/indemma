@@ -21,8 +21,7 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- way_records.set_arrow writes shape units as every other way offset; the ways whose arrow moves are listed.
 
 ## Validation
 

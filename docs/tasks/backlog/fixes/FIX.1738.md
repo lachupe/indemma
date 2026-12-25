@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In a room drawn stretched, the walker's climb-out, the way's arrow, its hatch and its kept-clear spot stand on the drawn ground stair.
+- One owner turns a way's offset into the room's units; no second conversion is left.
 
 ## Validation
 
