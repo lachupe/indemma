@@ -772,15 +772,18 @@ def gate(name):
     made.turned([ceiling[0], ceiling[1], ceiling[3], ceiling[2]], np.array((0.0, -1.0, 0.0)))
     for z in np.arange(mouths[0] + 0.4, mouths[1], 0.9):
         made.stick((PASS_AT - half - 0.12, high - 0.12, z), (PASS_AT + half + 0.12, high - 0.12, z), 0.12, 0.1, pale(rng, 0.9, 0.04), TURNED, rng.uniform(0, 9))
-    for z, inward in ((mouths[0], 1.0), (mouths[1], -1.0)):
-        deep = z + inward * 0.95
+    for z, rise in ((mouths[0], 6.0), (mouths[1], -2.2)):
         for way in (-1, 1):
             at = PASS_AT + way * (half + 0.1)
-            made.stick((at, floor_at(z) - 0.4, deep), (at, high + 0.55, deep), 0.2, 0.2, pale(rng, 0.97, 0.02), TURNED, rng.uniform(0, 9), caps=True)
-            for y in (0.4, 1.9, 3.1):
-                made.stick((at, y, deep - inward * 0.2), (at, y + 0.1, deep - inward * 0.2), 0.25, 0.25, silver(rng), OUTER, 0.4, caps=True)
-        made.stick((PASS_AT - half - 0.9, high + 0.3, deep), (PASS_AT + half + 0.9, high + 0.3, deep), 0.8, 0.25, pale(rng, 1.0, 0.02), TURNED, rng.uniform(0, 9), caps=True)
-        made.stick((PASS_AT - half - 0.4, high + 0.06, deep), (PASS_AT + half + 0.4, high + 0.06, deep), 0.31, 0.012, silver(rng), OUTER, 0.4)
+            made.stick((at, floor_at(z) - 0.4, z), (at, high + 0.1, z), 0.2, 0.2, pale(rng, 0.97, 0.02), TURNED, rng.uniform(0, 9), caps=True)
+            for y in (0.4, 1.9):
+                made.stick((at, y, z), (at, y + 0.1, z), 0.25, 0.25, silver(rng), OUTER, 0.4, caps=True)
+        along = unit(np.array((0.0, abs(rise), math.copysign(1.0, rise))))
+        facing = unit(np.array((0.0, 1.0, -rise)))
+        beam = np.array((0.0, high, z)) + along * 0.55 - facing * 0.25
+        made.stick((PASS_AT - half - 0.9, *beam[1:]), (PASS_AT + half + 0.9, *beam[1:]), 0.55, 0.17, pale(rng, 1.0, 0.02), TURNED, rng.uniform(0, 9), up=facing, caps=True)
+        front = np.array((0.0, high, z)) + along * 0.55 - facing * 0.07
+        made.stick((PASS_AT - half - 0.4, *front[1:]), (PASS_AT + half + 0.4, *front[1:]), 0.5, 0.012, silver(rng), OUTER, 0.4, up=facing)
     return made
 
 
