@@ -10,11 +10,12 @@ verification: {"test": "tests/test_hand_receipts_baked.py passes on the new bake
 topic_plan: "self"
 fast_check: "tests/test_hand_receipts.py"
 deep_check: "tests/test_hand_receipts_baked.py after a bake"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "fix/1301-climb-receipts-1224"
 worktree: "mume3d-refix-g"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-g", "branch": "fix/1301-climb-receipts-1224", "started": "2026-12-24T18:25:27Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "e3c8ddc35b", "verdict": "hold", "check": ["test_hand_field_answers.py"], "source": "storage/verify-queue/review-repaired-1225.md", "holders": ["indemma-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1301 — The Godot layout answers the elevation lines of rooms in spaces: found.gd's hand section merged into the receipt book (FIX.832 child 8)
@@ -55,3 +56,15 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-24
 
 Branch fix/1301-climb-receipts-1224 @ 6c7f566603, pushed, on top of the unlanded fix/1296-look-receipts-1224. The brief's found.gd hand section is stale: the elevation solve is bake/layout_py/space_elevation.py. It now keeps land.hand_stands (per room: the lift applied, the climb pair's standing rise); step 8w answers climb lines and the elevation lines the story leaves waiting (bake/ways/frame_receipts.py). UNRUN: everything (no tests, gate, bake; arch closed). Steps woken: 3l, 8s, 8w, 8 and their readers. Outputs that change: the layout/land piece and final layout gain hand_stands; hand_receipts.json climb and space elevation receipts. Unverified: whether the vertical seat moves floors after the solve, so a receipt states the solve's rise, not the final one. tests/hand_field_answers_ratchet.json not lowered (siblings share it). Ticket route set by me to let pickup run (verify, fast, deep).
+
+## Independent review 2026-12-25 · e3c8ddc35b · indemma-reviewer-1225
+
+- reviewer: indemma-reviewer-1225
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: e3c8ddc35b
+- verdict: hold
+- check: test_hand_field_answers.py
+- source: storage/verify-queue/review-repaired-1225.md
+- holders: indemma-reviewer-1225
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
