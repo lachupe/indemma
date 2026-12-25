@@ -85,3 +85,7 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Note 2026-12-24
 
 Re-fix 2026-12-24, fix/570-refix-1224 @ b73be214ea. Cause of the tall pale pointed stones: way_looks.gd hang_rock_screen() (the secret door's cover on 15257 north) still stretched kit boulders to 3.4-4.2 m; it now uses BarrierRocks meshes unstretched, 2.5-3.4 m, barrier material and shades. NOT done: the haggard firs. readings.json mume:16224941 suppresses the tree (FIX.596: it hung 1.76 over the slope); restoring firs needs placements on flat ground, a bake and redhorn_pass_smoke, all closed. The panel's 'Missing: haggard firs' stays. Unrun: Godot, tests (outdoor_doors_smoke, barrier_rocks_smoke, redhorn_pass_smoke), gate, bake, screenshots. A picture must show: from 15257 north, a knee-to-head bank of rounded/chipped rock matching the barrier beside it, no thin pointed spires, and no view through to 15279.
+
+## Review 2026-12-25
+
+fix/570-refix-1224 @ b73be214ea not landed: 15257 north is drawn by course_cover(), not by hang_rock_screen(), so the change does not touch it and lowers 52 other secret-door screens (against FIX.492). Next: find what draws the tall stones of 15257-side-north.png (the side's own pieces or the found door's heap leaf). storage/bake-review-1221/checks/review-nobake-b-1225.md
