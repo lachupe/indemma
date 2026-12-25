@@ -46,3 +46,7 @@ Implemented: exact integer hash; laid courses for the materials thatch and thatc
 Validation: a flat preview only; trial pictures are queued.
 Next action: docs/plan/bree-finish.md, "The roofs".
 Blockers / unverified: 11009 only after tonight's bake.
+
+## Note 2026-12-25
+
+feat/thatch-roofs-767-1224: main merged; cost, pictures and smoke of the cheaper version ordered on the rented machine
