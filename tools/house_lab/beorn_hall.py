@@ -35,15 +35,18 @@ PORCH_FRONT = 11.0
 DECK_TOP = 0.6
 NEAR, MIDDLE, WHOLE = 0, 1, 2
 DOOR_WIDTH, DOOR_HEIGHT = 2.95, 3.5
-JAMB_THICK = 0.4
+JAMB_THICK = 0.5
 JAMB_X = DOOR_WIDTH / 2 + JAMB_THICK / 2
 LINTEL_THICK = 0.5
 BAYS = {"north": {"wall": "hall-north", "z": HALL_NORTH, "way": ["9705", "south"]},
         "south": {"wall": "south", "z": HALL_SOUTH, "way": ["9706", "south"]}}
 KEEP_CLEAR = 1.5
-BARK = ("c4b8a4", "b8ad9a", "cfc3ad", "aea594", "bfb29a", "a89d8a")
+BARK = ("a08c70", "98846a", "a89478", "917e64", "9c8868", "a58f72")
+CHINK = "1c1813"
+STRIPS = ("2c261f", "423828", "54473a", "362e24")
+ROUND_MIN, ROUND_MAX = 0.5, 0.7
 DARK_LOG = "7a6c5a"
-BOARD = "4b4237"
+BOARD = "3a3329"
 WOOD = "7a6446"
 DARK = "2a241f"
 STRAW = "d9c27a"
@@ -64,7 +67,8 @@ PLATFORM_DEEP = 2.5
 PLATFORM_HIGH = 0.4
 HALL_IN = (-(WING_IN - 0.35), HALL_NORTH + 0.35, WING_IN - 0.35, HALL_SOUTH - 0.35)
 LOUVRE_X = (1.2, 4.8)
-TRUNK = {"x0": -7.6, "x1": -1.9, "z": -9.0, "radius": 0.66}
+TRUNK = {"x0": -7.6, "x1": -1.9, "z": -9.0, "radius": 0.35}
+TRUNK_TONE = "6e5e4a"
 
 
 def rnd(value: float) -> float:
@@ -105,7 +109,6 @@ class Rows:
 
     def prism(self, key: str, part: str, section: list[tuple[float, float]], axis: str, lo: float, hi: float, material: str, colour: str = "", layer: str = "roof",
               role: str = "cutaway", **more) -> dict:
-        """A convex prism: `section` in the plane across `axis` (x: (z, y); z: (x, y)), run from `lo` to `hi` along the axis."""
         middle = (lo + hi) / 2
         low_u = min(p[0] for p in section)
         high_u = max(p[0] for p in section)
@@ -151,10 +154,9 @@ BAY_WALLS = {bay["wall"] for bay in BAYS.values()}
 OUTWARD = {"west": (-1.0, 0.0), "east": (1.0, 0.0), "west-end": (0.0, -1.0), "east-end": (0.0, -1.0)}
 
 
-def hewn_log(rows: Rows, key: str, origin, length: float, yaw: float, course: int, outward: tuple[float, float] | None, knots: bool = True) -> None:
-    """One hardly-worked trunk: its own thickness, uneven ends, a slight bend, a knot or two on the faces."""
+def hewn_log(rows: Rows, key: str, origin, length: float, yaw: float, course: int, outward: tuple[float, float] | None) -> None:
     rng = rows.rng
-    thick = 0.62 + 0.035 * (course % 3) + rng.uniform(0.0, 0.1)
+    thick = 0.56 + 0.03 * (course % 3) + rng.uniform(0.0, 0.06)
     short_a = rng.uniform(0.0, 0.22) if rng.random() < 0.6 else -rng.uniform(0.0, 0.1)
     short_b = rng.uniform(0.0, 0.22) if rng.random() < 0.6 else -rng.uniform(0.0, 0.1)
     length = length - short_a - short_b
@@ -166,15 +168,6 @@ def hewn_log(rows: Rows, key: str, origin, length: float, yaw: float, course: in
         pull = LOG_RADIUS - thick / 2
         x, z = x + outward[0] * pull, z + outward[1] * pull
     rows.log(key, (x, y, z), length, yaw + rng.uniform(-1.1, 1.1), thick, pitch=rng.uniform(-0.8, 0.8))
-    if not knots:
-        return
-    for k in range(rng.choice((0, 1, 1, 2))):
-        side = outward if outward is not None else rng.choice(((0.0, 1.0), (0.0, -1.0), (1.0, 0.0), (-1.0, 0.0)))
-        if along[0] * side[0] + along[1] * side[1] != 0.0:
-            side = (along[1], along[0])
-        t = rng.uniform(-0.4, 0.4) * length
-        kx, kz = x + along[0] * t + side[0] * (thick / 2 - 0.02), z + along[1] * t + side[1] * (thick / 2 - 0.02)
-        rows.add(f"{key}/knot/{k}", "log_knot", "box", (kx, y + rng.uniform(-0.15, 0.2), kz), (0.2, 0.16, 0.16) if side[0] else (0.16, 0.16, 0.2), rng.uniform(-30, 30), "home_timber", DARK_LOG, detail=NEAR)
 
 
 def walls(rows: Rows) -> None:
@@ -195,11 +188,22 @@ def walls(rows: Rows) -> None:
                 hewn_log(rows, f"wall/{seg['name']}/{course}/{i}", origin, length, 0.0 if runs_x else 90.0 + (180.0 if rows.rng.random() < 0.5 else 0.0), course, OUTWARD.get(seg["name"]))
 
 
+def chinking(rows: Rows) -> None:
+    for seg in wall_segments():
+        lo, hi = seg["lo"], seg["hi"]
+        spans = [(lo, -JAMB_X), (JAMB_X, hi)] if seg["name"] in BAY_WALLS else [(lo, hi)]
+        for i, (a, b) in enumerate(spans):
+            runs_x = seg["axis"] == "x"
+            low = (a, 0.0, seg["at"] - 0.12) if runs_x else (seg["at"] - 0.12, 0.0, a)
+            high = (b, TOP, seg["at"] + 0.12) if runs_x else (seg["at"] + 0.12, TOP, b)
+            rows.box(f"chink/{seg['name']}/{i}", "chinking", low, high, "plank", CHINK)
+
+
 def door_bays(rows: Rows) -> None:
     for name, bay in BAYS.items():
         z = bay["z"]
         for i, side in enumerate((-1, 1)):
-            rows.log(f"doorbay/{name}/jamb/{i}", (side * JAMB_X, DOOR_HEIGHT / 2, z), DOOR_HEIGHT, 0.0, JAMB_THICK * rows.rng.uniform(1.0, 1.15), roll=90.0, pitch=rows.rng.uniform(-0.6, 0.6))
+            rows.log(f"doorbay/{name}/jamb/{i}", (side * JAMB_X, DOOR_HEIGHT / 2, z), DOOR_HEIGHT, 0.0, JAMB_THICK * rows.rng.uniform(1.0, 1.1), roll=90.0, pitch=rows.rng.uniform(-0.6, 0.6))
         rows.log(f"doorbay/{name}/lintel", (0.0, DOOR_HEIGHT + LINTEL_THICK / 2, z), DOOR_WIDTH + 2 * JAMB_THICK + 0.5, 0.0, LINTEL_THICK)
 
 
@@ -208,7 +212,7 @@ def shut_twins() -> list[dict]:
     for name, bay in BAYS.items():
         for course in range(COURSES):
             before = len(rows.rows)
-            hewn_log(rows, f"doorbay/{name}/shut" + (f"/{course}" if course else ""), (0.0, LOG_FIRST + course * LOG_STEP, bay["z"]), 2 * JAMB_X + 0.2, 0.0, course, None, knots=False)
+            hewn_log(rows, f"doorbay/{name}/shut" + (f"/{course}" if course else ""), (0.0, LOG_FIRST + course * LOG_STEP, bay["z"]), 2 * JAMB_X + 0.2, 0.0, course, None)
             if course == 0:
                 rows.rows[before]["way"] = bay["way"]
     return rows.rows
@@ -232,7 +236,6 @@ def gable_logs(rows: Rows, key: str, axis: str, at: float, centre: float, half_e
 
 
 def slope_slab(rows: Rows, key: str, side: int, ridge_u: float, eave_u: float, eave_y: float, ridge_y: float, axis: str, lo: float, hi: float, colour: str = BOARD) -> None:
-    """One slope: lower edge at `eave_u`, upper at `ridge_u`, a slab SLAB thick on top of that line (side -1 or +1 is which way the slope leans)."""
     n = (side * SIN, COS)
     p0, p1 = (eave_u, eave_y), (ridge_u, ridge_y)
     section = [p0, p1, (p1[0] + n[0] * SLAB, p1[1] + n[1] * SLAB), (p0[0] + n[0] * SLAB, p0[1] + n[1] * SLAB)]
@@ -240,11 +243,20 @@ def slope_slab(rows: Rows, key: str, side: int, ridge_u: float, eave_u: float, e
 
 
 def boards(rows: Rows, key: str, side: int, ridge_u: float, eave_u: float, eave_y: float, axis: str, lo: float, hi: float, count: int = 0) -> None:
-    """Many narrow split boards in uneven courses over a slab; the lowest course is ragged, each course lifts a little over the one below."""
     rng = rows.rng
     run = abs(ridge_u - eave_u) / COS
     rise = EAVE_RISE(ridge_u, eave_u)
     n = (side * SIN, COS)
+    strips = max(1, round((hi - lo) / 1.5))
+    width = (hi - lo) / strips
+    for k in range(strips):
+        middle = lo + (k + 0.5) * width
+        at_u = (eave_u + ridge_u) / 2 + n[0] * (SLAB + 0.012)
+        at_y = eave_y + rise / 2 + n[1] * (SLAB + 0.012)
+        origin = (middle, at_y, at_u) if axis == "x" else (at_u, at_y, middle)
+        size = (width * 0.97, 0.03, run) if axis == "x" else (run, 0.03, width * 0.97)
+        rows.add(f"{key}/strip/{k}", "roof_strip", "box", origin, size, 0.0, "plank", STRIPS[(k + rng.randrange(2)) % len(STRIPS)], role="cutaway", layer="roof", detail=MIDDLE,
+                 pitch=(side * PITCH if axis == "x" else 0.0), roll=(side * PITCH if axis == "z" else 0.0))
     x = lo + rng.uniform(0.0, 0.1)
     column = 0
     while x < hi - 0.12:
@@ -311,15 +323,14 @@ def gable_fill(rows: Rows) -> None:
         centre = side * (WING_OUT + WING_IN) / 2
         top = RIDGE_WING - SLAB
         wing = [(centre - WING_HALF, EAVE - 0.05), (centre + WING_HALF, EAVE - 0.05), (centre, top)]
-        rows.prism(f"gable/{name}-north/fill", "gable", wing, "z", -WALL_OUT, -WALL_OUT + 0.4, LOG_MATERIAL, "9a8f7c", layer="walls", role="exterior")
-        rows.prism(f"gable/{name}-south/fill", "gable", wing, "z", HALL_SOUTH - 0.2, HALL_SOUTH + 0.2, LOG_MATERIAL, "9a8f7c", layer="walls", role="exterior")
+        rows.prism(f"gable/{name}-north/fill", "gable", wing, "z", -WALL_OUT + 0.14, -WALL_OUT + 0.4, "plank", CHINK, layer="walls", role="exterior")
+        rows.prism(f"gable/{name}-south/fill", "gable", wing, "z", HALL_SOUTH - 0.2, HALL_SOUTH + 0.14, "plank", CHINK, layer="walls", role="exterior")
         hall = [(HALL_MIDDLE - HALL_HALF + 0.2, EAVE - 0.05), (HALL_MIDDLE + HALL_HALF - 0.2, EAVE - 0.05), (HALL_MIDDLE, RIDGE_HALL - SLAB)]
-        lo, hi = sorted((side * WING_IN - 0.3, side * WING_IN + 0.3))
-        rows.prism(f"gable/hall-{name}/fill", "gable", hall, "x", lo, hi, LOG_MATERIAL, "9a8f7c", layer="walls", role="exterior")
+        lo, hi = sorted((side * WING_IN - 0.25, side * WING_IN + 0.25))
+        rows.prism(f"gable/hall-{name}/fill", "gable", hall, "x", lo, hi, "plank", CHINK, layer="walls", role="exterior")
 
 
 def louvre(rows: Rows) -> None:
-    """A low boarded lantern standing on the ridge: stout posts sunk in the roof, solid lower boards, slats above, its own small roof close over the posts."""
     x0, x1 = LOUVRE_X
     z = HALL_MIDDLE
     top = RIDGE_HALL
@@ -338,52 +349,25 @@ def louvre(rows: Rows) -> None:
     rows.prism("louvre/roof", "roof_plane", section, "x", x0 - 0.4, x1 + 0.4, "shingle", BOARD)
 
 
-def ring_hull(rows: Rows, key: str, part: str, rings: list[list[tuple[float, float, float]]], material: str, colour: str, **more) -> dict:
-    """A closed solid through rings of points (each ring a loop of the same length), end caps included."""
-    flat = [p for ring in rings for p in ring]
-    lows = [min(p[k] for p in flat) for k in range(3)]
-    highs = [max(p[k] for p in flat) for k in range(3)]
-    centre = [(lo + hi) / 2 for lo, hi in zip(lows, highs, strict=True)]
-    count = len(rings[0])
-    faces = [list(range(count)), list(range((len(rings) - 1) * count, len(rings) * count))]
-    for k in range(len(rings) - 1):
-        for i in range(count):
-            faces.append([k * count + i, k * count + (i + 1) % count, (k + 1) * count + (i + 1) % count, (k + 1) * count + i])
-    return rows.add(key, part, "hull", centre, [h - lo for lo, h in zip(lows, highs, strict=True)], material=material, colour=colour, layer="walls", role="exterior",
-                    points=[[rnd(v - c) for v, c in zip(p, centre, strict=True)] for p in flat], faces=faces, **more)
-
-
 def trunk(rows: Rows) -> None:
-    """The felled oak: a tapering, bent trunk of rough rings with bark, a pale hewn wedge, branch stubs, lopped branches and chips on the ground."""
     t = TRUNK
     rng = rows.rng
-    sides, steps = 9, 7
-    rings = []
-    for k in range(steps):
-        f = k / (steps - 1)
-        x = t["x0"] + (t["x1"] - t["x0"]) * f + (rng.uniform(-0.12, 0.12) if 0 < k < steps - 1 else 0.0)
-        radius = t["radius"] * (1.0 - 0.2 * f) * rng.uniform(0.96, 1.05)
-        dz = 0.22 * math.sin(math.pi * f * 0.9) + 0.04 * math.sin(7.0 * f)
-        dy = radius - 0.02 + 0.05 * f
-        turn = rng.uniform(0.0, 0.2)
-        ring = []
-        for i in range(sides):
-            angle = math.tau * i / sides + turn
-            reach = radius * rng.uniform(0.92, 1.07)
-            ring.append((x, max(0.02, dy + reach * math.sin(angle)), t["z"] + dz + reach * math.cos(angle)))
-        rings.append(ring)
-    ring_hull(rows, "courtyard/trunk", "felled_oak", rings, LOG_MATERIAL, "8d8372")
-    last = [sum(p[k] for p in rings[-1]) / sides for k in range(3)]
-    rows.add("courtyard/trunk/end", "felled_oak", "box", (t["x1"] + 0.02, last[1], last[2]), (0.06, t["radius"] * 1.5, t["radius"] * 1.5), 0.0, "plank", "b9a37c", detail=MIDDLE)
+    count = 3
+    span = (t["x1"] - t["x0"]) / count
+    for k in range(count):
+        thick = ROUND_MAX - 0.03 * k - rng.uniform(0.0, 0.02)
+        x = t["x0"] + span * (k + 0.5) + rng.uniform(-0.06, 0.06)
+        dz = 0.12 * math.sin(math.pi * (k + 0.5) / count) + rng.uniform(-0.04, 0.04)
+        rows.log(f"courtyard/trunk/{k}", (x, thick / 2 - 0.02, t["z"] + dz), span + rng.uniform(0.0, 0.25), rng.uniform(-3.0, 3.0), thick, TRUNK_TONE, pitch=rng.uniform(-1.0, 1.0))
     wx = (t["x0"] + t["x1"]) / 2 - 0.4
     rows.add("courtyard/trunk/wedge", "axe_hack", "box", (wx, t["radius"] * 1.88, t["z"] + 0.2), (0.9, 0.5, 0.42), 8.0, "plank", "bfa77c", detail=MIDDLE, roll=-22.0)
     rows.add("courtyard/trunk/wedge/cut", "axe_hack", "box", (wx, t["radius"] * 1.9 + 0.08, t["z"] + 0.2), (0.55, 0.2, 0.3), 8.0, "plank", "1f1a14", detail=NEAR, roll=-22.0)
     for i, x in enumerate((-6.8, -3.4, -2.6)):
         rows.add(f"courtyard/trunk/hack/{i}", "axe_hack", "box", (x, t["radius"] * 1.8, t["z"] + rng.uniform(-0.25, 0.1)), (0.36, 0.14, 0.26), rng.uniform(-25, 25), "plank", "b49d74", detail=NEAR, roll=rng.uniform(-20, 20))
     for i, (x, yaw, roll) in enumerate(((-7.0, 20.0, 55.0), (-5.9, 75.0, -40.0), (-4.3, 150.0, 50.0), (-3.2, 40.0, -60.0), (-2.3, 110.0, 65.0))):
-        rows.log(f"courtyard/trunk/stub/{i}", (x, t["radius"] * 1.7, t["z"] + (0.3 if roll > 0 else -0.35)), rng.uniform(0.35, 0.6), yaw, rng.uniform(0.13, 0.2), "8d8372", roll=roll, detail=MIDDLE)
+        rows.log(f"courtyard/trunk/stub/{i}", (x, t["radius"] * 1.7, t["z"] + (0.3 if roll > 0 else -0.35)), rng.uniform(0.35, 0.6), yaw, rng.uniform(0.13, 0.2), TRUNK_TONE, roll=roll, detail=MIDDLE)
     for i, (x, dz, yaw, length) in enumerate(((-6.8, 1.35, 70.0, 2.4), (-4.6, 1.5, 98.0, 2.9), (-2.7, 1.2, 118.0, 2.1))):
-        rows.log(f"courtyard/branch/{i}", (x, 0.16, t["z"] + dz + 0.3), length, yaw, 0.3 - 0.03 * i, "8d8372", pitch=rng.uniform(-3, 3), detail=MIDDLE)
+        rows.log(f"courtyard/branch/{i}", (x, 0.16, t["z"] + dz + 0.3), length, yaw, 0.3 - 0.03 * i, TRUNK_TONE, pitch=rng.uniform(-3, 3), detail=MIDDLE)
     for i in range(14):
         rows.add(f"courtyard/chip/{i}", "wood_chip", "box", (rng.uniform(wx - 1.6, wx + 1.6), 0.025, t["z"] + rng.uniform(-1.6, 1.8)), (rng.uniform(0.1, 0.28), 0.03, rng.uniform(0.06, 0.12)), rng.uniform(0, 360), "plank", rng.choice(("c8b184", "b49d74", "a48c66")),
                  detail=NEAR, pitch=rng.uniform(-8, 8))
@@ -397,10 +381,10 @@ def porch(rows: Rows) -> None:
     rows.box("porch/step-1", "porch_step", (-HALF, -0.1, PORCH_FRONT), (HALF, 0.38, PORCH_FRONT + 0.5), "plank", "6d5a41")
     rows.box("porch/step-2", "porch_step", (-HALF, -0.1, PORCH_FRONT + 0.5), (HALF, 0.17, HALF), "plank", "6d5a41")
     for side in (-1, 1):
-        x = side * (HALF - 0.2)
-        rows.box(f"porch/cheek/{side}", "porch_cheek", (x - 0.14, -0.1, PORCH_FRONT), (x + 0.14, 0.8, HALF), "home_timber", "a89c88")
-        for k, y in enumerate((DECK_TOP + 0.2, DECK_TOP + 0.62, DECK_TOP + 1.0)):
-            rows.log(f"porch/rail/{side}/{k}", (x, y, (z0 + PORCH_FRONT) / 2), PORCH_FRONT - z0, 90.0, 0.4)
+        x = side * (HALF - 0.5)
+        rows.log(f"porch/cheek/{side}", (x, 0.3, (PORCH_FRONT + HALF) / 2), HALF - PORCH_FRONT, 90.0, 0.6)
+        for k, y in enumerate((DECK_TOP + 0.3, DECK_TOP + 0.78, DECK_TOP + 1.2)):
+            rows.log(f"porch/rail/{side}/{k}", (x, y, (z0 + PORCH_FRONT) / 2), PORCH_FRONT - z0, 90.0, ROUND_MIN + 0.02 * k)
     posts = (-11.4, -7.6, -3.8, 3.8, 7.6, 11.4)
     for i, x in enumerate(posts):
         rows.log(f"porch/post/{i}", (x, (3.2 + DECK_TOP) / 2, PORCH_FRONT - 0.5), 3.2 - DECK_TOP, 0.0, 0.55, roll=90.0)
@@ -410,17 +394,19 @@ def porch(rows: Rows) -> None:
         rows.box(f"porch/bench/{side}/back", "bench", (lo, DECK_TOP + 0.56, z0 + 0.0), (hi, DECK_TOP + 1.0, z0 + 0.1), "plank", "5d4c36", detail=MIDDLE)
         for k in range(3):
             x = lo + 0.5 + k * (hi - lo - 1.0) / 2
-            rows.box(f"porch/bench/{side}/leg/{k}", "bench", (x - 0.14, DECK_TOP, z0 + 0.2), (x + 0.14, DECK_TOP + 0.42, z0 + 0.6), "home_timber", "a89c88", detail=MIDDLE)
+            rows.box(f"porch/bench/{side}/leg/{k}", "bench", (x - 0.14, DECK_TOP, z0 + 0.2), (x + 0.14, DECK_TOP + 0.42, z0 + 0.6), "plank", "5d4c36", detail=MIDDLE)
     slab_y_low, slab_y_high = 2.8, 3.3
     n = (PORCH_FRONT + 0.5 - (z0 - 0.35))
     low = [(z0 - 0.35, slab_y_high), (z0 - 0.35 + n, slab_y_low), (z0 - 0.35 + n, slab_y_low + SLAB), (z0 - 0.35, slab_y_high + SLAB)]
     rows.prism("porch/roof", "roof_plane", low, "x", -HALF, HALF, "shingle", BOARD)
-    rows.box("porch/beam", "porch_beam", (-HALF, slab_y_low - 0.3, PORCH_FRONT - 0.7), (HALF, slab_y_low, PORCH_FRONT - 0.3), "home_timber", "9a8e7a", detail=MIDDLE)
+    for i, (a, b) in enumerate(cut(rows.rng, -HALF + 0.1, HALF - 0.1, 8.0)):
+        rows.log(f"porch/beam/{i}", ((a + b) / 2, slab_y_low - 0.3, PORCH_FRONT - 0.5), b - a, 0.0, 0.56 + 0.04 * (i % 2))
 
 
 def exterior() -> list[dict]:
     rows = Rows("beorns-hall-outside")
     walls(rows)
+    chinking(rows)
     door_bays(rows)
     gables(rows)
     hall_roof(rows)

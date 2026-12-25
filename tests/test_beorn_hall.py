@@ -97,9 +97,9 @@ class BeornHallTest(unittest.TestCase):
         walls = [row for row in hall.exterior() if row["key"].startswith("wall/") and row["part"] == hall.LOG]
         self.assertEqual({row["material"] for row in walls}, {"home_timber"})
         self.assertGreater(len({row["size"][1] for row in walls}), 20)
-        self.assertGreater(max(row["size"][1] for row in walls) - min(row["size"][1] for row in walls), 0.12)
+        self.assertGreater(max(row["size"][1] for row in walls) - min(row["size"][1] for row in walls), 0.08)
         self.assertGreater(len({row["yaw"] for row in walls}), 20)
-        self.assertGreater(len([row for row in hall.exterior() if row["part"] == "log_knot"]), 20)
+        self.assertEqual([row for row in all_rows() if row["part"] == "log_knot"], [])
         for row in all_rows():
             self.assertNotEqual(row["material"], "home_log", row["key"])
 
@@ -129,9 +129,11 @@ class BeornHallTest(unittest.TestCase):
         self.assertEqual(len([k for k in keys if k.startswith("courtyard/trunk/stub/")]), 5)
         self.assertIn("courtyard/trunk/wedge", keys)
         self.assertGreaterEqual(len([k for k in keys if k.startswith("courtyard/chip/")]), 10)
-        trunk = next(row for row in hall.exterior() if row["key"] == "courtyard/trunk")
-        self.assertEqual(trunk["shape"], "hull")
-        self.assertEqual(trunk["material"], "home_timber")
+        trunk = [row for row in hall.exterior() if row["key"].startswith("courtyard/trunk/") and row["key"].count("/") == 2 and row["key"].split("/")[2].isdigit()]
+        self.assertEqual(len(trunk), 3)
+        for row in trunk:
+            self.assertEqual((row["shape"], row["part"], row["material"]), ("anchor", hall.LOG, "home_timber"))
+            self.assertLess(int(row["colour"], 16) if isinstance(row["colour"], str) else 0, int(hall.BARK[0], 16))
 
     def test_the_game_row_holds_no_second_interior(self) -> None:
         with open(os.path.join(ROOT, "data", "house_kit", "outer_crowns.json"), encoding="utf-8") as handle:
@@ -145,6 +147,61 @@ class BeornHallTest(unittest.TestCase):
         with open(os.path.join(ROOT, "data", "house_kit", "outer_crowns.json"), encoding="utf-8") as handle:
             stored = json.load(handle)["spaces"][hall.SPACE]
         self.assertEqual(stored, json.loads(json.dumps(hall.plan())))
+
+
+def fits_the_round_part(row: dict) -> bool:
+    with open(os.path.join(ROOT, "data", "house_kit", "parts.json"), encoding="utf-8") as handle:
+        low, high = json.load(handle)["pieces"][hall.LOG]["size"]
+    size = row["size"]
+    laid = (max(size[0], size[1]), min(size[0], size[1]), size[2])
+    return all(lo - EPS <= v <= hi + EPS for v, lo, hi in zip(laid, low, high, strict=True))
+
+
+class RoundWallTest(unittest.TestCase):
+    def test_every_wall_course_is_the_round_trunk_part(self) -> None:
+        rows = hall.exterior()
+        courses = [row for row in rows if row["key"].startswith("wall/")]
+        self.assertGreater(len(courses), 100)
+        for row in courses:
+            self.assertEqual((row["shape"], row["part"], row["material"]), ("anchor", hall.LOG, "home_timber"), row["key"])
+            self.assertTrue(fits_the_round_part(row), row["key"])
+            self.assertIn(row["colour"], hall.BARK, row["key"])
+
+    def test_gable_logs_posts_lintels_and_beams_are_the_round_part_too(self) -> None:
+        rows = hall.exterior()
+        round_ones = [row for row in rows if row["key"].split("/")[0] in ("gable", "doorbay", "porch") and row["part"] == hall.LOG]
+        self.assertGreater(len(round_ones), 30)
+        for row in round_ones:
+            self.assertTrue(fits_the_round_part(row), row["key"])
+        for prefix in ("porch/post/", "porch/rail/", "porch/beam/", "porch/cheek/"):
+            self.assertTrue([row for row in rows if row["key"].startswith(prefix)], prefix)
+            for row in rows:
+                if row["key"].startswith(prefix):
+                    self.assertEqual((row["shape"], row["part"]), ("anchor", hall.LOG), row["key"])
+
+    def test_no_flat_box_stands_in_a_wall(self) -> None:
+        for row in hall.exterior():
+            top = row["key"].split("/")[0]
+            if row["shape"] == "anchor" and row["part"] != hall.LOG:
+                self.assertNotIn(top, ("wall", "gable", "doorbay"), row["key"])
+            if top in ("wall", "gable", "doorbay") and row["part"] != hall.LOG:
+                self.assertTrue(row["key"].endswith("/fill") or row["key"].startswith("chink/") or row["part"] in ("door_leaf", "door_panel", "door_bar"), row["key"])
+
+    def test_chinking_and_gable_fills_are_dark_and_sit_behind(self) -> None:
+        rows = hall.exterior()
+        chinks = [row for row in rows if row["key"].startswith("chink/")]
+        fills = [row for row in rows if row["key"].startswith("gable/") and row["key"].endswith("/fill")]
+        self.assertGreater(len(chinks), 4)
+        self.assertGreater(len(fills), 2)
+        for row in chinks + fills:
+            self.assertEqual(row["colour"], hall.CHINK, row["key"])
+
+    def test_the_middle_level_has_board_strips_in_several_tones(self) -> None:
+        strips = [row for row in hall.exterior() if row["part"] == "roof_strip"]
+        self.assertGreater(len(strips), 10)
+        self.assertEqual({row["detail"] for row in strips}, {hall.MIDDLE})
+        self.assertGreaterEqual(len({row["colour"] for row in strips}), 3)
+        self.assertLessEqual({row["colour"] for row in strips}, set(hall.STRIPS))
 
 
 def hidden_ways() -> set[tuple[str, str]]:
