@@ -77,3 +77,7 @@ Implemented: nothing.
 Validation: none.
 Next action: take the census on the test machine (list every world portal icon with a Placement.FOOT piece, by kind), then design the rows in entrance_fronts.py.
 Blockers / unverified: the census (the laptop cannot load the full map).
+
+## Census and slice 2026-12-25 (Bugfixing)
+
+84 world pieces carry a foot on main 56b35d0fab: cave knobs 16, waymarks 11, thickets 7 (this ticket); shaft heads 15, stair heads 7 (FIX.1710); huts 9, other cave pieces 8, hand models and settlements 10, one house (not this ticket). Slice 1: bake rows and pads for waymarks and thickets, and LocalSpaceRoot.build_foot() deleted (it draws nothing). Slice 2: the knobs, in mouth_land. Findings: <storage>/topics/bugfixing-1224b/1304-findings.md
