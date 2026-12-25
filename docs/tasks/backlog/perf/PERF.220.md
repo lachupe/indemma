@@ -11,10 +11,11 @@ topic_plan: "self"
 fast_check: "smokes that count the work of settled frames, red on the old source"
 deep_check: "the laptop's long-frame record standing in Bree, before and after"
 implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"]
-stage: "in-progress"
-branch: "perf/idle-frame-1225"
+stage: "handed-over"
+branch: "perf/idle-frame-1225@df8f81d90c"
 worktree: "mume3d-idleframe"
-assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-idleframe", "branch": "perf/idle-frame-1225", "started": "2026-12-25T15:03:13Z"}
+stage_note: "gate --landing passed 7 of 7; reviewed; laptop number open"
+assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-idleframe", "branch": "perf/idle-frame-1225@df8f81d90c", "started": "2026-12-25T16:06:18Z"}
 ---
 
 # PERF.220 — Standing still, the lights, the model loader and the pointer's pick do their work again every frame
