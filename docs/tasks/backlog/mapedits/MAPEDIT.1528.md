@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "fb016a5b669192d6a1a4e2e5db81e90e"
 requested_at: "2026-12-23T23:14:18Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 track: "House kit"
+verification: {"scenario": "The 12 rooms show as one house with gate and hedge and all five ways work", "visual": "The house shows a timber beam ceiling"}
+topic_plan: "self"
+fast_check: "place_by_hand check and layout tests"
+deep_check: "rented run with the instance smokes"
 ---
 
 # MAPEDIT.1528 — I think this whole place could be an instance and allow the surrounding zone to be more simplier con
