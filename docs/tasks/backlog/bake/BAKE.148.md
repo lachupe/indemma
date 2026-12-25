@@ -6,7 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: ["FIX.1393"]
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A wave list naming an unknown space gives one clear message before the bake and no crash"}
+topic_plan: "self"
+fast_check: "a rule test on a made-up wave list"
+deep_check: "quick gate"
 ---
 
 # BAKE.148 — A space named in the cave shell's waves that no longer exists stops the bake
