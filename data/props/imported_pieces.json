@@ -7555,7 +7555,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-icons/Orc_War_Camp_No_Plate.glb",
 					"openings": {
-						"111503 east": {
+						"front gate": {
 							"kind": "from_wall_double",
 							"nodes": [
 								{
@@ -7580,7 +7580,7 @@
 								}
 							]
 						},
-						"111659 west": {
+						"back gate": {
 							"kind": "from_wall_double",
 							"nodes": [
 								{
@@ -7678,7 +7678,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-icons/Goblin_Town_Wolfs_Gate.glb",
 					"openings": {
-						"8345 west": {
+						"Wolf's Gate": {
 							"kind": "from_wall_double",
 							"nodes": [
 								{
@@ -7958,7 +7958,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-icons/Castle_Ruined_Broken_Road.glb",
 					"openings": {
-						"15759 north": {
+						"the shut gates in the front wall": {
 							"kind": "from_wall_double",
 							"nodes": [
 								{
@@ -7983,7 +7983,7 @@
 								}
 							]
 						},
-						"15757 west": {
+						"the hidden stone block in the plain east wall": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -8002,7 +8002,7 @@
 								}
 							]
 						},
-						"17932 east": {
+						"the round tower's arched door, its left side": {
 							"kind": "planks",
 							"nodes": [
 								{
@@ -9171,7 +9171,7 @@
 				"leaves": {
 					"source": "keep/meshy/houses-1123/old-mill.glb",
 					"openings": {
-						"11345 west": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9229,7 +9229,7 @@
 				"leaves": {
 					"source": "keep/meshy/houses-1123/small-cabin.glb",
 					"openings": {
-						"101065 east": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9287,7 +9287,7 @@
 				"leaves": {
 					"source": "keep/meshy/houses-1123/cosy-hut.glb",
 					"openings": {
-						"11229 north": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9345,7 +9345,7 @@
 				"leaves": {
 					"source": "keep/meshy/models-1123/boat-house-v2.glb",
 					"openings": {
-						"11180 west": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9403,7 +9403,7 @@
 				"leaves": {
 					"source": "keep/meshy/houses-1123/barn.glb",
 					"openings": {
-						"11401 north": {
+						"the way in": {
 							"kind": "from_wall_double",
 							"nodes": [
 								{
@@ -9471,7 +9471,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-urgent/Village_House_Thatched_Long.glb",
 					"openings": {
-						"11398 east": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9541,7 +9541,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-models-1123/Tower_Mill_Rundown.glb",
 					"openings": {
-						"117336 west": {
+						"the plank door at the tower's foot": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9638,7 +9638,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-generated/Hut_Round_Hide.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9690,7 +9690,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-next/Dunland_Round_House.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9741,7 +9741,7 @@
 				"leaves": {
 					"source": "res://assets/town/meshy-mannish/Tudor_Cottage.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9792,7 +9792,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-urgent/Village_House_Timber_Mannish.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9850,7 +9850,7 @@
 				"leaves": {
 					"source": "res://assets/town/meshy-mannish/Timbered_House.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9908,7 +9908,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-p1/House_Ruined.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9966,7 +9966,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-mapedits/Dark_Chapel.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10017,7 +10017,7 @@
 				"leaves": {
 					"source": "keep/meshy/models-1123/small-shed-one-door.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10075,7 +10075,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/001-ruined-wooden-cabin.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10133,7 +10133,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/002-ruined-stone-cottage.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10191,7 +10191,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/003-treehouse-platform.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10247,7 +10247,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/004-large-barn.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall_double",
 							"nodes": [
 								{
@@ -10316,7 +10316,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/005-hobbit-long-burrow.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10373,7 +10373,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/006-large-tent.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10432,7 +10432,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/007-orc-log-building.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10484,7 +10484,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/008-hobbit-two-wing-smial.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10543,7 +10543,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/009-hobbit-one-room-hole.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10602,7 +10602,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/010-hobbit-overgrown-hole.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10654,7 +10654,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/011-hobbit-great-smial.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10715,7 +10715,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-fornost-1123/Fornost_Town.glb",
 					"openings": {
-						"3373 north": {
+						"the great shut gate of the town wall": {
 							"kind": "from_wall_double",
 							"nodes": [
 								{
@@ -10773,7 +10773,7 @@
 				"leaves": {
 					"source": "res://assets/town/meshy-shire/Hobbit_Stone_Cottage.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10832,7 +10832,7 @@
 				"leaves": {
 					"source": "res://assets/town/meshy-shire/Hobbit_Thatched_Cottage.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "planks",
 							"nodes": [
 								{
@@ -10891,7 +10891,7 @@
 				"leaves": {
 					"source": "res://assets/town/meshy-shire/Hobbit_Small_Hole_A.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "planks",
 							"nodes": [
 								{
@@ -11913,7 +11913,7 @@
 				"leaves": {
 					"source": "keep/meshy/elven-cottage-t25-30k/model.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -11972,7 +11972,7 @@
 				"leaves": {
 					"source": "keep/meshy/elven-house-t25-30k/model.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{

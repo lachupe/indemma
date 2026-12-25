@@ -3,11 +3,13 @@
 
     python3 tools/gem_leaves.py ROW_ID [--dry] [--no-import]
 
-For every exit of the row's table with a leaf (`leaf` not "none") it finds the model's measured door on the wall that exit arrives at (the
-piece's gem block `doors`, at the turn the bake solves), cuts it with tools/blender/door_leaves.py and names the leaf after the exit
-(`leaf_<dir>_<room>`, gem_spec.leaf_name(); a double leaf is `..._l` and `..._r`). The cut model is written beside the installed piece
+For every exit with a leaf (`leaf` not "none") of every land row that uses the model, the named row first, it finds the model's measured door
+on the wall that exit arrives at (the piece's gem block `doors`, at the turn the bake solves; socket_bed.door_for(), the bake's own rule),
+cuts each such door once with tools/blender/door_leaves.py and names its node after the first exit that passes it (`leaf_<dir>_<room>`,
+gem_spec.leaf_name(); a double leaf is `..._l` and `..._r`). The cut model is written beside the installed piece
 (`<Stem>_Leaves.glb`), the uncut file stays the source (`gem.leaves.source`), the piece's `path` moves to the cut file and its gem block
-records `leaves` {source, openings: {exit key: {"kind", "nodes": [{node, hinge, turn | slide}]}}}, the only thing the bake and the game read.
+records `leaves` {source, openings: {door name: {"kind", "nodes": [{node, hinge, turn | slide}]}}}, the only thing the bake and the game read:
+the bake ties each row's exits to these doors.
 Run again after a change: it always cuts from the source.
 
 A door's `sill` (its threshold over the model's floor) is where the opening's bottom and the leaf's hinge stand; `height` counts from it.
@@ -30,7 +32,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 sys.path.insert(0, HERE)
 
-from bake.sockets import socket_bed, socket_fit
+from bake.sockets import socket_bed
 from bake.inputs import hand_layers
 from bake.shared import paths  # noqa: E402
 import gem_spec  # noqa: E402
@@ -50,15 +52,7 @@ def spec_at(bearing, at):
     return round(-float(at) if bearing in (90.0, 180.0) else float(at), 3)
 
 
-def door_for(entry, turn, doors):
-    """The measured door exit `entry` passes at `turn`: the widest on the wall its side faces (socket_bed.measured_at()'s rule); None for none."""
-    own = (gem_spec.WORLD[entry["side"]] - turn) % 360.0
-    found = [d for d in doors if isinstance(d, dict) and "at" in d and socket_fit.apart(float(d["bearing"]), own) <= socket_fit.DOOR_SPREAD]
-    return max(found, key=lambda d: float(d.get("width", 0.0))) if found else None
-
-
 def opening(entry, door):
-    """door_leaves.py's opening for exit `entry` through measured `door`."""
     cut = dict(door.get("cut") or {})
     kind = cut.pop("leaf", KIND.get(entry.get("leaf"), "from_wall_double"))
     bearing = round(float(door["bearing"]) / 90.0) * 90.0 % 360.0
@@ -72,7 +66,6 @@ def opening(entry, door):
 
 
 def plan(row, entry_block):
-    """([(exit entry, door_leaves opening)], turn, [what could not be cut]) for a row."""
     doors = entry_block.get("doors") or []
     block = {"doors": socket_bed.open_doors(doors, socket_bed.plug_openings(doors, row.get("plug"))), "exits": row.get("exits") or []}
     turn = float(row["turn"]) if isinstance(row.get("turn"), (int, float)) else float(socket_bed.solve_turn(block))
@@ -80,12 +73,24 @@ def plan(row, entry_block):
     for entry in row.get("exits") or ():
         if entry.get("leaf", "none") == "none" or entry.get("side") not in gem_spec.WORLD:
             continue
-        door = door_for(entry, turn, block["doors"])
+        door = socket_bed.door_for(entry, turn, block["doors"])
         if door is None:
             missing.append("%s: no measured door on the %s side at turn %g" % (entry["key"], entry["side"], turn))
+        elif not door.get("name"):
+            missing.append("%s: its door at bearing %g has no name" % (entry["key"], float(door["bearing"])))
         else:
-            todo.append((entry, opening(entry, door)))
+            todo.append((door["name"], entry, opening(entry, door)))
     return todo, turn, missing
+
+
+def cuts(rows, entry_block):
+    found, missing = {}, []
+    for row in rows:
+        todo, _turn, lost = plan(row, entry_block)
+        missing += lost
+        for name, entry, o in todo:
+            found.setdefault(name, (entry, o))
+    return found, missing
 
 
 def _closes(block):
@@ -149,16 +154,17 @@ def main(argv=None):
         registry = json.load(handle)
     piece = registry["pieces"][row["piece"]]
     gem = piece.get("gem") or {}
-    todo, turn, missing = plan(row, gem)
+    others = [x for x in hand_layers.gems() if x.get("socket") == "land" and x.get("piece") == row["piece"] and x["id"] != row["id"]]
+    todo, missing = cuts([row] + others, gem)
     for line in missing:
         print("gem_leaves: %s" % line, file=sys.stderr)
     if missing or not todo:
         print("gem_leaves: nothing cut: measure the door into the piece's gem block `doors` first" if missing else "gem_leaves: no exit with a leaf",
               file=sys.stderr)
         return 1
-    print("%s at turn %g:" % (row["id"], turn))
-    for entry, o in todo:
-        print("  %s: %s wall at %+.2f, %.2f x %.2f, %s" % (entry["key"], o["wall"], o["at"], o["width"], o["height"], o["leaf"]))
+    print("%s:" % row["piece"])
+    for name, (entry, o) in todo.items():
+        print("  %s (%s): %s wall at %+.2f, %.2f x %.2f, %s" % (name, entry["key"], o["wall"], o["at"], o["width"], o["height"], o["leaf"]))
     if a.dry:
         return 0
     source = (gem.get("leaves") or {}).get("source") or piece["path"]
@@ -167,7 +173,7 @@ def main(argv=None):
     with tempfile.TemporaryDirectory(dir=os.environ.get("SCRATCH") or None) as tmp:
         spec = os.path.join(tmp, "spec.json")
         with open(spec, "w", encoding="utf-8") as handle:
-            json.dump({"openings": [o for _e, o in todo]}, handle)
+            json.dump({"openings": [o for _e, o in todo.values()]}, handle)
         stem = os.path.join(tmp, "cut")
         done = subprocess.run([BLENDER, "-b", "--factory-startup", "-P", CUTTER, "--", "--input", src, "--spec", spec, "--output", stem],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False)
@@ -184,8 +190,8 @@ def main(argv=None):
             os.unlink(out)                  # (never written through: a store file may be hard-linked)
         shutil.copyfile(stem + "_closed.glb", out)
     openings = {}
-    for entry, o in todo:
-        openings[entry["key"]] = {"kind": o["leaf"], "nodes": [n for n in cut["nodes"] if n["opening"] == o["name"]]}
+    for name, (_entry, o) in todo.items():
+        openings[name] = {"kind": o["leaf"], "nodes": [n for n in cut["nodes"] if n["opening"] == o["name"]]}
     gem["leaves"] = {"source": source, "openings": openings}
     write_piece(row["piece"], source[:-len(".glb")] + SUFFIX, gem)
     print("wrote %s (%d leaf nodes); %s now draws it" % (os.path.relpath(out, ROOT), len(cut["nodes"]), row["piece"]))
