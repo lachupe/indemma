@@ -11,6 +11,7 @@ stage: "in-progress"
 branch: "fix/586-specks-1225"
 worktree: "mume3d-bf-586"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-586", "branch": "fix/586-specks-1225", "started": "2026-12-25T07:27:09Z"}
+track: "Bugfixing"
 ---
 
 # FIX.586 — Black specks scattered over open land far off (Bree 117098, Hobbiton 2492, zoom 140-300)
