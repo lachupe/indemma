@@ -139,7 +139,8 @@ func house_sides_close(catalogue: MapCatalogue, records: WayRecords) -> void:
 			var room := TypedRead.text(face, "room")
 			var side: int = Grid.SIDES.find(TypedRead.text(face, "dir"))
 			var layout := catalogue.layout
-			if side < 0 or not (HouseDoor.house_on(layout, room) or SpaceRead.house_model(layout, layout.space_of(room))):
+			var drawn_by_model := TypedRead.text(face, "wall").begins_with("model:")
+			if side < 0 or drawn_by_model or not (HouseDoor.house_on(layout, room) or SpaceRead.house_model(layout, layout.space_of(room))):
 				continue
 			var edge: String = key if pieces.edge_index.has(key) else pieces.key_of(edges, room, side)
 			var kinds: Array = [] if edge.is_empty() else HouseDoor.laid_spans(catalogue, pieces, edge).map(func(span: Dictionary) -> String: return span["kind"])
