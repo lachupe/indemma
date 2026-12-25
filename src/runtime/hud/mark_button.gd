@@ -17,7 +17,7 @@ func _init(drawn: StringName = &"") -> void:
 	glyph = drawn
 	HudStyle.bare_button(self, "", HudStyle.SMALL_SIZE)
 	focus_mode = Control.FOCUS_NONE
-	custom_minimum_size = Vector2(TopStrip.BUTTON, TopStrip.BUTTON)
+	custom_minimum_size = Vector2(HudStyle.HIT, HudStyle.HIT)
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 func look(token: StringName, filled: bool, crossed: bool = false) -> void:

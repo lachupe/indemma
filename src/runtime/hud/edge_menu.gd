@@ -50,7 +50,6 @@ func _init() -> void:
 	search_button.pressed.connect(func() -> void: search_pressed.emit())
 	add_child(search_button)
 	menu_button.name = "GameMenuButton"
-	menu_button.custom_minimum_size = Vector2(TopStrip.BUTTON, TopStrip.BUTTON)
 	menu_button.tooltip_text = MENU_TIP
 	menu_button.pressed.connect(open_game_menu)
 	add_child(menu_button)
@@ -274,7 +273,7 @@ class GlyphButton extends Button:
 	func _init() -> void:
 		flat = true
 		focus_mode = Control.FOCUS_NONE
-		custom_minimum_size = Vector2(TopStrip.BUTTON, TopStrip.BUTTON)
+		custom_minimum_size = Vector2(HudStyle.HIT, HudStyle.HIT)
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		mouse_entered.connect(queue_redraw)
 		mouse_exited.connect(queue_redraw)

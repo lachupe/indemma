@@ -1,7 +1,7 @@
 class_name StatField
 extends Control
 
-const LINE: float = TopStrip.BUTTON * 0.5
+const LINE: float = HudStyle.HIT * 0.5
 const PAD: float = 1.0
 const OUTLINE: int = 2
 const DIGITS: int = 10
@@ -53,7 +53,7 @@ static func widest(font: Font, size_px: int, texts: PackedStringArray) -> float:
 
 func fit() -> void:
 	var font: Font = get_theme_font(&"font", &"Label")
-	custom_minimum_size = Vector2(ceilf(widest(font, HudStyle.TINY_SIZE, widest_texts())) + PAD, TopStrip.BUTTON)
+	custom_minimum_size = Vector2(ceilf(widest(font, HudStyle.TINY_SIZE, widest_texts())) + PAD, HudStyle.HIT)
 	queue_redraw()
 
 func show_reading(upper: String, lower: String, upper_ink: StringName, lower_ink: StringName) -> void:

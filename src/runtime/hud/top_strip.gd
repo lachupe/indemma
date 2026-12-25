@@ -5,7 +5,6 @@ enum Mark { CAPTURE, EXAMINE, FPS }
 
 const TOP: float = 2.0
 const GAP: float = 1.0
-const BUTTON: float = 22.0
 
 var status := HBoxContainer.new()
 var sound_rule: Control = HudStyle.rule(true)

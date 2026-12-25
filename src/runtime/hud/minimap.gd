@@ -17,7 +17,7 @@ var take_presses: Callable
 const RADIUS: int = 8
 const CORNER_SHARE: float = 0.26
 const CORNER_MIN: float = 140.0
-const DEFAULT_MIN: float = 220.0
+const DEFAULT_MIN: float = 236.0
 const CORNER_SIZE_KEY: String = "minimap_size"
 const CORNER_WIDTH_KEY: String = "minimap_width"
 const CORNER_HEIGHT_KEY: String = "minimap_height"
@@ -617,17 +617,16 @@ class CompassIndicator extends Control:
 		if map != null:
 			map.draw_compass_dial(self, get_theme_font("font", "Label"), hovered)
 
+var _compass_box: StyleBoxFlat = null
+
 func draw_compass_dial(canvas: CanvasItem, _font: Font, hovered: bool = false) -> void:
 	var radius: float = minf(canvas.size.x, canvas.size.y) * 0.5
 	if radius < 8.0:
 		return
 	var middle: Vector2 = canvas.size * 0.5
-	var ground: Color = HudStyle.ink(canvas, &"surface_corner")
-	ground.a = 0.55
-	var box := StyleBoxFlat.new()
-	box.bg_color = ground
-	box.set_corner_radius_all(4)
-	canvas.draw_style_box(box, Rect2(Vector2.ZERO, canvas.size))
+	if _compass_box == null:
+		_compass_box = HudStyle.panel(&"surface_corner", 0.0, false, 0.62)
+	canvas.draw_style_box(_compass_box, Rect2(Vector2.ZERO, canvas.size))
 	var accent: Color = HudStyle.ink(canvas, &"accent")
 	var dim: Color = HudStyle.ink(canvas, &"text_dim")
 	var north_ink: Color = HudStyle.ink(canvas, &"danger")

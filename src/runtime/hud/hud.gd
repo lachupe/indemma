@@ -916,7 +916,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 			true, default_map_side / float(Minimap.RADIUS * 2 + 1) * Minimap.LARGE_SCALE)
 	else:
 		minimap.place(map_corner, false)
-	compass.size = Vector2(TopStrip.BUTTON, TopStrip.BUTTON)
+	compass.size = Vector2(HudStyle.HIT, HudStyle.HIT)
 	compass.position = map_corner.position + Vector2(2.0, 0.0)
 	compass.visible = minimap.visible and not map_large and map_corner.size.x >= compass.size.x + 12.0
 	compass.queue_redraw()
