@@ -11,28 +11,29 @@ worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/console_lines_smoke.gd"
 deep_check: "No extra deep check beyond console_lines_smoke and ansi_strip_smoke"
+track: "Testing track"
 ---
 
 # FIX.1743 — Backspace (\b) in MUME terminal output (casting spinner) is kept verbatim in the Log
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: Surfaced during first timed `.mov` replay trial (2026-12-25); user: "File and fix".
+Outcome: Apply backspace (`\b`, `char(8)`) in `ConsolePanel.write()` so MUME's casting spinner (`-\b`, `\\\b`, `|\b`, `/\b`) and any other `\b` erase the preceding visible character on `_pending` (preserving BBCode tags such as `[color=...]` and `[lb]`) instead of accumulating literal `\b` and repeated spinner characters in the Log. Also ensure `AnsiText.plain()` / `scrub()` does not leak raw `\b` into non-terminal labels.
+Depends on: none
+Constraints: Keep `console_panel.gd` spinner `go_ahead` non-commit behaviour (`not body.ends_with(char(8))`), BBCode escaping (`[lb]`), and colour state across chunks intact. No comments in changed code.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Feeding MUME's casting spinner (`-\b`, `\\\b`, `|\b`, `/\b` with `go_ahead = true` followed by `\n`) into `ConsolePanel.write()` leaves no `\b` characters and no accumulated `-\|/` string in the Log.
+- Feeding `abc\bd\n` (including inside ANSI colour sequences or after `[lb]`) produces `abd` with valid BBCode and no `\b`.
+- `AnsiText.plain()` on text containing `\b` contains no `\b`.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/console_lines_smoke.gd`
+- `tests/ansi_strip_smoke.gd`
 
 ## Decisions and evidence
 
