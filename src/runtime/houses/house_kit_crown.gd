@@ -100,7 +100,8 @@ static func small_listed(map_data: MapCatalogue, space: StringName) -> Array[Dic
 	var kept: Variant = map_data.derived_get(BuildingIndex.PLANS, key)
 	if kept is Array:
 		var known: Array[Dictionary] = []
-		known.assign(kept)
+		for item: Variant in TypedRead.arr_of(kept):
+			known.append(TypedRead.dict_of(item))
 		return known
 	var owned: Dictionary[String, bool] = {}
 	var crowns := town_crowns(space)
