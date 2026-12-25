@@ -84,11 +84,11 @@ def _wear_of(low: str) -> tuple[str, ...]:
     tags = []
     if "broken door" in low or "hinges rusted and broken" in low:
         tags.append("broken_door")
-    if "holes in the roof" in low or ("roughly thatched" in low and "leak" in low):
+    if "holes in the roof" in low or "roof has several holes" in low or ("roughly thatched" in low and "leak" in low):
         tags.append("roof_holes")
-    if any(w in low for w in ("rotted walls", "walls are rotting", "stages of decay", "floor is rotten")):
+    if any(w in low for w in ("rotted walls", "walls are rotting", "stages of decay", "floor is rotten", "splintery planks")):
         tags.append("rot")
-    if any(w in low for w in ("chinks in the wooden walls", "holes in the wall", "rotted walls")):
+    if any(w in low for w in ("chinks in the wooden walls", "holes in the wall", "rotted walls", "cracks in the walls")):
         tags.append("chinks")
     if "walls are rotting" in low or "beginning to fall apart" in low:
         tags.append("fallen_shutter")
@@ -121,24 +121,28 @@ def look_of(kind: str, seed: str, text: str = "", open_sides: tuple[str, ...] = 
         footing = False
         shutters = False
 
-    if "tiny shack" in low or "built in a hurry" in low:
+    if "tiny shack" in low or "built in a hurry" in low or "poorly constructed" in low:
         footing = False
         shutters = False
 
     m_exc = re.search(r"no windows?[^.]*?except[^.]*?\b(north|south|east|west)(?:ern)?\b", low)
     m_pair = re.search(r"one window each on the (north|south|east|west)(?:ern)? and (north|south|east|west)(?:ern)?", low)
+    m_one = re.search(r"a small window faces (north|south|east|west)", low)
     if m_exc:
         window_sides = (compass_to_local(m_exc.group(1), facing),)
         if "small" in low:
             shutters = False
-    elif re.search(r"\bno windows?\b", low):
+    elif m_one:
+        window_sides = (compass_to_local(m_one.group(1), facing),)
+        shutters = False
+    elif re.search(r"\bno windows?\b", low) and not re.search(r"window (?:by|on|in|facing|which)", low):
         window_sides = ()
         shutters = False
     elif m_pair:
         window_sides = (compass_to_local(m_pair.group(1), facing), compass_to_local(m_pair.group(2), facing))
 
     smoke = choose("chimney", spec["chimney"])
-    if ("very primitive" in low or "tiny shack" in low or "made of dirt" in low) and not any(w in low for w in ("fireplace", "hearth", "stove", "chimney")):
+    if ("very primitive" in low or "tiny shack" in low or "made of dirt" in low or "poorly constructed" in low) and not any(w in low for w in ("fireplace", "hearth", "stove", "chimney")):
         smoke = ""
     sides = [side for side in ("left", "right") if side in open_sides and (window_sides is None or side not in window_sides)] or ["left", "right"]
     if smoke == "end":
