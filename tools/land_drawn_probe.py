@@ -46,7 +46,7 @@ def far_key_near(keys, corner):
         if key[0] != 0:
             continue
         level = far_levels.LEVELS[0]
-        span = geo.span_of(level)
+        span = far_levels.span_of(level)
         centre = ((key[1] + 0.5) * span, (key[2] + 0.5) * span)
         away = (centre[0] - corner[0]) ** 2 + (centre[1] - corner[1]) ** 2
         if best is None or away < best[0]:
@@ -152,8 +152,6 @@ def main():
     tiles = os.path.join(folder, "tiles")
     for path in sorted(os.listdir(tiles)):
         say("tiles/%s" % path)
-    if raw_seen:
-        twin_check(tiles, "place_" + name, raw_seen["units"], raw_seen["rooms"], raw_seen["raw"], say)
     for root, _, names in os.walk(folder):
         for item in names:
             if item == "godot.log":
@@ -162,6 +160,12 @@ def main():
                 for line in open(os.path.join(root, item), errors="replace"):
                     if re.search(r"far_tiles:|ERROR|SCRIPT ERROR|shader", line, re.I):
                         say(line.rstrip())
+
+    if raw_seen:
+        try:
+            twin_check(tiles, "place_" + name, raw_seen["units"], raw_seen["rooms"], raw_seen["raw"], say)
+        except Exception as error:
+            say("twin check failed: %r" % (error,))
 
 
 if __name__ == "__main__":
