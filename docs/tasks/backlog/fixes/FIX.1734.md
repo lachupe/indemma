@@ -11,11 +11,12 @@ verification: {"visual": "96294 north: a built stone doorway stands there, not a
 topic_plan: "self"
 fast_check: "the made-up case and the whole-map check"
 deep_check: "picture after the bake"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1734-granite-doorway-1225"
 worktree: "mume3d-bf-1734"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1734", "branch": "fix/1734-granite-doorway-1225", "started": "2026-12-25T13:21:49Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "12fed6c24907", "verdict": "land", "check": ["found_family_smoke"], "remaining": "gate at the join; a stone doorway model is missing", "source": "storage/topics/bugfixing-1224b/review-independent-1734.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1734 — A doorway in a granite building is drawn as a cave mouth of rock (96294 Top of a Small Hill, north)
@@ -70,3 +71,15 @@ Capture rooms: 96294
 ## Decided 2026-12-25 (Bugfixing)
 
 No arch: ADR 0427, the user: "Never put a single archway anywhere. Never". Only the root is cured (fix/1734-granite-doorway-1225 @ 12fed6c249): 96294 and seer-s-lodging (117686) are houses again, no caves; musty-root-cellar's kind becomes shaft, its look stays. After the bake 96294 gets the ordinary house front, not yet granite: there is no Mannish stone doorway in a wall without a door among the models. Two ways want one: 96294 north and 119060 west. A model to order, a question of look; held.
+
+## Independent review 2026-12-25 · 12fed6c24907 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 12fed6c24907
+- verdict: land
+- check: found_family_smoke
+- remaining: gate at the join; a stone doorway model is missing
+- source: storage/topics/bugfixing-1224b/review-independent-1734.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
