@@ -1,12 +1,15 @@
 ---
 id: "BAKE.195"
 kind: "bake"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+landed: "7828739a13b9 2026-12-25"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) or the measured number \u00b7 name the builder with ticket_review.py attribute BAKE.195 --session=ID"
 ---
 
 # BAKE.195 — Five bake test modules take 447 seconds: make the same checks in a quarter of that
