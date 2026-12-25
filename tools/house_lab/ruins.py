@@ -10,8 +10,7 @@ from tools.house_lab import rough
 from tools.house_lab.rough import mixed
 from tools.house_lab.rough_houses import DEEP, SEAM, SIDES, Body, Build, Hole, broken_roof, roofed_end
 
-with open(os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "house_kit", "detail_levels.json"), encoding="utf-8") as handle:
-    LEVELS = json.load(handle)["levels"]
+LEVELS_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "house_kit", "detail_levels.json")
 OPPOSITE = {"south": "north", "north": "south", "east": "west", "west": "east"}
 WALL_DEEP = 0.62
 EAVE = 2.7
@@ -29,8 +28,6 @@ WORN_OAK = "7d6c58"
 SLAB = "9a948a"
 WINDOW = (1.05, 1.0, 2.05)
 STACK_BELOW = -0.4
-NEAR, MIDDLE, WHOLE = (LEVELS[name] for name in ("near", "middle", "whole"))
-DETAIL_BY_PART = {"tuft": NEAR, "bank": MIDDLE, "log": MIDDLE}
 SMALL_STONE = 0.45
 PLASTER = "d9cfb6"
 OLD_OAK = "5a4a3a"
@@ -610,16 +607,20 @@ class Ruin:
                 site.tuft(spot, rng.uniform(0.18, 0.46))
 
     def levelled(self, rows: list[dict]) -> list[dict]:
+        with open(LEVELS_FILE, encoding="utf-8") as handle:
+            levels = json.load(handle)["levels"]
+        near, middle, whole = (levels[name] for name in ("near", "middle", "whole"))
+        by_part = {"tuft": near, "bank": middle, "log": middle}
         for row in rows:
             part = row["part"]
-            level = DETAIL_BY_PART.get(part, WHOLE)
+            level = by_part.get(part, whole)
             key = row["key"]
             if part == "rubble" and not key.startswith(("hearth", "table")):
-                level = NEAR if max(row["size"]) < SMALL_STONE or key.startswith(("flag", "heap/moss")) else MIDDLE
+                level = near if max(row["size"]) < SMALL_STONE or key.startswith(("flag", "heap/moss")) else middle
             elif key.startswith(("cap/", "moss/", "timber/", "table/", "block/", "quoin/", "plaster/")):
-                level = MIDDLE
+                level = middle
             elif key.startswith(("mantel", "hearth/fall", "stack/fall", "stack/chip", "soot", "sill", "head", "reveal")):
-                level = MIDDLE if key.startswith(("mantel", "stack/chip", "sill", "head", "reveal")) else NEAR
-            if level != WHOLE:
+                level = middle if key.startswith(("mantel", "stack/chip", "sill", "head", "reveal")) else near
+            if level != whole:
                 row["detail"] = level
         return rows
