@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Small fixes"
 verification: {"test": "tests/test_status_page.py: the Machines panel shows each machine's swap, free of total"}
 topic_plan: "self"
 fast_check: "tests/test_status_page.py"
 deep_check: "tests/test_status_board.py"
+implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
+stage: "in-progress"
+branch: "feat/status-swap-1225"
+worktree: "mume3d-status-swap"
+assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-status-swap", "branch": "feat/status-swap-1225", "started": "2026-12-25T08:25:07Z"}
 ---
 
 # FEAT.777 — Status page: each machine shows its swap beside RAM and disk
