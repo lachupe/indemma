@@ -1085,9 +1085,9 @@
   },
   "mm:112049": {
    "materials": {
-    "evidence": "reading (Y.21): roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): roof stone (named, its own words)",
     "how": {
-     "roof": "desc"
+     "roof": "named"
     },
     "roof": "stone"
    }
@@ -2893,12 +2893,12 @@
   },
   "mm:119841": {
    "materials": {
-    "evidence": "reading (Y.21): walls dressed_stone (stated) maps; granite roof: \"handful of maps\"; floor planks (stated) ground boards: \"small areas of pine appearing among\"; worn (stated) \"heavy usage\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls dressed_stone (stated) maps; granite roof: \"handful of maps\"; floor planks (stated) ground boards: \"small areas of pine appearing among\"; worn (stated) \"heavy usage\"; roof stone (named, its own words)",
     "family": "worked",
     "floor": "planks",
     "how": {
      "floor": "stated",
-     "roof": "desc",
+     "roof": "named",
      "state": "stated",
      "walls": "stated"
     },
@@ -2921,11 +2921,11 @@
   },
   "mm:119843": {
    "materials": {
-    "evidence": "reading (Y.21): floor planks (building) as Sanson's Tree House, 1 step away, chalky-white textured wood: \"rare, chalky-white finish\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): floor planks (building) as Sanson's Tree House, 1 step away, chalky-white textured wood: \"rare, chalky-white finish\"; roof stone (named, its own words)",
     "floor": "planks",
     "how": {
      "floor": "building",
-     "roof": "desc"
+     "roof": "named"
     },
     "roof": "stone"
    }
@@ -3186,9 +3186,9 @@
   },
   "mm:120020": {
    "materials": {
-    "evidence": "reading (Y.21): roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): roof stone (named, its own words)",
     "how": {
-     "roof": "desc"
+     "roof": "named"
     },
     "roof": "stone"
    }
@@ -3204,10 +3204,10 @@
   },
   "mm:120026": {
    "materials": {
-    "evidence": "reading (Y.21): walls living_rock (stated) fissured, cracked rock: \"torn with deep fissures and long cracks\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls living_rock (stated) fissured, cracked rock: \"torn with deep fissures and long cracks\"; roof stone (named, its own words)",
     "family": "natural",
     "how": {
-     "roof": "desc",
+     "roof": "named",
      "walls": "stated"
     },
     "roof": "stone",
@@ -3432,11 +3432,11 @@
   "mm:120080": {
    "materials": {
     "culture": "dwarven",
-    "evidence": "reading (Y.21): built by dwarven (stated) \"polished by skilful hands\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): built by dwarven (stated) \"polished by skilful hands\"; roof stone (named, its own words)",
     "floor_look": "common",
     "how": {
      "culture": "stated",
-     "roof": "desc"
+     "roof": "named"
     },
     "roof": "stone"
    }
@@ -3898,10 +3898,10 @@
   },
   "mm:120134": {
    "materials": {
-    "evidence": "reading (Y.21): walls hewn_rock (desc) \"the cold stone walls\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls hewn_rock (desc) \"the cold stone walls\"; roof stone (named, its own words)",
     "family": "worked",
     "how": {
-     "roof": "desc",
+     "roof": "named",
      "walls": "desc"
     },
     "roof": "stone",
@@ -5198,9 +5198,9 @@
   },
   "mm:17672": {
    "materials": {
-    "evidence": "reading (Y.21): roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): roof stone (named, its own words)",
     "how": {
-     "roof": "desc"
+     "roof": "named"
     },
     "roof": "stone"
    }
@@ -5610,10 +5610,10 @@
   },
   "mm:17870": {
    "materials": {
-    "evidence": "reading (Y.21): walls hewn_rock (desc) \"and irregular stone walls\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls hewn_rock (desc) \"and irregular stone walls\"; roof stone (named, its own words)",
     "family": "worked",
     "how": {
-     "roof": "desc",
+     "roof": "named",
      "walls": "desc"
     },
     "roof": "stone",
@@ -10620,13 +10620,13 @@
   "mume:10279481": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): walls hewn_rock (stated) granite: \"solid granite bluff\"; floor flagstones (building) as Captured Geyser, 3 steps away, ground granite tile: \"The granite tile floor\"; built by elven (stated) \"Those that built these halls\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls hewn_rock (stated) granite: \"solid granite bluff\"; floor flagstones (building) as Captured Geyser, 3 steps away, ground granite tile: \"The granite tile floor\"; built by elven (stated) \"Those that built these halls\"; roof stone (named, its own words)",
     "family": "worked",
     "floor": "flagstones",
     "how": {
      "culture": "stated",
      "floor": "building",
-     "roof": "desc",
+     "roof": "named",
      "walls": "stated"
     },
     "roof": "stone",
@@ -11506,13 +11506,13 @@
   "mume:10377954": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): walls hewn_rock (building) as Inner Aperture, 2 steps away, granite: \"carved granite walls\"; floor flagstones (implied) ground granite tile: \"The granite tile floor\"; built by elven (lore) \"src:LotR App. B\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls hewn_rock (building) as Inner Aperture, 2 steps away, granite: \"carved granite walls\"; floor flagstones (implied) ground granite tile: \"The granite tile floor\"; built by elven (lore) \"src:LotR App. B\"; roof stone (named, its own words)",
     "family": "worked",
     "floor": "flagstones",
     "how": {
      "culture": "lore",
      "floor": "implied",
-     "roof": "desc",
+     "roof": "named",
      "walls": "building"
     },
     "roof": "stone",
@@ -18404,9 +18404,9 @@
   },
   "mume:11207079": {
    "materials": {
-    "evidence": "reading (Y.21): roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): roof stone (named, its own words)",
     "how": {
-     "roof": "desc"
+     "roof": "named"
     },
     "roof": "stone"
    }
@@ -22797,13 +22797,13 @@
   "mume:11696219": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): walls hewn_rock (building) as Inside a Circular Antechamber, 1 step away, \"the granite walls\"; floor carpet (stated) ground carpet: \"royal blue carpet runs\"; built by elven (stated) \"history of the Noldor\"; neglected (stated) \"Tattered and\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls hewn_rock (building) as Inside a Circular Antechamber, 1 step away, \"the granite walls\"; floor carpet (stated) ground carpet: \"royal blue carpet runs\"; built by elven (stated) \"history of the Noldor\"; neglected (stated) \"Tattered and\"; roof stone (named, its own words)",
     "family": "worked",
     "floor": "carpet",
     "how": {
      "culture": "stated",
      "floor": "stated",
-     "roof": "desc",
+     "roof": "named",
      "state": "stated",
      "walls": "building"
     },
@@ -30763,9 +30763,9 @@
   },
   "mume:12666849": {
    "materials": {
-    "evidence": "reading (Y.21): roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): roof stone (named, its own words)",
     "how": {
-     "roof": "desc"
+     "roof": "named"
     },
     "roof": "stone"
    }
@@ -33930,12 +33930,12 @@
   "mume:13030630": {
    "materials": {
     "culture": "dwarven",
-    "evidence": "reading (Y.21): walls hewn_rock (stated) chiselled granite: \"finely chiselled corners of the granite\"; built by dwarven (implied) \"craftsmanship of its constructor well-preserved\"; abandoned (stated) \"As the mine was abandoned years ago,\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls hewn_rock (stated) chiselled granite: \"finely chiselled corners of the granite\"; built by dwarven (implied) \"craftsmanship of its constructor well-preserved\"; abandoned (stated) \"As the mine was abandoned years ago,\"; roof stone (named, its own words)",
     "family": "worked",
     "floor_look": "common",
     "how": {
      "culture": "implied",
-     "roof": "desc",
+     "roof": "named",
      "state": "stated",
      "walls": "stated"
     },
@@ -35565,11 +35565,11 @@
   },
   "mume:13237330": {
    "materials": {
-    "evidence": "reading (Y.21): floor earth (stated) ground dust: \"floor is covered with dust\"; abandoned (implied) \"decayed beyond recognition\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): floor earth (stated) ground dust: \"floor is covered with dust\"; abandoned (implied) \"decayed beyond recognition\"; roof stone (named, its own words)",
     "floor": "earth",
     "how": {
      "floor": "stated",
-     "roof": "desc",
+     "roof": "named",
      "state": "implied"
     },
     "roof": "stone",
@@ -36290,12 +36290,12 @@
   },
   "mume:13321097": {
    "materials": {
-    "evidence": "reading (Y.21): walls dressed_stone (building) as Northern Entrance of the Last Homely Home, 2 steps away, stone resembling brown hardwood: \"made from stone, but the brown\"; floor planks (stated) ground boards: \"small areas of pine appearing among\"; worn (stated) \"heavy usage\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls dressed_stone (building) as Northern Entrance of the Last Homely Home, 2 steps away, stone resembling brown hardwood: \"made from stone, but the brown\"; floor planks (stated) ground boards: \"small areas of pine appearing among\"; worn (stated) \"heavy usage\"; roof stone (named, its own words)",
     "family": "worked",
     "floor": "planks",
     "how": {
      "floor": "stated",
-     "roof": "desc",
+     "roof": "named",
      "state": "stated",
      "walls": "building"
     },
@@ -45230,9 +45230,9 @@
   },
   "mume:14430418": {
    "materials": {
-    "evidence": "reading (Y.21): abandoned (implied) \"most are so old that\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): abandoned (implied) \"most are so old that\"; roof stone (named, its own words)",
     "how": {
-     "roof": "desc",
+     "roof": "named",
      "state": "implied"
     },
     "roof": "stone",
@@ -46518,9 +46518,9 @@
   },
   "mume:14580577": {
    "materials": {
-    "evidence": "reading (Y.21): roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): roof stone (named, its own words)",
     "how": {
-     "roof": "desc"
+     "roof": "named"
     },
     "roof": "stone"
    }
@@ -49696,12 +49696,12 @@
   "mume:14955150": {
    "materials": {
     "culture": "dwarven",
-    "evidence": "reading (Y.21): walls hewn_rock (stated) black stone with gold, marble roof: \"black stone streaked with gold\"; built by dwarven (implied) \"pillars decorated with sapphires, opals\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls hewn_rock (stated) black stone with gold, marble roof: \"black stone streaked with gold\"; built by dwarven (implied) \"pillars decorated with sapphires, opals\"; roof stone (named, its own words)",
     "family": "worked",
     "floor_look": "common",
     "how": {
      "culture": "implied",
-     "roof": "desc",
+     "roof": "named",
      "walls": "stated"
     },
     "roof": "stone",
@@ -57301,10 +57301,10 @@
   },
   "mume:15827575": {
    "materials": {
-    "evidence": "reading (Y.21): walls marble (stated) even, regular, white marble streaked with filth: \"The walls are even\"; defiled (stated) \"smeared faeces\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls marble (stated) even, regular, white marble streaked with filth: \"The walls are even\"; defiled (stated) \"smeared faeces\"; roof stone (named, its own words)",
     "family": "worked",
     "how": {
-     "roof": "desc",
+     "roof": "named",
      "state": "stated",
      "walls": "stated"
     },
@@ -58337,9 +58337,9 @@
   },
   "mume:15935909": {
    "materials": {
-    "evidence": "reading (Y.21): roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): roof stone (named, its own words)",
     "how": {
-     "roof": "desc"
+     "roof": "named"
     },
     "roof": "stone"
    }
@@ -63719,11 +63719,11 @@
   },
   "mume:16594391": {
    "materials": {
-    "evidence": "reading (Y.21): walls timber (stated) wood and stone: \"through the stone ceiling, leading\"; floor planks (implied) a timber building (walls timber (stated) wood and stone: \"through the stone ceiling, leading\"); worn (implied) \"bad appearance\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls timber (stated) wood and stone: \"through the stone ceiling, leading\"; floor planks (implied) a timber building (walls timber (stated) wood and stone: \"through the stone ceiling, leading\"); worn (implied) \"bad appearance\"; roof stone (named, its own words)",
     "floor": "planks",
     "how": {
      "floor": "implied",
-     "roof": "desc",
+     "roof": "named",
      "state": "implied",
      "walls": "stated"
     },
@@ -71614,12 +71614,12 @@
   "mume:2515127": {
    "materials": {
     "culture": "dwarven",
-    "evidence": "reading (Y.21): walls living_rock (stated) solid grey granite: \"solid grey granite as the sides and\"; built by dwarven (lore) \"src:LotR II.4\"; neglected (stated) \"littered with bits\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls living_rock (stated) solid grey granite: \"solid grey granite as the sides and\"; built by dwarven (lore) \"src:LotR II.4\"; neglected (stated) \"littered with bits\"; roof stone (named, its own words)",
     "family": "natural",
     "floor_look": "common",
     "how": {
      "culture": "lore",
-     "roof": "desc",
+     "roof": "named",
      "state": "stated",
      "walls": "stated"
     },
@@ -85224,9 +85224,9 @@
   },
   "mume:4231668": {
    "materials": {
-    "evidence": "reading (Y.21): roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): roof stone (named, its own words)",
     "how": {
-     "roof": "desc"
+     "roof": "named"
     },
     "roof": "stone"
    }
@@ -90048,11 +90048,11 @@
   },
   "mume:4785538": {
    "materials": {
-    "evidence": "reading (Y.21): floor planks (stated) ground boards: \"small areas of pine appearing among\"; worn (stated) \"heavy usage\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): floor planks (stated) ground boards: \"small areas of pine appearing among\"; worn (stated) \"heavy usage\"; roof stone (named, its own words)",
     "floor": "planks",
     "how": {
      "floor": "stated",
-     "roof": "desc",
+     "roof": "named",
      "state": "stated"
     },
     "roof": "stone",
@@ -94365,11 +94365,11 @@
   },
   "mume:5278643": {
    "materials": {
-    "evidence": "reading (Y.21): floor flagstones (implied) ground flagstones: \"a small stone landing\"; ruined (stated) \"roof has been decimated by\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): floor flagstones (implied) ground flagstones: \"a small stone landing\"; ruined (stated) \"roof has been decimated by\"; roof stone (named, its own words)",
     "floor": "flagstones",
     "how": {
      "floor": "implied",
-     "roof": "desc",
+     "roof": "named",
      "state": "stated"
     },
     "roof": "stone",
@@ -96185,10 +96185,10 @@
   },
   "mume:5498344": {
    "materials": {
-    "evidence": "reading (Y.21): walls dressed_stone (stated) stone: \"the stone ceiling has been kept\"; abandoned (stated) \"all the neglect in this castle.\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls dressed_stone (stated) stone: \"the stone ceiling has been kept\"; abandoned (stated) \"all the neglect in this castle.\"; roof stone (named, its own words)",
     "family": "worked",
     "how": {
-     "roof": "desc",
+     "roof": "named",
      "state": "stated",
      "walls": "stated"
     },
@@ -115259,9 +115259,9 @@
   },
   "mume:7844593": {
    "materials": {
-    "evidence": "reading (Y.21): roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): roof stone (named, its own words)",
     "how": {
-     "roof": "desc"
+     "roof": "named"
     },
     "roof": "stone"
    }
@@ -116423,13 +116423,13 @@
   "mume:7984713": {
    "materials": {
     "culture": "numenorean",
-    "evidence": "reading (Y.21): walls dressed_stone (stated) plain stone cladding: \"basic stone cladding\"; floor tiles (building) as The Vaulted Hallway, 1 step away, ground mosaic: \"intricate floor mosaic\"; built by numenorean (lore) \"src:LotR App. A\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls dressed_stone (stated) plain stone cladding: \"basic stone cladding\"; floor tiles (building) as The Vaulted Hallway, 1 step away, ground mosaic: \"intricate floor mosaic\"; built by numenorean (lore) \"src:LotR App. A\"; roof stone (named, its own words)",
     "family": "worked",
     "floor": "tiles",
     "how": {
      "culture": "lore",
      "floor": "building",
-     "roof": "desc",
+     "roof": "named",
      "walls": "stated"
     },
     "roof": "stone",
@@ -118226,13 +118226,13 @@
   "mume:8225524": {
    "materials": {
     "culture": "elven",
-    "evidence": "reading (Y.21): walls hewn_rock (stated) polished granite: \"Carved out of the granite and polished\"; floor rock (stated) ground rock: \"polished smooth the walls, floor, and ceiling\"; built by elven (lore) \"src:LotR II.2\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls hewn_rock (stated) polished granite: \"Carved out of the granite and polished\"; floor rock (stated) ground rock: \"polished smooth the walls, floor, and ceiling\"; built by elven (lore) \"src:LotR II.2\"; roof stone (named, its own words)",
     "family": "worked",
     "floor": "rock",
     "how": {
      "culture": "lore",
      "floor": "stated",
-     "roof": "desc",
+     "roof": "named",
      "walls": "stated"
     },
     "roof": "stone",
@@ -127836,13 +127836,13 @@
   "mume:9449823": {
    "materials": {
     "culture": "mannish",
-    "evidence": "reading (Y.21): walls dressed_stone (stated) stone: \"made from the same stone\"; floor flagstones (stated) ground stone: \"the floor are made\"; built by mannish (implied) \"stone wall allow any natural\"; roof stone (desc, its own words)",
+    "evidence": "reading (Y.21): walls dressed_stone (stated) stone: \"made from the same stone\"; floor flagstones (stated) ground stone: \"the floor are made\"; built by mannish (implied) \"stone wall allow any natural\"; roof stone (named, its own words)",
     "family": "worked",
     "floor": "flagstones",
     "how": {
      "culture": "implied",
      "floor": "stated",
-     "roof": "desc",
+     "roof": "named",
      "walls": "stated"
     },
     "roof": "stone",

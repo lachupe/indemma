@@ -15,7 +15,7 @@ const MOUTH: String = "mouth"
 const VARIANTS: int = 5
 const BUILT_VARIANTS: int = 2
 
-const ROOF_SAID: Array[String] = ["desc", "stated"]
+const ROOF_SAID: Array[String] = ["desc", "stated", "named"]
 
 const TUCK: float = 0.12
 const DROOP: float = 0.45
@@ -908,9 +908,11 @@ static func stone_picture(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	if ceiling_picture(view, catalogue, false) != "":
 		return ""
 	var held: Dictionary = TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture")
-	var own: String = TypedRead.text(TypedRead.dict(held, "layers"), BakedRooms.word(catalogue, view.id, "people"))
+	var people: String = BakedRooms.word(catalogue, view.id, "people")
+	var own: String = TypedRead.text(TypedRead.dict(held, "layers"), people)
 	if not own.is_empty():
-		return own
+		var cut: String = TypedRead.text(TypedRead.dict(held, "named"), people)
+		return cut if not cut.is_empty() and stone_named(overlay.resolve(catalogue, view.id).get("materials")) else own
 	var space: StringName = catalogue.layout.space_of(view.id)
 	var rough: bool = rubble_room(catalogue, overlay, view.id) if space == MapLayout.WORLD else place_rubble(catalogue, overlay, space)
 	return TypedRead.text(held, "rubble") if rough else TypedRead.text(held, "default")
@@ -961,6 +963,11 @@ static func look_material(look: String) -> String:
 static func look_colour(look: String, part: String, fallback: Color) -> Color:
 	var held: String = TypedRead.text(look_row(look), part)
 	return Color.html(held) if not held.is_empty() else fallback
+
+static func stone_named(materials: Variant) -> bool:
+	var said: Array = roof_of(materials)
+	return str(said[0]) == VAULT and str(TypedRead.dict(materials as Dictionary, "how").get("roof", "")) == "named"
+
 
 static func roof_of(materials: Variant) -> Array:
 	if not materials is Dictionary:

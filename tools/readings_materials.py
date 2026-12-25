@@ -876,7 +876,7 @@ def room_words():
     """The roof's word lists of data/vocab/roof_words.json (the lists RoomCeiling read until ARCH.26), compiled."""
     with open(ROOF_WORDS, encoding='utf-8') as handle:
         table = json.load(handle)
-    return {name: re.compile(table[name]) for name in ('TIMBER_WORDS', 'STONE_WORDS', 'STONE_BUILT', 'WOOD_BUILT')}
+    return {name: re.compile(table[name]) for name in ('TIMBER_WORDS', 'STONE_WORDS', 'STONE_OVER', 'STONE_BUILT', 'WOOD_BUILT')}
 
 
 def joined_words(room):
@@ -928,6 +928,7 @@ def roof_plan(mm, current, walls, words=None):
 
       desc      the room's own words about its roof (roof_said(): TIMBER_WORDS, then STONE_WORDS): strong, it wins over
                 a stone masonry
+      named     a desc stone roof whose words put the stone overhead (STONE_OVER): "the granite ceiling", not granite walls
       stated    else its reading's quoted `built roof` / `built ceiling` row, by the same words: strong
       implied   else its own words about the building (roof_score() 1 or -1: STONE_BUILT, WOOD_BUILT), or walls of wood
                 (WOOD_WALLS, quoted)
@@ -947,7 +948,8 @@ def roof_plan(mm, current, walls, words=None):
         if score:
             own[i] = score
         if said:
-            out[i] = (said, 'desc', 'its own words')
+            named = said == 'stone' and words['STONE_OVER'].search(text)
+            out[i] = (said, 'named' if named else 'desc', 'its own words')
             continue
         if i in current:
             for value, quoted, quote in list(rows(current[i], 'built', 'roof')) + list(rows(current[i], 'built', 'ceiling')):
