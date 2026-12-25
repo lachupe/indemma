@@ -1,4 +1,4 @@
 {
  "what": "How many room fields of a hand line bake/inputs/hand_receipts.py ROOM_FIELD_ANSWERS still marks open (no receipt, no held check: FIX.1294, the children of FIX.832 answer them). tests/test_hand_field_answers.py fails if the count rises. Lower it as a field moves to receipt or held; never raise it. First count 2026-12-20.",
- "open_fields_max": 59
+ "open_fields_max": 46
 }

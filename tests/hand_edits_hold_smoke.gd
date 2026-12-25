@@ -107,7 +107,7 @@ func none_lost() -> void:
 		print("hand_edits_hold_smoke: %d lost places of data/lost_places_known.json are answered now; take them out of it: %s"
 			% [answered.size(), ", ".join(answered)])
 
-const RECEIPT_FIELDS: Array[String] = ["elevation", "path_course", "road_style", "streets", "trodden", "up_a_tree", "water_dry", "way_models", "ways"]
+const RECEIPT_FIELDS: Array[String] = ["accents", "add", "baked_props", "door_leaves", "door_looks", "door_sizes", "elevation", "landmark", "masonry", "materials", "one_sided_doors", "path_course", "place", "props", "remove", "road_style", "streets", "trodden", "up_a_tree", "water_dry", "way_models", "ways"]
 const RECEIPT_LAYERS: Array[String] = ["layout_hand.json", "readings.json"]
 const RECEIPT_VERDICTS: Array[String] = ["taken", "moved", "waiting", "dropped"]
 
