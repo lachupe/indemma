@@ -10,11 +10,12 @@ verification: {"scenario": "Each reading layer and data/door_reads.json equals i
 topic_plan: "self"
 fast_check: "a shipped-file-equals-tool-output test per layer"
 deep_check: "bake and look at changed water, mist, climbs, skies"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "fix/1664-refix-1224"
 worktree: "mume3d-refix-a"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-a", "branch": "fix/1664-refix-1224", "started": "2026-12-24T18:34:19Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "f9724984d7", "verdict": "hold", "check": ["test_readings_shipped_plain_run.py"], "remaining": "mume:5829223 gets a running waterfall though its reading says dry (water.wet false); skies layer not guarded on the rented machine; changed paces not read against the words", "source": "storage/topics/bugfixing-1224b/review-independent-1664.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1664 — Five reading layers are older than the readings they are made from (materials, water, mist, climbs, skies)
@@ -78,3 +79,16 @@ Review 2026-12-25 of 913345397d, left out of the bake: HOLD. The remade readings
 ## Note 2026-12-25
 
 2026-12-25 (Bugfixing): fix/1664-layers-1225 @ f9724984d7, landing gate on the rented machine PASSED; at the independent review. Needs the bake.
+
+## Independent review 2026-12-25 · f9724984d7 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: f9724984d7
+- verdict: hold
+- check: test_readings_shipped_plain_run.py
+- remaining: mume:5829223 gets a running waterfall though its reading says dry (water.wet false); skies layer not guarded on the rented machine; changed paces not read against the words
+- source: storage/topics/bugfixing-1224b/review-independent-1664.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
