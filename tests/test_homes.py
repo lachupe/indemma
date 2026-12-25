@@ -91,6 +91,14 @@ class HomesTest(unittest.TestCase):
                                     inside = abs(x - at[0]) < row["size"][0] / 2 and abs(z - at[1]) < row["size"][2] / 2
                                     self.assertFalse(inside, (kind, side, row["key"], turn))
 
+    def test_open_gables_get_a_gable_window_and_doors_clear_the_thatch_eave(self):
+        for kind in ("hut", "cabin"):
+            spec = homes.table()["types"][kind]
+            self.assertGreaterEqual(spec["high"], homes.table()["doors"]["home"][1] + 0.65, kind)
+        doc = homes.laid(homes.Look("cabin", 7.8, 4.8, 2.8, "long", "home", 0.0, "log", "", "6e5644", "5f7358", "", ("gable", "gable"), True, False, "ridge", "", ("back", "left", "right")), "space:test", "south")
+        gable_windows = [row for row in doc["placements"] if row["key"].endswith(("gable_window/xn", "gable_window/xp"))]
+        self.assertEqual(len(gable_windows), 2)
+
     def test_only_the_foot_reaches_below_the_floor_and_it_goes_deep(self):
         for kind in homes.table()["types"]:
             for seed in SEEDS[:6]:

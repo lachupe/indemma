@@ -160,6 +160,8 @@ class Build:
         self.hall(side, at, wide, high)
         if look.porch:
             self.lay("door/porch", "home_porch", self.on(side, at, 0.0, SKIN[look.wall]), SIDES[side], material="home_stone")
+        elif look.door == "home":
+            self.beam("door-hood", side, (at - wide * 0.72, high + 0.14), (at + wide * 0.72, high + 0.14), 0.24, 0.28, SKIN[look.wall] + 0.14)
 
     def hall(self, side: str, at: float, wide: float, high: float) -> None:
         leaf = wide if wide <= table()["one_leaf"] else wide / 2
@@ -207,6 +209,7 @@ class Build:
 
     def gables(self) -> None:
         look = self.look
+        around = {"zp": {"xn": "left", "xp": "right"}, "xp": {"xn": "back", "xp": "front"}}[self.front]
         for side, end in (("xn", look.ends[0]), ("xp", look.ends[1])):
             self.lay(f"gable/{side}", f"home_{look.wall}_gable{'_half' if end == 'half' else ''}", self.on(side, 0.0, look.high), SIDES[side], (look.depth, self.rise * 2.0, 0.0),
                      "home_log" if look.wall == "log" else "home_board", look.paint)
@@ -214,6 +217,14 @@ class Build:
                 self.beam("tie", side, (-look.depth / 2 - 0.05, look.high), (look.depth / 2 + 0.05, look.high), 0.24, 0.2)
             if table()["types"][look.kind].get("frame"):
                 self.frame(side)
+            word = around[side]
+            has_hatch = bool(table()["types"][look.kind].get("hatch")) and side == self.front
+            has_windows = any(table()["types"][look.kind]["windows"].values())
+            if end == "gable" and word in look.open_sides and look.chimney != word and not has_hatch and has_windows:
+                out = SKIN[look.wall]
+                up = round(look.high + min(self.rise * 0.36, 0.85), 3)
+                self.lay(f"gable_window/{side}", "home_window", self.on(side, 0.0, up, out), SIDES[side], material="home_paint", colour=look.shutter)
+                self.lay(f"gable_pane/{side}", "window_pane", self.on(side, 0.0, up, out + 0.005), SIDES[side], (0.88, 0.98, 0.08), "glass", shape="box")
         if table()["types"][look.kind].get("hatch"):
             self.lay("hatch", "home_hatch", self.on(self.front, 0.0, look.high + 0.95, 0.06), SIDES[self.front], material="home_board", colour=look.paint)
 
