@@ -12,23 +12,15 @@ verification: {}
 # FIX.1704 — Headless: material_get_instance_shader_parameters gets a null material (warm_kinds_census, house_parts_smoke, reach_preload_smoke)
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: no headless run prints 'Parameter "material" is null' any more, with its cause named.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- warm_kinds_census, house_parts_smoke and reach_preload_smoke run without the line.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+house_parts_smoke, reach_preload_smoke.
 
 ## Decisions and evidence
 
@@ -45,3 +37,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding 2026-12-25
+
+Found by the independent review of FIX.1497, not asked for by the user. Headless runs print the engine error once: warm_kinds_census.gd:186, house_parts_smoke.gd:263, and reach_preload_smoke.gd:571 at fresh.free(). It fails nothing. Root cause not found; older than FIX.1497.

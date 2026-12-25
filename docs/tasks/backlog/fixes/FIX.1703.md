@@ -12,23 +12,15 @@ verification: {}
 # FIX.1703 — Dead band code: RoomBands.build_band and the BandSite jobs only it creates
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Outcome: `RoomBands.build_band` and the BandSite jobs are gone; the bake draws the sides.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No code creates or reads a BandSite; the client compiles and draws as before.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+architecture_smoke, scripts_compile_smoke, reach_preload_smoke.
 
 ## Decisions and evidence
 
@@ -45,3 +37,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding 2026-12-25
+
+Found by the independent review of FIX.1497, not asked for by the user. RoomBands.build_band (src/runtime/rooms/room_bands.gd) has had no caller since 06760f44c0, which removed the last one in room_borders.gd. The BandSite jobs (room_bands.gd:100) are created only there. Check the native twin (band_body) for a remaining reader first.
