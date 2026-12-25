@@ -494,15 +494,17 @@ class RoofBuilder:
                            apex=high_apex(r))
         if self.cover.key == "thatch" and r.kind == "gable":
             eaves = self.eaves(r)
+            top_y = r.top + self.thick * math.sqrt(1 + tan * tan)
             for side in (-1, 1):
                 if eaves[side] <= 0.1:
                     continue
-                edge = float(r.v1 if side > 0 else r.v0) + side * eaves[side]
+                v_wall = float(r.v1 if side > 0 else r.v0)
+                edge = v_wall + side * eaves[side]
                 low = hr - abs(edge - vr) * tan
                 for a, c, kind in self.pieces(r, side):
                     if self.broken is not None:
                         a, c = self.broken.kept(r, side, a, c)
-                    aa, cc = self.clear_lip(a + 0.02, c - 0.02, edge, side, low)
+                    aa, cc = self.clear_lip(a + 0.02, c - 0.02, v_wall, edge, side, low, top_y)
                     if kind == "eave" and cc - aa > 0.6:
                         near, far = ([self.point(u, edge + side * out, low + up) for out, up in P.STRAW_LIP] for u in (aa, cc))
                         self.b.add_hull(f"roof/{r.key}/thatch-eave-{'s' if side > 0 else 'n'}-{aa:g}", "thatch_eave",
@@ -523,12 +525,13 @@ class RoofBuilder:
         strip = self.poly(*sorted((outer, outer - inward * 0.2)), float(r.v0), float(r.v1))
         return not past_walls.kept_parts(strip, self.fixture.higher, lambda x, z: (r.top, hr), float(P.STOREY))
 
-    def clear_lip(self, a: float, c: float, edge: float, side: int, low: float) -> tuple[float, float]:
+    def clear_lip(self, a: float, c: float, v_wall: float, edge: float, side: int, low: float, top_y: float) -> tuple[float, float]:
         if not self.fixture.higher or c <= a:
             return a, c
         outs, ups = zip(*P.STRAW_LIP, strict=True)
-        strip = self.poly(a, c, *sorted((edge + side * min(outs), edge + side * max(outs))))
-        parts = past_walls.kept_parts(strip, self.fixture.higher, lambda x, z: (low + min(ups), low + max(ups)), float(P.STOREY))
+        strip = self.poly(a, c, *sorted((v_wall, edge + side * max(outs))))
+        high = max(low + max(ups), top_y)
+        parts = past_walls.kept_parts(strip, self.fixture.higher, lambda x, z: (low + min(ups), high), float(P.STOREY))
         longest = max(([self.frame.uv(x, z)[0] for x, z in part] for part in parts), key=lambda us: max(us) - min(us), default=[a, a])
         return min(longest), max(longest)
 
@@ -542,9 +545,13 @@ class RoofBuilder:
         count = max(1, round((hi - lo) / P.STRAW_BLOCK))
         wide = (hi - lo) / count
         lean = math.sqrt(1 + tan * tan)
+        sag = 0.24 if self.fixture.old and self.fixture.broken and hi - lo >= 6.0 else 0.0
+
+        def dip(u: float) -> float:
+            return sag * math.sin(math.pi * (u - lo) / (hi - lo)) if sag else 0.0
 
         def at(side: int, u: float, down: float, out: float = 0.0) -> tuple[float, float, float]:
-            return self.point(u, vr + side * (down + out * tan / lean), crest - down * tan + out / lean)
+            return self.point(u, vr + side * (down + out * tan / lean), crest - dip(u) - down * tan + out / lean)
 
         def rod(key: str, side: int, a: tuple, c: tuple) -> None:
             long = math.hypot(c[0] - a[0], (c[1] - a[1]) * lean)
@@ -559,7 +566,7 @@ class RoofBuilder:
                 u = lo + i * wide
                 edge = [(u, 0.0)] + [(u + share * wide, P.STRAW_REACH + drop) for share, drop in P.STRAW_SCALLOP] + [(u + wide, 0.0)]
                 top, foot = ([at(side, *p, out) for p in edge] for out in (0.0, -P.STRAW_LIFT - 0.03))
-                foot[0], foot[-1] = (self.point(v, vr, crest - (P.STRAW_LIFT + 0.03) * lean) for v in (u, u + wide))
+                foot[0], foot[-1] = (self.point(v, vr, crest - dip(v) - (P.STRAW_LIFT + 0.03) * lean) for v in (u, u + wide))
                 shut = {len(edge) - 1} | ({0} if i else set()) | ({len(edge) - 2} if i < count - 1 else set())
                 self.b.add_hull(f"{name}-{i}", "thatch_ridge", "cutaway", "roof", {"rule": "cut straw blocks cap the peak", "range": r.key},
                                 H.bridge(top, foot, open_sides=tuple(shut), base=False), storey=storey, group="lid")

@@ -118,7 +118,7 @@
   "shop": {"panes": 2, "windows": "plain", "chimney": true, "gable_front": true, "front": "stall", "sign": "sack"},
   "smithy": {"panes": 2, "windows": "plain", "chimney": true, "wall": "stone", "coverings": ["shingle", "slate"], "gable_front": true, "front": "hatch", "sign": "anvil"},
   "store": {"panes": 1, "windows": "plain", "chimney": false},
-  "barracks": {"panes": 2, "windows": "plain", "chimney": true},
+  "barracks": {"panes": 3, "windows": "plain", "window_size": [0.75, 1.85, 2.75], "chimney": true},
   "temple": {"panes": 1, "windows": "plain", "chimney": false},
   "mill": {"panes": 1, "windows": "plain", "chimney": false},
   "barn": {"panes": 0, "windows": "", "chimney": false},
