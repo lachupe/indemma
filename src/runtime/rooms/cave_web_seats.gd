@@ -52,13 +52,13 @@ var main_usec: int = 0
 var work_usec: int = 0
 var group: int = -1
 var unread: bool = false
+var into_room := Transform3D.IDENTITY
+var lift := Vector3.ZERO
 
 var _field: CaveRoomField = null
 var _store: TileStore = null
 var _tiles: Array = []
 var _desk: Desk = null
-var into_room := Transform3D.IDENTITY
-var lift := Vector3.ZERO
 var _low := Vector2.ZERO
 var _high := Vector2.ZERO
 var _points := PackedVector3Array()
