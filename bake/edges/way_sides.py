@@ -303,10 +303,15 @@ def model_of(step, e, portal):
         return "model:" + str(portal.get("space", "")), "the hobbit's house at this front has a round door of its own (SmialModel, FIX.1539)"
     layout = step.layout
     spaces = {f: layout.space_of(str(e.get(f, ""))) for f in FACES if e.get(f) and layout.of(str(e.get(f, "")))}
+    home = part(e, "home")
+    own_door = home.get("face") if home.get("house") == "model" and str(part(e, "door").get("leaf", "")) not in GROWN else None
     for f, space in spaces.items():
-        if space != WORLD and layout.house_model(str(e.get(f, ""))) and spaces.get("b" if f == "a" else "a") != space \
-                and not within(layout, e, space):
+        if space == WORLD or spaces.get("b" if f == "a" else "a") == space or within(layout, e, space):
+            continue
+        if layout.house_model(str(e.get(f, ""))):
             return "model:" + str(space), "SpaceRead.house_model(): the house model's own leaves (HouseDoor)"
+        if f == own_door:
+            return "model:" + str(space), "the legend home's model house has a door of its own (edge.home.house)"
     return "", ""
 
 
