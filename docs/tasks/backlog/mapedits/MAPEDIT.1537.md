@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
 request_id: "65b2966b690f353aaf3e74c949d4b2eb"
 requested_at: "2026-12-25T00:43:24Z"
 verification: {"visual": "Every requested change seen in the reported room, whole room looked at"}
 topic_plan: "self"
 fast_check: "tests/test_specs_apply.py"
 deep_check: "capture of the room after a bake"
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+stage: "in-progress"
+branch: "mapedit/1536-1225"
+worktree: "mume3d-refix-g"
+assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-refix-g", "branch": "mapedit/1536-1225", "started": "2026-12-25T00:54:37Z"}
 ---
 
 # MAPEDIT.1537 — This oak to the south is not correct, it should be an actual tree, with a platfor
