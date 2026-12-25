@@ -142,12 +142,13 @@ func label_state(made: Dictionary) -> Dictionary:
 
 func run() -> void:
 	NatureMeshes.mesh(PIECE)
-	GemLeaves.PANELS.remove_meta(str(real_panel()["key"]))
+	var asked: Dictionary = real_panel()
+	GemLeaves.PANELS.remove_meta(str(asked["key"]))
 	var first: int = Time.get_ticks_usec()
-	GemLeaves.panel_mesh(PIECE, real_panel())
+	GemLeaves.panel_mesh(PIECE, asked)
 	var took: int = Time.get_ticks_usec() - first
 	var again: int = Time.get_ticks_usec()
-	GemLeaves.panel_mesh(PIECE, real_panel())
+	GemLeaves.panel_mesh(PIECE, asked)
 	print("gem_panel_smoke: the first cut of the hut's patch took %d us, the next %d us" % [took, Time.get_ticks_usec() - again])
 	var map := town(true)
 	var policy := DiscoveryPolicy.of(map)
