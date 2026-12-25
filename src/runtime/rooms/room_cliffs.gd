@@ -496,15 +496,19 @@ static func cliff_rows(input: FaceInput, side: int, plane: Vector3, step: Dictio
 							out = maxf(out, minf(to_line + 0.15, lean_run))
 				var slide: float = rng.randf_range(-CLIFF_SLIDE, CLIFF_SLIDE)
 				if column.is_empty():
+					var shut: bool = RoomFaces.face_in_opening(opened, (at - plane).dot(tangent))
 					var toe: float = out + scree_run * full * (1.0 if joint else rng.randf_range(0.8, 1.15))
 					var lump: float = out + scree_run * full * (0.5 if joint else rng.randf_range(0.3, 0.7))
+					if shut:
+						toe = 0.0
+						lump = 0.0
 					if cliffed:
 						lump = out + (lean_run - out) * (lump - out) / maxf(toe - out, 0.001)
 						toe = lean_run
 					var toe_at: Vector3 = at + way_out * toe
 					var toe_ground: float = RoomFaces.face_ground_near(input, side, step, rise, toe_at, gone) if spreads.is_empty() or cliffed \
 						else (input.floor_at(toe_at) if toward.dot(normal) < 0.0 else RoomFaces.face_land(input, toe_at))
-					column.append(Vector3(toe_at.x, minf(toe_ground, rock_foot) - 0.25, toe_at.z))
+					column.append(Vector3(toe_at.x, rock_foot if shut else minf(toe_ground, rock_foot) - 0.25, toe_at.z))
 					toes.append(toe_at)
 					column.append(Vector3(at.x, lerpf(low, rock_foot, 0.55 if joint else rng.randf_range(0.35, 0.75)), at.z) + way_out * lump)
 					if first:
