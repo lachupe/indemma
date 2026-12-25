@@ -48,3 +48,7 @@ Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
 
 Found while curing FIX.1688. Room 115892 (the lake, underground, water) with its hall members 115893 and 115894: looking north from the room's eyes, the ceiling ends at the upper right and black shows between it and the rock wall; the same black is in the main code's picture (hewn block vault), so the ceiling change neither opens nor enlarges it. 115893 looking west into 115892 shows no gap. Likely the dark mouth toward 115893 (hall rise 4.0 against the wall height) or a seam at the hall edge; not diagnosed to the face. Pictures: the lake views of the FIX.1688 runs.
+
+## Waits for the picture machine, 2026-12-25
+
+No cause proven, no code. Lead: hall h115892 is an L of three rooms; its box takes in the missing corner cell 115895, a cave room of its own, and the ceiling's skirt rule (room_ceiling.gd plan_for) may leave the sides towards that corner open. Next: one run that prints plan_for and side_top for 115892 to 115895. Findings: storage/topics/bugfixing-1224b/1701-findings.md. Look also at fix/ceilings-of-their-place-1225 first, which changes ceilings today.
