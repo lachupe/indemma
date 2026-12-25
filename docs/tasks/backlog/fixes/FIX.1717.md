@@ -11,6 +11,7 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "a smoke of the reported case"
 deep_check: "the stand-in play test"
+review: {"reviewer": "Sonnet reviewer subagent", "day": "2026-12-25", "sha": "676802a8ec", "verdict": "land", "check": ["wave4_text_core_smoke"], "source": "subagent ab45cacad43f8a10f", "topic": {}, "recorded_by": "d53a0e84-eb9a-5b04-851b-64f3238971d8"}
 ---
 
 # FIX.1717 — News window lists MUME's bare prompt as a post when the reply is empty
@@ -49,3 +50,13 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-25 · 676802a8ec · Sonnet reviewer subagent
+
+- reviewer: Sonnet reviewer subagent
+- day: 2026-12-25
+- sha: 676802a8ec
+- verdict: land
+- check: wave4_text_core_smoke
+- source: subagent ab45cacad43f8a10f
+- recorded_by: d53a0e84-eb9a-5b04-851b-64f3238971d8
