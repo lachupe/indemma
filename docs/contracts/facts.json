@@ -730,7 +730,7 @@
     "tests/drawn_ground_smoke.gd",
     "tests/test_land_inputs.py"
    ],
-   "drawn_check": "tests/terrain_smoke.gd (on the shipped map: the land's grass is the field's own colour, read from land_inputs.bin) and tests/redhorn_pass_smoke.gd (the country shown round the pass is the mountains' ground, no field room takes it)",
+   "drawn_check": "tests/terrain_smoke.gd (on the shipped map: the land's grass is the field's own colour, read from land_inputs.bin) and tests/redhorn_pass_smoke.gd (every mountain room's cell reads above 0.99 in the country shown, no field room takes the mountains' ground)",
    "ticket": "PERF.54; PERF.62 (piece A, inputs baked)",
    "state": "settled"
   },

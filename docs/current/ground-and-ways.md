@@ -293,7 +293,8 @@ Drawing, behind `MapLayout.paths_drawn`: `MapPresentation.roads()` adds the arms
 own arm always shows; the rest only when both rooms were entered and no unfound secret door lies on the way
 (`MapPresentation.path_shown()`). The walker walks the course (`Walker` "The walk along a trodden path"): a's door at its
 offset, the road line through each cell (`RoadLines.road_line()`), b's door; on rooms' ground in rooms, `LandHeight`
-over free cells, level on a channel or under a bridge. Rivers: `MapLayout.register_paths()` and `waters_under()` open
+over free cells, level on a channel or under a bridge. Where a steep course crosses a ledge or ladder piece, the walker leaves
+that line for the piece's own walked route (`WayShape.walked()`), climbing the faces of a ladder. Rivers: `MapLayout.register_paths()` and `waters_under()` open
 the banks and run an UNDER path's water at river level.
 
 ## Contracts
