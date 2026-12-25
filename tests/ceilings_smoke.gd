@@ -442,13 +442,13 @@ func run() -> void:
 		print("Elven and silvan stone rooms: %d with a pale layer, %d whose words name stone overhead, %d with the wrong layer" % [elven_pictures, dressed_ids.size(), rough_elven.size()])
 		check(elven_pictures > 20 and rough_elven.is_empty(), "An elven or silvan stone room has the smooth pale plaster, or pale dressed stone where its words name stone overhead, never the rough stone or rubble: %d rooms, %d wrong %s" % [elven_pictures, rough_elven.size(), rough_elven.slice(0, 8)])
 		var named_drawn: Dictionary = {}
-		for id: String in dressed_ids + ["13343", "13355", "13387", "17870", "110118", "113476", "119841"] as Array[String]:
+		for id: String in dressed_ids + ["8071", "13343", "13355", "13387", "17870", "110118", "111188", "113476", "119800", "119841"] as Array[String]:
 			var drawn_view := MapRoomView.new()
 			drawn_view.begin_build(world, visuals, id)
 			named_drawn[id] = str(RoomCeiling.plan_for(drawn_view, world, visuals).get("picture", ""))
 			drawn_view.free()
 		print("Stone named overhead, what is drawn: %s" % named_drawn)
-		for id: String in ["13343", "13355", "17870", "110118", "113476", "119841"]:
+		for id: String in ["8071", "13343", "13355", "17870", "110118", "111188", "113476", "119800", "119841"]:
 			check_eq(named_drawn[id], "pale_ashlar", "Room %s names stone overhead and draws it dressed" % id)
 		check_eq(named_drawn["13387"], "white_plaster", "Room 13387 names granite walls only and keeps the plaster")
 		var sampled: Array[String] = []
@@ -1113,6 +1113,12 @@ func lay_roof_record(world: MapCatalogue, visuals: MapOverlay) -> void:
 	var record := MapOverlay.new()
 	check(OverlayMerge.load_files(record, [OverlaySchema.READINGS_MATERIALS_LAYER], world), record.error)
 	var baked: Callable = visuals.looks
+	for id: String in world.room_table.ids():
+		var told: Variant = baked.call(id)
+		if told is Dictionary and stone_named(told as Dictionary):
+			print("Roof record: the baked looks carry the named basis, nothing is laid over them")
+			return
+	print("Roof record: the baked looks predate the named basis, the committed record is laid over them")
 	visuals.looks = func(id: String) -> Variant:
 		var look: Variant = baked.call(id)
 		var entry: Dictionary = TypedRead.dict(record.data["rooms"], id)

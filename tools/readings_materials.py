@@ -23,7 +23,9 @@ floor is the terrain shader's paving. This layer says, per room, what the readin
   roof      what a roofed room's ceiling is built of, timber or stone (ARCH.26: RoomCeiling.ceiling_kind() reads it and
             no word): see roof_plan()
   how       per field, the basis: stated, implied, lore, desc (a keyword in the room's own words), building (from a
-            room of the same building), region (a guess the region or the area agrees with)
+            room of the same building), region (a guess the region or the area agrees with), and for a roof only: named (the
+            room's own words put stone overhead: the elven and silvan ceiling layers of data/house_kit/ceilings.json
+            draw it as cut stone, where `desc` keeps their plaster)
 
 Sources, the reader's basis first (stated > implied > guess): the walls from `built.walls_inside`, then
 `built.material` (only where the room has walls, or its quote names a wall or a building; never a bridge's, a
@@ -876,7 +878,7 @@ def room_words():
     """The roof's word lists of data/vocab/roof_words.json (the lists RoomCeiling read until ARCH.26), compiled."""
     with open(ROOF_WORDS, encoding='utf-8') as handle:
         table = json.load(handle)
-    return {name: re.compile(table[name]) for name in ('TIMBER_WORDS', 'STONE_WORDS', 'STONE_OVER', 'STONE_BUILT', 'WOOD_BUILT')}
+    return {name: re.compile(table[name]) for name in ('TIMBER_WORDS', 'STONE_WORDS', 'STONE_OVER', 'STONE_GONE', 'STONE_BUILT', 'WOOD_BUILT')}
 
 
 def joined_words(room):
@@ -904,13 +906,19 @@ def roof_score(text, words):
     return 0
 
 
+def stone_overhead(text, words):
+    """Whether a sentence puts stone overhead (STONE_OVER), one that says that roof is gone apart (STONE_GONE)."""
+    return any(words['STONE_OVER'].search(said) and not words['STONE_GONE'].search(said)
+               for said in re.split('[.;!?]', text))
+
+
 def roof_said(text, words):
     """What words say of a roof itself, as RoomCeiling's kind_of() read them: timber where they name beams, rafters,
-    thatch (TIMBER_WORDS; first, even beside a vault), else stone where they name a vault, a stone ceiling (STONE_WORDS),
-    else ""."""
+    thatch (TIMBER_WORDS; first, even beside a vault), else stone where they name a vault, a stone ceiling (STONE_WORDS)
+    or put stone overhead (stone_overhead()), else ""."""
     if words['TIMBER_WORDS'].search(text):
         return 'timber'
-    return 'stone' if words['STONE_WORDS'].search(text) else ''
+    return 'stone' if words['STONE_WORDS'].search(text) or stone_overhead(text, words) else ''
 
 
 def enclosed(room, reading):
@@ -948,7 +956,7 @@ def roof_plan(mm, current, walls, words=None):
         if score:
             own[i] = score
         if said:
-            named = said == 'stone' and words['STONE_OVER'].search(text)
+            named = said == 'stone' and stone_overhead(text, words)
             out[i] = (said, 'named' if named else 'desc', 'its own words')
             continue
         if i in current:
