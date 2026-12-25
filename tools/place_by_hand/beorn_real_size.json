@@ -39,10 +39,10 @@
     0
    ],
    "size": [
-    0.875,
+    1.0,
     0.625
    ],
-   "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"); the user, 2026-12-25, asked \"Beorn's hall: real size, 24 x 24 m (my recommendation), or one map cell?\": \"Real size\": the courtyard north of the hall between the two wings, 14 m across and 10 m deep, one line with the hall and the porch inside the hall's 24 x 24 m ground Undo: drop this line"
+   "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"); the user, 2026-12-25, asked \"Beorn's hall: real size, 24 x 24 m (my recommendation), or one map cell?\": \"Real size\": the courtyard north of the hall between the two wings, 16 m across and 10 m deep, one line with the hall and the porch inside the hall's 24 x 24 m ground Undo: drop this line"
   },
   {
    "room": "map:9706",
@@ -53,10 +53,10 @@
     0
    ],
    "size": [
-    1.5,
+    1.0,
     0.625
    ],
-   "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"); the user, 2026-12-25, asked \"Beorn's hall: real size, 24 x 24 m (my recommendation), or one map cell?\": \"Real size\"; the user, 2026-12-25: \"The beorn hall from the inside also seems to have more buildins\": Beorn's Hall 9706 the cross-bar of the U, 24 m east-west and 10 m deep outside (8 m clear inside between its walls), with the two wings abutting its end walls Undo: drop this line"
+   "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"); the user, 2026-12-25, asked \"Beorn's hall: real size, 24 x 24 m (my recommendation), or one map cell?\": \"Real size\"; the user, 2026-12-25: \"The beorn hall from the inside also seems to have more buildins\": Beorn's Hall 9706 the hall between the two wings, 16 m east-west and 10 m deep, the 4 m wings standing at its east and west ends Undo: drop this line"
   },
   {
    "room": "map:103153",
