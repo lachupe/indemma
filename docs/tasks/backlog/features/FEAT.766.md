@@ -59,3 +59,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-25
+
+2026-12-25 fixer: palette d12fed08cf, bake part 7bc59fcb69. Roof shader samples 8 to 6 near, 2 far or low; neat rounding taken back; world refreshed; imports fixed. Rented: ratchet and dress tests green; 12 of 13 smokes green, town_sides_smoke red (17 elven lids over their rooms by 1.96 to 2.13 m: eave + root + LIP of the dress exceeds EAVE + OVER of tests/roof_fit.gd). Capture and gpu_ms against main not obtained (Vulkan device failed, then the main run ended by the 900 s slot cap). Window left: chosen by the user, ADR 0174.
