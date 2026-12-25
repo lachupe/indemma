@@ -574,7 +574,8 @@ func check_cut(land: FrameLandFile) -> void:
 		if shown < top:
 			check(covered <= most + 0.001, "storey %d shown, in a dark or roofed place: every column is cut (%.2f, the cut %.2f)" % [shown, covered, most])
 		var way := Rect2(east.position, Vector2(Grid.SIZE, 0.25 * Grid.SIZE))
-		var ways: Array[Rect2] = [way]
+		var foot: float = FrameLandFile.cut_level(land.header, shown) - FrameLandFile.CUT_RISE
+		var ways: Array = [{"rect": way, "foot": foot}]
 		var on_way: float = -INF
 		var beside: float = -INF
 		for point: Vector3 in (FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], shown, [], [], true, ways)["ground"] as Array)[0]:
@@ -583,8 +584,8 @@ func check_cut(land: FrameLandFile) -> void:
 			else:
 				beside = maxf(beside, point.y)
 		if shown < top:
-			check(on_way <= most + 0.001 and is_equal_approx(beside, highest),
-				"storey %d shown, under the sky: a way up's run is cut and the land beside it stands (%.2f, beside %.2f)" % [shown, on_way, beside])
+			check(on_way <= foot + FrameLandFile.CUT_RISE + 0.001 and is_equal_approx(beside, highest),
+				"storey %d shown, under the sky: a way up's run is cut to its foot and the land beside it stands (%.2f, beside %.2f)" % [shown, on_way, beside])
 	var low: Node3D = FrameLand.build(land, &"f", Vector3i.ZERO, [Color.WHITE], null, int(storeys[0]))
 	var whole: Node3D = FrameLand.build(land, &"f", Vector3i.ZERO, [Color.WHITE], null, top)
 	check((low.get_node("Land") as MeshInstance3D).mesh != (whole.get_node("Land") as MeshInstance3D).mesh, "the mesh is kept by the storey shown")

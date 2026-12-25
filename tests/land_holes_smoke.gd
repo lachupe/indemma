@@ -316,15 +316,16 @@ func check_way_up() -> void:
 		"ground_way": climb}).merged({"room_name": "Room d0"})}
 	map.set_meta(&"way_records_ours", true)
 	var run := Rect2(middle.x, -middle.y, 6.0, 0.0).grow(WayShape.width() * 0.5)
-	var cuts: Array[Rect2] = LandHoles.way_up_cut(map, "d0", Vector3i.ZERO)
-	check(cuts.size() == 1 and near(cuts[0], run), "a way up's run over the ground is kept clear from foot to head, the way's width: %s (%s)" % [cuts, run])
+	var cuts: Array[Dictionary] = LandHoles.way_up_cut(map, "d0", Vector3i.ZERO)
+	check(cuts.size() == 1 and near(cuts[0]["rect"], run) and is_equal_approx(cuts[0]["foot"], map.layout.ground.room_floor("d0") + map.layout.storey_of("d0") * Grid.LEVEL_HEIGHT),
+		"a way up's run over the ground is kept clear from its foot to its head, the way's width: %s (%s)" % [cuts, run])
 	check(LandHoles.way_up_cut(map, "u1", Vector3i.ZERO).is_empty(), "a room with no way up keeps none")
 	var left: Dictionary[String, bool] = {}
-	var state: Dictionary = InstanceSurround.gather_state(map, null, CAVE, 0, Vector3i.ZERO, "cave", &"", left)
+	var state: Dictionary = InstanceSurround.gather_state(map, null, CAVE, map.layout.storey_of("d0") - 2, Vector3i.ZERO, "cave", &"", left)
 	InstanceSurround.gather_some(state, -1)
 	state["open_sky"] = true
 	var land: Dictionary = InstanceSurround.land_of(state, [Color.WHITE], [])
-	check(land.get("open_sky") == true and land.get("ways_up") == cuts, "the land is made with the sky and the ways up gathered: %s" % [land.get("ways_up")])
+	check(land.get("open_sky") == true and land.get("ways_up") == cuts, "with a storey under the room's shown, the land is made with the sky and the way up gathered: %s" % [land.get("ways_up")])
 	var window := MapWindow.new()
 	for look: String in [SkyRule.OPEN, SkyRule.ROOFED, SkyRule.UNDERGROUND]:
 		BakedFixture.room_rows(map, {"d0": {"look_sky": look}})

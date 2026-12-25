@@ -91,8 +91,15 @@ static func room_well(catalogue: MapCatalogue, id: String, storey: int, origin: 
 	found.append(shell_well(anchor, GroundTable.pose_of(layout.rect_of(id), storey, origin)))
 	return found
 
-static func way_up_cut(catalogue: MapCatalogue, id: String, origin: Vector3i) -> Array[Rect2]:
-	var found: Array[Rect2] = []
+static func ways_up_cuts(catalogue: MapCatalogue, space: StringName, storey: int, origin: Vector3i) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for id: String in SpaceRead.members_of(catalogue.layout, space):
+		if catalogue.layout.storey_of(id) >= storey:
+			found.append_array(way_up_cut(catalogue, id, origin))
+	return found
+
+static func way_up_cut(catalogue: MapCatalogue, id: String, origin: Vector3i) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
 	if not catalogue.drawn(id) or not ExitRule.exit_of(catalogue.exits_of(id).get("up", {})):
 		return found
 	var anchor: Dictionary = RoomAnchors.placed_ways(catalogue, id, ["up"]).get("up", {})
@@ -104,8 +111,11 @@ static func way_up_cut(catalogue: MapCatalogue, id: String, origin: Vector3i) ->
 	var course: PackedVector3Array = WayShape.local_profile(layout, id, anchor["ground_way"])
 	var at: Vector3 = RectIndex.room_transform(layout, id, layout.frame_of(id), origin).origin
 	var middle := Vector2(at.x, at.z)
+	var foot: float = INF
+	for point: Vector3 in course:
+		foot = minf(foot, at.y + point.y)
 	for i: int in range(course.size() - 1):
 		var a: Vector2 = middle + Vector2(course[i].x, course[i].z)
 		var b: Vector2 = middle + Vector2(course[i + 1].x, course[i + 1].z)
-		found.append(Rect2(a, Vector2.ZERO).expand(b).grow(WayShape.width() * 0.5))
+		found.append({"rect": Rect2(a, Vector2.ZERO).expand(b).grow(WayShape.width() * 0.5), "foot": foot})
 	return found

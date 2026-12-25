@@ -10096,9 +10096,9 @@
   },
   {
    "id": "frame.land_cut",
-   "sees": "where the drawn storey cuts an instance's land: under the open sky only the columns a room of the drawn storey holds, and the corridor of a way up, are cut at the storey's level, and higher ground with no such room stands at full height with its face; in a dark or roofed place every column is cut",
+   "sees": "where the drawn storey cuts an instance's land: under the open sky only the columns a room of the drawn storey holds are cut at the storey's level, and the corridor of a way up from a room of that storey or one over it at the way's own foot; higher ground with no such room stands at full height with its face; in a dark or roofed place every column is cut",
    "stage": "game runtime",
-   "owner": "src/runtime/world/frame_land.gd:held_columns",
+   "owner": "src/runtime/world/frame_land.gd:drawn_heights",
    "record": "the frame land's ground mesh (Land)",
    "readers": [
     "src/runtime/world/instance_surround.gd",

@@ -416,11 +416,14 @@ static func gather_state(catalogue: MapCatalogue, overlay: MapOverlay, space: St
 	var under: Array[String] = []
 	var wedges: Array[Dictionary] = []
 	var wells: Array[Rect2] = []
-	var ways_up: Array[Rect2] = []
+	var land: bool = FrameLandFile.has(catalogue, space)
+	var ways_up: Array[Dictionary] = []
+	if land:
+		ways_up = LandHoles.ways_up_cuts(catalogue, space, storey, origin)
 	return {"key": name, "catalogue": catalogue, "overlay": overlay, "space": space, "storey": storey,
 		"origin": origin, "rooms": SpaceRead.members_at(catalogue.layout, space, storey), "at": 0, "holes": holes, "wells": wells,
 		"ways_up": ways_up, "open_sky": false,
-		"under": under, "wedges": wedges, "kinds": {}, "counts": {}, "looking_out": {}, "seeds": [], "has_sea": false, "land": FrameLandFile.has(catalogue, space),
+		"under": under, "wedges": wedges, "kinds": {}, "counts": {}, "looking_out": {}, "seeds": [], "has_sea": false, "land": land,
 		"inside": inside, "left": left}
 
 static func gather_some(state: Dictionary, until: int) -> bool:
@@ -494,7 +497,6 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 			holes.append(hole)
 			if known and bool(state["land"]):
 				(state["wells"] as Array[Rect2]).append_array(LandHoles.room_well(catalogue, id, int(state["storey"]), origin))
-				(state["ways_up"] as Array[Rect2]).append_array(LandHoles.way_up_cut(catalogue, id, origin))
 			if overlay != null and known:
 				var resolved: Dictionary = overlay.resolve(catalogue, id)
 				if resolved.get("ceiling_unseen") == true and not (resolved.get("ceiling_rise") is float or resolved.get("ceiling_rise") is int):

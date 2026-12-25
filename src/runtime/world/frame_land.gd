@@ -55,7 +55,7 @@ static func window_z(land: Dictionary, per: int, origin: Vector3i, j: int) -> fl
 	return (float(j) / per - float(land["north"]) - 0.5 + origin.y) * Grid.SIZE
 
 static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, grounds: Array, shown: int, floors: Array = [],
-		voids: Array[Rect2] = [], open_sky: bool = false, ways_up: Array[Rect2] = []) -> Dictionary:
+		voids: Array[Rect2] = [], open_sky: bool = false, ways_up: Array = []) -> Dictionary:
 	var e: Dictionary = land.entry(frame)
 	var header: Dictionary = land.header
 	var body: PackedByteArray = land.body
@@ -350,7 +350,7 @@ static func floors_of(holes: Array[Dictionary]) -> Array:
 	return out
 
 static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector3i, shown: int, floors: Array = [], plots := PackedByteArray(),
-		sockets := PackedByteArray(), open_sky: bool = false, ways_up: Array[Rect2] = []) -> PackedFloat32Array:
+		sockets := PackedByteArray(), open_sky: bool = false, ways_up: Array = []) -> PackedFloat32Array:
 	var e: Dictionary = land.entry(frame)
 	var heights := PackedFloat32Array()
 	if e.is_empty():
@@ -366,45 +366,50 @@ static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector
 	var storeys: int = at + 5 * count
 	var kinds := at + 2 * count
 	var room_offset := SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
-	var held := held_columns(e, per, origin, floors, open_sky, ways_up)
+	var held := held_columns(e, per, origin, floors, open_sky)
 	for k: int in range(count):
 		heights[k] = float(body.decode_s16(at + 2 * k)) / 100.0 - lift
 		if body.decode_s8(storeys + k) > shown and held[k] != 0:
 			heights[k] = minf(heights[k], cut)
 		if body[kinds + k] == ROOM:
 			heights[k] += room_offset
+	for way: Dictionary in ways_up if open_sky else []:
+		var most: float = float(way["foot"]) + FrameLandFile.CUT_RISE
+		for k: int in columns_in((way["rect"] as Rect2).grow(Grid.SIZE / float(per) * 0.5 - 0.01), e, per, origin):
+			heights[k] = minf(heights[k], most + (room_offset if body[kinds + k] == ROOM else 0.0))
 	if plots.is_empty() and floors.any(func(record: Dictionary) -> bool: return record.has("socket")):
 		plots = body.slice(kinds, kinds + count)
 	under_floors(heights, e, per, origin, floors, plots, body.slice(at + 4 * count, storeys) if not plots.is_empty() else PackedByteArray(), sockets,
 			body.slice(storeys, storeys + count) if not plots.is_empty() else PackedByteArray())
 	return heights
 
-static func held_columns(e: Dictionary, per: int, origin: Vector3i, floors: Array, open_sky: bool, ways_up: Array[Rect2]) -> PackedByteArray:
-	var wide: int = int(e["wide"]) * per
-	var deep: int = int(e["deep"]) * per
+static func held_columns(e: Dictionary, per: int, origin: Vector3i, floors: Array, open_sky: bool) -> PackedByteArray:
 	var held := PackedByteArray()
-	held.resize(wide * deep)
+	held.resize(int(e["wide"]) * per * int(e["deep"]) * per)
 	if not open_sky:
 		held.fill(1)
 		return held
+	for found: Dictionary in floors:
+		if not bool(found.get("channel", false)):
+			for k: int in columns_in(found["rect"] as Rect2, e, per, origin):
+				held[k] = 1
+	return held
+
+static func columns_in(rect: Rect2, e: Dictionary, per: int, origin: Vector3i) -> PackedInt32Array:
+	var wide: int = int(e["wide"]) * per
+	var deep: int = int(e["deep"]) * per
 	var step: float = Grid.SIZE / float(per)
 	var west: float = window_x(e, per, origin, 0)
 	var north: float = window_z(e, per, origin, 0)
-	var rects: Array[Rect2] = []
-	for found: Dictionary in floors:
-		if not bool(found.get("channel", false)):
-			rects.append(found["rect"] as Rect2)
-	for way: Rect2 in ways_up:
-		rects.append(way.grow(step * 0.5 - 0.01))
-	for rect: Rect2 in rects:
-		var i0: int = maxi(ceili((rect.position.x - west) / step - 0.5), 0)
-		var i1: int = mini(floori((rect.end.x - west) / step - 0.5), wide - 1)
-		var j0: int = maxi(ceili((rect.position.y - north) / step - 0.5), 0)
-		var j1: int = mini(floori((rect.end.y - north) / step - 0.5), deep - 1)
-		for j: int in range(j0, j1 + 1):
-			for i: int in range(i0, i1 + 1):
-				held[j * wide + i] = 1
-	return held
+	var i0: int = maxi(ceili((rect.position.x - west) / step - 0.5), 0)
+	var i1: int = mini(floori((rect.end.x - west) / step - 0.5), wide - 1)
+	var j0: int = maxi(ceili((rect.position.y - north) / step - 0.5), 0)
+	var j1: int = mini(floori((rect.end.y - north) / step - 0.5), deep - 1)
+	var found := PackedInt32Array()
+	for j: int in range(j0, j1 + 1):
+		for i: int in range(i0, i1 + 1):
+			found.append(j * wide + i)
+	return found
 
 static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, origin: Vector3i, floors: Array, plots := PackedByteArray(),
 		water := PackedByteArray(), sockets := PackedByteArray(), levels := PackedByteArray()) -> void:
