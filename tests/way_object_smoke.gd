@@ -6,9 +6,13 @@ const WayFixture = preload("res://tests/way_fixture.gd")
 
 class FakeDoors extends WayFixture.FakeDoors:
 	func key_of(catalogue: MapCatalogue, id: String) -> String:
-		return str(catalogue.rooms[id].get("server_id", ""))
+		return catalogue.room_table.server_of(id)
 
 var sides := SideDraw.new()
+
+const OWN_GATE := Vector2(5.56, 4.9)
+const OWN_GATE_DEEP: float = 0.966
+const OWN_GATE_ROW: String = "fornost-gate-1223"
 
 func _initialize() -> void: call_deferred("run")
 
@@ -77,8 +81,8 @@ func run() -> void:
 							check(absf(leaf_box.size.x - float(want[0])) < 0.05 and absf(leaf_box.size.y - float(want[1])) < 0.01,
 									"%s: the leaf is as large as the row's leaf.size %s (%s)" % [said, want, leaf_box.size])
 	var catalogue := MapCatalogue.new()
-	catalogue.rooms["3"] = {"server_id": "S3"}
-	catalogue.rooms["4"] = {"server_id": "S4"}
+	catalogue.room_table.add(room_record("3", {"server_id": "S3"}))
+	catalogue.room_table.add(room_record("4", {"server_id": "S4"}))
 	var doors := FakeDoors.new()
 	holder.add_child(doors)
 	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, true)
@@ -111,7 +115,7 @@ func run() -> void:
 	(bent["faces"] as Dictionary).erase("b")
 	bent["leaf"]["hinge"] = "a"
 	(bent["faces"]["a"] as Dictionary)["far"] = "4"
-	catalogue.rooms["4"]["name"] = "A Far Room"
+	catalogue.room_table.set_name_of("4", "A Far Room")
 	var one: WayObject = WayObject.make(bent, "a")
 	check(one != null and WayObject.make(bent, "b") == null, "a one-face row: its one face draws it")
 	holder.add_child(one)
@@ -134,6 +138,11 @@ func run() -> void:
 	check_hand_open_face()
 	check_model_keeps_cover()
 	check_kit_fronts()
+	check_ring_covers()
+	check_own_bay()
+	check_cuts_of_stand_ins()
+	check_own_gate()
+	check_town_face_gate()
 	check_leaf_by_the_jamb()
 	check_both_secret()
 	check_course_halves()
@@ -241,8 +250,8 @@ func check_creation_orders(row: Dictionary) -> void:
 	const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
 	for order: String in ["ways first", "door state first", "way made first, joined after"]:
 		var catalogue := MapCatalogue.new()
-		catalogue.rooms["3"] = {"server_id": "S3"}
-		catalogue.rooms["4"] = {"server_id": "S4"}
+		catalogue.room_table.add(room_record("3", {"server_id": "S3"}))
+		catalogue.room_table.add(room_record("4", {"server_id": "S4"}))
 		DiscoveryPolicy.of(catalogue).configure(catalogue, {}, false)
 		var holder := Node3D.new()
 		root.add_child(holder)
@@ -310,7 +319,7 @@ func build_map() -> MapCatalogue:
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "INDOORS", {}, {"area": "Delving"})
 	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "INDOORS", {}, {"area": "Delving"})
 	for pair: Array in [["1", "east", "2"], ["2", "west", "1"]]:
-		map.rooms[pair[0]]["exits"][pair[1]] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [pair[2]]}
+		map.room_table.set_exit(pair[0], pair[1], {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [pair[2]]})
 	return map
 
 func check_looks() -> void:
@@ -396,6 +405,204 @@ func check_kit_fronts() -> void:
 			check(not behind or box.end.z <= leaf_face + 0.001, "a %s kit cover stops before the other face's curtain at %.2f: %s" % [name, leaf_face, box])
 			check(share >= 0.95, "a %s kit cover shows the wall's front to the face's own room over the whole opening: %.1f%%" % [name, share * 100.0])
 	print("kit cover depths and fronts: ", ", ".join(said))
+
+func ring_row(secret_both: bool, wide: float, high: float, spans: Array, scale_to: float, path: String) -> Dictionary:
+	var row: Dictionary = WayFixture.row_between("47", 3, "48", {"kind": "slab", "material": "stone"}, true, 3.0, 3.2, 0.6, secret_both)
+	for i: int in 2:
+		var face: Dictionary = row["faces"][["a", "b"][i]]
+		face["cover"] = {"of": "ring", "path": path, "scale": scale_to, "width": wide, "height": high, "foot": -0.25, "span": spans[i],
+			"turned": i == 0, "shade": 2}
+	return row
+
+func depth_under(wall: Mesh, height: float) -> float:
+	var bounds: AABB = wall.get_aabb()
+	var far: float = bounds.position.z
+	for surface: int in range(wall.get_surface_count()):
+		var points: PackedVector3Array = GpuReadback.arrays(wall, surface)[Mesh.ARRAY_VERTEX]
+		for point: Vector3 in points:
+			if point.y - bounds.position.y <= height:
+				far = maxf(far, point.z)
+	return far - bounds.position.z
+
+func check_ring_covers() -> void:
+	const PATH: String = "res://assets/props/meshy-p1/Wall_Ashlar_Straight.glb"
+	const SCALE_TO: float = 2.4
+	const HIGH: float = 6.5
+	var wall: Mesh = CaveKit.loaded(CaveKit.DRAWN_KEY + PATH.trim_prefix("res://assets/").trim_suffix(".glb"), PATH)
+	check(wall != null, "the ring wall's model is there to cut a cover from")
+	if wall == null:
+		return
+	var deep: float = wall.get_aabb().size.z * SCALE_TO
+	var standing: float = depth_under(wall, HIGH / SCALE_TO) * SCALE_TO
+	for wide: float in [2.0, 7.4, 13.0]:
+		for secret_both: bool in [false, true]:
+			var row: Dictionary = ring_row(secret_both, wide, HIGH, [[-deep, 0.0], [0.0, deep]], SCALE_TO, PATH)
+			for i: int in 2:
+				var f: String = ["a", "b"][i]
+				var said: String = "ring cover %.1f wide, both secret %s, face %s" % [wide, secret_both, f]
+				check(WayObject.filling(row, f, false, false) == WayObject.COVER, "%s: unfound it closes the way from both rooms" % said)
+				check(WayObject.filling(row, f, false, true) != WayObject.COVER, "%s: found it is gone" % said)
+				var way: WayObject = WayObject.make(row, f)
+				root.add_child(way)
+				way.draw_state(false, false)
+				var piece := way.find_child("CoverPiece", true, false) as MeshInstance3D
+				check(piece != null, "%s: the wall's own piece stands" % said)
+				if piece != null:
+					var scales: Vector3 = piece.transform.basis.get_scale()
+					check(scales.is_equal_approx(Vector3.ONE * SCALE_TO), "%s: one scale, the wall's: %s" % [said, scales])
+					var box: AABB = piece.transform * piece.mesh.get_aabb()
+					check(absf(box.size.x - wide) < 0.02 and absf(box.position.y + 0.25) < 0.02 and box.end.y > 5.5 and box.end.y < 6.27,
+							"%s: as wide as asked, from its foot to the wall's height: %s" % [said, box])
+					check(absf(box.position.z - (-standing if i == 0 else 0.0)) < 0.03 and absf(box.size.z - standing) < 0.03,
+							"%s: as deep as the wall is at that height, %.2f, flush: %s" % [said, standing, box])
+				way.free()
+	var bounds_of: AABB = wall.get_aabb()
+	var across := Vector2(bounds_of.position.z, bounds_of.end.z)
+	var low: float = bounds_of.size.y * 0.5
+	var upper: AABB = WayObject.cut_to_window(wall, Vector2(1.0, low), across, low, 1, true).get_aabb()
+	check(absf(upper.position.y) < 0.01 and absf(upper.size.y - low) < 0.01, "a wall cut from below keeps its upper part, laid on the cut: %s" % upper)
+	var open_cut: ArrayMesh = WayObject.cut_to_window(wall, Vector2(1.0, low), across)
+	var closed_cut: ArrayMesh = WayObject.cut_to_window(wall, Vector2(1.0, low), across, 0.0, 1, true)
+	check(closed_cut.get_faces().size() > open_cut.get_faces().size() and closed_cut.get_aabb().is_equal_approx(open_cut.get_aabb()), "a closed cut has caps inside the same box")
+
+func check_own_bay() -> void:
+	const PATH: String = "res://assets/props/meshy-p1/Wall_Ashlar_Straight.glb"
+	const DEEP: float = 3.1
+	const REACH: float = 0.5
+	var row: Dictionary = ring_row(false, 7.4, 6.5, [[-DEEP, 0.0], [0.0, DEEP]], 2.4, PATH)
+	row["faces"]["b"]["cover"]["bay"] = {"of": "kit", "family": "worked", "kit": "numenorean", "reach": [REACH, 0.15], "width": 4.0, "height": 4.15}
+	for f: String in ["a", "b"]:
+		var way: WayObject = WayObject.make(row, f)
+		root.add_child(way)
+		way.draw_state(false, false)
+		var own: Node = way.find_child("OwnBay", true, false)
+		check((own != null) == (f == "b"), "face %s: the room with a gap in its own kit wall sees its own bay, the other face the ring's wall" % f)
+		var piece: MeshInstance3D = own.find_child("CoverPiece", true, false) as MeshInstance3D if own != null else null
+		if f == "b":
+			check(piece != null, "the bay is a piece of the room's kit")
+		if piece != null:
+			var box: AABB = piece.transform * piece.mesh.get_aabb()
+			check(absf(box.size.x - 4.0) < 0.02 and absf(box.position.y) < 0.02 and box.end.y > 4.0 and box.end.y < 4.17, "the bay fills the wall's gap: %s" % box)
+			check(box.position.z >= -REACH - 0.02 and box.end.z <= 0.02, "the bay stands in the wall's own line, the ring's wall outside it: %s" % box)
+			check(front_coverage(piece.mesh, Vector2(4.0, 4.15)) >= 0.95, "no niche is left open in the bay")
+		way.draw_state(false, true)
+		check(way.find_child("OwnBay", true, false) == null or way.shown != WayObject.COVER, "face %s: once found the bay is gone" % f)
+		way.free()
+
+func check_cuts_of_stand_ins() -> void:
+	const PATH: String = "res://assets/props/meshy-p1/Wall_Ashlar_Straight.glb"
+	var key: String = CaveKit.DRAWN_KEY + PATH.trim_prefix("res://assets/").trim_suffix(".glb")
+	var real: Mesh = CaveKit.loaded(key, PATH)
+	var cover: Dictionary = {"of": "ring", "path": PATH, "scale": 2.4, "width": 5.3, "height": 5.9, "foot": -0.25, "span": [0.0, 3.1], "turned": false, "shade": 2}
+	CaveKit._cache[key] = KitLoad.stand_in_mesh(PATH)
+	var early: Array = WayObject.ring_cut(cover)
+	CaveKit._cache[key] = real
+	var late: Array = WayObject.ring_cut(cover)
+	check(early.size() == 3 and KitLoad.paths_of(early[1] as Mesh).has(PATH), "a cut made from a stand-in says which model it waits for")
+	check(late.size() == 3 and late[0] == real and late[1] != early[1] and not ModelMeshes.is_stand_in(late[1] as Mesh), "the model's own cut follows the stand-in's")
+	check(WayObject.ring_cut(cover)[1] == late[1], "the model's cut is kept")
+
+func own_gate_row(leaf_path: String, wall_path: String, secret: bool) -> Dictionary:
+	var row: Dictionary = WayFixture.row_between("47", 3, "48", {"kind": "palisade_gate", "material": "timber"}, true, OWN_GATE.x, OWN_GATE.y, 1.0, secret)
+	var stands: Dictionary = {}
+	for i: int in 2:
+		var f: String = ["a", "b"][i]
+		var face: Dictionary = row["faces"][f]
+		face["frame"] = ["space:town", "space:ruins"][i]
+		face["wall"] = "course:palisade"
+		face["secret"] = secret
+		face["covered"] = secret
+		face["cover"] = {"of": "ring", "path": wall_path, "scale": 1.0, "width": 7.93, "height": 5.0, "foot": 0.0, "span": [[0.0, OWN_GATE_DEEP], [-OWN_GATE_DEEP, 0.0]][i], "turned": i == 1, "shade": 2} \
+				if secret else null
+		stands[f] = {"out": [OWN_GATE_DEEP * 0.5, -OWN_GATE_DEEP * 0.5][i], "foot": -0.02, "turned": i == 1}
+	var said: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/props/gate_assembly.json"))
+	var rows: Dictionary = (said as Dictionary)["assemblies"]
+	var leaves: Dictionary = (rows[OWN_GATE_ROW] as Dictionary)["leaves"]
+	row["leaf"]["hung"] = {"path": leaf_path, "shade": 2, "size": [OWN_GATE.x, OWN_GATE.y, 0.5], "offset": leaves["offset"], "stands": stands, "leaves": [leaves["left"], leaves["right"]]}
+	return row
+
+func hung_boxes(way: WayObject) -> Array[AABB]:
+	var out: Array[AABB] = []
+	for leaf: MeshInstance3D in WayObject.hung_leaves(way):
+		out.append(leaf.transform * leaf.mesh.get_aabb())
+	return out
+
+func shut_shapes(way: WayObject) -> Array[CollisionShape3D]:
+	var out: Array[CollisionShape3D] = []
+	for found: Node in way.find_children("*", "CollisionShape3D", true, false):
+		if not (found as CollisionShape3D).disabled:
+			out.append(found as CollisionShape3D)
+	return out
+
+func check_own_gate() -> void:
+	const LEAF: String = "res://assets/props/meshy-fornost-gate/Gate_Leaf.glb"
+	const WALL: String = "res://assets/props/meshy-fornost-gate/Gate_Palisade.glb"
+	var town: Array[float] = [-1.0, 1.0]
+	for secret: bool in [false, true]:
+		var row: Dictionary = own_gate_row(LEAF, WALL, secret)
+		check(WayRecords.hangs_own_gate(row, "a") and WayRecords.hangs_own_gate(row, "b") and WayObject.seats(row) == ["a", "b"], "a gate between two spaces hangs in both")
+		var places: Array[Transform3D] = []
+		for i: int in 2:
+			var f: String = ["a", "b"][i]
+			var said: String = "own gate, secret %s, face %s" % [secret, f]
+			var way: WayObject = WayObject.make(row, f)
+			root.add_child(way)
+			way.draw_state(false, false)
+			if secret:
+				check(way.shown == WayObject.COVER and WayObject.hung_leaves(way).is_empty() and way.get_node_or_null(WayObject.LEAF_NODE) == null, "%s: unfound no leaf shows" % said)
+				check(way.find_children("*", "MeshInstance3D", true, false).size() == 1, "%s: unfound one run of the wall stands and nothing else" % said)
+				var run: AABB = bounds(way)
+				check(absf(run.size.x - 7.93) < 0.05 and absf(run.size.y - 5.0) < 0.05 and absf(run.size.z - OWN_GATE_DEEP) < 0.05 and absf(run.get_center().z + town[i] * OWN_GATE_DEEP * 0.5) < 0.05,
+						"%s: the run stands at its own size on the wall's line: %s" % [said, run])
+				check(shut_shapes(way).size() == 1, "%s: unfound the way is shut" % said)
+			way.draw_state(false, true)
+			var shut: Array[AABB] = hung_boxes(way)
+			check(way.shown == WayObject.LEAF and shut.size() == 2 and way.get_node_or_null(WayObject.COVER_NODE) == null, "%s: found both leaves hang there" % said)
+			if shut.size() != 2:
+				way.free()
+				continue
+			var both: AABB = shut[0].merge(shut[1])
+			check(absf(both.size.x - OWN_GATE.x) < 0.05 and absf(both.get_center().x) < 0.03 and absf(both.end.y - OWN_GATE.y) < 0.05, "%s: shut they fill the opening: %s" % [said, both])
+			check(absf(shut[0].intersection(shut[1]).size.x) < 0.06, "%s: shut they meet in the middle" % said)
+			var barred: Array[CollisionShape3D] = shut_shapes(way)
+			check(barred.size() == 1 and (barred[0].shape as BoxShape3D).size.is_equal_approx(Vector3(OWN_GATE.x, OWN_GATE.y, 0.5)), "%s: shut one box closes the opening" % said)
+			if not barred.is_empty():
+				check(absf(barred[0].position.z - both.get_center().z) < 0.05, "%s: the box stands where the leaves stand" % said)
+			for leaf: MeshInstance3D in WayObject.hung_leaves(way):
+				check(Door.of(leaf).fixed, "%s: whoever opens it, it turns one way" % said)
+				places.append(leaf.transform)
+			way.draw_state(true, true)
+			check(shut_shapes(way).is_empty(), "%s: open nothing bars the way" % said)
+			for box: AABB in hung_boxes(way):
+				check(absf(box.get_center().x) > 1.9 and box.get_center().z * town[i] > 0.4, "%s: open each leaf stands at its post, turned into the town: %s" % [said, box])
+			way.draw_state(false, true)
+			check(hung_boxes(way)[0].is_equal_approx(shut[0]) and shut_shapes(way).size() == 1, "%s: shut again it is as before" % said)
+			way.free()
+		var across := Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+		check(places.size() == 4 and (across * places[2]).is_equal_approx(places[0]) and (across * places[3]).is_equal_approx(places[1]), "both rooms see the leaves in one place")
+
+func check_town_face_gate() -> void:
+	const LEAF: String = "res://assets/props/meshy-fornost-gate/Gate_Leaf.glb"
+	var row: Dictionary = own_gate_row(LEAF, "", false)
+	row["drawer"] = "model:space:ruins"
+	row["frame"] = {"kind": "none", "file": "", "piece": ""}
+	row["leaf"].erase("hinge")
+	row["leaf"]["hung"]["stands"].erase("a")
+	row["faces"]["a"].merge({"frame": "world", "wall": "none", "leafless": true, "secret": true}, true)
+	row["faces"]["b"]["secret"] = true
+	check(WayObject.seats(row) == ["b"] and not WayRecords.hangs_own_gate(row, "a") and WayRecords.hangs_own_gate(row, "b"), "a town shown as its model outside hangs its gate on its own face alone")
+	check(WayObject.make(row, "a") == null, "the face that shows the model has no leaf, no cover and no shape of the way's")
+	check(WayObject.filling(row, "b", false, false) == WayObject.LEAF, "a gate the room's words name stands shut before anyone finds it")
+	var way: WayObject = WayObject.make(row, "b")
+	root.add_child(way)
+	way.draw_state(false, false)
+	var shut: Array[AABB] = hung_boxes(way)
+	check(shut.size() == 2 and shut_shapes(way).size() == 1, "town face: shut both leaves hang and one box bars the way")
+	way.draw_state(true, false)
+	check(shut_shapes(way).is_empty(), "town face: open nothing bars the way")
+	for box: AABB in hung_boxes(way):
+		check(absf(box.get_center().x) > 1.9 and box.get_center().z > 0.4, "town face: open each leaf stands at its post, turned into the town: %s" % box)
+	way.free()
 
 func check_leaf_by_the_jamb() -> void:
 	check(is_equal_approx(WayLooks.seat_depth({"near": -0.1, "opening": {"depth": 1.3}}), -0.2) and is_equal_approx(WayLooks.seat_depth({"opening": {"depth": 1.3}}), 1.3),
@@ -563,8 +770,8 @@ func check_hidden_house(said: String, row: Dictionary) -> void:
 	var home := Node3D.new()
 	root.add_child(home)
 	var catalogue := MapCatalogue.new()
-	catalogue.rooms["61"] = {"server_id": "S61"}
-	catalogue.rooms["62"] = {"server_id": "S62"}
+	catalogue.room_table.add({"room_id": "61", "server_id": "S61", "map_position_enu": [0, 0, 0]})
+	catalogue.room_table.add({"room_id": "62", "server_id": "S62", "map_position_enu": [1, 0, 0]})
 	var doors := FakeDoors.new()
 	home.add_child(doors)
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)

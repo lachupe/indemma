@@ -219,7 +219,7 @@ func culling_checks() -> void:
 	check(cut.size() == 1 and str(cut[0]).length() == PlaceLabels.NAME_LONGEST and str(cut[0]).ends_with("…"), "a long name is cut: %s" % str(cut))
 
 func way(map: MapCatalogue, from: String, direction: String, to: String) -> void:
-	map.rooms[from]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [to]}
+	map.room_table.set_exit(from, direction, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [to]})
 
 ## The entrance arrows: the main way into a space with a cave, door, gate or town icon, not a house's; none into a place the
 ## game does not reveal; drawn only once both its rooms are discovered and the way in is known.

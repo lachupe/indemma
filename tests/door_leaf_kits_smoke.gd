@@ -127,7 +127,7 @@ func build_map() -> MapCatalogue:
 	return map
 
 func door(map: MapCatalogue, id: String, direction: String, target: String) -> void:
-	map.rooms[id]["exits"][direction] = {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [target]}
+	map.room_table.set_exit(id, direction, {"flags": ["EXIT", "DOOR"], "door_flags": [], "door_name": "door", "outgoing": [target]})
 
 func build_overlay() -> MapOverlay:
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()

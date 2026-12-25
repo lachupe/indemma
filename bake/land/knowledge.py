@@ -7,6 +7,7 @@ import os
 import re
 import sys
 
+from bake.shared import dry_ground
 from bake.shared.common import TOOLS as HERE, log
 
 
@@ -326,7 +327,9 @@ def relief_problem(data, path, name, rooms, also=()):
 
 def read_here(read, room, field):
     """True when the reading's room `read` holds this map's `room` in `field`: on MMapper's own cell (map_cell()), with
-    its own `name` and `terrain`. The one rule step 1r, preflight and the bake hold a reading to."""
+    its own `name` and the terrain the map calls it, dried or not. The one rule step 1r, preflight and the bake hold a reading to."""
+    if field == "terrain":
+        return read.get(field) == dry_ground.map_terrain(room)
     if field != "at":
         return read.get(field) == room.get(field)
     return map_cell(read) is not None and map_cell(read) == map_cell(room)

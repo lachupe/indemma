@@ -21,7 +21,7 @@ func run() -> void:
 	var path: String = MapBake.in_map(catalogue, BakeFolder.EDGES)
 	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
 	var parsed: Variant = JSON.parse_string(bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).get_string_from_utf8()) if not bytes.is_empty() else null
-	if not parsed is Dictionary or int((parsed as Dictionary).get("rooms", -1)) != catalogue.rooms.size():
+	if not parsed is Dictionary or int((parsed as Dictionary).get("rooms", -1)) != catalogue.room_table.size():
 		check(false, "The edge bake's file is there and baked for this map: %s" % path)
 		end_test(1)
 		return
@@ -52,7 +52,7 @@ func run() -> void:
 		var people: String = PlacePeople.of(catalogue, id)
 		var patch: Dictionary = overlay.resolve(catalogue, id)
 		check(str(patch.get("culture", "")) == PlacePeople.kit_of(people),
-			"%s (%s, %s by the %s): resolve()'s culture is the record's people: %s" % [id, catalogue.rooms[id].get("name", ""), people, level, patch.get("culture", "")])
+			"%s (%s, %s by the %s): resolve()'s culture is the record's people: %s" % [id, catalogue.room_table.name_of(id), people, level, patch.get("culture", "")])
 		for pair: Array in faces[id]:
 			var baked: Dictionary = (pair[0] as Dictionary)["kit_" + str(pair[1])]
 			check(str(baked.get("culture", "")) == PlacePeople.kit_culture(catalogue, id),

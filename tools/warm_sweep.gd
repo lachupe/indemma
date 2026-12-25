@@ -76,7 +76,7 @@ func pieces_under(node: Node) -> Array[GeometryInstance3D]:
 
 func stop_at(room: String) -> void:
 	_stop = room
-	if not app.catalogue.rooms.has(room):
+	if not app.catalogue.room_table.has(room):
 		_unreached.append("%s:no_room" % room)
 		return
 	if app.body_view.body_room != room:

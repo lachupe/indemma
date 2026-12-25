@@ -444,7 +444,9 @@ class CardBuilders(unittest.TestCase):
                          {'dir': 'east', 'edge': {'a': '9', 'b': '7', 'kit_a': {'kit': 'mannish'}, 'kit_b': {'kit': ''}}}]
         self.assertEqual(chk.kit_laid(Ctx, 'dwarven'), 'dwarven_ruined')     # a ruin: the kit's state variant counts as the people's
         self.assertEqual(chk.kit_laid(Ctx, 'mannish_bree'), '')              # the other face's kit is the other room's
-        self.assertEqual(chk.kit_laid(Ctx, 'hobbit'), '')                    # no kit for a people
+        self.assertEqual(chk.kit_laid(Ctx, 'hobbit'), '')
+        Ctx.edge_rows = [{'dir': 'north', 'edge': {'a': '7', 'b': '8', 'kit_a': {'kit': 'rivendell_panel'}, 'kit_b': {'kit': ''}}}]
+        self.assertEqual(chk.kit_laid(Ctx, 'elven'), 'rivendell_panel')
         Ctx.edge_rows = [{'dir': 'north', 'edge': {'a': '7', 'b': '8'}}]
         self.assertIsNone(chk.kit_laid(Ctx, 'dwarven'))                      # no kit facts: the caller falls back
 

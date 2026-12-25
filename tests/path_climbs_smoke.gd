@@ -174,6 +174,64 @@ func run() -> void:
 	check(points.size() > 4 and points[points.size() - 1].y - points[0].y > 10.0,
 		"the walk climbs over the course: %d points, from %.1f to %.1f" % [points.size(), points[0].y if not points.is_empty() else 0.0,
 		points[points.size() - 1].y if not points.is_empty() else 0.0])
+	var rows: WorldRows = layout.ground_rows
+	var records: Dictionary = {}
+	for id: String in layout.room_table.ids():
+		records[id] = layout.ground_record(id)
+	records["500"] = (records["500"] as Dictionary).duplicate(true)
+	layout.take_grounds(records)
+	var held: Dictionary = layout.ground.path_climbs("500")[0]["way"]
+	held["piece"] = "ladder"
+	var drawn: Array = []
+	for local: Vector3 in WayShape.local_points(layout, "500", WayShape.walked(held)):
+		drawn.append(app.window.center("500") + local)
+	for from: String in ["500", "501"]:
+		var climbing: PackedVector3Array = walker.path_points(steep, from, app.window.center(from))["points"]
+		var at: int = climbing.find(drawn[0] if from == "500" else drawn[drawn.size() - 1])
+		var along: bool = at >= 0
+		for n: int in range(drawn.size()):
+			var want: int = at + n
+			var k: int = n if from == "500" else drawn.size() - 1 - n
+			along = along and want < climbing.size() and climbing[want].is_equal_approx(drawn[k])
+		check(along, "a drawn climb is walked over its own line from %s: %s" % [from, climbing])
+	var crossings: Array[PathRecord.Crossing] = Walker.walk_crossings(steep, "500")
+	var axis: Vector3 = RectIndex.side_normal(crossings[0].side)
+	var start: Vector3 = drawn[0]
+	var finish: Vector3 = drawn[drawn.size() - 1]
+	check((finish - start).dot(axis) > 3.0, "the drawn climb runs more than 3 units along its crossing's axis: %s" % [finish - start])
+	var sideways_unit: Vector3 = axis.cross(Vector3.UP)
+	var course := PackedVector3Array([start - axis * 5.0, start + axis, finish - axis * 2.0 + sideways_unit * 2.0,
+		finish - axis + sideways_unit * 3.0, finish + axis * 3.0, finish + axis * 6.0])
+	var turning: Dictionary = {"points": course.duplicate(), "rooms": ["500", "500", "", "", "", "501"] as Array[String], "entry": 2,
+		"goal": course[5], "to": "501", "climbs": [] as Array[Dictionary]}
+	walker.walk_climb(turning, steep, "500", crossings, [1, 3] as Array[int])
+	var turned: PackedVector3Array = turning["points"]
+	var turned_rooms: Array[String] = turning["rooms"]
+	check(turned.size() == turned_rooms.size(), "a turning course: a room for every point")
+	check(turned.find(course[3]) >= 0 and turned.find(course[4]) >= 0 and turned.find(course[0]) >= 0,
+		"a course turning short of the piece's end keeps its points up to the next crossing and beyond: %s" % [turned])
+	var held_climb: int = turned.find(drawn[0])
+	var along_turn: bool = held_climb >= 0
+	for n: int in range(drawn.size()):
+		along_turn = along_turn and held_climb + n < turned.size() and turned[held_climb + n].is_equal_approx(drawn[n])
+	check(along_turn, "a turning course: the drawn climb is walked whole")
+	var gaps: float = 0.0
+	for k: int in range(1, turned.size()):
+		if k <= held_climb or (k >= held_climb + drawn.size() and k <= turned.find(course[3])):
+			gaps = maxf(gaps, (turned[k] - turned[k - 1]).length())
+	check(gaps < 1.5 and gaps > 0.0, "a turning course: the joins are laid in small steps, longest %.2f" % gaps)
+	var floor_at: LandHeight = walker.land_height()
+	var space: Transform3D = app.window.global_transform
+	var off_land: float = 0.0
+	for k: int in range(1, turned.size() - 1):
+		if (k < held_climb or k >= held_climb + drawn.size()) and turned_rooms[k].is_empty() and floor_at != null:
+			var global: Vector3 = space * turned[k]
+			var y: float = floor_at.drawn_at(Vector2(global.x, global.z))
+			if not is_nan(y):
+				off_land = maxf(off_land, absf((space * turned[k]).y - y))
+	check(off_land < 0.05, "a turning course: its joins stand on the land, at most %.2f off" % off_land)
+	check(int(turning["entry"]) >= held_climb + drawn.size() - 1, "a turning course: the entry is not before the drawn climb's end: %d" % int(turning["entry"]))
+	layout.read_grounds_from(rows)
 	check(walker.step_way("520", "521") == "down" and walker.path_record("520", "521") == sideways and walker.path_record("521", "520") == sideways,
 		"the sideways climb's step walks its course both ways")
 

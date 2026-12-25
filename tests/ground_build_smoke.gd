@@ -186,7 +186,7 @@ func check_map(map_path: String) -> void:
 
 	var sorter := MapHorizon.new()
 	var levels: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		levels[layout.storey_of(id)] = true
 	var levels_same: bool = true
 	for z: int in levels:
@@ -201,12 +201,12 @@ func check_map(map_path: String) -> void:
 	var found: Dictionary = {}
 	var hidden_doors: Array = []
 	var unknown: Array[String] = []
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if rng.randf() < 0.5 or id == app.body_view.current:
 			known[id] = {"src": "live"}
 		elif layout.frame_of(id) == MapLayout.WORLD and layout.storey_of(id) == 0:
 			unknown.append(id)
-		var exits: Dictionary = catalogue.rooms[id]["exits"]
+		var exits: Dictionary = catalogue.room_table.exits(id)
 		for direction: String in exits:
 			if MapPresentation.secret_door(exits[direction]):
 				if rng.randf() < 0.5:

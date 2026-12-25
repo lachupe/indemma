@@ -222,6 +222,13 @@ func run() -> void:
 	check(str(DoorLook.of(facts({"named": "", "secret": true}, {"side_kind": "rock", "kit": cave}))["found_material"]) == "rock",
 		"a found secret in natural rock is of that rock, never a built frame")
 	check(str(look["found_leaf"]).is_empty(), "a door not secret has no found leaf")
+	var bushes: Dictionary = {"family": "growth", "named": "bushes", "called": "bushes", "secret": true}
+	var laid_rock: Dictionary = DoorLook.of(facts(bushes.merged({"look": "rockdoor"}), {"side_kind": "stone", "kit": stone}))
+	check(str(laid_rock["leaf"]) == "rockdoor" and str(laid_rock["found_leaf"]) != "branches",
+		"a hand's rock door goes before the growth a word names, once found too (FIX.1522; got %s/%s)" % [laid_rock["leaf"], laid_rock["found_leaf"]])
+	var laid_inlay: Dictionary = DoorLook.of(facts(bushes.merged({"look": "inlay"}), {"side_kind": "stone", "kit": stone}))
+	check(str(laid_inlay["leaf"]) == "inlay" and str(laid_inlay["found_leaf"]) == "branches",
+		"a hand's inlaid door goes before the growth a word names (FIX.1522; got %s/%s)" % [laid_inlay["leaf"], laid_inlay["found_leaf"]])
 	for heap_name: String in ["rocks", "looserocks", "rockpile"]:
 		var bank: Dictionary = DoorLook.of(facts({"named": heap_name, "names": [heap_name, ""], "family": "rock", "look": "rock", "secret": true, "cover": "rocks"}))
 		check(str(bank["leaf"]) == "heap" and str(bank["found_leaf"]).is_empty(),

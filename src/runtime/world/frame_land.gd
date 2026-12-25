@@ -37,6 +37,7 @@ const FAMILY_COLOURS: Dictionary[String, Color] = {
 }
 const FAMILY_DEFAULT: String = "clay"
 const DRY_RETAINING: int = -1
+const SLIVER: float = 0.01
 ## Points a ground quad spans at most along a row (half a cell), so that the land's colour changes over it (soil_at()) unstreaked.
 const RUN_MOST: int = 4
 ## The open land's dry earth (InstanceSurround.DRY_EARTH) and how much of it shows in patches.
@@ -45,13 +46,6 @@ const DRY_SHARE: float = 0.4
 const SOIL_SEED: int = 231
 const SOIL_FREQUENCY: float = 0.008
 const BODY_LOOK: Dictionary = {"daylight": 1.0, "body": 1.0}
-
-## How far over the shown storey's floor (its storey * level_height) the land of a higher storey may stand (make()): a little. A room of a
-## storey over the body's is cut whole, whatever its floor, so the land it stands for is cut at the shown storey's floor: the ground round the
-## body lies level with its storey (half a storey over it left a bank round the courtyard of 13351, Ost-in-Edhil). A little over the floor,
-## not in its plane: the world's land under the instance (MapWindow's world terrain) can lie at that very floor, and flush with it the two
-## flickered (at 13351 the world's paved ruins, at the floor of storey -1; cut under it they showed as a paved square past the rooms).
-const CUT_RISE: float = 0.15
 
 ## The window coordinate of a point's left edge (column `i`) and top edge (row `j`).
 static func window_x(land: Dictionary, per: int, origin: Vector3i, i: int) -> float:
@@ -88,7 +82,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var families: Array = header.get("families", [])
 	var count: int = int(e["count"])
 	var at: int = int(e["offset"])
-	var cut: float = cut_level(header, shown) - lift
+	var cut: float = FrameLandFile.cut_level(header, shown) - lift
 	var kinds := land.kinds_on(frame, shown)
 	FrameLandFile.as_rock(kinds)
 	var sockets := PackedByteArray()
@@ -282,6 +276,7 @@ static func join_banks(corners: PackedFloat32Array, heights: PackedFloat32Array,
 			var edge := i == first.x or j == first.y or i == last.x or j == last.y
 			var sum := 0.0
 			var count := 0
+			var least := INF
 			var dry := true
 			for y: int in [j - 1, j]:
 				for x: int in [i - 1, i]:
@@ -292,8 +287,10 @@ static func join_banks(corners: PackedFloat32Array, heights: PackedFloat32Array,
 						continue
 					sum += heights[k]
 					count += 1
+					if edge and kinds[k] == ROOM:
+						least = minf(least, heights[k])
 			if dry and count > 0:
-				corners[j * (wide + 1) + i] = sum / count
+				corners[j * (wide + 1) + i] = minf(sum / count, least)
 
 static func floors_of(holes: Array[Dictionary]) -> Array:
 	var out: Array = []
@@ -303,27 +300,22 @@ static func floors_of(holes: Array[Dictionary]) -> Array:
 		var floor: float = float(hole["floor"])
 		if hole.has("socket"):
 			out.push_front({"rect": hole["rect"], "floor": floor, "socket": true, "storey": int(hole.get("storey", 0))})
-			continue
 		if hole.has("dry_dike"):
 			var rect: Rect2 = hole["rect"]
 			var axis: Vector2 = hole["dry_dike"]
 			for band: int in range(1, 4):
 				var inset := axis * rect.size * (float(band) / 8.0)
 				var bed := floor - RoomFloor.DRY_BRIDGE_DROP * float(band) / 3.0
-				var cut := {"rect": Rect2(rect.position + inset, rect.size - inset * 2.0), "floor": bed}
+				var cut := {"rect": Rect2(rect.position + inset, rect.size - inset * 2.0), "floor": bed, "channel": true}
 				if band == 1:
 					cut["banks"] = rect
 				out.append(cut)
 			continue
-		var relief: PackedFloat32Array = hole.get("relief", PackedFloat32Array())
-		if relief.size() >= ReliefMaths.LIFT_AT + 9:
-			var least: float = 0.0
-			for k: int in range(9):
-				least = minf(least, relief[ReliefMaths.LIFT_AT + k])
-			floor += least
 		var plot := {"rect": hole["rect"], "floor": floor}
 		if bool(hole.get("over_dike", false)):
 			plot["over_dike"] = true
+		if hole.has("drawn_relief"):
+			plot["drawn_relief"] = hole["drawn_relief"]
 		out.append(plot)
 	return out
 
@@ -340,7 +332,7 @@ static func drawn_heights(land: FrameLandFile, frame: StringName, origin: Vector
 	var count: int = int(e["count"])
 	var at: int = int(e["offset"])
 	heights.resize(count)
-	var cut: float = cut_level(header, shown) - lift
+	var cut: float = FrameLandFile.cut_level(header, shown) - lift
 	var storeys: int = at + 5 * count
 	var kinds := at + 2 * count
 	var room_offset := SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
@@ -367,13 +359,14 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 	var north: float = window_z(e, per, origin, 0)
 	var grades: Dictionary[int, Vector2] = {}
 	var dug: Dictionary[int, bool] = {}
-	for found: Variant in floors:
-		var rect: Rect2 = (found as Dictionary)["rect"]
-		var top: float = float((found as Dictionary)["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
-		var socket := bool(found.get("socket", false))
-		var over_dike := bool(found.get("over_dike", false))
+	for found: Dictionary in floors:
+		var rect: Rect2 = found["rect"]
+		var top: float = float(found["floor"]) + SurfaceRank.offset(SurfaceRank.Layer.FRAME_LAND)
+		if not found.has("socket"):
+			under_plot(heights, plots, dug, found, rect, top, Vector2(west, north), step, wide, deep)
+			continue
 		var storey := int(found.get("storey", 0))
-		var limit := rect.grow(1.5 + minf(step, 2.0)) if socket else rect
+		var limit := rect.grow(1.5 + minf(step, 2.0))
 		var i0: int = maxi(ceili((limit.position.x - west) / step - 0.5), 0)
 		var i1: int = mini(floori((limit.end.x - west) / step - 0.5), wide - 1)
 		var j0: int = maxi(ceili((limit.position.y - north) / step - 0.5), 0)
@@ -381,31 +374,52 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 		for j: int in range(j0, j1 + 1):
 			for i: int in range(i0, i1 + 1):
 				var k: int = j * wide + i
-				if socket:
-					if not levels.is_empty() and levels.decode_s8(k) != storey:
-						continue
-					if plots.is_empty() or plots[k] not in [ROOM, OPEN] or (not water.is_empty() and water[k] != 0):
-						continue
-					var point := Vector2(west + step * (i + 0.5), north + step * (j + 0.5))
-					var distance := point.distance_to(point.clamp(rect.position, rect.end))
-					if distance > 0.0:
-						if plots[k] == OPEN and distance < 1.5 + minf(step, 2.0):
-							var old := grades.get(k, Vector2(INF, INF)) as Vector2
-							if distance < old.x or (distance == old.x and top < old.y):
-								grades[k] = Vector2(distance, top)
-						continue
-					heights[k] = top
-					if not sockets.is_empty():
-						sockets[k] = 1
-				else:
-					heights[k] = minf(heights[k], top)
-				if over_dike:
-					dug[k] = true
-				elif not plots.is_empty() and plots[k] == OPEN:
-					plots[k] = ROOM
+				if not levels.is_empty() and levels.decode_s8(k) != storey:
+					continue
+				if plots.is_empty() or plots[k] not in [ROOM, OPEN] or (not water.is_empty() and water[k] != 0):
+					continue
+				var point := Vector2(west + step * (i + 0.5), north + step * (j + 0.5))
+				var distance := point.distance_to(point.clamp(rect.position, rect.end))
+				if distance > 0.0:
+					if plots[k] == OPEN and distance < 1.5 + minf(step, 2.0):
+						var old := grades.get(k, Vector2(INF, INF)) as Vector2
+						if distance < old.x or (distance == old.x and top < old.y):
+							grades[k] = Vector2(distance, top)
+					continue
+				heights[k] = top
+				if not sockets.is_empty():
+					sockets[k] = 1
 	for k: int in grades:
 		if plots[k] == OPEN and not dug.has(k):
 			heights[k] = lerpf(grades[k].y, heights[k], smoothstep(1.5, 1.5 + minf(step, 2.0), grades[k].x))
+
+static func under_plot(heights: PackedFloat32Array, plots: PackedByteArray, dug: Dictionary[int, bool], plot: Dictionary, rect: Rect2, top: float,
+		corner: Vector2, step: float, wide: int, deep: int) -> void:
+	var drawn: Array[PackedFloat32Array] = []
+	drawn.assign(plot.get("drawn_relief", []))
+	var lattice := PackedFloat32Array() if drawn.is_empty() else ReliefHeight.drawn_lattice(drawn[0], drawn[1])
+	var channel := bool(plot.get("channel", false))
+	var over_dike := bool(plot.get("over_dike", false))
+	var first := Vector2i(((rect.position - corner) / step).floor()).max(Vector2i.ZERO)
+	var last := Vector2i(((rect.end - corner) / step).ceil()).min(Vector2i(wide, deep))
+	for j: int in range(first.y, last.y):
+		for i: int in range(first.x, last.x):
+			var column := Rect2(corner + Vector2(i, j) * step, Vector2.ONE * step)
+			var shared := column.intersection(rect)
+			var middle := Rect2(rect.position, rect.size + Vector2.ONE * 0.0001).has_point(column.get_center())
+			if not middle and (channel or minf(shared.size.x, shared.size.y) < SLIVER):
+				continue
+			var k: int = j * wide + i
+			var least: float = top
+			if not lattice.is_empty():
+				least += minf(ReliefHeight.lowest_drawn(lattice, Rect2((shared.position - rect.position) / rect.size, shared.size / rect.size)), 0.0)
+			if not middle and heights[k] <= least:
+				continue
+			heights[k] = minf(heights[k], least)
+			if over_dike:
+				dug[k] = true
+			elif not plots.is_empty() and plots[k] == OPEN:
+				plots[k] = ROOM
 
 ## The taper's band in points: EDGE_CELLS cells at `per` points a cell, at most a quarter of the land's narrower side (`wide` by `deep`
 ## points), so that a small land keeps its middle; 0 for a land too small to taper (it keeps its edge, the far plane under it).
@@ -572,10 +586,6 @@ static func border_sea(e: Dictionary, kinds: PackedByteArray, waters: PackedByte
 	var k: int = [t, (deep - 1) * wide + t, t * wide, t * wide + wide - 1][side]
 	var w: int = waters[k]
 	return w if w != 0 and kinds[k] != ROCK and water_kind(e, w) == "sea" else 0
-
-## The level the land of a storey over `shown` is cut at, in the frame's units: the shown storey's floor and CUT_RISE.
-static func cut_level(header: Dictionary, shown: int) -> float:
-	return float(shown) * float(header.get("level_height", Grid.LEVEL_HEIGHT)) + CUT_RISE
 
 ## Whether body `id`'s sheet is drawn with storey `shown` shown: a body of that storey or under it, or one whose level is under the cut
 ## (`cut`, the frame's units).

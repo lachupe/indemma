@@ -45,6 +45,19 @@ class Words(unittest.TestCase):
         self.assertTrue({k for k, _p in conditions} <= set(cc.ROAD_CONDITIONS))
 
 
+class StreetSurface(unittest.TestCase):
+    def test_only_a_plain_flags_street_turns_to_its_peoples_stone(self):
+        for people in rs.STREET_PEOPLE:
+            self.assertEqual(rs.street_surface("flags", {"culture": people}), people)
+        for said in ("cobbles", "broken", "sandstone", "earth"):
+            for people in rs.STREET_PEOPLE:
+                self.assertEqual(rs.street_surface(said, {"culture": people}), said)
+
+    def test_a_people_without_paving_or_no_people_leaves_flags(self):
+        for materials in ({"culture": "mannish"}, {"culture": "numenorean"}, {}, {"culture": ""}):
+            self.assertEqual(rs.street_surface("flags", materials), "flags")
+
+
 class OwnRoad(unittest.TestCase):
     def test_the_reading_first_then_the_words(self):
         self.assertEqual(rs.own_road("ROAD", lc3("paved", "ruined"), path("dirt track"), None, WORDS), ("paved", "ruined", "reading"))

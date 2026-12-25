@@ -40,6 +40,9 @@ static func project(holder: Node3D, middle_local: Vector3, size: Vector2, textur
 			decal.texture_albedo = rock as Texture2D if rock is Texture2D else texture)
 	return true
 
+static func pictures() -> PackedStringArray:
+	return PackedStringArray(ImportedPieces.column("on_rock").values())
+
 static func prepared_for(texture: Texture2D) -> String:
 	return str(NatureKit.entry_of("mural_" + texture.resource_path.get_file().get_basename()).get("on_rock", ""))
 

@@ -38,7 +38,7 @@ func _initialize() -> void:
 		printerr("cannot write " + out_path)
 		quit(1)
 		return
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
 	var mismatches: int = 0
 	for id: String in ids:
@@ -51,8 +51,8 @@ func _initialize() -> void:
 		var ways: Dictionary = {}
 		for direction: String in WAYS:
 			var targets: Array = []
-			for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
-				if catalogue.rooms.has(target):
+			for target: String in catalogue.room_table.leads(id, direction):
+				if catalogue.room_table.has(target):
 					targets.append([target, str(layout.frame_of(target)), snappedf(layout.ground.room_floor(target), 0.01), layout.storey_of(target)])
 			if not targets.is_empty():
 				ways[direction] = targets
@@ -61,7 +61,7 @@ func _initialize() -> void:
 			if MapOverlay.is_span(PropNames.kind_of(prop)):
 				spans.append(prop)
 		out.store_line(JSON.stringify({"id": id, "key": SpaceRead.key_of(layout, id),
-			"name": str(catalogue.rooms[id].get("name", "")), "terrain": catalogue.field(id, "terrain", "FIELD"),
+			"name": catalogue.room_table.name_of(id), "terrain": catalogue.field(id, "terrain", "FIELD"),
 			"sun": catalogue.field(id, "sundeath", ""), "frame": str(layout.frame_of(id)), "space": str(layout.space_of(id)),
 			"sky": sky, "sky_by": by, "sky_stated_by": stated_source(overlay, catalogue, explain, id) if by == "stated" else "", "sky_line": SKY_LINE.get(by, 0), "sky_check": check,
 			"indoor": MapPresentation.is_indoor(catalogue, overlay, id, layout), "indoor_by": indoor_branch(explain, id),

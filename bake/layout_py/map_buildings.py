@@ -11,7 +11,7 @@ from bake.layout_py import rule_settings, space_nesting, space_schema
 from bake.layout_py.godot_values import Rect2, Vector3i
 from bake.room_rules import model_doors
 from bake.room_rules.room_facts import look, presentation, words
-from bake.room_rules.side_records import boundary, door_models, kit_house
+from bake.room_rules.side_records import boundary, door_models, house_type, kit_house
 from bake.shared import exit_rule
 from bake.shared.grid import LEVEL_HEIGHT
 
@@ -55,6 +55,8 @@ def keeps_inside(w, rooms, house):
 
 
 def under_no_lid(w, rooms):
+    if house_type.open_by_hand([w.catalogue.keys.get(room, "") for room in rooms]):
+        return True
     return kit_house.named_ruin(w, rooms) and not asked(w, rooms)
 
 

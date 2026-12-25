@@ -129,6 +129,9 @@ if [[ " $* " != *" --import "* ]] && ! { cache_current && imports_current; }; th
       fi
       if (( import_code == 75 )) && ! cache_current && { [[ ! -x tools/godot_slot.sh ]] || (( import_wait == 120 )); }; then
         nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-900}" "$engine" --path "$PWD" --headless --import >> .godot/run-import.log 2>&1 || true
+      elif (( import_code == 75 )) && { ! cache_current || { (( test_script )) && ! imports_current; }; }; then
+        echo "run.sh: NO SLOT for the import (neither pass nor failure; run it again)" >&2
+        exit 75
       fi
     fi
   ) 9> .godot/import.lock

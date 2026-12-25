@@ -3,11 +3,13 @@
     python3 -m unittest tests.test_side_compose
 """
 import random
+import types
 import unittest
 from collections import Counter
 
 from bake.coarse_plan import coarse_bodies as cb
 from bake.coarse_plan import plan_world as pw
+from bake.inputs import side_words
 from bake.water import fall_cliff as fc
 from bake.side_pieces import side_compose as sc
 from bake.side_pieces import side_wall_openings
@@ -246,7 +248,7 @@ class Compose(unittest.TestCase):
         rooms = {"a": room(0, 0, text=text), "b": room(0, -1)}
         world, result = run(rooms, [opening("a", "south", "b", "north", way="door")])
         self.assertEqual(result["sides"]["a:south|b:north"]["enclosure"]["family"], "fence")     # a gate's enclosure reads the same words
-        self.assertEqual(pw.side_sentences("Fields lie to the east; a hedge runs north.", "east"), "fields lie to the east")
+        self.assertEqual(side_words.side_sentences("Fields lie to the east; a hedge runs north.", "east"), "fields lie to the east")
 
     def test_built_kinds_need_words(self):
         for terrain in ("FIELD", "HILLS", "FOREST", "ROAD", "MOUNTAINS"):
@@ -269,6 +271,21 @@ class Compose(unittest.TestCase):
         rec = result["sides"]["a:east|b:west"]
         self.assertTrue(sc.fits(rec["blocker"], sc.room_for(world, closed("a", "east", "b", "west")), 0.0, False))
 
+    def test_a_course_one_edge_names_is_not_laid_as_a_stretch_on_the_runs_other_edges(self):
+        """FIX.1371: a built kind only one edge's words name was a stretch of the whole run, so the natural edges beside it laid a wall."""
+        spread = 0
+        for x0 in range(0, 60, 3):
+            rooms = {"g%d" % x: room(x0 + x, 0, "HILLS") for x in range(8)}
+            rooms["g3"]["text"] = "A stone wall runs along the north side."
+            edges = [closed(r, "north") for r in rooms]
+            world, result = run(rooms, edges)
+            spread += sum(1 for r in result["runs"].values() for st in r["stretches"] if st["kind"] in sc.COURSES)
+            for e in edges:
+                weights, _ = sc.candidates(world, e, drop=0.0)
+                laid = {st["kind"] for st in result["sides"][e["key"]]["secondary"]}
+                self.assertEqual({k for k in laid if k in sc.COURSES and k not in weights}, set(), (x0, e["key"]))
+        self.assertGreater(spread, 0)
+
     def test_courses_main_kind_and_secondaries(self):
         rooms, edges = field_with_border(n=30)
         world, result = run(rooms, [e for e in edges if e["dir_a"] == "north"])
@@ -285,6 +302,30 @@ class Compose(unittest.TestCase):
             d = result["sides"][k]["depth"]
             self.assertTrue(sc.DEPTH[0] - 1e-6 <= d["total"] <= sc.DEPTH[1] + 1e-6)
             self.assertLessEqual(d["a"], sc.DEPTH_MOST_IN)
+
+
+class ModelBehindASide(unittest.TestCase):
+    MODEL = "res://assets/props/made_up.glb"
+
+    def lay(self, model=MODEL, lawn_space="space:house", step=0, ground="WATER"):
+        rooms = {"river": room(0, 0, ground), "lawn": room(1, 0)}
+        front = opening("river", "east", "inside", "west", way="portal", kind="drawn", closure_a={"kind": "stone"},
+                        portal={"face": "a", "space": "space:house", "piece": "house", "look": "model", "by": "front", "model": model})
+        back = opening("lawn", "west", "inside", "east", way="portal", kind="drawn", closure_a={"kind": "stone"}, door={"flags": []},
+                       portal={"face": "a", "space": lawn_space, "piece": "waymark", "look": "model", "by": "rule"})
+        rooms["lawn"]["z"] = step
+        _, result = run(rooms, [front, back])
+        return result["sides"][back["key"]]
+
+    def test_a_model_standing_from_the_water_across_the_line_is_the_side_no_course_and_no_gate(self):
+        rec = self.lay()
+        self.assertNotIn("entrance", rec)
+        self.assertNotIn("blocker", rec)
+
+    def test_a_side_keeps_its_way_where_no_modelled_house_of_its_space_stands_on_the_line(self):
+        for case in ({"model": ""}, {"lawn_space": "space:other"}, {"step": 1}, {"ground": "FIELD"}):
+            with self.subTest(case=case):
+                self.assertIn("entrance", self.lay(**case))
 
 
 class OnFlat(unittest.TestCase):
@@ -592,6 +633,19 @@ class Entrances(unittest.TestCase):
             self.assertTrue(joined)
             self.assertGreater(joined[0]["units"], 0.0)
 
+    def test_a_rock_side_takes_no_built_join_but_a_green_or_flat_side_keeps_it(self):
+        """FIX.1371: a fence hung on a rock side at an opening's corner stands in the air; a bramble or shore side keeps the corner course so no gap opens."""
+        rooms = {"a": room(0, 0, "HILLS"), "b": room(1, 0, "HILLS"), "c": room(0, 1, "HILLS")}
+        edges = [dict(opening("a", "east", "b", "west", way="gate"), closure_a={"kind": "fence", "named": True}),
+                 closed("a", "north", "c", "south"), closed("b", "north")]
+        world, result = run(rooms, edges)
+        neighbour = result["sides"]["b:north|"]
+        for blocker, kept in (("cliff_face", False), ("boulder_field", False), ("ridge", False), ("steep_hillside", False), ("bramble", True), ("shore", True), ("forest_edge", True)):
+            self.assertEqual(sc.closes_corner(blocker), not kept, blocker)
+        taken = sc.small.join_kind(neighbour["blocker"], "fence", sc.JOIN_COURSES)
+        joined = [j for j in neighbour.get("joins", []) if j["opening"] == "a:east|b:west"]
+        self.assertEqual(bool(joined), not sc.closes_corner(neighbour["blocker"]) or taken not in sc.JOIN_COURSES or taken == "hedgerow")
+
     def test_a_secret_is_drawn_as_its_enclosure_with_a_leaf_secret(self):
         world, result = self.setup(way="door", discovery={"secret": True, "hidden": True})
         rec = result["sides"]["a:east|b:west"]
@@ -724,6 +778,61 @@ class EntranceLook(unittest.TestCase):
         self.assertEqual((rec["entrance"]["frame"], rec["entrance"]["leaf"]), ("arch", "none"))
 
 
+KIT_ARCH = {"kind": "kit", "kit": "", "bars": False}
+
+
+class UnnamedArches(unittest.TestCase):
+    """FIX.1600 (3028 east): an archway in a fence, a hedge or a wood that no words and no door name is a plain gap in its course."""
+    KEY = "a:east|b:west"
+
+    def way(self, text_a="", text_b="", terrain="FIELD", name_b="", **more):
+        rooms = {"a": room(0, 0, terrain, text=text_a), "b": dict(room(1, 0, terrain, text=text_b), name=name_b)}
+        way = opening("a", "east", "b", "west", way="arch", arch=KIT_ARCH, **more)
+        return way, run(rooms, [way])[1]["sides"][self.KEY]
+
+    def stands(self, way, rec):
+        course = [types.SimpleNamespace(role="core", mesh="wall", u=u) for u in (1.0, 4.0)]
+        return sc.fr.arch_stands(way, course, 2.5, rec)
+
+    def test_an_arch_nobody_names_is_a_bare_gap_in_a_grown_or_fenced_course(self):
+        for terrain in ("FIELD", "FOREST", "BRUSH"):
+            way, rec = self.way("A cute little fence blocks your way north.", "To the west is a garden.", terrain)
+            with self.subTest(terrain=terrain):
+                self.assertIn(rec["enclosure"]["family"], sc.FIELD_FAMILIES)
+                self.assertEqual((rec["entrance"]["type"], rec["entrance"]["frame"]), ("gap", "none"))
+                self.assertFalse(self.stands(way, rec))
+
+    def test_an_arch_the_words_or_a_name_of_either_room_tell_keeps_its_frame(self):
+        for said in ({"text_a": "A tall arch rises here."}, {"text_b": "A tall arch rises here."}, {"name_b": "Before the Stone Arch"}):
+            way, rec = self.way(**said)
+            with self.subTest(said=said):
+                self.assertEqual((rec["entrance"]["type"], rec["entrance"]["frame"]), ("archway", "arch_open"))
+                self.assertTrue(self.stands(way, rec))
+
+    def test_a_doorway_the_words_put_on_the_side_keeps_its_frame(self):
+        way, rec = self.way("The only way out is the hole remaining from a door to the east.")
+        self.assertEqual(rec["entrance"]["type"], "archway")
+        self.assertTrue(self.stands(way, rec))
+
+    def test_a_door_either_room_speaks_of_keeps_its_frame(self):
+        way, rec = self.way("A cute little fence blocks your way north.", "The windows of the hut are broken and so is the door.")
+        self.assertEqual(rec["entrance"]["type"], "archway")
+        self.assertTrue(self.stands(way, rec))
+
+    def test_a_way_a_wall_kit_carries_keeps_its_doorway_whatever_the_course(self):
+        way = opening("a", "east", "b", "west", way="arch", arch=KIT_ARCH, doorway={"kit": "", "piece": "gate", "family": "worked"})
+        world = {"rooms": {"a": room(0, 0, "FIELD"), "b": room(1, 0, "FIELD")}}
+        for family in sc.FIELD_FAMILIES:
+            with self.subTest(family=family):
+                self.assertFalse(sc.unnamed_arch(world, way, "archway", family, ""))
+                self.assertTrue(sc.unnamed_arch(world, dict(way, doorway=None), "archway", family, ""))
+
+    def test_an_arch_in_a_wall_or_rock_is_not_judged(self):
+        way, rec = self.way(terrain="HILLS")
+        self.assertEqual((rec["entrance"]["type"], rec["entrance"]["frame"]), ("archway", "arch"))
+        self.assertTrue(self.stands(way, rec))
+
+
 class WallOpenings(unittest.TestCase):
     """MAPEDIT.1398 (Stone Passage 117618, the user: "it says opening in a stone wall. I see the opening, but not the wall"): a room on the open
     land whose words put its way through an opening in a built wall gets that wall on the way's side, the way an arch or a gap through it."""
@@ -811,6 +920,21 @@ class FieldRules(unittest.TestCase):
         rooms, edges = field_with_border("FIELD", "A muddy ditch runs along the north side.", 4)
         world, _ = run(rooms, edges)
         self.assertIn("ditch", sc.candidates(world, edges[0], drop=0.0)[0])
+
+    def test_a_way_into_a_hobbit_hole_from_a_street_lays_no_wall_course(self):
+        def street(hole, face="a", text="", **more):
+            portal = {"hole": hole, "face": face, "space": "space:made-up", "look": "door"}
+            way = dict(opening("a", "north", "b", "south", way="portal", **more), kind="drawn", passage="into-space", portal=portal,
+                       closure_a={"kind": "stone"}, closure_b={"kind": "stone"})
+            _, result = run({"a": room(0, 0, "CITY", text=text)}, [way])
+            return result["sides"][way["key"]]
+
+        for door in ({}, {"door": {"leaf": "plank", "flags": []}}):
+            self.assertTrue(sc.fr.free_arch(street(True, **door)), door)
+            self.assertEqual(street(True, **door)["enclosure"]["joins"], [])
+            self.assertFalse(sc.fr.free_arch(street(False, **door)), door)
+        self.assertFalse(sc.fr.free_arch(street(True, face=sc.portals.ACROSS)))
+        self.assertFalse(sc.fr.free_arch(street(True, text="A high stone wall runs along the north side.")))
 
     def test_opening_never_inherits_mound_from_neighbours_or_non_mound_words(self):
         for terrain in ("HILLS", "FOREST", "FIELD", "ROAD"):

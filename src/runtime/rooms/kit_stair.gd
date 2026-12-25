@@ -26,6 +26,17 @@ static func parts_of(kit: String) -> Array[Mesh]:
 			found.append(part)
 	return found
 
+static func step_of(kit: String) -> Mesh:
+	var kits := TypedRead.arr(table(), "kits")
+	return parts_of(kit if kits.has(kit) else TypedRead.text_of(kits[0]))[0]
+
+static func stone_of(view: MapRoomView) -> Color:
+	return view.wall_rock(view.masonry if WallKits.packs().has(view.masonry) else "worked")
+
+static func material(view: MapRoomView) -> Material:
+	var step: Mesh = step_of(view.wall_kit)
+	return view.kit_material(step) if TypedRead.arr(table(), "kits").has(view.wall_kit) else Palette.as_colour(step, 0, stone_of(view))
+
 static func draws(kit: String, kind: String, material: String, finish: String, reach: float, size: Vector2, up: bool) -> bool:
 	return kind == "stairs" and material == "stone" and finish == WayShape.FINISHED and TypedRead.arr(table(), "kits").has(kit) \
 		and steps(reach, run_of(size, up)) > 0 and files().all(func(path: String) -> bool: return ResourceLoader.exists(path))
@@ -104,3 +115,26 @@ static func lay_newels(tool: SurfaceTool, part: Mesh, size: Vector2) -> void:
 	var half := part.get_aabb().end * scale
 	for side: float in [-1.0, 1.0]:
 		GpuReadback.append(tool, part, 0, Transform3D(Basis.from_scale(Vector3.ONE * scale), Vector3(side * (size.x / 2.0 - half.x), 0.0, start_of(size, true) + half.z)))
+
+static func solid_flight(part: Mesh, reach: float, size: Vector2, landing: float, courses: int, under: bool) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var count := steps(reach, size.y)
+	var tread := size.y / count
+	var rise := reach / count
+	var past := ceili(landing / tread)
+	var nose := 0.0 if under else number("in_rooms", "nose")
+	for column: int in count + past:
+		var from := column * tread if column < count else size.y + (column - count) * landing / past
+		var deep := tread if column < count else landing / past
+		var highest := mini(column, count - 1)
+		for course: int in range(-courses, highest + 1):
+			var low := rise * 0.1 if under and course == highest and column < count else 0.0
+			var out := nose if course == highest and column < count else 0.0
+			lay_block(tool, part, AABB(Vector3(-size.x / 2.0, course * rise, from - out), Vector3(size.x, rise - low, deep + out)))
+	return GpuReadback.made(tool)
+
+static func lay_block(tool: SurfaceTool, part: Mesh, space: AABB) -> void:
+	var box := part.get_aabb()
+	var basis := Basis(Vector3.UP, PI) * Basis.from_scale(space.size / box.size)
+	GpuReadback.append(tool, part, 0, Transform3D(basis, space.get_center() - basis * box.get_center()))

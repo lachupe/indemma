@@ -68,7 +68,7 @@ func run() -> void:
 	var classes: Dictionary = {}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 294
-	for id: String in map.rooms:
+	for id: String in map.room_table.ids():
 		var before: MapRoomView = build(map, overlay, id, off)
 		var after: MapRoomView = build(map, overlay, id, shipped)
 		var was: Dictionary = batches(before)
@@ -147,7 +147,7 @@ func run() -> void:
 		after.free()
 	check(same.is_empty(), "Near is today: the rooms' own pieces as with the dial off (places, colours, full size), the extras at nothing: %s" % [same.slice(0, 8)])
 	check(shrinking.is_empty(), "No piece is bigger farther off (an extra once grown in): %s" % [shrinking.slice(0, 8)])
-	check(fewer.is_empty() and more_far > 0, "No room shows fewer pieces farther off, and %d of %d show more far than near: %s" % [more_far, map.rooms.size(), fewer.slice(0, 8)])
+	check(fewer.is_empty() and more_far > 0, "No room shows fewer pieces farther off, and %d of %d show more far than near: %s" % [more_far, map.room_table.size(), fewer.slice(0, 8)])
 	check(kept_out.is_empty() and extras > 0, "No extra of %d stands on the walkable cross, a road or a stairwell at any size it has: %s" % [extras, kept_out.slice(0, 8)])
 	check(unseen.is_empty(), "What the counts leave undrawn is at nothing before the next count: %s" % [unseen.slice(0, 8)])
 	check((levels["coarse"] as Array).is_empty() and int(levels["sized"]) > 0, "A batch's level is picked for no less than the largest size a piece of it has before the next count (%d sized): %s"
@@ -157,7 +157,7 @@ func run() -> void:
 	check((levels["jumps"] as Array).is_empty(), "Back and forth over one count's border, of the zoom or of the figure, a level stays as it is: %s" % [(levels["jumps"] as Array).slice(0, 6)])
 	for kind_class: int in [DistanceDial.TREE, DistanceDial.UNDERGROWTH, DistanceDial.STONE]:
 		check(int(classes.get(kind_class, 0)) > 0, "Some pieces are of class %s: %s" % [DistanceDial.NAMES[kind_class], classes])
-	print("Distance dial smoke: %d rooms, %d own pieces, %d extras; by class %s" % [map.rooms.size(), own, extras, classes])
+	print("Distance dial smoke: %d rooms, %d own pieces, %d extras; by class %s" % [map.room_table.size(), own, extras, classes])
 	off_means_off(map, overlay)
 	budget_only_lowers(map, overlay)
 	extras_are_a_prefix(map, overlay)

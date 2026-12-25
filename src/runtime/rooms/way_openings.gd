@@ -96,16 +96,15 @@ const NODE: String = "WayOpening"
 static func through(view: MapRoomView, step: Dictionary) -> Dictionary:
 	return way_between(view._catalogue, view.id, step)
 
-## through() for the room `id` of `catalogue`, whose view keeps its catalogue only while it is built.
 static func way_between(catalogue: MapCatalogue, id: String, step: Dictionary) -> Dictionary:
 	var other: String = str(step.get("room", ""))
-	if catalogue == null or catalogue.layout == null or not catalogue.rooms.has(id) or not catalogue.rooms.has(other):
+	if catalogue == null or catalogue.layout == null or not catalogue.room_table.has(id) or not catalogue.room_table.has(other):
 		return {}
 	var joining: int = 0
 	var hidden: int = 0
 	for pair: Array in [[id, other], [other, id]]:
 		for direction: String in ["up", "down"]:
-			if str(pair[1]) in ExitRule.of_room(catalogue.rooms, str(pair[0]), direction):
+			if str(pair[1]) in catalogue.room_table.leads(str(pair[0]), direction):
 				joining += 1
 				if DiscoveryPolicy.of(catalogue).way_unknown(catalogue, str(pair[0]), direction):
 					hidden += 1
@@ -130,7 +129,7 @@ static func way_between(catalogue: MapCatalogue, id: String, step: Dictionary) -
 		return {"along": float(border.get("along", 0.0)) if ledge else 0.0, "width": width,
 			"rise": absf(float(border.get("rise", rise))), "ledge": ledge, "kind": kind,
 			"on_face": ledge and str(border.get("lay", "flank")) == "face", "lower": lower, "upper": upper,
-			"mine": mined_by(catalogue, str(candidate[0]), str(candidate[1])), "door": "door" if "DOOR" in exit.get("flags", []) else "", "door_room": str(candidate[0]), "door_dir": str(candidate[1]), "secret": DiscoveryPolicy.secret_of(catalogue, str(candidate[0]), str(candidate[1]))}
+			"mine": mined_by(catalogue, str(candidate[0]), str(candidate[1])), "door": "door" if "DOOR" in exit.get("flags", []) else "", "door_room": str(candidate[0]), "door_dir": str(candidate[1]), "secret": KnownWays.secret_of(catalogue, str(candidate[0]), str(candidate[1]))}
 	return {}
 
 ## Whether the bake called the higher room of the way room `id` leaves by `direction` a mine's (the edge's `way.mine`): the timbered opening.

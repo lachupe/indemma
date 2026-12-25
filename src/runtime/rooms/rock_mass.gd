@@ -263,6 +263,12 @@ static func rock_material(base: Color, stone: String = "") -> ShaderMaterial:
 			material.set_shader_parameter(parameter, maps[parameter])
 	return material
 
+static func pictures() -> PackedStringArray:
+	var out := PackedStringArray(MAPS.values())
+	for maps: Dictionary in STONE_MAPS.values():
+		out.append_array(PackedStringArray(maps.values()))
+	return out
+
 ## The pictures of `stone` (STONE_MAPS; "" the land's rock, MAPS) by shader parameter, read once; empty where any is not installed.
 static func maps_of(stone: String) -> Dictionary:
 	var key: String = MAPS_KEY + (" " + stone if not stone.is_empty() else "")

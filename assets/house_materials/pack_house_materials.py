@@ -123,30 +123,33 @@ def grid(layers, columns):
     return np.vstack([np.hstack(layers[i:i + columns]) for i in range(0, len(layers), columns)])
 
 
+def layer_sheets(layer, source, size):
+    ident, make = layer["id"], layer.get("make", {})
+    sheets = [channel(source, ident, *want, size, flat) for want, flat in (
+        (("color", "RGB"), None), (("height", "L"), (128,)), (("normal", "RGB"), (128, 128, 255)),
+        (("occlusion", "L"), (255,)), (("rough", "L"), (200,)))]
+    colour, height, normal, occlusion, rough = [
+        healed(windowed(s, make.get("top", 0.0), make.get("blend", 0.0)), make.get("heal", ())) for s in sheets]
+    colour = graded(colour, make)
+    height, occlusion = (np.clip(flattened(s, make.get("even", 0.0), make.get("patch", PATCH)), 0.0, 1.0) for s in (height, occlusion))
+    if "open" in make:
+        occlusion = opened(occlusion, make["open"])
+    low, high = make.get("rough", (0.0, 1.0))
+    rough = low + rough * (high - low)
+    mean = colour.mean((0, 1))
+    print("%-24s mean %.3f %.3f %.3f  spread %.3f  rough %.2f" % (ident, *mean, colour.mean(2).std(), rough.mean()))
+    return (np.round(np.dstack([colour, levelled(height, make.get("joints", 0.35))]) * 255).astype(np.uint8),
+            np.round(np.dstack([normal[:, :, :2], occlusion, rough]) * 255).astype(np.uint8))
+
+
 def main():
     out, source = sys.argv[1], sys.argv[2:]
     with open(TABLE, encoding="utf-8") as f:
         table = json.load(f)
     pack = table["pack"]
     size, columns = int(pack["size"]), int(pack["columns"])
-    albedo, normals = [], []
-    for layer in table["layers"]:
-        ident, make = layer["id"], layer.get("make", {})
-        sheets = [channel(source, ident, *want, size, flat) for want, flat in (
-            (("color", "RGB"), None), (("height", "L"), (128,)), (("normal", "RGB"), (128, 128, 255)),
-            (("occlusion", "L"), (255,)), (("rough", "L"), (200,)))]
-        colour, height, normal, occlusion, rough = [
-            healed(windowed(s, make.get("top", 0.0), make.get("blend", 0.0)), make.get("heal", ())) for s in sheets]
-        colour = graded(colour, make)
-        height, occlusion = (np.clip(flattened(s, make.get("even", 0.0), make.get("patch", PATCH)), 0.0, 1.0) for s in (height, occlusion))
-        if "open" in make:
-            occlusion = opened(occlusion, make["open"])
-        low, high = make.get("rough", (0.0, 1.0))
-        rough = low + rough * (high - low)
-        albedo.append(np.round(np.dstack([colour, levelled(height, make.get("joints", 0.35))]) * 255).astype(np.uint8))
-        normals.append(np.round(np.dstack([normal[:, :, :2], occlusion, rough]) * 255).astype(np.uint8))
-        mean = colour.mean((0, 1))
-        print("%-24s mean %.3f %.3f %.3f  spread %.3f  rough %.2f" % (ident, *mean, colour.mean(2).std(), rough.mean()))
+    sheets = [layer_sheets(layer, source, size) for layer in table["layers"]]
+    albedo, normals = [sheet[0] for sheet in sheets], [sheet[1] for sheet in sheets]
     for name, layers in ((pack["albedo"], albedo), (pack["normals"], normals)):
         tmp = os.path.join(out, name + ".new")
         Image.fromarray(grid(layers, columns), "RGBA").save(tmp, format="WEBP", quality=92, method=4)

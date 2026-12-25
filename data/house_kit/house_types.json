@@ -36,6 +36,14 @@
   "mume:2476211": {"type": "shop", "room": "11497", "why": "Its name says 'armoury', a store. The text: armours 'on the wall behind the counter' and 'the items on display', so it sells them."},
   "mume:4483342": {"type": "barn", "room": "108509", "why": "Its name says only 'a simple building'. The text: 'only three walls to allow horses to easily enter from the west', bridles, saddles, a water trough."},
   "mume:13975539": {"type": "farmhouse", "room": "120601", "why": "One building of two rooms, 'large barn' and 'expansive farmhouse'. The lived-in half decides: a fire, a kitchen and living quarters need a chimney and windows."},
-  "mume:5498344": {"type": "barracks", "room": "5094", "why": "Its name says only 'old stone building'. The text: rotten cots with rusted spears beside them, in a castle's yard."}
+  "mume:5498344": {"type": "barracks", "room": "5094", "why": "Its name says only 'old stone building'. The text: rotten cots with rusted spears beside them, in a castle's yard."},
+  "mume:3509168": {"type": "house", "room": "3884", "why": "Its name says 'meeting room', a room. The text: 'This is where Fornost's magistrates gather, debate, and sometimes even come to a decision', north of Market Square (3885)."},
+  "mume:2111468": {"type": "house", "room": "3898", "why": "Its name names a guild, not a building. The text: 'This is the place where martial skills are learned and perfected' and 'A staircase leads up to a room', a house of its own."},
+  "mume:8932689": {"type": "house", "room": "102588", "why": "Its name names a palace, not a house. The text: 'The inside of this palace also looks unfinished ... the main rooms are further south'."}
+ },
+ "open": {
+  "mume:12294030": {"room": "3874", "why": "A street: 'as the street reaches the thick walls of fornost's garrison, it makes a sharp turn to the east. a large canopy shelters the corner'. No canopy model exists yet; draw none."},
+  "mume:149116": {"room": "102587", "why": "An open garden: 'a large overgrown garden in front of a marble palace to the south ... a small path is leading towards the palace'."},
+  "mume:13090347": {"room": "102596", "why": "An open garden: 'this is a very nice garden with lots of flowers all arond ... almost every kind of flowers you can ever imagine in here'."}
  }
 }

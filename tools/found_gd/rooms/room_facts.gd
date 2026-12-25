@@ -43,15 +43,15 @@ static func said_up_a_tree(overlay: MapOverlay, room_id: String) -> Variant:
 const CLIMBED: StringName = &"climbed"
 
 static func climbed_into_tree(catalogue: MapCatalogue, room_id: String) -> bool:
-	var rooms: int = catalogue.rooms.size()
+	var rooms: int = catalogue.room_table.size()
 	var held: Variant = catalogue.derived_get(CLIMBED, 0)
 	var kept: Dictionary = held if held != null else {}
 	var found: Dictionary = kept.get("found", {}) if int(kept.get("rooms", -1)) == rooms else {}
 	if int(kept.get("rooms", -1)) != rooms:
-		for id: String in catalogue.rooms:
+		for id: String in catalogue.room_table.ids():
 			if catalogue.field(id, "terrain", "") != "FOREST":
 				continue
-			for target: String in ExitRule.of_room(catalogue.rooms, id, "up"):
+			for target: String in catalogue.room_table.leads(id, "up"):
 				if catalogue.field(target, "terrain", "") == "FOREST":
 					found[target] = true
 		catalogue.derived_set(CLIMBED, 0, {"rooms": rooms, "found": found})
@@ -65,10 +65,10 @@ static func climbed_into_tree(catalogue: MapCatalogue, room_id: String) -> bool:
 
 static func elsewhere_way(catalogue: MapCatalogue, neighbor: String, back: int, id: String, laid: MapLayout) -> bool:
 	var way: Dictionary = catalogue.exits_of(neighbor).get(Grid.SIDES[back], {})
-	if not MapPresentation.visible_exit(way) or id in way.get("outgoing", []):
+	if not MapPresentation.visible_exit(way) or id in catalogue.known_outgoing(neighbor, Grid.SIDES[back]):
 		return false
 	var across: Array = laid.beside(neighbor, back)
-	return across.size() > 1 and (way.get("outgoing", []) as Array).any(func(target: Variant) -> bool: return str(target) in across)
+	return across.size() > 1 and catalogue.known_outgoing(neighbor, Grid.SIDES[back]).any(func(target: Variant) -> bool: return str(target) in across)
 
 static func climb_side(layout: MapLayout, id: String) -> int:
 	if layout == null or not LandRead.has_ledge(layout, id):
@@ -86,7 +86,7 @@ static func way_partner(catalogue: MapCatalogue, room_id: String, side: int, tar
 			return str(target)
 	var back: String = Grid.SIDES[(side + 2) % 4]
 	for other: Variant in next:
-		if room_id in ((catalogue.exits_of(str(other)).get(back, {}) as Dictionary).get("outgoing", []) as Array):
+		if room_id in catalogue.known_outgoing(str(other), back):
 			return str(other)
 	return ""
 
@@ -100,13 +100,12 @@ static func side_facts(catalogue: MapCatalogue, room_id: String) -> Array[Dictio
 
 static func _side_facts_body(catalogue: MapCatalogue, room_id: String) -> Array[Dictionary]:
 	var layout: MapLayout = catalogue.layout
-	var exits: Dictionary = catalogue.exits_of(room_id)
 	var lists: Array = []
 	for side: int in range(4):
 		lists.append(layout.beside(room_id, side))
 	var facts: Array[Dictionary] = []
 	for side: int in range(4):
-		var targets: Array = (exits.get(Grid.SIDES[side], {}) as Dictionary).get("outgoing", [])
+		var targets: Array = catalogue.known_outgoing(room_id, Grid.SIDES[side])
 		var partner: String = way_partner(catalogue, room_id, side, targets, lists)
 		var along: float = RoomSpots.way_along(layout, room_id, side, targets, partner, lists)
 		facts.append({"beside": lists[side], "lists": lists, "targets": targets, "partner": partner, "along": along,
@@ -167,14 +166,14 @@ static func arch_word(catalogue: MapCatalogue, id: String, side: int) -> String:
 	return str(arch_reading(catalogue, id, side).get("word", ""))
 
 static func way_prop(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> Dictionary:
-	if catalogue == null or overlay == null or side < 0 or side > 3 or not catalogue.rooms.has(id):
+	if catalogue == null or overlay == null or side < 0 or side > 3 or not catalogue.room_table.has(id):
 		return {}
 	var direction: String = MapPresentation.SIDES[side]
 	var found: Dictionary = overlay.opening_on(catalogue, id, direction)
 	if not found.is_empty():
 		return found
 	var far: String = RoomWays.far_end(catalogue, id, direction)
-	if far.is_empty() or far == id or not catalogue.rooms.has(far):
+	if far.is_empty() or far == id or not catalogue.room_table.has(far):
 		return {}
 	return overlay.opening_on(catalogue, far, MapPresentation.opposite(direction))
 
@@ -193,17 +192,17 @@ static func way_reading(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	return said
 
 static func portcullis_on(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> bool:
-	if catalogue == null or overlay == null or side < 0 or side > 3 or not catalogue.rooms.has(id):
+	if catalogue == null or overlay == null or side < 0 or side > 3 or not catalogue.room_table.has(id):
 		return false
 	var direction: String = MapPresentation.SIDES[side]
 	if PropNames.kind_of(str(overlay.opening_on(catalogue, id, direction).get("prop", ""))) == "portcullis":
 		return true
 	var far: String = RoomWays.far_end(catalogue, id, direction)
-	return not far.is_empty() and far != id and catalogue.rooms.has(far) \
+	return not far.is_empty() and far != id and catalogue.room_table.has(far) \
 		and PropNames.kind_of(str(overlay.opening_on(catalogue, far, MapPresentation.opposite(direction)).get("prop", ""))) == "portcullis"
 
 static func arch_reading(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
-	if catalogue == null or side < 0 or side > 3 or not catalogue.rooms.has(id):
+	if catalogue == null or side < 0 or side > 3 or not catalogue.room_table.has(id):
 		return {}
 	var arch_rx: RegEx = any_of(ARCH_WORDS)
 	var ruin_rx: RegEx = any_of(RUIN_ARCH_WORDS)
@@ -247,14 +246,14 @@ static func side_records(catalogue: MapCatalogue, room_id: String) -> Dictionary
 	var secrets: Array = []
 	for side: int in range(4):
 		var entry: Variant = exits.get(Grid.SIDES[side], {})
-		var targets: Array = (entry as Dictionary).get("outgoing", []) if entry is Dictionary else []
+		var targets: Array = catalogue.known_outgoing(room_id, Grid.SIDES[side])
 		var own_secret: bool = entry is Dictionary and not (entry as Dictionary).is_empty() and MapPresentation.secret_door(entry)
 		var back: String = Grid.SIDES[(side + 2) % 4]
 		var depends: Array = [[room_id, Grid.SIDES[side]]] if own_secret else []
 		var open_back: Array = []
 		for other: Variant in lists[side]:
 			var theirs: Variant = catalogue.exits_of(str(other)).get(back, {})
-			if not theirs is Dictionary or not room_id in ((theirs as Dictionary).get("outgoing", []) as Array):
+			if not room_id in catalogue.known_outgoing(str(other), back):
 				continue
 			if MapPresentation.secret_door(theirs):
 				depends.append([str(other), back])

@@ -113,7 +113,7 @@ def space_record(layout, space):
             "door_look": str(record.get("door_look", "")), "front_to": str(ml.front_way(layout, space).get("to", "")),
             "members": strs(record.get("members", [])), "front": str(record.get("front", {}).get("room", "")),
             "claimed": strs(record.get("claimed", [])), "has_claimed": "claimed" in record, "origin": str(record.get("origin", "")),
-            "legend_house": space_schema.legend_house(record), "house_model": house_model(layout, space)}
+            "legend_house": space_schema.legend_house(record), "legend_garden": bool(record.get("legend_garden", False)), "house_model": house_model(layout, space)}
 
 
 def front_view(front):

@@ -41,6 +41,19 @@ class FootprintLevels(unittest.TestCase):
         w = World().room("1", 0, 0, 10.0).room("2", 1, 0, 11.5).room("3", 2, 1, 30.0)
         self.assertEqual(w.level({"footprint": FOOT, "front": "1"})[:2], (10.0, "front open"))
 
+    def test_a_front_room_standing_on_the_footprint_gives_its_floor_over_the_rooms_beside(self):
+        w = World().room("1", 0, 1, 10.0).room("2", 1, 0, 13.0).room("3", 2, 1, 6.0)
+        self.assertEqual(w.level({"footprint": FOOT, "front": "1"})[:2], (10.0, "front on it"))
+
+    def test_a_front_room_standing_on_it_a_storey_up_is_not_on_its_ground(self):
+        w = World().room("1", 0, 1, 30.0).room("2", 1, 0, 13.0)
+        w.storeys["1"] = 1
+        self.assertEqual(w.level({"footprint": FOOT, "front": "1"})[:2], (13.0, "open agree"))
+
+    def test_a_hands_ground_room_wins_over_a_front_room_standing_on_it(self):
+        w = World().room("1", 0, 1, 10.0).room("2", 1, 0, 13.0)
+        self.assertEqual(w.level({"footprint": FOOT, "front": "1", "ground_room": "2"})[:2], (13.0, "ground room by hand"))
+
     def test_a_hands_ground_room_gives_its_floor_over_the_front_room(self):
         w = World().room("1", 0, 0, 4.8).room("2", 1, 0, 8.4)
         self.assertEqual(w.level({"footprint": FOOT, "front": "1", "ground_room": "2"})[:2], (8.4, "ground room by hand"))
@@ -77,6 +90,19 @@ class FootprintLevels(unittest.TestCase):
         w = World().room("9", 5, 5, 3.0)
         self.assertEqual(w.level({"footprint": FOOT, "front": "9", "front_at": (0.5, 1.0)}, land=8.25)[:2], (8.25, "land at the front Portal"))
 
+    def test_a_front_room_up_a_tree_has_no_ground_and_the_open_room_beside_gives_the_level(self):
+        w = World().room("1", 0, 0, 5.0).room("2", 1, 0, 0.5)
+        del w.rooms["1"], w.blocks["1"]
+        self.assertEqual(w.level({"footprint": FOOT, "front": "1", "front_at": (0.5, 0.5)}, land=0.25)[:2], (0.5, "open agree"))
+        del w.rooms["2"], w.blocks["2"]
+        self.assertEqual(w.level({"footprint": FOOT, "front": "1", "front_at": (0.5, 0.5)}, land=0.25)[:2], (0.25, "land at the front Portal"))
+
+    def test_a_space_that_is_its_front_room_stands_on_the_deck_of_a_front_up_a_tree(self):
+        spec = {"s": {"by": "room", "display": "portal", "front": "1", "front_at": None}}
+        fixed = {"1": {"floor": 9.25, "kind": "aloft"}}
+        out, _settled, _report = fl.final({}, spec, {}, {}, {}, BOX, {}, None, None, lambda rooms: None, fixed)
+        self.assertEqual(out["s"]["level"], 9.25)
+
     def test_a_footprint_no_rule_reaches_is_listed(self):
         w = World()
         level, _by, unlevelled = w.level({"footprint": FOOT})
@@ -93,11 +119,38 @@ class FootprintLevels(unittest.TestCase):
         self.assertEqual(w.level({"by": "room", "front": "1", "footprint": []})[:2], (6.5, "room"))
         self.assertEqual(w.level({"footprint": FOOT}, miniatures={"s": 3.0})[:2], (3.0, "miniature"))
 
+    def test_a_footprint_entered_off_a_deck_up_a_tree_is_at_the_deck_not_at_the_land_under_it(self):
+        w = World().room("1", 0, 0, 1.0)
+        spec = {"s": {"by": "cells", "display": "portal", "front": "9", "front_at": (0.0, 0.0), "footprint": FOOT}}
+        for kind, level in (("aloft", 9.25), ("bridge", 1.0)):
+            out, _by, _u = fl.levels(spec, w.rooms, w.blocks, BOX, w.storeys, {}, lambda r, s: 0.0, lambda e, n: 0.0, {"9": {"floor": 9.25, "kind": kind}})
+            self.assertEqual(out["s"]["level"], level)
+
     def test_open_rooms_left_more_than_a_step_off_are_listed_with_their_letters(self):
         w = World().room("1", 0, 0, 10.0).room("2", 1, 0, 20.0).room("9", 5, 5, 18.0)
         spec = {"s": {"by": "cells", "display": "portal", "front": "9", "front_at": None, "footprint": FOOT}}
         out, by, _u = fl.levels(spec, w.rooms, w.blocks, BOX, w.storeys, {}, lambda r, s: 0.0, lambda e, n: 0.0)
         self.assertEqual(fl.left_off(spec, w.rooms, w.blocks, BOX, w.storeys, out, by), {"s": {"1": (-10.0, "F")}})
+
+    def off(self, w, space, miniatures=None, lifts=None):
+        spec = {"s": dict({"by": "cells", "display": "portal", "front": "", "front_at": None}, **space)}
+        out, by, _u = fl.levels(spec, w.rooms, w.blocks, BOX, w.storeys, miniatures or {}, lambda r, s: w.ends.get(r, 0.0), lambda e, n: 0.0)
+        return fl.left_off(spec, w.rooms, w.blocks, BOX, w.storeys, out, by, lifts)
+
+    def test_a_room_off_the_level_is_listed_whatever_rule_gave_the_level(self):
+        w = World().room("1", 0, 0, 10.0).room("2", 1, 0, 20.0).room("3", 2, 1, 20.0, sides="FFFC", end=0.0)
+        self.assertEqual(self.off(w, {"footprint": FOOT, "front": "1"}), {"s": {"2": (10.0, "F")}})
+
+    def test_a_room_beside_a_cell_another_room_stands_on_is_not_off_the_footprint(self):
+        w = World().room("1", 0, 1, 10.0).room("2", 0, 0, 20.0).room("3", 1, 0, 20.0)
+        self.assertEqual(self.off(w, {"footprint": FOOT, "front": "1"}), {"s": {"3": (10.0, "F")}})
+
+    def test_no_miniature_realised_room_or_room_off_its_ground_is_listed(self):
+        w = World().room("1", 0, 0, 10.0).room("2", 1, 0, 20.0)
+        self.assertEqual(self.off(w, {"footprint": FOOT}, miniatures={"s": 10.0}), {})
+        self.assertEqual(self.off(w, {"footprint": FOOT, "front": "1"}, lifts={"2": {"space": "x", "lift": 3.0}}), {})
+        w.rooms["2"]["level"] = 20.0
+        self.assertEqual(self.off(w, {"footprint": FOOT, "front": "1"}), {})
 
     def meets(self, w, space, miniatures=None, lifts=None):
         spec = {"s": dict({"by": "cells", "display": "portal", "front": "", "front_at": None}, **space)}

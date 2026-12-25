@@ -257,6 +257,20 @@ def append(kind: str, fields: dict | Callable[[list[dict]], dict] | None = None,
     return event
 
 
+def here(root=ROOT) -> dict:
+    try:
+        return {"worktree": place(root).get("worktree", "")}
+    except Exception:
+        return {}
+
+
+def emit(kind: str, fields: dict | None = None, root=ROOT, **named) -> dict | None:
+    try:
+        return append(kind, fields, root=root, **named)
+    except Exception:
+        return None
+
+
 def put_machine(snapshot: dict, store: Path | None = None, push: bool = True) -> None:
     store = store or store_root()
     relative = f"machines/{machine()}.json"

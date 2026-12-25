@@ -114,9 +114,9 @@ func check_drawer() -> void:
 	check(drawn("", "TUNNEL", "Sleeping Quarters", "roofed") == "built", "A roofed tunnel not named a cave is built, not rock")
 	check(drawn("", "CAVERN", "Canyon Floor", "open") == "built", "An open-sky cavern not named a cave is not rock")
 	check(drawn("", "CAVERN", "A Damp Cave", "open") == "natural", "An open-sky cavern named a cave stays rock")
-	check(CaveRule.default_family("CAVERN", "roofed") == "worked" and CaveRule.default_family("TUNNEL", "roofed") == "worked",
+	check(CaveRule.default_family("CAVERN", "roofed", false) == "worked" and CaveRule.default_family("TUNNEL", "roofed", false) == "worked",
 		"A roofed cavern or tunnel defaults to worked masonry")
-	check(CaveRule.default_family("CAVERN", "underground") == "natural" and CaveRule.default_family("TUNNEL", "underground") == "natural",
+	check(CaveRule.default_family("CAVERN", "underground", false) == "natural" and CaveRule.default_family("TUNNEL", "underground", false) == "natural",
 		"An underground cavern or tunnel defaults to natural masonry")
 	for sky: String in ["open", "roofed", "underground"]:
 		check(drawn("", "TUNNEL", "Confusion of Webs", sky, false, "natural", "", "", true) == "natural", "A tunnel up a tree is hollow under any sky: " + sky)

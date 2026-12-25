@@ -79,7 +79,7 @@ func lay_out(path: String, visual_path: String) -> Dictionary:
 	if not map_data.load_map(path):
 		return {"error": map_data.error}
 	perf("parse_ms", ms_since(started))
-	perf("rooms_total", map_data.rooms.size())
+	perf("rooms_total", map_data.room_table.size())
 	started = Time.get_ticks_usec()
 	var visuals := MapOverlay.new()
 	visuals.seeding = RoomSeeding.seeded_items
@@ -167,7 +167,7 @@ func play(map_path: String, overlay_path: String) -> bool:
 	profile("finish_")
 	var start: String = str(app.get("body_view").current)
 	perf("start_room", start)
-	perf("start_name", str(catalogue.rooms[start]["name"]).replace(" ", "_") if catalogue.rooms.has(start) else "n/a")
+	perf("start_name", catalogue.room_table.name_of(start).replace(" ", "_") if catalogue.room_table.has(start) else "n/a")
 	var window: Node = app.get("window")
 	var frame: String = str(window.get("active_frame"))
 	perf("start_frame", "world" if frame.is_empty() else frame)
@@ -294,7 +294,7 @@ func leg(tag: String, target: String, window: Node, catalogue: MapCatalogue, act
 	var layout: MapLayout = catalogue.layout
 	var from: String = str(app.get("body_view").current)
 	var frame_before: String = str(window.get("active_frame"))
-	var storey_before: int = layout.storey_of(from) if layout.has_method("storey_of") and catalogue.rooms.has(from) else 0
+	var storey_before: int = layout.storey_of(from) if layout.has_method("storey_of") and catalogue.room_table.has(from) else 0
 	var built_before: int = int(window.get("created_count"))
 	var cache_before: Dictionary[String, int] = shader_cache()
 	var viewport: RID = root.get_viewport_rid()
@@ -314,7 +314,7 @@ func leg(tag: String, target: String, window: Node, catalogue: MapCatalogue, act
 	var moved: bool = bool(action.call()) if action.is_valid() else bool(app.navigator.request_room(target))
 	var step_ms: float = ms_since(at)
 	var frame_after: String = str(window.get("active_frame"))
-	var storey_after: int = layout.storey_of(target) if layout.has_method("storey_of") and catalogue.rooms.has(target) else 0
+	var storey_after: int = layout.storey_of(target) if layout.has_method("storey_of") and catalogue.room_table.has(target) else 0
 	var kind: String = "step"
 	if frame_after != frame_before:
 		if frame_after.is_empty():
@@ -335,7 +335,7 @@ func leg(tag: String, target: String, window: Node, catalogue: MapCatalogue, act
 	var render_gpu: Array[float] = []
 	var settled_ms: float = -1.0
 	var near: Array = []
-	if window.has_method("window_rooms") and catalogue.rooms.has(target):
+	if window.has_method("window_rooms") and catalogue.room_table.has(target):
 		for room: String in window.call("window_rooms", target, float(int(window.get("radius"))) * Grid.SIZE):
 			if catalogue.drawn(room):
 				near.append(room)
@@ -446,7 +446,7 @@ func discovery_legs(reveals: PackedStringArray, window: Node, catalogue: MapCata
 	for id: String in reveals:
 		hidden[id.trim_prefix("local:")] = true
 	var rooms: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if not hidden.has(id):
 			rooms[id] = {"src": "live"}
 	var data: Dictionary = (knowledge as Node).get("data")
@@ -465,7 +465,7 @@ func discovery_legs(reveals: PackedStringArray, window: Node, catalogue: MapCata
 	for index: int in range(reveals.size()):
 		var id: String = reveals[index].trim_prefix("local:")
 		await leg("reveal%d_" % (index + 1), id, window, catalogue, func() -> bool:
-			if not catalogue.rooms.has(id) or not DiscoveryPolicy.of(catalogue).visit(id):
+			if not catalogue.room_table.has(id) or not DiscoveryPolicy.of(catalogue).visit(id):
 				return false
 			var ids: Array[String] = [id]
 			app.discovery.queue_discovery_refresh(ids)
@@ -476,7 +476,7 @@ func discovery_legs(reveals: PackedStringArray, window: Node, catalogue: MapCata
 		return true)
 
 func look_legs(look: String, window: Node, catalogue: MapCatalogue) -> void:
-	if not catalogue.rooms.has(look) or app.camera_controller == null:
+	if not catalogue.room_table.has(look) or app.camera_controller == null:
 		perf("look_at_target", "n/a")
 		return
 	await leg("look_at_", look, window, catalogue)
@@ -528,7 +528,7 @@ func cache_report(tag: String) -> void:
 
 func storey_pair(catalogue: MapCatalogue, start: String) -> Array:
 	var layout: MapLayout = catalogue.layout
-	if not layout.has_method("storey_of") or not catalogue.rooms.has(start):
+	if not layout.has_method("storey_of") or not catalogue.room_table.has(start):
 		return []
 	var level: int = layout.storey_of(start)
 	var queue: Array[String] = [start]
@@ -538,8 +538,8 @@ func storey_pair(catalogue: MapCatalogue, start: String) -> Array:
 		var here: String = queue[head]
 		head += 1
 		for direction: String in DIRECTIONS:
-			for there: String in ExitRule.of_room(catalogue.rooms, here, direction):
-				if seen.has(there) or not catalogue.rooms.has(there) or not catalogue.mapped(there) \
+			for there: String in catalogue.room_table.leads(here, direction):
+				if seen.has(there) or not catalogue.room_table.has(there) or not catalogue.mapped(there) \
 						or MapPresentation.is_deathtrap(catalogue, there) or layout.frame_of(there) != MapLayout.WORLD:
 					continue
 				if direction in ["up", "down"] and layout.storey_of(here) == level and layout.storey_of(there) != level:
@@ -598,7 +598,7 @@ func walk(catalogue: MapCatalogue, window: Node, steps: int) -> void:
 		heading = next[0]
 		here = target
 		visits[here] = int(visits.get(here, 0)) + 1
-		storeys[catalogue.coordinate(here).z] = true
+		storeys[catalogue.room_table.coordinate(here).z] = true
 		var frames_this: Array[float] = []
 		var streamed: Dictionary = await stream(window, 600, frames_this, frame_ms)
 		stream_frame_ms.append_array(frames_this)
@@ -623,7 +623,7 @@ func choose(catalogue: MapCatalogue, here: String, heading: String, visits: Dict
 	var best: Array = []
 	var best_score: int = 1 << 30
 	for direction: String in DIRECTIONS:
-		for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
+		for target: String in catalogue.room_table.leads(here, direction):
 			if not catalogue.mapped(target) or MapPresentation.is_deathtrap(catalogue, target):
 				continue
 			var score: int = int(visits.get(target, 0)) * 10 + (0 if direction == heading else 1) + (2 if direction in ["up", "down"] else 0)

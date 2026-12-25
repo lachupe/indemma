@@ -313,7 +313,7 @@ static func pond_words() -> RegEx:
 	return WordLists.rx("ground_edges.POND_WORDS")
 
 static func marshiness(catalogue: MapCatalogue, id: String) -> float:
-	if catalogue.field(id, "terrain", "") != "SHALLOW":
+	if PlaceFloor.water_terrain(catalogue, id) != "SHALLOW":
 		return 0.0
 	if not BakeFolder.story_on():
 		return GroundKinds.MARSH_UNBAKED

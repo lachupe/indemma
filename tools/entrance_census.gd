@@ -82,23 +82,21 @@ static func make(catalogue: MapCatalogue, _overlay: MapOverlay, map_path: String
 			portals.append(entry)
 	return {"map": map_path.get_file(), "spaces": ids.size(), "portals": portals}
 
-## A room as the census tells it: id, overlay key, name, terrain, area, MMapper's cell and its description.
 static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String) -> Dictionary:
-	if not catalogue.rooms.has(id):
+	if not catalogue.room_table.has(id):
 		return {"id": id}
-	return {"id": id, "key": SpaceRead.key_of(layout, id), "name": str(catalogue.rooms[id].get("name", "")),
+	return {"id": id, "key": SpaceRead.key_of(layout, id), "name": catalogue.room_table.name_of(id),
 		"terrain": catalogue.field(id, "terrain", ""), "area": catalogue.field(id, "area", ""),
-		"mm": _plain(catalogue.rooms[id].get("map_position_enu", [])), "description": catalogue.field(id, "description", "")}
+		"mm": catalogue.room_table.position(id), "description": catalogue.field(id, "description", "")}
 
-## The exit of `id` in `direction`: its door name, exit flags and door flags; {} where the room has none.
 static func exit_of(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
-	if not catalogue.rooms.has(id):
+	if not catalogue.room_table.has(id):
 		return {}
-	var exit: Variant = (catalogue.rooms[id]["exits"] as Dictionary).get(direction)
+	var exit: Variant = catalogue.room_table.exits(id).get(direction)
 	if not exit is Dictionary:
 		return {}
 	return {"door": str((exit as Dictionary).get("door_name", "")), "flags": _plain((exit as Dictionary).get("flags", [])),
-		"door_flags": _plain((exit as Dictionary).get("door_flags", [])), "to": _plain((exit as Dictionary).get("outgoing", []))}
+		"door_flags": _plain((exit as Dictionary).get("door_flags", [])), "to": catalogue.room_table.outgoing(id, direction)}
 
 ## A value as JSON holds it: vectors as lists, names as strings.
 static func _plain(value: Variant) -> Variant:

@@ -13,6 +13,7 @@ import json
 import os
 import re
 
+from bake.room_rules.wall_kits import people_kit
 from bake.shared.words import home_named
 
 DIRS = {'n': 'north', 'e': 'east', 's': 'south', 'w': 'west'}
@@ -185,7 +186,8 @@ def kit_laid(ctx, built_by):
     """What the bake laid for a provenance.built_by row naming `built_by` ("dwarven", "mannish_bree"): the wall kits on the room's
     faces (the edge table's `kit_a`/`kit_b`, which WallKitRule.kit_for() decided) that are that people's, as "a, b"; "" where the
     faces carry none of them (the plain kit); None where the room has no faces with kit facts (the caller falls back).
-    A people's kits are the ones named for it: dwarven_ruined is dwarven, elven_house elven; a people with no kit has none."""
+    A people's kits are the ones named for it (dwarven_ruined is dwarven, elven_house elven) and the ones that stand in for them in a
+    place (wall_kits.json `places`: rivendell_house is elven); a people with no kit has none."""
     stem = (built_by.split() or [''])[0].split('_')[0]
     known, kits = False, set()
     for row in ctx.edge_rows:
@@ -197,7 +199,7 @@ def kit_laid(ctx, built_by):
                 kits.add(face['kit'])
     if not known:
         return None
-    mine = sorted(k for k in kits if stem and (k == stem or k.startswith(stem + '_')))
+    mine = sorted(k for k in kits if stem and (people_kit(k) + '_').startswith(stem + '_'))
     return ', '.join(mine)
 
 

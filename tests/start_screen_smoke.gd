@@ -3,9 +3,11 @@ extends "res://tests/test_support.gd"
 
 class FakeProbe extends MmapperProbe:
 	var asked: int = 0
+	var asked_url: String = ""
 
-	func probe(_url: String) -> void:
+	func probe(url: String) -> void:
 		asked += 1
+		asked_url = url
 		state = "probing"
 
 var failed: bool = false
@@ -121,8 +123,8 @@ func run() -> void:
 		and screen.online_choice.is_ancestor_of(screen.status) and screen.online_choice.is_ancestor_of(screen.link_picker)
 		and screen.offline_choice.is_ancestor_of(screen.offline_button) and screen.default_button() == screen.log_in_button,
 		"Play online holds the MMapper line and is the default; Play offline is its own choice")
-	check(screen.link_row.get_index() < screen.log_in_button.get_parent().get_index() and screen.link_picker.get_item_text(0) == "MMapper"
-		and screen.link_picker.get_item_text(1) == "Integrated MMapper core", "Proxy: MMapper / Integrated MMapper core, then Play online")
+	check(screen.link_row.get_index() < screen.log_in_button.get_parent().get_index() and screen.link_picker.get_item_text(0) == "Separate MMapper"
+		and screen.link_picker.get_item_text(1) == "Built-in core", "Proxy: Separate MMapper / Built-in core, then Play online")
 	check(probe.asked == 1 and "Looking" in screen.status.text, "the window looks for MMapper: '%s'" % screen.status.text)
 	check(link.opened == 0, "starting the game opens no link")
 	check(app.profiles_controller.profile_open(), "the window takes the world's keys as the profile screen does")
@@ -130,8 +132,8 @@ func run() -> void:
 
 	probe.finish(false)
 	await settle()
-	check("not running" in screen.status.text and screen.try_again_button.visible,
-		"MMapper not running: the message and Try again: '%s'" % screen.status.text)
+	check("No MMapper at 127.0.0.1:4243" in screen.status.text and screen.try_again_button.visible,
+		"MMapper not running: the message names the address, with Try again: '%s'" % screen.status.text)
 	check(screen.online_choice.is_ancestor_of(screen.try_again_button) and screen.default_button() == screen.offline_button
 		and screen.offline_button.get_meta(HudStyle.ROLE, &"") == &"primary" and screen.log_in_button.get_meta(HudStyle.ROLE, &"") == &"",
 		"Try again inside Play online, and Play offline, the route open, becomes the default")
@@ -162,7 +164,7 @@ func run() -> void:
 	check(link.opened == opened and probe.state == "probing", "Log in with MMapper not found looks again first")
 	probe.finish(false)
 	await settle()
-	check(link.opened == opened and screen.notice.visible and "MMapper did not answer" in screen.notice.text,
+	check(link.opened == opened and screen.notice.visible and "did not connect" in screen.notice.text and not "MMapper at" in screen.notice.text,
 		"still not there: nothing opens, and the window says so")
 	screen.log_in_button.pressed.emit()
 	await settle()
@@ -209,6 +211,79 @@ func run() -> void:
 		and "no library here" in screen.link_reason.text, "the core disabled, with why: '%s'" % screen.link_reason.text)
 	screen.show_link("websocket", "", true)
 	check(not screen.link_row.visible, "the web export has no picker")
+	start.show_link()
+	check(screen.address_row.visible and screen.address_host.text == LinkChoice.DEFAULT_MMAPPER_HOST
+		and int(screen.address_port.value) == LinkChoice.DEFAULT_MMAPPER_PORT and screen.address_row.get_index() == screen.link_row.get_index() + 1,
+		"with the separate MMapper the address and port stand under the picker with the saved values")
+	var asked: int = probe.asked
+	screen.address_host.text = "10.0.0.7"
+	screen.address_host.text_submitted.emit("10.0.0.7")
+	await settle()
+	check(app.connection_settings()["mmapper_host"] == "10.0.0.7" and app.mmapper_url == "ws://10.0.0.7:4243" and probe.asked == asked + 1,
+		"a typed address is the saved setting and is looked for at once: %s, %d looks" % [app.mmapper_url, probe.asked - asked])
+	screen.address_port.value = 5000
+	await settle()
+	check(app.connection_settings()["mmapper_port"] == 5000 and app.mmapper_url == "ws://10.0.0.7:5000" and probe.asked == asked + 2,
+		"a changed port is kept and looked for: %s" % app.mmapper_url)
+	screen.address_host.text_submitted.emit("10.0.0.7")
+	screen.address_host.focus_exited.emit()
+	await settle()
+	check(probe.asked == asked + 2, "a commit of what is already saved looks nowhere")
+	app.update_connection_settings({"mmapper_host": "192.168.1.5", "mmapper_port": 4300})
+	await settle()
+	check(screen.address_host.text == "192.168.1.5" and int(screen.address_port.value) == 4300 and probe.asked == asked + 3,
+		"a change made in Settings shows here, with one look: %s:%d, %d looks" % [screen.address_host.text, int(screen.address_port.value), probe.asked - asked])
+	probe.finish(false)
+	await settle()
+	check("192.168.1.5:4300" in screen.status.text and "check the address and port" in screen.status.text,
+		"a failed look names the address tried: '%s'" % screen.status.text)
+	check(LinkStatus.PROBE_WORDS["absent"][0] == "MMapper not running" and app.hud.link.reading() == LinkStatus.PROBE_WORDS["absent"],
+		"the top line keeps its short words")
+	screen.address_host.text = "10.8.8.8"
+	screen.address_port.get_line_edit().text = "4555"
+	screen.try_again_button.pressed.emit()
+	await settle()
+	check(probe.asked_url == "ws://10.8.8.8:4555" and app.connection_settings()["mmapper_port"] == 4555,
+		"Try again looks at the address and port that stand in the fields: %s" % probe.asked_url)
+	screen.address_host.grab_focus()
+	await settle()
+	check(screen.typing(), "the address field holds the focus")
+	screen.show_mmapper("probing")
+	screen.set_loading(true)
+	screen.set_loading(false)
+	check(screen.typing(), "state changes leave the focus with someone typing")
+	opened = link.opened
+	var enter := InputEventKey.new()
+	enter.pressed = true
+	enter.keycode = KEY_ENTER
+	root.push_input(enter)
+	await settle()
+	check(link.opened == opened and start.phase == "choose", "Enter in the address field does not log in")
+	screen.address_host.text = "10.9.9.9"
+	screen.address_port.get_line_edit().text = "4300"
+	screen.log_in_button.pressed.emit()
+	await settle()
+	check(app.mmapper_url == "ws://10.9.9.9:4300" and app.connection_settings()["mmapper_host"] == "10.9.9.9",
+		"Play online uses the address that stands in the field: %s" % app.mmapper_url)
+	screen.show_connecting("Connecting")
+	check(not screen.address_host.editable and not screen.address_port.editable, "while connecting the fields are held")
+	screen.open()
+	check(screen.address_host.editable and screen.address_port.editable, "and free again with the choices")
+	app.mmapper_cli_override = true
+	app.mmapper_url = "ws://10.1.1.1:9999"
+	var kept_host: String = str(app.connection_settings()["mmapper_host"])
+	start.show_link()
+	screen.address_host.text_submitted.emit("10.2.2.2")
+	check(screen.address_host.text == "10.1.1.1" and int(screen.address_port.value) == 9999 and not screen.address_host.editable
+		and not screen.address_port.editable and screen.address_note.visible and app.connection_settings()["mmapper_host"] == kept_host,
+		"with --mmapper= the fields show the address really used, read only, with why")
+	app.mmapper_cli_override = false
+	app.update_connection_settings({"mmapper_host": LinkChoice.DEFAULT_MMAPPER_HOST, "mmapper_port": LinkChoice.DEFAULT_MMAPPER_PORT})
+	await settle()
+	check(screen.address_host.editable and not screen.address_note.visible, "without it they are free")
+	screen.show_link("embedded", "")
+	check(not screen.address_row.visible, "with the built-in core the address and port are hidden")
+	screen.show_link("websocket", "")
 	var chosen: Array[String] = []
 	app.contexts.session.host_choose_link = func(kind: String) -> void: chosen.append(kind)
 	screen.link_picker.item_selected.emit(1)

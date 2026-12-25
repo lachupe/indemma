@@ -140,9 +140,9 @@ func map_checks() -> void:
 	var ids: Array[StringName] = []
 	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
-		if SpaceSchema.front_stair(record) in MapLayout.VERTICAL and catalogue.rooms.has(SpaceSchema.front_room(record)) \
-				and SpaceSchema.front_into(record) in ExitRule.of_room(catalogue.rooms, SpaceSchema.front_room(record), SpaceSchema.front_stair(record)) \
-				and SpaceSchema.front_room(record) in ExitRule.of_room(catalogue.rooms, SpaceSchema.front_into(record), "down" if SpaceSchema.front_stair(record) == "up" else "up"):
+		if SpaceSchema.front_stair(record) in MapLayout.VERTICAL and catalogue.room_table.has(SpaceSchema.front_room(record)) \
+				and SpaceSchema.front_into(record) in catalogue.room_table.leads(SpaceSchema.front_room(record), SpaceSchema.front_stair(record)) \
+				and SpaceSchema.front_room(record) in catalogue.room_table.leads(SpaceSchema.front_into(record), "down" if SpaceSchema.front_stair(record) == "up" else "up"):
 			ids.append(id)
 	var unseated: Array[StringName] = []
 	for id: StringName in ids:

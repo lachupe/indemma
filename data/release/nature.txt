@@ -108,8 +108,6 @@ naturekit/grass.glb
 naturekit/grass_large.glb
 naturekit/grass_leafs.glb
 naturekit/grass_leafsLarge.glb
-naturekit/lily_large.glb
-naturekit/lily_small.glb
 naturekit/log.glb
 naturekit/log_large.glb
 naturekit/mushroom_redGroup.glb

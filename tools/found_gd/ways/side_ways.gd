@@ -9,7 +9,7 @@ static func mark(way: Dictionary, layout: MapLayout, lo: String, hi: String, han
 static func side_joined(layout: MapLayout, a: String, b: String) -> bool:
 	for pair: Array in [[a, b], [b, a]]:
 		var side: int = GroundWays.side_toward(layout, str(pair[0]), str(pair[1]))
-		if str(pair[1]) in ExitRule.of_room(layout.rooms, str(pair[0]), MapPresentation.SIDES[side]):
+		if str(pair[1]) in layout.room_table.leads(str(pair[0]), MapPresentation.SIDES[side]):
 			return true
 	return false
 
@@ -17,9 +17,8 @@ static func mapped_ways(layout: MapLayout, a: String, b: String) -> Array[Dictio
 	var entries: Array[Dictionary] = []
 	for pair: Array in [[a, b], [b, a]]:
 		for direction: String in ["up", "down"]:
-			var entry: Dictionary = (layout.rooms[str(pair[0])]["exits"] as Dictionary).get(direction, {})
-			if str(pair[1]) in (entry.get("outgoing", []) as Array):
-				entries.append(entry)
+			if str(pair[1]) in layout.room_table.outgoing(str(pair[0]), direction):
+				entries.append(layout.room_table.exit_of(str(pair[0]), direction))
 	return entries
 
 static func mapped_door(layout: MapLayout, a: String, b: String) -> bool:

@@ -73,10 +73,9 @@ static func thing(index: int, line: String, name: Variant = null, count: int = 1
 	return {"index": index, "line": line, "name": name, "count": count, "container": keyword != null, "keyword": keyword,
 		"target": target if target != null else keyword, "state": full}
 
-## The room's objects, as MMapper sends them at the prompt after a room display.
 func contents(objects: Array) -> void:
 	var payload: Dictionary = {"seen": true, "entered": true, "objects": objects}
-	var server: String = str(app.catalogue.rooms[app.body_view.body_room].get("server_id", ""))
+	var server: String = app.catalogue.room_table.server_of(app.body_view.body_room)
 	if server.is_valid_int():
 		payload["serverId"] = int(server)
 	(app.link as OfflineLink).feed([[Protocol.MMAPPER_ROOM_CONTENTS, payload]])

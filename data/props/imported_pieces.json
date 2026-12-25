@@ -1497,6 +1497,7 @@
 			"item": 1,
 			"what": "crumbling stone archway of worn blocks on a broken paving",
 			"entrance": {
+				"arch": true,
 				"looks": [
 					"ruin"
 				],
@@ -2736,6 +2737,7 @@
 			"item": 2,
 			"what": "a free-standing archway of stacked skulls and long bones in dark mud: two piers and a round arch over a wide opening (docs/meshy_moria.md E8, the Cave of Skulls' \"archway made from Dwarven skulls\")",
 			"entrance": {
+				"arch": true,
 				"looks": [
 					"evil"
 				],
@@ -4146,6 +4148,7 @@
 			"item": 5,
 			"what": "short vaulted passage of grey dressed stone, moss and creepers on it, a cobbled floor through it (Meshy: \"A medieval stone arch...\"); the opening is the front (+Z)",
 			"entrance": {
+				"arch": true,
 				"looks": [
 					"ruin"
 				],
@@ -6120,6 +6123,7 @@
 			"item": 4,
 			"what": "an Elven stone arch, tall and slim, 4.5 m wide and 5 m tall with a pointed opening",
 			"entrance": {
+				"arch": true,
 				"looks": [
 					"arch_elven",
 					"city_gate_elven"
@@ -6137,6 +6141,7 @@
 			"item": 3,
 			"what": "a Mannish stone arch, 5 m wide, round-headed opening about 2.6 m wide, flat back and bottom",
 			"entrance": {
+				"arch": true,
 				"looks": [
 					"arch_mannish",
 					"city_gate_mannish"
@@ -6640,6 +6645,7 @@
 			"item": 5,
 			"what": "a great gate arch in a Numenorean wall, 6 m long, 6.5 m tall, round-headed gateway 4 x 5 m",
 			"entrance": {
+				"arch": true,
 				"looks": [
 					"city_gate_dunedain"
 				]
@@ -7226,28 +7232,6 @@
 			"what": "a young apple tree 3 m high on a stake, slim crown, green apples",
 			"sink": 0.18
 		},
-		"lcplants_reed_clump_a": {
-			"path": "res://assets/props/meshy-lcplants/Reed_Clump_A.glb",
-			"width": 1.6171,
-			"depth": 1.4505,
-			"height": 2.2,
-			"centre": true,
-			"kit": "lcplants-1116",
-			"item": 17,
-			"what": "a clump of tall reeds with purple plumes, about 2.2 m",
-			"sink": 0.24
-		},
-		"lcplants_reed_clump_b": {
-			"path": "res://assets/props/meshy-lcplants/Reed_Clump_B.glb",
-			"width": 1.9232,
-			"depth": 1.8365,
-			"height": 2.2,
-			"centre": true,
-			"kit": "lcplants-1116",
-			"item": 18,
-			"what": "a cattail clump about 2.2 m with brown seed heads",
-			"sink": 0.26
-		},
 		"lcplants_reed_clump_c": {
 			"path": "res://assets/props/meshy-lcplants/Reed_Clump_C.glb",
 			"width": 1.9702,
@@ -7258,17 +7242,6 @@
 			"item": 19,
 			"what": "a low rush clump about 1.2 m high with small seed sprays",
 			"sink": 0.15
-		},
-		"lcplants_reed_clump_d": {
-			"path": "res://assets/props/meshy-lcplants/Reed_Clump_D.glb",
-			"width": 1.6281,
-			"depth": 1.4416,
-			"height": 2.01,
-			"centre": true,
-			"kit": "lcplants-1116",
-			"item": 20,
-			"what": "a withered winter reed clump with straw stalks and pale plumes, about 2 m",
-			"sink": 0.22
 		},
 		"lcplants_vegetable_bed_bree": {
 			"path": "res://assets/props/meshy-lcplants/Vegetable_Bed_Bree.glb",
@@ -7400,61 +7373,6 @@
 			"kit": "lcplants-1116",
 			"item": 21,
 			"what": "a low sagging haycock of weathered hay, 1.3 m high",
-			"sink": 0.02
-		},
-		"lcplants_heather_clump_a": {
-			"path": "res://assets/props/meshy-lcplants/Heather_Clump_A.glb",
-			"width": 1.1152,
-			"depth": 1.0788,
-			"height": 0.7,
-			"centre": true,
-			"kit": "lcplants-1116",
-			"item": 24,
-			"what": "a dense dome of heather in purple-brown bloom, 0.7 m high",
-			"sink": 0.02
-		},
-		"lcplants_heather_clump_b": {
-			"path": "res://assets/props/meshy-lcplants/Heather_Clump_B.glb",
-			"width": 1.532,
-			"depth": 1.5118,
-			"height": 0.35,
-			"centre": true,
-			"kit": "lcplants-1116",
-			"item": 25,
-			"what": "a low spreading heather mat, 0.35 m high",
-			"sink": 0.02
-		},
-		"lcplants_heather_clump_c": {
-			"path": "res://assets/props/meshy-lcplants/Heather_Clump_C.glb",
-			"width": 1.3887,
-			"depth": 1.3121,
-			"height": 0.6,
-			"centre": true,
-			"kit": "lcplants-1116",
-			"item": 26,
-			"what": "a heather clump growing among grey stones, 0.6 m high",
-			"sink": 0.02
-		},
-		"lcplants_nettle_patch_a": {
-			"path": "res://assets/props/meshy-lcplants/Nettle_Patch_A.glb",
-			"width": 1.2659,
-			"depth": 1.1921,
-			"height": 0.9,
-			"centre": true,
-			"kit": "lcplants-1116",
-			"item": 29,
-			"what": "a dense upright stand of stinging nettles, 0.9 m high",
-			"sink": 0.02
-		},
-		"lcplants_nettle_patch_b": {
-			"path": "res://assets/props/meshy-lcplants/Nettle_Patch_B.glb",
-			"width": 1.1426,
-			"depth": 0.9691,
-			"height": 0.6,
-			"centre": true,
-			"kit": "lcplants-1116",
-			"item": 30,
-			"what": "a low sprawling nettle patch, 0.6 m high",
 			"sink": 0.02
 		},
 		"lcplants_niphredil_clump": {
@@ -8669,16 +8587,6 @@
 			"item": 5,
 			"what": "a clump of bracken, 1.2 m across, 1 m high"
 		},
-		"m1121_clover": {
-			"path": "res://assets/props/meshy-models-1121/Clover_Patch.glb",
-			"width": 0.6668,
-			"depth": 0.66,
-			"height": 0.2,
-			"centre": true,
-			"kit": "models-1121",
-			"item": 7,
-			"what": "a low patch of clover, 0.9 m across"
-		},
 		"m1121_dead_leaning": {
 			"path": "res://assets/props/meshy-models-1121/Tree_Dead_Leaning.glb",
 			"lod": [
@@ -8959,16 +8867,6 @@
 			"item": 3,
 			"what": "a tussock of coarse wild grass, 0.8 m across, 0.6 m high"
 		},
-		"m1121_wildflowers": {
-			"path": "res://assets/props/meshy-models-1121/Wildflowers_Meadow_Patch.glb",
-			"width": 1.3746,
-			"depth": 1.3487,
-			"height": 0.5,
-			"centre": true,
-			"kit": "models-1121",
-			"item": 6,
-			"what": "a small patch of wild meadow flowers, 1 m across"
-		},
 		"m1121_yew": {
 			"path": "res://assets/props/meshy-models-1121/Tree_Yew.glb",
 			"lod": [
@@ -9043,16 +8941,6 @@
 			"kit": "models-1121-light",
 			"item": 27,
 			"what": "light wattle fence run"
-		},
-		"m1121l_flower_patch": {
-			"path": "res://assets/props/meshy-models-1121-light/Light_Flower_Patch.glb",
-			"width": 1.4715,
-			"depth": 1.4258,
-			"height": 0.5,
-			"centre": true,
-			"kit": "models-1121-light",
-			"item": 16,
-			"what": "light flower patch (wildflowers, clover)"
 		},
 		"m1121l_gate_field": {
 			"path": "res://assets/props/meshy-models-1121-light/Light_Gate_Field.glb",
@@ -12798,11 +12686,11 @@
 			"item": 3,
 			"what": "low bilberry shrub about 35 cm tall with small oval leaves and a few ripe blue berries"
 		},
-		"tevy_heather_clump": {
-			"path": "res://assets/props/tevy-shrubs/Tevy_Heather_Clump.glb",
+		"tevy_heather_carpet": {
+			"path": "res://assets/props/tevy-shrubs/Tevy_Heather_Carpet.glb",
 			"lod": [
-				"res://assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD1.glb",
-				"res://assets/props/tevy-shrubs/Tevy_Heather_Clump_LOD2.glb"
+				"res://assets/props/tevy-shrubs/Tevy_Heather_Carpet_LOD1.glb",
+				"res://assets/props/tevy-shrubs/Tevy_Heather_Carpet_LOD2.glb"
 			],
 			"width": 0.7315,
 			"depth": 0.689,
@@ -12810,7 +12698,103 @@
 			"centre": true,
 			"kit": "tevy-shrubs",
 			"item": 4,
+			"drawn": 0.45,
 			"what": "flowering heather clump about 40 cm tall with dark green shoots and purple flower spikes"
+		},
+		"tevy_nettle_clump": {
+			"path": "res://assets/props/tevy-plants/Tevy_Nettle_Clump.glb",
+			"lod": [
+				"res://assets/props/tevy-plants/Tevy_Nettle_Clump_LOD1.glb",
+				"res://assets/props/tevy-plants/Tevy_Nettle_Clump_LOD2.glb"
+			],
+			"width": 0.4932,
+			"depth": 0.4314,
+			"height": 0.8973,
+			"centre": true,
+			"plant": true,
+			"drawn": 1.0,
+			"kit": "tevy-plants",
+			"item": 2,
+			"what": "a clump of stinging nettles, upright stems with toothed leaves"
+		},
+		"tevy_wildflower_patch": {
+			"path": "res://assets/props/tevy-plants/Tevy_Wildflower_Patch.glb",
+			"lod": [
+				"res://assets/props/tevy-plants/Tevy_Wildflower_Patch_LOD1.glb",
+				"res://assets/props/tevy-plants/Tevy_Wildflower_Patch_LOD2.glb"
+			],
+			"width": 1.189,
+			"depth": 1.1431,
+			"height": 0.5346,
+			"centre": true,
+			"plant": true,
+			"drawn": 0.5,
+			"kit": "tevy-plants",
+			"item": 3,
+			"what": "a meadow patch of grass with daisies, buttercups and clover"
+		},
+		"tevy_clover_patch": {
+			"path": "res://assets/props/tevy-plants/Tevy_Clover_Patch.glb",
+			"lod": [
+				"res://assets/props/tevy-plants/Tevy_Clover_Patch_LOD1.glb",
+				"res://assets/props/tevy-plants/Tevy_Clover_Patch_LOD2.glb"
+			],
+			"width": 0.4766,
+			"depth": 0.4264,
+			"height": 0.1594,
+			"centre": true,
+			"plant": true,
+			"drawn": 0.2,
+			"kit": "tevy-plants",
+			"item": 4,
+			"what": "a low patch of white clover"
+		},
+		"tevy_cattail_clump_sparse": {
+			"path": "res://assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse.glb",
+			"lod": [
+				"res://assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_LOD1.glb",
+				"res://assets/props/tevy-plants/Tevy_Cattail_Clump_Sparse_LOD2.glb"
+			],
+			"width": 1.898,
+			"depth": 1.858,
+			"height": 2.1991,
+			"base": 0.301,
+			"centre": true,
+			"plant": true,
+			"drawn": 1.6,
+			"kit": "tevy-plants",
+			"item": 5,
+			"what": "an open clump of cattails with brown seed heads"
+		},
+		"tevy_sedge_tuft": {
+			"path": "res://assets/props/tevy-plants/Tevy_Sedge_Tuft.glb",
+			"lod": [
+				"res://assets/props/tevy-plants/Tevy_Sedge_Tuft_LOD1.glb",
+				"res://assets/props/tevy-plants/Tevy_Sedge_Tuft_LOD2.glb"
+			],
+			"width": 1.141,
+			"depth": 1.127,
+			"height": 0.7792,
+			"centre": true,
+			"plant": true,
+			"drawn": 0.6,
+			"kit": "tevy-plants",
+			"item": 6,
+			"what": "a tuft of swamp sedge"
+		},
+		"tevy_water_lily_pads": {
+			"path": "res://assets/props/tevy-plants/Tevy_Water_Lily_Pads.glb",
+			"lod": [
+				"res://assets/props/tevy-plants/Tevy_Water_Lily_Pads_LOD1.glb",
+				"res://assets/props/tevy-plants/Tevy_Water_Lily_Pads_LOD2.glb"
+			],
+			"width": 2.0353,
+			"depth": 1.9839,
+			"height": 0.0726,
+			"centre": true,
+			"kit": "tevy-plants",
+			"item": 1,
+			"what": "floating bed of white water lilies about 2 m across: round notched pads with open white flowers and closed buds"
 		},
 		"mural_dw-tall-durin-portrait": {
 			"path": "res://assets/murals/dw-tall-durin-portrait.tscn",
@@ -14390,6 +14374,410 @@
 			"what": "cave: a faint decorative carving almost faded to nothing: traces of figures and borders barely visible",
 			"picture": "cave/murals/worn-frieze-faint-carving",
 			"on_rock": "res://assets/murals/worn-frieze-faint-carving_rock.png"
+		},
+		"fg1223_cabin": {
+			"path": "res://assets/props/meshy-fornost-gate/Gate_Guard_Cabin.glb",
+			"width": 3.6255,
+			"depth": 3.2287,
+			"height": 3.399,
+			"centre": true,
+			"kit": "fornost-gate-1223",
+			"item": 5,
+			"what": "the guard cabin beside the gate, rough timber with a roof and a door on its +X side (3.4 m tall, about 3.6 wide, 3.2 deep)"
+		},
+		"fg1223_frame": {
+			"path": "res://assets/props/meshy-fornost-gate/Gate_Frame.glb",
+			"width": 6.8,
+			"depth": 0.5222,
+			"height": 5.39,
+			"centre": true,
+			"kit": "fornost-gate-1223",
+			"item": 6,
+			"what": "the gate's frame: two posts, a head beam, a stop strip behind each hinge gap and iron plates, made in Blender from the leaf's own timber and hinge plates (6.8 m wide, 5.4 m tall); origin the middle of the opening at ground level"
+		},
+		"fg1223_leaf": {
+			"path": "res://assets/props/meshy-fornost-gate/Gate_Leaf.glb",
+			"width": 2.7766,
+			"depth": 0.5222,
+			"height": 4.898,
+			"centre": true,
+			"kit": "fornost-gate-1223",
+			"item": 3,
+			"what": "the left leaf of the double gate: heavy dark planks with iron bands, hinge sleeves on its -X edge, a dark board set inside to close the gaps (2.8 m wide, 4.9 m tall); the right leaf is this model mirrored"
+		},
+		"fg1223_palisade": {
+			"path": "res://assets/props/meshy-fornost-gate/Gate_Palisade.glb",
+			"width": 7.9305,
+			"depth": 0.9661,
+			"height": 5,
+			"centre": true,
+			"kit": "fornost-gate-1223",
+			"item": 4,
+			"what": "one run of the heavy sharpened log palisade wall beside the gate (about 7.9 m long, 5 m tall, 1 m thick)"
+		},
+		"fg1223_tower": {
+			"path": "res://assets/props/meshy-fornost-gate/Gate_Tower.glb",
+			"width": 4.0156,
+			"depth": 3.9555,
+			"height": 8.997,
+			"centre": true,
+			"kit": "fornost-gate-1223",
+			"item": 1,
+			"what": "a tall square timber watch tower of dark logs with a roofed platform, one of the pair that flank Fornost's palisade gate (9 m tall, about 2.9 m square)"
+		},
+		"fg1223_walkway": {
+			"path": "res://assets/props/meshy-fornost-gate/Gate_Walkway.glb",
+			"width": 6.5006,
+			"depth": 2.3386,
+			"height": 1.333,
+			"centre": true,
+			"kit": "fornost-gate-1223",
+			"item": 2,
+			"what": "a timber walkway beam with a plank deck and a rail that spans the gate between its two towers (6.5 m long, 2.3 m deep); one stray spike cut, repaired"
+		},
+		"hg1223_harlond_arch": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Arch.glb",
+			"width": 6.6861,
+			"depth": 1.5717,
+			"height": 8.565,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 1,
+			"what": "the gate arch of Harlond, the Grey Havens' city gate: a pointed arch of white marble with a carved wave field and a big shell on its crown, an empty opening about 4.2 m wide and 6.3 m high (6.7 m wide, 1.6 m deep, 8.6 m tall); no towers, no leaves. Stretched in Blender 15 % wider and deeper than high (10.35 x 10.35 x 9.0 of the model's own size)"
+		},
+		"hg1223_harlond_buttress": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Buttress.glb",
+			"width": 1.1317,
+			"depth": 1.1167,
+			"height": 7.324,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 5,
+			"what": "the buttress with a shell finial that stands against Harlond's wall over the joint of two runs (1.1 m square, 7.3 m tall)"
+		},
+		"hg1223_harlond_leaf": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Leaf.glb",
+			"width": 2.3956,
+			"depth": 0.4809,
+			"height": 6.376,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 2,
+			"what": "the LEFT door leaf of Harlond's gate: pale wood sheathed in worn silver with one swan-prowed ship on waves, three hinge plates on its -X edge, apex at the +X (inner) edge, a finished back (2.1 m wide, 0.5 m thick, 6.4 m tall); the right leaf is this model mirrored"
+		},
+		"hg1223_harlond_tower": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Tower.glb",
+			"width": 2.5377,
+			"depth": 2.4352,
+			"height": 9.992,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 3,
+			"what": "the slender eight-sided gatehouse tower of Harlond: foot moulding, one slit, open lantern with pointed arches, tapering cap with a shell; used twice, one each side of the arch (2.5 m across, 10 m tall)"
+		},
+		"hg1223_harlond_wall": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Wall.glb",
+			"width": 4,
+			"depth": 1.4515,
+			"height": 6,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 4,
+			"what": "one run of Harlond's white wall: foot moulding, three shallow blind arches, a wave band, a flowing parapet, a narrow ledge behind the band at 5.1 m; exactly 4.000 m long with a clean closed stone cap at both ends so runs tile with no overlap, every other run mirrored so each joint meets its own mirror image (1.45 m deep, 6.000 m tall; tools/blender/cut_to_length.py)"
+		},
+		"hg1223_harlond_watchtower": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Harlond_Watchtower.glb",
+			"width": 2.7979,
+			"depth": 2.7198,
+			"height": 9.507,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 6,
+			"what": "the eight-sided watchtower that ends each side of Harlond's wall: foot moulding, two slits, open lantern, pointed cap with a shell (2.7 m across, 9.5 m tall)"
+		},
+		"hg1223_forlond_arch": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Forlond_Arch.glb",
+			"width": 8.9182,
+			"depth": 2.3137,
+			"height": 9.407,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 7,
+			"what": "the gate arch of Forlond, the Grey Havens' city gate: a pointed arch between two short side buttresses on a dark battered foot, a small lantern spire on the crown, an empty opening about 4.0 m wide and 6.3 m high (8.9 m wide, 2.3 m deep, 9.4 m tall); no leaves. Stretched in Blender 8 % wider and 13 % shallower than high (10.7 x 8.6 x 9.88 of the model's own size)"
+		},
+		"hg1223_forlond_leaf": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Forlond_Leaf.glb",
+			"width": 1.9905,
+			"depth": 0.4086,
+			"height": 6.512,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 8,
+			"what": "the LEFT door leaf of Forlond's gate: dark oak planks standing close, broad black iron strips with wave-shaped ends, hinges on its -X edge, apex at the +X (inner) edge, a finished back (2.0 m wide, 0.4 m thick, 6.5 m tall); the right leaf is this model mirrored. Stretched in Blender 11 % wider than high"
+		},
+		"hg1223_forlond_wall": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Forlond_Wall.glb",
+			"width": 4,
+			"depth": 0.889,
+			"height": 6,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 9,
+			"what": "one run of Forlond's wall: a dark sea-worn battered foot to about 1.9 m, white stone above with blind arches, a wave band and a low flat parapet at 5.9 m, no walk; exactly 4.000 m long with a clean closed stone cap at both ends so runs tile with no overlap, unmirrored left of the gate and mirrored right of it (0.89 m deep, 6.000 m tall; tools/blender/cut_to_length.py)"
+		},
+		"hg1223_forlond_watchtower": {
+			"path": "res://assets/props/meshy-havens-gate/Havens_Forlond_Watchtower.glb",
+			"width": 3.7256,
+			"depth": 3.6475,
+			"height": 9.507,
+			"centre": true,
+			"kit": "havens-gate-1223",
+			"item": 10,
+			"what": "the tapering watchtower that ends each side of Forlond's wall, on a dark battered foot: lantern, pointed cap (3.6 m across at the foot, 9.5 m tall)"
+		},
+		"bree_hedge_a": {
+			"path": "res://assets/house_parts/bree_line/hedge-a.glb",
+			"width": 4.4952,
+			"depth": 3.9,
+			"height": 6.1708,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 1,
+			"what": "4 m of Bree's great hedge, 5 m high, 3.8 m thick, old trunks and a closed dark heart at the foot; its ends are the same on every length and its leaves reach over the next"
+		},
+		"bree_hedge_b": {
+			"path": "res://assets/house_parts/bree_line/hedge-b.glb",
+			"width": 4.4996,
+			"depth": 3.9019,
+			"height": 6.17,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 2,
+			"what": "a second stretch of the great hedge"
+		},
+		"bree_hedge_c": {
+			"path": "res://assets/house_parts/bree_line/hedge-c.glb",
+			"width": 4.4729,
+			"depth": 3.9,
+			"height": 6.1709,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 3,
+			"what": "a third stretch of the great hedge"
+		},
+		"bree_hedge_d": {
+			"path": "res://assets/house_parts/bree_line/hedge-d.glb",
+			"width": 4.4975,
+			"depth": 3.9,
+			"height": 6.17,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 4,
+			"what": "a fourth stretch of the great hedge"
+		},
+		"bree_wall": {
+			"path": "res://assets/house_parts/bree_line/wall-a.glb",
+			"width": 4.0,
+			"depth": 1.6,
+			"height": 6.0,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 5,
+			"what": "4 m of Bree's town wall, 6 m high, 1.6 m thick at its coping, in the stone and courses of the round gate tower"
+		},
+		"bree_wall_b": {
+			"path": "res://assets/house_parts/bree_line/wall-b.glb",
+			"width": 4.0,
+			"depth": 1.6,
+			"height": 6.0,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 6,
+			"what": "a second 4 m of Bree's town wall, its courses meeting the first's at both ends"
+		},
+		"bree_wall_c": {
+			"path": "res://assets/house_parts/bree_line/wall-c.glb",
+			"width": 4.0,
+			"depth": 1.6,
+			"height": 6.0,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 7,
+			"what": "a third 4 m of Bree's town wall"
+		},
+		"bree_wall_pier": {
+			"stand_in": "wall",
+			"path": "res://assets/house_parts/bree_line/wall-pier.glb",
+			"width": 2.24,
+			"depth": 2.24,
+			"height": 6.97,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 8,
+			"what": "the square pier at a corner and an end of Bree's town wall, 7 m high"
+		},
+		"bree_wall_gate": {
+			"path": "res://assets/house_parts/bree_line/wall-gate.glb",
+			"width": 8.56,
+			"depth": 2.1,
+			"height": 7.1,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 9,
+			"what": "the arch of Bree's east gate with its two piers, the opening 4.4 m wide and 4.5 m high"
+		},
+		"bree_iron_leaf": {
+			"stand_in": "door_leaf",
+			"path": "res://assets/house_parts/bree_line/iron-leaf.glb",
+			"width": 2.16,
+			"depth": 0.156,
+			"height": 4.4193,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 10,
+			"what": "the left leaf of Bree's iron gate, barred over a riveted plate, its hinge on its -X edge; the right leaf is this model mirrored"
+		},
+		"bree_gate_apron": {
+			"path": "res://assets/house_parts/bree_line/gate-apron.glb",
+			"width": 5.138,
+			"depth": 5.2,
+			"height": 0.25,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 16,
+			"what": "the stone slabs in and before Bree's east gate, 5.2 m along the road: as far as the ground its two leaves turn over"
+		},
+		"bree_timber_post": {
+			"path": "res://assets/house_parts/bree_line/timber-post.glb",
+			"width": 1.04,
+			"depth": 1.04,
+			"height": 6.1,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 11,
+			"what": "the squared iron-bound oak post between Bree's west gate and its log wall, 6.1 m high"
+		},
+		"bree_palisade": {
+			"path": "res://assets/house_parts/bree_line/palisade-a.glb",
+			"width": 7.9305,
+			"depth": 0.966,
+			"height": 5.0002,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 12,
+			"what": "7.93 m of the log wall at Bree's west gate: round pointed oak stakes behind two bolted rails on a stone footing, 5 m high"
+		},
+		"bree_palisade_b": {
+			"path": "res://assets/house_parts/bree_line/palisade-b.glb",
+			"width": 7.9305,
+			"depth": 0.966,
+			"height": 5.0,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 13,
+			"what": "a second 7.93 m of the log wall, its stakes of other heights"
+		},
+		"bree_gate_frame": {
+			"stand_in": "arch",
+			"path": "res://assets/house_parts/bree_line/gate-frame.glb",
+			"width": 6.8,
+			"depth": 0.576,
+			"height": 5.3999,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 14,
+			"what": "the two iron-strapped posts and the lintel of Bree's west gate, 6.8 m wide, 5.4 m high"
+		},
+		"bree_gate_leaf": {
+			"stand_in": "door_leaf",
+			"path": "res://assets/house_parts/bree_line/gate-leaf.glb",
+			"width": 2.7589,
+			"depth": 0.2667,
+			"height": 4.83,
+			"centre": false,
+			"kit": "bree-line-1223",
+			"item": 15,
+			"what": "the left leaf of Bree's west gate: oak boards, ledges and braces behind, three strap hinges, its hinge on its -X edge; the right leaf is this model mirrored"
+		},
+		"tharbad_low_wall_short": {
+			"path": "res://assets/house_parts/tharbad/low-wall-short.glb",
+			"width": 1.5,
+			"depth": 0.6,
+			"height": 1.2,
+			"centre": false,
+			"kit": "tharbad-stone-1224",
+			"item": 2,
+			"what": "1.5 m of the same low wall of cut stone"
+		},
+		"tharbad_low_wall": {
+			"path": "res://assets/house_parts/tharbad/low-wall.glb",
+			"width": 4.0,
+			"depth": 0.6,
+			"height": 1.2,
+			"centre": false,
+			"kit": "tharbad-stone-1224",
+			"item": 1,
+			"what": "4 m of a low wall of cut stone, 1.2 m high, 0.5 m thick, its coping 0.6 m wide; both ends cut flat so lengths meet"
+		},
+		"tharbad_city_wall_a": {
+			"path": "res://assets/house_parts/tharbad/city-wall-a.glb",
+			"width": 4.0,
+			"depth": 1.4,
+			"height": 6.0,
+			"centre": false,
+			"kit": "tharbad-stone-1224",
+			"item": 3,
+			"what": "4 m of a city wall of cut stone, 6 m high, 1.4 m thick, with a walk and merlons; its ends cut flat so lengths meet"
+		},
+		"tharbad_city_wall_b": {
+			"path": "res://assets/house_parts/tharbad/city-wall-b.glb",
+			"width": 4.0,
+			"depth": 1.4,
+			"height": 6.0,
+			"centre": false,
+			"kit": "tharbad-stone-1224",
+			"item": 4,
+			"what": "4 m of a city wall of cut stone, 6 m high, 1.4 m thick, with a walk and merlons; its ends cut flat so lengths meet"
+		},
+		"tharbad_inner_face_a": {
+			"path": "res://assets/house_parts/tharbad/inner-face-a.glb",
+			"width": 4.0,
+			"depth": 1.6,
+			"height": 4.45,
+			"centre": false,
+			"kit": "tharbad-stone-1224",
+			"item": 5,
+			"what": "4 m of the city side of the same wall, 4.1 m high, its front on its origin"
+		},
+		"tharbad_inner_face_b": {
+			"path": "res://assets/house_parts/tharbad/inner-face-b.glb",
+			"width": 4.0,
+			"depth": 1.6,
+			"height": 4.45,
+			"centre": false,
+			"kit": "tharbad-stone-1224",
+			"item": 6,
+			"what": "4 m of the city side of the same wall, 4.1 m high, its front on its origin"
+		},
+		"tharbad_corner_tower": {
+			"path": "res://assets/house_parts/tharbad/corner-tower.glb",
+			"width": 9.9122,
+			"depth": 6.8,
+			"height": 9.0,
+			"centre": false,
+			"kit": "tharbad-stone-1224",
+			"item": 8,
+			"what": "a round corner tower of the same wall, 9 m high, with a stub of wall at each side and a turret on its deck"
+		},
+		"tharbad_gate_tower": {
+			"path": "res://assets/house_parts/tharbad/gate-tower.glb",
+			"width": 30.8236,
+			"depth": 23.9367,
+			"height": 17.5,
+			"centre": false,
+			"kit": "tharbad-stone-1224",
+			"item": 7,
+			"what": "the gate tower of a city wall in cut stone, 30.8 x 17.5 x 23.9 m, a round-arched passage through it, a timber hut on its deck"
 		}
 	}
 }

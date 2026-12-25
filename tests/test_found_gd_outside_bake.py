@@ -11,6 +11,7 @@ from bake import bake_inputs, step_folders  # noqa: E402
 
 FOUND_GD = "tools/found_gd/"
 BAKE_GD = {
+    "bake/room_tiles/flipped_knowledge.gd",
     "bake/room_tiles/produce.gd",
     "bake/room_tiles/room_emit.gd",
     "bake/steps/bake_step.gd",

@@ -165,7 +165,7 @@ func step_background(until: int) -> void:
 			return
 
 func _lay(until: int) -> bool:
-	if window.plans.ready.is_empty():
+	if window.plans.ready.is_empty() and not window.plans.late_ready():
 		return false
 	FrameBudget.begin(&"fill.plans")
 	window.plans.finish_ready(until)
@@ -194,6 +194,8 @@ func build_now(id: String, frame: StringName) -> MapRoomView:
 		pass
 	job.view.soil_near = null
 	window.finish_shell(job.view)
+	if window.plans.waits_for_deck(job.view):
+		return job.view
 	for stage: StringName in PROP_STAGES:
 		window.props_piece(job.view, stage)
 	window.set_rung(job.view, RoomRung.PROPS)
@@ -379,6 +381,8 @@ func _props_view(window_only: bool) -> MapRoomView:
 		if view == null or view.rung != RoomRung.SHELL or not view.is_inside_tree():
 			_props.erase(key)
 			_props_step.erase(key)
+			continue
+		if window.plans.waits_for_deck(view):
 			continue
 		var ring: float = _ring(view)
 		if ring < best_ring:

@@ -36,6 +36,7 @@ func run() -> void:
 	var unwarmed: PackedStringArray = census.shader_files_unwarmed()
 	check(unwarmed.is_empty(), "every shader file of another mode under %s has an owner whose %s says how it is warmed: %s"
 		% [ShaderCatalogue.UNDER, Census.ASK, ", ".join(unwarmed)])
+	fade_follows_every_source()
 	gate_on_a_tree()
 	walks_expire()
 	walk_alone_named()
@@ -43,6 +44,28 @@ func run() -> void:
 	looks_and_worn()
 	print("warm_kinds_smoke: ", "FAILED" if failed else "passed")
 	end_test(1 if failed else 0)
+
+
+func fade_follows_every_source() -> void:
+	var sources: Array[String] = Palette.fade_sources()
+	sources.append(HouseScans.RELIEF_SHADER.resource_path)
+	var held: Array[Dictionary] = ShaderWarmup.read_file(ShaderWarmup.SHIPPED)
+	for twin: Shader in [Palette.FADE_SHADER, Palette.SHELL_SHADER]:
+		var twin_path: String = twin.resource_path
+		var present: Dictionary[String, bool] = {}
+		var wanted: Dictionary[String, Dictionary] = {}
+		for kind: Dictionary in held:
+			var shape: Dictionary = {"m": twin_path, "f": kind["f"], "p": kind["p"], "i": kind["i"]}
+			if str(kind["m"]) == twin_path:
+				present[ShaderWarmup.kind_id(kind)] = true
+			elif sources.has(str(kind["m"])):
+				wanted[ShaderWarmup.kind_id(shape)] = shape
+		var missing: PackedStringArray = []
+		for id: String in wanted:
+			if not present.has(id):
+				missing.append(id)
+		check(not wanted.is_empty(), "the shaders a wall, a shell or a portal piece may be handed to %s are held on formats" % twin_path)
+		check(missing.is_empty(), "every format a source of Palette.fade_sources() is held on has a %s kind: %s" % [twin_path, ", ".join(missing)])
 
 
 func walks_expire() -> void:

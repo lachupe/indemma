@@ -81,7 +81,7 @@ static func holes(layout: MapLayout, frame: StringName) -> Array[Vector3i]:
 				flanks += 1
 				continue
 			for room: String in layout.rooms_at(frame, beyond):
-				if str(layout.rooms[room]["fields"].get("terrain", [""])[0]) in MapLayout.TOWN_TERRAIN:
+				if layout.room_table.field(room, "terrain") in MapLayout.TOWN_TERRAIN:
 					flanks += 1
 					break
 		if flanks >= 2 and not under_ground(layout, frame, cell) and Settlement.settled(layout, cell, frame):
@@ -115,7 +115,7 @@ static func shares_by_design(layout: MapLayout, a: String, b: String, a_rect: Re
 		or pier_over(layout, a, b, a_rect, b_rect) or pier_over(layout, b, a, b_rect, a_rect)
 
 static func pier_over(layout: MapLayout, dry: String, water: String, dry_rect: Rect2, water_rect: Rect2) -> bool:
-	return not layout.water(dry) and layout.water(water) and water in ExitRule.of_room(layout.rooms, dry, "down") \
+	return not layout.water(dry) and layout.water(water) and water in layout.room_table.leads(dry, "down") \
 		and smaller_inside(dry_rect, water_rect)
 
 static func smaller_inside(inner: Rect2, outer: Rect2) -> bool:
@@ -124,8 +124,12 @@ static func smaller_inside(inner: Rect2, outer: Rect2) -> bool:
 static func clash(layout: MapLayout, a: String, b: String) -> bool:
 	var a_rect: Rect2 = layout.rect_of(a)
 	var b_rect: Rect2 = layout.rect_of(b)
-	return RectIndex.rects_overlap(a_rect, b_rect) and not shares_by_design(layout, a, b, a_rect, b_rect) \
-		and not layout.room_name(a).containsn("bridge") and not layout.room_name(b).containsn("bridge")
+	return RectIndex.rects_overlap(a_rect, b_rect) and not shares_by_design(layout, a, b, a_rect, b_rect)
+
+const SHARED_CELL_WORDS: String = "rooms in one cell, "
+
+static func is_shared_cell_warning(text: String) -> bool:
+	return SHARED_CELL_WORDS in text
 
 static func warn_shared_cells(layout: MapLayout, frame: StringName, cells: Dictionary) -> void:
 	for cell: Vector3i in cells:
@@ -143,8 +147,8 @@ static func warn_shared_cells(layout: MapLayout, frame: StringName, cells: Dicti
 			if not layout.room_name(id) in standing:
 				standing.append(layout.room_name(id))
 		if standing.size() >= 2:
-			layout.warnings.append("%s has %d rooms in one cell, %s: %s" % ["The world" if frame == MapLayout.WORLD else "Space %s" % frame,
-				standing.size(), cell, ", ".join(standing)])
+			layout.warnings.append("%s has %d %s%s: %s" % ["The world" if frame == MapLayout.WORLD else "Space %s" % frame,
+				standing.size(), SHARED_CELL_WORDS, cell, ", ".join(standing)])
 
 static func depth_of(layout: MapLayout, id: StringName) -> int:
 	var depth: int = 0
@@ -178,7 +182,7 @@ static func footprints_overlap(layout: MapLayout, other: StringName, cell: Vecto
 	var square := Rect2(Vector2(cell.x - 0.5, cell.y - 0.5), Vector2.ONE)
 	var theirs: Rect2 = square
 	var record: Dictionary = layout.frames.spaces.get(other, {})
-	if not record.has("cells") and layout.rooms.has(str((record.get("front", {}) as Dictionary).get("room", ""))):
+	if not record.has("cells") and layout.room_table.has(str((record.get("front", {}) as Dictionary).get("room", ""))):
 		var fit: Dictionary = record["front_fit"]
 		var half: Vector2 = (fit["size"] as Vector2) * 0.5
 		theirs = Rect2((fit["at"] as Vector2) - half, half * 2.0)

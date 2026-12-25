@@ -140,7 +140,7 @@ func check_land_draws_rooms(catalogue: MapCatalogue) -> void:
 		"FIX.22: and to no more than the rooms built in detail the land does not draw and the footprints there: %d texels, %d rooms built (%d more the land draws)" % [
 			marked, built, owned])
 	await check_owned_footprint_no_hole(catalogue)
-	if catalogue.rooms.has("744") and layout.storey_of("744") > 0:
+	if catalogue.room_table.has("744") and layout.storey_of("744") > 0:
 		app.navigator.confirm_room("744", true)
 		await settle(4)
 		check(horizon.level > 0 and terrain.rooms_drawn and horizon.ground_below.layers == RenderLayers.UNDRAWN_LAYER and horizon.layers == 1,
@@ -167,7 +167,7 @@ func check_owned_footprint_no_hole(catalogue: MapCatalogue) -> void:
 		for from: Vector3i in by_space[space]:
 			var drawn: Array[String] = []
 			for id: String in layout.rooms_at(MapLayout.WORLD, from):
-				if catalogue.rooms.has(id) and layout.ground.land_draws(id):
+				if catalogue.room_table.has(id) and layout.ground.land_draws(id):
 					drawn.append(id)
 			if drawn.is_empty():
 				continue
@@ -281,10 +281,10 @@ func check_evidence(data: Landmarks, catalogue: MapCatalogue) -> void:
 		for entry: Dictionary in checks:
 			var item: Dictionary = entry["item"]
 			var room: String = str(int(item["room"]))
-			check(catalogue.rooms.has(room), "%s: evidence room %s exists" % [id, room])
-			if not catalogue.rooms.has(room):
+			check(catalogue.room_table.has(room), "%s: evidence room %s exists" % [id, room])
+			if not catalogue.room_table.has(room):
 				continue
-			var cell: Vector3i = catalogue.coordinate(room)
+			var cell: Vector3i = catalogue.room_table.coordinate(room)
 			if item.get("at") is Array:
 				check(Vector2i(int(item["at"][0]), int(item["at"][1])) == Vector2i(cell.x, cell.y), "%s: room %s stands at %s, as the file says" % [id, room, cell])
 			var words: String = " ".join(catalogue.field(room, "description", "").split("\n")).replace("  ", " ")
@@ -315,7 +315,7 @@ func check_ridge(data: Landmarks, catalogue: MapCatalogue) -> void:
 func check_inferred(data: Landmarks, catalogue: MapCatalogue) -> void:
 	var low := Vector2i(1 << 30, 1 << 30)
 	var high := -low
-	for cell: Vector3i in catalogue.cells:
+	for cell: Vector3i in catalogue.room_table.cells():
 		if cell.z == 0:
 			low = low.min(Vector2i(cell.x, cell.y))
 			high = high.max(Vector2i(cell.x, cell.y))
@@ -331,7 +331,7 @@ func check_inferred(data: Landmarks, catalogue: MapCatalogue) -> void:
 	check(outside > 0, "the ridge runs past the level's edge, where the level holds nothing of it")
 
 func chosen_at(data: Landmarks, catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> Dictionary[String, float]:
-	var cell: Vector3i = catalogue.coordinate(room)
+	var cell: Vector3i = catalogue.room_table.coordinate(room)
 	return data.visible(Vector2(cell.x, cell.y), SkyRule.on(catalogue, overlay).sky(room) == SkyRule.OPEN)
 
 func check_selection(data: Landmarks, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
@@ -352,7 +352,7 @@ func check_selection(data: Landmarks, catalogue: MapCatalogue, overlay: MapOverl
 	for room: String in ["4006", "0"]:
 		check(SkyRule.on(catalogue, overlay).sky(room) != SkyRule.OPEN, "room %s is under a roof or rock" % room)
 		check(chosen_at(data, catalogue, overlay, room).is_empty(), "nothing is chosen from room %s, which is not under the open sky" % room)
-	var vig: Vector3i = catalogue.coordinate("0")
+	var vig: Vector3i = catalogue.room_table.coordinate("0")
 	check(data.visible(Vector2(vig.x, vig.y), true).has("ered_luin/ridge"), "the dwarves' tunnels are within Ered Luin's sight: only the rock hides it there")
 	for room: String in ["238", "586", "741", "383"]:
 		var seen: Dictionary[String, float] = chosen_at(data, catalogue, overlay, room)

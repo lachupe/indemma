@@ -177,7 +177,8 @@ def sample(picture):
 def alike(first, second):
     small = tuple(min(a, b) for a, b in zip(first.size, second.size, strict=True))
     a, b = (sample(p if p.size == small else p.resize(small, Image.Resampling.BOX)) for p in (first, second))
-    return float(np.sqrt(((a - b) ** 2).mean())) < ALIKE
+    covered = np.maximum(a[..., 3], b[..., 3]).sum() * a.shape[2]
+    return float(((a - b) ** 2).sum()) <= ALIKE ** 2 * float(covered)
 
 
 def drawn_as(material):

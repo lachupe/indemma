@@ -11,16 +11,12 @@ extends RefCounted
 # function given the ops, keeping nothing between calls, reading the steps not laid out yet as the other families do.
 # A bridge's deck over the room under it is no clash (SpaceNesting.shares_by_design()).
 
-## Every clash once the steps not laid out yet are, in the order of their rooms' map ids: {"rooms": [the room whose
-## rectangle msqueeze keeps, the other], "frame", "storey", "at": the middle of the area they share, in cells of the
-## frame}. Only rooms a hand placed, sized or moved since the layout are looked from (hand_placed()), so the map's
-## own rooms MMapper drew in one cell are none.
 static func find(ops: GeometryOps) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if ops.catalogue == null or ops.layout == null:
 		return found
 	var seen: Dictionary[String, bool] = {}
-	var ids: Array = ops.catalogue.rooms.keys()
+	var ids: Array = ops.catalogue.room_table.ids()
 	ids.sort()
 	for key: Variant in ids:
 		var room: String = str(key)

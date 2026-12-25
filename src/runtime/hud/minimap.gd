@@ -1062,7 +1062,7 @@ static func room_edges(grid: MinimapSource, id: String, everything: bool) -> Arr
 		for neighbour: String in grid.rooms_at(cell + BakedRooms.OFFSETS[side]):
 			if not grid.shown(neighbour, everything): continue
 			var other: Dictionary = grid.exits_of(neighbour).get(back, {})
-			if grid.exit_shown(neighbour, back) and id in other.get("outgoing", []):
+			if grid.exit_shown(neighbour, back) and id in grid.outgoing(neighbour, back):
 				open = true
 				door = door or "DOOR" in other.get("flags", [])
 		result.append(EDGE_DOOR if door else (EDGE_OPEN if open else EDGE_WALL))

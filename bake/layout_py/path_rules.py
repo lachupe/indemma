@@ -7,6 +7,7 @@ from bake.layout_py import ground_choice, overlay_reads, rule_views
 from bake.layout_py.godot_values import GodotObject, Vector2i, Vector3i
 from bake.layout_py import map_layout as ml, rect_index as rx
 from bake.layout_py.map_layout import OFFSETS, WORLD
+from bake.room_rules.room_facts.world import is_span, kind_of
 from bake.shared import grid, ground_reach, vec32 as v32, vocab
 
 MOST_FREE = 3
@@ -195,6 +196,17 @@ def ordinary_step(layout, a, b, side):
         and ground_choice.same_band(layout, a, b)
 
 
+def meet(ctx, a, b):
+    exits = ctx.catalogue.rooms[a]["exits"]
+    for side, name in enumerate(SIDES):
+        entry = exits.get(name, {})
+        flags = entry.get("flags", [])
+        if "EXIT" in flags and "RANDOM" not in flags and "FALL" not in flags and b in ml.of_room(ctx.layout, a, name) \
+                and rx.adjacent(ctx.layout, a, b, side):
+            return True
+    return False
+
+
 def classify(ctx, a, direction, b):
     layout = ctx.layout
     side = SIDES.index(direction) if direction in SIDES else -1
@@ -202,7 +214,7 @@ def classify(ctx, a, direction, b):
         return "frame"
     if ml.frame_of(layout, a) != WORLD or ml.frame_of(layout, b) != WORLD:
         return "frame"
-    if ordinary_step(layout, a, b, side) or rx.adjacent(layout, a, b, side):
+    if ordinary_step(layout, a, b, side) or rx.adjacent(layout, a, b, side) or meet(ctx, a, b):
         return "step"
     if ctx.mazes.is_maze(a) or ctx.mazes.is_maze(b):
         return "maze"
@@ -435,7 +447,7 @@ def is_bridge(ctx, rid):
     found = ml.is_deck(layout, rid)
     if not found:
         for prop in ctx.over.room_props(rid):
-            if overlay_reads.is_span(overlay_reads.kind_of(prop)):
+            if is_span(kind_of(prop)):
                 found = True
                 break
     ctx.bridges[rid] = found

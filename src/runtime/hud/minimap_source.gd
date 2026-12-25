@@ -1,18 +1,6 @@
 class_name MinimapSource
 extends RefCounted
 
-# The one owner of the minimap's grid (fact `minimap.cell`, docs/contracts/facts.json; FEAT.494 slice 2): where each room
-# stands on the minimap, which rooms share a cell, a room's exits as the minimap draws them, its terrain, roads, flags
-# and words, which rooms the player has entered (Discovery mode), the places' names and the ways in, and where a
-# member of the group stands. The minimap, its place names, its group marks, its Find and its room menu read the
-# grid here and nowhere else: a test forbids `catalogue.coordinate(` and `catalogue.cells` in any other minimap*.gd.
-#
-# Its rooms are the minimap's own ids ("view ids"). Today the only source is the seed catalogue, the map the world is
-# built from, and a view id is the seed room's key (the identity pairing). Slice 1 of FEAT.494 brings the player's own
-# MMapper map (ImportedMap) and its pairing to the seed (map_pairing.gd): the grid, the cells and the exits drawn then
-# come from the imported map, and seed_room() / view_room() turn a view id into the seed room the world, the room
-# menu and the routes know, and back. Everything that answers "where on the minimap" stays behind this one class, so
-# that change is made here alone. Nothing here decides geometry: the 3D world never reads a MinimapSource.
 
 ## The map the world is built from (the seed). Private to the source: read the grid through the functions below.
 var _seed: MapCatalogue
@@ -33,7 +21,7 @@ func ready() -> bool:
 	return _seed != null
 
 func room_ids() -> Array:
-	return _seed.rooms.keys() if _seed != null else []
+	return _seed.room_table.ids() if _seed != null else []
 
 func preparation_source() -> MinimapSource:
 	var copy: MapCatalogue = _seed.sibling()
@@ -52,28 +40,25 @@ func preparation_source() -> MinimapSource:
 func copy_for_grid(map: MapCatalogue, visual: MapOverlay) -> MinimapSource:
 	return MinimapSource.new(map, visual)
 
-## Whether the minimap has room `id`.
 func has(id: String) -> bool:
-	return _seed != null and not id.is_empty() and _seed.rooms.has(id)
+	return _seed != null and not id.is_empty() and _seed.room_table.has(id)
 
-## Where room `id` stands on the minimap: MMapper's cell, x east, y north, z the level.
 func cell(id: String) -> Vector3i:
-	return _seed.coordinate(id)
+	return _seed.room_table.coordinate(id)
 
-## The rooms standing in `at`, in the map's order; none for an empty cell.
 func rooms_at(at: Vector3i) -> Array:
-	return _seed.cells.get(at, [])
+	return _seed.room_table.rooms_at(at) if _seed != null else []
 
-## Per level, the rectangle of cells its rooms stand in: only the rooms `room_shown` lets through, every room when it
-## is not valid.
 func extents(room_shown: Callable = Callable()) -> Dictionary[int, Rect2i]:
 	var result: Dictionary[int, Rect2i] = {}
 	if _seed == null:
 		return result
-	for at: Vector3i in _seed.cells:
-		if room_shown.is_valid() and not (_seed.cells[at] as Array).any(func(id: String) -> bool: return bool(room_shown.call(id))):
+	for number: int in _seed.room_table.size():
+		var at: Vector3i = _seed.room_table.coordinate_at(number)
+		if result.has(at.z) and result[at.z].has_point(Vector2i(at.x, at.y)):
 			continue
-		include_cell(result, at)
+		if not room_shown.is_valid() or bool(room_shown.call(_seed.room_table.id_at(number))):
+			include_cell(result, at)
 	return result
 
 static func include_cell(bounds: Dictionary[int, Rect2i], at: Vector3i) -> void:
@@ -99,7 +84,9 @@ func space_shown(space: StringName, everything: bool = false) -> bool:
 func exit_shown(id: String, side: String) -> bool:
 	return has(id) and KnownWays.shown(_seed, id, side, DiscoveryPolicy.of(_seed))
 
-## The exits of room `id` as the minimap draws them, by direction.
+func outgoing(id: String, side: String) -> Array[String]:
+	return _seed.known_outgoing(id, side) if has(id) else ([] as Array[String])
+
 func exits_of(id: String) -> Dictionary:
 	if not has(id):
 		return {}
@@ -120,13 +107,11 @@ func field(id: String, key: String, fallback: String = "") -> String:
 		return fallback
 	return _seed.field(id, key, fallback)
 
-## The room's flags of one kind ("mobflag", "loadflag"), as written in the map.
 func flags(id: String, kind: String) -> Array:
-	return (_seed.rooms[id]["fields"] as Dictionary).get(kind, []) if has(id) else []
+	return _seed.room_table.values(id, kind) if has(id) else []
 
-## The room's name.
 func name_of(id: String) -> String:
-	return str((_seed.rooms[id] as Dictionary).get("name", "")) if has(id) else ""
+	return _seed.room_table.name_of(id) if has(id) else ""
 
 ## The colour of the room's ground: the overlay's where it gives one, else `fallback`.
 func ground_colour(id: String, fallback: String) -> Color:
@@ -137,11 +122,10 @@ func ground_colour(id: String, fallback: String) -> Color:
 func road(id: String, side: String) -> bool:
 	return overlay != null and not KnownExits.road(_seed, id, side).is_empty()
 
-## The minimap's room for MUME's room id `mapid` (the group's members, the body), "" for one the map does not have.
 func room_of_server(mapid: int) -> String:
 	if _seed == null:
 		return ""
-	var room: String = str(_seed.server_ids.get(str(mapid), ""))
+	var room: String = _seed.room_table.by_server(str(mapid))
 	return room if has(room) else ""
 
 func places() -> Array[Dictionary]:
@@ -158,12 +142,6 @@ func entrances() -> Array[Dictionary]:
 const STEPS: Dictionary[String, Vector3i] = {"west": Vector3i(-1, 0, 0), "north": Vector3i(0, 1, 0), "east": Vector3i(1, 0, 0),
 	"south": Vector3i(0, -1, 0), "up": Vector3i(0, 0, 1), "down": Vector3i(0, 0, -1)}
 
-## The exits of room `id` the minimap draws as a line rather than as an open side (FEAT.495 slice 3, as MMapper's
-## Connections.cpp): every visible exit whose room is not the plain step's cell -- a long jump, a loop, a way to a side
-## that is not the opposite one, a way to another level that is not straight up or down. Each {"side": the way out,
-## "to": the room, "back": the way in on the far room's side (the opposite of "side"), "two_way": the far room has
-## that way back here, "one_way": no way back at all (one_way()), "level": true when the far room is on another level}.
-## An adjacent one-way is no line: the minimap marks it inside the room, as before. A secret not found is no exit.
 func links(id: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if not has(id):
@@ -180,9 +158,8 @@ func links(id: String) -> Array[Dictionary]:
 		if there == here + STEPS[side]:
 			continue
 		var back: String = BakedRooms.opposite(side)
-		var returning: Dictionary = exits_of(target).get(back, {})
 		result.append({"side": side, "to": target, "back": back,
-			"two_way": exit_shown(target, back) and id in returning.get("outgoing", []),
+			"two_way": exit_shown(target, back) and id in outgoing(target, back),
 			"one_way": one_way(id, side, target), "level": there.z != here.z})
 	return result
 

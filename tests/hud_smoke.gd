@@ -229,8 +229,7 @@ func dock_checks(hud: Hud, screen: Vector2) -> void:
 	hud.layout()
 
 func room_panel_checks(hud: Hud) -> void:
-	var room: Dictionary = app.catalogue.rooms["1"]
-	check(hud.info.title.text == str(room["name"]), "the room panel names the room")
+	check(hud.info.title.text == app.catalogue.room_table.name_of("1"), "the room panel names the room")
 	check(hud.info.flag_words() == PackedStringArray(["City", "lit"]) and hud.info.flags.text == "⌂ ☼" and hud.info.flags.tooltip_text == "City · lit",
 		"says beside the name what kind of place it is, in symbols, the words on hover: %s" % hud.info.flags.text)
 	check(not hud.info.description.visible and not hud.info.description_shown(), "keeps its words hidden to begin with")
@@ -354,7 +353,7 @@ func room_id_checks(hud: Hud) -> void:
 	app.navigator.confirm_room("7", true)
 	await settle(3)
 	check(id_label.text == "#7", "a move shows the new room's number: %s" % id_label.text)
-	var server: String = str(app.catalogue.rooms["7"]["server_id"])
+	var server: String = app.catalogue.room_table.server_of("7")
 	info.open_details()
 	await settle(2)
 	check(server in info.details.text(),
@@ -408,8 +407,8 @@ func menu_checks(hud: Hud) -> void:
 		game.hide()
 	var exits: PopupMenu = hud.menu.popup_of("Minimap/Map/Go through")
 	var wanted: int = 0
-	for direction: String in app.catalogue.rooms["1"]["exits"]:
-		wanted += ExitRule.of_room(app.catalogue.rooms, "1", direction).size()
+	for direction: String in app.catalogue.room_table.exits("1"):
+		wanted += app.catalogue.room_table.leads("1", direction).size()
 	check(exits.item_count == wanted, "the minimap's Go through lists every way out of the room: %d of %d" % [exits.item_count, wanted])
 
 func vitals_checks(hud: Hud, link: OfflineLink) -> void:
@@ -499,8 +498,8 @@ func minimap_checks(hud: Hud) -> void:
 	check(map.square("5").position.x > map.square("1").position.x, "east is to the right")
 	check(map.square("3").position.y < map.square("1").position.y, "and north is up")
 	var shop: String = ""
-	for id: String in app.catalogue.rooms:
-		if "SHOP" in app.catalogue.rooms[id]["fields"].get("mobflag", []):
+	for id: String in app.catalogue.room_table.ids():
+		if "SHOP" in app.catalogue.room_table.values(id, "mobflag"):
 			shop = id
 			break
 	check(not shop.is_empty() and map.look(shop)["shop"], "shops are marked")
@@ -552,7 +551,7 @@ func minimap_pointer_checks(hud: Hud) -> void:
 	var size_before: float = app.rig.camera.size
 	await right_click(point)
 	var menu: PopupMenu = app.room_context
-	check(menu.visible and menu.get_item_text(0) == str(app.catalogue.rooms[target]["name"]).left(70)
+	check(menu.visible and menu.get_item_text(0) == app.catalogue.room_table.name_of(target).left(70)
 		and menu.get_item_text(1) == "Go to this room", "a right click on it opens the room menu, as on the map: %s" %
 		[[menu.get_item_text(0), menu.get_item_text(1)] if menu.item_count > 1 else []])
 	check(app.body_view.current == start, "and goes nowhere by itself")

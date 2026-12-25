@@ -39,12 +39,12 @@ func _initialize() -> void:
 	var ctx: PathRules.Context = PathRules.context(layout, catalogue, overlay, result.surface)
 	var box: Dictionary[String, bool] = {}
 	if not around.is_empty():
-		if not catalogue.rooms.has(around):
+		if not catalogue.room_table.has(around):
 			push_error("No room %s on the map" % around)
 			quit(1)
 			return
 		var centre: Vector3i = layout.cell_of(around)
-		for id: String in catalogue.rooms:
+		for id: String in catalogue.room_table.ids():
 			var cell: Vector3i = layout.cell_of(id)
 			if layout.frame_of(id) == MapLayout.WORLD and absi(cell.x - centre.x) <= radius and absi(cell.y - centre.y) <= radius:
 				box[id] = true
@@ -63,7 +63,7 @@ func _initialize() -> void:
 	print_tally("World", world)
 	if not around.is_empty():
 		var near: Dictionary = tally(catalogue, layout, lines, ctx, box, listed)
-		print_tally("Round %s (%s), %d cells either way: %d rooms" % [around, catalogue.rooms[around].get("name", ""), radius, box.size()], near)
+		print_tally("Round %s (%s), %d cells either way: %d rooms" % [around, catalogue.room_table.name_of(around), radius, box.size()], near)
 	elif not mask.is_empty():
 		print_tally("The area %s: %d rooms" % [mask, box.size()], tally(catalogue, layout, lines, ctx, box, listed))
 	lines.free()
@@ -73,7 +73,7 @@ static func tally(catalogue: MapCatalogue, layout: MapLayout, lines: Node, ctx: 
 		listed: bool) -> Dictionary:
 	var counts: Dictionary = {"today": 0, "X": 0, "W": 0, "W-river": 0, "K": 0, "UNDER": 0, "steep": 0, "death": 0, "left": 0}
 	var why: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		for way: Dictionary in lines.jumps_of(id):
 			var to: String = str(way["to"])
 			if not box.is_empty() and not box.has(id) and not box.has(to):
@@ -84,8 +84,8 @@ static func tally(catalogue: MapCatalogue, layout: MapLayout, lines: Node, ctx: 
 			if path != null and path.steep and (path.to == to or path.from == to):
 				counts["steep"] = int(counts["steep"]) + 1
 				if listed:
-					print("  steep %s %s (%s) %s to %s (%s): %s" % [path.kind, id, catalogue.rooms[id].get("name", ""), direction, to,
-						catalogue.rooms[to].get("name", ""), path])
+					print("  steep %s %s (%s) %s to %s (%s): %s" % [path.kind, id, catalogue.room_table.name_of(id), direction, to,
+						catalogue.room_table.name_of(to), path])
 				continue
 			if path != null and (path.to == to or path.from == to):
 				var kind: String = path.kind + ("-river" if path.kind == PathRecord.W and path.river else "")
@@ -93,8 +93,8 @@ static func tally(catalogue: MapCatalogue, layout: MapLayout, lines: Node, ctx: 
 				if path.kind == PathRecord.W and path.river:
 					counts["W"] = int(counts["W"]) + 1
 				if listed:
-					print("  path %s %s (%s) %s to %s (%s): %s" % [kind, id, catalogue.rooms[id].get("name", ""), direction, to,
-						catalogue.rooms[to].get("name", ""), path])
+					print("  path %s %s (%s) %s to %s (%s): %s" % [kind, id, catalogue.room_table.name_of(id), direction, to,
+						catalogue.room_table.name_of(to), path])
 				continue
 			var reason: String = "up/down"
 			if direction in Grid.SIDES:
@@ -105,8 +105,8 @@ static func tally(catalogue: MapCatalogue, layout: MapLayout, lines: Node, ctx: 
 			counts["left"] = int(counts["left"]) + 1
 			why[reason] = int(why.get(reason, 0)) + 1
 			if listed:
-				print("  line %s %s (%s) %s to %s (%s) %s -> %s" % [reason, id, catalogue.rooms[id].get("name", ""), direction, to,
-					catalogue.rooms[to].get("name", ""), layout.cell_of(id), layout.cell_of(to)])
+				print("  line %s %s (%s) %s to %s (%s) %s -> %s" % [reason, id, catalogue.room_table.name_of(id), direction, to,
+					catalogue.room_table.name_of(to), layout.cell_of(id), layout.cell_of(to)])
 	counts["why"] = why
 	counts["sideways"] = 0
 	for key: String in layout.paths:
@@ -119,8 +119,8 @@ static func tally(catalogue: MapCatalogue, layout: MapLayout, lines: Node, ctx: 
 			continue
 		counts["sideways"] = int(counts["sideways"]) + 1
 		if listed:
-			print("  climb %s (%s) %s to %s (%s): %s" % [parts[0], catalogue.rooms[parts[0]].get("name", ""), parts[1], other,
-				catalogue.rooms[other].get("name", ""), path])
+			print("  climb %s (%s) %s to %s (%s): %s" % [parts[0], catalogue.room_table.name_of(parts[0]), parts[1], other,
+				catalogue.room_table.name_of(other), path])
 	return counts
 
 static func print_tally(title: String, counts: Dictionary) -> void:

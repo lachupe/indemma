@@ -2,7 +2,7 @@ class_name StandIns
 extends RefCounted
 
 const KINDS: PackedStringArray = ["rock", "log", "wall", "fence_post_rail", "fence_split_rail", "fence_wattle",
-	"fence_palisade", "fence_gate", "mound", "reed", "snow", "ice", "broadleaf", "conifer", "bush", "tuft", "house",
+	"fence_palisade", "fence_gate", "mound", "snow", "ice", "broadleaf", "conifer", "bush", "tuft", "house",
 	"tower", "tent", "ship", "deck", "post", "panel", "item", "block"]
 const SHAPES: Dictionary[String, String] = {
 	"broadleaf": "broadleaf", "conifer": "conifer", "bush": "bush", "tuft": "tuft", "rock": "rock", "log": "log",
@@ -15,7 +15,7 @@ const HEIGHT: Dictionary[String, Vector2] = {
 	"rock": Vector2(0.3, 8.0), "log": Vector2(0.3, 1.4), "wall": Vector2(0.6, 2.0),
 	"fence_post_rail": Vector2(0.8, 1.6), "fence_split_rail": Vector2(0.8, 1.6), "fence_wattle": Vector2(0.8, 1.6),
 	"fence_palisade": Vector2(1.5, 3.0), "fence_gate": Vector2(1.0, 2.0), "mound": Vector2(0.6, 2.5),
-	"reed": Vector2(1.5, 2.5), "snow": Vector2(1.5, 4.0), "ice": Vector2(0.5, 2.5),
+	"snow": Vector2(1.5, 4.0), "ice": Vector2(0.5, 2.5),
 	"arch_built": Vector2(2.2, 3.5), "arch_natural": Vector2(2.5, 4.0), "arch_grown": Vector2(2.5, 4.0),
 	"gate_frame": Vector2(1.8, 2.6), "stile": Vector2(0.9, 1.3), "door_leaf_planks": Vector2(1.6, 2.4),
 	"door_leaf_slab": Vector2(1.6, 2.4), "door_leaf_bars": Vector2(1.6, 2.4), "door_leaf_hide": Vector2(1.6, 2.4),
@@ -31,7 +31,7 @@ const TINT: Dictionary[String, Color] = {
 	"rock": Color(0.66, 0.66, 0.67), "log": Color(0.38, 0.28, 0.2), "wall": Color(0.6, 0.58, 0.54),
 	"fence_post_rail": Color(0.5, 0.4, 0.28), "fence_split_rail": Color(0.5, 0.4, 0.28), "fence_wattle": Color(0.55, 0.45, 0.3),
 	"fence_palisade": Color(0.45, 0.36, 0.25), "fence_gate": Color(0.5, 0.4, 0.28), "mound": Color(0.25, 0.4, 0.2),
-	"reed": Color(0.55, 0.6, 0.3), "snow": Color(0.95, 0.96, 0.98), "ice": Color(0.75, 0.88, 0.95),
+	"snow": Color(0.95, 0.96, 0.98), "ice": Color(0.75, 0.88, 0.95),
 	"arch_built": Color(0.6, 0.58, 0.54), "arch_natural": Color(0.66, 0.66, 0.67), "arch_grown": Color(0.3, 0.38, 0.2),
 	"gate_frame": Color(0.5, 0.4, 0.28), "stile": Color(0.55, 0.5, 0.42), "door_leaf_planks": Color(0.45, 0.33, 0.22),
 	"door_leaf_slab": Color(0.6, 0.6, 0.6), "door_leaf_bars": Color(0.3, 0.3, 0.32), "door_leaf_hide": Color(0.55, 0.42, 0.3),
@@ -82,7 +82,6 @@ static func _make(kind: String, bucket: int) -> Mesh:
 		"fence_palisade": _palisade(tris, rng)
 		"fence_gate": _gate(tris, rng)
 		"mound": _mound(tris, rng, bucket)
-		"reed": _reed(tris, rng)
 		"snow":
 			_drift(tris, rng, bucket)
 			smooth = true
@@ -241,19 +240,6 @@ static func _gate(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
 static func _mound(tris: PackedVector3Array, rng: RandomNumberGenerator, bucket: int) -> void:
 	var radii: Vector3 = [Vector3(1.8, 1.0, 0.8), Vector3(1.5, 0.7, 1.5), Vector3(0.9, 1.4, 0.9)][bucket % 3]
 	StandInMesh.blob(tris, rng, radii, 0.3, 2, -0.5)
-
-static func _reed(tris: PackedVector3Array, rng: RandomNumberGenerator) -> void:
-	for i: int in range(rng.randi_range(9, 14)):
-		var foot := Vector3(rng.randf_range(-0.35, 0.35), 0.0, rng.randf_range(-0.35, 0.35))
-		var lean := Vector3(rng.randf_range(-0.25, 0.25), 0.0, rng.randf_range(-0.25, 0.25))
-		var tall: float = rng.randf_range(0.65, 1.0)
-		var side := Vector3(cos(float(i)), 0.0, sin(float(i))) * 0.03
-		var tip: Vector3 = foot + lean + Vector3(0.0, tall, 0.0)
-		var mid: Vector3 = foot + lean * 0.4 + Vector3(0.0, tall * 0.5, 0.0)
-		tris.append_array([foot - side, foot + side, mid + side * 0.7, foot - side, mid + side * 0.7, mid - side * 0.7])
-		tris.append_array([mid - side * 0.7, mid + side * 0.7, tip])
-		tris.append_array([foot + side, foot - side, mid - side * 0.7, foot + side, mid - side * 0.7, mid + side * 0.7])
-		tris.append_array([mid + side * 0.7, mid - side * 0.7, tip])
 
 static func _drift(tris: PackedVector3Array, rng: RandomNumberGenerator, bucket: int) -> void:
 	var first: int = tris.size()

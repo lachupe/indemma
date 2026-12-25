@@ -96,7 +96,7 @@ func list_view(room: String, pattern: String, every: bool) -> void:
 			lines.append(line)
 	var cell: Vector3i = app.catalogue.layout.cell_of(room)
 	print("== %s %s terrain %s, surfaced %s, sides %s: %d; at %s in the window, cell %s %s, frame %s" % [room,
-		app.catalogue.rooms[room].get("name", ""), view.terrain, view.surfaced, view.boundary_styles, lines.size(),
+		app.catalogue.room_table.name_of(room), view.terrain, view.surfaced, view.boundary_styles, lines.size(),
 		app.window.to_local(view.global_position).snappedf(0.01), cell, app.catalogue.layout.rect_of(room), app.catalogue.layout.frame_of(room)])
 	if floating:
 		list_floating(view, ground)

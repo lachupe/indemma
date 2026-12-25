@@ -27,6 +27,7 @@ import math
 import os
 import sys
 import zlib
+from typing import NamedTuple
 
 from bake.shared import paths
 from bake.shared.gzip_io import gzip_writer
@@ -299,6 +300,41 @@ def foot_cells(inputs, place, claimed):
     return cells, "" if cells else "no cell"
 
 
+class Footing(NamedTuple):
+    frame: str
+    place: str
+    drawer: str
+    claimed: list
+    laid: list
+    why: str
+
+
+def footings(inputs):
+    by_place = {}
+    for frame, held in inputs.claims.items():
+        for cell, place in held.items():
+            by_place.setdefault((frame, str(place)), []).append(tuple(cell))
+    for (frame, place), claimed in sorted(by_place.items()):
+        claimed.sort()
+        feet, why = foot_cells(inputs, place, claimed)
+        model = str((inputs.spaces.get(place) or {}).get("footing", "")) == CUT
+        drawer = (MODEL if model else FOOT) + place
+        if frame == WORLD and land_owns_foot(inputs, place, claimed):
+            yield Footing(frame, place, drawer, claimed, [], "the land owns the foot")
+            continue
+        laid = [cell for cell in (claimed if model else feet) if frame != WORLD or cell[2] == 0]
+        yield Footing(frame, place, drawer, claimed, laid, why)
+
+
+def world_cells_laid(inputs):
+    return {cell[:2] for foot in footings(inputs) if foot.frame == WORLD for cell in foot.laid}
+
+
+def land_waits(inputs, rid, laid):
+    when = drawn_when(inputs, rid)
+    return when.startswith(FLOOR) or (when.startswith(INSIDE) and any(cell not in laid for cell in cells_of(inputs.rooms[rid][2])))
+
+
 def compose(inputs):
     counts = {"cells": 0, "rects": 0, "room_rects": 0, "contested_rects": 0, "foot_cells": 0, "model_cells": 0, "claims": 0, "claims_to_base": {},
               "foot_not_claimed": 0, "shelled_places": 0, "shelled_rooms": 0, "housed_rooms": 0}
@@ -308,32 +344,16 @@ def compose(inputs):
     def tail_of(frame):
         return [LAND if frame == WORLD else SURROUND, ""]
 
-    by_place = {}
-    for frame, held in inputs.claims.items():
-        for cell, place in held.items():
-            by_place.setdefault((frame, str(place)), []).append(tuple(cell))
-    for (frame, place), claimed in sorted(by_place.items()):
-        claimed.sort()
-        record = inputs.spaces.get(place) or {}
-        counts["claims"] += len(claimed)
-        feet, why = foot_cells(inputs, place, claimed)
-        model = str(record.get("footing", "")) == CUT
-        owns = frame == WORLD and land_owns_foot(inputs, place, claimed)
-        laid = set()
-        if not owns:
-            for cell in (claimed if model else feet):
-                if frame == WORLD and cell[2] != 0:
-                    continue
-                laid.add(cell)
-                drawer = (MODEL if model else FOOT) + place
-                tails.setdefault((frame, cell[2], cell[:2]), []).append([drawer, SHOWN + place])
-                counts["model_cells" if model else "foot_cells"] += 1
-            counts["foot_not_claimed"] += len(laid - set(claimed))
-        for cell in claimed:
-            if cell not in laid:
-                reason = "the land owns the foot" if owns else why
-                counts["claims_to_base"][reason] = counts["claims_to_base"].get(reason, 0) + 1
-        if shelled(record):
+    for foot in footings(inputs):
+        counts["claims"] += len(foot.claimed)
+        for cell in foot.laid:
+            tails.setdefault((foot.frame, cell[2], cell[:2]), []).append([foot.drawer, SHOWN + foot.place])
+            counts["model_cells" if foot.drawer.startswith(MODEL) else "foot_cells"] += 1
+        counts["foot_not_claimed"] += len(set(foot.laid) - set(foot.claimed))
+        for cell in foot.claimed:
+            if cell not in foot.laid:
+                counts["claims_to_base"][foot.why] = counts["claims_to_base"].get(foot.why, 0) + 1
+        if shelled(inputs.spaces.get(foot.place) or {}):
             counts["shelled_places"] += 1
     for rid in sorted(inputs.rooms, key=lambda each: (len(each), each)):
         frame, storey, rect = inputs.rooms[rid]

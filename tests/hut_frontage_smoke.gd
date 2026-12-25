@@ -23,8 +23,8 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, na
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain]}, "exits": {}})
 
 func link(map: MapCatalogue, a: String, direction: String, b: String, back: String) -> void:
-	map.rooms[a]["exits"][direction] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [b]}
-	map.rooms[b]["exits"][back] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [a]}
+	map.room_table.set_exit(a, direction, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [b]})
+	map.room_table.set_exit(b, back, {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": [a]})
 
 func run() -> void:
 	check(RoomProps.load_rules(), "Rules load: " + RoomProps.error)
@@ -136,8 +136,6 @@ func hut_in(id: String) -> Node3D:
 			return child as Node3D
 	return null
 
-## Over the shipped layers: no hut in an elven region, none on a side whose way out leads into a hut, each with the
-## readings' evidence.
 func check_real_map(map_path: String) -> void:
 	var opened: BakedMapLoad.Loaded = open_baked_map(map_path)
 	if not opened.error.is_empty():
@@ -146,7 +144,7 @@ func check_real_map(map_path: String) -> void:
 	var overlay: MapOverlay = opened.overlay
 	var hut_room := RegEx.create_from_string("(?i)^inside |\\b(huts?|hovels?|shacks?|sheds?|cabins?|cottages?|shelter|lodge)$")
 	var huts: int = 0
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		for item: Dictionary in overlay.room_items(catalogue, id, false):
 			var name: String = str(item["prop"])
 			if PropNames.kind_of(name) != "hut":
@@ -156,7 +154,7 @@ func check_real_map(map_path: String) -> void:
 			check(not region in ["grey_havens", "rivendell", "lorien", "valinor"], "No hut in an elven region: room %s (%s)" % [id, region])
 			check(str(item.get("evidence", "")).contains("a hut beside the room"), "The hut of room %s keeps its evidence" % id)
 			for direction: String in PropNames.side_of(name).replace("north", "north,").replace("south", "south,").split(",", false):
-				for target: Variant in catalogue.exits_of(id).get(direction, {}).get("outgoing", []):
+				for target: Variant in catalogue.known_outgoing(id, direction):
 					check(hut_room.search(str(catalogue.field(str(target), "name", ""))) == null,
 						"The hut of room %s is not the room its %s way leads into" % [id, direction])
 	check(huts >= 5, "The shipped layer draws the huts the readings see beside a room: %d" % huts)

@@ -61,7 +61,7 @@ func run() -> void:
 	var counts: Dictionary = {}
 	var rows: Array[Dictionary] = []
 	var seen: Dictionary[String, bool] = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or layout.cell_of(id).z != 0:
 			continue
 		var cell: Vector3i = layout.cell_of(id)
@@ -107,7 +107,7 @@ func run() -> void:
 				var by: Dictionary = counts.get_or_add(where, {}).get_or_add(what, {})
 				by[bin_of(height)] = int(by.get(bin_of(height), 0)) + 1
 			if height > BINS[0]:
-				rows.append({"what": what, "height": snappedf(height, 0.01), "room": id, "name": str((catalogue.rooms[id] as Dictionary).get("name", "")),
+				rows.append({"what": what, "height": snappedf(height, 0.01), "room": id, "name": catalogue.room_table.name_of(id),
 					"at": [cell.x, cell.y], "side": side, "other": other, "other_name": str(catalogue.field(other, "name", "")) if not other.is_empty() else "",
 					"terrain": layout.terrain_of(id), "other_terrain": layout.terrain_of(other) if not other.is_empty() else "", "raised": snappedf(layout.ground.raise_of(id), 0.01), "inside": inside})
 	for where: String in counts:
@@ -210,7 +210,7 @@ func measure_meshes(catalogue: MapCatalogue, box: Array[int], dump: PackedString
 	var keep: float = float(edges_script.get_script_constant_map().get("CLIFF_KEEP", 0.0))
 	var wanted: Dictionary = {}
 	for named: String in dump:
-		if catalogue.rooms.has(named) and layout.frame_of(named) == MapLayout.WORLD:
+		if catalogue.room_table.has(named) and layout.frame_of(named) == MapLayout.WORLD:
 			for dx: int in [-1, 0, 1]:
 				for dy: int in [-1, 0, 1]:
 					for near: Variant in layout.rooms_at(MapLayout.WORLD, layout.cell_of(named) + Vector3i(dx, dy, 0)):
@@ -218,7 +218,7 @@ func measure_meshes(catalogue: MapCatalogue, box: Array[int], dump: PackedString
 						if str(near) != named:
 							print("round %s: %s at %d east, %d north of it, %s, its floor %.2f over it" % [named, near, dx, dy,
 								catalogue.field(str(near), "name", ""), layout.ground.room_floor(str(near)) - layout.ground.room_floor(named)])
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		if layout.frame_of(id) != MapLayout.WORLD or layout.cell_of(id).z != 0 or not (all or wanted.has(id)):
 			continue
 		var cell: Vector3i = layout.cell_of(id)
@@ -304,7 +304,7 @@ func measure_meshes(catalogue: MapCatalogue, box: Array[int], dump: PackedString
 							var ground: float = ground_at(catalogue, id, view, probe.clamp(Vector2(-23.99, -23.99), Vector2(23.99, 23.99)), reliefs, cut)
 							leans = leans or (not is_nan(ground) and ground >= rib.y - 2.5)
 					if not leans:
-						free_ribs.append({"room": id, "name": str((catalogue.rooms[id] as Dictionary).get("name", "")), "at": [cell.x, cell.y], "side": side, "top": snappedf(rib.y, 0.01), "inside": inside})
+						free_ribs.append({"room": id, "name": catalogue.room_table.name_of(id), "at": [cell.x, cell.y], "side": side, "top": snappedf(rib.y, 0.01), "inside": inside})
 				var lows: Dictionary = {}
 				var highs: Dictionary = {}
 				var vertices := PackedVector3Array()
@@ -375,7 +375,7 @@ func measure_meshes(catalogue: MapCatalogue, box: Array[int], dump: PackedString
 				if not str(step.get("room", "")).is_empty():
 					twin = "pair:%d:%d:%d" % [roundi((cell.x * 16.0 + plane.x) * 10.0), roundi((-cell.y * 16.0 + plane.z) * 10.0), side % 2]
 				rocks.append(rock_row(catalogue, id, view, in_view, twin, reliefs, cut, cover, {"room": id,
-					"name": str((catalogue.rooms[id] as Dictionary).get("name", "")), "at": [cell.x, cell.y], "side": side, "kind": kind, "look": look,
+					"name": catalogue.room_table.name_of(id), "at": [cell.x, cell.y], "side": side, "kind": kind, "look": look,
 					"inside": inside, "fans": fan_count, "hollow": holder.get_meta("face_hollows", Vector2i.ZERO) != Vector2i.ZERO},
 					holder.get_meta("face_ribs", PackedVector3Array()) as PackedVector3Array))
 				if kind == "between rooms" and look != "slab" and absf(float(holder.get_meta("face_rise", 0.0))) > SKY_LEAST:
@@ -441,12 +441,12 @@ func measure_meshes(catalogue: MapCatalogue, box: Array[int], dump: PackedString
 						by["hanging over 1"] = int(by["hanging over 1"]) + 1
 				var size: Vector3 = (to_view * rock.get_aabb()).size if rock != null and rock.mesh != null else Vector3.ZERO
 				if not bad.is_empty():
-					worst.append({"room": id, "name": str((catalogue.rooms[id] as Dictionary).get("name", "")), "at": [cell.x, cell.y], "side": side, "kind": kind,
+					worst.append({"room": id, "name": catalogue.room_table.name_of(id), "at": [cell.x, cell.y], "side": side, "kind": kind,
 						"look": look, "rise": snappedf(float(holder.get_meta("face_rise", 0.0)), 0.01), "over": snappedf(over, 0.01),
 						"under": snappedf(under, 0.01), "mesh_height": snappedf(size.y, 0.01), "inside": inside, "what": bad})
 				if id in dump:
 					print("room %s (%d, %d) %s side %d: %s, %s, rise %.2f, step ground %.2f; mesh %.1f high, %d triangles; over %.2f, under %.2f; fans %d" % [
-						id, cell.x, cell.y, (catalogue.rooms[id] as Dictionary).get("name", ""), side, kind, look, float(holder.get_meta("face_rise", 0.0)),
+						id, cell.x, cell.y, catalogue.room_table.name_of(id), side, kind, look, float(holder.get_meta("face_rise", 0.0)),
 						float(step.get("ground", 0.0)), size.y, vertices.size() / 3, over, under, fan_count])
 					print("   where the floor gives way to the land: this room's %s; the room's across %s; as the face was told %s" % [cut, spans_of.get(str(step.get("room", "")), []), step.get("spans", [])])
 					var read: Array = []
@@ -465,7 +465,7 @@ func measure_meshes(catalogue: MapCatalogue, box: Array[int], dump: PackedString
 				for i: int in range(17):
 					lip = maxf(lip, absf(float(grounds[1][i]) - float(grounds[0][i])))
 				if lip > 1.0:
-					open_lips.append({"room": id, "name": str((catalogue.rooms[id] as Dictionary).get("name", "")), "at": [cell.x, cell.y], "side": side,
+					open_lips.append({"room": id, "name": catalogue.room_table.name_of(id), "at": [cell.x, cell.y], "side": side,
 						"apart": snappedf(lip, 0.01), "inside": inside})
 				for where: String in wheres:
 					var by: Dictionary = lips.get_or_add(where, {"sides": 0, "over 1": 0, "over 2": 0, "over 5": 0})
@@ -489,7 +489,7 @@ func measure_meshes(catalogue: MapCatalogue, box: Array[int], dump: PackedString
 			if mass and inside:
 				corner_lips["masses in the box"] = int(corner_lips.get("masses in the box", 0)) + 1
 			rocks.append(rock_row(catalogue, id, view, lip_points, "%s:%s" % [id, child.name], reliefs, cut, cover, {"room": id,
-				"name": str((catalogue.rooms[id] as Dictionary).get("name", "")), "at": [cell.x, cell.y], "side": -1, "kind": "a corner mass" if mass else "a corner lip", "look": "lip",
+				"name": catalogue.room_table.name_of(id), "at": [cell.x, cell.y], "side": -1, "kind": "a corner mass" if mass else "a corner lip", "look": "lip",
 				"inside": inside, "fans": 0}))
 		if has_cliffs:
 			var facts: Array = RoomFaces.cliff_facts(view, catalogue)

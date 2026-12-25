@@ -17,26 +17,56 @@ static func plan_of(room: String) -> Dictionary:
 	return TypedRead.dict(table("roofs"), room)
 
 
+static func home_plan(room: String) -> Dictionary:
+	return TypedRead.dict(table("homes"), room)
+
+
+static func planned(room: String) -> Dictionary:
+	var plan := plan_of(room)
+	return home_plan(room) if plan.is_empty() else plan
+
+
+static func home_of(layout: MapLayout, room: String) -> Dictionary:
+	var record := layout.space(layout.frame_of(room))
+	return record if SpaceSchema.legend_house(record) and SpaceSchema.front_into(record) == room else {}
+
+
+static func stand_of(layout: MapLayout, room: String) -> Rect2:
+	var home := home_of(layout, room)
+	if not home.is_empty():
+		return FootRead.footprint_rect(layout, layout.frame_of(room))
+	var size := layout.dims_of(room)
+	return Rect2(layout.centre_of(room) - size * 0.5, size)
+
+
+static func stand_frame(layout: MapLayout, room: String) -> StringName:
+	var home := home_of(layout, room)
+	return layout.frame_of(room) if home.is_empty() else StringName(TypedRead.text(home, "parent"))
+
+
 static func same(one: Vector2, other: Vector2) -> bool:
 	return one.distance_to(other) < NEAR
 
 
 static func fits(layout: MapLayout, room: String, plan: Dictionary) -> bool:
 	var frame := StringName(TypedRead.text(plan, "frame"))
-	if plan.is_empty() or layout.frame_of(room) != frame or not same(layout.dims_of(room), span_of(plan)):
+	if plan.is_empty() or stand_frame(layout, room) != frame:
+		return false
+	var own := stand_of(layout, room)
+	if not same(own.size, span_of(plan)):
 		return false
 	var beside := TypedRead.dict(plan, "beside")
 	for side: String in beside:
 		var step := Grid.OFFSETS[Grid.SIDES.find(side)]
 		var other := TypedRead.text(beside, side)
-		var apart := Vector2(step.x, step.y) * (layout.dims_of(room) + layout.dims_of(other)) * 0.5
-		if layout.frame_of(other) != frame or not same(layout.centre_of(other) - layout.centre_of(room), apart):
+		var next := stand_of(layout, other)
+		if stand_frame(layout, other) != frame or not same(next.get_center() - own.get_center(), Vector2(step.x, step.y) * (own.size + next.size) * 0.5):
 			return false
 	return true
 
 
 static func stands_on(layout: MapLayout, room: String) -> bool:
-	return layout.rooms.has(room) and is_equal_approx(layout.scale_of(room), 1.0) and fits(layout, room, plan_of(room))
+	return layout.room_table.has(room) and is_equal_approx(layout.scale_of(room), 1.0) and fits(layout, room, plan_of(room))
 
 
 static func lies_under(layout: MapLayout, room: String, top: String) -> bool:
@@ -50,7 +80,7 @@ static func roofed(layout: MapLayout, room: String) -> bool:
 	if stands_on(layout, room):
 		return true
 	var building := TypedRead.text(TypedRead.dict(layout.buildings, "keys"), room)
-	if building.is_empty() or not layout.rooms.has(room) or not is_equal_approx(layout.scale_of(room), 1.0):
+	if building.is_empty() or not layout.room_table.has(room) or not is_equal_approx(layout.scale_of(room), 1.0):
 		return false
 	var own := TypedRead.dict(TypedRead.dict(layout.buildings, "clusters"), building)
 	return TypedRead.arr(own, "rooms").any(func(top: Variant) -> bool: return lies_under(layout, room, str(top)))
@@ -71,7 +101,7 @@ static func joined_to(room: String) -> Array:
 static func one_house(catalogue: MapCatalogue, room: String) -> bool:
 	var rooms := joined_to(room)
 	return not rooms.is_empty() and catalogue != null and catalogue.layout != null \
-			and rooms.all(func(one: String) -> bool: return roofed(catalogue.layout, one)) and catalogue.house_known(rooms)
+			and rooms.all(func(one: String) -> bool: return roofed(catalogue.layout, one)) and not catalogue.house_parted(rooms)
 
 
 static func house_seen(catalogue: MapCatalogue, room: String) -> Array:
@@ -80,46 +110,20 @@ static func house_seen(catalogue: MapCatalogue, room: String) -> Array:
 			else house_of(room).filter(func(one: String) -> bool: return one == room or not mates.has(one))
 
 
-static func seen_as(catalogue: MapCatalogue, rooms: Array) -> Array:
-	return rooms.map(func(room: String) -> Array: return [one_house(catalogue, room), untold_sides(catalogue, room)]) + [HouseKitCrown.boarded(catalogue, rooms)]
-
-
-static func tells(room: String) -> Dictionary:
-	var plan := plan_of(room)
-	return TypedRead.dict(table("walls"), room) if plan.is_empty() else TypedRead.dict(plan, "tells")
-
-
-static func told_by(rooms: Array) -> Array[String]:
+static func stood_over(entrance: String) -> Array[String]:
 	var found: Array[String] = []
-	for room: String in table("roofs").keys() + table("walls").keys():
-		if tells(room).values().any(func(beside: Array) -> bool: return beside.any(func(other: String) -> bool: return rooms.has(other))):
-			found.append(room)
+	for section: String in ["roofs", "homes"]:
+		var rows := table(section)
+		for room: String in rows:
+			for variant: Variant in TypedRead.arr(TypedRead.dict(rows, room), "alone"):
+				if TypedRead.arr(TypedRead.dict_of(variant), "without").has(entrance) and not found.has(room):
+					found.append(room)
 	return found
 
 
-static func unknown(catalogue: MapCatalogue, rooms: Array) -> bool:
-	return not rooms.any(func(room: String) -> bool: return catalogue.drawn(room) or BuildingIndex.outside_stands(catalogue, room))
-
-
-static func way_shown(catalogue: MapCatalogue, room: String, side: String) -> bool:
-	for pair: Array in WayRecords.sides_of(catalogue, room):
-		var row := TypedRead.dict(WayRecords.sides(catalogue), str(pair[0]))
-		var faces := TypedRead.dict(row, "faces")
-		if TypedRead.text(TypedRead.dict(faces, str(pair[1])), "dir") == side and not catalogue.side_concealed(row) \
-				and faces.values().any(func(face: Dictionary) -> bool: return TypedRead.flag(face, "exit")):
-			return true
-	return false
-
-
-static func untold_sides(catalogue: MapCatalogue, room: String) -> Array:
-	if tells(room).is_empty() or catalogue == null or catalogue.layout == null or not catalogue.discovering() \
-			or not catalogue.drawn(room):
-		return []
-	var plan := known_plan(catalogue, room)
-	if not (roofed(catalogue.layout, room) if plan.is_empty() else stands_on(catalogue.layout, room)):
-		return []
-	var beside := tells(room) if plan.is_empty() else TypedRead.dict(plan, "tells")
-	return beside.keys().filter(func(side: String) -> bool: return unknown(catalogue, TypedRead.arr(beside, side)) and not way_shown(catalogue, room, side))
+static func seen_as(catalogue: MapCatalogue, rooms: Array) -> Array:
+	return rooms.map(func(room: String) -> Array: return [one_house(catalogue, room), left_by(catalogue, room)]) \
+			+ [HouseKitCrown.boarded(catalogue, rooms), HouseKitCrown.ways_seen(catalogue, rooms)]
 
 
 static func seams_of(layout: MapLayout, room: String) -> Array[Vector3]:
@@ -130,23 +134,26 @@ static func seams_of(layout: MapLayout, room: String) -> Array[Vector3]:
 	return found
 
 
+static func away(catalogue: MapCatalogue, room: String) -> bool:
+	if catalogue == null or not catalogue.discovering():
+		return false
+	if not home_of(catalogue.layout, room).is_empty():
+		return not DiscoveryPolicy.of(catalogue).space_drawn(catalogue, catalogue.layout.frame_of(room))
+	return HouseReach.rooms_away(catalogue).has(room)
+
+
+static func left_by(catalogue: MapCatalogue, room: String) -> int:
+	return TypedRead.arr(planned(room), "alone").find_custom(func(without: Variant) -> bool:
+		return TypedRead.arr(TypedRead.dict_of(without), "without").all(func(other: Variant) -> bool: return away(catalogue, str(other))))
+
+
 static func known_plan(catalogue: MapCatalogue, room: String) -> Dictionary:
-	var plan := plan_of(room)
+	var plan := planned(room)
+	var left := left_by(catalogue, room)
+	if left >= 0:
+		plan = plan.merged(TypedRead.dict_of(TypedRead.arr(plan, "alone")[left]), true)
 	var joined := plan.merged(TypedRead.dict(plan, "joined"), true) if plan.has("joined") and one_house(catalogue, room) else plan
 	return joined if fits(catalogue.layout, room, joined) else plan
-
-
-static func plan_in(catalogue: MapCatalogue, room: String) -> Dictionary:
-	var plan := known_plan(catalogue, room)
-	var sides := untold_sides(catalogue, room)
-	if sides.is_empty():
-		return plan
-	for untold: Dictionary in TypedRead.arr(plan, "untold"):
-		if TypedRead.arr(untold, "sides") == sides:
-			var gone := TypedRead.arr(untold, "gone")
-			var kept := TypedRead.arr(plan, "placements").filter(func(piece: Dictionary) -> bool: return not gone.has(piece["key"]))
-			return plan.merged({"beside": untold["beside"], "placements": kept + TypedRead.arr(untold, "placements")}, true)
-	return plan
 
 
 static func kit_of(room: String) -> String:
@@ -185,7 +192,7 @@ static func over(roof: MapRoof) -> Array[Dictionary]:
 	var anchor := roof.cells[roof.rooms.find(roof.anchor_id)]
 	for cell: Vector3i in roof.covered_cells:
 		var room := roof.rooms[roof.cells.find(cell)]
-		var plan := plan_in(roof.map_catalogue, room)
+		var plan := known_plan(roof.map_catalogue, room)
 		if not fits(layout, room, plan) or (span_of(plan) != Vector2.ONE and roof.cells.size() > 1):
 			return []
 		var step := cell - anchor
@@ -208,5 +215,6 @@ static func keep_true(roof: MapRoof, targets: Array[Dictionary]) -> void:
 	if targets.is_empty():
 		return
 	var span := span_of(TypedRead.dict(targets[0], "crown"))
+	roof.own_measure = Vector3(1.0 / span.x, 1.0, 1.0 / span.y)
 	for piece: MeshInstance3D in roof.pieces:
-		piece.scale = Vector3(1.0 / span.x, 1.0, 1.0 / span.y)
+		piece.scale = roof.own_measure

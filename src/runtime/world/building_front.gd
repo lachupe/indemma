@@ -97,11 +97,10 @@ static func side_line(layout: MapLayout, room: String, dir: String, along: float
 ## words name a boathouse, a mill or a pier house; FIX.785): it rests on the water's surface, which is its doorstep room's floor.
 const ON_WATER: String = "on_water"
 
-## room's floor (the window's frame `origin`). Returns false, moving nothing, where the root has no room outside on the land.
 static func stand(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) -> bool:
 	var layout: MapLayout = root.catalogue.layout
 	var room: String = root.outside_room()
-	if root.icon == null or room.is_empty() or not root.catalogue.rooms.has(room) or layout.frame_of(room) != MapLayout.WORLD:
+	if root.icon == null or room.is_empty() or not root.catalogue.room_table.has(room) or layout.frame_of(room) != MapLayout.WORLD:
 		return false
 	var direction := TypedRead.text(root.entry, "dir")
 	var placed: Transform3D
@@ -141,8 +140,6 @@ static func placed_of(box: AABB, point: Vector3, normal: Vector3, front: Diction
 	var anchor := Vector3(box.get_center().x, box.position.y, box.end.z if inside else box.position.z)
 	return Transform3D(turn, at - turn * anchor)
 
-## The model at the front way of `root` where the bake stood one (of()): built from `shown` and stood on the side line. False
-## where the bake gave none for the way (or the room is not on the land): the caller draws it as ever. A
 ## hobbit-hole set into its hill keeps its own seat and size (SmialModel; ModelFooting: SINK); a cosy home on its square takes the bake's
 ## row like any house (FIX.539: 101718 S stood at the layout's footprint, larger, a tree of the room through it).
 ## A room drawn smaller than its cell (a member of a miniature, MapLayout.scale_of() under 1) takes no row: the bake measures a row in the
@@ -188,6 +185,15 @@ static func in_course(root: LocalSpaceRoot) -> bool:
 	var way: Dictionary = EntranceModels.way_of(root.catalogue, root.record, root.entry)
 	var portal: Dictionary = BakedEdges.portal_on(root.catalogue, str(way.get("room", "")), str(way.get("dir", "")), str(root.record.get("id", "")))
 	return str(portal.get("piece", "")) == BakedEdges.PIECE_COURSE
+
+## Whether the way in `root` draws is drawn by its side (BakedEdges.PIECE_SIDE: its model would be an arch standing alone, ADR 0427):
+## no model stands at it, the side's course, or the open path or ford, shows the way.
+static func side_drawn(root: LocalSpaceRoot) -> bool:
+	if root.catalogue == null:
+		return false
+	var way: Dictionary = EntranceModels.way_of(root.catalogue, root.record, root.entry)
+	var portal: Dictionary = BakedEdges.portal_on(root.catalogue, str(way.get("room", "")), str(way.get("dir", "")), str(root.record.get("id", "")))
+	return str(portal.get("piece", "")) == BakedEdges.PIECE_SIDE
 
 ## The record a course gate's place is drawn from (in_course(), FIX.569; the user, 2026-11-27, at Birch Gate 10332: "no gate at all, no model for
 ## the village"): its own small building, the hut of the bake's row (bake/planes/building_fronts.py COURSE_GAP past the line, behind the course and its

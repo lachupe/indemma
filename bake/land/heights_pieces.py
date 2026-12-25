@@ -41,7 +41,7 @@ PASS_KINDS = tuple("%s.%s" % (step % name, part) for step, own in ((AREAS_STEP, 
 RETIRED = tuple("land.land.%s.%s" % (name, part) for name in PASSES for part in ("area", "code", "inputs", "result")) + tuple(
     "solve_regions.land.%s.%s" % (name, part) for name in PASSES for part in ("window", "code")) + ("solve_regions.window",)
 GRIDS = {SURFACE: ("<f2", 1), ROOMS_HEIGHT: ("<f8", 1), CLASSES: ("|u1", 4), FAR_RIVERS: ("|u1", 1)}
-STORY_ROWS = ("storeys", "needs", "statements", "statement_edges", "unions", "links", "enforced", "cycle", "guarantees", "elevation_outcomes",
+STORY_ROWS = ("storeys", "needs", "statements", "statement_edges", "unions", "links", "enforced", "cycle", "guarantees", "elevation_outcomes", "dry_lines",
               "unpaired", "dropped", "squeezed", "occupied", "water_falls")
 STORY_COUNTS = ("clues", "stacked_links", "elevation_zero")
 NEED_FIELDS = ("need", "origin", "words")

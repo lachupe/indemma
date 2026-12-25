@@ -5,9 +5,9 @@ var PATH: String = test_path("music-player-smoke.cfg")
 
 func run() -> void:
 	var map: MapCatalogue = made_up_catalogue({"1": {}, "2": {}, "3": {}, "4": {}})
-	map.rooms["1"]["fields"]["area"] = ["the Shire"]
-	map.rooms["2"]["fields"]["area"] = ["Angmar"]
-	map.rooms["4"]["fields"]["area"] = ["Unrecorded area"]
+	map.room_table.set_field("1", "area", ["the Shire"])
+	map.room_table.set_field("2", "area", ["Angmar"])
+	map.room_table.set_field("4", "area", ["Unrecorded area"])
 	check(MusicPlayer.track_of(map, "1") == "shire" and MusicPlayer.track_of(map, "3") == "" and MusicPlayer.track_of(map, "9") == "",
 		"an area's track is its key; a room with no area or not on the map has none")
 	await check_drawn(map)

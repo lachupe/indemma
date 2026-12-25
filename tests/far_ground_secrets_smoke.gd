@@ -13,8 +13,9 @@ func way(to: String, secret: bool = false) -> Dictionary:
 	return {"flags": ["EXIT", "DOOR"] if secret else ["EXIT"], "outgoing": [to], "door_flags": ["HIDDEN"] if secret else []}
 
 
-func graph() -> Dictionary:
-	return {
+func graph() -> RoomTable:
+	var made := RoomTable.new()
+	var given: Dictionary = {
 		"w1": {"exits": {"east": way("w2"), "south": way("d")}},
 		"w2": {"exits": {"west": way("w1"), "east": way("w3")}},
 		"w3": {"exits": {"west": way("w2"), "east": way("h1", true)}},
@@ -25,6 +26,9 @@ func graph() -> Dictionary:
 		"z1": {"exits": {"east": way("z2")}},
 		"z2": {"exits": {"west": way("z1")}},
 	}
+	for id: String in given:
+		made.add(room_record(id, given[id]))
+	return made
 
 
 func cell_rect(x: int, y: int) -> Rect2:
@@ -34,7 +38,7 @@ func cell_rect(x: int, y: int) -> Rect2:
 func room(rank: int, x: int, y: int, roads: Color, extra: Dictionary = {}) -> Dictionary:
 	var record: Dictionary = {RoomRowsFile.RANK: rank, RoomRowsFile.STOREY: 0, RoomRowsFile.RECT: cell_rect(x, y),
 		RoomRowsFile.TINT: Color(0.4, 0.6, 0.2), RoomRowsFile.KIND: 1, RoomRowsFile.WIDTHS: roads}
-	record.merge(extra)
+	record.merge(extra, true)
 	return record
 
 
@@ -55,13 +59,13 @@ func rows() -> RoomRowsFile:
 	var road := Color(0.5, 0.0, 0.5, 0.0)
 	return RoomRowsFile.of({RoomRowsFile.RANK_COUNT: 3, RoomRowsFile.PATHS_DRAWN: true,
 		RoomRowsFile.ROOMS: {"a": room(0, 0, 0, road), "b": room(1, 2, 0, road, {RoomRowsFile.BEHIND: true}),
-			"c": room(2, 4, 0, road, {RoomRowsFile.SECRET_SIDES: 1})},
+			"c": room(2, 4, 0, road, {RoomRowsFile.SECRET_SIDES: 1, RoomRowsFile.KIND: GroundKinds.TYPES["SHALLOW"]})},
 		RoomRowsFile.FEET: {"open_space": foot(0, 2, false), "hidden_space": foot(2, 2, true)},
 		RoomRowsFile.PATHS: {"0": path("a", "c", [["a", "east"]], 0, 4), "1": path("a", "c", [], 4, 4)}})
 
 
 func base_of(source: RoomRowsFile, sight: GroundSight) -> GroundRaster.Base:
-	var table: GroundTable = GroundTable.of_rows(source)
+	var table: GroundTable = GroundTable.of_rows(source, func(id: String) -> float: return 0.2 if id == "c" else 1.0)
 	var input: GroundRaster.BaseInput = GroundRaster.input_of(table, GroundInput.of_rows(source, table), source, sight,
 		Rect2i(WEST, NORTH, ACROSS, DOWN), source.paths_drawn)
 	input.mipmaps = false
@@ -105,6 +109,10 @@ func run() -> void:
 	var c: int = at(4, 0)
 	check(far.roads[c * 4] == 0 and far.roads[c * 4 + 2] != 0, "a secret side's road is not drawn, the open side's is: %d %d"
 		% [far.roads[c * 4], far.roads[c * 4 + 2]])
+	var shallow: int = GroundKinds.TYPES["SHALLOW"]
+	check_eq(far.grounds[c * 4 + 3], GroundRaster.ROOM_KIND_STEP * (shallow + 1) + 2,
+		"a shallow's ground byte carries its marshiness in tenths over its kind")
+	check_eq(far.grounds[at(0, 0) * 4 + 3], GroundRaster.ROOM_KIND_STEP * 2, "a room of another kind carries its kind alone")
 	check(far.drawn_spaces.has(&"open_space") and not far.drawn_spaces.has(&"hidden_space") and not reaches(far, 2, 2),
 		"a foot whose way in is secret is not drawn: %s" % [far.drawn_spaces.keys()])
 	check(far.grounds[at(0, 4) * 4 + 3] != GroundRaster.PATH_MARK and far.grounds[at(4, 4) * 4 + 3] == GroundRaster.PATH_MARK,

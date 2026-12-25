@@ -8,12 +8,12 @@ const CREST_LOW: float = 1.2
 const WIDENED: PackedStringArray = ["gate", "gate_open"]
 
 static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, narrowed: bool = false, walled_arch: bool = false) -> Dictionary:
-	if id.is_empty() or side < 0 or side >= Grid.SIDES.size() or not catalogue.rooms.has(id):
+	if id.is_empty() or side < 0 or side >= Grid.SIDES.size() or not catalogue.room_table.has(id):
 		return {}
 	var layout: MapLayout = catalogue.layout
-	if RoomFacts.stands_aloft(catalogue, overlay, id) or (layout != null and layout.rooms.has(id) and layout.fall_cell(id)):
+	if RoomFacts.stands_aloft(catalogue, overlay, id) or (layout != null and layout.room_table.has(id) and layout.fall_cell(id)):
 		return {}
-	if layout != null and layout.rooms.has(id) and FoundFamily.natural(layout.family_of(layout.space_of(id))):
+	if layout != null and layout.room_table.has(id) and FoundFamily.natural(layout.family_of(layout.space_of(id))):
 		return {}
 	var beside: Array = layout.beside(id, side)
 	for other: Variant in beside:
@@ -42,7 +42,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 	var look: String = str(wears["look"])
 	var stated: String = str(wears["walls"])
 	var materials: Variant = patch.get("materials")
-	var tint: Color = MaterialRule.wall_tint(materials, PlacePeople.read_culture(catalogue, id))
+	var tint: Color = MaterialRule.wall_tint(materials, CaveRule.read_culture(catalogue, overlay, id))
 	var face: Dictionary = {"cause": cause, "family": family, "hewn": bool(patch.get("hewn", false)),
 		"plain": kit.is_empty() and look.is_empty() and tint == Color.WHITE, "built": built, "kit": kit, "roofed": roofed, "look": look,
 		"tint": rgb(tint), "palette": str(patch.get("palette", "")), "saturation": float(patch.get("saturation", -1.0))}
@@ -76,7 +76,7 @@ static func roofed_side(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	if Settlements.walled_building(catalogue, overlay, id):
 		return true
 	for other: Variant in beside:
-		if catalogue.rooms.has(str(other)) and Settlements.walled_building(catalogue, overlay, str(other)):
+		if catalogue.room_table.has(str(other)) and Settlements.walled_building(catalogue, overlay, str(other)):
 			return true
 	return false
 
@@ -92,12 +92,12 @@ static func room_kit(catalogue: MapCatalogue, overlay: MapOverlay, id: String, p
 	var fallback: bool = family == "worked" and kit.is_empty() and look.is_empty()
 	if fallback:
 		var layout: MapLayout = catalogue.layout
-		if layout != null and layout.rooms.has(id):
+		if layout != null and layout.room_table.has(id):
 			stated = str((layout.space(layout.space_of(id)).get("entry", {}) as Dictionary).get("walls", ""))
-		var indoor: Array[String] = WallKitRule.built_of(PlacePeople.kit_culture(catalogue, id), roofed, stated)
+		var indoor: Array[String] = WallKitRule.built_of(CaveRule.kit_culture(catalogue, overlay, id), roofed, stated)
 		kit = indoor[0]
 		look = indoor[1]
-	return {"kit": kit, "look": look, "roofed": roofed, "walls": stated, "culture": PlacePeople.kit_culture(catalogue, id), "fallback": fallback}
+	return {"kit": kit, "look": look, "roofed": roofed, "walls": stated, "culture": CaveRule.kit_culture(catalogue, overlay, id), "fallback": fallback}
 
 static func annotate(catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary) -> void:
 	if not str(record.get("kind", "")) in WALLED_KINDS:
@@ -106,7 +106,7 @@ static func annotate(catalogue: MapCatalogue, overlay: MapOverlay, record: Dicti
 	if outdoors(catalogue, overlay, str(record.get("a", ""))):
 		record["outdoors_a"] = true
 	var ids: Array = [str(record.get("a", "")), str(record.get("b", ""))]
-	if catalogue.rooms.has(ids[0]) and catalogue.rooms.has(ids[1]) and ElevationRead.eased_between(catalogue.layout, ids[0], ids[1]) \
+	if catalogue.room_table.has(ids[0]) and catalogue.room_table.has(ids[1]) and ElevationRead.eased_between(catalogue.layout, ids[0], ids[1]) \
 			and str(record.get("kind", "")) != EdgeWay.CLOSED and str(record.get("kind", "")) != EdgeWay.VOID:
 		record["eased"] = true
 	var walled_arch: bool = arch_way(record)
@@ -165,12 +165,12 @@ static func across_kit(face: Dictionary, other: Dictionary) -> String:
 	return WallKits.under_roof(theirs) if bool(face.get("roofed", false)) else theirs
 
 static func outdoors(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
-	return not id.is_empty() and catalogue.rooms.has(id) and str(catalogue.field(id, "terrain", "")) == "INDOORS" \
+	return not id.is_empty() and catalogue.room_table.has(id) and str(catalogue.field(id, "terrain", "")) == "INDOORS" \
 		and not Settlements.walled_building(catalogue, overlay, id)
 
 static func narrows(catalogue: MapCatalogue, record: Dictionary) -> bool:
-	if not str(record.get("kind", "")) in [EdgeWay.OPEN, EdgeWay.OPENING] or not catalogue.rooms.has(str(record.get("a", ""))) \
-			or not catalogue.rooms.has(str(record.get("b", ""))):
+	if not str(record.get("kind", "")) in [EdgeWay.OPEN, EdgeWay.OPENING] or not catalogue.room_table.has(str(record.get("a", ""))) \
+			or not catalogue.room_table.has(str(record.get("b", ""))):
 		return false
 	var terrains: Array = [str(catalogue.field(str(record["a"]), "terrain", "")), str(catalogue.field(str(record["b"]), "terrain", ""))]
 	terrains.sort()

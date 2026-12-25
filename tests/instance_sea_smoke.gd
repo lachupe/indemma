@@ -217,13 +217,8 @@ func settle_scene() -> void:
 	for frame: int in range(5):
 		await process_frame
 
-## The Watery Cave's instance (cave:hand:watery-cave, FIX.70): Near a Dock (104402), a room of water whose words open on
-## the ocean to the west, stands at the cave's mouth, so the instance has the sea beyond it -- the sea outside the mouth
-## (the Coordinator's decision, 2026-10-04) -- while the rock stays round the rooms under rock (the cave behind A Watery
-## Cave, Tunnel's End 1125, 1126...): a probe straight out from 104402 where no room stands is sea, and one a little past
-## a side of a room under rock, clear of 104402 by more than the shore's band, is not.
 func check_watery_cave(catalogue: MapCatalogue) -> void:
-	if not catalogue.rooms.has(WATERY_DOCK) or not catalogue.rooms.has("1126"):
+	if not catalogue.room_table.has(WATERY_DOCK) or not catalogue.room_table.has("1126"):
 		return
 	var layout: MapLayout = catalogue.layout
 	var window: MapWindow = app.window
@@ -352,8 +347,6 @@ func check_map(map_path: String) -> void:
 	check(not members.is_empty(), "The Grey Havens' storey 0 has rooms")
 	if members.is_empty():
 		return
-	# The Grey Havens stand on two storeys: their ground and water are the bake's land (FrameLand, FEAT.231), its sea a body of the
-	# sea's kind, never the surround's sea of the words.
 	check(FrameLandFile.has(layout.catalogue(), havens), "The Grey Havens have a land of the bake's (frame_land.bin)")
 	var e: Dictionary = FrameLandFile.of(layout.catalogue()).entry(havens)
 	var sea_bodies: Array[Dictionary] = []
@@ -363,7 +356,7 @@ func check_map(map_path: String) -> void:
 	check(not sea_bodies.is_empty(), "and their land keeps the sea: a body of the sea's kind (%s)" % [e.get("bodies", [])])
 	var inland_water: Array[String] = []
 	for id: String in ["1712", "1713", "1715", "1716", "1717", "1718"]:
-		if catalogue.rooms.has(id) and layout.frame_of(id) == havens and FrameLandFile.sea_room(layout, id):
+		if catalogue.room_table.has(id) and layout.frame_of(id) == havens and FrameLandFile.sea_room(layout, id):
 			inland_water.append(id)
 	check(inland_water.is_empty(), "The Grey Havens' pond and marsh are no sea: %s" % [inland_water])
 	app.navigator.request_room(members[0], true)
@@ -375,7 +368,6 @@ func check_map(map_path: String) -> void:
 	var drawn: Node = surround.find_child("FrameLand", true, false)
 	check(drawn != null and drawn.get_node_or_null("Land") != null, "The land is drawn under the instance")
 	check(surround.find_child("Ground", true, false) == null, "The surround lays no ground of its own over a frame with a land")
-	# FIX.494: the land's arrays are made on the surround's worker (InstanceSurround.make_all()); taking it up makes nodes and meshes only.
 	timing_check(float(surround.stats.get("take_ms", 1e9)) < 16.0,
 		"and taking the surround up with its land is quick: %.1f ms" % float(surround.stats.get("take_ms", -1.0)))
 	for body: Dictionary in sea_bodies:
@@ -388,7 +380,6 @@ func check_map(map_path: String) -> void:
 		for point: Vector3 in sheet.mesh.get_faces():
 			flat = flat and absf(point.y - wanted) < 0.01
 		check(flat, "flat at the body's level %.2f" % wanted)
-		# FEAT.54: drawn as a room of the sea is (sea_surround.gdshader), and the shader warm-up knows the kind ahead.
 		var kinds: Array[Dictionary] = ShaderWarmup.new().kinds_of(sheet)
 		var shipped: Array[Dictionary] = ShaderWarmup.read_file(ShaderWarmup.SHIPPED)
 		var known: bool = not kinds.is_empty()
@@ -401,12 +392,11 @@ func check_map(map_path: String) -> void:
 			"drawn in the sea's shader, a kind the shipped warm-up list has: %s" % [kinds])
 	print("Grey Havens: %d bodies, sea %s" % [(e.get("bodies", []) as Array).size(), sea_bodies])
 	await check_watery_cave(catalogue)
-	# A cave instance with no room of the sea and no waterfront has no sea: cave:mume:10273054's (11136, ten rooms under rock).
-	if catalogue.rooms.has(DRY_CAVE):
+	if catalogue.room_table.has(DRY_CAVE):
 		app.navigator.request_room(DRY_CAVE, true)
 		await settle_scene()
 		var frame: StringName = window.active_frame
-		check(frame != MapLayout.WORLD and frame != havens and frame == layout.frame_of(DRY_CAVE), "In the cave instance of %s (%s): %s" % [DRY_CAVE, catalogue.rooms[DRY_CAVE].get("name", ""), frame])
+		check(frame != MapLayout.WORLD and frame != havens and frame == layout.frame_of(DRY_CAVE), "In the cave instance of %s (%s): %s" % [DRY_CAVE, catalogue.room_table.name_of(DRY_CAVE), frame])
 		var watery: Array[String] = []
 		for id: String in SpaceRead.members_at(layout, frame, RectIndex.authored_cell(layout, DRY_CAVE).z):
 			if SeaLevel.open_water(catalogue, id, "", app.overlay) or not GroundKinds.sea_sides(app.overlay.resolve(catalogue, id)).is_empty():

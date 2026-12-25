@@ -8,6 +8,10 @@ uniform float cut_y = 1.0e6;
 #endif
 global uniform bool ground_fine;
 
+#ifdef PALETTE_SCAN
+#include "res://src/runtime/world/shaders/palette_scan.gdshaderinc"
+#endif
+
 #ifdef FRAME_SOIL
 uniform sampler2DArray gs_albedo_map : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform sampler2D frame_cover : filter_nearest, repeat_disable;
@@ -86,17 +90,26 @@ void fragment() {
 	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 face = cover_face(world, INV_VIEW_MATRIX[3].xyz);
 #ifdef PALETTE_CUT
-	if (world.y > cut_y || sight_cleared(world, FRAGCOORD.xy)) {
+	if (sight_cleared(world, VERTEX, (VIEW_MATRIX * vec4(sight_figure, 1.0)).xyz, PROJECTION_MATRIX[3][3] > 0.5) || world.y > cut_y) {
 #else
-	if (sight_cleared(world, FRAGCOORD.xy)) {
+	if (sight_cleared(world, VERTEX, (VIEW_MATRIX * vec4(sight_figure, 1.0)).xyz, PROJECTION_MATRIX[3][3] > 0.5)) {
 #endif
 		discard;
 	}
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;
 	float away = length(eye - world);
+#ifdef PALETTE_SCAN
+	vec3 to_eye = (eye - world) / max(away, 0.001);
+	vec2 seen = UV;
+	ScanRead scan = scan_read(UV, world, face, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), to_eye, away, ground_fine);
+#else
 	vec2 seen = relief > 0.0 && use_texture ? rock_relief_uv(UV, world, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), (eye - world) / max(away, 0.001), source_texture, relief,
 		ground_fine ? rock_parallax_share(away) : 0.0, ground_fine ? rock_parallax_steps(away) : 0) : UV;
+#endif
 	vec3 surface = surface_detail(palette_albedo(seen).rgb, world, face, eye);
+#ifdef PALETTE_SCAN
+	surface = clamp(surface * scan.colour * mix(1.0, scan.occlusion, 0.55), vec3(0.0), vec3(1.0));
+#endif
 #ifdef FRAME_SOIL
 	surface = frame_surface(surface, world, face, away, UV);
 #endif
@@ -106,8 +119,15 @@ void fragment() {
 	float pbr_metal = 0.0;
 	palette_pbr(lit_albedo, world, face, ground_fine, pbr_rough, pbr_spec, pbr_metal);
 	ALBEDO = to_output(lit_albedo);
+#ifdef PALETTE_SCAN
+	NORMAL = normalize((VIEW_MATRIX * vec4(scan.normal, 0.0)).xyz);
+	ROUGHNESS = clamp(pbr_rough + (scan.roughness - 0.78) * 0.7, 0.2, 1.0);
+	AO = scan.occlusion;
+	AO_LIGHT_AFFECT = 0.4;
+#else
 	NORMAL = mapped_normal(NORMAL, VERTEX, UV, seen);
 	ROUGHNESS = pbr_rough;
+#endif
 	SPECULAR = pbr_spec;
 	METALLIC = pbr_metal;
 }

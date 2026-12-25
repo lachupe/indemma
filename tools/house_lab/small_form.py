@@ -7,7 +7,7 @@ RAILS = frozenset(("sill_beam", "top_rail", "mid_rail"))
 POSTS = frozenset(("stud", "gable_post"))
 SLANTS = frozenset(("bargeboard", "gable_beam"))
 PANES = frozenset(("blind_glass", "window_pane"))
-ROOFS = frozenset(("roof_plane", "thatch_ridge", "ridge", "chimney", "dormer_roof", "dormer_wall"))
+ROOFS = frozenset(("roof_plane", "thatch_ridge", "ridge", "chimney", "dormer_roof", "dormer_wall", "tower_core", "tower_cap", "tower_band"))
 LEAST_WALL = 1.5
 BRIDGED = 4.3
 TIMBER_WIDTH = 0.42
@@ -25,7 +25,7 @@ def _turn(row: dict) -> list[list[float]]:
             [cy * sx * sz - sy * cz, sy * sz + cy * sx * cz, cy * cx]]
 
 
-def _place(row: dict, points: list) -> list[list[float]]:
+def placed(row: dict, points: list) -> list[list[float]]:
     basis, origin = _turn(row), row["origin"]
     return [[sum(basis[i][k] * p[k] for k in range(3)) + origin[i] for i in range(3)] for p in points]
 
@@ -47,14 +47,14 @@ def _solid(row: dict) -> list[list[list[float]]]:
         if row["shape"] == "prism":
             points = [[p[0] if p[1] < 0 else (row.get("apex", 0.5) - 0.5) * 2 * x, p[1], p[2]] for p in points]
         faces = [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7], [3, 2, 1, 0]]
-    placed = _place(row, points)
-    middle = [sum(p[i] for p in placed) / len(placed) for i in range(3)]
+    standing = placed(row, points)
+    middle = [sum(p[i] for p in standing) / len(standing) for i in range(3)]
     out = []
     for face in faces:
         corners = []
         for at in face:
-            if not corners or max(abs(a - b) for a, b in zip(placed[at], corners[-1], strict=False)) > 1e-6:
-                corners.append(placed[at])
+            if not corners or max(abs(a - b) for a, b in zip(standing[at], corners[-1], strict=False)) > 1e-6:
+                corners.append(standing[at])
         if len(corners) > 2 and corners[0] == corners[-1]:
             corners.pop()
         if len(corners) < 3:
@@ -71,7 +71,7 @@ def _front(row: dict, proud: float = 0.0, least: float = 0.0) -> list[list[float
     x, y, z = row["size"][0] / 2, row["size"][1] / 2, row["size"][2] / 2 + proud
     if least:
         x, y = max(x, least / 2), max(y, least / 2)
-    return _place(row, [[-x, -y, z], [x, -y, z], [x, y, z], [-x, y, z]])
+    return placed(row, [[-x, -y, z], [x, -y, z], [x, y, z], [-x, y, z]])
 
 
 def _runs(rows: list[dict], gap: float) -> list[dict]:

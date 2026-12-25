@@ -519,7 +519,7 @@ static func write_moment(folder: String, kept: Array, told: Dictionary[String, D
 func state() -> Dictionary:
 	var readers: SessionReaders = ports.session.readers
 	var room: String = str(ports.body_view.current)
-	var known: Dictionary = ports.map.catalogue().rooms.get(room, {}) if ports.map.catalogue() != null else {}
+	var named: String = ports.map.catalogue().room_table.name_of(room) if ports.map.catalogue() != null else ""
 	var told: Dictionary = {
 		"link": {"state": ports.session.link_now().state, "role": ports.session.link_now().role, "dropped": ports.session.link_now().decoder.dropped()},
 		"session": {"login_prompt": ports.ui.login_dialog().kind if ports.ui.login_dialog() != null else "",
@@ -527,7 +527,7 @@ func state() -> Dictionary:
 		"character": readers.vitals.character,
 		"vitals": readers.vitals.vitals,
 		"status": readers.vitals.status,
-		"room": {"id": room, "name": str(known.get("name", ""))},
+		"room": {"id": room, "name": named},
 		"people": readers.room_chars.occupants,
 		"things": readers.room_contents.objects,
 		"inventory": readers.char_items.inventory,

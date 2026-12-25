@@ -5,7 +5,7 @@
   {
    "room": "map:4026",
    "frame": "space:the-old-castle",
-   "evidence": "MAPEDIT.616 (the user, 2026-11-13): \"this room should be styled as a balcony\". A low stone parapet on the three open edges, twelve exact lines (ADR 0210), and the timber outlook the reading put on it taken off. The bushes and boulders on those three sides are taken off, so that the parapet and the view show. Undo: drop this line",
+   "evidence": "MAPEDIT.616 (the user, 2026-11-13): \"this room should be styled as a balcony\". A low stone parapet on the three open edges, twelve exact lines (ADR 0210), and the timber outlook the reading put on it taken off. The bushes and boulders on those three sides are taken off, so that the parapet and the view show. The north side is the tower wall the room text names (\"some ten feet from the tower wall behind you\"), stated as stone, with the way into the tower open in it. Undo: drop this line",
    "fields": {
     "hand": [
      {
@@ -193,6 +193,7 @@
      "timber_outlook"
     ],
     "boundaries": {
+     "north": "stone",
      "east": "none",
      "south": "none",
      "west": "none"

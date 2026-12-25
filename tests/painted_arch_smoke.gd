@@ -93,7 +93,7 @@ func painted_town(side: String, row: Dictionary, rooms: Array = ["home"]) -> Map
 	file.side_rows = {str(row["key"]): row}
 	map.set_meta(&"way_records", file)
 	for room: String in rooms:
-		if not map.rooms.has(room):
+		if not map.room_table.has(room):
 			map.index_room({"room_id": room, "server_id": "", "name": room, "attributes": {}, "map_position_enu": [2, 0, 0], "fields": {"terrain": ["INDOORS"]}, "exits": {}})
 		roofed(map, room)
 		houses()[room] = {"family": "elven", "rooms": rooms}
@@ -189,7 +189,7 @@ func found_from_another_room() -> void:
 	draw.free()
 	forget_roofs()
 
-func half_known_house_stands_by_itself() -> void:
+func joined_house_is_one_house_known_or_not() -> void:
 	var map := painted_town("south", way_row("covered", "covered"), ["home", "annex"])
 	var rows := WayRecords.sides(map).duplicate()
 	var other := way_row("covered", "covered")
@@ -206,17 +206,31 @@ func half_known_house_stands_by_itself() -> void:
 	var policy := DiscoveryPolicy.of(map)
 	policy.configure(map, {}, true)
 	policy.visit("home")
-	check(PaintedArch.shown_on(map, PLAIN_EDGE), "one room of a joined house known, its own ways hidden: its painted door stands")
+	check(PaintedArch.shown_on(map, PLAIN_EDGE), "one room of a joined house known, every way hidden: its painted door stands")
 	policy.learn("alley", "south")
-	check(PaintedArch.shown_on(map, PLAIN_EDGE), "a door found at the other room, still unknown, does not move it")
+	check(not PaintedArch.shown_on(map, PLAIN_EDGE), "a door found at its other room is the house's own: the painted one goes")
 	policy.visit("annex")
-	check(not PaintedArch.shown_on(map, PLAIN_EDGE), "known as one house, whose door is found, it has none")
+	check(not PaintedArch.shown_on(map, PLAIN_EDGE), "and stays away once both rooms are known")
 	policy.configure(map, {}, true)
 	policy.visit("home")
 	policy.visit("annex")
 	check(PaintedArch.shown_on(map, PLAIN_EDGE), "known as one house with every way hidden, it has one")
 	policy.learn("home", "north")
 	check(not PaintedArch.shown_on(map, PLAIN_EDGE), "and none once one is found")
+	var inner := way_row("covered", "covered")
+	inner["key"] = "annex:west|home:east"
+	inner["faces"]["a"].merge({"room": "annex", "dir": "west", "far": "home"}, true)
+	inner["faces"]["b"].merge({"room": "home", "dir": "east", "far": "annex"}, true)
+	file = WayRecords.new()
+	file.found = true
+	file.side_rows = rows.merged({inner["key"]: inner})
+	map.set_meta(&"way_records", file)
+	policy.configure(map, {}, true)
+	policy.visit("home")
+	policy.learn("alley", "south")
+	check(PaintedArch.shown_on(map, PLAIN_EDGE), "a hidden way between its rooms, not found: each stands by itself, a door found at the other does not move it")
+	policy.learn("home", "east")
+	check(not PaintedArch.shown_on(map, PLAIN_EDGE), "that way found, they are one house again, whose door is found")
 	forget_roofs()
 
 func only_the_wall_has_a_footing() -> void:
@@ -256,7 +270,7 @@ func run() -> void:
 	painted_while_shut()
 	gone_once_seen()
 	found_from_another_room()
-	half_known_house_stands_by_itself()
+	joined_house_is_one_house_known_or_not()
 	only_the_wall_has_a_footing()
 	lamps_keep_clear()
 	JsonFile.forget()

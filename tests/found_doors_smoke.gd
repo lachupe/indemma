@@ -23,7 +23,7 @@ func _initialize() -> void:
 
 func add_exit(map: MapCatalogue, from: String, direction: String, to: String, flags: Array = ["EXIT"],
 		door_flags: Array = [], door_name: String = "") -> void:
-	map.rooms[from]["exits"][direction] = {"flags": flags, "door_flags": door_flags, "door_name": door_name, "outgoing": [to]}
+	map.room_table.set_exit(from, direction, {"flags": flags, "door_flags": door_flags, "door_name": door_name, "outgoing": [to]})
 
 ## Rooms 1-2-3 along a cave running east: a plain way between 1 and 2, a hidden door "slab" between 2 and 3.
 func small_map() -> MapCatalogue:
@@ -98,7 +98,7 @@ func run() -> void:
 	app.hud.doors.refresh()
 	check(str(app.hud.doors.door().get("dir", "")) == "north" and app.input_controller.door_word() == "gate"
 		and app.hud.orders.door_word() == "gate", "$door is the door row's current door, by its name: '%s'" % app.input_controller.door_word())
-	(map.rooms["2"]["exits"] as Dictionary).erase("north")
+	map.room_table.drop_exit("2", "north")
 	BakedFixture.rooms(map, overlay)
 	check_eq(BakedFixture.ways(map, overlay), "", "the changed map's rooms, edges and ways are baked again")
 	policy._exits.clear()

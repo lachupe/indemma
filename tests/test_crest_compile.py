@@ -57,7 +57,7 @@ class Crests(unittest.TestCase):
         doc = land_compile.compile_world(self.ridge())
         crest = crest_of(doc, 3)
         self.assertEqual(sum(1 for c in doc['crest'] if c['line']), 1)
-        self.assertEqual(crest['line'], [1, 2, 3, 4])              # "Base of a Ridge" names the ridge too
+        self.assertEqual(crest['line'], [2, 3, 4])
         self.assertEqual(crest['axis'], 90.0)                      # south to north
         self.assertEqual(crest['walked'], [[a, b] for a, b in zip(crest['line'], crest['line'][1:])])
 

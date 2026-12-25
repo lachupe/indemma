@@ -102,6 +102,15 @@ class Splitting(unittest.TestCase):
         self.assertEqual(b"".join(wire.encode(kind, value) for kind, value in whole), stream)
 
 
+class Uploading(unittest.TestCase):
+    def test_a_test_client_sends_nothing_to_the_project(self):
+        self.assertEqual(server.client_environment({}, "t")["INDEMMA_FINDS_URL"], server.NO_UPLOADS)
+
+    def test_a_worker_of_ones_own_is_kept(self):
+        given = {"INDEMMA_FINDS_URL": "http://127.0.0.1:8787"}
+        self.assertEqual(server.client_environment(given, "t")["INDEMMA_FINDS_URL"], given["INDEMMA_FINDS_URL"])
+
+
 class ExactBytes(unittest.TestCase):
     def setUp(self):
         folder = tempfile.mkdtemp()

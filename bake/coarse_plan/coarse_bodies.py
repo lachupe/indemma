@@ -34,7 +34,8 @@ from collections import Counter, defaultdict
 from bake.surface import desolation
 from bake.land import landform_field
 from bake.coarse_plan.ridge_raise import RAISE
-from bake.coarse_plan.plan_world import DROP_CLOSES, SIDES, WET_TERRAINS, WORDS, apart, both_say_hedge, chains_of, load_world, plate_half, read_edges, segments, side_sentences
+from bake.coarse_plan.plan_world import DROP_CLOSES, SIDES, WET_TERRAINS, WORDS, apart, both_say_hedge, chains_of, load_world, plate_half, read_edges, segments
+from bake.inputs.side_words import side_sentences
 from bake.shared import call_cache
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
@@ -792,7 +793,7 @@ def extras(map_path, edges_table, floors, overlays_dir, out_dir):
     import copy
     from bake.inputs.spaces import land_floors
     table = copy.deepcopy(edges_table() if callable(edges_table) else edges_table)
-    world = load_world(map_path, floors, overlays_dir, table.get("world"), landform_field.hill_of(out_dir))
+    world = load_world(map_path, floors, overlays_dir, table.get("world"), *landform_field.hill_and_dry(out_dir))
     from bake.sockets import gem_fronts
     gem_fronts.apply(table["edges"], gem_fronts.hand_fronts(map_path))
     result = plan(world, table["edges"])
@@ -877,7 +878,7 @@ def main(argv=None):
     with open(args.heights, encoding="utf-8") as handle:
         floors = {rid: r["floor"] for rid, r in json.load(handle)["rooms"].items()}
     table = read_edges(args.edges)
-    world = load_world(args.map, floors, args.overlays, table.get("world"), landform_field.hill_of(os.path.dirname(os.path.abspath(args.edges))))
+    world = load_world(args.map, floors, args.overlays, table.get("world"), *landform_field.hill_and_dry(os.path.dirname(os.path.abspath(args.edges))))
     result = plan(world, table["edges"])
     text = report_text(result, table["edges"])
     print(text)

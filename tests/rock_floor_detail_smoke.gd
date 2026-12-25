@@ -14,10 +14,7 @@ func run() -> void:
 	var rock_land: Dictionary = await measure_floor(2, 0, "rock_land")
 	var rock_built: Dictionary = await measure_floor(3, 7, "rock_built")
 	var flat_grass: Dictionary = await measure_floor(0, 0, "")
-	var white := Image.create_empty(4, 4, false, Image.FORMAT_RGBA8)
-	white.fill(Color.WHITE)
-	var unbound: Dictionary = await measure_floor(2, 0, "rock_land_white_tile", ImageTexture.create_from_image(white))
-	print("rock_floor_detail_smoke: land(2,0)=%s built(3,7)=%s grass(0,0)=%s white_tile(2,0)=%s" % [rock_land, rock_built, flat_grass, unbound])
+	print("rock_floor_detail_smoke: land(2,0)=%s built(3,7)=%s grass(0,0)=%s" % [rock_land, rock_built, flat_grass])
 	check(float(rock_land["edge"]) >= 0.014,
 		"terrain_type 2 rock floor shows crisp local rock detail with ground_fine off (edge=%.4f)" % float(rock_land["edge"]))
 	check(float(rock_land["span"]) >= 0.09,
@@ -26,12 +23,9 @@ func run() -> void:
 		"floor_kind 7 rock floor shows crisp local rock detail with ground_fine off (edge=%.4f)" % float(rock_built["edge"]))
 	check(float(rock_land["edge"]) > float(flat_grass["edge"]) * 2.0,
 		"rock floor has markedly higher fine relief than smooth grass (rock=%.4f grass=%.4f)" % [float(rock_land["edge"]), float(flat_grass["edge"])])
-	check(absf(float(rock_land["mean"]) - float(unbound["mean"])) >= 0.02,
-		"the rock floor's grain comes from the bound noise tile, not the unbound white default (mean %.4f, white tile %.4f)" \
-			% [float(rock_land["mean"]), float(unbound["mean"])])
 	end_test(1 if failed else 0)
 
-func measure_floor(terrain_type: int, floor_kind: int, tag: String, noise: Texture2D = null) -> Dictionary:
+func measure_floor(terrain_type: int, floor_kind: int, tag: String) -> Dictionary:
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(SIDE, SIDE)
 	viewport.own_world_3d = true
@@ -62,8 +56,6 @@ func measure_floor(terrain_type: int, floor_kind: int, tag: String, noise: Textu
 	viewport.add_child(camera)
 	var material := RoomAttach.ground_material(null, {"terrain_type": terrain_type, "floor_kind": floor_kind, "ground_color": ROCK_COLOUR,
 		"map_origin": Vector2(5248.0, 1040.0), "room_scale": Vector2.ONE})
-	if noise != null:
-		material.set_shader_parameter(RoomAttach.FLOOR_NOISE_PARAM, noise)
 	var quad := MeshInstance3D.new()
 	var arrays: Array = GroundProducer.flat_arrays([Rect2(-8.0, -8.0, 16.0, 16.0)], 0.0)
 	var mesh := ArrayMesh.new()

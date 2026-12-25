@@ -95,6 +95,14 @@ func run() -> void:
 	var guard: String = RoomChars.title(ROOM[0])
 	check(hud.target.target.text == guard, "the fight line shows the new pick after one repaint (%s, shows %s)" % [
 		guard, hud.target.target.text])
+	await settle(4)
+	before = counts()
+	say("Room.Chars.Set", [ROOM[1], ROOM[0]])
+	await settle(1)
+	after = counts()
+	for index: int in range(before.size()):
+		check(after[index] - before[index] == 1, "%s repaints for a room told in another order (%d)" % [
+			pieces()[index].owner_name, after[index] - before[index]])
 	hud.queue_free()
 	await settle(2)
 	end_test(1 if failed else 0)

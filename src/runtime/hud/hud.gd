@@ -650,6 +650,10 @@ func fight_keys() -> FightKeys:
 func notice() -> ActionNotice:
 	return singleton(ActionNotice, Mount.BASE) as ActionNotice
 
+func show_status(words: String, _colour: String) -> void:
+	if not words.is_empty():
+		notice().say(words, ActionNotice.STATUS_SECONDS, HudStyle.ink(null, &"text"), true)
+
 func group_calls() -> GroupCalls:
 	return singleton(GroupCalls, Mount.BASE) as GroupCalls
 

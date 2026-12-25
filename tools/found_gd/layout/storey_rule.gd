@@ -26,20 +26,16 @@ class Frame:
 	var rect: Dictionary[String, Rect2] = {}
 	var links: Dictionary[String, Array] = {}
 
-	func name_of(id: String) -> String:
-		return str((layout.rooms[id] as Dictionary).get("name", ""))
-
 	func text_of(id: String) -> String:
-		var said: Array = ((layout.rooms[id] as Dictionary).get("fields", {}) as Dictionary).get("description", [])
-		return str(said[0]) if not said.is_empty() else ""
+		return layout.room_table.field(id, "description")
 
 	func exits_of(id: String) -> Dictionary:
-		return (layout.rooms[id] as Dictionary).get("exits", {})
+		return layout.room_table.exits(id)
 
 	func targets(id: String, direction: String) -> Array[String]:
 		var found: Array[String] = []
-		for target: Variant in (exits_of(id).get(direction, {}) as Dictionary).get("outgoing", []):
-			if layout.rooms.has(str(target)):
+		for target: Variant in layout.room_table.outgoing(id, direction):
+			if layout.room_table.has(str(target)):
 				found.append(str(target))
 		return found
 
@@ -111,7 +107,7 @@ static func apply(layout: MapLayout, decided: Dictionary) -> int:
 static func _frame(layout: MapLayout) -> Frame:
 	var frame := Frame.new()
 	frame.layout = layout
-	for key: Variant in layout.rooms:
+	for key: Variant in layout.room_table.ids():
 		var id: String = str(key)
 		if layout.frame_of(id) == MapLayout.WORLD and not layout.realised(id):
 			frame.world[id] = true
@@ -177,7 +173,7 @@ static func _middle(rect: Rect2) -> Vector2i:
 
 static func _rock(frame: Frame) -> Dictionary:
 	var under: Dictionary = {}
-	for key: Variant in frame.layout.rooms:
+	for key: Variant in frame.layout.room_table.ids():
 		var id: String = str(key)
 		if not frame.layout.terrain_of(id) in ROCK:
 			continue
@@ -187,9 +183,9 @@ static func _rock(frame: Frame) -> Dictionary:
 			at = _middle(frame.rect[id])
 			storey = frame.z[id]
 		else:
-			var drawn: Array = (frame.layout.rooms[id] as Dictionary)["map_position_enu"]
-			at = Vector2i(int(drawn[0]), int(drawn[1]))
-			storey = int(drawn[2])
+			var drawn: Vector3i = frame.layout.room_table.coordinate(id)
+			at = Vector2i(drawn.x, drawn.y)
+			storey = drawn.z
 		if not under.has(at):
 			under[at] = []
 		under[at].append([storey, id])
@@ -216,7 +212,7 @@ static func _reasons(frame: Frame, from: Given, storeys: Dictionary, dropped: Ar
 			storeys[id] = {"storey": z, "reason": "rock:%s" % below[0], "origin": "bake rule", "was": z}
 			continue
 		if forced.has(id):
-			dropped.append({"room": id, "was": z, "name": frame.name_of(id)})
+			dropped.append({"room": id, "was": z, "name": frame.layout.room_table.name_of(id)})
 			continue
 		var reason: Array[String] = []
 		var climbs_to: bool = false
@@ -226,7 +222,7 @@ static func _reasons(frame: Frame, from: Given, storeys: Dictionary, dropped: Ar
 			if reason.is_empty() and frame.z[other] != z and frame.overlap(id, other):
 				reason = ["stacked:%s" % other, "layout"]
 		if reason.is_empty() and z > 0 and climbs_to:
-			for said: Array in [["name", frame.name_of(id)], ["description", frame.text_of(id)]]:
+			for said: Array in [["name", frame.layout.room_table.name_of(id)], ["description", frame.text_of(id)]]:
 				var found: RegExMatch = words.search(str(said[1]))
 				if found != null:
 					reason = ["words:%s:%s" % [found.get_string(0).to_lower(), said[0]], "bake rule"]
@@ -234,7 +230,7 @@ static func _reasons(frame: Frame, from: Given, storeys: Dictionary, dropped: Ar
 		if reason.is_empty() and kept.has(id):
 			reason = ["decided:%s" % str(kept[id]["reason"]), str(kept[id].get("origin", "decision"))]
 		if reason.is_empty():
-			dropped.append({"room": id, "was": z, "name": frame.name_of(id)})
+			dropped.append({"room": id, "was": z, "name": frame.layout.room_table.name_of(id)})
 		else:
 			storeys[id] = {"storey": z, "reason": reason[0], "origin": reason[1], "was": z}
 
@@ -292,7 +288,7 @@ static func _hand(frame: Frame, statements: Array[Dictionary], storeys: Dictiona
 		if to != 0:
 			storeys[room] = {"storey": to, "reason": "hand:%s" % statement["id"], "origin": "hand", "was": frame.z[room]}
 		elif frame.z[room] != 0:
-			dropped.append({"room": room, "was": frame.z[room], "name": frame.name_of(room)})
+			dropped.append({"room": room, "was": frame.z[room], "name": frame.layout.room_table.name_of(room)})
 
 
 static func _groups(frame: Frame, from: Given, statements: Array[Dictionary], storeys: Dictionary) -> void:
@@ -411,7 +407,7 @@ static func _squeeze(frame: Frame, storeys: Dictionary, dropped: Array[Dictionar
 					break
 		if fit.is_empty():
 			storeys[id] = {"storey": int(entry["was"]), "reason": "occupied:%s" % occupant, "origin": "bake rule", "was": int(entry["was"])}
-			occupied.append({"room": id, "storey": int(entry["was"]), "with": occupant, "name": frame.name_of(id)})
+			occupied.append({"room": id, "storey": int(entry["was"]), "with": occupant, "name": frame.layout.room_table.name_of(id)})
 			continue
 		var west: float = mine.position.x
 		var south: float = mine.position.y

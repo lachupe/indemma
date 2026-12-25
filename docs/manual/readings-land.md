@@ -44,7 +44,7 @@ Prompt `indemma-knowledge/prompts/land-canyons-lc3-2026-11-15.md` (what changed 
   `road_surface_word_miss`): the ROAD terrain is no evidence of a dirt road.
 - `floor`: `[kind, material, conf, quote]`; materials are the bake's floor names (`tools/readings_materials.py` FLOORS) plus
   mud and filth. A material whose word is not in the quote becomes `unknown` (counted `floor_material_word_miss`).
-- `builder`: `[people, conf, quote]` or null, people names of `tools/place_culture.py` plus `natural`; a people row whose quote
+- `builder`: `[people, conf, quote]` or null, the people names of `BUILDER_WORDS` in `bake/surface/land_fields.py` plus `natural`; a people row whose quote
   holds no word for that people is discarded (`people_word_missing`): the builder, not who is named.
 - `cover.accents` rows are `[accent, amount, size, conf, quote]`, size `whole|patches|few`; `whole` without a covering word in
   the quote (or the quote in the name) becomes `patches` (counted `accent_whole_lowered`). `thorns` split into thistles,

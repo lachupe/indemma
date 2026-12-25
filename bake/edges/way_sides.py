@@ -143,12 +143,11 @@ def face_of(step, e, f, rid, door, size, scale):
         east, south = (east, -along) if direction in ("east", "west") else (along, south)
     frame = step.layout.frame_of(rid) if step.layout.of(rid) else WORLD
     secret = secret_on(e, f)
-    leafless = bool(door) and doors.hand_open(step, rid, SIDES.index(direction))
     made = {"room": rid, "frame": "world" if frame == WORLD else str(frame), "dir": direction, "exit": bool(e.get("exit_" + f, False)),
             "far": far_of(e, f), "secret": secret,
             "window": {"at": [snapped(east), snapped(-south)], "width": kit_face.written(float(size[0]) * scale), "height": float(size[1])},
             "covered": covered_on(e, f)}
-    if leafless:
+    if door and doors.leafless(step, e, f):
         made["leafless"] = True
     if behind_falls(step, rid, direction):
         made["falls"] = True
@@ -258,7 +257,10 @@ def leaf_details(step, leaf, door, e, by):
     return leaf
 
 
-def frame_of(e, portal, by, disagree):
+def frame_of(e, portal, own_gate, by, disagree):
+    if own_gate:
+        by["frame"] = "the arch of the town's own ring gate, laid with the ring (doors.town_gate())"
+        return {"kind": "none", "file": "", "piece": ""}
     doorway, arch, prop, door = part(e, "doorway"), part(e, "arch"), part(e, "doorway_prop"), part(e, "door")
     named = []
     if doorway.get("piece") == gate_tower.KIND:
@@ -354,8 +356,10 @@ def row(step, e):
         by["falls"] = ("the room's waterfall comes down on the side with its dark opening behind (mouth_water.opening_behind()): the falling "
                        "water and its opening are the way in, never a rock or a door piece (MAPEDIT.25, FIX.1095); WayObject draws nothing there")
     by["cover"] = "Doors.covers(): a secret the face's own room does not describe openly (ADR 0504, FIX.1508); its look the side stage's (face.cover)"
-    leaf = leaf_details(step, fitted(leaf_of(door, portal, size, scale, by, disagree), opening, door, e, by), door, e, by)
-    frame = frame_of(e, portal, by, disagree)
+    own_gate = bool(door) and doors.town_gate(step, e) != ""
+    leaf = leaf_of(door, portal, size, scale, by, disagree)
+    leaf = leaf_details(step, leaf if own_gate else fitted(leaf, opening, door, e, by), door, e, by)
+    frame = frame_of(e, portal, own_gate, by, disagree)
     drawer, by_drawer = drawer_of(step, e, portal, faces, shuts)
     made = {"key": str(e.get("key", "")), "faces": faces, "kind": kind, "leaf": leaf, "frame": frame, "opening": dict(opening),
             "states": ["open", "closed"] if shuts else ["open"], "drawer": drawer, "by": dict(by, drawer=by_drawer)}

@@ -14,6 +14,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import recipe  # noqa: E402
 from bake.room_tiles import export, kinds, packed, produce  # noqa: E402
+from bake.rooms import room_floors  # noqa: E402
 from bake.shared import code_ran, game_file, keyed_table, paths  # noqa: E402
 from bake.shared.store import Store, Tx  # noqa: E402
 from bake.tiles import pack  # noqa: E402
@@ -285,7 +286,9 @@ class RoomTilesStore(unittest.TestCase):
             stamps.append(request["stamps"])
             rows = [sample[key] for key in (request["rooms"] if request["rooms"] is not None else sorted(sample))]
             (folder / "shard_0_000000.emit").write_bytes(game_file.encode(rows, native=True))
+            (folder / produce.FEET).write_bytes(game_file.encode([], native=True))
             (folder / "shard_0.dial").write_text("cd" * 32)
+            (folder / produce.FEET).write_bytes(game_file.encode([], native=True))
             (Path(kwargs["env"][keyed_table.PARTS_ENV]) / (keyed_table.PARTS_FILE + "1.txt")).write_text("")
             return Shard()
 
@@ -355,6 +358,35 @@ class RoomTilesStore(unittest.TestCase):
             files["layout.var"] = "layout"
             self.assertNotEqual(after.partition(":")[0], proof().partition(":")[0])
 
+    def test_a_changed_floor_name_wakes_that_room_alone(self):
+        names = {"11": "planks", "12": "earth"}
+        self.assertEqual(room_floors.put(self.store, {"rooms": names})["changed"], 2)
+        with self.store.tx() as tx:
+            produce.finish(tx, produce.STEP, "key:rooms", tx.seq_now(), True)
+        with self.store.tx() as tx:
+            self.assertEqual(produce.select(tx, produce.STEP, "key:rooms"), (set(), "no input changed"))
+        self.assertEqual(room_floors.put(self.store, {"rooms": names})["changed"], 0)
+        with self.store.tx() as tx:
+            self.assertEqual(produce.select(tx, produce.STEP, "key:rooms")[0], set())
+        self.assertEqual(room_floors.put(self.store, {"rooms": dict(names, **{"12": "gravel"})})["changed"], 1)
+        with self.store.tx() as tx:
+            self.assertEqual(produce.select(tx, produce.STEP, "key:rooms")[0], {"12"})
+            self.assertEqual(tx.all(room_floors.KIND), {"11": "planks", "12": "gravel"})
+
+    def test_a_room_losing_its_floor_name_is_woken_and_the_name_is_removed(self):
+        room_floors.put(self.store, {"rooms": {"11": "planks", "12": "earth"}})
+        with self.store.tx() as tx:
+            produce.finish(tx, produce.STEP, "key:rooms", tx.seq_now(), True)
+        self.assertEqual(room_floors.put(self.store, {"rooms": {"11": "planks"}})["removed"], 1)
+        with self.store.tx() as tx:
+            self.assertEqual(produce.select(tx, produce.STEP, "key:rooms")[0], {"12"})
+            self.assertEqual(tx.all(room_floors.KIND), {"11": "planks"})
+
+    def test_the_floor_names_are_a_declared_store_read_and_a_kind_step_5_writes(self):
+        self.assertIn(room_floors.KIND, produce.INPUTS)
+        self.assertIn(("store", room_floors.KIND), recipe.ROOM_TILES_READS)
+        self.assertIn(room_floors.KIND, recipe.HANDED_KINDS)
+
     def test_encoded_room_without_a_queued_fact_requires_rebuild(self):
         with self.store.tx() as tx:
             produce.finish(tx, produce.STEP, "initial:file", tx.seq_now(), True)
@@ -410,7 +442,7 @@ class RoomTilesTables(unittest.TestCase):
         self.doors = {("10", "11"): "closed", ("12", "13"): "closed"}
         self.code = "ab" * 32
         self.declared = {"data/vocab/words.json": "1" * 64}
-        self.stop_after = None
+        self.stop_after, self.written = None, 0
         paths.scratch()
         for target, name, value in ((produce.subprocess, "Popen", self.shard), (kinds, "code_stamp", lambda: {"src/x.gd": self.code}),
                                     (produce.manifest, "step_data", lambda _step: dict(self.declared)), (keyed_table, "path_of", self.table_path),
@@ -423,17 +455,22 @@ class RoomTilesTables(unittest.TestCase):
     def table_path(self, rel):
         return os.path.join(self.folder, "tables", rel)
 
+    def put(self, path, text):
+        path.write_text(text)
+        self.written += 1
+        os.utime(path, ns=(self.written, self.written))
+
     def write(self):
         rows = {name: {"width": width} for name, width in self.models.items()}
         for rel, doc in ((keyed_table.PIECES, {"pieces": rows}), (keyed_table.RULES, {"kinds": {}, "rules": []})):
             path = Path(self.table_path(rel))
             path.parent.mkdir(parents=True, exist_ok=True)
             fresh = path.with_suffix(".new")
-            fresh.write_text(json.dumps(doc))
+            self.put(fresh, json.dumps(doc))
             fresh.replace(path)
-        (self.world / "edges.var").write_text(repr(sorted(self.doors.items())))
-        (self.world / "heights.var").write_text(repr(sorted(self.heights.items())))
-        (self.world / "overlay.var").write_text(repr(sorted(self.uses.items())))
+        self.put(self.world / "edges.var", repr(sorted(self.doors.items())))
+        self.put(self.world / "heights.var", repr(sorted(self.heights.items())))
+        self.put(self.world / "overlay.var", repr(sorted(self.uses.items())))
 
     def gathered(self, rid):
         return repr((self.uses[rid], self.heights[rid], [state for pair, state in sorted(self.doors.items()) if rid in pair]))
@@ -454,6 +491,7 @@ class RoomTilesTables(unittest.TestCase):
         if self.stop_after is not None:
             return Ended(1)
         (folder / "shard_0.dial").write_text("cd" * 32)
+        (folder / produce.FEET).write_bytes(game_file.encode([], native=True))
         (Path(kwargs["env"][keyed_table.PARTS_ENV]) / (keyed_table.PARTS_FILE + "1.txt")).write_text("\n".join(sorted(read)))
         return Ended(0)
 
@@ -490,7 +528,7 @@ class RoomTilesTables(unittest.TestCase):
                         self.models["unused" if change == "unused" else "birch"] += 1.0
                     self.run_step()
                     self.assertEqual(self.run_step(), 0)
-                (self.world / "water.bin").write_text(repr((order, self.code)))
+                self.put(self.world / "water.bin", repr((order, self.code)))
                 self.assertEqual(self.run_step(), 0)
 
     def test_a_model_changed_after_a_kept_run_reaches_its_rooms(self):

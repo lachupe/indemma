@@ -6,9 +6,10 @@ const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 static func work_of(known: Dictionary) -> Callable:
 	return make_all.bind(known["holes"], known["look"], int(known["seed"]), known.get("land", {}))
 
-static func land_values(catalogue: MapCatalogue, space: StringName, origin: Vector3i, grounds: Array, storey: int, floors: Array = []) -> Dictionary:
+static func land_values(catalogue: MapCatalogue, space: StringName, origin: Vector3i, grounds: Array, storey: int, floors: Array = [],
+		wells: Array[Rect2] = []) -> Dictionary:
 	return {"file": FrameLandFile.of(catalogue), "frame": str(space), "origin": origin, "grounds": grounds, "storey": storey,
-		"floors": floors, "key": "%s %s %d %d" % [space, origin, storey, floors.hash()]}
+		"floors": floors, "wells": wells, "key": "%s %s %d %d %d" % [space, origin, storey, floors.hash(), wells.hash()]}
 
 static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land: Dictionary) -> Dictionary:
 	var made: Dictionary = make(holes, look, seed)
@@ -20,6 +21,7 @@ static func make_all(holes: Array[Dictionary], look: Dictionary, seed: int, land
 		for hole: Dictionary in holes:
 			if bool(hole.get("void", false)):
 				voids.append(hole["rect"] as Rect2)
+		voids.append_array(land.get("wells", [] as Array[Rect2]))
 		land_arrays = FrameLand.make(land["file"], StringName(land["frame"]), land["origin"], land["grounds"], int(land["storey"]),
 			land.get("floors", []), voids)
 	made["meshes"] = {"rock": mesh_of(made["rock_arrays"]), "ground": mesh_of(made["ground_arrays"]),
@@ -57,7 +59,7 @@ static func earthworks_of(catalogue: MapCatalogue, space: StringName, storey: in
 	var spans: Array[Rect2] = []
 	for key: Variant in said.get("spans", []):
 		var id: String = MapLayout.resolve_key(layout, SpaceIds.bound_key(str(key), catalogue))
-		if catalogue.rooms.has(id) and layout.frame_of(id) == space and layout.storey_of(id) == storey:
+		if catalogue.room_table.has(id) and layout.frame_of(id) == space and layout.storey_of(id) == storey:
 			spans.append(window_rect(layout.rect_of(id), origin))
 	works["spans"] = spans
 	return works
@@ -211,7 +213,7 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 						if field.has_sea and wet[a] + wet[b] + wet[c] >= 1.5:
 							sea_faces.triangle(Vector3(points[a].x, field.sea_y, points[a].z), Vector3(points[b].x, field.sea_y, points[b].z),
 								Vector3(points[c].x, field.sea_y, points[c].z), GroundKinds.DEEP_SEA_COLOUR, GroundKinds.DEEP_SEA_COLOUR, GroundKinds.DEEP_SEA_COLOUR, Vector3.UP, Vector3.UP, Vector3.UP)
-						var stony: bool = rocky[a] + rocky[b] + rocky[c] >= 1.5
+						var stony: bool = rocky[a] + rocky[b] + rocky[c] >= 1.5 or field.over_land_gap(points[a], points[b], points[c])
 						var shade: float = grain if stony else 1.0
 						(rock_faces if stony else ground_faces).triangle(points[a], points[b], points[c],
 							tints[a] * shade, tints[b] * shade, tints[c] * shade, normals[a], normals[b], normals[c])

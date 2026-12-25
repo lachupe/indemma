@@ -15,10 +15,8 @@ def outside_rooms(row):
 
 def candidates(sockets):
     for socket in sockets:
-        enclosure = socket.get("enclosure") if isinstance(socket, dict) else None
-        if isinstance(enclosure, dict):
-            for gate in enclosure.get("gates") or ():
-                yield [str(gate.get("room", "")), socket.get("space"), enclosure.get("kind")]
+        for outside, direction in way_records.gem_doors(socket):
+            yield [outside, socket.get("space"), direction]
 
 
 def step(store, sockets, say=print):

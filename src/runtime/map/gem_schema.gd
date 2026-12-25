@@ -170,8 +170,9 @@ static func exits_fault(exits: Variant) -> String:
 			var words: Array[String] = vocab[field]
 			if not e.get(field) in words:
 				return "exit %d: %s is not one of %s" % [n, field, ", ".join(words)]
-		if e.has("main") and not e["main"] is bool:
-			return "exit %d: main is not true or false" % n
+		for field: String in ["main", "road"]:
+			if e.has(field) and not e[field] is bool:
+				return "exit %d: %s is not true or false" % [n, field]
 		for field: String in ["at", "sill"]:
 			if e.has(field) and not OverlaySchema.finite_number(e[field]):
 				return "exit %d: %s is not a number" % [n, field]

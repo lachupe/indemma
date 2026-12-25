@@ -64,6 +64,14 @@ class LandReads(unittest.TestCase):
         self.assertEqual(reads.Checked(self.laid(1.0).sources()).moved(kept), set())
         self.assertEqual(reads.Checked(self.laid(2.0).sources()).moved(kept), {"land_at:16.0,-8.0"})
 
+    def test_a_room_that_goes_up_a_tree_wakes_who_asked(self):
+        laid = self.laid(1.0)
+        kept = reads.Checked(laid.sources()).digests(read(lambda: laid.is_aloft("1")))
+        self.assertEqual(set(kept), {"land_aloft:1"})
+        up = self.laid(1.0)
+        up.land.fixed = {"1": {"floor": 5.0, "kind": "aloft"}}
+        self.assertEqual(reads.Checked(up.sources()).moved(kept), {"land_aloft:1"})
+
 
 if __name__ == "__main__":
     unittest.main()

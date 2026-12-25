@@ -12,7 +12,7 @@ from bake.layout_py import ground_edges, ground_model, ground_records, map_build
 from bake.layout_py import storeys as storeys_mod
 from bake.layout_py import map_layout as ml
 from bake.layout_py.godot_values import Vector2i
-from bake.room_rules.room_facts import look, presentation, sky as sky_mod
+from bake.room_rules.room_facts import look, presentation, sky as sky_mod, wear
 from bake.room_rules.side_records import boundary
 from bake.shared import grid, vocab
 
@@ -268,7 +268,7 @@ def legend_house(f, record):
     known = entrance in f.catalogue.rooms
     inside = f.w.resolve(entrance) if known else {}
     terrain = ml.terrain_of(f.layout, entrance) if known else "INDOORS"
-    family = str(inside.get("masonry", look.default_family(terrain))) if known else DEFAULT_FAMILY
+    family = look.family_of(inside, terrain, f.w.up_a_tree(entrance)) if known else DEFAULT_FAMILY
     culture = f.w.people.kit_culture(front) if front in f.catalogue.rooms else ""
     if not culture:
         culture = town_culture(f, front)
@@ -276,8 +276,10 @@ def legend_house(f, record):
     kit = look.under_roof(own_kit if own_kit else look.kit_for(culture, "", family, True))
     if not kit and family == "worked":
         kit = look.built_of(culture, True)[0]
+    placed = wear.placed(f.w, entrance, inside, family, kit, culture) if known else ""
+    wood = bool(placed) and wear.stands_in_wood(f.w, entrance, inside, family)
     anchor = front if front else entrance
-    return {"culture": culture, "kit": kit,
+    return {"culture": culture, "kit": placed or kit, "look": "timber" if wood else "",
             "roof": map_buildings.roof_facts(f.w, f.layout.rooms, [entrance], [gm.ZERO3I], [entrance, anchor])}
 
 

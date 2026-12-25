@@ -7,6 +7,7 @@ import time
 
 import numpy as np
 
+from bake.paint import site_roads
 from bake.rooms import trail_rooms
 from bake.shared import ctx
 from bake.shared.common import log
@@ -46,6 +47,7 @@ WET_FAR = 6.0
 WET_NOISE = 1.5
 CELL_HOLD = 0.5
 PATH_UNMARKED = (0.15, 0.5)
+PATH_WALL = (0.7, 1.0)
 
 
 def way_of(ra, rb):
@@ -80,24 +82,25 @@ def path_kind_of(r, way, wear):
 
 
 def painted_walks(C):
-    """The walked corridors the ways graph paints: all but those ending on a `level: "way"` pad (socket_bed.lay()). Such a pad adds nothing to the land
-    round it: its walk, on the terrain its bed takes from the room, painted a road up to the town's gate, and counted as one more way out of the room
-    it wore that room's own path away (117336's stones)."""
+    """The walked corridors the ways graph paints: all but the unmarked walks onto a `level: "way"` pad (socket_bed.lay()). Such a pad adds nothing to the
+    land round it, and its walk, counted as one more way out of the room, wore that room's own path away (117336's stones). A road the map leads
+    into the site (site_roads.roads_into()) is painted up to its entrance."""
     pads = {b for b, r in getattr(C, "beds", {}).items() if r.get("by_way")}
-    return [rec for rec in C.corridor_records if rec["a"] not in pads and rec["b"] not in pads]
+    return [rec for rec in C.corridor_records if (rec["a"] not in pads and rec["b"] not in pads) or frozenset((rec["a"], rec["b"])) in C.site_roads]
 
 
 def _edge_lines(C):
     """The walked pairs as edges of the ways graph: each walk's centre line from the centre of one room's plate along its corridor to the other's
     (global points), its kind along it (a's to the middle, b's after, cross-faded over PATH_KIND_FADE units round the middle of its length), its
-    rank (2 a road, 1 a ROAD-flagged trail, 0 an unmarked walk) and whether it is a walk on the water."""
+    rank (2 a road, 1 a ROAD-flagged trail, 0 an unmarked walk), whether it is a walk on the water, and the end ("a" or "b") where it `stops` at a
+    site's entrance (site_roads.py), if one does."""
     rooms = {**C.rooms, **C.bridges, **getattr(C, "beds", {})}
     degree = collections.Counter()
     walks = painted_walks(C)
     for rec in walks:
         degree[rec["a"]] += 1
         degree[rec["b"]] += 1
-    lines = []
+    lines, stops = [], []
     far = trail_rooms.far_records(C, way_of)
     for rec in far:
         degree[rec["a"]] += 1
@@ -121,9 +124,15 @@ def _edge_lines(C):
             continue
         ra, rb = rooms.get(rec["a"]), rooms.get(rec["b"])
         way = way_of(ra, rb)
+        road = C.site_roads.get(frozenset((rec["a"], rec["b"])))
+        if road is not None:
+            ra = rb = rooms[road["room"]]
+            way = road["way"]
+            line = site_roads.ended(line, road) if rec["b"] == road["bed"] else site_roads.ended(line[::-1], road)[::-1]
         if not way and trail_rooms.trail_room(ra) and trail_rooms.trail_room(rb):
             way = "trail"
         lines.append((rec, line, ra, rb, way))
+        stops.append(None if road is None else "b" if rec["b"] == road["bed"] else "a")
     trail_ends = _trail_ends(lines, rooms)
     edges = []
     for k, (rec, line, ra, rb, way) in enumerate(lines):
@@ -135,7 +144,7 @@ def _edge_lines(C):
         kind = ka + (kb - ka) * smoothstep(L / 2.0 - PATH_KIND_FADE / 2.0, L / 2.0 + PATH_KIND_FADE / 2.0, arc)
         water = any(r is not None and (r["cls"] == "water" or wet_room(r)) for r in (ra, rb)) and all(r is not None and r.get("kind") != "bridge" for r in (ra, rb))
         edges.append({"a": rec["a"], "b": rec["b"], "line": line, "kind": kind, "rank": 2 if way == "road" else 1 if way == "trail" else 0,
-                      "water": bool(water and ra["cls"] == rb["cls"] == "water")})
+                      "water": bool(water and ra["cls"] == rb["cls"] == "water"), "stops": stops[k]})
     return edges
 
 
@@ -212,11 +221,13 @@ def way_routes(edges):
     """The walked pairs chained into routes (FEAT.55's trails as one line, the user 2026-10-18: "trails are not connected"): at each room the two
     ways that run on through it are one route -- a room walked two ways joins them whatever the turn; at a junction the two most worn ways of
     the same rank (the road through a field's walks), then the straightest pairs (turning less than PATH_STRAIGHT); a walk on the water never
-    joins one on land. Returns [[(edge index, forward), ...]] in order along each route, and the pairing {(edge, end): (edge, end)}."""
+    joins one on land, and one that stops at a site's entrance joins none there and is walked towards it. Returns [[(edge index, forward), ...]] in
+    order along each route, and the pairing {(edge, end): (edge, end)}."""
     at = collections.defaultdict(list)
     for k, e in enumerate(edges):
-        at[e["a"]].append((k, "a"))
-        at[e["b"]].append((k, "b"))
+        for end in ("a", "b"):
+            if e["stops"] != end:
+                at[e[end]].append((k, end))
     partner = {}
     for node in sorted(at, key=int):
         ends = at[node]
@@ -269,7 +280,7 @@ def way_routes(edges):
                 break
             k, forward = nxt[0], nxt[1] == "a"
         return route
-    for k in range(len(edges)):
+    for k in sorted(range(len(edges)), key=lambda k: edges[k]["stops"] is not None):
         if k in seen:
             continue
         for end in ("a", "b"):
@@ -346,7 +357,8 @@ def paint_paths(C):
     """Every walked route as one painted path (way_routes()): its centre line (global points, a sample a unit), one line through the rooms of a
     road and on across the room lines, smoothed over PATH_SMOOTH units so that it never turns a corner at a room's middle or follows a cell line;
     a way that ends at a junction bends over PATH_JOIN_REACH units onto the route it meets there, so the two join at the room's middle as one
-    path. Its half width (units, path_half()) and kind are samples along it; "nodes" the rooms it runs through (global points of their centres)."""
+    path, and one that stops at a site's entrance keeps its whole width to its end there. Its half width (units, path_half()) and kind are samples
+    along it; "nodes" the rooms it runs through (global points of their centres)."""
     edges = _edge_lines(C)
     routes, partner = way_routes(edges)
     degree_of = collections.Counter()
@@ -382,7 +394,8 @@ def paint_paths(C):
         R = np.stack([np.interp(s, arc, P[:, 0]), np.interp(s, arc, P[:, 1])], 1)
         KR = np.interp(s, arc, K)
         R = _gauss_smooth(R, PATH_SMOOTH, closed)
-        ends = [(start_node, (first[0], "a" if first[1] else "b") in partner), (end_node, (last[0], "b" if last[1] else "a") in partner)]
+        tips = [(start_node, first[0], "a" if first[1] else "b"), (end_node, last[0], "b" if last[1] else "a")]
+        ends = [(node, (k, end) in partner or edges[k]["stops"] == end) for node, k, end in tips]
         R = _meander(R, KR, closed)
         rooms_on = [(rid, int(round(arc[i] / max(total, 1e-9) * n))) for rid, i in nodes]
         taper = np.ones(len(R))
@@ -395,7 +408,8 @@ def paint_paths(C):
                     rooms_on = [(r_, i + PATH_RUN_OUT_SAMPLES) for r_, i in rooms_on]
         rec = {"line": R, "kind": KR, "taper": taper, "water": edges[first[0]]["water"], "nodes": rooms_on, "closed": closed, "ends": ends}
         for rid, i in rooms_on:
-            node_at[rid].append((len(out), i))
+            if not any(node == rid and edges[k]["stops"] == end for node, k, end in tips):
+                node_at[rid].append((len(out), i))
         out.append(rec)
     for ri, rec in enumerate(out):
         for which, (rid, joined) in enumerate(rec["ends"]):
@@ -455,6 +469,17 @@ def plate_share(C, p, r, X, Y, x0, y0, noise):
     return sd, np.where(centre_points(X, Y, cx0, cy0), 1.0, m)
 
 
+def wall_share(land, i, j, across_i, across_j):
+    """How far the land at the global points (i, j) is a wall beside a way: 0 where its slope across the way is under PATH_WALL[0], 1 from
+    PATH_WALL[1] on (rise over run). `land`: the box's fine grid; (across_i, across_j): the unit normal of the way's line there, so a way
+    that climbs along its own line is on no wall. The slope spans two points each way, so paint_tile() holds a way's own middle (the points
+    within half a point of its line) off any wall: a flat way at a wall's foot would otherwise lose it."""
+    rows, columns = land.shape
+    east = (land[j, np.minimum(i + 1, columns - 1)].astype(np.float64) - land[j, np.maximum(i - 1, 0)]) / (2.0 * UNIT)
+    south = (land[np.minimum(j + 1, rows - 1), i].astype(np.float64) - land[np.maximum(j - 1, 0), i]) / (2.0 * UNIT)
+    return smoothstep(PATH_WALL[0], PATH_WALL[1], np.abs(east * across_i + south * across_j))
+
+
 def paint_tile(job):
     """One tile of paint.bin: (j0, j1, i0, i1) in the box's points, the plates and paths near it. Returns (window, uint8 rows x columns x 4)."""
     C = ctx.fork_context()
@@ -488,6 +513,7 @@ def paint_tile(job):
     geo = np.full((H, W), np.inf)
     offset = np.zeros((H, W, 2))
     geo_half = np.zeros((H, W))
+    across = np.zeros((H, W, 2))
     edge_noise = (value_noise(ux / 2.7 + 3.3, uy / 2.7 + 9.1) - 0.5) * 2.0 * PATH_NOISE
     for k in path_ids:
         pth = C.paint_paths[k]
@@ -522,6 +548,7 @@ def paint_tile(job):
             ni[take] = g[take] + s0
         foot = line[ni].copy()
         fd = np.full(len(px), np.inf)
+        normal = np.zeros((len(px), 2))
         for lo in (ni - 1, ni):
             ok = (lo >= 0) & (lo + 1 < len(line))
             l0, l1 = line[np.clip(lo, 0, len(line) - 1)], line[np.clip(lo + 1, 0, len(line) - 1)]
@@ -532,6 +559,7 @@ def paint_tile(job):
             better = ok & (qd < fd)
             foot[better] = q[better]
             fd[better] = qd[better]
+            normal[better] = np.stack([-dv[better, 1], dv[better, 0]], 1) / np.maximum(np.hypot(dv[better, 0], dv[better, 1]), 1e-9)[:, None]
         fd = np.where(np.isfinite(fd), fd, near / UNIT)
         off = np.stack([(foot[:, 0] - px) * UNIT, (foot[:, 1] - py) * UNIT], 1).reshape(PX.shape + (2,))
         best = best.reshape(PX.shape)
@@ -549,10 +577,14 @@ def paint_tile(job):
         sub_d[take] = best[take]
         offset[ya:yb, xa:xb][take] = off[take]
         geo_half[ya:yb, xa:xb][take] = here_half[take]
+        across[ya:yb, xa:xb][take] = normal.reshape(PX.shape + (2,))[take]
         sub_g = geo[ya:yb, xa:xb]
         sub_g[take] = here_geo[take]
     path = np.clip(dist / PATH_RANGE, 0.0, 1.0)
     path = np.where(np.isfinite(dist), path, 1.0)
+    wall = wall_share(C.paint_land, I, J, across[..., 0], across[..., 1])
+    wall = np.where(geo <= UNIT / 2.0, 0.0, wall)
+    path = path + (1.0 - path) * wall
     wet_line = wet_sd + (value_noise(ux / 4.3 + 7.7, uy / 4.3 + 1.1) - 0.5) * 2.0 * WET_NOISE
     wet = 1.0 - smoothstep(WET_NEAR, WET_FAR, wet_line)
     if C.rivers:
@@ -567,14 +599,14 @@ def paint_tile(job):
     held = np.isfinite(geo)
     ways[..., 0] = np.where(held, 128.0 + offset[..., 0] * WAY_SCALE, 255.0)
     ways[..., 1] = np.where(held, 128.0 + offset[..., 1] * WAY_SCALE, 255.0)
-    ways[..., 2] = np.where(held, geo_half * 32.0, 0.0)
+    ways[..., 2] = np.where(held, geo_half * (1.0 - wall) * 32.0, 0.0)
     ways[..., 3] = np.where(held, 255.0, 0.0)
     return (y0, y1, x0, x1), np.clip(np.round(out * 255.0), 0, 255).astype(np.uint8), np.clip(np.round(ways), 0, 255).astype(np.uint8)
 
 
-def paint_layers(C, workers, say=log, plates_of=None, pieces=None):
+def paint_layers(C, land, workers, say=log, plates_of=None, pieces=None):
     """paint.bin's and paint_ways.bin's arrays (uint8 rows x columns x 4 each) over paint_area(), the classes they stand on (the wet) and their
-    document for world.json. `plates_of`: {(tile row, tile column): [index into C.plates]}, the plates by tile (default C.reg's). `pieces`
+    document for world.json. `land`: the final land, the box's fine grid (height_fine.bin): no way is painted on its walls (wall_share()). `plates_of`: {(tile row, tile column): [index into C.plates]}, the plates by tile (default C.reg's). `pieces`
     (bake/paint_tiles.py PaintPieces, FEAT.517): the tiles as pieces in the store, painted again only where a piece they read changed."""
     from bake.shared.common import Clock
     clock = Clock()
@@ -583,6 +615,7 @@ def paint_layers(C, workers, say=log, plates_of=None, pieces=None):
     if area is None:
         return None
     C.paint_area = area
+    C.paint_land = land
     clock.lap("paint_area")
     j0, j1, i0, i1 = area
     classes = paint_classes(C, area)

@@ -30,10 +30,11 @@ const BACKDROP_SHARE: float = 0.5
 ## (it was 0.03 against the old 0.14; now about 0.03 against 0.043).
 const VOID_SHARE: float = 0.7
 const UNSEEN_SHARE: float = 0.28
-const LANTERN: float = 1.1
+const LANTERN: float = 1.8
 const LANTERN_POOL: float = 3.0
 const LANTERN_HANG: float = 2.0
-const LANTERN_FALLOFF: float = log(2.0) / log(sqrt(pow(LANTERN_POOL * FigureSize.MANNEQUIN_HEIGHT, 2.0) + LANTERN_HANG * LANTERN_HANG) / LANTERN_HANG)
+const LANTERN_POOL_SHARE: float = 0.25
+const LANTERN_FALLOFF: float = log(1.0 / LANTERN_POOL_SHARE) / log(sqrt(pow(LANTERN_POOL * FigureSize.MANNEQUIN_HEIGHT, 2.0) + LANTERN_HANG * LANTERN_HANG) / LANTERN_HANG) - 1.0
 
 ## What is behind the rooms under rock and under a roof, and the haze the far walls fade into: derived(BACKDROP_SHARE).
 const BACKDROP: Color = Color(0.0433, 0.0407, 0.0432)

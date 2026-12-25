@@ -91,15 +91,10 @@ func resolve(catalogue: MapCatalogue) -> void:
 					part["sight"] = farthest_evidence(landmark, part_points, catalogue) * factor
 	resolved = true
 
-## The map cells a part stands on, by its kind: a ridge sampled every room, a wall line every half
-## room, or the cells of a box chosen by terrain, whether they are outdoors, and whether a room
-## holds them.
 static func part_cells(part: Dictionary, catalogue: MapCatalogue, level: int) -> PackedVector2Array:
 	if part.has("ridge"):
 		return sample_line(points_of(part["ridge"]), SAMPLE_STEP)
 	if part.has("line"):
-		# The gateway is part of the walls: its piers stand in it, and it is what the words on the
-		# road and the downs look at.
 		return sample_line(points_of(part["line"]), SAMPLE_STEP * 0.5)
 	var rule: Dictionary = part.get("cells", {})
 	var box: Rect2 = box_of(rule.get("box", []))
@@ -111,9 +106,9 @@ static func part_cells(part: Dictionary, catalogue: MapCatalogue, level: int) ->
 			if terrains.is_empty() and not outdoor:
 				result.append(Vector2(x, y))
 				continue
-			if catalogue == null or not catalogue.cells.has(Vector3i(x, y, level)):
+			if catalogue == null or not catalogue.room_table.has_cell(Vector3i(x, y, level)):
 				continue
-			var room: String = str(catalogue.cells[Vector3i(x, y, level)][0])
+			var room: String = catalogue.room_table.first_at(Vector3i(x, y, level))
 			if not terrains.is_empty() and not catalogue.field(room, "terrain", "") in terrains:
 				continue
 			if outdoor and BakedRooms.look_sky(catalogue, room) != BakedRooms.OPEN:
@@ -167,11 +162,10 @@ static func evidence_of(landmark: Dictionary) -> Array[Dictionary]:
 			if item is Dictionary: found.append(item)
 	return found
 
-## Where an evidence room stands: the map's cell for it, or the one the file gives.
 static func evidence_cell(item: Dictionary, catalogue: MapCatalogue) -> Vector2:
 	var room: String = str(TypedRead.int_of(item, "room", -1))
-	if catalogue != null and catalogue.rooms.has(room):
-		var cell: Vector3i = catalogue.coordinate(room)
+	if catalogue != null and catalogue.room_table.has(room):
+		var cell: Vector3i = catalogue.room_table.coordinate(room)
 		return Vector2(cell.x, cell.y)
 	if item.get("at") is Array:
 		var at_cell: Array = TypedRead.arr(item, "at")

@@ -12,8 +12,11 @@ The keys below are the ones the game ships with. You can change every one of the
 ## Starting
 
 1. Choose **Play offline** to explore with a local profile, or **Play online** to log in to MUME. For online play
-   leave **Proxy** on **Integrated MMapper core**, which connects directly to MUME. Choose **MMapper** to play through a
-   [separate MMapper](../../Installing.md#play-through-a-separate-mmapper), alone or alongside another client.
+   leave **Proxy** on **Built-in core**, which connects directly to MUME. Choose **Separate MMapper** to play through a
+   [separate MMapper](../../Installing.md#play-through-a-separate-mmapper), alone or alongside another client; the
+   **Address** and **Port** that appear under Proxy say where it runs (127.0.0.1 and 4243 unless you changed them), are
+   the same settings as Settings > Connection & Proxy, and a change is looked for at once. If nothing answers there, the
+   window names the address it tried. Started with `--mmapper=`, they show that address and cannot be changed.
    On a first start the game prepares its shaders; the connection to MUME waits for that and is then made by itself.
    The start window's Play buttons, Play offline too, open once that preparation is done.
 2. When MUME asks for the account name and pass phrase,
@@ -32,7 +35,7 @@ it. The profile's body is the player's figure, at its race's height.
 
 The first character you make shows a page about keys, aliases and actions: **Use Azazello's** takes the proposed ones,
 **Bring my own…** converts another client's or reads your files, and **Start empty** leaves only the shipped keys.
-Later characters only choose a starter. In **Game › Profile…**, a click on a profile shows what its keys and aliases
+Later characters only choose a starter. With the **Profile** button at the bottom right, a click on a profile shows what its keys and aliases
 start from; pick another starter, another character's file or nothing, then **Use this**. Lines of your own are asked
 about first and kept as a `.bak` file.
 
@@ -180,7 +183,7 @@ transcript text, Ctrl+V pastes. In the command line Tab completes the word.
   secret door's word, else `exit`; you cannot `#var` them. A door line is a plain line over them:
   `#alias brk=cast quick 'break door' ${map.door.$1} $1` makes `brk w` send `cast quick 'break door' thornyshrubs w`.
   `$door`, the current door, reads as `$map.door` until you set it. The client never refuses a door line.
-- Open your config folder with `#rules`. Try `oe n` to open a door to the north or `ce n` to close it. The system
+- `#rules` shows your config folder's path and copies it to the clipboard. Try `oe n` to open a door to the north or `ce n` to close it. The system
   supplies those two aliases and the starter controls. A new `core.txt` adds `gt ready` to tell your group you are ready.
   Your characters share that file. Each `characters/NAME.txt` begins with `#include core` and can override it.
   Mage and warrior starters add two example buttons to the action bar. Drag a button to choose its slot.
@@ -222,7 +225,7 @@ a different job in play. Search for `#edit` to find these shortcuts or `#camera`
 You can reopen the editor from the game menu if you change its shortcut.
 
 **From** in each list names the file a line comes from. Choose a file to read it in its own order, or tick
-**Show overridden** to see the lines another file replaces. **Open file** opens it as text, and **Setup…** shows the
+**Show overridden** to see the lines another file replaces. **Copy file path** shows its path and copies it, and **Setup…** shows the
 proposed setup again.
 
 ## Menus and settings
@@ -244,11 +247,15 @@ Indemma. **Settings** has these pages:
 | Log & Transcript | What the Log and the transcript show |
 | Developer | One switch, Developer options, off as shipped; the page's other rows show once it is ticked |
 
-Offline, the World menu and the buttons under the minimap set the time, weather and ground.
+Offline, the World menu and the buttons under the minimap set the time, weather and ground. A click on Time, Weather or Ground (marked with ▾) opens its list with the present choice ticked. The small button at the row's end pauses the world at a clear, dry noon with the hour standing still and no weather changes; a press again goes on.
 
-**Developer options** adds the overlay editor (Ctrl+Shift+E), the sky and weather preview, the mob panel (Ctrl+Shift+B,
-with a "Save database" button; the mob database also saves itself) and the demo studio to the Developer page. Another
+**Developer options** adds the props report of a room, the sky and weather preview, the mob panel (Ctrl+Shift+B,
+with a "Save database" button; the mob database also saves itself) to the Developer page. Another
 map folder is played with `#loadmap` (or `--map=FOLDER` at launch).
+
+The game opens no folder or file: `#rules`, **Copy session logs path**, **Copy my sounds folder path**, **Copy import
+folder path** and **Copy file path** show the path and copy it to the clipboard, for your file manager or editor. The
+demo studio is started from a checkout with `./demo.sh`.
 
 ## Reporting a problem
 

@@ -9,9 +9,6 @@ const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 # commands"). GeometryOps holds the state; everything here is a static function given the ops, keeping nothing between
 # calls. Callers call them here directly: GeometryOps' forwarders went in FEAT.83 step 6 (R8).
 
-## The rooms stacked over and under a room in its frame and joined to it by ways up and down: what goes with
-## it when it moves, with carry on. Where they stand now, or, `drawn`, where the layout draws them, which is
-## what a drag moves.
 static func with_carried(ops: GeometryOps, group: Array[String], drawn: bool = false) -> Array[String]:
 	var result: Array[String] = group.duplicate()
 	if not ops.carry:
@@ -22,7 +19,7 @@ static func with_carried(ops: GeometryOps, group: Array[String], drawn: bool = f
 		head += 1
 		var cell: Vector3i = RectIndex.authored_cell(ops.layout, room) if drawn else ops.cell_now(room)
 		for direction: String in ["up", "down"]:
-			for other: String in ExitRule.of_room(ops.catalogue.rooms, room, direction):
+			for other: String in ops.catalogue.room_table.leads(room, direction):
 				var there: Vector3i = RectIndex.authored_cell(ops.layout, other) if drawn else ops.cell_now(other)
 				if not other in result and ops.layout.space_of(other) == ops.layout.space_of(room) and there.x == cell.x and there.y == cell.y:
 					result.append(other)

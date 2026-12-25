@@ -18,8 +18,8 @@ func layout_of(rooms: Dictionary) -> MapLayout:
 	for id: String in rooms:
 		var row: Dictionary = rooms[id]
 		var cell: Vector3i = row["cell"]
-		catalogue.rooms[id] = {"name": id, "fields": {"terrain": [str(row.get("terrain", "INDOORS"))]},
-			"map_position_enu": [cell.x, cell.y, cell.z], "exits": {}}
+		catalogue.room_table.add(room_record(id, {"name": id, "fields": {"terrain": [str(row.get("terrain", "INDOORS"))]},
+			"map_position_enu": [cell.x, cell.y, cell.z], "exits": {}}))
 	var layout := MapLayout.new(catalogue)
 	for id: String in rooms:
 		var row: Dictionary = rooms[id]
@@ -35,9 +35,9 @@ func _joined_only_by_hand() -> void:
 	var cells: Dictionary = {"cage": Vector3i(0, 0, 0), "hut": Vector3i(0, -1, 0), "quarters": Vector3i(2, -1, 0), "store": Vector3i(2, 0, 0)}
 	for id: String in cells:
 		var cell: Vector3i = cells[id]
-		catalogue.rooms[id] = {"name": id, "fields": {"terrain": ["INDOORS"]}, "map_position_enu": [cell.x, cell.y, cell.z], "exits": {}}
-	catalogue.rooms["quarters"]["exits"] = {"north": {"flags": [ExitRule.EXIT], "outgoing": ["store"]}}
-	catalogue.rooms["store"]["exits"] = {"south": {"flags": [ExitRule.EXIT], "outgoing": ["quarters"]}}
+		catalogue.room_table.add(room_record(id, {"name": id, "fields": {"terrain": ["INDOORS"]}, "map_position_enu": [cell.x, cell.y, cell.z], "exits": {}}))
+	catalogue.room_table.set_exit("quarters", "north", {"flags": [ExitRule.EXIT], "outgoing": ["store"]})
+	catalogue.room_table.set_exit("store", "south", {"flags": [ExitRule.EXIT], "outgoing": ["quarters"]})
 	var layout := MapLayout.new(catalogue)
 	catalogue.layout = layout
 	for id: String in cells:
@@ -95,9 +95,9 @@ func _rooms_meet() -> void:
 		for id: String in case.get("held", []):
 			held[id] = true
 		var before: Dictionary[String, Rect2] = {}
-		for id: String in layout.rooms:
+		for id: String in layout.room_table.ids():
 			before[id] = layout.rect_of(id)
-		RoomPositions.meet_neighbours(layout, layout.rooms.keys(), held)
+		RoomPositions.meet_neighbours(layout, layout.room_table.ids(), held)
 		var label: String = str(case["name"])
 		for id: String in case.get("unchanged", []):
 			check(layout.rect_of(id).is_equal_approx(before[id]), "%s: %s keeps its rectangle" % [label, id])
@@ -114,13 +114,13 @@ func _rooms_meet() -> void:
 				check(is_equal_approx(layout.rect_of(id).position.x, float(edge["position_x"])), "%s: %s starts at x %s" % [label, id, layout.rect_of(id).position.x])
 		if not bool(case.get("meets", false)):
 			continue
-		for id: String in layout.rooms:
+		for id: String in layout.room_table.ids():
 			check(layout.cell_of(id) == RectIndex.centre_cell(layout.rect_of(id).get_center(), layout.storey_of(id)),
 				"%s: %s stays on its cell" % [label, id])
 			check(layout.rect_of(id).encloses(before[id]), "%s: %s only grows: %s from %s" % [label, id, layout.rect_of(id), before[id]])
-		for id: String in layout.rooms:
+		for id: String in layout.room_table.ids():
 			for side: int in RoomPositions.MEET_SIDES:
-				for other: String in layout.rooms:
+				for other: String in layout.room_table.ids():
 					if layout.cell_of(other) != layout.cell_of(id) + Grid.OFFSETS[side]:
 						continue
 					var axis: int = 0 if side == 2 else 1

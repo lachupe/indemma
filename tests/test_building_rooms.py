@@ -73,9 +73,16 @@ class Rule(unittest.TestCase):
         self.assertEqual(sm.table_buildings({"edges": []}), {})
 
     def test_the_header_joins_nothing_across_the_parts(self):
-        parts = [("", 0, {"inside": {"a:north|": ["a", "c"], "a:east|b:west": ["a", "b", "c"]}}), ("", 1, {"inside": {"c:north|": ["a", "c"]}})]
-        got = sf.inside_only(parts, {"a:north|", "c:north|", "a:east|b:west"})
+        parts = [("", 0, {"inside": {"a:north|": ["a", "c"], "a:east|b:west": ["a", "b", "c"]}, "pieces": {"a:north|": [1], "a:east|b:west": [1]}}),
+                 ("", 1, {"inside": {"c:north|": ["a", "c"]}, "pieces": {"c:north|": [1]}})]
+        got = sf.inside_only(parts)
         self.assertEqual(got, {"a:east|b:west": ["a", "b", "c"], "a:north|": ["a", "c"], "c:north|": ["a", "c"]})
+
+    def test_the_pass_that_lays_a_wall_says_where_it_is_seen(self):
+        judged = {"street:north|hall:south": ["hall"], "door:west|hall:east": ["door", "hall"]}
+        land = {"inside": dict(judged, **{"hut:north|": ["hut"]}), "pieces": {"hut:north|": [1], "door:west|hall:east": []}}
+        frame = {"inside": {"door:west|hall:east": ["door", "hall"]}, "pieces": {"street:north|hall:south": [1], "door:west|hall:east": [1]}}
+        self.assertEqual(sf.inside_only([("", 0, land), ("space:town", 0, frame)]), {"door:west|hall:east": ["door", "hall"], "hut:north|": ["hut"]})
 
 
 def baked(folder):

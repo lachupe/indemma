@@ -182,7 +182,7 @@ static func way_in(ops: GeometryOps, held: Dictionary[String, bool], sel: EditSe
 	var best_rank: int = -1
 	for room: String in rooms:
 		for direction: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
-			for target: String in ExitRule.of_room(ops.layout.rooms, room, direction):
+			for target: String in ops.layout.room_table.leads(room, direction):
 				if not held.has(target):
 					continue
 				var rank: int = 0
@@ -204,8 +204,8 @@ static func front_of(ops: GeometryOps, way: Array, held: Dictionary = {}, base: 
 	if base is Vector3i and not held.is_empty():
 		var ordered: Array = held.keys()
 		ordered.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
-		var cell_of: Callable = func(room: String) -> Variant: return ops.layout.mmapper_cell(room) if ops.layout.rooms.has(room) else null
-		if SpaceIds.way_into(ExitRule.of_room(ops.layout.rooms, str(way[0]), str(way[1])), held, ordered, base, cell_of) != str(way[2]):
+		var cell_of: Callable = func(room: String) -> Variant: return ops.layout.mmapper_cell(room) if ops.layout.room_table.has(room) else null
+		if SpaceIds.way_into(ops.layout.room_table.leads(str(way[0]), str(way[1])), held, ordered, base, cell_of) != str(way[2]):
 			front["into"] = SpaceRead.key_of(ops.layout, str(way[2]))
 	return front
 
@@ -389,7 +389,7 @@ static func split_space(ops: GeometryOps, group: Array[String], given: String, s
 		held[room] = true
 	var names: Dictionary[String, int] = {}
 	for room: String in group:
-		var room_name: String = str(ops.catalogue.rooms[room]["name"])
+		var room_name: String = ops.catalogue.room_table.name_of(room)
 		names[room_name] = names.get(room_name, 0) + 1
 	var title: String = given.strip_edges() if not given.strip_edges().is_empty() else LayoutPlacement.most_common(names)
 	var keys: Array = []
@@ -514,7 +514,7 @@ static func make_space(ops: GeometryOps, group: Array[String], given: String, se
 		held[room] = true
 	var names: Dictionary[String, int] = {}
 	for room: String in group:
-		var room_name: String = str(ops.catalogue.rooms[room]["name"])
+		var room_name: String = ops.catalogue.room_table.name_of(room)
 		names[room_name] = names.get(room_name, 0) + 1
 	var title: String = given.strip_edges() if not given.strip_edges().is_empty() else LayoutPlacement.most_common(names)
 	var keys: Array = []
@@ -589,7 +589,7 @@ static func squash_rooms(ops: GeometryOps, group: Array[String], given: String, 
 	var keys: Array = []
 	for room: String in group:
 		keys.append(SpaceRead.key_of(ops.layout, room))
-	var title: String = given.strip_edges() if not given.strip_edges().is_empty() else str(ops.catalogue.rooms[first]["name"])
+	var title: String = given.strip_edges() if not given.strip_edges().is_empty() else ops.catalogue.room_table.name_of(first)
 	var id: StringName = minted_id(ops, title)
 	var entry: Dictionary = {"rooms": keys, "family": EDITOR_FAMILY, "display": "miniature", "origin": "hand", "name": title,
 		"evidence": "squashed into the cell of %s in the editor, %d rooms" % [ops.label_of([first]), group.size()]}
@@ -616,7 +616,7 @@ static func squash_into(ops: GeometryOps, group: Array[String], given: String, s
 	var side: int = -1
 	var entrance: String = ""
 	for direction: String in MapLayout.HORIZONTAL:
-		for target: String in ExitRule.of_room(ops.catalogue.rooms, host, direction):
+		for target: String in ops.catalogue.room_table.leads(host, direction):
 			if side < 0 and target in rest:
 				side = MapLayout.HORIZONTAL.find(direction)
 				entrance = target
@@ -629,7 +629,7 @@ static func squash_into(ops: GeometryOps, group: Array[String], given: String, s
 	var size: Vector2 = Vector2(Grid.SIZE, GeometryOps.FRONT_DEPTH) if normal.x == 0 else Vector2(GeometryOps.FRONT_DEPTH, Grid.SIZE)
 	var centre: Vector3 = ops.centre_now(host)
 	var middle: Vector2 = Vector2(centre.x, centre.y) + Vector2(normal.x, normal.y) * (0.5 - GeometryOps.FRONT_DEPTH * 0.5 / Grid.SIZE)
-	var title: String = given.strip_edges() if not given.strip_edges().is_empty() else str(ops.catalogue.rooms[entrance]["name"])
+	var title: String = given.strip_edges() if not given.strip_edges().is_empty() else ops.catalogue.room_table.name_of(entrance)
 	var id: StringName = minted_id(ops, title)
 	var entry: Dictionary = {"rooms": keys, "family": EDITOR_FAMILY, "display": "miniature", "origin": "hand", "name": title,
 		"evidence": "squashed into the %s front of %s in the editor, %d rooms" % [MapLayout.HORIZONTAL[side], ops.label_of([host]), rest.size()]}

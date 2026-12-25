@@ -116,6 +116,8 @@ func walked_spaces(catalogue: MapCatalogue, frame: StringName, holding: Dictiona
 				if holding.has(room):
 					held = true
 					break
+		if not held and catalogue.discovering():
+			held = TypedRead.arr(TypedRead.dict(HouseReach.places(catalogue), "rooms"), String(space)).any(func(room: String) -> bool: return holding.has(room))
 		if not held:
 			continue
 		wanted[space] = true
@@ -233,7 +235,7 @@ func choose(catalogue: MapCatalogue, here: String, heading: String, visits: Dict
 	var best: Array = []
 	var best_score: int = 1 << 30
 	for direction: String in DIRECTIONS:
-		for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
+		for target: String in catalogue.room_table.leads(here, direction):
 			if not catalogue.mapped(target) or MapPresentation.is_deathtrap(catalogue, target):
 				continue
 			var score: int = int(visits.get(target, 0)) * 10 + (0 if direction == heading else 1) + (2 if direction in ["up", "down"] else 0)

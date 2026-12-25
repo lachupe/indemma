@@ -39,14 +39,13 @@ func run() -> void:
 	var flow_off: int = 0
 	var prop_off: int = 0
 	var level_of: Dictionary = app.world_surface.water_rooms if app.world_surface != null else {}
-	for id: String in app.catalogue.rooms:
+	for id: String in app.catalogue.room_table.ids():
 		if not level_of.has(id) or layout.frame_of(id) != MapLayout.WORLD or layout.storey_of(id) != 0 or (layout.realised(id) and not layout.ground.baked_land_room(id)):
 			continue
 		var level: float = app.world_surface.water_level_of(id)
 		if is_nan(level):
 			continue
 		rooms += 1
-		# A pier that is a room of water (water.json `decks`, FIX.481): the game stands it on its planks, over its water, not in it.
 		if app.world_surface.water_decks.has(id):
 			var deck: float = float(app.world_surface.water_decks[id])
 			if absf(layout.ground.room_floor(id) - deck) > TOLERANCE or deck <= level:

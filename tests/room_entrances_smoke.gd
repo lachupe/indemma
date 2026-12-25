@@ -25,7 +25,7 @@ func run() -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
 	var kinds: Dictionary = {"portal": "", "side door": "", "inside a space": ""}
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = catalogue.room_table.ids()
 	ids.sort()
 	for room: String in ids:
 		if not catalogue.drawn(room):

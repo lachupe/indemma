@@ -1108,6 +1108,27 @@ def say(text):
     print(text, flush=True)
 
 
+FAIL_PREFIX = "FAIL: "
+CRASH_MARK = "Traceback (most recent call last):"
+LOG_TAIL = 25
+
+
+def failure_report(log_path, tail=LOG_TAIL):
+    """The lines that say why a failed step failed: every FAIL line of its log with their number, else the end of the log; the end too when the log holds a traceback."""
+    try:
+        with open(log_path, encoding="utf-8", errors="replace") as handle:
+            lines = handle.read().splitlines()
+    except OSError:
+        return ["no log at %s" % log_path]
+    failed = [line for line in lines if line.startswith(FAIL_PREFIX)]
+    if failed:
+        shown = ["%d %s failed, every FAIL line of %s:" % (len(failed), "check" if len(failed) == 1 else "checks", log_path), *failed]
+        if any(line.startswith(CRASH_MARK) for line in lines):
+            shown += ["the step also crashed (a traceback is in its log); the end of its log:", *lines[-tail:]]
+        return shown
+    return ["the end of its log %s:" % log_path, *lines[-tail:]]
+
+
 def lock_path():
     """The shared bake lock's file: BAKE_LOCK, else <storage>/bake.lock (bake/release.sh, tools/package_locks.sh take the same)."""
     return common.env("BAKE_LOCK") or os.path.join(paths.storage(), "bake.lock")
@@ -1584,6 +1605,7 @@ def main(argv=None):
     five = sub.add_parser("keep-good")
     five.add_argument("--work", required=True)
     five.add_argument("--label", required=True)
+    sub.add_parser("failure").add_argument("log")
     four = sub.add_parser("sweep")
     four.add_argument("--except", dest="spared", default="")
     a = parser.parse_args(argv)
@@ -1592,6 +1614,9 @@ def main(argv=None):
     if a.what in ("run", "try", "try-all", "recalculate") and os.environ.get(fault.ENV):
         print("step_folders: refused with %s set: only a look-ahead passes a fault, and it starts its steps itself" % fault.ENV, file=sys.stderr)
         return 5
+    if a.what == "failure":
+        print("\n".join(failure_report(a.log)))
+        return 0
     if a.what == "recalculate":
         return try_all(a.work, start=a.step or a.start, stop=a.step, map_path=a.map, cold=True, recalculate=True)
     if a.what == "run":

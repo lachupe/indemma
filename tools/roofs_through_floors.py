@@ -55,6 +55,15 @@ class Drawn:
             for room, row in held["rooms"].items():
                 if row:
                     self.put(frame, room, [*row[:4], row[4] * LEVEL_HEIGHT + row[5], row[6]])
+        self.homes = {}
+        for space, record in self.world.spaces.items():
+            built, front = (self.world.facts.get(space) or {}).get("lh"), record.get("front") or {}
+            street = str(front.get("room", ""))
+            if not record.get("legend_house") or not built or street not in self.frame_of:
+                continue
+            at, size = record["front_fit"]["at"], record["front_fit"]["size"]
+            self.homes[str(front["to"])] = built.get("roof") or {}
+            self.put(self.frame_of[street], str(front["to"]), [at[0] - size[0] / 2, at[1] - size[1] / 2, *size, self.row(street)[4], 1.0])
         cells = {str(room): cell for cluster in self.world.clusters.values() for room, cell in zip(cluster["rooms"], cluster["cells"], strict=True)}
         inside = objects[ids["frames"]]["frame_of"]
         land = {str(room.id): (room.x, room.y, room.z) for room in mapxml.rooms_of(mapxml.default_map()) if str(room.id) not in inside}
@@ -122,19 +131,21 @@ def census(drawn: Drawn, planned: bool = True) -> list[dict]:
     plans, lifts = {}, {}
     for name in CROWNS if planned else CROWNS[:-1]:
         held = house_drawers.Baked.read(str(ROOT / "data" / "house_kit" / name))
-        plans.update(held.get("roofs") or held["crowns"])
+        plans.update({**held["roofs"], **held["homes"]} if "roofs" in held else held["crowns"])
         if name == RAISED:
             lifts = dict.fromkeys(held["crowns"], LEVEL_HEIGHT)
     for room, design in drawn.plots.items():
         plans[room] = house_drawers.Baked.read(str(ROOT / plots.FOLDER / f"{design}.json"))
     out = []
-    for key, cluster in world.clusters.items():
+    inside = {key: {**cluster, "capped": [cap or str(room) in drawn.homes for room, cap in zip(cluster["rooms"], cluster["capped"], strict=True)]} for key, cluster in world.clusters.items()}
+    homes = {f"home {room}": {"rooms": [room], "capped": [False], "roof": roof} for room, roof in drawn.homes.items()}
+    for key, cluster in (inside | homes).items():
         roof = cluster["roof"]
-        if roof["smial"] or (roof.get("house") or {}).get("model"):
+        if roof.get("smial") or (roof.get("house") or {}).get("model"):
             continue
         members = {str(room) for room in cluster["rooms"]}
         capped = {str(room): bool(cap) for room, cap in zip(cluster["rooms"], cluster["capped"], strict=True)}
-        people = str(roof["culture_around"]) or "none"
+        people = str(roof.get("culture_around", "")) or "none"
         low, high = heights["elven" if people in ELVEN else "other"]
         for room, covered in capped.items():
             own = drawn.row(room)

@@ -42,7 +42,7 @@ static func row_of(catalogue: MapCatalogue, id: String, direction: String, ancho
 		row[WayShape.FLOOR_RISE] = snappedf(float(near["rise"]), 0.01)
 	var far: String = RoomWays.far_end(catalogue, id, direction)
 	var length: float = NAN
-	if catalogue.rooms.has(far) and related(layout, frame, layout.frame_of(far)):
+	if catalogue.room_table.has(far) and related(layout, frame, layout.frame_of(far)):
 		var back: String = "down" if direction == "up" else "up"
 		var there: Dictionary = foot(layout, far, back, anchors.call(far, back), frame)
 		var climb: float = float(there["y"]) - float(near["y"])

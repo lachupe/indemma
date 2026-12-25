@@ -24,6 +24,10 @@ VERTICAL = ("up", "down")
 LAND_AT = "land_at"
 
 
+def surfaced_record(record):
+    return bool(record.get("S", False))
+
+
 class SurfaceWorld:
     def __init__(self, surface):
         self.box = {name: int(value) for name, value in surface.info["box"].items()}
@@ -262,6 +266,7 @@ class LandLayout:
             LAND_AT: at,
             "land_plate": lambda rid: self.land.plates.get(rid),
             "land_fixed": lambda rid: rid in self.land.fixed,
+            "land_aloft": self._aloft,
             "land_water": lambda rid: self.land.water_rooms.get(rid, 0),
             "land_levels": lambda _none: self.land.water_levels,
             "cell_rooms": in_cells(self._index), "cell_rooms" + ANY: lambda frame: bool(self._index(frame)),
@@ -460,6 +465,13 @@ class LandLayout:
     def is_fixed(self, rid):
         return self._checked("land_fixed", rid, lambda: rid in self.land.fixed)
 
+    def _aloft(self, rid):
+        fixed = self.land.fixed.get(rid)
+        return isinstance(fixed, dict) and fixed.get("kind") == "aloft"
+
+    def is_aloft(self, rid):
+        return self._checked("land_aloft", rid, lambda: self._aloft(rid))
+
     def reach_of(self, rid):
         return self._checked("land_water", rid, lambda: self.land.water_rooms.get(rid, 0))
 
@@ -479,7 +491,7 @@ class LandLayout:
         return [float(v) for v in self.record(rid).get("ed") or ()]
 
     def surfaced(self, rid):
-        return bool(self.record(rid).get("S", False))
+        return surfaced_record(self.record(rid))
 
     def surfaced_floor(self, rid, local):
         placed = self.room_transform(rid)

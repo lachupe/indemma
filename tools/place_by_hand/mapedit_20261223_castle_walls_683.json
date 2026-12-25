@@ -1,0 +1,282 @@
+{
+ "name": "mapedit-683-castle-walls",
+ "who": "the user, 2026-11-13",
+ "rooms": [
+  {
+   "room": "map:5046",
+   "frame": "space:the-old-castle-of-the-lone-lands",
+   "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): On the Castle Walls 5046, up from the yard, has no way out but the stairs: a ruined Numenorean parapet on its four sides in place of the hedge the closed sides drew, and a heap of fallen stone. Undo: drop this line",
+   "fields": {
+    "boundaries": {
+     "east": "none",
+     "north": "none",
+     "south": "none",
+     "west": "none"
+    },
+    "hand": [
+     {
+      "prop": "urgent_town_wall_stone_module",
+      "pieces": [
+       "mapedit_models_numenorean_battlement_ruined"
+      ],
+      "anchor": "floor",
+      "at": [
+       -6.0,
+       7.61
+      ],
+      "facing": 0.0,
+      "height": 0.933,
+      "tint": "none",
+      "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, north side, piece 1 of 4. Undo: drop this line"
+     },
+     {
+      "prop": "urgent_town_wall_stone_module",
+      "pieces": [
+       "mapedit_models_numenorean_battlement_ruined"
+      ],
+      "anchor": "floor",
+      "at": [
+       -2.0,
+       7.61
+      ],
+      "facing": 0.0,
+      "height": 0.933,
+      "tint": "none",
+      "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, north side, piece 2 of 4. Undo: drop this line"
+     },
+     {
+      "prop": "urgent_town_wall_stone_module",
+      "pieces": [
+       "mapedit_models_numenorean_battlement_ruined"
+      ],
+      "anchor": "floor",
+      "at": [
+       2.0,
+       7.61
+      ],
+      "facing": 0.0,
+      "height": 0.933,
+      "tint": "none",
+      "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, north side, piece 3 of 4. Undo: drop this line"
+     },
+     {
+      "prop": "urgent_town_wall_stone_module",
+      "pieces": [
+       "mapedit_models_numenorean_battlement_ruined"
+      ],
+      "anchor": "floor",
+      "at": [
+       6.0,
+       7.61
+      ],
+      "facing": 0.0,
+      "height": 0.933,
+      "tint": "none",
+      "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, north side, piece 4 of 4. Undo: drop this line"
+     },
+     {
+      "prop": "urgent_town_wall_stone_module",
+      "pieces": [
+       "mapedit_models_numenorean_battlement_ruined"
+      ],
+      "anchor": "floor",
+      "at": [
+       -6.0,
+       -7.61
+      ],
+      "facing": 180.0,
+      "height": 0.933,
+      "tint": "none",
+      "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, south side, piece 1 of 4. Undo: drop this line"
+     },
+     {
+      "prop": "urgent_town_wall_stone_module",
+      "pieces": [
+       "mapedit_models_numenorean_battlement_ruined"
+      ],
+      "anchor": "floor",
+      "at": [
+       -2.0,
+       -7.61
+      ],
+      "facing": 180.0,
+      "height": 0.933,
+      "tint": "none",
+      "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, south side, piece 2 of 4. Undo: drop this line"
+     },
+     {
+      "prop": "urgent_town_wall_stone_module",
+      "pieces": [
+       "mapedit_models_numenorean_battlement_ruined"
+      ],
+      "anchor": "floor",
+      "at": [
+       2.0,
+       -7.61
+      ],
+      "facing": 180.0,
+      "height": 0.933,
+      "tint": "none",
+      "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, south side, piece 3 of 4. Undo: drop this line"
+     },
+     {
+      "prop": "urgent_town_wall_stone_module",
+      "pieces": [
+       "mapedit_models_numenorean_battlement_ruined"
+      ],
+      "anchor": "floor",
+      "at": [
+       6.0,
+       -7.61
+      ],
+      "facing": 180.0,
+      "height": 0.933,
+      "tint": "none",
+      "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, south side, piece 4 of 4. Undo: drop this line"
+     },
+     {
+      "prop": "urgent_town_wall_stone_module",
+      "pieces": [
+       "mapedit_models_numenorean_battlement_ruined"
+      ],
+      "anchor": "floor",
+      "at": [
+       7.629,
+       5.7
+      ],
+      "facing": 90.0,
+      "height": 0.886,
+      "tint": "none",
+      "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, east side, piece 1 of 4. Undo: drop this line"
+     },
+     {
+      "prop": "urgent_town_wall_stone_module",
+      "pieces": [
+       "mapedit_models_numenorean_battlement_ruined"
+      ],
+      "anchor": "floor",
+      "at": [
+       7.629,
+       1.9
+      ],
+      "facing": 90.0,
+      "height": 0.886,
+      "tint": "none",
+      "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, east side, piece 2 of 4. Undo: drop this line"
+     },
+     {
+      "prop": "urgent_town_wall_stone_module",
+      "pieces": [
+       "mapedit_models_numenorean_battlement_ruined"
+      ],
+      "anchor": "floor",
+      "at": [
+       7.629,
+       -1.9
+      ],
+      "facing": 90.0,
+      "height": 0.886,
+      "tint": "none",
+      "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, east side, piece 3 of 4. Undo: drop this line"
+     },
+     {
+      "prop": "urgent_town_wall_stone_module",
+      "pieces": [
+       "mapedit_models_numenorean_battlement_ruined"
+      ],
+      "anchor": "floor",
+      "at": [
+       7.629,
+       -5.7
+      ],
+      "facing": 90.0,
+      "height": 0.886,
+      "tint": "none",
+      "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, east side, piece 4 of 4. Undo: drop this line"
+     },
+     {
+      "prop": "urgent_town_wall_stone_module",
+      "pieces": [
+       "mapedit_models_numenorean_battlement_ruined"
+      ],
+      "anchor": "floor",
+      "at": [
+       -7.629,
+       5.7
+      ],
+      "facing": 270.0,
+      "height": 0.886,
+      "tint": "none",
+      "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, west side, piece 1 of 4. Undo: drop this line"
+     },
+     {
+      "prop": "urgent_town_wall_stone_module",
+      "pieces": [
+       "mapedit_models_numenorean_battlement_ruined"
+      ],
+      "anchor": "floor",
+      "at": [
+       -7.629,
+       1.9
+      ],
+      "facing": 270.0,
+      "height": 0.886,
+      "tint": "none",
+      "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, west side, piece 2 of 4. Undo: drop this line"
+     },
+     {
+      "prop": "urgent_town_wall_stone_module",
+      "pieces": [
+       "mapedit_models_numenorean_battlement_ruined"
+      ],
+      "anchor": "floor",
+      "at": [
+       -7.629,
+       -1.9
+      ],
+      "facing": 270.0,
+      "height": 0.886,
+      "tint": "none",
+      "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, west side, piece 3 of 4. Undo: drop this line"
+     },
+     {
+      "prop": "urgent_town_wall_stone_module",
+      "pieces": [
+       "mapedit_models_numenorean_battlement_ruined"
+      ],
+      "anchor": "floor",
+      "at": [
+       -7.629,
+       -5.7
+      ],
+      "facing": 270.0,
+      "height": 0.886,
+      "tint": "none",
+      "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): the ruined parapet of the castle wall, west side, piece 4 of 4. Undo: drop this line"
+     },
+     {
+      "prop": "rubble",
+      "pieces": [
+       "ruins1219_rubble_heap",
+       "rustic_stones_heap_dark",
+       "single_boulder_granite_cracked"
+      ],
+      "anchor": "floor",
+      "at": [
+       5.4,
+       -5.2
+      ],
+      "facing": 200.0,
+      "height": 0.7,
+      "tint": "none",
+      "evidence": "MAPEDIT.683 (the user, 2026-11-13, at Castle Yard 5047: \"This whole place is a castle, ruined castle, with rubble and castle walls. I assume of numenor origin. This room and up of it too.\"): a heap of fallen stone in the south-east corner of the wall top, clear of both stairs. Undo: drop this line"
+     }
+    ]
+   }
+  }
+ ],
+ "watch": [
+  5045,
+  5047
+ ]
+}

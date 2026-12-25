@@ -3,6 +3,7 @@ extends RefCounted
 
 enum Layer {
 	LAND,
+	MODEL_FLOOR,
 	SURROUND_GROUND,
 	FOUNDATION,
 	FRAME_LAND,
@@ -17,6 +18,7 @@ enum Layer {
 	WELL,
 	APRON,
 	COVER,
+	WATER_SHEET,
 	TRACK,
 }
 
@@ -24,6 +26,7 @@ const STEP: float = 0.02
 const LAND_UNDER: float = 0.3
 const EASE_OVER_LAND: float = 0.06
 const RANKS: Dictionary = {
+	Layer.MODEL_FLOOR: -4,
 	Layer.SURROUND_GROUND: -3,
 	Layer.FOUNDATION: -2,
 	Layer.FRAME_LAND: -1,
@@ -38,6 +41,7 @@ const RANKS: Dictionary = {
 	Layer.WELL: 1,
 	Layer.APRON: 1,
 	Layer.COVER: 2,
+	Layer.WATER_SHEET: 2,
 	Layer.TRACK: 3,
 }
 

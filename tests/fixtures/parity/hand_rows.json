@@ -614,6 +614,63 @@
    "fault": "ditch gaps is not a list of [side, from, to]"
   }
  ],
+ "water_dry": [
+  {
+   "value": {
+    "ground": "land"
+   },
+   "ok": true
+  },
+  {
+   "value": {
+    "ground": "bed",
+    "origin": "hand",
+    "evidence": "its words"
+   },
+   "ok": true
+  },
+  {
+   "value": {
+    "ground": "water",
+    "origin": "hand"
+   },
+   "ok": true
+  },
+  {
+   "value": {
+    "ground": "dry"
+   },
+   "ok": false
+  },
+  {
+   "value": {},
+   "ok": false
+  },
+  {
+   "value": "land",
+   "ok": false
+  },
+  {
+   "value": {
+    "ground": 1.0
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "ground": "land",
+    "evidence": 2.0
+   },
+   "ok": false
+  },
+  {
+   "value": {
+    "ground": "land",
+    "pace": 0.5
+   },
+   "ok": false
+  }
+ ],
  "envelope": [
   {
    "value": {

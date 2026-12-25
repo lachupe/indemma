@@ -122,12 +122,12 @@ class Rules:
             "landmark": bool(source.get("landmark", False)),
             "indoor": -1 if "indoor" not in source else (1 if bool(source["indoor"]) else 0),
             "terrain": source.get("terrain", []), "loadflags": source.get("loadflags", []), "mobflags": source.get("mobflags", []),
-            "unless": source.get("unless", []), "roof": source.get("roof", []), "appearance": None, "not": None, "requires": None, "patterns": {},
+            "unless": source.get("unless", []), "roof": source.get("roof", []), "fill": bool(source.get("fill", False)), "appearance": None, "not": None, "requires": None, "named": None, "damaged": None, "patterns": {},
         }
         for name in rule["props"]:
             if kind_of(str(name)) not in self.kinds:
                 raise ValueError("prop rule %s names unknown kind %s" % (rule["id"], name))
-        for field in ("not", "requires"):
+        for field in ("not", "requires", "named", "damaged"):
             if field in source:
                 rule[field] = compile_pattern(str(source[field]))
         if "appearance" in source:
@@ -336,6 +336,10 @@ def derive(catalogue, rid, book=None, tally=None):
                 continue
             where = {} if source == "name" else placing(book, text, found)
             matches.append((source, snippet(text, found), directions_near(text, found), where))
+        if rule["damaged"] is not None and rule["named"].search(texts["name"]):
+            found = rule["damaged"].search(texts["description"])
+            if found is not None:
+                matches.append(("description", snippet(texts["description"], found), [], {}))
         if not matches:
             continue
         if rule["not"] is not None and (rule["not"].search(texts["name"]) or rule["not"].search(texts["description"])):
@@ -388,7 +392,7 @@ def derive(catalogue, rid, book=None, tally=None):
                         break
                     counts[kind] = counts.get(kind, 0) + 1
                     records.append({"kind": kind, "appearance": appearance, "side": side, "source": firing[0], "evidence": evidence,
-                                    "rule": rule["id"]})
+                                    "rule": rule["id"]} | ({"fill": True} if rule["fill"] else {}))
     return records[:cap]
 
 
@@ -429,7 +433,7 @@ def answer(catalogue, rid, book=None):
     book = book or rules()
     tally = {}
     words = [{"kind": r["kind"], "appearance": r["appearance"], "side": r["side"], "source": r["source"], "rule": r["rule"],
-              "evidence": r["evidence"]} for r in derive(catalogue, rid, book, tally)]
+              "evidence": r["evidence"]} | ({"fill": True} if r.get("fill") else {}) for r in derive(catalogue, rid, book, tally)]
     doors, open_sides = [], []
     exits = catalogue.exits_of(rid)
     for side in SIDES:

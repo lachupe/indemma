@@ -89,8 +89,6 @@ static func write_rows(path: String, rows: Array) -> bool:
 	listing.close()
 	return true
 
-## {drawer: {count, by_place, examples}} over every closed side of `catalogue`'s rooms: a side is closed where the room has no exit that way.
-## `listed`: also `client_sides`, a row [room, side, drawer, place, frame, edge key] for each closed side no OWNED drawer draws.
 static func census(catalogue: MapCatalogue, listed: bool = false) -> Dictionary:
 	var report: Dictionary = {}
 	var rows: Array[PackedStringArray] = []
@@ -100,7 +98,7 @@ static func census(catalogue: MapCatalogue, listed: bool = false) -> Dictionary:
 		report[drawer] = {"count": 0, "by_place": {"land": 0, "small": 0, "local": 0}, "examples": []}
 	var ways: Dictionary = {}
 	var old: Dictionary = {}
-	for id: String in catalogue.rooms:
+	for id: String in catalogue.room_table.ids():
 		var exits: Dictionary = catalogue.exits_of(id)
 		var place: String = ""
 		for side: int in range(Grid.SIDES.size()):
@@ -121,7 +119,7 @@ static func census(catalogue: MapCatalogue, listed: bool = false) -> Dictionary:
 				(row["examples"] as Array).append("%s:%s" % [id, Grid.SIDES[side]])
 	report["ways"] = ways
 	report["old_builders"] = old
-	report["all_sides"] = catalogue.rooms.size() * Grid.SIDES.size()
+	report["all_sides"] = catalogue.room_table.size() * Grid.SIDES.size()
 	if listed:
 		report["client_sides"] = rows
 		report["old_sides"] = old_rows

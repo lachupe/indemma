@@ -62,6 +62,7 @@ var _anchor := Node3D.new()
 var _saved_size: float = 0.0
 ## How large the room the camera was on was drawn when the fight began (room_scale()), which `_saved_size` was taken in.
 var _saved_scale: float = 1.0
+var _framed_scale: float = 1.0
 var _saved_target: Node3D
 var _tween: Tween
 var _set_size: float = 0.0
@@ -110,6 +111,7 @@ func process_frame_work(delta: float) -> void:
 	shake_step(delta)
 	if rig == null or director == null or director.vitals == null:
 		return
+	follow_scale()
 	var fighting: bool = director.vitals.engaged() and not bool(first_person.call())
 	if not fighting:
 		_waited = -1.0
@@ -174,6 +176,31 @@ func room_scale() -> float:
 func resting() -> float:
 	return _saved_size * room_scale() / maxf(_saved_scale, 0.001)
 
+func follow_scale() -> void:
+	var before: float = _framed_scale
+	if framing and not easing() and absf(rig.camera.size - _set_size) > 0.5 * before:
+		_hands_on = true
+	if _ease_to_rest or not (framing or _hands_on):
+		_framed_scale = room_scale()
+		return
+	if is_equal_approx(room_scale(), before):
+		return
+	var ratio: float = room_scale() / maxf(before, 0.001)
+	_framed_scale = room_scale()
+	_set_size *= ratio
+	_eased_size *= ratio
+	_ease_from *= ratio
+	_ease_goal *= ratio
+	rig.camera.size *= ratio
+	rig.update_camera()
+
+func at_rest() -> bool:
+	return _ease_to_rest and not easing() and absf(rig.camera.size - _eased_size) <= 0.001
+
+func release() -> void:
+	_ease_to_rest = false
+	_hands_on = false
+
 func begin() -> void:
 	framing = true
 	_hands_on = false
@@ -182,6 +209,7 @@ func begin() -> void:
 	# size once it was over, and only then back in as the pace let go.
 	_saved_size = float(resting_size.call()) if resting_size.is_valid() else rig.camera.size
 	_saved_scale = room_scale()
+	_framed_scale = _saved_scale
 	_saved_target = rig.follow_target
 	var points: Array[Vector3] = party()
 	_anchor.global_position = middle(points)
@@ -191,11 +219,7 @@ func begin() -> void:
 func track() -> void:
 	var points: Array[Vector3] = party()
 	_anchor.global_position = middle(points)
-	var easing: bool = _tween != null and _tween.is_running()
-	# A size the camera did not get from here is the player's hand on the wheel.
-	if not easing and absf(rig.camera.size - _set_size) > 0.5 * room_scale():
-		_hands_on = true
-	if not _hands_on and not easing and absf(fit(points) - rig.camera.size) > REFRAME_STEP * room_scale():
+	if not _hands_on and not easing() and absf(fit(points) - rig.camera.size) > REFRAME_STEP * room_scale():
 		ease_to(fit(points))
 	# Panning stops the follow; that is the player taking the camera as well.
 	if not rig.follow_enabled:
@@ -254,6 +278,7 @@ func ease_step(share: float) -> void:
 	# Only the ease writes the size while it runs, so any difference at all is someone else's.
 	if absf(rig.camera.size - _eased_size) > 0.001:
 		_hands_on = true
+		_ease_to_rest = false
 		_tween.kill()
 		return
 	if _ease_to_rest:
@@ -264,16 +289,13 @@ func ease_step(share: float) -> void:
 	rig.camera.size = value
 	rig.update_camera()
 
-## After the ease back to the player's zoom (end()), keeps the camera at it as the room shows it until the room's size
-## has settled: the orbit camera closes in on a room of another size over about half a second from the door
-## (OrbitRig.room_scale), which a fight fled through the door late in its step outlasts. The map camera's pace takes the
-## zoom back a little after the ease (MapExplorer.FIGHT_EASE_MS) and reads the size it finds as the player's own; held
-## here until the room's size is still, what it reads is the player's zoom again. Stops at a size anyone else gives the
-## camera.
 func hold_rest() -> void:
-	var rest: float = resting()
-	if absf(rig.camera.size - _eased_size) > 0.001 or is_equal_approx(rest, _eased_size):
+	if absf(rig.camera.size - _eased_size) > 0.001:
+		_hands_on = true
 		_ease_to_rest = false
+		return
+	var rest: float = resting()
+	if is_equal_approx(rest, _eased_size):
 		return
 	_eased_size = rest
 	_set_size = rest

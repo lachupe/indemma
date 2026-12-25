@@ -35,7 +35,7 @@ def context(rooms):
     pairs = walked_pairs(rooms, {})
     recs = [{"a": a, "b": b, "touching": True} for a, b in sorted(pairs, key=lambda k: (int(k[0]), int(k[1])))]
     plates = {i: {"ci": r["cx"] * 8.0, "cj": -r["cy"] * 8.0} for i, r in rooms.items()}
-    return types.SimpleNamespace(rooms=rooms, bridges={}, corridor_records=recs, plate_by_id=plates, index=RectIndex(rooms))
+    return types.SimpleNamespace(rooms=rooms, bridges={}, corridor_records=recs, plate_by_id=plates, index=RectIndex(rooms), site_roads={})
 
 
 def end_kind(edge, rid):

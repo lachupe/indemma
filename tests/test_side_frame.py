@@ -1,5 +1,6 @@
 """FEAT.67 P2.2 S2: an entrance's frame takes timber (or stone), never the enclosure's foliage green."""
 import random
+import types
 import unittest
 
 from bake.side_pieces import side_frame as fr
@@ -316,14 +317,24 @@ class StandsOnlyWhereItsSideCloses(unittest.TestCase):
                 self.assertTrue(fr.frame_stands(rec, [self.P("core", -3.0), self.P("enclosure", 3.0)], 0.0))
         self.assertTrue(fr.frame_stands(self.rec(), [self.P("core", -3.0)], 0.0))
 
-    def test_the_edge_arch_stands_only_with_wall_course_on_both_sides(self):
+    def test_the_edge_arch_stands_only_in_a_built_wall_on_both_sides(self):
         edge = {"arch": {"kind": "kit", "kit": "", "bars": False}}
-        self.assertTrue(fr.arch_stands(edge, [self.P("kit_wall", 1.0), self.P("core", 4.0)], 2.5))
-        self.assertFalse(fr.arch_stands(edge, [self.P("kit_wall", 1.0)], 2.5))
+
+        def side(*pieces):
+            return [types.SimpleNamespace(role=role, mesh=mesh, u=u) for role, mesh, u in pieces]
+        kit = "kit:wallkits/mannish/wall"
+        for wall in (kit, "wall", "block", "ruin_run", "ruin_breach"):
+            with self.subTest(wall=wall):
+                self.assertTrue(fr.arch_stands(edge, side(("kit_wall", kit, 1.0), ("core", wall, 4.0)), 2.5))
+        for bare in ("thicket", "reed", "rock", "stone", "tree", "fence", "post", "rubble"):
+            with self.subTest(bare=bare):
+                self.assertFalse(fr.arch_stands(edge, side(("core", bare, 1.0), ("core", bare, 4.0)), 2.5))
+                self.assertFalse(fr.arch_stands(edge, side(("core", "wall", 1.0), ("core", bare, 4.0)), 2.5))
+        self.assertFalse(fr.arch_stands(edge, side(("kit_wall", kit, 1.0)), 2.5))
         self.assertFalse(fr.arch_stands(edge, [], 2.5))
-        self.assertFalse(fr.arch_stands(edge, [self.P("kit_wall", 1.0), self.P("kit_door", 4.0)], 2.5))
-        self.assertFalse(fr.arch_stands(edge, [self.P("frame", 1.0), self.P("lintel", 4.0)], 2.5))
-        self.assertFalse(fr.arch_stands({}, [self.P("core", 1.0), self.P("core", 4.0)], 2.5))
+        self.assertFalse(fr.arch_stands(edge, side(("kit_wall", kit, 1.0), ("kit_door", kit, 4.0)), 2.5))
+        self.assertFalse(fr.arch_stands(edge, side(("frame", "block", 1.0), ("lintel", "block", 4.0)), 2.5))
+        self.assertFalse(fr.arch_stands({}, side(("core", "wall", 1.0), ("core", "wall", 4.0)), 2.5))
 
     def test_unframed_names_no_frame_and_leaves_the_record(self):
         rec = self.rec("archway", frame="arch")
