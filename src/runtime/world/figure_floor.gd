@@ -100,7 +100,7 @@ static func taken(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
 	var room: Transform3D = relative(view, frame)
 	for spot: Vector3 in PropSlots.occupied(view):
 		result.append(circle(room, spot))
-	result.append_array(side_pieces(view, frame))
+	result.append_array(side_obstacles(view, frame))
 	var props := view.get_node_or_null("Props") as Node3D
 	if props == null:
 		return result
@@ -120,12 +120,14 @@ static func taken(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
 			result.append(circle(through, spot))
 	return result
 
-static func side_pieces(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
+static func side_obstacles(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
 	var result: Array[Vector3] = []
 	if view == null or view.id.is_empty():
 		return result
 	var catalogue: MapCatalogue = view.catalogue_of()
 	if catalogue == null or catalogue.layout == null or not catalogue.room_table.has(view.id):
+		return result
+	if not BakedEdges.stands(catalogue):
 		return result
 	var ways: BakedEdges = BakedEdges.of(catalogue)
 	var pieces: SidePieces = null
@@ -141,6 +143,9 @@ static func side_pieces(view: MapRoomView, frame: Node3D = null) -> Array[Vector
 	var rect: Rect2 = layout.rect_of(view.id)
 	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
 		return result
+	var relief: float = maxf(layout.ground.relief_scale(view.id), 0.01) if layout.ground != null else 1.0
+	var scale_x: float = rect.size.x * relief
+	var scale_y: float = rect.size.y * relief
 	var room: Transform3D = relative(view, frame)
 	var centre := Vector2(rect.get_center().x, rect.get_center().y) * Grid.SIZE
 	var min_x: float = rect.position.x * Grid.SIZE - SIDE_PIECE_WIDEST
@@ -190,9 +195,9 @@ static func side_pieces(view: MapRoomView, frame: Node3D = null) -> Array[Vector
 					var covered: PackedStringArray = pieces.covered_rooms(catalogue, edge_key)
 					if not covered.is_empty() and not (view.id in covered):
 						continue
-				var local_x: float = (px - centre.x) / rect.size.x
-				var local_z: float = -(py - centre.y) / rect.size.y
-				result.append(circle(room, Vector3(local_x, local_z, radius / rect.size.x)))
+				var local_x: float = (px - centre.x) / scale_x
+				var local_z: float = -(py - centre.y) / scale_y
+				result.append(circle(room, Vector3(local_x, local_z, radius / scale_x)))
 	return result
 
 ## The room's pieces a role belongs at (KEEPER_ANCHORS), best first, as RoomSpots.counter_spot() and keeper_spot() take

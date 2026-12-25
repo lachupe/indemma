@@ -779,6 +779,15 @@ func side_rock_obstacles() -> void:
 		var at: Vector3 = occupants.stand_point(id, occupants.mob_of(id))
 		check(Vector2(at.x - 18.0, at.z + 16.0).length() >= rock_clear, "occupant %d stands clear of the side rock (%s)" % [id, at])
 	await close(occupants)
+	map.layout.ground_rows = null
+	map.layout.grounds["0"] = {"f": 0.0, "s": 0.75}
+	view.basis = RectIndex.size_basis(map.layout, "0")
+	var relief_world: Array[Vector3] = FigureFloor.taken(view)
+	check(relief_world.size() == 1 and Vector2(relief_world[0].x - 18.0, relief_world[0].y + 16.0).length() < 0.05
+		and absf(relief_world[0].z - 1.0) < 0.02, "relief-scaled room keeps side rock world position and radius (%s)" % str(relief_world))
+	var relief_local: Array[Vector3] = FigureFloor.taken(view, view)
+	check(relief_local.size() == 1 and Vector2(relief_local[0].x - 2.0 / 0.75, relief_local[0].y).length() < 0.05
+		and absf(relief_local[0].z - 1.0 / 0.75) < 0.02, "relief-scaled room scales side rock in room-local space (%s)" % str(relief_local))
 	view.queue_free()
 	await process_frame
 
