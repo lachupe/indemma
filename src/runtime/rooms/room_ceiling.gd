@@ -32,6 +32,7 @@ const SHAFT_RISE: float = 1.3
 
 const CEILINGS: String = "res://data/house_kit/ceilings.json"
 const STRONGHOLDS: StringName = &"stone_strongholds"
+const CeilingRubble = preload("res://src/runtime/rooms/ceiling_rubble.gd")
 const PLANK_SHADER := preload("res://src/runtime/world/shaders/ceiling_boards.gdshader")
 const BOARD := Color(0.37, 0.28, 0.19)
 const BEAM := Color(0.25, 0.19, 0.14)
@@ -734,7 +735,6 @@ static func bears(title: String, words: Array) -> bool:
 			return true
 	return false
 
-const PLACE_RUBBLE: StringName = &"ceiling_place_rubble"
 const HALL_LOOK: StringName = &"ceiling_hall_look"
 
 static func stronghold(catalogue: MapCatalogue, space: StringName) -> bool:
@@ -920,7 +920,8 @@ static func stone_picture(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	if not own.is_empty():
 		return own
 	var space: StringName = catalogue.layout.space_of(view.id)
-	var rough: bool = rubble_room(catalogue, overlay, view.id) if space == MapLayout.WORLD else place_rubble(catalogue, overlay, space)
+	var rough: bool = (CeilingRubble.rubble_room(catalogue, overlay, view.id) if space == MapLayout.WORLD
+			else CeilingRubble.place_rubble(catalogue, overlay, space))
 	return TypedRead.text(held, "rubble") if rough else TypedRead.text(held, "default")
 
 static func picture_tint(view: MapRoomView, family: String, picture: String) -> Color:
@@ -932,30 +933,6 @@ static func picture_tint(view: MapRoomView, family: String, picture: String) -> 
 static func picture_coat(picture: String) -> float:
 	var coated: bool = TypedRead.arr(TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture"), "coated").has(picture)
 	return TypedRead.num(TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), picture), "coat") if coated else 0.0
-
-static func rubble_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
-	var held: Dictionary = TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture")
-	return rubble_kit(BakedRooms.word(catalogue, id, "kit")) or walls_of(overlay.resolve(catalogue, id)) in TypedRead.arr(held, "rubble_walls")
-
-static func rubble_kit(kit: String) -> bool:
-	for word: String in TypedRead.arr(TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture"), "rubble_kits"):
-		if kit.contains(word):
-			return true
-	return false
-
-static func place_rubble(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName) -> bool:
-	var kept: Variant = catalogue.derived_get(PLACE_RUBBLE, space)
-	if kept is bool:
-		return kept
-	var rubble := 0
-	var read := 0
-	for room: String in SpaceRead.members_of(catalogue.layout, space):
-		if not walls_of(overlay.resolve(catalogue, room)).is_empty() or not BakedRooms.word(catalogue, room, "kit").is_empty():
-			read += 1
-			rubble += int(rubble_room(catalogue, overlay, room))
-	var most: bool = rubble * 2 > read
-	catalogue.derived_set(PLACE_RUBBLE, space, most)
-	return most
 
 static func look_row(look: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(JsonFile.fixed(CEILINGS), "looks"), look)

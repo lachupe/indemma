@@ -76,9 +76,17 @@ class Masonries:
     @classmethod
     def for_map(cls, mm, found_path=FOUND):
         ids, answers, chambers = keys.overlay_keys(mm), recorded(found_path), recorded_chambers(found_path)
-        halls = hall_owner.halls_of(frozenset(ids.values()))
-        forms = {key: shell_form(answer_of(key, answers)) for members in halls.values() for key in members}
-        return cls(ids, answers, chambers, hall_owner.settled(halls, forms, chambers, hall_owner.own_walls(), FORMS))
+        return cls(ids, answers, chambers)
+
+    def among(self, table):
+        """These answers with every hall of the readings given one owner (hall_owner.settled()), by the wall kits of the edge table `table`."""
+        halls = hall_owner.halls_of(frozenset(self.keys.values()))
+        forms = {key: shell_form(answer_of(key, self.answers)) for members in halls.values() for key in members}
+        kitted = hall_owner.kitted(table)
+        bare = frozenset(key for i, key in self.keys.items() if str(i) not in kitted)
+        walls, floored = hall_owner.own_words("walls"), frozenset(hall_owner.own_words("floor"))
+        settled = hall_owner.settled(halls, forms, self.chambers, walls, FORMS, bare, floored)
+        return type(self)(self.keys, self.answers, self.chambers, settled)
 
     def key(self, i):
         return self.keys.get(int(i), self.keys.get(i, ""))
@@ -111,11 +119,12 @@ def of_map(map_path=None, found_path=FOUND):
     return for_path(map_path, found_path)
 
 
-def forms(map_path=None, found_path=FOUND):
-    """The shell's form of each room by MMapper id, `forms()(i)`: of the store map unless `map_path` (bake/cave_shell/rooms.frame_rooms())."""
-    return of_map(map_path, found_path).form
+def forms(table, map_path=None, found_path=FOUND):
+    """The shell's form of each room by MMapper id, `forms(table)(i)`, over the edge table `table`: of the store map unless `map_path`
+    (bake/cave_shell/rooms.frame_rooms())."""
+    return of_map(map_path, found_path).among(table).form
 
 
-def chambers(map_path=None, found_path=FOUND):
-    """Whether the shell hollows each room by MMapper id as a chamber, `chambers()(i)` (bake/cave_shell/rooms.frame_rooms())."""
-    return of_map(map_path, found_path).chamber
+def chambers(table, map_path=None, found_path=FOUND):
+    """Whether the shell hollows each room by MMapper id as a chamber, `chambers(table)(i)` (bake/cave_shell/rooms.frame_rooms())."""
+    return of_map(map_path, found_path).among(table).chamber

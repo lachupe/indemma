@@ -29,6 +29,18 @@ class Rule(unittest.TestCase):
     def test_a_hall_with_one_drawer_is_left_alone(self):
         self.assertEqual(hall_owner.settled(HALL, dict.fromkeys("abc", "built"), set(), {"a": "earth"}, ORDER), {})
 
+    def test_a_room_with_no_kit_cannot_be_built(self):
+        out = hall_owner.settled(HALL, {"a": "natural", "b": "built", "c": "built"}, set(), {}, ORDER, bare={"a"})
+        self.assertEqual(out, {"b": ("natural", False), "c": ("natural", False)})
+
+    def test_a_floor_the_words_name_keeps_its_room_out_of_the_shell(self):
+        out = hall_owner.settled(HALL, {"a": "natural", "b": "built", "c": "built"}, set(), {"a": "living_rock"}, ORDER, floored={"b"})
+        self.assertEqual(out, {"a": ("built", False)})
+
+    def test_a_hall_neither_drawer_can_have_keeps_both(self):
+        out = hall_owner.settled(HALL, {"a": "natural", "b": "built", "c": "built"}, set(), {}, ORDER, bare={"a"}, floored={"b"})
+        self.assertEqual(out, {})
+
 
 class WholeMap(unittest.TestCase):
     def test_every_hall_of_the_readings_has_one_drawer(self):
@@ -43,8 +55,11 @@ class WholeMap(unittest.TestCase):
         for room, (_frame, held) in owned.items():
             drawers.setdefault(ids.get(str(room)), set()).add(held.owner == "built")
         split = [hall for hall, members in halls.items() if len(set().union(*(drawers.get(key, set()) for key in members))) > 1]
+        bare = {key for key, i in keys.items() if str(i) not in hall_owner.kitted(table)}
+        floored = set(hall_owner.own_words("floor"))
+        unexplained = [hall for hall in split if not (bare.intersection(halls[hall]) and floored.intersection(halls[hall]))]
         self.assertGreater(len(halls), 100)
-        self.assertEqual(split, [])
+        self.assertEqual(unexplained, [])
 
 
 if __name__ == "__main__":
