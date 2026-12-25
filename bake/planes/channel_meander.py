@@ -21,8 +21,8 @@ STILL_DROP = 0.3
 def bend_share(shape, segs, fixed, decks, j0, i0):
     """How much of its bend each point of the window has, 0..1: none where something fixed stands at the water, all of it STILL_EASE
     points further out. Fixed are the dry rooms' cores and abutments (`fixed`, a mask of the window or None), held STILL_HOLD points
-    off, and, held STRUCTURE_HOLD points off, the bridges' decks (`decks`, a mask) and every channel that falls by STILL_DROP or
-    STILL_DROP or more: its lip, which is drawn straight."""
+    off, and, held STRUCTURE_HOLD points off, the bridges' decks (`decks`, a mask) and the middle of every channel that falls by
+    STILL_DROP or more: the lip, which is drawn straight."""
     built = np.array(decks, bool)
     for seg in segs:
         if seg[2] - seg[3] >= STILL_DROP:
