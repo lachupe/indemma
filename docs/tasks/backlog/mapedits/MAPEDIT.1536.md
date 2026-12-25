@@ -112,7 +112,8 @@ _Read at intake on 2026-12-25 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Tree Top (118067) is drawn on a platform that reads as built into a tree, not as a plain square plank tile.
+- Its one exit (down) keeps working and leads to the same room.
 
 ## Processing and acceptance
 

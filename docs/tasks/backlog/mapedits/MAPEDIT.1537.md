@@ -113,7 +113,8 @@ _Read at intake on 2026-12-25 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- South of Old East Road (1950) stands a living oak with a crown and a platform in it, not a cut stump.
+- Exits of 1950 and of the rooms at the oak lead to the same rooms as before.
 
 ## Processing and acceptance
 
