@@ -343,7 +343,6 @@ def build_outer_crowns() -> dict:
     spaces = {
         "space:house-15120": portal_plan(_khuzur_fixture(), ["15120", "15121"], "space:house-15120", rows),
         "space:the-inner-yard": stone_house_plan(_mansion_fixture(), ["11568"]),
-        "space:beorns-hall": beorn_hall_plan(),
     }
     spaces |= home_plans(house_drawers.Baked(str(ROOT)), HOMES, rows)
     return {"schema": "house-kit-outer-1", "spaces": spaces}
