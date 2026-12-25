@@ -326,6 +326,16 @@ class TheDoorWordNamesItsLeaf(unittest.TestCase):
         for name in ("stonewall", "mossydoor", "panel"):
             self.assertIn(self.named(name, **dressed)["leaf"], door_look.BUILT_LEAVES, name)
 
+    def test_a_bare_rack_is_no_shelf_and_a_stores_rack_is(self):
+        from bake.room_rules.side_records import boundary
+        self.assertEqual(boundary.door_family("rack"), "")
+        for wall in ({"side_kind": "rock", "kit": CAVE}, {"side_kind": "stone", "kit": KIT}):
+            got = self.named("rack", True, **wall)
+            self.assertNotEqual(got["leaf"], "furniture", wall)
+            self.assertNotIn("piece", got, wall)
+        for name in ("weaponrack", "winerack"):
+            self.assertEqual(self.named(name, True, side_kind="stone", kit=KIT)["piece"], "shelf", name)
+
     def test_a_found_web_or_bookcase_stays_itself(self):
         self.assertEqual(self.named("stickywebs", True, side_kind="rock", kit=CAVE)["found_leaf"], "")
         self.assertEqual(self.named("bookcase", True, side_kind="stone", kit=KIT)["found_leaf"], "")
