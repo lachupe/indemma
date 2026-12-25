@@ -1313,8 +1313,9 @@ def verify_far_levels(folder, expect, store_file=None):
 def verify_land_place(folder, expect, store_file=None):
     from bake.far import land_place_check, land_place_file
     from bake.shared.store import Store, store_path
-    present = os.path.exists(os.path.join(folder, land_place_file.NAME))
-    expect(present, "place pictures: no %s: the near land has no pictures (python3 -m bake.far.land_place RELEASE)" % land_place_file.NAME, "land_place")
+    gone = [name for name in land_place_file.NAMES if not os.path.exists(os.path.join(folder, name))]
+    present = not gone
+    expect(present, "place pictures: no %s: the near land has no pictures (python3 -m bake.far.land_place RELEASE)" % ", ".join(gone), "land_place")
     if not present:
         return
     store = Store(store_file or store_path(), create=False)

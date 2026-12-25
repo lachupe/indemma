@@ -7,6 +7,8 @@ from bake.shared import code_ran, keyed_table
 from bake.shared.paths import ROOT
 
 DATA = os.path.join(ROOT, "data", "props", "aloft_tree.json")
+FRAMES = os.path.join(ROOT, "data", "house_kit", "mallorn_frames.json")
+FLET = "flet"
 BESIDE = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
@@ -19,6 +21,27 @@ def installed_model(path=DATA, pieces=None):
     name = str(settings(path).get("model") or "")
     rows = keyed_table.load(keyed_table.path_of(keyed_table.PIECES))["pieces"] if pieces is None else pieces
     return name if name and rows.get(name) else ""
+
+
+@code_ran.memo()
+def kit_flets(path=FRAMES):
+    """The rooms the client draws as flets of the city's own kit (MallornFlet): deck, arms and rail, no canopy of the bake."""
+    with open(path, encoding="utf-8") as handle:
+        return frozenset(json.load(handle)["flets"])
+
+
+@code_ran.memo()
+def laid_rooms(path=FRAMES):
+    """The rooms whose floor and walls the client draws as parts of a dressed city (MallornFrames.laid()): no piece of the bake on their sides."""
+    with open(path, encoding="utf-8") as handle:
+        return frozenset(json.load(handle)["laid"])
+
+
+@code_ran.memo()
+def screened_flets(path=FRAMES):
+    """The flets the client closes with the city's own screens, a gap left at each way (MallornFlet): the screen is the wall a door hangs in."""
+    with open(path, encoding="utf-8") as handle:
+        return frozenset(rid for rid, row in json.load(handle)["flets"].items() if row.get("rail") == "screen")
 
 
 def found_aloft(path=None):

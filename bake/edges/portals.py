@@ -250,6 +250,8 @@ class Portals:
         rid, direction = self.face(edge, portal)
         if portal_look.course_gate(portal, str(self.entered(rid, direction, str(portal.get("space", ""))).get("kind", "")), leaf):
             portal["piece"] = portal_look.PIECE_COURSE
+        elif portal_look.fence_gate(portal, str(self.entered(rid, direction, str(portal.get("space", ""))).get("kind", "")), leaf):
+            portal["gated"] = True
         for entry in portal.get("spaces", ()):
             own = portal.get("by_space", {}).get(str(entry["space"]))
             rid, direction = self.face(edge, entry)

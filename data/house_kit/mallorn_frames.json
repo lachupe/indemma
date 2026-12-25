@@ -1,0 +1,457 @@
+{
+ "_what": "The frames that Caras Galadhon is drawn round and the flets its rooms stand on (FEAT.751), written by tools/house_lab/lorien_city.py. said: the words of the room that give or refuse a rail. laid: rooms whose floor, walls and rails are parts of the city, by their words. gates: how a way's own door hangs in a gate of the city. clear: the ground of a room that the gate's lane keeps free.",
+ "laid": {
+  "21954": "stretches across the deep, shadowed fosse in a graceful arch ... no pillars ... The low railings are meticulously carved",
+  "21955": "In the deep lane formed between the green walls, the Great Gates of Caras Galadhon are set"
+ },
+ "gates": {
+  "21954:east|21955:west": {
+   "seats": {
+    "a": {
+     "at": [
+      -1.61,
+      7.414
+     ],
+     "turn": 4.36332
+    }
+   },
+   "leaf": {
+    "look": "",
+    "hung": {
+     "path": "res://assets/house_parts/lorien/gate-leaf.glb",
+     "size": [
+      4.06,
+      3.32,
+      0.12
+     ],
+     "offset": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "shade": 0,
+     "leaves": [
+      {
+       "hinge": [
+        -2.035,
+        0.03,
+        0.0
+       ],
+       "axis": [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "stretch": [
+        1.0,
+        1.0,
+        1.0
+       ]
+      },
+      {
+       "hinge": [
+        2.035,
+        0.03,
+        0.0
+       ],
+       "axis": [
+        0.0,
+        -1.0,
+        0.0
+       ],
+       "stretch": [
+        -1.0,
+        1.0,
+        1.0
+       ]
+      }
+     ],
+     "stands": {
+      "a": {
+       "turned": false,
+       "foot": 0.0,
+       "out": 0.0
+      }
+     }
+    }
+   }
+  }
+ },
+ "walks": {
+  "21954|21955": [
+   [
+    -27.91,
+    76.89
+   ],
+   [
+    -25.69,
+    76.64
+   ]
+  ],
+  "21955|21956": [
+   [
+    -18.61,
+    57.18
+   ]
+  ]
+ },
+ "clear": {
+  "21956": [
+   [
+    0.39,
+    7.21,
+    4.56,
+    2.88
+   ],
+   [
+    0.91,
+    5.8,
+    4.56,
+    2.88
+   ],
+   [
+    1.42,
+    4.39,
+    4.56,
+    2.88
+   ],
+   [
+    1.93,
+    2.98,
+    4.56,
+    2.88
+   ],
+   [
+    2.45,
+    1.58,
+    4.56,
+    2.88
+   ],
+   [
+    2.96,
+    0.17,
+    4.56,
+    2.88
+   ],
+   [
+    3.47,
+    -1.24,
+    4.56,
+    2.88
+   ]
+  ]
+ },
+ "frames": {
+  "space:lorien": {
+   "city": "res://data/house_kit/lorien_city.json",
+   "centre": [
+    423.5,
+    -142.5
+   ],
+   "down": 0.0,
+   "cuts": [
+    [
+     -3200.0,
+     -3200.0,
+     6400.0,
+     3152.0
+    ],
+    [
+     -3200.0,
+     48.0,
+     6400.0,
+     3152.0
+    ],
+    [
+     -3200.0,
+     -48.0,
+     3152.0,
+     16.0
+    ],
+    [
+     48.0,
+     -48.0,
+     3152.0,
+     16.0
+    ],
+    [
+     -3200.0,
+     -32.0,
+     3152.0,
+     16.0
+    ],
+    [
+     48.0,
+     -32.0,
+     3152.0,
+     16.0
+    ],
+    [
+     -3200.0,
+     -16.0,
+     3152.0,
+     16.0
+    ],
+    [
+     48.0,
+     -16.0,
+     3152.0,
+     16.0
+    ],
+    [
+     -3200.0,
+     0.0,
+     3152.0,
+     16.0
+    ],
+    [
+     48.0,
+     0.0,
+     3152.0,
+     16.0
+    ],
+    [
+     -3200.0,
+     16.0,
+     3152.0,
+     16.0
+    ],
+    [
+     48.0,
+     16.0,
+     3152.0,
+     16.0
+    ],
+    [
+     -3200.0,
+     32.0,
+     3168.0,
+     16.0
+    ],
+    [
+     48.0,
+     32.0,
+     3152.0,
+     16.0
+    ]
+   ]
+  },
+  "space:on-a-great-talan": {
+   "city": "res://data/house_kit/lorien_city.json",
+   "centre": [
+    417.5,
+    -138.5
+   ],
+   "down": 18.0,
+   "cuts": [
+    [
+     -3200.0,
+     -3200.0,
+     6400.0,
+     6400.0
+    ]
+   ]
+  }
+ },
+ "flets": {
+  "21983": {
+   "frame": "space:lorien",
+   "rail": "chain",
+   "said": "fine silver chain resting on smooth black iron posts",
+   "trunk": [
+    -1,
+    -1
+   ]
+  },
+  "21984": {
+   "frame": "space:lorien",
+   "rail": "",
+   "said": "",
+   "trunk": [
+    1,
+    -1
+   ]
+  },
+  "21993": {
+   "frame": "space:lorien",
+   "rail": "",
+   "said": "",
+   "trunk": [
+    -1,
+    -1
+   ]
+  },
+  "22015": {
+   "frame": "space:on-a-great-talan",
+   "rail": "low",
+   "said": "encircled by a low railing",
+   "trunk": [
+    -1,
+    1
+   ]
+  },
+  "22016": {
+   "frame": "space:on-a-great-talan",
+   "rail": "",
+   "said": "wooden stairs circle the massive trunk",
+   "trunk": [
+    -1,
+    -1
+   ]
+  },
+  "22017": {
+   "frame": "space:on-a-great-talan",
+   "rail": "",
+   "said": "not encircled by any rail",
+   "trunk": [
+    1,
+    -1
+   ]
+  },
+  "22018": {
+   "frame": "space:on-a-great-talan",
+   "rail": "",
+   "said": "",
+   "trunk": [
+    1,
+    -1
+   ]
+  },
+  "22019": {
+   "frame": "space:on-a-great-talan",
+   "rail": "",
+   "said": "",
+   "trunk": [
+    -1,
+    1
+   ]
+  },
+  "22020": {
+   "frame": "space:on-a-great-talan",
+   "rail": "screen",
+   "said": "screens and curtains hanging from the lower branches",
+   "trunk": [
+    1,
+    -1
+   ]
+  },
+  "22021": {
+   "frame": "space:on-a-great-talan",
+   "rail": "",
+   "said": "",
+   "trunk": [
+    -1,
+    1
+   ],
+   "stands": "hall-celeborn"
+  },
+  "22022": {
+   "frame": "space:on-a-great-talan",
+   "rail": "low",
+   "said": "low railing",
+   "trunk": [
+    -1,
+    -1
+   ]
+  },
+  "22023": {
+   "frame": "space:on-a-great-talan",
+   "rail": "low",
+   "said": "narrow railing",
+   "trunk": [
+    1,
+    -1
+   ]
+  },
+  "22028": {
+   "frame": "space:lorien",
+   "rail": "",
+   "said": "",
+   "trunk": [
+    1,
+    -1
+   ]
+  },
+  "22029": {
+   "frame": "space:lorien",
+   "rail": "low",
+   "said": "low railing",
+   "trunk": [
+    1,
+    1
+   ]
+  },
+  "22030": {
+   "frame": "space:lorien",
+   "rail": "",
+   "said": "",
+   "trunk": [
+    1,
+    1
+   ]
+  },
+  "22031": {
+   "frame": "space:lorien",
+   "rail": "",
+   "said": "",
+   "trunk": [
+    -1,
+    1
+   ]
+  },
+  "22032": {
+   "frame": "space:lorien",
+   "rail": "",
+   "said": "",
+   "trunk": [
+    1,
+    1
+   ]
+  },
+  "22033": {
+   "frame": "space:lorien",
+   "rail": "",
+   "said": "",
+   "trunk": [
+    -1,
+    -1
+   ]
+  },
+  "22034": {
+   "frame": "space:lorien",
+   "rail": "",
+   "said": "",
+   "trunk": [
+    -1,
+    -1
+   ]
+  },
+  "22035": {
+   "frame": "space:lorien",
+   "rail": "low",
+   "said": "low wooden railing",
+   "trunk": [
+    1,
+    1
+   ]
+  },
+  "22528": {
+   "frame": "space:lorien",
+   "rail": "",
+   "said": "",
+   "trunk": [
+    1,
+    -1
+   ]
+  },
+  "22529": {
+   "frame": "space:lorien",
+   "rail": "",
+   "said": "",
+   "trunk": [
+    1,
+    -1
+   ]
+  }
+ }
+}

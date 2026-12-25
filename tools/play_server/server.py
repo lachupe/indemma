@@ -23,6 +23,7 @@ JOINED = "joined"
 IDLE_S = 1800
 CLIENT_LIMIT_S = 900
 READY_S = 3600
+WATCH_S = 5
 GAME_PORT = 4242
 NO_UPLOADS = "http://127.0.0.1:9"
 FIRST = -1
@@ -59,6 +60,7 @@ class PlayServer:
         self.traced = []
         self.process, self.driver, self.waiting, self.number = None, None, {}, 0
         self.ready, self.stopped = asyncio.Event(), asyncio.Event()
+        self.ready_at = None
         self.problem = ""
         self.reactions = Reactions(live=world != "stand-in")
         self.heard, self.last_heard = {}, 0
@@ -158,10 +160,9 @@ class PlayServer:
         script = ["--script", "tools/play_driver.gd", "--", "--map=" + os.path.join(ROOT, "data", "map"), "--no-profile", "--link=embedded", "--mume-host=127.0.0.1",
                   "--mume-port=%d" % self.game_port, "--mume-insecure", "--play-port=%d" % self.drive_port, "--login-file=" + login]
         environment = client_environment(os.environ, self.token)
-        limit = 60 * attendance.LONGEST_MINUTES if self.world == "mume" else CLIENT_LIMIT_S
+        limit = self.client_limit() if self.world == "mume" else READY_S + CLIENT_LIMIT_S
         environment["GODOT_SLOT_TIMEOUT"] = environment["INDEMMA_TIMEOUT"] = str(limit)
-        if self.world == "mume":
-            environment["GODOT_SLOT_UNCAPPED"] = "1"
+        environment["GODOT_SLOT_UNCAPPED"] = "1"
         if self.pictures:
             words = ["tools/headless_gpu_run.sh", "--out=" + os.path.join(self.folder, "gpu"), "--method=forward_plus", "--gpu=auto",
                      "--size=" + self.size, "--timeout=%d" % limit, "--done=^play_driver: stopped", "--"] + script
@@ -180,6 +181,14 @@ class PlayServer:
         self.ready.set()
         self.nobody_answers("the client ended (exit %d), see client.log" % code)
 
+    def client_limit(self):
+        return 60 * attendance.LONGEST_MINUTES if self.world == "mume" else CLIENT_LIMIT_S
+
+    def expired(self):
+        if self.world == JOINED or self.ready_at is None or self.in_the_game():
+            return False
+        return time.monotonic() - self.ready_at > self.client_limit()
+
     def idle(self):
         if self.answering or self.in_the_game() or self.waiting_for_a_slot():
             self.touched = time.monotonic()
@@ -187,11 +196,16 @@ class PlayServer:
 
     async def watch_idle(self):
         while not self.stopped.is_set():
-            await asyncio.sleep(5)
+            await asyncio.sleep(WATCH_S)
             if not self.in_the_game():
                 self.asked_to_end = False
             if self.idle():
                 self.record.add("server", {"stopped": "no command for %d minutes" % (IDLE_S // 60)})
+                await self.stop()
+            elif self.expired():
+                limit = self.client_limit()
+                span = "%d minutes" % (limit // 60) if limit >= 60 else "%.2f s" % limit
+                self.record.add("server", {"stopped": "client ran for %s since ready" % span})
                 await self.stop()
 
     async def on_game(self, reader, writer):
@@ -250,6 +264,8 @@ class PlayServer:
     def let_in(self, message):
         self.record.add("server", {"ready": message})
         self.problem = str(message.get("problem", ""))
+        if not self.problem and self.ready_at is None:
+            self.ready_at = time.monotonic()
         self.ready.set()
 
     def not_let_in(self, why):

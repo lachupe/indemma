@@ -75,14 +75,17 @@ func run() -> void:
 		and hud.bars.get_rect().end.x <= stats.get_global_rect().position.x and not hud.bars.get_rect().intersects(console.get_rect()),
 		"the bars stand on the bottom inset, between the log and the lower right: %s by %s" % [hud.bars.get_rect(), console.get_rect()])
 	var settings_at: Rect2 = hud.mode_row.get_global_rect()
+	var purse_at: Rect2 = hud.status_corner.purse_money.get_global_rect()
+	var progress_at: Rect2 = hud.status_corner.progress_row.get_global_rect()
 	var system_at: Rect2 = hud.system.get_global_rect()
-	check(absf(stats.get_global_rect().end.x - right_edge) < 0.5 and absf(settings_at.end.x - right_edge) < 0.5 and absf(system_at.end.x - right_edge) < 0.5
+	check(absf(stats.get_global_rect().end.x - right_edge) < 0.5 and absf(purse_at.end.x - right_edge) < 0.5 and absf(system_at.end.x - right_edge) < 0.5
+		and settings_at.end.x <= purse_at.position.x + 0.5
 		and absf(system_at.end.y - (hud.screen.y - Hud.EDGE_PAD * 0.5)) < 0.5
 		and settings_at.end.y <= system_at.position.y
-		and absf(stats.get_global_rect().end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - 1.0)) < 0.5
-		and hud.status_corner.rule.visible and hud.status_corner.rule.get_global_rect().position.y >= stats.get_global_rect().end.y
-		and hud.status_corner.rule.get_global_rect().end.y <= settings_at.position.y,
-		"the stats, a thin rule, the settings over the alias row (where the equipment buttons stood) over the system strip on the bottom inset, right-aligned: %s, %s, %s on %s" % [stats.get_global_rect(), settings_at, system_at, hud.screen])
+		and absf(stats.get_global_rect().end.y - (settings_at.position.y - Hud.STATUS_GUTTER * 2.0 - StatusCorner.PROGRESS_HEIGHT)) < 0.5
+		and hud.status_corner.progress_row.visible and progress_at.position.y >= stats.get_global_rect().end.y
+		and progress_at.end.y <= settings_at.position.y,
+		"the stats, XP/TP bars, the settings and purse over the system strip on the bottom inset, right-aligned: %s, %s, %s on %s" % [stats.get_global_rect(), settings_at, system_at, hud.screen])
 	check(console.is_ancestor_of(modes) and console.get_global_rect().encloses(modes.get_global_rect())
 		and modes.get_global_rect().end.x <= console.input.get_global_rect().position.x + 0.5,
 		"the switches in the command row, inside the console, left of the input: %s" % modes.get_global_rect())
@@ -102,9 +105,10 @@ func run() -> void:
 
 	for figure: String in StatsBar.FIGURES:
 		var label: Button = stats.figure_cells[figure]
-		check(label.text == figure.to_upper() and (stats.figure_values[figure] as Label).text == "—" and stats.figure_text(figure) == "%s —" % figure.to_upper()
+		var shown_name: String = StatsBar.figure_label(figure)
+		check(label.text == shown_name and (stats.figure_values[figure] as Label).text == "—" and stats.figure_text(figure) == "%s —" % shown_name
 			and is_equal_approx(label.modulate.a, StatsBar.ALPHA_OLD),
-			"%s unknown, faint, until a stat" % figure.to_upper())
+			"%s unknown, faint, until a stat" % shown_name)
 	var badges: ModeBadges = stats.badges
 	check(badges.mood.text == "aggressive" and stats.effort.text == "normal" and not badges.alertness.visible and not badges.wimpy.visible,
 		"the display defaults while nothing is said (bare words since round 3), no alertness: %s %s"
@@ -113,7 +117,7 @@ func run() -> void:
 		"affects": [], "wounds": []})])
 	stats.refresh()
 	check(stats.figure_text("ob") == "OB 60" and stats.figure_text("db") == "DB -5" and (stats.figure_values["db"] as Label).text == "-5"
-		and stats.figure_text("pb") == "PB 55", "OB, DB and PB from MMapper.Char.Stat")
+		and stats.figure_text("pb") == "PB 55" and stats.figure_text("armour") == "Arm 66%", "OB, DB, PB and Arm from MMapper.Char.Stat")
 	check(is_equal_approx((stats.figure_cells["ob"] as Button).modulate.a, StatsBar.ALPHA_FRESH), "drawn fully while fresh")
 	check(StatsBar.figure_alpha(StatsBar.FRESH + 1.0) == StatsBar.ALPHA_AGING and StatsBar.figure_alpha(StatsBar.STALE + 1.0) == StatsBar.ALPHA_OLD,
 		"fainter after two minutes, faint after ten")
@@ -134,8 +138,9 @@ func run() -> void:
 	await settle(2)
 	check(badges.mood.text == "prudent" and not badges.alertness.visible and stats.effort.visible
 		and stats.effort.text == "normal" and badges.mood.get_global_rect().end.x <= stats.effort.get_global_rect().position.x
-		and absf(stats.effort.get_global_rect().end.x - right_edge) < 0.5,
-		"Char.Vitals' own words, the mood then the effort, ending at the right edge: %s %s" % [badges.mood.text, stats.effort.text])
+		and stats.effort.get_global_rect().end.x <= hud.status_corner.purse_money.get_global_rect().position.x
+		and absf(hud.status_corner.purse_money.get_global_rect().end.x - right_edge) < 0.5,
+		"Char.Vitals' own words, the mood then the effort, purse money ending at the right edge: %s %s" % [badges.mood.text, stats.effort.text])
 	await settle(3)
 	check(absf(stats.get_global_rect().size.y - Hud.STATUS_HEIGHT) < 0.5 and absf(stats.get_global_rect().end.x - right_edge) < 0.5,
 		"the row is still one line with every word said, right-aligned: %s" % stats.get_global_rect())
@@ -389,8 +394,9 @@ func run() -> void:
 		"both answered, and gone with the group")
 
 	var bash: Button = hud.skill_buttons.buttons[hud.skill_buttons.place_named("bash")]
-	check(hud.skill_buttons.cell_names() == ["bash", "kick", "rescue", "escape"] and hud.spell_buttons.cell_names() == ["chill touch", "magic missile", "cure light", "armour"],
-		"the slots are the table's skills and spells, the passive ones left out: %s %s" % [hud.skill_buttons.cell_names(), hud.spell_buttons.cell_names()])
+	check(hud.skill_buttons.cell_names() == ["Kill", "bash", "kick", "rescue", "Open", "Close"]
+		and hud.spell_buttons.cell_names() == ["Unlock", "Lock", "chill touch", "magic missile", "cure light", "armour"],
+		"the slots are the default commands and the table's skills and spells, the passive ones left out: %s %s" % [hud.skill_buttons.cell_names(), hud.spell_buttons.cell_names()])
 	check(bash.tooltip_text.is_empty() and KeyHints.hint_of(bash).contains("bash 2.orc") and KeyHints.hint_of(bash).contains("Fair"),
 		"a skill has no tooltip; its hint says what a click sends and MUME's word for how well it is known: %s" % KeyHints.hint_of(bash))
 	check(KeyHints.hint_of(hud.spell_buttons.buttons[hud.spell_buttons.place_named("magic missile")]).contains("10 mana"),

@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import math
 
+from bake.edges.frames import ALOFT
 from bake.inputs.open_air import OPPOSITE, SIDES, along, beside, edge_of, floor_of
 from bake.shared.grid import CELL_UNITS
 from bake.shared.meet import MEET_WITHIN, on_one_line
 
 STREETS = frozenset(("CITY", "ROAD"))
 WALL_FACE = 0.46
+EDGES = 7
 JETTY = 0.3
 
 
@@ -116,7 +118,7 @@ def higher_sides(rows: dict, members: list[str], wall_top: float, own_rooms: set
     found: dict[str, set[float]] = {}
     held = set(members) | set(own_rooms or ())
     for other, row in rows.items():
-        if not row or other in held or any(_stands_over(row, rows[m]) for m in members):
+        if not row or other in held or ALOFT in row[EDGES] or any(_stands_over(row, rows[m]) for m in members):
             continue
         rise = round(floor_of(row) - floor, 2)
         if rise <= wall_top:

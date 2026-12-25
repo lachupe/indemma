@@ -175,15 +175,12 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		if top > 0.0:
 			top -= GroundHeight.room_lift_at(relief, Vector2(NORMALS[side].x, NORMALS[side].z) * Grid.SIZE * 0.5)
 			top /= scale
-		var meets: float = float(outline["tops"][side])
+		var skirt: float = skirt_start(top, float(outline["tops"][side]), float(outline.get("lift", 0.0)), family == "worked" and room_sides[side] == WALL, lower[side])
 		if roofs[side] >= 0.0:
-			seam_skirts[side] = snappedf(lower[side] - 0.05, 0.05)
+			seam_skirts[side] = skirt
 			skirts.append(-1.0)
-		elif lower[side] >= 0.0:
-			skirts.append(snappedf(lower[side] - 0.05, 0.05))
 		else:
-			var most: float = INF if float(outline.get("lift", 0.0)) > 0.0 else MAX_SKIRT
-			skirts.append(snappedf(maxf(top - 0.05, meets - most), 0.05) if top > 0.0 and top < meets - 0.1 else -1.0)
+			skirts.append(skirt)
 	var dark_aprons: Array[float] = [-1.0, -1.0, -1.0, -1.0]
 	if bool(outline.get("unseen", false)):
 		for side: int in range(4):
@@ -232,6 +229,12 @@ static func drawn_alike(catalogue: MapCatalogue, id: String, beyond: String, sid
 		and layout.rect_of(id).size.is_equal_approx(layout.rect_of(beyond).size) \
 		and aligned(layout.rect_of(id), layout.rect_of(beyond), side) \
 		and absf(floor_of(catalogue, id) - floor_of(catalogue, beyond)) <= SEAM_LEAST
+
+static func skirt_start(top: float, meets: float, lift: float, reaches_wall: bool, lower: float) -> float:
+	if lower >= 0.0:
+		return snappedf(lower - 0.05, 0.05)
+	var most: float = INF if lift > 0.0 or reaches_wall else MAX_SKIRT
+	return snappedf(maxf(top - 0.05, meets - most), 0.05) if top > 0.0 and top < meets - 0.1 else -1.0
 
 static func floor_of(catalogue: MapCatalogue, id: String) -> float:
 	return catalogue.layout.ground.stand_height(id) if catalogue.layout.ground != null else 0.0

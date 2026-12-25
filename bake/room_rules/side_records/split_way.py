@@ -1,8 +1,14 @@
+
+import json
+import os
+
 from bake.room_rules.side_records.frame_rect import lattice_rect
-from bake.shared import meet, vocab
+from bake.shared import code_ran, meet, vocab
+from bake.shared.common import PROJECT
 
 WAY_KINDS = ("opening", "drawn", "open")
 OPPOSITE = vocab.opposite(4)
+ROOF_WALKS = "data/house_kit/roof_walks.json"
 
 
 def on_a_side(e):
@@ -47,6 +53,19 @@ def far_jump(e, world, rows, off=frozenset()):
     if not e.get("one_way") or e.get("exit_a") == e.get("exit_b") or e.get("kind") != "drawn" or e.get("through"):
         return False
     return long_lone(e, world, rows, off)
+
+
+@code_ran.memo()
+def walked_roofs():
+    with open(os.path.join(PROJECT, ROOF_WALKS), encoding="utf-8") as fh:
+        return frozenset(row["room"] for row in json.load(fh)["rooms"].values())
+
+
+def from_walked_roof(e, k):
+    """Whether way `e` arrives on its face `k` ("a" or "b") from a walked roof (data/house_kit/roof_walks.json): a one-way climb or fall down off the
+    roof, its room the other face's. Nothing leads in from that face, so the face is laid as the plain closed wall it would be with no way."""
+    o = "b" if k == "a" else "a"
+    return bool(e.get("one_way")) and bool(e.get("exit_" + o)) and not e.get("exit_" + k) and str(e[o]) in walked_roofs() and str(e[k]) not in walked_roofs()
 
 
 def apart(e, frame_of, rows, world, off=frozenset()):

@@ -1,15 +1,12 @@
 # Mage starter. This file belongs to this character.
 
-# --- Combat keys
-# F2 to F4 cast the mage attacks at the target; edit or remove them for this character.
-#bind F2=cast 'burning hands' $target
-#bind F3=cast 'lightning bolt' $target
-#bind F4=cast 'fireball' $target
-# F10 and F12 work on the current door.
-#bind F10=cast 'break door' $door
-#bind F12=cast 'block door' $door
-
 # --- Action bar
-# Select a target with Tab, then use the spell button. Right click a slot to change what it holds.
+# Slots 2 to 4 cast the mage starter attacks (F2 to F4); Slots 10 and 12 work on the current door (F10 and F12).
+# Drag them to another slot or right click a slot to change what it holds.
+#button -slot 2 Burn=cast 'burning hands' $target
+#button -slot 3 Bolt=cast 'lightning bolt' $target
+#button -slot 4 Fball=cast 'fireball' $target
+#button -slot 10 Break door=cast 'break door' $door
+#button -slot 12 Block door=cast 'block door' $door
 #button Magic missile=cast 'magic missile' $target
 #button Flee=flee

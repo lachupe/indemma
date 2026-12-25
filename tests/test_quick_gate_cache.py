@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 from tests import part_cache_support
-from tests.quick_gate_support import TIERS, MANIFEST, Scratch, pick_tests, test_cache
+from tests.quick_gate_support import TIERS, MANIFEST, ParallelSuite, Scratch, pick_tests, test_cache
 
 
 class Runner(Scratch):
@@ -696,6 +696,17 @@ class Fine(Scratch):
     def test_a_path_below_a_folder_the_trace_does_not_name_makes_no_list(self):
         with self.assertRaisesRegex(ValueError, "a folder the trace does not name"):
             pick_tests.touched('1 openat(9, "inside/an/open/folder", O_RDONLY) = 3\n', Path("/repo"))
+
+
+def load_tests(loader, standard_tests, pattern):
+    return ParallelSuite(standard_tests, heavy={
+        "test_only_the_changed_test_and_what_reads_the_change_is_asked",
+        "test_inside_the_list_runs_and_outside_it_stays_cached",
+        "test_second_run_is_cached_and_an_input_runs_it_again",
+        "test_a_new_file_in_a_listed_folder_and_a_path_asked_about",
+        "test_the_nightly_tier_runs_only_when_asked_and_is_never_cached",
+        "test_a_test_that_is_red_only_under_the_tracer_passes_noted_and_is_never_held",
+    })
 
 
 if __name__ == "__main__":
