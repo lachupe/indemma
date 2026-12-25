@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "way_placement_smoke"
 deep_check: "landing gate and the picture or count named in the verification"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/bugfixing-joint-1225d"
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225f"
 worktree: "mume3d-bf-joint"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/bugfixing-joint-1225d", "started": "2026-12-25T13:08:30Z"}
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/bugfixing-joint-1225f", "started": "2026-12-25T17:35:49Z"}
 ---
 
 # FIX.1712 — Troll Warrens 109512 to 109516: the ceiling hole is 6.2 m off its climb (the room above covers only the east half)
