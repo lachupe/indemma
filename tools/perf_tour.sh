@@ -83,6 +83,10 @@ else
   code=$?
   log="$out/godot.log"
 fi
+if (( code == 75 )); then
+  echo "perf_tour: NO SLOT, nothing measured (neither pass nor failure; run it again)" >&2
+  exit 75
+fi
 python3 "$root/tools/perf_tour.py" extract "$log" "$out/tour.txt"
 grep -E "^(START|TOUR .* leg=total|STAMP) " "$out/tour.txt"
 if (( proof )); then

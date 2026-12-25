@@ -114,7 +114,7 @@ static var player_tree: PackedStringArray = [
 	"Settings › Connection & Proxy › Proxy › Separate MMapper",
 	"Settings › Connection & Proxy › Proxy › Built-in core",
 	"Settings › Profiles & Data › Capture everything MUME sends",
-	"Settings › Profiles & Data › Open session logs",
+	"Settings › Profiles & Data › Copy session logs path",
 	"Settings › Profiles & Data › Picture with map requests › Ask each time",
 	"Settings › Profiles & Data › Picture with map requests › Always add a picture of the screen",
 	"Settings › Profiles & Data › Picture with map requests › Never add a picture",
@@ -219,7 +219,6 @@ const DEVELOPER_TREE: PackedStringArray = [
 	"Settings › Developer › Ground › Frozen water",
 	"Settings › Developer › Ground › Wet ground",
 	"Settings › Developer › Mobs",
-	"Settings › Developer › Demo studio…",
 ]
 
 const BAR_TREE: PackedStringArray = [
@@ -310,7 +309,7 @@ static var moves: Array = [
 	["Developer › Collect descriptions", "Settings › Gameplay & Discovery › Examine automatically › Careful"],
 	["Game › Capture everything MUME sends", "Settings › Profiles & Data › Capture everything MUME sends"],
 	["Game › Mobs where they belong", "Settings › Gameplay & Discovery › Mobs where they belong"],
-	["Game › Open session logs", "Settings › Profiles & Data › Open session logs"],
+	["Game › Open session logs", "Settings › Profiles & Data › Copy session logs path"],
 	["Game › Developer menu", "Settings › Developer › Developer options"],
 	["Developer › Overlay › ", "Settings › Developer › "],
 	["Developer › Sky › Weather › No fog", "Settings › Developer › Fog › No fog"],
@@ -376,7 +375,6 @@ const OLD_TO_NEW: Dictionary[String, String] = {
 	"Game › Inventory": "Character › Inventory",
 	"Game › Trophies": "Character › Trophies",
 	"Game › Character sheet": "Character › Character sheet",
-	"Game › Demo studio…": "Developer › Demo studio…",
 	"Sky › Follow the game": "Developer › Sky › Follow the game",
 	"Sky › Dawn": "Developer › Sky › Time of day › Dawn",
 	"Sky › Morning": "Developer › Sky › Time of day › Morning",
@@ -478,7 +476,7 @@ func tree_checks(registry: MenuRegistry) -> void:
 	check(BAR_TREE.size() == 60, "the bar before FEAT.59 is all accounted for: %d" % BAR_TREE.size())
 	for old: String in BAR_TREE:
 		check(still_there(registry, all, moved(old)), "%s is now %s" % [old, moved(old)])
-	check(OLD_TO_NEW.size() == 67, "the older bar's entries are all accounted for: %d" % OLD_TO_NEW.size())
+	check(OLD_TO_NEW.size() == 66, "the older bar's entries are all accounted for: %d" % OLD_TO_NEW.size())
 	for old: String in OLD_TO_NEW:
 		check(still_there(registry, all, moved(OLD_TO_NEW[old])), "%s is now %s" % [old, moved(OLD_TO_NEW[old])])
 	for line: String in all:

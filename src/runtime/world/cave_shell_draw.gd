@@ -268,6 +268,9 @@ const CAVE_STONES: Dictionary[String, String] = {
 const CAVE_STONE_LAYERS: Array[String] = ["", "ice", "hewn", "earth", "mud", "wood", "bark", "web", "granite", "marble", "basalt",
 	"limestone", "chalk", "sandstone", "slate", "obsidian"]
 
+static func pictures() -> PackedStringArray:
+	return PackedStringArray(CAVE_STONES.values())
+
 static func stone_arrays(layers: Array) -> Dictionary:
 	if layers.size() > CAVE_STONE_LAYERS.size():
 		return _flat("the cave file names %d surfaces, the game knows %d" % [layers.size(), CAVE_STONE_LAYERS.size()])

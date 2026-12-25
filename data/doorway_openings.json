@@ -55,6 +55,18 @@
    "shape": "arch",
    "width": 0.82
   },
+  "house_parts/tharbad/south-gate-leaf-left": {
+   "depth": 0.3,
+   "height": 3.34,
+   "shape": "square",
+   "width": 1.99
+  },
+  "house_parts/tharbad/south-gate-leaf-right": {
+   "depth": 0.31,
+   "height": 3.34,
+   "shape": "square",
+   "width": 2.09
+  },
   "props/meshy-fornost-gate/Gate_Leaf": {
    "depth": 0.52,
    "height": 4.9,

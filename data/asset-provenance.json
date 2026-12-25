@@ -33557,13 +33557,13 @@
 			"license": "Indemma: the user's own work",
 			"attribution_required": false,
 			"redistribution_allowed": true,
-			"imported": "assets/house_parts/home",
+			"imported": "assets/house_parts/homestead",
 			"imported_formats": [
 				"glb"
 			],
 			"added": "2026-12-24",
 			"notes": [
-				"Geometry, coordinates along the grain and vertex shade only, no picture; the pictures are the house kit's own scans. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/home_parts.py -- --out assets/house_parts/home",
+				"Geometry, coordinates along the grain and vertex shade only, no picture; the pictures are the house kit's own scans. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/home_parts.py -- --out assets/house_parts/homestead",
 				"The user, 2026-12-24, on the houses of the open land: \"we should use your blender skills more\"."
 			]
 		},

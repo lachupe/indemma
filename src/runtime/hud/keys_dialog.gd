@@ -180,9 +180,9 @@ func master_column() -> VBoxContainer:
 	overridden_box.tooltip_text = "Also the lines that another file's line replaces, struck through"
 	overridden_box.toggled.connect(func(_on: bool) -> void: refresh())
 	order.add_child(overridden_box)
-	HudStyle.window_button(file_button, "Open file", &"", open_file)
+	HudStyle.window_button(file_button, "Copy file path", &"", open_file)
 	file_button.name = "OpenFile"
-	file_button.tooltip_text = "The picked line's file, as text"
+	file_button.tooltip_text = "The picked line's file: its path is shown and copied to the clipboard"
 	order.add_child(file_button)
 	for control: Control in [file_picker, sort_picker, overridden_box]:
 		control.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)

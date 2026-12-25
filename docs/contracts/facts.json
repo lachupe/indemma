@@ -726,7 +726,7 @@
     "tests/drawn_ground_smoke.gd",
     "tests/test_land_inputs.py"
    ],
-   "drawn_check": "tests/terrain_smoke.gd (on the shipped map: the land's grass is the field's own colour, read from land_inputs.bin) and tests/redhorn_pass_smoke.gd (the country shown round the pass is the mountains' ground, no field room takes it)",
+   "drawn_check": "tests/terrain_smoke.gd (on the shipped map: the land's grass is the field's own colour, read from land_inputs.bin) and tests/redhorn_pass_smoke.gd (every mountain room's cell reads above 0.99 in the country shown, no field room takes the mountains' ground)",
    "ticket": "PERF.54; PERF.62 (piece A, inputs baked)",
    "state": "settled"
   },
@@ -10327,7 +10327,7 @@
   },
   {
    "id": "house.legend_garden",
-   "sees": "whether a legend home is a garden in a town that has the town look: a legend home (house.plot_design) whose layout space record says door_look garden (its rooms' names a garden, layout_placement.GARDEN_WORDS) and whose parent town frame has a row in data/house_kit/plot_houses.json `towns`. One record in the layout's space, read alike by bake and game: it takes no plot house and stands as wall-kit walls and gate under the open sky inside and out with no lid, its wall face on the closed-side line (HouseKitCrown.PROUD outside the cell); the sky over its rooms is not read from this record: the sky is asked while the layout is built, before a home's legend_house and garden record exist, so a garden's rooms are open by the terrain's and sun's answer, or by a hand row in the `open` table of data/house_kit/house_types.json (bake sky.py and the found SkyRule both read that one table; 3874, 102587 and 102596 are open by it, 102594, 108508 and 119733 need no row); any other legend home takes its stored plot house or its roofed kit house",
+   "sees": "whether a legend home is a garden in a town that has the town look: a legend home (house.plot_design) whose layout space record says door_look garden (its rooms' names a garden, layout_placement.GARDEN_WORDS) and whose parent town frame has a row in data/house_kit/plot_houses.json `towns`. One record in the layout's space, read alike by bake and game: it takes no plot house and stands as wall-kit walls and gate under the open sky inside and out with no lid, its wall face on the closed-side line (HouseKitCrown.PROUD outside the cell); the sky over its rooms is not read from this record: the sky is asked while the layout is built, before a home's legend_house and garden record exist, so a garden's rooms are open by the terrain's and sun's answer, or by a hand row in the `open` table of data/house_kit/house_types.json (bake sky.py and the found SkyRule both read that one table; 3874, 102587 and 102596 are open by it, 102594 and 108508 need no row); any other legend home takes its stored plot house or its roofed kit house",
    "stage": "3 bake layout and the game",
    "owner": "bake/layout_py/layout_placement.py:legend_garden",
    "record": "the layout space record's `legend_garden` bool (in data/world/layout.var and the layout_space piece the edge step reads)",
@@ -13228,6 +13228,47 @@
    ],
    "drawn_check": "tests/test_land_queue.py test_a_package_without_a_slot_holds_the_queue_and_all_land_once_there_is_room",
    "ticket": "FIX.1345",
+   "state": "settled"
+  },
+  {
+   "id": "machine.lease",
+   "sees": "which package has the test machine from the start of its bake until it has landed, and that anybody else's slot jobs and Python tests end with 75 and other packages wait meanwhile; it ends 30 minutes after its last sign of work unless its package runs, and with the boot; the user's game never looks at it (BAKE.189)",
+   "stage": "machine tools",
+   "owner": "tools/machine_lease.py",
+   "record": "<storage>/machine-lease.json",
+   "readers": [
+    "tools/godot_slot.sh",
+    "tools/py_tests.sh",
+    "tools/package_locks.sh",
+    "tools/land_package.sh",
+    "tools/land.sh",
+    "tools/landing_queue.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_machine_lease.py"
+   ],
+   "drawn_check": "tests/test_machine_lease.py test_the_lease_begins_with_the_bake_survives_a_red_package_and_its_red_resume_and_ends_with_the_landing",
+   "ticket": "BAKE.189",
+   "state": "settled"
+  },
+  {
+   "id": "machine.bake_candidates",
+   "sees": "which branches are meant for the next bake, at which commit, and whether the landing gate was green at exactly that commit (BAKE.189)",
+   "stage": "machine tools",
+   "owner": "tools/bake_candidates.py",
+   "record": "<storage>/bake-candidates.json",
+   "readers": [
+    "tools/land_package.sh"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_bake_candidates.py"
+   ],
+   "drawn_check": "tests/test_bake_candidates.py test_a_moved_branch_is_not_tested_until_it_is_added_again",
+   "ticket": "BAKE.189",
    "state": "settled"
   },
   {
