@@ -149,13 +149,23 @@ func house_sides_close(catalogue: MapCatalogue, records: WayRecords) -> void:
 				open.append("%s %s %s planned=%s arch=%s unseen=%s seen=%s" % [key, f, row.get("drawer", ""), catalogue.layout.ground.building_sockets.has(room),
 						pieces.entrances.has(edge), pieces.covered_rooms(catalogue, edge), SidePieces.shared_viewers(catalogue,
 						PackedStringArray(SidePieces.sides_of(edge).map(func(one: Array) -> String: return str(one[0]))), HouseKitCrown.owned_in(PackedStringArray([room])))])
-	var probe: Dictionary = WayRecords.side_row(catalogue, "10991", "east")
-	var probe_edge: String = pieces.key_of(edges, "10991", Grid.SIDES.find("east"))
-	print("probe key=%s row=%s house=%s planned=%s roofed=%s conceals=%s walled=%s draws=%s spans=%s course=%s hidden=%s closes=%s" % [probe_edge, probe.get("key"),
-			HouseDoor.house_on(catalogue.layout, "10991"), catalogue.layout.ground.building_sockets.has("10991"), HouseKitRoofs.roofed(catalogue.layout, "10991"),
-			DiscoveryPolicy.row_conceals(probe), HouseDoor.walled_up(catalogue, probe, "10991"), pieces.draws(probe_edge),
-			HouseDoor.laid_spans(catalogue, pieces, probe_edge), BuildingIndex.resolved(catalogue, "courses").has(probe_edge),
-			"-", "-"])
+	for key: String in records.side_rows:
+		var row: Dictionary = records.side_rows[key]
+		if not DiscoveryPolicy.row_conceals(row):
+			continue
+		for f: String in TypedRead.dict(row, "faces"):
+			var face := TypedRead.dict(TypedRead.dict(row, "faces"), f)
+			var room := TypedRead.text(face, "room")
+			var side: int = Grid.SIDES.find(TypedRead.text(face, "dir"))
+			if side < 0:
+				continue
+			var edge: String = key if pieces.edge_index.has(key) else pieces.key_of(edges, room, side)
+			var kinds: Array = [] if edge.is_empty() else HouseDoor.laid_spans(catalogue, pieces, edge).map(func(span: Dictionary) -> String: return span["kind"])
+			var space := catalogue.layout.space_of(room)
+			print("probe|%s|%s|%s|%s|house=%s|rock=%s|walled=%s|spans=%s|arch=%s|space=%s|model=%s|sky=%s|wall=%s|secret=%s|cover=%s|leaf=%s" % [key, f, room, row.get("drawer", ""),
+					HouseDoor.house_on(catalogue.layout, room), HouseDoor.rock_wall_on(catalogue, room, side), HouseDoor.walled_up(catalogue, row, room),
+					",".join(PackedStringArray(kinds)), pieces.entrances.has(edge), space, catalogue.layout.space(space).get("house_model", false),
+					BakedRooms.sky(catalogue, room), face.get("wall"), face.get("secret"), TypedRead.dict(face, "cover").get("of"), TypedRead.dict(row, "leaf").get("kind")])
 	print("way_object_rows_smoke: %d hidden faces in a house wall with a hole, %d open before they are found" % [holed, open.size()])
 	for line: String in open:
 		print("  open: " + line)
