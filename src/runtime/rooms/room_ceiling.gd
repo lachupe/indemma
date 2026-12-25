@@ -1012,11 +1012,12 @@ static func material_for(view: MapRoomView, plan: Dictionary) -> Material:
 		base = PLAIN_STONE
 	return MaterialLibrary.standard(base * view.kit_tint.lerp(Color.WHITE, 0.6), 1.0, MaterialLibrary.VERTEX_COLOURS)
 
-static func swatch(family: String) -> Vector2:
-	if _swatches.has(family):
-		return _swatches[family]
+static func swatch(family: String, kit: String = "") -> Vector2:
+	var held := family + "|" + kit
+	if _swatches.has(held):
+		return _swatches[held]
 	var found := Vector2(0.5, 0.5)
-	var wall: Mesh = CaveKit.mesh("wall", family)
+	var wall: Mesh = CaveKit.mesh("wall", family, kit)
 	if wall != null and wall.get_surface_count() > 0:
 		var arrays: Array = GpuReadback.arrays(wall, 0)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -1035,7 +1036,7 @@ static func swatch(family: String) -> Vector2:
 				if weight[at] > best:
 					best = weight[at]
 					found = at
-	_swatches[family] = found
+	_swatches[held] = found
 	return found
 
 static func triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, toward: Vector3,
@@ -1365,6 +1366,31 @@ static func add_shaft(surface: SurfaceTool, plan: Dictionary, feet: Array[Array]
 	var z1: float = hole.end.y
 	quad(surface, Vector3(x0, top, z0), Vector3(x1, top, z0), Vector3(x1, top, z1), Vector3(x0, top, z1),
 		Vector3.DOWN, colour * 0.85, uv)
+	add_hole_trim(surface, hole, feet, colour)
+
+const TRIM_DROP: float = 0.22
+const TRIM_OUT: float = 0.16
+
+static func add_hole_trim(surface: SurfaceTool, hole: Rect2, feet: Array[Array], colour: Color) -> void:
+	var half: float = Grid.SIZE / 2.0
+	var inward: Array[Vector3] = [Vector3.RIGHT, Vector3.BACK, Vector3.LEFT, Vector3.FORWARD]
+	for side: int in range(4):
+		var fixed: float = [hole.position.x, hole.position.y, hole.end.x, hole.end.y][side]
+		if absf(fixed) >= half - 0.01:
+			continue
+		var foot: Array = feet[side]
+		for k: int in range(foot.size() - 1):
+			var a: Vector3 = foot[k]
+			var b: Vector3 = foot[k + 1]
+			var along: Vector3 = (b - a).normalized() * TRIM_OUT
+			var out: Vector3 = -inward[side] * TRIM_OUT
+			var a_up := Vector3(a.x, a.y - 0.06, a.z) - along
+			var b_up := Vector3(b.x, b.y - 0.06, b.z) + along
+			var a_low: Vector3 = a_up + Vector3.DOWN * TRIM_DROP
+			var b_low: Vector3 = b_up + Vector3.DOWN * TRIM_DROP
+			quad(surface, a_low, b_low, b_up, a_up, inward[side], colour * 0.9, Vector2.ZERO)
+			quad(surface, a_low, b_low, b_low + out, a_low + out, Vector3.DOWN, colour, Vector2.ZERO)
+			quad(surface, a_low + out, b_low + out, b_up + out, a_up + out, -inward[side], colour * 0.8, Vector2.ZERO)
 
 static func hanging_rock(surface: SurfaceTool, root: Vector3, radius: float, reach: float,
 		rng: RandomNumberGenerator, uv: Vector2, cap: float = INF) -> void:

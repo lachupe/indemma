@@ -86,8 +86,7 @@ def hand_items(node):
             yield from hand_items(value)
 
 
-## A corner piece is the look of a turning junction room (FEAT.120), never a straight span.
-CORNER_MODELS = {"ks2_dwarven_causeway_corner"}
+CORNER_MODELS = {"ks2_dwarven_causeway_corner", "dwarven_causeway_bend", "dwarven_causeway_tee"}
 
 
 class BridgeOneOwnerTest(unittest.TestCase):

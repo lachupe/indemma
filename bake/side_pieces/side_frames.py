@@ -125,6 +125,8 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
             x0, y0, x1, y1 = rooms[rid]["rect"]
             grid[np.ix_((py >= y0) & (py <= y1), (px >= x0) & (px <= x1))] = rooms[rid]["floor"]
     roomed = ~np.isnan(grid)
+    if land is not None and land.hillside is not None:
+        on_slope(grid, rooms, deck, land, storey, px, py, west, north)
     for _ in range(SPREAD):
         if not np.isnan(grid).any():
             break
@@ -144,6 +146,19 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
     ground.land_wet = land.water_points(west, north, grid.shape) if land is not None else None
     ground.land = sp.Ground(lies.astype(np.float32), west, north, wide, deep, PER) if land is not None else ground
     return ground
+
+
+def on_slope(grid, rooms, deck, land, storey, px, py, west, north):
+    """The rooms of a town's hillside (Land.hillside) on their own sloping floors, and the open ground of the slope as it lies, in place."""
+    from bake.inputs import hillside_spec
+    from bake.side_pieces import frame_hill
+    hill = hillside_spec.Hillside(land.hillside)
+    for rid in sorted((r for r in rooms if hill.holds(r)), key=lambda r: (rooms[r].get("deck", 0) == deck, -rooms[r]["floor"])):
+        x0, y0, x1, y1 = rooms[rid]["rect"]
+        cols, rows = (px >= x0) & (px <= x1), (py >= y0) & (py <= y1)
+        grid[np.ix_(rows, cols)] = frame_hill.floors(hill, rid, px[cols], py[rows]) - storey * LEVEL_HEIGHT
+    bare = np.isnan(grid) & land.slope_points(west, north, grid.shape)
+    grid[bare] = land.at_points(west, north, grid.shape)[bare] - storey * LEVEL_HEIGHT
 
 
 def letters(frame_rooms, rid):
@@ -663,10 +678,10 @@ def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, ed
     base["gem_walls"] = side_city.gem_walls(sockets)
     lands = None
     if land is not None:
-        from bake.inputs import earthworks_spec
+        from bake.inputs import earthworks_spec, hillside_spec
         from bake.side_pieces import frame_land
-        works = earthworks_spec.on_map(map_path, overlays_dir)
-        lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir, memo, shell, base["ring_courses"], works)
+        works, hills = earthworks_spec.on_map(map_path, overlays_dir), hillside_spec.on_map(map_path, overlays_dir)
+        lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir, memo, shell, base["ring_courses"], works=works, hills=hills)
         if dikes is not None:
             dikes += frame_land.dike_faults(works, lands, table, base["rooms"])
     return lay_frames(base, table, city, edges, lands, memo)

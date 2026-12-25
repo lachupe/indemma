@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import math
 
-from bake.layout_py import godot_math, ground_choice, layout_seat, map_layout, rect_index, terrain_facts
+from bake.layout_py import godot_math, ground_choice, layout_seat, map_layout, rect_index, terrain_facts, town_hill
 from bake.layout_py.godot_values import PackedStringArray
 from bake.layout_py.rule_views import Reads
 from bake.room_rules.room_facts import sky as sky_mod, words as words_mod
@@ -211,6 +211,7 @@ class Solver:
             self.solve_group(group, heights, records)
         self.raise_decks(groups, heights, records)
         self.apply_hand(heights, records)
+        self.apply_hillsides(heights, records)
         ways = self.border_ways(pairs, heights)
         low = self.under_drawn_step(pairs, heights)
         counts = self.counts
@@ -969,6 +970,26 @@ class Solver:
                                                                                "; the words and rules gave %.2f" % derived if abs(derived) > SAME else "")
             records[rid] = record
         self.counts["hand"] = hands
+
+    def apply_hillsides(self, heights, records):
+        spaces = self.layout.frames.spaces
+        if not any(town_hill.stated_in(self.layout, space) for space in spaces):
+            return
+        said = self.overlay.data.get("rooms", {}) if self.overlay is not None else {}
+        count = 0
+        for rid in self.catalogue.rooms:
+            height = town_hill.middle_height(self.layout, rid)
+            if height is None:
+                continue
+            stated = [field for field in ("elevation", "instance_grade") if field in said.get(rid, {})]
+            if stated:
+                raise ValueError("room %s stands on its town's hillside and states %s too: one of them goes" % (rid, stated[0]))
+            derived = float(records.get(rid, {}).get("derived", 0.0))
+            heights[rid] = height
+            records[rid] = {"height": height, "derived": derived, "origin": "hand", "group": "", "kind": "",
+                            "evidence": "%.2f at its middle on the hillside its town states" % height}
+            count += 1
+        self.counts["hillside"] = count
 
     def border_ways(self, pairs, heights):
         result = {}

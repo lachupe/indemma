@@ -1,0 +1,9 @@
+{
+ "_comment": "The hand-made gatehouses of a town's ring (MAPEDIT.1507), by the way's edge key. `passage_half` is half the width of the vaulted passage in metres, the one number tools/house_lab/south_gate.py builds the part from and the runtime hangs its leaves by; `gap` is the opening the ring's wall leaves for it, read by bake/inputs/hand_gatehouse.py (step 7s): the wall's ends stand inside the towers, the way has no kit gate piece and no lintel wall.",
+ "gatehouses": {
+  "11507:south|11602:north": {
+   "passage_half": 2.0,
+   "gap": 4.2
+  }
+ }
+}

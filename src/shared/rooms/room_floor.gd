@@ -4,7 +4,6 @@ extends RefCounted
 const GROUND_TUCK: float = 0.05
 const STAMP_LENGTH: int = 24
 const LAVA: Color = Color(0.72, 0.24, 0.07)
-const BRIDGES: String = "res://data/props/bridges.json"
 
 var catalogue: MapCatalogue
 var overlay: MapOverlay
@@ -97,11 +96,8 @@ static func bridge_bed(map: MapCatalogue, room: String) -> Bed:
 		return Bed.WATER
 	return Bed.DRY
 
-static func bridge_row(room_key: String) -> Dictionary:
-	return TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.cached(BRIDGES)), "rooms"), room_key)
-
 func hollow_below() -> bool:
-	return indoor and sky == BakedRooms.UNDERGROUND and str(bridge_row(OverlayKeys.stable_key(catalogue, id)).get("below", "")).is_empty()
+	return indoor and sky == BakedRooms.UNDERGROUND and str(BridgeCatalogue.room(OverlayKeys.stable_key(catalogue, id)).get("below", "")).is_empty()
 
 static func straight_span(sides: Array[int]) -> Vector2:
 	if sides.size() != 2 or absi(sides[0] - sides[1]) != 2:
@@ -147,7 +143,12 @@ func ground() -> void:
 		if bed == Bed.LAVA_FLOW:
 			lay(LAVA, GroundKinds.TYPES["WATER"], -2.5, false)
 			return
-		if bed == Bed.EXISTING or (bed == Bed.DRY and hollow_below()):
+		if bed == Bed.EXISTING:
+			return
+		if bed == Bed.DRY and BridgeCatalogue.over_chasm(catalogue, id):
+			lay(Color.BLACK, GroundKinds.TYPES.get(terrain, 2), -CHASM_DROP, false)
+			return
+		if bed == Bed.DRY and hollow_below():
 			return
 		var water := bed == Bed.WATER
 		var level: float = layout.deck_water(id)
@@ -413,6 +414,7 @@ const WATER: String = GroundProducer.WATER
 const WATERFRONT_DROP: float = GroundKinds.SEA_DROP
 const DECK_WATER: Color = Color("425154")
 const DRY_BRIDGE_DROP: float = 4.5
+const CHASM_DROP: float = 14.0
 const BRIDGE_SHEET: float = 0.6
 const NATURAL_LAND: Array[String] = ["FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS", "ROAD"]
 const MARSH_STREAM: float = 0.6

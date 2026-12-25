@@ -1,0 +1,367 @@
+{
+	"name": "rivendell-plan-4-5-7-lane-behind-the-house-north",
+	"who": "the user, 2026-12-24: \"Rivendell layout is very complicated … Please, go layer by layer, try to align anchors above each other, see which places are insde, which outside. How they all align and fit together\"; on the plan: \"I like your concept of rivendell.\" and \"Override if needed. I only placed stuff as 3d exits suggested. Your imges suggest a much better view. though, i do not quite understand it yet. Please, go on\" (sets 4, 5 and 7 together: vineyard lane, behind the house, northern part)",
+	"note": "Before / after, one line per room (x, y of the south-west corner, width x depth, cells of 16 m; the plan of 24 Dec 2026, \"The moves in order\"): 8044 Trail through a Pine Forest: 388.5, -27.5, 1x1 -> 388.5, -27.5, 0.5x3 | 101336 Clearing among the Pine Trees: 387.5, -25.5, 1x1 -> 387.5, -19.5, 1x0.5 | 8003 Track on the Outskirts of a Pine Forest: 388.5, -27.5, 1x1 -> 388.5, -27.5, 1x2 | 101329 Path Bordered by Pine Trees: 388.5, -26.5, 1x2 -> 388.5, -24.5, 0.5x5.5 | 101330 Path Bordered by Pine Trees: 389.5, -25.5, 1x1 -> 389, -19.5, 2.5x0.5 | 101331 Path Bordered by Pine Trees: 390.5, -25.5, 1x1 -> 391.5, -19.5, 2x0.5 | 101332 Small Park among the Vineyards: 391.5, -25.5, 1x1 -> 393.5, -19.5, 2x1 | 101333 Path Bordered by Pine Trees: 392.5, -25.5, 1x1 -> 395.5, -19.5, 2x0.5 | 101334 Path Bordered by Pine Trees: 393.5, -25.5, 1x1 -> 397.5, -19.5, 2x0.5 | 101335 Steep Path through the Vineyards: 394.5, -25.5, 1x1 -> 399.5, -25, 1x6 | 8015 A Modest Temple: 390.5, -26.5, 1x1 -> 390.5, -24.5, 1x1 | 114373 The Courtyard: 391, -27.5, 0.5x1 -> 391, -27.5, 0.5x3 | 8054 Naril's Chambers: 391.5, -24.5, 1x1 -> 391.5, -25.5, 1x1 | 8063 Naril's Library: 392.5, -24.5, 1x1 -> 392.5, -25.5, 1x1 | 8064 Entrance: 393.5, -24.5, 1x1 -> 393.5, -25.5, 1x1 | 105212 Graceful Archway: 389.5, -26.5, 1x1 -> 389.5, -26.5, 1x5 | 105226 The Bees' Garden: 398.5, -19.5, 1x1 -> 395.5, -21.5, 1x1 | 105223 In the Pavilion Gardens: 394.5, -20, 1x1.5 -> 391.5, -21.5, 1x1 | 105225 Northern Entrance of the Last Homely Home: 393.5, -21.5, 1x1 -> 393.5, -21.5, 2x1 | 105224 Winding Building: 395.5, -20, 1x1.5 -> 392.5, -21.5, 1x1 | 110120 Day's Laboratory: 396.5, -18.5, 1x1 (+4.6 m) -> 393.5, -20.5, 1x0.5 (+4.6 m) | 123230 A Small House: 391.5, -23.5, 1x1 -> 391.5, -23.5, 1x0.5 | 123231 Emmanuelle's Boudoir: 391.5, -23.5, 1x1 -> 391.5, -23.5, 1x0.5 (+4.6 m) | spaces: space:a-modest-temple rejected, space:rivendell-2 add map:8046 map:8047 map:8048 map:8050 map:8051 map:8052 map:8053 map:8055 map:8056 map:8057 map:8059 map:8060 map:8061 map:8062 map:8071 map:8072 map:8073 map:18141 map:18142 map:18143 map:18144 map:18145 map:18146 map:18147 map:103174 map:103175 map:103176 map:104122 map:104123 map:104131 map:105212 map:111247 map:8054 map:8063 map:8064 map:8065 map:8066 map:8067 map:8068 map:8069 map:8070 map:8074 map:17943 map:17944 map:17945 map:18150 map:18151 map:95139 map:95142 map:97480 map:97481 map:97482 map:97483 map:97485 map:97487 map:97488 map:97489 map:98947 map:98948 map:98949 map:103727 map:105226 map:110004 map:110005 map:119837 map:119852 map:8058 map:8015",
+	"rooms": [
+		{
+			"room": "map:8044",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.75,
+				-26.0,
+				-2.0
+			],
+			"size": [
+				0.5,
+				3.0
+			],
+			"evidence": "8044 Trail through a Pine Forest: 388.5, -27.5, 1x1 -> 388.5, -27.5, 0.5x3 (cells x, y south-west corner, width x depth). Half as wide, so that the low stone building 97059 east of it gets ground (\"Another path branches off to the north\"); three deep, so that the west climb of the lane stays within six cells. \"Another path branches off to the north\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:101336",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.0,
+				-19.25,
+				-2.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "101336 Clearing among the Pine Trees: 387.5, -25.5, 1x1 -> 387.5, -19.5, 1x0.5 (cells x, y south-west corner, width x depth). West end of the lane behind the house (\"a great place for building a small house\"). \"a great place for building a small house\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:8003",
+			"frame": "space:rivendell-2",
+			"at": [
+				389.0,
+				-26.5,
+				-1.0
+			],
+			"size": [
+				1.0,
+				2.0
+			],
+			"evidence": "8003 Track on the Outskirts of a Pine Forest: 388.5, -27.5, 1x1 -> 388.5, -27.5, 1x2 (cells x, y south-west corner, width x depth). A cell longer to the north, so that the climb of 8044 (now half a cell wide, three deep) still comes out under it: the way up from 8044 meets the room over the middle of 8044. Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:101329",
+			"frame": "space:rivendell-2",
+			"at": [
+				388.75,
+				-21.75,
+				-2.0
+			],
+			"size": [
+				0.5,
+				5.5
+			],
+			"evidence": "101329 Path Bordered by Pine Trees: 388.5, -26.5, 1x2 -> 388.5, -24.5, 0.5x5.5 (cells x, y south-west corner, width x depth). The west climb, half as wide (\"bends to follow the slope high in the Bruinen valley\"), from the top of 8044 to the lane. \"bends to follow the slope high in the Bruinen valley\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:101330",
+			"frame": "space:rivendell-2",
+			"at": [
+				390.25,
+				-19.25,
+				-2.0
+			],
+			"size": [
+				2.5,
+				0.5
+			],
+			"evidence": "101330 Path Bordered by Pine Trees: 389.5, -25.5, 1x1 -> 389, -19.5, 2.5x0.5 (cells x, y south-west corner, width x depth). Lane behind the house (\"South of the path the slope is dominated by vineyards\"); starts where the west climb ends. \"South of the path the slope is dominated by vineyards\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:101331",
+			"frame": "space:rivendell-2",
+			"at": [
+				392.5,
+				-19.25,
+				-2.0
+			],
+			"size": [
+				2.0,
+				0.5
+			],
+			"evidence": "101331 Path Bordered by Pine Trees: 390.5, -25.5, 1x1 -> 391.5, -19.5, 2x0.5 (cells x, y south-west corner, width x depth). Lane (\"South of the path, vineyards and the Last Homely Home\"). \"South of the path, vineyards and the Last Homely Home\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:101332",
+			"frame": "space:rivendell-2",
+			"at": [
+				394.5,
+				-19.0,
+				-2.0
+			],
+			"size": [
+				2.0,
+				1.0
+			],
+			"evidence": "101332 Small Park among the Vineyards: 391.5, -25.5, 1x1 -> 393.5, -19.5, 2x1 (cells x, y south-west corner, width x depth). The small park, over the roofs of the house (\"some view over the roofs of the Last Homely Home\"). \"some view over the roofs of the Last Homely Home\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:101333",
+			"frame": "space:rivendell-2",
+			"at": [
+				396.0,
+				-19.25,
+				-2.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "101333 Path Bordered by Pine Trees: 395.5, -19.5, 2x0.5 -> 395.5, -19.5, 1x0.5 (cells x, y south-west corner, width x depth). The lane is two cells shorter at its east end because the town is two cells narrower; half its length. \"a pleasant view down to the river Bruinen flowing far below\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		},
+		{
+			"room": "map:101334",
+			"frame": "space:rivendell-2",
+			"at": [
+				397.0,
+				-19.25,
+				-2.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "101334 Path Bordered by Pine Trees: 397.5, -19.5, 2x0.5 -> 396.5, -19.5, 1x0.5 (cells x, y south-west corner, width x depth). The lane, shorter at its east end, half its length. \"The path ascends towards the east\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		},
+		{
+			"room": "map:101335",
+			"frame": "space:rivendell-2",
+			"at": [
+				398.0,
+				-22.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				6.0
+			],
+			"evidence": "101335 Steep Path through the Vineyards: 399.5, -25, 1x6 -> 397.5, -25, 1x6 (cells x, y south-west corner, width x depth). The steep path comes down over the fields, two cells west, above the Vineyards 8020. \"a carefully built serpentine route\". Rivendell plan of 24 Dec 2026, set 8. Undo: drop this line (the user, 2026-12-24, asked: \"shorten Rivendell's Path to the Fields (8045) from six cells to four, or keep your six?\" and answered: \"Shorten\" (set 8, the fields come two cells west))"
+		},
+		{
+			"room": "map:8015",
+			"frame": "space:rivendell-2",
+			"at": [
+				391.0,
+				-24.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "8015 A Modest Temple: 390.5, -26.5, 1x1 -> 390.5, -24.5, 1x1 (cells x, y south-west corner, width x depth). The temple stands behind the house, no longer under the Dining Hall and the Kitchen (\"the roof is opened on clear nights\"); its building of the rules is turned down so that it is a room of the town. \"the roof is opened on clear nights\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:114373",
+			"frame": "space:rivendell-2",
+			"at": [
+				391.25,
+				-26.0,
+				-2.0
+			],
+			"size": [
+				0.5,
+				3.0
+			],
+			"evidence": "114373 The Courtyard: 391, -27.5, 0.5x1 -> 391, -27.5, 0.5x3 (cells x, y south-west corner, width x depth). The Court becomes the covered way from the courtyard to the temple under the Dining Hall and the Kitchen (\"the upper floors are built on top of this plaza\"). \"the upper floors are built on top of this plaza\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:8054",
+			"frame": "space:rivendell-2",
+			"at": [
+				392.0,
+				-25.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "8054 Naril's Chambers: 391.5, -24.5, 1x1 -> 391.5, -25.5, 1x1 (cells x, y south-west corner, width x depth). One cell south, under the Private Stair (\"A window showing the forested valley of Rivendell is in the northern wall\"). \"A window showing the forested valley of Rivendell is in the northern wall\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:8063",
+			"frame": "space:rivendell-2",
+			"at": [
+				393.0,
+				-25.0,
+				-2.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "8063 Naril's Library: 392.5, -24.5, 1x1 -> 392.5, -25.5, 1x1 (cells x, y south-west corner, width x depth). One cell south, under the Council Chamber (\"there are no windows\"). \"there are no windows\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:8064",
+			"frame": "space:rivendell-2",
+			"at": [
+				393.75,
+				-25.0,
+				-2.0
+			],
+			"size": [
+				0.5,
+				1.0
+			],
+			"evidence": "8064 Entrance: 393.5, -24.5, 1x1 -> 393.5, -25.5, 0.5x1 (cells x, y south-west corner, width x depth). One cell south, half a cell wide: the east half of its cell is the garden path 105227, which climbs beside it (\"a window showing the valley outside is situated in the southern wall\"). \"a window showing the valley outside is situated in the southern wall\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:105212",
+			"frame": "space:rivendell-2",
+			"at": [
+				390.0,
+				-24.0,
+				-1.0
+			],
+			"size": [
+				1.0,
+				5.0
+			],
+			"evidence": "105212 Graceful Archway: 389.5, -26.5, 1x1 -> 389.5, -26.5, 1x5 (cells x, y south-west corner, width x depth). Five cells long, so that its north end touches the White Platform (\"High above the ground, a graceful archway leads to the northern part\"). \"High above the ground, a graceful archway leads to the northern part\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:105226",
+			"frame": "space:rivendell-2",
+			"at": [
+				396.0,
+				-21.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "105226 The Bees' Garden: 398.5, -19.5, 1x1 -> 395.5, -21.5, 1x1 (cells x, y south-west corner, width x depth). The anchor of the northern part: the part stands three cells west and two south of today, behind the house (\"This large and mostly untended garden\"); the rooms of its house follow by the way its front is fitted. \"This large and mostly untended garden\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:105223",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"at": [
+				396.0,
+				-4.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "105223 In the Pavilion Gardens: 394.5, -20, 1x1.5 -> 391.5, -21.5, 1x1 (cells x, y south-west corner, width x depth). South half given back to home 110002; follows the anchor 105226. \"opens up to a large open area\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:105225",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"at": [
+				398.5,
+				-4.0,
+				0.0
+			],
+			"size": [
+				2.0,
+				1.0
+			],
+			"evidence": "105225 Northern Entrance of the Last Homely Home: 393.5, -21.5, 1x1 -> 393.5, -21.5, 2x1 (cells x, y south-west corner, width x depth). A cell longer to the east, so that the way east to the Bees' Garden 105226 (the anchor) crosses no gap. Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:105224",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"at": [
+				397.0,
+				-4.0,
+				0.0
+			],
+			"size": [
+				1.0,
+				1.0
+			],
+			"evidence": "105224 Winding Building: 395.5, -20, 1x1.5 -> 392.5, -21.5, 1x1 (cells x, y south-west corner, width x depth). South half given back to home 110069; follows the anchor 105226. \"skilfully built into the landscape\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:110120",
+			"frame": "space:northern-entrance-of-the-last-homely-home",
+			"at": [
+				398.0,
+				-3.25,
+				1.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "110120 Day's Laboratory: 396.5, -18.5, 1x1 (+4.6 m) -> 393.5, -20.5, 1x0.5 (+4.6 m) (cells x, y south-west corner, width x depth). Half as deep, so that the lane homes stand north of it; follows the anchor 105226. Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:123230",
+			"frame": "space:private-stair",
+			"at": [
+				396.0,
+				-9.25,
+				0.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "123230 A Small House: 391.5, -23.5, 1x1 -> 391.5, -23.5, 1x0.5 (cells x, y south-west corner, width x depth). Half as deep, makes room for the northern part (\"The only window is draped\"). \"The only window is draped\". Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		},
+		{
+			"room": "map:123231",
+			"frame": "space:private-stair",
+			"at": [
+				396.0,
+				-9.25,
+				1.0
+			],
+			"size": [
+				1.0,
+				0.5
+			],
+			"evidence": "123231 Emmanuelle's Boudoir: 391.5, -23.5, 1x1 -> 391.5, -23.5, 1x0.5 (+4.6 m) (cells x, y south-west corner, width x depth). Half as deep, like the room under it. Rivendell plan of 24 Dec 2026, table of moves. Undo: drop this line"
+		}
+	],
+	"spaces": {
+		"space:a-modest-temple": {
+			"state": "rejected",
+			"evidence": "The Modest Temple (8015) stands behind the house as a room of the town: \"the roof is opened on clear nights\", which a room under the Dining Hall and the Kitchen cannot have (the user, 2026-12-24: \"try to align anchors above each other, see which places are insde, which outside\"). The rules' building of the temple is turned down; Alvedon's Stairwell is its legend home and stays. Undo: drop this line"
+		}
+	},
+	"watch": [
+		8036,
+		8037,
+		18155,
+		97059,
+		8003,
+		8020,
+		8033,
+		8012,
+		8057,
+		8059,
+		8060,
+		8061,
+		8062,
+		8073,
+		123229,
+		115621,
+		105219,
+		105220,
+		105221,
+		105222,
+		105225,
+		105227,
+		105228,
+		105229,
+		105252,
+		110119,
+		110148,
+		110154,
+		8050,
+		17892
+	]
+}

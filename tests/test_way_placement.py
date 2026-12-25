@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.layout import land_layout  # noqa: E402
 from bake.shared import way_shape as ws  # noqa: E402
-from bake.shared import ground_reach  # noqa: E402
+from bake.shared import ground_reach, relief_height  # noqa: E402
 from bake.ways import (inside_stand, placed_ways, room_clear, room_slots as rs, shell_ways, spiral_ways,  # noqa: E402
                        way_columns, way_encode, way_lean, well_ways)
 
@@ -125,6 +125,21 @@ class Reach(unittest.TestCase):
         self.assertFalse(ground_reach.applies(laid, "1", "north"))
         laid = laid_out(dict(rooms, mid={"cell": (1, 0, 0)}))
         self.assertFalse(ground_reach.applies(laid, "1", "2"))
+
+    def test_rooms_that_meet_on_a_hillside_take_the_ground_however_long_they_are(self):
+        rooms = {"foot": {"cell": (0, 0, 0)}, "path": {"cell": (0, 3, 0), "size": (1.0, 5.0)}}
+        frames = {"foot": "space:town", "path": "space:town"}
+        laid = laid_out(rooms, frames=frames)
+        self.assertFalse(ground_reach.applies(laid, "foot", "path"))
+        slope = [0.0, 0.0, 0.0] + [-float(row - relief_height.GRID_REACH) for row in range(relief_height.GRID_COUNT)
+                                   for _column in range(relief_height.GRID_COUNT)]
+        laid.grounds["path"] = dict(laid.grounds.get("path") or {}, f=8.0, ed=slope, hb=[[], [], [], ["foot"]])
+        laid.grounds["foot"] = dict(laid.grounds.get("foot") or {}, hb=[[], ["path"], [], []])
+        self.assertTrue(ground_reach.applies(laid, "foot", "path"))
+        self.assertTrue(ground_reach.applies(laid, "path", "foot"))
+        self.assertEqual((ground_reach.side_toward(laid, "foot", "path"), ground_reach.side_toward(laid, "path", "foot")), (1, 3))
+        self.assertAlmostEqual(laid.floor_at("path", 0.0, 0.5), 0.0, places=3)
+        self.assertAlmostEqual(laid.floor_at("path", 0.0, 3.0), 8.0, places=3)
 
     def test_overlapping_rooms_take_a_ground_way_only_when_one_is_fixed(self):
         rooms = {"1": {"cell": (0, 0, 0)}, "2": {"cell": (0, 0, 1)}}

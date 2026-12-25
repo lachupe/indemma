@@ -64,6 +64,10 @@ const ReliefShader: Shader = preload("res://src/runtime/world/shaders/horizon_re
 const TILE_WEDGE_SHADER: Shader = preload("res://src/runtime/world/shaders/horizon_wedge.gdshader")
 const RELIEF_WEDGE_SHADER: Shader = preload("res://src/runtime/world/shaders/horizon_relief_wedge.gdshader")
 const FRAME_SOIL := preload("res://src/runtime/world/shaders/frame_soil.gdshader")
+const WAY_ROAD_UNDER: float = 1.0
+const WAY_ROAD_LOOKS: Dictionary = {
+	"paved": Vector4(CoverCodecs.LAYER_FLAGSTONES, 3.4, 0.12, 0.81),
+}
 
 static func warm_drawn() -> Array[Dictionary]:
 	var faces := SurroundFaces.new()
@@ -973,8 +977,10 @@ func frame_material(fallback: ShaderMaterial) -> ShaderMaterial:
 	var cover: ImageTexture
 	var corner := Vector2.ZERO
 	var scale_uv := 0.0
+	var roads: Array[PackedColorArray] = []
 	if not active.is_empty():
 		var file: FrameLandFile = active["file"]
+		roads = way_roads(_catalogue, file, frame, origin)
 		var plane := file.cover_plane(frame)
 		if not plane.is_empty():
 			var info := file.entry(frame)
@@ -991,7 +997,73 @@ func frame_material(fallback: ShaderMaterial) -> ShaderMaterial:
 		"grass_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_GRASS_SHORT),
 		"soil_sample": RoomAttach.floor_sample(CoverCodecs.LAYER_WORN_GROUND),
 		"soil_origin": Vector2(origin.x, -origin.y) * Grid.SIZE,
+		"way_roads": road_texture(roads), "way_road_count": roads.size(),
 	})
+
+static func way_roads(catalogue: MapCatalogue, file: FrameLandFile, space: StringName, origin: Vector3i) -> Array[PackedColorArray]:
+	var found: Array[PackedColorArray] = []
+	var info := file.entry(space)
+	if info.is_empty():
+		return found
+	var per := int(file.header.get("per", 8))
+	var first := Vector2(FrameLand.window_x(info, per, origin, 0), FrameLand.window_z(info, per, origin, 0))
+	var last := Vector2(FrameLand.window_x(info, per, origin, int(info["wide"]) * per),
+		FrameLand.window_z(info, per, origin, int(info["deep"]) * per))
+	var layout: MapLayout = catalogue.layout
+	var knowledge: WayKnowledge = DiscoveryPolicy.of(catalogue)
+	for way: Variant in file.way_out_cells(space):
+		var room: String = str((way as Array)[0])
+		var side: String = str((way as Array)[1])
+		if not catalogue.drawn(room) or layout.frame_of(room) != space:
+			continue
+		for far: String in catalogue.known_targets(room, side):
+			var road := TypedRead.dict_of(KnownWays.roads(catalogue, far, knowledge).get(ExitRule.BACK.get(side, "")))
+			var style: String = str(road.get("style", ""))
+			if not WAY_ROAD_LOOKS.has(style):
+				continue
+			var strip := way_strip(SurroundMesh.window_rect(layout.rect_of(room), origin), side,
+				TypedRead.num(road, "width"), first, last, TypedRead.num(road, "offset"))
+			if strip.has_area():
+				var look: Vector4 = WAY_ROAD_LOOKS[style]
+				var sample := RoomAttach.floor_sample(int(look.x))
+				found.append(PackedColorArray([Color(strip.position.x, strip.position.y, strip.end.x, strip.end.y),
+					Color(sample.x, sample.y, sample.z, sample.w), Color(look.y, look.z, look.w, 0.0)]))
+				break
+	return found
+
+static func way_strip(room: Rect2, side: String, width: float, first: Vector2, last: Vector2, offset: float = 0.0) -> Rect2:
+	var middle := room.get_center()
+	if side == "north" or side == "south":
+		middle.x += offset
+	else:
+		middle.y -= offset
+	var from := Vector2(middle.x - width * 0.5, middle.y - width * 0.5)
+	var to := Vector2(middle.x + width * 0.5, middle.y + width * 0.5)
+	match side:
+		"north":
+			from.y = first.y
+			to.y = room.position.y + WAY_ROAD_UNDER
+		"south":
+			from.y = room.end.y - WAY_ROAD_UNDER
+			to.y = last.y
+		"west":
+			from.x = first.x
+			to.x = room.position.x + WAY_ROAD_UNDER
+		"east":
+			from.x = room.end.x - WAY_ROAD_UNDER
+			to.x = last.x
+		_:
+			return Rect2()
+	return Rect2(from, to - from)
+
+static func road_texture(roads: Array[PackedColorArray]) -> ImageTexture:
+	if roads.is_empty():
+		return null
+	var image := Image.create_empty(roads.size(), 3, false, Image.FORMAT_RGBAF)
+	for column: int in range(roads.size()):
+		for row: int in range(3):
+			image.set_pixel(column, row, roads[column][row])
+	return ImageTexture.create_from_image(image)
 
 func materials() -> Dictionary:
 	if _materials.is_empty():

@@ -591,6 +591,10 @@ func follow_way_holes() -> void:
 		for world: Rect2 in LandHoles.of_views(window.views):
 			plan.append(plan_of(world))
 		set_cuts(&"ways", plan, true)
+		var houses: Array[Rect2] = []
+		for world: Rect2 in HouseInside.openings(window.views):
+			houses.append(plan_of(world))
+		set_cuts(&"houses", houses)
 	else:
 		push_cuts()
 
