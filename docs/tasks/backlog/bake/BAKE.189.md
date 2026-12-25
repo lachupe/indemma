@@ -6,7 +6,10 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "While a package has the machine others' jobs end with 75, failure and resume keep it, the landing frees it, the user's game starts; a candidate shows the gate of exactly its commit"}
+topic_plan: "self"
+fast_check: "test_machine_lease.py, test_bake_candidates.py, test_land_queue.py"
+deep_check: "the next bake package runs under the lease"
 ---
 
 # BAKE.189 — Decouple tests from the bake: candidates tested on entry, the machine held from bake to landing
