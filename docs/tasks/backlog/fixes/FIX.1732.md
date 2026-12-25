@@ -14,10 +14,10 @@ deep_check: "Layout check at 1280x720 and 1600x900; no extra deep check beyond b
 track: "Testing track"
 review: {"reviewer": "indemma-reviewer subagent 216c0987", "day": "2026-12-25", "sha": "b31b4bfd584e", "verdict": "land", "check": ["bottom_bars_smoke"], "source": "subagent 216c0987-900c-4904-aba3-1c92ff519cbe", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Testing track", "indemma-fixer subagent 87680ce7"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1732-group-calls-log@c7445e1e19ed467225d7fb7699f0e60294accb27"
 worktree: "mume3d-fix-1732"
-stage_note: "ready for coordinator; review LAND (bottom_bars_smoke) recorded"
+stage_note: "package nl1640"
 assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-fix-1732", "branch": "fix/1732-group-calls-log@c7445e1e19ed467225d7fb7699f0e60294accb27", "started": "2026-12-25T15:15:19Z"}
 ---
 

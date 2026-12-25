@@ -14,10 +14,10 @@ deep_check: "No extra deep check beyond account_pager_smoke and account_screen_s
 track: "Testing track"
 review: {"reviewer": "indemma-reviewer subagent 216c0987", "day": "2026-12-25", "sha": "db9025998402", "verdict": "land", "check": ["account_pager_smoke", "account_screen_smoke"], "source": "subagent 216c0987-900c-4904-aba3-1c92ff519cbe", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["Testing track", "fix-1733", "indemma-fixer subagent 8a6bf232"]
-stage: "handed-over"
+stage: "baking"
 branch: "fix/1733-pager-silent-play@55f3dc9eee7887447bb6c9c17444fbbc8b902543"
 worktree: "mume3d-fix-1733"
-stage_note: "ready for coordinator; review LAND (account_pager_smoke, account_screen_smoke) recorded"
+stage_note: "package nl1640"
 assignment: {"session": "fix-1733", "name": "fix-1733", "machine": "archalpha", "worktree": "mume3d-fix-1733", "branch": "fix/1733-pager-silent-play@55f3dc9eee7887447bb6c9c17444fbbc8b902543", "started": "2026-12-25T15:17:00Z"}
 ---
 
