@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fixer-1747"
 verification: {"scenario": "Full-map stand-place census against side pieces has 0 hits or obstacle list includes side rocks"}
 topic_plan: "self"
 fast_check: "room obstacle smoke"
 deep_check: "full map stand-place census"
+implementers: ["fixer-1747"]
+stage: "in-progress"
+branch: "fix/1747-side-obstacles-1225"
+worktree: "mume3d-bf-1747"
+assignment: {"session": "fixer-1747", "name": "fixer-1747", "machine": "archalpha", "worktree": "mume3d-bf-1747", "branch": "fix/1747-side-obstacles-1225", "started": "2026-12-25T22:10:00Z"}
 ---
 
 # FIX.1747 — People in a room may stand in the rocks at its sides: the list of obstacles holds no side pieces
