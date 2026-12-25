@@ -198,22 +198,23 @@
   },
   {
    "id": "wall_pieces",
-   "stands_in_for": "wall pieces with no kit piece: timber boards, dry-stone courses, packed earth, cloth, a gate doorway",
+   "stands_in_for": "wall pieces with no kit piece: timber boards, stacked logs, dry-stone courses, packed earth, cloth, a gate doorway",
    "owners": [
     "src/runtime/rooms/wall_pieces.gd::mesh",
     "src/runtime/rooms/wall_pieces.gd::build",
     "src/runtime/rooms/wall_pieces.gd::build_boards",
+    "src/runtime/rooms/wall_pieces.gd::build_logs",
     "src/runtime/rooms/wall_pieces.gd::build_courses",
     "src/runtime/rooms/wall_pieces.gd::build_earth",
     "src/runtime/rooms/wall_pieces.gd::build_cloth",
     "src/runtime/rooms/wall_pieces.gd::build_gate"
    ],
-   "shows": "rooms whose wall look has no kit piece (timber, rough stone, earth, cloth)",
+   "shows": "rooms whose wall look has no kit piece (timber, logs, rough stone, earth, cloth)",
    "count_in_map": null,
    "tickets": [
     "Y.21"
    ],
-   "meshy_brief": "weathered upright boards on posts; uneven dry-stone courses; an earth wall; each 4 wide, 4.15 high, about 2 deep",
+   "meshy_brief": "weathered upright boards on posts; stacked round logs; uneven dry-stone courses; an earth wall; each 4 wide, 4.15 high, about 2 deep",
    "priority": "P2"
   },
   {
