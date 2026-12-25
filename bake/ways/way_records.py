@@ -138,15 +138,15 @@ def framed_faces(doc, rooms, index=None):
 
 
 def set_shell_supports(doc, supports):
-    """The support of each side row the cave shell holds up: {row key: {piece, face}}; every other row has none."""
+    """The support of each side row the cave shell holds up: {row key: {post, beam, face}}; every other row has none."""
     for key, row in sides(doc).items():
         row.pop("support", None)
         held = supports.get(key)
         if held is None:
             continue
-        if not held.get("piece") or held.get("face") not in row.get("faces", {}):
-            raise ValueError("%s: support %r names no piece or no face of its row" % (key, held))
-        row["support"] = {"piece": held["piece"], "face": held["face"]}
+        if not held.get("post") or not held.get("beam") or held.get("face") not in row.get("faces", {}):
+            raise ValueError("%s: support %r names no post, beam or face of its row" % (key, held))
+        row["support"] = {"post": held["post"], "beam": held["beam"], "face": held["face"]}
 
 
 def plain_windows(doc, rooms, index=None):

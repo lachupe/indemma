@@ -33,26 +33,31 @@ def place(rooms, framed):
 class Table(unittest.TestCase):
     def test_a_people_without_a_row_has_the_default_and_an_empty_row_has_none(self):
         from unittest import mock
-        with mock.patch.object(wall_kits, "part", lambda _name: {"default": "post", "elven": "carved", "dwarven": None}):
-            self.assertEqual([shell_pieces.support_piece(people) for people in ("", "mannish", "elven", "dwarven")], ["post", "post", "carved", ""])
+        rows = {"default": {"post": "post", "beam": "cap"}, "elven": {"post": "carved", "beam": "lintel"}, "dwarven": None}
+        with mock.patch.object(wall_kits, "part", lambda _name: rows):
+            self.assertEqual([shell_pieces.support_pieces(people) for people in ("", "mannish", "elven", "dwarven")],
+                             [{"post": "post", "beam": "cap"}, {"post": "post", "beam": "cap"}, {"post": "carved", "beam": "lintel"}, {}])
             made = shell_pieces.support_records({"k1": ("a", "1"), "k2": ("b", "2"), "k3": ("a", "3")}, {"1": "elven", "2": "dwarven"})
-        self.assertEqual(made, {"k1": {"piece": "carved", "face": "a"}, "k3": {"piece": "post", "face": "a"}})
+        self.assertEqual(made, {"k1": {"post": "carved", "beam": "lintel", "face": "a"}, "k3": {"post": "post", "beam": "cap", "face": "a"}})
 
     def test_every_piece_the_table_names_is_in_the_catalogue(self):
         with open(os.path.join(ROOT, "data", "props", "imported_pieces.json"), encoding="utf-8") as handle:
             known = json.load(handle)["pieces"]
-        self.assertEqual([piece for piece in wall_kits.part("supports").values() if piece and piece not in known], [])
+        pieces = [piece for row in wall_kits.part("supports").values() if row for piece in (row["post"], row["beam"])]
+        self.assertTrue(pieces)
+        self.assertEqual([piece for piece in pieces if not piece or piece not in known], [])
 
 
 class Record(unittest.TestCase):
     def test_one_support_a_row_and_a_stale_one_goes(self):
         doc = {"sides": {"rows": {"k1": {"faces": {"a": {}}}, "k2": {"faces": {"a": {}}, "support": {"old": 1}}}}}
-        value = {"piece": "timber", "face": "a"}
+        value = {"post": "timber", "beam": "cap", "face": "a"}
         way_records.set_shell_supports(doc, {"k1": value, "missing": value})
         self.assertEqual(doc["sides"]["rows"], {"k1": {"faces": {"a": {}}, "support": value}, "k2": {"faces": {"a": {}}}})
 
     def test_a_support_without_a_piece_or_on_no_face_is_refused(self):
-        for bad in ({"piece": "", "face": "a"}, {"piece": "p", "face": "b"}, {"piece": "p"}):
+        for bad in ({"post": "", "beam": "b", "face": "a"}, {"post": "p", "beam": "", "face": "a"}, {"post": "p", "face": "a"},
+                    {"beam": "b", "face": "a"}, {"post": "p", "beam": "b", "face": "b"}, {"post": "p", "beam": "b"}):
             with self.assertRaises(ValueError):
                 way_records.set_shell_supports({"sides": {"rows": {"k": {"faces": {"a": {}}}}}}, {"k": bad})
 
@@ -60,7 +65,7 @@ class Record(unittest.TestCase):
         row = {"key": "1:east|2:west", "drawer": "way_object", "kind": "open", "by": {"drawer": "WayObject"}, "frame": {"kind": "none"},
                "leaf": {"kind": "none"}, "faces": {"a": {"room": "1", "dir": "east", "window": {"at": [0.0, 0.0], "width": 2.0, "height": 3.0}}}}
         carried = copy.deepcopy(row)
-        carried["support"] = {"piece": "timber", "face": "a"}
+        carried["support"] = {"post": "timber", "beam": "cap", "face": "a"}
         decided = {"schema": 1, "rows": {"k": row}}
         given = {"schema": 1, "rows": {"k": carried}}
         self.assertEqual(way_rules.drifted(decided, given), [])
@@ -122,7 +127,7 @@ class Band(unittest.TestCase):
 
 class Pieces(unittest.TestCase):
     def test_the_shell_pieces_carry_supports_and_lay_writes_them(self):
-        support = {"piece": "timber", "face": "a"}
+        support = {"post": "timber", "beam": "cap", "face": "a"}
         made = shell_pieces.pieces({}, {}, {}, {"k": support})
         self.assertEqual(made[shell_pieces.SUPPORT], {"k": support})
 

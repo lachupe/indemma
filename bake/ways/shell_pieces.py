@@ -19,19 +19,19 @@ def by_first(pairs):
     return out
 
 
-def support_piece(people):
-    """The piece that holds a cave opening among `people` (data/props/wall_kits.json supports); empty where they have none."""
+def support_pieces(people):
+    """{post, beam}: the pieces that hold a cave opening among `people` (data/props/wall_kits.json supports); empty where they have none."""
     held = wall_kits.part("supports")
-    return str(held.get(people, held["default"]) or "")
+    return dict(held.get(people, held["default"]) or {})
 
 
 def support_records(supports, people):
-    """{row key: {piece, face}} of `supports` (cave_shell rooms.supports_of()), the piece by the people of the room each stands in."""
+    """{row key: {post, beam, face}} of `supports` (cave_shell rooms.supports_of()), the pieces by the people of the room each stands in."""
     out = {}
     for key, (face, room) in supports.items():
-        piece = support_piece(people.get(str(room), ""))
-        if piece:
-            out[str(key)] = {"piece": piece, "face": str(face)}
+        held = support_pieces(people.get(str(room), ""))
+        if held:
+            out[str(key)] = {"post": held["post"], "beam": held["beam"], "face": str(face)}
     return out
 
 

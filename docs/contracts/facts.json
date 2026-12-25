@@ -19260,10 +19260,10 @@
   },
   {
    "id": "way.support",
-   "sees": "the timber posts and cap beam that hold a cave shell's framed opening, the piece its people's row chooses, and when hidden rock hides them",
+   "sees": "the timber posts and beam pieces that hold a cave shell's framed opening, the pieces its people's row chooses, and when hidden rock hides them",
    "stage": "cave shell",
    "owner": "bake/cave_shell/rooms.py:supports_of",
-   "record": "data/world/ways.json.gz#sides (support {piece, face}, at most one a side row; data/props/wall_kits.json supports by people)",
+   "record": "data/world/ways.json.gz#sides (support {post, beam, face}, at most one a side row; data/props/wall_kits.json supports by people)",
    "readers": [
     "bake/ways/shell_pieces.py:support_records",
     "bake/ways/way_records.py:set_shell_supports",

@@ -144,6 +144,7 @@ func run() -> void:
 	check_own_gate()
 	check_town_face_gate()
 	check_leaf_by_the_jamb()
+	check_support_beam()
 	check_both_secret()
 	check_course_halves()
 	check_no_board(rows)
@@ -611,6 +612,42 @@ func check_leaf_by_the_jamb() -> void:
 		var span: Vector2 = WayObject.cover_span(row, "a", 0.5)
 		check(span.y <= 0.0 and span.y <= near - WayObject.thickness_of(row, "b") and span.x <= span.y - WayObject.COVER_THIN + 0.001,
 				"a cover ends before the leaf hung %.2f into the other room: %s" % [near, span])
+
+func check_support_beam() -> void:
+	var piece: Vector3 = Vector3(0.96, 0.33, 0.23)
+	var box: AABB = AABB(-piece * 0.5, piece)
+	check(WayObject.beam_lies(piece), "a beam longer along x lies")
+	var narrow: Vector2 = Vector2(1.2, 2.8)
+	var wide_low: Vector2 = Vector2(14.0, 0.9)
+	check(WayObject.beam_count(piece, narrow) == 1, "a narrow opening takes one beam length")
+	var many: int = WayObject.beam_count(piece, wide_low)
+	check(many > 1, "a very wide, low opening takes several beam lengths (%d)" % many)
+	for opening: Vector2 in [narrow, wide_low]:
+		var count: int = WayObject.beam_count(piece, opening)
+		var scale: float = WayObject.beam_scale(piece, opening, count)
+		var made: Array[Transform3D] = WayObject.beam_transforms(box, opening, 0.0)
+		check(made.size() == count, "the beam's pieces are its fewest lengths (%d)" % made.size())
+		var left: float = INF
+		var right: float = -INF
+		for at: Transform3D in made:
+			var axes: Vector3 = at.basis.get_scale()
+			check(axes.is_equal_approx(Vector3.ONE * scale), "each beam length scales evenly on all axes (%s for %.3f)" % [axes, scale])
+			var placed: AABB = at * box
+			check(is_equal_approx(placed.end.y, opening.y), "a beam length's top edge touches the opening's top (%.3f of %.3f)" % [placed.end.y, opening.y])
+			check(placed.size.y <= opening.y / 3.0 + 0.0001,
+					"a beam length is at most a third of the opening's height tall (%.3f of %.3f)" % [placed.size.y, opening.y])
+			left = minf(left, placed.position.x)
+			right = maxf(right, placed.end.x)
+		check(absf(left - (-opening.x * 1.1 * 0.5)) < 0.001 and absf(right - opening.x * 1.1 * 0.5) < 0.001,
+				"the lengths end to end span the opening's width times 1.1 (%s..%s)" % [left, right])
+		check(absf(left + right) < 0.001, "the beam's middle is on the opening's middle (%.4f)" % (left + right))
+		check(absf(scale * piece.x - (opening.x * 1.1) / float(count)) < 0.0001, "each length fills its share of the span")
+	var standing_piece: Vector3 = Vector3(0.06, 1.0, 0.05)
+	var standing_box: AABB = AABB(-standing_piece * 0.5, standing_piece)
+	var standing: Transform3D = WayObject.beam_transforms(standing_box, narrow, 0.0)[0]
+	var standing_placed: AABB = standing * standing_box
+	check(is_equal_approx(standing_placed.end.y, narrow.y) and absf(standing_placed.size.x - narrow.x) < 0.001,
+			"a beam longer along y is turned on its side and spans the opening (%s)" % standing_placed)
 
 func check_both_secret() -> void:
 	var holder := Node3D.new()

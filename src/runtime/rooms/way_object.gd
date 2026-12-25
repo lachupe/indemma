@@ -21,6 +21,8 @@ const SOFT_LEAVES: Array[String] = ["cloth", "curtain", "growth", "thicket"]
 const TIMBER: Color = Color(0.36, 0.24, 0.14)
 const SUPPORT_THICKNESS: float = 0.30
 const SUPPORT_CLEARANCE: float = 0.005
+const SUPPORT_BEAM_SPAN: float = 1.1
+const SUPPORT_BEAM_HEIGHT: float = 1.0 / 3.0
 
 var row: Dictionary = {}
 var face: String = "a"
@@ -843,65 +845,147 @@ func frame_node(ground: Callable) -> void:
 		node.add_child(tower)
 	fade_with_side(node)
 
+static func support_usable(box: AABB) -> bool:
+	return box.size.x > 0.0 and box.size.y > 0.0 and box.size.z > 0.0
+
+static func support_cross(sizes: Vector3) -> float:
+	return SUPPORT_THICKNESS / maxf(sizes.x, sizes.z)
+
+static func post_scale(sizes: Vector3, height: float) -> Vector3:
+	var cross: float = support_cross(sizes)
+	return Vector3(cross, height / sizes.y, cross)
+
+static func post_transform(box: AABB, height: float, width: float, side: float, z_offset: float) -> Transform3D:
+	var scaled: Vector3 = post_scale(box.size, height)
+	return Transform3D(Basis.from_scale(scaled), Vector3(side * width * 0.5 - box.get_center().x * scaled.x,
+			-box.position.y * scaled.y, z_offset - box.get_center().z * scaled.z))
+
+static func post_depth(box: AABB) -> float:
+	return box.size.z * support_cross(box.size)
+
+static func beam_lies(sizes: Vector3) -> bool:
+	return sizes.x >= sizes.y and sizes.x >= sizes.z
+
+static func beam_span(opening: Vector2) -> float:
+	return opening.x * SUPPORT_BEAM_SPAN
+
+static func beam_scale(sizes: Vector3, opening: Vector2, count: int) -> float:
+	return beam_span(opening) / (float(count) * sizes.x)
+
+static func beam_count(sizes: Vector3, opening: Vector2) -> int:
+	var count: int = 1
+	while sizes.y * beam_scale(sizes, opening, count) > opening.y * SUPPORT_BEAM_HEIGHT:
+		count += 1
+	return count
+
+static func beam_depth(box: AABB, opening: Vector2) -> float:
+	var sizes: Vector3 = box.size
+	if beam_lies(sizes):
+		return sizes.z * beam_scale(sizes, opening, beam_count(sizes, opening))
+	return sizes.z * support_cross(sizes)
+
+static func support_depth(post_box: AABB, beam_box: AABB, opening: Vector2) -> float:
+	return maxf(post_depth(post_box), beam_depth(beam_box, opening))
+
+static func support_offset(leaf_far: float, side_sign: float, depth: float) -> float:
+	return side_sign * (leaf_far + SUPPORT_CLEARANCE + depth * 0.5)
+
+static func standing_beam_transform(box: AABB, opening: Vector2, z_offset: float) -> Transform3D:
+	var sizes: Vector3 = box.size
+	var cross: float = support_cross(sizes)
+	var stretch: float = opening.x / sizes.y
+	var beam_basis := Basis(Vector3(0.0, -cross, 0.0), Vector3(stretch, 0.0, 0.0), Vector3(0.0, 0.0, cross))
+	return Transform3D(beam_basis, Vector3(-stretch * box.get_center().y,
+			opening.y - sizes.x * cross * 0.5 + cross * box.get_center().x, z_offset - cross * box.get_center().z))
+
+static func lying_beam_transforms(box: AABB, opening: Vector2, z_offset: float) -> Array[Transform3D]:
+	var sizes: Vector3 = box.size
+	var count: int = beam_count(sizes, opening)
+	var even: float = beam_scale(sizes, opening, count)
+	var span: float = beam_span(opening)
+	var length: float = sizes.x * even
+	var beam_basis := Basis.from_scale(Vector3.ONE * even)
+	var center: Vector3 = box.get_center()
+	var out: Array[Transform3D] = []
+	for index: int in count:
+		var middle := Vector3(-span * 0.5 + (float(index) + 0.5) * length, opening.y - sizes.y * even * 0.5, z_offset)
+		out.append(Transform3D(beam_basis, middle - beam_basis * center))
+	return out
+
+static func beam_transforms(box: AABB, opening: Vector2, z_offset: float) -> Array[Transform3D]:
+	if beam_lies(box.size):
+		return lying_beam_transforms(box, opening, z_offset)
+	var out: Array[Transform3D] = []
+	out.append(standing_beam_transform(box, opening, z_offset))
+	return out
+
+func support_plane(post_box: AABB, beam_box: AABB, opening: Vector3) -> float:
+	var depth: float = support_depth(post_box, beam_box, Vector2(opening.x, opening.y))
+	var leaf: Dictionary = row.get("leaf", {}) if row.get("leaf") is Dictionary else {}
+	var leaf_kind: String = str(leaf.get("kind", "none"))
+	if leaf_kind == "none" or leaf_kind.is_empty():
+		return 0.0
+	var leaf_face: String = hinge_of(row)
+	if leaf_face.is_empty() or not TypedRead.dict(row, "faces").has(leaf_face):
+		leaf_face = face
+	var leaf_window: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(row, "faces"), leaf_face), "window")
+	var leaf_depth: float = TypedRead.num(leaf_window, "depth", opening.z)
+	var leaf_far: float = leaf_depth * 0.5 + thickness_of(row, leaf_face) * 0.5
+	var side_sign: float = 1.0 if leaf_face == face else -1.0
+	return support_offset(leaf_far, side_sign, depth)
+
+func add_support_posts(node: Node3D, mesh: Mesh, box: AABB, opening: Vector3, z_offset: float) -> void:
+	for side: float in [-1.0, 1.0]:
+		var post := MeshInstance3D.new()
+		post.name = "Post%d" % (1 if side < 0.0 else 2)
+		post.mesh = mesh
+		post.transform = post_transform(box, opening.y, opening.x, side, z_offset)
+		node.add_child(post)
+
+func add_support_beam(node: Node3D, mesh: Mesh, box: AABB, opening: Vector3, z_offset: float) -> void:
+	var made: Array[Transform3D] = beam_transforms(box, Vector2(opening.x, opening.y), z_offset)
+	for index: int in made.size():
+		var beam := MeshInstance3D.new()
+		beam.name = "Beam" if index == 0 else "Beam%d" % (index + 1)
+		beam.mesh = mesh
+		beam.transform = made[index]
+		node.add_child(beam)
+
+func skin_support(node: Node3D) -> void:
+	var view: MapRoomView = room_view()
+	if view != null:
+		for part: Node in node.get_children():
+			var piece: MeshInstance3D = part as MeshInstance3D
+			var skin: ShaderMaterial = view.kit_material(piece.mesh)
+			piece.material_override = skin
+			piece.set_meta("opaque_material", skin)
+	fade_with_side(node)
+
 func support_node() -> void:
 	if get_node_or_null(SUPPORT_NODE) != null:
 		return
 	var support: Dictionary = TypedRead.dict(row, "support")
 	if support.is_empty() or face != TypedRead.text(support, "face"):
 		return
-	var mesh: Mesh = NatureMeshes.installed(TypedRead.text(support, "piece"))
-	if mesh == null:
+	var post_mesh: Mesh = NatureMeshes.installed(TypedRead.text(support, "post"))
+	var beam_mesh: Mesh = NatureMeshes.installed(TypedRead.text(support, "beam"))
+	if post_mesh == null or beam_mesh == null:
 		return
-	var box: AABB = mesh.get_aabb()
-	var sizes: Vector3 = box.size
-	if sizes.x <= 0.0 or sizes.y <= 0.0 or sizes.z <= 0.0:
+	var post_box: AABB = post_mesh.get_aabb()
+	var beam_box: AABB = beam_mesh.get_aabb()
+	if not support_usable(post_box) or not support_usable(beam_box):
 		return
 	var opening: Vector3 = window_size()
-	var width: float = opening.x
-	var height: float = opening.y
-	if width <= 0.0 or height <= 0.0:
+	if opening.x <= 0.0 or opening.y <= 0.0:
 		return
-	var cross: float = SUPPORT_THICKNESS / maxf(sizes.x, sizes.z)
-	var post_scale := Vector3(cross, height / sizes.y, cross)
-	var z_offset: float = 0.0
-	var leaf: Dictionary = row.get("leaf", {}) if row.get("leaf") is Dictionary else {}
-	var leaf_kind: String = str(leaf.get("kind", "none"))
-	if leaf_kind != "none" and not leaf_kind.is_empty():
-		var leaf_face: String = hinge_of(row)
-		if leaf_face.is_empty() or not TypedRead.dict(row, "faces").has(leaf_face):
-			leaf_face = face
-		var leaf_window: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(row, "faces"), leaf_face), "window")
-		var leaf_depth: float = TypedRead.num(leaf_window, "depth", opening.z)
-		var leaf_far: float = leaf_depth * 0.5 + thickness_of(row, leaf_face) * 0.5
-		var side_sign: float = 1.0 if leaf_face == face else -1.0
-		z_offset = side_sign * (leaf_far + SUPPORT_CLEARANCE + sizes.z * cross * 0.5)
+	var z_offset: float = support_plane(post_box, beam_box, opening)
 	var node := Node3D.new()
 	node.name = SUPPORT_NODE
 	add_child(node)
 	node.visible = shown != COVER and shown != WALLED
-	var post_basis := Basis.from_scale(post_scale)
-	for side: float in [-1.0, 1.0]:
-		var post := MeshInstance3D.new()
-		post.name = "Post%d" % (1 if side < 0.0 else 2)
-		post.mesh = mesh
-		post.transform = Transform3D(post_basis, Vector3(side * width * 0.5 - box.get_center().x * post_scale.x,
-				-box.position.y * post_scale.y, z_offset - box.get_center().z * post_scale.z))
-		node.add_child(post)
-	var beam_scale: float = width / sizes.y
-	var beam_basis := Basis(Vector3(0.0, -cross, 0.0), Vector3(beam_scale, 0.0, 0.0), Vector3(0.0, 0.0, cross))
-	var beam := MeshInstance3D.new()
-	beam.name = "Beam"
-	beam.mesh = mesh
-	beam.transform = Transform3D(beam_basis, Vector3(-beam_scale * box.get_center().y,
-			height - sizes.x * cross * 0.5 + cross * box.get_center().x, z_offset - cross * box.get_center().z))
-	node.add_child(beam)
-	var view: MapRoomView = room_view()
-	if view != null:
-		var skin: ShaderMaterial = view.kit_material(mesh)
-		for part: Node in node.get_children():
-			(part as MeshInstance3D).material_override = skin
-			part.set_meta("opaque_material", skin)
-	fade_with_side(node)
+	add_support_posts(node, post_mesh, post_box, opening, z_offset)
+	add_support_beam(node, beam_mesh, beam_box, opening, z_offset)
+	skin_support(node)
 
 func marker() -> Node3D:
 	var view: MapRoomView = room_view()
