@@ -81,6 +81,12 @@ class Palette(unittest.TestCase):
         self.assertIn(19, held[0, 0])
         self.assertEqual(len(held[0, 0]), lpf.PALETTE)
 
+    def test_a_tile_without_any_spot_kind_holds_none(self):
+        side = lpf.POINTS
+        empty = np.zeros((0, side, side), np.uint8)
+        lines = land_place.line_shares((0, 0), [([], empty)], side)
+        self.assertEqual(land_place.palettes({(0, 0): (land_place.weights_of([], empty), lines)}), {(0, 0): []})
+
     def test_what_a_neighbour_would_lose_at_the_line_counts(self):
         many = {layer: 10.0 for layer in range(lpf.PALETTE)}
         alone = land_place.palettes({(0, 0): (many, {})})
@@ -554,7 +560,7 @@ class Partial(unittest.TestCase):
         held = tuple(land_place.palettes(part) for part in summaries_of(land))
         points = painted()
         kept = [(0, 0), (1, 0)]
-        tiles = [land_place.built(key, land.tile(key), land_place.neighbours(held, key), *points_at(points, key), no_home(), (), (), weaker_far) for key in kept]
+        tiles = [land_place.built(key, land.tile(key), land_place.neighbours(held, key), *points_at(points, key), no_home(), blank_at(key), (), (), weaker_far) for key in kept]
         doc = lpf.read_file(lpf.pack_file(tiles, land_place.words_of(tiles, {}, ()), lpf.TONE_CODEC))
         self.assertEqual(sorted(doc.tiles), kept)
         for key in kept:

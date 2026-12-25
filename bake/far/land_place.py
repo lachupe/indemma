@@ -216,7 +216,7 @@ def strips(key, size):
 
 
 def weights_of(ids, shares):
-    whole = (shares.reshape(len(ids), -1).astype(np.int64) ** 2).sum(-1) / 255.0
+    whole = (shares.astype(np.int64) ** 2).sum((1, 2)) / 255.0
     return {layer: float(part) for layer, part in zip(ids, whole, strict=True) if part > 0}
 
 
