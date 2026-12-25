@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance"
 verification: {"scenario": "Standing still in Bree on the laptop, world.chimney_shaft, audio.beds, hud.hover_card and hud.ground_loot together take under 0.5 ms a frame, against about 1.6 ms on 2026-12-25"}
 topic_plan: "self"
 fast_check: "smokes that count the work of settled frames, red on the old source"
 deep_check: "the laptop's long-frame record standing in Bree, before and after"
+implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"]
+stage: "in-progress"
+branch: "perf/idle-frame-2-1225"
+worktree: "mume3d-idleframe2"
+assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-idleframe2", "branch": "perf/idle-frame-2-1225", "started": "2026-12-25T15:52:31Z"}
 ---
 
 # PERF.221 — Standing still, the chimney shaft, the ambient sound, the loot card and the hover card do their work again every frame
