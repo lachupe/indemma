@@ -155,6 +155,8 @@ func run() -> void:
 		seen.wall_kit = each[2]
 		check_eq(RoomCeiling.stone_picture(seen, houses, looks, RoomCeiling.VAULT, "", false), each[3], "A vault over walls '%s' (kit '%s') has the small-stone picture '%s'" % [each[1], each[2], each[3]])
 		seen.free()
+	check(RoomCeiling.rubble_kit("mannish_ruined") and not RoomCeiling.rubble_kit("dwarven_cut") and not RoomCeiling.rubble_kit(""), "A ruined kit has the rubble picture over it, a dwarven or no kit does not")
+	check(RoomCeiling.dwarven_made("", "dwarven_cut") and not RoomCeiling.dwarven_made("elven", "dwarven_cut"), "and a dwarven-made room has no stone picture: its blocks stay")
 	var seen_room := MapRoomView.new()
 	seen_room.id = "22"
 	check_eq(RoomCeiling.stone_picture(seen_room, houses, looks, RoomCeiling.TIMBER, "", false), "", "Boards have no stone picture")
@@ -427,17 +429,27 @@ func run() -> void:
 		for id: String in sampled:
 			var plaster_view := MapRoomView.new()
 			plaster_view.begin_build(world, visuals, id)
-			var family: String = str(RoomCeiling.plan_for(plaster_view, world, visuals).get("family", ""))
-			var wall: Color = plaster_view.wall_rock(family)
-			var ceiling: Color = RoomCeiling.picture_albedo(plaster_view, family, "white_plaster")
+			var plan: Dictionary = RoomCeiling.plan_for(plaster_view, world, visuals)
+			var wall: Color = plaster_view.wall_rock(str(plan.get("family", "")))
+			var made: ShaderMaterial = RoomCeiling.material_for(plaster_view, plan) as ShaderMaterial
+			var coat: float = float(made.get_shader_parameter("coat"))
+			var tint: Color = made.get_shader_parameter("tint")
+			var layers: Array = TypedRead.arr(HouseScans.spec_doc(), "layers")
+			var mean: Color = Color.html(str((layers[int(made.get_shader_parameter("layer"))] as Dictionary).get("mean", "ffffff")))
+			var ceiling := Color(tint.r * (coat + (1.0 - coat) * mean.r), tint.g * (coat + (1.0 - coat) * mean.g), tint.b * (coat + (1.0 - coat) * mean.b))
 			var old_tint: Color = (HouseScans.scan_values("white_plaster")["tint"] as Color) * plaster_view.kit_tint.lerp(Color.WHITE, 0.6)
-			var old_grey: float = lerpf(0.84, 0.78, 0.5)
-			var old_albedo: Color = old_tint * (0.96 * old_grey + 0.04 * 0.84)
-			print("Plaster ceiling %s: albedo %s (before %s), wall %s, kit tint %s" % [id, ceiling, old_albedo, wall, plaster_view.kit_tint])
+			print("Plaster ceiling %s: coat %.2f, tint %s, albedo %s, wall %s, before %s" % [id, coat, tint, ceiling, wall, old_tint * (0.96 * 0.81 + 0.04 * 0.84)])
 			if absf(ceiling.r - wall.r) > 0.1 * wall.r or absf(ceiling.g - wall.g) > 0.1 * wall.g or absf(ceiling.b - wall.b) > 0.1 * wall.b:
 				off.append(id)
 			plaster_view.free()
 		check(sampled.size() >= 4 and off.is_empty(), "An elven plaster ceiling is within a tenth of the colour of the wall under it: %d checked, off: %s" % [sampled.size(), off])
+		var lake: Array = []
+		for named: String in ["115883", "115884", "115885", "115886"]:
+			if world.room_table.has(named):
+				lake.append(RoomCeiling.ceiling_kind(world, visuals, named))
+		check(lake.size() == 4 and lake.count(RoomCeiling.ROCK) == 4, "The four rooms of the Stagnant Underground Lake are one rock ceiling: %s" % [lake])
+		for named: String in ["115884", "115885", "95601", "113524"]:
+			check(world.room_table.has(named) and str(visuals.resolve(world, named).get("masonry", "")) == "natural", "Room %s, of rock its words say nature made, is natural rock" % named)
 		check(blocks.is_empty(), "No elven, silvan, hobbit, orc or troll room has the block vault unless its words, reading or hall say so: %d do, %s" % [blocks.size(), blocks.slice(0, 8)])
 		check(strays.is_empty(), "Timber frames have boards under an unspecified roof and masonry vaults retain stone: %d do not, %s" % [strays.size(), strays.slice(0, 8)])
 		for pair: Array in [["982", 3, "17692"], ["1361", -1, "1387"]]:

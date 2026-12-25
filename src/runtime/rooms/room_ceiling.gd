@@ -727,6 +727,7 @@ static func bears(title: String, words: Array) -> bool:
 	return false
 
 const PLACE_RUBBLE: StringName = &"ceiling_place_rubble"
+const HALL_LOOK: StringName = &"ceiling_hall_look"
 
 static func stronghold(catalogue: MapCatalogue, space: StringName) -> bool:
 	if space == MapLayout.WORLD:
@@ -788,9 +789,9 @@ static func hall_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String) 
 	var hall: Dictionary = hall_of(catalogue, overlay, id)
 	if hall.is_empty():
 		return own_look(catalogue, overlay, id)
-	var key: String = "hall:" + str(hall["id"])
-	if _outlines.has(key):
-		return str(_outlines[key]["look"])
+	var kept: Variant = catalogue.derived_get(HALL_LOOK, "%d:%s" % [overlay.get_instance_id(), hall["id"]])
+	if kept is String:
+		return kept
 	var counts: Dictionary = {}
 	var open: bool = false
 	for member: Variant in hall.get("members", []):
@@ -809,7 +810,7 @@ static func hall_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String) 
 			if int(counts[one]) > most:
 				most = int(counts[one])
 				shared = one
-	_outlines[key] = {"look": shared}
+	catalogue.derived_set(HALL_LOOK, "%d:%s" % [overlay.get_instance_id(), hall["id"]], shared)
 	return shared
 
 static func own_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
@@ -920,29 +921,19 @@ static func picture_tint(view: MapRoomView, family: String, picture: String) -> 
 	return (HouseScans.scan_values(picture)["tint"] as Color) * view.kit_tint.lerp(Color.WHITE, 0.6)
 
 
-static func picture_albedo(view: MapRoomView, family: String, picture: String) -> Color:
-	var coat: float = picture_coat(picture)
-	var spec: Dictionary = HouseScans.spec_doc()
-	var layer: String = TypedRead.text(TypedRead.dict(TypedRead.dict(spec, "materials"), picture), "layer")
-	var mean: Color = Color.WHITE
-	for row: Variant in TypedRead.arr(spec, "layers"):
-		if row is Dictionary and str((row as Dictionary).get("id", "")) == layer:
-			mean = Color.html(str((row as Dictionary).get("mean", "ffffff")))
-	var tint: Color = picture_tint(view, family, picture)
-	return Color(tint.r * (coat + (1.0 - coat) * mean.r), tint.g * (coat + (1.0 - coat) * mean.g), tint.b * (coat + (1.0 - coat) * mean.b))
-
-
 static func picture_coat(picture: String) -> float:
 	var coated: bool = TypedRead.arr(TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture"), "coated").has(picture)
 	return TypedRead.num(TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), picture), "coat") if coated else 0.0
 
 static func rubble_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	var held: Dictionary = TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture")
-	var kit: String = BakedRooms.word(catalogue, id, "kit")
-	for word: String in TypedRead.arr(held, "rubble_kits"):
+	return rubble_kit(BakedRooms.word(catalogue, id, "kit")) or walls_of(overlay.resolve(catalogue, id)) in TypedRead.arr(held, "rubble_walls")
+
+static func rubble_kit(kit: String) -> bool:
+	for word: String in TypedRead.arr(TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture"), "rubble_kits"):
 		if kit.contains(word):
 			return true
-	return walls_of(overlay.resolve(catalogue, id)) in TypedRead.arr(held, "rubble_walls")
+	return false
 
 static func place_rubble(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName) -> bool:
 	var kept: Variant = catalogue.derived_get(PLACE_RUBBLE, space)
