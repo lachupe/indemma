@@ -13,7 +13,7 @@ fast_check: "tests/console_lines_smoke.gd"
 deep_check: "No extra deep check beyond console_lines_smoke and ansi_strip_smoke"
 track: "Testing track"
 implementers: ["Testing track", "fix-1743"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "fix/1743-log-backspace"
 worktree: "mume3d-fix-1743"
 assignment: {"session": "fix-1743", "name": "fix-1743", "machine": "archalpha", "worktree": "mume3d-fix-1743", "branch": "fix/1743-log-backspace", "started": "2026-12-25T15:46:35Z"}
