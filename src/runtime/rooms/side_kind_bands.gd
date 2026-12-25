@@ -91,8 +91,8 @@ static func cliff(ctx: Dictionary) -> void:
 	var crags: Array[String] = BandKit.kit_present(ctx, CLIFF_ROCKS)
 	var round_rocks: Array[String] = BandKit.kit_present(ctx, BandGrowth.BAND_ROUND_ROCKS)
 	var small: Array[String] = BandKit.kit_pool(ctx, "stones")
-	# A body on a worker whose copy of the kit's table lacked a piece is made again with the table filled (RoomPlans
-	# _again(), finish()) from this same ctx: it must find the style it was given. Falling back to the plain rock band
+	# A body on a worker whose copy of the kit's table lacked a piece is made again with the table filled
+	# from this same ctx: it must find the style it was given. Falling back to the plain rock band
 	# here (and writing "" over the style, as this did until 2026-10-05) drew every cliff a room built in steps first
 	# met before its pieces were in the table as a plain rock band for good, where the room built at once drew the cliff
 	# (instance_cache_smoke's cached != fresh by Bree's gate).
@@ -173,7 +173,7 @@ static func cliff(ctx: Dictionary) -> void:
 	BandGrowth.band_rubble(ctx, pools, stones, round_rocks[0], tuft)
 
 ## Whether the land rises at a cliff's side (cliff()): the two rooms' floors CLIFF_RISE apart (ctx "floors_apart",
-## RoomBands.build_band()), or the drawn ground across the band, from BAND_REACH one way of the line to the other, at the
+## the band's builder), or the drawn ground across the band, from BAND_REACH one way of the line to the other, at the
 ## side's middle or a quarter either way.
 static func land_rises(ctx: Dictionary) -> bool:
 	if float(ctx.get("floors_apart", 0.0)) >= CLIFF_RISE:

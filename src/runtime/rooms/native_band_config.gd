@@ -61,7 +61,7 @@ static func tree_heights() -> Dictionary:
 		"thicket_most": TreeHeights.most("side_band_thicket"),
 	}
 
-## The keys of the ctx dictionary RoomBands.band_site() writes and RoomBands.band_body() reads (and of its "out" and the nested rows),
+## The keys of the ctx dictionary the native twin and RoomBands.band_body() read (and of its "out" and the nested rows),
 ## which C++ reads and writes by the names it is handed here (body.cpp CTX_KEY_FIELDS: the field there, the key here). A key renamed here
 ## and in the writer is a GDScript change alone; native_bands_smoke holds the writer to this table (every key of a real ctx is here, and every
 ## key here is one a ctx has or may have).

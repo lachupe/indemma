@@ -126,14 +126,11 @@ func end(view: MapRoomView, tail: Callable) -> bool:
 		return false
 	entry["tail"] = tail
 	var work: Array[PlanJob] = []
-	var bands: Array[BandSite] = []
 	var floor: FloorJob = null
 	for job: PlanJob in jobs:
 		if job.on_worker():
 			work.append(job)
-		if job is BandSite:
-			bands.append(job as BandSite)
-		elif job is FloorJob:
+		if job is FloorJob:
 			floor = job as FloorJob
 		elif job is SkirtJob:
 			entry["skirt"] = job
@@ -212,7 +209,7 @@ static func work(plan_lane: Mutex, rooms: Array, native_body: Object = null, has
 static func compute_job(job: PlanJob, frozen: bool, plan_lane: Mutex, native_body: Object, laned: bool) -> void:
 	if native_body != null and job.native_body(native_body, not frozen):
 		return
-	var lock: bool = job.laned() and (laned or not job is BandSite)
+	var lock: bool = job.laned() and laned
 	if lock:
 		plan_lane.lock()
 	job.compute(frozen)
@@ -253,7 +250,7 @@ func finish_ready(until: int = -1) -> int:
 		if skirt != null and until >= 0 and not skirt.step(until):
 			ready.push_front(id)
 			break
-		if finish(entry["view"], false):
+		if finish(entry["view"]):
 			done += 1
 	return done + finish_late(until)
 
@@ -300,14 +297,12 @@ func finish_late(until: int) -> int:
 		done += 1
 	return done
 
-func finish(view: MapRoomView, now: bool = true) -> bool:
+func finish(view: MapRoomView) -> bool:
 	var id: int = view.get_instance_id()
 	var entry: Dictionary = waiting.get(id, {})
 	if entry.is_empty():
 		return true
 	var done: bool = entry["done"]
-	if done and not now and int(entry.get("tries", 0)) < RETRIES and _again(id, entry):
-		return false
 	waiting.erase(id)
 	view.plan_pending = false
 	if done:
@@ -336,8 +331,6 @@ func finish(view: MapRoomView, now: bool = true) -> bool:
 				FrameBudget.begin(owner)
 			var use: PlanJob = job
 			if sent.has(job) or not job.usable():
-				if done and job is BandSite:
-					bands_at_once += 1
 				use = job.reset(kit)
 				now(use)
 			var key: int = use.holder.get_instance_id() if is_instance_valid(use.holder) else 0
@@ -345,30 +338,6 @@ func finish(view: MapRoomView, now: bool = true) -> bool:
 			if not owner.is_empty():
 				FrameBudget.end(owner)
 	(entry["tail"] as Callable).call()
-	return true
-
-const RETRIES: int = 2
-
-func _again(id: int, entry: Dictionary) -> bool:
-	var again: Array[PlanJob] = []
-	for job: PlanJob in entry["work"]:
-		if job is BandSite and (job as BandSite).made and (job as BandSite).missed():
-			BandKit.kit_fill(kit, ((job as BandSite).ctx["out"] as Dictionary).get("missing", {}))
-			again.append(job)
-	if again.is_empty():
-		return false
-	missed_bands += again.size()
-	var frozen: Dictionary = kit.duplicate()
-	for job: PlanJob in again:
-		var band: BandSite = job as BandSite
-		band.prepare(frozen)
-		band.ctx["out"] = RoomBands.fresh_out()
-		band.made = false
-	entry["work"] = again
-	entry["done"] = false
-	entry["tries"] = int(entry.get("tries", 0)) + 1
-	_urgent.push_front(id)
-	_start_batch()
 	return true
 
 func finish_all() -> void:

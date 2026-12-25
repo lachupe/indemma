@@ -160,9 +160,7 @@
 			"res://src/shared/map/map_layout.gd": 4,
 			"res://tools/perf_probe.gd": 3
 		},
-		"group_task": {
-			"res://tools/band_body_probe.gd": 2
-		},
+		"group_task": {},
 		"add_task": {},
 		"thread_new": {
 			"res://src/runtime/core/frame_budget.gd": 1,
@@ -398,7 +396,6 @@
 			"res://tests/zone_models_smoke.gd": 2,
 			"res://tests/zone_scout_smoke.gd": 1,
 			"res://tests/zones_smoke.gd": 1,
-			"res://tools/band_body_probe.gd": 2,
 			"res://tools/crowd_probe.gd": 6,
 			"res://tools/face_report.gd": 4,
 			"res://tools/horizon_capture.gd": 1,
@@ -626,9 +623,7 @@
 			"res://tools/see_through_probe.gd": "A measuring probe (R0, 2026-10-17): the depth-to-colour quad's material, made in the tool; it ships nothing.",
 			"res://src/runtime/rooms/room_ceiling.gd": "A painted or inlaid ceiling's picture laid over the vault from below (RoomCeiling.ceiling_art(), TODO FEAT.17, 2026-10-17): a textured triplanar material, which MaterialLibrary.standard() does not make; five rooms (data/props/murals.json), one each when the room is built."
 		},
-		"group_task": {
-			"res://tools/band_body_probe.gd": "A measuring probe (native-bands, 2026-10-09): it times the band bodies on 1 to 3 workers with the main thread waiting for them on purpose; it ships nothing."
-		},
+		"group_task": {},
 		"static_var": {
 			"res://tools/lib/house_lab_looks.gd": "Main-thread house lab material/atlas/kit mesh cache (FEAT.633 lab tool only).",
 			"res://src/runtime/rooms/land_holes.gd": "The marks' version (ADR 0247, FIX.879): a counter bumped on the main thread whenever a room view's way-down mark is set or dropped (mark(), forget()), so the land (WorldTerrain, the one owner of its cuts) gathers the window's marks again only then; the marks themselves live on the views (meta), the counter only says they changed. Main thread only, never reset.",

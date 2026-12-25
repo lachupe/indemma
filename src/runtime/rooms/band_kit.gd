@@ -1,6 +1,6 @@
 class_name BandKit
 extends RefCounted
-## A band's kit and batches (RoomBands.build_band()): the tokens its body names its materials by and the materials made of
+## A band's kit and batches: the tokens its body names its materials by and the materials made of
 ## them on the main thread, the kit's table a body on a worker reads (kit_mesh(), kit_fill()), and the batches a body's
 ## pieces are drawn in (band_flush()), a classic tree swapped for the kit's while the kit-trees trial is on. Moved out of
 ## RoomBands (R4 of docs/tasks/optimize/PLAN.md).
@@ -159,7 +159,7 @@ static func band_kit_tree(ctx: Dictionary, looks: Dictionary, add: Array) -> Arr
 	var origin: Vector3 = foot - basis * Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z)
 	return [kit, add[1], mesh, null, Transform3D(basis, origin), add[5]]
 
-## A band's batches into the side's wall group (build_band()), from the pieces its body laid (ctx "out"."adds"): one
+## A band's batches into the side's wall group, from the pieces its body laid (ctx "out"."adds"): one
 ## batch a piece, role, material and whether it casts a shadow, in the order each first came. `at`: where among the wall
 ## group's children the batches go, for a band whose body was made after the rest of the side was built
 ## (RoomPlans.finish()); -1 at the end, where a band built at once puts them. Main thread.
