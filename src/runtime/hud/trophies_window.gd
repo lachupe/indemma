@@ -139,12 +139,16 @@ func rebuild() -> void:
 		rows_box.add_child(make_row(rows[at], at))
 	var all: Array = state.trophies.get("rows", []) if state != null else []
 	list_head.visible = not rows.is_empty()
-	ActionReceipt.show_empty(list, empty_line, rows.is_empty(), empty_words(all.size()))
+	show_answer_state()
 	summary.visible = not (state == null or state.trophies.is_empty())
 	summary.text = ("%d trophies%s" % [all.size(), (", %d shown" % rows.size()) if rows.size() != all.size() else ""]) \
 		if summary.visible else ""
 	cut_note.visible = summary.visible and not bool(state.trophies.get("complete", true))
 	update_buttons()
+
+func show_answer_state() -> void:
+	var all: Array = state.trophies.get("rows", []) if state != null else []
+	ActionReceipt.show_empty(list, empty_line, shown_rows().is_empty(), empty_words(all.size()))
 
 ## One trophy's row: the name (a player's after the mark), the kills, the knowledge as a meter.
 func make_row(row: Dictionary, at: int) -> ListRow:
@@ -185,7 +189,8 @@ func empty_words(listed: int) -> String:
 		# The way out is named only while it can be taken: offline or while asking, Refresh in the head is off and the
 		# line saying "Refresh" beside it read as a second, dim Refresh (FIX.857 point 13).
 		var can_ask: bool = state != null and state.offers("char.trophies") and not pending("char.trophies")
-		return "No trophies listed yet · Refresh" if can_ask else "No trophies listed yet"
+		return list_words("char.trophies", "No trophies listed yet · Refresh" if can_ask else "No trophies listed yet",
+			"No trophies listed yet", "MUME gave no list of trophies", "The trophies did not come")
 	if listed == 0:
 		return "No trophies yet"
 	if players_chip.button_pressed and search.text.strip_edges().is_empty():
