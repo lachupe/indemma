@@ -2,7 +2,7 @@ class_name CombatCamera
 extends Node3D
 
 const EASE_SECONDS: float = 0.6
-const MIN_SIZE: float = 8.0
+const MIN_SIZE: float = 6.5
 const FILL: float = 0.66
 const FILL_LONG: float = 0.8
 const FILL_FREE: float = 0.96

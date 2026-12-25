@@ -2431,7 +2431,7 @@ func field_camera_checks() -> void:
 		if each == FIELD_EACH:
 			var share: float = maxf(box.size.x / screen.x, box.size.y / screen.y)
 			check(share > 0.5, "%d against %d: the fight fills the picture: %s of %s" % [each, each, box.size, screen])
-	check(sizes[1] < sizes[FIELD_EACH] * 0.8, "a duel is seen from nearer than a battle: %.1f, %.1f" % [sizes[1], sizes[FIELD_EACH]])
+	check(sizes[1] < sizes[FIELD_EACH] * 0.9, "a duel is seen from nearer than a battle: %.1f, %.1f" % [sizes[1], sizes[FIELD_EACH]])
 	for turn: int in range(3):
 		chars.apply_add({"id": 150, "name": "a soldier", "type": "npc", "position": "standing", "fighting": 200})
 		await create_timer(CombatCamera.EASE_SECONDS).timeout

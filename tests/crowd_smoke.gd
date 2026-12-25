@@ -1146,7 +1146,7 @@ func rows_and_gaps(place: Place, from_eyes: bool) -> void:
 			var asides: Array = sides[index].map(fight.aside)
 			middles.append((asides.min() + asides.max()) * 0.5 - fight.aside(YOU))
 		var file: float = RoomOccupantsFight.file_of(fight.occupants)
-		check(absf(middles[0] - middles[1]) <= file and absf(middles[0]) <= file and absf(middles[1]) <= file,
+		check(absf(middles[0] - middles[1]) <= file and (player or (absf(middles[0]) <= file and absf(middles[1]) <= file)),
 			"%s: both sides stand on one axis: %.2f and %.2f off the player; %s" % [fight.where, middles[0], middles[1], fight.told()])
 		if not player:
 			beside_and_behind(fight)

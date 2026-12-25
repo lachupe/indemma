@@ -220,8 +220,8 @@ class Knot extends RefCounted:
 	func widest(first: bool) -> int:
 		return maxi(in_line.get(Vector2i(Camp.OURS, int(first)), 0), in_line.get(Vector2i(Camp.THEIRS, int(first)), 0))
 
-	func files_at(ranks: int) -> int:
-		return maxi(1, maxi(ceili(float(widest(true)) / float(maxi(1, ranks - 1))), ceili(float(widest(false)) / float(ranks))))
+	func files_at(first_ranks: int, ranks: int) -> int:
+		return maxi(1, maxi(ceili(float(widest(true)) / float(first_ranks)), ceili(float(widest(false)) / float(ranks))))
 
 	func half(file: float) -> float:
 		return float(files - 1) * 0.5 * file
@@ -451,6 +451,8 @@ static func bands_of(occ: RoomOccupants, muster: Muster, field: Field, held: boo
 	var file: float = file_of(occ)
 	var floor_here: Vector2i = files_across(occ, muster, field, file)
 	var between: int = fit_files(muster, floor_here.y - floor_here.x + 1)
+	if between < 0:
+		return bands
 	recall(occ, muster, field)
 	var ordered: Array[Knot] = in_order(muster)
 	spread_out(ordered, floor_here, between, file)
@@ -464,24 +466,36 @@ static func files_across(occ: RoomOccupants, muster: Muster, field: Field, file:
 	var most: int = floori(half_width(occ, muster, true) / file + 0.001)
 	var found := Vector2i.ZERO
 	for index: int in range(1, most + 1):
-		for camp: Camp in [Camp.OURS, Camp.THEIRS]:
-			var y: float = field.line(camp, 0.0)
-			if occ.legal(field.at(float(index) * file, y)):
-				found.y = index
-			if occ.legal(field.at(float(-index) * file, y)):
-				found.x = -index
+		if row_open(occ, field, float(index) * file):
+			found.y = index
+		if row_open(occ, field, float(-index) * file):
+			found.x = -index
 	return found
 
+static func row_open(occ: RoomOccupants, field: Field, x: float) -> bool:
+	for camp: Camp in [Camp.OURS, Camp.THEIRS]:
+		var at: Vector3 = field.at(x, field.line(camp, 0.0))
+		if not occ.legal(at) or not in_view(occ, field, at, camp == Camp.OURS and field.by_player):
+			return false
+	return true
+
+static func in_view(occ: RoomOccupants, field: Field, at: Vector3, own: bool) -> bool:
+	return own or (RoomOccupantsFloor.in_sight(occ, at) if field.by_player else RoomOccupantsFloor.seen(occ, at))
+
 static func fit_files(muster: Muster, files: int) -> int:
+	var first: int = 0
+	for camp: Camp in [Camp.OURS, Camp.THEIRS]:
+		first = maxi(first, muster.members(camp, true).size())
+	var first_ranks: int = maxi(1, ceili(float(first) / float(files)))
 	for between: int in [KNOT_GAP, 0]:
 		for ranks: int in range(1, KNOT_RANKS + 1):
 			var sum: int = between * (muster.tied.size() - 1)
 			for knot: Knot in muster.tied:
-				knot.files = knot.files_at(ranks)
+				knot.files = knot.files_at(first_ranks, ranks)
 				sum += knot.files
 			if sum <= files:
 				return between
-	return 0
+	return -1
 
 static func recall(occ: RoomOccupants, muster: Muster, field: Field) -> void:
 	var before: Dictionary[int, int] = occ.field.knots if occ.field != null else ({} as Dictionary[int, int])
@@ -549,7 +563,6 @@ static func spread_out(ordered: Array[Knot], floor_here: Vector2i, between: int,
 	var sum: int = between * (ordered.size() - 1)
 	for knot: Knot in ordered:
 		sum += knot.files
-	var share: float = minf(1.0, float(floor_here.y - floor_here.x + 1) / float(sum))
 	var from: int = maxi(floor_here.x, mini(floori(float(1 - sum) * 0.5), floor_here.y + 1 - sum))
 	var at: int = 0
 	for knot: Knot in ordered:
@@ -558,7 +571,8 @@ static func spread_out(ordered: Array[Knot], floor_here: Vector2i, between: int,
 		at += knot.files + between
 	at = from
 	for knot: Knot in ordered:
-		knot.settle((float(at) + float(knot.files - 1) * 0.5) * file * share, file)
+		knot.settle((float(at) + float(knot.files - 1) * 0.5) * file, file)
+		knot.band = Vector2(clampf(knot.band.x, float(floor_here.x) * file, float(floor_here.y) * file), clampf(knot.band.y, float(floor_here.x) * file, float(floor_here.y) * file))
 		at += knot.files + between
 
 static func hold_bands(muster: Muster, between: int, file: float, most: float) -> void:
@@ -1073,9 +1087,9 @@ static func ranks_of(occ: RoomOccupants, field: Field, camp: Camp, base: float, 
 static func add_slot(occ: RoomOccupants, field: Field, slots: Slots, point: Vector3, across: float, depth: float, own: bool = false) -> bool:
 	if not occ.legal(point):
 		return false
-	var in_view: bool = own or (RoomOccupantsFloor.in_sight(occ, point) if field.by_player else RoomOccupantsFloor.seen(occ, point))
-	slots.add(point, across, depth, depth + (0.0 if in_view else UNSEEN_COST * occ.unit()))
-	return in_view
+	var shown: bool = in_view(occ, field, point, own)
+	slots.add(point, across, depth, depth + (0.0 if shown else UNSEEN_COST * occ.unit()))
+	return shown
 
 static func place_flank(occ: RoomOccupants, muster: Muster, field: Field, stand: Stand, ideal: Stand) -> void:
 	var people: Array[int] = muster.members(Camp.THIRD, true) + muster.members(Camp.THIRD, false)
