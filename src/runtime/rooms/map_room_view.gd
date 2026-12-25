@@ -577,27 +577,59 @@ static func steps_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, m
 			var gate: Dictionary = gate_against(layout, id, side)
 			if not gate.is_empty():
 				result[side]["gate_hold"] = gate_hold(layout, id, side, gate)
+			var openings: Array[Vector3] = openings_of(catalogue, id, side, str(result[side].get("room", "")))
+			if not openings.is_empty():
+				result[side]["openings"] = openings
 	var spans: Array = RoomFaces.face_facts(catalogue, overlay, id, result, open)
 	RoomTrees.mark_tree_steps(result, catalogue, aloft)
 	return [result, spans]
 
 static func gate_against(layout: MapLayout, id: String, side: int) -> Dictionary:
-	var mine: Rect2 = layout.rect_of(id)
 	for gate: Dictionary in layout.sized_portals():
 		if MapLayout.HORIZONTAL.find(str(gate["dir"])) != (side + 2) % 4 or str(gate["room"]) == id:
 			continue
-		var theirs: Rect2 = layout.rect_of(str(gate["room"]))
-		var on_line: bool
-		match side:
-			0: on_line = absf(mine.position.x - theirs.end.x) < 0.01
-			2: on_line = absf(mine.end.x - theirs.position.x) < 0.01
-			1: on_line = absf(mine.end.y - theirs.position.y) < 0.01
-			_: on_line = absf(mine.position.y - theirs.end.y) < 0.01
-		var overlaps: bool = (mine.position.y < theirs.end.y and theirs.position.y < mine.end.y) if side % 2 == 0 \
-			else (mine.position.x < theirs.end.x and theirs.position.x < mine.end.x)
-		if on_line and overlaps and absf(layout.ground.floor_gap(str(gate["room"]), id)) < Grid.LEVEL_HEIGHT * 6.0:
+		if abuts(layout, id, side, str(gate["room"])) and absf(layout.ground.floor_gap(str(gate["room"]), id)) < Grid.LEVEL_HEIGHT * 6.0:
 			return gate
 	return {}
+
+static func abuts(layout: MapLayout, id: String, side: int, across: String) -> bool:
+	var mine: Rect2 = layout.rect_of(id)
+	var theirs: Rect2 = layout.rect_of(across)
+	var on_line: bool
+	match side:
+		0: on_line = absf(mine.position.x - theirs.end.x) < 0.01
+		2: on_line = absf(mine.end.x - theirs.position.x) < 0.01
+		1: on_line = absf(mine.end.y - theirs.position.y) < 0.01
+		_: on_line = absf(mine.position.y - theirs.end.y) < 0.01
+	var overlaps: bool = (mine.position.y < theirs.end.y and theirs.position.y < mine.end.y) if side % 2 == 0 \
+		else (mine.position.x < theirs.end.x and theirs.position.x < mine.end.x)
+	return on_line and overlaps
+
+static func openings_of(catalogue: MapCatalogue, id: String, side: int, across: String) -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	var layout: MapLayout = catalogue.layout
+	if across.is_empty() or not abuts(layout, id, side, across) or absf(layout.ground.floor_gap(across, id)) >= Grid.LEVEL_HEIGHT * 6.0:
+		return found
+	var rows: Dictionary = WayRecords.sides(catalogue)
+	var mine: Vector2 = layout.rect_of(id).get_center()
+	var theirs: Vector2 = layout.rect_of(across).get_center()
+	var shift: float = (theirs.x - mine.x) * Grid.SIZE if side % 2 == 1 else -(theirs.y - mine.y) * Grid.SIZE
+	for pair: Variant in WayRecords.sides_of(catalogue, across):
+		var row: Dictionary = TypedRead.dict(rows, str((pair as Array)[0]))
+		var faces: Dictionary = TypedRead.dict(row, "faces")
+		var face: Dictionary = TypedRead.dict(faces, str((pair as Array)[1]))
+		var window: Dictionary = TypedRead.dict(face, "window")
+		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != (side + 2) % 4 or not window.has("at") or not window.has("width"):
+			continue
+		var ends_here: bool = false
+		for end: Variant in faces.values():
+			ends_here = ends_here or str(TypedRead.dict_of(end).get("room", "")) == id
+		if ends_here:
+			continue
+		var at: Array = window["at"]
+		var centre: float = shift + (float(at[0]) if side % 2 == 1 else -float(at[1]))
+		found.append(Vector3(centre, float(window["width"]) * 0.5, layout.ground.floor_gap(across, id) + float(window.get("height", 0.0))))
+	return found
 
 static func gate_hold(layout: MapLayout, id: String, side: int, gate: Dictionary) -> Vector3:
 	var across: String = gate["room"]

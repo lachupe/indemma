@@ -384,6 +384,11 @@ static func face_grounds(input: FaceInput, side: int, plane: Vector3, step: Dict
 					found.append(distance)
 			for distance: float in found:
 				cuts.append(-8.0 + distance if end == 0 else 8.0 - distance)
+	var opened: Array[Vector3] = face_openings(step, plane, tangent)
+	for opening: Vector3 in opened:
+		for edge: float in [opening.x, opening.y]:
+			if absf(edge) < 7.9:
+				cuts.append(edge)
 	for cut: float in cuts:
 		for twice: int in range(2):
 			var nearest: int = -1
@@ -403,10 +408,16 @@ static func face_grounds(input: FaceInput, side: int, plane: Vector3, step: Dict
 		var along: float = places[i]
 		var at: Vector3 = plane + tangent * along
 		points.append(at)
-		own.append(face_ground_near(input, side, step, rise, at - normal * 0.001, gone))
-		theirs.append(face_ground_near(input, side, step, rise, at + normal * 0.001, gone))
+		var lower: float = face_ground_near(input, side, step, rise, at - normal * 0.001, gone)
+		var upper: float = face_ground_near(input, side, step, rise, at + normal * 0.001, gone)
+		var lifted: Vector2 = face_lifted(opened, along, lower, upper)
+		own.append(lifted.x)
+		theirs.append(lifted.y)
 	for i: int in range(places.size() - 1):
 		if places[i + 1] - places[i] > 0.2:
+			continue
+		if face_opening_edge(opened, places[i], places[i + 1]):
+			breaks.append(i)
 			continue
 		var low_here: float = minf(own[i], theirs[i])
 		var low_next: float = minf(own[i + 1], theirs[i + 1])
@@ -448,6 +459,7 @@ static func cliff_grounds(input: FaceInput, side: int, plane: Vector3, step: Dic
 	var points := PackedVector3Array()
 	var spreads := PackedFloat32Array()
 	var breaks := PackedInt32Array()
+	var opened: Array[Vector3] = face_openings(step, plane, tangent)
 	var knees := PackedFloat32Array()
 	for i: int in range(places.size()):
 		var at: Vector3 = plane + tangent * alongs[i] + into * snappedf(maxf(depths[i], 0.0) + 0.0031, 0.01)
@@ -455,17 +467,40 @@ static func cliff_grounds(input: FaceInput, side: int, plane: Vector3, step: Dic
 		spreads.append(absf(bounds[i] - depths[i]))
 		var upper: float = maxf(face_ground_near(input, side, step, rise, at + into * 0.001, gone), face_ground_near(input, side, step, rise, at + into * 0.001, Vector4.ZERO))
 		var lower: float = face_ground_near(input, side, step, rise, plane + tangent * places[i] - into * 0.001, gone)
-		own.append(lower if across else upper)
-		theirs.append(upper if across else lower)
+		var lifted: Vector2 = face_lifted(opened, places[i], lower if across else upper, upper if across else lower)
+		own.append(lifted.x)
+		theirs.append(lifted.y)
 		var on_line: Vector3 = plane + tangent * places[i]
 		knees.append(face_land(input, on_line + into * 0.05) + LAND_LIP.y if (gone_low > 0.0 and places[i] + half < gone_low + CLIFF_KNEE)
 			or (gone_high > 0.0 and half - places[i] < gone_high + CLIFF_KNEE) else NAN)
 	for i: int in range(places.size() - 1):
 		if places[i + 1] - places[i] > 0.2:
 			continue
-		if absf(minf(own[i], theirs[i]) - minf(own[i + 1], theirs[i + 1])) > RoomCliffs.FACE_BREAK_STEP:
+		if absf(minf(own[i], theirs[i]) - minf(own[i + 1], theirs[i + 1])) > RoomCliffs.FACE_BREAK_STEP or face_opening_edge(opened, places[i], places[i + 1]):
 			breaks.append(i)
 	return [own, theirs, points, spreads, true, breaks, gone, PackedFloat32Array(places), knees]
+
+static func face_openings(step: Dictionary, plane: Vector3, tangent: Vector3) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	var run: float = tangent.x + tangent.z
+	var origin: float = plane.x * absf(tangent.x) + plane.z * absf(tangent.z)
+	for opening: Vector3 in step.get("openings", [] as Array[Vector3]):
+		var near: float = (opening.x - origin - opening.y) / run
+		var far: float = (opening.x - origin + opening.y) / run
+		result.append(Vector3(minf(near, far), maxf(near, far), opening.z))
+	return result
+
+static func face_lifted(opened: Array[Vector3], along: float, lower: float, upper: float) -> Vector2:
+	for opening: Vector3 in opened:
+		if along > opening.x and along < opening.y:
+			return Vector2(minf(maxf(lower, opening.z), upper), upper) if lower <= upper else Vector2(lower, minf(maxf(upper, opening.z), lower))
+	return Vector2(lower, upper)
+
+static func face_opening_edge(opened: Array[Vector3], from: float, to: float) -> bool:
+	for opening: Vector3 in opened:
+		if (from > opening.x and from < opening.y) != (to > opening.x and to < opening.y):
+			return true
+	return false
 
 static func face_break(input: FaceInput, spans: Array, local: Vector2, point: Vector3, way: Vector3, inward: Vector3) -> float:
 	if spans.size() < 4 or input.catalogue == null or not face_gone(input, spans, local, point, inward):
