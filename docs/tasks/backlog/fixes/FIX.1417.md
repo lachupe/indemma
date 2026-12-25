@@ -11,11 +11,12 @@ topic_plan: "self"
 fast_check: "a rule test of crossing_shift"
 deep_check: "landing gate"
 worker_size: "medium"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "98eadd96-ad25-5797-8023-ee0843e66119", "Bug fix tickets", "Tickets Verification"]
 stage: "in-progress"
 branch: "fix/1417-refix-1224"
 worktree: "mume3d-refix-g"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-g", "branch": "fix/1417-refix-1224", "started": "2026-12-24T18:41:48Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "98eadd96-ad25-5797-8023-ee0843e66119", "Bug fix tickets", "Tickets Verification"]
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "c8c5cb231a", "verdict": "land", "check": ["test_crossing_framed.py"], "remaining": "acceptance 2 (sides not facing), the 31-way distance before/after and the hand portals, after bake", "source": "storage/verify-queue/review-repaired-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1417 — 31 framed ways stand well off their path: crossing_shift() ignores the frames of the two rooms
@@ -77,3 +78,15 @@ Looked again 2026-12-24 (fix/1417-refix-1224 at 95d38da78b), no code changed. Th
 ## Note 2026-12-24
 
 Step change done as the parent decided, fix/1417-refix-1224 @ e56788ee2e (pushed, not gated, not handed over). Steps 3r and 8 read step 3's side_row; a row whose frame.kind is not none marks its faces' sides (edge_pieces.framed_sides); 8 writes layout/framed_sides; geometry.crossing_shift and RectIndex.crossing_shift give 0 there; frame_of stays the one rule. New fact way.framed_side, tests/test_crossing_framed.py, a roads_smoke check. All framed ways hold the middle, with or without a road. Unrun: every test, Godot, imports, gate, rehearsal, bake, screenshots; only a Python syntax parse, facts table and step_contract ran. The bake wakes 3r and 8 and what reads their changed outputs; expected to change: rooms along of the framed ways (74 measured earlier, 31 by more than half the opening) and layout/framed_sides; step 3's edges stay equal. Not done: acceptance 2 (4815/4816, 4598/4599, 123175/123176: sides that do not face each other). Look after a bake: 37236-37237, 37273-37274, 37314-37315 (Moria road beside its gate), 115477-115478, 11329-11330.
+
+## Independent review 2026-12-25 · c8c5cb231a · indemma-reviewer-1225
+
+- reviewer: indemma-reviewer-1225
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: c8c5cb231a
+- verdict: land
+- check: test_crossing_framed.py
+- remaining: acceptance 2 (sides not facing), the 31-way distance before/after and the hand portals, after bake
+- source: storage/verify-queue/review-repaired-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
