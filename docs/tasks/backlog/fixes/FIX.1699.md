@@ -6,9 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "998bd72b6a80", "verdict": "land", "check": ["cover_house_floor_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1699.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+verification: {"visual": "17823 and the west wall of 93651: no grass blade stands on the floor or in the wall"}
+topic_plan: "self"
+fast_check: "cover_house_floor_smoke"
+deep_check: "landing gate and the picture or count named in the verification"
 ---
 
 # FIX.1699 — Grass tufts draw through house floors (17823, 93651 west wall)
