@@ -186,7 +186,7 @@ static func panel_mesh(piece: String, spec: Dictionary) -> ArrayMesh:
 	arrays[Mesh.ARRAY_NORMAL] = Marshalls.base64_to_raw(str(held["nrm"])).to_vector3_array()
 	arrays[Mesh.ARRAY_TEX_UV] = Marshalls.base64_to_raw(str(held["uv"])).to_vector2_array()
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	GpuReadback.add_held(mesh, Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.surface_set_material(0, body.surface_get_material(mini(int(spec["surface"]), body.get_surface_count() - 1)))
 	cut[key] = mesh
 	PANELS.set_meta(CUT, cut)

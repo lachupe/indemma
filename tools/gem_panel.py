@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import argparse
 import base64
-import gzip
 import json
 import os
 import struct
@@ -37,13 +36,15 @@ sys.path[:0] = [ROOT, HERE]
 import gem_leaves  # noqa: E402
 import gem_spec  # noqa: E402
 
-WAYS = os.path.join(ROOT, "data", "world", "ways.json.gz")
+from bake.ways import way_records  # noqa: E402
+
+WAYS = way_records.path_in(os.path.join(ROOT, "data", "world"))
 SIDECAR = os.path.join(ROOT, "data", "props", "gem_panels.json")
 FACING = 0.6
 CELL = 0.04
 PROUD = 0.10
 FRAME_MAX = 0.45
-HOLE_REACH = 0.4
+PATCH_REACH = 0.4
 FRAMED = 0.9
 SET_BACK = 0.15
 PLAIN_UP = 0.12
@@ -361,7 +362,7 @@ def measure(path, names, centred=False):
         return None, None, "no outer wall faces beside the opening"
     plane = float(np.median(seen))
     hole = (np.isnan(grid) | (grid < plane - SET_BACK)) & (ys[None, :] >= y0 - CELL) & (ys[None, :] <= y1 + 0.3) \
-        & (xs[:, None] >= l0 - HOLE_REACH) & (xs[:, None] <= l1 + HOLE_REACH)
+        & (xs[:, None] >= l0 - PATCH_REACH) & (xs[:, None] <= l1 + PATCH_REACH)
     inside = (np.abs(xs[:, None] - mid) <= (l1 - l0) * 0.5 - CELL) & ((ys[None, :] > y0 + CELL) & (ys[None, :] < y1 - CELL))
     hole = component(hole, inside)
     proud = grid > plane + PROUD
@@ -488,8 +489,7 @@ def encode(arrays):
 
 def concealed():
     """{(room, direction)} of the exits the baked ways hide (a face both secret and covered: WayRecords.conceals()), from data/world/ways.json.gz."""
-    with gzip.open(WAYS, "rt", encoding="utf-8") as handle:
-        rows = json.load(handle)["sides"]["rows"]
+    rows = way_records.read_sides(WAYS)
     return {(str(face["room"]), str(face["dir"])) for row in rows.values() for face in row["faces"].values() if face.get("secret") and face.get("covered")}
 
 
