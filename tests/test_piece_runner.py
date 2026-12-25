@@ -242,6 +242,15 @@ class Runner(unittest.TestCase):
             self.assertEqual(slot_charge.pools(folder), [])
             self.assertEqual(slot_charge.main(ask), 0)
 
+    def test_two_pools_of_one_process_share_one_promise(self):
+        from bake.shared import slot_charge
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"GODOT_SLOT_DIR": folder, pool_size.RECORD_ENV: ""}):
+            with pool_size.promised("pmap", 6, beside={"people": 5}):
+                rows = slot_charge.pools(folder)
+                self.assertEqual(len(rows), 1)
+                self.assertAlmostEqual(rows[0][0], (6 * pool_size.FLOOR_MB["pmap"] + 5 * pool_size.FLOOR_MB["people"]) / 1024, places=2)
+            self.assertEqual(slot_charge.pools(folder), [])
+
     def test_a_pool_in_the_test_suite_leaves_the_real_ledger_untouched(self):
         import glob
         import subprocess

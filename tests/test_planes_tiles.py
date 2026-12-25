@@ -11,6 +11,7 @@ import gzip
 import importlib
 import itertools
 import json
+import os
 import pickle
 import sys
 import tempfile
@@ -26,7 +27,7 @@ from bake.edge_land import land_cells_step, side_banks
 from bake.layout_rooms import stair_pieces
 from bake.people import people_pieces
 from bake.planes import planes_faces as pf
-from bake.shared import code_ran, map_seed, paths
+from bake.shared import code_ran, map_seed, paths, pool_size
 from bake.shared.land_samples import load_fine
 from bake.shared.world_io import WorldFolder
 from bake.surface import surface_bake, surface_io
@@ -328,13 +329,22 @@ class TileCode(unittest.TestCase):
         folder.mkdir()
         with (mock.patch.object(planes_faces_stage, "build_window", side_effect=lambda inputs, cells, whole: self.tile.solve(1)),
               mock.patch.object(surface_bake, "window_state", lambda window: window[1]),
+              mock.patch.object(pool_size, "worker_peak_mb", return_value=321),
               code_ran.step("windows", str(self.root)) as run):
             ahead = planes_faces_stage.WindowsAhead(None, [((0, 7, 0, 7), 1)], 1, str(folder), None)
-            ahead.close(True)
+            self.peak = ahead.close(True)
         return run, sorted(path.name for path in folder.glob("*.pkl"))
+
+    def test_windows_are_sized_beside_the_tiles_charge(self):
+        room = pool_size.RESERVE_MB + 6 * pool_size.FLOOR_MB["planes_tiles"]
+        for free, windows in ((room - 500, 1), (room + 2 * pool_size.FLOOR_MB["planes_windows"], 2), (room + 60000, 5)):
+            with (mock.patch.object(pool_size, "mem_available_mb", return_value=free), mock.patch.object(pool_size, "owed_mb", return_value=0),
+                  mock.patch.dict(os.environ, {pool_size.RECORD_ENV: "", pool_size.ENV: ""})):
+                self.assertEqual(planes_faces_stage.window_jobs(6, 193), windows, free)
 
     def test_a_window_made_ahead(self):
         run, made = self.windows()
+        self.assertEqual(self.peak, 321)
         self.assertEqual(made, ["window-000.pkl"])
         self.assertEqual(sorted(run.code()), self.files)
 

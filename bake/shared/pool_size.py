@@ -45,7 +45,8 @@ FLOOR_MB = {
     "far_packed": 200,
     "edges": 3100,
     "cave_shell": 1024,
-    "planes_tiles": 1700,
+    "planes_tiles": 1000,
+    "planes_windows": 1000,
     "surface_tiles": 1500,
     "way_ends": 700,
 }
@@ -282,20 +283,23 @@ def in_test_run():
 
 class promised:
     """`with promised(step, n):` (or end()): the pool's promise of n workers at the step's charge in the ledger while it runs. Made just before
-    the fork: it notes what of this process is swapped out then (worker_peak_mb()), and the pool's workers and start (note_peak())."""
+    the fork: it notes what of this process is swapped out then (worker_peak_mb()), and the pool's workers and start (note_peak()).
+    `beside`: {step: workers} of pools this process runs at the same time. They share the one promise, since what a promise holds is counted over
+    all of the process's descendants."""
 
-    def __init__(self, step, n):
-        pool = _POOLS.setdefault(step, {})
-        pool.update(workers=n, began=time.monotonic())
+    def __init__(self, step, n, beside=None):
+        pools = {step: n, **(beside or {})}
+        for name, workers in pools.items():
+            _POOLS.setdefault(name, {}).update(workers=workers, began=time.monotonic())
         swapped = _swapped_kb()
         if swapped is not None:
             _SWAPPED[os.getpid()] = swapped
         self.folder, self.name = slot_dir(), ""
-        if n > 1 and self.folder and (os.environ.get("GODOT_SLOT_DIR") or not in_test_run()):
+        if sum(pools.values()) > 1 and self.folder and (os.environ.get("GODOT_SLOT_DIR") or not in_test_run()):
             from bake.shared import slot_charge
             _PROMISES[0] += 1
             self.name = "pool.%d.%d" % (os.getpid(), _PROMISES[0])
-            slot_charge.promise(self.folder, self.name, os.getpid(), n * worker_mb(step) / 1024.0)
+            slot_charge.promise(self.folder, self.name, os.getpid(), sum(workers * worker_mb(name) for name, workers in pools.items()) / 1024.0)
 
     def end(self):
         if self.name:

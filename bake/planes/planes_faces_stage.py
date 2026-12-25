@@ -112,12 +112,20 @@ def whole_block(inputs):
 
 
 TILES_STEP = "planes_tiles"
+WINDOWS_STEP = "planes_windows"
+PEAK_FILE = "window-%03d.mb"
 
 
 def bake_jobs():
     """The processes the tiles may use at once: BAKE_JOBS of machine.conf, as the bake's one memory rule allows (pool_size.workers_for())."""
     from bake.shared import pool_size
     return pool_size.workers_for(TILES_STEP)
+
+
+def window_jobs(jobs, count):
+    """The processes that make `count` windows ahead beside `jobs` tiles: one fewer than the tiles, as the memory rule allows beside the tiles' charge."""
+    from bake.shared import pool_size
+    return pool_size.workers_for(WINDOWS_STEP, count, want=max(jobs - 1, 1), reserve=pool_size.RESERVE_MB + jobs * pool_size.worker_mb(TILES_STEP))
 
 
 def tiles_side_by_side(tiles, jobs, ready, work, take, reach):
@@ -327,10 +335,18 @@ class WindowsAhead:
         return C
 
     def close(self, wait):
-        """The launcher's end: waited for after the tiles (it ended long before), killed when the tiles failed."""
+        """The launcher's end: waited for after the tiles (it ended long before), killed when the tiles failed. Returns the most private memory
+        one of its processes took (MB; 0: none was made)."""
         if not wait:
             self.launcher.kill()
         self.launcher.join()
+        peaks = [0]
+        for k in range(len(self.tiles)):
+            path = os.path.join(self.folder, PEAK_FILE % k)
+            if os.path.exists(path):
+                with open(path, encoding="ascii") as handle:
+                    peaks.append(int(handle.read() or 0))
+        return max(peaks)
 
 
 _AHEAD = None
@@ -338,6 +354,7 @@ _AHEAD = None
 
 def _windows_ahead(jobs):
     """The launcher: tile k's window built in a process of its own, forked from this one (untouched), `jobs` at a time, in the tiles' order."""
+    from bake.shared import pool_size
     inputs, tiles, folder, whole, skip, parent = _AHEAD
     die_with_parent(signal.SIGKILL, parent)
     launcher = os.getpid()
@@ -358,6 +375,8 @@ def _windows_ahead(jobs):
                     pickle.dump(sb.window_state(C), handle, protocol=pickle.HIGHEST_PROTOCOL)
                 code_ran.settle()
                 os.replace(path + ".part", path)
+                with open(os.path.join(folder, PEAK_FILE % k), "w", encoding="ascii") as handle:
+                    handle.write("%d" % pool_size.worker_peak_mb())
                 code = 0
             finally:
                 os._exit(code)
@@ -640,21 +659,24 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
 
     made = TilesRun(tiles, ground, kept, solve, say)
     if jobs > 1:
-        say("planes and faces: the tiles in up to %d processes (BAKE_JOBS and memory), their windows made ahead in %d" % (jobs, max(jobs - 1, 1)))
         import gc
+        from bake.shared import pool_size
+        windows = window_jobs(jobs, len(tiles) - len(kept.reuse))
+        say("planes and faces: the tiles in up to %d processes (BAKE_JOBS and memory), their windows made ahead in %d" % (jobs, windows))
         parse_ahead()
         gc.freeze()
-        ahead = WindowsAhead(tile_inputs, tiles, max(jobs - 1, 1), scratch, whole, skip=kept.reuse)
-        ended = False
-        try:
-            from bake.shared import pool_size
-            with pool_size.promised(TILES_STEP, jobs):
+        window_peak = 0
+        with pool_size.promised(TILES_STEP, jobs, beside={WINDOWS_STEP: windows}):
+            ahead = WindowsAhead(tile_inputs, tiles, windows, scratch, whole, skip=kept.reuse)
+            ended = False
+            try:
                 clock = made.run(jobs)
-            pool_size.note_peak(TILES_STEP, clock["peak_mb"])
-            ended = True
-        finally:
-            ahead.close(ended)
-            gc.unfreeze()
+                ended = True
+            finally:
+                window_peak = ahead.close(ended)
+                gc.unfreeze()
+        pool_size.note_peak(TILES_STEP, clock["peak_mb"])
+        pool_size.note_peak(WINDOWS_STEP, window_peak)
         say("planes and faces: the tiles' processes: solving and laying %(work).0fs, here pasting and collecting %(here).1fs and waiting %(wait).0fs, "
             "most at once %(most)d" % clock)
     else:
