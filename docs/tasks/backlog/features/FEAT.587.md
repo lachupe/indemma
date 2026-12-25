@@ -44,7 +44,8 @@ existing row.
 
 ## Validation
 
-A smoke test of the item card with a noted key and herb and of the Log line of a cast; quick gate.
+- check: item_notes_smoke
+- check: item_stats_smoke
 
 ## Decisions and evidence
 
