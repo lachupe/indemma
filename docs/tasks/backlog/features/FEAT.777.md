@@ -22,7 +22,7 @@ Constraints: a machine whose snapshot is older than this shows "no data"; one wi
 
 ## Validation
 
-- check: test_status_page
+- check: tests/test_status_page.py
 
 ## Decisions and evidence
 
