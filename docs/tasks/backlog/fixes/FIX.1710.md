@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"visual": "9655, 12702 and 21562: the stair or shaft head stands on something, with no crag under it, and does not float"}
+topic_plan: "self"
+fast_check: "placement_contract_smoke"
+deep_check: "landing gate and the picture or count named in the verification"
 ---
 
 # FIX.1710 — Shaft heads and stair heads in the open stand on a rock foot: their room's floor lies above the land (22 places)
