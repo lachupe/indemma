@@ -43,3 +43,7 @@ Orcish caves house kit takes this ticket for all caves, with its mines package. 
 ## Note 2026-12-25
 
 User 2026-12-25 to the orc caves session: 'Openings - do it'. Built now on a branch stacked on fix/cave-joins-1676-1224, landing after House kit's game part. Timber: decided by this session until the user answers otherwise: rough rock edge everywhere, posts and a cap beam only where people dug (mines).
+
+## User decision 2026-12-25 (mine supports)
+
+User (2026-12-25): "I don't know about supports. Probably for now everywhere, later replaced by local versions. Align with the House kit sessions (orcish caves one esp)"
