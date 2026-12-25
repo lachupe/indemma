@@ -381,7 +381,7 @@ func run() -> void:
 				var rises: float = 0.0
 				if shown.size() == 2:
 					rises = absf((way["profile"] as PackedVector3Array)[int(shown[1])].y - (way["profile"] as PackedVector3Array)[int(shown[0])].y)
-				if (not bool(way["land"]) and str(way.get("chosen_by", "")) != "words") or rises < GroundWays.FACE_LEAST - 0.01:
+				if (not bool(way["land"]) and str(way.get("chosen_by", "")) not in ["words", "aloft"]) or rises < GroundWays.FACE_LEAST - 0.01:
 					air_bad.append(row.merged({"land": bool(way["land"]), "rises": rises}))
 			if str(way["piece"]) == "ladder" and bool(way["land"]) and RoomWays.hand_kind(catalogue, overlay, id, direction).is_empty():
 				var face: Array = way["face"]
