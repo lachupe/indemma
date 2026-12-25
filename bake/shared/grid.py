@@ -41,6 +41,7 @@ def cell_texels(x, y, box, texels):
 FINE = 8                               # fine points to a cell: the one owner (the client's WorldTerrain mirrors it)
 UNIT = 2.0                             # world units between two fine points (WaterSheet.UNIT)
 CELL_UNITS = 16.0                      # world units across a cell (Grid.CELL_SIZE) = FINE * UNIT
+WALL_HEIGHT = 4.15
 LEVEL_HEIGHT = 4.6                     # a storey's height (Grid.LEVEL_HEIGHT): the bake's one home of it (FIX.800 step 4)
 ROOF_EAVE = 1.3                        # units a roof's eaves reach over a side (MapRoof.EAVE; FIX.800 step 7a)
 RING_OUT = 2.2

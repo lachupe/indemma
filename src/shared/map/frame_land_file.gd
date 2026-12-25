@@ -8,7 +8,7 @@ extends RefCounted
 ## wide * per columns by deep * per rows, row 0 the north (bake/side_pieces/frame_land.py's header), planes one after another from the frame's `offset`:
 ## height i16 (hundredths of a unit, the frame's own units: storey * level_height + floor), kind u8 (open, room, rock, water, shell), face u8 (0 none,
 ## else 1 + the family's index in the header's `families`), water u8 (0 dry, else a body's id), storey i8 (the storey of the room the point took
-## its height from, the frame's lowest where none: FrameLand cuts the land at the storey shown with it; schema 2). Schema 3 (FIX.652): the kind
+## its height from, the frame's lowest where none; schema 2). Schema 3 (FIX.652): the kind
 ## SHELL, the points the cave shell's rock owns, and the header's `shells`, the same points of a shell frame with no land, a bit each
 ## (shell_plane()). Schema 5 (FIX.974): `shells` holds a plane for each storey the frame has rooms on, by that storey's rooms alone
 ## ({"west", "north", "wide", "deep", "count", "storeys": {storey: offset}}); a file of another schema is refused.

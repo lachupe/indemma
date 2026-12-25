@@ -4,8 +4,9 @@ extends "res://tests/test_support.gd"
 # FrameLand (FEAT.231 C), the reader and the drawer, on a made-up frame_land: one frame of 2 by 1 cells (4 by 2 points at 2 a cell), its west half a
 # body of sea (bed -1.5, level 0) and its east half open land standing 3 up, rock never drawn. The file decodes; the land's mesh is built with a face
 # at the drop; the water sheet is at the body's level, as the sea's; a room's middle in the body is a room of the sea, whose water the land's sheet draws alone. FIX.449: the surround's
-# rock round a room under rock a storey up keeps under the land's rooms and water (SurroundField.cap_at()). The land is cut at the storey
-# shown (the east half is storey 1's): with storey 0 shown no point or face stands over storey 0's cut; with the top storey shown it is whole.
+# rock round a room under rock a storey up keeps under the land's rooms and water (SurroundField.cap_at()). Land of a storey over the one
+# shown (the east half is storey 1's) is cut at the shown storey's cut where a room at or under that storey lies under it, and stands whole
+# with a face where none does.
 # FIX.504: a room drawn with the storey shown has no land over its floor, whatever the cut or the land's height there.
 # FEAT.261, the frame's edge (check_edge(), a frame of 12 by 10 cells): no skirt; the land falls to the far level at its border, so no
 # vertical step stands there; past the border only the far plane, flat at that level; the taper never raises a point and leaves a
@@ -295,7 +296,8 @@ func check_dry_profile() -> void:
 
 func highest_drawn(land: FrameLandFile, shown: int) -> float:
 	var highest: float = -INF
-	var ground: Array = FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], shown)["ground"]
+	var beneath: Array[Rect2] = [Rect2(-64.0, -64.0, 128.0, 128.0)]
+	var ground: Array = FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], shown, [], [], beneath)["ground"]
 	var points: PackedVector3Array = ground[0]
 	for point: Vector3 in points:
 		highest = maxf(highest, point.y)
@@ -542,32 +544,39 @@ func check_body_surface() -> void:
 			check(material != null and not veil, "a %s's sheet is the water's surface, not the see-through sheet over a room under water" % kind)
 		node.free()
 
-## The land cut at the storey shown (FrameLand.make()), as the window draws no room of a storey over the body's: with storey s shown no
-## vertex of the land (tops, faces, skirt) stands over the higher of s's cut level and the highest point of a storey at or under s; with
-## the top storey shown the land is whole (its highest point drawn). A rule over every storey of the frame, not this file's numbers.
 func check_cut(land: FrameLandFile) -> void:
 	var storeys: Array = land.entry(&"f")["storeys"]
 	var top: int = int(storeys[1])
-	var highest: float = -INF
-	for k: int in range(land.point_count(&"f")):
-		highest = maxf(highest, land.height_at_index(&"f", k))
+	var e: Dictionary = land.entry(&"f")
+	var per: int = int(land.header["per"])
+	var wide: int = int(e["wide"]) * per
+	var step: float = Grid.SIZE / per
+	var west: float = FrameLand.window_x(e, per, Vector3i.ZERO, 0)
+	var north: float = FrameLand.window_z(e, per, Vector3i.ZERO, 0)
+	var size := Vector2(wide, int(e["deep"]) * per) * step
+	var roomless: Array[Rect2] = []
+	var southern: Array[Rect2] = [Rect2(west, north + size.y * 0.5, size.x, size.y * 0.5)]
+	var everywhere: Array[Rect2] = [Rect2(Vector2(west, north), size)]
 	for shown: int in range(int(storeys[0]), top + 1):
-		var own: float = -INF
-		for k: int in range(land.point_count(&"f")):
-			if land.storey_at_index(&"f", k) <= shown:
-				own = maxf(own, land.height_at_index(&"f", k))
-		var most: float = maxf(FrameLandFile.cut_level(land.header, shown), own)
-		var drawn: float = -INF
-		for point: Vector3 in (FrameLand.make(land, &"f", Vector3i.ZERO, [Color(0.4, 0.5, 0.3)], shown)["ground"] as Array)[0]:
-			drawn = maxf(drawn, point.y)
-		check(drawn <= most + 0.001, "storey %d shown: no land over its cut (%.2f, the cut %.2f)" % [shown, drawn, most])
-		if shown == top:
-			check(is_equal_approx(drawn, highest), "the top storey shown: the land is whole (%.2f of %.2f)" % [drawn, highest])
-	var low: Node3D = FrameLand.build(land, &"f", Vector3i.ZERO, [Color.WHITE], null, int(storeys[0]))
-	var whole: Node3D = FrameLand.build(land, &"f", Vector3i.ZERO, [Color.WHITE], null, top)
-	check((low.get_node("Land") as MeshInstance3D).mesh != (whole.get_node("Land") as MeshInstance3D).mesh, "the mesh is kept by the storey shown")
-	low.free()
-	whole.free()
+		var cut: float = FrameLandFile.cut_level(land.header, shown)
+		for beneath: Array[Rect2] in [roomless, southern, everywhere]:
+			var heights := FrameLand.drawn_heights(land, &"f", Vector3i.ZERO, shown, [], beneath)
+			var wrong: Array[int] = []
+			var most: float = -INF
+			for k: int in range(land.point_count(&"f")):
+				var point := Vector2(west + step * (k % wide + 0.5), north + step * (floori(float(k) / wide) + 0.5))
+				var height: float = land.height_at_index(&"f", k)
+				if land.storey_at_index(&"f", k) > shown and beneath.any(func(rect: Rect2) -> bool: return rect.has_point(point)):
+					height = minf(height, cut)
+				most = maxf(most, height)
+				if not is_equal_approx(heights[k], height):
+					wrong.append(k)
+			check(wrong.is_empty(), "storey %d shown: only higher land with a room under it is cut (%s wrong)" % [shown, wrong])
+			var drawn: float = -INF
+			var made: Dictionary = FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], shown, [], [], beneath)
+			for vertex: Vector3 in made["ground"][0]:
+				drawn = maxf(drawn, vertex.y)
+			check(is_equal_approx(drawn, most), "storey %d shown: the mesh stands as high as its points (%.2f of %.2f)" % [shown, drawn, most])
 
 ## FIX.504: the land never stands over the floor of a room drawn with the storey shown (FrameLand.make()'s `floors`): a room of storey 0
 ## in the east cell under the land of storey 1, at its own floor or under the cut, has no vertex of the land inside its rectangle over its

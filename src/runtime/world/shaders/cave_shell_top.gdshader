@@ -13,6 +13,7 @@ const float ROCK_HOLLOW = 0.68;
 const float ROCK_CREST = 1.14;
 
 uniform bool rock_textured = false;
+uniform int one_surface = -1;
 uniform sampler2DArray stone_maps : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 uniform sampler2DArray stone_normals : filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 const float STONE_MEET = 0.18;
@@ -67,6 +68,9 @@ vec3 triplanar_weights(vec3 n) {
 }
 
 vec4 top_two() {
+	if (one_surface >= 0) {
+		return vec4(float(one_surface), float(one_surface), 1.0, 0.0);
+	}
 	float w[16] = {surface_weights_0.x, surface_weights_0.y, surface_weights_0.z, surface_weights_0.w, surface_weights_1.x, surface_weights_1.y,
 		surface_weights_1.z, surface_weights_1.w, surface_weights_2.x, surface_weights_2.y, surface_weights_2.z, surface_weights_2.w,
 		surface_weights_3.x, surface_weights_3.y, surface_weights_3.z, surface_weights_3.w};
@@ -147,7 +151,9 @@ void fragment() {
 		}
 	}
 	vec3 albedo = palette_albedo(UV).rgb;
-	float wet = surface_overlays.x;
+	vec4 overlays = one_surface < 0 ? surface_overlays : vec4(0.0);
+	vec2 dirt_crystal = one_surface < 0 ? surface_dirt_crystal : vec2(0.0);
+	float wet = overlays.x;
 	float smooth_share = 0.0;
 	float crystal = 0.0;
 	if (rock_textured) {
@@ -180,37 +186,37 @@ void fragment() {
 		vec3 bent = normalize(rock_normal + tilt * ROCK_BUMP * mix(stone_relief(two.y), stone_relief(two.x), share));
 		vec3 stain = rock_world * STAIN_SCALE;
 		float n = 0.0;
-		if (surface_dirt_crystal.x != 0.0 || surface_overlays.z != 0.0 || surface_overlays.w != 0.0) {
+		if (dirt_crystal.x != 0.0 || overlays.z != 0.0 || overlays.w != 0.0) {
 			n = detail_noise(stain);
 		}
 		float spot = 0.0;
-		if (surface_overlays.z != 0.0) {
+		if (overlays.z != 0.0) {
 			spot = detail_noise(stain * 3.1);
 		}
 		float streak = 0.0;
-		if (surface_overlays.w != 0.0) {
+		if (overlays.w != 0.0) {
 			streak = detail_noise(vec3(rock_world.x * 2.3, rock_world.y * 0.25, rock_world.z * 2.3));
 		}
 		float glint = 0.0;
 		vec3 facet = bent;
-		if (surface_dirt_crystal.y != 0.0) {
+		if (dirt_crystal.y != 0.0) {
 			glint = detail_noise(rock_world * CRYSTAL_SCALE * 0.5);
 			facet = crystal_facet(rock_world);
 		}
-		float moss = surface_overlays.y * smoothstep(0.45, 0.8, 0.55 * bent.y + 0.6 * (1.0 - read.a) + 0.25 * light);
+		float moss = overlays.y * smoothstep(0.45, 0.8, 0.55 * bent.y + 0.6 * (1.0 - read.a) + 0.25 * light);
 		albedo = mix(albedo, MOSS * (0.7 + 0.6 * light), moss * 0.85);
 		wet *= 1.0 - moss;
 		float hollow = 1.0 - read.a;
-		float dirt = surface_dirt_crystal.x * smoothstep(0.25, 0.75, 0.55 * hollow + 0.45 * n + 0.35 * surface_dirt_crystal.x);
+		float dirt = dirt_crystal.x * smoothstep(0.25, 0.75, 0.55 * hollow + 0.45 * n + 0.35 * dirt_crystal.x);
 		albedo = mix(albedo, DIRT * (0.8 + 0.4 * light), dirt * 0.8);
-		float organic = surface_overlays.z;
+		float organic = overlays.z;
 		float slime = organic * smoothstep(0.5, 0.8, 0.6 * hollow + 0.5 * n);
 		float fungus = organic * smoothstep(0.72, 0.9, spot + 0.3 * read.a - 0.15);
 		albedo = mix(albedo, SLIME, slime * 0.85);
 		albedo = mix(albedo, FUNGUS * (0.8 + 0.4 * light), fungus * 0.8);
-		float crust = surface_overlays.w * smoothstep(0.55, 0.8, mix(streak, n, clamp(bent.y, 0.0, 1.0)) + 0.2 * read.a);
+		float crust = overlays.w * smoothstep(0.55, 0.8, mix(streak, n, clamp(bent.y, 0.0, 1.0)) + 0.2 * read.a);
 		albedo = mix(albedo, CRUST * (0.7 + 0.6 * light), crust * 0.75);
-		crystal = surface_dirt_crystal.y * (1.0 - dirt) * smoothstep(0.58, 0.8, glint + 0.3 * hollow);
+		crystal = dirt_crystal.y * (1.0 - dirt) * smoothstep(0.58, 0.8, glint + 0.3 * hollow);
 		albedo = mix(albedo, CRYSTAL * (0.8 + 0.5 * light), crystal * 0.8);
 		bent = normalize(mix(bent, facet, crystal * 0.7));
 		smooth_share = mix(stone_smooth(two.y), stone_smooth(two.x), share);

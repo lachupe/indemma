@@ -16155,14 +16155,15 @@
 		},
 		"space:house-15120": {
 			"display": "instance",
-			"evidence": "FEAT.271 wave 1, by rule (tools/house_waves.py): 15120 The Huge Wooden Building is a Village_Timber outside on a level pad at its main way's floor (as it stands), its inside an instance (the user, 2026-11-23 (FEAT.271 houses pilot)) (tools/place_by_hand.py, houses)",
+			"evidence": "FIX.1364: 15120 The Huge Wooden Building takes the Dunland longhouse, 2 x 1 cells over 15120 and 15121, outside on a level pad at its main way's floor, its inside an instance (MAPEDIT.1272, the user: \"We need a new long 2x room model\")",
 			"front": "mume:12999277 south",
 			"house_model": true,
 			"icon": "house",
+			"model": "res://assets/props/meshy-next/Dunland_Longhouse.glb",
 			"name": "The Huge Wooden Building",
 			"number": 1750,
 			"origin": "hand",
-			"portals": {"mume:12999277 south": {"claim": true, "size": [0.65, 0.544]}},
+			"portals": {"mume:12999277 south": {"offset": [8.0, -16.0], "size": [2.0, 1.0]}},
 			"rooms": ["mume:5438541", "mume:8996269"]
 		},
 		"space:house-15920": {
