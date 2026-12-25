@@ -6,7 +6,7 @@ from itertools import pairwise
 import numpy as np
 
 from bake.inputs import hand_gatehouse
-from tools.house_lab.city_stone import JOINT, main, tone_of
+from tools.house_lab.city_stone import main, tone_of
 from tools.house_lab.city_towers import COURSED, DARK, STONE, Coursed, masonry_damp
 from tools.house_lab.ring_parts import BASE, FRAME, OUTER, iron_tone, oak
 
