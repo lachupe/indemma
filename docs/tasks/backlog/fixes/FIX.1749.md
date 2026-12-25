@@ -10,13 +10,13 @@ verification: {"test": "way_models_walk_smoke no longer lists 8020 or 105226 as 
 topic_plan: "self"
 fast_check: "way_models_walk_smoke, building_fronts_smoke"
 deep_check: "pictures of 8020 and 105226 after bake"
-review: {"reviewer": "reviewer-1748-747445ee", "model": "Gemini", "day": "2026-12-25", "sha": "ab800d69a1", "verdict": "land", "check": ["test_hillside.py", "way_models_walk_smoke"], "source": "storage/topics/bugfixing-1225-b1/review-FIX.1748-1749.md", "topic": {}, "recorded_by": "unregistered"}
-implementers: ["fixer-1748"]
 stage: "handed-over"
 branch: "fix/1748-house-front-walk-1225@ab800d69a1"
 worktree: "mume3d-bf-1748"
 stage_note: "stacked on fix/bugfixing-joint-1225g; ready to merge into joint-1225g for 13:00 bake"
 assignment: {"session": "fixer-1748", "name": "fixer-1748", "machine": "archalpha", "worktree": "mume3d-bf-1748", "branch": "fix/1748-house-front-walk-1225@ab800d69a1", "started": "2026-12-25T22:49:37Z"}
+implementers: ["fixer-1748"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-26", "sha": "ab800d69a115", "verdict": "land", "check": ["test_hillside.py"], "remaining": "its bake; then way_models_walk_smoke green and a picture of both doors", "source": "storage/topics/bugfixing-1224b/review-independent-1748.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1749 — The fronts at 8020 and 105226 (Rivendell) stand 14 units beside their way
@@ -50,3 +50,15 @@ Source: storage/topics/bugfixing-1224b/review-independent-1740b.md and 1740-find
 - check: test_hillside.py, way_models_walk_smoke
 - source: storage/topics/bugfixing-1225-b1/review-FIX.1748-1749.md
 - recorded_by: unregistered
+
+## Independent review 2026-12-26 · ab800d69a115 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-26
+- sha: ab800d69a115
+- verdict: land
+- check: test_hillside.py
+- remaining: its bake; then way_models_walk_smoke green and a picture of both doors
+- source: storage/topics/bugfixing-1224b/review-independent-1748.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
