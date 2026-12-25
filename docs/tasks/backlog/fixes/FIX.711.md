@@ -58,3 +58,7 @@ to 13304. Then tell B5 (a closed side drawn as nothing) from B7 (another level's
 ## Diagnosis 2026-12-25 (no code change)
 
 Not B5/B7 missing data: in space:ost-in-edhil the column directly west of 13304 (lattice 293.5,-194.5) has no storey-0 room; its land takes the plaza room 13326 (storey 1, 4.6). With storey 0 shown FrameLand.drawn_heights() lowers every higher-storey point to the storey cut (0 + CUT_RISE 0.15), so from 13304 it is flat ground with no face on the closed west side. Read from data/world/frame_land.bin; not seen in game. Meeting the acceptance means land standing above the shown storey's cut, which changes the FEAT.231 storey cut for every frame and the guarded rule in tests/frame_land_made_up_smoke.gd (no land over its cut). Needs the user's decision: may higher-storey land stand whole, with faces, where its column holds no room of the shown storey or below (it can then hide rooms behind it from the camera)? Discovery hiding the western shops was not ruled out.
+
+## User decision 2026-12-25
+
+Asked: may higher ground with no room at or below the shown level under it stand at full height with a rock face (recommended: yes, judged on pictures; caveat: it may hide rooms behind it, and the rule changes everywhere)? The user: "Yes".
