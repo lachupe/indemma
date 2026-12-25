@@ -36,6 +36,7 @@ Constraints: ADR 0381 put the place picture directly under the minimap's right e
 - The settings button shows a gear and opens the menu it opened before.
 - The link mark is an indicator without words, coloured by state, with a full click target; its tooltip says what the words said. A click connects while disconnected and cancels a waiting connection. While connected a click never drops the link by itself: it offers Disconnect.
 - Find a room and the room grid stand inside the minimap's upper right corner, Find right below the gear. Under the minimap's right corner stands the place picture and, offline, to its left the time, weather, ground and pause buttons, lined up. Hidden with the minimap and under the large map as those are; the find key and Settings entries still work.
+- The dark ground at the lower right stands round the figures and the mode words and ends above the system buttons.
 - Nothing overlaps at 1280x720, 1600x900 and 2560x1440: strip, minimap, player frame, notices, transcript, status corner.
 
 ## Validation
@@ -52,6 +53,8 @@ Constraints: ADR 0381 put the place picture directly under the minimap's right e
 The assistant's readings (reversible): "minimap buttons" are the magnifier and the grid; "music button on the left side" is the strip's left end; the time, not named, stays in the strip. The assistant decided that a click while connected offers Disconnect instead of cutting the link, since the mark is now small.
 
 The user after the first pictures (2026-12-25): "The minimap controps should be in the right upp corner of the minimap, right below settings button". This replaces the place right under the minimap. The assistant reads "minimap controls" as the room grid and Find; the place picture and the offline buttons stay under the minimap (reversible).
+
+The user, the same day: "The stat panels "dark area" should be around the stat panel and ignore the buttons below". The assistant reads "stat panel" as the figures (OB, DB, PB and the mode words) at the lower right.
 
 ## Handoff / resume
 
