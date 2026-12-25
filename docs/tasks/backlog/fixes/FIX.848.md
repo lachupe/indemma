@@ -47,3 +47,7 @@ beside the core as side_land's `steps` lay down a high bank, the way moved along
 ways' owner, and its proof is a planes replay of a release run (ADR 0140: no worker bake). Next: the Bake reshaping track (ways files go
 there) lists the 22 held ways with their rooms from a replay (`still_steep`/`steep_pairs` are in the replay's report, not in the stage
 copy), picks the answer per class and holds steep_after to <= 75 with ground_census floor_seams() unchanged.
+
+## Root causes, 2026-12-25 (stage 1, by reading and pure functions, no pictures yet)
+
+74 steep ways found on the final land (the bake reports 79 and stores no names). A: 2 have a stair drawn, no fault. B: 9 where the line's end climbs the foot of a wall or drop, not a floor difference. C: 6 uneven ground between floors within 2. D: 12 floors 2 to 6 apart, 16292's floor is wrong at its source. E: 19 floors 6 or more apart and the words tell a climb. F: 7 water banks, no climb word. G: 19 hills, no climb word, 9 of them on a hand's floor. 13 ways of D to G are barely over the limit, no fault. Root: a floor's core may not be cut and the run between the two cores is too short to grade. Next: pictures of 114315 111461 16292 98043 7068 6978, then B, C and 16292; E and F need the user's word on drawn climbs. Full list: storage/topics/bugfixing-1224b/848-findings.md.
