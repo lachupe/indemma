@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fixer-1691"
 track: "House kit track"
 verification: {"scenario": "Rickety Residence 117590 is drawn as type house (intact) while 117589 keeps its broken roof"}
 topic_plan: "self"
 fast_check: "test_kit_house.py, test_house_type.py"
 deep_check: "plain_houses.py --check and post-bake look"
+implementers: ["fixer-1691"]
+stage: "in-progress"
+branch: "fix/1691-intact-kitchen-1226"
+worktree: "mume3d-bf-1691"
+assignment: {"session": "fixer-1691", "name": "fixer-1691", "machine": "archalpha", "worktree": "mume3d-bf-1691", "branch": "fix/1691-intact-kitchen-1226", "started": "2026-12-25T23:09:13Z"}
 ---
 
 # FIX.1691 — 117590, whose text says the room is intact, is drawn as a ruin like the rest of the Rickety Residence
