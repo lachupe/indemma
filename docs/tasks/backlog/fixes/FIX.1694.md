@@ -49,3 +49,10 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-25
 
 With FIX.1692 no wall is laid in a tree platform's cell, on either side. 107548 Dark Woods north (up 4.6, 'the rugged terrain rises too steeply') and 111064 Corner in the Dark Woods west (up 10, 'a high cliff rises from the ground to the west and north'; north is kept) lose the rise their texts state; the sides stay closed and record it. Wanted: the rise on the room's own side of the edge, the platform's cell left free. Source: storage/bake-review-1221/checks/review-1692-v2-1225.md.
+
+## Note 2026-12-25 16:40: reviewed, handed over
+
+fix/1694-1225 @ 12e9eaec03, needs the bake (step 5). Third review LAND; bank heights in the proofs are the author's, no real tile solve or bake ran.
+- Both sides stand on the final land: 107548 north 3.20, 111064 west 3.18, 2.80 asked. No point of the 26 platform cells moves.
+- Open, to look at after the bake: 111064's west cliff stands straight on the cell line (8 points, step 3.85). straight_faces.wander_off would bend it, but tore
+  it down to the platform's low land, so it is held there. The user's rule is "nothing natural on a cell line"; a bend inside the room's own cell would keep both.
