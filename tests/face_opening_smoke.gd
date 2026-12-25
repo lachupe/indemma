@@ -144,8 +144,7 @@ func land_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			closed.append(plain)
 		var before: Dictionary = walls_of(catalogue, group, closed)
 		for way: Dictionary in hidden_ways[group]:
-			if doorways.any(func(other: Dictionary) -> bool: return other["axis"] == way["axis"] and absf(other["plane"] - way["plane"]) < 2.0
-					and other["from"] < way["to"] and other["to"] > way["from"]):
+			if overlapped(doorways, way):
 				continue
 			hidden += 1
 			var held: int = standing(before, way)
@@ -157,6 +156,12 @@ func land_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	print("filled: %s" % ", ".join(filled))
 	check(ways > 0 and filled.is_empty(), "no land stands in an open doorway: %d of %d, %s" % [filled.size(), ways, ", ".join(filled.slice(0, 12))])
 	check(kept_face > 0 and shown.is_empty(), "the land at a hidden way is as it was: %d of %d behind land, changed %s" % [kept_face, hidden, ", ".join(shown.slice(0, 12))])
+
+func overlapped(doorways: Array, way: Dictionary) -> bool:
+	for other: Dictionary in doorways:
+		if other["axis"] == way["axis"] and absf(other["plane"] - way["plane"]) < 2.0 and other["from"] < way["to"] and other["to"] > way["from"]:
+			return true
+	return false
 
 func hidden_openings(catalogue: MapCatalogue, id: String, side: int) -> Array[Vector3]:
 	var found: Array[Vector3] = []
