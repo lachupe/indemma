@@ -61,3 +61,7 @@ feature-size job, and the record is paused with the Blue Mountains study (not a 
 with FEAT.285's layout since the record was filed.
 Picture wanted on today's main: 66 from 62 and from 67, eye height toward the pool, noon: whether the pale raised patch is gone and
 what the puddle cover shows. Then decide the basin builder with the Blue Mountains goal.
+
+## Look 2026-12-25
+
+Still there: room 66 is flat cracked paving with a path, no basin and no water. Nothing builds a pool in a dry room. Pictures in storage/topics/bugfixing-1224b/look-findings.md.
