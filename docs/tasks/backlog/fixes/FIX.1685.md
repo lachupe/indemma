@@ -46,3 +46,9 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request picture
+
+- request e8986ee3e6ebad9677b2d2dc78442b82, 2026-12-25T00:18:44Z, room 93651 Inside a Small Stone Building
+- the user: "terrain is drawing through the ground"
+- picture: `<keep>/finds/request-pictures/MAPEDIT.1534.webp`
