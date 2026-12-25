@@ -839,6 +839,9 @@
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
 			"way_models": {"down": "ruined_catacomb_entrance"}
 		},
+		"mume:1002193": {
+			"hand": [{"amount": "littered", "evidence": "MAPEDIT.198 (\"The room description literally says- LITTERED with decaying corpses of animals and bones etc.\"): bones littered over the floor of Bear Hideaway. Undo: drop this prop", "origin": "hand", "prop": "bones"}]
+		},
 		"mume:10026491": {
 			"region": "goblin_caves"
 		},

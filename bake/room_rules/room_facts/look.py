@@ -15,6 +15,7 @@ UNCUT_SAID_WALLS = {"earth": "natural", "living_rock": "natural", "rough_stone":
 OWN_WORDS = ("stated", "desc")
 CULTURE_MASONRY = {"dwarven": "worked", "numenorean": "worked", "elven": "worked", "orcish": "natural", "trollish": "natural"}
 TIMBER, ROUGH, EARTH, CANVAS, LEATHER = "timber", "rough", "earth", "canvas", "leather"
+LOGS = "logs"
 LOOK_OF_WALLS = {"timber": TIMBER, "living_wood": TIMBER, "rough_stone": ROUGH, "earth": EARTH}
 TONE_TINTS = {"pale": (1.12, 1.10, 1.06), "dark": (0.98, 1.0, 1.05), "grey": (0.98, 1.0, 1.03), "green": (0.95, 1.04, 0.97),
               "red": (1.10, 0.99, 0.94), "warm": (1.06, 1.01, 0.94)}
@@ -181,16 +182,21 @@ def wall_look(materials):
         return ""
     if str(materials.get("walls", "")) == "hide":
         return tent_look(str(materials.get("evidence", "")))
-    return LOOK_OF_WALLS.get(str(materials.get("walls", "")), "")
+    walls = str(materials.get("walls", ""))
+    if walls == "timber" and words.rx("material_rule.LOG_WORDS").search(walls_part(str(materials.get("evidence", "")), walls)):
+        return LOGS
+    return LOOK_OF_WALLS.get(walls, "")
+
+
+def walls_part(evidence, walls):
+    said = evidence.lower()
+    head = "walls " + walls
+    at = said.find(head)
+    return said[at + len(head):].split(";")[0] if at >= 0 else ""
 
 
 def tent_look(evidence):
-    said = evidence.lower()
-    at = said.find("walls hide")
-    if at >= 0:
-        said = said[at + len("walls hide"):]
-    if ";" in said:
-        said = said[:said.find(";")]
+    said = walls_part(evidence, "hide") or evidence.lower().split(";")[0]
     if "padded" in said or "upholster" in said:
         return ""
     for word in ("canvas", "cloth", "linen", "sailcloth"):

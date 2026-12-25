@@ -29,6 +29,8 @@ extends RefCounted
 
 const HEIGHT: float = 4.15
 const HALF: float = 2.0
+const LOG_THICK: float = 0.42
+const LOG_SIDES: int = 8
 ## The kit arch's span and depth (CaveKit's gate piece, measured): a doorway here stands where it stood.
 const GATE_HALF: float = 2.2
 const GATE_DEPTH: float = 0.7
@@ -38,6 +40,7 @@ const PIECES: Array[String] = ["wall", "wall_half", "wall_detail", "gate"]
 ## stone, and a brown earth. Muted, close to the palette's own wood, stone and dirt (Palette.TONES).
 const WOOD := Color("6c5a47")
 const WOOD_DARK := Color("58493b")
+const CUT_WOOD := Color("a08a68")
 const STONE := Color("74726b")
 const EARTH := Color("6e624f")
 const ROOT := Color("5a4c3c")
@@ -133,7 +136,7 @@ static func is_piece(mesh: Mesh) -> bool:
 ## The palette material a piece of `look` is drawn in, in the room's colours `tint` (the room's kit tint, a shade and a
 ## tone multiplied) and `saturation`: rock grain on stone and earth, none on boards.
 static func material(look: String, tint: Color, saturation: float) -> ShaderMaterial:
-	var detail: int = Palette.DETAIL_NONE if look in [BakedRooms.TIMBER, BakedRooms.CANVAS, BakedRooms.LEATHER] else Palette.DETAIL_ROCK
+	var detail: int = Palette.DETAIL_NONE if look in [BakedRooms.TIMBER, BakedRooms.LOGS, BakedRooms.CANVAS, BakedRooms.LEATHER] else Palette.DETAIL_ROCK
 	return Palette.shade(MaterialLibrary.standard(Color.WHITE), tint, saturation, 0.0, detail)
 
 static func build(piece: String, look: String) -> ArrayMesh:
@@ -146,6 +149,8 @@ static func build(piece: String, look: String) -> ArrayMesh:
 		build_gate(st, rng, look)
 	elif look == BakedRooms.TIMBER:
 		build_boards(st, rng, -half, half, 0.0, HEIGHT, -1.0, piece == "wall_detail")
+	elif look == BakedRooms.LOGS:
+		build_logs(st, rng, -half, half, 0.0, HEIGHT, -1.0)
 	elif look == BakedRooms.ROUGH:
 		build_courses(st, rng, -half, half, 0.0, HEIGHT, -1.0)
 	elif look in [BakedRooms.CANVAS, BakedRooms.LEATHER]:
@@ -189,6 +194,36 @@ static func build_boards(st: SurfaceTool, rng: RandomNumberGenerator, from: floa
 		var length: float = sqrt(rise * rise + run * run)
 		box(st, Vector3((from + to) * 0.5, low + 0.95 + rise * 0.5, facing * 0.4), Vector3(length, 0.18, 0.18 * deep),
 			toned(WOOD_DARK, 0.97), atan2(rise, run))
+
+static func build_logs(st: SurfaceTool, rng: RandomNumberGenerator, from: float, to: float, low: float, high: float,
+		facing: float) -> void:
+	var deep: float = absf(facing)
+	var side: float = signf(facing)
+	box(st, Vector3((from + to) * 0.5, (low + high) * 0.5, side * 0.12 * deep), Vector3(to - from, high - low, 0.24 * deep),
+		toned(WOOD_DARK, 0.55))
+	var count: int = maxi(1, roundi((high - low) / LOG_THICK))
+	var thick: float = (high - low) / count
+	for i: int in range(count):
+		var radius: float = thick * 0.5 * rng.randf_range(0.97, 1.07)
+		trunk(st, Vector2(low + thick * (i + 0.5), side * 0.27 * deep), Vector2(minf(radius, thick * 0.53), radius * deep),
+			Vector2(from, to), toned(WOOD, rng.randf_range(0.82, 1.06)), toned(CUT_WOOD, rng.randf_range(0.9, 1.05)))
+
+static func trunk(st: SurfaceTool, centre: Vector2, radius: Vector2, ends: Vector2, bark: Color, cut: Color) -> void:
+	for k: int in range(LOG_SIDES):
+		var corners: Array[Vector3] = []
+		var normals: Array[Vector3] = []
+		for step: int in [k, k + 1]:
+			var angle: float = TAU * step / LOG_SIDES
+			corners.append(Vector3(ends.x, centre.x + sin(angle) * radius.x, centre.y + cos(angle) * radius.y))
+			normals.append(Vector3(0.0, sin(angle) / radius.x, cos(angle) / radius.y).normalized())
+		var along := Vector3(ends.y - ends.x, 0.0, 0.0)
+		facet(st, [corners[0], corners[1], corners[1] + along, corners[0] + along], [bark, bark, bark, bark],
+			[normals[0], normals[1], normals[1], normals[0]])
+		for end: Vector2 in [Vector2(ends.x, -1.0), Vector2(ends.y, 1.0)]:
+			var a := Vector3(end.x, corners[0].y, corners[0].z)
+			var b := Vector3(end.x, corners[1].y, corners[1].z)
+			var middle := Vector3(end.x, centre.x, centre.y)
+			quad(st, middle, a, b, middle, cut, Vector3(end.y, 0.0, 0.0))
 
 ## Stones laid dry in uneven courses from `from` to `to`, `low` to `high`, on the face towards `facing` z: each its own
 ## width, height, reach and tone, a little askew, the joints open between them, the top course broken off unevenly.
@@ -324,7 +359,7 @@ static func build_gate(st: SurfaceTool, rng: RandomNumberGenerator, look: String
 		for x: Vector2 in [Vector2(-GATE_HALF, -clear - frame), Vector2(clear + frame, GATE_HALF)]:
 			fill(st, rng, look, x.x, x.y, 0.0, HEIGHT, facing)
 		fill(st, rng, look, -clear - frame, clear + frame, top + frame, HEIGHT, facing)
-	var post: Color = toned(WOOD_DARK, 0.95) if look in [BakedRooms.TIMBER, BakedRooms.CANVAS, BakedRooms.LEATHER] else toned(STONE, 1.0)
+	var post: Color = toned(WOOD_DARK, 0.95) if look in [BakedRooms.TIMBER, BakedRooms.LOGS, BakedRooms.CANVAS, BakedRooms.LEATHER] else toned(STONE, 1.0)
 	for side: float in [-1.0, 1.0]:
 		box(st, Vector3(side * (clear + frame * 0.5), (top + frame) * 0.5, 0.0), Vector3(frame, top + frame, depth), post)
 	box(st, Vector3(0.0, top + frame * 0.5, 0.0), Vector3((clear + frame) * 2.0 + 0.1, frame, depth), post)
@@ -337,6 +372,8 @@ static func fill(st: SurfaceTool, rng: RandomNumberGenerator, look: String, from
 		return
 	if look == BakedRooms.TIMBER:
 		build_boards(st, rng, from, to, low, high, facing, false)
+	elif look == BakedRooms.LOGS:
+		build_logs(st, rng, from, to, low, high, facing)
 	elif look == BakedRooms.ROUGH:
 		build_courses(st, rng, from, to, low, high, facing)
 	elif look in [BakedRooms.CANVAS, BakedRooms.LEATHER]:

@@ -1,0 +1,22 @@
+{
+ "name": "mapedit-20261224-bear-hideaway",
+ "who": "the user, 2026-10-31",
+ "queries": [],
+ "rooms": [
+  {
+   "room": "map:108350",
+   "frame": "space:abandoned-mine-shaft",
+   "evidence": "MAPEDIT.198 (\"The room description literally says- LITTERED with decaying corpses of animals and bones etc.\"): bones littered over the floor of Bear Hideaway. Undo: drop this prop (hand props)",
+   "fields": {
+    "hand": [
+     {
+      "prop": "bones",
+      "amount": "littered",
+      "origin": "hand",
+      "evidence": "MAPEDIT.198 (\"The room description literally says- LITTERED with decaying corpses of animals and bones etc.\"): bones littered over the floor of Bear Hideaway. Undo: drop this prop"
+     }
+    ]
+   }
+  }
+ ]
+}
