@@ -116,7 +116,7 @@ func check_over_dike() -> void:
 			var corner := corners[row * 9 + column]
 			check(row in [3, 4, 5] or not is_nan(corner), "Each bank under the bridge is one slope")
 
-func hill_file(tag: int) -> PackedByteArray:
+func hill_file(tag: int, high: int = 300) -> PackedByteArray:
 	var frames: Dictionary = {"f": {"west": 0, "north": 0, "wide": 2, "deep": 1, "offset": 0, "count": 8, "base": 0.0, "storeys": [0, 0], "bodies": []}}
 	var head: PackedByteArray = JSON.stringify({"schema": FrameLandFile.SCHEMA, "per": 2, "level_height": 4.6,
 		"families": ["rock", "clay", "sandstone", "ice", "bank", "chalk"], "frames": frames}).to_utf8_buffer()
@@ -130,7 +130,7 @@ func hill_file(tag: int) -> PackedByteArray:
 	var heights := PackedByteArray()
 	heights.resize(16)
 	for k: int in range(8):
-		heights.encode_s16(2 * k, 300)
+		heights.encode_s16(2 * k, high)
 	raw.append_array(heights)
 	raw.append_array(PackedByteArray([0, 0, 0, 0, 0, 0, 0, 0]))
 	raw.append_array(PackedByteArray([tag, tag, tag, tag, tag, tag, tag, tag]))
@@ -158,6 +158,28 @@ func check_cut_into_hill() -> void:
 	var none := cut_face_colour(0)
 	var clay: Color = FrameLand.FAMILY_COLOURS[FrameLand.FAMILY_DEFAULT]
 	check(is_equal_approx(none.r / none.b, clay.r / clay.b), "a face cut into land that states no kind takes the default (%s)" % none)
+
+func check_column_before_figure() -> void:
+	var land := FrameLandFile.new()
+	check(land.from_raw(hill_file(1, 600)), "the raised hill decodes (%s)" % land.reason)
+	var floors: Array = [{"rect": Rect2(8.0, -8.0, 16.0, 16.0), "floor": 0.0}]
+	var made: Dictionary = FrameLand.meshes_of(FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0, floors))
+	var drawn: Node3D = FrameLand.build_from(made, land, &"f", StandardMaterial3D.new(), true)
+	root.add_child(drawn)
+	var sight := SightLand.new()
+	var solid := func(body: Vector3, from: Vector3, to: Vector3) -> float: return sight.first(self, body, from, to)
+	var none := func(_x: float, _z: float, _feet: float) -> float: return NAN
+	var target := Vector3(12.0, 0.7, 0.0)
+	var high: Vector2 = CameraController.PRESETS[CameraController.HIGH_VIEW]
+	var turn: float = -PI / 2.0
+	var eye: Vector3 = OrbitRig.eye_of(target, turn, high.x, high.y, Vector2.ZERO)
+	check(sight.first(self, target, target, eye) >= 0.0, "a column raised before the figure stands in the default view's line")
+	var kept: Vector2 = OrbitRig.kept(target, 0.0, turn, high.x, high.y, 1.0, Vector2.ZERO, none, solid)
+	var moved: Vector3 = OrbitRig.eye_of(target, turn, high.x + kept.x, high.y, Vector2.ZERO, kept.y)
+	check((kept.x > 0.0 or kept.y < 1.0) and sight.first(self, target, target, moved) < 0.0,
+		"the camera lifts or moves in until the figure is in sight (%s)" % kept)
+	root.remove_child(drawn)
+	drawn.free()
 
 func check_step_seam() -> void:
 	for axis: Vector3 in [Vector3.RIGHT, Vector3.BACK]:
@@ -343,6 +365,7 @@ func run() -> void:
 	check_dry_dike()
 	check_over_dike()
 	check_cut_into_hill()
+	check_column_before_figure()
 	var land := FrameLandFile.new()
 	check(land.from_raw(made_up()), "the made-up file decodes (%s)" % land.reason)
 	check(land.has_frame(&"f") and not land.has_frame(&"g"), "a frame has a land by the file")

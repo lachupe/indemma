@@ -802,13 +802,15 @@ static func meshes_of(made: Dictionary) -> Dictionary:
 	return {"ground": mesh_of(made["ground"], made["masonry"]), "water": meshes, "map_origin": made["map_origin"]}
 
 ## build_from()'s node under `parent`, where there is a land.
-static func add_to(parent: Node3D, made: Dictionary, file: FrameLandFile, frame: StringName, ground_material: Material) -> void:
-	var land: Node3D = build_from(made, file, frame, ground_material)
+static func add_to(parent: Node3D, made: Dictionary, file: FrameLandFile, frame: StringName, ground_material: Material,
+		in_the_way: bool = false) -> void:
+	var land: Node3D = build_from(made, file, frame, ground_material, in_the_way)
 	if land != null:
 		parent.add_child(land)
 
 ## The node of a land from its meshes (meshes_of()): no point of the file is read again, only its bodies' kinds and levels.
-static func build_from(made: Dictionary, file: FrameLandFile, frame: StringName, ground_material: Material) -> Node3D:
+static func build_from(made: Dictionary, file: FrameLandFile, frame: StringName, ground_material: Material,
+		in_the_way: bool = false) -> Node3D:
 	if made.is_empty():
 		return null
 	var root := Node3D.new()
@@ -821,6 +823,8 @@ static func build_from(made: Dictionary, file: FrameLandFile, frame: StringName,
 		view.material_override = ground_material
 		DrawReach.none(view)
 		view.layers = RenderLayers.OUTSIDE_LAYER
+		if in_the_way:
+			SightLand.mark(view)
 		root.add_child(view)
 	var e: Dictionary = file.entry(frame)
 	for id: Variant in made["water"]:

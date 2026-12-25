@@ -341,13 +341,18 @@ func build(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, spac
 		stats = {"rooms_ms": job["gathered"], "rooms": kinds.size(), "skies": counts.duplicate(), "building": true}
 
 static func key_of(catalogue: MapCatalogue, window: MapWindow, space: StringName, storey: int) -> String:
-	return "%s|%d|%d|%s|%d|%d|%s|%s|%s|%s" % [space, storey, catalogue.layout.version, window.origin,
+	return "%s|%d|%d|%s|%d|%d|%s|%s|%s|%s|%s" % [space, storey, catalogue.layout.version, window.origin,
 		DiscoveryPolicy.of(catalogue).map_revision if DiscoveryPolicy.of(catalogue).enabled else -1, catalogue.get_instance_id(),
 		body_place(catalogue.layout, space, window.current), ",".join(left_to_land(window, space).keys()), ways_in_sight(catalogue, window, space, storey),
-		under_open_sky(catalogue, window)]
+		under_open_sky(catalogue, window), ways_up_storeys(catalogue, window, storey)]
 
 static func under_open_sky(catalogue: MapCatalogue, window: MapWindow) -> bool:
 	return catalogue.room_table.has(window.current) and BakedRooms.look_sky(catalogue, window.current) == OPEN
+
+static func ways_up_storeys(catalogue: MapCatalogue, window: MapWindow, storey: int) -> Array:
+	if not under_open_sky(catalogue, window):
+		return []
+	return window.levels_drawn(window.current).filter(func(level: int) -> bool: return level >= storey)
 
 func remember(name: String, known: Dictionary) -> void:
 	if not _gathered.has(name):
@@ -408,6 +413,8 @@ static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: M
 		left_to_land(window, space))
 	state["window"] = window
 	state["open_sky"] = under_open_sky(catalogue, window)
+	if bool(state["land"]) and bool(state["open_sky"]):
+		state["ways_up"] = LandHoles.ways_up_cuts(catalogue, space, ways_up_storeys(catalogue, window, storey), window.origin)
 	return state
 
 static func gather_state(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName, storey: int, origin: Vector3i, name: String,
@@ -417,12 +424,9 @@ static func gather_state(catalogue: MapCatalogue, overlay: MapOverlay, space: St
 	var wedges: Array[Dictionary] = []
 	var wells: Array[Rect2] = []
 	var land: bool = FrameLandFile.has(catalogue, space)
-	var ways_up: Array[Dictionary] = []
-	if land:
-		ways_up = LandHoles.ways_up_cuts(catalogue, space, storey, origin)
 	return {"key": name, "catalogue": catalogue, "overlay": overlay, "space": space, "storey": storey,
 		"origin": origin, "rooms": SpaceRead.members_at(catalogue.layout, space, storey), "at": 0, "holes": holes, "wells": wells,
-		"ways_up": ways_up, "open_sky": false,
+		"ways_up": [] as Array[Dictionary], "open_sky": false,
 		"under": under, "wedges": wedges, "kinds": {}, "counts": {}, "looking_out": {}, "seeds": [], "has_sea": false, "land": land,
 		"inside": inside, "left": left}
 
@@ -641,7 +645,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 					holes.append(seed)
 			look["sea_y"] = level - RectIndex.units(origin).y
 	var seed: int = hash(str(space))
-	var job: Dictionary = {"cache": "%d|%s|%s" % [seed, look, holes.hash()], "views": views_of(catalogue, window, space, state["wedges"]), "frame_land": state["land"], "grounds": land["grounds"], "storey": int(state["storey"]), "floors": FrameLand.floors_of(holes) if bool(state["land"]) else []}
+	var job: Dictionary = {"cache": "%d|%s|%s" % [seed, look, holes.hash()], "views": views_of(catalogue, window, space, state["wedges"]), "frame_land": state["land"], "open_sky": state["open_sky"], "grounds": land["grounds"], "storey": int(state["storey"]), "floors": FrameLand.floors_of(holes) if bool(state["land"]) else []}
 	if SpaceRead.is_wreck(layout, space):
 		look["green"] = 0.0
 		var level: float = SeaRead.sea_level(catalogue.layout, space, storey)
@@ -977,7 +981,8 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		rock.layers = RenderLayers.ROCK_LAYER
 		body.add_child(rock)
 	if bool(job.get("frame_land", false)):
-		FrameLand.add_to(body, kept.get("land", {}), FrameLandFile.of(_catalogue), frame, frame_material(looks["ground"]))
+		FrameLand.add_to(body, kept.get("land", {}), FrameLandFile.of(_catalogue), frame, frame_material(looks["ground"]),
+			bool(job.get("open_sky", false)))
 	elif kept["ground"] != null:
 		ground = MeshInstance3D.new()
 		ground.name = "Ground"

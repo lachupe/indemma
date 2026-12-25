@@ -91,10 +91,10 @@ static func room_well(catalogue: MapCatalogue, id: String, storey: int, origin: 
 	found.append(shell_well(anchor, GroundTable.pose_of(layout.rect_of(id), storey, origin)))
 	return found
 
-static func ways_up_cuts(catalogue: MapCatalogue, space: StringName, storey: int, origin: Vector3i) -> Array[Dictionary]:
+static func ways_up_cuts(catalogue: MapCatalogue, space: StringName, storeys: Array, origin: Vector3i) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	for id: String in SpaceRead.members_of(catalogue.layout, space):
-		if catalogue.layout.storey_of(id) >= storey:
+		if catalogue.layout.storey_of(id) in storeys:
 			found.append_array(way_up_cut(catalogue, id, origin))
 	return found
 
@@ -106,6 +106,8 @@ static func way_up_cut(catalogue: MapCatalogue, id: String, origin: Vector3i) ->
 	if not anchor.has("ground_way") or not bool(anchor.get("drawn_here", false)):
 		return found
 	if DiscoveryPolicy.of(catalogue).way_unknown(catalogue, id, "up"):
+		return found
+	if str(anchor["ground_way"].get("piece", "")) == "arrow":
 		return found
 	var layout: MapLayout = catalogue.layout
 	var course: PackedVector3Array = WayShape.local_profile(layout, id, anchor["ground_way"])

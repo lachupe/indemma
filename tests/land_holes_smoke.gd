@@ -313,20 +313,32 @@ func check_way_up() -> void:
 		Vector3(middle.x + 6.0, stand + 4.6, -middle.y)])}
 	var records: WayRecords = map.get_meta(WayRecords.HELD)
 	records.rooms["d0"] = {"up": WayRecords.encode("up", {"way": "stairs", "at": [0.0, 0.0], "drawn_here": true,
-		"ground_way": climb}).merged({"room_name": "Room d0"})}
+		"ground_way": climb.merged({"piece": "steps"})}).merged({"room_name": "Room d0"})}
 	map.set_meta(&"way_records_ours", true)
 	var run := Rect2(middle.x, -middle.y, 6.0, 0.0).grow(WayShape.width() * 0.5)
 	var cuts: Array[Dictionary] = LandHoles.way_up_cut(map, "d0", Vector3i.ZERO)
 	check(cuts.size() == 1 and near(cuts[0]["rect"], run) and is_equal_approx(cuts[0]["foot"], map.layout.ground.room_floor("d0") + map.layout.storey_of("d0") * Grid.LEVEL_HEIGHT),
 		"a way up's run over the ground is kept clear from its foot to its head, the way's width: %s (%s)" % [cuts, run])
 	check(LandHoles.way_up_cut(map, "u1", Vector3i.ZERO).is_empty(), "a room with no way up keeps none")
-	var left: Dictionary[String, bool] = {}
-	var state: Dictionary = InstanceSurround.gather_state(map, null, CAVE, map.layout.storey_of("d0") - 2, Vector3i.ZERO, "cave", &"", left)
-	InstanceSurround.gather_some(state, -1)
-	state["open_sky"] = true
-	var land: Dictionary = InstanceSurround.land_of(state, [Color.WHITE], [])
-	check(land.get("open_sky") == true and land.get("ways_up") == cuts, "with a storey under the room's shown, the land is made with the sky and the way up gathered: %s" % [land.get("ways_up")])
 	var window := MapWindow.new()
+	window.catalogue = map
+	window.current = "d0"
+	var shown: int = map.layout.storey_of("d0") - 2
+	for look: String in [SkyRule.OPEN, SkyRule.ROOFED]:
+		BakedFixture.room_rows(map, {"d0": {"look_sky": look}})
+		var state: Dictionary = InstanceSurround.gather_begin(map, null, window, CAVE, shown, "cave")
+		InstanceSurround.gather_some(state, -1)
+		var land: Dictionary = InstanceSurround.land_of(state, [Color.WHITE], [])
+		var want: Array = cuts if look == SkyRule.OPEN else []
+		check(land.get("open_sky") == (look == SkyRule.OPEN) and land.get("ways_up") == want,
+			"with a storey under the room's shown, a way up is gathered only under the open sky (%s): %s" % [look, land.get("ways_up")])
+	var own: int = map.layout.storey_of("d0")
+	check(LandHoles.ways_up_cuts(map, CAVE, [own], Vector3i.ZERO) == cuts and LandHoles.ways_up_cuts(map, CAVE, [own + 1], Vector3i.ZERO).is_empty(),
+		"a way up is cut only for a room of a storey that is drawn")
+	records.rooms["d0"] = {"up": WayRecords.encode("up", {"way": "stairs", "at": [0.0, 0.0], "drawn_here": true,
+		"ground_way": climb.merged({"piece": "arrow"})}).merged({"room_name": "Room d0"})}
+	records._anchors.clear()
+	check(LandHoles.way_up_cut(map, "d0", Vector3i.ZERO).is_empty(), "a way drawn as an arrow only cuts nothing")
 	for look: String in [SkyRule.OPEN, SkyRule.ROOFED, SkyRule.UNDERGROUND]:
 		BakedFixture.room_rows(map, {"d0": {"look_sky": look}})
 		window.current = "d0"
