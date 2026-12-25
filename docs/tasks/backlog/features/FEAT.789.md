@@ -54,10 +54,10 @@ Fact and owner: `data/config/system/keys.txt` (`InputBindings`), `data/guide/pag
 ## Handoff / resume
 
 Updated: 2026-12-25 +01:00
-Commit: feat/guide-batch-b-1225 (in progress)
-Implemented: pending Batch B capture and render.
-Validation: pending.
-Next action: extend `tools/guide_capture.gd` and `tools/guide_render.py`, capture via `rented.sh`, render 9 Batch B sheets, review, gate, and hand over.
+Commit: feat/guide-batch-b-1225 @ c888852952
+Implemented: `tools/guide_pages_b.py` + `tools/guide_render.py`, extended `tools/guide_capture.gd` (with `Protocol.MMAPPER_*` constants), updated `skills_at_hand` in `data/guide/pages.json` and `tests/test_guide_keys.py` for `F1`–`F12`, and installed all 9 refreshed Batch B `.webp`s (`change_it_later`, `the_built_in_client`, `where_you_are`, `the_stat_panel`, `skills_at_hand`, `what_you_carry`, `keepers_and_teachers`, `panels_and_the_map`, `actions_make_buttons`).
+Validation: `rented.sh gate feat/guide-batch-b-1225 --landing --add-test=guide_smoke.gd` PASSED on `vast-9950x` in 141 s (5/5 Godot smokes including `guide_smoke` and `architecture_smoke`, 29/29 Python modules; gate record on arch); `ruff_check` and `gdlint_check` 0 findings; independent review PASS (`indemma-reviewer` aa764fe7).
+Next action: coordinator lands `feat/guide-batch-b-1225` @ `c888852952`; continue guide track with Batch C (world/camera/miniatures/instances + new pages).
 Blockers / unverified: none
 
 ## Independent review 2026-12-25 · 2ada2ee9b2 · indemma-reviewer (aa764fe7)
