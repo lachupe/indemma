@@ -58,3 +58,7 @@ Seen in storage/topics/feat-633/review-43/claude-1221/after-bake-1225/pics, not 
 ## Spikes at Tharbad's docks
 
 11597 seen from above: brown sawtooth spikes along the yard's walls, a zigzag line at the water and a brown block at the right (storage/rented/results/feat-tharbad-rest-1224-1225-010419-1011689/pics/n11597_orbit.png). By reading: single triangles of FrameLand.step_face, and the retaining face; not from a House kit branch.
+
+## Tharbad's north gate seen from above, 2026-12-25
+
+Picture s-93651-user.png (rented run fix-sentry-floor-1685-1225-1225-021809-2451552, main plus FIX.1685): a round green door in a pale oval ring stands free on the ground west of the sentry house 93651, near 11214; it belongs to no house there. The sentry house also cuts into the town wall's south-west tower. Cause of both not looked for yet.
