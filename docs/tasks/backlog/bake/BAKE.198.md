@@ -24,6 +24,7 @@ Fact and owner: the memory rule stays `pool_size.workers_for()`.
 - frame_storeys and surface_tiles are sized by their last three full runs, not by the largest run ever.
 - The world's own storeys, a few large jobs, have a name and a number of their own, so they cannot be hidden by the frames' many small ones.
 - The cave shells keep the common reserve of 3 GB; a Godot beside a pool is held back by the promise in the slot ledger.
+- surface_tiles keeps a floor of 1,500 MB: runs that mostly read tiles back do not show what a solved tile needs.
 - No output changes.
 
 ## Validation
@@ -49,8 +50,9 @@ Steps 7s and 7k run once more because their code changed.
 ## Handoff / resume
 
 Updated: 2026-12-25 (Europe/Berlin)
-Commit: perf/198-pool-workers-1225 @ f02f91b8cf
+Commit: perf/198-pool-workers-1225 @ 8ced681754c7cbd0ed54cb2f57901fc4bb352db2
 Implemented: all but the planes tiles
 Validation: the fast tests pass; test_bake_folders fails in the worktree for lack of the model files
-Next action: independent review, then hand over
+Review: independent, 2026-12-25, land after fixes; both fixes are in (the floor of surface_tiles, a test for the split pool name)
+Next action: the coordinator lands it; then read the pools' lines of the next two bakes
 Blockers / unverified: no bake measured
