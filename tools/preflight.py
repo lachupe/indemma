@@ -284,6 +284,7 @@ def renew_kits(world, table=None):
     Returns (kits whose row differs, files renewed); a copy that holds this code's table is left as it is."""
     from bake.edges import kit_face, step
     from bake.room_rules import wall_kits
+    from bake.shared.gzip_io import gzip_writer
     path = os.path.join(world, "edges.json.gz")
     with gzip.open(path, "rt", encoding="utf-8") as handle:
         doc = json.load(handle)
@@ -316,7 +317,7 @@ def renew_kits(world, table=None):
         elif isinstance(held, list):
             waiting.extend(held)
     doc["kit_table"] = now
-    with gzip.open(path, "wt", encoding="utf-8", compresslevel=1) as handle:
+    with gzip_writer(path, "wt", compresslevel=1) as handle:
         json.dump(doc, handle)
     return len(differ), renewed
 
