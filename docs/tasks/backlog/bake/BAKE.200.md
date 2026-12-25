@@ -6,7 +6,10 @@ priority: "P1"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "a trial bake with 1 and with 2 steps at once gives equal files and pieces and the 2 run is about 260 s shorter"}
+topic_plan: "self"
+fast_check: "tests/test_step_schedule.py, tests/test_step_folders.py, tests/test_bake_recipe.py"
+deep_check: "a full trial bake with 1 and with 2 on a free machine, outputs compared"
 ---
 
 # BAKE.200 — The bake runs its 45 steps one after another: two at once, by their declared inputs, save about 260 seconds
