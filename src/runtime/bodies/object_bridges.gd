@@ -31,7 +31,7 @@ const NARROW: String = "_narrow"
 const NARROW_WATERFRONT: float = 6.0
 
 static func build_bridge(view: RoomObjectView, variant: String) -> void:
-	variant = "stone" if variant.begins_with("model:") else variant   # a bridge model's look not stood as a model: stone
+	variant = str(MODEL_TURNS.get(BridgeModel.piece_of(variant), "stone")) if variant.begins_with("model:") else variant   # a bridge model's look not stood as a model: stone
 	var wide: float = WATERFRONT_WIDTH
 	if variant.ends_with(NARROW):
 		variant = variant.trim_suffix(NARROW)
@@ -745,6 +745,7 @@ static func build_stone_deck(view: RoomObjectView, marble: bool, length: float, 
 ## gems forming mysterious patterns" (`ORNATE`). The marble's tint, whiter; a silver line along the top of the parapet, a gold line
 ## along each face, and a gem in the parapet's top every `GEM_EVERY` metres, the colours turning.
 const ORNATE: String = "marble_ornate"
+const MODEL_TURNS: Dictionary = {"br1219_elven_ornate": ORNATE}
 const ORNATE_TINT := Color(0.86, 0.85, 0.82)
 const GEM_EVERY: float = 1.4
 const GEM_COLOURS: Array[Color] = [Color(0.75, 0.12, 0.2), Color(0.12, 0.55, 0.35), Color(0.2, 0.35, 0.75), Color(0.92, 0.92, 0.95)]
