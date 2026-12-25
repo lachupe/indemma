@@ -52,12 +52,23 @@ class Shares(unittest.TestCase):
         shares[:4, 0, 1] = 0
         out = land_place.share_layers([1, 2, 3, 4, 5, 6], shares, [1, 2, 3, 4], np.ones((4, 8, 8), bool), 1)
         total = shares.sum(0)
-        total[0, 1] = 0
         self.assertTrue(np.array_equal(out.sum((0, 3), dtype=np.int64), total))
 
     def test_a_layer_left_out_gives_its_share_to_those_beside_it_in_proportion(self):
         out = land_place.share_layers([1, 2, 3], np.array([100, 50, 90], np.uint8).reshape(3, 1, 1), [1, 2], np.ones((2, 1, 1), bool), 1)
         self.assertEqual(out[0, 0, 0].tolist(), [160, 80, 0, 0])
+
+    def test_a_texel_holding_only_layers_left_out_takes_the_nearest_shown_layer_by_colour(self):
+        colours = {1: (0, (1.0, 0.0, 0.0)), 2: (0, (0.0, 1.0, 0.0)), 3: (0, (0.0, 0.9, 0.1))}
+        out = land_place.share_layers([3], np.full((1, 1, 1), 200, np.uint8), [1, 2], np.ones((2, 1, 1), bool), 1, look=colours.get)
+        self.assertEqual(out[0, 0, 0].tolist(), [0, 200, 0, 0])
+
+    def test_a_trace_of_a_shown_layer_is_not_blown_up_to_the_whole_texel(self):
+        layers = dict(palette=[1, 2], shown=np.ones((2, 1, 1), bool), share_layers=1)
+        without = land_place.share_layers([3], np.full((1, 1, 1), 255, np.uint8), **layers)
+        with_one = land_place.share_layers([1, 3], np.array([8, 247], np.uint8).reshape(2, 1, 1), **layers)
+        self.assertEqual(int(with_one.sum()), 255)
+        self.assertLessEqual(int(np.abs(without.astype(int) - with_one).max()), 32)
 
     def test_a_way_of_a_crop_left_out_gives_its_share_to_a_held_way_of_the_same_crop(self):
         ways = next(ways for ways in land_drawn.CROP_IDS if len(set(ways)) == len(ways))

@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import argparse
+import functools
 import hashlib
 import json
+import os
 import sys
 import time
 import zlib
@@ -16,6 +18,7 @@ from bake.far import land_drawn, land_shown
 from bake.far import land_place_file as lpf
 from bake.paint import secret_walks
 from bake.shared import cover_codecs, piece_runner, pool_size, tile_pieces
+from bake.shared.common import PROJECT
 from bake.shared.grid import CELL_UNITS
 from bake.shared.store import Store, store_path
 from bake.shared.tile_pieces import digest_of
@@ -27,6 +30,8 @@ TILE_POINTS = lpf.TILE_UNITS // 2
 APRON_POINTS = lpf.APRON // 2
 BAND = 8
 PATH_KIND = 0.65
+LOOKS = "data/render/land_tiles.json"
+MOST_GAIN = 2.0
 PATH_FAR = 4.0
 OFFSET_STEP = 16.0
 OFFSET_ZERO = 128.0
@@ -300,7 +305,37 @@ def keep_the_crop(exact, ids, shares, palette, shown, ways):
         exact[n] += np.where((takes == at) & shown[n], dropped, 0)
 
 
-def share_layers(ids, shares, palette, shown, share_layers=lpf.SHARE_LAYERS):
+@functools.cache
+def ground_looks():
+    with open(os.path.join(PROJECT, LOOKS), encoding="utf-8") as handle:
+        return tuple((0, tuple(float(v) for v in mean[:3])) for mean in json.load(handle)["means"])
+
+
+def ground_look(kind):
+    return ground_looks()[kind]
+
+
+def stand_in(exact, ids, shares, palette, shown, rest, look):
+    dropped = {}
+    for n, layer in enumerate(ids):
+        here = shown[palette.index(layer)] if layer in palette else False
+        for ways in land_drawn.CROP_IDS:
+            if layer in ways:
+                for way in set(ways).intersection(palette):
+                    here = here | shown[palette.index(way)]
+        part = np.where(here, 0, shares[n])
+        if part.any():
+            dropped[layer] = part
+    whole = sum(dropped.values(), np.zeros(shares.shape[1:]))
+    for layer, part in dropped.items():
+        left = rest * part / np.maximum(whole, 1)
+        for other in nearest(layer, palette, look):
+            take = shown[palette.index(other)] & (left > 0)
+            exact[palette.index(other)] += np.where(take, left, 0)
+            left = np.where(take, 0, left)
+
+
+def share_layers(ids, shares, palette, shown, share_layers=lpf.SHARE_LAYERS, look=ground_look):
     shape = shares.shape[1:]
     exact = np.zeros((4 * share_layers,) + shape)
     for n, layer in enumerate(palette):
@@ -310,9 +345,13 @@ def share_layers(ids, shares, palette, shown, share_layers=lpf.SHARE_LAYERS):
         keep_the_crop(exact, ids, shares, palette, shown, ways)
     total = shares.sum(0, dtype=np.int64)
     held = exact.sum(0)
-    exact *= np.where(held > 0, total / np.maximum(held, 1), 0.0)
+    gain = np.where(held > 0, np.minimum(total / np.maximum(held, 1), MOST_GAIN), 0.0)
+    exact *= gain
+    rest = total - gain * held
+    if (rest > 1e-9).any():
+        stand_in(exact, ids, shares, palette, shown, np.maximum(rest, 0), look)
     low = np.floor(exact + 1e-9)
-    left = np.where(held > 0, total - low.sum(0), 0).astype(np.int64)
+    left = np.where(exact.sum(0) > 0, total - low.sum(0), 0).astype(np.int64)
     order = np.argsort(-(exact - low), axis=0, kind="stable")
     rank = np.empty_like(order)
     np.put_along_axis(rank, order, np.broadcast_to(np.arange(len(exact)).reshape(-1, 1, 1), order.shape).copy(), axis=0)
@@ -705,7 +744,7 @@ def step(store, layout, say=print):
     try:
         names = {key: tile_name(key) for key in keys}
         tile_in = piece_runner.compute(STEP, keys, lambda key: tile_inputs(key, digests, neighbours(held, key), points, homes, pairs, minis))
-        dirty = record.plan([names[key] for key in keys], ctx={"format": lpf.VERSION, "codec": lpf.TONE_CODEC, "quality": [lpf.TONE_QUALITY, lpf.PACKING], "webp": features.version("webp")}, tile_in={names[key]: tile_in[key] for key in keys})
+        dirty = record.plan([names[key] for key in keys], ctx={"format": lpf.VERSION, "codec": lpf.TONE_CODEC, "quality": [lpf.TONE_QUALITY, lpf.PACKING], "looks": digest_of(ground_looks()), "webp": features.version("webp")}, tile_in={names[key]: tile_in[key] for key in keys})
         todo = [key for key in keys if names[key] in dirty]
 
         def solve(key):
