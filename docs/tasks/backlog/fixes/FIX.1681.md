@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 118675's east and north walls stand closed: no daylight between or through the panels, near or far.
+- Trees, rocks and houses keep their far copies as they are.
 
 ## Validation
 
