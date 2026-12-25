@@ -142,6 +142,10 @@ class Falls(unittest.TestCase):
         falls, report = self.plan(mm, {'k0': dry})
         self.assertEqual(falls, {})
         self.assertEqual(report['waterfalls (Y.15)']['rows']['its water is dry or frozen by the reading: no falling water'], 1)
+        unwet = {'features': [['water', 'kind', 'stream', 'stated', 'a dry stream'], ['water', 'wet', False, 'stated', 'a dry stream'], ['water', 'feature', 'waterfall', 'stated', 'the remains of a waterfall']]}
+        falls, report = self.plan(mm, {'k0': unwet})
+        self.assertEqual(falls, {})
+        self.assertEqual(report['waterfalls (Y.15)']['rows']['its water is dry or frozen by the reading: no falling water'], 1)
         wet = {'features': [['water', 'kind', 'river', 'stated', 'a river'], ['water', 'feature', 'waterfall', 'stated', 'a waterfall']]}
         falls, _ = self.plan(mm, {'k0': wet})
         self.assertIn('k0', falls)

@@ -139,8 +139,9 @@ def fall_quotes(reading):
 
 
 def dry_water(reading):
-    """True where a quoted `water.kind` row says the water is gone ("dry riverbed", "frozen stream")."""
-    return any(path == 'features.water.kind' and basis in QUOTED and re.match(r'\s*(dry|frozen)\b', str(v), re.I)
+    """True where a quoted row says the water is gone: a `water.kind` of "dry riverbed" or "frozen stream", or `water.wet` false."""
+    return any(basis in QUOTED and ((path == 'features.water.kind' and re.match(r'\s*(dry|frozen)\b', str(v), re.I))
+                                    or (path == 'features.water.wet' and v is False))
                for path, v, basis, _ in rr.features_of(reading))
 
 

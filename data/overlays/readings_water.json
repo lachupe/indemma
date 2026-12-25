@@ -4,7 +4,7 @@
   "Quoted rows only (still 0.15, slow 0.6, fast 1.4, torrent 2.0, never against the terrain's way), smoothed along the water. The direction is never the reading's: FLOW exits and solve() decide it.",
   "Waterfalls (TODO Y.15): per room whose quoted `water.feature` says waterfall a `waterfall` {side, partner, role, basis}: where its sheet and spray stand; src/runtime/world/waterfalls.gd draws them only over a drawn drop.",
   "Dry rooms (FIX.1347): `water_dry` {ground land or bed} of data/world/readings/water_dry.json; the room is laid as land, never water.",
-  "Rooms: 1890."
+  "Rooms: 1893."
  ],
  "areas": {},
  "regions": {},
@@ -35,6 +35,13 @@
     "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:8229673, mume:8979223",
     "origin": "reading",
     "pace": 0.81
+   }
+  },
+  "mm:105752": {
+   "water_pace": {
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:105885, mume:122640, mume:12523724",
+    "origin": "reading",
+    "pace": 0.66
    }
   },
   "mm:105885": {
@@ -2068,9 +2075,9 @@
   },
   "mume:12145577": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:3953941",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:3953941, mume:4743344, mume:6140967",
     "origin": "reading",
-    "pace": 0.93
+    "pace": 0.81
    }
   },
   "mume:12146942": {
@@ -2125,7 +2132,7 @@
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"fight the current to move towards\"",
     "origin": "reading",
-    "pace": 1.4
+    "pace": 1.52
    }
   },
   "mume:12183173": {
@@ -2146,7 +2153,7 @@
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"the water races down towards\"",
     "origin": "reading",
-    "pace": 1.4
+    "pace": 1.52
    }
   },
   "mume:12202234": {
@@ -2263,7 +2270,7 @@
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): slow (implied) \"speeding up slightly\"",
     "origin": "reading",
-    "pace": 0.6
+    "pace": 0.76
    }
   },
   "mume:12278654": {
@@ -2578,9 +2585,9 @@
   },
   "mume:12523724": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:105885, mume:122640, mume:4202755",
+    "evidence": "reading (tools/readings_water.py, Y.9): fast (implied) \"water rushing along the bank\"",
     "origin": "reading",
-    "pace": 0.89
+    "pace": 1.19
    }
   },
   "mume:12531007": {
@@ -2989,9 +2996,9 @@
   },
   "mume:12911982": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:13967831, mume:6847767",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:12976588, mume:13967831, mume:6847767",
     "origin": "reading",
-    "pace": 1.07
+    "pace": 1.11
    }
   },
   "mume:12916817": {
@@ -3031,9 +3038,16 @@
   },
   "mume:12976588": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:13967831",
+    "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"broad and swift\"",
     "origin": "reading",
-    "pace": 1.13
+    "pace": 1.4
+   }
+  },
+  "mume:12977452": {
+   "water_pace": {
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:105885, mume:122640, mume:12523724",
+    "origin": "reading",
+    "pace": 0.66
    }
   },
   "mume:12978755": {
@@ -3457,9 +3471,9 @@
   },
   "mume:13495820": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:105885, mume:122640, mume:4202755",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:105885, mume:122640, mume:12523724, mume:4202755",
     "origin": "reading",
-    "pace": 0.66
+    "pace": 0.81
    }
   },
   "mume:13507179": {
@@ -5027,7 +5041,7 @@
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:12193364, mume:2163611, mume:5640450",
     "origin": "reading",
-    "pace": 1.19
+    "pace": 1.25
    }
   },
   "mume:15314539": {
@@ -5929,9 +5943,9 @@
   },
   "mume:16460691": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:11114559",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:11114559, mume:6387832",
     "origin": "reading",
-    "pace": 1.13
+    "pace": 1.16
    }
   },
   "mume:16478375": {
@@ -6641,9 +6655,9 @@
   },
   "mume:2163611": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"the current is very strong\"",
+    "evidence": "reading (tools/readings_water.py, Y.9): torrent (stated) \"the current is very strong\"",
     "origin": "reading",
-    "pace": 1.4
+    "pace": 1.75
    }
   },
   "mume:2164802": {
@@ -7755,6 +7769,13 @@
     "partner": "across",
     "role": "",
     "side": ""
+   }
+  },
+  "mume:3369524": {
+   "water_pace": {
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:6387832",
+    "origin": "reading",
+    "pace": 1.07
    }
   },
   "mume:337140": {
@@ -9015,9 +9036,9 @@
   },
   "mume:4743344": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:8546433",
+    "evidence": "reading (tools/readings_water.py, Y.9): slow (stated) \"Cold and quiet run the waters\"",
     "origin": "reading",
-    "pace": 0.93
+    "pace": 0.6
    }
   },
   "mume:4755853": {
@@ -9338,9 +9359,9 @@
   },
   "mume:5055074": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:11114559",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:11114559, mume:6387832",
     "origin": "reading",
-    "pace": 1.07
+    "pace": 1.16
    }
   },
   "mume:5070666": {
@@ -10080,16 +10101,6 @@
     "pace": 1.07
    }
   },
-  "mume:5829223": {
-   "waterfall": {
-    "basis": "drop",
-    "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"the remains of a waterfall\"",
-    "origin": "reading",
-    "partner": "across",
-    "role": "",
-    "side": ""
-   }
-  },
   "mume:5834619": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"moving at a greater speed here\"",
@@ -10399,9 +10410,9 @@
   },
   "mume:6093229": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:12870237, mume:13967831",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:12870237, mume:12976588, mume:13967831",
     "origin": "reading",
-    "pace": 0.79
+    "pace": 0.95
    }
   },
   "mume:6095847": {
@@ -10469,9 +10480,9 @@
   },
   "mume:6140967": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:4064278, mume:8546433",
+    "evidence": "reading (tools/readings_water.py, Y.9): slow (stated) \"apparently asleep, whispering waters\"",
     "origin": "reading",
-    "pace": 0.93
+    "pace": 0.6
    }
   },
   "mume:614097": {
@@ -10700,9 +10711,9 @@
   },
   "mume:6387832": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:11114559",
+    "evidence": "reading (tools/readings_water.py, Y.9): fast (implied) \"fight the current and make upstream\"",
     "origin": "reading",
-    "pace": 1.13
+    "pace": 1.4
    }
   },
   "mume:6390996": {
@@ -11196,9 +11207,9 @@
   },
   "mume:7057439": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:3953941",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:3953941, mume:4743344",
     "origin": "reading",
-    "pace": 0.87
+    "pace": 0.84
    }
   },
   "mume:7060946": {
@@ -11217,9 +11228,9 @@
   },
   "mume:7084126": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:122640, mume:4202755, mume:6331346",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:122640, mume:12523724, mume:4202755, mume:6331346",
     "origin": "reading",
-    "pace": 1.11
+    "pace": 1.17
    }
   },
   "mume:711008": {
@@ -11319,9 +11330,9 @@
   },
   "mume:7224926": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:12870237",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:12870237, mume:12976588",
     "origin": "reading",
-    "pace": 1.13
+    "pace": 1.16
    }
   },
   "mume:7231440": {
@@ -11445,6 +11456,13 @@
     "evidence": "reading (tools/readings_water.py, Y.9): slow (stated) \"flows quite slowly in its\"",
     "origin": "reading",
     "pace": 0.6
+   }
+  },
+  "mume:7420413": {
+   "water_pace": {
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:105885, mume:122640, mume:12523724",
+    "origin": "reading",
+    "pace": 0.66
    }
   },
   "mume:7422441": {
@@ -12509,7 +12527,7 @@
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): slow (stated) \"waters pass by gently, almost noiselessly\"",
     "origin": "reading",
-    "pace": 0.81
+    "pace": 0.76
    }
   },
   "mume:8560088": {
