@@ -33550,6 +33550,24 @@
 			]
 		},
 		{
+			"id": "house-parts-home",
+			"name": "House kit parts of the homes of Men in the open land",
+			"author": "modelled by the project with tools/blender/home_parts.py (Blender 5.2.2)",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/home",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"Geometry, coordinates along the grain and vertex shade only, no picture; the pictures are the house kit's own scans. Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/home_parts.py -- --out assets/house_parts/home",
+				"The user, 2026-12-24, on the houses of the open land: \"we should use your blender skills more\"."
+			]
+		},
+		{
 			"id": "house-parts-dwarven",
 			"name": "House kit parts of the dwarven family",
 			"author": "modelled by the project with tools/blender/dwarven_gates.py, dwarven_stairs.py, dwarven_causeway.py and white_rock.py (Blender 5.2.2), in the pictures of the project's own Meshy walls assets/wallkits/dwarven",

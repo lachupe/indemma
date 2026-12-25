@@ -5,6 +5,8 @@ const PATH: String = "res://data/house_kit/parts.json"
 const SHAPES: StringName = &"house_part_shapes"
 const LEAST: float = 0.001
 const FLUSH: float = 0.95
+const BOLD_ALPHA: float = 0.5
+const CORE_ALPHA: float = 0.9
 
 enum Level { BOTH, FAR, RELIEF, FORM }
 
@@ -21,6 +23,7 @@ class Laid:
 	var index := PackedInt32Array()
 	var bold := PackedInt32Array()
 	var far := PackedInt32Array()
+	var core := PackedInt32Array()
 	var rows := PackedInt32Array()
 	var alone: bool = false
 
@@ -226,14 +229,17 @@ static func spread(arrays: Array) -> Dictionary:
 		order = arrays[Mesh.ARRAY_INDEX]
 	var tones := PackedColorArray()
 	var bold := PackedInt32Array()
+	var core := PackedInt32Array()
 	for at: int in from.size():
 		var tone := shaded[at] if at < shaded.size() else Color.WHITE
 		tones.append(Color(tone.r, tone.g, tone.b, 0.0))
 	for i: int in range(0, order.size(), 3):
 		var corners := order.slice(i, i + 3)
-		if shaded.is_empty() or Array(corners).all(func(corner: int) -> bool: return shaded[corner].a > 0.5):
+		if shaded.is_empty() or Array(corners).all(func(corner: int) -> bool: return shaded[corner].a > BOLD_ALPHA):
 			bold.append_array(corners)
-	return {"vertices": from, "normals": facing, "coords": painted, "tones": tones, "index": order, "bold": bold}
+		if shaded.is_empty() or Array(corners).all(func(corner: int) -> bool: return shaded[corner].a > CORE_ALPHA):
+			core.append_array(corners)
+	return {"vertices": from, "normals": facing, "coords": painted, "tones": tones, "index": order, "bold": bold, "core": core}
 
 
 static func sliced(at: float, made: float, hold: float, want: float) -> float:
@@ -252,6 +258,7 @@ static func lay(shape: Dictionary, pose: Transform3D, made: Vector3, hold: Vecto
 	out.tones = shape["tones"]
 	out.index = shape["index"]
 	out.bold = shape["bold"]
+	out.core = shape["core"]
 	if not made.is_equal_approx(want):
 		vertices = vertices.duplicate()
 		out.coords = out.coords.duplicate()
@@ -276,6 +283,7 @@ static func bare(shape: Dictionary, hides: Dictionary, part: String) -> Dictiona
 		var out := shape.duplicate()
 		out["index"] = in_sight(shape, "index", back, ends)
 		out["bold"] = in_sight(shape, "bold", back, ends)
+		out["core"] = in_sight(shape, "core", back, ends)
 		shape[held] = out
 	return TypedRead.dict_of(shape[held])
 

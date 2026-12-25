@@ -106,7 +106,11 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 				var door_at := Vector2(NAN, NAN)
 				if shown.has_meta("mouth_front"):
 					door_at = Vector2(float(shown.get_meta(CaveMouth.MIDDLE, 0.0)), float(shown.get_meta("mouth_front")))
-				row.merge(against(made.transform * shown.transform, ModelFooting.bounds(shown), layout, room, dir, door_at))
+				var box: AABB = ModelFooting.bounds(shown)
+				var way: Array[Vector3] = BuildingFront.door_of(shown, box)
+				if is_nan(door_at.x):
+					door_at = Vector2(way[0].x, way[0].z)
+				row.merge(against(made.transform * shown.transform, box, layout, room, dir, door_at, way[1]))
 				var stood: Variant = shown.get_meta(&"front_stand") if shown.has_meta(&"front_stand") else null
 				if stood is Dictionary:
 					row["stood"] = "inside" if bool((stood as Dictionary).get("inside", false)) else "beyond"
@@ -156,9 +160,9 @@ static func bucket_of(row: Dictionary) -> String:
 ## facing_error, and how far it reaches into the room (`reach_in`, units inside the line of its deepest corner).
 ## `door_at`: the piece's own opening in its frame (x across, z its front) where it is not the box's front face (a dressed cave's mouth
 ## behind its apron), NAN for the box's.
-static func against(placed: Transform3D, box: AABB, layout: MapLayout, room: String, dir: String, door_at: Vector2 = Vector2(NAN, NAN)) -> Dictionary:
+static func against(placed: Transform3D, box: AABB, layout: MapLayout, room: String, dir: String, door_at: Vector2 = Vector2(NAN, NAN), out: Vector3 = Vector3.FORWARD) -> Dictionary:
 	var front: Vector3 = placed * Vector3(box.get_center().x if is_nan(door_at.x) else door_at.x, box.position.y, box.position.z if is_nan(door_at.y) else door_at.y)
-	var door: Vector3 = placed.basis * Vector3.FORWARD
+	var door: Vector3 = placed.basis * out
 	var found: Dictionary = point_against(front, door, layout, room, dir)
 	var line: Dictionary = side_line(layout, room, dir)
 	var deepest: float = INF

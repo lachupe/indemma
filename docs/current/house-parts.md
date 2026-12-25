@@ -396,6 +396,22 @@ A room of an upper storey takes the roof off the house under it when it is known
 The front faces the first open way that has a doorway. The sign hangs beside its door. None hangs on an abandoned or ruined house, or where the words of the
 street already name a sign, since that one stands in the street, or call the house inconspicuous. A house of stone or brick carries no jetty.
 
+## Homes of Men in the open land
+
+`data/house_kit/homes.json` lists six types (hut, cabin, cottage, farmhouse, barn, byre) with the lengths, depths, walls, roof ends, chimneys and extras each may
+have. `tools/house_lab/homes.py` picks among them by a hash of the space, so a home never changes from run to run; the room's words outrank the pick (split logs, red, freshly painted).
+`tools/blender/home_parts.py` makes the parts in `assets/house_parts/home`. `python3 -m tools.house_lab.outer_crowns` writes the homes named in its `HOMES` into `outer_crowns.json`:
+the door on the side of the way, windows on the front and on the sides that `bake/inputs/open_air.py` calls open (rule 5.15 of the bake rules).
+
+- `tools/house_lab/home_site.py` chooses the size: the picked look first, then the type's other lengths and shifts. It refuses a look where the land falls more than 1.2 m under the 1.4 m foot
+  or stands over the floor, or where the roof meets a road, a fence, a wall, a tree or a neighbour's house; the route to the door itself is allowed. A porch that would stand in a road or fence is left off.
+  Where no look fits, the generator stops with the reasons and the place keeps its old model.
+- Behind the door stands a dark hall a little deeper than the leaf is wide, so an open leaf turns inside it.
+- The door is as large as the type says (2.1 m for a home, 2.7 by 2.6 for a barn). The way keeps its own opening, held as `way_opening`, which `portal_fits()` compares with the way's record.
+- The stone foot goes 1.4 m below the floor. It is drawn with the ground stones, so it does not lift the house.
+- A corner's alpha says how far a part is seen: 0 near only, 0.7 middle distance too, 1 at every distance.
+- `own_grain` in `materials.json` lays the scan by the part's own coordinates, in metres along the grain.
+
 ## Materials
 
 `data/house_kit/materials.json` holds them, `assets/house_materials/README.md` the pictures and how each is made. A row says its layer, metres a tile, tint,
