@@ -1,0 +1,205 @@
+row	frame	apart_room_units	door_can_shut	reason
+100878:west|123172:east	space:the-last-bridge-fortress	64	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+102725:south|102726:north	space:moria	104	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+103004:west|103006:east	space:angmar	32	no	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+103010:north|103011:south	space:angmar	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+105212:east|105219:west	space:rivendell-2	32	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+105227:south|115621:north	space:rivendell-2	4	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+105288:west|105838:east	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+105530:north|119915:south	world	20	no	no shared length along the wall (sides are 0.5 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+105680:west|105867:east	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+106048:west|112463:east	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+106051:south|112463:north	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+106086:south|106087:north	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+106153:north|112463:south	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+106269:east|106274:west	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+108249:north|108561:south	space:dead-end	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+110637:west|110713:east	world	4	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+111037:north|111038:south	space:moria	56	no	no shared length along the wall (sides are 2.5 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+111530:west|111531:east	space:emyn-spider-deeps	16	yes	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+111542:north|111553:south	space:emyn-fir-plateau	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+111787:west|112499:east	world	32	no	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+111843:east|112132:west	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+111942:west|112316:east	space:dark-cave	144	no	no shared length along the wall (sides are 8 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+112133:east|112510:west	world	80	no	no shared length along the wall (sides are 4 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+112161:west|112162:east	space:nether-route	32	yes	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+112371:north|112374:south	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+112374:east|112375:west	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+112393:west|112396:east	space:emyn-foul-swamp	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+112397:north|112398:south	space:emyn-foul-swamp	16	yes	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+113231:west|113255:east	space:western-zones	32	yes	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+113238:north|113239:south	space:antti-s-summer-cottage-near-warrens	48	no	no shared length along the wall (sides are 2 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+113240:east|113243:west	space:antti-s-summer-cottage-near-warrens	16	yes	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+113256:south|113266:north	space:cafe-francais	16	yes	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+113307:south|113308:north	space:antti-s-summer-cottage-near-warrens	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+113321:east|113331:west	space:a-solitary-mountain	48	yes	no shared length along the wall (sides are 2 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+113326:west|113327:east	space:a-breezy-treehouse	64	no	no shared length along the wall (sides are 3 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+11368:south|99265:north	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+115165:north|115166:south	world	32	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+115166:north|115191:south	world	32	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+115251:north|115477:south	space:trail-in-the-camp	16	yes	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+11597:north|119659:south	space:tharbad	32	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+11675:north|11676:south	space:the-dungeons-of-tharbad	80	yes	no shared length along the wall (sides are 4 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+117961:north|117966:south	space:intersection-between-fields	8	yes	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+118688:north|119357:south	space:the-ancient-broken-road-2	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+121064:west|122730:east	space:underground-river	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+123175:west|123176:east	space:the-last-bridge-fortress	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+123177:west|123184:east	space:the-last-bridge-fortress	16	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+123179:north|123183:south	space:the-last-bridge-fortress	64	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+123180:south|123183:north	space:the-last-bridge-fortress	64	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+123218:west|123219:east	space:tunnel-end	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+123233:east|123234:west	space:the-tower-hills	16	yes	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+13364:west|13386:east	space:ost-in-edhil	80	no	no shared length along the wall (sides are 4 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+13370:east|13386:west	space:ost-in-edhil	80	no	no shared length along the wall (sides are 4 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+14392:west|14430:east	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+14631:south|14676:north	world	4	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+14738:north|14963:south	world	32	no	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+14968:north|14969:south	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+1551:west|103479:east	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+17322:west|17323:east	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+17343:south|17363:north	world	32	no	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+17343:west|17353:east	world	64	no	no shared length along the wall (sides are 3 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+17376:west|17379:east	world	32	no	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+17377:west|17380:east	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+17380:south|17478:north	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+17423:west|17424:east	world	80	no	no shared length along the wall (sides are 4 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+17462:north|17463:south	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+17462:west|17471:east	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+17518:south|95209:north	space:the-catacombs	32	no	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+17523:north|95211:south	space:the-catacombs	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+17774:north|17781:south	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+17778:north|17780:south	world	32	no	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+18571:east|18572:west	world	32	no	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+18572:north|18666:south	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+18574:west|18821:east	world	32	no	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+18661:west|113413:east	world	48	no	no shared length along the wall (sides are 2 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+18663:east|113413:west	world	48	no	no shared length along the wall (sides are 2 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+20482:west|20698:east	world	48	no	no shared length along the wall (sides are 2 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+2078:east|17530:west	space:black-forest	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+2092:east|17881:west	space:black-forest	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+20940:south|21368:north	world	96	yes	no shared length along the wall (sides are 5 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+21149:north|22360:south	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+21151:south|22360:north	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+21973:south|22531:north	space:lorien	16	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+2362:east|2894:west	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+2420:east|2462:west	world	1.25	no	hand-placed portal front: the bake keeps the offset set by hand
+2422:north|2423:south	world	4	no	hand-placed portal front: the bake keeps the offset set by hand
+2433:north|2434:south	world	5.25	no	hand-placed portal front: the bake keeps the offset set by hand
+2474:south|2479:north	world	4	no	hand-placed portal front: the bake keeps the offset set by hand
+2474:west|2475:east	world	1.58	no	hand-placed portal front: the bake keeps the offset set by hand
+2848:west|3178:east	world	32	no	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+3014:west|3180:east	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+3068:south|3071:north	world	32	no	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+3069:south|3070:north	world	36	no	no shared length along the wall (sides are 1.5 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+3134:south|3185:north	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+3136:west|17317:east	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+3141:west|3146:east	space:maggot-s-farm	32	yes	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+3186:south|3190:north	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+3186:west|17318:east	world	32	no	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+3187:east|3246:west	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+3191:west|17348:east	world	96	no	no shared length along the wall (sides are 4 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+3196:south|17331:north	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+3201:east|3265:west	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+3208:east|3266:west	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+3216:north|3280:south	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+3219:south|3224:north	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+3221:north|3222:south	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+3221:south|3222:north	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+3223:north|3226:south	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+3239:east|3240:west	world	8	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+3239:west|3240:east	world	8	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+3247:west|3248:east	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+3276:south|3302:north	world	32	no	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+3283:south|3288:north	world	32	no	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+3296:west|17352:east	world	64	no	no shared length along the wall (sides are 3 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+3300:east|17381:west	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+34334:south|38129:north	space:moria	8	yes	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+34363:north|95056:south	space:moria	32	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+3443:east|3444:west	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+37199:south|37795:north	space:moria	96	yes	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+37201:west|37255:east	space:moria	40	yes	no shared length along the wall (sides are 1.5 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+37248:north|37255:south	space:moria	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+37307:west|37308:east	space:moria	16	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+37396:west|37397:east	space:moria	36	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+37404:south|37405:north	space:moria	48	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+37416:west|37417:east	space:moria	16	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+37533:west|37534:east	space:moria	48	no	no shared length along the wall (sides are 2 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+37577:east|37578:west	space:moria	80	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+37762:west|37764:east	space:moria	16	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+37806:west|37807:east	space:moria	48	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+37848:east|41091:west	space:moria	176	yes	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+37871:east|41099:west	space:moria	50	no	no shared length along the wall (sides are 2.25 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+37879:north|119969:south	space:moria	16	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+37968:east|38009:west	space:moria	24	yes	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+38030:north|38035:south	space:moria	16	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+38034:west|38035:east	space:moria	10	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+38048:east|38049:west	space:moria	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+38064:west|38065:east	space:moria	16	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+38078:north|38534:south	space:moria	64	no	no shared length along the wall (sides are 3 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+38093:north|38094:south	space:moria	112	yes	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+38109:east|38128:west	space:moria	200	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+38126:south|38128:north	space:moria	96	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+38134:north|38135:south	space:moria	160	yes	no shared length along the wall (sides are 9 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+38150:south|38151:north	space:moria	48	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+38159:south|38160:north	space:moria	52	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+38177:west|38237:east	space:moria	212	yes	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+38268:south|38269:north	space:moria	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+41076:east|41077:west	space:moria	264	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+41080:east|41081:west	space:moria	264	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+4357:east|4799:west	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+4377:east|4767:west	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+4598:north|4599:south	space:cellar-of-a-citadel	16	yes	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+4765:south|4771:north	world	32	yes	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+4815:north|4816:south	space:hidden-valley	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+5587:north|5630:south	space:the-last-bridge-fortress	16	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+5783:north|5794:south	world	32	no	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+5785:east|5798:west	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+581:west|582:east	space:shepherdess-home	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+60190:south|60809:north	space:dunland	32	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+60197:east|60814:west	space:dunland	16	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+60218:south|60831:north	space:dunland	80	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+602:north|605:south	world	32	no	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+60814:east|60819:west	space:dunland	32	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+60814:south|60816:north	space:dunland	80	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+60835:east|60836:west	space:dunland	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+60839:west|60840:east	space:dunland	32	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+66718:north|66719:south	space:savage-garden	48	no	no shared length along the wall (sides are 2 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+7037:east|7507:west	world	16	yes	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+7049:north|7506:south	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+7289:south|99965:north	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+7303:west|7312:east	world	32	no	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+757:south|17538:north	world	10.67	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+7627:north|7628:south	world	45.33	no	no shared length along the wall (sides are 2 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+7645:east|7646:west	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+77054:north|116454:south	space:savage-garden	48	yes	no shared length along the wall (sides are 2 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+7731:east|17779:west	world	112	no	no shared length along the wall (sides are 6 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+7734:south|7748:north	world	80	no	no shared length along the wall (sides are 4 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+7906:south|7908:north	space:valley-floor	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+7938:north|7967:south	world	32	no	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+7970:west|7971:east	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+7981:north|7984:south	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+7982:east|17781:west	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+7982:south|7985:north	world	48	no	no shared length along the wall (sides are 2 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+80012:south|80015:north	space:weathertop	48	no	no shared length along the wall (sides are 2 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+80015:south|95812:north	space:weathertop	48	no	no shared length along the wall (sides are 2 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+8289:east|8290:west	world	36	no	no shared length along the wall (sides are 1.5 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+8309:east|8415:west	world	48	yes	no shared length along the wall (sides are 2 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+8579:south|8580:north	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+8647:west|8689:east	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+8695:east|8749:west	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+8744:north|8745:south	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+8746:east|8747:west	world	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+890:west|111021:east	world	96	no	no shared length along the wall (sides are 5 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+95210:east|95287:west	space:the-catacombs	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+95210:south|95212:north	space:the-catacombs	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+95212:south|95286:north	space:the-catacombs	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+95233:south|95287:north	space:the-catacombs	48	no	no shared length along the wall (sides are 2 cells past each other): the drawn gate lies on one side only, the other window stays on its own wall
+96003:west|96004:east	space:moria	0.5	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+96686:west|96765:east	space:moria	16	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+97313:west|97325:east	space:the-dwarven-halls-of-the-blue-mountains	32	no	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+98407:east|123228:west	world	32	yes	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+98431:west|123228:east	world	32	yes	no shared length along the wall (sides are 1 cell past each other): the drawn gate lies on one side only, the other window stays on its own wall
+98461:south|98544:north	world	10.67	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+98495:west|102492:east	world	16	yes	rooms on different storeys: no drawn gate joins them, each window keeps its own place
+98507:north|98508:south	world	5.33	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
+98507:south|98508:north	world	5.33	no	no shared length along the wall (sides end at the same point): the drawn gate lies on one side only, the other window stays on its own wall
