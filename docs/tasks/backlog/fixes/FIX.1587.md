@@ -78,3 +78,7 @@ Width and the window (bake rule, left open): the flight in 1496 is the bake's wa
 ## Note 2026-12-25
 
 Cure is on branch feat/rivendell-one-look-1224 @ b29c93e723 (carried with FEAT.748, lands with it); kit_stair_smoke, ceilings_smoke, house_parts_smoke and far_ways_smoke are run on the rented machine on that tip
+
+## Note 2026-12-25
+
+Tip of feat/rivendell-one-look-1224 is 1484d40829 (supersedes b29c93e723); rented tests 11 of 11 passed there: structure_dial, elven_roof, wall_kits, side_draw, town_sides, architecture, scripts_compile, kit_stair, ceilings, house_parts, far_ways
