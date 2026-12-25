@@ -229,7 +229,7 @@ class MeshBuilder:
         if len(corners) < 3:
             return
         for i in range(1, len(corners) - 1):
-            self.add_tri(corners[0], corners[i + 1], corners[i], colour)
+            self.add_tri(corners[0], corners[i], corners[i + 1], colour)
 
     def add_box(self, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float, wall_col: np.ndarray, roof_col: np.ndarray | None = None) -> None:
         top_col = wall_col if roof_col is None else roof_col
@@ -387,14 +387,8 @@ def load_bree_data(world_dir: Path, grow: float) -> dict:
             plots.append(p)
 
     enc = gem["enclosure"]
-    half_bed = float(gem["size"][0]) * 0.5
-    inset = float(enc.get("inset", 1.5))
     thick = float(enc.get("thick", 1.26))
-    line = half_bed - inset - 1.0
-    if "lines" in enc:
-        line = float(enc["lines"]["east"])
-    else:
-        line = 5.0
+    line = float(enc["lines"]["east"]) if "lines" in enc else 5.0
     inner_half = line - thick * 0.5
 
     def pad_rect(p: dict) -> tuple[float, float, float, float]:
@@ -574,8 +568,8 @@ def add_ground_grid(builder: MeshBuilder, data: dict, steps: int) -> None:
             p10 = np.array([coords[i + 1], hs[j, i + 1], coords[j]])
             p01 = np.array([coords[i], hs[j + 1, i], coords[j + 1]])
             p11 = np.array([coords[i + 1], hs[j + 1, i + 1], coords[j + 1]])
-            builder.add_tri(p01, p10, p11, cols[j + 1, i], cols[j, i + 1], cols[j + 1, i + 1], norms[j + 1, i], norms[j, i + 1], norms[j + 1, i + 1])
-            builder.add_tri(p01, p00, p10, cols[j + 1, i], cols[j, i], cols[j, i + 1], norms[j + 1, i], norms[j, i], norms[j, i + 1])
+            builder.add_tri(p01, p11, p10, cols[j + 1, i], cols[j + 1, i + 1], cols[j, i + 1], norms[j + 1, i], norms[j + 1, i + 1], norms[j, i + 1])
+            builder.add_tri(p01, p10, p00, cols[j + 1, i], cols[j, i + 1], cols[j, i], norms[j + 1, i], norms[j, i + 1], norms[j, i])
 
 
 def crown_pose(data: dict, crown: dict) -> tuple[float, float, float]:
@@ -623,12 +617,12 @@ def add_ring_wall(builder: MeshBuilder, data: dict, coarse: bool) -> None:
             q1 = np.array([bx - nx, y1, bz - nz])
             q2 = np.array([bx + nx, y1, bz + nz])
             q3 = np.array([ax + nx, y1, az + nz])
-            builder.add_fan([q0, q1, q2, q3], col)
-            builder.add_fan([p0, p1, q1, q0], col)
-            builder.add_fan([p2, p3, q3, q2], col)
+            builder.add_fan([q0, q3, q2, q1], col)
+            builder.add_fan([p1, p0, q0, q1], col)
+            builder.add_fan([p3, p2, q2, q3], col)
             if not coarse:
-                builder.add_fan([p3, p0, q0, q3], col)
-                builder.add_fan([p1, p2, q2, q1], col)
+                builder.add_fan([p0, p3, q3, q0], col)
+                builder.add_fan([p2, p1, q1, q2], col)
 
 
 def add_houses_lod0(builder: MeshBuilder, data: dict, min_area: float) -> None:
@@ -676,7 +670,6 @@ def crown_summary(data: dict, anchor: str, crown: dict) -> dict:
         pidx = int(face[0])
         kind = str(small["paints"][pidx][0])
         tone = tones[pidx]
-        pts = []
         for k in range(1, len(face), 3):
             px = bx + float(face[k]) * scale
             py = max(0.0, by + float(face[k + 1]) * scale * STEEP - 0.02)
@@ -684,7 +677,6 @@ def crown_summary(data: dict, anchor: str, crown: dict) -> dict:
             xs.append(px)
             ys.append(py)
             zs.append(pz)
-            pts.append((px, py, pz))
         if kind in ("thatch", "thatch_comb", "slate", "shingle", "tile", "roof"):
             roof_cols.append(tone)
         elif kind in ("plaster", "stone", "timber", "oak", "rubble"):
@@ -761,18 +753,19 @@ def build_lod2(data: dict) -> MeshBuilder:
 
 def check_existing(out_dir: Path, name: str, grow: float) -> int:
     expected = input_fingerprint(grow)
-    target = out_dir / f"{name}.glb"
-    if not target.exists():
-        print(f"FAIL: missing {target}", file=sys.stderr)
-        return 1
-    raw = target.read_bytes()
-    jlen = struct.unpack_from("<I", raw, 12)[0]
-    doc = json.loads(raw[20:20 + jlen].decode("utf-8"))
-    found = doc.get("asset", {}).get("extras", {}).get("bree_small_fingerprint", "")
-    if found != expected:
-        print(f"FAIL: {target} fingerprint {found[:12]} != current {expected[:12]}", file=sys.stderr)
-        return 1
-    print(f"OK: {target} matches current town inputs ({expected[:12]})")
+    for suffix in ("", "_LOD1", "_LOD2"):
+        target = out_dir / f"{name}{suffix}.glb"
+        if not target.exists():
+            print(f"FAIL: missing {target}", file=sys.stderr)
+            return 1
+        raw = target.read_bytes()
+        jlen = struct.unpack_from("<I", raw, 12)[0]
+        doc = json.loads(raw[20:20 + jlen].decode("utf-8"))
+        found = doc.get("asset", {}).get("extras", {}).get("bree_small_fingerprint", "")
+        if found != expected:
+            print(f"FAIL: {target} fingerprint {found[:12]} != current {expected[:12]}", file=sys.stderr)
+            return 1
+    print(f"OK: {out_dir / name}.glb (+ LOD1/LOD2) matches current town inputs ({expected[:12]})")
     return 0
 
 
