@@ -242,7 +242,7 @@ to a command; the shipped ones are in `config/system/keys.txt` and yours win ove
 
 ```client
 #action >hunger ^You are hungry.=eat bread
-#action >morgul ^&1 shivers as the chill of evil touches $2 soul.=#show notice $1: EVIL WOUND
+#action >morgul ^&1 shivers as the chill of evil touches $2 soul.=#notice $1: EVIL WOUND
 #action >-idle ^You have been idle, and are pulled into a void.=train all
 #gag >noise You hear a noise
 ```
@@ -295,10 +295,10 @@ the account menu fires one.
   and `$event.who` and `$event.said` where someone speaks.
 
 ```client
-#event >enter room=#show status $event.name
-#event >aimed target={#show notice now: $event.word}
-#event >-tells comm.tell=#show banner $event.who: $event.said
-#event >gone disconnected=#show log the link is down
+#event >enter room=#status $event.name
+#event >aimed target={#notice now: $event.word}
+#event >-tells comm.tell=#banner $event.who: $event.said
+#event >gone disconnected=#print the link is down
 #event >moon Event.Moon=#print $event.what
 ```
 
@@ -443,7 +443,7 @@ func heard(line):
 
 func hurt(vitals):
 	if int(vitals.get("hp", 100)) < 20:
-		command("#show banner Low on hit points!")
+		command("#banner Low on hit points!")
 
 func remind():
 	show("Another minute.")
@@ -475,7 +475,7 @@ Nothing: every form this manual names runs. Loops and text substitution are not 
 - **Rules:** `#alias` `#unalias` `#var` `#unvar` `#bind` `#unbind` `#list` `#button` `#unbutton` `#action` `#unaction`
   `#gag` `#ungag` `#level` `#unlevel` `#mark` `#unmark` `#reaction` `#unreaction` `#event` `#unevent` `#include`
   `#uninclude` `#import` `#export` `#reload` `#rules` `#help` `#if` `#else` `#in` `#at`
-- **Text:** `#print` `#show` `#prompt` `#send` `#edit` `#complete` `#socials`
+- **Text:** `#print` `#notice` `#banner` `#status` `#prompt` `#send` `#edit` `#complete` `#socials`
 - **Things:** `#select` `#target` `#card` `#examine` `#take` `#way` `#assist` `#rescue` `#change` `#cycle` `#stat`
 - **Moving:** `#walk` `#ghost` `#aim` `#goto` `#travel`
 - **Camera:** `#view` `#turn` `#camera` `#pointer`

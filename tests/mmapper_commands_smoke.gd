@@ -16,7 +16,7 @@ func _initialize() -> void:
 	engine.send = func(text: String) -> void: sent.append(text)
 	engine.said.connect(func(text: String, _bad: bool) -> void: said.append(text))
 	engine.game_var = func(name: String) -> Variant: return NAMES.get(name, "exit")
-	for word: String in ["in", "goto", "show"]:
+	for word: String in ["in", "goto", "notice"]:
 		engine.handlers[word] = func(args: String, _context: Dictionary) -> void: ran.append("%s %s" % [word, args])
 
 	check(not engine.mmapper.on and typed(engine, "_open n") == ["_open n"], "off as shipped: the line goes as typed")
@@ -52,8 +52,8 @@ func _initialize() -> void:
 	sent.clear()
 	for line: String in ["_timer countdown blinded 90 back to $door", "_timer add cou b 5", "_timer li", "_timer rem b", "_map g 117621"]:
 		engine.run_typed(line)
-	check(ran == ["in blinded (90000) {#show notice blinded is over: $0;#print blinded is over: $0}",
-		"in b (5000) {#show notice b is over;#print b is over}", "in ", "in b=", "goto 117621"],
+	check(ran == ["in blinded (90000) {#notice blinded is over: $0;#print blinded is over: $0}",
+		"in b (5000) {#notice b is over;#print b is over}", "in ", "in b=", "goto 117621"],
 		"timers and the map: %s" % [ran])
 	check(sent.is_empty(), "nothing of it is sent: %s" % [sent])
 	timers(engine)
@@ -88,7 +88,7 @@ func timers(engine: CommandEngine) -> void:
 		clock[0] += 2.0
 		said.clear()
 		rules.tick()
-		check(sent.is_empty() and ran == ["show notice spell is over: " + words] and said == ["spell is over: " + words], "as a text they are told as they are, on the screen and in the terminal: %s, %s, %s" % [ran, said, sent])
+		check(sent.is_empty() and ran == ["notice spell is over: " + words] and said == ["spell is over: " + words], "as a text they are told as they are, on the screen and in the terminal: %s, %s, %s" % [ran, said, sent])
 	said.clear()
 	engine.run_typed("_timer countdown spell 60")
 	engine.run_typed("_timer remove spell")

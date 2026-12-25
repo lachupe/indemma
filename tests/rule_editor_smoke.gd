@@ -146,7 +146,7 @@ func edited() -> void:
 	dialog.set_layer_filter("all")
 
 func neighbours() -> void:
-	var held: String = "# --- Kinds\n#alias first=say first\n#event >enter room=#show status $event.name\n#quick -room 12 Rest=rest\n#bind F9=#slot 2 Idle=#action !hail\n#alias last=say last\n"
+	var held: String = "# --- Kinds\n#alias first=say first\n#event >enter room=#status $event.name\n#quick -room 12 Rest=rest\n#bind F9=#slot 2 Idle=#action !hail\n#alias last=say last\n"
 	write(ConfigTree.core_path(rules), core_text() + held)
 	engine.core = engine.tree.read_core()
 	engine.restack()
@@ -162,7 +162,7 @@ func neighbours() -> void:
 	dialog.pick(row_of("first"))
 	dialog.input_field.text = "renamed"
 	dialog.save_entry()
-	check(core_text().contains("#alias renamed=say 1st\n#event >enter room=#show status $event.name\n#quick -room 12 Rest=rest\n"),
+	check(core_text().contains("#alias renamed=say 1st\n#event >enter room=#status $event.name\n#quick -room 12 Rest=rest\n"),
 		"and through a rename beside them: %s" % core_text())
 	dialog.set_layer_filter("all")
 

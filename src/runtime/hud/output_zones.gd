@@ -1,55 +1,144 @@
 class_name OutputZones
 extends RefCounted
 
-# Where `#show ZONE TEXT` puts a line (FEAT.368; docs/tasks/client-language/spec.md, "Actions, gags and output zones"):
-#
-#   log      the Log (ConsolePanel's "log" tab), a line of the client's own that opens no rule
-#   comms, combat, group, info   the console's sorted tabs of those names (their strip is hidden, HUD v1 §7; the full
-#            reader shows them)
-#   notice   beside the player frame, for a few seconds (HighlightNotice: a level-3 Highlight's place)
-#   banner   over the fight band in the middle of the screen (GroupCalls.show_banner(): a leader's call's place)
-#   status   the menu bar's status line (StatusNotice)
-#
-# `bubble` (over the speaker) is not built. A zone only shows: nothing here sends.
+const TABS: PackedStringArray = ["log", "comms", "combat", "group", "info"]
+const FOR_OPTION: String = "-for"
+const TO_OPTION: String = "-to"
+const CLEAR_OPTION: String = "-clear"
+const END_OF_OPTIONS: String = "--"
+const BOLD_WORD: String = "bold"
 
-const ZONES: PackedStringArray = ["log", "comms", "combat", "group", "info", "notice", "banner", "status"]
+class StyledLine:
+	extends RefCounted
+	var tab: String = "log"
+	var colour: String = ""
+	var bold: bool = false
+	var seconds: float = -1.0
+	var clear: bool = false
+	var text: String = ""
+	var error: String = ""
 
 var console: ConsolePanel
-## Callable(text: String) -> void for each of notice, banner, status.
 var notice: Callable
+var notice_clear: Callable
 var banner: Callable
+var banner_clear: Callable
 var status: Callable
+var status_clear: Callable
 
-## Shows `text` in `zone`; "" when shown, else why not.
-func show(zone: String, text: String) -> String:
-	var name: String = zone.strip_edges().to_lower()
-	if name not in ZONES:
-		return "%s is no zone (%s)" % [zone, ", ".join(ZONES)]
-	if text.strip_edges().is_empty():
-		return "nothing to show"
-	match name:
-		"notice", "banner", "status":
-			var sink: Callable = {"notice": notice, "banner": banner, "status": status}[name]
-			if not sink.is_valid():
-				return "the %s is not there" % name
-			sink.call(text)
-		"log":
-			if console == null:
-				return "no console"
-			console.write_log_note(text, HudStyle.markup_colour(&"text"), {"plain": text, "text": text, "local": true, "route": "log",
-				"source": "action", "tags": ["client"]})
-		_:
-			if console == null:
-				return "no console"
-			console.write_to(name, text)
+static func parse(args: String, context: Dictionary, allow_to: bool, allow_for: bool, allow_clear: bool = false) -> StyledLine:
+	var out := StyledLine.new()
+	var rest: String = args.strip_edges()
+	var stop_words: bool = false
+	while not rest.is_empty():
+		var head: String = rest.get_slice(" ", 0)
+		var lower: String = head.to_lower()
+		if head == END_OF_OPTIONS:
+			rest = rest.substr(head.length()).strip_edges()
+			stop_words = true
+			break
+		if allow_to and lower == TO_OPTION:
+			rest = rest.substr(head.length()).strip_edges()
+			var tab: String = rest.get_slice(" ", 0).to_lower()
+			if tab.is_empty() or tab not in TABS:
+				out.error = "%s is no tab (%s)" % ["nothing" if tab.is_empty() else tab, ", ".join(TABS)]
+				return out
+			out.tab = tab
+			rest = rest.substr(rest.get_slice(" ", 0).length()).strip_edges()
+			continue
+		if allow_for and lower == FOR_OPTION:
+			rest = rest.substr(head.length()).strip_edges()
+			var value: String = rest.get_slice(" ", 0)
+			if value.is_empty() or not value.is_valid_float() or float(value) < 0.0:
+				out.error = "-for wants a number of seconds (0 or more), not %s" % ("nothing" if value.is_empty() else value)
+				return out
+			out.seconds = float(value)
+			rest = rest.substr(value.length()).strip_edges()
+			continue
+		if allow_clear and lower == CLEAR_OPTION:
+			out.clear = true
+			rest = rest.substr(head.length()).strip_edges()
+			continue
+		break
+	if not stop_words:
+		while not rest.is_empty():
+			var word: String = rest.get_slice(" ", 0)
+			var lower: String = word.to_lower()
+			if not out.bold and lower == BOLD_WORD:
+				out.bold = true
+				rest = rest.substr(word.length()).strip_edges()
+				continue
+			if out.colour.is_empty() and LineFates.PALETTE.has(lower):
+				out.colour = LineFates.PALETTE[lower]
+				rest = rest.substr(word.length()).strip_edges()
+				continue
+			break
+	out.text = rest
+	if out.text.is_empty() and not out.clear:
+		out.text = str(context.get("0", ""))
+	return out
+
+func run_print(args: String, context: Dictionary) -> String:
+	var parsed: StyledLine = parse(args, context, true, false, false)
+	if not parsed.error.is_empty():
+		return parsed.error
+	if parsed.text.strip_edges().is_empty():
+		return "nothing to print"
+	if console == null:
+		return "no console"
+	if parsed.tab == "log":
+		var tint: String = parsed.colour if not parsed.colour.is_empty() else HudStyle.markup_colour(&"text")
+		console.write_reply(parsed.text, tint, parsed.bold)
+	else:
+		console.write_to(parsed.tab, parsed.text, parsed.colour, parsed.bold)
 	return ""
 
-## `#show`'s arguments: ZONE and the rest; in an action with no TEXT, the line it matched ($0 of `context`).
-func run(args: String, context: Dictionary) -> String:
-	var text: String = args.strip_edges()
-	var space: int = text.find(" ")
-	var zone: String = text if space < 0 else text.substr(0, space)
-	var said: String = "" if space < 0 else text.substr(space + 1).strip_edges()
-	if said.is_empty():
-		said = str(context.get("0", ""))
-	return show(zone, said)
+func run_notice(args: String, context: Dictionary) -> String:
+	var parsed: StyledLine = parse(args, context, false, true, true)
+	if not parsed.error.is_empty():
+		return parsed.error
+	if parsed.clear:
+		if not notice_clear.is_valid():
+			return "the notice is not there"
+		notice_clear.call()
+		return ""
+	if parsed.text.strip_edges().is_empty():
+		return "nothing to show"
+	if not notice.is_valid():
+		return "the notice is not there"
+	var duration: float = parsed.seconds if parsed.seconds >= 0.0 else HighlightNotice.LIFETIME
+	notice.call(parsed.text, parsed.colour, duration, parsed.bold)
+	return ""
+
+func run_banner(args: String, context: Dictionary) -> String:
+	var parsed: StyledLine = parse(args, context, false, true, true)
+	if not parsed.error.is_empty():
+		return parsed.error
+	if parsed.clear:
+		if not banner_clear.is_valid():
+			return "the banner is not there"
+		banner_clear.call()
+		return ""
+	if parsed.text.strip_edges().is_empty():
+		return "nothing to show"
+	if not banner.is_valid():
+		return "the banner is not there"
+	var duration: float = parsed.seconds if parsed.seconds >= 0.0 else GroupCalls.BANNER_SECONDS
+	banner.call(parsed.text, parsed.colour, duration, parsed.bold)
+	return ""
+
+func run_status(args: String, context: Dictionary) -> String:
+	var parsed: StyledLine = parse(args, context, false, false, true)
+	if not parsed.error.is_empty():
+		return parsed.error
+	if parsed.clear:
+		if not status_clear.is_valid():
+			return "the status is not there"
+		status_clear.call()
+		return ""
+	if parsed.text.strip_edges().is_empty():
+		return "nothing to show"
+	if not status.is_valid():
+		return "the status is not there"
+	status.call(parsed.text, parsed.colour, parsed.bold)
+	return ""

@@ -130,7 +130,7 @@ func _timer(rest: PackedStringArray) -> Turned:
 			return Turned.says(usage, true)
 		var text: String = " ".join(words.slice(3))
 		var told: String = "%s is over%s" % [words[1], "" if text.is_empty() else ": $0"]
-		return Turned.runs("#in %s (%d) {#show notice %s;#print %s}" % [words[1], int(words[2]) * 1000, told, told], {"0": text})
+		return Turned.runs("#in %s (%d) {#notice %s;#print %s}" % [words[1], int(words[2]) * 1000, told, told], {"0": text})
 	if shortens(words[0], "list"):
 		return Turned.runs("#in")
 	if shortens(words[0], "remove") and words.size() == 2:

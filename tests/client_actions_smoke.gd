@@ -161,24 +161,42 @@ func acceptance_gag_and_zone() -> void:
 	check(not gagged(made, echo), "the player's own command in the Log is never gagged")
 	typed(made, "#gag")
 	check(notes.size() == 1 and notes[0].contains("tells you") and notes[0].contains("1 hits"), "#gag lists the Gags with their hits: %s" % [notes])
-	# Routing: #show, and an action routing the line it matched.
 	var zones := OutputZones.new()
 	zones.console = console
-	var banners: Array[String] = []
-	zones.banner = func(text: String) -> void: banners.append(text)
-	made.handlers["show"] = func(args: String, context: Dictionary) -> void:
-		var why: String = zones.run(args, context)
+	var banners: Array[Dictionary] = []
+	var notices: Array[Dictionary] = []
+	zones.banner = func(text: String, colour: String, duration: float, bold: bool) -> void:
+		banners.append({"text": text, "colour": colour, "duration": duration, "bold": bold})
+	zones.notice = func(text: String, colour: String, duration: float, bold: bool) -> void:
+		notices.append({"text": text, "colour": colour, "duration": duration, "bold": bold})
+	made.handlers["print"] = func(args: String, context: Dictionary) -> void:
+		var why: String = zones.run_print(args, context)
 		if not why.is_empty():
 			notes.append(why)
-	typed(made, "#action >door ^&1 closes the $2.=#show comms")
+	made.handlers["banner"] = func(args: String, context: Dictionary) -> void:
+		var why: String = zones.run_banner(args, context)
+		if not why.is_empty():
+			notes.append(why)
+	made.handlers["notice"] = func(args: String, context: Dictionary) -> void:
+		var why: String = zones.run_notice(args, context)
+		if not why.is_empty():
+			notes.append(why)
+	typed(made, "#action >door ^&1 closes the $2.=#print -to comms")
 	made.hear("Cthar closes the gate.")
 	check(console.lines_of("comms").size() == 1 and console.lines_of("comms")[0].contains("Cthar closes the gate."),
-		"ACCEPTANCE: a routed line appears in its zone: %s" % [console.lines_of("comms")])
-	typed(made, "#action >flee ^&1 tells you 'flee'={#show banner $1: FLEE}")
+		"ACCEPTANCE: a routed line appears in its tab: %s" % [console.lines_of("comms")])
+	typed(made, "#action >flee ^&1 tells you 'flee'={#banner -for 9 red bold $1: FLEE}")
 	made.hear("Ragface tells you 'flee'")
-	check(banners == ["Ragface: FLEE"], "the banner zone shows a line made of the captures: %s" % [banners])
-	typed(made, "#show nowhere hello")
-	check(notes.size() == 1 and notes[0].contains("no zone"), "an unknown zone is said: %s" % [notes])
+	check(banners.size() == 1 and banners[0]["text"] == "Ragface: FLEE"
+		and banners[0]["colour"] == LineFates.PALETTE["red"] and float(banners[0]["duration"]) == 9.0
+		and bool(banners[0]["bold"]),
+		"the banner command carries captures, colour, bold and -for: %s" % [banners])
+	typed(made, "#notice -for 0 plain first word stays text")
+	check(notices.size() == 1 and notices[0]["text"] == "plain first word stays text"
+		and str(notices[0]["colour"]).is_empty() and float(notices[0]["duration"]) == 0.0,
+		"non-colour first word stays text and -for 0 keeps duration 0: %s" % [notices])
+	typed(made, "#print -to nowhere hello")
+	check(notes.size() == 1 and notes[0].contains("no tab"), "an unknown tab is said: %s" % [notes])
 	feed.queue_free()
 	console.queue_free()
 	await process_frame

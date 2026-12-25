@@ -20,17 +20,23 @@ const BAR_GAP: float = 7.0
 ## How many characters of a line are said; a longer one ends in "…".
 const LONGEST: int = 90
 
-## [{text, colour (Color), born, count}], newest last.
 var lines: Array[Dictionary] = []
 var _clock: float = 0.0
+var _bold_font: FontVariation = null
 
 func _init() -> void:
 	name = "HighlightNotice"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_process(false)
 
-## Says `text` in `colour` ("#rrggbb", "" for the HUD's text colour).
-func add(text: String, colour: String = "") -> void:
+func bold_face(base: Font) -> Font:
+	if _bold_font == null or _bold_font.base_font != base:
+		_bold_font = FontVariation.new()
+		_bold_font.base_font = base
+		_bold_font.variation_embolden = 0.55
+	return _bold_font
+
+func add(text: String, colour: String = "", duration: float = LIFETIME, bold: bool = false) -> void:
 	var words: String = text.strip_edges()
 	if words.is_empty():
 		return
@@ -42,16 +48,24 @@ func add(text: String, colour: String = "") -> void:
 		if line["text"] == words:
 			line["count"] = int(line["count"]) + 1
 			line["born"] = _clock
+			line["colour"] = shade
+			line["lifetime"] = duration
+			line["bold"] = bold
 			lines.erase(line)
 			lines.append(line)
 			queue_redraw()
 			set_process(true)
 			return
-	lines.append({"text": words, "colour": shade, "born": _clock, "count": 1})
+	lines.append({"text": words, "colour": shade, "born": _clock, "count": 1, "lifetime": duration, "bold": bold})
 	while lines.size() > MOST:
 		lines.pop_front()
 	queue_redraw()
 	set_process(true)
+
+func clear() -> void:
+	lines.clear()
+	queue_redraw()
+	set_process(false)
 
 ## The words of a row: the line, "×N" after it when it came again.
 static func words_of(line: Dictionary) -> String:
@@ -62,12 +76,17 @@ static func words_of(line: Dictionary) -> String:
 func advance(delta: float) -> void:
 	_clock += delta
 	var kept: Array[Dictionary] = []
+	var animating: bool = false
 	for line: Dictionary in lines:
-		if _clock - float(line["born"]) < LIFETIME:
+		var lifetime: float = float(line.get("lifetime", LIFETIME))
+		var age: float = _clock - float(line["born"])
+		if lifetime <= 0.0 or age < lifetime:
 			kept.append(line)
+			if lifetime > 0.0 or age < FLASH:
+				animating = true
 	lines = kept
 	queue_redraw()
-	if lines.is_empty():
+	if not animating:
 		set_process(false)
 
 ## Its frame's work, named in the long-frame log (FrameBudget.begin()).
@@ -90,13 +109,15 @@ func kept_clear() -> Array[Rect2]:
 	return rows
 
 func _draw() -> void:
-	var font: Font = get_theme_default_font()
+	var base_font: Font = get_theme_default_font()
 	var type: int = HudStyle.TITLE_SIZE
 	var y: float = 0.0
 	for index: int in range(lines.size() - 1, -1, -1):
 		var line: Dictionary = lines[index]
+		var font: Font = bold_face(base_font) if bool(line.get("bold", false)) else base_font
 		var age: float = _clock - float(line["born"])
-		var alpha: float = clampf((LIFETIME - age) / FADE, 0.0, 1.0)
+		var lifetime: float = float(line.get("lifetime", LIFETIME))
+		var alpha: float = 1.0 if lifetime <= 0.0 else clampf((lifetime - age) / FADE, 0.0, 1.0)
 		var colour: Color = line["colour"]
 		if age < FLASH:
 			colour = colour.lightened(0.35 * (1.0 - age / FLASH))

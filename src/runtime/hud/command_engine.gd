@@ -57,7 +57,7 @@ const RAW: Array[String] = ["alias", "bind", "list", "prompt", "send", "unalias"
 	"action", "unaction", "level", "unlevel", "mark", "unmark", "reaction", "unreaction", "event", "unevent", "gd", "in", "at"]
 const TIMERS: Array[String] = ["in", "at"]
 const BRANCHES: Array[String] = ["if", "else"]
-const NEVER_SENDS: Array[String] = ["show", "audio", "quick", "unquick", "in", "at"]
+const NEVER_SENDS: Array[String] = ["notice", "banner", "status", "audio", "quick", "unquick", "in", "at"]
 enum Branch { NONE, TAKEN, OPEN }
 const KEEPS_COMMANDS: Dictionary[String, bool] = {"quick": true, "aim": false}
 const KEPT: String = "@kept"
@@ -82,7 +82,7 @@ const BUILT_INS: Dictionary[String, String] = {
 		+ " alert belong to their settings) · #list lists them",
 	"button": "#button [-char] [-slot N] [-icon NAME] label=command: a button, moved onto the action bar once (-slot N: into slot N; -icon none: no icon) · #button |name: a section · #button lists them",
 	"unbutton": "#unbutton [-char] label",
-	"print": "#print TEXT: a line for the player alone, its variables filled in (#print --[ Cloak: $cloak); never sent",
+	"print": "#print [-to TAB] [COLOUR] [bold] [TEXT]: print TEXT (in an action, the matched line) to the Log or TAB (log, comms, combat, group, info); never sent",
 	"action": "#action [-char] [>label] PATTERN={COMMANDS}: run COMMANDS when a line of MUME's matches"
 		+ " ($1..$9 one word, &1..&9 any text, ^ at the start; $0 the line) · #action +label / -label: on, off, !label: the other way · #action lists them",
 	"unaction": "#unaction [-char] label|PATTERN",
@@ -948,7 +948,11 @@ func client_command(name: String, args: String, context: Dictionary) -> void:
 		"list": _list(args)
 		"button": _button(args)
 		"unbutton": _unbutton(args)
-		"print": said.emit(args, false)
+		"print":
+			if handlers.has("print"):
+				handlers["print"].call(args, context)
+			else:
+				said.emit(args, false)
 		"help": _help(args)
 		"include": _include(args, true)
 		"uninclude": _include(args, false)

@@ -276,7 +276,7 @@
         "#action ^You are thirsty=drink water",
         "#bind F9=kill $target",
         "#gag ^You hear",
-        "#action ^&1 tells you=#show notice",
+        "#action ^&1 tells you=#notice",
         "#var -char cloak=grey cloak"
       ],
       "picture": "res://assets/guide/the_built_in_client.webp",

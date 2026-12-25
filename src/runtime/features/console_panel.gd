@@ -602,16 +602,16 @@ func write_viewed(title: String, text: String) -> void:
 	var note: String = "· viewed: %s (whole in the Transcript)" % title
 	write_log_note(note, "", {"plain": note, "text": note, "local": true, "route": "log", "source": "viewer", "tags": ["client"]})
 
-func write_reply(text: String, color: String = "") -> void:
+func write_reply(text: String, color: String = "", bold: bool = false) -> void:
 	write_notice(text, color)
 	write_log_note(text, color, {"plain": text, "text": text, "local": true, "route": "log", "source": "client command",
-		"tags": ["client"]})
+		"tags": ["client"]}, bold)
 
-func write_status(words: String, color: String = "") -> void:
+func write_status(words: String, color: String = "", bold: bool = false) -> void:
 	if words.is_empty():
 		return
 	write_log_note(words, color, {"plain": words, "text": words, "local": true, "route": "log", "source": "status",
-		"tags": ["client"]})
+		"tags": ["client"]}, bold)
 
 func echo(text: String, color: String = "") -> void:
 	line_shown.emit(text)
@@ -666,8 +666,8 @@ func add_log_entry(tab: String, entry: Dictionary) -> void:
 	else:
 		write_highlighted(tab, text, style)
 
-func write_log_note(text: String, color: String = "", entry: Dictionary = {}) -> void:
-	write_log(sorted_line(text, color if not color.is_empty() else HudStyle.markup_colour(&"text_dim")), entry)
+func write_log_note(text: String, color: String = "", entry: Dictionary = {}, bold: bool = false) -> void:
+	write_log(sorted_line(text, color if not color.is_empty() else HudStyle.markup_colour(&"text_dim"), bold), entry)
 
 
 signal auto_filter_changed
@@ -967,21 +967,23 @@ func write_highlighted(tab: String, text: String, style: Dictionary) -> void:
 	elif not line.is_empty():
 		append_to(tab, line)
 
-func write_to(tab: String, text: String, color: String = "") -> void:
+func write_to(tab: String, text: String, color: String = "", bold: bool = false) -> void:
 	if not _store.has(tab):
 		return
-	var line: String = sorted_line(text, color)
+	var line: String = sorted_line(text, color, bold)
 	if tab == "log":
 		write_log(line, {})
 	elif not line.is_empty():
 		append_to(tab, line)
 
-func sorted_line(text: String, color: String = "") -> String:
+func sorted_line(text: String, color: String = "", bold: bool = false) -> String:
 	var trimmed: String = AnsiText.trim(text.replace("\r", ""))
 	if trimmed.is_empty():
 		return ""
 	_sorted_ansi.reset()
 	var line: String = _sorted_ansi.to_bbcode(trimmed)
+	if bold:
+		line = "[b]%s[/b]" % line
 	return "[color=%s]%s[/color]" % [color, line] if not color.is_empty() else line
 
 func highlighted_line(text: String, style: Dictionary) -> String:

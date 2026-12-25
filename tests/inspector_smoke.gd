@@ -345,7 +345,7 @@ func line_is_traced() -> void:
 	link.wire_passed.emit(MumeLink.FROM_MUME, 0, first.to_utf8_buffer())
 	link.wire_read.emit(first.length(), rest.length(), 21, 1000.2514)
 	link.wire_passed.emit(MumeLink.FROM_MUME, first.length(), rest.to_utf8_buffer())
-	for rule: String in ["#action BASHED={#show notice Get up!}", "#mark BASHED=red", "#gag lamplighter", "#reaction comm.tell zone=toast"]:
+	for rule: String in ["#action BASHED={#notice Get up!}", "#mark BASHED=red", "#gag lamplighter", "#reaction comm.tell zone=toast"]:
 		app.commands.run_typed(rule)
 	await settle()
 	link.origin = {"cause": "line", "from": 0, "to": whole.size(), "since": 0, "t": 1000.252}

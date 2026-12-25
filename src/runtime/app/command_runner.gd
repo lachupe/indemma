@@ -17,7 +17,7 @@ signal config_imported(files: PackedStringArray)
 #
 # The built-ins, by group (spec, "Built-in commands"): Things #target #assist #rescue #select #card #take #examine; Moving #walk #ghost #goto; Camera #view #turn
 # Windows #window #dismiss #leave #back #menu; Text
-# #print #show #prompt #send; Rules #alias #action #gag #bind #var #button #import #export #reload #rules #help (and their #un...);
+# #print #notice #banner #status #prompt #send; Rules #alias #action #gag #bind #var #button #import #export #reload #rules #help (and their #un...);
 # Slots #slot #unslot; Project #createticket; Developer #dev #collect #scouting #socials.
 
 ## The explorer's ports (Contexts, ARCH.17): the HUD, the console, the figures, the body's eyes and the viewport.
@@ -215,8 +215,10 @@ func _init(explorer_ports: Contexts) -> void:
 	add("unquick", QuickButtons.UNQUICK_HELP, unquick, "Slots", "Remove a quick button")
 	add("calls", "#calls: the group's six calls (flee, rescue, disengage, wait, ride, go) in a list over the fight bar; again closes it",
 		func(_a: String, _c: Dictionary) -> void: toggle_calls(), "Group", "Calls")
-	add("show", "#show ZONE [TEXT]: TEXT (in an action, the line it matched where none is given) shown in ZONE: log, comms, combat,"
-		+ " group, info (the console's tabs), notice (beside the player frame), banner (over the fight band), status (the status line)", show, "Text", "Show")
+	engine.handlers["print"] = print_line
+	add("notice", "#notice [-for SECONDS] [-clear] [COLOUR] [bold] [TEXT]: show TEXT beside the player frame (default 4s; -for 0 stays until #notice -clear)", notice_line, "Text", "Notice")
+	add("banner", "#banner [-for SECONDS] [-clear] [COLOUR] [bold] [TEXT]: show TEXT over the fight band (default 4s; -for 0 stays until #banner -clear)", banner_line, "Text", "Banner")
+	add("status", "#status [-clear] [COLOUR] [bold] [TEXT]: show TEXT on the status line (-clear empties it)", status_line, "Text", "Status")
 	add("audio", AudioCommand.help_lines(), func(args: String, _c: Dictionary) -> void:
 		var reply: AudioCommand.Reply = audio.run(args)
 		engine.said.emit(reply.text, reply.bad), "Sound", "Audio")
@@ -310,20 +312,44 @@ func quick_reply(reply: QuickButtons.Reply) -> void:
 	if not reply.text.is_empty():
 		engine.said.emit(reply.text, reply.bad)
 
-## Where #show puts its line (FEAT.368), made with the HUD's places once they are there.
 var zones := OutputZones.new()
 
-## #show ZONE [TEXT]: TEXT in a zone of the HUD; in an action with no TEXT the line it matched ($0). Shows only.
-func show(args: String, context: Dictionary) -> void:
+func bind_zones() -> void:
 	zones.console = ports.ui.console
 	if ports.ui.hud != null:
-		zones.notice = func(text: String) -> void: ports.ui.hud.highlight_notice.add(text)
-		zones.banner = func(text: String) -> void: ports.ui.hud.group_calls().show_banner(text)
-	zones.status = func(text: String) -> void:
-		ports.ui.status.say(text)
-	var why: String = zones.run(args, context)
+		zones.notice = func(text: String, colour: String, duration: float, bold: bool) -> void:
+			ports.ui.hud.highlight_notice.add(text, colour, duration, bold)
+		zones.notice_clear = func() -> void: ports.ui.hud.highlight_notice.clear()
+		zones.banner = func(text: String, colour: String, duration: float, bold: bool) -> void:
+			ports.ui.hud.group_calls().show_banner(text, colour, duration, bold)
+		zones.banner_clear = func() -> void: ports.ui.hud.group_calls().clear_banner()
+	zones.status = func(text: String, colour: String, bold: bool) -> void:
+		ports.ui.status.say(text, colour, bold)
+	zones.status_clear = func() -> void: ports.ui.status.clear()
+
+func print_line(args: String, context: Dictionary) -> void:
+	bind_zones()
+	var why: String = zones.run_print(args, context)
 	if not why.is_empty():
-		engine.said.emit("#show: " + why + ".", true)
+		engine.said.emit("#print: " + why + ".", true)
+
+func notice_line(args: String, context: Dictionary) -> void:
+	bind_zones()
+	var why: String = zones.run_notice(args, context)
+	if not why.is_empty():
+		engine.said.emit("#notice: " + why + ".", true)
+
+func banner_line(args: String, context: Dictionary) -> void:
+	bind_zones()
+	var why: String = zones.run_banner(args, context)
+	if not why.is_empty():
+		engine.said.emit("#banner: " + why + ".", true)
+
+func status_line(args: String, context: Dictionary) -> void:
+	bind_zones()
+	var why: String = zones.run_status(args, context)
+	if not why.is_empty():
+		engine.said.emit("#status: " + why + ".", true)
 
 ## A Prompted field's Enter: its Command with the text as $0, $1 ... A definition (a Client command that keeps its
 ## arguments as written, `#prompt alias: #alias $0`, the alias row's `#button $0`) takes the text as it was typed:

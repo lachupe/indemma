@@ -185,7 +185,11 @@ func rule_rows() -> Dictionary[String, Array]:
 		"unalias": [{"line": "#unalias hh", "holds": func() -> bool: return engine.alias_of("hh").is_empty()}, {"line": "hh", "sends": ["hh"]}],
 		"var": [{"line": "#var cloak=grey", "holds": func() -> bool: return engine.vars.get("cloak") == "grey"},
 			{"line": "wear $cloak", "sends": ["wear grey"]}],
-		"print": [{"line": "#print a $cloak cloak", "holds": func() -> bool: return said == ["a grey cloak"]}],
+		"print": [{"line": "#print a $cloak cloak", "holds": func() -> bool: return "\n".join(app.console.lines_of("log")).contains("a grey cloak")},
+			{"line": "#print -to comms cyan bold hi all", "holds": func() -> bool:
+				var text: String = "\n".join(app.console.lines_of("comms"))
+				return text.contains("hi all") and text.contains(LineFates.PALETTE["cyan"]) and text.contains("[b]")},
+			{"line": "#print -to nope hi", "bad": true}],
 		"unvar": [{"line": "#unvar cloak", "holds": func() -> bool: return not engine.vars.has("cloak")}],
 		"bind": [{"line": "#bind F9=look", "holds": func() -> bool: return engine.core.bindings.values().has("look")}],
 		"unbind": [{"line": "#unbind F9", "holds": func() -> bool: return not engine.core.bindings.values().has("look")}],
@@ -290,9 +294,17 @@ func play_rows() -> Dictionary[String, Array]:
 			{"line": "#view high", "holds": func() -> bool: return app.camera_controller.mode() != CameraController.THIRD_PERSON}],
 		"calls": [{"line": "#calls", "holds": func() -> bool: return app.hud.group_calls().is_open()},
 			{"line": "#calls", "holds": func() -> bool: return not app.hud.group_calls().is_open()}],
-		"show": [{"line": "#show banner Flee now", "holds": func() -> bool: return app.hud.group_calls().banner_text() == "Flee now"},
-			{"line": "#show comms hi all", "holds": func() -> bool: return "\n".join(app.console.lines_of("comms")).contains("hi all")},
-			{"line": "#show nope hi", "bad": true}],
+		"notice": [{"line": "#notice -for 10 red bold Watch out", "holds": func() -> bool:
+				return not app.hud.highlight_notice.lines.is_empty() and str(app.hud.highlight_notice.lines[-1]["text"]) == "Watch out" and float(app.hud.highlight_notice.lines[-1]["lifetime"]) == 10.0 and bool(app.hud.highlight_notice.lines[-1]["bold"])},
+			{"line": "#notice -clear", "holds": func() -> bool: return app.hud.highlight_notice.lines.is_empty()},
+			{"line": "#notice -for nope hi", "bad": true}],
+		"banner": [{"line": "#banner -for 0 orange Flee now", "holds": func() -> bool:
+				return app.hud.group_calls().banner_text() == "Flee now" and is_inf(app.hud.group_calls().banner_until)},
+			{"line": "#banner -clear", "holds": func() -> bool: return app.hud.group_calls().banner_text().is_empty()},
+			{"line": "#banner -for -1 hi", "bad": true}],
+		"status": [{"line": "#status green Ready", "holds": func() -> bool:
+				return app.contexts.ui.status.text == "Ready" and app.contexts.ui.status.text_colour == LineFates.PALETTE["green"]},
+			{"line": "#status -clear", "holds": func() -> bool: return app.contexts.ui.status.text.is_empty()}],
 		"send": [{"line": "#send say $mob; look", "sends": ["say $mob", "look"]}],
 		"prompt": [{"line": "#prompt tell: tell Bob $0", "holds": answered}],
 	}

@@ -9,7 +9,7 @@ Indemma renders MUME in 3D and provides structured controls old clients did not 
 - **Camera & views:** `#view high`, `#view third`, `#view first`, `#view next`, `#view prev`, `#turn left`, `#turn right`, `#walk forward|back|left|right|up|down`, `#ghost <dir>|home`, `#cycle view`, `#mode log|transcript`
 - **Windows & overlays:** `#window map`, `#window inventory`, `#window sheet`, `#window keymap`, `#window grid`, `#window line`, `#back`, `#dismiss`, `#peek stat`
 - **Action bar, quick bar & HUD:** `#slot N` (press action cell 1–13 or bind skills/spells/aliases into Slots & Quick), `#quick LABEL=COMMAND`, `#button [-icon NAME] LABEL=COMMAND`, `#calls`
-- **Targets, doors & custom notices:** `#target [next|prev|ally|NAME]`, `#var door=...`, `#rescue worst`, `#show notice TEXT` (pop-up floating notice / alert), `#print TEXT`
+- **Targets, doors & custom notices:** `#target [next|prev|ally|NAME]`, `#var door=...`, `#rescue worst`, `#notice TEXT` (pop-up floating notice / alert), `#print TEXT`
 - **Live structured data & 3D clicks:** Read-only `$gmcp.<Package>.<field>`, `$map.door.<dir>`, `$map.door`, `$target`, `$door`, `$follower`, `$me`. Mouse clicks on 3D entities work directly via `#bind Left on mob=...`, `Double Left on mob=...`, `Right on item=...`, `Left on door=...` (with `$mob`, `$player`, `$item`, `$door`, `$room`).
 - **Trigger timing & combos:** `press:KEY`, `release:KEY`, `hold:KEY`, two-key chords like `W+E`, and UI contexts `play:`, `text:`, `dialog:`, `global:`.
 

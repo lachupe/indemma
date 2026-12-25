@@ -664,9 +664,12 @@ func fight_keys() -> FightKeys:
 func notice() -> ActionNotice:
 	return singleton(ActionNotice, Mount.BASE) as ActionNotice
 
-func show_status(words: String, _colour: String) -> void:
-	if not words.is_empty():
-		notice().say(words, ActionNotice.STATUS_SECONDS, HudStyle.ink(null, &"text"), true)
+func show_status(words: String, colour: String, bold: bool = false) -> void:
+	if words.is_empty():
+		notice().say("", ActionNotice.STATUS_SECONDS, HudStyle.ink(null, &"text"), true, false)
+		return
+	var tint: Color = HudStyle.told(colour, HudStyle.ink(null, &"text")) if not colour.is_empty() else HudStyle.ink(null, &"text")
+	notice().say(words, ActionNotice.STATUS_SECONDS, tint, true, bold)
 
 func group_calls() -> GroupCalls:
 	return singleton(GroupCalls, Mount.BASE) as GroupCalls

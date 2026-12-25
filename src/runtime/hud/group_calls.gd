@@ -454,28 +454,38 @@ func show_call(call: Dictionary, answer: Reactions.Answer) -> void:
 			if hud != null:
 				hud.reaction_places.show(answer.zone, words_of(call), answer.colour)
 
-## A line shown in the banner as a leader's call is, for BANNER_SECONDS (`#show banner TEXT`, FEAT.368: an action's
-## zone). It shows only; nothing is sent.
-func show_banner(text: String, colour: String = "") -> void:
+func show_banner(text: String, colour: String = "", duration: float = BANNER_SECONDS, bold: bool = false) -> void:
 	told.emit(text, colour)
 	banner.text = text
-	banner_until = now() + BANNER_SECONDS
-	paint(banner, colour)
+	banner_until = INF if duration <= 0.0 else now() + duration
+	paint(banner, colour, bold)
+	refresh_shown()
+
+func clear_banner() -> void:
+	banner.text = ""
+	banner_until = -INF
 	refresh_shown()
 
 func show_line(text: String, colour: String = "") -> void:
 	told.emit(text, colour)
 	line.text = text
 	line_until = now() + BANNER_SECONDS
-	paint(line, colour)
+	paint(line, colour, false)
 	refresh_shown()
 
-static func paint(label: Label, colour: String) -> void:
+static func paint(label: Label, colour: String, bold: bool = false) -> void:
 	if colour.is_empty():
 		HudStyle.tint(label, &"warning")
 	else:
 		HudStyle.unfollow(label)
 		label.add_theme_color_override("font_color", HudStyle.told(colour, HudStyle.ink(label, &"warning")))
+	if bold:
+		var face := FontVariation.new()
+		face.base_font = label.get_theme_default_font()
+		face.variation_embolden = 0.55
+		label.add_theme_font_override("font", face)
+	else:
+		label.remove_theme_font_override("font")
 
 ## The banner's words while it shows, else "".
 func banner_text() -> String:
