@@ -299,7 +299,7 @@ static func slopes(plot: Dictionary) -> bool:
 	return drawn.size() == 2 and (drawn[1] as PackedFloat32Array).size() == ReliefMaths.GRID_SIZE
 
 static func join_slope(corners: PackedFloat32Array, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
-		plot: Dictionary, e: Dictionary, per: int, origin: Vector3i) -> void:
+		plot: Dictionary, e: Dictionary, per: int, origin: Vector3i, _floors: Array = []) -> void:
 	var drawn: Array[PackedFloat32Array] = []
 	drawn.assign(plot["drawn_relief"])
 	var rect: Rect2 = plot["rect"]
