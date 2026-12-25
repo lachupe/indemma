@@ -162,7 +162,22 @@ class PerfTourProof(unittest.TestCase):
         self.assertIn("visible, with something to draw, in the camera's view", out)
         self.assertIn("not observed", out)
 
-    def test_mesh_canvas_and_specialization_rises_are_shown_not_red(self) -> None:
+    def test_every_source_compiled_in_play_is_red(self) -> None:
+        for source in ("canvas", "mesh", "specialization"):
+            warm = PROOF_WARM.replace("canvas=0", "canvas=0 mesh=0 specialization=0").replace("%s=0" % source, "%s=2" % source)
+            code, _, err = self.prove("", warm)
+            self.assertEqual(code, 1)
+            self.assertIn("%s pipelines compiled in play: 2" % source.upper(), err)
+
+    def test_the_catalogue_lists_each_compile_by_source_and_kind(self) -> None:
+        line = ("SHADER phase=play_compile ms=1 frame=2 room=p_lava:%d frame_ms=20.0 canvas=0 mesh=0 surface=%d draw=0 specialization=1 "
+                "fog=1 vfog=0 shadows=high arrived=1 kinds=res://a/lava.gdshader#3#3#0[new=0,by=lava_pool.gd]\n")
+        code, out, err = self.prove(line % (1, 2) + line % (2, 3))
+        self.assertEqual(code, 1)
+        self.assertIn("catalogue surface=5 specialization=2 places=p_lava:1,p_lava:2 kinds=lava.gdshader#3#3#0", out)
+        self.assertIn("compiled after the warm-up", err)
+
+    def test_mesh_canvas_and_specialization_rises_are_listed_by_place(self) -> None:
         rise = "OTHER_RISE run place=p_lava:96690 mesh=2 canvas=1 specialization=3\n"
         code, out, err = self.prove(rise + "OTHER_RISE run place=between_start_and_first_leg:1 mesh=1 canvas=0 specialization=0\n",
                                     PROOF_WARM + " rise_mesh=3 rise_canvas=1 rise_specialization=3")
@@ -185,10 +200,11 @@ class PerfTourProof(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             log, out = os.path.join(folder, "godot.log"), os.path.join(folder, "tour.txt")
             with open(log, "w") as file:
-                file.write("PROOF_FAIL run leg=a reason=x\nOTHER_RISE run place=a:1 mesh=1 canvas=0 specialization=0\nSCRIPT ERROR: bad\nnoise\n")
+                file.write("SHADER phase=play_compile ms=1\nSHADER phase=bind ms=1\n"
+                           "PROOF_FAIL run leg=a reason=x\nOTHER_RISE run place=a:1 mesh=1 canvas=0 specialization=0\nSCRIPT ERROR: bad\nnoise\n")
             perf_tour.extract(SimpleNamespace(log=log, out=out))
             with open(out) as file:
-                self.assertEqual(len(file.read().splitlines()), 3)
+                self.assertEqual(len(file.read().splitlines()), 4)
 
     def test_the_script_refuses_legs_with_every_place(self) -> None:
         done = subprocess.run(["bash", os.path.join(ROOT, "tools", "perf_tour.sh"), "--mode=gpu", "--every-place", "--legs=p_lava"],
