@@ -1,4 +1,4 @@
-# tier: map own
+# tier: fast own
 extends "res://tests/test_support.gd"
 
 # FIX.1667: the roofed sky keeps a residual sun and a lid casts no shadow (and goes away over the body), so the floor of a
