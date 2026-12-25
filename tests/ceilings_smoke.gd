@@ -143,7 +143,7 @@ func run() -> void:
 		seen.wall_kit = each[2]
 		var made := room(each[0], "INDOORS", "Stone walls.", "NO_SUNDEATH", [int(each[0]) * 3, 0, 0])
 		houses.index_room(made)
-		looks.set_room_entry(each[0], {"masonry": "worked", "materials": {"walls": each[1]}})
+		looks.set_room_entry(each[0], {"masonry": "worked", "materials": {"walls": each[1], "how": {"walls": "stated"}}})
 		check_eq(RoomCeiling.stone_picture(seen, houses, looks, RoomCeiling.VAULT, "", false), each[3], "A vault over walls '%s' (kit '%s') has the small-stone picture '%s'" % [each[1], each[2], each[3]])
 		seen.free()
 	var seen_room := MapRoomView.new()
