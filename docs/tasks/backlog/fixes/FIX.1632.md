@@ -152,3 +152,11 @@ fix/tharbad-walls-1632-1224@cad544d801: main merged after nb1224c, rule renumber
 - remaining: Pictures of 11502, 11503, 11576 on the bake's own world (11502 west is a house side now); block E's yard wall from House kit
 - source: <storage>/topics/drystone-wall-1224/review.md, Fourth review
 - recorded_by: 1c9c0a5b-a3d6-5222-8cf4-0f91579be282
+
+## Note 2026-12-25, gate on House kit's merge
+
+fix/tharbad-walls-1632-1224 @ a094629660 contains land/housekit-next-1225 @ 3c23954bda; candidate for merge/bake-1225. way_object_smoke's made-up
+cover now uses the pieces the bake lays. Red until baked, all from the side file's schema 3 to 4: side_draw_smoke, side_dial_smoke,
+side_one_drawer_smoke, most likely borders_smoke; ceilings_smoke and props_smoke run over their time because SidePieces.of() reads and refuses the old
+file again on every query (35 rooms 119 s against 2.6 s). Proposal, not done: remember the refusal, and say it once in the log.
+After the bake: these six green, pictures of 11502, 11503 and 11576.
