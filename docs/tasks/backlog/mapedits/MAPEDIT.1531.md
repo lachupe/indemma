@@ -114,7 +114,12 @@ _Read at intake on 2026-12-25 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- Why the room is drawn so is answered in one sentence in this ticket.
+Capture rooms: 101674, 101675, 101676
+- All three rooms read as one people (orcish) and one kit.
+- 101674 and 101675 are closed over as one underground place: dirt walls, rocky ceiling with stones and debris, no open box and no loose dark block.
+- 101676 stands as the tower above them; the way in from 101581 north is unchanged.
+- The other mixed instances are listed in a note for the rule ticket; none is changed here.
 
 ## Processing and acceptance
 
