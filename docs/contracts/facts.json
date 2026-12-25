@@ -8835,6 +8835,41 @@
    "state": "settled"
   },
   {
+   "id": "start.heap_return",
+   "sees": "freed memory is given back to the system once, as the start settles while the Loading screen stands, never while a character is in the game",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/heap_return.gd:give_back",
+   "record": "user://logs/startup.jsonl (heap_return on the settled line: state, rss and swap before and after, ms)",
+   "readers": [
+    "src/runtime/app/startup_watch.gd",
+    "src/runtime/core/startup_monitor.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "HeapTrim",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/heap_return.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.2 (one caller)",
+     "sample": [
+      "ClassDB.instantiate(&\"HeapTrim\")"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/heap_return_smoke.gd"
+   ],
+   "drawn_check": "tests/heap_return_smoke.gd (called once as the start settles, not in the game, a missing class is harmless)",
+   "ticket": "PERF.2",
+   "state": "settled"
+  },
+  {
    "id": "start.warm_kinds",
    "sees": "which shader kinds the warm-up compiles before the world is shown: figures, catalogues, what each owner's warm_drawn() says it draws, and the headless walk (ADR 0271, PERF.126)",
    "stage": "tools",
