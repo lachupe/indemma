@@ -67,3 +67,7 @@ Blockers / unverified: <explicit, or none>
 ## House kit 2026-12-25
 
 Assigned to House kit. In work on fix/fornost-home-911-1225.
+
+## Where the big door comes from, 2026-12-25 (House kit; not cured)
+
+Found by reading the edge table (data/world/edges.json.gz), not by a picture: the hut is gem.swanfleet-cabin (houses_small_cabin at part scale 0.6: 3.3 m high, its own plank door 1.36 x 2.26 m). The big arched door is not the hut's: edge 11792:west|11794:east carries the mannish gate arch opening 2.75 x 3.4 m (the gem blanks the doorway piece, bake/sockets/gem_fronts.py, but keeps the opening), and the door 11473:west (the cottage's hidden way, secret true) hangs the mannish kit leaf (WallKits.leaf_of()) in that same 2.75 x 3.4 arch; nothing scales either to the gem's model. So a leaf 3.4 m high stands against a hut 3.3 m high. Rule still to build, in the game or the bake where a gem-owned way's leaf is sized: a leaf is never higher than the gem's wall (3.3 m here) and scales with the model, and a hidden way's leaf shows nothing before it is found (the picture shows a leaf at a way marked secret: check that too). Needs a Godot run to confirm which node draws it; no code changed. Other gems with part scale below 1 and a way door: to list once the rule has a place.
