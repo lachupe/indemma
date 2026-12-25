@@ -12,12 +12,13 @@ topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd"
 track: "UX & UI track"
-implementers: ["92f36bc5", "Guide update"]
 stage: "in-progress"
 branch: "feat/guide-pages-1-1225"
 worktree: "mume3d-guide-pages-1"
 stage_note: "Add 4 new guide pages: finding_your_way, fighting, help_with_keys, report_a_problem"
 assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-pages-1", "branch": "feat/guide-pages-1-1225", "started": "2026-12-25T19:28:38Z"}
+implementers: ["92f36bc5", "Guide update"]
+review: {"reviewer": "indemma-reviewer (4893da4f)", "day": "2026-12-25", "sha": "42ea60fb3b", "verdict": "land", "check": ["guide_smoke"], "source": "subagent 4893da4f-055f-449b-bc99-29995365119f", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.790 — Guide new pages (Part 1): Finding your way, Fighting, Help with keys, and Reporting a problem
@@ -61,3 +62,13 @@ Implemented: pending render, review, and gate.
 Validation: pending.
 Next action: render the 4 new `.webp`s, verify by eye, review, gate via `rented.sh`, and hand over.
 Blockers / unverified: none
+
+## Independent review 2026-12-25 · 42ea60fb3b · indemma-reviewer (4893da4f)
+
+- reviewer: indemma-reviewer (4893da4f)
+- day: 2026-12-25
+- sha: 42ea60fb3b
+- verdict: land
+- check: guide_smoke
+- source: subagent 4893da4f-055f-449b-bc99-29995365119f
+- recorded_by: unregistered
