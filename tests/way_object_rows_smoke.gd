@@ -149,6 +149,13 @@ func house_sides_close(catalogue: MapCatalogue, records: WayRecords) -> void:
 				open.append("%s %s %s planned=%s arch=%s unseen=%s seen=%s" % [key, f, row.get("drawer", ""), catalogue.layout.ground.building_sockets.has(room),
 						pieces.entrances.has(edge), pieces.covered_rooms(catalogue, edge), SidePieces.shared_viewers(catalogue,
 						PackedStringArray(SidePieces.sides_of(edge).map(func(one: Array) -> String: return str(one[0]))), HouseKitCrown.owned_in(PackedStringArray([room])))])
+	var probe: Dictionary = WayRecords.side_row(catalogue, "10991", Grid.SIDES.find("east"))
+	var probe_edge: String = pieces.key_of(edges, "10991", Grid.SIDES.find("east"))
+	print("probe key=%s row=%s house=%s planned=%s roofed=%s conceals=%s walled=%s draws=%s spans=%s course=%s hidden=%s closes=%s" % [probe_edge, probe.get("key"),
+			HouseDoor.house_on(catalogue.layout, "10991"), catalogue.layout.ground.building_sockets.has("10991"), HouseKitRoofs.roofed(catalogue.layout, "10991"),
+			DiscoveryPolicy.row_conceals(probe), HouseDoor.walled_up(catalogue, probe, "10991"), pieces.draws(probe_edge),
+			HouseDoor.laid_spans(catalogue, pieces, probe_edge), BuildingIndex.resolved(catalogue, "courses").has(probe_edge),
+			"-", "-"])
 	print("way_object_rows_smoke: %d hidden faces in a house wall with a hole, %d open before they are found" % [holed, open.size()])
 	for line: String in open:
 		print("  open: " + line)
