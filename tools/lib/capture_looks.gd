@@ -335,7 +335,10 @@ func web_line(id: String, holder: Node3D, meshes: Array[MeshInstance3D], trees: 
 		var up: Array = nearest_drawn(from, meshes, trees, true)
 		seen.append("side %s up %s" % [reading(side), reading(up)])
 	var floor_at: Vector3 = holder.global_position + Vector3.UP * 0.5
-	seen.append("floor under it: wall %s roof %s" % [reading(nearest_drawn(floor_at, meshes, trees, false)), reading(nearest_drawn(floor_at, meshes, trees, true))])
+	var ground: Array = nearest_drawn(floor_at + Vector3.UP * 6.0, meshes, trees, false, true)
+	var wall: Array = nearest_drawn(floor_at, meshes, trees, false)
+	var roof: Array = nearest_drawn(floor_at, meshes, trees, true)
+	seen.append("floor under it: ground %s wall %s roof %s" % [reading(ground), reading(wall), reading(roof)])
 	var tags: PackedStringArray = []
 	for key: String in ["side", "corner", "held", "tree", "item"]:
 		if holder.has_meta(key):
@@ -347,11 +350,11 @@ func web_line(id: String, holder: Node3D, meshes: Array[MeshInstance3D], trees: 
 func reading(hit: Array) -> String:
 	return "none" if hit.is_empty() else "%.2f (%s)" % [hit[0], hit[1]]
 
-func nearest_drawn(from: Vector3, meshes: Array[MeshInstance3D], trees: Dictionary, upward: bool) -> Array:
+func nearest_drawn(from: Vector3, meshes: Array[MeshInstance3D], trees: Dictionary, upward: bool, down: bool = false) -> Array:
 	var best: Array = []
 	var reach: float = WEB_ROOF if upward else WEB_REACH
-	var rays: Array[Vector3] = [Vector3.UP] if upward else []
-	if not upward:
+	var rays: Array[Vector3] = [Vector3.UP] if upward else ([Vector3.DOWN] if down else [])
+	if not upward and not down:
 		for k: int in range(WEB_RAYS):
 			rays.append(Vector3(cos(TAU * k / WEB_RAYS), 0.0, sin(TAU * k / WEB_RAYS)))
 	for mesh: MeshInstance3D in meshes:
