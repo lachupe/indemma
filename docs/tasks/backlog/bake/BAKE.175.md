@@ -10,11 +10,12 @@ verification: {"scenario": "No final way spot lies on a doorway of either room"}
 topic_plan: "self"
 fast_check: "a rule test on made-up rooms"
 deep_check: "quick gate"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/979-cabin-secret-side-1225"
 worktree: "mume3d-bf-979"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-979", "branch": "fix/979-cabin-secret-side-1225", "started": "2026-12-25T18:18:42Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "1d3cf08ac788", "verdict": "land", "check": ["test_way_doorways.py"], "remaining": "17 ground stairs (ground_ends.py never asks for doorways) and about 8 more; pictures of 13253 up and 13254 up after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-979.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # BAKE.175 — A way's corner is chosen by the lower room's doorways only
@@ -57,3 +58,15 @@ Blockers / unverified: <explicit, or none>
 ## Cause and acceptance
 
 Cause: bake/ways/shell_ways.py:94-103 (_spot) looks only at the doorways of the lower room (the upper room gives wall depths only, :121-123), so a ladder or stairs can land on the threshold of a doorway of the room above. Today's cases, same spot on base and on 77d20713b9: 112320 (hole on the threshold of its north doorway to 112321), 4020, 37847, 38112, 112172. Mending it moves ways that FIX.1355 does not judge, so it is its own rule. Acceptance: no final way spot of any of these five rooms lies on a doorway of either room it joins (a test on the kept store or a made-up pair, red on today's code); a room with no free corner says so (refusal) instead of keeping the first corner. Source: checks/morning/REVIEW-STAIRS.md (findings 1, 5) and SECOND LOOK point 2.
+
+## Independent review 2026-12-25 · 1d3cf08ac788 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 1d3cf08ac788
+- verdict: land
+- check: test_way_doorways.py
+- remaining: 17 ground stairs (ground_ends.py never asks for doorways) and about 8 more; pictures of 13253 up and 13254 up after the bake
+- source: storage/topics/bugfixing-1224b/review-independent-979.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
