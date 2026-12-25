@@ -200,4 +200,5 @@ def tops(side, base):
     print("WOVEN", {"mean_height": round(float(level.mean()), 3), "bare": round(float((high < -0.1).mean()), 3)})
 
 
-main()
+if __name__ == "__main__":
+    main()
