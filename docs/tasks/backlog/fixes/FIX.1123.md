@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "the tests named in this record"
 deep_check: "one bake or live check named in this record"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "verify-reviewer-1224", "model": "sonnet", "day": "2026-12-24", "sha": "eec265b3a277", "verdict": "hold", "check": ["test_props_bake.py"], "remaining": "port test_hanging_formations_have_no_floor_prop from a6086e13ea; six sky requests to the found-layer owner; bake and pictures", "source": "<storage>/verify-queue/review-green-1224.md", "holders": ["verify-reviewer-1224"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "fea62f5835", "verdict": "hold", "check": ["test_props_bake.py"], "remaining": "rows 8672 p0 and 119211; six sky requests; pictures after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1123.md", "holders": ["verify-reviewer-1224", "Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1123 — Place automatic props using the room's sky, terrain and reading
@@ -250,3 +250,16 @@ Branch fix/1123-refix-1224 @ eec265b3a2 (from main 95d38da78b), pushed, not land
 - source: <storage>/verify-queue/review-green-1224.md
 - holders: verify-reviewer-1224
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Independent review 2026-12-25 · fea62f5835 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: fea62f5835
+- verdict: hold
+- check: test_props_bake.py
+- remaining: rows 8672 p0 and 119211; six sky requests; pictures after the bake
+- source: storage/topics/bugfixing-1224b/review-independent-1123.md
+- holders: verify-reviewer-1224, Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
