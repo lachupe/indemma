@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "fixer-717"
+implementers: ["fixer-717"]
+stage: "in-progress"
+branch: "fix/717-compat-black-props-1226"
+worktree: "mume3d-bf-717"
+assignment: {"session": "fixer-717", "name": "fixer-717", "machine": "archalpha", "worktree": "mume3d-bf-717", "branch": "fix/717-compat-black-props-1226", "started": "2026-12-25T23:09:47Z"}
 ---
 
 # FIX.717 — Compatibility renderer: rocks, bushes and grass tufts on the land draw black, the land's rock and colour washed out
