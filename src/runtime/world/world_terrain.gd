@@ -5,7 +5,6 @@ const SHADER: Shader = preload("res://src/runtime/world/shaders/land.gdshader")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const LandPaintScript = preload("res://src/runtime/map/land_paint.gd")
 const WaterReachesScript = preload("res://src/runtime/world/water_reaches.gd")
-const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 const Ring0TilesScript = preload("res://src/runtime/world/ring0_tiles.gd")
 const LandRingsScript = preload("res://src/runtime/world/land_rings.gd")
 const RAMP_NEAR: float = 200.0
@@ -22,7 +21,6 @@ var surface: WorldSurfaceScript:
 var materials: Array[ShaderMaterial] = []
 var _near_bound: int = -1
 var _near_window: NearWindow = null
-var _said_local: Dictionary[String, bool] = {}
 var rings: Array[MeshInstance3D] = []
 var bound: Array[ShaderMaterial] = []
 var origin := Vector3i.ZERO
@@ -35,7 +33,6 @@ var focus_height: float = 0.0
 var noise_texture: ImageTexture
 var paint: LandPaintScript = LandPaintScript.new()
 var _mask_key: String = ""
-var _mask_whole_key: String = ""
 var _build_us: int = 0
 var _centre := Vector2.INF
 
@@ -48,13 +45,10 @@ var _horizon: MapHorizon
 var _grid: bool = false
 var _grid_soft: bool = false
 var _water_handed: int = -1
-var land_bake: Node = null
-var materials_unseen: Callable
 var far_levels: FarLevelsWindow = null
 var place: LandPlace = null
 var _place_bound: String = ""
 var _far_bound: String = ""
-var land_detail: String = ""
 var _ring0_cut: String = ""
 var _ring0_sub: int = RING0_SUB
 var ring0_tiles: Node3D = null
@@ -82,7 +76,6 @@ func _init() -> void:
 	takeup.ways = ways
 	takeup.adopt_chain = textures.adopt_chain
 	takeup.bind_mask = textures.bind_mask
-	takeup.mask_changed = mask_taken
 	takeup.hold_base = hold_base
 	takeup.spaces_index = GroundDiscovery.spaces_index
 
@@ -149,9 +142,6 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	window.surround.land_inputs = land_inputs
 	var made_noise: Variant = made.get("noise")
 	var made_paint: Variant = made.get("paint")
-	FrameBudget.begin(&"terrain.country")
-	show_country()
-	FrameBudget.end(&"terrain.country")
 	FrameBudget.begin(&"terrain.textures")
 	surface.textures()
 	FrameBudget.end(&"terrain.textures")
@@ -183,12 +173,9 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	else:
 		paint.take(surface)
 	FrameBudget.end(&"terrain.paint")
-	stats["paint_ms"] = paint.load_ms
-	LandBind.paint(materials, paint.near_texture)
 	stats["configure_ms"] = Time.get_ticks_msec() - started
 	FrameBudget.begin(&"terrain.push")
 	push()
-	land_changed()
 	FrameBudget.end(&"terrain.push")
 
 const RING0_SUB: int = 4
@@ -369,7 +356,6 @@ func ring0_cut_frame() -> void:
 	var cut: String = GraphicsSettings.live_land_mesh()
 	if cut != _ring0_cut:
 		_ring0_cut = cut
-		land_detail = ""
 		var tiled: bool = cut == "adaptive"
 		if tiled and ring0_tiles == null:
 			ring0_tiles = Ring0TilesScript.new()
@@ -406,38 +392,6 @@ func ring0_cut_frame() -> void:
 	var standing: GroundHeight = near_ground()
 	if standing != null:
 		standing.ring0_tiled = ring0_tiles != null
-
-func land_changed() -> void:
-	if land_bake != null:
-		land_bake.changed()
-
-func land_changed_in(cells: Array[Rect2], source: String) -> void:
-	if land_bake == null:
-		return
-	var region: Array[Rect2] = []
-	for rect: Rect2 in cells:
-		region.append(cells_xz(rect, origin))
-	var before: int = int(land_bake.stats["requeued"])
-	land_bake.changed_in(region)
-	if not _said_local.has(source) and not cells.is_empty():
-		_said_local[source] = true
-		print("WorldTerrain: the first local land change from %s: cells %s, world xz %s, %d units queued" % [source, cells,
-			region, int(land_bake.stats["requeued"]) - before])
-
-static func cells_xz(cells: Rect2, at: Vector3i) -> Rect2:
-	var west: float = (cells.position.x - float(at.x)) * Grid.SIZE
-	var north: float = -(cells.end.y - float(at.y)) * Grid.SIZE
-	return Rect2(west, north, cells.size.x * Grid.SIZE, cells.size.y * Grid.SIZE)
-
-static func grounds_cells(texels: Rect2i, west: int, north: int) -> Rect2:
-	return Rect2(west + texels.position.x - 0.5, north - texels.end.y + 0.5, texels.size.x, texels.size.y)
-
-func mask_taken(whole: bool, cells: Rect2) -> void:
-	if whole:
-		land_changed()
-	elif cells.has_area():
-		var region: Array[Rect2] = [cells]
-		land_changed_in(region, "the room mask's arrival")
 
 func near_ground() -> GroundHeight:
 	if surface == null or not surface.loaded or _land_catalogue == null or _land_catalogue.layout == null:
@@ -480,21 +434,13 @@ func follow_near(at: Vector2) -> void:
 		return
 	var cell := Vector2(at.x / Grid.SIZE + origin.x, -at.y / Grid.SIZE + origin.y)
 	var near: NearWindow = NearWindow.of(ground)
-	var before: Vector4 = near.rect() if near == _near_window else Vector4.ZERO
 	if near.follow(cell) or _near_bound != near.version:
-		var moved: bool = before.w > 0.5 and _near_bound == near.version - 1
 		_near_bound = near.version
 		_near_window = near
 		for each: ShaderMaterial in materials:
 			near.bind(each)
 		if water != null and water.material != null:
 			near.bind(water.material)
-		paint.follow(ground, surface)
-		LandBind.paint(materials, paint.near_texture)
-		if moved:
-			land_changed_in(LandHeight.near_changed(before, near.rect()), "the near window")
-		else:
-			land_changed()
 
 func follow_point(at: Vector2) -> void:
 	_followed = at
@@ -684,9 +630,7 @@ func update_mask_now(catalogue: MapCatalogue, window: MapWindow) -> void:
 		return
 	var started: int = Time.get_ticks_msec()
 	var started_usec: int = Time.get_ticks_usec()
-	var same_frame: bool = whole_key == _mask_whole_key
 	_mask_key = key
-	_mask_whole_key = whole_key
 	_build_us = 0
 	FrameBudget.begin(&"land.owned")
 	show_owned(catalogue)
@@ -699,11 +643,6 @@ func update_mask_now(catalogue: MapCatalogue, window: MapWindow) -> void:
 	count("base_us", Time.get_ticks_usec() - started_usec)
 	takeup.mask_texels = takeup.base.texels if rooms_drawn else 0
 	takeup.mask_cells = takeup.mask_texels / (MASK_TEXELS * MASK_TEXELS)
-	var local: bool = same_frame and not takeup.whole_pending()
-	var cells: Array[Rect2] = []
-	for rect: Rect2i in takeup.base.dirty:
-		if rect.has_area():
-			cells.append(grounds_cells(rect, surface.west, surface.north))
 	var handed: int = Time.get_ticks_usec()
 	FrameBudget.begin(&"land.upload")
 	textures.upload_grounds()
@@ -716,10 +655,6 @@ func update_mask_now(catalogue: MapCatalogue, window: MapWindow) -> void:
 	count("mask_updates")
 	takeup._frame_work_us += Time.get_ticks_usec() - started_usec - _build_us
 	textures.update_sight(catalogue)
-	if local:
-		land_changed_in(cells, "the grounds")
-	else:
-		land_changed()
 
 func settle_ground() -> void:
 	textures.upload_grounds()
@@ -739,7 +674,6 @@ func _exit_tree() -> void:
 		far_levels.release()
 	if place != null:
 		place.release()
-	LandBakeScript.drop(self)
 	QuitClock.mark("the land's jobs drained")
 
 func count(key: String, by: int = 1) -> void:
@@ -784,8 +718,6 @@ const COVER_ALL: int = GroundRaster.COVER_ALL
 const FOOT_BLEND: int = GroundRaster.FOOT_BLEND
 
 var land_inputs: LandInputsFile
-var land_texture: Texture2DArray
-var country: Image
 var _pictures: Dictionary = {}
 
 static func land_pictures(loaded: WorldSurfaceScript, inputs: LandInputsFile) -> Dictionary:
@@ -795,16 +727,6 @@ static func land_pictures(loaded: WorldSurfaceScript, inputs: LandInputsFile) ->
 
 func take_pictures(made: Dictionary) -> void:
 	_pictures = made
-
-func show_country() -> void:
-	land_texture = LandBind.land_of(land_inputs) if land_inputs != null else null
-	if land_texture != null:
-		LandBind.land_inputs(materials, land_texture)
-	var on: bool = land_texture != null and _land_catalogue != null and _land_catalogue.layout != null and _land_catalogue.layout.has_land()
-	if on:
-		country = land_inputs.country()
-	LandBind.country(materials, on, on and land_inputs.has_rock())
-	land_changed()
 
 func height_under(rect: Rect2) -> float:
 	var read: GroundHeight = _land_catalogue.layout.ground if _land_catalogue != null and _land_catalogue.layout != null else null
@@ -934,8 +856,6 @@ func drop_mask() -> void:
 	takeup.jobs.bump(GroundTakeup.GROUND_JOBS)
 	takeup.forget_mask()
 	takeup._whole = [true, true, true]
-	if land_bake != null:
-		(land_bake as LandBakeScript).forget()
 
 func empty_mask() -> PackedByteArray:
 	var bytes := PackedByteArray()

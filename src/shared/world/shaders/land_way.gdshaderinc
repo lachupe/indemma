@@ -39,10 +39,6 @@ vec4 road_stones(vec2 xz, int kind, int surface, int condition, float pixel, out
 	return road_stones_look(xz, kind, road_surface_wear(surface, condition), pixel, slope);
 }
 
-vec2 road_stones_parallax(vec2 xz, int kind, int surface, int condition, float pixel, vec3 to_eye, int steps) {
-	return road_stones_march(xz, kind, road_surface_wear(surface, condition), pixel, to_eye, steps);
-}
-
 float road_stones_blend(vec2 xz, int surface, int condition, int surface_b, int condition_b, float road_b, float pixel) {
 	int ka = road_stones_kind(surface, condition);
 	int kb = road_stones_kind(surface_b, condition_b);
