@@ -10,11 +10,12 @@ verification: {"scenario": "The named band fields and counters are gone and noth
 topic_plan: "self"
 fast_check: "search for the removed names"
 deep_check: "quick gate"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1742-plant-colour-test-1225"
 worktree: "mume3d-bf-1742"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1742", "branch": "fix/1742-plant-colour-test-1225", "started": "2026-12-25T18:17:17Z"}
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b32136880b8d", "verdict": "land", "check": ["tile_store_smoke", "native_fallback_smoke"], "remaining": "tile_store_smoke must fail when the native library does not load (in work)", "source": "storage/topics/bugfixing-1224b/review-independent-1742.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1709 — Band code left after FIX.1703: the native twin and its parity test, and four counters nothing writes
@@ -67,3 +68,15 @@ Left on purpose by FIX.1703 (the script-side band builder is gone). 1. The nativ
 - remaining: native and GDScript band code; docs/current/world-streaming.md:283
 - source: storage/verify-queue/review-five-1225.md
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Independent review 2026-12-25 · b32136880b8d · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: b32136880b8d
+- verdict: land
+- check: tile_store_smoke, native_fallback_smoke
+- remaining: tile_store_smoke must fail when the native library does not load (in work)
+- source: storage/topics/bugfixing-1224b/review-independent-1742.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
