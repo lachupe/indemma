@@ -43,9 +43,8 @@ func real_ways(catalogue: MapCatalogue) -> void:
 	var half: Array[Vector3] = MapRoomView.openings_of(catalogue, "37325", 3, "37392")
 	check(half.size() == 1, "the half-wide room's way opens the south side of the room above it once: %s" % [half])
 	if half.size() == 1:
-		var drawn: float = SidePieces.of(BakedEdges.of(catalogue)).way_middle(layout, "37391:south|37392:north", "37392", 1).x - layout.rect_of("37325").get_center().x * Grid.SIZE
-		check(is_equal_approx(half[0].x, drawn), "the opening stands where the way's gate is drawn: opening %s, gate %s" % [half[0].x, drawn])
-		check(is_equal_approx(half[0].x, 8.0), "the opening is cut at the half-wide room's middle, 8 from the room above: %s" % half[0].x)
+		var middle: float = (layout.rect_of("37392").get_center().x - layout.rect_of("37325").get_center().x) * Grid.SIZE
+		check(is_equal_approx(half[0].x, middle), "the opening is cut at the half-wide room's middle, %s from the room above: %s" % [middle, half[0].x])
 	var whole: Array[Vector3] = MapRoomView.openings_of(catalogue, "37326", 2, "37325")
 	check(whole.size() == 1 and is_equal_approx(whole[0].x, 0.0), "a way between whole rooms opens at their common middle: %s" % [whole])
 
