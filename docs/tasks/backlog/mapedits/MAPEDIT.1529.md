@@ -5,13 +5,18 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
 request_id: "a55a7207398da2e47c12162815f3121a"
 requested_at: "2026-12-24T23:24:14Z"
 verification: {"visual": "Cave mouth of 111412's west exit stands inside 111412 and no tearing shows under it; whole room inspected"}
 topic_plan: "self"
 fast_check: "place_by_hand check of the spec"
 deep_check: "landing gate"
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+stage: "in-progress"
+branch: "mapedit/1529-1225"
+worktree: "mume3d-refix-b"
+assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-refix-b", "branch": "mapedit/1529-1225", "started": "2026-12-25T00:57:48Z"}
 ---
 
 # MAPEDIT.1529 — Is this tearing or some water? under the cave. The cave could be in the room I stand in and avoid th
