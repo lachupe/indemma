@@ -83,3 +83,7 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Rule landed (1a66d7370, FIX.292: 7658 is land, not a pond); verified 2026-11-22 failed: the trail is dry but the river still meets the room in a square stepped notch with white untextured blocks on the bank. Owner: water/rivers (bake shore). Table: docs/tasks/triage-stale-1130.md.
+
+## Look 2026-12-25
+
+Not decided by the pictures of the 10:15 bake: see storage/topics/bugfixing-1224b/look-findings.md for what is still to be looked at.
