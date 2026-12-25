@@ -45,3 +45,5 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+Found while curing FIX.1688. Room 115892 (the lake, underground, water) with its hall members 115893 and 115894: looking north from the room's eyes, the ceiling ends at the upper right and black shows between it and the rock wall; the same black is in the main code's picture (hewn block vault), so the ceiling change neither opens nor enlarges it. 115893 looking west into 115892 shows no gap. Likely the dark mouth toward 115893 (hall rise 4.0 against the wall height) or a seam at the hall edge; not diagnosed to the face. Pictures: the lake views of the FIX.1688 runs.
