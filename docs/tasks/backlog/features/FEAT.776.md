@@ -40,3 +40,7 @@ Commit: none in mume3d; study on indemma-knowledge main 1b3afcd
 Implemented: study only
 Validation: none
 Next action: judge the pictures of today and the concept pictures, then ask the user the questions of plan.md one at a time
+
+## The user's answers, 2026-12-25
+
+Question 1, lift the Great Hall two levels (83 rooms) or keep it (43 rooms): "I guess we shall try. Draw me a diagram?" Question 2, may the quarry, the lakes, the treasure chamber and the troll lair grow to two or three rooms across: "yes". Question 3, the main tunnel as tight as the text or wider for the camera: "wider". Still open: whether building goes ahead of the order of 24 December.
