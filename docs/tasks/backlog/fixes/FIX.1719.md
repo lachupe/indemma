@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
 verification: {"scenario": "Row 37391:south and 37392:north has both faces' window middle on the drawn gate"}
 topic_plan: "self"
 fast_check: "unit test of a way window across a gap"
 deep_check: "bake of the side records, then the count over all rows"
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+stage: "in-progress"
+branch: "fix/1719-1225"
+worktree: "mume3d-fix-1719"
+assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-fix-1719", "branch": "fix/1719-1225", "started": "2026-12-25T10:01:48Z"}
 ---
 
 # FIX.1719 — Bake: a way window's middle is up to 4 m off where the two rooms' rects do not touch
