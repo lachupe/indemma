@@ -95,6 +95,20 @@ func run() -> void:
 	window.radius = 2
 	window.refresh(window.current)
 	check(window.radius == 2 and farthest(window, window.desired) <= 2.5, "a reach set by hand (a test, a probe) wins over the row")
+	window.radius = DrawReach.window_cells(full)
+	window.refresh(window.current)
+	var far: Array[String] = []
+	for id: String in window.pending.slice(window.pending.size() - 5):
+		far.append(id)
+	var before: Array[String] = window.pending.duplicate()
+	window.reach_preload._line = far
+	window.reach_preload.into_first()
+	check(far.size() == 5 and window.pending.slice(0, 4) == far.slice(0, 4) and window.pending.size() == before.size()
+		and window.pending.duplicate().filter(func(id: String) -> bool: return id in before).size() == before.size(),
+		"the line's next four pending rooms come first, in the line's order, and no room is lost or added: %s" % [window.pending.slice(0, 6)])
+	window.refresh(window.current)
+	check(window.pending.is_empty() or not window.pending.has(window.current) or window.pending[0] == window.current,
+		"after a refresh the body's own room is still first if it is pending")
 	window.queue_free()
 	await process_frame
 	check_town()

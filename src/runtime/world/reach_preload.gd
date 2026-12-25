@@ -408,6 +408,8 @@ func into_first() -> void:
 	for id: String in _line.slice(0, CRITICAL_STEPS):
 		if id in window.pending and not id in first:
 			first.append(id)
+	if first.is_empty():
+		return
 	for id: String in first:
 		window.pending.erase(id)
 	first.append_array(window.pending)
