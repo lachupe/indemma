@@ -50,3 +50,7 @@ A unit test of the new solver rule with two doors of one place; the count of the
 ## Note 2026-12-24
 
 Branch fix/1619-refix-1224 @ ff10363427 (pushed, NOT gated, no PLEASE LAND). Cause: the solve related a door room only to its own exit neighbours; exits into the space are dropped, so doors of one place drifted apart (14094 down, 14095 up). Change: door_pairs()/tie_doors() in bake/inputs/way_in.py, used in the first solve (room_heights()): a spring of weight 2 to the rise of the land (prior with terrain lift) between two doors of one space within 16 cells, not joined by an exit, silent rooms left out; no hand height, no clamp. Both constants are untuned estimates. UNRUN: tests (tests/test_door_heights.py new, tests/test_window_problem.py updated), gate, bake, acceptance 1-3 (the 34 places over 2.4 m, the 14094/14095 gap, neighbours' steps), and the later steps (story_enforce, water) may still move doors. Wakes: step 5h height windows (all solve again; code changed), then whatever follows changed floors (step 5 on) - not computed with bake.needs (worktree not set up).
+
+## Note 2026-12-25
+
+Review 2026-12-25 of ff10363427, left out of the bake: HOLD. It moves floors across the map with untuned weights and acceptance lines 1-3 are unmeasured. It needs a whole-map height solve with counts before and after.
