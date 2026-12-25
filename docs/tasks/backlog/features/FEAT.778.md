@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "transcript_key_smoke"
 deep_check: "transcript_mode_smoke, hud_smoke, menu_smoke"
 implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/log-two-modes-1225"
 worktree: "mume3d-log-two-modes"
 assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-log-two-modes", "branch": "feat/log-two-modes-1225", "started": "2026-12-25T08:56:01Z"}
