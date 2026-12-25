@@ -892,3 +892,4 @@ land_band_smoke fast
 ring0_snap_parity_smoke capture xvfb --rendering-method gl_compatibility --rendering-driver opengl3
 side_pieces_refused_smoke fast
 cover_house_floor_smoke map
+foliage_level_smoke fast

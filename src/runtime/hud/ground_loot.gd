@@ -48,6 +48,8 @@ var _look_in: float = -1.0
 ## Counts down from the quiet look's reply to the dialog's settle(); -1 while no reply is awaited.
 var _settle_in: float = -1.0
 var _room: String = ""
+var _resting := RestingPick.new()
+var _found: int = 0
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -183,20 +185,21 @@ func process_frame_work(delta: float) -> void:
 			dialog.settle()
 	step(delta)
 
-## One frame of the hover: the card up over a picture the pointer has rested on for REST_SECONDS, away otherwise.
 func step(delta: float) -> void:
 	var viewport: Viewport = view.get_viewport() if view != null and view.is_inside_tree() else null
 	if viewport == null or hud == null:
+		_resting.drop()
 		put_away()
 		return
 	var at: Vector2 = viewport.get_mouse_position()
 	var moved: bool = at.distance_to(_last_pointer) > 1.5
 	_last_pointer = at
 	var icon: Node3D = null
-	if not blocked(viewport, at):
-		var found: Dictionary = loot_at(at)
-		icon = found.get("icon") as Node3D
-	if icon == null or not is_instance_valid(icon):
+	if blocked(viewport, at):
+		_resting.drop()
+	else:
+		icon = icon_under(viewport, at)
+	if icon == null:
 		put_away()
 		return
 	if icon != _candidate:
@@ -214,6 +217,16 @@ func step(delta: float) -> void:
 	card.name = "LootItemCard"
 	hud.add_overlay(card)
 	place_card(at, viewport.get_visible_rect())
+
+func icon_under(viewport: Viewport, at: Vector2) -> Node3D:
+	if _resting.stands(at, viewport, ctx.body.room() if ctx != null else ""):
+		var kept := instance_from_id(_found) as Node3D
+		if _found == 0 or (kept != null and not kept.is_queued_for_deletion() and kept.is_visible_in_tree()):
+			return kept
+	var icon := loot_at(at).get("icon") as Node3D
+	_resting.keep()
+	_found = 0 if icon == null else icon.get_instance_id()
+	return icon
 
 ## Whether no card may be up: the pointer taken or a button down, a control under it, or a dialog open.
 func blocked(viewport: Viewport, at: Vector2) -> bool:

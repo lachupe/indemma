@@ -6,6 +6,7 @@
     "unknown": "A row of the character's table that is not here still works: mana given makes it a spell, else it is a skill; it can be put in a slot by hand, is never a default, takes no target, and its word is made from its name (ActionButtons.short_of()).",
     "starters": "HUD v1 round 3 (the user, 2026-10-10: \"Load the user's basic skills for a mage or Ennor\"): what the twelve cells hold with no choice saved and no `prac` table yet (ActionButtons.starter_names()). `characters` by the name in lower case, with their `class` and any list of their own; else the `fallback` class. Ennor is the user's mage (data/keys/characters/ennor.json, his powwow's pow/ennor: lightning bolt, burning hands, block door; earthquake from the icon catalogue's config references). The mage's skills are general utility skills, not checked against a live mage's `prac` table.",
     "defaults": "With no choice saved for the character, the places of a group are filled from `defaults`: each step takes up to `take` of its names, in its order, that the character knows; places still free after the last step are filled with what the steps passed over, in the same order, then with any other known usable fight entry in the table's order. Skills: the fight's own verbs. Spells: the two strongest attack spells known (ordered by the level MUME teaches them at, highest first), then one heal, then one protection.",
+    "default_slots": "Fixed command entries placed into the twelve action bar cells when no choice is saved for a character (FEAT.786): Slot 1 (skills[0], F1) is Kill (`kill $target`), Slots 5-6 (skills[4..5], F5-F6) are Open and Close (`open/close $door`), and Slots 7-8 (spells[0..1], F7-F8) are Unlock and Lock (`unlock/lock $door`).",
     "sources": "Names and the spells' classes: https://mume.org/help/spell_list and https://mume.org/help/skill_list (read 2026-10-02 through a summarising fetch, so the skill list's grouping is not trusted and only its names are used). Spells cast on the caster by default: https://mume.org/help/spells. Names as `prac` writes them: the user's own table, log-2006.04.19-13.48.14.txt:110-133, and the tables in MMapper's tests/TestTradeLines.cpp (2015, 2020, 2026 logs). `target` and `fight` are from the spells' and skills' nature and are NOT checked against MUME one by one: a wrong `target` costs one refusal from MUME, never a wrong command.",
     "unverified": "How `prac` writes the weapon skills other than 'Concussion weapons' and 'Two handed weapons' (seen), and 'missile', 'unarmed combat', 'dark oath', 'command', 'envenom', 'charge' (from the help list only). Whether armour, shield, shroud, the detect spells, night vision, sense life and protection from evil take another character (given `none`: cast on oneself). Whether each `fight` spell can be cast inside a fight."
   },
@@ -133,6 +134,17 @@
       {"take": 1, "names": ["heal", "cure critic", "cure serious", "cure light"]},
       {"take": 1, "names": ["sanctuary", "shield", "armour", "bless", "strength", "breath of briskness", "protection from evil"]}
     ]
+  },
+  "default_slots": {
+    "skills": {
+      "0": {"label": "Kill", "command": "kill $target"},
+      "4": {"label": "Open", "command": "open $door"},
+      "5": {"label": "Close", "command": "close $door"}
+    },
+    "spells": {
+      "0": {"label": "Unlock", "command": "unlock $door"},
+      "1": {"label": "Lock", "command": "lock $door"}
+    }
   },
   "starters": {
     "fallback": "mage",

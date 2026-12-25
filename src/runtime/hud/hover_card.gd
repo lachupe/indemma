@@ -15,7 +15,7 @@ extends Control
 # is its name and when it was met.
 #
 # It is on the HUD's popup layer (Hud.add_overlay()), over the world and under every window, and takes no call
-# from anyone: each frame it reads the pointer and asks RoomOccupants.figure_at(), the pick a click uses. The
+# from anyone. The
 # card comes up once the pointer has rested REST_SECONDS on one figure, beside the pointer and inside the window,
 # and is put away at once when the pointer leaves the figure, a mouse button goes down, the pointer is over a
 # control of the interface, a window or a menu is open, the pointer is taken (looking out of the character's eyes
@@ -84,6 +84,8 @@ var _refresh: float = 0.0
 ## What the card's lines were made from, to make them again only when it changes.
 var _shown_from: int = 0
 var _adopt_wait: float = 0.0
+var _resting := RestingPick.new()
+var _found: int = -1
 
 func _init() -> void:
 	name = "HoverCard"
@@ -132,13 +134,12 @@ func _process(delta: float) -> void:
 func process_frame_work(delta: float) -> void:
 	step(delta)
 
-## A mouse button going down puts the card away at once, before the frame's step: the click is for the world.
 func _input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button != null and button.pressed:
+		_resting.drop()
 		put_away()
 
-## One frame's work, `delta` seconds after the last: puts the card away, counts the rest, or brings the card up.
 func step(delta: float) -> void:
 	var viewport: Viewport = get_viewport() if is_inside_tree() else null
 	var camera: Camera3D = viewport.get_camera_3d() if viewport != null and not viewport.disable_3d else null
@@ -149,6 +150,7 @@ func step(delta: float) -> void:
 			_adopt_wait = 1.0
 			adopt()
 	if camera == null or occupants == null or not occupants.visible:
+		_resting.drop()
 		put_away()
 		return
 	if view_moved(camera):
@@ -159,9 +161,16 @@ func step(delta: float) -> void:
 	var moved: bool = at.distance_to(_last_pointer) > REST_SLACK
 	if moved:
 		_last_pointer = at
-	# The pick first: with nobody under the pointer, which is nearly always, nothing else is asked.
-	var id: int = -1 if _settle > 0.0 else occupants.figure_at(at, camera)
-	if id < 0 or occupants.mob_of(id).is_empty() or blocked(viewport, at):
+	var id: int = -1
+	if _settle > 0.0:
+		_resting.drop()
+	else:
+		id = figure_under(viewport, at, camera)
+	if id < 0 or occupants.mob_of(id).is_empty():
+		put_away()
+		return
+	if blocked(viewport, at):
+		_resting.drop()
 		put_away()
 		return
 	quiet_props()
@@ -184,6 +193,12 @@ func step(delta: float) -> void:
 		fill(id)
 		card.visible = true
 		place(at, viewport.get_visible_rect())
+
+func figure_under(viewport: Viewport, at: Vector2, camera: Camera3D) -> int:
+	if not _resting.stands(at, viewport, occupants.anchor):
+		_found = occupants.figure_at(at, camera)
+		_resting.keep()
+	return _found
 
 ## Whether the view moved since it last did: another camera, or the camera's place or lens (field of view, size,
 ## offsets) changed by more than rounding. What it is compared with is kept from the last move, not from the last
