@@ -35,7 +35,7 @@ from bake.shared.manifest import outputs_off
 from bake.planes.mouth_faults import mouth_faults
 from bake.verification.place_checks import verify_places, verify_standing_houses
 from bake.land.deck_floor import down_of, headroom_faults, model_hang
-from bake.land.settle import DECK_UNDERSIDE, deck_end_gap, passage_floor
+from bake.land.settle import DECK_UNDERSIDE, MODEL_KEPT, deck_end_gap, passage_floor
 from bake.land.story import STORY_CAP, ground_at, stacked_storeys, storey_seat
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, STORY_TOLERANCE
 from bake.shared.world_io import inflate, read_coarse, read_fine_grid, read_raster, read_runs, runs_mask
@@ -1167,6 +1167,8 @@ def verify_deck_headroom(heights, rooms, expect, hang_of=None):
     faults = headroom_faults(heights.get("fixed") or {}, below, floor_of, hang_of)
     expect(not faults, "deck headroom: every bridge drawn as a model leaves MODEL_CLEAR under its underside over the room below: %d short %s" % (len(faults), faults[:8]),
            "deck_headroom", len(faults))
+    left = sorted(bid for bid in MODEL_KEPT if bid in (heights.get("fixed") or {}))
+    expect.note("deck_headroom_kept", "deck headroom: %d bridges kept low by a stated reason %s" % (len(left), left), kept=left)
 
 
 def verify_deck_ends(heights, expect):
