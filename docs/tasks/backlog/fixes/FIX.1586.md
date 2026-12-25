@@ -73,3 +73,7 @@ Cure is on branch feat/rivendell-one-look-1224 @ b29c93e723 (carried with FEAT.7
 ## Note 2026-12-25
 
 Room 8048 east (FIX.1496 closing review, black bar over the wall): same kind, a 4.4 m post top over a 4.15 m wall is 0.25 m; the skirt now starts at the wall's own top. By calculation, not by picture.
+
+## Closing review 2026-12-25
+
+Room 8048 east: a solid black bar the full width of the east wall, between the wall top and the ceiling. Same fault as this ticket, not a roof. Picture: storage/topics/feat-633/review-43/claude-1221/after-bake-1225/pics/a4-8048-east.png. The cure 95192b7a58 is only on feat/rivendell-look-bake-1224, not on main.
