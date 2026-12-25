@@ -10,11 +10,12 @@ verification: {"scenario": "On Mobile with Enhanced glow, at the smallest window
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "Rule test in tests/subviewport_jobs_smoke.gd against the engine's mip rule"
 deep_check: "One Mobile start on the test machine at the smallest window and scale 0.5, plus both dev probes on Mobile"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "fix/1432-refix-1224"
 worktree: "mume3d-refix-c"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-c", "branch": "fix/1432-refix-1224", "started": "2026-12-24T18:41:23Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "fresh reviewer 1225", "model": "opus", "day": "2026-12-25", "sha": "af9597be845a", "verdict": "land", "check": ["subviewport_jobs_smoke"], "source": "storage/verify-queue/reviews-1225.md", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
 ---
 
 # FIX.1432 — Mobile with Enhanced glow: a game window whose 3D size is under 256 px on its long side reads past the glow buffer's last mip every frame
@@ -64,3 +65,14 @@ Blockers / unverified: the main-window failure is read from the code, not yet se
 ## Fix on fix/1432-refix-1224, 2026-12-24
 
 af9597be84, pushed, not landed. Chosen: draw no glow level the 3D size cannot hold (GraphicsSettings.fit_glow, called by MapLighting before each frame); levels return when the size grows; unchanged at 256 px and above. Not a minimum window: it misses a render scale under 0.5 from command line or file, and tiling window managers ignore it. Both dev probes size their views with glow_fit. Rule test: fitted_glow_pass in tests/subviewport_jobs_smoke.gd. Below 16 px of 3D size no level is left, untried. Unrun: everything (no Godot, tests, gate, shots, Mobile start); the test does not cover MapLighting's per-frame call. Before PLEASE LAND: gate, independent review, the Mobile start at the smallest window. The handoff line below about choosing an option is superseded.
+
+## Independent review 2026-12-25 · af9597be845a · fresh reviewer 1225
+
+- reviewer: fresh reviewer 1225
+- model: opus
+- day: 2026-12-25
+- sha: af9597be845a
+- verdict: land
+- check: subviewport_jobs_smoke
+- source: storage/verify-queue/reviews-1225.md
+- recorded_by: 927ad807-151c-5fc8-8bcf-b5815dc2ebac
