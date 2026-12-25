@@ -112,6 +112,11 @@ PYC = re.compile(r"^(.*)/__pycache__/([A-Za-z_][A-Za-z_0-9-]*)\.[a-z]+-[0-9]+(?:
 HANDLE = re.compile(r"/(?:proc/(?:self|thread-self|\d+)(?:/task/\d+)?/(?:cwd|root|fd/\d+|map_files/[^/]+)|dev/fd/\d+)(/.*)?")
 
 
+def through_handle(path: str) -> bool:
+    ways = (HANDLE.fullmatch(one) for one in (re.sub(r"/(?:\.?/)+", "/", path), "/" + os.path.normpath(path).lstrip("/")))
+    return any(way and way[1] for way in ways)
+
+
 def plain(text: str) -> str:
     return os.fsdecode(codecs.escape_decode(text.encode())[0])
 

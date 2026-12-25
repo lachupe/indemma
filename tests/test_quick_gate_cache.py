@@ -461,7 +461,7 @@ class Trace(Scratch):
         self.assertEqual(pick_tests.touched(text, root), [("f", "x.json")])
 
     def test_a_read_through_a_handle_of_a_process_is_unrecorded(self):
-        for path in ("/proc/self/fd/5/x.json", "/proc/self/cwd/x.json", "/proc/77/root/x.json", "/proc/self/cwd/../x.json", "/dev/fd/5/x.json"):
+        for path in ("/proc/self/fd/5/x.json", "/proc/self/cwd/x.json", "/proc/77/root/x.json", "/proc/self/cwd/../x.json", "/proc/./self/cwd/x.json", "//proc//self/cwd/x.json", "/dev/fd/5/x.json"):
             with self.subTest(path):
                 root, text = self.reading(f'openat(AT_FDCWD, "{path}", O_RDONLY) = 3')
                 with self.assertRaises(ValueError):
@@ -480,6 +480,8 @@ class Trace(Scratch):
                                   'openat(AT_FDCWD</>, "/scratch/a", O_RDONLY <unfinished ...>', '<... openat resumed>) = 4<ROOT/x.json>',
                                   'openat(AT_FDCWD</>, "/scratch/b", O_RDONLY) = 5</scratch/b>')
         self.assertEqual(pick_tests.touched(text, root), [("d", "data"), ("f", "x.json")])
+        root, text = self.reading('openat(AT_FDCWD</>, "/scratch/a", O_RDONLY) = 3<ROOT/x (deleted)>')
+        self.assertEqual(pick_tests.touched(text, root), [("f", "x (deleted)")])
         root, text = self.reading('openat(AT_FDCWD</>, "/scratch/a", O_RDONLY) = 3<ROOT/.git/HEAD>')
         with self.assertRaises(ValueError):
             pick_tests.touched(text, root)

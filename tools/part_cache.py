@@ -30,7 +30,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_cache import (  # noqa: E402
     DEPS_VERSION,
-    HANDLE,
     ROOT,
     Keys,
     below,
@@ -43,6 +42,7 @@ from test_cache import (  # noqa: E402
     read_entry,
     seal,
     sealed_dir,
+    through_handle,
 )
 
 PARTS_VERSION = "1"
@@ -252,8 +252,7 @@ class Trace:
         if not match or match[2]:
             raise Unproved("a path the trace does not give in full")
         path = os.path.join(folder or self.folders[pid][0], plain(match[1]))
-        handle = HANDLE.fullmatch(path)
-        if handle and handle[1]:
+        if through_handle(path):
             raise Unproved(f"it reads through a handle of a process ({path})")
         if "/../" in path + "/":
             path = os.path.join(os.path.realpath(os.path.dirname(path)), os.path.basename(path))
@@ -281,7 +280,7 @@ class Trace:
         listed = opened and (done is not False) and ("O_DIRECTORY" in words or os.path.isdir(path))
         self.enter("d" if listed else "f", path, done, said)
         label = re.match(r"<((?:[^\\>]|\\.)*)>", said) if opened and done else None
-        real = plain(label[1]).removesuffix(" (deleted)") if label else ""
+        real = plain(label[1]) if label else ""
         if real != self.root and below(real, self.root) and real != self.resolve(path):
             self.enter("d" if listed else "f", real, None, said)
 
@@ -565,7 +564,7 @@ def recorded(root: Path, name: str, command: list[str], identity: str, own: list
 
 
 def say(path: str, line: str) -> None:
-    with open(path, "a") as said:
+    with open(path, "a", errors="backslashreplace") as said:
         said.write(line + "\n")
 
 

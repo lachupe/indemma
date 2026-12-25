@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_cache import HANDLE, below, listable, plain, pyc_source  # noqa: E402
+from test_cache import below, listable, plain, pyc_source, through_handle  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CORE_FILES = {
@@ -261,7 +261,7 @@ def touched(text: str, root: Path = ROOT) -> list[tuple[str, str]]:
         strayed = strayed or bool(away)
         through_links(line, base, links, bool(away) or pid in late)
         opened = OPENED.match(line)
-        real = plain(opened[1]).removesuffix(" (deleted)") if opened else ""
+        real = plain(opened[1]) if opened else ""
         if real != ground and below(real, ground):
             note(real[len(ground) + 1:], "openat", line, "d" if os.path.isdir(real) else "f")
         net = CONNECTS.match(line)
@@ -296,8 +296,7 @@ def touched(text: str, root: Path = ROOT) -> list[tuple[str, str]]:
                 raise ValueError(f"a relative path while the working directory is changed: {line[:80]}")
             else:
                 path = os.path.join(base, path)
-        handle = HANDLE.fullmatch(path)
-        if handle and handle[1]:
+        if through_handle(path):
             raise ValueError(f"it reads through a handle of a process: {path}")
         if any(below(path, link) or below(os.path.normpath(path), link) for link in links):
             raise ValueError(f"it reads through a link it made: {path}")
