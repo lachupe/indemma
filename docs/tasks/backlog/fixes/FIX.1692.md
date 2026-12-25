@@ -6,23 +6,27 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"measurement": "bake check finds no deck up a tree under its ground clearance", "judgement": "independent review of the rule and the per-deck floors"}
+topic_plan: "self"
+fast_check: "tests/test_aloft_land.py"
+deep_check: "bake verification of decks over their land"
 ---
 
 # FIX.1692 — Platforms up in trees lie inside the hill: 107060 Grey, Silky Ladders and 111335 Atop Tangled Boughs 8 under the ground since the bake of 12-25
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the decks of rooms up trees lie inside the hill after the bake of 12-25 (see Note).
+Outcome: a deck up a tree stands clear over the highest land under its rect and over its ladder's lower room; joined decks rise together; a bake check fails on a deck under its ground.
+Depends on: FIX.1367
+Constraints: bake rules 5.9, 5.10, 5.11; needs a bake, which a worker does not run.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: land.under_aloft (bake/land/fine_stage.py).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- No deck up a tree lies under the land under its rect plus the clearance: the bake check reads the finished data and passes.
+- Decks joined by a level way keep their relative floors; ways, ladders, models and fronts follow the one record.
+- tests/test_aloft_land.py covers the rule and is red without the fix.
 
 ## Validation
 
