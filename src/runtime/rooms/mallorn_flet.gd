@@ -13,9 +13,8 @@ static func mesh_of(file: String) -> Mesh:
 	return TreeDeck.mesh_of(FOLDER + file)
 
 
-static func build(view: MapRoomView, row: Dictionary) -> void:
-	var hole := RoomExits.stair_hole(view) if "down" in view.vertical_exits else Rect2()
-	var deck := TreeDeck.piece(DECK, TreeDeck.deck_mesh(FOLDER + DECK, hole), Vector3.UP * TreeDeck.TOP)
+static func build(view: MapRoomView, row: Dictionary, holes: Array[PackedVector3Array]) -> void:
+	var deck := TreeDeck.piece(DECK, TreeDeck.deck_mesh(FOLDER + DECK, holes), Vector3.UP * TreeDeck.TOP)
 	if deck == null:
 		return
 	deck.name = "Deck"
@@ -36,10 +35,7 @@ static func build(view: MapRoomView, row: Dictionary) -> void:
 			view.add_child(hall)
 	var rail := TypedRead.text(row, "rail")
 	if not rail.is_empty():
-		var open: Array[bool] = []
-		for side: int in 4:
-			open.append(TypedRead.flag(view.shell_facts.sides[side], ShellFacts.OPENING))
-		build_rails(view, rail, TreeDeck.runs(open, MallornFrames.pair(corner) if not corner.is_empty() else Vector2.ZERO))
+		build_rails(view, rail, TreeDeck.runs(TreeDeck.open_sides(view), MallornFrames.pair(corner) if not corner.is_empty() else Vector2.ZERO))
 
 
 static func arms_turn(toward: Vector2) -> float:

@@ -15255,6 +15255,86 @@
 			"kit": "lorien-flet-1224",
 			"item": 59,
 			"what": "the same timber for an end that looks west"
+		},
+		"woodsman_deck_a": {
+			"path": "res://assets/house_parts/woodsman/deck-a.glb",
+			"width": 16.0,
+			"depth": 16.0,
+			"height": 0.321,
+			"centre": false,
+			"kit": "woodsman-deck-1225",
+			"item": 1,
+			"what": "rough woodsman deck, 16 m: boards in wedges round the middle, ragged ends at the corners, eight bearers below"
+		},
+		"woodsman_deck_a_far": {
+			"path": "res://assets/house_parts/woodsman/deck-a-far.glb",
+			"width": 16.0,
+			"depth": 16.0,
+			"height": 0.105,
+			"centre": false,
+			"kit": "woodsman-deck-1225",
+			"item": 2,
+			"what": "its far form: board tops and ends only"
+		},
+		"woodsman_deck_b": {
+			"path": "res://assets/house_parts/woodsman/deck-b.glb",
+			"width": 16.0,
+			"depth": 16.0,
+			"height": 0.321,
+			"centre": false,
+			"kit": "woodsman-deck-1225",
+			"item": 3,
+			"what": "another cut of the rough deck's boards"
+		},
+		"woodsman_deck_b_far": {
+			"path": "res://assets/house_parts/woodsman/deck-b-far.glb",
+			"width": 16.0,
+			"depth": 16.0,
+			"height": 0.106,
+			"centre": false,
+			"kit": "woodsman-deck-1225",
+			"item": 4,
+			"what": "its far form: board tops and ends only"
+		},
+		"woodsman_deck_c": {
+			"path": "res://assets/house_parts/woodsman/deck-c.glb",
+			"width": 16.0,
+			"depth": 16.0,
+			"height": 0.322,
+			"centre": false,
+			"kit": "woodsman-deck-1225",
+			"item": 5,
+			"what": "another cut of the rough deck's boards"
+		},
+		"woodsman_deck_c_far": {
+			"path": "res://assets/house_parts/woodsman/deck-c-far.glb",
+			"width": 16.0,
+			"depth": 16.0,
+			"height": 0.106,
+			"centre": false,
+			"kit": "woodsman-deck-1225",
+			"item": 6,
+			"what": "its far form: board tops and ends only"
+		},
+		"woodsman_rail": {
+			"path": "res://assets/house_parts/woodsman/rail.glb",
+			"width": 2.007,
+			"depth": 0.171,
+			"height": 0.987,
+			"centre": false,
+			"kit": "woodsman-deck-1225",
+			"item": 7,
+			"what": "branch-pole rail of the rough deck, 2 m: a bent pole, a sagging rope and a crooked brace"
+		},
+		"woodsman_rail_post": {
+			"path": "res://assets/house_parts/woodsman/rail-post.glb",
+			"width": 0.212,
+			"depth": 0.212,
+			"height": 1.186,
+			"centre": false,
+			"kit": "woodsman-deck-1225",
+			"item": 8,
+			"what": "rough branch post with two rope lashings"
 		}
 	}
 }

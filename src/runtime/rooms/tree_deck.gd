@@ -47,6 +47,42 @@ static func piece(file: String, mesh: Mesh, at: Vector3) -> MeshInstance3D:
 	return node
 
 
+static func open_sides(view: MapRoomView) -> Array[bool]:
+	var open: Array[bool] = []
+	for side: int in 4:
+		open.append(TypedRead.flag(view.shell_facts.sides[side], ShellFacts.OPENING))
+	return open
+
+
+static func stair_holes(view: MapRoomView) -> Array[PackedVector3Array]:
+	var holes: Array[PackedVector3Array] = []
+	var stair := RoomExits.stair_hole(view) if "down" in view.vertical_exits else Rect2()
+	if stair.has_area():
+		holes.append(box(stair))
+	return holes
+
+
+static func box(rect: Rect2) -> PackedVector3Array:
+	return PackedVector3Array([Vector3(1.0, 0.0, rect.position.x), Vector3(-1.0, 0.0, -rect.end.x), Vector3(0.0, 1.0, rect.position.y), Vector3(0.0, -1.0, -rect.end.y)])
+
+
+static func ring(centre: Vector2, apothem: float) -> PackedVector3Array:
+	var bounds := PackedVector3Array()
+	for i: int in 8:
+		var inward := Vector2.from_angle(i * PI / 4.0)
+		bounds.append(Vector3(inward.x, inward.y, centre.dot(inward) - apothem))
+	return bounds
+
+
+static func swung(bounds: PackedVector3Array, angle: float) -> PackedVector3Array:
+	var turn := Basis(Vector3.UP, angle)
+	var out := PackedVector3Array()
+	for bound: Vector3 in bounds:
+		var way := turn * Vector3(bound.x, 0.0, bound.y)
+		out.append(Vector3(way.x, way.z, bound.z))
+	return out
+
+
 static func runs(open: Array[bool], trunk: Vector2) -> Array[PackedVector2Array]:
 	var out: Array[PackedVector2Array] = []
 	for side: int in 4:
@@ -63,7 +99,7 @@ static func runs(open: Array[bool], trunk: Vector2) -> Array[PackedVector2Array]
 	return out
 
 
-static func build_rails(view: MapRoomView, bar: String, long: float, post: String, both_ways: bool, lines: Array[PackedVector2Array]) -> void:
+static func build_rails(parent: Node3D, bar: String, long: float, post: String, both_ways: bool, lines: Array[PackedVector2Array]) -> void:
 	var bars: Array[Transform3D] = []
 	var posts: Array[Transform3D] = []
 	for line: PackedVector2Array in lines:
@@ -80,12 +116,12 @@ static func build_rails(view: MapRoomView, bar: String, long: float, post: Strin
 		if both_ways:
 			var last := line[0] + way * (count - 0.5) / count
 			bars.append(Transform3D(stretched * Basis(Vector3.UP, PI), Vector3(last.x, TOP, last.y)))
-	add_many(view, bar, bars)
+	add_many(parent, bar, bars)
 	if not post.is_empty():
-		add_many(view, post, posts)
+		add_many(parent, post, posts)
 
 
-static func add_many(view: MapRoomView, path: String, poses: Array[Transform3D]) -> void:
+static func add_many(parent: Node3D, path: String, poses: Array[Transform3D]) -> void:
 	var mesh := mesh_of(path)
 	if mesh == null or poses.is_empty():
 		return
@@ -101,18 +137,17 @@ static func add_many(view: MapRoomView, path: String, poses: Array[Transform3D])
 	node.name = path.get_file().to_pascal_case()
 	node.material_override = HouseKitCrown.piece_material(mesh)
 	node.set_meta(&"decorative", true)
-	view.add_child(node)
+	parent.add_child(node)
 
 
-static func deck_mesh(path: String, hole: Rect2) -> Mesh:
+static func deck_mesh(path: String, holes: Array[PackedVector3Array]) -> Mesh:
 	var whole := mesh_of(path)
-	if whole == null or not hole.has_area() or ModelMeshes.is_stand_in(whole):
+	if whole == null or holes.is_empty() or ModelMeshes.is_stand_in(whole):
 		return whole
-	return ModelMeshes.of("tree_deck|%s|%.2f|%.2f|%.2f|%.2f" % [path, hole.position.x, hole.position.y, hole.size.x, hole.size.y],
-		func() -> Mesh: return ModelMeshes.derived(whole, cut.bind(whole, hole)))
+	return ModelMeshes.of("tree_deck|%s|%s" % [path, var_to_str(holes)], func() -> Mesh: return ModelMeshes.derived(whole, cut.bind(whole, holes)))
 
 
-static func cut(source: Mesh, hole: Rect2) -> ArrayMesh:
+static func cut(source: Mesh, holes: Array[PackedVector3Array]) -> ArrayMesh:
 	var made := ArrayMesh.new()
 	for part: int in source.get_surface_count():
 		var arrays: Array = GpuReadback.arrays(source, part)
@@ -128,12 +163,7 @@ static func cut(source: Mesh, hole: Rect2) -> ArrayMesh:
 		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		var kept := PackedInt32Array()
 		for i: int in range(0, order.size(), 3):
-			var corners := PackedInt32Array([order[i], order[i + 1], order[i + 2]])
-			for bound: Vector3 in [Vector3(1.0, 0.0, hole.position.x), Vector3(-1.0, 0.0, -hole.end.x), Vector3(0.0, 1.0, hole.position.y), Vector3(0.0, -1.0, -hole.end.y)]:
-				fan(kept, side_of(cloth, corners, bound, true))
-				corners = side_of(cloth, corners, bound, false)
-				if corners.size() < 3:
-					break
+			outside_of(cloth, PackedInt32Array([order[i], order[i + 1], order[i + 2]]), holes, kept)
 		var fresh: Array = []
 		fresh.resize(Mesh.ARRAY_MAX)
 		fresh[Mesh.ARRAY_VERTEX] = cloth.points
@@ -148,6 +178,24 @@ static func cut(source: Mesh, hole: Rect2) -> ArrayMesh:
 		GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, fresh)
 		made.surface_set_material(part, source.surface_get_material(part))
 	return made
+
+
+static func outside_of(cloth: Cloth, corners: PackedInt32Array, holes: Array[PackedVector3Array], kept: PackedInt32Array) -> void:
+	var left: Array[PackedInt32Array] = [corners]
+	for hole: PackedVector3Array in holes:
+		var outside: Array[PackedInt32Array] = []
+		for shape: PackedInt32Array in left:
+			var inside := shape
+			for bound: Vector3 in hole:
+				var out := side_of(cloth, inside, bound, true)
+				if out.size() >= 3:
+					outside.append(out)
+				inside = side_of(cloth, inside, bound, false)
+				if inside.size() < 3:
+					break
+		left = outside
+	for shape: PackedInt32Array in left:
+		fan(kept, shape)
 
 
 static func fan(kept: PackedInt32Array, corners: PackedInt32Array) -> void:

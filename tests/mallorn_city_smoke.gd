@@ -33,7 +33,7 @@ func check_deck() -> void:
 	check(whole != null, "the deck of a flet is in the kit")
 	if whole == null:
 		return
-	var cut := TreeDeck.cut(whole, HOLE)
+	var cut := TreeDeck.cut(whole, [TreeDeck.box(HOLE)])
 	var before := area(whole, Rect2())
 	var gone := area(whole, HOLE)
 	check(absf(area(cut, Rect2()) - (before - gone)) < 0.02 * before, "the deck loses the stair's opening and no more")

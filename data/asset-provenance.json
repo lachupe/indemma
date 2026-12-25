@@ -33390,6 +33390,23 @@
 			]
 		},
 		{
+			"id": "house-parts-woodsman-deck",
+			"name": "The rough deck of a room up a tree: three cuts of boards with their far forms, a branch rail and its roped post",
+			"author": "modelled by the project with tools/house_lab/woodsman_parts.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/woodsman",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"The wood and rope wear the scans of assets/house_materials (data/house_kit/materials.json, pieces). Remake: python3 -m tools.house_lab.woodsman_parts --out assets/house_parts/woodsman"
+			]
+		},
+		{
 			"id": "house-parts-rivendell-green",
 			"name": "The living green of Rivendell's great house: ivy, climbing roses, hanging vines, bed and box",
 			"author": "modelled and drawn by the project with tools/blender/rivendell_green.py and drawn_leaves.py (Blender)",
