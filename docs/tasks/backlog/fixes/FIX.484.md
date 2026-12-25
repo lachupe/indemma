@@ -5,11 +5,7 @@ status: "open"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
-stage: "in-progress"
-branch: "fix/484-1225"
-worktree: "mume3d-fix-484"
-assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-fix-484", "branch": "fix/484-1225", "started": "2026-12-25T09:57:43Z"}
+owner: "unassigned"
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 review: {"reviewer": "review-five-1225 sonnet reviewer", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "8cbf042017", "verdict": "land", "check": ["test_hut_culture_model.py"], "remaining": "bake; 12864 east waits on model building:dunland-round-house-ruined; west rough stone dwelling", "source": "storage/verify-queue/review-five-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
