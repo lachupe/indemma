@@ -64,7 +64,7 @@ case "$command" in
       echo "job.sh: $name ended with exit $code after $SECONDS s: $what"
       job_end "$code"; exit "$code"' \
       job "$here" "$name" "$dir/$name.log" "$what" "$@" > "$dir/$name.log" 2>&1
-    for _ in 1 2 3 4 5 6 7 8 9 10; do [[ "$(job_state "$name")" == NONE ]] || break; sleep 0.1; done
+    for _ in 1 2 3 4 5 6 7 8 9 10; do [[ "$(job_state "$name")" == NONE ]] || break; sleep "${JOB_START_POLL:-0.1}"; done
     echo "job.sh: started $name (log $dir/$name.log); wait with tools/wait_for.sh $name"
     exit 0 ;;
   list|clean|waiters)

@@ -5,6 +5,8 @@ waiters matched their own command line and hung for hours, others polled for a D
 """
 import fcntl
 import os
+import re
+import shutil
 import signal
 import subprocess
 import tempfile
@@ -18,8 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 class JobsWait(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="jobs-test-"))
-        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
-        self.env = dict(os.environ, JOBS_DIR=str(self.tmp), MUME_RUN_RECORDS_DIR=str(self.tmp / "run-records"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.env = dict(os.environ, JOBS_DIR=str(self.tmp), MUME_RUN_RECORDS_DIR=str(self.tmp / "run-records"),
+                        WORK_SLICE="0", GODOT_SLOT_PLAYER="0", JOB_START_POLL="0.02")
 
     def tool(self, name, *args, timeout=30):
         done = subprocess.run([str(ROOT / "tools" / name), *args], env=self.env, capture_output=True, text=True, timeout=timeout)
@@ -52,15 +55,15 @@ class JobsWait(unittest.TestCase):
             self.assertEqual(self.tool("wait_for.sh", *names)[0], 1)
 
     def test_a_detached_job_is_waited_for(self):
-        self.tool("job.sh", "start", "slow", "--", "sleep", "2")
-        code, said = self.tool("wait_for.sh", "--poll=1", "slow")
+        self.tool("job.sh", "start", "slow", "--", "sleep", "0.2")
+        code, said = self.tool("wait_for.sh", "--poll=0.05", "slow")
         self.assertEqual(code, 0, said)
 
     def test_a_killed_job_ends_the_wait_as_failed(self):
         self.tool("job.sh", "start", "killed", "--", "sleep", "60")
         os.kill(self.pid("killed"), signal.SIGKILL)
         began = time.time()
-        code, said = self.tool("wait_for.sh", "--poll=1", "killed")
+        code, said = self.tool("wait_for.sh", "--poll=0.05", "killed")
         self.assertEqual(code, 1, said)
         self.assertIn("died without a status", said)
         self.assertLess(time.time() - began, 10)
@@ -68,21 +71,24 @@ class JobsWait(unittest.TestCase):
     def test_a_stopped_job_says_so_at_once(self):
         self.tool("job.sh", "start", "termed", "--", "sleep", "60")
         os.kill(self.pid("termed"), signal.SIGTERM)
-        time.sleep(0.5)
-        code, said = self.tool("wait_for.sh", "--poll=1", "termed")
+        deadline = time.time() + 10
+        while not (self.tmp / "termed.status").exists():
+            self.assertLess(time.time(), deadline)
+            time.sleep(0.02)
+        code, said = self.tool("wait_for.sh", "--poll=0.05", "termed")
         self.assertEqual(code, 1, said)
         self.assertIn("FAILED: exit 143", said)
 
     def test_a_stop_is_passed_to_the_command_and_waited_for(self):
         ready, flushed = self.tmp / "ready", self.tmp / "flushed"
-        script = f'trap \'sleep 1; echo yes > "{flushed}"; exit 7\' TERM; echo yes > "{ready}"; while :; do sleep 0.1; done'
+        script = f'trap \'sleep 0.15; echo yes > "{flushed}"; exit 7\' TERM; echo yes > "{ready}"; while :; do sleep 0.05; done'
         self.tool("job.sh", "start", "stopping", "--", "bash", "-c", script)
         deadline = time.time() + 20
         while not ready.exists():
             self.assertLess(time.time(), deadline)
-            time.sleep(0.05)
+            time.sleep(0.02)
         os.kill(self.pid("stopping"), signal.SIGINT)
-        code, said = self.tool("wait_for.sh", "--poll=1", "stopping")
+        code, said = self.tool("wait_for.sh", "--poll=0.05", "stopping")
         self.assertEqual(code, 1, said)
         self.assertIn("FAILED: exit 7", said)
         self.assertTrue(flushed.exists())
@@ -99,14 +105,13 @@ class JobsWait(unittest.TestCase):
         self.env.update(MUME_STORAGE=str(storage), GODOT_SLOT_DIR=str(self.tmp / "slots"))
         self.tool("job.sh", "start", "package-w", "--", "sleep", "30")
         self.addCleanup(lambda: os.kill(self.pid("package-w"), signal.SIGTERM))
-        code, said = self.tool("wait_for.sh", "--poll=1", "package-w")
+        code, said = self.tool("wait_for.sh", "--poll=0.05", "package-w")
         self.assertEqual(code, 3, said)
         self.assertIn("package-w WAITING: waiting in the landing queue behind RC: other", said)
         self.assertIn("for 6 min", said)
-        # Said once: the next wait goes on (and times out here), and a later wait of its own wakes it again.
-        code, said = self.tool("wait_for.sh", "--poll=1", "--timeout=2", "package-w")
+        code, said = self.tool("wait_for.sh", "--poll=0.05", "--timeout=0.2", "package-w")
         self.assertEqual(code, 124, said)
-        code, said = self.tool("wait_for.sh", "--poll=1", "--timeout=2", "--wake=0", "package-w")
+        code, said = self.tool("wait_for.sh", "--poll=0.05", "--timeout=0.2", "--wake=0", "package-w")
         self.assertEqual(code, 124, said)
 
     def test_one_slot_starvation_wakes_once_not_once_per_waiter(self):
@@ -120,7 +125,7 @@ class JobsWait(unittest.TestCase):
         self.tool("job.sh", "start", "package-s", "--", "sleep", "60")
         pid = self.pid("package-s")
         self.addCleanup(lambda: os.kill(pid, signal.SIGTERM))
-        start = open(f"/proc/{pid}/stat").read().rsplit(") ", 1)[1].split()[19]
+        start = Path(f"/proc/{pid}/stat").read_text().rsplit(") ", 1)[1].split()[19]
         live = open(slots / "package.live", "a")
         self.addCleanup(live.close)
         fcntl.flock(live, fcntl.LOCK_EX)
@@ -133,40 +138,41 @@ class JobsWait(unittest.TestCase):
         now = int(time.time())
         first = ticket(now - 600)
         ticket(now - 500)
-        code, said = self.tool("wait_for.sh", "--poll=1", "package-s")
+        code, said = self.tool("wait_for.sh", "--poll=0.05", "package-s")
         self.assertEqual(code, 3, said)
-        first.unlink()   # the oldest got its slot: the next one, in line at the wake, is the same starvation
-        code, said = self.tool("wait_for.sh", "--poll=1", "--timeout=2", "package-s")
+        first.unlink()
+        code, said = self.tool("wait_for.sh", "--poll=0.05", "--timeout=0.2", "package-s")
         self.assertEqual(code, 124, said)
-        # A waiter that joined after the last wake (400 s ago) and has waited over 5 min: a new starvation, said again.
         (self.tmp / "package-s.woke").write_text(f"slots {now - 600} {now - 400}\n")
         for old in (slots / "queue").iterdir():
             old.unlink()
         ticket(now - 390)
-        code, said = self.tool("wait_for.sh", "--poll=1", "package-s")
+        code, said = self.tool("wait_for.sh", "--poll=0.05", "package-s")
         self.assertEqual(code, 3, said)
         self.assertIn("waiting for slots 6 min", said)
 
     def test_the_wait_has_a_timeout_and_leaves_the_job_alone(self):
-        self.tool("job.sh", "start", "long", "--", "sleep", "8")
-        code, said = self.tool("wait_for.sh", "--poll=1", "--timeout=2", "long")
+        self.tool("job.sh", "start", "long", "--", "sleep", "30")
+        self.addCleanup(lambda: os.kill(self.pid("long"), signal.SIGTERM))
+        code, said = self.tool("wait_for.sh", "--poll=0.05", "--timeout=0.2", "long")
         self.assertEqual(code, 124, said)
-        os.kill(self.pid("long"), 0)   # still there
+        os.kill(self.pid("long"), 0)
 
     def test_a_job_never_started_is_no_record_not_a_wait_for_ever(self):
-        code, said = self.tool("wait_for.sh", "--poll=1", "--appear=1", "package-nothere")
+        code, said = self.tool("wait_for.sh", "--poll=0.05", "--appear=0.15", "package-nothere")
         self.assertEqual(code, 4, said)
 
     def test_a_waiter_named_like_its_job_does_not_keep_itself_alive(self):
         """The self-match trap: the waiter's own command line holds the job's name; the job is gone."""
         self.tool("job.sh", "run", "land_package.sh-m1114p13", "--", "true")
-        code, said = self.tool("wait_for.sh", "--poll=1", "--timeout=5", "land_package.sh-m1114p13")
+        code, said = self.tool("wait_for.sh", "--poll=0.05", "--timeout=5", "land_package.sh-m1114p13")
         self.assertEqual(code, 0, said)
 
     def test_a_new_run_of_a_name_forgets_the_old_status(self):
         self.tool("job.sh", "run", "again", "--", "false")
-        self.tool("job.sh", "start", "again", "--", "sleep", "3")
-        code, said = self.tool("wait_for.sh", "--poll=1", "--timeout=1", "again")
+        self.tool("job.sh", "start", "again", "--", "sleep", "30")
+        self.addCleanup(lambda: os.kill(self.pid("again"), signal.SIGTERM))
+        code, said = self.tool("wait_for.sh", "--poll=0.05", "--timeout=0.2", "again")
         self.assertEqual(code, 124, said)
 
     def test_an_argument_with_a_space_reaches_the_job_whole_and_the_record_says_so(self):
@@ -175,7 +181,7 @@ class JobsWait(unittest.TestCase):
         script.write_text('#!/usr/bin/env bash\nfor a in "$@"; do echo "ARG<$a>"; done\nexit 5\n')
         script.chmod(0o755)
         self.tool("job.sh", "start", "spaced", "--", str(script), "--session", "Release train", "--gate")
-        code, said = self.tool("wait_for.sh", "--poll=1", "--timeout=20", "spaced")
+        code, said = self.tool("wait_for.sh", "--poll=0.05", "--timeout=20", "spaced")
         self.assertEqual(code, 1, said)
         log = (self.tmp / "spaced.log").read_text()
         self.assertEqual([line for line in log.splitlines() if line.startswith("ARG<")],
@@ -185,7 +191,7 @@ class JobsWait(unittest.TestCase):
     def test_a_job_that_dies_at_once_without_output_leaves_its_end_in_the_log(self):
         """FIX.856: a command refused in 0 s with nothing on stdout or stderr still leaves a line: its code and command."""
         self.tool("job.sh", "start", "silent", "--", "sh", "-c", "exit 5")
-        self.tool("wait_for.sh", "--poll=1", "--timeout=20", "silent")
+        self.tool("wait_for.sh", "--poll=0.05", "--timeout=20", "silent")
         log = (self.tmp / "silent.log").read_text()
         self.assertIn("silent ended with exit 5", log)
         self.assertIn("sh -c exit\\ 5", log)
@@ -210,10 +216,11 @@ class WhenFree(unittest.TestCase):
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="jobs-queue-test-"))
-        self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
         (self.tmp / "slots").mkdir()
         self.env = dict(os.environ, JOBS_DIR=str(self.tmp), MUME_RUN_RECORDS_DIR=str(self.tmp / "run-records"),
-                        JOB_QUEUE_POLL="0.1", GODOT_SLOT_DIR=str(self.tmp / "slots"),
+                        JOB_QUEUE_POLL="0.03", JOB_START_POLL="0.02", WORK_SLICE="0", GODOT_SLOT_PLAYER="0",
+                        GODOT_SLOT_DIR=str(self.tmp / "slots"),
                         GODOT_SLOT_PRESSURE=str(self.tmp / "no-pressure-file"))
 
     def job(self, *args):
@@ -221,20 +228,28 @@ class WhenFree(unittest.TestCase):
         return done.returncode, done.stdout + done.stderr
 
     def wait(self, name):
-        done = subprocess.run([str(ROOT / "tools" / "wait_for.sh"), name], env=self.env, capture_output=True, text=True,
+        done = subprocess.run([str(ROOT / "tools" / "wait_for.sh"), "--poll=0.05", name], env=self.env, capture_output=True, text=True,
                               timeout=60)
         return done.returncode
 
-    def marks(self, name):
+    def marks(self, name, release=None):
         stamp = self.tmp / "stamps"
-        return ["sh", "-c", f'echo "{name} start $(date +%s%N)" >> "{stamp}"; sleep 1; echo "{name} end $(date +%s%N)" >> "{stamp}"']
+        hold = f'while [ ! -e "{release}" ]; do sleep 0.02; done' if release else "true"
+        return ["sh", "-c", f'echo "{name} start $(date +%s%N)" >> "{stamp}"; {hold}; echo "{name} end $(date +%s%N)" >> "{stamp}"']
 
     def test_two_gates_run_one_after_the_other_whatever_their_names(self):
-        self.assertEqual(self.job("start", "--when-free", "g47d", "--", *self.marks("g47d"))[0], 0)
+        release = self.tmp / "release"
+        self.assertEqual(self.job("start", "--when-free", "g47d", "--", *self.marks("g47d", release))[0], 0)
         self.assertEqual(self.job("start", "--when-free", "voices542-gate2", "--", *self.marks("voices542-gate2"))[0], 0)
-        time.sleep(0.3)
-        code, listed = self.job("list")
+        deadline = time.time() + 10
+        listed = ""
+        while time.time() < deadline:
+            _, listed = self.job("list")
+            if re.search(r"voices542-gate2\s+WAITING 2/2", listed):
+                break
+            time.sleep(0.02)
         self.assertRegex(listed, r"voices542-gate2\s+WAITING 2/2", listed)
+        release.touch()
         self.assertEqual(self.wait("g47d"), 0)
         self.assertEqual(self.wait("voices542-gate2"), 0)
         lines = [line.split() for line in (self.tmp / "stamps").read_text().splitlines()]
