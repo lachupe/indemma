@@ -278,3 +278,7 @@ The user, 2026-12-24: all Moria tickets belong to the House kit session.
 ## Parked 2026-12-24
 
 Parked. Study done, preview from October (round 3: 994 of 1,404 compass ways join side by side, against 1,326 today; it keeps directions better but pulls corridors apart and tilts floors). The plan recommends keeping today's layout and mending it; use the derived layout only as a checker and for suggestions in the weak regions (Sixth Deep, Miners' Mine, Durghash halls). It folds into FEAT.451 (stage 3b) if the user agrees to question 1 there. Head ticket: FEAT.451 (hand-over for a fresh agent; plan and readings in the knowledge repo, readings/moria-hall-or-cavern-2026-12-24/plan/).
+
+## Dependency taken from this record's own text, for drawing the heights inside the instance (2026-12-25)
+
+Depends on: FEAT.137

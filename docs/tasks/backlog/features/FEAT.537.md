@@ -45,3 +45,7 @@ Implemented: nothing yet
 Validation: none
 Next action: wait for FEAT.99 (the animation library wired in) and FEAT.527's look; then build
 Blockers / unverified: FEAT.99; FEAT.527 landed and looked at
+
+## Dependency taken from this record's own text, whole ticket (2026-12-25)
+
+Depends on: FEAT.99

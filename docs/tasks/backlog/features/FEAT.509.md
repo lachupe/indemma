@@ -48,3 +48,7 @@ Implemented: none
 Validation: none
 Next action: wait for FEAT.508 to land; then build the rename tool and run it on one pack first
 Blockers / unverified: FEAT.508
+
+## Dependency taken from this record's own text, whole ticket (2026-12-25)
+
+Depends on: FEAT.508

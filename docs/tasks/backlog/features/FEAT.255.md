@@ -56,3 +56,7 @@ Implemented: nothing; ticket and picture prompt only
 Validation: none
 Next action: after FEAT.230's single-room seat, design the group seat with the causeway as its proof
 Blockers / unverified: FEAT.230 first; the user's word before generating prompt 31
+
+## Dependency taken from this record's own text, needs the single-room seat first (2026-12-25)
+
+Depends on: FEAT.230

@@ -60,3 +60,7 @@ Rule of the user (2026-12-23/24): 'such stairs should take the space at least. t
 ## Rooms to look at
 
 Capture rooms: 104122, 104152, 104156, 111185
+
+## Dependency taken from this record's own text, whole ticket (2026-12-25)
+
+Depends on: FEAT.763

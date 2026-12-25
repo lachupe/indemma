@@ -42,3 +42,7 @@ Implemented: nothing; filed from the plan's draft text
 Validation: none
 Next action: check lavapipe and llvmpipe are installed on the test machine, then the two smokes
 Blockers / unverified: none for the software drivers
+
+## Dependency taken from this record's own text, the CI Mac part (2026-12-25)
+
+Depends on: FEAT.567

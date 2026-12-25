@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Note 2026-12-23
 
 2026-12-23, filed by the Shaders track from PERF.186's review (storage/topics/shaders-1221/186-review.md, finding 5; 186-notes.md). way_piece.gdshader (way_material.gd:62) lays rock or gravel pictures and DETAIL_ROCK together, the double grain that PERF.186 takes out of rock masses and cave walls. Left out there on purpose: this shader has a third branch (timber) that an else would also take out of surface_detail(), it has no measured number, and the user said that these pieces lack some texture, so the grain may be wanted here. Needs ns per pixel before and after and the user's look at one flight of steps and one ledge. After PERF.186 is accepted.
+
+## Dependency taken from this record's own text, after PERF.186 is accepted (2026-12-25)
+
+Depends on: PERF.186
