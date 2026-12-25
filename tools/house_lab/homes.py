@@ -138,7 +138,7 @@ def look_of(kind: str, seed: str, text: str = "", open_sides: tuple[str, ...] = 
     elif "mud" in low and ("timber" in low or "frame" in low):
         wall = "mud"
         paint = "b9a482"
-    elif any(w in low for w in ("pieces of wood in different stages of decay", "rotting and decaying wood", "burned out hut", "cracks between the wooden panels")) or ("tiny shack" in low and "holes in the wall" in low):
+    elif any(w in low for w in ("pieces of wood in different stages of decay", "rotting and decaying wood", "burned out hut", "cracks between the wooden panels", "seen its best times")) or ("tiny shack" in low and "holes in the wall" in low):
         wall = "patch"
         paint = "2d2824" if "burned" in low else "8a7a62"
         footing = False
