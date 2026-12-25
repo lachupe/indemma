@@ -33,11 +33,12 @@ def rooms_drawn(edges):
     rooms = {}
     for room in mapxml.rooms_of(os.path.join(ROOT, "data", "map")):
         x, y, storey = room.x, room.y, room.z
-        rooms[("world", room.id)] = ([x - 0.5, y - 0.5, 1.0, 1.0], storey)
+        rooms[("world", room.id)] = ([x - 0.5, y - 0.5, 1.0, 1.0], storey, 1.0)
     for frame, rows in [("world", edges["world"])] + [(name, held["rooms"]) for name, held in edges["frames"].items()]:
+        scale = 5 if frame == "world" else 6
         for room, row in rows.items():
             storey = rooms.get((frame, room), (None, 0))[1]
-            rooms[(frame, room)] = (row[:4], row[4] if len(row) > 4 else storey)
+            rooms[(frame, room)] = (row[:4], row[4] if len(row) > 4 else storey, row[scale] if len(row) > scale else 1.0)
     return rooms
 
 
@@ -48,7 +49,8 @@ def layout_of(rooms, frame):
             return {}
         x, y, w, h = held[0]
         return {"centre": [x + w / 2, y + h / 2], "size": [w, h]}
-    return types.SimpleNamespace(of=of, storey_of=lambda rid: rooms[(frame, rid)][1])
+    return types.SimpleNamespace(of=of, storey_of=lambda rid: rooms[(frame, rid)][1],
+                                 scale_of=lambda rid: rooms[(frame, rid)][2])
 
 
 @needs_bake

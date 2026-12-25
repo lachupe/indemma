@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from bake.shared import gate_tower, walk_opening
+from bake.coarse_plan import plan_world
+from bake.shared import gate_tower, meet, walk_opening
 from bake.room_rules import wall_kits
 from bake.inputs import folk
 from bake.edges import door_look, doors, kit_face, portal_look, portals, way_opening
@@ -104,9 +105,21 @@ def shared_stretch(step, faces):
     if SIDES.index(faces["b"]["dir"]) != (side + 2) % 4 or not all(layout.of(r) for r in rooms) or layout.storey_of(rooms[0]) != layout.storey_of(rooms[1]):
         return None
     rects = [geometry.piece_rect(layout, r) for r in rooms]
-    if not geometry.intersects(rects[1], geometry.side_strip(rects[0], side)):
+    low, high = geometry.overlap_along(*rects, side)
+    if geometry.intersects(rects[1], geometry.side_strip(rects[0], side)):
+        return side, rects, (low, high)
+    if float(high - low) <= meet.MEET_WITHIN:
         return None
-    return side, rects, geometry.overlap_along(*rects, side)
+    return side, rects, drawn_stretch(layout, faces, rects)
+
+
+def drawn_stretch(layout, faces, rects):
+    ids = [faces[f]["room"] for f in FACES]
+    rooms = {rid: {"rect": [float(v) for v in (*rect[:2], *geometry.end(rect))], "scale": layout.scale_of(rid)} for rid, rect in zip(ids, rects)}
+    edge = {"a": ids[0], "b": ids[1], "dir_a": faces["a"]["dir"], "dir_b": faces["b"]["dir"]}
+    p, q = plan_world.stretch_of(rooms, edge)
+    along = 1 - SIDES.index(faces["a"]["dir"]) % 2
+    return p[along], q[along]
 
 
 def hand_placed(edge, faces, shuts):

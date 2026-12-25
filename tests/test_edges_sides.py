@@ -123,6 +123,26 @@ class SharedStretch(MadeUpSides):
         self.offset_rooms(storey=1)
         self.assertIsNone(way_sides.shared_stretch(self.step, self.row(door=door(), way_kind="door")["faces"]))
 
+    def across_a_gap(self, a, b, dir_a, dir_b):
+        step = world_of({"1": dict(a, exits={dir_a: "2"}), "2": dict(b, exits={dir_b: "1"})})
+        row = way_sides.row(step, edge(key=f"1:{dir_a}|2:{dir_b}", dir_a=dir_a, dir_b=dir_b))
+        return [row["faces"][face]["window"]["at"] for face in ("a", "b")]
+
+    def test_a_window_across_a_gap_stands_on_the_drawn_gate_from_both_faces(self):
+        a = {"cell": [0, 0, 0], "size": [1.0, 0.5]}
+        b = {"cell": [0, -2, 0], "centre": [-0.5, -1.5], "size": [0.5, 1.0]}
+        self.assertEqual(self.across_a_gap(a, b, "south", "north"), [[0.0, -8.0], [16.0, 8.0]])
+
+    def test_a_window_across_a_gap_counts_north_positive_on_east_and_west_sides(self):
+        a = {"cell": [0, 0, 0], "size": [0.5, 3.0]}
+        b = {"cell": [1, 1, 0], "centre": [1.0, 1.0], "size": [0.5, 1.0]}
+        self.assertEqual(self.across_a_gap(a, b, "east", "west"), [[8.0, 0.0], [-8.0, -16.0]])
+
+    def test_rooms_apart_that_do_not_face_each_other_keep_a_window_each(self):
+        a = {"cell": [0, 0, 0], "size": [1.0, 1.0]}
+        b = {"cell": [3, -2, 0], "size": [1.0, 1.0]}
+        self.assertEqual(self.across_a_gap(a, b, "south", "north"), [[0.0, -8.0], [0.0, 8.0]])
+
 
 class WhichRecordsAreWaysThroughASide(MadeUpSides):
     def test_a_side_without_an_exit_has_no_row(self):
