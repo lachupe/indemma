@@ -22,6 +22,13 @@ extends "res://tests/test_support.gd"
 #
 #   ./run.sh --headless --script tests/loot_dialog_smoke.gd
 
+class CountingView extends GroundItemsView:
+	var asked: int = 0
+
+	func loot_at(point: Vector2, camera: Camera3D) -> Dictionary:
+		asked += 1
+		return super(point, camera)
+
 var failed: bool = false
 var app: Node3D
 var link: OfflineLink
@@ -233,6 +240,8 @@ func in_the_game() -> void:
 	link = OfflineLink.new()
 	app.link.free()
 	app.link = link
+	app.objects_view.free()
+	app.objects_view = CountingView.new()
 	root.add_child(app)
 	current_scene = app
 	await settle(3)
@@ -339,3 +348,43 @@ func in_the_game() -> void:
 	await settle(4)
 	check(not view.pile.visible and not view.herbs.visible and view.icons().is_empty() and not loot.dialog.visible,
 		"a dark room: no heap, no patch, no picture, and the dialog goes")
+	await resting_on_a_picture()
+
+func resting_on_a_picture() -> void:
+	contents([thing(0, "A short sword lies here.", "a short sword")])
+	await settle(4)
+	var loot: GroundLoot = app.ground_loot
+	var view := app.objects_view as CountingView
+	var at: Vector2 = icon_point("a short sword")
+	loot.set_process(false)
+	loot.put_away()
+	var started: int = Time.get_ticks_msec()
+	await pointer(at)
+	loot.step(0.016)
+	var asked: int = view.asked
+	for frame: int in range(200):
+		loot.step(0.016)
+	var due: int = floori(float(Time.get_ticks_msec() - started) / 100.0)
+	check(view.asked - asked <= due and loot.card_up(), "resting, the picture is picked again only as time passes: %d for %d" % [view.asked - asked, due])
+	var camera: Camera3D = app.get_viewport().get_camera_3d()
+	var changes: Dictionary[String, Callable] = {
+		"the picture's lift": func() -> void: camera.v_offset += 0.001,
+		"a short time": func() -> void: OS.delay_msec(120),
+	}
+	for name: String in changes:
+		loot.step(0.016)
+		asked = view.asked
+		changes[name].call()
+		loot.step(0.016)
+		check(view.asked > asked, "a change of %s picks again in the same frame" % name)
+	loot.open()
+	loot.step(0.016)
+	check(not loot.card_up(), "a dialog puts the card away in the same frame")
+	DialogStack.close_top(app.get_tree())
+	loot.step(0.016)
+	for icon: Node3D in view.icons():
+		icon.free()
+	asked = view.asked
+	loot.step(0.016)
+	check(view.asked > asked and not loot.card_up(), "a picture freed while kept is picked again, not used")
+
