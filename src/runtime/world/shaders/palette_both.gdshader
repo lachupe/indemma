@@ -6,7 +6,7 @@ render_mode cull_disabled, diffuse_burley;
 #include "res://src/runtime/world/shaders/sight_cone.gdshaderinc"
 
 uniform bool opens = false;
-instance uniform float plate_top = -1.0e6;
+uniform float plate_top = -1.0e6;
 global uniform bool ground_fine;
 
 void fragment() {

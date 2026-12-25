@@ -1426,29 +1426,38 @@ func both_faces(material: Material) -> Material:
 	var shaded := material as ShaderMaterial
 	return Palette.both(shaded) if keeps_inside and Palette.opens(shaded) else material
 
-func seen_through(material: Material) -> Material:
+func seen_through(material: Material, plate_top: float) -> Material:
 	var shaded := material as ShaderMaterial
-	return Palette.opened(shaded) if keeps_inside and Palette.opens(shaded) else Chamber.translucent_copy(material)
+	return Palette.opened(shaded, plate_top) if keeps_inside and Palette.opens(shaded) else Chamber.translucent_copy(material)
+
+var _worn_top: float = SightCone.NO_PLATE
+
+func plate_top() -> float:
+	if is_inside_tree():
+		for piece: MeshInstance3D in pieces:
+			if piece.has_meta(MODEL_FOOT):
+				var foot: float = piece.get_meta(MODEL_FOOT)
+				return SightCone.plate_step((global_transform * Vector3(0.0, foot + SightCone.PLATE, 0.0)).y)
+	return SightCone.NO_PLATE
 
 func set_faded(value: bool) -> void:
-	if value == faded:
+	var top: float = plate_top() if value else SightCone.NO_PLATE
+	if value == faded and top == _worn_top:
 		return
 	faded = value
+	_worn_top = top
 	show_windows()
 	for piece: MeshInstance3D in pieces:
 		var material: Material = piece.get_meta("opaque_material") as Material
 		if material is ShaderMaterial and (material as ShaderMaterial).shader == HouseScans.RELIEF_SHADER:
 			piece.set_instance_shader_parameter("house_cutaway", value)
 			continue
-		piece.material_override = seen_through(material) if value else material
-		if piece.has_meta(MODEL_FOOT) and is_inside_tree():
-			var foot: float = (global_transform * Vector3(0.0, piece.get_meta(MODEL_FOOT) + SightCone.PLATE, 0.0)).y
-			piece.set_instance_shader_parameter("plate_top", foot)
+		piece.material_override = seen_through(material, top if piece.has_meta(MODEL_FOOT) else SightCone.NO_PLATE) if value else material
 		for part: Node in piece.get_children():
 			var stack := part as MeshInstance3D
 			if stack != null and stack.has_meta("opaque_material"):
 				var own: Material = stack.get_meta("opaque_material") as Material
-				stack.material_override = seen_through(own) if value else own
+				stack.material_override = seen_through(own, SightCone.NO_PLATE) if value else own
 
 func blocks(from: Vector3, to: Vector3) -> bool:
 	if pieces.is_empty():

@@ -58,6 +58,11 @@ static func left_out(eye: Vector3, figure: Vector3, radius: float, point: Vector
 
 const KNEE: float = 0.1
 const PLATE: float = 0.5
+const PLATE_STEP: float = 0.25
+const NO_PLATE: float = -1.0e6
+
+static func plate_step(height: float) -> float:
+	return ceilf(height / PLATE_STEP - 0.001) * PLATE_STEP
 
 static func plate_out(back_face: bool, faces_up: bool, height: float, plate_top: float) -> bool:
 	return back_face and faces_up and height < plate_top
