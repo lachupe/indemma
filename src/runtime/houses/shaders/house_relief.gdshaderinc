@@ -258,7 +258,7 @@ void fragment() {
 	float age = clamp(house_age, 0.0, 1.0);
 	float luma = dot(a.rgb, vec3(0.299, 0.587, 0.114));
 	float grain = mix(luma, 0.78, 0.5 + 0.5 * even);
-	float shown_paint = house_detail >= 1 ? paint * 0.30 : paint;
+	float shown_paint = (house_detail >= 1 && paint < 0.85 && even <= 0.0) ? paint * 0.30 : paint;
 	vec3 base = mix(a.rgb, vec3(grain), shown_paint);
 	if (house_detail >= 1 && paint > shown_paint) {
 		float target_luma = mix(luma, grain, paint);
@@ -338,7 +338,8 @@ void fragment() {
 		colour *= 1.14 - 0.73 * tie * 0.055 / (0.055 + spread);
 	}
 	if (house_detail >= 2) {
-		if (wear_foot > 0.0) {
+#ifndef HOUSE_WALL
+		if (wear_foot > 0.0 && abs(n.y) < 0.45) {
 			float splash = 1.0 - smoothstep(0.05, 0.72 + 0.55 * macro, course_position.y);
 			float grime = splash * (0.55 + 0.45 * micro) * wear_foot;
 			colour *= mix(vec3(1.0), vec3(0.38, 0.36, 0.29), grime);
@@ -346,15 +347,16 @@ void fragment() {
 			colour = mix(colour, vec3(0.15, 0.20, 0.08) * (0.65 + 0.7 * micro), foot_moss * 0.68);
 			roughness += 0.06 * foot_moss - 0.12 * grime;
 		}
+#endif
 		if (wear_moss > 0.0 && n.y > 0.15) {
-			float slope_band = 1.0 - smoothstep(2.2, 4.9 + 0.9 * macro, course_position.y);
+			float slope_band = pitch ? (1.0 - smoothstep(0.05, 1.4 + 0.8 * macro, UV2.x)) : (1.0 - smoothstep(2.2, 4.9 + 0.9 * macro, course_position.y));
 			float shade_side = clamp(0.84 - 0.22 * n.z, 0.58, 1.0);
 			float moss = smoothstep(0.30, 0.66, macro * 0.65 + micro * 0.35) * (0.45 + 0.55 * slope_band) * shade_side * wear_moss;
 			colour = mix(colour, vec3(0.16, 0.23, 0.08) * (0.6 + 0.8 * micro), moss * 0.78);
 			colour *= mix(vec3(1.0), vec3(0.76, 0.74, 0.66), slope_band * (0.3 + 0.4 * micro) * wear_moss);
 			roughness += 0.08 * moss;
 		}
-		if (wear_soot > 0.0) {
+		if (own_grain && wear_soot > 0.0) {
 			float crown = smoothstep(3.8, 5.1 - 0.45 * macro, course_position.y) * (0.65 + 0.35 * micro) * wear_soot;
 			colour = mix(colour, vec3(0.09, 0.085, 0.08), crown * 0.84);
 			roughness += 0.12 * crown;
