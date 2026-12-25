@@ -208,8 +208,9 @@ func compare(step: float, with_cuts: bool, split: bool) -> void:
 	var lost: int = 0
 	for id: int in range(points.size()):
 		for slot: int in range(0, SLOTS, 2):
-			var low: int = raw[((id / CASE_WIDE) * width + slot + SLOTS * (id % CASE_WIDE)) * 4]
-			var high: int = raw[((id / CASE_WIDE) * width + slot + 1 + SLOTS * (id % CASE_WIDE)) * 4]
+			var row: int = image.get_height() - 1 - id / CASE_WIDE
+			var low: int = raw[(row * width + slot + SLOTS * (id % CASE_WIDE)) * 4]
+			var high: int = raw[(row * width + slot + 1 + SLOTS * (id % CASE_WIDE)) * 4]
 			var low_n: int = nibble_of(low)
 			var high_n: int = nibble_of(high)
 			lost += 1 if absi(levels[low_n] - low) > MIN_GAP / 2 or absi(levels[high_n] - high) > MIN_GAP / 2 else 0
