@@ -201,8 +201,8 @@ def boards(rows: Rows, key: str, side: int, ridge_u: float, eave_u: float, eave_
             middle = (a + b) / 2
             origin = (middle, at_y, at_u) if axis == "x" else (at_u, at_y, middle)
             size = (b - a, 0.05, step * 0.98) if axis == "x" else (step * 0.98, 0.05, b - a)
-            rows.add(f"{key}/{i}/{j}", "roof_board", "box", origin, size, 0.0, "plank", rows.rng.choice(("3f372e", "4b4237", "544a3c", "3a332a")), role="cutaway", layer="roof", detail=NEAR,
-                     pitch=(side * PITCH if axis == "x" else 0.0), roll=(-side * PITCH if axis == "z" else 0.0))
+            rows.add(f"{key}/{i}/{j}", "roof_board", "box", origin, size, 0.0, "plank", rows.rng.choice(("2a251e", "332c23", "3b3328", "28221b")), role="cutaway", layer="roof", detail=NEAR,
+                     pitch=(side * PITCH if axis == "x" else 0.0), roll=(side * PITCH if axis == "z" else 0.0))
 
 
 def EAVE_RISE(ridge_u: float, eave_u: float) -> float:
@@ -241,6 +241,18 @@ def gables(rows: Rows) -> None:
         gable_logs(rows, f"gable/{name}-south", "x", HALL_SOUTH, centre, WING_HALF - 0.0, EAVE, TOP + LOG_RADIUS - 0.05)
         wall_y = RIDGE_WING - abs(centre - side * WING_IN) * TAN
         gable_logs(rows, f"gable/hall-{name}", "z", side * WING_IN, HALL_MIDDLE, HALL_HALF, EAVE, max(TOP + LOG_RADIUS, wall_y + 0.1))
+
+
+def gable_fill(rows: Rows) -> None:
+    for side, name in ((-1, "west"), (1, "east")):
+        centre = side * (WING_OUT + WING_IN) / 2
+        top = RIDGE_WING - SLAB
+        wing = [(centre - WING_HALF, EAVE - 0.05), (centre + WING_HALF, EAVE - 0.05), (centre, top)]
+        rows.prism(f"gable/{name}-north/fill", "gable", wing, "z", -WING_OUT, -WING_OUT + 0.4, "home_log", "6e5538", layer="walls", role="exterior")
+        rows.prism(f"gable/{name}-south/fill", "gable", wing, "z", HALL_SOUTH - 0.2, HALL_SOUTH + 0.2, "home_log", "6e5538", layer="walls", role="exterior")
+        hall = [(HALL_MIDDLE - HALL_HALF + 0.2, EAVE - 0.05), (HALL_MIDDLE + HALL_HALF - 0.2, EAVE - 0.05), (HALL_MIDDLE, RIDGE_HALL - SLAB)]
+        lo, hi = sorted((side * WING_IN - 0.3, side * WING_IN + 0.3))
+        rows.prism(f"gable/hall-{name}/fill", "gable", hall, "x", lo, hi, "home_log", "6e5538", layer="walls", role="exterior")
 
 
 def louvre(rows: Rows) -> None:
@@ -306,6 +318,7 @@ def exterior() -> list[dict]:
     hall_roof(rows)
     for side in (-1, 1):
         wing_roof(rows, side)
+    gable_fill(rows)
     louvre(rows)
     porch(rows)
     trunk(rows)
@@ -315,7 +328,7 @@ def exterior() -> list[dict]:
 def interior() -> list[dict]:
     rows = Rows("beorns-hall-inside")
     x0, z0, x1, z1 = HALL_IN
-    rows.box("floor", "floor", (x0, -0.06, z0), (x1, 0.0, z1), "plank", "6a5640", role="floor", layer="floor")
+    rows.box("floor", "floor", (x0, -0.02, z0), (x1, 0.04, z1), "plank", "6a5640", role="floor", layer="floor")
     rafter_run = HALL_HALF / COS
     for i in range(round((x1 - x0) / 1.0) + 1):
         x = x0 + i * (x1 - x0) / round((x1 - x0) / 1.0)
