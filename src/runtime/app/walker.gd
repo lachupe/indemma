@@ -1080,15 +1080,23 @@ func walk_climb(walk: Dictionary, path: PathRecord, from: String, crossings: Arr
 	var rooms: Array[String] = walk["rooms"]
 	var axis: Vector3 = RectIndex.side_normal(crossings[index].side)
 	var before: int = crossed[index]
-	while before >= 0 and (points[before] - route[0]).dot(axis) >= 0.0:
+	var lowest: int = crossed[index - 1] if index > 0 else -1
+	while before > lowest and (points[before] - route[0]).dot(axis) >= 0.0:
 		before -= 1
 	var after: int = before + 1
-	while after < points.size() - 1 and (points[after] - route[route.size() - 1]).dot(axis) <= 0.0:
+	var highest: int = crossed[index + 1] if index + 1 < crossed.size() else points.size() - 1
+	while after < highest and (points[after] - route[route.size() - 1]).dot(axis) <= 0.0:
 		after += 1
+	var meeting: PackedVector3Array = join_points(points[before], route[0], path, from) if before >= 0 else PackedVector3Array()
+	var leaving: PackedVector3Array = PackedVector3Array()
+	if after < points.size():
+		leaving = join_points(route[route.size() - 1], points[after], path, from)
 	var joined: PackedVector3Array = points.slice(0, before + 1)
 	var joined_rooms: Array[String] = rooms.slice(0, before + 1)
+	joined.append_array(meeting)
 	joined.append_array(route)
-	for k: int in range(route.size()):
+	joined.append_array(leaving)
+	for k: int in range(meeting.size() + route.size() + leaving.size()):
 		joined_rooms.append("")
 	joined.append_array(points.slice(after))
 	joined_rooms.append_array(rooms.slice(after))
@@ -1096,7 +1104,7 @@ func walk_climb(walk: Dictionary, path: PathRecord, from: String, crossings: Arr
 	if entry >= after:
 		entry += joined.size() - points.size()
 	elif entry > before:
-		entry = before + route.size()
+		entry = before + meeting.size() + route.size()
 	walk["points"] = joined
 	walk["rooms"] = joined_rooms
 	walk["entry"] = entry
@@ -1108,7 +1116,25 @@ func walk_climb(walk: Dictionary, path: PathRecord, from: String, crossings: Arr
 		if up.y < 0.0:
 			up = -up
 		up.y = 0.0
-		climbs.append({"span": span + Vector2i.ONE * (before + 1), "facing": up})
+		climbs.append({"span": span + Vector2i.ONE * (before + 1 + meeting.size()), "facing": up})
+
+func join_points(from_point: Vector3, to_point: Vector3, path: PathRecord, from: String) -> PackedVector3Array:
+	var joined := PackedVector3Array()
+	var steps: int = ceili(RectIndex.flat(to_point - from_point, false).length() / ROAD_WALK_STEP)
+	if steps < 2:
+		return joined
+	var on_land: LandHeight = land_height() if ports.map.catalogue().layout.storey_of(from) == 0 else null
+	var level: bool = path.river or path.kind == PathRecord.UNDER
+	var space: Transform3D = ports.map.window().global_transform if ports.map.window().is_inside_tree() else Transform3D.IDENTITY
+	for step: int in range(1, steps):
+		var point: Vector3 = from_point.lerp(to_point, float(step) / steps)
+		if not level and on_land != null:
+			var global: Vector3 = space * point
+			var y: float = on_land.drawn_at(Vector2(global.x, global.z))
+			if not is_nan(y):
+				point.y = (space.affine_inverse() * Vector3(global.x, y, global.z)).y
+		joined.append(point)
+	return joined
 
 func path_waters(points: PackedVector3Array, rooms: Array[String]) -> Array[String]:
 	var space: Transform3D = ports.map.window().global_transform if ports.map.window().is_inside_tree() else Transform3D.IDENTITY
