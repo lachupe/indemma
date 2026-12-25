@@ -63,3 +63,7 @@ Rest of FIX.1608 after the bake nb1233. The map has no door at 37392 north and 3
 ## Note 2026-12-25
 
 2026-12-25 (Bugfixing): the slit at 9204 east is FIX.1681's fault (wall panel with faces turned inward). The slab at 37392 north is no door: it goes with the layer 'rooms' and is the plain wall of a neighbouring room on the grid, laid directly behind the doorway; 37392 stands half a room aside, so that wall covers the west half of its opening (storage/topics/bugfixing-1224b/1669-sheet.png). 37927 north has the same 8 m offset. Next: name the room and the rule, count the ways.
+
+## Bugfixing 12-25: scope
+
+37392 north is cured on fix/1669b-doorway-slab-1225 @ c151437e78 (picture a.png, box probe 0 triangles). 37927 north is another fault and moved to FIX.1718; 9204 east belongs to FIX.1681; the baked middle of 249 ways to FIX.1719.
