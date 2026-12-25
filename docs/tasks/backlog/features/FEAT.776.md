@@ -6,8 +6,11 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "House kit track"
+verification: {"judgement": "an independent review reads the new Goblin-town layout against the room words and finds each exit and size as the words say"}
+topic_plan: "self"
+fast_check: "place_by_hand.py check on goblin-town.json"
+deep_check: "independent review of the layout"
 ---
 
 # FEAT.776 — Orc caves reshaped: Goblin-town, the Zaugurz caves, the Old Orc Caves and the smaller orc places (look, layout, insides)
