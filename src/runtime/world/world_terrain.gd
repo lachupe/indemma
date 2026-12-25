@@ -74,6 +74,7 @@ func _init() -> void:
 	visible = false
 	water = WaterReachesScript.new()
 	add_child(water)
+	water.levels_changed.connect(land_changed_in.bind("the water levels"))
 	textures = GroundTextures.new(self)
 	discovery = GroundDiscovery.new(self)
 	ways.stats = stats
@@ -339,8 +340,11 @@ func process_frame_work(_delta: float) -> void:
 				each.set_shader_parameter("room_grid_soft", grid_soft)
 	if GraphicsSettings.hand_ground_fine(materials):
 		WallSurfaces.follow_ground_fine()
+		land_changed()
 	var next_water: int = GraphicsSettings.hand_water(_water_handed)
 	if next_water != _water_handed:
+		if next_water % 2 != _water_handed % 2:
+			land_changed()
 		_water_handed = next_water
 		WaterShaders.sync_tree(get_tree(), WaterShaders.ssr_active())
 	if not _preparing.is_empty() and (budget == null or not budget.yield_scenery()):
