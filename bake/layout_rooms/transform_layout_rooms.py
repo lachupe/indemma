@@ -53,10 +53,12 @@ def produce(map_path, tx, project=PROJECT, say=print, made=None):
     stairs = front_stairs.made(placed_ways.Ways(made.world, land_ask.Asked({}), solve.ways_laid(made), [], ground_placed.Ground(), {}), layout,
                                plate_rim.HOLE_MARGIN)
     made.readers.attach(made.world)
-    views, spaces = made.emit.rooms()
-    return layout_emit.godot_json({"schema": SCHEMA, "paths_drawn": layout.paths_drawn, "has_elevation": ml.has_elevation(layout), "spaces": spaces,
-                                   "rooms": views, "front_stairs": stairs, "settle": layout_emit.settle_of(catalogue, layout),
-                                   "elevation": layout_emit.elevation_of(layout)})
+    views, spaces = made.emit.rooms(pooled=True, encode=True)
+    out = layout_emit.godot_json({"schema": SCHEMA, "paths_drawn": layout.paths_drawn, "has_elevation": ml.has_elevation(layout), "spaces": spaces,
+                                  "front_stairs": stairs, "settle": layout_emit.settle_of(catalogue, layout),
+                                  "elevation": layout_emit.elevation_of(layout)})
+    out["rooms"] = views
+    return out
 
 
 def pieces(made, keys):

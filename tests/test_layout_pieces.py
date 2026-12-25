@@ -153,7 +153,7 @@ class Runs(unittest.TestCase):
         write_project(os.path.join(self.tmp, "project"))
         self.store = Store(os.path.join(self.tmp, "store.db"))
         T.RUN.update(map=os.path.join(self.tmp, "map"))
-        self.code = step_codes.codes({T.NAME: "code"})
+        self.code = step_codes.codes({T.NAME: "code", "people": "code", "props": "code"})
         self.code.start()
 
     def test_rule_catalogue_matches_seed_including_keys_cells_and_exits(self):
@@ -251,6 +251,52 @@ class Runs(unittest.TestCase):
         again = self.run_with(made_for(BASE, {}), self.stairs_file("b"), skippable=True)
         self.assertEqual(again["produced"], 0)
         self.assertEqual(self.read(self.stairs_file("a")), self.read(self.stairs_file("b")))
+
+    def test_one_and_four_workers_write_identical_bytes(self):
+        from bake.people import transform_people
+        from bake.props import transform_props
+        from tests import test_layout_layers
+        folder = os.path.join(self.tmp, "workers_world")
+        small = test_layout_layers.Small(folder)
+        many = test_layout_layers.rooms(True)
+        for k in range(10):
+            rid = 10 + k
+            many[rid] = [str(100 + rid), "Meadow %d" % k, "Bree", "FIELD", (10 + k, 0, 0), {}, {}, "Open grass."]
+        write_map(small.map, many)
+        readings = os.path.join(self.tmp, "empty_readings")
+        os.makedirs(readings, exist_ok=True)
+        base_db = os.path.join(self.tmp, "workers_base.db")
+        base_store = Store(base_db)
+        try:
+            with mock.patch.dict(transform_people.RUN, {"out": os.path.join(self.tmp, "people.json")}), \
+                    mock.patch.dict(transform_props.RUN, {"map": small.map}):
+                transform.run(transform_people, base_store, small.map, readings, small.project, say=QUIET)
+                transform.run(transform_props, base_store, small.map, readings, small.project, say=QUIET, ingest=False)
+        finally:
+            base_store.close()
+        stores = {}
+        try:
+            for workers in ("1", "4"):
+                db = os.path.join(self.tmp, "workers_%s.db" % workers)
+                shutil.copyfile(base_db, db)
+                store = Store(db)
+                stores[workers] = store
+                out = self.stairs_file("w" + workers)
+                with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": workers}), \
+                        mock.patch.dict(T.RUN, {"map": small.map, "front_stairs": out}):
+                    transform.run(T, store, small.map, readings, small.project, say=QUIET, ingest=False)
+            r1, r4 = stores["1"].reader(), stores["4"].reader()
+            for kind in (T.OUTPUT, T.SPACE, T.STAIR, T.STAIR_FILE, T.STOREY, T.LAND, T.ELEVATION):
+                keys1, keys4 = r1.keys(kind), r4.keys(kind)
+                self.assertEqual(keys1, keys4, kind)
+                for key in keys1:
+                    self.assertEqual(r1.get_bytes(kind, key), r4.get_bytes(kind, key), (kind, key))
+            self.assertEqual(self.read(self.stairs_file("w1")), self.read(self.stairs_file("w4")))
+            self.assertEqual(self.read(self.stairs_file("w1").replace(".json", ".var")),
+                             self.read(self.stairs_file("w4").replace(".json", ".var")))
+        finally:
+            for store in stores.values():
+                store.close()
 
 
 class Freshness(unittest.TestCase):

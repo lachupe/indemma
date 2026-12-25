@@ -245,6 +245,42 @@ class Run(unittest.TestCase):
         _, rooms = self.run_step()
         self.assertEqual(rooms[KEYS[3]], {"baked_props": []})
 
+    def test_one_and_four_workers_write_identical_bytes(self):
+        from unittest.mock import patch
+        rooms = [
+            (1, "9001", "A Village Green", (0, 0, 0), [("area", "Testland"), ("terrain", "FIELD"), ("description", WELL_TEXT + "\n")],
+             [("south", ["2"], ["EXIT"], [], None)]),
+            (2, "9002", "At the Well", (0, -1, 0), [("area", "Testland"), ("terrain", "FIELD"), ("description", WELL_TEXT + "\n")], []),
+        ]
+        for rid in range(3, 13):
+            rooms.append((rid, str(9000 + rid), "Room %d" % rid, (rid, 0, 0),
+                          [("area", "Testland"), ("terrain", "INDOORS" if rid % 2 else "FIELD"),
+                           ("description", "A stone bench stands here.\n" if rid % 3 == 0 else "Grass.\n")], []))
+        path = os.path.join(self.tmp.name, "workers.xml")
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(test_ingest.xml(rooms))
+        seed = transform_props.RUN["map"] = map_import.fresh_seed(path)
+        self.write_readings([
+            dict(WELL_READING, key="mume:9001", props=[dict(WELL_READING["props"][0], where="south")]),
+            dict(WELL_READING, key="mume:9002"),
+        ] + [{"key": "mume:%d" % (9000 + rid)} for rid in range(3, 13)])
+        stores = {}
+        try:
+            for workers in ("1", "4"):
+                store = Store(os.path.join(self.tmp.name, "workers_%s.sqlite" % workers))
+                stores[workers] = store
+                with patch.dict(os.environ, {"BAKE_PIECE_WORKERS": workers}):
+                    transform.run(transform_props, store, seed, self.readings, project=self.project, say=lambda _: None)
+            r1, r4 = stores["1"].reader(), stores["4"].reader()
+            for kind in kinds.KINDS + prop_queue.PRIVATE:
+                keys1, keys4 = r1.keys(kind), r4.keys(kind)
+                self.assertEqual(keys1, keys4, kind)
+                for key in keys1:
+                    self.assertEqual(r1.get_bytes(kind, key), r4.get_bytes(kind, key), (kind, key))
+        finally:
+            for store in stores.values():
+                store.close()
+
 
 class WordRules(unittest.TestCase):
     def catalogue(self, name, description, terrain="FIELD", contents=""):
