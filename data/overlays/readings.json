@@ -37,7 +37,12 @@
 		},
 		"mume:1669150": {
 			"hand": [
-				{"prop": "timber_supports", "pieces": ["trw_timber_supports"], "anchor": "floor", "at": [0.0, -5.6], "facing": 0.0, "height": 3.4, "tint": "none", "evidence": "FEAT.776: Guard Cave (9274): \"Stone walls have been carved here by brute force, and timbers shore up the mine entrance to the south.\": two posts and a beam just inside the south way, the way passing between them. Undo: drop this line"}
+				{"prop": "timber_supports", "pieces": ["trw_timber_supports"], "anchor": "floor", "at": [0.0, -5.6], "facing": 0.0, "height": 3.4, "tint": "none", "evidence": "FEAT.776: Guard Cave (9274): \"Stone walls have been carved here by brute force, and timbers shore up the mine entrance to the south.\": two posts and a beam just inside the south way, the way passing between them. Undo: drop this line"},
+				{"prop": "weapon_rack:orcish", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [3.6, 6.6], "facing": 180.0, "height": 1.8, "tint": "none", "evidence": "FEAT.776: Guard Cave (9274): \"A huge orc bodyguard looks at you suspiciously.\": the guards' weapon rack, dressing, not named. Undo: drop this line"},
+				{"prop": "campfire:brazier", "pieces": ["night_brazier"], "anchor": "floor", "at": [-4.6, 4.6], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Guard Cave (9274): \"A huge orc bodyguard looks at you suspiciously.\": the guards' brazier, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [-6.0, 3.4], "facing": 110.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Guard Cave (9274): \"A huge orc bodyguard looks at you suspiciously.\": a stool by the brazier, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [-3.2, 5.8], "facing": 200.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: Guard Cave (9274): \"A huge orc bodyguard looks at you suspiciously.\": a second stool, dressing, not named. Undo: drop this line"},
+				{"prop": "table:orcish", "pieces": ["orc_table"], "anchor": "floor", "at": [5.6, -4.6], "facing": 300.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Guard Cave (9274): \"Guthblug the Foreman is here\": a table for the foreman and his guard, dressing, not named. Undo: drop this line"}
 			]
 		},
 		"mume:16649802": {
@@ -3666,6 +3671,137 @@
 				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [5.6, -5.8], "facing": 320.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: The Great Hall (9245): \"Two walls of the great hall coming crashing down from the lofty dome and form the south-eastern corner.\": a sleeping heap in the south-eastern corner, dressing, not named. Undo: drop this line"},
 				{"prop": "bed:orcish", "pieces": ["orc_pallet"], "anchor": "floor", "at": [6.4, -3.4], "facing": 270.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: The Great Hall (9245): \"Two walls of the great hall coming crashing down from the lofty dome and form the south-eastern corner.\": a pallet beside it, dressing, not named. Undo: drop this line"},
 				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-5.4, -5.6], "facing": 45.0, "height": 0.75, "tint": "none", "evidence": "FEAT.776: The Great Hall (9245): \"Two walls of the great hall coming crashing down from the lofty dome and form the south-eastern corner.\": a heap of gear, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:13287446": {
+			"hand": [
+				{"prop": "bed:orcish", "pieces": ["orc_pallet"], "anchor": "floor", "at": [-6.6, -4.6], "facing": 90.0, "height": 0.75, "tint": "none", "evidence": "FEAT.776: Guard Barracks (9305): \"This room bears the remains of many orcs staying in one spot.\": a second sleeping pallet along the west wall, dressing, not named. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-6.3, 0.2], "facing": 80.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: Guard Barracks (9305): \"This room bears the remains of many orcs staying in one spot.\": a sleeping heap beside it, dressing, not named. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [5.6, -5.6], "facing": 315.0, "height": 0.75, "tint": "none", "evidence": "FEAT.776: Guard Barracks (9305): \"This room bears the remains of many orcs staying in one spot.\": a sleeping heap in the far corner, dressing, not named. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [3.6, -4.4], "facing": 140.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Guard Barracks (9305): \"Gobbets of flesh and other dried spots dot the wall and floor\": picked bones thrown on the floor, dressing, not named. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-3.2, -6.4], "facing": 200.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Guard Barracks (9305): \"Gobbets of flesh and other dried spots dot the wall and floor\": scraps of flesh trodden into a heap, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:2106126": {
+			"hand": [
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-6.6, -6.4], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: The Gambling Den (9246): \"The stench of spirits and the unwashed fill the air.\": a barrel of spirits in the corner, dressing, not named. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [-5.3, -6.8], "facing": 40.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: The Gambling Den (9246): \"The stench of spirits and the unwashed fill the air.\": a second barrel beside it, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [-4.8, 3.4], "facing": 20.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: The Gambling Den (9246): \"Crude stone tables play host to several decks of cards\": a stool for a player, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [-3.4, 5.0], "facing": 250.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: The Gambling Den (9246): \"Crude stone tables play host to several decks of cards\": a second stool for a player, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [4.6, 4.2], "facing": 130.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: The Gambling Den (9246): \"Crude stone tables play host to several decks of cards\": a stool shoved back from the play, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:12124112": {
+			"hand": [
+				{"prop": "campfire", "pieces": ["orc_firepit"], "anchor": "floor", "at": [-5.0, 4.8], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Orc Living Area (9331): \"The tunnel widens out into a large area littered with debris.\": the household fire, dressing, not named. Undo: drop this line"},
+				{"prop": "cauldron:orcish", "pieces": ["orc_cauldron"], "anchor": "floor", "at": [-5.8, 2.6], "facing": 60.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Orc Living Area (9331): \"The tunnel widens out into a large area littered with debris.\": the pot set by the fire, dressing, not named. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-6.2, -5.4], "facing": 50.0, "height": 0.75, "tint": "none", "evidence": "FEAT.776: Orc Living Area (9331): \"The tunnel widens out into a large area littered with debris.\": a sleeping heap in the south-west corner, dressing, not named. Undo: drop this line"},
+				{"prop": "bed:orcish", "pieces": ["orc_pallet"], "anchor": "floor", "at": [5.8, -5.8], "facing": 315.0, "height": 0.75, "tint": "none", "evidence": "FEAT.776: Orc Living Area (9331): \"The tunnel widens out into a large area littered with debris.\": a pallet in the south-east corner, dressing, not named. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [6.0, 5.8], "facing": 230.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Orc Living Area (9331): \"The tunnel widens out into a large area littered with debris.\": a mound of the debris kicked into the corner, dressing, not named. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-3.0, 5.8], "facing": 300.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Orc Living Area (9331): \"The tunnel widens out into a large area littered with debris.\": gnawed bones by the fire, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:11401093": {
+			"suppress": ["table"],
+			"hand": [
+				{"prop": "lumber", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [-4.8, 3.6], "facing": 35.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Orc Living Area (9330): \"Pieces of what used to be a table are strewn here with what appear to be teeth marks.\": the broken frame of the table. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_plank_flat"], "anchor": "floor", "at": [-3.4, 4.8], "facing": 110.0, "height": 0.05, "tint": "none", "evidence": "FEAT.776: Orc Living Area (9330): \"Pieces of what used to be a table are strewn here with what appear to be teeth marks.\": a plank off its top. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_plank_flat"], "anchor": "floor", "at": [4.2, -4.4], "facing": 20.0, "height": 0.05, "tint": "none", "evidence": "FEAT.776: Orc Living Area (9330): \"Pieces of what used to be a table are strewn here with what appear to be teeth marks.\": another plank thrown across the floor. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-5.6, 1.8], "facing": 80.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Orc Living Area (9330): \"Pieces of what used to be a table are strewn here with what appear to be teeth marks.\": a gnawed bone among the pieces. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [6.0, 5.6], "facing": 220.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: Orc Living Area (9330): \"The grey walls of granite here are stained a dark brown colour.\": furs heaped by the wall of an orc den. Undo: drop this line"},
+				{"prop": "bed:orcish", "pieces": ["orc_pallet"], "anchor": "floor", "at": [-6.4, -5.2], "facing": 70.0, "height": 0.75, "tint": "none", "evidence": "FEAT.776: Orc Living Area (9330): \"The grey walls of granite here are stained a dark brown colour.\": a pallet in the corner. Undo: drop this line"}
+			]
+		},
+		"mume:15653542": {
+			"hand": [
+				{"prop": "bunk:orcish", "pieces": ["orc_bunks"], "anchor": "floor", "at": [-6.6, 3.6], "facing": 90.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: Orc Sleeping Warrens (9328): \"On each side of the tunnel are small niches about the size of an Orc with large padlocks on them.\": sleeping niches on the west side. Undo: drop this line"},
+				{"prop": "bunk:orcish", "pieces": ["orc_bunks"], "anchor": "floor", "at": [-6.6, -3.6], "facing": 90.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: Orc Sleeping Warrens (9328): \"On each side of the tunnel are small niches about the size of an Orc with large padlocks on them.\": sleeping niches further along the west side. Undo: drop this line"},
+				{"prop": "bunk:orcish", "pieces": ["orc_bunks"], "anchor": "floor", "at": [6.6, 0.0], "facing": 270.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: Orc Sleeping Warrens (9328): \"On each side of the tunnel are small niches about the size of an Orc with large padlocks on them.\": sleeping niches on the east side. Undo: drop this line"},
+				{"prop": "bunk:orcish", "pieces": ["orc_bunks"], "anchor": "floor", "at": [6.6, -3.6], "facing": 270.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: Orc Sleeping Warrens (9328): \"On each side of the tunnel are small niches about the size of an Orc with large padlocks on them.\": sleeping niches further along the east side. Undo: drop this line"}
+			]
+		},
+		"mume:16447611": {
+			"hand": [
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-5.8, -5.6], "facing": 45.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Humid Cave (9329): \"A rather large sleeping cave\": a heap of furs where the beasts lie, dressing, not named. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [5.6, -6.0], "facing": 330.0, "height": 0.65, "tint": "none", "evidence": "FEAT.776: Humid Cave (9329): \"A rather large sleeping cave\": a second sleeping heap, dressing, not named. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-3.6, -6.2], "facing": 170.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Humid Cave (9329): \"A rather large sleeping cave\": bones the wargs have finished with, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:7235989": {
+			"hand": [
+				{"prop": "table:orcish", "pieces": ["orc_table"], "anchor": "floor", "at": [-5.0, -4.8], "facing": 30.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Circular Chamber (9288): \"This area has been roughly carved into a round room which serves as a resting area for the wandering traveller or any guard on break from patrolling duty.\": a rough table for a guard off duty, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [-3.3, -5.2], "facing": 80.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: Circular Chamber (9288): \"This area has been roughly carved into a round room which serves as a resting area for the wandering traveller or any guard on break from patrolling duty.\": a stool at it, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [-5.4, -3.0], "facing": 170.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Circular Chamber (9288): \"This area has been roughly carved into a round room which serves as a resting area for the wandering traveller or any guard on break from patrolling duty.\": a second stool, dressing, not named. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [5.4, -5.4], "facing": 310.0, "height": 0.75, "tint": "none", "evidence": "FEAT.776: Circular Chamber (9288): \"This area has been roughly carved into a round room which serves as a resting area for the wandering traveller or any guard on break from patrolling duty.\": furs to doze on, dressing, not named. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [5.8, 5.6], "facing": 20.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Circular Chamber (9288): \"This area has been roughly carved into a round room which serves as a resting area for the wandering traveller or any guard on break from patrolling duty.\": a bone left from a meal, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:7323627": {
+			"hand": [
+				{"prop": "lumber", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [-5.2, 4.6], "facing": 300.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: Demolished Living Quarters (9293): \"The cave was once quite comfortable, but it is now completely demolished and desecrated.\": the smashed frame of a piece of furniture, dressing, not named. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_plank_flat"], "anchor": "floor", "at": [-3.6, 5.8], "facing": 70.0, "height": 0.05, "tint": "none", "evidence": "FEAT.776: Demolished Living Quarters (9293): \"The cave was once quite comfortable, but it is now completely demolished and desecrated.\": a torn-off plank, dressing, not named. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_plank_flat"], "anchor": "floor", "at": [-4.8, -4.2], "facing": 150.0, "height": 0.05, "tint": "none", "evidence": "FEAT.776: Demolished Living Quarters (9293): \"The cave was once quite comfortable, but it is now completely demolished and desecrated.\": another plank among the wreck, dressing, not named. Undo: drop this line"},
+				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-5.8, -5.8], "facing": 25.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Demolished Living Quarters (9293): \"The cave was once quite comfortable, but it is now completely demolished and desecrated.\": belongings heaped and trampled, dressing, not named. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [4.8, 5.6], "facing": 250.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: Demolished Living Quarters (9293): \"The cave was once quite comfortable, but it is now completely demolished and desecrated.\": filth left by the desecrators, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:16146187": {
+			"hand": [
+				{"prop": "weapon_rack:orcish", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [-6.6, 3.6], "facing": 90.0, "height": 1.8, "tint": "none", "evidence": "FEAT.776: Guards Post (9363): \"Carved out of the rocky granite, this tiny alcove serves as a guard post\": the sentries' weapon rack, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [-4.6, -3.4], "facing": 60.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Guards Post (9363): \"Carved out of the rocky granite, this tiny alcove serves as a guard post\": a sentry's stool, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [4.4, 3.6], "facing": 250.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: Guards Post (9363): \"Carved out of the rocky granite, this tiny alcove serves as a guard post\": a second stool, dressing, not named. Undo: drop this line"},
+				{"prop": "campfire:brazier", "pieces": ["night_brazier"], "anchor": "floor", "at": [5.6, -4.8], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Guards Post (9363): \"Carved out of the rocky granite, this tiny alcove serves as a guard post\": a brazier to warm the post, dressing, not named. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-5.8, -5.8], "facing": 220.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Guards Post (9363): \"Carved out of the rocky granite, this tiny alcove serves as a guard post\": a bone from a sentry's meal, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:1534591": {
+			"hand": [
+				{"prop": "weapon_rack:orcish", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [6.6, 3.8], "facing": 270.0, "height": 1.8, "tint": "none", "evidence": "FEAT.776: Orc Guard Room (9221): \"This small chamber is evidently a guarded entrance to an Orkish lair\": the guards' weapon rack, dressing, not named. Undo: drop this line"},
+				{"prop": "table:orcish", "pieces": ["orc_table"], "anchor": "floor", "at": [5.2, -5.0], "facing": 40.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Orc Guard Room (9221): \"This small chamber is evidently a guarded entrance to an Orkish lair\": the guards' table, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [3.4, -5.4], "facing": 80.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: Orc Guard Room (9221): \"This small chamber is evidently a guarded entrance to an Orkish lair\": a stool at it, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [5.8, -3.2], "facing": 185.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Orc Guard Room (9221): \"This small chamber is evidently a guarded entrance to an Orkish lair\": a second stool, dressing, not named. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-5.8, 5.8], "facing": 130.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Orc Guard Room (9221): \"This small chamber is evidently a guarded entrance to an Orkish lair\": a bone thrown aside, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:15869779": {
+			"hand": [
+				{"prop": "barricade", "pieces": ["orc_barricade"], "anchor": "floor", "at": [6.3, 4.4], "facing": 270.0, "height": 1.2, "tint": "none", "evidence": "FEAT.776: At a Checkpoint (9420): \"A series of iron rings are embedded in the wall here, presumably to chain slaves until overseers from deeper in the mines need them.\": a barricade drawn up at the side of the checkpoint, dressing, not named. Undo: drop this line"},
+				{"prop": "weapon_rack:orcish", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [6.6, -4.2], "facing": 270.0, "height": 1.8, "tint": "none", "evidence": "FEAT.776: At a Checkpoint (9420): \"A series of iron rings are embedded in the wall here, presumably to chain slaves until overseers from deeper in the mines need them.\": the checkpoint's weapon rack, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [4.4, -5.6], "facing": 320.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: At a Checkpoint (9420): \"A series of iron rings are embedded in the wall here, presumably to chain slaves until overseers from deeper in the mines need them.\": the slavemaster's stool, dressing, not named. Undo: drop this line"},
+				{"prop": "campfire:brazier", "pieces": ["night_brazier"], "anchor": "floor", "at": [3.6, 3.0], "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: At a Checkpoint (9420): \"A series of iron rings are embedded in the wall here, presumably to chain slaves until overseers from deeper in the mines need them.\": a brazier at the checkpoint, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:7647268": {
+			"hand": [
+				{"prop": "banner:orcish", "pieces": ["orc_banner"], "anchor": "floor", "at": [-4.0, 6.6], "facing": 180.0, "height": 3.2, "tint": "none", "evidence": "FEAT.776: The Wolf's Gate (9362): \"An orkish chieftain is here, controlling his guards.\": the chieftain's ragged banner, dressing, not named. Undo: drop this line"},
+				{"prop": "weapon_rack:orcish", "pieces": ["orc_weapon_rack"], "anchor": "floor", "at": [4.2, 6.6], "facing": 180.0, "height": 1.8, "tint": "none", "evidence": "FEAT.776: The Wolf's Gate (9362): \"Here the Burrow abruptly ends in a wall of stone broken only by a thick pair of metal studded doors.\": the gate guards' weapon rack, dressing, not named. Undo: drop this line"},
+				{"prop": "campfire:brazier", "pieces": ["night_brazier"], "anchor": "floor", "at": [-5.6, -5.2], "facing": 0.0, "height": 1.1, "tint": "none", "evidence": "FEAT.776: The Wolf's Gate (9362): \"Here the Burrow abruptly ends in a wall of stone broken only by a thick pair of metal studded doors.\": a watch fire brazier by the doors, dressing, not named. Undo: drop this line"},
+				{"prop": "chair:orcish", "pieces": ["orc_stool"], "anchor": "floor", "at": [-3.8, -5.8], "facing": 300.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: The Wolf's Gate (9362): \"Here the Burrow abruptly ends in a wall of stone broken only by a thick pair of metal studded doors.\": a guard's stool, dressing, not named. Undo: drop this line"},
+				{"prop": "barricade", "pieces": ["orc_barricade"], "anchor": "floor", "at": [5.2, -6.0], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: The Wolf's Gate (9362): \"Here the Burrow abruptly ends in a wall of stone broken only by a thick pair of metal studded doors.\": a barrier of rubble and timber pulled to one side, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:6258571": {
+			"suppress": ["barricade"],
+			"hand": [
+				{"prop": "barricade", "pieces": ["orc_barricade"], "anchor": "floor", "at": [-6.3, 0.0], "facing": 90.0, "height": 2.2, "tint": "none", "evidence": "FEAT.776: Barricade in a Passage (9222): \"A huge barricade of rocks, wood, boulders, and other debris covers the tunnel to the west.\": the huge barricade across the west. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["cave_rubble"], "anchor": "floor", "at": [-6.4, -5.2], "facing": 40.0, "height": 1.3, "tint": "none", "evidence": "FEAT.776: Barricade in a Passage (9222): \"A huge barricade of rocks, wood, boulders, and other debris covers the tunnel to the west.\": rocks and debris beside it. Undo: drop this line"},
+				{"prop": "lumber", "pieces": ["rustic_frame_broken"], "anchor": "floor", "at": [-5.8, 5.2], "facing": 110.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Barricade in a Passage (9222): \"A huge barricade of rocks, wood, boulders, and other debris covers the tunnel to the west.\": broken wood beside it. Undo: drop this line"}
+			]
+		},
+		"mume:1967850": {
+			"hand": [
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-4.6, 4.0], "facing": 30.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Goblins' Pass (9351): \"The smooth floor is hidden here, lined instead with matted furs of black wargs and brown bears.\": matted furs lining the floor. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-3.6, -3.8], "facing": 140.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Goblins' Pass (9351): \"The smooth floor is hidden here, lined instead with matted furs of black wargs and brown bears.\": more furs trodden flat. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [4.2, 3.8], "facing": 250.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Goblins' Pass (9351): \"The smooth floor is hidden here, lined instead with matted furs of black wargs and brown bears.\": furs along the other side. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [3.6, -4.4], "facing": 320.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Goblins' Pass (9351): \"The smooth floor is hidden here, lined instead with matted furs of black wargs and brown bears.\": furs at the far corner. Undo: drop this line"}
+			]
+		},
+		"mume:9008205": {
+			"hand": [
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-3.8, -4.8], "facing": 60.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: Entrance to Mines (9369): \"Piles of slag line the corridor, and on one of the rubbish heaps lies the mutilated corpse of an elf.\": the rubbish heap. Undo: drop this line"},
+				{"prop": "corpse", "pieces": ["m3_corpse_traveller"], "anchor": "floor", "at": [-3.8, -4.6], "facing": 120.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Entrance to Mines (9369): \"Piles of slag line the corridor, and on one of the rubbish heaps lies the mutilated corpse of an elf.\": the elf's body lying on it. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["cave_rubble"], "anchor": "floor", "at": [4.4, -5.6], "facing": 10.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Entrance to Mines (9369): \"Piles of slag line the corridor, and on one of the rubbish heaps lies the mutilated corpse of an elf.\": a pile of slag along the corridor. Undo: drop this line"},
+				{"prop": "boulder", "pieces": ["cave_rubble"], "anchor": "floor", "at": [2.8, 4.8], "facing": 200.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: Entrance to Mines (9369): \"Piles of slag line the corridor, and on one of the rubbish heaps lies the mutilated corpse of an elf.\": another pile of slag. Undo: drop this line"}
 			]
 		}
 	},
