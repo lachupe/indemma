@@ -11,10 +11,10 @@ topic_plan: "self"
 fast_check: "the cave slope tests"
 deep_check: "landing gate and the picture or count named in the verification"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "in-progress"
-branch: "fix/bugfixing-joint-1225d"
+stage: "handed-over"
+branch: "fix/bugfixing-joint-1225f"
 worktree: "mume3d-bf-joint"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/bugfixing-joint-1225d", "started": "2026-12-25T13:08:37Z"}
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/bugfixing-joint-1225f", "started": "2026-12-25T17:35:58Z"}
 ---
 
 # FIX.1724 — A slope moved to another corner of a cave room can rise away from the room it leads to (115782 to 115783; after the next bake 109516 to 109517)
