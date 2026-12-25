@@ -11,6 +11,7 @@ worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/trade_windows_smoke.gd"
 deep_check: "Stand-in play test moving between guild rooms; no extra deep check needed beyond trade_windows_smoke once TradeState clears teachers on room change and GuildWindow stops falling back to an unrelated teacher"
+track: "Testing track"
 ---
 
 # FIX.1731 — Guild window shows the previous teacher's table for a new teacher that gives none
