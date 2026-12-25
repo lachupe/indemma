@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "f15a5878d6a9", "verdict": "land", "check": ["test_open_span_sides.py"], "remaining": "105229, the other half of the bridge; after the bake: 105228 north, south and west bare with open_by bridge, pictures from the west and from below; the west end without a rail", "source": "storage/topics/bugfixing-1224b/review-independent-1700.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1700 — 105228 A High, White Bridge: a full stone wall stands with its foot in the air beside the bridge
@@ -49,3 +50,15 @@ Blockers / unverified: <explicit, or none>
 ## Seen 2026-12-25
 
 Picture t-105228-west.png (run fix-roof-spire-1496-1225-1225-032711-3263114, 105228 looking west): a full stone wall hangs with its foot in the air beside the high bridge. The words of 105228: "a high, white bridge . this high bridge is very narrow and seems fragile although neither your feet nor the winds seem to be able to shake it in the slightest way. the banisters have been carefully carved over years - or even decades - to show times and events of old. on the banisters stand narrow flowerboxes of clay in which countless well-smelling herbs of healing or appeal grow." Banisters carved, with flowerboxes on them: no stone wall. The room is a half-size bridge 4.6 m up (bridge:marble@east, MAPEDIT.33 step 2, MAPEDIT.72). Cause not proved; it does not come from FIX.1496 (that touches lid eaves and ceiling skirts only); whether main shows it the same was not compared. Check first which piece draws the wall (a wall kit side of 105228 or of the room below, 105220/105221) before changing anything.
+
+## Independent review 2026-12-25 · f15a5878d6a9 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: f15a5878d6a9
+- verdict: land
+- check: test_open_span_sides.py
+- remaining: 105229, the other half of the bridge; after the bake: 105228 north, south and west bare with open_by bridge, pictures from the west and from below; the west end without a rail
+- source: storage/topics/bugfixing-1224b/review-independent-1700.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
