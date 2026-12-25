@@ -54,3 +54,10 @@ Branch perf/bake-201-1225 @ dbcaf13647dd157dcd5748b926ffa2a99da52196 (base 53690
 Judged dbcaf13647: land after fixes, no wrong output found. One run each on a shared machine: props 29.2 s before, 17.9 s with 4 workers; 3l 61.4 s with 1 worker of this branch, 45.2 s with 4 (3l before the change not measured beside it).
 Goal changed by the Bake session, which set it: 30 s together is out of reach here, because 46 s run outside the pools; that part is BAKE.205. This ticket ends with the pools and the wasted work already cut.
 Fixes asked: the props floor (a worker peaked at 271 MB against 250), the unused class `Answers`, the two rule tables filled at run time, the rooms with targets computed twice, a test of a partial 3l run and of the step rows.
+
+## Fixes checked 2026-12-25
+
+9b38cc4e2463fce0d5cf779cdfbf303a1a44aeae: the six points are fixed; read by the Bake session (every counter of the props decision goes with its room). Tests OK: test_props_step 32, test_layout_pieces 20,
+test_piece_runner 48, test_file_sizes 7, test_bake_import_contracts 60, test_bake_recipe 38; ruff nothing new. No gate, no bake.
+Open before the hand-over: the whole map compared again for props and 3l, done together with the review of BAKE.202, which contains this branch.
+Wakes props, 3l, 6e, 6w, 8, 8s.
