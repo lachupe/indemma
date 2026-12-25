@@ -19,7 +19,7 @@ CELL = 16.0
 
 
 def parse_rect(text):
-    numbers = [float(n) for n in re.findall(r"-?\d+\.?\d*(?:e-?\d+)?", text)]
+    numbers = [float(n) for n in re.findall(r"-?\d+\.?\d*(?:e-?\d+)?", text.replace("Rect2", ""))]
     return numbers[:4]
 
 
@@ -39,7 +39,10 @@ def world_points(info, image):
     b = info["basis"]
     basis = np.array([b[0:3], b[3:6], b[6:9]]).T
     o = np.array(info["origin_xyz"])
-    local = np.stack([v[:, 0], v[:, 1], -depth], axis=1)
+    if info.get("ortho"):
+        local = np.stack([v[:, 0], v[:, 1], -depth], axis=1)
+    else:
+        local = v * (depth / np.maximum(-v[:, 2], 1e-9))[:, None]
     return local @ basis.T + o, depth
 
 

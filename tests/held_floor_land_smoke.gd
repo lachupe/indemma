@@ -42,14 +42,24 @@ func held_room_left_to_land_until_its_floor_draws() -> void:
 	check(GroundTextures.left_to_land(true, held, "8", all), "A room the land draws is the land's")
 
 func held_room_cut_exactly_once_its_floor_draws() -> void:
-	var held: Dictionary[String, bool] = {"7": true, "8": true}
-	var rects: Dictionary = {"7": Rect2(247.5, -172.25, 0.625, 0.5), "8": Rect2(10.0, 20.0, 0.25, 0.25)}
+	var held: Dictionary[String, bool] = {"7": true, "8": true, "9": true}
+	var rects: Dictionary = {"7": Rect2(247.5, -172.25, 0.625, 0.5), "8": Rect2(10.0, 20.0, 0.25, 0.25), "9": Rect2(3.0, 3.0, 1.0, 1.0)}
 	var rect_of: Callable = func(id: String) -> Rect2: return rects[id]
+	var no_land: Callable = func(_id: String) -> bool: return false
+	var land_of_nine: Callable = func(id: String) -> bool: return id == "9"
 	var none: Callable = func(_id: String) -> bool: return false
+	var all: Callable = func(_id: String) -> bool: return true
 	var seven: Callable = func(id: String) -> bool: return id == "7"
-	check(WorldTerrainScript.floor_cuts(held, none, rect_of).is_empty(), "No held room is cut from the land while no floor draws")
-	var cuts: Array[Rect2] = WorldTerrainScript.floor_cuts(held, seven, rect_of)
-	check(cuts.size() == 1 and cuts[0] == rects["7"], "A held room whose floor draws is cut from the land by its own rectangle, not by whole texels: %s" % [cuts])
+	check(WorldTerrainScript.floor_cuts(held, no_land, none, rect_of).is_empty(), "No held room is cut from the land while no floor draws")
+	var cuts: Array[Rect2] = WorldTerrainScript.floor_cuts(held, no_land, seven, rect_of)
+	check(cuts.size() == 1 and cuts[0] == rects["7"], "A held room whose floor draws is cut from the land by its own rectangle: %s" % [cuts])
+	cuts = WorldTerrainScript.floor_cuts(held, land_of_nine, all, rect_of)
+	check(cuts.size() == 2 and not cuts.has(rects["9"]), "A held room the land draws stays the land's, as the mask leaves it: %s" % [cuts])
+	var bytes := PackedByteArray()
+	bytes.resize(4 * GroundRaster.MASK_TEXELS * 4 * GroundRaster.MASK_TEXELS)
+	var rect := Rect2(0.0, -0.25, 0.625, 0.5)
+	GroundRaster.mark_in(bytes, rect, {}, -1, 2, 4, 4)
+	check(bytes.count(0) == bytes.size(), "A room of 10 by 8 in a cell of 16 covers no whole mask texel, so the mask alone cuts nothing of it")
 
 func one_storey_land() -> FrameLandFile:
 	var land := FrameLandFile.new()

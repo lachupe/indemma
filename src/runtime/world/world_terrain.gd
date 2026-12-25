@@ -528,19 +528,23 @@ var _holes_key: Array = []
 var _holes_seen: Array = []
 var _floors_seen: Array = []
 var _floors_drawn: String = ""
-var _floor_cuts_key: String = ""
+var _floor_cuts_key: Array = []
 var _window: WeakRef = null
 
 func set_cuts(by: StringName, rects: Array[Rect2], rounded: bool = false) -> void:
-	count("cuts_set_" + str(by))
+	if store_cuts(by, rects, rounded):
+		push_cuts()
+
+func store_cuts(by: StringName, rects: Array[Rect2], rounded: bool = false) -> bool:
 	if rects.is_empty():
 		if not _cuts.has(by):
-			return
+			return false
 		_cuts.erase(by)
 	else:
 		_cuts[by] = [rects.duplicate(), rounded]
 	_cuts_version += 1
-	push_cuts()
+	count("cuts_set_" + str(by))
+	return true
 
 func cuts_of(by: StringName) -> Array[Rect2]:
 	var rects: Array[Rect2] = []
@@ -586,10 +590,14 @@ func follow_way_holes() -> void:
 		push_cuts()
 		return
 	_holes_seen = seen
-	var drawn: String = held_floors_drawn()
-	if drawn != _floor_cuts_key:
-		_floor_cuts_key = drawn
-		set_cuts(&"floors", floor_cuts(held_rooms(), window.floor_drawn, window.catalogue.layout.rect_of))
+	var layout: MapLayout = window.catalogue.layout if window.catalogue != null else null
+	var floors: Array = [held_floors_drawn(), layout.get_instance_id() if layout != null else 0, layout.version if layout != null else 0]
+	if floors != _floor_cuts_key:
+		_floor_cuts_key = floors
+		var rects: Array[Rect2] = []
+		if layout != null:
+			rects = floor_cuts(held_rooms(), layout.ground.land_draws, window.floor_drawn, layout.rect_of)
+		store_cuts(&"floors", rects)
 	var key: Array = [LandHoles.marked_ids(window.views), LandHoles.version, window.origin]
 	if key != _holes_key:
 		_holes_key = key
@@ -600,10 +608,10 @@ func follow_way_holes() -> void:
 	else:
 		push_cuts()
 
-static func floor_cuts(held: Dictionary[String, bool], drawn: Callable, rect_of: Callable) -> Array[Rect2]:
+static func floor_cuts(held: Dictionary[String, bool], land_draws: Callable, floor_drawn: Callable, rect_of: Callable) -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	for id: String in held:
-		if bool(drawn.call(id)):
+		if not GroundTextures.left_to_land(bool(land_draws.call(id)), held, id, floor_drawn):
 			rects.append(rect_of.call(id))
 	return rects
 
