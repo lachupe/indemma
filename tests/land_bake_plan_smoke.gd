@@ -348,7 +348,7 @@ func published_levels_rules() -> void:
 	sheet.resize(side * side)
 	sheet.fill(NAN)
 	sheet[10 * side + 5] = 3.0
-	terrain.water._sheets[key] = sheet
+	terrain.water.sheets[key] = sheet
 	terrain.water.publish_levels(key)
 	check(same_units(queued.call(), over_water), "a chunk whose sheet then differs from its flat level queues the units it reaches and no others")
 	terrain.water.publish_levels(key + Vector2i(20, 20))

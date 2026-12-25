@@ -48,7 +48,7 @@ var _cascades_by_chunk: Dictionary = {}
 var _pace := PackedFloat32Array()
 var _group := PackedInt32Array()
 var _parted: Dictionary = {}
-var _sheets: Dictionary = {}
+var sheets: Dictionary = {}
 var _published: Dictionary = {}
 var _published_area := Rect2()
 var _cell_drawn: Dictionary = {}
@@ -109,7 +109,7 @@ func has_water() -> bool:
 
 func clear() -> void:
 	drop_chunks()
-	_sheets = {}
+	sheets = {}
 	RenderingServer.global_shader_parameter_set("water_level_rect", Vector4.ZERO)
 	if _published_area.has_area():
 		var cells: Array[Rect2] = [_published_area]
@@ -156,9 +156,9 @@ func follow(at: Vector2) -> void:
 			if not keep.has(key):
 				(chunks[key] as Node).queue_free()
 				chunks.erase(key)
-		for key: Variant in _sheets.keys():
+		for key: Variant in sheets.keys():
 			if not keep.has(key):
-				_sheets.erase(key)
+				sheets.erase(key)
 		publish_levels(focus)
 		_wanted.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return (a - focus).length_squared() > (b - focus).length_squared())
 	var built: int = 0
@@ -185,7 +185,7 @@ func publish_levels(focus: Vector2i) -> void:
 		for dx: int in range(-REACH, REACH + 1):
 			var key: Vector2i = focus + Vector2i(dx, dy)
 			var runs: PackedInt32Array = surface.water_chunks.get(key, PackedInt32Array())
-			var sheet: PackedFloat32Array = _sheets.get(key, PackedFloat32Array())
+			var sheet: PackedFloat32Array = sheets.get(key, PackedFloat32Array())
 			var side: int = chunk + 1
 			if not runs.is_empty():
 				sloped[key] = false
@@ -320,7 +320,7 @@ func build_chunk(key: Vector2i) -> void:
 	if not any:
 		return
 	var levels: PackedFloat32Array = surface.water_levels
-	_sheets[key] = sheet
+	sheets[key] = sheet
 	var west: int = surface.west
 	var north: int = surface.north
 	for cj: int in range(0, size, 8):
