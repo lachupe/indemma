@@ -126,8 +126,8 @@ def seat(fields, place):
     its arrow alone is set on open floor (place_arrow()). A way up with a linked way down over it is one column, its spot the same plan
     point in both rooms, each reading it in its own frame (a room of another size or middle has other numbers for it): the down end's mouth is
     read in its own room's frame and storey's field, and the down end follows (follow()). Where the room
-    above does not hold the way's middle at that plan point (109516, half as wide as the room under it) no one point serves both: it
-    keeps the way up's numbers in its own frame. Nothing is carved
+    above does not hold the way's middle at that plan point (a spot the rules did not set under it, bake/ways/way_lean.py)
+    the down end keeps the way up's numbers in its own frame. Nothing is carved
     for a way: one with no clear seat stays where it came closest."""
     from bake.ways import way_records
     clear = mouth_clear()

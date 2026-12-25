@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "rough-cavern-5892487",
  "space": "space:rough-cavern",
- "bundle_hash": "9c43cbf60b69",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A troll and orc garrison of Dol Guldur hollowed into a black rockspire: through a steel gate from the stone bridge one enters a guardroom, with barracks to the north, and passages south past a guard post into troll cells, a filthy pool and a troll-pit. East a storage room leads down a narrow stair to a larder and a landslide-blocked earthen tunnel with a stone hatch down to the Dank Tunnel, while from a small bedroom a staircase climbs through a dark sanctum and two spiral stairwells in a cone of black rock to a hatch onto the open platform atop the spire.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "western wall of this cavern-like room"
+   "quote": "western wall of this cavern-like room",
+   "text_hash": "88fb51841866"
   },
   {
    "key": "mume:6868776",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "carved directly into the stone"
+   "quote": "carved directly into the stone",
+   "text_hash": "4866b4f4f88e"
   },
   {
    "key": "mume:16195003",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "if this was originally a cave"
+   "quote": "if this was originally a cave",
+   "text_hash": "2f013b04a5a7"
   },
   {
    "key": "mume:15875643",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "context",
-   "quote": "near:Stone Intersection"
+   "quote": "near:Stone Intersection",
+   "text_hash": "7ad236b21984"
   },
   {
    "key": "mume:2611173",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The cavern narrows here"
+   "quote": "The cavern narrows here",
+   "text_hash": "ae911268069d"
   },
   {
    "key": "mume:3702166",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "looks like a natural cavern expanded"
+   "quote": "looks like a natural cavern expanded",
+   "text_hash": "1a9643a71188"
   },
   {
    "key": "mume:1150168",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The rock has been hollowed here"
+   "quote": "The rock has been hollowed here",
+   "text_hash": "21d0b46edf47"
   },
   {
    "key": "mume:259410",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "bolted into the solid stone"
+   "quote": "bolted into the solid stone",
+   "text_hash": "f29a09f561bc"
   },
   {
    "key": "mume:592487",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "tunnel made primarily of dark earth"
+   "quote": "tunnel made primarily of dark earth",
+   "text_hash": "236147c3d6fe"
   },
   {
    "key": "mume:9932202",
@@ -96,7 +104,8 @@
    "made": "hewn",
    "level": 1,
    "basis": "context",
-   "quote": "near:Wide, Shadowy Stairwell"
+   "quote": "near:Wide, Shadowy Stairwell",
+   "text_hash": "0ea800bd9c1b"
   },
   {
    "key": "mume:2631784",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "looks like part of a hill or mountain"
+   "quote": "looks like part of a hill or mountain",
+   "text_hash": "8b353ff22def"
   },
   {
    "key": "mume:14629966",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a depression in the cavern's floor"
+   "quote": "a depression in the cavern's floor",
+   "text_hash": "3372d560884b"
   },
   {
    "key": "mume:6601722",
@@ -123,7 +134,8 @@
    "made": "hewn",
    "level": 2,
    "basis": "implied",
-   "quote": "rises through a cone of black rock"
+   "quote": "rises through a cone of black rock",
+   "text_hash": "e7b6e61acaab"
   },
   {
    "key": "mume:3624735",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The floor of this nasty cavern"
+   "quote": "The floor of this nasty cavern",
+   "text_hash": "186b92c1ca2b"
   },
   {
    "key": "mume:14098988",
@@ -141,7 +154,8 @@
    "made": "hewn",
    "level": 3,
    "basis": "implied",
-   "quote": "on the inside of a cone of black rock"
+   "quote": "on the inside of a cone of black rock",
+   "text_hash": "3acc96c141aa"
   },
   {
    "key": "mume:7285284",
@@ -150,7 +164,8 @@
    "made": "hewn",
    "level": 4,
    "basis": "implied",
-   "quote": "for any creature lacking wings"
+   "quote": "for any creature lacking wings",
+   "text_hash": "ef29b177875d"
   }
  ],
  "ways": [

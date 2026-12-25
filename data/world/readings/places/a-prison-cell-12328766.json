@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-prison-cell-12328766",
  "space": "space:a-prison-cell",
- "bundle_hash": "0481cbec1e32",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A small stronghold hewn out of boulders on top of a steep hill, with a hidden flagstone leading down into an ancient brick dungeon: a corridor of old prison cells, a hidden living chamber and a store room. At the dungeon's far end a hidden wooden beam in the store room's rafters lets one climb up into a circle of stones in the field above.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "hewn out of"
+   "quote": "hewn out of",
+   "text_hash": "8fda2033a992"
   },
   {
    "key": "mume:4234376",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "An Ancient Dungeon"
+   "quote": "An Ancient Dungeon",
+   "text_hash": "66466a2aa471"
   },
   {
    "key": "mume:1416795",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:An Ancient Dungeon"
+   "quote": "near:An Ancient Dungeon",
+   "text_hash": "561749596b07"
   },
   {
    "key": "mume:13247098",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:An Ancient Dungeon"
+   "quote": "near:An Ancient Dungeon",
+   "text_hash": "8b857a091393"
   },
   {
    "key": "mume:12975552",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:An Old Prison"
+   "quote": "near:An Old Prison",
+   "text_hash": "19df3b1ab1ad"
   },
   {
    "key": "mume:15933025",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "no fresh breeze penetrates this place"
+   "quote": "no fresh breeze penetrates this place",
+   "text_hash": "6258723f81dc"
   },
   {
    "key": "mume:7946032",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:An Old Prison"
+   "quote": "near:An Old Prison",
+   "text_hash": "748e8ef4cd7a"
   },
   {
    "key": "mume:12812585",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:A Stone Corridor"
+   "quote": "near:A Stone Corridor",
+   "text_hash": "8186fe42e3be"
   },
   {
    "key": "mume:11440491",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:A Bend in the Corridor"
+   "quote": "near:A Bend in the Corridor",
+   "text_hash": "7ef5ef98d7a5"
   },
   {
    "key": "mume:14417538",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "Cold stone walls and a stony ceiling"
+   "quote": "Cold stone walls and a stony ceiling",
+   "text_hash": "68d2d1a24df1"
   },
   {
    "key": "mume:2827600",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": -1,
    "basis": "context",
-   "quote": "near:End of the Corridor"
+   "quote": "near:End of the Corridor",
+   "text_hash": "2d47c74f30e1"
   }
  ],
  "ways": [

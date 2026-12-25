@@ -132,7 +132,18 @@ func doors_of(id: String) -> Dictionary:
 			result[direction] = stair_point(id, direction)
 	return result
 
+func knob_mouth(id: String, side: int) -> Vector3:
+	for space: LocalSpaceRoot in ports.map.window().local_spaces.space_roots.values():
+		var mouth: Dictionary = space.get_meta(ModelFooting.KNOB_MOUTH, {})
+		if not mouth.is_empty() and mouth["room"] == id and mouth["side"] == side:
+			var at: Vector3 = mouth["at"]
+			return at
+	return Vector3.INF
+
 func walk_out_local(id: String, side: int, view: MapRoomView) -> Vector3:
+	var stood: Vector3 = knob_mouth(id, side)
+	if stood != Vector3.INF:
+		return stood
 	var door: Vector3 = RectIndex.door_local(ports.map.catalogue().layout, id, side) if ports.map.catalogue() != null and ports.map.catalogue().room_table.has(id) \
 		else RectIndex.side_normal(side) * Grid.SIZE * 0.5
 	var middle: Vector3 = WayObject.middle_of(view, side) if view != null else Vector3.INF
@@ -651,6 +662,9 @@ func spot_in_room(id: String, came_from: String) -> Vector3:
 	if came_from.is_empty() or TypedRead.flag(anchor, "by_hand"):
 		return ports.map.window().in_room(id, PlayZone.stand_of(PlayZone.of(ports.map.catalogue(), id))) if PlayZone.has(ports.map.catalogue(), id) else ports.map.window().spot(id, "player")
 	var from_side: int = Grid.SIDES.find(came_from)
+	var mouth: Vector3 = knob_mouth(id, from_side) if from_side >= 0 else Vector3.INF
+	if mouth != Vector3.INF:
+		return ports.map.window().in_room(id, mouth - RectIndex.side_normal(from_side) * PLAYER_INSET * 0.6)
 	if from_side >= 0 and ports.map.catalogue() != null:
 		var inner: Dictionary = SpaceRead.inner_footprint(ports.map.catalogue().layout, id, from_side)
 		if not inner.is_empty():

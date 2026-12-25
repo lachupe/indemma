@@ -1556,8 +1556,9 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None, pieces
     if canyon is not None:
         canyon.release(laid_mask(world, fine.shape))
     building_fronts.apply(world, edges, rows, mouths, plates, fine, box, wet, cores, corridors, doors, heights, sites, people, say)
-    from bake.planes import mouth_choice
+    from bake.planes import mouth_choice, small_seats
     mouth_choice.write_drawn(world, edges, falls, say=say)
+    small_seats.seat_knobs(world, edges, plates, fine, box, wet, corridors, sites, say)
     framed = world.load(SEATS)
     say("mouth land: frames: %d models picked, frame: none fits %d" % (len(framed.get("frames", {})), len(framed.get("frame_none_fits", []))))
     laid_check(world, fine, plates, box, mouths)

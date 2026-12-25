@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "winemaker-s-hut-11788172",
  "space": "space:winemaker-s-hut",
- "bundle_hash": "958e88c44cbd",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A large winemaker's hut at the north edge of a vineyard in the Lhun Valley, holding tools, a grape mill and tapping equipment and kept by an elven vintner. A hidden oak-plank door in its floor opens on wooden stairs down into a cellar where wine bottles age in racks under spiderwebs, with barrels below the stairs.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "This is the home of the farmers"
+   "quote": "This is the home of the farmers",
+   "text_hash": "f1a19f71c283"
   },
   {
    "key": "mm:108348",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": -1,
    "basis": "stated",
-   "quote": "You enter the cellar of the hut."
+   "quote": "You enter the cellar of the hut.",
+   "text_hash": "1da3feb3a209"
   }
  ],
  "ways": [

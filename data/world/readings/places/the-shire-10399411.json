@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "the-shire-10399411",
  "space": "space:the-shire",
- "bundle_hash": "a9a0b09a652c",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A hermit's hideaway in the Woody End: from the bottom of a pond a swimmer enters an underwater cave and climbs through a hole in its ceiling into a warm dry cave, which runs west to a cramped root-cavern (with a hidden way up through roots into the Woody End) and south to the hermit's small round cave. From the hermit's cave a hidden way up through roots comes out in a peaceful, enclosed glade of the Woody End, three forest rooms with a secluded spring and a mighty oak whose boughs form a terrace one can climb up to.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "You have entered an underwater cave"
+   "quote": "You have entered an underwater cave",
+   "text_hash": "5fa511be8044"
   },
   {
    "key": "mume:11154747",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "find a dry cave without the water"
+   "quote": "find a dry cave without the water",
+   "text_hash": "8ed164a28340"
   },
   {
    "key": "mume:8754184",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "A small round cave opens up"
+   "quote": "A small round cave opens up",
+   "text_hash": "dbf68162004a"
   },
   {
    "key": "mume:653998",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "a small cavern under the roots"
+   "quote": "a small cavern under the roots",
+   "text_hash": "b1e5532cb50c"
   },
   {
    "key": "mume:10399411",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 2,
    "basis": "implied",
-   "quote": "the breeze brings tidings of peace"
+   "quote": "the breeze brings tidings of peace",
+   "text_hash": "980b5f666a09"
   },
   {
    "key": "mume:3958729",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 2,
    "basis": "implied",
-   "quote": "The ground is covered with ferns and moss"
+   "quote": "The ground is covered with ferns and moss",
+   "text_hash": "f508946c98a1"
   },
   {
    "key": "mume:7736083",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 2,
    "basis": "implied",
-   "quote": "The branches of the trees enclose this small spring"
+   "quote": "The branches of the trees enclose this small spring",
+   "text_hash": "77e0992b2312"
   },
   {
    "key": "mume:12809404",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 2,
    "basis": "implied",
-   "quote": "sprouting from the forest floor"
+   "quote": "sprouting from the forest floor",
+   "text_hash": "429d6e037033"
   },
   {
    "key": "mume:9161477",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 3,
    "basis": "implied",
-   "quote": "boughs serve under your feet as a floor"
+   "quote": "boughs serve under your feet as a floor",
+   "text_hash": "0fd5ffceab1f"
   }
  ],
  "ways": [

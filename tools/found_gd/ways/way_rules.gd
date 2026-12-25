@@ -238,7 +238,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		var keep := Vector2.INF
 		if layout != null and layout.ground.land_holds(id):
 			keep = Vector2.ONE * (Grid.SIZE * 0.5 - STAND_EDGE)
-		arrange(result, depths_of, doorways, keep)
+		arrange(result, depths_of, doorways, keep, rising(layout, id, fars))
 	if layout != null:
 		clear_of_rooms(layout, id, result, depths_of, doorways, fars)
 	if layout != null:
@@ -259,6 +259,7 @@ static func shelled(anchor: Dictionary) -> bool:
 	return bool(anchor.get("shell_rule", false))
 
 const SHELL_REACH: float = 2.5
+const RISE_SLACK: float = 0.001
 
 static func shell_placed(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, direction: String, far: String,
 		kind: String, over: bool, doorways: Array[bool], cache: Dictionary) -> Dictionary:
@@ -292,9 +293,13 @@ static func shell_placed(catalogue: MapCatalogue, overlay: MapOverlay, layout: M
 		side = (2 if toward.x > 0 else 0) if absi(toward.x) > absi(toward.y) else (1 if toward.y > 0 else 3)
 	var placed: Dictionary = RoomWays.place_against(kind, direction, side, RoomWays.corner_of(direction, side), doorways[side], depths) \
 		if side >= 0 else RoomWays.place_in_slot(kind, direction, "nw" if direction == "down" else "ne", depths, doorways)
-	if beside and toward != Vector2i.ZERO and maxi(absi(toward.x), absi(toward.y)) <= SHELL_REACH:
+	var line := Vector2(toward)
+	var near: bool = beside and toward == Vector2i.ZERO and RoomWays.RUNS.has(kind)
+	if near:
+		line = layout.rect_of(far).get_center() - layout.rect_of(id).get_center()
+	if beside and line != Vector2.ZERO and maxf(absf(line.x), absf(line.y)) <= SHELL_REACH:
 		var turn: float = deg_to_rad(float(WayShape.exit_place(direction)["facing"]) - float(placed["facing"]))
-		if sin(turn) * toward.x - cos(turn) * toward.y < 0.0:
+		if sin(turn) * line.x - cos(turn) * line.y < (-RISE_SLACK if near else 0.0):
 			placed["facing"] = fposmod(float(placed["facing"]) + 180.0, 360.0)
 	placed["shell_rule"] = true
 	return placed
@@ -406,6 +411,13 @@ static func hand_toward(hand: Dictionary, direction: String, layout: MapLayout, 
 	var side: int = GroundWays.side_toward(layout, id, far)
 	var offset: Vector3i = Grid.OFFSETS[side]
 	return float(at[0]) * offset.x + float(at[1]) * offset.y > 0.0
+
+static func rising(layout: MapLayout, id: String, fars: Dictionary) -> Callable:
+	return func(direction: String, placed: Dictionary) -> float:
+		var far: String = str(fars.get(direction, ""))
+		if layout == null or far.is_empty() or not layout.room_table.has(far) or layout.frame_of(far) != layout.frame_of(id):
+			return 0.0
+		return run_toward(placed, direction, layout, id, far)
 
 static func run_toward(anchor: Dictionary, direction: String, layout: MapLayout, id: String, far: String) -> float:
 	var size: Vector2 = WayShape.size_of(anchor)
@@ -832,7 +844,23 @@ static func deck_drop(layout: MapLayout, id: String, far: String, direction: Str
 	var drop: float = (mine - theirs) if direction == "down" else (theirs - mine)
 	return drop if drop > 0.0 else NAN
 
-static func arrange(ways: Dictionary, depths_of: Dictionary, doorways: Array[bool], keep: Vector2 = Vector2.INF) -> void:
+static func climbing(direction: String, candidate: Dictionary, rise: Callable, other: Dictionary, depths: Array[float]) -> Dictionary:
+	if not rise.is_valid() or not shelled(candidate) or not RoomWays.RUNS.has(str(candidate["way"])) \
+			or float(rise.call(direction, candidate)) > -RISE_SLACK:
+		return candidate
+	var turned: Dictionary = candidate.duplicate()
+	turned["facing"] = fposmod(float(candidate["facing"]) + 180.0, 360.0)
+	var room: Rect2 = RoomWays.inner(depths).grow(0.05)
+	for end: String in ["up", "down"]:
+		var mouth: Vector3 = WayShape.in_room(end, turned, WayShape.mouth(turned))
+		if not room.has_point(Vector2(mouth.x, mouth.z)):
+			return candidate
+	if in_approach(direction, turned, WayShape.stairwell_rect("down" if direction == "up" else "up", other)):
+		return candidate
+	return turned
+
+static func arrange(ways: Dictionary, depths_of: Dictionary, doorways: Array[bool], keep: Vector2 = Vector2.INF,
+		rise: Callable = Callable()) -> void:
 	var up: Dictionary = ways["up"]
 	var down: Dictionary = ways["down"]
 	if WayShape.arrow_only(up) or WayShape.arrow_only(down) or up.has("ground_way") or down.has("ground_way"):
@@ -873,7 +901,7 @@ static func arrange(ways: Dictionary, depths_of: Dictionary, doorways: Array[boo
 				var slid: Dictionary = slid_south(direction, moving, corner, other_rect, depths, doorways)
 				if slid.is_empty() or in_approach("down" if direction == "up" else "up", other, WayShape.stairwell_rect(direction, slid)):
 					continue
-				moving.merge(slid, true)
+				moving.merge(climbing(direction, slid, rise, other, depths), true)
 				moving["stepped"] = corner + " slid"
 				return
 		var candidate: Dictionary = moving.duplicate()
@@ -884,7 +912,7 @@ static func arrange(ways: Dictionary, depths_of: Dictionary, doorways: Array[boo
 		var rect: Rect2 = WayShape.stairwell_rect(direction, candidate)
 		if rect.intersects(other_rect) or not RoomWays.fits(rect, depths):
 			continue
-		moving.merge(candidate, true)
+		moving.merge(climbing(direction, candidate, rise, other, depths), true)
 		moving["stepped"] = slot
 		return
 
