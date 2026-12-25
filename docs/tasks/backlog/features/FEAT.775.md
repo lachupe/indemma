@@ -12,10 +12,10 @@ topic_plan: "self"
 fast_check: "hud_corners_smoke"
 deep_check: "hud_smoke, minimap_smoke"
 implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
-stage: "in-progress"
-branch: "feat/top-strip-1225"
+stage: "handed-over"
+branch: "feat/log-two-modes-1225"
 worktree: "mume3d-top-strip"
-assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "machine": "archalpha", "worktree": "mume3d-top-strip", "branch": "feat/top-strip-1225", "started": "2026-12-25T00:24:06Z"}
+assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "machine": "archalpha", "worktree": "mume3d-top-strip", "branch": "feat/log-two-modes-1225", "started": "2026-12-25T09:40:33Z"}
 ---
 
 # FEAT.775 — One strip along the top right: music, status, link mark, report, gear; the minimap's buttons under the minimap
