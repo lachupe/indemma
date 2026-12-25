@@ -169,7 +169,6 @@ def seat_models(world_dir):
 
 
 def vanishing(kept, made):
-    """The rows of the stored table `kept` that a rebuild `made` would drop although their key names a model under assets/ (a key without "res://"): the file is absent in this checkout. Rows keyed "res://..." (a kit design's plan, the standing scene) come from files of their own and are dropped when those are deleted, a real change that is not refused."""
     return [k for k in sorted(kept) if k not in made and not k.startswith("res://")]
 
 
