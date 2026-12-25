@@ -57,3 +57,7 @@ Capture rooms: 9204
 - source: storage/topics/bugfixing-1224b/review-independent-1708.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Look 2026-12-25 evening (Bugfixing)
+
+Pictures of 43eeaf4596 opened by the main session (storage/rented/results/tmp-1708b-pics-1225-202605-134256/pics): webs in 9281, 118692, 120111, 115717 and 9204 lie on rock or in a corner, none in the open. Left: the cocoons in 112319 stand by the wall, but their strings end in the air. The round dark patches on the floor of 9204 are the drawn puddles, not webs (by data and code, not proven by a picture).
