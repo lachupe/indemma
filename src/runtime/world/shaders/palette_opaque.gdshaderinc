@@ -22,6 +22,8 @@ uniform vec4 rock_sample;
 uniform vec4 grass_sample;
 uniform vec4 soil_sample;
 uniform vec2 soil_origin;
+uniform sampler2D way_roads : filter_nearest, repeat_disable;
+uniform int way_road_count;
 
 vec3 soil_grain(vec2 at, vec4 layer) {
 	vec3 ratio = texture(gs_albedo_map, vec3(at, layer.w)).rgb / layer.rgb;
@@ -64,6 +66,26 @@ vec3 retaining_stone(vec3 colour, vec2 wall, float away, bool wet) {
 	return colour * stone * mix(vec3(0.36, 0.47, 0.33), vec3(1.0), stone_dry);
 }
 
+vec3 way_road(vec3 ground, vec3 colour, vec3 world, vec3 face) {
+	vec3 laid = ground;
+	for (int i = 0; i < way_road_count; i++) {
+		vec4 strip = texelFetch(way_roads, ivec2(i, 0), 0);
+		vec4 layer = texelFetch(way_roads, ivec2(i, 1), 0);
+		vec4 look = texelFetch(way_roads, ivec2(i, 2), 0);
+		vec2 over = max(strip.xy - world.xz, world.xz - strip.zw);
+		float outside = max(over.x, over.y) + (cover_noise((world.xz + soil_origin) * 0.9) - 0.5) * look.y * 1.6;
+		float share = (1.0 - smoothstep(-look.y, look.y, outside)) * smoothstep(0.60, 0.95, face.y);
+		if (share > 0.0) {
+			vec3 weights = vec3(0.299, 0.587, 0.114);
+			vec3 hue = mix(vec3(dot(layer.rgb, weights)), layer.rgb, 0.5);
+			vec3 grain = texture(gs_albedo_map, vec3((world.xz + soil_origin) / look.x, layer.w)).rgb / layer.rgb;
+			vec3 stone = hue * (dot(colour, weights) * look.z / max(dot(hue, weights), 0.001)) * clamp(grain, vec3(0.45), vec3(1.55));
+			laid = mix(laid, stone, share);
+		}
+	}
+	return laid;
+}
+
 vec3 frame_surface(vec3 colour, vec3 world, vec3 face, float away, vec2 masonry) {
 	vec2 at = world.xz + soil_origin;
 	if (masonry.x > 0.5 && cover_scale > 0.0) {
@@ -82,7 +104,7 @@ vec3 frame_surface(vec3 colour, vec3 world, vec3 face, float away, vec2 masonry)
 	pigment = mix(pigment, vec3(1.0), stone);
 	pigment *= mix(0.84, 1.14, patches) * mix(vec3(1.0), grain, 0.86);
 	float weight = step(0.9, instance_tint.a) * (1.0 - smoothstep(170.0, 320.0, away));
-	return colour * mix(vec3(1.0), pigment, weight);
+	return mix(colour, way_road(colour * pigment, colour, world, face), weight);
 }
 #endif
 

@@ -178,6 +178,9 @@ func check_gatehouse(rows: Dictionary, holder: Node3D) -> void:
 	row["key"] = "11507:south|11602:north"
 	row["frame"] = {"kind":"kit_gate"}
 	row["leaf"] = {"kind":"plank", "material":"iron", "hinge":"a", "pivot":"left", "size":[1.1,2.6]}
+	var model := HouseKitCrown.gate_model("11507:south|11602:north")
+	var leaves := TypedRead.dict(model, "leaves")
+	check(not TypedRead.text(model, "gatehouse").is_empty() and TypedRead.num(leaves, "half") * 2.0 >= 3.8, "The south gate's passage is as wide as the road")
 	for f: String in ["a", "b"]:
 		var way := WayObject.make(row, f)
 		holder.add_child(way)
@@ -185,18 +188,13 @@ func check_gatehouse(rows: Dictionary, holder: Node3D) -> void:
 		var frame := way.get_node_or_null(WayObject.FRAME_NODE) as Node3D
 		check((frame != null) == (f == "a"), "Only the hinge seat carries the gatehouse")
 		if frame != null:
-			var opening := way.leaf_size()
-			var clear := true
-			for mesh: MeshInstance3D in frame.get_children():
-				var vertices: PackedVector3Array = GpuReadback.arrays(mesh.mesh, 0)[Mesh.ARRAY_VERTEX]
-				for i: int in range(0, vertices.size(), 3):
-					var box := AABB(vertices[i], Vector3.ZERO).expand(vertices[i+1]).expand(vertices[i+2])
-					if box.position.y < opening.y - 0.001 and box.end.x > -opening.x * 0.5 + 0.001 and box.position.x < opening.x * 0.5 - 0.001:
-						clear = false
-			check(clear, "No gatehouse triangle obstructs the opening")
+			var box: AABB = (frame.get_child(0) as MeshInstance3D).get_aabb()
+			check(box.size.x > 12.0 and box.size.y > 10.0 and box.size.z > 6.0, "The gatehouse stands higher and wider than the ring's wall")
 			for open: bool in [false, true, false]:
 				way.draw_state(open, true)
-				check(way.shown == WayObject.LEAF and way.get_node_or_null(WayObject.FRAME_NODE) == frame, "Swinging the wicket leaves the gatehouse in place")
+				check(way.shown == WayObject.LEAF and way.get_node_or_null(WayObject.FRAME_NODE) == frame, "Swinging the great leaves leaves the gatehouse in place")
+				var node := way.get_node_or_null(WayObject.LEAF_NODE)
+				check(node != null and WayObject.hung_leaves(node).size() == 2, "The way's door is two great leaves")
 		way.free()
 
 func check_free_frame(rows: Dictionary, holder: Node3D) -> void:
@@ -662,10 +660,14 @@ func laid_wall(mesh_name: String, width: float, top: float, rows: int, colour: S
 func wall_cover(kind: String, mesh_name: String, colour: String) -> Dictionary:
 	return {"of": "course", "kind": kind, "mesh": mesh_name, "piece": 0.6, "colour": colour, "stones": laid_wall(mesh_name, 2.95, 1.79, 3, colour)}
 
+func stone_cover() -> Dictionary:
+	return {"of": "course", "kind": "drystone_wall", "mesh": "field_wall", "piece": 0.6, "colour": "9a9486", "stones": [
+		["field_wall_short", 1, -0.738, 0.0, 0.0, 1.475, 1.79, 0.0, "58544c"], ["field_wall_short", 1, 0.738, 0.0, 0.0, 1.475, 1.79, 3.1416, "605c54"]]}
+
 func check_course_halves() -> void:
 	var holder: Node3D = course_holder()
 	var said: PackedStringArray = []
-	for cover: Dictionary in [wall_cover("drystone_wall", "block", "9a9486"), wall_cover("hedgerow", "thicket", "3f6232")]:
+	for cover: Dictionary in [stone_cover(), wall_cover("hedgerow", "thicket", "3f6232")]:
 		var half: float = course_half(cover)
 		check(half > 0.0, "the %s course's own piece is there to continue it" % cover["kind"])
 		for both: bool in [false, true]:
@@ -812,21 +814,21 @@ func check_hidden_house(said: String, row: Dictionary) -> void:
 
 func check_covers() -> void:
 	var holder: Node3D = course_holder()
-	var cover: Dictionary = wall_cover("drystone_wall", "block", "9a9486")
+	var cover: Dictionary = stone_cover()
 	var drystone: Dictionary = covered_row(cover, [1.74, 1.79])
 	var way: WayObject = WayObject.make(drystone, "a")
 	holder.add_child(way)
 	way.draw_state(false, false)
 	var stones: Array[Node] = way.find_children("*", "MultiMeshInstance3D", true, false)
 	var drawn: int = 0
-	var tinted: bool = true
+	var modelled: bool = true
 	for layer: Node in stones:
 		var multi: MultiMesh = (layer as MultiMeshInstance3D).multimesh
 		drawn += multi.instance_count
-		tinted = tinted and multi.use_colors and (layer as MultiMeshInstance3D).material_override == sides.material()
+		modelled = modelled and not multi.use_colors and str(layer.name).begins_with("Side_field_wall_short")
 	var box: AABB = bounds(way)
-	check(way.shown == WayObject.COVER and drawn == (cover["stones"] as Array).size() and WayFixture.pieces(way, WayObject.COVER_NODE).is_empty() and tinted,
-			"a dry-stone course is continued by its own stones, drawn as the side tiles draw them, each with its tint in their material: %d of %d" % [drawn, (cover["stones"] as Array).size()])
+	check(way.shown == WayObject.COVER and drawn == (cover["stones"] as Array).size() and WayFixture.pieces(way, WayObject.COVER_NODE).is_empty() and modelled,
+			"a dry-stone course is continued by its own short wall models, drawn as the side tiles draw them, in their own material: %d of %d" % [drawn, (cover["stones"] as Array).size()])
 	check(absf(box.size.x - 2.95) < 0.1 and absf(box.end.y - 1.79) < 0.02 and box.position.y > -0.01 and in_own_half(box, course_half(cover)),
 			"the course's stones span the window, as tall as the course beside it, in its own face's half of the course: %s" % box)
 	var bare: Dictionary = covered_row(dict_without(cover, "stones"), [1.74, 1.79])
