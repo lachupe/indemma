@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import dataclasses
 import json
 import os
 import re
@@ -153,7 +154,7 @@ def main():
                 return inner(raw)
             finally:
                 land_drawn.NEAR_PASS_TEXELS = usual
-        made.made = laid
+        made = dataclasses.replace(made, made=laid)
         land_drawn.NEAR_PASS_TEXELS = usual
         return made
 
