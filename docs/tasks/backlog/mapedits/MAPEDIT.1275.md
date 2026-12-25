@@ -10,11 +10,12 @@ request_id: "5f8278ca026032bf04c00ac508f6e411"
 requested_at: "2026-11-28T00:48:14Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "mapedit/refix-h-1224"
 worktree: "mume3d-refix-h"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-h", "branch": "mapedit/refix-h-1224", "started": "2026-12-24T16:08:31Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "ee8f748283", "verdict": "hold", "check": ["test_cover_stage.py"], "remaining": "tree count not raised", "source": "<storage>/verify-queue/review-mapedit-1225.md", "holders": ["verify-reviewer-1225"], "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # MAPEDIT.1275 — too few trees for the forest
@@ -165,3 +166,16 @@ Checked by the verification session on main 8cbc59f499. Right now: a few more tr
 ## Note 2026-12-24
 
 mapedit/refix-h-1224: deep wood without under now lays low shrubs across the floor (step 1.1); cover_stage.fill no longer lends bare stone to FOREST rooms (14630 borrowed about half scree; needs a cover bake; regional blending may still show some scree near 14703). Tree count not raised: deep 14-16 is the user's 11-17 figure and trees cannot stand in the play disc; if it still reads sparse, more trees or saplings need the user's word. Unchecked: no tests, gate, bake or pictures run.
+
+## Independent review 2026-12-25 · ee8f748283 · verify-reviewer-1225
+
+- reviewer: verify-reviewer-1225
+- model: sonnet
+- day: 2026-12-25
+- sha: ee8f748283
+- verdict: hold
+- check: test_cover_stage.py
+- remaining: tree count not raised
+- source: <storage>/verify-queue/review-mapedit-1225.md
+- holders: verify-reviewer-1225
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
