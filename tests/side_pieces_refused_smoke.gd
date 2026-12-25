@@ -39,11 +39,11 @@ func looked_up(ways: BakedEdges) -> int:
 	return found
 
 func expect(ways: BakedEdges, found: int, reads: int, said: int, when: String) -> void:
-	var read_before: int = SidePieces.files_read
+	var read_before: int = ways.pieces_reads
 	var said_before: int = refusals.said
 	var got: int = looked_up(ways)
 	check_eq(got, found, "%s: lookups that find a table" % when)
-	check_eq(SidePieces.files_read - read_before, reads, "%s: reads of the file" % when)
+	check_eq(ways.pieces_reads - read_before, reads, "%s: reads of the file" % when)
 	check_eq(refusals.said - said_before, said, "%s: times the refusal is said" % when)
 
 func run() -> void:

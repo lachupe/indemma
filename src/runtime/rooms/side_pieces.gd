@@ -63,7 +63,6 @@ var count: int = 0
 var data: PackedByteArray = PackedByteArray()
 var reason: String = ""
 var load_ms: int = 0
-static var files_read: int = 0
 
 static func of(ways: BakedEdges, on_layout: MapLayout = null) -> SidePieces:
 	if ways == null or ways.bake_pieces != null:
@@ -73,6 +72,7 @@ static func of(ways: BakedEdges, on_layout: MapLayout = null) -> SidePieces:
 	if stamp == ways.refused_pieces:
 		return null
 	var made := SidePieces.new()
+	ways.pieces_reads += 1
 	if not made.read(path):
 		ways.refused_pieces = stamp
 		if stamp.size() > 1:
@@ -472,7 +472,6 @@ static func ring_boundaries(ring: Dictionary) -> Dictionary:
 func read(path: String) -> bool:
 	var began: int = Time.get_ticks_msec()
 	loaded = false
-	files_read += 1
 	var packed: PackedByteArray = FileAccess.get_file_as_bytes(path)
 	if packed.size() < 9:
 		reason = "cannot read " + path

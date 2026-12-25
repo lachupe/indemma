@@ -18,6 +18,7 @@ var refused: String = ""
 var doors: EdgeDoors = EdgeDoors.new()
 var bake_pieces: Object = null
 var refused_pieces: Array = []
+var pieces_reads: int = 0
 var hung: Dictionary = {}
 var _catalogue: WeakRef = null
 var _secret_sides: Dictionary[String, int] = {}
