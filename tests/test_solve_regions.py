@@ -3,8 +3,7 @@ window; each pass of a bake names a step of its own for its windows (tests/test_
 import types
 import unittest
 
-from bake.land import heights_pieces
-from bake.land import heights_report
+from bake.land import heights_pieces, heights_report
 from bake.land import solve_regions as sr
 
 
