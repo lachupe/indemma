@@ -879,3 +879,4 @@ dressing_roofed_keep_out_smoke fast
 client_columns_smoke fast
 quit_pool_smoke fast timeout=120
 way_rules_smoke fast
+ring0_snap_parity_smoke capture xvfb --rendering-method gl_compatibility --rendering-driver opengl3

@@ -2559,6 +2559,30 @@
    "state": "settled"
   },
   {
+   "id": "ground.ring0_vertex",
+   "sees": "where a near-land ring 0 vertex is drawn and at what height: the vertex snapped onto a cut line of its quad and the ground read there (land_vertex.gdshaderinc ring0_snap and ring0_height_known), which the walker's ground height follows so the figure stands on the drawn ground",
+   "stage": "game runtime",
+   "owner": "src/shared/world/shaders/land_vertex.gdshaderinc:ring0_snap",
+   "record": "",
+   "readers": [
+    "src/shared/map/height/ground_height.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "src/shared/map/height/ground_height.gd:ring0_vertex",
+     "of": "src/shared/world/shaders/land_vertex.gdshaderinc:ring0_snap",
+     "parity": "tests/ring0_snap_parity_smoke.gd"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/ring0_snap_parity_smoke.gd"
+   ],
+   "drawn_check": "tests/ring0_snap_parity_smoke.gd (the shader's own helpers, cut from land_vertex.gdshaderinc, draw the vertices of random tied-height cuts at ring0_step 0.5, 1.0 and 2.0; the bytes read back equal GroundHeight.ring0_vertex bit for bit)",
+   "ticket": "FIX.1439",
+   "state": "settled"
+  },
+  {
    "id": "floor.built",
    "sees": "whether a room's floor is built (indoors, no water, and a wall kit, worked masonry or a stated built floor): it then lies flat over the room, and a height between rooms is taken by a straight ramp before the shared side; a side whose way is secret from either room is laid as a closed one, and its ramp is kept apart until the way is found (BuildingIndex.approaches() adds it by MapCatalogue.side_unknown()); natural ground keeps its soft shape",
    "stage": "3 layout",
