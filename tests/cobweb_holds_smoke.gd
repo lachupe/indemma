@@ -70,6 +70,7 @@ func run() -> void:
 	overlay.forget_resolved()
 	map.layout = LayoutPipeline.relayout(map, overlay).layout
 	map.layout.rects.scales["4"] = 0.5
+	bake_made_up(map, overlay)
 	var half: float = Grid.SIZE / 2.0
 	var inside: Array[Dictionary] = webs_in(map, overlay, "1")
 	print("cobwebs in the walled room: %d, loose %d" % [inside.size(), loose_count(inside)])
