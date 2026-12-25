@@ -50,3 +50,7 @@ Blockers / unverified: 11009 only after tonight's bake.
 ## Note 2026-12-25
 
 feat/thatch-roofs-767-1224: main merged; cost, pictures and smoke of the cheaper version ordered on the rented machine
+
+## Note 2026-12-25
+
+2026-12-25: the cost figures of 2026-12-24 (about 1 ms) and of the first run of 12-25 are invalid: the probe's --alt-shader also replaced the ground's shader (blank cobbles in its alt pictures). A run that swaps only the house shaders is ordered; the farm is now pictured from its yard, 11008.
