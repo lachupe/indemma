@@ -116,6 +116,7 @@ def vaulted(f, px, py, ce):
 
 
 CROWN_ROUND = 0.25
+TUNNEL_SPRING, TUNNEL_CURVE = 0.4, 0.6
 
 
 def crowned(f, px, py, fl, ce):
@@ -331,11 +332,10 @@ def floor_field(f, X, Y, CF, seed):
         t = np.clip((f.near_lines(X, Y, cut) - fields.CLEAR_FROM) / (fields.CLEAR_TO - fields.CLEAR_FROM), 0.0, 1.0)
         free = np.minimum(free, t * t * (3 - 2 * t))
     lines = getattr(f, "openings", []) + getattr(f, "way_ends", []) + [fields.mouth_line(r, d) for r, d, _o in getattr(f, "mouths", [])]
-    if lines:          # level with the built room's floor at a side a way crosses into it: no step, and no void under the cave floor's edge;
-        # level at a way out's flat end, where it walks on out (FIX.655: the vine veil's mouth at 110035 heaped into mounds there, its last
-        # row standing up out of the rock as shards)
-        free = free * np.clip(f.near_lines(X, Y, lines) / OPEN_LEVEL, 0.0, 1.0)
-    free = free * stands_flat(f, X, Y)
+    level = stands_flat(f, X, Y)
+    if lines:
+        level = level * np.clip(f.near_lines(X, Y, lines) / OPEN_LEVEL, 0.0, 1.0)
+    free = free * level
     soft = f.blended(X, Y, "soft")
     roll = (value_noise(X / 3.7 + seed, Y / 3.7) * 0.34 + value_noise(X / 11.0, Y / 11.0 + seed) * 0.5
             + value_noise(X / 1.7 - seed, Y / 1.7 + 3.3) * FLOOR_GRAIN) * soft
@@ -345,7 +345,9 @@ def floor_field(f, X, Y, CF, seed):
         (cx, cy), (hx, hy) = r.centre, r.half
         out = np.minimum(out, np.clip(np.maximum(np.abs(X - cx) - hx, np.abs(Y - cy) - hy) / MOUND_IN, 0.0, 1.0))
     mounds = np.maximum(value_noise(X / 17.0 + 2.1, Y / 17.0 + seed) - 0.42, 0.0) * MOUND * out
-    ground = base + FLOOR_OVER + free * (roll + foot + mounds + aprons.height(f, X, Y))
+    tunnel, across, bowl = tunnel_section(f, X, Y, CF)
+    ground = base + FLOOR_OVER + free * (1.0 - tunnel) * (roll + foot + mounds + aprons.height(f, X, Y)) \
+        + level * tunnel * bowl * (1.0 - across) ** 2
     return out_of_water(f, X, Y, water_bed(f, X, Y, ground))
 
 
@@ -489,6 +491,12 @@ def roof_field(f, X, Y, F, base, seed):
                                                       + (value_noise(X / 2.4, Y / 2.4 + 4.4) - 0.5) * 0.35)) \
         + slab * np.clip(away / SLAB_IN, 0.0, 1.0) * slabs(X, Y, seed)
     return np.minimum(roof, blended(f, X, Y)[0] + headroom(f, X, Y))
+
+
+def tunnel_section(f, X, Y, F):
+    tunnel, half, bowl = f.tunnelled(X, Y)
+    across = np.clip(np.divide(-F, half, out=np.zeros(np.shape(F)), where=half > 0), 0.0, 1.0)
+    return tunnel, across, bowl
 
 
 SLAB_SIZE, SLAB_STEPS, SLAB_IN = 2.7, 4, 1.5
@@ -1111,6 +1119,7 @@ def walls(f, loops, seed):
         gap = open_at(f, px, py)
         arch = at_openings(f, px, py, nx, ny) * rim_kept * (1.0 - upright_by_opening(f, px, py))
         clear = np.minimum(lean_off_arrows(f, px, py), lean_off_collars(f, px, py))
+        tunnel, half, _bowl = f.tunnelled(px, py)
 
         def row(h):
             t = np.clip((h - fl + SINK) / np.maximum(tall + SINK, 0.1), 0.0, 1.0)
@@ -1119,6 +1128,8 @@ def walls(f, loops, seed):
             bump = (value_noise(px / 2.9 + h * 0.21 + seed, py / 2.9 - h * 0.17) - 0.5) * 1.6 \
                 + (value_noise(px / 1.1 + 5.3, py / 1.1 + h * 0.6) - 0.5) * 0.5
             push = (lean + rough * (bump + shelf(px, py, h) * SHELF_DEPTH) * (0.4 + 0.6 * np.sin(np.pi * t)) - notch * water_lines(h - fl)) * kept
+            up = np.clip((t - TUNNEL_SPRING) / (1.0 - TUNNEL_SPRING), 0.0, 1.0)
+            push = np.maximum(push, tunnel * half * TUNNEL_CURVE * (1.0 - np.sqrt(1.0 - up * up)) * kept)
             push = np.maximum(push, arch_push(px, py, h, fl, tall, room / LEAN_SHARE, seed) * arch)
             push = np.minimum(np.minimum(push, room), clear)
             push = off_built_push(f, px, py, nx, ny, push)
@@ -1139,7 +1150,7 @@ def walls(f, loops, seed):
         low_i.append(without_open(quads(low_n, LOW_ROWS, n), low_n, n, gap))
         low_n += (LOW_ROWS + 1) * n
         rows = int(np.ceil(float(np.max(ce - top)) / HIGH_STEP))
-        rows = max(rows, ARCH_ROWS) if rows > 0 and (arch > 0.0).any() else rows
+        rows = max(rows, ARCH_ROWS) if rows > 0 and ((arch > 0.0) | (tunnel > 0.0)).any() else rows
         if rows > 0:
             high = [row(top + (ce - top) * r / rows) for r in range(rows + 1)]
             high_v.append(np.concatenate(high))

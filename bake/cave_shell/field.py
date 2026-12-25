@@ -27,6 +27,7 @@ from bake.land import face_line
 from bake.cave_shell import outline
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
+from bake.cave_shell.space import PLAN_MOST
 from bake.cave_shell.ways import SEAT_CLEAR
 from bake.shared.cave_way_size import WAY_NARROW
 from bake.shared.meet import MEET_WITHIN
@@ -90,7 +91,6 @@ FINISHES = {"natural": Finish(0.55, 1.10, 0.80, 0.68, 0.44, 1.00, 2.0, 1.00),
             "water-worn": Finish(0.70, 0.15, 0.95, 0.68, 0.48, 0.70, 2.4, 1.00, rise=0.8, lump=0.2, notch=0.45),
             "collapsed": Finish(0.60, 1.60, 0.30, 0.70, 0.42, 1.30, 1.4, 1.00, rise=0.9, lump=1.5, slab=0.9)}
 ROUND_FORMS = ("natural", "burrow", "tree", "columnar", "water-worn", "collapsed")
-PLAN_MOST = 0.95                # the most of its cell's half a hollow takes, whatever its folk: a rib stays beside it
 WAY_CHAMBERS = 4.0              # radius of a way between two natural chambers
 MELT_WIDE = 3.5
 BLOCK_RADIUS = 5.5              # the hollow at the middle of four rooms joined all round
@@ -458,10 +458,13 @@ SWELL, SWELL_FROM, SWELL_TO = 2.6, 0.4, 2.4
 
 def link_radius(ra, rb):
     """(radius, melt, square) of the way between two shell rooms."""
+    bored = ra.bore > 0 and rb.bore > 0
     natural = ra.form in ROUND_FORMS and rb.form in ROUND_FORMS
     wide = natural and ra.chamber and rb.chamber
     radius = (WAY_CHAMBERS if wide else WAY_NARROW) * max(ra.size.way, rb.size.way)
     melt = MELT_WIDE if wide else min(FINISHES[ra.form].melt, FINISHES[rb.form].melt) + (0.0 if natural else 0.3)
+    if bored:
+        return min(ra.bore, rb.bore) / 2, melt, False
     return radius, melt, ra.form not in ROUND_FORMS and rb.form not in ROUND_FORMS
 
 
@@ -939,6 +942,16 @@ class StoreyField:
             out = [value * (1.0 - share) + share * getattr(FINISHES["finished"], name) for value, name in zip(out, names, strict=True)]
         return np.stack(out)
 
+    def tunnelled(self, px, py):
+        return in_blocks(self.tunnels, px, py)
+
+    def tunnels(self, x, y):
+        weights = 1.0 / (self.apart(x, y) ** 4 + 1.0)
+        bore, bowl = self.kept("bores", lambda: columns([(r.bore, r.bowl) for r in self.members], 2))
+        inside = weights * (bore > 0)
+        within = np.maximum(running(inside), 1e-12)
+        return np.stack([running(inside) / running(weights), running(inside * bore) / within / 2, running(inside * bowl) / within])
+
     def bent(self, px, py):
         """(x, y) of the plan points read through the wander."""
         return in_blocks(lambda x, y: np.stack(self.wander(x, y, self.fade(x, y), *self.finishes(x, y, ("wander", "fine")))), px, py)
@@ -970,6 +983,8 @@ class StoreyField:
         oy = f.jitter * (float(value_noise(np.array(cx / 5.1), np.array(cy / 5.1 + s))) - 0.5) * 1.6
         if r.shape == "circle":
             return True, cx, cy, min(hx, hy) * 0.78, 0.0, 0.0
+        if r.bore and r.id not in self.way_rooms:
+            return True, cx, cy, r.bore / 2, 0.0, 0.0
         across = min(hx, hy) * share * grow
         # a long room is as wide as a short one and runs its length, its ends kept off the neighbours
         wide = hx - END_MARGIN * (1 - share) if hx > hy * 1.2 else hx * share * grow

@@ -18774,6 +18774,25 @@
    "ticket": "FIX.1569",
    "state": "open",
    "drawn_check": "tests/test_room_materials.py (each layer in turn holds the value that must count over every layer below it, and each reader of a floor or a state is asked for it)"
+  },
+  {
+   "id": "cave.tunnel_width",
+   "sees": "how wide and high a cave tunnel read as one passage is, and how its floor bowls",
+   "stage": "cave shell",
+   "owner": "data/cave_shell_pilot.json",
+   "record": "rooms.Room.bore and bowl, set by bake/cave_shell/space.py tunnels_of",
+   "readers": [
+    "bake/cave_shell/field.py",
+    "bake/cave_shell/mesh.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_tunnels.py"
+   ],
+   "drawn_check": "tests/test_cave_tunnels.py (the built parts of a tunnel are measured: width, arch and bowl)",
+   "ticket": "FEAT.776",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

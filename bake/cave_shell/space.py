@@ -12,6 +12,7 @@ import numpy as np
 from bake.shared import keyed_table, keys
 from bake.shared.grid import LEVEL_HEIGHT
 
+PLAN_MOST = 0.95
 UNSEEN = "unseen"
 CEILING_LAYER = "data/overlays/readings_ceilings.json"
 ENVELOPE_LAYER = "data/overlays/places_envelopes.json"
@@ -94,6 +95,21 @@ def domes_of(rooms, links, told):
     return out
 
 
+def tunnels_of(rooms, told):
+    for name, row in sorted(told.items()):
+        held = [rooms[k] for k in row["rooms"] if k in rooms]
+        if not held:
+            continue
+        width = float(row["width"])
+        if len(held) != len(row["rooms"]) or not all(r.shell for r in held):
+            raise ValueError("tunnel %s: not all of its rooms are cave rooms" % name)
+        if width / 2 > min(min(r.half) for r in held) * PLAN_MOST:
+            raise ValueError("tunnel %s: %.1f wide leaves no rock between it and its neighbour" % (name, width))
+        for r in held:
+            r.bore, r.bowl = width, float(row["bowl"])
+            r.unseen, r.ceiling = False, float(row["height"])
+
+
 def reach_of(room, envelope, place):
     """The sides the vast place runs on past `room`: {letter: units}. Not across a room of the same place, nor a side its words wall."""
     reach = float(envelope.get("reach", 0.0))
@@ -134,6 +150,7 @@ def fill(place, names, pilot, ceilings=None, envelopes=None):
         if room.id in hand:
             room.unseen, room.ceiling = False, 0.0
             apply_ceiling(room, hand[room.id])
+    tunnels_of(place.rooms, pilot.get("tunnels", {}))
     for k, envelope in held.items():
         place.rooms[k].reach = reach_of(place.rooms[k], envelope, place)
     for k, told in pilot.get("reach", {}).items():

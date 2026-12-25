@@ -1,5 +1,5 @@
 {
-  "about": "The places the cave shell (FEAT.212, poc/cave-shell-v2) is built for and their hand-read values. finish: how straight a room's walls run (unlisted: natural if plain, rough if cut rock, else it keeps its kit). ceiling: units over the floor, or \"unseen\" (lost in darkness); ceiling_why: what rows of ceiling stand for -> their evidence.",
+  "about": "The places the cave shell (FEAT.212, poc/cave-shell-v2) is built for and their hand-read values. finish: how straight a room's walls run (unlisted: natural if plain, rough if cut rock, else it keeps its kit). ceiling: units over the floor, or \"unseen\" (lost in darkness); ceiling_why: what rows of ceiling stand for -> their evidence. tunnels: cave rooms run as one round tube: width and height in units, bowl how far the floor rises from the middle of the tube to its walls. top: how high the rock's top stands in the map view, whatever the ceiling. Reach past a room (a vast place you see but cannot walk) comes from data/overlays/places_envelopes.json, and `reach` here overrides it by hand (units per side letter). domes: a hall of several rooms under one vault: height, units over its floor to the vault's top; hole, how wide the smoke hole in it is (0: none). Map-wide, the reading data supplies these. finish_why: room -> the evidence (who, when, why, Undo) for a room put in finish by hand.",
   "frames": [
     "space:the-old-orc-caves",
     "space:sloping-corridor"
@@ -76,6 +76,22 @@
     "9331": "FEAT.776 (the user, 2026-12-25, as 9417); the words: \"The ceiling is tall even for the tallest of trolls and would fit three across comfortably\". Undo: drop 9331 from ceiling and this line.",
     "9478": "FEAT.776 (the user, 2026-12-25, as 9417); the words: \"The size of the cavern also hints at trolls of massive height\". Undo: drop 9478 from ceiling and this line.",
     "9483": "FEAT.776 (the user, 2026-12-25, as 9417); the words: \"the cavern stretches yet higher above your head\". Undo: drop 9483 from ceiling and this line."
+  },
+  "tunnels": {
+    "the Burrow": {
+      "rooms": ["9389", "9404", "9403", "9408", "9397", "9378", "9377", "9266", "9265", "9264", "9342"],
+      "width": 6.0,
+      "height": 4.0,
+      "bowl": 0.8,
+      "why": "FEAT.776 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"); the words: \"Three men abreast could span this tunnel... curving walls arch above you\" (9397), \"walls long been shorn to a smooth, almost slick surface. The floor curves like the bottom of a bowl\" (9389). Undo: drop this row."
+    },
+    "Goblins' Pass": {
+      "rooms": ["9402", "9401", "9400", "9381", "9351", "9350", "9349", "9415", "9410", "9416", "9387", "9388", "9361"],
+      "width": 8.0,
+      "height": 4.0,
+      "bowl": 0.0,
+      "why": "FEAT.776 (the user, 2026-12-25, as the Burrow; of the main tunnel: \"3 wider\"); the words: \"smooth walls and wide berth allow the passage of companies of orcs simultaneously\" (9415), \"Wide and smooth\" (9410). Undo: drop this row."
+    }
   },
   "domes": {
     "the Great Hall": {
