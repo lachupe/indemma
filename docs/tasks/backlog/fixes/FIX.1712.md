@@ -6,7 +6,10 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"visual": "109512 and 109516: the way meets its opening after the bake"}
+topic_plan: "self"
+fast_check: "way_placement_smoke"
+deep_check: "landing gate and the picture or count named in the verification"
 ---
 
 # FIX.1712 — Troll Warrens 109512 to 109516: the ceiling hole is 6.2 m off its climb (the room above covers only the east half)
