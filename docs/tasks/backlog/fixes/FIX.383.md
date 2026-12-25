@@ -6,11 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "fixer FIX.383"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "fixer FIX.383"]
 stage: "in-progress"
 branch: "fix/383-refix-1224"
 worktree: "mume3d-refix-a"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "fixer FIX.383", "machine": "archalpha", "worktree": "mume3d-refix-a", "branch": "fix/383-refix-1224", "started": "2026-12-24T18:27:28Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "fixer FIX.383"]
+review: {"reviewer": "fresh reviewer 1225", "model": "opus", "day": "2026-12-25", "sha": "69b47257b1c3", "verdict": "land", "check": ["redhorn_pass_smoke"], "source": "storage/verify-queue/reviews-1225.md", "topic": {}, "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
 ---
 
 # FIX.383 — Tests: rewrite the remaining map-pinning tests as rules (room_mobs, redhorn_pass, notables, stairs/height_invariants pins, place_reading list, ways_ends)
@@ -59,3 +60,14 @@ Blockers / unverified: the stale mark's home in test_place_reading needs the rea
 ## Note 2026-12-24
 
 fix/383-refix-1224 @ 69b47257b1 (pushed, not gated, not landed). redhorn_pass_smoke keeps only map-wide rules; ways_ends_smoke has no room ids and checks every sampled own-way down mouth. NOTHING RUN (no Godot, tests, gate, gdlint): the new mouth check (stones under 2 high, within 0.6 of the land) may go red on real defects or need tolerance. No longer held by any test: a hidden door's leaf standing on drawn ground (15257 rock screen), props standing on drawn ground in the pass rooms, 15161 scree, neighbours' held sides/rock sides, Redhorn height orders and cliffs. Remaining, so the ticket stays open: test_place_reading.py STALE_READINGS (waits on fix/936-input-stamps-1224) and the two notables_smoke pins.
+
+## Independent review 2026-12-25 · 69b47257b1c3 · fresh reviewer 1225
+
+- reviewer: fresh reviewer 1225
+- model: opus
+- day: 2026-12-25
+- sha: 69b47257b1c3
+- verdict: land
+- check: redhorn_pass_smoke
+- source: storage/verify-queue/reviews-1225.md
+- recorded_by: 927ad807-151c-5fc8-8bcf-b5815dc2ebac
