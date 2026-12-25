@@ -94,3 +94,7 @@ Blockers / unverified: the census (the laptop cannot load the full map).
 - remaining: the 16 cave knobs and the 22 shaft and stair heads (FIX.1710)
 - source: storage/topics/bugfixing-1224b/review-independent-1304.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Bugfixing 12-25: slice 1B, waymarks and thickets
+
+Reviewed LAND at c8a2a27763, merged in fix/bugfixing-joint-1225d. Needs a bake: everything that reads height_fine.bin or mouth_seats.json (step 7 on, the 8 family, the verifies), not only 3 5 7 7s; branch and bake land together, entrances_smoke is red (8464 north) until baked. Open question from the review: 27 pieces stand at secret sides, 16 of them with a pad; the piece is hidden until found, the cut land is not. Pictures after the bake: 111481 S, 112783 S, 111371 E and 107256 N (both also with Discovery on, not found), 6978 S, 18274 E, 8464 N, 109115 E, 16749 N, 12742 N.
