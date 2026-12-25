@@ -111,7 +111,7 @@ def check(plan="whole-session", session="", pictures=False):
     if wrong:
         return [("the plan fits the session", False, wrong)]
     try:
-        results = plans.run(plan, lambda command: request(name, command))
+        results = plans.run(plan, lambda command: request(name, command), pictures=pictures)
     finally:
         end = {"ok": True} if session else request(name, "stop")
     if not session:
