@@ -178,7 +178,9 @@
   "vale_thatch_cosy": {"files": ["vale_village/thatch-cosy"], "made": [1.0, 1.0, 1.0], "hold": [0.0, 0.0, 0.0], "size": [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]], "takes": ["vale_thatch_cosy"]},
   "vale_thatch_chieftain": {"files": ["vale_village/thatch-chieftain"], "made": [1.0, 1.0, 1.0], "hold": [0.0, 0.0, 0.0], "size": [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]], "takes": ["vale_thatch_chieftain"]},
   "vale_thatch_smith": {"files": ["vale_village/thatch-smith"], "made": [1.0, 1.0, 1.0], "hold": [0.0, 0.0, 0.0], "size": [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]], "takes": ["vale_thatch_smith"]},
-  "vale_thatch_guard": {"files": ["vale_village/thatch-guard"], "made": [1.0, 1.0, 1.0], "hold": [0.0, 0.0, 0.0], "size": [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]], "takes": ["vale_thatch_guard"]}
+  "vale_thatch_guard": {"files": ["vale_village/thatch-guard"], "made": [1.0, 1.0, 1.0], "hold": [0.0, 0.0, 0.0], "size": [[1.0, 1.0, 1.0], [1.0, 1.0, 1.0]], "takes": ["vale_thatch_guard"]},
+  "vale_beorn_hall": {"files": ["vale_village/beorn-hall"], "made": [15.1, 6.574, 9.4], "hold": [0.0, 0.0, 0.0], "size": [[15.1, 6.574, 9.4], [15.1, 6.574, 9.4]], "takes": ["vale_beorn_hall"],
+   "surfaces": {"body": {"material": "oak", "colour": "3b2e22"}, "trim": {"material": "oak", "colour": "6b543e"}, "accent": {"material": "timber", "colour": "8c7154"}}}
  },
  "stacks": {
   "chimney": {

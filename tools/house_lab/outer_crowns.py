@@ -323,6 +323,18 @@ def home_plans(world, spaces: tuple[str, ...], rows: dict) -> dict[str, dict]:
     return found
 
 
+def beorn_hall_plan() -> dict:
+    rows = [
+        {"key": "vale_village/beorn-hall", "part": "vale_beorn_hall", "shape": "anchor", "role": "exterior", "layer": "wall",
+         "origin": [0.0, 0.0, 0.0], "size": [0.0, 0.0, 0.0], "yaw": 0.0, "pitch": 0.0, "material": "timber", "colour": "8c7154"},
+        {"key": "beorn-hall/plinth", "part": "plinth", "shape": "box", "role": "exterior", "layer": "wall",
+         "origin": [0.0, -0.7, 0.8], "size": [14.0, 1.4, 8.2], "yaw": 0.0, "pitch": 0.0, "material": "rubble", "colour": "8d867a"},
+    ]
+    return {"key": "beorns-hall", "family": "homestead", "old": False, "rooms": ["9705", "9706", "103153"],
+            "leaf_kind": "none", "door_side": "south", "placements": rows,
+            "low": [-7.55, -1.4, -3.9], "size": [15.1, 7.974, 9.4]}
+
+
 def build_outer_crowns() -> dict:
     sys.path.insert(0, str(ROOT / "tools"))
     import house_drawers
@@ -331,6 +343,7 @@ def build_outer_crowns() -> dict:
     spaces = {
         "space:house-15120": portal_plan(_khuzur_fixture(), ["15120", "15121"], "space:house-15120", rows),
         "space:the-inner-yard": stone_house_plan(_mansion_fixture(), ["11568"]),
+        "space:beorns-hall": beorn_hall_plan(),
     }
     spaces |= home_plans(house_drawers.Baked(str(ROOT)), HOMES, rows)
     return {"schema": "house-kit-outer-1", "spaces": spaces}

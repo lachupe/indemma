@@ -33793,6 +33793,23 @@
 			]
 		},
 		{
+			"id": "house-parts-vale-beorn-hall",
+			"name": "Beorn's Hall (9705, 9706, 103153, Look A): U-shaped oak-log hall with steep board roof, smoke opening, and south veranda",
+			"author": "modelled by the project with tools/blender/beorn_hall.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/vale_village/beorn-hall.glb",
+			"imported_formats": [
+				"glb"
+			],
+			"added": "2026-12-25",
+			"notes": [
+				"No picture; wears scans of assets/house_materials (data/house_kit/parts.json piece vale_beorn_hall). Remake: \"$BLENDER\" -b --factory-startup -P tools/blender/beorn_hall.py -- --out assets/house_parts/vale_village/beorn-hall.glb"
+			]
+		},
+		{
 			"id": "house-parts-tharbad",
 			"name": "The cut stone walls and towers of Tharbad",
 			"author": "modelled by the project with tools/house_lab/city_stone.py and tools/house_lab/city_towers.py",
