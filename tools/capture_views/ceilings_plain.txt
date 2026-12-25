@@ -1,0 +1,6 @@
+passage-stone-words-102825:102825:eyes:0:0.45
+cellar-boards-104628:104628:eyes:0:0.45
+walkway-118675:118675:eyes:0:0.45
+sewer-11709:11709:eyes:0:0.45
+dungeons-4008:4008:eyes:0:0.45
+hidden-passage-17732:17732:eyes:0:0.45
