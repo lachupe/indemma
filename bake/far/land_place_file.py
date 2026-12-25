@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import io
 import json
 import struct
 import zlib
@@ -7,41 +8,46 @@ from compression import zstd
 from typing import NamedTuple
 
 import numpy as np
+from PIL import Image
 
 NAME = "land_place.bin"
 MAGIC = b"LPLC"
-VERSION = 1
+VERSION = 2
 TILE_UNITS = 256
 SIDE = 264
 APRON = 4
 POINTS = SIDE // 2
 SHARE_LAYERS = 3
-TONE_TEXEL = 2
+TONE_HALVES = 1
+TONE_CODEC = 2
+TONE_QUALITY = 96
+LAYERS = 12
 PALETTE = 12
 UNUSED = 255
 PAIR = 1
 MINIATURE = 2
+ROOMS = 3
+SHARES = 0
+FACTS = 3
+CLIFF = 4
+SPOTS = 5
+WAYS = 6
+NEAR = 7
+SQUARES = 4
+FAR = 11
+FRAME_LAYERS = 7
+WHOLE = 2 * SIDE
+SQUARE_AT = APRON
+LAYER_RAW = SIDE * SIDE * 4
+TILE_RAW = LAYERS * LAYER_RAW
+ROOMS_RAW = SIDE * SIDE * (1 + 3 * SQUARES + 3)
+MINI_POINT = 1 + 16 * (SHARE_LAYERS + 2 + SQUARES + 1) + 24
 LARGEST = 95_000_000
 LEVEL = 19
+CELL = 16
 HEAD = struct.Struct("<4sIIHHBBBBIIIII24x")
-TILE = struct.Struct("<iiIIIHH12sI")
+TILE = struct.Struct("<iiIIIIIHH12s12sII")
 PATCH = struct.Struct("<BBH4HIII")
-
-
-class Shape(NamedTuple):
-    shares: int = SHARE_LAYERS
-    tone_texel: int = TONE_TEXEL
-
-    @property
-    def layers(self):
-        return self.shares + 2 + (self.tone_texel == 1)
-
-    @property
-    def raw(self):
-        return self.layers * SIDE * SIDE * 4
-
-    def mini_raw(self, points):
-        return points * (1 + 16 * self.shares + 16 + (4 if self.tone_texel == 2 else 16) + 4)
 
 
 class Patch(NamedTuple):
@@ -55,14 +61,17 @@ class Patch(NamedTuple):
 class Tile(NamedTuple):
     x: int
     s: int
-    palette: tuple
+    grounds: tuple
+    spots: tuple
     crc: int
     frame: bytes
+    near: bytes
+    far: bytes
     patches: tuple = ()
 
 
 class LandPlaceDoc(NamedTuple):
-    shape: Shape
+    codec: int
     tiles: dict
     words: dict
 
@@ -71,11 +80,71 @@ def frame_of(raw):
     return zstd.compress(raw, options={zstd.CompressionParameter.checksum_flag: 1, zstd.CompressionParameter.compression_level: LEVEL})
 
 
-def tile_of(shape, x, s, palette, layers, patches=()):
-    raw = np.ascontiguousarray(layers, np.uint8).tobytes()
-    if len(raw) != shape.raw:
-        raise ValueError("land place: the tile %d %d holds %d bytes of pictures, not %d" % (x, s, len(raw), shape.raw))
-    return checked(shape, Tile(int(x), int(s), tuple(int(n) for n in palette), zlib.crc32(raw), frame_of(raw), tuple(patches)))
+def webp_of(rgb, codec):
+    out = io.BytesIO()
+    Image.fromarray(np.ascontiguousarray(rgb, np.uint8), "RGB").save(out, "WEBP", lossless=codec == 1, quality=100 if codec == 1 else TONE_QUALITY, method=4)
+    return out.getvalue()
+
+
+def webp_read(data):
+    with Image.open(io.BytesIO(data)) as image:
+        return np.asarray(image.convert("RGB"))
+
+
+def near_picture(layers):
+    return np.concatenate([layers[NEAR + k, ..., :3] for k in range(SQUARES)], axis=1)
+
+
+def square_of(k):
+    return SQUARE_AT + 256 * (k >> 1), SQUARE_AT + 256 * (k & 1)
+
+
+def lay_near(layers, at, rgb, wins):
+    y0, x0 = at
+    high, wide = wins.shape
+    for k in range(SQUARES):
+        top, left = square_of(k)
+        ya, yb, xa, xb = max(y0, top), min(y0 + high, top + SIDE), max(x0, left), min(x0 + wide, left + SIDE)
+        if ya < yb and xa < xb:
+            there = wins[ya - y0:yb - y0, xa - x0:xb - x0]
+            layers[NEAR + k, ya - top:yb - top, xa - left:xb - left, :3][there] = rgb[ya - y0:yb - y0, xa - x0:xb - x0][there]
+
+
+def near_crop(layers, at, size):
+    out = np.zeros((*size, 3), np.uint8)
+    for k in range(SQUARES):
+        top, left = square_of(k)
+        ya, yb, xa, xb = max(at[0], top), min(at[0] + size[0], top + SIDE), max(at[1], left), min(at[1] + size[1], left + SIDE)
+        if ya < yb and xa < xb:
+            out[ya - at[0]:yb - at[0], xa - at[1]:xb - at[1]] = layers[NEAR + k, ya - top:yb - top, xa - left:xb - left, :3]
+    return out
+
+
+def quadrants(layer):
+    return layer[:POINTS, :POINTS], layer[:POINTS, POINTS:], layer[POINTS:, :POINTS], layer[POINTS:, POINTS:]
+
+
+def field_cells(x, s):
+    along = np.arange(SIDE) - APRON + 0.5
+    return (np.floor((TILE_UNITS * x + along + CELL / 2) / CELL).astype(np.int64), np.floor((TILE_UNITS * s + along + CELL / 2) / CELL).astype(np.int64))
+
+
+def tile_of(x, s, grounds, spots, layers, patches=(), codec=TONE_CODEC):
+    layers = np.ascontiguousarray(layers, np.uint8)
+    if layers.shape != (LAYERS, SIDE, SIDE, 4):
+        raise ValueError("land place: the tile %d %d holds pictures of the shape %s" % (x, s, layers.shape))
+    near = far = b""
+    held = layers
+    if codec:
+        near, far = webp_of(near_picture(layers), codec), webp_of(layers[FAR, ..., :3], codec)
+        held = layers.copy()
+        picture = webp_read(near)
+        for k in range(SQUARES):
+            held[NEAR + k, ..., :3] = picture[:, SIDE * k:SIDE * (k + 1)]
+        held[FAR, ..., :3] = webp_read(far)
+        held[NEAR:NEAR + SQUARES + 1, ..., 3] = 255
+    raw = held[:FRAME_LAYERS if codec else LAYERS].tobytes()
+    return checked(codec, Tile(int(x), int(s), tuple(int(n) for n in grounds), tuple(int(n) for n in spots), zlib.crc32(held.tobytes()), frame_of(raw), near, far, tuple(patches)))
 
 
 def patch_of(kind, subject, rect, rank, *planes):
@@ -86,19 +155,29 @@ def patch_of(kind, subject, rect, rank, *planes):
     return Patch(kind, subject, tuple(int(n) for n in rect), frame_of(raw), len(raw))
 
 
-def checked(shape, tile):
+def patch_raw(patch):
+    x0, y0, wide, high = patch.rect
+    return {PAIR: 9 * wide * high, MINIATURE: MINI_POINT * wide * high, ROOMS: ROOMS_RAW}[patch.kind]
+
+
+def checked(codec, tile):
     named = "land place: the tile %d %d" % (tile.x, tile.s)
-    if len(tile.palette) > 4 * shape.shares or list(tile.palette) != sorted(set(tile.palette)):
-        raise ValueError("%s holds the materials %s" % (named, tile.palette))
+    for name, palette in (("materials", tile.grounds), ("spot kinds", tile.spots)):
+        if len(palette) > PALETTE or list(palette) != sorted(set(palette)):
+            raise ValueError("%s holds the %s %s" % (named, name, palette))
+    if bool(tile.near) != bool(codec) or bool(tile.far) != bool(codec):
+        raise ValueError("%s has tone pictures that do not fit the codec %d" % (named, codec))
     for patch in tile.patches:
         x0, y0, wide, high = patch.rect
-        if min(x0, y0) < 0 or min(wide, high) < 1 or max(x0 + wide, y0 + high) > POINTS:
+        if patch.kind not in (PAIR, MINIATURE, ROOMS) or min(x0, y0) < 0 or min(wide, high) < 1 or max(x0 + wide, y0 + high) > POINTS:
             raise ValueError("%s has a patch of %s outside it: %s" % (named, patch.subject, patch.rect))
-        if patch.raw != (9 * wide * high if patch.kind == PAIR else shape.mini_raw(wide * high)):
+        if patch.kind == ROOMS and patch.rect != (0, 0, POINTS, POINTS):
+            raise ValueError("%s has a patch without rooms that is not the whole tile" % named)
+        if patch.raw != patch_raw(patch):
             raise ValueError("%s has a patch of %s of the wrong size" % (named, patch.subject))
     laid = sum(patch.raw for patch in tile.patches)
-    if laid > shape.raw:
-        raise ValueError("%s has patches of %d bytes, more than its own pictures' %d" % (named, laid, shape.raw))
+    if laid > TILE_RAW:
+        raise ValueError("%s has patches of %d bytes, more than its own pictures' %d" % (named, laid, TILE_RAW))
     return tile
 
 
@@ -106,22 +185,24 @@ def words_of(words):
     return json.dumps(words, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
 
 
-def pack_file(shape, tiles, words):
+def pack_file(tiles, words, codec=TONE_CODEC):
     subjects = {(PAIR, (row["a"], row["b"])): n for n, row in enumerate(words["pairs"])}
     subjects.update({(MINIATURE, row["space"]): n for n, row in enumerate(words["miniatures"])})
-    laid = [checked(shape, tile) for tile in sorted(tiles, key=lambda tile: (tile.s, tile.x))]
+    subjects[(ROOMS, 0)] = 0
+    laid = [checked(codec, tile) for tile in sorted(tiles, key=lambda tile: (tile.s, tile.x))]
     patches = [sorted(((patch.kind, subjects[(patch.kind, patch.subject)], patch) for patch in tile.patches), key=lambda row: row[:2]) for tile in laid]
     said = words_of(words)
     head_words = frame_of(said)
     count = sum(len(rows) for rows in patches)
     at = HEAD.size + TILE.size * len(laid) + PATCH.size * count
-    head = HEAD.pack(MAGIC, VERSION, TILE_UNITS, SIDE, APRON, shape.shares, shape.tone_texel, shape.layers, 0, len(laid), count, at, len(head_words), len(said))
+    head = HEAD.pack(MAGIC, VERSION, TILE_UNITS, SIDE, APRON, SHARE_LAYERS, TONE_HALVES, LAYERS, codec, len(laid), count, at, len(head_words), len(said))
     at += len(head_words)
     tile_rows, first = [], 0
     for tile, rows in zip(laid, patches, strict=True):
-        palette = bytes(tile.palette) + bytes([UNUSED]) * (PALETTE - len(tile.palette))
-        tile_rows.append(TILE.pack(tile.x, tile.s, at, len(tile.frame), first, len(rows), 0, palette, tile.crc))
-        at, first = at + len(tile.frame), first + len(rows)
+        grounds = bytes(tile.grounds) + bytes([UNUSED]) * (PALETTE - len(tile.grounds))
+        spots = bytes(tile.spots) + bytes([UNUSED]) * (PALETTE - len(tile.spots))
+        tile_rows.append(TILE.pack(tile.x, tile.s, at, len(tile.frame), len(tile.near), len(tile.far), first, len(rows), 0, grounds, spots, tile.crc, 0))
+        at, first = at + len(tile.frame) + len(tile.near) + len(tile.far), first + len(rows)
     patch_rows, frames = [], []
     for kind, subject, patch in (row for rows in patches for row in rows):
         patch_rows.append(PATCH.pack(kind, 0, subject, *patch.rect, at, len(patch.frame), patch.raw))
@@ -129,7 +210,7 @@ def pack_file(shape, tiles, words):
         at += len(patch.frame)
     if at >= LARGEST:
         raise ValueError("land place: %d bytes, not under %d" % (at, LARGEST))
-    return b"".join([head, *tile_rows, *patch_rows, head_words, *(tile.frame for tile in laid), *frames])
+    return b"".join([head, *tile_rows, *patch_rows, head_words, *(part for tile in laid for part in (tile.frame, tile.near, tile.far)), *frames])
 
 
 def cut(data, offset, length, what):
@@ -141,49 +222,62 @@ def cut(data, offset, length, what):
 def read_file(data):
     if len(data) < HEAD.size or len(data) >= LARGEST:
         raise ValueError("land place: %d bytes" % len(data))
-    magic, version, units, side, apron, shares, tone_texel, layers, _, tiles, patches, words_at, words_length, words_raw = HEAD.unpack_from(data)
+    magic, version, units, side, apron, shares, halves, layers, codec, tiles, patches, words_at, words_length, words_raw = HEAD.unpack_from(data)
     if (magic, version) != (MAGIC, VERSION):
         raise ValueError("land place: a file of %r %d, not %r %d" % (magic, version, MAGIC, VERSION))
-    shape = Shape(shares, tone_texel)
-    if (units, side, apron, layers) != (TILE_UNITS, SIDE, APRON, shape.layers) or shares not in (2, 3) or tone_texel not in (1, 2):
+    if (units, side, apron, shares, halves, layers) != (TILE_UNITS, SIDE, APRON, SHARE_LAYERS, TONE_HALVES, LAYERS) or codec not in (0, 1, 2):
         raise ValueError("land place: a head of another shape")
     said = zstd.decompress(cut(data, words_at, words_length, "the words"))
     if len(said) != words_raw:
         raise ValueError("land place: the words are %d bytes, not %d" % (len(said), words_raw))
     words = json.loads(said)
-    names = {PAIR: [(row["a"], row["b"]) for row in words["pairs"]], MINIATURE: [row["space"] for row in words["miniatures"]]}
+    names = {PAIR: [(row["a"], row["b"]) for row in words["pairs"]], MINIATURE: [row["space"] for row in words["miniatures"]], ROOMS: [0]}
     cut(data, HEAD.size, tiles * TILE.size + patches * PATCH.size, "a row")
     base = HEAD.size + tiles * TILE.size
     held = []
     for n in range(patches):
         kind, _, subject, x0, y0, wide, high, offset, length, raw = PATCH.unpack_from(data, base + n * PATCH.size)
+        if kind not in names or subject >= len(names[kind]):
+            raise ValueError("land place: a patch of the kind %d and the subject %d" % (kind, subject))
         held.append(Patch(kind, names[kind][subject], (x0, y0, wide, high), bytes(cut(data, offset, length, "a patch")), raw))
     out = {}
     for n in range(tiles):
-        x, s, offset, length, first, count, _, palette, crc = TILE.unpack_from(data, HEAD.size + n * TILE.size)
-        tile = Tile(x, s, tuple(n for n in palette if n != UNUSED), crc, bytes(cut(data, offset, length, "a tile")), tuple(held[first:first + count]))
+        x, s, offset, length, near, far, first, count, _, grounds, spots, crc, _ = TILE.unpack_from(data, HEAD.size + n * TILE.size)
+        pieces = [bytes(cut(data, offset + at, size, "a tile")) for at, size in ((0, length), (length, near), (length + near, far))]
+        tile = Tile(x, s, tuple(g for g in grounds if g != UNUSED), tuple(k for k in spots if k != UNUSED), crc, *pieces, tuple(held[first:first + count]))
         if (x, s) in out or first + count > patches:
             raise ValueError("land place: the tile %d %d stands twice or has patches past the last" % (x, s))
-        out[(x, s)] = checked(shape, tile)
-    return LandPlaceDoc(shape, out, words)
+        out[(x, s)] = checked(codec, tile)
+    return LandPlaceDoc(codec, out, words)
 
 
-def pictures(shape, tile):
+def pictures(codec, tile):
     raw = zstd.decompress(tile.frame)
-    if len(raw) != shape.raw or zlib.crc32(raw) != tile.crc:
+    held = LAYERS if codec == 0 else FRAME_LAYERS
+    if len(raw) != held * LAYER_RAW:
+        raise ValueError("land place: the pictures of the tile %d %d are %d bytes, not %d" % (tile.x, tile.s, len(raw), held * LAYER_RAW))
+    out = np.zeros((LAYERS, SIDE, SIDE, 4), np.uint8)
+    out[:held] = np.frombuffer(raw, np.uint8).reshape(held, SIDE, SIDE, 4)
+    if codec:
+        picture = webp_read(tile.near)
+        for k in range(SQUARES):
+            out[NEAR + k, ..., :3] = picture[:, SIDE * k:SIDE * (k + 1)]
+        out[FAR, ..., :3] = webp_read(tile.far)
+        out[NEAR:NEAR + SQUARES + 1, ..., 3] = 255
+    if zlib.crc32(out.tobytes()) != tile.crc:
         raise ValueError("land place: the pictures of the tile %d %d are not those it was written with" % (tile.x, tile.s))
-    return np.frombuffer(raw, np.uint8).reshape(shape.layers, SIDE, SIDE, 4)
+    return out
 
 
-def planes_of(shape, patch):
+def planes_of(patch):
     x0, y0, wide, high = patch.rect
     raw = np.frombuffer(zstd.decompress(patch.frame), np.uint8)
     if raw.size != patch.raw:
         raise ValueError("land place: the patch of %s is %d bytes, not %d" % (patch.subject, raw.size, patch.raw))
-    fine, coarse = (2 * high, 2 * wide, 4), (high, wide, 4)
-    shapes = [coarse, coarse, (high, wide)]
-    if patch.kind == MINIATURE:
-        shapes = [(high, wide), *[fine] * (shape.shares + 1), coarse if shape.tone_texel == 2 else fine, coarse]
+    fine, coarse, tone = (2 * high, 2 * wide, 4), (high, wide, 4), (4 * high, 4 * wide, 4)
+    shapes = {PAIR: [coarse, coarse, (high, wide)],
+              MINIATURE: [(high, wide), *[fine] * (SHARE_LAYERS + 2), tone, fine, (high, wide, 4, 4), coarse, coarse],
+              ROOMS: [(SIDE, SIDE), (SQUARES, SIDE, SIDE, 3), (SIDE, SIDE, 3)]}[patch.kind]
     out, at = [], 0
     for each in shapes:
         size = int(np.prod(each))
@@ -192,38 +286,55 @@ def planes_of(shape, patch):
     return out
 
 
-def quadrants(shape, layers):
-    broad = layers[shape.shares + 1]
-    return broad[:POINTS, :POINTS], broad[:POINTS, POINTS:], broad[POINTS:, :POINTS], broad[POINTS:, POINTS:]
+def lay_rooms(out, key, planes, lit):
+    owner, near, far = planes
+    cx, cy = field_cells(*key)
+    said = owner.astype(np.int64) - 1
+    own = cx[None, :] + said % 3 - 1, cy[:, None] + said // 3 - 1
+    code = (own[0] + 10**6) * 10**7 + own[1] + 10**6
+    wanted = np.array([(a + 10**6) * 10**7 + b + 10**6 for a, b in lit], np.int64)
+    off = (owner > 0) & ~np.isin(code, wanted)
+    out[FAR, ..., :3][off] = far[off]
+    for k in range(SQUARES):
+        top, left = square_of(k)
+        along_y, along_x = (np.arange(SIDE) + top) // 2, (np.arange(SIDE) + left) // 2
+        there = off[np.ix_(along_y, along_x)]
+        out[NEAR + k, ..., :3][there] = near[k][there]
 
 
-def compose(doc, tile, subjects):
-    shape, held = doc.shape, doc.tiles[tile]
-    out = pictures(shape, held).copy()
-    tone, way_a, way_b, marks = quadrants(shape, out)
-    ranks = {PAIR: np.zeros((POINTS, POINTS), np.uint8), MINIATURE: np.zeros((POINTS, POINTS), np.uint8)}
+def compose(doc, tile, subjects, lit=None):
+    held = doc.tiles[tile]
+    out = pictures(doc.codec, held).copy()
     for patch in held.patches:
-        if patch.subject not in subjects:
-            continue
-        x0, y0, wide, high = patch.rect
-        at = (slice(y0, y0 + high), slice(x0, x0 + wide))
-        planes = planes_of(shape, patch)
-        rank = planes[-1] if patch.kind == PAIR else planes[0]
-        wins = rank > ranks[patch.kind][at]
-        ranks[patch.kind][at] = np.maximum(ranks[patch.kind][at], rank)
-        if patch.kind == PAIR:
-            wet = np.where(rank > 0, np.maximum(way_a[at][..., 3], planes[0][..., 3]), way_a[at][..., 3])
-            way_a[at][wins] = planes[0][wins]
-            way_b[at][wins] = planes[1][wins]
-            way_a[at][..., 3] = wet
-            continue
-        fine_at = (slice(2 * y0, 2 * (y0 + high)), slice(2 * x0, 2 * (x0 + wide)))
-        fine = wins.repeat(2, 0).repeat(2, 1)
-        for layer in range(shape.shares + 1):
-            out[layer][fine_at][fine] = planes[1 + layer][fine]
-        if shape.tone_texel == 2:
-            tone[at][wins] = planes[-2][wins]
-        else:
-            out[shape.shares + 2][fine_at][fine] = planes[-2][fine]
-        marks[at][wins] = planes[-1][wins]
+        if patch.kind == ROOMS and lit is not None:
+            lay_rooms(out, tile, planes_of(patch), lit)
+    ranks = {PAIR: np.zeros((POINTS, POINTS), np.uint8), MINIATURE: np.zeros((POINTS, POINTS), np.uint8)}
+    spots, ways = quadrants(out[SPOTS]), quadrants(out[WAYS])
+    for kind in (MINIATURE, PAIR):
+        for patch in held.patches:
+            if patch.kind != kind or patch.subject not in subjects:
+                continue
+            x0, y0, wide, high = patch.rect
+            at = (slice(y0, y0 + high), slice(x0, x0 + wide))
+            planes = planes_of(patch)
+            rank = planes[-1] if kind == PAIR else planes[0]
+            wins = rank > ranks[kind][at]
+            ranks[kind][at] = np.maximum(ranks[kind][at], rank)
+            if kind == PAIR:
+                way_a = ways[0][at]
+                wet = np.where(rank > 0, np.maximum(way_a[..., 3], planes[0][..., 3]), way_a[..., 3])
+                way_a[wins] = planes[0][wins]
+                ways[1][at][wins] = planes[1][wins]
+                way_a[..., 3] = wet
+                continue
+            fine_at = (slice(2 * y0, 2 * (y0 + high)), slice(2 * x0, 2 * (x0 + wide)))
+            fine = wins.repeat(2, 0).repeat(2, 1)
+            for n in range(SHARE_LAYERS + 2):
+                out[n, fine_at[0], fine_at[1]][fine] = planes[1 + n][fine]
+            lay_near(out, (4 * y0, 4 * x0), planes[6][..., :3], wins.repeat(4, 0).repeat(4, 1))
+            out[FAR, fine_at[0], fine_at[1]][fine] = planes[7][fine]
+            for q in range(4):
+                spots[q][at][wins] = planes[8][:, :, q][wins]
+            ways[2][at][wins] = planes[9][wins]
+            ways[3][at][wins] = planes[10][wins]
     return out

@@ -11,25 +11,38 @@ from bake.paint import secret_walks
 from bake.shared import world_io
 
 WIDE = 2 * lpf.APRON
+TONE_SLACK = 4
 OPPOSITE = {"east": "west", "south": "north"}
 BESIDE = {"east": (1, 0), "south": (0, 1)}
 
 
-def line_of(shape, palette, layers, side):
-    def end(values):
-        n = WIDE if values.shape[0] == lpf.SIDE else WIDE // 2
-        part = slice(-n, None) if side in BESIDE else slice(0, n)
+def line_of(grounds, spots, layers, side):
+    def end(values, wide):
+        part = slice(-wide, None) if side in BESIDE else slice(0, wide)
         return (values[:, part] if side in ("east", "west") else values[part]).astype(np.int16)
-    shares = {layer: end(layers[n // 4, :, :, n % 4]) for n, layer in enumerate(palette)}
-    return shares, [end(layers[n]) for n in range(shape.shares, shape.layers) if n != shape.shares + 1] + [end(part) for part in lpf.quadrants(shape, layers)]
+
+    def whole_end(values):
+        part = slice(lpf.WHOLE - 3 * lpf.APRON, lpf.WHOLE - lpf.APRON) if side in BESIDE else slice(lpf.APRON, 3 * lpf.APRON)
+        return (values[:, part] if side in ("east", "west") else values[part]).astype(np.int16)
+    shares = {layer: end(layers[n // 4, :, :, n % 4], WIDE) for n, layer in enumerate(grounds)}
+    spot_parts = lpf.quadrants(layers[lpf.SPOTS])
+    spot_shares = {kind: end(spot_parts[n // 4][..., n % 4], WIDE // 2) for n, kind in enumerate(spots)}
+    parts = [end(layers[n], WIDE) for n in (lpf.FACTS, lpf.CLIFF)]
+    parts += [end(part, WIDE // 2) for part in (*lpf.quadrants(layers[lpf.WAYS]), spot_parts[3])]
+    tones = [whole_end(lpf.near_crop(layers, (0, 0), (lpf.WHOLE, lpf.WHOLE))), end(layers[lpf.FAR, ..., :3], WIDE)]
+    return shares, spot_shares, parts, tones
 
 
-def line_faults(here, there):
-    shares, parts = here
-    others, others_parts = there
-    none = np.zeros_like(parts[0][..., 0])
-    apart = sum(int((np.abs(shares.get(layer, none) - others.get(layer, none)) > 1).sum()) for layer in {*shares, *others})
-    return apart + sum(int((np.abs(a - b) > 1).any(-1).sum()) for a, b in zip(parts, others_parts, strict=True))
+def line_faults(here, there, tone_slack=1):
+    total = 0
+    for held, other in zip(here[:2], there[:2], strict=True):
+        sample = next(iter({**held, **other}.values()), None)
+        if sample is None:
+            continue
+        none = np.zeros_like(sample)
+        total += sum(int((np.abs(held.get(kind, none) - other.get(kind, none)) > 1).sum()) for kind in {*held, *other})
+    total += sum(int((np.abs(a - b) > 1).any(-1).sum()) for a, b in zip(here[2], there[2], strict=True))
+    return total + sum(int((np.abs(a - b) > tone_slack).any(-1).sum()) for a, b in zip(here[3], there[3], strict=True))
 
 
 def owned_points(owned, box, key):
@@ -54,7 +67,7 @@ def pair_faults(doc, key, walks, corners, owned):
         rank, held = np.zeros_like(wanted), np.zeros_like(points)
         if pair in laid:
             x0, y0, wide, high = laid[pair].rect
-            way_a, way_b, own = lpf.planes_of(doc.shape, laid[pair])
+            way_a, way_b, own = lpf.planes_of(laid[pair])
             at = slice(y0, y0 + high), slice(x0, x0 + wide)
             rank[at], held[at] = own, np.concatenate([way_a[..., 1:], way_b], -1)
         there = owned & (wanted > 0)
@@ -63,7 +76,8 @@ def pair_faults(doc, key, walks, corners, owned):
     return found + [secret_walks.name_of(pair) for pair in laid if pair not in walks]
 
 
-def faults(folder, reader):
+def faults(folder, store):
+    reader = store.reader()
     with open(os.path.join(folder, lpf.NAME), "rb") as handle:
         doc = lpf.read_file(handle.read())
     with open(os.path.join(folder, "world.json"), encoding="utf-8") as handle:
@@ -72,7 +86,8 @@ def faults(folder, reader):
     west, south, east, north = said["cells"]
     area = (8 * (box["north"] - north), 8 * (box["north"] - south + 1), 8 * (west - box["west"]), 8 * (east - box["west"] + 1))
     points = land_place.Points(box, area, *(world_io.read_raster(folder, said[name], np.uint8, 4) for name in ("points", "ways")))
-    owned = land_place.owned_of(reader, {"west": box["west"], "north": box["north"], "width": box["east"] - box["west"] + 1, "height": box["north"] - box["south"] + 1})
+    homes = land_place.homes_of(store)
+    owned = homes.owned
     pieces = reader.all_bytes("%s.tile" % land_place.STEP)
     walks = secret_walks.read(reader)
     corners = {pair: points.corner(patch.window) for pair, (patch, _exits) in walks.items()}
@@ -85,20 +100,22 @@ def faults(folder, reader):
         if name in pieces and land_place.unpack_tile(name, pieces[name])[1]._replace(patches=()) != tile._replace(patches=()):
             out["store"].append(name)
         mine = owned_points(owned, box, key)
+        blank = homes.blank(key)
         for state, laid in (("bare", frozenset()), ("all laid", subjects)):
             layers = lpf.compose(doc, key, laid)
             for side in ("east", "west", "south", "north"):
-                lines[key, state, side] = line_of(doc.shape, tile.palette, layers, side)
+                lines[key, state, side] = line_of(tile.grounds, tile.spots, layers, side)
             if state == "bare":
-                _tone, way_a, way_b, _marks = lpf.quadrants(doc.shape, layers)
+                way_a, way_b = lpf.quadrants(layers[lpf.WAYS])[:2]
                 paint, ways = points.cut(key)
-                if (way_a[..., 1:] != paint[..., 1:])[mine].any() or (way_b != ways)[mine].any():
+                kept = mine & ~blank
+                if (way_a[..., 1:] != paint[..., 1:])[kept].any() or (way_b != ways)[kept].any() or way_a[mine & blank].any() or way_b[mine & blank].any():
                     out["ways"].append(name)
-        out["pairs"] += ["%s in %s" % (pair, name) for pair in pair_faults(doc, key, walks, corners, mine)]
+        out["pairs"] += ["%s in %s" % (pair, name) for pair in pair_faults(doc, key, walks, corners, mine & ~blank)]
     for (key, state, side), line in lines.items():
         there = (key[0] + BESIDE[side][0], key[1] + BESIDE[side][1]) if side in BESIDE else None
         if there in doc.tiles:
-            count = line_faults(line, lines[there, state, OPPOSITE[side]])
+            count = line_faults(line, lines[there, state, OPPOSITE[side]], 1 if doc.codec < 2 else TONE_SLACK)
             if count:
                 out["lines"].append("%s/%s %s: %d" % (land_place.tile_name(key), land_place.tile_name(there), state, count))
     return doc, out

@@ -16,8 +16,8 @@ TEXEL = 0.25
 UNIT = 4
 TONE_TEXEL = 2
 MARK_TEXEL = 2
-MAGIC = b"LDRW\x01"
-HEAD = struct.Struct("<5sBHHH")
+MAGIC = b"LDRW\x02"
+HEAD = struct.Struct("<5sBBBHH")
 LEVEL = 9
 WORD_FLOOR = 128
 WORD_BITS = 7
@@ -32,9 +32,18 @@ class LandDrawn:
     ids: list
     shares: np.ndarray
     facts: np.ndarray
-    tone: np.ndarray
-    marks: np.ndarray
-    tone_texel: int
+    near: np.ndarray
+    far: np.ndarray
+    cliff: np.ndarray
+    near_bare: np.ndarray | None
+    far_bare: np.ndarray | None
+    owner: np.ndarray | None
+    spots: dict
+    told: np.ndarray
+    marks_a: np.ndarray
+    marks_b: np.ndarray
+    stony: np.ndarray
+    sheer: np.ndarray | None = None
 
 
 def _to_linear():
@@ -107,27 +116,54 @@ def reduce(raw, side, tone_texel):
                      to_byte(boxed(said, coarse)), int(tone_texel))
 
 
+def shapes_of(count, spots, height, width, bare):
+    half, mark = height // MARK_TEXEL, width // MARK_TEXEL
+    return [("shares", (count, height, width)), ("facts", (height, width, 4)), ("near", (2 * height, 2 * width, 3)), ("far", (height, width, 3)),
+            ("cliff", (height, width, 3)), ("told", (half, mark, 4)), ("marks_a", (half, mark, 4)), ("marks_b", (half, mark, 4)), ("stony", (half, mark))] + [
+        ("spot", (half, mark))] * spots + ([("near_bare", (2 * height, 2 * width, 3)), ("far_bare", (height, width, 3)), ("owner", (height, width))] if bare else [])
+
+
 def pack(drawn):
     height, width = drawn.facts.shape[:2]
-    head = HEAD.pack(MAGIC, drawn.tone_texel, len(drawn.ids), width, height)
-    parts = [head, bytes(drawn.ids)] + [np.ascontiguousarray(a).tobytes() for a in (drawn.shares, drawn.facts, drawn.tone, drawn.marks)]
+    bare = drawn.owner is not None
+    kinds = sorted(drawn.spots)
+    sheer = drawn.sheer is not None
+    head = HEAD.pack(MAGIC, bare + 2 * sheer, len(drawn.ids), len(kinds), width, height)
+    parts = [head, bytes(drawn.ids), bytes(kinds)]
+    spot_of = iter(kinds)
+    for name, _shape in shapes_of(len(drawn.ids), len(kinds), height, width, bare):
+        part = drawn.spots[next(spot_of)] if name == "spot" else getattr(drawn, name)
+        parts.append(np.ascontiguousarray(part).tobytes())
+    if sheer:
+        parts.append(np.ascontiguousarray(drawn.sheer).tobytes())
     return zstd.compress(b"".join(parts), level=LEVEL)
 
 
 def unpack(data):
     raw = zstd.decompress(data)
-    magic, tone_texel, count, width, height = HEAD.unpack_from(raw)
+    magic, flags, count, spots, width, height = HEAD.unpack_from(raw)
     if magic != MAGIC:
         raise ValueError("land drawn: a piece of %r, not %r" % (magic, MAGIC))
     at = HEAD.size
     ids = list(raw[at:at + count])
-    at += count
-    held = []
-    for shape in ((count, height, width), (height, width, 4), (height // tone_texel, width // tone_texel, 4),
-                  (height // MARK_TEXEL, width // MARK_TEXEL, 4)):
+    kinds = list(raw[at + count:at + count + spots])
+    at += count + spots
+    held = {}
+    spot_at = iter(kinds)
+    spot_shares = {}
+    for name, shape in shapes_of(count, spots, height, width, bool(flags & 1)):
         size = int(np.prod(shape))
-        held.append(np.frombuffer(raw, np.uint8, size, at).reshape(shape))
+        part = np.frombuffer(raw, np.uint8, size, at).reshape(shape)
+        if name == "spot":
+            spot_shares[next(spot_at)] = part
+        else:
+            held[name] = part
         at += size
+    sheer = None
+    if flags & 2:
+        sheer = np.frombuffer(raw, np.uint8, height * width, at).reshape(height, width)
+        at += height * width
     if at != len(raw):
         raise ValueError("land drawn: %d bytes left over" % (len(raw) - at))
-    return LandDrawn(ids, *held, tone_texel)
+    return LandDrawn(ids, held["shares"], held["facts"], held["near"], held["far"], held["cliff"], held.get("near_bare"), held.get("far_bare"),
+                     held.get("owner"), spot_shares, held["told"], held["marks_a"], held["marks_b"], held["stony"], sheer)

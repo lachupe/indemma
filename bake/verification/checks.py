@@ -1257,7 +1257,7 @@ def verify_land_place(folder, expect, store_file=None):
         return
     store = Store(store_file or store_path(), create=False)
     try:
-        doc, found = land_place_check.faults(folder, store.reader())
+        doc, found = land_place_check.faults(folder, store)
     finally:
         store.close()
     told = {"store": "tiles are not the store's pieces", "ways": "tiles hold other ways than the paint", "pairs": "secret walks' patches are not the paint's",
