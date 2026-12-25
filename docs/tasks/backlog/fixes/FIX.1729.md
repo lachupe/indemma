@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding 2026-12-25
+
+tests/stairs_smoke.gd on main 103a4ca853 (the morning's bake): 'Room 105225 winding up INDOORS: walls inf props 7.83 spots 0.00 where people stand [(0.0, -3.0)], in [P: (-3.02, -6.05), S: (3.2, 3.2)]', 518 checks, 1 failed. The same test is green on three branches made before that bake (3c7cd19f0b, b0b38a1bad, 9cc4fe5d35) and red on fix/bugfixing-joint-1225c, which contains it: so it came with the bake. Likely, not proven: the Rivendell plan of 24 Dec made the room two cells wide (393.5, -21.5, 2x1 in the town, layout_hand) and moved 105224 above it, so the stair to 105224 now lands on the standing spot north of the middle. Acceptance: the stair leaves the standing spots free, still meets the room above, the plan's cells stay; stairs_smoke green. No limit or exception in the test.
