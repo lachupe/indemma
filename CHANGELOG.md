@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — The fight line has a Look button: one press, one look.
+
 ## 2026-12-25 — Added three new pages to the newcomer guide: Logging off, Discovery and offline play, and Sound.
 
 ## 2026-12-25 — Added four new pages to the newcomer guide: Finding your way, Fighting, Help with keys, and Reporting a problem.
@@ -295,5 +297,3 @@ A lost armour, shield or sanctuary rings, and the cure spells, silence, colour s
 ## 2026-12-25 — A side described together with another one in a sentence no longer takes the other side's words; the dead end between hazels has its stone wall to the south.
 
 ## 2026-12-25 — Rooms whose words name no wear or ruin no longer show one: fishing quays, tunnels and a cave of wolves.
-
-## 2026-12-25 — Rooms and floors set by hand now count everywhere: abandoned farmland and ruined temple rooms show their state, and Grey Havens, Rivendell and Blue Mountains streets are laid in their people's stone.
