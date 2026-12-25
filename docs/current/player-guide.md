@@ -183,7 +183,7 @@ transcript text, Ctrl+V pastes. In the command line Tab completes the word.
   secret door's word, else `exit`; you cannot `#var` them. A door line is a plain line over them:
   `#alias brk=cast quick 'break door' ${map.door.$1} $1` makes `brk w` send `cast quick 'break door' thornyshrubs w`.
   `$door`, the current door, reads as `$map.door` until you set it. The client never refuses a door line.
-- Open your config folder with `#rules`. Try `oe n` to open a door to the north or `ce n` to close it. The system
+- `#rules` shows your config folder's path and copies it to the clipboard. Try `oe n` to open a door to the north or `ce n` to close it. The system
   supplies those two aliases and the starter controls. A new `core.txt` adds `gt ready` to tell your group you are ready.
   Your characters share that file. Each `characters/NAME.txt` begins with `#include core` and can override it.
   Mage and warrior starters add two example buttons to the action bar. Drag a button to choose its slot.
@@ -225,7 +225,7 @@ a different job in play. Search for `#edit` to find these shortcuts or `#camera`
 You can reopen the editor from the game menu if you change its shortcut.
 
 **From** in each list names the file a line comes from. Choose a file to read it in its own order, or tick
-**Show overridden** to see the lines another file replaces. **Open file** opens it as text, and **Setup…** shows the
+**Show overridden** to see the lines another file replaces. **Copy file path** shows its path and copies it, and **Setup…** shows the
 proposed setup again.
 
 ## Menus and settings
@@ -250,8 +250,12 @@ Indemma. **Settings** has these pages:
 Offline, the World menu and the buttons under the minimap set the time, weather and ground. A click on Time, Weather or Ground (marked with ▾) opens its list with the present choice ticked. The small button at the row's end pauses the world at a clear, dry noon with the hour standing still and no weather changes; a press again goes on.
 
 **Developer options** adds the props report of a room, the sky and weather preview, the mob panel (Ctrl+Shift+B,
-with a "Save database" button; the mob database also saves itself) and the demo studio to the Developer page. Another
+with a "Save database" button; the mob database also saves itself) to the Developer page. Another
 map folder is played with `#loadmap` (or `--map=FOLDER` at launch).
+
+The game opens no folder or file: `#rules`, **Copy session logs path**, **Copy my sounds folder path**, **Copy import
+folder path** and **Copy file path** show the path and copy it to the clipboard, for your file manager or editor. The
+demo studio is started from a checkout with `./demo.sh`.
 
 ## Reporting a problem
 

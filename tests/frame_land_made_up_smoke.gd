@@ -552,7 +552,8 @@ func check_rock_kinds() -> void:
 	check(land.from_raw(made_up_wide(true)), "the made-up file with rock in the east decodes (%s)" % land.reason)
 	var holes: Array[Dictionary] = [{"rect": Rect2(72.0, 56.0, 32.0, 32.0), "floor": 3.0, "sky": InstanceSurround.OPEN},
 		{"rect": Rect2(8.0, 8.0, 16.0, 16.0), "floor": 3.0, "sky": InstanceSurround.UNDERGROUND}]
-	var field := SurroundField.new(holes, {"land_cap": {"file": land, "frame": "w", "origin": Vector3i.ZERO}}, 1)
+	var look: Dictionary = {"land_cap": {"file": land, "frame": "w", "origin": Vector3i.ZERO}}
+	var field := SurroundField.new(holes, look, 1)
 	var said: Array[String] = []
 	for at: Vector2 in [Vector2(28.0, 120.0), Vector2(44.0, 36.0), Vector2(120.0, 120.0)]:
 		field.sample(at)
@@ -565,6 +566,25 @@ func check_rock_kinds() -> void:
 		if field.s_rockness < 0.999:
 			said.append("%s %.2f" % [at, field.s_rockness])
 	check(said.is_empty(), "Rock of the bake's kinds, and past a border of it, is the surround's rock: %s" % [said])
+	check(field.over_land_gap(Vector3(148.0, 0.0, 36.0), Vector3(156.0, 0.0, 36.0), Vector3(148.0, 0.0, 40.0)),
+		"a face with one corner over what the land leaves to the rock is the rock's, its other corners over open land (FIX.1471)")
+	check(not field.over_land_gap(Vector3(140.0, 0.0, 36.0), Vector3(152.0, 0.0, 36.0), Vector3(140.0, 0.0, 40.0)),
+		"a face that only reaches the border of it is the land's")
+	var made: Dictionary = SurroundMesh.make(holes, look, 1)
+	var gapped: int = 0
+	var ground_faces: PackedVector3Array = SurroundMesh.mesh_of(made["ground_arrays"]).get_faces()
+	for first: int in range(0, ground_faces.size(), 3):
+		gapped += 1 if field.over_land_gap(ground_faces[first], ground_faces[first + 1], ground_faces[first + 2]) else 0
+	check(ground_faces.size() > 0 and gapped == 0, "no face of the surround's ground reaches over what the land leaves to the rock: %d of %d" % [gapped, ground_faces.size() / 3])
+	var over_open: int = 0
+	var rock_faces: PackedVector3Array = SurroundMesh.mesh_of(made["rock_arrays"]).get_faces()
+	for first: int in range(0, rock_faces.size(), 3):
+		for corner: int in range(3):
+			field.sample(Vector2(rock_faces[first + corner].x, rock_faces[first + corner].z))
+			if field.s_rockness < 0.001:
+				over_open += 1
+				break
+	check(over_open > 0, "the surround's rock holds a face with a corner over open land: %d of %d" % [over_open, rock_faces.size() / 3])
 
 func check_rock_cap(land: FrameLandFile) -> void:
 	var cap: Dictionary = land.cap_of(&"f")
