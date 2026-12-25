@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Finding 2026-12-25
+
+Found by the FIX.1664 worker, not asked for by the user. `room_reading.py check` over the whole store stops with KeyError '?' at rows() in far_of() (bake/inputs/room_reading.py), called from height_census. The same crash on main's version. Cause: an exit direction '?' is not in WORD. Wanted: the check runs to its end; unknown directions are left out of the view and counted. Test: a small room graph with a '?' exit goes through far_of().
