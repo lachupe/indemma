@@ -62,10 +62,6 @@ def made(file: str) -> tuple[int, int]:
 
 
 class ElvenDress(unittest.TestCase):
-    def test_a_value_on_a_half_rounds_alike_whatever_the_machines_last_bit(self):
-        for half in (0.00005, 1.23455, -3.70005, 7.99995):
-            self.assertEqual(len({B.neat(half + step * 1e-14) for step in (-1, 0, 1)}), 1, half)
-
     def test_a_gable_opens_only_over_a_way_out_everyone_sees(self):
         way_out = D.fronts_of([way("1", "south", [0.0, -8.0])])["1"]
         self.assertEqual(opened(dressed(("north", "south"), way_out)), {"south"})

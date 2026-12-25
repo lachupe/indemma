@@ -77,7 +77,7 @@ def reach_of(rows: dict[str, list], cells: list[B.Cell], profile: B.Profile, nar
         if other in own or not row or row[8] != "roofed" or abs(plots_beside.floor_of(row) - plots_beside.floor_of(rows[cell.key])) > profile.wall_top:
             continue
         gaps = [abs(row[i] + row[2 + i] / 2 - (cell.x, cell.y)[i]) - (row[2 + i] + (cell.wide, cell.deep)[i]) / 2 for i in (0, 1)]
-        if min(gaps) < -NEAR and NEAR < max(gaps) and max(gaps) * CELL_UNITS < 2 * profile.eave + WALKED:
+        if min(gaps) < -NEAR and max(gaps) > NEAR and max(gaps) * CELL_UNITS < 2 * profile.eave + WALKED:
             return dataclasses.replace(profile, eave=narrow["eave"], verge=narrow["verge"])
     return profile
 
@@ -258,7 +258,7 @@ class Dress:
         if kind == "light" and rest.startswith(side + "-"):
             x, z = B.SIDES[side]
             deep = self.said["gable"]["deep"]
-            row["origin"] = [B.neat(row["origin"][0] - x * deep), row["origin"][1], B.neat(row["origin"][2] - z * deep)]
+            row["origin"] = [round(row["origin"][0] - x * deep, B.ROUND), row["origin"][1], round(row["origin"][2] - z * deep, B.ROUND)]
         return False
 
     def back_wall(self, key: str, side: str, spots: list[tuple[float, float]], out: float) -> None:
@@ -294,14 +294,14 @@ class Dress:
 
 
 def seen(size: tuple[float, float, float], at: tuple[float, float, float] = (0.0, 0.0, 0.0)) -> dict:
-    points = [[B.neat(at[i] + size[i] * (corner[i] - 0.5)) for i in range(3)] for corner in itertools.product((0, 1), repeat=3)]
+    points = [[round(at[i] + size[i] * (corner[i] - 0.5), B.ROUND) for i in range(3)] for corner in itertools.product((0, 1), repeat=3)]
     return {"points": points, "faces": [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]}
 
 
 def rows_of(cover: B.Cover, profile: B.Profile, look: dict, inner: set[tuple[str, str]] = frozenset(), wearer: Wearer = Wearer()) -> list[dict]:
     if "dress" not in look:
         return B.rows_of(cover, profile, look, inner)
-    deep = B.neat(profile.eave + look["root"] + LIP)
+    deep = round(profile.eave + look["root"] + LIP, B.ROUND)
     sizes = {**look["sizes"], "eave_run": [*look["sizes"]["eave_run"][:2], deep], "eave_corner": [deep, look["sizes"]["eave_corner"][1], deep]}
     own = {**coloured(look, wearer.name), "sizes": sizes}
     return Dress(cover, profile, own, wearer, B.rows_of(cover, profile, own, inner)).build()

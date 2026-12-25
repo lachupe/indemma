@@ -3,27 +3,28 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cf1e7rfddjev6"
-path="res://.godot/imported/balustrade-run_relief.jpg-1d759d28f5a1ea3e5772a24c8ca4fe93.ctex"
+path.s3tc="res://.godot/imported/balustrade-run_relief.jpg-1d759d28f5a1ea3e5772a24c8ca4fe93.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/house_parts/rivendell/balustrade-run_relief.jpg"
-dest_files=["res://.godot/imported/balustrade-run_relief.jpg-1d759d28f5a1ea3e5772a24c8ca4fe93.ctex"]
+dest_files=["res://.godot/imported/balustrade-run_relief.jpg-1d759d28f5a1ea3e5772a24c8ca4fe93.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
