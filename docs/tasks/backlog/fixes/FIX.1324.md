@@ -10,11 +10,12 @@ verification: {"visual": "13233 and 13234 each stand as a round hut facing west,
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_edges_houses"
 deep_check: "screenshot of rooms 13233 to 13235 after a bake"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "fix/1324-huts-1224"
 worktree: "mume3d-refix-c"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-c", "branch": "fix/1324-huts-1224", "started": "2026-12-24T19:48:32Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "2b7d98ec42", "verdict": "land", "check": ["test_edges_houses.py"], "remaining": "bake, then pictures of 13233-13235: two round huts facing west, no door piece between", "source": "storage/verify-queue/review-repaired-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1324 — Dunlending village 13233 and 13234 lost their house models and 13235 has no building: round huts in the player's picture, square rooms today
@@ -78,3 +79,15 @@ Capture rooms: 13233, 13234, 13235
 ## Change 2026-12-24
 
 Branch fix/1324-huts-1224 @ 20d1d294d7, pushed, not gated, no PLEASE LAND. door_models.standing_for: when no model, family model or kit house has a doorway on every way, ways into other roofed rooms of the same instance are left out and the model is fitted again (asked, family, turned). One rule test added in tests/test_edges_houses.py, the house.front text in facts.json updated. tools/house_waves.py still calls fit() with all ways. Woken steps and cost not worked out (bake.needs needs a prepared worktree). Unrun: tests, imports, gate, bake, screenshots. Also not checked by running: that the round hut gets no kit house.
+
+## Independent review 2026-12-25 · 2b7d98ec42 · indemma-reviewer-1225
+
+- reviewer: indemma-reviewer-1225
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: 2b7d98ec42
+- verdict: land
+- check: test_edges_houses.py
+- remaining: bake, then pictures of 13233-13235: two round huts facing west, no door piece between
+- source: storage/verify-queue/review-repaired-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
