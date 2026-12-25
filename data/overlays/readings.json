@@ -3832,6 +3832,117 @@
 				{"prop": "lumber", "pieces": ["rustic_log_heap"], "anchor": "floor", "at": [6.0, 1.6], "facing": 270.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: A Blasted Furnace (9233): \"The air holds the crisp smell of burned wood and molten metal.\": firewood for the forge, dressing, not named. Undo: drop this line"},
 				{"prop": "chest:orcish", "pieces": ["orc_junk_heap"], "anchor": "floor", "at": [-6.0, -4.8], "facing": 40.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: A Blasted Furnace (9233): \"The air holds the crisp smell of burned wood and molten metal.\": scrap iron waiting to be worked, dressing, not named. Undo: drop this line"}
 			]
+		},
+		"mume:14441742": {
+			"hand": [
+				{"prop": "candle_stand", "pieces": ["dungeon_candlestick_tall_a"], "anchor": "floor", "at": [5.8, 5.8], "facing": 0.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Slave Pen (9241): \"In the corner is a candle made from the fat of some animal.\": the greasy candle in the corner. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["decor_iron_shackles"], "anchor": "wall", "side": "north", "along": -2.6, "off": 0.3, "up": 1.2, "facing": 180.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Slave Pen (9241): \"Shackles adorn each wall\": irons on the north wall. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["decor_iron_shackles"], "anchor": "wall", "side": "south", "along": 2.4, "off": 0.3, "up": 1.2, "facing": 0.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Slave Pen (9241): \"Shackles adorn each wall\": irons on the south wall. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["decor_iron_shackles"], "anchor": "wall", "side": "east", "along": 1.4, "off": 0.3, "up": 1.2, "facing": 270.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Slave Pen (9241): \"Shackles adorn each wall\": irons on the east wall. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [5.6, 3.6], "facing": 200.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Slave Pen (9241): \"casting shadows on the few possessions the room contains.\": a thin bed among the few possessions. Undo: drop this line"},
+				{"prop": "corpse", "pieces": ["m3_corpse_traveller"], "anchor": "floor", "at": [2.6, -5.6], "facing": 110.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Slave Pen (9241): \"The corpse of a prisoner is lying here.\": a dead prisoner. Undo: drop this line"}
+			]
+		},
+		"mume:12069394": {
+			"hand": [
+				{"prop": "barricade", "pieces": ["rustic_fence_rail_three_post"], "anchor": "floor", "at": [-3.2, -2.4], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Slave Pits (9427): \"The room is dominated by a central pit, in which large numbers of slaves are kept.\": a rail round the slaves' ground. Undo: drop this line"},
+				{"prop": "barricade", "pieces": ["rustic_fence_rail_three_post"], "anchor": "floor", "at": [3.2, -2.4], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Slave Pits (9427): \"The room is dominated by a central pit, in which large numbers of slaves are kept.\": a second rail. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-4.8, -5.0], "facing": 80.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Slave Pits (9427): \"Some try to sleep on thin mats\": a thin mat. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-1.6, -5.8], "facing": 10.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Slave Pits (9427): \"Some try to sleep on thin mats\": a second thin mat. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [2.0, -5.2], "facing": 300.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Slave Pits (9427): \"Some try to sleep on thin mats\": a third thin mat. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [5.4, -5.6], "facing": 250.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: Slave Pits (9427): \"Some try to sleep on thin mats\": a fourth thin mat. Undo: drop this line"}
+			]
+		},
+		"mume:457300": {
+			"hand": [
+				{"prop": "lumber", "pieces": ["rustic_post_banded"], "anchor": "floor", "at": [0.0, 0.0], "facing": 0.0, "height": 1.2, "tint": "none", "evidence": "FEAT.776: Mineshaft (9428): \"A stake with a length of chain attached is in the centre of the room.\": the stake in the centre. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["decor_iron_shackles"], "anchor": "floor", "at": [0.5, 0.2], "facing": 40.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: Mineshaft (9428): \"A stake with a length of chain attached is in the centre of the room.\": the chain lying by it. Undo: drop this line"}
+			]
+		},
+		"mume:6957408": {
+			"hand": [
+				{"prop": "hay", "pieces": ["made_haystack"], "anchor": "floor", "at": [-6.2, 6.0], "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: The Kennels (9306): \"The musty odour of animal is prominent here.\": straw for the beasts, dressing, not named. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [5.8, 5.6], "facing": 60.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: The Kennels (9306): \"The musty odour of animal is prominent here.\": chewed bones, dressing, not named. Undo: drop this line"},
+				{"prop": "tool_rack:orcish", "pieces": ["outpost_polearm_rack"], "anchor": "floor", "at": [-6.4, -5.6], "facing": 45.0, "height": 1.6, "tint": "none", "evidence": "FEAT.776: The Kennels (9306): \"The musty odour of animal is prominent here.\": goads and poles of the keepers, dressing, not named. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [6.0, -6.0], "facing": 300.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: The Kennels (9306): \"The musty odour of animal is prominent here.\": fouled straw swept into a corner, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:12026642": {
+			"hand": [
+				{"prop": "corpse", "pieces": ["m3_carcass_animal_large"], "anchor": "floor", "at": [-4.4, 5.6], "facing": 340.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: The Kennels (9307): \"The overwhelming smell of animal is perhaps even stronger here.\": raw meat for feeding time, dressing, not named. Undo: drop this line"},
+				{"prop": "trough", "pieces": ["decor_trough_wooden"], "anchor": "floor", "at": [3.8, 5.8], "facing": 0.0, "height": 0.55, "tint": "none", "evidence": "FEAT.776: The Kennels (9307): \"The overwhelming smell of animal is perhaps even stronger here.\": a feeding trough, dressing, not named. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "north", "along": 0.6, "off": 0.35, "up": 1.3, "facing": 180.0, "height": 1.3, "tint": "none", "evidence": "FEAT.776: The Kennels (9307): \"The overwhelming smell of animal is perhaps even stronger here.\": a chain for leashing a beast, dressing, not named. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [5.8, -5.6], "facing": 210.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: The Kennels (9307): \"The overwhelming smell of animal is perhaps even stronger here.\": gnawed bones, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:3062112": {
+			"hand": [
+				{"prop": "hay", "pieces": ["made_haystack"], "anchor": "floor", "at": [-6.0, 5.8], "facing": 70.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: The Kennels (9301): \"The musty odour of animal seems to emanate from here.\": straw heaped at the closed end, dressing, not named. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-5.8, -5.6], "facing": 150.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: The Kennels (9301): \"The musty odour of animal seems to emanate from here.\": chewed bones, dressing, not named. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-6.6, 1.6], "facing": 90.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: The Kennels (9301): \"The musty odour of animal seems to emanate from here.\": filth forked out against the west wall, dressing, not named. Undo: drop this line"},
+				{"prop": "barrel", "pieces": ["rustic_barrel"], "anchor": "floor", "at": [5.4, 5.8], "facing": 0.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: The Kennels (9301): \"The musty odour of animal seems to emanate from here.\": a water barrel, dressing, not named. Undo: drop this line"}
+			]
+		},
+		"mume:4123878": {
+			"hand": [
+				{"prop": "cage:orcish", "pieces": ["orc_cage"], "anchor": "floor", "at": [6.0, 4.6], "facing": 270.0, "height": 2.4, "tint": "none", "evidence": "FEAT.776: Kennels of the Uruk-Morruhk (119390): \"Several enormous cages line the back of the cave along with instruments to care for and train the wargs of the Uruk-Morruhk.\": an enormous cage at the back of the cave. Undo: drop this line"},
+				{"prop": "cage:orcish", "pieces": ["orc_cage"], "anchor": "floor", "at": [6.0, -4.6], "facing": 270.0, "height": 2.3, "tint": "none", "evidence": "FEAT.776: Kennels of the Uruk-Morruhk (119390): \"Several enormous cages line the back of the cave along with instruments to care for and train the wargs of the Uruk-Morruhk.\": a second enormous cage. Undo: drop this line"},
+				{"prop": "tool_rack:orcish", "pieces": ["vis612_tool_rack_workshop"], "anchor": "floor", "at": [1.8, 6.6], "facing": 180.0, "height": 1.5, "tint": "none", "evidence": "FEAT.776: Kennels of the Uruk-Morruhk (119390): \"Several enormous cages line the back of the cave along with instruments to care for and train the wargs of the Uruk-Morruhk.\": instruments to care for the wargs. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "south", "along": 1.8, "off": 0.35, "up": 1.2, "facing": 0.0, "height": 1.3, "tint": "none", "evidence": "FEAT.776: Kennels of the Uruk-Morruhk (119390): \"Several enormous cages line the back of the cave along with instruments to care for and train the wargs of the Uruk-Morruhk.\": a training chain. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-3.6, 4.6], "facing": 20.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: Kennels of the Uruk-Morruhk (119390): \"The ground is littered with chewed and cracked bones\": cracked bones. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-3.2, -5.2], "facing": 200.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Kennels of the Uruk-Morruhk (119390): \"The ground is littered with chewed and cracked bones\": more cracked bones. Undo: drop this line"}
+			]
+		},
+		"mume:7521141": {
+			"hand": [
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-4.8, -3.8], "facing": 20.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: An Animal Pen (9304): \"The dung, both new and old, lays thick upon the ground.\": dung. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [3.6, -5.6], "facing": 160.0, "height": 0.35, "tint": "none", "evidence": "FEAT.776: An Animal Pen (9304): \"The dung, both new and old, lays thick upon the ground.\": older dung. Undo: drop this line"},
+				{"prop": "hay", "pieces": ["made_haystack"], "anchor": "floor", "at": [5.6, -1.8], "facing": 0.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: An Animal Pen (9304): \"Barely large enough for one animal, the kennel serves to keep a multitude locked in.\": trampled straw. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["single_bones_heap"], "anchor": "floor", "at": [-2.6, 1.8], "facing": 300.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: An Animal Pen (9304): \"Barely large enough for one animal, the kennel serves to keep a multitude locked in.\": a gnawed bone heap. Undo: drop this line"}
+			]
+		},
+		"mume:11673920": {
+			"hand": [
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-4.4, -4.6], "facing": 40.0, "height": 0.3, "tint": "none", "evidence": "FEAT.776: An Animal Pen (9303): \"A thick layer of fur and dung covers the entire floor, marked by animal tracks dug deep into the accumulated filth.\": matted fur. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [4.8, 0.6], "facing": 280.0, "height": 0.25, "tint": "none", "evidence": "FEAT.776: An Animal Pen (9303): \"A thick layer of fur and dung covers the entire floor, marked by animal tracks dug deep into the accumulated filth.\": more matted fur. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [4.4, -5.4], "facing": 90.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: An Animal Pen (9303): \"A thick layer of fur and dung covers the entire floor, marked by animal tracks dug deep into the accumulated filth.\": dung. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [-5.6, 1.6], "facing": 130.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: An Animal Pen (9303): \"A thick layer of fur and dung covers the entire floor, marked by animal tracks dug deep into the accumulated filth.\": bones trodden into the filth. Undo: drop this line"}
+			]
+		},
+		"mume:669690": {
+			"hand": [
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-5.6, -5.4], "facing": 300.0, "height": 0.7, "tint": "none", "evidence": "FEAT.776: An Animal Pen (9302): \"The stench of dung pervades even the solid rock, as the place has not been cleaned in a very long time.\": an old mound of dung. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [-2.8, -6.2], "facing": 40.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: An Animal Pen (9302): \"The stench of dung pervades even the solid rock, as the place has not been cleaned in a very long time.\": more dung. Undo: drop this line"},
+				{"prop": "refuse_mound", "pieces": ["trw_refuse_mound"], "anchor": "floor", "at": [5.6, -1.0], "facing": 220.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: An Animal Pen (9302): \"The stench of dung pervades even the solid rock, as the place has not been cleaned in a very long time.\": dung by the wall. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_skeleton_heap"], "anchor": "floor", "at": [3.4, -5.4], "facing": 70.0, "height": 0.5, "tint": "none", "evidence": "FEAT.776: An Animal Pen (9302): \"serving as some sort of kennel.\": what is left of something eaten. Undo: drop this line"}
+			]
+		},
+		"mume:4790467": {
+			"hand": [
+				{"prop": "cage:orcish", "pieces": ["orc_cage"], "anchor": "floor", "at": [4.6, 4.6], "facing": 270.0, "height": 2.6, "tint": "none", "evidence": "FEAT.776: Warg Kennels (9366): \"Dozens of ravenous, smelly wargs, locked in a big cage, fill this room with their blood-chilling growls and howls.\": the big cage of the wargs. Undo: drop this line"},
+				{"prop": "cage", "pieces": ["made_cage_wooden"], "anchor": "floor", "at": [-4.8, 5.6], "facing": 170.0, "height": 0.9, "tint": "none", "evidence": "FEAT.776: Warg Kennels (9366): \"A smaller cage houses some evil-looking black birds.\": the smaller cage of the black birds. Undo: drop this line"},
+				{"prop": "corpse", "pieces": ["m3_carcass_animal_large"], "anchor": "floor", "at": [4.0, -5.0], "facing": 20.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Warg Kennels (9366): \"they feed them with raw meat\": the raw meat they are fed. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [1.0, -6.2], "facing": 110.0, "height": 0.45, "tint": "none", "evidence": "FEAT.776: Warg Kennels (9366): \"they feed them with raw meat\": bones from the feeding. Undo: drop this line"}
+			]
+		},
+		"mume:1739894": {
+			"hand": [
+				{"prop": "table:orcish", "pieces": ["orc_table"], "anchor": "floor", "at": [-5.0, 3.6], "facing": 90.0, "height": 0.85, "tint": "none", "evidence": "FEAT.776: Torture Chamber (100524): \"This chamber is filled with shackles, irons, vices and other equally cruel torture devices.\": a table for the torturer's work. Undo: drop this line"},
+				{"prop": "campfire:brazier", "pieces": ["night_brazier"], "anchor": "floor", "at": [-5.6, 0.8], "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "FEAT.776: Torture Chamber (100524): \"This chamber is filled with shackles, irons, vices and other equally cruel torture devices.\": a brazier to heat the irons. Undo: drop this line"},
+				{"prop": "cage", "pieces": ["singles_c_iron_prison_cage"], "anchor": "floor", "at": [5.6, 4.8], "facing": 250.0, "height": 2.0, "tint": "none", "evidence": "FEAT.776: Torture Chamber (100524): \"This chamber is filled with shackles, irons, vices and other equally cruel torture devices.\": an iron cage. Undo: drop this line"},
+				{"prop": "tool_rack:orcish", "pieces": ["vis612_tool_rack_workshop"], "anchor": "floor", "at": [5.8, -3.4], "facing": 270.0, "height": 1.5, "tint": "none", "evidence": "FEAT.776: Torture Chamber (100524): \"This chamber is filled with shackles, irons, vices and other equally cruel torture devices.\": vices and irons on a rack. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["dungeon_hook_chain_a"], "anchor": "wall", "side": "north", "along": -2.0, "off": 0.35, "up": 1.2, "facing": 180.0, "height": 1.6, "tint": "none", "evidence": "FEAT.776: Torture Chamber (100524): \"This chamber is filled with shackles, irons, vices and other equally cruel torture devices.\": a hanging chain with a hook. Undo: drop this line"},
+				{"prop": "shackles", "pieces": ["decor_iron_shackles"], "anchor": "wall", "side": "west", "along": -3.6, "off": 0.3, "up": 1.2, "facing": 90.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Torture Chamber (100524): \"This chamber is filled with shackles, irons, vices and other equally cruel torture devices.\": irons on the west wall. Undo: drop this line"}
+			]
+		},
+		"mume:15996821": {
+			"hand": [
+				{"prop": "bones:skulls", "pieces": ["orc_skull_heap"], "anchor": "floor", "at": [-4.4, 5.8], "facing": 160.0, "height": 0.8, "tint": "none", "evidence": "FEAT.776: Golfimbul's Gruesome Grotto (100525): \"A huge bed made from bones is placed against the northern wall of this smelly cave.\": skulls beside the bed of bones. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_bone_pile"], "anchor": "floor", "at": [4.4, 5.8], "facing": 200.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Golfimbul's Gruesome Grotto (100525): \"A huge bed made from bones is placed against the northern wall of this smelly cave.\": bones beside the bed. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["outpost_totem_skull_horns"], "anchor": "floor", "at": [-6.2, 0.4], "facing": 90.0, "height": 2.4, "tint": "none", "evidence": "FEAT.776: Golfimbul's Gruesome Grotto (100525): \"This is the strangely decorated sleeping chamber of Golfimbul.\": a horned skull totem. Undo: drop this line"},
+				{"prop": "banner:orcish", "pieces": ["orc_banner"], "anchor": "floor", "at": [6.3, 0.6], "facing": 270.0, "height": 3.0, "tint": "none", "evidence": "FEAT.776: Golfimbul's Gruesome Grotto (100525): \"This is the strangely decorated sleeping chamber of Golfimbul.\": a ragged banner. Undo: drop this line"},
+				{"prop": "bedroll:orcish", "pieces": ["orc_fur_heap"], "anchor": "floor", "at": [-4.8, -4.8], "facing": 60.0, "height": 0.4, "tint": "none", "evidence": "FEAT.776: Golfimbul's Gruesome Grotto (100525): \"This is the strangely decorated sleeping chamber of Golfimbul.\": a hide thrown on the floor. Undo: drop this line"}
+			]
 		}
 	},
 	"schema": 2,
