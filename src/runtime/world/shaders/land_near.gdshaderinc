@@ -110,20 +110,7 @@ Ground grounds(int slot, vec2 at, int layer, Eye e, out vec3 ratio) {
 		}
 		int kind = place_palette[slot * 3 + ((key & 15) >> 2)][key & 3];
 		vec4 own = land_mean[kind];
-		vec2 xz = e.xz;
-		vec2 dx = e.dx;
-		vec2 dy = e.dy;
-		vec2 along = vec2(1.0, 0.0);
-		if (own.a > 0.0) {
-			vec2 r = e.xz / 16.0 + vec2(0.5 - world_box.x, world_box.y + 0.5);
-			along = cover_row_dir(texelFetch(room_fields, ivec3(clamp(ivec2(floor(r)), ivec2(0), ivec2(world_box.zw) - 1), 1), 0));
-			mat2 rows = mat2(vec2(along.x, -along.y), along.yx);
-			xz = rows * xz;
-			dx = rows * dx;
-			dy = rows * dy;
-		}
-		Ground g = material(kind, xz, dx, dy);
-		g.slope = g.slope.x * along + g.slope.y * vec2(-along.y, along.x);
+		Ground g = material(kind, e.xz, e.dx, e.dy);
 		g.colour *= own.rgb;
 		done += share;
 		lay(sum, g, share / done);
