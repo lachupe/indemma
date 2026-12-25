@@ -12,7 +12,7 @@ func run() -> void:
 			out = argument.substr(6)
 	DirAccess.make_dir_recursive_absolute(out)
 	create_timer(300.0).timeout.connect(func() -> void: quit(2))
-	var app: Node = load("res://scenes/world.tscn").instantiate()
+	var app: MapExplorer = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
 	var link := OfflineLink.new()

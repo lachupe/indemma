@@ -168,6 +168,7 @@ func link_clicks(hud: Hud) -> void:
 	await offers_disconnect(link, "connecting")
 	link.show_state("connected", "connected", "driving")
 	await offers_disconnect(link, "connected")
+	await settle(2)
 	click_on(link)
 	await settle(2)
 	var before_drop: int = presses[0]

@@ -149,8 +149,10 @@ func ground_alpha(ground: Dictionary, point: Vector2) -> float:
 	return minf(shade_at(ground, point).a, centre_cap(point))
 
 static func shade_at(ground: Dictionary, point: Vector2) -> Color:
-	var deepest := Color(0.0, 0.0, 0.0, 0.0)
-	for part: Dictionary in parts_of(ground):
+	var parts: Array[Dictionary] = parts_of(ground)
+	var first: HudFade = parts[0]["box"]
+	var deepest := Color(first.colour, 0.0)
+	for part: Dictionary in parts:
 		var rect: Rect2 = part["rect"]
 		if rect.has_area() and rect.grow(0.001).has_point(point):
 			var box: HudFade = part["box"]
