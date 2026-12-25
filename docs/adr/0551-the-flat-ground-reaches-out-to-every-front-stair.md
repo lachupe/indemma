@@ -15,7 +15,8 @@ corner so stood past every flat ground its room could make: in 307 rooms the sta
 
 ## Decision
 - The room's flat core reaches out to every front stair, not only to one at a face: on each side the stair stands past, out to the stair
-  plus the footing margin, the reach itself at most `STAIR_GROW_MOST` points past the core. The block bound widens to that core.
+  plus the footing margin, the reach itself at most `STAIR_GROW_MOST` points past the core
+  (past the reach of the stair at a face, where there is one). The block bound widens to that core.
 - It never goes onto another room's core, a water room's block or the ground a gem's bed holds, and never across a side that carries a
   face, except the side a stair at a face stands past (0497).
 - The land under the added points lies within a step of the room's floor (`STEP_MAX`). Only the points a stair at a face reaches are
