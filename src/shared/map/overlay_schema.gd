@@ -8,6 +8,9 @@ const FOUND_LAYER: String = "res://data/overlays/found.json"
 static func house_designs() -> Dictionary:
 	return TypedRead.dict_of(JsonFile.fixed("res://data/house_kit/standing.json"))
 
+static func plain_designs() -> Dictionary:
+	return TypedRead.dict_of(TypedRead.dict_of(JsonFile.fixed("res://data/model_doors.json")).get("models"))
+
 static func is_found(candidate: Dictionary) -> bool:
 	return candidate.get("found") is Dictionary
 const SCHEMA_V3: int = 3
@@ -633,6 +636,8 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			var path := str(value)
 			if path.begins_with("res://src/runtime/houses/") and path.ends_with(".tscn"):
 				return house_designs().has(path) and ResourceLoader.exists(path, "PackedScene")
+			if path.begins_with("res://data/house_kit/plain/"):
+				return path.ends_with(".json") and plain_designs().has(path) and FileAccess.file_exists(path)
 			return path.ends_with(".glb") and ResourceLoader.exists(path)
 		"house_in_place":
 			return value is Dictionary and str((value as Dictionary).get("icon", "")) in IN_PLACE_ICONS \

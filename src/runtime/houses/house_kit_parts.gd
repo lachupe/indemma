@@ -544,15 +544,21 @@ static func piece_for(row: Dictionary, kit: Dictionary) -> Dictionary:
 	return {}
 
 
-static func leaf(row: Dictionary, size: Vector3, hinge_left: bool, kit: Dictionary) -> Laid:
+static func leaf(row: Dictionary, size: Vector3, hinge_left: bool, kit: Dictionary) -> Array[Laid]:
+	var made: Array[Laid] = []
 	var spec := piece_for(row.merged({"size": [size.x, size.y, size.z]}, true), kit)
 	if not TypedRead.flag(spec, "hung"):
-		return null
+		return made
 	var hold := triple(TypedRead.arr(spec, "hold"))
 	var parts := shapes(TypedRead.text_of(TypedRead.arr(spec, "files")[0 if hinge_left else 1]))
-	if parts.size() != 1 or not holds(size, hold):
-		return null
-	return lay(parts[0], Transform3D.IDENTITY, triple(TypedRead.arr(spec, "made")), hold, size)
+	if parts.is_empty() or not holds(size, hold):
+		return made
+	var surfaces := TypedRead.dict(spec, "surfaces")
+	for shape: Dictionary in parts:
+		var laid := lay(shape, Transform3D.IDENTITY, triple(TypedRead.arr(spec, "made")), hold, size)
+		_finish(laid, TypedRead.dict_of(surfaces.get(shape["surface"], row)))
+		made.append(laid)
+	return made
 
 
 static func _fill_stacks(out: Fill, rows: Array, kit: Dictionary, stock: Stock) -> void:

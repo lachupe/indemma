@@ -54,6 +54,112 @@ class Designs(unittest.TestCase):
                 self.assertEqual(model_doors.standing_house(kit_house.FOLDER + name + ".json"), {k: kept[k] for k in ("size", "faces", "doorways")})
                 self.assertEqual(building_size.model_size(kit_house.FOLDER + name + ".json"), tuple(kept["size"]))
 
+    def test_a_ruin_stands_in_stone_with_a_gable_and_timber_and_closes_round_the_person_inside(self):
+        for name in (n for n in STORED if n.startswith("ruin-")):
+            with self.subTest(name=name), open(os.path.join(ROOT, "data", "house_kit", "plain", name + ".json"), encoding="utf-8") as handle:
+                rows = json.load(handle)["placements"]
+                parts = {row["part"] for row in rows}
+                self.assertLessEqual({"wall", "log", "rubble", "tuft"}, parts)
+                keys = {row["key"].split("/")[0] for row in rows}
+                self.assertLessEqual({"cap", "timber", "flag", "heap", "jamb", "sill"}, keys)
+                tops = sorted((max(p[1] + r["origin"][1] for p in r["points"]) for r in rows if r["key"].startswith("wall/")), reverse=True)
+                self.assertGreater(tops[0] - tops[-1], 1.5)
+                self.assertGreater(tops[0], 2.5)
+                self.assertGreater(tops[len(tops) // 2], 0.4)
+                for side in ("south", "north", "east", "west"):
+                    wall = [r for r in rows if r["key"] == "wall/%s/0" % side or r["key"].startswith("wall/%s/" % side)]
+                    self.assertTrue(wall, side)
+
+    def test_a_ruin_draws_no_way_that_is_hidden(self):
+        for name in (n for n in STORED if n.startswith("ruin-")):
+            with self.subTest(name=name), open(os.path.join(ROOT, "data", "house_kit", "plain", name + ".json"), encoding="utf-8") as handle:
+                doc = json.load(handle)
+                faces = {key.split("/")[1] for key in (r["key"] for r in doc["placements"]) if key.startswith("leaf/")}
+                self.assertEqual(faces, {f for f, held in doc["faces"].items() if held["leaves"]})
+                self.assertFalse([r for r in doc["placements"] if r["key"].startswith(("trap", "hatch", "stair"))])
+
+    def test_the_general_ruin_has_no_stack_hearth_table_or_mantel_and_only_the_cottage_has_them(self):
+        for name in (n for n in STORED if n.startswith("ruin-")):
+            with self.subTest(name=name):
+                keys = {row["key"].split("/")[0] for row in stored(name)["placements"]}
+                own = {"stack", "hearth", "table", "mantel", "breast"}
+                if kit_house.Design.read(name).state == "cottage":
+                    self.assertLessEqual(own, keys)
+                else:
+                    self.assertFalse(own & keys)
+
+    def test_the_cottage_is_laid_in_field_stone_and_dressed_only_where_a_mason_would_dress_it(self):
+        rows = stored("ruin-stone-cottage-0.0.front")["placements"]
+        walls = [row for row in rows if row["key"].startswith(("wall/", "cap/"))]
+        self.assertTrue(walls)
+        self.assertEqual({row["material"] for row in walls}, {"rubble"})
+        dressed = {row["key"].split("/")[0] for row in rows if row.get("material") == "stone"}
+        self.assertLessEqual(dressed, {"jamb", "lintel", "quoin", "sill", "head", "reveal", "stack", "shoulder", "breast", "soot"})
+        door = next(row for row in rows if row["part"] == "door_leaf")["origin"]
+        for row in rows:
+            if row["key"].startswith("cap/"):
+                at = [sum(p[i] for p in row["points"]) / len(row["points"]) + row["origin"][i] for i in range(3)]
+                self.assertGreater(math.hypot(at[0] - door[0], at[2] - door[2]), 1.5)
+
+    def test_the_cottage_table_is_round_and_the_east_window_has_sill_lintel_and_a_broken_frame(self):
+        rows = stored("ruin-stone-cottage-0.0.front")["placements"]
+        top = next(row for row in rows if row["key"].startswith("table/top"))
+        self.assertGreaterEqual(len(top["points"]) // 2, 20)
+        east = {row["key"].split("/")[0] for row in rows if row["key"].endswith(tuple("/east/%d" % n for n in range(6))) or "/east/" in row["key"]}
+        self.assertLessEqual({"sill", "head", "reveal"}, east)
+        self.assertEqual(len([row for row in rows if row["key"].startswith("head/east")]), 2)
+
+    def test_the_cottage_keeps_the_walkers_spot_and_the_way_in_free_of_table_beams_and_the_door_leaf(self):
+        rows = stored("ruin-stone-cottage-0.0.front")["placements"]
+        leaf = next(row for row in rows if row["part"] == "door_leaf")
+        door_x = leaf["origin"][0]
+        wide = leaf["size"][0] / 2 + 0.6
+
+        def samples(row):
+            ox, oy, oz = row["origin"]
+            points = [(x + ox, y + oy, z + oz) for x, y, z in row["points"]]
+            half = len(points) // 2
+            ends = [tuple(sum(p[i] for p in group) / len(group) for i in range(3)) for group in (points[:half], points[half:])]
+            return [tuple(ends[0][i] + (ends[1][i] - ends[0][i]) * k / 12 for i in range(3)) for k in range(13)] + points
+
+        for row in rows:
+            if row["key"].startswith(("table/", "timber/")) and row["key"].split("/")[1] != "purlin":
+                for x, y, z in samples(row):
+                    if row["key"].startswith("table/"):
+                        self.assertGreater(math.hypot(x, z), 0.65 if y < 1.0 else 0.0, row["key"])
+                    elif y < 2.0:
+                        self.assertGreater(math.hypot(x, z), 0.7, row["key"])
+                    if y < 2.0 and row["key"].split("/")[0] in ("table", "timber"):
+                        inside = leaf["origin"][2] - z
+                        self.assertFalse(abs(x - door_x) < wide and 0.0 < inside < 2.8, row["key"])
+        table = next(row for row in rows if row["key"].startswith("table/top"))
+        self.assertGreater(math.hypot(*[sum(p[i] for p in table["points"]) / len(table["points"]) + table["origin"][i] for i in (0, 2)]), 1.2)
+
+    def test_the_cottage_leaves_a_strip_of_plaster_and_a_roof_timber_in_its_gable(self):
+        keys = {row["key"].split("/")[0] + "/" + row["key"].split("/")[1] for row in stored("ruin-stone-cottage-0.0.front")["placements"]}
+        self.assertTrue(any(key.startswith("plaster/") for key in keys))
+        self.assertIn("timber/purlin", keys)
+
+    def test_the_cottage_has_the_ruined_leaf_of_its_door_and_the_chooser_never_names_a_cottage(self):
+        doc = stored("ruin-stone-cottage-0.0.front")
+        self.assertEqual(doc["doorways"], ["front"])
+        self.assertEqual(doc["faces"]["front"]["leaves"], ["leaf/front/00"])
+        self.assertEqual([row.get("role") for row in doc["placements"] if row["part"] == "door_leaf"], ["ruined"])
+        for name in STORED:
+            if kit_house.Design.read(name).state != "cottage":
+                self.assertFalse([row for row in stored(name)["placements"] if row["part"] == "door_leaf" and row.get("role") == "ruined"])
+        self.assertIn("cottage", kit_house.STATES)
+
+    def test_a_row_names_its_level_of_detail_and_each_level_holds_fewer_triangles(self):
+        for name in (n for n in STORED if n.startswith("ruin-")):
+            with self.subTest(name=name):
+                rows = stored(name)["placements"]
+                self.assertLessEqual({row.get("detail", 2) for row in rows}, {0, 1, 2})
+                count = {level: sum(len(row.get("faces", ())) for row in rows if row.get("detail", 2) >= level) for level in (0, 1, 2)}
+                self.assertGreater(count[0], count[1])
+                self.assertGreater(count[1], count[2])
+                self.assertGreater(count[2], 0)
+
     def test_a_house_has_a_leaf_in_its_outer_wall_on_every_way_that_shuts_and_none_elsewhere(self):
         for name in STORED:
             with self.subTest(name=name):

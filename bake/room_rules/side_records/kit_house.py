@@ -22,7 +22,7 @@ KINDS = os.path.join(PROJECT, "data", "house_kit", "plain_houses.json")
 FACES = ("front", "back", "right", "left")
 STEPS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 RUIN_NAMES = ("ruin", "ruins", "ruined", "roofless")
-STATES = ("kept", "old", "ramshackle", "roofed")
+STATES = ("kept", "old", "ramshackle", "roofed", "cottage")
 GAP, AIRY = "_open", "airy"
 WHOLE, HOLED, HALF, GONE = ROOF_STATES = ("whole", "holed", "half", "gone")
 BROKEN = {HOLED: "kit_house.ROOF_HOLED", HALF: "kit_house.ROOF_HALF", GONE: "kit_house.ROOF_GONE"}
