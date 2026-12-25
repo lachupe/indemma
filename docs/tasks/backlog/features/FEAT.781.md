@@ -15,7 +15,7 @@ branch: "feat/strip-icons-1225"
 worktree: "mume3d-strip-icons"
 assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-strip-icons", "branch": "feat/strip-icons-1225", "started": "2026-12-25T09:47:46Z"}
 implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
-review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "3aab0f71a6", "verdict": "land", "check": ["top_strip_smoke", "hud_corners_smoke"], "source": "storage/small-fixes-1225/review-781.md", "topic": {}, "recorded_by": "unregistered"}
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "9fbb15eb117a", "verdict": "land", "check": ["top_strip_smoke", "hud_corners_smoke", "hud_smoke", "hud_targets_smoke"], "source": "storage/small-fixes-1225/review-781.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.781 — Top right strip: icons and steady numbers, no wider than the minimap; the clock and moon on the minimap
@@ -62,5 +62,16 @@ Next action: implement on feat/strip-icons-1225.
 - sha: 3aab0f71a6
 - verdict: land
 - check: top_strip_smoke, hud_corners_smoke
+- source: storage/small-fixes-1225/review-781.md
+- recorded_by: unregistered
+
+## Independent review 2026-12-25 · 9fbb15eb117a · indemma-reviewer (fresh read-only agent)
+
+- reviewer: indemma-reviewer (fresh read-only agent)
+- model: pro
+- day: 2026-12-25
+- sha: 9fbb15eb117a
+- verdict: land
+- check: top_strip_smoke, hud_corners_smoke, hud_smoke, hud_targets_smoke
 - source: storage/small-fixes-1225/review-781.md
 - recorded_by: unregistered
