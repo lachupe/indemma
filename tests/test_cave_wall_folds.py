@@ -2,6 +2,7 @@
 
     python3 -m pytest -q tests/test_cave_wall_folds.py
 """
+import itertools
 import os
 import sys
 import unittest
@@ -10,9 +11,10 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from test_cave_shell import place, room  # noqa: E402
+
 from bake.cave_shell import mesh  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
-from test_cave_shell import place, room  # noqa: E402
 
 CORRIDORS = {"straight": [(10, 10), (11, 10), (12, 10), (13, 10)],
              "winding": [(10, 10), (11, 10), (11, 11), (12, 11), (12, 12), (13, 12)]}
@@ -40,7 +42,7 @@ def cases():
     for name, spots in CORRIDORS.items():
         for owner in ("natural", "rough", "finished"):
             rooms = [room(i + 1, x, y, owner=owner, chamber=False) for i, (x, y) in enumerate(spots)]
-            ways = [(a.id, b.id) for a, b in zip(rooms, rooms[1:])]
+            ways = [(a.id, b.id) for a, b in itertools.pairwise(rooms)]
             out.append(("corridor %s, %s" % (name, owner), place(rooms, ways)))
     for owner in ("natural", "rough", "finished"):
         for x, y in ((10, 10), (23, 7), (41, 30)):

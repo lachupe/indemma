@@ -169,15 +169,16 @@ def split(pts, tri, cell, loops, wanted):
     number[cut] = first + np.arange(int(cut.sum()))
     sides = number[back.reshape(-1)].reshape(3, -1).T
     out, where = [tri[(sides < 0).all(axis=1)]], [cell[(sides < 0).all(axis=1)]]
-    for t, at, mids in zip(tri[(sides >= 0).any(axis=1)], cell[(sides >= 0).any(axis=1)], sides[(sides >= 0).any(axis=1)]):
+    touched = (sides >= 0).any(axis=1)
+    for t, at, mids in zip(tri[touched], cell[touched], sides[touched], strict=True):
         made = split_one(t.tolist(), mids.tolist())
         out.append(np.array(made, np.int64))
         where.append(np.repeat(at[None, :], len(made), axis=0))
-    at_edge = {(int(a), int(b)): int(k) for (a, b), k in zip(edges[cut], number[cut])}
+    at_edge = {(int(a), int(b)): int(k) for (a, b), k in zip(edges[cut], number[cut], strict=True)}
     grown = []
     for ids in loops:
         ring = []
-        for a, b in zip(ids.tolist(), np.roll(ids, -1).tolist()):
+        for a, b in zip(ids.tolist(), np.roll(ids, -1).tolist(), strict=True):
             ring.append(a)
             k = at_edge.get((min(a, b), max(a, b)))
             if k is not None:
