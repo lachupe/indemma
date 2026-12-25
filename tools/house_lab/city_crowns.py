@@ -16,12 +16,13 @@ if not __package__:
 
 from bake.edges import plots
 from bake.inputs import ring_course
-from bake.shared.grid import CITY_WALL_HEIGHT
+from bake.shared.grid import CELL_UNITS, CITY_WALL_HEIGHT
 from bake.shared.keys import room_key
 from bake.room_rules.side_records import kit_house, plot_house
 from tools.house_lab import bree, broken_roof, laid_town, shut_bays
 from tools.house_lab import parts as P
 from tools.house_lab import plan
+from tools.house_lab.bree_crowns import glazed, house_tops, walled_in
 from tools.house_lab.past_walls import higher_rooms
 
 EDGES_PATH = ROOT / "data" / "world" / "edges.json.gz"
@@ -915,7 +916,7 @@ def build_fornost_crowns() -> dict:
     _made, world = laid_town.laid()
     frooms, components = _collect_components(ed, rooms, FORNOST, whole_cells=True)
     courses = ring_course.read(OVERLAYS).get(FORNOST, [])
-    crowns = {}
+    crowns, houses = {}, []
     for comp in components:
         bodies = _split_bodies(comp, frooms)
         if len(bodies) == 1:
@@ -931,7 +932,7 @@ def build_fornost_crowns() -> dict:
             axz = _anchor_at(cells, anchor_cell)
             fix = replace(fix, higher=higher_rooms(frooms, anchor, comp, float(P.STOREY), axz),
                           broken=plots.roof_mark(kit_house.roof_over(world, comp), world.catalogue.keys[anchor]))
-            crowns[anchor] = _extract_crown(fix, axz, comp, stone_colour=stone_tone, shutter_colour=shutter_tone)
+            houses.append((anchor, fix, axz, comp, {"stone_colour": stone_tone, "shutter_colour": shutter_tone}))
             continue
         wall_cells = next((body_cells for kind, _body, body_cells in bodies if kind == "wall"), [])
         for kind, body, body_cells in bodies:
@@ -957,7 +958,12 @@ def build_fornost_crowns() -> dict:
                 extra = {"placements_of": _building_placements}
             fix = replace(fix, higher=higher_rooms(frooms, anchor, body, float(P.STOREY), axz),
                           broken=plots.roof_mark(kit_house.roof_over(world, body), world.catalogue.keys[anchor]))
-            crowns[anchor] = _extract_crown(fix, axz, body, stone_colour=stone_tone, shutter_colour=shutter_tone, **extra)
+            houses.append((anchor, fix, axz, body, {"stone_colour": stone_tone, "shutter_colour": shutter_tone, **extra}))
+    sight = laid_town.sight_over(world, {FORNOST: ed["frames"][FORNOST]}, ed)
+    sight = replace(sight, tops={**sight.tops, **house_tops((fix, members) for _, fix, _, members, _ in houses)})
+    for anchor, fix, axz, members, look in houses:
+        middle = tuple(CELL_UNITS * float(at) for at in _room_cell(frooms[anchor]))
+        crowns[anchor] = _extract_crown(glazed(fix, axz, frooms, members, walled_in(frooms, members, sight), middle), axz, members, **look)
     for crown in crowns.values():
         crown["wall_top"] = _wall_top(crown)
     room_groups = {}

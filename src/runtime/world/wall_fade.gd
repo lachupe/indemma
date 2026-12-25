@@ -435,12 +435,10 @@ static func storey_cuts(layout: MapLayout, views: Dictionary) -> Dictionary[Stri
 static func clear_storey_cut(piece: MeshInstance3D) -> void:
 	if piece.has_meta("storey_cut_materials"):
 		var kept: Array = piece.get_meta("storey_cut_materials")
-		var cur_override := piece.material_override as ShaderMaterial
-		if cur_override != null and cur_override.shader == Palette.CUT_SHADER:
+		if Palette.is_cut(piece.material_override):
 			piece.material_override = kept[0]
 		for index: int in range(mini(kept.size() - 1, piece.get_surface_override_material_count())):
-			var cur_surf := piece.get_surface_override_material(index) as ShaderMaterial
-			if cur_surf != null and cur_surf.shader == Palette.CUT_SHADER:
+			if Palette.is_cut(piece.get_surface_override_material(index)):
 				piece.set_surface_override_material(index, kept[index + 1])
 		piece.remove_meta("storey_cut_materials")
 	if piece.has_meta("storey_cut_fade"):
@@ -461,9 +459,8 @@ static func is_cut_applied(piece: MeshInstance3D, cut_y: float) -> bool:
 		return false
 	if is_fade_material(piece.material_override):
 		return piece.has_meta("storey_cut_fade")
-	var cur := piece.material_override as ShaderMaterial
-	if cur != null:
-		return cur.shader == Palette.CUT_SHADER
+	if piece.material_override is ShaderMaterial:
+		return Palette.is_cut(piece.material_override)
 	return piece.has_meta("storey_cut_materials")
 
 static func apply_storey_cut(node: Node, cut_y: float) -> void:

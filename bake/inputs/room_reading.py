@@ -1646,7 +1646,8 @@ def cmd_store(a):
         if os.path.isfile(path):
             for _, _, line in read_lines([path]):
                 r = json.loads(line)
-                old[r['key']] = r
+                if not newer_copy(old.get(r['key']), r):
+                    old[r['key']] = r
         old.update(new)
         for key, h in heights.get(area, {}).items():
             # A supplement goes into the stored reading of the same text, which keeps its own version (and so its own
@@ -1666,6 +1667,7 @@ def cmd_store(a):
             merged += 1
         write_gz(path, [dumped(old[key]) for key in sorted(old)])
         census[area] = len(old)
+    drop_doubles(a.out_dir, kept)
     if side_rooms:
         store_sides(a, side_rooms, side_census)
     if kept or heights or not side_rooms:       # a run of sides only leaves the room readings' index as it is
@@ -1686,8 +1688,7 @@ def cmd_store(a):
 
 def write_index(out_dir, map_path, prompt):
     """index.json of a readings directory: per area file its rooms, readers and prompt versions."""
-    summary = {'schema': SCHEMA, 'prompt': prompt, 'map': {'file': os.path.basename(map_path),
-               'sha1': room_keys.file_hash(map_path, 'sha1')}, 'areas': {}}
+    summary = {'schema': SCHEMA, 'prompt': prompt, 'map': {'file': os.path.basename(map_path)}, 'areas': {}}
     for path in sorted(glob.glob(os.path.join(out_dir, '*.jsonl.gz'))):
         readers, prompts, count = collections.Counter(), collections.Counter(), 0
         for _, _, line in read_lines([path]):
@@ -1749,17 +1750,129 @@ def cmd_keys(a):
     return 0
 
 
+def newest_lines(paths):
+    """({key: (file, line number, reading)}, [(key, file, line number, reading)]): per key the line of the newest
+    reader date (the later file on a tie), and the older lines of the same key in another place, the doubles a
+    room that changed area leaves behind."""
+    newest, doubles = {}, []
+    for f, n, line in read_lines(paths):
+        r = json.loads(line)
+        key = r.get('key')
+        old = newest.get(key)
+        if old is None:
+            newest[key] = (f, n, r)
+        elif (r.get('reader') or {}).get('date', '') >= (old[2].get('reader') or {}).get('date', ''):
+            doubles.append((key,) + old)
+            newest[key] = (f, n, r)
+        else:
+            doubles.append((key, f, n, r))
+    return newest, doubles
+
+
+def stale_rooms(mm, index, paths):
+    """([(key, name)] of the newest lines whose text_hash is not the room's, [(key, name, file)] of the doubles)."""
+    newest, doubles = newest_lines(paths)
+    stale = []
+    for key, (f, n, r) in sorted(newest.items(), key=lambda item: str(item[0])):
+        i = index.get(key)
+        if i is None or r.get('text_hash') != text_hash(mm, i):
+            stale.append((key, mm[i]['name'] if i is not None else '(gone)'))
+    return stale, [(key, mm[index[key]]['name'] if key in index else '(gone)', f) for key, f, n, r in doubles
+                   if key in index and r.get('text_hash') != text_hash(mm, index[key])]
+
+
+def stale_sides(mm, index, paths):
+    """[(key, name)] of the newest sides lines (prompt sd-2, the `sides` folder of each readings folder) whose text_hash is not the
+    room's. The bake does not look at this hash (bake/surface/land_world.py takes the last line of a key as it is)."""
+    folders = [os.path.join(p, SIDES_DIR) for p in paths if os.path.isdir(os.path.join(p, SIDES_DIR))]
+    if not folders:
+        return []
+    return stale_rooms(mm, index, folders)[0]
+
+
+def stale_lines(mm, index, paths):
+    """What a person needs after a map edit, one line a room: the key, the name and the next step; then the totals.
+    ([], 0) when every newest reading fits its room and no key is stored twice."""
+    stale, doubles = stale_rooms(mm, index, paths)
+    lines = ['stale %s %s: read this room again (prepare --keys=%s, read, check, store)' % (key, name, key)
+             for key, name in stale]
+    lines += ['double %s %s: an older copy lies in %s; `room_reading.py stale --drop-doubles` drops it' % (key, name, f)
+              for key, name, f in doubles]
+    lines += ['stale-sides %s %s: read its sides again (prepare --sides --keys-file=FILE, read, check, store)' % (key, name)
+              for key, name in stale_sides(mm, index, paths)]
+    return lines
+
+
+def stale_summary(map_path, paths=None):
+    """A map edit's one line for the tools that write the map (tools/map_import.py): how many stored readings the
+    edit left out of date, and the command that names them."""
+    paths = paths or [READINGS]
+    mm = load(map_path)
+    keys, index = by_key(mm)
+    stale, doubles = stale_rooms(mm, index, paths)
+    if not stale and not doubles:
+        return 'readings: every stored room reading fits its room'
+    return ('readings: %d stored room readings no longer fit their room (%d stored twice); the rooms are named by: '
+            'python3 tools/room_reading.py stale --map=%s %s' % (len(stale), len(doubles), map_path, ' '.join(paths)))
+
+
 def cmd_stale(a):
+    """Rooms whose newest stored reading was made for another text, one `stale KEY NAME` a line; and `double`
+    lines for a key stored twice (an older copy, no longer fitting the room, in another area's file), which `--drop-doubles` removes."""
     mm = load(a.map)
     keys, index = by_key(mm)
-    stale = 0
-    for f, n, line in read_lines(a.paths):
-        r = json.loads(line)
-        i = index.get(r.get('key'))
-        if i is None or r.get('text_hash') != text_hash(mm, i):
-            stale += 1
-            print('stale %s %s' % (r.get('key'), mm[i]['name'] if i is not None else '(gone)'))
-    print('%d stale' % stale)
+    stale, doubles = stale_rooms(mm, index, a.paths)
+    if a.drop_doubles and doubles:
+        dropped, folders = drop_older_copies(mm, index, a.paths)
+        for folder in folders:
+            write_index(folder, a.map, prompt_version())
+        print('%d older copies dropped' % dropped)
+        doubles = stale_rooms(mm, index, a.paths)[1]
+    for key, name in stale:
+        print('stale %s %s' % (key, name))
+    sides = stale_sides(mm, index, a.paths)
+    for key, name in sides:
+        print('stale-sides %s %s' % (key, name))
+    for key, name, f in doubles:
+        print('double %s %s: older copy in %s, drop it' % (key, name, f))
+    print('%d stale' % len(stale) + (', %d sides stale' % len(sides) if sides else '') + (', %d doubles' % len(doubles) if doubles else ''))
+    return 1 if doubles else 0
+
+
+def drop_older_copies(mm, index, paths):
+    """Writes the files again without the older copies of a key that no longer fit the room (a copy that still
+    fits is harmless and stays). Only .jsonl.gz files are written. The folders written are returned with the count."""
+    _, doubles = newest_lines(paths)
+    gone, count = collections.defaultdict(set), 0
+    for key, f, n, r in doubles:
+        if key in index and r.get('text_hash') != text_hash(mm, index[key]) and f.endswith('.gz'):
+            gone[f].add(n)
+            count += 1
+    for f, numbers in gone.items():
+        write_gz(f, [line for g, n, line in read_lines([f]) if n not in numbers])
+    return count, sorted({os.path.dirname(f) for f in gone})
+
+
+def newer_copy(held, line):
+    """True when `held` (a stored reading of the key) is of the same text as `line` and read on a later date: the
+    newest copy counts, whatever its place in the file (newest_lines says the same for the stale check)."""
+    return (held is not None and held.get('text_hash') == line.get('text_hash')
+            and (held.get('reader') or {}).get('date', '') > (line.get('reader') or {}).get('date', ''))
+
+
+def drop_doubles(out_dir, kept):
+    """Lines of the keys just stored in <area>.jsonl.gz leave every other area file of the folder."""
+    elsewhere = {area: {k for other, v in kept.items() if other != area for k in v} for area in kept}
+    for path in sorted(glob.glob(os.path.join(out_dir, '*.jsonl.gz'))):
+        area = os.path.basename(path)[:-len('.jsonl.gz')]
+        lines = [line for _, _, line in read_lines([path])]
+        gone = elsewhere.get(area)
+        if gone is None:
+            gone = {k for v in kept.values() for k in v}
+        keep = [line for line in lines if json.loads(line)['key'] not in gone]
+        if len(keep) != len(lines):
+            write_gz(path, keep)
+            print('%d older copies of re-stored rooms left %s' % (len(lines) - len(keep), os.path.basename(path)))
 
 
 # Each grade as a step in height (storeys of 4.6 units, the relief reading's ledge: docs/current/map-knowledge.md, "The relief reading"), and the weight of a basis.
@@ -2016,6 +2129,7 @@ def main(argv=None):
     t.add_argument('--failed')
     t.add_argument('paths', nargs='+')
     s = sub.add_parser('stale')
+    s.add_argument('--drop-doubles', action='store_true', help='write the files again without the older copy of a key stored twice')
     s.add_argument('--map', required=True)
     s.add_argument('paths', nargs='+')
     r = sub.add_parser('runner-args')

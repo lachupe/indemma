@@ -38,6 +38,12 @@ def card(size):
     return Image.fromarray(pixels, "RGBA")
 
 
+def twigs(size, column):
+    pixels = np.zeros((size, size, 4), np.uint8)
+    pixels[:, column] = (200, 40, 160, 255)
+    return Image.fromarray(pixels, "RGBA")
+
+
 def flat(size, blue=255):
     return Image.new("RGBA", (size, size), (128, 128, blue, 255))
 
@@ -153,6 +159,13 @@ class PlantLevels(unittest.TestCase):
         normals = full.picture(full.sheet(0, "normal"))
         self.assert_draws(full, normals, flat(128))
         self.assert_draws(far, normals, flat(64, 90))
+
+    def test_two_sparse_card_pictures_each_keep_their_own(self):
+        full, near, far = self.packed(glb("heath", leaves(256), flat(128)), glb("heath_lod1", twigs(128, 10), flat(64)),
+                                      glb("heath_far", twigs(128, 70), flat(64, 90)))
+        sheet = full.picture(full.sheet(0, "color"))
+        for model, column in ((near, 10), (far, 70)):
+            np.testing.assert_array_equal(drawn(model, sheet, (column + 0.5) / 128, 0.5), (200, 40, 160, 255))
 
     def test_normal_sheets_of_other_shares_line_up_with_the_colour(self):
         full, far = self.packed(glb("heath", leaves(256), flat(64)), glb("heath_far", card(128), flat(64, 90)))
