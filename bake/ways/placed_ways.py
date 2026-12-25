@@ -223,6 +223,18 @@ class Ways:
                     return room
         return ""
 
+    def on_doorway(self, rid, direction, anchor):
+        far, stands = self.far(rid, direction), [(rid, anchor)]
+        if far in self.laid.rooms and (columns.stacked(self.laid, rid, far, direction) or shell_ways.shell_stacked(self.laid, rid, far, direction)):
+            stands.append((far, columns.column_under(self.laid, far, rid, dict(anchor))))
+        for room, stood in stands:
+            doorways, frame = shell_ways.doorways_of(self.w, room), self.frame(room)
+            depths = shell_ways.shell_depths(doorways) if shell_ways.shell_owns(self, room) else self.depths(room)
+            rect = ws.stairwell_rect(direction, stood, frame=frame)
+            if any(ws.rect_intersects(rect, lane) for lane in well_ways.lanes(depths, doorways, frame, F(rs.PERSON))):
+                return room
+        return ""
+
     def _placed_own(self, rid, directions, exits):
         laid, w = self.laid, self.w
         result = {}

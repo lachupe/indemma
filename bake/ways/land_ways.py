@@ -67,6 +67,16 @@ def checked(ways, ends, say=print, project=None):
     return ends
 
 
+def doorways_told(ways, ends, say=print):
+    from bake.ways import way_encode
+    for rid, own in ends.items():
+        for direction, row in own.items():
+            room = "" if row.get("arrow", False) or len(row.get("at") or ()) < 2 else ways.on_doorway(rid, direction, way_encode.decode(row, direction))
+            if room:
+                say("ways on the land: a way stands on a doorway: room %s, its way %s (%s, placed by %s), a doorway of room %s" % (
+                    rid, direction, row.get("way", ""), row.get("placed_by", ""), room))
+
+
 def require_land_answers(tx):
     from bake.edge_land import side_way_pieces
     if tx.step(side_way_pieces.BY)["code"] is None:
@@ -130,6 +140,7 @@ def decided(tx, ways, project=None, say=print, stage=baked_layout.LAND, outer_ru
         else:
             ends = checked(ways, made.ends, say, project) if (made.woken or made.gone) else {}
             after = way_pieces.put_delta(tx, ends, made.held, made.woken, made.gone)
+        doorways_told(ways, ends, say)
         return kept, made, ends, before, after
     if outer_run is None:
         with code_ran.step(way_pieces.BY) as run:

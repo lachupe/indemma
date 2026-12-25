@@ -106,15 +106,17 @@ def _spots(direction, kind, side, depths, doorways, frame):
 
 
 def _spot(ctx, rid, direction, kind, side, depths, doorways):
-    own, frame = {}, ctx.frame(rid)
+    own, clear, frame = {}, {}, ctx.frame(rid)
     for placed in _spots(direction, kind, side, depths, doorways, frame):
         stood = dict(placed, way=kind)
         if own and not rs.fits(ws.stairwell_rect(direction, stood, frame=frame), depths, frame):
             continue
         if not ctx.in_passage(rid, direction, stood):
-            return placed
+            if not ctx.on_doorway(rid, direction, stood):
+                return placed
+            clear = clear or placed
         own = own or placed
-    return own
+    return clear or own
 
 
 def shell_placed(ctx, rid, direction, far, kind, over, doorways):

@@ -257,6 +257,9 @@ class LeanCtx:
     def in_passage(self, rid, direction, placed):
         return ""
 
+    def on_doorway(self, rid, direction, placed):
+        return ""
+
 
 def leaned(way, direction="up", faces=(False, False, False, False), front=-1, aloft=False, ctx=None):
     result = {direction: dict(way)}
@@ -367,6 +370,7 @@ class Shell(unittest.TestCase):
         ctx.laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (2, 0, 1)}})
         ctx.shell = {"1", "2"}
         ctx.in_passage = lambda *asked: ""
+        ctx.on_doorway = lambda *asked: ""
         ctx.frame = lambda rid: rs.UNIT
         placed = shell_ways.shell_placed(ctx, "1", "up", "2", "stairs", False, SHUT)
         self.assertTrue(placed["shell_rule"])

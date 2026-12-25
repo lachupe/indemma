@@ -9,8 +9,10 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.shared import grid, way_shape as ws  # noqa: E402
-from bake.ways import ground_placed, land_ways, placed_ways, way_encode, room_slots as rs, shell_ways, way_lean, well_ways  # noqa: E402
+from bake.shared import grid  # noqa: E402
+from bake.shared import way_shape as ws
+from bake.ways import ground_placed, land_ways, placed_ways, shell_ways, way_encode, way_lean, well_ways  # noqa: E402
+from bake.ways import room_slots as rs
 from tests.test_ground_ways import CaveCatalogue, cave_ways, laid_out  # noqa: E402
 
 
