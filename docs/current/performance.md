@@ -15,7 +15,7 @@ Load tests and changes up to 2026-12-07: [perf/progress.md](../perf/progress.md)
 |---|---|
 | `src/runtime/world/shaders/land*.gdshader*` | the land's shader in play: reads the place pictures and the far levels; the cut-outs, the cutaway, cut faces, the cover and the light live |
 | `bake/land_painter/`, `data/render/shader_materials/` | the painter, run by the bake only; each game shader file has its saved material (tools/shader_materials.py), baked by the export's shader baker |
-| `src/shared/world/shaders/mountain_surface.gdshaderinc`, `ground_surface.gdshaderinc` | the rock, scree and snow surface (biplanar); the ground's hex-tiled pictures |
+| `bake/land_painter/mountain_surface.gdshaderinc`, `ground_surface.gdshaderinc` | the rock, scree and snow surface (biplanar); the ground's hex-tiled pictures |
 | `src/runtime/world/world_terrain.gd` | the land node: the 8 rings (`build_rings()`, `follow_point()`), Land mesh (`ring0_cut_frame()`) |
 | `src/runtime/world/land_place.gd`, `far_levels_window.gd` | `LandPlace`: the near land's place pictures round the camera; `FarLevelsWindow`: the far levels read from the release (PERF.38, PERF.216) |
 | `src/runtime/world/land_rings.gd` | `LandRings`: each ring's spacing, grid, centre, square and hole (rings 1-7 hollow, PERF.37) |
