@@ -429,13 +429,13 @@ func run() -> void:
 		for id: String in sampled:
 			var plaster_view := MapRoomView.new()
 			plaster_view.begin_build(world, visuals, id)
-			var plan: Dictionary = RoomCeiling.plan_for(plaster_view, world, visuals)
-			var wall: Color = plaster_view.wall_rock(str(plan.get("family", "")))
-			var made: ShaderMaterial = RoomCeiling.material_for(plaster_view, plan) as ShaderMaterial
-			var coat: float = float(made.get_shader_parameter("coat"))
-			var tint: Color = made.get_shader_parameter("tint")
+			var plaster_plan: Dictionary = RoomCeiling.plan_for(plaster_view, world, visuals)
+			var wall: Color = plaster_view.wall_rock(str(plaster_plan.get("family", "")))
+			var plaster_made: ShaderMaterial = RoomCeiling.material_for(plaster_view, plaster_plan) as ShaderMaterial
+			var coat: float = float(plaster_made.get_shader_parameter("coat"))
+			var tint: Color = plaster_made.get_shader_parameter("tint")
 			var layers: Array = TypedRead.arr(HouseScans.spec_doc(), "layers")
-			var mean: Color = Color.html(str((layers[int(made.get_shader_parameter("layer"))] as Dictionary).get("mean", "ffffff")))
+			var mean: Color = Color.html(str((layers[int(plaster_made.get_shader_parameter("layer"))] as Dictionary).get("mean", "ffffff")))
 			var ceiling := Color(tint.r * (coat + (1.0 - coat) * mean.r), tint.g * (coat + (1.0 - coat) * mean.g), tint.b * (coat + (1.0 - coat) * mean.b))
 			var old_tint: Color = (HouseScans.scan_values("white_plaster")["tint"] as Color) * plaster_view.kit_tint.lerp(Color.WHITE, 0.6)
 			print("Plaster ceiling %s: coat %.2f, tint %s, albedo %s, wall %s, before %s" % [id, coat, tint, ceiling, wall, old_tint * (0.96 * 0.81 + 0.04 * 0.84)])
