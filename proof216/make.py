@@ -74,7 +74,7 @@ painter = glsl.program(g, PAINTER, [
     (r"CoverMix cover_read\(vec2 xz\) \{", "float crop_told[5];\nfloat surf_told = 0.0;\nCoverMix cover_read(vec2 xz) {\n\tcrop_told = float[5](0.0, 0.0, 0.0, 0.0, 0.0);"),
     (r"float ridge = cover_ridge\(kind, rows, xz, px\);", "if (kind >= COVER_CROP_FIRST && kind <= COVER_CROP_LAST) { crop_told[kind - COVER_CROP_FIRST] += w; }\n\t\t\tfloat ridge = cover_ridge(kind, rows, xz, px);"),
     (r"color = mix\(color, SEA_CAP, sea_surf\(world_xz, 1\.0 - sea_kind, land_clock, mix\(SEA_CALM, SEA_STRONG, ocean\)\) \* surf_near\);",
-     "surf_told = sea_surf(world_xz, 1.0 - sea_kind, land_clock, mix(SEA_CALM, SEA_STRONG, ocean)) * surf_near;\n\t\tcolor = mix(color, SEA_CAP, surf_told * (1.0 - tone_clean));"),
+     "float surf_all = sea_surf(world_xz, 1.0 - sea_kind, land_clock, mix(SEA_CALM, SEA_STRONG, ocean)) * surf_near;\n\t\tsurf_told = surf_all * ocean;\n\t\tcolor = mix(color, SEA_CAP, surf_told * (1.0 - tone_clean) + surf_all - surf_told);"),
     (r"color = mix\(color, laid\.rgb, laid\.a \* 0\.95 \* road_share\);", "color = mix(color, laid.rgb, laid.a * 0.95 * road_share * (1.0 - tone_clean));"),
     (r"(?<=\n)\s*ALPHA = bake_pass == 0 \?[^;]*;", "ALPHA = 1.0;\n" + TOLD)])
 display = glsl.program(g, DISPLAY, [(r"ALBEDO = to_output\(look\.colour\);", "ALBEDO = to_output(color);")])

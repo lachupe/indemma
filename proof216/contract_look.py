@@ -18,17 +18,19 @@ CURES = {
                         (r"(?<=e\.pixel\);\n)\s*Ground pic = material\(int\(r0\.x\), e\.xz, e\.dx, e\.dy\);", "")],
     "border by whole stones": [(r"textureLod\(noise_map, e\.xz / 2\.3 \+ vec2\(0\.71, 0\.13\), 0\.0\)\.g",
                                 "material(int(way_row[(size > 0.0 ? here : there) * 6].x), e.xz, e.dx, e.dy).height")],
+    "bay warp off the water": [(r"\.rg - vec2\(0\.475, 0\.469\)\) \* 5\.0;", ".rg - vec2(0.475, 0.469)) * 5.0 * (1.0 - place(layer + P_FACTS, units / place_shape.z).r);")],
     "waves on still water": [(r"global uniform float water_detail;", "global uniform float water_detail;\nglobal uniform float land_clock;"),
                              (r"vec3 c = tone \* ratio;", "vec3 c = tone * ratio * (1.0 - facts.r * (0.07 - 0.12 * textureLod(noise_map, e.xz / 23.0 + vec2(0.0, land_clock * 0.01), 0.0).r));")]}
 CURED = [pair for pairs in CURES.values() for pair in pairs]
 SPOTS_AS_TODAY = [(r"layer \+ P_SPOTS, at, tone, e, told\)", "layer + P_SPOTS, at, tone, Eye(field, e.dx, e.dy, e.pixel), told)")]
 TEXT = {"newone": (("WITH_LAND",), KEEP), "newhalf": (("WITH_LAND", "HALF_TONE"), KEEP + HALF), "newnear": (("WITH_LAND", "HALF_TONE"), KEEP + HALF + NEAR)}
 TEXT["newloss"], TEXT["newfine"] = TEXT["newhalf"], TEXT["newnear"]
+TEXT["newfree"] = (("WITH_LAND", "HALF_TONE"), KEEP + HALF + NEAR + [(r"vec2 fine = \(bay \+ 0\.5", "vec2 fine = (units + 0.5")])
 SAME_PATTERN = [(r"Eye e = Eye\(field,", "Eye e = Eye(world_xz,"), (r"vec2 r = e\.xz / 16\.0 \+", "xz += world_origin * vec2(16.0, -16.0);\nvec2 r = xz / 16.0 +"),
                 (r"float show = marked \? 0\.95", "float show = ways_shown * (marked ? 0.95"), (r"max\(0\.88 \* p\.b, 0\.6 \* wood\);", "max(0.88 * p.b, 0.6 * wood));"),
                 (r"struct Ground \{", "uniform float ways_shown = 1.0;\nstruct Ground {")]
 PLAIN = [(r"ALBEDO = to_output\(look\.colour\);", "ALBEDO = to_output(color);")]
-LAYERS = {"newone": 9, "newhalf": 15, "newloss": 15, "newnear": 12, "newfine": 12}
+LAYERS = {"newone": 9, "newhalf": 15, "newloss": 15, "newnear": 12, "newfine": 12, "newfree": 12}
 WAY = np.array([0.35, 0.8, 0.5])
 LIGHT = dict(lit_share=1.0, lit_split=1.0, lit_ambient=data.linear([0.60, 0.64, 0.70]) * 0.62, lit_sun=data.linear([0.99, 0.95, 0.85]) * 0.74, lit_sun_way=WAY / np.linalg.norm(WAY))
 TILE, APRON, SIDE = 256, 4, 264
@@ -289,11 +291,6 @@ class Contract:
         wider = 1 + 0.2 * step(0.3, 0.7, stony) * (1 - step(0.55, 0.7, kind_of))
         way_a = np.dstack([np.round(np.where(kind_of >= 0.45, wider, paint[..., 0] / 255.0) * 127.5).astype(np.uint8), paint[..., 1:]])
         way_b = ways.copy()
-        mid = 2 * np.arange(span // 2) + 1
-        columns, rows = (east + mid + 8) // 16 - data.W, (south + mid + 8) // 16 + data.N
-        room = np.floor(data.far("grounds")[..., 3] / 28.0 + 0.5).astype(int) - 1
-        wet = np.isin(room[np.clip(rows, 0, data.HT - 1)][:, np.clip(columns, 0, data.WD - 1)], (4, 5, 6))
-        way_a[wet], way_b[wet] = 0, 0
         tx, ts = [np.arange(int(np.floor(a / TILE)), int(np.floor((a + span - 1) / TILE)) + 1) for a in (east, south)]
         across = max(len(tx), len(ts))
         rect = (256.0 * tx[0] - 8 - 16 * cx, 256.0 * ts[0] - 8 + 16 * cy, 256.0 * across + 16)
@@ -354,7 +351,7 @@ class Contract:
                         one[layer, 132 * (q >> 1):132 * (q >> 1) + 132, 132 * (q & 1):132 * (q & 1) + 132] = a
                 at = 7
                 for which in ("near", "far"):
-                    half = v in ("newhalf", "newloss") or (v in ("newnear", "newfine") and which == "near")
+                    half = v in ("newhalf", "newloss") or (v in ("newnear", "newfine", "newfree") and which == "near")
                     if half:
                         row = np.concatenate([part(tone[which, 0.5], 0.5, x, s, 264, 4, 128 * (q & 1), 128 * (q >> 1)) for q in range(4)], 1)
                     else:
