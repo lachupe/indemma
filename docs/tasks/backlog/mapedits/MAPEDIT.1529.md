@@ -12,12 +12,13 @@ verification: {"visual": "Cave mouth of 111412's west exit stands inside 111412 
 topic_plan: "self"
 fast_check: "place_by_hand check of the spec"
 deep_check: "landing gate"
-implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 stage: "handed-over"
 branch: "mapedit/1529-1225"
 worktree: "mume3d-refix-b"
 stage_note: "cave mouth moved inside 111412 (hand position); visual acceptance waits for a bake"
 assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-refix-b", "branch": "mapedit/1529-1225", "started": "2026-12-25T00:57:48Z"}
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "d7c0702575", "verdict": "land", "remaining": "bake; picture 111412", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # MAPEDIT.1529 — Is this tearing or some water? under the cave. The cave could be in the room I stand in and avoid th
@@ -138,3 +139,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1529.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Independent review 2026-12-25 · d7c0702575 · verify-reviewer-1225
+
+- reviewer: verify-reviewer-1225
+- model: sonnet
+- day: 2026-12-25
+- sha: d7c0702575
+- verdict: land
+- remaining: bake; picture 111412
+- source: <storage>/verify-queue/review-mapedit-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
