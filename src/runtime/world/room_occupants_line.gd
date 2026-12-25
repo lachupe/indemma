@@ -29,6 +29,7 @@ var _fighting: bool = false
 var _due: int = 0
 var _aimed_until: Dictionary[int, int] = {}
 var _whose: Dictionary[int, FriendRules.Whose] = {}
+var _settled: Dictionary[int, Camp] = {}
 var _riders: Dictionary[int, int] = {}
 
 func camp_of(unit: int) -> Camp:
@@ -66,6 +67,7 @@ func end() -> void:
 	_struck_by.clear()
 	_rescued.clear()
 	_taken_part.clear()
+	_settled.clear()
 	aims.clear()
 	knots = {}
 	_aimed_until.clear()
@@ -151,6 +153,7 @@ func bodies(occ: RoomOccupants) -> Dictionary[int, bool]:
 	for unit: int in camps.keys():
 		if not living.has(unit):
 			camps.erase(unit)
+			_settled.erase(unit)
 	return living
 
 func who_fights_whom(occ: RoomOccupants, living: Dictionary[int, bool]) -> Array[Vector2i]:
@@ -309,6 +312,13 @@ func settle(occ: RoomOccupants, group: Array[int], links: Dictionary[int, Array]
 		if is_company(occ, unit):
 			fixed[unit] = Camp.OURS
 	if fixed.is_empty():
+		for unit: int in group:
+			if _settled.has(unit):
+				fixed[unit] = _settled[unit]
+	if fixed.is_empty():
+		fixed = by_known_foes(occ, group, links)
+	var certain: bool = not fixed.is_empty()
+	if fixed.is_empty():
 		fixed = by_facts(occ, group, links)
 	if fixed.is_empty():
 		for unit: int in group:
@@ -336,6 +346,17 @@ func settle(occ: RoomOccupants, group: Array[int], links: Dictionary[int, Array]
 		masks.merge(grown, true)
 	for unit: int in group:
 		camps[unit] = side_of(masks.get(unit, 0))
+		if certain:
+			_settled[unit] = camps[unit]
+
+func by_known_foes(occ: RoomOccupants, group: Array[int], links: Dictionary[int, Array]) -> Dictionary[int, Camp]:
+	var found: Dictionary[int, Camp] = {}
+	for unit: int in group:
+		var side: Camp = known(occ, unit)
+		var near: Array[int] = links[unit]
+		if side != Camp.NONE and near.any(func(other: int) -> bool: return known(occ, other) not in [Camp.NONE, side]):
+			found[unit] = side
+	return found
 
 func by_facts(occ: RoomOccupants, group: Array[int], links: Dictionary[int, Array]) -> Dictionary[int, Camp]:
 	var found: Dictionary[int, Camp] = {}

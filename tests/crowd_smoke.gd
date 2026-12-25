@@ -1470,6 +1470,9 @@ func charmed_beside_its_owner(place: Place, from_eyes: bool) -> void:
 		var kept: Dictionary[int, RoomOccupantsLine.Camp] = line.camps.duplicate()
 		fight.wait(0)
 		check(line.camps == kept, "%s: asked again, the same sides" % fight.where)
+		fight.wait(RoomOccupantsLine.HOLD_MSEC + 1000)
+		check(line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS and line.camp_of(250) == RoomOccupantsLine.Camp.OURS,
+			"%s: the player leaves off, the two keep their sides: %d, %d" % [fight.where, line.camp_of(251), line.camp_of(250)])
 		await close(fight.occupants)
 		var mob := person(150, "a charmed warg", 151)
 		var ally := person(151, "a ranger", 150)
@@ -1479,6 +1482,17 @@ func charmed_beside_its_owner(place: Place, from_eyes: bool) -> void:
 		line = fight.occupants.line
 		check(line.camp_of(151) == RoomOccupantsLine.Camp.OURS and line.camp_of(150) == RoomOccupantsLine.Camp.THEIRS,
 			"%s: the ally on our half, the mob opposite: %d, %d" % [fight.where, line.camp_of(151), line.camp_of(150)])
+		await close(fight.occupants)
+		var owner := person(151, "a ranger", 251)
+		fight = await sided_fight(place, from_eyes, [owner, troll, orc] if troll_first else [orc, troll, owner],
+			"an ally and his troll against an orc, the player looks on, %s listed first" % ("the ally" if troll_first else "the orc"))
+		line = fight.occupants.line
+		check(line.camp_of(151) == RoomOccupantsLine.Camp.OURS and line.camp_of(250) == RoomOccupantsLine.Camp.OURS and line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS,
+			"%s: the troll stands with the ally: %d, %d, %d" % [fight.where, line.camp_of(151), line.camp_of(250), line.camp_of(251)])
+		fight.say(151, null)
+		fight.wait(RoomOccupantsLine.HOLD_MSEC + 1000)
+		check(line.camp_of(250) == RoomOccupantsLine.Camp.OURS and line.camp_of(251) == RoomOccupantsLine.Camp.THEIRS,
+			"%s: the ally leaves off, the troll stays: %d, %d" % [fight.where, line.camp_of(250), line.camp_of(251)])
 		await close(fight.occupants)
 
 func strangers_and_the_company(place: Place, from_eyes: bool) -> void:
