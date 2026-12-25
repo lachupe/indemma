@@ -5,7 +5,8 @@ data/overlays/found.json `facts.masonry`, by room key, for every room the shell 
 is drawn by its builder (its kit, its look). Each answer: {"drawer": "shell", "masonry": "natural" | "worked", "hewn": bool,
 "cut_kit": the kit for cut rock or "", "finish": "natural" | "rough" | "finished"}. Every bake stage that asks "does the cave shell draw this room, and in what form" asks
 here (the cave shell's rooms.owned_rooms(), the frame's land), never word rules or a share of its own (FIX.816: the shell's
-cave, builder and hand-cut word rules and its share of a place's rooms are gone into the owner). So does "chamber or passage" (step 3:
+cave, builder and hand-cut word rules and its share of a place's rooms are gone into the owner). The one rule over it is a hall of the
+readings having one owner (bake/cave_shell/hall_owner.py). So does "chamber or passage" (step 3:
 found.json `facts.chamber`, MasonryRule.chamber(); the shell's own chamber and passage words are gone into the owner).
 
 The form (`finish`) is the owner's too (MasonryRule.drawer()): rock nobody cut is the cave's own (natural); rock cut by hand runs straight
@@ -18,6 +19,7 @@ from bake.shared import found_layer, keys
 from bake.inputs.spaces import found_part
 from bake.shared.common import PROJECT
 from bake.shared import code_ran
+from bake.cave_shell import hall_owner
 
 ROOT = PROJECT
 FOUND = found_layer.PATH
@@ -68,12 +70,15 @@ def shell_form(answer):
 class Masonries:
     """The answers of one map, asked by MMapper id: `Masonries.for_map(mm).of(i)` (mm as bake/room_reading.load() reads it)."""
 
-    def __init__(self, keys_by_id, answers, chambers=frozenset()):
-        self.keys, self.answers, self.chambers = keys_by_id, answers, chambers
+    def __init__(self, keys_by_id, answers, chambers=frozenset(), halls=None):
+        self.keys, self.answers, self.chambers, self.halls = keys_by_id, answers, chambers, halls or {}
 
     @classmethod
     def for_map(cls, mm, found_path=FOUND):
-        return cls(keys.overlay_keys(mm), recorded(found_path), recorded_chambers(found_path))
+        ids, answers, chambers = keys.overlay_keys(mm), recorded(found_path), recorded_chambers(found_path)
+        halls = hall_owner.halls_of(frozenset(ids.values()))
+        forms = {key: shell_form(answer_of(key, answers)) for members in halls.values() for key in members}
+        return cls(ids, answers, chambers, hall_owner.settled(halls, forms, chambers, hall_owner.own_walls(), FORMS))
 
     def key(self, i):
         return self.keys.get(int(i), self.keys.get(i, ""))
@@ -82,11 +87,13 @@ class Masonries:
         return answer_of(self.key(i), self.answers)
 
     def form(self, i):
-        return shell_form(self.of(i))
+        held = self.halls.get(self.key(i))
+        return held[0] if held else shell_form(self.of(i))
 
     def chamber(self, i):
         """Whether the shell hollows room `i` as a chamber, not a passage (the owner's record, MasonryRule.chamber())."""
-        return self.key(i) in self.chambers
+        held = self.halls.get(self.key(i))
+        return held[1] if held else self.key(i) in self.chambers
 
 
 @code_ran.memo(4)

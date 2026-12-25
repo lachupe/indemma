@@ -119,7 +119,10 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			var theirs: Dictionary = outline_of(catalogue, overlay, beyond)
 			var their_top: float = float(theirs["tops"][(side + 2) % 4]) * MapLayout.room_scale(catalogue.layout, beyond) \
 				+ floor_of(catalogue, beyond) - floor_of(catalogue, view.id)
-			if not hall_id.is_empty() and str(theirs.get("hall_id", "")) == hall_id and str(theirs["kind"]) != TIMBER \
+			var kit: bool = kit_roofed(catalogue, beyond)
+			if not kit:
+				their_top = minf(their_top, standard_edge() * scale + floor_of(catalogue, beyond) - floor_of(catalogue, view.id))
+			if kit and not hall_id.is_empty() and str(theirs.get("hall_id", "")) == hall_id and str(theirs["kind"]) != TIMBER \
 					and (str(theirs["kind"]) in [ROCK, CUT]) == (kind in [ROCK, CUT]) and drawn_alike(catalogue, view.id, beyond, side):
 				room_through[side] = true
 			elif their_top < float(outline["tops"][side]) * scale - SEAM_LEAST:
@@ -129,7 +132,7 @@ static func plan_for(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 			if room_through[side] or room_sides[side] != OPEN or side % 2 != (int(outline["axis"]) if vaulted else beams):
 				continue
 			var beyond: String = str(outline["across"][side])
-			if beyond.is_empty():
+			if beyond.is_empty() or not kit_roofed(catalogue, beyond):
 				continue
 			var built: MapRoomView = view.drawn_view_of.call(beyond) if view.drawn_view_of.is_valid() else null
 			var theirs: Dictionary = outline_of(catalogue, overlay, beyond,
@@ -470,6 +473,9 @@ static func room_over(layout: MapLayout, id: String, up: int) -> bool:
 		return not RectIndex.stacked_on(layout, id, up).is_empty()
 	return not layout.rooms_at(layout.frame_of(id), layout.cell_of(id) + Vector3i(0, 0, up)).is_empty()
 
+static func kit_roofed(catalogue: MapCatalogue, id: String) -> bool:
+	return not TileStore.of(catalogue).owns(id)
+
 static func hall_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
 	if catalogue == null or overlay == null or catalogue.layout == null:
 		return {}
@@ -556,6 +562,8 @@ static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls:
 				continue
 			var own: Variant = rooms.get(other, {})
 			if own is Dictionary and ((own as Dictionary).has("ceiling_rise") or (own as Dictionary).has("ceiling_unseen")):
+				continue
+			if kit_roofed(catalogue, other) != kit_roofed(catalogue, id):
 				continue
 			if str(catalogue.layout.frame_of(other)) != frame or catalogue.layout.storey_of(other) != storey:
 				continue
