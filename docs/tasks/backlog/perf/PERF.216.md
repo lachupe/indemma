@@ -6,8 +6,10 @@ priority: "P0"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 topic_plan: "docs/plan/shader-track.md"
+verification: {"measurement": "proof216/size_drawn.py newnear unlit Mobile at most 6000", "judgement": "border and water sheets judged against today by the fixer"}
+fast_check: "proof216/size_drawn.py"
+deep_check: "one drawing run on the rented machine"
 ---
 
 # PERF.216 — The land painter is the biggest shader left: prepare its patterns offline
@@ -22,8 +24,9 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Paving borders and kerbs break by whole stones, not flecks: sheet_border.jpg beside today.
+- Still water has its waves back, moving as today's: sheet_waves.jpg beside today.
+- The shipped text (contract, cures, spots by map position) is at most 6,000 unlit Mobile: proof216/size_drawn.py.
 
 ## Validation
 
