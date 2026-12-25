@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"visual": "113746 and 38004 opened: the house's own floor is whole on both sides of the figure"}
+topic_plan: "self"
+fast_check: "house_floor_map_smoke"
+deep_check: "landing gate and the picture or count named in the verification"
 ---
 
 # FIX.1736 — In an opened house the model's own floor ends in a straight line at the figure's feet and grass shows in front of it (113746 Ruined Farmhouse)
