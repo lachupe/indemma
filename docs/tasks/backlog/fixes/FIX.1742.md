@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-25
+
+Seen by Bugfixing while checking FIX.586; main @ 2c724ad95f fails alone (storage/rented/results/main-1225-144214-2713031): Invalid access to property or key 'parts', about line 183. The run ends after 53 checks. Not taken by Bugfixing.
