@@ -4,7 +4,8 @@ extends "res://tests/test_support.gd"
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
 const CAVE_IDS: Array[String] = ["5", "6", "7", "8"]
-const HIGH_RIM: float = 9.0
+const RIM: float = 4.0
+const RIM_OUT: float = 3.0
 
 var failed: bool = false
 
@@ -29,16 +30,10 @@ func extent(node: Node, box: AABB, first: bool) -> Array:
 		first = got[1]
 	return [box, first]
 
-func webs_in(map: MapCatalogue, overlay: MapOverlay, id: String, field: CaveRoomField = null) -> Array[Dictionary]:
+func webs_in(map: MapCatalogue, overlay: MapOverlay, id: String) -> Array[Dictionary]:
 	var view := MapRoomView.new()
 	root.add_child(view)
 	view.build_map_room(map, overlay, id)
-	if field != null:
-		if view.has_node("Props"):
-			var old: Node = view.get_node("Props")
-			view.remove_child(old)
-			old.free()
-		CaveRoomField.attach(view, field)
 	if not view.has_node("Props"):
 		MapProps.build(view, map, overlay)
 	var found: Array[Dictionary] = []
@@ -48,10 +43,24 @@ func webs_in(map: MapCatalogue, overlay: MapOverlay, id: String, field: CaveRoom
 				var got: Array = extent(child, AABB(), true)
 				var box: AABB = got[0]
 				var way: Vector3 = Vector3(signf(child.position.x), 0.0, 0.0) if absf(child.position.x) >= absf(child.position.z) else Vector3(0.0, 0.0, signf(child.position.z))
-				found.append({"at": child.position, "box": box, "way": way, "face": PropSlots.held_face(view, PropSlots.side_towards(view, way)),
+				found.append({"at": child.position, "box": box, "way": way, "sheet": sheet_of(child), "face": PropSlots.held_face(view, PropSlots.side_towards(view, way)),
 					"ceiling": RoomCeiling.height_over(view, map, overlay, Vector3(child.position.x, 0.0, child.position.z))})
 	view.free()
 	return found
+
+func sheet_of(holder: Node3D) -> Array[Vector3]:
+	var within := AABB()
+	var first: bool = true
+	for node: Node in holder.find_children("*", "MeshInstance3D", true, false):
+		var drawn := node as MeshInstance3D
+		var box: AABB = NatureMeshes.relative_transform(drawn, holder) * drawn.get_aabb()
+		within = box if first else within.merge(box)
+		first = false
+	var points: Array[Vector3] = []
+	for along: float in [within.position.x, within.end.x]:
+		for out: float in [within.position.z, within.end.z]:
+			points.append(holder.position + holder.basis * Vector3(along, within.end.y, out))
+	return points
 
 func loose_count(webs: Array[Dictionary]) -> int:
 	var reach: float = Grid.SIZE / 2.0 - 0.9
@@ -64,119 +73,152 @@ func loose_count(webs: Array[Dictionary]) -> int:
 func is_corner(at: Vector3) -> bool:
 	return absf(absf(at.x) - absf(at.z)) < 0.01 and absf(at.x) > 3.0
 
-func cave_field(edge_far: float) -> CaveRoomField:
-	var field := CaveRoomField.new()
-	field.columns = 21
-	field.rows = 21
-	field.west = -10.0
-	field.north = -10.0
-	field.depths.resize(21 * 21)
-	field.floors.resize(21 * 21 * 2)
+func open_depths(open_to: float) -> PackedByteArray:
+	var depths := PackedByteArray()
+	depths.resize(21 * 21)
 	for row: int in range(21):
 		for column: int in range(21):
-			var edge: float = 3.0 if row < 10 else edge_far
-			field.depths.encode_s8(row * 21 + column, clampi(roundi((edge - (column - 10)) * 8.0), -127, 127))
-	return field
+			var depth: float = minf(open_to - absf(column - 10.0), open_to - absf(row - 10.0))
+			depths.encode_s8(row * 21 + column, clampi(roundi(depth * CaveRoomField.DEPTH_STEPS), -127, 127))
+	return depths
 
-func drawn(field: CaveRoomField, rim: float, near: float = 1.5, far: float = -100.0) -> CaveRoomField:
-	field.tops.resize(field.columns * field.rows)
-	for at: int in range(field.columns * field.rows):
-		var depth: float = field.depths.decode_s8(at) / CaveRoomField.DEPTH_STEPS
-		field.tops[at] = rim if depth <= near and depth > far else CaveRoomField.NONE
-	return field
+func word(value: int) -> PackedByteArray:
+	var bytes := PackedByteArray()
+	bytes.resize(4)
+	bytes.encode_u32(0, value & 0xFFFFFFFF)
+	return bytes
 
-func check_cave_rock() -> void:
-	var straight := Node3D.new()
-	CaveRoomField.attach(straight, drawn(cave_field(3.0), HIGH_RIM))
-	var slot: Dictionary = {"position": Vector3(2.3, 0.0, -0.5)}
-	check(CaveRoomField.rock_at_ends(straight, slot, 1.0), "A web whose two ends stand at straight rock is held")
-	var receding := Node3D.new()
-	CaveRoomField.attach(receding, drawn(cave_field(6.0), HIGH_RIM))
-	check(not CaveRoomField.rock_at_ends(receding, slot, 1.0), "A web with one end in the open, the rock drawn further off, is not held")
-	var low := Node3D.new()
-	CaveRoomField.attach(low, drawn(cave_field(3.0), 0.5))
-	check(not CaveRoomField.rock_at_ends(low, slot, 1.0), "A web where the drawn rock stands lower than a web needs is not held")
-	var bare := Node3D.new()
-	CaveRoomField.attach(bare, cave_field(3.0))
-	check(not CaveRoomField.rock_at_ends(bare, slot, 1.0), "A cave room whose drawn rock is not known holds no web")
-	var apart := Node3D.new()
-	CaveRoomField.attach(apart, drawn(cave_field(3.0), HIGH_RIM, 4.0, 3.0))
-	check(not CaveRoomField.rock_at_ends(apart, slot, 1.0), "A web with no drawn rock within its reach is not held")
-	low.free()
-	bare.free()
-	apart.free()
-	var flat := Node3D.new()
-	check(CaveRoomField.rock_at_ends(flat, slot, 1.0), "A room with no cave rock keeps its flat walls as the hold")
-	flat.free()
-	straight.free()
-	receding.free()
+func field_block(id: String, open_to: float) -> PackedByteArray:
+	var head := PackedByteArray()
+	head.resize(16)
+	head.encode_u32(0, id.to_int())
+	head.encode_u16(4, 21)
+	head.encode_u16(6, 21)
+	head.encode_float(8, -10.0)
+	head.encode_float(12, -10.0)
+	var floors := PackedByteArray()
+	floors.resize(21 * 21 * 2)
+	var none := PackedByteArray()
+	none.resize(2)
+	return word(1) + head + open_depths(open_to) + floors + none
 
-func ring_field(open_to: float, east_only: bool) -> CaveRoomField:
-	var field := CaveRoomField.new()
-	field.columns = 21
-	field.rows = 21
-	field.west = -10.0
-	field.north = -10.0
-	field.depths.resize(21 * 21)
-	field.floors.resize(21 * 21 * 2)
-	for row: int in range(21):
-		for column: int in range(21):
-			var x: float = column - 10.0
-			var z: float = row - 10.0
-			var depth: float = open_to - x if east_only else minf(open_to - absf(x), open_to - absf(z))
-			field.depths.encode_s8(row * 21 + column, clampi(roundi(depth * 8.0), -127, 127))
-	return field
+func face_to(into: Array[Vector3], quad: Array[Vector3], front: Vector3) -> void:
+	for corners: Array in [[0, 1, 2], [0, 2, 3]]:
+		var a: Vector3 = quad[corners[0]]
+		var b: Vector3 = quad[corners[1]]
+		var c: Vector3 = quad[corners[2]]
+		var turned: bool = (c - a).cross(b - a).dot(front) < 0.0
+		into.append(a)
+		into.append(c if turned else b)
+		into.append(b if turned else c)
 
-func cave_webs(map: MapCatalogue, overlay: MapOverlay, make: Callable) -> Array[Dictionary]:
-	var every: Array[Dictionary] = []
+func shell_sides(face: float, high: float, rim_from: float) -> Array:
+	var walls: Array[Vector3] = []
+	var tops: Array[Vector3] = []
+	var up := Vector3(0.0, high, 0.0)
+	var length: float = 2.0 * face / ceili(2.0 * face)
+	for out: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
+		var along := Vector3(out.z, 0.0, out.x).abs()
+		for step: int in range(ceili(2.0 * face)):
+			var from: Vector3 = out * face + along * (-face + step * length)
+			var to: Vector3 = from + along * length
+			face_to(walls, [from, to, to + up, from + up] as Array[Vector3], -out)
+		for ring: int in range(int(RIM_OUT)):
+			var near: Vector3 = out * (rim_from + ring) + up
+			for step: int in range(int(2.0 * (rim_from + RIM_OUT))):
+				var side: Vector3 = along * (-(rim_from + RIM_OUT) + step)
+				face_to(tops, [near + side, near + side + out, near + side + out + along, near + side + along] as Array[Vector3], Vector3.UP)
+	return [walls, tops]
+
+func batch_block(material: int, seat: Transform3D, triangles: Array[Vector3]) -> PackedByteArray:
+	var count: int = triangles.size()
+	var quanta: Array[Vector3i] = []
+	var base := Vector3i.MAX
+	for vertex: Vector3 in triangles:
+		var there: Vector3i = Vector3i((seat * vertex * TileStore.QUANTUM).round())
+		quanta.append(there)
+		base = base.min(there)
+	var head := PackedByteArray()
+	head.resize(TileStore.BATCH_HEAD)
+	head.encode_u16(2, material)
+	head.encode_u32(6, count)
+	head.encode_u32(10, count)
+	for axis: int in range(3):
+		head.encode_s32(14 + 4 * axis, base[axis])
+	var points := PackedByteArray()
+	points.resize(count * 11)
+	var last := Vector3i.ZERO
+	for index: int in range(count):
+		var offset: Vector3i = quanta[index] - base
+		for axis: int in range(3):
+			var step: int = (offset[axis] - last[axis]) & 0xFFFF
+			points[count * axis * 2 + index] = step & 0xFF
+			points[count * (axis * 2 + 1) + index] = step >> 8
+		last = offset
+	var order := PackedByteArray()
+	order.resize(count * 2)
+	for index: int in range(1, count):
+		order[index] = 1
+	return head + points + order
+
+func shell_map(map: MapCatalogue, open_to: float, face: float, high: float, rim_from: float) -> void:
+	var store := TileStore.new()
+	store.materials = ["cave|walls", "cave|top"]
+	store.tile = 4096.0
+	var file := PackedByteArray()
+	var sides: Array = shell_sides(face, high, rim_from)
 	for id: String in CAVE_IDS:
-		every.append_array(webs_in(map, overlay, id, make.call()))
-	return every
+		var seat: Transform3D = RectIndex.room_transform(map.layout, id, map.layout.frame_of(id))
+		var batches: PackedByteArray = word(0) + batch_block(0, seat, sides[0]) + batch_block(1, seat, sides[1])
+		var geometry := PackedByteArray([TileStore.GEOMETRY]) + word(batches.size()) + batches
+		var rows: Array = []
+		for block: PackedByteArray in [field_block(id, open_to), geometry]:
+			var packed: PackedByteArray = block.compress(FileAccess.COMPRESSION_ZSTD)
+			rows.append([file.size(), packed.size(), block.size()])
+			file.append_array(packed)
+		var tiles: Dictionary = {}
+		for corner: Vector3 in [Vector3(-16, 0, -16), Vector3(16, 0, -16), Vector3(-16, 0, 16), Vector3(16, 0, 16)]:
+			var there: Vector3 = seat * corner
+			tiles["%d,%d" % [floori(there.x / store.tile), floori(there.z / store.tile)]] = rows[1]
+		var frame: String = "cobweb " + id
+		store.frames[frame] = {"fields": rows[0], "storeys": {"0": tiles}}
+		store.frame_of[id] = frame
+		store.owned[id] = true
+		store.rock_of[id] = "#555555"
+	store.path = "user://cobweb_shell.bin"
+	var written: FileAccess = FileAccess.open(store.path, FileAccess.WRITE)
+	written.store_buffer(file)
+	written.close()
+	store.opened = FileAccess.open(store.path, FileAccess.READ)
+	map.set_meta(&"cave_shells", store)
 
-func check_built_cave(map: MapCatalogue, overlay: MapOverlay) -> void:
-	var ringed: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return drawn(ring_field(8.0, false), HIGH_RIM))
-	var cornered: int = 0
-	for corner: Dictionary in ringed:
-		cornered += int(is_corner(corner["at"]))
-	print("built cave rooms, rock ringed round: webs %d, in corners %d" % [ringed.size(), cornered])
-	check(ringed.size() > 0, "Built cave rooms ringed by rock stand webs: %d" % ringed.size())
-	check(cornered > 0, "Built cave rooms ringed by rock stand webs in their corners: %d" % cornered)
-	var one_side: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return drawn(ring_field(7.5, true), HIGH_RIM))
-	var west_corners: int = 0
-	var east_corners: int = 0
-	for held: Dictionary in one_side:
-		var at: Vector3 = held["at"]
-		if is_corner(at):
-			west_corners += int(at.x < 0.0)
-			east_corners += int(at.x > 0.0)
-	print("built cave rooms, rock on the east only: webs %d, east corners %d, west corners %d" % [one_side.size(), east_corners, west_corners])
-	check(west_corners == 0, "Built cave rooms draw no corner web where the drawn rock does not stand: %d" % west_corners)
-	check(east_corners > 0, "Built cave rooms draw corner webs where the drawn rock stands: %d" % east_corners)
-	var far: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return drawn(ring_field(40.0, false), HIGH_RIM))
-	print("built cave rooms, rock far off: webs %d" % far.size())
-	check(far.is_empty(), "Built cave rooms whose rock stands far off draw no web: %d" % far.size())
-	var low_rim: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return drawn(ring_field(8.0, false), 0.5))
-	print("built cave rooms, drawn rock lower than a web: webs %d" % low_rim.size())
-	check(low_rim.is_empty(), "Built cave rooms whose drawn rock is lower than a web draw none: %d" % low_rim.size())
-	var bare_rock: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return ring_field(8.0, false))
-	print("built cave rooms, drawn rock unknown: webs %d" % bare_rock.size())
-	check(bare_rock.is_empty(), "Built cave rooms with no drawn rock draw no web: %d" % bare_rock.size())
-	var inland: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return drawn(ring_field(8.0, false), HIGH_RIM, 4.0, 3.0))
-	print("built cave rooms, drawn rock inland of the field wall: webs %d" % inland.size())
-	check(inland.is_empty(), "Built cave rooms whose drawn rock stands away from the web's place draw none: %d" % inland.size())
-	var rim: float = 2.4
-	var rimmed: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return drawn(ring_field(8.0, false), rim))
-	var above: int = 0
-	for under: Dictionary in rimmed:
-		above += int((under["box"] as AABB).end.y > rim + 0.02)
-	print("built cave rooms, rock rim at %.1f m: webs %d, above the rim %d" % [rim, rimmed.size(), above])
-	check(rimmed.size() > 0, "Built cave rooms with a low rim draw webs under it: %d" % rimmed.size())
-	check(above == 0, "No web hangs above the drawn rock it is held by: %d" % above)
-	var shell := Node3D.new()
-	CaveRoomField.attach(shell, null)
-	check(not CaveRoomField.rock_at_ends(shell, {"position": Vector3(2.3, 0.0, 0.0)}, 1.0), "A rock shell without a field holds no web")
-	check(not CaveRoomField.rock_at_corner(shell, Vector3(7.0, 0.0, 7.0), 1.0), "A rock shell without a field holds no corner web")
-	shell.free()
+func check_cave_shell(map: MapCatalogue, overlay: MapOverlay) -> void:
+	for shell: Array in [["a wall standing inside the walked floor's edge", 8.0, 6.5, RIM, 6.5, 6.5],
+			["a wall standing beyond the walked floor's edge", 7.0, 7.6, RIM, 7.6, 7.6],
+			["no wall in reach under a high top", 8.0, 14.0, RIM, 6.5, 0.0],
+			["a rock lower than a web", 8.0, 6.5, 0.5, 6.5, 0.0]]:
+		shell_map(map, shell[1], shell[2], shell[3], shell[4])
+		var face: float = shell[5]
+		var webs: int = 0
+		var loose: int = 0
+		for id: String in CAVE_IDS:
+			for web: Dictionary in webs_in(map, overlay, id):
+				var sheet: Array[Vector3] = web["sheet"]
+				var ends: Array[float] = [INF, INF]
+				var outside: bool = false
+				for index: int in range(sheet.size()):
+					var gap: float = face - maxf(absf(sheet[index].x), absf(sheet[index].z))
+					outside = outside or gap < -0.05
+					ends[index >> 1] = minf(ends[index >> 1], gap)
+				webs += 1
+				loose += int(outside or maxf(ends[0], ends[1]) > 0.3)
+		print("cave shell with %s: webs %d, not held by the drawn face %d" % [shell[0], webs, loose])
+		if face > 0.0:
+			check(webs > 0, "A cave shell with %s stands webs: %d" % [shell[0], webs])
+			check(loose == 0, "In a cave shell with %s every web hangs on the drawn face, its ends on it and none of it behind: %d of %d loose" % [shell[0], loose, webs])
+		else:
+			check(webs == 0, "A cave shell with %s draws no web: %d" % [shell[0], webs])
+	map.remove_meta(&"cave_shells")
 
 func run() -> void:
 	check(RoomProps.load_rules(), "The prop rules load: " + RoomProps.error)
@@ -270,6 +312,5 @@ func run() -> void:
 	for joint_web: Dictionary in joint:
 		joint_high += int((joint_web["box"] as AABB).end.y > float(joint_web["ceiling"]) - 0.3)
 	check(joint_high > 0, "The words name the ceiling beams, so webs hang high at the wall and ceiling joint: %d" % joint_high)
-	check_cave_rock()
-	check_built_cave(map, overlay)
+	check_cave_shell(map, overlay)
 	end_test(1 if failed else 0)

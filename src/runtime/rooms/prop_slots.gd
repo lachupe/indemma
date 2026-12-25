@@ -400,7 +400,7 @@ const HANG_HIGHEST: float = 3.6
 const HEAD_HEIGHT: float = 1.9
 const WIDE_OPENING_HALF: float = 4.2
 const HANG_GAP: float = 0.05
-const HELD_LEAST: float = CaveRoomField.HELD_LEAST
+const HELD_LEAST: float = 0.8
 const HUNG_LEAST: float = 0.5
 const SPAN_GAP: float = 0.12
 const MOUNT_IRON := Color(0.2, 0.23, 0.25)
@@ -455,9 +455,6 @@ static func held_top(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOve
 		return 0.0
 	var at: Vector3 = slot["position"]
 	var top: float = RoomCeiling.height_over(room, catalogue, overlay, Vector3(at.x, 0.0, at.z)) - at.y
-	var field: CaveRoomField = CaveRoomField.of(room)
-	if field != null:
-		top = minf(top, field.top_near(at.x, at.z) - at.y)
 	return top - HANG_GAP if top > HELD_LEAST else 0.0
 
 static func hang_top(wanted: float) -> float:

@@ -1,0 +1,371 @@
+class_name CaveWebSeats
+extends RefCounted
+
+const META: StringName = &"web_seats"
+const DRAWN: Array[int] = [CaveShellMeshes.WALLS, CaveShellMeshes.TOP]
+const HALF: float = MapProps.HELD_ENDS
+const ACROSS: Array[float] = [-1.0, -0.5, 0.0, 0.5, 1.0]
+const BEARINGS: int = 48
+const QUARTER: int = BEARINGS >> 2
+const ORIGINS: Array[float] = [-5.0, -2.5, 0.0, 2.5, 5.0]
+const ORIGIN_DEPTH: float = 1.0
+const EYE: float = 2.1
+const EYE_STEP: float = 0.25
+const LOW_DROP: float = 1.2
+const END_GAP: float = 0.3
+const MIDDLE_GAP: float = 1.2
+const STAND_OFF: float = 0.05
+const NEAREST: float = 0.5
+const FARTHEST: float = 10.0
+const IN_ROOM: float = 8.0
+const FOOT_BACK: float = 0.2
+const FOOT_SIDE: float = 0.9
+const FOOT_STEP: float = 0.6
+const FOOT_DEPTH: float = -0.75
+const LOW_BURIED: float = -0.6
+const LOW_GAP: float = 1.0
+const APART: float = 3.0
+const MOST: int = 8
+const MOST_TRIES: int = 40
+const TAKEN_MOST: float = 0.6
+const THICK_OFF_WALL: float = 0.2
+const BOX: float = Grid.SIZE
+const BOX_LOW: float = -2.0
+const BOX_HIGH: float = 9.0
+const BIN: float = 0.5
+const BINS: int = 96
+const BUCKET: float = Grid.SIZE
+const BUCKET_MARGIN: float = 4.0
+const TILES_KEPT: int = 8
+
+static var _running: Array[CaveWebSeats] = []
+static var _soups: Dictionary = {}
+static var _soups_lock := Mutex.new()
+
+var seats: Array[Dictionary] = []
+var main_usec: int = 0
+var work_usec: int = 0
+var group: int = -1
+
+var _field: CaveRoomField = null
+var _store: TileStore = null
+var _tiles: Array = []
+var _back := Transform3D.IDENTITY
+var _lift := Vector3.ZERO
+var _low := Vector2.ZERO
+var _high := Vector2.ZERO
+var _points := PackedVector3Array()
+var _facing := PackedVector2Array()
+var _slices: Dictionary = {}
+var _bins: Dictionary = {}
+
+static func start(view: Node, field: CaveRoomField, catalogue: MapCatalogue, id: String) -> void:
+	var begun: int = Time.get_ticks_usec()
+	_reap()
+	var job := CaveWebSeats.new()
+	view.set_meta(META, job)
+	var layout: MapLayout = catalogue.layout
+	var store: TileStore = TileStore.of(catalogue)
+	if field == null or layout == null or not store.frame_of.has(id):
+		return
+	job._field = field
+	job._store = store
+	job._gather(layout, id)
+	job.group = FanOut.start(job._run, 1, "web seats")
+	if job.group >= 0:
+		_running.append(job)
+	job.main_usec = Time.get_ticks_usec() - begun
+
+static func of(room: Node) -> CaveWebSeats:
+	if room == null or not room.has_meta(META):
+		return null
+	var held: Object = room.get_meta(META)
+	return held as CaveWebSeats
+
+static func ready(room: Node) -> bool:
+	var job: CaveWebSeats = of(room)
+	return job == null or FanOut.finished(job.group)
+
+static func finish_all() -> void:
+	for job: CaveWebSeats in _running:
+		job._wait()
+	_running.clear()
+
+static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3]) -> Dictionary:
+	var job: CaveWebSeats = of(room)
+	if job == null:
+		return {}
+	job._wait()
+	var radius: float = minf(float(spec.get("footprint", 0.5)), TAKEN_MOST)
+	var area: ActiveArea = RoomArea.dressing_of(room)
+	for seat: Dictionary in job.seats:
+		var position: Vector3 = seat["position"]
+		var out: Vector3 = seat["out"]
+		if not bool(spec.get("spans", false)):
+			position += out * THICK_OFF_WALL
+		if not area.clears_swing(position, radius) or PropSlots.in_stairwell(room, position, radius) \
+				or not PropPlan.unoccupied(position, radius, taken):
+			continue
+		return {"position": position, "yaw": atan2(out.x, out.z), "side": -1, "measured": true,
+			"hang_top": 0.0 if bool(spec.get("spans", false)) else EYE}
+	return {}
+
+static func _reap() -> void:
+	for index: int in range(_running.size() - 1, -1, -1):
+		if FanOut.finished(_running[index].group):
+			_running[index]._wait()
+			_running.remove_at(index)
+
+func _wait() -> void:
+	FanOut.wait(group)
+	group = -1
+
+func _gather(layout: MapLayout, id: String) -> void:
+	var cell: Vector3i = layout.cell_of(id)
+	var seat: Transform3D = RectIndex.room_transform(layout, id, layout.frame_of(id))
+	_back = seat.affine_inverse()
+	_lift = Vector3(0.0, cell.z * Grid.LEVEL_HEIGHT, 0.0)
+	_low = Vector2(INF, INF)
+	_high = Vector2(-INF, -INF)
+	for corner: Vector2 in [Vector2(-BOX, -BOX), Vector2(BOX, -BOX), Vector2(-BOX, BOX), Vector2(BOX, BOX)]:
+		var there: Vector3 = seat * Vector3(corner.x, 0.0, corner.y)
+		_low = _low.min(Vector2(there.x, there.z))
+		_high = _high.max(Vector2(there.x, there.z))
+	var frame: String = _store.frame_of[id]
+	var storeys: Dictionary = TypedRead.dict(TypedRead.dict_of(_store.frames[frame]), "storeys")
+	var tiles: Dictionary = TypedRead.dict(storeys, str(cell.z))
+	for key: String in tiles:
+		var tx: int = key.get_slice(",", 0).to_int()
+		var tz: int = key.get_slice(",", 1).to_int()
+		if (tx + 1) * _store.tile < _low.x or tx * _store.tile > _high.x or (tz + 1) * _store.tile < _low.y or tz * _store.tile > _high.y:
+			continue
+		_tiles.append(["%d/%s/%d/%s" % [_store.get_instance_id(), frame, cell.z, key], TypedRead.arr(tiles, key)])
+
+func _run(_index: int) -> void:
+	var begun: int = Time.get_ticks_usec()
+	var low: Vector2 = _low - Vector2(BUCKET_MARGIN, BUCKET_MARGIN)
+	var high: Vector2 = _high + Vector2(BUCKET_MARGIN, BUCKET_MARGIN)
+	for tile: Array in _tiles:
+		var cells: Dictionary = _soup(_store, tile[0], tile[1])
+		for cell: Vector2i in cells:
+			if (cell.x + 1) * BUCKET < low.x or cell.x * BUCKET > high.x or (cell.y + 1) * BUCKET < low.y or cell.y * BUCKET > high.y:
+				continue
+			var world: PackedVector3Array = cells[cell]
+			for first: int in range(0, world.size(), 3):
+				_keep(_back * (world[first] + _lift), _back * (world[first + 1] + _lift), _back * (world[first + 2] + _lift))
+	_measure()
+	work_usec = Time.get_ticks_usec() - begun
+
+static func _soup(store: TileStore, key: String, row: Array) -> Dictionary:
+	_soups_lock.lock()
+	var found: Dictionary = _soups.get(key, {})
+	_soups_lock.unlock()
+	if not found.is_empty():
+		return found
+	var lists: Dictionary = {}
+	var decoded: Dictionary = TileStore.decode_tile(store.section(row), store, [TileStore.GEOMETRY] as Array[int], _unpack)
+	for one: Array in (decoded.get(TileStore.GEOMETRY, {}) as Dictionary).get("batches", []):
+		if not CaveShellMeshes.BATCH_OF.get(store.material_key(int(one[1])), -1) in DRAWN:
+			continue
+		_bin_batch(store, one[2], lists)
+	for cell: Vector2i in lists:
+		var list: Array = lists[cell]
+		found[cell] = PackedVector3Array(list)
+	_soups_lock.lock()
+	_soups[key] = found
+	while _soups.size() > TILES_KEPT:
+		_soups.erase(_soups.keys()[0])
+	_soups_lock.unlock()
+	return found
+
+static func _unpack(raw: PackedByteArray, at: int, points: int, count_indices: int, layer_count: int,
+		base: Vector3i, flags: int, _uv_base: Vector2i, _uv2_base: Vector2i) -> Array:
+	return [raw, at, points, count_indices, layer_count, base, flags]
+
+static func _bin_batch(store: TileStore, packed: Array, lists: Dictionary) -> void:
+	var raw: PackedByteArray = packed[0]
+	var at: int = packed[1]
+	var points: int = packed[2]
+	var count: int = packed[3]
+	var layers: int = packed[4]
+	var flags: int = packed[6]
+	var stride: int = 11 + layers + (4 if flags & TileStore.HAS_UV != 0 else 0) + (4 if flags & TileStore.HAS_UV2 != 0 else 0)
+	var vertices: PackedVector3Array = TileStore.positions(raw, at, points, packed[5])
+	var index: PackedInt32Array = TileStore.indices(raw, at + points * stride, count, points)
+	if index.size() != count:
+		store.fault("a batch's triangles name points it does not have")
+		return
+	for first: int in range(0, count, 3):
+		var a: Vector3 = vertices[index[first]]
+		var b: Vector3 = vertices[index[first + 1]]
+		var c: Vector3 = vertices[index[first + 2]]
+		var cell := Vector2i(floori((a.x + b.x + c.x) / (3.0 * BUCKET)), floori((a.z + b.z + c.z) / (3.0 * BUCKET)))
+		if not lists.has(cell):
+			lists[cell] = []
+		var list: Array = lists[cell]
+		list.append(a)
+		list.append(b)
+		list.append(c)
+
+func _keep(a: Vector3, b: Vector3, c: Vector3) -> void:
+	if minf(a.x, minf(b.x, c.x)) > BOX or maxf(a.x, maxf(b.x, c.x)) < -BOX \
+			or minf(a.z, minf(b.z, c.z)) > BOX or maxf(a.z, maxf(b.z, c.z)) < -BOX \
+			or minf(a.y, minf(b.y, c.y)) > BOX_HIGH or maxf(a.y, maxf(b.y, c.y)) < BOX_LOW:
+		return
+	var front: Vector3 = (c - a).cross(b - a)
+	_points.append(a)
+	_points.append(b)
+	_points.append(c)
+	_facing.append(Vector2(front.x, front.z))
+
+func _measure() -> void:
+	var found: Array[Dictionary] = []
+	for x: float in ORIGINS:
+		for z: float in ORIGINS:
+			if _field.depth_at(x, z) < ORIGIN_DEPTH:
+				continue
+			var from := Vector2(x, z)
+			var floor_y: float = _field.floor_at(x, z)
+			var eye: float = snappedf(floor_y + EYE, EYE_STEP)
+			for bearing: int in range(BEARINGS):
+				var seat: Dictionary = _seat(from, bearing, eye, floor_y)
+				if not seat.is_empty():
+					found.append(seat)
+	found.sort_custom(_better)
+	var tries: int = 0
+	for candidate: Dictionary in found:
+		if seats.size() >= MOST or tries >= MOST_TRIES:
+			break
+		if _crowded(candidate["position"]):
+			continue
+		tries += 1
+		var exact: Dictionary = _seat(candidate["from"], candidate["bearing"], float(candidate["position"].y) + EYE, candidate["floor"])
+		if not exact.is_empty() and not _crowded(exact["position"]):
+			seats.append(exact)
+	_points = PackedVector3Array()
+	_facing = PackedVector2Array()
+	_slices.clear()
+	_bins.clear()
+
+func _crowded(at: Vector3) -> bool:
+	for seat: Dictionary in seats:
+		var other: Vector3 = seat["position"]
+		if Vector2(at.x - other.x, at.z - other.z).length() < APART:
+			return true
+	return false
+
+static func _better(a: Dictionary, b: Dictionary) -> bool:
+	if not is_equal_approx(a["corner"], b["corner"]):
+		return float(a["corner"]) > float(b["corner"])
+	var first: Vector3 = a["position"]
+	var second: Vector3 = b["position"]
+	return first.x < second.x if not is_equal_approx(first.x, second.x) else first.z < second.z
+
+static func _way(bearing: int) -> Vector2:
+	var angle: float = TAU * bearing / BEARINGS
+	return Vector2(sin(angle), cos(angle))
+
+func _seat(from: Vector2, bearing: int, eye: float, floor_y: float) -> Dictionary:
+	var way: Vector2 = _way(bearing)
+	var along := Vector2(-way.y, way.x)
+	if _cast(eye, posmod(bearing - QUARTER, BEARINGS), from) < HALF or _cast(eye, posmod(bearing + QUARTER, BEARINGS), from) < HALF:
+		return {}
+	var hits: Array[float] = []
+	var nearest: float = INF
+	for share: float in ACROSS:
+		var hit: float = _cast(eye, bearing, from + along * HALF * share)
+		hits.append(hit)
+		nearest = minf(nearest, hit)
+	var reach: float = nearest - STAND_OFF
+	if reach < NEAREST or reach >= FARTHEST or hits[0] - reach > END_GAP or hits[ACROSS.size() - 1] - reach > END_GAP:
+		return {}
+	var corner: float = 0.0
+	for index: int in range(1, ACROSS.size() - 1):
+		corner = maxf(corner, hits[index] - reach)
+	var seat: Vector2 = from + way * reach
+	if corner > MIDDLE_GAP or seat.length() > IN_ROOM:
+		return {}
+	for side: float in [-FOOT_SIDE, 0.0, FOOT_SIDE]:
+		var foot: Vector2 = seat - way * FOOT_BACK + along * side
+		if absf(_field.floor_at(foot.x, foot.y) - floor_y) > FOOT_STEP or _field.depth_at(foot.x, foot.y) < FOOT_DEPTH:
+			return {}
+	for share: float in ACROSS:
+		var under: float = _cast(eye - LOW_DROP, bearing, from + along * HALF * share) - reach
+		if under < LOW_BURIED or (absf(share) == 1.0 and under > LOW_GAP):
+			return {}
+	var stand: Vector2 = seat - way * FOOT_BACK
+	return {"position": Vector3(seat.x, _field.floor_at(stand.x, stand.y), seat.y), "out": Vector3(-way.x, 0.0, -way.y),
+		"corner": corner, "from": from, "bearing": bearing, "floor": floor_y}
+
+func _slice(height: float, key: int) -> PackedFloat32Array:
+	if _slices.has(key):
+		return _slices[key]
+	var lines := PackedFloat32Array()
+	for index: int in range(_facing.size()):
+		var a: Vector3 = _points[index * 3]
+		var b: Vector3 = _points[index * 3 + 1]
+		var c: Vector3 = _points[index * 3 + 2]
+		var over_a: bool = a.y >= height
+		var over_b: bool = b.y >= height
+		var over_c: bool = c.y >= height
+		if over_a == over_b and over_b == over_c:
+			continue
+		var lone: Vector3 = a
+		var one: Vector3 = b
+		var two: Vector3 = c
+		if over_b != over_a and over_b != over_c:
+			lone = b
+			one = c
+			two = a
+		elif over_c != over_a and over_c != over_b:
+			lone = c
+			one = a
+			two = b
+		var first: Vector3 = lone.lerp(one, (height - lone.y) / (one.y - lone.y))
+		var second: Vector3 = lone.lerp(two, (height - lone.y) / (two.y - lone.y))
+		var front: Vector2 = _facing[index]
+		lines.append_array(PackedFloat32Array([first.x, first.z, second.x, second.z, front.x, front.y]))
+	_slices[key] = lines
+	return lines
+
+func _binned(height: float, bearing: int) -> Array:
+	var key: int = roundi(height * 1000.0)
+	var asked := Vector2i(key, bearing)
+	if _bins.has(asked):
+		return _bins[asked]
+	var way: Vector2 = _way(bearing)
+	var along := Vector2(-way.y, way.x)
+	var bins: Array = []
+	bins.resize(BINS)
+	for index: int in range(BINS):
+		bins[index] = []
+	var lines: PackedFloat32Array = _slice(height, key)
+	for at: int in range(0, lines.size(), 6):
+		if lines[at + 4] * way.x + lines[at + 5] * way.y >= 0.0:
+			continue
+		var first := Vector2(lines[at], lines[at + 1])
+		var second := Vector2(lines[at + 2], lines[at + 3])
+		var s0: float = first.dot(along)
+		var s1: float = second.dot(along)
+		var t0: float = first.dot(way)
+		var t1: float = second.dot(way)
+		var line: Vector4 = Vector4(s0, s1, t0, t1) if s0 <= s1 else Vector4(s1, s0, t1, t0)
+		var from: int = clampi(floori(line.x / BIN) + (BINS >> 1), 0, BINS - 1)
+		var to: int = clampi(floori(line.y / BIN) + (BINS >> 1), 0, BINS - 1)
+		for index: int in range(from, to + 1):
+			(bins[index] as Array).append(line)
+	_bins[asked] = bins
+	return bins
+
+func _cast(height: float, bearing: int, from: Vector2) -> float:
+	var way: Vector2 = _way(bearing)
+	var s: float = from.dot(Vector2(-way.y, way.x))
+	var t: float = from.dot(way)
+	var best: float = INF
+	for line: Vector4 in _binned(height, bearing)[clampi(floori(s / BIN) + (BINS >> 1), 0, BINS - 1)]:
+		if s < line.x or s > line.y or line.y - line.x < 0.000001:
+			continue
+		var run: float = lerpf(line.z, line.w, (s - line.x) / (line.y - line.x)) - t
+		if run > 0.0 and run < best:
+			best = run
+	return best

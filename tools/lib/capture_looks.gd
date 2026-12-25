@@ -285,14 +285,13 @@ func dump_webs(ids: PackedStringArray) -> PackedStringArray:
 				continue
 			count += 1
 			lines.append(web_line(id, holder as Node3D, meshes, trees))
-			var field: CaveRoomField = CaveRoomField.of(view)
-			if field != null:
-				var seat: Vector3 = view.to_local((holder as Node3D).global_position)
-				var rock: float = field.top_near(seat.x, seat.z) - seat.y
-				lines.append("  drawn rock top near it: %.2f above its seat (field tops %d)" % [rock, field.tops.size()])
 			if count == 1:
 				lines.append("  drawn near the first web: " + "; ".join(drawn_around((holder as Node3D).global_position + Vector3.UP * 2.5)))
 		lines.append("webs %s: %d drawn" % [id, count])
+		var measured: CaveWebSeats = CaveWebSeats.of(view)
+		if measured != null:
+			lines.append("  measured from inside: %d seats, %d us on the main thread, %d us on a worker" % [measured.seats.size(),
+				measured.main_usec, measured.work_usec])
 	return lines
 
 func drawn_around(from: Vector3) -> PackedStringArray:
@@ -303,7 +302,8 @@ func drawn_around(from: Vector3) -> PackedStringArray:
 			continue
 		var world: AABB = item.global_transform * item.get_aabb()
 		if world.grow(3.0).has_point(from):
-			found.append("%s %s/%s faces %d box %.1f,%.1f,%.1f size %.1f,%.1f,%.1f" % [item.get_class(), str(app.window.get_path_to(item)).get_slice("/", 0), item.name, (item as MeshInstance3D).mesh.get_faces().size() / 3 if item is MeshInstance3D and (item as MeshInstance3D).mesh != null else -1,
+			found.append("%s %s/%s faces %d box %.1f,%.1f,%.1f size %.1f,%.1f,%.1f" % [item.get_class(), str(app.window.get_path_to(item)).get_slice("/", 0), item.name,
+					(item as MeshInstance3D).mesh.get_faces().size() / 3 if item is MeshInstance3D and (item as MeshInstance3D).mesh != null else -1,
 				world.position.x, world.position.y, world.position.z, world.size.x, world.size.y, world.size.z])
 	return found
 

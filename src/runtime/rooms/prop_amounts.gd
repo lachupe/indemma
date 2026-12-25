@@ -119,7 +119,7 @@ static func strewn_on_holds(room: MapRoomView, sides: Array[Dictionary], spec: D
 		var walled: Dictionary = on_nearest_wall(room, slot, float(spec.get("footprint", 0.5)) + 0.05)
 		var radius: float = MapProps.HELD_ENDS
 		if not walled.is_empty() and MapProps.walled_slot(room, walled) and PropSlots.clear_of_opening(room, sides, walled, radius) \
-				and PropSlots.usable(room, walled, spec, taken) and CaveRoomField.rock_at_ends(room, walled, radius):
+				and PropSlots.usable(room, walled, spec, taken):
 			if not ceiling.is_empty() and PropSlots.held_top(room, ceiling[0], ceiling[1], walled) - PropSlots.HEAD_HEIGHT >= PropSlots.HUNG_LEAST:
 				walled["hang_clear"] = PropSlots.HEAD_HEIGHT
 			return walled

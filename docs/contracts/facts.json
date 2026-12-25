@@ -18981,6 +18981,27 @@
    "ticket": "FIX.1569",
    "state": "open",
    "drawn_check": "tests/test_room_materials.py (each layer in turn holds the value that must count over every layer below it, and each reader of a floor or a state is asked for it)"
+  },
+  {
+    "id": "props.web_seat",
+    "sees": "where a cobweb or cocoon hangs in a cave shell room: only where both upper ends of the drawn sheet reach the shell's own drawn wall or top triangles, seen from the room's walked floor; a room with no such face draws none",
+    "stage": "game runtime",
+    "owner": "src/runtime/rooms/cave_web_seats.gd:CaveWebSeats",
+    "record": "",
+    "readers": [
+      "src/runtime/rooms/map_props.gd",
+      "src/runtime/rooms/room_build.gd",
+      "src/runtime/world/room_ladder.gd",
+      "tools/lib/capture_looks.gd"
+    ],
+    "mirrors": [],
+    "forbid": [],
+    "guards": [
+      "tests/cobweb_holds_smoke.gd"
+    ],
+    "drawn_check": "tests/cobweb_holds_smoke.gd check_cave_shell() (made-up cave shell stores: the drawn webs' upper ends lie on the shell's drawn face, none behind it, none where no wall is in reach)",
+    "ticket": "FIX.1708",
+    "state": "settled"
   }
  ],
  "mirror_phrases": {
