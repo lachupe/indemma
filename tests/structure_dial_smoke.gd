@@ -1512,7 +1512,9 @@ func settlement_rule() -> void:
 		"rooms": {"117063": "away", "117097": "away"}}
 	var surface := preload("res://src/shared/map/world_surface.gd").new()
 	surface.read_sockets({"list": [row]})
-	var layout := MapLayout.new(MapCatalogue.new())
+	var town := MapCatalogue.new()
+	town.derived_set(BuildingIndex.PLANS, "small_drawable gem.bree", true)
+	var layout := MapLayout.new(town)
 	layout.ground = GroundHeight.new()
 	layout.ground.land.surface = surface
 	for road: String in ["117097", "117063"]:
