@@ -55,3 +55,13 @@ Asked "may I run one trial bake per bake window, on the finished merge?", the us
 arch beside a landing, and no machine is rented without the user's word. This is the exception to the rule of 2026-12-06; it goes into docs/manual/landing.md with the code.
 - The machine must let bake steps run sealed (bwrap). The rented container refuses it (test_step_folders, 2026-12-25), so its trials run unsealed.
 - nb1300 stopped in step 10 because that step read a file it had not declared (a58e01f9b8). Only a sealed trial shows such a stop.
+
+## Note 2026-12-25 15:00: built, reviewed twice, handed over
+
+tools/bake-191-trial-1225 @ 6da70eb825 (`python3 -m bake.look_ahead trial`), asked for landing as message bf64daa72841; needs no bake. No landing gate ran on it.
+- First review HOLD: from a plain shell no step held (the release's hash seed was not set), and from another map folder 20 of 37 did not. Both mended.
+  On the done.json of the failed run 20261225-134845: 0 steps held before, 25 after; the other 17 name data or declared inputs.
+- Second review LAND. Its open point, steps that read the map by themselves (transform_edges.py, transform_rooms.py, transform_props.py), is no gap:
+  Catalogue.read() takes rooms alone, and ingest stores every field of every room and exit (mapxml.raw_rooms()), so a changed map wakes them. Read, not run.
+- Known: `--go-on` with another `--map`, or after a begin that broke late, runs more steps than it needs, never fewer.
+- Still to prove: a real trial, its list compared with the stops of its bake. It waits for a free machine whose sandbox works. Unrun until then.
