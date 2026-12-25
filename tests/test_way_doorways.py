@@ -10,7 +10,7 @@ from unittest import mock
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.shared import grid, way_shape as ws  # noqa: E402
-from bake.ways import ground_placed, placed_ways, room_slots as rs, way_lean, well_ways  # noqa: E402
+from bake.ways import ground_placed, land_ways, placed_ways, way_encode, room_slots as rs, shell_ways, way_lean, well_ways  # noqa: E402
 from tests.test_ground_ways import CaveCatalogue, cave_ways, laid_out  # noqa: E402
 
 
@@ -53,6 +53,30 @@ class Doorways(unittest.TestCase):
         with mock.patch.object(way_lean, "lean"), mock.patch.object(ways, "in_passage", northern_corners_taken):
             up, down = ways.placed_own("1")["up"], ways.placed_own("2")["down"]
         self.assertEqual(down["at"], up["at"])
+
+    def test_a_way_left_on_a_doorway_is_told_by_name(self):
+        said, ways = [], shaft(True)
+        rows = {"1": {"up": way_encode.encode("up", self.up(False))}}
+        land_ways.doorways_told(ways, rows, said.append)
+        self.assertEqual(len(said), 1)
+        self.assertRegex(said[0], "room 1, its way up .* a doorway of room 2$")
+        del said[:]
+        land_ways.doorways_told(ways, {"1": {"up": way_encode.encode("up", self.up(True))}}, said.append)
+        self.assertEqual(said, [])
+
+    def leant(self, upper_doorway):
+        ways, shut = shaft(upper_doorway), [False] * 4
+        spot = rs.place_in_slot("climb", "up", "ne", shell_ways.shell_depths(shut), shut)
+        result = {"up": dict(spot, way="climb", placed_by="shell", shell_rule=True)}
+        with mock.patch.object(way_lean, "face_sides", return_value=[False, True, False, False]):
+            way_lean.lean(ways, "1", result, {}, shut)
+        return spot, result["up"]
+
+    def test_a_climb_is_not_moved_to_a_wall_below_a_doorway(self):
+        _spot, leant = self.leant(False)
+        self.assertTrue(crosses_the_north_doorway(leant), leant["at"])
+        spot, kept = self.leant(True)
+        self.assertEqual(kept["at"], spot["at"])
 
 
 if __name__ == "__main__":
