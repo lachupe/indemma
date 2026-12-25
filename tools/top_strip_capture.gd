@@ -1,5 +1,6 @@
 extends SceneTree
 
+const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const SIZES: Array[Vector2i] = [Vector2i(1920, 1080), Vector2i(1280, 720)]
 const NIGHT: StringName = &"night"
 const SHOTS: Array[StringName] = [&"day", NIGHT]
@@ -8,13 +9,12 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
-	var out: String = "user://top_strip_capture"
-	for argument: String in OS.get_cmdline_user_args():
-		if argument.begins_with("--out="):
-			out = argument.substr(6)
+	var out: String = HeadlessWorld.argument("out", "user://top_strip_capture")
 	DirAccess.make_dir_recursive_absolute(out)
 	create_timer(300.0).timeout.connect(func() -> void: quit(2))
-	var app: MapExplorer = load("res://scenes/world.tscn").instantiate()
+	var app: MapExplorer = HeadlessWorld.open_world(self, "top_strip_capture")
+	if app == null:
+		return
 	app.auto_load = false
 	app.persist_settings = false
 	var link := OfflineLink.new()

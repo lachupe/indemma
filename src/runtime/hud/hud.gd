@@ -101,6 +101,7 @@ var console: ConsolePanel
 var session_open: Callable
 var panels_shown: bool = true
 var notice_left: float = 0.0
+var bottom_span := Vector2.ZERO
 var grip := DockGrip.new()
 var room_grips: Array[DockGrip] = []
 var log_grips: Array[DockGrip] = []
@@ -877,6 +878,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 
 	var bar_left: float = log_right + margin
 	var bar_width: float = corner_left - margin - bar_left
+	bottom_span = Vector2(bar_left, corner_left - margin)
 	var bar_height: float = place_bars(bar_width, bar_width * 0.5 if covered else size.x * 0.5 - bar_left)
 	bars.position = Vector2(bar_left, size.y - BOTTOM_INSET - bar_height)
 	if covered:

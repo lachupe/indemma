@@ -188,7 +188,10 @@ goes to MUME; a `#command` is the client's and may drive the interface.
 
 `InputBindings` (`src/runtime/hud/input_bindings.gd`, `hud.bindings`) is the one resolver. It turns an input's name
 into a key code or a mouse button ("F5", "Ctrl+Keypad 8", "Comma", "Shift+W+E", "Double Left on mob"; keypad digits
-by position, so Num Lock does not matter; a chord matches only with exactly its modifiers), lays the layers and
+by position, so Num Lock does not matter; "Physical NAME", as "Physical QuoteLeft", is the key standing where NAME
+stands on a US keyboard, whatever the layout prints there, and in play it waits while a text field has the keyboard;
+where a key answers to both its symbol and its place the higher layer takes it, within one layer the symbol; a chord
+matches only with exactly its modifiers), lays the layers and
 answers `command_for(context, event)`, `pad_command()` (the play keypad keys, read ahead of the GUI), `mouse_binding()`,
 `hint(command)` / `chords_of(command)` (the key bound exactly to a command, after trimming and whitespace normalising,
 before alias expansion: a key bound to an alias shows on no menu entry) and `entries()` (the keys window's list). It
@@ -248,7 +251,7 @@ answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers
 - `system/keys.txt` ships every key: the keypad by compass (`Keypad 8=north`), the letters by the camera
   (`W=#walk forward`), Alt the ghost (`#ghost`), Ctrl+Shift+keypad `escape <dir>`, keypad 0 `flee`, keypad 5 `#peek exits`,
   `hold:Space=#aim flee` (run on release; held with a left click it escapes towards the room instead and does not run), Tab
-  `#target next`, keypad 9 `look`, Ctrl, Alt and Shift+keypad open, close and set `$door` that way, F1 `hit $target`, F5–F8 `$door`; the slots ship with no key (`#bind 1=#slot 1`; a key follows what stands on
+  `#target next`, keypad 9 `look`, Ctrl, Alt and Shift+keypad open, close and set `$door` that way, F1 `kill $target`, F5–F8 `$door`; the slots ship with no key (`#bind 1=#slot 1`; a key follows what stands on
   the cell), the followers' orders on Ctrl+F keys (`order $follower assist`), the windows (`M=#window map`,
   `I=#window inventory`), the clicks (`Left on mob=#select $mob`), the Prompted bindings (`T=#prompt -pick=tellers tell: tell $0`).
 - The keys window, `#bind` and a hand edit write `config/core.txt` or the character's file; a later file takes an input
@@ -426,7 +429,7 @@ or cut off when the window loses the keyboard, a dialog or text field takes it, 
 and the last other one chosen; with the modifier held each further tap steps (`CycleStrip` shows the list beside the
 setting, the candidate marked) and the modifier's release commits; Escape while the strip shows cancels. A list's
 setting owns it and applies the choice with its own command (`view`: `#mode`; `mood`, `cast`, `alert`: `#change`);
-Ctrl+L is `#cycle view` and Ctrl+M `#cycle mood`; the effort and the alertness ship with no key (FEAT.670). What a held key shows is `Peeks`' (`#peek NAME`, a row
+Ctrl+L is `#cycle view`, Ctrl+H `#cycle mood`, Ctrl+J `#cycle cast`; the alertness ships with no key (FEAT.670, FEAT.780). `H` and `J` are `#change mood swap` and `#change cast swap` (`ModeBadges.swap_mood()`, and `StatsBar.swap_effort()`, which a click on the effort cell runs too). What a held key shows is `Peeks`' (`#peek NAME`, a row
 `{name, show_after, min_show, max_show, spoiled_by_other_key, show, hide}`): Alt's `#peek reveal` shows the key hints
 after Game › Key hints' time, the left Alt only. The keys window marks the keys a combo turns to on-release, on their
 rows and at the top of its Combos.

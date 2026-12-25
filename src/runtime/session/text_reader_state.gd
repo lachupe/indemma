@@ -599,7 +599,9 @@ func feed_terminal(text: String, go_ahead: bool = false) -> void:
 	if not raw_lines.is_empty() and raw_lines[-1].is_empty():
 		raw_lines.resize(raw_lines.size() - 1)
 	var saw_pager_prompt: bool = false
-	for raw_line: String in raw_lines:
+	var prompt_at: int = raw_lines.size() - 1 if go_ahead and ExamineCapture.is_prompt(AnsiText.plain(raw_text)) else -1
+	for index: int in range(raw_lines.size()):
+		var raw_line: String = raw_lines[index]
 		var line: String = AnsiText.plain(raw_line)
 		var trimmed: String = line.strip_edges()
 		if trimmed.is_empty():
@@ -617,7 +619,7 @@ func feed_terminal(text: String, go_ahead: bool = false) -> void:
 			saw_pager_prompt = true
 			_on_pager_prompt(pager_info)
 			continue
-		if _looks_like_prompt(trimmed):
+		if index == prompt_at:
 			_finish_capture_on_prompt()
 			continue
 		if _capturing_mode in ["board_list", "doc", "help_subjects"] or pager_active:
@@ -839,7 +841,7 @@ func _commit_board_list(streaming: bool = false) -> void:
 		if empty_note.is_empty() and not info_lines.is_empty():
 			empty_note = info_lines[-1]
 		if empty_note.is_empty():
-			return
+			empty_note = "No posts"
 	var meta: Dictionary = _default_list_meta(_pending_list_mode, _pending_list_label)
 	meta["paging"] = streaming
 	meta["empty_note"] = empty_note
@@ -1034,14 +1036,6 @@ static func _keyword_for_fixture(label: String, kind_name: String) -> String:
 				return kw
 		return "sign"
 	return "board"
-
-static func _looks_like_prompt(trimmed: String) -> bool:
-	if trimmed.length() < 2 or trimmed.length() > 80:
-		return false
-	if not trimmed.ends_with(">"):
-		return false
-	return trimmed.find("HP:") >= 0 or trimmed.find("Mana:") >= 0 or trimmed.find("Move:") >= 0 \
-		or trimmed.begins_with("o ") or trimmed.begins_with("* ") or trimmed.begins_with(")") or trimmed.begins_with("!")
 
 static func _first_int_near(lower: String, from_idx: int) -> int:
 	var tail: String = lower.substr(from_idx)
