@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "Bugfixing"
 ---
 
 # FIX.1710 — Shaft heads and stair heads in the open stand on a rock foot: their room's floor lies above the land (22 places)
