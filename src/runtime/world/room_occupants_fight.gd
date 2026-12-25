@@ -9,6 +9,7 @@ const LINE_GAP: float = 1.95
 const LEAST_GAP: float = 1.45
 const GAPS: Array[float] = [1.0, 0.75, 0.53, 0.45]
 const PACKED: int = 4
+const SHUT: int = 5
 const DECK_FLANK: float = 1.6
 const FLANK_GAP: float = 2.0
 const FILE_PITCH: float = 1.5
@@ -355,6 +356,9 @@ static func tries_of(occ: RoomOccupants, deck: Deck, ways: Array[Vector3], by_pl
 		if by_player and hit:
 			for way: Vector3 in ways:
 				add_shifts(tries, way)
+		if spill:
+			for way: Vector3 in ways:
+				tries.append(Try.new(way, SHUT, 0))
 	var held: Field = occ.field
 	if relevelled or held == null or held.by_player != by_player or (deck == null) != (held.deck == null) \
 			or (by_player and held.player_first != (hit and (deck == null or held.shift == 0))):
@@ -372,6 +376,8 @@ static func add_shifts(tries: Array[Try], way: Vector3) -> void:
 static func line_gap(occ: RoomOccupants, field: Field) -> float:
 	if field.dense:
 		return occ.spacing()
+	if field.close == SHUT:
+		return maxf(rank_of(occ), occ.person_room())
 	return maxf(LINE_GAP * GAPS[field.close] * occ.unit(), LEAST_GAP * occ.spacing())
 
 static func half_width(occ: RoomOccupants, muster: Muster, first: bool) -> float:
