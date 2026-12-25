@@ -10,6 +10,7 @@ verification: {"scenario": "Both smokes pass on main on the rented machine"}
 topic_plan: "self"
 fast_check: "map_report_smoke, overlay_provenance_smoke"
 deep_check: "landing gate"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "ab706a2e74", "verdict": "land", "check": ["map_report_smoke", "overlay_provenance_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1695.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1695 — Two smokes are red on main: map_report_smoke counts two doubly claimed cells, overlay_provenance_smoke finds no baked looks
@@ -46,3 +47,14 @@ Next action: read which second place is claimed twice, and look for `look` in th
 ## Note 2026-12-25
 
 In work since 2026-12-25 04:25: branch fix/1695-red-smokes-1225, a worker of the Bugfixing session.
+
+## Independent review 2026-12-25 · ab706a2e74 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: ab706a2e74
+- verdict: land
+- check: map_report_smoke, overlay_provenance_smoke
+- source: storage/topics/bugfixing-1224b/review-independent-1695.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
