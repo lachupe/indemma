@@ -93,27 +93,31 @@ static func room_well(catalogue: MapCatalogue, id: String, storey: int, origin: 
 	return found
 
 static func ways_up_cuts(catalogue: MapCatalogue, space: StringName, storeys: Array, origin: Vector3i) -> Array[Dictionary]:
-	var found: Array[Dictionary] = []
-	for way: Array in _ways_up_of(catalogue, space, origin):
-		if way[0] in storeys:
-			found.append_array(way[1])
-	return found
-
-static func _ways_up_of(catalogue: MapCatalogue, space: StringName, origin: Vector3i) -> Array:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
 	var stamp: Array = [catalogue.layout.version, origin, policy.map_revision if policy.enabled else -1]
 	var held: Dictionary = catalogue.get_meta(HELD_WAYS, {})
 	var known: Array = held.get(space, [])
-	if not known.is_empty() and known[0] == stamp:
-		return known[1]
-	var ways: Array = []
+	if known.is_empty() or known[0] != stamp:
+		known = [stamp, {}]
+		held[space] = known
+		catalogue.set_meta(HELD_WAYS, held)
+	var by_storey: Dictionary = known[1]
+	_hold_ways_up(catalogue, space, storeys.filter(func(storey: int) -> bool: return not by_storey.has(storey)), origin, by_storey)
+	var found: Array[Dictionary] = []
+	for storey: int in storeys:
+		found.append_array(by_storey[storey])
+	return found
+
+static func _hold_ways_up(catalogue: MapCatalogue, space: StringName, storeys: Array, origin: Vector3i, by_storey: Dictionary) -> void:
+	if storeys.is_empty():
+		return
+	for storey: int in storeys:
+		var none: Array[Dictionary] = []
+		by_storey[storey] = none
 	for id: String in SpaceRead.members_of(catalogue.layout, space):
-		var cuts: Array[Dictionary] = way_up_cut(catalogue, id, origin)
-		if not cuts.is_empty():
-			ways.append([catalogue.layout.storey_of(id), cuts])
-	held[space] = [stamp, ways]
-	catalogue.set_meta(HELD_WAYS, held)
-	return ways
+		var storey: int = catalogue.layout.storey_of(id)
+		if storey in storeys:
+			(by_storey[storey] as Array[Dictionary]).append_array(way_up_cut(catalogue, id, origin))
 
 static func way_up_cut(catalogue: MapCatalogue, id: String, origin: Vector3i) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
