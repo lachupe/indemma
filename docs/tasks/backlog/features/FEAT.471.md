@@ -1,13 +1,11 @@
 ---
 id: "FEAT.471"
 kind: "feature"
-status: "done"
+status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
-closed: "2026-12-25"
 ---
 
 # FEAT.471 — ADR 0223 slice 6: the net_edge contract rule (no network parsing outside the decoders)
