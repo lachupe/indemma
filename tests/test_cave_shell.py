@@ -67,6 +67,12 @@ class Rules(unittest.TestCase):
                       [("1", "2"), ("2", "3"), ("3", "4")])
             self.assertEqual(broken(StoreyField(p, 0)), {}, owner)
 
+    def test_a_natural_caves_wall_keeps_its_hollows_away_from_openings_and_tunnels(self):
+        for x, y in ((10, 10), (23, 7), (41, 30)):
+            f = StoreyField(place([room(1, x, y, ceiling=6.0)]), 0)
+            v = mesh.build(f)["walls"][0]
+            self.assertGreater(float(f(v[:, 0], -v[:, 2]).max()), 0.2, (x, y))
+
     def test_a_wall_faces_the_room_and_an_exit_has_none(self):
         q = CaveQuery(StoreyField(place([room(1, 10, 10), room(2, 11, 10)], [("1", "2")]), 0))
         spot = q.wall_spot("1", "w")
