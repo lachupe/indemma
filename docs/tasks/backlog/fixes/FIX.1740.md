@@ -21,8 +21,8 @@ Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/fa
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Walking out of 101335 east, the figure passes through the drawn opening.
+- No caller of the cell middle is left where a baked way window exists.
 
 ## Validation
 
@@ -49,3 +49,7 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-25
 
 Left over from FIX.1719 (way windows stood off their drawn openings), found by its worker, not asked for by the user. src/runtime/app/walker.gd (147, 463, 464), src/runtime/features/far_ways.gd:210 and src/runtime/world/model_footing.gd (119, 536) use RectIndex.door_local, the middle of one cell of the side; in large rooms the opening is elsewhere (101335 east about 41 units off). They should read the baked way window. Also: 113436 east and 37909 south, where the entrance row and the way window disagree. Follows FIX.1719's bake.
+
+## Capture
+
+Capture rooms: 101335
