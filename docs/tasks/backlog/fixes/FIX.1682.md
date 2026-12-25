@@ -46,3 +46,9 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Request picture
+
+- request 4329683b6fabf8210fca4ba1e028da4f, 2026-12-24T23:35:51Z, room 11794 Brushy Grassland
+- the user: "The door is too big for the hut"
+- picture: `<keep>/finds/request-pictures/4329683b6fabf8210fca4ba1e028da4f.webp` (a full-height arched door, taller than the whole hut it stands on)
