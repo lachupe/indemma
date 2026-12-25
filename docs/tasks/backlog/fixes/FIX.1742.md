@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "plant_colour_smoke runs to its end and judges the colours"}
 topic_plan: "self"
 fast_check: "plant_colour_smoke"
 deep_check: "landing gate; pictures where a room is named"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1742-plant-colour-test-1225"
+worktree: "mume3d-bf-1742"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1742", "branch": "fix/1742-plant-colour-test-1225", "started": "2026-12-25T18:09:53Z"}
 ---
 
 # FIX.1742 — Red on main: plant_colour_smoke ends in a script error (no 'parts' on a Dictionary), so plant colours are unchecked
