@@ -278,9 +278,14 @@ func _measure() -> void:
 			var floor_y: float = _field.floor_at(x, z)
 			var eye: float = snappedf(floor_y + EYE, EYE_STEP)
 			for bearing: int in range(BEARINGS):
-				var seat: Dictionary = _seat(from, bearing, eye, floor_y)
-				if not seat.is_empty():
-					found.append(seat)
+				var heights: Array[float] = [eye]
+				var hung: float = _hung(from, bearing, eye)
+				if not is_equal_approx(hung, eye):
+					heights.append(hung)
+				for height: float in heights:
+					var seat: Dictionary = _seat(from, bearing, height, floor_y)
+					if not seat.is_empty():
+						found.append(seat)
 	found.sort_custom(_better)
 	var tries: int = 0
 	for candidate: Dictionary in found:
@@ -315,18 +320,28 @@ static func _way(bearing: int) -> Vector2:
 	var angle: float = TAU * bearing / BEARINGS
 	return Vector2(sin(angle), cos(angle))
 
+func _across(from: Vector2, bearing: int, height: float) -> Array[float]:
+	var way: Vector2 = _way(bearing)
+	var along := Vector2(-way.y, way.x)
+	var hits: Array[float] = []
+	for share: float in ACROSS:
+		hits.append(_cast(height, bearing, from + along * HALF * share))
+	return hits
+
+func _hung(from: Vector2, bearing: int, eye: float) -> float:
+	var reach: float = float(_across(from, bearing, eye).min()) - STAND_OFF
+	if reach < NEAREST or reach >= FARTHEST:
+		return eye
+	var stand: Vector2 = from + _way(bearing) * (reach - FOOT_BACK)
+	return snappedf(_field.floor_at(stand.x, stand.y) + EYE, EYE_STEP)
+
 func _seat(from: Vector2, bearing: int, eye: float, floor_y: float) -> Dictionary:
 	var way: Vector2 = _way(bearing)
 	var along := Vector2(-way.y, way.x)
 	if _cast(eye, posmod(bearing - QUARTER, BEARINGS), from) < HALF or _cast(eye, posmod(bearing + QUARTER, BEARINGS), from) < HALF:
 		return {}
-	var hits: Array[float] = []
-	var nearest: float = INF
-	for share: float in ACROSS:
-		var hit: float = _cast(eye, bearing, from + along * HALF * share)
-		hits.append(hit)
-		nearest = minf(nearest, hit)
-	var reach: float = nearest - STAND_OFF
+	var hits: Array[float] = _across(from, bearing, eye)
+	var reach: float = float(hits.min()) - STAND_OFF
 	if reach < NEAREST or reach >= FARTHEST or hits[0] - reach > END_GAP or hits[ACROSS.size() - 1] - reach > END_GAP:
 		return {}
 	var corner: float = 0.0
