@@ -28,7 +28,7 @@ class HandFieldAnswers(unittest.TestCase):
     def test_the_hold_smoke_reads_every_receipt_field(self):
         with open(os.path.join(ROOT, "tests", "hand_edits_hold_smoke.gd"), encoding="utf-8") as handle:
             text = handle.read()
-        block = re.search(r"const RECEIPT_FIELDS: Array\[String\] = \[(.*?)\]", text).group(1)
+        block = re.search(r"const RECEIPT_FIELDS: Array\[String\] = \[(.*?)\]", text, re.S).group(1)
         self.assertEqual(sorted(re.findall(r'"(\w+)"', block)), hr.receipt_fields())
 
     def test_every_schema_field_has_one_answer(self):
