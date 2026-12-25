@@ -5,12 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"visual": "118675's east and north walls show no daylight between their panels from the ticket's cameras"}
 topic_plan: "self"
 fast_check: "a unit test: no far level of a kit wall piece opens more of its face than its finest level"
 deep_check: "pictures of 118675 from the ticket's four cameras"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "cdbcebadcf", "verdict": "land", "check": ["test_wall_kit_culling.py"], "remaining": "land only together with the turned models: store push, provenance, stand-ins, test green on them; pictures of buttress and low textures; the user's look", "source": "storage/topics/bugfixing-1224b/review-independent-1681.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1681-1225"
+worktree: "mume3d-bf-1681"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1681", "branch": "fix/1681-1225", "started": "2026-12-25T13:03:03Z"}
 ---
 
 # FIX.1681 — Open slits between the wall panels of 118675 (Ancient Broken Road), and half of its east wall not drawn
