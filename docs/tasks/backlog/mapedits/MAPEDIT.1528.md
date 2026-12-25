@@ -14,9 +14,10 @@ topic_plan: "self"
 fast_check: "place_by_hand check and layout tests"
 deep_check: "rented run with the instance smokes"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "mapedit/tom-bombadil-1528-1225"
 worktree: "mume3d-tom-1528"
+stage_note: "Applied on the rented machine; spec, hedge line, receipts at 05bc973ada; bake needed; not seen"
 assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-tom-1528", "branch": "mapedit/tom-bombadil-1528-1225", "started": "2026-12-25T02:29:12Z"}
 ---
 
