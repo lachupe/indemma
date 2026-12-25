@@ -5,7 +5,12 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: ["FEAT.330"]
-owner: "unassigned"
+owner: "Performance"
+implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"]
+stage: "in-progress"
+branch: "perf/2-heap-back-1225"
+worktree: "mume3d-heapback"
+assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-heapback", "branch": "perf/2-heap-back-1225", "started": "2026-12-25T17:47:39Z"}
 ---
 
 # PERF.2 — the game fits the machine's memory and never swaps (room buffer from free RAM)
