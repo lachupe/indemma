@@ -64,7 +64,7 @@ This replaces the ticket states of the handover below where they differ. Session
 - The user, 2026-12-24: spend less, finish what is in hand, start no new tickets.
 - Next, proposed: once House Kit's houses and the coming bake are on main, one set of day pictures of the finished street with a character in it, for the look the user is owed after step 6. The largest visible gap there decides the next step.
 
-## Handover, 2026-12-24, late evening
+## Handover, 2026-12-24, late evening (table brought up to date 2026-12-25 05:00)
 
 This replaces the state of the evening and the handover of 2026-12-23 (both in this file's history on `ledger`). Everything is committed
 and pushed, no worker runs. The user asked whether this session can move to another agent. Read `AGENTS.md` first.
@@ -82,31 +82,21 @@ without the user's word. After Bree: gate posts and beams and the limbs (FEAT.66
 | FIX.1467, FIX.1607 turf roofs, exit lines | landed | done | - |
 | FIX.1554 plant colours | landed 2026-12-24 | done | remove worktree `mume3d-plants1554` |
 | FEAT.749 evening windows | landed 2026-12-24 | open | door light and the lamp-shadow trial wait for the user's word; remove worktree `mume3d-land1567` |
-| FEAT.767 thatch roofs | `feat/thatch-roofs-767-1224` @ 8af4df4f59, `mume3d-thatch767` | base is `land/housekit-1224` (tonight's bake). First version cost about 1 ms of GPU time a frame (1.15 to 2.14 ms), so a cheaper one was written; its measurement is queued | see "The roofs" |
-| FEAT.761 floor of the webbed tunnels | `feat/webbed-floor-761-1224` @ a52a8f2134, `mume3d-floor761` | built, mountain pack in the store, not reviewed, not seen in the game | packs on the rented machine, pictures of 106309, 106311, 106510 and 106596; **the user sees 106309 before and after before it lands**; review; gate |
-| FIX.1470 speckled wall pictures | `fix/mural-mipmaps-1470-1224` @ ea09d152e9, `mume3d-murals1470` | reviewed: land with the pack. Bake pushed another murals pack for tonight | after tonight's landing: merge main, `tools/store.sh pull`, `tools/texture_imports.py fix`, push the pack again, landing gate |
-| FIX.1632 modelled field wall | `fix/tharbad-walls-1632-1224` @ 02135b479a, `mume3d-roadbree` | House kit's Tharbad walls merged; no passing Python run, no gate, no picture; fixes after the third review not judged again. For the bake after tonight's | packs on the rented machine; Python tests; gate; pictures; House kit's yard wall of block E; final SHA to Bake |
+| FEAT.767 thatch roofs | `feat/thatch-roofs-767-1224` @ 2b33efe9e3, `mume3d-thatch767` | cheaper version measured: at most 0.03 ms more on the laptop profile; reviewed; the farm yard 11008 looks as before; sheet `<storage>/topics/thatch-767/cost-pics.png` | after House kit's next branch is on main: merge (two small conflicts, `house_kit_crown.gd` and `house_relief.gdshaderinc`: keep both sides), pictures of 11009 and 2389 before and after (they must not change), gate, PLEASE LAND; no bake |
+| FEAT.761 floor of the webbed tunnels | `feat/webbed-floor-761-1224` @ 100765c8cb, `mume3d-floor761` | second weave pictured and good: `<storage>/topics/webbed-floor-761/106309-second-weave.png`, `others-second-weave.png` | **the user sees 106309 before and after first**; then gate, PLEASE LAND; no bake |
+| FIX.1470 speckled wall pictures | landed ea09d152e9 | done | - |
+| FIX.1632 modelled field wall | `fix/tharbad-walls-1632-1224` @ a094629660 and `fix/tharbad-frame-sides-1632-1225` @ c2a44e58fc, `mume3d-roadbree` | both in `merge/bake-1225`; the side probe is clean with the kept world's doorway records renewed (`<storage>/topics/tharbad-1632/probe/renew_edges.py`) | after the bake: the smokes that wait for the new world turn green; pictures of 11502, 11503, 11576 and Tharbad's low walls; triangle count |
 | FIX.1546, BAKE.186 | 520f12416b, e85c5c84b8 | for a coming bake | Bake holds them |
 | FEAT.660 limbs, gate posts and beams | none | limb models in `<storage>/topics/untextured-models-1224/limb/` | after the wall |
 | FIX.1538 Harry's Manor | in v0.3.1 | done | the user's look |
 
 ### The roofs
 
-- Measurement: the newest folder `<storage>/rented/results/shots-thatch-cost-767-1224-*`, files `cost-laptop.log` and `cost-full.log`. The one
-  of 21:38 is the first version. If the connection dropped: `rented.sh fetch RUN`. In the log `alt_shader` is the OLD look and `saved_gpu` is
-  what the new one costs; use only pairs with a steady `base_gpu`. The same run writes pictures (`shots-laptop`, `shots-full`).
-- If it still costs clearly more: cut the noise calls further, before anything else.
-- Then: main after tonight's bake merged in; pictures of 11009 before and after (House kit: the farms' roofs must not change, the user called
-  them "amazing"); smoke `house_roof_detail_smoke`; a review of the new SHA (the first review judged b2fc10b06d, `<storage>/topics/thatch-767/review.md`);
-  landing gate; PLEASE LAND.
-- `shots/thatch-cost-767-1224` is a throwaway branch: delete it afterwards.
 - Offered to the user, not answered: visible rows on the brown shingle roofs too.
 
 ### Waiting for others
 
-- Bake was asked to load the packs of 02135b479a (the wall) and a52a8f2134 (the floor) on the rented machine after tonight's bake (`packs.sh`; the
-  coordinator approved Bake for it). FIX.1470 gets a new pack anyway.
-- House kit's two thrones are in the wall's props pack (ee493c41939c); whichever branch lands first, the other keeps that line.
+- Bake holds the wall and its frame repair for the bake of 2026-12-25 and has the list of tests that must pass on the new world.
 
 ### Seen in Bree by day, not yet worked on
 
