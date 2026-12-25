@@ -117,10 +117,14 @@ func spell_feed_checks(mode: String, from: String, to: String) -> void:
 	var label: String = "%s to %s (%s)" % [from, to, mode]
 	feed.receive("MMapper.Combat.Event", {"kind": "blow", "outcome": "hit", "actor": from, "target": to, "detail": "fireball"})
 	check(shots.sounding() == 0, label + " the flight is silent")
+	var stood: Array[Vector3] = []
+	director.fx.sounded.connect(func(_cue: StringName, phase: StringName, _source: Node3D, _at: Vector3, _facts: Dictionary) -> void:
+		if phase == &"impact" and target != null:
+			stood.append(FxShow.chest_of(target)))
 	await impact(director)
 	var hit: ShotVoices.Voice = voice_for(shots, "spell.fireball")
 	check(hit != null and hit.shot.gain_db == (0.0 if own or received else -6.0), label + " impact gain")
-	check(centred(hit) if received else at_figure(hit, target), label + " impact follows target")
+	check(centred(hit) if received else stood.size() == 1 and at_point(hit, stood[0]), label + " impact sounds where the target stands as it lands")
 	check(shots.sounding() == 1, label + " one sound for the landing")
 	engine.queue_free()
 	await end_fight(room)
@@ -134,9 +138,8 @@ func voice_for(shots: ShotVoices, id: String) -> ShotVoices.Voice:
 func centred(voice: ShotVoices.Voice) -> bool:
 	return voice != null and voice.flat != null and voice.flat.bus == SoundMix.WORLD
 
-func at_figure(voice: ShotVoices.Voice, view: EntityView) -> bool:
-	return voice != null and voice.spot != null and voice.spot.bus == SoundMix.WORLD and view != null \
-		and voice.shot.place.at.is_equal_approx(FxShow.chest_of(view))
+func at_point(voice: ShotVoices.Voice, point: Vector3) -> bool:
+	return voice != null and voice.spot != null and voice.spot.bus == SoundMix.WORLD and voice.shot.place.at.is_equal_approx(point)
 
 func cast_done(feed: CombatFeed, who: String, spell: String) -> void:
 	feed.receive("MMapper.Combat.Event", cast_event("started", who))
