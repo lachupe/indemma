@@ -11,11 +11,12 @@ verification: {"visual": "9655, 12702 and 21562: the stair or shaft head stands 
 topic_plan: "self"
 fast_check: "placement_contract_smoke"
 deep_check: "landing gate and the picture or count named in the verification"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1710-heads-on-rock-1225"
 worktree: "mume3d-bf-joint"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/1710-heads-on-rock-1225", "started": "2026-12-25T13:08:09Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "65a22635ec20", "verdict": "hold", "check": ["placement_contract_smoke"], "remaining": "the player's walk takes the stair's foot on the land; then the bake and pictures", "source": "storage/topics/bugfixing-1224b/review-independent-1710.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1710 — Shaft heads and stair heads in the open stand on a rock foot: their room's floor lies above the land (22 places)
@@ -61,3 +62,16 @@ Found by the census of FIX.1304 (main 56b35d0fab): 15 shaft heads and 7 stair he
 ## Capture
 
 Capture rooms: 9655, 12702, 21562
+
+## Independent review 2026-12-25 · 65a22635ec20 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 65a22635ec20
+- verdict: hold
+- check: placement_contract_smoke
+- remaining: the player's walk takes the stair's foot on the land; then the bake and pictures
+- source: storage/topics/bugfixing-1224b/review-independent-1710.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
