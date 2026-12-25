@@ -1217,8 +1217,8 @@ func knots() -> void:
 		await chain_of_three_sides(place, from_eyes)
 		await one_changes_target(place, from_eyes)
 
-static func ring(ours: int, theirs: int) -> Array[Dictionary]:
-	return [person(ours, "a soldier", theirs), person(theirs, "an orc", ours + 1), person(ours + 1, "a soldier", theirs + 1), person(theirs + 1, "an orc", ours)]
+static func ring(ours: Vector2i, theirs: Vector2i) -> Array[Dictionary]:
+	return [person(ours.x, "a soldier", theirs.x), person(theirs.x, "an orc", ours.y), person(ours.y, "a soldier", theirs.y), person(theirs.y, "an orc", ours.x)]
 
 func knots_apart(fight: Battle, groups: Array[Array]) -> void:
 	var spans: Array[Vector2] = []
@@ -1240,10 +1240,10 @@ func knots_apart(fight: Battle, groups: Array[Array]) -> void:
 		check(between > inside * 1.3, "%s: clearly more room between the knots than inside one: %.2f against %.2f; %s" % [fight.where, between, inside, fight.told()])
 
 func rings_stand_together(place: Place, from_eyes: bool) -> void:
-	var fight: Battle = await battle(place, from_eyes, ring(100, 200) + ring(102, 202), "two rings of four")
-	knots_apart(fight, [[100, 101, 200, 201], [102, 103, 202, 203]])
+	var fight: Battle = await battle(place, from_eyes, ring(Vector2i(100, 102), Vector2i(203, 201)) + ring(Vector2i(101, 103), Vector2i(200, 202)), "two rings of four")
+	knots_apart(fight, [[100, 102, 201, 203], [101, 103, 200, 202]])
 	stands_rightly(fight.occupants, place, fight.where)
-	for pair: Vector2i in [Vector2i(100, 200), Vector2i(101, 201), Vector2i(102, 202), Vector2i(103, 203)]:
+	for pair: Vector2i in [Vector2i(100, 203), Vector2i(102, 201), Vector2i(101, 200), Vector2i(103, 202)]:
 		var file: float = RoomOccupantsFight.file_of(fight.occupants)
 		check(absf(fight.aside(pair.x) - fight.aside(pair.y)) < file * 1.5, "%s: %s stand opposite each other; %s" % [fight.where, pair, fight.told()])
 	await close(fight.occupants)
@@ -1259,7 +1259,8 @@ func duels_stand_apart(place: Place, from_eyes: bool) -> void:
 	await close(fight.occupants)
 
 func chain_of_three_sides(place: Place, from_eyes: bool) -> void:
-	var crowd: Array[Dictionary] = ring(100, 200) + [person(102, "a soldier", 300), person(300, "a grey wolf", 202), person(202, "an orc", 102)] as Array[Dictionary]
+	var crowd: Array[Dictionary] = ring(Vector2i(100, 101), Vector2i(200, 201))
+	crowd.append_array([person(102, "a soldier", 300), person(300, "a grey wolf", 202), person(202, "an orc", 102)])
 	var fight: Battle = await battle(place, from_eyes, crowd, "a chain across three sides")
 	knots_apart(fight, [[100, 101, 200, 201], [102, 202]])
 	for near: int in [102, 202]:
