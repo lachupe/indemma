@@ -5,13 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Testing track"
 verification: {"test": "world replay supports powwow .mov files (sleep/line/prompt) with speed and cap parameters asynchronously, plus world replay-stop, while keeping wire.jsonl replay working."}
 worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "python3 -m unittest tests.test_play_server"
 deep_check: "Replay a real .mov log snippet from the archive through the stand-in play server into the headless client"
 track: "Testing track"
+implementers: ["Testing track"]
+stage: "in-progress"
+branch: "feat/785-timed-mov-replay"
+worktree: "mume3d-feat-785"
+assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-feat-785", "branch": "feat/785-timed-mov-replay", "started": "2026-12-25T15:19:09Z"}
 ---
 
 # FEAT.785 — Timed powwow .mov log replay in the stand-in play server
