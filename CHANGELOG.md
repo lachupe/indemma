@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — Refreshed nine UI and Settings illustrations in the newcomer guide and updated the slots page for F1-F12 default bindings.
+
 ## 2026-12-25 — Fewer hitches the first time you enter a town or a cave: more is prepared at the start, so the very first start takes a little longer.
 
 ## 2026-12-25 — Speed up bake test suites for floor pictures, far levels and step folders with zero lost checks.
@@ -291,8 +293,3 @@ A lost armour, shield or sanctuary rings, and the cure spells, silence, colour s
 ## 2026-12-25 — Rooms whose words name no wear or ruin no longer show one: fishing quays, tunnels and a cave of wolves.
 
 ## 2026-12-25 — Rooms and floors set by hand now count everywhere: abandoned farmland and ruined temple rooms show their state, and Grey Havens, Rivendell and Blue Mountains streets are laid in their people's stone.
-
-## 2026-12-25 — Special attacks, a kick, getting on and off a mount, climbing, falling into deep water and an arrow on mail have their sounds
-
-A spider's web, a wraith's wind and shriek, a lion's roar, a wolf's howl (near and far), a whip, a tail slap and a kick play at the creature, and a missed arrow passes beyond its target; the kept takes are in the game.
-The saddle, the dismount, the climb and the splash play at the moment of the line or the state; an arrow that strikes you in mail rings on the mail.
