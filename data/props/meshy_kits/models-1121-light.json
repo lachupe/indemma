@@ -203,11 +203,8 @@
 			"metallic": 0
 		},
 		"16": {
-			"target": [
-				{
-					"none": "the light level (Graphics > Trees light: NatureKit.LIGHT_OF swaps the full pieces of its family for it)"
-				}
-			],
+			"target": {"none": "retired 2026-12-24 (FEAT.113): the Tevy small plants stand in its place"},
+			"skip": true,
 			"name": "Light_Flower_Patch",
 			"piece": "flower_patch",
 			"what": "light flower patch (wildflowers, clover)",

@@ -80,6 +80,35 @@ class Owner(unittest.TestCase):
                 "data/overlays/readings_materials.json": {"rooms": {"mume:5": {"materials": {"culture": "hobbit"}}}}}
         self.assertEqual(people(mm, docs)["ids"], {"1": "hobbit", "2": "hobbit", "3": "mannish", "4": "mannish", "5": "hobbit"})
 
+    def test_a_room_whose_own_words_name_its_people_speaks_before_the_site_reading(self):
+        mm = {1: room("", "1"), 2: room("", "2")}
+        words = {"culture": "elven", "materials": {"culture": "elven", "how": {"culture": "desc"}}}
+        place = {"culture": "elven", "note": "its place reads elven"}
+        docs = {"data/overlays/readings_instances.json": {"rows": {"space:x": reading("house", "mannish", ["mume:1", "mume:2"])}},
+                "data/overlays/place_culture.json": {"rooms": {"mume:1": words, "mume:2": place}}}
+        got = people(mm, docs)
+        self.assertEqual(got["ids"], {"1": "elven", "2": "mannish"})
+        self.assertEqual(got["by"], {"mume:1": "room words", "mume:2": "site"})
+
+    def test_a_site_of_a_people_built_as_the_rooms_word_keeps_its_closer_word(self):
+        mm = {1: room("", "1"), 2: room("", "2")}
+        words = {"culture": "mannish", "materials": {"culture": "mannish", "how": {"culture": "desc"}}}
+        docs = {"data/overlays/readings_instances.json": {"rows": {"space:x": reading("house", "beorning", ["mume:1"]), "space:y": reading("house", "elven", ["mume:2"])}},
+                "data/overlays/place_culture.json": {"rooms": {"mume:1": words, "mume:2": words}}}
+        self.assertEqual(people(mm, docs)["ids"], {"1": "beorning", "2": "mannish"})
+
+    def test_a_site_of_a_people_with_sizes_of_its_own_never_silences_the_rooms_word(self):
+        words = {"materials": {"culture": "mannish", "how": {"culture": "desc"}}}
+        for site in ("elven", "dunedain", "dunland", "nobody-knows", ""):
+            self.assertEqual(folk._own_words(words, site), "mannish", site)
+
+    def test_the_hand_site_still_speaks_before_the_words_of_a_room(self):
+        mm = {1: room("", "1")}
+        words = {"culture": "elven", "materials": {"culture": "elven", "how": {"culture": "desc"}}}
+        docs = {"data/overlays/instances_hand.json": {"spaces": {"space:x": {"sites": [{"type": "house", "culture": "dwarven"}]}}},
+                "data/overlays/place_culture.json": {"rooms": {"mume:1": words}}}
+        self.assertEqual(people(mm, docs, {"space:x": ["mume:1"]})["ids"], {"1": "dwarven"})
+
     def test_a_camp_or_a_lair_never_names_its_rooms_builders(self):
         mm = {1: room("Bree", "1")}
         for typ in ("orc_camp", "cave", "barrow", "lair"):

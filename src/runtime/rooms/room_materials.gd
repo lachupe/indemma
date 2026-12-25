@@ -9,7 +9,7 @@ extends RefCounted
 ##     (MapWindow.update_owners()), so both copies must agree, and a wooden hut beside a stone street shows boards inside
 ##     and stone outside, whichever copy is shown. Timber, rough stone and earth swap the kit's piece for the same piece
 ##     of their own (WallPieces), every other kind keeps the kit's piece in its tint (MaterialRule.wall_tint());
-##   - a room whose words state a floor takes it on any terrain (RoomFloors: the bake's record, bake/rooms/room_floors.py; terrain_body.gdshaderinc's
+##   - a room whose words state a floor takes it on any terrain (RoomFloors: the bake's record, bake/rooms/room_floors.py; the floor shader's
 ##     `floor_kind`): planks, earth, rushes (earth tinted straw), cobbles, tiles, marble, rock, sand or gravel. The cave shell's rooms
 ##     keep the shell's rock.
 ##
@@ -51,15 +51,9 @@ const CLOSED: String = "closed"
 static func floor_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
 	var patch: Dictionary = overlay.resolve(catalogue, id)
 	var said: Variant = patch.get("materials")
-	var bridge: bool = BakedRooms.flag(catalogue, id, "bridge")
-	var bed: RoomFloor.Bed = RoomFloor.bridge_bed(catalogue, id)
-	var floor: String = floor_on_ground(RoomFloors.of(catalogue, id), bridge, bed)
-	return {FLOOR: floor, STREET: str(patch.get("street_floor", "")),
-		CULTURE: floor_on_ground(BakedRooms.word(catalogue, id, "culture"), bridge, bed),
+	return {FLOOR: RoomFloors.on_ground(catalogue, id, RoomFloors.of(catalogue, id)), STREET: str(patch.get("street_floor", "")),
+		CULTURE: RoomFloors.on_ground(catalogue, id, BakedRooms.word(catalogue, id, "culture")),
 		VARIANT: str((said as Dictionary).get("floor_look", "")) if said is Dictionary else "", CLOSED: closed_sides(catalogue, id)}
-
-static func floor_on_ground(floor: String, bridge: bool, bed: RoomFloor.Bed) -> String:
-	return "" if bridge and bed == RoomFloor.Bed.DRY else floor
 
 static func materials_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
 	if id.is_empty() or not catalogue.room_table.has(id):
@@ -78,8 +72,6 @@ static func with_look(catalogue: MapCatalogue, id: String, materials: Dictionary
 const WEARS: String = "_wall_kit"
 const ROOFED: String = "_roofed"
 const LOOK: String = "_look"
-const FLOOR_KINDS_PATH: String = "res://data/floor_kinds.json"
-const KEEPS_ITS_WATER: Array[int] = [GroundKinds.TYPES["UNDERWATER"], GroundKinds.TYPES["WATER"], GroundKinds.TYPES["SHALLOW"], GroundKinds.TYPES["RAPIDS"]]
 const TINT: String = "_tint"
 const BY_CULTURE: String = "_by_culture"
 
@@ -108,9 +100,11 @@ static func wearing_of(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Arra
 static func dress_floor(view: MapRoomView, floor: String) -> bool:
 	if floor.is_empty() or not view.floor_laid:
 		return false
-	var kind: int = kind_of_floor(floor)
-	if not int(view.floor_inputs.get("terrain_type", 0)) in KEEPS_ITS_WATER:
-		RoomAttach.set_floor_fact(view, "terrain_type", GroundKinds.TYPES["CITY"])
+	var kind: int = FloorLook.kind_of_floor(floor)
+	var held: int = int(view.floor_inputs.get("terrain_type", 0))
+	var drawn: int = RoomFloors.drawn_kind(held, floor)
+	if drawn != held:
+		RoomAttach.set_floor_fact(view, "terrain_type", drawn)
 	RoomAttach.set_floor_fact(view, "floor_kind", kind)
 	view.set_meta("floor_kind", kind)
 	return true
@@ -139,6 +133,7 @@ static func dress_floor_walls(view: MapRoomView, closed: Vector4) -> void:
 	if not view.floor_laid or int(view.floor_inputs.get("terrain_type", 0)) != GroundKinds.TYPES["CITY"]:
 		return
 	RoomAttach.set_floor_fact(view, "wall_grime_sides", closed)
+	RoomAttach.set_floor_fact(view, "wall_grime", closed != Vector4.ZERO and not bool(view.floor_inputs.get("weathered", false)))
 
 static func closed_sides(catalogue: MapCatalogue, id: String) -> Vector4:
 	var exits: Dictionary = catalogue.exits_of(id)
@@ -148,7 +143,7 @@ static func closed_sides(catalogue: MapCatalogue, id: String) -> Vector4:
 	return Vector4(sides[0], sides[1], sides[2], sides[3])
 
 static func dress_street(view: MapRoomView, floor: String) -> int:
-	var kind: int = kind_of_floor(floor)
+	var kind: int = FloorLook.kind_of_floor(floor)
 	if kind == 0 or view.sky != BakedRooms.OPEN or view.terrain != "CITY":
 		return 0
 	if not view.floor_laid or int(view.floor_inputs.get("terrain_type", 0)) != GroundKinds.TYPES["CITY"]:
@@ -250,6 +245,3 @@ static func dress_piece(view: MapRoomView, wall: MeshInstance3D, piece: String, 
 	wall.material_override = material
 	wall.set_meta("opaque_material", material)
 	WallPieceFacts.set_look(wall, look if not look.is_empty() else "kit" if in_kit and tint == Color.WHITE else "tint")
-
-static func kind_of_floor(floor: String) -> int:
-	return TypedRead.int_of(TypedRead.dict(TypedRead.dict_of(JsonFile.cached(FLOOR_KINDS_PATH)), "kinds"), floor)

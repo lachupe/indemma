@@ -8,6 +8,19 @@ class MapHolder extends Node3D:
 	var catalogue: MapCatalogue
 	var overlay: MapOverlay
 
+func the_homes(laid: BakedMapLoad.Loaded) -> void:
+	var homes: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(HouseKitRoofs.PATH)), "homes")
+	var wrong: Array[String] = []
+	for room: String in homes:
+		var place := LocalSpaceRoot.new()
+		place.configure(laid.catalogue, laid.overlay, laid.catalogue.layout.frame_of(room), null, Vector3i.ZERO)
+		var lids: Array = place.get_children().filter(func(child: Node) -> bool: return child is MapRoof)
+		var bare := TypedRead.arr(TypedRead.dict(homes, room), "placements").is_empty()
+		if lids.size() != (0 if bare else 1) or (not bare and HouseKitRoofs.over(lids[0] as MapRoof).size() != 1):
+			wrong.append(room)
+		place.free()
+	check(not homes.is_empty() and wrong.is_empty(), "every player's home of an elven town wears its planned roof: %d of %d do not: %s" % [wrong.size(), homes.size(), wrong])
+
 func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
@@ -68,5 +81,6 @@ func run() -> void:
 	var missed: Array = plans.keys().filter(func(room: String) -> bool: return not drawn.has(room))
 	check(not plans.is_empty() and missed.is_empty(), "every room with a planned roof draws it: %d of %d do not: %s" % [missed.size(), plans.size(), missed])
 	check(parted.is_empty(), "with everything known, every room of a joined house draws its share of the one roof: %s" % [parted])
+	the_homes(laid)
 	holder.queue_free()
 	end_test(1 if failed else 0)

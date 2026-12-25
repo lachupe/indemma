@@ -28,7 +28,7 @@ static func kit_surface(mesh: Mesh, surface: int, kit_tint: Color, kit_saturatio
 	if not WallKits.stone_of(CaveKit.kit_of(mesh)).is_empty():
 		return MapRoomView.in_stone(mesh, surface, WallKits.tint_of(CaveKit.kit_of(mesh)) if own else kit_tint, 1.0 if own else kit_saturation)
 	if own:
-		return Palette.with_relief(Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, WallKits.tint_of(CaveKit.kit_of(mesh)), 1.0))
+		return WallSurfaces.dressed(Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, WallKits.tint_of(CaveKit.kit_of(mesh)), 1.0))
 	var source := mesh.surface_get_material(surface) as StandardMaterial3D
 	return Palette.shade(source, PlantColours.lean(source, kit_tint, RegionTint.of(region)), kit_saturation)
 
