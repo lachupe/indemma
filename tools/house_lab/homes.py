@@ -8,6 +8,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from tools.house_lab import rough, rough_houses
+
 ROOT = Path(__file__).resolve().parents[2]
 FAMILY = "home"
 PITCH = math.tan(math.radians(48.0))
@@ -24,7 +26,6 @@ WINDOW = (1.0, 1.95)
 WINDOW_AT = 1.5
 DORMER = 1.3
 PATCH_TONES = ("958672", "74695a", "635648", "a3947d", "52463a")
-THATCH_PATCHES = ("6c6848", "b3a588", "58553d", "8c8266")
 
 
 @functools.cache
@@ -428,20 +429,6 @@ class Build:
             self.lay(f"roof/run{i}", f"home_thatch_run_{span}", (lo + (i + 0.5) * step, look.high, 0.0), pick([0.0, 180.0], self.seed, "run", i), (step, tall, deep), "home_thatch", look.straw)
         for hand, end in ((-1, look.ends[0]), (1, look.ends[1])):
             self.lay(f"roof/end{hand}", f"home_thatch_{end}_{span}", (hand * look.length / 2, look.high, 0.0), 0.0 if hand > 0 else 180.0, (0.0, tall, deep), "home_thatch", look.straw)
-        if "roof_holes" in look.wear or "patched_thatch" in look.wear:
-            slope_deg = 48.0
-            for idx, (sz, frac_x, frac_z) in enumerate(((1, -0.22, 0.42), (-1, 0.18, 0.48), (1, 0.28, 0.62), (-1, -0.26, 0.36))):
-                px = look.length * frac_x
-                pz = sz * (look.depth * 0.5) * frac_z
-                py = look.high + (look.depth * 0.5 - abs(pz)) * PITCH + 0.44 * self.scale
-                yaw = 0.0 if sz > 0 else 180.0
-                if "roof_holes" in look.wear and idx < 3:
-                    self.lay(f"roof/hole{idx}", "home_hole", (px, py, pz), yaw, (1.2, 0.22, 1.0), "home_paint", "14100d", pitch=slope_deg, shape="box")
-                    for ri, off in enumerate((-0.3, 0.3)):
-                        self.lay(f"roof/rafter{idx}_{ri}", "home_patch", (px + off, py + 0.05, pz), yaw, (0.12, 0.14, 1.08), "home_timber", "3d3025", pitch=slope_deg, shape="box")
-                elif "patched_thatch" in look.wear:
-                    tone = THATCH_PATCHES[idx % len(THATCH_PATCHES)]
-                    self.lay(f"roof/patch{idx}", "home_roof_patch", (px, py + 0.03, pz), yaw, (1.45, 0.22, 1.1), "home_thatch", tone, pitch=slope_deg, shape="box")
         crest = look.high + self.rise + 0.45
         if look.chimney:
             tall_stack = crest + 0.75
@@ -463,12 +450,75 @@ class Build:
         self.lay("wood", "home_wood_stack", self.on(side, pick([-0.5, 0.5], self.seed, "wood at"), 0.0, 0.42), SIDES[side], material="home_log")
 
     def made(self) -> list[dict]:
+        if "roof_holes" in self.look.wear or self.look.wall == "patch":
+            return self._ramshackle()
         self.walls()
         self.corners()
         self.gables()
         self.long_frame()
         self.roof()
         self.extras()
+        return self.rows
+
+    def _ramshackle(self) -> list[dict]:
+        look = self.look
+        wide, high = table()["doors"][look.door]
+        holes: dict[str, list[rough_houses.Hole]] = {s: [] for s in rough_houses.SIDES}
+        holes["south"].append(rough_houses.Hole(look.shift, wide, -rough_houses.DEEP, high, True, True))
+        if look.shutters:
+            for side, word in (("north", "back"), ("west", "left"), ("east", "right")):
+                if word in look.open_sides and look.chimney != word:
+                    holes[side].append(rough_houses.Hole(0.0, 0.8, 1.35, 2.1, False, False))
+                    break
+        body = rough_houses.Body(look.length / 2, look.depth / 2, False, holes)
+        build = rough_houses.Build(self.seed, body, rough_houses.lean_of(body), high=look.high)
+        site = build.site
+        for side in rough_houses.SIDES:
+            head = lambda t, s=side: build.top(s, t)
+            if look.footing:
+                build.strip(side, "rubble", "", lambda t: -rough_houses.DEEP, lambda t: 0.35, 0.05, proud=0.02, part="plinth")
+                build.strip(side, "plank", rough.HOLE, lambda t: 0.35, lambda t, h=head: h(t) - 0.05, 0.0, deep=0.12, proud=-0.02, step=1.6)
+                build.boards(side, 0.3, head, lean=0.04)
+                build.patches(side, 3)
+                build.footstones(side)
+            else:
+                build.strip(side, "plank", rough.HOLE, lambda t: -rough_houses.DEEP, lambda t, h=head: h(t) - 0.05, 0.0, deep=0.14, proud=-0.02, step=1.6)
+                build.boards(side, -0.1, head, lean=0.055)
+                build.patches(side, 2)
+            for hole in body.holes[side]:
+                build.doorway(side, hole) if hole.door else build.shuttered(side, hole)
+        for a in (-1, 1):
+            for c in (-1, 1):
+                foot = body.put(a * (body.along + 0.02), -0.3, c * (body.across + 0.02))
+                site.pole("corner", foot, (foot[0] + site.rng.uniform(-0.1, 0.1), build.high + site.rng.uniform(0.0, 0.2), foot[2] + site.rng.uniform(-0.1, 0.1)), 0.17, 0.13)
+        roof = rough_houses.Roof(build, 38.0, 0.55)
+        roof.rafters(stick=0.05)
+        if "roof_holes" in look.wear:
+            deck_a = [body.put(-body.along, build.high - 0.12, -body.across), body.put(body.along, build.high - 0.12, -body.across),
+                      body.put(body.along, build.high - 0.12, body.across), body.put(-body.along, build.high - 0.12, body.across)]
+            deck_b = [(p[0], p[1] - 0.12, p[2]) for p in deck_a]
+            site.prism("attic/deck", "ceiling", deck_a, deck_b, "plank", rough.HOLE)
+            cut_a = body.along * 0.25
+            cut_b = -body.along * 0.32
+            roof.straw(step=1.05, ragged=0.09, keep=lambda a, hand: not ((abs(a - cut_a) < 0.7 and hand > 0) or (abs(a - cut_b) < 0.65 and hand < 0)))
+        else:
+            roof.straw(step=1.15, ragged=0.09)
+        roof.comb("thatch_comb", "", 0.34)
+        roof.planks_over([(-body.along * 0.45, 0.55, 1), (body.along * 0.35, 0.5, -1)])
+        roof.branches(5)
+        for side in rough_houses.SIDES:
+            if not body.wall(side)[2]:
+                roof.gable(side)
+        if look.chimney:
+            rough_houses.chimney(build, roof)
+        build.ground()
+        for idx, row in enumerate(site.rows):
+            row["key"] = f"{self.seed}/r{idx}/{row['key']}"
+            self.rows.append(row)
+        hinge = turned((look.shift - wide / 2, high / 2, self.half["zp"]), SIDES["zp"])
+        self.lay("door/leaf", "door_leaf", self.on("zp", look.shift, high / 2), SIDES["zp"], (wide, high, 0.09), "oak", "6b5138", shape="box")
+        self.rows[-1] |= {"pivot": list(hinge), "axis": 1}
+        self.hall("zp", look.shift, wide, high)
         return self.rows
 
 
@@ -484,6 +534,8 @@ def laid(look: Look, seed: str, side: str) -> dict:
         for name in ("origin", "pivot"):
             if name in row:
                 row[name] = [round(v, 4) for v in turned(tuple(row[name]), yaw)]
+        if row.get("shape") == "hull":
+            row["points"] = [[round(v, 4) for v in turned(tuple(p), yaw)] for p in row["points"]]
         row["yaw"] = round((row["yaw"] + yaw) % 360.0, 2)
         row["size"] = [round(v, 4) for v in row["size"]]
         for name in ("roll", "pitch"):

@@ -129,8 +129,11 @@ class HomesTest(unittest.TestCase):
         self.assertTrue([r for r in mud["placements"] if r["material"] == "clay"])
         shack = homes.plan("hut", "space:test-14358", "east", "tiny shack built in a hurry, with pieces of wood in different stages of decay. several holes in the wall. floor is made of dirt")
         self.assertEqual(shack["look"]["wall"], "patch")
-        self.assertFalse([r for r in shack["placements"] if r["part"] in ("home_foot", "home_chimney", "home_window")])
-        self.assertTrue([r for r in shack["placements"] if r["part"] == "home_hole"])
+        self.assertFalse([r for r in shack["placements"] if r["part"] in ("home_foot", "home_chimney", "home_window", "plinth")])
+        self.assertTrue([r for r in shack["placements"] if r["part"] == "board" and r["shape"] == "hull"])
+        holed = homes.plan("cabin", "space:test-13880", "west", "holes in the roof and rotted walls of wood")
+        self.assertTrue([r for r in holed["placements"] if "rafter" in r["key"] and r["shape"] == "hull"])
+        self.assertFalse([r for r in holed["placements"] if r["part"] in ("home_hole", "home_roof_patch")])
         byre = homes.laid(homes.Look("byre", 9.4, 4.4, 3.0, "long", "barn", 0.0, "log", "", "6e5644", "5f7358", "", ("half", "half"), False, False, "", "", ("back", "right")), "space:test-1390", "north")
         self.assertFalse([r for r in byre["placements"] if "brace" in r["key"]])
 
