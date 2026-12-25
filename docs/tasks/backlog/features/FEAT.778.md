@@ -12,36 +12,33 @@ verification: {}
 # FEAT.778 — Ctrl+L switches between the Log and the transcript; full screen is a setting under the Log's gear
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request (the user, 2026-12-25): "Oh, right! The CTRL+L switching between 3 views on log & transcript is very counter-intuituve.
+Lets just add full screen transcript in the gear wheel of the Log session.
+Ctrl+L should switch only between the two modes - transcript (full or not, selected via gear) and log"
+Outcome: two modes, the Log (compact lines over the command row, the world shown) and the transcript. Whether the transcript opens over the left side or over the whole screen is one setting, "Full screen transcript", in the Log & Transcript settings behind the Log's gear.
+This replaces the user's words of 2026-12-19 recorded in FEAT.670 and ADR 0430 ("Ctrl+L should switch the transcript, log, full transcript"). The rest of ADR 0430 stands.
+Unchanged: what the opened reader and the full screen transcript each look like; Ctrl+M and the other key lists; the terminal login's opened text.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- A Ctrl+L tap goes from the Log to the transcript and the next one back; holding Ctrl and tapping L again never reaches a third view.
+- The Log's gear opens settings with a "Full screen transcript" switch, off as shipped. It decides how the transcript opens, applies at once while the transcript is open, and is kept with the other settings.
+- `#mode log|transcript` are the two modes; the Settings entries "Large transcript" and "Transcript mode" are gone, the one switch replaces them.
+- Kept settings carry over once: a player who left the view on the opened Log finds the transcript open, not full screen; one who left it in Transcript mode finds it open and full screen.
+- A click on the expand button, Escape and the strip's Transcript mark still return to the Log.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- check: transcript_key_smoke
+- check: transcript_mode_smoke
+- check: key_cycles_smoke
+- check: menu_smoke
+- check: hud_smoke
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The assistant decided (reversible): the switch ships off, since the opened reader leaves the world in sight.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: a worker builds it on feat/top-strip-1225 (FEAT.775), then an independent review.
