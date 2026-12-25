@@ -38,6 +38,7 @@
   "far_levels": "a far tile in the shipped file that is not the store's packed piece is a defect",
   "canyon_exits": "a held canyon wall point on an exit's tube is a defect",
   "deck_passage": "a deck over water (a bridge over its river, held or not, its arch added; a deck that is its river's own cell) whose crown's underside does not clear the water.json level of its water by BRIDGE_CLEARANCE_MIN (settle.passage_floor(), FIX.462) is a defect: a deck lying on the river with no room under it",
+  "aloft_decks": "a deck up a tree (heights.json `fixed`, kind `aloft`) standing under UNDER_CLEAR over the highest land under its rect in height_fine.bin is a defect: a platform lying inside the hill (FIX.1692)",
   "deck_ends_record": "a heights.json without the deck ends settle.bank_steps() held (FIX.798 step 5) is a world the read-back cannot check",
   "statements": "the hand's statements hold in the baked world",
   "storey_seats": "a stacked room neither a storey off the floor under it nor moved by a way is a defect",

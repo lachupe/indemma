@@ -25,7 +25,7 @@ import numpy as np
 from bake.shared import count_bands
 from bake.shared import reads, surface_resume
 from bake.shared.common import PROJECT, is_deck, log
-from bake.land import landform_field
+from bake.land import aloft_deck, landform_field
 from bake.shared.world_io import derived_coarse
 from bake.shared.fineio import read_fine
 from bake.shared.grid import CELL_UNITS, FINE, STEP_MAX, rect_texels
@@ -57,7 +57,7 @@ STAGES = {
     ROOMS: Stage("3y", "verify_rooms_verdict", "verify.rooms", ("door_secrets",)),
     LAND: Stage("7y", "verify_land_verdict", "verify.land", (
         "fine_file", "doors", "surface_floors", "pits", "held", "straight_faces", "open_sides", "mouth_land", "water_verdict",
-        "planes_tiles", "canyon_exits", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage",
+        "planes_tiles", "canyon_exits", "ground", "seats", "land_faces", "statements", "guarantees", "summit_floors", "deck_ends", "deck_passage", "aloft_decks",
         "gem_thresholds", "house_faults", "house_pads", "dry_plates_sea", "gem_rims", "landmarks", "edge_table", "side_letters", "footprint_levels",
         "way_in_words", "water_spikes", "places", "storey_seats")),
     SIDES: Stage("7sy", "verify_sides_verdict", "verify.sides", ("frame_water", "secret_faces", "art_walls", "own_walls", "side_rows", "support")),
@@ -571,6 +571,7 @@ def _verify_fine(folder, pieces, exported=False):
     run("summit_floors", lambda: verify_summit_floors(landform_field.load(folder), w.heights(), expect))
     run("deck_ends", lambda: verify_deck_ends(w.heights(), expect))
     run("deck_passage", lambda: verify_deck_passage(w.heights(), w.water(), expect))
+    run("aloft_decks", lambda: verify_aloft_decks(w.heights(), w.fine(), w.world(), expect))
     run("gem_thresholds", lambda: verify_gem_thresholds(folder, expect))
     run("house_faults", lambda: verify_house_faults(folder, expect))
     run("house_pads", lambda: verify_house_pads(folder, expect))
@@ -1153,6 +1154,14 @@ def verify_deck_passage(heights, water, expect):
     faults = deck_passage_faults(heights, water)
     expect(not faults, "deck passage: every deck over water clears it under its crown (passage_floor()): %d short %s" % (len(faults), faults[:8]),
            "deck_passage", len(faults))
+
+
+def verify_aloft_decks(heights, fine, world, expect):
+    """aloft_deck.clearance_faults() as a rule check: each deck up a tree under UNDER_CLEAR over the highest land under its rect, read from
+    the finished heights.json and height_fine.bin, is a defect."""
+    faults = aloft_deck.clearance_faults(heights.get("fixed") or {}, fine, world["box"])
+    expect(not faults, "aloft decks: every deck up a tree stands %.1f over the highest land under its rect: %d short %s" % (
+        aloft_deck.UNDER_CLEAR, len(faults), faults[:8]), "aloft_decks", len(faults))
 
 
 def verify_deck_ends(heights, expect):

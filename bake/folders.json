@@ -647,6 +647,7 @@
   },
   "land": {
    "modules": [
+    "bake.land.aloft_deck",
     "bake.land.arda",
     "bake.land.arda_cache",
     "bake.land.arda_rivers",

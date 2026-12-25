@@ -57,7 +57,7 @@ Image.MAX_IMAGE_PIXELS = None
 from bake.shared import dry_ground, reads  # noqa: E402
 if __name__ == "__main__":
     reads.start_process()
-from bake.land import house_solve
+from bake.land import aloft_deck, house_solve
 from bake.shared import keys, map_seed, paths as store_paths, surface_resume  # noqa: E402
 from bake.shared.common import (COMPASS, env, ENCLOSED, ENCLOSED_TERRAIN, OUTDOOR, PROJECT, WATERY, f16_at_least, f16_at_most,  # noqa: E402,F401
                          log, sha1_of, sha256_of, write_deflated)
@@ -403,6 +403,10 @@ def fine_field_stage(ctx):
         fine_extra["surface"] = surface_stage(solved, rooms, for_surface["specs"], fine_rooms, fine_extra["fixed"], for_surface["deathtraps"], spaces_source.get("realised", {}),
                                               in_spaces, for_surface["coarse"], water, box, texels, fine, detail)
         fine = fine_extra["surface"]["fine"]
+    raised_decks = aloft_deck.raise_decks(fine_extra["fixed"], rooms, {i: row["floor"] for i, row in fine_rooms.items()}, fine, box)
+    for deck, (_was, now) in raised_decks.items():
+        fine_extra["fixed"][deck]["floor"] = now
+    fine_report["aloft_decks_raised"] = {deck: [round(was, 3), round(now, 3)] for deck, (was, now) in raised_decks.items()}
     log("  the fine grid: %d rooms stamped, %d overlaps (%.0fs)" % (fine_report["rooms"], len(fine_overlaps), time.time() - started)); clock.lap("fine_stage (stamp, surface)")  # noqa: E702
     mark("fine_field")
     finished = story_finish(story, rooms, fine, fine_rooms, box, fine_extra["fixed"], fine_extra.get("reach_levels"))

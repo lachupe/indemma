@@ -12,9 +12,12 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(TESTS), TESTS]
 from test_ground_ways import laid_out, ways_of  # noqa: E402
 
-from bake.land import fine_stage, land_lay  # noqa: E402
+from bake.land import aloft_deck, fine_stage, land_lay  # noqa: E402
+from bake.land.deck_floor import UNDER_CLEAR  # noqa: E402
 from bake.layout_py import ground_choice  # noqa: E402
+from bake.shared.common import CLIMB_RISE_LEAST  # noqa: E402
 from bake.shared.grid import fine_points  # noqa: E402
+from bake.verification.checks import verify_aloft_decks  # noqa: E402
 from bake.ways import deck_ends, ground_plan  # noqa: E402
 
 CASES = os.path.join(TESTS, "fixtures", "parity", "aloft_floor.json")
@@ -171,6 +174,74 @@ class TheCoarseLand(unittest.TestCase):
         heights = {"1": 0.0, "2": 5.0, "3": 0.5}
         self.assertEqual(max(self.laid(["2"], rooms, heights, self.HOUSE).values()), 0.5)
         self.assertGreater(sum(value == 5.0 for value in self.laid([], rooms, heights, self.HOUSE).values()), 4)
+
+
+class TheDeckStandsClearOverTheLand(unittest.TestCase):
+    SIDE = 5
+
+    def land(self, level=0.0, hill=None):
+        fine = np.full((self.SIDE * 8, self.SIDE * 8), level, np.float32)
+        if hill:
+            i0, i1, j0, j1 = fine_points(hill[0], BOX)
+            fine[j0:j1, i0:i1] = hill[1]
+        return fine
+
+    def rooms(self, **exits):
+        return {name: {"exits": [(d, list(t), []) for d, t in rows]} for name, rows in exits.items()}
+
+    def fixed(self, **decks):
+        return {name: {"floor": floor, "kind": "aloft", "rect": list(cell(x, y))} for name, (floor, x, y) in decks.items()}
+
+    def test_a_deck_inside_the_hill_rises_to_stand_clear_over_the_highest_land_under_its_rect(self):
+        fixed = self.fixed(a=(5.0, 2, 3))
+        fine = self.land(2.0, (cell(2, 3), 12.0))
+        raised = aloft_deck.raise_decks(fixed, self.rooms(a=[]), {}, fine, BOX)
+        self.assertGreaterEqual(raised["a"][1], 12.0 + UNDER_CLEAR - 0.01)
+        self.assertEqual(raised["a"][0], 5.0)
+
+    def test_a_deck_clear_over_its_land_stays(self):
+        fixed = self.fixed(a=(5.0, 2, 3))
+        self.assertEqual(aloft_deck.raise_decks(fixed, self.rooms(a=[]), {}, self.land(2.0), BOX), {})
+
+    def test_the_land_beside_the_rect_does_not_raise_it(self):
+        fixed = self.fixed(a=(5.0, 2, 3))
+        fine = self.land(0.0, (cell(3, 3), 30.0))
+        self.assertEqual(aloft_deck.raise_decks(fixed, self.rooms(a=[]), {}, fine, BOX), {})
+
+    def test_a_deck_stands_a_climb_over_the_room_its_ladder_comes_up_from(self):
+        fixed = self.fixed(a=(5.0, 2, 3))
+        rooms = self.rooms(a=[("down", ["g"])])
+        raised = aloft_deck.raise_decks(fixed, rooms, {"g": 5.0 - CLIMB_RISE_LEAST / 2}, self.land(0.0), BOX)
+        self.assertGreaterEqual(raised["a"][1], 5.0 - CLIMB_RISE_LEAST / 2 + CLIMB_RISE_LEAST - 0.01)
+        self.assertEqual(aloft_deck.raise_decks(fixed, rooms, {"g": 5.0 - CLIMB_RISE_LEAST}, self.land(0.0), BOX), {})
+
+    def test_decks_joined_by_a_way_rise_together_and_keep_their_steps(self):
+        fixed = self.fixed(a=(5.0, 1, 3), b=(6.0, 2, 3), c=(9.0, 4, 3))
+        rooms = self.rooms(a=[("east", ["b"])], b=[("west", ["a"])], c=[])
+        fine = self.land(0.0, (cell(1, 3), 10.0))
+        raised = aloft_deck.raise_decks(fixed, rooms, {}, fine, BOX)
+        self.assertEqual(sorted(raised), ["a", "b"])
+        self.assertAlmostEqual(raised["b"][1] - raised["a"][1], 1.0, delta=0.02)
+        self.assertGreaterEqual(raised["a"][1], 10.0 + UNDER_CLEAR - 0.01)
+
+    def test_the_groups_are_the_decks_joined_by_compass_exits_only(self):
+        rooms = self.rooms(a=[("east", ["b"])], b=[], c=[("up", ["a"])])
+        self.assertEqual(aloft_deck.groups_of({"a", "b", "c"}, rooms), [["a", "b"], ["c"]])
+
+    def test_a_deck_the_land_does_not_reach_is_never_lowered(self):
+        fixed = self.fixed(a=(20.0, 2, 3))
+        self.assertEqual(aloft_deck.raise_decks(fixed, self.rooms(a=[]), {}, self.land(0.0), BOX), {})
+
+    def test_the_bake_check_fails_on_a_deck_under_its_ground_clearance(self):
+        fine = self.land(2.0, (cell(2, 3), 12.0))
+        said = []
+
+        def expect(condition, message, check=None, count=None):
+            said.append((condition, check, count))
+
+        verify_aloft_decks({"fixed": self.fixed(a=(5.0, 2, 3))}, fine, {"box": BOX}, expect)
+        verify_aloft_decks({"fixed": self.fixed(a=(12.0 + UNDER_CLEAR, 2, 3))}, fine, {"box": BOX}, expect)
+        self.assertEqual(said, [(False, "aloft_decks", 1), (True, "aloft_decks", 0)])
 
 
 if __name__ == "__main__":
