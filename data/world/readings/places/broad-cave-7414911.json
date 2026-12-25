@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "broad-cave-7414911",
  "space": "space:broad-cave",
- "bundle_hash": "f93cb109f4fb",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "An ancient built hall sunk under ruins on the grassland: from the crumbling walls one goes east through a door into a broad, stone-floored cave, once well built, its roof of brown earthy stone, and behind it into a hidden chamber with broken masonry, faint carvings and a stone chair on a dais. It is a dead end, kept by bats.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "clearly well-built at one time"
+   "quote": "clearly well-built at one time",
+   "text_hash": "d6b210059534"
   },
   {
    "key": "mume:4315726",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "Shards of broken masonry litter dusty corners"
+   "quote": "Shards of broken masonry litter dusty corners",
+   "text_hash": "83230a2482d5"
   }
  ],
  "ways": [],

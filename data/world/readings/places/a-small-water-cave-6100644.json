@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-small-water-cave-6100644",
  "space": "space:a-small-water-cave",
- "bundle_hash": "fdba0d064fec",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A chain of dark, dripping natural water caves that one climbs up into from the Green River: past a snake-haunted cave and a hidden hole, west through bone-strewn snake lairs and a hands-and-knees crawl, behind a hidden boulder into the slimy small water caves. Near the far end a hidden passageway leads up into holes in a hillside, and a damp cave with a broken stone door leads down into the wrecked remains of a dwarven home.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "dark and damp inside this cave"
+   "quote": "dark and damp inside this cave",
+   "text_hash": "2e9a302b96bc"
   },
   {
    "key": "mume:5051453",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "natural hole in the wall of the cave"
+   "quote": "natural hole in the wall of the cave",
+   "text_hash": "e009d08bfdb1"
   },
   {
    "key": "mume:11597655",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a cave that goes on further"
+   "quote": "a cave that goes on further",
+   "text_hash": "08c8ed84b27d"
   },
   {
    "key": "mume:10015693",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "a cave that goes on further"
+   "quote": "a cave that goes on further",
+   "text_hash": "fef1a8c7df9b"
   },
   {
    "key": "mume:4807090",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "from the cave ceiling above"
+   "quote": "from the cave ceiling above",
+   "text_hash": "0f49b51345ec"
   },
   {
    "key": "mume:3024335",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The cave is filled with the"
+   "quote": "The cave is filled with the",
+   "text_hash": "638d2f767cc7"
   },
   {
    "key": "mume:7686488",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Going down to your hands and knees"
+   "quote": "Going down to your hands and knees",
+   "text_hash": "e774c54c3d54"
   },
   {
    "key": "mume:5087845",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "The wet feel of the cave"
+   "quote": "The wet feel of the cave",
+   "text_hash": "95a2a342a14b"
   },
   {
    "key": "mume:13859438",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "You are in the back of a cave"
+   "quote": "You are in the back of a cave",
+   "text_hash": "1b71d9306a7d"
   },
   {
    "key": "mume:14034818",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "falling from the top of the cave"
+   "quote": "falling from the top of the cave",
+   "text_hash": "06219aca52e2"
   },
   {
    "key": "mume:5234990",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "this is a water cave"
+   "quote": "this is a water cave",
+   "text_hash": "f5680448231d"
   },
   {
    "key": "mume:16037036",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "You are in a cave, it's walls"
+   "quote": "You are in a cave, it's walls",
+   "text_hash": "557069f54ab1"
   },
   {
    "key": "mume:14702617",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Touching the sides of the cavern"
+   "quote": "Touching the sides of the cavern",
+   "text_hash": "9fc1f571b8f7"
   },
   {
    "key": "mume:6118619",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "In the cave is nothing"
+   "quote": "In the cave is nothing",
+   "text_hash": "aed538989203"
   },
   {
    "key": "mume:9672857",
@@ -141,7 +154,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "drips from the ceiling falling onto your head"
+   "quote": "drips from the ceiling falling onto your head",
+   "text_hash": "f2f9cdb3fac7"
   },
   {
    "key": "mume:7654222",
@@ -150,7 +164,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "losing its light from the above ground"
+   "quote": "losing its light from the above ground",
+   "text_hash": "40f29250c85e"
   },
   {
    "key": "mume:10092406",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A smelly, damp cave lies dark here."
+   "quote": "A smelly, damp cave lies dark here.",
+   "text_hash": "8b0b48f27179"
   },
   {
    "key": "mume:11089859",
@@ -168,7 +184,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "at the entrance to the northern cave"
+   "quote": "at the entrance to the northern cave",
+   "text_hash": "3a51473fdd76"
   },
   {
    "key": "mume:8851671",
@@ -177,7 +194,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "along the small clefts in the ceiling"
+   "quote": "along the small clefts in the ceiling",
+   "text_hash": "703576b57504"
   }
  ],
  "ways": [

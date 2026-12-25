@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "a-shabby-stone-well-16535410",
  "space": "space:a-shabby-stone-well",
- "bundle_hash": "7fa15130d3b5",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A poor, run-down village of Fangorn behind a lopsided wooden gate: a muddy street runs west from the gate past a stone well and a small square to a narrow dirty street, with a dingy bar, a tiny stable and its fenced practice yard, and three hunters' houses opening off it. Two of the houses have an upper room reached by a way up from the ground floor.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The rest of the surface of the street"
+   "quote": "The rest of the surface of the street",
+   "text_hash": "5d69058365fc"
   },
   {
    "key": "mume:7251412",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The odour in this dingy room"
+   "quote": "The odour in this dingy room",
+   "text_hash": "83a893ef19ef"
   },
   {
    "key": "mume:7572154",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "the centre of this small village"
+   "quote": "the centre of this small village",
+   "text_hash": "450d40ee06b2"
   },
   {
    "key": "mume:11453381",
@@ -42,7 +44,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The walls of the stable are thin"
+   "quote": "The walls of the stable are thin",
+   "text_hash": "046b9639f3ab"
   },
   {
    "key": "mume:8426527",
@@ -51,7 +54,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "A small sitting-room leads into the house."
+   "quote": "A small sitting-room leads into the house.",
+   "text_hash": "3a9db033837f"
   },
   {
    "key": "mume:11893163",
@@ -60,7 +64,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The narrow street barely allows two"
+   "quote": "The narrow street barely allows two",
+   "text_hash": "e30be307ba27"
   },
   {
    "key": "mume:3825296",
@@ -69,7 +74,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A wooden fence creates a large oval"
+   "quote": "A wooden fence creates a large oval",
+   "text_hash": "87e547599c45"
   },
   {
    "key": "mume:11053407",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "The small kitchen is crammed"
+   "quote": "The small kitchen is crammed",
+   "text_hash": "b42521156acc"
   },
   {
    "key": "mume:14528263",
@@ -87,7 +94,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "The bedroom area is filled with knickknacks"
+   "quote": "The bedroom area is filled with knickknacks",
+   "text_hash": "dcd3b38bc82d"
   },
   {
    "key": "mume:8143431",
@@ -96,7 +104,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "cover the walls of this dwelling"
+   "quote": "cover the walls of this dwelling",
+   "text_hash": "a4ab10f2ab77"
   },
   {
    "key": "mume:10140795",
@@ -105,7 +114,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "are readily apparent in the ceiling"
+   "quote": "are readily apparent in the ceiling",
+   "text_hash": "2d424ee5c9fd"
   },
   {
    "key": "mume:13541736",
@@ -114,7 +124,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "The walls of this room are lined"
+   "quote": "The walls of this room are lined",
+   "text_hash": "de5dca6714d7"
   }
  ],
  "ways": [

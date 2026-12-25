@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "goblin-slopes",
  "space": "space:a-steep-slope",
- "bundle_hash": "2c173b91b706",
  "reader": "claude-opus-5-5, in this session, one pass a place",
  "read_on": "2026-10-02",
  "summary": "One mountain under the open sky: a path runs along its flank from a ledge over a canyon, past a cleft that hides the goblins' door, to a gentle slope and a small valley at its foot. Above the path the mountain goes on: steep scree ledges climbed from the canyon, a shelf with an eagles' eyrie and a hidden perch that looks down on the whole road, and a summit ridge whose southern tip is an easy climb down to the gentle slope.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a gravel-covered slope leading steeply down"
+   "quote": "a gravel-covered slope leading steeply down",
+   "text_hash": "078b8d01b089"
   },
   {
    "key": "mume:14529609",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "at a bend in the path"
+   "quote": "at a bend in the path",
+   "text_hash": "414f13b5d1a8"
   },
   {
    "key": "mume:9003926",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "further into the mountains"
+   "quote": "further into the mountains",
+   "text_hash": "d0c625eb73ac"
   },
   {
    "key": "mume:11039262",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a path that is fairly wide"
+   "quote": "a path that is fairly wide",
+   "text_hash": "d8b6509f1e09"
   },
   {
    "key": "mume:2100436",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "nothing more than a mountain ledge"
+   "quote": "nothing more than a mountain ledge",
+   "text_hash": "f9592dd3590a"
   },
   {
    "key": "mume:7508978",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the rocky and treacherous route"
+   "quote": "the rocky and treacherous route",
+   "text_hash": "9d5cfe368985"
   },
   {
    "key": "mume:6062549",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Going down the mountain"
+   "quote": "Going down the mountain",
+   "text_hash": "7178e0ff1b58"
   },
   {
    "key": "mume:14754001",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "you climb lower down the mountain"
+   "quote": "you climb lower down the mountain",
+   "text_hash": "2c4891a821ca"
   },
   {
    "key": "mume:8327964",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the sides are too steep"
+   "quote": "the sides are too steep",
+   "text_hash": "adfb04585296"
   },
   {
    "key": "mume:16104795",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": 3,
    "basis": "stated",
-   "quote": "tip of the mountain top"
+   "quote": "tip of the mountain top",
+   "text_hash": "d08d6fe77186"
   },
   {
    "key": "mume:8210943",
@@ -105,7 +114,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the lowest point of the mountain"
+   "quote": "the lowest point of the mountain",
+   "text_hash": "f668be784e5e"
   },
   {
    "key": "mume:8102616",
@@ -114,7 +124,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The sides of this narrow valley"
+   "quote": "The sides of this narrow valley",
+   "text_hash": "a7930bdcba70"
   },
   {
    "key": "mume:6179053",
@@ -123,7 +134,8 @@
    "made": "natural",
    "level": 3,
    "basis": "stated",
-   "quote": "a grand view from this summit"
+   "quote": "a grand view from this summit",
+   "text_hash": "ca8983ed407a"
   },
   {
    "key": "mume:4489276",
@@ -132,7 +144,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "between two sheer rock faces"
+   "quote": "between two sheer rock faces",
+   "text_hash": "fb26e51c6abf"
   },
   {
    "key": "mume:3585901",
@@ -141,7 +154,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "rise steep rock faces"
+   "quote": "rise steep rock faces",
+   "text_hash": "6b7b2dc223f6"
   },
   {
    "key": "mume:12201772",
@@ -150,7 +164,8 @@
    "made": "natural",
    "level": 2,
    "basis": "stated",
-   "quote": "This wide shelf houses an eyrie"
+   "quote": "This wide shelf houses an eyrie",
+   "text_hash": "84ba9feeaa44"
   },
   {
    "key": "mume:509172",
@@ -159,7 +174,8 @@
    "made": "natural",
    "level": 2,
    "basis": "implied",
-   "quote": "continue your trudge upwards"
+   "quote": "continue your trudge upwards",
+   "text_hash": "5be68a732ab4"
   },
   {
    "key": "mume:6146309",
@@ -168,7 +184,8 @@
    "made": "natural",
    "level": 3,
    "basis": "stated",
-   "quote": "the whole of the road beneath you"
+   "quote": "the whole of the road beneath you",
+   "text_hash": "3e6e7633b5ff"
   },
   {
    "key": "mume:14907028",
@@ -177,7 +194,8 @@
    "made": "natural",
    "level": 2,
    "basis": "stated",
-   "quote": "Steep slopes all around"
+   "quote": "Steep slopes all around",
+   "text_hash": "7c57ccce8d76"
   },
   {
    "key": "mume:568722",
@@ -186,7 +204,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "Here again the steep slope continues"
+   "quote": "Here again the steep slope continues",
+   "text_hash": "44eeef6a2846"
   },
   {
    "key": "mume:11581285",
@@ -195,7 +214,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "the steep scree-covered slope"
+   "quote": "the steep scree-covered slope",
+   "text_hash": "e0bf478ee2d3"
   },
   {
    "key": "mume:2325168",
@@ -204,7 +224,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "The steep mountain side continues"
+   "quote": "The steep mountain side continues",
+   "text_hash": "cf56bf35b7e4"
   }
  ],
  "ways": [

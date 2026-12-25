@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "seedy-hideout-16469234",
  "space": "space:seedy-hideout",
- "bundle_hash": "a63491a44d10",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A goatherder's white-stone house opens south onto walled pastures that climb gently east and north to a crest of sick brush; there a hidden hatch drops by a ladder to a wooden platform high in a natural cavern. A wooden construction climbs down dozens of feet to the cavern floor, used as a sleeping place, and west of it a plank-lined tunnel and a common room form the hideout, whose wooden stair climbs to a trapdoor into a wooden hut outside.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "made out of white stone blocks"
+   "quote": "made out of white stone blocks",
+   "text_hash": "f8641e092a43"
   },
   {
    "key": "mume:11828101",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "covered with dry grass and occasional bushes"
+   "quote": "covered with dry grass and occasional bushes",
+   "text_hash": "ebcea7028d62"
   },
   {
    "key": "mume:9580316",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The pasture slightly ascends and bends"
+   "quote": "The pasture slightly ascends and bends",
+   "text_hash": "af47c074eca6"
   },
   {
    "key": "mume:15750593",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "very exposed to winds"
+   "quote": "very exposed to winds",
+   "text_hash": "1f44f9f859f7"
   },
   {
    "key": "mume:4299498",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "At the top of this slight rise"
+   "quote": "At the top of this slight rise",
+   "text_hash": "5b857167abf0"
   },
   {
    "key": "mume:2116633",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "The ceiling above the platform is stable rock"
+   "quote": "The ceiling above the platform is stable rock",
+   "text_hash": "cd24f0f8a01f"
   },
   {
    "key": "mume:14708361",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": -3,
    "basis": "stated",
-   "quote": "This natural cavern seems to be well maintained."
+   "quote": "This natural cavern seems to be well maintained.",
+   "text_hash": "4df5c97be66c"
   },
   {
    "key": "mume:2423558",
@@ -78,7 +84,8 @@
    "made": "built",
    "level": -3,
    "basis": "implied",
-   "quote": "this artificially\ncrafted tunnel"
+   "quote": "this artificially\ncrafted tunnel",
+   "text_hash": "c084f344a507"
   },
   {
    "key": "mume:15778153",
@@ -87,7 +94,8 @@
    "made": "hewn",
    "level": -3,
    "basis": "stated",
-   "quote": "This underground room seems to be"
+   "quote": "This underground room seems to be",
+   "text_hash": "31a4163de8e4"
   }
  ],
  "ways": [

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "underground-tunnel-11796632",
  "space": "space:underground-tunnel",
- "bundle_hash": "1bd1c5209d4d",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A hole sunk into the blighted grey soil of the Lifeless Plains, open to the sky, drops into a dark tunnel dug through foul grey clay. The tunnel slants down eastward, with a dead end to the north where the soil turns brown again and another to the east full of spiders; behind a hidden clay wall in its eastern part lies a shallow pit with a pool, a skeleton and tarantulas.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "In a few spots large holes"
+   "quote": "In a few spots large holes",
+   "text_hash": "0397a36cd1e5"
   },
   {
    "key": "mume:4955814",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "the other digging deeper underground"
+   "quote": "the other digging deeper underground",
+   "text_hash": "36b56c746d4c"
   },
   {
    "key": "mume:9427282",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "stated",
-   "quote": "dead roots hang from the ceiling"
+   "quote": "dead roots hang from the ceiling",
+   "text_hash": "38250fc2fa61"
   },
   {
    "key": "mume:14837986",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "The tunnel comes to a sudden end"
+   "quote": "The tunnel comes to a sudden end",
+   "text_hash": "693a38f61e3c"
   },
   {
    "key": "mume:14646025",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "The stale air is motionless and ripe"
+   "quote": "The stale air is motionless and ripe",
+   "text_hash": "5576e887b1a2"
   },
   {
    "key": "mume:619193",
@@ -60,7 +64,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "The tunnel comes to a sudden halt"
+   "quote": "The tunnel comes to a sudden halt",
+   "text_hash": "011daf92198e"
   },
   {
    "key": "mume:10978660",
@@ -69,7 +74,8 @@
    "made": "hewn",
    "level": -1,
    "basis": "implied",
-   "quote": "a shallow indentation in the tunnel"
+   "quote": "a shallow indentation in the tunnel",
+   "text_hash": "e281d8b4d3ae"
   }
  ],
  "ways": [

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "large-farmhouse-5844336",
  "space": "space:large-farmhouse",
- "bundle_hash": "c6d0fc07df04",
  "reader": "claude-opus-5-5, Message Batches API, one request a place given the prepare file, one pass pr-1",
  "read_on": "2026-11-22",
  "summary": "A large, prosperous farm in a rocky valley under an escarpment along the Road to Tharbad. From the Rocky Valley a walker comes south into open fields of wheat and oats, with a barn to the east and a large farmhouse to the south. Inside the house a carpeted main room with a fireplace leads to a messy kitchen, a spacious bedroom with a narrow stair up to an airy loft, and the farmhands' quarters, which have a ladder up to a small loft under the roof and a side door west onto the rocky slope.",

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "an-old-mill-8325376",
  "space": "space:an-old-mill",
- "bundle_hash": "a4fe7eff98cb",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "An old water mill by the road: from a flat rock landing one passes a hidden door into the flour-dusted ground floor, with a great oak waterwheel on its north wall. Above it is a tiny, dark, dusty attic reached where a decayed stairway once led up; below it, through a hidden trapdoor, a small storage cellar with flour sacks and the remains of a pulley that once lifted sacks to the mill above.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "small gaps in the floorboards"
+   "quote": "small gaps in the floorboards",
+   "text_hash": "cbed2a85424e"
   },
   {
    "key": "mume:13004752",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "In a Dusty Attic"
+   "quote": "In a Dusty Attic",
+   "text_hash": "c4d6fc6ac78e"
   },
   {
    "key": "mume:6730299",
@@ -33,7 +34,8 @@
    "made": "built",
    "level": -1,
    "basis": "implied",
-   "quote": "between the mill above, and"
+   "quote": "between the mill above, and",
+   "text_hash": "611d2de87b57"
   }
  ],
  "ways": [

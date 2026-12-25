@@ -27,7 +27,6 @@ STAMP_KEYS = frozenset({
 CANDIDATE = re.compile(rb'"(?:' + '|'.join(sorted(STAMP_KEYS | {'inputs', 'map'})).encode() + rb')"\s*:')
 CHECKSUM = re.compile(r'[0-9a-f]{12,128}', re.I)
 CEILINGS = {
-    'bundle_hash': 560,
     'groups_sha256': 1,
     'layout_inputs': 1,
     'map.sha1': 18,

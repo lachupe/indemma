@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "behind-a-waterfall-8920055",
  "space": "space:behind-a-waterfall",
- "bundle_hash": "d9be76022eb1",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A dripping cavern hidden behind a waterfall, reached through a door from the spray-filled river below the falls. A watery stone tunnel, an old waterway enlarged by hands, winds west and north past a dead end with a dark pool and a merchant's corpse, to a lived-in den of small caves with junk, beds and lanterns. From the main den room a narrow hatchway and a ladder lead down to a storage cave, the only room below the rest.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the ceiling of this large cavern"
+   "quote": "the ceiling of this large cavern",
+   "text_hash": "8e98a2f383f5"
   },
   {
    "key": "mume:2215732",
@@ -24,7 +24,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "once an underground waterway that was"
+   "quote": "once an underground waterway that was",
+   "text_hash": "4adb1449bc40"
   },
   {
    "key": "mume:14523059",
@@ -33,7 +34,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "the ceiling to land in numerous"
+   "quote": "the ceiling to land in numerous",
+   "text_hash": "9594fae114ba"
   },
   {
    "key": "mume:9253406",
@@ -42,7 +44,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "as it falls from the ceiling"
+   "quote": "as it falls from the ceiling",
+   "text_hash": "bc67955f9f8c"
   },
   {
    "key": "mume:10214322",
@@ -51,7 +54,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "blocked by a sheer rock wall"
+   "quote": "blocked by a sheer rock wall",
+   "text_hash": "61084d5fc227"
   },
   {
    "key": "mume:11702468",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "opens out into a small cave"
+   "quote": "opens out into a small cave",
+   "text_hash": "01b3ca315b4b"
   },
   {
    "key": "mume:2074021",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The ceiling is low, and"
+   "quote": "The ceiling is low, and",
+   "text_hash": "50d057e1aebf"
   },
   {
    "key": "mume:13062118",
@@ -78,7 +84,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "The narrow stone passageway bends between"
+   "quote": "The narrow stone passageway bends between",
+   "text_hash": "9bff839ca410"
   },
   {
    "key": "mume:14672145",
@@ -87,7 +94,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "a large cave with a straw-covered floor"
+   "quote": "a large cave with a straw-covered floor",
+   "text_hash": "05ad05c7d491"
   },
   {
    "key": "mume:11033580",
@@ -96,7 +104,8 @@
    "made": "natural",
    "level": -1,
    "basis": "stated",
-   "quote": "small cave is being used as"
+   "quote": "small cave is being used as",
+   "text_hash": "cf08331bf968"
   }
  ],
  "ways": [
