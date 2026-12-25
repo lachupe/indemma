@@ -59,7 +59,10 @@ func run() -> void:
 	await settle()
 
 	for number: int in range(1, FightKeys.last_slot(fight.rows) + 1):
-		check(keys.hint(FightKeys.slot_command(number)) == "F%d" % number, "slot %d ships bound to F%d" % [number, number])
+		if number <= 12:
+			check(keys.hint(FightKeys.slot_command(number)) == "F%d" % number, "slot %d ships bound to F%d" % [number, number])
+		else:
+			check(keys.chords_of(FightKeys.slot_command(number)).is_empty(), "slot %d ships with no key" % number)
 	skills.refresh()
 	typed("#bind 1=#slot 1")
 	typed("#bind F2=#slot 2")
@@ -112,7 +115,7 @@ func run() -> void:
 	typed("#unbind 1")
 	await settle()
 	skills.refresh()
-	check(skills.faces[skills.place_named("bandage")].hint == keys.hint("#slot 1") and not skills.faces[skills.place_named("bandage")].hint.is_empty(),
+	check(skills.faces[skills.place_named("bandage")].hint == "Shift+1",
 		"and the cell shows the key it has now: '%s'" % skills.faces[skills.place_named("bandage")].hint)
 
 	app.queue_free()

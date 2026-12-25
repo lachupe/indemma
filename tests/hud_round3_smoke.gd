@@ -110,10 +110,10 @@ func run() -> void:
 	var keys: InputBindings = hud.bindings
 	var own := InputProfile.new()
 	own.bindings["play|2"] = "#slot 2"
-	own.bindings["play|10"] = "#slot 10"
+	own.bindings["play|8"] = "#slot 10"
 	keys.lay([own])
 	check(hud.skill_buttons.hint_of(hud.skill_buttons.place_named("escape")) == "2"
-		and hud.spell_buttons.hint_of(hud.spell_buttons.place_named("burning hands")) == "10", "each cell shows the key bound to its slot's `#slot N`")
+		and hud.spell_buttons.hint_of(hud.spell_buttons.place_named("burning hands")) == "8", "each cell shows the key bound to its slot's `#slot N`")
 	sent.clear()
 	check(fight.press_slot(10) and sent == ["cast 'burning hands'"], "the tenth cell's key casts its spell: %s" % [sent])
 

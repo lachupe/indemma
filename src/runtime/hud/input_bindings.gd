@@ -423,23 +423,19 @@ func index_chords() -> void:
 	_chords.clear()
 	_own_chords.clear()
 	_chords_laid = laid
-	var shipped: Dictionary[String, Array] = {}
 	for key: String in _bound:
 		var spec: Spec = _bound[key]["spec"]
 		if (key.begins_with(PLAY + "|") or key.begins_with(GLOBAL + "|")) and not spec.mouse and spec.combo.is_empty() \
 				and spec.event != "release":
 			var bound: String = normal(str(_bound[key]["command"]))
 			if not bound.is_empty():
-				var bucket: Dictionary[String, Array] = shipped if str(_bound[key]["source"]) == "system" else _own_chords
-				if not bucket.has(bound):
-					bucket[bound] = []
-				bucket[bound].append(spec.chord)
-	for bound: String in _own_chords:
-		_chords[bound] = _own_chords[bound].duplicate()
-	for bound: String in shipped:
-		if not _chords.has(bound):
-			_chords[bound] = []
-		_chords[bound].append_array(shipped[bound])
+				if not _chords.has(bound):
+					_chords[bound] = []
+				_chords[bound].append(spec.chord)
+				if str(_bound[key]["source"]) != "system":
+					if not _own_chords.has(bound):
+						_own_chords[bound] = []
+					_own_chords[bound].append(spec.chord)
 
 func own_hint(command: String) -> String:
 	var wanted: String = normal(command)

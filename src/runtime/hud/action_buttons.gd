@@ -589,7 +589,11 @@ static func key_in(keys: InputBindings, entry: Dictionary, number: int) -> Strin
 		if not own.is_empty():
 			return own
 	if number > 0:
-		var slot_key: String = keys.hint(FightKeys.slot_command(number))
+		var slot_cmd: String = FightKeys.slot_command(number)
+		var own_slot: String = keys.own_hint(slot_cmd)
+		if not own_slot.is_empty():
+			return own_slot
+		var slot_key: String = keys.hint(slot_cmd)
 		if not slot_key.is_empty():
 			return slot_key
 	return keys.hint(str(entry["command"])) if is_command(entry) else ""
