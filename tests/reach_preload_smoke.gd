@@ -551,13 +551,19 @@ func compare_floors(where: String) -> void:
 	var layout: MapLayout = app.catalogue.layout
 	var compared: int = 0
 	var skipped: int = 0
+	var gone: Array[int] = []
 	var seen: int = floored.size()
 	var differing: PackedStringArray = []
 	for key: int in floored:
 		var kept: MapRoomView = floored[key]
-		if not is_instance_valid(kept) or kept.plan_pending:
+		if not is_instance_valid(kept):
+			skipped += 1
+			gone.append(key)
+			continue
+		if kept.plan_pending:
 			skipped += 1
 			continue
+		gone.append(key)
 		var theirs: String = floor_words(kept)
 		var fresh: MapRoomView = window.ladder.build_now(kept.id, layout.frame_of(kept.id))
 		var mine: String = floor_words(fresh)
@@ -568,8 +574,9 @@ func compare_floors(where: String) -> void:
 			differing.append(kept.id)
 			print("  floor of room %s\n    from a plan: %s\n    at once:     %s" % [kept.id, theirs, mine])
 	floors_all += compared
-	print("  %s: %d floors seen waiting for a plan, %d compared, %d freed or still waiting" % [where, seen, compared, skipped])
-	floored.clear()
+	print("  %s: %d floors seen waiting for a plan, %d compared, %d freed or still waiting (kept for the next look)" % [where, seen, compared, skipped])
+	for key: int in gone:
+		floored.erase(key)
 	check(differing.is_empty(), "%s: the shaped floor laid from a worker's plan is the floor built at once: %d compared, %d differ %s" % [where, compared, differing.size(), differing.slice(0, 6)])
 
 func compare_planned(planned: Dictionary[int, MapRoomView], where: String, must: bool) -> void:
