@@ -8,7 +8,10 @@ renamed_from: []
 owner: "unassigned"
 request_id: "d380753752cdc67be90b6606c44613e3"
 requested_at: "2026-12-25T00:43:02Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+verification: {"visual": "Every requested change seen in the reported room, whole room looked at"}
+topic_plan: "self"
+fast_check: "tests/test_specs_apply.py"
+deep_check: "capture of the room after a bake"
 ---
 
 # MAPEDIT.1536 — We should replace this platforms, still. This is kind of lousy square pice
