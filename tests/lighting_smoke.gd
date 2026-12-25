@@ -274,12 +274,21 @@ func night_light_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay:
 		RoomLamps.mark(lamp, RoomLamps.settings(BakedRooms.OPEN, {"kind": "lamp", "night": lamp == lamps[0]}, {}, MapRoomView.LAMP_HEIGHT, MapRoomView.LAMP_RANGE))
 		lamp.add_to_group(RenderLayers.LAMP_GROUP)
 		root.add_child(lamp)
-	lighting._mume_daylight = 1.0
+	var held_clock: WorldClock = lighting.clock
+	var held_hours: Dictionary = lighting.hours.duplicate()
+	lighting.clock = WorldClock.new()
+	lighting.clock.set_preview(12.5, 0.0)
+	lighting.hours["daylight"] = 1.0
+	lighting.snap(BakedRooms.OPEN)
 	lighting.apply_lamps(1.0)
 	check(not lamps[0].visible and is_zero_approx(lamps[0].light_energy) and lamps[1].visible, "A night light is dark by day, where another lamp burns")
-	lighting._mume_daylight = 0.0
+	lighting.hours["daylight"] = 0.0
+	lighting.hours["moon"] = 0.0
+	lighting.snap(BakedRooms.OPEN)
 	lighting.apply_lamps(1.0)
 	check(lamps[0].visible and is_equal_approx(lamps[0].light_energy, lamps[1].light_energy), "and at night it burns as any other")
+	lighting.clock = held_clock
+	lighting.hours = held_hours
 	lighting.snap(BakedRooms.OPEN)
 	lamps[0].free()
 	lamps[1].free()

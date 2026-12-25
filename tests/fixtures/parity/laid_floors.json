@@ -890,6 +890,244 @@
      "terrain": "SHALLOW"
     }
    }
+  },
+  {
+   "name": "a city with more wood than city rooms has lawn in place of streets, but at its gate",
+   "rooms": [
+    {
+     "id": "201",
+     "terrain": "CITY",
+     "name": "By the Fountain",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "exits": {
+      "south": "220"
+     }
+    },
+    {
+     "id": "202",
+     "terrain": "CITY",
+     "name": "The Gates",
+     "at": [
+      1,
+      0,
+      0
+     ],
+     "exits": {}
+    },
+    {
+     "id": "203",
+     "terrain": "CITY",
+     "name": "Wall above the Gates",
+     "at": [
+      2,
+      0,
+      0
+     ],
+     "exits": {}
+    },
+    {
+     "id": "210",
+     "terrain": "FOREST",
+     "name": "Trees",
+     "at": [
+      0,
+      1,
+      0
+     ],
+     "exits": {}
+    },
+    {
+     "id": "211",
+     "terrain": "FOREST",
+     "name": "Trees",
+     "at": [
+      1,
+      1,
+      0
+     ],
+     "exits": {}
+    },
+    {
+     "id": "212",
+     "terrain": "FOREST",
+     "name": "Trees",
+     "at": [
+      2,
+      1,
+      0
+     ],
+     "exits": {}
+    },
+    {
+     "id": "213",
+     "terrain": "FOREST",
+     "name": "Trees",
+     "at": [
+      3,
+      1,
+      0
+     ],
+     "exits": {}
+    },
+    {
+     "id": "220",
+     "terrain": "FIELD",
+     "name": "A Meadow",
+     "at": [
+      0,
+      -1,
+      0
+     ],
+     "exits": {
+      "north": "201"
+     }
+    }
+   ],
+   "spaces": [
+    {
+     "family": "town",
+     "rooms": [
+      "201",
+      "202",
+      "203",
+      "210",
+      "211",
+      "212",
+      "213"
+     ],
+     "front": "220 north"
+    }
+   ],
+   "overlay": {},
+   "expect": {
+    "201": {
+     "natural": "FIELD",
+     "terrain": "FIELD"
+    },
+    "202": {
+     "natural": "",
+     "terrain": "CITY"
+    },
+    "203": {
+     "natural": "FIELD",
+     "terrain": "FIELD"
+    }
+   }
+  },
+  {
+   "name": "a town with no more trees than houses keeps its streets",
+   "rooms": [
+    {
+     "id": "201",
+     "terrain": "CITY",
+     "name": "By the Fountain",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "exits": {
+      "south": "220"
+     }
+    },
+    {
+     "id": "202",
+     "terrain": "CITY",
+     "name": "The Gates",
+     "at": [
+      1,
+      0,
+      0
+     ],
+     "exits": {}
+    },
+    {
+     "id": "203",
+     "terrain": "CITY",
+     "name": "Wall above the Gates",
+     "at": [
+      2,
+      0,
+      0
+     ],
+     "exits": {}
+    },
+    {
+     "id": "210",
+     "terrain": "FOREST",
+     "name": "Trees",
+     "at": [
+      0,
+      1,
+      0
+     ],
+     "exits": {}
+    },
+    {
+     "id": "211",
+     "terrain": "FOREST",
+     "name": "Trees",
+     "at": [
+      1,
+      1,
+      0
+     ],
+     "exits": {}
+    },
+    {
+     "id": "212",
+     "terrain": "FOREST",
+     "name": "Trees",
+     "at": [
+      2,
+      1,
+      0
+     ],
+     "exits": {}
+    },
+    {
+     "id": "220",
+     "terrain": "FIELD",
+     "name": "A Meadow",
+     "at": [
+      0,
+      -1,
+      0
+     ],
+     "exits": {
+      "north": "201"
+     }
+    }
+   ],
+   "spaces": [
+    {
+     "family": "town",
+     "rooms": [
+      "201",
+      "202",
+      "203",
+      "210",
+      "211",
+      "212"
+     ],
+     "front": "220 north"
+    }
+   ],
+   "overlay": {},
+   "expect": {
+    "201": {
+     "natural": "",
+     "terrain": "CITY"
+    },
+    "203": {
+     "natural": "",
+     "terrain": "CITY"
+    }
+   }
   }
  ]
 }

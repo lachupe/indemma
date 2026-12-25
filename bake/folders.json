@@ -17,6 +17,7 @@
     "bake.shared.ctx",
     "bake.shared.dirty",
     "bake.shared.dry_ground",
+    "bake.shared.wood_city",
     "bake.shared.edge_way",
     "bake.shared.gzip_io",
     "bake.shared.exit_rule",
@@ -476,7 +477,8 @@
       "data/house_kit/plain_houses.json",
       "data/house_kit/plot_houses.json",
       "data/props/way_shapes.json",
-      "data/props/aloft_tree.json"
+      "data/props/aloft_tree.json",
+      "data/house_kit/mallorn_frames.json"
      ]
     }
    },
@@ -1336,6 +1338,7 @@
       "data/props/way_shapes.json",
       "data/doorway_openings.json",
       "data/props/aloft_tree.json",
+      "data/house_kit/mallorn_frames.json",
       "data/props/free_mouths.json"
      ]
     },
@@ -1349,7 +1352,8 @@
      "data": [
       "data/props/way_shapes.json",
       "data/doorway_openings.json",
-      "data/props/aloft_tree.json"
+      "data/props/aloft_tree.json",
+      "data/house_kit/mallorn_frames.json"
      ]
     },
     "side_plan": {
@@ -1362,7 +1366,8 @@
      "data": [
       "data/props/way_shapes.json",
       "data/doorway_openings.json",
-      "data/props/aloft_tree.json"
+      "data/props/aloft_tree.json",
+      "data/house_kit/mallorn_frames.json"
      ]
     },
     "side_laid": {
@@ -1375,7 +1380,8 @@
      "data": [
       "data/props/way_shapes.json",
       "data/doorway_openings.json",
-      "data/props/aloft_tree.json"
+      "data/props/aloft_tree.json",
+      "data/house_kit/mallorn_frames.json"
      ]
     },
     "side_models": {
@@ -1783,6 +1789,7 @@
       "bake/room_tiles/produce.gd"
      ],
      "data": [
+      "data/house_kit/mallorn_frames.json",
       "data/world/bake.json",
       "data/world/map_lineage.json",
       "data/world/rule_settings.json"

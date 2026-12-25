@@ -312,6 +312,20 @@ but a one-way way that arrives on it from such a roof (a climb or a fall down) d
 *Held by* `test_roof_walk.RoofWalkTest.test_the_kit_roof_lies_under_the_walk`, `test_roof_walk.RoofWalkTest.test_a_one_way_arriving_from_a_roof_is_closed_wall_at_street_level` and `test_side_frames.Frames.test_a_walked_roof_has_no_wall_and_its_neighbour_keeps_its_own`.
 *From* FEAT.692, the user's layout of 2026-12-21.
 
+**5.20 A city in a wood stands on grass.** A space with three or more CITY rooms and more FOREST than CITY rooms is a city in a wood (`bake/shared/wood_city.py`). Its CITY rooms are laid as FIELD: no cobbles, no town sides, no ring.
+A room whose name says gate, bridge, tower, platform, hall, talan or flet stays built; the top of a wall is grass. The room rules and the side step both ask this one module, `found` its mirror in `place_floor.gd`. No code names a place.
+*Held by* `tests/test_laid_floors.py`, `tests/test_city_ring.py`.
+*From* 0505, FEAT.751.
+
+**5.21 A flet of the city's kit gets no canopy.** The side step lays no leaves and no limb at the sides of a room listed under `flets` in `data/house_kit/mallorn_frames.json`: the game draws its deck, arms and rail.
+*Held by* `tests/test_aloft_tree.py`.
+*From* 0505, FEAT.751.
+
+**5.22 A room that a dressed city draws itself gets no side pieces.** The side step lays nothing on the sides of a room listed under `laid` in `data/house_kit/mallorn_frames.json` (a gate's lane through the city's wall, the bridge before it): floor, walls, gate and rails are parts of the city.
+The ground listed under `clear` there (the strip of the room behind the gate that the lane's inner end takes) carries no tree, bush or prop: the room's dressing and its props keep off it as off a stairwell (`KeptClear.of`).
+*Held by* `tests/test_aloft_tree.py`, `tests/test_lorien_city.py`, `tests/mallorn_city_smoke.gd`.
+*From* 0505, FEAT.751.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,

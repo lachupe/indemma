@@ -33686,6 +33686,24 @@
 			]
 		},
 		{
+			"id": "house-parts-lorien-flet",
+			"name": "Parts of Caras Galadhon: the flet with its rail, stair and lamp, the mallorns, the green wall with its fosse and gate, the white stone bridge, fountain and basin, the hall, the pavilion and the tower",
+			"author": "modelled by the project with tools/house_lab/lorien_parts.py; mallorn-bole, the crowns and the trunks are cut from the installed Tree_Mallorn.glb (meshy-trees-1119); mallorn-far.png is taken from the same tree and mallorn-leaves.png, mallorn-tree_mass.png and mallorn-bark.png are drawn by tools/house_lab/lorien_pictures.py",
+			"url": "",
+			"license": "Indemma: the user's own work",
+			"attribution_required": false,
+			"redistribution_allowed": true,
+			"imported": "assets/house_parts/lorien",
+			"imported_formats": [
+				"glb",
+				"png"
+			],
+			"added": "2026-12-24",
+			"notes": [
+				"The wood wears the scans of assets/house_materials (data/house_kit/materials.json, pieces); the crown names the tree's own picture. Remake: python3 -m tools.house_lab.lorien_parts --out assets/house_parts/lorien, and the same with lorien_pictures"
+			]
+		},
+		{
 			"id": "house-parts-rivendell-green",
 			"name": "The living green of Rivendell's great house: ivy, climbing roses, hanging vines, bed and box",
 			"author": "modelled and drawn by the project with tools/blender/rivendell_green.py and drawn_leaves.py (Blender)",

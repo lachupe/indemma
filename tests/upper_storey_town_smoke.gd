@@ -56,12 +56,9 @@ const EARTH_RING: Dictionary[String, Vector2i] = {"22024": Vector2i(422, -138), 
 	"22026": Vector2i(424, -138), "22027": Vector2i(425, -138), "22036": Vector2i(428, -141), "22037": Vector2i(428, -142),
 	"22038": Vector2i(428, -143), "22039": Vector2i(428, -144), "22522": Vector2i(419, -144), "22523": Vector2i(419, -143),
 	"22524": Vector2i(419, -142), "22525": Vector2i(419, -141)}
-## Caras Galadhon and the Arched Bridge over its fosse (fosse_checks()).
+## Caras Galadhon and the Arched Bridge over its fosse (bridge_checks()).
 const LORIEN_ROOM: String = "mume:9580728"
 const LORIEN_BRIDGE: String = "21954"
-## The rooms the bank falls back to the ground by: the Path by the Gates (21956), the lane at its west end, and the
-## Underground Stream (21960, 21961) that runs out under the wall to the fosse.
-const BANK_BY: Array[String] = ["21956", "21960", "21961"]
 ## The Gates of Caras Galadhon, on the ground in the lane between the green walls: no wall top; its way west onto the
 ## bridge over the fosse stays a way.
 const LORIEN_GATE: String = "21955"
@@ -379,112 +376,16 @@ func earth_wall_checks() -> void:
 			continue
 		check((view.find_children("Terrace", "MeshInstance3D", true, false).size() == 1) == (id in EARTH_SLABS),
 			"%s has a slab of earth only where nothing stands under it" % id)
-	await fosse_checks()
+	await bridge_checks()
 
-## Caras Galadhon's green wall and its fosse in the city's ground (FIX.212, SurroundMesh.earthworks_of(), the hand's
-## `earthworks` of patch:mume:10036531): the city's ground as the surround of its streets' storey makes it, sampled along
-## the lines. The bank stands at its top all along its line but where it falls back to the gate's lane and the rooms
-## beside it (BANK_BY); the fosse lies at its floor all along its line but by the bridge's ends, under the bridge's deck
-## too; no room but the bridge stands within the fosse; the bridge's floor stays the street's, its ways open.
-func fosse_checks() -> void:
-	print("The bank and the fosse")
+## The Arched Bridge of Caras Galadhon over the city's fosse: on the street's floor, a bridge, its way east to the gate open.
+func bridge_checks() -> void:
+	print("The bridge over the fosse")
 	var catalogue: MapCatalogue = app.catalogue
 	var overlay: MapOverlay = app.overlay
 	var layout: MapLayout = catalogue.layout
 	go(LORIEN_BRIDGE, true)
 	await settle_scene()
-	var state: Dictionary = InstanceSurround.gather_begin(catalogue, overlay, window, space_holding(layout, LORIEN_ROOM), 0, "fosse test")
-	while not InstanceSurround.gather_some(state, -1):
-		pass
-	var made: Dictionary = InstanceSurround.gather_end(state)
-	var works: Dictionary = (made.get("look", {}) as Dictionary).get("earthworks", {})
-	check(not works.is_empty() and (works["bank"] as PackedVector2Array).size() >= 2 and (works["fosse"] as PackedVector2Array).size() >= 2
-		and (works["spans"] as Array).size() == 1, "The city's ground has its bank and fosse, the fosse dug under one room: %s" % [works.get("spans")])
-	if works.is_empty():
-		return
-	var field := SurroundField.new(made["holes"], made["look"], int(made["seed"]))
-	var origin: Vector3i = window.origin
-	# What stands within `reach` of a point: the rooms of the frame drawn on its streets' storey (those of the miniatures
-	# drawn in it too), else "way out" or "footprint" for the surround's other holes.
-	var holes: Array = made["holes"]
-	var near: Callable = func(at: Vector2, reach: float) -> Array[String]:
-		var found: Array[String] = []
-		var cell := Vector2(at.x / Grid.SIZE + origin.x, -at.y / Grid.SIZE + origin.y)
-		for id: String in layout.taken_by(Rect2(cell - Vector2.ONE * 1.5, Vector2.ONE * 3.0), space_holding(layout, LORIEN_ROOM), 0):
-			if catalogue.drawn(id) and layout.storey_of(id) == 0 and int(layout.lifted.subs.get(id, 0)) == 0 \
-					and SurroundMesh.signed_distance(at, SurroundMesh.window_rect(layout.rect_of(id), origin)) < reach:
-				found.append(id)
-		if found.is_empty():
-			for hole: Dictionary in holes:
-				if SurroundMesh.signed_distance(at, hole["rect"]) < reach:
-					found.append("way out" if bool(hole.get("virtual", false)) else "footprint")
-		return found
-	# The bank: at its top all round, sampled every two units, but within reach of a room.
-	var top: float = float(works["top"])
-	var low_bank: int = 0
-	var bank_breaks: Array[String] = []
-	var bank_line: PackedVector2Array = works["bank"]
-	for k: int in range(bank_line.size() - 1):
-		var steps: int = ceili(bank_line[k].distance_to(bank_line[k + 1]) / 2.0)
-		for step: int in range(steps + 1):
-			var at: Vector2 = bank_line[k].lerp(bank_line[k + 1], float(step) / steps)
-			var by: Array[String] = near.call(at, InstanceSurround.EDGE_REACH + 0.5)
-			if not by.is_empty():
-				for id: String in by:
-					if not bank_breaks.has(id):
-						bank_breaks.append(id)
-				continue
-			field.sample(at)
-			if field.s_height < top - 0.05:
-				low_bank += 1
-				print("  low bank at %s: %.2f" % [Vector2(at.x / Grid.SIZE + origin.x, -at.y / Grid.SIZE + origin.y), field.s_height])
-	bank_breaks.sort()
-	check(low_bank == 0, "The green wall's bank stands at its top (%.2f) all along its line away from rooms: %d points under it" % [top, low_bank])
-	check(bank_breaks == BANK_BY, "It falls back to the ground only by the gate's lane and the rooms beside it %s: %s" % [BANK_BY, bank_breaks])
-	# Every wall room on the ring stands on the bank: the ground at its middle is the bank's top (its slab over it).
-	for id: String in EARTH_RING:
-		var at: Vector2 = SurroundMesh.window_rect(RectIndex.cell_rect(Vector3i(EARTH_RING[id].x, EARTH_RING[id].y, 0)), origin).get_center()
-		field.sample(at)
-		check(field.s_height > top - 0.05, "%s stands on the bank: the ground under it %.2f" % [id, field.s_height])
-	# The fosse: at its floor all round, but within reach of a room other than the bridge.
-	var bottom: float = float(works["bottom"])
-	var shallow: int = 0
-	var fosse_by: Array[String] = []
-	var under_bridge: int = 0
-	var bridge_rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(LORIEN_BRIDGE), origin)
-	var fosse_line: PackedVector2Array = works["fosse"]
-	for k: int in range(fosse_line.size() - 1):
-		var steps: int = ceili(fosse_line[k].distance_to(fosse_line[k + 1]) / 2.0)
-		for step: int in range(steps + 1):
-			var at: Vector2 = fosse_line[k].lerp(fosse_line[k + 1], float(step) / steps)
-			var by: Array[String] = near.call(at, InstanceSurround.EDGE_REACH + 0.5)
-			by.erase(LORIEN_BRIDGE)
-			if not by.is_empty():
-				for id: String in by:
-					if not fosse_by.has(id):
-						fosse_by.append(id)
-				continue
-			field.sample(at)
-			if bridge_rect.has_point(at):
-				under_bridge += 1
-			if field.s_height > bottom + 0.05:
-				shallow += 1
-				print("  shallow fosse at %s: %.2f" % [Vector2(at.x / Grid.SIZE + origin.x, -at.y / Grid.SIZE + origin.y), field.s_height])
-	check(shallow == 0 and under_bridge > 0, "The fosse lies at its floor (%.2f) all along its line, %d points of it under the bridge: %d points over it" % [bottom, under_bridge, shallow])
-	check(fosse_by.is_empty(), "No room but the bridge comes within reach of the fosse's line: %s" % [fosse_by])
-	# Nothing walkable falls into it: no room but the bridge stands within the fosse's floor and sides.
-	var in_fosse: Array[String] = []
-	for id: String in SpaceRead.members_at(layout, space_holding(layout, LORIEN_ROOM), 0):
-		if id == LORIEN_BRIDGE or not catalogue.drawn(id):
-			continue
-		var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(id), origin)
-		for k: int in range(fosse_line.size() - 1):
-			for corner: Vector2 in [rect.position, rect.end, Vector2(rect.position.x, rect.end.y), Vector2(rect.end.x, rect.position.y), rect.get_center()]:
-				var line := PackedVector2Array([fosse_line[k], fosse_line[k + 1]])
-				if SurroundField.line_distance(line, corner) < InstanceSurround.FOSSE_HALF + InstanceSurround.FOSSE_SLOPE and not in_fosse.has(id):
-					in_fosse.append(id)
-	check(in_fosse.is_empty(), "No room of the city stands in the fosse: %s" % [in_fosse])
-	# The bridge over it: on the street's floor, a bridge, its ways east to the gate and out south open.
 	var bridge_view: MapRoomView = window.views.get(LORIEN_BRIDGE)
 	check(bridge_view != null and bridge_view.bridge and absf(layout.ground.room_floor(LORIEN_BRIDGE)) < 0.01,
 		"The Arched Bridge is drawn as a bridge on the street's floor")

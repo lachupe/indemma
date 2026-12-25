@@ -211,7 +211,8 @@ func check_light_tree(piece: String, own: Dictionary, levels: Array[String]) -> 
 	var drawn_first: AABB = NatureMeshes.geometry_of(levels[0]).get_aabb()
 	var grown: float = modelled / full.get_aabb().size.y
 	var stands: float = drawn_first.size.y * grown
-	var foot: float = (drawn_first.position.y - full.get_aabb().position.y) * grown
+	var ground: float = full.get_aabb().position.y if bool(own.get("centre", false)) else 0.0
+	var foot: float = (drawn_first.position.y - ground) * grown
 	check(absf(box.size.y - stands) < placed * 0.05 and absf(box.position.y - foot) < placed * 0.03,
 		"%s: its first level stands as the light kit places the model (%.3f of %.3f tall, foot at %.3f of %.3f)"
 		% [piece, box.size.y, stands, box.position.y, foot])

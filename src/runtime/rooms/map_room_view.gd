@@ -234,12 +234,15 @@ func build_ground_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		MapTerrain.see_through_floor(self, catalogue)
 	FrameBudget.end(&"room.ground")
 	if phases != null: phases.lap(RoomPhases.GROUND)
-	if aloft:
+	var flet := MallornFrames.flet_of(id) if aloft else {}
+	if not flet.is_empty():
+		MallornFlet.build(self, flet)
+	elif aloft:
 		RoomTrees.build_deck(self)
 	var across: Array = steps_of(catalogue, overlay, id, miniature, aloft)
 	side_steps.assign(across[0])
 	side_facts.face_spans = across[1]
-	if aloft and (tree_model.is_empty() or not RoomTrees.build_tree_model(self, catalogue, tree_model, BakedRooms.number(catalogue, id, "tree_platform"))):
+	if aloft and flet.is_empty() and (tree_model.is_empty() or not RoomTrees.build_tree_model(self, catalogue, tree_model, BakedRooms.number(catalogue, id, "tree_platform"))):
 		RoomTrees.build_tree(self, catalogue)
 	TrunkOutside.build(self, catalogue)
 	for side: int in range(4):
@@ -290,20 +293,23 @@ func build_tail_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	if roof_walk != null:
 		return
 	FrameBudget.begin(&"room.tail")
-	RoomCliffs.build_corner_masses(self)
-	ChasmWell.build(self, catalogue)
-	RoomPlinths.build_terrace(self, catalogue, overlay)
-	FrameBudget.begin(&"room.soil")
-	SoilSkirt.build(self, catalogue, overlay)
-	FrameBudget.end(&"room.soil")
-	RoomTown.build_town(self)
+	var in_city: bool = MallornFrames.laid(id)
+	if not in_city:
+		RoomCliffs.build_corner_masses(self)
+		ChasmWell.build(self, catalogue)
+		RoomPlinths.build_terrace(self, catalogue, overlay)
+		FrameBudget.begin(&"room.soil")
+		SoilSkirt.build(self, catalogue, overlay)
+		FrameBudget.end(&"room.soil")
+		RoomTown.build_town(self)
 	build_quay_edges(catalogue)
 	WatchPlatform.build(self, catalogue)
 	build_vessel_rails(catalogue)
 	build_lamp()
 	if not miniature:
 		build_mouth_lights()
-	DeckJob.plan(self, catalogue, overlay)
+	if not in_city:
+		DeckJob.plan(self, catalogue, overlay)
 	FrameBudget.end(&"room.tail")
 	if phases != null: phases.lap(RoomPhases.TAIL)
 
@@ -876,7 +882,7 @@ func build_boundary(side: int, opening: bool, door: bool, across: Dictionary, no
 	shell.add_child(surface)
 	wall_groups.append(surface)
 	surface.set_meta("plane_center", normals[side] * Grid.SIZE / 2)
-	if roof_walk == null:
+	if roof_walk == null and not MallornFrames.laid(id):
 		RoomSides.build_side(self, side, opening, door, shell, surface, across, nobody)
 
 var soil: Dictionary = {}
