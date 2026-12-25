@@ -399,14 +399,32 @@ func ring0_vertex(x: float, z: float, snap: bool = true) -> Vector3:
 					best = v.distance_to(p)
 					nearest = p
 	if count == 0:
-		return Vector3(x, land_at_point(x, z), z)
+		return Vector3(x, ring0_height_at(x, z), z)
 	var on: Vector2 = nearest
 	if count > 1 and keep[0] and v.distance_to(ends[0]) <= reach:
 		on = ends[0]
 	elif count > 1 and keep[1] and v.distance_to(ends[1]) <= reach:
 		on = ends[1]
 	var read: Vector2 = on + (v - on).normalized() * 1e-3 if v.distance_to(on) > 1e-5 else v
-	return Vector3(on.x, land_at_point(read.x, read.y), on.y)
+	return Vector3(on.x, ring0_height_at(read.x, read.y), on.y)
+
+func ring0_height_at(x: float, z: float) -> float:
+	if land.source != Source.FINE or land.image == null:
+		return land_at_point(x, z)
+	var size: float = Grid.SIZE / float(land.per)
+	var q: Vector2 = (Vector2(x, z) - Vector2.ONE) / size
+	var cell: Vector2 = (q + Vector2(1e-4, 1e-4)).floor()
+	var f: Vector2 = (q - cell).clampf(0.0, 1.0)
+	var at: Vector2 = quad_index(1.0, 1.0).round() + cell
+	var x0: int = int(at.x)
+	var y0: int = int(at.y)
+	if x0 < 0 or y0 < 0 or x0 + 1 >= land.image.get_width() or y0 + 1 >= land.image.get_height():
+		return land_at_point(x, z)
+	var h := PackedFloat32Array([land.image.get_pixel(x0, y0).r, land.image.get_pixel(x0 + 1, y0).r, land.image.get_pixel(x0, y0 + 1).r, land.image.get_pixel(x0 + 1, y0 + 1).r])
+	var even: bool = ((int(cell.x) + int(cell.y)) & 1) == 0
+	if land.cuts != null:
+		return split_height(h, cut_bits(x0, y0), cut_bits(x0 + 1, y0), cut_bits(x0, y0 + 1), f, even)
+	return triangle_height(h[0], h[1], h[2], h[3], f, even)
 
 static func segment_meets_rect(a: Vector2, b: Vector2, low: Vector2, high: Vector2) -> bool:
 	var t0: float = 0.0
