@@ -66,3 +66,7 @@ Not B5/B7 missing data: in space:ost-in-edhil the column directly west of 13304 
 ## User decision 2026-12-25
 
 Asked: may higher ground with no room at or below the shown level under it stand at full height with a rock face (recommended: yes, judged on pictures; caveat: it may hide rooms behind it, and the rule changes everywhere)? The user: "Yes".
+
+## Note 2026-12-25
+
+Branch fix/711-1225: land of a higher storey is cut only over a frame room at or below the shown level (ADR 0552). Acceptance not verified: judge on pictures after the bake (13304 looking west to 13326; hidden rooms behind tall ground in terraced towns and cave frames; dry beds of higher water with no room under).
