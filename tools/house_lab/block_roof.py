@@ -363,7 +363,8 @@ class Rows:
         a, b = SIDES[one], SIDES[other]
         cut = (one, other) in self.cover.short or (other, one) in self.cover.short
         ends = [self.cell.reach(side) if cut else self.far(side) for side in (one, other)]
-        both = min(ends) if part == "hip_run" else self.half + (self.profile.eave if (one, other) in self.inner else 0.0)
+        stop = self.look.get("stop", {}).get("diagonal", 0.0)
+        both = min(ends) - (stop if min(ends) > self.half else 0.0) if part == "hip_run" else self.half + (self.profile.eave - stop if (one, other) in self.inner else 0.0)
         stops = [t for t in self.breaks if t < both] + [both]
         size = self.look["sizes"][part]
         place = lambda t: (t * (a[0] + b[0]), self.height(t), t * (a[1] + b[1]))
@@ -436,6 +437,8 @@ class Rows:
         for fall in falls if side in self.cover.over else ():
             f = SIDES[fall]
             last = self.cell.reach(fall) if (fall, side) in self.cover.short else self.far(fall)
+            if last > self.cell.reach(fall):
+                last -= self.look.get("stop", {}).get("verge", 0.0)
             stops = [t for t in self.breaks if t <= last]
             if last > stops[-1] + 1e-6:
                 stops.append(last)

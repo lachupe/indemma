@@ -301,7 +301,7 @@ def seen(size: tuple[float, float, float], at: tuple[float, float, float] = (0.0
 def rows_of(cover: B.Cover, profile: B.Profile, look: dict, inner: set[tuple[str, str]] = frozenset(), wearer: Wearer = Wearer()) -> list[dict]:
     if "dress" not in look:
         return B.rows_of(cover, profile, look, inner)
-    deep = round(profile.eave + look["root"] + LIP, B.ROUND)
+    deep = round(profile.eave + look["root"] - LIP, B.ROUND)
     sizes = {**look["sizes"], "eave_run": [*look["sizes"]["eave_run"][:2], deep], "eave_corner": [deep, look["sizes"]["eave_corner"][1], deep]}
     own = {**coloured(look, wearer.name), "sizes": sizes}
     return Dress(cover, profile, own, wearer, B.rows_of(cover, profile, own, inner)).build()
