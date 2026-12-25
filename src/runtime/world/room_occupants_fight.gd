@@ -10,6 +10,8 @@ const LEAST_GAP: float = 1.45
 const GAPS: Array[float] = [1.0, 0.75, 0.53, 0.45]
 const PACKED: int = 4
 const SHUT: int = 5
+const JAMMED: int = 6
+const ROWS_TOUCH: float = 0.87
 const DECK_FLANK: float = 1.6
 const FLANK_GAP: float = 2.0
 const FILE_PITCH: float = 1.5
@@ -168,15 +170,14 @@ class Slots extends RefCounted:
 		var least: float = INF
 		var half: float = room * 0.5 - 0.001
 		var by_foe: float = minf((room + person) * 0.5, foe_room) - 0.001
+		var banded: bool = is_finite(band.x)
 		for index: int in range(points.size()):
 			if taken[index] != 0 or near[index] < half or near_foe[index] < by_foe or near_body[index] < half - air:
 				continue
 			var x: float = across[index]
 			var price: float = cost[index] + weight * absf(x - want)
-			if x < band.x:
-				price += KNOT_COST * (band.x - x)
-			elif x > band.y:
-				price += KNOT_COST * (x - band.y)
+			if banded:
+				price += KNOT_COST * maxf(0.0, maxf(band.x - x, x - band.y))
 			if price < least - 0.0001 and (not fits.is_valid() or fits.call(points[index])):
 				least = price
 				found = index
@@ -357,8 +358,9 @@ static func tries_of(occ: RoomOccupants, deck: Deck, ways: Array[Vector3], by_pl
 			for way: Vector3 in ways:
 				add_shifts(tries, way)
 		if spill:
-			for way: Vector3 in ways:
-				tries.append(Try.new(way, SHUT, 0))
+			for close: int in [SHUT, JAMMED]:
+				for way: Vector3 in ways:
+					tries.append(Try.new(way, close, 0))
 	var held: Field = occ.field
 	if relevelled or held == null or held.by_player != by_player or (deck == null) != (held.deck == null) \
 			or (by_player and held.player_first != (hit and (deck == null or held.shift == 0))):
@@ -376,8 +378,8 @@ static func add_shifts(tries: Array[Try], way: Vector3) -> void:
 static func line_gap(occ: RoomOccupants, field: Field) -> float:
 	if field.dense:
 		return occ.spacing()
-	if field.close == SHUT:
-		return maxf(rank_of(occ), occ.person_room())
+	if field.close >= SHUT:
+		return occ.person_room()
 	return maxf(LINE_GAP * GAPS[field.close] * occ.unit(), LEAST_GAP * occ.spacing())
 
 static func half_width(occ: RoomOccupants, muster: Muster, first: bool) -> float:
@@ -863,6 +865,12 @@ static func place_line(occ: RoomOccupants, muster: Muster, field: Field, stand: 
 		return
 	var half: float = half_width(occ, muster, first)
 	var small: Array[int] = left.filter(func(unit: int) -> bool: return not is_big(occ, unit))
+	if field.close == JAMMED and small.size() < left.size():
+		var wide: Array[int] = left.filter(func(unit: int) -> bool: return is_big(occ, unit))
+		place_all(occ, muster, field, stand, camp, wide, first, ranks_of(occ, field, camp, base, left.size(), half, first))
+		left = small
+		if stand.missing.size() >= muster.most_missing:
+			return
 	if not small.is_empty():
 		place_all(occ, muster, field, stand, camp, small, first, ranks_of(occ, field, camp, base, small.size(), half, first))
 	if small.size() == left.size() or stand.missing.size() >= muster.most_missing:
@@ -1081,11 +1089,13 @@ static func file_cost(field: Field, spot: Vector3) -> float:
 
 static func ranks_of(occ: RoomOccupants, field: Field, camp: Camp, base: float, count: int, half: float, first: bool) -> Slots:
 	var slots := slots_of(occ)
-	var file: float = file_of(occ)
+	var touching: bool = field.close >= SHUT and not field.dense
+	var file: float = occ.person_room() if touching else file_of(occ)
+	var row: float = file * ROWS_TOUCH if touching else rank_of(occ)
 	var in_view: int = 0
 	var staggered: int = 0 if first or (camp == Camp.OURS and field.by_player and not field.player_first) else 1
 	for rank: int in range(MOST_RANKS):
-		var depth: float = base + float(rank) * rank_of(occ)
+		var depth: float = base + float(rank) * row
 		var offset: float = file * 0.5 * float((rank + staggered) % 2)
 		var most: int = floori((half - offset) / file + 0.001)
 		for index: int in range(-most - (1 if offset > 0.0 else 0), most + 1):
