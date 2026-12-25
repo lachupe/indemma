@@ -214,7 +214,7 @@ class Build:
         base_y = (FOOT - 0.08) if look.footing else 0.0
         high = look.high - base_y
         if look.wall == "stone":
-            self.lay(f"wall/{side}/{lo:.1f}/stone", "home_stone_wall", self.on(side, (lo + hi) / 2, base_y + high / 2, -0.02), SIDES[side], (hi - lo, high, 0.22), "ashlar", look.paint, shape="box")
+            self.lay(f"wall/{side}/{lo:.1f}/stone", "home_stone_wall", self.on(side, (lo + hi) / 2, base_y + high / 2, -0.02), SIDES[side], (hi - lo, high, 0.22), "stone", look.paint, shape="box")
             return
         if look.wall == "mud":
             self.lay(f"wall/{side}/{lo:.1f}/mud", "home_mud", self.on(side, (lo + hi) / 2, base_y + high / 2, -0.02), SIDES[side], (hi - lo, high, 0.18), "clay", look.paint, shape="box")
@@ -389,7 +389,7 @@ class Build:
             if look.footing:
                 self.lay(f"corner/{sx}{sz}/foot", "home_foot_corner", (x, 0.0, z), yaw + 180.0, material="home_stone")
             if look.wall == "stone":
-                self.lay(f"corner/{sx}{sz}", "home_stone_corner", (x - sx * 0.04, base_y + tall / 2, z - sz * 0.04), yaw, (0.32, tall, 0.32), "ashlar", look.paint, shape="box")
+                self.lay(f"corner/{sx}{sz}", "home_stone_corner", (x - sx * 0.04, base_y + tall / 2, z - sz * 0.04), yaw, (0.32, tall, 0.32), "stone", look.paint, shape="box")
                 continue
             if look.wall == "log":
                 self.lay(f"corner/{sx}{sz}", "home_log_corner", (x - sx * 0.02, base_y + tall / 2, z - sz * 0.02), yaw, (0.0, tall, 0.0), "home_log")
@@ -403,7 +403,7 @@ class Build:
         look = self.look
         around = {"zp": {"xn": "left", "xp": "right"}, "xp": {"xn": "back", "xp": "front"}}[self.front]
         gwall = "board" if look.wall in ("mud", "patch", "stone") else look.wall
-        gmat = "ashlar" if look.wall == "stone" else ("clay" if look.wall == "mud" else ("home_log" if look.wall == "log" else "home_board"))
+        gmat = "stone" if look.wall == "stone" else ("clay" if look.wall == "mud" else ("home_log" if look.wall == "log" else "home_board"))
         for side, end in (("xn", look.ends[0]), ("xp", look.ends[1])):
             self.lay(f"gable/{side}", f"home_{gwall}_gable{'_half' if end == 'half' else ''}", self.on(side, 0.0, look.high), SIDES[side], (look.depth, self.rise * 2.0, 0.0),
                      gmat, look.paint)
