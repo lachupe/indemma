@@ -11,6 +11,7 @@ worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "python3 -m unittest tests.test_play_server"
 deep_check: "Replay a real .mov log snippet from the archive through the stand-in play server into the headless client"
+track: "Testing track"
 ---
 
 # FEAT.785 — Timed powwow .mov log replay in the stand-in play server
