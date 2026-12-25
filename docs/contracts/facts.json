@@ -11101,7 +11101,7 @@
     "tests/way_models_walk_smoke.gd",
     "tests/knob_seat_smoke.gd"
    ],
-   "drawn_check": "tests/way_models_walk_smoke.gd: on every front the bake stands, the walk out ends at the drawn door along the side and not past its wall, and the arrival spot and the doorway lie at it",
+   "drawn_check": "tests/way_models_walk_smoke.gd: on every front the bake stands, the walk out ends at the drawn door along the side and not past its wall, and the arrival spot and the point the doorway reads (crossing_door()) lie at it. No such front's walk takes a point from doorways() in that test (it counts them: 0), so on a front the doorway is checked at what it reads, not on a walk",
    "ticket": "FIX.1740",
    "state": "settled"
   },
