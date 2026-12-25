@@ -13,17 +13,14 @@ topic_plan: "docs/plan/combat-track.md"
 # FIX.1728 — A charmed mob outside the group changes sides in a fight when the player's blow runs out
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: finding S1 and S2 of the independent review of FEAT.756, 2026-12-25 (no user request).
+Outcome: sides worked out from the company's blows, or from a blow between two whose sides are known, stay while the fight lasts. Not covered: a charmed mob and its foe alone, with nobody whose side tells them apart.
+Depends on: FEAT.756 (landed).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- An ungrouped ally's charmed troll fights an orc; the player hits the orc and leaves off: 11 seconds later the troll is still on our side and the orc on theirs.
+- The player only watches an ally and his charmed troll fight an orc: the troll stands with the ally, also after the ally leaves off.
 
 ## Validation
 
