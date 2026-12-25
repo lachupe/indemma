@@ -1,22 +1,21 @@
 ---
 id: "FEAT.774"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "5ecc9e93-87be-5f95-9c96-cd78e101d8e7"
+owner: "unassigned"
 verification: {"test": "With MMapper chosen the start window shows the saved address and port, a change is kept in the settings and looked for at once, and a failed look names the address; hidden with the built-in core"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "start_screen_smoke"
 deep_check: "menu_smoke"
-stage: "handed-over"
-branch: "feat/774-mmapper-address-1225"
-worktree: "mume3d-mmapper-address"
-assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "machine": "archalpha", "worktree": "mume3d-mmapper-address", "branch": "feat/774-mmapper-address-1225", "started": "2026-12-24T23:27:59Z"}
 implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
-review: {"reviewer": "indemma-reviewer (fresh read-only agent, Opus)", "day": "2026-12-25", "sha": "1dc03c379203", "verdict": "land", "check": ["start_screen_smoke"], "source": "storage/small-fixes-1225/review.md", "topic": {}, "recorded_by": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7"}
+landed: "1dc03c379203 2026-12-25"
+landed_work: "1dc03c379203"
+review: {"reviewer": "indemma-reviewer (fresh read-only agent, Opus)", "day": "2026-12-25", "sha": "1dc03c379203", "verdict": "land", "check": ["start_screen_smoke"], "source": "storage/small-fixes-1225/review.md", "topic": {}, "recorded_by": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "landed": "1dc03c379203 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FEAT.774 — The start window shows and sets the separate MMapper's address and port
