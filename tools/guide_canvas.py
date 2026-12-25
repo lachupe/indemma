@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import itertools
 import math
 import os
 import random
@@ -135,7 +136,7 @@ def wobble(pts, amp, seed):
 
 def densify(pts, step=5):
     out = []
-    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+    for (ax, ay), (bx, by) in itertools.pairwise(pts):
         n = max(1, int(math.hypot(bx - ax, by - ay) / step))
         out += [(ax + (bx - ax) * i / n, ay + (by - ay) * i / n) for i in range(n)]
     return out + [pts[-1]]

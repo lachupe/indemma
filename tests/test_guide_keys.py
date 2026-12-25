@@ -26,6 +26,7 @@ class TestGuideKeys(unittest.TestCase):
             if pic:
                 rel = pic.removeprefix("res://")
                 self.assertTrue(os.path.isfile(os.path.join(ROOT, rel)), f"missing picture {rel}")
+                self.assertTrue(os.path.isfile(os.path.join(ROOT, rel + ".import")), f"missing import {rel}.import")
 
     def test_shipped_keys_cover_every_guide_binding(self):
         by_key, by_cmd = load_shipped_keys()
@@ -34,7 +35,7 @@ class TestGuideKeys(unittest.TestCase):
             "V", "M", "I", "F", "L", "C", "Z", "H", "J",
             "G", "R", "T", "Y", "X",
             "Tab", "Enter", "Escape", "Keypad Enter", "Physical QuoteLeft",
-            "Ctrl+L", "Ctrl+W",
+            "Ctrl+L", "Ctrl+W", "Ctrl+Keypad 6", "Alt+Keypad 6",
             "Alt+1", "Alt+2", "Alt+3", "Alt+4", "Alt+5", "Alt+6",
         ]
         for key in required_keys:

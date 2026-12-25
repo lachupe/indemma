@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 import argparse
 import os
-import shutil
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import guide_canvas as g  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared.paths import ROOT  # noqa: E402
+from tools import guide_canvas as g  # noqa: E402
 
 
 def shot_path(shots_dir, name):
@@ -121,7 +120,7 @@ def words_and_commands(shots_dir, by_cmd):
     g.note(s, (76, 444), "to type", 26, -1.5)
     g.arrow(s, (b_ent[2] + 14, 404), (432, 434), 18, 5)
 
-    b_esc = g.key_combo(s, 960, 170, k_esc, size=52, seed=6, lit=False)
+    g.key_combo(s, 960, 170, k_esc, size=52, seed=6, lit=False)
     g.note(s, (960, 238), "to leave it", 26, 1.5)
 
     b_view = g.key_combo(s, 960, 366, k_view, size=52, seed=7)
