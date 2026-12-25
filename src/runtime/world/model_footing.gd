@@ -91,12 +91,45 @@ static func knob_on_land(root: LocalSpaceRoot, origin: Vector3i) -> void:
 	else:
 		where.level = float(where.ground.call(icon.transform * Vector3(box.get_center().x, 0.0, box.position.z + 0.6))) - KNOB_SINK
 		# ... on the lowest land under it where that is less than a foot's worth lower: no sliver of air under it
-		var low: float = (root.transform.affine_inverse() * Vector3(0.0, ground_under(root.catalogue.layout, box, root.transform * icon.transform, origin).x, 0.0)).y
-		if where.level - low < FOOT_LEAST:
+		var low: float = knob_low(root, origin, box)
+		var row: Dictionary = marker_row(root)
+		if where.level - low >= FOOT_LEAST and row.has("back") and stand_back(root, origin, box, float(row["back"])):
+			where.level = knob_low(root, origin, box)
+		elif where.level - low < FOOT_LEAST:
 			where.level = minf(where.level, low)
 	var foot: float = float(Placement.place(icon, where, Placement.Footing.INTO_FACE)["foot"])
 	if foot > 0.0 and is_nan(water):
 		add_foot(icon, box, foot + FOOT_SINK, root.look())
+
+static func knob_low(root: LocalSpaceRoot, origin: Vector3i, box: AABB) -> float:
+	return (root.transform.affine_inverse() * Vector3(0.0, ground_under(root.catalogue.layout, box, root.transform * root.icon.transform, origin).x, 0.0)).y
+
+const KNOB_MOUTH: StringName = &"knob_mouth"
+
+static func stand_back(root: LocalSpaceRoot, origin: Vector3i, box: AABB, back: float) -> bool:
+	var icon: PortalIcon = root.icon
+	var layout: MapLayout = root.catalogue.layout
+	var way: Dictionary = EntranceModels.way_of(root.catalogue, root.record, icon.way_in())
+	var room: String = str(way.get("room", ""))
+	var side: int = CaveMouth.SIDES.find(str(way.get("dir", "")))
+	if side < 0 or not root.catalogue.room_table.has(room):
+		return false
+	var in_room: Transform3D = RectIndex.room_transform(layout, room, layout.frame_of(room), origin)
+	var inverse: Transform3D = root.transform.affine_inverse()
+	var line: Vector3 = inverse * (in_room * RectIndex.door_local(layout, room, side))
+	var out: Vector3 = (inverse.basis * (in_room.basis * RectIndex.side_normal(side))).normalized()
+	var turned: AABB = icon.transform * box
+	var near: float = INF
+	var far: float = -INF
+	for corner: int in 8:
+		near = minf(near, turned.get_endpoint(corner).dot(out))
+		far = maxf(far, turned.get_endpoint(corner).dot(out))
+	var move: Vector3 = out * (line.dot(out) - back - far)
+	icon.position += Vector3(move.x, 0.0, move.z)
+	var middle: Vector3 = icon.transform * box.get_center()
+	var mouth: Vector3 = in_room.affine_inverse() * (root.transform * (middle - out * (middle.dot(out) - near - move.dot(out))))
+	root.set_meta(KNOB_MOUTH, {"room": room, "side": side, "at": Vector3(mouth.x, 0.0, mouth.z)})
+	return true
 
 const SUBMERGED_CLEAR: float = 0.1
 const SUBMERGED_DEPTH_LEAST: float = 0.5

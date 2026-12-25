@@ -83,6 +83,46 @@ class Rows(unittest.TestCase):
         self.assertEqual(sorted(small_seats.ways_of(edges)), [("1", "north"), ("3", "east")])
 
 
+BOX = {"west": 0.0, "north": 8.0, "east": 8.0, "south": 0.0}
+PLATE = {"c": [4.0, 4.0], "middle": [4.0, 4.0], "f": 0.0, "kind": "flat"}
+
+
+class Knobs(unittest.TestCase):
+    SHAPE = (9 * small_seats.FINE, 9 * small_seats.FINE)
+
+    def row(self, past=None, slope=0.0, wet=False, way=None, laid=None, plate=PLATE, sites=None, way_kind="portal", portal=None):
+        ex = small_seats.east_cells(BOX, np.arange(self.SHAPE[1]))
+        out = (ex - 4.0) * ml.CELL - ml.CELL / 2.0
+        land = np.tile(np.where(out > (99.0 if past is None else past), -30.0, 0.0) - slope * out, (self.SHAPE[0], 1))
+        edges = [{"kind": "drawn", "way_kind": way_kind, "key": "1:east|2:west", "a": "1", "dir_a": "east", "b": "2",
+                  "portal": {"face": "a", **(portal or {})}}]
+        corridors = [] if way is None else [["3", "4", 4.0, 0, 0, 0, 0, 0, [4.4, 3.0, way, 4.4, 5.0, way]]]
+        return small_seats.knob_rows(edges, {"1:east": {"drawn": "knob"}}, {"1": plate} if plate else {}, land, BOX,
+                                     np.full(self.SHAPE, wet), corridors, sites, laid)["1:east"]
+
+    def test_a_knob_on_level_land_keeps_the_side(self):
+        self.assertEqual(self.row(), {"piece": "knob", "inside": True, "back": small_seats.BACK})
+
+    def test_a_knob_over_a_drop_stands_further_in(self):
+        row = self.row(past=-1.0)
+        self.assertGreater(row["back"], small_seats.BACK)
+        self.assertLessEqual(row["back"], max(small_seats.STEPS_IN) + small_seats.BACK)
+
+    def test_a_knob_with_no_place_says_why(self):
+        building = {"sites": {"house": [{"entrances": [{"way": "1:east|2:west", "set_into": "building"}]}]}}
+        taken = " ".join("%d:0-%d" % (j, self.SHAPE[1]) for j in range(self.SHAPE[0]))
+        for why, given in (("no level step", {"slope": 0.5}), ("water under it", {"wet": True}), ("a walked way", {"way": 0.0}),
+                           ("another seat", {"laid": {"9:north": taken}}), ("no plate", {"plate": None}),
+                           ("a building's doorway", {"sites": building}), ("not a way to walk through", {"way_kind": "open"}),
+                           ("a hand's front keeps its place", {"portal": {"hand_front": {"depth": 2.0}}}),
+                           ("the room's standing spot", {"plate": {**PLATE, "part": [8.0, 8.0]}})):
+            with self.subTest(why):
+                self.assertEqual(self.row(**given).get("no_place"), why)
+
+    def test_a_way_far_above_passes(self):
+        self.assertNotIn("no_place", self.row(way=20.0))
+
+
 class Baked(unittest.TestCase):
     def test_every_small_piece_of_a_baked_map_has_a_row(self):
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "world")
@@ -91,6 +131,16 @@ class Baked(unittest.TestCase):
             self.skipTest("no baked map with the markers table")
         ways = {"%s:%s" % key for key in small_seats.ways_of(ml.edges_of(world))}
         self.assertEqual(ways - set(world.load(ml.SEATS)["markers"]), set())
+
+    def test_every_knob_of_rock_of_a_baked_map_has_a_seat_or_says_why(self):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "world")
+        world = as_folder(path) if os.path.isdir(path) else None
+        doc = world.load(ml.SEATS) if world is not None and world.exists(ml.SEATS) else {}
+        if "markers" not in doc:
+            self.skipTest("no baked map with the markers table")
+        knobs = {key for key, row in doc.get("drawn", {}).items() if row.get("drawn") in small_seats.KNOBS}
+        rows = doc["markers"]
+        self.assertEqual({key for key in knobs if "back" not in rows.get(key, {}) and "no_place" not in rows.get(key, {})}, set())
 
 
 if __name__ == "__main__":
