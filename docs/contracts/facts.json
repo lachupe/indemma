@@ -3868,7 +3868,7 @@
   },
   {
    "id": "wayin.look",
-   "sees": "The entrance model family for a building. The place name, inside name and what the description calls the building precede a confident site reading, other room names, the door name and regional defaults. The edge bake and in-place buildings share the chooser.",
+   "sees": "The entrance model family for a building. The place name, inside name and what the description calls the building precede a confident site reading, other room names, the door name and regional defaults. A site read as a hut, or as a house of mud, branches or primitive work, never takes the town's cottage. The edge bake and in-place buildings share the chooser.",
    "stage": "3 bake Python",
    "owner": "bake/room_rules/side_records/door_models.py:entrance_model",
    "record": "data/world/edges.json.gz#portal.entrance_model",
@@ -3922,7 +3922,8 @@
    ],
    "guards": [
     "tests/entrance_models_smoke.gd",
-    "tests/test_edges_portals.py"
+    "tests/test_edges_portals.py",
+    "tests/test_hut_culture_model.py"
    ],
    "drawn_check": "tests/entrance_models_smoke.gd: no house outside a town falls to the town cottage; every look has an installed piece",
    "ticket": "FIX.797 and FEAT.274",

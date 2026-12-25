@@ -841,7 +841,7 @@ static func house_look(region: String, said: String, building: bool = false, evi
 		return door
 	if region in SHIRE_REGIONS:
 		return HOBBIT_HOUSE
-	if region in TOWN_REGIONS:
+	if region in TOWN_REGIONS and not bool(evidence.get("rough_build", false)):
 		return "cottage"
 	if region in DUNLAND_REGIONS:
 		return "dunland_house"

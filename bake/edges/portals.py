@@ -179,9 +179,11 @@ class Portals:
                  "hobbit_house": told["hobbit_house"]}
         if front_way and icon in door_models.HOUSE_ICONS:
             facts["description"] = words.room_words(c, inside)["description"] if inside in c.rooms else ""
+            row = step.instance_readings.get(space, {})
+            read = site_type(row, edge["key"])
+            facts["rough_build"] = door_models.rough_build(read, str(row.get("words", "")))
             if not (facts["hand_icon"] or entered.get("has_model") or entry.get("by") == "hand"):
-                row = step.instance_readings.get(space, {})
-                facts["instance_look"] = door_models.INSTANCE_LOOKS.get(site_type(row, edge["key"]), "")
+                facts["instance_look"] = door_models.INSTANCE_LOOKS.get(read, "")
         facts.update(self.mouth_facts(rid, direction, inside if front_way else into))
         facts.update({"hand": portal_look.hand_mouth(space, rid, direction), "seed": str(entered.get("seed", space)),
                       "storeys": int(entered.get("storeys", 0)), "look": str(entry.get("look", "")), "by": str(entry.get("by", "")),
