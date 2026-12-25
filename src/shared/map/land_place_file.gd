@@ -165,7 +165,8 @@ func _read_tiles(rows: PackedByteArray, tiles: int, patches: int, length: int) -
 	return ""
 
 func _read_words(words: PackedByteArray) -> String:
-	var parsed: Variant = JSON.parse_string(words.get_string_from_utf8())
+	var json := JSON.new()
+	var parsed: Variant = json.data if json.parse(words.get_string_from_utf8()) == OK else null
 	if not parsed is Dictionary:
 		return "its words are not JSON"
 	var doc: Dictionary = parsed
