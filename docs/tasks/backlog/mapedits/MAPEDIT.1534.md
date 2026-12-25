@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1534"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -9,6 +9,8 @@ owner: "unassigned"
 request_id: "e8986ee3e6ebad9677b2d2dc78442b82"
 requested_at: "2026-12-25T00:18:37Z"
 verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+closed: "2026-12-25"
+superseded_by: "FIX.1685"
 ---
 
 # MAPEDIT.1534 — terrain is drawing through the ground
@@ -128,3 +130,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1534.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Superseded 2026-12-25 by FIX.1685
+
+a drawing defect belongs on a FIX (intake rule)
