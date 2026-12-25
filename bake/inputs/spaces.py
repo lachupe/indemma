@@ -298,8 +298,8 @@ def faces_vacated(world, e, sides):
 
 def cells_mask(cells, ex_c, ny_c, owner):
     """The points of a planes window in `cells` (`ex_c`, `ny_c`: each point's position in cells, the cell c spanning [c - 0.5, c + 0.5)) that
-    no room's stand owns (`owner` < 0): the spaces' footprints and the vacated cells (FIX.442), plain land the planes stage holds at the
-    level the bake laid it, which no neighbour's side fact reaches into (bake/planes/planes_region.py)."""
+    no room's stand owns (`owner` < 0): the spaces' footprints, the vacated cells (FIX.442) and the cells of the decks up trees
+    (bake/land/aloft_deck.py deck_cells()), plain land the planes stage holds at the level the bake laid it, which no neighbour's side fact reaches into (bake/planes/planes_region.py)."""
     import numpy as np
     out = np.zeros(np.shape(owner), bool)
     if not cells:

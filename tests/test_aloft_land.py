@@ -289,6 +289,13 @@ class TheDeckStandsClearOverTheLand(unittest.TestCase):
                  "bridge": {"floor": 5.0, "kind": "bridge", "rect": [3.5, 3.5, 1.0, 1.0]}}
         self.assertEqual(aloft_deck.deck_cells(fixed), {(2, 3), (4, 1), (0, 0), (1, 0)})
 
+    def test_the_planes_stage_holds_the_decks_cells_and_the_feet_of_their_ladders(self):
+        pc = PlanesContext("", "")
+        planes_faces_stage.hold_decks(pc, self.fixed(a=(5.0, 2, 3), b=(9.0, 3, 3)), self.rooms(a=[("down", ["g"]), ("east", ["h"])], b=[("down", ["a"])]))
+        self.assertEqual(pc.vacated_cells, {(2, 3), (3, 3)})
+        self.assertEqual(pc.deck_cells, {(2, 3), (3, 3)})
+        self.assertEqual(pc.hold, {"g"})
+
     def test_the_bake_settles_the_decks_on_the_finished_surface_before_the_story_is_read(self):
         tree = ast.parse(inspect.getsource(world_bake.fine_field_stage))
         line = {ast.unparse(node.func): node.lineno for node in ast.walk(tree) if isinstance(node, ast.Call)}

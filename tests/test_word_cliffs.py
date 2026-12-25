@@ -66,6 +66,27 @@ class Lay(unittest.TestCase):
         self.assertIsNone(new)
         self.assertIn("a walk or water beyond", row["skipped"])
 
+    def test_a_deck_up_a_tree_beyond_skips(self):
+        st, ex, ny, h = side()
+        st.decks[ny > 5.5] = True
+        new, _bits, row = wc.lay(st, h)
+        self.assertIsNone(new)
+        self.assertIn("a deck up a tree beyond", row["skipped"])
+
+    def test_a_deck_up_a_tree_beyond_skips_a_hands_wall_too(self):
+        st, ex, ny, h = side(dict(CLIFF, basis="set_in: the hand"))
+        st.decks[ny > 5.5] = True
+        self.assertIsNone(wc.lay(st, h)[0])
+
+    def test_the_land_under_a_deck_past_the_end_stays(self):
+        st, ex, ny, h = side()
+        deck = (ex > 5.5) & (ny > 5.5)
+        st.decks[deck] = True
+        new, bits, _row = wc.lay(st, h)
+        self.assertTrue(np.allclose(new[deck], 15.5))
+        self.assertEqual(int(np.count_nonzero(bits[deck])), 0)
+        self.assertGreater(float(new.max()), 15.0 + 7.0)
+
     def test_walk_past_the_end_keeps_the_land_and_no_cut(self):
         st, ex, ny, h = side()
         walk = (np.abs(ex - 5.62) < 0.08)
@@ -184,7 +205,7 @@ class CutRims(unittest.TestCase):
         self.assertFalse(wc.strong(dict(rim, cut_rim=False)))
 
 
-def cliff_world(root, rooms=5, seed=7):
+def cliff_world(root, rooms=5, seed=7, fixed=None):
     """A world folder of rooms*rooms rooms two cells apart on rough land, a strong cliff on the north or east side of each: the sides
     word_cliffs.apply() lays, their windows meeting their neighbours'."""
     from bake.shared.fineio import write_fine
@@ -215,7 +236,7 @@ def cliff_world(root, rooms=5, seed=7):
     with open(os.path.join(root, "world.json"), "w") as handle:
         json.dump(meta, handle)
     with open(os.path.join(root, "heights.json"), "w") as handle:
-        json.dump({"rooms": heights}, handle)
+        json.dump({"rooms": heights, "fixed": fixed or {}}, handle)
     sides = wc.candidates(facts, {"specs": specs}, box)
     for st in sides:
         st.seen[:] = True
@@ -246,6 +267,26 @@ class InOrderPass(unittest.TestCase):
         self.assertGreater(whole[0], 8)
         self.assertEqual(self.apply(4), whole)
         self.assertEqual(self.apply(4, check="1"), whole)
+
+    def test_the_pass_leaves_the_land_in_a_decks_cell(self):
+        from bake.shared.land_samples import load_fine
+        rect = [2.5, 3.5, 1.0, 1.0]
+        lands = {}
+        for name, fixed in (("free", {}), ("deck", {"9": {"floor": 30.0, "kind": "aloft", "rect": rect}})):
+            with tempfile.TemporaryDirectory() as root, mock.patch.object(wc, "report_path", lambda root=root: os.path.join(root, "report.json")):
+                sides = [st for st in cliff_world(root, fixed=fixed) if st.rid == "101" or st.rid == "100"]
+                folder = StageFolder(root)
+                before = np.array(load_fine(root))
+                wc.apply(sides, folder, say=lambda m: None)
+                folder.flush()
+                after = np.array(load_fine(root))
+            box = {"west": 0, "north": before.shape[0] // 8 - 1}
+            jj, ii = np.mgrid[0:before.shape[0], 0:before.shape[1]]
+            ex, ny = box["west"] - 0.5 + (ii + 0.5) / 8.0, box["north"] + 0.5 - (jj + 0.5) / 8.0
+            cell = (np.abs(ex - 3.0) < 0.5) & (np.abs(ny - 4.0) < 0.5)
+            lands[name] = (before[cell], after[cell])
+        self.assertFalse(np.array_equal(*lands["free"]), "the wall reaches the cell when nothing stands over it")
+        self.assertTrue(np.array_equal(*lands["deck"]))
 
 
 if __name__ == "__main__":
