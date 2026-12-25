@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — The top of the window has one strip at the right with music, status, link, report and a gear for settings. Ctrl+L switches between the Log and the transcript.
+
 ## 2026-12-25 — Doorways in narrow rooms are no longer half covered by a plain slab.
 
 ## 2026-12-25 — Ceilings now fit their place: elven rooms have smooth plaster like their walls, houses boards, caves rock, and only dwarven halls keep the stone block tiles.
@@ -294,5 +296,3 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-24 — Through the open door of a hut standing on the land, the sky has its daylight colour and no longer shows black.
 
 ## 2026-12-24 — The Noon / Clear / Dry buttons under the minimap line up with the place picture beside them.
-
-## 2026-12-24 — A figure walking onto or off a bridge no longer sinks into the deck at its end.
