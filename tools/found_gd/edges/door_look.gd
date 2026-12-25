@@ -609,6 +609,8 @@ static func portal_of(facts: Dictionary) -> Dictionary:
 		"slab": str(facts.get("hand_look", "")) == "stone", "entrance_model": entrance_model_of(facts),
 		"mine": mine_of(str(facts.get("mine_words", "")))}
 	look["piece"] = piece_of(facts.merged({"entrance_model": look["entrance_model"]}, true))
+	if str(look["piece"]) == "none":
+		look["entrance_model"] = ""
 	var side_cut: bool = look["piece"] == PIECE_CUT and not bool(facts.get("front_way", false)) and bool(facts.get("outside_open", false))
 	look["mouth"] = mouth_of(facts.merged({"ramp": look["ramp"], "side_cut": side_cut, "inset": look["piece"] == PIECE_INSET}, true))
 	if str(look["mouth"]) in MOUTH_SEATED and str(look["entrance_model"]) == "cave_door" and not bool(facts.get("hand_icon", false)):
