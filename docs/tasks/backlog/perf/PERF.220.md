@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance"
 verification: {"scenario": "Standing still in Bree, light, kit.poll and explorer.pointer together take under 1 ms a frame on the laptop, against about 4.3 ms on 2026-12-25"}
 topic_plan: "self"
 fast_check: "smokes that count the work of settled frames, red on the old source"
 deep_check: "the laptop's long-frame record standing in Bree, before and after"
+implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"]
+stage: "in-progress"
+branch: "perf/idle-frame-1225"
+worktree: "mume3d-idleframe"
+assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-idleframe", "branch": "perf/idle-frame-1225", "started": "2026-12-25T15:03:13Z"}
 ---
 
 # PERF.220 — Standing still, the lights, the model loader and the pointer's pick do their work again every frame
