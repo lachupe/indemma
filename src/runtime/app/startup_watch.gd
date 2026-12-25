@@ -113,7 +113,7 @@ static func played_files() -> PackedStringArray:
 	for path: String in SoundCatalogue.shipped().every_file(ZoneBook.load_from()):
 		if path.begins_with("res://"):
 			out.append(path)
-	for path: String in CultureFloors.pictures():
+	for path: String in CultureFloors.pictures() + CaveShellDraw.pictures() + RockMass.pictures() + CaveWallArt.pictures():
 		if path.begins_with("res://") and not path in out:
 			out.append(path)
 	return out

@@ -39,7 +39,7 @@
   "src/runtime/app/walker.gd": 1425,
   "src/runtime/app/map_explorer.gd": 1085,
   "src/runtime/hud/info_bar.gd": 1068,
-  "src/runtime/rooms/room_ways_builder.gd": 1148,
+  "src/runtime/rooms/room_ways_builder.gd": 1145,
   "src/runtime/bodies/object_bridges.gd": 1094,
   "src/runtime/rooms/room_ceiling.gd": 1820,
   "src/runtime/rooms/map_roof.gd": 1247,
