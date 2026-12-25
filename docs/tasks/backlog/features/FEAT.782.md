@@ -52,10 +52,10 @@ Fact and owner: `data/guide/pages.json` (GuideBook, `src/runtime/hud/guide/guide
 ## Handoff / resume
 
 Updated: 2026-12-25 +01:00
-Commit: feat/guide-text-1225 (in progress)
+Commit: feat/guide-text-1225 @ c5ac18b00a
 Implemented: 6-chapter split, data question moved last, text fixes in `data/guide/pages.json`, 5 unused pictures deleted.
-Validation: pending `tests/guide_smoke.gd` and `tools/quick_gate.sh --landing`.
-Next action: run gate, independent review, and hand over.
+Validation: `quick_gate.sh --landing --add-test=guide_smoke.gd` PASSED in 96 s (4/4 Godot smokes including `guide_smoke`, 13/13 Python modules); independent review PASS (`indemma-reviewer` b1b566e0).
+Next action: coordinator lands `feat/guide-text-1225` @ `c5ac18b00a`; next step in guide update is the connection page.
 Blockers / unverified: none
 
 ## Independent review 2026-12-25 · c5ac18b00a · indemma-reviewer (b1b566e0)
