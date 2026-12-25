@@ -785,9 +785,12 @@ static func duel_ground(occ: RoomOccupants, muster: Muster, near: Vector3, half:
 	return Vector3(NAN, NAN, NAN)
 
 static func fit_on_deck(occ: RoomOccupants, muster: Muster, field: Field, from: float) -> bool:
-	var least: float = maxf(from, edge_needed(occ, muster, field, Camp.OURS) + wider(occ, muster, field, Camp.OURS))
+	var ours: float = edge_needed(occ, muster, field, Camp.OURS)
+	if is_nan(ours):
+		return false
+	var least: float = maxf(from, ours + wider(occ, muster, field, Camp.OURS))
 	var most: float = edge_needed(occ, muster, field, Camp.THEIRS) - wider(occ, muster, field, Camp.THEIRS) - field.gap
-	if is_nan(least) or is_nan(most) or least > most + 0.001:
+	if is_nan(most) or least > most + 0.001:
 		return false
 	field.front = maxf(least, minf(most, field.front))
 	return true
