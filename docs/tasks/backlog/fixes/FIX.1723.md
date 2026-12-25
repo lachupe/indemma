@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "4335a89f5da6", "verdict": "land", "check": ["test_fact_owners.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1723.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1723 — The landing gate lets a forbidden shader form through: shader_compile_smoke is not in the landing set for a changed .gdshader, and tools/facts.py never scans shader files
@@ -49,3 +50,14 @@ Blockers / unverified: <explicit, or none>
 ## Origin, 2026-12-25
 
 Found by the review of FIX.1678: fix/1678b-1225 @ d7bbd20e8c declares an instance uniform in palette_both.gdshader, forbidden by window.storey_rendering and shader_compile_smoke, and its landing gate passed. Source: storage/topics/bugfixing-1224b/review-independent-1678.md
+
+## Independent review 2026-12-25 · 4335a89f5da6 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 4335a89f5da6
+- verdict: land
+- check: test_fact_owners.py
+- source: storage/topics/bugfixing-1224b/review-independent-1723.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
