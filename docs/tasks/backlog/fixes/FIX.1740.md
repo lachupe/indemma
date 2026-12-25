@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "The figure walks through the drawn opening of 101335 east"}
 topic_plan: "self"
 fast_check: "walker smoke with an off-middle opening"
 deep_check: "walk 101335 east after the bake of FIX.1719"
 track: "Bugfixing"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1740-walk-through-opening-1225"
+worktree: "mume3d-bf-1740"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1740", "branch": "fix/1740-walk-through-opening-1225", "started": "2026-12-25T18:09:47Z"}
 ---
 
 # FIX.1740 — The figure walks out through a side's old middle, not through its drawn opening: walker, far ways and model footing still ask the cell's middle
