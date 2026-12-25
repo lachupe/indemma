@@ -5,13 +5,19 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Guide update"
 verification: {"test": "tests/guide_smoke.gd passes with 6 chapters, data question last, and corrected text"}
 worker_size: "small"
 topic_plan: "self"
 fast_check: "tests/guide_smoke.gd"
 deep_check: "quick_gate.sh --landing (text/asset-only guide update, no code change)"
 track: "UX & UI track"
+implementers: ["92f36bc5", "Guide update"]
+stage: "in-progress"
+branch: "feat/guide-text-1225"
+worktree: "mume3d-guide-text"
+stage_note: "Step 1 of guide update: text fixes, 6-chapter split, delete 5 unused pictures"
+assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-text", "branch": "feat/guide-text-1225", "started": "2026-12-25T12:05:45Z"}
 ---
 
 # FEAT.782 — Guide text fixes, 6-chapter split, and unused pictures cleanup
