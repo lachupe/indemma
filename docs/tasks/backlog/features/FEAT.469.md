@@ -23,7 +23,8 @@ longer by hand. Every crash found becomes a fix at its source.
 
 ## Validation
 
-ctest with the fuzz target; a longer run's log kept.
+- check: indemma-libs:fuzz_core_input
+- ctest with the fuzz target under ASan/UBSan; a longer run's log kept.
 
 ## Decisions and evidence
 
