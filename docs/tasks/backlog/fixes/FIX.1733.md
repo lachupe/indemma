@@ -5,13 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Testing track"
 verification: {"test": "When a play queued in send_waiting cannot be sent (entry gate closed or pager/send refused), it is either held with a notice or reports the refusal rather than dropping silently."}
 worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/account_pager_smoke.gd"
 deep_check: "No extra deep check beyond account_pager_smoke and account_screen_smoke"
 track: "Testing track"
+implementers: ["Testing track"]
+stage: "in-progress"
+branch: "fix/1733-pager-silent-play"
+worktree: "mume3d-fix-1733"
+assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-fix-1733", "branch": "fix/1733-pager-silent-play", "started": "2026-12-25T12:43:11Z"}
 ---
 
 # FIX.1733 — Play queued behind a paging character list is dropped silently when sending fails
