@@ -131,3 +131,7 @@ Third review's findings fixed at fix/tharbad-walls-1632-1224 @ 32d05bd371 (no se
 ## Note 2026-12-24
 
 At the final merge take Tharbad's low walls from House kit's reviewed final SHA of feat/tharbad-finish-1224 (7424d69905 on 12-24, 420 and 228 triangles, same sizes), not 4ef802ee98; the same merge brings block E's yard wall once House kit sends it.
+
+## Note 2026-12-25
+
+fix/tharbad-walls-1632-1224@cad544d801: main merged after nb1224c, rule renumbered 5.16; waits for packs on the rented machine, then Python tests, gate, pictures
