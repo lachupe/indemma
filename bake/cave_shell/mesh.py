@@ -1087,6 +1087,50 @@ def drawn_in(push, to, weight):
     return push + weight * np.maximum(to - push, 0.0)
 
 
+def column_bounds(px, py, nx, ny):
+    """(low, high) of each loop point's push along its normal: the half-planes through the middle of the edges either side of it, squared
+    to the loop's outward normal there, and the bisectors to the nearest other point not its neighbours, so each point stays on its own
+    side and the loop's columns keep their order and stay apart at every height."""
+    nx_next, ny_next = np.roll(nx, -1), np.roll(ny, -1)
+    wx, wy = -(ny + ny_next), nx + nx_next
+    size = np.maximum(np.hypot(wx, wy), 1e-6)
+    wx, wy = wx / size, wy / size
+    ex, ey = np.roll(px, -1) - px, np.roll(py, -1) - py
+    along, span = wx * nx + wy * ny, wx * ex + wy * ey
+    low, high = np.full(len(px), -np.inf), np.full(len(px), np.inf)
+    forward, backward = along > 0, along < 0
+    low[forward] = -span[forward] / (2.0 * along[forward])
+    high[backward] = span[backward] / (-2.0 * along[backward])
+    wx, wy = np.roll(wx, 1), np.roll(wy, 1)
+    back_x, back_y = px - np.roll(px, 1), py - np.roll(py, 1)
+    along, span = wx * nx + wy * ny, wx * back_x + wy * back_y
+    forward, backward = along > 0, along < 0
+    high[forward] = np.minimum(high[forward], span[forward] / (2.0 * along[forward]))
+    low[backward] = np.maximum(low[backward], span[backward] / (2.0 * along[backward]))
+    count = len(px)
+    if count > 3:
+        nearest = np.zeros(count, np.int64)
+        for start in range(0, count, 512):
+            rows = np.arange(start, min(count, start + 512))
+            dx = px[None, :] - px[rows, None]
+            dy = py[None, :] - py[rows, None]
+            d2 = dx * dx + dy * dy
+            for offset in (-1, 0, 1):
+                d2[np.arange(len(rows)), (rows + offset) % count] = np.inf
+            nearest[rows] = np.argmin(d2, axis=1)
+        ex, ey = px[nearest] - px, py[nearest] - py
+        sq = ex * ex + ey * ey
+        along = nx * ex + ny * ey
+        forward, backward = along > 0, along < 0
+        low[forward] = np.maximum(low[forward], -sq[forward] / (2.0 * along[forward]))
+        high[backward] = np.minimum(high[backward], sq[backward] / (-2.0 * along[backward]))
+        along = nx[nearest] * ex + ny[nearest] * ey
+        forward, backward = along > 0, along < 0
+        np.minimum.at(high, nearest[forward], sq[forward] / (2.0 * along[forward]))
+        np.maximum.at(low, nearest[backward], sq[backward] / (2.0 * along[backward]))
+    return low, high
+
+
 def walls(f, loops, own, seed):
     """(the wall up to the rock's top), (the wall above it, seen only from inside), (the rim from the top out to the cap), [each loop's foot],
     [each loop's head]. No wall stands
@@ -1098,7 +1142,8 @@ def walls(f, loops, own, seed):
     round a neck's end, a slot open to the floor).
     FIX.796 step 3: a loop's foot (its first row) stands on the cave's ground and its head (its last row) is the ceiling's edge: each a point
     of the loop's, in the loop's own order, that the floor and the ceiling take as their outer edge (hollow()). Lean and bump move them for
-    both."""
+    both; column_bounds() keeps a point within its neighbours' half-planes, led by a smooth bound that never reaches them, so neighbouring
+    columns never cross."""
     low_v, low_i, high_v, high_i, rim_v, rim_i, feet, heads = [], [], [], [], [], [], [], []
     low_n = high_n = rim_n = 0
     for lp, mine in zip(loops, own):
@@ -1127,6 +1172,7 @@ def walls(f, loops, own, seed):
         gap = open_at(f, px, py)
         arch = at_openings(f, px, py, nx, ny) * rim_kept * (1.0 - upright_by_opening(f, px, py))
         clear = np.minimum(lean_off_arrows(f, px, py), lean_off_collars(f, px, py))
+        low_push, high_push = column_bounds(px, py, nx, ny)
         tunnel, half, _bowl = f.tunnelled(px, py)
 
         def row(h):
@@ -1141,6 +1187,10 @@ def walls(f, loops, own, seed):
             push = drawn_in(push, arch_push(px, py, h, fl, tall, room / LEAN_SHARE, seed), arch)
             push = np.minimum(np.minimum(push, room), clear)
             push = off_built_push(f, px, py, nx, ny, push)
+            bound = np.where(push > 0, high_push, low_push)
+            finite = np.isfinite(bound)
+            safe = np.where(finite, bound, 1.0)
+            push = np.where(finite, safe * np.tanh(push / safe), push)
             return np.stack([px - nx * push, h, -(py - ny * push)], axis=1)
 
         room = lean_room(f, px, py, nx, ny)
