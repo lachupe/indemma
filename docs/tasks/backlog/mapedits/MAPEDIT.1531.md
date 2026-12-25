@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "House kit"
 request_id: "7e4d59b02923ea94db028c1c083e84b1"
 requested_at: "2026-12-24T23:40:36Z"
 track: "House kit"
@@ -13,6 +13,11 @@ verification: {"visual": "101674, 101675, 101676 read as one orcish underground 
 topic_plan: "self"
 fast_check: "python3 tools/place_by_hand.py check on the spec"
 deep_check: "shots of 101675 after the bake"
+implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
+stage: "in-progress"
+branch: "fix/fornost-home-911-1225"
+worktree: "mume3d-way-station-229"
+assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-way-station-229", "branch": "fix/fornost-home-911-1225", "started": "2026-12-25T00:37:43Z"}
 ---
 
 # MAPEDIT.1531 — This room is part of the instance 1s, why is it drawn this way?
