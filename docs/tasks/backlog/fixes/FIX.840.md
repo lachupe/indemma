@@ -10,11 +10,12 @@ verification: {"scenario": "a wrong answer leaves no stuck outbox"}
 topic_plan: "self"
 fast_check: "net fuzz smoke"
 deep_check: "architecture_smoke net_edge"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/840-uploads-behind-decoder-1224"
 worktree: "mume3d-bf-840"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-840", "branch": "fix/840-uploads-behind-decoder-1224", "started": "2026-12-24T22:48:09Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b6d2e23d32", "verdict": "land", "check": ["net_fuzz_smoke", "finds_share_smoke"], "remaining": "the link-probe half, waits for FEAT.466", "source": "storage/topics/bugfixing-1224b/review-independent-840.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.840 — Link edge: finds-upload and link-probe answers behind a decoder (audit C and E4)
@@ -60,3 +61,15 @@ The upload half can start: FIX.822 (one reader for the uploads Worker's answers)
 ## Judged 2026-12-25 by the session that ran the worker
 
 Bugfixing read the whole diff of b6d2e23d32 and would land it. Upload half only: a 2xx answer without ok:true now takes nothing from the outbox and waits; a refusal reason is cut at 200 characters; architecture_smoke's net_edge rule; the net fuzz covers records, picture and registration answers. The live Worker says ok on every success: FIX.822's live evidence of 2026-12-03 shows the version that writes ok into each answer is deployed. Still open here: the link-probe half (rttMs, lost), whose code is not on main; it comes with FEAT.466 and must go behind a TypedRead reader there. So this ticket must not close with this landing, although the commit says Fixes. An independent review is still missing; the record tool refuses this session. No bake.
+
+## Independent review 2026-12-25 · b6d2e23d32 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: b6d2e23d32
+- verdict: land
+- check: net_fuzz_smoke, finds_share_smoke
+- remaining: the link-probe half, waits for FEAT.466
+- source: storage/topics/bugfixing-1224b/review-independent-840.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
