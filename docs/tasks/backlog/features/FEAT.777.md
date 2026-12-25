@@ -10,11 +10,12 @@ verification: {"test": "tests/test_status_page.py: the Machines panel shows each
 topic_plan: "self"
 fast_check: "tests/test_status_page.py"
 deep_check: "tests/test_status_board.py"
-implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
 stage: "handed-over"
 branch: "feat/status-swap-1225"
 worktree: "mume3d-status-swap"
 assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-status-swap", "branch": "feat/status-swap-1225", "started": "2026-12-25T08:25:07Z"}
+implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
+review: {"reviewer": "indemma-reviewer (fresh read-only agent, Opus)", "day": "2026-12-25", "sha": "49c67c61e7ff", "verdict": "land", "check": ["test_status_page.py"], "source": "storage/small-fixes-1225/review-777.md", "topic": {}, "recorded_by": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7"}
 ---
 
 # FEAT.777 — Status page: each machine shows its swap beside RAM and disk
@@ -40,3 +41,13 @@ The assistant chose the 4 GB warning mark, the same as RAM's.
 
 Implemented: feat/status-swap-1225 @ 49c67c61e7fff2fea1053867f3d4d9fa8fd80665
 Next action: independent review, then the landing. The board's service has to be restarted once it is on main.
+
+## Independent review 2026-12-25 · 49c67c61e7ff · indemma-reviewer (fresh read-only agent, Opus)
+
+- reviewer: indemma-reviewer (fresh read-only agent, Opus)
+- day: 2026-12-25
+- sha: 49c67c61e7ff
+- verdict: land
+- check: test_status_page.py
+- source: storage/small-fixes-1225/review-777.md
+- recorded_by: 5ecc9e93-87be-5f95-9c96-cd78e101d8e7
