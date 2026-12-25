@@ -3495,12 +3495,13 @@
   },
   {
    "id": "wayin.marker_seat",
-   "sees": "where and at what height a waymark or a thicket at a side way stands at, and the land laid level or raised for it: never a foot of rock",
+   "sees": "where and at what height a waymark or a thicket at a side way stands at, and the land laid level or raised for it: never a foot of rock; where a knob of rock that would hang stands back into the room instead (knob_rows: `back`, or `no_place` why), no land laid",
    "stage": "3 bake Python",
    "owner": "bake/planes/small_seats.py:lay",
-   "record": "mouth_seats.json `markers` {\"room:side\": {piece, inside, back, rise, raised, cut}}, its laid points in `laid`",
+   "record": "mouth_seats.json `markers` {\"room:side\": {piece, inside, back, rise, raised, cut}}, its laid points in `laid`; a knob's row {piece, inside, back | no_place}",
    "readers": [
-    "src/runtime/world/model_footing.gd:marker_floor"
+    "src/runtime/world/model_footing.gd:marker_floor",
+    "src/runtime/world/model_footing.gd:knob_on_land"
    ],
    "mirrors": [],
    "forbid": [],

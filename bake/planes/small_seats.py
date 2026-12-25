@@ -7,7 +7,8 @@ from bake.shared import vocab
 from bake.shared.grid import FINE, east_cells, north_cells
 
 MARKERS = ("waymark", "thicket")
-SIZES = {("waymark", True): (2.0, 1.6), ("waymark", False): (2.0, 1.6), ("thicket", True): (2.8, 2.4), ("thicket", False): (7.0, 5.0)}
+SIZES = {("waymark", True): (2.0, 1.6), ("waymark", False): (2.0, 1.6), ("thicket", True): (2.8, 2.4), ("thicket", False): (7.0, 5.0), ("knob", True): (5.25, 5.25)}
+KNOBS = ("knob", "free_rock")
 BACK = 0.25
 STEPS_IN = (0.0, 0.5, 1.0, 1.5, 2.0, 2.5)
 LETTER = vocab.letters(4)
@@ -72,14 +73,17 @@ def nearest(mask):
     return np.sqrt(apart.min(1)).reshape(mask.shape) * POINT
 
 
+def fall(land, plate, letter, box, win, piece, inside, extra):
+    """How far the land under the piece's place `extra` further in falls under its middle height."""
+    under = sample(land, footprint(plate, letter, box, win, piece, inside, extra)[1])
+    return float(np.median(under) - under.min())
+
+
 def step_in(land, plate, letter, box, win, piece, inside):
     """How far further in than its place at the side the piece stands: the first step where the land under it falls no more than FILL under
     its middle height (a side line at a cliff's edge), else the step where it falls least."""
-    falls = []
-    for extra in STEPS_IN:
-        under = sample(land, footprint(plate, letter, box, win, piece, inside, extra)[1])
-        falls.append(float(np.median(under) - under.min()))
-    fit = [extra for extra, fall in zip(STEPS_IN, falls, strict=True) if fall <= FILL]
+    falls = [fall(land, plate, letter, box, win, piece, inside, extra) for extra in STEPS_IN]
+    fit = [extra for extra, drop in zip(STEPS_IN, falls, strict=True) if drop <= FILL]
     return fit[0] if fit else STEPS_IN[int(np.argmin(falls))]
 
 
@@ -132,3 +136,82 @@ def lay(edges, plates, fine, box, wet, cores, corridors, held):
         row.update(rise=round(seat - ml.door_floor(plate), 2), raised=round(float(np.max(after - before)), 2),
                    cut=round(float(np.max(before - after)), 2), laid=" ".join("%d:%d-%d" % tuple(run) for run in ml.runs_of(moved, j0, i0)))
     return rows
+
+
+def on_a_way(plate, letter, corridors, inside, extra):
+    """Whether a corridor's own width reaches the knob's square, at its level: a way more than the knob's size above or below it passes."""
+    (low, high), (left, right) = span("knob", inside, extra)
+    tall, floor = SIZES[("knob", True)][0], ml.door_floor(plate)
+    for c in corridors:
+        line = np.array(c[8]).reshape(-1, 3)
+        points = (line[:-1] + (line[1:] - line[:-1]) * np.linspace(0.0, 1.0, 33)[:, None, None]).reshape(-1, 3)
+        out, along, _half = ml.frame(plate, letter, points[:, 0], points[:, 1])
+        reached = np.hypot(out - np.clip(out, low, high), along - np.clip(along, left, right)) <= float(c[2]) / 2.0
+        if (reached & (np.abs(points[:, 2] - floor) < tall)).any():
+            return True
+    return False
+
+
+def knob_rows(edges, drawn, plates, fine, box, wet, corridors, sites, laid):
+    """{"room:side": {piece "knob", inside, back behind the side line | no_place why}} of every way `drawn` (mouth_choice.drawn_table()) as
+    a knob of rock: the small pieces' step in from the side. No land is laid for it; the game moves only a knob that would hang. `laid`:
+    mouth_seats.json's, the other seats' land."""
+    from bake.planes import building_fronts, mouth_choice
+    rows, boxes = {}, ml.corridor_boxes(corridors)
+    held = {}
+    for owner, runs in (laid or {}).items():
+        for run in runs.split():
+            j, between = run.split(":")
+            a, b = between.split("-")
+            held.update(((int(j), i), owner) for i in range(int(a), int(b)))
+    for key, edge, portal in mouth_choice.ways_in(edges):
+        if key in rows or (drawn.get(key) or {}).get("drawn") not in KNOBS:
+            continue
+        rows[key] = row = {"piece": "knob", "inside": True}
+        room, name = key.split(":")
+        plate, letter = plates.get(room), LETTER.get(name)
+        hand = portal.get("hand_front") or {}
+        if edge.get("way_kind") != "portal":
+            row["no_place"] = "not a way to walk through"
+        elif building_fronts.set_into_of(sites, str(edge.get("key", ""))) == "building":
+            row["no_place"] = "a building's doorway"
+        elif "depth" in hand or "width" in hand:
+            row["no_place"] = "a hand's front keeps its place"
+        elif not plate or "c" not in plate or not letter:
+            row["no_place"] = "no plate"
+        if "no_place" in row:
+            continue
+        win = ml.window_of(plate, letter, box, 1.0)
+        j0, j1, i0, i1 = win
+        if j0 < 0 or i0 < 0 or j1 > fine.shape[0] or i1 > fine.shape[1]:
+            row["no_place"] = "the window leaves the map"
+            continue
+        land = fine[j0:j1, i0:i1].astype(float)
+        extra = step_in(land, plate, letter, box, win, "knob", True)
+        foot, spots = footprint(plate, letter, box, win, "knob", True, extra)
+        across = str(edge.get("b" if portal.get("face") == "a" else "a") or "")
+        walks = [c for c in ml.near_rows(corridors, boxes, win, box) if {str(c[0]), str(c[1])} != {room, across}]
+        deep = (plate.get("part") or [ml.CELL, ml.CELL])[0 if letter in "ew" else 1] / 2.0
+        under = sample(wet[j0:j1, i0:i1].astype(float), spots)
+        if fall(land, plate, letter, box, win, "knob", True, extra) > FILL:
+            row["no_place"] = "no level step"
+        elif under.max() > 0.5:
+            row["no_place"] = "water under it"
+        elif span("knob", True, extra)[0][0] < 1.0 - deep:
+            row["no_place"] = "the room's standing spot"
+        elif on_a_way(plate, letter, walks, True, extra):
+            row["no_place"] = "a walked way"
+        elif any(held.get((j0 + int(j), i0 + int(i)), key) != key for j, i in np.argwhere(foot)):
+            row["no_place"] = "another seat"
+        else:
+            row["back"] = extra + BACK
+    return rows
+
+
+def seat_knobs(world, edges, plates, fine, box, wet, corridors, sites, say):
+    """knob_rows() into mouth_seats.json `markers`, after its `drawn` is written (mouth_land.apply())."""
+    doc = world.load(ml.SEATS)
+    rows = knob_rows(edges, doc["drawn"], plates, fine, box, wet, corridors, sites, doc.get("laid"))
+    doc["markers"] = {**doc.get("markers", {}), **rows}
+    world.dump(ml.SEATS, doc, end="\n", indent="\t", ensure_ascii=False)
+    say("knob seats: %d, no place %s" % (len(rows), {key: row["no_place"] for key, row in rows.items() if "no_place" in row}))
