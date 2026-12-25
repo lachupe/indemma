@@ -16,6 +16,8 @@ worktree: "mume3d-bf-1750"
 assignment: {"session": "fixer-1750", "name": "fixer-1750", "machine": "archalpha", "worktree": "mume3d-bf-1750", "branch": "fix/1750-found-plank-door-1225", "started": "2026-12-25T22:10:08Z"}
 implementers: ["fixer-1750"]
 review: {"reviewer": "reviewer-1750-9b19bd9b", "model": "Gemini", "day": "2026-12-25", "sha": "06c2f7d500", "verdict": "land", "check": ["way_object_smoke"], "source": "storage/topics/bugfixing-1225-b1/review-FIX.1750.md", "topic": {}, "recorded_by": "unregistered"}
+requests: []
+dropped_requests: ["FIX.979"]
 ---
 
 # FIX.1750 — A found hidden door of planks is a flat brown board without boards, straps or latch
@@ -48,3 +50,7 @@ Source: storage/topics/bugfixing-1224b/979-findings.md.
 - check: way_object_smoke
 - source: storage/topics/bugfixing-1225-b1/review-FIX.1750.md
 - recorded_by: unregistered
+
+## Request link 2026-12-25
+
+quoted as origin only, no player camera request (requests none. dropped FIX.979, which held requests of its own that are not settled there)
