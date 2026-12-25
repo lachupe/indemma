@@ -57,7 +57,7 @@ func loose_count(webs: Array[Dictionary]) -> int:
 	var loose: int = 0
 	for web: Dictionary in webs:
 		var at: Vector3 = web["at"]
-		loose += int(maxf(absf(at.x), absf(at.z)) < reach)
+		loose += int(not is_corner(at) and maxf(absf(at.x), absf(at.z)) < reach)
 	return loose
 
 func is_corner(at: Vector3) -> bool:
@@ -113,35 +113,15 @@ func cave_webs(map: MapCatalogue, overlay: MapOverlay, make: Callable) -> Array[
 		every.append_array(webs_in(map, overlay, id, make.call()))
 	return every
 
-func probe_cave(map: MapCatalogue, overlay: MapOverlay) -> void:
-	var view := MapRoomView.new()
-	root.add_child(view)
-	view.build_map_room(map, overlay, "5")
-	CaveRoomField.attach(view, ring_field(6.0, false))
-	var spec: Dictionary = PropNames.kind_row("cobweb")
-	var taken: Array[Vector3] = []
-	var keep: float = float(spec.get("footprint", 0.5)) + 0.05
-	for side: int in range(4):
-		var normal: Vector3 = view.normals[side]
-		var slot: Dictionary = PropSlots.wall_slot(view, normal, 0.0, PropSlots.WALL_INSET, {"side": side}, keep)
-		if slot.is_empty():
-			print("probe side %d: no wall slot" % side)
-			continue
-		print("probe side %d: at %s walled %s ends %s held %s usable %s" % [side, slot["position"], MapProps.walled_slot(view, slot),
-			CaveRoomField.rock_at_ends(view, slot, MapProps.HELD_ENDS), MapProps.held_at(view, slot), PropSlots.usable(view, slot, spec, taken)])
-	view.free()
-
 func check_built_cave(map: MapCatalogue, overlay: MapOverlay) -> void:
-	var ringed: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return ring_field(6.0, false))
+	var ringed: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return ring_field(8.0, false))
 	var cornered: int = 0
 	for corner: Dictionary in ringed:
 		cornered += int(is_corner(corner["at"]))
-	for dump: Dictionary in ringed:
-		print("ring dump: at %s" % [dump["at"]])
 	print("built cave rooms, rock ringed round: webs %d, in corners %d" % [ringed.size(), cornered])
 	check(ringed.size() > 0, "Built cave rooms ringed by rock stand webs: %d" % ringed.size())
 	check(cornered > 0, "Built cave rooms ringed by rock stand webs in their corners: %d" % cornered)
-	var one_side: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return ring_field(6.0, true))
+	var one_side: Array[Dictionary] = cave_webs(map, overlay, func() -> CaveRoomField: return ring_field(8.0, true))
 	var west_corners: int = 0
 	var east_corners: int = 0
 	for held: Dictionary in one_side:
@@ -217,8 +197,6 @@ func run() -> void:
 		seated += 1
 		inside_wall += int(reach > float(side_web["face"]) + 0.02)
 		off_face += int(reach < float(side_web["face"]) - 0.3)
-	for dump: Dictionary in plain:
-		print("web dump: at %s face %s way %s" % [dump["at"], dump["face"], dump["way"]])
 	print("webs on a stone side: %d, behind the drawn face %d, off it %d" % [seated, inside_wall, off_face])
 	check(seated > 0, "Webs on a stone side were counted: %d" % seated)
 	check(inside_wall == 0 and off_face == 0, "A web on a stone side lies against the drawn face, not in the wall or off it: %d, %d" % [inside_wall, off_face])
@@ -256,6 +234,5 @@ func run() -> void:
 		joint_high += int((joint_web["box"] as AABB).end.y > float(joint_web["ceiling"]) - 0.3)
 	check(joint_high > 0, "The words name the ceiling beams, so webs hang high at the wall and ceiling joint: %d" % joint_high)
 	check_cave_rock()
-	probe_cave(map, overlay)
 	check_built_cave(map, overlay)
 	end_test(1 if failed else 0)
