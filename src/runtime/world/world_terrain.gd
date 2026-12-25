@@ -51,6 +51,8 @@ var _water_handed: int = -1
 var land_bake: Node = null
 var materials_unseen: Callable
 var far_levels: FarLevelsWindow = null
+var place: LandPlace = null
+var _place_bound: String = ""
 var _far_bound: String = ""
 var land_detail: String = ""
 var _ring0_cut: String = ""
@@ -60,7 +62,6 @@ var _followed := Vector2.INF
 var way_out := Vector2.INF
 var _land_catalogue: MapCatalogue
 var _ground_maps: Dictionary[String, Texture] = {}
-var _hidden_key := Vector3i(-1, -1, -1)
 var stats: Dictionary = {}
 
 var takeup := GroundTakeup.new()
@@ -148,9 +149,6 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	window.surround.land_inputs = land_inputs
 	var made_noise: Variant = made.get("noise")
 	var made_paint: Variant = made.get("paint")
-	FrameBudget.begin(&"terrain.settled")
-	show_settled()
-	FrameBudget.end(&"terrain.settled")
 	FrameBudget.begin(&"terrain.country")
 	show_country()
 	FrameBudget.end(&"terrain.country")
@@ -171,13 +169,13 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	FrameBudget.end(&"terrain.bind")
 	var palette: Dictionary = land_inputs.palette if land_inputs != null else {}
 	open_far_levels()
+	open_land_place()
 	LandBind.land(materials, surface, noise_texture, palette)
 	_owned_key = ""
 	LandBind.owned(materials, false)
 	textures.mask_texture = null
 	textures.room_fields = null
 	land_window.forget_detail()
-	textures.sight_texture = null
 	LandBind.sight(materials, false, Vector4i.ZERO)
 	FrameBudget.begin(&"terrain.paint")
 	if made_paint is LandPaintScript and (made_paint as LandPaintScript).read_for(surface):
@@ -324,9 +322,6 @@ func process_frame_work(_delta: float) -> void:
 		meter.begin()
 		takeup.jobs.poll(1)
 		meter.end()
-	Prof.begin("terrain.show_settled")
-	show_settled()
-	Prof.end("terrain.show_settled")
 	if _horizon != null:
 		_horizon.set_land_over(rooms_drawn and active and is_visible_in_tree() and surface != null and surface.loaded)
 		var grid: bool = bool(_horizon.material.get_shader_parameter("grid_enabled"))
@@ -346,7 +341,7 @@ func process_frame_work(_delta: float) -> void:
 		prepare_mask()
 	follow_way_holes()
 	if not visible:
-		LandBakeScript.frame(self, true)
+		frame_land(true)
 		return
 	textures.update_detail(budget)
 	var viewport: Viewport = get_viewport()
@@ -361,7 +356,7 @@ func process_frame_work(_delta: float) -> void:
 	follow_point(Vector2(point.x, point.z) - Vector2(global_position.x, global_position.z))
 	follow_near(Vector2(point.x, point.z) - Vector2(global_position.x, global_position.z))
 	water.follow(Vector2(point.x, point.z) - Vector2(global_position.x, global_position.z))
-	LandBakeScript.frame(self, false)
+	frame_land(false)
 
 static func ring0_sub_of(cut: String) -> int:
 	return 1 if cut == "adaptive" else int(cut)
@@ -632,7 +627,7 @@ func follow(catalogue: MapCatalogue, window: MapWindow, id: String) -> void:
 	focus_xz = map_xz(middle)
 	focus_height = height_under(rect)
 	visible = active and level >= 0 and not (level == 0 and window.horizon.building)
-	var out: String = "" if active else LandBakeScript.way_out(catalogue, id)
+	var out: String = "" if active else LandWayOut.way_out(catalogue, id)
 	way_out = Vector2.INF if out.is_empty() else map_xz(layout.rect_of(out).get_center())
 	if visible:
 		FrameBudget.begin(&"land.follow_mask")
@@ -738,6 +733,8 @@ func _exit_tree() -> void:
 	takeup.jobs.drain(false)
 	if far_levels != null:
 		far_levels.release()
+	if place != null:
+		place.release()
 	LandBakeScript.drop(self)
 	QuitClock.mark("the land's jobs drained")
 
@@ -781,34 +778,6 @@ func mark_rect(bytes: PackedByteArray, rect: Rect2, into: Variant = null, value:
 const FOOTPRINT_MARK: int = GroundRaster.FOOTPRINT_MARK
 const COVER_ALL: int = GroundRaster.COVER_ALL
 const FOOT_BLEND: int = GroundRaster.FOOT_BLEND
-
-func show_settled() -> void:
-	if surface == null or not surface.loaded or _land_catalogue == null or _land_catalogue.layout == null:
-		return
-	var layout: MapLayout = _land_catalogue.layout
-	if not layout.has_land():
-		return
-	var settled: SettledLand = SettledLand.of(layout)
-	if settled == null:
-		return
-	var policy: DiscoveryPolicy = DiscoveryPolicy.of(_land_catalogue)
-	var key := Vector3i(settled.generation, policy.map_revision, policy.configured_at)
-	if key != _hidden_key:
-		_hidden_key = key
-		var hiding: Dictionary[StringName, bool] = {}
-		if policy.enabled:
-			for miniature: Dictionary in settled.footprints():
-				var space: StringName = miniature["space"]
-				if not (_land_catalogue.layout.space(space).get("members", []) as Array).any(
-						func(id: Variant) -> bool: return policy.mapped(str(id))):
-					hiding[space] = true
-		var shown_before: Image = settled.shown_classes()
-		if settled.hide(hiding) and settled.shown_classes() == shown_before and surface.shown_classes == shown_before:
-			surface.refresh()
-	if surface.show_classes(settled.shown_classes()):
-		stats["settled"] = settled.laid.duplicate()
-		land_changed()
-
 
 var land_inputs: LandInputsFile
 var land_texture: Texture2DArray
@@ -1139,6 +1108,38 @@ func open_far_levels() -> void:
 	if far_levels == null:
 		for each: ShaderMaterial in materials:
 			each.set_shader_parameter("far_tiles", PackedInt32Array([0, 0, 0]))
+
+func open_land_place() -> void:
+	if place != null:
+		place.release()
+	place = LandPlace.open(str(surface.get("bake_dir")))
+	_place_bound = ""
+	if place == null:
+		for each: ShaderMaterial in materials:
+			each.set_shader_parameter("place_held", 0)
+
+func frame_land(hidden: bool) -> void:
+	if rings.is_empty():
+		return
+	Prof.begin("terrain.ring0_cut")
+	ring0_cut_frame()
+	Prof.end("terrain.ring0_cut")
+	var at: Vector3 = rings[0].global_position
+	var centre := Vector2(at.x, at.z)
+	if hidden and way_out != Vector2.INF:
+		centre = way_out + Vector2(global_position.x, global_position.z)
+	if place != null:
+		place.on = GraphicsSettings.live_land_detail() != "off"
+		place.rooms = rooms_drawn
+		place.learn(_land_catalogue)
+		place.follow(centre, Vector2(origin.x, origin.y))
+		place.step()
+		var key: String = place.key()
+		if key != _place_bound:
+			_place_bound = key
+			for each: ShaderMaterial in materials:
+				place.bind(each)
+	follow_far_levels(centre)
 
 func follow_far_levels(centre: Vector2) -> void:
 	if far_levels == null:

@@ -31,22 +31,19 @@ static func tiles_needed(origin: float, units: float, reach: float, offset: floa
 	var span: Vector2i = tile_span(origin, origin + units, offset, reach, side)
 	return span.y - span.x + 1
 
-static func offset_of(world_origin: Vector2) -> Vector2:
-	return Vector2(world_origin.x * 16.0, -world_origin.y * 16.0)
-
 func follow(level_origin: Vector2, world_origin: Vector2) -> void:
-	var offset: Vector2 = offset_of(world_origin)
+	var offset: Vector2 = LandPlace.field_offset(world_origin)
 	tiles.follow(Vector2i(tile_span(level_origin.x, level_origin.x, offset.x, REACH, file.side).x,
 		tile_span(level_origin.y, level_origin.y, offset.y, REACH, file.side).x))
 
 func holds(rect: Rect2, world_origin: Vector2) -> bool:
-	var offset: Vector2 = offset_of(world_origin)
+	var offset: Vector2 = LandPlace.field_offset(world_origin)
 	var x: Vector2i = tile_span(rect.position.x, rect.end.x, offset.x, REACH, file.side)
 	var y: Vector2i = tile_span(rect.position.y, rect.end.y, offset.y, REACH, file.side)
 	return tiles.holds_tiles(Vector2i(x.x, y.x), Vector2i(x.y, y.y))
 
 func near_tile(centre: Vector2, world_origin: Vector2) -> Vector2i:
-	var offset: Vector2 = offset_of(world_origin)
+	var offset: Vector2 = LandPlace.field_offset(world_origin)
 	return Vector2i(tile_span(centre.x, centre.x, offset.x, 0.0, file.side).x, tile_span(centre.y, centre.y, offset.y, 0.0, file.side).x)
 
 func bind(material: ShaderMaterial) -> void:

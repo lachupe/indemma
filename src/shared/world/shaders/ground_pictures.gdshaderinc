@@ -1,6 +1,8 @@
 #ifndef GROUND_PICTURES_INCLUDED
 #define GROUND_PICTURES_INCLUDED
 
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
+
 const vec3 COVER_LUMA = vec3(0.2126, 0.7152, 0.0722);
 
 vec3 cover_mean(int layer) {

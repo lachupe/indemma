@@ -44,6 +44,7 @@ const float STREET_FLAG_RATIO = 0.58;
 // The flags' and the setts' mean as the floors drew them over a town's ground before.
 const vec3 STREET_FLAGS_SRGB = vec3(0.455, 0.442, 0.41);
 const vec3 STREET_SETTS_SRGB = vec3(0.45, 0.437, 0.405);
+const float STREET_TONE_POWER = 2.2;
 vec3 street_stone_srgb(int kind) {
 	return kind == ROAD_STONES_COBBLES ? STREET_SETTS_SRGB : STREET_FLAGS_SRGB;
 }

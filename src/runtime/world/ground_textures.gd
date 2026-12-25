@@ -21,7 +21,6 @@ var _mask_image: Image
 var _empty_texture: ImageTexture
 var _mask_bound: ImageTexture
 var _images: Array[Image] = [null, null, null]
-var _sight_image: Image
 var _detail_image: Image
 
 const DETAIL_CELLS: int = 96
@@ -48,7 +47,6 @@ func reset_detail() -> void:
 	_detail_key = ""
 	_patch = null
 
-var sight_texture: ImageTexture
 var sight_bytes := PackedByteArray()
 var sight_box := Vector4i.ZERO
 var sight_marks: Dictionary[int, int] = {}
@@ -129,6 +127,9 @@ func hand_over(which: int) -> void:
 				var at: int = (y * width + x) * 4
 				image.set_pixel(x, y, Color(bytes[at] / 255.0, bytes[at + 1] / 255.0, bytes[at + 2] / 255.0, bytes[at + 3] / 255.0))
 		terrain.count("grounds_texels", rect.get_area())
+	if which == GROUNDS and terrain.place != null:
+		terrain.place.set_grounds(image, terrain.surface.west, terrain.surface.north)
+		terrain.place.lit_changed(Rect2i(0, 0, width, height) if takeup._whole[which] else rect)
 	takeup._whole[which] = false
 	takeup.base.dirty[which] = Rect2i()
 	if room_fields != null:
@@ -164,24 +165,13 @@ func update_sight(catalogue: MapCatalogue) -> void:
 		var corner: Vector2i = first - (Vector2i(side, side) - (end - first)) / (2 * SIGHT_BLOCK) * SIGHT_BLOCK
 		sight_box = Vector4i(corner.x, corner.y, side, side)
 		sight_bytes = PackedByteArray()
-		sight_bytes.resize(side * side * 2)
+		sight_bytes.resize(side * side)
 		for at: int in sight_marks:
 			var texel: Vector2i = Vector2i(at % stride, at / stride) - corner
-			var index: int = (texel.y * side + texel.x) * 2
-			var mark: int = sight_marks[at]
-			sight_bytes[index] = mark
-			sight_bytes[index + 1] = mark - (takeup.base.mask[at] if has_mask else 0)
-		if _sight_image == null:
-			terrain.count("images_made")
-			_sight_image = Image.new()
-		_sight_image.set_data(side, side, false, Image.FORMAT_RG8, sight_bytes)
-		_sight_image.generate_mipmaps()
-		if sight_texture == null or sight_texture.get_width() != side:
-			terrain.count("textures_made")
-			sight_texture = ImageTexture.create_from_image(_sight_image)
-			LandBind.sight_mask(terrain.materials, sight_texture)
-		else:
-			sight_texture.update(_sight_image)
+			sight_bytes[texel.y * side + texel.x] = sight_marks[at]
+		terrain.land_window.set_sight(sight_bytes, side)
+	else:
+		terrain.land_window.set_sight(PackedByteArray(), 0)
 	LandBind.sight(terrain.materials, sight_on, sight_box)
 	terrain.count("sight_us", Time.get_ticks_usec() - started)
 	terrain.count("sight_updates")

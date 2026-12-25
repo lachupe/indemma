@@ -79,9 +79,9 @@ static func fields_of(grounds: Image, roads: Image, offsets: Image, cells: Array
 	return fields
 
 
-static func sight_mask(materials: Array[ShaderMaterial], texture: Texture2D) -> void:
+static func sight_first(materials: Array[ShaderMaterial], row: int) -> void:
 	for each: ShaderMaterial in materials:
-		each.set_shader_parameter("sight_mask", texture)
+		each.set_shader_parameter("sight_first", row)
 
 
 static func sight(materials: Array[ShaderMaterial], on: bool, box: Vector4i) -> void:
