@@ -1,0 +1,132 @@
+---
+id: "MAPEDIT.1535"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "565685b0ad130ee7c63cc5f6d4a410df"
+requested_at: "2026-12-25T00:23:55Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1535 — Entrance to the east is still missing
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "15279",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "15279"
+  },
+  "created_at": "2026-12-25T00:23:55Z",
+  "description": "Entrance to the east is still missing",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 201082,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 69.9,
+      "looking_down_degrees": 9.7,
+      "position": [
+        5589.31,
+        124.58,
+        1849.79
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "565685b0ad130ee7c63cc5f6d4a410df",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          377,
+          -150
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          377,
+          -150,
+          25.8695659637451
+        ]
+      },
+      "key": "mume:16490480",
+      "map_id": "15279",
+      "mmapper_cell": [
+        377,
+        -150,
+        0
+      ],
+      "name": "Mountain Trail"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-25T00:24:02.058Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera stands south-west of the room and looks roughly east-north-east (heading 69.9°, between north and east, so east is toward the right of the view). It is slightly looking down (9.7°) from a low-to-middle height. The viewed and current room is Mountain Trail (map id 15279). The player figure stands in the middle of the room.
+
+**What is drawn:**
+- **Ground:** Pale snow-covered trail in the centre and foreground, with brownish rock and sparse grass patches toward the edges.
+- **Far side (north, ahead):** A tall brown rock wall fills the upper half of the picture, with white snow streaks.
+- **Right side (east):** A large sloped brown rock face and boulders fill the right edge and right middle. This is where the east exit should be.
+- **Left side (west):** Rock pillars and boulders stand along the left, and a grey-brown slope rises behind them.
+- **Props:** Several grey boulders and rock spires are scattered on the trail. A "Boulder" label box is open on the right, showing a hovered boulder.
+- **Labels:** "Mirkwood", "The Anduin", "Lothlorien" and "Dol Guldur" float over the map area as region labels.
+- **Minimap (top right):** The player marker sits at the "Entrance" area of the map.
+
+**What looks wrong against the request:**
+- The request says the entrance to the east is still missing. The room's description and drawn-element list say the east side has a door, a cave mouth and a rockdoor, but the 3D view shows solid rock face and cliff slope on the east side. The east opening is drawn as rock, not as a doorway or cave mouth. It should be an opening or cave entrance in the east wall.
+
+**Also seen:**
+- The east edge of the trail meets the rock slope with no visible opening.
+- The rock slope on the right looks like it may overlap the east wall.
+
+**Likely target:** Mountain Trail (15279), east exit, with the drawn "door", "cave mouth east" and "rockdoor" pieces. I am fairly sure (about 75%) because the room text, exits and drawn-element list all point at the east side, but the picture does not show the opening clearly.
+
+_Read at intake on 2026-12-25 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1535.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
