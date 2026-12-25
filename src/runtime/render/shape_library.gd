@@ -45,6 +45,15 @@ func capsule(radius: float, height: float) -> CapsuleMesh:
 	_meshes[key] = made
 	return made
 
+func plane(size: Vector2) -> PlaneMesh:
+	var key: String = "plane|%s|%s" % [STEP % size.x, STEP % size.y]
+	var found := _found(key) as PlaneMesh
+	if found != null:
+		return found
+	var made: PlaneMesh = make_plane(size)
+	_meshes[key] = made
+	return made
+
 func quad(size: Vector2, centre: Vector3 = Vector3.ZERO) -> QuadMesh:
 	var key: String = "quad|%s|%s|%s" % [STEP % size.x, STEP % size.y, _v(centre)]
 	var found := _found(key) as QuadMesh

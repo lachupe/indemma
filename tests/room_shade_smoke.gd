@@ -65,6 +65,9 @@ func check_footprint(window: MapWindow) -> void:
 			"The shade of room %s lies within its own rectangle: %s in %s" % [id, drawn, bounds])
 		check(absf(drawn.size.x - cell.size.x * Grid.SIZE) < 0.1 and absf(drawn.size.z - cell.size.y * Grid.SIZE) < 0.1,
 			"and covers it, no more and no less: %s" % drawn.size)
+	var first := window.views["10"].get_node_or_null(MapRoomView.SHADE) as MeshInstance3D
+	var second := window.views["11"].get_node_or_null(MapRoomView.SHADE) as MeshInstance3D
+	check(first != null and second != null and first.mesh == second.mesh, "Two rooms share one shade mesh")
 	check(window.views["20"].get_node_or_null(MapRoomView.SHADE) == null, "The room under the open sky has none")
 	check(window.views["12"].get_node_or_null(MapRoomView.SHADE) == null, "The roofed room with no sun flag has none")
 

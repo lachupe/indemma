@@ -882,11 +882,9 @@ func build_shade() -> void:
 		return
 	if str(_catalogue.field(id, "sundeath", "")) != SUNLESS:
 		return
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(Grid.SIZE, Grid.SIZE)
 	var sheet := MeshInstance3D.new()
 	sheet.name = SHADE
-	sheet.mesh = plane
+	sheet.mesh = MaterialLibrary.shapes().plane(Vector2(Grid.SIZE, Grid.SIZE))
 	sheet.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.CULL_OFF)
 	sheet.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	DrawReach.shadow_only(sheet)
