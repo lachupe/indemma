@@ -62,6 +62,10 @@ class RunShAudioTest(unittest.TestCase):
                 seen = self.engine_args(*given, "--script", "tools/capture_console.gd")
                 self.assertEqual(audio_drivers(seen), ["ALSA"])
 
+    def test_a_script_run_that_asks_for_sound_keeps_the_desktops_driver(self):
+        seen = self.engine_args("--script", "tools/sound_replay.gd", "--", "--map=data/map", "--sound")
+        self.assertEqual(audio_drivers(seen), [])
+
     def test_a_game_start_names_no_audio_driver(self):
         for args in ([], ["--", "--link=embedded"], ["--rendering-method", "mobile", "--", "--script"]):
             with self.subTest(args=args):
@@ -232,6 +236,10 @@ class HeadlessGpuRunTest(unittest.TestCase):
                 with self.subTest(display=display, given=given):
                     seen = self.engine_args(display, *given, "--script", "tools/perf_probe.gd")
                     self.assertEqual(audio_drivers(seen), ["ALSA"])
+
+    def test_a_run_that_asks_for_sound_keeps_the_desktops_driver(self):
+        seen = self.engine_args("xvfb", "--script", "tools/perf_probe.gd", "--", "--sound")
+        self.assertEqual(audio_drivers(seen), [])
 
     def test_cage_masks_xwayland_and_strips_display_env(self):
         lock1 = self.x11 / ".X1-lock"

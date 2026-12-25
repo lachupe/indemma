@@ -40,12 +40,12 @@ runs_script() {
 }
 
 silent_audio() {
-  local argument
+  local argument game_arguments=0
   audio=()
   for argument in "$@"; do
-    case "$argument" in
-      --) break ;;
-      --audio-driver|--audio-driver=*) return 0 ;;
+    case "$game_arguments|$argument" in
+      "0|--") game_arguments=1 ;;
+      "0|--audio-driver"|"0|--audio-driver="*|"1|--sound") return 0 ;;
     esac
   done
   audio=(--audio-driver Dummy)
