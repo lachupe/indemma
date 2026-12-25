@@ -49,6 +49,7 @@ WARM_KINDS_CODE = frozenset({
     "src/runtime/data/creature_catalogue.gd",
     "src/runtime/bodies/entity_view.gd",
     "src/runtime/bodies/body_model.gd",
+    "src/runtime/bodies/retargeted_body.gd",
     "src/runtime/bodies/sign_kit.gd",
     "src/runtime/houses/street_dressing.gd",
     "src/runtime/render/cave_light.gd",

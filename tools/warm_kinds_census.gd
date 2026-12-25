@@ -119,6 +119,8 @@ func timing_summary() -> String:
 
 func figures() -> void:
 	figure_view("", false)
+	if ResourceLoader.exists(RetargetedBody.LIBRARY):
+		figure(RetargetedBody.LIBRARY, false)
 	var players: PackedStringArray = Avatars.new().bodies()
 	for path: String in players:
 		figure(path, true)
