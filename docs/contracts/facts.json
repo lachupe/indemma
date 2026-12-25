@@ -2676,11 +2676,6 @@
      "file": "bake/shared/relief_height.py",
      "of": "src/shared/map/height/relief_height.gd",
      "parity": "tests/test_relief_height.py"
-    },
-    {
-     "file": "native/band_body/src/terrain.cpp",
-     "of": "src/shared/map/height/relief_height.gd",
-     "parity": "tests/native_bands_smoke.gd"
     }
    ],
    "forbid": [],
@@ -5385,7 +5380,6 @@
     "src/runtime/world/place_envelope.gd",
     "src/runtime/rooms/dressing_job.gd",
     "src/runtime/rooms/barrier_batch.gd",
-    "src/runtime/rooms/band_kit.gd",
     "src/runtime/rooms/room_marks.gd",
     "src/runtime/rooms/wood_crowns.gd",
     "src/runtime/world/cover_clutter.gd",
@@ -6111,14 +6105,10 @@
     "src/shared/rooms/side_dressing.gd",
     "src/shared/rooms/feature_dressing.gd",
     "src/runtime/rooms/terrain_dressing.gd",
-    "src/runtime/rooms/band_growth.gd",
-    "src/runtime/rooms/side_kind_bands.gd",
-    "src/runtime/rooms/native_band_config.gd",
     "src/runtime/rooms/room_hedges.gd",
     "src/runtime/rooms/growth_barrier.gd",
     "src/runtime/rooms/face_dressing.gd",
     "src/runtime/world/forest_band.gd",
-    "native/band_body/src/body.cpp",
     "bake/side_pieces/tree_heights.py",
     "bake/side_pieces/side_pieces.py",
     "bake/side_pieces/side_bodies.py",
@@ -6149,7 +6139,6 @@
      "pattern": "\\b(?:tall: float|double tall) = .*randf_range\\(\\s*(?:[2-9]|1\\d)(?:\\.\\d+)?,|\\b(?:height: float|double height) = .*randf_range\\(\\s*(?:[3-9]|1\\d)(?:\\.\\d+)?,|draws\\.randf_range\\(\\s*[\\d.]|scale_for\\(kind, .*randf_range\\(\\s*[\\d.]|stand_tall\\(.*randf_range\\(\\s*(?:[2-9]|1\\d)(?:\\.\\d+)?,|Vector3\\.ONE \\* rng\\.randf_range\\(\\s*(?:[2-9]|1\\d)(?:\\.\\d+)?,|\\b(?:minf|gmin)\\(height(?: \\* [\\d.]+)?,\\s*(?:[2-9]|1\\d)(?:\\.\\d+)?\\)|\\b(?:lerpf|glerp)\\(\\s*(?:[3-9]|1\\d)(?:\\.\\d+)?,\\s*(?:[3-9]|1\\d)(?:\\.\\d+)?,|size_of\\(entry, \"h\",.*,\\s*(?:[6-9]|1\\d)(?:\\.\\d+)?\\)",
      "paths": [
       "src/runtime/rooms/band_growth.gd",
-      "src/runtime/rooms/side_kind_bands.gd",
       "src/runtime/rooms/room_hedges.gd",
       "src/runtime/rooms/growth_barrier.gd",
       "src/runtime/rooms/terrain_dressing.gd",
@@ -6157,8 +6146,7 @@
       "src/shared/rooms/terrain_placing.gd",
       "src/shared/rooms/side_dressing.gd",
       "src/shared/rooms/canopy_stand.gd",
-      "src/shared/rooms/feature_dressing.gd",
-      "native/band_body/src/*.cpp"
+      "src/shared/rooms/feature_dressing.gd"
      ],
      "allow": [],
      "known": [],
@@ -6202,10 +6190,9 @@
    "guards": [
     "tests/test_tree_heights.py",
     "tests/tree_heights_smoke.gd",
-    "tests/feature_dressing_smoke.gd",
-    "tests/native_bands_smoke.gd"
+    "tests/feature_dressing_smoke.gd"
    ],
-   "drawn_check": "tests/tree_heights_smoke.gd: the trees the rooms' dressers stand (closed, shaded and lone canopy, forest, dark wood, a wood's spill, barriers, faces) measured by their poses against their class; tests/feature_dressing_smoke.gd the words' lone tree, tests/native_bands_smoke.gd the bands' trees",
+   "drawn_check": "tests/tree_heights_smoke.gd: the trees the rooms' dressers stand (closed, shaded and lone canopy, forest, dark wood, a wood's spill, barriers, faces) measured by their poses against their class; tests/feature_dressing_smoke.gd the words' lone tree",
    "ticket": "FIX.810; FIX.798",
    "state": "settled"
   },

@@ -373,7 +373,6 @@ ledge_rock_smoke fast
 lockpick_examine_smoke fast
 log_rent_smoke fast
 log_settings_smoke fast
-native_bands_smoke fast
 occupant_bodies_smoke fast
 occupant_spots_smoke fast
 offline_avatar_smoke fast

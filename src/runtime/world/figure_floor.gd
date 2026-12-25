@@ -19,12 +19,6 @@ const KEEPER_ANCHORS: Dictionary = {
 	"innkeeper": ["counter"],
 	"guildmaster": ["altar", "shelf", "weapon_rack", "table", "guild_banner", "banner_small", "target"],
 }
-## How high over its foot a piece along a room's side must stand to keep a figure off, and how wide: lower or narrower
-## pieces -- a cobble, a tuft -- are stepped among; and the widest it keeps one off (a tree's crown spreads far wider than
-## its trunk).
-const BAND_PIECE_HEIGHT: float = 0.35
-const BAND_PIECE_RADIUS: float = 0.2
-const BAND_PIECE_WIDEST: float = 1.5
 ## How far a figure's middle keeps from the middle of a way in (FIX.364: the armourer of the King's Armoury stood in
 ## the only doorway, where the player came in).
 const DOOR_CLEARANCE: float = 1.5
@@ -101,7 +95,6 @@ static func taken(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
 	var room: Transform3D = relative(view, frame)
 	for spot: Vector3 in PropSlots.occupied(view):
 		result.append(circle(room, spot))
-	result.append_array(band_pieces(view, frame))
 	var props := view.get_node_or_null("Props") as Node3D
 	if props == null:
 		return result
@@ -119,34 +112,6 @@ static func taken(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
 			continue
 		for spot: Vector3 in PropSlots.footprints(spec, {"position": placed.position, "yaw": placed.rotation.y}):
 			result.append(circle(through, spot))
-	return result
-
-## The pieces RoomBands lays along a room's sides -- rocks, boulders, hedges, trees -- as (x, z, radius) in `frame`'s
-## own (the world with none), each its own mesh's footprint as it is placed. PropSlots.occupied() reads the room's own
-## scatter only, and 15 of 160 places of a crowd in steep and field rooms stood in a band's piece. Nothing while the
-## room is out of the tree: the pieces are laid in the window's edge layer (EdgeLayer.held_by(), FEAT.132).
-static func band_pieces(view: MapRoomView, frame: Node3D = null) -> Array[Vector3]:
-	var result: Array[Vector3] = []
-	if view == null or not view.is_inside_tree():
-		return result
-	var inverse: Transform3D = frame.global_transform.affine_inverse() if frame != null else Transform3D.IDENTITY
-	var found_all: Array[Node] = []
-	for root: Node in EdgeLayer.held_by(view):
-		found_all.append_array(root.find_children("Band*", "MultiMeshInstance3D", true, false))
-	for found: Node in found_all:
-		var batch := found as MultiMeshInstance3D
-		if not batch.has_meta("band") or batch.multimesh == null or batch.multimesh.mesh == null:
-			continue
-		var box: AABB = batch.multimesh.mesh.get_aabb()
-		var local: Transform3D = inverse * batch.global_transform
-		for pose: Transform3D in BatchPoses.of(batch):
-			var placed: AABB = (local * pose) * box
-			var foot: Vector3 = local * pose.origin
-			var radius: float = minf(maxf(placed.size.x, placed.size.z) * 0.5, BAND_PIECE_WIDEST)
-			if placed.end.y - foot.y < BAND_PIECE_HEIGHT or radius < BAND_PIECE_RADIUS:
-				continue
-			var middle: Vector3 = placed.get_center()
-			result.append(Vector3(middle.x, middle.z, radius))
 	return result
 
 ## The room's pieces a role belongs at (KEEPER_ANCHORS), best first, as RoomSpots.counter_spot() and keeper_spot() take
