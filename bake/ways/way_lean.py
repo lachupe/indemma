@@ -110,11 +110,12 @@ def beyond_above(ctx, rid, direction, far):
     return [max(depth, 0.0) for depth in columns.under(ctx.laid, rid, far, [0.0] * 4)]
 
 
-def toward_words(ctx, rid, direction, anchor, doorways, depths, above, other, frame):
+def toward_words(ctx, rid, direction, far, anchor, doorways, depths, above, other, frame):
     name = str(ctx.told(rid, direction).way.get("side", ""))
     if name not in presentation.SIDES or above[presentation.SIDES.index(name)] <= 0.0:
         return anchor
-    limits = [max(depth, limit) for depth, limit in zip(depths, above, strict=True)]
+    walls = columns.under(ctx.laid, rid, far, shell_ways.shell_depths(shell_ways.doorways_of(ctx.w, far)))
+    limits = [max(depth, wall) for depth, wall in zip(depths, walls, strict=True)]
     moved = moved_against(anchor, direction, presentation.SIDES.index(name), doorways, limits, other, frame)
     return moved if moved and not ctx.in_passage(rid, direction, moved) else anchor
 
@@ -205,7 +206,7 @@ def lean(ctx, rid, result, depths_of, doorways):
                 support = {"kind": "tree", "of": "the tree the room stands up in"}
         if not support:
             if any(above):
-                standing = toward_words(ctx, rid, direction, standing, doorways, depths, above, other, frame)
+                standing = toward_words(ctx, rid, direction, far, standing, doorways, depths, above, other, frame)
             anchor = stand_free(standing)
         else:
             anchor["support"] = support
