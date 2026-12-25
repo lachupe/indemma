@@ -43,18 +43,29 @@ func shell_rooms(map: MapCatalogue) -> void:
 		view.id = kit_room
 		view.bake_sides = [{}, {}, {}, {}] as Array[Dictionary]
 		var plan: Dictionary = RoomCeiling.plan_for(view, map, mixed)
+		var built: MeshInstance3D = RoomCeiling.build(view, map, mixed)
+		shells.set("seams", {kit_room: {str(side): [5.0, 11.0]}})
+		var other: MeshInstance3D = RoomCeiling.build(view, map, mixed)
 		view.free()
+		check(RoomCeiling.mesh_for(other.get_meta("ceiling_plan")) == RoomCeiling.mesh_for(plan),
+			"rooms alike but for their seam's heights share one ceiling mesh (the shell has %s)" % [shelled])
 		check(not bool(plan["through"][posmod(side + int(plan["turn"]), 4)]), "room %s's ceiling does not run through into the shell's room: %s" % [kit_room, plan["through"]])
-		no_open_strip(plan, side, Vector2(4.5, 9.0))
+		no_open_strip(built, side, Vector2(4.5, 9.0))
+		no_open_strip(other, side, Vector2(5.0, 11.0))
+		built.free()
+		other.free()
 	map.remove_meta(&"cave_shells")
 
-func no_open_strip(plan: Dictionary, side: int, seam: Vector2) -> void:
+func no_open_strip(built: MeshInstance3D, side: int, seam: Vector2) -> void:
+	var plan: Dictionary = built.get_meta("ceiling_plan")
 	var back := Basis(Vector3.UP, -float(plan["turn"]) * PI / 2.0)
 	var normal: Vector3 = (back * RoomCeiling.NORMALS[side]).round()
-	var mesh: ArrayMesh = RoomCeiling.mesh_for(plan)
+	var pieces: Array[Node] = [built]
+	pieces.append_array(built.get_children().filter(func(child: Node) -> bool: return child.name != RoomCeiling.VEIL))
 	var vertices: PackedVector3Array = []
-	for surface: int in range(mesh.get_surface_count()):
-		vertices.append_array(mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
+	for piece: MeshInstance3D in pieces:
+		for surface: int in range(piece.mesh.get_surface_count()):
+			vertices.append_array(piece.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX])
 	var spans: Array[Vector2] = [Vector2(INF, -INF), Vector2(INF, -INF)]
 	for i: int in range(0, vertices.size(), 3):
 		var corners: Array[Vector3] = [vertices[i], vertices[i + 1], vertices[i + 2]]
