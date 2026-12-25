@@ -71,9 +71,9 @@ func run() -> void:
 	await loading_gone()
 	await take("hud-calm")
 
-	app.commands.run("#mode log")
+	app.commands.run("#mode transcript")
 	await take("transcript")
-	app.commands.run("#mode world")
+	app.commands.run("#mode log")
 
 	await take_corner("stat-numbers")
 	app.commands.run("#peek stat")

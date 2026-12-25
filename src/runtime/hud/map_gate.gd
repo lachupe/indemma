@@ -56,7 +56,8 @@ func set_terminal_login(on: bool) -> void:
 		return
 	terminal_login = want
 	if hud != null:
-		hud.set_view_mode("log" if want else hud.kept_view, false)
+		hud.set_view_mode("transcript" if want else hud.kept_view, false)
+		hud.apply_view()
 	refresh()
 	if want and hud != null and hud.console != null:
 		hud.console.input.grab_focus.call_deferred()
@@ -72,7 +73,7 @@ func refresh() -> void:
 	hud.log_layer.visible = in_game or terminal_login
 	hud.game_clock.visible = in_game
 	hud.menu.visible = in_game
-	hud.top_status.visible = in_game
+	hud.top_strip.status.visible = in_game
 	hud.pregame_bar.visible = not in_game
 	login_chip.visible = terminal_login
 	apply_minimap_option(minimap_option)
