@@ -14,6 +14,9 @@ func run() -> void:
 	check(within(plain, false) > 0, "without an opening the face stands across the span")
 	var openings: Array[Vector3] = [Vector3(CENTRE, HALF, LINTEL)]
 	var opened: FaceRows = RoomFaces.face_rows(FaceInput.new(), side, plane, {"rise": RISE, "ground": RISE, "face": true, "openings": openings})
+	var st: Dictionary = {"rise": RISE, "ground": RISE, "face": true, "openings": openings}
+	var g: Array = RoomFaces.face_grounds(FaceInput.new(), side, plane, st, RISE)
+	print("DBG own ", g[0], " theirs ", g[1], " pts ", g[2], " breaks ", g[5], " cliff ", g[4], " look ", RoomFaces.face_look(st, 5.0), " opened ", RoomFaces.face_openings(st, plane, Vector3(1, 0, 0)))
 	check(opened.drawn(), "the face still stands beside and over the opening")
 	check(within(opened, false) == 0, "no face stands in an opening under its lintel: %d points" % within(opened, false))
 	check(within(opened, true) > 0, "the face stands over the lintel")
