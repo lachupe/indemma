@@ -1,0 +1,131 @@
+---
+id: "MAPEDIT.1528"
+kind: "mapedit"
+status: "open"
+priority: "P1"
+area: "geometry/presentation"
+renamed_from: []
+owner: "unassigned"
+request_id: "fb016a5b669192d6a1a4e2e5db81e90e"
+requested_at: "2026-12-23T23:14:18Z"
+verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
+---
+
+# MAPEDIT.1528 — I think this whole place could be an instance and allow the surrounding zone to be more simplier con
+
+## Request and captured context
+
+```json
+{
+  "context": {
+    "current_room": "3275",
+    "overlay_path": "data/world_overlay.json",
+    "selected_space": "",
+    "selection": "viewed",
+    "viewed_room": "3275"
+  },
+  "created_at": "2026-12-23T23:14:18Z",
+  "description": "I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there",
+  "kind": "change",
+  "map": {
+    "name": "map",
+    "sha256": "5e8f0d0d2c73a746caf0433b5dd4324d7b65824ab1f7f8bce9685eb636ac0918",
+    "source": "map"
+  },
+  "picture": {
+    "bytes": 117944,
+    "camera": {
+      "fov_degrees": 40,
+      "heading_degrees": 357.7,
+      "looking_down_degrees": 53.9,
+      "position": [
+        2786.02,
+        50.89,
+        957.2
+      ]
+    },
+    "format": "webp",
+    "height": 1163,
+    "width": 1920
+  },
+  "request_id": "fb016a5b669192d6a1a4e2e5db81e90e",
+  "rooms": [
+    {
+      "authored": {
+        "centre": [
+          200,
+          -93
+        ],
+        "frame": "",
+        "size": [
+          1,
+          1
+        ],
+        "storey": 0
+      },
+      "display": {
+        "frame": "",
+        "position": [
+          200,
+          -93,
+          1.23980975151062
+        ]
+      },
+      "key": "mume:12112135",
+      "map_id": "3275",
+      "mmapper_cell": [
+        177,
+        -120,
+        0
+      ],
+      "name": "The Threshold"
+    }
+  ],
+  "schema_version": 1,
+  "remote": {
+    "install": "86c4c606",
+    "client_version": "",
+    "world_key": "",
+    "received_at": "2026-12-24T20:36:59.573Z"
+  }
+}
+```
+
+## What the picture shows
+
+**View:** The camera looks north (heading 357.7°, essentially 0°) from high above and to the south, tilted about 54° down. It frames the viewed room, The Threshold (map id 3275, also the current room), which sits at the front of Tom Bombadil's house. The player's marker is near the bottom centre.
+
+**What is drawn:**
+- **Centre-top:** a large two-storey house with a steep dark slate roof, pale plaster and dark timber framing, and a central gable. It fills the upper middle of the picture.
+- **Front of the house, centre:** a golden glowing line runs from the upper left, diagonally down toward the house front, and ends in a gold arrow pointing down at about the middle of the picture. This marks the glowing golden east exit and the house entrance.
+- **Ground:** dark green grass with rain. Rain streaks run across the whole view.
+- **Middle band, left and right of centre:** wooden fence rails, a grey stone block or well, and a dark stone pillar or small tower on the right.
+- **Small white up-arrow** just above the player marker, at about the centre-right, which appears to stand for the up exit.
+- **Player marker:** a small figure with a cyan ring at about (958, 685).
+- **Bottom:** a large reddish-brown roof of another building, cut off by the frame.
+- **Minimap (top right):** shows Tom's House, Withywindle and The Barrow-downs, with many gold exit lines.
+
+**What looks wrong against the request:**
+- The request is about the rooms reached by "1n, 1u, 1s" from The Threshold, meaning north, then up, then south. The picture shows only the exterior house front and the ground south of it, with no interior or room boundaries for those rooms. The north and up exits are not clearly drawn.
+- The gold exit arrows are very long diagonal lines that run across the scene and the minimap. Those read as exit links, not walkable floor.
+- Also seen: the small up-arrow floats on the ground instead of attaching to a staircase or room.
+
+**Likely target:** The Threshold (map id 3275), high confidence. The rooms beyond its north, up and south exits are not in the captured context, so I cannot name or identify them. The house interior or the room above is the most likely area the "1u" step refers to (guess).
+
+_Read at intake on 2026-12-25 from the player's picture of the view (claude-haiku-5-5); the picture is not kept with the ticket and nothing needs it._
+
+## Acceptance
+
+- <Refine the request into observable outcomes before work.>
+
+## Processing and acceptance
+
+Process with compatible small requests in one batch. Verify the requested result
+for these room keys, record the authored edit/provenance and undo, and link the
+shared batch checks/gate. Keep this ticket's visual acceptance separate.
+
+Outcome / batch / undo / visual acceptance: pending.
+
+## Request picture
+
+<keep>/finds/request-pictures/MAPEDIT.1528.webp (the player's view when asking; kept for the verifier and the user, FIX.791)

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.345"
 kind: "mapedit"
-status: "needs-verification"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -13,7 +13,8 @@ implementers: ["Mapedits", "f2e52c7c-4b4f-5760-984a-1531eee40cce"]
 landed: "65489570f3c4 2026-12-22"
 landed_work: "65489570f3c4"
 asked_user: "2026-12-24 65489570f3c4 adcce3ca4768fdaf the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+closed: "2026-12-25"
+superseded_by: "MAPEDIT.1533"
 ---
 
 # MAPEDIT.345 — exits S and N look open and approachable. Why?
@@ -98,3 +99,7 @@ Look 2026-11-22 (o345): north is a dry-stone block line with thicket (40 pieces)
 ## Audit 2026-12-20
 
 Moved misfiled `owner: FIX.375` (status `open`) to `covered_by` and reset `owner: "unassigned"` so worker pickup is not falsely blocked.
+
+## Superseded 2026-12-25 by MAPEDIT.1533
+
+A fresh request on the same room (MAPEDIT.1533, 2026-12-25) carries its ask; the page shows the new one only (FIX.791 step 6).

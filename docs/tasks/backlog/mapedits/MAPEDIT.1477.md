@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1477"
 kind: "mapedit"
-status: "needs-verification"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -16,7 +16,8 @@ landed: "cc159cf77cc9 2026-12-22"
 implementers: ["01a290a3-bbc2-75e1-8f13-df40e1108778", "House Kit"]
 review: {"reviewer": "independent review for the acceptance page, 2026-12-24", "model": "claude-sonnet-5-6", "day": "2026-12-24", "sha": "95d38da78bdd", "verdict": "land", "check": ["test_lab_bree.py", "small_town_smoke"], "remaining": "117063 side has no picture", "source": "<storage>/verify-queue/review-accept-1224.md", "landed": "cc159cf77cc9 2026-12-22", "topic": {}, "recorded_by": "98eadd96-ad25-5797-8023-ee0843e66119"}
 asked_user: "2026-12-24 cc159cf77cc9 e48341fdc53873ca the user decided 2026-12-24: \"Prepare mapedit tickets, that we apparently solved, pack them on acceptance page of the board. I will take a look instead of screenshots\""
-stage: "user"
+closed: "2026-12-25"
+superseded_by: "MAPEDIT.1533"
 ---
 
 # MAPEDIT.1477 — I like the miniature, but it seems to be at the wrong place? And the eastern one takes space as well
@@ -178,3 +179,7 @@ Capture plan: 82589811601f9a60b8c17fd801973fdc623bfa6894cc23f60bc47c30b929631a
 - remaining: 117063 side has no picture
 - source: <storage>/verify-queue/review-accept-1224.md
 - recorded_by: 98eadd96-ad25-5797-8023-ee0843e66119
+
+## Superseded 2026-12-25 by MAPEDIT.1533
+
+A fresh request on the same room (MAPEDIT.1533, 2026-12-25) carries its ask; the page shows the new one only (FIX.791 step 6).

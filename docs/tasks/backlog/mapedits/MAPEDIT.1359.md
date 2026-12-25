@@ -1,19 +1,16 @@
 ---
 id: "MAPEDIT.1359"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "Mapedits"
+owner: "unassigned"
 request_id: "926bb249254353c658f11fca12376efc"
 requested_at: "2026-12-05T01:17:52Z"
 implementers: ["920c6d17-8ad0-4929-8bcc-6df922eaad44", "991cde2c-fe01-4750-a860-a25dcb327362", "Mapedits", "aa82079d-2d62-4806-aa7d-f30a19e14972", "mapedit-1359"]
-stage: "in-progress"
-branch: "mapedit/after-housekit-1224"
-worktree: "mume3d-take-ticket"
-stage_note: "Joined 2026-12-24 with the other three into mapedit/after-housekit-1224; redone on main after House kit lands; session archived, report in storage/mapedit-batch/1223/reports"
-assignment: {"session": "920c6d17-8ad0-4929-8bcc-6df922eaad44", "name": "Mapedits", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-take-ticket", "branch": "mapedit/after-housekit-1224", "started": "2026-12-24T09:50:43Z"}
+closed: "2026-12-25"
+superseded_by: "MAPEDIT.1530"
 ---
 
 # MAPEDIT.1359 — exit down is quite broken
@@ -143,3 +140,7 @@ No code change. Inferred (the request picture was not on this machine): the blac
 ## Status 2026-12-23
 
 Looked into today; it waits on FIX.1387 (a sentence about a level side).
+
+## Superseded 2026-12-25 by MAPEDIT.1530
+
+A fresh request on the same room (MAPEDIT.1530, 2026-12-25) carries its ask; the page shows the new one only (FIX.791 step 6).
