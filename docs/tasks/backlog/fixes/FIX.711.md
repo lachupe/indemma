@@ -83,3 +83,7 @@ Branch fix/711-1225: land of a higher storey is cut only over a frame room at or
 - remaining: Judge pictures after the bake (13304 looking west to 13326; hidden rooms; dry beds of higher water). Merge main first: docstring conflict in bake/side_pieces/frame_land.py. Smoke not run by the reviewer; the gather_state beneath wiring has no test.
 - source: message: verify-reviewer-1225 review of fix/711-1225, 2026-12-25
 - recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
+
+## Bugfixing 12-25: round 1 held by the main session
+
+35a05c01ee makes 154 spaces' raised land stand whole. Ost-in-Edhil is right in kind, but the stair at 13304 now runs into the raised ground, the face looks like flat earth, and in Moria 34290 the rock covers a room's arches and wall (storage/topics/bugfixing-1224b/711-before-after.png). Round 2: only under the open sky, the stair's corridor stays free, the frame's own rock face.
