@@ -44,3 +44,7 @@ Next action: judge the pictures of today and the concept pictures, then ask the 
 ## The user's answers, 2026-12-25
 
 Question 1, lift the Great Hall two levels (83 rooms) or keep it (43 rooms): "I guess we shall try. Draw me a diagram?" Question 2, may the quarry, the lakes, the treasure chamber and the troll lair grow to two or three rooms across: "yes". Question 3, the main tunnel as tight as the text or wider for the camera: "wider". Still open: whether building goes ahead of the order of 24 December.
+
+## Note 2026-12-25
+
+Diagram of the Great Hall lift and all ten concept pictures: https://claude.ai/artifact/4jEA9ndHop1dBWXgBujf2A (private to the user). User on the lift: 'I guess we shall try'. Books read; lore.md section 2.2 now quotes them (keep/references/tolkien on arch, not in git). Next: the user's look at the diagram, then the order question.
