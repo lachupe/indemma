@@ -24,7 +24,7 @@ static func build_deck(view: MapRoomView, catalogue: MapCatalogue) -> void:
 static func tree_foot(view: MapRoomView, catalogue: MapCatalogue, grounds: Array[float]) -> float:
 	if raised_by(grounds):
 		return tree_ground_height(grounds) - 0.4
-	return -tree_storeys(view, catalogue) * Grid.LEVEL_HEIGHT - 1.2
+	return -maxi(tree_storeys(view, catalogue), 1) * Grid.LEVEL_HEIGHT - 1.2
 
 static func raised_by(grounds: Array[float]) -> bool:
 	return grounds.any(func(ground: float) -> bool: return not is_nan(ground))

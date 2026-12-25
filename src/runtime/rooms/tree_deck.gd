@@ -163,7 +163,12 @@ static func cut(source: Mesh, holes: Array[PackedVector3Array]) -> ArrayMesh:
 		var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 		var kept := PackedInt32Array()
 		for i: int in range(0, order.size(), 3):
-			outside_of(cloth, PackedInt32Array([order[i], order[i + 1], order[i + 2]]), holes, kept)
+			var met := met_by(cloth.points[order[i]], cloth.points[order[i + 1]], cloth.points[order[i + 2]], holes)
+			var corners := PackedInt32Array([order[i], order[i + 1], order[i + 2]])
+			if met.is_empty():
+				kept.append_array(corners)
+			else:
+				outside_of(cloth, corners, met, kept)
 		var fresh: Array = []
 		fresh.resize(Mesh.ARRAY_MAX)
 		fresh[Mesh.ARRAY_VERTEX] = cloth.points
@@ -178,6 +183,19 @@ static func cut(source: Mesh, holes: Array[PackedVector3Array]) -> ArrayMesh:
 		GpuReadback.add_held(made, Mesh.PRIMITIVE_TRIANGLES, fresh)
 		made.surface_set_material(part, source.surface_get_material(part))
 	return made
+
+
+static func met_by(a: Vector3, b: Vector3, c: Vector3, holes: Array[PackedVector3Array]) -> Array[PackedVector3Array]:
+	var met: Array[PackedVector3Array] = []
+	for hole: PackedVector3Array in holes:
+		var apart := false
+		for bound: Vector3 in hole:
+			if maxf(maxf(a.x * bound.x + a.z * bound.y, b.x * bound.x + b.z * bound.y), c.x * bound.x + c.z * bound.y) <= bound.z:
+				apart = true
+				break
+		if not apart:
+			met.append(hole)
+	return met
 
 
 static func outside_of(cloth: Cloth, corners: PackedInt32Array, holes: Array[PackedVector3Array], kept: PackedInt32Array) -> void:
