@@ -457,14 +457,14 @@
    "frame": "space:goblin-town",
    "at": [
     448.0,
-    -95.0,
+    -94.5,
     0
    ],
    "size": [
     1,
-    1
+    2
    ],
-   "evidence": "FEAT.776 goblin-town layout fix 3 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): The Kennels (9306), its words: \"The musty odour of animal is prominent here.\". today x 447.75 y -94.25 0.5x0.75 storey 0 floor 0; after x 447.5 y -95.5 1x1 storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
+   "evidence": "FEAT.776 goblin-town layout fix 3 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): The Kennels (9306), its words: \"The musty odour of animal is prominent here.\". today x 447.75 y -94.25 0.5x0.75 storey 0 floor 0; after x 447.5 y -95.5 1x2 (it reaches the Hall's south gate) storey 0 floor 9.2 (low corner, cells, north larger y). Undo: drop this line",
    "fields": {
     "elevation": 9.2
    }
@@ -846,13 +846,16 @@
    "at": [
     434.5,
     -87.5,
-    -6
+    -5
    ],
    "size": [
     2,
     2
    ],
-   "evidence": "FEAT.776 goblin-town layout fix 9 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): Hall of the Arcane (9443), its words: \"Tall pillars of smooth carved stone stretch upwards into the rock above you\". today x 435.5 y -87.5 1x1 storey -5 floor 0; after x 433.5 y -88.5 2x2 storey -6 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+   "evidence": "FEAT.776 goblin-town layout fix 9 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): Hall of the Arcane (9443), its words: \"Tall pillars of smooth carved stone stretch upwards into the rock above you\". today x 435.5 y -87.5 1x1 storey -5 floor 0; after x 433.5 y -88.5 2x2 storey -5 floor -4.6 (low corner, cells, north larger y). Undo: drop this line",
+   "fields": {
+    "elevation": -4.6
+   }
   },
   {
    "room": "map:9444",
@@ -972,15 +975,15 @@
    "room": "map:9467",
    "frame": "space:goblin-town",
    "at": [
-    441.0,
+    440.5,
     -86.0,
     -3
    ],
    "size": [
-    1,
+    2,
     1
    ],
-   "evidence": "FEAT.776 goblin-town layout fix 11 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): Side Tunnel (9467), its words: \"narrowly works its way from west to east\". today x 439.5 y -86.25 1x0.75 storey -3 floor 0; after x 440.5 y -86.5 1x1 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+   "evidence": "FEAT.776 goblin-town layout fix 11 (the topic session, 2026-12-25 (decided yes on the user's \"You do what you need to do to get NOC done\")): Side Tunnel (9467), its words: \"narrowly works its way from west to east\". today x 439.5 y -86.25 1x0.75 storey -3 floor 0; after x 439.5 y -86.5 2x1 (it reaches 9462) storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
   },
   {
    "room": "map:9468",
