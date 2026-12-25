@@ -23,6 +23,8 @@ SHARE_LAYERS = 3
 TONE_HALVES = 1
 TONE_CODEC = 2
 TONE_QUALITY = 96
+ROOMS_QUALITY = 90
+PACKING = 6
 LAYERS = 12
 PALETTE = 12
 UNUSED = 255
@@ -98,9 +100,9 @@ def unsealed(data):
     return raw
 
 
-def webp_of(rgb, codec):
+def webp_of(rgb, codec, quality=TONE_QUALITY):
     out = io.BytesIO()
-    Image.fromarray(np.ascontiguousarray(rgb, np.uint8), "RGB").save(out, "WEBP", lossless=codec == 1, quality=100 if codec == 1 else TONE_QUALITY, method=4)
+    Image.fromarray(np.ascontiguousarray(rgb, np.uint8), "RGB").save(out, "WEBP", lossless=codec == 1, quality=100 if codec == 1 else quality, method=PACKING)
     return out.getvalue()
 
 
@@ -111,7 +113,7 @@ def webp_read(data):
 
 def webp_exact(rgba):
     out = io.BytesIO()
-    Image.fromarray(np.ascontiguousarray(rgba, np.uint8), "RGBA").save(out, "WEBP", lossless=True, exact=True, quality=100, method=4)
+    Image.fromarray(np.ascontiguousarray(rgba, np.uint8), "RGBA").save(out, "WEBP", lossless=True, exact=True, quality=100, method=PACKING)
     return out.getvalue()
 
 
@@ -203,8 +205,8 @@ def rooms_patch_of(owner, near_bare, far_bare, near, far, codec=TONE_CODEC):
         raise ValueError("land place: the patch without rooms changes nothing")
     said = (owner > 0)[..., None]
     told = frame_of(np.ascontiguousarray(owner, np.uint8).tobytes())
-    whole = webp_of(np.where(said.repeat(2, 0).repeat(2, 1), near_bare, near), codec or 1)
-    coarse = webp_of(np.where(said, far_bare, far), codec or 1)
+    whole = webp_of(np.where(said.repeat(2, 0).repeat(2, 1), near_bare, near), codec or 1, ROOMS_QUALITY)
+    coarse = webp_of(np.where(said, far_bare, far), codec or 1, ROOMS_QUALITY)
     return Patch(ROOMS, 0, (0, 0, POINTS, POINTS), sealed(ROOMS_HEAD.pack(len(told), len(whole)) + told + whole + coarse), ROOMS_RAW)
 
 
