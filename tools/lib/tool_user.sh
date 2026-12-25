@@ -28,6 +28,29 @@ draws_as_tool() {
   (( script ))
 }
 
+runs_script() {
+  local argument
+  for argument in "$@"; do
+    case "$argument" in
+      --) break ;;
+      --script|--script=*|-s) return 0 ;;
+    esac
+  done
+  return 1
+}
+
+silent_audio() {
+  local argument
+  audio=()
+  for argument in "$@"; do
+    case "$argument" in
+      --) break ;;
+      --audio-driver|--audio-driver=*) return 0 ;;
+    esac
+  done
+  audio=(--audio-driver Dummy)
+}
+
 enter_tool_user() {
   local data="${INDEMMA_TOOL_DATA:-$HOME/.local/share/indemma-tools/data}" name
   name="$(grep -oP '^config/name="\K[^"]+' project.godot)"
