@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "b360585acd", "verdict": "land", "check": ["test_layer_receipts.py"], "remaining": "gems, landmarks, instance and layout space rows still open; taken only says the heights step was handed the row, not that it drew; new rows not in verify_hand_receipts", "source": "storage/verify-queue/review-repaired-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # FIX.1302 — The other hand layers' rows and the space lines answer: gems, landmarks, rivers, land summits, instances, space fields (FIX.832 child 9)
@@ -49,3 +50,15 @@ One more field that is accepted and never read: a space's side way (not its fron
 ## Note 2026-12-24
 
 Partial, fix/1302-layer-row-receipts-1224 @ 60d3d81e1e (stacked on fix/1296-look-receipts-1224): river courses (rivers_hand.json) and summits (land_hand.json) get receipts at release step 8w from the heights report (bake/land/layer_receipts.py); hand_receipts.LAYER_ANSWERS marks gems, landmarks, instances and layout spaces (space fields) open under this ticket. taken means the heights report lists the row, not a looked-at effect; no hold smoke reads these rows. Remaining: gems (refusals come from bake/sockets/socket_bed.resolve(), not a store piece 8w reads); instances (bake/planes/sites.py); space lines (end in step 8 baked_space, after 8w, so need another noting point); landmarks; the 2026-12-21 note on size and look: door taken silently. Unrun: all tests including the new tests/test_layer_receipts.py and facts/step-folder checks, imports, gate, bake, screenshots (arch closed for runs). Only syntax and JSON parse checked. No review, not handed over, no PLEASE LAND. Pickup was refused: 'set a verification method and pass condition with task_index.py route'; no route was set, so the ticket has no owner or stage.
+
+## Independent review 2026-12-25 · b360585acd · indemma-reviewer-1225
+
+- reviewer: indemma-reviewer-1225
+- model: claude-sonnet-5-6
+- day: 2026-12-25
+- sha: b360585acd
+- verdict: land
+- check: test_layer_receipts.py
+- remaining: gems, landmarks, instance and layout space rows still open; taken only says the heights step was handed the row, not that it drew; new rows not in verify_hand_receipts
+- source: storage/verify-queue/review-repaired-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
