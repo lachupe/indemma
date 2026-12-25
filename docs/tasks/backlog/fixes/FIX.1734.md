@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin, 2026-12-25
+
+Found with FIX.1304 slice 2, by reading. The room's words tell of a wide opening in a granite building; portal_look.mouth_of() lets a way set into a building fall through to the outcrop mouth. Other rooms of this kind are not counted yet. Same family as FIX.1730 (an entrance front of the wrong kind): start after its findings. Source: storage/topics/bugfixing-1224b/1304c-findings.md.
