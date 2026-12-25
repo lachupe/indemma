@@ -103,7 +103,7 @@ static func migrate_v1(overlay: MapOverlay, candidate: Dictionary, path: String)
 			% [rooms.size(), path.get_file()])
 	return result
 
-static func portable(overlay: MapOverlay, with_removed: bool = false) -> Dictionary:
+static func portable(overlay: MapOverlay) -> Dictionary:
 	var data: Dictionary = overlay.data
 	var base: Dictionary = overlay.base
 	var bound_to: MapCatalogue = overlay.bound_to
@@ -116,29 +116,19 @@ static func portable(overlay: MapOverlay, with_removed: bool = false) -> Diction
 		var section: Dictionary = result[group]
 		var under: Dictionary = base.get(group, {})
 		var now: Dictionary = data.get(group, {})
-		var keys: Array = now.keys()
-		if with_removed:
-			for key: Variant in under:
-				if not now.has(key):
-					keys.append(key)
-		for key: String in keys:
+		for key: String in now:
 			var entry: Dictionary = now.get(key, {})
 			var below: Dictionary = under.get(key, {})
 			var changed: Dictionary = difference(entry, below)
 			changed.erase("server_id")
-			var gone: Array = removed(entry, below) if with_removed else []
-			if changed.is_empty() and gone.is_empty():
+			if changed.is_empty():
 				continue
 			if group == "spaces":
 				var written: Dictionary = OverlayKeys.space_keys(changed, translate)
 				if written.get("parent") is String and not str(written["parent"]).is_empty():
 					written["parent"] = OverlayKeys.portable_space_id(str(written["parent"]), bound_to)
-				if not gone.is_empty():
-					written[REMOVED] = removed_keys(gone, translate)
 				section[OverlayKeys.portable_space_id(key, bound_to)] = written
 				continue
-			if not gone.is_empty():
-				changed[REMOVED] = gone
 			if group != "rooms":
 				section[key] = changed
 				continue
@@ -153,31 +143,6 @@ static func portable(overlay: MapOverlay, with_removed: bool = false) -> Diction
 			else:
 				section[RoomKey.server(server)] = changed
 	return result
-
-const REMOVED: String = "_removed"
-
-static func removed(entry: Dictionary, under: Dictionary) -> Array:
-	var gone: Array = []
-	for field: String in under:
-		if field == "server_id":
-			continue
-		if not entry.has(field):
-			gone.append(field)
-		elif field in OverlaySchema.KEYED_FIELDS and under[field] is Dictionary and entry[field] is Dictionary:
-			for key: Variant in under[field]:
-				if not (entry[field] as Dictionary).has(key):
-					gone.append([field, key])
-	return gone
-
-static func removed_keys(gone: Array, translate: Callable) -> Array:
-	var written: Array = []
-	for item: Variant in gone:
-		if item is Array and str(item[0]) == "portals":
-			var way: PackedStringArray = SpaceIds.way_of(str(item[1]))
-			written.append(["portals", str(item[1]) if way[0].is_empty() else SpaceIds.way_key(str(translate.call(way[0])), way[1])])
-		else:
-			written.append(item)
-	return written
 
 static func difference(entry: Dictionary, under: Dictionary) -> Dictionary:
 	var changed: Dictionary = {}
@@ -216,8 +181,8 @@ static func same(a: Variant, b: Variant) -> bool:
 		return true
 	return typeof(a) == typeof(b) and a == b
 
-static func saved(overlay: MapOverlay, with_removed: bool = false) -> Dictionary:
-	var file: Dictionary = portable(overlay, with_removed)
+static func saved(overlay: MapOverlay) -> Dictionary:
+	var file: Dictionary = portable(overlay)
 	var problem: String = SpaceSchema.file_to_v4(file, overlay.bound_to)
 	return {"file": file, "problem": problem}
 

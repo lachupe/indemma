@@ -131,7 +131,7 @@ def stacked_town(here, side, columns):
 
 def town_edges(map_path, overlays_dir):
     """({room: area} of the map's rooms with an area, {area: edge} of the areas regions.json states a town edge for, MapOverlay.town_edge()):
-    the stated town edges of outer_faces() and the town's ring (city_ring.towns())."""
+    the stated town edges of outer_faces() and the town's ring (town_ring.towns())."""
     import os
     from bake.shared import keyed_table, mapxml
     areas = keyed_table.load(os.path.join(overlays_dir, "regions.json"))["areas"]

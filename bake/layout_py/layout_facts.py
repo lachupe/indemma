@@ -268,7 +268,7 @@ def legend_house(f, record):
     known = entrance in f.catalogue.rooms
     inside = f.w.resolve(entrance) if known else {}
     terrain = ml.terrain_of(f.layout, entrance) if known else "INDOORS"
-    family = str(inside.get("masonry", look.default_family(terrain))) if known else DEFAULT_FAMILY
+    family = look.family_of(inside, terrain, f.w.up_a_tree(entrance)) if known else DEFAULT_FAMILY
     culture = f.w.people.kit_culture(front) if front in f.catalogue.rooms else ""
     if not culture:
         culture = town_culture(f, front)

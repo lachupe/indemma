@@ -5,7 +5,7 @@ import numpy as np
 from bake.land.bank_levels import bank_levels
 from bake.land.lake_bodies import lake_bodies
 from bake.land.sea_rules import sea_reaches
-from bake.land.water_falls import hand_fall_levels
+from bake.land.water_falls import exit_feeds, hand_fall_levels
 from bake.land.water_rules import HELD_SHORT, SAME_LEVEL
 from bake.shared.common import UnionFind, f16
 
@@ -60,7 +60,7 @@ def room_reaches(rooms, floor, links, hand, falls, banks=None, sea=None, drops=N
                         "key": roomed_key(m)})
         for i in m:
             reach_of[i] = len(reaches) - 1
-    hand_fall_levels(river_falls, reaches, reach_of, links, floor, drops, held=held)
+    hand_fall_levels(river_falls, reaches, reach_of, links, floor, drops, held=held, feeds=exit_feeds(rooms, reach_of), banks=banks)
     bank_levels(reaches, reach_of, links, banks or {}, floor, held)
     hand_fall_levels(river_falls, reaches, reach_of, links, floor, drops, rise=False, held=held)
     if sea:
