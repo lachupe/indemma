@@ -16,16 +16,18 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 CELL = 16.0
 STEEP = 1.4
-RISE = 5.5
+RISE = 6.5
 LIFT = 0.03
 EAVES = 1.7
 ROOMY = 0.15
 BED_HALF = 5.35
+NORTH_REACH = 7.6
 RIM_INNER = 3.2
 RIM_OUTER = 5.2
 SLOPE_FADE_IN = 4.2
 SLOPE_FADE_OUT = 5.3
 LAND_GAIN = 1.05
+BED_LEVEL = 4.97265625
 DRY_EARTH = np.array([0.45, 0.40, 0.31], dtype=np.float64)
 WORN_EARTH = np.array([0.52, 0.46, 0.36], dtype=np.float64)
 GRAVEL_TONE = np.array([0.51, 0.48, 0.43], dtype=np.float64)
@@ -157,6 +159,37 @@ def load_world_ground(world_dir: Path) -> dict:
         "tpr": float(g["texels_per_room"]),
         "rgb": arr,
     }
+
+
+def load_world_height_fine(world_dir: Path) -> dict:
+    wj = json.loads((world_dir / "world.json").read_text(encoding="utf-8"))
+    box = wj["box"]
+    hf = wj["height_fine"]
+    raw = (world_dir / hf["file"]).read_bytes()
+    if hf.get("codec") == "zstd" or raw[:1] == b"Z":
+        raw = subprocess.run(["zstd", "-d", "-c"], input=raw, capture_output=True, check=True).stdout
+    else:
+        raw = zlib.decompress(raw)
+    arr = np.frombuffer(raw, dtype="<f2").reshape(int(hf["height"]), int(hf["width"])).astype(np.float64)
+    return {
+        "west": float(box["west"]),
+        "north": float(box["north"]),
+        "ppc": float(hf["points_per_cell"]),
+        "h": arr,
+    }
+
+
+def sample_world_height(wh: dict, cell_x: float, cell_y: float) -> float:
+    h, w = wh["h"].shape
+    u = (cell_x - wh["west"]) * wh["ppc"]
+    v = (wh["north"] - cell_y) * wh["ppc"]
+    i0 = max(0, min(w - 2, int(math.floor(u))))
+    j0 = max(0, min(h - 2, int(math.floor(v))))
+    fx = max(0.0, min(1.0, u - i0))
+    fy = max(0.0, min(1.0, v - j0))
+    a = wh["h"][j0, i0] * (1.0 - fx) + wh["h"][j0, i0 + 1] * fx
+    b = wh["h"][j0 + 1, i0] * (1.0 - fx) + wh["h"][j0 + 1, i0 + 1] * fx
+    return float(a * (1.0 - fy) + b * fy)
 
 
 def sample_world_ground(wg: dict, cell_x: float, cell_y: float) -> np.ndarray:
@@ -354,6 +387,7 @@ def load_bree_data(world_dir: Path, grow: float) -> dict:
     ground_colours = json.loads((ROOT / "data/vocab/ground_colours.json").read_text(encoding="utf-8"))["colours"]
     fl = load_frame_land(world_dir)
     wg = load_world_ground(world_dir)
+    wh = load_world_height_fine(world_dir)
 
     owned = {room: anchor for anchor, crown in crowns.items() for room in crown["rooms"]}
     found = []
@@ -447,7 +481,7 @@ def load_bree_data(world_dir: Path, grow: float) -> dict:
                 bz1 = max(bz1, float(pt[1]) + reach)
     scale = min((2.0 * inner_half) / max(bx1 - bx0, 1.0), (2.0 * inner_half) / max(bz1 - bz0, 1.0))
     cx = 0.5 * (bx0 + bx1)
-    cz = 0.5 * (bz0 + bz1)
+    cz = 0.5 * (bz0 + bz1) + 1.15 / max(scale, 1e-6)
     base_floor = min(p["floor"] for p in plots)
     standing = {}
     for anchor, crown in crowns.items():
@@ -466,6 +500,7 @@ def load_bree_data(world_dir: Path, grow: float) -> dict:
         "ground_colours": ground_colours,
         "fl": fl,
         "wg": wg,
+        "wh": wh,
         "scale": scale,
         "cx": cx,
         "cz": cz,
@@ -486,10 +521,21 @@ def town_to_bed(data: dict, tx: float, tz: float) -> tuple[float, float]:
 def ground_height(data: dict, bx: float, bz: float) -> float:
     tx, tz = bed_to_town(data, bx, bz)
     fl_h, _ = sample_frame_land(data["fl"], tx, tz)
-    raw = max(0.0, (fl_h - data["base_floor"]) * data["scale"] * RISE + LIFT)
-    edge = max(abs(bx), abs(bz))
-    fade = 1.0 - smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, edge)
-    return max(0.0, raw * fade)
+    town_climb = max(0.0, (fl_h - data["base_floor"]) * data["scale"] * RISE + LIFT)
+    cell_x = float(data["gem"]["cells"][0][0]) + bx / CELL
+    cell_y = float(data["gem"]["cells"][0][1]) - bz / CELL
+    real_hill = max(0.0, sample_world_height(data["wh"], cell_x, cell_y) - BED_LEVEL)
+    north_climb = max(0.0, (-bz + 1.5) * 0.44 + max(0.0, bx) * 0.07)
+    inside = max(town_climb, north_climb)
+    if bz < -3.5:
+        hill_t = smoothstep(-3.5, -7.2, bz)
+        inside = inside * (1.0 - hill_t) + real_hill * hill_t
+    side_fade = 1.0 - smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, abs(bx))
+    south_fade = 1.0 - smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, bz)
+    if bz < -1.0:
+        side_t = smoothstep(SLOPE_FADE_IN, SLOPE_FADE_OUT, abs(bx))
+        return max(0.0, inside * (1.0 - side_t) + real_hill * side_t)
+    return max(0.0, inside * side_fade * south_fade)
 
 
 def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
@@ -523,30 +569,32 @@ def ground_colour(data: dict, bx: float, bz: float) -> np.ndarray:
 
 
 def add_ground_grid(builder: MeshBuilder, data: dict, steps: int) -> None:
-    coords = np.linspace(-BED_HALF, BED_HALF, steps + 1)
+    xs = np.linspace(-BED_HALF, BED_HALF, steps + 1)
+    zs = np.linspace(-NORTH_REACH, BED_HALF, steps + 1)
     n = steps + 1
     hs = np.zeros((n, n), dtype=np.float64)
     cols = np.zeros((n, n, 3), dtype=np.float64)
     for j in range(n):
         for i in range(n):
-            hs[j, i] = ground_height(data, float(coords[i]), float(coords[j]))
-            cols[j, i] = ground_colour(data, float(coords[i]), float(coords[j]))
+            hs[j, i] = ground_height(data, float(xs[i]), float(zs[j]))
+            cols[j, i] = ground_colour(data, float(xs[i]), float(zs[j]))
     norms = np.zeros((n, n, 3), dtype=np.float64)
-    step_w = (2.0 * BED_HALF) / steps
+    step_x = (2.0 * BED_HALF) / steps
+    step_z = (BED_HALF + NORTH_REACH) / steps
     for j in range(n):
         for i in range(n):
             il, ir = max(0, i - 1), min(n - 1, i + 1)
             ju, jd = max(0, j - 1), min(n - 1, j + 1)
-            dx = (hs[j, il] - hs[j, ir]) / max((ir - il) * step_w, 1e-6)
-            dz = (hs[ju, i] - hs[jd, i]) / max((jd - ju) * step_w, 1e-6)
+            dx = (hs[j, il] - hs[j, ir]) / max((ir - il) * step_x, 1e-6)
+            dz = (hs[ju, i] - hs[jd, i]) / max((jd - ju) * step_z, 1e-6)
             nv = np.array([dx, 1.0, dz], dtype=np.float64)
             norms[j, i] = nv / np.linalg.norm(nv)
     for j in range(steps):
         for i in range(steps):
-            p00 = np.array([coords[i], hs[j, i], coords[j]])
-            p10 = np.array([coords[i + 1], hs[j, i + 1], coords[j]])
-            p01 = np.array([coords[i], hs[j + 1, i], coords[j + 1]])
-            p11 = np.array([coords[i + 1], hs[j + 1, i + 1], coords[j + 1]])
+            p00 = np.array([xs[i], hs[j, i], zs[j]])
+            p10 = np.array([xs[i + 1], hs[j, i + 1], zs[j]])
+            p01 = np.array([xs[i], hs[j + 1, i], zs[j + 1]])
+            p11 = np.array([xs[i + 1], hs[j + 1, i + 1], zs[j + 1]])
             builder.add_tri(p01, p11, p10, cols[j + 1, i], cols[j + 1, i + 1], cols[j, i + 1], norms[j + 1, i], norms[j + 1, i + 1], norms[j, i + 1])
             builder.add_tri(p01, p10, p00, cols[j + 1, i], cols[j, i + 1], cols[j, i], norms[j + 1, i], norms[j, i + 1], norms[j, i])
 
@@ -586,16 +634,18 @@ def add_ring_wall(builder: MeshBuilder, data: dict, coarse: bool) -> None:
             nx, nz = -dz / seg * thick, dx / seg * thick
             ya = ground_height(data, ax, az)
             yb = ground_height(data, bx, bz)
-            y0 = max(0.0, min(ya, yb) - 0.03)
-            y1 = max(ya, yb) + height
-            p0 = np.array([ax - nx, y0, az - nz])
-            p1 = np.array([bx - nx, y0, bz - nz])
-            p2 = np.array([bx + nx, y0, bz + nz])
-            p3 = np.array([ax + nx, y0, az + nz])
-            q0 = np.array([ax - nx, y1, az - nz])
-            q1 = np.array([bx - nx, y1, bz - nz])
-            q2 = np.array([bx + nx, y1, bz + nz])
-            q3 = np.array([ax + nx, y1, az + nz])
+            y0a = max(0.0, ya - 0.15)
+            y0b = max(0.0, yb - 0.15)
+            y1a = ya + height
+            y1b = yb + height
+            p0 = np.array([ax - nx, y0a, az - nz])
+            p1 = np.array([bx - nx, y0b, bz - nz])
+            p2 = np.array([bx + nx, y0b, bz + nz])
+            p3 = np.array([ax + nx, y0a, az + nz])
+            q0 = np.array([ax - nx, y1a, az - nz])
+            q1 = np.array([bx - nx, y1b, bz - nz])
+            q2 = np.array([bx + nx, y1b, bz + nz])
+            q3 = np.array([ax + nx, y1a, az + nz])
             builder.add_fan([q0, q3, q2, q1], col)
             builder.add_fan([p1, p0, q0, q1], col)
             builder.add_fan([p3, p2, q2, q3], col)
@@ -609,6 +659,10 @@ def add_houses_lod0(builder: MeshBuilder, data: dict, min_area: float) -> None:
     mat_doc = data["materials"]
     for anchor, crown in data["crowns"].items():
         bx, by, bz = crown_pose(data, crown)
+        s = crown_summary(data, anchor, crown)
+        foot_y = max(0.0, by - 0.38)
+        if by > 0.15:
+            builder.add_box(s["x0"] + 0.03, foot_y, s["z0"] + 0.03, s["x1"] - 0.03, by + 0.04, s["z1"] - 0.03, np.array([0.46, 0.44, 0.40]), np.array([0.46, 0.44, 0.40]))
         small = crown["small"]
         shade = 1.0 + anchor_shade(anchor) * 1.6
         tones = []
