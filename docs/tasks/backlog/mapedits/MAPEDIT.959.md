@@ -5,9 +5,15 @@ status: "blocked"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits 1226"
 request_id: "92042334837aa0e0d124df6e6c7a2953"
 requested_at: "2026-11-17T21:33:12Z"
+implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Mapedits 1226"]
+stage: "in-progress"
+branch: "mapedit/1226-unblocked"
+worktree: "mume3d"
+stage_note: "Blockers FIX.798 and FIX.1367 are closed: measured again on the bake of 12-25"
+assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Mapedits 1226", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "mapedit/1226-unblocked", "started": "2026-12-25T23:04:39Z"}
 ---
 
 # MAPEDIT.959 — this room has mountain spike to the north. remove it. it even covers the exit n

@@ -5,9 +5,15 @@ status: "blocked"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
-owner: "unassigned"
+owner: "Mapedits 1226"
 request_id: "d3410809a37f2027766a7c4de4a70309"
 requested_at: "2026-12-02T22:38:35Z"
+implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Mapedits 1226"]
+stage: "in-progress"
+branch: "mapedit/1226-unblocked"
+worktree: "mume3d"
+stage_note: "Blockers FIX.798 and FIX.1367 are closed: measured again on the bake of 12-25"
+assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Mapedits 1226", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d", "branch": "mapedit/1226-unblocked", "started": "2026-12-25T23:04:40Z"}
 ---
 
 # MAPEDIT.1354 — no quite on a branch and a cut in half by the platform
