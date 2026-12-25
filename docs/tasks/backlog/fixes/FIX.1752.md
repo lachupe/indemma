@@ -5,18 +5,18 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Testing track"
+owner: "fix-1752"
 verification: {"test": "WindowPlace.popup() with Vector2i(W, 0) on autowrap AcceptDialogs (MapRequestsPage, DataProgramDialog, RequestPictureDialog) measures wrapped height at the target width W and clamps inside the viewport region."}
 worker_size: "small"
 topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/window_place_popup_smoke.gd"
 deep_check: "No extra deep check beyond window_place_popup_smoke"
 track: "Testing track"
-implementers: ["Testing track"]
+implementers: ["Testing track", "fix-1752"]
 stage: "in-progress"
 branch: "fix/1752-popup-autowrap-size"
 worktree: "mume3d-fix-1752"
-assignment: {"session": "Testing track", "name": "Testing track", "machine": "archalpha", "worktree": "mume3d-fix-1752", "branch": "fix/1752-popup-autowrap-size", "started": "2026-12-25T22:03:59Z"}
+assignment: {"session": "fix-1752", "name": "fix-1752", "machine": "archalpha", "worktree": "mume3d-fix-1752", "branch": "fix/1752-popup-autowrap-size", "started": "2026-12-25T22:04:59Z"}
 ---
 
 # FIX.1752 — WindowPlace.popup sizes autowrap AcceptDialogs (MapRequestsPage, DataProgramDialog) to 55-136 px wide and 2600-4600 px tall
