@@ -239,7 +239,7 @@ if any member says cave, else the commonest look when every member has one, else
 Every vault that is not painted or domed and not dwarven-made (plain masonry, or a stone vault kept by the room's words, a hall, a reading) keeps its shape and ribs
 but is drawn with a small-stone picture, not modelled blocks: the boards' shader (`ceiling_boards`, one variant) maps the house atlas layer `stone` or
 `rubble` by world position at the material's own metres, with its rough and bump, tinted like the room's walls. The layer is `stone` (dressed, cut or block walls),
-`rubble` where the walls reading is in `rubble_walls` or the kit is `rubble_kits` (ruined); `layers` fixes it for a people (elven and silvan: the dressed layer in the room's pale tint).
+`rubble` where the walls reading is in `rubble_walls` or the kit is `rubble_kits` (ruined); `layers` fixes it for a people (elven and silvan: the pale plaster layer (white_plaster), coated toward grey, ribs in the same plaster).
 Dwarven halls and dwarven-made places keep the vault of blocks and ribs (ADR 0186, 0190).
 
 ## Looks
