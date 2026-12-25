@@ -44,6 +44,7 @@ OPERABLE_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-7360", "hut", {}),
     ("space:seedy-hideout", "cottage", {}),
     ("space:house-15920", "hut", {}),
+    ("space:house-4644", "hut", {}),
 )
 
 

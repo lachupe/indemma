@@ -96,6 +96,8 @@ def _wear_of(low: str) -> tuple[str, ...]:
         tags.append("patched_thatch")
     if any(w in low for w in ("paint has peeled", "decades of abandonment", "last much longer")):
         tags.append("faded")
+    if "burned out" in low or "burned and charred" in low:
+        tags.append("burned")
     if "planks have been nailed to cover the windows" in low or "boarded up" in low or "boarded-up" in low:
         tags.append("boarded_windows")
     if any(w in low for w in ("abandoned", "dilapidated", "decrepit", "decayed", "rotting", "rotted", "last much longer", "crickety", "primitive", "broken door")):
@@ -525,7 +527,13 @@ class Build:
                 site.pole("corner", foot, (foot[0] + site.rng.uniform(-0.1, 0.1), build.high + site.rng.uniform(0.0, 0.2), foot[2] + site.rng.uniform(-0.1, 0.1)), 0.17, 0.13)
         roof = rough_houses.Roof(build, 38.0, 0.55)
         roof.rafters(stick=0.05)
-        if "roof_holes" in look.wear:
+        if "burned" in look.wear:
+            deck_a = [body.put(-body.along, build.high - 0.12, -body.across), body.put(body.along, build.high - 0.12, -body.across),
+                      body.put(body.along, build.high - 0.12, body.across), body.put(-body.along, build.high - 0.12, body.across)]
+            deck_b = [(p[0], p[1] - 0.12, p[2]) for p in deck_a]
+            site.prism("attic/deck", "ceiling", deck_a, deck_b, "plank", "14110f")
+            roof.straw(step=0.95, ragged=0.14, keep=lambda a, hand: a < -0.15)
+        elif "roof_holes" in look.wear:
             deck_a = [body.put(-body.along, build.high - 0.12, -body.across), body.put(body.along, build.high - 0.12, -body.across),
                       body.put(body.along, build.high - 0.12, body.across), body.put(-body.along, build.high - 0.12, body.across)]
             deck_b = [(p[0], p[1] - 0.12, p[2]) for p in deck_a]
@@ -535,20 +543,37 @@ class Build:
             roof.straw(step=1.05, ragged=0.09, keep=lambda a, hand: not ((abs(a - cut_a) < 0.7 and hand > 0) or (abs(a - cut_b) < 0.65 and hand < 0)))
         else:
             roof.straw(step=1.15, ragged=0.09)
-        roof.comb("thatch_comb", "", 0.34)
-        roof.planks_over([(-body.along * 0.45, 0.55, 1), (body.along * 0.35, 0.5, -1)])
-        roof.branches(5)
+        if "burned" not in look.wear:
+            roof.comb("thatch_comb", "", 0.34)
+            roof.planks_over([(-body.along * 0.45, 0.55, 1), (body.along * 0.35, 0.5, -1)])
+            roof.branches(5)
         for side in rough_houses.SIDES:
             if not body.wall(side)[2]:
                 roof.gable(side)
         if look.chimney:
             rough_houses.chimney(build, roof)
         build.ground()
+        char_tones = ("1c1815", "241f1b", "2d2722", "161311")
         for idx, row in enumerate(site.rows):
             row["key"] = f"{self.seed}/r{idx}/{row['key']}"
+            if "burned" in look.wear:
+                if row["material"] == "earth":
+                    row["colour"] = "3c3a37"
+                elif row["material"] in ("thatch", "home_thatch", "thatch_comb", "straw"):
+                    row["colour"] = "38322b"
+                elif row["part"] != "ceiling":
+                    row["colour"] = pick(list(char_tones), self.seed, "char", idx)
             self.rows.append(row)
+        if "burned" in look.wear:
+            for k, (ax, az, sw, sd, yaw_a, tone) in enumerate((
+                (look.shift + 0.4, self.half["zp"] + 0.55, 1.35, 0.14, 18.0, "1c1815"),
+                (body.along * 0.55, self.half["zp"] + 0.42, 1.15, 0.12, -32.0, "241f1b"),
+                (body.along + 0.38, 0.35, 1.45, 0.14, 72.0, "1a1613"),
+                (-body.along * 0.35, -self.half["zn"] - 0.38, 1.25, 0.13, 14.0, "221d19"),
+            )):
+                self.lay(f"char_stick/{k}", "home_char_stick", (ax, 0.05, az), yaw_a, (sw, 0.11, sd), "oak", tone, shape="box")
         hinge = turned((look.shift - wide / 2, high / 2, self.half["zp"]), SIDES["zp"])
-        self.lay("door/leaf", "door_leaf", self.on("zp", look.shift, high / 2), SIDES["zp"], (wide, high, 0.09), "oak", "6b5138", shape="box")
+        self.lay("door/leaf", "door_leaf", self.on("zp", look.shift, high / 2), SIDES["zp"], (wide, high, 0.09), "oak", "241e19" if "burned" in look.wear else "6b5138", shape="box")
         self.rows[-1] |= {"pivot": list(hinge), "axis": 1}
         self.hall("zp", look.shift, wide, high)
         return self.rows
