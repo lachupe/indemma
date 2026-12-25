@@ -104,7 +104,7 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3]) -> 
 		if not bool(spec.get("spans", false)):
 			position += out * THICK_OFF_WALL
 		if not area.clears_swing(position, radius) or PropSlots.in_stairwell(room, position, radius) \
-				or not PropPlan.unoccupied(position, radius, taken):
+				or not PropSlots.unoccupied(position, radius, taken):
 			continue
 		return {"position": position, "yaw": atan2(out.x, out.z), "side": -1, "measured": true,
 			"hang_top": 0.0 if bool(spec.get("spans", false)) else EYE}
