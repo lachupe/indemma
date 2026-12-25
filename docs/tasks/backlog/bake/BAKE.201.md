@@ -44,3 +44,7 @@ Implemented: nothing yet
 Validation: none
 Next action: the board session "Bake worker" builds it
 Blockers / unverified: none
+
+## Note 2026-12-25
+
+Branch perf/bake-201-1225 @ dbcaf13647dd157dcd5748b926ffa2a99da52196 (base 5369099a27). Profile function table & proofs: <storage>/bake-review-1221/bake-201-profile.md. 1-core nice timings on arch (3 runs, shared with 0.4.0 alpha): props wall 50.88/46.82/38.28s (cpu 43.24/41.96/35.23s) -> 47.81/51.97/53.49s (cpu 41.71/43.81/42.18s); 3l wall 101.01/82.46/101.60s (cpu 90.32/77.04/96.43s) -> 80.93/113.64/56.23s (cpu 70.27/77.83/52.69s). Whole-map 1-core byte-for-byte parity on copied MUME_BAKE_STORE: props 90,173 pieces (0 diffs), 3l 32,072 pieces (0 diffs), front_stairs.json/.var identical. 1 vs 4 worker determinism tested in test_props_step & test_layout_pieces; full-map 4/12 worker wall runs deferred until arch is free.
