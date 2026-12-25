@@ -185,3 +185,7 @@ Next merge of main (Performance, 5a17bd545181): FIX.1498 (30c69bac44) lands firs
 ## Note 2026-12-24
 
 2026-12-24 last timing round, rented machine alone 05:00 to 05:35, ms of main-thread ladder time per finished room during the typed line, medians of 4 runs a call. Tip against main: first A B B A -4.1 % and -1.7 %, the one repeat of both pairs -3.4 % and -3.4 % (tip 5.33 and 5.33 ms, main 5.52 and 5.51). Nothing extra built (never shown 46 to 48 against 56 to 58), pieces per frame equal (19.6 to 19.7 against 19.4 to 19.8). Late rooms in these runs 173 and 173 against 203 and 201 (not the deciding count). BY THE LETTER NO PAIR COUNTS: every pair's loads differ by more than 10 % (repeat: 35 % and 75 %, tip lighter, although alone with 150 s idle before each call), and the one allowed repeat is used. But ms per room did not move with load here (tip 5.33 at load 6.8 and at 9.0; main 5.51 to 5.54 at 12). The earlier +7 % on the loaded machine did not repeat. Logs: <storage>/tmp/claude/Claude-fixer-PERF.206/PERF.206/spent-solo and spent-solo2.
+
+## Note 2026-12-25
+
+2026-12-25 (Bugfixing, from the review of FIX.1497): reach_preload_smoke only prints its door check now (63 of 90 on the last run); it must become a held check again with PERF.206.
