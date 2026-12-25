@@ -13,8 +13,8 @@ verification: {}
 ## Goal and scope
 
 Request: the user, 2026-12-25: "work on raw power - less tests, faster tests, more stable tests. Raw performance of the baking."
-Outcome: test_family_parts.py (119 s), test_floor_tiles.py (73), test_readings_shipped_plain_run.py (65), test_map_rekey.py (60), test_task_index.py (59), test_house_framing.py (58), test_lab_town.py's
-neighbours test_bree_crowns.py (52) and test_bake_manifest.py (48) make the same checks in at most a quarter of the time. Together 534 s by the machine's own record of durations.
+Outcome: test_family_parts.py (119 s), test_floor_tiles.py (73), test_readings_shipped_plain_run.py (65), test_map_rekey.py (60), test_task_index.py (59), test_house_framing.py (58),
+test_bree_crowns.py (52) and test_bake_manifest.py (48) make the same checks in at most a quarter of the time. Together 534 s by the machine's own record of durations.
 Look first at: one fixture built again for each test, whole tables or maps read where a small made-up one asks the same rule, a process started where a call would do, one input asked by two tests.
 A test that guards nothing any more or repeats another is deleted, not repaired; the table says which and why. Leave test_planes_tiles.py alone (BAKE.199 changes it).
 Constraints: tests guard rules, not map state; production code changes only where a test needs a seam, and wake no bake step (`python3 -m bake.needs` says so).
