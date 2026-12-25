@@ -53,3 +53,7 @@ Pictures: storage/rented/results/tmp-causeway-1236-shots-1224-1225-003327-134003
 ## Note 2026-12-25
 
 2026-12-25 (Bugfixing): likely cause, by an offline replay, not yet seen in a run: the simplified far copies of the wall panel (FarLevels.with_levels, src/runtime/render/far_levels.gd) open holes: at 0.52 m cells 7-17 % of the face, at 1.04 m 25 %. The room's words and rows ask for no broken wall. Next: one run with and without the far copies, then a cure for flat kit pieces only.
+
+## Pictures
+
+Capture rooms: 118675
