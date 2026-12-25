@@ -54,3 +54,12 @@ feat/thatch-roofs-767-1224: main merged; cost, pictures and smoke of the cheaper
 ## Note 2026-12-25
 
 2026-12-25: the cost figures of 2026-12-24 (about 1 ms) and of the first run of 12-25 are invalid: the probe's --alt-shader also replaced the ground's shader (blank cobbles in its alt pictures). A run that swaps only the house shaders is ordered; the farm is now pictured from its yard, 11008.
+
+## Note 2026-12-25, 02:45
+
+Cost with only the house shaders swapped (rented machine, steady-clock medians of 5 to 8 pairs): laptop preset 117089 -2.2 %, 117078 +1.0 %
+(0.03 ms), 11008 +0.1 %; full preset -3.1 %, -4.3 %, 0.0 %. The new roofs cost nothing measurable more. Pictures of 117078 show the courses;
+storage/topics/thatch-767/cost-pics.png. 11008 (a tile roof, at night) is unchanged.
+`home_thatch` is not on main yet: it comes with land/housekit-next-1225. It has no `course_height`, so it gets no courses, only the new
+weathering noise. That branch conflicts with this one in house_kit_crown.gd and house_relief.gdshaderinc (both add beside the other).
+Next action: after land/housekit-next-1225 is on main, merge main, picture 11009 and 2389 before and after, gate, PLEASE LAND (no bake).
