@@ -117,7 +117,13 @@ _Read at intake on 2026-12-25 from the player's picture of the view (claude-haik
 
 ## Acceptance
 
-- <Refine the request into observable outcomes before work.>
+- The 12 rooms (3275, 17336, 3304, 3273, 3274, 17333, 17334, 17338, 17337, 17339, 17340, 17341) are one instance.
+- Outside, one thing stands at its spot: the house with a low hedge or fence and the garden gate towards 3268; no second house, no stair icon, no lone archway.
+- All five ways work as today: 3268 south (the gate), 3276 east, 3303 east, 3300 north, and 3204 south, which stays one-way.
+- The ground outside has fewer long or bent ways, none longer than today.
+- No stone-tile ceiling in the house: timber beams.
+
+Capture rooms: 3268, 3276, 3274, 3275, 17333, 17338
 
 ## Processing and acceptance
 
