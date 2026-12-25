@@ -120,6 +120,7 @@ func run() -> void:
 	gate_models_hang(catalogue, records, holder, doors)
 	print("way_object_rows_smoke: %d secret ways looked at of %d" % [looked, secrets.size()])
 	holder.queue_free()
+	house_sides_close(catalogue, records)
 	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, false)
 	end_test(0)
 
@@ -157,6 +158,38 @@ func gate_models_hang(catalogue: MapCatalogue, records: WayRecords, holder: Node
 			way.queue_free()
 		var pieces: int = 1 if not lift.is_empty() else 2
 		check(hung == [pieces], "%s: its gate hangs on one face, leaves %d: %s" % [key, pieces, hung])
+
+func house_sides_close(catalogue: MapCatalogue, records: WayRecords) -> void:
+	BuildingIndex.new().configure(catalogue, HouseKitCrown.wall_plans(catalogue), SideKitDraw.site_facts)
+	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, true)
+	var edges := BakedEdges.of(catalogue)
+	var pieces := SidePieces.of(edges)
+	var holed: int = 0
+	var open: Array[String] = []
+	for key: String in records.side_rows:
+		var row: Dictionary = records.side_rows[key]
+		if not DiscoveryPolicy.row_conceals(row):
+			continue
+		for f: String in TypedRead.dict(row, "faces"):
+			var face := TypedRead.dict(TypedRead.dict(row, "faces"), f)
+			var room := TypedRead.text(face, "room")
+			var side: int = Grid.SIDES.find(TypedRead.text(face, "dir"))
+			var layout := catalogue.layout
+			var drawn_by_model := TypedRead.text(face, "wall").begins_with("model:")
+			if side < 0 or drawn_by_model or not (HouseDoor.house_on(layout, room) or SpaceRead.house_model(layout, layout.space_of(room))):
+				continue
+			var edge: String = key if pieces.edge_index.has(key) else pieces.key_of(edges, room, side)
+			var kinds: Array = [] if edge.is_empty() else HouseDoor.laid_spans(catalogue, pieces, edge).map(func(span: Dictionary) -> String: return span["kind"])
+			if not "wall" in kinds or kinds.all(func(kind: String) -> bool: return kind == "wall"):
+				continue
+			holed += 1
+			if not HouseDoor.walled_up(catalogue, row, room):
+				open.append("%s %s %s %s" % [key, f, layout.space_of(room), row.get("drawer", "")])
+	print("way_object_rows_smoke: %d hidden faces in a house wall with a hole, %d open before they are found" % [holed, open.size()])
+	for line: String in open:
+		print("  open: " + line)
+	check(holed > 0, "the map has hidden ways through house walls")
+	check(open.is_empty(), "before it is found no hidden way leaves a hole in its house's wall: %d do, e.g. %s" % [open.size(), open.slice(0, 8)])
 
 func owners_seen(catalogue: MapCatalogue, row: Dictionary, f: String) -> Array[String]:
 	var out: Array[String] = []
