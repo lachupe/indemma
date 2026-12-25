@@ -119,14 +119,38 @@ def blended(f, px, py):
     """(floor, ceiling) at plan points: the rooms' own, each weighed by how near it lies, under any built room of a storey above."""
     floors, ceilings = f.kept("heights", lambda: fields.columns([(r.floor, r.floor + room_height(f.place, r)) for r in f.members], 2))
 
+    parted = f.kept("parted", lambda: parted_floors(f))
+
     def read(x, y):
         out = f.apart(x, y)
         w = 1.0 / (out * out + 1.0) ** 2
+        if parted is not None:
+            w = np.where(parted[own_cell(f, x, y)].T, 0.0, w)
         total = fields.running(w)
         return np.stack([fields.running(w * floors) / total, fields.running(w * ceilings) / total])
 
     fl, ce = fields.in_blocks(read, px, py)
     return fl, np.minimum(ce, fl + headroom(f, px, py))
+
+
+PARTED = 1.0
+
+
+def parted_floors(f):
+    """Which two of the storey's rooms a rib of rock parts whose floors stand more than PARTED apart (a row and a column a room): the ground
+    of one never rises or falls to the other's through the rock; None where there are none."""
+    at = {r.id: i for i, r in enumerate(f.members)}
+    out = np.zeros((len(at), len(at)), bool)
+    for a, b, _side in f.ribs:
+        if a in at and b in at and abs(f.members[at[a]].floor - f.members[at[b]].floor) > PARTED:
+            out[at[a], at[b]] = out[at[b], at[a]] = True
+    return out if out.any() else None
+
+
+def own_cell(f, x, y):
+    """The index of the storey's room whose rectangle each plan point lies in, or lies nearest to."""
+    cx, cy, hx, hy = fields.columns([(*r.centre, *r.half) for r in f.members], 4)
+    return np.argmin(np.maximum(np.abs(x - cx) - hx, np.abs(y - cy) - hy), axis=0)
 
 
 def headroom(f, px, py):

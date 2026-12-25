@@ -69,6 +69,32 @@ class Throats(unittest.TestCase):
                 self.assertEqual(sum(len(e) for e in mesh.loose_edges(f, mesh.build(f))), 0, owner)
 
 
+class PartedFloors(unittest.TestCase):
+    def test_the_ground_never_climbs_to_a_neighbour_behind_rock(self):
+        for owner in OWNERS:
+            a, b, c = room(1, 10, 10, owner=owner), room(2, 11, 10, owner=owner), room(3, 11, 11, owner=owner)
+            b.floor = c.floor = 9.2
+            p = place([a, b, c], [("2", "3")])
+            p.ribs = [("1", "2", R.shared_side(a, b))]
+            f = StoreyField(p, 0)
+            y = np.full(5, a.centre[1])
+            line = a.centre[0] + a.half[0]
+            beside = line - np.linspace(0.9, 3.0, 5)
+            self.assertLess(float(np.abs(mesh.heights(f, beside, y)[0]).max()), 0.3, owner)
+            beyond = line + np.linspace(0.9, 3.0, 5)
+            self.assertGreater(float(mesh.heights(f, beyond, y)[0].min()), 8.9, owner)
+            self.assertEqual(sum(len(e) for e in mesh.loose_edges(f, mesh.build(f))), 0, owner)
+
+    def test_a_way_between_floors_a_storey_apart_is_a_slope(self):
+        for owner in OWNERS:
+            a, b = room(1, 10, 10, owner=owner), room(2, 10, 11, owner=owner)
+            b.floor = 4.6
+            f = StoreyField(place([a, b], [("1", "2")]), 0)
+            y = np.arange(a.centre[1], b.centre[1] + 0.01, 0.5)
+            ground = mesh.heights(f, np.full(len(y), a.centre[0]), y)[0]
+            self.assertLessEqual(float(np.abs(np.diff(ground)).max()) / 0.5, mesh.WALK_GRADE + 0.05, owner)
+
+
 class IntoBuilt(unittest.TestCase):
     def test_a_way_into_a_built_room_is_not_narrowed_by_the_smoothing(self):
         for x, y in SPOTS:
