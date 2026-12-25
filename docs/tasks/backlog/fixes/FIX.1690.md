@@ -5,12 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "ab7770304a", "verdict": "land", "check": ["test_edges_door_look.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1690.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+owner: "Bugfixing"
 verification: {"scenario": "A bare rack in a door's name is not read as a shelf"}
 topic_plan: "self"
 fast_check: "the reading's unit test"
 deep_check: "landing gate and the look or count named in the verification"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/bugfixing-joint-1225c"
+worktree: "mume3d-bf-joint"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/bugfixing-joint-1225c", "started": "2026-12-25T13:05:21Z"}
 ---
 
 # FIX.1690 — Old Orc Caves torture chamber 15290: the cover of the hidden door named rack is a bright bookcase; it should be a torture rack or rock and not draw the eye
