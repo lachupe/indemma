@@ -10,11 +10,12 @@ verification: {"visual": "at 37392 north and 37927 north the opening is clear an
 topic_plan: "self"
 fast_check: "tests/test_side_closers.py"
 deep_check: "a bake and the three captures"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1669-1225"
 worktree: "mume3d-bf-1669"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1669", "branch": "fix/1669-1225", "started": "2026-12-25T04:30:49Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "c151437e783c", "verdict": "hold", "check": ["face_opening_smoke"], "remaining": "openings of a room higher than the face's own must not cut the wall below their threshold", "source": "storage/topics/bugfixing-1224b/review-independent-1669.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1669 — A door slab fills half the opening at 37392 north and 37927 north; a black slit in the wall at 9204 east
@@ -67,3 +68,16 @@ Rest of FIX.1608 after the bake nb1233. The map has no door at 37392 north and 3
 ## Bugfixing 12-25: scope
 
 37392 north is cured on fix/1669b-doorway-slab-1225 @ c151437e78 (picture a.png, box probe 0 triangles). 37927 north is another fault and moved to FIX.1718; 9204 east belongs to FIX.1681; the baked middle of 249 ways to FIX.1719.
+
+## Independent review 2026-12-25 · c151437e783c · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: c151437e783c
+- verdict: hold
+- check: face_opening_smoke
+- remaining: openings of a room higher than the face's own must not cut the wall below their threshold
+- source: storage/topics/bugfixing-1224b/review-independent-1669.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
