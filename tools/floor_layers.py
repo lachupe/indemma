@@ -15,7 +15,10 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-CELL = 16.0
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from bake.shared import grid  # noqa: E402
+
+CELL = grid.CELL_UNITS
 
 
 def parse_rect(text):
@@ -39,10 +42,8 @@ def world_points(info, image):
     b = info["basis"]
     basis = np.array([b[0:3], b[3:6], b[6:9]]).T
     o = np.array(info["origin_xyz"])
-    if info.get("ortho"):
-        local = np.stack([v[:, 0], v[:, 1], -depth], axis=1)
-    else:
-        local = v * (depth / np.maximum(-v[:, 2], 1e-9))[:, None]
+    along = np.stack([v[:, 0], v[:, 1], -depth], axis=1) if info.get("ortho") else v * (depth / np.maximum(-v[:, 2], 1e-9))[:, None]
+    local = along
     return local @ basis.T + o, depth
 
 
