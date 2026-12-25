@@ -294,6 +294,8 @@ def hobbit_door(step, e, portal):
 
 
 def model_of(step, e, portal):
+    if portal.get("gated", False):
+        return "", ""
     model = "" if portal.get("piece") == "window" else str(portal.get("entrance_model", ""))
     if not model and portal and str(portal.get("piece", "")) not in LAND_PIECES:
         model = str(portal.get("model", ""))

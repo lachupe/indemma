@@ -28,6 +28,7 @@ PIECE_INSET = "inset"
 PIECE_COURSE = "course"
 PIECE_SIDE = "side"
 COURSE_GATE_LEAVES = ("field_gate", "palisade_gate")
+FENCE_LOOK = "fence"
 MOUTH_KINDS = ("cave", "mine")
 IN_PIECE_PROPS = ("cairn_chamber", "hut", "roofless_watchtower", "timber_outlook")
 GRID_SIZE = 16.0
@@ -203,6 +204,8 @@ def portal_of(facts):
             "natural": natural_mouth(bool(facts.get("cave", False)), bool(facts.get("under", False)), str(facts.get("mouth_words", ""))),
             "slab": str(facts.get("hand_look", "")) == "stone", "entrance_model": entrance_model_of(facts),
             "mine": mine_of(str(facts.get("mine_words", "")))}
+    if str(facts.get("hand_look", "")) == FENCE_LOOK:
+        look["fenced"] = True
     look["piece"] = piece_of(dict(facts, entrance_model=look["entrance_model"]))
     side_cut = look["piece"] == PIECE_CUT and not facts.get("front_way", False) and bool(facts.get("outside_open", False))
     look["mouth"] = mouth_of(dict(facts, ramp=look["ramp"], side_cut=side_cut, inset=look["piece"] == PIECE_INSET))
@@ -222,6 +225,10 @@ def portal_of(facts):
 def course_gate(portal, kind, door_leaf):
     return str(portal.get("piece", "")) == "gate" and kind != "keep" and str(portal.get("by", "")) != "hand" \
         and not str(portal.get("entrance_model", "")) and door_leaf in COURSE_GATE_LEAVES
+
+
+def fence_gate(portal, kind, door_leaf):
+    return bool(portal.get("fenced", False)) and kind != "keep" and door_leaf in COURSE_GATE_LEAVES
 
 
 def dark_keep(entered):

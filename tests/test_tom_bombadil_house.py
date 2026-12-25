@@ -48,7 +48,7 @@ class House(unittest.TestCase):
             wanted.add((ids[key_of], direction))
         self.assertEqual({(a, d) for a, d, _ in found}, wanted, sorted(found))
 
-    def test_front_keeps_its_house_and_gets_the_gate(self):
+    def test_front_keeps_its_house_and_states_the_fence_door_look(self):
         space = self.layer["spaces"][SPACE]
         self.assertTrue(space.get("model"))
         front = space["portals"][space["front"]]
@@ -56,23 +56,36 @@ class House(unittest.TestCase):
         self.assertEqual(front["at"], [200.5, -92.0])
         self.assertEqual(self.layer["rooms"][self.rooms["3268"].key]["door_looks"], {"south": "fence"})
 
+    def test_the_fence_runs_along_the_whole_front_line_of_the_lot(self):
+        for number in ("3267", "3268"):
+            self.assertEqual(self.layer["rooms"][self.rooms[number].key]["boundaries"]["south"], "fence")
+        lot = self.layer["spaces"][SPACE]["portals"][self.layer["spaces"][SPACE]["front"]]
+        left, right = lot["at"][0] - lot["size"][0] / 2, lot["at"][0] + lot["size"][0] / 2
+        east, west = self.footprint(self.rooms["3268"])[1], self.footprint(self.rooms["3267"])[1]
+        self.assertEqual((west.x - 0.5, east.x + 0.5), (left, right))
+
+    def footprint(self, room):
+        entry = self.layer["rooms"].get(room.key)
+        here = meet.spot(room, entry, {})
+        if here is not None:
+            return here.frames, here.held or here.moved
+        width, height = (entry.get("size") or {}).get("cells") or [1.0, 1.0]
+        return {meet.WORLD}, meet.Box(float(room.x), float(room.y), float(width), float(height), float(room.z))
+
     def test_no_outside_room_stands_in_the_lot(self):
         space = self.layer["spaces"][SPACE]
         front = space["portals"][space["front"]]
         west, east = front["at"][0] - front["size"][0] / 2, front["at"][0] + front["size"][0] / 2
         south, north = front["at"][1] - front["size"][1] / 2, front["at"][1] + front["size"][1] / 2
-        inside = []
+        inside, seen = [], 0
         for room in self.rooms.values():
-            if room.id in ROOMS or room.z != 0:
+            if room.id in ROOMS:
                 continue
-            here = meet.spot(room, self.layer["rooms"].get(room.key), {})
-            if here is None or here.frames != {meet.WORLD}:
-                continue
-            box = here.held or here.moved
-            if box.storey != 0:
-                continue
-            if box.west() < east and box.east() > west and box.south() < north and box.north() > south:
+            frames, box = self.footprint(room)
+            seen += 1
+            if frames == {meet.WORLD} and box.west() < east and box.east() > west and box.south() < north and box.north() > south:
                 inside.append(room.id)
+        self.assertEqual(seen, len(self.rooms) - len(ROOMS))
         self.assertEqual(inside, [])
 
     def test_every_way_inside_meets(self):

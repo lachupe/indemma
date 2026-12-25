@@ -152,9 +152,22 @@
    "fields": {
     "door_looks": {
      "south": "fence"
+    },
+    "boundaries": {
+     "south": "fence"
     }
    },
-   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): the garden gate, the way into the house, is a post-and-rail fence with a timber gate on the south side of 3268 (door_looks south fence); the lot is two cells wide and three deep (200.5,-92.0), clear of every outside room, so the fence and the house do not touch. Undo: drop this line"
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance and allow the surrounding zone to be more simplier connected. I mean this room 1n, 1u, 1s and what follows there\"; asked whether the flower garden goes inside with the house (3273, 3274, 17333, 17334): the garden gate, the way into the house, is a post-and-rail fence with a timber gate on the south side of 3268 (door_looks south fence, boundaries south fence); the lot is two cells wide and three deep (200.5,-92.0), clear of every outside room, so the fence and the house do not touch. Undo: drop this line"
+  },
+  {
+   "room": "map:3267",
+   "frame": "",
+   "fields": {
+    "boundaries": {
+     "south": "fence"
+    }
+   },
+   "evidence": "MAPEDIT.1528 (the user, 2026-12-25: \"I think this whole place could be an instance ... I mean this room 1n, 1u, 1s and what follows there\"): the post-and-rail fence of the garden gate runs on along the south side of 3267 so the front line closes between the lot's two corners and the gate never stands alone in open ground. Undo: drop this line"
   }
  ],
  "spaces": {

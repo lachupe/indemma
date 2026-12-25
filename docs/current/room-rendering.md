@@ -318,6 +318,10 @@ Both rooms read it the same way, so their copies agree. The looks: `growth` a ga
 tall flanks and two halves of the growth (or cut branches, `BRANCH_DOOR`) as leaves, shaped by `growth_look()`; `rock`
 a boulder between two shoulder stones that rolls aside; `ground` a low earth mound with a dark mouth;
 `fence` a post-and-rail fence with a timber field gate; `log` a fallen trunk. Nothing gets a frame unless built.
+A way in that stands a house model (a portal with a `model`) is drawn by that model, which hangs its leaf on its inside face only. Where
+a hand states the look `fence` on the outside room's side of that way, the portal says `gated`: the way draws that gate with its own
+leaf on the outside, the portal's model stands behind it, and the side pass lays the way as a course gate's (`portal_look.fence_gate()`,
+`WaySides.model_of()`). No other look and no unstated look does this.
 
 **Secrets.** With Discovery mode on, a secret door not found is not in `exits_of()`, so its side is a side with no way
 out: no gap, leaf, frame or label, and `door_look()` is never asked. Found (`search`), the side is built again with its
