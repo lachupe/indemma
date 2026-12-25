@@ -21,7 +21,8 @@ func _initialize() -> void:
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(folder)
 	check_once_at_the_end_of_loading()
-	check_in_play_but_not_in_a_fight()
+	check_in_play()
+	await check_the_game_waits_for_the_fight()
 	check_without_the_class()
 	check_this_library()
 	print("heap_return_smoke: ", "FAILED" if failed else "passed")
@@ -42,10 +43,14 @@ func finish_stages(watch: StartupWatch) -> void:
 		watch.startup.skip(stage["id"], "test")
 
 func settled_row(watch: StartupWatch) -> Dictionary:
+	return row_of(watch, "settled")
+
+func row_of(watch: StartupWatch, stage: String) -> Dictionary:
+	IoQueue.flush_shared()
 	var row: Dictionary = {}
 	for line: String in FileAccess.get_file_as_string(watch.startup.log_path).split("\n", false):
 		var parsed: Dictionary = JSON.parse_string(line)
-		if parsed.get("stage") == "settled":
+		if parsed.get("stage") == stage:
 			row = parsed
 	return row
 
@@ -66,16 +71,45 @@ func check_once_at_the_end_of_loading() -> void:
 	watch.settle_when_done()
 	check(heap.trims == 1, "a second load gives nothing back: %d" % heap.trims)
 
-func check_in_play_but_not_in_a_fight() -> void:
+func check_in_play() -> void:
 	var heap := Heap.new()
 	var watch: StartupWatch = watch_with(heap, "play")
 	watch.note_session({"game": "playing"})
 	finish_stages(watch)
 	watch.settle_when_done()
 	check(heap.trims == 1 and watch.startup.is_settled(), "a character already in the game gets the memory back too: %d" % heap.trims)
-	var held := Heap.new()
-	var told: Dictionary = TypedRead.dict(watch_with(held, "fight").heap_return.give_back(true), "heap_return")
-	check(held.trims == 0 and told.get("state") == "in a fight", "never in a fight, and the record says why: %s" % str(told))
+
+func check_the_game_waits_for_the_fight() -> void:
+	var app: Node3D = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	var link := OfflineLink.new()
+	app.link.free()
+	app.link = link
+	root.add_child(app)
+	await settle(5)
+	var heap := Heap.new()
+	var watch: StartupWatch = app.startup_watch
+	watch.heap_return.opener = func() -> Variant: return heap
+	watch.startup.log_path = folder.path_join("fight.jsonl")
+	link.feed([ProtocolFrames.char_vitals({"opponent": "a big orc", "opponent-hits": "hurt", "position": "fighting"})])
+	await settle()
+	watch.startup.start_run("made-up.xml")
+	watch.startup.begin("view")
+	watch.startup.end("view")
+	for stage: Dictionary in StartupMonitor.STAGES:
+		if stage["id"] != "view":
+			watch.startup.skip(stage["id"], "test")
+	await settle(5)
+	check(watch.startup.is_settled() and heap.trims == 0, "the start settles in a fight and nothing is given back: %d" % heap.trims)
+	check(TypedRead.dict(settled_row(watch), "heap_return").get("state") == "waits for the fight", "the record says it waits")
+	link.feed([ProtocolFrames.char_vitals({"opponent": "", "opponent-hits": "", "position": "standing"})])
+	await settle(5)
+	check(heap.trims == 1, "given back once the fight is over, and only once: %d" % heap.trims)
+	var late: Dictionary = TypedRead.dict(row_of(watch, "heap_return"), "heap_return")
+	check(late.get("state") == "done", "the late return has its own record: %s" % str(late))
+	app.queue_free()
+	await settle()
 
 func check_without_the_class() -> void:
 	var watch: StartupWatch = watch_with(Heap.new(), "missing")

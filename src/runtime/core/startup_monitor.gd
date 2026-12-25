@@ -366,6 +366,14 @@ func settle_if_done(at_end: Callable = Callable()) -> bool:
 		settle(found)
 	return is_settled()
 
+func note_after(stage: String, found: Dictionary) -> void:
+	if found.is_empty():
+		return
+	var row: Dictionary = {"run": _run, "stage": stage, "state": "done", "t0_ms": 0, "ms": 0}
+	row.merge(memory_now())
+	row.merge(found)
+	_append(row)
+
 func settle(found: Dictionary = {}) -> void:
 	var memory: Dictionary = memory_now()
 	_lock.lock()

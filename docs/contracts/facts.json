@@ -8766,7 +8766,7 @@
    "sees": "the memory a start reports: resident, swapped, Godot's own and video on every startup.jsonl line, the settle line's words, and the warning over half the RAM",
    "stage": "game runtime",
    "owner": "src/runtime/core/process_memory.gd:read",
-   "record": "user://logs/startup.jsonl (rss_mb, swap_mb, static_mb, video_mb; memory_warning on the settled line)",
+   "record": "user://logs/startup.jsonl (rss_mb, swap_mb, static_mb, video_mb; memory_warning on the settled line, which reads after the heap return since PERF.2)",
    "readers": [
     "src/runtime/core/startup_monitor.gd",
     "tools/long_frames_probe.gd",
@@ -8836,10 +8836,10 @@
   },
   {
    "id": "start.heap_return",
-   "sees": "freed memory is given back to the system once, as the start settles, unless the character is in a fight then",
+   "sees": "freed memory is given back to the system once, as the start settles, or after the fight when the character is in one then",
    "stage": "game runtime",
    "owner": "src/runtime/core/heap_return.gd:give_back",
-   "record": "user://logs/startup.jsonl (heap_return on the settled line: state, rss and swap before and after, ms)",
+   "record": "user://logs/startup.jsonl (heap_return on the settled line: state, rss and swap before and after, ms; its own heap_return line when it waited for a fight)",
    "readers": [
     "src/runtime/app/startup_watch.gd",
     "src/runtime/core/startup_monitor.gd"
@@ -8865,7 +8865,7 @@
    "guards": [
     "tests/heap_return_smoke.gd"
    ],
-   "drawn_check": "tests/heap_return_smoke.gd (called once as the start settles, in the game too but not in a fight, a missing class is harmless)",
+   "drawn_check": "tests/heap_return_smoke.gd (called once as the start settles, in the game too, after the fight in a fight, a missing class is harmless)",
    "ticket": "PERF.2",
    "state": "settled"
   },

@@ -6,6 +6,7 @@ const LIBRARY: String = "res://native/mumecore_godot.gdextension"
 
 var opener: Callable = HeapReturn.open_native
 var memory_reader: Callable = ProcessMemory.read
+var waiting: bool = false
 var _ran: bool = false
 
 static func open_native() -> Variant:
@@ -15,11 +16,12 @@ static func open_native() -> Variant:
 	return ClassDB.instantiate(&"HeapTrim")
 
 func give_back(in_fight: bool) -> Dictionary:
-	if _ran:
+	if _ran or (waiting and in_fight):
 		return {}
-	_ran = true
+	waiting = in_fight
 	if in_fight:
-		return {KEY: {"state": "in a fight"}}
+		return {KEY: {"state": "waits for the fight"}}
+	_ran = true
 	var opened: Variant = opener.call()
 	if opened is String:
 		var why: String = opened

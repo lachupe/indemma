@@ -357,6 +357,10 @@ func settling() -> bool:
 func settle_when_done() -> void:
 	startup.settle_if_done(heap_return.give_back.bind(in_fight()))
 
+func give_back_after_fight() -> void:
+	if heap_return.waiting and startup.is_settled():
+		startup.note_after(HeapReturn.KEY, heap_return.give_back(in_fight()))
+
 func in_fight() -> bool:
 	return ports != null and ports.session.gate.in_fight_self()
 
@@ -421,6 +425,7 @@ func watch_startup() -> void:
 			_load_held = false
 			Watchdog.done(&"load")
 		warmup.start_settled(land_compiled())
+		give_back_after_fight()
 	startup.poll()
 
 static func first_view_built(rooms_whole: bool, land_done: bool) -> bool:
