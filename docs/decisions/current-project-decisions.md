@@ -78,6 +78,7 @@ Check the ticket and later decisions before reopening an old item.
   rooms (0443). Water is carved first, pieces laid last (0050). Lower high water, never raise banks (0033).
 - The sea stands back from every dry room; water stays under decks, bridges and water rooms (0414).
 - Standing grain may be knee-high on outdoor walking areas and ways; roads, walled doors and field margins stay clear (0503).
+- Land of a higher storey is cut to the shown floor only over a room at or below that level; elsewhere it stands at full height with a face (0552, FIX.711).
 - Nothing natural is straight or follows a cell line; straight edges are for built things. Roads still meet their exits (0003).
 
 ## Directions, miniatures and instances

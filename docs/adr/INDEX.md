@@ -120,6 +120,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 
 ## Land, layout and sides
 
+- [0552 — Higher land with no room under it stands at full height](0552-higher-land-with-no-room-under-it-stands-at-full-height.md) · accepted · land, rendering
 - [0523 — Step 7 lays the land no second time: ledges stand on the cliff, not in the land](0523-step-7-lays-the-land-no-second-time-ledges-stand-on-the-cliff-not-in-t.md) · accepted · bake, land, ways
 - [0330 — A stair is of what its words or its rooms are built of; a stair model is the way itself](0330-a-stair-is-of-what-its-words-or-its-rooms-are-built-of-a-stair-model-i.md) · accepted · ways, models, bake
 - [0180 — A village on a slope steps with the land: each house at the hill's height under it](0180-a-village-on-a-slope-steps-with-the-land-each-house-at-the-hill-s-heig.md) · accepted · miniatures, layout, land, bake, heights
@@ -360,7 +361,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **kits**: 0095, 0150, 0174, 0208, 0384, 0386, 0456, 0490, 0505, 0530, 0531, 0548
 - **ladders**: 0506
 - **lamps**: 0395
-- **land**: 0003, 0005, 0017, 0018, 0033, 0062, 0144, 0151, 0167, 0168, 0171, 0180, 0187, 0281, 0414, 0443, 0451, 0467, 0492, 0494, 0495, 0496, 0499, 0523, 0543
+- **land**: 0003, 0005, 0017, 0018, 0033, 0062, 0144, 0151, 0167, 0168, 0171, 0180, 0187, 0281, 0414, 0443, 0451, 0467, 0492, 0494, 0495, 0496, 0499, 0523, 0543, 0552
 - **land-cover**: 0076, 0498, 0503
 - **landing**: 0051, 0139, 0200, 0485, 0512, 0513, 0515, 0517, 0518, 0519, 0524, 0550
 - **launcher**: 0209, 0221, 0296, 0465, 0468, 0537
@@ -400,7 +401,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **references**: 0075, 0124
 - **release**: 0183, 0209, 0220, 0221, 0254, 0274, 0296, 0312, 0457, 0464, 0465, 0468, 0472, 0474, 0475, 0477, 0537
 - **render**: 0271, 0465, 0477, 0478, 0527, 0536, 0539
-- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377, 0538
+- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376, 0377, 0538, 0552
 - **repositories**: 0470, 0514
 - **requests**: 0438
 - **review**: 0437
