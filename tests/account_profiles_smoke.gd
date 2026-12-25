@@ -83,16 +83,23 @@ func run() -> void:
 	check(race_id == app.race_table.race_for_mume("Orc") and not race_id.is_empty(), "with the row's race: %s" % race_id)
 	check(ProfileScreen.current(profile_screen.klass, profile_screen.class_ids) == "warrior", "and class")
 	check(profile_screen.back_button.visible and profile_screen.back_button.text == "Cancel", "Cancel stands for Back")
-	# Another profile, Idwar's (FEAT.9): every group ticked.
 	profile_screen.start_from.select(ProfileScreen.STARTS.find(ProfileStore.START_OTHER))
 	profile_screen.start_from.item_selected.emit(profile_screen.start_from.selected)
 	var idwar_index: int = profile_screen._other_slugs.find(str(app.profiles.find_character("Idwar").get("slug", "")))
 	profile_screen.other_profile.select(idwar_index)
 	profile_screen.other_profile.item_selected.emit(idwar_index)
 	profile_screen.validate()
+	var gate: Dictionary = {"words": "Preparing"}
+	var real_refusal: Callable = screen.get("entry_refusal")
+	screen.set("entry_refusal", func() -> String: return str(gate["words"]))
 	profile_screen.create_button.pressed.emit()
 	await settle()
-	check(link.sent == ["play Gorbag"], "Create makes the profile and the play goes: %s" % [link.sent])
+	var notice: Label = screen.get("notice")
+	check(link.sent.is_empty() and notice.visible and "Gorbag" in notice.text, "a world not ready holds the play and says so: %s '%s'" % [link.sent, notice.text])
+	gate["words"] = ""
+	await settle()
+	screen.set("entry_refusal", real_refusal)
+	check(link.sent == ["play Gorbag"] and not notice.visible, "Create makes the profile and the play goes once the world is ready: %s" % [link.sent])
 	check(str(app.profile.get("name", "")) == "Gorbag", "Gorbag's new profile is played")
 	var gorbag: Dictionary = app.profiles.find_character("Gorbag")
 	check(not gorbag.is_empty() and str(gorbag.get("mode", "")) == "explorer" and str((gorbag.get("prefs", {}) as Dictionary).get("view_mode", "")) == "first",

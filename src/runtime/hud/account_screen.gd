@@ -128,6 +128,7 @@ var _answered_percent: int = -1
 var _answered_rows: int = -1
 var _waiting_line: String = ""
 var _waiting_through: Callable = Callable()
+var _held_play: String = ""
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -427,6 +428,7 @@ func on_package(package: String, payload: Variant) -> void:
 				notice.visible = false
 				hide_info()
 				_waiting_line = ""
+				_held_play = ""
 				update_visible()
 
 func on_session_state(payload: Dictionary) -> void:
@@ -436,6 +438,8 @@ func on_session_state(payload: Dictionary) -> void:
 		return
 	var was: String = game
 	game = state.game
+	if game != was:
+		drop_held_play()
 	if game in MENU_WORDS:
 		viewing = false
 		if was not in MENU_WORDS:
@@ -461,6 +465,7 @@ func forget() -> void:
 	_answered_percent = -1
 	_answered_rows = -1
 	_waiting_line = ""
+	_held_play = ""
 	notice.visible = false
 	hide_info()
 	build_sorts()
@@ -543,6 +548,7 @@ func set_held(holding: bool) -> void:
 func dismiss() -> void:
 	dismissed = true
 	viewing = false
+	drop_held_play()
 	hide_create()
 	update_visible()
 	closed.emit()
@@ -932,8 +938,19 @@ func play_character(character: String) -> void:
 	play_now(character)
 
 func play_now(character: String) -> void:
+	if not ready_to_play():
+		_held_play = character
+		show_notice("%s enters when the world is ready." % character, &"text_dim")
+		return
+	drop_held_play()
 	if send_line("play " + character, enter):
 		play_requested.emit(character)
+
+func drop_held_play() -> void:
+	if _held_play.is_empty():
+		return
+	_held_play = ""
+	notice.visible = false
 
 func row_entry(character: String) -> Dictionary:
 	var listed: Array = chars.get("chars", []) if chars.get("chars") is Array else []
@@ -1025,6 +1042,7 @@ func create_character() -> void:
 	if typed.is_empty() or not check_name().is_empty():
 		return
 	if send_line("create " + typed):
+		_held_play = ""
 		hide_create()
 		show_notice("MUME asks about the new character in the terminal: answer on the command line.", &"text_dim")
 
@@ -1078,6 +1096,8 @@ func process_frame_work(_delta: float) -> void:
 		tick_waits()
 		if play_wait_words() != _wait_shown:
 			paint_play()
+		if not _held_play.is_empty() and ready_to_play():
+			play_now(_held_play)
 
 func paint_play() -> void:
 	var playing: bool = not selected.is_empty() and row_panels.has(selected) and bool(row_panels[selected].get_meta("playing", false))
