@@ -18802,6 +18802,13 @@
 			"portals": {"mume:946555 north": {"look": "door"}},
 			"rooms": ["mume:1324923"]
 		},
+		"space:orkish-camp": {
+			"display": "instance",
+			"evidence": "MAPEDIT.1529 (the user, 2026-12-25, \"The cave could be in the room I stand in and avoid this tearing\"): the cave mouth stands wholly inside Burned, Blackened Glade 111412, its rock off the chasm's edge. Undo: drop this line (the user, 2026-12-25) (tools/place_by_hand.py, hand-20261225-orkish-camp)",
+			"front": "mume:9571470 west",
+			"origin": "hand",
+			"portals": {"mume:9571470 west": {"at": [601.844, -75.0], "size": [0.438, 0.438]}}
+		},
 		"space:orkish-outpost": {
 			"evidence": "MAPEDIT.1071 (the user, 2026-11-18, at Shrouded Forest 112245: \"east needs one proper icon, ocish camp icon likely\"): the way east from Shrouded Forest 112245 into the orc outpost (its hidden door through the Garbage Pile 112244) drawn as the orcs' skull gate (Entrance_Skull_Gate, meshy-entrances, installed). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-east)",
 			"origin": "hand",
