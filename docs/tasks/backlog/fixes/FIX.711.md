@@ -83,3 +83,7 @@ Branch fix/711-1225: land of a higher storey is cut only over a frame room at or
 ## Bugfixing 12-25: round 1 held by the main session
 
 35a05c01ee makes 154 spaces' raised land stand whole. Ost-in-Edhil is right in kind, but the stair at 13304 now runs into the raised ground, the face looks like flat earth, and in Moria 34290 the rock covers a room's arches and wall (storage/topics/bugfixing-1224b/711-before-after.png). Round 2: only under the open sky, the stair's corridor stays free, the frame's own rock face.
+
+## Taken over 2026-12-25
+
+Session 945cc9a8 gave this ticket to Bugfixing (its answers 9de172808ca6 and da24d22ba074). FIX.711: its branch fix/711-1225 is not to be landed again; round 2 on fix/711-higher-land-face-1225 narrows the user's Yes to land outdoors, which the user is to be told when it is shown. FIX.1719: joined on fix/1719-joined-1225 from 9c0b7f8a44 and cfb46a517a.
