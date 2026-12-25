@@ -5,11 +5,16 @@ status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Graphics"
 verification: {"visual": "Bree thatch roofs at 117089 and 117078 show laid courses and uneven wear with no hard rectangles; farm thatch at 11008 and 2390 unchanged"}
 topic_plan: "docs/plan/bree-finish.md"
 fast_check: "house_roof_detail_smoke"
 deep_check: "quick_gate --landing"
+implementers: ["79917765-c8e9-44ab-adaa-a9dacae0def8", "Graphics"]
+stage: "in-progress"
+branch: "feat/thatch-roofs-767-1224"
+worktree: "mume3d-thatch767"
+assignment: {"session": "79917765-c8e9-44ab-adaa-a9dacae0def8", "name": "Graphics", "machine": "archalpha", "worktree": "mume3d-thatch767", "branch": "feat/thatch-roofs-767-1224", "started": "2026-12-25T12:42:05Z"}
 ---
 
 # FEAT.767 — Bree's thatch roofs read as straw from playing height: courses, bundles and wear instead of one flat sheet with hard patches
