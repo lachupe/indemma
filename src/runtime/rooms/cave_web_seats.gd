@@ -30,6 +30,7 @@ const MOST: int = 8
 const MOST_TRIES: int = 40
 const TAKEN_MOST: float = 0.6
 const THICK_OFF_WALL: float = 0.2
+const STRAND_HEIGHTS: Array[float] = [1.0, 1.35, 1.7]
 const BOX: float = Grid.SIZE
 const BOX_LOW: float = -2.0
 const BOX_HIGH: float = 9.0
@@ -123,7 +124,10 @@ static func take(room: MapRoomView, spec: Dictionary, taken: Array[Vector3]) -> 
 		var position: Vector3 = seat["position"]
 		var out: Vector3 = seat["out"]
 		if not bool(spec.get("spans", false)):
-			position += out * THICK_OFF_WALL
+			var back: float = seat["back"]
+			if back > MIDDLE_GAP:
+				continue
+			position += out * (THICK_OFF_WALL - back)
 		if not area.clears_swing(position, radius) or PropSlots.in_stairwell(room, position, radius) \
 				or not PropSlots.unoccupied(position, radius, taken):
 			continue
@@ -315,11 +319,24 @@ func _measure() -> void:
 		tries += 1
 		var exact: Dictionary = _seat(candidate["from"], candidate["bearing"], float(candidate["position"].y) + EYE, candidate["floor"])
 		if not exact.is_empty() and not _crowded(exact["position"]):
+			exact["back"] = _back(exact)
 			seats.append(exact)
 	_points = PackedVector3Array()
 	_facing = PackedVector2Array()
 	_slices.clear()
 	_bins.clear()
+
+func _back(seat: Dictionary) -> float:
+	var bearing: int = seat["bearing"]
+	var from: Vector2 = seat["from"]
+	var way: Vector2 = _way(bearing)
+	var along := Vector2(-way.y, way.x)
+	var position: Vector3 = seat["position"]
+	var nearest: float = INF
+	for hung: Vector4 in ObjectVariety.COCOON_HANGING:
+		for up: float in STRAND_HEIGHTS:
+			nearest = minf(nearest, _cast(position.y + up, bearing, from + along * hung.x) + hung.z)
+	return nearest - (Vector2(position.x, position.z) - from).dot(way)
 
 func _crowded(at: Vector3) -> bool:
 	for seat: Dictionary in seats:
