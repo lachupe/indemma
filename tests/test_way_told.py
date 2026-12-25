@@ -27,6 +27,7 @@ def told(ends):
     ways = type("Ways", (), {})()
     ways.w = type("W", (), {})()
     ways.w.catalogue = CaveCatalogue({"7": {"up": ["2"], "down": ["3"]}})
+    ways.frame = lambda rid: rs.UNIT
     land_ways.checked(ways, ends, lines.append)
     return [line for line in lines if "stand in each other" in line]
 

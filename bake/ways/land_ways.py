@@ -55,6 +55,8 @@ def checked(ways, ends, say=print, project=None):
     refused = way_refusals.refused(ends, catalogue.exits_of, catalogue.rooms)
     if refused:
         raise Refused("; ".join(refused[:20]) + (" (and %d more)" % (len(refused) - 20) if len(refused) > 20 else ""))
+    for line in way_refusals.crowded(ends, ways):
+        say("ways on the land: two ways of one room stand in each other: %s" % line)
     nowhere = way_refusals.unfitted(ends)
     most = way_refusals.unfit_ceiling() if project is None else way_refusals.unfit_ceiling(project)
     for line in nowhere:
