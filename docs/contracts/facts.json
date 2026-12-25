@@ -11820,7 +11820,7 @@
    "sees": "what the map says of a room (its name, texts, words, place, server id) and of an exit (its flags, door, the rooms it leads to), read by room id or by room number, and that no reader holds a record it could change",
    "stage": "release world pack",
    "owner": "src/shared/map/room_table.gd",
-   "record": "data/world/map.var (bake/rooms/map_table.py, step 8m): the seed as the table's columns, taken where its head holds the hash of the seed being read, else the seed's text packed at the start; a world-pack output carried by the store push",
+   "record": "data/world/map.var (bake/rooms/map_table.py, step 8m): the seed as the table's columns, taken where data/world/manifest.json names the sum of the seed being read (inputs, arg:map) and of this file, else the seed's text packed at the start; a world-pack output carried by the store push",
    "readers": [
     "src/shared/map/map_catalogue.gd",
     "src/shared/map/map_layout.gd"
@@ -11830,6 +11830,11 @@
      "file": "bake/rooms/map_table.py",
      "of": "src/shared/map/room_table.gd",
      "parity": "tests/room_table_smoke.gd"
+    },
+    {
+     "file": "src/shared/map/map_seed.gd",
+     "of": "bake/shared/manifest.py",
+     "parity": "tests/room_table_parts_smoke.gd"
     }
    ],
    "forbid": [

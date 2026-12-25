@@ -422,8 +422,37 @@ func pack() -> Dictionary:
 		"text_of": _text_of}
 
 
-func take_file(path: String, seed: String) -> Dictionary:
+static func manifest_part(text: String, name: String) -> Dictionary:
+	var start: int = text.find("\n \"%s\": {" % name)
+	var end: int = text.find("\n }", start) if start >= 0 else -1
+	if end < 0:
+		return {}
+	var from: int = text.find("{", start)
+	var json := JSON.new()
+	if json.parse(text.substr(from, end + 3 - from)) != OK or not json.data is Dictionary:
+		return {}
+	return json.data
+
+
+static func not_of_seed(path: String, manifest: String, seed_sum: String) -> String:
+	var text: String = FileAccess.get_file_as_string(manifest) if FileAccess.file_exists(manifest) else ""
+	var map_sum: Variant = manifest_part(text, "inputs").get("arg:map")
+	var written: Variant = manifest_part(text, "outputs").get(BakeFolder.MAP_TABLE)
+	if not map_sum is String or not written is Dictionary:
+		return "%s is missing or damaged" % manifest
+	if map_sum != seed_sum:
+		return "%s says it was baked from another seed" % manifest
+	if (written as Dictionary).get("sha256") != FileAccess.get_sha256(path):
+		return "it is not the file %s records" % manifest
+	return ""
+
+
+func take_file(path: String, manifest: String, seed_sum: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
+		return {}
+	var refusal: String = not_of_seed(path, manifest, seed_sum)
+	if not refusal.is_empty():
+		print("%s is not taken, the seed's text is read: %s" % [path, refusal])
 		return {}
 	var file: CompressedFile = CompressedFile.read(path)
 	if not file.error.is_empty():
@@ -435,7 +464,7 @@ func take_file(path: String, seed: String) -> Dictionary:
 		push_error("%s is no room table: the next bake's step 8m writes it" % path)
 		return {}
 	var head: Dictionary = held
-	if head.get("version") != VERSION or head.get("seed") != seed:
+	if head.get("version") != VERSION:
 		return {}
 	var columns: Variant = parts[1] if parts.size() > 1 else null
 	if not head.has_all(HEAD_KEYS) or not columns is Dictionary or not _same_kinds(columns, pack()):

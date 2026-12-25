@@ -17,20 +17,23 @@ func run() -> void:
 		both_packers(seed_folder)
 	edits()
 	refused_files()
+	refused_seeds()
+	start_cost()
 	print("Room table parts smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
 func read_text(seed_folder: String) -> MapCatalogue:
 	var map := MapCatalogue.new()
 	var files: Dictionary[String, PackedByteArray] = MapSeed.read_files(seed_folder)
-	map.source_hash = MapCatalogue.seed_hash(files)
+	map.source_hash = MapSeed.sum(files, false)
 	check(map.read_text(files, Callable(), false), "%s: the text reads %s" % [seed_folder.get_file(), map.error])
 	return map
 
 func read_packed(seed_folder: String) -> MapCatalogue:
 	var map := MapCatalogue.new()
-	map.source_hash = MapCatalogue.seed_hash(MapSeed.read_files(seed_folder))
-	check(map.take_packed(seed_folder + ".var"), "%s: Python's file is of this seed" % seed_folder.get_file())
+	map.source_hash = MapSeed.sum(MapSeed.read_files(seed_folder), true)
+	check(map.take_packed(seed_folder + ".var", seed_folder + ".manifest.json"),
+		"%s: Python's file and its manifest are of this seed, by one formula" % seed_folder.get_file())
 	return map
 
 func both_packers(seed_folder: String) -> void:
@@ -81,19 +84,69 @@ func edits() -> void:
 
 func refused_files() -> void:
 	var good: String = SEEDS[0] + ".var"
-	var hash: String = MapCatalogue.seed_hash(MapSeed.read_files(SEEDS[0]))
-	refused(good, "0".repeat(64), "a file of another seed")
+	var hash: String = seed_sum(SEEDS[0])
 	for name: String in REFUSED:
 		var path: String = REFUSED_FOLDER.path_join(name + ".var")
 		check(FileAccess.file_exists(path), path + " is there")
-		refused(path, hash, "a file with %s" % REFUSED[name])
+		refused(path, manifest_for(path, hash), hash, "a file with %s" % REFUSED[name])
 	var damaged: String = test_path("damaged_room_table.var")
-	var file := FileAccess.open(damaged, FileAccess.WRITE)
-	file.store_buffer(Packed.last_damaged(FileAccess.get_file_as_bytes(good)))
-	file.close()
-	refused(damaged, hash, "a file with a damaged block")
-	check(not RoomTable.new().take_file(good, hash).is_empty(), "and the good file is taken")
+	write_bytes(damaged, Packed.last_damaged(FileAccess.get_file_as_bytes(good)))
+	refused(damaged, manifest_for(damaged, hash), hash, "a file with a damaged block")
+	check(not RoomTable.new().take_file(good, SEEDS[0] + ".manifest.json", hash).is_empty(), "and the good file is taken")
 
-func refused(path: String, hash: String, what: String) -> void:
+func refused_seeds() -> void:
+	var good: String = SEEDS[0] + ".var"
+	var manifest: String = SEEDS[0] + ".manifest.json"
+	var files: Dictionary[String, PackedByteArray] = MapSeed.read_files(SEEDS[0])
+	var edited: String = files.keys().back()
+	var text: PackedByteArray = files[edited].duplicate()
+	text.append_array("note x\n".to_utf8_buffer())
+	files[edited] = text
+	refused(good, manifest, MapSeed.sum(files, true), "a file of a seed with one edited room")
+	var hash: String = seed_sum(SEEDS[0])
+	refused(good, test_path("no_manifest.json"), hash, "a file without a manifest")
+	var cut: String = test_path("cut_manifest.json")
+	write_bytes(cut, FileAccess.get_file_as_bytes(manifest).slice(0, 60))
+	refused(good, cut, hash, "a file beside a damaged manifest")
+	refused(good, manifest_for(SEEDS[1] + ".var", hash), hash, "a file the manifest does not record")
+
+func seed_sum(seed_folder: String) -> String:
+	return MapSeed.sum(MapSeed.read_files(seed_folder), false)
+
+func manifest_for(path: String, map_sum: String) -> String:
+	var record: Dictionary = {"inputs": {"arg:map": map_sum}, "outputs": {BakeFolder.MAP_TABLE: {"sha256": FileAccess.get_sha256(path)}}}
+	var out: String = test_path("manifest_of_%s.json" % path.get_file().get_basename())
+	write_bytes(out, JSON.stringify(record, " ").to_utf8_buffer())
+	return out
+
+func write_bytes(path: String, bytes: PackedByteArray) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_buffer(bytes)
+	file.close()
+
+func refused(path: String, manifest: String, hash: String, what: String) -> void:
 	var rooms := RoomTable.new()
-	check(rooms.take_file(path, hash).is_empty() and rooms.is_empty(), what + " is not taken")
+	check(rooms.take_file(path, manifest, hash).is_empty() and rooms.is_empty(), what + " is not taken")
+
+func start_cost() -> void:
+	var manifest: String = BakeFolder.DATA.path_join(BakeFolder.MANIFEST)
+	var text: String = FileAccess.get_file_as_string(manifest)
+	check(RoomTable.manifest_part(text, "inputs").has("arg:map") and RoomTable.manifest_part(text, "outputs").has(BakeFolder.MAP_TABLE),
+		"the game reads the map's sum and the table's record out of the release's manifest")
+	var files: Dictionary[String, PackedByteArray] = MapSeed.read_files("res://data/map")
+	var started: int = Time.get_ticks_usec()
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	for name: String in files:
+		if not files[name].is_empty():
+			hashing.update(files[name])
+	hashing.finish()
+	var one_pass: int = Time.get_ticks_usec()
+	var seed: String = MapSeed.sum(files, true)
+	var summed: int = Time.get_ticks_usec()
+	var table: String = BakeFolder.DATA.path_join(BakeFolder.MAP_TABLE)
+	RoomTable.not_of_seed(table, manifest, seed)
+	if FileAccess.file_exists(table):
+		FileAccess.get_sha256(table)
+	print("Map check cost: one pass over the seed %d us, MapSeed.sum %d us, the manifest and the table's sum %d us" % [
+		one_pass - started, summed - one_pass, Time.get_ticks_usec() - summed])
