@@ -96,7 +96,7 @@ def compare(held, pairs, out):
         gap = np.clip(np.abs(left.astype(int) - right.astype(int)) * 8, 0, 255).astype(np.uint8)
         rows.append(np.concatenate([left, np.full((384, 8, 3), 255, np.uint8), right, np.full((384, 8, 3), 255, np.uint8), gap], 1))
     near = np.repeat(np.repeat(picture(b["near"][2 * y0:2 * y0 + 96, 2 * x0:2 * x0 + 96]), 4, 0), 4, 1)
-    rows.append(np.concatenate([near, np.zeros((384, 3 * 392 - 384, 3), np.uint8)], 1))
+    rows.append(np.concatenate([near, np.zeros((384, 3 * 384 + 16 - 384, 3), np.uint8)], 1))
     sheet = np.concatenate(rows, 0)
     os.makedirs(out, exist_ok=True)
     Image.fromarray(sheet).save(os.path.join(out, "sheet_cheap.jpg"), quality=92)
@@ -200,7 +200,10 @@ def main():
     for label, data in held.items():
         say("finished file %s: %d bytes" % (label, len(data)))
     pairs = {"base": ("base_c", "base_f"), "wild": ("wild_c", "wild_f"), "water": ("water_c", "water_f"), "full": ("full_c", "full_f")}
-    compare(held, {k: v for k, v in pairs.items() if v[0] in held and v[1] in held}, args.out)
+    try:
+        compare(held, {k: v for k, v in pairs.items() if v[0] in held and v[1] in held}, args.out)
+    except Exception as error:
+        say("compare failed: %r" % (error,))
 
 
 if __name__ == "__main__":

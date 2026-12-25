@@ -411,7 +411,16 @@ func draw_place(jobs: String, row: Dictionary) -> bool:
 			held.store_buffer(raw.get_data())
 			held.close()
 	print("far_tiles: %s drawn in %d ms, reduced in %d ms" % [row["name"], drawn - started, Time.get_ticks_msec() - drawn])
-	return DirAccess.rename_absolute(path + ".part", path) == OK
+	var renamed: bool = DirAccess.rename_absolute(path + ".part", path) == OK
+	if timed:
+		for at: int in range(draws.size()):
+			var begun: int = Time.get_ticks_usec()
+			rig.viewports[at].render_target_update_mode = SubViewport.UPDATE_ONCE
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			var shown_picture: Image = rig.viewports[at].get_texture().get_image()
+			print("far_tiles_pass: %s %s seq_ms=%.1f pixels=%d" % [row["name"], draw_names[at], float(Time.get_ticks_usec() - begun) / 1000.0, shown_picture.get_width() * shown_picture.get_height()])
+	return renamed
 
 func draw_row(jobs: String, row: Dictionary) -> bool:
 	if kind_of(row) != FAR:

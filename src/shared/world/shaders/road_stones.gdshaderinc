@@ -48,7 +48,6 @@ const float STREET_TONE_POWER = 2.2;
 vec3 street_stone_srgb(int kind) {
 	return kind == ROAD_STONES_COBBLES ? STREET_SETTS_SRGB : STREET_FLAGS_SRGB;
 }
-const float STREET_TONE_POWER = 2.2;
 vec3 street_tone(vec3 c) {
 	return pow(max(c, vec3(0.0)), vec3(STREET_TONE_POWER));
 }
