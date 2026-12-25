@@ -60,3 +60,7 @@ Drawn by MapRoof.build_kit_roof() with the piece rv1129_roof_square (Rivendell_R
 ## Cause
 
 Correction: most tiles that looked missing are there but wound inside out, and the normals were averaged across hard edges; only a few triangles were truly missing. Cured in the five rv1129 models by the install (tools/meshy_kit/close_gaps.py, weld and angle 40), not at load. Room 8056 wears the same rv1129_roof_square. The props pack must be pushed before the cure is seen.
+
+## Closing review 2026-12-25
+
+Correction: the fast check named hard_edges_smoke, deleted by cfe57df2be; the guard is tests/test_roof_pieces.py (fast_check field left as it was on the landed record). Condition met: main's props pack (store.json sha 7ac2742761, manifest at store 13505346) holds the five cured rv1129 roof models; the guard metrics pass on all five from main's assets (away-share at most 0.00017 below 0.001, hole share at most 0.00569 below 0.01). Pictures: v8056-play and v8015-play show even courses on the four slopes, no wedges. Review: storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md
