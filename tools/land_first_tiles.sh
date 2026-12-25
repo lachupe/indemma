@@ -28,10 +28,12 @@ if [[ "$mode" == new ]]; then
   code=$?
   rm -f "$OUT/work/pieces.sqlite"
   (( code == 0 )) || exit 3
+  rm -f assets/floors/land_look.dds assets/floors/land_slope.dds
   cp "$DDS/land_look.dds" "$DDS/land_slope.dds" assets/floors/ || exit 4
   ./run.sh --headless --import > "$OUT/import.log" 2>&1
   echo "land_first_tiles: import exit $?"
   grep -nE 'ERROR|SCRIPT ERROR|shader' -i "$OUT/import.log" | head -50
+  rm -f data/world/land_place.?.bin
   cp "$OUT"/place/land_place.?.bin data/world/ || exit 5
   ls -la data/world/land_place.?.bin assets/floors/land_look.dds assets/floors/land_slope.dds
   capture new
