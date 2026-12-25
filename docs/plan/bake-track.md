@@ -1,12 +1,64 @@
 ---
 status: current
-checked: 2026-12-15
+checked: 2026-12-25
 ---
 # The Bake track
 
 This plan tracks bake work, owners, migration status and verification. Each owner updates the rows
 affected by their change. Keep tooling and process changes here. Player-visible bugs stay with their
 group in [goals](goals.md), including bugs fixed in the bake.
+
+## Current plan, 2026-12-25
+
+Written by the new Bake session after taking over, at the user's word of 2026-12-25: "Revise the original plan, open and unfinished features, uncovered problems". Sources:
+`bake/recipe.py` on merge/bake-1225, the logs of package nb1225, the ledger. Where older sections differ, this one holds.
+
+### What the original plan reached
+
+- Of the bake's 45 steps three still start Godot: 8g, 8f and 8t. On 2026-12-12 it was nine of 26. 8g and 8f stay by decision (ADR 0350).
+- Most steps hand over pieces in the store. Step 5 still writes 39 files and 8t still reads whole world files.
+- Done in code and in every release since 2026-12-13, open only for the shared proof below: BAKE.110, BAKE.119 (first part), BAKE.124, BAKE.125, BAKE.126, BAKE.131, BAKE.132.
+- On main since the bake of 2026-12-23 (94a54c8496 names them): BAKE.103, BAKE.108, BAKE.156 and FIX.1559 as fixed; first parts of BAKE.106, BAKE.119, BAKE.149, BAKE.153, BAKE.164, BAKE.183. The ledger still calls the first four `baking`.
+- Not reached: a small edit in minutes (goal 3 names three). The last run of nb1225, resumed with part of its results kept, took 1,807 s: 8t 327, 5 311, 3 158, 7s 134, 7k 127, 8f 83, 12 (upload) 79, 8 74, 5h 71, 8s 61, 8u 60.
+- The larger loss is stopping: nb1225 stopped seven times between 05:51 and 08:49.
+
+### Order
+
+Split on the board, 2026-12-25 09:15 (f149124d9847): Bake holds the improvements and the content of the next bake with its merge (rows 2 to 9). Bake maintenance holds nb1225
+and every bake run, their reds, fixes and timings (row 1).
+
+| # | Work | Tickets | Done when |
+|---|---|---|---|
+| 1 | Finish nb1225: landing, the tests that waited for it, pictures of the changed places, the user's look. A release only on the user's word | FIX.1692, FIX.1568, FIX.1686 | landed, tests green, the user has looked |
+| 2 | The next bake (13:00 on 2026-12-25): the 14 reviewed map-edit branches, FIX.1296 first and FEAT.682 last. PERF.216 as a branch of its own, only if it meets the conditions given on the board. Whatever is not clean by 11:30 waits | FIX.1296, FIX.1298, FIX.1299, FIX.1302, FIX.1295, FIX.1301, FIX.1324, FIX.1390, FIX.1476, FIX.1364, FIX.1417, FIX.800, FIX.1251, FEAT.682, PERF.216 | landed |
+| 3 | Fewer stops: try the woken steps on a copy before the hand-over; a resume repeats no test that passed | BAKE.191, BAKE.171 | a package with at most one stop in the bake |
+| 4 | Wrong places on the map, one bake for all | FIX.1706, FIX.1707, FIX.1693, FIX.1694, FIX.1687, BAKE.147 | in the bake after the next, with pictures |
+| 5 | One proof on the real map: move one room, bake, compare with a clean bake, undo. It closes the finished work above and shows what is left of the queue tickets | BAKE.109, then BAKE.111, BAKE.112, BAKE.113, BAKE.114, BAKE.115, BAKE.116, BAKE.129 | equal files; the seconds of every step written down |
+| 6 | Close holes that could leave a wrong or stale world, before any alarm is made quieter | BAKE.184, BAKE.163, BAKE.161, BAKE.172, BAKE.143, BAKE.174, BAKE.192, BAKE.193 | each stops the bake by name or has a test |
+| 7 | Loading speed: the bake writes each wall's facts, the game only reads them. Performance builds the reading side | PERF.108 | the design agreed with Performance, then one bake |
+| 8 | Less repeated work, longest steps first | BAKE.190 (8t), BAKE.150 (3), BAKE.153 and BAKE.164 (5), BAKE.170, BAKE.157, BAKE.160, BAKE.119 second part, BAKE.152, BAKE.101 (upload) | seconds before and after in each ticket |
+| 9 | The rest of the rebuild: the last files between steps become pieces; bake results leave git | FEAT.586, BAKE.130, BAKE.146, BAKE.133, BAKE.134 | no step reads another step's file |
+
+BAKE.184 comes before BAKE.190: a narrower key for the room tiles could otherwise keep a stale tree.
+
+### Waiting
+
+- BAKE.128 (8t without Godot) is about 7,000 lines to match bit for bit. BAKE.190 brings the speed without it. It needs a price and the user's yes.
+- FIX.1553 (the shelf in the bakery's doorway) waits for House kit, by the user's word.
+- Parked by the user on 2026-12-23: BAKE.181, BAKE.182. Parked with a plan made: BAKE.188.
+- Four Rivendell rooms have no planned roof: 8047, 110120, 123230, 123231. House kit; 110120 hangs on FIX.1706.
+- For the user, not asked yet: may a table pick the exact model while the bake keeps kind, material, style and size (ADR 0331, 0493)? Recommended yes.
+
+### Uncovered while baking, now filed
+
+| Ticket | What |
+|---|---|
+| FIX.1707 | Troll Warrens: the hole from 109512 up to 109516 is about 6 off its climb |
+| BAKE.190 | One global change makes all 70,810 room tile families again: the longest step of the last run |
+| BAKE.191 | One command tries the woken steps on a copy before a hand-over |
+| BAKE.192 | The report of changed rooms misses town walls and gates |
+| BAKE.193 | The check of ledges beside water asks less than the rule that places them |
+| PERF.219 | The game reads a refused side file again on every lookup; slow tests on an old world, no harm to players |
 
 ## 1. The goal
 
@@ -60,7 +112,7 @@ and use a fresh target for cold comparisons. On unchanged replay keep the same i
 The coordinator collects the whole-map comparisons, replay and edit proofs for the batch. The folder landing
 itself needs no extra bake.
 
-## 3. Owners and main topics
+## 3. Owners and main topics (2026-12-15, history)
 
 | Topic | Owner session | Tickets | Branch | State |
 |---|---|---|---|---|
@@ -82,7 +134,9 @@ itself needs no extra bake.
 | Piece kinds declared per step, story cache, sea cells | Bug Fixes | FIX.990, FIX.982, FIX.1059 | fix/990-codex, fix/982-codex, fix/1059-codex | pkg29 |
 | Way rule fixes | Bug Fixes | FIX.1042, FIX.1024 | fix/1042-codex | Coordinate with the layout port |
 
-## 4. Status, step by step (2026-12-12)
+## 4. Status, step by step (2026-12-12, history)
+
+The steps as they are now: `python3 -m bake.tools.step_contract`.
 
 The [release step measurements](../current/bake-pipeline.md#the-release-steps-one-by-one-measured-2026-12-12)
 cover 26 steps from 1m through 10. Run times are rounded command times in a 3898 s cold `try-all` from an empty store.
@@ -147,7 +201,9 @@ Two private runs at `e9d819d698` moved the top of the tower (101424) and the bur
 | [BAKE.115](../tasks/backlog/bake/BAKE.115.md) · raw map and membership | Prove local scope across old and new neighbours, floors and frame boundaries. |
 | [BAKE.116](../tasks/backlog/bake/BAKE.116.md) · exporter code | Separate exporter edits from changes that truly require terrain work. |
 
-### Work, in order
+### Work, in order (2026-12-15, history)
+
+The order that holds is in [the current plan](#current-plan-2026-12-25).
 
 | Work | Owner | Tickets | State |
 |---|---|---|---|

@@ -1,5 +1,7 @@
 # The bake goal: where each step stands
 
+History, the state of 2026-12-11. The plan that holds is [the bake track](bake-track.md#current-plan-2026-12-25).
+
 The rule is [ADR 0328](../adr/archive/0328-the-bake-inputs-python-transformers-pieces-in-the-store-exporters-at-t.md) (the user, 2026-12-11):
 inputs, Python transformers, every intermediate as pieces in the store, every step resumable and per edit, binary files only from the
 exporters at the end, a step's code independent. The first state of each step comes from the read-only review of 2026-12-11
