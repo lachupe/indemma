@@ -58,6 +58,29 @@ class OneTable(unittest.TestCase):
                 self.assertLess(int(row["closed"]), len(row["models"]), mesh)
 
 
+    def test_a_short_family_exists_and_its_pairs_are_its_own(self):
+        families = side_variants.families()
+        for mesh, row in families.items():
+            if "short" in row:
+                self.assertIn(row["short"], families, mesh)
+                self.assertTrue(families[row["short"]]["linear"], mesh)
+        for mesh, row in families.items():
+            for long_model, short_model in row.get("pairs", {}).items():
+                self.assertIn(short_model, row["models"], mesh)
+                self.assertTrue(any(long_model in other["models"] for other in families.values() if other.get("short") == mesh), (mesh, long_model))
+            self.assertTrue(len(row.get("pairs", {})) < len(row["models"]) or not row.get("pairs"), "a short family keeps a model no line pairs: " + mesh)
+
+    def test_a_short_family_is_laid_like_its_long_one(self):
+        families = side_variants.families()
+        for row in families.values():
+            if "short" in row:
+                short = row["short"]
+                self.assertIn(short, sp.MESHES)
+                self.assertIn(short, sp.ALONG_MESHES)
+                self.assertIn(short, sp.GROW)
+                self.assertIn(short, sp.LONG_MESHES)
+
+
 class FenceRule(unittest.TestCase):
     def setUp(self):
         self.rule = side_variants.table()["rules"]["fence"]

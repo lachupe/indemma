@@ -105,9 +105,6 @@ def stays_wall(hidden, room, direction):
 
 
 def way_bearings(s, rooms, centre):
-    """[(bearing, outside room, stays plain wall)] of the compass ways into a socket: a member's compass exit to a room outside the socket, or,
-    for a socket of no members (AWAY), the bearing from the bed's centre to each room it is entered from (plain wall when the row's exit table
-    names that room's ways and all of them are HIDDEN: stays_wall())."""
     members = {i for i, place in s["rooms"].items() if place in ("on", "atop")}
     hidden = s.get("hidden")
     out = []
@@ -116,6 +113,8 @@ def way_bearings(s, rooms, centre):
             for direction, targets, flags in rooms[i]["exits"]:
                 if direction in BEARING and exit_rule.is_exit(flags):
                     out += [(BEARING[direction], t, stays_wall(hidden, i, direction)) for t in targets if t not in s["rooms"]]
+        return out
+    if s.get("seen_only"):
         return out
     for i in sorted(s["rooms"], key=int):
         if i in rooms:

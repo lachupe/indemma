@@ -36,6 +36,7 @@ def _clamp(value, low, high):
 def inside_stand(ctx, rid, direction, placed, side):
     if not placed or "at" not in placed or not ctx.laid.land_holds(rid):
         return placed
+    frame = ctx.frame(rid)
     result = dict(placed)
     at = placed["at"]
     spot = (F(at[0]), F(at[1]))
@@ -51,7 +52,7 @@ def inside_stand(ctx, rid, direction, placed, side):
     keep = grid.CELL_UNITS * 0.5 - STAND_EDGE
     spot = (_clamp(float(spot[0]), -keep, keep), _clamp(float(spot[1]), -keep, keep))
     result["at"] = [snapped(spot[0], 0.01), snapped(spot[1], 0.01)]
-    if not feature and not rs.clear_of_people(ws.stairwell_rect(direction, result)):
+    if not feature and not rs.clear_of_people(ws.stairwell_rect(direction, result, frame=frame), frame):
         return placed
     return result
 
