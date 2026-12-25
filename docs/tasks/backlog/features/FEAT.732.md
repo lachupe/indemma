@@ -6,7 +6,10 @@ priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"test": "test_play_server.py: stand-in keeper answers list/value/sell/buy, numbered items 2.helm work, pager pauses and continues"}
+topic_plan: "self"
+fast_check: "tests/test_play_server.py"
+deep_check: "tools/play_server.py check"
 ---
 
 # FEAT.732 — Play server: the stand-in MUME has a keeper who buys and sells, numbered things and a pager
