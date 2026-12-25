@@ -6,7 +6,7 @@ const FORNOST_PATH: String = "res://data/house_kit/fornost_crowns.json"
 const STREETS_PATH := "res://data/house_kit/street_widths.json"
 const RING_PATH := "res://data/house_kit/ring_houses.json"
 const OUTER_PATH: String = "res://data/house_kit/outer_crowns.json"
-const OUTER_FILES: Array[String] = [OUTER_PATH, "res://data/house_kit/outer/forts.json"]
+const OUTER_FILES: Array[String] = [OUTER_PATH, "res://data/house_kit/outer/forts.json", "res://data/house_kit/outer/hobbit.json"]
 const PLAIN_FOLDER: String = "res://data/house_kit/plain/"
 const HOBBIT_FOLDER: String = "res://data/house_kit/hobbit/"
 const PLAN_FOLDERS: Array[String] = [PLAIN_FOLDER, HOBBIT_FOLDER]
@@ -1289,12 +1289,18 @@ static func portal_leaf(icon: PortalIcon, src: Dictionary, piece: Dictionary, si
 		leaf.set_meta(HouseDoor.AXIS, part[4])
 
 
+static func leaf_count(kind: String, piece: Dictionary, width: float) -> int:
+	if not TypedRead.text(piece, "file").is_empty():
+		return 1
+	return DoorwayOpenings.leaves(kind, width)
+
+
 static func leaf_parts(src: Dictionary, piece: Dictionary, size: Vector3, pose: Transform3D) -> Array[Array]:
 	var made: Array[Array] = []
 	var kind := TypedRead.text(src, "leaf_kind")
 	if kind in ["", "none"]:
 		return made
-	var count := DoorwayOpenings.leaves(kind, size.x)
+	var count := leaf_count(kind, piece, size.x)
 	var hinge := _as_vec3(piece.get("pivot"))
 	var axis := _as_float(piece["axis"])
 	var across := pose.basis.x * axis

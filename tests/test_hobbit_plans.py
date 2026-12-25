@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import gzip
 import json
 import unittest
 from pathlib import Path
@@ -18,6 +19,15 @@ CLEAR = 1.2
 
 def plan_of(house):
     return json.loads((hobbit_plans.OUT / f"{house}.json").read_text(encoding="utf-8"))
+
+
+def outer_rows():
+    return json.loads(hobbit_plans.OUTER.read_text(encoding="utf-8"))["spaces"]
+
+
+def held_way(key):
+    with gzip.open(ROOT / "data" / "world" / "edges.json.gz", "rt", encoding="utf-8") as handle:
+        return json.load(handle)["sides"]["rows"][key]
 
 
 def points_of(house):
@@ -74,6 +84,33 @@ class HobbitPlans(unittest.TestCase):
             door = (whole[0] + whole[2]) / 2 - model * leaf["origin"][0]
             room = rects["mume:8490842" if house == "great-house" else "mume:10599586"]
             self.assertAlmostEqual(door, (room[0] + room[2]) / 2, places=6, msg=house)
+
+    def test_the_outer_rows_are_what_the_tool_writes(self):
+        held = {spec["space"]: hobbit_plans.outer_row(hobbit_plans.plan(TABLE, spec["plan"]), spec) for spec in ROWS["houses"].values() if "space" in spec}
+        self.assertEqual(held, outer_rows())
+
+    def test_a_house_at_a_front_stands_at_its_own_size_in_its_cell_with_its_door_on_its_side(self):
+        for space, row in outer_rows().items():
+            plan = plan_of(row["key"])
+            self.assertEqual(row["size"], plan["size"], space)
+            self.assertLessEqual(max(row["size"][0], row["size"][2]), grid.CELL_UNITS, space)
+            self.assertAlmostEqual(building_size.named_fit(row["size"][0], row["size"][2], row["size"]), 1.0, places=6, msg=space)
+            leaf = next(each for each in row["placements"] if each["part"] == "door_leaf")
+            sign = {"north": -1.0, "south": 1.0}[row["door_side"]]
+            self.assertGreater(sign * leaf["origin"][2], 0.0, space)
+            self.assertEqual(row["door_foot"], [leaf["origin"][0], 0.0, leaf["origin"][2]], space)
+            self.assertEqual(leaf["yaw"], {"north": 180.0, "south": 0.0}[row["door_side"]], space)
+
+    def test_a_house_at_a_front_hangs_on_the_way_the_world_holds(self):
+        for space, row in outer_rows().items():
+            held = held_way(row["way"])
+            self.assertEqual(held["drawer"], f"model:{space}")
+            self.assertEqual(row["leaf_kind"], held["leaf"]["kind"], space)
+            self.assertEqual(row["way_opening"], [held["opening"]["width"], held["opening"]["height"]], space)
+            faces = {face["room"]: face["dir"] for face in held["faces"].values()}
+            self.assertEqual(len(faces), 2, space)
+            self.assertTrue(set(row["rooms"]) <= set(faces), space)
+            self.assertEqual({faces[room] for room in row["rooms"]}, {row["door_side"]}, space)
 
     def test_the_two_great_windows_look_west(self):
         rows = [row for row in plan_of("great-house")["placements"] if row["part"] == "window_pane" and row["size"][0] > 1.3]

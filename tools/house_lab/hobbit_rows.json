@@ -1,5 +1,4 @@
 {
-	"_comment": "The hand rows of Michel Delving's three hobbit houses, prepared and not applied. They go into data/overlays/layout_hand.json once the game draws data/house_kit/hobbit plans; tests/test_hobbit_plans.py measures them against the rooms.",
 	"houses": {
 		"mayors-office": {
 			"plan": "great-house",
@@ -38,6 +37,12 @@
 				"to": "1881"
 			},
 			"space": "space:house-110144",
+			"way": "1881:south|110144:north",
+			"way_opening": [
+				2.95,
+				3.5
+			],
+			"leaf_kind": "plank",
 			"evidence": "110144 Pawn Shop, a small shop of its own at the street"
 		}
 	},
@@ -54,20 +59,6 @@
 			},
 			"mume:10599586": {
 				"house_model": "res://data/house_kit/hobbit/stone-hall.json"
-			}
-		},
-		"spaces": {
-			"space:house-110144": {
-				"model": "res://data/house_kit/hobbit/stone-cottage.json",
-				"portals": {
-					"mume:7180177 south": {
-						"claim": true,
-						"size": [
-							0.75,
-							0.5625
-						]
-					}
-				}
 			}
 		}
 	}

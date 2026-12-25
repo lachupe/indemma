@@ -11,6 +11,8 @@ from tools.house_lab import hobbit_parts, part_mesh
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "house_kit" / "hobbit"
+OUTER = ROOT / "data" / "house_kit" / "outer" / "hobbit.json"
+ROWS = Path(__file__).resolve().with_name("hobbit_rows.json")
 PART = "hobbit/"
 SPANS = {"great-house": (16.0, 32.0), "stone-hall": (16.0, 8.0), "stone-cottage": (12.0, 9.0)}
 PANE_BACK = 0.21
@@ -57,15 +59,44 @@ def plan(table, house):
             "doorways": ["front"], "faces": faces, "placements": rows}
 
 
+def turned(rows):
+    """The placements turned half a round about the plan's origin, so a door in the south front comes to stand in the north."""
+    made = []
+    for row in rows:
+        row = dict(row)
+        (x, y, z), row["yaw"] = row["origin"], round((row["yaw"] + 180.0) % 360.0, 1)
+        row["origin"] = rounded((-x, y, -z))
+        if "pivot" in row:
+            row["pivot"] = rounded((-row["pivot"][0], row["pivot"][1], -row["pivot"][2]))
+        made.append(row)
+    return made
+
+
+def outer_row(house, spec):
+    """The plan a space's portal draws at its front: `house` with its door on the side its spec names, hung on the way the spec holds."""
+    side = spec["door"]["side"]
+    placements = turned(house["placements"]) if side == "north" else house["placements"]
+    door = next(row for row in placements if row["part"] == "door_leaf")
+    return {"key": house["key"], "family": house["family"], "old": house["old"], "rooms": spec["rooms"], "way": spec["way"], "way_opening": spec["way_opening"],
+            "leaf_kind": spec["leaf_kind"], "door_side": side, "door_foot": [door["origin"][0], 0.0, door["origin"][2]], "low": house["low"],
+            "size": house["size"], "placements": placements}
+
+
 def main():
     parser = argparse.ArgumentParser(description="Writes the plans of the hobbit houses that rooms can name, from data/house_kit/hobbit_houses.json and the parts")
     parser.add_argument("--out", type=Path, default=OUT)
+    parser.add_argument("--outer", type=Path, default=OUTER)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     table = json.loads(hobbit_parts.TABLE.read_text(encoding="utf-8"))
     for house in SPANS:
         (args.out / f"{house}.json").write_text(json.dumps(plan(table, house), separators=(",", ":")) + "\n", encoding="utf-8")
         print(house)
+    held = json.loads(ROWS.read_text(encoding="utf-8"))["houses"]
+    spaces = {spec["space"]: outer_row(plan(table, spec["plan"]), spec) for spec in held.values() if "space" in spec}
+    args.outer.parent.mkdir(parents=True, exist_ok=True)
+    args.outer.write_text(json.dumps({"schema": "house-kit-outer-1", "spaces": spaces}, separators=(",", ":")) + "\n", encoding="utf-8")
+    print(*spaces)
 
 
 if __name__ == "__main__":
