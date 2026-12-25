@@ -11,10 +11,9 @@ topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_look_receipts tests.test_way_receipts tests.test_hand_field_answers"
 deep_check: "tests/test_hand_receipts_baked.py after the package bake"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-landed: "b03403ea10e0 2026-12-25"
-review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "b7d308cfa1", "verdict": "land", "check": ["test_look_receipts.py"], "remaining": "receipts seen in the baked world (hand_edits_hold_smoke after bake); merging fix/1300 leaves the imports key bake.edges.look_receipts twice in bake/folders.json", "source": "storage/verify-queue/review-repaired-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "b03403ea10e0 2026-12-25"}
+landed: "b7d308cfa191 2026-12-25"
 stage: "live"
-stage_note: "Missing to close: the rest of the work: receipts seen in the baked world (hand_edits_hold_smoke after bake); merging fix/1300 leaves the imports key bake.edges.look_receipts twice in bake/folders.json; a review of what landed (it judged b7d308cfa1, the work is b03403ea10e0) \u00b7 planned: measurement \u00b7 hand_receipts.json after the package bake holds one receipt for every line of the six look fields"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it) \u00b7 planned: measurement \u00b7 hand_receipts.json after the package bake holds one receipt for every line of the six look fields"
 ---
 
 # FIX.1296 — Door and wall look fields answer in the receipt book: door_looks, door_sizes, door_leaves, one_sided_doors, masonry, materials (FIX.832 child 3)

@@ -1,21 +1,20 @@
 ---
 id: "FIX.1295"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"measurement": "hand_receipts.json after the package bake holds one receipt for every line of the seven house fields; no hand house model unlaid without moved"}
 topic_plan: "self"
 fast_check: "unit test of the house receipts and the move"
 deep_check: "FIX.1294 after-bake check on the package bake"
-stage: "in-progress"
-branch: "fix/1295-house-receipts-1224"
-worktree: "mume3d-refix-f"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-f", "branch": "fix/1295-house-receipts-1224", "started": "2026-12-24T18:24:28Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "c1e27b0362", "verdict": "land", "check": ["test_hand_field_answers.py"], "source": "storage/verify-queue/review-repaired-1225.md", "held_by": ["indemma-reviewer-1225"], "answers": "test reads the wrapped RECEIPT_FIELDS with re.S; list equals receipt_fields()", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+landed: "c83237c52606 2026-12-25"
+landed_work: "c1e27b036264"
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "c1e27b0362", "verdict": "land", "check": ["test_hand_field_answers.py"], "source": "storage/verify-queue/review-repaired-1225.md", "held_by": ["indemma-reviewer-1225"], "answers": "test reads the wrapped RECEIPT_FIELDS with re.S; list equals receipt_fields()", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "c83237c52606 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FIX.1295 — House models moved and receipted: an unseated or plateless hand house model moves and notes moved, house_model and the house fields answer (FIX.832 child 2, slice b, ADR 0216)

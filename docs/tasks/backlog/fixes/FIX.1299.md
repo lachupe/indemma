@@ -1,22 +1,21 @@
 ---
 id: "FIX.1299"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"measurement": "hand_receipts.json after the package bake holds one receipt for every line of the land, water and plant fields"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "python3 -m unittest tests.test_land_receipts tests.test_way_receipts tests.test_hand_field_answers"
 deep_check: "tests/test_hand_receipts_baked.py after the package bake"
-stage: "in-progress"
-branch: "fix/1299-land-receipts-1224"
-worktree: "mume3d-refix-b"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-b", "branch": "fix/1299-land-receipts-1224", "started": "2026-12-24T18:18:56Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "a065a3782b", "verdict": "land", "check": ["test_land_receipts.py"], "source": "storage/verify-queue/review-repaired-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+landed: "04de24600e8d 2026-12-25"
+landed_work: "a065a3782b0d"
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "a065a3782b", "verdict": "land", "check": ["test_land_receipts.py"], "source": "storage/verify-queue/review-repaired-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "04de24600e8d 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FIX.1299 — Land, water and plant fields answer in the receipt book (FIX.832 child 6)

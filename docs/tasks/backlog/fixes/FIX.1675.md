@@ -1,21 +1,20 @@
 ---
 id: "FIX.1675"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"visual": "a way down's opening lies inside its plate"}
 topic_plan: "self"
 fast_check: "a rule test of the front stairs' plate"
 deep_check: "bake"
-stage: "in-progress"
-branch: "fix/1675-front-stairs-plates-1224"
-worktree: "mume3d-bf-1675"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1675", "branch": "fix/1675-front-stairs-plates-1224", "started": "2026-12-24T22:48:37Z"}
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b0b38a1bad", "verdict": "land", "check": ["test_front_stair_plates.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1675.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "b0b38a1bad88 2026-12-25"
+landed_work: "b0b38a1bad88"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b0b38a1bad", "verdict": "land", "check": ["test_front_stair_plates.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1675.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "b0b38a1bad88 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FIX.1675 — Front stairs: 299 of 373 ways down with a plate have their opening outside it, because the layout step writes them without fitting a plate

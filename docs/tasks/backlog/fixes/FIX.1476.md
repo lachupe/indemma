@@ -1,21 +1,21 @@
 ---
 id: "FIX.1476"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"scenario": "No stepped hole with blue showing through in the ground south-west of the building at 103155"}
 topic_plan: "self"
 fast_check: "ground test for the cause"
 deep_check: "game check at 103155 after landing and bake"
-stage: "in-progress"
-branch: "fix/1476-ground-hole-1224"
-worktree: "mume3d-refix-a"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-a", "branch": "fix/1476-ground-hole-1224", "started": "2026-12-24T18:10:53Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "def4d07af4", "verdict": "land", "check": ["test_shell_rock.py"], "remaining": "bake side_pieces and cave_shell, then look at 103155 (and 8438, 5588) for a slot at the cap rim; tests not run", "source": "storage/verify-queue/review-repaired-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+landed: "def4d07af4d2 2026-12-25"
+landed_work: "def4d07af4d2"
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "def4d07af4", "verdict": "land", "check": ["test_shell_rock.py"], "remaining": "bake side_pieces and cave_shell, then look at 103155 (and 8438, 5588) for a slot at the cap rim; tests not run", "source": "storage/verify-queue/review-repaired-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "def4d07af4d2 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: bake side_pieces and cave_shell, then look at 103155 (and 8438, 5588) for a slot at the cap rim; tests not run \u00b7 planned: scenario \u00b7 No stepped hole with blue showing through in the ground south-west of the building at 103155"
 ---
 
 # FIX.1476 — A stepped hole in the ground (blue shows through) south-west of the building at 103155

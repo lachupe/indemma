@@ -1,21 +1,21 @@
 ---
 id: "FIX.1729"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bake maintenance"
+owner: "unassigned"
 verification: {"test": "stairs_smoke green and red without the turn back"}
 topic_plan: "self"
 fast_check: "stairs_smoke"
 deep_check: "way_placement_smoke"
-stage: "in-progress"
-branch: "fix/stair-stretched-room-1225"
-worktree: "mume3d-wayframe"
-assignment: {"session": "29a42101-26b3-5da6-908d-7615aaec9d97", "name": "Bake maintenance", "machine": "archalpha", "worktree": "mume3d-wayframe", "branch": "fix/stair-stretched-room-1225", "started": "2026-12-25T12:45:36Z"}
 implementers: ["29a42101-26b3-5da6-908d-7615aaec9d97", "Bake maintenance"]
-review: {"reviewer": "fresh reviewer FIX.1729", "model": "sonnet", "day": "2026-12-25", "sha": "545404fa1eb2", "verdict": "land", "check": ["stairs_smoke"], "source": "storage/bake-review-1221/review-FIX1729.md", "topic": {}, "recorded_by": "29a42101-26b3-5da6-908d-7615aaec9d97"}
+landed: "545404fa1eb2 2026-12-25"
+landed_work: "71cebe3ea2be"
+review: {"reviewer": "fresh reviewer FIX.1729", "model": "sonnet", "day": "2026-12-25", "sha": "545404fa1eb2", "verdict": "land", "check": ["stairs_smoke"], "source": "storage/bake-review-1221/review-FIX1729.md", "topic": {}, "recorded_by": "29a42101-26b3-5da6-908d-7615aaec9d97", "landed": "545404fa1eb2 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: a review of what landed (2 commit(s) with changes after the judged 545404fa1eb2)"
 ---
 
 # FIX.1729 — The winding stair of the Last Homely House's northern entrance (105225) stands where people stand: stairs_smoke is red on main

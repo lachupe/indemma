@@ -1,21 +1,20 @@
 ---
 id: "FIX.1301"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"test": "tests/test_hand_receipts_baked.py passes on the new bake: every climb line and every space room's elevation line has one final receipt"}
 topic_plan: "self"
 fast_check: "tests/test_hand_receipts.py"
 deep_check: "tests/test_hand_receipts_baked.py after a bake"
-stage: "in-progress"
-branch: "fix/1301-climb-receipts-1224"
-worktree: "mume3d-refix-g"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-g", "branch": "fix/1301-climb-receipts-1224", "started": "2026-12-24T18:25:27Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "41873ffb5c", "verdict": "land", "check": ["test_hand_field_answers.py"], "source": "storage/verify-queue/review-repaired-1225.md", "held_by": ["indemma-reviewer-1225"], "answers": "climb added to RECEIPT_FIELDS; open_fields_max 53 to 52", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+landed: "e3c8ddc35b81 2026-12-25"
+landed_work: "41873ffb5c9e"
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "41873ffb5c", "verdict": "land", "check": ["test_hand_field_answers.py"], "source": "storage/verify-queue/review-repaired-1225.md", "held_by": ["indemma-reviewer-1225"], "answers": "climb added to RECEIPT_FIELDS; open_fields_max 53 to 52", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "e3c8ddc35b81 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FIX.1301 — The Godot layout answers the elevation lines of rooms in spaces: found.gd's hand section merged into the receipt book (FIX.832 child 8)

@@ -1,21 +1,20 @@
 ---
 id: "FIX.1439"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"scenario": "the CPU copy follows the shader's order, slack and the live ring0_step; a parity test with no tolerance passes over random cuts with tied heights at ring0_step 0.5, 1.0 and 2.0", "live": "the walker stands on the drawn ground at a cut line in ring 0 (one view at 5939 on land_mesh 1)"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "float_smoke part B at zero tolerance or a new parity test; land_codecs_smoke"
 deep_check: "one walk across a cut line"
-stage: "in-progress"
-branch: "fix/1439-refix-1224"
-worktree: "mume3d-refix-h"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-h", "branch": "fix/1439-refix-1224", "started": "2026-12-24T18:41:11Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "3b4558042d", "verdict": "land", "check": ["ring0_snap_parity_smoke"], "remaining": "the view of 5939 with land_mesh 1; the wording 'bit for bit' of ground.ring0_vertex in facts.json (heights have 1e-6 slack); parity far out on the map; the smoke once under Forward+; the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1439.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "3b4558042d77 2026-12-25"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "3b4558042d", "verdict": "land", "check": ["ring0_snap_parity_smoke"], "remaining": "the view of 5939 with land_mesh 1; the wording 'bit for bit' of ground.ring0_vertex in facts.json (heights have 1e-6 slack); parity far out on the map; the smoke once under Forward+; the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1439.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "3b4558042d77 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: the rest of the work: the view of 5939 with land_mesh 1; the wording 'bit for bit' of ground.ring0_vertex in facts.json (heights have 1e-6 slack); parity far out on the map; the smoke once under Forward+; the bake \u00b7 planned: scenario \u00b7 the CPU copy follows the shader's order, slack and the live ring0_step; a parity test with no tolerance passes over random cuts with tied heights at ring0_step 0.5, 1.0 and 2.0; live \u00b7 the walker stands on the drawn ground at a cut line in ring 0 (one view at 5939 on land_mesh 1)"
 ---
 
 # FIX.1439 — The CPU copy of ring 0's snapping is not the shader's: the walker's feet and the ground field can miss the drawn ground near cut lines

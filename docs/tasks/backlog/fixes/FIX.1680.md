@@ -1,21 +1,20 @@
 ---
 id: "FIX.1680"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Bugfixing"
+owner: "unassigned"
 verification: {"visual": "101639 is roofed and shaded; 101442 is not shaded as a whole roof"}
 topic_plan: "self"
 fast_check: "room_shade_smoke"
 deep_check: "landing gate and the picture"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
-stage: "handed-over"
-branch: "fix/bugfixing-joint-1225c"
-worktree: "mume3d-bf-joint"
-stage_note: "PLEASE LAND sent, or in the 13:00 bake"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/bugfixing-joint-1225c", "started": "2026-12-25T13:10:44Z"}
+landed: "452b469acecb 2026-12-25"
+landed_work: "4df96ab8612d"
+stage: "live"
+stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
 ---
 
 # FIX.1680 — Roofed rooms without a sun flag can still show the dark strip on their floor: the game cannot read whether their roof is whole

@@ -1,23 +1,22 @@
 ---
 id: "FIX.1251"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "unassigned"
 verification: {"visual": "Cave junction shell at 60833 renders in one consistent rock material instead of five patched materials"}
 topic_plan: "self"
 fast_check: "Focused cave shell material consistency rule test"
 deep_check: "quick_gate --landing + visual check"
-landed: "30d5847bcc40 2026-12-19"
 requests: ["4598f21b3d050e13d40302ef7f9716a5"]
-stage: "in-progress"
-branch: "fix/1251-refix-1224"
-worktree: "mume3d-refix-d"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-d", "branch": "fix/1251-refix-1224", "started": "2026-12-24T17:57:01Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification", "agy-ca702afd"]
-review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "eab1fa2129a8", "verdict": "land", "check": ["tile_store_smoke"], "source": "storage/verify-queue/review-repaired-1225.md", "held_by": ["indemma-reviewer-1225"], "answers": "origin/main merged; branch const renamed CAVE_TOP_SHADER, no duplicate; fades() and cuts() keep SCAN_SHADER and the cave top; stone arrays have one owner (RockMass), CaveShellDraw.pictures() reads it", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
+landed: "b481c94467dd 2026-12-25"
+landed_work: "eab1fa2129a8"
+review: {"reviewer": "indemma-reviewer-1225", "model": "claude-sonnet-5-6", "day": "2026-12-25", "sha": "eab1fa2129a8", "verdict": "land", "check": ["tile_store_smoke"], "source": "storage/verify-queue/review-repaired-1225.md", "held_by": ["indemma-reviewer-1225"], "answers": "origin/main merged; branch const renamed CAVE_TOP_SHADER, no duplicate; fades() and cuts() keep SCAN_SHADER and the cave top; stone arrays have one owner (RockMass), CaveShellDraw.pictures() reads it", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec", "landed": "b481c94467dd 2026-12-25"}
+stage: "shots"
+stage_note: "landed 2026-12-25; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply \u00b7 Missing to close: the picture check (the request stores a camera)"
 ---
 
 # FIX.1251 — A cave junction's shell is drawn in five different materials (60833 Junction in the Chasm Trail)
