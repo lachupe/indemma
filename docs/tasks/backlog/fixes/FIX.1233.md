@@ -131,3 +131,7 @@ Checked again by the verification session on the pictures of main 8cbc59f499 (th
 ## Verification 2026-12-25: failed
 
 The landing 103a4ca85370 names it in a `Fixes:` trailer, but its rooms (118101) printed the same before and after the package (tools/room_changes.py show FIX.1233): an unchanged room cannot pass, so it is open again.
+
+## Bugfixing 2026-12-25
+
+Cured in main by a64dadc7a9 (in the shipped cave shell of 10:15): 104838's way down is an open pit in the picture (57 per cent covered before, 0 now). Known cave ways down covered over 90 per cent: 16 before, 0 now. Left: 116245 a 16 per cent sliver; 60847 and 120026 are water ways. A rule test (tests/test_way_records_shipped.py) follows on fix/1233-yew-way-down-1225 @ 58914f21f1.
