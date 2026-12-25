@@ -520,8 +520,8 @@ static func to_side(root: LocalSpaceRoot, origin: Vector3i) -> bool:
 		var tangent: Vector3 = in_room.basis.z if side % 2 == 0 else in_room.basis.x
 		var reach: float = maxf(tangent.length() * Grid.SIZE * 0.5 - box.size.x * 0.5 - SIDE_BACK, 0.0)
 		move.x = clampf(middle - line.x, -reach, reach) - (middle - line.x)
-	# A waymark or a thicket walks nowhere to meet the land: the bake lays the land for it at its own place (marker_floor()).
-	if not icon.kind in INSET_ICONS and not icon.kind in MARKERS and layout.ground != null and active == MapLayout.WORLD:
+	# A waymark or a thicket with the bake's row walks nowhere to meet the land: the bake laid the land for it there (marker_floor()).
+	if not icon.kind in INSET_ICONS and not row.has("back") and layout.ground != null and active == MapLayout.WORLD:
 		var across: float = box.get_center().x + move.x
 		var half: float = minf(box.size.x * 0.5, INSET_HALF)
 		var land := func(x: float, z: float) -> float:

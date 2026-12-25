@@ -170,6 +170,8 @@ func judge(node: Node3D, label: String) -> void:
 			var wanted: float = level if footing == Placement.Footing.INTO_FACE and not is_nan(level) else under.y - Placement.LEVEL_SINK
 			if bool(meta.get("close_air", false)) and wanted > under.x and wanted - under.x <= Placement.FOOT_LEAST:
 				wanted = under.x
+			if bool(meta.get("no_foot", false)):
+				wanted = minf(wanted, under.x)
 			if absf(base - wanted) > TOLERANCE:
 				off.append("%s %s: base %.3f, wanted %.3f (ground %.2f..%.2f)" % [label, Placement.NAMES[footing], base, wanted, under.x, under.y])
 			elif node is PortalIcon and not node.has_meta(BuildingFront.META) and not node.has_meta(CaveMouth.WATER) \
