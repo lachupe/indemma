@@ -5,11 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"
 verification: {"scenario": "crowd_smoke charmed_beside_its_owner: the troll keeps our side 11 s after the last blow, and stands with the ally when the player only watches"}
 topic_plan: "self"
 fast_check: "tests/crowd_smoke.gd"
 deep_check: "friend_sides_smoke, friends_fight_smoke, combat_smoke, fight_wells_smoke"
+implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
+stage: "in-progress"
+branch: "fix/1728-charmed-keeps-side"
+worktree: "mume3d-combat1728"
+assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat1728", "branch": "fix/1728-charmed-keeps-side", "started": "2026-12-25T21:31:00Z"}
 ---
 
 # FIX.1728 — A charmed mob outside the group changes sides in a fight when the player's blow runs out
