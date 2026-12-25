@@ -68,6 +68,9 @@ data/mapedit_requests/
 
 /assets/floors/*.dds.uid
 
+# The land file in one piece, as worlds before its four parts left it here.
+/data/world/land_place.bin
+
 # STORE-PACKS: made by `tools/store.sh gitignore` from tools/store_check.py PACKS. Kept in indemma-store,
 # named in data/store.json "packs", put here by tools/store.sh pull (docs/setup.md "The shared store").
 /data/world/cave_shell.bin
