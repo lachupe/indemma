@@ -148,3 +148,7 @@ House: the plot designs (data/house_kit/plots/*-50x100-*) need a half cell (8 m)
 ## Spec split, 2026-12-25 (House kit)
 
 The first apply stopped: room 119733 was still read in space:tranquil-garden when the room line was checked, because the rejection was in the same spec. The rejection is now its own spec (hand-20261225-fornost-home-911-space) applied first; the rooms follow.
+
+## Applied, 2026-12-25 (House kit; NOT SEEN, needs the bake)
+
+Applied on the rented machine (specs hand-20261225-fornost-home-911-space, then hand-20261225-fornost-home-911; the space entry needed --force: its evidence belonged to the old legend-homes spec). Result in the layer: 119733 a town room at 214.6875,-12 size 0.375 x 1; 3851 at 215.1875,-12 size 0.625 x 1; space:tranquil-garden rejected; ways unchanged; check lists the same 3 unmet exits as before (3852 north and up, 4020 down), none new. The garden's old cell was the shaft; the cliff foot now stays at x 214.5 (course_cliffs takes the nearest ground room's edge: the garden's own west edge). House: none fits a 6 m strip (plot designs need a half cell, 8 m); no lean-to exists as a plain hand row; so the garden keeps low walls north and south and its words, no building. Pond (FIX.1652): not a plain hand row, left. The bake must show: the cliff unbroken behind the garden, no brown shaft, no floating lines, the gate/way from 3851 west still walkable both ways, the garden's inside seeing cliff and town.
