@@ -16,35 +16,40 @@ func run() -> void:
 		if map.drawn(id):
 			ids.append(id)
 	print("PROBE rooms %d, processors %d, load %.1f" % [ids.size(), OS.get_processor_count(), machine_load()])
-	var walls := WallColumns.new()
-	walls.lay_out(ids)
-	var made: Array[RoomWalls] = []
-	turn(300)
-	var one_frame: int = Time.get_ticks_usec()
-	turn(300)
-	print("PROBE frame work alone: %d ms" % [(Time.get_ticks_usec() - one_frame) / 1000])
-	var began: int = Time.get_ticks_usec()
-	for id: String in ids:
-		made.append(ShellFacts.of(map, overlay, id, buildings))
-	print("PROBE serial: %d ms" % [(Time.get_ticks_usec() - began) / 1000])
-	var keeping: int = Time.get_ticks_usec()
 	for k: int in ids.size():
-		walls.keep(ids[k], made[k])
-	print("PROBE WallColumns.keep of all: %d ms, %d sides, %d floors, %d owns" % [(Time.get_ticks_usec() - keeping) / 1000,
-		walls._sides.held.size(), walls._floors.held.size(), walls._owns.held.size()])
-	var form: Dictionary = {"ids": walls._ids, "side_at": walls._side_at, "toward": walls._toward, "deck_ways": walls._deck_ways,
-		"floor_at": walls._floor_at, "own_at": walls._own_at, "sides": walls._sides.held, "floors": walls._floors.held, "owns": walls._owns.held}
-	var raw: PackedByteArray = var_to_bytes(form)
-	var squeezed: PackedByteArray = raw.compress(FileAccess.COMPRESSION_ZSTD)
-	var reading: int = Time.get_ticks_usec()
-	var back: Dictionary = bytes_to_var(squeezed.decompress(raw.size(), FileAccess.COMPRESSION_ZSTD))
-	print("PROBE finished table: %d bytes, %d packed, read back in %.1f ms, %d sides" % [raw.size(), squeezed.size(),
-		(Time.get_ticks_usec() - reading) / 1000.0, (back["sides"] as Array).size()])
+		one(k)
+	for again: int in 3:
+		for tasks: int in [3, 4, 5, 7, 10, -1]:
+			as_game(tasks, 512, 0)
 	for again: int in 2:
-		for tasks: int in [2, 4, 6, 8, 11, -1]:
-			for size: int in [128, 1024]:
-				framed(tasks, size)
+		for tasks: int in [4, 7, -1]:
+			for size: int in [128, 512]:
+				as_game(tasks, size, 100)
 	end_test(0)
+
+func as_game(tasks: int, size: int, frame_ms: int) -> void:
+	var began: int = Time.get_ticks_usec()
+	var frames: int = 0
+	var next: int = 0
+	var group: int = -1
+	while next < ids.size() or group >= 0:
+		var at: int = Time.get_ticks_msec()
+		while true:
+			if group >= 0:
+				if not WorkerThreadPool.is_group_task_completed(group):
+					break
+				WorkerThreadPool.wait_for_group_task_completion(group)
+				group = -1
+			if next >= ids.size():
+				break
+			var from: int = next
+			next += size
+			group = WorkerThreadPool.add_group_task(func(k: int) -> void: one(from + k), mini(size, ids.size() - from), tasks, true, "probe")
+		turn(300)
+		OS.delay_msec(maxi(0, frame_ms - (Time.get_ticks_msec() - at)))
+		frames += 1
+	print("PROBE as the game, %d workers, batches of %d, frames of %d ms: %d ms, %d frames, load %.0f" % [tasks, size, frame_ms,
+		(Time.get_ticks_usec() - began) / 1000, frames, machine_load()])
 
 func framed(tasks: int, size: int) -> void:
 	var began: int = Time.get_ticks_usec()
