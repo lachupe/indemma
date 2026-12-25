@@ -71,3 +71,7 @@ Performance, 02:06: the user approved baking the walls' facts: 'Yes, align with 
 ## Measured and proposed form, 2026-12-25 (Performance)
 
 ShellFacts.of over the whole map, 29,987 drawn rooms, headless: 28 s on one thread, 12-24 s in frames on a pool of 14 (rented machine, busy: rough). The laptop's 100 s stays inferred. The cost is 1.77 million lookups, not reading the rows (each decoded about once, 4 of 27 s). Proposed form: what the game holds afterwards, WallColumns (src/runtime/rooms/wall_columns.gd): sorted ids, side_at, toward and deck_ways (4 a room), floor_at, own_at, and three lists of different records: 9,659 sides, 944 floors, 137 owns. As one var with zstd: 17.4 MB raw, 782 KB packed, read back in 112 ms. The reader fills WallColumns from the file and remakes only rooms with found ways or listed openings. To settle in the design: ADR 0464 rule 7 (never decode a table) by the letter, columns packed and only the three lists decoded, or an exception. The counts are from the test's map state, not from all unfound. Notes: storage/perf/bree-1225/wall-facts-reads.md; probe branch probe/baked-reads-1225, never lands.
+
+## Measured and proposed form, 2026-12-25 (Performance)
+
+Correction 02:51: 3 to 14 workers make no measurable difference to ShellFacts.of (17-21 s on average, runs differ by up to 12 s), so there is no quick fix on the game's side. PERF.218 logs the laptop's true time for this phase from its next start.
