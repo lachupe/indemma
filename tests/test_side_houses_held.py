@@ -1,4 +1,4 @@
-"""A hand line's `held_by` "house" (FIX.1632; bake/side_plan/side_hand.py held_sides(), check_housed()): a house of the room fills the side, so the side
+"""A hand line's `held_by` "house" (FIX.1632; bake/side_plan/side_hand.py held_sides(), check_housed_rooms(), check_housed_ways()): a house of the room fills the side, so the side
 stage lays no piece of its own on it, yet the side stays closed as the line's kind, held for a reason the checks name. Rules over made-up rooms.
 
     python3 -m unittest tests.test_side_houses_held
@@ -58,11 +58,15 @@ class Read(unittest.TestCase):
 
     def test_an_unknown_room_or_a_way_stops_the_bake(self):
         with self.assertRaises(sh.HandLineError):
-            sh.check_housed({("zz", "north"): "x"}, ROOMS, {}, {})
+            sh.check_housed_rooms({("zz", "north"): "x"}, ROOMS)
         way = {"key": "a:east|b:west", "kind": "opening", "exit_a": True, "exit_b": True}
         with self.assertRaises(sh.HandLineError):
-            sh.check_housed({("a", "east"): "x"}, ROOMS, {way["key"]: way}, {("a", "east"): way["key"]})
-        sh.check_housed({("a", "north"): "x"}, ROOMS, {}, {})
+            sh.check_housed_ways({("a", "east"): "x"}, {way["key"]: way}, {("a", "east"): way["key"]})
+        sh.check_housed_rooms({("a", "north"): "x"}, ROOMS)
+
+    def test_a_side_of_another_pass_stops_no_pass(self):
+        sh.check_housed_ways({("in_a_frame", "north"): "x"}, {}, {})
+        laid(["in_a_frame"])
 
     def test_the_shipped_lines_read_and_name_rooms_the_map_has(self):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

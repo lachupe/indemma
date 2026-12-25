@@ -7,6 +7,7 @@ import json
 import math
 import struct
 import unittest
+import unittest.mock
 import zlib
 
 import numpy as np
@@ -106,6 +107,30 @@ class Frames(unittest.TestCase):
         composed = {k: rec for r in sf.lay_frames(base, table) for k, rec in r["result"]["composed"].items()}
         self.assertEqual(composed["s0r1:north|"].get("blocker"), "ruined_wall")       # MAPEDIT.750, 914: the frames read no hand line before
         self.assertNotEqual(composed["s0r0:north|"].get("blocker"), "ruined_wall")
+
+    def test_a_side_a_house_fills_and_a_hands_model_count_in_a_frame(self):
+        table, facts = frame_table(n=3, storeys=(0,))
+        base = pw.make_world(facts)
+        base["hand_sides"] = {(r, "north"): ("drystone_wall", "line") for r in facts}
+        held, handed = ("s0r0", "north"), ("s0r2", "north")
+        seen = []
+        real = sp.lay_stone_wall
+
+        def spied(*args, **more):
+            seen.append(sp.PLACES)
+            return real(*args, **more)
+
+        for housed in (True, False):
+            base["places"] = {"desolation": {}, "people": {}, "hand": {handed: "tharbad_low_wall"}, "housed": {held: "line"} if housed else {}}
+            with unittest.mock.patch.object(sp, "lay_stone_wall", spied):
+                result, = [f["result"] for f in sf.lay_frames(base, table)]
+            self.assertEqual(result["failures"]["T0"], [])
+            self.assertEqual(result["held"].get("s0r0:north|") == sp.HOUSE_HELD, housed)
+            self.assertEqual(bool(result["pieces"].get("s0r0:north|")), not housed)
+            self.assertTrue(result["pieces"]["s0r1:north|"])
+            self.assertTrue(result["pieces"]["s0r2:north|"])
+        self.assertTrue(seen)
+        self.assertTrue(all(p["hand"] == {handed: "tharbad_low_wall"} for p in seen))
 
     def test_a_frame_of_an_elven_town_with_a_low_edge_stands_its_own_low_wall(self):
         table, facts = frame_table(n=4, storeys=(0,))

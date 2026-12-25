@@ -1010,7 +1010,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
     together = stretches.drawn_together(world)
     housed = (world.get("places") or {}).get("housed") or {}
     face_key = {face: k for k in by_key for face in side_key.sides_of(k)}
-    side_hand.check_housed(housed, world["rooms"], by_key, face_key)
+    side_hand.check_housed_ways(housed, by_key, face_key)
     for key, rec in list(sides.items()):
         e = by_key.get(key)
         if housed and e and not rec.get("same_as") and (faces := side_key.sides_of(key)) and all(f in housed for f in faces):
@@ -2370,6 +2370,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     world["open_world"], world["kit_ways"] = True, sk.named_ways()
     from bake.side_pieces import side_variants
     world["places"] = side_variants.places_of(world.get("desolation"), people, overlays_dir)
+    side_hand.check_housed_rooms(world["places"]["housed"], set(world["rooms"]) | {rid for f in (table.get("frames") or {}).values() for rid in f["rooms"]})
     result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(folder), sb.steps_of(out_dir), memo), world, edges, doc, ground)
     framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (folder, frames_to or out_dir), ground, memo, shell)
     result["way_through"] = through
