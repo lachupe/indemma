@@ -24,6 +24,7 @@ const NATURAL: String = WayShape.FINISH_NATURAL
 const ROUGH: String = WayShape.FINISH_ROUGH
 const FINISHED: String = WayShape.FINISHED
 
+const PLANK_LIDS: Array[String] = ["trapdoor", "hatch"]
 const FINISH: String = "way_finish"
 const SEED: String = "mouth_seed"
 const TOPS: String = "mouth_tops"
@@ -92,11 +93,19 @@ static func stand_in_lid(anchor: Dictionary) -> bool:
 static func stamped(view: MapRoomView, direction: String, anchor: Dictionary) -> Dictionary:
 	var out: Dictionary = anchor.duplicate()
 	out[FINISH] = WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock())
+	if out[FINISH] == NATURAL and direction == "down" and planked(view, anchor):
+		out[FINISH] = FINISHED
 	out[SEED] = seed_of(view.id, direction)
 	out[OPEN_AIR] = open_air(view.catalogue_of(), view.id, direction, anchor)
 	out.merge(tree_of(view.catalogue_of(), view.id, direction), true)
 	out[DECK] = view.aloft
 	return out
+
+static func planked(view: MapRoomView, anchor: Dictionary) -> bool:
+	if not bool(anchor.get("way_door", false)) or WayShape.shell_cut(anchor):
+		return false
+	var lid: Dictionary = WayLid.lid_of(view, "down")
+	return str(lid.get("leaf", "")) in PLANK_LIDS and str(lid.get("found_leaf", "")).is_empty()
 
 static func free_standing(anchor: Dictionary) -> bool:
 	if str(anchor.get("branch", "")) == "free":

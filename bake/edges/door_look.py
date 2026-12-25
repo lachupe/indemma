@@ -53,6 +53,7 @@ BUILT_LEAVES = ("plank", "kit", "pair", "timber_gate", "slab")
 SURFACE_GROWTH = "moss|lichen|algae|fung|mou?ld|slime"
 OWN_CONCEALING = ("cloth", "furniture")
 BANK_LEAVES = ("heap", "boulder")
+PLANK_LIDS = ("hatch", "trapdoor")
 GATE_LEAVES = ("field_gate", "palisade_gate")
 ARCH_FORMS = (("small", r"\b(?:small|low)\s+arch(?:way)?\b"),
               ("carved", r"\barch(?:way)?\b[^.;]{0,60}\bcarv\w*|\bcarv\w*[^.;]{0,60}\barch(?:way)?\b"))
@@ -476,6 +477,9 @@ def found_of(facts, leaf, by):
     if family == "rock" or cover == "rocks":
         by["found_leaf"] = "D4: a boulder of the bank round it"
         return {"leaf": "boulder", "material": "rock"}
+    if leaf in PLANK_LIDS and not facts.get("in_rock", False):
+        by["found_leaf"] = "FIX.1655: a %s in a floor or in the ground is a lid of planks: found, it stays itself (PLANK_LIDS)" % leaf
+        return {}
     if leaf in GATE_LEAVES:
         by["found_leaf"] = "D4: a %s is a gate in its fence, no face of rock: found, it stays itself (GATE_LEAVES)" % leaf
         return {}

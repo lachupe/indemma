@@ -291,6 +291,12 @@ floors do, within `FLOORS_MEET`, whatever their storeys and the word of their ex
 *Held by* `tests/test_hillside.py`, `tests/test_way_placement.py`, `tests/test_hand_exits_meet.py`, `tests/test_overlay_check.py`, `tests/town_hillside_smoke.gd`.
 *From* FEAT.763.
 
+**5.16 The words name the way, never the view.** The kind of a way up or down is read from the rooms' sentences. A shape the land has as well (a slope, a climb) does not count in a clause about the distance or the horizon. A walked way with a door in the floor opens
+the floor only as wide as its lid (`under_door` in `data/props/way_shapes.json`), in the bake and in the game alike. A hidden lid of planks stays planks when it is found; it is a face of rock only where the room above it is natural rock underground.
+*Held by* `tests/test_way_kinds.py`, `tests/test_way_shapes.py`, `tests/test_edges_door_look.py`, `tests/way_openings_smoke.gd`.
+*From* FIX.1655, 0504.
+*Hand-over.* Steps woken: 3 (door look and doors), 3l and 3r, 5 and 5h, 6c, 6e, 6w, 7k, 7p, 7v, 8 and 8s, 8w (by `bake/edges/door_look.py`, `bake/edges/doors.py`, `bake/shared/way_shape.py`, `bake/ways/kinds.py`, `data/props/way_shapes.json`). Outputs that must stay equal: every room, edge and way whose way has no door in the floor, and every hidden lid that already reads as planks. Outputs that change: the baked door of a walked way under a door (the lid in 1880 above 3306 becomes planks, not a found face of rock) and the opening of that way, now as wide as its lid.
+
 ## 6. Edits made by hand
 
 **6.1 An edit counts everywhere right after it is made.** A place, a size, a frame or a space that a person gives stands in one file,

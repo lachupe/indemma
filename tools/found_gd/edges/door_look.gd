@@ -10,6 +10,7 @@ const MADE_LOOKS: Array[String] = ["growth", "rock", "ground", "fence", "log", "
 	OverlaySchema.DOOR_LOOK_ROCKDOOR]
 const HEAP_NAMES: String = "(rocks|boulders|rubble|rockslide|rockfall|debris|scree|stones|pebbles|piles?|garbage|bones|detritus|collapse)$|^(rubble|rockslide|rockfall|loose|crumbled)"
 const BANK_LEAVES: Array[String] = ["heap", "boulder"]
+const PLANK_LIDS: Array[String] = ["hatch", "trapdoor"]
 const GATE_LEAVES: Array[String] = ["field_gate", "palisade_gate"]
 const LOG_LENGTH := Vector2(9.0, 11.5)
 const LOG_THICK := Vector2(1.0, 1.35)
@@ -509,6 +510,9 @@ static func found_of(facts: Dictionary, by: Dictionary, leaf: String = "") -> Di
 	if family == "rock" or cover == "rocks":
 		by["found_leaf"] = "D4: a boulder of the bank round it"
 		return {"leaf": "boulder", "material": "rock"}
+	if leaf in PLANK_LIDS and not bool(facts.get("in_rock", false)):
+		by["found_leaf"] = "FIX.1655: a %s in a floor or in the ground is a lid of planks: found, it stays itself (PLANK_LIDS)" % leaf
+		return {}
 	if leaf in GATE_LEAVES:
 		by["found_leaf"] = "D4: a %s is a gate in its fence, no face of rock: found, it stays itself (GATE_LEAVES)" % leaf
 		return {}

@@ -192,7 +192,11 @@ def hole(anchor, project=PROJECT):
     if cut == "rect":
         return rect(row["rect"])
     if cut == "front":
-        return rect((-float(whole[0]) / 2.0, -back + float(row["front"]), float(whole[0]), float(whole[1]) - float(row["front"])))
+        wide, deep = float(whole[0]), float(whole[1]) - float(row["front"])
+        lid = row.get("under_door", {}) if anchor.get("way_door", False) else {}
+        if lid:
+            wide, deep = min(wide, float(lid["width"])), min(deep, float(lid["depth"]))
+        return rect((-wide / 2.0, -back + float(row["front"]), wide, deep))
     if cut == "none":
         return (F(0.0), F(0.0), F(0.0), F(0.0))
     return (-whole[0] / F(2.0), -whole[1] / F(2.0), whole[0], whole[1])
