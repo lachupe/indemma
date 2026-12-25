@@ -1,11 +1,17 @@
 #ifndef GROUND_PICTURES_INCLUDED
 #define GROUND_PICTURES_INCLUDED
 
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
+
 const vec3 COVER_LUMA = vec3(0.2126, 0.7152, 0.0722);
 
 vec3 cover_mean(int layer) {
 	int at = clamp(layer, 0, COVER_LAYER_COUNT - 1) * COVER_LAYER_WIDTH;
 	return vec3(cover_table(COVER_LAYER_ROW, at), cover_table(COVER_LAYER_ROW, at + 1), cover_table(COVER_LAYER_ROW, at + 2));
+}
+
+vec3 cover_mean_drawn(int layer) {
+	return srgb_in(cover_mean(layer));
 }
 
 const float GS_BLEND_DEPTH = 0.18;
