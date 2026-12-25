@@ -12,11 +12,12 @@ topic_plan: "docs/plan/testing-track.md"
 fast_check: "tests/window_place_popup_smoke.gd"
 deep_check: "No extra deep check beyond window_place_popup_smoke"
 track: "Testing track"
-implementers: ["Testing track", "fix-1752"]
 stage: "handed-over"
 branch: "fix/1752-popup-autowrap-size"
 worktree: "mume3d-fix-1752"
 assignment: {"session": "fix-1752", "name": "fix-1752", "machine": "archalpha", "worktree": "mume3d-fix-1752", "branch": "fix/1752-popup-autowrap-size", "started": "2026-12-25T22:04:59Z"}
+implementers: ["Testing track", "fix-1752", "indemma-fixer subagent 352b0c40"]
+review: {"reviewer": "indemma-reviewer subagent 5e0e950b", "day": "2026-12-25", "sha": "b94342162cff", "verdict": "land", "check": ["window_place_popup_smoke"], "source": "subagent 5e0e950b-08c6-461c-9415-99b8a62e936d", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FIX.1752 — WindowPlace.popup sizes autowrap AcceptDialogs (MapRequestsPage, DataProgramDialog) to 55-136 px wide and 2600-4600 px tall
@@ -53,3 +54,13 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-25 · b94342162cff · indemma-reviewer subagent 5e0e950b
+
+- reviewer: indemma-reviewer subagent 5e0e950b
+- day: 2026-12-25
+- sha: b94342162cff
+- verdict: land
+- check: window_place_popup_smoke
+- source: subagent 5e0e950b-08c6-461c-9415-99b8a62e936d
+- recorded_by: unregistered
