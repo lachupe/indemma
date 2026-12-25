@@ -555,7 +555,7 @@ func compare_floors(where: String) -> void:
 	var differing: PackedStringArray = []
 	for key: int in floored:
 		var kept: MapRoomView = floored[key]
-		if not is_instance_valid(kept) or kept.plan_pending or window.views.get(kept.id) != kept and window.resting_pool.resting.get(kept.id) != kept:
+		if not is_instance_valid(kept) or kept.plan_pending:
 			skipped += 1
 			continue
 		var theirs: String = floor_words(kept)
@@ -568,7 +568,7 @@ func compare_floors(where: String) -> void:
 			differing.append(kept.id)
 			print("  floor of room %s\n    from a plan: %s\n    at once:     %s" % [kept.id, theirs, mine])
 	floors_all += compared
-	print("  %s: %d floors seen waiting for a plan, %d compared, %d gone or not at rest" % [where, seen, compared, skipped])
+	print("  %s: %d floors seen waiting for a plan, %d compared, %d freed or still waiting" % [where, seen, compared, skipped])
 	floored.clear()
 	check(differing.is_empty(), "%s: the shaped floor laid from a worker's plan is the floor built at once: %d compared, %d differ %s" % [where, compared, differing.size(), differing.slice(0, 6)])
 
