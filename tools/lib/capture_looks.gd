@@ -226,7 +226,39 @@ func dump(args: PackedStringArray) -> Variant:
 		return dump_sides(",".join(args.slice(1)).split(",", false))
 	if args.size() == 5 and args[0] == "near":
 		return dump_near(Vector2(float(args[1]), float(args[2])), Vector2(float(args[3]), float(args[4])))
+	if args.size() == 7 and args[0] == "box":
+		var lo := Vector3(float(args[1]), float(args[2]), float(args[3]))
+		return dump_box(AABB(lo, Vector3(float(args[4]), float(args[5]), float(args[6])) - lo))
 	return "#dump takes sides ID,... or near X0 Z0 X1 Z1"
+
+func dump_box(box: AABB) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	for node: Node in app.window.find_children("*", "", true, false):
+		var drawn := node as VisualInstance3D
+		if drawn == null or not drawn.is_visible_in_tree():
+			continue
+		var batch := node as MultiMeshInstance3D
+		if batch != null:
+			if batch.multimesh == null or batch.multimesh.mesh == null:
+				continue
+			for k: int in range(batch.multimesh.instance_count):
+				var one: AABB = batch.global_transform * batch.multimesh.get_instance_transform(k) * batch.multimesh.mesh.get_aabb()
+				if one.intersects(box):
+					lines.append("box %s #%d %s" % [app.window.get_path_to(node), k, one])
+			continue
+		var whole: AABB = drawn.global_transform * drawn.get_aabb()
+		if not whole.intersects(box):
+			continue
+		var inside: int = 0
+		var mesh_node := node as MeshInstance3D
+		if mesh_node != null and mesh_node.mesh != null:
+			var faces: PackedVector3Array = mesh_node.mesh.get_faces()
+			for f: int in range(0, faces.size() - 2, 3):
+				var tri := AABB(mesh_node.global_transform * faces[f], Vector3.ZERO)
+				tri = tri.expand(mesh_node.global_transform * faces[f + 1]).expand(mesh_node.global_transform * faces[f + 2])
+				inside += int(tri.intersects(box))
+		lines.append("box %s %s triangles in box %d" % [app.window.get_path_to(node), whole, inside])
+	return lines
 
 ## Every drawn node (and MultiMesh piece) whose place lies in the box, grouped by its path's first three parts: a count and
 ## the span it covers.
