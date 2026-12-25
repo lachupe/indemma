@@ -782,6 +782,8 @@ static func names_ceiling(catalogue: MapCatalogue, room: MapRoomView, items: Arr
 static func held_at(room: MapRoomView, slot: Dictionary) -> bool:
 	if room == null or not slot.has("position"):
 		return true
+	if room.open_sides.is_empty():
+		return false
 	if int(slot.get("side", -1)) >= 0:
 		return walled_slot(room, slot)
 	var at: Vector3 = slot["position"]
