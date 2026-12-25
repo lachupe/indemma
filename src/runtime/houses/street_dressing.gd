@@ -129,7 +129,8 @@ static func shape(plot: Vector2, lane: Vector4, bend: Vector2, profile: Dictiona
 	if raised:
 		var between := PackedFloat32Array()
 		for step: int in range(1, ACROSS_STEPS):
-			between.append(ground.call(at.lerp(lip, float(step) / ACROSS_STEPS)))
+			var here: float = ground.call(at.lerp(lip, float(step) / ACROSS_STEPS))
+			between.append(here)
 		var over := swell(at.y, between, lip.y)
 		at.y += over
 		lip.y += over
