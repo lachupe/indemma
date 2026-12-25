@@ -66,3 +66,7 @@ Blockers / unverified: the saving on the laptop
 - remaining: the measured number: world.chimney_shaft, audio.beds, hud.hover_card and hud.ground_loot standing in Bree on the laptop, under 0.5 ms against about 1.6 ms
 - source: <storage>/perf/idle-frame-1225/review221.md; a fresh subagent started by the Performance session, entered by that session
 - recorded_by: bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40
+
+## Review file 2026-12-25
+
+The review and notes files under <storage>/perf/idle-frame-1225 went with <storage>/perf, deleted on the user's order on 2026-12-25. The recorded verdict (LAND), its judged commit, checks and what is left stand in this record.
