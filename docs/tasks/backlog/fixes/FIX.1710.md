@@ -5,12 +5,17 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 track: "Bugfixing"
 verification: {"visual": "9655, 12702 and 21562: the stair or shaft head stands on something, with no crag under it, and does not float"}
 topic_plan: "self"
 fast_check: "placement_contract_smoke"
 deep_check: "landing gate and the picture or count named in the verification"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1710-heads-on-rock-1225"
+worktree: "mume3d-bf-joint"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-joint", "branch": "fix/1710-heads-on-rock-1225", "started": "2026-12-25T13:08:09Z"}
 ---
 
 # FIX.1710 — Shaft heads and stair heads in the open stand on a rock foot: their room's floor lies above the land (22 places)
