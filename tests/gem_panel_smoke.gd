@@ -56,10 +56,9 @@ func real_panel() -> Dictionary:
 	return pieces[PIECE]["gem"]["leaves"]["openings"]["101065 east"]["panel"]
 
 func built(map: MapCatalogue, hidden: bool) -> Array:
-	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var view := MapRoomView.new()
 	root.add_child(view)
-	view.build_map_room(map, overlay, "31")
+	view.id = "31"
 	var row: Dictionary = hut_row(map, real_panel())
 	var hung: Array[MeshInstance3D] = GemLeaves.hang(view, GemStand.spot_in(row, map.layout, "31"), row, {}, map)
 	return [view, hung, row]
@@ -86,6 +85,32 @@ func uncut_leaf_box(view: MapRoomView, map: MapCatalogue, row: Dictionary) -> AA
 	uncut.free()
 	stood.free()
 	return box
+
+func labels(map: MapCatalogue, view: MapRoomView, policy: DiscoveryPolicy) -> Dictionary:
+	view.door_entries = [{}, {}, {}, {}]
+	for side: int in 4:
+		view.door_entries[side] = {"label": "DOOR " + Grid.SIDES[side], "shown_face": 0}
+	var holder := Node3D.new()
+	holder.name = WayObject.HOLDER
+	view.add_child(holder)
+	var made: Dictionary = {}
+	for key: String in [KEY, SOUTH]:
+		for f: String in ["a", "b"]:
+			var held: WayObject = WayObject.make(WayRecords.sides(map)[key], f)
+			if held == null:
+				made["%s %s" % [key, f]] = "not drawn"
+				continue
+			holder.add_child(held)
+			held.frame_node(Callable())
+			held.follow(map, null, policy)
+			made["%s %s" % [key, f]] = held
+	return made
+
+func label_state(made: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for key: String in made:
+		out[key] = made[key] if made[key] is String else ("label" if (made[key] as WayObject).label != null else "no label")
+	return out
 
 func run() -> void:
 	var map := town(true)
@@ -126,17 +151,18 @@ func run() -> void:
 	check(not door_nodes.has(wall) and door_nodes.has(leaf), "the room's door for the exit is the leaf, never the patch")
 	check(turn.is_finite(), "ok")
 
+	policy.visit("31")
+	var drawn: Dictionary = labels(map, view, policy)
+	print("gem_panel_smoke: unfound, ways drawn and their labels: ", label_state(drawn))
 	policy.learn("31", "east")
+	policy.learn("31", "south")
+	print("gem_panel_smoke: found, ways drawn and their labels: ", label_state(drawn))
 	check(not panel.is_visible_in_tree() and leaf.is_visible_in_tree(), "found: the patch is gone and the leaf shows (%s, %s)" % [panel.is_visible_in_tree(), leaf.is_visible_in_tree()])
 	var shut: AABB = box_of(leaf)
 	WayLid.set_door_open(view, "east", true, false, false)
 	check(differs(box_of(leaf), shut) > 0.3, "found, the door opens")
 	WayLid.set_door_open(view, "east", false, false, false)
 	check(differs(box_of(leaf), shut) <= 0.001, "and shuts")
-	var labels: Array[String] = []
-	for held: WayObject in WayObject.of_view(view):
-		labels.append("%s:%s" % [held.direction(), "label" if held.label != null else "none"])
-	print("gem_panel_smoke: way labels after found: ", labels)
 	policy.configure(map, {}, true)
 	check(panel.is_visible_in_tree() and not leaf.is_visible_in_tree(), "Discovery configured again: hidden again")
 	policy.configure(map, {}, false)
