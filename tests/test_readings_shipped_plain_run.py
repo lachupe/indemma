@@ -1,12 +1,16 @@
 """The shipped reading layers are what their tools write from the stored readings: data/overlays/readings_materials,
 _water, _mist, _climbs, _skies, _ground and data/door_reads.json, each compared with a plain run of its tool (the same map,
-the stored readings, an empty --out). A layer that falls behind its readings (FIX.1664) fails here.
+the stored readings, an empty --out). A layer that falls behind its readings (FIX.1664) fails here. The skies layer is
+left out on a machine without the proofreading classes it is read from.
 """
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.shared import paths as store_paths  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -19,6 +23,8 @@ LAYERS = (
     ('readings_ground', 'data/overlays/readings_ground.json'),
     ('readings_exits', 'data/door_reads.json'),
 )
+
+NEEDS = {'readings_skies': ('proofreading', 'final', 'classes.json')}
 
 
 def plain_run(tool, out):
@@ -35,6 +41,8 @@ class ShippedEqualsPlainRun(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             for tool, shipped in LAYERS:
                 with self.subTest(layer=shipped):
+                    if tool in NEEDS and not os.path.exists(os.path.join(store_paths.readings_runs(), *NEEDS[tool])):
+                        self.skipTest('%s needs the readings run %s, which this machine does not hold' % (tool, '/'.join(NEEDS[tool])))
                     out = os.path.join(tmp, tool + '.json')
                     plain_run(tool, out)
                     with open(os.path.join(ROOT, shipped), encoding='utf-8') as want, open(out, encoding='utf-8') as got:
