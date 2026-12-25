@@ -13,7 +13,6 @@ var lane := Mutex.new()
 var queue := JobQueue.new()
 var native: Object = BandBodies.native_if_wanted()
 var workers: int = BandBodies.workers_wanted()
-var unlaned: bool = false
 var held_back: bool = false
 
 func _init() -> void:
@@ -94,7 +93,7 @@ func send_apart(view: MapRoomView, job: PlanJob) -> void:
 	job.prepare(kit)
 	var id: int = view.get_instance_id()
 	_apart[id] = int(_apart.get(id, 0)) + 1
-	queue.run(APART, queue.stamp(APART), RoomPlans.work.bind(lane, [[job]], null, false, not unlaned), _left.bind(id, job))
+	queue.run(APART, queue.stamp(APART), RoomPlans.work.bind(lane, [[job]], null, false), _left.bind(id, job))
 
 func _left(_result: Variant, id: int, job: PlanJob) -> void:
 	job.lay(null, 0)
@@ -195,21 +194,20 @@ func _start_one() -> bool:
 		return false
 	_running += 1
 	_batch_msecs.append(Time.get_ticks_msec())
-	queue.run(OWNER, queue.stamp(OWNER), RoomPlans.work.bind(lane, rooms, native, native != null, not unlaned),
+	queue.run(OWNER, queue.stamp(OWNER), RoomPlans.work.bind(lane, rooms, native, native != null),
 		_taken_up.bind(ids, serials))
 	return true
 
-static func work(plan_lane: Mutex, rooms: Array, native_body: Object = null, has_native: bool = false,
-		laned: bool = true) -> int:
+static func work(plan_lane: Mutex, rooms: Array, native_body: Object = null, has_native: bool = false) -> int:
 	for jobs: Array in rooms:
 		for job: PlanJob in jobs:
-			compute_job(job, true, plan_lane, native_body if has_native else null, laned)
+			compute_job(job, true, plan_lane, native_body if has_native else null)
 	return rooms.size()
 
-static func compute_job(job: PlanJob, frozen: bool, plan_lane: Mutex, native_body: Object, laned: bool) -> void:
+static func compute_job(job: PlanJob, frozen: bool, plan_lane: Mutex, native_body: Object) -> void:
 	if native_body != null and job.native_body(native_body, not frozen):
 		return
-	var lock: bool = job.laned() and laned
+	var lock: bool = job.laned()
 	if lock:
 		plan_lane.lock()
 	job.compute(frozen)
@@ -362,7 +360,7 @@ func forget(view: MapRoomView) -> void:
 		view.plan_pending = false
 
 func now(job: PlanJob) -> void:
-	compute_job(job, false, lane, native, true)
+	compute_job(job, false, lane, native)
 
 func pending() -> int:
 	return waiting.size() + _apart.size()
