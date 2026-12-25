@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Origin 2026-12-25
+
+Found by the worker of FIX.1709 and confirmed by the Opus reviewer by reading (storage/topics/bugfixing-1224b/review-independent-1742.md); not a user report, not seen in a picture. The figures' obstacle list has held no side rocks since before 9 December (06760f44c0: build_band had no caller). Figures normally stay within 4 units of the stand point and the side is 8 from the middle, so only off-centre stand points, drawn play zones or a crowd spilling over could show it. First step: count over the whole map the stand places that lie inside a side piece, with a full room of people; without a hit, close it as not seen. Not taken by Bugfixing yet.
