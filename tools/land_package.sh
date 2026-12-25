@@ -156,6 +156,8 @@ source "$here/tools/lib/conflict_resolvers.sh"
 require_integrator land_package.sh
 say() { python3 -B "$here/tools/status.py" notify package "$*" || true; }
 source "$here/tools/lib/land_turns.sh"
+export MACHINE_LEASE="$name"
+lease() { (cd "$here" && python3 -B tools/machine_lease.py "$@"); }
 if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]]; then
   run_record asked --kind=package "--name=$name" "${branches[@]/#/--branch=}" "--for=its turn to land"
   land_turn_take pkg "$here" "${LAND_PACKAGE_QUEUED_AT:-}" || exit 5
@@ -184,7 +186,7 @@ if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]]; then
   while true; do
     if busy="$(cd "$here" && tools/godot_slot.sh --package-status 2>/dev/null)"; then
       [[ "$said_wait" == "$busy" ]] || { echo "land_package.sh: $name waiting: $busy" >&2; said_wait="$busy"; }
-    elif blocker="$(land_turn_older land "$LAND_TURN_TICKET")"; then
+    elif blocker="$(land_turn_older land "$LAND_TURN_TICKET")" && ! lease holds "$name"; then
       [[ "$said_wait" == "land" ]] || { echo "land_package.sh: $name waiting for gate landing(s) queued before it ($blocker)" >&2; said_wait="land"; }
     else
       break
@@ -196,6 +198,7 @@ if [[ -z "${GODOT_SLOT_PACKAGE:-}" ]]; then
   cd "$here" && exec tools/package_locks.sh tools/godot_slot.sh "--package=$name" "$here/tools/land_package.sh" "${orig[@]}"
 fi
 land_turn_release
+if (( resume )); then lease renew "$name"; elif (( ! continuing )); then lease release "$name"; fi
 if [[ -f "$here/bake/look_ahead.py" ]]; then
   (cd "$here" && python3 -m bake.look_ahead stop) || echo "land_package.sh: the look-ahead of the last bake was not stopped (above)" >&2
 fi
@@ -627,6 +630,7 @@ if (( ! continuing )); then
   fi
   printf 'kind %s\nhome %s\npremerge %s\nbranchbase %s\nbase %s\nlast %s\nchanged %s\ndrops %s\n' "$( (( resume )) && echo resume || echo plain)" "$here" "$premerge" "$branchbase" "$base" "${last:--}" "$changed" "${drops:-no}" > "$attempt_file"
   carried_options
+  while IFS= read -r line; do step "candidate $line"; done < <((cd "$here" && python3 -B tools/bake_candidates.py warn $(cat "$log_dir/merged")) 2> /dev/null)
   step "the merge exists: land/$name's own tools/land_package.sh goes on ($(git rev-parse --short HEAD))"
   exec "$wt/tools/land_package.sh" --continue "$name" "${carry[@]+"${carry[@]}"}"
   fail "exec of land/$name's own tools/land_package.sh"
@@ -878,6 +882,8 @@ for p in sync specs found preflight bands land; do run_phase "$p"; done
 rm -f "$log_dir/failed-phase" "$log_dir/no-slot"
 room_prints_after
 step "LANDED $(git rev-parse --short HEAD)${dropped:+; dropped: ${dropped[*]}}"
+lease release "$name"
+(cd "$here" && python3 -B tools/bake_candidates.py drop "${merged[@]}") > /dev/null 2>&1
 feed_tied
 say "coordinator: package $name ENDED, landed $(git rev-parse --short HEAD) ($(date +%H:%M))${dropped:+; dropped: ${dropped[*]}}."
 next_package

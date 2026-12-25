@@ -65,7 +65,7 @@ func records(with_overlay: MapOverlay) -> Dictionary:
 		var way_sides: Dictionary = {}
 		for direction: String in MapLayout.VERTICAL:
 			var far: String = RoomWays.far_end(map.catalogue(), id, direction)
-			if GroundWays.applies(map, id, far):
+			if GroundWays.applies(map, id, far, false, WayRules.deck_of(map.catalogue(), with_overlay, map, id, far, direction)):
 				way_sides[direction] = GroundWays.side_toward(map, id, far)
 		if not way_sides.is_empty():
 			record["gw"] = way_sides

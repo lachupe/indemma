@@ -80,8 +80,8 @@ func run() -> void:
 	refused_house_checks(catalogue, overlay, lighting)
 	check(is_zero_approx(lighting.sun.light_energy) and lighting.sun.shadow_caster_mask == 0, "No sun underground, and no shadow pass for it")
 	check(lighting.darkness() == 1.0, "The distant map goes out underground")
-	check(lighting.lantern.visible and lighting.lantern.light_energy > 0.3 and lighting.lantern.light_energy < 1.2,
-		"A soft carried light underground: %.2f" % lighting.lantern.light_energy)
+	check(lighting.lantern.visible and is_equal_approx(lighting.lantern.light_energy, CaveLight.LANTERN),
+		"The carried light underground burns at the cave's strength: %.2f" % lighting.lantern.light_energy)
 	check(lighting.lantern.omni_attenuation < MapLighting.LANTERN_FALLOFF_OPEN,
 		"and it falls off gently under rock: %.2f" % lighting.lantern.omni_attenuation)
 	var under_ambient: float = lighting.environment.ambient_light_energy
@@ -743,7 +743,7 @@ func dark_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOve
 	check(MapLighting.sees_outside(BakedRooms.ROOFED, 0.0, false, catalogue, "20"), "dark: but from a house with a door out to it")
 	lighting.in_instance = false
 
-const JUDGED_TOO_DIM := Vector2(0.6, 0.55)
+const JUDGED_TOO_DIM := Vector2(1.1, 0.6555)
 const HOUSE_LANTERN := Vector2(1.6, 0.9325)
 
 func lantern_on_floor(lighting: MapLighting, light: Vector2, bodies: float) -> float:

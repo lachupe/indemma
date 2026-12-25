@@ -5,6 +5,7 @@ var anchor: String
 var targets: Array[Dictionary] = []
 var fitted: String = ""
 var only_shown: bool
+var use := WindowLight.Use.HOME
 var stock: HouseKitParts.Stock
 var pour: HouseKitCrown.Pour
 var panes: HouseKitCrown.Panes
@@ -28,9 +29,10 @@ static func wanted(roof: MapRoof) -> HouseDraft:
 			return null
 		var house := HouseDraft.new(roof.anchor_id, none, false)
 		house.fitted = roof.named_model
+		house.use = WindowLight.use_of(roof.map_catalogue, HouseKitCrown.house_under(roof, roof.anchor_id))
 		return house
 	var over := HouseKitCrown.roofs_over(roof, roof.anchor_id)
-	var plans := over if not over.is_empty() else HouseKitCrown.crowns_on(roof, roof.anchor_id)
+	var plans := used_by(roof, over if not over.is_empty() else HouseKitCrown.crowns_on(roof, roof.anchor_id))
 	return HouseDraft.new(HouseKitRoofs.block_of(over, roof.anchor_id), plans, true) if not plans.is_empty() else null
 
 
@@ -50,13 +52,31 @@ static func ready_for(held: HouseDraft, name: String, plans: Array[Dictionary], 
 	return made
 
 
+static func used_as(plans: Array[Dictionary], told: WindowLight.Use) -> Array[Dictionary]:
+	var marked: Array[Dictionary] = []
+	for entry: Dictionary in plans:
+		marked.append(entry if told == WindowLight.Use.HOME else entry.merged({"use": told}))
+	return marked
+
+
+static func used_by(roof: MapRoof, plans: Array[Dictionary]) -> Array[Dictionary]:
+	var marked: Array[Dictionary] = []
+	var under := HouseKitCrown.house_under(roof, roof.anchor_id)
+	for entry: Dictionary in plans:
+		var own := TypedRead.arr(TypedRead.dict(entry, "crown"), "rooms")
+		marked.append_array(used_as([entry], WindowLight.use_of(roof.map_catalogue, under if own.is_empty() else own)))
+	return marked
+
+
 func lay() -> void:
 	if targets.is_empty() and not fitted.is_empty():
-		targets = HouseKitCrown.plan_walls(TypedRead.dict_of(JsonFile.fixed(fitted)))
+		targets = used_as(HouseKitCrown.plan_walls(TypedRead.dict_of(JsonFile.fixed(fitted))), use)
 	pour = HouseKitCrown.Pour.new(only_shown)
 	panes = HouseKitCrown.Panes.new(anchor, false)
 	for entry: Dictionary in targets:
 		var shift: Vector3 = entry["shift"]
+		panes.house = WindowLight.house_name(TypedRead.dict(entry, "crown"), "%s|%d|%d" % [anchor, roundi(shift.x), roundi(shift.z)])
+		panes.use = entry.get("use", WindowLight.Use.HOME)
 		HouseKitCrown._append_plan(TypedRead.dict(entry, "crown"), shift, pour, pour, panes, null, stock)
 	if stock.complete():
 		pour.press()

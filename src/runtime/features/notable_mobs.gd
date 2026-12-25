@@ -122,6 +122,7 @@ func _ready() -> void:
 		if "name" in changed:
 			retitle(id))
 	ctx.session.room_chars.occupants_reset.connect(retitle_all)
+	ctx.session.occupants.figure_drawn.connect(retitle)
 	remember_keepers(ctx.session.mob_db)
 	learn_keepers(ctx.session.mob_db)
 	if ctx.ui.hud != null:

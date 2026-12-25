@@ -66,7 +66,7 @@ def drawn_depths(head):
     """{record index: how deep the game draws that kit piece, a share of its model}: the poses after the records (kit_batches.py assemble())."""
     with open(PIECES, "rb") as file:
         raw = side_pieces_file.unpack(file.read())
-    at = side_pieces_file.split(raw)[1] + int(head["count"]) * side_pieces_file.width(head)
+    at = side_pieces_file.split(raw)[1] + int(head["count"]) * side_pieces_file.RECORD.itemsize
     if raw[at:at + 4] != b"KTB1":
         raise ValueError("side_pieces.bin holds no kit batches")
     tiles = struct.unpack_from("<I", raw, at + 4)[0]

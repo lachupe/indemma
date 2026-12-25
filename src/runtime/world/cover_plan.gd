@@ -4,6 +4,7 @@ extends RefCounted
 
 const SIZE: float = 16.0
 const TAU_F: float = 6.2831853
+const GOLDEN_ANGLE: float = 2.39996323
 
 
 const CLUMPS: Dictionary = {
@@ -112,6 +113,8 @@ const WHEAT_KNEE_CAP: float = 0.45
 const WHEAT_KNEE_LOW: float = 0.72
 const WHEAT_KNEE_EASE: float = 0.55
 const ROW_FOOT: int = 8
+const ROW_BUNCH: int = 9
+const POSE_BUNCH: int = 6
 const MASK_KEEP: float = 0.5
 
 
@@ -420,7 +423,10 @@ static func row_of(piece: String, step: float, share: float, dial: Dictionary, e
 
 static func add_poses(out: Array, piece: String, poses: Array, tint: Color) -> void:
 	for pose: Array in poses:
-		out.append([piece, pose[0], pose[1], pose[2], tint, pose[3], pose[4], pose[5]])
+		var row: Array = [piece, pose[0], pose[1], pose[2], tint, pose[3], pose[4], pose[5]]
+		if pose.size() > POSE_BUNCH:
+			row.append_array([pose[2], pose[POSE_BUNCH]])
+		out.append(row)
 
 static func wheat_height(p: Vector2, tall: float) -> float:
 	return minf(tall, WHEAT_KNEE_CAP * lerpf(WHEAT_KNEE_LOW, 1.0, hash_at(p, 95)))
@@ -613,8 +619,29 @@ static func plan_accents(src: Source, c: Vector2i, share: float, dial: Dictionar
 		var step: float = (sqrt(100.0 / density) if density > 0.0 else 2.0) * CoverCodecs.LAND_DETAIL_SCALE
 		var area: PiecePlacer.Area = PiecePlacer.area_of(box, func(p: Vector2) -> float: return mask_at(src, p, kind), MASK_KEEP)
 		var piece: String = pieces[0]
-		add_poses(out, piece, PiecePlacer.place(area, clear, row_of(piece, step, share, dial), accent_amount(src, c, s), kind),
-			Color(1, 1, 1))
+		var poses: Array = PiecePlacer.place(area, clear, row_of(piece, step, share, dial), accent_amount(src, c, s), kind)
+		add_poses(out, piece, bunched(poses, PiecePlacer.kind_row(piece).get("bunch", {}) as Dictionary, area, clear), Color(1, 1, 1))
+
+static func bunched(poses: Array, bunch: Dictionary, area: PiecePlacer.Area, clear: Array) -> Array:
+	if bunch.is_empty():
+		return poses
+	var least: int = bunch["least"]
+	var most: int = bunch["most"]
+	var apart: float = bunch["apart"]
+	var disc: bool = bunch.get("shape", "ring") == "disc"
+	var out: Array = []
+	for pose: Array in poses:
+		var at: Vector2 = pose[0]
+		out.append(pose + [at])
+		var more: int = mini(least + int(hash_at(at, 31) * float(most - least + 1)), most) - 1
+		var turn: float = hash_at(at, 32) * TAU
+		for n: int in range(more):
+			var round_by: float = GOLDEN_ANGLE * float(n) if disc else TAU * float(n) / float(more)
+			var reach: float = apart * sqrt(float(n + 1)) if disc else apart
+			var p: Vector2 = at + Vector2.from_angle(turn + round_by) * reach
+			if area.holds(p, PiecePlacer.h(p, 33)) and PiecePlacer.clear_allows(clear, p, float(pose[2])):
+				out.append([p, hash_at(p, 34) * TAU, pose[2], pose[3], pose[4], pose[5], at])
+	return out
 
 class Ground:
 	extends RefCounted
@@ -668,8 +695,9 @@ static func plan_tufts(src: Source, c: Vector2i, share: float, dial: Dictionary,
 			return 0.0 if float(e["field"]) > 0.5 or float(e["total"]) <= 0.0 else float((e["w"] as Dictionary).get(name, 0.0)) / float(e["total"]))
 		area.by_share = true
 		var step: float = sqrt(100.0 / float(TUFTS[name][1])) * CoverCodecs.LAND_DETAIL_SCALE
-		for pose: Array in PiecePlacer.place(area, clear, row_of(piece, step, share, dial), PiecePlacer.amount(PiecePlacer.WHOLE),
-				TUFTS.keys().find(name) * 3 + 40):
+		var poses: Array = PiecePlacer.place(area, clear, row_of(piece, step, share, dial), PiecePlacer.amount(PiecePlacer.WHOLE),
+				TUFTS.keys().find(name) * 3 + 40)
+		for pose: Array in bunched(poses, PiecePlacer.kind_row(piece).get("bunch", {}) as Dictionary, area, clear):
 			add_poses(out, piece, [pose], state_tint(ground.at(pose[0]), name))
 
 static func grass_share(e: Dictionary) -> float:

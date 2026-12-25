@@ -247,11 +247,12 @@ Where two rooms side by side stand at different heights, the higher room builds 
 (`RoomCliffs`). From a bank's height up, a face no way crosses is a cliff of faceted
 rock (`build_cliff()`, `RoomFaces.face_look()`): columns that tone from the bank's rock to the land's own (`CLIFF_TONE` 5 to 10
 units), lit as the land is from the north-west (`RELIEF_FROM`, `RELIEF_FILL`, `RELIEF_GAIN`), with waves and streaks
-along the row. `RoomAttach.floor_shader()` picks a floor's shader by its
-`terrain_type`: `terrain_land.gdshader` for dry ground (0 to 3, with a barrow's mound and the ground under a building),
-`terrain_water.gdshader` for open water, shallows and rapids (4 to 6), `terrain_bottom.gdshader` for the sea bottom (7). All
-three share `terrain_body.gdshaderinc`. `RoomAttach.ground_material()` makes the material and binds the noise tile the rock is
-drawn from (`assets/noise/fbm_tile.png`, built by `tools/fbm_tile.py`). [ground-and-ways.md](ground-and-ways.md) has
+along the row. `RoomAttach.floor_shader()` picks `terrain_floor.gdshader`, or `terrain_floor_cut.gdshader` where the room cuts land away
+(`land_sides`), for every terrain type: dry ground (0 to 3), the bed and bank of water, shallows and rapids (4 to 6, slot 0 the bed
+by `FloorSlots.bed_material()`, `where.a` the shore margin that masks snow, ice and wet) and the sea bottom (7, `bottom_pebbles`).
+The water itself is a sheet of `water_surface.gdshader` (`MapTerrain.build_floor_water()`): the floor's own mesh plus 0.04 for a room of water,
+hidden until the room's `FloorPicture` settles and then reading the same shore texture as the floor (full water to the edge when the
+picture has no row), and a storey up for the sea bottom. `RoomAttach.ground_material()` makes the floor's material. [ground-and-ways.md](ground-and-ways.md) has
 the edges between floors and land. A floor the player never sees (the record's `hidden`, water on painted land, or a room under the
 baked cave shell) gets no `TerrainSurface` node and no material: `RoomAttach.ground()` keeps its facts on the view (`floor_inputs`,
 `floor_laid`, `floor_undrawn`, `floor_transform`), which swimming, footing, borders, hedges, the soil skirt and the floor-kind dressing

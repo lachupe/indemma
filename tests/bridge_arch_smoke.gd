@@ -376,7 +376,7 @@ func side_ways() -> void:
 		river.free()
 
 func reads_of_a_build(source: Mesh, build: Callable) -> int:
-	var arrays: Variant = source.get_meta(GpuReadback.KEPT, null)
+	var arrays: Variant = TypedRead.meta(source, GpuReadback.KEPT)
 	source.remove_meta(GpuReadback.KEPT)
 	build.call()
 	var read: Array = source.get_meta(GpuReadback.KEPT, [])

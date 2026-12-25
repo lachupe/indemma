@@ -20,8 +20,8 @@ func has_key(placements: Array, key: String) -> bool:
 			return true
 	return false
 
-func placements_of(map: MapCatalogue, crown: Dictionary, room: String) -> Array:
-	return TypedRead.arr(TypedRead.dict(HouseKitCrown.storey_target(map, crown, room, Vector3.ZERO), "crown"), "placements")
+func placements_of(map: MapCatalogue, crown: Dictionary) -> Array:
+	return TypedRead.arr(TypedRead.dict(HouseKitCrown.storey_target(map, crown, Vector3.ZERO), "crown"), "placements")
 
 func over_house(map: MapCatalogue, crown: Dictionary) -> Array:
 	var current: Dictionary = map.derived_get(BuildingIndex.PLANS, &"current")
@@ -55,7 +55,7 @@ func secret_way_both_ways() -> void:
 	var crown := door_bay_crown()
 	var open_map := crown_town(way_row("covered", ""))
 	DiscoveryPolicy.of(open_map).configure(open_map, {}, false)
-	door_bay_stands(placements_of(open_map, crown, "yard"), true, "Discovery off")
+	door_bay_stands(placements_of(open_map, crown), true, "Discovery off")
 	check(not HouseKitCrown.storey_openings(open_map, "home").is_empty(), "the outside face asks the way too")
 	check(not HouseKitCrown.storey_openings(open_map, "lane").is_empty(), "and the member face asks the way")
 	for start: Array in [["home", "north"], ["lane", "south"]]:
@@ -64,9 +64,9 @@ func secret_way_both_ways() -> void:
 		policy.configure(map, {}, true)
 		policy.visit("yard")
 		policy.visit("lane")
-		door_bay_stands(placements_of(map, crown, "yard"), false, "Rooms known, the way not found")
+		door_bay_stands(placements_of(map, crown), false, "Rooms known, the way not found")
 		policy.learn(str(start[0]), str(start[1]))
-		door_bay_stands(placements_of(map, crown, "yard"), true, "Found from %s" % start[0])
+		door_bay_stands(placements_of(map, crown), true, "Found from %s" % start[0])
 
 func half_cell_room_opens_on_its_wall() -> void:
 	var map := crown_town(way_row("open", "open"))
@@ -91,11 +91,11 @@ func from_the_street_only_a_secret_way_is_shut() -> void:
 		policy.configure(map, {}, true)
 		policy.visit("yard")
 		check(not map.drawn("lane") and not map.drawn("home"), "nobody has been in the house nor at the far end of its way")
-		var seen := placements_of(map, crown, "yard")
+		var seen := placements_of(map, crown)
 		check(has_key(seen, "north/6-10/glass"), "the window of an unknown room stands")
 		door_bay_stands(seen, not hidden, "a hidden way not found" if hidden else "an ordinary way, nobody has been at either end")
 		policy.learn("lane", "south")
-		door_bay_stands(placements_of(map, crown, "yard"), true, "the way found" if hidden else "an ordinary way searched")
+		door_bay_stands(placements_of(map, crown), true, "the way found" if hidden else "an ordinary way searched")
 
 func roof_follows_the_find_alone() -> void:
 	var map := crown_town(way_row("covered", "covered"))

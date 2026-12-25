@@ -17,6 +17,8 @@ sys.path.insert(0, ROOT)
 import fbm_tile  # noqa: E402
 import numpy as np  # noqa: E402
 
+from bake.shared import noise  # noqa: E402
+
 TILE = fbm_tile.wave_tile()
 RIPPLES = ((0.55, 1.0, (0.0, 0.0)), (0.3, 2.13, (7.1, 3.3)), (0.15, 4.37, (1.7, 9.2)))
 
@@ -75,6 +77,14 @@ class TheTile(unittest.TestCase):
             exact = (fbm_tile.waves_at(x + dx, y + dy)[0] - fbm_tile.waves_at(x - dx, y - dy)[0]) / (2.0 * h)
             stored = (TILE[row, col, channel] / 255.0 - 0.5) * fbm_tile.WAVE_SLOPE
             self.assertLessEqual(np.abs(stored - exact).max(), half_step + 1e-3, channel)
+
+
+class Parity(unittest.TestCase):
+    def test_a_lattice_corner_holds_its_hash(self):
+        ix = np.array([0.0, 3.0, 15.0, 7.0])
+        iy = np.array([0.0, 11.0, 2.0, 15.0])
+        value, _, _ = fbm_tile.octave(ix, iy, np.eye(2, dtype=np.int64), (0, 0))
+        np.testing.assert_allclose(value, noise.cell_hash(ix.astype(np.int64), iy.astype(np.int64)), atol=1e-12)
 
 
 class LikeTheRipples(unittest.TestCase):

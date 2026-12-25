@@ -121,6 +121,7 @@
     "bake.inputs.landform_facts",
     "bake.inputs.layout_members",
     "bake.inputs.miniature_levels",
+    "bake.inputs.open_air",
     "bake.inputs.overlay_layer",
     "bake.inputs.pandora_match",
     "bake.inputs.pandora_survey",
@@ -130,11 +131,14 @@
     "bake.inputs.rect_points",
     "bake.inputs.regions",
     "bake.inputs.ring_course",
+    "bake.inputs.room_materials",
     "bake.inputs.room_reading",
     "bake.inputs.side_readings",
+    "bake.inputs.side_words",
     "bake.inputs.sky",
     "bake.inputs.space_records",
     "bake.inputs.spaces",
+    "bake.inputs.town_ring",
     "bake.inputs.transform",
     "bake.inputs.tree_flag",
     "bake.inputs.waterway_spec",
@@ -409,7 +413,8 @@
       "data/props/contents_kinds.json",
       "data/items/room_objects.json",
       "data/vocab/room_words.json",
-      "data/count_bands.json"
+      "data/count_bands.json",
+      "data/props/named_trees.json"
      ]
     }
    },
@@ -891,6 +896,7 @@
   "planes": {
    "modules": [
     "bake.planes.abrupt_face",
+    "bake.planes.aloft_fronts",
     "bake.planes.barrier_words",
     "bake.planes.landform_names",
     "bake.planes.blade_census",
@@ -1801,6 +1807,49 @@
     },
     "side_chunks_export": {
      "code": "side_chunks_export"
+    }
+   }
+  },
+  "floor_pictures": {
+   "modules": [
+    "bake.floor_pictures",
+    "bake.floor_pictures.export",
+    "bake.floor_pictures.file",
+    "bake.floor_pictures.floor_numbers",
+    "bake.floor_pictures.kinds",
+    "bake.floor_pictures.materials",
+    "bake.floor_pictures.noise_picture",
+    "bake.floor_pictures.picture",
+    "bake.floor_pictures.produce",
+    "bake.floor_pictures.renderer",
+    "bake.floor_pictures.room"
+   ],
+   "imports": {},
+   "code": {
+    "floor_pictures": {
+     "python": [
+      "bake.floor_pictures.produce"
+     ]
+    },
+    "floor_pictures_export": {
+     "python": [
+      "bake.floor_pictures.export"
+     ]
+    }
+   },
+   "rows": {
+    "floor_pictures": {
+     "code": "floor_pictures",
+     "data": [
+      "data/render/floor_tiles.json",
+      "data/floor_pictures_layout.json"
+     ]
+    },
+    "floor_pictures_export": {
+     "code": "floor_pictures_export",
+     "data": [
+      "data/floor_pictures_layout.json"
+     ]
     }
    }
   }

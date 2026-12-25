@@ -561,7 +561,7 @@ def _verify_fine(folder, pieces, exported=False):
     run("planes_tiles", lambda: verify_planes_tiles(folder, expect))
     run("canyon_exits", lambda: verify_canyon_exits(folder, expect))
     run("ground", lambda: verify_ground(folder, expect))
-    run("ground_ways", lambda: verify_ground_ways(folder, w.fine(), w.world(), expect))
+    run("ground_ways", lambda: verify_ground_ways(folder, w.fine(), w.world(), expect, w.water()))
     run("seats", lambda: verify_seats(folder, expect))
     run("layout_pieces", lambda: verify_layout_pieces(folder, expect, exported), lambda: layouts_code(exported, pieces))
     run("land_faces", lambda: verify_land_faces(folder, w.world(), expect))
@@ -1409,7 +1409,18 @@ def path_climbs(folder):
     return found
 
 
-def verify_ground_ways(folder, fine, world, expect):
+def water_ends(way, water):
+    """{end of the way: the level it stands at} of a way between two waters of different levels, whose ends leave the water at its surface
+    (bake/ways/ground_ends.py over_the_water()); empty of every other way."""
+    rooms = water.get("rooms") or {}
+    reaches = [rooms.get(str(way.get(end))) for end in ("lo", "hi")]
+    if None in reaches or reaches[0] == reaches[1]:
+        return {}
+    levels = {r["id"]: float(r["level"]) for r in water.get("reaches") or ()}
+    return {tuple(way[end]): levels[reach] for end, reach in zip(("a", "b"), reaches, strict=True)}
+
+
+def verify_ground_ways(folder, fine, world, expect, water=None):
     from bake.shared import land_samples
     from bake.shared.grid import CELL_UNITS
     from bake.ways import ground_between, ledge_course
@@ -1447,7 +1458,10 @@ def verify_ground_ways(folder, fine, world, expect):
             doors = {tuple(way["profile"][0]), tuple(way["profile"][-1])}
             if not ledge_course.holds(at, course, legs, 0.01) or {tuple(leg[0]) for leg in legs} != doors:
                 broken.append(key)
-            points += [course[0], course[-1]] if course else []
+            ends = [tuple(course[0]), tuple(course[-1])] if course else []
+            levels = water_ends(way, water or {})
+            wet = [p for p in ends if p in levels and abs(p[1] - levels[p]) <= 0.01 and at(p[0], p[2]) <= p[1]]
+            points += [p for p in ends if p not in wet]
         elif way.get("course") or way.get("legs"):
             stray.append((key, way.get("piece")))
         elif way.get("chosen_by") == ground_between.NO_COURSE:

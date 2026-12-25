@@ -29,6 +29,7 @@ demo_studio_smoke fast
 doors_smoke fast
 doorway_openings_smoke fast
 hidden_house_side_smoke fast
+lane_bend_smoke fast
 fornost_crowns_smoke fast
 unknown_house_smoke fast
 house_ways_smoke fast
@@ -41,6 +42,8 @@ exit_marks_smoke fast
 death_post_smoke fast
 sign_kit_smoke fast
 eye_height_smoke fast
+far_open_water_smoke capture
+far_open_water_smoke@forward_plus capture xvfb --rendering-method forward_plus --rendering-driver vulkan
 far_ways_smoke fast
 storeys_below_smoke fast
 floors_smoke fast
@@ -568,6 +571,7 @@ prop_tooltip_pointer_smoke fast
 far_levels_smoke fast
 prop_variants_smoke fast
 kit_darken_smoke fast
+plant_colour_smoke fast
 side_dressing_wood_smoke fast
 deck_one_walk_smoke fast
 land_way_out_smoke fast
@@ -584,7 +588,6 @@ complex_rule_smoke fast
 dressing_rule_smoke map
 chest_looks_smoke fast
 map_doors_smoke fast
-editor_kind_search_smoke fast
 stones_lean_smoke fast
 instance_hand_floors_smoke map
 typed_read_smoke fast
@@ -738,6 +741,8 @@ tile_store_smoke fast
 window_front_smoke fast
 dressing_rows_smoke fast
 room_tiles_smoke fast
+floor_numbers_smoke fast
+floor_pictures_smoke fast
 transcript_mode_smoke fast
 start_service_window_fit_smoke fast
 lying_items_footing_smoke fast
@@ -791,6 +796,7 @@ side_kit_lining_smoke fast
 auto_display_smoke fast
 side_door_frame_smoke fast
 found_run_apart_smoke fast
+found_merge_local_smoke fast
 side_chunks_read_smoke map
 side_fill_smoke map
 arrival_hold_smoke fast
@@ -830,7 +836,6 @@ house_roof_detail_smoke fast
 named_trees_smoke map
 house_parts_smoke fast own
 small_town_smoke map
-overlay_disk_guard_smoke fast
 client_scripts_smoke fast
 room_table_parts_smoke fast
 room_table_smoke map
@@ -867,5 +872,10 @@ dry_bridge_floor_smoke fast
 figure_states_smoke fast
 drag_release_smoke fast
 capture_setup_smoke fast
+window_light_smoke map
 body_fade_steps_smoke fast
+indoor_bridge_ground_smoke fast
+dressing_roofed_keep_out_smoke fast
+client_columns_smoke fast
 quit_pool_smoke fast timeout=120
+way_rules_smoke fast

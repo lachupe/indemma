@@ -65,6 +65,7 @@ func kinds() -> void:
 	check(not skirt.laned() and band.laned() and border.laned() and floor.laned(), "KINDS: the skirt runs without the lane, the rest with it")
 	var deck := DeckJob.new()
 	check(deck.on_worker() and not deck.laned() and deck.deferrable(null), "KINDS: a bridge's carved deck goes to the worker, without the lane")
+	check(deck.apart() and not band.apart() and not border.apart() and not floor.apart() and not skirt.apart(), "KINDS: only the deck is kept off the main thread even for a room finished at once")
 	border.kind = "built"
 	border.threaded = true
 	check(not border.deferrable(null), "KINDS: a built border is planned at once")

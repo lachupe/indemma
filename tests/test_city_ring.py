@@ -17,7 +17,7 @@ from unittest import mock
 
 import numpy as np
 
-from bake.inputs import gate_assembly
+from bake.inputs import gate_assembly, town_ring
 from bake.shared import surface_rank
 from bake.side_pieces import city_ring as ring
 
@@ -141,6 +141,38 @@ class Gates(unittest.TestCase):
         self.assertNotIn("t1:west|", rows)                  # a side with no way under the room above keeps side_city's rule
 
 
+class GateGap(unittest.TestCase):
+    WAY = 3.2
+
+    def gap(self, kind):
+        import numpy as np
+
+        from bake.side_pieces import side_pieces as sp
+        ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
+        line = sp.Geo("a:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -1.6, 1.6, sp.sc.run_course("a:north|", 1, 3.2))
+        row = {"kind": kind, "out": 1, "gate": True, "ruined": False, "side": "north"}
+        edge = {"key": "a:north|", "a": "a", "dir_a": "north"}
+        way = {"key": "a:north|", "u": 8.0, "w": self.WAY, "cx": 8.0, "cy": 0.0, "ax": 1.0, "ay": 0.0, "hl": 1.6, "hw": self.WAY / 2.0, "h": 2.5}
+        pieces = ring.lay_side(sp, {"rooms": {}}, edge, row, line, (0.0, 0.0), ground, [way])
+        self.assertTrue(pieces)
+        spans = sorted((p.x - p.wr, p.x + p.wr) for p in pieces)
+        open_between = max(b[0] - a[1] for a, b in pairwise(spans))
+        return row["cut"]["width"], open_between
+
+    def test_a_stone_gate_is_cut_as_wide_as_its_way_and_the_edges_only(self):
+        cut, between = self.gap(ring.STONE)
+        self.assertAlmostEqual(cut, self.WAY + 2.0 * ring.GATE_EDGE, places=2)
+        self.assertAlmostEqual(between, cut, delta=0.05)
+
+    def test_a_low_wall_gate_is_cut_as_wide_as_its_way_and_the_edges_only(self):
+        cut, between = self.gap(ring.LOW_WALL)
+        self.assertAlmostEqual(cut, self.WAY + 2.0 * ring.GATE_EDGE, places=2)
+        self.assertAlmostEqual(between, cut, delta=0.05)
+
+    def test_a_module_laid_overlapped_still_widens_its_gap(self):
+        self.assertEqual(ring.module_overlap("props/meshy-p1/Wall_Ashlar_Straight"), ring.MODULE_OVERLAP)
+
+
 class Exceptions(unittest.TestCase):
     def test_no_ring_on_a_pier_a_stated_open_side_or_where_the_words_state_a_way_out(self):
         world, edges = town({"t1": (0, 0), "t2": (1, 0), "t3": (2, 0), "t4": (3, 0)}, names={"t1": "On the Long Pier"},
@@ -207,15 +239,15 @@ class Kinds(unittest.TestCase):
         facts = {"road": {"terrain": "CITY", "name": "The North-South Road", "x": 3, "y": 2,
                           "text": "The causeway bends where a city wall can be seen in the distance."}}
         edges = ({"road": "Town"}, {"Town": "town_wall"})
-        self.assertNotIn("road", ring.towns({}, facts, edges)["kind"])
+        self.assertNotIn("road", town_ring.towns({}, facts, edges)["kind"])
         facts["road"]["text"] = "The city wall rises beside the street."
-        self.assertEqual(ring.towns({}, facts, edges)["kind"]["road"], ring.STONE)
+        self.assertEqual(town_ring.towns({}, facts, edges)["kind"]["road"], ring.STONE)
 
     def kind(self, texts, stated=None, rings=None, place="space:town", n=6, name="A Street"):
         rows = {"r%d" % i: [float(i), 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "CITY", "", ""] for i in range(n)}
         facts = {rid: {"terrain": "CITY", "name": name, "text": texts.get(rid, "")} for rid in rows}
         table = {"frames": {place: dict({"rooms": rows}, **({"rings": rings} if rings else {}))}, "world": {}}
-        got = ring.towns(table, facts, ({rid: "Town" for rid in rows}, stated or {}))
+        got = town_ring.towns(table, facts, ({rid: "Town" for rid in rows}, stated or {}))
         return got["places"][place]["kind"]
 
     def test_there_is_always_a_ring_its_kind_stated_or_named_in_the_words_else_the_places_default(self):
@@ -234,18 +266,18 @@ class Kinds(unittest.TestCase):
     def test_a_camp_on_open_ground_is_a_settlement_by_its_names_and_a_single_yard_with_huts_too(self):
         rows = {"c%d" % i: [float(i), 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "open" if i < 3 else "roofed", "FIELD", "", ""] for i in range(4)}
         facts = {rid: {"terrain": "FIELD" if rows[rid][8] == "open" else "INDOORS", "name": "Middle of a Camp" if rid < "c2" else "A Tent", "text": ""} for rid in rows}
-        got = ring.towns({"frames": {"space:camp": {"rooms": rows}}, "world": {}}, facts, ({}, {}))
+        got = town_ring.towns({"frames": {"space:camp": {"rooms": rows}}, "world": {}}, facts, ({}, {}))
         self.assertEqual((got["places"]["space:camp"]["kind"], sorted(got["kind"])), (ring.PALISADE, ["c0", "c1", "c2", "c3"]))
         rows = {"y0": [0.0, 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "open", "CITY", "", ""], "y1": [1.0, 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "roofed", "INDOORS", "", ""],
                 "y2": [0.0, 1.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "roofed", "INDOORS", "", ""]}
         facts = {"y0": {"terrain": "CITY", "name": "A Small Encampment", "text": ""}, "y1": {"terrain": "INDOORS", "name": "A Hut", "text": ""}, "y2": {"terrain": "INDOORS", "name": "A Shelter", "text": ""}}
-        got = ring.towns({"frames": {"space:yard": {"rooms": rows}}, "world": {}}, facts, ({}, {}))
+        got = town_ring.towns({"frames": {"space:yard": {"rooms": rows}}, "world": {}}, facts, ({}, {}))
         self.assertEqual(got["places"]["space:yard"]["kind"], ring.PALISADE)
 
     def test_a_place_with_too_few_rooms_under_the_sky_is_no_town(self):
         rows = {"r%d" % i: [float(i), 0.0, 1.0, 1.0, 0, 0.0, 1.0, "----", "roofed", "CITY", "", ""] for i in range(6)}
         facts = {rid: {"terrain": "CITY", "name": "A Hall", "text": "The city wall."} for rid in rows}
-        self.assertEqual(ring.towns({"frames": {"space:hall": {"rooms": rows}}, "world": {}}, facts, ({}, {}))["places"], {})
+        self.assertEqual(town_ring.towns({"frames": {"space:hall": {"rooms": rows}}, "world": {}}, facts, ({}, {}))["places"], {})
 
 
 class Corners(unittest.TestCase):
@@ -264,7 +296,7 @@ class Corners(unittest.TestCase):
 
 class OneOwner(unittest.TestCase):
     """The contract: the ring's models and its rules live in bake/side_pieces/city_ring.py (bake/tools/ only reads a bake); the ways FIX.535 deleted stay deleted."""
-    MODELS = re.compile(r"Town_Wall_Stone_Module|Town_Wall_Corner_Tower|Tharbad_Gate_Tower|Palisade_Run_Village|Palisade_Ring_Corner")
+    MODELS = re.compile(r"Town_Wall_Stone_Module|Town_Wall_Corner_Tower|Tharbad_Gate_Tower|tharbad/(?:city-wall|corner-tower|gate-tower)|Palisade_Run_Village|Palisade_Ring_Corner")
     OLD = re.compile(r"\bring_pieces\(|\bWALL_EDGES\b|\bbuild_wall_tower\(|\bRING_INSET\b")
 
     def files(self, folder, ends):
@@ -285,7 +317,7 @@ class OneOwner(unittest.TestCase):
 
     def test_the_game_stands_no_town_wall_of_its_own(self):
         hits = [os.path.relpath(p, ROOT) for p in self.files("src", ".gd")
-                if re.search(r"Town_Wall_Stone_Module|Town_Wall_Corner_Tower", text(p))]
+                if re.search(r"Town_Wall_Stone_Module|Town_Wall_Corner_Tower|tharbad/(?:city-wall|corner-tower)", text(p))]
         self.assertEqual(hits, [])
 
 
@@ -350,7 +382,7 @@ class GateTower(unittest.TestCase):
         names = names or {"in": "Inside the North Gate of Town", "out": "Outside the North Gate of Town"}
         rows = {r: [x, y, 1, 1, 0, 0.0, 1.0, "cccc", "open"] for r, (x, y) in self.CELLS.items()}
         world, edges = town(self.CELLS, names=names, texts={r: "The alley runs beside the city walls." for r in self.CELLS})
-        world["ring"] = ring.towns({"frames": {"space:town": {"rooms": rows}}, "edges": []}, world["rooms"], None)
+        world["ring"] = town_ring.towns({"frames": {"space:town": {"rooms": rows}}, "edges": []}, world["rooms"], None)
         for e in edges:
             if e["key"] == self.GATE:
                 e.update(kind=kind, doorway={"piece": self.tower.KIND, "holds": "in"})
@@ -366,6 +398,17 @@ class GateTower(unittest.TestCase):
         laid = ring.place_rings(sp, R, lambda key: (), world, frozenset(), {}, {}, Counter(), {})
         self.edges = edges
         return world, R, laid, geos
+
+    def test_the_walls_lengths_meet_end_to_end(self):
+        _, _, laid, _ = self.lay()
+        joints = 0
+        for pieces in laid["pieces"].values():
+            runs = [p for p in pieces if "tharbad/city-wall" in p.mesh]
+            for a, b in pairwise(runs):
+                self.assertNotEqual(a.mesh, b.mesh)
+                self.assertAlmostEqual(math.hypot(a.x - b.x, a.y - b.y), a.wr + b.wr, places=3)
+                joints += 1
+        self.assertGreater(joints, 4)
 
     def test_a_room_called_outside_the_gate_still_has_its_tower(self):
         world, R, laid, _ = self.lay()
@@ -599,21 +642,21 @@ class OuterFace(unittest.TestCase):
         meshes = [p.mesh for p in actual]
         self.assertIn("kit:props/meshy-openings/Palisade_Gate_Tower", meshes)
         self.assertIn("kit:props/meshy-urgent/Palisade_Run_Village", meshes)
-        self.assertFalse(any("Town_Wall_Stone_Module" in m for m in meshes))
+        self.assertFalse(any("city-wall-a" in m for m in meshes))
 
     def test_the_arch_gate_side_lays_the_gate_arch_in_the_pale_wall(self):
         _, _, rows = self.planned()
         actual = self.lay("t1:north|", ring.gate_model_of(rows["t1:north|"]))
         self.assertIn("kit:props/meshy-p1/Gate_Arch", [p.mesh for p in actual])
         self.assertTrue(any(p.mesh == "kit:props/meshy-p1/Wall_Ashlar_Straight" for p in actual))
-        self.assertFalse(any("Town_Wall_Stone_Module" in p.mesh for p in actual))
+        self.assertFalse(any("city-wall-a" in p.mesh for p in actual))
 
 
 class Holes(unittest.TestCase):
     def test_a_building_of_the_town_laid_apart_with_no_street_gets_no_ring(self):
         rects = {"s1": (0, 0, 1, 1), "b1": (1, 0, 2, 1), "x1": (5, 5, 6, 6), "x2": (6, 5, 7, 6)}
-        self.assertEqual(ring.islands(rects, {"s1"}), ["x1", "x2"])
-        self.assertEqual(ring.islands(rects, {"s1", "x1"}), [])
+        self.assertEqual(town_ring.islands(rects, {"s1"}), ["x1", "x2"])
+        self.assertEqual(town_ring.islands(rects, {"s1", "x1"}), [])
 
 
 class Ruin(unittest.TestCase):
@@ -629,7 +672,7 @@ class Between(unittest.TestCase):
         """FIX.532 shots: Bree 117619, an open field met by two of the town's rooms, is inside the ring; one met by one is not."""
         rows = {"s1": [0, 0, 1, 1, 0], "s2": [2, 0, 1, 1, 0], "f": [1, 0, 1, 1, 0], "g": [5, 5, 1, 1, 0], "s3": [4, 5, 1, 1, 0]}
         facts = {r: {"terrain": "FIELD" if r in ("f", "g") else "CITY"} for r in rows}
-        got = ring.fill_between(rows, facts, ["s1", "s2", "s3"], lambda r: "open")
+        got = town_ring.fill_between(rows, facts, ["s1", "s2", "s3"], lambda r: "open")
         self.assertIn("f", got)
         self.assertNotIn("g", got)
 
@@ -647,7 +690,7 @@ class PlateDoorKeepsTheRingOff(unittest.TestCase):
         way = sp.corridor_of(g, rec)
         self.assertIsNotNone(way)
         ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
-        mods = [sp.Piece(g, "Town_Wall_Stone_Module", "kit_wall", u, 2.2, 1.9, 1.9, 6.0, 0.0, 0x808080, 0.0, 0.0, "town_wall") for u in (3.3, 8.0, 12.7)]
+        mods = [sp.Piece(g, "city-wall-a", "kit_wall", u, 2.2, 1.9, 1.9, 6.0, 0.0, 0x808080, 0.0, 0.0, "town_wall") for u in (3.3, 8.0, 12.7)]
         for p in mods:
             p.z = 10.0
         kept = ring_clear(mods, [way], ground)
@@ -890,8 +933,8 @@ class TownCourse(unittest.TestCase):
     DIMS = {"Wall_Ashlar_Straight": (4.2349, 4.5, 1.2841), "Tower_Intact": (5.4261, 14.0, 5.232),  # noqa: RUF012
             "Log_Run": (4.0, 5.0, 1.0), "Log_Tower": (1.6, 9.0, 2.0), "Log_Frame": (3.6, 4.6, 0.4), "Log_Bridge": (3.4, 1.2, 1.4), "Log_Leaf": (1.7, 4.2, 0.3),
             "Log_Arch": (9.0, 6.0, 1.4), "Log_Post": (2.0, 9.0, 2.0), "Log_Buttress": (1.0, 6.0, 1.0),
-            "Gate_Arch": (7.3824, 6.5, 2.1103), "Town_Wall_Stone_Module": (4.0, 6.0, 1.4),
-            "Town_Wall_Corner_Tower": (5.0, 14.0, 5.0), "Ruin_Wall_Run_Mannish": (4.0, 2.03, 0.49)}
+            "Gate_Arch": (7.3824, 6.5, 2.1103), "city-wall-a": (4.0, 6.0, 1.4), "city-wall-b": (4.0, 6.0, 1.4),
+            "corner-tower": (5.0, 14.0, 5.0), "Ruin_Wall_Run_Mannish": (4.0, 2.03, 0.49)}
 
     def setUp(self):
         from bake.side_pieces import side_kits
@@ -1048,8 +1091,8 @@ class TownCourse(unittest.TestCase):
         walls, towers = self.wall(pieces), self.wall(pieces, "Tower_Intact")
         self.assertTrue(walls and towers)
         self.assertEqual(len(towers), 4, "one tower at each corner of the square course")
-        self.assertFalse(self.wall(pieces, "Town_Wall_Stone_Module"))
-        self.assertFalse(self.wall(pieces, "Town_Wall_Corner_Tower"))
+        self.assertFalse(self.wall(pieces, "city-wall-a"))
+        self.assertFalse(self.wall(pieces, "corner-tower"))
         half = self.wall_half()
         rect = (152.0, 152.0, 168.0, 168.0)
         for p in walls:
@@ -1552,7 +1595,7 @@ class TownCourse(unittest.TestCase):
                 self.assertEqual(runs, sorted(west + north + notch + gated))
                 self.assertFalse([p for ps in pieces.values() for p in ps if ":cut:" in p.mesh])
                 self.assertEqual((sorted(plan), len(self.along(pieces, "Log_Arch"))), (["b:north|"], 1))
-                self.assertFalse(self.wall(pieces, "Town_Wall_Stone_Module"))
+                self.assertFalse(self.wall(pieces, "city-wall-a"))
 
     def test_runs_are_turned_as_the_assembly_says_and_reach_the_game_mirrored(self):
         from bake.side_pieces import side_kits
@@ -1664,7 +1707,7 @@ class FrameCourseSidePass(unittest.TestCase):
                                                             "reason": "quoted"}], "towers": []}]}
         world["gem_walls"] = {self.FRAME: dict(TownCourse.CURTAIN)}
         world["way_sides"] = {}
-        world["ring"] = ring.towns(table, world["rooms"], None)
+        world["ring"] = town_ring.towns(table, world["rooms"], None)
         edges_of = defaultdict(list)
         for e in edges:
             edges_of[e["a"]].append(e)
@@ -1700,7 +1743,7 @@ class FrameCourseSidePass(unittest.TestCase):
         world["ring_courses"] = {self.FRAME: [course]}
         world["gem_walls"] = {self.FRAME: dict(TownCourse.CURTAIN)}
         world["way_sides"] = {}
-        world["ring"] = ring.towns(table, world["rooms"], None)
+        world["ring"] = town_ring.towns(table, world["rooms"], None)
         edges_of = defaultdict(list)
         for e in edges:
             edges_of[e["a"]].append(e)

@@ -149,7 +149,6 @@
 #bind Shift+Slash=#window keymap
 # Alt+P shows stat beside P's sheet, for a keyboard with no keypad.
 #bind Alt+P=#peek stat
-#bind Ctrl+Shift+E=#dev editor
 #bind Ctrl+Shift+B=#dev mobs
 #bind dialog:Escape=#dismiss
 #bind text:Escape=#leave

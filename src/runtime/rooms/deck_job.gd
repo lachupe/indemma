@@ -2,6 +2,7 @@ class_name DeckJob
 extends PlanJob
 
 const KEPT: StringName = &"bridge_carved_decks"
+const CARVES: StringName = &"bridge_deck_carves"
 
 var mesh: Mesh = null
 var surfaces: Array[Array] = []
@@ -13,6 +14,7 @@ var others: Array = []
 var mouths: Array[Array] = []
 var key: Array = []
 var made: Array[Mesh] = []
+var carved := Vector2i.ZERO
 
 static func of(source: Mesh, walk: Dictionary, grown: float, yaw: float, arch: bool, openings: Array) -> DeckJob:
 	var job := DeckJob.new()
@@ -46,8 +48,7 @@ static func plan(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay
 		bool(fit.get(BridgeModel.FIT_ARCH, false)), TypedRead.arr(fit, "openings"))
 	if job.mouths.is_empty() or not job.kept().is_empty():
 		return
-	if not RoomPlans.plan(view, job):
-		job.lay(view, 0)
+	RoomPlans.plan(view, job)
 
 func take_seat(walk: Dictionary, grown: float, yaw: float, arch: bool) -> void:
 	var box: AABB = mesh.get_aabb()
@@ -87,6 +88,7 @@ func shapes() -> Array[Mesh]:
 		return [mesh]
 	if kept().is_empty():
 		compute(false)
+		note_carve()
 		keep()
 	return kept()
 
@@ -98,22 +100,37 @@ func keep() -> void:
 func laned() -> bool:
 	return false
 
+func apart() -> bool:
+	return true
+
+func answered() -> bool:
+	return mouths.is_empty() or not kept().is_empty()
+
 func prepare(_kit: Dictionary) -> void:
-	surfaces = MeshCarve.surfaces(mesh)
+	if surfaces.is_empty():
+		surfaces = MeshCarve.surfaces(mesh)
 
 func compute(frozen: bool) -> void:
 	if not frozen and surfaces.is_empty():
 		prepare({})
+	var started: int = Time.get_ticks_usec()
 	var cut: ArrayMesh = MeshCarve.carve_surfaces(surfaces, placed, mouths, [], 0.0 if halves.is_empty() else BridgeHalf.LIP)
 	var found: Array[Mesh] = [cut if cut != null else mesh]
 	for arm: Rect2 in halves:
 		found.append(BridgeHalf.shape(surfaces, BridgeHalf.placed(arm, placed), arm, profile))
 	made = found
+	carved = Vector2i(int(Threads.main()), Time.get_ticks_usec() - started)
+
+func note_carve() -> void:
+	var carves: Array = mesh.get_meta(CARVES, [])
+	carves.append(carved)
+	mesh.set_meta(CARVES, carves)
 
 func usable() -> bool:
 	return not made.is_empty()
 
 func lay(_view: MapRoomView, _shift: int) -> int:
+	note_carve()
 	if kept().is_empty():
 		keep()
 	return 0

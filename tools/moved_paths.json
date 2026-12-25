@@ -874,7 +874,7 @@
  "src/shared/map/course_heights.gd": "src/runtime/rooms/course_heights.gd",
  "src/shared/map/gem_schema.gd": "src/runtime/map/gem_schema.gd",
  "src/shared/map/play_zone.gd": "src/runtime/map/play_zone.gd",
- "src/shared/map/room_floors.gd": "src/runtime/rooms/room_floors.gd",
+ "src/shared/rooms/room_floors.gd": "src/runtime/rooms/room_floors.gd",
  "src/shared/map/room_notes.gd": "src/runtime/features/room_notes.gd",
  "src/shared/map/found_layer.gd": "tools/found_gd/layout/found_layer.gd",
  "src/shared/map/rule_settings.gd": "tools/found_gd/layout/rule_settings.gd",

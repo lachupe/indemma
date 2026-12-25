@@ -268,7 +268,6 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1, walked
 	ports.ui.combat.body_moved(walk)
 	if free_travel() and session_controller != null and session_controller.offline_doors != null:
 		session_controller.offline_doors.arrive(id)
-	ports.ui.tell("Offline step" if walk else "Relocated to destination; previous motion cancelled.")
 	ports.ui.hud.minimap.centre_on(ports.body_view.current, ports.body_view.body_room)
 	ports.ui.refresh_present()
 	discovery.note_visit(id, from, walk)
@@ -490,7 +489,6 @@ func ghost_step(direction: String) -> void:
 	else:
 		ports.body.travel_zoom.reset()
 		ports.body.rig.follow(ports.body.ghost, true)
-	ports.ui.tell("Ghost at %s. Let go of Alt to return." % ports.map.catalogue().room_table.name_of(target))
 	discovery.refresh_sight()
 	ports.ui.refresh_present()
 
@@ -504,6 +502,5 @@ func end_peek() -> void:
 		view_room(ports.body_view.body_room, true)
 	ports.body.rig.follow(ports.body.actor)
 	camera_controller.ride_in(ports.body.actor)
-	ports.ui.tell("Back in the body.")
 	discovery.refresh_sight()
 	ports.ui.refresh_present()

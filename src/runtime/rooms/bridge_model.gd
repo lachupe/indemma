@@ -107,7 +107,9 @@ static func make_corner(piece: String, turn: int) -> Node3D:
 	drawn.name = "BridgeModel"
 	drawn.mesh = mesh
 	if turn < 0:
-		drawn.scale = Vector3(1, 1, -1)
+		var key: String = "model|%s|corner|%s" % [piece, NatureMeshes.made_for()]
+		drawn.mesh = ModelMeshes.of(key, func() -> Mesh: return ModelMeshes.mirrored(NatureMeshes.mesh(piece)))
+		drawn.rotation.y = PI
 	drawn.position = Vector3(0, -(mesh.get_aabb().position.y + TypedRead.num(walk_of(piece), "top")) - SINK, 0)
 	var deck := Node3D.new()
 	deck.name = NODE
