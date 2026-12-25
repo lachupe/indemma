@@ -441,11 +441,12 @@ func stretched_room_checks() -> void:
 			var out: Vector3 = view.global_basis * (WayShape.in_room(direction, anchor, WayShape.mouth(anchor)) - WayShape.point(anchor))
 			check(is_equal_approx(Vector2(out.x, out.z).length(), scale * WayShape.mouth(anchor).length()),
 				said + " keeps its arrow as far off as it was recorded: %s" % out)
-			view._catalogue = catalogue
-			view.room_build = RoomBuild.new(catalogue, overlay)
-			ground_way_checks(view, direction, anchor, said)
-			view.room_build = null
-			view._catalogue = null
+			var building := MapRoomView.new()
+			root.add_child(building)
+			building.transform = view.global_transform
+			building.begin_build(catalogue, overlay, id)
+			ground_way_checks(building, direction, anchor, said)
+			building.free()
 	window.queue_free()
 
 func check_true_size(basis: Basis, scale: float, said: String) -> void:
