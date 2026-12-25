@@ -80,6 +80,11 @@ def main():
     pieces = drawn_pieces(args, copy, wanted)
     if sorted(pieces) != sorted(wanted):
         raise SystemExit("drawn %s, wanted %s" % (sorted(pieces), sorted(wanted)))
+    for key in sorted(pieces):
+        drawn = land_drawn.unpack(pieces[key])
+        sheer = 0.0 if drawn.sheer is None else float((drawn.sheer > 0).mean())
+        say("land place trial: tile %s water %.3f any water %.3f snow %.3f bare rock %.3f sheer %.3f" % (
+            key, *(float((drawn.facts[..., n] > 127).mean()) for n in range(4)), sheer))
     with closing(Store(copy, create=False)) as store:
         layout = baked_layout.plain(baked_layout.read(store.reader(), fields=("frames", "space_grounds"))["layout"])
         data = land_place.trial_file(store, layout, pieces, say)
