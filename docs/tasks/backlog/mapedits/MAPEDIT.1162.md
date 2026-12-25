@@ -10,11 +10,12 @@ request_id: "f999f62de9310dfe4872a2748c7ce7f7"
 requested_at: "2026-11-23T00:16:07Z"
 covered_by: "FIX.798"
 landed: "369596246582 2026-12-21"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "mapedit/refix-h-1224"
 worktree: "mume3d-refix-h"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-h", "branch": "mapedit/refix-h-1224", "started": "2026-12-24T16:08:31Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "ee8f748283", "verdict": "land", "check": ["active_area_smoke"], "remaining": "picture 112121; frame cost unmeasured", "source": "<storage>/verify-queue/review-mapedit-1225.md", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
 
 # MAPEDIT.1162 — dense and nearly impassable undergrown. I see none
@@ -130,3 +131,15 @@ Checked twice (reviewer and verification session) on main 8cbc59f499. Already ri
 ## Note 2026-12-24
 
 mapedit/refix-h-1224: under=whole now also lays low shrubs (height <= ActiveArea.LOW, step 0.75) across the whole floor; tall shrubs stay at the sides. Unchecked: no tests, gate, bake or pictures run (machine held). The play area keeps about 35% of low pieces on the disc and ways, so density there may need a picture check.
+
+## Independent review 2026-12-25 · ee8f748283 · verify-reviewer-1225
+
+- reviewer: verify-reviewer-1225
+- model: sonnet
+- day: 2026-12-25
+- sha: ee8f748283
+- verdict: land
+- check: active_area_smoke
+- remaining: picture 112121; frame cost unmeasured
+- source: <storage>/verify-queue/review-mapedit-1225.md
+- recorded_by: 945cc9a8-eb81-5f35-9327-70f9596533ec
