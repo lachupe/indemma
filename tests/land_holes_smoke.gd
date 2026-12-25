@@ -338,6 +338,17 @@ func check_way_up() -> void:
 	var moved: Array[Dictionary] = LandHoles.ways_up_cuts(map, CAVE, [own], Vector3i(1, 0, 0))
 	check(moved.size() == 1 and near(moved[0]["rect"], Rect2(run.position - Vector2(Grid.SIZE, 0.0), run.size)),
 		"the ways up held for a space are made again for another window origin (%s)" % [moved])
+	var hidden := WayRecords.new()
+	hidden.found = records.found
+	hidden.path = records.path
+	hidden.side_rows = records.side_rows.merged({"up": {"faces": {"a": {"room": "d0", "dir": "up", "secret": true}}}})
+	hidden.rooms = records.rooms
+	map.set_meta(WayRecords.HELD, hidden)
+	map.remove_meta(LandHoles.HELD_WAYS)
+	var unfound: Array[Dictionary] = LandHoles.ways_up_cuts(map, CAVE, [own], Vector3i.ZERO)
+	DiscoveryPolicy.of(map).learn("d0", "up")
+	check(unfound.is_empty() and LandHoles.ways_up_cuts(map, CAVE, [own], Vector3i.ZERO) == cuts,
+		"the ways up held for a space are made again when a hidden way is found (%s)" % [unfound])
 	var arrowed := WayRecords.new()
 	arrowed.found = records.found
 	arrowed.path = records.path

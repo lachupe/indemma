@@ -164,7 +164,9 @@ func check_column_before_figure() -> void:
 	check(land.from_raw(hill_file(1, 600)), "the raised hill decodes (%s)" % land.reason)
 	var floors: Array = [{"rect": Rect2(8.0, -8.0, 16.0, 16.0), "floor": 0.0}]
 	var made: Dictionary = FrameLand.meshes_of(FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], 0, floors, [], true))
+	check((made["ground"] as ArrayMesh).has_meta(GpuReadback.TRIANGLES), "the raised land has its triangles before the sight first reads it")
 	var drawn: Node3D = FrameLand.build_from(made, land, &"f", StandardMaterial3D.new())
+	check((drawn.get_node("Land") as MeshInstance3D).is_in_group(SightLand.GROUP), "raised land is rock the sight reads")
 	root.add_child(drawn)
 	var sight := SightLand.new()
 	var solid := func(body: Vector3, from: Vector3, to: Vector3) -> float: return sight.first(self, body, from, to)
@@ -181,6 +183,16 @@ func check_column_before_figure() -> void:
 		"the camera lifts or moves in until the figure is in sight (%s)" % kept)
 	check(GpuReadback.count()["meshes"] == read_back, "the sight reads the raised land from arrays at hand, not from the GPU")
 	root.remove_child(drawn)
+	drawn.free()
+	check_land_not_raised(land, 1, floors, "no column stands higher than the shown storey")
+	check_land_not_raised(land, 0, [{"rect": Rect2(-160.0, -160.0, 320.0, 320.0), "floor": 0.0}], "every higher column is cut for a room under it")
+
+func check_land_not_raised(land: FrameLandFile, shown: int, floors: Array, why: String) -> void:
+	var made: Dictionary = FrameLand.meshes_of(FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], shown, floors, [], true))
+	var ground: ArrayMesh = made["ground"]
+	var drawn: Node3D = FrameLand.build_from(made, land, &"f", StandardMaterial3D.new())
+	check(not (drawn.get_node("Land") as MeshInstance3D).is_in_group(SightLand.GROUP), "%s: the sight does not read the land" % why)
+	check(not GpuReadback.kept(ground) and not ground.has_meta(GpuReadback.TRIANGLES), "%s: no arrays or triangles are kept for it" % why)
 	drawn.free()
 
 func check_step_seam() -> void:
