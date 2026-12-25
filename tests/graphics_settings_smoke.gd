@@ -752,12 +752,14 @@ func check_menu() -> void:
 	for row: Dictionary in PerformanceSwitches.SWITCHES:
 		check(PerformanceSwitches.default_of(str(row["key"])), "performance switch %s is enabled by default" % row["key"])
 	check(GraphicsSettings.land_detail_in(PATH + ".none") == GraphicsSettings.LAND_DETAIL_DEFAULT
-		and GraphicsSettings.LAND_DETAIL_DEFAULT == "medium", "land detail is Medium where nothing was chosen")
+		and GraphicsSettings.LAND_DETAIL_DEFAULT == "on", "land detail is On where nothing was chosen")
+	for word: String in ["low", "medium", "high"]:
+		check(GraphicsSettings.land_word(word) == "on", "a stored land detail %s is read as On" % word)
 	check(dialog.selected("land") == GraphicsSettings.land_detail_in(PATH), "the land detail row shows what is stored")
 	dialog.picked("land", (dialog.values["land"] as Array).find("off"))
 	check(GraphicsSettings.land_detail_in(PATH) == "off", "land detail Off is stored")
-	dialog.picked("land", (dialog.values["land"] as Array).find("high"))
-	check(GraphicsSettings.land_detail_in(PATH) == "high", "land detail High is stored")
+	dialog.picked("land", (dialog.values["land"] as Array).find("on"))
+	check(GraphicsSettings.land_detail_in(PATH) == "on", "land detail On is stored")
 	check(GraphicsSettings.land_mesh_in(PATH + ".none") == "adaptive" and GraphicsSettings.LAND_MESH_DEFAULT == "adaptive",
 		"land mesh is Adaptive where nothing was chosen")
 	dialog.picked("land_mesh", (dialog.values["land_mesh"] as Array).find("2"))
