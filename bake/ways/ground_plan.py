@@ -6,11 +6,14 @@ from __future__ import annotations
 import math
 
 from bake.ways import deck_ends, ground_between, ground_ends, ground_look
+from bake.layout.land_layout import OFFSETS
+from bake.shared import grid
 from bake.shared import vec32 as v
 from bake.ways.ground_faces import CLIMB_RISE_LEAST, FLAT, SAMPLE
 from bake.shared.ground_reach import applies, side_toward
 
 SIDES = ("west", "north", "east", "south")
+OPEN_STEP = 1.5
 
 
 def leads(w, start, to):
@@ -66,6 +69,25 @@ def _model_way(w, laid, lo, hi, a, b, hand, model):
     return way
 
 
+def _open_way(w, laid, lo, hi):
+    """The way of two rooms that meet on their town's hillside: the ground itself, from floor to floor over the line they share."""
+    side = side_toward(laid, lo, hi)
+    (west, south, wide, deep), theirs = laid.rect_of(lo), laid.rect_of(hi)
+    if side in (0, 2):
+        x, y = west if side == 0 else west + wide, (max(south, theirs[1]) + min(south + deep, theirs[1] + theirs[3])) * 0.5
+    else:
+        x, y = (max(west, theirs[0]) + min(west + wide, theirs[0] + theirs[2])) * 0.5, south + deep if side == 1 else south
+    step = OPEN_STEP / grid.CELL_UNITS
+    ends = []
+    for rid, toward in ((lo, -step), (hi, step)):
+        px, py = x + OFFSETS[side][0] * toward, y + OFFSETS[side][1] * toward
+        ends.append(v.v3(px * grid.CELL_UNITS, laid.floor_at(rid, px, py), -py * grid.CELL_UNITS))
+    way = ground_between.between(laid, ends[0], ends[1], False)
+    ground_between.as_piece(way, "arrow", "hillside")
+    way["lo"], way["hi"], way["builder"] = lo, hi, drawer(w, lo, hi)
+    return way
+
+
 def _decked(laid, lo, hi):
     return not math.isnan(deck_ends.deck_drop(laid, lo, hi, "up")) or not math.isnan(deck_ends.deck_drop(laid, lo, hi, "down"))
 
@@ -80,6 +102,8 @@ def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_as
     if not applies(laid, rid, far, bool(model), deck_room):
         return {}
     lo, hi = (rid, far) if rid < far else (far, rid)
+    if not model and laid.side_on_slope(rid, far) >= 0:
+        return _open_way(w, laid, lo, hi)
     a = ground_ends.end_of(laid, lo, hi)
     b = ground_ends.end_of(laid, hi, lo)
     if model:

@@ -42,10 +42,10 @@ from bake.water import marsh as marsh_rule
 from bake.land import landform_field
 from bake.sockets import waterway
 from bake.shared import channel
-from bake.land import house_solve
+from bake.land import aloft_deck, house_solve
 from bake.side_plan import closed_sides, side_hand, side_record  # noqa: E402
 from bake import shape_checks  # noqa: E402
-from bake.shared import code_ran, paths as store_paths
+from bake.shared import code_ran, mapxml, paths as store_paths
 from bake.shared.dirty import die_with_parent
 from bake.shared.land_samples import load_fine  # noqa: E402
 from bake.shared.world_io import as_folder  # noqa: E402
@@ -434,6 +434,14 @@ def run(world, inputs_path, map_path, block=MISTY_BLOCK, size=TILE_CELLS, say=pr
         shutil.rmtree(scratch, ignore_errors=True)
 
 
+def hold_decks(pc, fixed, exits):
+    """What the decks up trees were raised over (bake/land/aloft_deck.py): the land of their cells, plain land no neighbour's side reaches into and
+    the solve keeps as it is given, and the floors of the rooms at their ladders' feet, which the plane solve has no row for."""
+    pc.deck_cells.update(aloft_deck.deck_cells(fixed))
+    pc.vacated_cells.update(pc.deck_cells)
+    pc.hold.update(aloft_deck.ladder_feet(fixed, exits))
+
+
 def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, statements=None, keep=None, footprints=None):
     """The stage over `block` (cells x0, x1, y0, y1; None: every room's cell) of the world folder `world`, in place. `readings`: the
     reading facts whose orders the rooms' planes hold (the store's; None: none). `statements`: the hand's height
@@ -489,6 +497,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     pc.hold.update(socket_fit.threshold_rooms((json.load(open(os.path.join(world, "surface.json"))).get("sockets") or {}).get("list") or ()))
     # FIX.442: the cells the rooms of the local spaces left (heights.json `vacated`, world_bake.py's), held as plain land
     pc.vacated_cells.update((int(c[0]), int(c[1])) for c in hdoc.get("vacated") or [])
+    hold_decks(pc, hdoc.get("fixed") or {}, aloft_deck.exits_of(mapxml.rooms_of(map_path)))
     # the hand's edges of word-rocks (land_hand.json `rock_edges`: 101929's south sheer, north climbable)
     pc.rock_edges.update(pf.load_rock_edges(hand_layer_files.path_of("land")))
     # the walls and drops the rooms' words state on a side (tools/side_facts.py): PF_SIDE_FACTS=off leaves them out

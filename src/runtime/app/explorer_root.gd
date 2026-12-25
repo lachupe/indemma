@@ -2,7 +2,6 @@ class_name ExplorerRoot
 extends RefCounted
 
 
-const DemoEntryScript = preload("res://src/runtime/features/demo_entry.gd")
 const AccountScreenScript = preload("res://src/runtime/hud/account_screen.gd")
 const ProfileKnowledgeScript = preload("res://src/runtime/profile/profile_knowledge.gd")
 const ProfileRacesScript = preload("res://src/runtime/profile/profile_races.gd")
@@ -71,9 +70,6 @@ static func add_features(explorer: MapExplorer) -> void:
 	explorer.guide.restarting = func() -> bool: return explorer.restarting
 	explorer.add_feature(explorer.guide)
 	explorer.add_feature(GroupAsks.new())
-	var demo_entry: DemoEntryScript = DemoEntryScript.new()
-	demo_entry.app = explorer
-	explorer.add_feature(demo_entry)
 
 static func register_settings(explorer: MapExplorer) -> void:
 	var store: Settings = explorer.settings
@@ -91,7 +87,7 @@ static func register_settings(explorer: MapExplorer) -> void:
 		PackedStringArray(["first_person"]))
 	store.section(&"guide", Settings.USER, explorer.guide.settings, explorer.guide.restore_settings)
 	store.section(&"hud", Settings.USER, func() -> Dictionary: return explorer.hud.settings(),
-		func(kept: Dictionary) -> void: explorer.hud.restore_settings(kept), PackedStringArray(["quick_actions"]))
+		func(kept: Dictionary) -> void: explorer.hud.restore_settings(kept), PackedStringArray(["quick_actions", "view"]))
 	store.section(&"log", Settings.USER, func() -> Dictionary: return explorer.console.settings(),
 		func(kept: Dictionary) -> void: explorer.console.restore_settings(kept))
 	store.section(&"sky", Settings.USER, func() -> Dictionary: return explorer.lighting.settings(),

@@ -90,6 +90,14 @@ static func stone_of_file(path: String) -> String:
 			return stone
 	return ""
 
+static func even(kit: String) -> bool:
+	return bool(row(kit).get("even", false))
+
+static func even_file(path: String) -> bool:
+	var wearers: Array = kits().keys().filter(func(kit: String) -> bool:
+		return TypedRead.dict(row(kit), "files").values().any(func(file: Variant) -> bool: return kit_path(str(file)) == path))
+	return not wearers.is_empty() and wearers.all(even)
+
 static func bare_outside(kit: String) -> bool:
 	return bool(row(kit).get("bare_outside", false))
 
@@ -162,7 +170,8 @@ static func variant(kit: String, piece: String, key: String) -> String:
 static func stone_leaf(kit: String) -> bool:
 	return str(row(kit).get("leaf", "base")) == "stone"
 
-const LOOK_PILLARS: Dictionary = {"timber": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"}}
+const LOOK_PILLARS: Dictionary = {"timber": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"},
+	"logs": {"foot": "timber/post-foot", "shaft": "timber/post-shaft", "head": "timber/post-head"}}
 
 static func leaf_of(kit: String, name: String = "", gate: String = "") -> WallKits.Leaf:
 	var held: Dictionary = row(kit)

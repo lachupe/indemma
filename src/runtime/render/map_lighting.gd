@@ -145,6 +145,17 @@ var _outside_open: float = 1.0
 func _init() -> void:
 	HeldNodes.own(self)
 
+func _enter_tree() -> void:
+	RenderingServer.frame_pre_draw.connect(_fit_glow)
+
+func _exit_tree() -> void:
+	RenderingServer.frame_pre_draw.disconnect(_fit_glow)
+
+func _fit_glow() -> void:
+	var viewport: Viewport = get_viewport()
+	var drawn := Vector2i(viewport.get_texture().get_size() * viewport.scaling_3d_scale)
+	GraphicsSettings.fit_glow(environment, drawn)
+
 func _ready() -> void:
 	RenderingServer.global_shader_parameter_set("linear_output", 0.0 if RenderPath.srgb_output() else 1.0)
 	var world := WorldEnvironment.new()

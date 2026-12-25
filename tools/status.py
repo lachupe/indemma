@@ -187,18 +187,12 @@ def sessions_here() -> list[dict]:
     return status_runtime.sessions(store.read_events(), store.machine(), found, now)
 
 
-def memory_free_gb() -> float | None:
-    for line in Path("/proc/meminfo").read_text().splitlines():
-        if line.startswith("MemAvailable:"):
-            return round(int(line.split()[1]) / 1048576, 1)
-    return None
+MEMORY_FIELDS = {"memory_free_gb": "MemAvailable", "memory_total_gb": "MemTotal", "swap_free_gb": "SwapFree", "swap_total_gb": "SwapTotal"}
 
 
-def memory_total_gb() -> float | None:
-    for line in Path("/proc/meminfo").read_text().splitlines():
-        if line.startswith("MemTotal:"):
-            return round(int(line.split()[1]) / 1048576, 1)
-    return None
+def memory_gb(meminfo: str) -> dict[str, float | None]:
+    kilobytes = {name: int(rest.split()[0]) for name, rest in (line.split(":", 1) for line in meminfo.splitlines() if ":" in line)}
+    return {key: round(kilobytes[field] / 1048576, 1) if field in kilobytes else None for key, field in MEMORY_FIELDS.items()}
 
 
 def boot() -> str:
@@ -874,9 +868,9 @@ def snapshot_now() -> dict:
     import landing_queue
     jobs = jobs_here()
     sessions = status_runtime.sessions(store.read_events(), store.machine(), sessions_here(), store.now(), jobs)
-    return {"at": store.stamp(), "machine": store.machine(), "place": place(), "boot": boot(), "memory_free_gb": memory_free_gb(),
+    return {"at": store.stamp(), "machine": store.machine(), "place": place(), "boot": boot(), **memory_gb(Path("/proc/meminfo").read_text()),
                 "disk_free_gb": round(shutil.disk_usage(storage).free / 2**30),
-                "memory_total_gb": memory_total_gb(), "disk_total_gb": round(shutil.disk_usage(storage).total / 2**30),
+                "disk_total_gb": round(shutil.disk_usage(storage).total / 2**30),
                 "load": round(os.getloadavg()[0], 1), "cores": os.cpu_count() or 1,
                 **runs_here(), "sessions": sessions, "jobs": jobs,
                 "package": package.stdout.strip().splitlines()[0] if package.returncode == 0 and package.stdout.strip() else "",

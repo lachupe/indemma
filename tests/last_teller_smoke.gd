@@ -141,23 +141,24 @@ func run() -> void:
 	app.queue_free()
 	await settle(2)
 	if not failed:
-		print("PASS: a tell received sets the read-only $tell and $tellers from MUME's markup or Comm.Channel.Text (not a keeper's quote, not the player's own); R (#prompt -pick=tellers -value=$tell) opens the tell field with the last teller and a pick of the others, and tells them, as `te` does; T has an empty name box; G and N open 'gtell:' and 'narrate:'; #prompt -value fills the field (an unset variable reads empty), -pick takes any variable's list; Ctrl+T, Ctrl+D and Ctrl+W set the target, the door and the wimpy")
+		print("PASS: a tell received sets the read-only $tell and $tellers from MUME's markup or Comm.Channel.Text (not a keeper's quote, not the player's own); R (#prompt -pick=tellers -value=$tell) opens the tell field with the last teller and a pick of the others, and tells them, as `te` does; T has an empty name box; G and N open 'gtell:' and 'narrate:'; #prompt -value fills the field (an unset variable reads empty), -pick takes any variable's list; Y, X and Ctrl+W set the target, the door and the wimpy")
 	end_test(1 if failed else 0)
 
 func prompt_checks(engine: CommandEngine, prompt: PromptField) -> void:
 	typed("#unvar target")
-	await press("Ctrl+T")
+	await press("Y")
 	check(prompt.visible and prompt.caption.text == "target:" and not prompt.pick_row.visible and prompt.field.text == "",
-		"Ctrl+T opens the target's field, empty with no $target: '%s' '%s'" % [prompt.caption.text, prompt.field.text])
+		"Y opens the target's field, empty with no $target: '%s' '%s'" % [prompt.caption.text, prompt.field.text])
 	prompt.field.text = "orc"
 	prompt.submit(prompt.field.text)
 	await settle()
 	check(engine.vars.get("target") == "orc", "Enter sets $target: %s" % [engine.vars.get("target")])
-	await press("Ctrl+T")
-	check(prompt.field.text == "orc", "Ctrl+T again holds the target to edit: '%s'" % prompt.field.text)
+	await press("Y")
+	check(prompt.field.text == "orc", "Y again holds the target to edit: '%s'" % prompt.field.text)
+	check(prompt.field.get_selected_text() == "orc", "typing replaces the held target: '%s' selected" % prompt.field.get_selected_text())
 	prompt.cancel()
-	await press("Ctrl+D")
-	check(prompt.visible and prompt.caption.text == "door:", "Ctrl+D opens the door's field: '%s'" % prompt.caption.text)
+	await press("X")
+	check(prompt.visible and prompt.caption.text == "door:", "X opens the door's field: '%s'" % prompt.caption.text)
 	prompt.field.text = "gate"
 	prompt.submit(prompt.field.text)
 	await settle()

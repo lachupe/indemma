@@ -17,6 +17,7 @@
     "bake.shared.ctx",
     "bake.shared.dirty",
     "bake.shared.dry_ground",
+    "bake.shared.edge_way",
     "bake.shared.gzip_io",
     "bake.shared.exit_rule",
     "bake.shared.fault",
@@ -31,11 +32,13 @@
     "bake.shared.godot_variant",
     "bake.shared.found_layer",
     "bake.shared.keyed_table",
+    "bake.shared.outer_crowns",
     "bake.shared.overlay_defaults",
     "bake.shared.grid",
     "bake.shared.ground_reach",
     "bake.shared.hand_layer_files",
     "bake.shared.keys",
+    "bake.shared.kit_ways",
     "bake.shared.land_codecs",
     "bake.shared.land_samples",
     "bake.shared.land_surface_pieces",
@@ -112,9 +115,11 @@
     "bake.inputs.drawn_rooms",
     "bake.inputs.folk",
     "bake.inputs.gate_assembly",
+    "bake.inputs.hand_gatehouse",
     "bake.inputs.hand_layers",
     "bake.inputs.hand_readers",
     "bake.inputs.hand_receipts",
+    "bake.inputs.hillside_spec",
     "bake.inputs.ingest",
     "bake.inputs.input_view",
     "bake.inputs.instance_types",
@@ -246,6 +251,7 @@
     "bake.layout_py.storey_rule",
     "bake.layout_py.storeys",
     "bake.layout_py.terrain_facts",
+    "bake.layout_py.town_hill",
     "bake.layout_py.tree_trunk",
     "bake.layout_py.water_flow",
     "bake.layout_py.world_surface"
@@ -384,6 +390,7 @@
     "bake.props.flag_sets",
     "bake.props.kinds",
     "bake.props.prop_queue",
+    "bake.props.prop_receipts",
     "bake.props.looks",
     "bake.props.pieces",
     "bake.props.registry",
@@ -497,6 +504,7 @@
     "bake.edges.houses",
     "bake.edges.kinds",
     "bake.edges.kit_face",
+    "bake.edges.look_receipts",
     "bake.edges.land_ask",
     "bake.edges.land_if",
     "bake.edges.one_way",
@@ -607,6 +615,7 @@
       "assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb",
       "assets/town/meshy-elven/Rivendell_House.glb",
       "assets/town/meshy-mannish/Stonewatch_Tower.glb",
+      "data/house_kit/plain/ruin-stone-cottage-0.0.front.json",
       "data/house_kit/house_types.json",
       "data/house_kit/plain_houses.json",
       "data/house_kit/plot_houses.json",
@@ -647,6 +656,7 @@
   },
   "land": {
    "modules": [
+    "bake.land.aloft_deck",
     "bake.land.arda",
     "bake.land.arda_cache",
     "bake.land.arda_rivers",
@@ -948,6 +958,7 @@
     "bake.edges.door_sites": "the one place a door stands (door_point, out_reach): a mouth, a front and a face stand at the door",
     "bake.edges.doorways": "the doorway holds (holds, no_walk): the points a doorway keeps open are the edges' rule",
     "bake.edges.edge_records": "the one reader of the edge table's rows: the site rules read each way's row",
+    "bake.land.aloft_deck": "which cells the decks up trees stand over (deck_cells): a wall in words is not laid into one",
     "bake.land.arda_rivers": "the hand rivers' reader (far_kept): the planes' lake reaches keep the far course the land kept",
     "bake.land.deck_floor": "a deck's height: the planes stage applies the floor stage's rule again on its solved planes",
     "bake.land.face_line": "the one natural face line: the planes' faces, crests and mouths wander on it as the land's do",
@@ -1047,6 +1058,8 @@
     "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one",
     "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of): the shell's rooms are placed by their rock's rule",
     "bake.props.kinds": "the props piece kind a way's room is woken by",
+    "bake.edges.look_receipts": "step 8w, the one writer of the receipt file, answers the door and wall look lines in the book (the edges' one reader of those lines)",
+    "bake.props.prop_receipts": "step 8w, the one writer of the receipt file, answers the prop and place lines in the book (the props' one reader of those lines)",
     "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer",
     "bake.layout_rooms.solve": "land_step: share placement and vertical seating with the dry layout without importing its producer",
     "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
@@ -1228,9 +1241,11 @@
     "bake.side_pieces.city_ring",
     "bake.side_pieces.hedge_ring",
     "bake.side_pieces.closer_band",
+    "bake.side_pieces.crown_cells",
     "bake.side_pieces.entrance_stretch",
     "bake.side_pieces.frame_coast",
     "bake.side_pieces.frame_earthworks",
+    "bake.side_pieces.frame_hill",
     "bake.side_pieces.frame_land",
     "bake.side_pieces.frame_land_file",
     "bake.side_pieces.gap_rule",
@@ -1317,6 +1332,7 @@
      ],
      "data": [
       "data/props/gate_assembly.json",
+      "data/props/hand_gatehouse.json",
       "data/props/way_shapes.json",
       "data/doorway_openings.json",
       "data/props/aloft_tree.json",
@@ -1382,6 +1398,7 @@
      ],
      "data": [
       "data/props/gate_assembly.json",
+      "data/props/hand_gatehouse.json",
       "data/props/way_shapes.json"
      ]
     },
@@ -1394,6 +1411,7 @@
      ],
      "data": [
       "data/props/gate_assembly.json",
+      "data/props/hand_gatehouse.json",
       "data/props/way_shapes.json"
      ]
     },
@@ -1406,6 +1424,7 @@
      ],
      "data": [
       "data/props/gate_assembly.json",
+      "data/props/hand_gatehouse.json",
       "data/props/way_shapes.json"
      ]
     },
@@ -1418,6 +1437,7 @@
      ],
      "data": [
       "data/props/gate_assembly.json",
+      "data/props/hand_gatehouse.json",
       "data/props/way_shapes.json"
      ]
     },

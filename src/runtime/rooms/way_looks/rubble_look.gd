@@ -1,9 +1,5 @@
 class_name WayRubbleLook
 extends RefCounted
-## The look of a "plug" leaf (the row's leaf.kind, decided by the bake: DoorLook.arch_leaf()), the old CaveRubble brought back into WayObject's
-## look library (FIX.794 slice 2f): a shut door of rock in a cave shell: the arch the shell carves, stopped by a fall of rubble (the kit's rubble collapse, FEAT.212). The model has a
-## flat back, so one stands against each face of the side, or only on the face that knows the door. One leaf: it moves aside whole when the door opens
-## (WayLid.hang_leaf()).
 
 const MODEL: String = "res://assets/props/meshy-cave-formations/Cave_Rubble_Collapse.glb"
 ## Units past the opening's sides and top that the rubble reaches, how deep one face of it is, and how far its foot is sunk.
