@@ -11,12 +11,12 @@ verification: {"scenario": "No bush, reed or boulder drawn as a model reaches ov
 topic_plan: "self"
 fast_check: "cover_house_floor_smoke"
 deep_check: "landing gate and the whole-map count"
-stage: "in-progress"
-branch: "fix/1737-cover-models-1225"
-worktree: "mume3d-bf-1699"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1699", "branch": "fix/1737-cover-models-1225", "started": "2026-12-25T13:10:03Z"}
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "2df9ff932529", "verdict": "land", "check": ["cover_house_floor_smoke"], "remaining": "gate; close pictures of 17700 and 7576", "source": "storage/topics/bugfixing-1224b/review-independent-1737.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "handed-over"
+branch: "fix/bugfixing-ready-1225i"
+worktree: "mume3d-bf-1699"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1699", "branch": "fix/bugfixing-ready-1225i", "started": "2026-12-25T16:03:04Z"}
 ---
 
 # FIX.1737 — Bushes, reeds, boulders and other cover drawn as models are kept off house floors by their root only, so they may reach in through the wall
