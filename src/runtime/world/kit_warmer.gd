@@ -49,6 +49,7 @@ func follow(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		_prioritize({}, true)
 	_catalogue = catalogue
 	_overlay = overlay
+	HouseKitCrown.warm_gems(_catalogue.gem_drafts, Time.get_ticks_usec())
 	_route.clear()
 	_room_at = 0
 	_file_at = 0
@@ -173,7 +174,7 @@ func poll(until: int = -1, background_limit: int = IN_FLIGHT_MOST, route: Array[
 		if KitLoad.ask(path):
 			requested += 1
 			hot_reads += int(hot)
-	if _catalogue != null and KitLoad.in_flight() == 0 and _rooms_queue.is_empty() and _queue.is_empty():
+	if _catalogue != null:
 		HouseKitCrown.warm_gems(_catalogue.gem_drafts, Time.get_ticks_usec() + SHELL_STEP_USEC)
 	poll_usec += Time.get_ticks_usec() - poll_at
 
