@@ -69,7 +69,7 @@ def fine(at):
 
 
 def mini_size(mini):
-    high, wide = mini.drawn.marks.shape[:2]
+    high, wide = mini.drawn.marks_a.shape[:2]
     return wide, high
 
 
