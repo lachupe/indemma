@@ -17,23 +17,22 @@ track: "Testing track"
 # FEAT.785 — Timed powwow .mov log replay in the stand-in play server
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: The user, 2026-12-25: "we can try to replay mume input of my old logs, with timings. Without my keys, but we can see what happens, what ends up in which state etc. I have a collection of a year worth of logs ... .mov fils contain sleep commands or so ... So you can take snipplets for testing, or develop a testing fake mume server for testing, which produces output using logs".
+Outcome: Extend `tools/play_server/stand_in.py` (`world replay`) to replay powwow `.mov` recordings (`sleep <ms>`, `line <text>`, `prompt <text>` + telnet `IAC GA`) asynchronously with optional `speed=<float>` and `cap=<seconds>` parameters (and `world replay-stop` to cancel an active replay), while keeping existing `wire.jsonl` replay working. Document in `tools/play_server/front.py` and `docs/manual/live-play.md`.
+Depends on: none
+Constraints: No personal log data committed; existing `wire.jsonl` replay and all `tests/test_play_server.py` tests keep passing; no comments in code.
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- `world replay FILE [speed=N] [cap=S]` replays powwow `.mov` files (`sleep <ms>`, `line ...`, `prompt ...`) asynchronously with `line` as CRLF text, `prompt` as text + `IAC GA`, and `sleep` scaled by `speed` and capped at `cap` seconds without blocking control commands.
+- `world replay-stop` cancels any active replay task cleanly (and `close()` / disconnect also cancels it).
+- `world replay FILE` on an existing `wire.jsonl` recording continues to work unchanged.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/test_play_server.py`
 
 ## Decisions and evidence
 
