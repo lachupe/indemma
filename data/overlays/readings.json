@@ -3,6 +3,14 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:6510190": {
+			"suppress": ["bed"],
+			"hand": [
+				{"prop": "bed", "pieces": ["orc_pallet"], "anchor": "wall", "side": "north", "along": 0.65, "off": 1.0, "up": 0.0, "facing": 0.0, "height": 0.8, "tint": "#8a2a22", "evidence": "FEAT.776: Harkz's Horrible Sleeping Chamber (9247): \"Along another wall there is what looks like a bed, but instead of soft grass or something similar it is built upon bones of dead whities, with only a red blanket thrown on top of it.\": a pallet dyed red for the blanket. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_skeleton_heap"], "anchor": "floor", "at": [0.7, 6.8], "facing": 90.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Harkz's Horrible Sleeping Chamber (9247): \"Along another wall there is what looks like a bed, but instead of soft grass or something similar it is built upon bones of dead whities, with only a red blanket thrown on top of it.\": bones at the foot of the bed. Undo: drop this line"},
+				{"prop": "bones", "pieces": ["dungeon_skeleton_heap"], "anchor": "floor", "at": [4.2, 6.8], "facing": 250.0, "height": 0.6, "tint": "none", "evidence": "FEAT.776: Harkz's Horrible Sleeping Chamber (9247): \"Along another wall there is what looks like a bed, but instead of soft grass or something similar it is built upon bones of dead whities, with only a red blanket thrown on top of it.\": bones at the head of the bed. Undo: drop this line"}
+			]
+		},
 		"mume:5375695": {
 			"hand": [
 				{"prop": "campfire", "pieces": ["orc_firepit"], "anchor": "floor", "at": [-6.6, -6.6], "facing": 0.0, "height": 1.4, "tint": "none", "evidence": "FEAT.776: The Great Hall (9243): \"Thin reeds of smoke, from the iron brackets on the walls and the fire in the middle, drunkenly stagger inexorably to the oculus in the centre of the hall.\": the hall's one great fire, under the smoke hole, off the walking lines and the way down. Undo: drop this line"}
