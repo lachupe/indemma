@@ -5,12 +5,18 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Small fixes"
 worker_size: "medium"
 fast_check: "tests/action_bar_smoke.gd"
 deep_check: "tests/fight_keys_smoke.gd"
 verification: {"test": "action_bar_smoke, test_default_bindings: F1-F12 bind #slot 1..12, Slot 1 defaults to kill $target, Slots 5-8 default to open/close/unlock/lock $door"}
 topic_plan: "self"
+implementers: ["Small fixes"]
+stage: "in-progress"
+branch: "feat/fkeys-slots-1225"
+worktree: "mume3d-fkeys-slots"
+stage_note: "Dedicated fixer worker for FEAT.786"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-fkeys-slots", "branch": "feat/fkeys-slots-1225", "started": "2026-12-25T16:34:11Z"}
 ---
 
 # FEAT.786 — Default slots on F1-F12: Kill in Slot 1, doors in Slots 5-8, class starters in Slots 2-4
