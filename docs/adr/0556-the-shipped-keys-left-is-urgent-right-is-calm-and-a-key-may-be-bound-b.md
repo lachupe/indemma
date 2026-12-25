@@ -1,11 +1,13 @@
 # 0556 — The shipped keys: left is urgent, right is calm, and a key may be bound by its position
 Status: accepted
-Date: 2026-12-25   Decided by: the user
+Date: 2026-12-25   Decided by: the user; Shift+F, Shift+X, unbinding Ctrl+T, Ctrl+D and Ctrl+M, the starters' key choice and item 6 are Claude's, told to the user
 Tags: ui, input, hud, client   Tickets: FEAT.780
 
 ## Evidence
 2026-12-25, the user:
 - "We need duplicating keys on keypad and without keypad." "The actions above are normal operations everyone needs."
+- "where is look? -> L. Open communiation tag -> N. How do you set target?  -> Y and Z  (opens prompt). How do you set a door? -> X (opens prompt)."
+- "Ok, narrate may stay, use C for comms." then "C is score. O is then comms."; "exits - should be Z then and Y for target"
 - "Right sight of the keyboard should be for the things needed in calm situations. left side for critical."
 - "Is it bindable as a button, not as a symbol? because it differs in different layout, so i need to catch the physical button. that one for stat"
 - "Kill should be F1 for every setup. For moods make it like that: H and J switch between aggressive and wimpy, and quick and normal. And ctrl+H and ctrl+J switches on the whole list or cycles through the whole list. alertness is used rarely. pick, break door, block - char settings need to add this. and users themself. This are the basic global keys, they work in map map view. When user enters transcript or log and text input, this is where his own aliases rule"
