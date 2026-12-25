@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"
 verification: {"scenario": "crowd_smoke kind_areas: a kind that left or fought returns to its area; one who returns stands where MUME counts him; left to right is MUME's order"}
 topic_plan: "self"
 fast_check: "tests/crowd_smoke.gd"
 deep_check: "crowd_smoke, creatures_smoke, bridge_deck_crowd_smoke, fight_wells_smoke, combat_smoke"
+implementers: ["ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c"]
+stage: "in-progress"
+branch: "feat/758-kind-areas"
+worktree: "mume3d-combat758"
+assignment: {"session": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "name": "ad9bcf0a-1fcb-512e-b5d0-e8c6036e593c", "machine": "archalpha", "worktree": "mume3d-combat758", "branch": "feat/758-kind-areas", "started": "2026-12-25T18:23:58Z"}
 ---
 
 # FEAT.758 — Areas by kind in a room: dwarves return to the dwarves' area, order inside it stays MUME's
