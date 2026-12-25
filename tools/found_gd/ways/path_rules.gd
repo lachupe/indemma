@@ -204,6 +204,10 @@ static func unit_room(layout: MapLayout, id: String, cell: Vector3i) -> bool:
 static func climbable(rise: float, free: int) -> bool:
 	return absf(rise) <= SHEER * Grid.SIZE * float(maxi(free, 1))
 
+static func road_in_line(layout: MapLayout, a: String, direction: String, b: String, sides: Array[int]) -> bool:
+	return layout.terrain_of(a) == "ROAD" and layout.terrain_of(b) == "ROAD" \
+		and sides.all(func(side: int) -> bool: return Grid.SIDES[side] == direction)
+
 static func record(ctx: Context, kind: String, a: String, direction: String, b: String, cells: Array[Vector2i], pivot: String,
 		through: Array[Vector2i], rise: float, river: bool, steep: bool = false) -> PathRecord:
 	var made := PathRecord.new()
@@ -217,9 +221,12 @@ static func record(ctx: Context, kind: String, a: String, direction: String, b: 
 	made.rise = rise
 	made.river = river
 	var storey: int = ctx.layout.storey_of(a)
-	var straight: bool = said_straight(ctx, a, direction, b)
+	var sides: Array[int] = []
 	for index: int in range(through.size() - 1):
-		var crossed: int = side_of(through[index + 1] - through[index])
+		sides.append(side_of(through[index + 1] - through[index]))
+	var straight: bool = said_straight(ctx, a, direction, b) or road_in_line(ctx.layout, a, direction, b, sides)
+	for index: int in range(sides.size()):
+		var crossed: int = sides[index]
 		made.crossings.append(PathRecord.Crossing.new(through[index], crossed, 0.0 if straight else crossing_offset(through[index], crossed, storey)))
 	made.enter_side = side_of(through[through.size() - 2] - through[through.size() - 1])
 	if steep:
