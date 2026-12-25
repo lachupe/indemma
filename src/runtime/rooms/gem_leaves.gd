@@ -212,9 +212,11 @@ static func clip_wall(arrays: Array, carry: Transform3D, axis: int, lateral: int
 	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV] if arrays[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
 	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
 	var count: int = index.size() if not index.is_empty() else vertices.size()
-	var got := {"vertex": PackedVector3Array(), "normal": PackedVector3Array(), "uv": PackedVector2Array()}
+	var placed := PackedVector3Array()
+	var facing_out := PackedVector3Array()
+	var painted := PackedVector2Array()
 	if normals.size() != vertices.size() or uvs.size() != vertices.size():
-		return got
+		return {"vertex": placed, "normal": facing_out, "uv": painted}
 	for t: int in range(0, count - 2, 3):
 		var corners: Array = []
 		var facing: Vector3 = Vector3.ZERO
@@ -236,10 +238,10 @@ static func clip_wall(arrays: Array, carry: Transform3D, axis: int, lateral: int
 		poly = clip_side(poly, 1, float(rect[3]), false)
 		for k: int in range(1, poly.size() - 1):
 			for corner: Array in [poly[0], poly[k], poly[k + 1]]:
-				(got["vertex"] as PackedVector3Array).append(corner[0])
-				(got["normal"] as PackedVector3Array).append(corner[1])
-				(got["uv"] as PackedVector2Array).append(corner[2])
-	return got
+				placed.append(corner[0])
+				facing_out.append(corner[1])
+				painted.append(corner[2])
+	return {"vertex": placed, "normal": facing_out, "uv": painted}
 
 static func clip_side(poly: Array, component: int, bound: float, keep_above: bool) -> Array:
 	var out: Array = []
