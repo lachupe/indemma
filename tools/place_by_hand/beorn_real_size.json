@@ -1,0 +1,108 @@
+{
+ "name": "beorn-real-size",
+ "who": "the user, 2026-12-25 (Beorn's hall at real size; MAPEDIT.1020, MAPEDIT.1021)",
+ "rooms": [
+  {
+   "room": "map:9708",
+   "frame": "space:beorns-farmstead",
+   "at": [
+    508.0,
+    -65.5,
+    0
+   ],
+   "size": [
+    0.5,
+    2.0
+   ],
+   "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"); the user, 2026-12-25, asked \"Beorn's hall: real size, 24 x 24 m (my recommendation), or one map cell?\": \"Real size\": the garden path 9708 stays one straight north-south line at x 508 from In Front of a Barn 115029 along the west side of the hall's 24 x 24 m ground, a path half a cell wide and two long, so that it meets 115029 in the north and the Flowered Gardens 9709 in the south and nothing of it lies under the hall's ground Undo: drop this line"
+  },
+  {
+   "room": "map:9709",
+   "frame": "space:beorns-farmstead",
+   "at": [
+    509.0,
+    -66.5,
+    0
+   ],
+   "size": [
+    1.5,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"); the user, 2026-12-25, asked \"Beorn's hall: real size, 24 x 24 m (my recommendation), or one map cell?\": \"Real size\": the Flowered Gardens 9709 (\"most of the southern area of the farmhouse\") move south of the hall's ground, as wide as the hall, so that the porch side of the hall faces the gardens, their north way meets the porch and their west side meets the garden path 9708 Undo: drop this line"
+  },
+  {
+   "room": "map:9705",
+   "frame": "space:beorns-hall",
+   "at": [
+    509.0,
+    -65.375,
+    0
+   ],
+   "size": [
+    0.875,
+    0.625
+   ],
+   "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"); the user, 2026-12-25, asked \"Beorn's hall: real size, 24 x 24 m (my recommendation), or one map cell?\": \"Real size\": the courtyard north of the hall between the two wings, 14 m across and 10 m deep, one line with the hall and the porch inside the hall's 24 x 24 m ground Undo: drop this line"
+  },
+  {
+   "room": "map:9706",
+   "frame": "space:beorns-hall",
+   "at": [
+    509.0,
+    -66.0,
+    0
+   ],
+   "size": [
+    1.5,
+    0.625
+   ],
+   "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"); the user, 2026-12-25, asked \"Beorn's hall: real size, 24 x 24 m (my recommendation), or one map cell?\": \"Real size\"; the user, 2026-12-25: \"The beorn hall from the inside also seems to have more buildins\": Beorn's Hall 9706 the cross-bar of the U, 24 m east-west and 10 m deep outside (8 m clear inside between its walls), with the two wings abutting its end walls Undo: drop this line"
+  },
+  {
+   "room": "map:103153",
+   "frame": "space:beorns-hall",
+   "at": [
+    509.0,
+    -66.4375,
+    0
+   ],
+   "size": [
+    1.5,
+    0.25
+   ],
+   "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"); the user, 2026-12-25, asked \"Beorn's hall: real size, 24 x 24 m (my recommendation), or one map cell?\": \"Real size\": the veranda south of the hall as wide as the hall, 4 m deep, the south edge of the hall's 24 x 24 m ground Undo: drop this line"
+  }
+ ],
+ "spaces": {
+  "space:beorns-hall": {
+   "portals": {
+    "mume:2004822 south": {
+     "at": [
+      509.0,
+      -65.25
+     ],
+     "size": [
+      1.5,
+      1.5
+     ]
+    }
+   },
+   "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"); the user, 2026-12-25, asked \"Beorn's hall: real size, 24 x 24 m (my recommendation), or one map cell?\": \"Real size\": the hall instance has a ground of its own in the farmstead, 24 x 24 m (1.5 x 1.5 cells), standing free south of the Path through Some Outbuildings 9703 (its way south meets the front of the hall), centred on the way's line, with no way, room middle or path under it; the garden path 9708 runs along its west side and the Flowered Gardens 9709 lie south of it. Both instances stay two instances. Undo: drop this line"
+  }
+ },
+ "watch": [
+  9697,
+  9698,
+  9699,
+  9700,
+  9702,
+  9703,
+  9704,
+  9705,
+  9706,
+  9708,
+  9709,
+  103153,
+  115029
+ ]
+}
