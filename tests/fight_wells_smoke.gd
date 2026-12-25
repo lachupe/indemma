@@ -52,6 +52,7 @@ func run() -> void:
 		await look_in_fight()
 	squeezed_out_of_wells()
 	fights_on_ledges()
+	lines_beside_a_well()
 	occupants.queue_free()
 	view.queue_free()
 	chars.free()
@@ -439,6 +440,36 @@ func fights_on_ledges() -> void:
 						return not Geometry2D.is_point_in_polygon(Vector2(found[id].x, found[id].z), PackedVector2Array(outline)))
 					check(off.is_empty(), "%s: nobody stands off it: %s" % [where, off])
 					nobody_on_another(found, where)
+	RoomArea.keep(view, whole_floor())
+
+func lines_beside_a_well() -> void:
+	var outline: Array[Vector2] = [Vector2(-3.5, -7.0), Vector2(3.5, -7.0), Vector2(3.5, 1.0), Vector2(-3.5, 1.0)]
+	RoomArea.keep(view, zone_of(outline))
+	occupants.line.sides = func(id: int) -> FriendRules.Whose: return FriendRules.Whose.OURS if id < 200 else FriendRules.Whose.ENEMYS
+	for eyes: bool in [false, true]:
+		look(eyes, NORTH)
+		set_wells([well_at(viewer + Vector3(-2.0, 0.0, 2.0), 0.6)])
+		var crowd: Array[Dictionary] = []
+		for index: int in range(8):
+			crowd.append(fighter(100 + index, "a guard", 200))
+			crowd.append(fighter(200 + index, "an orc", 100))
+		chars.apply_set(crowd)
+		var where: String = says("8 on 8 on a short floor with a well, the player not hit")
+		var found: Dictionary[int, Vector3] = lay(true)
+		nobody_in_a_well(found, where)
+		nobody_on_another(found, where)
+		check(is_equal_approx(occupants.crowd_scale, 1.0), "%s: nobody shrinks: %.2f" % [where, occupants.crowd_scale])
+		var front: float = facing.dot(found[100] - viewer)
+		var foremost: float = -INF
+		var hindmost: float = INF
+		for id: int in range(101, 108):
+			foremost = maxf(foremost, facing.dot(found[id] - viewer))
+			hindmost = minf(hindmost, facing.dot(found[id] - viewer))
+		check(foremost < 0.2 and hindmost < -0.2, "%s: the back line stands beside the player and behind him: %.2f to %.2f" % [where, foremost, hindmost])
+		check(front - foremost > 0.9, "%s: the front stands clear of it: %.2f of %.2f" % [where, front, foremost])
+	occupants.line.sides = Callable()
+	chars.apply_set([])
+	set_wells([])
 	RoomArea.keep(view, whole_floor())
 
 const NARROW: float = 2.0

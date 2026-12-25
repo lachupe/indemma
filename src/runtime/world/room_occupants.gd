@@ -465,6 +465,7 @@ class Places extends RefCounted:
 	var party_roles: Dictionary[int, Party]
 	var level: int
 	var size: float
+	var eased: bool = false
 
 func kept_places() -> Places:
 	var kept := Places.new()
@@ -1338,6 +1339,7 @@ var _bodies_given: int = 0
 ## Figures still waiting for a body, oldest first: {"view", "mob"}, the mob as it came in, for a
 ## figure whose occupant has gone by the time its turn comes.
 var _unbodied: Array[Dictionary] = []
+var bodies_new: bool = false
 
 
 ## Its frame's work, named in the long-frame log (FrameBudget.begin()).
@@ -1351,6 +1353,10 @@ func process_frame_work(_delta: float) -> void:
 	settle_heights()
 	if line.due() and line.refresh(self):
 		relayout(true)
+	if bodies_new and _unbodied.is_empty():
+		bodies_new = false
+		if RoomOccupantsFight.outgrown(self):
+			relayout(true)
 
 ## Puts what Room.Chars says `mob` wields in its figure's hand: its `weapon`, held in both hands
 ## where its kind or its name is (Room.Chars says nothing of that), or bare-handed where `weapon` is

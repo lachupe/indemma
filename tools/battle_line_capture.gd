@@ -44,7 +44,7 @@ func run() -> void:
 			push_error(why)
 			quit(1)
 			return
-	for id: String in HeadlessWorld.list("rooms", ["570", "118738"]):
+	for id: String in HeadlessWorld.list("rooms", ["98676", "3184"]):
 		await stage_room(link, id, out)
 	print("battle_line_capture: done")
 	quit(0)
@@ -71,6 +71,8 @@ func stage_room(link: OfflineLink, id: String, out: String) -> void:
 			await pictures("%s/%s-%s" % [out, id, stage])
 
 func rested() -> void:
+	while app.occupants.views.values().any(func(view: EntityView) -> bool: return not view.has_body() or view.fade > 0.01):
+		await process_frame
 	await Probe.still(self, app)
 	await create_timer(1.5).timeout
 
@@ -109,7 +111,8 @@ func tell(id: String, stage: String) -> void:
 	var rows: PackedStringArray = ["you %s" % told(occupants, RoomChars.PLAYER, occupants.viewer)]
 	for figure: int in occupants.views:
 		rows.append("%d %s" % [figure, told(occupants, figure, occupants.stand_point(figure, occupants.mob_of(figure)))])
-	print("BATTLE %s %s size %.2f spacing %.2f: %s" % [id, stage, occupants.crowd_scale, occupants.crowd_pitch, "; ".join(rows)])
+	print("BATTLE %s %s size %.2f spacing %.2f gap %.2f floor %d: %s" % [id, stage, occupants.crowd_scale, occupants.crowd_pitch,
+		RoomOccupantsFight.line_gap(occupants, occupants.field), occupants.legal_places().size(), "; ".join(rows)])
 
 func told(occupants: RoomOccupants, figure: int, at: Vector3) -> String:
 	var axis: Vector3 = occupants.field.axis

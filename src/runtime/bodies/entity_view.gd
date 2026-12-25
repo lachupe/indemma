@@ -579,6 +579,11 @@ func stride() -> float:
 
 var gait_scale: float = 1.0
 ## How tall this figure was drawn, in room units, which scales its gaits and its props.
+const BODY_WIDTH: float = 0.6
+const TALL_HEIGHT: float = 2.0
+const TALL_WIDTH: float = 0.5
+const LENGTH_WIDTH: float = 0.5
+var body_length: float = 0.0
 var _height: float = HEIGHT
 ## True where the figure is known to have a seat, so that sitting is the chair: see set_seat().
 var seat: bool = false
@@ -675,9 +680,14 @@ static func name_plate() -> Nameplate:
 func show_social(social: String, race: String, category: String, aim: Dictionary = {}) -> SocialBillboard:
 	return null if first_person else SocialBillboard.raise(self, social, race, category, _height, aim)
 
-## The height this figure was set to, in its own units.
 func figure_height() -> float:
 	return _height
+
+func body_width() -> float:
+	if model == null or not is_instance_valid(model):
+		return BODY_WIDTH
+	var upright: float = _height * TALL_WIDTH if _height > TALL_HEIGHT else BODY_WIDTH
+	return maxf(BODY_WIDTH, maxf(upright * model.scale.x / maxf(model.scale.y, 0.001), body_length * LENGTH_WIDTH))
 
 func _init() -> void:
 	HeldNodes.own(self)

@@ -74,6 +74,7 @@ static func build_model(view: EntityView, path: String, height: float) -> bool:
 		var factor: float = fit_factor(bounds, height)
 		body.scale = Vector3.ONE * factor
 		body.position.y = -bounds.position.y * factor
+		view.body_length = bounds.size.z * factor
 	view.model = body
 	view.model_y = body.position.y
 	view.model_z = body.position.z

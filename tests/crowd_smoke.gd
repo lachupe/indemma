@@ -34,6 +34,7 @@ func run() -> void:
 	await steady_size()
 	await size_eases()
 	await battle_lines()
+	await shapes()
 	await everyone_drawn()
 	await who_goes_first()
 	await own_side_first()
@@ -607,6 +608,7 @@ class Place:
 	var zone := PackedVector2Array()
 	var things: Array[Vector3] = []
 	var doors: Dictionary[String, Vector3] = {}
+	var stands := Vector2.INF
 
 	func _init(on: Floor, outline: PackedVector2Array = PackedVector2Array()) -> void:
 		ground = on
@@ -670,7 +672,8 @@ func tight_floors() -> void:
 
 func look_on(occupants: RoomOccupants, place: Place, from_eyes: bool) -> void:
 	var facing: Vector3 = place.ground.facing(Vector2(0.0, 1.0))
-	occupants.set_viewer(place.ground.viewer(Vector2(0.0, 1.0)), facing, true, place.ground.rect(), place.things, facing, from_eyes, place.ground.turn)
+	var viewer: Vector3 = place.ground.at(place.stands) if place.stands.is_finite() else place.ground.viewer(Vector2(0.0, 1.0))
+	occupants.set_viewer(viewer, facing, true, place.ground.rect(), place.things, facing, from_eyes, place.ground.turn)
 
 func stands_rightly(occupants: RoomOccupants, place: Place, where: String) -> void:
 	var size: float = place.ground.scale * occupants.crowd_scale
@@ -1102,6 +1105,108 @@ func small_fight(place: Place, from_eyes: bool) -> void:
 	var beside: Battle = await battle(place, from_eyes, soldiers(OURS_FROM, 1, 200) + soldiers(THEIRS_FROM, 1, "you"), "two against one")
 	check(absf(beside.ahead(100) - beside.ahead(200)) > 1.0 and beside.ahead(100) < beside.ahead(200), "%s: the helper stands on the player's side" % beside.where)
 	await close(beside.occupants)
+
+func bridge() -> Place:
+	var place := Place.new(Floor.new("a bridge 7 wide and 8 long", 7.0, 8.0))
+	place.stands = Vector2.ZERO
+	return place
+
+func shapes() -> void:
+	for from_eyes: bool in [false, true]:
+		for place: Place in [Place.new(Floor.new("a room of a cell", 16.0, 16.0)), bridge()]:
+			await rows_and_gaps(place, from_eyes)
+			await big_bodies(place, from_eyes)
+			await third_together(place, from_eyes)
+		await third_together(Place.new(Floor.new("a deck 2.0 wide", 2.0, 16.0)), from_eyes)
+
+func rows_and_gaps(place: Place, from_eyes: bool) -> void:
+	for player: bool in [false, true]:
+		var crowd: Array[Dictionary] = soldiers(OURS_FROM, 12, 200) + soldiers(THEIRS_FROM, 13, 100)
+		if player:
+			crowd[13]["fighting"] = "you"
+		var fight: Battle = await battle(place, from_eyes, crowd, "the shape of 13 on 13, the player %s" % ("hit" if player else "not hit"))
+		check(is_equal_approx(fight.occupants.crowd_scale, 1.0), "%s: nobody shrinks (%.2f); %s" % [fight.where, fight.occupants.crowd_scale, fight.told()])
+		stands_rightly(fight.occupants, place, fight.where)
+		var sides: Array[Array] = [fight.ids(OURS_FROM) + [YOU], fight.ids(THEIRS_FROM)]
+		var middles: Array[float] = []
+		for index: int in range(2):
+			var towards: float = 1.0 if index == 0 else -1.0
+			var first: Array = sides[index].filter(fight.occupants.line.stands_first)
+			var behind: Array = sides[index].filter(func(id: int) -> bool: return not fight.occupants.line.stands_first(id))
+			var front: float = first.map(func(id: int) -> float: return fight.ahead(id) * towards).min()
+			var rows: Array = behind.map(func(id: int) -> float: return fight.ahead(id) * towards)
+			rows.sort()
+			rows.reverse()
+			var between: float = 0.0
+			for at: int in range(1, rows.size()):
+				between = maxf(between, rows[at - 1] - rows[at])
+			var gap: float = front - rows[0]
+			check(gap > 0.9 and gap > between * 1.2, "%s: the front stands clear of the back line: %.2f, %.2f between its rows; %s" % [fight.where, gap, between, fight.told()])
+			var asides: Array = sides[index].map(fight.aside)
+			middles.append((asides.min() + asides.max()) * 0.5 - fight.aside(YOU))
+		var file: float = RoomOccupantsFight.FILE_PITCH * fight.occupants.spacing()
+		check(absf(middles[0] - middles[1]) <= file and absf(middles[0]) <= file and absf(middles[1]) <= file,
+			"%s: both sides stand on one axis: %.2f and %.2f off the player; %s" % [fight.where, middles[0], middles[1], fight.told()])
+		if not player:
+			beside_and_behind(fight)
+		await close(fight.occupants)
+
+func beside_and_behind(fight: Battle) -> void:
+	var row: float = fight.ahead(YOU)
+	var left: int = 0
+	var right: int = 0
+	var behind: int = 0
+	for id: int in fight.ids(OURS_FROM):
+		if fight.occupants.line.stands_first(id):
+			continue
+		var off: float = fight.ahead(id) - row
+		check(off < 0.2, "%s: %d of the back line stands beside or behind the player, not before him: %.2f; %s" % [fight.where, id, off, fight.told()])
+		if off < -0.2:
+			behind += 1
+		elif fight.aside(id) < fight.aside(YOU):
+			left += 1
+		else:
+			right += 1
+	check(left > 0 and right > 0 and behind > 0, "%s: the back line goes on at both sides of the player and behind him: %d, %d, %d; %s" % [
+		fight.where, left, right, behind, fight.told()])
+
+func big_bodies(place: Place, from_eyes: bool) -> void:
+	var fight: Battle = await battle(place, from_eyes, soldiers(OURS_FROM, 9, 200) + soldiers(THEIRS_FROM, 10, 100), "trolls among them")
+	var trolls: Array[int] = [103, 201, 204, 207]
+	for id: int in trolls:
+		fight.occupants.views[id].rebody({"height": 2.6, "model": Silhouettes.path_of("troll")}, "a troll")
+	fight.occupants.forget_places()
+	fight.occupants.relayout(false)
+	two_lines(fight, [100, 200])
+	stands_rightly(fight.occupants, place, fight.where)
+	var everyone: Array[int] = fight.ids(OURS_FROM) + fight.ids(THEIRS_FROM)
+	everyone.append(YOU)
+	for one: int in everyone:
+		for other: int in everyone:
+			if other <= one:
+				continue
+			var need: float = ((1.2 if one in trolls else 0.6) + (1.2 if other in trolls else 0.6)) * 0.5 * fight.occupants.crowd_scale
+			var apart: float = RoomOccupants.flat_distance(fight.at(one), fight.at(other))
+			check(apart > need - SLACK, "%s: %d and %d stand apart by their widths: %.2f of %.2f" % [fight.where, one, other, apart, need])
+	await close(fight.occupants)
+
+func third_together(place: Place, from_eyes: bool) -> void:
+	var crowd: Array[Dictionary] = soldiers(OURS_FROM, 6, 200) + soldiers(THEIRS_FROM, 7, 100) + soldiers(WILD_FROM, 3, 102)
+	crowd[2]["fighting"] = 300
+	crowd[3]["fighting"] = 301
+	crowd[4]["fighting"] = 302
+	crowd[8]["fighting"] = 300
+	crowd[9]["fighting"] = 301
+	crowd[10]["fighting"] = 302
+	var fight: Battle = await battle(place, from_eyes, crowd, "a third side of three")
+	stands_rightly(fight.occupants, place, fight.where)
+	var wild: Array[int] = fight.ids(WILD_FROM)
+	for one: int in wild:
+		check(fight.occupants.line.camp_of(one) == RoomOccupantsLine.Camp.THIRD, "%s: %d is of the third side" % [fight.where, one])
+		for other: int in wild:
+			var apart: float = RoomOccupants.flat_distance(fight.at(one), fight.at(other))
+			check(apart < 3.5, "%s: the third side stays together: %d and %d are %.2f apart; %s" % [fight.where, one, other, apart, fight.told()])
+	await close(fight.occupants)
 
 func background() -> Array[Dictionary]:
 	return soldiers(OURS_FROM, 3, 200) + soldiers(THEIRS_FROM, 3, 100)

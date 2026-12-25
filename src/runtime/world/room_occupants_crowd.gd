@@ -24,6 +24,7 @@ static func lay_out(occ: RoomOccupants, laid: Array[int]) -> void:
 	var before: RoomOccupants.Places = occ.kept_places()
 	var few: bool = occ.line.ended or laid.size() * 4 <= occ.crowd_most * 3
 	occ.line.ended = false
+	before.eased = few and occ.field != null and occ.field.close > 0
 	var start: int = 0 if few else occ.crowd_level
 	occ.crowd_strict = true
 	if lay_at(occ, laid, start, before):
@@ -61,7 +62,7 @@ static func lay_at(occ: RoomOccupants, laid: Array[int], level: int, before: Roo
 	var taken: Array[Vector3] = []
 	for corpse: Vector3 in occ.corpse_points():
 		taken.append(Vector3(corpse.x, corpse.z, RoomOccupants.CORPSE_ROOM * occ.unit()))
-	return lay_floor(occ, laid, taken, level != before.level) if occ.ahead else lay_rings(occ, laid, taken)
+	return lay_floor(occ, laid, taken, level != before.level or before.eased) if occ.ahead else lay_rings(occ, laid, taken)
 
 static func lay_floor(occ: RoomOccupants, laid: Array[int], taken: Array[Vector3], relevelled: bool) -> bool:
 	if not RoomOccupantsFight.fight_places(occ, laid, taken, relevelled) and occ.crowd_strict:
