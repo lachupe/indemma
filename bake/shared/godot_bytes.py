@@ -27,39 +27,68 @@ MODE_DEFLATE = 1
 BLOCK = 1 << 20
 GODOT_BLOCK = 1 << 12
 LEVEL = 6
+_PAD = (b"", b"\0\0\0", b"\0\0", b"\0")
+_NIL = struct.pack("<I", NIL)
+_TRUE = struct.pack("<Ii", BOOL, 1)
+_FALSE = struct.pack("<Ii", BOOL, 0)
+_PACK_II = struct.Struct("<II").pack
+_PACK_F = struct.Struct("<f").pack
+_UNPACK_F = struct.Struct("<f").unpack
+_PACK_IF = struct.Struct("<If").pack
+_PACK_ID = struct.Struct("<Id").pack
 
 
 def pad(data: bytes) -> bytes:
-    return data + b"\0" * (-len(data) % 4)
+    return data + _PAD[len(data) & 3]
 
 
 def head(kind: int, count: int) -> bytes:
-    return struct.pack("<II", kind, count)
+    return _PACK_II(kind, count)
 
 
 def text(kind: int, value: str) -> bytes:
     data = value.encode("utf-8")
-    return head(kind, len(data)) + pad(data)
+    return _PACK_II(kind, len(data)) + data + _PAD[len(data) & 3]
 
 
 def real(number) -> bytes:
     number = float(number)
     try:
-        single = struct.unpack("<f", struct.pack("<f", number))[0]
+        single = _UNPACK_F(_PACK_F(number))[0]
     except OverflowError:
         single = math.nan
     if single == number:
-        return struct.pack("<If", FLOAT, number)
-    return struct.pack("<Id", FLOAT | ENCODE_FLAG_64, number)
+        return _PACK_IF(FLOAT, number)
+    return _PACK_ID(FLOAT | ENCODE_FLAG_64, number)
 
 
 def walk(value, out: list, kind=None, key=str) -> None:
     """Appends `value`'s encoding to `out`. `kind(value, out)` writes a value of the caller's own kinds and answers True; `key`
     makes a dictionary key the value written."""
     if value is None:
-        out.append(struct.pack("<I", NIL))
-    elif value is True or value is False:
-        out.append(struct.pack("<Ii", BOOL, 1 if value else 0))
+        out.append(_NIL)
+        return
+    t = type(value)
+    if t is str:
+        data = value.encode("utf-8")
+        out.append(_PACK_II(STRING, len(data)) + data + _PAD[len(data) & 3])
+    elif t is float:
+        out.append(real(value))
+    elif t is bool:
+        out.append(_TRUE if value else _FALSE)
+    elif t is dict:
+        out.append(_PACK_II(DICTIONARY, len(value)))
+        for name, item in value.items():
+            if type(name) is str:
+                data = name.encode("utf-8")
+                out.append(_PACK_II(STRING, len(data)) + data + _PAD[len(data) & 3])
+            else:
+                walk(key(name), out, kind, key)
+            walk(item, out, kind, key)
+    elif t is list:
+        out.append(_PACK_II(ARRAY, len(value)))
+        for item in value:
+            walk(item, out, kind, key)
     elif kind is not None and kind(value, out):
         return
     elif isinstance(value, (int, float)):
@@ -67,12 +96,12 @@ def walk(value, out: list, kind=None, key=str) -> None:
     elif isinstance(value, str):
         out.append(text(STRING, value))
     elif isinstance(value, dict):
-        out.append(head(DICTIONARY, len(value)))
+        out.append(_PACK_II(DICTIONARY, len(value)))
         for name, item in value.items():
             walk(key(name), out, kind, key)
             walk(item, out, kind, key)
     elif isinstance(value, (list, tuple)):
-        out.append(head(ARRAY, len(value)))
+        out.append(_PACK_II(ARRAY, len(value)))
         for item in value:
             walk(item, out, kind, key)
     else:

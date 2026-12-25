@@ -187,6 +187,15 @@ def encode(value, native: bool = False) -> bytes:
 
 
 def json_parsed(value):
+    t = type(value)
+    if t is str or t is float or t is bool or value is None:
+        return value
+    if t is int:
+        return float(value)
+    if t is dict:
+        return {key: json_parsed(item) for key, item in value.items()}
+    if t is list or t is tuple:
+        return [json_parsed(item) for item in value]
     if isinstance(value, dict):
         return {key: json_parsed(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
@@ -224,6 +233,7 @@ def encoded_row(row, base, nested, defaults, packed):
 
 
 def rows_payload(head: dict, defaults: dict, tables: dict) -> bytes:
+    from bake.shared import piece_runner, pool_size
     held = {}
     for name, table in tables.items():
         base = defaults[table["defaults"]] if table.get("defaults") else {}
@@ -234,14 +244,33 @@ def rows_payload(head: dict, defaults: dict, tables: dict) -> bytes:
         packed = table.get("packed") or ""
         if packed not in ("", DEFLATE):
             raise ValueError("rows table %s: no packing %s" % (name, packed))
-        for row in table["rows"]:
-            data = row if table.get("encoded") else encoded_row(row, base, nested, defaults, packed)
-            parts.append(data)
-            at += len(data)
-            starts.append(at)
+        rows = table["rows"]
+        if table.get("encoded"):
+            for data in rows:
+                parts.append(data)
+                at += len(data)
+                starts.append(at)
+        else:
+            workers = pool_size.workers_for("game_rows", len(rows)) if len(rows) >= 256 else 1
+            if workers > 1 and not piece_runner.in_worker():
+                chunks = piece_runner.chunks_of(rows, workers)
+                for chunk_parts in piece_runner.imap(
+                    lambda chunk, b=base, n=nested, p=packed: [encoded_row(row, b, n, defaults, p) for row in chunk],
+                    chunks, workers, step="game_rows", chunk=1, min_items=2,
+                ):
+                    for data in chunk_parts:
+                        parts.append(data)
+                        at += len(data)
+                        starts.append(at)
+            else:
+                for row in rows:
+                    data = encoded_row(row, base, nested, defaults, packed)
+                    parts.append(data)
+                    at += len(data)
+                    starts.append(at)
         for key, number in table["keys"].items():
-            if not 0 <= number < len(table["rows"]):
-                raise ValueError("rows table %s: key %s names row %d of %d" % (name, key, number, len(table["rows"])))
+            if not 0 <= number < len(rows):
+                raise ValueError("rows table %s: key %s names row %d of %d" % (name, key, number, len(rows)))
         held[name] = {"index": dict(table["keys"]), "starts": starts, "bytes": b"".join(parts),
                       "defaults": table.get("defaults") or "", "nested": nested, "packed": packed}
     return encode({"format": ROWS_FORMAT, "version": ROWS_VERSION, "head": head, "defaults": defaults, "tables": held}, native=True)

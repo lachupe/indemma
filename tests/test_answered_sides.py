@@ -61,8 +61,8 @@ class SmallStep(unittest.TestCase):
     def run_step(self):
         composed = []
 
-        def extras(map_path, path, ground, overlays, out):
-            composed.append((ground, world_io.edge_table(path)["edges"]))
+        def extras(map_path, path, ground, overlays, out, table=None):
+            composed.append((ground, (table if table is not None else world_io.edge_table(path))["edges"]))
             return "the plan\nits rows\nits sides"
         with mock.patch.dict(os.environ, {STORE_ENV: self.path}), mock.patch.object(answered_sides.gem_fronts, "hand_fronts", return_value={}), \
                 mock.patch.object(answered_sides.side_compose, "extras", side_effect=extras):
@@ -107,6 +107,20 @@ class Retired(unittest.TestCase):
             if tag != "7":
                 kinds = set(step_folders.kind_reads(tag)) | set(step_folders.kind_writes(tag))
                 self.assertEqual(kinds & set(answered_sides.RETIRED), set(), tag)
+
+
+class Workers(unittest.TestCase):
+    def test_one_and_four_workers_write_identical_edges_var(self):
+        from bake.shared import game_rows
+        edges = [{"key": "%d:east|%d:west" % (i, i + 1), "a": str(i), "dir_a": "east", "b": str(i + 1), "dir_b": "west",
+                  "kind": "opening" if i % 2 == 0 else "closed", "span": float(i % 7), "tags": ["a", "b"]}
+                 for i in range(1, 320)]
+        doc = {"rooms": 320, "edges": edges, "doors": {"d1": {"kind": "wood"}}, "exit_doors": {}, "models": {}, "plots": []}
+        with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": "1"}):
+            one = game_rows.file_of("edges.json.gz", doc)
+        with mock.patch.dict(os.environ, {"BAKE_PIECE_WORKERS": "4"}):
+            four = game_rows.file_of("edges.json.gz", doc)
+        self.assertEqual(one, four)
 
 
 if __name__ == "__main__":

@@ -1412,10 +1412,11 @@ def planned(map_path, table, ground, overlays_dir):
     return compose(world, portals.split(world, table, off=off_of(ground)))
 
 
-def extras(map_path, edges_path, ground, overlays_dir, out_dir):
+def extras(map_path, edges_path, ground, overlays_dir, out_dir, table=None):
     """The bake's call: step 5's own plan, on the edges the land is laid by (world_bake.fine_field_stage), and step 7's, on the edges the land
     answered (bake/edge_land/answered_sides.py). Writes sides.json into `out_dir` and returns the report text."""
-    table = pw.read_edges(edges_path)
+    if table is None:
+        table = pw.read_edges(edges_path)
     result = planned(map_path, table, ground, overlays_dir)
     write_sides(result, os.path.join(out_dir, "sides.json"), off_of(ground))
     return report_text(result, table["edges"])
