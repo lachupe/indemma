@@ -87,7 +87,7 @@ static func footprints(room: MapRoomView) -> Array[Vector3]:
 				radius_of(kind) * field.pieces[at + 8] / SCALE_STEPS))
 	return out
 
-## Every kind's shape, by its number in the file: [points, normals, indices, radius, hanging, uvs, ramp, height]. Plain values, for a worker.
+## Every kind's shape, by its number in the file: [points, normals, indices, radius, hanging, uvs, ramp, height, stands at a way, lies loose]. Plain values, for a worker.
 static func shapes(kinds: Array) -> Array:
 	var out: Array = []
 	for kind: Variant in kinds:
@@ -120,7 +120,7 @@ static func make(kind: String) -> Array:
 	var along: PackedFloat32Array = ramp(points)
 	if kind in LOOSE:
 		along.fill(0.0)
-	return [points, normals, indices, radius_of(kind), is_hanging(kind), uvs, along, tallest(points), kind == RIM_STONES]
+	return [points, normals, indices, radius_of(kind), is_hanging(kind), uvs, along, tallest(points), kind == RIM_STONES, kind in LOOSE]
 
 ## The installed model of `kind`: its root at y 0 (what hangs, below it), its planned size, its picture in its cell; [] where it is not installed.
 static func from_model(kind: String) -> Array:
