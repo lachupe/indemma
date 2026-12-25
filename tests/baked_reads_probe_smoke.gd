@@ -16,31 +16,17 @@ func run() -> void:
 		if map.drawn(id):
 			ids.append(id)
 	print("PROBE rooms %d, processors %d, load %.1f" % [ids.size(), OS.get_processor_count(), machine_load()])
-	print("PROBE main thread alone: %d turns a ms" % pace(-1))
-	WorldRows.counting = true
-	for name: String in ["first", "second"]:
-		zero()
-		var began: int = Time.get_ticks_usec()
-		for id: String in ids:
-			ShellFacts.of(map, overlay, id, buildings)
-		print("PROBE serial counted %s pass: %d ms" % [name, (Time.get_ticks_usec() - began) / 1000])
-		tell()
-	WorldRows.counting = false
-	parts()
-	times("bounds as shipped")
-	for rows: WorldRows in WorldRows.opened:
-		for table: String in rows._tables:
-			rows.keep(table, 1 << 30)
-	for id: String in ids:
-		ShellFacts.of(map, overlay, id, buildings)
-	times("every row kept")
-	WorldRows.free_reads = true
-	times("every row kept, no lock on a hit")
 	var walls := WallColumns.new()
 	walls.lay_out(ids)
 	var made: Array[RoomWalls] = []
+	turn(300)
+	var one_frame: int = Time.get_ticks_usec()
+	turn(300)
+	print("PROBE frame work alone: %d ms" % [(Time.get_ticks_usec() - one_frame) / 1000])
+	var began: int = Time.get_ticks_usec()
 	for id: String in ids:
 		made.append(ShellFacts.of(map, overlay, id, buildings))
+	print("PROBE serial: %d ms" % [(Time.get_ticks_usec() - began) / 1000])
 	var keeping: int = Time.get_ticks_usec()
 	for k: int in ids.size():
 		walls.keep(ids[k], made[k])
@@ -54,7 +40,37 @@ func run() -> void:
 	var back: Dictionary = bytes_to_var(squeezed.decompress(raw.size(), FileAccess.COMPRESSION_ZSTD))
 	print("PROBE finished table: %d bytes, %d packed, read back in %.1f ms, %d sides" % [raw.size(), squeezed.size(),
 		(Time.get_ticks_usec() - reading) / 1000.0, (back["sides"] as Array).size()])
+	for again: int in 2:
+		for tasks: int in [2, 4, 6, 8, 11, -1]:
+			for size: int in [128, 1024]:
+				framed(tasks, size)
 	end_test(0)
+
+func framed(tasks: int, size: int) -> void:
+	var began: int = Time.get_ticks_usec()
+	var frames: int = 0
+	var longest: int = 0
+	var next: int = 0
+	var groups: Array[int] = []
+	while next < ids.size() or not groups.is_empty():
+		var at: int = Time.get_ticks_usec()
+		if not groups.is_empty() and WorkerThreadPool.is_group_task_completed(groups[0]):
+			WorkerThreadPool.wait_for_group_task_completion(groups.pop_front())
+		while groups.size() < 2 and next < ids.size():
+			var from: int = next
+			next += size
+			groups.append(WorkerThreadPool.add_group_task(func(k: int) -> void: one(from + k), mini(size, ids.size() - from), tasks, true, "probe"))
+		turn(300)
+		longest = maxi(longest, Time.get_ticks_usec() - at)
+		frames += 1
+	print("PROBE framed, %d workers, batches of %d: %d ms, %d frames of %d ms, longest %d ms, load %.0f" % [tasks, size,
+		(Time.get_ticks_usec() - began) / 1000, frames, (Time.get_ticks_usec() - began) / 1000 / frames, longest / 1000, machine_load()])
+
+func turn(times_over: int) -> void:
+	var sample: Dictionary = {"a": [1, 2, 3], "b": "word"}
+	for k: int in times_over * 100:
+		var got: Array = sample["a"]
+		sample["c"] = str(got[k % 3])
 
 func parts() -> void:
 	var began: int = Time.get_ticks_usec()

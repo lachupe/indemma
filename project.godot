@@ -188,3 +188,7 @@ night_glow={
 "type": "float",
 "value": 0.0
 }
+
+[threading]
+
+worker_pool/max_threads=14
