@@ -19166,6 +19166,24 @@
    "ticket": "FIX.1569",
    "state": "open",
    "drawn_check": "tests/test_room_materials.py (each layer in turn holds the value that must count over every layer below it, and each reader of a floor or a state is asked for it)"
+  },
+  {
+   "id": "crowd.listing",
+   "sees": "whether the people of a room walk out of the way of the things on the floor or stand clear of them at once: at once on the first MMapper.Room.Contents of a room entered, on foot for anything that comes to lie there later",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/room_occupants.gd:take_listing",
+   "record": "",
+   "readers": [
+    "src/runtime/features/container_view.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/ground_entry_smoke.gd"
+   ],
+   "drawn_check": "tests/ground_entry_smoke.gd",
+   "ticket": "FIX.1727",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

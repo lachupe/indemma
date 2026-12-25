@@ -14,10 +14,14 @@ func _initialize() -> void:
 func position_of(room: String) -> Array:
 	return [Protocol.MMAPPER_MAP_POSITION, {"serverId": SERVERS[room]}]
 
-func people() -> Array:
+func heap_among() -> void:
+	var pile: Node3D = app.objects_view.pile
+	pile.position = Vector3(app.occupants.anchor.x, pile.position.y, app.occupants.anchor.z)
+
+func people(room: String) -> Array:
 	var set_list: Array = []
 	for index: int in range(PEOPLE):
-		set_list.append({"id": index + 11, "name": "a rugged-looking man", "type": "npc", "position": "standing"})
+		set_list.append({"id": int(room) * 100 + index, "name": "a rugged-looking man", "type": "npc", "position": "standing"})
 	return [Protocol.ROOM_CHARS_SET, set_list]
 
 func listing(room: String, things: bool) -> Array:
@@ -77,19 +81,18 @@ func run() -> void:
 	app.window.configure(map, app.overlay, "1")
 	app.navigator.confirm_room("1", true)
 	await settle(3)
-	link.feed([position_of("1"), people(), listing("1", false)])
+	link.feed([position_of("1"), people("1"), listing("1", false)])
 	await settle(2)
 
-	link.feed([position_of("2"), people()])
+	link.feed([position_of("2"), people("2")])
 	check(app.occupants.views.size() == PEOPLE, "the people are drawn: %d" % app.occupants.views.size())
+	heap_among()
 	var bare: Dictionary = places()
-	print("ground_entry_smoke: room ", app.body_view.body_room, " people ", bare.values())
 	var player_at: Vector3 = app.actor.position
 	var player_walked: bool = app.actor.moving()
 	check(player_walked, "the player walks into the next room")
 	link.feed([listing("2", true)])
 	check(walking() == 0, "nobody walks when the first listing of the room arrives: %d do" % walking())
-	print("ground_entry_smoke: lying ", app.objects_view.lying(), " people ", places().values())
 	check(shifted(bare) > 0, "and they are put off the heap's place at once")
 	check(app.actor.position == player_at and app.actor.moving() == player_walked, "the player's own walk goes on")
 
@@ -97,27 +100,35 @@ func run() -> void:
 	link.feed([listing("2", true)])
 	check(walking() == 0 and shifted(stood) == 0, "a look that repeats the listing moves nobody")
 
-	link.feed([position_of("1"), listing("1", true), people()])
+	link.feed([position_of("1")])
+	heap_among()
+	link.feed([listing("1", true), people("1")])
 	check(walking() == 0, "contents ahead of the people's list: nobody walks, %d do" % walking())
 
-	link.feed([position_of("2"), people(), listing("2", true)])
+	link.feed([position_of("2"), people("2")])
+	heap_among()
+	link.feed([listing("2", true)])
 	check(walking() == 0, "the same room entered again: nobody walks, %d do" % walking())
 
-	link.feed([position_of("3"), people(), listing("3", false)])
+	link.feed([position_of("3"), people("3"), listing("3", false)])
 	check(walking() == 0, "an empty room: nobody walks")
+	heap_among()
 	link.feed([drop()])
 	check(walking() > 0, "a thing dropped later makes people step aside")
 
-	link.feed([position_of("2"), people(), listing("2", false)])
+	link.feed([position_of("2"), people("2"), listing("2", false)])
+	heap_among()
 	link.feed([listing("2", true)])
 	check(walking() > 0, "a thing a later look shows makes them step aside")
 
-	link.feed([position_of("1"), people()])
+	link.feed([position_of("1"), people("1")])
+	heap_among()
 	link.feed([drop()])
 	check(walking() > 0, "with no listing for the room, a drop still makes them step aside")
 
-	link.feed([position_of("2"), people(), listing("2", true), position_of("3"), people(), listing("3", false),
-		position_of("2"), people(), listing("2", true), position_of("1"), people()])
+	link.feed([position_of("2"), people("2"), listing("2", true), position_of("3"), people("3"), listing("3", false),
+		position_of("2"), people("2"), listing("2", true), position_of("1"), people("1")])
+	heap_among()
 	var flown: Dictionary = places()
 	link.feed([listing("1", true)])
 	check(walking() == 0 and shifted(flown) > 0, "after a run through rooms the last one's people are placed at once: %d walk" % walking())
