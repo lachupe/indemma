@@ -10,14 +10,15 @@
  "stone_walls": ["marble", "hewn_rock"],
  "houses": ["house", "home", "cottage", "farmhouse", "farm", "inn", "tavern", "shop", "store", "mill", "hut", "cabin", "stable", "stables", "barn", "lodge", "villa", "mansion", "smithy", "residence"],
  "strongholds": ["castle", "fortress", "citadel", "dungeon", "dungeons", "catacombs", "hall"],
- "people_looks": {"elven": "pale_boards", "silvan": "pale_boards", "hobbit": "panelled", "orc": "rough_rock", "orcish": "rough_rock", "troll": "rough_rock", "trollish": "rough_rock"},
+ "people_looks": {"elven": "pale_boards", "silvan": "pale_boards", "hobbit": "panelled", "orc": {"roofed": "logs", "underground": "rough_rock"}, "orcish": {"roofed": "logs", "underground": "rough_rock"}, "troll": {"roofed": "logs", "underground": "rough_rock"}, "trollish": {"roofed": "logs", "underground": "rough_rock"}},
  "men_look": "plain_masonry",
  "cave_look": "rough_rock",
  "cave_terrains": ["TUNNEL", "CAVERN"],
  "looks": {
-  "pale_boards": {"kind": "timber", "material": "boards", "board": "7c705a", "beam": "6a5a44"},
+  "pale_boards": {"kind": "timber", "material": "boards", "board": "a89c80", "beam": "8c7c62"},
   "panelled": {"kind": "timber", "material": "oak", "board": "4a3626", "beam": "30221a"},
   "rough_rock": {"kind": "rock"},
-  "plain_masonry": {"kind": "cut", "family": "worked"}
+  "logs": {"kind": "timber", "material": "timber", "board": "4a3b2c", "beam": "2c2118"},
+  "plain_masonry": {"kind": "cut", "family": "worked", "rise": 0.0}
  }
 }

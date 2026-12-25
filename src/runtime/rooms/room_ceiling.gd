@@ -341,6 +341,9 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		across.append(beyond if not theirs.is_empty() else "")
 		timber.append(theirs == TIMBER)
 	var outline: Dictionary = shape(kind, large, above, sides)
+	var flat: Variant = look_row(look).get("rise")
+	if flat is float:
+		outline["rise"] = snappedf(minf(float(outline["rise"]), float(flat)), 0.05)
 	var said: Variant = overlay.resolve(catalogue, id).get("ceiling_rise") if overlay != null else null
 	outline["lift"] = 0.0
 	outline["look"] = look
@@ -781,11 +784,11 @@ static func placed_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	var people: String = BakedRooms.word(catalogue, id, "people")
 	if TypedRead.arr(JsonFile.fixed(CEILINGS), "keeps").has(people) or firm(catalogue, overlay, id):
 		return ""
-	var look: String = cave_look(sky, catalogue.field(id, "terrain", ""))
-	if look.is_empty():
-		look = people_look(people)
+	var look: String = people_look(people, sky)
 	if look.is_empty():
 		look = men_look(sky, catalogue.room_table.name_of(id))
+	if look_kind(look) == TIMBER and not cave_look(sky, catalogue.field(id, "terrain", "")).is_empty():
+		look = cave_look(sky, catalogue.field(id, "terrain", ""))
 	return look if kind != TIMBER or look_kind(look) == TIMBER else ""
 
 static func firm(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
@@ -794,8 +797,9 @@ static func firm(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bo
 	return patch.has("ceiling_hall") or is_domed(catalogue, overlay, id) or ceiling_entry(catalogue, id) != null \
 		or HouseKitCrown.stone_crown(id) or (bool(roof[1]) and roof[0] == VAULT) or own_words(catalogue, id) == VAULT
 
-static func people_look(people: String) -> String:
-	return TypedRead.text(TypedRead.dict(JsonFile.fixed(CEILINGS), "people_looks"), people)
+static func people_look(people: String, sky: String) -> String:
+	var held: Variant = TypedRead.dict(JsonFile.fixed(CEILINGS), "people_looks").get(people, "")
+	return TypedRead.text(held as Dictionary, sky) if held is Dictionary else str(held)
 
 static func cave_look(sky: String, terrain: String) -> String:
 	var doc: Dictionary = JsonFile.fixed(CEILINGS)

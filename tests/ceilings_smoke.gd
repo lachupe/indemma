@@ -110,15 +110,16 @@ func run() -> void:
 	for id: String in ["15", "18"]:
 		check(RoomCeiling.ceiling_kind(houses, looks, id) == RoomCeiling.CUT and RoomCeiling.ceiling_look(houses, looks, id) == "plain_masonry",
 			"A basement and a sewer of Men have plain masonry, not blocks and ribs (%s)" % id)
-	for each: Array in [["elven", "pale_boards", RoomCeiling.TIMBER], ["silvan", "pale_boards", RoomCeiling.TIMBER], ["hobbit", "panelled", RoomCeiling.TIMBER],
-			["orc", "rough_rock", RoomCeiling.ROCK], ["trollish", "rough_rock", RoomCeiling.ROCK], ["dwarven", "", ""], ["mannish", "", ""], ["", "", ""]]:
-		var look: String = RoomCeiling.people_look(each[0])
-		check_eq(look, each[1], "The people %s have the look '%s' over them" % [each[0], each[1]])
-		check_eq(RoomCeiling.look_kind(look), each[2], "and it is built as %s" % each[2])
+	for each: Array in [["elven", "roofed", "pale_boards", RoomCeiling.TIMBER], ["silvan", "roofed", "pale_boards", RoomCeiling.TIMBER], ["hobbit", "roofed", "panelled", RoomCeiling.TIMBER],
+			["hobbit", "underground", "panelled", RoomCeiling.TIMBER], ["orc", "underground", "rough_rock", RoomCeiling.ROCK], ["orc", "roofed", "logs", RoomCeiling.TIMBER],
+			["trollish", "underground", "rough_rock", RoomCeiling.ROCK], ["dwarven", "roofed", "", ""], ["mannish", "roofed", "", ""], ["", "roofed", "", ""]]:
+		var look: String = RoomCeiling.people_look(each[0], each[1])
+		check_eq(look, each[2], "The people %s (%s) have the look '%s' over them" % [each[0], each[1], each[2]])
+		check_eq(RoomCeiling.look_kind(look), each[3], "and it is built as %s" % each[3])
 	for each: Array in [["underground", "An Old Cellar", "plain_masonry"], ["underground", "The Great Hall", ""], ["roofed", "Sewer Passage", "plain_masonry"],
 			["roofed", "Temple of Aule", ""], ["roofed", "Guard Room", ""], ["roofed", "A Tailor's Shop", ""], ["underground", "Dark Tunnel", "plain_masonry"]]:
 		check_eq(RoomCeiling.men_look(each[0], each[1]), each[2], "A room of Men called '%s' (%s) has the look '%s'" % [each[1], each[0], each[2]])
-	check_eq(RoomCeiling.cave_look("underground", "CAVERN"), "rough_rock", "A cave of any people has rock over it")
+	check_eq(RoomCeiling.cave_look("underground", "CAVERN"), "rough_rock", "A cave whose people would build boards has rock over it")
 	check_eq(RoomCeiling.cave_look("underground", "CITY"), "", "and a built room underground does not")
 	check_eq(RoomCeiling.cave_look("roofed", "CAVERN"), "", "nor a roofed one")
 	check_eq(RoomCeiling.look_kind("plain_masonry"), RoomCeiling.CUT, "Plain masonry is the cut ceiling")
@@ -325,13 +326,13 @@ func run() -> void:
 						var place := str(world.layout.space_of(id))
 						wanted = [RoomCeiling.VAULT] if place.contains("dungeons") or place.contains("catacombs") else [RoomCeiling.TIMBER, RoomCeiling.VAULT]
 						var folk: String = BakedRooms.word(world, id, "people")
-						if RoomCeiling.people_look(folk).is_empty() and folk != "dwarven":
+						if RoomCeiling.people_look(folk, sky).is_empty() and folk != "dwarven":
 							wanted.append(RoomCeiling.CUT)
-						elif not RoomCeiling.people_look(folk).is_empty():
-							wanted.append(RoomCeiling.look_kind(RoomCeiling.people_look(folk)))
+						elif not RoomCeiling.people_look(folk, sky).is_empty():
+							wanted.append(RoomCeiling.look_kind(RoomCeiling.people_look(folk, sky)))
 					if not kind in wanted:
 						strays.append("%s %s masonry '%s' roof '%s'" % [id, kind, masonry, roof[0]])
-			if kind in [RoomCeiling.VAULT, RoomCeiling.HEWN] and not RoomCeiling.people_look(BakedRooms.word(world, id, "people")).is_empty() \
+			if kind in [RoomCeiling.VAULT, RoomCeiling.HEWN] and not RoomCeiling.people_look(BakedRooms.word(world, id, "people"), sky).is_empty() \
 					and not RoomCeiling.firm(world, visuals, id):
 				blocks.append(id)
 			if CaveRule.applies_to(terrain) and sky == SkyRule.UNDERGROUND:
