@@ -17,36 +17,41 @@ track: "UX & UI track"
 # FEAT.790 — Guide new pages (Part 1): Finding your way, Fighting, Help with keys, and Reporting a problem
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: User (2026-12-25): "Check our current wizard, proof read the facts stated. Check for missing things, for things that changes, screenshots (or rather stylized images) that need updating" and "dont ask keep working on the track".
+Outcome:
+- Add 4 missing pages from `<storage>/guide-update/PLAN.md` to `data/guide/pages.json` (keeping `help_the_map_grow` last):
+  1. `finding_your_way` (chapter `around`): double-click travels, find a room, minimap menu, drag to pan, Reset view.
+  2. `fighting` (chapter `playing`): `F1` kill / `F` flee / `Shift+F` escape / hold `Space` to escape toward a clicked minimap room, group frames, and follower orders (`Ctrl+F1`..`Ctrl+F12`).
+  3. `help_with_keys` (chapter `keys_client`): hold `Alt` for key hints & timestamps, `Shift+/` for the Keymap overlay.
+  4. `report_a_problem` (chapter `setup`): the flag icon on the top-right strip and `#createticket`.
+- Add `tools/guide_pages_c.py` wired into `tools/guide_render.py` to render all 4 illustrations using shipped fonts, `keys.txt`, the Wandering Chronicler mascot, and current Westmarch captures (`hud-calm.png`, `bar-fight.png`).
+- Commit the 4 `.webp` + `.webp.import` files and extend `tests/test_guide_keys.py`.
+Depends on: FEAT.789 (merged into branch).
+Constraints: ADR 0489 (Westmarch palette & shipped fonts), ADR 0556 (shipped keys). No comments in code; no absolute paths.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: `data/config/system/keys.txt` (`InputBindings`), `data/guide/pages.json` (`GuideBook`).
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- All 4 new pages exist in `data/guide/pages.json` in their planned chapters, with `help_the_map_grow` still last.
+- All 4 new `.webp` and `.webp.import` files are installed in `assets/guide/` and visually verified.
+- `tests/test_guide_keys.py`, `tests/guide_smoke.gd`, `ruff_check.py`, and `rented.sh gate --landing --add-test=guide_smoke.gd` pass.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- `tests/test_guide_keys.py`
+- `tests/guide_smoke.gd`
+- `rented.sh gate feat/guide-pages-1-1225 --landing --add-test=guide_smoke.gd`
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- 2026-12-25 (user): Approved 6-chapter split with missing topics added in sections II, IV, V, and VI, Wandering Chronicler mascot, and continuing the guide track without pausing.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25 +01:00
+Commit: feat/guide-pages-1-1225 (in progress)
+Implemented: pending render, review, and gate.
+Validation: pending.
+Next action: render the 4 new `.webp`s, verify by eye, review, gate via `rented.sh`, and hand over.
+Blockers / unverified: none
