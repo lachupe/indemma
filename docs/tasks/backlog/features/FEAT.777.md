@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "tests/test_status_page.py"
 deep_check: "tests/test_status_board.py"
 implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
-stage: "in-progress"
+stage: "handed-over"
 branch: "feat/status-swap-1225"
 worktree: "mume3d-status-swap"
 assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-status-swap", "branch": "feat/status-swap-1225", "started": "2026-12-25T08:25:07Z"}
