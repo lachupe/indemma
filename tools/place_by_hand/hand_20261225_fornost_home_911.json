@@ -1,0 +1,60 @@
+{
+ "name": "hand-20261225-fornost-home-911",
+ "who": "the user, 2026-12-25 (MAPEDIT.911, Fornost's Tranquil Garden inside the walls)",
+ "rooms": [
+  {
+   "room": "map:119733",
+   "frame": "space:fornost-erain",
+   "at": [
+    214.6875,
+    -12.0,
+    0.0
+   ],
+   "size": [
+    0.375,
+    1.0
+   ],
+   "evidence": "the user, 2026-12-25, of Fornost's Tranquil Garden (119733), west of Ruined Park under the High Cliff (3851): \"this is important to fix. The house should be within the city walls, likely squeezed in. It is actually a legendhome, but let it take its 1/3 of the room within the city or something\" (MAPEDIT.911); the room: \"a sheltered garden is hidden away from the world here ... a peaceful sound of gently running water\". The garden is a room of the town again, the western 3/8 of 3851's cell (214.5 to 214.875, 6 m of 16), at the foot of the High Cliff, inside the walls; it was an instance in its own frame, whose cell cut a shaft into the 91 m cliff. The coordinator took 3/8, not 1/3, to stay on the 2 m lattice. Undo: drop this line and the rejection of space:tranquil-garden (spec hand-20261225-fornost-home-911)",
+   "fields": {
+    "side_kinds": {
+     "north": {
+      "kind": "low_wall",
+      "evidence": "the user, 2026-12-25, of Fornost's Tranquil Garden (119733), west of Ruined Park under the High Cliff (3851): \"this is important to fix. The house should be within the city walls, likely squeezed in. It is actually a legendhome, but let it take its 1/3 of the room within the city or something\" (MAPEDIT.911); the room: \"a sheltered garden is hidden away from the world here ... a peaceful sound of gently running water\": the garden's own low wall on the north side, against the pond's room (3852) (MAPEDIT.911). Undo: drop this line (spec hand-20261225-fornost-home-911)"
+     },
+     "south": {
+      "kind": "low_wall",
+      "evidence": "the user, 2026-12-25, of Fornost's Tranquil Garden (119733), west of Ruined Park under the High Cliff (3851): \"this is important to fix. The house should be within the city walls, likely squeezed in. It is actually a legendhome, but let it take its 1/3 of the room within the city or something\" (MAPEDIT.911); the room: \"a sheltered garden is hidden away from the world here ... a peaceful sound of gently running water\": the garden's own low wall on the south side (MAPEDIT.911). Undo: drop this line (spec hand-20261225-fornost-home-911)"
+     }
+    }
+   }
+  },
+  {
+   "room": "map:3851",
+   "frame": "space:fornost-erain",
+   "at": [
+    215.1875,
+    -12.0,
+    0.0
+   ],
+   "size": [
+    0.625,
+    1.0
+   ],
+   "evidence": "the user, 2026-12-25, of Fornost's Tranquil Garden (119733), west of Ruined Park under the High Cliff (3851): \"this is important to fix. The house should be within the city walls, likely squeezed in. It is actually a legendhome, but let it take its 1/3 of the room within the city or something\" (MAPEDIT.911); the room: \"a sheltered garden is hidden away from the world here ... a peaceful sound of gently running water\". Ruined Park keeps the eastern 5/8 of its cell (214.875 to 215.5), so with the garden (3/8) the two fill the cell without gap or overlap; its ways north (3852), east (3853) and west (119733) are unchanged. Undo: drop this line (spec hand-20261225-fornost-home-911)"
+  }
+ ],
+ "spaces": {
+  "space:tranquil-garden": {
+   "state": "rejected",
+   "replace": true,
+   "evidence": "the user, 2026-12-25, of Fornost's Tranquil Garden (119733), west of Ruined Park under the High Cliff (3851): \"this is important to fix. The house should be within the city walls, likely squeezed in. It is actually a legendhome, but let it take its 1/3 of the room within the city or something\" (MAPEDIT.911); the room: \"a sheltered garden is hidden away from the world here ... a peaceful sound of gently running water\". Rejected: the garden is drawn in place as a room of the town (the fornost-houses precedent, FIX.135), not as a legend home in its own frame. Undo: drop this entry and put back the space:tranquil-garden entry of tools/place_by_hand/fornost_legend_homes.json at 75eaca60e2 (spec hand-20261225-fornost-home-911)"
+  }
+ },
+ "watch": [
+  3852,
+  3853,
+  4018,
+  4019,
+  4020
+ ]
+}
