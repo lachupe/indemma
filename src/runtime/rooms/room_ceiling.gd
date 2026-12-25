@@ -786,6 +786,8 @@ static func placed_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 		return ""
 	var look: String = people_look(people, sky)
 	if look.is_empty():
+		look = house_look(catalogue, id, sky)
+	if look.is_empty():
 		look = men_look(sky, catalogue.room_table.name_of(id))
 	if look_kind(look) == TIMBER and not cave_look(sky, catalogue.field(id, "terrain", "")).is_empty():
 		look = cave_look(sky, catalogue.field(id, "terrain", ""))
@@ -805,6 +807,15 @@ static func cave_look(sky: String, terrain: String) -> String:
 	var doc: Dictionary = JsonFile.fixed(CEILINGS)
 	return TypedRead.text(doc, "cave_look") if sky == BakedRooms.UNDERGROUND and TypedRead.arr(doc, "cave_terrains").has(terrain) else ""
 
+static func house_look(catalogue: MapCatalogue, id: String, sky: String) -> String:
+	var held: Dictionary = TypedRead.dict(JsonFile.fixed(CEILINGS), "under_house")
+	if sky != BakedRooms.UNDERGROUND or not bears(catalogue.room_table.name_of(id), TypedRead.arr(held, "names")):
+		return ""
+	var stated: bool = matches(WordLists.compiled(TypedRead.text(held, "above")), RoomWords.joined(catalogue, id))
+	for target: String in ExitSigns.targets(catalogue, id, "up"):
+		stated = stated or BakedRooms.look_sky(catalogue, target) == BakedRooms.ROOFED
+	return TypedRead.text(held, "look") if stated else ""
+
 static func men_look(sky: String, title: String) -> String:
 	var doc: Dictionary = JsonFile.fixed(CEILINGS)
 	if bears(title, TypedRead.arr(doc, "stone_over")):
@@ -817,7 +828,7 @@ static func look_row(look: String) -> Dictionary:
 	return TypedRead.dict(TypedRead.dict(JsonFile.fixed(CEILINGS), "looks"), look)
 
 static func look_kind(look: String) -> String:
-	return {"timber": TIMBER, "rock": ROCK, "cut": CUT}.get(TypedRead.text(look_row(look), "kind"), "")
+	return {"timber": TIMBER, "rock": ROCK, "cut": CUT, "vault": VAULT}.get(TypedRead.text(look_row(look), "kind"), "")
 
 static func look_family(look: String) -> String:
 	return TypedRead.text(look_row(look), "family")
@@ -1583,6 +1594,10 @@ static func vault_height(plan: Dictionary, across: float) -> float:
 
 const COURSES: int = 12
 
+const PLAIN_BLOCK: float = 1.6
+
+const PLAIN_JOINT: float = 0.07
+
 static func course_height(plan: Dictionary, across: float) -> float:
 	var half: float = Grid.SIZE / 2.0
 	var width: float = Grid.SIZE / COURSES
@@ -1593,8 +1608,9 @@ static func course_height(plan: Dictionary, across: float) -> float:
 static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, stone: SurfaceTool = null) -> void:
 	var hole: Rect2 = plan["hole"]
 	var half: float = Grid.SIZE / 2.0
-	var block: float = 2.0
-	var joint: float = 0.05
+	var plain: bool = bool(look_row(str(plan.get("look", ""))).get("plain", false))
+	var block: float = PLAIN_BLOCK if plain else 2.0
+	var joint: float = PLAIN_JOINT if plain else 0.05
 	var seed: int = int(plan["variant"]) * 104729 + 3
 	var bed := Color(0.55, 0.55, 0.55)
 	var edge: float = float(plan["edge"])
@@ -1654,6 +1670,10 @@ static func build_vault(surface: SurfaceTool, plan: Dictionary, uv: Vector2, sto
 		for k: int in range(COURSES + 1):
 			line.append(on_side(side, -half + Grid.SIZE * k / COURSES, edge))
 		face_side(surface, plan, side, line, crown + FACE_OVER, end_colour, uv)
+	if plain:
+		if hole.has_area():
+			add_shaft(surface, plan, vault_feet(plan, hole), end_colour, uv)
+		return
 	var large: bool = bool(plan["large"])
 	var width: float = 0.8 if large else 0.55
 	var depth: float = 0.4 if large else 0.26

@@ -1,7 +1,7 @@
 {
  "schema": "house-ceilings-1",
  "says": {
-  "stone": "\\bceilings?\\b[^.;!?]{0,60}\\b(is|are|of|consists?)\\b[^.;!?]{0,60}\\b(stone|rock|marble|granite|brick)\\b|\\b(stone|rock|marble|granite|brick)\\b[^.;!?]{0,30}\\b(lines?|covers?|forms?)\\b[^.;!?]{0,40}\\bceiling\\b|\\bvaulted (stone )?ceiling\\b",
+  "stone": "\\bceilings?\\b[^.;!?]{0,60}\\b(is|are|of|consists?)\\b[^.;!?]{0,60}\\b(stone|rock|marble|granite|brick)\\b|\\b(stone|rock|marble|granite|brick)\\b[^.;!?]{0,30}\\b(lines?|covers?|forms?)\\b[^.;!?]{0,40}\\bceiling\\b|\\bvaulted (stone )?ceiling\\b|\\b(rounded|arched|vaulted)\\s+ceilings?\\b[^.;!?]{0,70}\\b(stones?|bricks?|brickwork|stonework|masonry)\\b|\\b(stones?|bricks?|brickwork|stonework|masonry)\\b[^.;!?]{0,70}\\b(rounded|arched|vaulted)\\s+ceilings?\\b|\\bceilings?\\b[^.;!?]{0,70}\\b(missing|made of|built of|constructed of)\\b[^.;!?]{0,70}\\b(stones?|bricks?)\\b",
   "timber": "\\bceilings?\\b[^.;!?]{0,60}\\b(is|are|of|consists?)\\b[^.;!?]{0,60}\\b(wood|wooden|timbers?|oak|oaken|planks|boards|thatch)\\b|\\b(wood|wooden|timbers?|oak|oaken|planks|boards)\\b[^.;!?]{0,30}\\b(lines?|covers?|forms?)\\b[^.;!?]{0,40}\\bceiling\\b|\\b(wooden|oaken|beamed|timbered) ceiling\\b"
  },
  "keeps": ["dwarven"],
@@ -12,6 +12,7 @@
  "strongholds": ["castle", "fortress", "citadel", "dungeon", "dungeons", "catacombs", "hall"],
  "people_looks": {"elven": "pale_boards", "silvan": "pale_boards", "hobbit": "panelled", "orc": {"roofed": "logs", "underground": "rough_rock"}, "orcish": {"roofed": "logs", "underground": "rough_rock"}, "troll": {"roofed": "logs", "underground": "rough_rock"}, "trollish": {"roofed": "logs", "underground": "rough_rock"}},
  "men_look": "plain_masonry",
+ "under_house": {"names": ["cellar", "cellars", "basement"], "look": "joists", "above": "\\b(house|houses|building|buildings|home|farm|inn|shop|tavern|cottage)\\b[^.;!?]{0,30}\\babove\\b|\\b(underneath|beneath|under)\\b[^.;!?]{0,40}\\b(buildings?|house|farm|inn|shop|tavern|cottage)\\b|\\bfloor ?boards?\\b[^.;!?]{0,40}\\b(above|overhead)\\b"},
  "cave_look": "rough_rock",
  "cave_terrains": ["TUNNEL", "CAVERN"],
  "looks": {
@@ -19,6 +20,7 @@
   "panelled": {"kind": "timber", "material": "oak", "board": "4a3626", "beam": "30221a"},
   "rough_rock": {"kind": "rock"},
   "logs": {"kind": "timber", "material": "timber", "board": "4a3b2c", "beam": "2c2118"},
-  "plain_masonry": {"kind": "cut", "family": "worked", "rise": 0.0}
+  "plain_masonry": {"kind": "vault", "family": "worked", "rise": 0.0, "plain": true},
+  "joists": {"kind": "timber"}
  }
 }
