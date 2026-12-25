@@ -24,6 +24,7 @@ const KIND_ROOMS: int = 3
 const FRAME_AT: Array[int] = [0, 1, 2, 3, 5, 6]
 const ROOMS_RAW: int = SIDE * SIDE + LandPlaceTile.WHOLE * LandPlaceTile.WHOLE * 3 + SIDE * SIDE * 3
 const ROOMS_HEAD: int = 8
+const SEAL: int = 4
 const MINI_POINT: int = 185
 
 class Patch:
@@ -253,7 +254,7 @@ func decode(tile: Vector2i) -> LandPlaceTile:
 	var cliff: PackedByteArray = handle.get_buffer(row.cliff)
 	var held: int = LAYERS if codec == 0 else FRAME_AT.size()
 	var raw: PackedByteArray = frame.decompress(held * LAYER_BYTES, FileAccess.COMPRESSION_ZSTD) if codec == 0 \
-			else LandPlaceTile.webp_bytes(frame, Vector2i(SIDE, held * SIDE), Image.FORMAT_RGBA8)
+			else LandPlaceTile.webp_bytes(_unsealed(frame), Vector2i(SIDE, held * SIDE), Image.FORMAT_RGBA8)
 	var out: LandPlaceTile = null
 	var frame_at: Array[int] = []
 	if codec != 0:
@@ -309,11 +310,16 @@ func composed(tile: Vector2i, laid: PackedInt32Array, lit: PackedByteArray) -> A
 func _body(handle: FileAccess, patch: Patch) -> PackedByteArray:
 	handle.seek(patch.offset)
 	var held: PackedByteArray = handle.get_buffer(patch.length)
-	var body: PackedByteArray = _rooms_body(held) if patch.kind == KIND_ROOMS else held.decompress(patch.raw, FileAccess.COMPRESSION_ZSTD)
+	var body: PackedByteArray = _rooms_body(_unsealed(held)) if patch.kind == KIND_ROOMS else held.decompress(patch.raw, FileAccess.COMPRESSION_ZSTD)
 	if body.size() != patch.raw:
 		push_warning("LandPlaceFile: a patch of %s does not inflate to %d bytes and is not laid" % [_path.get_file(), patch.raw])
 		return PackedByteArray()
 	return body
+
+static func _unsealed(data: PackedByteArray) -> PackedByteArray:
+	if data.size() <= SEAL or data.decode_u32(0) > LARGEST:
+		return PackedByteArray()
+	return data.slice(SEAL).decompress(data.decode_u32(0), FileAccess.COMPRESSION_ZSTD)
 
 static func _rooms_body(held: PackedByteArray) -> PackedByteArray:
 	if held.size() < ROOMS_HEAD:
