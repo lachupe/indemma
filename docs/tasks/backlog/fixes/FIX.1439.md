@@ -10,11 +10,12 @@ verification: {"scenario": "the CPU copy follows the shader's order, slack and t
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "float_smoke part B at zero tolerance or a new parity test; land_codecs_smoke"
 deep_check: "one walk across a cut line"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "fix/1439-refix-1224"
 worktree: "mume3d-refix-h"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-h", "branch": "fix/1439-refix-1224", "started": "2026-12-24T18:41:11Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "e2bfc04ef3", "verdict": "hold", "remaining": "parity test over random cuts at ring0_step 0.5, 1.0, 2.0 and the mirror row in facts.json", "source": "storage/topics/bugfixing-1224b/review-independent-1439.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1439 — The CPU copy of ring 0's snapping is not the shader's: the walker's feet and the ground field can miss the drawn ground near cut lines
@@ -63,3 +64,15 @@ Branch fix/1439-refix-1224 @ e2bfc04ef3, pushed, not handed over. Changed: groun
 ## Note 2026-12-25
 
 Review 2026-12-25 of e2bfc04ef3, left out of the bake: HOLD. The parity test and the facts.json mirror row the acceptance asks for do not exist. It bakes nothing, so it can land by itself.
+
+## Independent review 2026-12-25 · e2bfc04ef3 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: e2bfc04ef3
+- verdict: hold
+- remaining: parity test over random cuts at ring0_step 0.5, 1.0, 2.0 and the mirror row in facts.json
+- source: storage/topics/bugfixing-1224b/review-independent-1439.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
