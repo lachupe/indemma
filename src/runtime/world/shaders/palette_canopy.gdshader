@@ -12,6 +12,8 @@ uniform bool from_above = true;
 uniform float in_the_way : hint_range(0.0, 1.0) = 0.0;
 
 global uniform float canopy_open;
+global uniform vec4 storey_room;
+global uniform float storey_floor;
 
 const float OPEN_NEAR = 1.0;
 const float OPEN_FAR = 0.45;
@@ -58,6 +60,10 @@ float leaf_noise(vec2 at, float octave) {
 	return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y) - 0.5;
 }
 
+bool in_storey_room(vec3 world) {
+	return world.y > storey_floor && all(greaterThan(world.xz, storey_room.xy)) && all(lessThan(world.xz, storey_room.zw));
+}
+
 bool leaves_out(float amount, vec2 at, float pixel) {
 	if (amount <= 0.0) {
 		return false;
@@ -85,7 +91,8 @@ void fragment() {
 	vec2 lens = lens_point(VERTEX, (VIEW_MATRIX * vec4(sight_figure, 1.0)).xyz, level);
 	float opening_pixel = pixel_width(opening);
 	float lens_pixel = pixel_width(lens);
-	if (leaves_out(open_amount(world), opening, opening_pixel)
+	if (in_storey_room(world)
+			|| leaves_out(open_amount(world), opening, opening_pixel)
 			|| leaves_out(max(sight_amount(world), foliage_amount(world) * (1.0 - in_the_way)), lens, lens_pixel)) {
 		discard;
 	}
