@@ -118,9 +118,10 @@ func probe_cave(map: MapCatalogue, overlay: MapOverlay) -> void:
 	CaveRoomField.attach(view, ring_field(6.0, false))
 	var spec: Dictionary = PropNames.kind_row("cobweb")
 	var taken: Array[Vector3] = []
+	var keep: float = float(spec.get("footprint", 0.5)) + 0.05
 	for side: int in range(4):
 		var normal: Vector3 = view.normals[side]
-		var slot: Dictionary = PropSlots.wall_slot(view, normal, 0.0, PropSlots.WALL_INSET, {"side": side}, float(spec["footprint"]) + 0.05)
+		var slot: Dictionary = PropSlots.wall_slot(view, normal, 0.0, PropSlots.WALL_INSET, {"side": side}, keep)
 		if slot.is_empty():
 			print("probe side %d: no wall slot" % side)
 			continue
