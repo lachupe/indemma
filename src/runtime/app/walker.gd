@@ -774,19 +774,31 @@ static func climb_spans(anchor: Dictionary, id: String, route_count: int) -> Arr
 	var way: Dictionary = anchor.get("ground_way", {})
 	var faces: Array = way.get("faces", [])
 	if not faces.is_empty():
-		var reversed: bool = str(way.get("lo", "")) == id
-		for idx: int in range(faces.size() - 1, -1, -1) if reversed else range(faces.size()):
-			var face: Array = faces[idx]
-			if face.size() < 2:
-				continue
-			var first: int = (route_count - 1 - TypedRead.int_val(face[1])) if reversed else TypedRead.int_val(face[0])
-			var last: int = (route_count - 1 - TypedRead.int_val(face[0])) if reversed else TypedRead.int_val(face[1])
-			if first >= 0 and first < last and last < route_count:
-				spans.append(Vector2i(first, last))
-		return spans
+		return face_spans(faces, str(way.get("lo", "")) == id, route_count)
 	if route_count == 2 or TypedRead.num(way, "run", 1.0) < 0.5:
 		spans.append(Vector2i(0, route_count - 1))
 	return spans
+
+static func face_spans(faces: Array, reversed: bool, route_count: int) -> Array[Vector2i]:
+	var spans: Array[Vector2i] = []
+	for idx: int in range(faces.size() - 1, -1, -1) if reversed else range(faces.size()):
+		var face: Array = faces[idx]
+		if face.size() < 2:
+			continue
+		var first: int = (route_count - 1 - TypedRead.int_val(face[1])) if reversed else TypedRead.int_val(face[0])
+		var last: int = (route_count - 1 - TypedRead.int_val(face[0])) if reversed else TypedRead.int_val(face[1])
+		if first >= 0 and first < last and last < route_count:
+			spans.append(Vector2i(first, last))
+	return spans
+
+static func climb_later(figure: EntityView, start_at: float, climb_seconds: float, facing: Vector3, walk_speed: float,
+		rise: float, goal: Vector3) -> void:
+	if start_at <= 0.01:
+		RoomWaysBuilder.climb(figure, climb_seconds, facing, walk_speed, rise)
+		return
+	Later.after(figure, start_at, func() -> void:
+		if figure.moving() and figure.target_position == goal:
+			RoomWaysBuilder.climb(figure, climb_seconds, facing, walk_speed, rise))
 
 func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Vector3, duration: float) -> Vector3:
 	var anchor: Dictionary = ports.map.window().places(id).get("exit:" + direction, {})
@@ -843,12 +855,7 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 			var start_at: float = seconds * reached[span.x] / maxf(total, 0.01)
 			var climb_seconds: float = seconds * (reached[span.y] - reached[span.x]) / maxf(total, 0.01)
 			var rise: float = points[span.y].y - points[span.x].y
-			if start_at <= 0.01:
-				RoomWaysBuilder.climb(figure, climb_seconds, facing, walk_speed, rise)
-			else:
-				Later.after(figure, start_at, func() -> void:
-					if figure.moving() and figure.target_position == goal:
-						RoomWaysBuilder.climb(figure, climb_seconds, facing, walk_speed, rise))
+			climb_later(figure, start_at, climb_seconds, facing, walk_speed, rise, goal)
 	if off.length() > 0.01 and (spans.is_empty() or spans[spans.size() - 1].y < route_count - 1):
 		var turn_at: float = seconds * on_way / maxf(total, 0.01)
 		Later.after(figure, turn_at, func() -> void:
@@ -999,6 +1006,7 @@ func path_points(path: PathRecord, from: String, start: Vector3) -> Dictionary:
 	if points.is_empty() or RectIndex.flat(points[points.size() - 1] - out, false).length() > 0.05:
 		points.append(out)
 		rooms.append(from)
+	var crossed: Array[int] = [points.size() - 1]
 	for k: int in range(1, crossings.size()):
 		var before: PathRecord.Crossing = crossings[k - 1]
 		var after: PathRecord.Crossing = crossings[k]
@@ -1021,6 +1029,7 @@ func path_points(path: PathRecord, from: String, start: Vector3) -> Dictionary:
 			var at := Vector3(line[n].x, 0.0, line[n].y)
 			points.append(ports.map.window().in_room(room, at) if not room.is_empty() else middle + at)
 			rooms.append(room)
+		crossed.append(points.size() - 1)
 	var entry: int = points.size() - 1
 	var entering := PackedVector3Array()
 	var there: Dictionary = road_record_of(to)
@@ -1037,7 +1046,69 @@ func path_points(path: PathRecord, from: String, start: Vector3) -> Dictionary:
 	points.append(goal)
 	rooms.append(to)
 	place_on_ground(points, rooms, path, from, start)
-	return {"points": points, "rooms": rooms, "entry": entry, "goal": goal, "to": to, "waters": path_waters(points, rooms)}
+	var walk: Dictionary = {"points": points, "rooms": rooms, "entry": entry, "goal": goal, "to": to,
+		"climbs": [] as Array[Dictionary]}
+	walk_climb(walk, path, from, crossings, crossed)
+	var placed: PackedVector3Array = walk["points"]
+	var placed_rooms: Array[String] = walk["rooms"]
+	walk["waters"] = path_waters(placed, placed_rooms)
+	return walk
+
+func walk_climb(walk: Dictionary, path: PathRecord, from: String, crossings: Array[PathRecord.Crossing],
+		crossed: Array[int]) -> void:
+	if path.climb.is_empty():
+		return
+	var layout: MapLayout = ports.map.catalogue().layout
+	var host: String = str(path.climb["room"])
+	var side: int = TypedRead.int_of(path.climb, "side")
+	var way: Dictionary = {}
+	for piece: Dictionary in layout.ground.path_climbs(host):
+		if TypedRead.int_of(piece, "side") == side:
+			way = piece["way"]
+	var piece_kind: String = str(way.get("piece", ""))
+	if piece_kind != "ledge" and piece_kind != "ladder":
+		return
+	var best: int = TypedRead.int_of(path.climb, "crossing")
+	var index: int = best if from == path.from else crossings.size() - 1 - best
+	var leaving_host: bool = crossings[index].side == side
+	var route := PackedVector3Array()
+	for local: Vector3 in WayShape.local_points(layout, host, WayShape.walked(way)):
+		route.append(ports.map.window().center(host) + local)
+	if not leaving_host:
+		route.reverse()
+	var points: PackedVector3Array = walk["points"]
+	var rooms: Array[String] = walk["rooms"]
+	var axis: Vector3 = RectIndex.side_normal(crossings[index].side)
+	var before: int = crossed[index]
+	while before >= 0 and (points[before] - route[0]).dot(axis) >= 0.0:
+		before -= 1
+	var after: int = before + 1
+	while after < points.size() - 1 and (points[after] - route[route.size() - 1]).dot(axis) <= 0.0:
+		after += 1
+	var joined: PackedVector3Array = points.slice(0, before + 1)
+	var joined_rooms: Array[String] = rooms.slice(0, before + 1)
+	joined.append_array(route)
+	for k: int in range(route.size()):
+		joined_rooms.append("")
+	joined.append_array(points.slice(after))
+	joined_rooms.append_array(rooms.slice(after))
+	var entry: int = TypedRead.int_of(walk, "entry")
+	if entry >= after:
+		entry += joined.size() - points.size()
+	elif entry > before:
+		entry = before + route.size()
+	walk["points"] = joined
+	walk["rooms"] = joined_rooms
+	walk["entry"] = entry
+	if piece_kind != "ladder":
+		return
+	var climbs: Array[Dictionary] = walk["climbs"]
+	for span: Vector2i in face_spans(TypedRead.arr(way, "faces"), not leaving_host, route.size()):
+		var up: Vector3 = route[span.y] - route[span.x]
+		if up.y < 0.0:
+			up = -up
+		up.y = 0.0
+		climbs.append({"span": span + Vector2i.ONE * (before + 1), "facing": up})
 
 func path_waters(points: PackedVector3Array, rooms: Array[String]) -> Array[String]:
 	var space: Transform3D = ports.map.window().global_transform if ports.map.window().is_inside_tree() else Transform3D.IDENTITY
@@ -1156,9 +1227,19 @@ func walk_path(figure: EntityView, path: PathRecord, from: String, duration: flo
 	if not headings.is_empty():
 		figure.face_towards(headings[first])
 	figure.move_path(points, seconds)
+	var climbing: Array[Vector2] = []
+	var climbs: Array[Dictionary] = walk["climbs"]
+	for climb: Dictionary in climbs:
+		var span: Vector2i = climb["span"]
+		var on_face := Vector2(reached[span.x + 1], reached[span.y + 1])
+		climbing.append(on_face)
+		var facing: Vector3 = climb["facing"]
+		climb_later(figure, seconds * on_face.x / maxf(walked, 0.001), seconds * (on_face.y - on_face.x) / maxf(walked, 0.001),
+			facing, walked / maxf(seconds, 0.01), points[span.y].y - points[span.x].y, goal)
 	for k: int in range(first + 1, headings.size()):
 		var heading: Vector3 = headings[k]
-		if heading.length() < 0.01:
+		var on_climb: bool = climbing.any(func(face: Vector2) -> bool: return starts[k] >= face.x and starts[k] < face.y)
+		if heading.length() < 0.01 or on_climb:
 			continue
 		Later.after(figure, seconds * starts[k] / maxf(walked, 0.001), func() -> void:
 			if figure.target_position == goal:
