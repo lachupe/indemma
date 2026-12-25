@@ -145,11 +145,11 @@ func tell(id: String, stage: String) -> void:
 
 func floor_told(id: String) -> void:
 	var occupants: RoomOccupants = app.occupants
-	print("FLOOR %s things %s lying %s doors %s ways %s" % [id, occupants.things, occupants.lying, occupants.doors, RoomArea.of(occupants.ground_view).ways])
+	print("FLOOR %s scale %.3f rect %s deck %s things %s lying %s doors %s ways %s" % [id, occupants.room_scale, occupants.room_rect, occupants.deck_here() != null, occupants.things, occupants.lying, occupants.doors, RoomArea.of(occupants.ground_view).ways])
 	for ahead: int in range(9, -9, -1):
 		var row: String = ""
 		for aside: int in range(-8, 9):
-			var at: Vector3 = occupants.field.at(float(aside), float(ahead))
+			var at: Vector3 = occupants.field.at(float(aside) * occupants.room_scale, float(ahead) * occupants.room_scale)
 			row += "#" if not occupants.legal(at) else ("." if RoomOccupantsFloor.in_sight(occupants, at) else "o")
 		print("FLOOR %s %3d %s" % [id, ahead, row])
 
