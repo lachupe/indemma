@@ -18,9 +18,10 @@ FOLDER = "house_parts/lorien/"
 CELL = parts.CELL
 CENTRE = (423.5, -142.5)
 FRAMES = {"space:lorien": ((423.5, -142.5), 0.0), "space:on-a-great-talan": ((417.5, -138.5), parts.HIGH)}
-LINE = (("line", (422.0, -147.0), (425.5, -147.0), 4), ("arc", (425.5, -144.5), 2.5, 0.0, 4), ("line", (428.0, -144.5), (428.0, -140.5), 4),
+LINE = (("line", (422.0, -146.625), (425.5, -146.625), 4), ("arc", (425.5, -144.125), 2.5, 0.0, 4), ("line", (428.0, -144.125), (428.0, -140.5), 4),
         ("arc", (425.5, -140.5), 2.5, 90.0, 4), ("line", (425.5, -138.0), (421.5, -138.0), 4), ("arc", (421.5, -140.5), 2.5, 180.0, 4),
-        ("line", (419.0, -140.5), (419.0, -144.0), 4), ("arc", (422.0, -144.0), 3.0, 270.0, 4))
+        ("line", (419.0, -140.5), (419.0, -143.625), 4), ("arc", (422.0, -143.625), 3.0, 270.0, 4))
+BRIDGE_CELL = (420.5, -147.5)
 CAUSEWAY = ((420.5, -148.0, 5.0), (420.5, -149.4, 4.6), (420.5, -150.6, 4.6))
 WHOLE = 1000.0
 GATE_KIND = "a"
@@ -166,6 +167,8 @@ class Ground:
         ring = around(x, z, self.line)
         middle = sum(ROAD) / 2
         round_ = ease(ROAD[1] - middle + 0.5 - np.abs(ring - middle), 0.0, 1.0) * ease(ring, 1.0, 3.0)
+        mouth = spot(BRIDGE_CELL)
+        round_ = round_ * (1.0 - ease(CELL / 2 + 1.0 - np.abs(x - mouth[0]), 0.0, 2.0) * ease(mouth[1] + CELL / 2 + 0.6 - z, 0.0, 2.0))
         return np.maximum(ease(3.4 - here, 0.0, 1.0), round_)
 
     def level(self, x, z):

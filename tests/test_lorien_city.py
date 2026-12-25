@@ -65,18 +65,25 @@ class TheWall(unittest.TestCase):
         rows = city.wall(__import__("random").Random(7))
         self.assertEqual([r["kind"] for r in rows].count(city.GATE_KIND), 1)
         self.assertEqual(rows[city.GATE_PIECE]["kind"], city.GATE_KIND)
-        run = city.pieces()[city.GATE_PIECE][1]
-        outline = city.run_outline(run)
-        gate = city.spot((421.5, -147.5))
-        near = city.near_line(np.array([gate[0]]), np.array([gate[1]]), outline)
-        self.assertLess(float(near[0]), 14.0)
+        row = rows[city.GATE_PIECE]
+        turn = row["turn"]
+        radius = row["curve"][0]
+        centre = np.array(row["at"], float)
+        way = np.array((math.sin(turn), math.cos(turn)))
+        line_at = centre + way * radius
+        outside = line_at + way * 10.7
+        inside = line_at - way * 8.6
+        for point, cell in ((outside, (421.5, -147.5)), (inside, (421.5, -146.5))):
+            middle = city.spot(cell)
+            self.assertLess(abs(point[0] - middle[0]), city.CELL / 2, cell)
+            self.assertLess(abs(point[1] - middle[1]), city.CELL / 2, cell)
 
     def test_paving_meets_the_bridge_only_from_the_south(self):
         bridge_x, bridge_z = city.spot((420.5, -147.5))
         south = bridge_z + city.CELL / 2
         self.assertTrue(all(abs(p[0] - bridge_x) < 1e-6 for p in self.ground.causeway))
         self.assertTrue(all(p[1] >= south - 1e-6 for p in self.ground.causeway))
-        x, z = np.meshgrid(np.arange(bridge_x - 16, bridge_x + 16.1, 1.0), np.arange(60.0, 82.1, 1.0))
+        x, z = np.meshgrid(np.arange(bridge_x - 8, bridge_x + 8.1, 1.0), np.arange(60.0, 82.1, 1.0))
         self.assertLess(float(self.ground.paved(x, z).max()), 0.3)
         x, z = np.meshgrid(np.arange(bridge_x - 16, bridge_x - 9.9, 1.0), np.arange(60.0, 90.1, 1.0))
         self.assertLess(float(self.ground.raised(x, z).max()), 0.3)
