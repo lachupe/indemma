@@ -5,16 +5,16 @@ status: "open"
 priority: "P3"
 area: "fix"
 renamed_from: []
-owner: "Tickets Verification"
+owner: "Bake"
 verification: {"scenario": "At 103155 no blue strip shows along a wall foot and no blue wedge beside the room, from the overview camera"}
 topic_plan: "self"
 fast_check: "covering tests of the changed files"
 deep_check: "look at 103155 in the game after the next bake or import"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Bake", "Tickets Verification", "d869c508-761f-535d-9205-e0d6efccbc04"]
 stage: "in-progress"
-branch: "fix/1471-wall-foot-strips-1224"
-worktree: "mume3d-refix-h"
-assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-h", "branch": "fix/1471-wall-foot-strips-1224", "started": "2026-12-24T18:17:39Z"}
+branch: "land/nobake-a-1225"
+worktree: "mume3d-nobake-a"
+assignment: {"session": "d869c508-761f-535d-9205-e0d6efccbc04", "name": "Bake", "machine": "archalpha", "worktree": "mume3d-nobake-a", "branch": "land/nobake-a-1225", "started": "2026-12-25T01:05:02Z"}
 ---
 
 # FIX.1471 — 103155: blue strips at the wall feet and a blue wedge
