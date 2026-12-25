@@ -12,36 +12,21 @@ verification: {}
 # FIX.1754 — Orange earth shows in patches through closed walls of underground halls beside a higher neighbour
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found while working on FIX.1725 (Bugfixing session, 2026-12-25).
+Outcome: a closed side of an underground hall shows its own wall or rock from the floor up; the land behind it is never seen inside.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 116587 west, 96979 east, 38534 west, 5425 east and 37597 south show no earth from inside.
+- The whole-map count of such stretches with no wall piece at the floor and the land in view is 0, or each one left is named with its reason.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A fast test of the count (built rooms underground, outside the cave shell, a neighbour's floor more than 0.5 higher); pictures of the five rooms from the eyes.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+The surround's land (FrameLand) stands on the side's plane. 131 stretches of that kind, 53 in 42 rooms have no kit wall piece at the floor. At 116587 west the pieces of `96672:east|116587:west` cover the southern 16 units from -4.6; over the northern 8 only `rest:west/116587#0` stands, from -0.35 up (bake/side_pieces/side_frames.py rests()). In the jagged cases the flat land face and the room's uneven dark face seem to cross (inferred from the look; the surround was hidden only at 116587).
+Two possible cures, neither tried: the bake lays the missing wall, or the land stays behind a closed side.
+Pictures: storage/rented/results/fix-1725-earth-in-doorways-1225-1225-224900-1215784/pics (a 96979, b 38534, c 37597, d 5425), ...-220843-761129/pics (w, wn: 116587).
+Source: storage/topics/bugfixing-1224b/1725-findings.md, "Second look".
