@@ -11,6 +11,7 @@ worker_size: "small"
 topic_plan: "self"
 fast_check: "a smoke of the reported case"
 deep_check: "the stand-in play test at 1280x720"
+review: {"reviewer": "Sonnet reviewer subagent", "day": "2026-12-25", "sha": "a2b0f847dc", "verdict": "land", "check": ["bottom_bars_smoke"], "source": "subagent a70686dce19f2f683", "topic": {}, "recorded_by": "d53a0e84-eb9a-5b04-851b-64f3238971d8"}
 ---
 
 # FIX.1721 — At 1280x720 a long message on the line above the bottom bars is drawn over the Log
@@ -49,3 +50,13 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Independent review 2026-12-25 · a2b0f847dc · Sonnet reviewer subagent
+
+- reviewer: Sonnet reviewer subagent
+- day: 2026-12-25
+- sha: a2b0f847dc
+- verdict: land
+- check: bottom_bars_smoke
+- source: subagent a70686dce19f2f683
+- recorded_by: d53a0e84-eb9a-5b04-851b-64f3238971d8
