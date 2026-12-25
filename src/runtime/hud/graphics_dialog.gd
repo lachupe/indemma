@@ -50,13 +50,10 @@ const NOTE_LAND_MESH: String = "Ground shape near you: 4x4 keeps cliff edges sha
 const NOTE_FINE: String = "Adds grain and relief to nearby ground and streets. Turn off to reduce GPU work."
 const NOTE_WATER: String = "Foam, light on shallow beds, reflections of banks and far shores; High reflects further and costs more"
 const NOTE_WATER_COMPATIBILITY: String = "Foam and light on shallow beds; this renderer draws no reflections"
-const NOTE_FINE_COMPATIBILITY: String = "This renderer draws the ground without pictures"
 const NOTE_LAND: String = "Off draws the land from the shipped levels alone, without the near detail"
-const NOTE_LAND_COMPATIBILITY: String = "This renderer draws the land from the shipped levels alone"
 const DEV_TEXTURES: String = "Meshy models; preview always High"
 const DEV_TREES: String = "kit trees everywhere, conifers and firs too (tuned: %s)"
 const DEV_TREES_ENV: String = "INDEMMA_TREE_TRIAL holds for this run"
-const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 
 var developer: bool = false
 var renderer_choice: String = "auto"
@@ -290,8 +287,8 @@ func refresh() -> void:
 	fill("atlas", [false, true], ["Off", "Auto"], GraphicsSettings.atlas_in(path))
 	notes["atlas"].text = "Auto strengthens hills, woods, water and roads as you zoom out over the world. No extra render pass."
 	fill("fine", [true, false], ["On", "Off"], GraphicsSettings.ground_fine_in(path))
-	notes["fine"].text = NOTE_FINE if LandBakeScript.available() else NOTE_FINE_COMPATIBILITY
-	notes["land"].text = NOTE_LAND if LandBakeScript.available() else NOTE_LAND_COMPATIBILITY
+	notes["fine"].text = NOTE_FINE
+	notes["land"].text = NOTE_LAND
 	fill("water", GraphicsSettings.WATER_CHOICES, ["Plain", "Low", "High"], GraphicsSettings.water_in(path))
 	fill_lighting()
 	for key: String in notes:
