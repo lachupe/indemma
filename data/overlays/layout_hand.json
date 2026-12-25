@@ -47,7 +47,8 @@
 			"local": {"at": [184.0, -135.0, -3.0], "evidence": "MAPEDIT.514 (the user, 2026-11-07, at The Entrance to the Cave 101468: \"this rooms are ALSO part of the instance\"): The Cavetunnel (101467), a room of the cave behind the Catacombs (14 rooms, 101450-101468, whose one way out is the Entrance's north to The Catacombs by the Broken Door 17504), in the instance on the Catacombs' storey -3, its MMapper layout kept and shifted so that the Entrance stands right south of 17504. Undo: drop this line (spec hand-20261107-barrows) (the user, 2026-11-07 (mapedit batch 1107 B, MAPEDIT.335-344)) (tools/place_by_hand.py, hand-20261107-barrows)", "origin": "hand", "space": "space:the-catacombs", "was": [184.0, -136.0, -3.0]}
 		},
 		"mm:103153": {
-			"local": {"at": [509.0, -67.0, 0.0], "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"): room 103153 in the instance of Beorn's Hall at its MMapper cell. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:beorns-hall", "was": [509.0, -67.0, 0.0]}
+			"local": {"at": [509.0, -65.875, 0.0], "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"); the user, 2026-12-25, asked \"Beorn's hall: real size, 24 x 24 m (my recommendation), or one map cell?\": \"Real size\": the veranda south of the hall as wide as the hall, 4 m deep, the south edge of the hall's 24 x 24 m ground Undo: drop this line (the user, 2026-12-25 (Beorn's hall at real size; MAPEDIT.1020, MAPEDIT.1021)) (tools/place_by_hand.py, beorn-real-size)", "origin": "hand", "space": "space:beorns-hall", "was": [509.0, -67.0, 0.0]},
+			"size": {"cells": [1.5, 0.25], "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706; the size its position's evidence gives (tools/place_by_hand.py, beorn-real-size)", "in": "local", "origin": "hand"}
 		},
 		"mm:103782": {
 			"position": {"at": [510.0, -34.0, 1.0], "evidence": "MAPEDIT.1026 (the user, 2026-11-18, at Dark Trees 103781: \"place the upper rooms above this room\"): Within the Forest Canopy 103782 a storey straight over Dark Trees 103781 (its way down), not three cells east. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "was": [513.0, -34.0, 0.0]}
@@ -144,9 +145,25 @@
 			"position": {"at": [571.0, -81.75, 0.0], "evidence": "arrow census A059 (2026-10-10): 112361 squashed into the north half of 106239's cell [571, -82, 0] (as 7515/7516 share (398,-62)) [arrow:A059, squash; removes 2 arrows (107314 south->112361, 112361 north->107314); undo: take the lines tagged arrow:A059 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [571.0, -82.0, 1.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "arrow census A059 (2026-10-10); the size its position's evidence gives (tools/place_by_hand.py, arrows)", "origin": "hand"}
 		},
+		"mm:113304": {
+			"note": "Vestige of Numenor 113304: the stair rises \"where a blazing light enters the room\"",
+			"roof_state": "unknown"
+		},
+		"mm:113334": {
+			"note": "A Breezy Treehouse 113334: \"this home's single solid wall branches off the supporting tree\", \"the rest of this home is quite open\"",
+			"roof_state": "unknown"
+		},
+		"mm:113338": {
+			"note": "Vestige of Numenor 113338: the stair rises \"where a blazing light enters the room\"",
+			"roof_state": "unknown"
+		},
 		"mm:113426": {
 			"local": {"at": [14.0, -36.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: A Hall Fit for Feasts 113426 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Dum Khazdul, the grand apartment hall, grown to 4 x 4 cells (each room 2 x 2) by tools/cavern_space.py, the cavern storey only (rows and columns inserted on storey -2 alone: no upper room links into the moved part): \"a large, grand hall with a curved ceiling rising far above your head. All along the walls extend hundreds of Dwarven apartments ... rising into the darkness\"; the user, 2026-11-24: \"I'd prefer it to be the other way around - bigger rooms\"; then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [18.0, -39.0, -1.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
+		},
+		"mm:114376": {
+			"note": "An Exquisite Sanctuary 114376: \"the ceiling is wood with a skylight just above the pond\"",
+			"roof_state": "unknown"
 		},
 		"mm:11585": {
 			"local": {"at": [216.0, -188.0, 3.0], "evidence": "FEAT.692: Off the Tower-roof 11585 (west of the Tower-Roof 11586) moves with it, over the Old Tower Street 11529, where its fall ends. Takes the place of MAPEDIT.567. Undo: drop this line (the user, 2026-12-21 (FEAT.692)) (tools/place_by_hand.py, hand-20261224-tharbad-roof-walk)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -183.0, 1.0]}
@@ -259,6 +276,14 @@
 		"mm:119731": {
 			"elevation": 0.0
 		},
+		"mm:119743": {
+			"note": "Parmitu's Skylight Lounge 119743: \"made entirely out of glass that allows the natural light to come in\"",
+			"roof_state": "unknown"
+		},
+		"mm:119744": {
+			"note": "Alligator's Sunbath 119744: \"the southern end of the room is open to the sky, giving a clear path for the sun to beat down within\"",
+			"roof_state": "unknown"
+		},
 		"mm:119753": {
 			"elevation": 3.1,
 			"instance_grade": 0.2,
@@ -346,6 +371,10 @@
 			"local": {"at": [32.0, -38.5, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Ang-Gabil 17 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [30.0, -40.0, -2.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
+		"mm:1704": {
+			"note": "A Cluttered Observatory 1704: \"the ceiling of this room has been ingeniously constructed of glass panes, allowing an unobstructed view of the heavens\"",
+			"roof_state": "unknown"
+		},
 		"mm:17262": {
 			"local": {"at": [26.0, -45.0, 0.0], "evidence": "MAPEDIT.181 (the user, 2026-10-31, at Trader's Way 41: \"this whole block of rooms must be moved 2 east, to match the actual main path way and avoid this jump to the east. As far as I can see, the rest of the rooms matches well.\"): the block west of the 41-74 jump (Trader's Way 36-43 with the mine shaft 35 below 36, Fortune's Delving 44, Marble Archway 17262, Vubur's Inn 17261, 75, 808, 81-83, A Small Park 17652, A Big Pond 84) moved 2 cells east, so Trader's Way 41 stands beside the Entranceway 74 (the jump of 3 is gone). Undo: drop this line from tools/place_by_hand/hand_20261031_blue_mountains.json and apply again (or drop it from the layer) (the user, 2026-10-31 (MAPEDIT.176, 179, 181-192, one batch)) (tools/place_by_hand.py, hand-20261031-blue-mountains)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [24.0, -45.0, 0.0]}
 		},
@@ -384,6 +413,10 @@
 		"mm:17476": {
 			"position": {"at": [193.0, -87.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [170.0, -114.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
+		},
+		"mm:17714": {
+			"note": "The Priest's Sleeping Chamber 17714: \"a small stained glass skylight lets in a bit of sunlight during the day\"",
+			"roof_state": "unknown"
 		},
 		"mm:1776": {
 			"local": {"at": [21, -77.25, 0.0], "evidence": "FIX.59: A Luxurious Pipeweed Lounge, north of A Grand Foyer (1763), keeps the south half of its cell; Armazac's Home takes the north half (the user, 2026-10-03) (tools/place_by_hand.py, grey-havens)", "origin": "hand", "space": "space:the-grey-havens", "was": [21.0, -77.0, 0.0]},
@@ -817,8 +850,21 @@
 		"mm:95615": {
 			"local": {"at": [34.0, -84.0, -1.0], "evidence": "FIX.74: Below Decks (95615) straight under The Aftdeck (1840) it is down from, inside the ship (the user, 2026-10-04) (tools/place_by_hand.py, ships)", "origin": "hand", "space": "space:the-white-ship-2", "was": [34.0, -86.0, -1.0]}
 		},
+		"mm:96167": {
+			"note": "Candlelit Bedroom 96167: \"the ceiling above the bed extends up to ground level, where a large elegant skylight is fixed in position\"",
+			"roof_state": "unknown"
+		},
 		"mm:9709": {
-			"local": {"at": [509.0, -65.0, 0.0], "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 9709 in the farmstead instance a row under its MMapper neighbours (MMapper drew it at row -68, four cells from In Front of a Barn 115029 it leads north to; Beorn's Hall between them is its own instance now). Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:beorns-farmstead", "was": [509.0, -68.0, 0.0]}
+			"local": {"at": [509.0, -66.5, 0.0], "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"); the user, 2026-12-25, asked \"Beorn's hall: real size, 24 x 24 m (my recommendation), or one map cell?\": \"Real size\": the Flowered Gardens 9709 (\"most of the southern area of the farmhouse\") move south of the hall's ground, as wide as the hall, so that the porch side of the hall faces the gardens, their north way meets the porch and their west side meets the garden path 9708 Undo: drop this line (the user, 2026-12-25 (Beorn's hall at real size; MAPEDIT.1020, MAPEDIT.1021)) (tools/place_by_hand.py, beorn-real-size)", "origin": "hand", "space": "space:beorns-farmstead", "was": [509.0, -68.0, 0.0]},
+			"size": {"cells": [1.5, 1.0], "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697; the size its position's evidence gives (tools/place_by_hand.py, beorn-real-size)", "in": "local", "origin": "hand"}
+		},
+		"mm:97416": {
+			"note": "Small, Cramped Library 97416: \"a small windowed hole in the ceiling\"",
+			"roof_state": "unknown"
+		},
+		"mm:98948": {
+			"note": "A Quaint Living Room 98948: \"large plates of glass mix in with the wooden ceiling allowing rays of sun to warm the room\"",
+			"roof_state": "unknown"
 		},
 		"mume:10005063": {
 			"elevation": 2.3,
@@ -1324,6 +1370,10 @@
 			"local": {"at": [20.5, -38.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Gabil Felak 64 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [22.0, -40.0, -1.0]},
 			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
+		"mume:10676289": {
+			"note": "On High Branches 22317: out on the branches of the great trees in front of a cliff; no roof told",
+			"roof_state": "unknown"
+		},
 		"mume:10690541": {
 			"masonry": "worked",
 			"note": "FIX.1357 (House kit review, 2026-12-23): the back room of the Fallen Inn's cellar, reached only from 19023, is built as it is (the user, 2026-12-11: \"An underground room below a house reads as a cellar, not a cave\"); its own words: \"In the centre is a small round wooden table, with hard chairs arranged around it\", \"this may be a meeting room\". Undo: drop `masonry` and this note."
@@ -1670,6 +1720,10 @@
 		},
 		"mume:11118874": {
 			"local": {"at": [313.0, -248.5, 0.0], "evidence": "FIX.67b (the user, 2026-10-04: \"Literal move, fix the two exits\"; streets are the skeleton) Dunland's tent quarter one cell south so Winding Track (14425) meets Trail before the Gates (14429): the Stables re-seated half a cell south (full size): north to Trail through an Ancient Monument (14428), east to Training Ground (14421), which stays in its cell under Trail before the Gates (the user, 2026-10-04) (tools/place_by_hand.py, dunland-tents)", "origin": "hand", "space": "space:between-the-gates", "was": [313.0, -248.0, 0.0]}
+		},
+		"mume:11127705": {
+			"note": "Enclosed in the Vinework 110002: \"sunlight penetrates through the canvice of vegetation that makes up most of the walls and ceiling\"",
+			"roof_state": "unknown"
 		},
 		"mume:1112788": {
 			"local": {"at": [340.0, -200.5, -2.0], "evidence": "MAPEDIT.968 (the user, 2026-11-17, at At the Bottom of a Long Shaft 13743: \"actually, relayout this whole instance.\"): Smooth Black Tunnel 13749 east of the junction (a door), bottom level, two cells deep so the way east from the Dust-filled Chamber 13757 (a level up) comes down into it too. Undo: drop this line (the user, 2026-11-17 (MAPEDIT.965, 966, 967, 968; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-misty-mine)", "origin": "hand", "space": "space:deep-corridor-within-the-mine", "was": [338.0, -203.0, 0.0]},
@@ -4183,6 +4237,10 @@
 		"mume:14430418": {
 			"local": {"at": [453.0, -61.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Inside the Mountain (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75: the gully under the High Pass one cell south with it; at 1 north the High Pass island's 8273 and 8338 stood in the cells of 8764 and 8762)", "origin": "hand", "space": "space:inside-the-mountain", "was": [452.0, -63.0, 0.0]}
 		},
+		"mume:14431843": {
+			"note": "The portico 101442: an open portico that looks out onto a lawn; no word tells a roof over it, and the ticket says not to darken a room on a guess",
+			"roof_state": "unknown"
+		},
 		"mume:1443634": {
 			"local": {"at": [438.0, -166.0, 1.0], "evidence": "MAPEDIT.848 (the user, 2026-11-15, at On a Flet 17171: \"this room should actually be one storey up, its \\\"on the tree\\\" type\"): On a Flet 17171 (MMapper storey 1, \"this flet could be used as an outpost\", the forest floor not visible from it) stands a whole storey over Path in the Mallorn Forest 16600, the room its way down leads to, as the flets of Caras Galadhon do (FIX.212), not on the storey of the path. Undo: drop this line (spec hand-20261116-flet) (the user, 2026-11-16 (MAPEDIT.848, mapedit batch 1116)) (tools/place_by_hand.py, hand-20261116-flet)", "origin": "hand", "space": "space:path-in-the-mallorn-forest", "was": [437.0, -166.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.848 (the user, 2026-11-15, at On a Flet 17171; the size its position's evidence gives (tools/place_by_hand.py, hand-20261116-flet)", "in": "local", "origin": "hand"}
@@ -4731,6 +4789,10 @@
 		"mume:15108006": {
 			"position": {"at": [377.0, -157.0, 0.0], "evidence": "the user, 2026-10-09: \"We need some background rendering, when on top of the tower. Mountain peaks. May be that room should be simply rendered outside?\": Above the Clouds (38008), the fall north of the peak (a deathtrap, not drawn) (docs/durins-chimney-and-tower.md; released from Moria's space by data/world/pandora_areas.json, place.release)", "origin": "hand"}
 		},
+		"mume:15111286": {
+			"note": "Troll Hole 7593: \"the hole is barely lit with light that comes from the opening above\"",
+			"roof_state": "unknown"
+		},
 		"mume:15113711": {
 			"local": {"at": [457.0, -62.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): Cave Entrance (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "space": "space:dark-cave-2", "was": [457.0, -66.0, 0.0]}
 		},
@@ -5115,7 +5177,8 @@
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
 		"mume:15573418": {
-			"local": {"at": [508.0, -65.0, 0.0], "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"): room 9708 in the farmstead instance a row under its MMapper neighbours (MMapper drew it at row -68, four cells from In Front of a Barn 115029 it leads north to; Beorn's Hall between them is its own instance now). Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:beorns-farmstead", "was": [508.0, -68.0, 0.0]}
+			"local": {"at": [508.0, -65.5, 0.0], "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697: \"make this an instance - all rooms N, E, S of this room, just not west\"); the user, 2026-12-25, asked \"Beorn's hall: real size, 24 x 24 m (my recommendation), or one map cell?\": \"Real size\": the garden path 9708 stays one straight north-south line at x 508 from In Front of a Barn 115029 along the west side of the hall's 24 x 24 m ground, a path half a cell wide and two long, so that it meets 115029 in the north and the Flowered Gardens 9709 in the south and nothing of it lies under the hall's ground Undo: drop this line (the user, 2026-12-25 (Beorn's hall at real size; MAPEDIT.1020, MAPEDIT.1021)) (tools/place_by_hand.py, beorn-real-size)", "origin": "hand", "space": "space:beorns-farmstead", "was": [508.0, -68.0, 0.0]},
+			"size": {"cells": [0.5, 2.0], "evidence": "MAPEDIT.1020 (the user, 2026-11-18, at Inside the Farmstead 9697; the size its position's evidence gives (tools/place_by_hand.py, beorn-real-size)", "in": "local", "origin": "hand"}
 		},
 		"mume:15575554": {
 			"local": {"at": [356.0, -24.0, -2.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [363.0, -12.0, -2.0]}
@@ -5357,7 +5420,8 @@
 			"local": {"at": [389.0, -110.0, -1.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [387.0, -113.0, -1.0]}
 		},
 		"mume:15896248": {
-			"local": {"at": [509.0, -66.0, 0.0], "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"): room 9706 in the instance of Beorn's Hall at its MMapper cell. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:beorns-hall", "was": [509.0, -66.0, 0.0]}
+			"local": {"at": [509.0, -65.4375, 0.0], "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"); the user, 2026-12-25, asked \"Beorn's hall: real size, 24 x 24 m (my recommendation), or one map cell?\": \"Real size\"; the user, 2026-12-25: \"The beorn hall from the inside also seems to have more buildins\": Beorn's Hall 9706 the cross-bar of the U, 24 m east-west and 10 m deep outside (8 m clear inside between its walls), with the two wings abutting its end walls Undo: drop this line (the user, 2026-12-25 (Beorn's hall at real size; MAPEDIT.1020, MAPEDIT.1021)) (tools/place_by_hand.py, beorn-real-size)", "origin": "hand", "space": "space:beorns-hall", "was": [509.0, -66.0, 0.0]},
+			"size": {"cells": [1.5, 0.625], "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706; the size its position's evidence gives (tools/place_by_hand.py, beorn-real-size)", "in": "local", "origin": "hand"}
 		},
 		"mume:15906380": {
 			"local": {"at": [356.0, -37.0, -4.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): the Crumbling Passage stands with 109714 over 109713, its way down, and 109718 straight north of 109746, its way south, one piece with the warrens. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [356.0, -37.0, -4.0]}
@@ -7274,6 +7338,10 @@
 		"mume:3567712": {
 			"local": {"at": [354.0, -21.0, -3.0], "evidence": "MAPEDIT.1212 (the user, 2026-11-25, at Troll Burrow 109529: \"join northern and this instances! its one space\"): moved with the northern caves as one piece (3 cells west, 11 south, one storey up), which puts Troll Burrow 109849 straight north of 109529; its place among its neighbours is unchanged. Undo: drop this spec's lines together (spec mapedit-20261221-trolls); its rooms stand on one another's places, so no line goes alone. (the user, 2026-11-25) (tools/place_by_hand.py, mapedit-20261221-trolls)", "origin": "hand", "space": "space:the-troll-warrens", "was": [361.0, -9.0, -3.0]}
 		},
+		"mume:3574266": {
+			"note": "Arcanum's Branch 105253: a green light \"suffusing from above\", \"looking up one can see leaves\"",
+			"roof_state": "unknown"
+		},
 		"mume:3578932": {
 			"boundaries": {"west": "none"},
 			"looks_out": {"note": "On a High Ledge (Moria), outside the mountain: 'the valley of Hollin, which lies several thousand feet below'; Hollin lies west; its only way is south. A candidate for where an eagle is called, not confirmed by its words.", "side": "west"}
@@ -9177,6 +9245,10 @@
 		"mume:6246135": {
 			"position": {"at": [457.0, -59.0, 0.0], "evidence": "MAPEDIT.35 (geometry; heights by the re-read and bake): On Top of a Mountain (MAPEDIT.35 and MAPEDIT.19 C, the user, 2026-10-16: \"Pathes around 8314 are still broken and long and the hut is not in place. So, please, do the rest of geometry things I mentioned everywhere on NOC. Add the peaks where i mentioned them, move the rooms.\") (tools/place_by_hand.py, noc-mapedit35) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [457.0, -63.0, 0.0]}
 		},
+		"mume:6249894": {
+			"note": "Long Canvas Tent 120684: \"the peak of this section is open to allow smoke from a fire pit in the centre of the room to escape\"",
+			"roof_state": "unknown"
+		},
 		"mume:625012": {
 			"place": {"exit:up": {"at": [1.5, -4.0]}}
 		},
@@ -9732,6 +9804,10 @@
 		"mume:7045573": {
 			"local": {"at": [215.0, -190.0, 2.0], "evidence": "MAPEDIT.566 (the user, 2026-11-11, at On the Rooftop 11579: \"move this 4 rooms (11581, 11582, 11584, 11579) all together one east\"): Upon the Rooftops one east, beside the Old Tower Street 11527 (its way east). Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:tharbad", "was": [216.0, -185.0, 0.0]}
 		},
+		"mume:7047216": {
+			"note": "Chezkla's Conservatory 116487: \"a glass room built high and nestled onto several branches\"",
+			"roof_state": "unknown"
+		},
 		"mume:7056240": {
 			"position": {"at": [200.0, -81.0, 0.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21): \"the room up is literally 1S of this room. Try to re-layout\" (at 1940 Old East Road, 2026-12-16) \"YES, its not easy, but it DOES fit. it's more about the forest rooms, random rooms that do not quite fit. The main land should be possible to place. May be the forest rooms that are not tightly connected should be shifted a bit.\" (2026-12-21, asked whether to move the whole block by +23,+27) It moves with the whole Barrow-downs block by 23 cells east and 27 north, so that 3233 On Top of a Sloping Bank stands one cell south of 1940. Undo: drop this line (spec mapedit-20261221-barrow-downs-1451-downs-north-west) (the user, 2026-12-21) (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand", "was": [177.0, -108.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
@@ -9807,7 +9883,8 @@
 			"size": {"cells": [1.0, 3.0], "evidence": "MAPEDIT.1451 (the user, 2026-12-21); the size its position's evidence gives (tools/place_by_hand.py, mapedit-20261221-barrow-downs-1451-downs-north-west)", "origin": "hand"}
 		},
 		"mume:714704": {
-			"local": {"at": [509.0, -65.0, 0.0], "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"): room 9705 in the instance of Beorn's Hall at its MMapper cell. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "space": "space:beorns-hall", "was": [509.0, -65.0, 0.0]}
+			"local": {"at": [509.0, -64.8125, 0.0], "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"); the user, 2026-12-25, asked \"Beorn's hall: real size, 24 x 24 m (my recommendation), or one map cell?\": \"Real size\": the courtyard north of the hall between the two wings, 14 m across and 10 m deep, one line with the hall and the porch inside the hall's 24 x 24 m ground Undo: drop this line (the user, 2026-12-25 (Beorn's hall at real size; MAPEDIT.1020, MAPEDIT.1021)) (tools/place_by_hand.py, beorn-real-size)", "origin": "hand", "space": "space:beorns-hall", "was": [509.0, -65.0, 0.0]},
+			"size": {"cells": [0.875, 0.625], "evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706; the size its position's evidence gives (tools/place_by_hand.py, beorn-real-size)", "in": "local", "origin": "hand"}
 		},
 		"mume:7153358": {
 			"position": {"at": [395.0, -58.0, 0.0], "evidence": "Cliff (7616) one cell west: the trail west of the Dark Tower, the settled plan (docs/tasks/grey-mountains/BRUINEN-SHIFT.md; the user, 2026-10-08: \"7624 and all rooms it is connected to, the whole area up to hillman village all the west and north. All this rooms move west by 1 room\") (the user, 2026-10-08) (tools/place_by_hand.py, bruinen-shift)", "origin": "hand", "was": [396.0, -58.0, 0.0]}
@@ -10704,6 +10781,10 @@
 		"mume:8426527": {
 			"local": {"at": [379.75, -183.0, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03): the Parlour (21429) east of the Kitchen (21428, the line above) over the rest of the house's two cells (x 380..381.5): its door north now meets 21424's south side (x 380..380.5) with no room's closed side between, its way west meets the Kitchen, and the Bedroom (21430, its way up) still stands over it; the Shabby Stone Well (21425, no way south) keeps a closed side over its east part. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-2)", "origin": "hand", "space": "space:parlour", "was": [380.0, -183.0, 0.0]},
 			"size": {"cells": [1.5, 1.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-03; Fable call A 2026-12-03); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-2)", "in": "local", "origin": "hand"}
+		},
+		"mume:8428022": {
+			"note": "A Pavilion 103025: \"the ceiling is made with multi-coloured glass\" in a pavilion of branches",
+			"roof_state": "unknown"
 		},
 		"mume:8433269": {
 			"position": {"at": [446.0, -59.0, 0.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": A Small Depression (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "was": [447.0, -59.0, 0.0]},
@@ -11880,82 +11961,6 @@
 			"dressed": true,
 			"masonry": "worked",
 			"note": "FIX.1505 (House kit, 2026-12-22): finished dwarven stonework, no bare cut rock: its own words: \"The walls and ceiling in this corridor are painted all in black\". `dressed`: the room is cut in rock under it. Undo: drop `masonry`, `dressed` and this note."
-		},
-		"mm:113304": {
-			"note": "Vestige of Numenor 113304: the stair rises \"where a blazing light enters the room\"",
-			"roof_state": "unknown"
-		},
-		"mm:113334": {
-			"note": "A Breezy Treehouse 113334: \"this home's single solid wall branches off the supporting tree\", \"the rest of this home is quite open\"",
-			"roof_state": "unknown"
-		},
-		"mm:113338": {
-			"note": "Vestige of Numenor 113338: the stair rises \"where a blazing light enters the room\"",
-			"roof_state": "unknown"
-		},
-		"mm:114376": {
-			"note": "An Exquisite Sanctuary 114376: \"the ceiling is wood with a skylight just above the pond\"",
-			"roof_state": "unknown"
-		},
-		"mm:119743": {
-			"note": "Parmitu's Skylight Lounge 119743: \"made entirely out of glass that allows the natural light to come in\"",
-			"roof_state": "unknown"
-		},
-		"mm:119744": {
-			"note": "Alligator's Sunbath 119744: \"the southern end of the room is open to the sky, giving a clear path for the sun to beat down within\"",
-			"roof_state": "unknown"
-		},
-		"mm:1704": {
-			"note": "A Cluttered Observatory 1704: \"the ceiling of this room has been ingeniously constructed of glass panes, allowing an unobstructed view of the heavens\"",
-			"roof_state": "unknown"
-		},
-		"mm:17714": {
-			"note": "The Priest's Sleeping Chamber 17714: \"a small stained glass skylight lets in a bit of sunlight during the day\"",
-			"roof_state": "unknown"
-		},
-		"mm:96167": {
-			"note": "Candlelit Bedroom 96167: \"the ceiling above the bed extends up to ground level, where a large elegant skylight is fixed in position\"",
-			"roof_state": "unknown"
-		},
-		"mm:97416": {
-			"note": "Small, Cramped Library 97416: \"a small windowed hole in the ceiling\"",
-			"roof_state": "unknown"
-		},
-		"mm:98948": {
-			"note": "A Quaint Living Room 98948: \"large plates of glass mix in with the wooden ceiling allowing rays of sun to warm the room\"",
-			"roof_state": "unknown"
-		},
-		"mume:10676289": {
-			"note": "On High Branches 22317: out on the branches of the great trees in front of a cliff; no roof told",
-			"roof_state": "unknown"
-		},
-		"mume:11127705": {
-			"note": "Enclosed in the Vinework 110002: \"sunlight penetrates through the canvice of vegetation that makes up most of the walls and ceiling\"",
-			"roof_state": "unknown"
-		},
-		"mume:14431843": {
-			"note": "The portico 101442: an open portico that looks out onto a lawn; no word tells a roof over it, and the ticket says not to darken a room on a guess",
-			"roof_state": "unknown"
-		},
-		"mume:15111286": {
-			"note": "Troll Hole 7593: \"the hole is barely lit with light that comes from the opening above\"",
-			"roof_state": "unknown"
-		},
-		"mume:3574266": {
-			"note": "Arcanum's Branch 105253: a green light \"suffusing from above\", \"looking up one can see leaves\"",
-			"roof_state": "unknown"
-		},
-		"mume:6249894": {
-			"note": "Long Canvas Tent 120684: \"the peak of this section is open to allow smoke from a fire pit in the centre of the room to escape\"",
-			"roof_state": "unknown"
-		},
-		"mume:7047216": {
-			"note": "Chezkla's Conservatory 116487: \"a glass room built high and nestled onto several branches\"",
-			"roof_state": "unknown"
-		},
-		"mume:8428022": {
-			"note": "A Pavilion 103025: \"the ceiling is made with multi-coloured glass\" in a pavilion of branches",
-			"roof_state": "unknown"
 		}
 	},
 	"schema": 4,
@@ -13477,12 +13482,13 @@
 		},
 		"space:beorns-hall": {
 			"display": "instance",
-			"evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"): Beorn's Hall 9706 with the Courtyard 9705 north of it and A Veranda by the Gardens 103153 south an instance of its own inside the farmstead, entered south from the Path through Some Outbuildings 9703 (and north from the Flowered Gardens 9709). Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)",
+			"evidence": "MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"): Beorn's Hall 9706 with the Courtyard 9705 north of it and A Veranda by the Gardens 103153 south an instance of its own inside the farmstead, entered south from the Path through Some Outbuildings 9703 (and north from the Flowered Gardens 9709). Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands); MAPEDIT.1021 (the user, 2026-11-18, at Beorn's Hall 9706: \"and make this room an additional instance, otherwise the rooms wont fit. This room, room 1s and room 1n\"); the user, 2026-12-25, asked \"Beorn's hall: real size, 24 x 24 m (my recommendation), or one map cell?\": \"Real size\": the hall instance has a ground of its own in the farmstead, 24 x 24 m (1.5 x 1.5 cells), standing free south of the Path through Some Outbuildings 9703 (its way south meets the front of the hall), centred on the way's line, with no way, room middle or path under it; the garden path 9708 runs along its west side and the Flowered Gardens 9709 lie south of it. Both instances stay two instances. Undo: drop this line (the user, 2026-12-25 (Beorn's hall at real size; MAPEDIT.1020, MAPEDIT.1021)) (tools/place_by_hand.py, beorn-real-size)",
 			"family": "house",
 			"front": "mume:2004822 south",
 			"name": "Beorn's Hall",
 			"number": 1546,
 			"origin": "hand",
+			"portals": {"mume:2004822 south": {"at": [509.0, -65.25], "size": [1.5, 1.5]}},
 			"rooms": ["mume:714704", "mume:15896248", "mm:103153"]
 		},
 		"space:beyond-the-runed-door": {
