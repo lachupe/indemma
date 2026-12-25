@@ -958,12 +958,13 @@ def prepare(world, edges, doc, ground, flat=(), bridges=(), support=None, beside
     wall_extra, bridge_sides = {}, {}
     unproven = {}
     interface = sc_city.interface_keys(world, edges) - {k for k, r in sides.items() if r.get("blocker") in (sk.KIT, cn.CANOPY)}
+    interface |= sc_city.laid_keys(edges, aloft_tree.laid_rooms())
     gems = sc_city.gem_keys(world, edges) - interface
     gem_lines = {k for k in gems if by_key.get(k, {}).get("kind") in ("closed", "void")}
     touching, framed_minis = side_miniature.touching(world, edges), world.get("mini_framed") or set()
     plots = dict({k: st.ICON for k, sid in touching.items() if sid in framed_minis}, **{k: GEM_HELD for k in gem_lines})
     takers, taken, plot_spans = world.get("takers") or [], {}, {}
-    city = interface | (gems - gem_lines) | sc_city.laid_keys(edges, aloft_tree.laid_rooms()); seated = {k: sid for k, sid in touching.items() if sid not in framed_minis}; deck = sm.deck_sides(bridges, edges) - city
+    city = interface | (gems - gem_lines); seated = {k: sid for k, sid in touching.items() if sid not in framed_minis}; deck = sm.deck_sides(bridges, edges) - city
     made_fine, landed, held, why, lone, inside, unreached, laid_inside = set(), set(), {}, {}, {}, {}, set(), set()
     over = world.get("over") or sm.model_rooms(world, edges)
     buildings = world.get("buildings") or {}
@@ -2089,6 +2090,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
     through = through or {}
     pieces, recs, held, land, city, over, entrances, gate_cuts, by_city, home = {}, {}, {}, set(), set(), {}, {}, {}, {}, {}
     shown = sm.shown_in(passes)
+    laid = aloft_tree.laid_rooms()
     tower_gate = {k for r in passes for k in (r.get("ring") or {}).get("tower_gate") or ()}
     course_face, ring_recs, ring_depth, ring_info, frame_ways = {}, {}, {}, {}, {}
     for r in passes:
@@ -2138,7 +2140,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=Non
         if fk in through:
             far = ((row.get("faces") or {}).get(other) or {}).get("frame") or face.get("frame") or "world"
             return "model:" + str(far), "worked", None
-        if row["key"] in tower_gate:
+        if row["key"] in tower_gate or laid.intersection(str(side.get("room", "")) for side in (row.get("faces") or {}).values()):
             return "course:city", "worked", None
         portal = str(((edges_by_key.get(row["key"]) or {}).get("portal") or {}).get("space") or "")
         model = "model:" + (portal or str(face.get("frame") or "world")), "worked", None
