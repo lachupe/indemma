@@ -8,9 +8,9 @@ renamed_from: []
 owner: "Bugfixing"
 implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
-branch: "tmp/look-1225"
-worktree: "mume3d-bf-look"
-assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-look", "branch": "tmp/look-1225", "started": "2026-12-25T13:03:55Z"}
+branch: "fix/692-pool-basin-1225"
+worktree: "mume3d-bf-692"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-692", "branch": "fix/692-pool-basin-1225", "started": "2026-12-25T13:23:32Z"}
 ---
 
 # FIX.692 — Zaram Durinul's pool: a basin of water in a dry room, not a pale raised patch
