@@ -10,11 +10,12 @@ verification: {"measurement": "Places with level doors more than 2.4 m apart fal
 topic_plan: "self"
 fast_check: "Unit test: two doors of one place on level ground solve to within the land's slope of each other"
 deep_check: "Solve the whole map and count places whose level doors stand more than 2.4 m apart, before and after"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "fix/1619-refix-1224"
 worktree: "mume3d-refix-b"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-b", "branch": "fix/1619-refix-1224", "started": "2026-12-24T18:29:53Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "ff10363427", "verdict": "hold", "check": ["test_door_heights.py", "test_window_problem.py"], "remaining": "acceptance 1-3 measured on whole-map heights", "source": "storage/topics/bugfixing-1224b/review-independent-1619.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1619 — The height solver ties no two doors of one place to each other
@@ -54,3 +55,16 @@ Branch fix/1619-refix-1224 @ ff10363427 (pushed, NOT gated, no PLEASE LAND). Cau
 ## Note 2026-12-25
 
 Review 2026-12-25 of ff10363427, left out of the bake: HOLD. It moves floors across the map with untuned weights and acceptance lines 1-3 are unmeasured. It needs a whole-map height solve with counts before and after.
+
+## Independent review 2026-12-25 · ff10363427 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: ff10363427
+- verdict: hold
+- check: test_door_heights.py, test_window_problem.py
+- remaining: acceptance 1-3 measured on whole-map heights
+- source: storage/topics/bugfixing-1224b/review-independent-1619.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
