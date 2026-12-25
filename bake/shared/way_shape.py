@@ -227,8 +227,16 @@ def plus(a, b):
     return tuple(p + q for p, q in zip(a, b))
 
 
-def in_room(direction, anchor, local, project=PROJECT):
-    return plus(point(anchor), turned(exit_turn(direction, anchor, project), local))
+def in_shape(anchor, frame=None):
+    if frame is None:
+        return anchor
+    at = anchor.get("at") or (0.0, 0.0)
+    east, north = frame.to_shape(at)
+    return dict(anchor, at=[east, north] + list(at[2:]))
+
+
+def in_room(direction, anchor, local, project=PROJECT, frame=None):
+    return plus(point(in_shape(anchor, frame)), turned(exit_turn(direction, anchor, project), local))
 
 
 def mouth(anchor, project=PROJECT):
@@ -248,11 +256,11 @@ def turned_rect(offsets, pivot, turn):
     return out
 
 
-def stairwell_rect(direction, anchor, project=PROJECT):
+def stairwell_rect(direction, anchor, project=PROJECT, frame=None):
     reach_rect = footprint(anchor, project) if "way" in anchor else rect(rows("stairwell", project)[direction])
-    return turned_rect(reach_rect, point(anchor), exit_turn(direction, anchor, project))
+    return turned_rect(reach_rect, point(in_shape(anchor, frame)), exit_turn(direction, anchor, project))
 
 
-def hole_rect(anchor, project=PROJECT):
+def hole_rect(anchor, project=PROJECT, frame=None):
     cut = hole(anchor, project) if "way" in anchor else default_hole(project)
-    return turned_rect(cut, point(anchor), exit_turn("down", anchor, project))
+    return turned_rect(cut, point(in_shape(anchor, frame)), exit_turn("down", anchor, project))

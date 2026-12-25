@@ -34,6 +34,7 @@ const SENT_FILE: String = "sent.txt"
 const BACKOFF: Array[float] = [60.0, 300.0, 1800.0]
 ## The most a Worker's answer may hold (its answers are a few hundred bytes; a bigger one is a proxy's page or worse).
 const ANSWER_LIMIT: int = 256 * 1024
+const REASON_LIMIT: int = 200
 const LETTERS: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 const PICTURE_ASK: String = "ask"
 const PICTURE_ALWAYS: String = "always"
@@ -582,7 +583,7 @@ func took_answer(result: int, code: int, headers: PackedStringArray, body: Packe
 		took_records(code, fields)
 
 ## One HTTP answer of the Worker read: {"fields": Dictionary} for a JSON object (whatever its status: the Worker's
-## errors are JSON too), else {"problem": the reason in the player's words}. Never prints an engine error: the body is
+## errors are JSON too; a 2xx one says ok), else {"problem": the reason in the player's words}. Never prints an engine error: the body is
 ## parsed by a JSON instance, whose failure is a value (JSON.parse_string() prints one for each bad body).
 static func read_answer(result: int, code: int, headers: PackedStringArray, body: PackedByteArray) -> Dictionary:
 	if result != HTTPRequest.RESULT_SUCCESS:
@@ -598,6 +599,9 @@ static func read_answer(result: int, code: int, headers: PackedStringArray, body
 	if json.parse(body.get_string_from_utf8()) != OK or not json.data is Dictionary:
 		return {"problem": unreadable(code, type)}
 	var fields: Dictionary = json.data
+	var said_ok: Variant = fields.get("ok", null)
+	if code >= 200 and code < 300 and not (said_ok is bool and said_ok):
+		return {"problem": unreadable(code, type + ", not ok")}
 	return {"fields": fields}
 
 ## Whether `bytes` are well-formed UTF-8, checked before decoding (get_string_from_utf8() prints a "Unicode parsing
@@ -677,7 +681,7 @@ func took_records(code: int, answer: Dictionary) -> void:
 	for entry: Variant in TypedRead.arr(answer, "rejected"):
 		var fields: Dictionary = TypedRead.dict_of(entry)
 		if not fields.is_empty() and not TypedRead.flag(fields, "retry"):
-			refused[TypedRead.text(fields, "id")] = TypedRead.text(fields, "reason")
+			refused[TypedRead.text(fields, "id")] = TypedRead.text(fields, "reason").left(REASON_LIMIT)
 	var dropped: PackedStringArray = []
 	var turned_away: Dictionary[String, String] = {}
 	var requests: PackedStringArray = []

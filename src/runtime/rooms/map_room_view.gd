@@ -320,6 +320,7 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	end_build()
 
 func end_build() -> void:
+	build_shade()
 	soil = {}
 	room_sink = null
 	_catalogue = null
@@ -874,6 +875,22 @@ var doors_away: Array[bool] = []
 var kept_clear: Array[Rect2] = []
 
 const CEILING_HEIGHT: float = 3.3
+const SHADE: String = "Shade"
+const SUNLESS: String = "NO_SUNDEATH"
+
+func build_shade() -> void:
+	if not ceiled or sky != BakedRooms.ROOFED or open_over or has_node(SHADE):
+		return
+	if str(_catalogue.field(id, "sundeath", "")) != SUNLESS:
+		return
+	var sheet := MeshInstance3D.new()
+	sheet.name = SHADE
+	sheet.mesh = MaterialLibrary.shapes().plane(Vector2(Grid.SIZE, Grid.SIZE))
+	sheet.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.CULL_OFF)
+	sheet.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	DrawReach.shadow_only(sheet)
+	sheet.transform = Transform3D(Basis.IDENTITY, Vector3(0.0, CeilingScript.standard_edge() * wall_scale, 0.0))
+	add_child(sheet)
 
 func set_ceiling(on: bool) -> void:
 	if not ceiled or CaveRoomField.takes_ceiling(self):

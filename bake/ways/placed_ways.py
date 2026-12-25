@@ -118,6 +118,9 @@ class Ways:
     def hand_stairwell(self, rid, direction):
         return stand.hand_stairwell(self.w, self.laid, rid, direction)
 
+    def frame(self, rid):
+        return way_records.RoomFrame.of(self.laid, rid)
+
     def depths(self, rid):
         return list(reads.memo(self._depths, rid, lambda: wall_depths.wall_depths(self, rid)))
 
@@ -264,9 +267,10 @@ class Ways:
                     side = columns.toward_side(laid, rid, far)
                     by = "toward" if side >= 0 else "default"
                 if side >= 0:
-                    placed = rs.place_against(kind, direction, side, rs.corner_of(direction, side), doorways[side], room_depths)
+                    placed = rs.place_against(kind, direction, side, rs.corner_of(direction, side), doorways[side], room_depths, self.frame(rid))
                 else:
-                    placed = rs.place_in_slot(kind, direction, "nw" if direction == "down" else "ne", room_depths, doorways)
+                    placed = rs.place_in_slot(kind, direction, "nw" if direction == "down" else "ne", room_depths, doorways,
+                                            self.frame(rid))
             held = laid.land_holds(rid) or (direction == "up" and over and laid.land_holds(far))
             if by in ("described", "toward", "default") and held and not (modelled or self.hand_stairwell(rid, direction)):
                 who = rid if laid.land_holds(rid) else far
@@ -306,10 +310,11 @@ class Ways:
             result[direction] = anchor
         if "up" in result and "down" in result:
             shell_pair = shell_ways.shelled(result["up"]) or shell_ways.shelled(result["down"])
-            if not shell_pair or ws.rect_intersects(ws.rect_grow(ws.stairwell_rect("up", result["up"]), rs.WAY_CLEARANCE),
-                                                    ws.stairwell_rect("down", result["down"])):
+            frame = self.frame(rid)
+            if not shell_pair or ws.rect_intersects(ws.rect_grow(ws.stairwell_rect("up", result["up"], frame=frame), rs.WAY_CLEARANCE),
+                                                    ws.stairwell_rect("down", result["down"], frame=frame)):
                 well_ways.arrange(result, depths_of, doorways, lambda direction, placed: not self.in_passage(rid, direction, placed),
-                                  (KEEP, KEEP) if laid.land_holds(rid) else None)
+                                  (KEEP, KEEP) if laid.land_holds(rid) else None, frame)
         room_clear.clear_of_rooms(laid, rid, result, depths_of, doorways, fars)
         way_lean.lean(self, rid, result, depths_of, doorways)
         down = result.get("down")

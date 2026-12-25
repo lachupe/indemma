@@ -6,7 +6,7 @@ import math
 
 from bake.shared import grid, way_shape as ws
 from bake.ways import room_slots as rs, shell_ways, way_columns as columns
-from bake.ways.way_records import Strings
+from bake.ways.way_records import RoomFrame, Strings
 
 PIECE_CROSS = 0.3
 ENCLOSE_SLACK = 0.01
@@ -85,6 +85,7 @@ def crossed_rooms(laid, rid, direction, anchor, far=""):
 
 
 def clear_of_rooms(laid, rid, ways, depths_of, doorways, fars):
+    frame = RoomFrame.of(laid, rid)
     for direction in list(ways):
         far = str(fars.get(direction, ""))
         anchor = ways[direction]
@@ -97,12 +98,12 @@ def clear_of_rooms(laid, rid, ways, depths_of, doorways, fars):
         other_direction = "down" if direction == "up" else "up"
         other_rect = None
         if other_direction in ways and "at" in ways[other_direction]:
-            other_rect = ws.rect_grow(ws.stairwell_rect(other_direction, ways[other_direction]), rs.WAY_CLEARANCE)
+            other_rect = ws.rect_grow(ws.stairwell_rect(other_direction, ways[other_direction], frame=frame), rs.WAY_CLEARANCE)
         depths = list(depths_of[direction]) if direction in depths_of else [0.0, 0.0, 0.0, 0.0]
         tries = []
         for slot in rs.STEPS:
             candidate = dict(anchor)
-            candidate.update(rs.place_in_slot(str(anchor.get("way", "")), direction, slot, depths, doorways))
+            candidate.update(rs.place_in_slot(str(anchor.get("way", "")), direction, slot, depths, doorways, frame))
             tries.append((slot, candidate))
         for name, start in [("", anchor)] + list(tries):
             pulled = pulled_inside(laid, rid, direction, start)
@@ -110,9 +111,9 @@ def clear_of_rooms(laid, rid, ways, depths_of, doorways, fars):
                 tries.append((name + " pulled" if name else "pulled", pulled))
         moved = False
         for slot, candidate in tries:
-            rect = ws.stairwell_rect(direction, candidate)
+            rect = ws.stairwell_rect(direction, candidate, frame=frame)
             if (other_rect is not None and ws.rect_has_area(other_rect) and ws.rect_intersects(rect, other_rect)) \
-                    or not rs.fits(rect, depths) or crossed_rooms(laid, rid, direction, candidate, far) \
+                    or not rs.fits(rect, depths, frame) or crossed_rooms(laid, rid, direction, candidate, far) \
                     or (slot.endswith("pulled") and rect[1] + rect[3] * 0.5 > 0.0):
                 continue
             anchor.update(candidate)

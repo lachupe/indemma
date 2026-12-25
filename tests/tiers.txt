@@ -452,6 +452,7 @@ roads_smoke map
 room_dossier_smoke map
 room_facts_smoke fast
 room_lamps_smoke map
+room_shade_smoke fast own
 room_mobs_smoke map
 # parked 2026-11-05 (the user): room editor moves, run by name when the editor changes (FEAT.181)
 room_moves_smoke parked
@@ -883,3 +884,4 @@ client_columns_smoke fast
 quit_pool_smoke fast timeout=120
 way_rules_smoke fast
 bridge_air_rules_smoke fast
+cave_formation_loose_smoke fast

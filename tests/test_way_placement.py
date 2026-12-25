@@ -15,6 +15,7 @@ from bake.shared import way_shape as ws  # noqa: E402
 from bake.shared import ground_reach, relief_height  # noqa: E402
 from bake.ways import (inside_stand, placed_ways, room_clear, room_slots as rs, shell_ways, spiral_ways,  # noqa: E402
                        way_columns, way_encode, way_lean, well_ways)
+from bake.ways.way_records import RoomFrame  # noqa: E402
 
 OPEN = [0.3, 0.3, 0.3, 0.3]
 SHUT = [False, False, False, False]
@@ -185,6 +186,7 @@ class Stand(unittest.TestCase):
     def test_a_way_on_the_land_comes_near_the_middle_but_never_onto_a_persons_spot(self):
         ctx = type("Ctx", (), {})()
         ctx.laid = laid_out({"1": {"cell": (0, 0, 0)}}, held=("1",))
+        ctx.frame = lambda rid: RoomFrame.of(ctx.laid, rid)
         ctx.w = type("W", (), {"catalogue": type("C", (), {"rooms": {}})()})()
         way = spot("ladder", "up", (5.0, 5.0), 0.0)
         self.assertIs(inside_stand.inside_stand(ctx, "1", "up", way, 2), way)
@@ -230,6 +232,9 @@ class LeanCtx:
         self.w = type("W", (), {"catalogue": type("C", (), {"rooms": {"1": {}, "2": {}}})()})()
         self._modelled = modelled
         self._column = column or {}
+
+    def frame(self, rid):
+        return rs.UNIT
 
     def far(self, rid, direction):
         return "2"
@@ -362,6 +367,7 @@ class Shell(unittest.TestCase):
         ctx.laid = laid_out({"1": {"cell": (0, 0, 0)}, "2": {"cell": (2, 0, 1)}})
         ctx.shell = {"1", "2"}
         ctx.in_passage = lambda *asked: ""
+        ctx.frame = lambda rid: rs.UNIT
         placed = shell_ways.shell_placed(ctx, "1", "up", "2", "stairs", False, SHUT)
         self.assertTrue(placed["shell_rule"])
         self.assertGreater(placed["at"][0], 0.0)

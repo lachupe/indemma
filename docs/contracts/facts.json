@@ -8319,6 +8319,25 @@
    "state": "settled"
   },
   {
+   "id": "building.encloses",
+   "sees": "whether a room is a building (a roof over it): the room's stated `building`, else its look sky read roofed; the layout's building keys and the edge table's planned houses (a legend home's plot included) both ask it, so no house is planned on a room the layout counts as no building",
+   "stage": "3 bake Python",
+   "owner": "bake/room_rules/room_facts/world.py:encloses",
+   "record": "data/world/edges.json.gz#plots; data/world/layout.var (building keys)",
+   "readers": [
+    "bake/layout_py/map_buildings.py",
+    "bake/room_rules/side_records/plot_house.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_plots.py"
+   ],
+   "drawn_check": "tests/legend_home_smoke.gd (a legend home stands as a house in its town)",
+   "ticket": "FIX.1657",
+   "state": "settled"
+  },
+  {
    "id": "building.one_house",
    "sees": "which ways into a place are doors of one house (one model, the others stand nothing) and which stand a building of their own: a way with its own model (a hand's) is never another's door",
    "stage": "3 bake Python",
@@ -10035,6 +10054,25 @@
    ],
    "drawn_check": "tests/frame_land_made_up_smoke.gd check_rock_kinds (the surround's sampled rock follows the kinds on a made-up land)",
    "ticket": "FIX.1065 (Fornost's town ringed by jagged rock for one shelled cellar)",
+   "state": "settled"
+  },
+  {
+   "id": "frame.land_face",
+   "sees": "what kind of face a cut in an instance frame's land has: the face plane states for every dry open point the family a face cut there would have, the drop's own where the bake saw a drop of FACE_DROP or more (face_kinds.edge_kind by the two rooms the land comes from), else the kind of the point's own source room read with no drop and no water, clay where no room is in reach; a room, rock, water or shell point states none. The game's cut of a plot or floor into land reads the plane and decides no kind of its own (FIX.1656: a home cut into the High Cliff showed the clay default)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/frame_land.py:ground_faces",
+   "record": "data/world/frame_land.bin#frames (face plane)",
+   "readers": [
+    "src/shared/map/frame_land_file.gd",
+    "src/runtime/world/frame_land.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_frame_land.py"
+   ],
+   "drawn_check": "tests/frame_land_made_up_smoke.gd check_cut_into_hill (a plot cut into a made-up hill takes the kind the plane states, far from any baked face)",
+   "ticket": "FIX.1656",
    "state": "settled"
   },
   {

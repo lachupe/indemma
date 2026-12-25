@@ -103,9 +103,10 @@ def column_under(laid, rid, far, joined):
 def support_under(laid, rid, far, support, theirs, mine):
     if not shares_frame(laid, rid, far) or "at" not in support or "at" not in theirs or "at" not in mine:
         return support
-    off = (F(float(support["at"][0]) - float(theirs["at"][0])), -F(float(support["at"][1]) - float(theirs["at"][1])))
+    (sx, sz), _ = between(laid, rid, far)
+    off = (F(float(support["at"][0]) - float(theirs["at"][0])) * sx, F(float(support["at"][1]) - float(theirs["at"][1])) * sz)
     carried = dict(support)
-    carried["at"] = [snapped(float(mine["at"][0]) + float(off[0]), 0.01), snapped(float(mine["at"][1]) - float(off[1]), 0.01)]
+    carried["at"] = [snapped(float(mine["at"][0]) + float(off[0]), 0.01), snapped(float(mine["at"][1]) + float(off[1]), 0.01)]
     normal = support.get("normal")
     if isinstance(normal, (list, tuple)) and len(normal) >= 2:
         nx, nz = F(float(normal[0])), F(-float(normal[1]))

@@ -20,6 +20,12 @@ class Plates:
     def centre_of(self, rid):
         return (0.0, 0.0)
 
+    def dims_of(self, rid):
+        return (1.0, 1.0)
+
+    def scale_of(self, rid):
+        return 1.0
+
 
 def way(kind, at, facing=180.0):
     return {"at": list(at), "facing": facing, "way": kind, "size": list(ws.size(kind)), "placed_by": "default"}
@@ -108,7 +114,7 @@ class OverARiver(unittest.TestCase):
                     fitted = plate_fit.fit_on_plate(house, "1", start, ws.FINISHED, walls)
                     self.assertEqual(fitted["plate_fit"], "moved")
                     self.assertFalse(plate_fit.over_channel(house, "1", fitted))
-                    self.assertLess(max(abs(v) for v in fitted["at"]), 8.0 - 1.25)
+                    self.assertLess(max(abs(v) for v in fitted["at"]), 8.0 - (1.25 if walls else 0.0))
 
     def test_a_dry_hatch_stays_and_a_house_with_no_dry_floor_has_nowhere(self):
         house = self.House((0.625, 0.5), [[3.0, -20.0], [3.0, 20.0]], width=3.0)
