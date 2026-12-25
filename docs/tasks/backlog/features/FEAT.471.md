@@ -5,11 +5,17 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Small fixes"
 verification: {"test": "architecture_smoke: net_edge forbid holds at 0 on main"}
 topic_plan: "self"
 fast_check: "tests/architecture_smoke.gd"
 deep_check: "tests/architecture_smoke.gd"
+implementers: ["Small fixes"]
+stage: "in-progress"
+branch: "feat/471-net-edge-1225"
+worktree: "mume3d-net-edge-471"
+stage_note: "Dedicated worker for FEAT.471"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-net-edge-471", "branch": "feat/471-net-edge-1225", "started": "2026-12-25T22:10:36Z"}
 ---
 
 # FEAT.471 — ADR 0223 slice 6: the net_edge contract rule (no network parsing outside the decoders)
