@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 verification: {}
 implementers: ["House kit"]
-review: {"reviewer": "agent a669954669be1d1bd", "day": "2026-12-24", "sha": "b0bf5cc589", "verdict": "land", "check": ["test_broken_roofs.py"], "remaining": "106417 remains of the ceiling: FIX.1670", "source": "storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
+review: {"reviewer": "claude-1221", "day": "2026-12-25", "sha": "75eaca60e2", "verdict": "land", "check": ["test_broken_roofs.py"], "source": "storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md", "topic": {}, "recorded_by": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a"}
 ---
 
 # FIX.1526 — A house whose text says its roof has fallen in stands under a whole roof (Fornost 18841, 3858, 3859)
@@ -69,4 +69,14 @@ House kit takes this ticket (agreed with Laptop Stabilization and Mapedits on th
 - check: test_broken_roofs.py
 - remaining: 106417 remains of the ceiling: FIX.1670
 - source: storage/topics/feat-633/review-43/claude-1221/review-after-bake-closing-1224.md
+- recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
+
+## Independent review 2026-12-25 · 75eaca60e2 · claude-1221
+
+- reviewer: claude-1221
+- day: 2026-12-25
+- sha: 75eaca60e2
+- verdict: land
+- check: test_broken_roofs.py
+- source: storage/topics/feat-633/review-43/claude-1221/closing-review-1225.md
 - recorded_by: 1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a
