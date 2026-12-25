@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-25
+
+Found by the Bake session in nb1225, 2026-12-25. The hole of the passage 109512 > 109516 lies 6.2 away from its climb: the room above (109516) covers only the east half of the room below. The bake did not stop on it. Older repair of the same way: MAPEDIT.1212. Outcome: hole and climb meet inside both rooms. Needs a bake; no picture taken yet. Source: <storage>/bake-review-1221/STATE-bake-workers.md, 07:46 on 12-25.
