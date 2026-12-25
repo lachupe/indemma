@@ -8,8 +8,11 @@ renamed_from: []
 owner: "unassigned"
 request_id: "7e4d59b02923ea94db028c1c083e84b1"
 requested_at: "2026-12-24T23:40:36Z"
-verification: {"visual": "Check every requested change in the reported room and inspect the whole room"}
 track: "House kit"
+verification: {"visual": "101674, 101675, 101676 read as one orcish underground place with the tower above"}
+topic_plan: "self"
+fast_check: "python3 tools/place_by_hand.py check on the spec"
+deep_check: "shots of 101675 after the bake"
 ---
 
 # MAPEDIT.1531 — This room is part of the instance 1s, why is it drawn this way?
