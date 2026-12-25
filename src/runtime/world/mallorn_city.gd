@@ -80,9 +80,13 @@ func _exit_tree() -> void:
 
 
 func _process(_delta: float) -> void:
+	FrameBudget.begin(OWNER)
 	_jobs.poll(1)
 	if not _left.is_empty():
-		stand_some(Time.get_ticks_usec() + STAND_USEC)
+		var began: int = Time.get_ticks_usec()
+		stand_some(began + mini(STAND_USEC, FrameBudget.left_now(OWNER)))
+		FrameBudget.charge(OWNER, Time.get_ticks_usec() - began)
+	FrameBudget.end(OWNER)
 
 
 func waiting() -> bool:

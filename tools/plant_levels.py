@@ -62,13 +62,13 @@ class Model:
         self.pictures = {}
         for image in self.doc.get("images", []) if folder else ():
             if "bufferView" not in image:
-                self.take_in(image, os.path.join(folder, image.pop("uri")))
+                self.carry_image(image, os.path.join(folder, image.pop("uri")))
         if any("bufferView" not in image for image in self.doc.get("images", [])):
             raise Refused("a picture outside the file")
         if any("extensions" in view for view in self.doc["bufferViews"]):
             raise Refused("compressed geometry: decode it first (gltf-transform)")
 
-    def take_in(self, image, path):
+    def carry_image(self, image, path):
         with open(path, "rb") as file:
             held = file.read()
         self.data += b"\0" * (-len(self.data) % 4)

@@ -2,20 +2,25 @@ from __future__ import annotations
 
 import json
 import math
+import sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[2]
+if not __package__:
+    sys.path.insert(0, str(ROOT))
+
+from bake.shared import surface_rank
 from bake.shared.grid import CELL_UNITS, LEVEL_HEIGHT
 from tools.house_lab.gate_tower import Tower, box_of
 from tools.house_lab.rough import mixed
 from tools.house_lab.shut_door import rows as shut_door
 
-ROOT = Path(__file__).resolve().parents[2]
 SHELL_PATH = ROOT / "data" / "house_kit" / "shells" / "tharbad-ruined-tower.json"
 WALKS_PATH = ROOT / "data" / "house_kit" / "roof_walks.json"
 ROOF_KEY = "mume:4275766"
 ROOF_STOREY = 3
 SIDES = 64
-LIFT = 0.05
+LIFT = surface_rank.offset("cover")
 HALF = CELL_UNITS / 2
 TOWER_HALF = HALF - 1.0
 CAP_RADIUS = 2.4

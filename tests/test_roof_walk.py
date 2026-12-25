@@ -4,11 +4,12 @@ import unittest
 from pathlib import Path
 
 from bake.room_rules.side_records import split_way
+from bake.shared import surface_rank
 from bake.side_pieces import side_portals
 from tools.house_lab import plot_houses
 
 ROOT = Path(__file__).resolve().parents[1] / "data"
-LIFT = 0.05
+LIFT = surface_rank.offset("cover")
 FLOOR = 9.2
 PLACES = {11579: [214, -190, 2], 11581: [214, -189, 2], 11582: [215, -189, 2], 11584: [215, -190, 2], 11583: [217, -189, 2],
           11586: [217, -188, 3], 11585: [216, -188, 3], 11587: [218, -188, 3], 11588: [217, -187, 3]}
