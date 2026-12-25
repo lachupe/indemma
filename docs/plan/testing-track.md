@@ -21,10 +21,11 @@ The tool and its rules: [play tests](../manual/live-play.md). Nobody logs in to 
 A proposed order; the user has not set one. Each step files tickets only for what it finds.
 
 1. **Look at what landed unseen.** Done 2026-12-25 ([handover](testing-handover-1225.md)).
-2. **What the first round did not test.** Done 2026-12-25: log off, Keymap, Inn, saving a key binding, a first play.
-   Left: Trading and News with real content (the stand-in gives none).
-3. **The test tool.** `type` fills one-line fields only; `press Info` presses "Room info settings"; menu items cannot be
-   pressed by name; `check windows --pictures` saves none; a client lives 15 minutes including the world load.
+2. **What the first round did not test.** Done 2026-12-25: log off, Keymap, Inn, saving a key binding, a first play;
+   Trading (Shop, Guild, Inn, Trophies) and News with real content on the stand-in (FEAT.787, FIX.1731, FIX.1744), plus
+   timed powwow `.mov` log replay (FEAT.785, FIX.1743).
+3. **The test tool.** Done 2026-12-25: `type` on `TextEdit`/`CodeEdit`, exact `press` matching, open `PopupMenu` item
+   pressing (FIX.1745); client lifetime counted from `ready` and `check PLAN --pictures` per-step shots (FIX.1746).
 4. **Layout at several screen sizes**, window by window, for clipped or overlapping panels.
 5. **Saved plans.** Turn the sessions of steps 1 and 2 worth repeating into `tools/play_tests/` files.
 6. **With the user, on the real MUME** (tell them before and after): the text of score, skills, shop, inn and guild,
