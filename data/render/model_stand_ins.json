@@ -163,8 +163,6 @@
     "res://assets/house_parts/lorien/rampart-c.glb": ["block",[-8.0,-6.8359,-9.1],[16.0,12.8243,34.9],"a68f69cafa34b02f"],
     "res://assets/house_parts/lorien/rampart-d-far.glb": ["block",[-8.0,-6.6656,-9.1],[16.0,12.8858,34.9],"fc3f7836f21ba3d6"],
     "res://assets/house_parts/lorien/rampart-d.glb": ["block",[-8.0,-6.6664,-9.1],[16.0,12.8906,34.9],"9343aa0dab26f96e"],
-    "res://assets/house_parts/lorien/revetment-west.glb": ["block",[-0.28,-7.6881,-9.0571],[0.32,13.5543,33.7511],"85aebf11a3be2b3e"],
-    "res://assets/house_parts/lorien/revetment.glb": ["block",[-0.04,-7.7025,-9.0571],[0.32,13.5687,33.7151],"0f4c77494599199e"],
     "res://assets/house_parts/lorien/screen-open.glb": ["block",[-2.6502,-0.03,-0.12],[5.3004,3.03,0.24],"dfc1c85788a08858"],
     "res://assets/house_parts/lorien/screen-slits.glb": ["block",[-2.62,-0.03,-0.12],[5.24,2.08,0.24],"fa2aae04111e0e8e"],
     "res://assets/house_parts/lorien/stone-basin.glb": ["block",[-0.95,-0.05,-0.95],[1.9,1.05,1.9],"787d78628c46ca85"],

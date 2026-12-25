@@ -15165,16 +15165,6 @@
 			"item": 48,
 			"what": "small wooden pavilion with windows of coloured glass, 13 m"
 		},
-		"lorien_revetment": {
-			"path": "res://assets/house_parts/lorien/revetment.glb",
-			"width": 0.32,
-			"depth": 33.715,
-			"height": 13.569,
-			"centre": false,
-			"kit": "lorien-flet-1224",
-			"item": 50,
-			"what": "carved timber with silver signs that closes a cut end of the green wall"
-		},
 		"lorien_screen_open": {
 			"path": "res://assets/house_parts/lorien/screen-open.glb",
 			"width": 5.3,
@@ -15245,16 +15235,6 @@
 			"kit": "lorien-flet-1224",
 			"item": 57,
 			"what": "small round tower over the gate, pale staves with narrow open windows"
-		},
-		"lorien_revetment_west": {
-			"path": "res://assets/house_parts/lorien/revetment-west.glb",
-			"width": 0.32,
-			"depth": 33.751,
-			"height": 13.554,
-			"centre": false,
-			"kit": "lorien-flet-1224",
-			"item": 59,
-			"what": "the same timber for an end that looks west"
 		}
 	}
 }

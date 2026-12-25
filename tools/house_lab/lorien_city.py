@@ -18,14 +18,14 @@ FOLDER = "house_parts/lorien/"
 CELL = parts.CELL
 CENTRE = (423.5, -142.5)
 FRAMES = {"space:lorien": ((423.5, -142.5), 0.0), "space:on-a-great-talan": ((417.5, -138.5), parts.HIGH)}
-LINE = (("line", (422.0, -146.625), (425.5, -146.625), 4), ("arc", (425.5, -144.125), 2.5, 0.0, 4), ("line", (428.0, -144.125), (428.0, -140.5), 4),
+LINE = (("line", (421.0, -146.625), (425.5, -146.625), 5), ("arc", (425.5, -144.125), 2.5, 0.0, 4), ("line", (428.0, -144.125), (428.0, -140.5), 4),
         ("arc", (425.5, -140.5), 2.5, 90.0, 4), ("line", (425.5, -138.0), (421.5, -138.0), 4), ("arc", (421.5, -140.5), 2.5, 180.0, 4),
-        ("line", (419.0, -140.5), (419.0, -143.625), 4), ("arc", (422.0, -143.625), 3.0, 270.0, 4))
+        ("line", (419.0, -140.5), (419.0, -144.625), 4), ("arc", (421.0, -144.625), 2.0, 270.0, 4))
 BRIDGE_CELL = (420.5, -147.5)
 CAUSEWAY = ((420.5, -148.0, 5.0), (420.5, -149.4, 4.6), (420.5, -150.6, 4.6))
 WHOLE = 1000.0
 GATE_KIND = "a"
-GATE_PIECE = len(LINE) * 4 - 1
+GATE_PIECE = 0
 LIP = 0.35
 FLETS = {"22015": ("low", "encircled by a low railing"), "22016": ("", "wooden stairs circle the massive trunk"), "22017": ("", "not encircled by any rail"), "22018": ("", ""), "22019": ("", ""),
          "22022": ("low", "low railing"), "22023": ("low", "narrow railing"), "22029": ("low", "low railing"), "22035": ("low", "low wooden railing"), "21983": ("chain", "fine silver chain resting on smooth black iron posts"),

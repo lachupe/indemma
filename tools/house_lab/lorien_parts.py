@@ -739,32 +739,6 @@ def bole_whole(name):
     return made
 
 
-def revetment(name):
-    """The carved timber that closes a cut end of the rampart: its face to +X, its foot in the fosse."""
-    made = Fine(name)
-    rng = made.rng
-    line = PROFILE
-    z = line[1][0]
-    while z < 24.6:
-        wide = min(rng.uniform(0.27, 0.36), 24.7 - z)
-        top = max(float(np.interp(z + wide * k, [p[0] for p in line], [p[1] for p in line])) for k in (0.0, 0.5, 1.0)) + 0.22
-        foot = min(-0.4, top - 1.4)
-        made.beam((0.05, foot, z + wide / 2), (0.05, top, z + wide / 2), (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), rng.uniform(0.07, 0.09), wide / 2 - 0.006, pale(rng, 0.86, 0.08), TURNED, rng.uniform(0, 9), 1, 0.012, 0.0)
-        z += wide
-    top_at = lambda z: float(np.interp(z, [p[0] for p in line], [p[1] for p in line])) + 0.2
-    for a, b in pairwise(np.linspace(-9.0, 12.6, 25)):
-        made.stick((0.12, top_at(a) + 0.03, a), (0.12, top_at(b) + 0.03, b), 0.16, 0.06, pale(rng, 1.0, 0.02), TURNED, 1.0)
-    for level in (0.9, 3.3):
-        made.stick((0.17, level, -8.6), (0.17, level, 8.9 if level > 2.0 else 10.0), 0.05, 0.11, pale(rng, 0.98, 0.02), TURNED, 2.0)
-        made.stick((0.225, level, -8.5), (0.225, level, 8.8 if level > 2.0 else 9.9), 0.004, 0.016, silver(rng), OUTER, 0.4)
-    for z in np.arange(-6.6, 8.0, 3.3):
-        sign(made, np.array((0.16, 2.1, z)))
-    if name.endswith("west"):
-        made.rows = [(-row[0], *row[1:3], -row[3], *row[4:]) for row in made.rows]
-        made.faces = [tuple(reversed(face)) for face in made.faces]
-    return made
-
-
 def sign(made, middle, size=0.62, ahead=(1.0, 0.0, 0.0)):
     """The silver sign of the house: a star of eight rays over a leaf."""
     rng = made.rng
@@ -1106,7 +1080,7 @@ PARTS = {"flet-deck": (deck, FLET), "flet-arms": (arms, BARK), "flet-rail": (rai
          "flet-lamp": (lamp, FLET), "flet-crystal": (crystal, "lorien_crystal"), "flet-chime": (chime, FLET), "flet-boughs": (boughs, BARK), "deck-far": (deck_whole, "lorien_far"),
          "mallorn-bole": (bole, BARK), "bole-far": (bole_whole, "lorien_far"), "bole-far-stair": (bole_whole, "lorien_far"), "mallorn-grove-trunk": (grove_trunk, BARK), "mallorn-wood-trunk": (wood_trunk, BARK),
          **{name: (rampart_gate if name.endswith(GATE_PIECE) else rampart, TURF) for name in RAMPARTS}, **{name.replace("-", "-blades-"): (blades, BLADES) for name in RAMPARTS}, **{name + "-far": (far_rampart, TURF) for name in RAMPARTS},
-         "revetment": (revetment, FLET), "revetment-west": (revetment, FLET), "gate-frame": (gate, FLET), "stone-bridge": (bridge, STONE), "stone-fountain": (fountain, STONE), "stone-basin": (basin, STONE), "stone-bench": (bench, STONE),
+         "gate-frame": (gate, FLET), "stone-bridge": (bridge, STONE), "stone-fountain": (fountain, STONE), "stone-basin": (basin, STONE), "stone-bench": (bench, STONE),
          "hall-celeborn": (hall, FLET), "hall-pavilion": (hall, FLET), "hall-forge": (hall, FLET), "tower": (tower, FLET), "screen-slits": (screen, FLET), "screen-open": (screen, FLET),
          **{"lawn-" + kind: (lawn, BLADES) for kind in ("grass", "elanor", "niphredil")}}
 
