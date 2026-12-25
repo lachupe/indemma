@@ -8,6 +8,8 @@ const TOLERANCE: float = 0.05
 const BLOCK := Rect2i(436, -64, 30, 22)
 const STOP: int = 8
 const RANDOM_ROOMS: int = 300
+const HEADS_ALOFT: Array[String] = ["2123", "9655", "12702", "21562", "106509"]
+const INSIDE_MARKS: Array[String] = ["built", "indoor", "house_inside"]
 
 var failed: bool = false
 var app: MapExplorer
@@ -65,11 +67,15 @@ func run() -> void:
 	rng.seed = seed_value
 	for i: int in range(random_count):
 		await visit(world_rooms[rng.randi_range(0, world_rooms.size() - 1)], true)
+	for room: String in HEADS_ALOFT:
+		await visit(room, true)
 	print("placement_contract: %d stops (%d of the Misty block), %d placed things checked %s, %d off" % [stops.size() + random_count, stops.size(),
 		checked.size(), counts, off.size()])
 	for line: String in off.slice(0, 40):
 		print("  " + line)
 	check(not checked.is_empty(), "Placed things checked: %d" % checked.size())
+	check(int(counts.get("HEAD", 0)) > 0, "Heads of ways up judged aloft under something: %d" % int(counts.get("HEAD", 0)))
+	check(int(counts.get("BARE", 0)) > 0, "Heads of ways judged under a bare sky: %d" % int(counts.get("BARE", 0)))
 	check(off.is_empty(), "Every placed thing is within %.2f of at() or its footing's rule: %d off, %s" % [TOLERANCE, off.size(), off.slice(0, 12)])
 	end_test(1 if failed else 0)
 
@@ -111,6 +117,7 @@ func visit(room: String, only_room: bool) -> void:
 		if made.icon.has_meta(Placement.META):
 			judge(made.icon, "%s icon" % key)
 		judge_settled(made, "%s icon" % key)
+		judge_head(made, "%s icon" % key)
 
 func judge_settled(made: LocalSpaceRoot, label: String) -> void:
 	var icon: PortalIcon = made.icon
@@ -122,6 +129,51 @@ func judge_settled(made: LocalSpaceRoot, label: String) -> void:
 	var feet: int = icon.pieces.filter(func(piece: MeshInstance3D) -> bool: return Placement.is_foot(piece)).size()
 	if feet > 0 or not icon.has_meta(Placement.DRAPED):
 		off.append("%s %s: a settlement on a plinth (feet %d, draped %s)" % [label, icon.kind, feet, icon.has_meta(Placement.DRAPED)])
+
+func judge_head(made: LocalSpaceRoot, label: String) -> void:
+	var icon: PortalIcon = made.icon
+	var way: String = LocalSpaceRoot.vertical_of(made.entry)
+	if way.is_empty():
+		return
+	var aloft: bool = false
+	if icon.has_meta(Placement.META):
+		var box: AABB = (icon.get_meta(Placement.META) as Dictionary).get("box", AABB())
+		aloft = box.size != Vector3.ZERO and icon.position.y + Placement.bottom_of(icon, box) > Placement.FOOT_LEAST
+	if under_bare_sky(made.outside_room(), way):
+		counts["BARE"] = int(counts.get("BARE", 0)) + 1
+		if aloft:
+			off.append("%s %s: a head in the air with nothing above it" % [label, icon.kind])
+		return
+	if icon.has_node("Landing") and not icon.has_node("RockFace") and (icon.kind == "stair" or icon.has_node("Rail")):
+		judge_landing(made, way, label)
+	if not aloft:
+		return
+	counts["HEAD"] = int(counts.get("HEAD", 0)) + 1
+	if icon.pieces.any(func(piece: MeshInstance3D) -> bool: return Placement.is_foot(piece)):
+		off.append("%s %s: a foot of rock under a head aloft" % [label, icon.kind])
+
+func judge_landing(made: LocalSpaceRoot, way: String, label: String) -> void:
+	var landing: MeshInstance3D = made.icon.get_node("Landing")
+	var place: Dictionary = RoomAnchors.resolve(app.catalogue, app.overlay, made.outside_room(), [way]).get("exit:" + way, {})
+	var top: float = landing.position.y + landing.mesh.get_aabb().end.y
+	var wanted: float = float(place.get(WayShape.FLOOR_RISE, 0.0)) + float(place.get(WayShape.REACH, PortalIcon.WAY_UP))
+	counts["LANDING"] = int(counts.get("LANDING", 0)) + 1
+	if absf(top - wanted) > 0.05:
+		off.append("%s %s: a landing at %.2f, the way's top at %.2f" % [label, made.icon.kind, top, wanted])
+
+func under_bare_sky(room: String, way: String) -> bool:
+	var map: MapCatalogue = app.catalogue
+	if BakedRooms.look_sky(map, room) != BakedRooms.OPEN:
+		return false
+	var far: String = BakedRooms.exit_word(map, room, way, "far_end")
+	for mark: String in WayShape.overhead_marks():
+		if not mark in INSIDE_MARKS and (marked(room, mark) or (not far.is_empty() and marked(far, mark))):
+			return false
+	return true
+
+func marked(room: String, mark: String) -> bool:
+	var value: Variant = BakedRooms.value(app.catalogue, room, mark)
+	return TypedRead.flag_of(value) or (typeof(value) == TYPE_STRING and not TypedRead.text_of(value).is_empty())
 
 func judge_piece(piece: Dictionary, label: String) -> void:
 	var batch: Node3D = piece["batch"]
@@ -154,6 +206,8 @@ func judge(node: Node3D, label: String) -> void:
 	var to_window: Transform3D = window.global_transform.affine_inverse() * parent.global_transform
 	var ground: Callable = LandPoints.ground_through(layout, window.origin, to_window)
 	var lift: float = float(meta.get("lift", 0.0))
+	if node is PortalIcon and (node as PortalIcon).kind in ModelFooting.MARKERS and float(meta.get("foot", 0.0)) > 0.0:
+		off.append("%s: air %.3f under a waymark or a thicket" % [label, float(meta["foot"])])
 	match footing:
 		Placement.Footing.SLOPE, Placement.Footing.STAND, Placement.Footing.EDGE:
 			var expected: float = float(ground.call(node.position)) + lift
@@ -170,6 +224,8 @@ func judge(node: Node3D, label: String) -> void:
 			var wanted: float = level if footing == Placement.Footing.INTO_FACE and not is_nan(level) else under.y - Placement.LEVEL_SINK
 			if bool(meta.get("close_air", false)) and wanted > under.x and wanted - under.x <= Placement.FOOT_LEAST:
 				wanted = under.x
+			if bool(meta.get("no_foot", false)):
+				wanted = minf(wanted, under.x)
 			if absf(base - wanted) > TOLERANCE:
 				off.append("%s %s: base %.3f, wanted %.3f (ground %.2f..%.2f)" % [label, Placement.NAMES[footing], base, wanted, under.x, under.y])
 			elif node is PortalIcon and not node.has_meta(BuildingFront.META) and not node.has_meta(CaveMouth.WATER) \

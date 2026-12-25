@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1881,
+ "count": 1884,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -34068,6 +34068,82 @@
     "mume3d-kitmodels/docs/image-batches/2026-11-12-kits-study2-inbox/007-numenorean-wall-weathered.png"
    ],
    "prompt_source": "docs/image-batches/2026-11-12-kits-study2.md block 7 (the user, by hand in ChatGPT, 2026-11-11)"
+  },
+  {
+   "id": "things/module/orc-support",
+   "file": "orc-support.png",
+   "sha256": "472eed131a6cea92cbacb5b2d674f11b754520c3080c163325448c9a04dd0c23",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "text",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a slightly high three-quarter angle, the whole object visible with empty space all round it. A crude orcish timber support that props up the square opening of a cave tunnel: exactly two thick crooked upright posts and one heavy cap beam lying across their tops, 3 m wide and 3.2 m high, nothing between the posts. Each post is a rough dark tree trunk, axe-hewn on some sides with bark left on others, split and soot-blackened, bound with two hammered black iron bands and lashings of greasy hide and rope. The beam is another such trunk with ragged ends sticking out past the posts, tied down at both corners with thick rope and driven iron spikes; a cracked horned beast skull is spiked to its middle, and two short pieces of rusty chain hang from it close to the posts. Flat-cut feet on the posts. Middle-earth in Tolkien's own tone, before the events of The Hobbit; close to reality, muted, dark, worn and dirty, natural proportions and materials. No eye emblem, no painted symbols, no banner, no fire, no lamp, no rock wall behind it, no arch, no bright colours, no toy look, no low-poly facets.",
+   "settings": {
+    "size": "1024x1024",
+    "quality": "medium"
+   },
+   "from": [],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "b869e463-9f89-42c9-9286-c0c02f28294e",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-support-1225/picture.png"
+   ]
+  },
+  {
+   "id": "things/module/orc-support-beam",
+   "file": "orc-support-beam.png",
+   "sha256": "b948633e15cba6001765a30e2b5966ab2f55348c5bd3ec15a317e3f487430bad",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "edit",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a slightly high three-quarter angle, the whole object visible with empty space all round it. One single heavy horizontal orcish roof beam lying level, 3.6 m long and 0.45 m thick, seen from the front: a rough dark tree trunk, axe-hewn on some sides with bark left on others, split and soot-blackened, its two ends hacked ragged. Near each end a thick wrapping of rope and hide with two long driven iron spikes, where a post would be tied under it. At its middle a cracked horned beast skull is spiked to the front face, and a short piece of rusty chain hangs beside each rope wrapping. The underside is flat. No posts, no legs, no stand under it. Middle-earth in Tolkien's own tone, before the events of The Hobbit; close to reality, muted, dark, worn and dirty, natural proportions and materials. No eye emblem, no painted symbols, no banner, no fire, no lamp, no rock wall behind it, no arch, no bright colours, no toy look, no low-poly facets. The same wood, bark, iron, rope and hide as in the reference picture; from that picture take only the materials and the light, not its other parts.",
+   "settings": {
+    "size": "1024x1024",
+    "quality": "medium"
+   },
+   "from": [
+    "things/module/orc-support"
+   ],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "cc912da4-fae8-4533-aa36-c9ebd2107fae",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-support-beam-1225/picture.png"
+   ]
+  },
+  {
+   "id": "things/module/orc-support-post",
+   "file": "orc-support-post.png",
+   "sha256": "3c4c97d40b9e04a78cb44edbad6d91904978efa1f2b403685d74e2f97dadf130",
+   "made": "2026-12-25",
+   "provider": "tripo",
+   "model": "chat_image_2.5_sunburst",
+   "how": "edit",
+   "prompt": "A single 3D game asset, one object only, isolated on a plain light grey background, no ground beyond its own base, no shadow on the background, no text, seen from a slightly high three-quarter angle, the whole object visible with empty space all round it. One single upright orcish mine post standing vertically, 3 m high and 0.4 m thick, straight enough to carry a roof but knobbly and uneven: a rough dark tree trunk, axe-hewn on some sides with bark left on others, split and soot-blackened. Two hammered black iron bands with big nails, one near the foot and one near the top; between them a lashing of greasy hide strips and thick rope, a few notches hacked with an axe, one small animal jawbone tied on. Its foot and its top are cut flat. No second post, no crossbeam. Middle-earth in Tolkien's own tone, before the events of The Hobbit; close to reality, muted, dark, worn and dirty, natural proportions and materials. No eye emblem, no painted symbols, no banner, no fire, no lamp, no rock wall behind it, no arch, no bright colours, no toy look, no low-poly facets. The same wood, bark, iron, rope and hide as in the reference picture; from that picture take only the materials and the light, not its other parts.",
+   "settings": {
+    "size": "1024x1024",
+    "quality": "medium"
+   },
+   "from": [
+    "things/module/orc-support"
+   ],
+   "subject": "",
+   "verdict": "",
+   "notes": [],
+   "used_by": [],
+   "task": "0b757974-8357-4fde-b355-0ce85b7dd593",
+   "credits": 10.0,
+   "kept_at": [
+    "keep/tripo/orc-support-post-1225/picture.png"
+   ]
   },
   {
    "id": "things/module/palisade-gate-tower",

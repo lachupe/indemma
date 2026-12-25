@@ -209,6 +209,8 @@ def portal_of(facts):
     look["piece"] = piece_of(dict(facts, entrance_model=look["entrance_model"]))
     if look["piece"] == "none":
         look["entrance_model"] = ""
+    if look["piece"] in ("waymark", "thicket"):
+        look["inside"] = bool(facts.get("inside", False))
     side_cut = look["piece"] == PIECE_CUT and not facts.get("front_way", False) and bool(facts.get("outside_open", False))
     look["mouth"] = mouth_of(dict(facts, ramp=look["ramp"], side_cut=side_cut, inset=look["piece"] == PIECE_INSET))
     if look["mouth"] in MOUTH_SEATED and look["entrance_model"] == "cave_door" and not facts.get("hand_icon", False):

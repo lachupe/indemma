@@ -721,7 +721,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "country_image\\(|region_rock_image\\(|palette_for\\(|plate_cut\\(|cut_at\\(|RegionRock\\.",
+     "pattern": "country_image\\(|region_rock_image\\(|palette_for\\(|plate_cut\\(|\\bcut_at\\(|RegionRock\\.",
      "paths": [
       "src/*",
       "tools/*.gd",
@@ -2597,7 +2597,7 @@
   },
   {
    "id": "way.height",
-   "sees": "how high a way up or down stands and how far it reaches: its foot on its own room's drawn floor at its spot (floor_rise, foot_by), its top the far end's foot (reach, reach_by), one number per pair written on both ends; a side passage's (branch \"side passage\") is its ramp, floor to floor, read from the record's passage",
+   "sees": "how high a way up or down stands and how far it reaches: its foot on its own room's drawn floor at its spot (floor_rise, foot_by), a way down on land and a way up on land-held ground (way_heights.UP_LAND_KINDS) on the lowest land drawn under its opening, its top the far end's foot (reach, reach_by), one number per pair written on both ends; a side passage's (branch \"side passage\") is its ramp, floor to floor, read from the record's passage",
    "stage": "4 ways (bake)",
    "owner": "bake/ways/way_heights.py:row_of",
    "record": "way_end pieces, fields floor_rise, reach, foot_by, reach_by (bake/ways/land_ways.py on step 5's land; the seat on the same land with the cave shells, bake/ways/seat_pieces.py, way_height pieces), exported into ways.json.gz (bake/ways/way_export.py)",
@@ -3579,6 +3579,26 @@
    "state": "settled"
   },
   {
+   "id": "wayin.marker_seat",
+   "sees": "where and at what height a waymark or a thicket at a side way stands at, and the land laid level or raised for it: never a foot of rock; where a knob of rock that would hang stands back into the room instead (knob_rows: `back`, or `no_place` why), no land laid",
+   "stage": "3 bake Python",
+   "owner": "bake/planes/small_seats.py:lay",
+   "record": "mouth_seats.json `markers` {\"room:side\": {piece, inside, back, rise, raised, cut}}, its laid points in `laid`; a knob's row {piece, inside, back | no_place}",
+   "readers": [
+    "src/runtime/world/model_footing.gd:marker_floor",
+    "src/runtime/world/model_footing.gd:knob_on_land"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_small_seats.py",
+    "tests/test_entrance_no_foot.py"
+   ],
+   "drawn_check": "tests/placement_contract_smoke.gd (no waymark or thicket stands over the lowest ground under it, so none needs a foot)",
+   "ticket": "FIX.1304",
+   "state": "settled"
+  },
+  {
    "id": "wayin.drawn",
    "sees": "what a way into a place draws: the inset in the bake's pocket, the small rock with its hole, the whole free rock, the rock at the water, the dark opening in a bridge's abutment (a way from a room of water under a deck, FIX.904), the opening behind a waterfall, a model, the place's own front, or nothing (only with a reason of a closed list); every way exactly one word",
    "stage": "3 bake Python",
@@ -3932,7 +3952,7 @@
     {
      "pattern": "^static func settlement_icon\\(",
      "paths": [
-      "src/shared/map/space_rules*.gd",
+      "tools/found_gd/layout/space_rules*.gd",
       "src/shared/map/layout_*.gd"
      ],
      "allow": [],
@@ -4111,7 +4131,7 @@
      "pattern": "^SHARE\\s*=",
      "paths": [
       "tools/house_*.py",
-      "bake/building_*.py",
+      "bake/planes/building_*.py",
       "bake/planes/entrance_fronts.py"
      ],
      "allow": [],
@@ -4552,7 +4572,7 @@
   },
   {
    "id": "house.sight_cut",
-   "sees": "how a house model drawn round the figure shows while it stands in the line of sight: only its parts in the sight cone between the eye and the figure are left out, its floor below the figure's knee and every part beside and behind the figure stay solid, drawn from both faces; a house put away inside still fades whole when seen from outside",
+   "sees": "how a house model drawn round the figure shows while it stands in the line of sight: only its parts in the sight cone between the eye and the figure are left out, its floor below the figure's knee and every part beside and behind the figure stay solid, drawn from both faces; the inner side of its base plate, lying lowest at most 0.5 m above the model's foot, is left out wherever it lies (the height rounded up to 0.25 m, one twin material per material and height: Palette.opened()); a house put away inside still fades whole when seen from outside",
    "stage": "6 game",
    "owner": "src/runtime/rooms/map_roof.gd:seen_through",
    "record": "",
@@ -5905,7 +5925,7 @@
   },
   {
    "id": "figure.spot",
-   "sees": "where a mob or person stands on a room's floor, and a keeper at its counter (S6)",
+   "sees": "where a mob or person stands on a room's floor (on a bridge without a measured zone, its whole deck), and a keeper at its counter (S6)",
    "stage": "game runtime",
    "owner": "src/runtime/world/figure_floor.gd:allows",
    "record": "",
@@ -6211,7 +6231,7 @@
   },
   {
    "id": "room.masonry",
-   "sees": "what a room's walls are made of and how they were made: cut and laid stone, the rock as found, or rock cut by hand (straight walls, the cut ceiling), the cut kit that dresses it, and who draws it: the cave shell (natural, rough or finished) or its builder's kit; a cave or tunnel room up a tree is always the shell's (room.hollow); whether a tunnel or cavern of a place that states its walls is a hall (keeps the kit) or a passage or mine (cut rock), and whether the shell hollows it as a chamber or a passage",
+   "sees": "what a room's walls are made of and how they were made: cut and laid stone, the rock as found, or rock cut by hand (straight walls, the cut ceiling), the cut kit that dresses it, and who draws it: the cave shell (natural, rough or finished) or its builder's kit; a cave or tunnel room up a tree is always the shell's (room.hollow); whether a tunnel or cavern of a place that states its walls is a hall (keeps the kit) or a passage or mine (cut rock), and whether the shell hollows it as a chamber or a passage; the rooms of one hall of the readings have one drawer where one drawer can take them all (bake/cave_shell/hall_owner.py:settled)",
    "stage": "overlay resolve",
    "owner": "tools/found_gd/rooms/masonry_rule.gd:of",
    "record": "data/overlays/found.json facts.masonry (tools/found_gd/steps/found_tool.gd masonries(): MasonryRule.of() as the room resolves, MasonryRule.drawer()); data/overlays/found.json facts.chamber (tools/found_gd/steps/found_tool.gd chambers(): MasonryRule.chamber())",
@@ -7205,7 +7225,7 @@
     {
      "pattern": "zlib\\.crc32\\(|hashlib\\.md5\\(|^def godot_hash\\(",
      "paths": [
-      "bake/building_*.py",
+      "bake/planes/building_*.py",
       "bake/planes/entrance_fronts.py",
       "bake/side_pieces/side_houses.py",
       "bake/side_pieces/town_houses.py",
@@ -7230,7 +7250,7 @@
     {
      "pattern": "model_pool\\.pick\\((?!\\))(?!.*storeys)",
      "paths": [
-      "bake/building_*.py",
+      "bake/planes/building_*.py",
       "bake/planes/entrance_fronts.py",
       "bake/side_pieces/side_houses.py",
       "bake/side_pieces/town_houses.py",
@@ -8262,6 +8282,26 @@
    ],
    "drawn_check": "tests/way_mouth_smoke.gd (builds every kind's end in the way's Mesher: a natural ring with no straight edge round the whole cut, 5-9 stones open toward the mouth, the piece over the rim and down into the dark, the arrow at the arrow point pointing at the opening, a way up with no block, no second well where the shell cut it)",
    "ticket": "FIX.795 B2 step 1 (the mouth; the pair as one object is step 2)",
+   "state": "settled"
+  },
+  {
+   "id": "way.head_landing",
+   "sees": "the landing (slab, rails) of the head drawn outside for a way up into a local space: only where something stands above it (the room not under the open sky, or the room or the way's far room with one of way_shapes.json `standing_over_marks`: a flet, bridge, platform, wall top, tree or deck drawn there), its top at the way's own top (floor_rise + reach); under a bare sky the head draws nothing and is marked PortalIcon.BARE_HEAD, the room's own flight is the whole way (FIX.1710). A rim that stands on the ground by itself (rock mass, rock face, tree) is not a landing and stays",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/way_mouth.gd:bare_sky",
+   "record": "data/world/rooms.json.gz (the room's sky, both rooms' marks, the way's far end); data/world/ways.json.gz (floor_rise, reach); data/props/way_shapes.json (`standing_over_marks`)",
+   "readers": [
+    "src/runtime/world/local_space_root.gd",
+    "src/runtime/rooms/portal_icon.gd:build_stair_head",
+    "src/runtime/rooms/portal_icon.gd:build_shaft_rim"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/placement_contract_smoke.gd"
+   ],
+   "forbid": [],
+   "drawn_check": "tests/placement_contract_smoke.gd (a head of a way under a bare sky has nothing in the air; a drawn landing tops at floor_rise + reach)",
+   "ticket": "FIX.1710",
    "state": "settled"
   },
   {
@@ -11049,10 +11089,10 @@
   },
   {
    "id": "way.window_at",
-   "sees": "where on a room's side a way's window stands: where a hand stood the front of a portal that does not shut (`hand_front.along`, way_sides.py:hand_placed()), else the middle of the stretch its two rooms share, whatever the way's kind and whether it shuts (centre_windows(), MAPEDIT.1490); where they share none (another frame or storey, or apart), the middle of the cell of the side its exit leads across, else of the first stretch nobody else stands on, else of the middle stretch",
+   "sees": "where on a room's side a way's window stands: where a hand stood the front of a portal that does not shut (`hand_front.along`, way_sides.py:hand_placed()), that face keeps the hand's place and the way's other face takes the opening; else the opening is the middle of the stretch two touching rooms share, whatever the way's kind and whether it shuts (centre_windows(), MAPEDIT.1490); where they share none (another frame or storey, across a gap, or apart), the middle of the room's own side, where the side stage draws each room's own opening (tests/test_way_window_gates.py); given as [east, north] from the room's middle, a whole side 16 long whatever the room's size (FIX.1719)",
    "stage": "4 edges",
    "owner": "bake/edges/way_sides.py:face_of",
-   "record": "data/world/edges.json.gz#sides (rows[].faces.a|b.window.at, WaySides.face_of(); carried into data/world/ways.json.gz#sides); a way that touches a cave shell room crosses its side at ONE place, read from these faces by bake/cave_shell/rooms.py:set_crossings (the built room's face where one of the two rooms is built, else, where the two faces of a row stand apart because each was set at a cell of its own room, the face nearer the middle of the side the rooms share; held off the ends of that side), and bake/ways/way_records.py:set_shell_crossings moves the other face's window along its side onto it after the shell step (a reconciliation of two faces of one way, not a second place: gone once face_of() sets both faces of a row at one plan point)",
+   "record": "data/world/edges.json.gz#sides (rows[].faces.a|b.window.at, WaySides.face_of(); carried into data/world/ways.json.gz#sides); a way that touches a cave shell room crosses its side at ONE place, read from these faces by bake/cave_shell/rooms.py:set_crossings (the built room's face where one of the two rooms is built, else, where the two faces of a row stand apart, the face nearer the middle of the side the rooms share; held off the ends of that side), and bake/ways/way_records.py:set_shell_crossings moves the other face's window along its side onto it after the shell step (a reconciliation of two faces of one way, not a second place: gone once face_of() sets both faces of a row at one plan point)",
    "readers": [
     "src/shared/map/rect_index.gd:door_local",
     "src/runtime/houses/street_dressing.gd:lane_bend"
@@ -11067,7 +11107,8 @@
    "forbid": [],
    "guards": [
     "tests/test_door_local_parity.py",
-    "tests/test_edges_sides.py"
+    "tests/test_edges_sides.py",
+    "tests/test_way_window_gates.py"
    ],
    "drawn_check": "tests/far_ways_smoke.gd: a far way's drawn doorway stands at RectIndex.door_local() of its side",
    "ticket": "the edges port (feat/edges-python, the sides slice): bake/room_rules/side_records/geometry.py door_local / way_stretch answer the shared rows of tests/fixtures/parity/door_local.json as RectIndex does, in single precision; the rule the owner calls is RectIndex.door_local (src/shared), which the layout and the game also call: whether it belongs on the list of deciding left in shared is asked of the coordinator",
@@ -11170,7 +11211,8 @@
      "pattern": "\\bdetail_mask\\b|land_cuts\\[|MOST_CUTS|land_cut_round\\[",
      "paths": [
       "src/**/*.gd",
-      "src/runtime/world/shaders/*",
+      "src/runtime/world/shaders/*.gdshader",
+      "src/runtime/world/shaders/*.gdshaderinc",
       "tests/*.gd"
      ],
      "allow": [],
@@ -12330,7 +12372,7 @@
   },
   {
    "id": "sound.world_source",
-   "sees": "where a fight's sound is heard from and which of them sound: a swing from the attacker's hand as the blow starts, ended 40 ms before it lands, and nothing after it for a blade's miss, a missile's miss the sound of an arrow passing (blow.miss.missile) 1.5 m beyond the target at the landing strike's delay (from blow_timed; a miss never reaches blow_contact), a stranger's dropped while more than four fight voices sound; a missile blow also as its flight, halfway between shooter and target where both have a figure, for the same time; a hit, a parry, a block or a dodge at the one struck when the blow lands (a parry at the clang), a hit by its weapon's kind, a missile's as the arrow striking in place of the plain hit, begun as much earlier as its flight lasts (the plain hit in a burst catching up), louder and lower the harder it landed, with a heavy layer for a blow that jolts the view, a breaking one instead where it shatters; a blow on the player 1.2 from the ear towards the attacker, level with it, and with no place where there is no attacker, plus the hurt of the player's own body with no place; the player's own swing with no place; a fall of the hit points with no blow about (one second either side) the hurt alone, heavy for 15 % of the pool or a step down into hurt or worse; a stranger's blow 6 dB quieter and one rank lower than the group's and two lower than the player's, its swing dropped while more than four fight voices sound; a burst catching up plays only its most important contact and no swing; one id at most its max_instances at once, a second inside its cooldown_s delayed by at most 80 ms or merged; eight placed and four unplaced voices, the least important giving way; a spell's hit never (the spell moments' own); on the Effects bus. And a direct tell's ping and another's group tell, each its own tone on the Notifications bus, by the Tell sound setting: when idle (the window in the background or a minute with no key or click), always or never; a tell's two copies one sound; the player's own character cries out at a hit on it and screams at a hard one or a heavy fall, a man's voice for every race, a woman's for the west side and another for the dark side (the profile's sex and side), a cry at most every 2.5 s and a scream every second, never in a burst catching up; the player's own death with a falling scream only when MUME had named the room the character stands in at the death and the map marks it as a deathtrap (SoundEngine.in_deathtrap), at no other death; no other character has a voice. And a spell's sounds, from FxPlayer.sounded's facts alone: a gather murmurs in the caster's voice at the caster and ends with the cast's next moment, lower when strained; a break and a backfire have their own; a carrier sounds the spell's group (a named spell's own row first) at the caster and its impact the strike at the target; a spell with no carrier sounds its group where it lands; one that lands on the player has no place and adds a dull thump; another's cast is 6 dB quieter; a spell below level 7 smaller and higher, from 14 lower; release, kill and ended have no sound; no take longer than 1.5 s but the Elbereth cry of dispel evil (a made choir, 2.2 s at most, one every 8 s); silent in an agent's or a test's game run",
+   "sees": "where a fight's sound is heard from and which of them sound: a swing from the attacker's hand as the blow starts, ended 40 ms before it lands, and nothing after it for a blade's miss, a missile's miss the sound of an arrow passing (blow.miss.missile) 1.5 m beyond the target at the landing strike's delay (from blow_timed; a miss never reaches blow_contact), a stranger's dropped while more than four fight voices sound; a missile blow also as its flight, halfway between shooter and target where both have a figure, for the same time; a hit, a parry, a block or a dodge at the one struck when the blow lands (a parry at the clang), a hit by its weapon's kind, a missile's as the arrow striking in place of the plain hit, begun as much earlier as its flight lasts (the plain hit in a burst catching up), louder and lower the harder it landed, with a heavy layer for a blow that jolts the view, a breaking one instead where it shatters; a blow on the player 1.2 from the ear towards the attacker, level with it, and with no place where there is no attacker, plus the hurt of the player's own body with no place; the player's own swing with no place; a fall of the hit points with no blow about (one second either side) the hurt alone, heavy for 15 % of the pool or a step down into hurt or worse; a stranger's blow 6 dB quieter and one rank lower than the group's and two lower than the player's, its swing dropped while more than four fight voices sound; a burst catching up plays only its most important contact and no swing; one id at most its max_instances at once, a second inside its cooldown_s delayed by at most 80 ms or merged; eight placed and four unplaced voices, the least important giving way; a spell's hit never (the spell moments' own); on the Effects bus. And a direct tell's ping and another's group tell, each its own tone on the Notifications bus, by the Tell sound setting: when idle (the window in the background or a minute with no key or click), always or never; a tell's two copies one sound; the player's own character cries out at a hit on it and screams at a hard one or a heavy fall, a man's voice for every race, a woman's for the west side and another for the dark side (the profile's sex and side), a cry at most every 2.5 s and a scream every second, never in a burst catching up; the player's own death with a falling scream only when MUME had named the room the character stands in at the death and the map marks it as a deathtrap (SoundEngine.in_deathtrap), at no other death; no other character has a voice. And a spell's sounds, from FxPlayer.sounded's facts alone: a gather murmurs in the caster's voice at the caster and ends with the cast's next moment, lower when strained; a break and a backfire have their own; a carrier is silent and a spell lands with one sound, its own row's first, else its group's, else spell.land: at the impact for a spell that is thrown or takes hold as an effect (its affect line; a refresh or a resisted line sounds nothing), at the MUME prompt after the cast's done for any other that had no such line (CombatDirector.on_element, SpellLandings.take, cue cast/land; done names no target, so it is placed at the caster), never at the release, so a missed blow is silent; at the target where one is named, with no place when it lands on the player; another's cast is 6 dB quieter; kill and ended have no sound; a landing is at most 2.5 s (tools/sound_spells.py makes them); a lost armour, shield or sanctuary rings through its effect.spell.lost.* reaction; silent in an agent's or a test's game run",
    "stage": "game runtime",
    "owner": "src/runtime/audio/fight_sounds.gd:contact_shots",
    "record": "data/audio/sound_catalogue.json fight.*, note.tell, note.group_tell (files, gain_db, priority, max_instances, cooldown_s, unit_size, max_distance); voice.*, spell.*, cast.*; data/config/system/reactions.txt (the sound of each event); assets/sounds/fight, assets/sounds/notify, assets/sounds/voice, assets/sounds/spell, assets/sounds/cast (store pack sounds)",
@@ -12341,6 +12383,7 @@
     "src/runtime/audio/spell_sounds.gd",
     "src/runtime/audio/sound_catalogue.gd",
     "src/runtime/world/combat_blows.gd",
+    "src/runtime/world/spell_landings.gd",
     "src/runtime/audio/sound_engine.gd"
    ],
    "mirrors": [],
@@ -12368,7 +12411,7 @@
     "tests/test_sound_catalogue.py",
     "tests/test_sound_levels.py"
    ],
-   "drawn_check": "tests/fight_sounds_smoke.gd (a fight room under the dummy driver, the real catalogue and files: an orc's hard slash on the player is one swing from the orc that ends before the blow lands and, at the landing, the blade, the heavy layer and the hurt, the blade 1.2 from the ear towards the orc and the hurt with no place; attackers left, right, behind and ahead of the ear each give that side; a miss is the swing alone; a missile's miss, driven through CombatDirector as a blow packet, also the arrow passing beyond the target at the landing's delay where a reactions line names it, none for a dodge, a parry, a hit or a blade, dropped for a stranger in a loud fight; parry, block, dodge and shimmer each their sound; a stranger's blow sounds at the one struck, lower and quieter; a burst catching up plays one contact; a missile's hit is the arrow striking at the one hit, never at a miss, a dodge, a parry, a blade or a blow catching up; the player's death screams only in a confirmed deathtrap; the caps, the stagger and the tell rule) and tools/sound_replay.gd (a scripted fight in the running game, heard: every fight id plays); tests/spell_shots_smoke.gd (each group and voice has its sound, the murmur ends at the release, a carried spell's strike and the thump on the player, sizes by level)",
+   "drawn_check": "tests/fight_sounds_smoke.gd (a fight room under the dummy driver, the real catalogue and files: an orc's hard slash on the player is one swing from the orc that ends before the blow lands and, at the landing, the blade, the heavy layer and the hurt, the blade 1.2 from the ear towards the orc and the hurt with no place; attackers left, right, behind and ahead of the ear each give that side; a miss is the swing alone; a missile's miss, driven through CombatDirector as a blow packet, also the arrow passing beyond the target at the landing's delay where a reactions line names it, none for a dodge, a parry, a hit or a blade, dropped for a stranger in a loud fight; parry, block, dodge and shimmer each their sound; a stranger's blow sounds at the one struck, lower and quieter; a burst catching up plays one contact; a missile's hit is the arrow striking at the one hit, never at a miss, a dodge, a parry, a blade or a blow catching up; the player's death screams only in a confirmed deathtrap; the caps, the stagger and the tell rule) and tools/sound_replay.gd (a scripted fight in the running game, heard: every fight id plays); tests/spell_shots_smoke.gd (each group and voice has its sound, the murmur ends at the release, a carrier is silent, a landing is one sound and its own beats the group's) and tests/test_spell_sounds_table.py (every spell resolves to one playable sound, the fallback is spell.land, the lost protections sound)",
    "ticket": "FEAT.532",
    "state": "open"
   },
@@ -13075,6 +13118,24 @@
    ],
    "drawn_check": "tools/model_door_check.gd --seat-only (the passage through each model-drawn way as the game draws it, the named models seated on the laid map)",
    "ticket": "FIX.935",
+   "state": "open"
+  },
+  {
+   "id": "house.floor",
+   "sees": "at which height the floor of a room drawn by a model lies: one height, the room floor the figure, its props and its doorway stand on; a house that keeps its inside and whose model brings a floor of its own (SmialModel.OWN_FLOORS) is seated with that floor SurfaceRank COVER over the room floor, so it is seen over the HouseFloor laid under it and never ends the sight cone's cut in a straight line at the figure's feet (FIX.1736, Ruined Farmhouse 113746)",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/smial_model.gd:floor_sink",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_roof.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/house_floor_map_smoke.gd"
+   ],
+   "drawn_check": "tests/house_floor_map_smoke.gd (the highest drawn surface over the middle of every opening model house, against the room floor and what the sight cone spares)",
+   "ticket": "FIX.1736",
    "state": "open"
   },
   {
@@ -14769,7 +14830,7 @@
    ],
    "forbid": [
     {
-     "pattern": "ground\\.(tile_ground|secret_sides|road_offsets|road_cell|road_snapshot)\\(|GroundTable\\.listed_storey|foot_rule\\(",
+     "pattern": "ground\\.(tile_ground|secret_sides|road_offsets|road_cell|road_snapshot)\\(|GroundTable\\.listed_storey|\\bfoot_rule\\(",
      "paths": [
       "src/*",
       "tests/*.gd",
@@ -17871,6 +17932,19 @@
      "allow": [],
      "known": [],
      "removed_by": "none standing (PERF.176: red on the first)"
+    },
+    {
+     "pattern": "^[^#]*\\bshader_type\\s+(spatial|canvas_item|particles|sky|fog)\\b",
+     "sample": [
+      "shader_type spatial;",
+      "var text := \"shader_type canvas_item;\""
+     ],
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "none standing (FIX.1726: red on the first)"
     }
    ],
    "guards": [
@@ -18610,6 +18684,80 @@
    ],
    "drawn_check": "tests/crowd_smoke.gd (26 and 52 on decks 2.0 and 1.4 wide, a ledge, an L and a cluttered room: everyone on the floor, nobody inside another, smaller only once the spacing is at its tightest; 14 stay at full size whichever way the player faces; few stand where the unshrunk layout puts them; one coming and going leaves the size alone); tests/fight_wells_smoke.gd (the player and the camera follow the crowd's drawn size and go back with it); tests/combat_smoke.gd (so does the fight's camera, and the player's own zoom is kept)",
    "ticket": "FEAT.757",
+   "state": "open"
+  },
+  {
+   "id": "figure.width",
+   "sees": "how much floor a figure's body takes in a fight's lines: a person's width, half the height of one taller than TALL_HEIGHT (a troll), half the length of a long beast (a bear), as the body is drawn; a mount with a rider keeps MOUNT_ROOM",
+   "stage": "game runtime",
+   "owner": "src/runtime/bodies/entity_view.gd:body_width",
+   "record": "",
+   "readers": [
+    "src/runtime/world/room_occupants_fight.gd:room_of"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/crowd_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd big_bodies() (trolls among people, in a room and on a bridge: any two stand apart by their widths)",
+   "ticket": "FEAT.756",
+   "state": "open"
+  },
+  {
+   "id": "fight.side",
+   "sees": "which side of a fight a person stands on: the player's company is ours; working outwards along the blows, whoever fights the company or is fought by it stands opposite and whoever fights one of those with us, whatever the database says of him (an ungrouped ally's charmed troll fighting an orc stands on our half); where the company is not in it, the known sides (FriendRules.whose) stand and of two of one known side the lower id keeps his and the other stands on the flank; somebody of no known side stands opposite whom he fights, and sides given without facts are worked out anew when the company joins in; one who trades blows with both sides on a flank; the same room asked again gives the same answer, whatever the order of the list",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/friend_rules.gd:whose",
+   "record": "RoomOccupantsLine.camps, for the length of the fight",
+   "readers": [
+    "src/runtime/world/combat_director.gd:whose_side",
+    "src/runtime/world/room_occupants_line.gd:known"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/crowd_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd battle_lines() (13 against 13 in a room and on a deck 2.0 wide, both views: nobody in the other side's half but for the front rows; a third side beside or beyond both, never between), shapes() (on a bridge 7 by 8 with the player in the middle too: nobody shrinks, the front clear of the back line by more than between rows, both sides on the player's axis, an unhit player's back line at both sides of him and behind him, a third side together)",
+   "ticket": "FEAT.756",
+   "state": "open"
+  },
+  {
+   "id": "fight.knot",
+   "sees": "who stands together in a fight: everybody linked by blows, chains and rings included, for 10 s after the last blow at that target; the knot decides only where along the lines its people stand, clear of the next knot and near the place across from whom they hit and who hits them (the user, 2026-12-25: \"A hits B, B hits C, C hits D, D hits A\" are one group)",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/room_occupants_line.gd:tie_knots",
+   "record": "RoomOccupantsLine.knots, for the length of the fight",
+   "readers": [
+    "src/runtime/world/room_occupants_fight.gd"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/crowd_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd knots() (a ring of four stands together, two duels stand apart, a chain across three sides, a change of target moves only the knots concerned)",
+   "ticket": "FEAT.756",
+   "state": "open"
+  },
+  {
+   "id": "fight.line",
+   "sees": "who stands in his side's front line and who behind: in front whoever somebody's `fighting` names or a blow is aimed at, and 10 s after the last of either, the player by the same rule; behind everybody else, whatever his class and whatever he does; a rescued one goes behind at once and the rescuer to the front; a side where nobody is hit sends one forward, and when nobody of it is hit any more the last one who stood in front stays its one man forward while he is there and not rescued (the user, 2026-12-24: \"This is not class dependent. Everyone may be in the backline.\"); the one exception is a short deck, where a hit player with no floor behind him for his side has his line before him (118738); a bash or a backstab on somebody counts as a blow on him, a bash that misses as a miss does",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/room_occupants_line.gd:stands_first",
+   "record": "",
+   "readers": [
+    "src/runtime/world/room_occupants.gd",
+    "src/runtime/world/room_occupants_fight.gd",
+    "src/runtime/world/combat_states.gd:on_rescue",
+    "src/runtime/world/combat_director.gd"
+   ],
+   "mirrors": [],
+   "guards": [
+    "tests/crowd_smoke.gd",
+    "tests/fight_wells_smoke.gd",
+    "tests/combat_smoke.gd"
+   ],
+   "drawn_check": "tests/crowd_smoke.gd battle_lines() (everyone hits and only two are hit: those two stand in front; hitting, disengaging and hitting again moves nobody; the hold runs out; a rescue swaps the two; one coming or going moves only whose row changed; on foot and mounted, both views); tests/combat_smoke.gd (a rescue told by MUME's text puts the rescuer between the player and the foe)",
+   "ticket": "FEAT.756",
    "state": "open"
   },
   {

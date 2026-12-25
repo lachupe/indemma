@@ -464,10 +464,14 @@ func pile_checks() -> void:
 	await process_frame
 
 	check(view.tooltip_target() == null, "an empty floor has nothing to point at")
+	check(view.lying().is_empty() and not view.taken().is_empty(), "an empty floor takes no place from the crowd, a keeper keeps off it all the same")
+	var changes: Array[int] = []
+	view.lying_changed.connect(func() -> void: changes.append(view.lying().size()))
 
 	view.show_items(PackedStringArray(["a rusty sword", "a leather pack"]))
 	await process_frame
 	check(view.pile.get_child_count() == 2, "a shape per thing")
+	check(changes == ([2] as Array[int]), "the heap says once that it takes its place and the floor before it: %s" % [changes])
 	check(view.pile.visible and view.tooltip_target() != null, "and something to point at")
 	check(view.pile.has_meta("extent"), "the tooltip picks by projected extent, so it needs one")
 

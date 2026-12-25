@@ -710,6 +710,7 @@ static func follow_way_lids(views: Dictionary, roof: MapRoof, inside: bool, cata
 		# sit beyond the miniature footprint even when the floor is hidden.
 		if is_instance_valid(view) and roof.has_meta("turf_model"):
 			HouseInside.follow(view, catalogue, inside)
+			view.show_shade(inside)
 		if is_instance_valid(view) and roof.has_meta("turf_model") and not roof.keeps_inside:
 			var hatch := view.get_node_or_null(RoomExits.HATCH + "down") as Node3D
 			if hatch != null:

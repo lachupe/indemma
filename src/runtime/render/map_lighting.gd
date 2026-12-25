@@ -145,6 +145,8 @@ var _outside_open: float = 1.0
 
 func _init() -> void:
 	HeldNodes.own(self)
+	_skies_probe.resize(9)
+	_state_probe.resize(16)
 
 func _enter_tree() -> void:
 	RenderingServer.frame_pre_draw.connect(_fit_glow)
@@ -563,23 +565,33 @@ func advance(delta: float) -> void:
 	var wanted: Dictionary = skies[1]
 	var weight: float = clampf(1.0 - exp(-RESPONSE * delta), 0.0, 1.0)
 	follow_daylight(open_now)
-	_under = lerpf(_under, 0.0 if sky == BakedRooms.OPEN else 1.0, weight)
-	_outside_sun = lerpf(_outside_sun, outside_sun(open_now, wanted), weight)
-	_outside_open = lerpf(_outside_open, 1.0 if open_sun_outside() else 0.0, weight)
-	_outside_share = lerpf(_outside_share, 1.0 if outside_seen else 0.0, weight)
+	_under = eased(_under, 0.0 if sky == BakedRooms.OPEN else 1.0, weight)
+	_outside_sun = eased(_outside_sun, outside_sun(open_now, wanted), weight)
+	_outside_open = eased(_outside_open, 1.0 if open_sun_outside() else 0.0, weight)
+	_outside_share = eased(_outside_share, 1.0 if outside_seen else 0.0, weight)
+	if current != wanted:
+		ease_current(wanted, weight)
+	follow_light_direction(delta)
+	_lamp_weight = clampf(1.0 - exp(-LAMP_RESPONSE * delta), 0.0, 1.0)
+	if _warm_view != null or _time - _applied_at >= REFRESH or (unlike_applied() and _moved()):
+		apply()
+	else:
+		keep_steady()
+
+static func eased(from: float, to: float, weight: float) -> float:
+	var next: float = lerpf(from, to, weight)
+	return to if absf(next - to) <= SETTLED else next
+
+func ease_current(wanted: Dictionary, weight: float) -> void:
 	for key: String in wanted:
 		if not current.has(key):
 			current[key] = wanted[key]
 		elif current[key] is Color:
-			current[key] = (current[key] as Color).lerp(wanted[key] as Color, weight)
+			var goal: Color = wanted[key]
+			var next: Color = (current[key] as Color).lerp(goal, weight)
+			current[key] = goal if next.is_equal_approx(goal) else next
 		else:
-			current[key] = lerpf(float(current[key]), float(wanted[key]), weight)
-	follow_light_direction(delta)
-	_lamp_weight = clampf(1.0 - exp(-LAMP_RESPONSE * delta), 0.0, 1.0)
-	if _warm_view != null or _time - _applied_at >= REFRESH or _moved():
-		apply()
-	else:
-		keep_steady()
+			current[key] = eased(float(current[key]), float(wanted[key]), weight)
 
 const STEADY: float = 0.001
 const STEADY_FLOOR: float = 0.0001
@@ -601,29 +613,80 @@ var _lamps_moving: bool = true
 var _lamps_seen: int = -1
 var _lamp_serial_seen: int = -1
 static var lamp_serial: int = 0
-var _skies_key: Array = []
+const SETTLED: float = 0.00001
+const SPENT: float = 0.0001
+var skies_made: int = 0
+var states_made: int = 0
 var _skies_made: Array = []
+var _skies_sky: String = ""
+var _skies_probe := PackedFloat64Array()
+var _skies_seen := PackedFloat64Array()
+var _skies_hours: Dictionary = {}
+var _skies_mix: Dictionary = {}
+var _state_probe := PackedFloat64Array()
+var _applied_inputs := PackedFloat64Array()
+var _applied_hours: Dictionary = {}
+var _applied_mix: Dictionary = {}
+var _applied_current: Dictionary = {}
+var _wanted_weather: Dictionary = {}
+var _sky_state: Dictionary = {}
 
 static func lamp_built() -> void:
 	lamp_serial += 1
 
 func _skies() -> Array:
-	var key: Array = [informed(), hours["daylight"], hours["twilight"], hours["warmth"], hours["moon"], mix["cloud"], mix["rain"],
-		mix["snow"], mix["storm"], mix["blizzard"], mix["fog"], mix["darkness"], lantern_need(), sky, gloom, first_person,
-		in_instance, looking_out, outside_seen, mouth, over_void]
-	if key != _skies_key or _skies_made.is_empty():
+	_skies_probe[0] = 1.0 if informed() else 0.0
+	_skies_probe[1] = lantern_need()
+	_skies_probe[2] = gloom
+	_skies_probe[3] = 1.0 if first_person else 0.0
+	_skies_probe[4] = 1.0 if in_instance else 0.0
+	_skies_probe[5] = 1.0 if looking_out else 0.0
+	_skies_probe[6] = 1.0 if outside_seen else 0.0
+	_skies_probe[7] = mouth
+	_skies_probe[8] = 1.0 if over_void else 0.0
+	if _skies_made.is_empty() or sky != _skies_sky or _skies_probe != _skies_seen or hours != _skies_hours or mix != _skies_mix:
+		_skies_sky = sky
+		_skies_seen = _skies_probe.duplicate()
+		_skies_hours = hours.duplicate()
+		_skies_mix = mix.duplicate()
+		skies_made += 1
 		var open_now: Dictionary = outdoor()
-		_skies_key = key
 		_skies_made = [open_now, target(sky, open_now)]
 		_mume_daylight = day_share(outdoor(0.0))
 	return _skies_made
 
-func _state() -> PackedFloat64Array:
-	var eye: float = 0.0
+func state_eye() -> float:
 	if in_instance or float(current.get("mist", 0.0)) > 0.01 or float(current.get("murk", 0.0)) > 0.002:
-		eye = eye_distance
-	elif float(current.get("fog", 0.0)) > 0.0005:
-		eye = snappedf(maxf(eye_distance, FOG_EYE), 1.0)
+		return eye_distance
+	if float(current.get("fog", 0.0)) > 0.0005:
+		return snappedf(maxf(eye_distance, FOG_EYE), 1.0)
+	return 0.0
+
+func probe_state() -> void:
+	_state_probe[0] = state_eye()
+	_state_probe[1] = flash
+	_state_probe[2] = _outside_sun
+	_state_probe[3] = _outside_share
+	_state_probe[4] = _sun_aim.x
+	_state_probe[5] = _sun_aim.y
+	_state_probe[6] = _sun_aim.z
+	_state_probe[7] = default_vector.x
+	_state_probe[8] = default_vector.y
+	_state_probe[9] = default_vector.z
+	_state_probe[10] = RenderPath.sun_gain()
+	_state_probe[11] = 1.0 if atmosphere_enhanced else 0.0
+	_state_probe[12] = 1.0 if land_natural else 0.0
+	_state_probe[13] = 1.0 if in_instance else 0.0
+	_state_probe[14] = 1.0 if looking_out else 0.0
+	_state_probe[15] = 1.0 if over_void else 0.0
+
+func unlike_applied() -> bool:
+	probe_state()
+	return sky != _applied_sky or _state_probe != _applied_inputs or hours != _applied_hours or mix != _applied_mix or current != _applied_current
+
+func _state() -> PackedFloat64Array:
+	states_made += 1
+	var eye: float = state_eye()
 	var out := PackedFloat64Array([eye, flash, _outside_sun, _outside_share, _sun_aim.x, _sun_aim.y, _sun_aim.z,
 		default_vector.x, default_vector.y, default_vector.z, RenderPath.sun_gain(), hours["daylight"], hours["twilight"], hours["warmth"],
 		hours["moon"], mix["cloud"], mix["rain"], mix["snow"], mix["storm"], mix["blizzard"], mix["fog"], mix["darkness"],
@@ -658,6 +721,11 @@ func _remember_applied() -> void:
 	_applied_looking_out = looking_out
 	_applied_over_country = over_country
 	_applied_over_void = over_void
+	probe_state()
+	_applied_inputs = _state_probe.duplicate()
+	_applied_hours = hours.duplicate()
+	_applied_mix = mix.duplicate()
+	_applied_current = current.duplicate()
 
 func keep_steady() -> void:
 	apply_sky(_applied_burst)
@@ -823,18 +891,17 @@ func warm_piece(next: Array) -> void:
 	_warm_view.add_child(many)
 
 func follow_hours(delta: float) -> void:
-	var wanted: Dictionary = {"daylight": 1.0, "twilight": 0.0, "warmth": 0.0, "moon": 0.0}
-	if clock != null and clock.known():
-		wanted["daylight"] = clock.daylight()
-		wanted["twilight"] = clock.twilight()
-		wanted["warmth"] = clock.warmth()
-		wanted["moon"] = clock.moon_glow()
+	var known: bool = clock != null and clock.known()
 	var weight: float = clampf(1.0 - exp(-TIME_RESPONSE * delta), 0.0, 1.0)
-	for key: String in wanted:
-		hours[key] = lerpf(float(hours[key]), float(wanted[key]), weight)
+	hours["daylight"] = eased(float(hours["daylight"]), clock.daylight() if known else 1.0, weight)
+	hours["twilight"] = eased(float(hours["twilight"]), clock.twilight() if known else 0.0, weight)
+	hours["warmth"] = eased(float(hours["warmth"]), clock.warmth() if known else 0.0, weight)
+	hours["moon"] = eased(float(hours["moon"]), clock.moon_glow() if known else 0.0, weight)
 
 func weather_wanted() -> Dictionary:
-	var wanted: Dictionary = {"cloud": 0.0, "rain": 0.0, "snow": 0.0, "storm": 0.0, "blizzard": 0.0, "fog": 0.0, "darkness": 0.0}
+	var wanted: Dictionary = _wanted_weather
+	for key: String in mix:
+		wanted[key] = 0.0
 	if weather != null and weather.known:
 		var blizzard: bool = weather.blizzard()
 		wanted["cloud"] = weather.cloud_cover()
@@ -867,11 +934,13 @@ func follow_weather(delta: float) -> void:
 	var weight: float = clampf(1.0 - exp(-_weather_rate * delta), 0.0, 1.0)
 	var foggy: float = clampf(1.0 - exp(-_weather_rate * FOG_SHARE * delta), 0.0, 1.0)
 	var slow: float = clampf(1.0 - exp(-DARKNESS_RESPONSE * delta), 0.0, 1.0)
+	if mix == _weather_goal:
+		return
 	for key: String in _weather_goal:
 		var rate: float = weight
 		if key == "darkness": rate = slow
 		elif key == "fog": rate = foggy
-		mix[key] = lerpf(float(mix[key]), float(_weather_goal[key]), rate)
+		mix[key] = eased(float(mix[key]), float(_weather_goal[key]), rate)
 
 static func differs(a: Dictionary, b: Dictionary) -> bool:
 	for key: String in a:
@@ -881,6 +950,8 @@ static func differs(a: Dictionary, b: Dictionary) -> bool:
 
 func follow_flash(delta: float) -> void:
 	flash *= exp(-FLASH_DECAY * delta)
+	if flash < SPENT:
+		flash = 0.0
 	if _second_flash >= 0.0:
 		_second_flash -= delta
 		if _second_flash < 0.0:
@@ -1169,19 +1240,22 @@ func apply_water_sky() -> void:
 	RenderingServer.global_shader_parameter_set("water_sky", Vector3(sky.r, sky.g, sky.b))
 
 func apply_sky(burst: float) -> void:
-	var state: Dictionary = {
-		"shown": shown, "flash": burst,
-		"daylight": hours["daylight"], "warmth": hours["warmth"], "moon_light": hours["moon"],
-		"cloud": mix["cloud"], "storm": mix["storm"], "snow": mix["snow"], "darkness": mix["darkness"],
-	}
-	if clock != null and clock.known():
-		var fullness: float = clock.moon_fullness()
-		state["sun"] = SkyModel.true_sun_vector(clock.sun_arc_full(), clock.season)
-		state["moon"] = SkyModel.moon_sky_vector(clock.moon_arc(), clock.season, fullness)
-		state["moon_fullness"] = fullness
-		state["star_turn"] = clock.hour / 24.0 * TAU
-	else:
-		state["sun"] = default_vector
+	var state: Dictionary = _sky_state
+	var known: bool = clock != null and clock.known()
+	var fullness: float = clock.moon_fullness() if known else 0.0
+	state["shown"] = shown
+	state["flash"] = burst
+	state["daylight"] = hours["daylight"]
+	state["warmth"] = hours["warmth"]
+	state["moon_light"] = hours["moon"]
+	state["cloud"] = mix["cloud"]
+	state["storm"] = mix["storm"]
+	state["snow"] = mix["snow"]
+	state["darkness"] = mix["darkness"]
+	state["sun"] = SkyModel.true_sun_vector(clock.sun_arc_full(), clock.season) if known else default_vector
+	state["moon"] = SkyModel.moon_sky_vector(clock.moon_arc(), clock.season, fullness) if known else Vector3.DOWN
+	state["moon_fullness"] = fullness
+	state["star_turn"] = clock.hour / 24.0 * TAU if known else 0.0
 	dome.update(_last_delta, state)
 
 func apply_outside(shining: float, open_gain: float) -> void:
