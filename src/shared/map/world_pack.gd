@@ -38,18 +38,22 @@ static func cached(path: String) -> Variant:
 	var twin: String = twin_of(path)
 	if not FileAccess.file_exists(twin):
 		return read(path)
-	var stamp: int = FileAccess.get_modified_time(twin)
-	var length: int = _length_of(twin)
+	var stamp: Array = stamp_of(twin)
 	_lock.lock()
 	var kept: Variant = _kept.get(twin)
 	_lock.unlock()
-	if kept is Array and int(kept[0]) == stamp and int(kept[1]) == length:
-		return kept[2]
+	if kept is Array and kept[0] == stamp:
+		return kept[1]
 	var value: Variant = read(path)
 	_lock.lock()
-	_kept[twin] = [stamp, length, value]
+	_kept[twin] = [stamp, value]
 	_lock.unlock()
 	return value
+
+static func stamp_of(path: String) -> Array:
+	if not FileAccess.file_exists(path):
+		return [path]
+	return [path, FileAccess.get_modified_time(path), _length_of(path)]
 
 static func forget() -> void:
 	_lock.lock()
