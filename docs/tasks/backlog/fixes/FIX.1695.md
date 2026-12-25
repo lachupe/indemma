@@ -42,3 +42,7 @@ map_report_smoke, overlay_provenance_smoke.
 Updated: 2026-12-25 (local time)
 Implemented: nothing
 Next action: read which second place is claimed twice, and look for `look` in the rooms.json.gz of a fresh bake.
+
+## Note 2026-12-25
+
+In work since 2026-12-25 04:25: branch fix/1695-red-smokes-1225, a worker of the Bugfixing session.
