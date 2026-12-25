@@ -336,6 +336,12 @@ class ThePlayer(Scratch):
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(len(ran), 2, ran)
         self.assertLess(seconds, 15)
+        for still in ('"--import" not in open(os.environ["ENGINE_LOG"]).read()', "1"):
+            (self.tmp / "wt/tools/stale_imports.py").write_text(f"import os, sys\nsys.exit({still})\n")
+            done, seconds, ran = self.play(self.tmp / "wt")
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertEqual(["--import" in line for line in ran], [True, False], ran)
+            self.assertLess(seconds, 15)
 
 
 BAKE = {
