@@ -31,9 +31,8 @@ void fragment() {
 		vec4 m = texture(normals, vec3(p.x, p.z, layer));
 		vec2 slope = (m.rg * 2.0 - 1.0) * bump * 0.7 * w.y;
 		vec3 bent = vec3(slope.x, 0.0, slope.y);
-		float grey = mix(dot(a.rgb, vec3(0.299, 0.587, 0.114)), 0.78, 0.5);
-		ALBEDO = mix(a.rgb, vec3(grey), coat) * COLOR.rgb * tint;
-		AO = mix(1.0, m.b, w.y) * mix(1.0, smoothstep(0.0, 0.65, a.a), clamp(0.5 * bump, 0.0, 1.0));
+		ALBEDO = mix(a.rgb, vec3(1.0), coat) * COLOR.rgb * tint;
+		AO = mix(mix(1.0, m.b, w.y) * mix(1.0, smoothstep(0.0, 0.65, a.a), clamp(0.5 * bump, 0.0, 1.0)), 1.0, coat);
 		ROUGHNESS = clamp(mix(m.a, rough, 0.18), 0.0, 1.0);
 		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(bent, 0.0)).xyz);
 	} else {

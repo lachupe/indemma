@@ -366,6 +366,7 @@ func run() -> void:
 		var blocks: Array = []
 		var rough_elven: Array = []
 		var elven_pictures: int = 0
+		var plaster_ids: Array[String] = []
 		for id: String in world.room_table.ids():
 			var sky: String = SkyRule.on(world, visuals).sky(id)
 			if sky == SkyRule.OPEN:
@@ -402,6 +403,7 @@ func run() -> void:
 				elven_view.free()
 				if not layer.is_empty():
 					elven_pictures += 1
+					plaster_ids.append(id)
 					if layer != "white_plaster":
 						rough_elven.append(id)
 			if CaveRule.applies_to(terrain) and sky == SkyRule.UNDERGROUND:
@@ -413,6 +415,28 @@ func run() -> void:
 		for kind: String in [RoomCeiling.ROCK, RoomCeiling.HEWN, RoomCeiling.VAULT, RoomCeiling.TIMBER]:
 			check(int(counts.get(kind, 0)) > 20, "Some rooms have %s over them" % kind)
 		check(elven_pictures > 20 and rough_elven.is_empty(), "An elven or silvan stone room has the smooth pale plaster, never the rough stone or rubble: %d have the plaster, %d another layer %s" % [elven_pictures, rough_elven.size(), rough_elven.slice(0, 8)])
+		var sampled: Array[String] = []
+		for named: String in ["108331", "1832"]:
+			if plaster_ids.has(named):
+				sampled.append(named)
+		for id: String in plaster_ids:
+			if sampled.size() < 8 and not sampled.has(id):
+				sampled.append(id)
+		var off: Array = []
+		for id: String in sampled:
+			var plaster_view := MapRoomView.new()
+			plaster_view.begin_build(world, visuals, id)
+			var family: String = str(RoomCeiling.plan_for(plaster_view, world, visuals).get("family", ""))
+			var wall: Color = plaster_view.wall_rock(family)
+			var ceiling: Color = RoomCeiling.picture_albedo(plaster_view, family, "white_plaster")
+			var old_tint: Color = (HouseScans.scan_values("white_plaster")["tint"] as Color) * plaster_view.kit_tint.lerp(Color.WHITE, 0.6)
+			var old_grey: float = lerpf(0.84, 0.78, 0.5)
+			var old_albedo: Color = old_tint * (0.96 * old_grey + 0.04 * 0.84)
+			print("Plaster ceiling %s: albedo %s (before %s), wall %s, kit tint %s" % [id, ceiling, old_albedo, wall, plaster_view.kit_tint])
+			if absf(ceiling.r - wall.r) > 0.1 * wall.r or absf(ceiling.g - wall.g) > 0.1 * wall.g or absf(ceiling.b - wall.b) > 0.1 * wall.b:
+				off.append(id)
+			plaster_view.free()
+		check(sampled.size() >= 4 and off.is_empty(), "An elven plaster ceiling is within a tenth of the colour of the wall under it: %d checked, off: %s" % [sampled.size(), off])
 		check(blocks.is_empty(), "No elven, silvan, hobbit, orc or troll room has the block vault unless its words, reading or hall say so: %d do, %s" % [blocks.size(), blocks.slice(0, 8)])
 		check(strays.is_empty(), "Timber frames have boards under an unspecified roof and masonry vaults retain stone: %d do not, %s" % [strays.size(), strays.slice(0, 8)])
 		for pair: Array in [["982", 3, "17692"], ["1361", -1, "1387"]]:

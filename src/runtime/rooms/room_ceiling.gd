@@ -914,6 +914,24 @@ static func stone_picture(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	var rough: bool = rubble_room(catalogue, overlay, view.id) if space == MapLayout.WORLD else place_rubble(catalogue, overlay, space)
 	return TypedRead.text(held, "rubble") if rough else TypedRead.text(held, "default")
 
+static func picture_tint(view: MapRoomView, family: String, picture: String) -> Color:
+	if picture_coat(picture) > 0.0:
+		return view.wall_rock(family)
+	return (HouseScans.scan_values(picture)["tint"] as Color) * view.kit_tint.lerp(Color.WHITE, 0.6)
+
+
+static func picture_albedo(view: MapRoomView, family: String, picture: String) -> Color:
+	var coat: float = picture_coat(picture)
+	var spec: Dictionary = HouseScans.spec_doc()
+	var layer: String = TypedRead.text(TypedRead.dict(TypedRead.dict(spec, "materials"), picture), "layer")
+	var mean: Color = Color.WHITE
+	for row: Variant in TypedRead.arr(spec, "layers"):
+		if row is Dictionary and str((row as Dictionary).get("id", "")) == layer:
+			mean = Color.html(str((row as Dictionary).get("mean", "ffffff")))
+	var tint: Color = picture_tint(view, family, picture)
+	return Color(tint.r * (coat + (1.0 - coat) * mean.r), tint.g * (coat + (1.0 - coat) * mean.g), tint.b * (coat + (1.0 - coat) * mean.b))
+
+
 static func picture_coat(picture: String) -> float:
 	var coated: bool = TypedRead.arr(TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture"), "coated").has(picture)
 	return TypedRead.num(TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), picture), "coat") if coated else 0.0
@@ -1199,7 +1217,7 @@ static func material_for(view: MapRoomView, plan: Dictionary) -> Material:
 		var scan: Dictionary = HouseScans.scan_values(str(plan["picture"]))
 		if not scan.is_empty():
 			return MaterialLibrary.shaded_with(PLANK_SHADER, {"grain": scan["albedo_height"], "normals": scan["normal_rough"], "layer": scan["layer"],
-				"metres": scan["metres"], "rough": scan["rough"], "bump": scan["bump"], "coat": picture_coat(str(plan["picture"])), "tint": (scan["tint"] as Color) * view.kit_tint.lerp(Color.WHITE, 0.6)})
+				"metres": scan["metres"], "rough": scan["rough"], "bump": scan["bump"], "coat": picture_coat(str(plan["picture"])), "tint": picture_tint(view, str(plan["family"]), str(plan["picture"]))})
 	if kind != TIMBER and WallKits.own_colour(view.wall_kit) and WallKits.base(view.wall_kit) == str(plan["family"]):
 		return Palette.shade(null, view.wall_rock(str(plan["family"])), 0.0, 0.0, Palette.DETAIL_ROCK)
 	if kind != TIMBER:
