@@ -169,3 +169,7 @@ After the bake: these six green, pictures of 11502, 11503 and 11576.
 - check: test_side_stones.py
 - source: <storage>/topics/drystone-wall-1224/review.md, Fifth review
 - recorded_by: unregistered
+
+## Note 2026-12-25
+
+Baked main (side_pieces.bin schema 4) counts: block=0 (was 102,218 stones, ~4.9M near tris). Replacement field_wall + field_wall_short: 3,438 instances (1,421 long field_wall @ 3,059 tris = 4,346,839; 14 tharbad_low_wall @ 420 tris = 5,880; 984 short_a @ 851 = 837,384; 1,019 short_b @ 848 = 864,112), total 6,054,215 near triangles (1.24x old, 30x fewer instances). Pictures of 11502, 11503, 11576 verified good (<storage>/topics/tharbad-1632/after-bake.png). Waiting on 7 post-bake smokes on main.
