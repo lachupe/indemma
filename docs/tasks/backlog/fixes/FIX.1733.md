@@ -50,3 +50,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Confirmed 2026-12-25
+
+Reproduced in headless Godot: in src/runtime/hud/account_screen.gd, play_now() emits play_requested as soon as send_line() queues _waiting_line while paging and more_button.disabled. When the next MMapper.Account.Chars arrives, send_waiting() clears _waiting_line and calls sender.call(line) ignoring its bool return value, and also returns silently if answer_pager('q', true) fails. With a refusing sender, _waiting_line and _held_play are empty, nothing is sent, and notice.visible stays false.
