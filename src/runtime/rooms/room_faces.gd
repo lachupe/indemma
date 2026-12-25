@@ -487,7 +487,7 @@ static func face_openings(step: Dictionary, plane: Vector3, tangent: Vector3) ->
 	for opening: Vector3 in step.get("openings", [] as Array[Vector3]):
 		var near: float = (opening.x - origin - opening.y) / run
 		var far: float = (opening.x - origin + opening.y) / run
-		result.append(Vector3(minf(near, far), maxf(near, far), opening.z))
+		result.append(Vector3(minf(near, far), maxf(near, far), opening.z + FACE_TOE))
 	return result
 
 static func face_lifted(opened: Array[Vector3], along: float, lower: float, upper: float) -> Vector2:
@@ -667,6 +667,8 @@ static func face_march(input: FaceInput, spans: Array, from: Vector3, way: Vecto
 			return (before + after) * 0.5
 		before = d
 	return -1.0
+
+const FACE_TOE: float = 0.25
 
 const FACE_MARCH: int = 18
 
