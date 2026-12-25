@@ -101,8 +101,10 @@ func step(until: int) -> bool:
 	while not ready():
 		if laid:
 			var key: String = pour.kinds.keys()[pour.meshes.size()]
+			var t3 := Time.get_ticks_usec()
 			pour.mesh_of(key)
 			pour.material_of(key)
+			print("PROBE kind %s %d ms frame %d" % [key, (Time.get_ticks_usec() - t3) / 1000, Engine.get_process_frames()])
 		elif not stock.supply():
 			start()
 			return false

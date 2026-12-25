@@ -90,8 +90,10 @@ class Stock:
 		return solids[key]
 
 	func fetch(file: String) -> void:
+		var t0 := Time.get_ticks_usec()
 		KitLoad.open_scope()
 		var kept := HouseKitParts.shapes(file)
+		print("PROBE fetch %s %d ms frame %d thread_main %s" % [file, (Time.get_ticks_usec() - t0) / 1000, Engine.get_process_frames(), OS.get_thread_caller_id() == OS.get_main_thread_id()])
 		waits.append_array(KitLoad.close_scope())
 		var own: Array[Dictionary] = []
 		for shape: Dictionary in kept:
@@ -109,7 +111,9 @@ class Stock:
 			return true
 		if not solids_short.is_empty():
 			var key: Array = solids_short.keys()[0]
+			var t1 := Time.get_ticks_usec()
 			solids[key] = solids_short[key].arrays()
+			print("PROBE solid %s %d ms frame %d" % [key, (Time.get_ticks_usec() - t1) / 1000, Engine.get_process_frames()])
 			solids_short.erase(key)
 			return true
 		return false
@@ -194,7 +198,9 @@ static func turn_of(row: Dictionary) -> Basis:
 
 static func shapes(file: String) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
+	var t2 := Time.get_ticks_usec()
 	var mesh := CaveKit.loaded("house_parts/" + file, TypedRead.text(table(), "folder") + file + ".glb")
+	print("PROBE   loaded %s %d ms" % [file, (Time.get_ticks_usec() - t2) / 1000])
 	if mesh == null or ModelMeshes.is_stand_in(mesh):
 		return found
 	if mesh.has_meta(SHAPES):
