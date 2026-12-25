@@ -5,11 +5,7 @@ status: "open"
 priority: "P3"
 area: "props/murals"
 renamed_from: []
-owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
-stage: "in-progress"
-branch: "fix/431-1225"
-worktree: "mume3d-refix-j"
-assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-refix-j", "branch": "fix/431-1225", "started": "2026-12-24T23:15:36Z"}
+owner: "unassigned"
 implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
 review: {"reviewer": "verify-reviewer-1225", "model": "sonnet", "day": "2026-12-25", "sha": "251ca4f93dbc", "verdict": "land", "check": ["murals_smoke"], "remaining": "Acceptance not met as written: count is not a rule of the bake's prop record (FEAT.221) and tests/test_props_bake.py asserts nothing; 5533 has no reading; murals_smoke does not guard the faded/few flag wiring in place_wall_art or the faint rock decal; blurred/peeling readings (104893, forge-relief ones) not marked faded", "source": "verify-reviewer-1225 report to coordinator 2026-12-25; read-only diff review, no tests or captures run on arch", "topic": {}, "recorded_by": "945cc9a8-eb81-5f35-9327-70f9596533ec"}
 ---
