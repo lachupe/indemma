@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
+owner: "Small fixes"
 verification: {"test": "top_strip_smoke: the number fields keep their width and the strip is no wider than the default minimap"}
 topic_plan: "self"
 fast_check: "tests/top_strip_smoke.gd"
 deep_check: "tests/hud_corners_smoke.gd"
+implementers: ["5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "Small fixes"]
+stage: "in-progress"
+branch: "feat/strip-icons-1225"
+worktree: "mume3d-strip-icons"
+assignment: {"session": "5ecc9e93-87be-5f95-9c96-cd78e101d8e7", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-strip-icons", "branch": "feat/strip-icons-1225", "started": "2026-12-25T09:47:46Z"}
 ---
 
 # FEAT.781 — Top right strip: icons and steady numbers, no wider than the minimap; the clock and moon on the minimap
