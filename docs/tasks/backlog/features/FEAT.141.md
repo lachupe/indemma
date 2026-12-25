@@ -170,3 +170,7 @@ Merged in 2026-10-29: FIX.66b (one gap at exits, package 4)
 ## Carried over from FEAT.51 (2026-12-21)
 
 Plain compass exits whose rooms do not touch: closed by a reviewed tool run, read from EdgeWay (FEAT.142); a road, water, RANDOM or through-way exit is never closed.
+
+## Package 2 moved (2026-12-25)
+
+Package 2 (door look once) is the same work as FEAT.144 T1 and is tracked there only. The other packages stay here.
