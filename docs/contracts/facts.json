@@ -2628,7 +2628,7 @@
    "guards": [
     "tests/ring0_snap_parity_smoke.gd"
    ],
-   "drawn_check": "tests/ring0_snap_parity_smoke.gd (the shader's own helpers, cut from land_vertex.gdshaderinc, draw the vertices of random tied-height cuts at ring0_step 0.5, 1.0 and 2.0; the bytes read back equal GroundHeight.ring0_vertex bit for bit)",
+   "drawn_check": "tests/ring0_snap_parity_smoke.gd (the shader's own helpers, cut from land_vertex.gdshaderinc, draw the vertices of random tied-height cuts at ring0_step 0.5, 1.0 and 2.0; the positions read back equal GroundHeight.ring0_vertex, the heights within 1e-6)",
    "ticket": "FIX.1439",
    "state": "settled"
   },
