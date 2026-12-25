@@ -10,12 +10,13 @@ verification: {"test": "pk_switch_smoke: PK switch toggles by hand and on player
 topic_plan: "self"
 fast_check: "tests/pk_switch_smoke.gd"
 deep_check: "tests/quick_strip_smoke.gd"
-implementers: ["Small fixes"]
 stage: "in-progress"
 branch: "feat/490-pk-switch-1225"
 worktree: "mume3d-pk-switch-490"
 stage_note: "Dedicated worker for FEAT.490"
 assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-pk-switch-490", "branch": "feat/490-pk-switch-1225", "started": "2026-12-25T22:27:11Z"}
+implementers: ["Small fixes"]
+review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "03b0543bdd0a", "verdict": "land", "check": ["pk_switch_smoke", "rescue_call_smoke"], "source": "storage/small-fixes-1225/review-490.md", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.490 — PK switch: in a fight with players, turn off client-computed actions (Save's pick, heard-call rescue, pursue helpers) per MUME's rules
@@ -48,3 +49,14 @@ Implemented: none
 Validation: none
 Next action: later, the user's word; until then the features are built without it
 Blockers / unverified: what counts as a player fight from GMCP (Room.Chars type, Char.Vitals opponent)
+
+## Independent review 2026-12-25 · 03b0543bdd0a · indemma-reviewer (fresh read-only agent)
+
+- reviewer: indemma-reviewer (fresh read-only agent)
+- model: pro
+- day: 2026-12-25
+- sha: 03b0543bdd0a
+- verdict: land
+- check: pk_switch_smoke, rescue_call_smoke
+- source: storage/small-fixes-1225/review-490.md
+- recorded_by: unregistered
