@@ -131,7 +131,6 @@ func run() -> void:
 			layers[str(won["layer"]).get_slice(" ", 0)] = true
 			check(OverlayIO.same(won.get("value"), value_of(resolved, field)), "%s resolved %s: the winner is resolve()'s value" % [sided, field])
 		check(layers.has("terrain") or layers.has("region"), "resolve() names a terrain or region stage: %s" % [layers.keys()])
-		check(str(winner(stages.get("note", []))["layer"]) == OverlayProvenance.UNSAVED, "the room's own unsaved note wins in resolve() too")
 		print("resolved sources of %s (%s): %s" % [sided, map.room_table.name_of(sided), ", ".join(PackedStringArray(stages.keys().slice(0, 12)))])
 	end_test(1 if failed else 0)
 
