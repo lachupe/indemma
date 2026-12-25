@@ -44,3 +44,7 @@ Implemented: nothing; record only
 Validation: none yet
 Next action: pick up when unblocked; claim with tools/claim.sh
 Blockers / unverified: depends on feat/builder-kits landing; ruined models (rows 2, 3) from Model generation
+
+## The user, 2026-12-25
+
+"Add ost-in-edhil to the list": the whole ruined city goes on House kit's list (FEAT.633) among the cities, before the Blue Mountains. This ticket's ruined elven walls are its first part.
