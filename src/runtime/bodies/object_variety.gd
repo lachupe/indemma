@@ -10,6 +10,7 @@ const CRYSTAL_TONES: Dictionary = {"black": Color(0.25, 0.24, 0.28), "smoky": Co
 	"violet": Color(0.8, 0.6, 1.0), "green": Color(0.6, 1.0, 0.7), "red": Color(1.0, 0.45, 0.45), "rose": Color(1.0, 0.8, 0.85),
 	"white": Color.WHITE, "glowing": Color(0.75, 1.0, 0.95)}
 const COCOON_TOP: float = 3.2
+const COCOON_LEAST: float = 0.3
 const COCOON_HANGING: Array[Vector4] = [Vector4(-0.22, 0.0, -0.15, 1.5), Vector4(0.24, 0.0, 0.0, 1.25), Vector4(0.0, 0.0, 0.22, 1.4)]
 ## The map-variety kinds RoomObjectView builds (the map-variety plan, package 1, and TODO 3.10's small kinds): what the
 ## prose names that no kind drew, the shops' trades, the dressing of guilds, barracks, temples and libraries. Moved out
@@ -639,9 +640,11 @@ static func build_cocoon(view: RoomObjectView, variant: String) -> void:
 			view.stand_model(0.5, Vector3(-0.2, 0.0, -0.1), Color.WHITE, Vector3(PI / 2, 0.3, 0.0))
 			view.stand_model(0.45, Vector3(0.3, 0.0, 0.25), Color(0.85, 0.82, 0.78), Vector3(PI / 2, -0.7, 0.0))
 		_:
+			var top: float = view.hang_top if view.hang_top > 0.0 else COCOON_TOP
+			var fit: float = clampf((top - maxf(view.hang_clear, COCOON_LEAST)) / 1.5, 0.3, 1.0)
 			for hung: Vector4 in COCOON_HANGING:
-				view.stand_model(hung.w, Vector3(hung.x, 0.0, hung.z), Color.WHITE, Vector3(0.0, hung.x * 3.0, 0.06 * signf(hung.x)),
-					COCOON_TOP - (1.5 - hung.w))
+				view.stand_model(hung.w * fit, Vector3(hung.x, 0.0, hung.z), Color.WHITE, Vector3(0.0, hung.x * 3.0, 0.06 * signf(hung.x)),
+					top - (1.5 - hung.w) * fit)
 
 ## The cocoons' stand-in while spiders are drawn as ladybirds (SpiderComfort, FEAT.10): those hanging are strands of ivy
 ## from the same height; those on the floor (`ground`, `eggs`) a low patch of pale mist.
@@ -653,10 +656,11 @@ static func build_cocoon_comfort(view: RoomObjectView, variant: String) -> void:
 			cloud.scale = Vector3(1.0, 0.35, 1.0)
 		return
 	var leaf: StandardMaterial3D = view.material(SpiderComfort.VINE_COLOUR)
-	var top: float = 3.2
+	var top: float = view.hang_top if view.hang_top > 0.0 else COCOON_TOP
+	var fit: float = clampf((top - maxf(view.hang_clear, COCOON_LEAST)) / 1.6, 0.3, 1.0)
 	for item: Array in [[Vector3(-0.3, 0.0, -0.2), 1.6], [Vector3(0.3, 0.0, 0.0), 1.1], [Vector3(0.0, 0.0, 0.32), 1.4], [Vector3(0.15, 0.0, -0.3), 0.9]]:
 		var at: Vector3 = item[0]
-		var length: float = item[1]
+		var length: float = float(item[1]) * fit
 		view.cylinder(Vector3(at.x, top - length / 2, at.z), 0.02, length, leaf)
 		view.sphere(Vector3(at.x, top - length, at.z), 0.07, leaf)
 

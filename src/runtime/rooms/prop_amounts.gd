@@ -104,14 +104,29 @@ static func room_for(room: MapRoomView, sides: Array[Dictionary], spec: Dictiona
 	var slot: Dictionary = PropSlots.find_slot(room, sides, spec, firm, rng, side, toward)
 	var cave_floor: bool = CaveRoomField.of(room) != null and strews(spec)
 	if slot.is_empty() and (item.has("counted") or bool(of(item)["stated"]) or cave_floor) and str(spec.get("place", "edge")) != "water":
-		slot = strewn_slot(room, spec, firm, item, key, memo)
-		while PropSlots.hangs(spec) and not slot.is_empty():
-			var walled: Dictionary = on_nearest_wall(room, slot)
-			if not walled.is_empty() and MapProps.walled_slot(room, walled) \
-					and PropSlots.clear_of_opening(room, sides, walled, float(spec.get("footprint", 0.5))) \
-					and PropSlots.usable(room, walled, spec, firm):
-				return walled
-			slot = strewn_slot(room, spec, firm, item, key, memo)
+		slot = strewn_on_holds(room, sides, spec, firm, item, key, memo)
+	return slot
+
+static func holds(spec: Dictionary) -> bool:
+	return PropSlots.hangs(spec) or bool(spec.get("holds", false))
+
+static func strewn_on_holds(room: MapRoomView, sides: Array[Dictionary], spec: Dictionary, taken: Array[Vector3], item: Dictionary,
+		key: String, memo: Dictionary, ceiling: Array = []) -> Dictionary:
+	var slot: Dictionary = strewn_slot(room, spec, taken, item, key, memo)
+	if not holds(spec):
+		return slot
+	while not slot.is_empty():
+		var walled: Dictionary = on_nearest_wall(room, slot)
+		var radius: float = float(spec.get("footprint", 0.5))
+		if not ceiling.is_empty():
+			var room_above: float = PropSlots.held_top(room, ceiling[0], ceiling[1], slot) - PropSlots.HEAD_HEIGHT
+			if room_above >= PropSlots.HUNG_LEAST and (walled.is_empty() or PropSlots.clear_of_opening(room, sides, walled, radius)):
+				slot["hang_clear"] = PropSlots.HEAD_HEIGHT
+				return slot
+		if not walled.is_empty() and MapProps.walled_slot(room, walled) and PropSlots.clear_of_opening(room, sides, walled, radius) \
+				and PropSlots.usable(room, walled, spec, taken):
+			return walled
+		slot = strewn_slot(room, spec, taken, item, key, memo)
 	return slot
 
 static func on_nearest_wall(room: MapRoomView, slot: Dictionary) -> Dictionary:

@@ -2,6 +2,7 @@ class_name PropSlots
 extends "res://src/shared/rooms/prop_plan.gd"
 
 const HouseFurniture = preload("res://src/runtime/houses/house_furniture.gd")
+const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const GAP_STEP: float = 0.5
 const CROWN: float = 2.0
 const GROUND_COVER: float = 0.4
@@ -307,6 +308,8 @@ static func matches_pose(room: MapRoomView, sides: Array[Dictionary], spec: Dict
 			if bool((room.anchors.get(key, {}) as Dictionary).get("by_hand", false)):
 				return false
 	var slot: Dictionary = saved["slot"]
+	if bool(spec.get("holds", false)) and not MapProps.held_at(room, slot):
+		return false
 	if place == "wall":
 		if room.cave or CaveRoomField.of(room) != null or room.normals != ActiveArea.SIDE_NORMALS:
 			return false
@@ -372,6 +375,8 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 			continue
 		if walled and not MapProps.walled_slot(room, candidate):
 			continue
+		if bool(spec.get("holds", false)) and not MapProps.held_at(room, candidate):
+			continue
 		if usable(room, candidate, spec, taken):
 			return candidate.duplicate() if place in ["corner", "approach"] else candidate
 	if place == "corner" and bool(spec.get("between_trees", false)):
@@ -392,10 +397,29 @@ const HANG_HIGHEST: float = 3.6
 const HEAD_HEIGHT: float = 1.9
 const WIDE_OPENING_HALF: float = 4.2
 const HANG_GAP: float = 0.05
+const HELD_LEAST: float = 0.8
+const HUNG_LEAST: float = 0.5
+const SPAN_GAP: float = 0.12
 const MOUNT_IRON := Color(0.2, 0.23, 0.25)
 
 static func model_hangs(model: String) -> bool:
 	return bool(NatureKit.entry_of(model).get("hangs", false))
+
+static func corner_touched(slot: Dictionary, width: float) -> Dictionary:
+	var at: Vector3 = slot["position"]
+	if int(slot.get("side", -1)) >= 0 or slot.has("hang_clear") or absf(at.x) < 0.01 or absf(at.z) < 0.01:
+		return slot
+	var back: float = Grid.SIZE / 2 - width / (2.0 * sqrt(2.0)) - SPAN_GAP
+	var touched: Dictionary = slot.duplicate()
+	touched["position"] = Vector3(signf(at.x) * back, at.y, signf(at.z) * back)
+	return touched
+
+static func held_top(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, slot: Dictionary) -> float:
+	if room == null or catalogue == null or overlay == null or room.sky == BakedRooms.OPEN or room.aloft:
+		return 0.0
+	var at: Vector3 = slot["position"]
+	var top: float = RoomCeiling.height_over(room, catalogue, overlay, Vector3(at.x, 0.0, at.z)) - at.y
+	return top - HANG_GAP if top > HELD_LEAST else 0.0
 
 static func hang_top(wanted: float) -> float:
 	return minf(wanted, minf(HANG_HIGHEST, MapRoof.BASE - MapRoof.CLEARANCE))
