@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Performance"
 verification: {"scenario": "After Loading, drawing a cave or a mural on rock reads no picture from disk"}
 topic_plan: "self"
 fast_check: "kit_load_smoke"
 deep_check: "the next laptop session: no mural in models_late, no disk wait in the first cave frame"
+implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"]
+stage: "in-progress"
+branch: "fix/pictures-before-play-1225"
+worktree: "mume3d-pictures1684"
+assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-pictures1684", "branch": "fix/pictures-before-play-1225", "started": "2026-12-25T00:56:26Z"}
 ---
 
 # FIX.1684 — Mural rock pictures are read after the Loading step: missing from the preload list
