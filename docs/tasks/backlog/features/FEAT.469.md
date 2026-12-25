@@ -1,13 +1,11 @@
 ---
 id: "FEAT.469"
 kind: "feature"
-status: "done"
+status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-user_word: {"quote": "close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted HUD and MMapper list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
-closed: "2026-12-25"
 ---
 
 # FEAT.469 — ADR 0223 slice 2: a native fuzz of the core's telnet, GMCP and MCCP input in indemma-libs
