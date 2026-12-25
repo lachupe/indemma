@@ -5,7 +5,7 @@ var failed: bool = false
 
 func run() -> void:
 	for path: String in [
-		"res://src/runtime/world/shaders/world_terrain_sampled.gdshader",
+		"res://src/runtime/world/shaders/land.gdshader",
 		"res://src/runtime/world/shaders/water_reach.gdshader",
 		"res://src/runtime/world/shaders/water_reach_ssr.gdshader",
 		"res://src/runtime/world/shaders/water_surface.gdshader",
