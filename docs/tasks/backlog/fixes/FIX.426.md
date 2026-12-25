@@ -5,7 +5,12 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1702-elven-stone-ceilings-1225"
+worktree: "mume3d-bf-1702"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1702", "branch": "fix/1702-elven-stone-ceilings-1225", "started": "2026-12-25T18:17:27Z"}
 ---
 
 # FIX.426 — Open neighbours' ceilings run on as one where the game draws them unlike (the Great Hall's rock seams; vaults of rooms of other sizes, scales or floors)
