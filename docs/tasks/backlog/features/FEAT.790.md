@@ -1,24 +1,22 @@
 ---
 id: "FEAT.790"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Guide update"
+owner: "unassigned"
 verification: {"test": "tests/test_guide_keys.py and tests/guide_smoke.gd pass; 4 new guide pages and webps installed"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd"
 track: "UX & UI track"
-review: {"reviewer": "indemma-reviewer (4893da4f)", "day": "2026-12-25", "sha": "42ea60fb3b", "verdict": "land", "check": ["guide_smoke"], "source": "subagent 4893da4f-055f-449b-bc99-29995365119f", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["92f36bc5", "Guide update"]
-stage: "baking"
-branch: "feat/guide-pages-1-1225@42ea60fb3b"
-worktree: "mume3d-guide-pages-1"
-stage_note: "package nl2041"
-assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-pages-1", "branch": "feat/guide-pages-1-1225@42ea60fb3b", "started": "2026-12-25T19:39:26Z"}
+landed: "42ea60fb3b00 2026-12-25"
+landed_work: "42ea60fb3b00"
+review: {"reviewer": "indemma-reviewer (4893da4f)", "day": "2026-12-25", "sha": "42ea60fb3b", "verdict": "land", "check": ["guide_smoke"], "source": "subagent 4893da4f-055f-449b-bc99-29995365119f", "topic": {}, "recorded_by": "unregistered", "landed": "42ea60fb3b00 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FEAT.790 — Guide new pages (Part 1): Finding your way, Fighting, Help with keys, and Reporting a problem
