@@ -6,8 +6,10 @@ priority: "P3"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
-topic_plan: "docs/plan/combat-track.md"
+verification: {"scenario": "crowd_smoke charmed_beside_its_owner: the troll keeps our side 11 s after the last blow, and stands with the ally when the player only watches"}
+topic_plan: "self"
+fast_check: "tests/crowd_smoke.gd"
+deep_check: "friend_sides_smoke, friends_fight_smoke, combat_smoke, fight_wells_smoke"
 ---
 
 # FIX.1728 — A charmed mob outside the group changes sides in a fight when the player's blow runs out
