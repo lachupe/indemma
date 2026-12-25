@@ -627,11 +627,6 @@ static func openings_of(catalogue: MapCatalogue, id: String, side: int, across: 
 		if MapLayout.HORIZONTAL.find(str(face.get("dir", ""))) != (side + 2) % 4 or not window.has("at") or not window.has("width"):
 			continue
 		var ends_here: bool = false
-		if id in ["37325", "37392"]:
-			var who: Array = []
-			for end_face: Variant in faces.values():
-				who.append(str(TypedRead.dict_of(end_face).get("room", "")) + ":" + str(TypedRead.dict_of(end_face).get("dir", "")) + ":" + str(TypedRead.dict_of(TypedRead.dict_of(end_face).get("window", {})).get("at", "")))
-			print("OPENDBG id=", id, " side=", side, " across=", across, " pair=", pair, " shift=", shift, " ends=", who, " mine=", mine, " theirs=", theirs)
 		for end: Variant in faces.values():
 			ends_here = ends_here or str(TypedRead.dict_of(end).get("room", "")) == id
 		if ends_here:
