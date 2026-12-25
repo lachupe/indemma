@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "beneath-an-overhang-254416",
  "space": "space:beneath-an-overhang",
- "bundle_hash": "252f3776c2bf",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "An orc hold of the Tarkhnarb in the hills: a low natural cavern behind a door off a wide ledge leads south to a guarded juncture, which opens west under a rock overhang at the side of a ravine where wolves are stabled, and south through a door into dank, dripping tunnels with an armoury and, at the far end, a wide grotto where the orcs live. Everything is on one level, dark, under natural rock.",
@@ -15,7 +14,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "very low in this natural cavern"
+   "quote": "very low in this natural cavern",
+   "text_hash": "075edb0560f9"
   },
   {
    "key": "mume:11250665",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "Rough, low openings lead into dark caves"
+   "quote": "Rough, low openings lead into dark caves",
+   "text_hash": "e62e4a4c8fc0"
   },
   {
    "key": "mume:2818493",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "Small stalactites hang down from the roof"
+   "quote": "Small stalactites hang down from the roof",
+   "text_hash": "9ae35c7459b2"
   },
   {
    "key": "mume:8202643",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A low overhang extends out across"
+   "quote": "A low overhang extends out across",
+   "text_hash": "547bf28b84c1"
   },
   {
    "key": "mume:13427509",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "This cavern is in great disorder"
+   "quote": "This cavern is in great disorder",
+   "text_hash": "4d569e5adc74"
   },
   {
    "key": "mume:5888929",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "the wet, uneven cavern ceiling above"
+   "quote": "the wet, uneven cavern ceiling above",
+   "text_hash": "de0b61b60fe2"
   },
   {
    "key": "mume:16474698",
@@ -69,7 +74,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "A large overhang extends above"
+   "quote": "A large overhang extends above",
+   "text_hash": "0626a911ac5b"
   },
   {
    "key": "mume:183486",
@@ -78,7 +84,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A wide, high cavity has formed beneath"
+   "quote": "A wide, high cavity has formed beneath",
+   "text_hash": "f0cb36a0fe7a"
   }
  ],
  "ways": [],

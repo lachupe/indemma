@@ -15,7 +15,8 @@ floor, sky, terrain, water kind by the words and the world's water the room open
                  lid over the water, a water gate's arch, never whether it runs), and a room under a body's water (UNDERWATER) is its bed,
                  never footing (under_water(), R2: the surface owns the column)
   shell          in a frame the cave shell draws, on each storey, a point nearer a room of the shell than any other room of that storey is
-                 the shell's rock on that storey (shell_rock()), so the surround of that storey draws none there (FIX.652, option C: the bake
+                 the shell's rock on that storey (shell_rock(); on a storey with a room under the open sky no further than the
+                 shell draws), so the surround of that storey draws none there (FIX.652, option C: the bake
                  decides once per point who owns the rock; FIX.974: a storey's rooms alone, never a kept room of another storey): every
                  frame of the shell's waves, land or none, gets a plane per storey it has rooms on, a bit a point, in the header's `shells`
                  (shell_plane(): the rooms' window, SHELL_REACH cells past it where kept rooms share the frame), the runtime surround's one
@@ -70,8 +71,7 @@ frame_land.bin (the bake's world pack; the client's src/runtime/world/frame_land
   point (j, i) at the lattice's x = west + (i + 0.5) / PER, y = north + 1 - (j + 0.5) / PER, a cell c spanning [c, c + 1)), planes one after
   another from `offset` (bytes into the points): height i16 (hundredths of a unit, the frame's own units: storey * LEVEL_HEIGHT + floor), kind
   u8 (KINDS), face u8 (0 no stated land, else 1 + face_kinds family: ROCK 1, CLAY 2, SANDSTONE 3, ICE 4, BANK 5, CHALK 6), water u8 (0 dry, else a
-  body's id), storey i8 (storey_plane(): the storey of the room the point took its height from; the client cuts the land at the storey
-  shown).
+  body's id), storey i8 (storey_plane(): the storey of the room the point took its height from).
 
     python3 -m bake.side_pieces.frame_land --map MAP [--world DIR] [--edges FILE] [--out FILE]    a census of the frames' land (and with --out, the file)
 """
@@ -89,7 +89,7 @@ import numpy as np
 
 from bake.shared import common, cover_codecs
 from bake.planes import face_kinds as fk
-from bake.side_pieces.shell_rock import OUT_SIDES, frame_ways_out, lattice_rect, outside_box, shell_rock
+from bake.side_pieces.shell_rock import OUT_SIDES, frame_ways_out, lattice_rect, outside_box, shell_rock, surface_storeys
 from bake.shared import grid
 from bake.shared import sea_cells
 from bake.shared import surface_rank
@@ -827,7 +827,7 @@ def water_faults(land, rows):
 
 
 def inside_rock(rows, order, source):
-    surface = {int(rows[rid][4]) for rid in order if row_field(rows[rid], "sky") not in (UNDERGROUND, ROOFED)}
+    surface = surface_storeys(rows, order)
     under = np.array([int(rows[rid][4]) not in surface for rid in order] or [True], bool)
     return (source < 0) | under[np.clip(source, 0, None)]
 
@@ -835,8 +835,8 @@ def inside_rock(rows, order, source):
 def shell_plane(rows, shelled, ways=(), land=None):
     """The ShellPlane of a frame the cave shell draws, None where no room of it is the shell's. One plane a storey the frame has rooms on,
     by that storey's rooms alone (FIX.974): a point is the shell's rock where it is nearer a shell room of the storey than any other room of
-    the storey (shell_rock()), so a kept room of another storey never takes the shell's rock nor gives it; a storey with no shell room has
-    a plane with none. One window for every storey: every room the shell's, the rooms' window and nothing past it (past the plane all is
+    the storey (shell_rock(), which on a surface storey stops where the shell's mesh does), so a kept room of another storey never takes
+    the shell's rock nor gives it; a storey with no shell room has a plane with none. One window for every storey: every room the shell's, the rooms' window and nothing past it (past the plane all is
     open in a shell frame), a cell more where it has a way out; kept rooms beside: SHELL_REACH cells past them, so the plane holds the whole
     surround. The outside cell of each of its ways out (`ways`, frame_ways_out()) is never the shell's on the way's storey: the surround
     lays the way's ground there (InstanceSurround.way_tiles()), the shell's mouth opens onto it."""
@@ -877,7 +877,7 @@ def storey_rock(rows, rects, shell, order, px, py):
     out = {}
     for storey in sorted({int(rows[rid][4]) for rid in order}):
         here = [rid for rid in order if int(rows[rid][4]) == storey]
-        out[storey] = shell_rock(rects, [rid for rid in shell if rid in here], here, px, py)
+        out[storey] = shell_rock(rows, rects, [rid for rid in shell if rid in here], here, px, py)
     return out
 
 
@@ -908,9 +908,7 @@ def ways_out(table):
 
 def storey_plane(source, order, rows, lowest):
     """The storey each point's land stands for: the storey of the room it took its height from (`source`: the lowest room over it, the room
-    whose floor it spreads or terraces down from, the body's room its channel or sea runs from), the frame's lowest where none. The client
-    cuts the land at the storey shown with it (FrameLand.make(), as MapWindow draws no room of a storey over the body's): a point of a higher
-    storey stands no higher than the shown storey's cut."""
+    whose floor it spreads or terraces down from, the body's room its channel or sea runs from), the frame's lowest where none."""
     of = np.array([int(rows[rid][4]) for rid in order] or [lowest], np.int8)
     return np.where(source >= 0, of[np.clip(source, 0, None)], lowest).astype(np.int8)
 

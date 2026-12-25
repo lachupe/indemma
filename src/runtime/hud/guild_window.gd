@@ -136,14 +136,15 @@ func open_for(who: String) -> void:
 	rebuild()
 	say_support()
 
-## The teacher of the keeper clicked, among those who answered; else the last who did.
 func matching_teacher() -> String:
 	if state == null or state.teachers.is_empty():
 		return ""
 	var wanted: String = keeper.to_lower()
+	if wanted.is_empty():
+		return state.last_teacher
 	for name_of: String in state.teachers:
 		var lower: String = name_of.to_lower()
-		if not wanted.is_empty() and not lower.is_empty() and (wanted.contains(lower) or lower.contains(wanted)):
+		if not lower.is_empty() and (wanted.contains(lower) or lower.contains(wanted)):
 			return name_of
 	return state.last_teacher
 

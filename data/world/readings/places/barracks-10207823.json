@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "barracks-10207823",
  "space": "space:barracks",
- "bundle_hash": "32c5b4f0b554",
  "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's count of skies (and its note on the place), which this reading's own stated skies changed when they were applied (batch-evening, sky-changes); the reading passes the tool's check against today's bundle. It was not read again.",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
@@ -16,7 +15,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "The walls are rough-hewn"
+   "quote": "The walls are rough-hewn",
+   "text_hash": "e0b70befacae"
   },
   {
    "key": "mume:16122570",
@@ -25,7 +25,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "it has been hacked and hewed"
+   "quote": "it has been hacked and hewed",
+   "text_hash": "f64a92e361ad"
   },
   {
    "key": "mume:11249661",
@@ -34,7 +35,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "most of the room is rough-hewn"
+   "quote": "most of the room is rough-hewn",
+   "text_hash": "1ca2338a5001"
   },
   {
    "key": "mume:3589345",
@@ -43,7 +45,8 @@
    "made": "built",
    "level": 0,
    "basis": "context",
-   "quote": "near:Dank Dungeon"
+   "quote": "near:Dank Dungeon",
+   "text_hash": "546e66c58de9"
   },
   {
    "key": "mume:4759333",
@@ -52,7 +55,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "stated",
-   "quote": "an alcove chopped into the rock walls"
+   "quote": "an alcove chopped into the rock walls",
+   "text_hash": "6e359cad99c1"
   },
   {
    "key": "mume:1925227",
@@ -61,7 +65,8 @@
    "made": "built",
    "level": 1,
    "basis": "stated",
-   "quote": "some narrow slit windows high above the floor"
+   "quote": "some narrow slit windows high above the floor",
+   "text_hash": "cc2af050a1e7"
   },
   {
    "key": "mume:12427382",
@@ -70,7 +75,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "this high tower is certainly an excellent"
+   "quote": "this high tower is certainly an excellent",
+   "text_hash": "e47383237d66"
   }
  ],
  "ways": [

@@ -2,13 +2,12 @@
 	"version": 3,
 	"walks": 3,
 	"needs": {
+		"res://src/runtime/world/shaders/land.gdshader": {"feature":"land_map","heavy":true},
+		"res://src/runtime/world/shaders/land_lit.gdshader": {"device":true,"feature":"land_natural","heavy":true},
 		"res://src/runtime/world/shaders/water_reach.gdshader": {"feature":"water_plain"},
 		"res://src/runtime/world/shaders/water_reach_ssr.gdshader": {"feature":"water_ssr"},
 		"res://src/runtime/world/shaders/water_surface.gdshader": {"feature":"water_plain"},
-		"res://src/runtime/world/shaders/water_surface_ssr.gdshader": {"feature":"water_ssr"},
-		"res://src/runtime/world/shaders/world_terrain_sampled.gdshader": {"feature":"land_map","heavy":true},
-		"res://src/runtime/world/shaders/world_terrain_sampled_lit.gdshader": {"device":true,"feature":"land_natural","heavy":true},
-		"res://src/shared/world/shaders/world_terrain_bake.gdshader": {"device":true,"heavy":true}
+		"res://src/runtime/world/shaders/water_surface_ssr.gdshader": {"feature":"water_ssr"}
 	},
 	"kinds": [
 		{"m":"node:Label3D|1|0|1|1|0|0|0|3","f":0,"p":3,"i":false,"s":"figure"},
@@ -106,6 +105,8 @@
 		{"m":"res://src/runtime/world/shaders/ice_coat.gdshader","f":9,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/inlay_lines.gdshader","f":7,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/lamp_glow.gdshader","f":23,"p":3,"i":false,"s":"catalogue"},
+		{"m":"res://src/runtime/world/shaders/land.gdshader","f":9,"p":3,"i":false,"s":"catalogue"},
+		{"m":"res://src/runtime/world/shaders/land_lit.gdshader","f":9,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/lava.gdshader","f":15,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/maze_mist.gdshader","f":25,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/mist_edge_thin.gdshader","f":25,"p":3,"i":false,"s":"catalogue"},
@@ -214,9 +215,6 @@
 		{"m":"res://src/runtime/world/shaders/way_piece.gdshader","f":63,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/way_piece.gdshader","f":7,"p":3,"i":false,"s":"catalogue"},
 		{"m":"res://src/runtime/world/shaders/window_glow.gdshader","f":23,"p":3,"i":false,"s":"catalogue"},
-		{"m":"res://src/runtime/world/shaders/world_terrain_sampled.gdshader","f":9,"p":3,"i":false,"s":"catalogue"},
-		{"m":"res://src/runtime/world/shaders/world_terrain_sampled_lit.gdshader","f":9,"p":3,"i":false,"s":"catalogue"},
-		{"m":"res://src/shared/world/shaders/world_terrain_bake.gdshader","f":23,"p":3,"i":false,"s":"catalogue"},
 		{"m":"std:StandardMaterial3D|0|0|0|0|false|0|0|0|0|false|false|false|false|false|false|false|0|0|false|0|false|false|false|false|false|false|false|false|0|false|false|false|false|false|false|false|false|false|false|0|false|0|0|false|false|false|false|3|true|false|false|0|false|false|false|false|false|false|false|false|0|0|0|0","f":23,"p":3,"i":false,"s":"catalogue"},
 		{"m":"std:StandardMaterial3D|0|0|0|0|false|0|1|0|0|false|false|false|false|false|false|false|0|0|false|0|false|false|false|false|false|false|false|false|0|false|false|false|false|false|false|false|false|false|false|0|false|0|0|false|false|false|false|3|false|false|false|0|false|false|false|false|false|false|false|false|0|0|0|0","f":23,"p":3,"i":false,"s":"catalogue"},
 		{"m":"std:StandardMaterial3D|0|0|0|0|false|0|1|0|0|false|false|false|false|false|false|false|0|0|false|0|false|false|false|false|false|false|false|false|0|false|false|false|false|false|false|false|false|false|false|0|false|0|0|false|false|false|false|3|false|false|false|0|false|false|false|false|false|false|false|false|0|0|0|0","f":536870935,"p":3,"i":false,"s":"catalogue"},

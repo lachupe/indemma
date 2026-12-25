@@ -686,12 +686,12 @@ def dist_points(mask, most):
     return d
 
 
-def window_of(plate, letter, box, inside=0.1):
+def window_of(plate, letter, box, inside=0.1, foot=(0.0, 0.0)):
     """(j0, j1, i0, i1): the fine points over the cell beyond the side, PAD units either side along it and 28 units out, `inside` cells
-    into the room."""
+    into the room; wider either side or farther out where `foot` (units from the side's middle along it, units out) asks more."""
     cx, cy = middle(plate)
     pw, ph = (plate.get("part") or [CELL, CELL])[:2]
-    reach, wide = 28.0 / CELL, (PAD + (pw if letter in "ns" else ph) / 2.0) / CELL
+    reach, wide = max(28.0, foot[1]) / CELL, max(PAD + (pw if letter in "ns" else ph) / 2.0, foot[0]) / CELL
     if letter == "n":
         x0, x1, y0, y1 = cx - wide, cx + wide, cy + ph / 2.0 / CELL - inside, cy + ph / 2.0 / CELL + reach
     elif letter == "s":

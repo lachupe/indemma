@@ -43,6 +43,7 @@ var _frames: int = 0
 var on_workers: bool = PerformanceSwitches.live(PerformanceSwitches.PREPARE_COVER)
 var _looks: Dictionary = {}
 var _looks_kit: String = ""
+var _model_bounds: Dictionary[String, AABB] = {}
 var _levels := ChunkLevels.new()
 
 const SOURCE: StringName = &"cover_clutter_source"
@@ -287,8 +288,6 @@ func ask(window: MapWindow, until: int) -> void:
 	for chunk: Vector2i in _asked:
 		running += 0 if _plans.has(chunk) else 1
 	var size: int = chunk_size()
-	var dial: Dictionary = dial_of(window)
-	var plan: Callable = CoverPlan.plan_grass_chunk if layer == "grass" else CoverPlan.plan_chunk
 	for chunk: Vector2i in _wanted:
 		if running >= PLANS_AT_ONCE or Time.get_ticks_usec() >= until:
 			return
@@ -297,7 +296,7 @@ func ask(window: MapWindow, until: int) -> void:
 		_asked[chunk] = true
 		running += 1
 		var key: Vector2i = chunk
-		var planned: Callable = plan.bind(_source, chunk, size, CoverPlan.DETAIL[_tier], dial, clear_of(window, chunk, size))
+		var planned: Callable = plan_of(window, chunk)
 		if on_workers:
 			var settle: CoverSettle = settle_of(window, chunk)
 			_jobs.run(PLANS, _jobs.stamp(PLANS), func() -> Array: return settle.all(planned.call()),
@@ -308,31 +307,52 @@ func ask(window: MapWindow, until: int) -> void:
 			_jobs.drain()
 			_jobs.poll(1)
 
+func source_read() -> bool:
+	return _source != null
+
+func plan_of(window: MapWindow, chunk: Vector2i) -> Callable:
+	var size: int = chunk_size()
+	var plan: Callable = CoverPlan.plan_grass_chunk if layer == "grass" else CoverPlan.plan_chunk
+	return plan.bind(_source, chunk, size, CoverPlan.DETAIL[_tier], dial_of(window), clear_of(window, chunk, size))
+
+func rooms_near(window: MapWindow, chunk: Vector2i, size: int) -> Dictionary:
+	var rooms: Dictionary = {}
+	for i: int in range(-CLEAR_RING, size + CLEAR_RING):
+		for j: int in range(-CLEAR_RING, size + CLEAR_RING):
+			for room: Array in cell_open(window, Vector2i(chunk.x * size + i, chunk.y * size + j))[1]:
+				rooms.get_or_add(room[0], room[1])
+	return rooms
+
+func roofs_of(window: MapWindow, chunk: Vector2i, size: int) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var rooms: Dictionary = rooms_near(window, chunk, size)
+	for id: String in rooms:
+		var floor_rect: Rect2 = floor_under(window.catalogue, id)
+		if floor_rect.has_area():
+			out.append(Rect2((rooms[id] as Vector2) + floor_rect.position, floor_rect.size))
+	return out
+
 func clear_of(window: MapWindow, chunk: Vector2i, size: int) -> Array:
 	var out: Array = []
-	var seen: Dictionary = {}
 	var catalogue: MapCatalogue = window.catalogue
 	var has_ways: bool = catalogue != null and (catalogue.has_meta(&"way_records")
 		or WorldPack.exists(MapBake.in_map(catalogue, WayRecords.NAME)))
 	var swings: bool = has_ways and WayRecords.ours(catalogue)
-	for i: int in range(-CLEAR_RING, size + CLEAR_RING):
-		for j: int in range(-CLEAR_RING, size + CLEAR_RING):
-			for room: Array in cell_open(window, Vector2i(chunk.x * size + i, chunk.y * size + j))[1]:
-				var id: String = room[0]
-				if seen.has(id):
-					continue
-				seen[id] = true
-				var view: MapRoomView = window.views.get(id) as MapRoomView
-				var area: ActiveArea = RoomArea.of(view) if view != null else missing_area(catalogue, id, swings)
-				out.append(PiecePlacer.clear_of(area, room[1]))
-				var floor_rect: Rect2 = roofed_floor(catalogue, id)
-				if floor_rect.has_area():
-					out.append(PiecePlacer.clear_of(roof_area(floor_rect), room[1]))
+	var rooms: Dictionary = rooms_near(window, chunk, size)
+	for id: String in rooms:
+		var view: MapRoomView = window.views.get(id) as MapRoomView
+		var area: ActiveArea = RoomArea.of(view) if view != null else missing_area(catalogue, id, swings)
+		out.append(PiecePlacer.clear_of(area, rooms[id]))
+		var floor_rect: Rect2 = floor_under(catalogue, id)
+		if floor_rect.has_area():
+			out.append(PiecePlacer.clear_of(roof_area(floor_rect), rooms[id]))
 	return out
 
-func roofed_floor(catalogue: MapCatalogue, id: String) -> Rect2:
-	if catalogue == null or BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED:
+func floor_under(catalogue: MapCatalogue, id: String) -> Rect2:
+	if catalogue == null:
 		return Rect2()
+	if BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED:
+		return SmialModel.own_floor_area(catalogue, id, _model_bounds)
 	var size: Vector2 = catalogue.layout.dims_of(id) * Grid.SIZE
 	return Rect2(-size * 0.5, size)
 
@@ -469,9 +489,11 @@ func settle_of(window: MapWindow, chunk: Vector2i) -> CoverSettle:
 	var known: Dictionary = {}
 	for key: String in _meshes:
 		known[key] = true
-	return CoverSettle.new(layer, window.catalogue.layout, claims_of(window), _surface, paint, _origin,
+	var settle := CoverSettle.new(layer, window.catalogue.layout, claims_of(window), _surface, paint, _origin,
 		Vector3(corner.position.x - _origin.x * Grid.SIZE, -_origin.z * Grid.LEVEL_HEIGHT, corner.position.y + _origin.y * Grid.SIZE),
 		DistanceDial.on(dial_of(window)), look_table(), known)
+	settle.roofs = roofs_of(window, chunk, size)
+	return settle
 
 func _renew_chunk(chunk: Vector2i, id: int) -> void:
 	var node: Node3D = chunks.get(chunk)

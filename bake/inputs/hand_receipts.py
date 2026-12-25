@@ -16,8 +16,14 @@ fields with the receipts. The book is a plain dict kept in the story (bake/land/
 The way lines (FIX.1297) are noted at release step 8w from the finished records (bake/ways/way_receipts.py): an incremental bake decides only the
 woken rooms, the book answers every line. A `way_models` line is `taken` where its way stands and carries it; whether the model is drawn is
 the game's choice (tests/hand_edits_hold_smoke.gd looks at the drawn world). The door and wall look lines (FIX.1296) are noted at the same step
-from the finished room facts, door pieces and edge records (bake/edges/look_receipts.py). The prop and place lines (FIX.1300) are noted
-there too, from the props pieces and the way records (bake/props/prop_receipts.py).
+from the finished room facts, door pieces and edge records (bake/edges/look_receipts.py), as are the sky, light, look and ceiling lines
+(FIX.1298). The land, water and plant lines (FIX.1299) come from the finished room facts (bake/ways/land_receipts.py), the prop and place
+lines (FIX.1300) from the props pieces and the way records (bake/props/prop_receipts.py). The hand's river
+courses and summits (FIX.1302) are noted there from the heights step's report (bake/land/layer_receipts.py); LAYER_ANSWERS names how each
+other hand layer's rows answer. The house lines
+(FIX.1295) come from the room facts and the surface (bake/edges/house_receipts.py). The `climb` lines, and the `elevation` lines
+the story leaves to the room's frame (FIX.1301), come from what the seated layout's elevation solve stood them at
+(bake/ways/frame_receipts.py).
 
 Slice a (UI Fixes): the rooms' `elevation` (layout_hand.json, readings.json) and the heights' `set_in` statements. Slices b and c
 (the models, the door and side fields) note theirs here too; the Godot stages hand theirs in through their own record's `hand` section.
@@ -40,30 +46,40 @@ HOLD_SMOKE = "tests/hand_edits_hold_smoke.gd"
 WAY_RECEIPTS = "bake/ways/way_receipts.py"
 LOOK_RECEIPTS = "bake/edges/look_receipts.py"
 PROP_RECEIPTS = "bake/props/prop_receipts.py"
-HOUSES, SPACES, LOOKS, LAND = "FIX.1295", "FIX.1301", "FIX.1298", "FIX.1299"
+LAND_RECEIPTS = "bake/ways/land_receipts.py"
+LAYER_RECEIPTS = "bake/land/layer_receipts.py"
+LAYERS_OPEN = "FIX.1302"
+HOUSE_RECEIPTS = "bake/edges/house_receipts.py"
+FRAME_RECEIPTS = "bake/ways/frame_receipts.py"
 ROOM_FIELD_ANSWERS = {
     "elevation": ("receipt", "bake/land/story.py"),
     **{field: ("held", HOLD_SMOKE) for field in ("position", "local", "size", "instance_grade", "boundaries", "side_kinds", "suppress", "hand")},
     "note": ("words", "a note for people: applies nothing"),
     "server_id": ("words", "names the room: applies nothing"),
     "fingerprints": ("words", "names the room: applies nothing"),
-    **{field: ("open", HOUSES) for field in ("house_model", "house_inside", "house_in_place", "built_floor", "building", "elven_roof",
-                                             "complex")},
-    **{field: ("receipt", LOOK_RECEIPTS) for field in ("door_looks", "door_sizes", "door_leaves", "one_sided_doors", "masonry", "materials")},
+    **{field: ("receipt", HOUSE_RECEIPTS) for field in ("house_model", "house_inside", "house_in_place", "built_floor", "building",
+                                                        "elven_roof", "complex")},
+    **{field: ("receipt", LOOK_RECEIPTS) for field in ("door_looks", "door_sizes", "door_leaves", "one_sided_doors", "masonry", "materials",
+                                                       "sky", "look_sky", "lamp", "environment", "culture", "region", "biome",
+                                                       "ground_color", "palette", "saturation", "mist", "particles", "ground_cover",
+                                                       "looks_out", "gloom", "eyes", "cobwebs", "curated", "ceiling_rise",
+                                                       "ceiling_hall", "ceiling_unseen", "dome")},
     "dressed": ("held", "tests/test_dressed_rooms_baked.py"),
     "doorway_kits": ("held", "tests/test_doorway_kits_baked.py"),
     "roof_state": ("held", "tests/test_hand_roofs.py"),
-    "climb": ("open", SPACES),
+    "climb": ("receipt", FRAME_RECEIPTS),
     dry_ground.FIELD: ("receipt", "bake/land/story.py"),
     **{field: ("receipt", WAY_RECEIPTS) for field in ("way_models", "ways", "path_course", "trodden", "road_style", "streets",
                                                       "up_a_tree")},
-    **{field: ("open", LOOKS) for field in ("sky", "look_sky", "lamp", "environment", "culture", "region", "biome", "ground_color",
-                                            "palette", "saturation", "mist", "particles", "ground_cover", "looks_out", "gloom", "eyes",
-                                            "cobwebs", "curated", "ceiling_rise", "ceiling_hall", "ceiling_unseen", "dome")},
-    **{field: ("open", LAND) for field in ("tree_scale", "vegetation", "variant", "canopy", "tree_height", "dead_trees", "filler",
+    **{field: ("receipt", LAND_RECEIPTS) for field in ("tree_scale", "vegetation", "variant", "canopy", "tree_height", "dead_trees", "filler",
                                            "snow", "land", "relief_scale", "scale", "water_pace", "waterfall", "waterfront",
                                            "town_edge", "envelope")},
     **{field: ("receipt", PROP_RECEIPTS) for field in ("props", "add", "baked_props", "remove", "accents", "place", "landmark")},
+}
+LAYER_ANSWERS = {
+    ("rivers", "courses"): ("receipt", LAYER_RECEIPTS),
+    ("land", "summits"): ("receipt", LAYER_RECEIPTS),
+    **{layer: ("open", LAYERS_OPEN) for layer in (("gems", "gems"), ("landmarks", "landmarks"), ("instances", "spaces"), ("layout", "spaces"))},
 }
 TOLERANCE = 0.05                # a floor this close to what the line asks is taken as written (the story's STORY_LEVEL_TOLERANCE is wider)
 
@@ -115,7 +131,7 @@ def book_kind(stage):
 
 def put_book(store, book, stage):
     """The book as one piece, for the step that answers the next lines in it: the story's of world bake stage `stage` for release step 7s, the
-    one with the sides answered (SIDES) for step 8w, which answers the ways, the door and wall looks and the props and writes the file."""
+    one with the sides answered (SIDES) for step 8w, which answers the ways, the look lines and the props and writes the file."""
     with store.tx() as tx:
         tx.put(book_kind(stage), "book", book, "land." + stage)
 
