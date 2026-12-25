@@ -147,9 +147,10 @@ var room_width_share: float = 0.0
 var log_width_share: float = 0.0
 var room_height_share: float = ROOM_HEIGHT
 var map_large: bool = false
-const VIEWS: PackedStringArray = ["world", "log", "transcript"]
-var view_mode: String = "world"
-var kept_view: String = "world"
+const VIEWS: PackedStringArray = ["log", "transcript"]
+var view_mode: String = "log"
+var kept_view: String = "log"
+var full_transcript: bool = false
 var transcript_ground := ColorRect.new()
 var transcript_chip := Button.new()
 var map_corner := Rect2()
@@ -346,7 +347,7 @@ func _ready() -> void:
 	transcript_chip.flat = true
 	transcript_chip.focus_mode = Control.FOCUS_NONE
 	transcript_chip.visible = false
-	transcript_chip.pressed.connect(func() -> void: set_view_mode("world"))
+	transcript_chip.pressed.connect(func() -> void: set_view_mode("log"))
 	var strip_parts: Array[Control] = [transcript_chip, game_clock, link, menu]
 	top_strip.hold(sound_strip, strip_parts)
 	top_strip.minimum_size_changed.connect(queue_layout)
@@ -423,7 +424,7 @@ func attach(transcript: ConsolePanel, panels: Array[Control]) -> void:
 	transcript_ground.visible = false
 	log_layer.add_child(transcript_ground)
 	log_layer.move_child(transcript_ground, 0)
-	console.set_expanded(view_mode != "world")
+	console.set_expanded(view_mode != "log")
 	console.visibility_changed.connect(queue_layout)
 	console.minimum_size_changed.connect(func() -> void: layout())
 	console.summoned.connect(func() -> void:
@@ -441,11 +442,11 @@ func bind_console(session: Callable) -> void:
 	refresh_console()
 
 func console_wanted() -> bool:
-	return console != null and (gate.terminal_login or panels_shown or view_mode != "world" or console.input.has_focus() or notice_left > 0.0)
+	return console != null and (gate.terminal_login or panels_shown or view_mode != "log" or console.input.has_focus() or notice_left > 0.0)
 
 func set_view_mode(mode: String, keep: bool = true) -> String:
 	if mode not in VIEWS:
-		return "world, log or transcript"
+		return "log or transcript"
 	if keep and mode != kept_view:
 		kept_view = mode
 		view_kept.emit()
@@ -456,13 +457,20 @@ func set_view_mode(mode: String, keep: bool = true) -> String:
 	apply_view()
 	return ""
 
-func transcript_mode() -> bool:
-	return view_mode == "transcript"
+func transcript_covers_screen() -> bool:
+	return view_mode == "transcript" and full_transcript and not gate.terminal_login
+
+func set_full_transcript(on: bool) -> void:
+	if on == full_transcript:
+		return
+	full_transcript = on
+	view_kept.emit()
+	apply_view()
 
 func apply_view() -> void:
-	var covered: bool = transcript_mode()
+	var covered: bool = transcript_covers_screen()
 	if console != null:
-		console.set_expanded(view_mode != "world")
+		console.set_expanded(view_mode != "log")
 	if is_inside_tree():
 		get_viewport().disable_3d = covered
 	transcript_ground.visible = covered
@@ -470,7 +478,7 @@ func apply_view() -> void:
 	messages.visible = not covered
 	transcript_chip.visible = covered
 	transcript_chip.text = "Transcript · " + bindings.hint("#cycle view") if not bindings.hint("#cycle view").is_empty() else "Transcript"
-	transcript_chip.tooltip_text = "Back to the world: " + ("#mode world" if bindings.hint("#cycle view").is_empty() else bindings.hint("#cycle view"))
+	transcript_chip.tooltip_text = "Back to the Log: " + ("#mode log" if bindings.hint("#cycle view").is_empty() else bindings.hint("#cycle view"))
 	hold_back_actions()
 	if console != null and covered and console.visible:
 		console.input.grab_focus()
@@ -479,25 +487,25 @@ func apply_view() -> void:
 	queue_layout()
 
 func hold_back_actions() -> void:
-	var off: bool = not panels_shown or transcript_mode()
+	var off: bool = not panels_shown or transcript_covers_screen()
 	skill_buttons.held_back = off
 	spell_buttons.held_back = off
 	extra_buttons.held_back = off
 	variables.held_back = off
 	if off:
 		doors.hide()
-	quick.held_back = transcript_mode()
+	quick.held_back = transcript_covers_screen()
 
 func console_toggled(expanded: bool) -> void:
-	if expanded and view_mode == "world":
+	if expanded and view_mode == "log":
+		set_view_mode("transcript")
+	elif not expanded and view_mode != "log":
 		set_view_mode("log")
-	elif not expanded and view_mode != "world":
-		set_view_mode("world")
 	else:
 		layout()
 
 func keep_keyboard() -> void:
-	if console == null or not transcript_mode() or not console.is_visible_in_tree() or not is_inside_tree():
+	if console == null or not transcript_covers_screen() or not console.is_visible_in_tree() or not is_inside_tree():
 		return
 	if get_viewport().gui_get_focus_owner() == null:
 		console.input.grab_focus()
@@ -506,7 +514,7 @@ func settings() -> Dictionary:
 	return {"dock": dock_share, "room_width": room_width_share, "log_width": log_width_share,
 		"room_height": room_height_share, "palette": palette.to_settings(), "ui_scale": String(UiScale.setting_of(get_tree().root)),
 		"room_description": info.description_shown(), "quick_strip": quick_actions_shown(), "hud_panels": panels_shown,
-		"view": kept_view,
+		"shown_view": kept_view, "transcript_full": full_transcript,
 		"windows": WindowFrame.to_settings(window_rects)}
 
 func restore_settings(kept: Dictionary) -> void:
@@ -524,8 +532,11 @@ func restore_settings(kept: Dictionary) -> void:
 	set_panels_shown(TypedRead.flag(kept, "hud_panels", true))
 	window_rects = WindowFrame.from_settings(kept.get("windows", {}))
 	windows.place_all()
-	var view: String = TypedRead.text(kept, "view", "world")
-	set_view_mode(view if view in VIEWS else "world")
+	var old: String = TypedRead.text(kept, "view", "")
+	full_transcript = TypedRead.flag(kept, "transcript_full", old == "transcript")
+	var view: String = TypedRead.text(kept, "shown_view", "transcript" if old in ["log", "transcript"] else "log")
+	set_view_mode(view if view in VIEWS else "log")
+	apply_view()
 
 func set_panels_shown(on: bool) -> void:
 	panels_shown = on
@@ -816,7 +827,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		room_height_now = target
 	room_height_now = clampf(room_height_now, info.get_combined_minimum_size().y, maxf(room_floor, info.get_combined_minimum_size().y))
 	info.size = Vector2(room_width, room_height_now)
-	var covered: bool = transcript_mode()
+	var covered: bool = transcript_covers_screen()
 	info.visible = free_left and not covered
 
 	frame.position = Vector2(frame_left() if free_left else left_edge + margin, EDGE_PAD)
@@ -973,7 +984,7 @@ func place_text_overlays(log_right: float, corner_width: float, corner_left: flo
 		track_pill.size = Vector2(roundf(pill_w), roundf(pill_h))
 		pill_bottom = track_pill.position.y - MARGIN
 	if is_instance_valid(skill_intel):
-		skill_intel.set_covered(transcript_mode())
+		skill_intel.set_covered(transcript_covers_screen())
 		if skill_intel.visible and console != null:
 			var log_rect := Rect2(console.position, console.size)
 			skill_intel.place_at_default(SkillIntelWindow.default_rect(log_rect, log_right, corner_left, pill_bottom, MARGIN))
@@ -1026,7 +1037,7 @@ func window_left() -> float:
 			left = maxf(left, panel.get_rect().end.x)
 	if base.visible and frame.is_visible_in_tree():
 		left = maxf(left, frame.get_rect().end.x)
-	if console != null and log_layer.visible and console.is_visible_in_tree() and not transcript_mode():
+	if console != null and log_layer.visible and console.is_visible_in_tree() and not transcript_covers_screen():
 		left = maxf(left, console.get_rect().end.x)
 	var members: Rect2 = group_rect()
 	if members.has_area() and not group.view.across():

@@ -6,7 +6,7 @@ You are converting a player's configuration from another MUD client (Powwow, Tin
 
 Indemma renders MUME in 3D and provides structured controls old clients did not have. You can bind keys, buttons or aliases to these `#command` engine actions and live variables:
 
-- **Camera & views:** `#view high`, `#view third`, `#view first`, `#view next`, `#view prev`, `#turn left`, `#turn right`, `#walk forward|back|left|right|up|down`, `#ghost <dir>|home`, `#cycle view`, `#mode log`
+- **Camera & views:** `#view high`, `#view third`, `#view first`, `#view next`, `#view prev`, `#turn left`, `#turn right`, `#walk forward|back|left|right|up|down`, `#ghost <dir>|home`, `#cycle view`, `#mode log|transcript`
 - **Windows & overlays:** `#window map`, `#window inventory`, `#window sheet`, `#window keymap`, `#window grid`, `#window line`, `#back`, `#dismiss`, `#peek stat`
 - **Action bar, quick bar & HUD:** `#slot N` (press action cell 1–13 or bind skills/spells/aliases into Slots & Quick), `#quick LABEL=COMMAND`, `#button [-icon NAME] LABEL=COMMAND`, `#calls`
 - **Targets, doors & custom notices:** `#target [next|prev|ally|NAME]`, `#var door=...`, `#rescue worst`, `#show notice TEXT` (pop-up floating notice / alert), `#print TEXT`

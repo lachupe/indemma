@@ -284,11 +284,13 @@ func run() -> void:
 		hud.set_panels_shown(true)
 		await settle(3)
 		var view_was: String = hud.view_mode
+		hud.set_full_transcript(true)
 		hud.set_view_mode("transcript", false)
 		await settle(3)
 		check(hud.console.get_global_rect().position.y >= line_panel.get_global_rect().end.y,
 			"%s: in transcript mode the log starts under the line: %s, line %s" % [window, hud.console.get_global_rect(), line_panel.get_global_rect()])
 		hud.set_view_mode(view_was, false)
+		hud.set_full_transcript(false)
 		await settle(2)
 		check(line.position.x >= 0.0 and line.end.x <= root.get_visible_rect().size.x, "%s: the line fits the width: %s" % [window, line])
 		var map: Rect2 = hud.shown_map()

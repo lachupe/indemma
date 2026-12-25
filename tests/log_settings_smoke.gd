@@ -73,7 +73,7 @@ func gear_and_dialog() -> void:
 	check(not app.hud.frame.visible or not dialog.get_global_rect().intersects(hp),
 		"it stands clear of the player's frame (ADR 0344): %s vs %s" % [dialog.get_global_rect(), hp])
 	for wanted: String in ["text_size", "log_ground", "reader_alpha", "scrollback", "always_times", "split_share", "auto",
-			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "descriptions"]:
+			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "descriptions", "transcript_full"]:
 		check(dialog.controls.has(wanted), "a row for %s" % wanted)
 	var headings: PackedStringArray = []
 	for column: Node in dialog.rows.get_children():
@@ -137,6 +137,15 @@ func gear_and_dialog() -> void:
 	check(filter.shown == (not was) and app.settings.saved(Settings.CHARACTER).get("transcript_descriptions") == (not was),
 		"Room descriptions in the dialog sets the transcript's switch, kept in the settings")
 	check(registry.run(&"view.transcript_descriptions") and filter.shown == was, "and the registry's entry sets it back")
+	var full := dialog.controls["transcript_full"] as CheckBox
+	check(full.text == "Full screen transcript" and not full.button_pressed and not app.hud.full_transcript, "Full screen transcript is a check, off as shipped")
+	app.hud.set_view_mode("transcript", false)
+	full.button_pressed = true
+	check(app.hud.full_transcript and app.hud.transcript_covers_screen() and registry.find(&"view.transcript_full").is_ticked(),
+		"the dialog's check covers the screen at once, and the registry's entry is ticked")
+	check(registry.run(&"view.transcript_full") and not app.hud.full_transcript and not app.hud.transcript_covers_screen(),
+		"and the registry's entry puts it back")
+	app.hud.set_view_mode("log", false)
 	console.gear.pressed.emit()
 	await settle(1)
 	check(not dialog.visible and (app.main_menu.settings == null or not app.main_menu.settings.visible), "the gear again closes Log & Transcript")

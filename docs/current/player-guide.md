@@ -51,9 +51,10 @@ about first and kept as a `.bak` file.
 Holding **Alt** alone for a few seconds shows each control's key and a short note as small bubbles. Buttons carry
 no key labels and play has no tooltips except the creature and item cards.
 
-The **Log** shows recent lines flowing up over the command line; **Ctrl+L** steps between the world, the opened-up Log
-and the full transcript. Scrolling back splits the view: history above, live lines below; Escape joins them.
-The gear right of the command line opens the Log and Transcript settings. A right click on a Log line offers to
+The **Log** shows recent lines flowing up over the command line; **Ctrl+L** switches between the Log and the transcript.
+Scrolling back splits the view: history above, live lines below; Escape joins them.
+The gear right of the command line opens the Log and Transcript settings; **Full screen transcript** there covers the
+screen with the transcript. A right click on a Log line offers to
 Gag it, Highlight it or rank it in MMapper.
 
 ## Moving

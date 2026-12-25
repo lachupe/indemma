@@ -37,7 +37,7 @@ rather than copying them. What a player sees and presses is in [the player guide
 | `src/runtime/hud/inventory.gd`, `inventory_window.gd`, `inventory_model.gd`, `inventory_operations.gd`, `equipment_doll.gd`, `item_*.gd`, `ground_loot.gd`, `loot_dialog.gd` | The inventory feature, window, model, serialized operations, Equipment doll, item cells/cards/classifier, ground loot |
 | `src/runtime/hud/character_sheet*.gd`, `skills_list.gd`, `skills_window.gd`, `trade_windows.gd` and the shop/guild/inn/trophies windows | Character sheet, skills in any room, the keepers' windows |
 | `src/runtime/hud/link_status.gd`, `loading_panel.gd`, `floating_messages.gd`, `highlight_notice.gd`, `crosshair.gd`, `target_marker.gd` | Link mark, start-up progress, floating tells, Highlight notices, crosshair, opponent marker |
-| `src/runtime/features/console_panel.gd`, `src/runtime/hud/gear_button.gd`, `log_settings_dialog.gd`, `log_menu.gd` | The Log, the full reader (Ctrl+L), the command row; Log & Transcript settings |
+| `src/runtime/features/console_panel.gd`, `src/runtime/hud/gear_button.gd`, `log_settings_dialog.gd`, `log_menu.gd` | The Log, the transcript (Ctrl+L), the command row; Log & Transcript settings |
 | `src/runtime/hud/comms_drawer.gd`, `src/runtime/session/comms_feed.gd` | The Communications window (FEAT.484): on/off chips per channel (tells, group, room, tales, songs, yells, prayers, watched), several at once, and All, which turns every one on; each chip runs `#comms CHANNEL` (bindable; `#comms only CHANNEL`, `#comms all`, bare `#comms` opens or closes the window) and the set is kept per character (`comms_channels`); `HH:MM` before every line, a click on a name narrows to that conversation with the player's own tells and asks to them, the emote switch while Room is on, MUME's own `listen tales`, `listen songs` and `ignore` under ⚙, a quick reply to the one channel shown, else a tell back to a narrowed teller, else a say |
 | `src/runtime/app/input_controller.gd` | Where every key and click goes: the pad ahead of the GUI, contexts, Play escape, help text |
 | `src/runtime/app/command_runner.gd` | The Command language's sinks, the game's Client commands, key layers from the profiles, mouse Bindings |
@@ -125,9 +125,12 @@ Three canvas layers keep the order: the HUD, then the game menu, then the minima
 reader covers the minimap; popups go on `POPUP_LAYER` above it. Settings › Interface › HUD panels hides the log,
 cells, figures and system strip. The palette (`HudPalette`; Westmarch, Imladris and Gondor, files in data/ui/themes, chosen from preview cards in
 Settings › Interface and in the guide, [ADR 0489](../adr/0489-three-palettes-with-westmarch-the-default-thin-side-aware-window-ornam.md)) is [HUD v1 §3](../specs/hud-v1.md#3-visual-system); components ask it for semantic tokens.
-The command row begins with MUME's room light glyph from `WeatherState` and the clickable `ModeLetters`. The gear at the far right opens Log & Transcript settings. The Log has two modes, compact and the full reader (Ctrl+L); its channel tabs
+The command row begins with MUME's room light glyph from `WeatherState` and the clickable `ModeLetters`. The gear at the far right opens Log & Transcript settings. Ctrl+L switches between two modes (`Hud.VIEWS`), the compact Log and the
+transcript. The transcript is the opened-up reader over the world, or covers the screen with **Full screen transcript**
+on in those settings (`Hud.transcript_covers_screen`; the terminal login opens it not full and keeps nothing). The
+Log's channel tabs
 exist internally but are hidden ([HUD v1 §7](../specs/hud-v1.md#7-log-full-transcript-and-prompt-input)). While the
-reader is open or the lines are read back, a reading bar stands over them (FEAT.437): "Transcript · Main" (the shown
+transcript is open or the lines are read back, a reading bar stands over them (FEAT.437): "Transcript · Main" (the shown
 tab), "Live" or "N lines behind", and Return to live (as Escape: the split closes at the newest line); the compact
 three lines keep no header. The command row stays at the bottom in both modes.
 
@@ -153,7 +156,7 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 | `Settings/<tab>` | `SettingsWindow` categories in five rail groups: Look (Interface & HUD, Graphics, Camera & View), Feel (Sound & Alerts, Gameplay & Discovery, the last holding the Comfort rows), Input (Mouse & Controls), Client (Client Settings), Account (Connection & Proxy, Profiles & Data); then, below a line and last, Developer |
 | `Settings/Developer` | The last page (`MenuRegistry.DEVELOPER`): the switch "Developer options", then Map overlay (Props in this room…), Sky and weather preview (one list each for time of day, moon, weather, fog and ground) and Tools (Mobs, Demo studio…). `MenuRegistry.needs_developer()` leaves out every entry of the page but the switch while the options are off, and Settings then opens on Interface & HUD instead. Switching them off ends the previews chosen on the page (`SkyPreview.end_choices()`); offline the World menu keeps them. A feature adds a group with `add_separator()` and its rows under this path. |
 | `Settings › Log & Transcript` | After Client Settings; opens the dedicated Log & Transcript dialog, the same one the prompt gear opens; it is not a Settings tab. |
-| `Settings/Log & Transcript` | After Profiles & Data, in order: Room descriptions in the transcript, Boards and viewed texts in the transcript, Stat in the transcript, Automatic commands in the Log. Both shortcuts update the same settings as the dialog. |
+| `Settings/Log & Transcript` | After Profiles & Data, in order: Full screen transcript, Room descriptions in the transcript, Boards and viewed texts in the transcript, Stat in the transcript, Automatic commands in the Log. Both shortcuts update the same settings as the dialog. |
 | `Minimap/<section>` | the minimap's right-click menu (`RoomMenu.add_minimap_sections()`): View (High view, Third person, First person, Reset view, Nearby view, Whole map, Face north; FEAT.291's view modes), Map (Find a room…, Go through, Discovery mode, Exit lines inside places) |
 | `Character` | the system buttons and their "…": Character sheet, Skills and spells, Inventory, Trophies, Shop, Guild, Inn |
 | `HUD` | single controls: Play online (link mark), Characters… (Account button; in the game it sends `account` and shows the reply's list read only, FIX.470), Profile… (avatar), Report a map problem… (the report flag left of the gear, FEAT.463: what is wrong, then `#createticket`) |
@@ -361,7 +364,7 @@ the character leaves. `SendCap` holds the one cap on what actions, timers and sc
 
 **Output zones** (`OutputZones`): `#show ZONE [TEXT]` shows TEXT (in an action with none, the matched line) in `log`
 (the Log, a line of the client's own), `comms`, `combat`, `group`, `info` (the console's sorted tabs; their strip is
-hidden, the full reader shows them), `notice` (beside the player frame, `HighlightNotice`), `banner` (over the fight
+hidden, the transcript shows them), `notice` (beside the player frame, `HighlightNotice`), `banner` (over the fight
 band, `GroupCalls.show_banner()`), `status` (the client's status words, `StatusNotice`:
 failures, results, data collection and position, never a confirmation of a view or mode; they go to the Log, a repeat of the
 last ones left out, and show for `ActionNotice.STATUS_SECONDS` in the `ActionNotice` line in the text colour, also with no game connected). `bubble` (over the speaker)
@@ -375,7 +378,7 @@ has no place yet. A zone only shows.
 | Things | `#select [X]` (what cards and dialogs show), `#target X\|next\|prev\|ally\|friend\|kind\|label\|a\|b\|c\|clear` (whom fight commands hit), `#assist`, `#rescue [worst]`, `#card [X]`, `#take`, `#examine [X]` (a figure opens its details dialog, a thing is examined as typed) |
 | Moving | `#walk forward\|back\|left\|right\|up\|down` (camera words; compass words never turn), `#ghost DIR`, `#goto ROOM` |
 | Camera | `#view next\|prev\|first\|third\|high`, `#turn left\|right` |
-| Windows | `#mode world\|log`, `#peek NAME`, `#window [NAME [on\|off]]` (alone, the list of names; also `grid` and `line`), `#comms [CHANNEL\|all\|only CHANNEL]`, `#dismiss`, `#leave`, `#back`, `#menu` |
+| Windows | `#mode log\|transcript`, `#peek NAME`, `#window [NAME [on\|off]]` (alone, the list of names; also `grid` and `line`), `#comms [CHANNEL\|all\|only CHANNEL]`, `#dismiss`, `#leave`, `#back`, `#menu` |
 | Text | `#print`, `#show ZONE [TEXT]`, `#prompt`, `#send`, `#socials` |
 | Scripts | `#script [NAME [ARGS]\|stop [NAME]\|on\|off]`, `#gd EXPRESSION` |
 | Rules | `#alias`, `#action`, `#event`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |

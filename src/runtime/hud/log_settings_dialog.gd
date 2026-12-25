@@ -17,6 +17,8 @@ var reload_rules: Callable
 var edit_rule: Callable
 var new_rule: Callable
 var region: Callable
+var full_screen: Callable
+var set_full_screen: Callable
 
 var title := HudStyle.label(TITLE, HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
@@ -115,6 +117,8 @@ func fill_transcript() -> void:
 	if descriptions == null:
 		return
 	section("Transcript")
+	if full_screen.is_valid():
+		check("transcript_full", "Full screen transcript", full_screen.call(), set_full_screen)
 	check("descriptions", "Room descriptions", descriptions.shown, func(on: bool) -> void:
 		descriptions.set_descriptions_shown(on)
 		changed.emit())

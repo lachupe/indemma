@@ -317,18 +317,22 @@ func run() -> void:
 	check(not app.hud.log_layer.visible and not gate.login_chip.visible, "before the login: no transcript and no chip")
 	check(not app.hud.top_strip.status.visible and app.hud.pregame_bar.visible and app.hud.settings_button.visible and app.hud.quit_button.visible,
 		"before the game: the status pills hidden, Settings and Quit shown")
+	app.hud.set_full_transcript(true)
 	press(KEY_ESCAPE)
 	await settle()
 	check(not dialog.visible and dialog.dismissed and dialog.active(), "Escape puts the window away for this login")
 	check(dialog.password_field.text.is_empty() and link.sent.size() == sent_before, "wipes what was typed, and sends nothing")
-	check(gate.terminal_login and app.hud.log_layer.visible and console.is_visible_in_tree() and app.hud.view_mode == "log",
+	check(gate.terminal_login and app.hud.log_layer.visible and console.is_visible_in_tree() and app.hud.view_mode == "transcript",
 		"the terminal comes up, expanded, for the login")
+	check(app.hud.full_transcript and not app.hud.transcript_covers_screen() and app.hud.kept_view == "log" and not root.disable_3d,
+		"not full screen even with the switch on, and the view is not kept")
 	check(console.input.has_focus(), "with the command line focused")
 	check(gate.login_chip.is_visible_in_tree() and gate.login_chip.text == "Back to login form", "and the chip back to the form")
 	gate.login_chip.pressed.emit()
 	await settle()
 	check(dialog.visible and not gate.terminal_login and not gate.login_chip.visible and app.hud.view_mode == app.hud.kept_view,
 		"the chip brings the window back and the terminal goes")
+	app.hud.set_full_transcript(false)
 	dialog.terminal_button.pressed.emit()
 	await settle()
 	check(not dialog.visible and gate.terminal_login, "Use the terminal does the same as Escape")

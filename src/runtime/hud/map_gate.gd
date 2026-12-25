@@ -56,7 +56,8 @@ func set_terminal_login(on: bool) -> void:
 		return
 	terminal_login = want
 	if hud != null:
-		hud.set_view_mode("log" if want else hud.kept_view, false)
+		hud.set_view_mode("transcript" if want else hud.kept_view, false)
+		hud.apply_view()
 	refresh()
 	if want and hud != null and hud.console != null:
 		hud.console.input.grab_focus.call_deferred()

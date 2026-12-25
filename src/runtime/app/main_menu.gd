@@ -351,12 +351,6 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				ports.ui.remember_settings(),
 			func() -> bool: return UiScale.setting_of(ports.ui.viewport().get_tree().root) == setting)
 	entries.add_check(&"view.large_map", interface, "Large map", ports.ui.hud.menu.windows.toggle.bind("map"), ports.ui.hud.menu.windows.is_open.bind("map"), 24, "#window map")
-	entries.add_check(&"view.large_transcript", interface, "Large transcript", func() -> void:
-		ports.ui.hud.set_view_mode("world" if ports.ui.hud.view_mode == "log" else "log"),
-		func() -> bool: return ports.ui.hud.view_mode == "log", 25, "#mode log")
-	entries.add_check(&"view.transcript_mode", interface, "Transcript mode", func() -> void:
-		ports.ui.hud.set_view_mode("world" if ports.ui.hud.transcript_mode() else "transcript"),
-		func() -> bool: return ports.ui.hud.transcript_mode(), 26, "#cycle view")
 	entries.add_check(&"view.fullscreen", interface, "Full screen", toggle_fullscreen,
 		func() -> bool: return ports.ui.viewport().get_window().mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN], 27)
 	var frame_stats: FrameStats = FrameStats.attach(ports.ui.hud)
@@ -426,6 +420,9 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 		func() -> bool: return camera_controller.third_mouse_look, 52)
 	entries.add(&"game.keys", SettingsWindow.PATH, SettingsWindow.CLIENT, ports.ui.hud.menu.windows.open.bind("keys"), 30)
 	var log: String = SettingsWindow.PATH + "/" + LogSettingsDialog.TITLE
+	entries.add_check(&"view.transcript_full", log, "Full screen transcript",
+		func() -> void: ports.ui.hud.set_full_transcript(not ports.ui.hud.full_transcript),
+		func() -> bool: return ports.ui.hud.full_transcript, 9)
 	entries.add_check(&"view.transcript_descriptions", log, "Room descriptions in the transcript", func() -> void:
 		session_controller.transcript.set_descriptions_shown(not session_controller.transcript.shown)
 		ports.ui.remember_settings(),
