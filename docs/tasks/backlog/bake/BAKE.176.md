@@ -6,7 +6,10 @@ priority: "P3"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
-verification: {}
+verification: {"scenario": "A hand spot in a side passage is refused in words that say so, and ways left overlapping are reported"}
+topic_plan: "self"
+fast_check: "rule tests on the FIX.1355 fixture"
+deep_check: "quick gate"
 ---
 
 # BAKE.176 — Hand-placed way in a passage: wrong refusal words, silent overlap
