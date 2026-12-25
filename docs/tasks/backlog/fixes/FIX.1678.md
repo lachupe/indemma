@@ -11,11 +11,11 @@ verification: {"visual": "113746 opened: no half of the floor is black"}
 topic_plan: "self"
 fast_check: "named_house_lid_smoke"
 deep_check: "landing gate and the picture"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 landed: "b1a71bf21135 2026-12-25"
 landed_work: "3147217ec4eb"
 stage: "live"
 stage_note: "Missing to close: an independent review; a named check (a test_*.py, *_smoke or indemma-libs:TestName that proves it)"
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 ---
 
 # FIX.1678 — Ruined Farmhouse 113746: the near half of the ruin's floor is black, with grass growing out of it
