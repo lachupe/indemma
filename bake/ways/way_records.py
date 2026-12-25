@@ -373,6 +373,7 @@ WALLS = ("kit", "land", "none")
 DEPTHS = {"worked": 0.6, "natural": 1.2}
 HINGES = ("a", "b")
 CUT_SHAPES = ("square", "open")
+HUNG_CUT_SHAPE = "arch"
 COVERS = {"shell": (), "leaf": (), "kit": ("family", "kit", "reach"), "course": ("kind", "mesh", "piece", "colour", "stones"),
           "ring": ("path", "scale", "width", "height", "foot", "span", "turned", "shade")}
 MODEL_LEAF_BY = "bake/room_rules/model_doors.py: the model's own leaf on the face the way meets (data/model_doors.json, FIX.934); HouseDoor hangs it"
@@ -568,7 +569,10 @@ def set_walls(doc, answers):
         cut = next((c for face in faces.values() if face.get("model") and (c := model_doors.standing_opening(face["model"]))), None) \
             or ans.get("opening")
         if cut:
-            if not (float(cut["width"]) > 0.0 and float(cut["height"]) > 0.0 and cut.get("shape") in CUT_SHAPES):
+            if cut.get("shape") == HUNG_CUT_SHAPE and not ans.get("hung"):
+                cut = dict(cut, shape=CUT_SHAPES[1])
+            shapes = CUT_SHAPES + (HUNG_CUT_SHAPE,) if ans.get("hung") else CUT_SHAPES
+            if not (float(cut["width"]) > 0.0 and float(cut["height"]) > 0.0 and cut.get("shape") in shapes):
                 raise ValueError("%s: opening %r is not way.side_opening's shape" % (key, cut))
             row["opening"] = dict(cut)
             for face in (faces[f] for f in faces if not ans.get("hung") or f in ans["hung"]["stands"]):

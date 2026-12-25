@@ -150,13 +150,13 @@ it, with a path, an order, an action, and optionally a tick state (`add_check`, 
 | `Game` | the corner game-menu button (`EdgeMenu`): Settings…, Client Settings…, Keymap…, Guide…, Log off…, Exit Indemma |
 | `Settings/Profiles & Data` | Shared data includes Data collection program…, Send report about this run… and How map requests work…. The report asks for confirmation every time and leaves program membership unchanged. |
 | `Settings/<tab>` | `SettingsWindow` categories in five rail groups: Look (Interface & HUD, Graphics, Camera & View), Feel (Sound & Alerts, Gameplay & Discovery, the last holding the Comfort rows), Input (Mouse & Controls), Client (Client Settings), Account (Connection & Proxy, Profiles & Data); then, below a line and last, Developer |
-| `Settings/Developer` | The last page (`MenuRegistry.DEVELOPER`): the switch "Developer options", then Map overlay (the overlay editor and its files), Sky and weather preview (one list each for time of day, moon, weather, fog and ground) and Tools (Mobs, Demo studio…). `MenuRegistry.needs_developer()` leaves out every entry of the page but the switch while the options are off, and Settings then opens on Interface & HUD instead. Switching them off closes the overlay editor and ends the previews chosen on the page (`SkyPreview.end_choices()`); offline the World menu keeps them. A feature adds a group with `add_separator()` and its rows under this path. |
+| `Settings/Developer` | The last page (`MenuRegistry.DEVELOPER`): the switch "Developer options", then Map overlay (Props in this room…), Sky and weather preview (one list each for time of day, moon, weather, fog and ground) and Tools (Mobs, Demo studio…). `MenuRegistry.needs_developer()` leaves out every entry of the page but the switch while the options are off, and Settings then opens on Interface & HUD instead. Switching them off ends the previews chosen on the page (`SkyPreview.end_choices()`); offline the World menu keeps them. A feature adds a group with `add_separator()` and its rows under this path. |
 | `Settings › Log & Transcript` | After Client Settings; opens the dedicated Log & Transcript dialog, the same one the prompt gear opens; it is not a Settings tab. |
 | `Settings/Log & Transcript` | After Profiles & Data, in order: Room descriptions in the transcript, Boards and viewed texts in the transcript, Stat in the transcript, Automatic commands in the Log. Both shortcuts update the same settings as the dialog. |
 | `Minimap/<section>` | the minimap's right-click menu (`RoomMenu.add_minimap_sections()`): View (High view, Third person, First person, Reset view, Nearby view, Whole map, Face north; FEAT.291's view modes), Map (Find a room…, Go through, Discovery mode, Exit lines inside places) |
 | `Character` | the system buttons and their "…": Character sheet, Skills and spells, Inventory, Trophies, Shop, Guild, Inn |
 | `HUD` | single controls: Play online (link mark), Characters… (Account button; in the game it sends `account` and shows the reply's list read only, FIX.470), Profile… (avatar), Report a map problem… (the report flag left of the grid icon, FEAT.463: what is wrong, then `#createticket`) |
-| `World` | Offline controls for time of day (Dawn, Morning, Noon, Dusk, Night), day length (2 minutes, 10 minutes, As in MUME), weather (Clear, Cloudy, Rain, Storm, Snow, Blizzard), fog (No fog, Light fog, Dense fog), ground (Dry, Wet, Some snow, Deep snow, Frost, Frozen water), The Darkness and Changing weather. The three buttons below the minimap open time, weather and ground. |
+| `World` | Offline controls for time of day (Dawn, Morning, Noon, Dusk, Night), day length (2 minutes, 10 minutes, As in MUME), weather (Clear, Cloudy, Rain, Storm, Snow, Blizzard), fog (No fog, Light fog, Dense fog), ground (Dry, Wet, Some snow, Deep snow, Frost, Frozen water), The Darkness and Changing weather. The three buttons below the minimap (Time, Weather, Ground, each marked ▾) open those lists on a click; a fourth, small one pauses (noon, clear, dry, nothing changing) and goes on. |
 
 Off the menu by the user's choice (FEAT.386, ADR 0165), each still a command: the rules files (`#rules`, `#import`,
 `#export`, `#reload`; also the Keys and aliases footer), Load a map folder (`#loadmap [FOLDER]`, or `--map=FOLDER` at
@@ -361,7 +361,9 @@ the character leaves. `SendCap` holds the one cap on what actions, timers and sc
 **Output zones** (`OutputZones`): `#show ZONE [TEXT]` shows TEXT (in an action with none, the matched line) in `log`
 (the Log, a line of the client's own), `comms`, `combat`, `group`, `info` (the console's sorted tabs; their strip is
 hidden, the full reader shows them), `notice` (beside the player frame, `HighlightNotice`), `banner` (over the fight
-band, `GroupCalls.show_banner()`), `status` (the menu bar's status line, `StatusNotice`). `bubble` (over the speaker)
+band, `GroupCalls.show_banner()`), `status` (the client's status words, `StatusNotice`:
+failures, results, data collection and position, never a confirmation of a view or mode; they go to the Log, a repeat of the
+last ones left out, and show for `ActionNotice.STATUS_SECONDS` in the `ActionNotice` line in the text colour, also with no game connected). `bubble` (over the speaker)
 has no place yet. A zone only shows.
 
 `CommandRunner.add(name, about, handler, group, label)` is the one registry of the game's built-ins; help pages
@@ -378,7 +380,7 @@ has no place yet. A zone only shows.
 | Rules | `#alias`, `#action`, `#event`, `#gag`, `#bind`, `#var`, `#button` and their `#un…`, `#import`, `#export`, `#reload`, `#rules`, `#help` |
 | Slots | `#slot N` (press cell N), `#slot N SKILL`, `#slot N [-ask] NAME=COMMAND`, `#unslot N`, `#quick N` (press button N), `#quick [-for SECONDS] [-pri N] LABEL=COMMAND`, `#quick [-char] -room [ID]\|-mob WORD\|-item WORD [-pri N] LABEL=COMMAND` (saved), `#unquick LABEL`, `#unquick -room [ID]\|-mob WORD\|-item WORD LABEL` |
 | Project | `#createticket TEXT` |
-| Developer | `#dev editor\|mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FOLDER]`, `#savemobs`, `#inspect WHAT [ARGS]`, `#drive WHAT [ARGS]` |
+| Developer | `#dev mobs\|collector`, `#collect`, `#scouting`, `#loadmap [FOLDER]`, `#savemobs`, `#inspect WHAT [ARGS]`, `#drive WHAT [ARGS]` |
 
 What a key, a click or a menu entry runs goes through `CommandRunner.run_bound()`: a bare direction is a step
 (`Navigator.move_key()`: free travel, ghost, offline), and the action guard is on the outgoing line (spec rule 7): a
@@ -523,7 +525,7 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
 `in`, `offline_list`, `offline`.
 
 1. `StartScreen` offers **Play online** and **Play offline**. The online transport is either the
-   integrated core or a separate MMapper. Only the latter needs a local proxy.
+   built-in core or a separate MMapper. Only the latter needs a local proxy.
    See [playing through a separate MMapper](../../Installing.md#play-through-a-separate-mmapper).
    While the shaders compile, Play online (and every other way to connect) waits: the window and one line in the text
    output say "The connection to MUME waits until the shaders are ready. It is made by itself.", and a text client on
@@ -543,7 +545,7 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
    chip at the top reopens the window; it ends with the login or once a character is in.
    Before a character is in, the backdrop takes every click (no room menu), and the top right holds only Sound,
    Settings and Quit; the status pills wait for the game. The start window is titled Indemma, with the proxy chosen
-   (Separate MMapper or Built-in core) in a pill beside the title.
+   (Separate MMapper or Built-in core) in a pill beside the title. With the Separate MMapper, Address and Port stand under the Proxy picker: the settings of Settings > Connection & Proxy (`update_connection_settings`), applied when the player commits a field, held while connecting, read only under `--mmapper=`; a failed look names the address.
 3. `AccountScreen` is MUME's account menu while `game` is `menu`, `rented` or `quit`: rows from `MMapper.Account.Chars`,
    Play (`play <name>`), Info, sorts, Create character; it answers MUME's pager itself. Each row names the stored
    profile for that character; one with none gets a profile made first.
@@ -583,7 +585,7 @@ a page with its own lines too shows the picture left and the lines right in the 
   page with a cross-fade, the arrows flip, the pointer over it pauses it; no settings, a dim "Change it in …" line with
   the registry path instead; never the data question.
 - **Game › Guide…** opens the walk's form over the game, every page but the question, the dots clickable, Escape or
-  Close leaves it. **Game › Proxy** holds the link choice (MMapper or the integrated core), the start window's Proxy
+  Close leaves it. **Game › Proxy** holds the link choice (Separate MMapper or Built-in core, the words in `LinkChoice.KIND_WORDS`), the start window's Proxy
   line's twin through `StartController.choose_link()`; the guide's MMapper page writes it. **Settings › Interface › New
   characters start in** (High view, Third person, First person; High view as shipped; the user file's `view` section) is
   the view a profile with no view of its own starts in (`ProfilesController.restore_view_prefs()`, fact
@@ -657,6 +659,9 @@ shows its main action and two alternatives as three cells under the minimap whil
 actions is ticked (off as shipped, `quick_strip` false): its one face. A right click on a cell, the fight line's Flee
 and Rescue or the order row's Assist arms an action not possible yet; a second one on the cell takes it back. A
 blocked press is said by `ActionNotice` above the action block.
+That line, just above the bottom bars, also shows the client's status words (`ui.tell()`, `#show status`) for
+`ActionNotice.STATUS_SECONDS` in the plain text colour, with or without a game connected; a block's reason shows only in
+play.
 
 ## Lower right: effects, modes and figures
 

@@ -31,6 +31,7 @@ import sys
 import zlib
 from collections import Counter, defaultdict
 
+from bake.inputs import side_words
 from bake.shared import vocab
 from bake.ways import way_records
 from bake.land import landform_field, side_ground
@@ -306,7 +307,7 @@ def sentences_for(room, side):
     """The room's words about `side`, lower case (cb.side_sentences(): of a sentence naming it, only the clauses that do), and the sentences that
     say what encloses the whole place ("A six feet high stone wall completes the enclosure", 110450's court): they name every side (a farm court
     is one walled place, not a side of each kind)."""
-    return pw.side_sentences(room.get("text"), side, ENCLOSING)
+    return side_words.side_sentences(room.get("text"), side, ENCLOSING)
 
 
 def opposite(side):

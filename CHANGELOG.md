@@ -6,6 +6,111 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — Relief pictures on walls no longer glitter with black and white speckle when seen from a distance.
+
+## 2026-12-25 — A very small game window on the Mobile renderer no longer logs a glow error every frame.
+
+## 2026-12-25 — Relief pictures on walls no longer glitter with black and white speckle when seen from a distance.
+
+## 2026-12-25 — The start window now shows the address and port of a separate MMapper and lets you change them; a failed look says which address it tried.
+
+## 2026-12-25 — Offline, the buttons under the minimap open their list, and a new small button pauses and resumes the changing day and weather.
+
+## 2026-12-25 — Stairs and slopes going down, and the left-turning causeway corner, are lit from the correct side.
+
+## 2026-12-25 — The river now falls into marsh shallows instead of rising into them (after the next bake).
+
+## 2026-12-25 — Trees no longer push their crowns through the walls of small houses.
+
+## 2026-12-25 — A side described together with another one in a sentence no longer takes the other side's words; the dead end between hazels has its stone wall to the south.
+
+## 2026-12-25 — Trees no longer push their crowns through the walls of small houses.
+
+## 2026-12-25 — In Front of a Big Cliff has its hidden way as a door in the cliff's rock again.
+
+## 2026-12-25 — A side described together with another one in a sentence no longer takes the other side's words; the dead end between hazels has its stone wall to the south.
+
+## 2026-12-25 — Rooms whose words name no wear or ruin no longer show one: fishing quays, tunnels and a cave of wolves.
+
+## 2026-12-25 — Rooms and floors set by hand now count everywhere: abandoned farmland and ruined temple rooms show their state, and Grey Havens, Rivendell and Blue Mountains streets are laid in their people's stone.
+
+## 2026-12-25 — Special attacks, a kick, getting on and off a mount, climbing, falling into deep water and an arrow on mail have their sounds
+
+A spider's web, a wraith's wind and shriek, a lion's roar, a wolf's howl (near and far), a whip, a tail slap and a kick play at the creature, and a missed arrow passes beyond its target; the kept takes are in the game.
+The saddle, the dismount, the climb and the splash play at the moment of the line or the state; an arrow that strikes you in mail rings on the mail.
+
+## 2026-12-25 — The river below the dam on the Greyflood lies a step lower than the dam, and the pool behind the dam stands nearly as high as it.
+
+## 2026-12-25 — The reeds along room borders are now the same reed plant as the reeds inside rooms, not flat green blades.
+
+## 2026-12-25 — Bridges over chasms inside caves and halls no longer have a paved floor hanging below them.
+
+## 2026-12-25 — Nettles, wild flowers, clover, cattails, sedge and heather are new plants, each at its own height.
+
+## 2026-12-25 — Mountain snow lies only on the high tops and snowy places, and fades into the rock with a ragged edge.
+
+## 2026-12-25 — The facts row of the vertical ways names the one rule the found tool's lean still lacks.
+
+## 2026-12-25 — The way rules' parity test follows the bake's lean after the side-passage change.
+
+## 2026-12-25 — The way-ends comparison tool refuses two dumps of one source and sorts differences by cause.
+
+## 2026-12-25 — A check lists where the found tool's way rules differ from the baked way records.
+
+## 2026-12-25 — The parity fixture now holds the deck ladder and the lean of a climb.
+
+## 2026-12-25 — The found tool's own way rules now end a bridge's ladder as the bake does.
+
+## 2026-12-25 — The found tool's own way rules now place a waterfront deck and a free climb as the bake does.
+
+## 2026-12-25 — The players' homes of Rivendell have roofs of their own shape, joined where they share a wall.
+
+## 2026-12-24 — The light you carry is brighter and reaches further in caves.
+
+## 2026-12-24 — The stone spiral stairs of the Grey Havens are no longer drawn black.
+
+## 2026-12-24 — Narrow town lanes bend to meet the opening at their end, so Fornost's alley no longer passes beside its doorway.
+
+## 2026-12-24 — The client's messages about failures, results, data collection and position show in the Log and for a few seconds above the bottom bars.
+
+## 2026-12-24 — Everyone in a room now fits on its floor, fights included: on a narrow bridge people stand closer, then all get smaller together and the camera comes closer.
+
+## 2026-12-24 — The second hobbit warrior and the woman mage have new bodies with natural faces and clear eyes.
+
+## 2026-12-24 — Twelve player faces, the elf scout among them, have clear eyes instead of pale ones.
+
+## 2026-12-24 — A guild, shop or trophy window opened while the client is reading something waits and asks when it is free, instead of staying refused as busy.
+
+## 2026-12-24 — Bree's windows light by floor and by the house's use: bedrooms late, shops early dark, the inn alive into the night.
+
+## 2026-12-24 — The developer menu no longer has the overlay editor (Edit the overlay, Load, Save, Default overlay, Indoor / outdoor, Keep room props) or Ctrl+Shift+E; map changes go through requests.
+
+## 2026-12-24 — Bree's windows light by floor and by the house's use: bedrooms late, shops early dark, the inn alive into the night.
+
+## 2026-12-24 — Trees, bushes, flowers, straw and dead wood show their own colours instead of a grey-brown wash; Mirkwood and Lórien still lean them their own way.
+
+## 2026-12-24 — The developer menu no longer has the overlay editor (Edit the overlay, Load, Save, Default overlay, Indoor / outdoor, Keep room props) or Ctrl+Shift+E; map changes go through requests.
+
+## 2026-12-24 — In a crowded room everyone gets a figure as soon as there is room, the room card says how many more there are, and a look in a fight no longer moves anyone.
+
+## 2026-12-24 — Client Settings shows key names in full in small windows.
+
+## 2026-12-24 — Trees, bushes, flowers, straw and dead wood show their own colours instead of a grey-brown wash; Mirkwood and Lórien still lean them their own way.
+
+## 2026-12-24 — The earthquake wave no longer draws a stray dark dot at its centre.
+
+## 2026-12-24 — The earthquake wave no longer draws a stray dark dot at its centre.
+
+## 2026-12-24 — Changing the graphics preset while playing also renews the bushes and ground plants already on the screen.
+
+## 2026-12-24 — On the Laptop and Minimum settings, bushes and tall grass no longer turn into a few huge leaves a short way off.
+
+## 2026-12-24 — On the Laptop and Minimum settings, hazel, juniper, bilberry and heather are drawn with lighter models near the character.
+
+## 2026-12-24 — On the Laptop and Minimum settings, trees and shrubs keep their finer models until they are small on the screen.
+
+## 2026-12-24 — On the Laptop and Minimum settings, trees are drawn with their own shape, bark and leaves instead of simple stand-in trees.
+
 ## 2026-12-24 — Turf roofs and hills wear grass instead of a flat green sheet, map lines no longer run through houses, and the land seen from a house beside a dark wood is as dark as the wood.
 
 ## 2026-12-24 — A creature you cannot see is drawn grey until you learn who it is: "Someone" as a faceless hooded figure, "Something" as a grey beast.
@@ -191,109 +296,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-24 — Plain and windowed walls in elven houses now have the same plaster, with no seam between them.
 
 ## 2026-12-24 — The game starts with a smaller room table: the map stage takes about 0.35 s instead of 0.50 s, and loading peaks at 75 MB of memory instead of 400 MB.
-
-## 2026-12-24 — An elven wall beside an arch keeps one plaster from corner to corner.
-
-## 2026-12-24 — Cellars under houses are built rooms instead of caves.
-
-## 2026-12-24 — In Tharbad's gatehouse the paving no longer shows through in ragged patches.
-
-## 2026-12-24 — At A Small Encampment, the south way now has a palisade gate.
-
-## 2026-12-24 — Seen from the Entrance to a Village, the north gate is now a palisade gate.
-
-## 2026-12-24 — Hobbit homes have a clean front wall under a grassy hill with real turf, not flat green sheets across it
-
-## 2026-12-24 — The white tiled roofs of Rivendell no longer show dark streaks
-
-## 2026-12-24 — The top of the old guard tower by the Road to Tharbad is walled with a parapet and open to the sky.
-
-## 2026-12-24 — Water no longer drips from the ceiling of rooms where it only trickles over the floor or down a wall.
-
-## 2026-12-24 — The room dossier names the height of the land under a room, where it said 0 for most rooms.
-
-## 2026-12-24 — In Felak Uzbad Khuzdul the king's throne now stands at the far end of the hall and faces you as you come in.
-
-## 2026-12-24 — The cave entrance east of the Confluence of Two Streams opens into the bank instead of showing a loose rock.
-
-## 2026-12-24 — The sea bed round a sunken wreck stays shallow by the shore.
-
-## 2026-12-24 — The sea bed round the sunken wreck slopes down to it instead of dropping into a square pit.
-
-## 2026-12-24 — Sandy Beach by the Lhun mouth now meets the sea on its west side instead of a strip of dry sand.
-
-## 2026-12-24 — A pier that belongs to a drawn-in-place miniature, as at Hobbiton, now stands over the water.
-
-## 2026-12-24 — A damaged game file is now refused by its name instead of being read as if it were good.
-
-## 2026-12-24 — Bree's east gate has a new stone tower and guardhouse in the town's own building style.
-
-## 2026-12-24 — A marsh way the map does not know yet now shows the entrance of the Foul Swamp.
-
-## 2026-12-24 — Walking between two rooms joined by two exits now follows the exit you took, without a detour along the other one.
-
-## 2026-12-24 — Road and trail paint no longer climbs the rock walls of narrow passes.
-
-## 2026-12-24 — Ruined piers now show their stone pillars in the water, as many as the room describes, in a line.
-
-## 2026-12-24 — Seven places whose words say dry land are no longer drawn as water, among them the Dried-up Ford and the grassy peninsula at the bridge across the Mitheithel, so the bridge has a bank to land on (FIX.1347).
-
-## 2026-12-24 — Water lilies float on the water instead of lying on the river bed.
-
-## 2026-12-24 — Water lilies are real lily pads with white flowers instead of toy trays.
-
-## 2026-12-24 — The ground round the trunk of the big oak no longer has a hole in it.
-
-## 2026-12-24 — Five stretches that the rooms call hedges now show a hedge instead of rocks.
-
-## 2026-12-24 — The ruined walls beside the old castle's gate arch are there at last.
-
-## 2026-12-24 — The boulder wall closing the gorge east of the river under the creaking bridge stands again.
-
-## 2026-12-24 — A test or landing check that finds no free Godot slot now says "no slot" instead of reporting a failure.
-
-## 2026-12-24 — none yet (work in progress)
-
-## 2026-12-24 — Fish, birds, snakes, bats, beetles, rabbits, mice, squirrels, lizards, pigs and sheep are drawn in full detail, without the small holes and cracks they had.
-
-## 2026-12-24 — Every model we ever generated can be found by plain words, with its state, the mobs that use it and its picture
-
-## 2026-12-24 — The black moth and the dragonflies fly, and the giant slug is as long as its description says.
-
-## 2026-12-24 — Fungi, vines, toads, crabs, children, the animated skeleton and some thirty more creatures have bodies of their own.
-
-## 2026-12-24 — The player bodies have sharper faces with clear, matching eyes.
-
-## 2026-12-24 — Forest, hill and cave trolls, scrawny goblins, the master assassin and venomous snakes wear bodies of their own, and a viper strikes when it bites.
-
-## 2026-12-24 — Bandits, thugs, ruffians and smugglers wear bodies of their own, and the more dangerous ones look it.
-
-## 2026-12-24 — The shadow of a troll is drawn as a wraith, not as the troll; troll chiefs stand above ordinary trolls.
-
-## 2026-12-24 — Orcs, goblins and trolls keep their full names on their name plates.
-
-## 2026-12-24 — Orcs, goblins and trolls are drawn by their rank: the ragged, the soldiers, veterans, shamans, leaders, and trolls from infant to hill troll.
-
-## 2026-12-24 — Frag, the dwarven overseer, Malindon, Kraksh, the weaponsmith and the armourer keep the bodies that fit their descriptions.
-
-## 2026-12-24 — Dwarven, elven and human smiths, elven loremasters, captains and craftsmen, orc drillmasters, uruk captains, old hobbits and ents have new bodies of their own.
-
-## 2026-12-24 — Saruman carries his staff.
-
-## 2026-12-24 — The Witch-king, Elrond, Glorfindel, Celeborn, Saruman, Treebeard, Muranog, Elladan and Elrohir, Huor and Adragor have bodies of their own.
-
-## 2026-12-24 — Unqalome, the Dead Knight, Nagash, the wraiths of Angmar, the barrow-wights, the dwarven statue, Morthan Blacksoul, the Chief of Tharbad, the evil priest and the Willow's Soul have detailed bodies of their own.
-
-## 2026-12-24 — The human mage woman and the troll weapon-warrior woman have matching eyes.
-
-## 2026-12-24 — Townsfolk-looking mobs such as Bree's guards, Barliman, Mrs. Brown, Lobelia and Otho, the songbirds and the Barrow beasts now wear a body of their own kind.
-
-## 2026-12-24 — Beorn's horse, pony and dog now use the detailed Tripo bodies instead of the old low-poly kit models.
-
-## 2026-12-24 — The human mage woman and the troll weapon-warrior woman have sharper faces and clothes.
-
-## 2026-12-24 — The female orc shaman's face, hair and war paint are much sharper.
-
-## 2026-12-24 — Hobbit, dwarf and elf youngsters, Stoors, old dwarves, Dunlending hunters, road-worn men, farm and shepherd's dogs, birches, yews and gnarled trees have bodies of their own.
-
-## 2026-12-24 — The female orc shaman has a new body whose two lower tusks show.

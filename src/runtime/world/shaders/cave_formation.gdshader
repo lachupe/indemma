@@ -30,7 +30,8 @@ void fragment() {
 	float light = dot(grain, vec3(0.2126, 0.7152, 0.0722)) / mean;
 	vec3 tint = to_output(COLOR.rgb);
 	float amount = smoothstep(0.0, 1.0, COLOR.a * (1.0 + RAGGED) - RAGGED * clamp(light * 0.5, 0.0, 1.0));
-	ALBEDO = mix(tint * ROOT_TONE * light, texture(sheet, UV).rgb * tint, amount);
+	vec3 picture = UV.x > 0.75 && UV.y > 0.75 ? vec3(light) : texture(sheet, UV).rgb;
+	ALBEDO = mix(tint * ROOT_TONE * light, picture * tint, amount);
 	ROUGHNESS = 0.88;
 	SPECULAR = 0.2;
 }

@@ -321,48 +321,52 @@ static func way_model(piece: String, up: bool, h: float, size: Vector2) -> MeshI
 		var turn: float = (-90.0 if toward > 0.0 else 90.0) if along_x else (0.0 if toward > 0.0 else 180.0)
 		var run: float = float(way.get("run", 1.0))
 		var across: float = float(way.get("across", 1.0))
-		node.mesh = NatureMeshes.mesh(piece)
-		node.basis = Basis.from_scale(Vector3((size.x - 0.2) / across, tall, size.y / run * (1.0 if up else -1.0))) \
-			* Basis(Vector3.UP, deg_to_rad(turn))
+		var key: String = "model|%s|flight|%s" % [piece, NatureMeshes.made_for()]
+		node.mesh = NatureMeshes.mesh(piece) if up else ModelMeshes.keep(_meshes, key, func() -> Mesh: return ModelMeshes.mirrored(NatureMeshes.mesh(piece)))
+		node.basis = Basis.from_scale(Vector3((size.x - 0.2) / across, tall, size.y / run)) * Basis(Vector3.UP, deg_to_rad(turn if up else -(turn + 180.0)))
 		return node
 	var bottom: float = float(way.get("bottom_angle", -90.0))
 	var turn_by: float = float(way.get("turn", 360.0))
-	var mirror: float = 1.0
-	if turn_by < 0.0:
-		mirror = -1.0
+	var mirror: bool = turn_by < 0.0
+	if mirror:
 		bottom = -bottom
 		turn_by = -turn_by
 	var start: float = bottom if up else bottom + turn_by
 	var spread: float = 1.5 / (NatureKit.width_of(piece) * 0.5)
-	var key: String = "model|%s|%s" % [piece, up]
-	node.mesh = ModelMeshes.keep(_meshes, key, func() -> Mesh: return turned(NatureMeshes.mesh(piece), deg_to_rad(start + 90.0) * mirror))
-	node.scale = Vector3(spread, tall, spread * mirror)
+	var key: String = "model|%s|%s|%s" % [piece, up, NatureMeshes.made_for()]
+	node.mesh = ModelMeshes.keep(_meshes, key, func() -> Mesh: return spiral_mesh(NatureMeshes.mesh(piece), deg_to_rad(start + 90.0), mirror))
+	node.scale = Vector3(spread, tall, spread)
 	return node
 
+static func spiral_mesh(whole: Mesh, angle: float, mirror: bool) -> Mesh:
+	if not mirror:
+		return turned(whole, angle)
+	return turned(ModelMeshes.mirrored(whole), angle + PI)
+
 static func turned(whole: Mesh, angle: float) -> ArrayMesh:
-	var turn := Basis(Vector3.UP, angle)
+	var turn := Transform3D(Basis(Vector3.UP, angle), Vector3.ZERO)
 	var result := ArrayMesh.new()
 	for surface: int in range(whole.get_surface_count()):
 		var arrays: Array = GpuReadback.arrays(whole, surface)
-		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		for i: int in range(vertices.size()):
-			vertices[i] = turn * vertices[i]
-		arrays[Mesh.ARRAY_VERTEX] = vertices
+		arrays[Mesh.ARRAY_VERTEX] = turn * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)
 		if arrays[Mesh.ARRAY_NORMAL] != null:
-			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
-			for i: int in range(normals.size()):
-				normals[i] = turn * normals[i]
-			arrays[Mesh.ARRAY_NORMAL] = normals
+			arrays[Mesh.ARRAY_NORMAL] = turn * (arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array)
 		if arrays[Mesh.ARRAY_TANGENT] != null:
 			var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
 			for i: int in range(0, tangents.size(), 4):
-				var t: Vector3 = turn * Vector3(tangents[i], tangents[i + 1], tangents[i + 2])
+				var t: Vector3 = turn.basis * Vector3(tangents[i], tangents[i + 1], tangents[i + 2])
 				tangents[i] = t.x
 				tangents[i + 1] = t.y
 				tangents[i + 2] = t.z
 			arrays[Mesh.ARRAY_TANGENT] = tangents
-		GpuReadback.add_held(result, whole.surface_get_primitive_type(surface), arrays)
+		var lods: Dictionary = FarLevels.own_levels(whole, surface)
+		if lods.is_empty():
+			GpuReadback.add_held(result, whole.surface_get_primitive_type(surface), arrays)
+		else:
+			GpuReadback.add_surface(result, whole.surface_get_primitive_type(surface), arrays, [], lods)
 		result.surface_set_material(surface, whole.surface_get_material(surface))
+	if whole.has_meta(FarLevels.MADE):
+		result.set_meta(FarLevels.MADE, whole.get_meta(FarLevels.MADE))
 	return result
 
 static func lit_normal(normal: Vector3, lean: float = LIT_LEAN) -> Vector3:

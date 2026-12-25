@@ -230,8 +230,8 @@ def legend_home(w, rooms):
 
 
 def legend_setup(w, rooms):
-    record, _entrance, front = legend_home(w, rooms)
-    if not record:
+    record, entrance, front = legend_home(w, rooms)
+    if not record or not w.encloses(entrance):
         return None
     parent = w.layout.frame_of(front) if front else str(record.get("parent", WORLD))
     town = table()["towns"].get(parent)

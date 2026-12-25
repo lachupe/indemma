@@ -26,8 +26,6 @@ func planned(map_data: MapCatalogue, plans: Dictionary) -> Dictionary:
 		if key.is_empty():
 			if members.size() == 1 and members[0] == anchor and map_data != null and map_data.room_table.has(anchor):
 				register_hillside_home(anchor)
-				if not planned_clusters.has(anchor):
-					register_planned_home(anchor)
 			continue
 		if not members.all(func(id: Variant) -> bool: return TypedRead.text(keys, str(id)) == key):
 			var joined := join_planned_rooms(members, keys, clusters)
@@ -507,22 +505,6 @@ func register_hillside_home(room: String) -> void:
 	var house := {"rooms": [room], "front": front_of(roof, [cell])}
 	planned_clusters[room] = {"anchor": room, "rooms": [room], "cells": [cell], "capped": [false],
 			"ridge_x": true, "eaves": [[true, true, true, true]], "house": house, "roof": roof}
-	planned_keys[room] = room
-
-func register_planned_home(room: String) -> void:
-	var cell := RectIndex.authored_cell(catalogue.layout, room)
-	var edges := BakedEdges.of(catalogue)
-	var ways: Array[Array] = []
-	for side: int in Grid.SIDES.size():
-		var edge := edges.record_at(room, side)
-		if edge == null or TypedRead.flag(edge.discovery, "hidden"):
-			continue
-		var outside := edge.far_of(room)
-		if catalogue.room_table.has(outside):
-			ways.append([cell, side, outside, not edge.door.is_empty(), room])
-	var roof := {"ways": ways, "house": {}}
-	planned_clusters[room] = {"anchor": room, "rooms": [room], "cells": [cell], "capped": [false],
-			"ridge_x": true, "eaves": [[true, true, true, true]], "house": {"rooms": [room], "front": front_of(roof, [cell])}, "roof": roof}
 	planned_keys[room] = room
 
 func connect_hillsides() -> void:

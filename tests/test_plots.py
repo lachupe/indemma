@@ -673,6 +673,7 @@ class LegendHomes(unittest.TestCase):
                                 front_way=lambda space: {"room": front_room, "to": room, "dir": front_dir}, house_facing=lambda rid: {})
         people_of = {room: people for room in rooms}
         return SimpleNamespace(layout=layout, catalogue=catalogue, resolve=lambda rid: {"materials": materials or {}},
+                               encloses=lambda rid: (skies or {}).get(rid, "roofed") == "roofed",
                                sky=SimpleNamespace(look_sky=lambda rid: (skies or {}).get(rid, "roofed")),
                                people=SimpleNamespace(of=lambda rid: people_of.get(rid, people), kit_culture=lambda rid: people_of.get(rid, people)))
 
@@ -693,6 +694,14 @@ class LegendHomes(unittest.TestCase):
         made = self.part("Arvegil's Hall", self.TOWN, description="The hall is built from solid rock and well kept.", materials={"roof": "stone"})
         self.assertEqual((made["rooms"], made["kind"], made["wall"], made["state"], made["people"], made["storeys"]),
                          (["1"], "house", "stone", "kept", "dunedain", 2))
+
+    def test_a_legend_home_the_world_counts_as_no_building_takes_no_plot(self):
+        said = dict(name="Arvegil's Hall", description="The hall is built from solid rock.", materials={"roof": "stone"})
+        for sky, plotted in (("roofed", True), ("underground", False), ("open", False)):
+            w = self.world(skies={"1": sky}, **said)
+            table = {**plot_house.table(), "towns": {"space:town": self.TOWN}}
+            with mock.patch.object(plot_house, "table", return_value=table):
+                self.assertEqual((plot_house.legend_setup(w, ["1"]) is not None, bool(plot_house.part(w, ["1"]))), (plotted, plotted))
 
     def test_a_garden_home_is_no_plot_by_its_shared_record_alone(self):
         self.assertEqual(self.part("A Quiet Hall", self.TOWN, description="A hall.", legend_garden=True), {})
@@ -1087,6 +1096,7 @@ class NeededGardenHome(unittest.TestCase):
             return {}, {}
 
         with (mock.patch.object(laid_town, "laid", return_value=(laid, world)), mock.patch.object(laid_town, "laid_out", laid_out),
+              mock.patch.object(laid_town, "sight", return_value=None),
               mock.patch.object(plot_house, "legend_record", return_value={"front": "3 north"}),
               mock.patch.object(plot_house, "record_front", return_value=("9", "3")),
               mock.patch.object(plot_house, "part", return_value={"design": "garden", "key": "k"}),

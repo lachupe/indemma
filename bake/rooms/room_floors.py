@@ -3,7 +3,7 @@
 words state (the room's `materials.floor`, as the overlay layers lay it, bake/inputs/room_materials.py: flagstones, cobbles, tiles, marble, planks, rushes,
 broken; earth, sand and gravel on a street) is the room's floor on EVERY terrain, in place of the terrain's paint, wherever a texture for it
 exists. Written by the bake as room_floors.json (one writer: this module, at the start of world_bake.py's planes stage, beside the
-sites and the play zones); the game only reads it (src/runtime/rooms/room_floors.gd) and lays the floor as the record says: it decides
+sites and the play zones); the game only reads it (src/shared/rooms/room_floors.gd) and lays the floor as the record says: it decides
 no floor of its own (the terrain-gated floor_kind / street gating of RoomMaterials is deleted; tests/test_room_floors.py forbids it).
 
 One reader of the words: stated_floor() below reads the readings' materials row (the census, bake/tools/materials_census.py, and this
@@ -38,6 +38,8 @@ from bake.shared.mapxml import read_map
 from bake.shared.paths import ROOT
 
 FILE = "room_floors.json"
+KIND = "room_floor"
+BY = "land.room_floor"
 KINDS_FILE = os.path.join(ROOT, "data", "floor_kinds.json")
 REGIONS = os.path.join(ROOT, "data", "overlays", "regions.json")
 BUILT = look.BUILT_FLOORS
@@ -151,3 +153,13 @@ def write(map_path, shell_rooms, out, say=print):
         ", ".join("%s %d" % kv for kv in sorted(document["census"].get("left", {}).items())) or "none"))
     return document
 
+
+def put(store, document):
+    names = {str(room): str(name) for room, name in document.get("rooms", {}).items()}
+    with store.tx() as tx:
+        for room, name in names.items():
+            tx.put(KIND, room, name, BY)
+        for room in tx.keys(KIND):
+            if room not in names:
+                tx.remove(KIND, room, BY)
+        return dict(tx.puts)

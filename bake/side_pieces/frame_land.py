@@ -52,7 +52,9 @@ floor, sky, terrain, water kind by the words and the world's water the room open
   bank           every body's shore is a bank, not a step (the sea's from lay_sea(), a river's or a lake's from make(), R4): the bed rises from BED under the level BANK points out to just under it at the shore,
                  and the open land past the shore falls to the level over BANK points (bank()), all under one sea sheet.
   faces          a drop of FACE_DROP or more from a point to its neighbour gives the higher point the face's family (bake/planes/face_kinds.py
-                 edge_kind() of the two rooms the points hold or took their height from, with the water beside it)
+                 edge_kind() of the two rooms the points hold or took their height from, with the water beside it); every dry open point
+                 with no such drop has the family a face cut there would have (ground_faces(): edge_kind() of the room it took its height
+                 from alone, none past every room's reach), because the client cuts the land under a drawn room or plot (FIX.1656)
 
 frame_land.bin (the bake's world pack; the client's src/runtime/world/frame_land.gd reads it, step C):
   b"Z" + zstd(raw) (b"D" + zlib(raw) where zstd is missing); raw = b"FLND" + u32 header length + the header (json, utf-8) + the points
@@ -65,7 +67,7 @@ frame_land.bin (the bake's world pack; the client's src/runtime/world/frame_land
   a frame's points: wide * PER columns by deep * PER rows, row 0 the north (the same points as side_pieces.Ground and side_frames.flat_ground():
   point (j, i) at the lattice's x = west + (i + 0.5) / PER, y = north + 1 - (j + 0.5) / PER, a cell c spanning [c, c + 1)), planes one after
   another from `offset` (bytes into the points): height i16 (hundredths of a unit, the frame's own units: storey * LEVEL_HEIGHT + floor), kind
-  u8 (KINDS), face u8 (0 none, else 1 + face_kinds family: ROCK 1, CLAY 2, SANDSTONE 3, ICE 4, BANK 5, CHALK 6), water u8 (0 dry, else a
+  u8 (KINDS), face u8 (0 no stated land, else 1 + face_kinds family: ROCK 1, CLAY 2, SANDSTONE 3, ICE 4, BANK 5, CHALK 6), water u8 (0 dry, else a
   body's id), storey i8 (storey_plane(): the storey of the room the point took its height from; the client cuts the land at the storey
   shown).
 
@@ -133,6 +135,12 @@ class Land:
         self.west, self.north, self.wide, self.deep = west, north, wide, deep
         self.height, self.kind, self.face, self.water, self.storey = height, kind, face, water, storey
         self.base, self.bodies, self.storeys, self.shell = base, bodies, storeys, shell
+
+    def stands_at(self, x, y):
+        row, column = math.floor((self.north + 0.5 - y) * PER), math.floor((x + 0.5 - self.west) * PER)
+        if not (0 <= row < self.height.shape[0] and 0 <= column < self.height.shape[1]):
+            return False, -math.inf
+        return int(self.kind[row, column]) in (ROCK, SHELL), float(self.height[row, column])
 
     def at_points(self, west, north, shape):
         """The land's heights on another grid of the same lattice (side_frames.flat_ground()'s: its first cell `west`, `north`, `shape` points),
@@ -531,7 +539,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
                                     for segments in courses_beyond) if banded is not None]
     dug = frame_earthworks.lay(works, rows, rects, tops, footing, ways, kind, height, water, px, py, (ROCK, SHELL)) if works else None
     lay_faces(faces or {}, rows, rects, tops, kind, height, px, py)
-    fam = faces_of(height, water, source, order, facts, rows, described)
+    fam = ground_faces(faces_of(height, water, source, order, facts, rows, described), kind, water, source, order, facts, rows)
     cliffs = np.zeros(shape, bool)
     for _, cliff in filled:
         cliffs |= cliff
@@ -1205,13 +1213,8 @@ def sea_mask(folder):
     return sea_cells.read_sea_mask(folder, spec), box, sea_cells.mask_texels_per_cell(meta)
 
 
-def faces_of(height, water, source, order, facts, rows, bodies):
-    """face u8 of each point: 1 + face_kinds family of the largest drop of FACE_DROP or more to a neighbour, 0 none."""
-    shape = height.shape
-    out = np.zeros(shape, np.uint8)
-    most = np.zeros(shape)
-    kind_of = {b["id"]: b["kind"] for b in bodies}
-    cache = {}
+def room_reader(order, facts, rows):
+    """A function of a room's index in `order` (-1: none, None) giving its face_kinds.Room, each read once."""
     rooms = {}
 
     def room(k):
@@ -1223,6 +1226,42 @@ def faces_of(height, water, source, order, facts, rows, bodies):
             rooms[k] = fk.Room(rid, f.get("terrain") or row_field(rows[rid], "terrain"), f.get("text") or "", bool(f.get("deathtrap")), False, {},
                                f.get("region") or "", f.get("name") or "")
         return rooms[k]
+    return room
+
+
+def ground_faces(fam, kind, water, source, order, facts, rows):
+    """`fam` with the family a face cut there would have (fk.edge_kind() of the point's source room alone, no drop, no water) on every dry
+    open point that has no face yet: the game cuts the land under a drawn room or plot (FrameLand.make()) and that face is the point's
+    own land's. A point with a face, a room, rock, water or shell keeps what it has."""
+    out = fam.copy()
+    bare = (fam == 0) & (kind == OPEN) & (water == 0)
+    if not bare.any():
+        return out
+    room = room_reader(order, facts, rows)
+    for k in np.unique(source[bare]).tolist():
+        out[bare & (source == k)] = 1 + fk.edge_kind(room(k), None, None)[0]
+    return out
+
+
+def drop_points(height):
+    """The points that stand FACE_DROP or more above a neighbour: where a drop is (the points faces_of() tags by their own drop)."""
+    out = np.zeros(height.shape, bool)
+    across, down = height[:, :-1] - height[:, 1:], height[:-1, :] - height[1:, :]
+    out[:, :-1] |= across >= FACE_DROP
+    out[:, 1:] |= -across >= FACE_DROP
+    out[:-1, :] |= down >= FACE_DROP
+    out[1:, :] |= -down >= FACE_DROP
+    return out
+
+
+def faces_of(height, water, source, order, facts, rows, bodies):
+    """face u8 of each point: 1 + face_kinds family of the largest drop of FACE_DROP or more to a neighbour, 0 none."""
+    shape = height.shape
+    out = np.zeros(shape, np.uint8)
+    most = np.zeros(shape)
+    kind_of = {b["id"]: b["kind"] for b in bodies}
+    cache = {}
+    room = room_reader(order, facts, rows)
 
     for dj, di in ((0, 1), (1, 0), (0, -1), (-1, 0)):
         other = np.full(shape, np.nan)
@@ -1435,7 +1474,7 @@ def encode(lands, shells=None, ways=None):
                        "ways_out": {fid: [list(w) for w in found] for fid, found in sorted((ways or {}).items())},
                        "level_height": LEVEL_HEIGHT, "face_drop": FACE_DROP, "bed": BED, "kinds": list(KINDS), "families": list(fk.KINDS),
                        "record": "a frame's points (wide*per columns, deep*per rows, row 0 the north) from offset, planes: height i16 (/100, the frame's "
-                                 "units: storey*level_height + floor), kind u8 (kinds), face u8 (0 none, else 1 + families index), water u8 (0 dry, "
+                                 "units: storey*level_height + floor), kind u8 (kinds), face u8 (0 a point of no stated land: a room, rock, water or shell point; else 1 + families index, the face a drop or a cut there has), water u8 (0 dry, "
                                  "else a body's id), storey i8 (the storey of the room the point took its height from, the lowest where none); "
                                  "little endian. Optional cover_offset points at cover_codecs layer u8 per point", "frames": frames, "shell_reach": SHELL_REACH, "shells": planes,
                        "water_rules": WATER_RULES}, separators=(",", ":")).encode("utf-8")
@@ -1496,8 +1535,8 @@ def run(table, facts, folder=None, world_rooms=None, out=None, overlays_dir=None
 def census(lands):
     lines = ["frame land: %d frames" % len(lands)]
     for fid, land in sorted(lands.items()):
-        faces = int((land.face > 0).sum())
-        lines.append("  %s: %dx%d cells, storeys %s, base %.2f, %d face points, bodies %s" % (
+        faces = int(drop_points(land.height).sum())
+        lines.append("  %s: %dx%d cells, storeys %s, base %.2f, %d drop points, bodies %s" % (
             fid, land.wide, land.deep, land.storeys, land.base, faces, ", ".join("%s %s(%s)" % (b["kind"], b["level"], b["kind_by"]) for b in land.bodies) or "none"))
     return "\n".join(lines)
 

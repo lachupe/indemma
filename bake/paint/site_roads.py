@@ -61,8 +61,8 @@ def entrance(row, approach, half_width):
 
 
 def roads_into(sockets, rows, rooms, half_of):
-    """{frozenset({bed, room}): {"bed", "room", "way", "at", "out", "cell", "town"}} of every ROAD exit that is not HIDDEN from a room of the
-    land (`rooms`) into a laid site beside it whose entrance is proven. `half_of` {"road", "trail"}: a way's half width."""
+    """{frozenset({bed, room}): {"bed", "room", "way", "at", "out", "cell", "town"}} of every ROAD exit (or one the site's row says is a road,
+    its exit entry's `road`) that is not HIDDEN from a room of the land (`rooms`) into a laid site beside it whose entrance is proven. `half_of` {"road", "trail"}: a way's half width."""
     laid = {row["id"]: row for row in rows if row.get("laid") and row.get("bed")}
     out = {}
     for socket in sockets:
@@ -75,11 +75,12 @@ def roads_into(sockets, rows, rooms, half_of):
             approach = next((a for a in row["approaches"] if a["room"] == rid and not a["climb"]), None)
             if room is None or approach is None or direction not in ditch_spec.BEARING or socket_fit.stays_wall(socket.get("hidden"), rid, direction):
                 continue
-            if not any(d == direction and exit_rule.is_exit(flags) and "ROAD" in flags for d, _targets, flags in room["exits"]):
+            marked = entry.get("road") is True or any(d == direction and "ROAD" in flags for d, _targets, flags in room["exits"])
+            if not marked or not any(d == direction and exit_rule.is_exit(flags) for d, _targets, flags in room["exits"]):
                 continue
             if not proven(socket, row, rid, entry, approach["side"]):
                 continue
-            way = "road" if room["terrain"] == "ROAD" else "trail"
+            way = "road" if room["terrain"] == "ROAD" or entry.get("road") is True else "trail"
             at = entrance(row, approach, half_of[way])
             out[frozenset((row["bed"], rid))] = {"bed": row["bed"], "room": rid, "way": way,
                                                  "at": [round(v, 4) for v in at], "out": list(approach["out"]), "cell": [int(round(v)) for v in row["centre"]],

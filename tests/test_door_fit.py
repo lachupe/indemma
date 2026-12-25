@@ -10,8 +10,10 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from tools import door_fit  # noqa: E402
-from tools import doorway_openings  # noqa: E402
+from tools import (
+    door_fit,  # noqa: E402
+    doorway_openings,  # noqa: E402
+)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -104,14 +106,13 @@ class Form(unittest.TestCase):
         self.assertIn("arched leaf", door_fit.misfit(square, edge2), "a wrong form never waits")
 
     def test_a_cut_the_side_stage_makes_is_never_an_arch(self):
-        """The edge step chose the leaf's form for a square cut before the cut was made (WayOpening.fitted_leaf()): set_walls() refuses an
-        arched cut, which would hang a board in an arch."""
         from bake.ways import way_records
         key = "1:east|2:west"
         row = {"key": key, "faces": {"a": {"room": "1"}}, "leaf": {"kind": "plank", "size": [1.2, 2.2]}, "drawer": "way_object"}
-        with self.assertRaises(ValueError):
-            way_records.set_walls({"sides": {"rows": {key: row}}}, {key: {"faces": {}, "hinge": None,
-                                                                         "opening": {"width": 2.0, "height": 3.0, "shape": "arch"}}})
+        way_records.set_walls({"sides": {"rows": {key: row}}}, {key: {"faces": {}, "hinge": None,
+                                                                     "opening": {"width": 2.0, "height": 3.0, "shape": "arch"}}})
+        self.assertEqual(row["opening"]["shape"], "open")
+        self.assertEqual(door_fit.misfit(row, {}), "")
 
     def test_a_way_with_no_opening_on_its_record_is_unowned(self):
         self.assertEqual(door_fit.misfit(*made(piece=False)), "unowned")
@@ -260,6 +261,7 @@ class NoLeafInNothing(unittest.TestCase):
 
     def test_a_doors_way_is_never_the_interfaces(self):
         from unittest import mock
+
         from bake.side_pieces import side_city
         edges = [{"key": "1:east|2:west", "exit_a": True, "door": {"leaf": "thicket"}}, {"key": "3:east|4:west", "exit_a": True}]
         with mock.patch.object(side_city, "near_keys", return_value={"1:east|2:west", "3:east|4:west"}), \
@@ -326,6 +328,7 @@ class Cut(unittest.TestCase):
 
     def test_set_walls_writes_the_cut_once_and_the_leaf_fits_it(self):
         import copy
+
         from bake.ways import way_records
         doc = {"sides": {"rows": {self.ROW["key"]: copy.deepcopy(self.ROW)}}}
         cut = {"width": 4.0, "height": 4.15, "shape": "open", "depth": 0.6}
@@ -359,6 +362,7 @@ class Ratchet(unittest.TestCase):
 class Opening(unittest.TestCase):
     def made(self, x, y, role=0x80 | 1, edge=0):
         import numpy as np
+
         from bake.side_pieces import side_pieces_file
         rec = np.zeros(1, side_pieces_file.RECORD)
         rec["x"], rec["y"], rec["role"], rec["edge"] = int(x / 64.0 * 65535), int(y / 64.0 * 65535), role, edge
@@ -382,6 +386,7 @@ class Opening(unittest.TestCase):
 
     def laid(self, leaf, scale=1.0, h=0.08):
         import numpy as np
+
         from bake.side_pieces import side_pieces as sp
         g = sp.Geo("18548:south|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -3.0, 3.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 0.0}, 0.0, 16.0, True)
         rec = {"entrance": {"at": [8.0 + sp.PLAN_SHIFT, sp.PLAN_SHIFT], "width": 2.6, "type": "door", "state": "closed"}}
@@ -561,6 +566,97 @@ class LeafInOpening(unittest.TestCase):
             by_key = {e["key"]: e for e in json.load(handle).get("edges", [])}
         found = door_fit.leaf_offsets(rows, by_key)
         self.assertEqual(found, {}, sorted(found.items())[:10])
+
+
+class RingGateLeaf(unittest.TestCase):
+    LEAF = "house_parts/bree_line/iron-leaf"
+
+    def hung(self):
+        return {"path": "res://assets/%s.glb" % self.LEAF, "shade": 2, "size": [4.4, 4.48, 0.156], "offset": [1.0, 0.0, 0.0],
+                "leaves": [{"hinge": [-2.15, 0.0, 0.0], "axis": [0.0, 1.0, 0.0], "stretch": [1.0, 1.0, 1.0]},
+                           {"hinge": [2.15, 0.0, 0.0], "axis": [0.0, -1.0, 0.0], "stretch": [-1.0, 1.0, 1.0]}],
+                "stands": {"a": {"foot": 0.0, "out": -0.8, "turned": True}, "b": {"foot": 0.0, "out": 0.8, "turned": False}}}
+
+    def row(self, shape, depth=1.6):
+        opening = {"width": 4.4, "height": 4.48, "shape": shape, "depth": depth}
+        return {"drawer": "way_object", "key": "k", "opening": opening,
+                "leaf": {"kind": "iron_gate", "size": [4.4, 4.48], "hinge": "a", "opening": dict(opening), "hung": self.hung()},
+                "faces": {"a": {"room": "1", "window": {"width": 4.4, "height": 4.48, "depth": depth}},
+                          "b": {"room": "2", "window": {"width": 4.4, "height": 4.48, "depth": depth}}}}
+
+    def edge(self):
+        return {"doorway": {"piece": "gate", "file": "wallkits/mannish/gate", "drawn": "wallkits/mannish/gate",
+                            "opening": {"width": 2.75, "height": 3.4, "shape": "arch", "depth": 1.3}}}
+
+    def test_the_hung_model_is_the_leaf_drawn(self):
+        self.assertEqual(door_fit.drawn(self.row("arch"))[1:], (self.LEAF, True))
+
+    def test_an_arched_leaf_model_hangs_in_an_arched_cut_only(self):
+        self.assertEqual(door_fit.misfit(self.row("arch"), self.edge()), "")
+        self.assertIn("arched leaf", door_fit.misfit(self.row("open"), self.edge()))
+
+    def test_the_leaf_stands_in_the_cut_not_in_the_edges_doorway_piece(self):
+        self.assertEqual(door_fit.leaf_offsets({"k": self.row("arch")}, {"k": self.edge()}), {})
+
+    def test_the_ring_cuts_the_form_of_the_leaf_model_it_hangs(self):
+        from types import SimpleNamespace
+
+        from bake.edges import doorway_openings
+        from bake.side_pieces import city_ring
+        for name, measured in doorway_openings.leaves().items():
+            want = "arch" if measured["shape"] == "arch" else "open"
+            self.assertEqual(city_ring.hung_shape(SimpleNamespace(leaf=name)), want, name)
+        self.assertEqual(city_ring.hung_shape(SimpleNamespace(leaf="house_parts/none/unmeasured")), "open")
+
+    def test_every_assemblys_hung_leaf_is_measured(self):
+        from bake.edges import doorway_openings
+        from tools import doorway_openings as measure
+        for name in sorted(measure.assembly_leaves()):
+            self.assertIn(name, doorway_openings.leaves(), "%s hangs in a ring gate and has no measured form" % name)
+
+    def test_set_walls_keeps_an_arched_cut_for_a_hung_leaf_and_opens_it_for_any_other(self):
+        from bake.ways import way_records
+        key = "1:east|2:west"
+
+        def stamp(hung):
+            row = self.row("open")
+            row["key"] = key
+            row["leaf"].pop("hung")
+            answer = {"faces": {f: {"wall": "course:town_wall", "depth": 1.6, "cover": None} for f in "ab"}, "hinge": "a",
+                      "opening": {"width": 4.4, "height": 4.48, "shape": "arch", "depth": 1.6}}
+            if hung:
+                answer["hung"] = self.hung()
+            way_records.set_walls({"sides": {"rows": {key: row}}}, {key: answer})
+            return row
+
+        self.assertEqual(stamp(True)["opening"]["shape"], "arch")
+        self.assertEqual(stamp(False)["opening"]["shape"], "open")
+
+
+class LeafOutline(unittest.TestCase):
+    def board(self, x0, x1, y0, y1):
+        import numpy as np
+        a, b, c, d = (x0, y0, 0.0), (x1, y0, 0.0), (x1, y1, 0.0), (x0, y1, 0.0)
+        return np.array([[a, b, c], [a, c, d]])
+
+    def test_a_flat_top_with_one_uneven_row_is_square(self):
+        import numpy as np
+
+        from tools import doorway_openings
+        tris = np.concatenate([self.board(0.0, 2.6, 0.0, 4.8), self.board(0.0, 0.7, 4.8, 4.9)])
+        self.assertEqual(doorway_openings.leaf_outline(tris)["shape"], "square")
+
+    def test_a_closing_crown_is_arched(self):
+        import numpy as np
+
+        from tools import doorway_openings
+        body = [self.board(0.0, 2.0, 0.0, 3.0)]
+        crown = [self.board(0.095 * (i + 1), 2.0 - 0.095 * (i + 1), 3.0 + 0.1 * i, 3.1 + 0.1 * i) for i in range(10)]
+        self.assertEqual(doorway_openings.leaf_outline(np.concatenate(body + crown))["shape"], "arch")
+
+    def test_a_plain_board_is_square(self):
+        from tools import doorway_openings
+        self.assertEqual(doorway_openings.leaf_outline(self.board(0.0, 1.4, 0.0, 2.7))["shape"], "square")
 
 
 if __name__ == "__main__":

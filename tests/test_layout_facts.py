@@ -69,7 +69,7 @@ class ALegendsHomeInAPlace(unittest.TestCase):
     def house(self, patch, around, hand=None, words=""):
         world = SimpleNamespace(resolve=lambda rid: patch, people=SimpleNamespace(kit_culture=lambda rid: "elven"),
                                 overlay=SimpleNamespace(data={"rooms": hand or {}}), _wears={},
-                                sky=SimpleNamespace(look_sky=lambda rid: "roofed"),
+                                sky=SimpleNamespace(look_sky=lambda rid: "roofed"), up_a_tree=lambda rid: False,
                                 catalogue=SimpleNamespace(field=lambda rid, name, fallback="": {"terrain": "INDOORS", "description": words}.get(name, fallback)),
                                 layout=SimpleNamespace(spaces_round=lambda rid: ["space:home", *around], house=lambda rid: [rid],
                                                        space_of=lambda rid: "space:home", space_walls=lambda rid: ""))
