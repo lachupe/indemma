@@ -1218,6 +1218,11 @@
 			"curated": true,
 			"note": "hand entry, 2026-09-30 (the bridge survey, bridge looks: \"names/descriptions saying stone, marble, white, gleaming, iron, gilded, rope, log/trunk should pick the matching variant\", the user): marble, 'A High, White Bridge' with carved banisters. Was: read from the room's words: a wooden bridge, west-east, over open air. White bridge with carved banisters (a marble harp stands on it), likely white stone but material not stated; continues east as The Curving Bridge, 'down' leads to the High Garden below."
 		},
+		"mume:243347": {
+			"look_sky": "open",
+			"curated": true,
+			"note": "hand entry (FIX.1700): The Curving Bridge (105229), the east half of A High, White Bridge (105228) and its open sky: a bridge with hedges for banisters, \"the bridge curves several times to the left and to the right\" and ends \"at a small, flowered platform\"; no roof is told. Its terrain is INDOORS only, which the rules read as roofed and walled. The look alone (`look_sky`): its `sky` stays as the rule has it, so no space, frame or found entry moves; drop this entry to undo."
+		},
 		"mm:17859": {
 			"environment": "interior",
 			"curated": true,
