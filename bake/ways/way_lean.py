@@ -114,7 +114,7 @@ def toward_words(ctx, rid, direction, anchor, doorways, depths, above, other, fr
     name = str(ctx.told(rid, direction).way.get("side", ""))
     if name not in presentation.SIDES or above[presentation.SIDES.index(name)] <= 0.0:
         return anchor
-    limits = [max(depth, limit) for depth, limit in zip(depths, above)]
+    limits = [max(depth, limit) for depth, limit in zip(depths, above, strict=True)]
     moved = moved_against(anchor, direction, presentation.SIDES.index(name), doorways, limits, other, frame)
     return moved if moved and not ctx.in_passage(rid, direction, moved) else anchor
 
