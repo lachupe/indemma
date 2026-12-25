@@ -1,11 +1,13 @@
 ---
 id: "FEAT.130"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/miniatures"
 legacy_id: "FEAT.130"
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.130 — Miniatures final steps: the ledges on their slopes, Slopes of Caradhras a room, the walk, retiring the seat
@@ -68,3 +70,9 @@ Blockers / unverified: FIX.303 is another session's branch (none alive on 2026-1
 ## Refresh 2026-12-22
 
 Step 1 is done: FIX.303 (the warp fitted to moved rooms) and MAPEDIT.140 are both done, and the blocker line goes with them. Start at step 2, the ledges.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

@@ -1,11 +1,13 @@
 ---
 id: "FEAT.251"
 kind: "feature"
-status: "parked"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.251 — Kits study 2: parked items
@@ -50,3 +52,9 @@ Implemented: nothing; record only
 Validation: none yet
 Next action: pick up when unblocked; claim with tools/claim.sh
 Blockers / unverified: parked: waits for the user's decision per item
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

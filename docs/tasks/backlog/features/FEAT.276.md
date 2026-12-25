@@ -1,11 +1,13 @@
 ---
 id: "FEAT.276"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.276 — S5 Instance icons and miniatures built from the reading's parts (several huts, pen, palisade, ruins), not one stock model
@@ -35,3 +37,9 @@ Implemented: nothing yet
 Validation: none yet
 Next action: count multi-part readings drawn as one model
 Blockers / unverified: none; evidence is from the user's walk and not yet re-checked on main
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

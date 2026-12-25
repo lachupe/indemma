@@ -1,11 +1,13 @@
 ---
 id: "FEAT.242"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.242 — Troll kit: five pieces and a taller doorway for troll-built rooms
@@ -42,3 +44,9 @@ Implemented: nothing; record only
 Validation: none yet
 Next action: pick up when unblocked; claim with tools/claim.sh
 Blockers / unverified: depends on feat/builder-kits landing; troll models (row 6) from Model generation
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

@@ -1,11 +1,13 @@
 ---
 id: "FEAT.352"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.352 — Rooms beside a city-scale special place keep back from its walls (Fornost first)
@@ -29,3 +31,9 @@ Pictures of the rooms around Fornost from the play view; a gem-bake rule check t
 ## Decisions and evidence
 
 - Waits on the new Fornost model (gem.fornost was removed in fix/gems-s1122i; the Hi3D tile was rejected).
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

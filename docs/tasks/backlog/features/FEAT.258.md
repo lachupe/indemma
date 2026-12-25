@@ -1,11 +1,13 @@
 ---
 id: "FEAT.258"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.258 — Instance land 1: the Grey Havens coast (waterfront records and flow, side intents and hand water bodies, frame sea only inside bodies)
@@ -63,3 +65,9 @@ Implemented: nothing yet
 Validation: none yet
 Next action: step 1, the waterfront mapping and the flow precedence
 Blockers / unverified: none
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

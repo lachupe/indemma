@@ -1,11 +1,13 @@
 ---
 id: "FEAT.255"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.255 — Landmark models over a group of rooms: one model draws several rooms, walked on and under (the Great Causeway first)
@@ -60,3 +62,9 @@ Blockers / unverified: FEAT.230 first; the user's word before generating prompt 
 ## Dependency taken from this record's own text, needs the single-room seat first (2026-12-25)
 
 Depends on: FEAT.230
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

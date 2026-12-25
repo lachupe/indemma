@@ -1,11 +1,13 @@
 ---
 id: "FEAT.224"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "rooms/caves"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.224 — A cave mouth on flat ground stands in a raised hill or rock with the cave as an instance behind (replaces T13's hole in a ring of boulders)
@@ -92,3 +94,9 @@ Its 10 unlanded commits held against origin/main 0e093fea0. None is carried; the
 ## Refresh 2026-12-22
 
 The raised hill with an entrance on flat ground is built by FIX.1173 (landed 8cfaff737d, 2026-12-17, unverified) under ADR 0401. Left here: underground miniatures as instances, and the four hidden doors.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

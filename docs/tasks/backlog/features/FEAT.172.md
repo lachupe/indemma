@@ -1,11 +1,13 @@
 ---
 id: "FEAT.172"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.172 — An L-shaped house as an instance's way in, along two sides of a room (a stable yard's buildings)
@@ -40,3 +42,9 @@ Blockers / unverified: none
 Review round 1 (the user, 2026-10-31, on the batch's review picture of the Wagon Trail 113719): "That's not how i wanted the houses to look. I want it to look like russian letter "Г". To occupie western and norther corners and be connected": ONE building, one wing along the room's north side and one along its west side, joined at the north-west corner; the rest of the room open. The stand-in drawn now (a small single house box north-west of the trail) is not it. MAPEDIT.229 stays open until this model exists.
 
 Model request: `building:gamma-house-way-station` (new, P1) in docs/model-requests.md (2026-11-15)
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

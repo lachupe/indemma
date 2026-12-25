@@ -1,11 +1,13 @@
 ---
 id: "FEAT.170"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.170 — Rooms up in a tree and tree-top outposts: a tree model one climbs into, as an instance's way in
@@ -40,3 +42,9 @@ Blockers / unverified: none
 ## Map-edit package 2026-12-21
 
 111024 (INDOORS) and 112597 (TUNNEL) are tree houses by their words and have an empty `tree_model`. Read: the rule of FIX.1120 and FIX.1314 asks for an outdoor room up a tree. The map-edit package of 2026-12-21 stands both by hand (MAPEDIT.206, 262). Wanted: a roofed room up a tree whose words name a tree house gets one at its way, so that both look the same with the hand rows dropped.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

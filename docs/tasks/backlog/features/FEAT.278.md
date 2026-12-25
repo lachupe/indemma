@@ -1,11 +1,13 @@
 ---
 id: "FEAT.278"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.278 — S8 City holes: filler buildings in the empty cells inside a city block, in the city's culture and state
@@ -41,3 +43,9 @@ Blockers / unverified: none; evidence is from the user's walk and not yet re-che
 MAPEDIT.580, west of 13303 in Ost-in-Edhil. The user: "literally every hole" in the 3x3 block gets a filler house in ruined elven stone, at the size of the houses there. No hand layer can put a building in a cell with no room, so it waits for this feature.
 
 Capture lines: `ost-in-edhil:13303:orbit:270:0.7:80`
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

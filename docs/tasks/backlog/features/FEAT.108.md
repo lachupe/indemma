@@ -1,11 +1,13 @@
 ---
 id: "FEAT.108"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.108"
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.108 — Generated door leaves for Portals and special entrance models
@@ -83,3 +85,9 @@ Proposed TODO / changelog text: <outcome, reason and remaining check>
   and height, centred, on its floor); `CaveMouth.shut()` and `PortalIcon.inset_leaf()` use it; test `tests/cave_mouths_smoke.gd` `leaves_fit()`. Not done: generated
   leaves (hinge side, double leaves above about 1.6 m, family material and thickness, arched tops), B (door state) and C (special models) stay open; the Meshy
   shut-door leaves (`CaveMouth.LEAF_PIECES`) keep their own uniform stretch inside their rough frames.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

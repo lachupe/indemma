@@ -1,11 +1,13 @@
 ---
 id: "FEAT.263"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.263 — Instance land 6: dressing frame land from existing props, then the re-capture and re-grade
@@ -47,3 +49,9 @@ Blockers / unverified: none
 ## Dependency taken from this record's own text, whole ticket (2026-12-25)
 
 Depends on: FEAT.262
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

@@ -1,11 +1,13 @@
 ---
 id: "FEAT.304"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.304 — A better city gate model: a gatehouse that sits in the ring line and reads solid from the play camera
@@ -46,3 +48,9 @@ Blockers / unverified: the model.
 ## Carried from FIX.540 (2026-12-11)
 
 The user's acceptance of 2026-11-17 on FIX.540: "I wanted at least tbad north one, but none of the gates has it". The check for this ticket includes Tharbad north 11215: its gatehouse (kept by `GATEHOUSE_KEPT`) must be visible and solid in the picture check, whatever the new model does for the other gates.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

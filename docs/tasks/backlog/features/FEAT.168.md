@@ -1,11 +1,13 @@
 ---
 id: "FEAT.168"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.168 — A Portal look drawn on a rock or wall face: an instance's way in as an opening in a cliff, hill or monolith, not a free-standing model
@@ -41,3 +43,9 @@ Blockers / unverified: none
 ## Refresh 2026-12-22
 
 Its three sources are done: MAPEDIT.194, 225 and 226. ADR 0401 (a cave mouth gets a proper entrance) now decides the general case. Left: any way in at a cliff that ADR 0401 does not cover; if none is named, close.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

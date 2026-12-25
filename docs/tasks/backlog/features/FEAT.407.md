@@ -1,11 +1,13 @@
 ---
 id: "FEAT.407"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.407 — Rivendell's house kit: white stone and pale wood walls with porches, balconies and vines; white tile roofs, dark wood on pavilions
@@ -101,3 +103,9 @@ Rivendell's upper storeys (rooms over 8010) wear the look timber from their read
 ## Note 2026-12-22
 
 2026-12-22: order for Rivendell by the user: first FEAT.733 (the valley), then the great house (white stone shell, wooden heart), its green (climbing plants on stone: 13 % of built rooms against 3 % in the Grey Havens; the user: 'I recall there shouldbe more green used then in grey havens').
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

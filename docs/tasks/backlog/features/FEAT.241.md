@@ -1,11 +1,13 @@
 ---
 id: "FEAT.241"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.241 — Elven ruined kit: cracked walls and the ruined house wall for Ost-in-Edhil's House of the Mirdain and Celebrimbor's palace
@@ -48,3 +50,9 @@ Blockers / unverified: depends on feat/builder-kits landing; ruined models (rows
 ## The user, 2026-12-25
 
 "Add ost-in-edhil to the list": the whole ruined city goes on House kit's list (FEAT.633) among the cities, before the Blue Mountains. This ticket's ruined elven walls are its first part.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

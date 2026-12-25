@@ -1,11 +1,13 @@
 ---
 id: "FEAT.151"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.151"
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.151 — Ruins and architecture kits: one RuinBuilder (damage profiles, cell-crossing runs, broken kit variants), generated first, a short Meshy list (K1-K11)
@@ -78,3 +80,9 @@ Next action: K1, then K2's first three generated ruins for the user's look.
 ## Refresh 2026-12-22
 
 The list above is older than FEAT.682 (ruin walls and rubble as models, landed 2026-12-20) and ADR 0384 (city houses). K1 as a builder of ruins from code is no longer the first step. Left: which pieces with damage the models do not cover.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

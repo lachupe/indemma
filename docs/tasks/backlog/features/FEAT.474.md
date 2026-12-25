@@ -1,11 +1,13 @@
 ---
 id: "FEAT.474"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.474 — One catalogue for every building model: TownKit and SmialModel house files get imported_pieces rows (FIX.797 3c-2 B)
@@ -52,3 +54,9 @@ Implemented: nothing; filed.
 Validation: none yet
 Next action: measure each TownKit/SmialModel house file (tools/gem_spec.py) and write its imported_pieces row.
 Blockers / unverified: whether TownKit's loaders can read imported_pieces without FEAT.399's retirement first.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

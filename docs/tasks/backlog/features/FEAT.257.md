@@ -1,11 +1,13 @@
 ---
 id: "FEAT.257"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.257 — Instance land: three bands per frame (own rooms, a baked 6-cell near band, a game-made far backdrop), from the frame's own words
@@ -60,3 +62,9 @@ Implemented: nothing yet
 Validation: none yet
 Next action: FEAT.258 first, after fix/frame-land-cell lands
 Blockers / unverified: none
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

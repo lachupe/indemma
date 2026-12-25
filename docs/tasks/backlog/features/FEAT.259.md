@@ -1,7 +1,7 @@
 ---
 id: "FEAT.259"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
@@ -11,6 +11,8 @@ topic_plan: "docs/plan/visuals-track.md"
 fast_check: "Round-trip mixed ground and compare a slope with a retaining wall in the mesh fixture"
 deep_check: "Rebake and compare street edges, footing, storeys and fallback in both cities"
 track: "House kit track"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.259 — City terrain between rooms and beyond streets in Tharbad and Ost-in-Edhil
@@ -55,3 +57,9 @@ clipmap is not reusable (another lattice, world-box textures).
 ## Refresh 2026-12-22
 
 "Open for implementation" is out of date: slices landed on 2026-12-20 (ace0344461, 7bd9832dfd), also for FEAT.260 (city rivers and banks). Next: compare the acceptance with the current bake and list what is left.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

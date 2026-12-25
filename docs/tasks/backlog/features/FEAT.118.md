@@ -1,11 +1,13 @@
 ---
 id: "FEAT.118"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/height-field"
 legacy_id: "FEAT.118"
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.118 — Miniatures as rooms of the bake at their own heights: open ground first, then every unstacked outdoor room
@@ -226,3 +228,9 @@ Moves 6 rooms: 113193 Dry Gulch, 97983 At a Cliff, 17263 Before the Top of the H
 22650 The Valley Edge, each to 8 over its lower room. Trial (storage/tmp/f118p2/climb, the P2 code plus this): `--verify` exit 0. Each place is now
 a face with its climb drawn on it, with no stone pen, boulder ring or flat stair (storage/tmp/dg/cmp-{trial,climb}/).
 Unverified: the ledges are flat-topped blocks with straight faces on their rect's lines (the land room's block); walk them.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

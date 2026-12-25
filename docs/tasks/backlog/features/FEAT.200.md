@@ -1,11 +1,13 @@
 ---
 id: "FEAT.200"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/landmarks"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.200 — Settlements: cities and villages as icons that own their walls, gates and entrances; one classification of cities, villages, miniatures and instances; how to place them (Rivendell first)
@@ -88,3 +90,9 @@ Bree landed (gem.bree, the hedge and dike ring, LH.5 round 7, the street heights
 - Inside (117094, 117064, 117672, 117707 eyes): streets and houses stand together (no house below its street), but the
   street views do not show the climb readably; 117707-eyes180 has a slanted roof slab hanging in the air over the wall at
   the right (to check: a raised house's kit roof). The plain kit houses on sand are the instance's look from before.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

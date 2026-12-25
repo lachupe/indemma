@@ -1,11 +1,13 @@
 ---
 id: "FEAT.231"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bake/instances"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.231 — Instance land: every instance with storeys gets its own ground and water from the bake
@@ -120,3 +122,9 @@ Next action: land with an edges+sides release bake (one --verify first, per Vali
 2026-11-13: floorless instance rooms (12815 and the room south) are FIX.480; check there whether instance land is the cause.
 
 Related 2026-12-11: MAPEDIT.1395 (Under the Bridge 11595) asks to be reminded to work on the instance terrain, including the wall at an instance entrance that "looks silly".
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

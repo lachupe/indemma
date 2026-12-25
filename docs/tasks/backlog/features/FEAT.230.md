@@ -1,11 +1,13 @@
 ---
 id: "FEAT.230"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.230 — Model seats: the land shaped to a whole model's level pad (Weathertop's crown, towns, Rivendell)
@@ -66,3 +68,9 @@ Implemented: nothing; ticket only
 Validation: none yet
 Next action: after the Weathertop trial (step 1) is seen by the user, design the schema fields and the bake's seat plate
 Blockers / unverified: the user's word to start; P1.8's hill rules
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

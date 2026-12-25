@@ -1,11 +1,13 @@
 ---
 id: "FEAT.243"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.243 — Dark orc camp set: black tent, hides on poles, crooked stake wall and gate, skull poles, log benches
@@ -47,3 +49,9 @@ Model request: `module:orc-palisade-crooked-banded-gate` (P2), `prop:log-bench-r
 ## Refresh 2026-12-22
 
 "When unblocked" no longer means feat/builder-kits: that branch of November is gone, and city houses follow ADR 0384 (roofed models and shared pieces). The models of rows 20 to 24 are still needed.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

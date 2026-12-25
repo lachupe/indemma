@@ -1,11 +1,13 @@
 ---
 id: "FEAT.178"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.178 — Models wanted: one list of buildings and icons the map needs but has no model for
@@ -483,3 +485,9 @@ Edit / owned layer entries: none yet. Decisions and evidence: 2026-10-24, FEAT.1
 The user, 2026-10-25: "12 portals will be done after 6th of november, when meshy subscription renews". Waits for the Meshy credits (about 2026-11-06).
 
 Triage 2026-11-07 (map-edit coordinator): another track's: portals/ways-in models FEAT.178.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

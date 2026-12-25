@@ -1,11 +1,13 @@
 ---
 id: "FEAT.202"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.202 — Dunlending hut look for INDOORS rooms: a round hut in place of the box shell and hip roof
@@ -38,3 +40,9 @@ Implemented: nothing yet
 Validation: none
 Next action: Choose where the INDOORS shell yields (MapRoof and the side builder) and draw made_hut_round there; capture 12998.
 Blockers / unverified: none
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.

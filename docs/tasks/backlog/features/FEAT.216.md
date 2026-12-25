@@ -1,11 +1,13 @@
 ---
 id: "FEAT.216"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/sides"
 renamed_from: []
 owner: "unassigned"
+user_word: {"quote": "Close", "day": "2026-12-25", "source": "in chat to Orga Small, 2026-12-25 (pasted cities and instances list)", "recorded_by": "927ad807-151c-5fc8-8bcf-b5815dc2ebac"}
+closed: "2026-12-25"
 ---
 
 # FEAT.216 — A miniature is seated, not fenced: it takes ~90% of its space, the bake joins the rim as terrain, no plate, no neighbour sides
@@ -106,3 +108,9 @@ Pictures:
 - <storage>/ticket-shots/2026-11-26-2004/FEAT.216/3973-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/batch-d gone (2026-12-01); back to the open pool.
+
+## Closed by the user, 2026-12-25
+
+> Close
+
+Source: in chat to Orga Small, 2026-12-25 (pasted cities and instances list). Recorded by 927ad807-151c-5fc8-8bcf-b5815dc2ebac.
