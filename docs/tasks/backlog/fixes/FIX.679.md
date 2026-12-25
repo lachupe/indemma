@@ -64,3 +64,7 @@ saw the dark flat slabs west of the shell), noon. If they are still there, find 
 ## Pictures of main 220527f020, 2026-12-25
 
 The two views asked for on 2026-12-17 (overview and play view of 110036, noon: r110036-over.png, r110036-play.png in storage/rented/results/tmp-shots-bugfix-main-1224-1224-235450-3940171/pics) show no dark flat wings and no outside water. The worker also found, checked by Bugfixing in world_terrain.gd, that the outdoor world is hidden while a space's frame is drawn, so the stream of 6326 cannot be drawn there. No code changed. Not photographed: 110035 and the look from the west. Proposed: close as no longer seen; needs someone other than Bugfixing to confirm.
+
+## Look 2026-12-25
+
+Not decided by the pictures of the 10:15 bake: see storage/topics/bugfixing-1224b/look-findings.md for what is still to be looked at.
