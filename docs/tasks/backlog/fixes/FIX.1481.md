@@ -5,11 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "945cc9a8-eb81-5f35-9327-70f9596533ec"
 verification: {"measurement": "after a start no water-showing land tile keeps a picture drawn before its levels were published (count at the end of the start); two captures of one list with far water in the first view agree (tools/capture_diff.py --threshold=0)"}
 topic_plan: "docs/plan/shader-track.md"
 fast_check: "a headless check that publishing levels queues the reached tiles again"
 deep_check: "two captures of one list on one commit with far water in the first view"
+implementers: ["945cc9a8-eb81-5f35-9327-70f9596533ec"]
+stage: "in-progress"
+branch: "fix/1481-1225"
+worktree: "mume3d-fix-1481"
+assignment: {"session": "945cc9a8-eb81-5f35-9327-70f9596533ec", "name": "945cc9a8-eb81-5f35-9327-70f9596533ec", "machine": "archalpha", "worktree": "mume3d-fix-1481", "branch": "fix/1481-1225", "started": "2026-12-25T10:01:11Z"}
 ---
 
 # FIX.1481 — A land tile drawn before the water levels are published keeps its old water: publishing the levels queues no redraw of the tiles it reaches
