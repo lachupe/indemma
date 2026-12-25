@@ -272,6 +272,7 @@ func dump_webs(ids: PackedStringArray) -> PackedStringArray:
 		if mesh.mesh != null and mesh.is_visible_in_tree() and not drawn_by_prop(mesh):
 			meshes.append(mesh)
 	var trees: Dictionary = {}
+	lines.append("webs: %d drawn surfaces to measure against" % meshes.size())
 	for id: String in ids:
 		var view: MapRoomView = app.window.views.get(id) as MapRoomView
 		if view == null:
@@ -289,7 +290,7 @@ func dump_webs(ids: PackedStringArray) -> PackedStringArray:
 func drawn_by_prop(node: Node) -> bool:
 	var up: Node = node
 	while up != null and up != app.window:
-		if up.has_meta("kind") or up.name == &"Figure" or up.name == &"figure":
+		if up.has_meta("item") or up.name == &"Figure" or up.name == &"figure":
 			return true
 		up = up.get_parent()
 	return false
