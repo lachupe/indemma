@@ -19045,6 +19045,26 @@
    "drawn_check": "tests/test_cave_domes.py (the built ceiling of a hall is measured: its height, its open smoke hole and the rock round it)",
    "ticket": "FEAT.776",
    "state": "open"
+  },
+  {
+   "id": "way.support",
+   "sees": "the timber posts and cap beam that hold a cave shell's framed opening, the piece its people's row chooses, and when hidden rock hides them",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/rooms.py:supports_of",
+   "record": "data/world/ways.json.gz#sides (support {piece, face}, at most one a side row; data/props/wall_kits.json supports by people)",
+   "readers": [
+    "bake/ways/shell_pieces.py:support_records",
+    "bake/ways/way_records.py:set_shell_supports",
+    "src/runtime/rooms/way_object.gd:support_node"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_supports.py"
+   ],
+   "drawn_check": "tests/test_cave_supports.py (the support table, record, placement and hidden-face rule are checked on made-up rows)",
+   "ticket": "FEAT.754",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

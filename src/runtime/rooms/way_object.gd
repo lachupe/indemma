@@ -12,12 +12,15 @@ const COVER_NODE: String = "WayCover"
 const LEAF_NODE: String = "WayLeaf"
 const LEAF_KIND: StringName = &"leaf"
 const FRAME_NODE: String = "WayFrame"
+const SUPPORT_NODE: String = "WaySupport"
 const HOLDER: String = "Ways"
 const LEAF_DEPTH: float = 0.12
 const DRAWER: String = "way_object"
 const GATE_LEAVES: Array[String] = ["field_gate", "timber_gate", "palisade_gate"]
 const SOFT_LEAVES: Array[String] = ["cloth", "curtain", "growth", "thicket"]
 const TIMBER: Color = Color(0.36, 0.24, 0.14)
+const SUPPORT_THICKNESS: float = 0.30
+const SUPPORT_CLEARANCE: float = 0.005
 
 var row: Dictionary = {}
 var face: String = "a"
@@ -457,7 +460,7 @@ func draw_state(open: bool, found: bool) -> void:
 	kept_back = false
 	_whole.clear()
 	for child: Node in get_children():
-		if child == label or child.name == FRAME_NODE:
+		if child == label or child.name == FRAME_NODE or child.name == SUPPORT_NODE:
 			continue
 		remove_child(child)
 		child.queue_free()
@@ -466,6 +469,9 @@ func draw_state(open: bool, found: bool) -> void:
 	var frame: Node3D = get_node_or_null(FRAME_NODE) as Node3D
 	if frame != null:
 		frame.visible = now != WALLED
+	var support: Node3D = get_node_or_null(SUPPORT_NODE) as Node3D
+	if support != null:
+		support.visible = now != WALLED and now != COVER
 	match now:
 		COVER:
 			fade_with_side(cover_node())
@@ -837,6 +843,66 @@ func frame_node(ground: Callable) -> void:
 		node.add_child(tower)
 	fade_with_side(node)
 
+func support_node() -> void:
+	if get_node_or_null(SUPPORT_NODE) != null:
+		return
+	var support: Dictionary = TypedRead.dict(row, "support")
+	if support.is_empty() or face != TypedRead.text(support, "face"):
+		return
+	var mesh: Mesh = NatureMeshes.installed(TypedRead.text(support, "piece"))
+	if mesh == null:
+		return
+	var box: AABB = mesh.get_aabb()
+	var sizes: Vector3 = box.size
+	if sizes.x <= 0.0 or sizes.y <= 0.0 or sizes.z <= 0.0:
+		return
+	var opening: Vector3 = window_size()
+	var width: float = opening.x
+	var height: float = opening.y
+	if width <= 0.0 or height <= 0.0:
+		return
+	var cross: float = SUPPORT_THICKNESS / maxf(sizes.x, sizes.z)
+	var post_scale := Vector3(cross, height / sizes.y, cross)
+	var z_offset: float = 0.0
+	var leaf: Dictionary = row.get("leaf", {}) if row.get("leaf") is Dictionary else {}
+	var leaf_kind: String = str(leaf.get("kind", "none"))
+	if leaf_kind != "none" and not leaf_kind.is_empty():
+		var leaf_face: String = hinge_of(row)
+		if leaf_face.is_empty() or not TypedRead.dict(row, "faces").has(leaf_face):
+			leaf_face = face
+		var leaf_window: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict(row, "faces"), leaf_face), "window")
+		var leaf_depth: float = TypedRead.num(leaf_window, "depth", opening.z)
+		var leaf_far: float = leaf_depth * 0.5 + thickness_of(row, leaf_face) * 0.5
+		var side_sign: float = 1.0 if leaf_face == face else -1.0
+		z_offset = side_sign * (leaf_far + SUPPORT_CLEARANCE + sizes.z * cross * 0.5)
+	var node := Node3D.new()
+	node.name = SUPPORT_NODE
+	add_child(node)
+	node.visible = shown != COVER and shown != WALLED
+	var post_basis := Basis.from_scale(post_scale)
+	for side: float in [-1.0, 1.0]:
+		var post := MeshInstance3D.new()
+		post.name = "Post%d" % (1 if side < 0.0 else 2)
+		post.mesh = mesh
+		post.transform = Transform3D(post_basis, Vector3(side * width * 0.5 - box.get_center().x * post_scale.x,
+				-box.position.y * post_scale.y, z_offset - box.get_center().z * post_scale.z))
+		node.add_child(post)
+	var beam_scale: float = width / sizes.y
+	var beam_basis := Basis(Vector3(0.0, -cross, 0.0), Vector3(beam_scale, 0.0, 0.0), Vector3(0.0, 0.0, cross))
+	var beam := MeshInstance3D.new()
+	beam.name = "Beam"
+	beam.mesh = mesh
+	beam.transform = Transform3D(beam_basis, Vector3(-beam_scale * box.get_center().y,
+			height - sizes.x * cross * 0.5 + cross * box.get_center().x, z_offset - cross * box.get_center().z))
+	node.add_child(beam)
+	var view: MapRoomView = room_view()
+	if view != null:
+		var skin: ShaderMaterial = view.kit_material(mesh)
+		for part: Node in node.get_children():
+			(part as MeshInstance3D).material_override = skin
+			part.set_meta("opaque_material", skin)
+	fade_with_side(node)
+
 func marker() -> Node3D:
 	var view: MapRoomView = room_view()
 	if view != null and view.get_node_or_null(RoomExits.WAY_OUT + direction()) != null:
@@ -852,6 +918,7 @@ func follow(catalogue: MapCatalogue, doors: Node, discovery: DiscoveryPolicy) ->
 	_catalogue = catalogue
 	_doors = doors
 	_discovery = discovery
+	support_node()
 	if _doors != null and _doors.has_method(&"watch"):
 		_watched = door_keys()
 		_doors.call(&"watch", self, _watched)

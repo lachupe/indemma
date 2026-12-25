@@ -1180,6 +1180,7 @@
     "cave_shell_ways": {
      "code": "cave_shell_ways",
      "data": [
+      "data/props/wall_kits.json",
       "data/props/way_shapes.json"
      ]
     }
@@ -1194,6 +1195,7 @@
     "bake.cave_shell.formations",
     "bake.cave_shell.frame_rule",
     "bake.cave_shell.frame_slice",
+    "bake.cave_shell.joins",
     "bake.cave_shell.masonry",
     "bake.cave_shell.mesh",
     "bake.cave_shell.outline",
@@ -1206,6 +1208,7 @@
     "bake.cave_shell.step",
     "bake.cave_shell.surface",
     "bake.cave_shell.tone",
+    "bake.cave_shell.untangle",
     "bake.cave_shell.ways",
     "bake.cave_shell.zones",
     "bake.play_zones"
