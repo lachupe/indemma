@@ -7,6 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 verification: {}
+track: "House kit track"
 ---
 
 # FIX.1689 — Cave rock with a named stone shows no tool marks: 481 of 1,312 hand-cut cave rooms look like plain natural rock
