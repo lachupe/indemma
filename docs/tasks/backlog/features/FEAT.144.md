@@ -389,3 +389,7 @@ State (frontmatter stays open, not done): the entrance epic reads finished but m
 ## Refresh 2026-12-22
 
 Restriction since 2026-12-17: ADR 0427, never a single archway anywhere. The free-standing arches in T2 and T8 and the line "free-standing arches wait for P2.2" are void; an arch needs wall on both sides.
+
+## Merged from FEAT.114 (2026-12-25)
+
+FEAT.114 is this ticket's T1 and is closed into it. What it held beyond T1: leaves for open-to-roofed and open-to-underground doors (its item 6). Its item 2 is gone from main (its 2026-12-22 refresh). FEAT.141 package 2 is the same work.
