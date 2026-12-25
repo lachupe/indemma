@@ -333,7 +333,7 @@ RELEASE_STEPS = {
     "9": Code(files=("bake/shared/manifest.py",), entry="bake.bake_inputs",
               reads=RELEASE_FILES + (("done", "*"),), writes=("manifest.json",)),
     "10": Code(sources=True, data=VERIFY_DATA, files=("tools/store_check.py", "bake/shared/manifest.py"), entry="bake.tools.verify",
-               reads=RELEASE_FILES + (("9", "*"), ("store", "far_packed.tile"), ("store", "land_place.tile"), ("store", "land_inputs.tile"), ("store", secret_walks.KIND)) + EDGE_PIECES + LAYOUT_PIECES + EARLIER_VERDICTS,
+               reads=RELEASE_FILES + (("9", "*"), ("store", "far_packed.tile"), ("store", "land_place.tile"), ("store", "land_inputs.tile"), ("store", secret_walks.KIND)) + tuple(("store", kind) for kind in FAR_RASTER_KINDS) + EDGE_PIECES + LAYOUT_PIECES + EARLIER_VERDICTS,
                writes=("verified.json",) + tuple(("store", kind) for kind in ("verify.code", "verify_verdict"))),
     "11": Code(always="writes data/world, outside the release", reads=RELEASE_FILES + (("9", "*"), ("10", "verified.json"))),
     "12": Code(files=("tools/store.sh",), always="pushes to the store, outside the release"),

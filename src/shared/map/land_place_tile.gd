@@ -23,6 +23,13 @@ var whole := PackedByteArray()
 static func square_corner(k: int) -> Vector2i:
 	return Vector2i(SQUARE_AT + SQUARE_STEP * (k & 1), SQUARE_AT + SQUARE_STEP * (k >> 1))
 
+static func webp_bytes(data: PackedByteArray, size: Vector2i, format: Image.Format) -> PackedByteArray:
+	var image := Image.new()
+	if image.load_webp_from_buffer(data) != OK or image.get_size() != size:
+		return PackedByteArray()
+	image.convert(format)
+	return image.get_data()
+
 static func webp(data: PackedByteArray, side: int) -> Image:
 	var image := Image.new()
 	if image.load_webp_from_buffer(data) != OK or image.get_width() != side or image.get_height() != side:

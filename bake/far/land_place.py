@@ -410,7 +410,7 @@ def tile_layers(drawn, palette, shown, way_a, way_b, look=accent_look):
     return layers
 
 
-def room_patch(key, drawn):
+def room_patch(key, drawn, codec=lpf.TONE_CODEC):
     if drawn.owner is None or drawn.near_bare is None:
         return None
     cx, cy = lpf.field_cells(*key)
@@ -424,7 +424,7 @@ def room_patch(key, drawn):
     owner = np.where((worst <= ROOM_SAME)[inverse], 0, drawn.owner).astype(np.uint8)
     if not owner.any():
         return None
-    return lpf.patch_of(lpf.ROOMS, 0, (0, 0, lpf.POINTS, lpf.POINTS), owner, drawn.near_bare, drawn.far_bare)
+    return lpf.rooms_patch_of(owner, drawn.near_bare, drawn.far_bare, drawn.near, drawn.far, codec)
 
 
 def pair_patches(key, pairs, stony, taken, blank):
@@ -514,7 +514,7 @@ def built(key, drawn, around, paint, ways, home, blank, pairs, minis, share_at, 
     shown = (shown_layers(key, around[0], lpf.SIDE), shown_layers(key, around[1], lpf.POINTS))
     way_a, way_b, taken = way_quadrants(paint, ways, drawn.stony, home, blank)
     base = tile_layers(drawn, palette, shown, way_a, way_b, look)
-    rooms = room_patch(key, drawn)
+    rooms = room_patch(key, drawn, codec)
     patches = ([rooms] if rooms else []) + pair_patches(key, pairs, drawn.stony, taken, blank) + mini_patches(key, minis, base, palette, shown, share_at, look)
     return lpf.tile_of(key[0], key[1], palette[0], palette[1], base, patches, codec, drawn.near)
 

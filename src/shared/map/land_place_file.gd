@@ -4,7 +4,7 @@ extends RefCounted
 const NAME: String = "land_place.bin"
 const WRITER: String = "python3 -m bake.far.land_place WORLD"
 const MAGIC: String = "LPLC"
-const VERSION: int = 2
+const VERSION: int = 3
 const HEAD: int = 64
 const TILE_ROW: int = 64
 const PATCH_ROW: int = 24
@@ -23,6 +23,7 @@ const KIND_MINIATURE: int = 2
 const KIND_ROOMS: int = 3
 const FRAME_AT: Array[int] = [0, 1, 2, 3, 5, 6]
 const ROOMS_RAW: int = SIDE * SIDE + LandPlaceTile.WHOLE * LandPlaceTile.WHOLE * 3 + SIDE * SIDE * 3
+const ROOMS_HEAD: int = 8
 const MINI_POINT: int = 185
 
 class Patch:
@@ -251,7 +252,8 @@ func decode(tile: Vector2i) -> LandPlaceTile:
 	var far: PackedByteArray = handle.get_buffer(row.far)
 	var cliff: PackedByteArray = handle.get_buffer(row.cliff)
 	var held: int = LAYERS if codec == 0 else FRAME_AT.size()
-	var raw: PackedByteArray = frame.decompress(held * LAYER_BYTES, FileAccess.COMPRESSION_ZSTD)
+	var raw: PackedByteArray = frame.decompress(held * LAYER_BYTES, FileAccess.COMPRESSION_ZSTD) if codec == 0 \
+			else LandPlaceTile.webp_bytes(frame, Vector2i(SIDE, held * SIDE), Image.FORMAT_RGBA8)
 	var out: LandPlaceTile = null
 	var frame_at: Array[int] = []
 	if codec != 0:
@@ -306,8 +308,21 @@ func composed(tile: Vector2i, laid: PackedInt32Array, lit: PackedByteArray) -> A
 
 func _body(handle: FileAccess, patch: Patch) -> PackedByteArray:
 	handle.seek(patch.offset)
-	var body: PackedByteArray = handle.get_buffer(patch.length).decompress(patch.raw, FileAccess.COMPRESSION_ZSTD)
+	var held: PackedByteArray = handle.get_buffer(patch.length)
+	var body: PackedByteArray = _rooms_body(held) if patch.kind == KIND_ROOMS else held.decompress(patch.raw, FileAccess.COMPRESSION_ZSTD)
 	if body.size() != patch.raw:
 		push_warning("LandPlaceFile: a patch of %s does not inflate to %d bytes and is not laid" % [_path.get_file(), patch.raw])
 		return PackedByteArray()
+	return body
+
+static func _rooms_body(held: PackedByteArray) -> PackedByteArray:
+	if held.size() < ROOMS_HEAD:
+		return PackedByteArray()
+	var near_at: int = ROOMS_HEAD + held.decode_u32(0)
+	var far_at: int = near_at + held.decode_u32(4)
+	if far_at > held.size():
+		return PackedByteArray()
+	var body: PackedByteArray = held.slice(ROOMS_HEAD, near_at).decompress(SIDE * SIDE, FileAccess.COMPRESSION_ZSTD)
+	body.append_array(LandPlaceTile.webp_bytes(held.slice(near_at, far_at), Vector2i(LandPlaceTile.WHOLE, LandPlaceTile.WHOLE), Image.FORMAT_RGB8))
+	body.append_array(LandPlaceTile.webp_bytes(held.slice(far_at), Vector2i(SIDE, SIDE), Image.FORMAT_RGB8))
 	return body

@@ -52,7 +52,8 @@ def mini_patch(rect=(0, 0, 3, 2)):
 def rooms_patch():
     owner = np.zeros((lpf.SIDE, lpf.SIDE), np.uint8)
     owner[10:20, 10:20] = 5
-    return lpf.patch_of(lpf.ROOMS, 0, (0, 0, lpf.POINTS, lpf.POINTS), owner, noise((lpf.WHOLE, lpf.WHOLE, 3), 11), noise((lpf.SIDE, lpf.SIDE, 3), 12))
+    near, far = noise((lpf.WHOLE, lpf.WHOLE, 3), 11), noise((lpf.SIDE, lpf.SIDE, 3), 12)
+    return lpf.rooms_patch_of(owner, near, far, 255 - near, 255 - far, 1)
 
 
 def tile(x, s, patches=(), codec=1):
@@ -102,14 +103,13 @@ class Form(unittest.TestCase):
 
     def test_a_file_cut_short_or_of_another_version_is_refused(self):
         data = lpf.pack_file([tile(0, 0, [pair_patch()])], WORDS, 1)
-        for wrong in (data[:-1], data[:80], data[:4] + b"\x01" + data[5:], data[:4] + b"\x03" + data[5:], b"XXXX" + data[4:]):
+        for wrong in (data[:-1], data[:80], data[:4] + b"\x01" + data[5:], data[:4] + b"\x02" + data[5:], b"XXXX" + data[4:]):
             with self.assertRaises(ValueError):
                 lpf.read_file(wrong)
 
     def test_every_frame_holds_the_checksum_of_its_contents(self):
         held = tile(0, 0, [pair_patch()])
-        for frame in (held.frame, held.patches[0].frame):
-            self.assertTrue(frame[4] & 4)
+        self.assertTrue(held.patches[0].frame[4] & 4)
 
     def test_a_file_past_the_largest_is_refused(self):
         held = tile(0, 0)
@@ -152,6 +152,25 @@ class Patches(unittest.TestCase):
         self.assertEqual(mini_patch((0, 0, 3, 2)).raw, 185 * 6)
         self.assertEqual(rooms_patch().raw, 16 * lpf.SIDE * lpf.SIDE)
         self.assertEqual(lpf.planes_of(rooms_patch())[1].shape, (528, 528, 3))
+
+    def test_a_rooms_patch_holds_its_pictures_only_where_a_room_owns_the_texel(self):
+        owner = np.zeros((lpf.SIDE, lpf.SIDE), np.uint8)
+        owner[10:20, 10:20] = 5
+        near, far = noise((lpf.WHOLE, lpf.WHOLE, 3), 11), noise((lpf.SIDE, lpf.SIDE, 3), 12)
+        base_near, base_far = whole_picture(1), noise((lpf.SIDE, lpf.SIDE, 3), 13)
+        elsewhere_near, elsewhere_far = 255 - near, 255 - far
+        elsewhere_near[20:40, 20:40], elsewhere_far[10:20, 10:20] = near[20:40, 20:40], far[10:20, 10:20]
+        held = lpf.rooms_patch_of(owner, near, far, base_near, base_far, 1)
+        self.assertEqual(held, lpf.rooms_patch_of(owner, elsewhere_near, elsewhere_far, base_near, base_far, 1))
+        said, whole, coarse = lpf.planes_of(held)
+        self.assertTrue(np.array_equal(said, owner))
+        self.assertTrue(np.array_equal(whole[20:40, 20:40], near[20:40, 20:40]))
+        self.assertTrue(np.array_equal(coarse[10:20, 10:20], far[10:20, 10:20]))
+
+    def test_the_pictures_without_loss_keep_colours_under_a_zero_alpha(self):
+        held = tile(0, 0)
+        pictures = lpf.pictures(1, held)
+        self.assertTrue(np.array_equal(pictures[list(lpf.FRAME_AT)], smooth_layers(0)[list(lpf.FRAME_AT)]))
 
     def test_a_rooms_patch_must_be_the_whole_tile(self):
         small = rooms_patch()._replace(rect=(0, 0, 4, 4))
