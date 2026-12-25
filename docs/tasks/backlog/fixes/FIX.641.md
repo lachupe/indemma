@@ -6,11 +6,12 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "Bugfixing"
-implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1741-land-over-floor-1225"
 worktree: "mume3d-bf-1741"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1741", "branch": "fix/1741-land-over-floor-1225", "started": "2026-12-25T18:17:13Z"}
+implementers: ["Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "b2b6441f6299", "verdict": "hold", "check": ["test_shell_rock.py"], "remaining": "facts.json row and frame_land.py text; bake 7k 7s; pictures of several of the 128 storeys", "source": "storage/topics/bugfixing-1224b/review-independent-1741.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.641 — Built rooms beside cave 5114 (weathertop-2) read as flat floating slabs
@@ -87,3 +88,16 @@ laboratories round it), a low side view with light: do they stand in rock, with 
 ## Look 2026-12-25
 
 Not decided by the pictures of the 10:15 bake: see storage/topics/bugfixing-1224b/look-findings.md for what is still to be looked at.
+
+## Independent review 2026-12-25 · b2b6441f6299 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: b2b6441f6299
+- verdict: hold
+- check: test_shell_rock.py
+- remaining: facts.json row and frame_land.py text; bake 7k 7s; pictures of several of the 128 storeys
+- source: storage/topics/bugfixing-1224b/review-independent-1741.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
