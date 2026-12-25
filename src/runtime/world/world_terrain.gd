@@ -532,6 +532,7 @@ var _floor_cuts_key: String = ""
 var _window: WeakRef = null
 
 func set_cuts(by: StringName, rects: Array[Rect2], rounded: bool = false) -> void:
+	count("cuts_set_" + str(by))
 	if rects.is_empty():
 		if not _cuts.has(by):
 			return
