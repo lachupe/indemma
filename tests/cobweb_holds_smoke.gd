@@ -7,7 +7,7 @@ const CAVE_IDS: Array[String] = ["5", "6", "7", "8"]
 const RIM: float = 4.0
 const RIM_OUT: float = 3.0
 const CLIMB: float = 0.5
-const RECESS: float = 0.8
+const RECESS: float = 2.0
 const SLOT_FROM: float = 1.7
 const SLOT_TO: float = 2.3
 
@@ -136,7 +136,7 @@ func shell_sides(face: float, high: float, rim_from: float, climbing: bool) -> A
 	var up := Vector3(0.0, high, 0.0)
 	var bands: Array = [[face, 0.0, high]]
 	if climbing:
-		bands = [[face + RECESS, 0.0, SLOT_FROM], [face, SLOT_TO, high]]
+		bands = [[face, 0.0, SLOT_FROM], [face + RECESS, SLOT_FROM, SLOT_TO], [face, SLOT_TO, high]]
 	for out: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
 		var along := Vector3(out.z, 0.0, out.x).abs()
 		for band: Array in bands:
@@ -221,7 +221,7 @@ func check_cave_shell(map: MapCatalogue, overlay: MapOverlay) -> void:
 			["a wall standing beyond the walked floor's edge", 7.0, 7.6, RIM, 7.6, 7.6],
 			["no wall in reach under a high top", 8.0, 14.0, RIM, 6.5, 0.0],
 			["a rock lower than a web", 8.0, 6.5, 0.5, 6.5, 0.0],
-			["a floor climbing to a wall that opens only at the climbed height", 8.0, 6.5, RIM, 6.5, 6.5, true]]:
+			["a floor climbing to a wall that stands back beyond reach at the lower eye height", 8.0, 6.5, RIM, 6.5, 6.5, true]]:
 		shell_map(map, shell[1], shell[2], shell[3], shell[4], shell.size() > 6)
 		var face: float = shell[5]
 		var webs: int = 0
