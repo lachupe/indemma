@@ -93,7 +93,10 @@ data/mapedit_requests/
 /data/world/heights.var
 /data/world/land_cells.bin
 /data/world/land_inputs.bin
-/data/world/land_place.bin
+/data/world/land_place.0.bin
+/data/world/land_place.1.bin
+/data/world/land_place.2.bin
+/data/world/land_place.3.bin
 /data/world/landform_groups.json
 /data/world/layout.var
 /data/world/map.var

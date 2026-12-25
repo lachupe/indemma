@@ -484,7 +484,7 @@ class Patches(unittest.TestCase):
 
 class Fixture(unittest.TestCase):
     def test_the_made_up_file_holds_all_three_patch_kinds_more_than_one_tile_and_spots(self):
-        doc = lpf.read_file(made_up_file())
+        doc = lpf.read_parts(made_up_file())
         self.assertGreater(len(doc.tiles), 1)
         kinds = {patch.kind for tile in doc.tiles.values() for patch in tile.patches}
         self.assertEqual(kinds, {lpf.PAIR, lpf.MINIATURE, lpf.ROOMS})
@@ -496,10 +496,8 @@ class Fixture(unittest.TestCase):
 class MadeUp(unittest.TestCase):
     def test_the_file_the_generator_writes_is_the_file_the_reader_opens(self):
         with tempfile.TemporaryDirectory() as folder:
-            path = os.path.join(folder, "land_place.bin")
-            write_made_up_file(path)
-            with open(path, "rb") as handle:
-                doc = lpf.read_file(handle.read())
+            write_made_up_file(folder)
+            doc = lpf.read(folder)
             self.assertEqual((doc.codec, sorted(doc.tiles)), (lpf.TONE_CODEC, sorted(TILES)))
             for key, tile in doc.tiles.items():
                 self.assertEqual(lpf.pictures(doc.codec, tile).shape, (lpf.LAYERS, lpf.SIDE, lpf.SIDE, 4))
@@ -539,7 +537,7 @@ class Partial(unittest.TestCase):
         points = painted()
         kept = [(0, 0), (1, 0)]
         tiles = [land_place.built(key, land.tile(key), land_place.neighbours(held, key), *points_at(points, key), no_home(), blank_at(key), (), (), weaker_far) for key in kept]
-        doc = lpf.read_file(lpf.pack_file(tiles, land_place.words_of(tiles, {}, ()), lpf.TONE_CODEC))
+        doc = lpf.read_parts(lpf.split(tiles, land_place.words_of(tiles, {}, ()), lpf.TONE_CODEC))
         self.assertEqual(sorted(doc.tiles), kept)
         for key in kept:
             self.assertTrue(np.array_equal(lpf.compose(doc, key, set())[lpf.FAR], lpf.pictures(lpf.TONE_CODEC, tiles[kept.index(key)])[lpf.FAR]))

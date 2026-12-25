@@ -22,7 +22,7 @@ capture() {
 
 if [[ "$mode" == new ]]; then
   : "${KEPT:?the kept bake run}" "${STORE:?the pieces store of the bake}" "${DDS:?the folder of land_look.dds and land_slope.dds}"
-  trap 'rm -f assets/floors/land_look.dds* assets/floors/land_slope.dds* data/world/land_place.bin' EXIT
+  trap 'rm -f assets/floors/land_look.dds* assets/floors/land_slope.dds* data/world/land_place.*.bin' EXIT
   git rev-parse HEAD
   python3 tools/land_place_trial.py --in "$KEPT/8f/in" --store "$STORE" --work "$OUT/work" --out "$OUT/place" --tiles "$(python3 tools/land_first_tiles.py tiles)" --without-secret-pairs
   code=$?
@@ -32,8 +32,8 @@ if [[ "$mode" == new ]]; then
   ./run.sh --headless --import > "$OUT/import.log" 2>&1
   echo "land_first_tiles: import exit $?"
   grep -nE 'ERROR|SCRIPT ERROR|shader' -i "$OUT/import.log" | head -50
-  cp "$OUT/place/land_place.bin" data/world/land_place.bin || exit 5
-  ls -la data/world/land_place.bin assets/floors/land_look.dds assets/floors/land_slope.dds
+  cp "$OUT"/place/land_place.?.bin data/world/ || exit 5
+  ls -la data/world/land_place.?.bin assets/floors/land_look.dds assets/floors/land_slope.dds
   capture new
 else
   git rev-parse HEAD
