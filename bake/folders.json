@@ -1575,6 +1575,7 @@
       "bake/steps/land_painter_bind.gd"
      ],
      "shader_reach": [
+      "bake/land_painter/land_reduce.gdshader",
       "bake/land_painter/land_tone.gdshader",
       "bake/land_painter/world_terrain_bake.gdshader"
      ]

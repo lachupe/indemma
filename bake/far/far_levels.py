@@ -44,14 +44,16 @@ NOTES = ("cover_src",)
 HARNESS = "bake/steps/far_tiles.gd"
 HARNESS_DONE = "^bake step: done, its output and table parts written$"
 HARNESS_BOOT_S = 300
-HARNESS_TILE_S = 10
+HARNESS_TILE_S = 60
 MACHINE_KEY = "FAR_TILES"
 AHEAD = 8
 POLL_S = 0.05
 STOP_S = 20.0
 NEAR_LAND = 3
 CLASS_FILTER = 4.0
-PLACE = geo.level(land_drawn.TEXEL, 1024, land_drawn.PASSES, 16)
+PLACE = geo.level(land_drawn.COARSE_TEXEL, 1024, land_drawn.MAX_DRAWS, 16)
+ROOM_LEAST = 13
+ROOM_REACH = 16.0
 SHOWN_FILE = "classes_shown.bin"
 CELL = cover_field.CELL
 PLACE_PICTURES = cover_field.GRASS_AT // 4 + 1
@@ -476,7 +478,7 @@ class NearLand:
         self.minis = minis_of(shown, footprints, box)
 
     def ctx(self):
-        return dict(self.reads.shared, method=land_table.FAR_METHOD, tone=digest_of(land_drawn.TONE_TEXEL),
+        return dict(self.reads.shared, method=land_table.FAR_METHOD, tone=digest_of((land_drawn.draws(True), land_drawn.draws(False), land_drawn.reduces((1.0, 1.0), True), land_drawn.reduces((1.0, 1.0), False))),
                     level=digest_of(sorted(PLACE.items())), place=digest_of((land_table.PLACE_SET, land_table.PLACE_GLOBALS, land_table.FAR_SET)),
                     field=digest_of((cover_field.VERSION, cover_field.BYTES, cover_field.REACH, PLACE_PICTURES)),
                     bound=digest_of(sorted((name, grid.array.dtype.str, grid.array.shape, grid.left, grid.top, grid.per_cell)
@@ -505,6 +507,10 @@ class NearLand:
         near = b"".join(part.tobytes() for part in self.points.window(*near_window(corner, units)))
         return zlib.compress(field + near, 1)
 
+    def rooms(self, corner, units):
+        grounds = self.grids["fields.grounds"]
+        return bool((grounds.cut(cells_round(corner, units, ROOM_REACH))[..., 3] >= ROOM_LEAST).any())
+
     def files(self):
         return {SHOWN_FILE: zlib.compress(self.shown.tobytes(), 1), **{mini_file(n): mini.laid.tobytes() for n, mini in enumerate(self.minis)}}
 
@@ -517,19 +523,20 @@ def place_name(key):
     return "%d_%d" % key
 
 
-def place_spec(kind, name, corner, units):
+def place_spec(kind, name, corner, units, rooms):
     left, top, cells = near_window(corner, units)
-    return {"kind": kind, "name": name, "window": [left - 0.5, 0.5 - top, cells], **PLACE}
+    return {"kind": kind, "name": name, "window": [left - 0.5, 0.5 - top, cells], **PLACE, "units": list(units), "rooms": rooms,
+            "draws": land_drawn.draws(rooms), "reduces": land_drawn.reduces(units, rooms)}
 
 
-def reduced(width):
+def reduced(units, rooms):
     def made(raw):
-        return land_drawn.pack(land_drawn.reduce(raw, width, land_drawn.TONE_TEXEL))
+        return land_drawn.pack(land_drawn.reduce(raw, units, rooms))
     return made
 
 
-def drawn_size(units):
-    return int(units[0] / PLACE["texel"]) * int(units[1] / PLACE["texel"]) * 4 * land_drawn.PASSES
+def drawn_size(units, rooms):
+    return land_drawn.bytes_of(land_drawn.reduces(units, rooms))
 
 
 def tile_place(key):
@@ -552,8 +559,9 @@ class PlaceTiles:
 
     def row(self, name):
         key, corner, units = self.at[name]
-        spec = dict(place_spec("place", "place_" + name, corner, units), x=key[0], s=key[1])
-        return Row(name, spec["name"], spec, drawn_size(units), lambda: self.near.given(corner, units), reduced(geo.side_of(PLACE)),
+        rooms = self.near.rooms(corner, units)
+        spec = dict(place_spec("place", "place_" + name, corner, units, rooms), x=key[0], s=key[1])
+        return Row(name, spec["name"], spec, drawn_size(units, rooms), lambda: self.near.given(corner, units), reduced(units, rooms),
                    lambda data: self.keep(name, data))
 
     def keep(self, name, data):
@@ -587,10 +595,10 @@ class MiniTiles(PlaceTiles):
     def row(self, name):
         n, corner, units = self.at[name]
         mini = self.near.minis[n]
-        spec = dict(place_spec("mini", "mini_%d" % n, corner, units), corner=list(mini.corner), size=list(mini.size), classes=mini_file(n),
+        spec = dict(place_spec("mini", "mini_%d" % n, corner, units, False), corner=list(mini.corner), size=list(mini.size), classes=mini_file(n),
                     classes_at=list(mini.at[:2]), classes_size=[mini.at[2] - mini.at[0], mini.at[3] - mini.at[1]])
         box = {"corner": list(mini.corner), "size": list(mini.size)}
-        return Row(name, spec["name"], spec, drawn_size(units), lambda: self.near.given(corner, units), reduced(int(units[0] / PLACE["texel"])),
+        return Row(name, spec["name"], spec, drawn_size(units, False), lambda: self.near.given(corner, units), reduced(units, False),
                    lambda data: self.record.keep(name, data, beside={"box": box}))
 
 

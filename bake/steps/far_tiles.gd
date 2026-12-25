@@ -2,11 +2,16 @@ extends "res://bake/steps/bake_step.gd"
 
 const FAR_SHADER: Shader = preload("res://bake/land_painter/world_terrain_bake.gdshader")
 const PLACE_SHADER: Shader = preload("res://bake/land_painter/land_tone.gdshader")
+const REDUCE_SHADER: Shader = preload("res://bake/land_painter/land_reduce.gdshader")
 const Painter = preload("res://bake/steps/land_painter_bind.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const LYING_MOST: int = 8
 const WAIT_MS: int = 10
 const NEAR_POINTS: int = WorldSurfaceScript.FINE_PER_CELL
+const CROWNS_FROM: float = 0.25
+const CROWNS_TO: float = 0.7
+const HOLLOW_FROM: float = 0.38
+const HOLLOW_TO: float = 0.78
 const FAR: String = "far"
 const MINI: String = "mini"
 
@@ -30,6 +35,10 @@ var shown: Image
 var shown_texture: ImageTexture
 var shown_changed: bool = false
 var near_held: Array[Texture] = []
+var reducers: Array[SubViewport] = []
+var reduce_materials: Array[ShaderMaterial] = []
+var flat_crowns: float = 0.0
+var flat_hollow: float = 0.0
 
 func _initialize() -> void:
 	run.call_deferred()
@@ -141,7 +150,11 @@ func bind_inputs(jobs: String, materials: Array[ShaderMaterial]) -> String:
 	var per: int = whole(meta as Dictionary, "mask_texels")
 	var chain: PackedByteArray = FileAccess.get_file_as_bytes(jobs.path_join("mask.bin"))
 	var mask := Image.create_from_data(surface.width * per, surface.height * per, true, Image.FORMAT_R8, chain)
-	var noise := ImageTexture.create_from_image(LandBind.noise_image())
+	var noise_picture: Image = LandBind.noise_image()
+	var flats: Vector2 = flat_means(noise_picture)
+	flat_crowns = flats.x
+	flat_hollow = flats.y
+	var noise := ImageTexture.create_from_image(noise_picture)
 	var land: Texture2DArray = LandBind.land_of(inputs)
 	var mask_texture := ImageTexture.create_from_image(mask)
 	var fields: Texture2DArray = LandBind.fields_of(raster_of(jobs, "grounds"), raster_of(jobs, "roads"),
@@ -242,9 +255,147 @@ static func pixels_of(row: Dictionary) -> Vector2i:
 		return Vector2i(vector_of(row, "size") * 2.0 / num(row, "texel"))
 	return Vector2i.ONE * (whole(row, "tile") + 2 * whole(row, "apron"))
 
+static func flat_means(image: Image) -> Vector2:
+	var data: PackedByteArray = image.get_data()
+	var count: int = image.get_width() * image.get_height()
+	var curve: float = 0.0
+	var blue: float = 0.0
+	for index: int in range(count):
+		curve += smoothstep(CROWNS_FROM, CROWNS_TO, float(data[index * 4 + 1]) / 255.0)
+		blue += float(data[index * 4 + 2]) / 255.0
+	curve /= float(count)
+	blue /= float(count)
+	var hollow: float = 0.0
+	for index: int in range(count):
+		hollow += smoothstep(HOLLOW_FROM, HOLLOW_TO, float(data[index * 4 + 1]) / 255.0 * 0.65 + blue * 0.35)
+	var low: float = CROWNS_FROM
+	var high: float = CROWNS_TO
+	for _step: int in range(40):
+		var middle: float = 0.5 * (low + high)
+		if smoothstep(CROWNS_FROM, CROWNS_TO, middle) < curve:
+			low = middle
+		else:
+			high = middle
+	return Vector2(0.5 * (low + high), hollow / float(count))
+
+func flat_of(value: Variant, mean: float) -> float:
+	if value is String:
+		return mean
+	var number: float = value
+	return number
+
+func make_reducers(count: int) -> void:
+	while reducers.size() < count:
+		var material := ShaderMaterial.new()
+		material.shader = REDUCE_SHADER
+		var viewport := SubViewport.new()
+		viewport.transparent_bg = true
+		viewport.disable_3d = true
+		viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		var cover := ColorRect.new()
+		cover.material = material
+		viewport.add_child(cover)
+		root.add_child(viewport)
+		reducers.append(viewport)
+		reduce_materials.append(material)
+
+func texture_of(rig: Rig, index_of: Dictionary[String, int], name: String) -> Texture2D:
+	return rig.viewports[index_of[name]].get_texture()
+
+func draw_place(jobs: String, row: Dictionary) -> bool:
+	var started: int = Time.get_ticks_msec()
+	var texel: float = num(row, "texel")
+	var units_row: Array = list_of(row, "units")
+	var units: Vector2 = Vector2(float(units_row[0]), float(units_row[1]))
+	var corner: Vector2 = corner_of(row)
+	var field_pixels: Vector2i = Vector2i(units / texel)
+	var near := Near.new()
+	var field: Texture2DArray = given_of(jobs, row, maxi(field_pixels.x, field_pixels.y), near)
+	if field == null or not show_classes(jobs, row):
+		return false
+	var rig: Rig = place_rig
+	Painter.field(rig.materials, field, texel, corner)
+	bind_near(rig.materials, near, row)
+	if plane == null or plane.size != units or plane_texel != texel:
+		plane = Painter.quad(units, texel)
+		plane_texel = texel
+	var draws: Array[Dictionary] = []
+	draws.assign(list_of(row, "draws"))
+	var index_of: Dictionary[String, int] = {}
+	var draw_names: Array[String] = []
+	for at: int in range(draws.size()):
+		var drawing: Dictionary = draws[at]
+		var draw_name: String = drawing["name"]
+		var rooms: bool = drawing["rooms"]
+		index_of[draw_name] = at
+		draw_names.append(draw_name)
+		var material: ShaderMaterial = rig.materials[at]
+		material.set_shader_parameter("bake_pass", whole(drawing, "pass"))
+		material.set_shader_parameter("rooms_drawn", rooms)
+		material.set_shader_parameter("accents_off", num(drawing, "accents_off"))
+		material.set_shader_parameter("accents_probe", num(drawing, "accents_probe"))
+		material.set_shader_parameter("bake_pixel", num(drawing, "pixel"))
+		material.set_shader_parameter("crowns_flat", flat_of(drawing["crowns"], flat_crowns))
+		material.set_shader_parameter("hollow_flat", flat_of(drawing["hollow"], flat_hollow))
+		Painter.aim(rig.viewports[at], plane, corner + units * 0.5, Vector2i(units / num(drawing, "texel")))
+		rig.viewports[at].render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var drawn: int = Time.get_ticks_msec()
+	var plan: Array[Dictionary] = []
+	plan.assign(list_of(row, "reduces"))
+	make_reducers(plan.size())
+	for at: int in range(plan.size()):
+		var step: Dictionary = plan[at]
+		var shape: Array = list_of(step, "shape")
+		var ids := PackedInt32Array(list_of(step, "ids"))
+		var gains := PackedFloat32Array(list_of(step, "gains"))
+		var use_state: bool = step["use_state"]
+		var source: String = step["source"]
+		var source_b: String = step["source_b"]
+		var reference: String = step["reference"]
+		var state: String = step["state"]
+		var material: ShaderMaterial = reduce_materials[at]
+		material.set_shader_parameter("source", texture_of(rig, index_of, source))
+		material.set_shader_parameter("source_b", texture_of(rig, index_of, source_b))
+		material.set_shader_parameter("reference", texture_of(rig, index_of, reference))
+		material.set_shader_parameter("state", texture_of(rig, index_of, state))
+		material.set_shader_parameter("mode", whole(step, "mode"))
+		material.set_shader_parameter("block", whole(step, "block"))
+		material.set_shader_parameter("reference_block", whole(step, "reference_block"))
+		material.set_shader_parameter("ids", Vector4i(ids[0], ids[1], ids[2], ids[3]))
+		material.set_shader_parameter("gains", Vector4(gains[0], gains[1], gains[2], gains[3]))
+		material.set_shader_parameter("use_state", use_state)
+		var target: SubViewport = reducers[at]
+		var size := Vector2i(int(shape[1]), int(shape[0]))
+		target.size = size
+		var cover: ColorRect = target.get_child(0)
+		cover.size = Vector2(size)
+		target.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var path: String = jobs.path_join("drawn_%s.bin" % row["name"])
+	var out := FileAccess.open(path + ".part", FileAccess.WRITE)
+	for at: int in range(plan.size()):
+		var image: Image = reducers[at].get_texture().get_image()
+		image.convert(Image.FORMAT_RGBA8)
+		out.store_buffer(image.get_data())
+	out.close()
+	var keep_raw: bool = row.get("keep_raw", false)
+	if keep_raw:
+		for at: int in range(draws.size()):
+			var raw: Image = rig.viewports[at].get_texture().get_image()
+			raw.convert(Image.FORMAT_RGBA8)
+			var held := FileAccess.open(jobs.path_join("raw_%s_%s.bin" % [row["name"], draw_names[at]]), FileAccess.WRITE)
+			held.store_buffer(raw.get_data())
+			held.close()
+	print("far_tiles: %s drawn in %d ms, reduced in %d ms" % [row["name"], drawn - started, Time.get_ticks_msec() - drawn])
+	return DirAccess.rename_absolute(path + ".part", path) == OK
+
 func draw_row(jobs: String, row: Dictionary) -> bool:
-	var place: bool = kind_of(row) != FAR
-	var rig: Rig = place_rig if place else far_rig
+	if kind_of(row) != FAR:
+		return await draw_place(jobs, row)
+	var rig: Rig = far_rig
 	var texel: float = num(row, "texel")
 	var pixels: Vector2i = pixels_of(row)
 	var corner: Vector2 = corner_of(row)
@@ -252,18 +403,15 @@ func draw_row(jobs: String, row: Dictionary) -> bool:
 	var side: int = maxi(pixels.x, pixels.y)
 	var near := Near.new()
 	var field: Texture2DArray = given_of(jobs, row, side, near)
-	if field == null or place and not show_classes(jobs, row):
+	if field == null:
 		return false
 	Painter.field(rig.materials, field, texel, corner)
-	if place:
-		bind_near(rig.materials, near, row)
 	if plane == null or plane.size != units or plane_texel != texel:
 		plane = Painter.quad(units, texel)
 		plane_texel = texel
 	var passes: int = whole(row, "passes")
 	for bake_pass: int in range(passes):
-		if not place:
-			rig.materials[bake_pass].set_shader_parameter("spacing", texel)
+		rig.materials[bake_pass].set_shader_parameter("spacing", texel)
 		Painter.aim(rig.viewports[bake_pass], plane, corner + units * 0.5, pixels)
 		rig.viewports[bake_pass].render_target_update_mode = SubViewport.UPDATE_ONCE
 	await RenderingServer.frame_post_draw
