@@ -15,7 +15,7 @@ branch: "fix/1472-rubble-not-garbage-1224"
 worktree: "mume3d-refix-f"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-f", "branch": "fix/1472-rubble-not-garbage-1224", "started": "2026-12-24T18:15:10Z"}
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "078d8af649", "verdict": "hold", "check": ["test_props_bake.py"], "remaining": "facts row for heap_matter with a drawn check", "source": "storage/topics/bugfixing-1224b/review-independent-1472.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "6241b36218", "verdict": "land", "check": ["test_props_heap_layer.py", "test_props_bake.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1472.md", "held_by": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1472 — 103155: about twenty stone rubble heaps where the words say garbage, bones and rags
@@ -69,4 +69,16 @@ Branch fix/1472-rubble-not-garbage-1224 @ 078d8af649, pushed. bake/props/decide.
 - remaining: facts row for heap_matter with a drawn check
 - source: storage/topics/bugfixing-1224b/review-independent-1472.md
 - holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-25 · 6241b36218 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 6241b36218
+- verdict: land
+- check: test_props_heap_layer.py, test_props_bake.py
+- source: storage/topics/bugfixing-1224b/review-independent-1472.md
+- held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
