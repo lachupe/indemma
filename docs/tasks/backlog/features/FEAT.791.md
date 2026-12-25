@@ -12,12 +12,13 @@ topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd"
 track: "UX & UI track"
-implementers: ["92f36bc5", "Guide update"]
 stage: "in-progress"
 branch: "feat/guide-pages-2-1225"
 worktree: "mume3d-guide-pages-2"
 stage_note: "Add final 3 new guide pages: logging_off, discovery_and_offline, sound"
 assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-pages-2", "branch": "feat/guide-pages-2-1225", "started": "2026-12-25T19:40:50Z"}
+implementers: ["92f36bc5", "Guide update"]
+review: {"reviewer": "indemma-reviewer (bc43f34d)", "day": "2026-12-25", "sha": "9c4036eb10", "verdict": "land", "check": ["guide_smoke"], "source": "subagent bc43f34d-dee9-4ee8-9d79-2d901ef27041", "topic": {}, "recorded_by": "unregistered"}
 ---
 
 # FEAT.791 — Guide new pages (Part 2): Logging off, Discovery and offline play, and Sound
@@ -59,3 +60,13 @@ Implemented: pending render, review, and gate.
 Validation: pending.
 Next action: render the 3 `.webp`s, verify by eye, review, gate via `rented.sh`, and hand over.
 Blockers / unverified: none
+
+## Independent review 2026-12-25 · 9c4036eb10 · indemma-reviewer (bc43f34d)
+
+- reviewer: indemma-reviewer (bc43f34d)
+- day: 2026-12-25
+- sha: 9c4036eb10
+- verdict: land
+- check: guide_smoke
+- source: subagent bc43f34d-dee9-4ee8-9d79-2d901ef27041
+- recorded_by: unregistered
