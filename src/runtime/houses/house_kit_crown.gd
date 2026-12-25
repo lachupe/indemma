@@ -1344,7 +1344,7 @@ static func _leaf_meshes(src: Dictionary, piece: Dictionary, size: Vector3, hing
 
 
 static func portal_fits(src: Dictionary, row: Dictionary, space_id: String, catalogue: MapCatalogue) -> bool:
-	if row.get("key") != src["way"] or WayObject.model_space(row) != space_id or not WayRecords.shuts(row):
+	if not src.has("way") or row.get("key") != src["way"] or WayObject.model_space(row) != space_id or not WayRecords.shuts(row):
 		return false
 	if TypedRead.text(TypedRead.dict(row, "leaf"), "kind") != src["leaf_kind"]:
 		return false

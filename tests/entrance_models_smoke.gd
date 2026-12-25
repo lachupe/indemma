@@ -738,9 +738,11 @@ static func crown_problem(made: LocalSpaceRoot, catalogue: MapCatalogue, id: Str
 		return "the crown threshold moved"
 	if made.entry.is_empty() or catalogue == null:
 		return "no world front way"
-	var row: Dictionary = WayRecords.side_row(catalogue, made.outside_room(), str(made.entry.get("dir", "")))
-	if row.is_empty() or not HouseKitCrown.portal_fits(plan, row, id, catalogue):
-		return "the crown does not fit the world front"
+	var shuts: bool = plan.has("way")
+	if shuts:
+		var row: Dictionary = WayRecords.side_row(catalogue, made.outside_room(), str(made.entry.get("dir", "")))
+		if row.is_empty() or not HouseKitCrown.portal_fits(plan, row, id, catalogue):
+			return "the crown does not fit the world front"
 	var body: Array[MeshInstance3D] = []
 	var leaves: Array[MeshInstance3D] = []
 	for piece: MeshInstance3D in made.icon.pieces:
@@ -750,10 +752,14 @@ static func crown_problem(made: LocalSpaceRoot, catalogue: MapCatalogue, id: Str
 			leaves.append(piece)
 		else:
 			body.append(piece)
-	if body.is_empty() or leaves.is_empty():
+	if body.is_empty() or (shuts and leaves.is_empty()):
 		return "the crown has no walls or no leaf"
+	if not shuts and not leaves.is_empty():
+		return "an open crown hangs a leaf"
 	if made.icon.extent.size.x <= 0.0 or made.icon.extent.size.y <= 0.0 or made.icon.extent.size.z <= 0.0:
 		return "the crown has no visible extent"
+	if not shuts:
+		return ""
 	var leaf_key: String = ""
 	var leaf_size := Vector3.ZERO
 	for item: Variant in TypedRead.arr(plan, "placements"):
