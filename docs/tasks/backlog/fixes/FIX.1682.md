@@ -5,15 +5,11 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "House kit"
+owner: "unassigned"
 requests: ["4329683b6fabf8210fca4ba1e028da4f"]
 track: "House kit"
 topic_plan: "self"
 implementers: ["1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "House kit"]
-stage: "in-progress"
-branch: "fix/fornost-home-911-1225"
-worktree: "mume3d-way-station-229"
-assignment: {"session": "1b0ba1fc-e8ab-51b9-9c7a-69533e84f92a", "name": "House kit", "machine": "archalpha", "worktree": "mume3d-way-station-229", "branch": "fix/fornost-home-911-1225", "started": "2026-12-25T00:37:35Z"}
 verification: {"visual": "11473 west: the hut stands with its own door in scale; unfound a closed wall"}
 fast_check: "python3 -m unittest tests.test_gem_part_leaves"
 deep_check: "tests/gem_leaves_smoke.gd; shots of 11473 west after the bake"
