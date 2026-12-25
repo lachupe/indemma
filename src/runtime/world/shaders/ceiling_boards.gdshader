@@ -7,6 +7,7 @@ uniform vec3 tint : source_color = vec3(1.0);
 uniform float metres = 0.0;
 uniform float rough = 0.9;
 uniform float bump = 1.0;
+uniform float coat = 0.0;
 varying vec2 wood_uv;
 varying vec3 stone_at;
 varying vec3 stone_face;
@@ -30,7 +31,8 @@ void fragment() {
 		vec4 m = texture(normals, vec3(p.x, p.z, layer));
 		vec2 slope = (m.rg * 2.0 - 1.0) * bump * 0.7 * w.y;
 		vec3 bent = vec3(slope.x, 0.0, slope.y);
-		ALBEDO = a.rgb * COLOR.rgb * tint;
+		float grey = mix(dot(a.rgb, vec3(0.299, 0.587, 0.114)), 0.78, 0.5);
+		ALBEDO = mix(a.rgb, vec3(grey), coat) * COLOR.rgb * tint;
 		AO = mix(1.0, m.b, w.y) * mix(1.0, smoothstep(0.0, 0.65, a.a), clamp(0.5 * bump, 0.0, 1.0));
 		ROUGHNESS = clamp(mix(m.a, rough, 0.18), 0.0, 1.0);
 		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(bent, 0.0)).xyz);

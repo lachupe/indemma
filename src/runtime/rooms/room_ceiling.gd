@@ -914,6 +914,10 @@ static func stone_picture(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	var rough: bool = rubble_room(catalogue, overlay, view.id) if space == MapLayout.WORLD else place_rubble(catalogue, overlay, space)
 	return TypedRead.text(held, "rubble") if rough else TypedRead.text(held, "default")
 
+static func picture_coat(picture: String) -> float:
+	var coated: bool = TypedRead.arr(TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture"), "coated").has(picture)
+	return TypedRead.num(TypedRead.dict(TypedRead.dict(HouseScans.spec_doc(), "materials"), picture), "coat") if coated else 0.0
+
 static func rubble_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	var held: Dictionary = TypedRead.dict(JsonFile.fixed(CEILINGS), "stone_picture")
 	var kit: String = BakedRooms.word(catalogue, id, "kit")
@@ -1195,7 +1199,7 @@ static func material_for(view: MapRoomView, plan: Dictionary) -> Material:
 		var scan: Dictionary = HouseScans.scan_values(str(plan["picture"]))
 		if not scan.is_empty():
 			return MaterialLibrary.shaded_with(PLANK_SHADER, {"grain": scan["albedo_height"], "normals": scan["normal_rough"], "layer": scan["layer"],
-				"metres": scan["metres"], "rough": scan["rough"], "bump": scan["bump"], "tint": (scan["tint"] as Color) * view.kit_tint.lerp(Color.WHITE, 0.6)})
+				"metres": scan["metres"], "rough": scan["rough"], "bump": scan["bump"], "coat": picture_coat(str(plan["picture"])), "tint": (scan["tint"] as Color) * view.kit_tint.lerp(Color.WHITE, 0.6)})
 	if kind != TIMBER and WallKits.own_colour(view.wall_kit) and WallKits.base(view.wall_kit) == str(plan["family"]):
 		return Palette.shade(null, view.wall_rock(str(plan["family"])), 0.0, 0.0, Palette.DETAIL_ROCK)
 	if kind != TIMBER:

@@ -364,6 +364,8 @@ func run() -> void:
 		var silent: Dictionary = {}
 		var strays: Array = []
 		var blocks: Array = []
+		var rough_elven: Array = []
+		var elven_pictures: int = 0
 		for id: String in world.room_table.ids():
 			var sky: String = SkyRule.on(world, visuals).sky(id)
 			if sky == SkyRule.OPEN:
@@ -393,6 +395,15 @@ func run() -> void:
 			if kind in [RoomCeiling.VAULT, RoomCeiling.HEWN] and not RoomCeiling.people_look(BakedRooms.word(world, id, "people"), sky).is_empty() \
 					and not RoomCeiling.firm(world, visuals, id) and RoomCeiling.hall_of(world, visuals, id).is_empty():
 				blocks.append(id)
+			if kind in [RoomCeiling.VAULT, RoomCeiling.HEWN] and BakedRooms.word(world, id, "people") in ["elven", "silvan"]:
+				var elven_view := MapRoomView.new()
+				elven_view.id = id
+				var layer: String = RoomCeiling.stone_picture(elven_view, world, visuals, kind, "", false)
+				elven_view.free()
+				if not layer.is_empty():
+					elven_pictures += 1
+					if layer != "white_plaster":
+						rough_elven.append(id)
 			if CaveRule.applies_to(terrain) and sky == SkyRule.UNDERGROUND:
 				var drawn_under: String = SkyRule.on(world, visuals).look_sky(id)
 				check((kind != RoomCeiling.TIMBER and kind != RoomCeiling.VAULT) or drawn_under != SkyRule.UNDERGROUND or RoomCeiling.said_timber(world, visuals, id)
@@ -401,6 +412,7 @@ func run() -> void:
 		print("Ceilings over the map: %s; roofs the words say nothing of: %s" % [counts, silent])
 		for kind: String in [RoomCeiling.ROCK, RoomCeiling.HEWN, RoomCeiling.VAULT, RoomCeiling.TIMBER]:
 			check(int(counts.get(kind, 0)) > 20, "Some rooms have %s over them" % kind)
+		check(elven_pictures > 20 and rough_elven.is_empty(), "An elven or silvan stone room has the smooth pale plaster, never the rough stone or rubble: %d have the plaster, %d another layer %s" % [elven_pictures, rough_elven.size(), rough_elven.slice(0, 8)])
 		check(blocks.is_empty(), "No elven, silvan, hobbit, orc or troll room has the block vault unless its words, reading or hall say so: %d do, %s" % [blocks.size(), blocks.slice(0, 8)])
 		check(strays.is_empty(), "Timber frames have boards under an unspecified roof and masonry vaults retain stone: %d do not, %s" % [strays.size(), strays.slice(0, 8)])
 		for pair: Array in [["982", 3, "17692"], ["1361", -1, "1387"]]:
