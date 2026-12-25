@@ -19,6 +19,7 @@ the inventory window shows both helms
   reads 10s InventoryWindow pot helm
 selling one helm and pressing Sell again before the new listing sends nothing for the other
   is 5s readers.trade._serial 0
+  world hold inventory
   call Inventory.window.storage.pool.0.pick
   press Sell
   expect 10s You sell a great helm
@@ -26,9 +27,10 @@ selling one helm and pressing Sell again before the new listing sends nothing fo
   is 5s readers.char_items.carried_doubted true
   press Sell
   is 1s readers.trade._serial 1
-  reads 5s InventoryWindow Select it again
+  reads 5s InventoryWindow Reading your inventory again
   wait 2
   is 1s readers.trade._serial 1
-  send inventory
+  world release inventory
   expect 10s a pot helm
+  is 5s readers.char_items.carried_doubted false
   reads 10s InventoryWindow pot helm

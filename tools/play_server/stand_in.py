@@ -197,6 +197,7 @@ class Session:
         self.modules, self.open_doors = set(), set()
         self.people, self.carried, self.pile = [], ["a torch"], {}
         self.partial, self.spam, self.word = b"", {}, ""
+        self.held, self.held_lines = set(), []
         self.hp, self.mana, self.moves = 52, 64, 126
         self.copper = START_COPPER
         self.page_size = DEFAULT_PAGE_SIZE
@@ -443,6 +444,9 @@ class Session:
         act = COMMANDS.get(word)
         if act is None:
             self.answer("Arglebargle, glop-glyf!?!")
+            return
+        if word in self.held:
+            self.held_lines.append((word, rest))
             return
         act(self, rest)
 
@@ -877,6 +881,23 @@ class StandIn:
             if session.pager is not None:
                 return "cannot change page size while the pager is waiting"
             session.page_size = int(value)
+        elif action == "hold":
+            word = value.strip().lower()
+            if not word:
+                return "world hold COMMAND"
+            session.held.add(word)
+        elif action == "release":
+            word = value.strip().lower()
+            if word:
+                session.held.discard(word)
+                ready = [pair for pair in session.held_lines if pair[0] == word]
+                session.held_lines = [pair for pair in session.held_lines if pair[0] != word]
+            else:
+                session.held.clear()
+                ready, session.held_lines = session.held_lines, []
+            for held_word, held_rest in ready:
+                session.word = held_word
+                COMMANDS[held_word](session, held_rest)
         elif action == "void":
             session.say(VOID + "\r\n")
             session.prompt()
@@ -894,7 +915,7 @@ class StandIn:
         elif action == "replay":
             return self.replay(value)
         else:
-            return "unknown stand-in action %s (text, split, gmcp, person, room, page, void, raw, drop-link, replay, replay-stop)" % action
+            return "unknown stand-in action %s (text, split, gmcp, person, room, page, hold, release, void, raw, drop-link, replay, replay-stop)" % action
         return ""
 
     def replay(self, value):

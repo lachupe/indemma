@@ -900,6 +900,22 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         client.send("score")
         await client.until("52/52 hits")
 
+    async def test_stand_in_hold_and_release_command_reply(self):
+        one = await self.run_server("hold-reply", "stand-in", small_world())
+        client = await (await Client(one.game_port).open()).log_in()
+        client.send("play tester")
+        await client.until("The Inn")
+        self.assertFalse((await one.answer({"command": "world hold"}))["ok"])
+        self.assertTrue((await one.answer({"command": "world hold inventory"}))["ok"])
+        client.send("inventory")
+        await asyncio.sleep(0.1)
+        self.assertEqual(client.text, "")
+        client.send("score")
+        await client.until("52/52 hits")
+        self.assertNotIn("You are carrying:", client.text)
+        self.assertTrue((await one.answer({"command": "world release inventory"}))["ok"])
+        await client.until("You are carrying:\r\na torch")
+
     async def test_stand_in_guild_prac_vs_general_prac(self):
         one = await self.run_server("guild-prac", "stand-in", small_world())
         client = await (await Client(one.game_port).open()).log_in()
