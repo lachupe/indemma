@@ -36,6 +36,7 @@ import time
 import numpy as np
 
 from bake.planes import abrupt_face, canyon_planes
+from bake.planes.channel_meander import closing_pairs, meander_points
 from bake.sockets import waterway
 from bake.surface import surface_window
 from bake.surface import surface_plates
@@ -846,7 +847,7 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
         ya, yb = max(int(min(a[1], b[1])) - rpt, 0), min(int(max(a[1], b[1])) + rpt + 2, H)
         if xa >= xb or ya >= yb:
             continue
-        Y, X = np.mgrid[ya:yb, xa:xb]
+        X, Y = meander_points(xa, xb, ya, yb, j0, i0, segs[n_seg], lvl)
         ab = b - a
         L2 = float((ab ** 2).sum())
         s = np.clip(((X - a[0]) * ab[0] + (Y - a[1]) * ab[1]) / max(L2, 1e-9), 0, 1)
@@ -933,15 +934,15 @@ def carve_and_fill(h, win, rooms, win_ids, plates, planes, klass, owner, is_brid
     lowbank = zone & ~fill & (best_d > half + fill_reach) & (out < lev + LEVEE)
     out = np.where(lowbank, lev + LEVEE, out)
     closed = 0
-    for _ in range(6):
+    for turn in range(6):
         add = np.zeros((H, W), bool)
-        for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1)):
+        for dy, dx, own in closing_pairs(segs, seg_at, lvl, turn > 0):
             wl_ = np.zeros((H, W), bool)
             wr_ = np.zeros((H, W), bool)
             for k in range(1, CLOSE_REACH + 1):
                 wl_ |= shift(wet, dy * k, dx * k)
                 wr_ |= shift(wet, -dy * k, -dx * k)
-            add |= wl_ & wr_
+            add |= wl_ & wr_ & ~own
         add &= ~wet & ~land_held
         if not add.any():
             break

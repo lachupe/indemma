@@ -24,6 +24,7 @@ sys.path.insert(0, ROOT)
 from bake.surface import surface_bake as sb  # noqa: E402
 from bake.water import water_bake as wb
 from bake.land import sea_rules
+from bake.shared import world_io
 from bake.water import water_ends as we  # noqa: E402
 from bake.water import water_verdict as wv  # noqa: E402
 
@@ -900,6 +901,25 @@ class DoorHold(unittest.TestCase):
         rose = land > -1.0
         self.assertTrue((rose & window & ~weighted).any())
         self.assertFalse((rose & weighted & (final == 0)).any())
+
+
+class ShippedOutline(unittest.TestCase):
+    """FIX.295, the shipped bake's water: its shore runs straight along the grid for over one cell on less than one edge in eight."""
+
+    @unittest.skipUnless(os.path.exists(os.path.join(WORLD, "water.bin")), "no baked water here")
+    def test_the_shore_seldom_runs_straight_for_over_a_cell(self):
+        with open(os.path.join(WORLD, "world.json")) as f:
+            meta = json.load(f)
+        wet = world_io.runs_labels(world_io.read_runs(WORLD), world_io.read_fine_grid(WORLD, meta).shape) > 0
+        edges = straight = 0
+        for grid in (wet, wet.T):
+            rows = np.pad(grid, ((1, 1), (0, 0)))
+            for edge in (rows[1:] & ~rows[:-1], rows[:-1] & ~rows[1:]):
+                step = np.diff(np.pad(edge, ((0, 0), (1, 1))).astype(np.int8), axis=1)
+                runs = np.nonzero(step == -1)[1] - np.nonzero(step == 1)[1]
+                edges += int(runs.sum())
+                straight += int(runs[runs > 8].sum())
+        self.assertLess(straight, 0.125 * edges, "%d of %d edges of the shore lie on straight runs" % (straight, edges))
 
 
 if __name__ == "__main__":
