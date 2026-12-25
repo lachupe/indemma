@@ -146,8 +146,7 @@ func _init(explorer_ports: Contexts) -> void:
 			ports.ui.console.complete(), "Text", "Complete")
 	add("cycle", "#cycle LIST: a #list's options on a key (Ctrl+L=#cycle view): a tap toggles the last two; with the"
 		+ " modifier held each tap steps, its release commits; typed, it toggles", cycle, "Things", "Cycle")
-	add("mode", "#mode world|log|transcript: the view, the world, the opened-up log or Transcript mode, the transcript over"
-		+ " the room view (Ctrl+L steps through them: #cycle view)",
+	add("mode", "#mode log|transcript: the view, the Log over the world or the transcript (Ctrl+L switches: #cycle view)",
 		func(args: String, _c: Dictionary) -> void:
 		var why: String = ports.ui.hud.set_view_mode(args.strip_edges().to_lower()) if ports.ui.hud != null else "no HUD"
 		if not why.is_empty():
