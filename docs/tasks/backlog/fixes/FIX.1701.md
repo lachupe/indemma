@@ -6,8 +6,11 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-verification: {}
 track: "Bugfixing"
+verification: {"visual": "115892 looking north: no black gap at the hall's ceiling"}
+topic_plan: "self"
+fast_check: "ceilings_smoke"
+deep_check: "landing gate and the picture or count named in the verification"
 ---
 
 # FIX.1701 — Lake 115892: black gap between ceiling edge and rock wall at the upper right (also on main)
