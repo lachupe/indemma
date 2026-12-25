@@ -12,13 +12,13 @@ topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd + user visual check of rendered sheets"
 track: "UX & UI track"
-stage: "in-progress"
-branch: "feat/guide-pipeline-1225"
-worktree: "mume3d-guide-pipeline"
-stage_note: "Build guide picture pipeline, Batch A redraws, and Connecting page"
-assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-pipeline", "branch": "feat/guide-pipeline-1225", "started": "2026-12-25T14:43:18Z"}
-implementers: ["92f36bc5", "Guide update"]
 review: {"reviewer": "indemma-reviewer (8dfbf7af)", "day": "2026-12-25", "sha": "cf5f0eb30b", "verdict": "land", "check": ["guide_smoke"], "source": "subagent 8dfbf7af-8699-4305-ba15-90fd67f69c6d", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["92f36bc5", "Guide update"]
+stage: "handed-over"
+branch: "feat/guide-pipeline-1225@cf5f0eb30b"
+worktree: "mume3d-guide-pipeline"
+stage_note: "Ready for coordinator: reviewed PASS (cf5f0eb30b), rented.sh gate --landing PASSED (5/5 Godot smokes + 29/29 Python modules)"
+assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-pipeline", "branch": "feat/guide-pipeline-1225@cf5f0eb30b", "started": "2026-12-25T16:57:00Z"}
 ---
 
 # FEAT.783 — Guide picture pipeline, Batch A redraws, and Connecting page
