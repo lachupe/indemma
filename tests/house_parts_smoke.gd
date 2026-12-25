@@ -19,6 +19,7 @@ class Held:
 
 func run() -> void:
 	late_parts()
+	late_house()
 	levels()
 	gable_light()
 	detail_rows()
@@ -100,6 +101,52 @@ func poured(plan: Dictionary) -> Array[MeshInstance3D]:
 	var pour := HouseKitCrown.Pour.new()
 	HouseKitCrown._append_plan(plan, Vector3.ZERO, pour, pour, HouseKitCrown.Panes.new("", false))
 	return pour.nodes()
+
+
+func named_roof(catalogue: MapCatalogue, model: String) -> MapRoof:
+	var roof := MapRoof.new()
+	roof.map_catalogue = catalogue
+	roof.anchor_id = "7"
+	roof.rooms = ["7"]
+	roof.named_model = model
+	roof.model_over = true
+	var covered: Array[Vector3i] = [Vector3i.ZERO]
+	var present: Dictionary[Vector3i, bool] = {Vector3i.ZERO: true}
+	var eaves: Dictionary[Vector3i, Array] = {}
+	roof.build_turf(covered, present, eaves, Vector3i.ZERO, {}, catalogue)
+	return roof
+
+
+func smial_pieces(roof: MapRoof) -> Array:
+	return roof.labels.filter(func(label: String) -> bool: return label == "Turf" or label in MapRoof.FRONT_PARTS)
+
+
+func late_house() -> void:
+	var path := "res://src/runtime/houses/sentry_box.tscn"
+	var catalogue := MapCatalogue.new()
+	catalogue.layout = MapLayout.new(catalogue)
+	catalogue.layout.take_grounds({"7": {}})
+	var was: KitLoad.Reader = KitLoad.reader
+	var reader := Held.new()
+	KitLoad.reader = reader
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var early := named_roof(catalogue, path)
+	check_eq(smial_pieces(early), [], "A house with a model of its own is never drawn as a hobbit hole while the model loads")
+	check(MapRoof.TURF_MODEL in early.labels and path in ModelMeshes.under(early), "A plain shape stands for it and says which file it waits for")
+	var absent := named_roof(catalogue, "res://assets/props/no_such_house.glb")
+	check_eq(smial_pieces(absent), [], "Nor when its model is not installed at all")
+	reader.done = true
+	for i: int in 10000:
+		if KitLoad.in_flight() == 0:
+			break
+		KitLoad.poll()
+	var again := named_roof(catalogue, path)
+	check(ModelMeshes.under(again).is_empty() and again.pieces.size() > 1, "Once it is in, the house itself stands")
+	for roof: MapRoof in [early, absent, again]:
+		roof.free()
+	KitLoad.settle(false)
+	KitLoad.mode = KitLoad.Mode.OFFLINE
+	KitLoad.reader = was
 
 
 func late_parts() -> void:

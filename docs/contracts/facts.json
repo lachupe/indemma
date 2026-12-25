@@ -13051,6 +13051,24 @@
    "state": "open"
   },
   {
+   "id": "house.floor",
+   "sees": "at which height the floor of a room drawn by a model lies: one height, the room floor the figure, its props and its doorway stand on; a house that keeps its inside and whose model brings a floor of its own (SmialModel.OWN_FLOORS) is seated with that floor SurfaceRank COVER over the room floor, so it is seen over the HouseFloor laid under it and never ends the sight cone's cut in a straight line at the figure's feet (FIX.1736, Ruined Farmhouse 113746)",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/smial_model.gd:floor_sink",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_roof.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/house_floor_map_smoke.gd"
+   ],
+   "drawn_check": "tests/house_floor_map_smoke.gd (the highest drawn surface over the middle of every opening model house, against the room floor and what the sight cone spares)",
+   "ticket": "FIX.1736",
+   "state": "open"
+  },
+  {
    "id": "house.model_fit",
    "sees": "how large a house model named by its building's roof stands over its rooms' drawn box (the drawn rooms, not grown by Smial.WALL_OUT; the bake's box is building_size.drawn_box()): alike every way, its longer side fitted so the whole model stands inside the box (min of across and deep), no taller than one storey (ADR 0425, the user 2026-12-17; FIX.935: the cottage over 1880, scaled to cover its box, stood 15.7 m deep on an 8 m box, its front past the way's window)",
    "stage": "6 game",

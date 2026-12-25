@@ -43,6 +43,7 @@ var _frames: int = 0
 var on_workers: bool = PerformanceSwitches.live(PerformanceSwitches.PREPARE_COVER)
 var _looks: Dictionary = {}
 var _looks_kit: String = ""
+var _model_bounds: Dictionary[String, AABB] = {}
 var _levels := ChunkLevels.new()
 
 const SOURCE: StringName = &"cover_clutter_source"
@@ -326,7 +327,7 @@ func roofs_of(window: MapWindow, chunk: Vector2i, size: int) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var rooms: Dictionary = rooms_near(window, chunk, size)
 	for id: String in rooms:
-		var floor_rect: Rect2 = roofed_floor(window.catalogue, id)
+		var floor_rect: Rect2 = floor_under(window.catalogue, id)
 		if floor_rect.has_area():
 			out.append(Rect2((rooms[id] as Vector2) + floor_rect.position, floor_rect.size))
 	return out
@@ -342,14 +343,16 @@ func clear_of(window: MapWindow, chunk: Vector2i, size: int) -> Array:
 		var view: MapRoomView = window.views.get(id) as MapRoomView
 		var area: ActiveArea = RoomArea.of(view) if view != null else missing_area(catalogue, id, swings)
 		out.append(PiecePlacer.clear_of(area, rooms[id]))
-		var floor_rect: Rect2 = roofed_floor(catalogue, id)
+		var floor_rect: Rect2 = floor_under(catalogue, id)
 		if floor_rect.has_area():
 			out.append(PiecePlacer.clear_of(roof_area(floor_rect), rooms[id]))
 	return out
 
-func roofed_floor(catalogue: MapCatalogue, id: String) -> Rect2:
-	if catalogue == null or BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED:
+func floor_under(catalogue: MapCatalogue, id: String) -> Rect2:
+	if catalogue == null:
 		return Rect2()
+	if BakedRooms.sky(catalogue, id) != BakedRooms.ROOFED:
+		return SmialModel.own_floor_area(catalogue, id, _model_bounds)
 	var size: Vector2 = catalogue.layout.dims_of(id) * Grid.SIZE
 	return Rect2(-size * 0.5, size)
 
