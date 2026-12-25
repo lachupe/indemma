@@ -2784,6 +2784,26 @@
 			"item": 6,
 			"what": "a crooked weapon rack: leaning posts and iron bars with a scimitar, a spear, a spiked club and a round black shield with a red mark (F11)"
 		},
+		"orc_support_beam": {
+			"path": "res://assets/props/meshy-orcish/Cave_Support_Beam.glb",
+			"width": 0.9575,
+			"depth": 0.2271,
+			"height": 0.3267,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 17,
+			"what": "a charred log beam with a horned skull, ropes, iron wedges and short chains: the top of the support in an orc cave opening"
+		},
+		"orc_support_post": {
+			"path": "res://assets/props/meshy-orcish/Cave_Support_Post.glb",
+			"width": 0.2192,
+			"depth": 0.1523,
+			"height": 0.9521,
+			"centre": true,
+			"kit": "orcish-generated",
+			"item": 16,
+			"what": "a charred bark log post with iron bands, a rope and a jawbone: a side of the support in an orc cave opening"
+		},
 		"outpost_banner_skull": {
 			"path": "res://assets/props/meshy-outpost-forge-watchtower/Outpost_Banner_Skull.glb",
 			"width": 0.1665,
