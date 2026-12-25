@@ -30,6 +30,7 @@ from tests import test_side_frames as tf
 from tests import test_side_portals as tp
 from bake.side_pieces import side_frames as sf
 from bake.side_pieces import side_portals as portals
+from tests.old_bake_support import needs_bake  # noqa: E402
 
 KEY = "a:east|b:west"
 
@@ -547,6 +548,7 @@ class FramePieces(unittest.TestCase):
     STANDING = ("post", "block", "rock", "step", "cobble", "lintel")
     ROLES = ("frame", "lintel", "mouth")
 
+    @needs_bake
     def test_unheld_frame_pieces_stay_under_the_ceiling(self):
         from bake.side_pieces import side_pieces_file
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

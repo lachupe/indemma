@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-25 — The first time a wall or roof of some houses, caves or portals turns see-through, the game no longer pauses to prepare its shader.
+
 ## 2026-12-25 — The game no longer opens folders or files; it shows the path and copies it to the clipboard.
 
 ## 2026-12-25 — Walls, trunks and props in front of your figure open in soft irregular gaps instead of a grid of dots.
@@ -292,7 +294,5 @@ The saddle, the dismount, the climb and the splash play at the moment of the lin
 ## 2026-12-24 — Rivendell's tiled roofs no longer show dark wedges and streaks in the sun
 
 ## 2026-12-24 — A gate model with a floor of its own lies under the street in a town's stated ring as well.
-
-## 2026-12-24 — A damaged game file is now refused by its name instead of being read as if it were good.
 
 ## 2026-12-24 — A damaged game file is now refused by its name instead of being read as if it were good.

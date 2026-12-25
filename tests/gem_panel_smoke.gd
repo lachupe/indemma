@@ -76,7 +76,7 @@ func hut_row(map: MapCatalogue, panel: Dictionary) -> Dictionary:
 func real_panel() -> Dictionary:
 	var file := FileAccess.open("res://data/props/imported_pieces.json", FileAccess.READ)
 	var pieces: Dictionary = (JSON.parse_string(file.get_as_text()) as Dictionary)["pieces"]
-	return pieces[PIECE]["gem"]["leaves"]["openings"]["101065 east"]["panel"]
+	return pieces[PIECE]["gem"]["leaves"]["openings"]["the way in"]["panel"]
 
 func built(map: MapCatalogue, hidden: bool) -> Array:
 	var view := MapRoomView.new()
@@ -179,6 +179,7 @@ func run() -> void:
 	var body_look: Material = stood.get_surface_override_material(0)
 	check(body_look != null and leaf.get_surface_override_material(0) == body_look and wall.get_surface_override_material(0) == body_look, "body, leaf and patch of the part take the one lift")
 	check(panel.is_visible_in_tree() and not leaf.is_visible_in_tree(), "unfound: the patch shows and the leaf node does not (%s, %s)" % [panel.is_visible_in_tree(), leaf.is_visible_in_tree()])
+	check(WayLid.door_leaves(view, "east").size() == 1 and WayLid.shown_leaves(view, "east").is_empty(), "unfound: the leaf is the way's, and none of it can be hit, hovered or labelled")
 	var patch: AABB = box_of(wall)
 	var spec: Dictionary = real_panel()
 	var scale: float = 0.6
@@ -210,6 +211,7 @@ func run() -> void:
 	policy.learn("31", "south")
 	print("gem_panel_smoke: found, ways drawn and their labels: ", label_state(drawn))
 	check(not panel.is_visible_in_tree() and leaf.is_visible_in_tree(), "found: the patch is gone and the leaf shows (%s, %s)" % [panel.is_visible_in_tree(), leaf.is_visible_in_tree()])
+	check(WayLid.shown_leaves(view, "east").size() == 1, "found: the leaf can be hit and hovered")
 	var shut: AABB = box_of(leaf)
 	WayLid.set_door_open(view, "east", true, false, false)
 	check(differs(box_of(leaf), shut) > 0.3, "found, the door opens")

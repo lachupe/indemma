@@ -150,7 +150,7 @@ NAMES = {
     'candle_stand': r'candle|candelabr|taper',
     'crate': r'crates?\b|box\b|boxes\b|packing|cases?\b',
     'cairn': r'cairn|(?:pile|heap|mound|stack)s? of (?:\w+ )?stones?\b|stones? (?:piled|heaped|stacked)|piled stones',
-    'stalagmites': r'stalagm|stalact|dripstone|formation',
+    'stalagmites': r'stalagm|dripstone|formation',
     'ladder': r'ladder|rungs?\b',
     'herbs': r'herb|thyme|sage\b|mint\b|rosemary|parsley|basil|athelas|kingsfoil|camomile|chamomile|oregano|dill\b|'
              r'fennel|tarragon|lovage|aromatic|fragran',
@@ -465,6 +465,17 @@ RACK_WORDS = {'bow_rack': re.compile(r'\b(?:bows?|quivers?|arrows?)\b'),
               'weapon_rack': re.compile(r'\b(?:weapons?|arms|armou?r|spears?|swords?|axes?|polearms?|pikes?|halberds?|'
                                         r'maces?|blades?|shields?|backswords?|shortswords?|longspears?)\b'),
               'tool_rack': re.compile(r'\btools?\b|\b(?:shovels?|rakes?|saws?|hammers?|picks?)\b')}
+REFUSE_WORDS = re.compile(r'\b(?:garbage|refuse|rubbish|trash|offal|filth|junk|rags?|dung|guano)\b')
+STONE_WORDS = re.compile(r'\b(?:stones?|stonework|rocks?|rubble|boulders?|masonry|bricks?|gravel|pebbles?|slabs?|scree|marble|'
+                         r'obsidian)\b')
+BONE_WORDS = re.compile(r'\bbones?\b')
+
+
+def heap_matter(p):
+    said = norm('%s %s' % (p.get('what', ''), p.get('e', '')))
+    if STONE_WORDS.search(said) or not REFUSE_WORDS.search(said):
+        return ''
+    return 'bones' if BONE_WORDS.search(said) else 'refuse'
 
 
 def aliases_of(reg):
@@ -725,6 +736,9 @@ class Baker:
                 self.reread[REREAD_TALLIES[4]][rekind] += 1
                 r.record(category, regkey, 'decided:placement')
                 return
+        matter = heap_matter(p) if end is self.row_of('rubble') else ''
+        if matter:
+            end, pick = self.row_of(matter), matter
         d = end['decision']
         if d == 'undecided':
             raise BakeError('kind %r is undecided in data/props/registry.json' % regkey)
@@ -854,11 +868,11 @@ class Baker:
             r.items.append(dict(item, evidence=evidence + ' [the second of several]', _second=True))
 
     def landmark_side(self, item):
-        """(kind, side) of a baked item that is a landmark (LANDMARK_PLACES, one a room) placed on one side (north, east, south,
-        west), else (kind, '')."""
+        """(kind, side) of a baked item that is a landmark (LANDMARK_PLACES, one a room, or a kind the rules mark `landmark`) placed on one side
+        (north, east, south, west), else (kind, '')."""
         kind = kind_of(item['prop'])
         spec = self.kinds.get(kind, NO_KIND)
-        if spec.place not in LANDMARK_PLACES or spec.max != 1:
+        if not spec.landmark and (spec.place not in LANDMARK_PLACES or spec.max != 1):
             return kind, ''
         side = where_of(item.get('where', ''), False)[0]
         return kind, side if side in SIDE_EXIT else ''

@@ -319,6 +319,22 @@ class BackFaces(unittest.TestCase):
         self.assertEqual(len(plant_levels.pack([solid(BODY, CLOSED, **masked), solid(SHEET, ONE_SIDE, **masked)])), 2)
 
 
+def opened(path):
+    """The model of the file and the pictures it names beside itself (a house part's shared stone), which are no part of it."""
+    data = pathlib.Path(path).read_bytes()
+    length = struct.unpack_from("<I", data, 12)[0]
+    doc = json.loads(data[20:20 + length])
+    named = [image["uri"] for image in doc.get("images", []) if "uri" in image]
+    if named and len(named) == len(doc["images"]):
+        del doc["images"]
+        text = json.dumps(doc).encode()
+        text += b" " * (-len(text) % 4)
+        data = data[:12] + struct.pack("<I", len(text)) + data[16:20] + text + data[20 + length:]
+    model = plant_levels.Model(data)
+    model.pictures.update({at: pathlib.Path(path).with_name(name).read_bytes() for at, name in enumerate(named)})
+    return model, set(named)
+
+
 class InstalledLevels(unittest.TestCase):
     def test_installed_levels_bring_no_picture_or_material_and_keep_the_outline(self):
         with open(os.path.join(ROOT, "data", "props", "imported_pieces.json"), encoding="utf-8") as file:
@@ -329,7 +345,10 @@ class InstalledLevels(unittest.TestCase):
             if not row.get("lod") or not all(os.path.isfile(path) for path in paths):
                 continue
             seen += 1
-            full, *levels = [plant_levels.Model(pathlib.Path(path).read_bytes()) for path in paths]
+            (full, beside), *shared = [opened(path) for path in paths]
+            levels = [level for level, _ in shared]
+            for path, (_, named) in zip(row["lod"], shared, strict=True):
+                self.assertLessEqual(named, beside, "%s: %s names a picture the full model does not" % (piece, path))
             names = {material["name"] for material in full.doc["materials"]}
             for path, level in zip(row["lod"], levels, strict=True):
                 self.assertFalse(level.doc.get("images"), "%s: %s holds a picture; install it with tools/plant_levels.py" % (piece, path))

@@ -2996,7 +2996,17 @@
 			"what": "ruined catacomb entrance: a broken stone portal over steps going down, its door (+Z) dark",
 			"way_head": true,
 			"ground_line": 0.3,
-			"mouth": {"at": [0.535, 0.515], "size": [0.35, 0.27], "rim": 0.47}
+			"mouth": {
+				"at": [
+					0.535,
+					0.515
+				],
+				"size": [
+					0.35,
+					0.27
+				],
+				"rim": 0.47
+			}
 		},
 		"rustic_banner_post": {
 			"path": "res://assets/props/meshy-rustic/Rustic_Banner_Post.glb",
@@ -5364,6 +5374,16 @@
 			"item": 24,
 			"what": "tangle of green leaves with orange-red blooms and a yellow flower on top (wild, ragged)"
 		},
+		"way_iron_throne": {
+			"path": "res://assets/props/meshy-ways/Way_Iron_Throne_Raised_Dais.glb",
+			"width": 1.8,
+			"depth": 1.6,
+			"height": 3.0,
+			"centre": true,
+			"kit": "ways",
+			"item": 9,
+			"what": "an immense throne of black rusted iron plates and riveted bars, no dais, flat back to the wall, seat facing +Z; its seat mended (FIX.1369: Meshy left out the second seat triangle); only for the halls whose words name an iron throne (7928, 102838, 9321)"
+		},
 		"way_rock_cut_steps": {
 			"path": "res://assets/props/meshy-ways/Way_Rock_Cut_Steps.glb",
 			"width": 1.8,
@@ -5828,7 +5848,7 @@
 			"kit": "openings-generated",
 			"item": 15,
 			"what": "Durin's Bridge: one slender curving span of dark grey stone without rail or kerb between two square Dwarven abutment blocks (about 16 m long)",
-			"walk": {"width": 0.92, "across": 0.006, "top": 2.293, "level": [-4.475, 4.475], "profile": [2.207, 1.977, 2.134, 2.255, 2.293, 2.247, 2.103, 1.91, 2.137]}
+			"walk": {"width": 0.92, "across": 0.006, "top": 2.293, "under": 0.315, "level": [-4.475, 4.475], "profile": [2.207, 1.977, 2.134, 2.255, 2.293, 2.247, 2.103, 1.91, 2.137]}
 		},
 		"opening_field_gate_leaf": {
 			"path": "res://assets/props/meshy-openings/Field_Gate_Leaf.glb",
@@ -5879,7 +5899,7 @@
 			"kit": "openings-generated",
 			"item": 14,
 			"what": "the Last Bridge over the Mitheithel: an old Dunedain road bridge of three great round arches of grey blocks, cutwater piers, broken parapet stubs (about 27 m long, 7 wide, 9 high)",
-			"walk": {"width": 4.24, "across": -1.281, "top": 7.973, "level": [-13.505, 13.505], "profile": [7.991, 7.992, 8.006, 8.006, 7.973, 7.991, 8.01, 7.987, 8.0]}
+			"walk": {"width": 4.24, "across": -1.281, "top": 7.973, "under": 1.8, "level": [-13.505, 13.505], "profile": [7.991, 7.992, 8.006, 8.006, 7.973, 7.991, 8.01, 7.987, 8.0]}
 		},
 		"opening_palisade_gate_tower": {
 			"path": "res://assets/props/meshy-openings/Palisade_Gate_Tower.glb",
@@ -6061,6 +6081,24 @@
 			"kit": "urgent-batch-2",
 			"item": 8,
 			"what": "a 4 m run of dry-stone field wall, 1.2 m tall, ends cut flat so copies tile"
+		},
+		"urgent_dry_stone_field_wall_short_a": {
+			"path": "res://assets/props/meshy-urgent/Dry_Stone_Field_Wall_Short_A.glb",
+			"width": 1.09,
+			"depth": 0.6798,
+			"height": 1.1279,
+			"centre": true,
+			"kit": "urgent-batch-2",
+			"what": "a short piece of dry-stone field wall, 1.1 m long, cut from the two ends of the long run by tools/blender/join_ends.py (ends cut flat so copies tile)"
+		},
+		"urgent_dry_stone_field_wall_short_b": {
+			"path": "res://assets/props/meshy-urgent/Dry_Stone_Field_Wall_Short_B.glb",
+			"width": 0.95,
+			"depth": 0.6798,
+			"height": 1.1934,
+			"centre": true,
+			"kit": "urgent-batch-2",
+			"what": "a short piece of dry-stone field wall, 0.95 m long, cut from the two ends of the long run by tools/blender/join_ends.py, a different join from the first"
 		},
 		"urgent_dwarven_tunnel_portal": {
 			"path": "res://assets/props/meshy-urgent/Dwarven_Tunnel_Portal.glb",
@@ -6859,6 +6897,47 @@
 			"item": 2,
 			"what": "a hanging trade sign: a wrought-iron arm about 1.2 m long on a wall plate with a blank wooden board hanging from it"
 		},
+		"dwarven_causeway_tee": {
+			"path": "res://assets/house_parts/dwarven/causeway-tee.glb",
+			"lod": [
+				"res://assets/house_parts/dwarven/causeway-tee_LOD1.glb",
+				"res://assets/house_parts/dwarven/causeway-tee_LOD2.glb"
+			],
+			"width": 16.0,
+			"depth": 11.5,
+			"height": 14.345,
+			"centre": false,
+			"kit": "house-parts-dwarven",
+			"what": "a three-way junction of a solid dwarven causeway: level paving with a low worn kerb, dust and rubble at its edges, sheer masonry sides that go black 14 below; the way along X from -8 to 8, the arm to z 8, origin on the deck's middle",
+			"walk": {"width": 6.64, "across": -2.25, "top": 14.0, "under": 0.03, "level": [-7.92, 7.92], "profile": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]}
+		},
+		"dwarven_causeway_bend": {
+			"path": "res://assets/house_parts/dwarven/causeway-bend.glb",
+			"lod": [
+				"res://assets/house_parts/dwarven/causeway-bend_LOD1.glb",
+				"res://assets/house_parts/dwarven/causeway-bend_LOD2.glb"
+			],
+			"width": 11.5,
+			"depth": 11.5,
+			"height": 14.348,
+			"centre": false,
+			"kit": "house-parts-dwarven",
+			"what": "a bend of the solid dwarven causeway: the long arm from x -8, the short arm to z 8, origin on the deck's middle",
+			"walk": {"width": 11.12, "across": -0.01, "top": 14.0, "under": 0.03, "level": [-5.693, 5.693], "profile": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.019]}
+		},
+		"white_rock_blade": {
+			"path": "res://assets/house_parts/dwarven/white-rock.glb",
+			"lod": [
+				"res://assets/house_parts/dwarven/white-rock_LOD1.glb",
+				"res://assets/house_parts/dwarven/white-rock_LOD2.glb"
+			],
+			"width": 3.78,
+			"depth": 4.508,
+			"height": 3.794,
+			"centre": false,
+			"kit": "house-parts-dwarven",
+			"what": "a great pale rock that juts out of a wall like a sword, long and thick at the root, notches picked out of it, cracked wall stone round its root; the wall's face at z -1.2, its broken point to z 2.65, its foot under the floor"
+		},
 		"ks2_dwarven_causeway_corner": {
 			"path": "res://assets/props/meshy-ks2/Dwarven_Causeway_Corner.glb",
 			"width": 11.65,
@@ -6868,7 +6947,7 @@
 			"kit": "kits-study2-props",
 			"item": 7,
 			"what": "an L corner piece of the ancient dwarven causeway: paved deck with low parapets on marble columns, fitted 2026-11-15 (tools/blender/fit_corner.py) to the cell: arms along its middle like the span, long arm from x -8 to 3.65, short arm to z 8, origin on the deck's middle",
-			"walk": {"width": 6.68, "across": 0.515, "top": 10.161, "level": [-4.49, 5.773], "profile": [10.792, 10.167, 10.166, 10.172, 10.161, 10.168, 10.162, 10.165, 10.148]}
+			"walk": {"width": 6.68, "across": 0.515, "top": 10.161, "under": 0.62, "level": [-4.49, 5.773], "profile": [10.792, 10.167, 10.166, 10.172, 10.161, 10.168, 10.162, 10.165, 10.148]}
 		},
 		"ks2_dwarven_causeway_span": {
 			"path": "res://assets/props/meshy-ks2/Dwarven_Causeway_Span.glb",
@@ -6879,7 +6958,7 @@
 			"kit": "kits-study2-props",
 			"item": 6,
 			"what": "a straight span of the ancient dwarven causeway (Great Causeway, Eregion): a paved deck with a low parapet each side on a shallow arch, a pair of dark marble columns at each end; one piece 16 m long, columns at its ends so spans join end to end along the long axis (X)",
-			"walk": {"width": 5.84, "across": 0.005, "top": 10.21, "level": [-7.92, 7.92], "profile": [10.237, 10.237, 10.222, 10.207, 10.21, 10.209, 10.223, 10.219, 10.247]}
+			"walk": {"width": 5.84, "across": 0.005, "top": 10.21, "under": 0.533, "level": [-7.92, 7.92], "profile": [10.237, 10.237, 10.222, 10.207, 10.21, 10.209, 10.223, 10.219, 10.247]}
 		},
 		"ks2_tower_small_elven": {
 			"path": "res://assets/props/meshy-ks2/Tower_Small_Elven.glb",
@@ -7078,7 +7157,18 @@
 			"centre": true,
 			"kit": "mapedit-models-1115",
 			"item": 9,
-			"what": "a Stoor hobbit village 12 m across, above-ground round-door cottages, chief house, boat house, stream"
+			"what": "a Stoor hobbit village 12 m across, above-ground round-door cottages, chief house, boat house, stream",
+			"gem": {
+				"size": [
+					11.49,
+					10.15
+				],
+				"floor": 0.0,
+				"sink": 0.0,
+				"told": 11.49,
+				"doors": [],
+				"measured": "2026-12-24: 11.49 x 10.15 x 2.10 m from the installed piece's record"
+			}
 		},
 		"mapedit_models_tree_lookout_platform_woodsman": {
 			"path": "res://assets/props/meshy-mapedit-models/Tree_Lookout_Platform_Woodsman.glb",
@@ -7498,116 +7588,7 @@
 			"width": 12.0,
 			"depth": 12.0,
 			"height": 5.17,
-			"gem": {
-				"size": [
-					12.0,
-					12.0
-				],
-				"floor": 0.0,
-				"sink": 0.0,
-				"told": 12.0,
-				"lift": true,
-				"doors": [
-					{
-						"bearing": 90,
-						"at": -0.02,
-						"width": 2.2,
-						"height": 2.8,
-						"sill": 0.0,
-						"size": "large",
-						"leaf": "double",
-						"name": "front gate",
-						"cut": {
-							"height": 2.04
-						}
-					},
-					{
-						"bearing": 270,
-						"at": 0.06,
-						"width": 2.1,
-						"height": 2.8,
-						"sill": 0.0,
-						"size": "large",
-						"leaf": "double",
-						"name": "back gate",
-						"cut": {
-							"height": 2.04
-						}
-					},
-					{
-						"bearing": 0,
-						"at": -0.13,
-						"width": 1.74,
-						"size": "large",
-						"leaf": "none",
-						"name": "left gap"
-					},
-					{
-						"bearing": 180,
-						"at": 0.09,
-						"width": 1.62,
-						"size": "large",
-						"leaf": "none",
-						"name": "right gap"
-					}
-				],
-				"measured": "2026-11-22: the gaps from the mesh (no wall face at walking height: left z -1.00..0.75, right z -0.72..0.90), the shut gates' leaves from the front and back elevations (front x -1.08..1.12, back x -0.90..1.10); 2026-11-22: the gates' leaves stop 2.04 m up with open air above, so they are cut at that height (`cut`), which removes the dark lining that stood at 2.8 m",
-				"leaves": {
-					"source": "res://assets/props/meshy-icons/Orc_War_Camp_No_Plate.glb",
-					"openings": {
-						"111503 east": {
-							"kind": "from_wall_double",
-							"nodes": [
-								{
-									"node": "leaf_east_111503_l",
-									"opening": "leaf_east_111503",
-									"hinge": [
-										-1.08,
-										0.0,
-										5.6634
-									],
-									"turn": -80.0
-								},
-								{
-									"node": "leaf_east_111503_r",
-									"opening": "leaf_east_111503",
-									"hinge": [
-										1.12,
-										0.0,
-										5.6634
-									],
-									"turn": 80.0
-								}
-							]
-						},
-						"111659 west": {
-							"kind": "from_wall_double",
-							"nodes": [
-								{
-									"node": "leaf_west_111659_l",
-									"opening": "leaf_west_111659",
-									"hinge": [
-										0.99,
-										0.0,
-										-5.6722
-									],
-									"turn": -80.0
-								},
-								{
-									"node": "leaf_west_111659_r",
-									"opening": "leaf_west_111659",
-									"hinge": [
-										-1.11,
-										0.0,
-										-5.6722
-									],
-									"turn": 80.0
-								}
-							]
-						}
-					}
-				}
-			},
+			"gem": {"size": [12.0, 12.0], "floor": 0.0, "sink": 0.0, "told": 12.0, "lift": true, "doors": [{"bearing": 90, "at": -0.02, "width": 2.2, "height": 2.8, "sill": 0.0, "size": "large", "leaf": "double", "name": "front gate", "cut": {"height": 2.04}}, {"bearing": 270, "at": 0.06, "width": 2.1, "height": 2.8, "sill": 0.0, "size": "large", "leaf": "double", "name": "back gate", "cut": {"height": 2.04}}, {"bearing": 0, "at": -0.13, "width": 1.74, "size": "large", "leaf": "none", "name": "left gap"}, {"bearing": 180, "at": 0.09, "width": 1.62, "size": "large", "leaf": "none", "name": "right gap"}], "measured": "2026-11-22: the gaps from the mesh (no wall face at walking height: left z -1.00..0.75, right z -0.72..0.90), the shut gates' leaves from the front and back elevations (front x -1.08..1.12, back x -0.90..1.10); 2026-11-22: the gates' leaves stop 2.04 m up with open air above, so they are cut at that height (`cut`), which removes the dark lining that stood at 2.8 m", "leaves": {"source": "res://assets/props/meshy-icons/Orc_War_Camp_No_Plate.glb", "openings": {"front gate": {"kind": "from_wall_double", "nodes": [{"node": "leaf_east_111503_l", "opening": "leaf_east_111503", "hinge": [-1.08, 0.0, 5.6634], "turn": -80.0}, {"node": "leaf_east_111503_r", "opening": "leaf_east_111503", "hinge": [1.12, 0.0, 5.6634], "turn": 80.0}]}, "back gate": {"kind": "from_wall_double", "nodes": [{"node": "leaf_west_111659_l", "opening": "leaf_west_111659", "hinge": [0.99, 0.0, -5.6722], "turn": -80.0}, {"node": "leaf_west_111659_r", "opening": "leaf_west_111659", "hinge": [-1.11, 0.0, -5.6722], "turn": 80.0}], "panel": {"node": "castle", "surface": 0, "axis": "z", "sign": -1, "plane": 5.823, "rect": [-1.5, 1.38, 0.0, 2.32], "ramp": 0.0, "front": 0.0, "from": [-3.26, -1.55], "shift": [-0.0165, -0.0, -0.0], "key": "icons_orc_war_camp back gate"}}}}},
 			"centre": true,
 			"kit": "icons-1122",
 			"item": 1,
@@ -7678,7 +7659,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-icons/Goblin_Town_Wolfs_Gate.glb",
 					"openings": {
-						"8345 west": {
+						"Wolf's Gate": {
 							"kind": "from_wall_double",
 							"nodes": [
 								{
@@ -7900,7 +7881,7 @@
 			"width": 14.0113,
 			"depth": 13.9826,
 			"height": 9.47,
-			"gem": {"size": [14.02, 13.98], "floor": 0.0, "sink": 0.0, "doors": [{"bearing": 90, "at": -1.4, "width": 2.4, "height": 2.6, "sill": 0.0, "size": "large", "leaf": "double", "name": "the shut gates in the front wall", "cut": {"at": 1.43, "width": 2.12, "height": 2.35, "spring": 1.75}}, {"bearing": 0, "at": 4.05, "width": 0.75, "height": 2.1, "sill": 0.0, "size": "small", "leaf": "single", "name": "the round tower's arched door, its left side", "cut": {"at": 3.97, "width": 0.78, "height": 2.15, "spring": 1.78, "grow": 0.1}}, {"bearing": 180, "at": -2.0, "width": 1.2, "sill": 0.0, "size": "small", "leaf": "stone", "name": "the hidden stone block in the plain east wall", "cut": {"height": 1.3}}], "measured": "2026-11-22, orthographic elevations of the model (the front gates' leaves x 0.4..2.5, the tower door z 3.7..4.4); bearings in the gem's own frame (front +Z north at turn 0, the model's -X east)", "leaves": {"source": "res://assets/props/meshy-icons/Castle_Ruined_Broken_Road.glb", "openings": {"15759 north": {"kind": "from_wall_double", "nodes": [{"node": "leaf_north_15759_l", "opening": "leaf_north_15759", "hinge": [0.37, 0.0, 6.4252], "turn": -80.0}, {"node": "leaf_north_15759_r", "opening": "leaf_north_15759", "hinge": [2.49, 0.0, 6.4252], "turn": 80.0}]}, "15757 west": {"kind": "from_wall", "nodes": [{"node": "leaf_west_15757", "opening": "leaf_west_15757", "hinge": [6.8356, 0.0, -2.0], "slide": [0.45, 0.0, -1.2]}]}, "17932 east": {"kind": "planks", "nodes": [{"node": "leaf_east_17932", "opening": "leaf_east_17932", "hinge": [-6.3492, 0.0, 3.48], "turn": -80.0}], "panel": {"node": "castle", "surface": 0, "axis": "x", "sign": -1, "plane": 6.229, "rect": [3.09, 4.85, 0.0, 2.56], "ramp": 0.0, "front": 0.0, "from": [0.77, 2.25], "shift": [-0.0, -0.0, -0.0], "key": "icons_castle_ruined_broken_road 17932 east"}}}}},
+			"gem": {"size": [14.02, 13.98], "floor": 0.0, "sink": 0.0, "doors": [{"bearing": 90, "at": -1.4, "width": 2.4, "height": 2.6, "sill": 0.0, "size": "large", "leaf": "double", "name": "the shut gates in the front wall", "cut": {"at": 1.43, "width": 2.12, "height": 2.35, "spring": 1.75}}, {"bearing": 0, "at": 4.05, "width": 0.75, "height": 2.1, "sill": 0.0, "size": "small", "leaf": "single", "name": "the round tower's arched door, its left side", "cut": {"at": 3.97, "width": 0.78, "height": 2.15, "spring": 1.78, "grow": 0.1}}, {"bearing": 180, "at": -2.0, "width": 1.2, "sill": 0.0, "size": "small", "leaf": "stone", "name": "the hidden stone block in the plain east wall", "cut": {"height": 1.3}}], "measured": "2026-11-22, orthographic elevations of the model (the front gates' leaves x 0.4..2.5, the tower door z 3.7..4.4); bearings in the gem's own frame (front +Z north at turn 0, the model's -X east)", "leaves": {"source": "res://assets/props/meshy-icons/Castle_Ruined_Broken_Road.glb", "openings": {"the shut gates in the front wall": {"kind": "from_wall_double", "nodes": [{"node": "leaf_north_15759_l", "opening": "leaf_north_15759", "hinge": [0.37, 0.0, 6.4252], "turn": -80.0}, {"node": "leaf_north_15759_r", "opening": "leaf_north_15759", "hinge": [2.49, 0.0, 6.4252], "turn": 80.0}]}, "the hidden stone block in the plain east wall": {"kind": "from_wall", "nodes": [{"node": "leaf_west_15757", "opening": "leaf_west_15757", "hinge": [6.8356, 0.0, -2.0], "slide": [0.45, 0.0, -1.2]}]}, "the round tower's arched door, its left side": {"kind": "planks", "nodes": [{"node": "leaf_east_17932", "opening": "leaf_east_17932", "hinge": [-6.3492, 0.0, 3.48], "turn": -80.0}], "panel": {"node": "castle", "surface": 0, "axis": "x", "sign": -1, "plane": 6.583, "rect": [3.01, 4.27, 0.0, 2.64], "ramp": 0.12, "front": 0.153, "from": [3.68, 4.12], "shift": [-0.0, -0.0, -0.0], "key": "icons_castle_ruined_broken_road the round tower's arched door, its left side"}}}}},
 			"centre": true,
 			"kit": "icons-1117",
 			"item": 6,
@@ -9052,7 +9033,7 @@
 				"leaves": {
 					"source": "keep/meshy/houses-1123/old-mill.glb",
 					"openings": {
-						"11345 west": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9087,7 +9068,7 @@
 			"width": 7.2,
 			"depth": 5.64,
 			"height": 5.52,
-			"gem": {"size": [7.2, 5.64], "floor": 0.0, "sink": 0.0, "doors": [{"bearing": 90, "at": 0.585, "width": 1.24, "height": 2.26, "sill": 0.08, "size": "small", "leaf": "single", "name": "the way in"}], "measured": "2026-11-23, the front elevation (tools/house_models.py)", "leaves": {"source": "keep/meshy/houses-1123/small-cabin.glb", "openings": {"101065 east": {"kind": "from_wall", "nodes": [{"node": "leaf_east_101065", "opening": "leaf_east_101065", "hinge": [-1.205, 0.08, 2.2248], "turn": -80.0}], "panel": {"node": "castle", "surface": 0, "axis": "z", "sign": 1, "plane": 2.216, "rect": [-1.665, 0.495, 0.0, 2.76], "ramp": 0.12, "front": 0.275, "from": [-2.745, -1.835], "shift": [-0.0, -0.0, -0.0], "key": "houses_small_cabin 101065 east"}}}}},
+			"gem": {"size": [7.2, 5.64], "floor": 0.0, "sink": 0.0, "doors": [{"bearing": 90, "at": 0.585, "width": 1.24, "height": 2.26, "sill": 0.08, "size": "small", "leaf": "single", "name": "the way in"}], "measured": "2026-11-23, the front elevation (tools/house_models.py)", "leaves": {"source": "keep/meshy/houses-1123/small-cabin.glb", "openings": {"the way in": {"kind": "from_wall", "nodes": [{"node": "leaf_east_101065", "opening": "leaf_east_101065", "hinge": [-1.205, 0.08, 2.2248], "turn": -80.0}], "panel": {"node": "castle", "surface": 0, "axis": "z", "sign": 1, "plane": 2.216, "rect": [-1.665, 0.495, 0.0, 2.76], "ramp": 0.12, "front": 0.275, "from": [-2.745, -1.835], "shift": [-0.0, -0.0, -0.0], "key": "houses_small_cabin the way in"}}}}},
 			"centre": true,
 			"kit": "houses-1123",
 			"item": 2,
@@ -9128,7 +9109,7 @@
 				"leaves": {
 					"source": "keep/meshy/houses-1123/cosy-hut.glb",
 					"openings": {
-						"11229 north": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9186,7 +9167,7 @@
 				"leaves": {
 					"source": "keep/meshy/models-1123/boat-house-v2.glb",
 					"openings": {
-						"11180 west": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9244,7 +9225,7 @@
 				"leaves": {
 					"source": "keep/meshy/houses-1123/barn.glb",
 					"openings": {
-						"11401 north": {
+						"the way in": {
 							"kind": "from_wall_double",
 							"nodes": [
 								{
@@ -9312,7 +9293,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-urgent/Village_House_Thatched_Long.glb",
 					"openings": {
-						"11398 east": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9382,7 +9363,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-models-1123/Tower_Mill_Rundown.glb",
 					"openings": {
-						"117336 west": {
+						"the plank door at the tower's foot": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9479,7 +9460,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-generated/Hut_Round_Hide.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9531,7 +9512,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-next/Dunland_Round_House.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9582,7 +9563,7 @@
 				"leaves": {
 					"source": "res://assets/town/meshy-mannish/Tudor_Cottage.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9633,7 +9614,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-urgent/Village_House_Timber_Mannish.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9691,7 +9672,7 @@
 				"leaves": {
 					"source": "res://assets/town/meshy-mannish/Timbered_House.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9749,7 +9730,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-p1/House_Ruined.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9807,7 +9788,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-mapedits/Dark_Chapel.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9858,7 +9839,7 @@
 				"leaves": {
 					"source": "keep/meshy/models-1123/small-shed-one-door.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9916,7 +9897,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/001-ruined-wooden-cabin.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -9974,7 +9955,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/002-ruined-stone-cottage.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10032,7 +10013,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/003-treehouse-platform.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10088,7 +10069,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/004-large-barn.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall_double",
 							"nodes": [
 								{
@@ -10157,7 +10138,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/005-hobbit-long-burrow.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10214,7 +10195,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/006-large-tent.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10273,7 +10254,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/007-orc-log-building.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10325,7 +10306,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/008-hobbit-two-wing-smial.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10384,7 +10365,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/009-hobbit-one-room-hole.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10443,7 +10424,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/010-hobbit-overgrown-hole.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10495,7 +10476,7 @@
 				"leaves": {
 					"source": "keep/meshy/buildings-1123/011-hobbit-great-smial.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10556,7 +10537,7 @@
 				"leaves": {
 					"source": "res://assets/props/meshy-fornost-1123/Fornost_Town.glb",
 					"openings": {
-						"3373 north": {
+						"the great shut gate of the town wall": {
 							"kind": "from_wall_double",
 							"nodes": [
 								{
@@ -10614,7 +10595,7 @@
 				"leaves": {
 					"source": "res://assets/town/meshy-shire/Hobbit_Stone_Cottage.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -10673,7 +10654,7 @@
 				"leaves": {
 					"source": "res://assets/town/meshy-shire/Hobbit_Thatched_Cottage.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "planks",
 							"nodes": [
 								{
@@ -10732,7 +10713,7 @@
 				"leaves": {
 					"source": "res://assets/town/meshy-shire/Hobbit_Small_Hole_A.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "planks",
 							"nodes": [
 								{
@@ -11651,6 +11632,16 @@
 			"item": 35,
 			"what": "a long bar counter of veined stone with tankards and a jug (Khazad Kheled-Baruk: \"a counter of pure marble marks the bar\")"
 		},
+		"bmh_marble_throne": {
+			"path": "res://assets/props/meshy-bm-halls/Dwarven_Marble_Throne.glb",
+			"width": 0.8057,
+			"depth": 0.8032,
+			"height": 0.9512,
+			"centre": true,
+			"kit": "bm-halls",
+			"item": 19,
+			"what": "a throne of pale marble with grey veins, gold knotwork and three steps, the obsidian throne's mesh with its picture inverted (Telolet's War Room: \"a grand marble throne sits, engraved with the past deeds of its owner\"; Collapsed Chamber: \"a dusty marble throne\")"
+		},
 		"bmh_stone_mushroom_table": {
 			"path": "res://assets/props/meshy-bm-halls/Dwarven_Mushroom_Table.glb",
 			"width": 0.9565,
@@ -11754,7 +11745,7 @@
 				"leaves": {
 					"source": "keep/meshy/elven-cottage-t25-30k/model.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -11813,7 +11804,7 @@
 				"leaves": {
 					"source": "keep/meshy/elven-house-t25-30k/model.glb",
 					"openings": {
-						"type door": {
+						"the way in": {
 							"kind": "from_wall",
 							"nodes": [
 								{
@@ -12305,7 +12296,7 @@
 			"kit": "bridges-1219",
 			"item": 6,
 			"what": "a slender high-arched elven bridge of pale white stone without pillars, carved leaf banisters, thin silver lines in the roadway (16 m long, 3.6 wide)",
-			"walk": {"width": 2.56, "across": 0.027, "top": 3.85, "level": [-0.881, 2.642], "profile": [1.206, 1.246, 1.733, 3.02, 3.85, 3.729, 2.732, 1.605, 1.222]}
+			"walk": {"width": 2.56, "across": 0.027, "top": 3.85, "under": 1.037, "level": [-0.881, 2.642], "profile": [1.206, 1.246, 1.733, 3.02, 3.85, 3.729, 2.732, 1.605, 1.222]}
 		},
 		"br1219_fallen_trunk": {
 			"path": "res://assets/props/meshy-bridges/Fallen_Oak_Trunk_Bridge.glb",
@@ -12316,7 +12307,7 @@
 			"kit": "bridges-1219",
 			"item": 5,
 			"what": "one great fallen oak trunk lying level as a bridge, furrowed bark, broken ends and branch stubs (16 m long, about 3.6 thick)",
-			"walk": {"width": 1.44, "across": -0.001, "top": 2.842, "level": [-6.165, 7.926], "profile": [1.013, 2.901, 2.866, 2.857, 2.842, 2.863, 2.82, 2.863, 3.04]}
+			"walk": {"width": 1.44, "across": -0.001, "top": 2.842, "under": 1.87, "level": [-6.165, 7.926], "profile": [1.013, 2.901, 2.866, 2.857, 2.842, 2.863, 2.82, 2.863, 3.04]}
 		},
 		"br1219_narrow_weathered_stone": {
 			"path": "res://assets/props/meshy-bridges/Weathered_Narrow_Bridge.glb",
@@ -12327,7 +12318,7 @@
 			"kit": "bridges-1219",
 			"item": 1,
 			"what": "a narrow ancient stone footbridge: one long run of weather-beaten grey slabs on a very low arch, no rail or kerb (16 m long, about 2 m wide)",
-			"walk": {"width": 1.96, "across": -0.04, "top": 1.574, "level": [-2.637, 2.637], "profile": [0.822, 0.985, 1.255, 1.484, 1.574, 1.495, 1.268, 1.039, 0.84]}
+			"walk": {"width": 1.96, "across": -0.04, "top": 1.574, "under": 0.856, "level": [-2.637, 2.637], "profile": [0.822, 0.985, 1.255, 1.484, 1.574, 1.495, 1.268, 1.039, 0.84]}
 		},
 		"br1219_plank_rotten": {
 			"path": "res://assets/props/meshy-bridges/Rotten_Plank_Bridge.glb",
@@ -12338,7 +12329,7 @@
 			"kit": "bridges-1219",
 			"item": 4,
 			"what": "a rickety rotten plank footbridge on two beams, boards missing, cracked or sunk, one crooked pole rail, the other broken to stumps (16 m long, 3 wide)",
-			"walk": {"width": 2.56, "across": -0.056, "top": 0.738, "level": [-7.905, 7.905], "profile": [0.541, 0.623, 0.721, 0.754, 0.738, 0.759, 0.628, 0.716, 0.729]}
+			"walk": {"width": 2.56, "across": -0.056, "top": 0.738, "under": 0.697, "level": [-7.905, 7.905], "profile": [0.541, 0.623, 0.721, 0.754, 0.738, 0.759, 0.628, 0.716, 0.729]}
 		},
 		"br1219_ruined_stone": {
 			"path": "res://assets/props/meshy-bridges/Crumbled_Stone_Bridge.glb",
@@ -12349,7 +12340,7 @@
 			"kit": "bridges-1219",
 			"item": 3,
 			"what": "a ruined low-arched granite bridge, still crossable: two holes in the roadway, the parapets broken to stumps, sagging slabs (16 m long)",
-			"walk": {"width": 3.52, "across": -0.001, "top": 2.284, "level": [-2.638, 2.638], "profile": [2.344, 2.31, 1.493, 2.294, 2.284, 2.288, 1.493, 2.326, 2.381]}
+			"walk": {"width": 3.52, "across": -0.001, "top": 2.284, "under": 0.473, "level": [-2.638, 2.638], "profile": [2.344, 2.31, 1.493, 2.294, 2.284, 2.288, 1.493, 2.326, 2.381]}
 		},
 		"br1219_stone_arch": {
 			"path": "res://assets/props/meshy-bridges/Stone_Arch_Bridge.glb",
@@ -12360,7 +12351,7 @@
 			"kit": "bridges-1219",
 			"item": 2,
 			"what": "an old single-arch stone bridge of dressed grey stone, wedge arch stones, a low solid parapet each side with corner posts (16 m long, 4.4 wide)",
-			"walk": {"width": 2.96, "across": 0.009, "top": 3.787, "level": [-2.641, 2.641], "profile": [2.021, 2.726, 3.266, 3.629, 3.787, 3.629, 3.265, 2.725, 2.023]}
+			"walk": {"width": 2.96, "across": 0.009, "top": 3.787, "under": 1.151, "level": [-2.641, 2.641], "profile": [2.021, 2.726, 3.266, 3.629, 3.787, 3.629, 3.265, 2.725, 2.023]}
 		},
 		"br1219_web": {
 			"path": "res://assets/props/meshy-bridges/Spider_Web_Bridge.glb",
@@ -12371,7 +12362,7 @@
 			"kit": "bridges-1219",
 			"item": 7,
 			"what": "a bridge spun by giant spiders: thick grey silk strands pulled taut and knotted into a walkway, drooping strands under it (16 m long, 3 wide)",
-			"walk": {"width": 1.92, "across": 0.035, "top": 3.172, "level": [-7.91, 6.152], "profile": [3.415, 3.251, 3.179, 3.231, 3.172, 3.178, 3.11, 3.228, 2.724]}
+			"walk": {"width": 1.92, "across": 0.035, "top": 3.172, "under": 1.119, "level": [-7.91, 6.152], "profile": [3.415, 3.251, 3.179, 3.231, 3.172, 3.178, 3.11, 3.228, 2.724]}
 		},
 		"ruins1219_beehive_skep": {
 			"path": "res://assets/props/meshy-ruins-props/Beehive_Skep.glb",

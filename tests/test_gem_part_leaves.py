@@ -24,7 +24,7 @@ OPENING = {"kind": "from_wall", "nodes": [{"node": "leaf_x", "opening": "leaf_x"
 PIECES = {"hut": {"doors": [{"bearing": 90, "width": 1.0, "height": 2.0}], "leaves": {"openings": {"a east": OPENING}}},
           "two": {"doors": [{"bearing": 90}, {"bearing": 270}], "leaves": {"openings": {"a east": OPENING}}},
           "cut2": {"doors": [{"bearing": 90}], "leaves": {"openings": {"a east": OPENING, "b east": OPENING}}}}
-TABLE = [{"room": "7", "direction": "west", "side": "E"}]
+TABLE = [{"room": "7", "direction": "west", "side": "E", "leaf": "door"}]
 
 
 def hut_row():

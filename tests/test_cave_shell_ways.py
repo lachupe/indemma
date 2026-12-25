@@ -14,7 +14,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-from bake.cave_shell import mesh, rooms as R, step, ways  # noqa: E402
+from bake.cave_shell import mesh, packing, rooms as R, secrets, step, ways  # noqa: E402
 from bake.cave_shell.field import StoreyField  # noqa: E402
 from bake.ways import way_lean  # noqa: E402
 
@@ -131,6 +131,17 @@ class Cut(unittest.TestCase):
         self.assertIsNone(ground_over(parts, e, -n))
         p.way_spots[("1", "down")]["hidden"] = True
         self.assertIsNotNone(ground_over(step.storey_parts(StoreyField(p, 0), p, 0), e, -n))
+
+    def test_a_hidden_ways_patch_keeps_the_shaft_beside_it_open(self):
+        p = cave(at=(2.0, 0.0))
+        p.secrets = [("1", R.STEP["east"], "east", "9")]
+        main = StoreyField(p, 0)
+        e, n = middle(ways.hole_box(p.way_spots[("1", "down")], p.rooms["1"]))
+        [(_key, row, raw)] = secrets.patches(p, 0, main=main)
+        x0, z0, x1, z1 = row["rect"]
+        self.assertTrue(x0 < e < x1 and z0 < -n < z1)
+        v, nn, tri, _layers = packing.unpack_tile(raw)[packing.BATCHES["floor"]]
+        self.assertIsNone(ground_over({"floor": (v, nn, tri.reshape(-1, 3))}, e, -n))
 
     def test_a_way_on_another_storey_or_a_way_up_cuts_no_shaft_down(self):
         p = cave("up", "ladder")

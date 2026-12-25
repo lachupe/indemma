@@ -497,6 +497,16 @@ def lined(parts, whole, rects, direction):
     return out
 
 
+def opened(whole, place, storey):
+    """`whole`, mesh parts of `storey` or of a piece of it, with a way down's shaft cut through ground and lid and a way up's opening through
+    the ceiling (cut_shafts(), B10b, B10c, ADR 0185: the one place the vertical ways' footprint is cut, at the spot the way records give),
+    each opening lined (lined()). Everything the game draws as the shell goes through here, a hidden way's patch as the tiles."""
+    downs = [box for _k, box in shaft_boxes(place, storey)]
+    ups = [box for _k, box in up_boxes(place, storey)]
+    parts = cut_shafts(cut_shafts(whole, downs), ups, CEILING_PARTS)
+    return lined(lined(parts, whole, downs, "down"), whole, ups, "up")
+
+
 def seated(place):
     """{(room, direction): anchor} of the frame's ways as seated: what the parent writes back into the way records (way_records.set_shell())."""
     from bake.ways import way_records

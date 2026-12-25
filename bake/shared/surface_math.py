@@ -111,6 +111,12 @@ def inpaint(values, known, relax=60):
     return out
 
 
+def crest_across(crest, across, side):
+    """A strip's crest at `side` cells to the right of its axis (negative: left): its own, easing to the neighbouring strip's `across` (right, left) one cell out."""
+    right, left = across
+    return crest + np.where(side > 0, right - crest, left - crest) * np.clip(np.abs(side), 0.0, 1.0)
+
+
 def ang_dir(deg):
     a = math.radians(deg)
     return math.cos(a), math.sin(a)       # east, north

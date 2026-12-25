@@ -54,7 +54,13 @@ MARGIN = 0.03
 REACH = 3.2
 BAND = (-0.3, 0.25)
 MIN_STRETCH = 0.5
+GAP = 0.16
 TRIES = 4
+PLAIN_DEV = 0.04
+PLAIN_ABOVE = 0.96
+FRAME_TOP = 0.4
+STEPS = 0.5
+MIN_BAND = 0.35
 
 
 def read(path):
@@ -187,10 +193,29 @@ def clip(poly, comp, bound, keep_above):
     return out
 
 
+def bridged(plain):
+    """`plain` (a boolean per column) with every run of non-plain columns narrower than GAP set, where plain columns lie on both sides (the gap between two stakes)."""
+    out = np.array(plain, dtype=bool)
+    limit = int(GAP / CELL)
+    i = 0
+    while i < len(out):
+        if out[i]:
+            i += 1
+            continue
+        j = i
+        while j < len(out) and not out[j]:
+            j += 1
+        if i > 0 and j < len(out) and j - i <= limit:
+            out[i:j] = True
+        i = j
+    return out
+
+
 def stretches_of(plain, xs, cover):
     """The runs of plain columns outside `cover` (lateral from, to), widest first: [[from, to], ...]."""
     found = []
     run = None
+    plain = bridged(plain)
     for i, ok in enumerate(list(plain) + [False]):
         if ok and run is None:
             run = i
@@ -201,6 +226,102 @@ def stretches_of(plain, xs, cover):
                     found.append(piece)
             run = None
     return sorted(found, key=lambda piece: piece[0] - piece[1])[:TRIES]
+
+
+def wall_profile(grid, xs, ys, top):
+    """The wall's own depth at every lateral cell, read from the rows over `top` (NaN where the wall does not continue there): (n,)."""
+    rows = (ys > top + 0.1) & (ys < top + 1.9)
+    sub = grid[:, rows]
+    seen = (~np.isnan(sub)).mean(1) >= 0.6
+    ref = np.full(len(xs), np.nan)
+    if seen.any():
+        ref[seen] = np.nanmedian(sub[seen], axis=1)
+    return ref
+
+
+def plain_rows(grid, ys, ref, cols, above):
+    """The longest run of rows over `above` where the wall keeps its own profile across `cols`: [bottom, top] or None."""
+    deviation = np.abs(grid[cols] - ref[cols][:, None])
+    plain = (deviation < PLAIN_DEV).mean(0) >= PLAIN_ABOVE
+    best = None
+    run = None
+    for j, ok in enumerate(list(plain) + [False]):
+        live = ok and ys[j] > above if j < len(ys) else False
+        if live and run is None:
+            run = j
+        if not live and run is not None:
+            piece = [float(ys[run] - CELL / 2), float(ys[j - 1] + CELL / 2)]
+            if piece[1] - piece[0] >= MIN_BAND and (best is None or piece[1] - piece[0] > best[1] - best[0]):
+                best = piece
+            run = None
+    return best
+
+
+def measure_above(tris, normals, uvs, which, axis_i, lateral_i, sign, xs, ys, grid, box):
+    """The patch of an opening in a wall that goes on over it (a tower's door): the wall's own faces from the rows above, moved down in tiles, at the
+    depth the wall has beside them. `box` [lateral from, to, bottom, top] of the leaf. (panel numbers, arrays, share, note) or None."""
+    l0, l1, y0, y1 = box
+    ref = wall_profile(grid, xs, ys, y1)
+    valid = ~np.isnan(ref)
+    leaf_cols = (xs >= l0) & (xs <= l1)
+    if not valid[leaf_cols].any() or valid[leaf_cols].mean() < 0.5:
+        return None
+    bad = (np.isnan(grid) | (np.abs(grid - ref[:, None]) > PLAIN_DEV)) & valid[:, None]
+    inside = leaf_cols[:, None] & (ys[None, :] >= y0) & (ys[None, :] <= y1)
+    reach = (xs[:, None] >= l0 - FRAME_MAX) & (xs[:, None] <= l1 + FRAME_MAX) & (ys[None, :] <= y1 + FRAME_TOP)
+    disturbed = component(bad & reach, bad & inside)
+    if not disturbed.any():
+        return None
+    cover = extent(xs, ys, disturbed)
+    cover = [max(cover[0], float(xs[valid].min())), min(cover[1], float(xs[valid].max())), min(cover[2], y0), max(cover[3], y1)]
+    cols = valid & (xs >= cover[0]) & (xs <= cover[1])
+    band = plain_rows(grid, ys, ref, cols, cover[3] + 0.05)
+    if band is None:
+        return None
+    raised = disturbed & (ys[None, :] > cover[2] + STEPS)
+    swell = grid[raised] - np.broadcast_to(ref[:, None], grid.shape)[raised]
+    swell = swell[~np.isnan(swell) & (swell > 0)]
+    front = (float(np.percentile(swell, 90)) if len(swell) else 0.0) + MARGIN
+    ramp = RAMP
+    centre = tris.mean(1)
+    at = np.interp(centre[:, lateral_i], xs[valid], ref[valid])
+    near = (np.abs(centre[:, axis_i] * sign - at) < 0.3) & (tris[:, :, lateral_i].max(1) >= cover[0]) & (tris[:, :, lateral_i].min(1) <= cover[1]) \
+        & (tris[:, :, 1].max(1) >= band[0]) & (tris[:, :, 1].min(1) <= band[1])
+    if not near.any():
+        return None
+    pick = int(np.argmax(np.bincount(which[near])))
+    near &= which == pick
+    height = band[1] - band[0]
+    out_pos, out_nor, out_uv = [], [], []
+    for k in range(int(np.ceil((cover[3] - cover[2]) / height))):
+        shift = cover[2] + k * height - band[0]
+        for n in np.where(near)[0]:
+            poly = [np.concatenate([tris[n][c], normals[n][c], uvs[n][c]]) for c in range(3)]
+            for comp, bound, keep in ((lateral_i, cover[0], True), (lateral_i, cover[1], False), (1, band[0], True), (1, band[1], False)):
+                poly = clip(poly, comp, bound, keep) if poly else poly
+            if len(poly) < 3:
+                continue
+            poly = [p.copy() for p in poly]
+            for p in poly:
+                p[1] += shift
+            poly = clip(poly, 1, cover[3], False)
+            for i in range(1, len(poly) - 1) if len(poly) >= 3 else ():
+                for p in (poly[0], poly[i], poly[i + 1]):
+                    out_pos.append(p[0:3].copy())
+                    out_nor.append(p[3:6])
+                    out_uv.append(p[6:8])
+    if not out_pos:
+        return None
+    pos, nor, uv = np.array(out_pos), np.array(out_nor), np.array(out_uv)
+    along = np.minimum(pos[:, lateral_i] - cover[0], cover[1] - pos[:, lateral_i])
+    ease = np.clip(np.minimum(along, cover[3] - pos[:, 1]) / ramp, 0.0, 1.0)
+    pos[:, axis_i] = (pos[:, axis_i] * sign + front * ease) * sign
+    share = covered_share(pos, lateral_i, cover)
+    unit = np.linalg.norm(nor, axis=1)
+    nor = nor / np.where(unit > 1e-9, unit, 1.0)[:, None]
+    arrays = {"pos": pos.astype("<f4").reshape(-1), "nrm": nor.astype("<f4").reshape(-1), "uv": uv.astype("<f4").reshape(-1)}
+    numbers = {"rect": cover, "ramp": ramp, "front": front, "from": band, "plane": float(np.nanmedian(ref[cols]))}
+    return numbers, arrays, pick, share
 
 
 def measure(path, names, centred=False):
@@ -223,8 +344,18 @@ def measure(path, names, centred=False):
     outer = (centre[:, axis_i] * sign > leaf_out - 0.6) & (centre[:, axis_i] * sign < leaf_out + 0.9)
     tris, normals, uvs, which = tris[outer], normals[outer], uvs[outer], which[outer]
     mid = (l0 + l1) * 0.5
-    xs, ys, grid = depth_map(tris, sign, axis_i, lateral_i, mid - REACH, mid + REACH, max(y0 - 0.3, float(whole.min(0)[1])), y1 + 1.0)
+    xs, ys, grid = depth_map(tris, sign, axis_i, lateral_i, mid - REACH, mid + REACH, max(y0 - 0.3, float(whole.min(0)[1])), y1 + 2.2)
+    above = measure_above(tris, normals, uvs, which, axis_i, lateral_i, sign, xs, ys, grid, [l0, l1, y0, y1])
+    if above is not None:
+        numbers, arrays, pick, share = above
+        shift = np.array([-(whole.min(0)[0] + whole.max(0)[0]) / 2, -whole.min(0)[1], -(whole.min(0)[2] + whole.max(0)[2]) / 2]) if centred else np.zeros(3)
+        arrays["pos"] = (arrays["pos"].reshape(-1, 3) + shift).astype("<f4").reshape(-1)
+        panel = {"node": body[pick]["node"], "surface": body[pick]["prim"], "axis": "x" if axis_i == 0 else "z", "sign": sign,
+                 "plane": round(numbers["plane"], 3), "rect": [round(v, 3) for v in numbers["rect"]], "ramp": numbers["ramp"],
+                 "front": round(numbers["front"], 3), "from": [round(v, 3) for v in numbers["from"]], "shift": [round(float(v), 4) for v in shift]}
+        return panel, arrays, "from the rows above: covered %.0f%%, %d triangles" % (share * 100, len(arrays["pos"]) // 3)
     aside = (np.abs(xs - mid) > (l1 - l0) * 0.5 + 0.6)[:, None] & ((ys > y0 + 0.2) & (ys < y1 - 0.2))[None, :]
+    aside_columns = aside.any(1)
     seen = grid[aside & ~np.isnan(grid)]
     if len(seen) < 50:
         return None, None, "no outer wall faces beside the opening"
@@ -251,7 +382,10 @@ def measure(path, names, centred=False):
     if frame.any():
         front = float(np.percentile(grid[frame], 90)) - plane + MARGIN
         ramp = RAMP
-    span = (ys >= cover[2]) & (ys <= cover[3])
+    standing = ~np.isnan(grid) & aside_columns[:, None]
+    tops = [float(ys[np.where(standing[i])[0].max()]) for i in np.where(standing.any(1))[0]]
+    height = float(np.median(tops)) if tops else cover[3]
+    span = (ys >= cover[2]) & (ys <= min(cover[3], height))
     column = grid[:, span]
     plain = (~np.isnan(column) & (column >= plane - 2 * SET_BACK) & (column <= plane + PLAIN_UP)).mean(1) >= PLAIN_SHARE
     best = None
@@ -269,6 +403,19 @@ def measure(path, names, centred=False):
              "sign": sign, "plane": round(plane, 3), "rect": [round(v, 3) for v in cover], "ramp": ramp, "front": round(front, 3),
              "from": [round(v, 3) for v in source], "shift": [round(float(v), 4) for v in shift]}
     return panel, arrays, "covered %.0f%%, source %.2f m wide, %d triangles" % (share * 100, source[1] - source[0], len(arrays["pos"]) // 3)
+
+
+def covered_share(pos, lateral_i, cover):
+    """The share of `cover` (lateral from, to, bottom, top) the triangles of `pos` (corner positions, three to a triangle) fill, on a CELL grid."""
+    cells = np.zeros((int((cover[1] - cover[0]) / CELL) + 1, int((cover[3] - cover[2]) / CELL) + 1), bool)
+    for t in range(0, len(pos), 3):
+        a = pos[t:t + 3]
+        i0 = max(int((a[:, lateral_i].min() - cover[0]) / CELL), 0)
+        i1 = min(int((a[:, lateral_i].max() - cover[0]) / CELL) + 1, cells.shape[0])
+        j0 = max(int((a[:, 1].min() - cover[2]) / CELL), 0)
+        j1 = min(int((a[:, 1].max() - cover[2]) / CELL) + 1, cells.shape[1])
+        cells[i0:i1, j0:j1] = True
+    return float(cells.mean())
 
 
 def build(tris, normals, uvs, which, axis_i, lateral_i, sign, plane, cover, ramp, front, source):
@@ -318,18 +465,11 @@ def build(tris, normals, uvs, which, axis_i, lateral_i, sign, plane, cover, ramp
     ease = np.clip(np.minimum(along, over) / ramp, 0.0, 1.0) if ramp > 0 else np.ones(len(pos))
     depth = pos[:, axis_i] * sign
     pos[:, axis_i] = (plane + (depth - plane) * (1.0 - FLATTEN * ease) + front * ease) * sign
-    cells = np.zeros((int((cover[1] - cover[0]) / CELL) + 1, int((cover[3] - cover[2]) / CELL) + 1), bool)
-    for t in range(0, len(pos), 3):
-        a = pos[t:t + 3]
-        i0 = max(int((a[:, lateral_i].min() - cover[0]) / CELL), 0)
-        i1 = min(int((a[:, lateral_i].max() - cover[0]) / CELL) + 1, cells.shape[0])
-        j0 = max(int((a[:, 1].min() - cover[2]) / CELL), 0)
-        j1 = min(int((a[:, 1].max() - cover[2]) / CELL) + 1, cells.shape[1])
-        cells[i0:i1, j0:j1] = True
+    share = covered_share(pos, lateral_i, cover)
     unit = np.linalg.norm(nor, axis=1)
     nor = nor / np.where(unit > 1e-9, unit, 1.0)[:, None]
     arrays = {"pos": pos.astype("<f4").reshape(-1), "nrm": nor.astype("<f4").reshape(-1), "uv": uv.astype("<f4").reshape(-1)}
-    return arrays, pick, float(cells.mean())
+    return arrays, pick, share
 
 
 def clockwise(values, width):

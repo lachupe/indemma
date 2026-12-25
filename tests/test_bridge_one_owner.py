@@ -86,8 +86,7 @@ def hand_items(node):
             yield from hand_items(value)
 
 
-## A corner piece is the look of a turning junction room (FEAT.120), never a straight span.
-CORNER_MODELS = {"ks2_dwarven_causeway_corner"}
+CORNER_MODELS = {"ks2_dwarven_causeway_corner", "dwarven_causeway_bend", "dwarven_causeway_tee"}
 
 
 class BridgeOneOwnerTest(unittest.TestCase):
@@ -248,7 +247,7 @@ def lean_of(case):
 
     ctx = SimpleNamespace(laid=SimpleNamespace(rooms={}, frame_of=lambda rid: "", cell_of=lambda rid: (0, 0, 0)),
                           w=world_of({"a": {}}), land=None, shell=set(), far=lambda rid, direction: far.get(direction, ""),
-                          way_up_of=lambda rid, other: json.loads(json.dumps(case["column"])), depths=lambda rid: [0.5] * 4,
+                          way_up_of=lambda rid, other: json.loads(json.dumps(case["column"])), depths=lambda rid: [0.5] * 4, frame=lambda rid: way_lean.rs.UNIT,
                           modelled=lambda rid, direction: direction in modelled, hand_stairwell=lambda rid, direction: False, plate_fitted=plate_fitted,
                           in_passage=the_side_passage_question_is_left_out)
     with mock.patch.object(way_lean, "face_sides", return_value=stub.get("faces", [False] * 4)), \
