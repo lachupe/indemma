@@ -2095,6 +2095,27 @@
    "state": "settled"
   },
   {
+   "id": "cave.opening_crown",
+   "sees": "the shape of the rock at a cave's opening: where a side between two rooms the shell draws is open, framed or shut by a leaf, the hollow ends at the opening's own height (its way record's) under a rounded, ragged crown of rock and narrows there to its width, so no square slot runs up to the roof; and the ground of a room lies level up to the rock toward a neighbour with no way between them",
+   "stage": "cave shell",
+   "owner": "bake/cave_shell/field.py:crowns",
+   "record": "data/world/cave_shell.bin (the shell's walls, roof and floor)",
+   "readers": [
+    "bake/cave_shell/field.py:throats",
+    "bake/cave_shell/mesh.py:at_openings",
+    "bake/cave_shell/mesh.py:arch_push",
+    "bake/cave_shell/mesh.py:parted_floors"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_cave_throats.py"
+   ],
+   "drawn_check": "tests/test_cave_throats.py (an opening ends at its height under rock, a figure walks through every one, no edge of the hollow stays loose)",
+   "ticket": "FEAT.754",
+   "state": "settled"
+  },
+  {
    "id": "gem.enclosure",
    "sees": "what ring stands round a drawn special place (palisade, hedge), and so which gate a fence inside its space hangs: a palisade's gate where the gem states a palisade",
    "stage": "4 edges",
