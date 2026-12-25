@@ -12,36 +12,33 @@ verification: {}
 # FEAT.781 — Top right strip: icons and steady numbers, no wider than the minimap; the clock and moon on the minimap
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request (the user, 2026-12-25, in the session Fixes):
+"Lets reduce and make the output of that panel up there on the right more predictable. What do we have there / Music button / Capture button and text, reduce to button / FPS, reduce to stable fps number and median frame time, rolling window - whats the most useful frame time number here / Ping: just two numbers X ms, 20%, ping and packet loss, / examine - invent an icon for that and only place an icon / clock and day time, moon phase move to the right lower corner of the minimap"
+"This panel should be about as wide as default minimap, not wider"
+"Agreed. On click or tooltip - explain more, add more data, with more text" ("Agreed" answers the proposal: average FPS, and beside it the frame time 99 of 100 frames stay under over the last 10 seconds, instead of the median)
+"Capture and examine should be placed together"
+Outcome: from left to right: music, capture, examine, FPS, ping, link, report, settings. Capture and examine are icons only. The two number fields have a fixed width. The game clock, the day's phase and the moon stand in the minimap's lower right corner.
+Depends on: FEAT.775, FEAT.778 (the branch is built on them).
+Constraints: ADR 0276 (the sound strip); HudStyle owns sizes and colours.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- Music, capture, examine, link, report and settings are icon buttons; capture and examine stand side by side; each one's state is seen in its icon and said in its tooltip.
+- FPS shows the average and the slow-frame time ("60 fps 17 ms"), ping shows the ping and the loss ("45 ms 0%"). Neither field changes width or moves its neighbours when its numbers change, and the numbers are rewritten once a second.
+- Hovering a number field explains it in plain words with more data; a click opens the same as a small panel that stays open and keeps updating until it is closed.
+- At a window height of 1080 and above the strip is not wider than the default minimap.
+- The clock, the day's phase and a drawn moon with its phase are in the minimap's lower right corner and nowhere else.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+- tests/top_strip_smoke.gd, tests/hud_corners_smoke.gd, tests/link_quality_smoke.gd, tests/live_capture_smoke.gd
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+The assistant chose the order of the strip, the panel on click, and that windows lower than 1080 may show a strip slightly wider than the minimap.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Next action: implement on feat/strip-icons-1225.
