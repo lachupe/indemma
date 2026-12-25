@@ -19,7 +19,7 @@ OPEN_HOMES: tuple[tuple[str, str, dict], ...] = (
     ("space:house-11110", "farmhouse", {}),
     ("space:house-113698", "farmhouse", {}),
     ("space:house-113702", "farmhouse", {}),
-    ("space:an-old-mountain-hut", "hut", {"open_sides": ()}),
+    ("space:an-old-mountain-hut", "hut", {}),
     ("space:abandoned-mountain-cabin", "cabin", {}),
     ("space:house-108347", "cabin", {}),
     ("space:humble-home", "cottage", {"wall": "log"}),
@@ -88,6 +88,14 @@ def build_outer_homes(world_root: Path | None = None) -> dict:
             text = " ".join(part for _, _, part in texts.values()) + " " + world.rooms[face["far"]]["text"]
             near = replace(ground, homes={k: r for k, r in ground.homes.items() if k != space})
             look = home_site.chosen(site, kind, text, near)
+            other_dirs = sorted({
+                f["dir"] for rk, r in rows.items() if rk != key
+                for f in r["faces"].values() if f["room"] in members and f.get("far") not in members and f.get("exit") and not f.get("secret") and f["dir"] in homes.COMPASS and f["dir"] != face["dir"]
+                and r.get("drawer") == "way_object"
+            })
+            extra_doors = tuple(homes.compass_to_local(d, face["dir"]) for d in other_dirs if homes.compass_to_local(d, face["dir"]) != "front")
+            if extra_doors:
+                look = replace(look, extra_doors=extra_doors, chimney="ridge" if look.chimney in extra_doors else look.chimney)
             if overrides:
                 if overrides.get("wall") == "log":
                     look = replace(look, wall="log", paint="")

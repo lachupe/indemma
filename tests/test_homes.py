@@ -114,6 +114,26 @@ class HomesTest(unittest.TestCase):
                     if part not in GROUND:
                         self.assertGreaterEqual(low, SILLS.get(part, 0.0), (kind, seed, part))
 
+    def test_words_govern_windows_chimney_mud_patch_and_wear(self):
+        hut = homes.plan("hut", "space:test-8558", "west", "has no windows or other exits except from the broken door. very primitive")
+        self.assertFalse([r for r in hut["placements"] if r["part"] in ("home_window", "window_pane", "home_chimney")])
+        self.assertTrue([r for r in hut["placements"] if r["part"] == "home_broken_door"])
+        cab = homes.plan("cabin", "space:test-8527", "west", "no windows here, except a small one on the northern side. floor is rotten")
+        panes = [r for r in cab["placements"] if r["part"] == "window_pane"]
+        self.assertEqual(len(panes), 1)
+        self.assertEqual(panes[0]["yaw"], 180.0)
+        pair = homes.plan("cabin", "space:test-109566", "west", "one window each on the northern and southern walls")
+        self.assertEqual(sorted(r["yaw"] for r in pair["placements"] if r["part"] == "window_pane"), [0.0, 180.0])
+        mud = homes.plan("hut", "space:test-18765", "north", "coarse timbers form the frame. between the timbers lies mud")
+        self.assertEqual(mud["look"]["wall"], "mud")
+        self.assertTrue([r for r in mud["placements"] if r["material"] == "clay"])
+        shack = homes.plan("hut", "space:test-14358", "east", "tiny shack built in a hurry, with pieces of wood in different stages of decay. several holes in the wall. floor is made of dirt")
+        self.assertEqual(shack["look"]["wall"], "patch")
+        self.assertFalse([r for r in shack["placements"] if r["part"] in ("home_foot", "home_chimney", "home_window")])
+        self.assertTrue([r for r in shack["placements"] if r["part"] == "home_hole"])
+        byre = homes.laid(homes.Look("byre", 9.4, 4.4, 3.0, "long", "barn", 0.0, "log", "", "6e5644", "5f7358", "", ("half", "half"), False, False, "", "", ("back", "right")), "space:test-1390", "north")
+        self.assertFalse([r for r in byre["placements"] if "brace" in r["key"]])
+
 
 if __name__ == "__main__":
     unittest.main()

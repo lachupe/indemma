@@ -4,6 +4,7 @@ import functools
 import hashlib
 import json
 import math
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -12,14 +13,18 @@ FAMILY = "home"
 PITCH = math.tan(math.radians(48.0))
 SIDES = {"zp": 0.0, "xp": 90.0, "zn": 180.0, "xn": 270.0}
 FACING = {"south": 0.0, "east": 90.0, "north": 180.0, "west": 270.0}
+COMPASS = ("south", "east", "north", "west")
+LOCAL_SIDES = ("front", "right", "back", "left")
 FOOT = 0.44
 FOOT_DEEP = 1.4
-SKIN = {"log": 0.1, "board": 0.05, "lap": 0.05}
+SKIN = {"log": 0.1, "board": 0.05, "lap": 0.05, "mud": 0.05, "patch": 0.06}
 RUN = 2.0
 INNER = 1.0
 WINDOW = (1.0, 1.95)
 WINDOW_AT = 1.5
 DORMER = 1.3
+PATCH_TONES = ("958672", "74695a", "635648", "a3947d", "52463a")
+THATCH_PATCHES = ("6c6848", "b3a588", "58553d", "8c8266")
 
 
 @functools.cache
@@ -34,6 +39,11 @@ def pick(options: list, *words):
 
 def said(words_of: dict[str, list[str]], text: str) -> str:
     return next((key for key, words in words_of.items() if any(word in text for word in words)), "")
+
+
+def compass_to_local(direction: str, facing: str) -> str:
+    step = (COMPASS.index(direction) - COMPASS.index(facing)) % 4
+    return LOCAL_SIDES[step]
 
 
 @dataclass(frozen=True)
@@ -56,6 +66,11 @@ class Look:
     chimney: str
     extra: str
     open_sides: tuple[str, ...]
+    window_sides: tuple[str, ...] | None = None
+    footing: bool = True
+    shutters: bool = True
+    wear: tuple[str, ...] = ()
+    extra_doors: tuple[str, ...] = ()
 
 
 def spec_of(kind: str, text: str) -> dict:
@@ -64,24 +79,87 @@ def spec_of(kind: str, text: str) -> dict:
     return spec | grand if any(word in text for word in grand.get("words", ())) else spec
 
 
-def look_of(kind: str, seed: str, text: str = "", open_sides: tuple[str, ...] = ("back", "left", "right")) -> Look:
+def _wear_of(low: str) -> tuple[str, ...]:
+    tags = []
+    if "broken door" in low or "hinges rusted and broken" in low:
+        tags.append("broken_door")
+    if "holes in the roof" in low or ("roughly thatched" in low and "leak" in low):
+        tags.append("roof_holes")
+    if any(w in low for w in ("rotted walls", "walls are rotting", "stages of decay", "floor is rotten")):
+        tags.append("rot")
+    if any(w in low for w in ("chinks in the wooden walls", "holes in the wall", "rotted walls")):
+        tags.append("chinks")
+    if "walls are rotting" in low or "beginning to fall apart" in low:
+        tags.append("fallen_shutter")
+    if any(w in low for w in ("decades of abandonment", "last much longer", "dilapidated", "holes in the roof", "roughly thatched")):
+        tags.append("patched_thatch")
+    if any(w in low for w in ("paint has peeled", "decades of abandonment", "last much longer")):
+        tags.append("faded")
+    if any(w in low for w in ("abandoned", "dilapidated", "decrepit", "decayed", "rotting", "rotted", "last much longer", "crickety", "primitive", "broken door")):
+        tags.append("worn")
+    return tuple(tags)
+
+
+def look_of(kind: str, seed: str, text: str = "", open_sides: tuple[str, ...] = ("back", "left", "right"), facing: str = "south") -> Look:
     spec = spec_of(kind, text)
+    low = text.lower()
     choose = lambda name, options: pick(options, seed, name)
-    wall = said(table()["said_walls"], text) if said(table()["said_walls"], text) in spec["walls"] else choose("wall", spec["walls"])
-    paint = said(table()["said_paint"], text) if wall != "log" else ""
+    wall = said(table()["said_walls"], low) if said(table()["said_walls"], low) in spec["walls"] else choose("wall", spec["walls"])
+    paint = said(table()["said_paint"], low) if wall != "log" else ""
+    footing = True
+    shutters = True
+    window_sides: tuple[str, ...] | None = None
+    wear = _wear_of(low)
+
+    if "mud" in low and ("timber" in low or "frame" in low):
+        wall = "mud"
+        paint = "b9a482"
+    elif "pieces of wood in different stages of decay" in low or ("tiny shack" in low and "holes in the wall" in low):
+        wall = "patch"
+        paint = "8a7a62"
+        footing = False
+        shutters = False
+
+    if "tiny shack" in low or "built in a hurry" in low:
+        footing = False
+        shutters = False
+
+    m_exc = re.search(r"no windows?[^.]*?except[^.]*?\b(north|south|east|west)(?:ern)?\b", low)
+    m_pair = re.search(r"one window each on the (north|south|east|west)(?:ern)? and (north|south|east|west)(?:ern)?", low)
+    if m_exc:
+        window_sides = (compass_to_local(m_exc.group(1), facing),)
+        if "small" in low:
+            shutters = False
+    elif re.search(r"\bno windows?\b", low):
+        window_sides = ()
+        shutters = False
+    elif m_pair:
+        window_sides = (compass_to_local(m_pair.group(1), facing), compass_to_local(m_pair.group(2), facing))
+
     smoke = choose("chimney", spec["chimney"])
-    sides = [side for side in ("left", "right") if side in open_sides] or ["left", "right"]
+    if ("very primitive" in low or "tiny shack" in low or "made of dirt" in low) and not any(w in low for w in ("fireplace", "hearth", "stove", "chimney")):
+        smoke = ""
+    sides = [side for side in ("left", "right") if side in open_sides and (window_sides is None or side not in window_sides)] or ["left", "right"]
     if smoke == "end":
-        smoke = choose("chimney side", sides) if spec["front"] == "long" else "ridge"
+        smoke = "ridge" if (window_sides is not None and all(s in window_sides for s in ("left", "right"))) or spec["front"] != "long" else choose("chimney side", sides)
     ends = [choose("roof", spec["ends"])] * 2
     if smoke in ("left", "right"):
         ends[smoke == "right"] = "gable"
     shift = choose("shift", spec["shift"])
-    dormer = choose("dormer", spec.get("dormer", [""])) == "dormer"
+    dormer = False if window_sides is not None else choose("dormer", spec.get("dormer", [""])) == "dormer"
+    shutter_col = choose("shutter", table()["shutters"])
+    if "faded" in wear:
+        if "green and red" in low:
+            paint = "7b8473"
+            shutter_col = "7e564e"
+        elif not paint and wall != "log":
+            paint = "8a8275"
+    wall_paint = paint or ("" if wall == "log" else choose("paint", table()["paints"].get(wall, table()["paints"]["board"])))
+    porch = False if not footing else choose("porch", spec["porch"]) == "porch"
     return Look(kind, choose("length", spec["length"]), choose("depth", spec["depth"]), spec["high"], spec["front"], spec["door"], shift, wall,
-                paint or ("" if wall == "log" else choose("paint", table()["paints"][wall])), table()["trims"]["painted" if paint and wall == "lap" else "plain"],
-                choose("shutter", table()["shutters"]), choose("straw", table()["straws"]), tuple(ends), choose("porch", spec["porch"]) == "porch", dormer, smoke,
-                choose("extra", spec["extras"]), tuple(open_sides))
+                wall_paint, table()["trims"]["painted" if paint and wall == "lap" else "plain"],
+                shutter_col, choose("straw", table()["straws"]), tuple(ends), porch, dormer, smoke,
+                choose("extra", spec["extras"]), tuple(open_sides), window_sides, footing, shutters, wear)
 
 
 def turned(point: tuple[float, float, float], yaw: float) -> tuple[float, float, float]:
@@ -116,13 +194,55 @@ class Build:
         return turned((along, up, self.half[side] + out), SIDES[side])
 
     def wall(self, side: str, lo: float, hi: float) -> None:
-        look, count = self.look, max(1, round((hi - lo) / RUN))
-        step, high = (hi - lo) / count, look.high - FOOT + 0.08
+        look = self.look
+        base_y = (FOOT - 0.08) if look.footing else 0.0
+        high = look.high - base_y
+        if look.wall == "mud":
+            self.lay(f"wall/{side}/{lo:.1f}/mud", "home_mud", self.on(side, (lo + hi) / 2, base_y + high / 2, -0.02), SIDES[side], (hi - lo, high, 0.18), "clay", look.paint, shape="box")
+            self.beam(f"sill/{lo:.1f}", side, (lo, base_y + 0.1), (hi, base_y + 0.1), 0.22, 0.2, 0.04)
+            self.beam(f"plate/{lo:.1f}", side, (lo, look.high - 0.1), (hi, look.high - 0.1), 0.22, 0.2, 0.04)
+            posts = max(1, round((hi - lo) / 1.9))
+            for i in range(1, posts):
+                x = lo + (hi - lo) * i / posts
+                self.beam(f"mpost/{lo:.1f}/{i}", side, (x, base_y), (x, look.high), 0.2, 0.18, 0.04)
+            if hi - lo > 2.0:
+                self.beam(f"mbrace/{lo:.1f}", side, (lo + 0.15, base_y + 0.15), (lo + 1.15, look.high - 0.15), 0.16, 0.16, 0.04)
+            return
+        if look.wall == "patch":
+            self.lay(f"wall/{side}/{lo:.1f}/back", "home_patch_back", self.on(side, (lo + hi) / 2, base_y + high / 2, -0.04), SIDES[side], (hi - lo, high, 0.14), "home_board", "4a3e33", shape="box")
+            cols = max(2, round((hi - lo) / 0.55))
+            step = (hi - lo) / cols
+            for i in range(cols):
+                x = lo + (i + 0.5) * step
+                tone = pick(list(PATCH_TONES), self.seed, "patch", side, round(lo, 1), i)
+                lean = pick([-3.5, -1.8, 0.0, 2.2, 4.0], self.seed, "lean", side, round(lo, 1), i)
+                dh = pick([-0.12, -0.04, 0.0, 0.04], self.seed, "dh", side, round(lo, 1), i)
+                self.lay(f"wall/{side}/{lo:.1f}/p{i}", "home_patch", self.on(side, x, base_y + (high + dh) / 2, 0.03), SIDES[side], (step * 0.92, high + dh, 0.07), "home_board", tone, roll=lean, shape="box")
+            for k in range(max(1, int((hi - lo) / 2.2))):
+                hx = lo + (hi - lo) * (k + 0.45) / max(1, int((hi - lo) / 2.2))
+                hy = pick([0.75, 1.35, 1.95], self.seed, "holey", side, round(lo, 1), k)
+                self.lay(f"hole/{side}/{lo:.1f}/{k}", "home_hole", self.on(side, hx, hy, 0.075), SIDES[side], (0.34, 0.28, 0.05), "home_paint", "16110d", roll=pick([-8.0, 6.0], self.seed, "hr", side, k), shape="box")
+            return
+        count = max(1, round((hi - lo) / RUN))
+        step = (hi - lo) / count
         for i in range(count):
-            self.lay(f"wall/{side}/{lo:.1f}/{i}", f"home_{look.wall}_wall", self.on(side, lo + (i + 0.5) * step, FOOT - 0.08 + high / 2), SIDES[side], (step, high, 0.0),
+            self.lay(f"wall/{side}/{lo:.1f}/{i}", f"home_{look.wall}_wall", self.on(side, lo + (i + 0.5) * step, base_y + high / 2), SIDES[side], (step, high, 0.0),
                      "home_log" if look.wall == "log" else "home_board", look.paint)
+        if ("chinks" in look.wear or "rot" in look.wear) and hi - lo > 1.2:
+            out = SKIN[look.wall] + 0.03
+            n = max(1, int((hi - lo) / 2.4))
+            for k in range(n):
+                cx = lo + (hi - lo) * (k + 0.5) / n
+                cy = pick([0.9, 1.45, 2.05], self.seed, "chinky", side, round(lo, 1), k)
+                if "chinks" in look.wear:
+                    self.lay(f"chink/{side}/{lo:.1f}/{k}", "home_hole", self.on(side, cx, cy, out), SIDES[side], (0.48, 0.14, 0.05), "home_paint", "18130f", roll=pick([-4.0, 3.0], self.seed, "cr", side, k), shape="box")
+                if "rot" in look.wear:
+                    self.lay(f"rot/{side}/{lo:.1f}/{k}", "home_patch", self.on(side, cx + 0.22, cy - 0.32, out - 0.01), SIDES[side], (0.78, 0.42, 0.06), "home_board", "46382b", roll=pick([-5.0, 4.0], self.seed, "rr", side, k), shape="box")
 
     def footing(self, side: str, lo: float, hi: float, top: float = 0.0) -> None:
+        if not self.look.footing:
+            self.lay(f"skirt/{side}/{lo:.1f}", "home_skirt", self.on(side, (lo + hi) / 2, top - 0.58, -0.02), SIDES[side], (hi - lo, 1.2, 0.18), "home_timber", "3d3126", shape="box")
+            return
         count = max(1, round((hi - lo) / RUN))
         step = (hi - lo) / count
         for i in range(count):
@@ -134,8 +254,22 @@ class Build:
         self.lay(f"beam/{side}/{key}", "home_timber", self.on(side, (x0 + x1) / 2, (y0 + y1) / 2, out), SIDES[side], (math.dist(a, b), wide, deep), "home_timber", self.look.trim, lean)
 
     def window(self, side: str, along: float) -> None:
-        out = SKIN[self.look.wall]
-        self.lay(f"window/{side}/{along:.1f}", "home_window", self.on(side, along, WINDOW_AT, out), SIDES[side], material="home_paint", colour=self.look.shutter)
+        look = self.look
+        out = SKIN[look.wall]
+        worn_win = "fallen_shutter" in look.wear or ("worn" in look.wear and pick([0, 1], self.seed, "wshut", side, round(along, 1)) == 1)
+        if not look.shutters or worn_win:
+            w, h = (0.72, 0.78) if not look.shutters else (0.88, 0.98)
+            self.lay(f"pane/{side}/{along:.1f}", "window_pane", self.on(side, along, WINDOW_AT, out + 0.01), SIDES[side], (w, h, 0.08), "glass", shape="box")
+            for tag, ax, ay, sx, sy in (("top", 0.0, h / 2 + 0.05, w + 0.2, 0.1), ("bot", 0.0, -h / 2 - 0.05, w + 0.2, 0.1),
+                                        ("l", -w / 2 - 0.05, 0.0, 0.1, h), ("r", w / 2 + 0.05, 0.0, 0.1, h)):
+                self.lay(f"wframe/{side}/{along:.1f}/{tag}", "home_wframe", self.on(side, along + ax, WINDOW_AT + ay, out + 0.03), SIDES[side], (sx, sy, 0.12), "home_timber", look.trim, shape="box")
+            if worn_win and look.shutters:
+                if "fallen_shutter" in look.wear:
+                    self.lay(f"fshut/{side}/{along:.1f}", "home_shutter_fallen", self.on(side, along + 0.35, 0.48, out + 0.08), SIDES[side], (0.42, 0.96, 0.07), "home_paint", look.shutter, roll=74.0, shape="box")
+                else:
+                    self.lay(f"sshut/{side}/{along:.1f}", "home_shutter_fallen", self.on(side, along - w / 2 - 0.22, WINDOW_AT - 0.08, out + 0.06), SIDES[side], (0.42, 0.96, 0.07), "home_paint", look.shutter, roll=14.0, shape="box")
+            return
+        self.lay(f"window/{side}/{along:.1f}", "home_window", self.on(side, along, WINDOW_AT, out), SIDES[side], material="home_paint", colour=look.shutter)
         self.lay(f"pane/{side}/{along:.1f}", "window_pane", self.on(side, along, WINDOW_AT, out + 0.005), SIDES[side], (0.88, 0.98, 0.08), "glass", shape="box")
 
     def windows(self, side: str, lo: float, hi: float, count: int) -> None:
@@ -157,6 +291,8 @@ class Build:
         hinge = turned((at - wide / 2, high / 2, self.half[side]), SIDES[side])
         self.lay("door/leaf", "door_leaf", self.on(side, at, high / 2), SIDES[side], (wide, high, 0.09), "oak", look.shutter if look.door == "home" and look.paint else "6b5138", shape="box")
         self.rows[-1] |= {"pivot": list(hinge), "axis": 1}
+        if "broken_door" in look.wear:
+            self.lay("door/broken", "home_broken_door", self.on(side, at - 0.14, high / 2 - 0.08, 0.18), (SIDES[side] + 24.0) % 360.0, (wide * 0.92, high * 0.88, 0.09), "oak", "584534", roll=12.0, shape="box")
         self.hall(side, at, wide, high)
         if look.porch:
             self.lay("door/porch", "home_porch", self.on(side, at, 0.0, SKIN[look.wall]), SIDES[side], material="home_stone")
@@ -180,47 +316,66 @@ class Build:
         for side, word in around.items():
             edge = self.wide[side] / 2 - 0.25
             if side == self.front:
+                if look.window_sides is not None and "front" not in look.window_sides:
+                    continue
                 spare = sorted(((-edge, look.shift - half_door), (look.shift + half_door, edge)), key=lambda gap: gap[0] - gap[1])
-                left = spec["windows"]["front"]
+                left = 1 if look.window_sides is not None else spec["windows"]["front"]
                 for i, (lo, hi) in enumerate(spare):
                     share = math.ceil(left / 2) if i == 0 else left - math.ceil(left / 2)
                     self.windows(side, lo, hi, share)
+                continue
+            if word in look.extra_doors:
+                wide, high = table()["doors"]["home"]
+                half = wide / 2 + 0.12
+                self.lay(f"edoor/{side}/frame", "home_door_frame", self.on(side, 0.0, high / 2, SKIN[look.wall]), SIDES[side], (0.0, 0.0, 0.0), "home_timber", look.trim)
+                self.lay(f"edoor/{side}/open", "home_hole", self.on(side, 0.0, high / 2, 0.02), SIDES[side], (wide, high, 0.16), "home_paint", "1a1410", shape="box")
+                self.wall(side, -self.wide[side] / 2, -half)
+                self.wall(side, half, self.wide[side] / 2)
+                self.footing(side, -self.wide[side] / 2, -half - 0.08)
+                self.footing(side, half + 0.08, self.wide[side] / 2)
                 continue
             self.wall(side, -self.wide[side] / 2, self.wide[side] / 2)
             self.footing(side, -self.wide[side] / 2, self.wide[side] / 2)
             stack = look.chimney == word
             wood = word == "back" if look.extra else False
-            if word in look.open_sides and not stack and not wood:
+            if look.window_sides is not None:
+                if word in look.window_sides and not stack:
+                    self.windows(side, -edge, edge, 1)
+            elif word in look.open_sides and not stack and not wood:
                 self.windows(side, -edge, edge, spec["windows"]["back" if word == "back" else "side"])
 
     def corners(self) -> None:
         look = self.look
+        base_y = (FOOT - 0.08) if look.footing else 0.0
+        tall = look.high - base_y
         for sx, sz, yaw in ((1, 1, 0.0), (1, -1, 90.0), (-1, -1, 180.0), (-1, 1, 270.0)):
             x, z = sx * look.length / 2, sz * look.depth / 2
-            self.lay(f"corner/{sx}{sz}/foot", "home_foot_corner", (x, 0.0, z), yaw + 180.0, material="home_stone")
-            tall = look.high - FOOT + 0.08
+            if look.footing:
+                self.lay(f"corner/{sx}{sz}/foot", "home_foot_corner", (x, 0.0, z), yaw + 180.0, material="home_stone")
             if look.wall == "log":
-                self.lay(f"corner/{sx}{sz}", "home_log_corner", (x - sx * 0.02, FOOT - 0.08 + tall / 2, z - sz * 0.02), yaw, (0.0, tall, 0.0), "home_log")
+                self.lay(f"corner/{sx}{sz}", "home_log_corner", (x - sx * 0.02, base_y + tall / 2, z - sz * 0.02), yaw, (0.0, tall, 0.0), "home_log")
                 continue
             for turn, side in ((0.0, "z"), (90.0, "x")):
                 out = (0.0, 0.0, sz * 0.05) if side == "z" else (sx * 0.05, 0.0, 0.0)
-                self.lay(f"corner/{sx}{sz}/{side}", "home_timber", (x - sx * 0.05 + out[0], FOOT - 0.08 + tall / 2, z - sz * 0.05 + out[2]),
+                self.lay(f"corner/{sx}{sz}/{side}", "home_timber", (x - sx * 0.05 + out[0], base_y + tall / 2, z - sz * 0.05 + out[2]),
                          turn if (sz if side == "z" else sx) > 0 else turn + 180.0, (tall, 0.27, 0.2), "home_timber", look.trim, 90.0)
 
     def gables(self) -> None:
         look = self.look
         around = {"zp": {"xn": "left", "xp": "right"}, "xp": {"xn": "back", "xp": "front"}}[self.front]
+        gwall = "board" if look.wall in ("mud", "patch") else look.wall
+        gmat = "clay" if look.wall == "mud" else ("home_log" if look.wall == "log" else "home_board")
         for side, end in (("xn", look.ends[0]), ("xp", look.ends[1])):
-            self.lay(f"gable/{side}", f"home_{look.wall}_gable{'_half' if end == 'half' else ''}", self.on(side, 0.0, look.high), SIDES[side], (look.depth, self.rise * 2.0, 0.0),
-                     "home_log" if look.wall == "log" else "home_board", look.paint)
+            self.lay(f"gable/{side}", f"home_{gwall}_gable{'_half' if end == 'half' else ''}", self.on(side, 0.0, look.high), SIDES[side], (look.depth, self.rise * 2.0, 0.0),
+                     gmat, look.paint)
             if look.wall != "log":
                 self.beam("tie", side, (-look.depth / 2 - 0.05, look.high), (look.depth / 2 + 0.05, look.high), 0.24, 0.2)
-            if table()["types"][look.kind].get("frame"):
+            if (table()["types"][look.kind].get("frame") or look.wall == "mud") and look.wall != "log":
                 self.frame(side)
             word = around[side]
             has_hatch = bool(table()["types"][look.kind].get("hatch")) and side == self.front
             has_windows = any(table()["types"][look.kind]["windows"].values())
-            if end == "gable" and word in look.open_sides and look.chimney != word and not has_hatch and has_windows:
+            if look.window_sides is None and look.shutters and end == "gable" and word in look.open_sides and look.chimney != word and not has_hatch and has_windows:
                 out = SKIN[look.wall]
                 up = round(look.high + min(self.rise * 0.36, 0.85), 3)
                 self.lay(f"gable_window/{side}", "home_window", self.on(side, 0.0, up, out), SIDES[side], material="home_paint", colour=look.shutter)
@@ -244,7 +399,7 @@ class Build:
 
     def long_frame(self) -> None:
         look = self.look
-        if not table()["types"][look.kind].get("frame"):
+        if (not table()["types"][look.kind].get("frame") and look.wall != "mud") or look.wall == "log":
             return
         for side in ("zp", "zn"):
             if side == self.front:
@@ -267,6 +422,20 @@ class Build:
             self.lay(f"roof/run{i}", f"home_thatch_run_{span}", (lo + (i + 0.5) * step, look.high, 0.0), pick([0.0, 180.0], self.seed, "run", i), (step, tall, deep), "home_thatch", look.straw)
         for hand, end in ((-1, look.ends[0]), (1, look.ends[1])):
             self.lay(f"roof/end{hand}", f"home_thatch_{end}_{span}", (hand * look.length / 2, look.high, 0.0), 0.0 if hand > 0 else 180.0, (0.0, tall, deep), "home_thatch", look.straw)
+        if "roof_holes" in look.wear or "patched_thatch" in look.wear:
+            slope_deg = 48.0
+            for idx, (sz, frac_x, frac_z) in enumerate(((1, -0.22, 0.42), (-1, 0.18, 0.48), (1, 0.28, 0.62), (-1, -0.26, 0.36))):
+                px = look.length * frac_x
+                pz = sz * (look.depth * 0.5) * frac_z
+                py = look.high + (look.depth * 0.5 - abs(pz)) * PITCH + 0.32
+                yaw = 0.0 if sz > 0 else 180.0
+                if "roof_holes" in look.wear and idx < 3:
+                    self.lay(f"roof/hole{idx}", "home_hole", (px, py, pz), yaw, (1.15, 0.18, 0.95), "home_paint", "14100d", pitch=slope_deg, shape="box")
+                    for ri, off in enumerate((-0.28, 0.28)):
+                        self.lay(f"roof/rafter{idx}_{ri}", "home_patch", (px + off, py + 0.04, pz), yaw, (0.12, 0.14, 1.05), "home_timber", "3d3025", pitch=slope_deg, shape="box")
+                elif "patched_thatch" in look.wear:
+                    tone = THATCH_PATCHES[idx % len(THATCH_PATCHES)]
+                    self.lay(f"roof/patch{idx}", "home_roof_patch", (px, py + 0.03, pz), yaw, (1.45, 0.22, 1.1), "home_thatch", tone, pitch=slope_deg, shape="box")
         crest = look.high + self.rise + 0.45
         if look.chimney:
             tall_stack = crest + 0.75
@@ -283,7 +452,7 @@ class Build:
         look = self.look
         if look.extra != "wood_stack":
             return
-        free = [side for side, word in (("xn", "left"), ("xp", "right")) if look.chimney != word and word in look.open_sides] or ["zn"]
+        free = [side for side, word in (("xn", "left"), ("xp", "right")) if look.chimney != word and word in look.open_sides and word not in look.extra_doors] or ["zn"]
         side = pick(free, self.seed, "wood")
         self.lay("wood", "home_wood_stack", self.on(side, pick([-0.5, 0.5], self.seed, "wood at"), 0.0, 0.42), SIDES[side], material="home_log")
 
@@ -298,7 +467,7 @@ class Build:
 
 
 def plan(kind: str, seed: str, side: str, text: str = "", open_sides: tuple[str, ...] = ("back", "left", "right")) -> dict:
-    return laid(look_of(kind, seed, text, open_sides), seed, side)
+    return laid(look_of(kind, seed, text, open_sides, side), seed, side)
 
 
 def laid(look: Look, seed: str, side: str) -> dict:
