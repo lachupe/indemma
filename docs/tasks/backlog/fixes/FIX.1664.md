@@ -74,3 +74,7 @@ The user to the verification session, 2026-12-24, answering "B" (let the regener
 ## Note 2026-12-25
 
 Review 2026-12-25 of 913345397d, left out of the bake: HOLD. The remade readings contradict the words: waterfalls lost at mume:5590844, mume:4211566, mm:3278; wrong pace at mume:10562996, mume:9131806; mist lost at mume:279151. The materials layer and tests per layer are missing. Detail: storage bake-review-1221/checks/review-next-bake-1225.md
+
+## Note 2026-12-25
+
+2026-12-25 (Bugfixing): fix/1664-layers-1225 @ f9724984d7, landing gate on the rented machine PASSED; at the independent review. Needs the bake.
