@@ -522,6 +522,81 @@ class Playing(unittest.IsolatedAsyncioTestCase):
             await asyncio.sleep(0.3)
             self.assertTrue(one.idle())
 
+    async def test_client_life_counts_from_ready_and_stops_cleanly(self):
+        with mock.patch.object(server, "WATCH_S", 0.02), mock.patch.object(server, "CLIENT_LIMIT_S", 0.08):
+            one = await self.run_server("life", "stand-in", small_world())
+            await asyncio.sleep(0.12)
+            self.assertIsNone(one.ready_at)
+            self.assertFalse(one.expired())
+            self.assertFalse(one.stopped.is_set())
+            one.let_in({"problem": "failed to start"})
+            self.assertIsNone(one.ready_at)
+            self.assertFalse(one.expired())
+            one.let_in({})
+            self.assertIsNotNone(one.ready_at)
+            self.assertFalse(one.expired())
+            await asyncio.wait_for(one.stopped.wait(), 1.0)
+            self.assertTrue(one.expired())
+            stopped = [e.get("stopped", "") for e in one.record.entries if e["from"] == "server" and "stopped" in e]
+            self.assertTrue(any("since ready" in s for s in stopped), stopped)
+
+    async def test_joined_session_never_expires_on_client_limit(self):
+        one = server.PlayServer("j-life", server.JOINED, self.folder, client=False)
+        self.addCleanup(one.record.close)
+        self.addCleanup(one.in_game.close)
+        one.let_in({})
+        one.ready_at = time.monotonic() - (server.CLIENT_LIMIT_S + 10)
+        self.assertFalse(one.expired())
+
+    async def test_launch_gives_stand_in_ready_headroom_and_keeps_mume_limit(self):
+        captured = []
+
+        class FakeProcess:
+            returncode = None
+
+            async def wait(self):
+                await asyncio.sleep(3600)
+                return 0
+
+        async def fake_exec(*args, **kwargs):
+            captured.append((args, kwargs["env"]))
+            return FakeProcess()
+
+        with mock.patch("asyncio.create_subprocess_exec", side_effect=fake_exec):
+            stand_folder = os.path.join(self.folder, "launch-stand")
+            os.makedirs(stand_folder)
+            stand = server.PlayServer("ls", "stand-in", stand_folder, pictures=True, upstream=small_world())
+            stand.game_port = 12345
+            await stand.launch()
+            for task in list(stand.tasks):
+                task.cancel()
+            stand.record.close()
+            stand.in_game.close()
+
+            mume_folder = os.path.join(self.folder, "launch-mume")
+            os.makedirs(mume_folder)
+            live = server.PlayServer("lm", "mume", mume_folder, pictures=True, login_file="login.env", upstream=relay.Relay())
+            live.game_port = 12346
+            await live.launch()
+            for task in list(live.tasks):
+                task.cancel()
+            live.record.close()
+            live.in_game.close()
+
+        stand_args, stand_env = captured[0]
+        expected_stand = str(server.READY_S + server.CLIENT_LIMIT_S)
+        self.assertEqual(stand_env["GODOT_SLOT_TIMEOUT"], expected_stand)
+        self.assertEqual(stand_env["INDEMMA_TIMEOUT"], expected_stand)
+        self.assertIn("--timeout=" + expected_stand, stand_args)
+        self.assertNotIn("GODOT_SLOT_UNCAPPED", stand_env)
+
+        mume_args, mume_env = captured[1]
+        expected_mume = str(60 * attendance.LONGEST_MINUTES)
+        self.assertEqual(mume_env["GODOT_SLOT_TIMEOUT"], expected_mume)
+        self.assertEqual(mume_env["INDEMMA_TIMEOUT"], expected_mume)
+        self.assertIn("--timeout=" + expected_mume, mume_args)
+        self.assertEqual(mume_env["GODOT_SLOT_UNCAPPED"], "1")
+
     async def test_a_wrong_word_gets_an_answer(self):
         one = await self.run_server("w", "stand-in", small_world())
         for command in ("watch limit=many", "world raw zz", "refused look"):
@@ -944,6 +1019,71 @@ class Plans(unittest.TestCase):
         self.assertEqual([ok for _, ok, _ in plans.run(plans.parse("x", text % "is a b"), ask)], [False])
         with self.assertRaises(plans.PlanError):
             plans.parse("x", (text % "ready").replace("goes on", "maybe"))
+
+    def test_pictures_mode_takes_a_shot_after_each_passing_step_without_one(self):
+        text = (
+            "asks: do pictures capture each passing step?\n"
+            "world: stand-in\n"
+            "touches: nothing\n"
+            "failure: goes on\n"
+            "the character is in the game\n"
+            "  ready\n"
+            "the inventory shows the torch\n"
+            "  press Inventory\n"
+            "a step that already takes a shot\n"
+            "  shot custom-name\n"
+            "a failing step takes no shot\n"
+            "  is a b\n"
+            "the skills show the practice table\n"
+            "  press Skills\n"
+        )
+        plan = plans.parse("x", text)
+        asked_without = []
+        plans.run(plan, lambda c: (asked_without.append(c), {"ok": not c.startswith("is"), "error": "nope"})[1])
+        self.assertEqual([c for c in asked_without if c.startswith("shot ")], ["shot custom-name"])
+
+        asked_with = []
+        results = plans.run(plan, lambda c: (asked_with.append(c), {"ok": not c.startswith("is"), "error": "nope"})[1], pictures=True)
+        self.assertEqual([ok for _, ok, _ in results], [True, True, True, False, True])
+        self.assertEqual(
+            [c for c in asked_with if c.startswith("shot ")],
+            [
+                "shot 01-the-character-is-in-the-game",
+                "shot 02-the-inventory-shows-the-torch",
+                "shot custom-name",
+                "shot 05-the-skills-show-the-practice-table",
+            ],
+        )
+
+    def test_pictures_mode_reports_shot_failure_and_validates_long_slugs(self):
+        self.assertEqual(plans.shot_name(1, "???"), "01-step")
+        long_name = plans.shot_name(12, "a very long step title " * 5)
+        self.assertLessEqual(len(long_name), 60)
+        self.assertRegex(long_name, r"^[A-Za-z0-9_-]{1,60}$")
+
+        plan = plans.parse("x", "asks: a?\nworld: stand-in\ntouches: nothing\nthe character is in the game\n  ready\n")
+        results = plans.run(
+            plan,
+            lambda c: {"ok": False, "error": "no gpu"} if c.startswith("shot ") else {"ok": True},
+            pictures=True,
+        )
+        self.assertEqual(results, [("the character is in the game", False, "`shot 01-the-character-is-in-the-game`: no gpu")])
+
+    def test_check_forwards_pictures_flag_to_plans_run(self):
+        plan = plans.parse("windows", "asks: a?\nworld: stand-in\ntouches: nothing\none\n  ready\n")
+        seen = {}
+
+        def fake_run(given_plan, ask, pictures=False):
+            seen["pictures"] = pictures
+            return [("one", True, "")]
+
+        with mock.patch.object(plans, "read", return_value=plan), \
+                mock.patch.object(front, "start", return_value={"ok": True, "world": "stand-in", "folder": "play-server/f"}), \
+                mock.patch.object(front, "request", return_value={"ok": True}), \
+                mock.patch.object(plans, "run", side_effect=fake_run):
+            results = front.check("windows", pictures=True)
+        self.assertTrue(seen["pictures"])
+        self.assertTrue(all(ok for _, ok, _ in results))
 
     def test_on_the_real_mume_a_reaction_only_watches(self):
         live = reactions.Reactions(live=True)
