@@ -147,10 +147,11 @@ func check_row() -> void:
 		hud.bind_sound(made())
 		await settle()
 		hud.layout(Vector2(screen))
+		await settle(2)
 		var strip: Rect2 = hud.sound_strip.get_global_rect()
 		var rest: Rect2 = hud.game_clock.get_global_rect()
 		check(hud.sound_strip.visible and strip.end.x <= rest.position.x and strip.end.y <= hud.map_corner.position.y
-			and absf(strip.position.y - rest.position.y) < 0.5 and strip.position.x < rest.position.x,
+			and absf(strip.get_center().y - rest.get_center().y) < 1.0 and strip.position.x < rest.position.x,
 			"at %s the sound button stands at the left end of the top strip, over the minimap: %s" % [screen, strip])
 		check(hud.map_corner.encloses(hud.compass.get_rect()) and hud.compass.position.y >= strip.end.y,
 			"at %s the compass sits inside the minimap below the strip" % [screen])

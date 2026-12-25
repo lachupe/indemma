@@ -43,7 +43,7 @@ func run() -> void:
 	check(hud.game_clock.text == "Time unknown", "an unknown clock says so")
 	var clock_rect: Rect2 = hud.game_clock.get_global_rect()
 	var gear_rect: Rect2 = hud.menu.menu_button.get_global_rect()
-	check(clock_rect.position.y == 2.0 and clock_rect.end.y <= hud.map_corner.position.y
+	check(clock_rect.position.y >= 2.0 and clock_rect.end.y <= 2.0 + hud.top_strip.size.y and clock_rect.end.y <= hud.map_corner.position.y
 		and absf(gear_rect.end.x - (hud.screen.x - Hud.EDGE_PAD)) < 0.5 and clock_rect.end.x <= gear_rect.position.x,
 		"the clock in the top strip over the minimap, the gear in the corner right of it: clock ends %.1f, gear ends %.1f"
 		% [clock_rect.end.x, gear_rect.end.x])

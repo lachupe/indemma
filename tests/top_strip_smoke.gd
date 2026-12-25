@@ -15,10 +15,7 @@ func lone_mark(label: String, wide: float) -> Label:
 	return mark
 
 func click_on(link: LinkStatus) -> void:
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	link._gui_input(click)
+	link.press()
 
 func order_holds(rects: Array[Rect2]) -> bool:
 	for index: int in range(rects.size() - 1):
@@ -27,6 +24,8 @@ func order_holds(rects: Array[Rect2]) -> bool:
 	return true
 
 func run() -> void:
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	root.content_scale_factor = 1.0
 	var hud := Hud.new()
 	root.add_child(hud)
 	var console := ConsolePanel.new()
@@ -49,7 +48,7 @@ func run() -> void:
 	for size: Vector2i in SIZES:
 		root.size = size
 		await settle(3)
-		hud.layout()
+		hud.layout(Vector2(size))
 		await settle(2)
 		var said: String = "%dx%d" % [size.x, size.y]
 		var screen := Vector2(size)
@@ -82,7 +81,7 @@ func run() -> void:
 		var fps_before: float = fps.get_global_rect().position.x
 		fps.custom_minimum_size.x += 48.0
 		await settle(3)
-		hud.layout()
+		hud.layout(screen)
 		await settle(2)
 		var moved: PackedStringArray = []
 		for index: int in held.size():
@@ -92,7 +91,7 @@ func run() -> void:
 			"%s: the time and the buttons keep their place when the FPS text grows, which grows to the left: %s" % [said, moved])
 		fps.custom_minimum_size.x -= 48.0
 		await settle(3)
-		hud.layout()
+		hud.layout(screen)
 		await settle(2)
 		strip = hud.top_strip.get_rect()
 		check(stats.fits("60 fps") and not stats.fits("W".repeat(size.x)),
@@ -100,13 +99,13 @@ func run() -> void:
 		check(hud.top_strip.has_room(strip.position.x - hud.top_strip.left_limit - 1.0) and not hud.top_strip.has_room(screen.x),
 			"%s: the strip knows how much room it has to the left" % said)
 
-		hud.layout()
+		hud.layout(screen)
 		await settle(2)
 		var row: Rect2 = hud.map_row.get_global_rect()
 		var find: Rect2 = hud.menu.search_button.get_global_rect()
 		var grid: Rect2 = hud.menu.grid_button.get_global_rect()
 		hud.info.art_thumb.visible = true
-		hud.layout()
+		hud.layout(screen)
 		await settle(2)
 		var picture: Rect2 = hud.art_corner.get_global_rect()
 		find = hud.menu.search_button.get_global_rect()
@@ -120,7 +119,7 @@ func run() -> void:
 			"%s: the row overlaps no minimap, status corner or strip" % said)
 		hud.info.art_thumb.visible = false
 		hud.minimap.visible = false
-		hud.layout()
+		hud.layout(screen)
 		await settle(2)
 		check(not hud.menu.search_button.is_visible_in_tree() and not hud.menu.grid_button.is_visible_in_tree(),
 			"%s: Find and the room grid go with the minimap" % said)
