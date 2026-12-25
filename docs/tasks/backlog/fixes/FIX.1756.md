@@ -12,36 +12,21 @@ verification: {}
 # FIX.1756 — A doorway underground opens onto nothing: 116587 north and 38534 south show a black gap
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Request: found while working on FIX.1725 (Bugfixing session, 2026-12-26).
+Outcome: behind an open doorway underground there is a passage or rock to see, never a gap.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- 116587 north and 38534 south show something drawn behind the opening (a way on, or closed dark rock).
+- The count of drawn underground doorways with nothing behind them is known and 0, or each one left is named.
+- No earth shows in thin lines at the jambs and lintel of 116587 north.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+A fast test of the count; the two rooms from the eyes, with a strong light and a bright background (nothing drawn shows as the background).
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
-
-## Handoff / resume
-
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+116587 (130,-229) leads north to 96671 at (129,-228): no room stands on the cell straight north. 38534 leads south to 38078, far off on the map. Before FIX.1725 the surround's earth filled both openings; main shows the same gap with the surround hidden.
+The lines at the jambs vanish with the surround hidden: the drawn opening seems slightly wider than the way's record (inferred).
+Pictures: storage/rented/results/measure-1725-glare-fix-1225-235410-2896569/pics, measure-1725-glare-main-1225-235754-3008446/pics.
