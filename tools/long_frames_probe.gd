@@ -566,21 +566,15 @@ func land_inputs(id: String) -> void:
 		print("NEAR %s rect=%s frame=%d" % [label, NearWindow.of(ground).rect(), Engine.get_frames_drawn()])
 
 ## --gpu (FIX.580): one line LAND a frame, long or not: its whole time, the GPU's time of the main view
-## (RenderingServer's measure), and how the land draws: hidden or shown, ring 0 live or from its bake (LandBake), the
-## bake's variants' stage and how many chunks its coarsest level holds of its square.
+## (RenderingServer's measure), and how the land draws: hidden or shown, and whether the near land's pictures are all in
+## (-1 where it draws from the far levels only).
 var gpu_lines: bool = false
 func land_line(place: String, leg: String, id: String, engine_frame: int, ms: float) -> void:
 	var terrain: Node3D = app.world_terrain
-	var bake: Node = terrain.land_bake
-	var held: int = -1
-	var warm: int = -1
-	if bake != null:
-		warm = int(bake.warm_stage)
-		if not bake.levels.is_empty():
-			held = (bake.levels[-1].held as Dictionary).size()
+	var pictures: LandPlace = terrain.place
 	var gpu: float = RenderingServer.viewport_get_measured_render_time_gpu(get_root().get_viewport_rid())
-	print("LAND %s %s %s room=%s frame=%d ms=%.1f gpu_ms=%.1f land=%s warm=%d coarse_held=%d" % [label, place, leg,
-		id, engine_frame, ms, gpu, "shown" if terrain.visible else "hidden", warm, held])
+	print("LAND %s %s %s room=%s frame=%d ms=%.1f gpu_ms=%.1f land=%s settled=%d" % [label, place, leg,
+		id, engine_frame, ms, gpu, "shown" if terrain.visible else "hidden", int(pictures.settled()) if pictures != null else -1])
 
 ## One frame, timed; told where it was long.
 func frame(place: String, leg: String, id: String) -> void:

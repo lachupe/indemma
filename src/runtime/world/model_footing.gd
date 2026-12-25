@@ -36,7 +36,7 @@ const WAYMARK_BANK_STEP: float = 0.7
 ## the land at its spot and a step either side of it along its facing, not sunk into the bank that rises steeply beside the river
 ## (Tharbad's west gate, 11262 east: the bank 1.5 over its foot). Any other model keeps `height`.
 static func on_bank(layout: MapLayout, room: String, way: Dictionary, at: Vector2, facing: float, height: float, outer: StringName) -> float:
-	if str(way["icon"]) != PortalIcon.WAYMARK or not layout.terrain_of(room) in SpaceSchema.WATER_GROUNDS or outer != MapLayout.WORLD \
+	if str(way["icon"]) != PortalIcon.WAYMARK or not Vocab.has_terrain("open_water", layout.terrain_of(room)) or outer != MapLayout.WORLD \
 			or not layout.has_land():
 		return height
 	var middle: Vector2 = layout.centre_of(room) * Grid.SIZE
@@ -774,8 +774,6 @@ static func rim_ground(icon: Node3D, box: AABB, ground: Callable) -> float:
 			count += 1
 	return total / float(count)
 
-## The model's footing down `depth` from its base: a plan with a plinth of its own (HouseKitCrown.PLAN_FOOT_META) sinks that plinth to the
-## depth, any other model gets the crag. Never both: a crag stretched under a plan's own plinth showed as a dark plate round it.
 static func lay_foot(icon: PortalIcon, box: AABB, depth: float, look: Dictionary) -> void:
 	if icon.has_meta(HouseKitCrown.PLAN_FOOT_META):
 		HouseKitCrown.sink_plan_foot(icon, depth - box.position.y)

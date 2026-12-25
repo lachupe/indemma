@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "alley-13448803",
  "space": "space:alley",
- "bundle_hash": "e7230c9ad05e",
  "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's count of skies (and its note on the place), which this reading's own stated skies changed when they were applied (batch-evening, sky-changes); the reading passes the tool's check against today's bundle. It was not read again.",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
@@ -16,7 +15,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A quiet little cleared space leads"
+   "quote": "A quiet little cleared space leads",
+   "text_hash": "e47990204b6b"
   },
   {
    "key": "mume:2117991",
@@ -25,7 +25,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "it has long since deteriorated into rubble"
+   "quote": "it has long since deteriorated into rubble",
+   "text_hash": "9d28f680140d"
   },
   {
    "key": "mume:15746800",
@@ -34,7 +35,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "A narrow path runs along the forest floor"
+   "quote": "A narrow path runs along the forest floor",
+   "text_hash": "eb6664672f48"
   },
   {
    "key": "mume:8025616",
@@ -43,7 +45,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "The roof is fairly solid"
+   "quote": "The roof is fairly solid",
+   "text_hash": "1f991ee7512b"
   },
   {
    "key": "mume:14421274",
@@ -52,7 +55,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "The path continues through the remains"
+   "quote": "The path continues through the remains",
+   "text_hash": "9fa79b8ef481"
   },
   {
    "key": "mume:8990445",
@@ -61,7 +65,8 @@
    "made": "built",
    "level": 0,
    "basis": "stated",
-   "quote": "A cobblestone road is set in"
+   "quote": "A cobblestone road is set in",
+   "text_hash": "ec88de7f01c9"
   },
   {
    "key": "mume:10465434",
@@ -70,7 +75,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "You stand on a rocky, shallow hill"
+   "quote": "You stand on a rocky, shallow hill",
+   "text_hash": "dc530752b221"
   },
   {
    "key": "mume:13074875",
@@ -79,7 +85,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This bumpy alley runs between two"
+   "quote": "This bumpy alley runs between two",
+   "text_hash": "5879abd3a157"
   },
   {
    "key": "mume:2305873",
@@ -88,7 +95,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "This trail leads up and around the mountain"
+   "quote": "This trail leads up and around the mountain",
+   "text_hash": "e11e455a34aa"
   },
   {
    "key": "mume:10432309",
@@ -97,7 +105,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "You stand in an open alley"
+   "quote": "You stand in an open alley",
+   "text_hash": "58aec72c0bb9"
   },
   {
    "key": "mume:1218443",
@@ -106,7 +115,8 @@
    "made": "natural",
    "level": 1,
    "basis": "stated",
-   "quote": "You can just barely see the sky above"
+   "quote": "You can just barely see the sky above",
+   "text_hash": "2a1d59505ba3"
   },
   {
    "key": "mume:6412917",
@@ -115,7 +125,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "One stands in front of a smallish"
+   "quote": "One stands in front of a smallish",
+   "text_hash": "a8a409597129"
   },
   {
    "key": "mume:13398043",
@@ -124,7 +135,8 @@
    "made": "natural",
    "level": 1,
    "basis": "implied",
-   "quote": "leans against the mountainside"
+   "quote": "leans against the mountainside",
+   "text_hash": "669181069088"
   },
   {
    "key": "mume:11996910",
@@ -133,7 +145,8 @@
    "made": "built",
    "level": 1,
    "basis": "implied",
-   "quote": "The wind whistles over the top"
+   "quote": "The wind whistles over the top",
+   "text_hash": "48b47ba2e237"
   },
   {
    "key": "mume:2302529",
@@ -142,7 +155,8 @@
    "made": "natural",
    "level": 2,
    "basis": "stated",
-   "quote": "Piles of earth and stone embrace the kiln"
+   "quote": "Piles of earth and stone embrace the kiln",
+   "text_hash": "8bd7f4cd6c5e"
   },
   {
    "key": "mume:13125385",
@@ -151,7 +165,8 @@
    "made": "built",
    "level": 2,
    "basis": "stated",
-   "quote": "You stand on top of the tower-like structure"
+   "quote": "You stand on top of the tower-like structure",
+   "text_hash": "fe6fcdc39da1"
   }
  ],
  "ways": [

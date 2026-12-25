@@ -80,7 +80,7 @@ class ValeParts(unittest.TestCase):
     def test_every_picture_cell_lies_inside_the_sheet_and_meets_no_other(self):
         cells = list(vale_parts.CELLS.items())
         for i, (name, (x, y, wide, high)) in enumerate(cells):
-            self.assertTrue(0 <= x and 0 <= y and x + wide <= vale_parts.SHEET and y + high <= vale_parts.SHEET, name)
+            self.assertTrue(x >= 0 and y >= 0 and x + wide <= vale_parts.SHEET and y + high <= vale_parts.SHEET, name)
             for other, (x2, y2, wide2, high2) in cells[i + 1:]:
                 self.assertFalse(x < x2 + wide2 and x2 < x + wide and y < y2 + high2 and y2 < y + high, (name, other))
 

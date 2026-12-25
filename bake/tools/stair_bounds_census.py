@@ -4,9 +4,9 @@
 For each room the planes stage left with its front stairs off its plate (planes_faces.json `front_stairs_unheld`), the stage's own search
 (planes_region.core_holding_stairs()) is run over every placement it tries, each bound of core_may_become() asked alone: the room's own
 block, a side that carries a face, another room's core, more than a step of land. A room no placement of any grown size holds the stairs
-of is counted apart. A room whose front stair leans on a support with a point of its own (way_records.at_a_face()) is asked from the core
-that reaches it (planes_region.core_reaching()), its block widened to it, as the stage asks; "reaches another core" where that core
-would lie on another room's. Read on a landed world: the land is the world's final land, not the land the stage read, so the land bound is near.
+of is counted apart. Every room is asked from the core that reaches its front stairs (planes_region.core_reaching(), FIX.1675), its block
+widened to it, as the stage asks; "reaches another core or a face" where that core would lie on another
+room's or across a face. Read on a landed world: the land is the world's final land, not the land the stage read, so the land bound is near.
 
     python3 -m bake.tools.stair_bounds_census data/world [--json OUT]
 """
@@ -76,12 +76,11 @@ def census_room(rid, entry, plate, stairs, cores, faces, fine, wbox, margin, at_
     others = [b for o, b in cores.items() if o != rid and b[0] < core[1] + reach and b[1] > core[0] - reach and b[2] < core[3] + reach
               and b[3] > core[2] - reach]
     level = level_of(fine, plate, ci, cj)
-    if at_face:
-        reached = planes_region.core_reaching(core, ci, cj, at_face, margin, others)
-        if reached is None:
-            return "reaches another core", {}
-        within = (min(within[0], reached[0]), max(within[1], reached[1]), min(within[2], reached[2]), max(within[3], reached[3]))
-        core = reached
+    reached = planes_region.core_reaching(core, ci, cj, stairs, margin, others, at_face, faces)
+    if reached is None:
+        return "reaches another core or a face", {}
+    within = (min(within[0], reached[0]), max(within[1], reached[1]), min(within[2], reached[2]), max(within[3], reached[3]))
+    core = reached
     if planes_region.core_holds(core, ci, cj, stairs, margin):
         return "held where it reaches its stair", {}
     seen = []
@@ -91,7 +90,7 @@ def census_room(rid, entry, plate, stairs, cores, faces, fine, wbox, margin, at_
         return None
     planes_region.core_may_become = record
     try:
-        planes_region.core_holding_stairs(core, ci, cj, stairs, margin, level, within, faces, others)
+        planes_region.core_slid_to_stairs(core, core, ci, cj, stairs, margin, level, within, faces, others)
     finally:
         planes_region.core_may_become = MAY_BECOME
     if not seen:

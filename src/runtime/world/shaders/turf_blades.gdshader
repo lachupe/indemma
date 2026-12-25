@@ -17,7 +17,7 @@ void fragment() {
 	if (cut_away()) {
 		discard;
 	}
-	vec3 tone = srgb_tone(COLOR.rgb);
+	vec3 tone = lit_linear(COLOR.rgb);
 	ALBEDO = tone;
 	BACKLIGHT = tone * 0.5;
 	ROUGHNESS = 0.9;

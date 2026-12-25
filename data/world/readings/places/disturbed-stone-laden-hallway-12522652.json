@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "disturbed-stone-laden-hallway-12522652",
  "space": "space:disturbed-stone-laden-hallway",
- "bundle_hash": "084939ed28aa",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A dark cave system behind hidden marked stones at the bottom of a deep chasm. A black hallway, partly shaped into an entryway and full of low mist and reptiles, leads south into echoing caverns and a junction of passages, west of which a spring rushes out of the rock in a narrow wet cave; south of the junction a high chamber hung with great roots and guarded by Elven statues hides a rock wall, behind which a large tunnel blocked by a dragon's skeleton runs on deeper under Mirkwood.",
@@ -15,7 +14,8 @@
    "made": "hewn",
    "level": 0,
    "basis": "implied",
-   "quote": "The earth opens up into a large black hallway"
+   "quote": "The earth opens up into a large black hallway",
+   "text_hash": "04cafd44f761"
   },
   {
    "key": "mume:13370983",
@@ -24,7 +24,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "crowded from above by low-hanging rock formations"
+   "quote": "crowded from above by low-hanging rock formations",
+   "text_hash": "42896080d569"
   },
   {
    "key": "mume:6680090",
@@ -33,7 +34,8 @@
    "made": "natural",
    "level": 0,
    "basis": "implied",
-   "quote": "sharp and jagged rock walls"
+   "quote": "sharp and jagged rock walls",
+   "text_hash": "e5b72cbb4271"
   },
   {
    "key": "mume:5638348",
@@ -42,7 +44,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "have penetrated the ceiling and the walls"
+   "quote": "have penetrated the ceiling and the walls",
+   "text_hash": "43de79d55908"
   },
   {
    "key": "mume:9983806",
@@ -51,7 +54,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "swallowed once again by the solid, black rock"
+   "quote": "swallowed once again by the solid, black rock",
+   "text_hash": "f67243d05257"
   },
   {
    "key": "mume:9688546",
@@ -60,7 +64,8 @@
    "made": "natural",
    "level": 0,
    "basis": "stated",
-   "quote": "into the dark unknowns under Mirkwood"
+   "quote": "into the dark unknowns under Mirkwood",
+   "text_hash": "97ce63beb9e7"
   }
  ],
  "ways": [],

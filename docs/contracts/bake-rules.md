@@ -51,8 +51,8 @@ last reader goes, the result goes in the same branch. This is about what the bak
 data, and it is kept even when nothing draws it yet.
 *Held by* review. *From* 0055, 0526.
 
-**1.6 Steps are Python.** Godot makes a result only in `8f`, because the game's own land shader draws it there, and in `8g`, because the
-game's own `GroundRaster` is to have no twin in Python (0350). `8t` still builds the rooms in Godot; it is to become Python. One more
+**1.6 Steps are Python.** Godot makes a result only in `8f`, because the land painter is a shader, and it draws the land there once so that no
+player's computer has to; and in `8g`, because the game's own `GroundRaster` is to have no twin in Python (0350). `8t` still builds the rooms in Godot; it is to become Python. One more
 step with Godot needs the user's word. Godot hands its result to its Python driver and never writes the store.
 *Held by* `test_bake_rules_page.Steps.test_godot_starts_only_where_the_page_says`. *From* 0350, 0458, 0526.
 
@@ -171,7 +171,7 @@ the format of a named file, or it goes. *From* 0525.
 
 **4.4 What ran is recorded, not typed.** For Python the run itself notes its code. No run can do that for Godot, so there everything counts that
 the step's scripts can reach: the scripts, the data files they name, `run.sh`, the engine, and for `8f` the shader with all its includes. For
-`8f` a test names the 17 scripts that draw a far tile; one more, or a data table, makes it fail. A tool that says what a change wakes asks
+`8f` a test names the 18 scripts that draw a far tile; one more, or a data table, makes it fail. A tool that says what a change wakes asks
 the same keys and has no list of its own.
 *Held in part by* `test_code_ran.Record`, `test_step_folders.FarTilesReach`,
 `test_godot_reach.Reach.test_every_script_shader_and_include_of_a_step_wakes_the_bake`,
@@ -262,7 +262,7 @@ the wall's own module in each bay with the owner's face and index, a blind or ba
 *From* 0174.
 
 **5.13 A roofed house wears as much of its roof as its own words leave.** The state is one of whole, holed, half and gone (fact house.roof_state; data/vocab/room_words.json kit_house.ROOF_HOLED, ROOF_HALF, ROOF_GONE), read from the room's own description: never a smoke hole, a roof that could
-collapse, a negation, or another building seen from the room. A hand row `roof_state` stands first, and a house takes the worst state of its rooms. Holed and half are cut into the roof of its plot house or its town's crown. A house whose roof is gone is a named ruin (fact house.ruin):
+collapse, a negation, or another building seen from the room. A hand row `roof_state` stands first; the hand word `unknown` says the roof cannot be read from the words (a skylight, a hole in the ceiling, an open side): the room's baked roof is then empty and no drawn house changes. A house takes the worst state of its rooms. Holed and half are cut into the roof of its plot house or its town's crown. A house whose roof is gone is a named ruin (fact house.ruin):
 its building cluster and lid are dropped and its walls stay, as for a name that says ruin. A house half open that no plan can show yet keeps its lid, and a ruin whose words still see its roof or ceiling keeps the roofed design. The room's sky, indoors, rain, light and sound facts keep their owners.
 *Held by* `tests/test_kit_house.py`, `tests/test_broken_roofs.py`.
 *From* FIX.1526, FEAT.633.
@@ -318,13 +318,18 @@ A room whose name says gate, bridge, tower, platform, hall, talan or flet stays 
 *From* 0505, FEAT.751.
 
 **5.21 A flet of the city's kit gets no canopy.** The side step lays no leaves and no limb at the sides of a room listed under `flets` in `data/house_kit/mallorn_frames.json`: the game draws its deck, arms and rail.
-*Held by* `tests/test_aloft_tree.py`.
+The side files name such a side as held, reason `flet`; a room up a tree that is not listed and has no canopy still stops the bake.
+*Held by* `tests/test_aloft_tree.py`, `tests/test_side_frames.py`, `tests/test_side_holds.py`.
 *From* 0505, FEAT.751.
 
 **5.22 A room that a dressed city draws itself gets no side pieces.** The side step lays nothing on the sides of a room listed under `laid` in `data/house_kit/mallorn_frames.json` (a gate's lane through the city's wall, the bridge before it): floor, walls, gate and rails are parts of the city.
 The ground listed under `clear` there (the strip of the room behind the gate that the lane's inner end takes) carries no tree, bush or prop: the room's dressing and its props keep off it as off a stairwell (`KeptClear.of`).
 *Held by* `tests/test_aloft_tree.py`, `tests/test_lorien_city.py`, `tests/mallorn_city_smoke.gd`.
 *From* 0505, FEAT.751.
+
+**5.23 A side that faces an outer crown's cell is the crown's.** A closed side of a room with nobody across, whose line lies along the cell a crown fills (`bake/side_pieces/crown_cells.py`), gets no pieces, on the open land and in a town's or city's frame alike: the crown walls its cell itself. The side files name it as held, reason `crown`.
+*Held by* `tests/test_side_pieces.py`, `tests/test_side_frames.py`, `tests/test_side_holds.py`.
+*From* FEAT.692, the Tharbad streets of 2026-12-24.
 
 ## 6. Edits made by hand
 
@@ -401,7 +406,7 @@ takes the whole map.
 | `6c` | names the rooms and frames that belong to a cave shell | cave |
 | `6w` | decides how every way climbs on the land and where it ends | room |
 | `7` | puts the answers of `6e` into the edge table and the side plan | side |
-| `7p` | paints the paths and the wet ground | tile |
+| `7p` | paints the paths and the wet ground, each secret way apart | tile |
 | `7v` | decides which ways have a gate | way |
 | `7c` | decides which ground and plants lie where | tile |
 | `7y` | judges the finished land and stops the bake on a fault | check |
@@ -417,7 +422,8 @@ takes the whole map.
 | `8x` | writes the layout as one file for the game | file |
 | `8y` | judges the ways, the hand edits and the layout, and stops the bake on a fault | check |
 | `8g` | draws the ground and cover pictures for the far view, in Godot | picture |
-| `8f` | draws the far view, in Godot | tile |
+| `8f` | draws the land with the land painter, far and near, in Godot | tile |
+| `8n` | writes the near land as place pictures, with the patches the game lays when something is found | tile |
 | `8t` | makes ground, trees and props of every room, and the floor numbers of the drawn rooms that need a floor picture (a road, a border, a shore, or a water floor of terrain 4 to 6; a sea bottom needs none), taken from the ground record before any dressing, with the kind the floor is drawn with (a floor the room's words name is CITY on land: the names are the store pieces `room_floor`, put by step 5 from `room_floors.json`, and a changed name wakes that room alone), and without relief, with the open ground, the floor kind and the culture floor of the room (`FloorLook`, shared with the game; false or 0 left out), in Godot | room |
 | `8tp` | packs the room tiles that changed | tile |
 | `8te` | writes the room tiles as one file | file |
@@ -445,7 +451,6 @@ it deletes the line. Whoever finds another breach adds a line, with a ticket.
 | 1.4 | `8f` makes the three small land pictures of `8i` once more | BAKE.104 |
 | 1.5 | Only a test or a tool started by hand reads `8o`'s file, `corridors.bin` of `7p`, `cover.json` of `7c`, `side_ways.json.gz` of `7s`, `ground.bin` of `5h`, and `masses.json` and `unstacked_ups.json` of `5`; `paint_classes.bin` of `5` is opened only to compare its own sum | FEAT.586 |
 | 1.6 | `8t` builds the rooms in Godot, although no shader draws there | FEAT.586 |
-| 1.7 | `8f` saves its tiles only after all of them are drawn. Whether a cold run still takes longer than five minutes, the next bake tells | PERF.174 |
 | 2.4 | Seven switches are read past the door: `MUME_CUTS`, `MUME_PLANES_IN_PROCESS`, `RING_DEBUG`, `SHAPE_LAND_ONLY`, `SIDE_CLOSURE_LIST`, `BAKE_PIECE_CHECK` and `BAKE_PIECE_WORKERS` | FEAT.586 |
 | 2.5 | `world.json` and its piece `world_meta` hold the hash of the map and the sum of `found.json` | FEAT.586 |
 | 2.5 | `mountain_block` of `5` holds two clocks; `edge_land.inputs` of `6e`, `baked_export` of `8x`, `room_tiles.export` of `8te` and `side_chunk.export` of `8ce` hold positions in the store; the kept verdict `layout_pieces` of `8y` holds the sum of the piece of `8x`, and every kept verdict holds full paths | FEAT.586 |

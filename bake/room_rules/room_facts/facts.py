@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from bake.room_rules.room_facts import look, presentation as p, water, wear, words
-from bake.room_rules.side_records import boundary, door_models, side_records
+from bake.room_rules.side_records import boundary, door_models, kit_house, side_records
 from bake.shared import way_shape
 
 DIRECTIONS = ("west", "north", "east", "south", "up", "down")
@@ -75,6 +75,7 @@ def room_of(w, rid):
         "look": patch,
         "kit": wears["kit"],
         "kit_roofed": wears["roofed"],
+        "roof_state": kit_house.roof_fact(w, rid),
         "natural_ground": natural_ground(w, rid, floor_terrain),
         "masonry": family,
         "cave": look.hollow_room(w, rid),

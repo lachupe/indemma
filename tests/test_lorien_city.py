@@ -1,6 +1,6 @@
 # tier: fast
-"""The rules of the dressing of Caras Galadhon (tools/house_lab/lorien_city.py): the wall closes, the ground stays under it."""
 # guards: tools/house_lab/lorien_city.py tools/house_lab/lorien_parts.py data/house_kit/lorien_city.json data/house_kit/mallorn_frames.json
+"""The rules of the dressing of Caras Galadhon (tools/house_lab/lorien_city.py): the wall closes, the ground stays under it."""
 import base64
 import json
 import math

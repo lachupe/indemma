@@ -1262,6 +1262,30 @@ class RingsAndTrees(unittest.TestCase):
         self.assertEqual(head["ring"]["s0r1:north|"][:5], ["palisade", "", 1, 1, FRAME])
         self.assertEqual(head["kits"]["meshes"][gate.mesh]["own"], [1.0, 1.0, 1.0])
 
+    def test_a_side_that_faces_a_crowns_cell_stays_held_in_a_frame(self):
+        table, facts = frame_table(n=3, storeys=(0,), walls={"s0r1": "aaaa"}, floors={"s0r1": 6.0})
+        with unittest.mock.patch.object(sf.crown_cells, "faced", return_value={"s0r1:north|"}):
+            framed = laid(table, facts)
+        self.assertEqual(sf.failures(framed), [])
+        r = framed[0]["result"]
+        self.assertEqual(r["held"]["s0r1:north|"], "crown")
+        self.assertFalse(r["pieces"].get("s0r1:north|"))
+        self.assertTrue(r["pieces"].get("s0r1:south|"))
+
+    def test_a_flet_the_citys_kit_draws_is_held_and_only_that_one(self):
+        table, facts = frame_table(n=3, storeys=(0,), walls={"s0r1": "aaaa"}, floors={"s0r1": 6.0})
+        with unittest.mock.patch.object(sf.aloft_tree, "kit_flets", return_value=frozenset({"s0r1"})):
+            framed = laid(table, facts)
+        self.assertEqual(sf.failures(framed), [])
+        r = framed[0]["result"]
+        for side in ("north", "south"):
+            self.assertFalse(r["pieces"].get("s0r1:%s|" % side), side)
+            self.assertEqual(r["held"]["s0r1:%s|" % side], "flet")
+        self.assertNotIn("flet", {why for key, why in r["held"].items() if "s0r1" not in key})
+        with unittest.mock.patch.object(sf.side_canopy, "lay", return_value=[]):
+            bare = laid(table, facts)
+        self.assertIn("s0r1:north|", {row[3] for row in sf.failures(bare)})
+
     def test_a_frames_tree_room_has_its_canopy_at_its_platform(self):
         table, facts = frame_table(n=3, storeys=(0,), walls={"s0r1": "aaaa"}, floors={"s0r1": 6.0})
         framed = laid(table, facts)

@@ -2,7 +2,6 @@
  "prompt": "pr-1",
  "place": "grand-hall-of-eriador-7258631",
  "space": "space:grand-hall-of-eriador",
- "bundle_hash": "c87c6564644d",
  "reader": "bree-15286448's rows for both rooms (claude-opus-5-5, 2026-10-08), assembled by hand (FIX.198), no new reading",
  "read_on": "2026-10-15",
  "summary": "The Grand Hall of Eriador, a two-room house off Westhill in Bree: a pillared hall with a bedchamber behind it.",
@@ -15,7 +14,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "A majestic lush carpet covers the stone"
+   "quote": "A majestic lush carpet covers the stone",
+   "text_hash": "dc885b2f63e8"
   },
   {
    "key": "mm:119464",
@@ -24,7 +24,8 @@
    "made": "built",
    "level": 0,
    "basis": "implied",
-   "quote": "At the centre of the chamber there is"
+   "quote": "At the centre of the chamber there is",
+   "text_hash": "127be60d0d7e"
   }
  ],
  "ways": [],

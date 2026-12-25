@@ -200,7 +200,7 @@ func check_wet_ground() -> void:
 		var land: ShaderMaterial = app.world_terrain.materials[0]
 		check(is_equal_approx(float(land.get_shader_parameter("lit_share")), 1.0) and (land.get_shader_parameter("lit_ambient") as Vector3).is_equal_approx(light["ambient"]),
 			"and the land is drawn in it")
-	for path: String in ["res://src/runtime/world/shaders/terrain_floor.gdshaderinc", "res://src/shared/world/shaders/world_terrain_body.gdshaderinc",
+	for path: String in ["res://src/runtime/world/shaders/terrain_floor.gdshaderinc", "res://bake/land_painter/world_terrain_body.gdshaderinc",
 			"res://src/shared/world/shaders/land_finish.gdshaderinc"]:
 		var code: String = (load(path) as ShaderInclude).code if path.ends_with("inc") else (load(path) as Shader).code
 		check(not code.contains("vec3(-0.55") and not code.contains("shade_from"), "%s keeps no slope light of its own" % path.get_file())

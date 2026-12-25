@@ -406,7 +406,7 @@ requested, and is named as off-screen in the report.
   `tools/capture_diff.py` compares two sets, and `tools/render_capture_set.sh` takes a renderer set.
 - `#wait` and `#shot` read tools/lib/capture_events.gd, never a clock: `settled` is every part at once: the body in
   the room asked for; the window building nothing (`MapWindow.building()`: settled, the surround, the distant map, the
-  window's hooks), no plan, view or mob body waiting; no kit read, barrier or land bake pending; the shader warm-up
+  window's hooks), no plan, view or mob body waiting; no kit read, barrier or near land tile pending; the shader warm-up
   through, FeatureWarm idle and no Graphics choice held at its old word (`features_idle()`, named in the reply's `busy` as
   `feature_warm` and `held`); the camera, the words over the world, the exit lines' strength and the land's cut at rest; one laid-out
   frame of the interface.

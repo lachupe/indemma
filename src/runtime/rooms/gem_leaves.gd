@@ -192,8 +192,6 @@ static func panel_mesh(piece: String, spec: Dictionary) -> ArrayMesh:
 	PANELS.set_meta(CUT, cut)
 	return mesh
 
-## A part's place in the gem's frame: `at` [east, north] units of the gem's front at turn 0, on the bed (`sink` over the model's
-## bottom, less the piece's own sink), turned by its `turn` (degrees counter clockwise), at its `scale`.
 static func part_spot(part: Dictionary, sink: float) -> Transform3D:
 	var at: Array = part["at"]
 	var scale: float = float(part.get("scale", 1.0))

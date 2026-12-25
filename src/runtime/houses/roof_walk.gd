@@ -8,7 +8,6 @@ const PLANKS := "planks"
 const CAP := "cap"
 const AIR := "air"
 const HALF := Grid.SIZE * 0.5
-const LIFT := 0.05
 const LAP := 0.03
 const CAP_RADIUS := 2.4
 const BODY_HALF := HALF - 1.0
@@ -34,6 +33,9 @@ var storey: int = 0
 var beams := Vector3.ZERO
 var ladder: Dictionary = {}
 var ways: Dictionary = {}
+
+static func proud() -> float:
+	return SurfaceRank.offset(SurfaceRank.Layer.COVER)
 
 static func of(catalogue: MapCatalogue, id: String) -> RoofWalk:
 	if catalogue == null or catalogue.layout == null or not catalogue.room_table.has(id) or catalogue.layout.storey_of(id) < 1:
@@ -78,11 +80,11 @@ func reach(corner: Vector3) -> Vector3:
 func height(local: Vector3) -> float:
 	match form:
 		HIP:
-			return LIFT + rise * clampf(1.0 - maxf(absf(local.x), absf(local.z)) / HALF, 0.0, 1.0)
+			return proud() + rise * clampf(1.0 - maxf(absf(local.x), absf(local.z)) / HALF, 0.0, 1.0)
 		CAP:
-			return LIFT + rise * clampf((TOWER_HALF - Vector2(local.x, local.z).length()) / (TOWER_HALF - CAP_RADIUS), 0.0, 1.0)
+			return proud() + rise * clampf((TOWER_HALF - Vector2(local.x, local.z).length()) / (TOWER_HALF - CAP_RADIUS), 0.0, 1.0)
 		PLANKS:
-			return LIFT
+			return proud()
 	return 0.0
 
 func raised(local: Vector3) -> Vector3:
@@ -105,7 +107,7 @@ func build(view: Node3D) -> void:
 			show(view, whole, NODE, "slate")
 			detail(view, fine, "Courses", "slate")
 		PLANKS:
-			GroundWayBuilder.box(whole, Vector3.UP * (LIFT - 0.09), Vector3.BACK, Vector3(Grid.SIZE, 0.18, Grid.SIZE), WOOD)
+			GroundWayBuilder.box(whole, Vector3.UP * (proud() - 0.09), Vector3.BACK, Vector3(Grid.SIZE, 0.18, Grid.SIZE), WOOD)
 			boards(fine)
 			show(view, whole, NODE, "oak")
 			detail(view, fine, "Boards", "oak")
@@ -116,7 +118,7 @@ func build(view: Node3D) -> void:
 		stand_body(view)
 	if not beams.is_zero_approx():
 		for side: float in [-BEAM_APART, BEAM_APART]:
-			GroundWayBuilder.box(timber, beams * Grid.SIZE + beams.cross(Vector3.UP) * side + Vector3.UP * (LIFT - BEAM_DEEP * 0.5), beams,
+			GroundWayBuilder.box(timber, beams * Grid.SIZE + beams.cross(Vector3.UP) * side + Vector3.UP * (proud() - BEAM_DEEP * 0.5), beams,
 					Vector3(BEAM_WIDE, BEAM_DEEP, Grid.SIZE + BEAM_BEARING * 2.0), WOOD)
 	if not ladder.is_empty():
 		stand_ladder(timber, rungs)
@@ -150,7 +152,7 @@ func hip(whole: SurfaceTool, courses: SurfaceTool) -> void:
 		var out := RectIndex.side_normal(side)
 		var across := out.cross(Vector3.UP)
 		GroundWayBuilder.facet(whole, raised((out - across) * HALF), raised((out + across) * HALF), raised(Vector3.ZERO), Vector3.UP, TILE)
-		GroundWayBuilder.box(whole, out * (HALF - 0.1) + Vector3.UP * (LIFT - 0.13), across, Vector3(0.2, 0.24, Grid.SIZE), TILE)
+		GroundWayBuilder.box(whole, out * (HALF - 0.1) + Vector3.UP * (proud() - 0.13), across, Vector3(0.2, 0.24, Grid.SIZE), TILE)
 		for row: int in range(floori(HALF / COURSE)):
 			var low := HALF - COURSE * row
 			var tint := TILE.lightened(float((row * 17) % 5) * 0.015)
@@ -168,13 +170,13 @@ static func boards(st: SurfaceTool) -> void:
 	for i: int in range(roundi(Grid.SIZE / PLANK)):
 		var z := (i + 0.5) * PLANK - HALF
 		var tint := WOOD.darkened(float((i * 13) % 7) * 0.02)
-		GroundWayBuilder.box(st, Vector3(0.0, LIFT, z), Vector3.BACK, Vector3(Grid.SIZE, LAP, PLANK - 0.02), tint)
+		GroundWayBuilder.box(st, Vector3(0.0, proud(), z), Vector3.BACK, Vector3(Grid.SIZE, LAP, PLANK - 0.02), tint)
 
 func tower(planks: SurfaceTool) -> void:
 	var wide := CAP_RADIUS / 6.0
 	for i: int in range(12):
 		var z := (i - 5.5) * wide
-		GroundWayBuilder.box(planks, Vector3(0.0, LIFT + rise - 0.02, z), Vector3.BACK,
+		GroundWayBuilder.box(planks, Vector3(0.0, proud() + rise - 0.02, z), Vector3.BACK,
 				Vector3(2.0 * sqrt(CAP_RADIUS * CAP_RADIUS - z * z), 0.08, wide - 0.02), WOOD.darkened(float(i % 4) * 0.05))
 
 func stand_body(view: Node3D) -> void:

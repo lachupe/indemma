@@ -19,6 +19,7 @@ from tools.house_lab.past_walls import in_units_of  # noqa: E402
 
 ROOT = Path(store_paths.ROOT)
 ROOF_CODE = ROOT / "src" / "runtime" / "rooms" / "map_roof.gd"
+WALL_CODE = ROOT / "src" / "runtime" / "rooms" / "wall_pieces.gd"
 RAISED = "fornost_crowns.json"
 CROWNS = ("bree_crowns.json", "fornost_crowns.json", "elven_roofs.json")
 ELVEN = ("elven", "silvan")
@@ -33,7 +34,7 @@ SIDES = ((-1, 0), (0, 1), (1, 0), (0, -1))
 
 def lid_heights() -> dict[str, tuple[float, float]]:
     code = ROOF_CODE.read_text(encoding="utf-8")
-    base = float(re.search(r"^const BASE: float = ([\d.]+)", code, re.M)[1])
+    base = float(re.search(r"^const HEIGHT: float = ([\d.]+)", WALL_CODE.read_text(encoding="utf-8"), re.M)[1])
 
     def span(name: str) -> tuple[float, float]:
         block = re.search(rf"^const {name}: Dictionary = \{{(.*?)^\}}", code, re.M | re.S) or re.search(rf"^const {name}: Dictionary = (.*)$", code, re.M)
