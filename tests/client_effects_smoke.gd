@@ -335,6 +335,8 @@ func tool_rows() -> Dictionary[String, Array]:
 			{"line": "#createticket the bridge is wrong", "holds": one_ticket_handed}],
 		"inspect": [{"line": "#inspect look readers.vitals", "holds": func() -> bool: return said.size() == 1 and said[0].contains("object: CharVitals")},
 			{"line": "#inspect set console.visible false", "bad": true, "holds": func() -> bool: return app.console.visible}],
+		"drive": [{"line": "#drive send say hands", "sends": ["say hands"]},
+			{"line": "#drive", "holds": func() -> bool: return said == [GameHands.ABOUT]}],
 		"loadmap": [{"line": "#loadmap %s" % ROOT, "bad": true, "holds": func() -> bool: return picked.is_empty()},
 			{"line": "#loadmap res://data/map", "holds": func() -> bool: return picked == ["res://data/map"]}],
 		"collect": [{"line": "#collect on", "before": func() -> void: app.collector.set_mode(Collector.DISABLED, false),
