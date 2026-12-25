@@ -717,6 +717,9 @@ for round in 1 2 3; do
       release_args=(--run ${bake_resume:+"--resume=$bake_resume"} ${bake_from:+"--from=$bake_from"} ${bake_manual:+"$bake_manual"} ${bake_record:+"--kept-record=$bake_record"})
       note "a bake is needed (${stale%%$'\n'*}): bake/release.sh ${release_args[*]}"
       disk_floor_held "$PWD" "the release bake for $branch" || exit 6
+      if [[ -n "${GODOT_SLOT_PACKAGE:-}" && -n "${MACHINE_LEASE:-}" ]]; then
+        python3 -B tools/machine_lease.py take "$MACHINE_LEASE" 8>&- 9>&- || note "the machine is not held for $MACHINE_LEASE (above); the bake goes on"
+      fi
       RELEASE_PUSH_ARGS="$push_args" bake/release.sh "${release_args[@]}" 8>&- 9>&-; baked=$?
       (( baked != 75 )) || no_slot "the release bake; the kept run is named above"
       (( baked == 0 )) || { note "the release bake failed (above; a kept run is named there); nothing pushed" >&2; exit 1; }

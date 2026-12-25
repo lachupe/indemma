@@ -56,9 +56,9 @@ extends Node
 # Session logs (FEAT.39; the user, 2026-10-15, after Powwow's dated logs: "logging might be interesting, also for
 # debugging"): the all-log is the session's log. It already holds the whole Transcript, each line also as it came with
 # its colours (`~`), so nothing writes a second copy. Each connection begins a file of its own: the link going down
-# ends the file, and the next line after it names the next one (on_link_state()). Game › Open session logs shows the
-# folder (open_logs(); the path also goes to the Info tab). Old logs stay until the folder passes its cap; nothing is
-# sent anywhere.
+# ends the file, and the next line after it names the next one (on_link_state()). Game › Copy session logs path says
+# where the folder is on the Info tab and copies that (copy_logs_path()). Old logs stay until the folder passes its cap;
+# nothing is sent anywhere.
 #
 # Not built: knowing here which lines no parser matched. The client does not parse MUME's text, MMapper does;
 # tools/capture_review.py --all says it afterwards from the repository's own patterns.
@@ -86,7 +86,7 @@ const ALL_PAYLOAD_LIMIT: int = 16000
 ## What stands in the all-log for a line that is never written: a pass phrase.
 const NOT_RECORDED: String = "[not recorded]"
 const MENU_WORDS: String = "Capture everything MUME sends"
-const LOGS_WORDS: String = "Open session logs"
+const LOGS_WORDS: String = "Copy session logs path"
 ## The words beside the collector's line in the console's header while the mode is on.
 const STATUS_WORDS: String = "capturing: all"
 const STATUS_WANTED: String = "wanted"
@@ -143,8 +143,7 @@ var _echo_off: bool = false
 var _secret_prompt: bool = false
 var _pass_prompt := RegEx.new()
 var _all_name := RegEx.new()
-## (folder: String) -> void: shows a folder; the system's file manager unless a test sets another.
-var show_folder: Callable = func(folder: String) -> void: OS.shell_open(ProjectSettings.globalize_path(folder))
+var paths := PathTeller.new()
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -191,7 +190,7 @@ func _ready() -> void:
 		# The Settings window's Data and logs tab (FEAT.59).
 		var data: String = SettingsWindow.PATH + "/" + SettingsWindow.DATA
 		hud.menu.registry.add_check(&"game.capture", data, MENU_WORDS, toggle, func() -> bool: return enabled, 10)
-		hud.menu.registry.add(&"game.logs", data, LOGS_WORDS, open_logs, 11)
+		hud.menu.registry.add(&"game.logs", data, LOGS_WORDS, copy_logs_path, 11)
 	# On unless the profile says no, and from the first line: MUME's login is part of everything.
 	_profile_slug = str(ctx.session.profile().get("slug", ""))
 	follow_profile(ctx.session.profile())
@@ -509,14 +508,13 @@ func on_link_state(state: String) -> void:
 	if state == "disconnected" and not _all_stamp.is_empty():
 		close_all_log()
 
-## Game › Open session logs: the folder of the all-logs, made if no run wrote one yet, in the system's file manager
-## (the player's own click asks for it); where it is goes to the Info tab as well.
-func open_logs() -> String:
+## Game › Copy session logs path: the folder of the all-logs, made if no run wrote one yet; its path goes to the Info
+## tab and the clipboard.
+func copy_logs_path() -> String:
 	var folder: String = root.path_join("live")
 	DirAccess.make_dir_recursive_absolute(folder)
 	write_all(true)
-	say("Session logs: %s" % ProjectSettings.globalize_path(folder))
-	show_folder.call(folder)
+	say(paths.tell("Session logs", folder))
 	return folder
 
 ## MUME's output into the all-log: whole lines as `<`, and what stands unfinished at a go-ahead, a prompt, as `?`.

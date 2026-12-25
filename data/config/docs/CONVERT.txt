@@ -45,7 +45,7 @@ After the files, include a clear plain-text report with three sections:
 3. **What to check & do next:**
    - Copy your entire reply (or save individual `.txt` blocks).
    - In Indemma, open **Settings › Client Settings › AI Setup & Convert › Import AI Reply**.
-   - Click **Paste from clipboard** (or **Load file…**): Indemma detects `core.txt` and `characters/NAME.txt` blocks automatically, lists every line it cannot read, and **Import** makes the files yours: a replaced file is kept as `.bak`, a listed line is left out. Files can also go into the import folder (**Open import folder**, then **Read import folder**).
+   - Click **Paste from clipboard** (or **Load file…**): Indemma detects `core.txt` and `characters/NAME.txt` blocks automatically, lists every line it cannot read, and **Import** makes the files yours: a replaced file is kept as `.bak`, a listed line is left out. Files can also go into the import folder (**Copy import folder path** shows where it is and copies that; then **Read import folder**).
 
 Every rule line you write must load with zero errors: follow the manual strictly.
 

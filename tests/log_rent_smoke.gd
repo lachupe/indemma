@@ -35,6 +35,9 @@ func line(seq: int, plain: String, priority: int = 8, route: String = "log") -> 
 	return {"seq": seq, "text": plain, "plain": plain, "priority": priority, "route": route,
 		"tags": ["text"], "about": "", "rule": "d.test"}
 
+func ranked_in_log(console: ConsolePanel) -> int:
+	return console.log_entries.filter(func(entry: Dictionary) -> bool: return "client" not in entry.get("tags", [])).size()
+
 func run() -> void:
 	root.size = Vector2i(1280, 800)
 	app = load("res://scenes/world.tscn").instantiate()
@@ -71,7 +74,7 @@ func run() -> void:
 		"the rent keeps the compact view on the filtered Log: %s" % console.channel)
 	link.feed([["MMapper.Log.Line", line(2, "You finish building your camp and crawl into your tent to rest.", 4)]])
 	await settle(2)
-	check(console.lines_of("log").size() == 2, "a ranked line that arrives while away still lands in the Log")
+	check(ranked_in_log(console) == 2 and "\n".join(console.lines_of("log")).contains("camp"), "a ranked line that arrives while away still lands in the Log")
 
 	# -- The account menu that follows the rent --
 	say("rented")
@@ -85,7 +88,7 @@ func run() -> void:
 		"playing again, the Log is still the compact view: %s" % console.channel)
 	link.feed([["MMapper.Log.Line", line(3, "Sam tells you 'welcome back'", 10, "screen")]])
 	await settle(2)
-	check(console.lines_of("log").size() == 3 and console.lines_of("main").size() >= 1,
+	check(ranked_in_log(console) == 3 and console.lines_of("main").size() >= 1,
 		"the Log goes on where it left off, with the full transcript kept apart")
 
 	# -- The link lost and back: the full stream in between, then the Log again --

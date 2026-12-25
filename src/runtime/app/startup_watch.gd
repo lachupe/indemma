@@ -113,7 +113,7 @@ static func played_files() -> PackedStringArray:
 	for path: String in SoundCatalogue.shipped().every_file(ZoneBook.load_from()):
 		if path.begins_with("res://"):
 			out.append(path)
-	for path: String in CultureFloors.pictures():
+	for path: String in CultureFloors.pictures() + CaveShellDraw.pictures() + RockMass.pictures() + CaveWallArt.pictures():
 		if path.begins_with("res://") and not path in out:
 			out.append(path)
 	return out
@@ -394,6 +394,7 @@ func watch_startup() -> void:
 					startup.end("tiles", {"done": tiles.floors_made, "total": tiles.floors_made,
 						"main_usec_by_stage": tiles.spent_usec.duplicate(), "read_ms": tiles.read_ms,
 						"elapsed_ms": tiles.took_ms, "slices": tiles.slices, "kit_waits": tiles.kit_waits,
+						"facts_ms": tiles.facts_ms, "facts_batches": tiles.facts_batches, "processors": OS.get_processor_count(),
 						"note": "%d tiles in %d ms%s" % [tiles.tile_count(), tiles.took_ms, tiles.props_ahead.said() if tiles.props_ahead != null else ""]})
 				else:
 					var made: Vector2i = tiles.progress()
