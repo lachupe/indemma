@@ -6,11 +6,12 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "Tickets Verification"
-implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
 stage: "in-progress"
 branch: "fix/936-input-stamps-1224"
 worktree: "mume3d-refix-i"
 assignment: {"session": "98eadd96-ad25-5797-8023-ee0843e66119", "name": "Tickets Verification", "machine": "archalpha", "worktree": "mume3d-refix-i", "branch": "fix/936-input-stamps-1224", "started": "2026-12-24T18:07:21Z"}
+implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "ead029ac0e", "verdict": "land", "check": ["test_place_reading.py", "test_stored_input_stamps.py"], "remaining": "the other stamps: map_sha256, map.sha1, map.sha256, groups_sha256, layout_inputs, rule_inputs, inputs", "source": "storage/topics/bugfixing-1224b/review-independent-936.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.936 — No input stamps on stored results: place readings' bundle_hash, the readings layers' input sums, people.json inputs, props digest (a pure key rename made each look stale)
@@ -79,3 +80,15 @@ Next slice: option (b) for the place readings' bundle_hash (the largest ceiling)
 ## Note 2026-12-24
 
 Slice 2 (bundle_hash), fix/936-input-stamps-1224 @ f70f471a02, not landed, not reviewed. Each place reading row holds text_hash of its room's facts; bundle_hash and restamp removed, new read-only 'place_reading.py recheck'; ratchet bundle_hash 560 -> 0. A change of the found layer's rule output or of map positions no longer stales a reading; check() still runs. 504 readings stamped with today's text_hash (their bundle hash matched); 48 carry none and read as stale, as on main. UNRUN: tests (test_place_reading, test_stored_input_stamps, size ratchet), quick_gate, ruff. Checked by script only: no STALE_READINGS entry now holds; 10 unlisted places fail on changed rooms or check() plus emmanuelle-s-boudoir (space not in found.json, raises in bundle()) - expected red on main too, not fixed here. Other stamps of the ticket (map_sha256 etc.) remain. pandora_match.json came from a perf storage copy.
+
+## Independent review 2026-12-25 · ead029ac0e · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: ead029ac0e
+- verdict: land
+- check: test_place_reading.py, test_stored_input_stamps.py
+- remaining: the other stamps: map_sha256, map.sha1, map.sha256, groups_sha256, layout_inputs, rule_inputs, inputs
+- source: storage/topics/bugfixing-1224b/review-independent-936.md
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
