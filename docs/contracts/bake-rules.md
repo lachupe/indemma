@@ -268,11 +268,16 @@ its building cluster and lid are dropped and its walls stay, as for a name that 
 *From* FIX.1526, FEAT.633.
 
 **5.14 A place's own house kit is a row of data.** `places` in `data/props/wall_kits.json` names, for a space, the kit that stands in for a roofed people's kit there and in every space inside it. The nearest space with a row decides, and an empty row keeps
-the people's kit. It is applied last: a hand's kit, an open room, hewn rock, another people's kit and a room whose own words name another material stay as they are; a material that was only derived gives way, and wood in the room's own words is the
+the people's kit. It is applied last: a hand's kit, an open room (whose street walls only `streets` below dresses), hewn rock, another people's kit and a room whose own words name another material stay as they are; a material that was only derived gives way, and wood in the room's own words is the
 lining of a kit with an inside partner. But a home (a room whose own terrain is INDOORS; the rooms of a larger building, terrain CITY, stay white) whose own words say that it or its walls are built of wood or of living branches stands in wood outside too: the room must name the material itself (stated or described, never derived) and its description must say it is built of it
 (`data/vocab/room_words.json` material_rule.BUILT_OF_WOOD); panels, a growth over the wall, a colour or furniture do not count. The house decides as one, by the building or space whose wear is voted (fact wall.wears): the vote must be wood and more than half of its rooms must say so, so one wooden room never turns a white house.
-The house of a legend's home seen from the street asks the same rules. No code names a place. What the people's kit decides by its name (ruins, gates, battlements) a place's kit takes from `wall_kits.people_kit()`.
-*Held by* `tests/test_wall_wear.py`, `tests/test_layout_facts.py`, `tests/test_edges_kits.py`, `tests/test_battlements.py`.
+The house of a legend's home seen from the street asks the same rules. No code names a place. What the people's kit decides by its name (ruins, gates, battlements) a place's kit takes from `wall_kits.people_kit()`; a kit with a battlement of its own (`PIECES` in `bake/side_pieces/battlements.py`) stands that one.
+A row may be a name instead: it takes that set of `stand_ins`, so many forts share one set and each is one short line. A set with `open` also stands under the open sky, in yards and on wall walks, and a wall walk with no wall facts takes its kit (`battlements.placed_kits()`). A kit with `rough` takes rooms of rough stone too.
+`streets` is the one row a town's own space has for its walls. It dresses a wall of a room of that space only, never one of a space inside it (a dungeon, a warehouse, a yard): the closed stone side of an open room that something built stands behind (`kit_face.room_face`, cause `building`: a roofed room across the side, or the town's own wall, `town`), and the walls of the roofed buildings themselves, the wall one owns in a paired edge and its lone wall (`kit_face.read_owner()`, `one_wall()`); never a door, gap or opening.
+A row names `kits`: a people's kit to `{house, wall}`; `houses`: the rooms of the town's houses whose street walls may carry windows; `keeps`: rooms whose walls stay as they are (the river gates). A side with one of the `houses` rooms across it (or itself one) wears `house`, the kit whose detail piece is a window; every other such side, the town's own wall, a stable, a gate, rock
+or a building the row does not name, wears `wall`, whose pieces carry no window, in the stone of the town's wall where the two meet. Both kits lay the square street gate. A town with no row keeps the people's kit.
+The same guards as `places` apply (a hand's kit, hewn rock, another people's kit, a room whose own words name another material). Nothing else reads the row: the found tool's twin (`tools/found_gd/edges/kit_face.gd`) takes a room's kit from its own words alone and reads neither `places` nor `streets`.
+*Held by* `tests/test_wall_wear.py`, `tests/test_layout_facts.py`, `tests/test_edges_kits.py`, `tests/test_battlements.py`, and for `streets` `test_wall_wear.AStreetsWallWearsTheTownsKit`, `test_edges_kits.AStreetsWallByWhatStandsBehindIt`, `tests/test_tharbad_street_edges.py` (the emitted edges of the real town and of the spaces inside it).
 *From* 0174, FEAT.407.
 
 **5.15 A window stands only where there is open air before it.** What stands before a stretch of wall is one fact
@@ -299,6 +304,33 @@ the floor only as wide as its lid (`under_door` in `data/props/way_shapes.json`)
 
 **5.18 A long wall module the ground does not carry is laid again in short pieces where it is stood.** `side_pieces.stand()` does it for every course given its side; no other pass lays it again, and the short piece is of the same model as the long one (`short` and `pairs` in `data/props/side_families.json`).
 *Held by* `tests/test_wall_slopes.py`, `tests/test_side_families.py`, `tests/test_side_stones.py`. *From* FIX.1632.
+
+**5.19 A house under a walked roof is a plot house only by name.** A house with an open room over it gets no plot house (`plot_house.walked_over`), unless `walked` in `data/house_kit/plot_houses.json` names one of its rooms.
+The row gives the roof (`walkhip` or `walkplanks`), the design's name carries it, and it stands before the roof the room's words ask for. The game draws the walked surface over it from `data/house_kit/roof_walks.json`.
+A side whose every room of its storey is in that file gets no wall, gate or parapet: the header says `drop`. The street's own wall below keeps its pieces,
+but a one-way way that arrives on it from such a roof (a climb or a fall down) draws no opening there: the face is plain closed wall (`split_way.from_walked_roof`).
+*Held by* `test_roof_walk.RoofWalkTest.test_the_kit_roof_lies_under_the_walk`, `test_roof_walk.RoofWalkTest.test_a_one_way_arriving_from_a_roof_is_closed_wall_at_street_level` and `test_side_frames.Frames.test_a_walked_roof_has_no_wall_and_its_neighbour_keeps_its_own`.
+*From* FEAT.692, the user's layout of 2026-12-21.
+
+**5.20 A city in a wood stands on grass.** A space with three or more CITY rooms and more FOREST than CITY rooms is a city in a wood (`bake/shared/wood_city.py`). Its CITY rooms are laid as FIELD: no cobbles, no town sides, no ring.
+A room whose name says gate, bridge, tower, platform, hall, talan or flet stays built; the top of a wall is grass. The room rules and the side step both ask this one module, `found` its mirror in `place_floor.gd`. No code names a place.
+*Held by* `tests/test_laid_floors.py`, `tests/test_city_ring.py`.
+*From* 0505, FEAT.751.
+
+**5.21 A flet of the city's kit gets no canopy.** The side step lays no leaves and no limb at the sides of a room listed under `flets` in `data/house_kit/mallorn_frames.json`: the game draws its deck, arms and rail.
+The side files name such a side as held, reason `flet`; a room up a tree that is not listed and has no canopy still stops the bake.
+Where the flet's `rail` is `screen`, the city's screen is the wall of its sides, and a way's door hangs in it (`aloft_tree.screened_flets()`).
+*Held by* `tests/test_aloft_tree.py`, `tests/test_side_frames.py`, `tests/test_side_holds.py`, `tests/test_leaf_seat.py`.
+*From* 0505, FEAT.751.
+
+**5.22 A room that a dressed city draws itself gets no side pieces.** The side step lays nothing on the sides of a room listed under `laid` in `data/house_kit/mallorn_frames.json` (a gate's lane through the city's wall, the bridge before it): floor, walls, gate and rails are parts of the city.
+The ground listed under `clear` there (the strip of the room behind the gate that the lane's inner end takes) carries no tree, bush or prop: the room's dressing and its props keep off it as off a stairwell (`KeptClear.of`).
+*Held by* `tests/test_aloft_tree.py`, `tests/test_lorien_city.py`, `tests/mallorn_city_smoke.gd`.
+*From* 0505, FEAT.751.
+
+**5.23 A side that faces an outer crown's cell is the crown's.** A closed side of a room with nobody across, whose line lies along the cell a crown fills (`bake/side_pieces/crown_cells.py`), gets no pieces, on the open land and in a town's or city's frame alike: the crown walls its cell itself. The side files name it as held, reason `crown`.
+*Held by* `tests/test_side_pieces.py`, `tests/test_side_frames.py`, `tests/test_side_holds.py`.
+*From* FEAT.692, the Tharbad streets of 2026-12-24.
 
 ## 6. Edits made by hand
 

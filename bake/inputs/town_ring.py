@@ -5,14 +5,13 @@ import re
 from collections import Counter
 
 from bake.inputs import side_words
-from bake.shared import grid, vocab
+from bake.shared import grid, vocab, wood_city
 
 STONE, RUINED, PALISADE = "stone", "ruined", "palisade"
 LAID = (STONE, RUINED, PALISADE)
 LOW_WALL = "low_wall"
 COURSE = {"hedge": "hedgerow", "fence": "fence"}
 STATED = {"town_wall": STONE, "hedge": "hedge", "fence": "fence", "low_wall": "low_wall"}
-HAND = {"space:lorien": "hedge"}
 MIN_ROOMS = 3
 MIN_SKY = 4
 CITY_ROOMS = 20
@@ -47,14 +46,10 @@ def text_of(fact):
 
 
 def kind_of(place, rooms, facts, areas, stated, ringed, members=0, open_city=0):
-    if place in HAND:
-        return HAND[place], "hand"
     if ringed:
         return PALISADE, "the edge table's ring (a palisaded settlement)"
     area = Counter(areas.get(r, "") for r in rooms if facts.get(r, {}).get("terrain") == CITY).most_common(1)
     area = area[0][0] if area else ""
-    if area in HAND:
-        return HAND[area], "hand"
     if STATED.get(stated.get(area, "")):
         return STATED[stated[area]], "town_edge %s of %s" % (stated[area], area)
     texts = [text_of(facts.get(r) or {}) for r in rooms]
@@ -127,6 +122,8 @@ def towns(table, facts, town_edge):
         rows, rings = groups[place]
         def sky(r, rows=rows):
             return str(rows[r][8]) if len(rows[r]) > 8 else "open"
+        if not rings and wood_city.stands_in_wood([facts.get(r, {}).get("terrain") for r in rows]):
+            continue
         member = [r for r in rows if sky(r) != "underground" and (facts.get(r, {}).get("terrain") == CITY or sky(r) == "roofed")]
         open_city = [r for r in member if facts.get(r, {}).get("terrain") == CITY and sky(r) == "open"]
         names = [str((facts.get(r) or {}).get("name") or "") for r in rows]

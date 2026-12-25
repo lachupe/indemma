@@ -175,7 +175,7 @@ static func bridge_model(key: String) -> String:
 static func bridge_fit(key: String) -> Dictionary:
 	var room: Dictionary = bridge_room(key)
 	var fit: Dictionary = {}
-	if room.get("kind") == "stone_arch" and room.get("role") == "span":
+	if (room.get("kind") == "stone_arch" and room.get("role") == "span") or bool(room.get(BridgeModel.FIT_ARCH, false)):
 		fit[BridgeModel.FIT_ARCH] = true
 	for name: String in [BridgeModel.FIT_SCALE, BridgeModel.FIT_YAW]:
 		if room.has(name):
