@@ -53,15 +53,16 @@ Fact and owner: `data/config/system/keys.txt` (shipped keys, `InputBindings`), `
 ## Decisions and evidence
 
 - 2026-12-25 (user): Approved Option 1 (git pipeline + Batch A + Connecting page, shown for a look before Batches B and C).
-- 2026-12-25 (user): Use `~/mume/storage/rented/rented.sh` (`vast-3990x`) for tests, gates, and screenshots.
+- 2026-12-25 (user): Use `~/mume/storage/rented/rented.sh` (`vast-3990x` / `vast-9950x`) for tests, gates, and screenshots.
+- 2026-12-25 (user): Picked Variant C (Wandering Chronicler: pointed hat, beard, slate cloak, map scroll, glowing brass lantern on staff) as the guide mascot ("Go for 1").
 
 ## Handoff / resume
 
 Updated: 2026-12-25 +01:00
-Commit: feat/guide-pipeline-1225 (in progress)
-Implemented: pipeline, capture script, key check test, Connecting page, Batch A redraws.
-Validation: pending capture on vast-3990x, user look, review, and landing gate.
-Next action: build `tools/guide_render.py`, update `tools/guide_capture.gd`, add `tests/test_guide_keys.py`, capture on `vast-3990x`, render Batch A + `connecting.webp`.
+Commit: feat/guide-pipeline-1225 @ cf5f0eb30b
+Implemented: `tools/guide_canvas.py` (with Wandering Chronicler mascot), `tools/guide_render.py`, extended `tools/guide_capture.gd`, `tests/test_guide_keys.py`, `connecting` page in `data/guide/pages.json`, and 7 updated `.webp`s (Batch A + `connecting.webp` + `.import`).
+Validation: `rented.sh gate feat/guide-pipeline-1225 --landing --add-test=guide_smoke.gd` PASSED on `vast-9950x` (5/5 Godot smokes including `guide_smoke`, 29/29 Python modules; gate record on arch); `ruff_check.py` and `gdlint_check.py` 0 findings; independent review PASS (`indemma-reviewer` 8dfbf7af).
+Next action: coordinator lands `feat/guide-pipeline-1225` @ `cf5f0eb30b`; next stage is Batch B (remaining 9 UI/Settings captures).
 Blockers / unverified: none
 
 ## Independent review 2026-12-25 · cf5f0eb30b · indemma-reviewer (8dfbf7af)
