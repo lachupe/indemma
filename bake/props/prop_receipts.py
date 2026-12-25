@@ -38,7 +38,7 @@ def _way_place(direction, asked, ends):
     if end is None:
         return "moved", "no way %s stands" % direction
     at, stands = asked.get("at"), end.get("at") or ()
-    if at is not None and (len(stands) < 2 or any(abs(float(a) - float(s)) > hand_receipts.TOLERANCE for a, s in zip(at, stands))):
+    if at is not None and (len(stands) < 2 or any(abs(float(a) - float(s)) > hand_receipts.TOLERANCE for a, s in zip(at, stands, strict=False))):
         return "moved", "the way %s stands at %s, the line asks %s" % (direction, list(stands), list(at))
     facing = asked.get("facing")
     if facing is not None:
@@ -87,10 +87,8 @@ def removal(value, rid, patch):
 
 
 def listing(field, value, rid, patch):
-    if field == "baked_props":
-        asked = props_shown.baked_items(rid, {field: value}, None)
-    else:
-        asked = props_shown.listed_items("list" if field == "props" else "reading", value, field)
+    asked = props_shown.baked_items(rid, {field: value}, None) if field == "baked_props" \
+        else props_shown.listed_items("list" if field == "props" else "reading", value, field)
     shown = {item["id"] for item in props_shown.shown_items(rid, patch)}
     gone = [item["id"] for item in asked if item["id"] not in shown]
     if gone:

@@ -131,21 +131,22 @@ bpy.ops.export_scene.gltf(filepath=sys.argv[-1], export_format="GLB")
             self.assertEqual(hinge[1.5], [1.5, 1.5])
 
 
-class Bake(unittest.TestCase):
-    NODES = {name: [{"node": "leaf_" + name, "hinge": [0, 0, 0], "turn": -80.0}] for name in ("front", "right", "left")}
-    GEM = {"leaves": {"openings": {name: {"kind": "planks", "nodes": nodes} for name, nodes in NODES.items()}}}
+BAKE_NODES = {name: [{"node": "leaf_" + name, "hinge": [0, 0, 0], "turn": -80.0}] for name in ("front", "right", "left")}
+BAKE_GEM = {"leaves": {"openings": {name: {"kind": "planks", "nodes": nodes} for name, nodes in BAKE_NODES.items()}}}
 
+
+class Bake(unittest.TestCase):
     def leaves(self, exits, turn):
         table = [dict(e, room=e["key"].split()[0], direction=e["key"].split()[1]) for e in exits]
-        return [(x["room"], x["direction"], x["nodes"]) for x in socket_bed.leaves_of(table, turn, DOORS, self.GEM)]
+        return [(x["room"], x["direction"], x["nodes"]) for x in socket_bed.leaves_of(table, turn, DOORS, BAKE_GEM)]
 
     def test_an_opening_is_tied_to_the_exit_that_passes_its_door(self):
         self.assertEqual(self.leaves(row()["exits"], 180.0),
-                         [("1", "north", self.NODES["front"]), ("2", "west", self.NODES["left"]), ("3", "east", self.NODES["right"])])
+                         [("1", "north", BAKE_NODES["front"]), ("2", "west", BAKE_NODES["left"]), ("3", "east", BAKE_NODES["right"])])
 
     def test_a_second_gem_with_the_same_piece_gets_its_leaves(self):
         second = [{"key": "8 west", "side": "E", "leaf": "double"}, {"key": "9 east", "side": "W", "leaf": "none"}]
-        self.assertEqual(self.leaves(second, 270.0), [("8", "west", self.NODES["front"])])
+        self.assertEqual(self.leaves(second, 270.0), [("8", "west", BAKE_NODES["front"])])
 
     def test_a_model_with_no_openings_has_no_leaves(self):
         table = [dict(e, room="1", direction="north") for e in row()["exits"]]

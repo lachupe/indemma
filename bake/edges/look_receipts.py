@@ -105,7 +105,7 @@ def note_lines(book, layers, rooms, doors, faces):
 
 
 def faces_of(edges):
-    return {face: (letter, record) for key, record in edges.items() for letter, face in zip("ab", key.split("|")) if face}
+    return {face: (letter, record) for key, record in edges.items() for letter, face in zip("ab", key.split("|"), strict=False) if face}
 
 
 def carry(tx, book):
