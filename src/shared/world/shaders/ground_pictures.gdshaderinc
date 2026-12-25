@@ -8,6 +8,10 @@ vec3 cover_mean(int layer) {
 	return vec3(cover_table(COVER_LAYER_ROW, at), cover_table(COVER_LAYER_ROW, at + 1), cover_table(COVER_LAYER_ROW, at + 2));
 }
 
+vec3 cover_mean_drawn(int layer) {
+	return srgb_in(cover_mean(layer));
+}
+
 const float GS_BLEND_DEPTH = 0.18;
 
 float gs_height_mix(float t, float ha, float hb) {

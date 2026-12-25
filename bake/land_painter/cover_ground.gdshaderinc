@@ -7,6 +7,20 @@
 
 const float COVER_ROAD_BLEND = 0.2;
 
+#ifdef LAND_TONE
+uniform float accents_off = 0.0;
+uniform float accents_probe = 0.0;
+uniform float bake_pixel = 0.0;
+float crop_share[5];
+#define PIXEL_DX(v) (bake_pixel > 0.0 ? vec2(bake_pixel, 0.0) : dFdx(v))
+#define PIXEL_DY(v) (bake_pixel > 0.0 ? vec2(0.0, bake_pixel) : dFdy(v))
+#define PIXEL_WIDTH(v) (bake_pixel > 0.0 ? bake_pixel * 1.41421356 : length(fwidth(v)))
+#else
+#define PIXEL_DX(v) dFdx(v)
+#define PIXEL_DY(v) dFdy(v)
+#define PIXEL_WIDTH(v) length(fwidth(v))
+#endif
+
 struct CoverMix {
 	float hold;
 	ivec3 layers;
@@ -221,7 +235,10 @@ CoverMix cover_read(vec2 xz) {
 	vec2 r = cover_cell_of(xz);
 	m.home = floor(r) + 0.5;
 	cover_roads(m, r);
-	float px = length(fwidth(xz));
+#ifdef LAND_TONE
+	crop_share = float[5](0.0, 0.0, 0.0, 0.0, 0.0);
+#endif
+	float px = PIXEL_WIDTH(xz);
 	float split = smoothstep(0.3, 0.7, texture(noise_map, xz / 13.0 + vec2(0.61, 0.37)).b * 0.7 + texture(noise_map, xz / 4.1 + vec2(0.29, 0.13)).r * 0.3);
 	vec2 rows = cover_cell_rows(ivec2(floor(r)));
 	vec2 a = field_at(cover_abs(xz));
@@ -274,6 +291,11 @@ CoverMix cover_read(vec2 xz) {
 					continue;
 				}
 			}
+#ifdef LAND_TONE
+			if (kind >= COVER_CROP_FIRST && kind <= COVER_CROP_LAST) {
+				crop_share[kind - COVER_CROP_FIRST] += w;
+			}
+#endif
 			float ridge = cover_ridge(kind, rows, xz, px);
 			if (ridge > 0.0) {
 				cover_add_rows(m, kind, w * ridge, state_a == 1 || variant == COVER_VARIANT_STUBBLE);
@@ -322,7 +344,7 @@ vec3 cover_layer_base(int layer) {
 	if (layer == 0) return grass * vec3(1.04, 1.0, 0.88);
 	if (layer == 1 || layer < 0 || layer >= COVER_LAYER_COUNT) return grass;
 	if (layer == 2) return srgb_in(meadow_color) * vec3(0.9, 0.97, 0.9);
-	vec3 mean = srgb_in(cover_mean(layer));
+	vec3 mean = cover_mean_drawn(layer);
 	float grey = dot(mean, COVER_LUMA);
 	vec3 c = mix(vec3(grey), mean, cover_table(COVER_LAYER_ROW, layer * COVER_LAYER_WIDTH + 3));
 	float g = dot(grass, COVER_LUMA);
@@ -364,6 +386,14 @@ vec3 cover_state(vec3 c, CoverMix m, vec2 xz) {
 }
 
 vec3 cover_accents(vec3 c, CoverMix m, vec2 xz) {
+#ifdef LAND_TONE
+	if (accents_probe > 0.5) {
+		return c * 0.5;
+	}
+	if (accents_off > 0.5) {
+		return c;
+	}
+#endif
 	if (m.accents.x <= 0) {
 		return c;
 	}

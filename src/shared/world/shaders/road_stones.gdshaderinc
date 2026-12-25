@@ -47,6 +47,10 @@ const vec3 STREET_SETTS_SRGB = vec3(0.45, 0.437, 0.405);
 vec3 street_stone_srgb(int kind) {
 	return kind == ROAD_STONES_COBBLES ? STREET_SETTS_SRGB : STREET_FLAGS_SRGB;
 }
+const float STREET_TONE_POWER = 2.2;
+vec3 street_tone(vec3 c) {
+	return pow(max(c, vec3(0.0)), vec3(STREET_TONE_POWER));
+}
 // The wear a town's kept street is laid with (x moss and grass in the joints, y a share cracked, z a share gone), floor and land alike.
 const vec3 STREET_STONE_WEAR = vec3(0.18, 0.08, 0.008);
 // The street's broad mottling (a factor about 1): the same function of the place on the floor and on the land.

@@ -55,19 +55,6 @@ vec4 paint_plate_ground(vec2 cell, vec2 xz, vec4 near, vec4 far, float crowns, G
 	return vec4(colour, have);
 }
 
-#ifdef LAND_TONE
-float land_plate_share(vec2 xz, vec3 normal, float rock) {
-	if (!paint_on || near_rect.w <= 0.5) {
-		return 0.0;
-	}
-	vec2 cell = paint_cell(xz);
-	vec2 at = vec2(cell.x - near_rect.x, near_rect.y - cell.y) / near_rect.z;
-	float share = textureLod(world_paint, paint_ways_on ? vec2(at.x * 0.5, at.y) : at, 0.0).r;
-	float rockish = max(smoothstep(0.7, 1.1, length(normal.xz) / max(normal.y, 0.001)), rock);
-	return share * mix(1.0, 0.35, rockish);
-}
-#endif
-
 vec3 land_paint(vec3 color, vec3 land, vec2 xz, float h, vec3 normal, vec4 near, vec4 far, float crowns, vec3 mountain_says,
 		GroundPoint gp, CoverMix cover, RoadLand road_land, out bool roads, out float on_way, out vec3 way_bump, out float way_pool) {
 	roads = true;
@@ -112,9 +99,7 @@ vec3 land_paint(vec3 color, vec3 land, vec2 xz, float h, vec3 normal, vec4 near,
 	vec3 near_painted = painted;
 	if (window > 0.0) {
 		float strength = kind <= 2.5 ? 0.12 : 0.9;
-#ifndef LAND_TONE
 		near_painted = mix(near_painted, floor_ground.rgb, p.r * strength * floor_ground.a * mix(1.0, 0.35, rockish));
-#endif
 		float wood_read = smoothstep(0.45, 0.85, road_land.litter) * ground_share;
 		near_painted = mix(near_painted, near_painted * PAINT_WOOD_FLOOR, p.r * wood_read);
 		float wet = p.a;

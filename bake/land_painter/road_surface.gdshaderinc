@@ -51,7 +51,7 @@ float road_condition_row(int condition, int column) {
 // band (`lo`..`hi`) times `ref`, the local ground's (GroundPoint.light): earth about as light as the land round it, stone a little
 // darker (COVER_ROAD_LIGHT_*, COVER_ROAD_STONE_LIGHT_*). Held to the palette grass's it drew grey paving as pale as dry ground.
 vec3 road_layer_base(int layer, float ref, float lo, float hi) {
-	vec3 mean = srgb_in(cover_mean(layer));
+	vec3 mean = cover_mean_drawn(layer);
 	float grey = dot(mean, COVER_LUMA);
 	vec3 c = mix(vec3(grey), mean, cover_table(COVER_LAYER_ROW, clamp(layer, 0, COVER_LAYER_COUNT - 1) * COVER_LAYER_WIDTH + 3));
 	float l = dot(c, COVER_LUMA);
@@ -133,9 +133,9 @@ vec4 road_paint_one(vec3 ground_colour, vec2 xz, float d, float track_d, float h
 	vec3 laid = road_layer_base(layer, ref, stone ? COVER_ROAD_STONE_LIGHT_LO : COVER_ROAD_LIGHT_LO,
 		stone ? COVER_ROAD_STONE_LIGHT_HI : COVER_ROAD_LIGHT_HI) * tint * pic.rgb;
 	if (s == COVER_ROAD_FLAGSTONES || s == COVER_ROAD_SETTS) {
-		laid = srgb_tone(street_stone_srgb(stones_kind)) * street_mottle(xz) * stones.rgb;
+		laid = street_tone(street_stone_srgb(stones_kind)) * street_mottle(xz) * stones.rgb;
 	} else if (s == COVER_ROAD_DWARVEN_TILES) {
-		laid = srgb_tone(vec3(0.60, 0.59, 0.57)) * street_mottle(xz) * mix(vec3(1.0), stones.rgb, 0.55);
+		laid = street_tone(vec3(0.60, 0.59, 0.57)) * street_mottle(xz) * mix(vec3(1.0), stones.rgb, 0.55);
 	}
 	if (paved && stones_kind == ROAD_STONES_NONE) {
 		// the joints dark by the picture's height, plainer far off

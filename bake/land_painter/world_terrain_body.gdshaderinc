@@ -21,6 +21,23 @@ uniform vec3 road_color : source_color = vec3(0.482, 0.435, 0.341);
 #include "res://bake/land_painter/road_wear.gdshaderinc"
 
 uniform int bake_pass = 0;
+#ifdef LAND_TONE
+uniform float crowns_flat = 0.0;
+uniform float hollow_flat = -1.0;
+const int TONE_PASS_TONE = 0;
+const int TONE_PASS_OWNER = 1;
+const int TONE_PASS_WORD = 2;
+const int TONE_PASS_FACTS = 3;
+const int TONE_PASS_CRAG = 4;
+const int TONE_PASS_TOLD_A = 5;
+const int TONE_PASS_TOLD_B = 6;
+const int TONE_PASS_ACCENT_KINDS = 7;
+const int TONE_PASS_ACCENT_SHARES = 8;
+const int TONE_PASS_STATE = 9;
+const int TONE_WORD_NONE = 127;
+const float TONE_WORD_STEPS = 127.0;
+const int TONE_CROP_LAYER_FIRST = 28;
+#endif
 #ifdef GROUND_SURFACE
 LandNear land_near_of(CoverMix cm, float wood_class, float road, float marsh) {
 	float wood = wood_class * (1.0 - cm.hold) * (1.0 - cm.open);
@@ -56,6 +73,50 @@ LandNear land_near_of(CoverMix cm, float wood_class, float road, float marsh) {
 	n.marsh = marsh;
 	return n;
 }
+#ifdef LAND_TONE
+vec3 land_tone_word(CoverMix cm, float wood_class) {
+	float wood = wood_class * (1.0 - cm.hold) * (1.0 - cm.open);
+	int ids[6] = int[6](cm.layers.x, cm.layers.y, GS_GRASS_SHORT, GS_LITTER, -1, -1);
+	float ws[6] = float[6](cm.weights.x, cm.weights.y, (1.0 - cm.hold) * (1.0 - wood), wood, 0.0, 0.0);
+	int crop = 0;
+	for (int k = 1; k < 5; k++) {
+		crop = crop_share[k] > crop_share[crop] ? k : crop;
+	}
+	if (crop_share[crop] > 0.0) {
+		int kind = COVER_CROP_FIRST + crop;
+		int made_a = cover_base_row(kind, 0);
+		int made_b = cover_base_row(kind, 1);
+		int made_c = int(cover_table(COVER_CROP_ROW_ROW, crop * COVER_CROP_ROW_WIDTH + 2));
+		int made_d = int(cover_table(COVER_CROP_ROW_ROW, crop * COVER_CROP_ROW_WIDTH + 6));
+		bool of_first = ids[0] >= 0 && (ids[0] == made_a || ids[0] == made_b || ids[0] == made_c || ids[0] == made_d);
+		bool of_second = ids[1] >= 0 && (ids[1] == made_a || ids[1] == made_b || ids[1] == made_c || ids[1] == made_d);
+		float have = (of_first ? ws[0] : 0.0) + (of_second ? ws[1] : 0.0);
+		float moved = min(crop_share[crop], have);
+		float keep = 1.0 - moved / max(have, 1e-6);
+		ws[0] *= of_first ? keep : 1.0;
+		ws[1] *= of_second ? keep : 1.0;
+		ids[4] = TONE_CROP_LAYER_FIRST + crop;
+		ws[4] = moved;
+	}
+	int top0 = -1;
+	int top1 = -1;
+	for (int i = 0; i < 6; i++) {
+		if (ids[i] < 0 || ws[i] <= 0.01) {
+			continue;
+		}
+		if (top0 < 0 || ws[i] > ws[top0]) {
+			top1 = top0;
+			top0 = i;
+		} else if (top1 < 0 || ws[i] > ws[top1]) {
+			top1 = i;
+		}
+	}
+	int first = top0 >= 0 ? ids[top0] : TONE_WORD_NONE;
+	int second = top1 >= 0 ? ids[top1] : TONE_WORD_NONE;
+	float ratio = top1 < 0 ? 1.0 : ws[top0] / (ws[top0] + ws[top1]);
+	return vec3(float(128 + first), float(128 + second), 128.0 + round(TONE_WORD_STEPS * ratio)) / 255.0;
+}
+#endif
 #endif
 
 #include "res://src/shared/world/shaders/land_finish.gdshaderinc"
@@ -96,7 +157,11 @@ vec3 stony_ground(vec2 xz, float h, float grain, float patch) {
 
 vec3 marsh_wet(vec3 marsh, vec4 near, vec4 far, float crowns) {
 	float reeds = smoothstep(0.3, 0.75, crowns * 0.55 + near.r * 0.45);
+#ifdef LAND_TONE
+	float hollow = hollow_flat >= 0.0 ? hollow_flat : smoothstep(0.38, 0.78, near.g * 0.65 + far.b * 0.35);
+#else
 	float hollow = smoothstep(0.38, 0.78, near.g * 0.65 + far.b * 0.35);
+#endif
 	vec3 c = marsh * mix(0.84, 0.94, far.r);
 	c = mix(c, c * vec3(1.12, 1.0, 0.68), reeds * 0.6);
 	return mix(c, c * vec3(0.64, 0.71, 0.72), hollow * 0.8);
@@ -199,12 +264,16 @@ void fragment() {
 	vec4 far = texture(noise_map, world_xz / 260.0);
 	float h = ground;
 	vec3 color = srgb_in(grass_color);
+#ifdef LAND_TONE
+	float crowns = crowns_flat > 0.0 ? crowns_flat : texture(noise_map, world_xz / 11.0).g;
+#else
 	float crowns = texture(noise_map, world_xz / 11.0).g;
+#endif
 	vec3 wood = srgb_in(forest_color) * mix(0.74, 1.12, smoothstep(0.25, 0.7, crowns));
-	vec2 ground_dx = dFdx(world_xz);
-	vec2 ground_dy = dFdy(world_xz);
+	vec2 ground_dx = PIXEL_DX(world_xz);
+	vec2 ground_dy = PIXEL_DY(world_xz);
 	CoverMix cover = cover_read(world_xz);
-	float cover_near = cover.hold * (1.0 - smoothstep(0.15, 0.6, length(fwidth(world_xz))));
+	float cover_near = cover.hold * (1.0 - smoothstep(0.15, 0.6, PIXEL_WIDTH(world_xz)));
 	float wood_blend = smoothstep(0.25, 0.6, kind.r) * (1.0 - cover_near) * (1.0 - cover.open);
 	float wood_share = wood_blend;
 	float marsh_share = smoothstep(0.2, 0.6, kind.g) * (1.0 - cover.hold);
@@ -299,14 +368,13 @@ void fragment() {
 	bool home_drawn = false;
 	bool home_path = false;
 #ifdef LAND_TONE
-	float plate = 0.0;
-	bool home_plated = false;
+	int owner_byte = 0;
 #endif
 	vec3 drawn_facing = cross(dFdx(world_at), dFdy(world_at));
 	float drawn_steep = 1.0 - abs(drawn_facing.y) / max(length(drawn_facing), 1e-7);
 	float sheer = smoothstep(0.35, 0.6, max(steep, drawn_steep));
 	if (rooms_drawn) {
-		float cell_pixel = length(fwidth(world_xz)) / 16.0;
+		float cell_pixel = PIXEL_WIDTH(world_xz) / 16.0;
 		vec2 bend = (vec2(texture(noise_map, world_xz / 131.0).r, texture(noise_map, world_xz / 131.0 + vec2(0.43, 0.29)).r) - 0.5) * 0.7
 			+ (vec2(texture(noise_map, world_xz / 37.0).r, texture(noise_map, world_xz / 37.0 + vec2(0.17, 0.71)).r) - 0.5) * 0.3
 			+ (vec2(texture(noise_map, world_xz / 7.3 + vec2(0.41, 0.19)).g, texture(noise_map, world_xz / 7.3 + vec2(0.07, 0.63)).g) - 0.5) * 0.3;
@@ -332,7 +400,8 @@ void fragment() {
 		home_drawn = home_ground.a >= 0.05 && !cell_built(home);
 		home_path = home_ground.a > 0.002 && home_ground.a < 0.05;
 #ifdef LAND_TONE
-		home_plated = home_ground.a >= 0.05 && room_kind(home_ground.a) <= 3;
+		float owner_weight = 0.0;
+		ivec2 owner_cell = home;
 #endif
 		for (int k = 0; k < 4; k++) {
 			float w = 1.0 / (1.0 + pow((corner_reach[k] - nearest) / soft, 4.0));
@@ -353,7 +422,18 @@ void fragment() {
 			sum += room_colour(g, world_xz, near, far, crowns, gp, min(cover.hold + cover.open, 1.0)) * w;
 			rooms += w;
 			wet += watery ? w : 0.0;
+#ifdef LAND_TONE
+			if (w > owner_weight) {
+				owner_weight = w;
+				owner_cell = t;
+			}
+#endif
 		}
+#ifdef LAND_TONE
+		if (rooms > 0.0) {
+			owner_byte = 1 + (owner_cell.x - home.x + 1) + 3 * (owner_cell.y - home.y + 1);
+		}
+#endif
 		if (rooms > 0.0) {
 			room_share = rooms / total;
 			room_wet = wet / rooms;
@@ -361,14 +441,7 @@ void fragment() {
 			float cliff = cliff_at(uv, near.b, stone_grain);
 			color = mix(color, crag, cliff);
 			float hold = mix(1.0 - 0.45 * max(rocky, snowy), CLIFF_ROOM_SHARE, max(max(cliff, sheer), abrupt_rock));
-#ifdef LAND_TONE
-			bool home_watery = home_ground.a >= 0.05 && room_kind(home_ground.a) >= 4 && room_kind(home_ground.a) <= 6;
-			if (home_watery && (!levels_here || under_water)) {
-				plate = room_share * mix(hold, 1.0, room_wet * (1.0 - sheer));
-			}
-#else
 			color = mix(color, sum / rooms, room_share * mix(hold, 1.0, room_wet * (1.0 - sheer)));
-#endif
 		}
 	}
 	bool paint_roads = true;
@@ -384,9 +457,6 @@ void fragment() {
 	color = land_paint(color, land_ground, world_xz, h, normal, near, far, crowns, mountain_says, gp, cover, road_land, paint_roads,
 		painted_way, way_bump, road_pool);
 #ifdef LAND_TONE
-	if (home_plated) {
-		plate = land_plate_share(world_xz, normal, mountain_says.x);
-	}
 	float surf = 0.0;
 #endif
 #ifdef MOUNTAIN_SURFACE
@@ -411,7 +481,7 @@ void fragment() {
 	color = mix(color, srgb_in(river_color), river);
 	color = mix(color, waves, sea);
 	float sea_kind = smoothstep(LAND_READ_SEA, LAND_READ_SEA_FULL, kind.b) * (1.0 - room_share);
-	float surf_near = 1.0 - smoothstep(0.25, 0.6, length(fwidth(world_xz)));
+	float surf_near = 1.0 - smoothstep(0.25, 0.6, PIXEL_WIDTH(world_xz));
 	if (water_detail > 0.5 && sea_kind > 0.001 && sea_kind < 0.999 && surf_near > 0.0) {
 #ifdef LAND_TONE
 		surf = sea_surf(world_xz, 1.0 - sea_kind, land_clock, mix(SEA_CALM, SEA_STRONG, ocean)) * surf_near;
@@ -498,22 +568,53 @@ void fragment() {
 	vec3 pass_2 = vec3(hold_here, road_here, max(max(sea, river), room_share * room_wet));
 	vec3 near_ground = land_near_bytes(LAND_NEAR_NONE | (LAND_NEAR_NONE << 5));
 	vec3 near_road = land_near_bytes(0);
-#ifdef GROUND_SURFACE
 #ifdef LAND_TONE
-	LandNear near_here = land_near_of(cover, smoothstep(0.25, 0.6, kind.r), 0.0, marsh_share);
-#else
-	LandNear near_here = land_near_of(cover, smoothstep(0.25, 0.6, kind.r), road_here, marsh_share);
+	vec3 word = vec3(1.0);
+#ifdef GROUND_SURFACE
+	word = land_tone_word(cover, smoothstep(0.25, 0.6, kind.r));
 #endif
+	float ice = face_more.x / max(dot(face_kind, vec4(1.0)) + face_more.x, 1.0);
+	vec3 crag_shown = crag;
+#ifdef MOUNTAIN_SURFACE
+	if (mountain_on) {
+		crag_shown = mix(crag, mountain_snow_colour(world_xz, normal, mp), mountain_snow);
+	}
+#endif
+	vec3 shown = color;
+	float alpha = 1.0;
+	if (bake_pass == TONE_PASS_OWNER) {
+		alpha = float(owner_byte) / 255.0;
+	} else if (bake_pass == TONE_PASS_WORD) {
+		shown = word;
+	} else if (bake_pass == TONE_PASS_FACTS) {
+		shown = vec3(baked_water, pass_2.b, max(snowy, 0.65 * ice));
+		alpha = mountain_says.x;
+	} else if (bake_pass == TONE_PASS_CRAG) {
+		shown = crag_shown;
+		alpha = sheer;
+	} else if (bake_pass == TONE_PASS_TOLD_A) {
+		shown = vec3(gp.light, road_land.litter, road_land.sand);
+		alpha = surf;
+	} else if (bake_pass == TONE_PASS_TOLD_B) {
+		shown = vec3(mountain, paint_owned(paint_cell(world_xz), world_xz), road_land.mud);
+		alpha = cover.stony;
+	} else if (bake_pass == TONE_PASS_ACCENT_KINDS) {
+		shown = vec3(cover.accents.xyz) / 32.0;
+		alpha = float(cover.accents.w) / 32.0;
+	} else if (bake_pass == TONE_PASS_ACCENT_SHARES) {
+		shown = cover.shares.xyz;
+		alpha = cover.shares.w;
+	} else if (bake_pass == TONE_PASS_STATE) {
+		shown = vec3(1.0 - cover.fade, cover.bloom, 0.0);
+	}
+	ALBEDO = to_output(shown);
+	ALPHA = alpha;
+#else
+#ifdef GROUND_SURFACE
+	LandNear near_here = land_near_of(cover, smoothstep(0.25, 0.6, kind.r), road_here, marsh_share);
 	near_ground = land_near_ground(near_here);
 	near_road = land_near_road(near_here);
 #endif
-#ifdef LAND_TONE
-	float country_here = country_on ? land_country(uv) : 0.0;
-	vec3 facts = vec3(baked_water, pass_2.b, plate);
-	vec3 marks = vec3(hold_here, snowy, paint_owned(paint_cell(world_xz), world_xz));
-	ALBEDO = to_output(bake_pass == 0 ? color : (bake_pass == 1 ? near_ground : (bake_pass == 2 ? facts : marks)));
-	ALPHA = bake_pass == 0 ? smoothstep(0.2, 0.6, kind.g) : (bake_pass == 1 ? 1.0 : (bake_pass == 2 ? surf : country_here));
-#else
 	ALBEDO = to_output(bake_pass == 0 ? color : (bake_pass == 1 ? vec3(lit_bump.x * 0.5 + 0.5, lit_bump.z * 0.5 + 0.5, baked_water)
 		: (bake_pass == 2 ? pass_2 : (bake_pass == LAND_NEAR_GROUND_PASS ? near_ground : near_road))));
 	ALPHA = bake_pass == 0 ? smoothstep(0.2, 0.6, kind.g) : (bake_pass == 1 ? (country_on ? land_country(uv) : 0.0) : 1.0);
