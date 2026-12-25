@@ -45,3 +45,7 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Note 2026-12-25
+
+Found by the Bake session, 2026-12-25. When the game refuses a side file (an older format than the code expects), SidePieces.of() does not remember the refusal and reads the 11 MB again for every lookup; ceilings_smoke and props_smoke ran over their time by it (FIX.1632). It costs players nothing while game and world match; it makes tests on an older world very slow. Outcome: one read, one refusal, one message.
