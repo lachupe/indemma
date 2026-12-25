@@ -64,3 +64,7 @@ Capture rooms: 118675
 ## Note 2026-12-25
 
 2026-12-25 (Bugfixing): cause found offline: in assets/wallkits/mannish/wall.glb side faces of the strip in the panel's middle are wound backwards; with back faces culled the panel is open 0.4 m wide when seen from one side at about 35 degrees (storage/topics/bugfixing-1224b/1681-oblique.py). Not the far copies. Every room with this panel is affected. Next: a census of the wall kits for such faces, then turn them in the models.
+
+## Note 2026-12-25
+
+2026-12-25 (Bugfixing): cure built, models NOT yet in the store. fix/1681-1225 @ 7297ec9f34: tools/meshy_kit/turn_blocks.py turns the faces that look inward in five mannish models (wall, wall-half, wall-buttress, wall-course, wall-half-course), test tests/test_wall_kit_culling.py stays red until they are installed. Before and after, with the turn made at run time: storage/topics/bugfixing-1224b/1681-before-after.png: the slits at 118675 and 9204 east and the dark strips are gone, nothing vanished. Small dark nicks stay in plinth and middle course. No picture proves wall-buttress. House kit agrees (2c9086806d76). Next: review, the user's look, store push after tonight's bake.
