@@ -11,13 +11,13 @@ fast_check: "tests/action_bar_smoke.gd"
 deep_check: "tests/fight_keys_smoke.gd"
 verification: {"test": "action_bar_smoke, test_default_bindings: F1-F12 bind #slot 1..12, Slot 1 defaults to kill $target, Slots 5-8 default to open/close/unlock/lock $door"}
 topic_plan: "self"
-stage: "in-progress"
-branch: "feat/fkeys-slots-1225"
-worktree: "mume3d-fkeys-slots"
-stage_note: "Dedicated fixer worker for FEAT.786"
-assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-fkeys-slots", "branch": "feat/fkeys-slots-1225", "started": "2026-12-25T16:34:11Z"}
-implementers: ["Small fixes"]
 review: {"reviewer": "indemma-reviewer (fresh read-only agent)", "model": "pro", "day": "2026-12-25", "sha": "a0d645794b84", "verdict": "land", "check": ["test_default_bindings.py", "action_bar_smoke", "fight_keys_smoke", "slot_bindings_smoke", "slot_switch_smoke", "hud_round3_smoke"], "source": "storage/small-fixes-1225/review-786.md", "topic": {}, "recorded_by": "unregistered"}
+implementers: ["Small fixes"]
+stage: "handed-over"
+branch: "feat/fkeys-slots-1225@a0d645794b849e21d1fd45dfe5bd19688b765365"
+worktree: "mume3d-fkeys-slots"
+stage_note: "reviewed LAND, quick_gate --landing PASSED (12/12 + fight_keys_smoke + slot_switch_smoke + 28 Python modules)"
+assignment: {"session": "Small fixes", "name": "Small fixes", "machine": "archalpha", "worktree": "mume3d-fkeys-slots", "branch": "feat/fkeys-slots-1225@a0d645794b849e21d1fd45dfe5bd19688b765365", "started": "2026-12-25T17:16:09Z"}
 ---
 
 # FEAT.786 — Default slots on F1-F12: Kill in Slot 1, doors in Slots 5-8, class starters in Slots 2-4
