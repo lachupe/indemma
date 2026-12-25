@@ -456,6 +456,11 @@ func press_mood(step: int) -> void:
 	if dispatch("change mood " + to):
 		expect("mood")
 
+func swap_mood() -> void:
+	var said: String = mood_now()
+	if not said.is_empty():
+		choose_mood(CAREFUL_MOOD if said == BOLD_MOOD else BOLD_MOOD)
+
 func press_alertness() -> void:
 	var to: String = alertness_after()
 	if to.is_empty() or waiting("alertness") or not allowed("alertness", alertness):

@@ -163,8 +163,9 @@ func _init(explorer_ports: Contexts) -> void:
 	add("select", "#select [WORD]: what cards and dialogs show: the figure WORD names (the clicked one), its card up; the target stays", select, "Things", "Select")
 	add("target", "#target WORD|next|prev|ally|friend|kind|label|a|b|c|clear: whom fight commands hit, and $target (Tab: next); a, b, c: the figure with that label", target, "Things", "Target")
 	add("assist", "#assist: assist the ally picked", func(_a: String, _c: Dictionary) -> void: input_controller.assist(), "Things", "Assist")
-	add("change", "#change mood|cast|alert|wimpy VALUE|next|prev: a mode through the HUD (its word waits, faded, for MUME;"
-		+ " the fight's rules are asked as for a click); next and prev step along MUME's order (FEAT.413)", change, "Things", "Change")
+	add("change", "#change mood|cast|alert|wimpy VALUE|next|prev|swap: a mode through the HUD (its word waits, faded, for MUME;"
+		+ " the fight's rules are asked as for a click); next and prev step along MUME's order; swap (mood and cast) goes"
+		+ " between aggressive and wimpy, quick and normal", change, "Things", "Change")
 	add("stat", "#stat: send `stat` to read OB, DB, PB and the moods again, as a click on the figures does (FEAT.409)", func(_a: String, _c: Dictionary) -> void:
 		if ports.ui.hud != null:
 			ports.ui.hud.stats.press_stat(), "Things", "Stat")
@@ -933,8 +934,6 @@ func select(args: String, context: Dictionary) -> void:
 		engine.said.emit("#select: no such figure here.", true)
 
 ## #target WORD|next|prev|...|clear: whom fight commands hit; `$target` follows (_begin()). The card stays as it is.
-## `#change SETTING VALUE|next|prev`: through the HUD's mode row and spellcasting cell, so the change waits for MUME's
-## answer and the action rules are asked as for a click (ModeBadges, StatsBar). The setting by CharModes.setting_of().
 ## #cycle LIST typed or run from a button (a key's press is KeyPresses' own): the toggle, to the list's partner.
 func cycle(args: String, _context: Dictionary) -> void:
 	var cycles: KeyCycles = bindings().cycles
@@ -950,18 +949,22 @@ func change(args: String, _context: Dictionary) -> void:
 	var words: PackedStringArray = args.strip_edges().to_lower().split(" ", false)
 	var setting: String = CharModes.setting_of(words[0]) if not words.is_empty() else ""
 	if hud == null or hud.mode_row == null or setting.is_empty() or words.size() < 2:
-		engine.said.emit("#change: mood, cast, alert or wimpy, then a value, next or prev.", true)
+		engine.said.emit("#change: mood, cast, alert or wimpy, then a value, next or prev (mood and cast: swap).", true)
 		return
 	var value: String = CharModes.word_of(setting, words[1])
 	var step: int = 1 if value == "next" else -1 if value == "prev" else 0
 	match setting:
 		"mood":
-			if step != 0:
+			if value == "swap":
+				hud.mode_row.swap_mood()
+			elif step != 0:
 				hud.mode_row.press_mood(step)
 			else:
 				hud.mode_row.choose_mood(value)
 		"spellcasting":
-			if step != 0:
+			if value == "swap":
+				hud.stats.swap_effort()
+			elif step != 0:
 				hud.stats.step_spellcasting(step)
 			else:
 				hud.stats.choose_spellcasting(value)

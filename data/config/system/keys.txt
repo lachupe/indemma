@@ -2,10 +2,13 @@
 # without # goes to MUME, a #command is the client's. This file is the system level: always read, under the player's
 # core.txt and the character's file, which win. Every key the game reacts to is here, and each can be rebound.
 #
-# Which modifier does what (FEAT.670): a plain letter acts (walk, flee, tell, reply, group tell), Alt with a letter is
-# its alternative (the ghost's look ahead, the stat beside the sheet), Ctrl with a letter sets a variable or a mode
-# (Ctrl+T the target, Ctrl+D the door, Ctrl+W the wimpy, Ctrl+M the mood, Ctrl+L the view). The keypad is a direction
-# pad whose modifiers pick the verb: Ctrl opens, Alt closes, Shift sets $door, Ctrl+Shift escapes.
+# The keyboard's two sides (FEAT.780): the left is for what is urgent (walking, flee, escape, and F1 for the kill), the
+# right for calm moments (look, score, stat, exits, the prompts, communications, the moods).
+# Which modifier does what (FEAT.670): a plain letter acts, Alt with a letter is its alternative (the ghost's look
+# ahead, the stat beside the sheet), Ctrl with a letter takes the fuller form (Ctrl+H the whole mood list, Ctrl+J the
+# whole spellcasting list, Ctrl+W the wimpy, Ctrl+L the view). The keypad is a direction pad whose modifiers pick the
+# verb: Ctrl opens, Alt closes, Shift sets $door, Ctrl+Shift escapes.
+# "Physical NAME" is the key that stands where NAME stands on a US keyboard, whatever your layout prints on it.
 #
 # When a key runs (FEAT.478): on press, unless a bound combo (W+E) names the key; then on release, and the combo once
 # all its keys are up. An event word overrides it: press:KEY, release:KEY, hold:KEY (on press, and the command is told
@@ -47,6 +50,7 @@
 #bind Ctrl+Shift+Keypad 7=escape up
 #bind Ctrl+Shift+Keypad 1=escape down
 #bind F=flee
+#bind Shift+F=escape
 #bind Keypad 0=flee
 #bind Shift+Keypad 0=flee
 #bind Alt+Keypad 0=flee
@@ -56,6 +60,10 @@
 #bind hold:Space=#aim flee
 #bind Keypad 9=look
 #bind Keypad Period=score
+# The same without a keypad, in calm moments: look, score, the exits (as keypad 5 shows them).
+#bind L=look
+#bind C=score
+#bind Z=#peek exits
 # Doors: Ctrl with a keypad direction opens, Alt closes, Shift sets $door, by the door's word ($map.door.DIR: the
 # map's name by the Discovery setting, else `exit`; `open $map.door.north north` sends `open gate north`). Keypad 5:
 # Ctrl opens $door, Alt closes $door, Shift resets $door to exit. F5-F8 open, close, unlock and lock $door.
@@ -80,7 +88,7 @@
 #bind Shift+Keypad 7=#var door=$map.door.up up
 #bind Shift+Keypad 1=#var door=$map.door.down down
 #bind Shift+Keypad 5=#var door=exit
-# The fight: Tab the next target (in the command line it completes the word), F1 hits target, F5-F8 doors.
+# The fight: Tab the next target (in the command line it completes the word), F1 kills target, F5-F8 doors.
 # The action bar's slots ship with no key. Bind the ones you want in core.txt or a character's file: #bind 1=#slot 1.
 # Tab is read ahead of the windows (global), or it would move the focus from control to control.
 #bind global:Tab=#target next
@@ -105,7 +113,7 @@
 #bind Alt+4=#quick 4
 #bind Alt+5=#quick 5
 #bind Alt+6=#quick 6
-#bind F1=hit $target
+#bind F1=kill $target
 #bind F5=open $door
 #bind F6=close $door
 #bind F7=unlock $door
@@ -122,6 +130,8 @@
 #bind Enter=#window line
 # Hold Keypad Enter to see MUME’s stat, even while typing.
 #bind Keypad Enter=#peek stat
+# The key left of 1 does the same, by its position; a text field keeps it and types its symbol.
+#bind Physical QuoteLeft=#peek stat
 #bind Escape=#back
 #bind V=#view next
 #bind Shift+V=#view prev
@@ -134,19 +144,24 @@
 # Lists a key cycles through (FEAT.478): `#cycle NAME` on a key. A tap toggles the current option and the last other
 # one chosen; with the modifier held each further tap steps through the list (a strip shows it), and letting the
 # modifier go commits; Escape while the strip shows cancels. Each list belongs to its setting: the view (the world, the
-# opened-up log or Transcript mode), the mood, the spellcasting effort, the alertness. Ctrl+L steps the view, Ctrl+M the
-# mood; the effort and the alertness ship with no key.
+# opened-up log or Transcript mode), the mood, the spellcasting effort, the alertness. Ctrl+L steps the view, Ctrl+H the
+# mood, Ctrl+J the effort; the alertness ships with no key.
 #list view=world, log, transcript
 #list mood=wimpy, normal, aggressive, berserk
 #list cast=quick, fast, normal, careful, thorough
 #list alert=normal, paranoid
 #bind global:Ctrl+L=#cycle view
-#bind Ctrl+M=#cycle mood
+#bind Ctrl+H=#cycle mood
+#bind Ctrl+J=#cycle cast
+# H swaps the mood between aggressive and wimpy, J the spellcasting between quick and normal.
+#bind H=#change mood swap
+#bind J=#change cast swap
 #bind I=#window inventory
 #bind Shift+I=#window inventory
 #bind P=#window sheet
 #bind Shift+P=#window sheet
 #bind Shift+Slash=#window keymap
+#bind O=#comms
 # Alt+P shows stat beside P's sheet, for a keyboard with no keypad.
 #bind Alt+P=#peek stat
 #bind Ctrl+Shift+B=#dev mobs
@@ -188,6 +203,7 @@
 #bind R=#prompt -pick=tellers -value=$tell tell: tell $0
 #bind G=#prompt gtell: tell group $0
 #bind N=#prompt narrate: narrate $0
-#bind Ctrl+T=#prompt -value=$target target: #var target=$0
-#bind Ctrl+D=#prompt -value=$door door: #var door=$0
+#bind Y=#prompt -value=$target target: #var target=$0
+#bind X=#prompt -value=$door door: #var door=$0
+#bind Shift+X=#var door=exit
 #bind Ctrl+W=#prompt wimpy: wimpy $0

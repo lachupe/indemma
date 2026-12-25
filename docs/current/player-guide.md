@@ -103,18 +103,25 @@ the keys still play while it is open.
 | Right click on a figure | Examine it: the details dialog with its condition, equipment and verbs |
 | Tab / Shift+Tab | Next / previous target in MUME's order (1.orc, 2.orc …, then the next kind); anyone in the room, friends too |
 | Ctrl+Tab | Next ally |
-| F1 | `hit` your target |
+| F1 | `kill` your target |
 | Keypad 0, also while typing or with a menu open; or F | `flee` |
-| Ctrl+Shift + keypad 5 / Ctrl+Shift + keypad direction | Escape / escape that way |
-| Keypad 5 | Peek at exits |
+| Shift+F, Ctrl+Shift + keypad 5 / Ctrl+Shift + keypad direction | Escape / escape that way |
+| Keypad 5, or Z | Peek at exits |
 | Space | A tap flees when let go; held, a click on a neighbouring room escapes that way |
 | Alt+1 to Alt+6 | Press the quick action button that shows that key, in the bar above the slots; `#quick -room Pull lever=pull lever` saves one for the room you stand in |
 | Shift+F9 | Rescue the group member worst off |
-| Keypad 9 / keypad . | `look` / `score` |
-| Hold keypad Enter, or Alt+P | Show MUME's `stat` |
+| Keypad 9 / keypad ., or L / C | `look` / `score` |
+| Hold keypad Enter or the key left of 1, or press Alt+P | Show MUME's `stat` |
+| H / J | Swap the mood between aggressive and wimpy / the spellcasting between quick and normal |
+| Ctrl+H / Ctrl+J | Step through every mood / spellcasting effort |
+| O | Open or close Communications |
 
-Kill, bash and assist have no key as shipped. Bind them in [Client Settings](#keys-and-aliases). A new character's
-starter file binds F2 to F4 to attacks of its class.
+Hit, bash and assist have no key as shipped. Bind them in [Client Settings](#keys-and-aliases). A new character's
+starter file binds F2 to F4 to attacks of its class; a mage's also binds F10 to `break door` and F12 to `block door`,
+a scout's Alt+F11 to `pick`, each on the current door.
+
+The key left of 1 is found by its place, so it is the same key on every keyboard layout. While a text field has the
+keyboard it types its symbol.
 
 The twelve slots of the action bar have no keys as shipped, but every one can be bound: `#bind 1=#slot 1`, or
 Settings › Client Settings › Bindings. A slot holds a skill, a spell, a command or one of your aliases, and its key stays with
@@ -142,7 +149,8 @@ One door at a time is your **current door**, `$door`.
 | Shift + keypad direction, or a click on a door | Make it the current door |
 | Ctrl / Alt + keypad 5 | Open / close the current door |
 | F5 / F6 / F7 / F8 | Open / close / unlock / lock the current door |
-| Shift + keypad 5 | Set the current door back to `exit` |
+| X | Type the current door's word |
+| Shift + keypad 5, or Shift+X | Set the current door back to `exit` |
 | Double click / right click on a door | Open or close it / show its menu |
 
 A secret door's name is used as the [Discovery setting](#discovery-mode) allows.
@@ -194,9 +202,8 @@ transcript text, Ctrl+V pastes. In the command line Tab completes the word.
   Lines after an include take precedence. Type `#include` alone to list active files from lowest to highest priority.
   When the game updates a line, it keeps your comments and file order.
 - Prompted bindings open a small field over the command line. A plain letter acts: **T** tell, **R** reply,
-  **G** group tell, **N** narrate. Ctrl with a letter sets: **Ctrl+T** the target, **Ctrl+D** the door,
-  **Ctrl+W** wimpy, **Ctrl+M** steps the mood, **Ctrl+L** the view. Alt with a letter is the alternative:
-  Alt with W A S D Q E sends the ghost, **Alt+P** shows stat.
+  **G** group tell, **N** narrate, **Y** the target, **X** the door, **Ctrl+W** wimpy. **Ctrl+L** steps the view.
+  Alt with a letter is the alternative: Alt with W A S D Q E sends the ghost, **Alt+P** shows stat.
 - **Shift+PageUp** and **Shift+PageDown** scroll the Log.
 - `socials on|quiet|off` and `collect on|off|developer|careful|status` are the client's own.
 

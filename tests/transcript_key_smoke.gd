@@ -104,11 +104,7 @@ func run() -> void:
 	await settle()
 	var prompt: PromptField = app.commands.prompt
 	await ctrl_tap(KEY_T)
-	check(hud.view_mode == "world" and prompt.visible, "after the migration and a reload, Ctrl+T asks for the target and leaves the view: %s, prompt %s" % [hud.view_mode, prompt.visible])
-	Input.parse_input_event(key_event(KEY_ESCAPE, true, false))
-	await settle(2)
-	Input.parse_input_event(key_event(KEY_ESCAPE, false, false))
-	await settle(2)
+	check(hud.view_mode == "world" and not prompt.visible, "after the migration and a reload, Ctrl+T does nothing: %s, prompt %s" % [hud.view_mode, prompt.visible])
 	await ctrl_tap(KEY_L)
 	check(hud.view_mode != "world", "and Ctrl+L steps the view: %s" % hud.view_mode)
 	await ctrl_tap(KEY_L)
