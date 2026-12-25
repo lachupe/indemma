@@ -87,3 +87,7 @@ Asked whether the two Rivendell wall panels may have 420 (plain) and 430 (with w
 ## Panel limits raised with the user's word
 
 The user allowed 420 triangles for panel and 430 for panel-window (Rivendell, the tucked ends), these two only, answering 'Sure' on 2026-12-24 as relayed by the coordinator; every other part keeps its limit. tests/test_rivendell_parts.py names the two (RAISED_BY_THE_USER).
+
+## Note 2026-12-25
+
+Tip of feat/rivendell-one-look-1224 is 1484d40829 (supersedes b29c93e723); rented tests 11 of 11 passed there: structure_dial, elven_roof, wall_kits, side_draw, town_sides, architecture, scripts_compile, kit_stair, ceilings, house_parts, far_ways
