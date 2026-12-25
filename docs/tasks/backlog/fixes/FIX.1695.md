@@ -1,7 +1,7 @@
 ---
 id: "FIX.1695"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -10,7 +10,10 @@ verification: {"scenario": "Both smokes pass on main on the rented machine"}
 topic_plan: "self"
 fast_check: "map_report_smoke, overlay_provenance_smoke"
 deep_check: "landing gate"
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "ab706a2e74", "verdict": "land", "check": ["map_report_smoke", "overlay_provenance_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1695.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+landed: "94e170bc65d2 2026-12-25"
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "ab706a2e74", "verdict": "land", "check": ["map_report_smoke", "overlay_provenance_smoke"], "source": "storage/topics/bugfixing-1224b/review-independent-1695.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "landed": "94e170bc65d2 2026-12-25"}
+stage: "live"
+stage_note: "Missing to close: the builder's name, to know the review is independent (ticket_review.py attribute FIX.1695 --session=NAME) \u00b7 planned: scenario \u00b7 Both smokes pass on main on the rented machine"
 ---
 
 # FIX.1695 — Two smokes are red on main: map_report_smoke counts two doubly claimed cells, overlay_provenance_smoke finds no baked looks
