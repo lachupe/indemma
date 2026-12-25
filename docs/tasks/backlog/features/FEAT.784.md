@@ -6,10 +6,11 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-verification: {"test": "last_teller_smoke: typing filters and selects names by freshness score (tell > narrate > same-side seen), Space confirms name and moves to message, Enter sends"}
 worker_size: "medium"
 fast_check: "tests/last_teller_smoke.gd"
 deep_check: "tests/window_front_smoke.gd"
+verification: {"test": "last_teller_smoke: typing filters and selects names by freshness score (tell > narrate > same-side seen), Space confirms name and moves to message, Enter sends"}
+topic_plan: "self"
 ---
 
 # FEAT.784 — Tell prompt: type-to-filter name selector with Space confirm and freshness-ranked session names
