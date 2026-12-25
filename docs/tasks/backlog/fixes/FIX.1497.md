@@ -10,11 +10,12 @@ verification: {"scenario": "reach_preload_smoke green three times"}
 topic_plan: "self"
 fast_check: "reach_preload_smoke"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
 stage: "in-progress"
 branch: "fix/1497-green-1225"
 worktree: "mume3d-bf-1497"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1497", "branch": "fix/1497-green-1225", "started": "2026-12-25T05:24:08Z"}
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "ce9cb8fd92", "verdict": "hold", "check": ["reach_preload_smoke"], "remaining": "no room laid from a worker's plan is compared any more; the cause of the old red '0 bands' is assumed", "source": "storage/topics/bugfixing-1224b/review-independent-1497.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1497 — reach_preload_smoke is red on main: plans, frame switch, rooms built in steps
@@ -53,3 +54,16 @@ Found by PERF.206. One run of tests/reach_preload_smoke.gd with the runtime code
 ## State 2026-12-24
 
 The smoke's outdated expectations are repaired on fix/1497-reach-preload-red-1224 @ f031a292e2 (one run: all green but one check). The one red check is a real gap of the game, filed as FIX.1661; the check stays strict, so this branch waits for that cure. Then: merge main, three green runs, review, landing gate.
+
+## Independent review 2026-12-25 · ce9cb8fd92 · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: ce9cb8fd92
+- verdict: hold
+- check: reach_preload_smoke
+- remaining: no room laid from a worker's plan is compared any more; the cause of the old red '0 bands' is assumed
+- source: storage/topics/bugfixing-1224b/review-independent-1497.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
