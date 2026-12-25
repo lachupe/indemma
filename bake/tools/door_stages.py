@@ -70,7 +70,7 @@ def install():
     around(water_rules, "let_down_water", before="clamps", after="water", at=lambda height, *a: height)
     around(room_heights, "listen", before="areas", after="silent", at=lambda silent, height, *a: height)
     around(landform_field, "room_canyons", before="silent", after="canyons", at=lambda height, *a: height)
-    around(water_rules, "cut_channel", after="channel cut", at=lambda flows, height: height)
+    around(water_rules, "cut_channel", after="channel cut", at=lambda flows, height, *a: height)
     around(window_solve, "story_enforce", after="story", at=lambda story, rooms, height, *a: height)
     window_solve.solve = solving(window_solve.solve)
     solve_regions.merged = harvesting(solve_regions.merged)
