@@ -1,21 +1,20 @@
 ---
 id: "PERF.218"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "Performance"
+owner: "unassigned"
 verification: {"scenario": "The next start's startup record holds facts_ms"}
 topic_plan: "self"
 fast_check: "fill_facts_wait_smoke"
 deep_check: "none: two counters"
 implementers: ["Performance", "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40"]
-stage: "handed-over"
-branch: "perf/wall-facts-time-1225@a3662e7293"
-worktree: "mume3d-wallworkers"
-stage_note: "NO BAKE; gate passed"
-assignment: {"session": "bf7ef7b4-52fd-55ff-9c0e-b1ce70bfeb40", "name": "Performance", "machine": "archalpha", "worktree": "mume3d-wallworkers", "branch": "perf/wall-facts-time-1225@a3662e7293", "started": "2026-12-25T01:52:32Z"}
+landed: "a3662e72931b 2026-12-25"
+landed_work: "a3662e72931b"
+stage: "live"
+stage_note: "Missing to close: an independent review; the measured number \u00b7 planned: scenario \u00b7 The next start's startup record holds facts_ms"
 ---
 
 # PERF.218 — Loading: the walls' facts on fewer worker threads, more rooms a batch, and their time in the log
