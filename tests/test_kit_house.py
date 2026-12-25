@@ -247,6 +247,15 @@ class FallenRoof(unittest.TestCase):
                     self.assertEqual(kit_house.roof_state(self.place("Outside an Old House", text, "INDOORS"), "1"), kit_house.WHOLE)
                     self.assertEqual(kit_house.roof_state(self.place("Old House", text, "FIELD"), "1"), kit_house.WHOLE)
 
+    def test_a_roofed_room_writes_its_roof_for_the_game_and_any_other_room_writes_none(self):
+        for state, texts in self.SAID.items():
+            step = self.place("Old House", texts[0], "INDOORS")
+            self.assertEqual(kit_house.roof_fact(step, "1"), state)
+        self.assertEqual(kit_house.roof_fact(self.place("Old House", "The roof has fallen in.", "FIELD"), "1"), "")
+        step = self.place("Old House", "A clean room.", "INDOORS")
+        with mock.patch.object(step.sky, "look_sky", return_value=room_sky.OPEN):
+            self.assertEqual(kit_house.roof_fact(step, "1"), "")
+
     def test_a_hand_row_says_the_state_before_the_words_do(self):
         for state in kit_house.ROOF_STATES:
             step = world({"1": {}}, said={"1": "The roof has fallen in."}, terrain="INDOORS", hand={"1": {"roof_state": state}})

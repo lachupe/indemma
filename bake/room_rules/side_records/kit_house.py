@@ -108,6 +108,12 @@ def roof_state(w, room):
     return roof_told(said["name"], said["description"])
 
 
+def roof_fact(w, room):
+    if w.sky.sky(room) != room_sky.ROOFED or w.sky.look_sky(room) != room_sky.ROOFED:
+        return ""
+    return roof_state(w, room)
+
+
 def roof_over(w, rooms):
     return worst(roof_state(w, room) for room in rooms if room in w.catalogue.rooms)
 
