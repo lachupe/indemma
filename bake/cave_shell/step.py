@@ -383,7 +383,8 @@ def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
     source = (ways_store,)
     bake = Bake(frames, sizes, edges, map_path, store, source)
     bake.run(count)
-    header, blob, at = {"tile": packing.TILE, "materials": packing.MATERIALS, "layers": list(tone.LAYERS), "overlays": list(tone.OVERLAYS), "formations": list(formations.INDEX), "frames": {}}, [], 0
+    header, blob, at = {"tile": packing.TILE, "materials": packing.MATERIALS, "layers": list(tone.LAYERS), "overlays": list(tone.OVERLAYS),
+                        "layer_bytes": packing.LAYER_BYTES, "formations": list(formations.INDEX), "frames": {}}, [], 0
     triangles, tiles, raw_total, largest = 0, 0, 0, 0
     standing = {}
     seated = {}
