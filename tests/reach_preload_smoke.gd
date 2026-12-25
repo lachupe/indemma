@@ -18,10 +18,11 @@ const FILL_FRAME_MS: float = 100.0
 
 var failed: bool = false
 var drawn_once: Dictionary[int, bool] = {}
+var floored: Dictionary[int, MapRoomView] = {}
+var floors_all: int = 0
 var planned_all: Dictionary[int, MapRoomView] = {}
 var compared_all: int = 0
 var banded_all: int = 0
-var shaped_all: int = 0
 var app: MapExplorer
 var window: MapWindow
 
@@ -131,8 +132,8 @@ func run() -> void:
 				await spaces_at_rest()
 	if only.is_empty() or "discovering" in only:
 		await discovering()
-	print("  rooms laid from a worker's plan and compared in all: %d, %d with bands, %d with a shaped floor (the runtime bands are gone: the bake draws the sides, RoomBuild.drawn_by_bake)" % [compared_all, banded_all, shaped_all])
-	check(shaped_all >= 1, "at least one room laid from a worker's plan with a shaped floor was compared (%d)" % shaped_all)
+	print("  rooms laid from a worker's plan and compared in all: %d, %d with bands, %d shaped floors laid from a plan (the runtime bands are gone: the bake draws the sides, RoomBuild.drawn_by_bake)" % [compared_all, banded_all, floors_all])
+	check(floors_all >= 1, "at least one shaped floor laid from a worker's plan was compared (%d)" % floors_all)
 	print("reach_preload_smoke: %s" % ("FAILED" if failed else "passed"))
 	end_test(1 if failed else 0)
 
@@ -511,20 +512,52 @@ func record_planned(into: Dictionary[int, MapRoomView]) -> bool:
 	for id: String in window.views:
 		var view: MapRoomView = window.views[id]
 		drawn_once[view.get_instance_id()] = true
-		if view.plan_pending:
-			into[view.get_instance_id()] = view
+		note_planned(view, into)
 	for id: String in window.resting_pool.resting:
-		var view: MapRoomView = window.resting_pool.resting[id]
-		if view.plan_pending:
-			into[view.get_instance_id()] = view
+		note_planned(window.resting_pool.resting[id], into)
 	return window.settled() and window.reach_preload.reach_settled() and not window.horizon.building
+
+func note_planned(view: MapRoomView, into: Dictionary[int, MapRoomView]) -> void:
+	if not view.plan_pending:
+		return
+	into[view.get_instance_id()] = view
+	var mesh: ArrayMesh = view.get_meta("floor_mesh", null) as ArrayMesh
+	if mesh != null and mesh.has_meta(RoomRelief.FLOOR_INPUTS):
+		floored[view.get_instance_id()] = view
+
+func floor_words(view: MapRoomView) -> String:
+	var mesh: ArrayMesh = view.get_meta("floor_mesh", null) as ArrayMesh
+	if mesh == null or mesh.get_surface_count() == 0:
+		return "none"
+	var faces: PackedVector3Array = mesh.get_faces()
+	return "%d surfaces %d faces %s %s" % [mesh.get_surface_count(), faces.size() / 3, mesh.get_aabb(), str(faces).sha256_text().left(16)]
+
+func compare_floors(where: String) -> void:
+	var layout: MapLayout = app.catalogue.layout
+	var compared: int = 0
+	var differing: PackedStringArray = []
+	for key: int in floored:
+		var kept: MapRoomView = floored[key]
+		if not is_instance_valid(kept) or kept.plan_pending or window.views.get(kept.id) != kept and window.resting_pool.resting.get(kept.id) != kept:
+			continue
+		var theirs: String = floor_words(kept)
+		var fresh: MapRoomView = window.ladder.build_now(kept.id, layout.frame_of(kept.id))
+		var mine: String = floor_words(fresh)
+		window.remove_child(fresh)
+		fresh.free()
+		compared += 1
+		if theirs != mine or theirs == "none":
+			differing.append(kept.id)
+			print("  floor of room %s\n    from a plan: %s\n    at once:     %s" % [kept.id, theirs, mine])
+	floors_all += compared
+	floored.clear()
+	check(differing.is_empty(), "%s: the shaped floor laid from a worker's plan is the floor built at once: %d compared, %d differ %s" % [where, compared, differing.size(), differing.slice(0, 6)])
 
 func compare_planned(planned: Dictionary[int, MapRoomView], where: String, must: bool) -> void:
 	var layout: MapLayout = app.catalogue.layout
 	var compared: int = 0
 	var shown: int = 0
 	var banded: int = 0
-	var shaped: int = 0
 	var differing: PackedStringArray = []
 	for key: int in planned:
 		var kept: MapRoomView = planned[key]
@@ -540,12 +573,9 @@ func compare_planned(planned: Dictionary[int, MapRoomView], where: String, must:
 		fresh.free()
 		compared += 1
 		var bands: bool = false
-		var floor: bool = false
 		for line: String in theirs:
 			bands = bands or line.contains("/Band")
-			floor = floor or line.begins_with("meta floor_mesh ArrayMesh[1 surfaces")
 		banded += int(bands)
-		shaped += int(floor)
 		if theirs != mine:
 			differing.append(kept.id)
 			for index: int in range(mini(theirs.size(), mine.size())):
@@ -554,10 +584,9 @@ func compare_planned(planned: Dictionary[int, MapRoomView], where: String, must:
 					break
 	compared_all += compared
 	banded_all += banded
-	shaped_all += shaped
 	planned.clear()
-	check((compared >= 1 or not must) and differing.is_empty(), "%s: a room laid from a worker's plan is the room built at once: %d compared, %d with bands, %d with a shaped floor (a laid floor_mesh), %d differ %s (%d left out: drawn once, so the window's dials and shells are on them)" % [
-		where, compared, banded, shaped, differing.size(), differing.slice(0, 6), shown])
+	check((compared >= 1 or not must) and differing.is_empty(), "%s: a room laid from a worker's plan is the room built at once: %d compared, %d with bands, %d differ %s (%d left out: drawn once, so the window's dials and shells are on them)" % [
+		where, compared, banded, differing.size(), differing.slice(0, 6), shown])
 
 func relaid() -> void:
 	print("The layout laid out again under the plans")
@@ -596,6 +625,7 @@ func relaid() -> void:
 		"the reach fills again: %d rooms at rest, each laid (%d plans laid since, %d results dropped in all)" % [window.resting_pool.resting.size(),
 		plans.laid - laid, plans.dropped])
 	compare_planned(planned, "after the relayout", true)
+	compare_floors("after the relayout")
 
 func spaces_at_rest() -> void:
 	print("The spaces' roots at rest and built ahead")
@@ -662,6 +692,7 @@ func spaces_at_rest() -> void:
 	check(window.local_spaces.spaces_in_steps == in_steps, "nor was any built in a step's frame, out or back (%d; %d built ahead)" % [
 		window.local_spaces.spaces_in_steps - in_steps, window.local_spaces.spaces_ahead_built - ahead])
 	compare_planned(planned_all, "the spaces", false)
+	compare_floors("the spaces")
 
 func budget() -> void:
 	print("The budget")
@@ -704,6 +735,7 @@ func budget() -> void:
 		return
 	check(window.reach_preload.reach.steps > 12, "with the budget back the reach grows again: %d steps" % window.reach_preload.reach.steps)
 	compare_planned(planned_all, "the budget", false)
+	compare_floors("the budget")
 
 func discovering() -> void:
 	print("Discovery mode on")
