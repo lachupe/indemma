@@ -83,21 +83,61 @@ func run() -> void:
 	check(race_id == app.race_table.race_for_mume("Orc") and not race_id.is_empty(), "with the row's race: %s" % race_id)
 	check(ProfileScreen.current(profile_screen.klass, profile_screen.class_ids) == "warrior", "and class")
 	check(profile_screen.back_button.visible and profile_screen.back_button.text == "Cancel", "Cancel stands for Back")
-	# Another profile, Idwar's (FEAT.9): every group ticked.
 	profile_screen.start_from.select(ProfileScreen.STARTS.find(ProfileStore.START_OTHER))
 	profile_screen.start_from.item_selected.emit(profile_screen.start_from.selected)
 	var idwar_index: int = profile_screen._other_slugs.find(str(app.profiles.find_character("Idwar").get("slug", "")))
 	profile_screen.other_profile.select(idwar_index)
 	profile_screen.other_profile.item_selected.emit(idwar_index)
 	profile_screen.validate()
+	var gate: Dictionary = {"words": "Preparing"}
+	var real_refusal: Callable = screen.get("entry_refusal")
+	screen.set("entry_refusal", func() -> String: return str(gate["words"]))
 	profile_screen.create_button.pressed.emit()
 	await settle()
-	check(link.sent == ["play Gorbag"], "Create makes the profile and the play goes: %s" % [link.sent])
+	var notice: Label = screen.get("notice")
+	check(link.sent.is_empty() and notice.visible and "Gorbag" in notice.text, "a world not ready holds the play and says so: %s '%s'" % [link.sent, notice.text])
+	gate["words"] = ""
+	await settle()
+	screen.set("entry_refusal", real_refusal)
+	check(link.sent == ["play Gorbag"] and not notice.visible, "Create makes the profile and the play goes once the world is ready: %s" % [link.sent])
 	check(str(app.profile.get("name", "")) == "Gorbag", "Gorbag's new profile is played")
 	var gorbag: Dictionary = app.profiles.find_character("Gorbag")
 	check(not gorbag.is_empty() and str(gorbag.get("mode", "")) == "explorer" and str((gorbag.get("prefs", {}) as Dictionary).get("view_mode", "")) == "first",
 		"its settings were loaded from Idwar's: %s" % [gorbag])
 	check(profile_words("Gorbag").contains("Profile: Gorbag"), "and its selection names it now: '%s'" % profile_words("Gorbag"))
+
+	var told: Array[String] = []
+	screen.set("tell", func(words: String) -> void: told.append(words))
+	screen.set("entry_refusal", func() -> String: return str(gate["words"]))
+
+	link.sent.clear()
+	gate["words"] = "Preparing"
+	screen.call("play_character", "Idwar")
+	screen.call("play_character", "Idwar")
+	check(told.is_empty() and notice.visible and "Idwar" in notice.text, "Play again keeps the held play: %s '%s'" % [told, notice.text])
+	screen.call("play_character", "Gorbag")
+	check(told.size() == 1 and "Idwar" in told[0] and "Gorbag" in notice.text, "Play on another replaces it and says so: %s '%s'" % [told, notice.text])
+	gate["words"] = ""
+	await settle()
+	check(link.sent == ["play Gorbag"], "only the latest chosen enters: %s" % [link.sent])
+
+	for leaving: Callable in [click_row.bind("Lindir"), screen.dismiss,
+			link.feed.bind([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "rented", "echo": true}]])]:
+		screen.call("reopen")
+		await click_row("Idwar")
+		link.sent.clear()
+		told.clear()
+		gate["words"] = "Preparing"
+		screen.call("play_character", "Idwar")
+		await leaving.call()
+		gate["words"] = ""
+		await settle()
+		check(not "play Idwar" in link.sent and told.size() == 1 and "Idwar" in told[0], "leaving a held play drops it aloud: %s %s" % [link.sent, told])
+	screen.set("entry_refusal", real_refusal)
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "menu", "echo": true}]])
+	link.feed([["MMapper.Account.Chars", CHARS]])
+	screen.call("reopen")
+	await settle()
 
 	# -- Cancel --
 	link.sent.clear()

@@ -164,10 +164,16 @@ func left() -> float:
 	return _left
 
 func words_rect() -> Rect2:
+	var words: Rect2 = figures_rect()
+	if stat.is_visible_in_tree() or system == null or not system.is_visible_in_tree():
+		return words
+	return words.merge(system.get_global_rect()) if words.has_area() else system.get_global_rect()
+
+func figures_rect() -> Rect2:
 	if stat.is_visible_in_tree():
 		return stat.get_global_rect()
 	var words := Rect2()
-	var drawn: Array[Control] = [system, modes, figures]
+	var drawn: Array[Control] = [modes, figures]
 	if letters != null and letters.get_parent() == rows:
 		drawn.append(letters)
 	for row: Control in drawn:

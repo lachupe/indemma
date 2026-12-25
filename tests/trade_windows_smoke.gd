@@ -95,6 +95,33 @@ func last_request() -> Dictionary:
 	var found: Array[Dictionary] = requests()
 	return found[-1] if not found.is_empty() else {}
 
+func check_ended_requests() -> void:
+	var guild: Variant = feature.guild
+	for ending: Array in [["done", {}, "No teacher answered here"], ["failed", {"reason": "no reply"}, "No teacher's table came · no reply"]]:
+		trade.teachers.clear()
+		feature.open_guild("Erestor")
+		check(guild.empty_note.text == "Asking the teacher…", "while asking: %s" % guild.empty_note.text)
+		finish(ending[0], ending[1])
+		check(guild.empty_note.text == ending[2], "the table's request %s: %s" % [ending[0], guild.empty_note.text])
+		feature.close(guild)
+	for ending: Array in [["done", {}, "The keeper gave no list"], ["failed", {"reason": "no reply"}, "No list from the keeper · no reply"]]:
+		trade.reset_shop()
+		feature.open_shop("Angdil")
+		check(feature.shop.empty_line.text == "Asking the keeper…", "while asking: %s" % feature.shop.empty_line.text)
+		finish(ending[0], ending[1])
+		check(feature.shop.empty_line.text == ending[2], "the list's request %s: %s" % [ending[0], feature.shop.empty_line.text])
+		feature.close(feature.shop)
+	feature.open_shop("Angdil")
+	feed("MMapper.Shop.List", LIST)
+	finish()
+	var item: TreeItem = feature.shop.stock_item(470)
+	item.collapsed = false
+	check(item.get_first_child().get_text(1) == "…", "pieces on their way")
+	finish("failed", {"reason": "no reply"})
+	check(feature.shop.stock_item(470).get_first_child().get_text(1).begins_with("no pieces came"),
+		"pieces that did not come: %s" % feature.shop.stock_item(470).get_first_child().get_text(1))
+	feature.close(feature.shop)
+
 ## MMapper finishes the current request.
 func finish(status: String = "done", extra: Dictionary = {}) -> void:
 	var id: String = trade.current
@@ -678,6 +705,7 @@ func bare_explorer() -> void:
 	await compact_guild(guild)
 	app.room_chars.occupant_removed.emit(7, {"name": "Erestor"})
 	check(not guild.visible, "the guild closes when its master leaves")
+	check_ended_requests()
 
 	# -- The inn --
 	answers.clear()

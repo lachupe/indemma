@@ -10,7 +10,7 @@
 		"bytes": 20151872
 	},
 	"found": {
-		"data": "read:d517b57c992698324848c3fb988e243548be4582f2f2d4515970e989251e586f"
+		"data": "read:083646c529eaa9fda36670de87ed353b6f6f491c8d6fb4c0a31081e5293b6726"
 	},
 	"spaces_from": "found",
 	"sources": {
@@ -73,8 +73,8 @@
 		"units": "world units above the sea",
 		"min": -14.195,
 		"max": 314.5,
-		"sha256": "b8b561863c41df261dfeed910984c2842df958eec8807b84ab93f1094b09dd85",
-		"bytes": 52343590
+		"sha256": "99f786fde750d7ed64675d006c6d04c8cee04006bfa52d5ddf12518a97d90dee",
+		"bytes": 52342104
 	},
 	"doors": {
 		"what": "the portals' doors (bake/edges/door_sites.py doors_of()): each threshold lies at its room's floor (doors.hold()), which bake/tools/verify.py reads back (doors.faults())",
@@ -7755,7 +7755,7 @@
 		"held": {
 			"doors": 537,
 			"held": 452,
-			"points_moved": 6934,
+			"points_moved": 6930,
 			"most": 45.5
 		}
 	},
@@ -7816,8 +7816,8 @@
 				"height": 488,
 				"per_cell": 2,
 				"format": "RGBA8, deflated: the rooms' terrains as weights, blurred over a cell with a noise warp: R forest, G marsh, B stony (hills half, mountains and rock rooms whole), A brush; grass is what is left",
-				"sha256": "ae16c686cc472f2d2e8a3f630e7d6f5b18c0f4b46b70bd17f756c30954cb8544",
-				"bytes": 211178
+				"sha256": "238c511870972a70668b3438b4c6b9d15da5b7584203dd8308f4a88bcf838507",
+				"bytes": 211181
 			},
 			"file": "paint.bin",
 			"what": "Both over the cells `cells` [west, south, east, north] (inclusive), rows north to south: the surface's area and 2 cells round it. Snow is the shader's (height, slope, aspect); rock is rock.bin's and the cuts'.",
@@ -7827,8 +7827,8 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "acc2c0dc42f4b7baab18e87ff7eef4093297e9bb265a214f3caa6f5a173fa4a8",
-				"bytes": 2723494
+				"sha256": "6e88a3e5b7b12c193bf6c4f3d9ac43777462e3dcb9786308a0158df8632ca200",
+				"bytes": 2723463
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7836,14 +7836,14 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "fab6f0659241190d739836f5ce84bb9150aa6674b82884721a8b4ccc6c842242",
-				"bytes": 4330098
+				"sha256": "5366359db00cb179aad7c6cebc754d74f4e8ebad2be5f15886e83ad549167650",
+				"bytes": 4330164
 			},
 			"stats": {
 				"plate_affinity": 0.22,
-				"plate_edges": 356531,
+				"plate_edges": 356550,
 				"path_affinity": 0.68,
-				"path_edges": 420410
+				"path_edges": 420408
 			},
 			"site_roads": [
 				{
@@ -7877,15 +7877,15 @@
 			"runs": "water.bin",
 			"format": "deflated int32 little-endian runs [row, first column, length, reach id] of height_fine's points",
 			"reaches": 3833,
-			"runs_count": 14125,
-			"steps": 1236
+			"runs_count": 14109,
+			"steps": 1237
 		},
 		"document": "surface.json",
 		"corridors": "corridors.bin",
 		"tiles": 878,
 		"plates": 20945,
 		"corridor_count": 32081,
-		"steep_walks": 655,
+		"steep_walks": 658,
 		"cuts_made": {
 			"side": 2100,
 			"portal": 40,
@@ -7894,8 +7894,8 @@
 		},
 		"water_sheet": {
 			"file": "water_sheet.bin",
-			"runs_count": 35918,
-			"points": 145639,
+			"runs_count": 35830,
+			"points": 145844,
 			"falls": 126,
 			"codec": "deflate",
 			"readers": [
@@ -31798,6 +31798,11 @@
 					"stand": "deep",
 					"under": "few"
 				},
+				"111518": {
+					"stand": "none",
+					"under": "none",
+					"bare": true
+				},
 				"111519": {
 					"stand": "scattered"
 				},
@@ -32634,7 +32639,7 @@
 				},
 				"112047": {
 					"stand": "deep",
-					"under": "patches"
+					"under": "whole"
 				},
 				"112052": {
 					"stand": "scattered"
@@ -34770,6 +34775,9 @@
 				},
 				"115022": {
 					"stand": "scattered",
+					"under": "patches"
+				},
+				"115023": {
 					"under": "patches"
 				},
 				"115024": {
@@ -42862,10 +42870,10 @@
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 11203,
-					"md5": "0532b62b36f652a4692600cd3acf0e8e",
+					"md5": "8e68d66ee73b0a1fdee8354927b3c22a",
 					"outside": {
 						"rooms": 10556,
-						"md5": "91ea4f17079d0ecf604b496c986b2088"
+						"md5": "29cd711aec15014f9c2fe70663c4310e"
 					}
 				}
 			},
@@ -44199,10 +44207,10 @@
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 10588,
-					"md5": "aa4d7bc90df7f6bb2a2a6eb4ddaa8595",
+					"md5": "f8332b6d7639b0743f40847a77d519a5",
 					"outside": {
 						"rooms": 9306,
-						"md5": "68b4d3fc0bf0bee2129937d8f86f8a12"
+						"md5": "51a9a975de2c787004a4b144beb97ef6"
 					}
 				}
 			},
@@ -45081,10 +45089,10 @@
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 10099,
-					"md5": "e7c40f2d9c40d670edbec8abdc5df53d",
+					"md5": "0719bbd73a166b2ecff36b98e6a035d0",
 					"outside": {
 						"rooms": 9426,
-						"md5": "dc259841b87fbc7d702af084ae71e0ac"
+						"md5": "81fb10cd51e1cc2bf4887c15b2ce5558"
 					}
 				}
 			},
@@ -46266,10 +46274,10 @@
 				"table": {
 					"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 					"rooms": 10449,
-					"md5": "cfa1818434458ceeca15cae3ef766f79",
+					"md5": "3294da95996a88b3f7769085498689d9",
 					"outside": {
 						"rooms": 8806,
-						"md5": "fa68081f5964d9a878daa0a25baabcea"
+						"md5": "a59ca11d0a4a75ccebb2e3af7722e1cf"
 					}
 				}
 			},
@@ -53601,10 +53609,10 @@
 		"table": {
 			"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 			"rooms": 20619,
-			"md5": "e627d2392cbbf38601a0dcbc2ee342e0",
+			"md5": "27d8dd82c18026e49184dcd7ae13400c",
 			"outside": {
 				"rooms": 18976,
-				"md5": "e643fe2252b38e51444c8088a73b758d"
+				"md5": "7777134741dd4b2bc1eeb64b8ae91317"
 			}
 		},
 		"detached_rooms": 6995,
@@ -54656,7 +54664,7 @@
 				[
 					"6407",
 					"6406",
-					4.1
+					4.11
 				],
 				[
 					"6416",
@@ -58075,7 +58083,7 @@
 						[
 							"6556",
 							"6418",
-							4.41,
+							4.4,
 							2.4
 						],
 						[
@@ -60857,7 +60865,7 @@
 						[
 							"6556",
 							"6418",
-							4.41,
+							4.4,
 							2.4
 						],
 						[
@@ -64615,7 +64623,7 @@
 					"nodes": 6377,
 					"unions": 4,
 					"springs": 9776,
-					"inequalities": 2223,
+					"inequalities": 2225,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -64623,7 +64631,7 @@
 					"conflicts": [
 						"u3"
 					],
-					"moved": 2459,
+					"moved": 2460,
 					"capped": [
 						{
 							"room": "3250",
@@ -64985,8 +64993,8 @@
 					"nodes": 6924,
 					"unions": 7,
 					"springs": 10443,
-					"inequalities": 2571,
-					"sweeps": 8128,
+					"inequalities": 2573,
+					"sweeps": 8169,
 					"rounds": 6,
 					"weight": 163840,
 					"kernel": "c",
@@ -64994,7 +65002,7 @@
 						"u1",
 						"u6"
 					],
-					"moved": 2737,
+					"moved": 2738,
 					"capped": [
 						{
 							"room": "3250",
@@ -66026,7 +66034,7 @@
 					"nodes": 11184,
 					"unions": 7,
 					"springs": 17919,
-					"inequalities": 5805,
+					"inequalities": 5807,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -66035,7 +66043,7 @@
 						"u0",
 						"u6"
 					],
-					"moved": 5275,
+					"moved": 5276,
 					"capped": [
 						{
 							"room": "3250",
@@ -66463,7 +66471,7 @@
 					"held": 1389,
 					"moved_over_0.05": 5275,
 					"median_move": 0.089,
-					"p90_move": 1.323,
+					"p90_move": 1.322,
 					"max_move": 14.442,
 					"steps_over_their_limit": {
 						"before": 784,
@@ -66474,7 +66482,7 @@
 					"nodes": 10563,
 					"unions": 10,
 					"springs": 16450,
-					"inequalities": 5204,
+					"inequalities": 5206,
 					"sweeps": 21000,
 					"rounds": 6,
 					"weight": 163840,
@@ -66484,7 +66492,7 @@
 						"u2",
 						"u9"
 					],
-					"moved": 4892,
+					"moved": 4893,
 					"capped": [
 						{
 							"room": "3250",
@@ -66921,8 +66929,8 @@
 					],
 					"held": 1343,
 					"moved_over_0.05": 4894,
-					"median_move": 0.08,
-					"p90_move": 1.162,
+					"median_move": 0.081,
+					"p90_move": 1.161,
 					"max_move": 15.77,
 					"steps_over_their_limit": {
 						"before": 851,
@@ -67838,7 +67846,7 @@
 					"weight": 163840,
 					"kernel": "c",
 					"conflicts": [],
-					"moved": 2045,
+					"moved": 2043,
 					"capped": [
 						{
 							"room": "98334",
@@ -68162,7 +68170,7 @@
 					],
 					"sea_cliffs": [],
 					"held": 286,
-					"moved_over_0.05": 2041,
+					"moved_over_0.05": 2039,
 					"median_move": 0.101,
 					"p90_move": 1.454,
 					"max_move": 9.993,
@@ -68175,13 +68183,13 @@
 					"nodes": 4993,
 					"unions": 0,
 					"springs": 7610,
-					"inequalities": 2314,
+					"inequalities": 2320,
 					"sweeps": 5430,
 					"rounds": 6,
 					"weight": 163840,
 					"kernel": "c",
 					"conflicts": [],
-					"moved": 2502,
+					"moved": 2499,
 					"capped": [
 						{
 							"room": "8563",
@@ -68195,11 +68203,11 @@
 						},
 						{
 							"room": "111423",
-							"wanted": 9.201,
+							"wanted": 9.203,
 							"got": 9.2
 						}
 					],
-					"step_limit_inequalities": 1494,
+					"step_limit_inequalities": 1500,
 					"near_ties": {
 						"band": 0.0029296875,
 						"steps": 533,
@@ -68515,7 +68523,7 @@
 					],
 					"sea_cliffs": [],
 					"held": 360,
-					"moved_over_0.05": 2503,
+					"moved_over_0.05": 2500,
 					"median_move": 0.096,
 					"p90_move": 1.418,
 					"max_move": 10.2,
@@ -68658,7 +68666,7 @@
 				},
 				{
 					"room": "111423",
-					"wanted": 9.201,
+					"wanted": 9.203,
 					"got": 9.2
 				}
 			],
@@ -68666,11 +68674,11 @@
 				"links": 745,
 				"enforced": 641,
 				"stacked_links": 96,
-				"unmet": 35,
+				"unmet": 34,
 				"unmet_by_why": {
 					"cycle": 2,
 					"flat_group": 6,
-					"held": 6,
+					"held": 5,
 					"rounds": 14,
 					"water": 7
 				},
@@ -76455,6 +76463,12 @@
 					],
 					[
 						"hand_face_line",
+						"120302",
+						"120416",
+						6
+					],
+					[
+						"hand_face_line",
 						"120306",
 						"120423",
 						6
@@ -76505,6 +76519,12 @@
 						"hand_face_line",
 						"5245",
 						"5257",
+						6
+					],
+					[
+						"hand_face_line",
+						"5278",
+						"5274",
 						6
 					],
 					[
@@ -267873,7 +267893,7 @@
 						"waiting": 602
 					},
 					"face_line": {
-						"taken": 24,
+						"taken": 26,
 						"waiting": 16
 					},
 					"set_in": {
@@ -267889,7 +267909,7 @@
 		"left_out_rooms": 9332,
 		"moved_rooms": 1021,
 		"spaces": 978,
-		"sized_rooms": 225,
+		"sized_rooms": 223,
 		"flat_clusters": 174,
 		"footprints_laid_level": 255,
 		"footprints_seated_on_the_land": {
@@ -272497,7 +272517,7 @@
 		"file": "land_cells.bin",
 		"width": 1322,
 		"height": 622,
-		"sha256": "37f7922305e207e9699cf1c59ad2d15507265b80157b99068c28c9c46022447d",
-		"bytes": 10445
+		"sha256": "29248b8ef77a5148e304a426def91ca0ff579f562df96d4a4b5935d374cbf821",
+		"bytes": 10446
 	}
 }

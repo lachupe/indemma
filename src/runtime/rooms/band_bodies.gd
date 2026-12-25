@@ -4,7 +4,7 @@ extends RefCounted
 ## - the C++ body (native/band_body/, NativeBands: RoomBands.band_body() and SideKindBands line for line, with the ground
 ##   they read, GroundHeight.room_ground_at() and drawn_height()), behind a switch: `INDEMMA_NATIVE_BANDS=0|1` or
 ##   `--native-bands`, else "fast rooms" (on by default). GDScript's band_body() stays the fallback: a band whose kit's table lacked a piece
-##   on the main thread is made again by it (RoomPlans.now(), BandSite.native_body()). The library is loaded here, at runtime
+##   on the main thread is made again by it. The library is loaded here, at runtime
 ##   (GDExtensionManager), so a checkout whose .godot never listed it works alike. On by default with "fast rooms"
 ##   (FastRooms, 2026-10-10), so where it does not load (no .so, another OS, a web export: only Linux x86_64 is built)
 ##   the game goes on with GDScript quietly, and FastRooms' start line is the one line that says why (native_missing()).
@@ -24,7 +24,7 @@ const NATIVE_FLAG: String = "--native-bands"
 const WORKERS_ENV: String = "INDEMMA_PLAN_WORKERS"
 const WORKERS_FLAG: String = "--plan-workers="
 const WORKERS_MOST: int = 3
-## The workers "fast rooms" asks for: two (the fastest in tools/band_body_probe.gd --mode=throughput, 2026-10-10).
+## The workers "fast rooms" asks for: two (the fastest in the 2026-10-10 throughput probe).
 const FAST_WORKERS: int = 2
 ## Engine's meta the loaded NativeBands is kept under (false where it would not load).
 const NATIVE_META: StringName = &"MumeNativeBands"

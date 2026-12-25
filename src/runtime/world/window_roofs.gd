@@ -529,18 +529,18 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 		if over_body(roof):
 			roof.take_off(true)
 			follow_turf_walls(window, roof, true)
-			follow_way_lids(window.views, roof, true)
+			follow_way_lids(window.views, roof, true, window.catalogue)
 			roof.set_faded(false)
 			continue
 		if not stands_in_detail(roof):
 			roof.take_off(false)
-			follow_way_lids(window.views, roof, false)
+			follow_way_lids(window.views, roof, false, window.catalogue)
 			roof.set_faded(window.transparent_walls and walls_faded(roof))
 			continue
 		var inside: bool = roof.holds(window.current)
 		roof.take_off(inside)
 		follow_turf_walls(window, roof, inside)
-		follow_way_lids(window.views, roof, inside)
+		follow_way_lids(window.views, roof, inside, window.catalogue)
 		if inside:
 			roof.set_faded(window.transparent_walls and roof.front_blocks(eye, focus))
 			continue
@@ -695,7 +695,7 @@ static func follow_turf_walls(window: MapWindow, roof: MapRoof, inside: bool) ->
 		if window.views.has(id):
 			window.update_owners(id)
 
-static func follow_way_lids(views: Dictionary, roof: MapRoof, inside: bool) -> void:
+static func follow_way_lids(views: Dictionary, roof: MapRoof, inside: bool, catalogue: MapCatalogue = null) -> void:
 	var shown: bool = roof.keeps_inside or not inside
 	for id: String in roof.rooms:
 		var view: MapRoomView = views.get(id) as MapRoomView
@@ -704,6 +704,8 @@ static func follow_way_lids(views: Dictionary, roof: MapRoof, inside: bool) -> v
 			lid.visible = shown
 		# A model replaces the entire interior outside. Its down hatch can
 		# sit beyond the miniature footprint even when the floor is hidden.
+		if is_instance_valid(view) and roof.has_meta("turf_model"):
+			HouseInside.follow(view, catalogue, inside)
 		if is_instance_valid(view) and roof.has_meta("turf_model") and not roof.keeps_inside:
 			var hatch := view.get_node_or_null(RoomExits.HATCH + "down") as Node3D
 			if hatch != null:

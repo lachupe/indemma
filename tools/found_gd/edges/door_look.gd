@@ -10,6 +10,7 @@ const MADE_LOOKS: Array[String] = ["growth", "rock", "ground", "fence", "log", "
 	OverlaySchema.DOOR_LOOK_ROCKDOOR]
 const HEAP_NAMES: String = "(rocks|boulders|rubble|rockslide|rockfall|debris|scree|stones|pebbles|piles?|garbage|bones|detritus|collapse)$|^(rubble|rockslide|rockfall|loose|crumbled)"
 const BANK_LEAVES: Array[String] = ["heap", "boulder"]
+const PLANK_LIDS: Array[String] = ["hatch", "trapdoor"]
 const GATE_LEAVES: Array[String] = ["field_gate", "palisade_gate"]
 const LOG_LENGTH := Vector2(9.0, 11.5)
 const LOG_THICK := Vector2(1.0, 1.35)
@@ -509,6 +510,9 @@ static func found_of(facts: Dictionary, by: Dictionary, leaf: String = "") -> Di
 	if family == "rock" or cover == "rocks":
 		by["found_leaf"] = "D4: a boulder of the bank round it"
 		return {"leaf": "boulder", "material": "rock"}
+	if leaf in PLANK_LIDS and not bool(facts.get("in_rock", false)):
+		by["found_leaf"] = "FIX.1655: a %s in a floor or in the ground is a lid of planks: found, it stays itself (PLANK_LIDS)" % leaf
+		return {}
 	if leaf in GATE_LEAVES:
 		by["found_leaf"] = "D4: a %s is a gate in its fence, no face of rock: found, it stays itself (GATE_LEAVES)" % leaf
 		return {}
@@ -609,6 +613,8 @@ static func portal_of(facts: Dictionary) -> Dictionary:
 		"slab": str(facts.get("hand_look", "")) == "stone", "entrance_model": entrance_model_of(facts),
 		"mine": mine_of(str(facts.get("mine_words", "")))}
 	look["piece"] = piece_of(facts.merged({"entrance_model": look["entrance_model"]}, true))
+	if str(look["piece"]) == "none":
+		look["entrance_model"] = ""
 	var side_cut: bool = look["piece"] == PIECE_CUT and not bool(facts.get("front_way", false)) and bool(facts.get("outside_open", false))
 	look["mouth"] = mouth_of(facts.merged({"ramp": look["ramp"], "side_cut": side_cut, "inset": look["piece"] == PIECE_INSET}, true))
 	if str(look["mouth"]) in MOUTH_SEATED and str(look["entrance_model"]) == "cave_door" and not bool(facts.get("hand_icon", false)):
@@ -928,7 +934,25 @@ static func arch_of(reading: Dictionary, culture: String, side_kit: String, grow
 	var kit: String = side_kit if WallKits.has_piece(side_kit, "gate") and WallKits.base(side_kit) == "worked" else ""
 	return {"kind": "kit", "kit": kit, "bars": bars}
 
+const ARCH_FORMS: Array[Array] = [["small", "\\b(?:small|low)\\s+arch(?:way)?\\b"],
+	["carved", "\\barch(?:way)?\\b[^.;]{0,60}\\bcarv\\w*|\\bcarv\\w*[^.;]{0,60}\\barch(?:way)?\\b"]]
 const OPEN_SIDE_WORDS: Array[String] = ["open (?:to|onto|towards?|on|air|side|edge)", "rails?", "railings?", "balustrades?", "parapets?", "unwalled"]
+
+static func arch_form(texts: Array) -> String:
+	for entry: Array in ARCH_FORMS:
+		var rx: RegEx = RegEx.create_from_string(str(entry[1]))
+		for text: Variant in texts:
+			if rx.search(str(text).replace("\n", " ").to_lower()) != null:
+				return str(entry[0])
+	return ""
+
+static func with_form(arch: Dictionary, texts: Array) -> Dictionary:
+	if arch.is_empty() or str(arch.get("kind", "")) != "elven_open" or not str(arch.get("form", "")).is_empty():
+		return arch
+	var form: String = arch_form(texts)
+	if not form.is_empty():
+		arch["form"] = form
+	return arch
 
 static func elven_open(facts: Dictionary) -> Dictionary:
 	var kit: String = str(facts.get("kit", ""))
