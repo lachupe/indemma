@@ -1005,6 +1005,10 @@ def ledges_step(ctx):
     ctx.ex_c, ctx.ledge_mask, ctx.ledge_t, ctx.ledge_w, ctx.ledges, ctx.ny_c = ex_c, ledge_mask, ledge_t, ledge_w, ledges, ny_c
 
 
+def side_strip_height(height, beside_deck):
+    return min(height, blade_census.BLADE_DROP) if beside_deck else height
+
+
 def side_strips_step(ctx):
     """The side facts on the land beyond a side: the strips that climb or fall by the fact's height; no band, top or shelf at a core."""
     C, H, W, band_w, core_all, ex_c, fine_today = ctx.C, ctx.H, ctx.W, ctx.band_w, ctx.core_all, ctx.ex_c, ctx.fine_today
@@ -1014,6 +1018,7 @@ def side_strips_step(ctx):
     side_w = np.zeros((H, W))
     side_t = np.zeros((H, W))
     free_land = (owner < 0) & ~(vacated := cells_mask(ctx.pc.vacated_cells, ex_c, ny_c, owner))
+    decks = cells_mask(ctx.pc.deck_cells, ex_c, ny_c, owner)
     rock_w = np.zeros((H, W))
     side_recs, lines = [], {}
     side_wet = pf.dilate(pf.water_window(runs_today, levels_today, j0, j1, i0, i1)[0] | (wetc > 0.45), 2)
@@ -1052,29 +1057,51 @@ def side_strips_step(ctx):
             hgt = float(f_["height"])
             wf = min(max(hgt / math.tan(math.radians(min(f_["angle"], 84.0))), pf.UNIT), pf.SIDE_FACE_MOST)
             depth = pf.SIDE_DEPTH_HIGH if (hgt >= pf.SIDE_HIGH and f_["way"] == "up") else float(np.clip(6.0 + hgt, *pf.SIDE_DEPTH))
-            wob = face_line.none(ex_c) if ctx.klass.get(i) in ("built", "bridge") else face_line.line_by(lines, ex_c, ny_c, L)
-            o = out + pf.SIDE_FOOT_IN - wob
-            sel = (along >= -0.08) & (along <= 1.08) & (o >= 0.0) & (o <= wf + depth) & free_land
-            if not sel.any():
-                side_recs.append({"room": i, "side": L, "skipped": "no free land beyond the side"})
-                continue
-            ramp = np.clip(o / wf, 0.0, 1.0)
-            e_ = max(pf.SIDE_END * run, hgt, 4.0) / run
-            taper = noise.smoothstep(-e_, 0.0, along) * (1.0 - noise.smoothstep(1.0, 1.0 + e_, along))
-            rocky = f_["way"] == "up" and rock is not None and ctx.klass.get(i) == "natural"
-            back = np.maximum(o - (wf + depth), 0.0)
-            reach = (hgt * (1.0 + ROCK_KNOLL[0]) / ROCK_FALL if rocky else
-                     min(hgt / pf.SIDE_BACK, pf.SIDE_BACK_MOST) if f_["way"] == "up" else 0.0)
-            sel = (along >= -e_) & (along <= 1.0 + e_) & (o >= 0.0) & (o <= min(wf + depth, pf.SIDE_REACH_MOST) + reach) & free_land & ~side_wet
-            if f_["way"] == "up":
-                rise = np.maximum(hgt * ramp - pf.SIDE_BACK * back, 0.0)
-                if rocky:
-                    top_ = hgt * (1.0 + ROCK_KNOLL[0] * knoll)
-                    rise = np.where(back > 0.0, np.maximum(top_ - ROCK_FALL * np.maximum(back + edge_wander, 0.0), 0.0),
-                                    top_ * np.clip(o / wf, 0.0, 1.0))
-                t_ = np.maximum(land_before, base_f + rise * taper)
+            beside_deck = (f_["way"] == "up"
+                           and bool((decks & (along >= 0.0) & (along <= 1.0) & (out > 0.0) & (out <= 2.0 * pf.UNIT)).any()))
+            hgt = side_strip_height(hgt, beside_deck)
+            if beside_deck:
+                k_i = C.plate_index.get(i, -1)
+                o = out + 2.0 * pf.UNIT
+                own_margin = (along >= 0.0) & (along <= 1.0) & (out >= -2.0 * pf.UNIT) & (out <= 0.0) & ~vacated & ~side_wet
+                release = own_margin & (owner == k_i) & ~core_all
+                if release.any():
+                    owner[release] = -1
+                    free_land[release] = True
+                sel = own_margin & free_land
+                if not sel.any():
+                    side_recs.append({"room": i, "side": L, "skipped": "no free land beyond the side"})
+                    continue
+                wf = min(wf, max(float(o[sel].max()), pf.UNIT))
+                ramp = np.clip(o / wf, 0.0, 1.0)
+                rocky = rock is not None and ctx.klass.get(i) == "natural"
+                back = np.zeros_like(o)
+                reach = 0.0
+                t_ = np.maximum(land_before, base_f + hgt * ramp)
             else:
-                t_ = np.minimum(land_before, base_f - np.maximum(hgt * ramp - pf.SIDE_BACK * back, 0.0) * taper)
+                wob = face_line.none(ex_c) if ctx.klass.get(i) in ("built", "bridge") else face_line.line_by(lines, ex_c, ny_c, L)
+                o = out + pf.SIDE_FOOT_IN - wob
+                sel = (along >= -0.08) & (along <= 1.08) & (o >= 0.0) & (o <= wf + depth) & free_land
+                if not sel.any():
+                    side_recs.append({"room": i, "side": L, "skipped": "no free land beyond the side"})
+                    continue
+                ramp = np.clip(o / wf, 0.0, 1.0)
+                e_ = max(pf.SIDE_END * run, hgt, 4.0) / run
+                taper = noise.smoothstep(-e_, 0.0, along) * (1.0 - noise.smoothstep(1.0, 1.0 + e_, along))
+                rocky = f_["way"] == "up" and rock is not None and ctx.klass.get(i) == "natural"
+                back = np.maximum(o - (wf + depth), 0.0)
+                reach = (hgt * (1.0 + ROCK_KNOLL[0]) / ROCK_FALL if rocky else
+                         min(hgt / pf.SIDE_BACK, pf.SIDE_BACK_MOST) if f_["way"] == "up" else 0.0)
+                sel = (along >= -e_) & (along <= 1.0 + e_) & (o >= 0.0) & (o <= min(wf + depth, pf.SIDE_REACH_MOST) + reach) & free_land & ~side_wet
+                if f_["way"] == "up":
+                    rise = np.maximum(hgt * ramp - pf.SIDE_BACK * back, 0.0)
+                    if rocky:
+                        top_ = hgt * (1.0 + ROCK_KNOLL[0] * knoll)
+                        rise = np.where(back > 0.0, np.maximum(top_ - ROCK_FALL * np.maximum(back + edge_wander, 0.0), 0.0),
+                                        top_ * np.clip(o / wf, 0.0, 1.0))
+                    t_ = np.maximum(land_before, base_f + rise * taper)
+                else:
+                    t_ = np.minimum(land_before, base_f - np.maximum(hgt * ramp - pf.SIDE_BACK * back, 0.0) * taper)
             k_i = C.plate_index.get(i, -1)
             ys_, xs_ = np.nonzero(sel)
             if len(ys_):
@@ -1102,32 +1129,41 @@ def side_strips_step(ctx):
                     t_[sub_] = np.minimum(t_[sub_], np.maximum(cone, base_f))
                 else:
                     t_[sub_] = np.maximum(t_[sub_], np.minimum(cone, base_f))
-            beyond = (along >= 0.15) & (along <= 0.85) & (o >= 0.0) & (o <= wf + pf.SIDE_LOOK) & (owner >= 0) & (owner != k_i)
-            if beyond.any():
-                there = []
-                for k_o in np.unique(owner[beyond]):
-                    o_id = oid.get(int(k_o))
-                    if o_id is None or o_id not in planes:
+            if not beside_deck:
+                beyond = (along >= 0.15) & (along <= 0.85) & (o >= 0.0) & (o <= wf + pf.SIDE_LOOK) & (owner >= 0) & (owner != k_i)
+                if beyond.any():
+                    there = []
+                    for k_o in np.unique(owner[beyond]):
+                        o_id = oid.get(int(k_o))
+                        if o_id is None or o_id not in planes:
+                            continue
+                        v_o = pv(o_id, *mid)
+                        if (v_o < base_f + pf.SIDE_MET * hgt) if f_["way"] == "up" else (v_o > base_f - pf.SIDE_MET * hgt):
+                            there.append(o_id)
+                    if there:
+                        side_recs.append({"room": i, "side": L, "skipped": "a room stands beyond: %s" % ",".join(sorted(there))})
                         continue
-                    v_o = pv(o_id, *mid)
-                    if (v_o < base_f + pf.SIDE_MET * hgt) if f_["way"] == "up" else (v_o > base_f - pf.SIDE_MET * hgt):
-                        there.append(o_id)
-                if there:
-                    side_recs.append({"room": i, "side": L, "skipped": "a room stands beyond: %s" % ",".join(sorted(there))})
-                    continue
-            clear = noise.smoothstep(0.5, pf.SIDE_CLEAR, pf.dist_points(((owner >= 0) & (owner != k_i)) | vacated, int(pf.SIDE_CLEAR) + 1))
-            end_ = min(wf + depth, pf.SIDE_REACH_MOST) + reach
-            wgt = pf.W_SIDE * clear * (1.0 - noise.smoothstep(end_ - 4.0, end_, o))
-            if reach > 0 and not rocky:
-                wgt = wgt * np.where(back > 0, 1.0 - 0.75 * np.clip(back / reach, 0.0, 1.0), 1.0)
+            hold_off = ((owner >= 0) & (owner != k_i)) | (vacated & ~decks if beside_deck else vacated)
+            clear = noise.smoothstep(0.5, pf.SIDE_CLEAR, pf.dist_points(hold_off, int(pf.SIDE_CLEAR) + 1))
+            if beside_deck:
+                wgt = pf.W_SIDE * clear
+            else:
+                end_ = min(wf + depth, pf.SIDE_REACH_MOST) + reach
+                wgt = pf.W_SIDE * clear * (1.0 - noise.smoothstep(end_ - 4.0, end_, o))
+                if reach > 0 and not rocky:
+                    wgt = wgt * np.where(back > 0, 1.0 - 0.75 * np.clip(back / reach, 0.0, 1.0), 1.0)
             better = sel & (wgt > 0) & ((side_w == 0) | ((t_ > side_t) if f_["way"] == "up" else (t_ < side_t)))
             side_w[better], side_t[better] = np.maximum(wgt[better], side_w[better]), t_[better]
             if rocky:
                 mass = sel & (wgt > 0) & (t_ > land_before + 0.5)
                 share_ = np.where(mass, (wgt / pf.W_SIDE) * noise.smoothstep(0.1, 0.6, np.clip(o / wf, 0.0, 1.0)), 0.0)
                 rock_w = np.maximum(rock_w, share_)
-            probe = sel & (o >= wf + 1.0) & (o <= wf + 4.0) & (along >= 0.2) & (along <= 0.8)
-            inner = (along >= 0.2) & (along <= 0.8) & (o >= -6.0) & (o <= -2.5)
+            if beside_deck:
+                probe = sel & (out >= -pf.UNIT) & (along >= 0.2) & (along <= 0.8)
+                inner = (along >= 0.2) & (along <= 0.8) & (out >= -6.0) & (out <= -4.0)
+            else:
+                probe = sel & (o >= wf + 1.0) & (o <= wf + 4.0) & (along >= 0.2) & (along <= 0.8)
+                inner = (along >= 0.2) & (along <= 0.8) & (o >= -6.0) & (o <= -2.5)
             side_recs.append({"room": i, "side": L, "way": f_["way"], "height": hgt, "angle": f_["angle"], "floor_at_side": round(base_f, 2),
                               "face_units": round(wf, 2), "source": f_["source"], "quote": f_["quote"][:120], "_probe": probe,
                               "_inner": inner, "_origin": (j0, i0)})
