@@ -48,11 +48,15 @@
    "room": "map:9217",
    "frame": "space:goblin-town",
    "at": [
-    435.0,
+    436.5,
     -85.0,
     0
    ],
-   "evidence": "FEAT.776 goblin-town layout fix 7 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Limestone Cave (9217), its words: \"the tunnel plunges sharply downwards into the darkness\". today x 437.5 y -85.5 1x1 storey 0 floor 0; after x 434.5 y -85.5 1x1 storey 0 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+   "evidence": "FEAT.776 goblin-town layout fix 7 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Limestone Cave (9217), its words: \"From the east, the tunnel plunges sharply downwards into the darkness\". today x 437.5 y -85.5 1x1; after x 434.5 y -85.5 4x1: one long falling tunnel from the junction 9216 to over its way down 9454 (low corner, cells, north larger y). Undo: drop this line",
+   "size": [
+    4,
+    1
+   ]
   },
   {
    "room": "map:9218",
@@ -921,6 +925,20 @@
     2
    ],
    "evidence": "FEAT.776 goblin-town layout fix 8 (the user, 2026-12-25, on letting the lakes grow: \"yes\"): An Underground Stream (9449), its words: \"height is immense, reaching as high as the eye can see\". today x 435.5 y -85.5 1x1 storey -3 floor 0; after x 432.5 y -85.5 2x2 storey -3 floor 0 (low corner, cells, north larger y). Undo: drop this line"
+  },
+  {
+   "room": "map:9450",
+   "frame": "space:goblin-town",
+   "at": [
+    436.0,
+    -85.0,
+    -3
+   ],
+   "size": [
+    3,
+    1
+   ],
+   "evidence": "FEAT.776 goblin-town layout fix 8 (the user, 2026-12-25: \"You do what you need to do to get NOC done\"): Silvery Cavern (9450), its words: \"The rock face remains irregular still, shaping itself any which way it chooses\". today x 436.5 y -85.5 1x1; after x 434.5 y -85.5 3x1, so that it meets the spring cavern 9449, which moved west out from under the plunge to stand open to its immense height (low corner, cells, north larger y). Undo: drop this line"
   },
   {
    "room": "map:9464",
