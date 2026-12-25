@@ -10,13 +10,13 @@ verification: {"scenario": "Layout and plots give one answer to whether a room i
 topic_plan: "self"
 fast_check: "a rule test on a made-up roofed legend home"
 deep_check: "whole-map count of differences is 0; 110127 after the bake"
-review: {"reviewer": "Bug fixes session (main), judged; the worker built", "day": "2026-12-24", "sha": "e26829f64b2e", "verdict": "land", "check": ["test_plots.py"], "source": "storage/topics/bugfixing-1224b/1657-findings.md, 2026-12-24", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
-implementers: ["Bug fixes", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "indemma-fixer subagent a8ce4e52be0816a61"]
 stage: "handed-over"
 branch: "fix/1657-one-building-fact-1224@e26829f64b2e5955037935f0015a5c1001113be0"
 worktree: "mume3d-bf-1657"
 stage_note: "ready; must land with a bake"
 assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bug fixes", "machine": "archalpha", "worktree": "mume3d-bf-1657", "branch": "fix/1657-one-building-fact-1224@e26829f64b2e5955037935f0015a5c1001113be0", "started": "2026-12-24T21:06:19Z"}
+implementers: ["Bug fixes", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "indemma-fixer subagent a8ce4e52be0816a61"]
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "e26829f64b", "verdict": "land", "check": ["test_plots.py"], "source": "storage/topics/bugfixing-1224b/review-independent-1657.md", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1657 — The edge table plans a house on a room the layout counts as no building (110127)
@@ -71,4 +71,15 @@ The east door of 110127: a bare plank leaf in an opening much too large for it, 
 - verdict: land
 - check: test_plots.py
 - source: storage/topics/bugfixing-1224b/1657-findings.md, 2026-12-24
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## Independent review 2026-12-25 · e26829f64b · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: e26829f64b
+- verdict: land
+- check: test_plots.py
+- source: storage/topics/bugfixing-1224b/review-independent-1657.md
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
