@@ -310,3 +310,7 @@ Skies, 2026-12-25 (Bugfixing). 99390 (a stone-vaulted culvert under the East Roa
 - source: storage/topics/bugfixing-1224b/review-independent-1123-2.md
 - held_by: Opus reviewer a7dbdd863452399d2 (independent, read only)
 - recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
+
+## 116024 A Damp Cave stays under open sky for now (2026-12-25)
+
+Dropping its hand row sky=open would, after a found refresh, most likely make it a one-room cave instance (find_caves), which the user ruled out for this place (MAPEDIT.158: 'No need to make it an instance'). Tried as 6d3004a624, not landed. Way out to try: a look-only underground reading as 17155 has it, and map:116024 out of tools/place_by_hand/world_caves.json. Review: storage/topics/bugfixing-1224b/review-independent-1123.md.
