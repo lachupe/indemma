@@ -1,24 +1,22 @@
 ---
 id: "FEAT.791"
 kind: "feature"
-status: "open"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Guide update"
+owner: "unassigned"
 verification: {"test": "tests/test_guide_keys.py and tests/guide_smoke.gd pass; 3 new guide pages and webps installed"}
 worker_size: "medium"
 topic_plan: "self"
 fast_check: "tests/test_guide_keys.py and tests/guide_smoke.gd"
 deep_check: "rented.sh gate --landing with guide_smoke.gd"
 track: "UX & UI track"
-review: {"reviewer": "indemma-reviewer (bc43f34d)", "day": "2026-12-25", "sha": "9c4036eb10", "verdict": "land", "check": ["guide_smoke"], "source": "subagent bc43f34d-dee9-4ee8-9d79-2d901ef27041", "topic": {}, "recorded_by": "unregistered"}
 implementers: ["92f36bc5", "Guide update"]
-stage: "baking"
-branch: "feat/guide-pages-2-1225@9c4036eb10"
-worktree: "mume3d-guide-pages-2"
-stage_note: "package nl2046"
-assignment: {"session": "92f36bc5", "name": "Guide update", "machine": "archalpha", "worktree": "mume3d-guide-pages-2", "branch": "feat/guide-pages-2-1225@9c4036eb10", "started": "2026-12-25T19:45:35Z"}
+landed: "9c4036eb10bc 2026-12-25"
+landed_work: "9c4036eb10bc"
+review: {"reviewer": "indemma-reviewer (bc43f34d)", "day": "2026-12-25", "sha": "9c4036eb10", "verdict": "land", "check": ["guide_smoke"], "source": "subagent bc43f34d-dee9-4ee8-9d79-2d901ef27041", "topic": {}, "recorded_by": "unregistered", "landed": "9c4036eb10bc 2026-12-25"}
+closed: "2026-12-25"
 ---
 
 # FEAT.791 — Guide new pages (Part 2): Logging off, Discovery and offline play, and Sound
