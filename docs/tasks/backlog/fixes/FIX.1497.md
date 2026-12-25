@@ -5,12 +5,16 @@ status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Bugfixing"
 verification: {"scenario": "reach_preload_smoke green three times"}
 topic_plan: "self"
 fast_check: "reach_preload_smoke"
 deep_check: "landing gate"
-implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets"]
+implementers: ["8b106d6d-3a5f-5385-ba46-db3b17e390f5", "Bug fix tickets", "Bugfixing", "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"]
+stage: "in-progress"
+branch: "fix/1497-green-1225"
+worktree: "mume3d-bf-1497"
+assignment: {"session": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737", "name": "Bugfixing", "machine": "archalpha", "worktree": "mume3d-bf-1497", "branch": "fix/1497-green-1225", "started": "2026-12-25T05:24:08Z"}
 ---
 
 # FIX.1497 — reach_preload_smoke is red on main: plans, frame switch, rooms built in steps
