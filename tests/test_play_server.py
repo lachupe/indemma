@@ -588,7 +588,7 @@ class Playing(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(stand_env["GODOT_SLOT_TIMEOUT"], expected_stand)
         self.assertEqual(stand_env["INDEMMA_TIMEOUT"], expected_stand)
         self.assertIn("--timeout=" + expected_stand, stand_args)
-        self.assertNotIn("GODOT_SLOT_UNCAPPED", stand_env)
+        self.assertEqual(stand_env["GODOT_SLOT_UNCAPPED"], "1")
 
         mume_args, mume_env = captured[1]
         expected_mume = str(60 * attendance.LONGEST_MINUTES)

@@ -162,8 +162,7 @@ class PlayServer:
         environment = client_environment(os.environ, self.token)
         limit = self.client_limit() if self.world == "mume" else READY_S + CLIENT_LIMIT_S
         environment["GODOT_SLOT_TIMEOUT"] = environment["INDEMMA_TIMEOUT"] = str(limit)
-        if self.world == "mume":
-            environment["GODOT_SLOT_UNCAPPED"] = "1"
+        environment["GODOT_SLOT_UNCAPPED"] = "1"
         if self.pictures:
             words = ["tools/headless_gpu_run.sh", "--out=" + os.path.join(self.folder, "gpu"), "--method=forward_plus", "--gpu=auto",
                      "--size=" + self.size, "--timeout=%d" % limit, "--done=^play_driver: stopped", "--"] + script
