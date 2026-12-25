@@ -31,7 +31,7 @@ const NARROW: String = "_narrow"
 const NARROW_WATERFRONT: float = 6.0
 
 static func build_bridge(view: RoomObjectView, variant: String) -> void:
-	variant = str(MODEL_TURNS.get(BridgeModel.piece_of(variant), "stone")) if variant.begins_with("model:") else variant   # a bridge model's look not stood as a model: stone
+	variant = str(MODEL_TURNS.get(variant.trim_prefix("model:"), "stone")) if variant.begins_with("model:") else variant   # a bridge model's look not stood as a model: stone
 	var wide: float = WATERFRONT_WIDTH
 	if variant.ends_with(NARROW):
 		variant = variant.trim_suffix(NARROW)
