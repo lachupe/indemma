@@ -17,6 +17,10 @@ const FILL_MS: float = 40.0
 const FILL_FRAME_MS: float = 100.0
 
 var failed: bool = false
+var planned_all: Dictionary[int, MapRoomView] = {}
+var compared_all: int = 0
+var banded_all: int = 0
+var shaped_all: int = 0
 var app: MapExplorer
 var window: MapWindow
 
@@ -46,7 +50,7 @@ func stands(id: String) -> bool:
 	return (window.views.has(id) and not window._stale.has(id)) or window.resting_pool.kept_view(id) != null
 
 func settle_reach(what: String) -> bool:
-	return await await_until(func() -> bool: return window.settled() and window.reach_preload.reach_settled() and not window.horizon.building, 300.0, what)
+	return await await_until(func() -> bool: return record_planned(planned_all), 300.0, what)
 
 func line_from(from: String, direction: String, count: int) -> Array[String]:
 	var rooms: Array[String] = []
@@ -126,6 +130,8 @@ func run() -> void:
 				await spaces_at_rest()
 	if only.is_empty() or "discovering" in only:
 		await discovering()
+	print("  rooms laid from a worker's plan and compared in all: %d, %d with bands, %d with a shaped floor (the runtime bands are gone: the bake draws the sides, RoomBuild.drawn_by_bake)" % [compared_all, banded_all, shaped_all])
+	check(shaped_all >= 1, "at least one room laid from a worker's plan with a shaped floor was compared (%d)" % shaped_all)
 	print("reach_preload_smoke: %s" % ("FAILED" if failed else "passed"))
 	end_test(1 if failed else 0)
 
@@ -511,7 +517,7 @@ func record_planned(into: Dictionary[int, MapRoomView]) -> bool:
 			into[view.get_instance_id()] = view
 	return window.settled() and window.reach_preload.reach_settled() and not window.horizon.building
 
-func compare_planned(planned: Dictionary[int, MapRoomView]) -> void:
+func compare_planned(planned: Dictionary[int, MapRoomView], where: String, must: bool) -> void:
 	var layout: MapLayout = app.catalogue.layout
 	var compared: int = 0
 	var banded: int = 0
@@ -541,8 +547,12 @@ func compare_planned(planned: Dictionary[int, MapRoomView]) -> void:
 				if theirs[index] != mine[index]:
 					print("  room %s line %d\n    from a plan: %s\n    at once:     %s" % [kept.id, index, theirs[index].left(300), mine[index].left(300)])
 					break
-	check(compared >= 1 and differing.is_empty(), "a room laid from a worker's plan is the room built at once: %d of %d seen waiting compared, %d with bands, %d with a shaped floor, %d differ %s" % [
-		compared, planned.size(), banded, shaped, differing.size(), differing.slice(0, 6)])
+	compared_all += compared
+	banded_all += banded
+	shaped_all += shaped
+	planned.clear()
+	check((compared >= 1 or not must) and differing.is_empty(), "%s: a room laid from a worker's plan is the room built at once: %d compared, %d with bands, %d with a shaped floor, %d differ %s" % [
+		where, compared, banded, shaped, differing.size(), differing.slice(0, 6)])
 
 func relaid() -> void:
 	print("The layout laid out again under the plans")
@@ -580,7 +590,7 @@ func relaid() -> void:
 	check(plans.pending() == 0 and pending == 0 and plans.laid > laid and window.resting_pool.resting.size() > 100,
 		"the reach fills again: %d rooms at rest, each laid (%d plans laid since, %d results dropped in all)" % [window.resting_pool.resting.size(),
 		plans.laid - laid, plans.dropped])
-	compare_planned(planned)
+	compare_planned(planned, "after the relayout", true)
 
 func spaces_at_rest() -> void:
 	print("The spaces' roots at rest and built ahead")
@@ -646,6 +656,7 @@ func spaces_at_rest() -> void:
 		window.local_spaces.spaces_built - built_out, window.local_spaces.spaces_ahead_built - ahead_out])
 	check(window.local_spaces.spaces_in_steps == in_steps, "nor was any built in a step's frame, out or back (%d; %d built ahead)" % [
 		window.local_spaces.spaces_in_steps - in_steps, window.local_spaces.spaces_ahead_built - ahead])
+	compare_planned(planned_all, "the spaces", false)
 
 func budget() -> void:
 	print("The budget")
@@ -687,6 +698,7 @@ func budget() -> void:
 	if not await settle_reach("the reach growing back"):
 		return
 	check(window.reach_preload.reach.steps > 12, "with the budget back the reach grows again: %d steps" % window.reach_preload.reach.steps)
+	compare_planned(planned_all, "the budget", false)
 
 func discovering() -> void:
 	print("Discovery mode on")
