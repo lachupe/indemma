@@ -12,36 +12,39 @@ verification: {}
 # PERF.220 — Standing still, the lights, the model loader and the pointer's pick do their work again every frame
 ## Goal and scope
 
-Request: <original words and source, including later corrections>
-Outcome: <goal, change and exclusions>
-Depends on: <IDs if any>
-Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
+Request: the user, 2026-12-25: "on the laptop my issues were even entering the city the very first time. Everything lagged immensly."
+Outcome: while nothing changed, the lights, the model loader's poll and the pointer's pick do not repeat their work, with
+the same picture and behaviour. Not here: shader compiling (PERF.18), memory on entering Bree, the hover card, words (PERF.208).
+Depends on: none.
+Constraints: none beyond AGENTS.md.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: none; no fact is decided here.
 
 ## Acceptance
 
-- <Each requested result and how to observe it.>
-- <Compatibility requirement when relevant.>
+- In a settled scene the lights are not eased, gathered or worked out again; clouds still drift, and a flash, the clock,
+  the weather and a room change show in the same frame as before.
+- The model loader walks only models it may release, and its watch for late reads is spread over the frames.
+- With a resting pointer and camera the pick runs at most ten times a second; an opened window or menu still ends the
+  highlight in the same frame.
 
 ## Validation
 
-<Use tools/task_index.py route to link topic acceptance, a fast regression test and deeper coverage or its rationale.
-Name the actual checks for this ticket and any required visual or live follow-up.
-For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
+Smokes that count the work of settled frames, red on the old source, and that each input's change still does the work.
+Then the laptop's long-frame record standing in Bree, before and after.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Mark proposals and name who decided each change.>
+- Laptop, build 220527f020, 242 over-cap frames standing in Bree: light 1.91 ms, kit.poll 1.40, explorer.pointer 0.97, of
+  about 30 ms on the main thread. Only over-cap frames are recorded, so these are not averages of all frames.
+- Read in the code, not measured: twice a second the loader walks every held model, kept ones included, and asks for 256
+  file names in the same frame.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-25
+Commit: none yet
+Implemented: nothing yet
+Validation: none yet
+Next action: the fixer's three parts, then one fresh review
+Blockers / unverified: the saving on the laptop
