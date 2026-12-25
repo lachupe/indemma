@@ -708,3 +708,60 @@ class SettlementFormMeetsItsLand(unittest.TestCase):
     def test_the_ditch_is_a_dike_at_the_forms_scale(self):
         for gem in self.rows():
             self.assertLessEqual(float(gem["ditch"]["depth"]), self.DIKE, gem["id"])
+
+    def test_the_forms_sides_are_its_towns_dike_less_the_north_it_leaves_to_the_hill(self):
+        from bake.inputs import ditch_spec, earthworks_spec
+
+        stated = earthworks_spec.dikes()
+        left_to_the_hill = {"gem.bree": {"north"}}
+        for gem in self.rows():
+            works = stated.get(gem["space"])
+            if works is None:
+                continue
+            sides = set(ditch_spec.ditch_sides(gem["ditch"]))
+            self.assertEqual(sides, set(earthworks_spec.dike_sides(works)) - left_to_the_hill.get(gem["id"], set()), gem["id"])
+
+    def test_on_the_baked_land_every_side_and_corner_ends_on_the_ground(self):
+        import json
+
+        import numpy as np
+
+        from bake.shared import fineio
+        from bake.sockets import socket_fit
+        world = os.path.join(ROOT, "data", "world")
+        try:
+            with open(os.path.join(world, "world.json")) as handle:
+                meta = json.load(handle)
+            with open(os.path.join(world, "surface.json")) as handle:
+                sockets = json.load(handle)["sockets"]["list"]
+            hf = meta["height_fine"]
+            flat = fineio.read_fine(os.path.join(world, hf["file"]), hf["codec"], hf["bytes"])
+        except (OSError, KeyError):
+            self.skipTest("no baked land here")
+        box = meta["box"]
+        per = 8
+        for gem in self.rows():
+            baked = [r for r in sockets if r["id"] == gem["id"]]
+            if not baked:
+                continue
+            row = dict(baked[0], ditch=gem["ditch"])
+            fine = flat.reshape(hf["height"], hf["width"]).astype(np.float32)
+            before = fine.copy()
+            socket_fit.hold_beds([row], fine, box["west"], box["north"], per)
+            got = socket_fit.bed_points(row, fine.shape, box["west"], box["north"], per)
+            j0, i0, inside, ditch = got
+            window = fine[j0:j0 + inside.shape[0], i0:i0 + inside.shape[1]]
+            level = float(row["level"])
+            self.assertGreaterEqual(float(window[inside].min()), level - self.DIKE, gem["id"] + ": a pit in the bed")
+            grown = inside.copy()
+            for _ in range(2):
+                step = grown.copy()
+                step[1:, :] |= grown[:-1, :]
+                step[:-1, :] |= grown[1:, :]
+                step[:, 1:] |= grown[:, :-1]
+                step[:, :-1] |= grown[:, 1:]
+                grown = step
+            ring = grown & ~inside
+            floor = level - float(gem["ditch"]["depth"])
+            self.assertGreaterEqual(float(window[ring].min()), floor - self.DIKE, gem["id"] + ": the land beside the ditch falls away from it")
+            self.assertTrue(np.array_equal(before[j0:j0 + inside.shape[0], i0:i0 + inside.shape[1]][ring], window[ring]))
