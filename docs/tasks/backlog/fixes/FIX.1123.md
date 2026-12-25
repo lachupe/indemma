@@ -11,7 +11,7 @@ topic_plan: "self"
 fast_check: "the tests named in this record"
 deep_check: "one bake or live check named in this record"
 implementers: ["98eadd96-ad25-5797-8023-ee0843e66119", "Tickets Verification"]
-review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "ca884d0bc5", "verdict": "land", "check": ["test_props_bake.py"], "remaining": "skies of 17155, 99390, 116024, 21985; pictures 113543 and 5679 after the bake", "source": "storage/topics/bugfixing-1224b/review-independent-1123.md", "held_by": ["verify-reviewer-1224", "Opus reviewer a7dbdd863452399d2 (independent, read only)"], "answers": "the test is ported (76adb249fb, c3054bc418), the two wrong rows are corrected (ca884d0bc5); sky requests and pictures stay open on the ticket", "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
+review: {"reviewer": "Opus reviewer a7dbdd863452399d2 (independent, read only)", "model": "opus", "day": "2026-12-25", "sha": "4aa2aa1a0b", "verdict": "hold", "check": ["test_readings_shipped_plain_run.py"], "remaining": "readings_ground.json is stale for 99390 (drips withheld under the open sky): land after FIX.1664 and write the ground layer again; found refresh, bake, pictures of 99388 and 99390", "source": "storage/topics/bugfixing-1224b/review-independent-1123-2.md", "holders": ["Opus reviewer a7dbdd863452399d2 (independent, read only)"], "topic": {}, "recorded_by": "aa55e664-a0ca-5ae3-9c90-6bfe7efdd737"}
 ---
 
 # FIX.1123 — Place automatic props using the room's sky, terrain and reading
@@ -281,3 +281,16 @@ Branch fix/1123-refix-1224 @ eec265b3a2 (from main 95d38da78b), pushed, not land
 ## Note 2026-12-25
 
 Skies, 2026-12-25 (Bugfixing). 99390 (a stone-vaulted culvert under the East Road): underground, fix/1123-culvert-sky-1225, needs a found refresh and a bake. 17155: has the user's look-only underground reading of 2026-10-10, a sky row would take it out of its place: left. 116024 A Damp Cave: stays open; the user put this level into the world (MAPEDIT.158, 2026-10-26: "this whole level of Under and Overhang fits perfectly in the actual world. No need to make it an instance.") and no cave rock is drawn in the open world. 21985 Small Forge: a clearing with a roofed forge, the roof is the smithy's: stays open. 119741 and 1635: their words give no roof: stay open. No sky request is left. Still to do: pictures of 113543 and 5679 after the bake.
+
+## Independent review 2026-12-25 · 4aa2aa1a0b · Opus reviewer a7dbdd863452399d2 (independent, read only)
+
+- reviewer: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- model: opus
+- day: 2026-12-25
+- sha: 4aa2aa1a0b
+- verdict: hold
+- check: test_readings_shipped_plain_run.py
+- remaining: readings_ground.json is stale for 99390 (drips withheld under the open sky): land after FIX.1664 and write the ground layer again; found refresh, bake, pictures of 99388 and 99390
+- source: storage/topics/bugfixing-1224b/review-independent-1123-2.md
+- holders: Opus reviewer a7dbdd863452399d2 (independent, read only)
+- recorded_by: aa55e664-a0ca-5ae3-9c90-6bfe7efdd737
