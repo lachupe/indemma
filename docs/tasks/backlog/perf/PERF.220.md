@@ -56,3 +56,7 @@ Implemented: nothing yet
 Validation: none yet
 Next action: the fixer's three parts, then one fresh review
 Blockers / unverified: the saving on the laptop
+
+## Review and tests 2026-12-25
+
+Fresh review at 5201aea4c4: FIX FIRST, no wrong behaviour in the lights or the loader; its findings are answered in df8f81d90c (<storage>/perf/idle-frame-1225/review220.md). door_over_zone, sun_steps, kit_load, lighting and weather smokes pass on the branch's diff over 42b4f158a1, because the rented machine does not hold current main's packs yet. Open: the landing gate on the branch's own tip, then light + kit.poll + explorer.pointer standing in Bree on the laptop, under 1 ms against about 4.3 ms. By day the gates close while the clock runs; at dawn, dusk and about a minute around moonrise and moonset the sky is worked out every frame as before.
