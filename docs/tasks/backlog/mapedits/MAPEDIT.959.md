@@ -8,11 +8,12 @@ renamed_from: []
 owner: "Mapedits 1226"
 request_id: "92042334837aa0e0d124df6e6c7a2953"
 requested_at: "2026-11-17T21:33:12Z"
-implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Mapedits 1226"]
 stage: "in-progress"
 branch: "mapedit/1226-unblocked"
 worktree: "mume3d-mouth-bar-1226"
 assignment: {"session": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "name": "Mapedits 1226", "machine": "dmitrijs-barbarins-thinkpad-t14", "worktree": "mume3d-mouth-bar-1226", "branch": "mapedit/1226-unblocked", "started": "2026-12-25T23:04:39Z"}
+implementers: ["0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe", "Mapedits 1226"]
+review: {"reviewer": "mouth-bar-reviewer-1226", "model": "opus", "day": "2026-12-26", "sha": "342e1adba7", "verdict": "land", "check": ["test_mouth_land.py"], "remaining": "bake; picture 111644 north", "source": "<storage>/topics/mapedits-1226/review-959.md", "topic": {}, "recorded_by": "0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe"}
 ---
 
 # MAPEDIT.959 — this room has mountain spike to the north. remove it. it even covers the exit n
@@ -152,3 +153,15 @@ Looked into today; it waits on FIX.798: it does not cover this place yet. NOT fi
 ## Cause and fix 2026-12-26
 
 Not fixed by FIX.798: on the bake of 12-25 two points 4.4 and 4.9 over the floor stood in the north doorway of 111644, 5 units inside the side. The mouth stage cleared only MOUTH_IN = 2 units inside the side, so the room's own cliff face further in stayed. mapedit/1226-unblocked clears the opening's width up to the room's stand area. Replayed over the 317 mouths on the shipped land: no seat moves; 111644 N, 7436 S, 8859 S and 13815 N lose a bar; 585 W and 8640 N gain 1-2 raised points from the wider window; 8699 N is refused as the shipped bake already has it. View after the bake: 111644:side:north. The rock 7 units east of the middle is the wall down to 111584, 3 lower; look at it in the same picture.
+
+## Independent review 2026-12-26 · 342e1adba7 · mouth-bar-reviewer-1226
+
+- reviewer: mouth-bar-reviewer-1226
+- model: opus
+- day: 2026-12-26
+- sha: 342e1adba7
+- verdict: land
+- check: test_mouth_land.py
+- remaining: bake; picture 111644 north
+- source: <storage>/topics/mapedits-1226/review-959.md
+- recorded_by: 0fc0e7ae-d4ba-45fe-aa8d-3d2438043dfe
