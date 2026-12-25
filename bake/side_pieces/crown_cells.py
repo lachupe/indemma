@@ -3,7 +3,6 @@ borders of the rooms round it, which face that cell, are never laid (side_pieces
 portal enters a crowned space; no room is listed."""
 from __future__ import annotations
 
-from bake.inputs import rect_points
 from bake.shared.outer_crowns import crowned
 
 HELD = "crown"
@@ -11,9 +10,14 @@ TOUCH = 1e-6
 FACING = {"west": (-1, 0), "east": (1, 0), "south": (0, -1), "north": (0, 1)}
 
 
-def bounds_of(room):
-    rect = rect_points.rect_of(room)
-    return None if rect is None else (rect[0], rect[1], rect[0] + rect[2], rect[1] + rect[3])
+def lattice_bounds(room):
+    if not room:
+        return None
+    if room.get("rect"):
+        return tuple(float(v) for v in room["rect"])
+    if "x" not in room or "y" not in room:
+        return None
+    return (float(room["x"]), float(room["y"]), float(room["x"]) + 1.0, float(room["y"]) + 1.0)
 
 
 def cells(world, edges):
@@ -25,7 +29,7 @@ def cells(world, edges):
             continue
         face = str(portal.get("face", "a"))
         outside, side = (e.get("a"), e.get("dir_a")) if face == "a" else (e.get("b"), e.get("dir_b"))
-        rect = bounds_of(rows.get(outside))
+        rect = lattice_bounds(rows.get(outside))
         if rect is None or side not in FACING:
             continue
         dx, dy = FACING[side]
@@ -60,7 +64,7 @@ def faced(world, edges):
     for e in edges:
         if e.get("kind") not in ("closed", "void") or e.get("b"):
             continue
-        rect = bounds_of(rows.get(e.get("a")))
+        rect = lattice_bounds(rows.get(e.get("a")))
         if rect is not None and e.get("dir_a") in FACING and any(faces(rect, e["dir_a"], cell) for cell in filled):
             out.add(e["key"])
     return out
