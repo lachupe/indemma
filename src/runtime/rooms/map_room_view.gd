@@ -590,12 +590,15 @@ static func steps_across(catalogue: MapCatalogue, id: String, miniature: bool) -
 		result[side] = step
 	return result
 
-static func step_openings(catalogue: MapCatalogue, id: String, side: int, step: Dictionary) -> Array[Vector3]:
-	var openings: Array[Vector3] = []
+static func step_neighbours(catalogue: MapCatalogue, id: String, side: int, step: Dictionary) -> Array:
 	var neighbours: Array = catalogue.layout.beside(id, side).duplicate()
 	if not neighbours.has(step.get("room", "")):
 		neighbours.append(step.get("room", ""))
-	for neighbour: Variant in neighbours:
+	return neighbours
+
+static func step_openings(catalogue: MapCatalogue, id: String, side: int, step: Dictionary) -> Array[Vector3]:
+	var openings: Array[Vector3] = []
+	for neighbour: Variant in step_neighbours(catalogue, id, side, step):
 		openings.append_array(openings_of(catalogue, id, side, str(neighbour)))
 	openings.append_array(own_openings(catalogue, id, side, step))
 	return openings

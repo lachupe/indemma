@@ -39,6 +39,7 @@ func run() -> void:
 		real_ways(result.catalogue)
 		own_ways(result.catalogue, result.overlay)
 		land_ways(result.catalogue, result.overlay)
+		learnt_ways(result.catalogue)
 	end_test(0)
 
 func real_ways(catalogue: MapCatalogue) -> void:
@@ -75,6 +76,51 @@ func own_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	for shut: Array in [["38009", 0], ["104156", 2]]:
 		var whole: Dictionary = step_at(catalogue, overlay, str(shut[0]), int(shut[1]))
 		check(float(whole.get("rise", 0.0)) > 0.5 and not whole.has("openings"), "a secret way and a way with a door keep their whole face, room %s: %s" % [shut[0], whole])
+
+func learnt_ways(catalogue: MapCatalogue) -> void:
+	var found: Array = way_under_face(catalogue)
+	check(not found.is_empty(), "a way of the room across opens a face")
+	if found.is_empty():
+		return
+	var id: String = found[0]
+	var across: String = found[1]
+	var facing: String = found[2]
+	var records: WayRecords = WayRecords.of(catalogue)
+	var rows: Dictionary = records.side_rows
+	records.side_rows = rows.duplicate(true)
+	for face: Variant in TypedRead.dict(WayRecords.side_row(catalogue, across, facing), "faces").values():
+		(face as Dictionary)["secret"] = true
+		(face as Dictionary)["covered"] = true
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue)
+	policy.configure(catalogue, {}, true)
+	catalogue.derived_drop(LandDoorways.KEPT)
+	var hidden: Array = LandDoorways.gaps_of(catalogue, id)
+	policy.visit(id)
+	check(is_same(LandDoorways.gaps_of(catalogue, id), hidden), "a room's doorways are kept from one step to the next")
+	policy.learn(across, facing)
+	var learnt: Array = LandDoorways.gaps_of(catalogue, id)
+	check(learnt.size() > hidden.size(), "learning a way opens its doorway at once: room %s, %d then %d" % [id, hidden.size(), learnt.size()])
+	policy.configure(catalogue, {}, true)
+	check(LandDoorways.gaps_of(catalogue, id) == hidden, "a way no longer known closes its doorway: room %s" % id)
+	policy.configure(catalogue, {}, false)
+	records.side_rows = rows
+	catalogue.derived_drop(LandDoorways.KEPT)
+
+func way_under_face(catalogue: MapCatalogue) -> Array:
+	var layout: MapLayout = catalogue.layout
+	for id: String in layout.room_table.ids():
+		if layout.ground.surfaced(id):
+			continue
+		var steps: Array[Dictionary] = MapRoomView.steps_across(catalogue, id, layout.realised(id))
+		for side: int in range(steps.size()):
+			if not bool(steps[side].get("face", false)):
+				continue
+			var facing: String = Grid.SIDES[(side + 2) % 4]
+			for across: Variant in MapRoomView.step_neighbours(catalogue, id, side, steps[side]):
+				if MapRoomView.openings_of(catalogue, id, side, str(across)).any(func(opening: Vector3) -> bool: return opening.z > 0.0) \
+						and not WayRecords.side_row(catalogue, str(across), facing).is_empty():
+					return [id, str(across), facing]
+	return []
 
 func step_at(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> Dictionary:
 	return MapRoomView.steps_of(catalogue, overlay, id, catalogue.layout.realised(id), false)[0][side]
